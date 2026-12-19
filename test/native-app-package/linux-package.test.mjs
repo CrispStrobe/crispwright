@@ -172,6 +172,73 @@ test('an authored Arcade package accepts desktop keyboard and pointer input', as
     assert.deepEqual(observations.map(({x, y}) => [x, y]), [[20, 20], [7, 8], [7, 8], [23, 19]]);
 });
 
+test('a relocated Arcade project package preserves its inputs and runs across source files', async () => {
+    const original = {
+        'pxt.json': JSON.stringify({name: 'desktop-input', files: ['main.ts', 'events.ts', 'docs/readme.md'],
+            dependencies: {device: '*', 'browser-events': '*'}}),
+        'main.ts': 'let cursor = sprites.create(img`5`)\ncursor.setPosition(20, 20)\n' +
+            'browserEvents.Q.onEvent(browserEvents.KeyEvent.Pressed, () => { jumpCursor() })\n',
+        'events.ts': 'function jumpCursor() {\r\n' +
+            '    cursor.setPosition(7, 8)\r\n' +
+            '}\r\n',
+        'docs/readme.md': 'Arcade input fixture\n'
+    };
+    const buildProject = async name => {
+        const directory = join(work, name);
+        await mkdir(join(directory, 'docs'), {recursive: true});
+        for (const [file, text] of Object.entries(original)) await writeFile(join(directory, file), text);
+        const packaged = await packageArcadeProbe({input: join(directory, 'pxt.json'), output: join(work, name + '.tar.gz')});
+        await rm(directory, {recursive: true});
+        return packaged;
+    };
+    const first = await buildProject('authored project with spaces');
+    const second = await buildProject('same project in another directory');
+    assert.equal(first.sha256, second.sha256);
+    assert.deepEqual(await readFile(first.archivePath), await readFile(second.archivePath));
+    const relocated = await extract(first.archivePath, 'relocated Arcade project');
+    const manifest = await verifyArcadePackageDirectory(relocated);
+    assert.deepEqual(manifest.source, {
+        path: 'source/project.json', language: 'arcade-typescript-project',
+        sha256: manifest.files.find(({path}) => path === 'source/project.json').sha256
+    });
+    const packagedSource = join(relocated, 'source', 'project.json');
+    assert.deepEqual(JSON.parse(await readFile(packagedSource, 'utf8')), original);
+    const generated = await readFile(join(relocated, 'generated/game.c'), 'utf8');
+    assert.match(generated, /#line \d+ "events\.ts"/);
+    assert.match(generated, /#line \d+ "main\.ts"/);
+    const frames = join(work, 'Arcade project frames');
+    await mkdir(frames);
+    const observations = run(join(relocated, 'arcade-probe'), ['--probe', frames,
+        'browser-key-down=81@20', 'browser-key-up=81@20'], {
+        cwd: frames, env: {PATH: '', SDL_VIDEODRIVER: 'dummy', SDL_AUDIODRIVER: 'dummy'}
+    }).trim().split('\n').map(line => JSON.parse(line));
+    assert.deepEqual(observations.map(({x, y}) => [x, y]), [[20, 20], [7, 8], [7, 8]]);
+    await writeFile(packagedSource, JSON.stringify({...original, 'main.ts': 'scene.setBackgroundColor(2)'}));
+    await assert.rejects(verifyArcadePackageDirectory(relocated), /Package hash, size or mode mismatch: source\/project\.json/);
+});
+
+test('Arcade project packaging refuses generated inputs and files outside the project', async () => {
+    const directory = join(work, 'invalid Arcade project');
+    const manifest = join(directory, 'pxt.json');
+    const output = join(work, 'invalid-project.tar.gz');
+    await mkdir(directory);
+    const unsupported = [
+        {preferredEditor: 'pyprj', files: ['main.ts', 'main.py']},
+        {files: ['main.ts', 'images.g.ts', 'images.g.jres']},
+        {files: ['main.ts', 'images.jres']}
+    ];
+    for (const project of unsupported) {
+        await writeFile(manifest, JSON.stringify(project));
+        await assert.rejects(packageArcadeProbe({input: manifest, output}), /authored TypeScript without PXT-generated source/);
+    }
+    await writeFile(manifest, JSON.stringify({files: ['main.ts']}));
+    const outside = join(work, 'outside.ts');
+    await writeFile(outside, 'scene.setBackgroundColor(2)');
+    await symlink(outside, join(directory, 'main.ts'));
+    await assert.rejects(packageArcadeProbe({input: manifest, output}), /main\.ts must stay under the project directory/);
+    await assert.rejects(lstat(output), {code: 'ENOENT'});
+});
+
 test('identical input bytes and tools produce identical archive bytes across input and output paths', async () => {
     const alternateInput = join(work, 'same content with a different name.ts');
     await writeFile(alternateInput, source);
