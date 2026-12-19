@@ -3403,7 +3403,11 @@ game.onPaint(() => { if (browserEvents.Q.isPressed()) screen.fillRect(0, 0, 5, 5
     assert.match(c, /game_register_browser_key\(81, ARCADE_KEY_PRESSED, false, arcade_keyboard_event_0\)/);
     assert.match(c, /game_register_browser_key\(81, ARCADE_KEY_RELEASED, true, arcade_keyboard_event_1\)/);
     assert.match(c, /game_browser_key_pressed\(81\)/);
-    assert.throws(() => lowerArcadeProbe(source, 'keyboard.ts'), /Enable the bundled browser-events dependency/);
+    assert.match(lowerArcadeProbe(source, 'keyboard.ts'),
+        /game_register_browser_key\(81, ARCADE_KEY_PRESSED, false, arcade_keyboard_event_0\)/);
+    const missingDependency = {...files, 'pxt.json': JSON.stringify({files: ['main.ts']})};
+    assert.throws(() => lowerArcadeProbe(source, 'keyboard.ts', missingDependency),
+        /Enable the bundled browser-events dependency/);
     assert.throws(() => lowerArcadeProbe(source.replace('KeyEvent.Pressed', 'KeyEvent.Unknown'), 'keyboard.ts', files),
         /Use Pressed, Released or Repeat/);
 });

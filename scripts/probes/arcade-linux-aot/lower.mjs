@@ -676,7 +676,9 @@ game_continue_after_tile_move(${resume});`));
             node.name.text === 'image' && name(node.expression) !== 'assets';
     }
     const usesColorCodedTilemap = projectDependencies?.['color-coded-tilemap'] === '*';
-    const usesBrowserEvents = projectDependencies?.['browser-events'] === '*';
+    // A standalone editor listing has no package manifest. Its browser input
+    // calls bind directly to the same pinned built-in operations as project builds.
+    const usesBrowserEvents = !projectFiles?.['pxt.json'] || projectDependencies?.['browser-events'] === '*';
     const browserKeyNames = {
         Any: 0, Backspace: 8, Tab: 9, Enter: 13, Shift: 16, Control: 17, Alt: 18, CapsLock: 20,
         Space: 32, PageUp: 33, PageDown: 34, End: 35, Home: 36, ArrowLeft: 37, ArrowUp: 38,
