@@ -170,6 +170,16 @@ struct arcade_list *game_snapshot_sprite_kind(struct arcade_scene_kind_index ind
     return snapshot_kind_set(&sprite_kinds[index.depth], kind, source, line);
 }
 
+struct arcade_list *game_legacy_tiles_of_type(int32_t color, const char *source, int line) {
+    struct arcade_tile_selection selection;
+    game_select_legacy_tiles(&selection, color, source, line);
+    struct arcade_list *list = game_create_list(ARCADE_LIST_LEGACY_TILE, 0, NULL, source, line);
+    for (struct arcade_legacy_tile tile; (tile = game_next_selected_legacy_tile(&selection)).origin;) {
+        game_list_push(list, (struct arcade_list_item){.legacy_tile = tile}, source, line);
+    }
+    return list;
+}
+
 int32_t game_list_length(const struct arcade_list *list) {
     return list ? (int32_t)list->length : 0;
 }

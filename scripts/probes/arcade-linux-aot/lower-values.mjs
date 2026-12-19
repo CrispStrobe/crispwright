@@ -5,6 +5,7 @@ export const BUFFER_REFERENCE = 'Buffer';
 export const TILEMAP_DATA = 'tiles.TileMapData';
 export const TILE_LOCATION = 'tile location';
 export const LEGACY_TILE_LOCATION = 'color-coded tile location';
+export const LEGACY_TILE_LIST = 'tiles.Tile[]';
 export const SPRITE_REFERENCE = 'sprite reference';
 export const SPRITE_LIST = 'Sprite[]';
 export const SCENE_KIND_INDEX = 'scene sprite kinds';
@@ -17,6 +18,7 @@ export const BOOLEAN_GENERATIONS = 'boolean[][][]';
 export const BUFFER_LIST = 'Buffer[]';
 export const LIST_ELEMENTS = new Map([
     [SPRITE_LIST, {type: SPRITE_REFERENCE, field: 'sprite', annotation: 'Sprite'}],
+    [LEGACY_TILE_LIST, {type: LEGACY_TILE_LOCATION, field: 'legacy_tile', annotation: 'tiles.Tile', kind: 'LEGACY_TILE'}],
     [IMAGE_LIST, {type: IMAGE_REFERENCE, field: 'image', annotation: 'Image'}],
     [NUMBER_LIST, {type: 'number', field: 'number', annotation: 'number'}],
     [NUMBER_LISTS, {type: NUMBER_LIST, field: 'list', annotation: NUMBER_LIST}],

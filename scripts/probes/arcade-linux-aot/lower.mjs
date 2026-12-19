@@ -2,7 +2,7 @@
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
-import {arcadeValues, BACKGROUND_WORKER, BOOLEAN_LIST, BUFFER_LIST, BUFFER_REFERENCE, IMAGE_LIST, IMAGE_REFERENCE, LIST_ELEMENTS, NUMBER_LIST, SCENE_KIND_INDEX, SPRITE_LIST, SPRITE_REFERENCE, LEGACY_TILE_LOCATION, TILE_LOCATION, TILEMAP_DATA} from './lower-values.mjs';
+import {arcadeValues, BACKGROUND_WORKER, BOOLEAN_LIST, BUFFER_LIST, BUFFER_REFERENCE, IMAGE_LIST, IMAGE_REFERENCE, LIST_ELEMENTS, NUMBER_LIST, SCENE_KIND_INDEX, SPRITE_LIST, SPRITE_REFERENCE, LEGACY_TILE_LIST, LEGACY_TILE_LOCATION, TILE_LOCATION, TILEMAP_DATA} from './lower-values.mjs';
 import {arcadeMusic} from './lower-music.mjs';
 import {decodePackedArcadeImage} from '../../../overlay/scratch-gui/src/lib/bw-makecode/arcade-assets.js';
 import {MOTION_MATH, motionValueDeclarations} from './lower-motion-values.mjs';
@@ -364,8 +364,8 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
     const hasEvaluationEffect = node => coordinateCalls.has(node) || values.isUpdate(node) ||
         isSpriteImageMember(node) ||
         (ts.isCallExpression(node) && (functions.get(procedureId(node))?.resultType ||
-            ['image.create', 'scene.getTile'].includes(name(node.expression)) || BUFFER_CONSTRUCTORS.has(name(node.expression)) ||
-            SCROLL_OFFSETS.has(name(node.expression)) ||
+            ['image.create', 'scene.getTile', 'scene.getTilesByType'].includes(name(node.expression)) ||
+            BUFFER_CONSTRUCTORS.has(name(node.expression)) || SCROLL_OFFSETS.has(name(node.expression)) ||
             ts.isPropertyAccessExpression(node.expression) && ['clone', 'blit', 'shift', '_pickRandom', 'filter'].includes(node.expression.name.text))) ||
         Boolean(ts.forEachChild(node, child => hasEvaluationEffect(child) || undefined));
     const temporary = type => {
@@ -751,6 +751,7 @@ game_continue_after_tile_move(${resume});`));
             if (api === 'image.create') return IMAGE_REFERENCE;
             if (BUFFER_CONSTRUCTORS.has(api)) return BUFFER_REFERENCE;
             if (api === 'sprites.allOfKind' || indexedSpriteSetCall(operation)) return SPRITE_LIST;
+            if (api === 'scene.getTilesByType' && usesColorCodedTilemap && !functions.has(api)) return LEGACY_TILE_LIST;
             const member = operation.expression;
             if (ts.isPropertyAccessExpression(member) && member.name.text === 'blit') return 'boolean';
             if (ts.isPropertyAccessExpression(member) && ts.isIdentifier(member.expression) &&
@@ -1246,6 +1247,12 @@ game_continue_after_tile_move(${resume});`));
             `game_has_sprite_kind(${scene}, ${kind})`);
     }
 
+    function isLegacyTileSelection (node, scope) {
+        return usesColorCodedTilemap && ts.isCallExpression(node) &&
+            name(node.expression) === 'scene.getTilesByType' && !scope.has('scene') &&
+            !functions.has('scene.getTilesByType');
+    }
+
     function listExpression (node, scope) {
         if (ts.isParenthesizedExpression(node)) return listExpression(node.expression, scope);
         if (ts.isArrayLiteralExpression(node) && node.elements.length &&
@@ -1258,6 +1265,11 @@ game_continue_after_tile_move(${resume});`));
             node.elements.every(item => bufferOperand(item, scope))) return listLiteral(node, scope, BUFFER_LIST);
         const binding = namespaceBinding(node, scope) ?? (ts.isIdentifier(node) && scope.get(node.text));
         if (binding && LIST_ELEMENTS.has(binding.type)) return {type: binding.type, code: binding.symbol};
+        if (isLegacyTileSelection(node, scope)) {
+            const [color] = call(node, 1);
+            return {type: LEGACY_TILE_LIST,
+                code: `game_legacy_tiles_of_type(${integerExpression(color, scope)}, __FILE__, __LINE__)`};
+        }
         const row = listItem(node, scope, null, true);
         if (row) return row;
         if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) &&
@@ -1605,6 +1617,7 @@ game_continue_after_tile_move(${resume});`));
     const isLegacyTile = (form, scope) => {
         if (ts.isParenthesizedExpression(form)) return isLegacyTile(form.expression, scope);
         if (ts.isIdentifier(form)) return scope.get(form.text)?.type === LEGACY_TILE_LOCATION;
+        if (listItemSource(form, scope)?.list.type === LEGACY_TILE_LIST) return true;
         if (!ts.isCallExpression(form)) return false;
         return (usesColorCodedTilemap && name(form.expression) === 'scene.getTile' &&
             !scope.has('scene') && !functions.has('scene.getTile')) ||
@@ -4516,7 +4529,7 @@ game_continue_after_tile_move(${resume});`));
         const block = statement.statement;
         if (!ts.isBlock(block)) refuse(block, 'Use braces for Arcade loop bodies.');
         if (ts.isForOfStatement(statement)) {
-            const list = listExpression(statement.expression, scope);
+            const list = isLegacyTileSelection(statement.expression, scope) ? null : listExpression(statement.expression, scope);
             return list ? listForOf(statement, list, scope, callback, fiber, region) :
                 tileForOf(statement, scope, callback, fiber, region);
         }
@@ -4580,8 +4593,7 @@ ${located(statement.expression, `while (${test});`)}`);
     function tileForOf (statement, scope, callback, fiber, region) {
         const {initializer, expression: source, statement: block} = statement;
         const api = ts.isCallExpression(source) && name(source.expression);
-        const legacy = usesColorCodedTilemap && api === 'scene.getTilesByType' &&
-            !scope.has('scene') && !functions.has(api);
+        const legacy = isLegacyTileSelection(source, scope);
         if (statement.awaitModifier || !ts.isVariableDeclarationList(initializer) ||
             (!legacy && api !== 'tiles.getTilesByType')) {
             refuse(statement, 'Use for…of with tiles.getTilesByType and a declared location.');
