@@ -2205,6 +2205,42 @@ native pass.
   reference-valued fields, `LightSource.anchor` and `Circle._sprite`.
   Compiled Linux archives retain the class lowerer's compiler identity.
 
+### Linux Arcade scrolling, retained lists, and reference fields
+
+The full audit covered 1,199 archived projects with verified inputs. Native
+six-frame smoke passed for 417, including 4 new passes. All 413 previous
+passes retained their frame hashes. Offline pinned PXT compiled each new
+native pass.
+
+- The Linux compiler admits the vendored Microsoft Arcade Background
+  Scroll v0.1.2 package at commit `941e0a3afee4cd4097c1f9853a9ee7299622c7e5`
+  (MIT). Its root-scene layers support speed, camera tracking and
+  multipliers, offset reads and writes, live image references and
+  z-order. The host wraps positions inside the image dimensions and
+  composites the same clipped copies as the pinned extension. The two
+  focused replays compare speed and camera behavior, and a third replay
+  covers an inline backdrop larger than the screen. The exact pinned
+  package admits inline backdrops up to 512 pixels per axis.
+- Legacy `scene.getTilesByType` results can be retained as bounded
+  editable `Tile[]` lists. Aliases, indexing, assignment, shift, push,
+  and iteration preserve the originating tile handles and observe a
+  later change in map scale. Direct selection loops retain their packed
+  snapshot path. The unchanged Delivery 1 archive compiles offline and
+  passes six-frame native smoke.
+- Managed class fields can store nullable Sprite and Image references and
+  Boolean values. Read-only field getters preserve reference identity
+  through aliases and scene yields. The Circle archive compiles offline
+  and now reaches its first string field, `_dataText`, in native lowering.
+- Native procedures can accept optional Image and Boolean parameters.
+  Omission, explicit undefined, null, and default expressions follow the
+  pinned compiler's argument rules. `scene.backgroundImage()` exposes a
+  shared live image, and its null sentinel has one identity across the
+  host and generated code. Duplicate case values dispatch to the first
+  matching case and preserve authored fallthrough. Single-statement
+  loop bodies use the existing bounded loop lowering. The unchanged
+  Conway archive compiles offline and lowers as a library with no
+  startup entry.
+
 ### Next Linux Arcade capabilities
 
 - **Versioned package gaps.** Rank the exact dependency and version groups
@@ -2215,6 +2251,16 @@ native pass.
   fixtures for the supported API. Keep other versions outside the
   allowlist. Re-audit the projects that use the version and confirm PXT
   compilation for each new Linux pass.
+- **Desktop browser-events input.** Start with the pinned bundled
+  `browser-events` package and the unchanged Cursor Menu and Mag Beta
+  projects. Add SDL keyboard and pointer delivery in the Linux host and
+  map coordinates into the Arcade framebuffer at the active viewport
+  scale. Verify that press, release, pointer movement and wheel events
+  follow pinned MakeCode ordering. Use a headless input schedule with
+  two viewport sizes, overlapping interactive sprites, focus changes,
+  and pointer movement across the canvas edge. Re-audit all archived
+  projects that use the bundled package and require offline PXT
+  compilation for each new native pass.
 - **Duckie reference fields and framebuffer reads.** Start at
   `LightSource.anchor` in the hash-verified Duckie archive. Qualify
   interface-shaped references with independent instance state and alias
@@ -2230,29 +2276,22 @@ native pass.
   replay. Compare attack hit, miss, knockback, and changing health over
   time against pinned MakeCode. Verify that paint ordering and frame
   ownership remain correct during button and physics events.
-- **Legacy tile lists and mixed map ownership.** Extend
-  `scene.getTilesByType` beyond direct selection loops to retained
-  `Tile[]` values. Compare list edits and retained tile handles with
-  map replacement, then qualify transitions between modern and legacy
-  maps while either kind of handle is still live. Re-audit the archives
-  that exercise those transitions.
+- **Mixed legacy and modern map ownership.** Qualify transitions
+  in both directions while a `tiles.Tile` or `tiles.Location` is live.
+  Compare handle identity, saved lists, scale, and placement across
+  transitions in pinned PXT before re-auditing the unchanged archives.
 - **Suspending procedures that return values.** Use the Python measurement
   converter's `game.ask_for_number` call as a first case. Compare successful
   entry and dismissal, with the result observed by the caller after resume.
   Keep Python source locations in diagnostics and verify that independent
   calls retain their own locals and result. Re-audit the unchanged project
   after the implementation.
-- **Optional Conway procedure parameters.** Qualify omitted
-  `Image` and Boolean arguments at line 276 of the unchanged Conway
-  archive. Compare reads, default expressions and null checks against
-  pinned MakeCode. Verify that sparse array tests and generation alias
-  behavior still pass, then rerun the archive.
-- **Circle and Bigger Tilemaps reference fields.** Start with
-  `Circle._sprite`. Qualify current sprite identity and lifetime across
-  an instance assignment and a callback. For Bigger Tilemaps, compare
-  independent map states, connections, and custom rendering in pinned
-  PXT. Re-audit both unchanged archives. Bomberman still lacks the
-  resource named in its pinned MakeCode diagnostic.
+- **Circle string fields and Bigger Tilemaps classes.** Start at
+  `Circle._dataText`. Compare string defaults, mutation through an
+  alias, and the next image or sprite effect in pinned MakeCode.
+  Move to independent map states, connections, and custom rendering
+  in Bigger Tilemaps as supported. Re-audit both unchanged archives.
+  Bomberman still lacks the resource named in its pinned compiler diagnostic.
 - **Timer captures and scheduler boundaries.** Qualify mutable lexical
   captures before admitting them. Compare exact before, at, and after
   samples for fractional delays and equal-deadline workers, including a
