@@ -17,4 +17,13 @@ Out of scope, left for the owner: VM support for machine-bus verbs (the two
 **Qualification** Each fix is proven by its own gate locally or in PR CI, and
 states whether product or script changed.
 
-**Status** Claimed 2026-12-19.
+Round 3 (2026-12-20) continues on branch `fix/main-red-3` for main's Build
+50534446247 (a19818d415): rename leftovers in tests and the Arcade
+production-IDE verifiers, cw-board's MPL-2.0 relicence, the EV3 Wi-Fi Tauri
+commands missing from the ACL, sample programs for two new MakeCode
+extensions, the CI-step census, gate-shape marks on the Arcade Linux probes,
+owners for three unwired modules, and the Arcade differential's stop on a
+posted guest error. Left with an owner decision: the device menu shadows in
+sb3-creator (PLAN task).
+
+**Status** Claimed 2026-12-19; round 3 open.
