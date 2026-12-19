@@ -148,6 +148,7 @@ const BEAT_FRACTIONS = new Map([
     ['Sixteenth', [1, 16]], ['Double', [2, 1]], ['Breve', [4, 1]], ['Triplet', [1, 3]]
 ]);
 const COORDINATES = new Set(['x', 'y', 'left', 'right', 'top', 'bottom', 'vx', 'vy']);
+const MOTION_RATES = new Set(['ax', 'ay', 'fx', 'fy']);
 const COORDINATE_ARITHMETIC = new Set(['+', '-', '*', '/', '%', '**']);
 const ASSIGN_MODE = new Map([
     [ts.SyntaxKind.EqualsToken, 0], [ts.SyntaxKind.PlusEqualsToken, 1], [ts.SyntaxKind.MinusEqualsToken, -1]
@@ -523,7 +524,7 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
         return id;
     }
     const {motion: motionValues, readsMotion: inferredMotion} = motionValueDeclarations(
-        ts, file, COORDINATES, COORDINATE_ARITHMETIC, functions.values(),
+        ts, file, new Set([...COORDINATES, ...MOTION_RATES]), COORDINATE_ARITHMETIC, functions.values(),
         operation => functions.get(procedureId(operation)));
     const procedureEffect = new Map();
     const activeProcedures = new Set();
@@ -703,7 +704,7 @@ game_continue_after_tile_move(${resume});`));
     const scalesSprites = usesScalingExtension || containsOperation(file, node =>
         ts.isPropertyAccessExpression(node) && (SCALE_PROPERTIES.has(node.name.text) ||
             ['setScale', 'changeScale'].includes(node.name.text)));
-    const realSpriteMember = member => COORDINATES.has(member) || SCALE_PROPERTIES.has(member) ||
+    const realSpriteMember = member => COORDINATES.has(member) || MOTION_RATES.has(member) || SCALE_PROPERTIES.has(member) ||
         scalesSprites && ['width', 'height'].includes(member);
     const usesLiveBackdrop = containsOperation(file, node =>
         ts.isCallExpression(node) && name(node.expression) === 'scene.backgroundImage');
@@ -1913,6 +1914,7 @@ game_continue_after_tile_move(${resume});`));
                 return `game_tile_location_axis(${tileLocation(node.expression, scope)}, ${node.name.text === 'column'}, __FILE__, __LINE__)`;
             }
             const {slot, member} = spriteMember(node, scope);
+            if (MOTION_RATES.has(member)) return `game_sprite_motion_rate(${slot}, ${member.endsWith('x')}, ${member.startsWith('f')})`;
             if (SCALE_PROPERTIES.has(member)) return `game_sprite_scale(${slot}, ${SCALE_PROPERTIES.get(member)})`;
             if (member === 'width' || member === 'height') return `game_sprite_scaled_size(${slot}, ${member === 'width'})`;
             return `game_sprite_coordinate(${slot}, ARCADE_COORD_${member.toUpperCase()})`;
@@ -2143,8 +2145,8 @@ game_continue_after_tile_move(${resume});`));
             if (target?.member === 'x' || target?.member === 'y') {
                 return {type: 'real', code: coordinateExpression(form, scope)};
             }
-            if (target && /^[af][xy]$/.test(target.member)) {
-                return {type: 'number', code: `game_sprite_motion_rate(${target.slot}, ${target.member.endsWith('x')}, ${target.member.startsWith('f')})`};
+            if (MOTION_RATES.has(target?.member)) {
+                return {type: 'real', code: coordinateExpression(form, scope)};
             }
             if (SCALE_PROPERTIES.has(target?.member) || scalesSprites && ['width', 'height'].includes(target?.member)) {
                 return {type: 'real', code: coordinateExpression(form, scope)};
@@ -2484,10 +2486,12 @@ game_continue_after_tile_move(${resume});`));
             }
             return writeCoordinate(target, operation, scope);
         }
-        if (/^[af][xy]$/.test(target.member)) {
+        if (MOTION_RATES.has(target.member)) {
             if (contact) refuse(operation, `Change sprite acceleration or friction outside the synchronous ${contact.kind} callback.`);
-            if (operator !== ts.SyntaxKind.EqualsToken) refuse(operation, 'Assign an integer Arcade sprite acceleration or friction with =.');
-            return `game_set_motion_rate(${target.slot}, ${target.member.endsWith('x')}, ${target.member.startsWith('f')}, ${integerExpression(operation.right, scope)});`;
+            if (operator !== ts.SyntaxKind.EqualsToken) refuse(operation, 'Assign Arcade sprite acceleration or friction with =.');
+            const rate = coordinateOperand(operation.right, scope) ?
+                coordinateExpression(operation.right, scope) : integerExpression(operation.right, scope);
+            return `game_set_motion_rate(${target.slot}, ${target.member.endsWith('x')}, ${target.member.startsWith('f')}, ${rate});`;
         }
         const edge = EDGES.get(target.member);
         if (target.member !== 'x' && target.member !== 'y' && !edge) return null;

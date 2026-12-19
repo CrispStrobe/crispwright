@@ -2372,19 +2372,19 @@ static int32_t *motion_rate(unsigned slot, bool horizontal, bool friction) {
     return horizontal ? &sprite->ax_fp : &sprite->ay_fp;
 }
 
-void game_set_motion_rate(unsigned slot, bool horizontal, bool friction, int32_t rate) {
+void game_set_motion_rate(unsigned slot, bool horizontal, bool friction, double rate) {
     // PXT multiplies Fx8 rates by the capped 100 ms frame time with Math.imul.
     enum { RATE_LIMIT = INT32_MAX / SUBPIXELS / MAX_TIME_STEP };
     if (friction && rate < 0) rate = 0;
-    if (rate < -RATE_LIMIT || rate > RATE_LIMIT) {
+    if (!isfinite(rate) || rate < -RATE_LIMIT || rate > RATE_LIMIT) {
         SDL_SetError("Arcade acceleration or friction is outside the guarded fixed-point range");
         fail("Set Arcade sprite motion rate");
     }
-    *motion_rate(slot, horizontal, friction) = SUBPIXELS * rate;
+    *motion_rate(slot, horizontal, friction) = (int32_t)(SUBPIXELS * rate);
 }
 
-int32_t game_sprite_motion_rate(unsigned slot, bool horizontal, bool friction) {
-    return *motion_rate(slot, horizontal, friction) / SUBPIXELS;
+double game_sprite_motion_rate(unsigned slot, bool horizontal, bool friction) {
+    return *motion_rate(slot, horizontal, friction) / (double)SUBPIXELS;
 }
 
 static int32_t velocity_fixed(unsigned slot, bool horizontal) {

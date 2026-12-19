@@ -62,10 +62,6 @@ export function motionValueDeclarations (ts, file, coordinates, arithmetic, proc
                 literal = literal.operand;
                 while (ts.isParenthesizedExpression(literal)) literal = literal.expression;
             }
-            if (owner && ts.isNumericLiteral(literal)) {
-                const value = Number(literal.text);
-                if (Number.isFinite(value) && !Number.isInteger(value)) motion.add(node);
-            }
             // A local const quotient carries its fractional result into later uses.
             const localQuotient = Boolean(owner && (node.parent.flags & ts.NodeFlags.Const) &&
                 ts.isBinaryExpression(literal) && literal.operatorToken.kind === ts.SyntaxKind.SlashToken);
@@ -90,7 +86,10 @@ export function motionValueDeclarations (ts, file, coordinates, arithmetic, proc
     inspect(file, null);
     function readsMotion (node, boundary = false) {
         if (ts.isIdentifier(node)) return motion.has(binding(node));
-        if (ts.isNumericLiteral(node)) return boundary && !Number.isInteger(Number(node.text));
+        if (ts.isNumericLiteral(node)) {
+            const value = Number(node.text);
+            return Number.isFinite(value) && !Number.isInteger(value);
+        }
         if (ts.isParenthesizedExpression(node)) return readsMotion(node.expression, boundary);
         if (ts.isPropertyAccessExpression(node) && !node.questionDotToken) {
             return coordinates.has(node.name.text) || (node.name.text === 'PI' &&
