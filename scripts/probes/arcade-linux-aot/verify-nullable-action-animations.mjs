@@ -11,7 +11,14 @@ let actor = sprites.create(img\`2\`)
 let peer = sprites.create(img\`9\`)
 actor.setPosition(37, 45)
 peer.setPosition(114, 45)
-scene.setBackgroundColor(7)
+let earlier: animation.Animation = null
+function setUpcoming() {
+    upcoming = animation.createAnimation(3, 80)
+    earlier = upcoming
+}
+setUpcoming()
+let upcoming: animation.Animation = null
+if (upcoming == null && earlier != null) scene.setBackgroundColor(7)
 
 function configure (sprite: Sprite, interval: number) {
     active = animation.createAnimation(1, interval)

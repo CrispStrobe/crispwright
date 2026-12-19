@@ -3643,7 +3643,10 @@ game_continue_after_tile_move(${resume});`));
                 const create = actionAnimationValue(initializer, globals);
                 actionAnimations.set(id.text, {symbol, mutable});
                 reserved.add(id.text);
-                if (create !== nullActionAnimation) start.push(located(statement, symbol + ' = ' + create + ';'));
+                if (initializer) {
+                    start.push(located(statement, symbol + ' = ' + create + ';'));
+                    if (create === nullActionAnimation) inertNamespaceStores++;
+                }
                 continue;
             }
             if (isStaticImageDeclaration(statement)) {
