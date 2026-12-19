@@ -208,7 +208,7 @@ test('Arcade text parameters and trailing literal defaults retain their types an
     assert.throws(() => lowerArcadeProbe(source.replace('show("hi")', 'show(1)')),
         /Expected an Arcade text value/);
     assert.throws(() => lowerArcadeProbe(source.replace('= 3', '= 1 + 2')),
-        /Use a number or boolean literal for an Arcade parameter default/);
+        /Use a number or boolean literal or a null Image for an Arcade parameter default/);
 });
 
 test('namespaced Arcade procedures use lexical helpers, typed Sprite references and exported enum members', () => {
