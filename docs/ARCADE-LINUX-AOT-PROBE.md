@@ -2169,6 +2169,42 @@ native pass.
   receipt includes the motion-value lowerer, and the verifier still
   recognizes earlier archive layouts.
 
+### Linux Arcade scaling, legacy tiles, and data models
+
+The full audit covered 1,199 archived projects with verified inputs. Native
+six-frame smoke passed for 413, including 10 new passes. All 403 previous
+passes retained their frame hashes. Offline pinned PXT compiled each new
+native pass.
+
+- The bundled `sprite-scaling` package supports setting and changing a
+  sprite's scale by percentage or pixels. The sprite APIs also support
+  `setScale`, `changeScale`, and the `sx`, `sy`, and `scale` properties.
+  The replay exercises anchors, proportional single-axis scaling, live
+  image edits, image replacement, fractional size reads and sprite
+  opacity overlaps. The Linux renderer keeps the source image separate
+  from its display raster. The runtime guards scaled sprites at 200
+  pixels per axis.
+- Standalone legacy `tiles.Tile` handles carry their originating map.
+  They can be saved, aliased, compared with null, queried for coordinates
+  and tile color, and passed to sprite placement. Handles track map
+  replacement and scale changes in their legacy map object. The
+  unchanged CaptainChicky archive compiles offline and passes six-frame
+  native smoke. Its authored reference fixture separately verifies
+  changing frames and sprite placement.
+- Nested Boolean generation arrays preserve sparse slots, false values,
+  and aliases to planes and generations across replacement and a pause.
+  The unchanged Conway archive now reaches the optional procedure
+  parameters at line 276 in native lowering. Fourteen sampled frames
+  verify the generation swaps and reset. The fixture excludes one
+  pause-boundary observation where the two runtimes sample at different
+  phases.
+- Guarded namespace classes support distinct instances with initialized
+  integer fields, constructors, synchronous methods, and reference
+  aliases. Storage is bounded to 4096 allocated slots per class during a
+  process. The Duckie and Circle archives reach their first unsupported
+  reference-valued fields, `LightSource.anchor` and `Circle._sprite`.
+  Compiled Linux archives retain the class lowerer's compiler identity.
+
 ### Next Linux Arcade capabilities
 
 - **Versioned package gaps.** Rank the exact dependency and version groups
@@ -2179,12 +2215,11 @@ native pass.
   fixtures for the supported API. Keep other versions outside the
   allowlist. Re-audit the projects that use the version and confirm PXT
   compilation for each new Linux pass.
-- **Duckie lighting classes and framebuffer reads.** Start at
-  `LightSource` in the hash-verified Duckie archive. Qualify construction,
-  independent instance state and the callbacks that use it, then measure
-  the first lighting-frame difference or next unsupported operation.
-  Repeat the unchanged archive audit. Preserve Buffer array byte and
-  alias parity through any common class support.
+- **Duckie reference fields and framebuffer reads.** Start at
+  `LightSource.anchor` in the hash-verified Duckie archive. Qualify
+  interface-shaped references with independent instance state and alias
+  behavior. Measure the first lighting-frame difference or next
+  unsupported operation. Preserve Buffer array byte and alias parity.
 - **Suspending tile contacts during wall replacement motion.** Use a
   fixture in which a wall callback places a replacement on a tile whose
   handler waits. Preserve the original collision and movement state
@@ -2195,32 +2230,29 @@ native pass.
   replay. Compare attack hit, miss, knockback, and changing health over
   time against pinned MakeCode. Verify that paint ordering and frame
   ownership remain correct during button and physics events.
-- **Legacy tile handles.** Add a distinct `tiles.Tile` value type for
-  `scene.getTile` with originating-map identity and `x`, `y`, and
-  `tileSet` reads. Compare saved handles across a map replacement and
-  scale change, null values, and placement. Extend `scene.getTilesByType`
-  beyond direct iteration only after those semantics pass. Re-audit
-  the unchanged archives that declare `tiles.Tile` values.
+- **Legacy tile lists and mixed map ownership.** Extend
+  `scene.getTilesByType` beyond direct selection loops to retained
+  `Tile[]` values. Compare list edits and retained tile handles with
+  map replacement, then qualify transitions between modern and legacy
+  maps while either kind of handle is still live. Re-audit the archives
+  that exercise those transitions.
 - **Suspending procedures that return values.** Use the Python measurement
   converter's `game.ask_for_number` call as a first case. Compare successful
   entry and dismissal, with the result observed by the caller after resume.
   Keep Python source locations in diagnostics and verify that independent
   calls retain their own locals and result. Re-audit the unchanged project
   after the implementation.
-- **Boolean generation buffers.** Use `jwunderl/arcade-conways` to
-  qualify `buffers = [[], []]` and indexed column and row initialization.
-  Preserve the aliases created by indexing the two generation buffers,
-  the order of writes through those aliases, and the distinction between
-  missing entries and false. Compare at least two generation swaps and a
-  reset against PXT, including a callback that writes the active buffer.
-  Re-audit Conway's and record the next blocker.
-- **Circle and Bigger Tilemaps classes.** Qualify namespace class
-  construction, class-valued call results and instance aliases. Use Circle
-  to compare constructor state and image-method calls. Use Bigger Tilemaps
-  to compare two independent map states, map connections, and the rendering
-  callback order against pinned PXT. Re-audit both unchanged archives and
-  record the first remaining blocker. Bomberman still lacks the resource
-  named in its pinned MakeCode diagnostic.
+- **Optional Conway procedure parameters.** Qualify omitted
+  `Image` and Boolean arguments at line 276 of the unchanged Conway
+  archive. Compare reads, default expressions and null checks against
+  pinned MakeCode. Verify that sparse array tests and generation alias
+  behavior still pass, then rerun the archive.
+- **Circle and Bigger Tilemaps reference fields.** Start with
+  `Circle._sprite`. Qualify current sprite identity and lifetime across
+  an instance assignment and a callback. For Bigger Tilemaps, compare
+  independent map states, connections, and custom rendering in pinned
+  PXT. Re-audit both unchanged archives. Bomberman still lacks the
+  resource named in its pinned MakeCode diagnostic.
 - **Timer captures and scheduler boundaries.** Qualify mutable lexical
   captures before admitting them. Compare exact before, at, and after
   samples for fractional delays and equal-deadline workers, including a
