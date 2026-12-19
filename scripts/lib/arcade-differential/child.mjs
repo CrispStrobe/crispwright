@@ -10,7 +10,7 @@ const options = {seconds: job.seconds, fps: job.fps, seed: job.seed, entropy: jo
 
 if (job.side === 'original') {
     const {recordOriginal} = await import('./pxt-side.mjs');
-    await recordOriginal(job.source, schedules, options, emit);
+    await recordOriginal(job.source, schedules, {...options, stopOnPostedError: false}, emit);
 } else if (job.side === 'brickwright') {
     const {recordBrickwright, translateForBrickwright} = await import('./bw-side.mjs');
     let translated = null, failure = null;
