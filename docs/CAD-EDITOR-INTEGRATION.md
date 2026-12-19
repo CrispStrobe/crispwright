@@ -162,6 +162,18 @@ runtime pin after this signing step and rebuild with that pin. The receipt's
 runtime-pin check covers the package before Apple's TestFlight re-signing;
 launching the installed TestFlight simulator was not tested in this delivery.
 
+## Move-drag performance, incremental worker transfer, SDFormat, CoM gizmo & P27 repair (19 December 2026)
+
+Lite pins CrispCAD SDK `89b674b3716b151cf82fa95defd92cfbed44bbee` (previously `dbdcf899607de0729a01abb339282c8a308bcdee`, document version 81). Over `dbdcf899` it brings:
+
+- **Zero-worker rigid & positive-scale transform fast path, unscaled body cache & incremental worker evaluation** (`538babf5`, `fc0a29ea`, `101cb1ea`): pure moves, rotations, and positive scales of independent root bodies update cached meshes synchronously in `< 1 ms` with no `"Building solid…"` flash and reuse Three.js geometries without re-running `surfaceAndEdges`; real rebuilds delay the busy banner by 150 ms and skip re-transforming/transferring unchanged bodies across the worker boundary. `documentGeometryKey` is `WeakMap`-cached on frozen documents, and per-frame drag overhead is cut via O(1) `meshBounds`-driven selection boxes, cached inspector `<input>` refs, AABB broad-phase raycast pre-filtering, and diffed move-snap guides.
+- **Four-boundary-curve Coons surface patch (doc version 81), tappable next-step status prompt, FreeCAD healed `.brep` exact preservation & kernelCAD named-feature topology connectors** (`3a1b4126`, `c475c84d`, `d76c2b12`, `89b674b3`).
+- **Silent non-exact viewport clicks** (`b7a100e9`): clicking a non-exact body no longer pops up a blocking `"Edges and faces cannot be read"` banner (cached per revision; explicit `Enter` shows a compact `(!)` indicator). Kestrel servo spline gauge M2 bore raised to 16 segments.
+- **SDFormat 1.9 exporter, 3D CoM/inertia axes gizmo & GUI MJCF/SDF export** (`01bff990`, `66a73eff`): adds `.sdf.zip` and `.mjcf.zip` to GUI Export alongside URDF, plus transient 3D center-of-mass & principal inertia axes overlay.
+- **P27 localized self-crossing mesh repair** (`67f98a60`) and `EXACT_KERNEL_VERSION` `0.1.19` alignment (`456f57a1`).
+
+No new document version (stays at v80), no host code change.
+
 ## Exact kernel 0.1.19, P12d mitred thicken, P32 URDF, P31/P37 joints, P30 KiCad, P41 repair, P8/P9/P33, drag & perf (18 December 2026)
 
 Lite pins CrispCAD SDK `7070cfcb6a0065a722269fc5cf09f29e86c86874` (document version 77, `@crispcad/exact-kernel` **0.1.19**).
