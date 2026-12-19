@@ -217,19 +217,75 @@ test('a relocated Arcade project package preserves its inputs and runs across so
     await assert.rejects(verifyArcadePackageDirectory(relocated), /Package hash, size or mode mismatch: source\/project\.json/);
 });
 
+test('a relocated Arcade Python package preserves the pinned translation and active source', async () => {
+    const original = {
+        'pxt.json': JSON.stringify({name: 'python-colors', dependencies: {device: '*'},
+            files: ['main.py', 'main.ts'], preferredEditor: 'pyprj'}),
+        'main.ts': 'scene.setBackgroundColor(8)\n',
+        'main.py': 'def on_a_pressed():\r\n    scene.set_background_color(7)\r\n\r\n' +
+            'scene.set_background_color(2)\r\ncontroller.A.on_event(ControllerButtonEvent.PRESSED, on_a_pressed)\r\n'
+    };
+    const build = async name => {
+        const directory = join(work, name);
+        await mkdir(directory);
+        for (const [file, text] of Object.entries(original)) await writeFile(join(directory, file), text);
+        const packaged = await packageArcadeProbe({input: join(directory, 'pxt.json'), output: join(work, name + '.tar.gz')});
+        await rm(directory, {recursive: true});
+        return packaged;
+    };
+    const first = await build('Python sources');
+    const second = await build('Relocated Python sources');
+    assert.equal(first.sha256, second.sha256);
+    const relocated = await extract(first.archivePath, 'relocated Python executable');
+    const manifest = await verifyArcadePackageDirectory(relocated);
+    assert.equal(manifest.source.language, 'arcade-python-project');
+    assert.equal(manifest.compilerInputs.pxt.target, 'arcade');
+    assert.equal(manifest.compilerInputs.pxt.execution, 'offline');
+    assert.equal(manifest.generated.translation.path, 'generated/main.ts');
+    assert.deepEqual(JSON.parse(await readFile(join(relocated, 'source/project.json'), 'utf8')), original);
+    const translation = await readFile(join(relocated, 'generated/main.ts'), 'utf8');
+    assert.match(translation, /scene.setBackgroundColor\(2\)/);
+    assert.doesNotMatch(translation, /scene.setBackgroundColor\(8\)/);
+    const generated = await readFile(join(relocated, 'generated/game.c'), 'utf8');
+    assert.match(generated, /#line \d+ "main\.py"/);
+    const frames = join(work, 'Python project frames');
+    await mkdir(frames);
+    run(join(relocated, 'arcade-probe'), ['--probe', frames, 'a'], {
+        cwd: frames, env: {PATH: '', SDL_VIDEODRIVER: 'dummy', SDL_AUDIODRIVER: 'dummy'}
+    });
+    const firstFrame = await readFile(join(frames, 'frame-0.rgb'));
+    const pressedFrame = await readFile(join(frames, 'frame-1.rgb'));
+    assert.deepEqual([...firstFrame.subarray(0, 3)], [255, 33, 33]);
+    assert.deepEqual([...pressedFrame.subarray(0, 3)], [120, 220, 82]);
+    await writeFile(join(relocated, 'generated/main.ts'), translation.replace('Color(2)', 'Color(3)'));
+    await assert.rejects(verifyArcadePackageDirectory(relocated), /Package hash, size or mode mismatch: generated\/main\.ts/);
+});
+
+test('malformed active Arcade Python cannot fall back to the saved TypeScript', async () => {
+    const directory = join(work, 'invalid Python project');
+    const manifest = join(directory, 'pxt.json');
+    const output = join(work, 'invalid-python.tar.gz');
+    await mkdir(directory);
+    await writeFile(manifest, JSON.stringify({name: 'invalid-python', dependencies: {device: '*'},
+        files: ['main.py', 'main.ts'], preferredEditor: 'pyprj'}));
+    await writeFile(join(directory, 'main.py'), 'def bad(:\n    pass\n');
+    await writeFile(join(directory, 'main.ts'), 'scene.setBackgroundColor(8)\n');
+    await assert.rejects(packageArcadeProbe({input: manifest, output}), /Pinned Arcade Python translation failed/);
+    await assert.rejects(lstat(output), {code: 'ENOENT'});
+});
+
 test('Arcade project packaging refuses generated inputs and files outside the project', async () => {
     const directory = join(work, 'invalid Arcade project');
     const manifest = join(directory, 'pxt.json');
     const output = join(work, 'invalid-project.tar.gz');
     await mkdir(directory);
     const unsupported = [
-        {preferredEditor: 'pyprj', files: ['main.ts', 'main.py']},
         {files: ['main.ts', 'images.g.ts', 'images.g.jres']},
         {files: ['main.ts', 'images.jres']}
     ];
     for (const project of unsupported) {
         await writeFile(manifest, JSON.stringify(project));
-        await assert.rejects(packageArcadeProbe({input: manifest, output}), /authored TypeScript without PXT-generated source/);
+        await assert.rejects(packageArcadeProbe({input: manifest, output}), /without PXT-generated companions or legacy JRES galleries/);
     }
     await writeFile(manifest, JSON.stringify({files: ['main.ts']}));
     const outside = join(work, 'outside.ts');
