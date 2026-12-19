@@ -309,7 +309,7 @@ Rules for this file (read before editing):
   *Done when:* an unmodified ESP32 bridge firmware boots in Wasm, advertises over `air.js`, and exchanges packets with a virtual hub offline.
 - **PART-WIZARD — Custom simulatable component wizard:** Guided part creator (SVG footprint + pin roles + SPICE subcircuit or sandboxed behavioral model), exportable inside `.sb3`.
   *Done when:* a user-authored part round-trips through `.sb3` save/load and simulates cleanly on a breadboard.
-- **CAD-ENCLOSURE-STL — Board-aware 3D enclosure / mount STL export:** Generate a parametric 3D-printable tray/case with port and screen cutouts from active Circuit board/display/button coordinates.
+- **CAD-ENCLOSURE-STL — Board-aware 3D enclosure / mount STL export *(implemented)*:** Generate a parametric 3D-printable tray/case with port and screen cutouts from active Circuit board/display/button coordinates (`overlay/scratch-gui/src/lib/cad-enclosure-stl.js`, MCP tool `export_enclosure_stl`, verified by `test/cad-enclosure-stl.test.mjs`).
   *Done when:* exported STL passes manifold/watertight validation with cutouts matching board footprint dimensions.
 - **ROBOT-MATS — Robot Lab challenge mats & multi-run telemetry overlay (Implemented):** Selectable challenge mats (`line-follower-oval`, `obstacle-slalom`, `mission-cargo`) with bilingual EN/DE metadata, deterministic per-frame and recorded-run scoring, SVG mat/trajectory rendering (`overlay/scratch-gui/src/lib/robot-challenge-mats.js`), and A/B run comparison overlays in Time Plot (`measurementOverlayPlotGeometry` / `SimLabMeasurementPlot`), verified in `test/robot-challenge-mats.test.mjs`.
   *Done when:* two recorded runs overlay cleanly in Time Plot and deterministic mat scoring passes in CI.
