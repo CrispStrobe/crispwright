@@ -72,4 +72,22 @@ controller.A.onEvent(ControllerButtonEvent.Pressed, () => {
     select(Shape.Other)
 })
 `, 9, {2: '+a', 3: '-a'});
-await writeFile(join(output, 'receipt.json'), JSON.stringify({procedures, switches, rejected: invalid.length}, null, 2) + '\n');
+const singleStatementLoops = await replay('single-statement-loop-bodies', `
+scene.setBackgroundColor(8)
+controller.A.onEvent(ControllerButtonEvent.Pressed, () => {
+    let count = 0
+    for (let index = 0; index < 3; index++)
+        count += 1
+    while (count < 4)
+        count += 1
+    do count += 1
+    while (count < 5)
+    const numbers: number[] = [1, 2]
+    for (const value of numbers)
+        count += value
+    scene.setBackgroundColor(count == 8 ? 7 : 6)
+})
+`, 9, {2: '+a', 3: '-a'});
+await writeFile(join(output, 'receipt.json'), JSON.stringify({
+    procedures, switches, singleStatementLoops, rejected: invalid.length
+}, null, 2) + '\n');

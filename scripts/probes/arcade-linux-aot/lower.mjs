@@ -4558,16 +4558,20 @@ game_continue_after_tile_move(${resume});`));
         return update.slice(0, -1);
     }
 
+    function loopBodyStatements (block, scope, callback, fiber) {
+        return ts.isBlock(block) ? statements(block, scope, callback, false, true, fiber) :
+            [braced(block, scope, callback, true, fiber)];
+    }
+
     function lowerLoop (statement, parentScope, callback, fiber, region) {
         const scope = new Map(parentScope);
         const block = statement.statement;
-        if (!ts.isBlock(block)) refuse(block, 'Use braces for Arcade loop bodies.');
         if (ts.isForOfStatement(statement)) {
             const list = isLegacyTileSelection(statement.expression, scope) ? null : listExpression(statement.expression, scope);
             return list ? listForOf(statement, list, scope, callback, fiber, region) :
                 tileForOf(statement, scope, callback, fiber, region);
         }
-        const effects = () => [located(statement, loopStep), ...statements(block, new Map(scope), callback, false, true, fiber)];
+        const effects = () => [located(statement, loopStep), ...loopBodyStatements(block, scope, callback, fiber)];
         const withStorage = loop => {
             const storage = intervalStorage(region);
             const discard = fiber ? resetInterval(region) : [];
@@ -4613,7 +4617,7 @@ ${located(statement.expression, `while (${test});`)}`);
         if (fiber) for (const binding of bindings) persistFiberValue(fiber, binding);
         const load = `${item.symbol} = game_list_get(${source.symbol}, ${index.symbol}, __FILE__, __LINE__).${field}; (void)${item.symbol};`;
         const loop = loopIteration(region, [
-            located(statement, loopStep), load, ...statements(block, scope, callback, false, true, fiber)
+            located(statement, loopStep), load, ...loopBodyStatements(block, scope, callback, fiber)
         ]);
         return located(statement, body([
             ...locals,
@@ -4647,7 +4651,7 @@ ${located(statement.expression, `while (${test});`)}`);
         }
         const loop = loopIteration(region, [
             located(statement, loopStep),
-            ...statements(block, scope, callback, false, true, fiber)
+            ...loopBodyStatements(block, scope, callback, fiber)
         ]);
         return located(statement, body([
             ...locals,
