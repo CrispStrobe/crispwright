@@ -3167,9 +3167,16 @@ void game_fiber_play_tone(struct arcade_fiber *fiber, int32_t hz, int32_t millis
     game_fiber_pause(fiber, milliseconds, step);
 }
 
+static uint32_t framebuffer_color(unsigned index) {
+    // Both 0 and 15 display as black. Retain the logical palette index in the
+    // framebuffer's alpha byte so a later screen.mapRect can distinguish them.
+    return palette[index] | (index == 0 ? UINT32_C(0xfe000000) : UINT32_C(0xff000000));
+}
+
 static void color(SDL_Renderer *renderer, unsigned index) {
-    const uint32_t rgb = palette[index];
-    if (SDL_SetRenderDrawColor(renderer, (Uint8)(rgb >> 16), (Uint8)(rgb >> 8), (Uint8)rgb, 255) < 0) fail("Set draw color");
+    const uint32_t argb = framebuffer_color(index);
+    if (SDL_SetRenderDrawColor(renderer, (Uint8)(argb >> 16), (Uint8)(argb >> 8), (Uint8)argb,
+            (Uint8)(argb >> 24)) < 0) fail("Set draw color");
 }
 
 static void draw_image(SDL_Renderer *renderer, int width, int height, const unsigned char *pixels,
@@ -5513,6 +5520,57 @@ void game_render_fill(void *target, int32_t x, int32_t y, int32_t width, int32_t
     if (SDL_RenderFillRect(target, &region) < 0) fail("Fill Arcade paint rectangle");
 }
 
+// The pinned web simulator clamps both inclusive endpoints independently,
+// including rectangles outside the screen. Keep that behavior for images too.
+static SDL_Rect palette_map_rect(int32_t x, int32_t y, int32_t width, int32_t height,
+        int32_t image_width, int32_t image_height) {
+    if (image_width == 0 || image_height == 0) return (SDL_Rect){0};
+    x = clamp_paint_coordinate(x);
+    y = clamp_paint_coordinate(y);
+    width = clamp_paint_coordinate(width);
+    height = clamp_paint_coordinate(height);
+    const int left = smaller64(larger64(x, 0), image_width - 1);
+    const int top = smaller64(larger64(y, 0), image_height - 1);
+    const int right = smaller64(larger64(x + width - 1, 0), image_width - 1);
+    const int bottom = smaller64(larger64(y + height - 1, 0), image_height - 1);
+    return (SDL_Rect){left, top, right - left + 1, bottom - top + 1};
+}
+
+static bool read_palette_map(const struct arcade_list *buffer, uint8_t map[16], const char *source, int line) {
+    if (game_list_length(buffer) < 16) return false;
+    for (unsigned index = 0; index < 16; ++index) {
+        const int32_t next = game_buffer_get(buffer, index);
+        if (next > 15) {
+            SDL_SetError("%s:%d: Arcade palette maps require color indices between 0 and 15", source, line);
+            fail("Read Arcade palette map");
+        }
+        map[index] = (uint8_t)next;
+    }
+    return true;
+}
+
+void game_map_screen_rect(void *target, int32_t x, int32_t y, int32_t width, int32_t height,
+        const struct arcade_list *buffer, const char *source, int line) {
+    uint8_t map[16];
+    if (!read_palette_map(buffer, map, source, line)) return;
+    const SDL_Rect region = palette_map_rect(x, y, width, height, WIDTH, HEIGHT);
+    if (region.w <= 0 || region.h <= 0) return;
+    uint32_t pixels[WIDTH * HEIGHT];
+    if (SDL_RenderReadPixels(target, &region, SDL_PIXELFORMAT_ARGB8888, pixels, region.w * sizeof(*pixels)) < 0) {
+        fail("Read Arcade paint rectangle");
+    }
+    for (int row = 0; row < region.h; ++row) {
+        for (int column = 0; column < region.w; ++column) {
+            const uint32_t pixel = pixels[row * region.w + column];
+            unsigned index = 0;
+            while (index < 15 && pixel != framebuffer_color(index)) ++index;
+            if (map[index] == index) continue;
+            color(target, map[index]);
+            if (SDL_RenderDrawPoint(target, region.x + column, region.y + row) < 0) fail("Map Arcade paint pixel");
+        }
+    }
+}
+
 void game_render_print(void *target, const char16_t *text, int32_t x, int32_t y, int32_t ink) {
     int height = 8, width = HUD_CHARACTER_WIDTH;
     for (const char16_t *glyph = text; *glyph; glyph++) {
@@ -7300,7 +7358,8 @@ int main(int argc, char **argv) {
     if (!renderer) fail("Open SDL renderer");
     if (SDL_RenderSetLogicalSize(renderer, WIDTH, HEIGHT) < 0) fail("Set Arcade logical size");
     canvas = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_TARGET, WIDTH, HEIGHT);
-    if (!canvas || SDL_SetRenderTarget(renderer, canvas) < 0) fail("Create Arcade framebuffer");
+    if (!canvas || SDL_SetTextureBlendMode(canvas, SDL_BLENDMODE_NONE) < 0
+            || SDL_SetRenderTarget(renderer, canvas) < 0) fail("Create Arcade framebuffer");
     color(renderer, 15);
     if (SDL_RenderClear(renderer) < 0) fail("Clear Arcade framebuffer");
     SDL_AudioSpec format = {.freq = AUDIO_RATE, .format = AUDIO_S16SYS, .channels = 1, .samples = 512};

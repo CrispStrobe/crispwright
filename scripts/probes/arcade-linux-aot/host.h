@@ -10,8 +10,12 @@
 #define ARCADE_MAX_TILE_OVERLAP_HANDLERS 64
 #define ARCADE_MAX_WORLD_MAPS 32
 
+struct arcade_list;
+
 void game_register_render_callback(void (*run)(void *), bool shade);
 void game_render_fill(void *target, int32_t x, int32_t y, int32_t width, int32_t height, int32_t ink);
+void game_map_screen_rect(void *target, int32_t x, int32_t y, int32_t width, int32_t height,
+    const struct arcade_list *buffer, const char *source, int line);
 void game_render_print(void *target, const char16_t *text, int32_t x, int32_t y, int32_t ink);
 
 enum arcade_dialog_layout {
@@ -57,6 +61,8 @@ bool game_image_blit(const struct arcade_image *image, const struct arcade_image
     bool transparent, bool check, const char *source, int line);
 void game_set_image_pixel(const struct arcade_image *image, int32_t x, int32_t y, int32_t color,
     const char *source, int line);
+void game_map_image_rect(const struct arcade_image *image, int32_t x, int32_t y, int32_t width,
+    int32_t height, const struct arcade_list *buffer, const char *source, int line);
 void game_fill_image_rect(const struct arcade_image *image, int32_t x, int32_t y, int32_t width,
     int32_t height, int32_t color, const char *source, int line);
 void game_fill_image_polygon4(const struct arcade_image *image, const int32_t points[8], int32_t color,
@@ -233,7 +239,6 @@ const struct arcade_image *game_action_animation_frame(unsigned id, const char *
 
 void game_start_ref_image_animation(struct arcade_sprite_ref ref, const struct arcade_image *const *frames,
     unsigned count, unsigned interval, bool loop, const char *source, int line);
-struct arcade_list;
 void game_start_list_image_animation(struct arcade_sprite_ref ref, struct arcade_list *frames, int32_t interval,
     bool loop, const char *source, int line);
 void game_stop_ref_image_animation(struct arcade_sprite_ref ref, const char *source, int line);

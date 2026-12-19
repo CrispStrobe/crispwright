@@ -151,6 +151,20 @@ void game_set_image_pixel(const struct arcade_image *image, int32_t x, int32_t y
     refresh_image_sprites(item);
 }
 
+void game_map_image_rect(const struct arcade_image *image, int32_t x, int32_t y, int32_t width,
+        int32_t height, const struct arcade_list *buffer, const char *source, int line) {
+    uint8_t map[16];
+    if (!read_palette_map(buffer, map, source, line)) return;
+    struct owned_image *item = writable_image(image, source, line);
+    const SDL_Rect region = palette_map_rect(x, y, width, height, image->width, image->height);
+    if (region.w <= 0 || region.h <= 0) return;
+    for (int row = region.y; row < region.y + region.h; ++row) {
+        uint8_t *pixels = item->pixels + row * image->width + region.x;
+        for (int column = 0; column < region.w; ++column) pixels[column] = map[pixels[column]];
+    }
+    refresh_image_sprites(item);
+}
+
 static bool fill_image_region(struct owned_image *item, int32_t x, int32_t y, int32_t width,
         int32_t height, int32_t color, const char *source, int line) {
     if (width <= 0 || height <= 0) return false;

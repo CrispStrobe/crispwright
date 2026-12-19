@@ -2787,6 +2787,7 @@ game_continue_after_tile_move(${resume});`));
         ['flipX', ['game_flip_image', 0, true]],
         ['flipY', ['game_flip_image', 0, false]],
         ['drawRect', ['game_draw_image_rect', 5]],
+        ['mapRect', ['game_map_image_rect', 5]],
         ['drawImage', ['game_draw_image', 3, true]],
         ['drawTransparentImage', ['game_draw_image', 3, false]]
     ]);
@@ -2816,10 +2817,15 @@ game_continue_after_tile_move(${resume});`));
             const [method, arity, ...options] = writer;
             const args = call(form, arity);
             const art = values.requireType(image, values.expression(image, scope), IMAGE_REFERENCE);
-            const operands = [{type: IMAGE_REFERENCE, code: art},
-                ...args.map((node, index) => method === 'game_draw_image' && index === 0 ?
-                    {type: IMAGE_REFERENCE, code: checkedImage(node, scope)} :
-                    {type: 'number', code: integerExpression(node, scope)})];
+            const operands = [{type: IMAGE_REFERENCE, code: art}, ...args.map((node, index) => {
+                if (method === 'game_draw_image' && index === 0) {
+                    return {type: IMAGE_REFERENCE, code: checkedImage(node, scope)};
+                }
+                if (method === 'game_map_image_rect' && index === 4) {
+                    return {type: BUFFER_REFERENCE, code: values.requireType(node, values.expression(node, scope), BUFFER_REFERENCE)};
+                }
+                return {type: 'number', code: integerExpression(node, scope)};
+            })];
             return sequence([image, ...args], operands, ordered =>
                 `${method}(${[...ordered, ...options].join(', ')}, __FILE__, __LINE__)`) + ';';
         }
@@ -2844,8 +2850,8 @@ game_continue_after_tile_move(${resume});`));
             renderCallbacks.push({symbol, callback});
             return `game_register_render_callback(${symbol}, ${api === 'game.onShade'});`;
         }
-        if (/^screen\.(?:fill|fillRect|print|clearScreen|printString)$/.test(api) && !scope.has('screen') && !functions.has(api)) {
-            refuse(form, 'Draw with screen.fill, screen.fillRect or screen.print inside game.onPaint or game.onShade.');
+        if (/^screen\.(?:fill|fillRect|mapRect|print|clearScreen|printString)$/.test(api) && !scope.has('screen') && !functions.has(api)) {
+            refuse(form, 'Draw with screen.fill, screen.fillRect, screen.mapRect or screen.print inside game.onPaint or game.onShade.');
         }
         if (api === 'helpers.imageFillPolygon4' && !scope.has('helpers') && !functions.has(api)) {
             const nodes = call(form, 10);
@@ -5719,7 +5725,7 @@ arcade_resume_${step}:;`);
                 (node.elseStatement ? ` else ${body([renderStatement(node.elseStatement)])}` : '');
         }
         if (!ts.isExpressionStatement(node) || !ts.isCallExpression(node.expression) || scope.has('screen')) {
-            refuse(node, 'Draw with screen.fill, screen.fillRect or screen.print inside an Arcade paint callback.');
+            refuse(node, 'Draw with screen.fill, screen.fillRect, screen.mapRect or screen.print inside an Arcade paint callback.');
         }
         const form = node.expression;
         const api = name(form.expression);
@@ -5732,13 +5738,21 @@ arcade_resume_${step}:;`);
             effect = `game_render_fill(target, 0, 0, 160, 120, ${integer(color)});`;
         } else if (api === 'screen.fillRect') {
             effect = `game_render_fill(target, ${call(form, 5).map(integer).join(', ')});`;
+        } else if (api === 'screen.mapRect') {
+            const args = call(form, 5);
+            const bufferNode = args[4];
+            const buffer = values.requireType(bufferNode, values.expression(bufferNode, scope), BUFFER_REFERENCE);
+            const operands = [...args.slice(0, 4).map(operand => ({type: 'number', code: integer(operand)})),
+                {type: BUFFER_REFERENCE, code: buffer}];
+            effect = sequence(args, operands, ordered =>
+                'game_map_screen_rect(target, ' + ordered.join(', ') + ', __FILE__, __LINE__)') + ';';
         } else if (api === 'screen.print' && form.arguments.length >= 3 && form.arguments.length <= 4) {
             const [message, x, y, color] = call(form, form.arguments.length);
             const text = textSpriteArgument(message, scope);
             const print = `game_render_print(target, ${text.code}, ${integer(x)}, ${integer(y)}, ${color ? integer(color) : 1});`;
             effect = text.setup ? body([text.setup, print]) : print;
         } else {
-            refuse(form, 'Use screen.fill, screen.fillRect or screen.print with the default font in an Arcade paint callback.');
+            refuse(form, 'Use screen.fill, screen.fillRect, screen.mapRect or screen.print with the default font in an Arcade paint callback.');
         }
         return located(node, effect);
     }
