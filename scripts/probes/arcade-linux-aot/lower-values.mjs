@@ -11,12 +11,18 @@ export const SCENE_KIND_INDEX = 'scene sprite kinds';
 export const IMAGE_LIST = 'Image[]';
 export const NUMBER_LIST = 'number[]';
 export const NUMBER_LISTS = 'number[][]';
+export const BOOLEAN_LIST = 'boolean[]';
+export const BOOLEAN_PLANES = 'boolean[][]';
+export const BOOLEAN_GENERATIONS = 'boolean[][][]';
 export const BUFFER_LIST = 'Buffer[]';
 export const LIST_ELEMENTS = new Map([
     [SPRITE_LIST, {type: SPRITE_REFERENCE, field: 'sprite', annotation: 'Sprite'}],
     [IMAGE_LIST, {type: IMAGE_REFERENCE, field: 'image', annotation: 'Image'}],
     [NUMBER_LIST, {type: 'number', field: 'number', annotation: 'number'}],
     [NUMBER_LISTS, {type: NUMBER_LIST, field: 'list', annotation: NUMBER_LIST}],
+    [BOOLEAN_LIST, {type: 'boolean', field: 'boolean_cell', annotation: 'boolean', kind: 'BOOLEAN'}],
+    [BOOLEAN_PLANES, {type: BOOLEAN_LIST, field: 'list', annotation: BOOLEAN_LIST, kind: 'BOOLEAN_ROWS'}],
+    [BOOLEAN_GENERATIONS, {type: BOOLEAN_PLANES, field: 'list', annotation: BOOLEAN_PLANES, kind: 'BOOLEAN_ROWS'}],
     [BUFFER_LIST, {type: BUFFER_REFERENCE, field: 'list', annotation: BUFFER_REFERENCE}]
 ]);
 export const BACKGROUND_WORKER = 'background callback';
@@ -103,6 +109,7 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
             if (op) return `((${condition(node.left, scope, true)}) ${op} (${condition(node.right, scope, true)}))`;
         }
         const value = expression(node, scope, 'boolean');
+        if ([BOOLEAN_LIST, BOOLEAN_PLANES, BOOLEAN_GENERATIONS].includes(value.type)) return `(${value.code} != NULL)`;
         if (value.type === IMAGE_REFERENCE) return `arcade_image_present(${value.code})`;
         if (value.type === LEGACY_TILE_LOCATION) return `((${value.code}).origin != NULL)`;
         if (value.numericListItem || (allowNumeric && value.type === 'number')) return `((${value.code}) != 0)`;
@@ -169,6 +176,15 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
             }
             const candidate = undefinedValue(node.right, scope) ? node.left :
                 undefinedValue(node.left, scope) ? node.right : null;
+            if (candidate && ts.isElementAccessExpression(candidate)) {
+                const value = arcadeExpression(candidate, scope);
+                if (value?.booleanCell) {
+                    return {type: 'boolean', code: `(${value.booleanCell} ${equality.get(node.operatorToken.kind)} ARCADE_BOOLEAN_MISSING)`};
+                }
+                if (value?.booleanRow) {
+                    return {type: 'boolean', code: `(${value.code} ${equality.get(node.operatorToken.kind)} NULL)`};
+                }
+            }
             const binding = candidate && (namespaceBinding(candidate, scope) ??
                 (ts.isIdentifier(candidate) ? scope.get(candidate.text) : null));
             if (binding?.state) {
@@ -268,6 +284,11 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
                     {type: 'boolean', code: orderedPair(([a, b]) => `((${a}) ${ordered.get(op)} (${b}))`)};
             }
             if (equality.has(op)) {
+                if (left.type === 'boolean' && right.type === 'boolean' && (left.booleanCell || right.booleanCell)) {
+                    const cell = value => ({type: 'number', code: value.booleanCell ?? `((${value.code}) ? ARCADE_BOOLEAN_TRUE : ARCADE_BOOLEAN_FALSE)`});
+                    return {type: 'boolean', code: sequence([node.left, node.right], [cell(left), cell(right)],
+                        ([a, b]) => `((${a}) ${equality.get(op)} (${b}))`)};
+                }
                 if (left.type === IMAGE_REFERENCE || right.type === IMAGE_REFERENCE) {
                     refuse(node, 'Compare Arcade image pixels instead of image identity.');
                 }
