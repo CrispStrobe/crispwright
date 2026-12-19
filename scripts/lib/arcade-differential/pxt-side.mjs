@@ -111,6 +111,25 @@ async function recordOne(browser, port, code, schedule, {seconds, fps, seed, ent
                     }, edge);
                     continue;
                 }
+                if (edge.kind === 'pointer') {
+                    await page.evaluate(({event, button, x, y, dx, dy}) => {
+                        const mouse = window.__bwPxtRuntime.board.mouseState;
+                        if (event === 'wheel') {
+                            mouse.onWheelEvent(dx, dy, 0);
+                            return;
+                        }
+                        const inside = x >= 0 && x < 160 && y >= 0 && y < 120;
+                        const wasInside = Boolean(window.__bwReplayPointerInside);
+                        const send = type => mouse.onEvent({type: 'pointer' + type, button}, x, y);
+                        if (inside !== wasInside) {
+                            window.__bwReplayPointerInside = inside;
+                            send(inside ? 'over' : 'out');
+                            send(inside ? 'enter' : 'leave');
+                        }
+                        if (inside) send(event);
+                    }, edge);
+                    continue;
+                }
                 await page.evaluate(({button, down, player}) => {
                     const board = window.__bwPxtRuntime.board;
                     if (player > 1) board.handleKeyEvent(button, down, player - 1);

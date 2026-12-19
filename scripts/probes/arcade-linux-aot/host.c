@@ -7127,14 +7127,119 @@ static void clear_browser_keys(void) {
     }
 }
 
+enum arcade_pointer_event {
+    POINTER_DOWN, POINTER_UP, POINTER_MOVE, POINTER_LEAVE, POINTER_ENTER, POINTER_CANCEL,
+    POINTER_OVER, POINTER_OUT, POINTER_WHEEL, POINTER_EVENT_COUNT
+};
+
+typedef void (*pointer_callback)(int32_t, int32_t, int32_t);
+static pointer_callback pointer_events[POINTER_EVENT_COUNT];
+static pointer_callback pointer_button_events[2][SDL_BUTTON_X2 + 1];
+static int32_t pointer_data[5];
+static unsigned pointer_buttons;
+static bool pointer_inside;
+static bool pointer_wheel_delivered;
+static uint64_t pointer_wheel_millis;
+
+void game_register_pointer_event(unsigned event, unsigned button, bool button_handler, pointer_callback callback) {
+    if (button_handler) pointer_button_events[event][button] = callback;
+    else pointer_events[event] = callback;
+}
+
+bool game_pointer_pressed(unsigned button) {
+    return button ? (pointer_buttons & SDL_BUTTON(button)) != 0 : pointer_buttons != 0;
+}
+
+int32_t game_pointer_value(unsigned field) {
+    return pointer_data[field];
+}
+
+void game_pointer_cursor(bool visible) {
+    SDL_ShowCursor(visible ? SDL_ENABLE : SDL_DISABLE);
+}
+
+static void emit_pointer_event(enum arcade_pointer_event event, pointer_callback callback) {
+    if (!callback) return;
+    if (event == POINTER_WHEEL) callback(pointer_data[2], pointer_data[3], pointer_data[4]);
+    else callback(pointer_data[0], pointer_data[1], 0);
+}
+
+static void pointer_boundary(bool inside) {
+    if (pointer_inside == inside) return;
+    pointer_inside = inside;
+    const enum arcade_pointer_event boundary = inside ? POINTER_OVER : POINTER_OUT;
+    const enum arcade_pointer_event crossing = inside ? POINTER_ENTER : POINTER_LEAVE;
+    emit_pointer_event(boundary, pointer_events[boundary]);
+    emit_pointer_event(crossing, pointer_events[crossing]);
+}
+
+static void pointer_position(int32_t x, int32_t y) {
+    // SDL_RenderSetLogicalSize projects mouse events to the game framebuffer,
+    // including the letterbox offset, before they reach SDL_PollEvent.
+    pointer_data[0] = x;
+    pointer_data[1] = y;
+    pointer_boundary(x >= 0 && x < WIDTH && y >= 0 && y < HEIGHT);
+}
+
+static void pointer_button_edge(unsigned button, bool down) {
+    const enum arcade_pointer_event event = down ? POINTER_DOWN : POINTER_UP;
+    if (down) pointer_buttons |= SDL_BUTTON(button);
+    else pointer_buttons &= ~SDL_BUTTON(button);
+    emit_pointer_event(event, pointer_events[event]);
+    emit_pointer_event(event, pointer_button_events[event][button]);
+    emit_pointer_event(event, pointer_button_events[event][0]);
+}
+
+static void pointer_cancel(void) {
+    if (!pointer_buttons) return;
+    emit_pointer_event(POINTER_CANCEL, pointer_events[POINTER_CANCEL]);
+    pointer_buttons = 0;
+}
+
+static void pointer_wheel(const SDL_MouseWheelEvent *wheel) {
+#if SDL_VERSION_ATLEAST(2, 0, 18)
+    const double x = wheel->preciseX, y = wheel->preciseY;
+#else
+    const double x = wheel->x, y = wheel->y;
+#endif
+    // Represent one SDL scroll step as 100 browser wheel pixels. SDL's
+    // positive vertical direction is the reverse of WheelEvent.deltaY.
+    const int direction = wheel->direction == SDL_MOUSEWHEEL_FLIPPED ? -1 : 1;
+    pointer_data[2] = (int32_t)(100 * direction * x);
+    pointer_data[3] = (int32_t)(-100 * direction * y);
+    if (!pointer_wheel_delivered || clock_millis - pointer_wheel_millis >= 50) {
+        pointer_wheel_delivered = true;
+        pointer_wheel_millis = clock_millis;
+        emit_pointer_event(POINTER_WHEEL, pointer_events[POINTER_WHEEL]);
+    }
+}
+
 static bool dispatch(void) {
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
         switch (event.type) {
             case SDL_QUIT:
                 return false;
+            case SDL_MOUSEMOTION:
+                pointer_position(event.motion.x, event.motion.y);
+                if (pointer_inside) emit_pointer_event(POINTER_MOVE, pointer_events[POINTER_MOVE]);
+                break;
+            case SDL_MOUSEBUTTONDOWN:
+            case SDL_MOUSEBUTTONUP: {
+                pointer_position(event.button.x, event.button.y);
+                const unsigned button = event.button.button;
+                const bool down = event.type == SDL_MOUSEBUTTONDOWN;
+                if (button >= SDL_BUTTON_LEFT && button <= SDL_BUTTON_X2 &&
+                    (pointer_inside || (!down && game_pointer_pressed(button)))) pointer_button_edge(button, down);
+                break;
+            }
+            case SDL_MOUSEWHEEL:
+                if (pointer_inside) pointer_wheel(&event.wheel);
+                break;
             case SDL_WINDOWEVENT:
+                if (event.window.event == SDL_WINDOWEVENT_LEAVE) pointer_boundary(false);
                 if (event.window.event == SDL_WINDOWEVENT_FOCUS_LOST) {
+                    pointer_cancel();
                     const unsigned before = input_mask(0);
                     keyboard_buttons = 0;
                     clear_browser_keys();
@@ -7186,6 +7291,43 @@ static bool dispatch(void) {
                 break;
         }
     }
+    return true;
+}
+
+static bool queue_probe_pointer(SDL_Window *window, const char *command, size_t width) {
+    SDL_Event event = {0};
+    int x, y, consumed;
+    unsigned button;
+    if (sscanf(command, "pointer-move=%d,%d%n", &x, &y, &consumed) == 2 && (size_t)consumed == width) {
+        event.type = SDL_MOUSEMOTION;
+        event.motion.windowID = SDL_GetWindowID(window);
+        event.motion.x = x;
+        event.motion.y = y;
+    } else if (sscanf(command, "pointer-wheel=%d,%d%n", &x, &y, &consumed) == 2 && (size_t)consumed == width) {
+        event.type = SDL_MOUSEWHEEL;
+        event.wheel.windowID = SDL_GetWindowID(window);
+        event.wheel.x = x;
+        event.wheel.y = y;
+#if SDL_VERSION_ATLEAST(2, 0, 18)
+        event.wheel.preciseX = (float)x;
+        event.wheel.preciseY = (float)y;
+#endif
+    } else {
+        const bool down = strncmp(command, "pointer-down=", 13) == 0;
+        if (!down && strncmp(command, "pointer-up=", 11) != 0) return false;
+        const unsigned prefix = down ? 13 : 11;
+        if (sscanf(command + prefix, "%u,%d,%d%n", &button, &x, &y, &consumed) != 3 ||
+            prefix + (size_t)consumed != width || button < SDL_BUTTON_LEFT || button > SDL_BUTTON_X2) {
+            SDL_SetError("Invalid pointer input: %s", command);
+            fail("Read Arcade probe input");
+        }
+        event.type = down ? SDL_MOUSEBUTTONDOWN : SDL_MOUSEBUTTONUP;
+        event.button.windowID = SDL_GetWindowID(window);
+        event.button.button = (uint8_t)button;
+        event.button.x = x;
+        event.button.y = y;
+    }
+    if (SDL_PushEvent(&event) != 1) fail("Queue Arcade probe pointer input");
     return true;
 }
 
@@ -7351,8 +7493,18 @@ int main(int argc, char **argv) {
     probe_input = probe;
     if (probe) SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
     SDL_InitSubSystem(SDL_INIT_GAMECONTROLLER);
+    int window_width = probe ? WIDTH : WIDTH * 4, window_height = probe ? HEIGHT : HEIGHT * 4;
+    const char *probe_viewport = probe ? SDL_getenv("BW_ARCADE_PROBE_VIEWPORT") : NULL;
+    if (probe_viewport) {
+        char extra;
+        if (sscanf(probe_viewport, "%dx%d%c", &window_width, &window_height, &extra) != 2 ||
+            window_width < WIDTH || window_height < HEIGHT || window_width > 4096 || window_height > 4096) {
+            SDL_SetError("Invalid probe viewport: %s", probe_viewport);
+            fail("Read Arcade probe viewport");
+        }
+    }
     SDL_Window *window = SDL_CreateWindow("Arcade AOT probe", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
-        probe ? WIDTH : WIDTH * 4, probe ? HEIGHT : HEIGHT * 4, probe ? SDL_WINDOW_HIDDEN : SDL_WINDOW_RESIZABLE);
+        window_width, window_height, probe ? SDL_WINDOW_HIDDEN : SDL_WINDOW_RESIZABLE);
     if (!window) fail("Open SDL window");
     SDL_Renderer *renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_SOFTWARE);
     if (!renderer) fail("Open SDL renderer");
@@ -7421,7 +7573,9 @@ int main(int argc, char **argv) {
                 if (suffix) millis += parse_probe_wait(suffix + 1, command);
                 clock_millis = millis;
                 const bool browser_down = strncmp(command, "browser-key-down=", 17) == 0;
-                if (!pad && (browser_down || strncmp(command, "browser-key-up=", 15) == 0)) {
+                if (!pad && queue_probe_pointer(window, command, width)) {
+                    // The next probe frame dispatches the same SDL event as a real mouse.
+                } else if (!pad && (browser_down || strncmp(command, "browser-key-up=", 15) == 0)) {
                     const char *number = command + (browser_down ? 17 : 15);
                     char *end;
                     const unsigned long id = strtoul(number, &end, 10);

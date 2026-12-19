@@ -7,18 +7,29 @@ import {join, resolve} from 'node:path';
 import {recordOriginal} from '../../lib/arcade-differential/pxt-side.mjs';
 import {buildArcadeProbe, compileArcadeProbeHost} from './build.mjs';
 
-export async function createGameplayReplay (script, {captureMusic = false, observeDialogPolls = false, compareSprites} = {}) {
+export async function createGameplayReplay (script, {captureMusic = false, observeDialogPolls = false, compareSprites, viewport} = {}) {
     const [destination] = process.argv.slice(2);
     if (!destination || process.argv.length !== 3) throw new Error(`Usage: node ${script} output-directory`);
     const output = resolve(destination);
     await mkdir(output);
     const host = compileArcadeProbeHost(join(output, 'host.o'));
-    const env = {...process.env, SDL_VIDEODRIVER: 'dummy', SDL_AUDIODRIVER: 'dummy'};
+    const env = {...process.env, SDL_VIDEODRIVER: 'dummy', SDL_AUDIODRIVER: 'dummy',
+        ...(viewport && {BW_ARCADE_PROBE_VIEWPORT: viewport.join('x')})};
     const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
     const rgb = frame => Buffer.concat(Array.from(frame.pix,
         pixel => Buffer.from(frame.palette[parseInt(pixel, 16)], 'hex')));
 
-    function buttonEdge (input) {
+    function inputEdge (input) {
+        const pointer = /^pointer-(move|down|up|wheel)=(-?\d+),(-?\d+)(?:,(-?\d+))?$/.exec(input);
+        if (pointer) {
+            const [, event, first, second, third] = pointer;
+            if (event === 'wheel') return {kind: 'pointer', event, dx: 100 * Number(first), dy: -100 * Number(second)};
+            const [width, height] = viewport || [160, 120];
+            const scale = Math.min(width / 160, height / 120);
+            const x = (Number(third === undefined ? first : second) - (width - 160 * scale) / 2) / scale;
+            const y = (Number(third === undefined ? second : third) - (height - 120 * scale) / 2) / scale;
+            return {kind: 'pointer', event, button: third === undefined ? 0 : Number(first) - 1, x, y};
+        }
         const browserKey = /^browser-key-(down|up)=(\d+)$/.exec(input);
         if (browserKey) return {kind: 'browser-key', code: Number(browserKey[2]), down: browserKey[1] === 'down'};
         const match = /^(?:pad([1-4]):)?([+-])(left|right|up|down|a|b)$/.exec(input);
@@ -31,13 +42,13 @@ export async function createGameplayReplay (script, {captureMusic = false, obser
     function replay (name, source, frameCount, events = {}, sampleFrames = null, projectFiles = null, originalFiles = projectFiles) {
         const steps = Array.from({length: frameCount - 1}, (_, index) =>
             events[index + 1] ? events[index + 1] + '@20' : 'wait=20');
-        const edges = new Map(Object.entries(events).map(([frame, input]) => [Number(frame) * 2 - 1, buttonEdge(input)]));
+        const edges = new Map(Object.entries(events).map(([frame, input]) => [Number(frame) * 2 - 1, inputEdge(input)]));
         return compareReplay(name, source, steps, edges, sampleFrames, projectFiles, false, originalFiles);
     }
 
     function replayTimeline (name, source, steps, events) {
         // The PXT recorder applies an input at t before taking its t + 10 ms sample.
-        const edges = new Map(Object.entries(events).map(([ms, input]) => [Number(ms) / 10, buttonEdge(input)]));
+        const edges = new Map(Object.entries(events).map(([ms, input]) => [Number(ms) / 10, inputEdge(input)]));
         return compareReplay(name, source, steps, edges, null, null, true);
     }
 
