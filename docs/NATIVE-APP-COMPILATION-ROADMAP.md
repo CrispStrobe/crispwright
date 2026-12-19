@@ -475,9 +475,11 @@ in NA-03/04. A wrapped VM or native-only renderer does not pass this probe.
 qualifies bounded values, procedures, periodic callbacks and sprite lifecycles
 against pinned MakeCode. Its [desktop input and palette slice](ARCADE-LINUX-AOT-PROBE.md#linux-arcade-desktop-input-palette-operations-and-text-fields)
 adds browser keyboard and mouse delivery, palette-rectangle remapping, and
-managed string fields. The Linux package builder accepts those input APIs in
-standalone TypeScript listings. Multi-file project packaging and the general
-value, scheduling, ownership and graphics gates remain open.
+managed string fields. The [project package path](ARCADE-LINUX-AOT-PROBE.md#linux-arcade-project-packages-controller-replacement-and-inheritance)
+preserves declared authored TypeScript files in the standalone Linux archive
+and verifies the relocated application. The shared provider still has a
+single-file source contract. Packaging with PXT-generated companions, Python
+and the general value, scheduling, ownership and graphics gates remain open.
 
 - [ ] **NA-03a, values and control:** define the derived native representation,
   numeric/string/list conversions, variables, arrays, procedures, closures and

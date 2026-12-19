@@ -2281,25 +2281,58 @@ Circle library reaches a nested `Circle[]` field after compiling its
 string fields and setters. These are first compiler diagnostics for the
 original inputs.
 
+### Linux Arcade project packages, controller replacement, and inheritance
+
+The native smoke audit verified all 1,199 archived inputs. It passed
+419 projects. Every one of the 417 previous passes retained all sampled
+frame hashes. The unchanged Mag Beta and Moving Ducks 1 Player Complete
+archives also compiled offline in pinned MakeCode. Four focused replays
+matched 74 frames against the reference. The integrated test gates passed
+278 targeted tests and six Linux package tests.
+
+- The standalone Linux package builder accepts an authored TypeScript
+  `pxt.json` project, including its declared production sources and native
+  generated resource data. The verified archive stores original UTF-8
+  source in `source/project.json`, with stable paths in generated C.
+  Packaged applications run with the system SDL2 runtime. Active Python,
+  PXT-generated TypeScript companions and legacy JRES preprocessing still
+  use the project build route.
+- Direct controller handlers and multiplayer callbacks can replace earlier
+  registrations. A second multiplayer registration updates its original
+  wrapper while preserving a direct handler that subsequently took over
+  that player's button. Startup delays preserve each binding's installation
+  point. The unchanged Mag Beta archive now compiles in pinned MakeCode
+  and passes native smoke.
+- Nullable legacy action-animation bindings accept later construction in
+  source order. The exact Moving Ducks 1 Player Complete archive passes
+  native smoke and pinned MakeCode compilation. Hero Run reaches the
+  remaining decimal gravity expression.
+- Authored scalar classes can extend a named class in the same namespace
+  and inherit its fields, accessors and methods. Explicit and implicit
+  constructor forwarding preserve base instance state. Base aliases and
+  `super` method calls use the same live object. Cursor Menu still
+  requires inheritance from the SDK Sprite type.
+- Image pixel reads and writes convert real coordinates to signed 32-bit
+  values at the runtime boundary. Positive and negative fractions follow
+  the pinned simulator's truncation and clipping. The unchanged 2D array
+  of life project reaches real-coordinate storage in its number list.
+
 ### Next Linux Arcade capabilities
 
-- **Standalone packages from Arcade project inputs.** Extend the Linux
-  package builder and its caller to accept `pxt.json` through the same
-  project reader as `build.mjs`. Preserve the original project files and
-  dependency declarations in a fixed, verifiable payload. Keep existing
-  single-file archives readable. Bind the generated C to the original
-  inputs and the compiler used, including the pinned PXT inputs when it
-  generates Python or resource companions. Finish with reproducibility,
-  tamper detection and a relocated executable replay of an actual
-  `browser-events` project using no build tree or development tools.
-- **Nullable legacy action animation bindings.** Qualify the exact
-  Hero Run project and the other archives whose first blocker is a
-  declaration such as `let mainCrouchRight: animation.Animation = null`.
-  Preserve source order when a later `createAnimation` initializes that
-  binding, including frame additions, attachment to a sprite and action
-  selection. Compare the first visible frame, action transitions and
-  resets in pinned MakeCode. Verify a replacement or a null read with
-  the reference runtime before admitting it.
+- **Packages that use the pinned project generator.** Extend the standalone
+  project package to active Python, PXT-generated TypeScript companions
+  and legacy resource galleries. Bind every generator input and output
+  to the package receipt. Rebuild and replay a relocated Python or
+  generated-tilemap archive and reject altered or stale inputs. Extend
+  the shared app provider after its source snapshot can represent the
+  same manifest and production files.
+- **Legacy animation users and real-valued game state.** Start with the
+  first Hero Run gravity calculation after action animation registration.
+  Qualify assigned real numbers, physics updates and rising and falling
+  transitions in the pinned simulator. Qualify real list storage for the
+  unchanged 2D array of life project and replay cell clicks across empty
+  and populated positions. Keep list indexes and image pixel coordinates
+  at their existing integer boundaries.
 - **Versioned package gaps.** Rank the exact dependency and version groups
   in `unsupportedDependencyCounts`. Distinguish unsupported packages from
   unqualified versions of already integrated packages. For each admitted
@@ -2314,13 +2347,11 @@ original inputs.
   interactive sprites and preserve arbitrary parent-scene state during
   modal dialogs. Qualify per-key repeat settings and listener removal
   using pinned PXT before admitting them.
-- **Cursor Menu inheritance and Mag Beta controller ownership.** For
-  Cursor Menu, compare base initialization, inherited lookup and overrides
-  across two live instances. For Mag Beta, preserve pinned PXT's primary
-  controller callback replacement when a later `mp.onButtonEvent`
-  registration names the same player and button. Include both registration
-  orders and a startup wait between registrations. Re-audit both unchanged
-  projects and compare their first interaction frames when runnable.
+- **Cursor Menu SDK inheritance and dispatch.** Qualify an authored
+  subclass of the SDK Sprite type and its construction and lifetime on
+  a live scene. Verify storage, overridden method dispatch and callable
+  fields against pinned MakeCode. Re-audit the unchanged Cursor Menu
+  archive without broadening the admitted scalar class storage model.
 - **Duckie reference fields and framebuffer reads.** Start at
   `LightSource.anchor` in the hash-verified Duckie archive. Qualify
   interface-shaped references with independent instance state and alias
