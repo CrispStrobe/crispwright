@@ -21,8 +21,8 @@ chip model's register state.
 `compileOnly` (sb3-creator #314) until this lands.
 
 2026-12-19: design written first (`notes/stage-machine-bus-design.md`).
-Blocked on an owner decision before code: who owns the chips when a full
-example runs both the Stage program and the ROM on one green flag, where the
-Stage's CPU-less chip models come from (cw-board has no board bus API), and
-whether the `z80_*` opcodes get their own `z80` extension (a `machine`
-extension cannot define them).
+Owner decision the same day: option A (the Stage gets its own CPU-less chip
+models from the program's CHIP lines, handed to the extensions by the GUI and
+wired to the screen and audio; while a booted ROM runs, the Stage blocks write
+nothing and warn once) and two extensions, `machine` and `z80`, with no emitter
+change. Details in the note.

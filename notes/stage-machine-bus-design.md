@@ -118,3 +118,19 @@ emitter change. It never fights the CPU, keeps today's Run behaviour, and adds
 Stage behaviour where nothing runs now.
 
 Plus the id question from Finding 1: two extensions, or rename `z80_*` upstream.
+
+## Owner decision (2026-12-19)
+
+**Option A, with two extensions.** Recorded as given:
+
+- The Stage gets its own chip models with no CPU, built from the program's `CHIP`
+  lines (`runtime.stc.machine`) and handed to the extensions by the GUI, wired to
+  the VDP/CRTC screen and the audio widget.
+- While a booted ROM is running, the Stage blocks write nothing and warn once, so
+  the toolbar green flag behaves as it does today.
+- Two gallery extensions, `machine` and `z80`, no emitter change. All ten opcodes
+  are covered, `machine_mem_read` included.
+- Order: sb3-creator drops `compileOnly` first; the CrispWright PR vendors the
+  extensions and moves the sb3-creator pin in the same change, with the pin-move
+  records #2892 carried.
+- Every chip write is asserted against the cw-board model's register state.

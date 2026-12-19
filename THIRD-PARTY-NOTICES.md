@@ -2074,6 +2074,14 @@ The Devices and STC12 / 8051 pins extensions are by CrispStrobe. The
 bundled copies retain their MPL-2.0 source headers. The corresponding upstream
 sources are pinned in `bundled-upstream-pins.json`.
 
+## Machine Bus and Z80 Ports extensions (machine-bus) — MPL-2.0
+
+The Machine Bus (`machine`) and Z80 Ports (`z80`) extensions are by CrispStrobe.
+The bundled copies in `overlay/scratch-vm/src/extensions/crispstrobe/machine/`
+and `.../z80/` retain their MPL-2.0 source headers. The corresponding upstream
+sources are pinned by the scoped `machine-bus` pin in `vendor-pins.json` and in
+`bundled-upstream-pins.json`.
+
 ## BBC-style video lesson ROM — BSD-3-Clause
 
 `static/roms/bbc-video-6502.rom` is built from the Brickwright lesson source

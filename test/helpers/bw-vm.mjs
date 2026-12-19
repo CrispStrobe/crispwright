@@ -202,7 +202,7 @@ export async function stepFrames(vm, frames, frameMs = 1000 / 30) {
     }
 }
 
-export async function runProgram (source, {frames = 12, keys = [], uploads = [], storage = false, retainExtensionTimers = false, frameAuthority = 'manual', observeCreator = null, countExtensionCalls = true} = {}) {
+export async function runProgram (source, {frames = 12, keys = [], uploads = [], storage = false, retainExtensionTimers = false, frameAuthority = 'manual', observeCreator = null, countExtensionCalls = true, circuitBoard, prepareRuntime = null} = {}) {
     if(typeof countExtensionCalls!=='boolean')throw new Error('Extension call observation must be explicitly boolean');
     const creator = new SB3Creator();
     try { creator.parse(source); }
@@ -214,7 +214,7 @@ export async function runProgram (source, {frames = 12, keys = [], uploads = [],
     }
     if (observeCreator) observeCreator(creator, null);
     return runCreatedProgram(creator, {frames, keys, uploads, storage, retainExtensionTimers,
-        frameAuthority, countExtensionCalls});
+        frameAuthority, countExtensionCalls, circuitBoard, prepareRuntime});
 }
 
 /** Continue an actual parsed Creator through the original VM path. Optional
@@ -224,7 +224,8 @@ export async function runProgram (source, {frames = 12, keys = [], uploads = [],
  */
 export async function runCreatedProgram (creator, {frames = 12, keys = [], uploads = [], storage = false,
     retainExtensionTimers = false, frameAuthority = 'manual', countExtensionCalls = true,
-    animationResources = [], artworkContext = null, artworkVM = null, observeRun = null, circuitBoard} = {}) {
+    animationResources = [], artworkContext = null, artworkVM = null, observeRun = null, circuitBoard,
+    prepareRuntime = null} = {}) {
     if(typeof countExtensionCalls!=='boolean')throw new Error('Extension call observation must be explicitly boolean');
     for (const upload of uploads) {
         if (upload.mode === 'add') {
@@ -312,6 +313,9 @@ export async function runCreatedProgram (creator, {frames = 12, keys = [], uploa
     }
     if (creator.project.stc) vm.runtime.stc = creator.project.stc;
     if (circuitBoard) vm.runtime.circuitBoard = circuitBoard;
+    // A host seam the GUI installs on the runtime (runtime.machineBus), set up
+    // after load and before the green flag, as the GUI's own does.
+    if (prepareRuntime) prepareRuntime(vm.runtime);
     const loadedOpcodes = new Set();
     let blockCount = 0;
     for (const target of vm.runtime.targets) {
