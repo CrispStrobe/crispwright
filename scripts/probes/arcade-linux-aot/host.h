@@ -552,6 +552,10 @@ bool game_button_pressed(enum arcade_button button);
 bool game_player_button_pressed(unsigned player, enum arcade_button button);
 bool game_player_connected(unsigned player);
 bool game_any_button_pressed(void);
+void game_register_pointer_event(unsigned event, unsigned button, bool button_handler, void (*callback)(int32_t, int32_t, int32_t));
+bool game_pointer_pressed(unsigned button);
+int32_t game_pointer_value(unsigned field);
+void game_pointer_cursor(bool visible);
 void arcade_any_button(void);
 void arcade_any_button_released(void);
 

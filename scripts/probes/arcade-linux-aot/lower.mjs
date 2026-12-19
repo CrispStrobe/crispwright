@@ -320,6 +320,13 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
     const statusEvents = [];
     const infoEvents = [];
     const keyboardEvents = [];
+    const pointerHandlers = [];
+    const pointerButtons = new Map([
+        ['Any', 0], ['Left', 1], ['Wheel', 2], ['Right', 3], ['Back', 4], ['Forward', 5]
+    ]);
+    const pointerValues = new Map([['mouseX', 0], ['mouseY', 1], ['wheelDx', 2], ['wheelDy', 3], ['wheelDz', 4]]);
+    const pointerEvents = new Map(['PointerDown', 'PointerUp', 'PointerMove', 'PointerLeave', 'PointerEnter',
+        'PointerCancel', 'PointerOver', 'PointerOut', 'Wheel'].map((event, index) => ['browserEvents.Event.' + event, index]));
     const tileOverlaps = [];
     const wallHits = [];
     let contact;
@@ -2104,6 +2111,20 @@ game_continue_after_tile_move(${resume});`));
             call(form, 0);
             return {type: 'boolean', code: 'game_browser_key_pressed(' + keyboardKey + ')'};
         }
+        if (api.startsWith('browserEvents.') && !scope.has('browserEvents')) {
+            const field = pointerValues.get(api.slice('browserEvents.'.length));
+            if (field !== undefined) {
+                if (!usesBrowserEvents) refuse(form, 'Enable the bundled browser-events dependency for pointer input.');
+                call(form, 0);
+                return {type: 'number', code: 'game_pointer_value(' + field + ')'};
+            }
+            const button = /^browserEvents\.Mouse(\w+)\.isPressed$/.exec(api);
+            if (button && pointerButtons.has(button[1])) {
+                if (!usesBrowserEvents) refuse(form, 'Enable the bundled browser-events dependency for pointer input.');
+                call(form, 0);
+                return {type: 'boolean', code: 'game_pointer_pressed(' + pointerButtons.get(button[1]) + ')'};
+            }
+        }
         if (api.startsWith('sprites.') && scope.has('sprites')) {
             refuse(form, 'Use a supported Arcade Sprite list operation on the local sprites value.');
         }
@@ -2830,6 +2851,11 @@ game_continue_after_tile_move(${resume});`));
                 `${method}(${[...ordered, ...options].join(', ')}, __FILE__, __LINE__)`) + ';';
         }
         const api = name(form.expression);
+        if (api === 'browserEvents.setCursorVisible' && !scope.has('browserEvents')) {
+            if (!usesBrowserEvents) refuse(form, 'Enable the bundled browser-events dependency for pointer input.');
+            const [visible] = call(form, 1);
+            return 'game_pointer_cursor(' + values.condition(visible, scope) + ');';
+        }
         if (api.startsWith('scroller.') && !scope.has('scroller') && !functions.has(api)) {
             const scroll = scrollCall(form, scope, api);
             if (scroll) return scroll;
@@ -3699,6 +3725,39 @@ game_continue_after_tile_move(${resume});`));
             startupWaits.push({resume, next: start.length, beginScore: preparesSong ? located(statement, music.emit(form)) : null});
         } else if (isBackgroundRegistration(api)) {
             start.push(located(statement, registerBackground(form, globals)));
+        } else if (api.startsWith('browserEvents.') && !globals.has('browserEvents') &&
+            (/^browserEvents\.Mouse\w+\.onEvent$/.test(api) ||
+                ['browserEvents.onMouseMove', 'browserEvents.onWheel'].includes(api) ||
+                api === 'browserEvents.onEvent' && pointerEvents.has(form.arguments[0] && name(form.arguments[0])))) {
+            if (!usesBrowserEvents) refuse(form, 'Enable the bundled browser-events dependency for pointer input.');
+            const mouse = /^browserEvents\.Mouse(\w+)\.onEvent$/.exec(api);
+            const [first, second] = call(form, mouse || api === 'browserEvents.onEvent' ? 2 : 1);
+            const callback = second ?? first;
+            let event, button = 0, arity;
+            if (mouse) {
+                button = pointerButtons.get(mouse[1]);
+                if (button === undefined) refuse(form, 'Use a bundled browser-events mouse button.');
+                event = ['browserEvents.MouseButtonEvent.Pressed', 'browserEvents.MouseButtonEvent.Released'].indexOf(name(first));
+                if (event < 0) refuse(first, 'Use a Pressed or Released mouse button event.');
+                arity = 2;
+            } else if (api === 'browserEvents.onEvent') {
+                event = pointerEvents.get(name(first));
+                arity = 0;
+            } else {
+                event = api === 'browserEvents.onMouseMove' ? 2 : 8;
+                arity = event === 2 ? 2 : 3;
+            }
+            if (!syncCallback(callback, callback.parameters?.length ?? -1, false, true) ||
+                callback.parameters.length > arity || callback.parameters.some(parameter =>
+                    !ts.isIdentifier(parameter.name) || parameter.dotDotDotToken || parameter.questionToken ||
+                    parameter.initializer || parameter.modifiers || (parameter.type && name(parameter.type) !== 'number'))) {
+                refuse(callback, 'Use a synchronous browser-events callback with named numeric parameters.');
+            }
+            const symbol = 'arcade_pointer_event_' + pointerHandlers.length;
+            pointerHandlers.push({callback, symbol});
+            start.push(located(statement, [
+                'game_register_pointer_event(', [event, button, mouse ? 'true' : 'false', symbol].join(', '), ');'
+            ].join('')));
         } else if (api === 'mp.onButtonEvent' || api === 'mp.onControllerEvent') {
             const controllerEvent = api === 'mp.onControllerEvent';
             const [first, second, third] = call(form, controllerEvent ? 2 : 3);
@@ -5231,7 +5290,7 @@ arcade_resume_${step}:;`);
     // visible. Only allow effects whose dialog-scene ownership is modeled.
     function canResumeMusicUnderDialog (blocks) {
         if (authoredFinish || changesTilemap || wallHits.length || tileOverlaps.length || overlaps.length ||
-            statusEvents.length || infoEvents.length) return false;
+            statusEvents.length || infoEvents.length || pointerHandlers.length || keyboardEvents.length) return false;
         return blocks.every(block => !containsOperation(block, node => {
             if (ts.isCallExpression(node)) {
                 const api = name(node.expression);
@@ -5527,6 +5586,15 @@ arcade_resume_${step}:;`);
         functionCode(symbol, dispatch(statements(callback.body, new Map(globals), true))));
     const hudHandlers = infoEvents.map(({callback, symbol}) => 'static ' +
         functionCode(symbol, dispatch(statements(callback.body, new Map(globals), true))));
+    const compiledPointerHandlers = pointerHandlers.map(({callback, symbol}) => {
+        const scope = new Map(globals);
+        const parameters = callback.parameters.map(parameter => values.parameter(parameter, scope, 'number', globals));
+        while (parameters.length < 3) parameters.push({type: 'number', symbol: 'unused_pointer_' + parameters.length});
+        return 'static ' + functionCode(symbol, dispatch([
+            ...parameters.map(parameter => '(void)' + parameter.symbol + ';'),
+            ...statements(callback.body, scope, true)
+        ]), parameters);
+    });
     const statusHandlers = statusEvents.flatMap(({callback, symbol}) => spriteCallback(callback, symbol, false, true));
     const overlapHandlers = overlaps.flatMap(({callback, symbol, registration}) => {
         if (!startupMaySuspend) start.push(registration);
@@ -5784,7 +5852,7 @@ arcade_resume_${step}:;`);
         ...trackSpriteBindings, ...trackImageBindings, ...trackLists, ...registerGlyphs, ...finishDefaults, ...start.slice(0, startupWaits[0]?.next)
     ], true)));
     const hasEntryPoint = Boolean(start.length > inertNamespaceStores || handlers.size ||
-        overlaps.length || wallHits.length || tileOverlaps.length || statusEvents.length || infoEvents.length);
+        overlaps.length || wallHits.length || tileOverlaps.length || statusEvents.length || infoEvents.length || pointerHandlers.length || keyboardEvents.length);
     // A handler may replace its slot. Dispatching another handler could re-enter a
     // procedure while its generated argument temporaries are still live.
     for (const id of procedureEffect.keys()) {
@@ -5820,7 +5888,7 @@ arcade_resume_${step}:;`);
     ];
     const definitions = [
         ...spriteBindings, ...declared, ...namespaceStates, ...handlerDeclarations, ...lifecycleDeclarations,
-        ...timerKeys, ...timerDeclarations, ...backgroundDeclarations, ...procedureSignatures, ...procedures, ...spriteFilters.map(filter => filter.definition), ...compiledHandlers.values(), ...hudHandlers, ...keyboardHandlers,
+        ...timerKeys, ...timerDeclarations, ...backgroundDeclarations, ...procedureSignatures, ...procedures, ...spriteFilters.map(filter => filter.definition), ...compiledHandlers.values(), ...hudHandlers, ...keyboardHandlers, ...compiledPointerHandlers,
         ...lifecycleHandlers, ...statusHandlers, ...overlapHandlers, ...wallHandlers, ...tileHandlers,
         ...generatedBackground, ...startupPredicates, ...renderDefinitions, ...startup, ...frameCode, ...timerCode, ...controllerHandlers,
         `const struct arcade_player_input arcade_player_inputs[ARCADE_PLAYERS] = ${controllerTable};`
