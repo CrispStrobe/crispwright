@@ -109,7 +109,7 @@ struct arcade_legacy_speech {
     int font_width, font_height, foreground, background, owner_ink_top, max_offset;
     double offset, speed, hold;
     bool timed;
-    int64_t end;
+    double end;
 };
 
 struct arcade_text_sprite {
@@ -5128,7 +5128,7 @@ static void position_legacy_speech(struct arcade_sprite *owner, struct arcade_le
     game_flag(speech->bubble.slot, ARCADE_RELATIVE_TO_CAMERA, relative);
 }
 
-void game_sprite_say_legacy(unsigned slot, const char16_t *value, int32_t duration, int32_t foreground, int32_t background) {
+void game_sprite_say_legacy(unsigned slot, const char16_t *value, double duration, int32_t foreground, int32_t background) {
     if (slot >= MAX_SPRITES || !sprites[slot].alive) return;
     struct arcade_sprite *owner = &sprites[slot];
     if (foreground < 0 || foreground > 15 || background < 0 || background > 15) {
@@ -5149,7 +5149,11 @@ void game_sprite_say_legacy(unsigned slot, const char16_t *value, int32_t durati
         SDL_SetError("Arcade sprite speech is longer than its text limit");
         fail("Set Arcade legacy sprite speech");
     }
-    if (duration >= 0) owner->speech_deadline = clock_millis + (uint64_t)duration + 1;
+    if (!isfinite(duration) || duration < INT32_MIN || duration > INT32_MAX) {
+        SDL_SetError("Arcade legacy speech duration is outside the supported range");
+        fail("Set Arcade legacy sprite speech");
+    }
+    if (duration >= 0) owner->speech_deadline = clock_millis + (uint64_t)ceil(duration) + 1;
 
     const struct dialog_font font = dialog_font_for(value);
     const int width = (int)smaller64((int64_t)length * font.width, 100) + 4;
@@ -5165,7 +5169,7 @@ void game_sprite_say_legacy(unsigned slot, const char16_t *value, int32_t durati
         .length = length, .font_width = font.width, .font_height = font.height,
         .foreground = foreground, .background = background, .owner_ink_top = owner->ink_top,
         .max_offset = width == (int)length * font.width + 4 ? -1 : (int)length * font.width - 100,
-        .speed = 45, .hold = 1.5, .timed = timed, .end = (int64_t)clock_millis + duration
+        .speed = 45, .hold = 1.5, .timed = timed, .end = (double)clock_millis + duration
     };
     if (timed && speech->max_offset > 0) {
         speech->speed = fmax(45, (speech->max_offset + 200) / (duration / 1000.0));
@@ -5214,7 +5218,7 @@ static void update_legacy_speech(unsigned depth, const struct arcade_camera *vie
             continue;
         }
         const bool draw_expired = legacy_speech_draw_expired(owner);
-        if (draw_expired || (speech->timed && (int64_t)clock_millis >= speech->end)) {
+        if (draw_expired || (speech->timed && (double)clock_millis >= speech->end)) {
             clear_legacy_speech(owner);
             if (draw_expired) owner->speech_deadline = 0;
             continue;
