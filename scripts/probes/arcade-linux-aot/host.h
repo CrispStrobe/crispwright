@@ -447,10 +447,14 @@ struct arcade_list_item {
     struct arcade_sprite_ref sprite;
     const struct arcade_image *image;
     int32_t number;
+    uint8_t boolean_cell;
     struct arcade_list *list;
 };
-enum arcade_list_kind { ARCADE_LIST_NUMBER, ARCADE_LIST_SPRITE, ARCADE_LIST_IMAGE, ARCADE_LIST_ROWS, ARCADE_LIST_BYTES };
-/* Numeric lists use int32_t; Buffer storage is zero-filled bytes. Other lists use arcade_list_item. */
+enum arcade_list_kind { ARCADE_LIST_NUMBER, ARCADE_LIST_SPRITE, ARCADE_LIST_IMAGE, ARCADE_LIST_ROWS, ARCADE_LIST_BYTES,
+    ARCADE_LIST_BOOLEAN, ARCADE_LIST_BOOLEAN_ROWS };
+/* Sparse Boolean lists preserve holes separately from a stored false value. */
+enum arcade_boolean_cell { ARCADE_BOOLEAN_MISSING, ARCADE_BOOLEAN_FALSE, ARCADE_BOOLEAN_TRUE };
+/* Numeric lists use int32_t. Buffers and Boolean lists use bytes. Other lists use arcade_list_item. */
 struct arcade_list *game_create_list(enum arcade_list_kind kind, size_t count, const void *items,
     const char *source, int line);
 struct arcade_list *game_create_buffer(int32_t length, const char *source, int line);

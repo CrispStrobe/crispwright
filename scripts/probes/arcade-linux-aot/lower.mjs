@@ -2,7 +2,7 @@
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
-import {arcadeValues, BACKGROUND_WORKER, BUFFER_LIST, BUFFER_REFERENCE, IMAGE_LIST, IMAGE_REFERENCE, LIST_ELEMENTS, NUMBER_LIST, SCENE_KIND_INDEX, SPRITE_LIST, SPRITE_REFERENCE, LEGACY_TILE_LOCATION, TILE_LOCATION, TILEMAP_DATA} from './lower-values.mjs';
+import {arcadeValues, BACKGROUND_WORKER, BOOLEAN_LIST, BUFFER_LIST, BUFFER_REFERENCE, IMAGE_LIST, IMAGE_REFERENCE, LIST_ELEMENTS, NUMBER_LIST, SCENE_KIND_INDEX, SPRITE_LIST, SPRITE_REFERENCE, LEGACY_TILE_LOCATION, TILE_LOCATION, TILEMAP_DATA} from './lower-values.mjs';
 import {arcadeMusic} from './lower-music.mjs';
 import {decodePackedArcadeImage} from '../../../overlay/scratch-gui/src/lib/bw-makecode/arcade-assets.js';
 import {MOTION_MATH, motionValueDeclarations} from './lower-motion-values.mjs';
@@ -1223,12 +1223,16 @@ game_continue_after_tile_move(${resume});`));
     function listExpression (node, scope) {
         if (ts.isParenthesizedExpression(node)) return listExpression(node.expression, scope);
         if (ts.isArrayLiteralExpression(node) && node.elements.length &&
+            node.elements.every(item => item.kind === ts.SyntaxKind.TrueKeyword || item.kind === ts.SyntaxKind.FalseKeyword)) {
+            return listLiteral(node, scope, BOOLEAN_LIST);
+        }
+        if (ts.isArrayLiteralExpression(node) && node.elements.length &&
             node.elements.every(item => hasImageValue(item, scope))) return listLiteral(node, scope, IMAGE_LIST);
         if (ts.isArrayLiteralExpression(node) && node.elements.length &&
             node.elements.every(item => bufferOperand(item, scope))) return listLiteral(node, scope, BUFFER_LIST);
         const binding = namespaceBinding(node, scope) ?? (ts.isIdentifier(node) && scope.get(node.text));
         if (binding && LIST_ELEMENTS.has(binding.type)) return {type: binding.type, code: binding.symbol};
-        const row = listItem(node, scope, NUMBER_LIST);
+        const row = listItem(node, scope, null, true);
         if (row) return row;
         if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) &&
             node.expression.name.text === 'filter' && !node.expression.questionDotToken) {
@@ -1283,38 +1287,49 @@ game_continue_after_tile_move(${resume});`));
         return null;
     }
 
-    function listItem (node, scope, expectedType) {
+    function listItem (node, scope, expectedType, wantList = false) {
         const source = listItemSource(node, scope);
         if (!source) return null;
         const {list, target, index} = source;
-        const {type, field} = LIST_ELEMENTS.get(list.type);
-        if (expectedType && type !== expectedType) return null;
+        const {type, field, kind} = LIST_ELEMENTS.get(list.type);
+        if (wantList ? !LIST_ELEMENTS.has(type) : expectedType && type !== expectedType) return null;
         if (!index) {
             call(source.node, 0);
             const effect = source.random ? listPickRandom(list) :
                 `game_list_shift(${list.code}, false, __FILE__, __LINE__)`;
-            return {type, code: effect + '.' + field};
+            const code = effect + '.' + field;
+            return kind === 'BOOLEAN' ? {type, code: `(${code} == ARCADE_BOOLEAN_TRUE)`, booleanCell: code} : {type, code};
         }
         const code = sequence([target, index], [list, {type: 'number', code: integerExpression(index, scope)}],
             ([receiver, offset]) => type === IMAGE_REFERENCE ?
                 `game_list_image_at(${receiver}, ${offset}, __FILE__, __LINE__)` :
                 `game_list_get(${receiver}, ${offset}, __FILE__, __LINE__).${field}`);
-        return {type, code, numericListItem: type === 'number'};
+        if (kind === 'BOOLEAN') return {type, code: `(${code} == ARCADE_BOOLEAN_TRUE)`, booleanCell: code};
+        return {type, code, numericListItem: type === 'number', booleanRow: kind === 'BOOLEAN_ROWS'};
     }
 
     const listValue = (node, scope, type) => ({
         type, code: type === SPRITE_REFERENCE ? spriteArgument(node, scope) :
             values.requireType(node, values.expression(node, scope, type), type)
     });
+    function listElementValue (node, scope, {type, kind}) {
+        if (kind !== 'BOOLEAN') return listValue(node, scope, type);
+        if (ts.isIdentifier(node) && node.text === 'undefined' && !scope.has('undefined') &&
+                !namespaceBinding(node, scope)) return {type: 'number', code: 'ARCADE_BOOLEAN_MISSING'};
+        const value = values.expression(node, scope, 'boolean');
+        return {type: 'number', code: value.booleanCell ??
+            `((${values.requireType(node, value, 'boolean')}) ? ARCADE_BOOLEAN_TRUE : ARCADE_BOOLEAN_FALSE)`};
+    }
     const packListValue = (field, code) => `(struct arcade_list_item){.${field} = ${code}}`;
 
     function listLiteral (node, scope, listType) {
-        const {type, field} = LIST_ELEMENTS.get(listType);
-        const entries = node.elements.map(item => listValue(item, scope, type));
-        const numeric = field === 'number';
-        const kind = field === 'list' ? 'ROWS' : field.toUpperCase();
+        const element = LIST_ELEMENTS.get(listType);
+        const {field} = element;
+        const entries = node.elements.map(item => listElementValue(item, scope, element));
+        const kind = element.kind ?? (field === 'list' ? 'ROWS' : field.toUpperCase());
         const code = sequence(node.elements, entries, items => {
-            const storage = numeric ? '(int32_t[]) {' + items.join(', ') + '}' :
+            const storage = kind === 'NUMBER' || kind === 'BOOLEAN' ?
+                `(${kind === 'NUMBER' ? 'int32_t' : 'uint8_t'}[]) {${items.join(', ')}}` :
                 '(struct arcade_list_item[]) {' + items.map(item => `{.${field} = ${item}}`).join(', ') + '}';
             return `game_create_list(ARCADE_LIST_${kind}, ${items.length}, ${items.length ? storage : 'NULL'}, __FILE__, __LINE__)`;
         });
@@ -1369,8 +1384,9 @@ game_continue_after_tile_move(${resume});`));
             refuse(operation, 'Assign an Arcade list element with =.');
         }
         const {list, target, index} = source;
-        const {type, field} = LIST_ELEMENTS.get(list.type);
-        const args = [list, {type: 'number', code: integerExpression(index, scope)}, listValue(operation.right, scope, type)];
+        const element = LIST_ELEMENTS.get(list.type);
+        const {field} = element;
+        const args = [list, {type: 'number', code: integerExpression(index, scope)}, listElementValue(operation.right, scope, element)];
         return sequence([target, index, operation.right], args, ([receiver, offset, value]) =>
             `game_list_set(${receiver}, ${offset}, ${packListValue(field, value)}, __FILE__, __LINE__)`) + ';';
     }
@@ -1510,9 +1526,9 @@ game_continue_after_tile_move(${resume});`));
         }
         if (method.name.text !== 'push') refuse(method, 'Use push or shift to update an Arcade list.');
         const [item] = call(form, 1);
-        const {type, field} = LIST_ELEMENTS.get(list.type);
-        return sequence([method.expression, item], [list, listValue(item, scope, type)], ([target, value]) =>
-            `game_list_push(${target}, ${packListValue(field, value)}, __FILE__, __LINE__)`) + ';';
+        const element = LIST_ELEMENTS.get(list.type);
+        return sequence([method.expression, item], [list, listElementValue(item, scope, element)], ([target, value]) =>
+            `game_list_push(${target}, ${packListValue(element.field, value)}, __FILE__, __LINE__)`) + ';';
     }
 
     function spriteIdentity (node, scope) {
@@ -4455,6 +4471,7 @@ ${located(statement.expression, `while (${test});`)}`);
             refuse(statement, 'Use for…of with a declared value and an Arcade list.');
         }
         const {type, field, annotation} = LIST_ELEMENTS.get(list.type);
+        if (list.type === BOOLEAN_LIST) refuse(statement, 'Use indices for a sparse Arcade Boolean list.');
         const item = values.iteratorBinding(initializer, scope, type, annotation, true);
         const sequenceId = spriteLocalCount++;
         const source = {type: list.type, symbol: 'arcade_list_' + sequenceId};

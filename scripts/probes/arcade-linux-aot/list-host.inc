@@ -20,7 +20,7 @@ static struct arcade_list *const *const *global_lists;
 static size_t global_list_count;
 
 static size_t list_item_size(const struct arcade_list *list) {
-    if (list->kind == ARCADE_LIST_BYTES) return sizeof(uint8_t);
+    if (list->kind == ARCADE_LIST_BYTES || list->kind == ARCADE_LIST_BOOLEAN) return sizeof(uint8_t);
     return list->kind == ARCADE_LIST_NUMBER ? sizeof(int32_t) : sizeof(struct arcade_list_item);
 }
 
@@ -28,6 +28,10 @@ static struct arcade_list_item load_list_item(const struct arcade_list *list, si
     if (list->kind == ARCADE_LIST_NUMBER) {
         const int32_t *items = list->items;
         return (struct arcade_list_item){.number = items[index]};
+    }
+    if (list->kind == ARCADE_LIST_BOOLEAN) {
+        const uint8_t *items = list->items;
+        return (struct arcade_list_item){.boolean_cell = items[index]};
     }
     const struct arcade_list_item *items = list->items;
     return items[index];
@@ -37,6 +41,9 @@ static void store_list_item(struct arcade_list *list, size_t index, struct arcad
     if (list->kind == ARCADE_LIST_NUMBER) {
         int32_t *items = list->items;
         items[index] = value.number;
+    } else if (list->kind == ARCADE_LIST_BOOLEAN) {
+        uint8_t *items = list->items;
+        items[index] = value.boolean_cell;
     } else {
         struct arcade_list_item *items = list->items;
         items[index] = value;
@@ -189,7 +196,12 @@ static void require_list_index(const struct arcade_list *list, int32_t index, co
     }
 }
 
+static bool sparse_list(const struct arcade_list *list) {
+    return list && (list->kind == ARCADE_LIST_BOOLEAN || list->kind == ARCADE_LIST_BOOLEAN_ROWS);
+}
+
 struct arcade_list_item game_list_get(const struct arcade_list *list, int32_t index, const char *source, int line) {
+    if (sparse_list(list) && (index < 0 || (size_t)index >= list->length)) return (struct arcade_list_item){0};
     require_list_index(list, index, source, line);
     return load_list_item(list, (size_t)index);
 }
@@ -215,6 +227,16 @@ struct arcade_list_item game_list_pick_random(const struct arcade_list *list, bo
 
 void game_list_set(struct arcade_list *list, int32_t index, struct arcade_list_item value,
         const char *source, int line) {
+    if (sparse_list(list)) {
+        if (index < 0) return;
+        const size_t count = (size_t)index + 1;
+        if (count > list->length) {
+            reserve_list_items(list, count, source, line);
+            const size_t width = list_item_size(list);
+            memset((unsigned char *)list->items + list->length * width, 0, (count - list->length) * width);
+            list->length = count;
+        }
+    }
     require_list_index(list, index, source, line);
     store_list_item(list, (size_t)index, value);
 }
@@ -259,7 +281,7 @@ static bool list_keeps_sprite(struct arcade_sprite_ref ref) {
 static void mark_list(struct arcade_list *list) {
     if (!list || list->marked) return;
     list->marked = true;
-    if (list->kind != ARCADE_LIST_ROWS) return;
+    if (list->kind != ARCADE_LIST_ROWS && list->kind != ARCADE_LIST_BOOLEAN_ROWS) return;
     const struct arcade_list_item *items = list->items;
     for (size_t index = 0; index < list->length; index++) mark_list(items[index].list);
 }
