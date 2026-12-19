@@ -229,7 +229,7 @@ void game_z(unsigned slot, int32_t z);
 void game_flag(unsigned slot, enum arcade_sprite_flag flag, bool enabled);
 void game_image(unsigned slot, int width, int height, const unsigned char *pixels);
 enum { ARCADE_LEGACY_ANIMATION_LIMIT = 32, ARCADE_LEGACY_FRAME_LIMIT = 32 };
-void game_create_action_animation(unsigned id, int32_t action, int32_t interval);
+unsigned game_create_action_animation(int32_t action, int32_t interval, const char *source, int line);
 void game_add_action_frame(unsigned id, const struct arcade_image *frame, const char *source, int line);
 void game_attach_action_animation(struct arcade_sprite_ref sprite, unsigned id, const char *source, int line);
 void game_set_sprite_action(struct arcade_sprite_ref sprite, int32_t action, const char *source, int line);
