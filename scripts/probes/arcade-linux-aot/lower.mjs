@@ -1346,10 +1346,11 @@ game_continue_after_tile_move(${resume});`));
         return {type, code, numericListItem: type === 'number', booleanRow: kind === 'BOOLEAN_ROWS'};
     }
 
-    const listValue = (node, scope, type) => ({
-        type, code: type === SPRITE_REFERENCE ? spriteArgument(node, scope) :
-            values.requireType(node, values.expression(node, scope, type), type)
-    });
+    function listValue (node, scope, type) {
+        if (type === SPRITE_REFERENCE) return {type, code: spriteArgument(node, scope)};
+        const empty = type === IMAGE_REFERENCE && values.emptyImage(node, scope);
+        return {type, code: empty || values.requireType(node, values.expression(node, scope, type), type)};
+    }
     function listElementValue (node, scope, {type, kind}) {
         if (kind !== 'BOOLEAN') return listValue(node, scope, type);
         if (ts.isIdentifier(node) && node.text === 'undefined' && !scope.has('undefined') &&
@@ -1571,7 +1572,7 @@ game_continue_after_tile_move(${resume});`));
 
     function spriteIdentity (node, scope) {
         if (ts.isParenthesizedExpression(node)) return spriteIdentity(node.expression, scope);
-        if (!ts.isIdentifier(node) && !isPlayerSpriteLookup(node)) return null;
+        if (!ts.isIdentifier(node) && !ts.isElementAccessExpression(node) && !isPlayerSpriteLookup(node)) return null;
         const ref = managedSpriteRef(node, scope);
         if (ref) return ref;
         const slot = ts.isIdentifier(node) && !scope.has(node.text) ? spriteSlot(node.text) : undefined;

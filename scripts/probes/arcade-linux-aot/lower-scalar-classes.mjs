@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
-// Normalize the closed scalar class subset before ordinary procedure lowering.
+// Normalize the closed class subset before ordinary procedure lowering.
 // A reference is a stable index into private compiler-owned field storage.
 export function lowerScalarClasses (ts, input, refuse) {
     const declarations = [];
@@ -30,8 +30,9 @@ export function lowerScalarClasses (ts, input, refuse) {
     const registry = new Map(), owners = new Map();
     const hasOnlyExport = node => !node.modifiers?.some(modifier => modifier.kind !== ts.SyntaxKind.ExportKeyword);
     const plainName = node => node && ts.isIdentifier(node);
-    const acceptsNumber = node => node?.kind === ts.SyntaxKind.NumberKeyword;
-    const parameterOK = node => plainName(node.name) && acceptsNumber(node.type) &&
+    const fieldTypes = new Set(['number', 'boolean', 'Sprite', 'Image']);
+    const fieldType = node => node?.getText(input);
+    const parameterOK = node => plainName(node.name) && fieldTypes.has(fieldType(node.type)) &&
         !node.modifiers?.length && !node.dotDotDotToken && !node.questionToken;
     const start = node => node.getStart(input);
     for (const [index, node] of declarations.entries()) {
@@ -44,36 +45,56 @@ export function lowerScalarClasses (ts, input, refuse) {
         }
         const cls = {
             local: prefix + index + '_', namespace: namespace?.name.text,
-            fields: new Map(), methods: new Map(), node
+            fields: new Map(), methods: new Map(), getters: new Map(), node
         };
         registry.set(checker.getSymbolAtLocation(node.name), cls);
         for (const member of node.members) {
             if (ts.isConstructorDeclaration(member)) {
                 if (cls.ctor || !member.body || member.modifiers?.length || !member.parameters.every(parameterOK)) {
-                    refuse(member, 'Use one synchronous Arcade scalar constructor with ordinary number parameters.');
+                    refuse(member, 'Use one synchronous Arcade scalar constructor with ordinary number, Boolean, Sprite or Image parameters.');
                 }
                 cls.ctor = member;
                 owners.set(member, cls);
             } else if (ts.isPropertyDeclaration(member)) {
-                if (!plainName(member.name) || !acceptsNumber(member.type) || member.modifiers?.length ||
+                if (!plainName(member.name) || !fieldTypes.has(fieldType(member.type)) || member.modifiers?.length ||
                         member.questionToken || member.exclamationToken || !member.initializer || cls.fields.has(member.name.text)) {
-                    refuse(member, 'Initialize each Arcade scalar class field with an explicit number type.');
+                    refuse(member, 'Initialize each Arcade class field with an explicit number, Boolean, Sprite or Image type.');
+                }
+                if (['Sprite', 'Image'].includes(fieldType(member.type)) &&
+                        member.initializer.kind !== ts.SyntaxKind.NullKeyword) {
+                    refuse(member.initializer, 'Initialize an Arcade class reference field with null before assigning it in the constructor.');
                 }
                 cls.fields.set(member.name.text, member);
             } else if (ts.isMethodDeclaration(member)) {
                 if (!plainName(member.name) || !member.body || member.modifiers?.length || member.asteriskToken ||
                         member.questionToken || member.typeParameters?.length || !member.parameters.every(parameterOK) ||
-                        ![undefined, ts.SyntaxKind.NumberKeyword, ts.SyntaxKind.VoidKeyword].includes(member.type?.kind) ||
+                        member.type && !['number', 'boolean', 'Image', 'void'].includes(fieldType(member.type)) ||
                         cls.methods.has(member.name.text)) {
-                    refuse(member, 'Use a synchronous Arcade scalar method with number arguments and a number or void result.');
+                    refuse(member, 'Use a synchronous Arcade scalar method with supported scalar or reference arguments and a number, Boolean, Image or void result.');
                 }
                 cls.methods.set(member.name.text, member);
                 owners.set(member, cls);
+            } else if (ts.isGetAccessorDeclaration(member)) {
+                const result = member.body?.statements[0];
+                const value = result && ts.isReturnStatement(result) && result.expression;
+                if (!plainName(member.name) || member.modifiers?.length || member.parameters.length ||
+                        member.body?.statements.length !== 1 || !value || !ts.isPropertyAccessExpression(value) ||
+                        value.expression.kind !== ts.SyntaxKind.ThisKeyword || value.questionDotToken ||
+                        cls.getters.has(member.name.text)) {
+                    refuse(member, 'Use an Arcade class getter that returns one field directly.');
+                }
+                cls.getters.set(member.name.text, {member, field: value.name.text});
             } else refuse(member, 'Use initialized fields, a constructor and synchronous methods in an Arcade scalar class.');
         }
         if (!cls.fields.size) refuse(node, 'Declare at least one initialized Arcade scalar class field.');
         for (const member of cls.methods.values()) {
             if (cls.fields.has(member.name.text)) refuse(member, 'Use distinct Arcade class member names.');
+        }
+        for (const [key, {member, field}] of cls.getters) {
+            if (cls.fields.has(key) || cls.methods.has(key) || !cls.fields.has(field) ||
+                    member.type && fieldType(member.type) !== fieldType(cls.fields.get(field).type)) {
+                refuse(member, 'Expose a declared Arcade class field with its matching type and a distinct getter name.');
+            }
         }
     }
 
@@ -139,7 +160,8 @@ export function lowerScalarClasses (ts, input, refuse) {
         const parameters = params => intersperse(params.map(render), ', ', origin);
         const block = statement => renderRange(start(statement) + 1, statement.end - 1, statement.statements);
         const first = name('field_' + fields.keys().next().value);
-        const parts = [...fields.keys()].map(key => emit(pub + 'const ' + name('field_' + key) + ': number[] = [];\n'));
+        const parts = [...fields].map(([key, member]) =>
+            emit(pub + 'const ' + name('field_' + key) + ': ' + fieldType(member.type) + '[] = [];\n'));
         if (ctor && ts.forEachChild(ctor.body, function hasReturn (node) {
             return ts.isReturnStatement(node) || ts.forEachChild(node, hasReturn);
         })) refuse(ctor, 'Use an Arcade scalar constructor without an explicit return.');
@@ -192,6 +214,25 @@ export function lowerScalarClasses (ts, input, refuse) {
                     intersperse((node.arguments ?? []).map(render), ', ', origin), emit(')')]);
             }
         }
+        if (ts.isExpressionStatement(node) && ts.isBinaryExpression(node.expression) &&
+                ts.isPropertyAccessExpression(node.expression.left)) {
+            const {left, operatorToken, right} = node.expression;
+            const receiver = left.expression;
+            const receiverIsThis = receiver.kind === ts.SyntaxKind.ThisKeyword;
+            const cls = receiverIsThis ? ownerOf(receiver) : classValue(receiver);
+            const member = cls?.fields.get(left.name.text);
+            const createsSprite = ts.isCallExpression(right) && right.expression.getText(input) === 'sprites.create';
+            if (fieldType(member?.type) === 'Sprite' && operatorToken.kind === ts.SyntaxKind.EqualsToken && createsSprite) {
+                if (!receiverIsThis && !ts.isIdentifier(receiver)) {
+                    refuse(node, 'Create a Sprite field value in a standalone assignment to a stable class reference.');
+                }
+                const local = prefix + 'CreatedSprite' + origin;
+                const target = prefix + 'SpriteOwner' + origin;
+                const backing = qualified(cls, 'field_' + left.name.text);
+                return join([emit('{ const ' + target + ' = '), render(receiver), emit('; const ' + local + ' = '),
+                    render(right), emit('; ' + backing + '[' + target + '] = ' + local + '; }')]);
+            }
+        }
         if (ts.isBinaryExpression(node) && ts.isPropertyAccessExpression(node.left)) {
             const receiver = node.left.expression;
             const receiverIsThis = receiver.kind === ts.SyntaxKind.ThisKeyword;
@@ -221,10 +262,23 @@ export function lowerScalarClasses (ts, input, refuse) {
             const receiver = node.expression;
             const cls = receiver.kind === ts.SyntaxKind.ThisKeyword ? ownerOf(receiver) : classValue(receiver);
             if (cls) {
-                if (!cls.fields.has(node.name.text) || node.questionDotToken) {
-                    refuse(node, 'Read a declared scalar class field or call a method directly.');
+                const getter = cls.getters.get(node.name.text);
+                if ((!getter && !cls.fields.has(node.name.text)) || node.questionDotToken) {
+                    refuse(node, 'Read a declared class field or getter, or call a method directly.');
                 }
-                return join([emit(qualified(cls, 'field_' + node.name.text) + '['), render(receiver), emit(']')]);
+                if (getter) {
+                    let access = node;
+                    while (ts.isParenthesizedExpression(access.parent)) access = access.parent;
+                    const parent = access.parent;
+                    const assignment = ts.isBinaryExpression(parent) && parent.left === access &&
+                        parent.operatorToken.kind >= ts.SyntaxKind.FirstAssignment &&
+                        parent.operatorToken.kind <= ts.SyntaxKind.LastAssignment;
+                    const update = (ts.isPrefixUnaryExpression(parent) || ts.isPostfixUnaryExpression(parent)) &&
+                        [ts.SyntaxKind.PlusPlusToken, ts.SyntaxKind.MinusMinusToken].includes(parent.operator);
+                    if (assignment || update) refuse(node, 'Read an Arcade class getter without assigning it.');
+                }
+                return join([emit(qualified(cls, 'field_' + (getter?.field ?? node.name.text)) + '['),
+                    render(receiver), emit(']')]);
             }
         }
         if (node.kind === ts.SyntaxKind.ThisKeyword) {
