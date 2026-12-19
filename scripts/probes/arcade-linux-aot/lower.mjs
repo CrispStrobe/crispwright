@@ -7,6 +7,7 @@ import {arcadeMusic} from './lower-music.mjs';
 import {decodePackedArcadeImage} from '../../../overlay/scratch-gui/src/lib/bw-makecode/arcade-assets.js';
 import {MOTION_MATH, motionValueDeclarations} from './lower-motion-values.mjs';
 import {lowerMovementPath} from './lower-movement.mjs';
+import {lowerScalarClasses} from './lower-scalar-classes.mjs';
 import {ARCADE_TEXT_SPEC, ARCADE_TILEMAPS_SPEC, ARCADE_TIMERS_SPEC, arcadeProjectAssetLookup, arcadeProjectSources} from './project.mjs';
 import {lowerArcadeTilemap, lowerProjectTilemap, paletteIndex} from './lower-tilemap.mjs';
 
@@ -215,9 +216,12 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
             firstLine, nextLine: firstLine + text.split('\n').length + 1});
         combined += text + '\n;\n';
     }
-    const file = ts.createSourceFile(filename, combined, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+    let file = ts.createSourceFile(filename, combined, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+    const originalFile = file;
+    let normalizedClasses;
     const sourceLocation = position => {
-        const {line, character} = file.getLineAndCharacterOfPosition(position);
+        position = normalizedClasses?.originalOffset(position) ?? position;
+        const {line, character} = originalFile.getLineAndCharacterOfPosition(position);
         const segment = segments.findLast(entry => entry.firstLine <= line);
         return segment.authoredLocation?.(position - segment.firstOffset) ??
             {filename: segment.filename, line: line - segment.firstLine + 1, column: character + 1};
@@ -230,6 +234,14 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
     if (file.parseDiagnostics.length) {
         throw new Error(file.parseDiagnostics.map(diagnostic =>
             `${at(diagnostic.start)} ${ts.flattenDiagnosticMessageText(diagnostic.messageText, ' ')}`).join('\n'));
+    }
+    normalizedClasses = lowerScalarClasses(ts, file, refuse);
+    if (normalizedClasses) {
+        file = ts.createSourceFile(filename, normalizedClasses.source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+        if (file.parseDiagnostics.length) {
+            const diagnostic = file.parseDiagnostics[0];
+            throw new Error(`${at(diagnostic.start)} ${ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n')}`);
+        }
     }
     const integer = (node, min, max) => {
         const negative = ts.isPrefixUnaryExpression(node) && node.operator === ts.SyntaxKind.MinusToken;
