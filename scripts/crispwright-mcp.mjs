@@ -13,6 +13,13 @@ import {fileURLToPath} from 'node:url';
 import readline from 'node:readline';
 import {checkDrawing, renderSchematicCardSvg} from './lib/check-drawing.mjs';
 import {exportCircuitEnclosureStl} from '../overlay/scratch-gui/src/lib/cad-enclosure-stl.js';
+import {
+    EDU_TRAINER_BOARD_PRESET,
+    listLocalizedEduTrainerLabs,
+    normalizeEduTrainerLocale,
+    runEduTrainerLabCheck,
+    runAllEduTrainerLabChecks
+} from '../overlay/scratch-gui/src/lib/edu-trainer-labs.js';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 
@@ -173,6 +180,47 @@ const TOOLS = Object.freeze([
                 }
             },
             required: ['circuit'],
+            additionalProperties: false
+        }
+    },
+    {
+        name: 'list_edu_trainer_labs',
+        description: 'List the locked university trainer-board preset and all 5 bilingual (EN/DE) EDU-TRAINER guided labs.',
+        inputSchema: {
+            type: 'object',
+            properties: {
+                locale: {
+                    type: 'string',
+                    description: 'Locale for lab titles, summaries, objectives, and steps ("en" or "de", default "en")'
+                },
+                includePreset: {
+                    type: 'boolean',
+                    description: 'When true, include the full locked EDU_TRAINER_BOARD_PRESET JSON in the response'
+                }
+            },
+            additionalProperties: false
+        }
+    },
+    {
+        name: 'run_edu_trainer_lab',
+        description: 'Run the deterministic functional verification harness for a specific EDU-TRAINER lab (or all 5 labs across EN/DE locales when labId is omitted).',
+        inputSchema: {
+            type: 'object',
+            properties: {
+                labId: {
+                    type: 'string',
+                    description: 'Optional lab ID (e.g. lab-01-mux-7seg .. lab-05-protocol-suite). Omit to run all labs.'
+                },
+                locale: {
+                    type: 'string',
+                    description: 'Locale for single-lab execution ("en" or "de", default "en")'
+                },
+                locales: {
+                    type: 'array',
+                    items: {type: 'string'},
+                    description: 'Locales to verify when running all labs (default ["en", "de"])'
+                }
+            },
             additionalProperties: false
         }
     },
@@ -962,6 +1010,29 @@ function callTool (name, args = {}, opts = {}) {
             response.asciiStl = result.ascii;
         }
         return response;
+    }
+    if (name === 'list_edu_trainer_labs') {
+        const locale = normalizeEduTrainerLocale(args.locale || 'en');
+        const labs = listLocalizedEduTrainerLabs(locale);
+        const response = {
+            locale,
+            boardPresetId: EDU_TRAINER_BOARD_PRESET.id,
+            lockedBoard: EDU_TRAINER_BOARD_PRESET.locked,
+            boardName: EDU_TRAINER_BOARD_PRESET.name[locale],
+            labCount: labs.length,
+            labs
+        };
+        if (args.includePreset === true) {
+            response.boardPreset = EDU_TRAINER_BOARD_PRESET;
+        }
+        return response;
+    }
+    if (name === 'run_edu_trainer_lab') {
+        if (args.labId !== undefined && args.labId !== null && String(args.labId).trim() !== '') {
+            return runEduTrainerLabCheck(String(args.labId).trim(), args.locale || 'en');
+        }
+        const locales = Array.isArray(args.locales) && args.locales.length > 0 ? args.locales : ['en', 'de'];
+        return runAllEduTrainerLabChecks(locales);
     }
     if (name === 'task_status') {
         if (args.taskId !== undefined && args.taskId !== null && String(args.taskId).trim() !== '') {
