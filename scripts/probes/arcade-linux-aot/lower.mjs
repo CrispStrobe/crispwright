@@ -913,7 +913,7 @@ game_continue_after_tile_move(${resume});`));
     };
     const imageCall = (image, runtime, slot, suffix = [], scope = globals) => {
         const backdrop = runtime === 'game_backdrop' || runtime === 'game_parallax';
-        const maxWidth = backdrop ? 160 : MAX_SPRITE_IMAGE;
+        const maxWidth = runtime === 'game_backdrop' && usesBackgroundScroll ? 512 : backdrop ? 160 : MAX_SPRITE_IMAGE;
         const maxHeight = runtime === 'game_parallax' ? 120 : maxWidth;
         const sourceArt = (usesMutableImageAssets || isEmptyImageTemplate(image)) && constantImage(image, scope);
         if (sourceArt || hasImageValue(image, scope) && !constantImage(image, scope)) {

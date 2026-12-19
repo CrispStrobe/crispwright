@@ -60,4 +60,17 @@ const speed = await replay('scroll-speed-wrap-live-images-offsets-and-depth', sp
     project('scroll-speed-wrap-live-images-offsets-and-depth', speedSource));
 const camera = await replay('scroll-camera-multipliers-and-independent-layers', cameraSource, 12, edges, null,
     project('scroll-camera-multipliers-and-independent-layers', cameraSource));
-await writeFile(join(output, 'receipt.json'), JSON.stringify({speed, camera}, null, 2) + '\n');
+const wall = Array.from({length: 208}, (_, y) => Array.from({length: 216}, (_, x) =>
+    ['2', '4', '6', '8', '9'][Math.floor(x / 12 + y / 16) % 5]).join('')).join('\n');
+const largeSource = `
+scene.setBackgroundImage(img\`
+${wall}
+\`)
+scroller.setBackgroundScrollOffset(-54, -44)
+controller.A.onEvent(ControllerButtonEvent.Pressed, () => {
+    scroller.setBackgroundScrollOffset(31, 47)
+})
+`;
+const large = await replay('scroll-backdrop-larger-than-sprite-limit', largeSource, 9,
+    {3: '+a', 4: '-a'}, null, project('scroll-backdrop-larger-than-sprite-limit', largeSource));
+await writeFile(join(output, 'receipt.json'), JSON.stringify({speed, camera, large}, null, 2) + '\n');
