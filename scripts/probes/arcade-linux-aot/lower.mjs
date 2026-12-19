@@ -3798,8 +3798,7 @@ game_continue_after_tile_move(${resume});`));
             const ready = registerDispatch(statement);
             for (let player = 1; player <= 4; player++) {
                 const registration = !controllerEvent && player === 1 ? event : `player${player}_${event}`;
-                if (handlers.has(registration)) refuse(form, 'Register one callback per local player and controller event.');
-                handlers.set(registration, {block: handler.body, ready, player, parameter});
+                setControllerHandler(registration, {block: handler.body, ready, player, parameter}, true);
             }
         } else if (api === 'sprites.onOverlap') {
             if (overlaps.length === 16) refuse(form, 'Use up to 16 sprite overlap registrations.');
@@ -4239,10 +4238,20 @@ game_continue_after_tile_move(${resume});`));
             registration = (player === 1 ? '' : `player${player}_`) + button + suffix;
             handler = callback;
         }
-        if (handlers.has(registration) || !syncCallback(handler)) {
-            refuse(form, `Add one synchronous ${label} callback per supported controller event.`);
+        if (!syncCallback(handler)) {
+            refuse(form, `Use a synchronous ${label} callback for this controller event.`);
         }
-        handlers.set(registration, {block: handler.body, ready: registerDispatch(statement)});
+        setControllerHandler(registration, {block: handler.body, ready: registerDispatch(statement)}, false);
+    }
+
+    function setControllerHandler (registration, handler, multiplayer) {
+        const slots = handlers.get(registration) ?? [];
+        // PXT installs the multiplayer wrapper on its first registration.
+        // Later multiplayer calls only change what that wrapper invokes.
+        const existing = multiplayer && slots.find(slot => slot.multiplayer);
+        if (existing) existing.callbacks.push(handler);
+        else slots.push({multiplayer, callbacks: [handler]});
+        handlers.set(registration, slots);
     }
 
     function addContact (handlers, api, kind, callback, statement, image) {
@@ -5475,10 +5484,7 @@ arcade_resume_${step}:;`);
         generatedBackground.push(...fiberStep(fiber, symbol, effects, setup),
             `static void ${symbol}_start(${params}) ${body([start])}`);
     }
-    const lowerButton = event => {
-        const symbol = 'arcade_' + event;
-        const handler = handlers.get(event);
-        if (!handler) return [functionCode(symbol, [])];
+    const lowerControllerCallback = (handler, symbol) => {
         const scope = new Map(globals);
         if (handler.parameter) {
             if (scope.has(handler.parameter.text) || reserved.has(handler.parameter.text)) {
@@ -5536,6 +5542,24 @@ arcade_resume_${step}:;`);
         }
         code.push(functionCode(symbol, [...active, `if (game_button_event_enter(&${queue})) ${entry}();`]));
         return code;
+    };
+    const lowerButton = event => {
+        const symbol = 'arcade_' + event;
+        const slots = handlers.get(event);
+        if (!slots) return [functionCode(symbol, [])];
+        const latest = slots.at(-1).callbacks;
+        if (!startupMaySuspend || (slots.length === 1 && latest.length === 1)) {
+            return lowerControllerCallback(latest.at(-1), symbol);
+        }
+        const definitions = [], branches = [];
+        for (const {callbacks} of [...slots].reverse()) {
+            for (const handler of [...callbacks].reverse()) {
+                const variant = symbol + '_handler_' + branches.length;
+                definitions.push(...lowerControllerCallback({...handler, ready: null}, variant));
+                branches.push(`if (${handler.ready}) { ${variant}(); return; }`);
+            }
+        }
+        return [...definitions, functionCode(symbol, branches)];
     };
     const primaryEvents = [...BUTTONS.values()].flatMap(button => [button, button + '_released']);
     const playerEvents = [...handlers.keys()].filter(event => event.startsWith('player'));
