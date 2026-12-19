@@ -370,6 +370,7 @@ static void collect_images(void) {
     for (size_t index = 0; index < global_image_binding_count; index++) mark_image(*global_image_bindings[index]);
     mark_callback_images();
     mark_image(legacy_map_image);
+    for (unsigned index = 0; index < legacy_origin_count; index++) mark_image(legacy_origins[index].image);
     for (unsigned index = 0; index < 16; index++) mark_image(legacy_tiles[index].original);
     mark_image_fiber(&startup_script);
     mark_image_fiber(&frame_script);

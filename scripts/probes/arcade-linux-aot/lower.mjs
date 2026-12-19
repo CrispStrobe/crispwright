@@ -1560,6 +1560,16 @@ game_continue_after_tile_move(${resume});`));
         const status = callbackSprites.has(key) ? statusCallbackNames.has(key) : statusBindingNames.has(key);
         return slot === undefined ? null : {slot, member, key, status};
     };
+    const isLegacyTile = (form, scope) => {
+        if (ts.isParenthesizedExpression(form)) return isLegacyTile(form.expression, scope);
+        if (ts.isIdentifier(form)) return scope.get(form.text)?.type === LEGACY_TILE_LOCATION;
+        if (!ts.isCallExpression(form)) return false;
+        return (usesColorCodedTilemap && name(form.expression) === 'scene.getTile' &&
+            !scope.has('scene') && !functions.has('scene.getTile')) ||
+            functions.get(procedureId(form))?.resultType === LEGACY_TILE_LOCATION;
+    };
+    const legacyTileValue = (form, scope) =>
+        values.requireType(form, values.expression(form, scope, LEGACY_TILE_LOCATION), LEGACY_TILE_LOCATION);
     const tileLocation = (form, scope) => values.requireType(form, values.expression(form, scope), TILE_LOCATION);
     const isLocation = (form, scope) => {
         if (ts.isParenthesizedExpression(form)) return isLocation(form.expression, scope);
@@ -1929,6 +1939,12 @@ game_continue_after_tile_move(${resume});`));
                 }
                 if (!['x', 'y'].includes(form.name.text)) refuse(form, `Use column or row, or x or y to read the ${contact.kind} location.`);
             }
+            if (!form.questionDotToken && isLegacyTile(form.expression, scope)) {
+                const field = ['x', 'y', 'tileSet'].indexOf(form.name.text);
+                if (field < 0) refuse(form, 'Read x, y or tileSet from a color-coded Arcade tile.');
+                return {type: 'number', code:
+                    `game_legacy_tile_field(${legacyTileValue(form.expression, scope)}, ${field}, __FILE__, __LINE__)`};
+            }
             if (!form.questionDotToken && isLocation(form.expression, scope)) {
                 const field = form.name.text;
                 if (!['column', 'row', 'x', 'y'].includes(field)) refuse(form, 'Use column or row, or x or y to read an Arcade tile location.');
@@ -2011,6 +2027,11 @@ game_continue_after_tile_move(${resume});`));
             }
         }
         if (motionMath(form, scope)) return {type: 'real', code: coordinateExpression(form, scope)};
+        if (usesColorCodedTilemap && api === 'scene.getTile' && !scope.has('scene') && !functions.has(api)) {
+            const nodes = call(form, 2);
+            return {type: LEGACY_TILE_LOCATION, code: orderedIntegers(nodes, scope,
+                args => `game_legacy_tile_at(${args.join(', ')}, __FILE__, __LINE__)`)};
+        }
         const bufferNamespace = BUFFER_CONSTRUCTORS.has(api) && name(member.expression);
         if (bufferNamespace && !functions.has(api) && !scope.has(bufferNamespace) && !sprites.has(bufferNamespace) &&
             !callbackSprites.has(bufferNamespace) && !namespaceBinding(member.expression, scope)) {
@@ -2766,15 +2787,19 @@ game_continue_after_tile_move(${resume});`));
             }
             return `game_set_dialog_art(${frame}, ${imageRowsReference(rows)});`;
         }
-        if (api === 'scene.place' && !scope.has('scene') && !functions.has(api)) {
-            const [location, sprite] = call(form, 2);
-            const binding = ts.isIdentifier(location) && scope.get(location.text);
-            if (!binding || binding.type !== LEGACY_TILE_LOCATION) {
-                refuse(location, 'Place a sprite on a tile from a color-coded tile selection loop.');
-            }
-            const slot = sprite.kind === ts.SyntaxKind.NullKeyword ? -1 :
+        const scenePlace = api === 'scene.place' && !scope.has('scene') && !functions.has(api);
+        const tilePlace = ts.isPropertyAccessExpression(member) && member.name.text === 'place' &&
+            isLegacyTile(member.expression, scope);
+        if (scenePlace || tilePlace) {
+            if (member.questionDotToken) refuse(form, 'Use an explicit null check before placing on an Arcade tile.');
+            const args = call(form, scenePlace ? 2 : 1);
+            const [location, sprite] = scenePlace ? args : [member.expression, args[0]];
+            const slot = sprite.kind === ts.SyntaxKind.NullKeyword ? '-1' :
                 namedSprite(sprite, 'Expected a sprite or null for a color-coded tile placement.', true, scope);
-            return `game_place_on_legacy_tile(${wallMotionSlot(slot, form)}, ${binding.symbol}, __FILE__, __LINE__);`;
+            const operands = [{type: LEGACY_TILE_LOCATION, code: legacyTileValue(location, scope)},
+                {type: 'number', code: wallMotionSlot(slot, form)}];
+            return sequence([location, sprite], operands, ([tile, actor]) =>
+                `game_place_on_legacy_tile(${actor}, ${tile}, ${scenePlace}, __FILE__, __LINE__)`) + ';';
         }
         if (['scene.setTileMap', 'scene.setTile', 'scene.placeOnRandomTile'].includes(api) &&
                 !scope.has('scene') && !functions.has(api)) {
@@ -4016,7 +4041,7 @@ game_continue_after_tile_move(${resume});`));
         if (!ts.isCallExpression(node)) return false;
         const api = name(node.expression);
         return api === 'tiles.placeOnTile' || api === 'tiles.placeOnRandomTile' || api === 'scene.placeOnRandomTile' || api === 'scene.place' ||
-            (ts.isPropertyAccessExpression(node.expression) && node.expression.name.text === 'setPosition');
+            (ts.isPropertyAccessExpression(node.expression) && ['setPosition', 'place'].includes(node.expression.name.text));
     }
 
     function maySuspendOnMotion (node) {
@@ -4479,8 +4504,8 @@ ${located(statement.expression, `while (${test});`)}`);
         return located(statement, body([
             ...locals,
             ...intervalStorage(region),
-            `${selector}(&${selection.symbol}, ${selectionArgument});`,
-            `while ((${location.symbol} = game_next_selected_tile(&${selection.symbol})).valid) ${loop}`,
+            `${selector}(&${selection.symbol}, ${selectionArgument}${legacy ? ', __FILE__, __LINE__' : ''});`,
+            `while ((${location.symbol} = game_next_selected_${legacy ? 'legacy_' : ''}tile(&${selection.symbol})).${legacy ? 'origin' : 'valid'}) ${loop}`,
             ...(fiber ? resetInterval(region) : [])
         ]));
     }
