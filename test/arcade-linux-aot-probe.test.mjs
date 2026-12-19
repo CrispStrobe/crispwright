@@ -175,7 +175,6 @@ test('integer and Boolean state, scoped values and typed procedures lower with a
 });
 
 for (const [label, before, after, diagnostic] of [
-    ['fractional literal', 'const step = 8', 'const step = 1.5', /signed 32-bit integer literal/],
     ['out-of-range literal', 'const step = 8', 'const step = 2147483648', /signed 32-bit integer literal/],
     ['number used as Boolean', 'if (alongY) {', 'if (distance) {', /Expected an Arcade boolean value/],
     ['wrong argument type', 'moveBy(1, false)', 'moveBy(1, 0)', /Expected an Arcade boolean value/],
@@ -1244,7 +1243,7 @@ actor.sayText(null)
         /follow-speech\.ts:\d+:\d+ Expected an Arcade boolean value/);
 });
 
-test('Arcade acceleration and friction lower integer reads, writes and guards', async () => {
+test('Arcade acceleration and friction lower guarded fixed-point reads and writes', async () => {
     const source = await readFile(new URL('../scripts/probes/arcade-linux-aot/acceleration-game.ts', import.meta.url), 'utf8');
     const result = lowerArcadeProbe(source, 'acceleration-game.ts');
     assert.match(result, /game_set_motion_rate\(0, true, false, 73\)/);
@@ -1252,9 +1251,9 @@ test('Arcade acceleration and friction lower integer reads, writes and guards', 
     assert.match(result, /game_set_motion_rate\(1, false, true, 25000\)/);
     assert.match(result, /game_sprite_motion_rate\(0, false, true\)/);
     assert.throws(() => lowerArcadeProbe(source.replace('falling.ax = 73', 'falling.ax += 73'), 'acceleration-game.ts'),
-        /acceleration-game\.ts:\d+:\d+ Assign an integer Arcade sprite acceleration or friction with =/);
-    assert.throws(() => lowerArcadeProbe(source.replace('falling.ax = 73', 'falling.ax = 0.1'), 'acceleration-game.ts'),
-        /acceleration-game\.ts:\d+:\d+/);
+        /acceleration-game\.ts:\d+:\d+ Assign Arcade sprite acceleration or friction with =/);
+    assert.match(lowerArcadeProbe(source.replace('falling.ax = 73', 'falling.ax = 0.1'), 'acceleration-game.ts'),
+        /game_set_motion_rate\(0, true, false, 0\.1\)/);
 });
 
 test('Arcade deferred overlap can change both moving sprites after contact', async () => {
@@ -2365,7 +2364,8 @@ test('Arcade lowers spatial expressions while retaining checked integer bindings
     assert.match(c, /game_number_round\(.*game_sprite_coordinate\(0, ARCADE_COORD_X\)/);
     assert.match(c, /game_to_int32\(-\(3\.75\)\)/);
     assert.match(c, /game_is_hitting_tile\(0, ARCADE_EDGE_BOTTOM\)/);
-    assert.throws(() => lowerArcadeProbe('const number = 1.25', 'gameplay.ts'), /signed 32-bit integer literal/);
+    const fractional = lowerArcadeProbe('const number = 1.25\nscene.setBackgroundColor(number | 0)', 'gameplay.ts');
+    assert.match(fractional, /static double value_0;/);
 });
 
 test('Arcade binds numbered controller reads, movement, and events to the same player', () => {
