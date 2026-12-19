@@ -1920,6 +1920,16 @@ struct arcade_tile_location game_next_selected_tile(struct arcade_tile_selection
     return (struct arcade_tile_location){0};
 }
 
+struct arcade_tile_location game_selected_tile_at(const struct arcade_image *image, unsigned index) {
+    struct arcade_tile_selection selection;
+    game_select_tiles(&selection, image);
+    for (;;) {
+        const struct arcade_tile_location location = game_next_selected_tile(&selection);
+        if (!location.valid || index == 0) return location;
+        index--;
+    }
+}
+
 struct arcade_legacy_tile game_next_selected_legacy_tile(struct arcade_tile_selection *selection) {
     const struct arcade_tile_location location = game_next_selected_tile(selection);
     if (!location.valid) return (struct arcade_legacy_tile){0};

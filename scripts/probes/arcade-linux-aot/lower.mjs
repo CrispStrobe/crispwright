@@ -1992,6 +1992,15 @@ game_continue_after_tile_move(${resume});`));
         if (ts.isArrayLiteralExpression(form)) {
             return LIST_ELEMENTS.has(expectedType) ? listLiteral(form, scope, expectedType) : listExpression(form, scope);
         }
+        if (ts.isElementAccessExpression(form) && !form.questionDotToken &&
+            ts.isCallExpression(form.expression) && !scope.has('tiles') && !functions.has('tiles.getTilesByType') &&
+            name(form.expression.expression) === 'tiles.getTilesByType') {
+            const [image] = call(form.expression, 1);
+            // The producer snapshots the tilemap before evaluating its index.
+            // Admit literal indices without a second retained collection representation.
+            const index = integer(form.argumentExpression, 0, 2147483647);
+            return {type: TILE_LOCATION, code: `game_selected_tile_at(${imageReference(image, 32, scope)}, ${index})`};
+        }
         const byte = bufferItem(form, scope);
         if (byte) return {type: 'number', code: byte};
         const collection = listItem(form, scope) ?? listExpression(form, scope);
