@@ -37,4 +37,3 @@ const result = await replay(name, source, 24, {
     18: 'browser-key-up=81'
 }, null, files);
 await writeFile(join(output, 'receipt.json'), JSON.stringify(result, null, 2) + '\n');
-

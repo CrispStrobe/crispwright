@@ -2241,8 +2241,65 @@ native pass.
   Conway archive compiles offline and lowers as a library with no
   startup entry.
 
+### Linux Arcade desktop input, palette operations, and text fields
+
+The full native smoke audit verified all 1,199 archived inputs. The 417
+existing passes retained every sampled frame hash, and this slice added no
+new corpus passes. Of the 16 projects previously blocked on
+`browser-events`, 12 now reach compilation or an empty-program result,
+and four still need other extensions. The focused fixtures exercise the
+new operations directly.
+
+- The compiler admits the pinned bundled `browser-events: "*"` package.
+  SDL keyboard input supplies named key state, press, release and repeat.
+  Top-level registrations support a replaceable primary callback and
+  additional listeners. The runtime keeps the Arcade controller mapping
+  active on the same physical keyboard. A pinned MakeCode replay compares
+  24 exact RGB frames with key state, callback ordering and repeat timing.
+  A standalone TypeScript listing can use the same built-in input APIs
+  through the native package builder. Project builds require the bundled
+  dependency declaration in `pxt.json`.
+- SDL mouse input uses framebuffer coordinates from the active logical
+  viewport. Programs can observe pointer transitions, buttons and wheel
+  deltas, and set cursor visibility. The replay compares 18 exact RGB
+  frames with a letterboxed viewport, two buttons, an ignored wheel
+  event inside the throttle window and exit and reentry.
+- `Image.mapRect` remaps a clipped mutable-image rectangle through its
+  palette lookup buffer. `screen.mapRect` applies the same mapping at its
+  place in paint and shade order. The pinned replay compares 12 RGB frames,
+  including short maps and separate palette entries that both render black.
+- Managed classes support string fields, constructor defaults and ordinary
+  setters paired with direct-field getters. Aliased instances share the
+  same managed field state. Explicit `string[]` lists support the existing
+  typed list operations. The two replays compare 20 RGB frames in pinned
+  MakeCode.
+
+The unchanged Cursor Menu archive reaches class inheritance. Mag Beta
+reaches multiplayer controller event registration. The unchanged Duckie
+archive reaches its structure-valued `LightSource.anchor` field. The
+Circle library reaches a nested `Circle[]` field after compiling its
+string fields and setters. These are first compiler diagnostics for the
+original inputs.
+
 ### Next Linux Arcade capabilities
 
+- **Standalone packages from Arcade project inputs.** Extend the Linux
+  package builder and its caller to accept `pxt.json` through the same
+  project reader as `build.mjs`. Preserve the original project files and
+  dependency declarations in a fixed, verifiable payload. Keep existing
+  single-file archives readable. Bind the generated C to the original
+  inputs and the compiler used, including the pinned PXT inputs when it
+  generates Python or resource companions. Finish with reproducibility,
+  tamper detection and a relocated executable replay of an actual
+  `browser-events` project using no build tree or development tools.
+- **Nullable legacy action animation bindings.** Qualify the exact
+  Hero Run project and the other archives whose first blocker is a
+  declaration such as `let mainCrouchRight: animation.Animation = null`.
+  Preserve source order when a later `createAnimation` initializes that
+  binding, including frame additions, attachment to a sprite and action
+  selection. Compare the first visible frame, action transitions and
+  resets in pinned MakeCode. Verify a replacement or a null read with
+  the reference runtime before admitting it.
 - **Versioned package gaps.** Rank the exact dependency and version groups
   in `unsupportedDependencyCounts`. Distinguish unsupported packages from
   unqualified versions of already integrated packages. For each admitted
@@ -2251,16 +2308,19 @@ native pass.
   fixtures for the supported API. Keep other versions outside the
   allowlist. Re-audit the projects that use the version and confirm PXT
   compilation for each new Linux pass.
-- **Desktop browser-events input.** Start with the pinned bundled
-  `browser-events` package and the unchanged Cursor Menu and Mag Beta
-  projects. Add SDL keyboard and pointer delivery in the Linux host and
-  map coordinates into the Arcade framebuffer at the active viewport
-  scale. Verify that press, release, pointer movement and wheel events
-  follow pinned MakeCode ordering. Use a headless input schedule with
-  two viewport sizes, overlapping interactive sprites, focus changes,
-  and pointer movement across the canvas edge. Re-audit all archived
-  projects that use the bundled package and require offline PXT
-  compilation for each new native pass.
+- **Desktop browser-events follow-up.** Qualify focus loss and capture
+  across two viewport sizes. Compare a held key or button before focus
+  loss, immediately after it, and on the next press. Use overlapping
+  interactive sprites and preserve arbitrary parent-scene state during
+  modal dialogs. Qualify per-key repeat settings and listener removal
+  using pinned PXT before admitting them.
+- **Cursor Menu inheritance and Mag Beta controller ownership.** For
+  Cursor Menu, compare base initialization, inherited lookup and overrides
+  across two live instances. For Mag Beta, preserve pinned PXT's primary
+  controller callback replacement when a later `mp.onButtonEvent`
+  registration names the same player and button. Include both registration
+  orders and a startup wait between registrations. Re-audit both unchanged
+  projects and compare their first interaction frames when runnable.
 - **Duckie reference fields and framebuffer reads.** Start at
   `LightSource.anchor` in the hash-verified Duckie archive. Qualify
   interface-shaped references with independent instance state and alias
@@ -2286,12 +2346,13 @@ native pass.
   Keep Python source locations in diagnostics and verify that independent
   calls retain their own locals and result. Re-audit the unchanged project
   after the implementation.
-- **Circle string fields and Bigger Tilemaps classes.** Start at
-  `Circle._dataText`. Compare string defaults, mutation through an
-  alias, and the next image or sprite effect in pinned MakeCode.
-  Move to independent map states, connections, and custom rendering
-  in Bigger Tilemaps as supported. Re-audit both unchanged archives.
-  Bomberman still lacks the resource named in its pinned compiler diagnostic.
+- **Circle class arrays and Bigger Tilemaps classes.** Start at
+  `Circle._circles: Circle[]` on line 149. Verify separate instance arrays,
+  alias writes, null values, and retention through a scene yield in a
+  runnable client. Re-audit the unchanged Circle library separately.
+  Extend the results to independent map states, connections and custom
+  rendering in Bigger Tilemaps. Bomberman still lacks the resource named
+  in its pinned compiler diagnostic.
 - **Timer captures and scheduler boundaries.** Qualify mutable lexical
   captures before admitting them. Compare exact before, at, and after
   samples for fractional delays and equal-deadline workers, including a
