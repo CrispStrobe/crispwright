@@ -21,14 +21,20 @@ namespace Motion {
     export class Vehicle extends Base {
         pace: number = 5
         constructor(offset: number) {
-            const adjusted = offset + 2
-            super(adjusted)
+            super(offset + 2)
             this.pace += this.x
         }
         tick() { super.advance(this.pace) }
     }
 
-    export class Rover extends Vehicle {
+    export class Chassis extends Vehicle {
+        constructor(offset: number) {
+            const adjusted = offset
+            super(adjusted)
+        }
+    }
+
+    export class Rover extends Chassis {
     }
 }
 
@@ -64,4 +70,8 @@ assert.throws(() => lowerArcadeProbe(
     'class Base { value: number = 0 }\n' +
     'class Derived extends Base { constructor() { super(this.value) } }'),
     /Access an Arcade derived instance after the super call/);
+assert.throws(() => lowerArcadeProbe(
+    'class Base { value: number = 0 }\n' +
+    'class Derived extends Base { pace: number = 1; constructor() { let n = 1; super() } }'),
+    /Start with super when declaring initialized fields/);
 await writeFile(join(output, 'receipt.json'), JSON.stringify(verified, null, 2) + '\n');
