@@ -48,4 +48,31 @@ const {output, replay} = await createGameplayReplay('verify-sprite-scaling.mjs')
 const scaling = await replay('fractional-scales-anchors-live-art-and-hit-testing', source, 21, {
     2: '+a', 3: '-a', 6: '+b', 7: '-b', 10: '+left', 11: '-left', 15: '+right', 16: '-right'
 }, null, files);
-await writeFile(join(output, 'receipt.json'), JSON.stringify({scaling}, null, 2) + '\n');
+const collisionSource = `
+scene.setBackgroundColor(8)
+let body = sprites.create(img\`
+    . 2 3 .
+    5 6 7 9
+    4 a b 2
+    . c d .
+\`, SpriteKind.Player)
+let point = sprites.create(img\`7\`, SpriteKind.Food)
+body.setPosition(40, 35)
+body.setScale(2)
+point.setPosition(36, 31)
+if (!body.overlapsWith(point)) scene.setBackgroundColor(5)
+controller.A.onEvent(ControllerButtonEvent.Pressed, () => {
+    point.setPosition(39, 34)
+    if (body.overlapsWith(point)) scene.setBackgroundColor(3)
+})
+controller.B.onEvent(ControllerButtonEvent.Pressed, () => {
+    body.sx = 0.5
+    body.sy = 1.5
+    point.setPosition(43, 35)
+    if (!point.overlapsWith(body)) scene.setBackgroundColor(6)
+})
+`;
+const collision = await replay('scaled-sprite-opacity-overlaps', collisionSource, 12, {
+    2: '+a', 3: '-a', 7: '+b', 8: '-b'
+});
+await writeFile(join(output, 'receipt.json'), JSON.stringify({scaling, collision}, null, 2) + '\n');
