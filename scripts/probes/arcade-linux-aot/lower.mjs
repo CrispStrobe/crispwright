@@ -4460,8 +4460,15 @@ game_continue_after_tile_move(${resume});`));
         const text = value.kind === ts.SyntaxKind.NullKeyword || (ts.isIdentifier(value) && value.text === 'undefined') ?
             {code: 'NULL'} : dialogArgument(value, scope, 'legacy_speech', true, 128, false, textSpriteLiteral);
         const omitted = node => !node || (ts.isIdentifier(node) && node.text === 'undefined');
-        const invoke = orderedIntegers([duration, foreground, background].map(node => omitted(node) ? null : node), scope,
-            args => `game_sprite_say_legacy(${target.slot}, ${text.code}, ${args.join(', ')})`, ['INT32_MIN', 15, 1]) + ';';
+        const nodes = [duration, foreground, background].map(node => omitted(node) ? null : node);
+        const emit = args => `game_sprite_say_legacy(${target.slot}, ${text.code}, ${args.join(', ')})`;
+        const defaults = ['INT32_MIN', 15, 1];
+        const precise = nodes[0] && coordinateOperand(nodes[0], scope);
+        const invoke = (precise ? sequence(nodes, [
+            {type: 'real', code: coordinateExpression(nodes[0], scope)},
+            ...nodes.slice(1).map((node, index) => ({type: 'number',
+                code: node ? integerExpression(node, scope) : defaults[index + 1]}))
+        ], emit) : orderedIntegers(nodes, scope, emit, defaults)) + ';';
         return text.setup ? body([text.setup, invoke]) : invoke;
     }
 
