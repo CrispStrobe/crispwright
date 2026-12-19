@@ -86,7 +86,7 @@ const PAUSE_CALLS = new Set(['pause', 'basic.pause', 'loops.pause']);
 const FOREVER_CALLS = new Set(['forever', 'basic.forever', 'game.forever']);
 const BUTTONS = new Map(
     [...['left', 'right', 'A', 'up', 'down', 'B'].map(button => ['controller.' + button, button.toLowerCase()]),
-        ['controller.anyButton', 'any_button']]
+        ['controller.menu', 'menu'], ['controller.anyButton', 'any_button']]
 );
 
 const CONTROLLER_BUTTONS = new Map([
@@ -5601,7 +5601,8 @@ arcade_resume_${step}:;`);
         }
         return [...definitions, functionCode(symbol, branches)];
     };
-    const primaryEvents = [...BUTTONS.values()].flatMap(button => [button, button + '_released']);
+    const primaryEvents = [...BUTTONS.values()].flatMap(button => [button, button + '_released'])
+        .filter(event => !['menu', 'menu_released'].includes(event) || handlers.has(event));
     const playerEvents = [...handlers.keys()].filter(event => event.startsWith('player'));
     const primaryRepeats = [...BUTTONS.values()].map(button => button + '_repeated')
         .filter(event => handlers.has(event));
@@ -5613,8 +5614,11 @@ arcade_resume_${step}:;`);
         for (const [field, suffix] of [['pressed', ''], ['released', '_released'], ['repeated', '_repeated']]) {
             const buttonPrefix = player === 1 && field === 'repeated' ? '' : prefix;
             const events = [...CONTROLLER_BUTTONS.values()].filter(button => handlers.has(buttonPrefix + button + suffix));
-            if (events.length) fields.push(`.${field} = {${events.map(button =>
-                `[ARCADE_BUTTON_${button.toUpperCase()}] = arcade_${buttonPrefix + button + suffix}`).join(', ')}}`);
+            const entries = events.map(button => `[ARCADE_BUTTON_${button.toUpperCase()}] = arcade_${buttonPrefix + button + suffix}`);
+            if (player === 1 && handlers.has('menu' + suffix)) {
+                entries.push(`[ARCADE_BUTTON_MENU] = arcade_menu${suffix}`);
+            }
+            if (entries.length) fields.push(`.${field} = {${entries.join(', ')}}`);
         }
         if (player === 1 && handlers.has('any_button_repeated')) fields.push('.any_repeated = arcade_any_button_repeated');
         for (const event of ['connected', 'disconnected']) {

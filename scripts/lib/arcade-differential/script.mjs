@@ -1,8 +1,8 @@
 // Deterministic input scripts and the shared sample grid. Both sides observe at
 // t_k = round(k * 1000 / fps) simulated ms and change inputs only on that grid.
 export const BUTTONS = ['left', 'up', 'right', 'down', 'A', 'B'];
-// pxsim ControllerButton ids (Left 1, Up 2, Right 3, Down 4, A 5, B 6).
-export const PXT_BUTTON = {left: 1, up: 2, right: 3, down: 4, A: 5, B: 6};
+// pxsim key IDs for the controller buttons used by the headless replays.
+export const PXT_BUTTON = {left: 1, up: 2, right: 3, down: 4, A: 5, B: 6, menu: 7};
 // DOM key names, as the Scratch keyboard device receives them; the Arcade extension maps them to controller buttons.
 export const BW_KEY = {left: 'ArrowLeft', up: 'ArrowUp', right: 'ArrowRight', down: 'ArrowDown', A: ' ', B: 'z'};
 

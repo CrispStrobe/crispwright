@@ -6733,7 +6733,8 @@ static const struct controller_button {
     [ARCADE_BUTTON_A] = {"a", SDLK_SPACE, SDL_CONTROLLER_BUTTON_A, arcade_a, arcade_a_released},
     [ARCADE_BUTTON_UP] = {"up", SDLK_UP, SDL_CONTROLLER_BUTTON_DPAD_UP, arcade_up, arcade_up_released},
     [ARCADE_BUTTON_DOWN] = {"down", SDLK_DOWN, SDL_CONTROLLER_BUTTON_DPAD_DOWN, arcade_down, arcade_down_released},
-    [ARCADE_BUTTON_B] = {"b", SDLK_x, SDL_CONTROLLER_BUTTON_B, arcade_b, arcade_b_released}
+    [ARCADE_BUTTON_B] = {"b", SDLK_x, SDL_CONTROLLER_BUTTON_B, arcade_b, arcade_b_released},
+    [ARCADE_BUTTON_MENU] = {"menu", SDLK_BACKQUOTE, SDL_CONTROLLER_BUTTON_START, NULL, NULL}
 };
 static unsigned keyboard_buttons;
 static struct button_repeat {
@@ -6754,7 +6755,7 @@ static void dispatch_button_repeats(uint64_t delta) {
     enum { REPEAT_DELAY_MS = 500, REPEAT_INTERVAL_MS = 30 };
     static const enum arcade_button order[] = {
         ARCADE_BUTTON_LEFT, ARCADE_BUTTON_UP, ARCADE_BUTTON_RIGHT,
-        ARCADE_BUTTON_DOWN, ARCADE_BUTTON_A, ARCADE_BUTTON_B
+        ARCADE_BUTTON_DOWN, ARCADE_BUTTON_A, ARCADE_BUTTON_B, ARCADE_BUTTON_MENU
     };
     void (*wildcard)(void) = arcade_player_inputs[0].any_repeated;
     void (*callbacks[ARCADE_PLAYERS * ARCADE_BUTTON_COUNT])(void);
@@ -6901,7 +6902,7 @@ static void dispatch_input_changes(unsigned index, unsigned before) {
         // The Arcade event bus delivers the wildcard before the named button.
         if (down) arcade_any_button();
         else arcade_any_button_released();
-        void (*callback)(void) = index == 0 ?
+        void (*callback)(void) = index == 0 && button != ARCADE_BUTTON_MENU ?
             (down ? buttons[button].pressed : buttons[button].released) :
             (down ? arcade_player_inputs[index].pressed[button] : arcade_player_inputs[index].released[button]);
         if (callback) callback();
@@ -6909,6 +6910,8 @@ static void dispatch_input_changes(unsigned index, unsigned before) {
 }
 
 static void set_button(unsigned index, unsigned *mask, unsigned button, bool down) {
+    // The pinned controller namespace exposes Menu on the primary controller.
+    if (button == ARCADE_BUTTON_MENU && index != 0) return;
     const unsigned before = input_mask(index);
     const unsigned bit = 1u << button;
     if (down) *mask |= bit;
