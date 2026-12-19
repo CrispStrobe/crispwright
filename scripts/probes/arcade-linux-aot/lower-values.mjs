@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
+export const OPTIONAL_BOOLEAN = 'optional Boolean';
 export const IMAGE_REFERENCE = 'Image';
 export const BUFFER_REFERENCE = 'Buffer';
 export const TILEMAP_DATA = 'tiles.TileMapData';
@@ -28,7 +29,7 @@ export const LIST_ELEMENTS = new Map([
     [BUFFER_LIST, {type: BUFFER_REFERENCE, field: 'list', annotation: BUFFER_REFERENCE}]
 ]);
 export const BACKGROUND_WORKER = 'background callback';
-const TYPES = {[SCENE_KIND_INDEX]: 'struct arcade_scene_kind_index', number: 'int32_t', wide: 'int64_t', real: 'double', boolean: 'bool', text: 'struct arcade_text_value',
+const TYPES = {[SCENE_KIND_INDEX]: 'struct arcade_scene_kind_index', number: 'int32_t', wide: 'int64_t', real: 'double', boolean: 'bool', [OPTIONAL_BOOLEAN]: 'int32_t', text: 'struct arcade_text_value',
     [IMAGE_REFERENCE]: 'const struct arcade_image *', [BUFFER_REFERENCE]: 'struct arcade_list *',
     [TILE_LOCATION]: 'struct arcade_tile_location', [LEGACY_TILE_LOCATION]: 'struct arcade_legacy_tile',
     [TILEMAP_DATA]: 'struct arcade_tilemap *',
@@ -53,6 +54,7 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
 
     function requireType (node, value, type) {
         if (type === 'real' && value.type === 'number') return `(double)(${value.code})`;
+        if (value.optionalBoolean && type === 'boolean') refuse(node, 'Test an optional Arcade Boolean before using it as a definite Boolean.');
         if (value.type !== type) refuse(node, `Expected an Arcade ${type} value.`);
         return value.code;
     }
@@ -112,6 +114,7 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
         }
         const value = expression(node, scope, 'boolean');
         if ([BOOLEAN_LIST, BOOLEAN_PLANES, BOOLEAN_GENERATIONS].includes(value.type)) return `(${value.code} != NULL)`;
+        if (value.optionalBoolean) return value.code;
         if (value.type === IMAGE_REFERENCE) return `arcade_image_present(${value.code})`;
         if (value.type === LEGACY_TILE_LOCATION) return `((${value.code}).origin != NULL)`;
         if (value.numericListItem || (allowNumeric && value.type === 'number')) return `((${value.code}) != 0)`;
@@ -189,6 +192,16 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
             }
             const binding = candidate && (namespaceBinding(candidate, scope) ??
                 (ts.isIdentifier(candidate) ? scope.get(candidate.text) : null));
+            const optionalCandidate = node.left.kind === kinds.NullKeyword && ![
+                kinds.EqualsEqualsEqualsToken, kinds.ExclamationEqualsEqualsToken
+            ].includes(node.operatorToken.kind) ? node.right :
+                node.right.kind === kinds.NullKeyword && ![
+                    kinds.EqualsEqualsEqualsToken, kinds.ExclamationEqualsEqualsToken
+                ].includes(node.operatorToken.kind) ? node.left : candidate;
+            const optional = optionalCandidate && ts.isIdentifier(optionalCandidate) && scope.get(optionalCandidate.text);
+            if (optional?.type === OPTIONAL_BOOLEAN) {
+                return {type: 'boolean', code: `(${optional.symbol} ${equality.get(node.operatorToken.kind)} ARCADE_BOOLEAN_MISSING)`};
+            }
             if (binding?.state) {
                 return {type: 'boolean', code: equality.get(node.operatorToken.kind) === '==' ?
                     `!${binding.symbol}.defined` : `${binding.symbol}.defined`};
@@ -207,6 +220,10 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
         if (ts.isIdentifier(node)) {
             const found = lookup(node, scope);
             if (handlerArity(found.type)) refuse(node, 'Use an Arcade handler in an assignment or call.');
+            if (found.type === OPTIONAL_BOOLEAN) {
+                return {type: 'boolean', code: `(${found.symbol} == ARCADE_BOOLEAN_TRUE)`,
+                    booleanCell: found.symbol, optionalBoolean: true};
+            }
             return {type: found.type, code: readBinding(found)};
         }
         if (node.kind === kinds.NullKeyword) {
@@ -621,7 +638,7 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
     }
 
     function parameterType (node, enumName = null) {
-        if (!ts.isIdentifier(node.name) || node.dotDotDotToken || node.questionToken || node.modifiers) {
+        if (!ts.isIdentifier(node.name) || node.dotDotDotToken || node.modifiers) {
             refuse(node, 'Use a named number, boolean, string, tiles.Location or Sprite parameter.');
         }
         if (!node.type && node.initializer) {
@@ -637,7 +654,7 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
     function parameter (node, scope, type, globals, shadowsProcedure = false) {
         const namedImg = type === IMAGE_REFERENCE && node.name.text === 'img';
         if (namedImg) checkImageTag(node.parent);
-        const value = {...binding(node.name, scope, globals.get(node.name.text), namedImg || shadowsProcedure), type, mutable: true};
+        const value = {...binding(node.name, scope, globals.get(node.name.text), namedImg || shadowsProcedure), type, mutable: type !== OPTIONAL_BOOLEAN};
         if (type === SPRITE_REFERENCE) value.spriteParameter = node;
         scope.set(value.name, value);
         return value;
@@ -704,6 +721,6 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
         return ts.isBinaryExpression(node) && namespaceBinding(node.left, scope) ? assignment(node, scope) : null;
     }
 
-    return {expression, numericFallback, condition, emptyImage, inferResult, requireType, declaration, declare, declareBinding, stateDeclaration, parameter, parameterType, handlerType, handlerArity, handlerTypes, isWorkerType, listType,
+    return {expression, numericFallback, condition, emptyImage, undefinedValue, inferResult, requireType, declaration, declare, declareBinding, stateDeclaration, parameter, parameterType, handlerType, handlerArity, handlerTypes, isWorkerType, listType,
         assignment, assignNamespace, update, isUpdate, iteratorBinding, mutableValue, writeBinding, cType: type => LIST_ELEMENTS.has(type) ? 'struct arcade_list *' : handlerArity(type) ? type : TYPES[type]};
 }

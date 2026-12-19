@@ -18,6 +18,8 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
+const struct arcade_image arcade_null_image = {0};
+
 enum { WIDTH = 160, HEIGHT = 120, AUDIO_RATE = ARCADE_AUDIO_RATE, FRAME_PERIOD_MS = 20 };
 enum { CONDITION_POLL_MS = 50, MAX_DIALOG_DEPTH = 8, MAX_DIALOG_WAITERS = 16 };
 
@@ -234,6 +236,7 @@ struct arcade_layer {
 struct arcade_scene_background {
     int color;
     struct arcade_image backdrop;
+    const struct arcade_image *backdrop_image;
     struct arcade_layer layers[MAX_LAYERS];
     unsigned layer_count;
 };
@@ -4059,7 +4062,30 @@ void game_set_background_number(int32_t value, const char *source, int line) {
 }
 
 void game_backdrop(int width, int height, const unsigned char *pixels) {
-    current_background()->backdrop = (struct arcade_image){width, height, pixels};
+    struct arcade_scene_background *background = current_background();
+    background->backdrop = (struct arcade_image){width, height, pixels};
+    background->backdrop_image = NULL;
+}
+
+void game_bind_backdrop(const struct arcade_image *image, const char *source, int line) {
+    if (!arcade_image_present(image)) {
+        game_backdrop(0, 0, NULL);
+        return;
+    }
+    image = arcade_checked_image(image, WIDTH, ARCADE_MAX_SPRITE_IMAGE, source, line);
+    struct arcade_scene_background *background = current_background();
+    background->backdrop = *image;
+    background->backdrop_image = image;
+}
+
+const struct arcade_image *game_background_image(const char *source, int line) {
+    struct arcade_scene_background *background = current_background();
+    if (!background->backdrop_image) {
+        const struct arcade_image *image = background->backdrop.pixels ?
+            game_clone_image(&background->backdrop, source, line) : game_create_image(WIDTH, HEIGHT, source, line);
+        game_bind_backdrop(image, source, line);
+    }
+    return background->backdrop_image;
 }
 
 void game_parallax(int width, int height, const unsigned char *pixels, int32_t distance,

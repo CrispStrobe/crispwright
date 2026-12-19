@@ -2,7 +2,7 @@
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
-import {arcadeValues, BACKGROUND_WORKER, BOOLEAN_LIST, BUFFER_LIST, BUFFER_REFERENCE, IMAGE_LIST, IMAGE_REFERENCE, LIST_ELEMENTS, NUMBER_LIST, SCENE_KIND_INDEX, SPRITE_LIST, SPRITE_REFERENCE, LEGACY_TILE_LIST, LEGACY_TILE_LOCATION, TILE_LOCATION, TILEMAP_DATA} from './lower-values.mjs';
+import {arcadeValues, BACKGROUND_WORKER, BOOLEAN_LIST, BUFFER_LIST, BUFFER_REFERENCE, IMAGE_LIST, IMAGE_REFERENCE, OPTIONAL_BOOLEAN, LIST_ELEMENTS, NUMBER_LIST, SCENE_KIND_INDEX, SPRITE_LIST, SPRITE_REFERENCE, LEGACY_TILE_LIST, LEGACY_TILE_LOCATION, TILE_LOCATION, TILEMAP_DATA} from './lower-values.mjs';
 import {arcadeMusic} from './lower-music.mjs';
 import {decodePackedArcadeImage} from '../../../overlay/scratch-gui/src/lib/bw-makecode/arcade-assets.js';
 import {MOTION_MATH, motionValueDeclarations} from './lower-motion-values.mjs';
@@ -364,7 +364,7 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
     const hasEvaluationEffect = node => coordinateCalls.has(node) || values.isUpdate(node) ||
         isSpriteImageMember(node) ||
         (ts.isCallExpression(node) && (functions.get(procedureId(node))?.resultType ||
-            ['image.create', 'scene.getTile', 'scene.getTilesByType'].includes(name(node.expression)) ||
+            ['image.create', 'scene.getTile', 'scene.getTilesByType', 'scene.backgroundImage'].includes(name(node.expression)) ||
             BUFFER_CONSTRUCTORS.has(name(node.expression)) || SCROLL_OFFSETS.has(name(node.expression)) ||
             ts.isPropertyAccessExpression(node.expression) && ['clone', 'blit', 'shift', '_pickRandom', 'filter'].includes(node.expression.name.text))) ||
         Boolean(ts.forEachChild(node, child => hasEvaluationEffect(child) || undefined));
@@ -674,7 +674,9 @@ game_continue_after_tile_move(${resume});`));
             ['setScale', 'changeScale'].includes(node.name.text)));
     const realSpriteMember = member => COORDINATES.has(member) || SCALE_PROPERTIES.has(member) ||
         scalesSprites && ['width', 'height'].includes(member);
-    const usesMutableImageAssets = containsOperation(file, node => isSpriteImageMember(node) ||
+    const usesLiveBackdrop = containsOperation(file, node =>
+        ts.isCallExpression(node) && name(node.expression) === 'scene.backgroundImage');
+    const usesMutableImageAssets = usesLiveBackdrop || containsOperation(file, node => isSpriteImageMember(node) ||
         usesColorCodedTilemap && ts.isCallExpression(node) && ['scene.setTileMap', 'scene.setTile'].includes(name(node.expression)));
     let projectAssets;
     const isProjectImage = node => node && ts.isTaggedTemplateExpression(node) &&
@@ -1690,6 +1692,7 @@ game_continue_after_tile_move(${resume});`));
         if (ts.isCallExpression(node)) {
             const member = node.expression;
             return constantImage(node, scope) || name(member) === 'image.create' ||
+                (name(member) === 'scene.backgroundImage' && !scope.has('scene') && !functions.has('scene.backgroundImage')) ||
                 functions.get(procedureId(node))?.resultType === IMAGE_REFERENCE ||
                 ts.isPropertyAccessExpression(member) && member.name.text === 'clone' && hasImageValue(member.expression, scope) ||
                 actionAnimationMember(member, scope) !== undefined && member.name.text === 'getImage';
@@ -2265,6 +2268,10 @@ game_continue_after_tile_move(${resume});`));
         if (api === 'scene.screenWidth' || api === 'scene.screenHeight') {
             call(form, 0);
             return {type: 'number', code: `game_screen_dimension(${api === 'scene.screenWidth'})`};
+        }
+        if (api === 'scene.backgroundImage' && !scope.has('scene') && !functions.has(api)) {
+            call(form, 0);
+            return {type: IMAGE_REFERENCE, code: 'game_background_image(__FILE__, __LINE__)'};
         }
         if (api === 'scene.backgroundColor') {
             call(form, 0);
@@ -3185,6 +3192,10 @@ game_continue_after_tile_move(${resume});`));
         }
         if (api === 'scene.setBackgroundImage') {
             const [image] = call(form, 1);
+            if (usesLiveBackdrop && !scope.has('scene') && !functions.has(api)) {
+                const value = values.requireType(image, values.expression(image, scope, IMAGE_REFERENCE), IMAGE_REFERENCE);
+                return `game_bind_backdrop(${value}, __FILE__, __LINE__);`;
+            }
             return values.emptyImage(image, scope) ? 'game_backdrop(0, 0, 0);' :
                 imageCall(image, 'game_backdrop', undefined, [], scope);
         }
@@ -3775,11 +3786,18 @@ game_continue_after_tile_move(${resume});`));
         return procedure.parameterTypes ??= procedure.definition.parameters.map(node => {
             const enumName = procedure.namespace && node.type && procedure.namespace + '.' + name(node.type);
             const type = values.parameterType(node, enumName);
+            if (node.questionToken) {
+                if (node.initializer || ![IMAGE_REFERENCE, 'boolean'].includes(type)) {
+                    refuse(node, 'Use an Image or Boolean for an optional Arcade parameter.');
+                }
+                return type === 'boolean' ? OPTIONAL_BOOLEAN : type;
+            }
             if (node.initializer) {
                 const value = node.initializer;
                 const literal = (type === 'number' && ts.isNumericLiteral(value)) ||
-                    (type === 'boolean' && [ts.SyntaxKind.TrueKeyword, ts.SyntaxKind.FalseKeyword].includes(value.kind));
-                if (!literal) refuse(value, 'Use a number or boolean literal for an Arcade parameter default.');
+                    (type === 'boolean' && [ts.SyntaxKind.TrueKeyword, ts.SyntaxKind.FalseKeyword].includes(value.kind)) ||
+                    (type === IMAGE_REFERENCE && value.kind === ts.SyntaxKind.NullKeyword);
+                if (!literal) refuse(value, 'Use a number or boolean literal or a null Image for an Arcade parameter default.');
             }
             return type === 'number' && motionValues.has(node) ? 'real' : type;
         });
@@ -3795,7 +3813,7 @@ game_continue_after_tile_move(${resume});`));
         }
         const types = procedureParameterTypes(procedure);
         const parameters = procedure.definition.parameters;
-        const required = parameters.findLastIndex(parameter => !parameter.initializer) + 1;
+        const required = parameters.findLastIndex(parameter => !parameter.initializer && !parameter.questionToken) + 1;
         let nodes;
         if (required === types.length) {
             nodes = call(form, types.length);
@@ -3804,17 +3822,31 @@ game_continue_after_tile_move(${resume});`));
                 form.arguments.length > types.length) {
                 refuse(form, `Expected an Arcade call with ${required} to ${types.length} arguments.`);
             }
-            nodes = parameters.map((parameter, index) => form.arguments[index] ?? parameter.initializer);
+            nodes = parameters.map((parameter, index) => form.arguments[index]);
         }
         const args = nodes.map((node, index) => {
             const type = types[index];
-            const lower = () => procedureArgument(node, type, scope);
+            const parameter = parameters[index];
+            const lower = () => {
+                // Pinned PXT substitutes defaults for omitted arguments. An
+                // authored undefined reaches the callee without substitution.
+                if (!node && parameter.initializer) return procedureArgument(parameter.initializer, type, globals);
+                if (parameter.questionToken && (!node || values.undefinedValue(node, scope))) {
+                    return {type, code: type === IMAGE_REFERENCE ? 'NULL' : 'ARCADE_BOOLEAN_MISSING'};
+                }
+                return procedureArgument(node, type, scope);
+            };
             return prepare ? prepare(node, type, lower, index) : lower();
         });
         return {nodes, args};
     }
 
     function procedureArgument (node, type, scope) {
+        if (type === OPTIONAL_BOOLEAN) {
+            const value = values.expression(node, scope, 'boolean');
+            return {type, code: value.booleanCell ??
+                `(${values.requireType(node, value, 'boolean')} ? ARCADE_BOOLEAN_TRUE : ARCADE_BOOLEAN_FALSE)`};
+        }
         if (type === SPRITE_REFERENCE) return {type, code: spriteArgument(node, scope)};
         if (values.handlerArity(type)) return {type, code: handlerValue(node, type, scope)};
         if (type === BACKGROUND_WORKER) return {type, code: workerValue(node, scope)};
@@ -4172,6 +4204,7 @@ game_continue_after_tile_move(${resume});`));
     }
 
     function promptCall (node) {
+        if (!node) return null;
         while (ts.isParenthesizedExpression(node)) node = node.expression;
         return isEntryPrompt(node) ? node : null;
     }
@@ -5051,7 +5084,8 @@ arcade_resume_${step}:;`);
                 if (number === undefined) refuse(term, 'Use a signed integer literal or numeric enum member as an Arcade case.');
                 label = 'case ' + (number === -2147483648 ? 'INT32_MIN' : number);
             }
-            if (labels.has(label)) refuse(clause, 'Use unique Arcade switch cases and at most one default.');
+            const duplicate = labels.has(label);
+            if (duplicate && label === 'default') refuse(clause, 'Use at most one Arcade switch default.');
             labels.add(label);
             const declaration = clause.statements.find(ts.isVariableStatement);
             if (declaration) refuse(declaration, 'Place an Arcade switch case declaration inside braces.');
@@ -5064,7 +5098,9 @@ arcade_resume_${step}:;`);
             if (index + 1 < list.length && (statementListFlow(clause.statements) & flowNext)) {
                 effects.push(`goto ${clauseLabel(index + 1)};`);
             }
-            return located(clause, `${label}: ${body(effects)}`);
+            // The first equivalent case wins dispatch. Later bodies still
+            // execute if the previous clause falls through to them.
+            return located(clause, (duplicate ? '' : label + ': ') + body(effects));
         });
         if (guardedEnumSwitches.has(statement)) clauses.push('default: arcade_invalid_enum_case(__FILE__, __LINE__);');
         return located(statement, `switch (${discriminant}) ${body(clauses)}`);

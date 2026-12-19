@@ -164,6 +164,8 @@ void game_scroll_layer_z(int32_t layer, int32_t z, const char *source, int line)
 double game_scroll_offset(int32_t layer, bool horizontal, const char *source, int line);
 void game_set_background_number(int32_t color, const char *source, int line);
 void game_backdrop(int width, int height, const unsigned char *pixels);
+void game_bind_backdrop(const struct arcade_image *image, const char *source, int line);
+const struct arcade_image *game_background_image(const char *source, int line);
 enum { ARCADE_NAMED_SPRITES = 8, ARCADE_SPAWNED_SPRITES = 120 };
 struct arcade_sprite_ref {
     unsigned slot;
