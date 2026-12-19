@@ -25,6 +25,7 @@ const FIXED_IMAGE_FACTORY = /image\s*\.\s*ofBuffer\s*\(\s*hex``\s*\)/g;
 const BUILTIN_DEPENDENCIES = new Set(['device', 'animation', 'controller', 'multiplayer', 'color-coded-tilemap', 'sprite-scaling']);
 export const ARCADE_TIMERS_SPEC = 'github:microsoft/arcade-timers#v1.1.0';
 export const ARCADE_TILEMAPS_SPEC = 'github:microsoft/pxt-tilemaps#v1.12.0';
+export const ARCADE_BACKGROUND_SCROLL_SPEC = 'github:microsoft/arcade-background-scroll#v0.1.2';
 export const ARCADE_TEXT_SPEC = 'github:microsoft/arcade-text#v1.3.0';
 const STATUS_BAR_VERSIONS = new Set(['v0.4.1', 'v0.4.2',
     'efcd376357ae7215e65616a11283e03bceaa7fa2', '917b24b4a9b61b581734b2d44cd418f211a55586']);
@@ -33,6 +34,7 @@ const supportedDependency = (name, version) => {
     if (name === 'Timers') return version === ARCADE_TIMERS_SPEC;
     if (name === 'tilemaps') return version === ARCADE_TILEMAPS_SPEC;
     if (name === 'arcade-text') return version === ARCADE_TEXT_SPEC;
+    if (name === 'arcade-background-scroll') return version === ARCADE_BACKGROUND_SCROLL_SPEC;
     if (name !== 'pxt-status-bar' || typeof version !== 'string') return false;
     const match = /^github:jwunderl\/pxt-status-bar#(.+)$/i.exec(version);
     return Boolean(match && STATUS_BAR_VERSIONS.has(match[1]));
@@ -300,7 +302,7 @@ export async function readArcadeProbeInput (manifestPath, readSource) {
     if (unsupportedDependencies.length) {
         const unsupported = unsupportedDependencies.map(([name, version]) =>
             `${JSON.stringify(name)} ${JSON.stringify(version)}`).join(', ');
-        throw Object.assign(new Error(`${manifestPath}: The Linux Arcade probe supports only the bundled device, animation, controller, multiplayer, color-coded-tilemap and sprite-scaling dependencies, pinned pxt-status-bar versions, Arcade Text v1.3.0, Tilemaps v1.12.0 and Timers v1.1.0. Unsupported dependencies: ${unsupported}.`),
+        throw Object.assign(new Error(`${manifestPath}: The Linux Arcade probe supports only the bundled device, animation, controller, multiplayer, color-coded-tilemap and sprite-scaling dependencies, pinned pxt-status-bar versions, Arcade Text v1.3.0, Tilemaps v1.12.0, Timers v1.1.0 and Background Scroll v0.1.2. Unsupported dependencies: ${unsupported}.`),
             {unsupportedDependencies});
     }
     const projectFiles = Object.create(null);

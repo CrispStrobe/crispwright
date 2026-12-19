@@ -153,6 +153,15 @@ int32_t game_screen_dimension(bool horizontal);
 int32_t game_randint(int32_t first, int32_t second);
 void game_background(int color);
 int32_t game_background_color(void);
+enum arcade_scroll_operation { ARCADE_SCROLL_SPEED, ARCADE_SCROLL_MULTIPLIERS, ARCADE_SCROLL_OFFSET };
+enum arcade_scroll_direction { ARCADE_SCROLL_HORIZONTAL = 1, ARCADE_SCROLL_VERTICAL = 2,
+    ARCADE_SCROLL_BOTH = ARCADE_SCROLL_HORIZONTAL | ARCADE_SCROLL_VERTICAL };
+void game_scroll_parameters(enum arcade_scroll_operation operation, double x, double y,
+    int32_t layer, const char *source, int line);
+void game_scroll_direction(enum arcade_scroll_direction direction, int32_t layer, const char *source, int line);
+void game_scroll_layer_image(int32_t layer, const struct arcade_image *image, const char *source, int line);
+void game_scroll_layer_z(int32_t layer, int32_t z, const char *source, int line);
+double game_scroll_offset(int32_t layer, bool horizontal, const char *source, int line);
 void game_set_background_number(int32_t color, const char *source, int line);
 void game_backdrop(int width, int height, const unsigned char *pixels);
 enum { ARCADE_NAMED_SPRITES = 8, ARCADE_SPAWNED_SPRITES = 120 };

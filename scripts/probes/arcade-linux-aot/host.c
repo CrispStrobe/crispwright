@@ -238,6 +238,16 @@ struct arcade_scene_background {
     unsigned layer_count;
 };
 static struct arcade_scene_background root_background = {.color = 15};
+enum { ARCADE_SCROLL_LAYERS = 5 };
+static struct arcade_scroll_layer {
+    const struct arcade_image *image;
+    double x, y, speed_x, speed_y, multiplier_x, multiplier_y;
+    int32_t z;
+    uint64_t generation;
+    enum arcade_scroll_direction direction;
+    bool tracks_camera;
+} scroll_layers[ARCADE_SCROLL_LAYERS];
+static int64_t scroll_camera_x, scroll_camera_y;
 struct arcade_camera {
     int64_t x, y, draw_x, draw_y, rendered_x, rendered_y;
     int64_t followed_x, followed_y;
@@ -3180,6 +3190,49 @@ static int wrap_screen(int64_t value, int extent) {
     return remainder < 0 ? remainder + extent : remainder;
 }
 
+static const struct arcade_image *scroll_layer_image(const struct arcade_scroll_layer *layer) {
+    return layer->image ? layer->image : &root_background.backdrop;
+}
+
+static double scroll_wrap(double value, int extent) {
+    const double wrapped = fmod(value, extent);
+    return wrapped < 0 ? wrapped + extent : wrapped;
+}
+
+static void update_scroll_layers(uint64_t delta) {
+    if (!scroll_layers[0].generation) return;
+    const int64_t camera_x = camera.x - scroll_camera_x;
+    const int64_t camera_y = camera.y - scroll_camera_y;
+    scroll_camera_x = camera.x;
+    scroll_camera_y = camera.y;
+    for (unsigned index = 0; index < ARCADE_SCROLL_LAYERS; index++) {
+        struct arcade_scroll_layer *layer = &scroll_layers[index];
+        if (!layer->generation) continue;
+        if (layer->tracks_camera) {
+            if (layer->direction & ARCADE_SCROLL_HORIZONTAL) layer->x -= camera_x * layer->multiplier_x;
+            if (layer->direction & ARCADE_SCROLL_VERTICAL) layer->y -= camera_y * layer->multiplier_y;
+        } else {
+            const double seconds = delta / 1000.0;
+            layer->x += layer->speed_x * seconds;
+            layer->y += layer->speed_y * seconds;
+        }
+        const struct arcade_image *image = scroll_layer_image(layer);
+        layer->x = scroll_wrap(layer->x, image->width ? image->width : WIDTH);
+        layer->y = scroll_wrap(layer->y, image->height ? image->height : HEIGHT);
+    }
+}
+
+static void draw_scroll_layer(SDL_Renderer *renderer, const struct arcade_scroll_layer *layer) {
+    const struct arcade_image *image = scroll_layer_image(layer);
+    if (!image->pixels || !image->width || !image->height) return;
+    const int64_t x = (int64_t)layer->x, y = (int64_t)layer->y;
+    const int w = image->width, h = image->height;
+    if (layer->x && layer->y) draw_image(renderer, w, h, image->pixels, x - w, y - h, true);
+    if (layer->x) draw_image(renderer, w, h, image->pixels, x - w, y, true);
+    if (layer->y) draw_image(renderer, w, h, image->pixels, x, y - h, true);
+    draw_image(renderer, w, h, image->pixels, x, y, true);
+}
+
 static int smaller(int a, int b) {
     return a < b ? a : b;
 }
@@ -4022,6 +4075,72 @@ void game_parallax(int width, int height, const unsigned char *pixels, int32_t d
         index--;
     }
     background->layers[index] = (struct arcade_layer){width, height, pixels, distance, alignment};
+}
+
+static void init_scroll_layer(unsigned index) {
+    struct arcade_scroll_layer *layer = &scroll_layers[index];
+    if (layer->generation) return;
+    *layer = (struct arcade_scroll_layer){.z = -1000 + (int32_t)index, .generation = ++sprite_generation,
+        .multiplier_x = 1, .multiplier_y = 1, .direction = ARCADE_SCROLL_HORIZONTAL};
+}
+
+static struct arcade_scroll_layer *get_scroll_layer(int32_t index, const char *source, int line) {
+    if (index < 0 || index >= ARCADE_SCROLL_LAYERS || current_dialog_depth()) {
+        fprintf(stderr, "%s:%d: Use a scrolling background layer from 0 to 4 in the root Arcade scene.\n", source, line);
+        exit(EXIT_FAILURE);
+    }
+    if (!scroll_layers[0].generation) {
+        update_camera_follow(&camera);
+        scroll_camera_x = camera.x;
+        scroll_camera_y = camera.y;
+        init_scroll_layer(0);
+    }
+    init_scroll_layer((unsigned)index);
+    return &scroll_layers[index];
+}
+
+void game_scroll_parameters(enum arcade_scroll_operation operation, double x, double y,
+        int32_t index, const char *source, int line) {
+    if (!isfinite(x) || !isfinite(y) || fabs(x) > INT32_MAX || fabs(y) > INT32_MAX) {
+        fprintf(stderr, "%s:%d: Scrolling background parameters must be finite values in the signed 32-bit range.\n", source, line);
+        exit(EXIT_FAILURE);
+    }
+    struct arcade_scroll_layer *layer = get_scroll_layer(index, source, line);
+    switch (operation) {
+    case ARCADE_SCROLL_SPEED:
+        layer->speed_x = x;
+        layer->speed_y = y;
+        layer->tracks_camera = false;
+        break;
+    case ARCADE_SCROLL_MULTIPLIERS:
+        layer->multiplier_x = x;
+        layer->multiplier_y = y;
+        layer->tracks_camera = true;
+        break;
+    case ARCADE_SCROLL_OFFSET:
+        layer->x = x;
+        layer->y = y;
+        break;
+    }
+}
+
+void game_scroll_direction(enum arcade_scroll_direction direction, int32_t index, const char *source, int line) {
+    struct arcade_scroll_layer *layer = get_scroll_layer(index, source, line);
+    layer->direction = direction;
+    layer->tracks_camera = true;
+}
+
+void game_scroll_layer_image(int32_t index, const struct arcade_image *image, const char *source, int line) {
+    get_scroll_layer(index, source, line)->image = image;
+}
+
+void game_scroll_layer_z(int32_t index, int32_t z, const char *source, int line) {
+    get_scroll_layer(index, source, line)->z = z;
+}
+
+double game_scroll_offset(int32_t index, bool horizontal, const char *source, int line) {
+    const struct arcade_scroll_layer *layer = get_scroll_layer(index, source, line);
+    return horizontal ? layer->x : layer->y;
 }
 
 enum { ENDING_PANEL_MS = 400, ENDING_INPUT_MS = 900 };
@@ -5409,9 +5528,9 @@ static void draw(SDL_Renderer *renderer, uint64_t delta) {
     }
 
     // Keep creation order intact for contact checks. Sort the visible subset by depth.
-    enum render_kind { RENDER_SPRITE, RENDER_PARTICLE, RENDER_CALLBACK };
+    enum render_kind { RENDER_SPRITE, RENDER_PARTICLE, RENDER_CALLBACK, RENDER_SCROLL };
     struct render_entry {unsigned slot; int32_t z; uint64_t generation; enum render_kind kind;};
-    struct render_entry items[MAX_SPRITES + MAX_EFFECT_SOURCES + MAX_RENDER_CALLBACKS];
+    struct render_entry items[MAX_SPRITES + MAX_EFFECT_SOURCES + MAX_RENDER_CALLBACKS + ARCADE_SCROLL_LAYERS];
     unsigned visible = 0;
     for (unsigned index = 0; index < draw_count; index++) {
         const unsigned slot = creation_order[index];
@@ -5427,6 +5546,10 @@ static void draw(SDL_Renderer *renderer, uint64_t delta) {
     for (unsigned index = 0; index < render_callback_count; index++) {
         const struct render_callback callback = render_callbacks[index];
         items[visible++] = (struct render_entry){index, callback.z, callback.generation, RENDER_CALLBACK};
+    }
+    for (unsigned index = 0; index < ARCADE_SCROLL_LAYERS; index++) {
+        const struct arcade_scroll_layer *layer = &scroll_layers[index];
+        if (layer->generation) items[visible++] = (struct render_entry){index, layer->z, layer->generation, RENDER_SCROLL};
     }
     for (unsigned index = 1; index < visible; index++) {
         const struct render_entry entry = items[index];
@@ -5452,6 +5575,10 @@ static void draw(SDL_Renderer *renderer, uint64_t delta) {
         if (draw_info && (entry.z > HUD_Z || (entry.z == HUD_Z && entry.generation > hud.generation))) {
             draw_hud(renderer);
             draw_info = false;
+        }
+        if (entry.kind == RENDER_SCROLL) {
+            draw_scroll_layer(renderer, &scroll_layers[entry.slot]);
+            continue;
         }
         if (entry.kind == RENDER_CALLBACK) {
             render_callbacks[entry.slot].run(renderer);
@@ -6255,6 +6382,7 @@ static void finish_frame_state(uint64_t delta) {
     update_camera(&camera);
     camera.rendered_x = camera.draw_x;
     camera.rendered_y = camera.draw_y;
+    update_scroll_layers(delta);
     expire_sprites(delta);
     destroy_offscreen_sprites(0, camera.rendered_x, camera.rendered_y);
     update_legacy_speech(0, &camera, delta);

@@ -383,6 +383,7 @@ static void collect_images(void) {
         if (sprite->text) mark_image(sprite->text->icon);
     }
 
+    for (unsigned index = 0; index < ARCADE_SCROLL_LAYERS; index++) mark_image(scroll_layers[index].image);
     mark_background_images(&root_background);
     if (dialog.active) mark_background_images(&dialog.background);
     for (unsigned index = 0; index < dialog_parent_count; index++) mark_background_images(&dialog_parents[index].background);

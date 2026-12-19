@@ -8,7 +8,7 @@ import {decodePackedArcadeImage} from '../../../overlay/scratch-gui/src/lib/bw-m
 import {MOTION_MATH, motionValueDeclarations} from './lower-motion-values.mjs';
 import {lowerMovementPath} from './lower-movement.mjs';
 import {lowerScalarClasses} from './lower-scalar-classes.mjs';
-import {ARCADE_TEXT_SPEC, ARCADE_TILEMAPS_SPEC, ARCADE_TIMERS_SPEC, arcadeProjectAssetLookup, arcadeProjectSources} from './project.mjs';
+import {ARCADE_BACKGROUND_SCROLL_SPEC, ARCADE_TEXT_SPEC, ARCADE_TILEMAPS_SPEC, ARCADE_TIMERS_SPEC, arcadeProjectAssetLookup, arcadeProjectSources} from './project.mjs';
 import {lowerArcadeTilemap, lowerProjectTilemap, paletteIndex} from './lower-tilemap.mjs';
 
 const requireGui = createRequire(new URL('../../../packages/scratch-gui/package.json', import.meta.url));
@@ -114,6 +114,18 @@ const SCALE_CALLS = new Map([
     ['scaling.scaleToPixels', ['ARCADE_SCALE_TO_PIXELS', 1]],
     ['scaling.scaleByPixels', ['ARCADE_SCALE_BY_PIXELS', 1]]
 ]);
+
+const SCROLL_PARAMETERS = new Map([
+    ['scroller.scrollBackgroundWithSpeed', ['ARCADE_SCROLL_SPEED', 2, 0]],
+    ['scroller.setCameraScrollingMultipliers', ['ARCADE_SCROLL_MULTIPLIERS', 0, 1]],
+    ['scroller.setBackgroundScrollOffset', ['ARCADE_SCROLL_OFFSET', 2, 0]]
+]);
+const SCROLL_DIRECTIONS = new Map([
+    ['scroller.CameraScrollMode.OnlyHorizontal', 'ARCADE_SCROLL_HORIZONTAL'],
+    ['scroller.CameraScrollMode.OnlyVertical', 'ARCADE_SCROLL_VERTICAL'],
+    ['scroller.CameraScrollMode.BothDirections', 'ARCADE_SCROLL_BOTH']
+]);
+const SCROLL_OFFSETS = new Map([['scroller.getBackgroundXOffset', 'true'], ['scroller.getBackgroundYOffset', 'false']]);
 
 const BUFFER_CONSTRUCTORS = new Set(['pins.createBuffer', 'control.createBuffer']);
 const usesListStorage = type => type === BUFFER_REFERENCE || LIST_ELEMENTS.has(type);
@@ -353,6 +365,7 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
         isSpriteImageMember(node) ||
         (ts.isCallExpression(node) && (functions.get(procedureId(node))?.resultType ||
             ['image.create', 'scene.getTile'].includes(name(node.expression)) || BUFFER_CONSTRUCTORS.has(name(node.expression)) ||
+            SCROLL_OFFSETS.has(name(node.expression)) ||
             ts.isPropertyAccessExpression(node.expression) && ['clone', 'blit', 'shift', '_pickRandom', 'filter'].includes(node.expression.name.text))) ||
         Boolean(ts.forEachChild(node, child => hasEvaluationEffect(child) || undefined));
     const temporary = type => {
@@ -640,6 +653,7 @@ game_continue_after_tile_move(${resume});`));
     let nextKind = 1003;
     const projectDependencies = projectFiles?.['pxt.json'] ? JSON.parse(projectFiles['pxt.json']).dependencies : null;
     const arcadeText = projectDependencies?.['arcade-text'] === ARCADE_TEXT_SPEC;
+    const usesBackgroundScroll = projectDependencies?.['arcade-background-scroll'] === ARCADE_BACKGROUND_SCROLL_SPEC;
     if (arcadeText) spriteKinds.set('SpriteKind.Text', nextKind++);
     const arcadeTilemaps = projectDependencies?.tilemaps === ARCADE_TILEMAPS_SPEC;
     const coverSpriteKind = arcadeTilemaps ? nextKind++ : null;
@@ -1726,7 +1740,7 @@ game_continue_after_tile_move(${resume});`));
         if (ts.isPropertyAccessExpression(node)) {
             return isMathPi(node, scope) || preciseTileAxis(node, scope) || realSpriteMember(spriteMember(node, scope)?.member);
         }
-        if (motionMath(node, scope) || realProcedureCall(node, scope)) return true;
+        if (motionMath(node, scope) || realProcedureCall(node, scope) || isScrollOffsetCall(node, scope)) return true;
         if (ts.isConditionalExpression(node)) {
             return coordinateOperand(node.whenTrue, scope) || coordinateOperand(node.whenFalse, scope);
         }
@@ -1759,6 +1773,7 @@ game_continue_after_tile_move(${resume});`));
     }
 
     function readsMotionValue (node, scope) {
+        if (isScrollOffsetCall(node, scope)) return true;
         if (ts.isParenthesizedExpression(node)) return readsMotionValue(node.expression, scope);
         if (ts.isIdentifier(node)) return scope.get(node.text)?.type === 'real';
         if (values.isUpdate(node)) return ts.isIdentifier(node.operand) && scope.get(node.operand.text)?.type === 'real';
@@ -1780,6 +1795,7 @@ game_continue_after_tile_move(${resume});`));
     }
 
     function coordinateExpression (node, scope) {
+        if (isScrollOffsetCall(node, scope)) return scrollOffset(node, scope);
         if (!coordinateOperand(node, scope)) return `(double)(${integerExpression(node, scope)})`;
         if (ts.isIdentifier(node) || values.isUpdate(node) || realProcedureCall(node, scope)) {
             return values.requireType(node, values.expression(node, scope), 'real');
@@ -2054,7 +2070,11 @@ game_continue_after_tile_move(${resume});`));
                 return listIndexOf(form, list, scope);
             }
         }
-        if (motionMath(form, scope)) return {type: 'real', code: coordinateExpression(form, scope)};
+        if (motionMath(form, scope) || isScrollOffsetCall(form, scope)) return {type: 'real', code: coordinateExpression(form, scope)};
+        if (api === 'scroller._backgroundLayer' && usesBackgroundScroll && !scope.has('scroller') && !functions.has(api)) {
+            const [layer] = call(form, 1);
+            return {type: 'number', code: scrollLayer(layer, scope)};
+        }
         if (usesColorCodedTilemap && api === 'scene.getTile' && !scope.has('scene') && !functions.has(api)) {
             const nodes = call(form, 2);
             return {type: LEGACY_TILE_LOCATION, code: orderedIntegers(nodes, scope,
@@ -2573,6 +2593,55 @@ game_continue_after_tile_move(${resume});`));
     }
 
 
+    function isScrollOffsetCall (node, scope) {
+        if (!usesBackgroundScroll || !ts.isCallExpression(node) || scope.has('scroller')) return false;
+        const api = name(node.expression);
+        return SCROLL_OFFSETS.has(api) && !functions.has(api);
+    }
+
+    function scrollLayer (node, scope) {
+        if (!node) return '0';
+        const enumLayer = /^scroller\.BackgroundLayer\.Layer([0-4])$/.exec(name(node));
+        return enumLayer ? enumLayer[1] : integerExpression(node, scope);
+    }
+
+    function scrollOffset (form, scope) {
+        const [layer] = call(form, Math.min(1, form.arguments.length));
+        return `game_scroll_offset(${scrollLayer(layer, scope)}, ${SCROLL_OFFSETS.get(name(form.expression))}, __FILE__, __LINE__)`;
+    }
+
+    function scrollCall (form, scope, api) {
+        if (!usesBackgroundScroll) refuse(form, 'Enable the pinned Arcade Background Scroll v0.1.2 extension.');
+        const parameters = SCROLL_PARAMETERS.get(api);
+        if (parameters) {
+            const [operation, minimum, fallback] = parameters;
+            const args = call(form, Math.max(minimum, Math.min(3, form.arguments.length)));
+            const [x, y, layer] = args;
+            const operands = [
+                ...[x, y].map(node => ({type: 'real', code: node ? coordinateExpression(node, scope) : String(fallback)})),
+                {type: 'number', code: scrollLayer(layer, scope)}
+            ];
+            return sequence([x, y, layer], operands, values =>
+                `game_scroll_parameters(${operation}, ${values.join(', ')}, __FILE__, __LINE__)`) + ';';
+        }
+        if (api === 'scroller.scrollBackgroundWithCamera') {
+            const [mode, layer] = call(form, Math.max(1, Math.min(2, form.arguments.length)));
+            const direction = SCROLL_DIRECTIONS.get(name(mode));
+            if (!direction) refuse(mode, 'Use an Arcade Background Scroll CameraScrollMode.');
+            return `game_scroll_direction(${direction}, ${scrollLayer(layer, scope)}, __FILE__, __LINE__);`;
+        }
+        if (api === 'scroller.setLayerImage' || api === 'scroller.setLayerZIndex') {
+            const [layer, value] = call(form, 2);
+            const image = api === 'scroller.setLayerImage';
+            const operand = image ? {type: IMAGE_REFERENCE, code: value.kind === ts.SyntaxKind.NullKeyword ?
+                'NULL' : checkedImage(value, scope)} : {type: 'number', code: integerExpression(value, scope)};
+            const method = image ? 'game_scroll_layer_image' : 'game_scroll_layer_z';
+            return sequence([layer, value], [{type: 'number', code: scrollLayer(layer, scope)}, operand], values =>
+                `${method}(${values.join(', ')}, __FILE__, __LINE__)`) + ';';
+        }
+        return null;
+    }
+
     function scaleCall (form, scope, target, api) {
         if (contact || target?.status) refuse(form, 'Scale an Arcade sprite outside tile and wall callbacks.');
         const extension = !target;
@@ -2707,6 +2776,10 @@ game_continue_after_tile_move(${resume});`));
                 `${method}(${[...ordered, ...options].join(', ')}, __FILE__, __LINE__)`) + ';';
         }
         const api = name(form.expression);
+        if (api.startsWith('scroller.') && !scope.has('scroller') && !functions.has(api)) {
+            const scroll = scrollCall(form, scope, api);
+            if (scroll) return scroll;
+        }
         if ((api === 'game.onPaint' || api === 'game.onShade') && !scope.has('game') && !functions.has(api)) {
             const [callback] = call(form, 1);
             if (form.parent.parent !== file || !syncCallback(callback)) {
