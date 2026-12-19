@@ -12,6 +12,7 @@ import {join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import readline from 'node:readline';
 import {checkDrawing, renderSchematicCardSvg} from './lib/check-drawing.mjs';
+import {exportCircuitEnclosureStl} from '../overlay/scratch-gui/src/lib/cad-enclosure-stl.js';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 
@@ -150,6 +151,26 @@ const TOOLS = Object.freeze([
                 includePreview: {type: 'boolean', description: 'When true, attach a compact XSS-safe SVG schematic preview card'},
                 title: {type: 'string', description: 'Optional title for the schematic preview card'},
                 options: {type: 'object', description: 'Optional linter thresholds/options'}
+            },
+            required: ['circuit'],
+            additionalProperties: false
+        }
+    },
+    {
+        name: 'export_enclosure_stl',
+        description: 'Generate a board-aware, watertight 3D-printable tray/case enclosure STL from a Circuit JSON and return footprint, manifold validation, summary, and optional ASCII STL.',
+        inputSchema: {
+            type: 'object',
+            properties: {
+                circuit: {type: 'object', description: 'Circuit JSON with parts, board preset, or explicit dimensions'},
+                options: {
+                    type: 'object',
+                    description: 'Optional enclosure parameters (style: tray|case, wallMm, floorMm, lidMm, clearanceMm, lipHeightMm, standoffHeightMm, standoffs, name)'
+                },
+                includeAscii: {
+                    type: 'boolean',
+                    description: 'When true (default), include the full ASCII STL string in the response; set false for summary and validation only'
+                }
             },
             required: ['circuit'],
             additionalProperties: false
@@ -921,6 +942,26 @@ function callTool (name, args = {}, opts = {}) {
             };
         }
         return report;
+    }
+    if (name === 'export_enclosure_stl') {
+        if (!args.circuit || typeof args.circuit !== 'object') {
+            const err = new Error('export_enclosure_stl requires an object "circuit" argument');
+            err.code = -32602;
+            throw err;
+        }
+        const exportOpts = args.options && typeof args.options === 'object' ? args.options : {};
+        const result = exportCircuitEnclosureStl(args.circuit, exportOpts);
+        const response = {
+            ok: result.validation.valid,
+            footprint: result.footprint,
+            validation: result.validation,
+            summary: result.summary,
+            appliedCutouts: result.mesh.appliedCutouts
+        };
+        if (args.includeAscii !== false) {
+            response.asciiStl = result.ascii;
+        }
+        return response;
     }
     if (name === 'task_status') {
         if (args.taskId !== undefined && args.taskId !== null && String(args.taskId).trim() !== '') {
