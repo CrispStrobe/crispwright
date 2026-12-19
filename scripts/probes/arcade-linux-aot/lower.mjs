@@ -2,7 +2,7 @@
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
-import {arcadeValues, BACKGROUND_WORKER, BOOLEAN_LIST, BUFFER_LIST, BUFFER_REFERENCE, IMAGE_LIST, IMAGE_REFERENCE, OPTIONAL_BOOLEAN, LIST_ELEMENTS, NUMBER_LIST, SCENE_KIND_INDEX, SPRITE_LIST, SPRITE_REFERENCE, LEGACY_TILE_LIST, LEGACY_TILE_LOCATION, TILE_LOCATION, TILEMAP_DATA} from './lower-values.mjs';
+import {arcadeValues, BACKGROUND_WORKER, BOOLEAN_LIST, BUFFER_LIST, BUFFER_REFERENCE, IMAGE_LIST, IMAGE_REFERENCE, OPTIONAL_BOOLEAN, LIST_ELEMENTS, NUMBER_LIST, SCENE_KIND_INDEX, SPRITE_LIST, SPRITE_REFERENCE, TEXT_LIST, LEGACY_TILE_LIST, LEGACY_TILE_LOCATION, TILE_LOCATION, TILEMAP_DATA} from './lower-values.mjs';
 import {arcadeMusic} from './lower-music.mjs';
 import {decodePackedArcadeImage} from '../../../overlay/scratch-gui/src/lib/bw-makecode/arcade-assets.js';
 import {MOTION_MATH, motionValueDeclarations} from './lower-motion-values.mjs';
@@ -1364,17 +1364,21 @@ game_continue_after_tile_move(${resume});`));
         if (wantList ? !LIST_ELEMENTS.has(type) : expectedType && type !== expectedType) return null;
         if (!index) {
             call(source.node, 0);
-            const effect = source.random ? listPickRandom(list) :
-                `game_list_shift(${list.code}, false, __FILE__, __LINE__)`;
-            const code = effect + '.' + field;
+            const effect = source.random ? listPickRandom(list) : listShift(list, false);
+            const code = list.type === TEXT_LIST ? effect : effect + '.' + field;
             return kind === 'BOOLEAN' ? {type, code: `(${code} == ARCADE_BOOLEAN_TRUE)`, booleanCell: code} : {type, code};
         }
         const code = sequence([target, index], [list, {type: 'number', code: integerExpression(index, scope)}],
-            ([receiver, offset]) => type === IMAGE_REFERENCE ?
-                `game_list_image_at(${receiver}, ${offset}, __FILE__, __LINE__)` :
-                `game_list_get(${receiver}, ${offset}, __FILE__, __LINE__).${field}`);
+            ([receiver, offset]) => readListItem(list.type, receiver, offset, field));
         if (kind === 'BOOLEAN') return {type, code: `(${code} == ARCADE_BOOLEAN_TRUE)`, booleanCell: code};
         return {type, code, numericListItem: type === 'number', booleanRow: kind === 'BOOLEAN_ROWS'};
+    }
+
+    function readListItem (listType, receiver, offset, field) {
+        const parameters = `${receiver}, ${offset}, __FILE__, __LINE__`;
+        if (listType === IMAGE_LIST) return `game_list_image_at(${parameters})`;
+        if (listType === TEXT_LIST) return `game_list_text_at(${parameters})`;
+        return `game_list_get(${parameters}).${field}`;
     }
 
     function listValue (node, scope, type) {
@@ -1397,9 +1401,10 @@ game_continue_after_tile_move(${resume});`));
         const {field} = element;
         const entries = node.elements.map(item => listElementValue(item, scope, element));
         const kind = element.kind ?? (field === 'list' ? 'ROWS' : field.toUpperCase());
+        const inlineType = {NUMBER: 'int32_t', BOOLEAN: 'uint8_t', TEXT: 'struct arcade_text_value'}[kind];
         const code = sequence(node.elements, entries, items => {
-            const storage = kind === 'NUMBER' || kind === 'BOOLEAN' ?
-                `(${kind === 'NUMBER' ? 'int32_t' : 'uint8_t'}[]) {${items.join(', ')}}` :
+            const storage = inlineType ?
+                `(${inlineType}[]) {${items.join(', ')}}` :
                 '(struct arcade_list_item[]) {' + items.map(item => `{.${field} = ${item}}`).join(', ') + '}';
             return `game_create_list(ARCADE_LIST_${kind}, ${items.length}, ${items.length ? storage : 'NULL'}, __FILE__, __LINE__)`;
         });
@@ -1407,7 +1412,13 @@ game_continue_after_tile_move(${resume});`));
     }
 
     function listPickRandom (list, allowEmpty = list.type !== NUMBER_LIST) {
-        return `game_list_pick_random(${list.code}, ${allowEmpty}, __FILE__, __LINE__)`;
+        const pick = list.type === TEXT_LIST ? 'game_list_text_pick_random' : 'game_list_pick_random';
+        return `${pick}(${list.code}, ${allowEmpty}, __FILE__, __LINE__)`;
+    }
+
+    function listShift (list, allowEmpty) {
+        const shift = list.type === TEXT_LIST ? 'game_list_text_shift' : 'game_list_shift';
+        return `${shift}(${list.code}, ${allowEmpty}, __FILE__, __LINE__)`;
     }
 
     function bufferOperand (node, scope) {
@@ -1458,7 +1469,8 @@ game_continue_after_tile_move(${resume});`));
         const {field} = element;
         const args = [list, {type: 'number', code: integerExpression(index, scope)}, listElementValue(operation.right, scope, element)];
         return sequence([target, index, operation.right], args, ([receiver, offset, value]) =>
-            `game_list_set(${receiver}, ${offset}, ${packListValue(field, value)}, __FILE__, __LINE__)`) + ';';
+            list.type === TEXT_LIST ? `game_list_text_set(${receiver}, ${offset}, ${value}, __FILE__, __LINE__)` :
+                `game_list_set(${receiver}, ${offset}, ${packListValue(field, value)}, __FILE__, __LINE__)`) + ';';
     }
 
     function listIndexOf (form, list, scope) {
@@ -1588,7 +1600,7 @@ game_continue_after_tile_move(${resume});`));
         if (method.name.text === 'indexOf') return '(void)' + listIndexOf(form, list, scope).code + ';';
         if (method.name.text === 'shift') {
             call(form, 0);
-            return `(void)game_list_shift(${list.code}, true, __FILE__, __LINE__);`;
+            return '(void)' + listShift(list, true) + ';';
         }
         if (method.name.text === '_pickRandom') {
             call(form, 0);
@@ -1598,7 +1610,8 @@ game_continue_after_tile_move(${resume});`));
         const [item] = call(form, 1);
         const element = LIST_ELEMENTS.get(list.type);
         return sequence([method.expression, item], [list, listElementValue(item, scope, element)], ([target, value]) =>
-            `game_list_push(${target}, ${packListValue(element.field, value)}, __FILE__, __LINE__)`) + ';';
+            list.type === TEXT_LIST ? `game_list_text_push(${target}, ${value}, __FILE__, __LINE__)` :
+                `game_list_push(${target}, ${packListValue(element.field, value)}, __FILE__, __LINE__)`) + ';';
     }
 
     function spriteIdentity (node, scope) {
@@ -4463,7 +4476,7 @@ game_continue_after_tile_move(${resume});`));
         return ts.isStringLiteralLike(node) || ts.isTemplateExpression(node) ||
             ts.isIdentifier(node) && scope.get(node.text)?.type === 'text' ||
             ts.isCallExpression(node) && functions.get(procedureId(node))?.resultType === 'text' ||
-            isDialogConcatenation(node, scope);
+            listItemSource(node, scope)?.list.type === TEXT_LIST || isDialogConcatenation(node, scope);
     }
 
     function textValue (node, scope) {
@@ -4727,7 +4740,8 @@ ${located(statement.expression, `while (${test});`)}`);
         const bindings = intervalBinding(item) ? [source, index] : [source, index, item];
         const locals = fiber ? [] : bindings.map(binding => `${values.cType(binding.type)} ${binding.symbol};`);
         if (fiber) for (const binding of bindings) persistFiberValue(fiber, binding);
-        const load = `${item.symbol} = game_list_get(${source.symbol}, ${index.symbol}, __FILE__, __LINE__).${field}; (void)${item.symbol};`;
+        const entry = readListItem(list.type, source.symbol, index.symbol, field);
+        const load = `${item.symbol} = ${entry}; (void)${item.symbol};`;
         const loop = loopIteration(region, [
             located(statement, loopStep), load, ...loopBodyStatements(block, scope, callback, fiber)
         ]);
