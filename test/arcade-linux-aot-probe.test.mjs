@@ -456,13 +456,40 @@ scene.setBackgroundColor(walking.getInterval() - 34 + walking.getAction())
 `;
     const c = lowerArcadeProbe(source, 'legacy.ts');
     assert.match(c, /game_set_sprite_action\(game_capture_sprite\(0\), 0/);
-    assert.match(c, /game_create_action_animation\(0, 0, 25\)[\s\S]*game_add_action_frame\(0, &arcade_tile_\d+/);
-    assert.match(c, /game_attach_action_animation\(game_capture_sprite\(0\), 0/);
-    assert.match(c, /game_set_action_interval\(0, 40/);
-    assert.match(c, /game_action_animation_frame\(0, __FILE__, __LINE__\)/);
-    assert.match(c, /game_action_animation_value\(0, true,[\s\S]*game_action_animation_value\(0, false/);
+    const animation = 'arcade_action_animation_0';
+    assert.match(c, /arcade_action_animation_0 = game_create_action_animation\(0, 25, __FILE__, __LINE__\)/);
+    assert.ok(c.includes('game_add_action_frame(' + animation + ', &arcade_tile_'));
+    assert.ok(c.includes('game_attach_action_animation(game_capture_sprite(0), ' + animation));
+    assert.ok(c.includes('game_set_action_interval(' + animation + ', 40'));
+    assert.ok(c.includes('game_action_animation_frame(' + animation + ', __FILE__, __LINE__)'));
+    assert.ok(c.includes('game_action_animation_value(' + animation + ', true,'));
+    assert.ok(c.includes('game_action_animation_value(' + animation + ', false,'));
     assert.throws(() => lowerArcadeProbe(source.replace('actor, walking)', 'actor, 9)')), /Attach a named Arcade action animation/);
     assert.throws(() => lowerArcadeProbe(source.replace('Walking, 25)', 'Walking, true)')), /Expected an Arcade number value/);
+});
+
+test('Arcade action animation bindings accept delayed creation, aliases, and null checks', () => {
+    const source = `
+let animationState: animation.Animation = null
+let alias: animation.Animation = null
+function initialize() {
+    animationState = animation.createAnimation(1, 25)
+    alias = animationState
+}
+if (animationState == null) initialize()
+if (alias == animationState && alias != null) scene.setBackgroundColor(5)
+animationState = null
+scene.setBackgroundColor(alias.getAction())
+`;
+    const c = lowerArcadeProbe(source, 'animation-binding.ts');
+    assert.match(c, /static unsigned arcade_action_animation_0 = ARCADE_LEGACY_ANIMATION_LIMIT;/);
+    assert.match(c, /arcade_action_animation_0 = game_create_action_animation\(1, 25, __FILE__, __LINE__\)/);
+    assert.match(c, /arcade_action_animation_1 = arcade_action_animation_0;/);
+    assert.match(c, /arcade_action_animation_0 == ARCADE_LEGACY_ANIMATION_LIMIT/);
+    assert.match(c, /arcade_action_animation_1 == arcade_action_animation_0/);
+    assert.match(c, /arcade_action_animation_0 = ARCADE_LEGACY_ANIMATION_LIMIT;[\s\S]*game_action_animation_value\(arcade_action_animation_1/);
+    assert.throws(() => lowerArcadeProbe(source.replace('alias = animationState', 'alias = 2')),
+        /Assign null, createAnimation, or a named Arcade action animation/);
 });
 
 test('Arcade namespace handlers pass through typed parameters and select fallbacks before arguments', () => {

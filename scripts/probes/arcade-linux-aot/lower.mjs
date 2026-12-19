@@ -736,9 +736,11 @@ game_continue_after_tile_move(${resume});`));
         return null;
     };
     const isActionAnimation = node => node && ts.isCallExpression(node) && name(node.expression) === 'animation.createAnimation';
+    const isActionAnimationDeclaration = declaration => isActionAnimation(declaration.initializer) ||
+        (declaration.type && name(declaration.type) === 'animation.Animation');
     const actionAnimationNames = new Set(file.statements.flatMap(statement =>
         ts.isVariableStatement(statement) ? statement.declarationList.declarations.filter(item =>
-            ts.isIdentifier(item.name) && isActionAnimation(item.initializer)).map(item => item.name.text) : []));
+            ts.isIdentifier(item.name) && isActionAnimationDeclaration(item)).map(item => item.name.text) : []));
     // A dotted legacy asset namespace can contribute static artwork without
     // admitting executable nested namespace state.
     function dottedImageGallery (statement) {
@@ -1722,8 +1724,29 @@ game_continue_after_tile_move(${resume});`));
         const symbol = sourceImageBindings.get(identity);
         return `(${symbol} ? ${symbol} : (${symbol} = ${clone}))`;
     };
-    const actionAnimationBinding = (node, scope) => ts.isIdentifier(node) && !scope.has(node.text) ?
+    const namedActionAnimation = (node, scope) => ts.isIdentifier(node) && !scope.has(node.text) ?
         actionAnimations.get(node.text) : undefined;
+    const actionAnimationBinding = (node, scope) => namedActionAnimation(node, scope)?.symbol;
+    const nullActionAnimation = 'ARCADE_LEGACY_ANIMATION_LIMIT';
+    function actionAnimationValue (node, scope) {
+        if (!node || node.kind === ts.SyntaxKind.NullKeyword) return nullActionAnimation;
+        if (isActionAnimation(node)) {
+            return orderedIntegers(call(node, 2), scope, args =>
+                'game_create_action_animation(' + args.join(', ') + ', __FILE__, __LINE__)');
+        }
+        const symbol = actionAnimationBinding(unwrapHandler(node), scope);
+        if (!symbol) refuse(node, 'Assign null, createAnimation, or a named Arcade action animation.');
+        return symbol;
+    }
+    function assignActionAnimation (form, scope) {
+        if (!ts.isBinaryExpression(form)) return null;
+        const binding = namedActionAnimation(form.left, scope);
+        if (!binding) return null;
+        if (!binding.mutable || form.operatorToken.kind !== ts.SyntaxKind.EqualsToken) {
+            refuse(form, 'Assign a mutable Arcade action animation with =.');
+        }
+        return binding.symbol + ' = ' + actionAnimationValue(form.right, scope) + ';';
+    }
     const actionAnimationMember = (node, scope) => ts.isPropertyAccessExpression(node) ?
         actionAnimationBinding(node.expression, scope) : undefined;
     const hasImageValue = (node, scope) => {
@@ -1938,6 +1961,8 @@ game_continue_after_tile_move(${resume});`));
             if (closure) return callCoordinateClosure(form, closure, scope);
         }
         if (ts.isIdentifier(form)) {
+            const animation = expectedType === 'boolean' && actionAnimationBinding(form, scope);
+            if (animation) return {type: 'boolean', code: '(' + animation + ' != ' + nullActionAnimation + ')'};
             const map = tilemapDataValue(form, scope);
             if (map) return {type: TILEMAP_DATA, code: map};
         }
@@ -1990,6 +2015,12 @@ game_continue_after_tile_move(${resume});`));
                 const left = unwrapHandler(form.left), right = unwrapHandler(form.right);
                 const nullOnLeft = left.kind === ts.SyntaxKind.NullKeyword;
                 const candidate = nullOnLeft ? right : right.kind === ts.SyntaxKind.NullKeyword ? left : null;
+                const leftAnimation = nullOnLeft ? nullActionAnimation : actionAnimationBinding(left, scope);
+                const rightAnimation = right.kind === ts.SyntaxKind.NullKeyword ? nullActionAnimation :
+                    actionAnimationBinding(right, scope);
+                if (leftAnimation && rightAnimation) {
+                    return {type: 'boolean', code: '(' + leftAnimation + ' ' + compare + ' ' + rightAnimation + ')'};
+                }
                 if (candidate && ts.isIdentifier(candidate)) {
                     const ref = localSpriteRef(candidate, scope);
                     if (ref) return {type: 'boolean', code: `(${ref}.generation ${compare} 0)`};
@@ -3598,7 +3629,7 @@ game_continue_after_tile_move(${resume});`));
                 declarePlayer(statement, globals);
                 continue;
             }
-            if (isActionAnimation(initializer)) {
+            if (isActionAnimationDeclaration(declaration)) {
                 const id = declaration.name;
                 if (statement.modifiers || statement.declarationList.declarations.length !== 1 || !ts.isIdentifier(id) ||
                     !(statement.declarationList.flags & (ts.NodeFlags.Let | ts.NodeFlags.Const)) ||
@@ -3607,12 +3638,12 @@ game_continue_after_tile_move(${resume});`));
                     refuse(statement, 'Declare one uniquely named top-level Arcade action animation.');
                 }
                 if (actionAnimations.size === MAX_ACTION_ANIMATIONS) refuse(statement, `Declare up to ${MAX_ACTION_ANIMATIONS} Arcade action animations.`);
-                const index = actionAnimations.size;
-                actionAnimations.set(id.text, index);
+                const symbol = 'arcade_action_animation_' + actionAnimations.size;
+                const mutable = Boolean(statement.declarationList.flags & ts.NodeFlags.Let);
+                const create = actionAnimationValue(initializer, globals);
+                actionAnimations.set(id.text, {symbol, mutable});
                 reserved.add(id.text);
-                const create = orderedIntegers(call(initializer, 2), globals,
-                    args => `game_create_action_animation(${index}, ${args.join(', ')});`);
-                start.push(located(statement, create));
+                if (create !== nullActionAnimation) start.push(located(statement, symbol + ' = ' + create + ';'));
                 continue;
             }
             if (isStaticImageDeclaration(statement)) {
@@ -3682,7 +3713,7 @@ game_continue_after_tile_move(${resume});`));
             startupScript(statement);
             continue;
         }
-        const update = listAssignment(form, globals) ?? assignWorldmapList(form) ?? assignHandler(form, globals) ?? values.assignNamespace(form, globals) ?? values.update(form, globals);
+        const update = assignActionAnimation(form, globals) ?? listAssignment(form, globals) ?? assignWorldmapList(form) ?? assignHandler(form, globals) ?? values.assignNamespace(form, globals) ?? values.update(form, globals);
         if (update) {
             start.push(located(statement, update));
             continue;
@@ -5125,7 +5156,7 @@ if (game_has_ended()) goto arcade_script_end;`;
             if (promptCall(operation)) return located(statement, entryPromptEffect(promptCall(operation), scope, fiber));
             const speechProcedure = speechPromptProcedure(operation);
             if (speechProcedure) return located(statement, speechAfterPrompts(operation, speechProcedure, scope, fiber));
-            const update = listAssignment(operation, scope) ?? assignWorldmapList(operation) ?? assignHandler(operation, scope) ?? values.assignNamespace(operation, scope) ?? values.update(operation, scope);
+            const update = assignActionAnimation(operation, scope) ?? listAssignment(operation, scope) ?? assignWorldmapList(operation) ?? assignHandler(operation, scope) ?? values.assignNamespace(operation, scope) ?? values.update(operation, scope);
             if (update) return located(statement, update);
             if (ts.isBinaryExpression(operation)) {
                 const visibility = playerVisibility(operation, scope);
@@ -5933,6 +5964,7 @@ arcade_resume_${step}:;`);
     ];
     const definitions = [
         ...spriteBindings, ...declared, ...namespaceStates, ...handlerDeclarations, ...lifecycleDeclarations,
+        ...[...actionAnimations.values()].map(({symbol}) => 'static unsigned ' + symbol + ' = ' + nullActionAnimation + ';'),
         ...timerKeys, ...timerDeclarations, ...backgroundDeclarations, ...procedureSignatures, ...procedures, ...spriteFilters.map(filter => filter.definition), ...compiledHandlers.values(), ...hudHandlers, ...keyboardHandlers, ...compiledPointerHandlers,
         ...lifecycleHandlers, ...statusHandlers, ...overlapHandlers, ...wallHandlers, ...tileHandlers,
         ...generatedBackground, ...startupPredicates, ...renderDefinitions, ...startup, ...frameCode, ...timerCode, ...controllerHandlers,

@@ -7,30 +7,34 @@ static struct action_animation {
     int32_t action, interval;
     int index;
     unsigned count, attached_count, depth;
-    bool created, registered;
+    bool registered;
 } action_animations[ARCADE_LEGACY_ANIMATION_LIMIT];
 
+static unsigned action_animation_count;
 static uint64_t legacy_animation_registration[MAX_DIALOG_DEPTH + 1];
 
 static struct action_animation *action_animation(unsigned id, const char *source, int line) {
-    if (id >= ARCADE_LEGACY_ANIMATION_LIMIT || !action_animations[id].created) {
+    if (id >= action_animation_count) {
         SDL_SetError("%s:%d: Arcade action animation has not been created", source, line);
         fail("Read Arcade action animation");
     }
     return &action_animations[id];
 }
 
-void game_create_action_animation(unsigned id, int32_t action, int32_t interval) {
-    if (id >= ARCADE_LEGACY_ANIMATION_LIMIT || action_animations[id].created) {
-        SDL_SetError("Arcade action animation slot is invalid or already used");
+unsigned game_create_action_animation(int32_t action, int32_t interval, const char *source, int line) {
+    if (action_animation_count == ARCADE_LEGACY_ANIMATION_LIMIT) {
+        SDL_SetError("%s:%d: Arcade session exceeds %u action animation instances",
+            source, line, ARCADE_LEGACY_ANIMATION_LIMIT);
         fail("Create Arcade action animation");
     }
+    const unsigned id = action_animation_count++;
     const unsigned depth = current_dialog_depth();
     action_animations[id] = (struct action_animation){
-        .created = true, .registered = true, .depth = depth, .index = -1,
+        .registered = true, .depth = depth, .index = -1,
         .action = action, .interval = interval, .last_time = clock_millis
     };
     if (!legacy_animation_registration[depth]) legacy_animation_registration[depth] = ++animation_order;
+    return id;
 }
 
 void game_add_action_frame(unsigned id, const struct arcade_image *frame, const char *source, int line) {
