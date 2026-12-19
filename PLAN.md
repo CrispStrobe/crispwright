@@ -311,7 +311,7 @@ Rules for this file (read before editing):
   *Done when:* a user-authored part round-trips through `.sb3` save/load and simulates cleanly on a breadboard.
 - **CAD-ENCLOSURE-STL — Board-aware 3D enclosure / mount STL export:** Generate a parametric 3D-printable tray/case with port and screen cutouts from active Circuit board/display/button coordinates.
   *Done when:* exported STL passes manifold/watertight validation with cutouts matching board footprint dimensions.
-- **ROBOT-MATS — Robot Lab challenge mats & multi-run telemetry overlay:** Selectable challenge mats (line-follower, obstacle course, mission scoring) with A/B run comparison overlays in Time Plot.
+- **ROBOT-MATS — Robot Lab challenge mats & multi-run telemetry overlay (Implemented):** Selectable challenge mats (`line-follower-oval`, `obstacle-slalom`, `mission-cargo`) with bilingual EN/DE metadata, deterministic per-frame and recorded-run scoring, SVG mat/trajectory rendering (`overlay/scratch-gui/src/lib/robot-challenge-mats.js`), and A/B run comparison overlays in Time Plot (`measurementOverlayPlotGeometry` / `SimLabMeasurementPlot`), verified in `test/robot-challenge-mats.test.mjs`.
   *Done when:* two recorded runs overlay cleanly in Time Plot and deterministic mat scoring passes in CI.
 - **EDU-TRAINER — All-in-one university trainer preset & PID/protocol lab wave:** Locked trainer-board circuit preset (MCU + mux 7-seg + 4x4 keypad + 16x2 LCD + `thermal_plant` + buzzer) with 5 bilingual EN/DE guided labs.
   *Done when:* all 5 lab circuits pass automated functional checks across English and German locales.
