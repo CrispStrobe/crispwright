@@ -134,3 +134,33 @@ Plus the id question from Finding 1: two extensions, or rename `z80_*` upstream.
   extensions and moves the sb3-creator pin in the same change, with the pin-move
   records #2892 carried.
 - Every chip write is asserted against the cw-board model's register state.
+
+## What landed
+
+- CrispStrobe/extensions [#87](https://github.com/CrispStrobe/extensions/pull/87)
+  (48d5f790): `extensions/CrispStrobe/machine.js` and `z80.js`. Each block makes
+  the C helper's bus cycles in the same order (AY select then data; VDP value
+  then `0x80|reg`; VRAM low, `0x40|high`, data; VIA register = target; CRTC
+  address then data; ACIA data at port+1). `development/test-machine-bus.js`
+  records them against a stub bus (7 tests). That repo's Actions have started
+  no run since 2026-11-03, so its CI job was run locally and recorded on the PR.
+- sb3-creator [#315](https://github.com/CrispStrobe/sb3-creator/pull/315) (d0b48c10): `compileOnly` dropped from both examples; its index gate
+  asserts they are unmarked and keeps the rules for any future marker.
+- CrispWright: the sb3-creator pin 9e2dd07e -> d0b48c10 with the #2892 records
+  (pin-move chain, SPIKE chain, `docs/breadboard-fixtures.json`, arcade
+  vocabulary doc); the two bundles under the scoped `machine-bus` pin, registered
+  as builtins with library entries and a notice; `lib/stage-machine-bus.js`
+  (`runtime.machineBus`: `stage()`, `heldBy()`, `hold()`, `release()`); the
+  circuit tab installs it for a DEVICE EATER6502 / Z80 program and plays the
+  Stage AY through `bwPlayMachineAudio`; the Debug pane holds it while a
+  6502/Z80 session is running, stepping or paused (a paused ROM still owns its
+  chips) and releases it when the session ends.
+- `test/stage-machine-bus.test.mjs` runs both examples through the real VM and
+  the vendored bundles and asserts every write against the cw-board chip
+  registers, the held bus, and the video hand-off.
+
+Not covered: the PS/2 keyboard and arrow-key steering reach a booted machine
+through adapter devices; the Stage machine reads VIA port A and the 74HC244
+from board nets only, so on the Stage those two examples take keys only from
+parts that drive those nets. The browser wiring (audio widget, VDP/CRTC face)
+is exercised by the module test with a stub board, not in a browser run.

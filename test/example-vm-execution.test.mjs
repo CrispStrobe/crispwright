@@ -86,7 +86,9 @@ const entries = Array.isArray(index) ? index : index.examples;
 const withProgram = entries.filter(entry => entry.files && entry.files.program);
 const PLACEHOLDER_KIND = 'circuit';
 // The machine-bus blocks sb3-creator 04bfa317 added (VIA, VDP, AY, memory, and the
-// Z80 ACIA/CRTC/input buffer). Only a compiled ROM reaches them.
+// Z80 ACIA/CRTC/input buffer). Since the `machine` and `z80` extensions (2026-12-19)
+// the Stage defines them all; a `compileOnly` example that still refuses one of
+// these fails below with "drop compileOnly upstream".
 const MACHINE_BUS_OPCODE = /^(?:machine_|z80_(?:acia|crtc|input)_)/;
 
 // ── Ratchets ───────────────────────────────────────────────────────────────

@@ -5,7 +5,8 @@ machine-bus blocks sb3-creator 04bfa317 added (`machine_via_*`, `machine_vdp_*`,
 `machine_ay_write`, `machine_mem_*`, `z80_acia_write`, `z80_crtc_write`,
 `z80_input_read`), on branch `feat/stage-machine-bus`.
 
-The lane covers a new `machine` extension, authored in the CrispStrobe
+The lane covers new `machine` and `z80` extensions (two, because a `z80_*`
+opcode needs the `z80` id), authored in the CrispStrobe
 `extensions` repo and vendored into `overlay/scratch-vm/src/extensions/crispstrobe`
 as `devices` was (extensions #83). It routes each register write or read
 to the chip model the example's circuit declares (cw-board `ay-3-8912`,
@@ -26,3 +27,11 @@ models from the program's CHIP lines, handed to the extensions by the GUI and
 wired to the screen and audio; while a booted ROM runs, the Stage blocks write
 nothing and warn once) and two extensions, `machine` and `z80`, with no emitter
 change. Details in the note.
+
+Done 2026-12-19 on `feat/stage-machine-bus`: extensions #87 (48d5f790),
+sb3-creator #315 (d0b48c10, `compileOnly` dropped), and the CrispWright PR
+that vendors both bundles under the scoped `machine-bus` pin, adds
+`lib/stage-machine-bus.js` and moves the sb3-creator pin. Both examples run in
+the real-VM gate; `test/stage-machine-bus.test.mjs` asserts every write against
+the cw-board chip registers. Open: Stage keyboard input reaches only board nets
+(see the note), and no browser run of the audio/video wiring.
