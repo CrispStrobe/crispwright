@@ -78,6 +78,50 @@ export const measurementPlotGeometry = points => {
     return {segments, min, max, start, end, low, high};
 };
 
+/** Shared-axis plot geometry for A/B multi-run overlays in Time Plot. */
+export const measurementOverlayPlotGeometry = (pointsA = [], pointsB = []) => {
+    const validTime = p => Number.isFinite(p?.time) && p.time >= 0;
+    const timedA = (pointsA || []).filter(validTime);
+    const timedB = (pointsB || []).filter(validTime);
+    const timed = [...timedA, ...timedB];
+    const finite = timed.filter(p => Number.isFinite(p.value));
+    if (!finite.length) {
+        return {segmentsA: [], segmentsB: [], min: null, max: null, start: null, end: null};
+    }
+    const min = Math.min(...finite.map(p => p.value)), max = Math.max(...finite.map(p => p.value));
+    const start = Math.min(...timed.map(p => p.time)), end = Math.max(...timed.map(p => p.time));
+    const duration = end - start || 1;
+    const scale = Math.max(Math.abs(min), Math.abs(max), 0.001), pad = min === max ? 0.05 : 0;
+    const lo = min / scale - pad, hi = max / scale + pad;
+    const low = Number.isFinite(lo * scale) ? lo * scale : min;
+    const high = Number.isFinite(hi * scale) ? hi * scale : max;
+    const toSegments = pts => {
+        const segments = [];
+        let segment = [];
+        for (const p of pts || []) {
+            if (!Number.isFinite(p?.value) || !Number.isFinite(p?.time) || p.time < 0) {
+                if (segment.length) segments.push(segment);
+                segment = [];
+            } else {
+                segment.push([32 + (p.time - start) / duration * 246,
+                    76 - (p.value / scale - lo) / (hi - lo) * 64]);
+            }
+        }
+        if (segment.length) segments.push(segment);
+        return segments;
+    };
+    return {
+        segmentsA: toSegments(pointsA),
+        segmentsB: toSegments(pointsB),
+        min,
+        max,
+        start,
+        end,
+        low,
+        high
+    };
+};
+
 /** Keep extreme finite readings finite when rounding their display text. */
 export const formatMeasurementNumber = (value, precision) => {
     if (!Number.isFinite(value)) return '—';
