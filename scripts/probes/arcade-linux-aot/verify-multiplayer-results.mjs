@@ -52,6 +52,7 @@ controller.A.onEvent(ControllerButtonEvent.Pressed, () => { ${ending} })
             BW_ARCADE_PROBE_PERSIST_SCORES: ''},
         encoding: 'utf8', timeout: 5000
     });
+    // gate-shapes-allow: the probe prints its final result record as the trace's last line; this reads that record, not a path.
     const final = JSON.parse(trace.trim().split('\n').at(-1));
     assert.equal(final.winner, winner, name);
     assert.equal(final.bestScore, best, name);

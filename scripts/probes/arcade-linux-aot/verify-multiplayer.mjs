@@ -61,6 +61,7 @@ const trace = execFileSync(join(output, 'mp-winner', 'arcade-probe'),
     ['--probe', resultDirectory, 'pad2:+a@20', 'pad2:-a@20', 'wait=900'],
     {encoding: 'utf8', timeout: 5000, env: {...process.env, SDL_VIDEODRIVER: 'dummy', SDL_AUDIODRIVER: 'dummy',
         BW_ARCADE_RESTART_BEST: '', BW_ARCADE_PROBE_PERSIST_SCORES: ''}});
+// gate-shapes-allow: the probe prints its final result record as the trace's last line; this reads that record, not a path.
 winner.result = JSON.parse(trace.trim().split('\n').at(-1));
 assert.equal(winner.result.winner, 2);
 assert.deepEqual(winner.result.playerScores.filter(player => player.score != null).map(player => player.score), [7, 12]);
