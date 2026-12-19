@@ -2294,9 +2294,7 @@ matched 74 frames against the reference. The integrated test gates passed
   `pxt.json` project, including its declared production sources and native
   generated resource data. The verified archive stores original UTF-8
   source in `source/project.json`, with stable paths in generated C.
-  Packaged applications run with the system SDL2 runtime. Active Python,
-  PXT-generated TypeScript companions and legacy JRES preprocessing still
-  use the project build route.
+  Packaged applications run with the system SDL2 runtime.
 - Direct controller handlers and multiplayer callbacks can replace earlier
   registrations. A second multiplayer registration updates its original
   wrapper while preserving a direct handler that subsequently took over
@@ -2317,22 +2315,61 @@ matched 74 frames against the reference. The integrated test gates passed
   the pinned simulator's truncation and clipping. The unchanged 2D array
   of life project reaches real-coordinate storage in its number list.
 
+### Linux Arcade Python packages, Menu input, and expanded gameplay
+
+The native smoke audit verified the hashes of all 1,199 archived inputs.
+It passed 427 projects, including eight new passes. All 419 previous
+passes retained every sampled frame hash. Five new passes use fractional
+values in pizza cost examples, two use Menu input, and one uses expanded
+overlap registration. Pinned MakeCode compiled all eight original inputs
+offline. The focused and regression replays matched 154 RGB samples,
+and the integrated gates passed 278 targeted tests and eight package tests.
+
+- The standalone Linux packager accepts an active Python project through
+  `pxt.json`. The archive keeps the original Python and companion text,
+  the authoritative pinned MakeCode translation in `generated/main.ts`,
+  and the generator identities. The relocated Linux executable runs the
+  translated Python. Independent builds produced identical archives.
+  Verification rejects an altered translation, and malformed Python
+  fails before publication. The command accepts either language through
+  `node scripts/probes/arcade-linux-aot/package.mjs path/to/pxt.json output.tar.gz`.
+- Authored `controller.menu` callbacks receive SDL Backtick and primary
+  gamepad Start input, including press, release, repeat and held state.
+  The headless replay compares 47 RGB samples with pinned MakeCode.
+- The overlap dispatcher tracks up to 32 ordered registrations. A
+  pinned MakeCode replay uses the low and high halves of the overlap
+  mask on the same pair of sprites and compares 15 RGB samples across
+  contact, sustained overlap and separation.
+- Explicit and inferred numeric bindings can retain fractional values
+  from their initializer or assignment. Sprite acceleration and
+  friction preserve the pinned MakeCode Fx8 conversion at their motion
+  boundary. Literal indexing into `tiles.getTilesByType` follows packed
+  snapshot order and keeps the originating map with the selected location.
+  Legacy speech preserves fractional durations through scrolling and expiry.
+  The replay covers two bubbles whose durations straddle the same frame
+  boundary.
+- Managed classes support initialized Buffer fields, Buffer getter
+  results and method parameters, and public constructor parameter
+  properties. TypeScript `implements` annotations compile as metadata.
+  The headless replay compares 12 RGB frames using aliased Buffer
+  writes and constructor field initialization. Duckie still reaches
+  `LightSource.anchor`, which can hold a live Sprite or a point object.
+
 ### Next Linux Arcade capabilities
 
-- **Packages that use the pinned project generator.** Extend the standalone
-  project package to active Python, PXT-generated TypeScript companions
-  and legacy resource galleries. Bind every generator input and output
-  to the package receipt. Rebuild and replay a relocated Python or
-  generated-tilemap archive and reject altered or stale inputs. Extend
-  the shared app provider after its source snapshot can represent the
-  same manifest and production files.
-- **Legacy animation users and real-valued game state.** Start with the
-  first Hero Run gravity calculation after action animation registration.
-  Qualify assigned real numbers, physics updates and rising and falling
-  transitions in the pinned simulator. Qualify real list storage for the
-  unchanged 2D array of life project and replay cell clicks across empty
-  and populated positions. Keep list indexes and image pixel coordinates
-  at their existing integer boundaries.
+- **Generated companions and shared project packaging.** Extend the
+  standalone package to PXT-generated TypeScript companions and legacy
+  resource galleries. Bind regeneration to the pinned inputs, compare
+  the expected companions, and replay a relocated generated-tilemap
+  archive. Add authored TypeScript and active Python project snapshots
+  to the shared app provider with the same source and provenance checks.
+- **Hero Run scheduling and real-valued list state.** Start at
+  `pause(invincibilityPeriod * 1.5)` inside an overlap callback. Compare
+  the first resumed frame and repeated collision timing with pinned
+  MakeCode, then re-audit the unchanged Hero Run family. Qualify real
+  list storage with the unchanged 2D array of life project. Replay cell
+  clicks across empty and populated positions and preserve integer
+  boundaries for list indexes and image pixel coordinates.
 - **Versioned package gaps.** Rank the exact dependency and version groups
   in `unsupportedDependencyCounts`. Distinguish unsupported packages from
   unqualified versions of already integrated packages. For each admitted
