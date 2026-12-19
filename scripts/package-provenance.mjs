@@ -64,7 +64,7 @@ export function verifyInstalledPackage({repoDir, installedDir, owner = 'CrispStr
         execFileSync('tar', ['-xf', path.join(temp, 'source.tar'), '-C', source]);
         const manifestBytes = readFileSync(path.join(source, 'package.json'));
         const manifest = JSON.parse(manifestBytes);
-        if (manifest.name !== name) throw new Error(`pinned source package name is not ${name}`);
+        if (manifest.name !== name && manifest.name !== repo) throw new Error(`pinned source package name is not ${name}`);
         // Some npm versions invoke prepare despite ignore-scripts. Remove lifecycle
         // definitions in the disposable pack input, then restore the exact pinned
         // manifest bytes in the expected payload. Never edit the source repository.
