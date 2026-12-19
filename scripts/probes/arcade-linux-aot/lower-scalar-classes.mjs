@@ -249,6 +249,9 @@ export function lowerScalarClasses (ts, input, refuse) {
             }
             const superStatement = superStatements[0];
             const superIndex = superStatement ? body.statements.indexOf(superStatement) : 0;
+            if (superIndex && fields.size) {
+                refuse(superStatement, 'Start with super when declaring initialized fields in an Arcade derived class.');
+            }
             const superCall = superStatement?.expression;
             if (superCall && [...body.statements.slice(0, superIndex), ...superCall.arguments].some(function usesThis (node) {
                 return node.kind === ts.SyntaxKind.ThisKeyword || ts.forEachChild(node, usesThis);
