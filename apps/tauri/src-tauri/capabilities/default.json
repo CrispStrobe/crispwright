@@ -49,6 +49,9 @@
     "allow-pico-flash-uf2",
     "allow-scratchlink-bridge-open",
     "allow-scratchlink-bridge-send",
-    "allow-scratchlink-bridge-close"
+    "allow-scratchlink-bridge-close",
+    "allow-ev3-wifi-connect",
+    "allow-ev3-wifi-exchange",
+    "allow-ev3-wifi-disconnect"
   ]
 }
