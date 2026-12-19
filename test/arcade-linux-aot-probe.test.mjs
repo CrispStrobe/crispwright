@@ -112,8 +112,8 @@ mp.onControllerEvent(ControllerEvent.Disconnected, function (player) {
     assert.throws(() => lowerArcadeProbe(source.replace('mp.PlayerNumber.Two', '5')), /Integer must be between 1 and 4/);
     assert.throws(() => lowerArcadeProbe(source.replace('ControllerButtonEvent.Pressed', 'ControllerButtonEvent.Repeated')),
         /Use a Pressed or Released multiplayer button event/);
-    assert.throws(() => lowerArcadeProbe(source + '\ncontroller.A.onEvent(ControllerButtonEvent.Pressed, () => {})'),
-        /Add one synchronous Pressed callback/);
+    assert.match(lowerArcadeProbe(source + '\ncontroller.A.onEvent(ControllerButtonEvent.Pressed, () => { info.setScore(79) })'),
+        /void arcade_a\(void\) \{[^}]*game_info_set\(ARCADE_INFO_SCORE, 79, false\)/);
 });
 
 test('Arcade text lowers only with the pinned extension and preserves text operations', () => {
@@ -972,9 +972,9 @@ test('controller events retain their edge and held-state queries in generated C'
     assert.match(result, /void arcade_up_released\(void\)[\s\S]*?game_move/);
     assert.match(result, /game_button_pressed\(ARCADE_BUTTON_UP\)/);
     assert.match(result, /game_button_pressed\(ARCADE_BUTTON_B\)/);
-    assert.throws(() => lowerArcadeProbe(controllerSource +
-        '\ncontroller.B.onEvent(ControllerButtonEvent.Released, function () {})', 'controller-game.ts'),
-    /controller-game\.ts:\d+:1 Add one synchronous Released callback/);
+    assert.match(lowerArcadeProbe(controllerSource +
+        '\ncontroller.B.onEvent(ControllerButtonEvent.Released, function () { info.setScore(80) })', 'controller-game.ts'),
+    /void arcade_b_released\(void\) \{[^}]*game_info_set\(ARCADE_INFO_SCORE, 80, false\)/);
     assert.throws(() => lowerArcadeProbe(controllerSource.replace('controller.up.isPressed()', 'controller.up.isPressed(1)'),
         'controller-game.ts'), /controller-game\.ts:\d+:\d+ Expected an Arcade call with 0 argument/);
 });
@@ -2361,9 +2361,9 @@ test('Arcade binds numbered controller reads, movement, and events to the same p
     assert.match(c, /game_player_button_pressed\(4, ARCADE_BUTTON_A\)/);
     assert.match(c, /game_control_player_sprite\(2, 0, 100, 100\)/);
     assert.match(c, /\[3\] = \{\.pressed = \{\[ARCADE_BUTTON_A\] = arcade_player4_a\}, \.disconnected = arcade_player4_disconnected\}/);
-    assert.throws(() => lowerArcadeProbe(source +
-        'controller.player4.A.onEvent(ControllerButtonEvent.Pressed, () => {})'),
-    /Add one synchronous Pressed callback/);
+    assert.match(lowerArcadeProbe(source +
+        'controller.player4.A.onEvent(ControllerButtonEvent.Pressed, () => { info.setScore(81) })'),
+    /void arcade_player4_a\(void\) \{[^}]*game_info_set\(ARCADE_INFO_SCORE, 81, false\)/);
 });
 
 test('Arcade queues controller events for handlers that suspend on music or dialogs', () => {
