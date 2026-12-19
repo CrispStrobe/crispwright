@@ -743,7 +743,7 @@ for (const [label, replacement] of [
 
 for (const [label, before, after, diagnostic] of [
     ['an image-only destruction effect', 'front.destroy()', 'front.destroy(effects.dissolve, 300)', /admitted MakeCode particle effect/],
-    ['an undeclared operation', 'front.x += 3', 'front.setScale(2)', /outside the value subset/],
+    ['an undeclared operation', 'front.x += 3', 'front.setRotation(2)', /outside the value subset/],
     ['an alias', 'front.setPosition(30, 60)\n})', 'let alias = front\n})', /outside this scope/]
 ]) {
     test(`the sprite profile refuses ${label} at an authored position`, () => {
