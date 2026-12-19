@@ -95,6 +95,22 @@ async function recordOne(browser, port, code, schedule, {seconds, fps, seed, ent
         let now = 0, error = null;
         for (let k = 0; k < times.length; k++) {
             for (const edge of schedule.edgesAt(k)) {
+                if (edge.kind === 'browser-key') {
+                    await page.evaluate(({code, down}) => {
+                        const names = {8: 'Backspace', 9: 'Tab', 13: 'Enter', 16: 'Shift', 17: 'Control',
+                            18: 'Alt', 20: 'CapsLock', 32: ' ', 33: 'PageUp', 34: 'PageDown',
+                            35: 'End', 36: 'Home', 37: 'ArrowLeft', 38: 'ArrowUp', 39: 'ArrowRight',
+                            40: 'ArrowDown', 46: 'Delete', 91: 'Meta', 186: ';', 187: '=',
+                            188: ',', 189: '-', 190: '.', 191: '/', 192: String.fromCharCode(96),
+                            219: '[', 220: String.fromCharCode(92), 221: ']', 222: "'"};
+                        const which = code >= 1018 ? 17 : code >= 1016 ? 16 : code;
+                        const location = code >= 1016 ? 1 + code % 2 : 0;
+                        const key = names[which] ?? String.fromCharCode(which);
+                        const event = new KeyboardEvent(down ? 'keydown' : 'keyup', {key, location});
+                        window.__bwPxtRuntime.board.setKey(which, down, event);
+                    }, edge);
+                    continue;
+                }
                 await page.evaluate(({button, down, player}) => {
                     const board = window.__bwPxtRuntime.board;
                     if (player > 1) board.handleKeyEvent(button, down, player - 1);
