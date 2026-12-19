@@ -5429,6 +5429,7 @@ static void draw_dialog(SDL_Renderer *renderer, struct arcade_dialog *overlay, u
 
 static void update_dialog_input(void);
 static void dispatch_button_repeats(uint64_t delta);
+static void dispatch_browser_key_repeats(uint64_t delta);
 
 
 static void end_arcade_run(void) {
@@ -6430,6 +6431,7 @@ static void finish_frame(SDL_Renderer *renderer, uint64_t millis, uint64_t delta
     // PXT queues overlap effects after the frame. The next draw presents them.
     if (!hud.game_over) dispatch_overlaps();
     if (!hud.game_over && !dialog_busy()) dispatch_button_repeats(delta);
+    if (!hud.game_over && !dialog_busy()) dispatch_browser_key_repeats(delta);
     if (fiber_order) tick_fibers(millis, true);
 }
 
@@ -6923,6 +6925,150 @@ void game_poll_startup_quit(void) {
     if (SDL_HasEvent(SDL_QUIT)) exit(EXIT_SUCCESS);
 }
 
+
+// Browser key IDs follow the bundled PXT browser-events package. SDL uses
+// the same physical key whether or not a modifier changes its character.
+static const struct { SDL_Keycode key; unsigned id, modifier; } browser_keycodes[] = {
+    {SDLK_BACKSPACE, 8, 0}, {SDLK_TAB, 9, 0}, {SDLK_RETURN, 13, 0},
+    {SDLK_LALT, 18, 0}, {SDLK_RALT, 18, 0}, {SDLK_CAPSLOCK, 20, 0},
+    {SDLK_SPACE, 32, 0}, {SDLK_PAGEUP, 33, 0}, {SDLK_PAGEDOWN, 34, 0},
+    {SDLK_END, 35, 0}, {SDLK_HOME, 36, 0}, {SDLK_LEFT, 37, 0},
+    {SDLK_UP, 38, 0}, {SDLK_RIGHT, 39, 0}, {SDLK_DOWN, 40, 0}, {SDLK_DELETE, 46, 0},
+    {SDLK_LGUI, 91, 0}, {SDLK_RGUI, 91, 0}, {SDLK_SEMICOLON, 186, 0},
+    {SDLK_EQUALS, 187, 0}, {SDLK_COMMA, 188, 0}, {SDLK_MINUS, 189, 0},
+    {SDLK_PERIOD, 190, 0}, {SDLK_SLASH, 191, 0}, {SDLK_BACKQUOTE, 192, 0},
+    {SDLK_LEFTBRACKET, 219, 0}, {SDLK_BACKSLASH, 220, 0}, {SDLK_RIGHTBRACKET, 221, 0},
+    {SDLK_QUOTE, 222, 0}, {SDLK_LSHIFT, 1016, 16}, {SDLK_RSHIFT, 1017, 16},
+    {SDLK_LCTRL, 1018, 17}, {SDLK_RCTRL, 1019, 17}
+};
+enum { BROWSER_KEY_COUNT = 1020, BROWSER_KEY_LISTENERS = 64 };
+struct browser_key_state {
+    bool enabled, pressed;
+    double elapsed, repeat;
+    void (*primary[3])(void);
+};
+static struct browser_key_state browser_keys[BROWSER_KEY_COUNT];
+static struct {
+    unsigned key;
+    enum arcade_key_event event;
+    void (*callback)(void);
+} browser_key_listeners[BROWSER_KEY_LISTENERS];
+static unsigned browser_key_listener_count, browser_key_enabled_count;
+static unsigned browser_key_order[BROWSER_KEY_COUNT];
+static double browser_key_delay = 500, browser_key_interval = 30;
+
+void game_enable_browser_key(unsigned key) {
+    if (key >= BROWSER_KEY_COUNT || browser_keys[key].enabled) return;
+    browser_keys[key].enabled = true;
+    browser_key_order[browser_key_enabled_count++] = key;
+}
+
+bool game_browser_key_pressed(unsigned key) {
+    return key < BROWSER_KEY_COUNT && browser_keys[key].pressed;
+}
+
+void game_browser_key_repeat_default(double delay, double interval) {
+    browser_key_delay = fmax(0, delay);
+    browser_key_interval = fmax(1, interval);
+}
+
+void game_register_browser_key(unsigned key, enum arcade_key_event event, bool add, void (*callback)(void)) {
+    if (!add) {
+        browser_keys[key].primary[event] = callback;
+        return;
+    }
+    if (browser_key_listener_count == BROWSER_KEY_LISTENERS) fail("Register Arcade keyboard listener");
+    unsigned index = browser_key_listener_count++;
+    browser_key_listeners[index].key = key;
+    browser_key_listeners[index].event = event;
+    browser_key_listeners[index].callback = callback;
+}
+
+static void invoke_browser_key(unsigned key, enum arcade_key_event event) {
+    if (hud.game_over || dialog_busy()) return;
+    void (*primary)(void) = browser_keys[key].primary[event];
+    if (primary) primary();
+    for (unsigned index = 0; index < browser_key_listener_count; index++) {
+        if (hud.game_over || dialog_busy()) break;
+        if (browser_key_listeners[index].key == key && browser_key_listeners[index].event == event)
+            browser_key_listeners[index].callback();
+    }
+}
+
+static void emit_browser_key(unsigned key, enum arcade_key_event event) {
+    invoke_browser_key(0, event);
+    if (key) invoke_browser_key(key, event);
+}
+
+static bool set_browser_key(unsigned key, bool pressed) {
+    struct browser_key_state *state = &browser_keys[key];
+    if (!state->enabled || state->pressed == pressed) return false;
+    state->pressed = pressed;
+    state->elapsed = 0;
+    state->repeat = 0;
+    return true;
+}
+
+static void dispatch_browser_key(unsigned key, bool pressed) {
+    const bool any_changed = set_browser_key(0, pressed);
+    const bool key_changed = key && set_browser_key(key, pressed);
+    const enum arcade_key_event event = pressed ? ARCADE_KEY_PRESSED : ARCADE_KEY_RELEASED;
+    if (any_changed) emit_browser_key(0, event);
+    if (key_changed) emit_browser_key(key, event);
+}
+
+static void dispatch_sdl_browser_key(SDL_Keycode key, bool pressed) {
+    if (!browser_key_enabled_count) return;
+    if (key >= SDLK_a && key <= SDLK_z) {
+        dispatch_browser_key((unsigned)(key - SDLK_a + 'A'), pressed);
+        return;
+    }
+    if (key >= SDLK_0 && key <= SDLK_9) {
+        dispatch_browser_key((unsigned)key, pressed);
+        return;
+    }
+    for (unsigned index = 0; index < sizeof browser_keycodes / sizeof *browser_keycodes; index++) {
+        if (browser_keycodes[index].key != key) continue;
+        if (browser_keycodes[index].modifier) dispatch_browser_key(browser_keycodes[index].modifier, pressed);
+        dispatch_browser_key(browser_keycodes[index].id, pressed);
+        return;
+    }
+    dispatch_browser_key(0, pressed);
+}
+
+static SDL_Keycode probe_browser_key(unsigned id) {
+    if (id >= 'A' && id <= 'Z') return (SDL_Keycode)(id - 'A' + SDLK_a);
+    if (id >= '0' && id <= '9') return (SDL_Keycode)id;
+    for (unsigned index = 0; index < sizeof browser_keycodes / sizeof *browser_keycodes; index++) {
+        if (browser_keycodes[index].id == id || browser_keycodes[index].modifier == id)
+            return browser_keycodes[index].key;
+    }
+    return SDLK_UNKNOWN;
+}
+
+static void dispatch_browser_key_repeats(uint64_t delta) {
+    for (unsigned index = 0; index < browser_key_enabled_count; index++) {
+        const unsigned key = browser_key_order[index];
+        struct browser_key_state *state = &browser_keys[key];
+        if (!state->pressed) continue;
+        state->elapsed += delta;
+        if (state->elapsed < browser_key_delay) continue;
+        const double count = floor((state->elapsed - browser_key_delay) / browser_key_interval) - 1;
+        if (count == state->repeat) continue;
+        state->repeat = count;
+        emit_browser_key(key, ARCADE_KEY_REPEAT);
+    }
+}
+
+static void clear_browser_keys(void) {
+    bool releases[BROWSER_KEY_COUNT] = {false};
+    for (unsigned index = 0; index < browser_key_enabled_count; index++)
+        releases[index] = set_browser_key(browser_key_order[index], false);
+    for (unsigned index = 0; index < browser_key_enabled_count; index++) {
+        if (releases[index]) emit_browser_key(browser_key_order[index], ARCADE_KEY_RELEASED);
+    }
+}
+
 static bool dispatch(void) {
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
@@ -6933,6 +7079,7 @@ static bool dispatch(void) {
                 if (event.window.event == SDL_WINDOWEVENT_FOCUS_LOST) {
                     const unsigned before = input_mask(0);
                     keyboard_buttons = 0;
+                    clear_browser_keys();
                     dispatch_input_changes(0, before);
                 }
                 break;
@@ -6969,6 +7116,7 @@ static bool dispatch(void) {
                     number_prompt_key(&dialog, event.key.keysym.sym)) break;
                 if (event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_ESCAPE) return false;
                 if (event.key.repeat) break;
+                dispatch_sdl_browser_key(event.key.keysym.sym, event.type == SDL_KEYDOWN);
                 for (unsigned index = 0; index < ARCADE_BUTTON_COUNT; index++) {
                     if (event.key.keysym.sym == buttons[index].key) {
                         set_button(0, &keyboard_buttons, index, event.type == SDL_KEYDOWN);
@@ -7213,7 +7361,15 @@ int main(int argc, char **argv) {
                 const size_t width = suffix ? (size_t)(suffix - command) : strlen(command);
                 if (suffix) millis += parse_probe_wait(suffix + 1, command);
                 clock_millis = millis;
-                if (!pad && width >= 5 && strncmp(command, "key=", 4) == 0) {
+                const bool browser_down = strncmp(command, "browser-key-down=", 17) == 0;
+                if (!pad && (browser_down || strncmp(command, "browser-key-up=", 15) == 0)) {
+                    const char *number = command + (browser_down ? 17 : 15);
+                    char *end;
+                    const unsigned long id = strtoul(number, &end, 10);
+                    const SDL_Keycode key = id && id < BROWSER_KEY_COUNT ? probe_browser_key((unsigned)id) : SDLK_UNKNOWN;
+                    if (end != command + width || key == SDLK_UNKNOWN) fail("Read Arcade browser keyboard key");
+                    queue_probe_key(key, browser_down);
+                } else if (!pad && width >= 5 && strncmp(command, "key=", 4) == 0) {
                     const char *key_name = command + 4;
                     const size_t key_length = width - 4;
                     SDL_Keycode key = SDLK_UNKNOWN;

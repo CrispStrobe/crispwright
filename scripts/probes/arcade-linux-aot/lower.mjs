@@ -319,6 +319,7 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
     const spriteEvents = [];
     const statusEvents = [];
     const infoEvents = [];
+    const keyboardEvents = [];
     const tileOverlaps = [];
     const wallHits = [];
     let contact;
@@ -668,6 +669,27 @@ game_continue_after_tile_move(${resume});`));
             node.name.text === 'image' && name(node.expression) !== 'assets';
     }
     const usesColorCodedTilemap = projectDependencies?.['color-coded-tilemap'] === '*';
+    const usesBrowserEvents = projectDependencies?.['browser-events'] === '*';
+    const browserKeyNames = {
+        Any: 0, Backspace: 8, Tab: 9, Enter: 13, Shift: 16, Control: 17, Alt: 18, CapsLock: 20,
+        Space: 32, PageUp: 33, PageDown: 34, End: 35, Home: 36, ArrowLeft: 37, ArrowUp: 38,
+        ArrowRight: 39, ArrowDown: 40, Delete: 46, Meta: 91, SemiColon: 186, Equals: 187,
+        Comma: 188, Hyphen: 189, Period: 190, ForwardSlash: 191, BackTick: 192, OpenBracket: 219,
+        BackSlash: 220, CloseBracket: 221, Apostrophe: 222, LeftShift: 1016, RightShift: 1017,
+        LeftControl: 1018, RightControl: 1019
+    };
+    const browserKeysUsed = new Set();
+    function browserKey (api, method, scope, form) {
+        const [namespace, key, operation, extra] = api.split('.');
+        if (namespace !== 'browserEvents' || operation !== method || extra || scope.has(namespace)) return null;
+        const digit = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'].indexOf(key);
+        const id = /^[A-Z]$/.test(key) ? key.charCodeAt(0) : digit >= 0 ? 48 + digit :
+            Object.hasOwn(browserKeyNames, key) ? browserKeyNames[key] : undefined;
+        if (id === undefined) return null;
+        if (!usesBrowserEvents) refuse(form, 'Enable the bundled browser-events dependency for keyboard input.');
+        browserKeysUsed.add(id);
+        return id;
+    }
     const usesScalingExtension = projectDependencies?.['sprite-scaling'] === '*';
     const scalesSprites = usesScalingExtension || containsOperation(file, node =>
         ts.isPropertyAccessExpression(node) && (SCALE_PROPERTIES.has(node.name.text) ||
@@ -2077,6 +2099,11 @@ game_continue_after_tile_move(${resume});`));
         if (!ts.isCallExpression(form)) return null;
         const api = name(form.expression);
         const member = form.expression;
+        const keyboardKey = browserKey(api, 'isPressed', scope, form);
+        if (keyboardKey !== null) {
+            call(form, 0);
+            return {type: 'boolean', code: 'game_browser_key_pressed(' + keyboardKey + ')'};
+        }
         if (api.startsWith('sprites.') && scope.has('sprites')) {
             refuse(form, 'Use a supported Arcade Sprite list operation on the local sprites value.');
         }
@@ -2800,6 +2827,12 @@ game_continue_after_tile_move(${resume});`));
         if (api.startsWith('scroller.') && !scope.has('scroller') && !functions.has(api)) {
             const scroll = scrollCall(form, scope, api);
             if (scroll) return scroll;
+        }
+        if (api === 'browserEvents.setKeyboardRepeatDefault' && !scope.has('browserEvents')) {
+            if (!usesBrowserEvents) refuse(form, 'Enable the bundled browser-events dependency for keyboard input.');
+            const args = call(form, 2);
+            return sequence(args, args.map(node => ({type: 'real', code: coordinateExpression(node, scope)})),
+                ordered => 'game_browser_key_repeat_default(' + ordered.join(', ') + ')') + ';';
         }
         if ((api === 'game.onPaint' || api === 'game.onShade') && !scope.has('game') && !functions.has(api)) {
             const [callback] = call(form, 1);
@@ -3632,10 +3665,24 @@ game_continue_after_tile_move(${resume});`));
         }
         if (!ts.isCallExpression(form)) refuse(form, 'Expected an Arcade call or a supported sprite assignment.');
         const api = name(form.expression);
+        const keyboardMethod = api.split('.').at(-1);
+        const keyboardKey = ['onEvent', 'addEventListener'].includes(keyboardMethod) ?
+            browserKey(api, keyboardMethod, globals, form) : null;
         const preparesSong = music.preparesBackgroundSong(form);
         const handler = invokeHandler(form, globals);
         if (handler) {
             start.push(located(statement, handler));
+        } else if (keyboardKey !== null) {
+            const [event, callback] = call(form, 2);
+            const kind = /^(?:browserEvents\.)?KeyEvent\.(Pressed|Released|Repeat)$/.exec(name(event))?.[1];
+            if (!kind || !syncCallback(callback)) {
+                refuse(form, 'Use Pressed, Released or Repeat with a synchronous, parameterless keyboard callback.');
+            }
+            if (keyboardEvents.length === 64) refuse(form, 'Use at most 64 browser keyboard registrations.');
+            const symbol = 'arcade_keyboard_event_' + keyboardEvents.length;
+            keyboardEvents.push({callback, symbol});
+            start.push(located(statement, 'game_register_browser_key(' + keyboardKey + ', ARCADE_KEY_' +
+                kind.toUpperCase() + ', ' + (keyboardMethod === 'addEventListener') + ', ' + symbol + ');'));
         } else if (startupProcedure(form) || blocksOnMusic(form)) {
             startupScript(statement);
         } else if (preparesSong || isPauseUntil(form) || suspends(form)) {
@@ -5470,6 +5517,8 @@ arcade_resume_${step}:;`);
         return [...fiberStep(fiber, symbol, effects),
             header + body([`game_start_overlap_script(${symbol}_step, ${size}, actor_0, actor_1);`])];
     };
+    const keyboardHandlers = keyboardEvents.map(({callback, symbol}) => 'static ' +
+        functionCode(symbol, dispatch(statements(callback.body, new Map(globals), true))));
     const hudHandlers = infoEvents.map(({callback, symbol}) => 'static ' +
         functionCode(symbol, dispatch(statements(callback.body, new Map(globals), true))));
     const statusHandlers = statusEvents.flatMap(({callback, symbol}) => spriteCallback(callback, symbol, false, true));
@@ -5654,7 +5703,8 @@ arcade_resume_${step}:;`);
     function renderStatement (node) {
         const scope = globals;
         const readOnly = expression => {
-            if (containsOperation(expression, child => ts.isCallExpression(child) ||
+            if (containsOperation(expression, child => ts.isCallExpression(child) &&
+                browserKey(name(child.expression), 'isPressed', scope, child) === null ||
                 values.isUpdate(child) || ts.isBinaryExpression(child) &&
                 child.operatorToken.kind >= ts.SyntaxKind.FirstAssignment &&
                 child.operatorToken.kind <= ts.SyntaxKind.LastAssignment)) {
@@ -5716,6 +5766,7 @@ arcade_resume_${step}:;`);
     const finishDefaults = authoredFinish || hasImplicitFinish(file) ? music.finishDefaults(file) : [];
     startup.push(functionCode('arcade_start', dispatch([
         'arcade_startup_loop_budget = ARCADE_STARTUP_LOOP_LIMIT;',
+        ...[...browserKeysUsed].map(key => 'game_enable_browser_key(' + key + ');'),
         ...trackSpriteBindings, ...trackImageBindings, ...trackLists, ...registerGlyphs, ...finishDefaults, ...start.slice(0, startupWaits[0]?.next)
     ], true)));
     const hasEntryPoint = Boolean(start.length > inertNamespaceStores || handlers.size ||
@@ -5755,7 +5806,7 @@ arcade_resume_${step}:;`);
     ];
     const definitions = [
         ...spriteBindings, ...declared, ...namespaceStates, ...handlerDeclarations, ...lifecycleDeclarations,
-        ...timerKeys, ...timerDeclarations, ...backgroundDeclarations, ...procedureSignatures, ...procedures, ...spriteFilters.map(filter => filter.definition), ...compiledHandlers.values(), ...hudHandlers,
+        ...timerKeys, ...timerDeclarations, ...backgroundDeclarations, ...procedureSignatures, ...procedures, ...spriteFilters.map(filter => filter.definition), ...compiledHandlers.values(), ...hudHandlers, ...keyboardHandlers,
         ...lifecycleHandlers, ...statusHandlers, ...overlapHandlers, ...wallHandlers, ...tileHandlers,
         ...generatedBackground, ...startupPredicates, ...renderDefinitions, ...startup, ...frameCode, ...timerCode, ...controllerHandlers,
         `const struct arcade_player_input arcade_player_inputs[ARCADE_PLAYERS] = ${controllerTable};`

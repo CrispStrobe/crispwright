@@ -279,6 +279,11 @@ void game_status_padding(unsigned slot, int32_t offset, int32_t padding);
 void game_status_flag(unsigned slot, unsigned flag, bool enabled);
 int32_t game_status_value(unsigned slot, bool maximum);
 void game_write_status(unsigned slot, bool maximum, int32_t value, int adjustment);
+enum arcade_key_event { ARCADE_KEY_PRESSED, ARCADE_KEY_RELEASED, ARCADE_KEY_REPEAT };
+void game_enable_browser_key(unsigned key);
+bool game_browser_key_pressed(unsigned key);
+void game_browser_key_repeat_default(double delay, double interval);
+void game_register_browser_key(unsigned key, enum arcade_key_event event, bool add, void (*callback)(void));
 void game_register_status(int32_t kind, int comparison, bool percentage, int32_t threshold, void (*callback)(unsigned));
 enum arcade_coordinate {
     ARCADE_COORD_X, ARCADE_COORD_Y, ARCADE_COORD_LEFT, ARCADE_COORD_RIGHT,
