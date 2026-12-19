@@ -3841,7 +3841,7 @@ game_continue_after_tile_move(${resume});`));
                 setControllerHandler(registration, {block: handler.body, ready, player, parameter}, true);
             }
         } else if (api === 'sprites.onOverlap') {
-            if (overlaps.length === 16) refuse(form, 'Use up to 16 sprite overlap registrations.');
+            if (overlaps.length === 32) refuse(form, 'Use up to 32 sprite overlap registrations.');
             const [a, b, callback] = call(form, 3);
             const kinds = [spriteKind(a), spriteKind(b)];
             if (!syncCallback(callback, 2)) {

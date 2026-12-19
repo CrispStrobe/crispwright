@@ -838,7 +838,7 @@ test('Arcade overlap pauses keep both callback sprites across the timer', () => 
 
 for (const [label, before, after, diagnostic] of [
     ['an undeclared custom kind', 'SpriteKind.Enemy, SpriteKind.Player', 'SpriteKind.Custom, SpriteKind.Player', /declared Arcade sprite kind/],
-    ['too many registrations', 'let hits = 0', 'sprites.onOverlap(SpriteKind.Enemy, SpriteKind.Player, (one, two) => {})\n'.repeat(16) + 'let hits = 0', /up to 16 sprite overlap registrations/],
+    ['too many registrations', 'let hits = 0', 'sprites.onOverlap(SpriteKind.Enemy, SpriteKind.Player, (one, two) => {})\n'.repeat(32) + 'let hits = 0', /up to 32 sprite overlap registrations/],
     ['a missing parameter', 'target: Sprite, player: Sprite', 'target: Sprite', /two named sprite parameters/],
     ['duplicate parameter names', 'target: Sprite, player: Sprite', 'target: Sprite, target: Sprite', /unique sprite name/],
     ['a parameter named after a builtin', 'target: Sprite, player: Sprite', 'sprites: Sprite, player: Sprite', /unique sprite name/],

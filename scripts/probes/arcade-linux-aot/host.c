@@ -175,7 +175,7 @@ static size_t global_sprite_binding_count;
 static bool sprite_is_retained(unsigned slot, bool closing_dialog);
 static bool callback_keeps_sprite(struct arcade_sprite_ref ref);
 static bool list_keeps_sprite(struct arcade_sprite_ref ref);
-enum { MAX_OVERLAP_HANDLERS = 16, MAX_PHYSICS_STEPS = MAX_TIME_STEP * MAX_SPEED / 2000 };
+enum { MAX_OVERLAP_HANDLERS = 32, MAX_PHYSICS_STEPS = MAX_TIME_STEP * MAX_SPEED / 2000 };
 enum { MAX_OVERLAP_EVENTS = MAX_OVERLAP_HANDLERS * MAX_SPRITES * (MAX_SPRITES - 1) / 2 };
 static struct overlap_handler {
     void (*callback)(unsigned, unsigned);
@@ -185,7 +185,7 @@ static struct overlap_event {
     uint64_t first_generation, second_generation;
     uint8_t handler, first, second;
 } *overlap_queue;
-static uint16_t observed_overlaps[MAX_SPRITES][MAX_SPRITES];
+static uint32_t observed_overlaps[MAX_SPRITES][MAX_SPRITES];
 static unsigned overlap_count, overlap_queue_count, overlap_queue_capacity;
 static unsigned waiting_overlap_scripts;
 static bool overlap_script_busy(unsigned first, unsigned second);
@@ -1673,7 +1673,7 @@ static void observe_overlaps(void) {
                     const int32_t left = sprites[first].kind, right = sprites[second].kind;
                     const bool ordered = handler->first_kind == left && handler->second_kind == right;
                     const bool reversed = handler->first_kind == right && handler->second_kind == left;
-                    const uint16_t bit = (uint16_t)(1u << h);
+                    const uint32_t bit = UINT32_C(1) << h;
                     if ((!ordered && !reversed) || (observed_overlaps[first][second] & bit)) continue;
                     observed_overlaps[first][second] |= bit;
                     observed_overlaps[second][first] |= bit;
