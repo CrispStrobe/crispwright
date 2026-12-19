@@ -53,4 +53,3 @@ const result = await replay('browser-pointer-events-letterbox-buttons-wheel', so
     16: 'pointer-move=200,88'
 }, null, files);
 await writeFile(join(output, 'receipt.json'), JSON.stringify(result, null, 2) + '\n');
-
