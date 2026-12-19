@@ -3438,3 +3438,16 @@ game.onPaint(() => { if (browserEvents.Q.isPressed()) screen.fillRect(0, 0, 5, 5
     assert.throws(() => lowerArcadeProbe(source.replace('KeyEvent.Pressed', 'KeyEvent.Unknown'), 'keyboard.ts', files),
         /Use Pressed, Released or Repeat/);
 });
+
+test('Arcade controller Menu compiles as a primary SDL button', () => {
+    const source = `controller.menu.onEvent(ControllerButtonEvent.Pressed, () => {
+    if (controller.menu.isPressed()) info.setScore(7)
+})
+controller.menu.onEvent(ControllerButtonEvent.Released, () => { info.setScore(8) })
+controller.menu.onEvent(ControllerButtonEvent.Repeated, () => { info.setScore(9) })`;
+    const c = lowerArcadeProbe(source, 'menu.ts');
+    assert.match(c, /game_button_pressed\(ARCADE_BUTTON_MENU\)/);
+    assert.match(c, /\.pressed = \{\[ARCADE_BUTTON_MENU\] = arcade_menu\}/);
+    assert.match(c, /\.released = \{\[ARCADE_BUTTON_MENU\] = arcade_menu_released\}/);
+    assert.match(c, /\.repeated = \{\[ARCADE_BUTTON_MENU\] = arcade_menu_repeated\}/);
+});
