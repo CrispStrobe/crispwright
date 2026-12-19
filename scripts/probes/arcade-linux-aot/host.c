@@ -252,6 +252,13 @@ static void keep_camera_target_before_reuse(unsigned slot);
 static struct arcade_tilemap *tilemap;
 static struct arcade_tilemap legacy_tilemap;
 static bool legacy_map_enabled;
+static struct arcade_legacy_origin {
+    const struct arcade_image *image;
+    int size;
+} legacy_origins[32];
+static unsigned legacy_origin_count;
+static struct arcade_legacy_origin *legacy_origin;
+static uint64_t legacy_tile_identity;
 static const struct arcade_image *legacy_map_image;
 static struct legacy_tile_definition {
     const struct arcade_image *original;
@@ -652,6 +659,7 @@ static void ensure_tilemap_generation(void) {
 static void end_legacy_tilemap(void) {
     if (!legacy_map_enabled) return;
     legacy_map_enabled = false;
+    legacy_origin = NULL;
     legacy_map_image = NULL;
     memset(legacy_tiles, 0, sizeof(legacy_tiles));
 }
@@ -677,7 +685,43 @@ void game_set_legacy_tilemap(const struct arcade_image *image, int32_t size, con
     legacy_tilemap.height = image ? image->height : 0;
     legacy_tilemap.size = size;
     current_tile_size = size;
+    if (legacy_origin) *legacy_origin = (struct arcade_legacy_origin){image, size};
     tilemap = image ? &legacy_tilemap : NULL;
+}
+
+static const struct arcade_legacy_origin *capture_legacy_origin(const char *source, int line) {
+    if (!legacy_origin) {
+        if (legacy_origin_count == sizeof legacy_origins / sizeof legacy_origins[0]) {
+            fprintf(stderr, "%s:%d: Exceeded the limit of retained color-coded tilemap origins.\n", source, line);
+            exit(EXIT_FAILURE);
+        }
+        legacy_origin = &legacy_origins[legacy_origin_count++];
+        *legacy_origin = (struct arcade_legacy_origin){legacy_map_image, legacy_tilemap.size};
+    }
+    return legacy_origin;
+}
+
+struct arcade_legacy_tile game_legacy_tile_at(int32_t column, int32_t row, const char *source, int line) {
+    begin_legacy_tilemap();
+    return (struct arcade_legacy_tile){capture_legacy_origin(source, line), ++legacy_tile_identity, column, row};
+}
+
+int32_t game_legacy_tile_field(struct arcade_legacy_tile tile, int field, const char *source, int line) {
+    if (!tile.origin) {
+        fprintf(stderr, "%s:%d: Cannot read a field of a null color-coded Arcade tile.\n", source, line);
+        exit(EXIT_FAILURE);
+    }
+    if (field == 2) {
+        if (!tile.origin->image) {
+            fprintf(stderr, "%s:%d: The color-coded Arcade tile has no map image.\n", source, line);
+            exit(EXIT_FAILURE);
+        }
+        return arcade_image_pixel(tile.origin->image, tile.column, tile.row);
+    }
+    const int size = tile.origin->size;
+    const uint32_t bits = (uint32_t)(field ? tile.row : tile.column) * (uint32_t)size;
+    const int64_t shifted = bits > INT32_MAX ? (int64_t)bits - INT64_C(4294967296) : bits;
+    return (int32_t)(shifted + size / 2);
 }
 
 void game_define_legacy_tile(int32_t index, const struct arcade_image *image, bool wall) {
@@ -1831,18 +1875,26 @@ void game_select_tiles(struct arcade_tile_selection *selection, const struct arc
     select_tile_indices(selection, tilemap ? tile_image_index(tilemap, image) : -1);
 }
 
-void game_select_legacy_tiles(struct arcade_tile_selection *selection, int32_t color) {
+void game_select_legacy_tiles(struct arcade_tile_selection *selection, int32_t color, const char *source, int line) {
     begin_legacy_tilemap();
     select_tile_indices(selection, color >= 0 && color < 16 ? color : -1);
+    if (selection->cells) selection->legacy_origin = capture_legacy_origin(source, line);
 }
 
-void game_place_on_legacy_tile(int32_t slot, struct arcade_tile_location location, const char *source, int line) {
-    if (slot < 0 || !location.valid) return;
-    if (!legacy_map_enabled) {
-        fprintf(stderr, "%s:%d: Place a selected color-coded tile while its legacy map is active.\n", source, line);
+void game_place_on_legacy_tile(int32_t slot, struct arcade_legacy_tile tile, bool nullable, const char *source, int line) {
+    if (!tile.origin) {
+        if (nullable) return;
+        fprintf(stderr, "%s:%d: Cannot call place on a null color-coded Arcade tile.\n", source, line);
         exit(EXIT_FAILURE);
     }
-    game_place_on_tile((unsigned)slot, location);
+    if (slot < 0 || slot >= MAX_SPRITES || !sprites[slot].alive) return;
+    const int32_t x = game_legacy_tile_field(tile, 0, source, line);
+    const int32_t y = game_legacy_tile_field(tile, 1, source, line);
+    if (x < -POSITION_LIMIT || x > POSITION_LIMIT || y < -POSITION_LIMIT || y > POSITION_LIMIT) {
+        SDL_SetError("%s:%d: Color-coded tile is outside the guarded fixed-point range", source, line);
+        fail("Place Arcade sprite");
+    }
+    game_position((unsigned)slot, x, y);
 }
 
 struct arcade_tile_location game_next_selected_tile(struct arcade_tile_selection *selection) {
@@ -1853,6 +1905,13 @@ struct arcade_tile_location game_next_selected_tile(struct arcade_tile_selection
         }
     }
     return (struct arcade_tile_location){0};
+}
+
+struct arcade_legacy_tile game_next_selected_legacy_tile(struct arcade_tile_selection *selection) {
+    const struct arcade_tile_location location = game_next_selected_tile(selection);
+    if (!location.valid) return (struct arcade_legacy_tile){0};
+    return (struct arcade_legacy_tile){selection->legacy_origin, ++legacy_tile_identity,
+        (int32_t)location.column, (int32_t)location.row};
 }
 
 bool game_sprite_tile_kind_at(unsigned slot, int dx, int dy, const struct arcade_image *image) {

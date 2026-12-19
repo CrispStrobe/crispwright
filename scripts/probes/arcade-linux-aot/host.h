@@ -102,14 +102,26 @@ struct arcade_tile_location {
     bool valid;
 };
 
+struct arcade_legacy_origin;
+struct arcade_legacy_tile {
+    const struct arcade_legacy_origin *origin;
+    uint64_t identity;
+    int32_t column, row;
+};
+
+struct arcade_legacy_tile game_legacy_tile_at(int32_t column, int32_t row, const char *source, int line);
+int32_t game_legacy_tile_field(struct arcade_legacy_tile tile, int field, const char *source, int line);
+
 struct arcade_tile_selection {
+    const struct arcade_legacy_origin *legacy_origin;
     uint32_t cursor, cells, rows;
     uint8_t matches[ARCADE_TILEMAP_CELLS / 8];
 };
 
 void game_select_tiles(struct arcade_tile_selection *selection, const struct arcade_image *image);
-void game_select_legacy_tiles(struct arcade_tile_selection *selection, int32_t color);
-void game_place_on_legacy_tile(int32_t slot, struct arcade_tile_location location, const char *source, int line);
+void game_select_legacy_tiles(struct arcade_tile_selection *selection, int32_t color, const char *source, int line);
+void game_place_on_legacy_tile(int32_t slot, struct arcade_legacy_tile tile, bool nullable, const char *source, int line);
+struct arcade_legacy_tile game_next_selected_legacy_tile(struct arcade_tile_selection *selection);
 struct arcade_tile_location game_next_selected_tile(struct arcade_tile_selection *selection);
 bool game_sprite_tile_kind_at(unsigned slot, int dx, int dy, const struct arcade_image *image);
 struct arcade_tile_location game_tile_location(double column, double row);

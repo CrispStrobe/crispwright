@@ -22,7 +22,7 @@ export const LIST_ELEMENTS = new Map([
 export const BACKGROUND_WORKER = 'background callback';
 const TYPES = {[SCENE_KIND_INDEX]: 'struct arcade_scene_kind_index', number: 'int32_t', wide: 'int64_t', real: 'double', boolean: 'bool', text: 'struct arcade_text_value',
     [IMAGE_REFERENCE]: 'const struct arcade_image *', [BUFFER_REFERENCE]: 'struct arcade_list *',
-    [TILE_LOCATION]: 'struct arcade_tile_location', [LEGACY_TILE_LOCATION]: 'struct arcade_tile_location',
+    [TILE_LOCATION]: 'struct arcade_tile_location', [LEGACY_TILE_LOCATION]: 'struct arcade_legacy_tile',
     [TILEMAP_DATA]: 'struct arcade_tilemap *',
     [SPRITE_REFERENCE]: 'struct arcade_sprite_ref', [BACKGROUND_WORKER]: 'struct arcade_worker'};
 
@@ -62,6 +62,7 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
         if (node?.kind === kinds.BooleanKeyword) return 'boolean';
         if (node?.kind === kinds.StringKeyword) return 'text';
         if (node?.getText(file) === 'tiles.Location') return TILE_LOCATION;
+        if (node?.getText(file) === 'tiles.Tile') return LEGACY_TILE_LOCATION;
         if (node?.getText(file) === TILEMAP_DATA) return TILEMAP_DATA;
         if (node?.getText(file) === 'Image') return IMAGE_REFERENCE;
         if (node?.getText(file) === 'Buffer') return BUFFER_REFERENCE;
@@ -103,6 +104,7 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
         }
         const value = expression(node, scope, 'boolean');
         if (value.type === IMAGE_REFERENCE) return `arcade_image_present(${value.code})`;
+        if (value.type === LEGACY_TILE_LOCATION) return `((${value.code}).origin != NULL)`;
         if (value.numericListItem || (allowNumeric && value.type === 'number')) return `((${value.code}) != 0)`;
         if (allowNumeric && value.type === 'real') return `arcade_real_truthy(${value.code})`;
         return requireType(node, value, 'boolean');
@@ -190,6 +192,7 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
             return {type: found.type, code: readBinding(found)};
         }
         if (node.kind === kinds.NullKeyword) {
+            if (expectedType === LEGACY_TILE_LOCATION) return {type: LEGACY_TILE_LOCATION, code: '(struct arcade_legacy_tile){0}'};
             return {type: TILE_LOCATION, code: '(struct arcade_tile_location){0}', isNull: true};
         }
         if (node.kind === kinds.TrueKeyword || node.kind === kinds.FalseKeyword) {
@@ -267,6 +270,16 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
             if (equality.has(op)) {
                 if (left.type === IMAGE_REFERENCE || right.type === IMAGE_REFERENCE) {
                     refuse(node, 'Compare Arcade image pixels instead of image identity.');
+                }
+                if (left.type === LEGACY_TILE_LOCATION || right.type === LEGACY_TILE_LOCATION) {
+                    const operands = [left, right].map((value, index) => {
+                        if (value.isNull) return {type: LEGACY_TILE_LOCATION, code: '(struct arcade_legacy_tile){0}'};
+                        requireType(index ? node.right : node.left, value, LEGACY_TILE_LOCATION);
+                        return value;
+                    });
+                    const symbol = equality.get(op);
+                    return {type: 'boolean', code: sequence([node.left, node.right], operands, ([a, b]) =>
+                        `((${a}).identity ${symbol} (${b}).identity)`)};
                 }
                 requireType(node.right, right, left.type);
                 if (left.type === TILE_LOCATION) {
