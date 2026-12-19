@@ -98,6 +98,22 @@ function buttonTarget (path) {
     return match && {player: Number(match[1]), button: match[2].toLowerCase()};
 }
 
+const SCALE_AXES = new Map([
+    ['ScaleDirection.Vertically', 1], ['ScaleDirection.Horizontally', 2], ['ScaleDirection.Uniformly', 3]
+]);
+const SCALE_ANCHORS = new Map([
+    ['ScaleAnchor.Middle', 0], ['ScaleAnchor.Top', 1], ['ScaleAnchor.Left', 2], ['ScaleAnchor.Right', 4],
+    ['ScaleAnchor.Bottom', 8], ['ScaleAnchor.TopLeft', 3], ['ScaleAnchor.TopRight', 5],
+    ['ScaleAnchor.BottomLeft', 10], ['ScaleAnchor.BottomRight', 12]
+]);
+const SCALE_PROPERTIES = new Map([['sx', 2], ['sy', 1], ['scale', 3]]);
+const SCALE_CALLS = new Map([
+    ['scaling.scaleToPercent', ['ARCADE_SCALE_TO', 100]],
+    ['scaling.scaleByPercent', ['ARCADE_SCALE_BY', 100]],
+    ['scaling.scaleToPixels', ['ARCADE_SCALE_TO_PIXELS', 1]],
+    ['scaling.scaleByPixels', ['ARCADE_SCALE_BY_PIXELS', 1]]
+]);
+
 const BUFFER_CONSTRUCTORS = new Set(['pins.createBuffer', 'control.createBuffer']);
 const usesListStorage = type => type === BUFFER_REFERENCE || LIST_ELEMENTS.has(type);
 
@@ -626,6 +642,12 @@ game_continue_after_tile_move(${resume});`));
             node.name.text === 'image' && name(node.expression) !== 'assets';
     }
     const usesColorCodedTilemap = projectDependencies?.['color-coded-tilemap'] === '*';
+    const usesScalingExtension = projectDependencies?.['sprite-scaling'] === '*';
+    const scalesSprites = usesScalingExtension || containsOperation(file, node =>
+        ts.isPropertyAccessExpression(node) && (SCALE_PROPERTIES.has(node.name.text) ||
+            ['setScale', 'changeScale'].includes(node.name.text)));
+    const realSpriteMember = member => COORDINATES.has(member) || SCALE_PROPERTIES.has(member) ||
+        scalesSprites && ['width', 'height'].includes(member);
     const usesMutableImageAssets = containsOperation(file, node => isSpriteImageMember(node) ||
         usesColorCodedTilemap && ts.isCallExpression(node) && ['scene.setTileMap', 'scene.setTile'].includes(name(node.expression)));
     let projectAssets;
@@ -1664,7 +1686,7 @@ game_continue_after_tile_move(${resume});`));
         if (ts.isIdentifier(node)) return scope.get(node.text)?.type === 'real';
         if (values.isUpdate(node)) return ts.isIdentifier(node.operand) && scope.get(node.operand.text)?.type === 'real';
         if (ts.isPropertyAccessExpression(node)) {
-            return isMathPi(node, scope) || preciseTileAxis(node, scope) || COORDINATES.has(spriteMember(node, scope)?.member);
+            return isMathPi(node, scope) || preciseTileAxis(node, scope) || realSpriteMember(spriteMember(node, scope)?.member);
         }
         if (motionMath(node, scope) || realProcedureCall(node, scope)) return true;
         if (ts.isConditionalExpression(node)) {
@@ -1703,7 +1725,7 @@ game_continue_after_tile_move(${resume});`));
         if (ts.isIdentifier(node)) return scope.get(node.text)?.type === 'real';
         if (values.isUpdate(node)) return ts.isIdentifier(node.operand) && scope.get(node.operand.text)?.type === 'real';
         if (ts.isPropertyAccessExpression(node)) {
-            return isMathPi(node, scope) || preciseTileAxis(node, scope) || COORDINATES.has(spriteMember(node, scope)?.member);
+            return isMathPi(node, scope) || preciseTileAxis(node, scope) || realSpriteMember(spriteMember(node, scope)?.member);
         }
         if (ts.isPrefixUnaryExpression(node) && node.operator === ts.SyntaxKind.MinusToken) {
             return readsMotionValue(node.operand, scope);
@@ -1748,6 +1770,8 @@ game_continue_after_tile_move(${resume});`));
                 return `game_tile_location_axis(${tileLocation(node.expression, scope)}, ${node.name.text === 'column'}, __FILE__, __LINE__)`;
             }
             const {slot, member} = spriteMember(node, scope);
+            if (SCALE_PROPERTIES.has(member)) return `game_sprite_scale(${slot}, ${SCALE_PROPERTIES.get(member)})`;
+            if (member === 'width' || member === 'height') return `game_sprite_scaled_size(${slot}, ${member === 'width'})`;
             return `game_sprite_coordinate(${slot}, ARCADE_COORD_${member.toUpperCase()})`;
         }
         const operator = name(node.operatorToken);
@@ -1964,6 +1988,9 @@ game_continue_after_tile_move(${resume});`));
             }
             if (target && /^[af][xy]$/.test(target.member)) {
                 return {type: 'number', code: `game_sprite_motion_rate(${target.slot}, ${target.member.endsWith('x')}, ${target.member.startsWith('f')})`};
+            }
+            if (SCALE_PROPERTIES.has(target?.member) || scalesSprites && ['width', 'height'].includes(target?.member)) {
+                return {type: 'real', code: coordinateExpression(form, scope)};
             }
             if (target?.member === 'width' || target?.member === 'height') {
                 return {type: 'number', code: `game_sprite_size(${target.slot}, ${target.member === 'width'})`};
@@ -2240,6 +2267,15 @@ game_continue_after_tile_move(${resume});`));
         const target = spriteMember(operation.left, scope);
         if (!target) return null;
         const operator = operation.operatorToken.kind;
+        if (SCALE_PROPERTIES.has(target.member)) {
+            if (target.status || !ASSIGN_MODE.has(operator) || contact) {
+                refuse(operation, 'Set an Arcade sprite scale with =, += or -= outside tile and wall callbacks.');
+            }
+            const mode = operator === ts.SyntaxKind.EqualsToken ? 'ARCADE_SCALE_TO' : 'ARCADE_SCALE_BY';
+            const amount = coordinateExpression(operation.right, scope);
+            const factor = operator === ts.SyntaxKind.MinusEqualsToken ? `-(${amount})` : amount;
+            return `game_write_sprite_scale(${target.slot}, ${mode}, ${factor}, ${SCALE_PROPERTIES.get(target.member)}, 0, false, __FILE__, __LINE__);`;
+        }
         if (target.status && ['value', 'max'].includes(target.member)) {
             if (!ASSIGN_MODE.has(operator)) refuse(operation, 'Assign or increment a status bar value with =, += or -=.');
             return `game_write_status(${target.slot}, ${target.member === 'max'}, ${integerExpression(operation.right, scope)}, ${ASSIGN_MODE.get(operator)});`;
@@ -2487,6 +2523,34 @@ game_continue_after_tile_move(${resume});`));
         return `game_register_sprite_event(${spriteKind(kind, scope)}, ${created}, ${event.symbol});`;
     }
 
+
+    function scaleCall (form, scope, target, api) {
+        if (contact || target?.status) refuse(form, 'Scale an Arcade sprite outside tile and wall callbacks.');
+        const extension = !target;
+        const [operation, divisor] = extension ? SCALE_CALLS.get(api) :
+            [target.member === 'setScale' ? 'ARCADE_SCALE_TO' : 'ARCADE_SCALE_BY', 1];
+        const pixels = operation.endsWith('_PIXELS');
+        const args = call(form, form.arguments.length);
+        const [sprite, value, direction, anchor, proportional] = extension ?
+            args : [null, args[0], null, args[1], null];
+        if (!value || args.length > (extension ? (pixels ? 5 : 4) : 2)) {
+            refuse(form, 'Use an Arcade scale value with its supported optional direction, anchor, and proportion arguments.');
+        }
+        const axes = direction ? SCALE_AXES.get(name(direction)) : pixels ? 2 : 3;
+        const pivot = anchor ? SCALE_ANCHORS.get(name(anchor)) : 0;
+        if (axes === undefined) refuse(direction, 'Use an Arcade ScaleDirection value.');
+        if (pivot === undefined) refuse(anchor, 'Use an Arcade ScaleAnchor value.');
+        const slot = target?.slot ?? namedSprite(sprite, 'Scale a named Arcade Sprite.', false, scope);
+        const amount = coordinateExpression(value, scope);
+        const operands = [
+            {type: 'number', code: slot},
+            {type: 'real', code: `(${amount}) / ${divisor}.0`},
+            {type: 'boolean', code: proportional ? booleanCondition(proportional, scope) : String(pixels && axes === 3)}
+        ];
+        return sequence([sprite ?? form.expression.expression, value, proportional], operands,
+            ([actor, factor, preserve]) =>
+                `game_write_sprite_scale(${actor}, ${operation}, ${factor}, ${axes}, ${pivot}, ${preserve}, __FILE__, __LINE__)`) + ';';
+    }
 
     function timeoutCall (form, scope) {
         const [callback, delay] = call(form, 2);
@@ -3002,6 +3066,11 @@ game_continue_after_tile_move(${resume});`));
         }
         if (api === 'scene.addBackgroundLayer') refuse(form, 'Register parallax background layers at startup.');
         const target = spriteMember(form.expression, scope);
+        if (SCALE_CALLS.has(api) && !scope.has('scaling') && !functions.has(api)) {
+            if (!usesScalingExtension) refuse(form, 'Enable the bundled sprite-scaling extension.');
+            return scaleCall(form, scope, null, api);
+        }
+        if (target && ['setScale', 'changeScale'].includes(target.member)) return scaleCall(form, scope, target, api);
         if (target && TEXT_SPRITE_METHODS.has(target.member)) return textSpriteCall(form, target, scope);
         if (target?.status) {
             const statusOperation = statusCall(form, target, scope);

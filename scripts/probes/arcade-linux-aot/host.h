@@ -279,6 +279,11 @@ int32_t game_sprite_edge(unsigned slot, enum arcade_edge edge, const char *sourc
 int32_t game_sprite_edge_rounded(unsigned slot, enum arcade_edge edge, enum arcade_rounding rounding);
 void game_set_edge(unsigned slot, enum arcade_edge edge, int32_t coordinate);
 int32_t game_sprite_size(unsigned slot, bool horizontal);
+double game_sprite_scaled_size(unsigned slot, bool horizontal);
+double game_sprite_scale(unsigned slot, unsigned direction);
+enum arcade_scale_operation { ARCADE_SCALE_TO, ARCADE_SCALE_BY, ARCADE_SCALE_TO_PIXELS, ARCADE_SCALE_BY_PIXELS };
+void game_write_sprite_scale(unsigned slot, enum arcade_scale_operation operation, double value,
+    unsigned axes, unsigned anchor, bool proportional, const char *source, int line);
 void game_position(unsigned slot, int32_t x, int32_t y);
 void game_set_axis(unsigned slot, bool horizontal, int32_t coordinate);
 void game_set_velocity(unsigned slot, int32_t x, int32_t y);
