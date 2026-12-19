@@ -236,6 +236,18 @@ export function probeExtension (Cls, runtime) {
  * entire `if (b && b.X) b.X(` or a whole `_KINDS = /^(...)$/i`, which is not a
  * shape trailing comments take.
  */
+/**
+ * The source of a bundled extension as authored. A vendored gallery extension is
+ * `module.exports = makeExt("<JSON string>")`: its newlines are `\n` escapes, so a
+ * scan over the raw file sees one line and no comment, and a guard split across
+ * lines never matches. Unwrap it first; a plain module is returned as is.
+ */
+export function extensionSource (file) {
+    const raw = readFileSync(file, 'utf8');
+    const wrapped = raw.match(/makeExt\(\s*("(?:[^"\\]|\\.)*")\s*\)/s);
+    return wrapped ? JSON.parse(wrapped[1]) : raw;
+}
+
 export function stripComments (source) {
     return source
         .replace(/\/\*[\s\S]*?\*\//g, match => match.replace(/[^\n]/g, ' '))
@@ -263,8 +275,14 @@ export function guardedBoardMembers () {
     for (const [id, dir] of bundledExtensionIds()) {
         const file = path.join(OVERLAY_EXT, dir, 'index.js');
         if (!existsSync(file)) continue;
-        const source = stripComments(readFileSync(file, 'utf8'));
+        const source = stripComments(extensionSource(file));
+        // Only a variable that holds the circuit board (`const b = this._board()`,
+        // `... runtime.circuitBoard`): `if (rt && rt.startHats)` guards a runtime
+        // method, not a board member.
+        const boardVars = new Set([...source.matchAll(
+            /\b(?:const|let|var)\s+(\w+)\s*=\s*[^;\n]*(?:_board\(\)|circuitBoard)/g)].map(m => m[1]));
         for (const match of source.matchAll(/\bif\s*\(\s*(\w+)\s*&&\s*\1\.(\w+)\s*\)\s*\1\.\2\s*\(/g)) {
+            if (!boardVars.has(match[1])) continue;
             const member = match[2];
             if (!found.has(member)) found.set(member, new Set());
             found.get(member).add(id);

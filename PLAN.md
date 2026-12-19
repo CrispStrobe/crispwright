@@ -28,6 +28,8 @@ Rules for this file (read before editing):
 - Get main's CrispBASIC production step green: the scripts after `verify-code-machine-profile-regressions` (list in the notes).
   Owned by branch `fix/main-red-crispbasic-routes`.
   *Done when:* every workflow on main is success or skipped, each fix saying whether product or script changed.
+- Give cw-board's MAX7219 model an `image` control so the devices "show image" block drives it (#2883 added it to MATRIX_KINDS).
+  *Done when:* `max7219` leaves KNOWN_NO_CONTROL in `test/example-vm-execution.test.mjs` with the pin bump that adds the handler.
 - Fix main's reds left after #2887: the "BrickWright Project" title and ADC point-mode timeout in `scripts/verify-circuit-ux.mjs`, stale translations in the deploy manifest step, and any Build leftover.
   Owned by branch `fix/main-red-followup` ([claim](lanes/2026-12-19-main-red-followup.md)).
   *Done when:* main's Build and deploy complete green, or each remaining red has a written owner decision.
