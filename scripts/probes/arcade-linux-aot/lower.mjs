@@ -1855,6 +1855,11 @@ game_continue_after_tile_move(${resume});`));
         return Boolean(motionMath(node, scope) || realProcedureCall(node, scope));
     }
 
+    function shimInteger (node, scope) {
+        return coordinateOperand(node, scope) ?
+            `game_to_int32(${coordinateExpression(node, scope)})` : integerExpression(node, scope);
+    }
+
     function coordinateExpression (node, scope) {
         if (isScrollOffsetCall(node, scope)) return scrollOffset(node, scope);
         if (!coordinateOperand(node, scope)) return `(double)(${integerExpression(node, scope)})`;
@@ -2196,8 +2201,8 @@ game_continue_after_tile_move(${resume});`));
             const [x, y] = call(form, 2);
             const code = sequence([member.expression, x, y], [
                 {type: IMAGE_REFERENCE, code: checkedImage(member.expression, scope)},
-                {type: 'number', code: integerExpression(x, scope)},
-                {type: 'number', code: integerExpression(y, scope)}
+                {type: 'number', code: shimInteger(x, scope)},
+                {type: 'number', code: shimInteger(y, scope)}
             ], args => `arcade_image_pixel(${args.join(', ')})`);
             return {type: 'number', code};
         }
@@ -2860,7 +2865,9 @@ game_continue_after_tile_move(${resume});`));
                 if (method === 'game_map_image_rect' && index === 4) {
                     return {type: BUFFER_REFERENCE, code: values.requireType(node, values.expression(node, scope), BUFFER_REFERENCE)};
                 }
-                return {type: 'number', code: integerExpression(node, scope)};
+                const code = method === 'game_set_image_pixel' && index < 2 ?
+                    shimInteger(node, scope) : integerExpression(node, scope);
+                return {type: 'number', code};
             })];
             return sequence([image, ...args], operands, ordered =>
                 `${method}(${[...ordered, ...options].join(', ')}, __FILE__, __LINE__)`) + ';';
@@ -2899,8 +2906,7 @@ game_continue_after_tile_move(${resume});`));
             const [image, ...coordinates] = nodes;
             if (!usesMutableImageAssets && constantImage(image, scope)) refuse(image, 'Clone the read-only Arcade image before changing its pixels.');
             const operands = [{type: IMAGE_REFERENCE, code: checkedImage(image, scope)},
-                ...coordinates.map(node => ({type: 'number', code: coordinateOperand(node, scope) ?
-                    `game_to_int32(${coordinateExpression(node, scope)})` : integerExpression(node, scope)}))];
+                ...coordinates.map(node => ({type: 'number', code: shimInteger(node, scope)}))];
             return sequence(nodes, operands, ([target, ...points]) =>
                 `game_fill_image_polygon4(${target}, (int32_t[8]){${points.slice(0, -1).join(', ')}}, ${points.at(-1)}, __FILE__, __LINE__)`) + ';';
         }
@@ -5838,8 +5844,7 @@ arcade_resume_${step}:;`);
         const form = node.expression;
         const api = name(form.expression);
         for (const operand of form.arguments) readOnly(operand);
-        const integer = operand => coordinateOperand(operand, scope) ?
-            `game_to_int32(${coordinateExpression(operand, scope)})` : integerExpression(operand, scope);
+        const integer = operand => shimInteger(operand, scope);
         let effect;
         if (api === 'screen.fill') {
             const [color] = call(form, 1);
