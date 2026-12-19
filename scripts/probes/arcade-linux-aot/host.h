@@ -473,7 +473,7 @@ struct arcade_list_item {
     struct arcade_list *list;
 };
 enum arcade_list_kind { ARCADE_LIST_NUMBER, ARCADE_LIST_SPRITE, ARCADE_LIST_IMAGE, ARCADE_LIST_ROWS, ARCADE_LIST_BYTES,
-    ARCADE_LIST_BOOLEAN, ARCADE_LIST_BOOLEAN_ROWS, ARCADE_LIST_LEGACY_TILE };
+    ARCADE_LIST_BOOLEAN, ARCADE_LIST_BOOLEAN_ROWS, ARCADE_LIST_LEGACY_TILE, ARCADE_LIST_TEXT };
 /* Sparse Boolean lists preserve holes separately from a stored false value. */
 enum arcade_boolean_cell { ARCADE_BOOLEAN_MISSING, ARCADE_BOOLEAN_FALSE, ARCADE_BOOLEAN_TRUE };
 /* Numeric lists use int32_t. Buffers and Boolean lists use bytes. Other lists use arcade_list_item. */
@@ -507,6 +507,16 @@ void game_list_set(struct arcade_list *list, int32_t index, struct arcade_list_i
     const char *source, int line);
 void game_list_push(struct arcade_list *list, struct arcade_list_item value, const char *source, int line);
 struct arcade_list_item game_list_shift(struct arcade_list *list, bool allow_empty, const char *source, int line);
+struct arcade_text_value game_list_text_at(const struct arcade_list *list, int32_t index,
+        const char *source, int line);
+struct arcade_text_value game_list_text_pick_random(const struct arcade_list *list, bool allow_empty,
+        const char *source, int line);
+struct arcade_text_value game_list_text_shift(struct arcade_list *list, bool allow_empty,
+        const char *source, int line);
+void game_list_text_set(struct arcade_list *list, int32_t index, struct arcade_text_value value,
+        const char *source, int line);
+void game_list_text_push(struct arcade_list *list, struct arcade_text_value value,
+        const char *source, int line);
 void game_track_lists(struct arcade_list *const *const *bindings, size_t count);
 void game_track_fiber_lists(struct arcade_fiber *fiber, const size_t *offsets, size_t count);
 unsigned game_fiber_step(const struct arcade_fiber *fiber);
