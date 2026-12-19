@@ -102,14 +102,26 @@ struct arcade_tile_location {
     bool valid;
 };
 
+struct arcade_legacy_origin;
+struct arcade_legacy_tile {
+    const struct arcade_legacy_origin *origin;
+    uint64_t identity;
+    int32_t column, row;
+};
+
+struct arcade_legacy_tile game_legacy_tile_at(int32_t column, int32_t row, const char *source, int line);
+int32_t game_legacy_tile_field(struct arcade_legacy_tile tile, int field, const char *source, int line);
+
 struct arcade_tile_selection {
+    const struct arcade_legacy_origin *legacy_origin;
     uint32_t cursor, cells, rows;
     uint8_t matches[ARCADE_TILEMAP_CELLS / 8];
 };
 
 void game_select_tiles(struct arcade_tile_selection *selection, const struct arcade_image *image);
-void game_select_legacy_tiles(struct arcade_tile_selection *selection, int32_t color);
-void game_place_on_legacy_tile(int32_t slot, struct arcade_tile_location location, const char *source, int line);
+void game_select_legacy_tiles(struct arcade_tile_selection *selection, int32_t color, const char *source, int line);
+void game_place_on_legacy_tile(int32_t slot, struct arcade_legacy_tile tile, bool nullable, const char *source, int line);
+struct arcade_legacy_tile game_next_selected_legacy_tile(struct arcade_tile_selection *selection);
 struct arcade_tile_location game_next_selected_tile(struct arcade_tile_selection *selection);
 bool game_sprite_tile_kind_at(unsigned slot, int dx, int dy, const struct arcade_image *image);
 struct arcade_tile_location game_tile_location(double column, double row);
@@ -141,8 +153,19 @@ int32_t game_screen_dimension(bool horizontal);
 int32_t game_randint(int32_t first, int32_t second);
 void game_background(int color);
 int32_t game_background_color(void);
+enum arcade_scroll_operation { ARCADE_SCROLL_SPEED, ARCADE_SCROLL_MULTIPLIERS, ARCADE_SCROLL_OFFSET };
+enum arcade_scroll_direction { ARCADE_SCROLL_HORIZONTAL = 1, ARCADE_SCROLL_VERTICAL = 2,
+    ARCADE_SCROLL_BOTH = ARCADE_SCROLL_HORIZONTAL | ARCADE_SCROLL_VERTICAL };
+void game_scroll_parameters(enum arcade_scroll_operation operation, double x, double y,
+    int32_t layer, const char *source, int line);
+void game_scroll_direction(enum arcade_scroll_direction direction, int32_t layer, const char *source, int line);
+void game_scroll_layer_image(int32_t layer, const struct arcade_image *image, const char *source, int line);
+void game_scroll_layer_z(int32_t layer, int32_t z, const char *source, int line);
+double game_scroll_offset(int32_t layer, bool horizontal, const char *source, int line);
 void game_set_background_number(int32_t color, const char *source, int line);
 void game_backdrop(int width, int height, const unsigned char *pixels);
+void game_bind_backdrop(const struct arcade_image *image, const char *source, int line);
+const struct arcade_image *game_background_image(const char *source, int line);
 enum { ARCADE_NAMED_SPRITES = 8, ARCADE_SPAWNED_SPRITES = 120 };
 struct arcade_sprite_ref {
     unsigned slot;
@@ -279,6 +302,11 @@ int32_t game_sprite_edge(unsigned slot, enum arcade_edge edge, const char *sourc
 int32_t game_sprite_edge_rounded(unsigned slot, enum arcade_edge edge, enum arcade_rounding rounding);
 void game_set_edge(unsigned slot, enum arcade_edge edge, int32_t coordinate);
 int32_t game_sprite_size(unsigned slot, bool horizontal);
+double game_sprite_scaled_size(unsigned slot, bool horizontal);
+double game_sprite_scale(unsigned slot, unsigned direction);
+enum arcade_scale_operation { ARCADE_SCALE_TO, ARCADE_SCALE_BY, ARCADE_SCALE_TO_PIXELS, ARCADE_SCALE_BY_PIXELS };
+void game_write_sprite_scale(unsigned slot, enum arcade_scale_operation operation, double value,
+    unsigned axes, unsigned anchor, bool proportional, const char *source, int line);
 void game_position(unsigned slot, int32_t x, int32_t y);
 void game_set_axis(unsigned slot, bool horizontal, int32_t coordinate);
 void game_set_velocity(unsigned slot, int32_t x, int32_t y);
@@ -428,12 +456,17 @@ void game_track_fiber_images(struct arcade_fiber *fiber, const size_t *offsets, 
 void game_track_fiber_sprites(struct arcade_fiber *fiber, const size_t *offsets, size_t count);
 struct arcade_list_item {
     struct arcade_sprite_ref sprite;
+    struct arcade_legacy_tile legacy_tile;
     const struct arcade_image *image;
     int32_t number;
+    uint8_t boolean_cell;
     struct arcade_list *list;
 };
-enum arcade_list_kind { ARCADE_LIST_NUMBER, ARCADE_LIST_SPRITE, ARCADE_LIST_IMAGE, ARCADE_LIST_ROWS, ARCADE_LIST_BYTES };
-/* Numeric lists use int32_t; Buffer storage is zero-filled bytes. Other lists use arcade_list_item. */
+enum arcade_list_kind { ARCADE_LIST_NUMBER, ARCADE_LIST_SPRITE, ARCADE_LIST_IMAGE, ARCADE_LIST_ROWS, ARCADE_LIST_BYTES,
+    ARCADE_LIST_BOOLEAN, ARCADE_LIST_BOOLEAN_ROWS, ARCADE_LIST_LEGACY_TILE };
+/* Sparse Boolean lists preserve holes separately from a stored false value. */
+enum arcade_boolean_cell { ARCADE_BOOLEAN_MISSING, ARCADE_BOOLEAN_FALSE, ARCADE_BOOLEAN_TRUE };
+/* Numeric lists use int32_t. Buffers and Boolean lists use bytes. Other lists use arcade_list_item. */
 struct arcade_list *game_create_list(enum arcade_list_kind kind, size_t count, const void *items,
     const char *source, int line);
 struct arcade_list *game_create_buffer(int32_t length, const char *source, int line);
@@ -452,6 +485,7 @@ bool game_has_sprite_kind(struct arcade_scene_kind_index index, int32_t kind);
 struct arcade_list *game_snapshot_sprite_kind(struct arcade_scene_kind_index index, int32_t kind,
                                               const char *source, int line);
 struct arcade_list *game_sprites_of_kind(int32_t kind, const char *source, int line);
+struct arcade_list *game_legacy_tiles_of_type(int32_t color, const char *source, int line);
 int32_t game_list_length(const struct arcade_list *list);
 int32_t game_list_number_index_of(const struct arcade_list *list, int32_t number, int32_t from,
                                   const char *source, int line);

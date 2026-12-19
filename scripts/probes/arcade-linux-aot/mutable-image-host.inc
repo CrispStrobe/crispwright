@@ -69,13 +69,13 @@ const struct arcade_image *game_sprite_image(unsigned slot, const char *source, 
     }
     struct arcade_sprite *sprite = &sprites[slot];
     for (struct owned_image *item = owned_images; item; item = item->next) {
-        if (item->pixels == sprite->pixels) return &item->image;
+        if (item->pixels == sprite->source_pixels) return &item->image;
     }
     // Generated graphics such as text and status bars may still supply a raw bitmap.
-    struct owned_image *item = allocate_image(sprite->width, sprite->height, source, line);
-    const size_t area = (size_t)sprite->width * sprite->height;
-    if (area) memcpy(item->pixels, sprite->pixels, area);
-    sprite->pixels = item->pixels;
+    struct owned_image *item = allocate_image(sprite->source_width, sprite->source_height, source, line);
+    const size_t area = (size_t)sprite->source_width * sprite->source_height;
+    if (area) memcpy(item->pixels, sprite->source_pixels, area);
+    game_image(slot, item->image.width, item->image.height, item->pixels);
     return &item->image;
 }
 
@@ -100,7 +100,7 @@ static unsigned char palette_color(int32_t value, const char *source, int line) 
 static void refresh_image_sprites(const struct owned_image *image) {
     for (unsigned slot = 0; slot < MAX_SPRITES; slot++) {
         const struct arcade_sprite *sprite = &sprites[slot];
-        if (sprite->alive && sprite->pixels == image->pixels) {
+        if (sprite->alive && sprite->source_pixels == image->pixels) {
             game_image(slot, image->image.width, image->image.height, image->pixels);
         }
     }
@@ -370,6 +370,7 @@ static void collect_images(void) {
     for (size_t index = 0; index < global_image_binding_count; index++) mark_image(*global_image_bindings[index]);
     mark_callback_images();
     mark_image(legacy_map_image);
+    for (unsigned index = 0; index < legacy_origin_count; index++) mark_image(legacy_origins[index].image);
     for (unsigned index = 0; index < 16; index++) mark_image(legacy_tiles[index].original);
     mark_image_fiber(&startup_script);
     mark_image_fiber(&frame_script);
@@ -378,10 +379,11 @@ static void collect_images(void) {
     for (unsigned slot = 0; slot < MAX_SPRITES; slot++) {
         const struct arcade_sprite *sprite = &sprites[slot];
         if (!sprite->alive) continue;
-        mark_image_pixels(sprite->pixels);
+        mark_image_pixels(sprite->source_pixels);
         if (sprite->text) mark_image(sprite->text->icon);
     }
 
+    for (unsigned index = 0; index < ARCADE_SCROLL_LAYERS; index++) mark_image(scroll_layers[index].image);
     mark_background_images(&root_background);
     if (dialog.active) mark_background_images(&dialog.background);
     for (unsigned index = 0; index < dialog_parent_count; index++) mark_background_images(&dialog_parents[index].background);

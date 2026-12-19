@@ -2,12 +2,13 @@
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
-import {arcadeValues, BACKGROUND_WORKER, BUFFER_LIST, BUFFER_REFERENCE, IMAGE_LIST, IMAGE_REFERENCE, LIST_ELEMENTS, NUMBER_LIST, SCENE_KIND_INDEX, SPRITE_LIST, SPRITE_REFERENCE, LEGACY_TILE_LOCATION, TILE_LOCATION, TILEMAP_DATA} from './lower-values.mjs';
+import {arcadeValues, BACKGROUND_WORKER, BOOLEAN_LIST, BUFFER_LIST, BUFFER_REFERENCE, IMAGE_LIST, IMAGE_REFERENCE, OPTIONAL_BOOLEAN, LIST_ELEMENTS, NUMBER_LIST, SCENE_KIND_INDEX, SPRITE_LIST, SPRITE_REFERENCE, LEGACY_TILE_LIST, LEGACY_TILE_LOCATION, TILE_LOCATION, TILEMAP_DATA} from './lower-values.mjs';
 import {arcadeMusic} from './lower-music.mjs';
 import {decodePackedArcadeImage} from '../../../overlay/scratch-gui/src/lib/bw-makecode/arcade-assets.js';
 import {MOTION_MATH, motionValueDeclarations} from './lower-motion-values.mjs';
 import {lowerMovementPath} from './lower-movement.mjs';
-import {ARCADE_TEXT_SPEC, ARCADE_TILEMAPS_SPEC, ARCADE_TIMERS_SPEC, arcadeProjectAssetLookup, arcadeProjectSources} from './project.mjs';
+import {lowerScalarClasses} from './lower-scalar-classes.mjs';
+import {ARCADE_BACKGROUND_SCROLL_SPEC, ARCADE_TEXT_SPEC, ARCADE_TILEMAPS_SPEC, ARCADE_TIMERS_SPEC, arcadeProjectAssetLookup, arcadeProjectSources} from './project.mjs';
 import {lowerArcadeTilemap, lowerProjectTilemap, paletteIndex} from './lower-tilemap.mjs';
 
 const requireGui = createRequire(new URL('../../../packages/scratch-gui/package.json', import.meta.url));
@@ -97,6 +98,34 @@ function buttonTarget (path) {
     const match = /^controller\.player([1-4])\.(left|right|up|down|A|B)$/.exec(path);
     return match && {player: Number(match[1]), button: match[2].toLowerCase()};
 }
+
+const SCALE_AXES = new Map([
+    ['ScaleDirection.Vertically', 1], ['ScaleDirection.Horizontally', 2], ['ScaleDirection.Uniformly', 3]
+]);
+const SCALE_ANCHORS = new Map([
+    ['ScaleAnchor.Middle', 0], ['ScaleAnchor.Top', 1], ['ScaleAnchor.Left', 2], ['ScaleAnchor.Right', 4],
+    ['ScaleAnchor.Bottom', 8], ['ScaleAnchor.TopLeft', 3], ['ScaleAnchor.TopRight', 5],
+    ['ScaleAnchor.BottomLeft', 10], ['ScaleAnchor.BottomRight', 12]
+]);
+const SCALE_PROPERTIES = new Map([['sx', 2], ['sy', 1], ['scale', 3]]);
+const SCALE_CALLS = new Map([
+    ['scaling.scaleToPercent', ['ARCADE_SCALE_TO', 100]],
+    ['scaling.scaleByPercent', ['ARCADE_SCALE_BY', 100]],
+    ['scaling.scaleToPixels', ['ARCADE_SCALE_TO_PIXELS', 1]],
+    ['scaling.scaleByPixels', ['ARCADE_SCALE_BY_PIXELS', 1]]
+]);
+
+const SCROLL_PARAMETERS = new Map([
+    ['scroller.scrollBackgroundWithSpeed', ['ARCADE_SCROLL_SPEED', 2, 0]],
+    ['scroller.setCameraScrollingMultipliers', ['ARCADE_SCROLL_MULTIPLIERS', 0, 1]],
+    ['scroller.setBackgroundScrollOffset', ['ARCADE_SCROLL_OFFSET', 2, 0]]
+]);
+const SCROLL_DIRECTIONS = new Map([
+    ['scroller.CameraScrollMode.OnlyHorizontal', 'ARCADE_SCROLL_HORIZONTAL'],
+    ['scroller.CameraScrollMode.OnlyVertical', 'ARCADE_SCROLL_VERTICAL'],
+    ['scroller.CameraScrollMode.BothDirections', 'ARCADE_SCROLL_BOTH']
+]);
+const SCROLL_OFFSETS = new Map([['scroller.getBackgroundXOffset', 'true'], ['scroller.getBackgroundYOffset', 'false']]);
 
 const BUFFER_CONSTRUCTORS = new Set(['pins.createBuffer', 'control.createBuffer']);
 const usesListStorage = type => type === BUFFER_REFERENCE || LIST_ELEMENTS.has(type);
@@ -199,9 +228,12 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
             firstLine, nextLine: firstLine + text.split('\n').length + 1});
         combined += text + '\n;\n';
     }
-    const file = ts.createSourceFile(filename, combined, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+    let file = ts.createSourceFile(filename, combined, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+    const originalFile = file;
+    let normalizedClasses;
     const sourceLocation = position => {
-        const {line, character} = file.getLineAndCharacterOfPosition(position);
+        position = normalizedClasses?.originalOffset(position) ?? position;
+        const {line, character} = originalFile.getLineAndCharacterOfPosition(position);
         const segment = segments.findLast(entry => entry.firstLine <= line);
         return segment.authoredLocation?.(position - segment.firstOffset) ??
             {filename: segment.filename, line: line - segment.firstLine + 1, column: character + 1};
@@ -214,6 +246,14 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
     if (file.parseDiagnostics.length) {
         throw new Error(file.parseDiagnostics.map(diagnostic =>
             `${at(diagnostic.start)} ${ts.flattenDiagnosticMessageText(diagnostic.messageText, ' ')}`).join('\n'));
+    }
+    normalizedClasses = lowerScalarClasses(ts, file, refuse);
+    if (normalizedClasses) {
+        file = ts.createSourceFile(filename, normalizedClasses.source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+        if (file.parseDiagnostics.length) {
+            const diagnostic = file.parseDiagnostics[0];
+            throw new Error(`${at(diagnostic.start)} ${ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n')}`);
+        }
     }
     const integer = (node, min, max) => {
         const negative = ts.isPrefixUnaryExpression(node) && node.operator === ts.SyntaxKind.MinusToken;
@@ -324,7 +364,8 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
     const hasEvaluationEffect = node => coordinateCalls.has(node) || values.isUpdate(node) ||
         isSpriteImageMember(node) ||
         (ts.isCallExpression(node) && (functions.get(procedureId(node))?.resultType ||
-            name(node.expression) === 'image.create' || BUFFER_CONSTRUCTORS.has(name(node.expression)) ||
+            ['image.create', 'scene.getTile', 'scene.getTilesByType', 'scene.backgroundImage'].includes(name(node.expression)) ||
+            BUFFER_CONSTRUCTORS.has(name(node.expression)) || SCROLL_OFFSETS.has(name(node.expression)) ||
             ts.isPropertyAccessExpression(node.expression) && ['clone', 'blit', 'shift', '_pickRandom', 'filter'].includes(node.expression.name.text))) ||
         Boolean(ts.forEachChild(node, child => hasEvaluationEffect(child) || undefined));
     const temporary = type => {
@@ -612,6 +653,7 @@ game_continue_after_tile_move(${resume});`));
     let nextKind = 1003;
     const projectDependencies = projectFiles?.['pxt.json'] ? JSON.parse(projectFiles['pxt.json']).dependencies : null;
     const arcadeText = projectDependencies?.['arcade-text'] === ARCADE_TEXT_SPEC;
+    const usesBackgroundScroll = projectDependencies?.['arcade-background-scroll'] === ARCADE_BACKGROUND_SCROLL_SPEC;
     if (arcadeText) spriteKinds.set('SpriteKind.Text', nextKind++);
     const arcadeTilemaps = projectDependencies?.tilemaps === ARCADE_TILEMAPS_SPEC;
     const coverSpriteKind = arcadeTilemaps ? nextKind++ : null;
@@ -626,7 +668,15 @@ game_continue_after_tile_move(${resume});`));
             node.name.text === 'image' && name(node.expression) !== 'assets';
     }
     const usesColorCodedTilemap = projectDependencies?.['color-coded-tilemap'] === '*';
-    const usesMutableImageAssets = containsOperation(file, node => isSpriteImageMember(node) ||
+    const usesScalingExtension = projectDependencies?.['sprite-scaling'] === '*';
+    const scalesSprites = usesScalingExtension || containsOperation(file, node =>
+        ts.isPropertyAccessExpression(node) && (SCALE_PROPERTIES.has(node.name.text) ||
+            ['setScale', 'changeScale'].includes(node.name.text)));
+    const realSpriteMember = member => COORDINATES.has(member) || SCALE_PROPERTIES.has(member) ||
+        scalesSprites && ['width', 'height'].includes(member);
+    const usesLiveBackdrop = containsOperation(file, node =>
+        ts.isCallExpression(node) && name(node.expression) === 'scene.backgroundImage');
+    const usesMutableImageAssets = usesLiveBackdrop || containsOperation(file, node => isSpriteImageMember(node) ||
         usesColorCodedTilemap && ts.isCallExpression(node) && ['scene.setTileMap', 'scene.setTile'].includes(name(node.expression)));
     let projectAssets;
     const isProjectImage = node => node && ts.isTaggedTemplateExpression(node) &&
@@ -703,6 +753,7 @@ game_continue_after_tile_move(${resume});`));
             if (api === 'image.create') return IMAGE_REFERENCE;
             if (BUFFER_CONSTRUCTORS.has(api)) return BUFFER_REFERENCE;
             if (api === 'sprites.allOfKind' || indexedSpriteSetCall(operation)) return SPRITE_LIST;
+            if (api === 'scene.getTilesByType' && usesColorCodedTilemap && !functions.has(api)) return LEGACY_TILE_LIST;
             const member = operation.expression;
             if (ts.isPropertyAccessExpression(member) && member.name.text === 'blit') return 'boolean';
             if (ts.isPropertyAccessExpression(member) && ts.isIdentifier(member.expression) &&
@@ -864,7 +915,7 @@ game_continue_after_tile_move(${resume});`));
     };
     const imageCall = (image, runtime, slot, suffix = [], scope = globals) => {
         const backdrop = runtime === 'game_backdrop' || runtime === 'game_parallax';
-        const maxWidth = backdrop ? 160 : MAX_SPRITE_IMAGE;
+        const maxWidth = runtime === 'game_backdrop' && usesBackgroundScroll ? 512 : backdrop ? 160 : MAX_SPRITE_IMAGE;
         const maxHeight = runtime === 'game_parallax' ? 120 : maxWidth;
         const sourceArt = (usesMutableImageAssets || isEmptyImageTemplate(image)) && constantImage(image, scope);
         if (sourceArt || hasImageValue(image, scope) && !constantImage(image, scope)) {
@@ -1198,15 +1249,30 @@ game_continue_after_tile_move(${resume});`));
             `game_has_sprite_kind(${scene}, ${kind})`);
     }
 
+    function isLegacyTileSelection (node, scope) {
+        return usesColorCodedTilemap && ts.isCallExpression(node) &&
+            name(node.expression) === 'scene.getTilesByType' && !scope.has('scene') &&
+            !functions.has('scene.getTilesByType');
+    }
+
     function listExpression (node, scope) {
         if (ts.isParenthesizedExpression(node)) return listExpression(node.expression, scope);
+        if (ts.isArrayLiteralExpression(node) && node.elements.length &&
+            node.elements.every(item => item.kind === ts.SyntaxKind.TrueKeyword || item.kind === ts.SyntaxKind.FalseKeyword)) {
+            return listLiteral(node, scope, BOOLEAN_LIST);
+        }
         if (ts.isArrayLiteralExpression(node) && node.elements.length &&
             node.elements.every(item => hasImageValue(item, scope))) return listLiteral(node, scope, IMAGE_LIST);
         if (ts.isArrayLiteralExpression(node) && node.elements.length &&
             node.elements.every(item => bufferOperand(item, scope))) return listLiteral(node, scope, BUFFER_LIST);
         const binding = namespaceBinding(node, scope) ?? (ts.isIdentifier(node) && scope.get(node.text));
         if (binding && LIST_ELEMENTS.has(binding.type)) return {type: binding.type, code: binding.symbol};
-        const row = listItem(node, scope, NUMBER_LIST);
+        if (isLegacyTileSelection(node, scope)) {
+            const [color] = call(node, 1);
+            return {type: LEGACY_TILE_LIST,
+                code: `game_legacy_tiles_of_type(${integerExpression(color, scope)}, __FILE__, __LINE__)`};
+        }
+        const row = listItem(node, scope, null, true);
         if (row) return row;
         if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) &&
             node.expression.name.text === 'filter' && !node.expression.questionDotToken) {
@@ -1261,38 +1327,50 @@ game_continue_after_tile_move(${resume});`));
         return null;
     }
 
-    function listItem (node, scope, expectedType) {
+    function listItem (node, scope, expectedType, wantList = false) {
         const source = listItemSource(node, scope);
         if (!source) return null;
         const {list, target, index} = source;
-        const {type, field} = LIST_ELEMENTS.get(list.type);
-        if (expectedType && type !== expectedType) return null;
+        const {type, field, kind} = LIST_ELEMENTS.get(list.type);
+        if (wantList ? !LIST_ELEMENTS.has(type) : expectedType && type !== expectedType) return null;
         if (!index) {
             call(source.node, 0);
             const effect = source.random ? listPickRandom(list) :
                 `game_list_shift(${list.code}, false, __FILE__, __LINE__)`;
-            return {type, code: effect + '.' + field};
+            const code = effect + '.' + field;
+            return kind === 'BOOLEAN' ? {type, code: `(${code} == ARCADE_BOOLEAN_TRUE)`, booleanCell: code} : {type, code};
         }
         const code = sequence([target, index], [list, {type: 'number', code: integerExpression(index, scope)}],
             ([receiver, offset]) => type === IMAGE_REFERENCE ?
                 `game_list_image_at(${receiver}, ${offset}, __FILE__, __LINE__)` :
                 `game_list_get(${receiver}, ${offset}, __FILE__, __LINE__).${field}`);
-        return {type, code, numericListItem: type === 'number'};
+        if (kind === 'BOOLEAN') return {type, code: `(${code} == ARCADE_BOOLEAN_TRUE)`, booleanCell: code};
+        return {type, code, numericListItem: type === 'number', booleanRow: kind === 'BOOLEAN_ROWS'};
     }
 
-    const listValue = (node, scope, type) => ({
-        type, code: type === SPRITE_REFERENCE ? spriteArgument(node, scope) :
-            values.requireType(node, values.expression(node, scope, type), type)
-    });
+    function listValue (node, scope, type) {
+        if (type === SPRITE_REFERENCE) return {type, code: spriteArgument(node, scope)};
+        const empty = type === IMAGE_REFERENCE && values.emptyImage(node, scope);
+        return {type, code: empty || values.requireType(node, values.expression(node, scope, type), type)};
+    }
+    function listElementValue (node, scope, {type, kind}) {
+        if (kind !== 'BOOLEAN') return listValue(node, scope, type);
+        if (ts.isIdentifier(node) && node.text === 'undefined' && !scope.has('undefined') &&
+                !namespaceBinding(node, scope)) return {type: 'number', code: 'ARCADE_BOOLEAN_MISSING'};
+        const value = values.expression(node, scope, 'boolean');
+        return {type: 'number', code: value.booleanCell ??
+            `((${values.requireType(node, value, 'boolean')}) ? ARCADE_BOOLEAN_TRUE : ARCADE_BOOLEAN_FALSE)`};
+    }
     const packListValue = (field, code) => `(struct arcade_list_item){.${field} = ${code}}`;
 
     function listLiteral (node, scope, listType) {
-        const {type, field} = LIST_ELEMENTS.get(listType);
-        const entries = node.elements.map(item => listValue(item, scope, type));
-        const numeric = field === 'number';
-        const kind = field === 'list' ? 'ROWS' : field.toUpperCase();
+        const element = LIST_ELEMENTS.get(listType);
+        const {field} = element;
+        const entries = node.elements.map(item => listElementValue(item, scope, element));
+        const kind = element.kind ?? (field === 'list' ? 'ROWS' : field.toUpperCase());
         const code = sequence(node.elements, entries, items => {
-            const storage = numeric ? '(int32_t[]) {' + items.join(', ') + '}' :
+            const storage = kind === 'NUMBER' || kind === 'BOOLEAN' ?
+                `(${kind === 'NUMBER' ? 'int32_t' : 'uint8_t'}[]) {${items.join(', ')}}` :
                 '(struct arcade_list_item[]) {' + items.map(item => `{.${field} = ${item}}`).join(', ') + '}';
             return `game_create_list(ARCADE_LIST_${kind}, ${items.length}, ${items.length ? storage : 'NULL'}, __FILE__, __LINE__)`;
         });
@@ -1347,8 +1425,9 @@ game_continue_after_tile_move(${resume});`));
             refuse(operation, 'Assign an Arcade list element with =.');
         }
         const {list, target, index} = source;
-        const {type, field} = LIST_ELEMENTS.get(list.type);
-        const args = [list, {type: 'number', code: integerExpression(index, scope)}, listValue(operation.right, scope, type)];
+        const element = LIST_ELEMENTS.get(list.type);
+        const {field} = element;
+        const args = [list, {type: 'number', code: integerExpression(index, scope)}, listElementValue(operation.right, scope, element)];
         return sequence([target, index, operation.right], args, ([receiver, offset, value]) =>
             `game_list_set(${receiver}, ${offset}, ${packListValue(field, value)}, __FILE__, __LINE__)`) + ';';
     }
@@ -1488,14 +1567,14 @@ game_continue_after_tile_move(${resume});`));
         }
         if (method.name.text !== 'push') refuse(method, 'Use push or shift to update an Arcade list.');
         const [item] = call(form, 1);
-        const {type, field} = LIST_ELEMENTS.get(list.type);
-        return sequence([method.expression, item], [list, listValue(item, scope, type)], ([target, value]) =>
-            `game_list_push(${target}, ${packListValue(field, value)}, __FILE__, __LINE__)`) + ';';
+        const element = LIST_ELEMENTS.get(list.type);
+        return sequence([method.expression, item], [list, listElementValue(item, scope, element)], ([target, value]) =>
+            `game_list_push(${target}, ${packListValue(element.field, value)}, __FILE__, __LINE__)`) + ';';
     }
 
     function spriteIdentity (node, scope) {
         if (ts.isParenthesizedExpression(node)) return spriteIdentity(node.expression, scope);
-        if (!ts.isIdentifier(node) && !isPlayerSpriteLookup(node)) return null;
+        if (!ts.isIdentifier(node) && !ts.isElementAccessExpression(node) && !isPlayerSpriteLookup(node)) return null;
         const ref = managedSpriteRef(node, scope);
         if (ref) return ref;
         const slot = ts.isIdentifier(node) && !scope.has(node.text) ? spriteSlot(node.text) : undefined;
@@ -1538,6 +1617,17 @@ game_continue_after_tile_move(${resume});`));
         const status = callbackSprites.has(key) ? statusCallbackNames.has(key) : statusBindingNames.has(key);
         return slot === undefined ? null : {slot, member, key, status};
     };
+    const isLegacyTile = (form, scope) => {
+        if (ts.isParenthesizedExpression(form)) return isLegacyTile(form.expression, scope);
+        if (ts.isIdentifier(form)) return scope.get(form.text)?.type === LEGACY_TILE_LOCATION;
+        if (listItemSource(form, scope)?.list.type === LEGACY_TILE_LIST) return true;
+        if (!ts.isCallExpression(form)) return false;
+        return (usesColorCodedTilemap && name(form.expression) === 'scene.getTile' &&
+            !scope.has('scene') && !functions.has('scene.getTile')) ||
+            functions.get(procedureId(form))?.resultType === LEGACY_TILE_LOCATION;
+    };
+    const legacyTileValue = (form, scope) =>
+        values.requireType(form, values.expression(form, scope, LEGACY_TILE_LOCATION), LEGACY_TILE_LOCATION);
     const tileLocation = (form, scope) => values.requireType(form, values.expression(form, scope), TILE_LOCATION);
     const isLocation = (form, scope) => {
         if (ts.isParenthesizedExpression(form)) return isLocation(form.expression, scope);
@@ -1602,6 +1692,7 @@ game_continue_after_tile_move(${resume});`));
         if (ts.isCallExpression(node)) {
             const member = node.expression;
             return constantImage(node, scope) || name(member) === 'image.create' ||
+                (name(member) === 'scene.backgroundImage' && !scope.has('scene') && !functions.has('scene.backgroundImage')) ||
                 functions.get(procedureId(node))?.resultType === IMAGE_REFERENCE ||
                 ts.isPropertyAccessExpression(member) && member.name.text === 'clone' && hasImageValue(member.expression, scope) ||
                 actionAnimationMember(member, scope) !== undefined && member.name.text === 'getImage';
@@ -1664,9 +1755,9 @@ game_continue_after_tile_move(${resume});`));
         if (ts.isIdentifier(node)) return scope.get(node.text)?.type === 'real';
         if (values.isUpdate(node)) return ts.isIdentifier(node.operand) && scope.get(node.operand.text)?.type === 'real';
         if (ts.isPropertyAccessExpression(node)) {
-            return isMathPi(node, scope) || preciseTileAxis(node, scope) || COORDINATES.has(spriteMember(node, scope)?.member);
+            return isMathPi(node, scope) || preciseTileAxis(node, scope) || realSpriteMember(spriteMember(node, scope)?.member);
         }
-        if (motionMath(node, scope) || realProcedureCall(node, scope)) return true;
+        if (motionMath(node, scope) || realProcedureCall(node, scope) || isScrollOffsetCall(node, scope)) return true;
         if (ts.isConditionalExpression(node)) {
             return coordinateOperand(node.whenTrue, scope) || coordinateOperand(node.whenFalse, scope);
         }
@@ -1699,11 +1790,12 @@ game_continue_after_tile_move(${resume});`));
     }
 
     function readsMotionValue (node, scope) {
+        if (isScrollOffsetCall(node, scope)) return true;
         if (ts.isParenthesizedExpression(node)) return readsMotionValue(node.expression, scope);
         if (ts.isIdentifier(node)) return scope.get(node.text)?.type === 'real';
         if (values.isUpdate(node)) return ts.isIdentifier(node.operand) && scope.get(node.operand.text)?.type === 'real';
         if (ts.isPropertyAccessExpression(node)) {
-            return isMathPi(node, scope) || preciseTileAxis(node, scope) || COORDINATES.has(spriteMember(node, scope)?.member);
+            return isMathPi(node, scope) || preciseTileAxis(node, scope) || realSpriteMember(spriteMember(node, scope)?.member);
         }
         if (ts.isPrefixUnaryExpression(node) && node.operator === ts.SyntaxKind.MinusToken) {
             return readsMotionValue(node.operand, scope);
@@ -1720,6 +1812,7 @@ game_continue_after_tile_move(${resume});`));
     }
 
     function coordinateExpression (node, scope) {
+        if (isScrollOffsetCall(node, scope)) return scrollOffset(node, scope);
         if (!coordinateOperand(node, scope)) return `(double)(${integerExpression(node, scope)})`;
         if (ts.isIdentifier(node) || values.isUpdate(node) || realProcedureCall(node, scope)) {
             return values.requireType(node, values.expression(node, scope), 'real');
@@ -1748,6 +1841,8 @@ game_continue_after_tile_move(${resume});`));
                 return `game_tile_location_axis(${tileLocation(node.expression, scope)}, ${node.name.text === 'column'}, __FILE__, __LINE__)`;
             }
             const {slot, member} = spriteMember(node, scope);
+            if (SCALE_PROPERTIES.has(member)) return `game_sprite_scale(${slot}, ${SCALE_PROPERTIES.get(member)})`;
+            if (member === 'width' || member === 'height') return `game_sprite_scaled_size(${slot}, ${member === 'width'})`;
             return `game_sprite_coordinate(${slot}, ARCADE_COORD_${member.toUpperCase()})`;
         }
         const operator = name(node.operatorToken);
@@ -1905,6 +2000,12 @@ game_continue_after_tile_move(${resume});`));
                 }
                 if (!['x', 'y'].includes(form.name.text)) refuse(form, `Use column or row, or x or y to read the ${contact.kind} location.`);
             }
+            if (!form.questionDotToken && isLegacyTile(form.expression, scope)) {
+                const field = ['x', 'y', 'tileSet'].indexOf(form.name.text);
+                if (field < 0) refuse(form, 'Read x, y or tileSet from a color-coded Arcade tile.');
+                return {type: 'number', code:
+                    `game_legacy_tile_field(${legacyTileValue(form.expression, scope)}, ${field}, __FILE__, __LINE__)`};
+            }
             if (!form.questionDotToken && isLocation(form.expression, scope)) {
                 const field = form.name.text;
                 if (!['column', 'row', 'x', 'y'].includes(field)) refuse(form, 'Use column or row, or x or y to read an Arcade tile location.');
@@ -1965,6 +2066,9 @@ game_continue_after_tile_move(${resume});`));
             if (target && /^[af][xy]$/.test(target.member)) {
                 return {type: 'number', code: `game_sprite_motion_rate(${target.slot}, ${target.member.endsWith('x')}, ${target.member.startsWith('f')})`};
             }
+            if (SCALE_PROPERTIES.has(target?.member) || scalesSprites && ['width', 'height'].includes(target?.member)) {
+                return {type: 'real', code: coordinateExpression(form, scope)};
+            }
             if (target?.member === 'width' || target?.member === 'height') {
                 return {type: 'number', code: `game_sprite_size(${target.slot}, ${target.member === 'width'})`};
             }
@@ -1983,7 +2087,16 @@ game_continue_after_tile_move(${resume});`));
                 return listIndexOf(form, list, scope);
             }
         }
-        if (motionMath(form, scope)) return {type: 'real', code: coordinateExpression(form, scope)};
+        if (motionMath(form, scope) || isScrollOffsetCall(form, scope)) return {type: 'real', code: coordinateExpression(form, scope)};
+        if (api === 'scroller._backgroundLayer' && usesBackgroundScroll && !scope.has('scroller') && !functions.has(api)) {
+            const [layer] = call(form, 1);
+            return {type: 'number', code: scrollLayer(layer, scope)};
+        }
+        if (usesColorCodedTilemap && api === 'scene.getTile' && !scope.has('scene') && !functions.has(api)) {
+            const nodes = call(form, 2);
+            return {type: LEGACY_TILE_LOCATION, code: orderedIntegers(nodes, scope,
+                args => `game_legacy_tile_at(${args.join(', ')}, __FILE__, __LINE__)`)};
+        }
         const bufferNamespace = BUFFER_CONSTRUCTORS.has(api) && name(member.expression);
         if (bufferNamespace && !functions.has(api) && !scope.has(bufferNamespace) && !sprites.has(bufferNamespace) &&
             !callbackSprites.has(bufferNamespace) && !namespaceBinding(member.expression, scope)) {
@@ -2156,6 +2269,10 @@ game_continue_after_tile_move(${resume});`));
             call(form, 0);
             return {type: 'number', code: `game_screen_dimension(${api === 'scene.screenWidth'})`};
         }
+        if (api === 'scene.backgroundImage' && !scope.has('scene') && !functions.has(api)) {
+            call(form, 0);
+            return {type: IMAGE_REFERENCE, code: 'game_background_image(__FILE__, __LINE__)'};
+        }
         if (api === 'scene.backgroundColor') {
             call(form, 0);
             return {type: 'number', code: 'game_background_color()'};
@@ -2240,6 +2357,15 @@ game_continue_after_tile_move(${resume});`));
         const target = spriteMember(operation.left, scope);
         if (!target) return null;
         const operator = operation.operatorToken.kind;
+        if (SCALE_PROPERTIES.has(target.member)) {
+            if (target.status || !ASSIGN_MODE.has(operator) || contact) {
+                refuse(operation, 'Set an Arcade sprite scale with =, += or -= outside tile and wall callbacks.');
+            }
+            const mode = operator === ts.SyntaxKind.EqualsToken ? 'ARCADE_SCALE_TO' : 'ARCADE_SCALE_BY';
+            const amount = coordinateExpression(operation.right, scope);
+            const factor = operator === ts.SyntaxKind.MinusEqualsToken ? `-(${amount})` : amount;
+            return `game_write_sprite_scale(${target.slot}, ${mode}, ${factor}, ${SCALE_PROPERTIES.get(target.member)}, 0, false, __FILE__, __LINE__);`;
+        }
         if (target.status && ['value', 'max'].includes(target.member)) {
             if (!ASSIGN_MODE.has(operator)) refuse(operation, 'Assign or increment a status bar value with =, += or -=.');
             return `game_write_status(${target.slot}, ${target.member === 'max'}, ${integerExpression(operation.right, scope)}, ${ASSIGN_MODE.get(operator)});`;
@@ -2488,6 +2614,83 @@ game_continue_after_tile_move(${resume});`));
     }
 
 
+    function isScrollOffsetCall (node, scope) {
+        if (!usesBackgroundScroll || !ts.isCallExpression(node) || scope.has('scroller')) return false;
+        const api = name(node.expression);
+        return SCROLL_OFFSETS.has(api) && !functions.has(api);
+    }
+
+    function scrollLayer (node, scope) {
+        if (!node) return '0';
+        const enumLayer = /^scroller\.BackgroundLayer\.Layer([0-4])$/.exec(name(node));
+        return enumLayer ? enumLayer[1] : integerExpression(node, scope);
+    }
+
+    function scrollOffset (form, scope) {
+        const [layer] = call(form, Math.min(1, form.arguments.length));
+        return `game_scroll_offset(${scrollLayer(layer, scope)}, ${SCROLL_OFFSETS.get(name(form.expression))}, __FILE__, __LINE__)`;
+    }
+
+    function scrollCall (form, scope, api) {
+        if (!usesBackgroundScroll) refuse(form, 'Enable the pinned Arcade Background Scroll v0.1.2 extension.');
+        const parameters = SCROLL_PARAMETERS.get(api);
+        if (parameters) {
+            const [operation, minimum, fallback] = parameters;
+            const args = call(form, Math.max(minimum, Math.min(3, form.arguments.length)));
+            const [x, y, layer] = args;
+            const operands = [
+                ...[x, y].map(node => ({type: 'real', code: node ? coordinateExpression(node, scope) : String(fallback)})),
+                {type: 'number', code: scrollLayer(layer, scope)}
+            ];
+            return sequence([x, y, layer], operands, values =>
+                `game_scroll_parameters(${operation}, ${values.join(', ')}, __FILE__, __LINE__)`) + ';';
+        }
+        if (api === 'scroller.scrollBackgroundWithCamera') {
+            const [mode, layer] = call(form, Math.max(1, Math.min(2, form.arguments.length)));
+            const direction = SCROLL_DIRECTIONS.get(name(mode));
+            if (!direction) refuse(mode, 'Use an Arcade Background Scroll CameraScrollMode.');
+            return `game_scroll_direction(${direction}, ${scrollLayer(layer, scope)}, __FILE__, __LINE__);`;
+        }
+        if (api === 'scroller.setLayerImage' || api === 'scroller.setLayerZIndex') {
+            const [layer, value] = call(form, 2);
+            const image = api === 'scroller.setLayerImage';
+            const operand = image ? {type: IMAGE_REFERENCE, code: value.kind === ts.SyntaxKind.NullKeyword ?
+                'NULL' : checkedImage(value, scope)} : {type: 'number', code: integerExpression(value, scope)};
+            const method = image ? 'game_scroll_layer_image' : 'game_scroll_layer_z';
+            return sequence([layer, value], [{type: 'number', code: scrollLayer(layer, scope)}, operand], values =>
+                `${method}(${values.join(', ')}, __FILE__, __LINE__)`) + ';';
+        }
+        return null;
+    }
+
+    function scaleCall (form, scope, target, api) {
+        if (contact || target?.status) refuse(form, 'Scale an Arcade sprite outside tile and wall callbacks.');
+        const extension = !target;
+        const [operation, divisor] = extension ? SCALE_CALLS.get(api) :
+            [target.member === 'setScale' ? 'ARCADE_SCALE_TO' : 'ARCADE_SCALE_BY', 1];
+        const pixels = operation.endsWith('_PIXELS');
+        const args = call(form, form.arguments.length);
+        const [sprite, value, direction, anchor, proportional] = extension ?
+            args : [null, args[0], null, args[1], null];
+        if (!value || args.length > (extension ? (pixels ? 5 : 4) : 2)) {
+            refuse(form, 'Use an Arcade scale value with its supported optional direction, anchor, and proportion arguments.');
+        }
+        const axes = direction ? SCALE_AXES.get(name(direction)) : pixels ? 2 : 3;
+        const pivot = anchor ? SCALE_ANCHORS.get(name(anchor)) : 0;
+        if (axes === undefined) refuse(direction, 'Use an Arcade ScaleDirection value.');
+        if (pivot === undefined) refuse(anchor, 'Use an Arcade ScaleAnchor value.');
+        const slot = target?.slot ?? namedSprite(sprite, 'Scale a named Arcade Sprite.', false, scope);
+        const amount = coordinateExpression(value, scope);
+        const operands = [
+            {type: 'number', code: slot},
+            {type: 'real', code: `(${amount}) / ${divisor}.0`},
+            {type: 'boolean', code: proportional ? booleanCondition(proportional, scope) : String(pixels && axes === 3)}
+        ];
+        return sequence([sprite ?? form.expression.expression, value, proportional], operands,
+            ([actor, factor, preserve]) =>
+                `game_write_sprite_scale(${actor}, ${operation}, ${factor}, ${axes}, ${pivot}, ${preserve}, __FILE__, __LINE__)`) + ';';
+    }
+
     function timeoutCall (form, scope) {
         const [callback, delay] = call(form, 2);
         if (!syncCallback(callback)) refuse(callback, 'Use a parameterless Arcade timeout callback block.');
@@ -2594,6 +2797,10 @@ game_continue_after_tile_move(${resume});`));
                 `${method}(${[...ordered, ...options].join(', ')}, __FILE__, __LINE__)`) + ';';
         }
         const api = name(form.expression);
+        if (api.startsWith('scroller.') && !scope.has('scroller') && !functions.has(api)) {
+            const scroll = scrollCall(form, scope, api);
+            if (scroll) return scroll;
+        }
         if ((api === 'game.onPaint' || api === 'game.onShade') && !scope.has('game') && !functions.has(api)) {
             const [callback] = call(form, 1);
             if (form.parent.parent !== file || !syncCallback(callback)) {
@@ -2702,15 +2909,19 @@ game_continue_after_tile_move(${resume});`));
             }
             return `game_set_dialog_art(${frame}, ${imageRowsReference(rows)});`;
         }
-        if (api === 'scene.place' && !scope.has('scene') && !functions.has(api)) {
-            const [location, sprite] = call(form, 2);
-            const binding = ts.isIdentifier(location) && scope.get(location.text);
-            if (!binding || binding.type !== LEGACY_TILE_LOCATION) {
-                refuse(location, 'Place a sprite on a tile from a color-coded tile selection loop.');
-            }
-            const slot = sprite.kind === ts.SyntaxKind.NullKeyword ? -1 :
+        const scenePlace = api === 'scene.place' && !scope.has('scene') && !functions.has(api);
+        const tilePlace = ts.isPropertyAccessExpression(member) && member.name.text === 'place' &&
+            isLegacyTile(member.expression, scope);
+        if (scenePlace || tilePlace) {
+            if (member.questionDotToken) refuse(form, 'Use an explicit null check before placing on an Arcade tile.');
+            const args = call(form, scenePlace ? 2 : 1);
+            const [location, sprite] = scenePlace ? args : [member.expression, args[0]];
+            const slot = sprite.kind === ts.SyntaxKind.NullKeyword ? '-1' :
                 namedSprite(sprite, 'Expected a sprite or null for a color-coded tile placement.', true, scope);
-            return `game_place_on_legacy_tile(${wallMotionSlot(slot, form)}, ${binding.symbol}, __FILE__, __LINE__);`;
+            const operands = [{type: LEGACY_TILE_LOCATION, code: legacyTileValue(location, scope)},
+                {type: 'number', code: wallMotionSlot(slot, form)}];
+            return sequence([location, sprite], operands, ([tile, actor]) =>
+                `game_place_on_legacy_tile(${actor}, ${tile}, ${scenePlace}, __FILE__, __LINE__)`) + ';';
         }
         if (['scene.setTileMap', 'scene.setTile', 'scene.placeOnRandomTile'].includes(api) &&
                 !scope.has('scene') && !functions.has(api)) {
@@ -2981,6 +3192,10 @@ game_continue_after_tile_move(${resume});`));
         }
         if (api === 'scene.setBackgroundImage') {
             const [image] = call(form, 1);
+            if (usesLiveBackdrop && !scope.has('scene') && !functions.has(api)) {
+                const value = values.requireType(image, values.expression(image, scope, IMAGE_REFERENCE), IMAGE_REFERENCE);
+                return `game_bind_backdrop(${value}, __FILE__, __LINE__);`;
+            }
             return values.emptyImage(image, scope) ? 'game_backdrop(0, 0, 0);' :
                 imageCall(image, 'game_backdrop', undefined, [], scope);
         }
@@ -3002,6 +3217,11 @@ game_continue_after_tile_move(${resume});`));
         }
         if (api === 'scene.addBackgroundLayer') refuse(form, 'Register parallax background layers at startup.');
         const target = spriteMember(form.expression, scope);
+        if (SCALE_CALLS.has(api) && !scope.has('scaling') && !functions.has(api)) {
+            if (!usesScalingExtension) refuse(form, 'Enable the bundled sprite-scaling extension.');
+            return scaleCall(form, scope, null, api);
+        }
+        if (target && ['setScale', 'changeScale'].includes(target.member)) return scaleCall(form, scope, target, api);
         if (target && TEXT_SPRITE_METHODS.has(target.member)) return textSpriteCall(form, target, scope);
         if (target?.status) {
             const statusOperation = statusCall(form, target, scope);
@@ -3566,11 +3786,18 @@ game_continue_after_tile_move(${resume});`));
         return procedure.parameterTypes ??= procedure.definition.parameters.map(node => {
             const enumName = procedure.namespace && node.type && procedure.namespace + '.' + name(node.type);
             const type = values.parameterType(node, enumName);
+            if (node.questionToken) {
+                if (node.initializer || ![IMAGE_REFERENCE, 'boolean'].includes(type)) {
+                    refuse(node, 'Use an Image or Boolean for an optional Arcade parameter.');
+                }
+                return type === 'boolean' ? OPTIONAL_BOOLEAN : type;
+            }
             if (node.initializer) {
                 const value = node.initializer;
                 const literal = (type === 'number' && ts.isNumericLiteral(value)) ||
-                    (type === 'boolean' && [ts.SyntaxKind.TrueKeyword, ts.SyntaxKind.FalseKeyword].includes(value.kind));
-                if (!literal) refuse(value, 'Use a number or boolean literal for an Arcade parameter default.');
+                    (type === 'boolean' && [ts.SyntaxKind.TrueKeyword, ts.SyntaxKind.FalseKeyword].includes(value.kind)) ||
+                    (type === IMAGE_REFERENCE && value.kind === ts.SyntaxKind.NullKeyword);
+                if (!literal) refuse(value, 'Use a number or boolean literal or a null Image for an Arcade parameter default.');
             }
             return type === 'number' && motionValues.has(node) ? 'real' : type;
         });
@@ -3586,7 +3813,7 @@ game_continue_after_tile_move(${resume});`));
         }
         const types = procedureParameterTypes(procedure);
         const parameters = procedure.definition.parameters;
-        const required = parameters.findLastIndex(parameter => !parameter.initializer) + 1;
+        const required = parameters.findLastIndex(parameter => !parameter.initializer && !parameter.questionToken) + 1;
         let nodes;
         if (required === types.length) {
             nodes = call(form, types.length);
@@ -3595,17 +3822,31 @@ game_continue_after_tile_move(${resume});`));
                 form.arguments.length > types.length) {
                 refuse(form, `Expected an Arcade call with ${required} to ${types.length} arguments.`);
             }
-            nodes = parameters.map((parameter, index) => form.arguments[index] ?? parameter.initializer);
+            nodes = parameters.map((parameter, index) => form.arguments[index]);
         }
         const args = nodes.map((node, index) => {
             const type = types[index];
-            const lower = () => procedureArgument(node, type, scope);
+            const parameter = parameters[index];
+            const lower = () => {
+                // Pinned PXT substitutes defaults for omitted arguments. An
+                // authored undefined reaches the callee without substitution.
+                if (!node && parameter.initializer) return procedureArgument(parameter.initializer, type, globals);
+                if (parameter.questionToken && (!node || values.undefinedValue(node, scope))) {
+                    return {type, code: type === IMAGE_REFERENCE ? 'NULL' : 'ARCADE_BOOLEAN_MISSING'};
+                }
+                return procedureArgument(node, type, scope);
+            };
             return prepare ? prepare(node, type, lower, index) : lower();
         });
         return {nodes, args};
     }
 
     function procedureArgument (node, type, scope) {
+        if (type === OPTIONAL_BOOLEAN) {
+            const value = values.expression(node, scope, 'boolean');
+            return {type, code: value.booleanCell ??
+                `(${values.requireType(node, value, 'boolean')} ? ARCADE_BOOLEAN_TRUE : ARCADE_BOOLEAN_FALSE)`};
+        }
         if (type === SPRITE_REFERENCE) return {type, code: spriteArgument(node, scope)};
         if (values.handlerArity(type)) return {type, code: handlerValue(node, type, scope)};
         if (type === BACKGROUND_WORKER) return {type, code: workerValue(node, scope)};
@@ -3947,7 +4188,7 @@ game_continue_after_tile_move(${resume});`));
         if (!ts.isCallExpression(node)) return false;
         const api = name(node.expression);
         return api === 'tiles.placeOnTile' || api === 'tiles.placeOnRandomTile' || api === 'scene.placeOnRandomTile' || api === 'scene.place' ||
-            (ts.isPropertyAccessExpression(node.expression) && node.expression.name.text === 'setPosition');
+            (ts.isPropertyAccessExpression(node.expression) && ['setPosition', 'place'].includes(node.expression.name.text));
     }
 
     function maySuspendOnMotion (node) {
@@ -3963,6 +4204,7 @@ game_continue_after_tile_move(${resume});`));
     }
 
     function promptCall (node) {
+        if (!node) return null;
         while (ts.isParenthesizedExpression(node)) node = node.expression;
         return isEntryPrompt(node) ? node : null;
     }
@@ -4316,16 +4558,20 @@ game_continue_after_tile_move(${resume});`));
         return update.slice(0, -1);
     }
 
+    function loopBodyStatements (block, scope, callback, fiber) {
+        return ts.isBlock(block) ? statements(block, scope, callback, false, true, fiber) :
+            [braced(block, scope, callback, true, fiber)];
+    }
+
     function lowerLoop (statement, parentScope, callback, fiber, region) {
         const scope = new Map(parentScope);
         const block = statement.statement;
-        if (!ts.isBlock(block)) refuse(block, 'Use braces for Arcade loop bodies.');
         if (ts.isForOfStatement(statement)) {
-            const list = listExpression(statement.expression, scope);
+            const list = isLegacyTileSelection(statement.expression, scope) ? null : listExpression(statement.expression, scope);
             return list ? listForOf(statement, list, scope, callback, fiber, region) :
                 tileForOf(statement, scope, callback, fiber, region);
         }
-        const effects = () => [located(statement, loopStep), ...statements(block, new Map(scope), callback, false, true, fiber)];
+        const effects = () => [located(statement, loopStep), ...loopBodyStatements(block, scope, callback, fiber)];
         const withStorage = loop => {
             const storage = intervalStorage(region);
             const discard = fiber ? resetInterval(region) : [];
@@ -4361,6 +4607,7 @@ ${located(statement.expression, `while (${test});`)}`);
             refuse(statement, 'Use for…of with a declared value and an Arcade list.');
         }
         const {type, field, annotation} = LIST_ELEMENTS.get(list.type);
+        if (list.type === BOOLEAN_LIST) refuse(statement, 'Use indices for a sparse Arcade Boolean list.');
         const item = values.iteratorBinding(initializer, scope, type, annotation, true);
         const sequenceId = spriteLocalCount++;
         const source = {type: list.type, symbol: 'arcade_list_' + sequenceId};
@@ -4370,7 +4617,7 @@ ${located(statement.expression, `while (${test});`)}`);
         if (fiber) for (const binding of bindings) persistFiberValue(fiber, binding);
         const load = `${item.symbol} = game_list_get(${source.symbol}, ${index.symbol}, __FILE__, __LINE__).${field}; (void)${item.symbol};`;
         const loop = loopIteration(region, [
-            located(statement, loopStep), load, ...statements(block, scope, callback, false, true, fiber)
+            located(statement, loopStep), load, ...loopBodyStatements(block, scope, callback, fiber)
         ]);
         return located(statement, body([
             ...locals,
@@ -4384,8 +4631,7 @@ ${located(statement.expression, `while (${test});`)}`);
     function tileForOf (statement, scope, callback, fiber, region) {
         const {initializer, expression: source, statement: block} = statement;
         const api = ts.isCallExpression(source) && name(source.expression);
-        const legacy = usesColorCodedTilemap && api === 'scene.getTilesByType' &&
-            !scope.has('scene') && !functions.has(api);
+        const legacy = isLegacyTileSelection(source, scope);
         if (statement.awaitModifier || !ts.isVariableDeclarationList(initializer) ||
             (!legacy && api !== 'tiles.getTilesByType')) {
             refuse(statement, 'Use for…of with tiles.getTilesByType and a declared location.');
@@ -4405,13 +4651,13 @@ ${located(statement.expression, `while (${test});`)}`);
         }
         const loop = loopIteration(region, [
             located(statement, loopStep),
-            ...statements(block, scope, callback, false, true, fiber)
+            ...loopBodyStatements(block, scope, callback, fiber)
         ]);
         return located(statement, body([
             ...locals,
             ...intervalStorage(region),
-            `${selector}(&${selection.symbol}, ${selectionArgument});`,
-            `while ((${location.symbol} = game_next_selected_tile(&${selection.symbol})).valid) ${loop}`,
+            `${selector}(&${selection.symbol}, ${selectionArgument}${legacy ? ', __FILE__, __LINE__' : ''});`,
+            `while ((${location.symbol} = game_next_selected_${legacy ? 'legacy_' : ''}tile(&${selection.symbol})).${legacy ? 'origin' : 'valid'}) ${loop}`,
             ...(fiber ? resetInterval(region) : [])
         ]));
     }
@@ -4842,7 +5088,8 @@ arcade_resume_${step}:;`);
                 if (number === undefined) refuse(term, 'Use a signed integer literal or numeric enum member as an Arcade case.');
                 label = 'case ' + (number === -2147483648 ? 'INT32_MIN' : number);
             }
-            if (labels.has(label)) refuse(clause, 'Use unique Arcade switch cases and at most one default.');
+            const duplicate = labels.has(label);
+            if (duplicate && label === 'default') refuse(clause, 'Use at most one Arcade switch default.');
             labels.add(label);
             const declaration = clause.statements.find(ts.isVariableStatement);
             if (declaration) refuse(declaration, 'Place an Arcade switch case declaration inside braces.');
@@ -4855,7 +5102,9 @@ arcade_resume_${step}:;`);
             if (index + 1 < list.length && (statementListFlow(clause.statements) & flowNext)) {
                 effects.push(`goto ${clauseLabel(index + 1)};`);
             }
-            return located(clause, `${label}: ${body(effects)}`);
+            // The first equivalent case wins dispatch. Later bodies still
+            // execute if the previous clause falls through to them.
+            return located(clause, (duplicate ? '' : label + ': ') + body(effects));
         });
         if (guardedEnumSwitches.has(statement)) clauses.push('default: arcade_invalid_enum_case(__FILE__, __LINE__);');
         return located(statement, `switch (${discriminant}) ${body(clauses)}`);

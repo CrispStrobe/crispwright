@@ -55,7 +55,7 @@ static inline void arcade_end_number_handler(void) {
 }
 
 /* A zero-initialized image reference has MakeCode's undefined value. */
-static const struct arcade_image arcade_null_image = {0};
+extern const struct arcade_image arcade_null_image;
 
 static inline bool arcade_image_present(const struct arcade_image *image) {
     return image && image != &arcade_null_image;

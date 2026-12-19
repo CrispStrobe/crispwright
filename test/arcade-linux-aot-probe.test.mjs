@@ -208,7 +208,7 @@ test('Arcade text parameters and trailing literal defaults retain their types an
     assert.throws(() => lowerArcadeProbe(source.replace('show("hi")', 'show(1)')),
         /Expected an Arcade text value/);
     assert.throws(() => lowerArcadeProbe(source.replace('= 3', '= 1 + 2')),
-        /Use a number or boolean literal for an Arcade parameter default/);
+        /Use a number or boolean literal or a null Image for an Arcade parameter default/);
 });
 
 test('namespaced Arcade procedures use lexical helpers, typed Sprite references and exported enum members', () => {
@@ -743,7 +743,7 @@ for (const [label, replacement] of [
 
 for (const [label, before, after, diagnostic] of [
     ['an image-only destruction effect', 'front.destroy()', 'front.destroy(effects.dissolve, 300)', /admitted MakeCode particle effect/],
-    ['an undeclared operation', 'front.x += 3', 'front.setScale(2)', /outside the value subset/],
+    ['an undeclared operation', 'front.x += 3', 'front.setRotation(2)', /outside the value subset/],
     ['an alias', 'front.setPosition(30, 60)\n})', 'let alias = front\n})', /outside this scope/]
 ]) {
     test(`the sprite profile refuses ${label} at an authored position`, () => {
@@ -3309,7 +3309,7 @@ test('Arcade numeric switches support grouped cases, enum results and clause-loc
     assert.match(c, /switch \([^)]+\) \{[\s\S]*case -2:[\s\S]*case 0:[\s\S]*default:[\s\S]*case 4:/);
 });
 
-test('Arcade switch flow rejects missing paths and duplicate or dynamic labels', () => {
+test('Arcade switch flow rejects missing paths or dynamic labels and keeps the first duplicate case', () => {
     const result = clauses => `function classify(value: number): number {
         switch (value) { ${clauses} }
     }
@@ -3317,8 +3317,9 @@ test('Arcade switch flow rejects missing paths and duplicate or dynamic labels',
     assert.throws(() => lowerArcadeProbe(result('case 0: return 1')), /Return a result on every Arcade procedure path/);
     assert.throws(() => lowerArcadeProbe(result('case 0: break; return 1; default: return 2')),
         /Return a result on every Arcade procedure path/);
-    assert.throws(() => lowerArcadeProbe(result('case 0: return 1; case -0: return 2; default: return 3')),
-        /unique Arcade switch cases/);
+    const duplicate = lowerArcadeProbe(result('case 0: return 1; case -0: return 2; default: return 3'));
+    assert.equal((duplicate.match(/case 0:/g) || []).length, 1);
+    assert.ok(duplicate.indexOf('return 1;') < duplicate.indexOf('return 2;'));
     assert.throws(() => lowerArcadeProbe(result('case value: return 1; default: return 2')),
         /numeric enum member as an Arcade case/);
     assert.throws(() => lowerArcadeProbe('switch (1) { case 1: continue; }'), /continue inside an Arcade loop/);
