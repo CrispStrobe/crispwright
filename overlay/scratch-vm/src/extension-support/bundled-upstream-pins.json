@@ -150,7 +150,7 @@
             "sha256": "a107856471377412ff56c35064a4ce0074e3e7af7ce826560225847df315e3df",
             "bytes": 15234,
             "repo": "CrispStrobe/cw-board",
-            "commit": "676b25dd89efa013881829938d15ff58985a5fcf"
+            "commit": "b3e65ddac7f81bf0cade5933cea1e40e14cadad1"
         },
         "machine": {
             "path": "extensions/CrispStrobe/machine.js",

@@ -149,7 +149,10 @@ describe('an example that declares a ROM loads it', () => {
         ['eater6502-blink', 'w65c02', 'eater6502'],
         ['eater6502-bench', 'w65c02', 'eater6502'],
         ['aurora65-workstation', 'w65c02', 'eater6502'],
-        ['z80-pd-bench', 'z80', 'z80']
+        ['z80-pd-bench', 'z80', 'z80'],
+        ['m6809-trainer', 'm6809', 'm6809'],
+        ['i8085-trainer', 'i8085', 'i8085'],
+        ['cdp1802-elf', 'cdp1802', 'cdp1802']
     ]) {
         test(`${id} stages its firmware on the loaded circuit and waits for Run`, async () => {
             const args = {ex: {id, files: {rom: `${id}/rom.bin`}}, parts: [{kind: cpu}],

@@ -1474,7 +1474,10 @@ class CircuitTab extends React.Component {
             // right/solo render only DebugPanel at that boundary.
             if (typeof ui.setExtractors === 'function') {
                 ui.setExtractors({extract6502Machine, extractZ80Machine, extract8086Machine,
-                    extractCp1Machine: engine.extractCp1Machine});
+                    extractCp1Machine: engine.extractCp1Machine,
+                    extractI8085Machine: engine.extractI8085Machine,
+                    extractCdp1802Machine: engine.extractCdp1802Machine,
+                    extractM6809Machine: engine.extractM6809Machine});
             }
             // Kept so _applyToLiveCircuit can parse a restored bench without a
             // second import. Nothing else in this file needs the model class.
@@ -1507,7 +1510,9 @@ class CircuitTab extends React.Component {
             setEngine({BoardImpl: engine.BoardImpl, inferNetlist: engine.inferNetlist, checkWiring: engine.checkWiring,
                 extractCp1Machine: engine.extractCp1Machine,
                 hasDevice: engine.hasDevice, getDevice: getCircuitDevice, extract6502Machine, extractZ80Machine,
-                extract8086Machine,
+                extract8086Machine, extractI8085Machine: engine.extractI8085Machine,
+                extractCdp1802Machine: engine.extractCdp1802Machine,
+                extractM6809Machine: engine.extractM6809Machine,
                 // The sweep instrument (SweepPanel): Kennlinien + Bode run
                 // these on an offline board copy. Same contract as the
                 // extractors above — if they are absent, the panel refuses
@@ -2412,6 +2417,7 @@ class CircuitTab extends React.Component {
         }
         if (media.kind === 'eater6502') media.wired6502Board = board;
         if (media.kind === 'i8086') media.wired8086Board = board;
+        if (['i8085', 'cdp1802', 'm6809'].includes(media.kind)) media.machineConfig = result.config;
         if (!media.bootCompletion) {
             // The gallery opens the circuit immediately, but the debugger
             // attaches its ROM asynchronously and can still fail.
@@ -2941,9 +2947,13 @@ class CircuitTab extends React.Component {
             admitted = true;
             const circuitFirmware = opts?.circuitFirmware;
             const prepareWiredSource = opts?.prepareWiredSource;
-            const cpu = data.parts.find(part => /^(w65c02|z80|i?808[68])$/.test(part.kind));
+            const cpu = data.parts.find(part => /^(w65c02|z80|i?808[568]|cdp1802|m6809)$/.test(part.kind));
             const exampleMachine = cpu && (cpu.kind === 'w65c02' ? 'eater6502' :
-                cpu.kind === 'z80' ? 'z80' : 'i8086');
+                cpu.kind === 'z80' ? 'z80' :
+                /^i?808[68]$/.test(cpu.kind) ? 'i8086' :
+                cpu.kind === 'i8085' ? 'i8085' :
+                cpu.kind === 'cdp1802' ? 'cdp1802' :
+                cpu.kind === 'm6809' ? 'm6809' : null);
             const stm32Kind = {stm32f030: 'stm32f0', stm32g030: 'stm32g0'}[ex.authored];
             const picoImage = ex.authored === 'pico' && ex.files?.rom?.endsWith('.uf2');
             const pico2Image = ex.authored === 'pico2' && ex.firmwareChip === 'rp2350' && ex.files?.rom?.endsWith('.elf');
