@@ -22,7 +22,8 @@ export function packageNotices({rootDir = ROOT, pinsFile = path.join(rootDir, 'v
         const sha = pins[name];
         if (!/^[0-9a-f]{40}$/.test(sha || '')) throw new Error(`vendor-pins.json ${name}: expected full commit SHA`);
         const dir = path.join(installedRoot, name);
-        if (JSON.parse(readFileSync(path.join(dir, 'package.json'), 'utf8')).name !== name) throw new Error(`${name}: installed package name mismatch`);
+        const installedName = JSON.parse(readFileSync(path.join(dir, 'package.json'), 'utf8')).name;
+        if (installedName !== name && installedName !== repo) throw new Error(`${name}: installed package name mismatch`);
         const bytes = readFileSync(path.join(dir, 'LICENSE'));
         if (!heading.test(bytes.toString('utf8'))) throw new Error(`${name}: LICENSE does not identify expected ${license}`);
         const filename = `${name}.${license}.txt`;

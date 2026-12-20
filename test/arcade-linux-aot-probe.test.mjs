@@ -208,7 +208,7 @@ test('Arcade text parameters and trailing literal defaults retain their types an
     assert.throws(() => lowerArcadeProbe(source.replace('show("hi")', 'show(1)')),
         /Expected an Arcade text value/);
     assert.throws(() => lowerArcadeProbe(source.replace('= 3', '= 1 + 2')),
-        /Use a number or boolean literal for an Arcade parameter default/);
+        /Use a number or boolean literal or a null Image for an Arcade parameter default/);
 });
 
 test('namespaced Arcade procedures use lexical helpers, typed Sprite references and exported enum members', () => {
@@ -314,7 +314,7 @@ test('Arcade inferred results retain path, type and suspension checks', () => {
     const cases = [
         ['function choose(flag: boolean) { if (flag) return 1 }', /Return a result on every Arcade procedure path/],
         ['function choose(flag: boolean) { if (flag) return 1; else return true }',
-            /Return compatible numbers, booleans, strings, images or typed lists/],
+            /Return compatible numbers, booleans, strings, images, tilemap data or typed lists/],
         ['function wait() { pause(10) }\nfunction choose() { wait(); return 1 }',
             /Use an Arcade result procedure that completes without waiting/],
         ['function choose() { return 2147483648 }', /Expected a signed 32-bit integer literal/]
@@ -666,7 +666,7 @@ test('Arcade scalar procedures reject invalid result paths, unsupported types an
         ['function choose(flag: boolean): number { if (flag) return 1 }', /Return a result on every Arcade procedure path/],
         ['function choose(): number { return true }', /Expected an Arcade number value/],
         ['function choose(): boolean { return }', /Return a value from this Arcade result procedure/],
-        ['function choose(): Buffer { return null }', /Use a void, number, boolean, string, Image or typed list Arcade procedure result/],
+        ['function choose(): Buffer { return null }', /Use a void, number, boolean, string, Image, TileMapData or typed list Arcade procedure result/],
         ['function wait() { pause(10) }\nfunction choose(): number { wait(); return 1 }',
             /Use an Arcade result procedure that completes without waiting/],
         ['function choose(): number { game.gameOver(true); return 1 }',
@@ -743,7 +743,7 @@ for (const [label, replacement] of [
 
 for (const [label, before, after, diagnostic] of [
     ['an image-only destruction effect', 'front.destroy()', 'front.destroy(effects.dissolve, 300)', /admitted MakeCode particle effect/],
-    ['an undeclared operation', 'front.x += 3', 'front.setScale(2)', /outside the value subset/],
+    ['an undeclared operation', 'front.x += 3', 'front.setRotation(2)', /outside the value subset/],
     ['an alias', 'front.setPosition(30, 60)\n})', 'let alias = front\n})', /outside this scope/]
 ]) {
     test(`the sprite profile refuses ${label} at an authored position`, () => {
@@ -1488,6 +1488,19 @@ test('Arcade projects honor the active editor when both Python and TypeScript ar
     const blank = await read('pyprj');
     assert.equal(blank['main.ts'], '');
     assert.doesNotMatch(lowerArcadeProbe(blank['main.ts'], 'main.ts', blank), /game_background\(8\)/);
+});
+
+test('Arcade polygon helpers receive one mutable image and four ordered vertices', () => {
+    const source = [
+        'const art = image.create(12, 12)',
+        'let left = 2',
+        'helpers.imageFillPolygon4(art, left++, -2.5, 6, 2, 8, 8, 1, 9, 5)'
+    ].join('\n');
+    const c = lowerArcadeProbe(source, 'polygon.ts');
+    assert.match(c, /game_fill_image_polygon4\([^,]+, \(int32_t\[8\]\)\{/);
+    assert.match(c, /game_to_int32\(-\(2\.5\)\)/);
+    assert.throws(() => lowerArcadeProbe(source.replace(', 1, 9, 5)', ', 1, 9)')),
+        /Expected an Arcade call with 10 argument/);
 });
 
 test('Arcade local scientific literals use fractional storage and integer consumers still require projection', () => {
@@ -3296,7 +3309,7 @@ test('Arcade numeric switches support grouped cases, enum results and clause-loc
     assert.match(c, /switch \([^)]+\) \{[\s\S]*case -2:[\s\S]*case 0:[\s\S]*default:[\s\S]*case 4:/);
 });
 
-test('Arcade switch flow rejects missing paths and duplicate or dynamic labels', () => {
+test('Arcade switch flow rejects missing paths or dynamic labels and keeps the first duplicate case', () => {
     const result = clauses => `function classify(value: number): number {
         switch (value) { ${clauses} }
     }
@@ -3304,8 +3317,9 @@ test('Arcade switch flow rejects missing paths and duplicate or dynamic labels',
     assert.throws(() => lowerArcadeProbe(result('case 0: return 1')), /Return a result on every Arcade procedure path/);
     assert.throws(() => lowerArcadeProbe(result('case 0: break; return 1; default: return 2')),
         /Return a result on every Arcade procedure path/);
-    assert.throws(() => lowerArcadeProbe(result('case 0: return 1; case -0: return 2; default: return 3')),
-        /unique Arcade switch cases/);
+    const duplicate = lowerArcadeProbe(result('case 0: return 1; case -0: return 2; default: return 3'));
+    assert.equal((duplicate.match(/case 0:/g) || []).length, 1);
+    assert.ok(duplicate.indexOf('return 1;') < duplicate.indexOf('return 2;'));
     assert.throws(() => lowerArcadeProbe(result('case value: return 1; default: return 2')),
         /numeric enum member as an Arcade case/);
     assert.throws(() => lowerArcadeProbe('switch (1) { case 1: continue; }'), /continue inside an Arcade loop/);
@@ -3377,4 +3391,23 @@ test('Arcade numeric list search checks receiver type and arity before emitting 
     const images = `const pictures: Image[] = [img\`2\`]
     scene.setBackgroundColor(pictures.indexOf(7))`;
     assert.throws(() => lowerArcadeProbe(images), /Use indexOf on a numeric Arcade list/);
+});
+
+test('Arcade keyboard registration is gated by the bundled browser-events dependency', () => {
+    const source = `browserEvents.Q.onEvent(browserEvents.KeyEvent.Pressed, () => { info.changeScoreBy(1) })
+browserEvents.Q.addEventListener(browserEvents.KeyEvent.Released, () => { info.changeScoreBy(2) })
+game.onPaint(() => { if (browserEvents.Q.isPressed()) screen.fillRect(0, 0, 5, 5, 2) })`;
+    const files = {'main.ts': source, 'pxt.json': JSON.stringify({files: ['main.ts'], dependencies: {'browser-events': '*'}})};
+    const c = lowerArcadeProbe(source, 'keyboard.ts', files);
+    assert.match(c, /game_enable_browser_key\(81\);/);
+    assert.match(c, /game_register_browser_key\(81, ARCADE_KEY_PRESSED, false, arcade_keyboard_event_0\)/);
+    assert.match(c, /game_register_browser_key\(81, ARCADE_KEY_RELEASED, true, arcade_keyboard_event_1\)/);
+    assert.match(c, /game_browser_key_pressed\(81\)/);
+    assert.match(lowerArcadeProbe(source, 'keyboard.ts'),
+        /game_register_browser_key\(81, ARCADE_KEY_PRESSED, false, arcade_keyboard_event_0\)/);
+    const missingDependency = {...files, 'pxt.json': JSON.stringify({files: ['main.ts']})};
+    assert.throws(() => lowerArcadeProbe(source, 'keyboard.ts', missingDependency),
+        /Enable the bundled browser-events dependency/);
+    assert.throws(() => lowerArcadeProbe(source.replace('KeyEvent.Pressed', 'KeyEvent.Unknown'), 'keyboard.ts', files),
+        /Use Pressed, Released or Repeat/);
 });

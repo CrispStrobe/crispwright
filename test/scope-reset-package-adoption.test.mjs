@@ -1,5 +1,5 @@
 import {githubIdentityMatches} from '../scripts/package-provenance.mjs';
-import {pinnedSpecs} from '../scripts/pin-packages.mjs';
+import {pinnedSpecs, repoFor} from '../scripts/pin-packages.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -38,7 +38,7 @@ test('scope adoption pins the qualified engine and UI in both package scopes', (
         for (const [name, spec] of Object.entries(pinned)) {
             assert.equal(pkg.devDependencies?.[name] ?? pkg.dependencies?.[name], spec);
             assert.ok(githubIdentityMatches(lock.packages[`node_modules/${name}`].resolved,
-                'CrispStrobe', name, spec.slice(-40)));
+                'CrispStrobe', repoFor(name), spec.slice(-40)));
         }
     }
 });

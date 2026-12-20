@@ -37,6 +37,7 @@ controller.A.onEvent(ControllerButtonEvent.Pressed, () => {
 const input = join(output, 'game.ts'), archive = join(output, 'game.tar.gz');
 await writeFile(input, source);
 await packageArcadeProbe({input, output: archive});
+// gate-shapes-allow: the host tar unpacks the shipped archive, as a player would; that is what this qualifies.
 execFileSync('tar', ['-xzf', archive, '-C', output]);
 const app = join(output, 'arcade-app');
 const manifest = await verifyArcadePackageDirectory(app);
@@ -62,6 +63,7 @@ async function run (name, commands, binary = executable, home = data, persist = 
     await mkdir(frames);
     const result = await execute(binary, ['--probe', frames, ...commands],
         {env: env(home, persist), encoding: 'utf8', timeout: 5000});
+    // gate-shapes-allow: the probe prints its final result record as stdout's last line; this reads that record, not a path.
     const last = JSON.parse(result.stdout.trim().split('\n').at(-1));
     records.push({name, last, stderr: result.stderr});
     return {...last, stderr: result.stderr};

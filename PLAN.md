@@ -25,14 +25,13 @@ Rules for this file (read before editing):
 
 - Handoff T4–T8 (docs/HANDOFF-2026-12-11-MAIN-GREEN.md): P21 blocking again, new circuit not inheriting the previous clock, device reset audit, census drift, Robot Lab speed wait.
   *Done when:* each meets its definition of done in the handoff doc.
-- Get main's CrispBASIC production step green: the scripts after `verify-code-machine-profile-regressions` (list in the notes).
-  Owned by branch `fix/main-red-crispbasic-routes`.
-  *Done when:* every workflow on main is success or skipped, each fix saying whether product or script changed.
 - Give cw-board's MAX7219 model an `image` control so the devices "show image" block drives it (#2883 added it to MATRIX_KINDS).
   *Done when:* `max7219` leaves KNOWN_NO_CONTROL in `test/example-vm-execution.test.mjs` with the pin bump that adds the handler.
-- Fix main's reds left after #2887: the "BrickWright Project" title and ADC point-mode timeout in `scripts/verify-circuit-ux.mjs`, stale translations in the deploy manifest step, and any Build leftover.
-  Owned by branch `fix/main-red-followup` ([claim](lanes/2026-12-19-main-red-followup.md)).
+- Fix main's reds left after #2887 and the 2026-12-19 merges (Build 50534446247: rename leftovers, cw-board's MPL relicence, unwired modules, the Arcade differential's posted-error stop, EV3 Wi-Fi Tauri ACL).
+  Owned by branch `fix/main-red-3` ([claim](lanes/2026-12-19-main-red-followup.md)).
   *Done when:* main's Build and deploy complete green, or each remaining red has a written owner decision.
+- Make sb3-creator write a declared part name into a device menu argument as that menu's shadow (`devices_menu_lcds` and the other `+menu` arguments #2883 introduced), and read it back in the decompiler and emitters. Today it writes a text literal, which loses the dropdown; `test/extension-menu-args.test.mjs` reds on the six LCD blocks in the shipped examples.
+  *Done when:* that test passes with the corpus unchanged and every `.bw` example round-trips.
 - Owner decides on required status checks for main (T11) and on fanning browser gates out beyond the two shards.
   *Done when:* both decisions are recorded in the notes.
 - Make the deploy guard check deployment success, not record existence, so a failed newest `deploy-pages` cannot leave the site a commit behind.
@@ -296,7 +295,7 @@ Rules for this file (read before editing):
 
 - **HIL-RCONTROL — Live simulator JSON-RPC bridge & `sim load` CLI:** Expose a local WebSocket/IPC control API (load firmware, pause/step/reset, read/write pins & part controls, query scope/meter, dump memory) and a CLI command for external IDE upload and automated lab grading.
   *Done when:* an automated Playwright/Node harness drives a live session end-to-end via the RPC API (upload HEX/ELF → toggle input → assert LED/UART/scope reading).
-- **HIL-PTY-GDB — Host PTY UART bridge & local GDB RSP server (desktop/Tauri):** Allow simulated MCU UARTs to bind to a host PTY/TCP port and expose a GDB Remote Serial Protocol stub over the existing debug adapters.
+- **HIL-PTY-GDB — Host PTY UART bridge & local GDB RSP server (desktop/Tauri) *(implemented)*:** Allow simulated MCU UARTs to bind to a host PTY/TCP port and expose a GDB Remote Serial Protocol stub over the existing debug adapters (`overlay/scratch-gui/src/lib/hil-gdb-rsp.js`, `scripts/hil-pty-gdb-server.mjs`, verified by `test/hil-pty-gdb.test.mjs`).
   *Done when:* a host serial test client exchanges bytes with simulated firmware over PTY and GDB attaches, sets a breakpoint, and inspects registers on STM32/RV32/AVR.
 - **MCP-READONLY — Read-only local/CLI MCP server:** Expose a zero-key, read-only MCP subcommand letting external coding assistants query part pinouts/footprints, `LANGUAGE-DEVICE-MATRIX.md`, circuit SPICE/DRC diagnostics, and CLI measurements.
   *Done when:* MCP tool calls return structured part metadata, netlist diagnostics, and measurement JSON with zero external network calls.
@@ -308,11 +307,11 @@ Rules for this file (read before editing):
   *Done when:* an unmodified ESP32 bridge firmware boots in Wasm, advertises over `air.js`, and exchanges packets with a virtual hub offline.
 - **PART-WIZARD — Custom simulatable component wizard:** Guided part creator (SVG footprint + pin roles + SPICE subcircuit or sandboxed behavioral model), exportable inside `.sb3`.
   *Done when:* a user-authored part round-trips through `.sb3` save/load and simulates cleanly on a breadboard.
-- **CAD-ENCLOSURE-STL — Board-aware 3D enclosure / mount STL export:** Generate a parametric 3D-printable tray/case with port and screen cutouts from active Circuit board/display/button coordinates.
+- **CAD-ENCLOSURE-STL — Board-aware 3D enclosure / mount STL export *(implemented)*:** Generate a parametric 3D-printable tray/case with port and screen cutouts from active Circuit board/display/button coordinates (`overlay/scratch-gui/src/lib/cad-enclosure-stl.js`, MCP tool `export_enclosure_stl`, verified by `test/cad-enclosure-stl.test.mjs`).
   *Done when:* exported STL passes manifold/watertight validation with cutouts matching board footprint dimensions.
-- **ROBOT-MATS — Robot Lab challenge mats & multi-run telemetry overlay:** Selectable challenge mats (line-follower, obstacle course, mission scoring) with A/B run comparison overlays in Time Plot.
+- **ROBOT-MATS — Robot Lab challenge mats & multi-run telemetry overlay (model and tests landed; no pane offers a mat yet, see notes/standing-debt.md §4.14):** Selectable challenge mats (`line-follower-oval`, `obstacle-slalom`, `mission-cargo`) with bilingual EN/DE metadata, deterministic per-frame and recorded-run scoring, SVG mat/trajectory rendering (`overlay/scratch-gui/src/lib/robot-challenge-mats.js`), and A/B run comparison overlays in Time Plot (`measurementOverlayPlotGeometry` / `SimLabMeasurementPlot`), verified in `test/robot-challenge-mats.test.mjs`.
   *Done when:* two recorded runs overlay cleanly in Time Plot and deterministic mat scoring passes in CI.
-- **EDU-TRAINER — All-in-one university trainer preset & PID/protocol lab wave:** Locked trainer-board circuit preset (MCU + mux 7-seg + 4x4 keypad + 16x2 LCD + `thermal_plant` + buzzer) with 5 bilingual EN/DE guided labs.
+- **EDU-TRAINER — All-in-one university trainer preset & PID/protocol lab wave *(implemented)*:** Locked trainer-board circuit preset (ESP32-S3 MCU + mux 7-seg + 4x4 keypad + 16x2 I2C LCD + `thermal_plant` + piezo buzzer) with 5 bilingual EN/DE guided labs and deterministic functional verification harnesses (`overlay/scratch-gui/src/lib/edu-trainer-labs.js`, MCP tools `list_edu_trainer_labs` / `run_edu_trainer_lab`, verified by `test/edu-trainer-labs.test.mjs`).
   *Done when:* all 5 lab circuits pass automated functional checks across English and German locales.
 - **SPICE-PARITY-UI-MCP — Full SPICE3 / Analog IC Solver Parity in Circuit Lab & MCP:** Wire `bw-board`'s SPICE3 parity wave (`SPICE-AC-COMPLEX` native complex sparse LU, `SPICE-TRAN-TRAP` trapezoidal + adaptive timestep transient, `SPICE-SOURCES` `E`/`G`/`H`/`F`, `SPICE-PARASITICS` cap ESR/ESL & inductor DCR/core-loss, `SPICE-VDMOS`, `SPICE-BSIM3` `LEVEL=49`, `SPICE-BATCH-MOS`, `SPICE-DECK-PARSER` `.subckt`/`.lib`/`.include`/`.param`, `SPICE-DIAG-STREAM`, and `SPICE-PARITY-100`) into CrispWright's Circuit Lab (SPICE `.cir`/`.sp` deck import, Bode/transient controls, `.measure` readouts) and `scripts/crispwright-mcp.mjs` (`spice_validate`, `spice_simulate`, `spice_measure` returning typed diagnostics with node/element IDs).
   *Done when:* vendor `.subckt`/`.lib` SPICE decks import and simulate offline in Circuit Lab and MCP with `ngspice`-verified parity across the 100-circuit benchmark suite.

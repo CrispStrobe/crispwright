@@ -39,7 +39,9 @@ const PROGRAMS = {
     'arcade-sprite-util': {target: 'arcade', main: 'spriteutils.degreesToRadians(90)\n', namespace: 'spriteutils'},
     'arcade-carnival': {target: 'arcade', main: 'carnival.startTimer()\n', namespace: 'carnival'},
     'pxt-settings-blocks': {target: 'arcade', main: 'blockSettings.writeNumber("score", 1)\n', namespace: 'blockSettings'},
-    'arcade-sprite-data': {target: 'arcade', main: 'sprites.setDataNumber(mySprite, "n", 1)\n', namespace: 'sprites'}
+    'arcade-sprite-data': {target: 'arcade', main: 'sprites.setDataNumber(mySprite, "n", 1)\n', namespace: 'sprites'},
+    'arcade-timers': {target: 'arcade', main: 'timer.after(500, function () {\n})\n', namespace: 'timer'},
+    'tilemaps': {target: 'arcade', main: 'let near = overworld.tilesInRange(tiles.getTilemap(), 0, 0, 1)\n', namespace: 'overworld'}
 };
 
 test('every vendored extension has a derived alias and a program here', () => {

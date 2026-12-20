@@ -22,9 +22,10 @@ const COMPANION = /\.g\.ts$/;
 const GALLERY = /^[A-Za-z0-9][A-Za-z0-9_.-]*\.jres$/;
 const GENERATED_GALLERY = /\.g\.jres$/;
 const FIXED_IMAGE_FACTORY = /image\s*\.\s*ofBuffer\s*\(\s*hex``\s*\)/g;
-const BUILTIN_DEPENDENCIES = new Set(['device', 'animation', 'controller', 'multiplayer']);
+const BUILTIN_DEPENDENCIES = new Set(['device', 'animation', 'controller', 'multiplayer', 'color-coded-tilemap', 'sprite-scaling', 'browser-events']);
 export const ARCADE_TIMERS_SPEC = 'github:microsoft/arcade-timers#v1.1.0';
 export const ARCADE_TILEMAPS_SPEC = 'github:microsoft/pxt-tilemaps#v1.12.0';
+export const ARCADE_BACKGROUND_SCROLL_SPEC = 'github:microsoft/arcade-background-scroll#v0.1.2';
 export const ARCADE_TEXT_SPEC = 'github:microsoft/arcade-text#v1.3.0';
 const STATUS_BAR_VERSIONS = new Set(['v0.4.1', 'v0.4.2',
     'efcd376357ae7215e65616a11283e03bceaa7fa2', '917b24b4a9b61b581734b2d44cd418f211a55586']);
@@ -33,6 +34,7 @@ const supportedDependency = (name, version) => {
     if (name === 'Timers') return version === ARCADE_TIMERS_SPEC;
     if (name === 'tilemaps') return version === ARCADE_TILEMAPS_SPEC;
     if (name === 'arcade-text') return version === ARCADE_TEXT_SPEC;
+    if (name === 'arcade-background-scroll') return version === ARCADE_BACKGROUND_SCROLL_SPEC;
     if (name !== 'pxt-status-bar' || typeof version !== 'string') return false;
     const match = /^github:jwunderl\/pxt-status-bar#(.+)$/i.exec(version);
     return Boolean(match && STATUS_BAR_VERSIONS.has(match[1]));
@@ -54,8 +56,6 @@ function readRecord (text, filename) {
 }
 
 const EMPTY_FACTORY = /^helpers\._registerFactory\(\s*"(?:song|json)"\s*,\s*function\s*\(\s*name\s*:\s*string\s*\)\s*\{\s*switch\s*\(\s*helpers\.stringTrim\(name\)\s*\)\s*\{\s*\}\s*return\s+null\s*;\s*\}\s*\)\s*;?$/;
-const TRANSPARENCY_FACTORY = /^helpers\._registerFactory\(\s*"tile"\s*,\s*function\s*\(\s*name\s*:\s*string\s*\)\s*\{\s*switch\s*\(\s*helpers\.stringTrim\(name\)\s*\)\s*\{\s*case\s+"transparency16"\s*:\s*return\s+transparency16\s*;\s*\}\s*return\s+null\s*;\s*\}\s*\)\s*;?$/;
-
 const TILE_FACTORY = /^helpers\._registerFactory\(\s*"tile"\s*,/;
 
 function omitGeneratedFactories (source, pattern, namespace) {
@@ -117,13 +117,16 @@ function normalizeLegacyTilemapFactory (source) {
     return {source, missingTileFactory};
 }
 
-function transparencyOnly (gallery) {
+function legacyFixedTileGallery (gallery) {
     const entry = gallery.transparency16;
-    if (Object.keys(gallery).length !== 2 || gallery['*']?.namespace !== 'myTiles' ||
-        entry?.tilemapTile !== true || entry.mimeType !== 'image/x-mkcd-f4' || typeof entry.data !== 'string' ||
-        entry.id || entry.namespace || entry.displayName) return false;
-    const image = decodeMkcdImage(entry.data);
-    return image?.width === 16 && image.height === 16 && image.pixels.every(pixel => pixel === 0);
+    if (gallery['*']?.namespace !== 'myTiles' ||
+        entry?.tilemapTile !== true || typeof entry.data !== 'string') return false;
+    const transparency = decodeMkcdImage(entry.data);
+    if (transparency?.width !== 16 || transparency.height !== 16 ||
+        transparency.pixels.some(pixel => pixel !== 0)) return false;
+    return Object.entries(gallery).every(([key, tile]) => key === '*' ||
+        (/^[a-zA-Z_$][\w$]*$/.test(key) && tile?.tilemapTile === true && tile.mimeType === 'image/x-mkcd-f4' &&
+            typeof tile.data === 'string' && !tile.id && !tile.namespace && !tile.displayName));
 }
 
 // Older PXT generators wrote -Infinity for factory entries with an empty
@@ -179,10 +182,10 @@ function matchesGeneratedCompanion (saved, expected, gallery) {
     if (normalized === generatedTokens(canonical)) return true;
     if (legacy.missingTileFactory &&
         normalized === generatedTokens(omitGeneratedFactories(canonical, TILE_FACTORY, 'myTiles'))) return true;
-    // Some original exports declare the transparent tile without registering
-    // a tagged-template factory. Keep its member but compare all other code.
-    return transparencyOnly(gallery) &&
-        normalized === generatedTokens(omitGeneratedFactories(canonical, TRANSPARENCY_FACTORY));
+    // Older image-only companions declare fixed tile members without a tagged
+    // template factory. Compare all remaining code against the pinned output.
+    return legacyFixedTileGallery(gallery) &&
+        normalized === generatedTokens(omitGeneratedFactories(canonical, TILE_FACTORY, 'myTiles'));
 }
 
 function generatedTokens (source) {
@@ -299,7 +302,7 @@ export async function readArcadeProbeInput (manifestPath, readSource) {
     if (unsupportedDependencies.length) {
         const unsupported = unsupportedDependencies.map(([name, version]) =>
             `${JSON.stringify(name)} ${JSON.stringify(version)}`).join(', ');
-        throw Object.assign(new Error(`${manifestPath}: The Linux Arcade probe supports only the bundled device, animation, controller and multiplayer dependencies, pinned pxt-status-bar versions, Arcade Text v1.3.0, Tilemaps v1.12.0 and Timers v1.1.0. Unsupported dependencies: ${unsupported}.`),
+        throw Object.assign(new Error(`${manifestPath}: The Linux Arcade probe supports only the bundled device, animation, controller, multiplayer, color-coded-tilemap and sprite-scaling dependencies, pinned pxt-status-bar versions, Arcade Text v1.3.0, Tilemaps v1.12.0, Timers v1.1.0 and Background Scroll v0.1.2. Unsupported dependencies: ${unsupported}.`),
             {unsupportedDependencies});
     }
     const projectFiles = Object.create(null);
@@ -437,10 +440,11 @@ export function arcadeProjectAssetLookup (projectFiles) {
         }
         const entries = parseTileAssetEntries(source);
         if (entries.length) {
-            const omittedFactory = legacy.missingTileFactory || (typeof companion === 'string' && transparencyOnly(gallery) &&
-                companion === omitGeneratedFactories(companion, TRANSPARENCY_FACTORY));
+            const omittedFactory = legacy.missingTileFactory || (typeof companion === 'string' && legacyFixedTileGallery(gallery) &&
+                companion === omitGeneratedFactories(companion, TILE_FACTORY, 'myTiles'));
             if (!omittedFactory) mapGalleries[filename] = source;
             for (const {key, tile} of entries) {
+                // gate-shapes-allow: PXT names a project tile myTiles.<last segment>; the duplicate check is over that generated member name.
                 const member = `myTiles.${key.split('.').at(-1)}`;
                 if (tiles.has(member)) throw new Error(`${filename}: Duplicate project tile member ${member}.`);
                 tiles.set(member, tile);

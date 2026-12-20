@@ -33,7 +33,7 @@ const ABOUT = read('overlay/scratch-gui/src/components/menu-bar/bw-about.jsx');
 test('package acknowledgements link to complete shipped notices, not deleted source copies', async () => {
     const {default: groups} = await import('../overlay/scratch-gui/src/components/menu-bar/about-data.js');
     const entries = groups.flatMap(group => group.entries);
-    for (const [name, license] of [['bw-board', 'MIT'], ['bw-circuit-ui', 'MPL-2.0']]) {
+    for (const [name, license] of [['bw-board', 'MPL-2.0'], ['bw-circuit-ui', 'MPL-2.0']]) {
         const entry = entries.find(item => item.name.startsWith(`${name} (`));
         assert.ok(entry, `missing ${name} acknowledgement`);
         assert.equal(entry.license, license);

@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-18T22:00:05.926Z",
-  "repo": "CrispStrobe/brickwright",
+  "generatedAt": "2026-12-19T23:26:33.221Z",
+  "repo": "CrispStrobe/crispwright",
   "headSha": "a87a7b447",
   "newestMainRun": 36409366028,
   "runs": [
@@ -3177,6 +3177,18 @@
       "workflow": "editor-acceptance.yml",
       "branch": "fix/code-example-mcu-selector",
       "sha": "59441e8a6"
+    },
+    {
+      "run": 50515200912,
+      "workflow": "update-appstore-name.yml",
+      "branch": "main",
+      "sha": "8156a1ded"
+    },
+    {
+      "run": 50478176182,
+      "workflow": "update-appstore-name.yml",
+      "branch": "main",
+      "sha": "7d0fad159"
     }
   ],
   "workflowsInTree": [
@@ -3237,6 +3249,7 @@
     "testflight-release-audit.yml",
     "testflight-release-recovery.yml",
     "toolchain-gated-tests.yml",
+    "update-appstore-name.yml",
     "vendor-freshness.yml"
   ],
   "workflows": {
@@ -12305,12 +12318,44 @@
       },
       "sourceSha": "5bb0b8bd3",
       "sourceBranch": "fix/code-example-mcu-selector"
+    },
+    "update-appstore-name.yml": {
+      "runs": 2,
+      "stepsInFile": [
+        "Update App Store Connect App Name & TestFlight Description"
+      ],
+      "inFileInNoRun": [],
+      "steps": {
+        "Update App Store Connect App Name & TestFlight Description": {
+          "existed": 2,
+          "ran": 2,
+          "existedMain": 2,
+          "ranMain": 2,
+          "skippedInFailedRuns": 0,
+          "skippedInGreenRuns": 0,
+          "jobs": [
+            "update-name"
+          ],
+          "clause": null,
+          "class": "always"
+        }
+      },
+      "jobs": {
+        "update-name": {
+          "existed": 2,
+          "ran": 2,
+          "existedMain": 2,
+          "ranMain": 2,
+          "class": "always"
+        }
+      },
+      "sourceSha": "8156a1ded"
     }
   },
   "lastRefresh": {
-    "workflow": "editor-acceptance.yml",
-    "at": "2026-12-18T22:00:05.926Z",
-    "sourceSha": "5bb0b8bd3"
+    "workflow": "update-appstore-name.yml",
+    "at": "2026-12-19T23:26:33.221Z",
+    "sourceSha": "8156a1ded"
   },
   "retiredWorkflows": {
     "crispbasic-cpu-emulation.yml": {

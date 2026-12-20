@@ -147,6 +147,31 @@ test('an edited source changes the delivered native movement, tone and framebuff
     await replay(relocated, result.archivePath, 'edited', [[30, 60, 0], [43, 60, 0], [43, 52, 1], [30, 52, 1]], 660, 2160);
 });
 
+test('an authored Arcade package accepts desktop keyboard and pointer input', async () => {
+    const inputDirectory = join(work, 'desktop input source');
+    const input = join(inputDirectory, 'input.ts');
+    const authored = [
+        'const cursor = sprites.create(img`5`)',
+        'cursor.setPosition(20, 20)',
+        'browserEvents.Q.onEvent(browserEvents.KeyEvent.Pressed, () => { cursor.setPosition(7, 8) })',
+        'browserEvents.MouseLeft.onEvent(browserEvents.MouseButtonEvent.Pressed, (x, y) => { cursor.setPosition(x, y) })'
+    ].join('\n');
+    await mkdir(inputDirectory);
+    await writeFile(input, authored);
+    const result = await packageArcadeProbe({input, output: join(work, 'desktop-input.tar.gz')});
+    const relocated = await extract(result.archivePath, 'relocated desktop input');
+    await rm(inputDirectory, {recursive: true});
+    await verifyArcadePackageDirectory(relocated);
+    assert.equal(await readFile(join(relocated, 'source/game.ts'), 'utf8'), authored);
+    const frames = join(work, 'desktop input frames');
+    await mkdir(frames);
+    const observations = run(join(relocated, 'arcade-probe'), ['--probe', frames,
+        'browser-key-down=81@20', 'browser-key-up=81@20', 'pointer-down=1,23,19@20'], {
+        cwd: frames, env: {PATH: '', SDL_VIDEODRIVER: 'dummy', SDL_AUDIODRIVER: 'dummy'}
+    }).trim().split('\n').map(line => JSON.parse(line));
+    assert.deepEqual(observations.map(({x, y}) => [x, y]), [[20, 20], [7, 8], [7, 8], [23, 19]]);
+});
+
 test('identical input bytes and tools produce identical archive bytes across input and output paths', async () => {
     const alternateInput = join(work, 'same content with a different name.ts');
     await writeFile(alternateInput, source);

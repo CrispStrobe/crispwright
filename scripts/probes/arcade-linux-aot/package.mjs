@@ -9,7 +9,7 @@ import {gzipSync} from 'node:zlib';
 import {captureBuildInputs, compilerIdentity, elfMetadata, fileIdentity, glibcRequirement, inspectLinuxDependencies,
     run, sha256, sorted} from './package-support.mjs';
 
-import {endingRuntimeFiles, legacyRuntimeFiles, packagePaths, previousRuntimeFiles, runtimeFiles} from './package-layout.mjs';
+import {endingRuntimeFiles, legacyRuntimeFiles, packagePaths, previousRuntimeFiles, runtimeFiles, scoreRuntimeFiles} from './package-layout.mjs';
 
 export {inspectLinuxDependencies};
 const here = dirname(fileURLToPath(import.meta.url));
@@ -23,9 +23,13 @@ const legacyCompilerPaths = ['build.mjs', 'host.c', 'host.h', 'lower.mjs', 'lowe
 const previousCompilerPaths = [...new Set([...legacyCompilerPaths, ...previousRuntimeFiles,
     'lower-music.mjs', 'package-layout.mjs', 'project.mjs'])].sort();
 const endingCompilerPaths = [...new Set([...previousCompilerPaths, ...endingRuntimeFiles, 'lower-movement.mjs'])].sort();
-const compilerPaths = [...new Set([...endingCompilerPaths, ...runtimeFiles])].sort();
+const scoreCompilerPaths = [...new Set([...endingCompilerPaths, ...scoreRuntimeFiles])].sort();
+const scalarClassPredecessorPaths = [...new Set([...scoreCompilerPaths, ...runtimeFiles, 'lower-motion-values.mjs'])].sort();
+const compilerPaths = [...scalarClassPredecessorPaths, 'lower-scalar-classes.mjs'].sort();
 const packageLayouts = [
     {runtime: runtimeFiles, compiler: compilerPaths},
+    {runtime: runtimeFiles, compiler: scalarClassPredecessorPaths},
+    {runtime: scoreRuntimeFiles, compiler: scoreCompilerPaths},
     {runtime: endingRuntimeFiles, compiler: endingCompilerPaths},
     {runtime: previousRuntimeFiles, compiler: previousCompilerPaths},
     {runtime: legacyRuntimeFiles, compiler: legacyCompilerPaths}
@@ -142,12 +146,15 @@ export async function verifyArcadePackageDirectory (directory) {
     }
     await walk();
     const inventory = found.sort();
-    const layout = packageLayouts.find(candidate => same(inventory, [...candidate.paths, 'manifest.json'].sort()));
-    if (!layout) throw new Error('Package files do not match the fixed payload.');
-    const {paths} = layout;
+    const candidates = packageLayouts.filter(candidate => same(inventory, [...candidate.paths, 'manifest.json'].sort()));
+    if (!candidates.length) throw new Error('Package files do not match the fixed payload.');
     const manifestStat = await lstat(join(root, 'manifest.json'));
     if ((manifestStat.mode & 0o7777) !== 0o644 || manifestStat.size > 1024 * 1024) throw new Error('Invalid manifest size or mode.');
     const manifest = JSON.parse(await readFile(join(root, 'manifest.json'), 'utf8'));
+    const recordedPaths = Array.isArray(manifest.compilerInputs?.files) ?
+        manifest.compilerInputs.files.map(item => item?.path) : null;
+    const layout = candidates.find(candidate => same(recordedPaths, candidate.compiler)) ?? candidates[0];
+    const {paths} = layout;
     if (manifest.schema !== schema || manifest.profile !== profile || manifest.execution !== 'native-aot' ||
         !same(manifest.target, {os: 'linux', architecture: 'x86_64'}) || !same(manifest.qualification, qualification) ||
         !Array.isArray(manifest.files) || !same(manifest.files.map(item => item.path), paths)) {

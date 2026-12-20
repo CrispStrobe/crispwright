@@ -69,13 +69,13 @@ const struct arcade_image *game_sprite_image(unsigned slot, const char *source, 
     }
     struct arcade_sprite *sprite = &sprites[slot];
     for (struct owned_image *item = owned_images; item; item = item->next) {
-        if (item->pixels == sprite->pixels) return &item->image;
+        if (item->pixels == sprite->source_pixels) return &item->image;
     }
     // Generated graphics such as text and status bars may still supply a raw bitmap.
-    struct owned_image *item = allocate_image(sprite->width, sprite->height, source, line);
-    const size_t area = (size_t)sprite->width * sprite->height;
-    if (area) memcpy(item->pixels, sprite->pixels, area);
-    sprite->pixels = item->pixels;
+    struct owned_image *item = allocate_image(sprite->source_width, sprite->source_height, source, line);
+    const size_t area = (size_t)sprite->source_width * sprite->source_height;
+    if (area) memcpy(item->pixels, sprite->source_pixels, area);
+    game_image(slot, item->image.width, item->image.height, item->pixels);
     return &item->image;
 }
 
@@ -100,7 +100,7 @@ static unsigned char palette_color(int32_t value, const char *source, int line) 
 static void refresh_image_sprites(const struct owned_image *image) {
     for (unsigned slot = 0; slot < MAX_SPRITES; slot++) {
         const struct arcade_sprite *sprite = &sprites[slot];
-        if (sprite->alive && sprite->pixels == image->pixels) {
+        if (sprite->alive && sprite->source_pixels == image->pixels) {
             game_image(slot, image->image.width, image->image.height, image->pixels);
         }
     }
@@ -151,6 +151,20 @@ void game_set_image_pixel(const struct arcade_image *image, int32_t x, int32_t y
     refresh_image_sprites(item);
 }
 
+void game_map_image_rect(const struct arcade_image *image, int32_t x, int32_t y, int32_t width,
+        int32_t height, const struct arcade_list *buffer, const char *source, int line) {
+    uint8_t map[16];
+    if (!read_palette_map(buffer, map, source, line)) return;
+    struct owned_image *item = writable_image(image, source, line);
+    const SDL_Rect region = palette_map_rect(x, y, width, height, image->width, image->height);
+    if (region.w <= 0 || region.h <= 0) return;
+    for (int row = region.y; row < region.y + region.h; ++row) {
+        uint8_t *pixels = item->pixels + row * image->width + region.x;
+        for (int column = 0; column < region.w; ++column) pixels[column] = map[pixels[column]];
+    }
+    refresh_image_sprites(item);
+}
+
 static bool fill_image_region(struct owned_image *item, int32_t x, int32_t y, int32_t width,
         int32_t height, int32_t color, const char *source, int line) {
     if (width <= 0 || height <= 0) return false;
@@ -173,6 +187,67 @@ void game_fill_image_rect(const struct arcade_image *image, int32_t x, int32_t y
         int32_t height, int32_t color, const char *source, int line) {
     struct owned_image *item = writable_image(image, source, line);
     if (fill_image_region(item, x, y, width, height, color, source, line)) refresh_image_sprites(item);
+}
+
+struct polygon_point { int32_t x, y; };
+
+static void polygon_edge_span(struct polygon_point a, struct polygon_point b, int32_t x,
+        int32_t *top, int32_t *bottom) {
+    if (a.x > b.x) {
+        const struct polygon_point swap = a;
+        a = b;
+        b = swap;
+    }
+    if (x < a.x || x > b.x) return;
+    const int64_t dx = b.x - a.x;
+    const int64_t dy = llabs((int64_t)b.y - a.y);
+    const int direction = b.y < a.y ? -1 : 1;
+    const int64_t column = x - a.x;
+    int64_t first = 0, last = dy;
+    // The pinned rasterizer's Bresenham edges advance on a strict midpoint
+    // comparison. Invert that comparison for steep edges so clipped columns
+    // and offscreen rows can be skipped without changing the boundary pixels.
+    if (dx > dy) {
+        first = last = (2 * column * dy + dx - 1) / (2 * dx);
+    } else if (dx) {
+        const int64_t divisor = 2 * dx;
+        const int64_t lower = 2 * column * dy - dy + 1;
+        const int64_t upper = 2 * (column + 1) * dy - dy;
+        first = lower <= 0 ? 0 : (lower + divisor - 1) / divisor;
+        last = smaller64(dy, upper / divisor);
+    }
+    const int32_t start = a.y + direction * (direction > 0 ? first : last);
+    const int32_t end = a.y + direction * (direction > 0 ? last : first);
+    if (start < *top) *top = start;
+    if (end > *bottom) *bottom = end;
+}
+
+void game_fill_image_polygon4(const struct arcade_image *image, const int32_t points[8], int32_t color,
+        const char *source, int line) {
+    struct owned_image *target = writable_image(image, source, line);
+    struct polygon_point vertices[4];
+    int32_t left = image->width, right = -1;
+    for (unsigned index = 0; index < 4; index++) {
+        const int32_t x = points[index * 2], y = points[index * 2 + 1];
+        if (x < -POSITION_LIMIT || x > POSITION_LIMIT || y < -POSITION_LIMIT || y > POSITION_LIMIT) {
+            SDL_SetError("%s:%d: Arcade polygon vertices are outside the guarded coordinate range", source, line);
+            fail("Fill Arcade polygon");
+        }
+        vertices[index] = (struct polygon_point){x, y};
+        if (x < left) left = x;
+        if (x > right) right = x;
+    }
+    if (left < 0) left = 0;
+    if (right >= image->width) right = image->width - 1;
+    bool changed = false;
+    for (int32_t x = left; x <= right; x++) {
+        int32_t top = image->height, bottom = -1;
+        for (unsigned edge = 0; edge < 4; edge++) {
+            polygon_edge_span(vertices[edge], vertices[(edge + 1) % 4], x, &top, &bottom);
+        }
+        changed |= fill_image_region(target, x, top, 1, bottom - top + 1, color, source, line);
+    }
+    if (changed) refresh_image_sprites(target);
 }
 
 void game_draw_image_rect(const struct arcade_image *image, int32_t x, int32_t y, int32_t width,
@@ -308,6 +383,9 @@ static void collect_images(void) {
 
     for (size_t index = 0; index < global_image_binding_count; index++) mark_image(*global_image_bindings[index]);
     mark_callback_images();
+    mark_image(legacy_map_image);
+    for (unsigned index = 0; index < legacy_origin_count; index++) mark_image(legacy_origins[index].image);
+    for (unsigned index = 0; index < 16; index++) mark_image(legacy_tiles[index].original);
     mark_image_fiber(&startup_script);
     mark_image_fiber(&frame_script);
     for (unsigned index = 0; index < MAX_FIBERS; index++) mark_image_fiber(&fibers[index]);
@@ -315,10 +393,11 @@ static void collect_images(void) {
     for (unsigned slot = 0; slot < MAX_SPRITES; slot++) {
         const struct arcade_sprite *sprite = &sprites[slot];
         if (!sprite->alive) continue;
-        mark_image_pixels(sprite->pixels);
+        mark_image_pixels(sprite->source_pixels);
         if (sprite->text) mark_image(sprite->text->icon);
     }
 
+    for (unsigned index = 0; index < ARCADE_SCROLL_LAYERS; index++) mark_image(scroll_layers[index].image);
     mark_background_images(&root_background);
     if (dialog.active) mark_background_images(&dialog.background);
     for (unsigned index = 0; index < dialog_parent_count; index++) mark_background_images(&dialog_parents[index].background);

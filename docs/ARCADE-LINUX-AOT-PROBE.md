@@ -2093,8 +2093,213 @@ MakeCode frames. The 1,199-snapshot corpus audit found
 2 new passes. VPS evidence is at
 `/mnt/storage/brickwright-corpora/native-linux-audit/2026-12-19-arcade-scope-motion-gallery-followup/`.
 
+### Linux Arcade raster, timer, and tilemap support
+
+The full audit covered 1,199 archived projects with verified inputs. Native six-frame smoke passed for 398, including 1 new passes. All 397 previous passes retained their frame hashes. Offline pinned PXT compiled each new native pass.
+
+- Local numeric coordinate helpers can use expression-bodied `const` arrows,
+  typed parameters, literal defaults, and an omitted Boolean tested as a
+  condition. Calls observe the lexical bindings, including the current loop
+  coordinates, and evaluate arguments once in source order. The Mode 7 archive
+  compiles as a library and the authored replay invokes its unchanged normal,
+  perspective, and distortion methods. All 15 frames match pinned MakeCode.
+- `helpers.imageFillPolygon4` writes palette pixels into a mutable image.
+  Clipping, integer conversion, degenerate edges, color-zero writes, and
+  updates to sprites using that image agree with MakeCode in the 12-frame
+  polygon replay. The 48-shape fixture and input-triggered writes include
+  effectful coordinate calls and a transparent cut.
+- `setTimeout` registers one asynchronous callback per call. Stable Sprite
+  parameters, including `Sprite[].forEach` items, retain their generation
+  identity. The focused replay exercises distinct pickups and destroyed
+  items, and checks negative, zero, and fractional delays at sampled frames.
+  In nine replay frames using the unchanged Inventory extension, two items
+  enter pickup range and disappear separately while a third stays outside.
+  The original Inventory snapshot passes native smoke. Its inventory-test
+  companion compiles in pinned PXT and yields an empty native program.
+- Synchronous procedures have typed C forward declarations. Calls inside
+  inline sprite iteration participate in effect and recursion checks. This
+  allows the Inventory helper to compile while keeping unbounded recursive
+  paths outside the supported subset.
+- `tiles.TileMapData` parameters, results, aliases and `width`, `height`,
+  and `scale` reads work on active and inactive maps. Numeric procedures can
+  return from a sole switch that covers every value in the annotated enum
+  parameter. Out-of-enum values get a source-located native diagnostic.
+  The fixture matches 12 frames and checks incomplete switches and invalid
+  selectors. The unchanged Bigger Tilemaps archive compiles in pinned PXT
+  and now reaches its first namespace class at `state.ts:2:5`.
+
+### Linux Arcade legacy tilemaps, buffers, and screen drawing
+
+The full audit covered 1,199 archived projects with verified inputs. Native
+six-frame smoke passed for 403, including 5 new passes. All 398 previous
+passes retained their frame hashes. Offline pinned PXT compiled each new
+native pass.
+
+- The bundled `color-coded-tilemap` dependency now lowers map image and
+  tileset operations. Map images and exact-size tile art remain live.
+  Size-adjusted art retains the pinned renderer's cache behavior. Numeric
+  colors supply the default art, tile definitions survive map clears and
+  replacements, and collision flags apply to all cells of the defined
+  color. Indexed wall callbacks run before general wall callbacks.
+- Color-coded tile searches can place a sprite on a random match or
+  iterate a column-major snapshot using `for…of` and `scene.place`.
+  Standalone legacy `tiles.Tile` objects and the full mutable `Tile[]`
+  interface remain outside this subset.
+- Modern tile locations retain fractional columns and rows. Consumers
+  distinguish raw coordinates, bounds tests, and conversion to signed
+  pixel positions. Older image-only companions may supply validated
+  direct `myTiles` members without an `assets.tile` lookup factory.
+  The original Summoner archive compiles offline and reaches native smoke.
+- `Buffer[]` reuses managed list storage. The replay covers aliases,
+  byte access, list replacement and capture across a wait. Namespaces
+  accept private packed image constants and interface declarations
+  whose uses require no emitted code. The exact Duckie archive compiles
+  in pinned MakeCode and reaches its first unsupported class,
+  `LightSource` at line 47, during native lowering.
+- `game.onPaint` and `game.onShade` can draw with the active `screen`
+  image. Filled rectangles clip to the framebuffer. Normal-font text
+  accepts dynamic strings and the default color. The paint replay
+  checks callback order, scene depth, clipping, and refusal of screen
+  writes outside render callbacks. The original fighting-game archive
+  fails pinned MakeCode compilation at six calls to absent
+  `screen.printString` and `screen.clearScreen` APIs. A temporary copy
+  using supported paint and screen APIs compiles and runs the smoke schedule.
+- Newly exported Linux archives include every C include needed to
+  rebuild their generated program outside the repository. The compiler
+  receipt includes the motion-value lowerer, and the verifier still
+  recognizes earlier archive layouts.
+
+### Linux Arcade scaling, legacy tiles, and data models
+
+The full audit covered 1,199 archived projects with verified inputs. Native
+six-frame smoke passed for 413, including 10 new passes. All 403 previous
+passes retained their frame hashes. Offline pinned PXT compiled each new
+native pass.
+
+- The bundled `sprite-scaling` package supports setting and changing a
+  sprite's scale by percentage or pixels. The sprite APIs also support
+  `setScale`, `changeScale`, and the `sx`, `sy`, and `scale` properties.
+  The replay exercises anchors, proportional single-axis scaling, live
+  image edits, image replacement, fractional size reads and sprite
+  opacity overlaps. The Linux renderer keeps the source image separate
+  from its display raster. The runtime guards scaled sprites at 200
+  pixels per axis.
+- Standalone legacy `tiles.Tile` handles carry their originating map.
+  They can be saved, aliased, compared with null, queried for coordinates
+  and tile color, and passed to sprite placement. Handles track map
+  replacement and scale changes in their legacy map object. The
+  unchanged CaptainChicky archive compiles offline and passes six-frame
+  native smoke. Its authored reference fixture separately verifies
+  changing frames and sprite placement.
+- Nested Boolean generation arrays preserve sparse slots, false values,
+  and aliases to planes and generations across replacement and a pause.
+  The unchanged Conway archive now reaches the optional procedure
+  parameters at line 276 in native lowering. Fourteen sampled frames
+  verify the generation swaps and reset. The fixture excludes one
+  pause-boundary observation where the two runtimes sample at different
+  phases.
+- Guarded namespace classes support distinct instances with initialized
+  integer fields, constructors, synchronous methods, and reference
+  aliases. Storage is bounded to 4096 allocated slots per class during a
+  process. The Duckie and Circle archives reach their first unsupported
+  reference-valued fields, `LightSource.anchor` and `Circle._sprite`.
+  Compiled Linux archives retain the class lowerer's compiler identity.
+
+### Linux Arcade scrolling, retained lists, and reference fields
+
+The full audit covered 1,199 archived projects with verified inputs. Native
+six-frame smoke passed for 417, including 4 new passes. All 413 previous
+passes retained their frame hashes. Offline pinned PXT compiled each new
+native pass.
+
+- The Linux compiler admits the vendored Microsoft Arcade Background
+  Scroll v0.1.2 package at commit `941e0a3afee4cd4097c1f9853a9ee7299622c7e5`
+  (MIT). Its root-scene layers support speed, camera tracking and
+  multipliers, offset reads and writes, live image references and
+  z-order. The host wraps positions inside the image dimensions and
+  composites the same clipped copies as the pinned extension. The two
+  focused replays compare speed and camera behavior, and a third replay
+  covers an inline backdrop larger than the screen. The exact pinned
+  package admits inline backdrops up to 512 pixels per axis.
+- Legacy `scene.getTilesByType` results can be retained as bounded
+  editable `Tile[]` lists. Aliases, indexing, assignment, shift, push,
+  and iteration preserve the originating tile handles and observe a
+  later change in map scale. Direct selection loops retain their packed
+  snapshot path. The unchanged Delivery 1 archive compiles offline and
+  passes six-frame native smoke.
+- Managed class fields can store nullable Sprite and Image references and
+  Boolean values. Read-only field getters preserve reference identity
+  through aliases and scene yields. The Circle archive compiles offline
+  and now reaches its first string field, `_dataText`, in native lowering.
+- Native procedures can accept optional Image and Boolean parameters.
+  Omission, explicit undefined, null, and default expressions follow the
+  pinned compiler's argument rules. `scene.backgroundImage()` exposes a
+  shared live image, and its null sentinel has one identity across the
+  host and generated code. Duplicate case values dispatch to the first
+  matching case and preserve authored fallthrough. Single-statement
+  loop bodies use the existing bounded loop lowering. The unchanged
+  Conway archive compiles offline and lowers as a library with no
+  startup entry.
+
+### Linux Arcade desktop input, palette operations, and text fields
+
+The full native smoke audit verified all 1,199 archived inputs. The 417
+existing passes retained every sampled frame hash, and this slice added no
+new corpus passes. Of the 16 projects previously blocked on
+`browser-events`, 12 now reach compilation or an empty-program result,
+and four still need other extensions. The focused fixtures exercise the
+new operations directly.
+
+- The compiler admits the pinned bundled `browser-events: "*"` package.
+  SDL keyboard input supplies named key state, press, release and repeat.
+  Top-level registrations support a replaceable primary callback and
+  additional listeners. The runtime keeps the Arcade controller mapping
+  active on the same physical keyboard. A pinned MakeCode replay compares
+  24 exact RGB frames with key state, callback ordering and repeat timing.
+  A standalone TypeScript listing can use the same built-in input APIs
+  through the native package builder. Project builds require the bundled
+  dependency declaration in `pxt.json`.
+- SDL mouse input uses framebuffer coordinates from the active logical
+  viewport. Programs can observe pointer transitions, buttons and wheel
+  deltas, and set cursor visibility. The replay compares 18 exact RGB
+  frames with a letterboxed viewport, two buttons, an ignored wheel
+  event inside the throttle window and exit and reentry.
+- `Image.mapRect` remaps a clipped mutable-image rectangle through its
+  palette lookup buffer. `screen.mapRect` applies the same mapping at its
+  place in paint and shade order. The pinned replay compares 12 RGB frames,
+  including short maps and separate palette entries that both render black.
+- Managed classes support string fields, constructor defaults and ordinary
+  setters paired with direct-field getters. Aliased instances share the
+  same managed field state. Explicit `string[]` lists support the existing
+  typed list operations. The two replays compare 20 RGB frames in pinned
+  MakeCode.
+
+The unchanged Cursor Menu archive reaches class inheritance. Mag Beta
+reaches multiplayer controller event registration. The unchanged Duckie
+archive reaches its structure-valued `LightSource.anchor` field. The
+Circle library reaches a nested `Circle[]` field after compiling its
+string fields and setters. These are first compiler diagnostics for the
+original inputs.
+
 ### Next Linux Arcade capabilities
 
+- **Standalone packages from Arcade project inputs.** Extend the Linux
+  package builder and its caller to accept `pxt.json` through the same
+  project reader as `build.mjs`. Preserve the original project files and
+  dependency declarations in a fixed, verifiable payload. Keep existing
+  single-file archives readable. Bind the generated C to the original
+  inputs and the compiler used, including the pinned PXT inputs when it
+  generates Python or resource companions. Finish with reproducibility,
+  tamper detection and a relocated executable replay of an actual
+  `browser-events` project using no build tree or development tools.
+- **Nullable legacy action animation bindings.** Qualify the exact
+  Hero Run project and the other archives whose first blocker is a
+  declaration such as `let mainCrouchRight: animation.Animation = null`.
+  Preserve source order when a later `createAnimation` initializes that
+  binding, including frame additions, attachment to a sprite and action
+  selection. Compare the first visible frame, action transitions and
+  resets in pinned MakeCode. Verify a replacement or a null read with
+  the reference runtime before admitting it.
 - **Versioned package gaps.** Rank the exact dependency and version groups
   in `unsupportedDependencyCounts`. Distinguish unsupported packages from
   unqualified versions of already integrated packages. For each admitted
@@ -2103,63 +2308,57 @@ MakeCode frames. The 1,199-snapshot corpus audit found
   fixtures for the supported API. Keep other versions outside the
   allowlist. Re-audit the projects that use the version and confirm PXT
   compilation for each new Linux pass.
-- **Inventory timed pickup.** Trace base MakeCode's one-shot
-  `setTimeout` scheduling for fractional, zero and negative delays.
-  Retain each `Sprite[].forEach` iteration's item and outer source
-  parameter through the timer. Verify simultaneous pickups, removal
-  before firing, and the ordering of visible hit and miss outcomes.
-  Re-audit the unchanged `darzu/arcade-inventory` project.
-- **Duckie lighting buffers.** Start at `lighting.bandPalettes` in
-  `BioShrimpCoding/duckie`. Qualify typed `Buffer[]` storage, bounded
-  allocation with `control.createBuffer`, and indexed byte reads and writes.
-  Compare initially empty arrays, zero-filled storage, byte truncation,
-  indexing at either end of a buffer, and aliasing against pinned PXT.
-  Cover storage captured by a callback and report invalid lengths at the
-  authored location. Re-audit the original source and record whether
-  `LightSource` classes or a graphics API are the next blocker.
+- **Desktop browser-events follow-up.** Qualify focus loss and capture
+  across two viewport sizes. Compare a held key or button before focus
+  loss, immediately after it, and on the next press. Use overlapping
+  interactive sprites and preserve arbitrary parent-scene state during
+  modal dialogs. Qualify per-key repeat settings and listener removal
+  using pinned PXT before admitting them.
+- **Cursor Menu inheritance and Mag Beta controller ownership.** For
+  Cursor Menu, compare base initialization, inherited lookup and overrides
+  across two live instances. For Mag Beta, preserve pinned PXT's primary
+  controller callback replacement when a later `mp.onButtonEvent`
+  registration names the same player and button. Include both registration
+  orders and a startup wait between registrations. Re-audit both unchanged
+  projects and compare their first interaction frames when runnable.
+- **Duckie reference fields and framebuffer reads.** Start at
+  `LightSource.anchor` in the hash-verified Duckie archive. Qualify
+  interface-shaped references with independent instance state and alias
+  behavior. Measure the first lighting-frame difference or next
+  unsupported operation. Preserve Buffer array byte and alias parity.
 - **Suspending tile contacts during wall replacement motion.** Use a
   fixture in which a wall callback places a replacement on a tile whose
   handler waits. Preserve the original collision and movement state
   through the nested continuation. Compare the placement, delay, next
   wall handler, and first physics step after resume in pinned MakeCode.
-- **Mode 7 local coordinate closures and polygon fills.** Revisit the
-  coordinate closures at `Quarequin/snes-mode7` lines 109–110 with omitted
-  and explicit Boolean arguments. Verify per-loop captures and negative
-  coordinates before adding the `helpers.imageFillPolygon4` operation.
-  Compare transparent pixels, clipped polygon edges, and pixel output
-  from an authored distortion replay. Recompile the unchanged library.
-- **Fighting-game callback operations.** Trace the first unsupported
-  callback operation after the attacker identity check in
-  `lithawk007/fighting-game`. Resolve whether the unchanged snapshot can
-  compile with the pinned MakeCode bundle, then compare attack hit, miss,
-  and knockback in a playable replay. Record compile and native outcomes
-  separately for the archive.
-- **Fractional tile location inputs.** Trace `tiles.getTileLocation` and
-  its consumers in pinned PXT before changing the coordinate contract.
-  Use `joe-mills/makecode-summoner` where the column comes from
-  `summoner.x`. Compare positive and negative fractional inputs, tile
-  location readback, image queries and placement at nonintegral columns.
-  Preserve integer indexing and out-of-map behavior. Re-audit the archive
-  after the explicit parity checks.
+- **Fighting-game interaction qualification.** Preserve the archive
+  unchanged and use the explicit supported-screen migration for local
+  replay. Compare attack hit, miss, knockback, and changing health over
+  time against pinned MakeCode. Verify that paint ordering and frame
+  ownership remain correct during button and physics events.
+- **Mixed legacy and modern map ownership.** Qualify transitions
+  in both directions while a `tiles.Tile` or `tiles.Location` is live.
+  Compare handle identity, saved lists, scale, and placement across
+  transitions in pinned PXT before re-auditing the unchanged archives.
 - **Suspending procedures that return values.** Use the Python measurement
   converter's `game.ask_for_number` call as a first case. Compare successful
   entry and dismissal, with the result observed by the caller after resume.
   Keep Python source locations in diagnostics and verify that independent
   calls retain their own locals and result. Re-audit the unchanged project
   after the implementation.
-- **Boolean generation buffers.** Use `jwunderl/arcade-conways` to
-  qualify `buffers = [[], []]` and indexed column and row initialization.
-  Preserve the aliases created by indexing the two generation buffers,
-  the order of writes through those aliases, and the distinction between
-  missing entries and false. Compare at least two generation swaps and a
-  reset against PXT, including a callback that writes the active buffer.
-  Re-audit Conway's and record the next blocker.
-- **Circle and Bigger Tilemaps library types.** Qualify Circle's
-  class-valued result with constructor, alias and image-method calls.
-  For Bigger Tilemaps, verify `TileMapData` properties and exhaustive enum
-  return paths, including how PXT handles a number outside the enum.
-  Re-audit both unchanged snapshots. The Bomberman archive still lacks
-  the resource named in its pinned MakeCode diagnostic.
+- **Circle class arrays and Bigger Tilemaps classes.** Start at
+  `Circle._circles: Circle[]` on line 149. Verify separate instance arrays,
+  alias writes, null values, and retention through a scene yield in a
+  runnable client. Re-audit the unchanged Circle library separately.
+  Extend the results to independent map states, connections and custom
+  rendering in Bigger Tilemaps. Bomberman still lacks the resource named
+  in its pinned compiler diagnostic.
+- **Timer captures and scheduler boundaries.** Qualify mutable lexical
+  captures before admitting them. Compare exact before, at, and after
+  samples for fractional delays and equal-deadline workers, including a
+  callback that schedules another timer. Preserve shared binding semantics
+  and require deterministic observations from both runtimes.
+
 
 ## Backend decision
 
