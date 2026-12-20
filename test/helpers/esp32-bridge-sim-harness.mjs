@@ -26,7 +26,7 @@ import {
     encodeMouldKingAdv,
     parseBtAddr,
     formatBtAddr
-} from './esp32sim-bridge.js';
+} from '../../overlay/scratch-gui/src/lib/esp32sim-bridge.js';
 
 const textEncoder = new TextEncoder();
 const textDecoder = new TextDecoder();

@@ -1188,9 +1188,4 @@ export async function loadDefaultEsp32SimWasm ({
     return target;
 }
 
-export {
-    buildMinimalXtensaElfFixture,
-    Esp32BridgeSimHarness
-} from './esp32-bridge-sim-harness.js';
-
 export default Esp32SimBridge;

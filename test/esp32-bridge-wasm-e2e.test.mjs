@@ -32,7 +32,7 @@ import {
     VirtualNrf24ReceiverPeer,
     VirtualPfIrReceiverPeer,
     Esp32BridgeSimHarness
-} from '../overlay/scratch-gui/src/lib/esp32-bridge-sim-harness.js';
+} from './helpers/esp32-bridge-sim-harness.mjs';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const WASM_PATH = join(ROOT, 'overlay/scratch-gui', DEFAULT_ESP32SIM_WASM_URL);
@@ -324,7 +324,7 @@ test('protocol decoders reject corrupted LRC / truncated frames and harness runs
 });
 
 test('esp32-bridge-sim-harness contains zero external network calls', () => {
-    const file = join(ROOT, 'overlay/scratch-gui/src/lib/esp32-bridge-sim-harness.js');
+    const file = join(ROOT, 'test/helpers/esp32-bridge-sim-harness.mjs');
     const src = readFileSync(file, 'utf8');
     const forbidden = [
         /\bfetch\s*\(/,
