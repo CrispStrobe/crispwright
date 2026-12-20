@@ -170,6 +170,19 @@ retention through a simulator power cycle. It uses all five languages on
 Uno, Nano, Mega, Pico, ESP8266, micro:bit, STM32F030, and STC89. Native C
 tests also check write-cycle polling when the simulated chip is busy.
 
+### Run the EEPROM lesson as native STM32 firmware
+
+On the same AT24C02 card, choose **STM32F030** or **STM32G030** and one
+of the five languages. The Circuit editor loads the corresponding
+firmware. Start the simulation and check for I2C OK in the serial
+console. The native fixture uses PA0 as SCL and PA1 as SDA. CrispBASIC
+can also export a firmware project using the matching AT24C02 EEPROM
+blocks profile and the native example source.
+
+~~~shell
+node scripts/verify-crisplib-native-eeprom.mjs
+~~~
+
 ## Exchange nRF24L01+ packets from editable examples
 
 Open **CrispLib nRF24 packet exchange**. Both radios use one SPI bus with
