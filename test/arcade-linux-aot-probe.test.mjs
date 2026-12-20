@@ -2151,7 +2151,7 @@ test('Arcade compiles a local attached status lookup and typed zero event', () =
         '})'
     ].join('\n');
     const c = lowerArcadeProbe(source, 'status.ts');
-    assert.match(c, /game_create_status\(1, 20, 4, 1\)/);
+    assert.match(c, /game_create_status\(1, 20, 4, 1, false\)/);
     assert.match(c, /game_attach_status\(1, 0, false, 0, 0\)/);
     assert.ok(c.includes(String.raw`game_status_label(1, "HP\?", 0)`));
     assert.match(c, /game_register_status\(1, ARCADE_STATUS_ZERO, false, 0, arcade_status_event_0\)/);

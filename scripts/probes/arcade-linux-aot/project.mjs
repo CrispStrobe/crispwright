@@ -32,7 +32,10 @@ export const isArcadeBackgroundScrollDependency = spec =>
 export const ARCADE_TEXT_SPEC = 'github:microsoft/arcade-text#v1.3.0';
 export const ARCADE_COLOR_SPEC = 'github:jwunderl/pxt-color#v0.2.3';
 export const ARCADE_SPRITE_UTIL_SPEC = 'github:jwunderl/arcade-sprite-util#v0.4.1';
-const STATUS_BAR_VERSIONS = new Set(['v0.4.1', 'v0.4.2',
+const LEGACY_STATUS_BAR_VERSIONS = new Set(['v0.2.10', '6177e118b46167166c62804308b1d6336266a17f']);
+const statusBarVersion = spec => /^github:jwunderl\/pxt-status-bar#(.+)$/i.exec(spec)?.[1];
+export const usesLegacyArcadeStatusBar = spec => LEGACY_STATUS_BAR_VERSIONS.has(statusBarVersion(spec));
+const STATUS_BAR_VERSIONS = new Set([...LEGACY_STATUS_BAR_VERSIONS, 'v0.4.1', 'v0.4.2',
     'efcd376357ae7215e65616a11283e03bceaa7fa2', '917b24b4a9b61b581734b2d44cd418f211a55586']);
 const supportedDependency = (name, version) => {
     if (BUILTIN_DEPENDENCIES.has(name)) return version === '*';
@@ -43,8 +46,7 @@ const supportedDependency = (name, version) => {
     if (name === 'arcade-sprite-util') return version === ARCADE_SPRITE_UTIL_SPEC;
     if (name === 'arcade-background-scroll') return isArcadeBackgroundScrollDependency(version);
     if (name !== 'pxt-status-bar' || typeof version !== 'string') return false;
-    const match = /^github:jwunderl\/pxt-status-bar#(.+)$/i.exec(version);
-    return Boolean(match && STATUS_BAR_VERSIONS.has(match[1]));
+    return STATUS_BAR_VERSIONS.has(statusBarVersion(version));
 };
 const PROJECT_METADATA = new Set(['pxt.json', 'main.blocks', 'assets.json', 'tsconfig.json', 'tutorial-info-cache.json', '_history']);
 const MARKDOWN = /^(?:[A-Za-z0-9_][A-Za-z0-9_.-]*\/)*[A-Za-z0-9_][A-Za-z0-9_.-]*\.md$/;

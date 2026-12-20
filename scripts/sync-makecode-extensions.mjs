@@ -149,6 +149,17 @@ export const EXTENSIONS = [
     },
     {
         id: 'pxt-status-bar',
+        spec: 'github:jwunderl/pxt-status-bar#v0.2.10',
+        repo: 'jwunderl/pxt-status-bar',
+        tag: 'v0.2.10',
+        commit: '6177e118b46167166c62804308b1d6336266a17f',
+        licence: 'MIT',
+        holder: 'Joey Wunderlich',
+        target: 'arcade',
+        usedBy: ['archived darzu Arcade space-shooter projects']
+    },
+    {
+        id: 'pxt-status-bar',
         spec: 'github:jwunderl/pxt-status-bar#v0.4.1',
         repo: 'jwunderl/pxt-status-bar',
         tag: 'v0.4.1',

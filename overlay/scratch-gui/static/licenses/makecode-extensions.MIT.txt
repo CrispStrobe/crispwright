@@ -217,6 +217,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
+jwunderl/pxt-status-bar v0.2.10 (commit 6177e118b46167166c62804308b1d6336266a17f) — MIT
 jwunderl/pxt-status-bar v0.4.1 (commit efcd376357ae7215e65616a11283e03bceaa7fa2) — MIT
 https://github.com/jwunderl/pxt-status-bar
 ==============================================================================

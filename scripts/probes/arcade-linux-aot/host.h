@@ -284,8 +284,9 @@ enum arcade_status_comparison {
     ARCADE_STATUS_ZERO, ARCADE_STATUS_EQ, ARCADE_STATUS_NEQ, ARCADE_STATUS_LT,
     ARCADE_STATUS_LTE, ARCADE_STATUS_GT, ARCADE_STATUS_GTE
 };
-void game_create_status(unsigned slot, int32_t width, int32_t height, int32_t kind);
-struct arcade_sprite_ref game_spawn_status(int32_t width, int32_t height, int32_t kind, const char *source, int line);
+void game_create_status(unsigned slot, int32_t width, int32_t height, int32_t kind, bool smooth);
+struct arcade_sprite_ref game_spawn_status(int32_t width, int32_t height, int32_t kind,
+                                           bool smooth, const char *source, int line);
 void game_attach_status(unsigned slot, int target, bool has_padding, int32_t padding, int32_t offset);
 struct arcade_sprite_ref game_find_status(int32_t kind, unsigned anchor);
 void game_status_colors(unsigned slot, int32_t fill, int32_t background, bool has_drain, int32_t drain);

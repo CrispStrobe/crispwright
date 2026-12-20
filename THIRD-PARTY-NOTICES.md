@@ -1925,6 +1925,9 @@ compiler when a project's pxt.json names them. Unmodified:
   `9ef28dd8ec9e72548391746025a2c252fc8f9998`. MIT, Copyright (c) Microsoft Corporation. Vendored for: MakeCode approved list, preferred (Lights and Display); namespace neopixel.
 - **pxt-sonar** v0.0.6 — `microsoft/pxt-sonar` at
   `d72f6d0733c1903b7097e055d6a12d32105365bb`. MIT, Copyright (c) Microsoft Corporation. Vendored for: MakeCode approved list, preferred (Science); namespace sonar.
+- **pxt-status-bar** v0.2.10 — `jwunderl/pxt-status-bar` at
+  `6177e118b46167166c62804308b1d6336266a17f`. MIT, Copyright (c) 2020 Joey Wunderlich.
+  Vendored for archived Arcade space-shooter projects.
 - **pxt-status-bar** v0.4.1 — `jwunderl/pxt-status-bar` at
   `efcd376357ae7215e65616a11283e03bceaa7fa2`, for Arcade projects. MIT, Copyright (c) 2020 Joey Wunderlich. Vendored for: dependency of arcade-carnival.
 - **pxt-status-bar** v0.4.2 — `jwunderl/pxt-status-bar` at

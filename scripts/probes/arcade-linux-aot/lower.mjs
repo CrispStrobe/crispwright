@@ -8,7 +8,7 @@ import {decodePackedArcadeImage} from '../../../overlay/scratch-gui/src/lib/bw-m
 import {DARTS_MATH, MOTION_MATH, RANDOM_RANGE_MATH, SPRITE_UTIL_MATH, motionValueDeclarations} from './lower-motion-values.mjs';
 import {lowerMovementPath} from './lower-movement.mjs';
 import {lowerScalarClasses} from './lower-scalar-classes.mjs';
-import {ARCADE_COLOR_SPEC, ARCADE_SPRITE_UTIL_SPEC, ARCADE_TEXT_SPEC, ARCADE_TILEMAPS_SPEC, ARCADE_TIMERS_SPEC, arcadeProjectAssetLookup, arcadeProjectSources, isArcadeBackgroundScrollDependency} from './project.mjs';
+import {ARCADE_COLOR_SPEC, ARCADE_SPRITE_UTIL_SPEC, ARCADE_TEXT_SPEC, ARCADE_TILEMAPS_SPEC, ARCADE_TIMERS_SPEC, arcadeProjectAssetLookup, arcadeProjectSources, isArcadeBackgroundScrollDependency, usesLegacyArcadeStatusBar} from './project.mjs';
 import {lowerArcadeTilemap, lowerProjectTilemap, paletteIndex} from './lower-tilemap.mjs';
 
 const requireGui = createRequire(new URL('../../../packages/scratch-gui/package.json', import.meta.url));
@@ -528,6 +528,7 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
     }
     const projectConfig = projectFiles?.['pxt.json'] ? JSON.parse(projectFiles['pxt.json']) : null;
     const projectDependencies = projectConfig?.dependencies ?? null;
+    const smoothStatusByDefault = usesLegacyArcadeStatusBar(projectDependencies?.['pxt-status-bar']);
     const projectPalette = projectConfig?.palette;
     if (projectPalette !== undefined &&
         (!Array.isArray(projectPalette) || projectPalette.length !== 16 ||
@@ -1216,7 +1217,8 @@ game_continue_after_tile_move(${resume});`));
         if (api === 'statusbars.create') {
             const [width, height, kind] = call(initializer, 3);
             return bind + orderedIntegers([width, height, kind], scope, args => managed ?
-                `game_spawn_status(${[...args, ...location].join(', ')})` : `game_create_status(${[slot, ...args].join(', ')})`) + ';';
+                `game_spawn_status(${[...args, smoothStatusByDefault, ...location].join(', ')})` :
+                `game_create_status(${[slot, ...args, smoothStatusByDefault].join(', ')})`) + ';';
         }
         if (api === 'sprites.create' && arity >= 1 && arity <= 2) {
             const [image, kind] = call(initializer, arity);
