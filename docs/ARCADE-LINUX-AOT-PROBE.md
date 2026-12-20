@@ -2663,6 +2663,31 @@ Linux package tests.
   The first difference is the keyboard prompt at 5,300 ms. The native
   reset request arrives 60 ms after the pinned PXT request.
 
+### Linux Arcade paint helpers, display palettes, and text input
+
+- Paint and shade callbacks can invoke bounded void helpers that pass the
+  compositor target through nested calls. The two-light replay matches
+  12 complete RGB frames and sprite positions in pinned MakeCode across
+  loop-local updates, seeded jitter, palette mapping, and camera motion.
+  The original Duckie archive now passes native smoke and pinned MakeCode
+  compilation. Its complete lighting gameplay replay is a separate check.
+- The display uses the 16 authored project colors and applies RGB changes
+  from `image.setPalette`. Indexed paint and captured ending images retain
+  their color indices even when two entries have equal RGB values. The
+  raw-palette replay matches 21 whole RGB frames. Color Fading v0.2.3 is
+  bundled at its exact revision. Immediate `color.setColor` and restoration
+  through `color.originalPalette` or `color.resetColorsToDefault` match
+  31 further RGB frames.
+- Unit 4 now matches all 17 selected RGB checkpoints, including the default
+  keyboard prompt. Both Linux executables restart and reproduce the splash.
+  The pinned prompt fixture covers explicit controller alphabet mode and
+  Escape from keyboard mode while retaining input. The Linux reset request
+  still occurs 60 ms after pinned MakeCode in the original replay.
+- The four archived runtime failures all reproduced in pinned MakeCode.
+  Two fault on startup and two fault only on their triggering button.
+  Linux now reports null sprite references separately from expired handles
+  and includes the authored location in both diagnostics.
+
 ### Next Linux Arcade capabilities
 
 - **Shared project packaging.** Add authored TypeScript and active
@@ -2693,13 +2718,19 @@ Linux package tests.
   a live scene. Verify storage, overridden method dispatch and callable
   fields against pinned MakeCode. Re-audit the unchanged Cursor Menu
   archive without broadening the admitted scalar class storage model.
-- **Duckie render procedures.** Start at `screen.fillRect` in the
-  original lighting helper at `main.ts:86:13`. Thread the compositor
-  target through a bounded graph of paint-only helper calls. Include
-  `fillRect`, `mapRect`, helper locals and loops. Reject waits and calls
-  from gameplay. Compare two light instances, palette mapping, random
-  jitter order and camera movement against pinned MakeCode, then replay
-  the unchanged Duckie archive through its first active lighting frame.
+- **Duckie lighting gameplay.** Use the unchanged Duckie archive
+  after its successful native smoke and pinned MakeCode compile. Record
+  camera movement across the dark scene and overlapping lights at
+  fixed input times. Compare whole RGB frames, sprite positions, palette
+  changes and random draw order. Keep the two-light fixture as the
+  isolated compositor regression.
+- **Color Fading timed operations.** Start from the exact vendored
+  `pxt-color` v0.2.3. Add `startFade`, `pauseUntilFadeDone` and timed
+  `setColor` with the anchored start time and per-channel rounding used
+  by pinned MakeCode. Verify intermediate frames, stop and replace
+  behavior, restoration after dialog, and duplicate-color indices.
+  Next qualify `Palette` objects and partial copies with explicit bounds.
+  Re-audit all nine original projects with this dependency revision.
 - **Dino after the first periodic spawn.** Retain both exact startup
   schedules and the spawn at 1,030 ms. Extend thrust and release
   input through a later spawn and check sprite lifetimes and sampled
@@ -2733,23 +2764,12 @@ Linux package tests.
   connections, and custom rendering in the original Bigger Tilemaps
   archive. Bomberman still lacks the resource named in its pinned
   compiler diagnostic.
-- **Unit 4 prompt presentation and timing.** Use the exact
+- **Unit 4 blink and reset timing.** Use the exact
   `verify-unit4-replay.mjs` fixture with `DaneMaldonado/unit-4-project`.
-  Match the pinned default system-keyboard prompt while preserving the
-  explicit controller alphabet mode. Drive both a matching name and a
-  missing name through the corresponding authored menu. Match the blink
-  transitions at each scheduled edge, the reset request time, and the
-  startup frame and input state after a relocated Linux package relaunch.
-- **Classify expired-sprite runtime failures.** Reproduce the four
-  runtime failures from the full archive audit with the same startup
-  and input schedule in native Linux and pinned PXT. Check the
-  uninitialized actor passed to `animation.stopAnimation` in
-  `MiroTotev/demo_arcade`, the early status-bar write in
-  `issue4th/untitled`, and input handlers that can reach unset actors
-  in `PomPomMom/base-code-conditionals` and `GustavLK/sep1-spil`.
-  Record guest faults with their authored locations. For any Linux
-  divergence, add a differential replay covering before assignment and
-  after actor creation or destruction before re-running the exact archive.
+  Retain all 17 matched RGB checkpoints and the separate system-keyboard
+  and alphabet fixtures. Drive a missing name through the authored flow.
+  Match each blink transition and the reset request time, then verify the
+  opening frame and input state after a relocated Linux package relaunch.
 - **Stateful Darts sprites.** Start with the `Dart` binding on line 83 of
   `meltedelement/darts`. Use the bundled PXT Darts implementation to
   qualify construction, Sprite subtype identity, flight, landing and
