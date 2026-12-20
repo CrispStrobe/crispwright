@@ -4,11 +4,18 @@ export const MOTION_MATH = new Map([
     ['Math.abs', {functionName: 'fabs', arity: 1, alwaysReal: false}],
     ['Math.min', {functionName: 'arcade_real_min', arity: 2, alwaysReal: false}],
     ['Math.max', {functionName: 'arcade_real_max', arity: 2, alwaysReal: false}],
+    ['Math.constrain', {functionName: 'arcade_real_constrain', arity: 3, alwaysReal: false}],
     ['Math.sqrt', {functionName: 'sqrt', arity: 1, alwaysReal: true}],
+    ['Math.pow', {functionName: 'arcade_real_pow', arity: 2, alwaysReal: true}],
     ['Math.sin', {functionName: 'sin', arity: 1, alwaysReal: true}],
     ['Math.cos', {functionName: 'cos', arity: 1, alwaysReal: true}],
     ['Math.atan2', {functionName: 'atan2', arity: 2, alwaysReal: true}]
 ]);
+
+export const RANDOM_RANGE_MATH = new Map(
+    ['randint', 'Math.randomRange'].map(api => [api,
+        {functionName: 'game_random_range', arity: 2, fractionalBounds: true}])
+);
 
 export const DARTS_MATH = new Map([
     ['darts.degreeToRadian', {functionName: 'arcade_degrees_to_radians', arity: 1, alwaysReal: true}],
@@ -130,10 +137,11 @@ export function motionValueDeclarations (ts, file, coordinates, arithmetic, proc
             node.arguments.length === 1) {
             listWrites.push([listBinding(node.expression.expression), node.arguments[0]]);
         }
-        if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer &&
+        if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) &&
             (!node.type || node.type.kind === ts.SyntaxKind.NumberKeyword) &&
-            !namespaceVariable(node)) {
+            !namespaceVariable(node) && (node.initializer || ts.isBlock(node.parent.parent.parent))) {
             declarations.add(node);
+            if (!node.initializer) return;
             let literal = node.initializer;
             while (ts.isParenthesizedExpression(literal)) literal = literal.expression;
             if (ts.isPrefixUnaryExpression(literal) && literal.operator === ts.SyntaxKind.MinusToken) {
@@ -202,7 +210,7 @@ export function motionValueDeclarations (ts, file, coordinates, arithmetic, proc
         if (callee) return motion.has(callee);
         const math = mathCalls.get(node.expression.getText(file));
         return math && node.arguments.length === math.arity &&
-            (math.alwaysReal || node.arguments.some(argument => readsMotion(argument, boundary)));
+            (math.alwaysReal || node.arguments.some(argument => readsMotion(argument, boundary || math.fractionalBounds)));
     }
 
     let previousSize;

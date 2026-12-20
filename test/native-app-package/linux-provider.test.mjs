@@ -718,3 +718,76 @@ test('cancellation stops a live compiler and removes its unpublished application
         if (pid) { try { process.kill(pid, 'SIGKILL'); } catch (error) { if (error.code !== 'ESRCH') throw error; } }
     }
 });
+
+test('shared CLI packages a digest-bound TypeScript project with regenerated resources', async () => {
+    const {resolveProjectInputs} = await import('../../scripts/lib/pxt-node.mjs');
+    const authoring = join(work, 'Arcade project authoring');
+    const assets = join(authoring, 'assets');
+    await mkdir(assets, {recursive: true});
+    const code = [
+        'tiles.setTilemap(tilemap`Workshop`)',
+        'let walker = sprites.create(img`9`, SpriteKind.Player)',
+        'tiles.placeOnTile(walker, tiles.getTileLocation(2, 1))',
+        'controller.A.onEvent(ControllerButtonEvent.Pressed, () => { moveWalker() })'
+    ].join('\r\n');
+    const pxt = {name: 'shared project', files: ['main.ts', 'movement.ts', 'tilemap.g.jres'],
+        dependencies: {device: '*'}};
+    const files = {
+        'pxt.json': JSON.stringify(pxt),
+        'movement.ts': 'function moveWalker() {\r\n    tiles.placeOnTile(walker, tiles.getTileLocation(1, 1))\r\n}\r\n',
+        'tilemap.g.jres': await readFile(join(root, 'scripts/probes/arcade-linux-aot/project-tilemaps/tilemap.g.jres'), 'utf8')
+    };
+    const generated = (await resolveProjectInputs('arcade', {...files, 'main.ts': code})).generatedRootFiles['tilemap.g.ts'];
+    files['tilemap.g.ts'] = generated;
+    files['pxt.json'] = JSON.stringify({...pxt, files: [...pxt.files, 'tilemap.g.ts']});
+    for (const [name, text] of Object.entries(files)) await writeFile(join(assets, name), text);
+    const documentPath = await jsonFile(authoring, 'document.json', document(code));
+    const snapshotPath = join(authoring, 'source.json');
+    const captured = invoke('snapshot', documentPath, '--kind', 'authored', '--assets', assets, '--out', snapshotPath);
+    assert.equal(captured.status, 0, captured.stderr + captured.stdout);
+    const snapshot = await json(snapshotPath);
+    const descriptorPath = await jsonFile(authoring, 'descriptor.json',
+        await createApplicationDescriptor({snapshot, ...config()}));
+    const destination = join(work, 'shared project output');
+    const build = () => invoke('build', snapshotPath, '--descriptor', descriptorPath, '--provider', provider,
+        '--assets', assets, '--out', destination);
+    await writeFile(join(assets, 'movement.ts'), files['movement.ts'] + '\n');
+    const rejected = build();
+    assert.notEqual(rejected.status, 0);
+    assert.ok(rejected.json.diagnostics.some(issue => issue.code === 'asset-digest-mismatch'));
+    await assert.rejects(lstat(destination), {code: 'ENOENT'});
+    await writeFile(join(assets, 'movement.ts'), files['movement.ts']);
+    const built = build();
+    assert.equal(built.status, 0, built.stderr + built.stdout);
+    const moved = join(work, 'shared project relocated');
+    await rename(destination, moved);
+    await rm(authoring, {recursive: true});
+    const verified = verifyCli(moved);
+    assert.equal(verified.status, 0, verified.stderr + verified.stdout);
+    const app = join(moved, 'arcade-app');
+    const manifest = await verifyArcadePackageDirectory(app);
+    assert.deepEqual(await json(join(app, manifest.source.path)), {...files, 'main.ts': code});
+    assert.deepEqual(await json(join(app, manifest.generated.companions.path)), {'tilemap.g.ts': generated});
+    assert.equal(manifest.compilerInputs.pxt.execution, 'offline');
+    const audit = await json(join(moved, 'package-evidence.json'));
+    assert.equal(audit.snapshotSha256, snapshot.snapshotSha256);
+    for (const name of [manifest.source.path, manifest.generated.companions.path]) {
+        const path = 'arcade-app/' + name;
+        assert.equal(audit.inventory.find(entry => entry.path === path).sha256, sha256(await readFile(join(moved, path))));
+    }
+    const map = await json(join(moved, 'source-map.json'));
+    assert.ok(map.mappings.some(entry => entry.sourceFile === 'main.ts'));
+    assert.ok(map.mappings.some(entry => entry.sourceFile === 'movement.ts'));
+    const observed = join(work, 'shared project execution');
+    await mkdir(observed);
+    const frames = execFileSync(join(app, 'arcade-probe'), ['--probe', observed, 'a'], {
+        cwd: observed, encoding: 'utf8', timeout: 10000,
+        env: {PATH: '', SDL_VIDEODRIVER: 'dummy', SDL_AUDIODRIVER: 'dummy', LANG: 'C'}
+    }).trim().split('\n').map(line => JSON.parse(line));
+    assert.deepEqual(frames.map(frame => [frame.x, frame.y]), [[40, 24], [24, 24]]);
+    const launcher = join(work, 'shared project launchers');
+    await mkdir(launcher);
+    const desktop = invoke('desktop', moved, '--out', launcher);
+    assert.equal(desktop.status, 0, desktop.stderr + desktop.stdout);
+    assert.equal(desktop.json.program, join(app, 'arcade-probe'));
+});

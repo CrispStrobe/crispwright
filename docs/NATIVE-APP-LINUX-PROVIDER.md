@@ -13,6 +13,27 @@ Scratch or the full Arcade SDK. Blocks, pseudocode, BASIC and editor export
 integration remain open. The [Linux package guide](LINUX-AOT-PACKAGING.md)
 describes the underlying compiler, dependency inventory and platform limits.
 
+## Build a TypeScript Arcade project
+
+Keep the exact `main.ts` text in the authored Code document. Put `pxt.json`
+and each other production file it declares in a dedicated directory. This
+includes subordinate TypeScript sources and any declared JRES resources
+and generated companions. Use that directory as `--assets` for both
+`app snapshot` and `app build`. The provider verifies the input inventory
+and every snapshot digest before staging. The output preserves
+`arcade-app/source/project.json` and binds all package files, including
+regenerated resource companions, to the build receipt.
+
+```sh
+node bin/bwlite.mjs app snapshot arcade-document.json --kind authored --assets project-files --out source.json
+node bin/bwlite.mjs app describe source.json --config linux-arcade-profile.json --out descriptor.json
+node bin/bwlite.mjs app build source.json --descriptor descriptor.json --assets project-files \
+  --provider arcade-linux-x86_64-experimental --out my-arcade-app
+```
+
+The shared provider accepts TypeScript projects. Active Python projects use
+the standalone packager.
+
 ## Prepare the build host
 
 Use Linux x86-64, Node 22, a C compiler, binutils, `pkg-config`, SDL2 development
@@ -86,8 +107,7 @@ path, rather than inventing a native-only document shape.
 
 The snapshot retains the exact text, including Unicode, line endings and the
 authored revision. Unpaired UTF-16 surrogates refuse because they cannot be
-preserved as UTF-8. Generated C and the packaged `source/game.ts` are derived
-files; neither becomes an independent editable source of truth.
+preserved as UTF-8. The packaged source preserves those bytes, and generated C remains a derived output.
 
 ### Build the selected Code document from a saved project
 
@@ -174,6 +194,8 @@ successfully published result is retained. The API also accepts `AbortSignal`.
 | --- | --- |
 | `arcade-app/arcade-probe` | The actual executable Linux x86-64 ELF |
 | `arcade-app/source/game.ts` | Exact UTF-8 bytes from the authored document |
+| `arcade-app/source/project.json` | Exact declared project file map for project builds |
+| `arcade-app/generated/resource-companions.json` | Regenerated resource companions when the project declares them |
 | `arcade-app/generated/game.c` | Generated C with authored statement locations |
 | `arcade-app/runtime/`, `arcade-app/LICENSE` | Linked runtime source and its license |
 | `arcade-app/manifest.json` | Existing native package manifest, tool and dependency inventory |

@@ -1940,6 +1940,9 @@ compiler when a project's pxt.json names them. Unmodified:
 - **arcade-sprite-util** v0.4.1 — `jwunderl/arcade-sprite-util` at
   `3990483c33eac14e71e37570f7fca5df0ccfe1d1`, for Arcade projects. MIT, Copyright (c)
   2020 Joey Wunderlich. Vendored for archived projects and Linux differential replays.
+- **Color Fading** v0.2.3 — `jwunderl/pxt-color` at
+  `8ab36179e6577947dbb742aa5650bc9cf7a31da8`, for Arcade projects.
+  MIT, Copyright (c) 2019 Joey Wunderlich.
 - **arcade-carnival** v0.0.7 — `microsoft/arcade-carnival` at
   `915caca4a2d83a7071df59407a9987992c083750`, for Arcade projects. MIT, Copyright (c) Microsoft Corporation. Vendored for: 4 Arcade programs of the surveyed corpus (namespace carnival).
 - **pxt-settings-blocks** v1.0.0 — `microsoft/pxt-settings-blocks` at

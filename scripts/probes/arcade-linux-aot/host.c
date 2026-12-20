@@ -298,11 +298,25 @@ static unsigned tile_overlap_count;
 static int current_tile_size = 16;
 static SDL_AudioDeviceID audio;
 static bool probe_input;
-static SDL_Texture *canvas, *ending_background;
-static unsigned char last_frame[WIDTH * HEIGHT * 3];
+static SDL_Texture *canvas, *ending_background, *palette_output;
+static uint32_t last_frame[WIDTH * HEIGHT];
+static uint32_t display_palette[16], project_palette[16], extension_palette[16];
+static bool project_palette_initialized, extension_palette_initialized;
+struct color_fade {
+    uint32_t from[16], to[16];
+    uint64_t worker_start, started_at, last_step;
+    int32_t duration;
+    bool worker, active;
+};
+static struct color_fade color_fades[MAX_DIALOG_DEPTH + 1];
+static bool custom_display_palette;
 static unsigned tone_count, last_samples, last_crossings, last_peak;
 static int last_hz;
 static uint64_t frame_millis, clock_millis, scene_millis;
+// During SDL dispatch, visual effects can use the input arrival clock
+// while the rest of the callback retains the current scene timestamp.
+static uint64_t input_arrival_millis = UINT64_MAX;
+static uint64_t probe_input_arrival = UINT64_MAX;
 static int effect_frame_phase;
 static uint32_t random_state;
 
@@ -600,6 +614,19 @@ int32_t game_randint(int32_t first, int32_t second) {
     return (int32_t)(minimum + (int64_t)(arcade_random() * (maximum - minimum + 1)));
 }
 
+double game_random_range(double first, double second) {
+    if (first == second) return first;
+    if (first > second) {
+        const double swapped = first;
+        first = second;
+        second = swapped;
+    }
+    const double draw = arcade_random();
+    const double width = second - first;
+    if (floor(first) == first && floor(second) == second) return first + floor(draw * (width + 1));
+    return first + draw * width;
+}
+
 bool game_percent_chance(double percentage) {
     if (percentage >= 100) return true;
     if (percentage <= 0) return false;
@@ -622,14 +649,8 @@ static void update_camera(struct arcade_camera *state) {
     state->draw_y += (int32_t)(arcade_random() * amplitude);
 }
 
-int64_t game_camera_property(enum arcade_camera_property property) {
-    struct arcade_camera *state = current_camera();
-    if (property == ARCADE_CAMERA_DRAW_LEFT) return state->draw_x;
-    if (property == ARCADE_CAMERA_DRAW_TOP) return state->draw_y;
-    if (state->follow >= 0) {
-        const struct arcade_sprite *followed = &sprites[state->follow];
-        if (followed->x_fp != state->followed_x || followed->y_fp != state->followed_y) update_camera(state);
-    }
+int64_t game_camera_stored_property(enum arcade_camera_property property) {
+    const struct arcade_camera *state = current_camera();
     switch (property) {
     case ARCADE_CAMERA_X: return state->x + WIDTH / 2;
     case ARCADE_CAMERA_Y: return state->y + HEIGHT / 2;
@@ -637,13 +658,24 @@ int64_t game_camera_property(enum arcade_camera_property property) {
     case ARCADE_CAMERA_RIGHT: return state->x + WIDTH;
     case ARCADE_CAMERA_TOP: return state->y;
     case ARCADE_CAMERA_BOTTOM: return state->y + HEIGHT;
-    default: return 0;
+    case ARCADE_CAMERA_DRAW_LEFT: return state->draw_x;
+    case ARCADE_CAMERA_DRAW_TOP: return state->draw_y;
     }
+    return 0;
+}
+
+int64_t game_camera_property(enum arcade_camera_property property) {
+    struct arcade_camera *state = current_camera();
+    if (property != ARCADE_CAMERA_DRAW_LEFT && property != ARCADE_CAMERA_DRAW_TOP && state->follow >= 0) {
+        const struct arcade_sprite *followed = &sprites[state->follow];
+        if (followed->x_fp != state->followed_x || followed->y_fp != state->followed_y) update_camera(state);
+    }
+    return game_camera_stored_property(property);
 }
 
 void game_camera_shake(int32_t amplitude, int32_t duration) {
     struct arcade_camera *state = current_camera();
-    state->shake_start = clock_millis;
+    state->shake_start = input_arrival_millis != UINT64_MAX ? input_arrival_millis : clock_millis;
     state->shake_amplitude = amplitude;
     state->shake_duration = amplitude > 0 && duration > 0 ? duration : 0;
 }
@@ -800,12 +832,22 @@ double game_tile_location_axis(struct arcade_tile_location location, bool column
     return column ? location.column : location.row;
 }
 
-int32_t game_tile_location_pixel(struct arcade_tile_location location, bool horizontal, const char *source, int line) {
+static int32_t tile_location_origin(struct arcade_tile_location location, bool horizontal, const char *source, int line) {
     const int32_t cell = game_to_int32(game_tile_location_axis(location, horizontal, source, line));
-    // The pinned Location getter applies a signed shift, then adds a half tile.
+    // The pinned Location getter applies a signed shift at the active map scale.
     const uint32_t bits = (uint32_t)cell * (uint32_t)current_tile_size;
-    const int32_t shifted = (int32_t)(bits > INT32_MAX ? (int64_t)bits - INT64_C(4294967296) : bits);
-    return shifted + current_tile_size / 2;
+    return (int32_t)(bits > INT32_MAX ? (int64_t)bits - INT64_C(4294967296) : bits);
+}
+
+int32_t game_tile_location_pixel(struct arcade_tile_location location, bool horizontal, const char *source, int line) {
+    return tile_location_origin(location, horizontal, source, line) + current_tile_size / 2;
+}
+
+int32_t game_tile_location_edge(struct arcade_tile_location location, bool horizontal, bool far_edge,
+        const char *source, int line) {
+    const int64_t edge = (int64_t)tile_location_origin(location, horizontal, source, line) +
+        (far_edge ? current_tile_size : 0);
+    return arcade_checked_number(edge, source, line);
 }
 
 struct arcade_tile_location game_neighbor_tile(struct arcade_tile_location location, int dx, int dy,
@@ -923,7 +965,8 @@ struct arcade_sprite_ref game_capture_sprite(unsigned slot) {
 
 unsigned game_resolve_sprite(struct arcade_sprite_ref ref, const char *source, int line) {
     if (!live_sprite_ref(ref)) {
-        SDL_SetError("%s:%d: Arcade sprite binding is empty or its sprite has expired", source, line);
+        const char *reason = ref.generation ? "Arcade sprite reference has expired" : "Arcade sprite reference is null";
+        SDL_SetError("%s:%d: %s", source, line, reason);
         fail("Read Arcade sprite");
     }
     return ref.slot;
@@ -3215,10 +3258,106 @@ void game_fiber_play_tone(struct arcade_fiber *fiber, int32_t hz, int32_t millis
     game_fiber_pause(fiber, milliseconds, step);
 }
 
+static void apply_display_palette(const uint32_t colors[16]) {
+    memcpy(display_palette, colors, sizeof(display_palette));
+    custom_display_palette = memcmp(display_palette, palette, sizeof(display_palette)) != 0;
+}
+
+void game_install_project_palette(const uint32_t colors[16]) {
+    memcpy(project_palette, colors, sizeof(project_palette));
+    project_palette_initialized = true;
+    apply_display_palette(colors);
+}
+
+void game_color_reset(void) {
+    memcpy(extension_palette, project_palette_initialized ? project_palette : palette, sizeof(extension_palette));
+    extension_palette_initialized = true;
+    apply_display_palette(extension_palette);
+}
+
+static void step_color_fade(uint64_t millis) {
+    struct color_fade *fade = &color_fades[current_dialog_depth()];
+    if (!fade->active || millis < fade->worker_start + FRAME_PERIOD_MS) return;
+    // The pinned extension's scene-owned forever worker steps every 20 ms.
+    const uint64_t step = millis - (millis - fade->worker_start) % FRAME_PERIOD_MS;
+    if (step <= fade->last_step || step < fade->started_at) return;
+    fade->last_step = step;
+    const uint64_t elapsed = step - fade->started_at;
+    if (fade->duration <= 0 || elapsed >= (uint64_t)fade->duration) {
+        memcpy(extension_palette, fade->to, sizeof(extension_palette));
+        fade->active = false;
+    } else {
+        for (unsigned index = 0; index < 16; ++index) {
+            uint32_t rgb = 0;
+            for (unsigned shift = 0; shift < 24; shift += 8) {
+                const int from = (fade->from[index] >> shift) & 255;
+                const int to = (fade->to[index] >> shift) & 255;
+                const double change = (to - from) * ((double)elapsed / fade->duration);
+                rgb |= (uint32_t)(from + (int)floor(change + 0.5)) << shift;
+            }
+            extension_palette[index] = rgb;
+        }
+    }
+    apply_display_palette(extension_palette);
+}
+
+void game_color_set(int32_t index, int32_t rgb, int32_t duration) {
+    if (index <= 0 || index > 15) return;
+    if (!extension_palette_initialized) game_color_reset();
+    const uint64_t start = input_arrival_millis != UINT64_MAX ? input_arrival_millis : clock_millis;
+    step_color_fade(start);
+    const uint32_t color = (uint32_t)rgb & UINT32_C(0x00ffffff);
+    if (!duration) {
+        extension_palette[index] = color;
+        apply_display_palette(extension_palette);
+        return;
+    }
+    struct color_fade *fade = &color_fades[current_dialog_depth()];
+    if (!fade->worker) {
+        fade->worker = true;
+        fade->worker_start = start;
+    }
+    fade->active = true;
+    fade->started_at = start;
+    fade->duration = duration;
+    memcpy(fade->from, extension_palette, sizeof(fade->from));
+    memcpy(fade->to, extension_palette, sizeof(fade->to));
+    fade->to[index] = color;
+    apply_display_palette(extension_palette);
+}
+
+void game_palette_set_buffer(const struct arcade_list *buffer, const char *source, int line) {
+    if (game_list_length(buffer) != 48) {
+        SDL_SetError("%s:%d: An Arcade palette requires 48 RGB bytes", source, line);
+        fail("Set Arcade palette");
+    }
+    uint32_t colors[16];
+    for (unsigned index = 0; index < 16; ++index) {
+        colors[index] = (uint32_t)game_buffer_get(buffer, 3 * index) << 16 |
+            (uint32_t)game_buffer_get(buffer, 3 * index + 1) << 8 |
+            (uint32_t)game_buffer_get(buffer, 3 * index + 2);
+    }
+    apply_display_palette(colors);
+}
+
 static uint32_t framebuffer_color(unsigned index) {
     // Both 0 and 15 display as black. Retain the logical palette index in the
     // framebuffer's alpha byte so a later screen.mapRect can distinguish them.
     return palette[index] | (index == 0 ? UINT32_C(0xfe000000) : UINT32_C(0xff000000));
+}
+
+static unsigned framebuffer_index(uint32_t pixel) {
+    // The ending dissolve clears the underlying indexed image to color zero.
+    if (!pixel) return 0;
+    unsigned index = 0;
+    while (index < 15 && pixel != framebuffer_color(index)) ++index;
+    return index;
+}
+
+static void recolor_frame(uint32_t pixels[WIDTH * HEIGHT], const uint32_t colors[16]) {
+    for (unsigned index = 0; index < WIDTH * HEIGHT; ++index) {
+        pixels[index] = UINT32_C(0xff000000) | colors[framebuffer_index(pixels[index])];
+    }
 }
 
 static void color(SDL_Renderer *renderer, unsigned index) {
@@ -4045,6 +4184,7 @@ static unsigned current_dialog_depth(void) {
 
 static void release_dialog_scene(void) {
     const unsigned depth = current_dialog_depth();
+    color_fades[depth] = (struct color_fade){0};
     missing_animation_target[depth].source = NULL;
     release_action_animation_scene(depth);
     modern_animation_registration[depth] = 0;
@@ -4349,7 +4489,7 @@ void game_finish_legacy(bool win, enum arcade_effect effect) {
 }
 
 static void remember_frame(SDL_Renderer *renderer) {
-    if (SDL_RenderReadPixels(renderer, NULL, SDL_PIXELFORMAT_RGB24, last_frame, WIDTH * 3) < 0) {
+    if (SDL_RenderReadPixels(renderer, NULL, SDL_PIXELFORMAT_ARGB8888, last_frame, WIDTH * sizeof(*last_frame)) < 0) {
         fail("Capture Arcade ending background");
     }
 }
@@ -4578,6 +4718,7 @@ void game_dialog_string(const char16_t *message, int32_t length, bool on_screen_
     dialog.text_prompt = true;
     dialog.prompt_length = length < 0 ? 0u : length > MAX_PROMPT_TEXT ? MAX_PROMPT_TEXT : (unsigned)length;
     dialog.prompt_keyboard = !on_screen_keyboard;
+    if (dialog.prompt_keyboard) dialog.prompt_changed_at = dialog.opened_at;
 }
 
 void game_dialog_confirm(const char16_t *title, const char16_t *subtitle) {
@@ -5578,19 +5719,20 @@ static void draw_hud(SDL_Renderer *renderer) {
 
 enum { MAX_RENDER_CALLBACKS = 16, ON_PAINT_Z = -20, ON_SHADE_Z = 80 };
 static struct render_callback {
-    void (*run)(void *);
+    void (*run)(void *, void *);
+    void *locals;
     uint64_t generation;
     int32_t z;
 } render_callbacks[MAX_RENDER_CALLBACKS];
 static unsigned render_callback_count;
 
-void game_register_render_callback(void (*run)(void *), bool shade) {
+void game_register_render_callback(void (*run)(void *, void *), bool shade, void *locals) {
     if (render_callback_count == MAX_RENDER_CALLBACKS) {
         SDL_SetError("Too many Arcade render callbacks");
         fail("Register Arcade render callback");
     }
     render_callbacks[render_callback_count++] = (struct render_callback){
-        run, ++sprite_generation, shade ? ON_SHADE_Z : ON_PAINT_Z
+        run, locals, ++sprite_generation, shade ? ON_SHADE_Z : ON_PAINT_Z
     };
 }
 
@@ -5654,8 +5796,7 @@ void game_map_screen_rect(void *target, int32_t x, int32_t y, int32_t width, int
     for (int row = 0; row < region.h; ++row) {
         for (int column = 0; column < region.w; ++column) {
             const uint32_t pixel = pixels[row * region.w + column];
-            unsigned index = 0;
-            while (index < 15 && pixel != framebuffer_color(index)) ++index;
+            const unsigned index = framebuffer_index(pixel);
             if (map[index] == index) continue;
             color(target, map[index]);
             if (SDL_RenderDrawPoint(target, region.x + column, region.y + row) < 0) fail("Map Arcade paint pixel");
@@ -5758,7 +5899,8 @@ static void draw(SDL_Renderer *renderer, uint64_t delta) {
             continue;
         }
         if (entry.kind == RENDER_CALLBACK) {
-            render_callbacks[entry.slot].run(renderer);
+            const struct render_callback callback = render_callbacks[entry.slot];
+            callback.run(renderer, callback.locals);
             continue;
         }
         if (entry.kind == RENDER_PARTICLE) {
@@ -5901,7 +6043,7 @@ struct arcade_fiber {
     uint64_t due, order, timeout;
     unsigned step;
     struct arcade_button_queue queue;
-    bool repeat, after_frame, controller, continue_under_dialog, timer;
+    bool repeat, after_frame, controller, continue_under_dialog, timer, timed_pause;
 };
 static struct arcade_fiber fibers[MAX_FIBERS], frame_script, startup_script;
 static void mark_callback_images(void);
@@ -5988,6 +6130,7 @@ static struct arcade_fiber *reserve_fiber(void) {
 }
 
 static void schedule_fiber(struct arcade_fiber *fiber, uint64_t due, bool after_frame) {
+    fiber->timed_pause = false;
     fiber->due = due;
     fiber->after_frame = after_frame;
     fiber->order = ++fiber_order;
@@ -6141,6 +6284,7 @@ static void mark_fiber_callbacks(const struct arcade_fiber *fiber) {
 
 static void collect_callback_contexts(void) {
     if (!callback_contexts) return;
+    for (unsigned index = 0; index < render_callback_count; index++) mark_callback_locals(render_callbacks[index].locals);
     for (unsigned index = 0; index < frame_callback_count; index++) mark_callback_locals(frame_callbacks[index].locals);
     for (unsigned index = 0; index < MAX_FIBERS; index++) mark_fiber_callbacks(&fibers[index]);
     mark_fiber_callbacks(&startup_script);
@@ -6456,6 +6600,7 @@ void game_fiber_pause(struct arcade_fiber *fiber, int32_t millis, unsigned step)
     fiber->step = step;
     suspend_tile_handler(fiber, false);
     schedule_fiber(fiber, clock_millis + (millis > 0 ? (uint64_t)millis : 1), false);
+    fiber->timed_pause = true;
 }
 
 void game_fiber_complete(struct arcade_fiber *fiber) {
@@ -6492,6 +6637,44 @@ void game_pause_then(int32_t millis, void (*resume)(void)) {
     struct arcade_fiber *fiber = reserve_fiber();
     *fiber = (struct arcade_fiber){.continuation = resume};
     schedule_fiber(fiber, clock_millis + (millis > 0 ? (uint64_t)millis : 1), false);
+}
+
+// A waiter keeps the deadline of the Fade object it observed. Replacing
+// the scene's active fade does not change any already queued waiter.
+static uint64_t color_wait_resume_at(void) {
+    static uint64_t poll_start, poll_end;
+    const struct color_fade *fade = &color_fades[current_dialog_depth()];
+    const uint64_t now = input_arrival_millis != UINT64_MAX ? input_arrival_millis : clock_millis;
+    if (!fade->active || fade->duration <= 0) return 0;
+    const uint64_t deadline = fade->started_at + (uint64_t)fade->duration;
+    if (now >= deadline) return 0;
+    // The pinned extension uses the cooperative 50 ms condition queue.
+    if (now >= poll_end) poll_start = now;
+    const uint64_t phase = (deadline - poll_start) % CONDITION_POLL_MS;
+    const uint64_t due = deadline + (phase ? CONDITION_POLL_MS - phase : 0);
+    if (due >= poll_end) poll_end = due + CONDITION_POLL_MS;
+    return due;
+}
+
+void game_color_wait_then(void (*resume)(void)) {
+    const uint64_t due = color_wait_resume_at();
+    if (!due) {
+        resume();
+        return;
+    }
+    struct arcade_fiber *fiber = reserve_fiber();
+    *fiber = (struct arcade_fiber){.continuation = resume};
+    schedule_fiber(fiber, due, false);
+}
+
+bool game_fiber_wait_for_color(struct arcade_fiber *fiber, unsigned step) {
+    const uint64_t due = color_wait_resume_at();
+    if (!due) return false;
+    fiber->step = step;
+    suspend_tile_handler(fiber, false);
+    schedule_fiber(fiber, due, false);
+    fiber->timed_pause = true;
+    return true;
 }
 
 void game_after_frame_then(void (*resume)(void)) {
@@ -6551,11 +6734,28 @@ static void tick_fibers(uint64_t millis, bool after_frame) {
         next->condition = NULL;
         if (next->tile_chain) resume_tile_handler(next);
         else if (next == &frame_script) run_resumed_fiber(next);
-        else run_independent_fiber(next);
+        else {
+            const uint64_t frame_time = clock_millis;
+            // PXT startup pauses can finish between two draws. Use their
+            // scheduled time for promptly serviced continuations so a chain
+            // of subframe pauses does not drift by one rounding step each.
+            if (next == &startup_script && next->timed_pause && millis - next->due < FRAME_PERIOD_MS) {
+                clock_millis = next->due;
+            }
+            next->timed_pause = false;
+            run_independent_fiber(next);
+            clock_millis = frame_time;
+        }
     }
 }
 
 static void finish_frame_state(uint64_t delta) {
+    // Particle onUpdate runs before the prerender camera follows its sprite.
+    if (!hud.game_over) {
+        const uint64_t effect_time = dialog_frame_time(clock_millis, effect_frame_phase);
+        // Probe input can advance by less than a frame while changing phase.
+        update_effects(effect_time < last_effect_update ? last_effect_update : effect_time);
+    }
     update_camera(&camera);
     camera.rendered_x = camera.draw_x;
     camera.rendered_y = camera.draw_y;
@@ -6564,11 +6764,6 @@ static void finish_frame_state(uint64_t delta) {
     destroy_offscreen_sprites(0, camera.rendered_x, camera.rendered_y);
     update_legacy_speech(0, &camera, delta);
     update_status_bars();
-    if (!hud.game_over) {
-        const uint64_t effect_time = dialog_frame_time(clock_millis, effect_frame_phase);
-        // Probe input can advance by less than a frame while changing phase.
-        update_effects(effect_time < last_effect_update ? last_effect_update : effect_time);
-    }
 }
 
 static void finish_frame(SDL_Renderer *renderer, uint64_t millis, uint64_t delta) {
@@ -6582,11 +6777,16 @@ static void finish_frame(SDL_Renderer *renderer, uint64_t millis, uint64_t delta
     if (hud.game_over) return;
     finish_frame_state(delta);
     draw(renderer, delta);
+    const bool finished_during_draw = hud.game_over;
     // PXT queues overlap effects after the frame. The next draw presents them.
     if (!hud.game_over) dispatch_overlaps();
     if (!hud.game_over && !dialog_busy()) dispatch_button_repeats(delta);
     if (!hud.game_over && !dialog_busy()) dispatch_browser_key_repeats(delta);
     if (fiber_order) tick_fibers(millis, true);
+    // A finish requested after the draw clones the displayed frame, including
+    // this frame's shading. A finish during the draw may already have captured
+    // the screen at an earlier HUD phase.
+    if (!finished_during_draw && hud.game_over) remember_frame(renderer);
 }
 
 static void resume_tile_handler(struct arcade_fiber *fiber) {
@@ -7106,8 +7306,8 @@ static const struct { SDL_Keycode key; unsigned id, modifier; } browser_keycodes
 };
 enum { BROWSER_KEY_COUNT = 1020, BROWSER_KEY_LISTENERS = 64 };
 struct browser_key_state {
-    bool enabled, pressed;
-    double elapsed, repeat;
+    bool enabled, pressed, delay_override, interval_override;
+    double elapsed, repeat, delay, interval;
     void (*primary[3])(void);
 };
 static struct browser_key_state browser_keys[BROWSER_KEY_COUNT];
@@ -7135,6 +7335,17 @@ void game_browser_key_repeat_default(double delay, double interval) {
     browser_key_interval = fmax(1, interval);
 }
 
+void game_browser_key_repeat_setting(unsigned key, bool delay, bool use_default, double value) {
+    struct browser_key_state *state = &browser_keys[key];
+    if (delay) {
+        state->delay_override = !use_default;
+        state->delay = value;
+    } else {
+        state->interval_override = !use_default;
+        state->interval = value;
+    }
+}
+
 void game_register_browser_key(unsigned key, enum arcade_key_event event, bool add, void (*callback)(void)) {
     if (!add) {
         browser_keys[key].primary[event] = callback;
@@ -7147,15 +7358,30 @@ void game_register_browser_key(unsigned key, enum arcade_key_event event, bool a
     browser_key_listeners[index].callback = callback;
 }
 
+void game_remove_browser_key_listener(unsigned key, enum arcade_key_event event, void (*callback)(void)) {
+    unsigned kept = 0;
+    for (unsigned index = 0; index < browser_key_listener_count; ++index) {
+        if (browser_key_listeners[index].key == key && browser_key_listeners[index].event == event &&
+            browser_key_listeners[index].callback == callback) continue;
+        browser_key_listeners[kept++] = browser_key_listeners[index];
+    }
+    browser_key_listener_count = kept;
+}
+
 static void invoke_browser_key(unsigned key, enum arcade_key_event event) {
     if (hud.game_over || dialog_busy()) return;
     void (*primary)(void) = browser_keys[key].primary[event];
     if (primary) primary();
+    // PXT replaces the listener array on removal. An in-progress listener
+    // iteration keeps its original array, while the primary runs before it.
+    void (*listeners[BROWSER_KEY_LISTENERS])(void);
+    unsigned count = 0;
     for (unsigned index = 0; index < browser_key_listener_count; index++) {
-        if (hud.game_over || dialog_busy()) break;
-        if (browser_key_listeners[index].key == key && browser_key_listeners[index].event == event)
-            browser_key_listeners[index].callback();
+        if (browser_key_listeners[index].key == key && browser_key_listeners[index].event == event) {
+            listeners[count++] = browser_key_listeners[index].callback;
+        }
     }
+    for (unsigned index = 0; index < count && !hud.game_over && !dialog_busy(); ++index) listeners[index]();
 }
 
 static void emit_browser_key(unsigned key, enum arcade_key_event event) {
@@ -7215,8 +7441,10 @@ static void dispatch_browser_key_repeats(uint64_t delta) {
         struct browser_key_state *state = &browser_keys[key];
         if (!state->pressed) continue;
         state->elapsed += delta;
-        if (state->elapsed < browser_key_delay) continue;
-        const double count = floor((state->elapsed - browser_key_delay) / browser_key_interval) - 1;
+        const double delay = state->delay_override ? state->delay : browser_key_delay;
+        const double interval = state->interval_override ? state->interval : browser_key_interval;
+        if (state->elapsed < delay) continue;
+        const double count = floor((state->elapsed - delay - interval) / interval);
         if (count == state->repeat) continue;
         state->repeat = count;
         emit_browser_key(key, ARCADE_KEY_REPEAT);
@@ -7242,7 +7470,11 @@ static pointer_callback pointer_events[POINTER_EVENT_COUNT];
 static pointer_callback pointer_button_events[2][SDL_BUTTON_X2 + 1];
 static int32_t pointer_data[5];
 static unsigned pointer_buttons;
+static unsigned cancelled_pointer_buttons;
 static bool pointer_inside;
+static bool acceleration_active;
+static int32_t acceleration_sample[3] = {0, 0, -1023};
+static uint64_t acceleration_decay_at;
 static bool pointer_wheel_delivered;
 static uint64_t pointer_wheel_millis;
 
@@ -7269,9 +7501,54 @@ static void emit_pointer_event(enum arcade_pointer_event event, pointer_callback
     else callback(pointer_data[0], pointer_data[1], 0);
 }
 
+// Pinned Arcade's simulator reports milli-g and enables mouse tilt on the first read.
+static void decay_acceleration(uint64_t millis) {
+    while (acceleration_decay_at && acceleration_decay_at <= millis) {
+        const int32_t x = acceleration_sample[0], y = acceleration_sample[1];
+        acceleration_sample[0] = (int32_t)(abs(x) * 0.85) * (x > 0 ? 1 : -1);
+        acceleration_sample[1] = (int32_t)(abs(y) * 0.85) * (y > 0 ? 1 : -1);
+        const int32_t next_x = acceleration_sample[0], next_y = acceleration_sample[1];
+        if (abs(next_x) <= 24 && abs(next_y) <= 24) {
+            acceleration_sample[0] = acceleration_sample[1] = 0;
+            acceleration_sample[2] = -1023;
+            acceleration_decay_at = 0;
+        } else {
+            const int32_t z_squared = 1023 * 1023 - next_x * next_x - next_y * next_y;
+            acceleration_sample[2] = (int32_t)floor(-sqrt(z_squared > 0 ? z_squared : 0));
+            acceleration_decay_at += 50;
+        }
+    }
+}
+
+int32_t game_controller_acceleration(int32_t dimension) {
+    acceleration_active = true;
+    decay_acceleration(clock_millis);
+    if (dimension >= 0 && dimension < 3) return acceleration_sample[dimension];
+    const int32_t x = acceleration_sample[0], y = acceleration_sample[1], z = acceleration_sample[2];
+    return (int32_t)sqrt(x * x + y * y + z * z);
+}
+
+static int32_t pointer_tilt_axis(int32_t position, int32_t size) {
+    const double sample = floor((position - size / 2.0) / (size / 3.0) * 1023);
+    return sample < -1023 ? -1023 : sample > 1023 ? 1023 : (int32_t)sample;
+}
+
+static void pointer_tilt(void) {
+    if (!acceleration_active) return;
+    acceleration_decay_at = 0;
+    const int32_t x = pointer_tilt_axis(pointer_data[0], WIDTH), y = pointer_tilt_axis(pointer_data[1], HEIGHT);
+    const int32_t z_squared = 1023 * 1023 - x * x - y * y;
+    acceleration_sample[0] = x;
+    acceleration_sample[1] = y;
+    acceleration_sample[2] = (int32_t)floor(z_squared > 0 ? -sqrt(z_squared) : sqrt(-z_squared));
+}
+
 static void pointer_boundary(bool inside) {
     if (pointer_inside == inside) return;
     pointer_inside = inside;
+    if (!inside && acceleration_active && !acceleration_decay_at) {
+        acceleration_decay_at = (input_arrival_millis == UINT64_MAX ? clock_millis : input_arrival_millis) + 50;
+    }
     const enum arcade_pointer_event boundary = inside ? POINTER_OVER : POINTER_OUT;
     const enum arcade_pointer_event crossing = inside ? POINTER_ENTER : POINTER_LEAVE;
     emit_pointer_event(boundary, pointer_events[boundary]);
@@ -7287,18 +7564,28 @@ static void pointer_position(int32_t x, int32_t y) {
 }
 
 static void pointer_button_edge(unsigned button, bool down) {
+    const unsigned mask = SDL_BUTTON(button);
+    const bool late_release = !down && (cancelled_pointer_buttons & mask);
+    cancelled_pointer_buttons &= ~mask;
+    if (late_release) return;
     const enum arcade_pointer_event event = down ? POINTER_DOWN : POINTER_UP;
-    if (down) pointer_buttons |= SDL_BUTTON(button);
-    else pointer_buttons &= ~SDL_BUTTON(button);
+    if (down) pointer_buttons |= mask;
+    else pointer_buttons &= ~mask;
     emit_pointer_event(event, pointer_events[event]);
     emit_pointer_event(event, pointer_button_events[event][button]);
     emit_pointer_event(event, pointer_button_events[event][0]);
 }
 
-static void pointer_cancel(void) {
-    if (!pointer_buttons) return;
-    emit_pointer_event(POINTER_CANCEL, pointer_events[POINTER_CANCEL]);
+static void lose_input_focus(void) {
+    const unsigned before = input_mask(0);
+    const unsigned cancelled = pointer_buttons;
+    // Focus loss releases physical input before any guest callback observes it.
+    cancelled_pointer_buttons |= cancelled;
     pointer_buttons = 0;
+    keyboard_buttons = 0;
+    clear_browser_keys();
+    if (cancelled) emit_pointer_event(POINTER_CANCEL, pointer_events[POINTER_CANCEL]);
+    dispatch_input_changes(0, before);
 }
 
 static void pointer_wheel(const SDL_MouseWheelEvent *wheel) {
@@ -7319,15 +7606,21 @@ static void pointer_wheel(const SDL_MouseWheelEvent *wheel) {
     }
 }
 
-static bool dispatch(void) {
+static bool dispatch(uint32_t frame_ticks) {
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
+        const uint32_t age = frame_ticks - event.common.timestamp;
+        input_arrival_millis = probe_input ? probe_input_arrival :
+            age < UINT32_MAX / 2 ? clock_millis - smaller64(clock_millis, age) : clock_millis;
         switch (event.type) {
             case SDL_QUIT:
                 return false;
             case SDL_MOUSEMOTION:
                 pointer_position(event.motion.x, event.motion.y);
-                if (pointer_inside) emit_pointer_event(POINTER_MOVE, pointer_events[POINTER_MOVE]);
+                if (pointer_inside) {
+                    pointer_tilt();
+                    emit_pointer_event(POINTER_MOVE, pointer_events[POINTER_MOVE]);
+                }
                 break;
             case SDL_MOUSEBUTTONDOWN:
             case SDL_MOUSEBUTTONUP: {
@@ -7343,13 +7636,7 @@ static bool dispatch(void) {
                 break;
             case SDL_WINDOWEVENT:
                 if (event.window.event == SDL_WINDOWEVENT_LEAVE) pointer_boundary(false);
-                if (event.window.event == SDL_WINDOWEVENT_FOCUS_LOST) {
-                    pointer_cancel();
-                    const unsigned before = input_mask(0);
-                    keyboard_buttons = 0;
-                    clear_browser_keys();
-                    dispatch_input_changes(0, before);
-                }
+                if (event.window.event == SDL_WINDOWEVENT_FOCUS_LOST) lose_input_focus();
                 break;
             case SDL_CONTROLLERDEVICEADDED:
                 open_gamepad(event.cdevice.which);
@@ -7396,14 +7683,19 @@ static bool dispatch(void) {
                 break;
         }
     }
+    input_arrival_millis = UINT64_MAX;
     return true;
 }
 
-static bool queue_probe_pointer(SDL_Window *window, const char *command, size_t width) {
+static bool queue_probe_window_input(SDL_Window *window, const char *command, size_t width) {
     SDL_Event event = {0};
     int x, y, consumed;
     unsigned button;
-    if (sscanf(command, "pointer-move=%d,%d%n", &x, &y, &consumed) == 2 && (size_t)consumed == width) {
+    if (width == sizeof("focus-lost") - 1 && memcmp(command, "focus-lost", width) == 0) {
+        event.type = SDL_WINDOWEVENT;
+        event.window.windowID = SDL_GetWindowID(window);
+        event.window.event = SDL_WINDOWEVENT_FOCUS_LOST;
+    } else if (sscanf(command, "pointer-move=%d,%d%n", &x, &y, &consumed) == 2 && (size_t)consumed == width) {
         event.type = SDL_MOUSEMOTION;
         event.motion.windowID = SDL_GetWindowID(window);
         event.motion.x = x;
@@ -7432,7 +7724,7 @@ static bool queue_probe_pointer(SDL_Window *window, const char *command, size_t 
         event.button.x = x;
         event.button.y = y;
     }
-    if (SDL_PushEvent(&event) != 1) fail("Queue Arcade probe pointer input");
+    if (SDL_PushEvent(&event) != 1) fail("Queue Arcade probe window input");
     return true;
 }
 
@@ -7460,7 +7752,7 @@ static SDL_Joystick *connect_probe_gamepad(unsigned index) {
         const int device = SDL_JoystickAttachVirtual(SDL_JOYSTICK_TYPE_GAMECONTROLLER,
             SDL_CONTROLLER_AXIS_MAX, SDL_CONTROLLER_BUTTON_MAX, 0);
         if (device < 0 || !(probe_gamepads[index] = SDL_JoystickOpen(device))) fail("Attach Arcade probe gamepad");
-        if (!dispatch() || !gamepads[index].device) fail("Activate Arcade probe gamepad");
+        if (!dispatch(0) || !gamepads[index].device) fail("Activate Arcade probe gamepad");
     }
     return probe_gamepads[index];
 }
@@ -7472,39 +7764,72 @@ static void queue_probe_pad(unsigned index, SDL_GameControllerButton button, boo
 }
 
 static void present_arcade_frame(SDL_Renderer *renderer) {
+    SDL_Texture *output = canvas;
+    if (custom_display_palette) {
+        uint32_t pixels[WIDTH * HEIGHT];
+        if (SDL_RenderReadPixels(renderer, NULL, SDL_PIXELFORMAT_ARGB8888, pixels, WIDTH * sizeof(*pixels)) < 0) {
+            fail("Read indexed Arcade frame");
+        }
+        recolor_frame(pixels, display_palette);
+        if (!palette_output) {
+            palette_output = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, WIDTH, HEIGHT);
+            if (!palette_output) fail("Create Arcade palette texture");
+        }
+        if (SDL_UpdateTexture(palette_output, NULL, pixels, WIDTH * sizeof(*pixels)) < 0) fail("Update Arcade palette texture");
+        output = palette_output;
+    }
     if (SDL_SetRenderTarget(renderer, NULL) < 0) fail("Present Arcade frame");
     color(renderer, 15);
-    if (SDL_RenderClear(renderer) < 0 || SDL_RenderCopy(renderer, canvas, NULL, NULL) < 0) fail("Present Arcade frame");
+    if (SDL_RenderClear(renderer) < 0 || SDL_RenderCopy(renderer, output, NULL, NULL) < 0) fail("Present Arcade frame");
     SDL_RenderPresent(renderer);
     if (SDL_SetRenderTarget(renderer, canvas) < 0) fail("Render Arcade frame");
 }
 
-static void probe_step(SDL_Renderer *renderer, uint64_t millis, bool poll_only) {
-    if (program_reset_requested) return;
-    if (setjmp(reset_target)) return;
+static bool probe_step(SDL_Renderer *renderer, uint64_t millis, bool poll_only) {
+    if (program_reset_requested) return false;
+    if (setjmp(reset_target)) return false;
     clock_millis = millis;
+    bool redrawn = true;
     if (poll_only) {
-        resume_startup_dialog_between_frames(renderer);
+        redrawn = resume_startup_dialog_between_frames(renderer);
     } else {
-        if (!dispatch()) fail("Probe window closed");
+        if (!dispatch(0)) fail("Probe window closed");
         update(renderer, millis);
         if (show_finish) draw_ending(renderer);
     }
     render_music(millis);
+    return redrawn;
 }
 
 static void probe_frame(SDL_Renderer *renderer, const char *directory, unsigned frame, uint64_t millis, bool poll_only) {
-    probe_step(renderer, millis, poll_only);
+    static uint32_t shown_colors[16];
+    static bool shown_custom_palette;
+    const bool redrawn = probe_step(renderer, millis, poll_only);
+    if (redrawn) {
+        if (!hud.game_over && millis) step_color_fade(millis - 1);
+        shown_custom_palette = custom_display_palette;
+        if (shown_custom_palette) memcpy(shown_colors, display_palette, sizeof(shown_colors));
+    }
+    uint32_t pixels[WIDTH * HEIGHT];
+    if (SDL_RenderReadPixels(renderer, NULL, SDL_PIXELFORMAT_ARGB8888, pixels, WIDTH * sizeof(*pixels)) < 0) {
+        fail("Read Arcade frame");
+    }
+    if (!hud.game_over) memcpy(last_frame, pixels, sizeof(pixels));
+    if (shown_custom_palette) recolor_frame(pixels, shown_colors);
     unsigned char rgb[WIDTH * HEIGHT * 3];
-    if (SDL_RenderReadPixels(renderer, NULL, SDL_PIXELFORMAT_RGB24, rgb, WIDTH * 3) < 0) fail("Read Arcade frame");
+    for (unsigned index = 0; index < WIDTH * HEIGHT; ++index) {
+        rgb[3 * index] = (unsigned char)(pixels[index] >> 16);
+        rgb[3 * index + 1] = (unsigned char)(pixels[index] >> 8);
+        rgb[3 * index + 2] = (unsigned char)pixels[index];
+    }
     char path[4096];
     const int length = snprintf(path, sizeof(path), "%s/frame-%u.rgb", directory, frame);
     if (length < 0 || (size_t)length >= sizeof(path)) fail("Frame path is too long");
     FILE *file = fopen(path, "wb");
     if (!file) fail("Open Arcade frame");
     if (fwrite(rgb, 1, sizeof(rgb), file) != sizeof(rgb) || fclose(file) != 0) fail("Write Arcade frame");
-    if (!hud.game_over) memcpy(last_frame, rgb, sizeof(rgb));
-    present_arcade_frame(renderer);
+    if (redrawn) present_arcade_frame(renderer);
+    if (!poll_only && !hud.game_over) step_color_fade(millis);
     collect_callback_contexts();
     collect_lists();
     collect_images();
@@ -7601,12 +7926,14 @@ static bool play_frame(SDL_Renderer *renderer, uint64_t start) {
     if (setjmp(reset_target)) return false;
     const uint64_t frame_start = SDL_GetTicks64();
     clock_millis = frame_start - start;
-    if (!dispatch() || restart_requested) return false;
+    if (!dispatch((uint32_t)frame_start) || restart_requested) return false;
     update(renderer, clock_millis);
+    if (!hud.game_over && clock_millis) step_color_fade(clock_millis - 1);
     if (show_finish) draw_ending(renderer);
     else remember_frame(renderer);
     render_music(clock_millis);
     present_arcade_frame(renderer);
+    if (!hud.game_over) step_color_fade(clock_millis);
     collect_callback_contexts();
     collect_lists();
     collect_images();
@@ -7706,6 +8033,11 @@ int main(int argc, char **argv) {
             if (poll_only || strncmp(command, "wait=", 5) == 0) {
                 millis += parse_probe_wait(command + 5, command);
             } else {
+                // An edge stamped before its delay arrives between render slots.
+                if (strncmp(command, "edge:", 5) == 0) {
+                    probe_input_arrival = millis;
+                    command += 5;
+                }
                 const bool pad = strncmp(command, "pad:", 4) == 0 ||
                     (strncmp(command, "pad", 3) == 0 && command[3] >= '1' && command[3] <= '4' && command[4] == ':');
                 unsigned player = 0;
@@ -7718,7 +8050,7 @@ int main(int argc, char **argv) {
                 if (suffix) millis += parse_probe_wait(suffix + 1, command);
                 clock_millis = millis;
                 const bool browser_down = strncmp(command, "browser-key-down=", 17) == 0;
-                if (!pad && queue_probe_pointer(window, command, width)) {
+                if (!pad && queue_probe_window_input(window, command, width)) {
                     // The next probe frame dispatches the same SDL event as a real mouse.
                 } else if (!pad && (browser_down || strncmp(command, "browser-key-up=", 15) == 0)) {
                     const char *number = command + (browser_down ? 17 : 15);
@@ -7780,6 +8112,7 @@ int main(int argc, char **argv) {
                 }
             }
             probe_frame(renderer, argv[2], (unsigned)(index - 2), millis, poll_only);
+            probe_input_arrival = UINT64_MAX;
         }
 
     } else {

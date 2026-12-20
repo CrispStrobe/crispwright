@@ -9,7 +9,7 @@ import {applicationSha256, canonicalApplicationJson, validateApplicationSnapshot
     from '../overlay/scratch-gui/src/lib/bw-app/source.js';
 import {ApplicationContractError, createBuildReceipt, validateApplicationDescriptor, validateBuildReceipt}
     from '../overlay/scratch-gui/src/lib/bw-app/contract.js';
-import {verifyArcadePackageDirectory} from './probes/arcade-linux-aot/package.mjs';
+import {acceptsArcadeArchiveInventory, declaredProjectFiles, verifyArcadePackageDirectory} from './probes/arcade-linux-aot/package.mjs';
 import {legacyRuntimeFiles, packagePaths} from './probes/arcade-linux-aot/package-layout.mjs';
 
 export const LINUX_ARCADE_PROVIDER = Object.freeze({id: 'arcade-linux-x86_64-experimental', version: '1'});
@@ -24,10 +24,10 @@ const operations = ['arcade.probe-v1'];
 const authoredOptions = Object.freeze({driver: 'shim', async: false, events: false,
     basicProfile: 'crispbasic', basicLineNumbers: true});
 const packageScript = fileURLToPath(new URL('./probes/arcade-linux-aot/package.mjs', import.meta.url));
-const payload = [...packagePaths(), 'manifest.json'];
 const legacyPayload = [...packagePaths(legacyRuntimeFiles), 'manifest.json'];
-const archiveEntries = ['arcade-app/', 'arcade-app/generated/', 'arcade-app/runtime/', 'arcade-app/source/',
-    ...payload.map(name => `arcade-app/${name}`)].sort();
+const projectSourcePath = 'source/project.json';
+const scriptSourcePath = 'source/game.ts';
+const projectEntries = snapshot => snapshot.entries.some(entry => entry.path === 'pxt.json');
 const json = value => JSON.stringify(value, null, 2) + '\n';
 const same = (left, right) => canonicalApplicationJson(left) === canonicalApplicationJson(right);
 const diagnostic = (code, message, path, extra = {}) => ({code, message, ...(path ? {path} : {}), ...extra});
@@ -42,11 +42,11 @@ const cancelled = signal => {
 };
 
 /** Admission has no compiler side effects and never changes the caller's input. */
-export async function validateLinuxArcadeRequest (snapshot, descriptor) {
+export async function validateLinuxArcadeRequest (snapshot, descriptor, {files} = {}) {
     let source, request;
     try { source = capture(snapshot); request = capture(descriptor); }
     catch (error) { return error.diagnostics || [diagnostic('app-input-invalid', error.message)]; }
-    const issues = await validateApplicationSnapshot(source);
+    const issues = await validateApplicationSnapshot(source, files === undefined ? undefined : {files});
     issues.push(...await validateApplicationDescriptor(request, {snapshot: source}));
     // Structural failures already describe missing fields. Do not dereference
     // malformed records or turn them into misleading provider errors.
@@ -79,7 +79,13 @@ export async function validateLinuxArcadeRequest (snapshot, descriptor) {
             add('app-source-encoding', 'Authored text contains an unpaired UTF-16 surrogate and cannot be preserved as UTF-8.', 'source.code');
         }
     }
-    for (const asset of source.entries) add('app-provider-asset', 'This provider admits inline image literals only; external assets require a source adapter.', asset.path);
+    if (!projectEntries(source)) {
+        for (const asset of source.entries) add('app-provider-asset', 'Arcade project assets require a snapshot entry for pxt.json.', asset.path);
+    } else for (const asset of source.entries) {
+        if (asset.path === 'main.ts' || !/^(?:[A-Za-z0-9_][A-Za-z0-9_.-]*\/)*[A-Za-z0-9_][A-Za-z0-9_.-]*$/.test(asset.path)) {
+            add('app-provider-asset', 'Use a portable project filename and keep main.ts in the authored document.', asset.path);
+        }
+    }
     if (!same(request.sourceProfile, {id: 'arcade', version: 1}) || request.execution !== 'native-aot') {
         add('app-provider-profile', 'This provider requires Arcade profile version 1 and native-aot execution.', 'sourceProfile');
     }
@@ -114,10 +120,11 @@ export async function linuxArcadeDesktopEntry (root, {snapshot, descriptor, rece
     if (!same(receipt.provider, LINUX_ARCADE_PROVIDER) || receipt.hostAbi !== LINUX_ARCADE_HOST_ABI ||
         !receipt.stages.packaged || programs.length !== 1 || programs[0].path !== executable ||
         !receipt.outputs.some(item => item.role === 'package' && item.path === 'application.tar.gz') ||
-        !legacyPayload.every(name => Object.hasOwn(files, `arcade-app/${name}`)) ||
-        !Buffer.from(snapshot.source.code).equals(files['arcade-app/source/game.ts'])) {
+        !legacyPayload.filter(name => name !== scriptSourcePath).every(name => Object.hasOwn(files, `arcade-app/${name}`))) {
         throw fail('app-desktop-provider', 'Use a complete application directory built by the Linux Arcade provider.');
     }
+    const sourcePath = projectEntries(snapshot) ? projectSourcePath : scriptSourcePath;
+    await verifyPackagedSource(snapshot, files['arcade-app/' + sourcePath]);
     const {id, name} = descriptor.app;
     const filename = `${id}.desktop`;
     if (!/^[A-Za-z][A-Za-z0-9-]*(?:\.[A-Za-z][A-Za-z0-9-]*)+$/.test(id) || filename.length > 255 ||
@@ -185,18 +192,45 @@ function command (executable, args, {signal, timeout = 180000} = {}) {
     });
 }
 
-async function statementMap (snapshot, source, generated) {
-    const sourceLineCount = source.toString('utf8').split(/\r\n|[\r\n\u2028\u2029]/).length;
+async function verifyPackagedSource (snapshot, bytes) {
+    if (!bytes) throw fail('app-source-mismatch', 'Package is missing the authored source.');
+    if (!projectEntries(snapshot)) {
+        if (!Buffer.from(snapshot.source.code).equals(bytes)) {
+            throw fail('app-source-mismatch', 'Package does not contain the exact authored UTF-8 source.');
+        }
+        return {'source/game.ts': snapshot.source.code};
+    }
+    const project = JSON.parse(new TextDecoder('utf-8', {fatal: true}).decode(bytes));
+    const entries = snapshot.entries.map(entry => entry.path);
+    if (!same(Object.keys(project).sort(), [...entries, 'main.ts'].sort()) ||
+        project['main.ts'] !== snapshot.source.code) {
+        throw fail('app-source-mismatch', 'Package project inventory or main.ts differs from the snapshot.');
+    }
+    for (const {path, bytes: size, sha256} of snapshot.entries) {
+        const text = project[path];
+        if (typeof text !== 'string' || Buffer.byteLength(text) !== size || await applicationSha256(text) !== sha256) {
+            throw fail('app-source-mismatch', 'Package project file differs from its snapshot entry.', path);
+        }
+    }
+    return project;
+}
+
+async function statementMap (snapshot, source, generated, sourcePath, project) {
+    const isProject = sourcePath === projectSourcePath;
+    const sourceLines = new Map(Object.entries(project).map(([path, text]) =>
+        [path, text.split(/\r\n|[\r\n\u2028\u2029]/).length]));
     const mappings = [];
     generated.toString('utf8').split('\n').forEach((line, index) => {
-        const directive = /^\s*#line (\d+) "source\/game\.ts"\s*$/.exec(line);
-        if (!directive) return;
+        const directive = /^\s*#line (\d+) "([^"]+)"\s*$/.exec(line);
+        if (!directive || !sourceLines.has(directive[2])) return;
         const sourceLine = Number(directive[1]);
-        if (sourceLine < 1 || sourceLine > sourceLineCount) throw fail('app-source-map', 'Generated source location is outside the authored document.');
-        mappings.push({generatedLine: index + 2, sourceLine});
+        if (sourceLine < 1 || sourceLine > sourceLines.get(directive[2])) {
+            throw fail('app-source-map', 'Generated source location is outside the authored document.');
+        }
+        mappings.push({generatedLine: index + 2, sourceLine, ...(isProject ? {sourceFile: directive[2]} : {})});
     });
     return {schema: 'brickwright-app-statement-map-v1', scope: 'statement-anchors',
-        sourcePath: 'arcade-app/source/game.ts', generatedPath: 'arcade-app/generated/game.c',
+        sourcePath: 'arcade-app/' + sourcePath, generatedPath: 'arcade-app/generated/game.c',
         sourceSha256: snapshot.sourceSha256, snapshotSha256: snapshot.snapshotSha256,
         sourceRevision: snapshot.source.revision, sourceUtf8Sha256: await applicationSha256(source),
         generatedSha256: await applicationSha256(generated), mappings};
@@ -241,23 +275,27 @@ libraries and optional SDL device plugins retain the exclusions in manifest.json
 Unknown system-library licenses/versions use NOASSERTION and content identity;
 consult the supplying Linux distribution. No system libraries are redistributed.
 Physical graphics/audio, saved state and a distribution-wide OS floor are not
-qualified by this experimental provider. Blocks, pseudocode, BASIC, external
-assets, other editor modes and complete saved projects need separate adapters.
+qualified by this experimental provider. The TypeScript project route retains the source-file map and any verified
+resource companions when a snapshot declares pxt.json. Blocks, pseudocode,
+BASIC and other editor modes need separate adapters.
 `;
 
 /** Return a complete directory; failed/cancelled builds never publish a result. */
-export async function buildLinuxArcadeApplication ({snapshot, descriptor, output, signal, onProgress} = {}) {
+export async function buildLinuxArcadeApplication ({snapshot, descriptor, files = {}, output, signal, onProgress} = {}) {
     // Capture before the first await: a UI edit cannot change the active job.
-    let source, request;
-    try { source = capture(snapshot); request = capture(descriptor); }
-    catch (error) { throw error.diagnostics ? error : fail('app-input-invalid', error.message); }
+    let source, request, assets;
+    try {
+        source = capture(snapshot);
+        request = capture(descriptor);
+        assets = Object.fromEntries(Object.entries(files).map(([path, bytes]) => [path, Buffer.from(bytes)]));
+    } catch (error) { throw error.diagnostics ? error : fail('app-input-invalid', error.message); }
     const progress = phase => {
         cancelled(signal);
         onProgress?.({phase, snapshotSha256: source.snapshotSha256, descriptorSha256: request.descriptorSha256});
         cancelled(signal);
     };
     progress('validating');
-    const issues = await validateLinuxArcadeRequest(source, request);
+    const issues = await validateLinuxArcadeRequest(source, request, {files: assets});
     if (issues.length) throw new ApplicationContractError(issues);
     if (process.platform !== 'linux' || process.arch !== 'x64') throw fail('app-build-host', 'This provider requires a Linux x86-64 build host.');
     if (typeof output !== 'string' || !output || ['.', '..'].includes(basename(output))) {
@@ -272,9 +310,32 @@ export async function buildLinuxArcadeApplication ({snapshot, descriptor, output
         const result = join(stage, 'result');
         await mkdir(result, {mode: 0o755});
         await chmod(result, 0o755);
-        const input = join(stage, 'game.ts');
+        const isProject = projectEntries(source);
+        const sourcePath = isProject ? projectSourcePath : scriptSourcePath;
+        const inputRoot = join(stage, 'input');
+        await mkdir(inputRoot);
+        const input = join(inputRoot, isProject ? 'pxt.json' : 'game.ts');
         const authored = Buffer.from(source.source.code, 'utf8');
-        await writeFile(input, authored);
+        if (isProject) {
+            let manifest, expected;
+            try {
+                manifest = new TextDecoder('utf-8', {fatal: true, ignoreBOM: true}).decode(assets['pxt.json']);
+                expected = declaredProjectFiles(manifest);
+            } catch (error) {
+                throw fail('app-provider-asset', error.message, 'pxt.json');
+            }
+            if (JSON.parse(manifest).preferredEditor === 'pyprj') {
+                throw fail('app-provider-source', 'The shared provider requires a TypeScript Arcade project.', 'pxt.json');
+            }
+            if (!same(Object.keys(assets).concat('main.ts').sort(), expected)) {
+                throw fail('app-provider-asset', 'Supply exactly the declared pxt.json files, with main.ts in the authored document.', 'pxt.json');
+            }
+            for (const [name, bytes] of Object.entries({...assets, 'main.ts': authored})) {
+                const path = join(inputRoot, name);
+                await mkdir(dirname(path), {recursive: true});
+                await writeFile(path, bytes);
+            }
+        } else await writeFile(input, authored);
         progress('compiling');
         const archive = join(result, 'application.tar.gz');
         const built = JSON.parse(await command(process.execPath, [packageScript, input, archive], {signal}));
@@ -282,18 +343,18 @@ export async function buildLinuxArcadeApplication ({snapshot, descriptor, output
         if (built.sha256 !== await applicationSha256(archiveBytes)) throw fail('app-package-digest', 'Returned package hash does not match the archive.');
         progress('verifying');
         const names = (await command('tar', ['-tzf', archive], {signal})).trim().split('\n').sort();
-        if (!same(names, archiveEntries)) throw fail('app-package-inventory', 'Native package has an unexpected archive inventory.');
+        if (!acceptsArcadeArchiveInventory(names, sourcePath)) throw fail('app-package-inventory', 'Native package has an unexpected archive inventory.');
         await command('tar', ['-xzf', archive, '-C', result, '--no-same-owner'], {signal});
         const manifest = await verifyArcadePackageDirectory(join(result, 'arcade-app'));
-        const packagedSource = await readFile(join(result, 'arcade-app/source/game.ts'));
-        if (!packagedSource.equals(authored)) throw fail('app-source-mismatch', 'Package does not contain the exact authored UTF-8 source.');
+        const packagedSource = await readFile(join(result, 'arcade-app', sourcePath));
+        const project = await verifyPackagedSource(source, packagedSource);
         const generated = await readFile(join(result, 'arcade-app/generated/game.c'));
-        const map = await statementMap(source, packagedSource, generated);
+        const map = await statementMap(source, packagedSource, generated, sourcePath, project);
         const identity = await buildIdentity(manifest);
         if (request.build && !same(request.build, identity)) throw fail('build-identity-mismatch', 'Actual build identities differ from the requested provider/toolchain/SDK locks.', 'build');
         const files = {'application.tar.gz': archiveBytes, 'source.json': json(source), 'descriptor.json': json(request),
             'source-map.json': json(map), 'README.md': readme};
-        for (const name of payload) files[`arcade-app/${name}`] = await readFile(join(result, 'arcade-app', name));
+        for (const name of [...manifest.files.map(file => file.path), 'manifest.json']) files[`arcade-app/${name}`] = await readFile(join(result, 'arcade-app', name));
         const dependencies = manifest.runtime.systemLibraries.map(library => ({
             id: library.soname === 'libSDL2-2.0.so.0' ? 'SDL2' : library.soname,
             version: `sha256:${library.sha256}`, license: library.soname === 'libSDL2-2.0.so.0' ? 'Zlib' : 'NOASSERTION',

@@ -477,14 +477,15 @@ against pinned MakeCode. Its [desktop input and palette slice](ARCADE-LINUX-AOT-
 adds browser keyboard and mouse delivery, palette-rectangle remapping, and
 managed string fields. The [project package path](ARCADE-LINUX-AOT-PROBE.md#linux-arcade-project-packages-controller-replacement-and-inheritance)
 preserves declared authored TypeScript files in the standalone Linux archive
-and verifies the relocated application. The shared provider still has a
-single-file source contract. The standalone packager also preserves active
-Python and its pinned generated TypeScript. Standalone project packages
-verify regenerated resource companions and preserve the original project
-files. The standalone packager also binds legacy JRES projects to the
-prepared native source and verifies the relocated application. Shared
-project packaging and general value, scheduling, ownership and graphics
-qualification remain open.
+and verifies the relocated application. The shared provider accepts a
+TypeScript project through a digest-bound source snapshot and its declared
+project files. It preserves those original files, verifies regenerated
+resource companions, and binds the relocated payload to the shared build
+receipt. The standalone packager also preserves active Python and its
+pinned generated TypeScript. The standalone packager binds legacy JRES
+projects to the prepared native source and verifies the relocated
+application. Shared active Python project admission and general value,
+scheduling, ownership and graphics qualification remain open.
 
 - [ ] **NA-03a, values and control:** define the derived native representation,
   numeric/string/list conversions, variables, arrays, procedures, closures and

@@ -12,6 +12,12 @@ static inline bool arcade_real_truthy(double value) {
     return value != 0 && !isnan(value);
 }
 
+static inline double arcade_real_pow(double base, double exponent) {
+    // JavaScript returns NaN in these cases where C's pow can return 1.
+    if (isnan(exponent) || (isinf(exponent) && fabs(base) == 1)) return NAN;
+    return pow(base, exponent);
+}
+
 static inline _Noreturn void arcade_invalid_enum_case(const char *source, int line) {
     fprintf(stderr, "%s:%d: Arcade enum result switch received an out-of-range value.\n", source, line);
     exit(EXIT_FAILURE);
@@ -85,12 +91,31 @@ struct arcade_scalar_state {
     bool defined;
 };
 
-static inline int32_t arcade_read_state(const struct arcade_scalar_state *state, const char *source, int line) {
-    if (!state->defined) {
+static inline void arcade_require_defined(bool defined, const char *source, int line) {
+    if (!defined) {
         fprintf(stderr, "%s:%d: Read an undefined Arcade scalar value.\n", source, line);
         exit(EXIT_FAILURE);
     }
+}
+
+static inline int32_t arcade_read_state(const struct arcade_scalar_state *state, const char *source, int line) {
+    arcade_require_defined(state->defined, source, line);
     return state->value;
+}
+
+struct arcade_real_state {
+    double value;
+    bool defined;
+};
+
+static inline double arcade_read_real_state(const struct arcade_real_state *state, const char *source, int line) {
+    arcade_require_defined(state->defined, source, line);
+    return state->value;
+}
+
+static inline void arcade_write_real_state(struct arcade_real_state *state, double value) {
+    state->value = value;
+    state->defined = true;
 }
 
 static inline void arcade_write_state(struct arcade_scalar_state *state, int32_t value) {
@@ -167,6 +192,10 @@ static inline int32_t arcade_sign(int32_t value) {
 }
 
 static inline int32_t arcade_constrain(int32_t value, int32_t low, int32_t high) {
+    return value < low ? low : value > high ? high : value;
+}
+
+static inline double arcade_real_constrain(double value, double low, double high) {
     return value < low ? low : value > high ? high : value;
 }
 

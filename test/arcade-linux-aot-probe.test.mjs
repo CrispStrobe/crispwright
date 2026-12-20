@@ -327,7 +327,7 @@ test('Arcade inferred results retain path, type and suspension checks', () => {
     const cases = [
         ['function choose(flag: boolean) { if (flag) return 1 }', /Return a result on every Arcade procedure path/],
         ['function choose(flag: boolean) { if (flag) return 1; else return true }',
-            /Return compatible numbers, booleans, strings, images, tilemap data or typed lists/],
+            /Return compatible numbers, booleans, strings, images, tile locations, tilemap data or typed lists/],
         ['function wait() { pause(10) }\nfunction choose() { wait(); return 1 }',
             /Use an Arcade result procedure that completes without waiting/],
         ['function choose() { return 2147483648 }', /Expected a signed 32-bit integer literal/]
@@ -706,7 +706,7 @@ test('Arcade scalar procedures reject invalid result paths, unsupported types an
         ['function choose(flag: boolean): number { if (flag) return 1 }', /Return a result on every Arcade procedure path/],
         ['function choose(): number { return true }', /Expected an Arcade number value/],
         ['function choose(): boolean { return }', /Return a value from this Arcade result procedure/],
-        ['function choose(): Buffer { return null }', /Use a void, number, boolean, string, Image, TileMapData or typed list Arcade procedure result/],
+        ['function choose(): Buffer { return null }', /Use a void, number, boolean, string, Image, tile location, TileMapData or typed list Arcade procedure result/],
         ['function wait() { pause(10) }\nfunction choose(): number { wait(); return 1 }',
             /Use an Arcade result procedure that completes without waiting/],
         ['function choose(): number { game.gameOver(true); return 1 }',
@@ -3338,7 +3338,8 @@ test('Arcade numeric list search checks receiver type and arity before emitting 
     assert.throws(() => lowerArcadeProbe(numeric.replace('7, -2', '7, -2, 1')), /Expected an Arcade call with 1 argument/);
     const images = `const pictures: Image[] = [img\`2\`]
     scene.setBackgroundColor(pictures.indexOf(7))`;
-    assert.throws(() => lowerArcadeProbe(images), /Use indexOf on a numeric Arcade list/);
+    assert.throws(() => lowerArcadeProbe(images), /Expected an Arcade Image value/);
+    assert.match(lowerArcadeProbe(images.replace('indexOf(7)', 'indexOf(pictures[0])')), /game_list_image_index_of/);
 });
 
 test('Arcade keyboard registration is gated by the bundled browser-events dependency', () => {
