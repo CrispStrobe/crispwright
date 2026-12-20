@@ -2698,6 +2698,10 @@ All 289 source tests and four Linux package tests passed.
 
 ### Linux Arcade ending capture, startup timing, and keyboard settings
 
+The complete 1,199-project audit verified all archive hashes. All 476
+earlier Linux smoke passes retained their sampled RGB frame hashes.
+All 289 source tests and four Linux package tests passed.
+
 - A loss triggered after drawing now captures the fully shaded frame.
   Duckie matches all 140 RGB frames and sprite positions in its exact
   ending schedule, including the first obstacle spawn, loss, and settled
