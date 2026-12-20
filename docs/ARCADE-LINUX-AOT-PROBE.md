@@ -2632,6 +2632,31 @@ tests passed.
   refused. The exact Unit 4 archive passes native smoke and pinned
   MakeCode compilation.
 
+### Linux Arcade typed lists, camera coordinates, and simulated tilt
+
+- The typed-list replay matches 18 RGB frames and sprite positions in
+  pinned MakeCode. It exercises duplicate text, text insertion through
+  aliases, negative and out-of-range starts, and identical-looking
+  images with different reference identities. The unchanged CSPCT
+  archive now passes Linux smoke and offline MakeCode compilation.
+- Direct current-scene camera coordinate and draw-offset reads match
+  12 complete RGB frames and sprite positions while following an actor.
+  An unused local camera reference may be skipped. Retaining the camera
+  across scenes requires a separate object lifetime model. Duckie now
+  reaches its lighting helper's `screen.fillRect` at `main.ts:86:13`.
+- `controller.acceleration` reports signed simulated mouse tilt and
+  strength in milli-g. The headless SDL and pinned PXT replay matches
+  10 whole RGB frames, with readings encoded in sprite positions. It
+  covers both tilt signs, corner saturation, clicks, decay and rest.
+  The original Vector2 library archive passes Linux smoke and offline
+  pinned MakeCode compilation.
+- The unchanged Unit 4 archive accepts `moon` through the default
+  keyboard route and requests a reset in both runtimes. The Linux probe
+  and a relocated Linux package both relaunch and reproduce the startup
+  splash byte for byte. Of 17 RGB checkpoints, 12 match pinned PXT.
+  The first difference is the keyboard prompt at 5,300 ms. The native
+  reset request arrives 60 ms after the pinned PXT request.
+
 ### Next Linux Arcade capabilities
 
 - **Shared project packaging.** Add authored TypeScript and active
@@ -2662,17 +2687,13 @@ tests passed.
   a live scene. Verify storage, overridden method dispatch and callable
   fields against pinned MakeCode. Re-audit the unchanged Cursor Menu
   archive without broadening the admitted scalar class storage model.
-- **Duckie camera state and render procedures.** Start with
-  `game.currentScene().camera` at `main.ts:76:28` in the exact Duckie
-  archive. Trace which camera fields the light reads and qualify their
-  coordinate system and lifetime. Then compare framebuffer reads and
-  shade ordering for two instances against pinned MakeCode.
-- **Vector2 controller acceleration.** Start at `vectors.ts:351:28`
-  in the exact archive. Trace the pinned Arcade acceleration input and
-  obtain reproducible samples in the simulator. Map Linux inputs
-  through the same axes and unit conventions. Verify zero, positive
-  and negative samples alongside the existing enum and numeric field
-  fixtures.
+- **Duckie render procedures.** Start at `screen.fillRect` in the
+  original lighting helper at `main.ts:86:13`. Thread the compositor
+  target through a bounded graph of paint-only helper calls. Include
+  `fillRect`, `mapRect`, helper locals and loops. Reject waits and calls
+  from gameplay. Compare two light instances, palette mapping, random
+  jitter order and camera movement against pinned MakeCode, then replay
+  the unchanged Duckie archive through its first active lighting frame.
 - **Dino after the first periodic spawn.** Retain both exact startup
   schedules and the spawn at 1,030 ms. Extend thrust and release
   input through a later spawn and check sprite lifetimes and sampled
@@ -2706,12 +2727,13 @@ tests passed.
   connections, and custom rendering in the original Bigger Tilemaps
   archive. Bomberman still lacks the resource named in its pinned
   compiler diagnostic.
-- **Unit 4 interaction and reset.** Run the unchanged
-  `DaneMaldonado/unit-4-project` through the entry prompt at
-  `main.ts:817`. Qualify matching and missing names with the original
-  data and compare the resulting menus to pinned MakeCode. Drive the
-  original `game.reset()` at `main.ts:822` and verify the restarted
-  scene and input state in a relocated Linux package.
+- **Unit 4 prompt presentation and timing.** Use the exact
+  `verify-unit4-replay.mjs` fixture with `DaneMaldonado/unit-4-project`.
+  Match the pinned default system-keyboard prompt while preserving the
+  explicit controller alphabet mode. Drive both a matching name and a
+  missing name through the corresponding authored menu. Match the blink
+  transitions at each scheduled edge, the reset request time, and the
+  startup frame and input state after a relocated Linux package relaunch.
 - **Stateful Darts sprites.** Start with the `Dart` binding on line 83 of
   `meltedelement/darts`. Use the bundled PXT Darts implementation to
   qualify construction, Sprite subtype identity, flight, landing and
