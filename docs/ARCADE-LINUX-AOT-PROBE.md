@@ -2451,6 +2451,17 @@ and ten Linux package tests.
   moving Sprite, copied point coordinates and a null Sprite guard.
   Duckie advances to its uninitialized Buffer field at `main.ts:49`.
 
+### Linux Arcade Buffer field initialization
+
+An authored class can declare a Buffer field without an initializer. The
+field holds undefined until its first assignment. The replay compares
+two independently constructed instances, a later allocation, and two
+aliases writing through the same Buffer. Native access to an unset
+Buffer reports the authored source position. The verified Duckie
+archive now reaches its uninitialized numeric field on line 50.
+Four focused Buffer replays matched 48 RGB frames. The targeted
+qualification passed 281 unit tests and four Linux package tests.
+
 ### Next Linux Arcade capabilities
 
 - **Shared project packaging.** Add authored TypeScript and active
@@ -2484,12 +2495,12 @@ and ten Linux package tests.
   a live scene. Verify storage, overridden method dispatch and callable
   fields against pinned MakeCode. Re-audit the unchanged Cursor Menu
   archive without broadening the admitted scalar class storage model.
-- **Duckie Buffer initialization and framebuffer reads.** Start at
-  the uninitialized Buffer field on `main.ts:49` in the hash-verified
-  archive. Track undefined defaults, first writes, distinct instances
-  and reads through aliases. Preserve the coordinate-anchor replay and
-  Buffer array parity. Advance the exact project and record its first
-  lighting-frame difference or next unsupported operation.
+- **Duckie numeric field initialization and framebuffer reads.** Start
+  at `width: number` on `main.ts:50` in the hash-verified Duckie archive.
+  Compare undefined defaults, first writes, distinct instances and
+  reads through aliases. Preserve the Buffer initialization and
+  coordinate-anchor replays. Advance the exact project and record its
+  first lighting-frame difference or next unsupported operation.
 - **Suspending tile contacts during wall replacement motion.** Use a
   fixture in which a wall callback places a replacement on a tile whose
   handler waits. Preserve the original collision and movement state
