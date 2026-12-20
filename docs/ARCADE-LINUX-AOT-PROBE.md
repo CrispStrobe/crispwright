@@ -2897,6 +2897,35 @@ All 289 source tests and four Linux package tests passed.
   remaining projects were 163 at preparation, 331
   at lowering, 4 at runtime, and 205 empty.
 
+### Linux Arcade Sprite Data text, nullable coordinates, and guarded placement
+
+- Sprite Data retains strings per sprite and applies MakeCode truthiness
+  when read as a Boolean. Numeric and text overwrites remain distinct.
+  The replay matches 26 frames on each pinned package version, v0.1.0 and
+  v0.2.1, including text copying and retirement of the owning sprite.
+- Explicit Sprite-producing procedures accept bounded nullable integer
+  coordinates. The 13-frame replay distinguishes null, zero, signed
+  coordinates, and argument evaluation order.
+- Synchronous button handlers support a bare early return. The replay
+  matches 20 frames including a disabled second press and a later re-enabled press. The
+  generator still requires a supported result context for value returns.
+- Short wall placements are admitted when the replacement sprite cannot
+  dispatch nested callbacks. Three schedules match 48 frames and poses
+  across ordinary jumps, unrelated tile kinds, and ghost sprites.
+  Matching tile and wall handlers still trigger the authored guard.
+- Named Palette presets can be read through aliases and used to copy and
+  fade. The replay matches 24 frames and poses. Both runtimes refuse
+  writes through a rebound preset alias with the read-only buffer fault.
+- The original Arcade Hades project advances from dependency preparation to
+  the computed timer key at line 149. The nine Color Fading projects retain
+  their prior smoke outcomes and the two passing projects retain their hashes.
+
+- The combined source suite passed 291 checks. The offline audit verified
+  1,199 archived projects and recorded 496 native smoke passes,
+  with 0 new passes and zero prior passes lost. The
+  remaining projects were 162 at preparation, 332
+  at lowering, 4 at runtime, and 205 empty.
+
 ### Next Linux Arcade capabilities
 
 - **Hero Run after the first level transition.** Preserve the exact
@@ -2931,26 +2960,32 @@ All 289 source tests and four Linux package tests passed.
   a live scene. Verify storage, overridden method dispatch and callable
   fields against pinned MakeCode. Re-audit the unchanged Cursor Menu
   archive without broadening the admitted scalar class storage model.
-- **Color Fading preset aliases and scene ownership.** Preserve the
-  24-frame alias replay, the 30-frame palette comparison, and the 36
-  waiter frames. Verify whether changing an alias of a named preset is
-  observable through future references. In a separate parent/modal replay,
-  compare color snapshots before the modal opens, while each scene has a
-  fade, and through modal dismissal. Check waiter resumption and parent
-  restoration against pinned MakeCode. Re-audit all nine Color Fading
-  archives after extending the implementation.
-- **Nullable numeric Sprite-producing procedure arguments.** Preserve the
-  explicit Sprite-result replay. In the unchanged Dani and Adam archive,
-  give line 195 a qualified integer-or-null argument representation.
-  Compare an explicit zero, null, and an ordinary coordinate. Check
-  conditional fallback, call evaluation order, and any later blocker in
-  the unchanged project before counting it as a native smoke pass.
-- **Short nested tile contacts during wall replacement motion.** Keep
-  the 16-frame guarded direct-jump replay. Use the short-placement variant
-  in the wall replay evidence. Compare all frames through the nested
-  suspension and the first resumed step, where MakeCode reaches x24 and
-  native reaches x20. Admit short placement only after the nested catch-up
-  pixels, collision sprite state and following wall callback match.
+- **Color Fading across parent and modal scenes.** Preserve the 24-frame
+  alias replay with the named-preset write fault, the 30-frame palette
+  comparison, and the 36 waiter frames. In a separate parent/modal replay,
+  compare colors before the modal opens, while each scene has a fade,
+  and through dismissal. Check waiter resumption and parent restoration
+  against pinned MakeCode. Re-audit all nine Color Fading projects.
+- **Status bar size from a live life counter.** Keep the 13-frame
+  nullable-coordinate and 20-frame button-return replays. Use the
+  unchanged Dani and Adam archive and qualify its next failing expression
+  on line 306, `statusbar.setBarSize(info.life() / 5, 4)`. Replay the
+  ship's projectile contacts through zero life against pinned MakeCode.
+  Compare health, bar width and position, and end-screen timing. Record
+  the next diagnostic if the unchanged archive still fails.
+- **Dynamic timer keys in Arcade Hades.** The pinned Sprite Data version
+  now admits this archive up to line 149. Trace the computed throttle key
+  in pinned MakeCode. Verify equal text coalesces, distinct text remains
+  independent, and a reused sprite slot has the same behavior as an
+  independently created sprite. Compare the scheduled callbacks and
+  rendered effects, then re-audit the unchanged project.
+- **Short nested tile contacts during wall replacement motion.** Preserve
+  the 48-frame comparison for ordinary jumps, unrelated tile kinds, and
+  ghost sprites. Compare the unsupported short placement with matching
+  handlers through the nested suspension and the first resumed step,
+  where MakeCode reaches x24 and native reaches x20. Admit that path when
+  the catch-up pixels, collision sprite state, and following wall callback
+  match. Cover active collision sprite aliases in the comparison.
 - **Fighting-game interaction qualification.** Preserve the archive
   unchanged and use the explicit supported-screen migration for local
   replay. Compare attack hit, miss, knockback, and changing health over
