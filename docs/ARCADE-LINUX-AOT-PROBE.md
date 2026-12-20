@@ -2832,6 +2832,39 @@ All 289 source tests and four Linux package tests passed.
   remaining projects were 167 at preparation, 332
   at lowering, 4 at runtime, and 205 empty.
 
+### Linux Arcade Tilemaps, palette operations, and wall jumps
+
+- The untagged Arcade Tilemaps dependency resolves to the existing
+  v1.12.0 pin. The upstream default adds only SECURITY.md over that tag.
+  Both tagged and archived dependency names pass the world-map replay.
+  Three original Avoid the Fans archives pass native smoke checks.
+- Controller calls with a sprite that is still null leave movement
+  unattached until an explicit later call. Both speed expressions are
+  still evaluated. The two-player replay matches 22 frames and sprite
+  poses, and the original Mickey Cheese Fight archive passes its smoke
+  schedule. The four existing runtime faults still reproduce in pinned
+  MakeCode at their recorded triggers.
+- Top-level `const` declarations can allocate custom sprite kinds.
+  The 15-frame replay distinguishes two top-level kinds from a namespace
+  kind and verifies that the overlap callbacks only fire for their kinds.
+  The unchanged Dani and Adam project now reaches its Sprite return
+  annotation, which remains outside the admitted procedure result types.
+- Pinned Color Fading supports bounded fixed, constructed and current
+  palettes, partial copy offsets, and full and short fades. It matches 30
+  RGB samples and preserves the 36 existing waiter samples. Both prior
+  smoke passes among nine original Color Fading archives retain all six
+  frame hashes.
+- A wall callback can move a different sprite directly to a tile when a
+  tile handler can suspend. The 16-frame replay matches the jump, wait,
+  next wall handler and resumed motion. Short nested placements remain
+  guarded because the first resumed step differs by four pixels.
+
+- The combined source suite passed 290 checks. The offline audit verified
+  1,199 archived projects and recorded 495 native smoke passes,
+  with 4 new passes and zero prior passes lost. The
+  remaining projects were 164 at preparation, 331
+  at lowering, 4 at runtime, and 205 empty.
+
 ### Next Linux Arcade capabilities
 
 - **Hero Run after the first level transition.** Keep the exact 200-frame
@@ -2867,17 +2900,19 @@ All 289 source tests and four Linux package tests passed.
   a live scene. Verify storage, overridden method dispatch and callable
   fields against pinned MakeCode. Re-audit the unchanged Cursor Menu
   archive without broadening the admitted scalar class storage model.
-- **Color Fading palette objects and waiters.** Start from the exact
-  vendored `pxt-color` v0.2.3 and the 32-frame timed color replay. Add
-  `Palette` objects, bounded partial copies, and `startFade`.
-  Compare intermediate frames, replacement, dialog-scene ownership
-  and the existing fade waiter's resumption against pinned MakeCode.
-  Re-audit all nine original projects with this dependency revision.
-- **Suspending tile contacts during wall replacement motion.** Use a
-  fixture in which a wall callback places a replacement on a tile whose
-  handler waits. Preserve the original collision and movement state
-  through the nested continuation. Compare the placement, delay, next
-  wall handler, and first physics step after resume in pinned MakeCode.
+- **Mutable Color Fading palettes and scene ownership.** Preserve the
+  30-frame palette comparison and the 36 waiter frames. Admit aliased
+  palette bindings only after a fixture compares writes and reads through
+  both aliases. In a separate parent/modal replay, compare color snapshots
+  before the modal opens, while each scene has a fade, and through modal
+  dismissal. Check waiter resumption and parent restoration against the
+  pinned implementation. Re-audit all nine original Color Fading projects.
+- **Short nested tile contacts during wall replacement motion.** Keep
+  the 16-frame guarded direct-jump replay. Use the short-placement variant
+  in the wall replay evidence. Compare all frames through the nested
+  suspension and the first resumed step, where MakeCode reaches x24 and
+  native reaches x20. Admit short placement only after the nested catch-up
+  pixels, collision sprite state and following wall callback match.
 - **Fighting-game interaction qualification.** Preserve the archive
   unchanged and use the explicit supported-screen migration for local
   replay. Compare attack hit, miss, knockback, and changing health over
