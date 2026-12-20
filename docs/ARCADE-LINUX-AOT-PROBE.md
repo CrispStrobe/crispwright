@@ -2756,6 +2756,12 @@ All 289 source tests and four Linux package tests passed.
   compiles this archive, then faults before its first sample while
   reading the width of the undefined sprite image.
 
+- The offline audit verified all 1,199 Arcade inputs. 476 passed
+  the native smoke schedule with zero prior passes lost.
+  171 were blocked at project preparation, 344
+  at lowering, 4 at runtime, and 204 had
+  no runnable source.
+
 ### Next Linux Arcade capabilities
 
 - **Shared Python project packaging.** Extend the shared project's
