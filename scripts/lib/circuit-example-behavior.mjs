@@ -13,7 +13,7 @@ import {checkWaveformLesson} from './circuit-waveform-lessons.mjs';
 import {checkPeripheralLesson} from './circuit-peripheral-lessons.mjs';
 import {checkReferenceLesson} from './circuit-reference-lessons.mjs';
 import {checkDigitalLesson} from './circuit-digital-lessons.mjs';
-import {check6502Bench, check8086Blink, check8086ControlCard, checkApple1PiaTerminal, checkCardiacNightLight, checkCdp1802Elf, checkI8085Trainer, checkI8086EepromProgrammer, checkI8086Ne2000Ping, checkI8086SamplingCard, checkM6809Trainer, checkRc2014Cards, checkWiredTrainer, checkZ80Bench, checkZ80TimerSoundStorage} from './circuit-retro-lessons.mjs';
+import {check6502Bench, check8086Blink, check8086ControlCard, checkApple1PiaTerminal, checkCardiacNightLight, checkCdp1802Elf, checkI8085Trainer, checkI8086EepromProgrammer, checkI8086Ne2000Ping, checkI8086SamplingCard, checkM6809Trainer, checkRc2014Cards, checkWiredTrainer, checkZ80Bench, checkZ80CompactFlashStorage, checkZ80TimerSoundStorage} from './circuit-retro-lessons.mjs';
 
 const logicChecks = (and) => ({
     sampleMs: 20,
@@ -376,6 +376,7 @@ export async function checkBehavior (bench, circuit, examples) {
     if (bench.id === 'apple1-pia-terminal') return checkApple1PiaTerminal(bench, circuit, examples);
     if (bench.id === 'rc2014-z80-cards') return checkRc2014Cards(bench, circuit, examples);
     if (bench.id === 'z80-timer-sound-storage') return checkZ80TimerSoundStorage(bench, circuit, examples);
+    if (bench.id === 'z80-compactflash-storage') return checkZ80CompactFlashStorage(bench, circuit, examples);
     if (bench.id === 'z80-bench' || bench.id === 'z80-pd-bench') return checkZ80Bench(bench, circuit, examples);
     if (bench.id === 'cardiac-night-light') return checkCardiacNightLight(circuit);
     if (bench.id === 'eater6502-crtc80') return checkCrtc80(bench, circuit, examples);
