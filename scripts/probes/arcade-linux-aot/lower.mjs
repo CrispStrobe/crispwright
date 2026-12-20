@@ -4973,18 +4973,29 @@ game_continue_after_tile_move(${resume});`));
         };
         if (ts.isForStatement(statement)) {
             const {initializer, condition, incrementor} = statement;
-            if (!initializer || !ts.isVariableDeclarationList(initializer) || !condition || !incrementor) {
-                refuse(statement, 'Use a for loop with one initialized binding, a Boolean condition and an update.');
+            if (!initializer || !condition || !incrementor) {
+                refuse(statement, 'Use a for loop with an initialized counter, a Boolean condition and an update.');
             }
-            const value = values.declare(initializer, scope);
-            if (value.type !== 'number') refuse(initializer, 'Use an integer for-loop counter.');
-            // MakeCode shares the initializer binding throughout a classic for loop.
-            const captured = intervalBinding(value, region?.parent);
-            if (fiber && !captured) persistFiberValue(fiber, value);
+            let setup;
+            if (ts.isVariableDeclarationList(initializer)) {
+                const value = values.declare(initializer, scope);
+                if (value.type !== 'number') refuse(initializer, 'Use an integer for-loop counter.');
+                // MakeCode shares the initializer binding throughout a classic for loop.
+                const captured = intervalBinding(value, region?.parent);
+                if (fiber && !captured) persistFiberValue(fiber, value);
+                const declaration = fiber || captured ? '' : 'int32_t ';
+                setup = `${declaration}${value.symbol} = ${value.initializer}`;
+            } else {
+                const assignment = unwrapHandler(initializer);
+                if (!ts.isBinaryExpression(assignment) || assignment.operatorToken.kind !== ts.SyntaxKind.EqualsToken ||
+                        !ts.isIdentifier(assignment.left) || values.mutableValue(assignment.left, scope).type !== 'number') {
+                    refuse(initializer, 'Assign an existing mutable integer for-loop counter.');
+                }
+                setup = loopUpdate(assignment, scope);
+            }
             const test = booleanCondition(condition, scope);
             const update = loopUpdate(incrementor, scope);
-            const declaration = fiber || captured ? '' : 'int32_t ';
-            return withStorage(`for (${declaration}${value.symbol} = ${value.initializer}; ${test}; ${update}) ${loopIteration(region, effects())}`);
+            return withStorage(`for (${setup}; ${test}; ${update}) ${loopIteration(region, effects())}`);
         }
         const test = booleanCondition(statement.expression, scope);
         const loopBody = loopIteration(region, effects());
