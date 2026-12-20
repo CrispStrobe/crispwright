@@ -829,6 +829,9 @@ game_continue_after_tile_move(${resume});`));
             const block = procedure ? procedure.definition.body : callback.body;
             frameRegistrations.set(node, {site: frameRegistrations.size + 1, callback, procedure, block, period});
             if (inline) collectCaptureCandidates(node, block);
+        } else if (ts.isCallExpression(node) && (api === 'game.onPaint' || api === 'game.onShade')) {
+            const callback = node.arguments[0];
+            if (callback && syncCallback(callback)) collectCaptureCandidates(node, callback.body);
         } else if (ts.isCallExpression(node)) {
             const parameters = functions.get(procedureId(node))?.definition.parameters;
             for (const [index, argument] of node.arguments.entries()) {
@@ -3066,13 +3069,14 @@ game_continue_after_tile_move(${resume});`));
         }
         if ((api === 'game.onPaint' || api === 'game.onShade') && !scope.has('game') && !functions.has(api)) {
             const [callback] = call(form, 1);
-            if (form.parent.parent !== file || !syncCallback(callback)) {
-                refuse(form, 'Register a parameterless Arcade paint callback at the top level.');
+            if ((form.parent.parent !== file && !intervalActivation) || !syncCallback(callback)) {
+                refuse(form, 'Register a parameterless Arcade paint callback at the top level or in a named setup procedure.');
             }
             if (renderCallbacks.length === 16) refuse(form, 'Use at most 16 Arcade paint callbacks.');
             const symbol = 'arcade_render_' + renderCallbacks.length;
-            renderCallbacks.push({symbol, callback});
-            return `game_register_render_callback(${symbol}, ${api === 'game.onShade'});`;
+            const capture = captureCallback(callback, scope);
+            renderCallbacks.push({symbol, callback, capture});
+            return `game_register_render_callback(${symbol}, ${api === 'game.onShade'}, ${capture ? capturePromotion(capture) : 'NULL'});`;
         }
         if (/^screen\.(?:fill|fillRect|mapRect|print|clearScreen|printString)$/.test(api) && !scope.has('screen') && !functions.has(api)) {
             refuse(form, 'Draw with screen.fill, screen.fillRect, screen.mapRect or screen.print inside game.onPaint or game.onShade.');
@@ -6026,8 +6030,7 @@ arcade_resume_${step}:;`);
         ...[...debounceKeys.values()].map(symbol => `static struct arcade_fiber *${symbol};`),
         ...[...throttleKeys.values()].map(symbol => `static uint64_t ${symbol};`)
     ];
-    function renderStatement (node) {
-        const scope = globals;
+    function renderStatement (node, scope) {
         const readOnly = expression => {
             if (containsOperation(expression, child => ts.isCallExpression(child) &&
                 browserKey(name(child.expression), 'isPressed', scope, child) === null ||
@@ -6037,12 +6040,12 @@ arcade_resume_${step}:;`);
                 refuse(expression, 'Use side-effect-free Arcade paint expressions.');
             }
         };
-        if (ts.isBlock(node)) return body(node.statements.map(renderStatement));
+        if (ts.isBlock(node)) return body(node.statements.map(statement => renderStatement(statement, scope)));
         if (ts.isIfStatement(node)) {
             readOnly(node.expression);
             const test = booleanCondition(node.expression, scope);
-            return `if (${test}) ${body([renderStatement(node.thenStatement)])}` +
-                (node.elseStatement ? ` else ${body([renderStatement(node.elseStatement)])}` : '');
+            return `if (${test}) ${body([renderStatement(node.thenStatement, scope)])}` +
+                (node.elseStatement ? ` else ${body([renderStatement(node.elseStatement, scope)])}` : '');
         }
         if (!ts.isExpressionStatement(node) || !ts.isCallExpression(node.expression) || scope.has('screen')) {
             refuse(node, 'Draw with screen.fill, screen.fillRect, screen.mapRect or screen.print inside an Arcade paint callback.');
@@ -6075,8 +6078,15 @@ arcade_resume_${step}:;`);
         }
         return located(node, effect);
     }
-    const renderDefinitions = renderCallbacks.map(({symbol, callback}) =>
-        `static void ${symbol}(void *target) ${body(['(void)target;', renderStatement(callback.body)])}`);
+    const renderDefinitions = renderCallbacks.map(({symbol, callback, capture}) => {
+        const scope = new Map(globals);
+        const setup = ['(void)target;', '(void)captured;'];
+        if (capture) {
+            setup.push(`struct ${capture.type} *capture = captured;`);
+            installCapturedBindings(scope, capture, 'capture');
+        }
+        return `static void ${symbol}(void *target, void *captured) ${body([...setup, renderStatement(callback.body, scope)])}`;
+    });
     const glyphs = emitDialogGlyphs(dialogCodes);
     const registerGlyphs = glyphs ?
         ['game_set_dialog_glyphs(arcade_dialog_glyphs, sizeof(arcade_dialog_glyphs) / sizeof(*arcade_dialog_glyphs));'] : [];
@@ -6134,7 +6144,7 @@ arcade_resume_${step}:;`);
         ...[...sourceImageBindings.values()].map(symbol => `static const struct arcade_image *${symbol};`),
         ...animationFrames, ...movementPaths, ...music.declarations, ...registrationFlags, ...intervalDeclarations,
         ...spriteFilters.map(filter => filter.prototype),
-        ...renderCallbacks.map(({symbol}) => `static void ${symbol}(void *);`),
+        ...renderCallbacks.map(({symbol}) => `static void ${symbol}(void *, void *);`),
         'static unsigned *arcade_loop_budget, arcade_startup_loop_budget;'
     ];
     const definitions = [

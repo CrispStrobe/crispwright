@@ -300,7 +300,7 @@ export function lowerScalarClasses (ts, input, refuse) {
     const ownerOf = node => {
         for (let parent = node.parent; parent; parent = parent.parent) {
             if (owners.has(parent)) return owners.get(parent);
-            if (ts.isFunctionLike(parent)) return null;
+            if (ts.isFunctionLike(parent) && !ts.isArrowFunction(parent)) return null;
         }
         return null;
     };
@@ -972,7 +972,7 @@ export function lowerScalarClasses (ts, input, refuse) {
         if (node.kind === ts.SyntaxKind.ThisKeyword) {
             const owner = ownerOf(node);
             let method = node.parent;
-            while (method && !ts.isFunctionLike(method)) method = method.parent;
+            while (method && (!ts.isFunctionLike(method) || ts.isArrowFunction(method))) method = method.parent;
             if (!owner || isStatic(method) || !validUse(node, owner)) {
                 refuse(node, 'Use this only to access a member of its Arcade scalar class.');
             }

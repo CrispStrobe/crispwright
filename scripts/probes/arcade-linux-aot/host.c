@@ -5591,19 +5591,20 @@ static void draw_hud(SDL_Renderer *renderer) {
 
 enum { MAX_RENDER_CALLBACKS = 16, ON_PAINT_Z = -20, ON_SHADE_Z = 80 };
 static struct render_callback {
-    void (*run)(void *);
+    void (*run)(void *, void *);
+    void *locals;
     uint64_t generation;
     int32_t z;
 } render_callbacks[MAX_RENDER_CALLBACKS];
 static unsigned render_callback_count;
 
-void game_register_render_callback(void (*run)(void *), bool shade) {
+void game_register_render_callback(void (*run)(void *, void *), bool shade, void *locals) {
     if (render_callback_count == MAX_RENDER_CALLBACKS) {
         SDL_SetError("Too many Arcade render callbacks");
         fail("Register Arcade render callback");
     }
     render_callbacks[render_callback_count++] = (struct render_callback){
-        run, ++sprite_generation, shade ? ON_SHADE_Z : ON_PAINT_Z
+        run, locals, ++sprite_generation, shade ? ON_SHADE_Z : ON_PAINT_Z
     };
 }
 
@@ -5771,7 +5772,8 @@ static void draw(SDL_Renderer *renderer, uint64_t delta) {
             continue;
         }
         if (entry.kind == RENDER_CALLBACK) {
-            render_callbacks[entry.slot].run(renderer);
+            const struct render_callback callback = render_callbacks[entry.slot];
+            callback.run(renderer, callback.locals);
             continue;
         }
         if (entry.kind == RENDER_PARTICLE) {
@@ -6154,6 +6156,7 @@ static void mark_fiber_callbacks(const struct arcade_fiber *fiber) {
 
 static void collect_callback_contexts(void) {
     if (!callback_contexts) return;
+    for (unsigned index = 0; index < render_callback_count; index++) mark_callback_locals(render_callbacks[index].locals);
     for (unsigned index = 0; index < frame_callback_count; index++) mark_callback_locals(frame_callbacks[index].locals);
     for (unsigned index = 0; index < MAX_FIBERS; index++) mark_fiber_callbacks(&fibers[index]);
     mark_fiber_callbacks(&startup_script);

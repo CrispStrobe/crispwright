@@ -12,7 +12,7 @@
 
 struct arcade_list;
 
-void game_register_render_callback(void (*run)(void *), bool shade);
+void game_register_render_callback(void (*run)(void *, void *), bool shade, void *locals);
 void game_render_fill(void *target, int32_t x, int32_t y, int32_t width, int32_t height, int32_t ink);
 void game_map_screen_rect(void *target, int32_t x, int32_t y, int32_t width, int32_t height,
     const struct arcade_list *buffer, const char *source, int line);
