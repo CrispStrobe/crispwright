@@ -2595,21 +2595,48 @@ compiled offline with pinned MakeCode. The integrated gate passed
   verifies both projectiles at 250 ms, matches 62 startup frames,
   and matches 51 frames with an additional thrust input.
 
+### Linux Arcade input timing, numeric locals, and loop scopes
+
+The audit verified all 1,199 archived inputs. Linux smoke passed
+471 projects, up from 470. Every prior pass retained its sampled
+frame hashes. The newly passing Unit 4 archive compiled offline
+with pinned MakeCode. All 289 unit tests and four Linux package
+tests passed.
+
+- SDL input-triggered particles and camera shake use the event's
+  arrival time. The update still uses the render frame time. Dino's
+  exact replay matches 62 startup and 64 later-thrust RGB and sprite
+  frames, including the periodic spawn at 1,030 ms.
+- The exact 200-frame Hero Run replay matches RGB throughout and
+  sprite positions outside dialogs. It retains both hit times and the
+  600 ms cooldown. Camera damping at 1,990 ms and the later bumper
+  reversal now match pinned MakeCode.
+- An initially unset local can acquire a fractional numeric type from
+  later assignments while preserving the guard on reads before
+  initialization. A classic for loop can initialize an existing
+  mutable integer counter, or use a scoped counter whose spelling
+  matches an outer scalar. The replays preserve the outer binding in
+  the latter case.
+- A numeric enum parameter can have the same spelling as its enum
+  type. Constructor-assigned numeric fields preserve fractional input
+  when assigned unconditionally before being observed. Vector2 now
+  reaches `controller.acceleration` at `vectors.ts:351`.
+- Read-only `any[]` parameters used for text comparisons accept typed
+  string arrays. Nontext arguments, mutation, and aliasing are
+  refused. The exact Unit 4 archive passes native smoke and pinned
+  MakeCode compilation.
+
 ### Next Linux Arcade capabilities
 
 - **Shared project packaging.** Add authored TypeScript and active
   Python project snapshots to the shared app provider. Verify original
   content, regenerated resources, complete payload digests, and
   relocated application behavior with the same standalone package gates.
-- **Hero Run camera shake and bumper reversal.** Reuse the exact
-  `sam47933/jumpy-platformer` archive `3913228ca76b66f89f0478d7`
-  and the 200-frame replay. At 1,990 ms the PXT camera draws at
-  (41, 8) and Linux draws at (42, 9); the positions match again at
-  2,010 ms. Compare the shake start timestamps at input dispatch and
-  prerender before altering the damping. Diagnose the offscreen
-  bumper pose difference at 2,190 ms and the visible divergence
-  beginning at 2,350 ms. Match all RGB frames and poses while
-  retaining both hit times and the 600 ms cooldown.
+- **Hero Run continuation.** Preserve the full 200-frame exact
+  `sam47933/jumpy-platformer` replay with both hits and their cooldown.
+  Add an input schedule that reaches a later level and check transition,
+  HUD state, and enemy animation against pinned MakeCode. Verify the
+  missing `fireGoal` tile separately for the Cubby fork.
 - **Versioned package gaps.** Rank the exact dependency and version groups
   in `unsupportedDependencyCounts`. Distinguish unsupported packages from
   unqualified versions of already integrated packages. For each admitted
@@ -2629,22 +2656,21 @@ compiled offline with pinned MakeCode. The integrated gate passed
   a live scene. Verify storage, overridden method dispatch and callable
   fields against pinned MakeCode. Re-audit the unchanged Cursor Menu
   archive without broadening the admitted scalar class storage model.
-- **Duckie local math and render procedures.** Start with
-  `y2 = Math.pow(y, 2)` at `main.ts:62` in the exact Duckie archive.
-  Preserve its numeric type through the uninitialized local storage
-  and retain source-located errors for early reads. Then exercise the
-  original lighting code, including framebuffer reads and shade ordering
-  for two instances, against pinned MakeCode.
-- **Vector2 enum parameters.** Start at `vectors.ts:294` in the
-  exact Vector2 archive. Qualify a parameter with the same spelling
-  as its numeric enum annotation. Keep enum member access and the
-  parameter value distinct through lexical lowering. Then re-audit
-  and exercise both vector-axis branches with pinned MakeCode.
-- **Dino periodic spawn after thrust.** Reuse the exact later-thrust
-  schedule from the Dino verifier. Compare per-frame fire particle
-  random draws and the timed spawn at 1,030 ms. Match sprite poses
-  through that spawn without shifting the opening pause or the two
-  projectiles at 250 ms.
+- **Duckie camera state and render procedures.** Start with
+  `game.currentScene().camera` at `main.ts:76:28` in the exact Duckie
+  archive. Trace which camera fields the light reads and qualify their
+  coordinate system and lifetime. Then compare framebuffer reads and
+  shade ordering for two instances against pinned MakeCode.
+- **Vector2 controller acceleration.** Start at `vectors.ts:351:28`
+  in the exact archive. Trace the pinned Arcade acceleration input and
+  obtain reproducible samples in the simulator. Map Linux inputs
+  through the same axes and unit conventions. Verify zero, positive
+  and negative samples alongside the existing enum and numeric field
+  fixtures.
+- **Dino after the first periodic spawn.** Retain both exact startup
+  schedules and the spawn at 1,030 ms. Extend thrust and release
+  input through a later spawn and check sprite lifetimes and sampled
+  RGB against pinned MakeCode before claiming the longer sequence.
 - **Train asset recovery.** The exact `vadim-goryunov/testmakecode`
   archive now reaches the image named `trainHead` at `main.ts:40`.
   Verify whether the original project manifest contains a recoverable
@@ -2674,12 +2700,12 @@ compiled offline with pinned MakeCode. The integrated gate passed
   connections, and custom rendering in the original Bigger Tilemaps
   archive. Bomberman still lacks the resource named in its pinned
   compiler diagnostic.
-- **Unit 4 item selection arrays.** Start at the `any[]` parameter
-  of `ItemsSelection` in the exact `DaneMaldonado/unit-4-project`
-  archive at `main.ts:363`. Determine the values actually stored and
-  read before choosing their representation. Exercise menu selection,
-  empty lists, and invocation with the original project in pinned
-  MakeCode, then replay through the authored `game.reset()` call.
+- **Unit 4 interaction and reset.** Run the unchanged
+  `DaneMaldonado/unit-4-project` through the entry prompt at
+  `main.ts:817`. Qualify matching and missing names with the original
+  data and compare the resulting menus to pinned MakeCode. Drive the
+  original `game.reset()` at `main.ts:822` and verify the restarted
+  scene and input state in a relocated Linux package.
 - **Stateful Darts sprites.** Start with the `Dart` binding on line 83 of
   `meltedelement/darts`. Use the bundled PXT Darts implementation to
   qualify construction, Sprite subtype identity, flight, landing and
