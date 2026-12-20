@@ -2762,7 +2762,7 @@ All 289 source tests and four Linux package tests passed.
   at lowering, 4 at runtime, and 204 had
   no runnable source.
 
-### Linux Arcade Python projects and class fields
+### Linux Arcade Python projects, class fields, and level transitions
 
 - The shared Linux CLI accepts active `pyprj` projects with digest-bound
   assets. It retains the exact authored Python and original companions,
@@ -2786,13 +2786,31 @@ All 289 source tests and four Linux package tests passed.
   offline in PXT and reach native lowering. Both need support for a
   nullable sprite reference used directly as a condition.
 
+- The original `kevmcdonk/cubby-platformer` archive uses `fireGoal` as a
+  tile even though its resource is an image. Pinned MakeCode leaves the
+  existing tile in place. Linux now preserves that behavior and still
+  evaluates the location argument. The original archive passes its
+  smoke schedule and matches 40 pinned RGB frames and sprite poses.
+- `verify-hero-level-transition.mjs` extends the archived
+  `sam47933/jumpy-platformer` replay to the second map. It matches
+  255 of 385 full RGB frames, including the 18-frame unlock splash,
+  the initial four next-map frames, and 43 enemy poses and crops.
+  The HUD matches through 7,210 ms.
+- The combined source suite passed 290 checks. The offline audit verified
+  1,199 archived projects and recorded 478 native smoke passes,
+  with 2 new passes and zero prior passes lost. The
+  remaining projects were 167 at preparation, 346
+  at lowering, 4 at runtime, and 204 empty.
+
 ### Next Linux Arcade capabilities
 
-- **Hero Run continuation.** Preserve the full 200-frame exact
-  `sam47933/jumpy-platformer` replay with both hits and their cooldown.
-  Add an input schedule that reaches a later level and check transition,
-  HUD state, and enemy animation against pinned MakeCode. Verify the
-  missing `fireGoal` tile separately for the Cubby fork.
+- **Hero Run after the first level transition.** Keep the exact 200-frame
+  enemy-contact replay and the verified unlock splash. Use the existing
+  385-frame input schedule to qualify the two frames between splash
+  dismissal and map placement, the scene differences after the first
+  four next-map frames, and the HUD drift from 7,230 ms. Keep the
+  original archive and compare complete RGB frames alongside camera,
+  HUD, and sprite poses until the tracked differences close.
 - **Versioned package gaps.** Rank the exact dependency and version groups
   in `unsupportedDependencyCounts`. Distinguish unsupported packages from
   unqualified versions of already integrated packages. For each admitted
