@@ -4319,6 +4319,12 @@ void game_dialog_append_text(struct arcade_dialog_buffer *buffer, const char16_t
     buffer->data[buffer->length] = 0;
 }
 
+bool game_text_equal(struct arcade_text_value left, struct arcade_text_value right) {
+    size_t index = 0;
+    while (left.data[index] && left.data[index] == right.data[index]) index++;
+    return left.data[index] == right.data[index];
+}
+
 struct arcade_text_value game_text_join(struct arcade_text_value left, struct arcade_text_value right,
     const char *source, int line) {
     struct arcade_text_value result = {0};
@@ -5429,7 +5435,7 @@ static void draw_dialog_overlay(SDL_Renderer *renderer, struct arcade_dialog *ov
         overlay->drawn_cursor_tick = overlay->cursor_tick;
         overlay->cursor_tick = (overlay->cursor_tick + 1) % 40;
     }
-    const int cursor_x = area.left + area.width + unit + (overlay->drawn_cursor_tick > 20) - overlay->cursor->width;
+    const int cursor_x = area.left + area.width + unit + (overlay->drawn_cursor_tick >= 20) - overlay->cursor->width;
     const int cursor_y = area.top + unit + area.height - overlay->cursor->height;
     dialog_pixels(overlay->cursor, pixels, bounds, cursor_x, cursor_y, true);
     draw_image(renderer, bounds.w, bounds.h, pixels,
