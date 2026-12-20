@@ -3999,7 +3999,7 @@ game_continue_after_tile_move(${resume});`));
             }
             if (node.initializer) {
                 const value = node.initializer;
-                const literal = (type === 'number' && ts.isNumericLiteral(value)) ||
+                const literal = (type === 'number' && (ts.isNumericLiteral(value) || values.isNegativeNumberLiteral(value))) ||
                     (type === 'boolean' && [ts.SyntaxKind.TrueKeyword, ts.SyntaxKind.FalseKeyword].includes(value.kind)) ||
                     (type === IMAGE_REFERENCE && value.kind === ts.SyntaxKind.NullKeyword);
                 if (!literal) refuse(value, 'Use a number or boolean literal or a null Image for an Arcade parameter default.');
