@@ -18257,5 +18257,56 @@
    "assembly": "z80-compactflash-storage/main.s"
   },
   "kind": "circuit"
+ },
+ {
+  "id": "lab32-line-follower",
+  "title": {
+   "en": "LM393 line-following robot with H-bridge motors",
+   "de": "LM393-Linienfolger-Roboter mit H-Br\u00fccken-Motoren"
+  },
+  "category": "pure-circuit",
+  "difficulty": 3,
+  "files": {
+   "circuit": "lab32-line-follower/circuit.json",
+   "expected": "lab32-line-follower/EXPECTED.md",
+   "intro": "lab32-line-follower/intro.md",
+   "introDE": "lab32-line-follower/intro.de.md",
+   "controller": "lab32-line-follower/controller.json"
+  },
+  "kind": "circuit"
+ },
+ {
+  "id": "lab25-leaky-integrator",
+  "title": {
+   "en": "Op-amp first-order leaky integrator",
+   "de": "Op-Amp-Leaky-Integrator erster Ordnung"
+  },
+  "category": "pure-circuit",
+  "difficulty": 4,
+  "files": {
+   "circuit": "lab25-leaky-integrator/circuit.json",
+   "expected": "lab25-leaky-integrator/EXPECTED.md",
+   "intro": "lab25-leaky-integrator/intro.md",
+   "introDE": "lab25-leaky-integrator/intro.de.md",
+   "controller": "lab25-leaky-integrator/controller.json"
+  },
+  "kind": "circuit"
+ },
+ {
+  "id": "lab26-harmonic-oscillator",
+  "title": {
+   "en": "Three-op-amp harmonic oscillator",
+   "de": "Harmonischer Oszillator mit drei Op-Amps"
+  },
+  "category": "pure-circuit",
+  "difficulty": 5,
+  "files": {
+   "circuit": "lab26-harmonic-oscillator/circuit.json",
+   "expected": "lab26-harmonic-oscillator/EXPECTED.md",
+   "intro": "lab26-harmonic-oscillator/intro.md",
+   "introDE": "lab26-harmonic-oscillator/intro.de.md",
+   "controller": "lab26-harmonic-oscillator/controller.json"
+  },
+  "kind": "circuit"
  }
 ]

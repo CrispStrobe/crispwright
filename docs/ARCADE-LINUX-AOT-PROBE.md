@@ -2389,20 +2389,156 @@ integrated gates passed 279 targeted tests and nine package tests.
   The relocated app executes generated tilemap code, and the package
   verifier checks its source, regeneration and output bindings.
 
+### Linux Arcade dialog cursors, nominal lists, and legacy packages
+
+The native smoke audit verified all 1,199 archived inputs. It passed
+452 projects, including 12 new passes. All 440 previous passes kept their
+sampled frame hashes. All 12 new passes also compiled offline with pinned
+MakeCode. Focused replays matched 110 RGB frames. The integrated gates
+passed 279 unit tests and ten Linux package tests.
+
+- Custom dialog cursors accept rectangular images through 64 by 64 pixels.
+  SDL rendering clips the artwork to the dialog and follows the pinned
+  simulator's horizontal cursor phase. The large bottom-dialog and clipped
+  center-dialog fixtures compare 60 RGB frames. The original Jumpy
+  Platformer Prova archive passes the native smoke run and pinned
+  MakeCode compilation.
+- Authored inferred string bindings retain UTF-16 values through literal
+  assignment, templates, concatenation and equality comparisons. The
+  differential fixture covers a sequence of function calls with side effects,
+  matching content from distinct expressions, and Unicode text.
+- The standalone Linux packager retains original legacy JRES project
+  files and records the actual prepared TypeScript in a separate hashed
+  payload. The Linux tests verify deterministic relocation, decoded
+  gallery pixels, tamper detection and a missing-resource failure.
+- Authored fields can own bounded arrays of nominal class references.
+  Independent instances get independent defaults. Derived instances,
+  aliases, null entries, writes, reads, index lookup, push and reverse
+  are covered by the pinned replay. The original Circle archive now
+  reaches a value-returning `removeAt` call. Duckie still requires a
+  structural `LightAnchor` that accepts a Sprite or a point.
+- The Darts package allowlist admits its bundled version. Three vector
+  helpers and clipped `Image.drawLine` match pinned MakeCode pixels.
+  Plain `console.log` preserves the native probe's JSON output and sends
+  program messages to stderr.
+
+### Linux Arcade startup dialog polls and typed class references
+
+The native smoke audit verified all 1,199 archived inputs. It passed
+453 projects, including Space Rocks as the new pass. All 452 previous
+passes retained their sampled frame hashes. Space Rocks also compiled
+offline in pinned MakeCode. The integrated gates passed 281 unit tests
+and ten Linux package tests.
+
+- Startup fibers waiting on a dialog resume at the condition poll,
+  including polls between scene frames. The focused chained-dialog
+  fixture matches 36 pinned MakeCode frames. The original Hero Run
+  archive matches 33 frames through all three introduction dialogs and
+  the first movement input. At 670 ms it has matching sprite positions
+  and a difference of 19 pixels near the right edge.
+- Sprite `for…of` loops accept named sprites in inline arrays, including
+  duplicates and parenthesized arrays. The replay verifies element order,
+  single evaluation of an existing typed list producer, and a sprite
+  destroyed during iteration. The unchanged Space Rocks project passes
+  native smoke and pinned MakeCode compilation.
+- Authored class arrays support value-returning `removeAt`, `insertAt`
+  and `unshift`. Nullable class results retain identity. A procedure can
+  take a class parameter whose name shadows its namespace, and omitted
+  numeric arguments can use signed literal defaults. Circle reaches
+  division in its constructor at `main.ts:41`.
+- Coordinate anchors can store a live Sprite or an inline coordinate
+  point. The replay covers separate instance state, alias reads on a
+  moving Sprite, copied point coordinates and a null Sprite guard.
+  Duckie advances to its uninitialized Buffer field at `main.ts:49`.
+
+### Linux Arcade Buffer field initialization
+
+An authored class can declare a Buffer field without an initializer. The
+field holds undefined until its first assignment. The replay compares
+two independently constructed instances, a later allocation, and two
+aliases writing through the same Buffer. Native access to an unset
+Buffer reports the authored source position. The verified Duckie
+archive now reaches its uninitialized numeric field on line 50.
+Four focused Buffer replays matched 48 RGB frames. The targeted
+qualification passed 281 unit tests and four Linux package tests.
+
+### Linux Arcade numeric fields, image circles, and text ordering
+
+The native smoke audit verified all 1,199 archived inputs. It passed
+457 projects, including four new passes. All 453 previous passes
+retained their sampled frame hashes. The four new passes compiled offline
+with pinned MakeCode. Focused replays matched 235 frames. The integrated
+gates passed 281 unit tests and four Linux package tests.
+
+- Initially unset numeric fields keep an independent missing state for
+  each class instance. The replay covers zero, alias writes, clearing
+  a field, and a source-located error for a numeric read of an unset
+  field. Duckie now reaches the protected `LightSource[]` field on
+  line 124.
+- Compiler-generated numeric class storage retains fractional division
+  results. Mutable images support outline and filled circles through
+  the pinned raster semantics. The unchanged Circle archive passes
+  native smoke and pinned MakeCode compilation. Two client replays
+  check 24 frames, including a driver using the original library source.
+- Inferred string arrays, text ordering, `string.compare`, and bounded
+  `String.fromCharCode` are available in the Linux path. The character
+  conversion uses MakeCode's UTF-16 code unit conversion and reports a
+  source-located error for unrepresentable characters. Two original
+  name-search archives pass after these additions. The Python
+  Guess the Letter archive now reaches `control.reset`.
+- Packed integer and fractional lists support `insertAt` and `unshift`.
+  Relational comparisons follow MakeCode when an index is missing.
+  The replay covers aliases, clamped and negative insertion indices,
+  source evaluation order, fractional elements, and missing indices.
+- The restored scene retains MakeCode's particle clock phase after a
+  dialog. The exact Hero Run archive now matches 85 RGB frames and
+  sprite positions through the introduction, movement, jump and landing
+  inputs. The 670 ms cloud-particle divergence is resolved.
+
+### Linux Arcade restart, protected fields, and Sprite Utils
+
+The audit verified all 1,199 archived inputs. Linux smoke passed
+465 projects, eight more than the preceding run. All 457 prior
+passes retained their sampled frame hashes. Six new passes use program
+reset and two use Sprite Utils v0.4.1. All eight compiled offline
+with pinned MakeCode. The integrated gates passed 289 unit tests and
+four Linux package tests.
+
+- The Linux application handles both `control.reset()` and `game.reset()`.
+  Reset ends the active script and restarts the installed executable
+  with its original arguments, reinitializing sprites, timers, dialogs,
+  and audio. A deterministic replay of the exact Python Guess the
+  Letter archive returns to the same entry prompt after winning.
+  Qualification covers direct and relocated Linux packages.
+- Classes support protected per-instance class-array fields and explicit
+  public constructors and methods. The focused replay matches 13 RGB
+  frames against pinned MakeCode. The compiler rejects external access,
+  access through an ineligible receiver, and observable reads before
+  initialization.
+- The probe admits the exact bundled Arcade Sprite Utils v0.4.1 release.
+  Sprite-based angle and distance calculations, degree/radian conversion,
+  placement and velocity by angle, destruction checks, and distance
+  queries by kind match pinned MakeCode in a 17-frame fixture. Distance
+  queries preserve the original kind order for ties. Tile locations and
+  structural point arguments remain outside the qualified subset.
+- In the exact Hero Run archive, the first and second enemy contacts
+  remove lives at 2,910 and 3,510 ms in both runtimes. Their heart HUD
+  crops agree through both hits. A right-edge pixel first differs at
+  1,730 ms, and a distant bumper's position first differs at 2,190 ms.
+
 ### Next Linux Arcade capabilities
 
-- **Legacy resources and shared project packaging.** Extend standalone
-  packaging to legacy JRES preprocessing. Record source and generated
-  resource identities, reproduce the package across independent builds,
-  and replay a relocated legacy gallery application. Add authored
-  TypeScript and active Python project snapshots to the shared app
-  provider with the same source and provenance checks.
-- **Hero Run interaction and larger artwork.** Use the original Hero Run
-  archive to compare dismissal of its introduction, the first landing,
-  enemy contact and invulnerability timing against pinned MakeCode.
-  Qualify Jumpy Platformer Prova's image that exceeds the 24-pixel bound.
-  Keep the missing `fireGoal` tile in the Cubby fork visible as an
-  input asset issue.
+- **Shared project packaging.** Add authored TypeScript and active
+  Python project snapshots to the shared app provider. Verify original
+  content, regenerated resources, complete payload digests, and
+  relocated application behavior with the same standalone package gates.
+- **Hero Run edge pixels and bumper reversal.** Reuse the exact
+  `sam47933/jumpy-platformer` archive `3913228ca76b66f89f0478d7`
+  and the 200-frame replay. Diagnose the rightmost pixel at (159, 103)
+  before 1,730 ms and the distant bumper's first divergent pose at
+  2,190 ms. Match all RGB frames and sprite poses across the existing
+  replay, keeping the 600 ms interval between hits. Keep the missing
+  `fireGoal` tile in the Cubby fork visible as an input asset issue.
 - **Versioned package gaps.** Rank the exact dependency and version groups
   in `unsupportedDependencyCounts`. Distinguish unsupported packages from
   unqualified versions of already integrated packages. For each admitted
@@ -2422,11 +2558,15 @@ integrated gates passed 279 targeted tests and nine package tests.
   a live scene. Verify storage, overridden method dispatch and callable
   fields against pinned MakeCode. Re-audit the unchanged Cursor Menu
   archive without broadening the admitted scalar class storage model.
-- **Duckie reference fields and framebuffer reads.** Start at
-  `LightSource.anchor` in the hash-verified Duckie archive. Qualify
-  interface-shaped references with independent instance state and alias
-  behavior. Measure the first lighting-frame difference or next
-  unsupported operation. Preserve Buffer array byte and alias parity.
+- **Duckie protected static state and framebuffer reads.** Start
+  with the protected static singleton at `main.ts:125`. Require shared
+  class-level storage across instances, legal derived access, and a
+  source-located error for prohibited reads. Compare initialization order
+  and independent instance arrays against pinned MakeCode. Re-audit
+  Duckie and report its first lighting-frame difference or next
+  unsupported operation. For the separate Vector2 extension, admit
+  typed `Vector2[]` procedure parameters and qualify element types in
+  `for…of` with that exact archived source.
 - **Suspending tile contacts during wall replacement motion.** Use a
   fixture in which a wall callback places a replacement on a tile whose
   handler waits. Preserve the original collision and movement state
@@ -2447,13 +2587,23 @@ integrated gates passed 279 targeted tests and nine package tests.
   Keep Python source locations in diagnostics and verify that independent
   calls retain their own locals and result. Re-audit the unchanged project
   after the implementation.
-- **Circle class arrays and Bigger Tilemaps classes.** Start at
-  `Circle._circles: Circle[]` on line 149. Verify separate instance arrays,
-  alias writes, null values, and retention through a scene yield in a
-  runnable client. Re-audit the unchanged Circle library separately.
-  Extend the results to independent map states, connections and custom
-  rendering in Bigger Tilemaps. Bomberman still lacks the resource named
-  in its pinned compiler diagnostic.
+- **Bigger Tilemaps classes.** Reuse the qualified division, mutable
+  image and per-instance class storage. Exercise independent map states,
+  connections, and custom rendering in the original Bigger Tilemaps
+  archive. Bomberman still lacks the resource named in its pinned
+  compiler diagnostic.
+- **Unit 4 item selection arrays.** Start at the `any[]` parameter
+  of `ItemsSelection` in the exact `DaneMaldonado/unit-4-project`
+  archive at `main.ts:363`. Determine the values actually stored and
+  read before choosing their representation. Exercise menu selection,
+  empty lists, and invocation with the original project in pinned
+  MakeCode, then replay through the authored `game.reset()` call.
+- **Stateful Darts sprites.** Start with the `Dart` binding on line 83 of
+  `meltedelement/darts`. Use the bundled PXT Darts implementation to
+  qualify construction, Sprite subtype identity, flight, landing and
+  cleanup on scene change. Replay the original project's inputs and
+  check sprites and exact pixels against pinned MakeCode. Preserve the
+  existing vector and mutable-image fixture.
 - **Timer captures and scheduler boundaries.** Qualify mutable lexical
   captures before admitting them. Compare exact before, at, and after
   samples for fractional delays and equal-deadline workers, including a

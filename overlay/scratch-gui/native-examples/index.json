@@ -10662,5 +10662,175 @@
       "introDE": "crisplib-stm32-ds3231-calendar/intro.de.md"
     },
     "kind": "circuit"
+  },
+  {
+    "id": "crisplib-stm32-at24c02-block-ack-basic",
+    "title": {
+      "en": "CrispLib STM32F030 AT24C02 EEPROM blocks · ACK EM BASIC",
+      "de": "CrispLib STM32F030 AT24C02-EEPROM-Blöcke · ACK EM BASIC"
+    },
+    "category": "digital",
+    "difficulty": 2,
+    "authored": "stm32f030",
+    "files": {
+      "circuit": "crisplib-stm32-i2c-peripherals/circuit.json",
+      "rom": "crisplib-stm32-at24c02-block/ack-basic.bin",
+      "intro": "crisplib-stm32-at24c02-block/intro.md",
+      "introDE": "crisplib-stm32-at24c02-block/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-stm32-at24c02-block-crispbasic",
+    "title": {
+      "en": "CrispLib STM32F030 AT24C02 EEPROM blocks · CrispBASIC",
+      "de": "CrispLib STM32F030 AT24C02-EEPROM-Blöcke · CrispBASIC"
+    },
+    "category": "digital",
+    "difficulty": 2,
+    "authored": "stm32f030",
+    "files": {
+      "circuit": "crisplib-stm32-i2c-peripherals/circuit.json",
+      "rom": "crisplib-stm32-at24c02-block/crispbasic.bin",
+      "intro": "crisplib-stm32-at24c02-block/intro.md",
+      "introDE": "crisplib-stm32-at24c02-block/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-stm32-at24c02-block-logo",
+    "title": {
+      "en": "CrispLib STM32F030 AT24C02 EEPROM blocks · CrispLogo",
+      "de": "CrispLib STM32F030 AT24C02-EEPROM-Blöcke · CrispLogo"
+    },
+    "category": "digital",
+    "difficulty": 2,
+    "authored": "stm32f030",
+    "files": {
+      "circuit": "crisplib-stm32-i2c-peripherals/circuit.json",
+      "rom": "crisplib-stm32-at24c02-block/logo.bin",
+      "intro": "crisplib-stm32-at24c02-block/intro.md",
+      "introDE": "crisplib-stm32-at24c02-block/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-stm32-at24c02-block-cowgol",
+    "title": {
+      "en": "CrispLib STM32F030 AT24C02 EEPROM blocks · Cowgol",
+      "de": "CrispLib STM32F030 AT24C02-EEPROM-Blöcke · Cowgol"
+    },
+    "category": "digital",
+    "difficulty": 2,
+    "authored": "stm32f030",
+    "files": {
+      "circuit": "crisplib-stm32-i2c-peripherals/circuit.json",
+      "rom": "crisplib-stm32-at24c02-block/cowgol.bin",
+      "intro": "crisplib-stm32-at24c02-block/intro.md",
+      "introDE": "crisplib-stm32-at24c02-block/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-stm32-at24c02-block-pascal",
+    "title": {
+      "en": "CrispLib STM32F030 AT24C02 EEPROM blocks · ACK Pascal",
+      "de": "CrispLib STM32F030 AT24C02-EEPROM-Blöcke · ACK Pascal"
+    },
+    "category": "digital",
+    "difficulty": 2,
+    "authored": "stm32f030",
+    "files": {
+      "circuit": "crisplib-stm32-i2c-peripherals/circuit.json",
+      "rom": "crisplib-stm32-at24c02-block/pascal.bin",
+      "intro": "crisplib-stm32-at24c02-block/intro.md",
+      "introDE": "crisplib-stm32-at24c02-block/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-stm32g030-at24c02-block-ack-basic",
+    "title": {
+      "en": "CrispLib STM32G030 AT24C02 EEPROM blocks · ACK EM BASIC",
+      "de": "CrispLib STM32G030 AT24C02-EEPROM-Blöcke · ACK EM BASIC"
+    },
+    "category": "digital",
+    "difficulty": 2,
+    "authored": "stm32g030",
+    "files": {
+      "circuit": "crisplib-stm32g030-i2c-peripherals/circuit.json",
+      "rom": "crisplib-stm32g030-at24c02-block/ack-basic.bin",
+      "intro": "crisplib-stm32-at24c02-block/intro.md",
+      "introDE": "crisplib-stm32-at24c02-block/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-stm32g030-at24c02-block-crispbasic",
+    "title": {
+      "en": "CrispLib STM32G030 AT24C02 EEPROM blocks · CrispBASIC",
+      "de": "CrispLib STM32G030 AT24C02-EEPROM-Blöcke · CrispBASIC"
+    },
+    "category": "digital",
+    "difficulty": 2,
+    "authored": "stm32g030",
+    "files": {
+      "circuit": "crisplib-stm32g030-i2c-peripherals/circuit.json",
+      "rom": "crisplib-stm32g030-at24c02-block/crispbasic.bin",
+      "intro": "crisplib-stm32-at24c02-block/intro.md",
+      "introDE": "crisplib-stm32-at24c02-block/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-stm32g030-at24c02-block-logo",
+    "title": {
+      "en": "CrispLib STM32G030 AT24C02 EEPROM blocks · CrispLogo",
+      "de": "CrispLib STM32G030 AT24C02-EEPROM-Blöcke · CrispLogo"
+    },
+    "category": "digital",
+    "difficulty": 2,
+    "authored": "stm32g030",
+    "files": {
+      "circuit": "crisplib-stm32g030-i2c-peripherals/circuit.json",
+      "rom": "crisplib-stm32g030-at24c02-block/logo.bin",
+      "intro": "crisplib-stm32-at24c02-block/intro.md",
+      "introDE": "crisplib-stm32-at24c02-block/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-stm32g030-at24c02-block-cowgol",
+    "title": {
+      "en": "CrispLib STM32G030 AT24C02 EEPROM blocks · Cowgol",
+      "de": "CrispLib STM32G030 AT24C02-EEPROM-Blöcke · Cowgol"
+    },
+    "category": "digital",
+    "difficulty": 2,
+    "authored": "stm32g030",
+    "files": {
+      "circuit": "crisplib-stm32g030-i2c-peripherals/circuit.json",
+      "rom": "crisplib-stm32g030-at24c02-block/cowgol.bin",
+      "intro": "crisplib-stm32-at24c02-block/intro.md",
+      "introDE": "crisplib-stm32-at24c02-block/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-stm32g030-at24c02-block-pascal",
+    "title": {
+      "en": "CrispLib STM32G030 AT24C02 EEPROM blocks · ACK Pascal",
+      "de": "CrispLib STM32G030 AT24C02-EEPROM-Blöcke · ACK Pascal"
+    },
+    "category": "digital",
+    "difficulty": 2,
+    "authored": "stm32g030",
+    "files": {
+      "circuit": "crisplib-stm32g030-i2c-peripherals/circuit.json",
+      "rom": "crisplib-stm32g030-at24c02-block/pascal.bin",
+      "intro": "crisplib-stm32-at24c02-block/intro.md",
+      "introDE": "crisplib-stm32-at24c02-block/intro.de.md"
+    },
+    "kind": "circuit"
   }
 ]

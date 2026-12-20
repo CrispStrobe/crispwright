@@ -15,9 +15,10 @@ const aliases = {sh1106: 'ssd1306',l293d: 'motor', 'led-pwm': 'pwm', tcs34725: '
     'seven-segment': 'gpio-peripherals', 'keypad-4x4': 'gpio-peripherals', tmp36: 'mcp3008', nrf24l01: 'nrf24'};
 const initialize = {
     ds3231: 'clRtcReady%=0:clRtcAllocated%=0:clRtcBusReady%=0',
+    at24c02: 'clEepromAllocated%=0:clEepromAddress%=0:clEepromDone%=0',
     bmp280: 'clBmpReady%=0', sensors: 'clSensorReady%=0:clSensorAllocated%=0:clSensorKind%=0',
     hd44780: 'clLcdReady%=0', ssd1306: 'clOledReady%=0:clOledAllocated%=0', bh1750: 'clCircuitLuxReady%=0',
-    max7219: 'clCircuitSpiReady%=0', mcp3008: 'clCircuitSpiReady%=0', nrf24: 'clCircuitSpiReady%=0'
+    max7219: 'clCircuitSpiReady%=0', mcp3008: 'clCircuitSpiReady%=0', nrf24: 'clCircuitSpiReady%=0:clNrfReady%=0'
 };
 
 // The directive is a legal BBC BASIC comment. The Circuit runner adds the
