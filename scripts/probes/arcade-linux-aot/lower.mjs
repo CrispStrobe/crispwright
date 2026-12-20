@@ -3093,6 +3093,12 @@ game_continue_after_tile_move(${resume});`));
         }
         const played = music.emit(form);
         if (played) return played;
+        if ((api === 'control.reset' || api === 'game.reset') &&
+            ts.isPropertyAccessExpression(member) && !member.questionDotToken &&
+            !scope.has(name(member.expression)) && !functions.has(api)) {
+            call(form, 0);
+            return 'game_reset_program();';
+        }
         if (api === 'game.gameOverPlayerWin' || api === 'mp.gameOverPlayerWin') {
             const [player] = call(form, 1);
             const number = api === 'mp.gameOverPlayerWin' ? selectedPlayer(player, scope) :

@@ -377,6 +377,7 @@ int32_t game_info_value(enum arcade_info_field field);
 int32_t game_info_best_score(void);
 bool game_info_has(enum arcade_info_field field);
 bool game_has_ended(void);
+_Noreturn void game_reset_program(void);
 extern const char arcade_score_id[65];
 enum arcade_scoring { ARCADE_SCORE_HIGH, ARCADE_SCORE_LOW, ARCADE_SCORE_NONE };
 void game_finish(bool win);

@@ -9,6 +9,7 @@
 #include <float.h>
 #include <inttypes.h>
 #include <math.h>
+#include <setjmp.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -4243,7 +4244,15 @@ static struct arcade_result_score {
     unsigned player;
     int32_t value;
 } finish_scores[ARCADE_PLAYERS];
-static bool best_score_set, restart_requested;
+static bool best_score_set, restart_requested, program_reset_requested;
+static jmp_buf reset_target;
+
+_Noreturn void game_reset_program(void) {
+    // Program reset abandons the current script, including callers and modal
+    // continuations. The host then releases SDL resources before re-executing.
+    program_reset_requested = restart_requested = true;
+    longjmp(reset_target, 1);
+}
 static int32_t best_score, finish_panel_best;
 static uint64_t finish_opened_at;
 static unsigned finish_cursor_frame;
@@ -7470,7 +7479,9 @@ static void present_arcade_frame(SDL_Renderer *renderer) {
     if (SDL_SetRenderTarget(renderer, canvas) < 0) fail("Render Arcade frame");
 }
 
-static void probe_frame(SDL_Renderer *renderer, const char *directory, unsigned frame, uint64_t millis, bool poll_only) {
+static void probe_step(SDL_Renderer *renderer, uint64_t millis, bool poll_only) {
+    if (program_reset_requested) return;
+    if (setjmp(reset_target)) return;
     clock_millis = millis;
     if (poll_only) {
         resume_startup_dialog_between_frames(renderer);
@@ -7480,6 +7491,10 @@ static void probe_frame(SDL_Renderer *renderer, const char *directory, unsigned 
         if (show_finish) draw_ending(renderer);
     }
     render_music(millis);
+}
+
+static void probe_frame(SDL_Renderer *renderer, const char *directory, unsigned frame, uint64_t millis, bool poll_only) {
+    probe_step(renderer, millis, poll_only);
     unsigned char rgb[WIDTH * HEIGHT * 3];
     if (SDL_RenderReadPixels(renderer, NULL, SDL_PIXELFORMAT_RGB24, rgb, WIDTH * 3) < 0) fail("Read Arcade frame");
     char path[4096];
@@ -7526,8 +7541,8 @@ static void probe_frame(SDL_Renderer *renderer, const char *directory, unsigned 
         }
         if (finish_show_best) printf(",\"bestScore\":%" PRId32 ",\"newBest\":%s",
             best_score, finish_new_best ? "true" : "false");
-        if (restart_requested) fputs(",\"restartRequested\":true", stdout);
     }
+    if (restart_requested) fputs(",\"restartRequested\":true", stdout);
     if (callback_context_allocations) {
         printf(",\"callbackContexts\":{\"allocated\":%" PRIu64 ",\"live\":%u}",
             callback_context_allocations, callback_context_count);
@@ -7574,6 +7589,40 @@ static void release_overlap_storage(void) {
     free(overlap_grid.lookup);
     free(overlap_grid.buckets);
     free(overlap_queue);
+}
+
+static void start_program(void) {
+    if (setjmp(reset_target)) return;
+    arcade_start();
+}
+
+static bool play_frame(SDL_Renderer *renderer, uint64_t start) {
+    if (restart_requested) return false;
+    if (setjmp(reset_target)) return false;
+    const uint64_t frame_start = SDL_GetTicks64();
+    clock_millis = frame_start - start;
+    if (!dispatch() || restart_requested) return false;
+    update(renderer, clock_millis);
+    if (show_finish) draw_ending(renderer);
+    else remember_frame(renderer);
+    render_music(clock_millis);
+    present_arcade_frame(renderer);
+    collect_callback_contexts();
+    collect_lists();
+    collect_images();
+    const uint64_t poll = next_startup_dialog_poll();
+    if (poll && start + poll < frame_start + FRAME_PERIOD_MS) {
+        const uint64_t now = SDL_GetTicks64();
+        if (start + poll > now) SDL_Delay((Uint32)(start + poll - now));
+        clock_millis = SDL_GetTicks64() - start;
+        if (resume_startup_dialog_between_frames(renderer)) {
+            if (!hud.game_over) remember_frame(renderer);
+            present_arcade_frame(renderer);
+        }
+    }
+    const uint64_t spent = SDL_GetTicks64() - frame_start;
+    SDL_Delay(spent < FRAME_PERIOD_MS ? (Uint32)(FRAME_PERIOD_MS - spent) : 1);
+    return true;
 }
 
 int main(int argc, char **argv) {
@@ -7631,7 +7680,7 @@ int main(int argc, char **argv) {
         }
     }
     char **restart_args = NULL;
-    arcade_start();
+    start_program();
     if (probe) {
         uint64_t millis = 0;
         probe_frame(renderer, argv[2], 0, millis, false);
@@ -7646,7 +7695,7 @@ int main(int argc, char **argv) {
         for (int index = 3; index < argc; index++) {
             const char *command = argv[index];
             if (strncmp(command, "restart:", 8) == 0) {
-                if (!restart_requested || !command[8]) fail("Restart Arcade probe before the ending accepts input");
+                if (!restart_requested || !command[8]) fail("Restart Arcade probe without a pending reset or output directory");
                 argv[index - 2] = argv[0];
                 argv[index - 1] = "--probe";
                 argv[index] = (char *)command + 8;
@@ -7735,35 +7784,8 @@ int main(int argc, char **argv) {
 
     } else {
         const uint64_t start = SDL_GetTicks64();
-        for (;;) {
-            const uint64_t frame_start = SDL_GetTicks64();
-            clock_millis = frame_start - start;
-            if (!dispatch()) break;
-            if (restart_requested) {
-                restart_args = argv;
-                break;
-            }
-            update(renderer, clock_millis);
-            if (show_finish) draw_ending(renderer);
-            else remember_frame(renderer);
-            render_music(clock_millis);
-            present_arcade_frame(renderer);
-            collect_callback_contexts();
-            collect_lists();
-            collect_images();
-            const uint64_t poll = next_startup_dialog_poll();
-            if (poll && start + poll < frame_start + FRAME_PERIOD_MS) {
-                const uint64_t now = SDL_GetTicks64();
-                if (start + poll > now) SDL_Delay((Uint32)(start + poll - now));
-                clock_millis = SDL_GetTicks64() - start;
-                if (resume_startup_dialog_between_frames(renderer)) {
-                    if (!hud.game_over) remember_frame(renderer);
-                    present_arcade_frame(renderer);
-                }
-            }
-            const uint64_t spent = SDL_GetTicks64() - frame_start;
-            SDL_Delay(spent < FRAME_PERIOD_MS ? (Uint32)(FRAME_PERIOD_MS - spent) : 1);
-        }
+        while (play_frame(renderer, start)) {}
+        if (restart_requested) restart_args = argv;
     }
 
     for (unsigned index = 0; index < MAX_FIBERS; index++) release_fiber(&fibers[index]);
