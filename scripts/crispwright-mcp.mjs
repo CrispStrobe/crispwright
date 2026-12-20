@@ -346,14 +346,8 @@ function withTimeoutBudget (promise, budget, toolName) {
                 hint: `Tool "${toolName}" exceeded --timeout limit (${budget.timeoutMs} ms). Narrow the simulation window, increase step size, or raise --timeout.`
             });
         }, budget.timeoutMs);
-        if (typeof timer.unref === 'function') timer.unref();
     });
-    return Promise.race([
-        promise.finally(() => {
-            if (timer !== null) clearTimeout(timer);
-        }),
-        timeoutPromise
-    ]);
+    return Promise.race([promise, timeoutPromise]).finally(() => clearTimeout(timer));
 }
 
 /**
