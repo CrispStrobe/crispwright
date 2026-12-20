@@ -161,7 +161,8 @@ export function lowerScalarClasses (ts, input, refuse) {
                 if (!plainName(member.name) || !supportedFieldType(member.type) ||
                         (member.modifiers?.length && !protectedField(member)) ||
                         member.questionToken || member.exclamationToken || (!member.initializer &&
-                            !anchorType(member.type) && !classArrayType(member.type) && fieldType(member.type) !== 'Buffer' && !unsetNumberField(member)) || cls.fields.has(member.name.text)) {
+                            !anchorType(member.type) && !classType(member.type) && !classArrayType(member.type) &&
+                            fieldType(member.type) !== 'Buffer' && !unsetNumberField(member)) || cls.fields.has(member.name.text)) {
                     refuse(member, 'Initialize each Arcade class field with an explicit number, Boolean, string, Sprite, Image, Buffer, authored class or authored class array type.');
                 }
                 if (['Sprite', 'Image'].includes(fieldType(member.type)) &&
@@ -492,6 +493,28 @@ export function lowerScalarClasses (ts, input, refuse) {
         const name = key => local + key;
         const inherited = cls.root.family.length > 1;
         const fieldEntries = [...fields];
+        function usesThis (node) {
+            return node.kind === ts.SyntaxKind.ThisKeyword || ts.forEachChild(node, usesThis);
+        }
+        // Before all constructor-supplied references are initialized, do not
+        // admit callbacks, arbitrary RHS expressions or reads through this.
+        const referenceInitializers = new Map();
+        if (!inherited && ctor &&
+                fieldEntries.some(([, field]) => ts.isPropertyDeclaration(field) && classType(field.type) && !field.initializer) &&
+                !fieldEntries.some(([, field]) => field.initializer && usesThis(field.initializer))) {
+            for (const statement of ctor.body.statements) {
+                const assignment = ts.isExpressionStatement(statement) && statement.expression;
+                if (!assignment || !ts.isBinaryExpression(assignment) ||
+                        assignment.operatorToken.kind !== ts.SyntaxKind.EqualsToken) break;
+                const {left, right} = assignment;
+                if (!ts.isPropertyAccessExpression(left) || left.questionDotToken ||
+                        left.expression.kind !== ts.SyntaxKind.ThisKeyword || !fields.has(left.name.text) ||
+                        !ts.isIdentifier(right)) break;
+                const parameter = checker.getSymbolAtLocation(right)?.valueDeclaration;
+                if (!parameter || !ctor.parameters.includes(parameter)) break;
+                referenceInitializers.set(left.name.text, parameter);
+            }
+        }
         const constructorInitializers = new Set();
         for (const [key, member] of fieldEntries) {
             if (classArrayType(member.type) && (!member.initializer || !ts.isArrayLiteralExpression(member.initializer))) {
@@ -503,9 +526,6 @@ export function lowerScalarClasses (ts, input, refuse) {
                         assignment.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
                         ts.isArrayLiteralExpression(assignment.right) && assignment.right.elements.length === 0;
                 });
-                function usesThis (node) {
-                    return node.kind === ts.SyntaxKind.ThisKeyword || ts.forEachChild(node, usesThis);
-                }
                 // Hoisting an empty list is unobservable before the first use of this.
                 if (!initial || ctor.body.statements.slice(0, ctor.body.statements.indexOf(initial)).some(usesThis)) {
                     refuse(member, 'Initialize each Arcade class array field with its own array literal before accessing this.');
@@ -513,6 +533,10 @@ export function lowerScalarClasses (ts, input, refuse) {
                 constructorInitializers.add(initial);
             }
             const target = classType(member.type);
+            if (target && ts.isPropertyDeclaration(member) && !member.initializer &&
+                    !assignable(classType(referenceInitializers.get(key)?.type), target)) {
+                refuse(member, 'Initialize each Arcade class reference field with a same-type parameter before observing this.');
+            }
             if (target && member.initializer && !isNull(member.initializer) &&
                     !assignable(classValue(member.initializer), target)) {
                 refuse(member.initializer, 'Initialize an Arcade class field with its declared nominal type or null.');
@@ -527,9 +551,12 @@ export function lowerScalarClasses (ts, input, refuse) {
                 const values = member.initializer ? anchorValues(member.initializer, emit) : defaultsForAnchor.map(emit);
                 return anchorParts.map(([part], index) => store(anchorName(field, part), values[index]));
             }
-            return store(field, ts.isParameter(member) ? render(member.name) :
-                !member.initializer ? emit(unsetNumberField(member) || classArrayType(member.type) ? '[]' : 'undefined') :
-                    classType(member.type) && isNull(member.initializer) ? emit(nullSlot) : render(member.initializer));
+            if (ts.isParameter(member)) return store(field, render(member.name));
+            if (classType(member.type) && (!member.initializer || isNull(member.initializer))) {
+                return store(field, emit(nullSlot));
+            }
+            return store(field, member.initializer ? render(member.initializer) :
+                emit(unsetNumberField(member) || classArrayType(member.type) ? '[]' : 'undefined'));
         });
         const parameters = params => intersperse(params.map(parameter => parameterProperty(parameter) ?
             renderRange(start(parameter.name), parameter.end, [parameter.name, parameter.type,
