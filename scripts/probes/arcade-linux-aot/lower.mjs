@@ -4784,7 +4784,11 @@ game_continue_after_tile_move(${resume});`));
         const scope = new Map(parentScope);
         const block = statement.statement;
         if (ts.isForOfStatement(statement)) {
-            const list = isLegacyTileSelection(statement.expression, scope) ? null : listExpression(statement.expression, scope);
+            const iterable = unwrapHandler(statement.expression);
+            const spriteLiteral = ts.isArrayLiteralExpression(iterable) && iterable.elements.length &&
+                iterable.elements.every(item => spriteIdentity(item, scope));
+            const list = spriteLiteral ? listLiteral(iterable, scope, SPRITE_LIST) :
+                isLegacyTileSelection(statement.expression, scope) ? null : listExpression(statement.expression, scope);
             return list ? listForOf(statement, list, scope, callback, fiber, region) :
                 tileForOf(statement, scope, callback, fiber, region);
         }
