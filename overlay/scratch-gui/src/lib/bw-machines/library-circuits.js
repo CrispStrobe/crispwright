@@ -23,7 +23,7 @@ function romCircuitMachine (example) {
     if (/^i8085-/.test(example.id)) return 'i8085';
     if (/^cdp1802-/.test(example.id)) return 'cdp1802';
     if (/^m6809-/.test(example.id)) return 'm6809';
-    return /^z80-/.test(example.id) ? 'z80' : null;
+    return /^(z80-|rc2014-)/.test(example.id) ? 'z80' : null;
 }
 
 export function libraryCircuitPrograms (index) {

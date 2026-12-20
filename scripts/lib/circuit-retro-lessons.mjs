@@ -222,6 +222,54 @@ export async function checkZ80Bench (bench, circuit, examples) {
     return summarize(checks);
 }
 
+export async function checkRc2014Cards (bench, circuit, examples) {
+    const [{flatWire}, {extractZ80Machine}, {createZ80Adapter}] = await Promise.all([
+        import('bw-circuit-ui/model/wire-endpoints.js'),
+        import('bw-board/z80-extract.js'),
+        import('bw-board/z80-adapter.js')
+    ]);
+    const board = circuit.board;
+    const config = extractZ80Machine({parts: circuit.parts, wires: circuit.wires.map(flatWire)});
+    if (!config.ok) throw new Error(config.reasons.join(', '));
+    const byKind = Object.fromEntries(config.ports.map(port => [port.kind, port]));
+    const checks = [
+        eq('decoded memory map and card ports', [
+            ['rom', 0, 0x7fff], ['ram', 0x8000, 0xffff],
+            ['acia6850', 'acia1', 0x80], ['buffer', 'in1', 0], ['latch', 'out1', 0]
+        ], [
+            ...config.regions.map(({kind, start, end}) => [kind, start, end]),
+            ...['acia6850', 'buffer', 'latch'].map(kind => [kind, byKind[kind]?.name, byKind[kind]?.at])
+        ]),
+        eq('input buffer and output latch share the direction-aware port window',
+            byKind.buffer?.selectMask, byKind.latch?.selectMask)
+    ];
+    const rom = await readFile(join(examples, bench.rom));
+    const adapter = createZ80Adapter({
+        config: {clockHz: 4_000_000, regions: config.regions, ports: config.ports},
+        rom
+    });
+    adapter.attachBoard(boardAtClockOrigin(board));
+    const leds = () => Array.from({length: 8}, (_, bit) => bit)
+        .filter(bit => board.ledBrightnessNow(`led${bit}`) > 0.1)
+        .join(',');
+    const settle = () => adapter.advanceNs(10_000_000);
+    settle();
+    checks.push(eq('open input switches leave all output LEDs dark', '', leds()));
+    circuit.setControl('sw0', 1);
+    settle();
+    checks.push(eq('closing SW0 passes bit 0 through the 74HC244 to output latch Q0', '0', leds()));
+    circuit.setControl('sw2', 1);
+    circuit.setControl('sw7', 1);
+    settle();
+    checks.push(eq('closing SW2 and SW7 lights Q2 and Q7 beside Q0', '0,2,7', leds()));
+    circuit.setControl('sw0', 0);
+    circuit.setControl('sw2', 0);
+    circuit.setControl('sw7', 0);
+    settle();
+    checks.push(eq('opening every switch clears every output LED', '', leds()));
+    return summarize(checks);
+}
+
 export async function check8086Blink (bench, circuit, examples) {
     const [{flatWire}, {extract8086Machine}, {createI8086Adapter}] = await Promise.all([
         import('bw-circuit-ui/model/wire-endpoints.js'),

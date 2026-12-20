@@ -39,7 +39,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: CrispStrobe/cw-circuit-ui
-          ref: 44d7315b8830ba77345cb29c003de4ac13ed5cda
+          ref: 8decc832b59db3ffe2e279ef9c0313eb26b51c50
           path: circuit-ui
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
@@ -54,7 +54,7 @@ jobs:
           mkdir "$evidence"
           test "$(git -C app rev-parse HEAD)" = "$BW_EXPECTED_HEAD"
           test "$(git -C board rev-parse HEAD)" = 676b25dd89efa013881829938d15ff58985a5fcf
-          test "$(git -C circuit-ui rev-parse HEAD)" = 44d7315b8830ba77345cb29c003de4ac13ed5cda
+          test "$(git -C circuit-ui rev-parse HEAD)" = 8decc832b59db3ffe2e279ef9c0313eb26b51c50
           test -z "$(git -C app status --porcelain)"
           test "$(node --version)" = v22.23.3
           cd app
@@ -134,7 +134,7 @@ jobs:
           assert.equal(source.probeHead,process.env.BW_EXPECTED_HEAD,'same-head probe');
           assert.equal(sha(readFileSync(join(evidence,'circuit-probe.mjs'))),source.generatedSha256);
           assert.equal(pins['bw-board'],'676b25dd89efa013881829938d15ff58985a5fcf');
-          assert.equal(pins['bw-circuit-ui'],'44d7315b8830ba77345cb29c003de4ac13ed5cda');
+          assert.equal(pins['bw-circuit-ui'],'8decc832b59db3ffe2e279ef9c0313eb26b51c50');
           console.log(JSON.stringify({schema:'brickwright-lite.i80386-freedos-circuits-admission.v2',
             appHead:process.env.BW_EXPECTED_HEAD,buildManifestCommit:manifest.commit,
             probeHead:source.probeHead,probeSha256:source.generatedSha256,
