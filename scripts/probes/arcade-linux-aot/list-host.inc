@@ -261,6 +261,14 @@ struct arcade_list_item game_list_get(const struct arcade_list *list, int32_t in
     return load_list_item(list, (size_t)index);
 }
 
+double game_list_number_for_ordering(const struct arcade_list *list, int32_t index, const char *source, int line) {
+    if (!list) require_list_index(list, index, source, line);
+    // Relational comparison of an absent element follows MakeCode's NaN coercion.
+    if (index < 0 || (size_t)index >= list->length) return NAN;
+    const struct arcade_list_item item = load_list_item(list, (size_t)index);
+    return list->kind == ARCADE_LIST_REAL ? item.real : (double)item.number;
+}
+
 const struct arcade_image *game_list_image_at(const struct arcade_list *list, int32_t index,
         const char *source, int line) {
     // An initialized array returns undefined for a missing image. A missing
