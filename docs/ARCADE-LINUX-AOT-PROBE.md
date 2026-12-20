@@ -2389,20 +2389,54 @@ integrated gates passed 279 targeted tests and nine package tests.
   The relocated app executes generated tilemap code, and the package
   verifier checks its source, regeneration and output bindings.
 
+### Linux Arcade dialog cursors, nominal lists, and legacy packages
+
+The native smoke audit verified all 1,199 archived inputs. It passed
+452 projects, including 12 new passes. All 440 previous passes kept their
+sampled frame hashes. All 12 new passes also compiled offline with pinned
+MakeCode. Focused replays matched 110 RGB frames. The integrated gates
+passed 279 unit tests and ten Linux package tests.
+
+- Custom dialog cursors accept rectangular images through 64 by 64 pixels.
+  SDL rendering clips the artwork to the dialog and follows the pinned
+  simulator's horizontal cursor phase. The large bottom-dialog and clipped
+  center-dialog fixtures compare 60 RGB frames. The original Jumpy
+  Platformer Prova archive passes the native smoke run and pinned
+  MakeCode compilation.
+- Authored inferred string bindings retain UTF-16 values through literal
+  assignment, templates, concatenation and equality comparisons. The
+  differential fixture covers a sequence of function calls with side effects,
+  matching content from distinct expressions, and Unicode text.
+- The standalone Linux packager retains original legacy JRES project
+  files and records the actual prepared TypeScript in a separate hashed
+  payload. The Linux tests verify deterministic relocation, decoded
+  gallery pixels, tamper detection and a missing-resource failure.
+- Authored fields can own bounded arrays of nominal class references.
+  Independent instances get independent defaults. Derived instances,
+  aliases, null entries, writes, reads, index lookup, push and reverse
+  are covered by the pinned replay. The original Circle archive now
+  reaches a value-returning `removeAt` call. Duckie still requires a
+  structural `LightAnchor` that accepts a Sprite or a point.
+- The Darts package allowlist admits its bundled version. Three vector
+  helpers and clipped `Image.drawLine` match pinned MakeCode pixels.
+  Plain `console.log` preserves the native probe's JSON output and sends
+  program messages to stderr.
+
 ### Next Linux Arcade capabilities
 
-- **Legacy resources and shared project packaging.** Extend standalone
-  packaging to legacy JRES preprocessing. Record source and generated
-  resource identities, reproduce the package across independent builds,
-  and replay a relocated legacy gallery application. Add authored
-  TypeScript and active Python project snapshots to the shared app
-  provider with the same source and provenance checks.
-- **Hero Run interaction and larger artwork.** Use the original Hero Run
-  archive to compare dismissal of its introduction, the first landing,
-  enemy contact and invulnerability timing against pinned MakeCode.
-  Qualify Jumpy Platformer Prova's image that exceeds the 24-pixel bound.
-  Keep the missing `fireGoal` tile in the Cubby fork visible as an
-  input asset issue.
+- **Shared project packaging.** Add authored TypeScript and active
+  Python project snapshots to the shared app provider. Verify original
+  content, regenerated resources, complete payload digests, and
+  relocated application behavior with the same standalone package gates.
+- **Hero Run interaction.** Start with `sam47933/jumpy-platformer`
+  from archive `3913228ca76b66f89f0478d7`. Press and release A at
+  frame pairs 8/10, 16/18 and 24/26 with 20 ms frames. At the pinned
+  350 ms sample the native scene has resumed and PXT is still showing
+  a dialog. Compare the intermediate condition polls and captured input
+  state, then verify intro dismissal, first landing, enemy contact and
+  invulnerability timing. Include both held and closely spaced A
+  presses. Keep the missing `fireGoal` tile in the Cubby fork visible
+  as an input asset issue.
 - **Versioned package gaps.** Rank the exact dependency and version groups
   in `unsupportedDependencyCounts`. Distinguish unsupported packages from
   unqualified versions of already integrated packages. For each admitted
@@ -2447,13 +2481,25 @@ integrated gates passed 279 targeted tests and nine package tests.
   Keep Python source locations in diagnostics and verify that independent
   calls retain their own locals and result. Re-audit the unchanged project
   after the implementation.
-- **Circle class arrays and Bigger Tilemaps classes.** Start at
-  `Circle._circles: Circle[]` on line 149. Verify separate instance arrays,
-  alias writes, null values, and retention through a scene yield in a
-  runnable client. Re-audit the unchanged Circle library separately.
-  Extend the results to independent map states, connections and custom
-  rendering in Bigger Tilemaps. Bomberman still lacks the resource named
-  in its pinned compiler diagnostic.
+- **Circle removal results and Bigger Tilemaps classes.** Start at
+  the value-returning `removeAt` on line 178 of the original Circle archive.
+  Compare return identity, nullable values, invalid indices, mutation
+  through aliases and dispatch on the removed value against pinned
+  MakeCode. Re-audit the unchanged Circle library and a runnable client.
+  Exercise independent map states, connections and custom rendering in
+  the original Bigger Tilemaps archive. Bomberman still lacks the
+  resource named in its pinned compiler diagnostic.
+- **Space Rocks sprite iteration.** Start at `main.ts:67` in
+  `JamesPBurke/space-rocks`. Infer a list of live sprite references from the
+  literal and qualify `for…of` iteration order, single evaluation of the
+  iterable, and list contents after a sprite is destroyed. Re-audit the
+  unchanged project and compile each new native pass in pinned MakeCode.
+- **Stateful Darts sprites.** Start with the `Dart` binding on line 83 of
+  `meltedelement/darts`. Use the bundled PXT Darts implementation to
+  qualify construction, Sprite subtype identity, flight, landing and
+  cleanup on scene change. Replay the original project's inputs and
+  check sprites and exact pixels against pinned MakeCode. Preserve the
+  existing vector and mutable-image fixture.
 - **Timer captures and scheduler boundaries.** Qualify mutable lexical
   captures before admitting them. Compare exact before, at, and after
   samples for fractional delays and equal-deadline workers, including a

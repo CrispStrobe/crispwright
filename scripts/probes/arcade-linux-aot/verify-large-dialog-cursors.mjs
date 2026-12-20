@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: BSD-3-Clause
+import assert from 'node:assert/strict';
 import {writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {createGameplayReplay} from './gameplay-replay.mjs';
+import {lowerArcadeProbe} from './lower.mjs';
 
 const {output, replay} = await createGameplayReplay(import.meta.url);
 const fixture = (layout, width, height, message) => {
@@ -16,6 +18,10 @@ const fixture = (layout, width, height, message) => {
         '})'
     ].join('\n');
 };
+for (const [width, height] of [[65, 16], [16, 65]]) {
+    assert.throws(() => lowerArcadeProbe(fixture('Center', width, height, 'Too large'), 'oversized-dialog.ts'),
+        /Expected a rectangular Arcade image up to 64 × 64 pixels/);
+}
 const input = {3: '+a', 5: '-a', 29: '+a', 31: '-a', 40: '+a', 42: '-a'};
 const bottom = await replay('large-bottom-dialog-cursor', fixture('Bottom', 34, 32,
     'The cursor overlays the dialog and leaves the text readable over multiple pages of this example.'), 48, input);
