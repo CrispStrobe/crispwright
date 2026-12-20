@@ -26,4 +26,5 @@ const source = [
 assert.match(lowerArcadeProbe(source), /game_start_startup_script\(/);
 const events = {8: '+a', 10: '-a', 16: '+a', 18: '-a', 24: '+a', 26: '-a'};
 const result = await replay('startup-fiber-dialog-polls', source, 36, events);
-await writeFile(join(output, 'receipt.json'), JSON.stringify(result, null, 2) + '\n');
+const clouds = await replay('startup-fiber-dialog-clouds', 'effects.clouds.startScreenEffect()\n' + source, 42, events);
+await writeFile(join(output, 'receipt.json'), JSON.stringify({result, clouds}, null, 2) + '\n');
