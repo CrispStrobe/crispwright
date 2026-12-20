@@ -202,6 +202,14 @@ export function lowerScalarClasses (ts, input, refuse) {
         arrayTypes.set(node, type);
         return type;
     }
+    function classArrayRemovalType (node) {
+        if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) &&
+                node.expression.name.text === 'removeAt' && !node.questionDotToken &&
+                !node.expression.questionDotToken && node.arguments.length === 1) {
+            return classArrayValue(node.expression.expression);
+        }
+        return null;
+    }
     const instanceTypes = new WeakMap();
     function classValue (node) {
         if (instanceTypes.has(node)) return instanceTypes.get(node);
@@ -210,6 +218,7 @@ export function lowerScalarClasses (ts, input, refuse) {
         const type = ts.isParenthesizedExpression(node) ? classValue(node.expression) :
             node.kind === ts.SyntaxKind.ThisKeyword ? ownerOf(node) :
             (ts.isElementAccessExpression(node) && !node.questionDotToken && classArrayValue(node.expression)) ||
+            classArrayRemovalType(node) ||
             registry.get(checker.getTypeAtLocation(node)?.getSymbol()) ||
             (declaration && ts.isVariableDeclaration(declaration) && !declaration.type && declaration.initializer ?
                 classValue(declaration.initializer) : null);
@@ -246,10 +255,13 @@ export function lowerScalarClasses (ts, input, refuse) {
         return join(parts);
     };
     const nominalArgumentType = (call, index) => {
-        if (index === 0 && ts.isPropertyAccessExpression(call.expression) &&
-                ['push', 'indexOf'].includes(call.expression.name.text)) {
-            const element = classArrayValue(call.expression.expression);
-            if (element) return element;
+        if (ts.isPropertyAccessExpression(call.expression)) {
+            const operation = call.expression.name.text;
+            if (index === (operation === 'insertAt' ? 1 : 0) &&
+                    ['push', 'indexOf', 'unshift', 'insertAt'].includes(operation)) {
+                const element = classArrayValue(call.expression.expression);
+                if (element) return element;
+            }
         }
         const signature = checker.getResolvedSignature(call);
         return classType(signature?.getDeclaration()?.parameters[index]?.type);
@@ -278,7 +290,7 @@ export function lowerScalarClasses (ts, input, refuse) {
         if (ts.isPropertyAccessExpression(parent) && parent.expression === node && !parent.questionDotToken) {
             return parent.name.text === 'length' ||
                 (ts.isCallExpression(parent.parent) && parent.parent.expression === parent &&
-                    ['push', 'indexOf', 'reverse', 'shift', 'removeAt'].includes(parent.name.text));
+                    ['push', 'indexOf', 'reverse', 'shift', 'removeAt', 'unshift', 'insertAt'].includes(parent.name.text));
         }
         return false;
     };
@@ -292,6 +304,7 @@ export function lowerScalarClasses (ts, input, refuse) {
     };
     const validUse = (node, cls) => {
         const parent = node.parent;
+        if (ts.isExpressionStatement(parent) && classArrayRemovalType(node)) return true;
         if (ts.isPropertyAccessExpression(parent) && parent.expression === node) return true;
         if (ts.isParenthesizedExpression(parent)) return validUse(parent, cls);
         if (ts.isArrayLiteralExpression(parent)) return assignable(cls, arrayLiteralType(parent));
@@ -413,7 +426,7 @@ export function lowerScalarClasses (ts, input, refuse) {
         }
         return join(parts);
     };
-    let usesArrayReverse = false;
+    let usesArrayReverse = false, usesArrayRemoveAt = false, usesArrayInsertAt = false;
     function render (node) {
         const origin = start(node);
         const emit = text => literalPiece(text, origin);
@@ -472,8 +485,9 @@ export function lowerScalarClasses (ts, input, refuse) {
             for (let block = node.parent; block; block = block.parent) {
                 if (!ts.isFunctionLike(block)) continue;
                 const declared = returnClass(block);
+                if (declared && node.expression && isNull(node.expression)) return [emit('return ' + nullSlot + ';')];
                 if (declared && (!node.expression || !assignable(classValue(node.expression), declared))) {
-                    refuse(node, 'Return an instance of the declared Arcade class.');
+                    refuse(node, 'Return an instance of the declared Arcade class or null.');
                 }
                 break;
             }
@@ -556,11 +570,22 @@ export function lowerScalarClasses (ts, input, refuse) {
             const arrayType = classArrayValue(receiver);
             if (arrayType) {
                 const operation = node.expression.name.text;
-                const arity = operation === 'push' || operation === 'indexOf' || operation === 'removeAt' ? 1 : 0;
-                if (!['push', 'indexOf', 'reverse', 'shift', 'removeAt'].includes(operation) ||
+                const arity = operation === 'insertAt' ? 2 :
+                    ['push', 'indexOf', 'removeAt', 'unshift'].includes(operation) ? 1 : 0;
+                if (!['push', 'indexOf', 'reverse', 'shift', 'removeAt', 'unshift', 'insertAt'].includes(operation) ||
                         node.questionDotToken || node.expression.questionDotToken || node.arguments.length !== arity ||
-                        (operation !== 'indexOf' && !ts.isExpressionStatement(node.parent))) {
+                        (!['indexOf', 'removeAt'].includes(operation) && !ts.isExpressionStatement(node.parent))) {
                     refuse(node, 'Use a supported Arcade class array mutation as a standalone statement.');
+                }
+                if (operation === 'removeAt' && !ts.isExpressionStatement(node.parent)) {
+                    usesArrayRemoveAt = true;
+                    return join([emit(prefix + 'RemoveAt('), render(receiver), emit(', '), render(node.arguments[0]), emit(')')]);
+                }
+                if (operation === 'insertAt' || operation === 'unshift') {
+                    usesArrayInsertAt = true;
+                    const [index, item] = operation === 'insertAt' ? node.arguments : [null, node.arguments[0]];
+                    return join([emit(prefix + 'InsertAt('), render(receiver), emit(', '),
+                        index ? render(index) : emit('0'), emit(', '), render(item), emit(')')]);
                 }
                 if (operation === 'reverse') {
                     usesArrayReverse = true;
@@ -632,6 +657,32 @@ export function lowerScalarClasses (ts, input, refuse) {
         ${items}[${high}] = ${saved};
         ${high}--;
     }
+}
+`, 0));
+    }
+
+    if (usesArrayRemoveAt) {
+        const items = `${prefix}Items`, index = `${prefix}Index`, removed = `${prefix}Removed`;
+        parts.unshift(literalPiece(`function ${prefix}RemoveAt(${items}: number[], ${index}: number): number {
+    if (${index} < 0 || ${index} >= ${items}.length) return ${nullSlot};
+    const ${removed} = ${items}[${index}];
+    ${items}.removeAt(${index});
+    return ${removed};
+}
+`, 0));
+    }
+
+    if (usesArrayInsertAt) {
+        const items = `${prefix}Items`, index = `${prefix}Index`, item = `${prefix}Item`;
+        const length = `${prefix}Length`, target = `${prefix}Target`, cursor = `${prefix}Cursor`;
+        parts.unshift(literalPiece(`function ${prefix}InsertAt(${items}: number[], ${index}: number, ${item}: number): void {
+    const ${length} = ${items}.length;
+    const ${target} = ${index} < 0 ? Math.max(0, ${length} + ${index}) : Math.min(${length}, ${index});
+    ${items}.push(${item});
+    for (let ${cursor} = ${length}; ${cursor} > ${target}; ${cursor}--) {
+        ${items}[${cursor}] = ${items}[${cursor} - 1];
+    }
+    ${items}[${target}] = ${item};
 }
 `, 0));
     }
