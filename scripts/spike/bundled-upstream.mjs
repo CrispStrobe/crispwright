@@ -96,6 +96,12 @@ export const MAP = {
     // rather than a courtesy copy.
     bitops: 'extensions/CrispStrobe/bitops.js',
     devices: {repo: 'CrispStrobe/extensions', pin: 'devices', path: 'extensions/CrispStrobe/devices.js'},
+    // sb3-creator's machine-bus blocks (machine_*, z80_*): two extensions
+    // because a z80_* opcode needs the `z80` id. Both write the CPU-less Stage
+    // machine runtime.machineBus builds (lib/stage-machine-bus.js); one scoped
+    // pin, so adding them moves no other bundled extension.
+    machine: {repo: 'CrispStrobe/extensions', pin: 'machine-bus', path: 'extensions/CrispStrobe/machine.js'},
+    z80: {repo: 'CrispStrobe/extensions', pin: 'machine-bus', path: 'extensions/CrispStrobe/z80.js'},
     microbitplus: {repo: 'CrispStrobe/extensions', pin: 'microbitplus', path: 'extensions/CrispStrobe/microbitplus.js'},
     // Keyed by DIRECTORY, which is not this one's extension id: the folder is
     // `text2speech` (it replaced the stock extension of that name) while the

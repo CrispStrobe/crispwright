@@ -3844,6 +3844,7 @@ game_continue_after_tile_move(${resume});`));
         }
         if (!ts.isCallExpression(form)) refuse(form, 'Expected an Arcade call or a supported sprite assignment.');
         const api = name(form.expression);
+        // gate-shapes-allow: only a pre-filter; browserKey re-checks the whole name (browserEvents.<Key>.<method>, nothing more) and returns null otherwise.
         const keyboardMethod = api.split('.').at(-1);
         const keyboardKey = ['onEvent', 'addEventListener'].includes(keyboardMethod) ?
             browserKey(api, keyboardMethod, globals, form) : null;

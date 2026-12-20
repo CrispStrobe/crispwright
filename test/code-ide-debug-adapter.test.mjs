@@ -180,6 +180,8 @@ function panelFixture () {
         },
         _mountGuestTerminal () {},
         _updateHddDownloadSession () {},
+        // The Stage machine-bus hold (#2894) has its own tests; this fixture has no Stage.
+        _syncStageMachineBus () {},
         runner () {
             if (!this._runnerPromise) this._runnerPromise = this._createRunner(this._runnerOwnership.claim());
             return this._runnerPromise;

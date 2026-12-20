@@ -1,4 +1,5 @@
 import {releaseCircuitProgramPins} from '../../lib/circuit-program-pins.js';
+import {installStageMachineBus, stageMachineCore} from '../../lib/stage-machine-bus.js';
 import {startKim1ExpansionTape} from '../../lib/bw-machines/kim1-expansion-tape.js';
 import {createMachineLaunchControl} from '../../lib/bw-machines/machine-launch-control.js';
 import {bindGrayFramebufferToCircuit} from '../../lib/bw-machines/gray-framebuffer.js';
@@ -767,7 +768,54 @@ class CircuitTab extends React.Component {
             // until some view toggle happened to call load().
             runtime.on('PROJECT_CHANGED', this.handleProjectChanged);
         }
+        this._ensureStageMachineBus();
     }
+
+    /**
+     * runtime.machineBus for the `machine` and `z80` extensions: the CPU-less
+     * Stage machine of a DEVICE EATER6502 / Z80 program (lib/stage-machine-bus.js,
+     * owner decision in notes/stage-machine-bus-design.md). Installed once the
+     * program is a machine program; the classes come from the bw-board chunk the
+     * designer already loads. The Debug pane holds the bus while a booted ROM runs.
+     */
+    _ensureStageMachineBus () {
+        const runtime = this.props.vm && this.props.vm.runtime;
+        if (!runtime || runtime.machineBus || this._stageBusLoading || !stageMachineCore(runtime.stc)) return;
+        this._stageBusLoading = Promise.all([
+            import(/* webpackChunkName: "bw-board" */ 'bw-board/m6502-machine.js'),
+            import(/* webpackChunkName: "bw-board" */ 'bw-board/z80-machine.js')
+        ]).then(([m6502, z80]) => {
+            if (this._stageBusDisposed) return;
+            installStageMachineBus(runtime, {
+                M6502Machine: m6502.M6502Machine, EATER6502: m6502.EATER6502, Z80Machine: z80.Z80Machine
+            }, {
+                setInterval: (fn, ms) => window.setInterval(fn, ms),
+                clearInterval: id => window.clearInterval(id),
+                onStage: this.handleStageMachine
+            });
+        }).catch(error => {
+            console.warn('Machine Bus: the Stage machine could not load', error);
+        }).finally(() => {
+            this._stageBusLoading = null;
+        });
+    }
+
+    /** A Stage machine built (its AY plays through the audio widget) or dropped. */
+    handleStageMachine = (stage, info) => {
+        if (typeof window === 'undefined') return;
+        if (stage) {
+            if (!stage.audioTone().length || typeof window.bwPlayMachineAudio !== 'function') return;
+            this._stageAudio = true;
+            window.bwPlayMachineAudio({audioFn: () => stage.audioTone(), peripheralFn: kind => stage.peripheralState(kind)});
+            return;
+        }
+        // Held by a booted ROM: its runner replaces the audio itself, and
+        // stopping here could silence the runner's instead of ours.
+        if (this._stageAudio && !(info && info.held) && typeof window.bwStopMachineAudio === 'function') {
+            window.bwStopMachineAudio();
+        }
+        this._stageAudio = false;
+    };
 
     replayPendingMedia (pending) {
         requestAnimationFrame(() => {
@@ -949,6 +997,9 @@ class CircuitTab extends React.Component {
     }
 
     componentWillUnmount () {
+        this._stageBusDisposed = true;
+        const stageBus = this.props.vm?.runtime?.machineBus;
+        if (stageBus && typeof stageBus.dispose === 'function') stageBus.dispose();
         this._codeExampleBench = null;
         this._stopWatchingRf?.();
         this.galleryArtworkRequest = null;
@@ -1230,6 +1281,7 @@ class CircuitTab extends React.Component {
     }
 
     handleVmProjectStart () {
+        this._ensureStageMachineBus();
         this._vmStopPending = false;
         this.handleProjectStart();
     }
@@ -1240,6 +1292,7 @@ class CircuitTab extends React.Component {
     handleProjectChanged () {
         const next = this.readStc();
         if (next !== this.state.stc) this.setState({stc: next});
+        this._ensureStageMachineBus();
     }
 
     /** The overlay div inside the stage column that hosts the portal. Created

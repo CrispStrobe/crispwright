@@ -1,9 +1,10 @@
 {
   "bw-circuit-ui": "44d7315b8830ba77345cb29c003de4ac13ed5cda",
   "bw-board": "78719c9479faca7fe07e8d794ec53a5f2fbfd778",
-  "sb3-creator": "9e2dd07ece7a534dc88c082f6bff343c2392f79d",
+  "sb3-creator": "d0b48c10078b58e951bcd66ad0c82575d001a9b5",
   "stc-compiler-flasher": "30f43384a9f226de3c3cb753e119dd93ca2e81ff",
   "devices": "55473f2ef1b401c1b399789397c4be83be8b807b",
+  "machine-bus": "48d5f7900c034efb97730cda82dddda4e508a85d",
   "stc12": "65257390341f6af333ae45af6a1fcb44ffdbd041",
   "arrays-values": "035ab22a4d946fe5b8e367013caf898cd763e5f4",
   "microbitplus": "3dc133320c2b9c3725bfc69b0f2d2406c4e8900f",

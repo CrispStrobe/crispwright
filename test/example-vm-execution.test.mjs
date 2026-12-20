@@ -77,7 +77,7 @@ if (missingInputs.length) {
 const {runProgram, conformance, projectOpcodes, quitStrandedVMs, ownerOf, CORE_PREFIX} =
     await import('./helpers/bw-vm.mjs');
 const {bundledExtensionIds, loadExtensionClass, probeExtension, stubRuntime,
-    guardedBoardMembers, boardMemberNames, stripComments} =
+    guardedBoardMembers, boardMemberNames, stripComments, extensionSource} =
     await import('./helpers/bw-extensions.mjs');
 
 const EXAMPLES = path.join(REPO, 'overlay', 'scratch-gui', 'examples');
@@ -86,7 +86,9 @@ const entries = Array.isArray(index) ? index : index.examples;
 const withProgram = entries.filter(entry => entry.files && entry.files.program);
 const PLACEHOLDER_KIND = 'circuit';
 // The machine-bus blocks sb3-creator 04bfa317 added (VIA, VDP, AY, memory, and the
-// Z80 ACIA/CRTC/input buffer). Only a compiled ROM reaches them.
+// Z80 ACIA/CRTC/input buffer). Since the `machine` and `z80` extensions (2026-12-19)
+// the Stage defines them all; a `compileOnly` example that still refuses one of
+// these fails below with "drop compileOnly upstream".
 const MACHINE_BUS_OPCODE = /^(?:machine_|z80_(?:acia|crtc|input)_)/;
 
 // ── Ratchets ───────────────────────────────────────────────────────────────
@@ -409,11 +411,16 @@ test('every device kind the devices extension can drive accepts a control verb',
 
     // stripComments: a source-scanning gate must not read the prose describing
     // it, or documenting the kind tables breaks the check that pins them.
-    const extension = stripComments(readFileSync(path.join(REPO, 'overlay', 'scratch-vm', 'src',
-        'extensions', 'crispstrobe', 'devices', 'index.js'), 'utf8'));
+    const extension = stripComments(extensionSource(path.join(REPO, 'overlay', 'scratch-vm', 'src',
+        'extensions', 'crispstrobe', 'devices', 'index.js')));
+    // Only the tables a verb hands to `_device(arg, X_KINDS)` -- the resolver whose
+    // part setDeviceControl then drives. Since #2883 other tables (buzzer, radio,
+    // rtc) only build menus; their verbs act on the part's state, not control().
+    const controlled = new Set([...extension.matchAll(/_device\([^)]*?\b(\w+_KINDS)\)/g)].map(m => m[1]));
     const addressable = new Set();
-    for (const match of extension.matchAll(/_KINDS\s*=\s*\/\^\(([^)]+)\)\$\/i/g)) {
-        for (const kind of match[1].split('|')) addressable.add(kind.trim());
+    for (const match of extension.matchAll(/(\w+_KINDS)\s*=\s*\/\^\(([^)]+)\)\$\/i/g)) {
+        if (!controlled.has(match[1])) continue;
+        for (const kind of match[2].split('|')) addressable.add(kind.trim());
     }
     assert.ok(addressable.size >= 10,
         `only ${addressable.size} kinds parsed out of the extension's *_KINDS tables — the ` +
@@ -453,7 +460,10 @@ test('every device kind the devices extension can drive accepts a control verb',
     // by test/b7-actuators-reach-the-circuit.test.mjs (dc_motor) and
     // test/b14-motor-sign-and-minus.test.mjs (gearmotor, dc_motor_encoder).
     const BOARD_ROUTED = new Set(['dc_motor', 'gearmotor', 'dc_motor_encoder']);
-    const KNOWN_NO_CONTROL = new Set(['relay_dpdt', 'solenoid']);
+    // max7219 joined MATRIX_KINDS with the devices re-vendor of 2026-12-19 (#2883):
+    // "show image" on it calls setDeviceControl(..., 'image') and the cw-board model
+    // has no control() handler, so the matrix stays dark. PLAN task, cw-board side.
+    const KNOWN_NO_CONTROL = new Set(['relay_dpdt', 'solenoid', 'max7219']);
 
     const registered = new Set(registeredKinds());
     const missing = [...addressable]

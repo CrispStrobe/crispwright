@@ -295,7 +295,8 @@ function panelMethod (name) {
 const methodNames = ['_supportsHddDownload', '_invalidateHddDownload', '_updateHddDownloadSession',
     '_hddDownloadSession', 'onHddDownload', '_startRunner', 'onStart', 'onStop', 'onStep', '_teardownRunner',
     'componentWillUnmount', 'onReverseStep', 'onReverseCycle', 'onReverseContinue', 'onRestoreLast',
-    'onTimelineGoSelected', 'onCorrelatedRestore', '_cancelSessionImport', 'onDebugSessionImport', 'releaseSamdButtons'];
+    'onTimelineGoSelected', 'onCorrelatedRestore', '_cancelSessionImport', 'onDebugSessionImport', 'releaseSamdButtons',
+    '_syncStageMachineBus'];
 function panelFixture (f = fixture(), asyncState = false) {
     const events = []; const pendingState = [];
     const fakeWindow = {removeEventListener () {}, bwStopMachineVideo () {}, bwStopMachineKeyboard () {}, bwStopMachineAudio () {}};
