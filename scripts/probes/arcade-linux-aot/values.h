@@ -132,17 +132,22 @@ static inline double arcade_real_max(double a, double b) {
     return a >= b ? a : b;
 }
 
-/* The bundled MakeCode Darts helpers use degrees and a downward screen Y axis. */
-static inline double arcade_dart_radians(double degrees) {
+static inline double arcade_degrees_to_radians(double degrees) {
     return degrees * 3.141592653589793 / 180.0;
 }
 
+static inline double arcade_radians_to_degrees(double radians) {
+    return radians * 180.0 / 3.141592653589793;
+}
+
+/* The bundled MakeCode Darts helpers use degrees and a downward screen Y axis. */
+
 static inline double arcade_dart_x(double degrees, double magnitude) {
-    return magnitude * cos(arcade_dart_radians(degrees));
+    return magnitude * cos(arcade_degrees_to_radians(degrees));
 }
 
 static inline double arcade_dart_y(double degrees, double magnitude) {
-    return -magnitude * sin(arcade_dart_radians(degrees));
+    return -magnitude * sin(arcade_degrees_to_radians(degrees));
 }
 
 static inline int32_t arcade_min(int32_t a, int32_t b) {

@@ -191,6 +191,30 @@ struct arcade_list *game_sprites_of_kind(int32_t kind, const char *source, int l
     return snapshot_kind_set(&sprite_kinds[current_dialog_depth()], kind, source, line);
 }
 
+struct arcade_list *game_sprites_within(int32_t kind, double distance, struct arcade_sprite_ref center,
+        const char *source, int line) {
+    struct arcade_list_item items[MAX_SPRITES];
+    double distances[MAX_SPRITES];
+    size_t count = 0;
+    const struct scene_kinds *scene = &sprite_kinds[current_dialog_depth()];
+    for (unsigned index = 0; index < scene->count; index++) {
+        const struct kind_membership member = scene->entries[index];
+        if (!in_kind_set(member, kind)) continue;
+        const struct arcade_sprite_ref sprite = game_capture_sprite(member.slot);
+        const double current = game_sprite_distance_between(sprite, center, source, line);
+        if (!(current <= distance)) continue;
+        // Equal distances keep the original scene kind order.
+        size_t at = count++;
+        for (; at && distances[at - 1] > current; at--) {
+            distances[at] = distances[at - 1];
+            items[at] = items[at - 1];
+        }
+        distances[at] = current;
+        items[at] = (struct arcade_list_item){.sprite = sprite};
+    }
+    return game_create_list(ARCADE_LIST_SPRITE, count, items, source, line);
+}
+
 struct arcade_list *game_snapshot_sprite_kind(struct arcade_scene_kind_index index, int32_t kind,
                                               const char *source, int line) {
     if (!game_has_sprite_kind(index, kind)) {

@@ -11,9 +11,16 @@ export const MOTION_MATH = new Map([
 ]);
 
 export const DARTS_MATH = new Map([
-    ['darts.degreeToRadian', {functionName: 'arcade_dart_radians', arity: 1, alwaysReal: true}],
+    ['darts.degreeToRadian', {functionName: 'arcade_degrees_to_radians', arity: 1, alwaysReal: true}],
     ['darts.xComponent', {functionName: 'arcade_dart_x', arity: 2, alwaysReal: true}],
     ['darts.yComponent', {functionName: 'arcade_dart_y', arity: 2, alwaysReal: true}]
+]);
+
+export const SPRITE_UTIL_MATH = new Map([
+    ['spriteutils.degreesToRadians', {functionName: 'arcade_degrees_to_radians', arity: 1, alwaysReal: true}],
+    ['spriteutils.radiansToDegrees', {functionName: 'arcade_radians_to_degrees', arity: 1, alwaysReal: true}],
+    ['spriteutils.distanceBetween', {functionName: 'game_sprite_distance_between', arity: 2, alwaysReal: true, sprites: true}],
+    ['spriteutils.angleFrom', {functionName: 'game_sprite_angle_from', arity: 2, alwaysReal: true, sprites: true}]
 ]);
 
 // Track which bindings receive fractional motion or math values before

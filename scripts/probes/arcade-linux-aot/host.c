@@ -2467,6 +2467,42 @@ void game_velocity_precise(unsigned slot, double x, double y) {
     sprite->vy_fp = precise_speed(y);
 }
 
+bool game_sprite_is_destroyed(struct arcade_sprite_ref sprite) {
+    return !live_sprite_ref(sprite) || sprites[sprite.slot].destroyed;
+}
+
+double game_sprite_distance_between(struct arcade_sprite_ref from, struct arcade_sprite_ref to, const char *source, int line) {
+    if (!from.generation || !to.generation) return 0;
+    const unsigned a = game_resolve_contact_sprite(from, source, line);
+    const unsigned b = game_resolve_contact_sprite(to, source, line);
+    const double x = game_sprite_coordinate(a, ARCADE_COORD_X) - game_sprite_coordinate(b, ARCADE_COORD_X);
+    const double y = game_sprite_coordinate(a, ARCADE_COORD_Y) - game_sprite_coordinate(b, ARCADE_COORD_Y);
+    return sqrt(x * x + y * y);
+}
+
+double game_sprite_angle_from(struct arcade_sprite_ref from, struct arcade_sprite_ref to, const char *source, int line) {
+    if (!from.generation || !to.generation) return 0;
+    const unsigned a = game_resolve_contact_sprite(from, source, line);
+    const unsigned b = game_resolve_contact_sprite(to, source, line);
+    return atan2(game_sprite_coordinate(b, ARCADE_COORD_Y) - game_sprite_coordinate(a, ARCADE_COORD_Y),
+        game_sprite_coordinate(b, ARCADE_COORD_X) - game_sprite_coordinate(a, ARCADE_COORD_X));
+}
+
+void game_place_sprite_at_angle(struct arcade_sprite_ref sprite, double angle, double distance,
+        struct arcade_sprite_ref from, const char *source, int line) {
+    if (!sprite.generation || !from.generation) return;
+    const unsigned target = game_resolve_contact_sprite(sprite, source, line);
+    const unsigned origin = game_resolve_contact_sprite(from, source, line);
+    game_position_precise(target, game_sprite_coordinate(origin, ARCADE_COORD_X) + cos(angle) * distance,
+        game_sprite_coordinate(origin, ARCADE_COORD_Y) + sin(angle) * distance);
+}
+
+void game_set_sprite_velocity_at_angle(struct arcade_sprite_ref sprite, double angle, double speed,
+        const char *source, int line) {
+    if (!sprite.generation) return;
+    game_velocity_precise(game_resolve_contact_sprite(sprite, source, line), cos(angle) * speed, sin(angle) * speed);
+}
+
 void game_write_coordinate(unsigned slot, enum arcade_coordinate coordinate, double value, int adjustment) {
     struct arcade_sprite *sprite = &sprites[slot];
     if (adjustment) value = game_sprite_coordinate(slot, coordinate) + adjustment * value;

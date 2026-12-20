@@ -303,6 +303,15 @@ double game_sprite_coordinate(unsigned slot, enum arcade_coordinate coordinate);
 void game_position_precise(unsigned slot, double x, double y);
 void game_write_coordinate(unsigned slot, enum arcade_coordinate coordinate, double value, int adjustment);
 void game_velocity_precise(unsigned slot, double x, double y);
+bool game_sprite_is_destroyed(struct arcade_sprite_ref sprite);
+double game_sprite_distance_between(struct arcade_sprite_ref from, struct arcade_sprite_ref to, const char *source, int line);
+double game_sprite_angle_from(struct arcade_sprite_ref from, struct arcade_sprite_ref to, const char *source, int line);
+void game_place_sprite_at_angle(struct arcade_sprite_ref sprite, double angle, double distance,
+    struct arcade_sprite_ref from, const char *source, int line);
+void game_set_sprite_velocity_at_angle(struct arcade_sprite_ref sprite, double angle, double speed,
+    const char *source, int line);
+struct arcade_list *game_sprites_within(int32_t kind, double distance, struct arcade_sprite_ref center,
+    const char *source, int line);
 void game_follow_sprite(unsigned slot, int target, double speed, double turn_rate);
 void game_sprite_say_legacy(unsigned slot, const char16_t *value, double duration, int32_t foreground, int32_t background);
 void game_sprite_say_text(unsigned slot, const char16_t *value, int32_t duration, int32_t foreground, int32_t background);

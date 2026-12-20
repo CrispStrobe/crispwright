@@ -1894,7 +1894,7 @@ with the app and reachable from the About dialog offline.
 
 ### MakeCode extensions (vendored source) — MIT
 
-Fifteen third-party MakeCode extensions ("packages") that MakeCode's own micro:bit
+Third-party MakeCode extensions that MakeCode's own micro:bit
 documentation projects, the surveyed Arcade programs and the approved-extension list depend on, vendored as SOURCE so a project naming one
 compiles and simulates offline: `scripts/sync-makecode-extensions.mjs` fetches each
 at an exact commit, checks every file against the git blob sha in that commit's
@@ -1937,6 +1937,9 @@ compiler when a project's pxt.json names them. Unmodified:
   carried natively, see the text-sprite notice below).
 - **arcade-sprite-util** v0.3.1 — `jwunderl/arcade-sprite-util` at
   `df4991a9793a0fff092225a67d0a81936b75d7e1`, for Arcade projects. MIT, Copyright (c) 2020 Joey Wunderlich. Vendored for: dependency of arcade-carnival.
+- **arcade-sprite-util** v0.4.1 — `jwunderl/arcade-sprite-util` at
+  `3990483c33eac14e71e37570f7fca5df0ccfe1d1`, for Arcade projects. MIT, Copyright (c)
+  2020 Joey Wunderlich. Vendored for archived projects and Linux differential replays.
 - **arcade-carnival** v0.0.7 — `microsoft/arcade-carnival` at
   `915caca4a2d83a7071df59407a9987992c083750`, for Arcade projects. MIT, Copyright (c) Microsoft Corporation. Vendored for: 4 Arcade programs of the surveyed corpus (namespace carnival).
 - **pxt-settings-blocks** v1.0.0 — `microsoft/pxt-settings-blocks` at
