@@ -10892,5 +10892,26 @@
       "intro": "m6809-trainer-pia-acia/intro.md",
       "introDE": "m6809-trainer-pia-acia/intro.de.md"
     }
+  },
+  {
+    "id": "i8085-wired-sram-bus",
+    "title": {
+      "en": "Intel 8085 · Wire the address latch and SRAM",
+      "de": "Intel 8085 · Adresslatch und SRAM verdrahten"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "kind": "circuit",
+    "parts": [
+      "i8085-bus-trainer",
+      "74hc373",
+      "62256",
+      "74hc32"
+    ],
+    "files": {
+      "circuit": "i8085-wired-sram-bus/circuit.json",
+      "intro": "i8085-wired-sram-bus/intro.md",
+      "introDE": "i8085-wired-sram-bus/intro.de.md"
+    }
   }
 ]

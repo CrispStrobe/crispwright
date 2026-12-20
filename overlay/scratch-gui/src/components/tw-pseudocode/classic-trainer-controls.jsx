@@ -3,6 +3,7 @@ import React, {useEffect, useState} from 'react';
 const LABELS = {
     'cdp1802-elf': 'COSMAC ELF',
     'i8085-trainer': 'Intel 8085',
+    'i8085-bus-trainer': 'Intel 8085 bus',
     'm6809-trainer': 'MC6809 ACIA'
 };
 
@@ -17,6 +18,13 @@ function readPanel(board, id, kind) {
     const running = Boolean(inputs.RUN);
     if (kind === 'cdp1802-elf') {
         return {running, error, detail: 'R0 ' + hexAddress(machine.r[0]) + ' · Q ' + machine.q};
+    }
+    if (kind === 'i8085-bus-trainer') {
+        const ramParts = board.getParts().filter(part => part.kind === '62256');
+        const mem = ramParts.length === 1 ? board.getDeviceState(ramParts[0].id)?.mem : null;
+        const byteLabel = address => hexAddress(address) + '=' + mem[address].toString(16).toUpperCase().padStart(2, '0');
+        const detail = mem ? 'SRAM ' + byteLabel(0x2000) + ' · ' + byteLabel(0x2001) : '';
+        return {running: running && !machine.halted, error: error || machine.fault, detail};
     }
     if (kind === 'i8085-trainer') {
         const last = machine.interruptLog.at(-1);

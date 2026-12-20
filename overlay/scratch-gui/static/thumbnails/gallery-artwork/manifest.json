@@ -8843,6 +8843,13 @@
       "renderer": "fbd0116a93fbd0f78895e212b8e105023e72155834505865ebc54746857117f5",
       "artwork": "a6498ccc87a20c5a9f481d0559a66cf9d757cc2e3adb87408fb33e1879996f97.svg",
       "bytes": 5544
+    },
+    "i8085-wired-sram-bus": {
+      "source": "i8085-wired-sram-bus/circuit.json",
+      "input": "e703aa1d4f9443cb6559c4c1ec7df2c643572b18aa8d2a17cca7dfd5b4bd7e61",
+      "renderer": "fbd0116a93fbd0f78895e212b8e105023e72155834505865ebc54746857117f5",
+      "artwork": "2c9422bff116b52c18e3da244cdf80be5209d93f8251c370fb744afee926e59f.svg",
+      "bytes": 40893
     }
   }
 }

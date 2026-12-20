@@ -955,3 +955,19 @@ The CLI tests load the saved files through the Circuit model. They exercise
 each output, repeat with a disconnected input, and verify that the programmed
 bytes survive saving and reopening. The trainer instruction clocks are
 deliberately slowed to make the changes visible on the drawing.
+
+### 8085 bus with a placed latch and SRAM
+
+**Intel 8085 · Wire the address latch and SRAM** is a Circuit gallery
+example with a placed 74HC373, 62256 and 74HC32. The 8085 yields bus
+requests during an instruction and resumes after the solver has settled
+the bus. The program image for this lesson is preloaded into
+the SRAM. All instruction fetches and memory data come from that part.
+
+The CLI checks verify that the latch holds A0 while AD0 switches to write
+data, that /WE commits on its trailing edge, and that A15 and IO/M each
+deselect the SRAM. The lesson writes $11 and $22 to $2000 and $2001 and
+lights its LED after checking the readback. With ALE open those writes
+never reach SRAM. Opening ALE during execution also leaves the last
+nonzero address on the latch outputs. The slow bus phases qualify
+ordering and electrical ownership within the simulator.

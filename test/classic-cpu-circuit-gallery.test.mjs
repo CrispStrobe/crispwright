@@ -121,3 +121,21 @@ test('the MC6809 echoes wired PA0 on PB0 and receives an independent ACIA byte',
         assert.equal(String.fromCharCode(...trainer.serialOut), '>\nA');
     }
 });
+
+test('the 8085 bus gallery circuit uses the placed SRAM and refuses the demo with ALE open', async () => {
+    const exampleId = 'i8085-wired-sram-bus';
+    for (const aleConnected of [true, false]) {
+        const {circuit, board, tick} = await open(exampleId);
+        assert.equal(Circuit.fromJSON(circuit.toJSON()).netlistError, null);
+        const sram = board.getDeviceState('ram').mem;
+        const bootOpcode = sram[0];
+        if (!aleConnected) board.setControl('link', 0);
+        board.setControl('run', 1);
+        tick(750);
+        assert.equal(board.ledBrightnessNow('lamp') > 0.05, aleConnected);
+        assert.deepEqual(Array.from(sram.slice(0x2000, 0x2002)), aleConnected ? [0x11, 0x22] : [0, 0]);
+        assert.equal(sram[0], bootOpcode);
+        assert.equal(sram[0x42], 0);
+        if (!aleConnected) assert.equal(board.getDeviceState('latch').reg, 0);
+    }
+});
