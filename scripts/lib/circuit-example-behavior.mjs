@@ -13,7 +13,7 @@ import {checkWaveformLesson} from './circuit-waveform-lessons.mjs';
 import {checkPeripheralLesson} from './circuit-peripheral-lessons.mjs';
 import {checkReferenceLesson} from './circuit-reference-lessons.mjs';
 import {checkDigitalLesson} from './circuit-digital-lessons.mjs';
-import {check6502Bench, check8086Blink, check8086ControlCard, checkApple1PiaTerminal, checkCardiacNightLight, checkCdp1802Elf, checkI8085Trainer, checkI8086SamplingCard, checkM6809Trainer, checkRc2014Cards, checkWiredTrainer, checkZ80Bench} from './circuit-retro-lessons.mjs';
+import {check6502Bench, check8086Blink, check8086ControlCard, checkApple1PiaTerminal, checkCardiacNightLight, checkCdp1802Elf, checkI8085Trainer, checkI8086Ne2000Ping, checkI8086SamplingCard, checkM6809Trainer, checkRc2014Cards, checkWiredTrainer, checkZ80Bench} from './circuit-retro-lessons.mjs';
 
 const logicChecks = (and) => ({
     sampleMs: 20,
@@ -368,6 +368,7 @@ export async function checkBehavior (bench, circuit, examples) {
     if (bench.id === 'i8086-blink') return check8086Blink(bench, circuit, examples);
     if (bench.id === 'i8086-control-card') return check8086ControlCard(bench, circuit, examples);
     if (bench.id === 'i8086-sampling-card') return checkI8086SamplingCard(bench, circuit, examples);
+    if (bench.id === 'i8086-ne2000-ping') return checkI8086Ne2000Ping(bench, circuit, examples);
     if (bench.id === 'm6809-trainer') return checkM6809Trainer(bench, circuit, examples);
     if (bench.id === 'i8085-trainer') return checkI8085Trainer(bench, circuit, examples);
     if (bench.id === 'cdp1802-elf') return checkCdp1802Elf(bench, circuit, examples);
