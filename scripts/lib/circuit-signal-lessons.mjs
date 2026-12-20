@@ -162,6 +162,71 @@ const lessons = {
                 Math.abs(board.branchCurrent('r', 'a')) * 1000, 0.6);
         });
     },
+    'lab25-leaky-integrator': (circuit) => {
+        const fresh = () => circuit.constructor.fromJSON(circuit.toJSON());
+        const checks = [];
+        const close = (label, expected, observed, tolerance) => {
+            checks.push(near(label, expected, observed, tolerance));
+        };
+        const step = fresh();
+        advance(step.board, 0.1);
+        step.setControl('sw_in', 1);
+        advance(step.board, 2);
+        const atTau = voltage(step.board, 'U1', '1_out');
+        close('step response at one 2 ms time constant', 1 - Math.exp(-1), atTau, 0.03);
+        advance(step.board, 2);
+        const atTwoTau = voltage(step.board, 'U1', '1_out');
+        close('step response at two time constants', 1 - Math.exp(-2), atTwoTau, 0.03);
+        const fine = fresh();
+        advance(fine.board, 0.1);
+        fine.setControl('sw_in', 1);
+        for (let i = 0; i < 8; i++) advance(fine.board, 0.25);
+        close('finer solver substeps agree with the same 2 ms step', atTau,
+            voltage(fine.board, 'U1', '1_out'), 0.02);
+
+        const decay = fresh();
+        advance(decay.board, 0.1);
+        decay.setControl('sw_in', 1);
+        advance(decay.board, 20);
+        const start = voltage(decay.board, 'U1', '1_out');
+        decay.setControl('sw_in', 0);
+        advance(decay.board, 2);
+        close('decay after one time constant is exp(-1) of the settled step',
+            Math.exp(-1), voltage(decay.board, 'U1', '1_out') / start, 0.04);
+        advance(decay.board, 2);
+        close('decay after two time constants is exp(-2) of the settled step',
+            Math.exp(-2), voltage(decay.board, 'U1', '1_out') / start, 0.04);
+
+        const sat = fresh();
+        advance(sat.board, 0.1);
+        sat.setControl('sw_in', 1);
+        sat.setControl('sw_gain', 1);
+        advance(sat.board, 20);
+        const clamped = voltage(sat.board, 'U1', '1_out');
+        checks.push({
+            check: 'high gain saturates the LM358 output below the +5 V rail',
+            expected: '3.0 V < Vout < 4.5 V',
+            observed: clamped,
+            ok: clamped > 3.0 && clamped < 4.5,
+        });
+        advance(sat.board, 10);
+        checks.push({
+            check: 'saturated output stays clamped while the high-gain step remains applied',
+            expected: 'change < 0.01 V',
+            observed: voltage(sat.board, 'U1', '1_out') - clamped,
+            ok: Math.abs(voltage(sat.board, 'U1', '1_out') - clamped) < 0.01,
+        });
+        sat.setControl('sw_gain', 0);
+        sat.setControl('sw_in', 0);
+        advance(sat.board, 2);
+        checks.push({
+            check: 'releasing both inputs lets the clamped output decay',
+            expected: `< ${(clamped - 1).toFixed(3)} V`,
+            observed: voltage(sat.board, 'U1', '1_out'),
+            ok: voltage(sat.board, 'U1', '1_out') < clamped - 1,
+        });
+        return checks;
+    },
     'lab32-line-follower': (circuit) => {
         const fresh = () => circuit.constructor.fromJSON(circuit.toJSON());
         const set = (c, board, {left, center, right}, ms) => {
