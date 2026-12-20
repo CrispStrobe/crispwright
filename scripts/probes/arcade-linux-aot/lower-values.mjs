@@ -255,6 +255,9 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
                 return {type: 'boolean', code: `!(${condition(node.operand, scope)})`};
             }
             if (node.operator === kinds.MinusToken) {
+                if (isNegativeNumberLiteral(node) && Number(node.operand.text) === 2147483648) {
+                    return {type: 'number', code: 'INT32_MIN'};
+                }
                 const operand = expression(node.operand, scope);
                 if (operand.type === 'real') return {type: 'real', code: `-(${operand.code})`};
                 return {type: 'number', code: checked('0', '-', requireType(node.operand, operand, 'number'))};
@@ -643,12 +646,17 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
         return type;
     }
 
+    function isNegativeNumberLiteral (node) {
+        return ts.isPrefixUnaryExpression(node) && node.operator === kinds.MinusToken &&
+            ts.isNumericLiteral(node.operand);
+    }
+
     function parameterType (node, enumName = null) {
         if (!ts.isIdentifier(node.name) || node.dotDotDotToken || node.modifiers) {
             refuse(node, 'Use a named number, boolean, string, tiles.Location or Sprite parameter.');
         }
         if (!node.type && node.initializer) {
-            if (ts.isNumericLiteral(node.initializer)) return 'number';
+            if (ts.isNumericLiteral(node.initializer) || isNegativeNumberLiteral(node.initializer)) return 'number';
             if ([kinds.TrueKeyword, kinds.FalseKeyword].includes(node.initializer.kind)) return 'boolean';
         }
         if (node.type?.kind === kinds.StringKeyword) return 'text';
@@ -727,6 +735,6 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
         return ts.isBinaryExpression(node) && namespaceBinding(node.left, scope) ? assignment(node, scope) : null;
     }
 
-    return {expression, numericFallback, condition, emptyImage, undefinedValue, inferResult, requireType, declaration, declare, declareBinding, stateDeclaration, parameter, parameterType, handlerType, handlerArity, handlerTypes, isWorkerType, listType,
+    return {expression, numericFallback, condition, emptyImage, undefinedValue, inferResult, requireType, declaration, declare, declareBinding, stateDeclaration, parameter, parameterType, isNegativeNumberLiteral, handlerType, handlerArity, handlerTypes, isWorkerType, listType,
         assignment, assignNamespace, update, isUpdate, iteratorBinding, mutableValue, writeBinding, cType: type => LIST_ELEMENTS.has(type) ? 'struct arcade_list *' : handlerArity(type) ? type : TYPES[type]};
 }
