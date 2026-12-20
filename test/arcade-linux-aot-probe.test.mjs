@@ -1591,6 +1591,23 @@ if (matches(fixed)) scene.setBackgroundColor(9)
         /Expected an Arcade sprite reference value/);
 });
 
+test('Arcade class parameters can shadow an authored namespace', () => {
+    const source = [
+        'namespace orbit {',
+        '    export class Angle {',
+        '        value: number = 42',
+        '        read(): number { return this.value }',
+        '    }',
+        '    export function read(): number { return 7 }',
+        '    export function value(orbit: Angle): number { return orbit.read() }',
+        '}',
+        'const angle = new orbit.Angle()',
+        'info.setScore(orbit.value(angle) + orbit.read())'
+    ].join('\n');
+    const code = lowerArcadeProbe(source, 'namespace-parameter-shadow.ts');
+    assert.match(code, /game_info_set\(ARCADE_INFO_SCORE,/);
+});
+
 test('Arcade parameters can shadow procedure names without rebinding the outer procedure', () => {
     const source = `
 function value(): number { return 7 }
