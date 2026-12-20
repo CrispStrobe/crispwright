@@ -540,17 +540,20 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
     const {motion: motionValues, realLists, readsMotion: inferredMotion} = motionValueDeclarations(
         ts, file, new Set([...COORDINATES, ...MOTION_RATES]), COORDINATE_ARITHMETIC, functions.values(),
         operation => functions.get(procedureId(operation)), motionCalls, Boolean(normalizedClasses));
+    const paintMethods = new Set(['screen.fill', 'screen.fillRect', 'screen.mapRect', 'screen.print']);
+    let emittingPaintHelper = false;
     const procedureEffect = new Map();
     const activeProcedures = new Set();
     function analyzeProcedure (id, node) {
         if (activeProcedures.has(id)) refuse(node, 'Arcade procedures cannot call themselves directly or through another procedure.');
         if (procedureEffect.has(id)) return procedureEffect.get(id);
         activeProcedures.add(id);
-        const effects = {moves: false, waits: false, finishes: false, callees: new Set()};
+        const effects = {moves: false, waits: false, finishes: false, paints: false, callees: new Set()};
         function visit (child) {
             if (ts.isFunctionLike(child)) return;
             if (ts.isCallExpression(child)) {
                 const api = name(child.expression);
+                if (paintMethods.has(api)) effects.paints = true;
                 // Sprite-list iteration executes its callback synchronously.
                 // Include its procedure calls in recursion and effect checks.
                 if (ts.isPropertyAccessExpression(child.expression) && child.expression.name.text === 'forEach') {
@@ -576,6 +579,7 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
                     effects.moves ||= nested.moves;
                     effects.waits ||= nested.waits;
                     effects.finishes ||= nested.finishes;
+                    effects.paints ||= nested.paints;
                 }
             }
             ts.forEachChild(child, visit);
@@ -4175,6 +4179,11 @@ game_continue_after_tile_move(${resume});`));
                             node.type && name(node.type) === node.name.text))));
         procedure.moves = tileWaits && procedureEffect.get(id).moves;
         procedure.waits = procedureEffect.get(id).waits;
+        procedure.paints = procedureEffect.get(id).paints;
+        if (procedure.paints && (procedure.waits || procedureEffect.get(id).finishes || procedure.resultType ||
+            procedure.unsupportedResult || ![undefined, ts.SyntaxKind.VoidKeyword].includes(procedure.definition.type?.kind))) {
+            refuse(procedure.definition, 'Use a void Arcade paint helper that completes without waiting or ending the game.');
+        }
     }
 
     function checkResultEffects (node, procedure) {
@@ -4236,7 +4245,8 @@ game_continue_after_tile_move(${resume});`));
         });
     }
 
-    function procedureArguments (form, procedure, scope, prepare = null) {
+    function procedureArguments (form, procedure, scope, prepare = null, inPaint = false) {
+        if (procedure.paints && !inPaint) refuse(form, 'Call this Arcade paint helper only from game.onPaint or game.onShade.');
         if (procedure.privateScope &&
             (!ts.isIdentifier(form.expression) || namespaceDeclaration(form) !== procedure.privateScope)) {
             refuse(form, 'Call a private Arcade procedure only inside its namespace.');
@@ -4372,7 +4382,7 @@ game_continue_after_tile_move(${resume});`));
         const qualifier = ts.isPropertyAccessExpression(node) ? node.expression : node;
         if (!procedure || ts.isIdentifier(qualifier) && scope.has(qualifier.text) ||
             procedure.privateScope && (!ts.isIdentifier(node) || namespaceDeclaration(node) !== procedure.privateScope) ||
-            procedure.resultType || procedure.unsupportedResult || procedure.definition.parameters.length ||
+            procedure.paints || procedure.resultType || procedure.unsupportedResult || procedure.definition.parameters.length ||
             ![undefined, ts.SyntaxKind.VoidKeyword].includes(procedure.definition.type?.kind)) {
             refuse(node, 'Use a parameterless Arcade background callback with a void result.');
         }
@@ -4479,7 +4489,7 @@ game_continue_after_tile_move(${resume});`));
         const shadowed = ts.isIdentifier(node) && scope.has(node.text);
         if (!procedure || shadowed ||
             procedure.privateScope && (!ts.isIdentifier(node) || namespaceDeclaration(node) !== procedure.privateScope) ||
-            procedure.resultType || procedure.unsupportedResult ||
+            procedure.paints || procedure.resultType || procedure.unsupportedResult ||
             ![undefined, ts.SyntaxKind.VoidKeyword].includes(procedure.definition.type?.kind) ||
             procedure.definition.parameters.some(parameter => parameter.initializer) ||
             procedure.definition.parameters.length !== arity ||
@@ -4523,7 +4533,8 @@ game_continue_after_tile_move(${resume});`));
     }
 
     function invokeProcedure (procedure, nodes, args) {
-        return sequence(nodes, args, ordered => `${procedure.symbol}(${ordered.join(', ')})`);
+        const target = procedure.paints ? ['target'] : [];
+        return sequence(nodes, args, ordered => `${procedure.symbol}(${[...target, ...ordered].join(', ')})`);
     }
 
     function registerControllerEvent (form, statement, direct, playerEvent) {
@@ -4952,7 +4963,8 @@ game_continue_after_tile_move(${resume});`));
     }
 
     function booleanCondition (test, scope) {
-        return values.condition(test, scope);
+        if (emittingPaintHelper) checkPaintUpdates(test, scope);
+        return values.condition(test, scope, emittingPaintHelper);
     }
 
     function loopStatement (statement, parentScope, callback, fiber) {
@@ -5005,6 +5017,7 @@ game_continue_after_tile_move(${resume});`));
         if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.CommaToken) {
             return `${loopUpdate(node.left, scope)}, ${loopUpdate(node.right, scope)}`;
         }
+        if (emittingPaintHelper) checkPaintUpdates(node, scope);
         const update = values.update(node, scope) || (ts.isBinaryExpression(node) && ts.isIdentifier(node.left) ?
             values.assignment(node, scope) : null);
         if (!update) refuse(node, 'Update a named Arcade integer in the for loop.');
@@ -5042,6 +5055,7 @@ game_continue_after_tile_move(${resume});`));
             }
             let setup;
             if (ts.isVariableDeclarationList(initializer)) {
+                if (emittingPaintHelper) checkPaintUpdates(initializer, scope);
                 const value = values.declare(initializer, scope);
                 if (value.type !== 'number') refuse(initializer, 'Use an integer for-loop counter.');
                 // MakeCode shares the initializer binding throughout a classic for loop.
@@ -5351,6 +5365,7 @@ if (game_has_ended()) goto arcade_script_end;`;
     }
 
     function localDeclaration (bar, statement, scope, fiber) {
+        if (emittingPaintHelper && bar.initializer) checkPaintUpdates(bar.initializer, scope);
         if (isSceneCamera(bar.initializer, scope)) {
             // Accessing the camera of the already-initialized scene has no effect.
             // An object reference can outlive that scene, so only erase an unused local.
@@ -5418,6 +5433,25 @@ if (game_has_ended()) goto arcade_script_end;`;
         return located(source, `${fiber || captured ? '' : type + ' '}${value.symbol} = ${value.initializer}; (void)${value.symbol};`);
     }
 
+    function requirePaintLocalUpdate (operation, scope) {
+        const target = ts.isBinaryExpression(operation) ? operation.left : operation.operand;
+        const local = target && ts.isIdentifier(target) && scope.get(target.text);
+        if (!local || globals.get(local.name) === local) {
+            refuse(operation, 'Assign only local values in an Arcade paint helper.');
+        }
+    }
+
+    function checkPaintUpdates (node, scope) {
+        containsOperation(node, child => {
+            if (values.isUpdate(child) || ts.isBinaryExpression(child) &&
+                child.operatorToken.kind >= ts.SyntaxKind.FirstAssignment &&
+                child.operatorToken.kind <= ts.SyntaxKind.LastAssignment) {
+                requirePaintLocalUpdate(child, scope);
+            }
+            return false;
+        });
+    }
+
     function statements (block, scope, callback = false, allowTone = false, inLoop = false, fiber = null, inSwitch = false) {
         // The supported game-over operation ends the script. A branch gets its own block.
         const finish = block.statements.findIndex(statement =>
@@ -5428,7 +5462,12 @@ if (game_has_ended()) goto arcade_script_end;`;
                 if (statement.modifiers) refuse(statement, 'Declare local Arcade values with let or const.');
                 return statement.declarationList.declarations.map(node => localDeclaration(node, statement, scope, fiber)).join('\n');
             }
-            if (isLoop(statement)) return loopStatement(statement, scope, callback, fiber);
+            if (isLoop(statement)) {
+                if (emittingPaintHelper && ts.isForOfStatement(statement)) {
+                    refuse(statement, 'Use an indexed loop in an Arcade paint helper.');
+                }
+                return loopStatement(statement, scope, callback, fiber);
+            }
             if (ts.isReturnStatement(statement)) {
                 const value = statement.expression;
                 if (procedureReturn?.type) {
@@ -5458,6 +5497,14 @@ if (game_has_ended()) goto arcade_script_end;`;
             }
             if (ts.isSwitchStatement(statement)) return switchStatement(statement, scope, callback, inLoop, fiber);
             const operation = expression(statement);
+            if (emittingPaintHelper) {
+                if (ts.isCallExpression(operation)) return renderStatement(statement, scope);
+                checkPaintUpdates(operation, scope);
+                const effect = values.update(operation, scope) ??
+                    (ts.isBinaryExpression(operation) && values.assignment(operation, scope));
+                if (!effect) refuse(operation, 'Assign a local value or draw from an Arcade paint helper.');
+                return located(statement, effect);
+            }
             const prompt = promptAssignment(operation);
             if (prompt) return located(statement,
                 entryPromptEffect(prompt, scope, fiber, values.mutableValue(operation.left, scope)));
@@ -5617,19 +5664,28 @@ arcade_resume_${step}:;`);
         ...cleanup(lines),
         restoreLoopBudget
     ];
-    const functionSignature = (name, parameters, resultType, declaration = false) => {
-        const types = parameters.map(({type, symbol}) => declaration ? values.cType(type) : `${values.cType(type)} ${symbol}`);
+    const functionSignature = (name, parameters, resultType, declaration = false, paints = false) => {
+        const types = [
+            ...(paints ? [declaration ? 'void *' : 'void *target'] : []),
+            ...parameters.map(({type, symbol}) => declaration ? values.cType(type) : `${values.cType(type)} ${symbol}`)
+        ];
         return `${resultType ? values.cType(resultType) : 'void'} ${name}(${types.join(', ') || 'void'})`;
     };
-    const functionCode = (name, lines, parameters = [], resultType = null) =>
-        `${functionSignature(name, parameters, resultType)} ${body(lines)}`;
+    const functionCode = (name, lines, parameters = [], resultType = null, paints = false) =>
+        `${functionSignature(name, parameters, resultType, false, paints)} ${body(lines)}`;
     const declared = [...globals.values()].filter(value => value.type !== 'player')
         .map(value => `static ${values.cType(value.type)} ${value.symbol};`);
     const synchronousProcedures = [...procedureEffect.keys()].map(id => functions.get(id)).filter(procedure => !procedure.waits);
-    const procedureSignatures = synchronousProcedures.map(({symbol, parameters, resultType}) =>
-        `${functionSignature(symbol, parameters, resultType, true)};`);
+    const procedureSignatures = synchronousProcedures.map(({symbol, parameters, resultType, paints}) =>
+        `${functionSignature(symbol, parameters, resultType, true, paints)};`);
     const procedures = synchronousProcedures.map(procedure => {
-        const effects = procedureStatements(procedure, new Map(procedure.scope));
+        let effects;
+        emittingPaintHelper = procedure.paints;
+        try {
+            effects = procedureStatements(procedure, new Map(procedure.scope));
+        } finally {
+            emittingPaintHelper = false;
+        }
         const end = cleanup(effects);
         if (end.length && procedure.resultType) {
             const type = procedure.resultType;
@@ -5641,7 +5697,7 @@ arcade_resume_${step}:;`);
         return functionCode(procedure.symbol, [
             ...procedure.parameters.map(value => `(void)${value.symbol};`),
             ...effects, ...end
-        ], procedure.parameters, procedure.resultType);
+        ], procedure.parameters, procedure.resultType, procedure.paints);
     });
     const changesTilemap = containsOperation(file, node => ts.isCallExpression(node) &&
         ['tiles.setCurrentTilemap', 'tiles.setTilemap', 'tiles.loadMap'].includes(name(node.expression)));
@@ -6166,7 +6222,8 @@ arcade_resume_${step}:;`);
     function renderStatement (node, scope) {
         const readOnly = expression => {
             if (containsOperation(expression, child => ts.isCallExpression(child) &&
-                browserKey(name(child.expression), 'isPressed', scope, child) === null ||
+                browserKey(name(child.expression), 'isPressed', scope, child) === null &&
+                !(ts.isPropertyAccessExpression(child.parent) && child.parent.expression === child && isSceneCamera(child.parent, scope)) ||
                 values.isUpdate(child) || ts.isBinaryExpression(child) &&
                 child.operatorToken.kind >= ts.SyntaxKind.FirstAssignment &&
                 child.operatorToken.kind <= ts.SyntaxKind.LastAssignment)) {
@@ -6180,11 +6237,18 @@ arcade_resume_${step}:;`);
             return `if (${test}) ${body([renderStatement(node.thenStatement, scope)])}` +
                 (node.elseStatement ? ` else ${body([renderStatement(node.elseStatement, scope)])}` : '');
         }
-        if (!ts.isExpressionStatement(node) || !ts.isCallExpression(node.expression) || scope.has('screen')) {
+        if (!ts.isExpressionStatement(node) || !ts.isCallExpression(node.expression)) {
             refuse(node, 'Draw with screen.fill, screen.fillRect, screen.mapRect or screen.print inside an Arcade paint callback.');
         }
         const form = node.expression;
         const api = name(form.expression);
+        const procedure = functions.get(procedureId(form));
+        if (procedure?.paints) {
+            for (const operand of form.arguments) readOnly(operand);
+            const {nodes, args} = procedureArguments(form, procedure, scope, null, true);
+            return located(node, invokeProcedure(procedure, nodes, args) + ';');
+        }
+        if (scope.has('screen')) refuse(form, 'Draw with the Arcade compositor screen in an Arcade paint callback.');
         for (const operand of form.arguments) readOnly(operand);
         const integer = operand => shimInteger(operand, scope);
         let effect;
@@ -6218,7 +6282,13 @@ arcade_resume_${step}:;`);
             setup.push(`struct ${capture.type} *capture = captured;`);
             installCapturedBindings(scope, capture, 'capture');
         }
-        return `static void ${symbol}(void *target, void *captured) ${body([...setup, renderStatement(callback.body, scope)])}`;
+        const render = renderStatement(callback.body, scope);
+        const usesHelper = containsOperation(callback.body, node =>
+            ts.isCallExpression(node) && functions.get(procedureId(node))?.paints);
+        if (usesHelper) return `static void ${symbol}(void *target, void *captured) ${body([
+            ...setup, ...beginLoopBudget(), render, restoreLoopBudget
+        ])}`;
+        return `static void ${symbol}(void *target, void *captured) ${body([...setup, render])}`;
     });
     const glyphs = emitDialogGlyphs(dialogCodes);
     const registerGlyphs = glyphs ?
