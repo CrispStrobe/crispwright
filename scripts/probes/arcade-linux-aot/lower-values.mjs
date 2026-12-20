@@ -20,6 +20,15 @@ export const TEXT_LIST = 'string[]';
 export const BOOLEAN_PLANES = 'boolean[][]';
 export const BOOLEAN_GENERATIONS = 'boolean[][][]';
 export const BUFFER_LIST = 'Buffer[]';
+const listSearchFunctions = new Map([
+    [NUMBER_LIST, 'game_list_number_index_of'],
+    [REAL_LIST, 'game_list_real_index_of'],
+    [IMAGE_LIST, 'game_list_image_index_of'],
+    [TEXT_LIST, 'game_list_text_index_of']
+]);
+
+export const listSearchFunction = type => listSearchFunctions.get(type);
+
 export const LIST_ELEMENTS = new Map([
     [TILE_LOCATION_LIST, {type: TILE_LOCATION, field: 'location', annotation: 'tiles.Location'}],
     [SPRITE_LIST, {type: SPRITE_REFERENCE, field: 'sprite', annotation: 'Sprite'}],
@@ -454,7 +463,7 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
                         return LIST_ELEMENTS.get(receiver)?.type ?? null;
                     }
                     if (receiver === SPRITE_LIST && target.name.text === 'filter') return SPRITE_LIST;
-                    if (receiver === NUMBER_LIST && target.name.text === 'indexOf') return 'number';
+                    if (listSearchFunction(receiver) && target.name.text === 'indexOf') return 'number';
                 }
                 return callType(node);
             }

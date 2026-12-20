@@ -248,7 +248,7 @@ int32_t game_list_length(const struct arcade_list *list) {
     return list ? (int32_t)list->length : 0;
 }
 
-static size_t numeric_list_search_start(const struct arcade_list *list, int32_t from, const char *source, int line) {
+static size_t list_search_start(const struct arcade_list *list, int32_t from, const char *source, int line) {
     if (!list) {
         SDL_SetError("%s:%d: Cannot search an uninitialized Arcade list", source, line);
         fail("Search Arcade list");
@@ -260,7 +260,7 @@ static size_t numeric_list_search_start(const struct arcade_list *list, int32_t 
 
 int32_t game_list_number_index_of(const struct arcade_list *list, int32_t number, int32_t from,
                                   const char *source, int line) {
-    const size_t start = numeric_list_search_start(list, from, source, line);
+    const size_t start = list_search_start(list, from, source, line);
     const int32_t *items = list->items;
     for (size_t index = start; index < list->length; ++index) {
         if (items[index] == number) return (int32_t)index;
@@ -270,10 +270,30 @@ int32_t game_list_number_index_of(const struct arcade_list *list, int32_t number
 
 int32_t game_list_real_index_of(const struct arcade_list *list, double number, int32_t from,
                                   const char *source, int line) {
-    const size_t start = numeric_list_search_start(list, from, source, line);
+    const size_t start = list_search_start(list, from, source, line);
     const double *items = list->items;
     for (size_t index = start; index < list->length; ++index) {
         if (items[index] == number) return (int32_t)index;
+    }
+    return -1;
+}
+
+int32_t game_list_image_index_of(const struct arcade_list *list, const struct arcade_image *image, int32_t from,
+                                 const char *source, int line) {
+    const size_t start = list_search_start(list, from, source, line);
+    const struct arcade_list_item *items = list->items;
+    for (size_t index = start; index < list->length; ++index) {
+        if (items[index].image == image) return (int32_t)index;
+    }
+    return -1;
+}
+
+int32_t game_list_text_index_of(const struct arcade_list *list, struct arcade_text_value text, int32_t from,
+                                const char *source, int line) {
+    const size_t start = list_search_start(list, from, source, line);
+    const struct arcade_text_value *items = list->items;
+    for (size_t index = start; index < list->length; ++index) {
+        if (game_text_equal(items[index], text)) return (int32_t)index;
     }
     return -1;
 }
@@ -358,15 +378,19 @@ void game_list_push(struct arcade_list *list, struct arcade_list_item value,
     store_list_item(list, append_list_item(list, source, line), value);
 }
 
-void game_list_insert_at(struct arcade_list *list, int32_t index, struct arcade_list_item value,
-        const char *source, int line) {
+static size_t open_list_item(struct arcade_list *list, int32_t index, const char *source, int line) {
     const size_t end = append_list_item(list, source, line);
     const int64_t effective = index < 0 ? (int64_t)end + index : index;
     const size_t at = effective < 0 ? 0 : (uint64_t)effective > end ? end : (size_t)effective;
     const size_t width = list_item_size(list);
     unsigned char *item = (unsigned char *)list->items + at * width;
     memmove(item + width, item, (end - at) * width);
-    store_list_item(list, at, value);
+    return at;
+}
+
+void game_list_insert_at(struct arcade_list *list, int32_t index, struct arcade_list_item value,
+        const char *source, int line) {
+    store_list_item(list, open_list_item(list, index, source, line), value);
 }
 
 static void erase_list_item(struct arcade_list *list, size_t index) {
@@ -416,6 +440,12 @@ void game_list_text_set(struct arcade_list *list, int32_t index, struct arcade_t
         const char *source, int line) {
     require_list_index(list, index, source, line);
     ((struct arcade_text_value *)list->items)[index] = value;
+}
+
+void game_list_text_insert_at(struct arcade_list *list, int32_t index, struct arcade_text_value value,
+        const char *source, int line) {
+    const size_t at = open_list_item(list, index, source, line);
+    ((struct arcade_text_value *)list->items)[at] = value;
 }
 
 void game_list_text_push(struct arcade_list *list, struct arcade_text_value value,

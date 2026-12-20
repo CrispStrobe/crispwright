@@ -530,6 +530,10 @@ int32_t game_list_number_index_of(const struct arcade_list *list, int32_t number
 int32_t game_list_real_index_of(const struct arcade_list *list, double number, int32_t from,
                                   const char *source, int line);
 struct arcade_list_item game_list_get(const struct arcade_list *list, int32_t index, const char *source, int line);
+int32_t game_list_image_index_of(const struct arcade_list *list, const struct arcade_image *image, int32_t from,
+                                 const char *source, int line);
+int32_t game_list_text_index_of(const struct arcade_list *list, struct arcade_text_value text, int32_t from,
+                                const char *source, int line);
 double game_list_number_for_ordering(const struct arcade_list *list, int32_t index, const char *source, int line);
 const struct arcade_image *game_list_image_at(const struct arcade_list *list, int32_t index,
     const char *source, int line);
@@ -548,6 +552,8 @@ struct arcade_text_value game_list_text_pick_random(const struct arcade_list *li
 struct arcade_text_value game_list_text_shift(struct arcade_list *list, bool allow_empty,
         const char *source, int line);
 void game_list_text_set(struct arcade_list *list, int32_t index, struct arcade_text_value value,
+        const char *source, int line);
+void game_list_text_insert_at(struct arcade_list *list, int32_t index, struct arcade_text_value value,
         const char *source, int line);
 void game_list_text_push(struct arcade_list *list, struct arcade_text_value value,
         const char *source, int line);

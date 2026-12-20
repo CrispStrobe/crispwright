@@ -2,7 +2,7 @@
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
-import {arcadeValues, BACKGROUND_WORKER, BOOLEAN_LIST, BUFFER_LIST, BUFFER_REFERENCE, IMAGE_LIST, IMAGE_REFERENCE, OPTIONAL_BOOLEAN, LIST_ELEMENTS, NUMBER_LIST, REAL_LIST, SCENE_KIND_INDEX, SPRITE_LIST, SPRITE_REFERENCE, TEXT_LIST, LEGACY_TILE_LIST, LEGACY_TILE_LOCATION, TILE_LOCATION, TILE_LOCATION_LIST, TILEMAP_DATA} from './lower-values.mjs';
+import {arcadeValues, BACKGROUND_WORKER, BOOLEAN_LIST, BUFFER_LIST, BUFFER_REFERENCE, IMAGE_LIST, IMAGE_REFERENCE, listSearchFunction, OPTIONAL_BOOLEAN, LIST_ELEMENTS, NUMBER_LIST, REAL_LIST, SCENE_KIND_INDEX, SPRITE_LIST, SPRITE_REFERENCE, TEXT_LIST, LEGACY_TILE_LIST, LEGACY_TILE_LOCATION, TILE_LOCATION, TILE_LOCATION_LIST, TILEMAP_DATA} from './lower-values.mjs';
 import {arcadeMusic} from './lower-music.mjs';
 import {decodePackedArcadeImage} from '../../../overlay/scratch-gui/src/lib/bw-makecode/arcade-assets.js';
 import {DARTS_MATH, MOTION_MATH, RANDOM_RANGE_MATH, SPRITE_UTIL_MATH, motionValueDeclarations} from './lower-motion-values.mjs';
@@ -1533,14 +1533,14 @@ game_continue_after_tile_move(${resume});`));
 
     function listIndexOf (form, list, scope) {
         const [item, from] = call(form, form.arguments.length === 2 ? 2 : 1);
-        if (list.type !== NUMBER_LIST && list.type !== REAL_LIST) refuse(form, 'Use indexOf on a numeric Arcade list.');
+        const search = listSearchFunction(list.type);
+        if (!search) refuse(form, 'Use indexOf on a numeric, text or image Arcade list.');
         const nodes = [form.expression.expression, item];
         const args = [list, listValue(item, scope, LIST_ELEMENTS.get(list.type).type)];
         if (from) {
             nodes.push(from);
             args.push(listValue(from, scope, 'number'));
         }
-        const search = list.type === REAL_LIST ? 'game_list_real_index_of' : 'game_list_number_index_of';
         const code = sequence(nodes, args, ([receiver, value, start = '0']) =>
             `${search}(${receiver}, ${value}, ${start}, __FILE__, __LINE__)`);
         return {type: 'number', code};
@@ -1665,7 +1665,7 @@ game_continue_after_tile_move(${resume});`));
             call(form, 0);
             return '(void)' + listPickRandom(list, true) + ';';
         }
-        if (['insertAt', 'unshift'].includes(method.name.text) && (list.type === NUMBER_LIST || list.type === REAL_LIST)) {
+        if (['insertAt', 'unshift'].includes(method.name.text) && [NUMBER_LIST, REAL_LIST, TEXT_LIST].includes(list.type)) {
             const insertion = method.name.text === 'insertAt';
             const args = call(form, insertion ? 2 : 1);
             const [index, item] = insertion ? args : [null, args[0]];
@@ -1675,6 +1675,9 @@ game_continue_after_tile_move(${resume});`));
                 listElementValue(item, scope, element)];
             return sequence(nodes, operands, ordered => {
                 const [target, offset, value] = insertion ? ordered : [ordered[0], '0', ordered[1]];
+                if (list.type === TEXT_LIST) {
+                    return `game_list_text_insert_at(${target}, ${offset}, ${value}, __FILE__, __LINE__)`;
+                }
                 return `game_list_insert_at(${target}, ${offset}, ${packListValue(element.field, value)}, __FILE__, __LINE__)`;
             }) + ';';
         }

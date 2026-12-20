@@ -3338,7 +3338,8 @@ test('Arcade numeric list search checks receiver type and arity before emitting 
     assert.throws(() => lowerArcadeProbe(numeric.replace('7, -2', '7, -2, 1')), /Expected an Arcade call with 1 argument/);
     const images = `const pictures: Image[] = [img\`2\`]
     scene.setBackgroundColor(pictures.indexOf(7))`;
-    assert.throws(() => lowerArcadeProbe(images), /Use indexOf on a numeric Arcade list/);
+    assert.throws(() => lowerArcadeProbe(images), /Expected an Arcade Image value/);
+    assert.match(lowerArcadeProbe(images.replace('indexOf(7)', 'indexOf(pictures[0])')), /game_list_image_index_of/);
 });
 
 test('Arcade keyboard registration is gated by the bundled browser-events dependency', () => {
