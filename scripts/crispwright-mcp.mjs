@@ -20,6 +20,12 @@ import {
     runEduTrainerLabCheck,
     runAllEduTrainerLabChecks
 } from '../overlay/scratch-gui/src/lib/edu-trainer-labs.js';
+import {
+    validateCustomPartDef,
+    generatePartFootprintSvg,
+    buildSpiceSubcktFromPart,
+    PRESET_CUSTOM_PART_TEMPLATES
+} from '../overlay/scratch-gui/src/lib/custom-part-wizard.js';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 
@@ -244,6 +250,20 @@ const TOOLS = Object.freeze([
                 taskId: {type: 'string', description: 'Task ID to cancel'}
             },
             required: ['taskId'],
+            additionalProperties: false
+        }
+    },
+    {
+        name: 'validate_custom_part',
+        description: 'Validate a custom component definition (pins, package, SPICE .subckt or safe behavioral model) and optionally return its SVG footprint and normalized SPICE .subckt.',
+        inputSchema: {
+            type: 'object',
+            properties: {
+                part: {type: 'object', description: 'Custom part definition object to validate'},
+                includeSvg: {type: 'boolean', description: 'When true and valid, include the generated SVG footprint'},
+                includeSubckt: {type: 'boolean', description: 'When true and valid, include the normalized SPICE .subckt netlist'},
+                listTemplates: {type: 'boolean', description: 'When true, return built-in EN/DE preset custom part templates'}
+            },
             additionalProperties: false
         }
     }
@@ -1047,6 +1067,36 @@ function callTool (name, args = {}, opts = {}) {
             throw err;
         }
         return taskTracker.cancel(args.taskId);
+    }
+    if (name === 'validate_custom_part') {
+        if (args.listTemplates === true) {
+            return {
+                ok: true,
+                templates: PRESET_CUSTOM_PART_TEMPLATES
+            };
+        }
+        if (!args.part || typeof args.part !== 'object' || Array.isArray(args.part)) {
+            const err = new Error('validate_custom_part requires an object "part" argument (or listTemplates: true)');
+            err.code = -32602;
+            throw err;
+        }
+        const validation = validateCustomPartDef(args.part);
+        const result = {
+            ok: validation.valid,
+            valid: validation.valid,
+            errors: validation.errors,
+            warnings: validation.warnings
+        };
+        if (validation.valid) {
+            if (args.includeSvg === true) {
+                result.svgMimeType = 'image/svg+xml';
+                result.svgFootprint = generatePartFootprintSvg(args.part);
+            }
+            if (args.includeSubckt === true) {
+                result.spiceSubckt = buildSpiceSubcktFromPart(args.part);
+            }
+        }
+        return result;
     }
     const err = new Error(`Unknown MCP tool: ${name}`);
     err.code = -32602;
