@@ -1270,6 +1270,27 @@ game_continue_after_tile_move(${resume});`));
         const actor = ts.isIdentifier(node) && sprites.get(node.text);
         return actor?.managed && !callbackSprites.has(node.text) ? actor.slot : null;
     };
+    function isSceneCamera (node, scope) {
+        while (node && ts.isParenthesizedExpression(node)) node = node.expression;
+        if (!node || !ts.isPropertyAccessExpression(node) || node.questionDotToken ||
+            node.name.text !== 'camera' || scope.has('game') || functions.has('game.currentScene')) return false;
+        const scene = node.expression;
+        return ts.isCallExpression(scene) && !scene.questionDotToken && !scene.typeArguments &&
+            scene.arguments.length === 0 && ts.isPropertyAccessExpression(scene.expression) &&
+            !scene.expression.questionDotToken && name(scene.expression) === 'game.currentScene';
+    }
+
+    function cameraMember (node, scope) {
+        if (!ts.isPropertyAccessExpression(node) || node.questionDotToken || !isSceneCamera(node.expression, scope)) return null;
+        const properties = {x: 'X', y: 'Y', left: 'LEFT', right: 'RIGHT', top: 'TOP', bottom: 'BOTTOM',
+            offsetX: 'LEFT', offsetY: 'TOP', drawOffsetX: 'DRAW_LEFT', drawOffsetY: 'DRAW_TOP'};
+        if (!Object.hasOwn(properties, node.name.text)) {
+            refuse(node, 'Read Arcade camera coordinates and offsets without retaining the camera object.');
+        }
+        return {type: 'number', code: 'arcade_checked_number(game_camera_stored_property(ARCADE_CAMERA_' +
+            properties[node.name.text] + '), __FILE__, __LINE__)'};
+    }
+
     function isSceneKindIndex (node) {
         return ts.isPropertyAccessExpression(node) && !node.questionDotToken &&
             node.name.text === 'spritesByKind' && ts.isCallExpression(node.expression) &&
@@ -2067,6 +2088,9 @@ game_continue_after_tile_move(${resume});`));
                 refuse(form, 'Read width, height or scale from an Arcade TileMapData value.');
             }
         }
+        const cameraCoordinate = cameraMember(form, scope);
+        if (cameraCoordinate) return cameraCoordinate;
+        if (isSceneCamera(form, scope)) refuse(form, 'Read a coordinate directly from the current Arcade camera.');
         if (isSceneKindIndex(form)) return {type: SCENE_KIND_INDEX, code: 'game_scene_kind_index()'};
         if (expectedType === 'boolean') {
             const present = indexedSpriteSet(form, scope, false);
@@ -5295,6 +5319,18 @@ if (game_has_ended()) goto arcade_script_end;`;
     }
 
     function localDeclaration (bar, statement, scope, fiber) {
+        if (isSceneCamera(bar.initializer, scope)) {
+            // Accessing the camera of the already-initialized scene has no effect.
+            // An object reference can outlive that scene, so only erase an unused local.
+            const block = statement.parent;
+            if (!(statement.declarationList.flags & ts.NodeFlags.Const) || !ts.isBlock(block) ||
+                !ts.isIdentifier(bar.name) || bar.type || scope.has(bar.name.text) || reserved.has(bar.name.text) ||
+                containsOperation(block, node => ts.isIdentifier(node) && node !== bar.name &&
+                    node.text === bar.name.text && !(ts.isPropertyAccessExpression(node.parent) && node.parent.name === node))) {
+                refuse(bar, 'Read a coordinate directly from the current Arcade camera, or remove the unused local.');
+            }
+            return '';
+        }
         const arrow = bar.initializer && unwrapHandler(bar.initializer);
         if (arrow && ts.isArrowFunction(arrow) && !ts.isBlock(arrow.body)) {
             return declareCoordinateClosure(bar, arrow, scope);

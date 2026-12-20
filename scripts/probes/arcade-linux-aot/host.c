@@ -639,14 +639,8 @@ static void update_camera(struct arcade_camera *state) {
     state->draw_y += (int32_t)(arcade_random() * amplitude);
 }
 
-int64_t game_camera_property(enum arcade_camera_property property) {
-    struct arcade_camera *state = current_camera();
-    if (property == ARCADE_CAMERA_DRAW_LEFT) return state->draw_x;
-    if (property == ARCADE_CAMERA_DRAW_TOP) return state->draw_y;
-    if (state->follow >= 0) {
-        const struct arcade_sprite *followed = &sprites[state->follow];
-        if (followed->x_fp != state->followed_x || followed->y_fp != state->followed_y) update_camera(state);
-    }
+int64_t game_camera_stored_property(enum arcade_camera_property property) {
+    const struct arcade_camera *state = current_camera();
     switch (property) {
     case ARCADE_CAMERA_X: return state->x + WIDTH / 2;
     case ARCADE_CAMERA_Y: return state->y + HEIGHT / 2;
@@ -654,8 +648,19 @@ int64_t game_camera_property(enum arcade_camera_property property) {
     case ARCADE_CAMERA_RIGHT: return state->x + WIDTH;
     case ARCADE_CAMERA_TOP: return state->y;
     case ARCADE_CAMERA_BOTTOM: return state->y + HEIGHT;
-    default: return 0;
+    case ARCADE_CAMERA_DRAW_LEFT: return state->draw_x;
+    case ARCADE_CAMERA_DRAW_TOP: return state->draw_y;
     }
+    return 0;
+}
+
+int64_t game_camera_property(enum arcade_camera_property property) {
+    struct arcade_camera *state = current_camera();
+    if (property != ARCADE_CAMERA_DRAW_LEFT && property != ARCADE_CAMERA_DRAW_TOP && state->follow >= 0) {
+        const struct arcade_sprite *followed = &sprites[state->follow];
+        if (followed->x_fp != state->followed_x || followed->y_fp != state->followed_y) update_camera(state);
+    }
+    return game_camera_stored_property(property);
 }
 
 void game_camera_shake(int32_t amplitude, int32_t duration) {

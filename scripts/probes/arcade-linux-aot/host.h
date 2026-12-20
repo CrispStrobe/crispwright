@@ -159,6 +159,7 @@ enum arcade_camera_property {
     ARCADE_CAMERA_BOTTOM, ARCADE_CAMERA_DRAW_LEFT, ARCADE_CAMERA_DRAW_TOP
 };
 int64_t game_camera_property(enum arcade_camera_property property);
+int64_t game_camera_stored_property(enum arcade_camera_property property);
 void game_set_lifespan(unsigned slot, int32_t remaining);
 void game_parallax(int width, int height, const unsigned char *pixels, int32_t distance,
     enum arcade_alignment alignment);
