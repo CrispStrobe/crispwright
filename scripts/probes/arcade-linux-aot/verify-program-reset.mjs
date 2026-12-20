@@ -73,6 +73,7 @@ const archive = join(output, 'reset.tar.gz');
 await packageArcadeProbe({input: packagedSource, output: archive});
 const extracted = join(output, 'relocated app');
 await mkdir(extracted);
+// gate-shapes-allow: the host tar unpacks the shipped archive, as a player would; that is what this qualifies.
 execFileSync('tar', ['-xzf', archive, '-C', extracted]);
 await rm(sourceDir, {recursive: true});
 await verify('packaged', join(extracted, 'arcade-app', 'arcade-probe'));

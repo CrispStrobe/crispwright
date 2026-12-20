@@ -7,6 +7,7 @@ and `LANES.md`.
 
 ## 2026-12-20
 
+- Main reds, round 4 (#2921): the circuit stop contract allows #2894's Stage machine-bus hold; the About gate expects CrispWright; the toolbar gates' overflow fixed in cw-circuit-ui#277 (pinned by #2927); the AOT reset probe's host `tar` marked as intended for gate-shapes; the micro:bit gate names what the editor holds when it fails.
 - Device menu arguments keep their dropdown: since #2883 sb3-creator writes a declared part name (`lcd`, a radio, a sensor) into a reporter-accepting device menu as a text primitive. `normalizeMenuArgs` in `lib/extension-menu-args.js`, which every compiled and loaded project passes through, now turns that primitive into the `devices_menu_<menu>` shadow with the same value; `test/extension-menu-args.test.mjs` 11/11 with the corpus unchanged (branch `fix/main-red-4`).
 
 ## 2026-12-19
