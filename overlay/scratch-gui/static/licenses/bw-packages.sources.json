@@ -14,13 +14,13 @@
     },
     {
       "name": "bw-circuit-ui",
-      "commit": "cc42460f91f7746a59d076bb070ce2497f5bcebc",
+      "commit": "15652461190598064faa9ca8d8e5647d2b02769f",
       "license": "MPL-2.0",
       "licenseFile": "bw-circuit-ui.MPL-2.0.txt",
       "licenseSha256": "3f3d9e0024b1921b067d6f7f88deb4a60cbe7a78e76c64e3f1d7fc3b779b9d04",
-      "sourceTree": "https://github.com/CrispStrobe/cw-circuit-ui/tree/cc42460f91f7746a59d076bb070ce2497f5bcebc",
-      "sourceArchive": "https://github.com/CrispStrobe/cw-circuit-ui/archive/cc42460f91f7746a59d076bb070ce2497f5bcebc.tar.gz",
-      "upstreamLicense": "https://github.com/CrispStrobe/cw-circuit-ui/blob/cc42460f91f7746a59d076bb070ce2497f5bcebc/LICENSE"
+      "sourceTree": "https://github.com/CrispStrobe/cw-circuit-ui/tree/15652461190598064faa9ca8d8e5647d2b02769f",
+      "sourceArchive": "https://github.com/CrispStrobe/cw-circuit-ui/archive/15652461190598064faa9ca8d8e5647d2b02769f.tar.gz",
+      "upstreamLicense": "https://github.com/CrispStrobe/cw-circuit-ui/blob/15652461190598064faa9ca8d8e5647d2b02769f/LICENSE"
     }
   ]
 }
