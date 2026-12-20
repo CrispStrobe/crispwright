@@ -2422,21 +2422,49 @@ passed 279 unit tests and ten Linux package tests.
   Plain `console.log` preserves the native probe's JSON output and sends
   program messages to stderr.
 
+### Linux Arcade startup dialog polls and typed class references
+
+The native smoke audit verified all 1,199 archived inputs. It passed
+453 projects, including Space Rocks as the new pass. All 452 previous
+passes retained their sampled frame hashes. Space Rocks also compiled
+offline in pinned MakeCode. The integrated gates passed 281 unit tests
+and ten Linux package tests.
+
+- Startup fibers waiting on a dialog resume at the condition poll,
+  including polls between scene frames. The focused chained-dialog
+  fixture matches 36 pinned MakeCode frames. The original Hero Run
+  archive matches 33 frames through all three introduction dialogs and
+  the first movement input. At 670 ms it has matching sprite positions
+  and a difference of 19 pixels near the right edge.
+- Sprite `for…of` loops accept named sprites in inline arrays, including
+  duplicates and parenthesized arrays. The replay verifies element order,
+  single evaluation of an existing typed list producer, and a sprite
+  destroyed during iteration. The unchanged Space Rocks project passes
+  native smoke and pinned MakeCode compilation.
+- Authored class arrays support value-returning `removeAt`, `insertAt`
+  and `unshift`. Nullable class results retain identity. A procedure can
+  take a class parameter whose name shadows its namespace, and omitted
+  numeric arguments can use signed literal defaults. Circle reaches
+  division in its constructor at `main.ts:41`.
+- Coordinate anchors can store a live Sprite or an inline coordinate
+  point. The replay covers separate instance state, alias reads on a
+  moving Sprite, copied point coordinates and a null Sprite guard.
+  Duckie advances to its uninitialized Buffer field at `main.ts:49`.
+
 ### Next Linux Arcade capabilities
 
 - **Shared project packaging.** Add authored TypeScript and active
   Python project snapshots to the shared app provider. Verify original
   content, regenerated resources, complete payload digests, and
   relocated application behavior with the same standalone package gates.
-- **Hero Run interaction.** Start with `sam47933/jumpy-platformer`
-  from archive `3913228ca76b66f89f0478d7`. Press and release A at
-  frame pairs 8/10, 16/18 and 24/26 with 20 ms frames. At the pinned
-  350 ms sample the native scene has resumed and PXT is still showing
-  a dialog. Compare the intermediate condition polls and captured input
-  state, then verify intro dismissal, first landing, enemy contact and
-  invulnerability timing. Include both held and closely spaced A
-  presses. Keep the missing `fireGoal` tile in the Cubby fork visible
-  as an input asset issue.
+- **Hero Run gameplay.** Use the exact `sam47933/jumpy-platformer`
+  archive `3913228ca76b66f89f0478d7` and replay the intro dismissal
+  sequence at 20 ms frames. Continue with Right held from frame 32.
+  At the 670 ms pinned MakeCode sample, compare the edge flier's
+  image and legacy animation timestamps. Once exact frames agree,
+  qualify the first landing, enemy contact and invulnerability timing.
+  Keep the missing `fireGoal` tile in the Cubby fork visible as an
+  input asset issue.
 - **Versioned package gaps.** Rank the exact dependency and version groups
   in `unsupportedDependencyCounts`. Distinguish unsupported packages from
   unqualified versions of already integrated packages. For each admitted
@@ -2456,11 +2484,12 @@ passed 279 unit tests and ten Linux package tests.
   a live scene. Verify storage, overridden method dispatch and callable
   fields against pinned MakeCode. Re-audit the unchanged Cursor Menu
   archive without broadening the admitted scalar class storage model.
-- **Duckie reference fields and framebuffer reads.** Start at
-  `LightSource.anchor` in the hash-verified Duckie archive. Qualify
-  interface-shaped references with independent instance state and alias
-  behavior. Measure the first lighting-frame difference or next
-  unsupported operation. Preserve Buffer array byte and alias parity.
+- **Duckie Buffer initialization and framebuffer reads.** Start at
+  the uninitialized Buffer field on `main.ts:49` in the hash-verified
+  archive. Track undefined defaults, first writes, distinct instances
+  and reads through aliases. Preserve the coordinate-anchor replay and
+  Buffer array parity. Advance the exact project and record its first
+  lighting-frame difference or next unsupported operation.
 - **Suspending tile contacts during wall replacement motion.** Use a
   fixture in which a wall callback places a replacement on a tile whose
   handler waits. Preserve the original collision and movement state
@@ -2481,19 +2510,15 @@ passed 279 unit tests and ten Linux package tests.
   Keep Python source locations in diagnostics and verify that independent
   calls retain their own locals and result. Re-audit the unchanged project
   after the implementation.
-- **Circle removal results and Bigger Tilemaps classes.** Start at
-  the value-returning `removeAt` on line 178 of the original Circle archive.
-  Compare return identity, nullable values, invalid indices, mutation
-  through aliases and dispatch on the removed value against pinned
-  MakeCode. Re-audit the unchanged Circle library and a runnable client.
-  Exercise independent map states, connections and custom rendering in
-  the original Bigger Tilemaps archive. Bomberman still lacks the
-  resource named in its pinned compiler diagnostic.
-- **Space Rocks sprite iteration.** Start at `main.ts:67` in
-  `JamesPBurke/space-rocks`. Infer a list of live sprite references from the
-  literal and qualify `for…of` iteration order, single evaluation of the
-  iterable, and list contents after a sprite is destroyed. Re-audit the
-  unchanged project and compile each new native pass in pinned MakeCode.
+- **Circle field division and Bigger Tilemaps classes.** Start at
+  `this.centerXY = this.imageWH / 2` on line 41 of the Circle archive.
+  Support numeric division through the lowered class field representation.
+  Compare odd and even operands, aliases, and a fractional result that
+  crosses a pixel-coordinate boundary. Preserve the signed-default and
+  class-array replay, then re-audit the unchanged Circle library and a
+  runnable client. Exercise independent map states, connections and
+  custom rendering in Bigger Tilemaps. Bomberman still lacks the resource
+  named in its pinned compiler diagnostic.
 - **Stateful Darts sprites.** Start with the `Dart` binding on line 83 of
   `meltedelement/darts`. Use the bundled PXT Darts implementation to
   qualify construction, Sprite subtype identity, flight, landing and
