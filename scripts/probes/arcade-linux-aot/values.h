@@ -12,6 +12,12 @@ static inline bool arcade_real_truthy(double value) {
     return value != 0 && !isnan(value);
 }
 
+static inline double arcade_real_pow(double base, double exponent) {
+    // JavaScript returns NaN in these cases where C's pow can return 1.
+    if (isnan(exponent) || (isinf(exponent) && fabs(base) == 1)) return NAN;
+    return pow(base, exponent);
+}
+
 static inline _Noreturn void arcade_invalid_enum_case(const char *source, int line) {
     fprintf(stderr, "%s:%d: Arcade enum result switch received an out-of-range value.\n", source, line);
     exit(EXIT_FAILURE);
