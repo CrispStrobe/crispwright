@@ -4,7 +4,7 @@
   "revisions": {
     "bw-board": "5bda0b575195bc250e1000ca47900bd973788f2c",
     "bw-circuit-ui": "cc42460f91f7746a59d076bb070ce2497f5bcebc",
-    "sb3-creator": "7cd23abc225e3f9baf7fbd6fc7f02ea453b8d99f"
+    "sb3-creator": "5ec0bdcfdb9be0db66f8ae31c618e811ed525bc3"
   },
   "fixtures": [
     {
