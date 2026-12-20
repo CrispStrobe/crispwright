@@ -5,6 +5,7 @@ export const IMAGE_REFERENCE = 'Image';
 export const BUFFER_REFERENCE = 'Buffer';
 export const TILEMAP_DATA = 'tiles.TileMapData';
 export const TILE_LOCATION = 'tile location';
+export const TILE_LOCATION_LIST = 'tiles.Location[]';
 export const LEGACY_TILE_LOCATION = 'color-coded tile location';
 export const LEGACY_TILE_LIST = 'tiles.Tile[]';
 export const SPRITE_REFERENCE = 'sprite reference';
@@ -20,6 +21,7 @@ export const BOOLEAN_PLANES = 'boolean[][]';
 export const BOOLEAN_GENERATIONS = 'boolean[][][]';
 export const BUFFER_LIST = 'Buffer[]';
 export const LIST_ELEMENTS = new Map([
+    [TILE_LOCATION_LIST, {type: TILE_LOCATION, field: 'location', annotation: 'tiles.Location'}],
     [SPRITE_LIST, {type: SPRITE_REFERENCE, field: 'sprite', annotation: 'Sprite'}],
     [LEGACY_TILE_LIST, {type: LEGACY_TILE_LOCATION, field: 'legacy_tile', annotation: 'tiles.Tile', kind: 'LEGACY_TILE'}],
     [IMAGE_LIST, {type: IMAGE_REFERENCE, field: 'image', annotation: 'Image'}],
@@ -120,6 +122,7 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
         if ([BOOLEAN_LIST, BOOLEAN_PLANES, BOOLEAN_GENERATIONS].includes(value.type)) return `(${value.code} != NULL)`;
         if (value.optionalBoolean) return value.code;
         if (value.type === IMAGE_REFERENCE) return `arcade_image_present(${value.code})`;
+        if (value.type === TILE_LOCATION) return `((${value.code}).valid)`;
         if (value.type === LEGACY_TILE_LOCATION) return `((${value.code}).origin != NULL)`;
         if ((allowNumeric || value.numericListItem) && value.type === 'real') return `arcade_real_truthy(${value.code})`;
         if (value.numericListItem || (allowNumeric && value.type === 'number')) return `((${value.code}) != 0)`;

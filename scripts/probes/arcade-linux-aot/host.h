@@ -486,7 +486,10 @@ void game_track_fiber_images(struct arcade_fiber *fiber, const size_t *offsets, 
 void game_track_fiber_sprites(struct arcade_fiber *fiber, const size_t *offsets, size_t count);
 struct arcade_list_item {
     struct arcade_sprite_ref sprite;
-    struct arcade_legacy_tile legacy_tile;
+    union {
+        struct arcade_tile_location location;
+        struct arcade_legacy_tile legacy_tile;
+    };
     const struct arcade_image *image;
     int32_t number;
     double real;
@@ -494,7 +497,7 @@ struct arcade_list_item {
     struct arcade_list *list;
 };
 enum arcade_list_kind { ARCADE_LIST_NUMBER, ARCADE_LIST_SPRITE, ARCADE_LIST_IMAGE, ARCADE_LIST_ROWS, ARCADE_LIST_BYTES,
-    ARCADE_LIST_BOOLEAN, ARCADE_LIST_BOOLEAN_ROWS, ARCADE_LIST_LEGACY_TILE, ARCADE_LIST_TEXT, ARCADE_LIST_REAL };
+    ARCADE_LIST_BOOLEAN, ARCADE_LIST_BOOLEAN_ROWS, ARCADE_LIST_LEGACY_TILE, ARCADE_LIST_TEXT, ARCADE_LIST_REAL, ARCADE_LIST_LOCATION };
 /* Sparse Boolean lists preserve holes separately from a stored false value. */
 enum arcade_boolean_cell { ARCADE_BOOLEAN_MISSING, ARCADE_BOOLEAN_FALSE, ARCADE_BOOLEAN_TRUE };
 /* Numeric lists use int32_t or double. Buffers and Boolean lists use bytes. Other lists use arcade_list_item. */
@@ -517,6 +520,7 @@ bool game_has_sprite_kind(struct arcade_scene_kind_index index, int32_t kind);
 struct arcade_list *game_snapshot_sprite_kind(struct arcade_scene_kind_index index, int32_t kind,
                                               const char *source, int line);
 struct arcade_list *game_sprites_of_kind(int32_t kind, const char *source, int line);
+struct arcade_list *game_tiles_of_type(const struct arcade_image *image, const char *source, int line);
 struct arcade_list *game_legacy_tiles_of_type(int32_t color, const char *source, int line);
 int32_t game_list_length(const struct arcade_list *list);
 int32_t game_list_number_index_of(const struct arcade_list *list, int32_t number, int32_t from,
@@ -533,7 +537,7 @@ void game_list_set(struct arcade_list *list, int32_t index, struct arcade_list_i
 void game_list_push(struct arcade_list *list, struct arcade_list_item value, const char *source, int line);
 void game_list_insert_at(struct arcade_list *list, int32_t index, struct arcade_list_item value,
     const char *source, int line);
-void game_list_remove_at(struct arcade_list *list, int32_t index, const char *source, int line);
+struct arcade_list_item game_list_remove_at(struct arcade_list *list, int32_t index, const char *source, int line);
 struct arcade_list_item game_list_shift(struct arcade_list *list, bool allow_empty, const char *source, int line);
 struct arcade_text_value game_list_text_at(const struct arcade_list *list, int32_t index,
         const char *source, int line);

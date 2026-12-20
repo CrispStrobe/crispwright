@@ -2,7 +2,7 @@
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
-import {arcadeValues, BACKGROUND_WORKER, BOOLEAN_LIST, BUFFER_LIST, BUFFER_REFERENCE, IMAGE_LIST, IMAGE_REFERENCE, OPTIONAL_BOOLEAN, LIST_ELEMENTS, NUMBER_LIST, REAL_LIST, SCENE_KIND_INDEX, SPRITE_LIST, SPRITE_REFERENCE, TEXT_LIST, LEGACY_TILE_LIST, LEGACY_TILE_LOCATION, TILE_LOCATION, TILEMAP_DATA} from './lower-values.mjs';
+import {arcadeValues, BACKGROUND_WORKER, BOOLEAN_LIST, BUFFER_LIST, BUFFER_REFERENCE, IMAGE_LIST, IMAGE_REFERENCE, OPTIONAL_BOOLEAN, LIST_ELEMENTS, NUMBER_LIST, REAL_LIST, SCENE_KIND_INDEX, SPRITE_LIST, SPRITE_REFERENCE, TEXT_LIST, LEGACY_TILE_LIST, LEGACY_TILE_LOCATION, TILE_LOCATION, TILE_LOCATION_LIST, TILEMAP_DATA} from './lower-values.mjs';
 import {arcadeMusic} from './lower-music.mjs';
 import {decodePackedArcadeImage} from '../../../overlay/scratch-gui/src/lib/bw-makecode/arcade-assets.js';
 import {DARTS_MATH, MOTION_MATH, RANDOM_RANGE_MATH, SPRITE_UTIL_MATH, motionValueDeclarations} from './lower-motion-values.mjs';
@@ -791,6 +791,7 @@ game_continue_after_tile_move(${resume});`));
             if (BUFFER_CONSTRUCTORS.has(api)) return BUFFER_REFERENCE;
             if (api === 'sprites.allOfKind' || (usesSpriteUtil && api === 'spriteutils.getSpritesWithin') ||
                 indexedSpriteSetCall(operation)) return SPRITE_LIST;
+            if (api === 'tiles.getTilesByType') return TILE_LOCATION_LIST;
             if (api === 'scene.getTilesByType' && usesColorCodedTilemap && !functions.has(api)) return LEGACY_TILE_LIST;
             const member = operation.expression;
             if (ts.isPropertyAccessExpression(member) && member.name.text === 'blit') return 'boolean';
@@ -1292,6 +1293,11 @@ game_continue_after_tile_move(${resume});`));
             `game_has_sprite_kind(${scene}, ${kind})`);
     }
 
+    function isTileSelection (node, scope) {
+        return ts.isCallExpression(node) && name(node.expression) === 'tiles.getTilesByType' &&
+            !scope.has('tiles') && !functions.has('tiles.getTilesByType');
+    }
+
     function isLegacyTileSelection (node, scope) {
         return usesColorCodedTilemap && ts.isCallExpression(node) &&
             name(node.expression) === 'scene.getTilesByType' && !scope.has('scene') &&
@@ -1316,6 +1322,11 @@ game_continue_after_tile_move(${resume});`));
             const [color] = call(node, 1);
             return {type: LEGACY_TILE_LIST,
                 code: `game_legacy_tiles_of_type(${integerExpression(color, scope)}, __FILE__, __LINE__)`};
+        }
+        if (isTileSelection(node, scope)) {
+            const [image] = call(node, 1);
+            return {type: TILE_LOCATION_LIST,
+                code: `game_tiles_of_type(${imageReference(image, 32, scope)}, __FILE__, __LINE__)`};
         }
         const row = listItem(node, scope, null, true);
         if (row) return row;
@@ -1374,9 +1385,14 @@ game_continue_after_tile_move(${resume});`));
             if (list) return {node, list, target: node.expression, index: node.argumentExpression};
         }
         if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) &&
-            ['shift', '_pickRandom'].includes(node.expression.name.text) && !node.expression.questionDotToken) {
+            ['shift', '_pickRandom', 'removeAt'].includes(node.expression.name.text) && !node.expression.questionDotToken) {
             const target = node.expression.expression;
             const list = listExpression(target, scope);
+            if (node.expression.name.text === 'removeAt') {
+                if (list?.type !== TILE_LOCATION_LIST) return null;
+                const [index] = call(node, 1);
+                return {node, list, target, index, remove: true};
+            }
             if (list) return {node, list, target, random: node.expression.name.text === '_pickRandom'};
         }
         return null;
@@ -1390,12 +1406,14 @@ game_continue_after_tile_move(${resume});`));
         if (wantList ? !LIST_ELEMENTS.has(type) : expectedType && type !== expectedType) return null;
         if (!index) {
             call(source.node, 0);
-            const effect = source.random ? listPickRandom(list) : listShift(list, false);
+            const effect = source.random ? listPickRandom(list) : listShift(list, list.type === TILE_LOCATION_LIST);
             const code = list.type === TEXT_LIST ? effect : effect + '.' + field;
             return kind === 'BOOLEAN' ? {type, code: `(${code} == ARCADE_BOOLEAN_TRUE)`, booleanCell: code} : {type, code};
         }
         const code = sequence([target, index], [list, {type: 'number', code: integerExpression(index, scope)}],
-            ([receiver, offset]) => readListItem(list.type, receiver, offset, field));
+            ([receiver, offset]) => source.remove ?
+                `game_list_remove_at(${receiver}, ${offset}, __FILE__, __LINE__).${field}` :
+                readListItem(list.type, receiver, offset, field));
         if (kind === 'BOOLEAN') return {type, code: `(${code} == ARCADE_BOOLEAN_TRUE)`, booleanCell: code};
         return {type, code, numericListItem: type === 'number' || type === 'real', booleanRow: kind === 'BOOLEAN_ROWS'};
     }
@@ -1655,7 +1673,7 @@ game_continue_after_tile_move(${resume});`));
                 return `game_list_insert_at(${target}, ${offset}, ${packListValue(element.field, value)}, __FILE__, __LINE__)`;
             }) + ';';
         }
-        if (method.name.text === 'removeAt' && (list.type === NUMBER_LIST || list.type === REAL_LIST)) {
+        if (method.name.text === 'removeAt' && [NUMBER_LIST, REAL_LIST, TILE_LOCATION_LIST].includes(list.type)) {
             const [index] = call(form, 1);
             return sequence([method.expression, index], [list, {type: 'number', code: integerExpression(index, scope)}],
                 args => `game_list_remove_at(${args.join(', ')}, __FILE__, __LINE__)`) + ';';
@@ -1728,6 +1746,7 @@ game_continue_after_tile_move(${resume});`));
     const isLocation = (form, scope) => {
         if (ts.isParenthesizedExpression(form)) return isLocation(form.expression, scope);
         if (ts.isIdentifier(form)) return form.text === contact?.name || scope.get(form.text)?.type === TILE_LOCATION;
+        if (listItemSource(form, scope)?.list.type === TILE_LOCATION_LIST) return true;
         if (!ts.isCallExpression(form)) return false;
         return ['tiles.getTileLocation', 'tiles.getRandomTileByType'].includes(name(form.expression)) ||
             (ts.isPropertyAccessExpression(form.expression) && ['tilemapLocation', 'getNeighboringLocation'].includes(form.expression.name.text));
@@ -2054,8 +2073,7 @@ game_continue_after_tile_move(${resume});`));
             return LIST_ELEMENTS.has(expectedType) ? listLiteral(form, scope, expectedType) : listExpression(form, scope);
         }
         if (ts.isElementAccessExpression(form) && !form.questionDotToken &&
-            ts.isCallExpression(form.expression) && !scope.has('tiles') && !functions.has('tiles.getTilesByType') &&
-            name(form.expression.expression) === 'tiles.getTilesByType') {
+            isTileSelection(form.expression, scope) && ts.isNumericLiteral(form.argumentExpression)) {
             const [image] = call(form.expression, 1);
             // The producer snapshots the tilemap before evaluating its index.
             // Admit literal indices without a second retained collection representation.
@@ -4892,7 +4910,8 @@ game_continue_after_tile_move(${resume});`));
             const spriteLiteral = ts.isArrayLiteralExpression(iterable) && iterable.elements.length &&
                 iterable.elements.every(item => spriteIdentity(item, scope));
             const list = spriteLiteral ? listLiteral(iterable, scope, SPRITE_LIST) :
-                isLegacyTileSelection(statement.expression, scope) ? null : listExpression(statement.expression, scope);
+                isLegacyTileSelection(iterable, scope) || isTileSelection(iterable, scope) ?
+                    null : listExpression(statement.expression, scope);
             return list ? listForOf(statement, list, scope, callback, fiber, region) :
                 tileForOf(statement, scope, callback, fiber, region);
         }
@@ -4955,11 +4974,11 @@ ${located(statement.expression, `while (${test});`)}`);
     }
 
     function tileForOf (statement, scope, callback, fiber, region) {
-        const {initializer, expression: source, statement: block} = statement;
-        const api = ts.isCallExpression(source) && name(source.expression);
+        const {initializer, statement: block} = statement;
+        const source = unwrapHandler(statement.expression);
         const legacy = isLegacyTileSelection(source, scope);
         if (statement.awaitModifier || !ts.isVariableDeclarationList(initializer) ||
-            (!legacy && api !== 'tiles.getTilesByType')) {
+            (!legacy && !isTileSelection(source, scope))) {
             refuse(statement, 'Use for…of with tiles.getTilesByType and a declared location.');
         }
         const [tile] = call(source, 1);

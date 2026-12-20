@@ -224,6 +224,16 @@ struct arcade_list *game_snapshot_sprite_kind(struct arcade_scene_kind_index ind
     return snapshot_kind_set(&sprite_kinds[index.depth], kind, source, line);
 }
 
+struct arcade_list *game_tiles_of_type(const struct arcade_image *image, const char *source, int line) {
+    struct arcade_tile_selection selection;
+    game_select_tiles(&selection, image);
+    struct arcade_list *list = game_create_list(ARCADE_LIST_LOCATION, 0, NULL, source, line);
+    for (struct arcade_tile_location tile; (tile = game_next_selected_tile(&selection)).valid;) {
+        game_list_push(list, (struct arcade_list_item){.location = tile}, source, line);
+    }
+    return list;
+}
+
 struct arcade_list *game_legacy_tiles_of_type(int32_t color, const char *source, int line) {
     struct arcade_tile_selection selection;
     game_select_legacy_tiles(&selection, color, source, line);
@@ -280,7 +290,8 @@ static bool sparse_list(const struct arcade_list *list) {
 }
 
 struct arcade_list_item game_list_get(const struct arcade_list *list, int32_t index, const char *source, int line) {
-    if (sparse_list(list) && (index < 0 || (size_t)index >= list->length)) return (struct arcade_list_item){0};
+    if ((sparse_list(list) || (list && list->kind == ARCADE_LIST_LOCATION)) &&
+            (index < 0 || (size_t)index >= list->length)) return (struct arcade_list_item){0};
     require_list_index(list, index, source, line);
     return load_list_item(list, (size_t)index);
 }
@@ -365,10 +376,12 @@ static void erase_list_item(struct arcade_list *list, size_t index) {
     memmove(item, item + width, (list->length - index) * width);
 }
 
-void game_list_remove_at(struct arcade_list *list, int32_t index, const char *source, int line) {
+struct arcade_list_item game_list_remove_at(struct arcade_list *list, int32_t index, const char *source, int line) {
     if (!list) require_list_index(list, index, source, line);
-    if (index < 0 || (size_t)index >= list->length) return;
+    if (index < 0 || (size_t)index >= list->length) return (struct arcade_list_item){0};
+    const struct arcade_list_item item = load_list_item(list, (size_t)index);
     erase_list_item(list, (size_t)index);
+    return item;
 }
 
 struct arcade_list_item game_list_shift(struct arcade_list *list, bool allow_empty, const char *source, int line) {
