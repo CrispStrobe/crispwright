@@ -1208,6 +1208,11 @@ game_continue_after_tile_move(${resume});`));
         if (slot === undefined) refuse(node, message);
         return slot;
     };
+    function nullableSpriteSlot (argument, message, scope) {
+        const sprite = unwrapHandler(argument);
+        const pending = ts.isIdentifier(sprite) && !scope.has(sprite.text) && pendingSprites.has(sprite.text);
+        return pending || sprite.kind === ts.SyntaxKind.NullKeyword ? -1 : namedSprite(sprite, message, true, scope);
+    }
     const createSprite = (initializer, actor, scope) => {
         if (!isSpriteInitializer(initializer)) refuse(initializer, 'Expected an Arcade sprite or projectile initializer.');
         const api = name(initializer.expression);
@@ -3561,8 +3566,7 @@ game_continue_after_tile_move(${resume});`));
                 refuse(form, 'Expected a sprite and optional horizontal and vertical speeds.');
             }
             const [sprite, x, y] = call(form, form.arguments.length);
-            const slot = sprite.kind === ts.SyntaxKind.NullKeyword ? -1 :
-                namedSprite(sprite, 'Expected a named Arcade sprite for controller movement.', true, scope);
+            const slot = nullableSpriteSlot(sprite, 'Expected a named Arcade sprite for controller movement.', scope);
             const player = Number(controllerMove[1] || 1);
             const prefix = player === 1 ? 'game_control_sprite(' : `game_control_player_sprite(${player}, `;
             return orderedIntegers([x, y], scope, args => `${prefix}${slot}, ${args.join(', ')})`, [100, 100]) + ';';
@@ -3644,10 +3648,7 @@ game_continue_after_tile_move(${resume});`));
         }
         if (api === 'scene.cameraFollowSprite') {
             const [argument] = call(form, 1);
-            const sprite = unwrapHandler(argument);
-            const pending = ts.isIdentifier(sprite) && !scope.has(sprite.text) && pendingSprites.has(sprite.text);
-            const slot = pending || sprite.kind === ts.SyntaxKind.NullKeyword ? -1 :
-                namedSprite(sprite, 'Expected a named Arcade sprite or null for camera follow.', true, scope);
+            const slot = nullableSpriteSlot(argument, 'Expected a named Arcade sprite or null for camera follow.', scope);
             return `game_camera_follow(${slot});`;
         }
         if (api === 'scene.addBackgroundLayer') refuse(form, 'Register parallax background layers at startup.');
