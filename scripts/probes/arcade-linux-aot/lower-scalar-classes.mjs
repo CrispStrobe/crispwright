@@ -297,10 +297,17 @@ export function lowerScalarClasses (ts, input, refuse) {
     };
     const equals = new Set([ts.SyntaxKind.EqualsEqualsToken, ts.SyntaxKind.EqualsEqualsEqualsToken,
         ts.SyntaxKind.ExclamationEqualsToken, ts.SyntaxKind.ExclamationEqualsEqualsToken]);
+    // Pinned PXT binds this from the enclosing class in an array callback.
+    function classArrayCallback (node) {
+        const call = node.parent;
+        if (!ts.isFunctionExpression(node) || !ts.isCallExpression(call) || call.arguments[0] !== node ||
+                !ts.isPropertyAccessExpression(call.expression) || call.expression.name.text !== 'forEach') return false;
+        return Boolean(classArrayValue(call.expression.expression));
+    }
     const ownerOf = node => {
         for (let parent = node.parent; parent; parent = parent.parent) {
             if (owners.has(parent)) return owners.get(parent);
-            if (ts.isFunctionLike(parent) && !ts.isArrowFunction(parent)) return null;
+            if (ts.isFunctionLike(parent) && !ts.isArrowFunction(parent) && !classArrayCallback(parent)) return null;
         }
         return null;
     };
@@ -480,7 +487,7 @@ export function lowerScalarClasses (ts, input, refuse) {
         if (ts.isPropertyAccessExpression(parent) && parent.expression === node && !parent.questionDotToken) {
             return parent.name.text === 'length' ||
                 (ts.isCallExpression(parent.parent) && parent.parent.expression === parent &&
-                    ['push', 'indexOf', 'reverse', 'shift', 'removeAt', 'unshift', 'insertAt'].includes(parent.name.text));
+                    ['push', 'indexOf', 'reverse', 'shift', 'removeAt', 'unshift', 'insertAt', 'forEach'].includes(parent.name.text));
         }
         return false;
     };
@@ -819,6 +826,11 @@ export function lowerScalarClasses (ts, input, refuse) {
                     isNull(right) ? emit(nullSlot) : render(right)]);
             }
         }
+        if (ts.isExpressionStatement(node) && ts.isCallExpression(node.expression) &&
+                ts.isPropertyAccessExpression(node.expression.expression) &&
+                node.expression.expression.name.text === 'forEach' && classArrayValue(node.expression.expression.expression)) {
+            return render(node.expression);
+        }
         if (ts.isExpressionStatement(node) && ts.isBinaryExpression(node.expression)) {
             const {operatorToken, right} = node.expression;
             let left = node.expression.left;
@@ -903,6 +915,34 @@ export function lowerScalarClasses (ts, input, refuse) {
             const arrayType = classArrayValue(receiver);
             if (arrayType) {
                 const operation = node.expression.name.text;
+                if (operation === 'forEach') {
+                    const [callback] = node.arguments;
+                    if (!callback || !(ts.isArrowFunction(callback) || ts.isFunctionExpression(callback)) || callback.modifiers?.length ||
+                            callback.asteriskToken || callback.name || callback.typeParameters?.length || !ts.isBlock(callback.body) ||
+                            node.questionDotToken || node.expression.questionDotToken || node.arguments.length !== 1 ||
+                            !ts.isExpressionStatement(node.parent) || callback.parameters.length < 1 || callback.parameters.length > 2 ||
+                            callback.parameters.some((parameter, index) => !plainName(parameter.name) || parameter.dotDotDotToken ||
+                                parameter.questionToken || parameter.initializer || parameter.modifiers?.length ||
+                                (index ? parameter.type && fieldType(parameter.type) !== 'number' : classType(parameter.type) !== arrayType))) {
+                        refuse(node, 'Use a standalone synchronous class-array forEach callback with an explicitly typed class element and optional numeric index.');
+                    }
+                    const validateBody = part => {
+                        if (ts.isReturnStatement(part) || ts.isBreakOrContinueStatement(part) || ts.isFunctionLike(part)) {
+                            refuse(part, 'Use a class-array callback block without nested functions, break, continue, or return.');
+                        }
+                        ts.forEachChild(part, validateBody);
+                    };
+                    validateBody(callback.body);
+                    const source = prefix + 'EachSource' + origin;
+                    const count = prefix + 'EachLength' + origin;
+                    const index = prefix + 'EachIndex' + origin;
+                    const [item, iteration] = callback.parameters;
+                    return join([emit('{ const ' + source + ' = '), render(receiver), emit('; const ' + count + ' = ' +
+                        source + '.length; for (let ' + index + ' = 0; ' + index + ' < ' + count + '; ' + index +
+                        '++) { let ' + item.name.text + ': number = ' + source + '[' + index + ']; '),
+                        ...(iteration ? [emit('let ' + iteration.name.text + ': number = ' + index + '; ')] : []),
+                        render(callback.body), emit(' } }')]);
+                }
                 const arity = operation === 'insertAt' ? 2 :
                     ['push', 'indexOf', 'removeAt', 'unshift'].includes(operation) ? 1 : 0;
                 if (!['push', 'indexOf', 'reverse', 'shift', 'removeAt', 'unshift', 'insertAt'].includes(operation) ||
@@ -1022,7 +1062,7 @@ export function lowerScalarClasses (ts, input, refuse) {
         if (node.kind === ts.SyntaxKind.ThisKeyword) {
             const owner = ownerOf(node);
             let method = node.parent;
-            while (method && (!ts.isFunctionLike(method) || ts.isArrowFunction(method))) method = method.parent;
+            while (method && (!ts.isFunctionLike(method) || ts.isArrowFunction(method) || classArrayCallback(method))) method = method.parent;
             if (!owner || isStatic(method) || !validUse(node, owner)) {
                 refuse(node, 'Use this only to access a member of its Arcade scalar class.');
             }
