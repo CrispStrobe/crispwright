@@ -925,13 +925,12 @@ ELF memory in this bench. For the default MC6809 trainer, supply a 4 KB
 image for $F000–$FFFF with the reset vector at $FFFE–$FFFF. The
 trainer's ACIA serial console is available while it runs.
 
-CLI tests boot each binary through the Code runner and single-step to a
-known register value. The next Circuit Editor task is to open saved
-circuits that expose the ELF LOAD/EF/Q controls, the 8085 ALE and
-interrupt signals, and the MC6809 ACIA. Done when each saved example
-opens directly in Circuit, runs its bundled program, and shows its
-observable output. The corresponding disconnected input must change the
-result in each example's integration test.
+Machine Manager also boots configured ROM slots with their declared memory
+map and clock. The headless equivalent is
+`node scripts/machine-manager.mjs run-rom program.bin --machine i8085`.
+Use `cdp1802` or `m6809` for the other processor types. The CLI reports
+registers, cycles, and serial output where the machine supplies it.
+Tests boot the same three cores through Code and Machine Manager.
 
 ### Saved classic trainer circuits
 
@@ -987,3 +986,19 @@ latch output-enable connection. The MC6809 PIA now samples its attached
 pin before returning the first read. The extracted maps and the saved
 trainer simulations have separate test coverage. Launching a bare-chip
 extraction with the Circuit media loader remains a follow-up.
+
+### ENG intake verification
+
+The intake merges Crispwright #2908 and #2911–#2913. The four imported
+lesson files passed 27 observable simulator checks covering the 8088
+control and sampling cards, the Apple-1-style PIA, and the RC2014 bus.
+This also exercises the newer engine and Circuit UI pair on the lessons
+already in main. The focused app suite passed 44 checks, including the
+wired 8085 SRAM lesson, both classic CPU ROM entry points, and the
+breadboard fixture manifest. The engine suite passed 99 checks. The
+Circuit UI suite passed 21 checks and skipped its optional cw-parts
+checkout comparison.
+
+Release requires upstream CI evidence for the exact engine pin. The
+full pin-history audit requires a checkout with the historical receipts
+and pin commits. This run used a shallow checkout and headless simulation.
