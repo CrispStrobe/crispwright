@@ -146,6 +146,8 @@ export async function runMachineConfig(config, opts = {}) {
         // stays in the Debug instrument).
         widgets: Array.isArray(activated.widgets) ? activated.widgets : []
     };
+    const classicCpuMachine = ['i8085', 'cdp1802', 'm6809'].includes(activated.targetKind);
+    if (classicCpuMachine && activated.machineConfig) detail.machineConfig = activated.machineConfig;
     if (launchControl) detail.launchControl = launchControl;
     if (opts.codeRoute) detail.codeRoute = opts.codeRoute;
     // A Z80 ROM built by Code's hosted SDCC, or an ACK CP/M or DOS program
@@ -226,13 +228,13 @@ export async function runMachineConfig(config, opts = {}) {
     // browser machine routes below, wait for the panel's actual attach result so a
     // failed ROM/media load remains visible in Machine Manager. Injected
     // dispatchers keep the old synchronous contract unless a test opts in.
-    const serialMachine = ['z80', 'rp2040js', 'eater6502', 'riscv32'].includes(activated.targetKind);
+    const serialMachine = ['z80', 'rp2040js', 'eater6502', 'riscv32', 'm6809'].includes(activated.targetKind);
     if (serialMachine) detail.machineView = activated.videoWidget || opts.controllerConsole ? 'controller' : 'debugger';
     const xv6 = activated.machinePreset === 'xv6-4m';
     if (xv6 || (activated.targetKind === 'i80386' && activated.videoWidget && opts.controllerConsole)) {
         detail.machineView = 'controller';
     }
-    const awaitBoot = (activated.machinePreset === 'freedos-vga' || xv6 || serialMachine ||
+    const awaitBoot = (classicCpuMachine || activated.machinePreset === 'freedos-vga' || xv6 || serialMachine ||
         (activated.targetKind === 'i80386' && ['dos-service', 'dos-boot'].includes(activated.machinePreset)) ||
         (activated.targetKind === 'i80386' && ['bios', 'floppy', 'hdd'].includes(bm.slot)) ||
         (activated.targetKind === 'i8086' && ['rom', 'com', 'exe', 'floppy', 'disk'].includes(bm.slot))) &&
