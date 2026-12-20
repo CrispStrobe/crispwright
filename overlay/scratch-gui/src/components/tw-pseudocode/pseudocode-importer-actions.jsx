@@ -7295,7 +7295,8 @@ ${document.code}` : document.code;
                     ]);
                     if (!isCurrent()) return;
                     const {crispLibCircuitBench: bench, crispLibCircuitRepeat: repeat} = example;
-                    data = reseatCrispLibCircuit(data, bench, exampleMachine);
+                    data = reseatCrispLibCircuit(data, bench, exampleMachine,
+                        {nativeFirmware: example.language === 'pseudocode'});
                     if (!example.crispLibCircuitCustom) {
                         const source = example.language === 'basic' ?
                             crispBasicBenchSource(bench, false, repeat, exampleMachine) :

@@ -77,7 +77,7 @@ export function crispLibExampleGallery (examples, editable) {
         const variants = Object.entries(languages).flatMap(([language, label]) => {
             const native = nativeDevices.filter(device => byDevice.get(device).has(language));
             const code = codeByLanguage.get(language);
-            const available = [...new Set([...(code ? codeCard.targets : []), ...native])];
+            const available = [...new Set([...(code ? (code.availableDevices || codeCard.targets) : []), ...native])];
             if (!available.length) return [];
             return [{
                 ...(code || {id: language, label}),

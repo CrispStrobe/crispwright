@@ -42,13 +42,14 @@ async function compile (code, target, format, language, options) {
         return result;
     }
     await writeFile(source, linked);
-    if (target === 'stm32f030') {
+    if (target === 'stm32f030' || target === 'stm32g030') {
         const compiler = process.env.STC_COMPILER_DIR;
         assert.ok(compiler, 'Set STC_COMPILER_DIR to an stc-compiler checkout for the STM32 startup and linker.');
         const binary = join(dir, 'radio.bin');
         const gcc = process.env.ARM_GCC || 'arm-none-eabi-gcc';
-        execFileSync(gcc, ['-mcpu=cortex-m0', '-mthumb', '-std=c99', '-Os', '-ffreestanding', '-nostdlib',
-            '-ffunction-sections', '-DBW_VECTOR_COUNT=48', '-T', join(compiler, 'stm32f030-flash.ld'),
+        const cpu = target === 'stm32g030' ? 'cortex-m0plus' : 'cortex-m0';
+        execFileSync(gcc, ['-mcpu=' + cpu, '-mthumb', '-std=c99', '-Os', '-ffreestanding', '-nostdlib',
+            '-ffunction-sections', '-DBW_VECTOR_COUNT=48', '-T', join(compiler, target + '-flash.ld'),
             '-Wl,--entry=Reset_Handler', source, join(compiler, 'stm32-startup.S'), '-lgcc', '-o', elf], {stdio: 'inherit'});
         execFileSync(gcc.replace(/gcc$/, 'objcopy'), ['-O', 'binary', elf, binary]);
         return {base64: (await readFile(binary)).toString('base64')};
@@ -62,9 +63,9 @@ async function compile (code, target, format, language, options) {
 try {
     const selected = process.env.NRF24_DEVICE;
     const devices = nrf24NativeDevices.filter(device => selected ? selected === device :
-        hosted || device !== 'stm32f030' || process.env.STC_COMPILER_DIR);
+        hosted || !device.startsWith('stm32') || process.env.STC_COMPILER_DIR);
     if (!selected && !hosted && !process.env.STC_COMPILER_DIR) {
-        console.log('Set STC_COMPILER_DIR to include the STM32F030 local build.');
+        console.log('Set STC_COMPILER_DIR to include the STM32 local builds.');
     }
     assert.ok(devices.length, 'Unknown NRF24_DEVICE');
     for (const device of devices) {
@@ -72,11 +73,12 @@ try {
         creator.parse(nrf24BenchPseudocode(device));
         assert.deepEqual(creator.warnings, []);
         const code = creator.generateC();
-        await assert.rejects(linkNrf24CircuitC(code, 'stm32g030', {baseURL, fetchAsset}), /nRF24 native C supports/);
+        await assert.rejects(linkNrf24CircuitC(code, 'stm32f103', {baseURL, fetchAsset}), /nRF24 native C supports/);
         await assert.rejects(linkNrf24CircuitC(code, 'atmega328p', {baseURL,
             fetchAsset: async () => Response.json({...sdk, common: {}})}), /missing the nRF24 source files/);
-        const fixture = reseatCrispLibCircuit(structuredClone(bench), 'nrf24', device);
-        assert.equal(fixture.parts.find(({id}) => id === 'uno').kind, nrf24CircuitKind(device));
+        const fixture = reseatCrispLibCircuit(structuredClone(bench), 'nrf24', device, {nativeFirmware: true});
+        const controller = fixture.parts.find(({id}) => id === 'uno');
+        assert.equal(controller.kind === 'mcu' ? controller.params.device : controller.kind, nrf24CircuitKind(device));
         let replay;
         if (device === 'pico' && !hosted) {
             const linked = await linkNrf24CircuitC(code, 'rp2040', {baseURL, fetchAsset});
@@ -85,7 +87,7 @@ try {
         } else {
             const built = await requestNrf24CircuitBuild({source: code, device, compile});
             if (device === 'pico') replay = picoSramWiredReplayFactory(built.firmware.bytes);
-            else if (device === 'stm32f030') replay = stm32WiredReplayFactory(device, built.firmware.bytes);
+            else if (device.startsWith('stm32')) replay = stm32WiredReplayFactory(device, built.firmware.bytes);
             else replay = avrWiredReplayFactory(built.firmware.text, built.target);
         }
         const options = {

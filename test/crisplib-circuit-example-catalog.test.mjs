@@ -58,7 +58,12 @@ test('new CrispLib peripherals include five editable programs and matching schem
         assert.equal(card.variants.filter(variant => variant.codeExample.language !== 'pseudocode').length, 5);
         if (device === 'nrf24') {
             const native = card.variants.find(variant => variant.codeExample.language === 'pseudocode');
-            assert.deepEqual(native.availableDevices, ['arduino-uno', 'arduino-nano', 'arduino-mega', 'pico', 'stm32f030']);
+            assert.deepEqual(native.availableDevices,
+                ['arduino-uno', 'arduino-nano', 'arduino-mega', 'pico', 'stm32f030', 'stm32g030', 'attiny88']);
+            assert.equal(resolveCrispLibGalleryChoice(card, {device: 'stm32g030', variant: native.id}).example, card);
+            const basic = card.variants.find(variant => variant.codeExample.language === 'basic');
+            assert.match(resolveCrispLibGalleryChoice(card, {device: 'stm32g030', variant: basic.id}).error, /no CrispBASIC route/);
+            assert.equal(resolveCrispLibGalleryChoice(card, {device: 'attiny88', variant: basic.id}).example, card);
             assert.equal(resolveCrispLibGalleryChoice(card, {device: 'arduino-nano', variant: native.id}).example, card);
             assert.match(resolveCrispLibGalleryChoice(card, {device: 'microbit', variant: native.id}).error, /no Pseudocode route/);
         }

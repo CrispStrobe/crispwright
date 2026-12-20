@@ -17,6 +17,11 @@ const boards = {
         pad: pin => `p${pin}`, power: '3v_l', ground: 'gnd_l'},
     stm32f030: {kind: 'stm32f030', voltage: 3.3, pin: positions([2, 4, 5, 17, 0, 7, 6, 9, 3, 10]),
         pad: pin => pin === 17 ? 'pb1' : `pa${pin}`, power: 'vcc', ground: 'gnd'},
+    stm32g030: {kind: 'mcu', voltage: 3.3, radioOnly: true, nativeOnly: true, pin: positions([2, 4, 5, 17, 0, 7, 6, 9, 3, 10]),
+        pad: pin => pin === 17 ? 'pb1' : `pa${pin}`, power: 'vcc', ground: 'gnd'},
+    attiny88: {kind: 'attiny88', voltage: 5, radioOnly: true,
+        pin: {...positions([26, 28, 29, 9, 10, 11, 12, 13, 20, 21]), 3: 27},
+        pad: pin => `p${'abcd'[pin >> 3]}${pin & 7}`, power: 'vcc', ground: 'gnd'},
     stc89c52rc: {kind: 'mcu', voltage: 5, pin: positions([10, 12, 13, 17, 18, 19, 20, 21, 22, 23]),
         pad: pin => `p${pin >> 3}.${pin & 7}`, power: 'vcc', ground: 'gnd'}
 };
@@ -25,7 +30,7 @@ function pinMapFor (device, bench) {
     if (bench !== 'nrf24') return pin;
     if (device === 'microbit') return {...pin, 4: 13};
     // Keep PA9/PA10 free for USART1. The receiver IRQ on PA1 is unwired.
-    if (device === 'stm32f030') return {...pin, 3: 1, 13: 3};
+    if (device === 'stm32f030' || device === 'stm32g030') return {...pin, 3: 1, 13: 3};
     return pin;
 }
 
@@ -36,9 +41,10 @@ const keypadPins = {
     'arduino-uno': 2, 'arduino-nano': 2, 'arduino-mega': 2, pico: 2, stm32f030: 0, stc89c52rc: 8
 };
 
-export function crispLibCircuitAvailability (bench) {
+export function crispLibCircuitAvailability (bench, {nativeFirmware = false} = {}) {
     const transformRefused = {z80: 'Z80 uses a separate native port fixture'};
-    const targets = bench === 'keypad-4x4' ? Object.keys(keypadPins) : Object.keys(boards);
+    const targets = bench === 'keypad-4x4' ? Object.keys(keypadPins) : Object.keys(boards).filter(device =>
+        (!boards[device].radioOnly || bench === 'nrf24') && (!boards[device].nativeOnly || nativeFirmware));
     if (bench === 'keypad-4x4') {
         transformRefused.microbit = 'The breakout has no two groups of four consecutive GPIO pins';
         transformRefused.esp8266 = 'The available GPIO pins cannot form two groups of four';
@@ -121,9 +127,9 @@ function shiftI2c (data, controller, rail, pins) {
 
 // These fixtures are direct part-to-part circuits. Use only pins actually
 // wired by the example, since a breakout can reuse pads between examples.
-export function reseatCrispLibCircuit (data, bench, device) {
+export function reseatCrispLibCircuit (data, bench, device, options) {
     if (device === 'arduino-uno') return data;
-    const availability = crispLibCircuitAvailability(bench);
+    const availability = crispLibCircuitAvailability(bench, options);
     const refusal = availability.transformRefused[device];
     if (!availability.targets.includes(device)) throw new Error(refusal || 'No qualified wiring for this device');
     if (refusal || !Object.hasOwn(boards, device)) throw new Error(refusal || `Unsupported Circuit board: ${device}`);
@@ -174,9 +180,14 @@ export function reseatCrispLibCircuit (data, bench, device) {
     }
     Object.assign(controller, {kind: board.kind, terminals: [...used]});
     if (board.kind === 'mcu') controller.params = {...controller.params, device};
-    if (device === 'stm32f030') {
+    if (device === 'stm32f030' || device === 'stm32g030') {
         controller.terminals.push('vcc2');
         data.wires.push({id: 'controller-vdda', from: {...rail}, to: {part: controller.id, terminal: 'vcc2'}});
+        if (device === 'stm32g030') controller.params.pins = [...controller.terminals];
+    }
+    if (device === 'attiny88') {
+        controller.terminals.push('avcc');
+        data.wires.push({id: 'controller-avcc', from: {...rail}, to: {part: controller.id, terminal: 'avcc'}});
     }
     if (keepFive && matrixBenches.has(bench)) {
         levelShiftMatrix(data, controller, rail, [10, 11, 13].map(pin => board.pad(board.pin[pin])));

@@ -439,11 +439,16 @@ software compatibility is an additional milestone.
 
 ## Native nRF24L01+ export from Circuit and Code
 
-- **Editor build on five boards.** Circuit Play and Code Run use the
-  bundled CrispLib driver on Uno R3, classic Nano, Mega 2560, Pico, and
-  STM32F030.
+- **Editor build on seven boards.** Circuit Play and Code Run use the
+  bundled CrispLib driver on Uno R3, classic Nano, Mega 2560, Pico,
+  STM32F030, STM32G030, and ATtiny88.
   Local and hosted compilers pass the connected and open-SCK replays.
+  The five CrispLib Circuit languages also pass on ATtiny88.
   See [Circuit qualification](CRISPLIB-CIRCUIT-QUALIFICATION.md#run-the-radio-example-as-native-firmware).
+- **Add hosted radio examples on STM32G030.** Expose a wired portable
+  GPIO controller for the STM32G030 bench. Done when all five language
+  variants appear in both galleries for STM32G030, receive the expected
+  bytes through the wired radio model, and release the pins on exit.
 - **Qualify further MCU adapters.** Reuse the CrispLib packet driver and
   provide each target's GPIO SPI, CE, and timing callbacks. Done for
   each target when generated code compiles and the wired replay passes

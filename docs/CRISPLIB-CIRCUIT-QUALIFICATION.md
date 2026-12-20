@@ -222,14 +222,14 @@ CRISPLIB_CHECK_API_DOCS=1 node --test \
 ### Run the radio example as native firmware
 
 Open **CrispLib nRF24 packet exchange** in Circuit or Code. Choose Uno
-R3, classic Nano, Mega 2560, Pico (RP2040), or STM32F030 and select
-**Pseudocode**. Press **Play** in Circuit or **Run in Circuit** in Code.
+R3, classic Nano, Mega 2560, Pico (RP2040), STM32F030, STM32G030, or
+ATtiny88 and select **Pseudocode**. Press **Play** in Circuit or **Run in Circuit** in Code.
 The hosted compiler uses the app's bundled CrispLib driver. The
 firmware runs on the open circuit and the Debugger shows its serial
 output. The lines are `0`, `255`, `104` (the first byte of
 `hello`), `-1` (the empty receive queue), and `RADIO DONE`.
-The five CrispLib language choices on this card still use their
-Circuit providers.
+The five CrispLib language choices use their Circuit providers.
+Use Pseudocode on STM32G030 for this radio example.
 
 Each radio has its own CE and CSN pins. The radios share SCK, MOSI, and
 MISO and use pipe 0 address E7:E7:E7:E7:E7. The default channel is 76.
@@ -238,19 +238,26 @@ static packets, padding short payloads with zero. The packet reporter
 consumes one packet and returns its first byte, or −1 on an empty
 receiver. Opening the receiver's SCK line disables it at startup.
 
-On STM32F030, the two radios share PA3 (SCK), PA7 (MOSI), and PA6
-(MISO). The receiver uses PA4 (CE) and PA2 (CSN). The transmitter
-uses PB1 (CE) and PA0 (CSN). PA9 and PA10 remain available to USART1.
+On STM32F030 and STM32G030, the radios share PA3 (SCK), PA7 (MOSI),
+and PA6 (MISO). The receiver uses PA4 (CE) and PA2 (CSN). The
+transmitter uses PB1 (CE) and PA0 (CSN). PA9 and PA10 remain available
+to USART1.
+
+On ATtiny88, the radios share PB5 (SCK), PB3 (MOSI), and PB4 (MISO).
+The receiver uses PD4 (CE) and PD2 (CSN). The transmitter uses PB1
+(CE) and PB2 (CSN). PD6 and PD7 remain available to the software UART.
+
 The ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol, and ACK Pascal
-examples each passed on this wiring in Chromium. They received bytes
-65 and 67 and released the radio pins when the program exited.
+examples passed on STM32F030 and ATtiny88 in Chromium. They received
+bytes 65 and 67 and released the radio pins when the program exited.
 
 Use **Convert → C** to inspect the generated code. **Run in Circuit**
 also accepts that C in the editor. For a standalone build, link the
 export against the CrispLib SDK. Use an ATmega328P for Uno or Nano
-and an ATmega2560 for Mega. The Pico editor build runs from simulator
-SRAM. The STM32F030 build uses the flash linker script and startup
-assembly from stc-compiler to initialize SRAM before calling main.
+and an ATmega2560 for Mega. Use an ATtiny88 for the ATtiny88 example.
+The Pico editor build runs from simulator SRAM. On STM32F030 and
+STM32G030, the build uses each target's flash linker script and the
+shared startup assembly from stc-compiler to initialize SRAM.
 
 ~~~sh
 avr-gcc -mmcu=atmega328p -std=gnu99 -Os -I "$CRISPLIB_SDK_DIR/include" \
@@ -261,7 +268,7 @@ avr-objcopy -O ihex -R .eeprom radio.elf radio.hex
 Both replay commands use the bundled SDK, the editor's linker, and
 the gallery's bench reseating. The local replay uses AVR and Arm GCC.
 Set STC_COMPILER_DIR to an stc-compiler checkout to include STM32F030
-in the local run. The hosted replay uses the app's compiler and
+and STM32G030 in the local run. The hosted replay uses the app's compiler and
 requires network access. Set NRF24_DEVICE to a board ID to replay one
 board.
 

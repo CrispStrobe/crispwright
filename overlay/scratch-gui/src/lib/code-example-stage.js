@@ -478,8 +478,13 @@ export const crispLibCircuitExamples = () => {
             },
             variants: []
         });
-        examples.get(id).variants.push({id: variant.id, label: crispLibCircuitLanguages[variant.language],
-            codeExample: variant, ...(variant.language === 'pseudocode' && {availableDevices: variant.machines})});
+        const card = examples.get(id);
+        if (variant.language === 'pseudocode') {
+            card.targets = [...new Set([...card.targets, ...variant.machines])];
+            card.devices = [...new Set([...card.devices, ...variant.machines])];
+        }
+        card.variants.push({id: variant.id, label: crispLibCircuitLanguages[variant.language],
+            codeExample: variant, ...(variant.crispLibCircuitBench === 'nrf24' && {availableDevices: variant.machines})});
     }
     return [...examples.values()];
 };

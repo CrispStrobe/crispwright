@@ -12,12 +12,16 @@ const boards = {
     pico: {target: 'rp2040', kind: 'rp2040js', format: 'bin', clockHz: 125000000,
         maxBytes: 264 * 1024, circuitKind: 'pi_pico'},
     stm32f030: {target: 'stm32f030', kind: 'stm32f0', format: 'bin', clockHz: 48000000,
-        maxBytes: 16 * 1024, circuitKind: 'stm32f030'}
+        maxBytes: 16 * 1024, stackTop: 0x20001000, circuitKind: 'stm32f030'},
+    stm32g030: {target: 'stm32g030', kind: 'stm32g0', format: 'bin', clockHz: 64000000,
+        maxBytes: 64 * 1024, stackTop: 0x20002000, circuitKind: 'stm32g030'},
+    attiny88: {target: 'attiny88', kind: 'attiny88', format: 'hex', clockHz: 8000000,
+        maxBytes: 8 * 1024, circuitKind: 'attiny88'}
 };
 export const nrf24NativeDevices = Object.freeze(Object.keys(boards));
 export const nrf24CircuitKind = device => boards[device]?.circuitKind;
 const targetSupported = target => Object.values(boards).some(board => board.target === target);
-const unsupported = 'nRF24 native C supports Uno R3, classic Nano, Mega 2560, Pico, and STM32F030.';
+const unsupported = 'nRF24 native C supports Uno R3, classic Nano, Mega 2560, Pico, STM32F030, STM32G030, and ATtiny88.';
 
 const includeRadio = /^[ \t]*#[ \t]*include[ \t]*<crisp\/nrf24\.h>[ \t]*$/m;
 const includeSpi = /^[ \t]*#[ \t]*include[ \t]*<crisp\/spi_peripherals\.h>[ \t]*$/m;
@@ -99,7 +103,7 @@ export async function linkNrf24CircuitC (source, target, {signal, fetchAsset = g
 export async function requestNrf24CircuitBuild ({source, device, compile}) {
     const board = boards[normalizeDeviceId(device)];
     if (!board || !isNrf24NativeSource(source, 'c')) throw new Error(unsupported);
-    const {target, kind, format, clockHz, maxBytes} = board;
+    const {target, kind, format, clockHz, maxBytes, stackTop} = board;
     const out = await compile(source, target, format, 'c', {symbols: format === 'hex', fosc: clockHz});
     const image = atob(String(out.base64 || ''));
     if (out.f_cpu && Number(out.f_cpu) !== clockHz) {
@@ -108,13 +112,13 @@ export async function requestNrf24CircuitBuild ({source, device, compile}) {
     if (format === 'bin') {
         if (!image.length || image.length > maxBytes) throw new Error('Invalid ' + target + ' firmware size.');
         const bytes = Uint8Array.from(image, char => char.charCodeAt(0));
-        if (kind === 'stm32f0') {
+        if (stackTop) {
             const view = new DataView(bytes.buffer);
             const stack = bytes.length >= 8 ? view.getUint32(0, true) : 0;
             const reset = bytes.length >= 8 ? view.getUint32(4, true) : 0;
-            if (stack <= 0x20000000 || stack > 0x20001000 || stack % 4 ||
+            if (stack <= 0x20000000 || stack > stackTop || stack % 4 ||
                 !(reset & 1) || reset < 0x08000001 || reset >= 0x08000000 + bytes.length) {
-                throw new Error('Invalid STM32F030 flash vectors.');
+                throw new Error('Invalid ' + target.toUpperCase() + ' flash vectors.');
             }
         }
         return {format: 'firmware', kind, target, keepCircuitView: true,
