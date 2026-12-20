@@ -2,7 +2,7 @@
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
-import {arcadeValues, BACKGROUND_WORKER, BOOLEAN_LIST, BUFFER_LIST, BUFFER_REFERENCE, IMAGE_LIST, IMAGE_REFERENCE, listSearchFunction, OPTIONAL_BOOLEAN, LIST_ELEMENTS, NUMBER_LIST, REAL_LIST, PALETTE_REFERENCE, SCENE_KIND_INDEX, SPRITE_LIST, SPRITE_REFERENCE, TEXT_LIST, LEGACY_TILE_LIST, LEGACY_TILE_LOCATION, TILE_LOCATION, TILE_LOCATION_LIST, TILEMAP_DATA} from './lower-values.mjs';
+import {arcadeValues, BACKGROUND_WORKER, BOOLEAN_LIST, BUFFER_LIST, BUFFER_REFERENCE, IMAGE_LIST, IMAGE_REFERENCE, listSearchFunction, NULLABLE_INTEGER, OPTIONAL_BOOLEAN, LIST_ELEMENTS, NUMBER_LIST, REAL_LIST, PALETTE_REFERENCE, SCENE_KIND_INDEX, SPRITE_LIST, SPRITE_REFERENCE, TEXT_LIST, LEGACY_TILE_LIST, LEGACY_TILE_LOCATION, TILE_LOCATION, TILE_LOCATION_LIST, TILEMAP_DATA} from './lower-values.mjs';
 import {arcadeMusic} from './lower-music.mjs';
 import {decodePackedArcadeImage} from '../../../overlay/scratch-gui/src/lib/bw-makecode/arcade-assets.js';
 import {VENDORED_EXTENSIONS} from '../../../overlay/scratch-gui/src/lib/bw-makecode/extensions-vendored.js';
@@ -4491,6 +4491,20 @@ game_continue_after_tile_move(${resume});`));
         return check(definition.body) && comparesText;
     }
 
+    // Arcade's TypeScript accepts a null argument for an annotated number.
+    // The authored guard selects int64 storage with INT64_MIN outside the int32 value range.
+    function comparesNumberParameterWithNull (node) {
+        if (node.type?.kind !== ts.SyntaxKind.NumberKeyword || node.initializer || node.questionToken) return false;
+        return containsOperation(node.parent.body, operation => {
+            if (!ts.isBinaryExpression(operation) ||
+                ![ts.SyntaxKind.EqualsEqualsEqualsToken, ts.SyntaxKind.ExclamationEqualsEqualsToken].includes(operation.operatorToken.kind)) return false;
+            const left = unwrapHandler(operation.left), right = unwrapHandler(operation.right);
+            const candidate = left.kind === ts.SyntaxKind.NullKeyword ? right :
+                right.kind === ts.SyntaxKind.NullKeyword ? left : null;
+            return candidate && ts.isIdentifier(candidate) && candidate.text === node.name.text;
+        });
+    }
+
     function procedureParameterTypes (procedure) {
         return procedure.parameterTypes ??= procedure.definition.parameters.map(node => {
             const enumName = procedure.namespace && node.type && procedure.namespace + '.' + name(node.type);
@@ -4509,6 +4523,7 @@ game_continue_after_tile_move(${resume});`));
                     (type === IMAGE_REFERENCE && value.kind === ts.SyntaxKind.NullKeyword);
                 if (!literal) refuse(value, 'Use a number or boolean literal or a null Image for an Arcade parameter default.');
             }
+            if (comparesNumberParameterWithNull(node)) return NULLABLE_INTEGER;
             return type === 'number' && motionValues.has(node) ? 'real' : type;
         });
     }
@@ -4556,6 +4571,14 @@ game_continue_after_tile_move(${resume});`));
     }
 
     function procedureArgument (node, type, scope) {
+        if (type === NULLABLE_INTEGER) {
+            node = unwrapHandler(node);
+            if (node.kind === ts.SyntaxKind.NullKeyword) return {type, code: 'INT64_MIN'};
+            const value = values.expression(node, scope, type);
+            if (value.type === type) return value;
+            if (value.type === 'real') return {type, code: `arcade_integer_argument(${value.code}, __FILE__, __LINE__)`};
+            return {type, code: values.requireType(node, value, 'number')};
+        }
         if (type === OPTIONAL_BOOLEAN) {
             const value = values.expression(node, scope, 'boolean');
             return {type, code: value.booleanCell ??
@@ -4578,7 +4601,7 @@ game_continue_after_tile_move(${resume});`));
 
     function intervalBinding (value, region = intervalActivation?.region) {
         if (!region || !intervalActivation.candidates.has(value.name) ||
-            !(['number', 'real', 'boolean', 'text', SPRITE_REFERENCE, IMAGE_REFERENCE, BACKGROUND_WORKER].includes(value.type) || usesListStorage(value.type))) return false;
+            !(['number', 'real', 'boolean', 'text', NULLABLE_INTEGER, SPRITE_REFERENCE, IMAGE_REFERENCE, BACKGROUND_WORKER].includes(value.type) || usesListStorage(value.type))) return false;
         // The same callback site can be reached from several inline call sites.
         value.intervalMember = 'field_' + region.fields.length;
         value.intervalRegion = region;

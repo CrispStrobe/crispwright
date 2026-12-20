@@ -31,6 +31,14 @@ static inline int32_t arcade_checked_number(int64_t value, const char *source, i
     return (int32_t)value;
 }
 
+static inline int32_t arcade_integer_argument(double value, const char *source, int line) {
+    if (!isfinite(value) || value < INT32_MIN || value > INT32_MAX || trunc(value) != value) {
+        fprintf(stderr, "%s:%d: Expected a signed 32-bit integer or null Arcade argument.\n", source, line);
+        exit(EXIT_FAILURE);
+    }
+    return (int32_t)value;
+}
+
 static inline int32_t arcade_signed_bits(uint32_t bits) {
     return (int32_t)(bits <= INT32_MAX ? (int64_t)bits : (int64_t)bits - INT64_C(4294967296));
 }

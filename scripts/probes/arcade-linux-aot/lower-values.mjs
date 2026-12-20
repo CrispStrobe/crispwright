@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 export const OPTIONAL_BOOLEAN = 'optional Boolean';
+export const NULLABLE_INTEGER = 'nullable integer';
 export const IMAGE_REFERENCE = 'Image';
 export const BUFFER_REFERENCE = 'Buffer';
 export const PALETTE_REFERENCE = 'color.Palette';
@@ -45,7 +46,7 @@ export const LIST_ELEMENTS = new Map([
     [BUFFER_LIST, {type: BUFFER_REFERENCE, field: 'list', annotation: BUFFER_REFERENCE}]
 ]);
 export const BACKGROUND_WORKER = 'background callback';
-const TYPES = {[SCENE_KIND_INDEX]: 'struct arcade_scene_kind_index', number: 'int32_t', wide: 'int64_t', real: 'double', boolean: 'bool', [OPTIONAL_BOOLEAN]: 'int32_t', text: 'struct arcade_text_value',
+const TYPES = {[SCENE_KIND_INDEX]: 'struct arcade_scene_kind_index', number: 'int32_t', wide: 'int64_t', real: 'double', boolean: 'bool', [OPTIONAL_BOOLEAN]: 'int32_t', [NULLABLE_INTEGER]: 'int64_t', text: 'struct arcade_text_value',
     [IMAGE_REFERENCE]: 'const struct arcade_image *', [BUFFER_REFERENCE]: 'struct arcade_list *', [PALETTE_REFERENCE]: 'struct arcade_list *',
     [TILE_LOCATION]: 'struct arcade_tile_location', [LEGACY_TILE_LOCATION]: 'struct arcade_legacy_tile',
     [TILEMAP_DATA]: 'struct arcade_tilemap *',
@@ -193,6 +194,17 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
         }
         if (isUpdate(node)) return {type: lookup(node.operand, scope).type, code: increment(node, scope)};
         if (ts.isBinaryExpression(node) && equality.has(node.operatorToken.kind)) {
+            const unwrapped = value => {
+                while (ts.isParenthesizedExpression(value)) value = value.expression;
+                return value;
+            };
+            const left = unwrapped(node.left), right = unwrapped(node.right);
+            const candidateInteger = left.kind === kinds.NullKeyword ? right :
+                right.kind === kinds.NullKeyword ? left : null;
+            const nullable = candidateInteger && ts.isIdentifier(candidateInteger) && scope.get(candidateInteger.text);
+            if (nullable?.type === NULLABLE_INTEGER) {
+                return {type: 'boolean', code: `(${nullable.symbol} ${equality.get(node.operatorToken.kind)} INT64_MIN)`};
+            }
             const leftEmpty = emptyImage(node.left, scope);
             const rightEmpty = emptyImage(node.right, scope);
             const image = leftEmpty && hasImageValue(node.right, scope) ? node.right :
@@ -250,6 +262,10 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
             if (found.type === OPTIONAL_BOOLEAN) {
                 return {type: 'boolean', code: `(${found.symbol} == ARCADE_BOOLEAN_TRUE)`,
                     booleanCell: found.symbol, optionalBoolean: true};
+            }
+            if (found.type === NULLABLE_INTEGER) {
+                if (expectedType === NULLABLE_INTEGER) return {type: found.type, code: found.symbol};
+                return {type: 'number', code: `arcade_checked_number(${found.symbol}, __FILE__, __LINE__)`};
             }
             return {type: found.type, code: readBinding(found)};
         }
@@ -695,7 +711,7 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
     function parameter (node, scope, type, globals, shadowsProcedure = false) {
         const namedImg = type === IMAGE_REFERENCE && node.name.text === 'img';
         if (namedImg) checkImageTag(node.parent);
-        const value = {...binding(node.name, scope, globals.get(node.name.text), namedImg || shadowsProcedure), type, mutable: type !== OPTIONAL_BOOLEAN};
+        const value = {...binding(node.name, scope, globals.get(node.name.text), namedImg || shadowsProcedure), type, mutable: type !== OPTIONAL_BOOLEAN && type !== NULLABLE_INTEGER};
         if (type === SPRITE_REFERENCE) value.spriteParameter = node;
         scope.set(value.name, value);
         return value;
