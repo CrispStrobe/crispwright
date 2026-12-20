@@ -7,6 +7,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import SB3Creator from '../overlay/scratch-gui/src/lib/sb3-creator.js';
 import {avrWiredReplayFactory} from './lib/crisplib-avr-wired-replay.mjs';
+import {stm32WiredReplayFactory} from './lib/crisplib-stm32-wired-replay.mjs';
 import {picoSramWiredReplayFactory, picoWiredReplayFactory} from './lib/crisplib-pico-wired-replay.mjs';
 import {buildPicoCImage} from './build-pico-c-image.mjs';
 import {linkNrf24CircuitC, nrf24NativeDevices, nrf24CircuitKind, nrf24BenchPseudocode,
@@ -37,10 +38,21 @@ async function compile (code, target, format, language, options) {
             signal: AbortSignal.timeout(60000)
         });
         const result = await response.json();
-        assert.equal(result.success, true, result.error || result.log || 'Hosted AVR compiler');
+        assert.equal(result.success, true, result.error || result.log || 'Hosted compiler');
         return result;
     }
     await writeFile(source, linked);
+    if (target === 'stm32f030') {
+        const compiler = process.env.STC_COMPILER_DIR;
+        assert.ok(compiler, 'Set STC_COMPILER_DIR to an stc-compiler checkout for the STM32 startup and linker.');
+        const binary = join(dir, 'radio.bin');
+        const gcc = process.env.ARM_GCC || 'arm-none-eabi-gcc';
+        execFileSync(gcc, ['-mcpu=cortex-m0', '-mthumb', '-std=c99', '-Os', '-ffreestanding', '-nostdlib',
+            '-ffunction-sections', '-DBW_VECTOR_COUNT=48', '-T', join(compiler, 'stm32f030-flash.ld'),
+            '-Wl,--entry=Reset_Handler', source, join(compiler, 'stm32-startup.S'), '-lgcc', '-o', elf], {stdio: 'inherit'});
+        execFileSync(gcc.replace(/gcc$/, 'objcopy'), ['-O', 'binary', elf, binary]);
+        return {base64: (await readFile(binary)).toString('base64')};
+    }
     execFileSync('avr-gcc', ['-mmcu=' + target, '-std=c99', '-Os', '-Wall', '-Wextra',
         source, '-o', elf], {stdio: 'inherit'});
     execFileSync('avr-objcopy', ['-O', 'ihex', '-R', '.eeprom', elf, hex]);
@@ -48,14 +60,19 @@ async function compile (code, target, format, language, options) {
 }
 
 try {
-    const devices = nrf24NativeDevices.filter(device => !process.env.NRF24_DEVICE || process.env.NRF24_DEVICE === device);
+    const selected = process.env.NRF24_DEVICE;
+    const devices = nrf24NativeDevices.filter(device => selected ? selected === device :
+        hosted || device !== 'stm32f030' || process.env.STC_COMPILER_DIR);
+    if (!selected && !hosted && !process.env.STC_COMPILER_DIR) {
+        console.log('Set STC_COMPILER_DIR to include the STM32F030 local build.');
+    }
     assert.ok(devices.length, 'Unknown NRF24_DEVICE');
     for (const device of devices) {
         const creator = new SB3Creator();
         creator.parse(nrf24BenchPseudocode(device));
         assert.deepEqual(creator.warnings, []);
         const code = creator.generateC();
-        await assert.rejects(linkNrf24CircuitC(code, 'stm32f030', {baseURL, fetchAsset}), /nRF24 native C supports/);
+        await assert.rejects(linkNrf24CircuitC(code, 'stm32g030', {baseURL, fetchAsset}), /nRF24 native C supports/);
         await assert.rejects(linkNrf24CircuitC(code, 'atmega328p', {baseURL,
             fetchAsset: async () => Response.json({...sdk, common: {}})}), /missing the nRF24 source files/);
         const fixture = reseatCrispLibCircuit(structuredClone(bench), 'nrf24', device);
@@ -67,8 +84,9 @@ try {
             replay = await picoWiredReplayFactory(image.uf2, 'pico');
         } else {
             const built = await requestNrf24CircuitBuild({source: code, device, compile});
-            replay = device === 'pico' ? picoSramWiredReplayFactory(built.firmware.bytes) :
-                avrWiredReplayFactory(built.firmware.text, built.target);
+            if (device === 'pico') replay = picoSramWiredReplayFactory(built.firmware.bytes);
+            else if (device === 'stm32f030') replay = stm32WiredReplayFactory(device, built.firmware.bytes);
+            else replay = avrWiredReplayFactory(built.firmware.text, built.target);
         }
         const options = {
             complete: /RADIO DONE/,

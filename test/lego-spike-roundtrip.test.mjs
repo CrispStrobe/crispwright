@@ -437,9 +437,10 @@ test('vendored SPIKE compiler emits a canonical executable round-trip artifact',
     // -> e10f5f4b (2026-12-20): bump engine pins for the board-level CompactFlash device (#326); src/ is unchanged. SPIKE unchanged.
     // -> fc1e34be: share the radio driver with Mega 2560 and Pico. SPIKE is unchanged.
     // -> c0e5fc5d: sync the qualified ELF lesson ROM. SPIKE is unchanged.
+    // -> fb571894: use the shared nRF24 driver on STM32F030. SPIKE is unchanged.
     // Keep the exact supplier identity gate and every SPIKE artifact assertion below.
     assert.equal(JSON.parse(readFileSync(new URL('../vendor-pins.json', import.meta.url)))['sb3-creator'],
-        'c0e5fc5db1a18c3d0a6d7e3542dbdbab394adc70');
+        'fb5718946c79c67a80ff8bac83d8074563b8dfe6');
 
     const creator = new SB3Creator();
     creator.parse(PROGRAM);

@@ -20,8 +20,14 @@ const boards = {
     stc89c52rc: {kind: 'mcu', voltage: 5, pin: positions([10, 12, 13, 17, 18, 19, 20, 21, 22, 23]),
         pad: pin => `p${pin >> 3}.${pin & 7}`, power: 'vcc', ground: 'gnd'}
 };
-const pinMapFor = (device, bench) => bench === 'nrf24' && device === 'microbit' ?
-    {...boards[device].pin, 4: 13} : boards[device].pin;
+function pinMapFor (device, bench) {
+    const {pin} = boards[device];
+    if (bench !== 'nrf24') return pin;
+    if (device === 'microbit') return {...pin, 4: 13};
+    // Keep PA9/PA10 free for USART1. The receiver IRQ on PA1 is unwired.
+    if (device === 'stm32f030') return {...pin, 3: 1, 13: 3};
+    return pin;
+}
 
 const matrixBenches = new Set(['max7219', 'max7219-chain', 'max7219-scroll']);
 const fiveVoltI2cBenches = new Set(['pcf8574', 'hd44780', 'lcd20']);

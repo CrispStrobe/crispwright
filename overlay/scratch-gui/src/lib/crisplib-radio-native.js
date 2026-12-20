@@ -10,12 +10,14 @@ const boards = {
     'arduino-mega': {target: 'atmega2560', kind: 'atmega2560', format: 'hex', clockHz: 16000000,
         maxBytes: 262144, circuitKind: 'arduino_mega'},
     pico: {target: 'rp2040', kind: 'rp2040js', format: 'bin', clockHz: 125000000,
-        maxBytes: 264 * 1024, circuitKind: 'pi_pico'}
+        maxBytes: 264 * 1024, circuitKind: 'pi_pico'},
+    stm32f030: {target: 'stm32f030', kind: 'stm32f0', format: 'bin', clockHz: 48000000,
+        maxBytes: 16 * 1024, circuitKind: 'stm32f030'}
 };
 export const nrf24NativeDevices = Object.freeze(Object.keys(boards));
 export const nrf24CircuitKind = device => boards[device]?.circuitKind;
 const targetSupported = target => Object.values(boards).some(board => board.target === target);
-const unsupported = 'nRF24 native C supports Uno R3, classic Nano, Mega 2560, and Pico.';
+const unsupported = 'nRF24 native C supports Uno R3, classic Nano, Mega 2560, Pico, and STM32F030.';
 
 const includeRadio = /^[ \t]*#[ \t]*include[ \t]*<crisp\/nrf24\.h>[ \t]*$/m;
 const includeSpi = /^[ \t]*#[ \t]*include[ \t]*<crisp\/spi_peripherals\.h>[ \t]*$/m;
@@ -104,8 +106,17 @@ export async function requestNrf24CircuitBuild ({source, device, compile}) {
         throw new Error('The compiler returned a radio image for the wrong clock.');
     }
     if (format === 'bin') {
-        if (!image.length || image.length > maxBytes) throw new Error('Invalid RP2040 SRAM image.');
+        if (!image.length || image.length > maxBytes) throw new Error('Invalid ' + target + ' firmware size.');
         const bytes = Uint8Array.from(image, char => char.charCodeAt(0));
+        if (kind === 'stm32f0') {
+            const view = new DataView(bytes.buffer);
+            const stack = bytes.length >= 8 ? view.getUint32(0, true) : 0;
+            const reset = bytes.length >= 8 ? view.getUint32(4, true) : 0;
+            if (stack <= 0x20000000 || stack > 0x20001000 || stack % 4 ||
+                !(reset & 1) || reset < 0x08000001 || reset >= 0x08000000 + bytes.length) {
+                throw new Error('Invalid STM32F030 flash vectors.');
+            }
+        }
         return {format: 'firmware', kind, target, keepCircuitView: true,
             firmware: {name: 'nrf24.bin', bytes, device: target}};
     }
