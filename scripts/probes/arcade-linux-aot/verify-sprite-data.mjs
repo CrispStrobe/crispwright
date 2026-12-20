@@ -4,7 +4,7 @@ import {writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {createGameplayReplay} from './gameplay-replay.mjs';
 import {lowerArcadeProbe} from './lower.mjs';
-import {ARCADE_SPRITE_DATA_SPEC} from './project.mjs';
+import {ARCADE_SPRITE_DATA_LEGACY_SPEC, ARCADE_SPRITE_DATA_SPEC} from './project.mjs';
 
 const source = `
 const first = sprites.create(img\`55\`, SpriteKind.Player)
@@ -28,6 +28,20 @@ controller.B.onEvent(ControllerButtonEvent.Pressed, () => {
         scene.setBackgroundColor(7)
     }
 })
+controller.up.onEvent(ControllerButtonEvent.Pressed, () => {
+    const label = "ready"
+    sprites.setDataString(first, "label", label)
+    sprites.setDataString(second, "label", "")
+    if (sprites.readDataBoolean(first, "label") && !sprites.readDataBoolean(second, "label")) {
+        const saved = sprites.readDataString(first, "label")
+        sprites.setDataNumber(first, "label", 6)
+        sprites.changeDataNumberBy(second, "label", 4)
+        if (saved === "ready" && sprites.readDataNumber(first, "label") === 6 &&
+                sprites.readDataNumber(second, "label") === 4 && sprites.readDataString(null, "label") === "") {
+            scene.setBackgroundColor(8)
+        }
+    }
+})
 controller.right.onEvent(ControllerButtonEvent.Pressed, () => {
     second.destroy()
     const replacement = sprites.create(img\`88\`, SpriteKind.Player)
@@ -44,5 +58,10 @@ assert.throws(() => lowerArcadeProbe(source), /Enable the pinned Arcade Sprite D
 assert.throws(() => lowerArcadeProbe(source.replace('"points"', '"__proto__"'), 'sprite-data.ts', files),
     /Use an Arcade Sprite Data key literal/);
 const {output, replay} = await createGameplayReplay(import.meta.url);
-const result = await replay('sprite-data-scalars', source, 20, {3: '+a', 5: '-a', 8: '+b', 10: '-b', 13: '+right', 15: '-right'}, null, files);
-await writeFile(join(output, 'receipt.json'), JSON.stringify(result, null, 2) + '\n');
+const edges = {3: '+a', 5: '-a', 8: '+b', 10: '-b', 13: '+up', 15: '-up', 19: '+right', 21: '-right'};
+const current = await replay('sprite-data-scalars', source, 26, edges, null, files);
+const olderManifest = JSON.parse(files['pxt.json']);
+olderManifest.dependencies['arcade-sprite-data'] = ARCADE_SPRITE_DATA_LEGACY_SPEC;
+const legacy = await replay('sprite-data-legacy-scalars', source, 26, edges, null,
+    {...files, 'pxt.json': JSON.stringify(olderManifest)});
+await writeFile(join(output, 'receipt.json'), JSON.stringify({current, legacy}, null, 2) + '\n');

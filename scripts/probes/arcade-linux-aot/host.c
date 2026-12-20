@@ -145,7 +145,8 @@ static struct arcade_sprite {
     int32_t kind, z, action;
     int32_t lifespan_ms;
     int32_t data_values[ARCADE_SPRITE_DATA_KEYS];
-    uint32_t data_present, data_boolean;
+    uint32_t data_present, data_boolean, data_string;
+    struct arcade_text_value *data_text;
     bool has_lifespan, has_action;
     unsigned flags, obstacles, dialog_depth;
     bool alive, detached, clipping, destroying, destroyed;
@@ -1004,8 +1005,11 @@ int32_t game_sprite_data_read(struct arcade_sprite_ref sprite, int key, bool as_
     if (!sprite.generation || key < 0) return 0;
     const struct arcade_sprite *object = &sprites[game_resolve_sprite(sprite, source, line)];
     const uint32_t bit = UINT32_C(1) << key;
-    if (as_boolean) return (object->data_present & bit) && object->data_values[key] != 0;
-    if (!(object->data_present & bit) || (object->data_boolean & bit)) {
+    if (as_boolean) {
+        if (object->data_string & bit) return object->data_text[key].data[0] != 0;
+        return (object->data_present & bit) && object->data_values[key] != 0;
+    }
+    if (!(object->data_present & bit) || ((object->data_boolean | object->data_string) & bit)) {
         SDL_SetError("%s:%d: Initialize Arcade sprite data with a number before reading it as a number", source, line);
         fail("Read Arcade sprite data");
     }
@@ -1018,12 +1022,44 @@ void game_sprite_data_write(struct arcade_sprite_ref sprite, int key, int32_t va
     struct arcade_sprite *object = &sprites[game_resolve_sprite(sprite, source, line)];
     const uint32_t bit = UINT32_C(1) << key;
     if (operation == ARCADE_DATA_INCREMENT && (object->data_present & bit)) {
-        value = arcade_checked_number((int64_t)object->data_values[key] + value, source, line);
+        if (object->data_string & bit) {
+            if (object->data_text[key].data[0]) {
+                SDL_SetError("%s:%d: Change only numeric or empty Arcade sprite data by a number", source, line);
+                fail("Change Arcade sprite data");
+            }
+        } else value = arcade_checked_number((int64_t)object->data_values[key] + value, source, line);
     }
+    object->data_string &= ~bit;
     object->data_values[key] = value;
     object->data_present |= bit;
     if (operation == ARCADE_DATA_BOOLEAN) object->data_boolean |= bit;
     else object->data_boolean &= ~bit;
+}
+
+struct arcade_text_value game_sprite_data_read_string(struct arcade_sprite_ref sprite, int key,
+        const char *source, int line) {
+    if (!sprite.generation || key < 0) return (struct arcade_text_value){0};
+    const struct arcade_sprite *object = &sprites[game_resolve_sprite(sprite, source, line)];
+    if (!(object->data_string & (UINT32_C(1) << key))) {
+        SDL_SetError("%s:%d: Initialize Arcade sprite data with a string before reading it as a string", source, line);
+        fail("Read Arcade sprite data");
+    }
+    return object->data_text[key];
+}
+
+void game_sprite_data_write_string(struct arcade_sprite_ref sprite, int key, struct arcade_text_value value,
+        const char *source, int line) {
+    if (!sprite.generation || key < 0) return;
+    struct arcade_sprite *object = &sprites[game_resolve_sprite(sprite, source, line)];
+    if (!object->data_text) {
+        object->data_text = calloc(ARCADE_SPRITE_DATA_KEYS, sizeof(*object->data_text));
+        if (!object->data_text) fail("Allocate Arcade sprite data");
+    }
+    const uint32_t bit = UINT32_C(1) << key;
+    object->data_text[key] = value;
+    object->data_present |= bit;
+    object->data_string |= bit;
+    object->data_boolean &= ~bit;
 }
 
 int game_optional_sprite(struct arcade_sprite_ref ref) {
@@ -1182,6 +1218,8 @@ static void retire_sprite(unsigned slot, bool notify) {
     sprites[slot].effect_image = NULL;
     struct arcade_text_sprite *text = sprite->text;
     sprite->text = NULL;
+    free(sprite->data_text);
+    sprite->data_text = NULL;
     free(sprite->speech);
     sprite->speech = NULL;
     if (notify || sprite->destroyed) {
@@ -8256,7 +8294,10 @@ int main(int argc, char **argv) {
         free(context);
     }
     while (lists) release_list(&lists);
-    for (unsigned index = 0; index < MAX_SPRITES; index++) free(sprites[index].scaled_pixels);
+    for (unsigned index = 0; index < MAX_SPRITES; index++) {
+        free(sprites[index].scaled_pixels);
+        free(sprites[index].data_text);
+    }
     while (owned_images) {
         struct owned_image *image = owned_images;
         owned_images = image->next;

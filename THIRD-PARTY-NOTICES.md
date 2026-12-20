@@ -1951,6 +1951,9 @@ compiler when a project's pxt.json names them. Unmodified:
 - **pxt-settings-blocks** v1.0.0 — `microsoft/pxt-settings-blocks` at
   `068d05d80a063b04d373bf9b411af45201d7ce7a`, for Arcade projects. MIT, Copyright (c) Microsoft Corporation.
 . Vendored for: 1 Arcade program of the surveyed corpus (namespace blockSettings); approved list, preferred.
+- **arcade-sprite-data** v0.1.0 at `3b9ab5375d8c6e6f9e8f6e86f2197aeaa088ce9a`
+  from `microsoft/arcade-sprite-data`, for archived Arcade projects.
+  MIT, Copyright (c) Microsoft Corporation.
 - **arcade-sprite-data** v0.2.1 — `microsoft/arcade-sprite-data` at
   `61a8caa503dcd83a192d935f6251f61013d60848`, for Arcade projects. MIT, Copyright (c) Microsoft Corporation.
 . Vendored for: MakeCode approved list, preferred (Sprites, Gameplay).

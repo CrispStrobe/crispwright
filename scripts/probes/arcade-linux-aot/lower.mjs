@@ -9,7 +9,7 @@ import {VENDORED_EXTENSIONS} from '../../../overlay/scratch-gui/src/lib/bw-makec
 import {DARTS_MATH, MOTION_MATH, RANDOM_RANGE_MATH, SPRITE_UTIL_MATH, isLiteralQuotient, motionValueDeclarations} from './lower-motion-values.mjs';
 import {lowerMovementPath} from './lower-movement.mjs';
 import {lowerScalarClasses} from './lower-scalar-classes.mjs';
-import {ARCADE_COLOR_SPEC, ARCADE_SPRITE_DATA_SPEC, ARCADE_SPRITE_UTIL_SPEC, ARCADE_TEXT_SPEC, ARCADE_TIMERS_SPEC, arcadeProjectAssetLookup, arcadeProjectSources, isArcadeBackgroundScrollDependency, isArcadeTilemapsDependency, usesLegacyArcadeStatusBar} from './project.mjs';
+import {ARCADE_COLOR_SPEC, ARCADE_SPRITE_UTIL_SPEC, ARCADE_TEXT_SPEC, ARCADE_TIMERS_SPEC, arcadeProjectAssetLookup, arcadeProjectSources, isArcadeBackgroundScrollDependency, isArcadeSpriteDataDependency, isArcadeTilemapsDependency, usesLegacyArcadeStatusBar} from './project.mjs';
 import {lowerArcadeTilemap, lowerProjectTilemap, paletteIndex} from './lower-tilemap.mjs';
 
 const requireGui = createRequire(new URL('../../../packages/scratch-gui/package.json', import.meta.url));
@@ -2165,9 +2165,9 @@ game_continue_after_tile_move(${resume});`));
     const spriteDataKeys = new Map();
     function spriteDataCall (form, scope, read) {
         const api = name(form.expression);
-        const operation = (/^sprites\.(readDataNumber|readDataBoolean|setDataNumber|setDataBoolean|changeDataNumberBy)$/).exec(api)?.[1];
+        const operation = (/^sprites\.(readDataNumber|readDataBoolean|readDataString|setDataNumber|setDataBoolean|setDataString|changeDataNumberBy)$/).exec(api)?.[1];
         if (!operation || operation.startsWith('read') !== read || scope.has('sprites') || functions.has(api)) return null;
-        if (projectDependencies?.['arcade-sprite-data'] !== ARCADE_SPRITE_DATA_SPEC) {
+        if (!isArcadeSpriteDataDependency(projectDependencies?.['arcade-sprite-data'])) {
             refuse(form, 'Enable the pinned Arcade Sprite Data extension.');
         }
         const [sprite, key, value] = call(form, read ? 2 : 3);
@@ -2181,6 +2181,13 @@ game_continue_after_tile_move(${resume});`));
         }
         const index = key.text ? spriteDataKeys.get(key.text) : -1;
         const ref = {type: SPRITE_REFERENCE, code: spriteArgument(sprite, scope)};
+        if (operation === 'readDataString') return {type: 'text',
+            code: `game_sprite_data_read_string(${ref.code}, ${index}, __FILE__, __LINE__)`};
+        if (operation === 'setDataString') {
+            const payload = {type: 'text', code: values.requireType(value, values.expression(value, scope, 'text'), 'text')};
+            return sequence([sprite, value], [ref, payload], ([actor, data]) =>
+                `game_sprite_data_write_string(${actor}, ${index}, ${data}, __FILE__, __LINE__)`) + ';';
+        }
         const boolean = operation.endsWith('Boolean');
         if (read) return {type: boolean ? 'boolean' : 'number',
             code: `game_sprite_data_read(${ref.code}, ${index}, ${boolean}, __FILE__, __LINE__)`};

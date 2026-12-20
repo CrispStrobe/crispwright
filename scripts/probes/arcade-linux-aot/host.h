@@ -421,6 +421,10 @@ void game_set_finish_message(bool win, const char16_t *message);
 struct arcade_text_value {
     char16_t data[129];
 };
+struct arcade_text_value game_sprite_data_read_string(struct arcade_sprite_ref sprite, int key,
+    const char *source, int line);
+void game_sprite_data_write_string(struct arcade_sprite_ref sprite, int key, struct arcade_text_value value,
+    const char *source, int line);
 int32_t game_text_compare(struct arcade_text_value left, struct arcade_text_value right);
 bool game_text_equal(struct arcade_text_value left, struct arcade_text_value right);
 struct arcade_text_value game_text_from_char_code(double value, const char *source, int line);

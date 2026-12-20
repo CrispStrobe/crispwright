@@ -226,6 +226,17 @@ export const EXTENSIONS = [
     },
     {
         id: 'arcade-sprite-data',
+        spec: 'github:microsoft/arcade-sprite-data#v0.1.0',
+        repo: 'microsoft/arcade-sprite-data',
+        tag: 'v0.1.0',
+        commit: '3b9ab5375d8c6e6f9e8f6e86f2197aeaa088ce9a',
+        licence: 'MIT',
+        holder: 'Microsoft Corporation',
+        target: 'arcade',
+        usedBy: ['Archived Arcade Sprite Data projects and Linux differential replays']
+    },
+    {
+        id: 'arcade-sprite-data',
         spec: 'github:microsoft/arcade-sprite-data#v0.2.1',
         repo: 'microsoft/arcade-sprite-data',
         tag: 'v0.2.1',
