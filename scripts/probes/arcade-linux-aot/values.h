@@ -91,12 +91,31 @@ struct arcade_scalar_state {
     bool defined;
 };
 
-static inline int32_t arcade_read_state(const struct arcade_scalar_state *state, const char *source, int line) {
-    if (!state->defined) {
+static inline void arcade_require_defined(bool defined, const char *source, int line) {
+    if (!defined) {
         fprintf(stderr, "%s:%d: Read an undefined Arcade scalar value.\n", source, line);
         exit(EXIT_FAILURE);
     }
+}
+
+static inline int32_t arcade_read_state(const struct arcade_scalar_state *state, const char *source, int line) {
+    arcade_require_defined(state->defined, source, line);
     return state->value;
+}
+
+struct arcade_real_state {
+    double value;
+    bool defined;
+};
+
+static inline double arcade_read_real_state(const struct arcade_real_state *state, const char *source, int line) {
+    arcade_require_defined(state->defined, source, line);
+    return state->value;
+}
+
+static inline void arcade_write_real_state(struct arcade_real_state *state, double value) {
+    state->value = value;
+    state->defined = true;
 }
 
 static inline void arcade_write_state(struct arcade_scalar_state *state, int32_t value) {

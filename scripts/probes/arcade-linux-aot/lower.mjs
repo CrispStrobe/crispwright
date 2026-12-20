@@ -5058,7 +5058,7 @@ ${located(statement.expression, `while (${test});`)}`);
     }
 
     function storageType (value) {
-        return value.state ? 'struct arcade_scalar_state' : values.cType(value.type);
+        return value.state ? values.scalarStorage(value.type) : values.cType(value.type);
     }
 
     function persistFiberValue (fiber, value, type = storageType(value)) {

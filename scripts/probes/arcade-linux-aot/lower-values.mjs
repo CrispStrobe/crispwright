@@ -129,14 +129,17 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
         return requireType(node, value, 'boolean');
     }
 
+    const stateSuffix = type => type === 'real' ? 'real_state' : 'state';
+    const scalarStorage = type => type === 'real' ? 'struct arcade_real_state' : 'struct arcade_scalar_state';
+
     function readBinding (value) {
         if (!value.state) return value.symbol;
-        const read = `arcade_read_state(&${value.symbol}, __FILE__, __LINE__)`;
+        const read = `arcade_read_${stateSuffix(value.type)}(&${value.symbol}, __FILE__, __LINE__)`;
         return value.type === 'boolean' ? `((bool)(${read}))` : read;
     }
 
     function writeBinding (value, code) {
-        return value.state ? `arcade_write_state(&${value.symbol}, ${code});` : `${value.symbol} = ${code};`;
+        return value.state ? `arcade_write_${stateSuffix(value.type)}(&${value.symbol}, ${code});` : `${value.symbol} = ${code};`;
     }
 
 
@@ -545,10 +548,10 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
         const annotation = inferredBindingType(node) ?? declaredType(node.type);
         if (!node.initializer) {
             if (!(list.flags & ts.NodeFlags.Let)) refuse(node, 'Initialize each Arcade const.');
-            if (allowUndefinedScalar && (!annotation || annotation === 'number' || annotation === 'boolean')) {
+            if (allowUndefinedScalar && (!annotation || ['number', 'boolean', 'real'].includes(annotation))) {
                 const type = annotation || 'number';
                 const value = {...binding(node.name, scope, shadowed), type, lexicalBlock: ts.isBlock(block) ? block : null, mutable: true, state: true,
-                    initializer: '(struct arcade_scalar_state){0}'};
+                    initializer: `(${scalarStorage(type)}){0}`};
                 scope.set(value.name, value);
                 return value;
             }
@@ -699,7 +702,9 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
         const value = mutableValue(node.operand, scope);
         if (value.type === 'real') {
             const operator = node.operator === kinds.PlusPlusToken ? '++' : '--';
-            return ts.isPostfixUnaryExpression(node) ? value.symbol + operator : operator + value.symbol;
+            const target = value.state ? value.symbol + '.value' : value.symbol;
+            const update = ts.isPostfixUnaryExpression(node) ? target + operator : operator + target;
+            return value.state ? `((void)${readBinding(value)}, ${update})` : update;
         }
         if (value.type !== 'number') refuse(node, 'Increment or decrement a named integer value.');
         const increasing = node.operator === kinds.PlusPlusToken;
@@ -743,5 +748,5 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
     }
 
     return {expression, numericFallback, condition, emptyImage, undefinedValue, inferResult, requireType, declaration, declare, declareBinding, stateDeclaration, parameter, parameterType, isNegativeNumberLiteral, handlerType, handlerArity, handlerTypes, isWorkerType, listType,
-        assignment, assignNamespace, update, isUpdate, iteratorBinding, mutableValue, writeBinding, cType: type => LIST_ELEMENTS.has(type) ? 'struct arcade_list *' : handlerArity(type) ? type : TYPES[type]};
+        assignment, assignNamespace, update, isUpdate, iteratorBinding, mutableValue, writeBinding, scalarStorage, cType: type => LIST_ELEMENTS.has(type) ? 'struct arcade_list *' : handlerArity(type) ? type : TYPES[type]};
 }

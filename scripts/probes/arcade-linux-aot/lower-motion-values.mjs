@@ -137,10 +137,11 @@ export function motionValueDeclarations (ts, file, coordinates, arithmetic, proc
             node.arguments.length === 1) {
             listWrites.push([listBinding(node.expression.expression), node.arguments[0]]);
         }
-        if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer &&
+        if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) &&
             (!node.type || node.type.kind === ts.SyntaxKind.NumberKeyword) &&
-            !namespaceVariable(node)) {
+            !namespaceVariable(node) && (node.initializer || ts.isBlock(node.parent.parent.parent))) {
             declarations.add(node);
+            if (!node.initializer) return;
             let literal = node.initializer;
             while (ts.isParenthesizedExpression(literal)) literal = literal.expression;
             if (ts.isPrefixUnaryExpression(literal) && literal.operator === ts.SyntaxKind.MinusToken) {
