@@ -526,6 +526,9 @@ export function selectDebugTargetKind(device, requested = 'emulator') {
     const normalized = String(device || '').toLowerCase();
     if (normalized === 'cardiac') return 'cardiac';
     if (['cp1', 'kosmos-cp1', '8049'].includes(normalized)) return 'cp1';
+    if (['i8085', '8085'].includes(normalized)) return 'i8085';
+    if (['cdp1802', '1802', 'cosmac-elf', 'cosmac'].includes(normalized)) return 'cdp1802';
+    if (['m6809', '6809', 'mc6809'].includes(normalized)) return 'm6809';
     if (['arduino-uno', 'arduino-nano', 'atmega328p', 'atmega168p'].includes(normalized)) return 'avr8js';
     if (['arduino-mega', 'atmega2560'].includes(normalized)) return 'atmega2560';
     // Chip-specific AVR kinds — the coarse avr8js kind is an ATmega328P
@@ -3563,18 +3566,35 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
 
     async function attachClassicCpu(kind) {
         const cpu = classicCpuName(kind);
-        const media = bootMedia?.classicCpuKind === kind ? bootMedia : userFirmware;
+        const romMedia = bootMedia?.classicCpuKind === kind || bootMedia?.slot === 'rom' ? bootMedia : null;
+        const media = romMedia || userFirmware;
         if (!(media?.bytes instanceof Uint8Array) || media.bytes.length === 0) {
             throw new Error(S('boot.classicCpuNeedsRom', {cpu}));
         }
         const {createDebugTarget, createDebugSession} =
             await import(/* webpackChunkName: "bw-board" */ 'bw-board');
         if (!checkMediaLaunch()) return null;
-        const result = await createDebugTarget(kind, {rom: media.bytes});
+
+        const image = romMedia ? await resolveMediaImage(romMedia) : {bytes: media.bytes, origin: null};
+        if (!checkMediaLaunch()) return null;
+        const declared = romMedia?.machineConfig || machineConfig || {};
+        const clockHz = declared.clockHz || 1_000_000;
+        const romAt = image.origin ?? romMedia?.romAt;
+        const options = kind === 'm6809' ? {config: declared} : {...declared};
+        if (Number.isInteger(romAt)) {
+            options.romAt = romAt;
+            if (kind === 'cdp1802' && options.entry == null) options.entry = romAt;
+        }
+        const wiredBoard = romMedia ? designerBoard().board : null;
+        const result = await createDebugTarget(kind, {
+            ...options, clockHz, rom: image.bytes,
+            ...(wiredBoard ? {board: wiredBoard} : {})
+        });
         if (!checkMediaLaunch()) {
             result.target.destroy();
             return null;
         }
+        board = result.adapter.board;
         wireMachineBench(result, createDebugSession);
         if (!result.adapter.capabilities.serial) delete runner.sendSerial;
         setStatus('ready', S('ready.classicCpu', {cpu, name: media.name || S('noun.userRom')}));

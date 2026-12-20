@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "bwBoard": "78719c9479faca7fe07e8d794ec53a5f2fbfd778",
+  "bwBoard": "87bec5e1be287151575f9f4213b8c9e919294f91",
   "files": {
     "hourglass-stage2.hex": "ca45fa98824dfe769222f6744f8ae3613e8a356ef56f5e7afb347835312a5798",
     "hourglass-stage2.json": "a5c6361e6b4b539d66132d55bd45199e80a746624a2be3d0c4695f0ec16afed9",
@@ -11,7 +11,7 @@
     "stc_diyclock.LICENSE.txt": "efe24cfeb6bd94aa08ddacec960fdbacd5843eb985fe5c10405432e4b4ad6b4b",
     "sources.json": "1b8a4734e5845e690bb397a4fe97d6630047f3a49816c77f26ffd4a48f13945e",
     "build-manifest.json": "05e1bed87c170c0aacba39d1e72607f362996504f2586243efc54724fda24861",
-    "README.md": "ca8119c6ad7e4b1ed51cbddcde6a19af2bee75ed13db5d3848e31d34d3a3ea79",
-    "sources.tar.gz": "483ac04525ffd6768f1100aed2dd4dc4b5fbc66cfb6ddf9186e23e44eab9d926"
+    "README.md": "1528a39336292580e193f84f14744f176666c57822d22af88ea37148926bc00f",
+    "sources.tar.gz": "90e40a1b6d67639be74b29d5d867abb574274869e3d29410b70007cca984501b"
   }
 }

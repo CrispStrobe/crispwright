@@ -614,6 +614,7 @@ class DebugPanel extends React.Component {
             wiredRp2040Board: kind === 'rp2040js' ? e.detail?.wiredRp2040Board : null,
             machineConfigZ80: kind === 'z80' ? e.detail?.machineConfigZ80 : null,
             wiredZ80Board: kind === 'z80' ? e.detail?.wiredZ80Board : null,
+            machineConfig: e.detail?.machineConfig || null,
             // HARDWARE THE PROGRAM ASKED FOR, and it has to be listed here
             // explicitly: this destructure is a fixed field list, so a new
             // field on the event is silently dropped unless it is named in

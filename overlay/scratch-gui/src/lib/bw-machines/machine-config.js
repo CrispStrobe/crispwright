@@ -19,6 +19,8 @@ export const EXECUTION_MODES = Object.freeze(['functional', 'wired', 'auto']);
  *  data list, not a hardcoded switch, so a new kind is one entry. */
 export const MACHINE_KINDS = Object.freeze([
     'cp1',
+    // Small administrative trainers with their own cores and debug targets.
+    'i8085', 'cdp1802', 'm6809',
     'i8086', 'i8088', 'i80186', 'i80286', 'i80386',
     'z80', 'zx48', 'zx128', 'eater6502', 'gpascal',
     // The RV32 machine. Its media-lab bundle is a Linux kernel (`kernel` slot)
@@ -40,6 +42,7 @@ const X86_KINDS = Object.freeze(['i8086', 'i8088', 'i80186', 'i80286', 'i80386']
  *  variant strings match run-dos.mjs / the i8086 machine presets. */
 const DEFAULT_VARIANT = Object.freeze({
     cp1: '8049',
+    i8085: '8085', cdp1802: '1802', m6809: '6809',
     i8086: '8086', i8088: '8088', i80186: '80186', i80286: '80286', i80386: '80386',
     z80: 'z80', zx48: 'z80', zx128: 'z80', eater6502: '6502', gpascal: '6502',
     riscv32: 'rv32imac', rp2040js: 'cortex-m0plus'
@@ -49,6 +52,7 @@ const DEFAULT_VARIANT = Object.freeze({
 const XT_BOOT_SLOTS = ['floppy', 'com', 'exe', 'disk', 'rom'];
 const BOOT_SLOTS = {
     cp1: ['rom'],
+    i8085: ['rom'], cdp1802: ['rom'], m6809: ['rom'],
     i8086: XT_BOOT_SLOTS, i8088: XT_BOOT_SLOTS, i80186: XT_BOOT_SLOTS, i80286: XT_BOOT_SLOTS,
     i80386: ['floppy', 'hdd', 'hd', 'disk', 'rom', 'bios'],
     z80: ['com', 'rom', 'cpmsys'],
@@ -63,6 +67,7 @@ const AT_PRESET_BOOT_SLOTS = {
     'xv6-4m': ['hdd']
 };
 const ROM_ADDRESS_LIMIT = {
+    i8085: 0x10000, cdp1802: 0x10000, m6809: 0x10000,
     i8086: 0x100000, i8088: 0x100000, i80186: 0x100000,
     z80: 0x10000, eater6502: 0x10000, gpascal: 0x10000
 };
