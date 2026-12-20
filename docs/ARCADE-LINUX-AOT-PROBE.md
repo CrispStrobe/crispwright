@@ -2495,19 +2495,50 @@ gates passed 281 unit tests and four Linux package tests.
   sprite positions through the introduction, movement, jump and landing
   inputs. The 670 ms cloud-particle divergence is resolved.
 
+### Linux Arcade restart, protected fields, and Sprite Utils
+
+The audit verified all 1,199 archived inputs. Linux smoke passed
+465 projects, eight more than the preceding run. All 457 prior
+passes retained their sampled frame hashes. Six new passes use program
+reset and two use Sprite Utils v0.4.1. All eight compiled offline
+with pinned MakeCode. The integrated gates passed 289 unit tests and
+four Linux package tests.
+
+- The Linux application handles both `control.reset()` and `game.reset()`.
+  Reset ends the active script and restarts the installed executable
+  with its original arguments, reinitializing sprites, timers, dialogs,
+  and audio. A deterministic replay of the exact Python Guess the
+  Letter archive returns to the same entry prompt after winning.
+  Qualification covers direct and relocated Linux packages.
+- Classes support protected per-instance class-array fields and explicit
+  public constructors and methods. The focused replay matches 13 RGB
+  frames against pinned MakeCode. The compiler rejects external access,
+  access through an ineligible receiver, and observable reads before
+  initialization.
+- The probe admits the exact bundled Arcade Sprite Utils v0.4.1 release.
+  Sprite-based angle and distance calculations, degree/radian conversion,
+  placement and velocity by angle, destruction checks, and distance
+  queries by kind match pinned MakeCode in a 17-frame fixture. Distance
+  queries preserve the original kind order for ties. Tile locations and
+  structural point arguments remain outside the qualified subset.
+- In the exact Hero Run archive, the first and second enemy contacts
+  remove lives at 2,910 and 3,510 ms in both runtimes. Their heart HUD
+  crops agree through both hits. A right-edge pixel first differs at
+  1,730 ms, and a distant bumper's position first differs at 2,190 ms.
+
 ### Next Linux Arcade capabilities
 
 - **Shared project packaging.** Add authored TypeScript and active
   Python project snapshots to the shared app provider. Verify original
   content, regenerated resources, complete payload digests, and
   relocated application behavior with the same standalone package gates.
-- **Hero Run enemy contact.** Extend the 85-frame replay of the exact
-  `sam47933/jumpy-platformer` archive `3913228ca76b66f89f0478d7`.
-  Drive the player into an enemy, verify the first life change, compare
-  suppressed repeat hits during invulnerability, and check the next
-  eligible hit in pinned MakeCode. Preserve the restored cloud and
-  landing frames. Keep the missing `fireGoal` tile in the Cubby fork
-  visible as an input asset issue.
+- **Hero Run edge pixels and bumper reversal.** Reuse the exact
+  `sam47933/jumpy-platformer` archive `3913228ca76b66f89f0478d7`
+  and the 200-frame replay. Diagnose the rightmost pixel at (159, 103)
+  before 1,730 ms and the distant bumper's first divergent pose at
+  2,190 ms. Match all RGB frames and sprite poses across the existing
+  replay, keeping the 600 ms interval between hits. Keep the missing
+  `fireGoal` tile in the Cubby fork visible as an input asset issue.
 - **Versioned package gaps.** Rank the exact dependency and version groups
   in `unsupportedDependencyCounts`. Distinguish unsupported packages from
   unqualified versions of already integrated packages. For each admitted
@@ -2527,12 +2558,15 @@ gates passed 281 unit tests and four Linux package tests.
   a live scene. Verify storage, overridden method dispatch and callable
   fields against pinned MakeCode. Re-audit the unchanged Cursor Menu
   archive without broadening the admitted scalar class storage model.
-- **Duckie protected class arrays and framebuffer reads.** Start at
-  the protected `LightSource[]` declaration on `main.ts:124`. Qualify
-  field visibility, independent instance arrays and reads from a
-  derived method. Preserve the Buffer initialization, unset numeric,
-  and coordinate-anchor replays. Advance the exact project and record
-  its first lighting-frame difference or next unsupported operation.
+- **Duckie protected static state and framebuffer reads.** Start
+  with the protected static singleton at `main.ts:125`. Require shared
+  class-level storage across instances, legal derived access, and a
+  source-located error for prohibited reads. Compare initialization order
+  and independent instance arrays against pinned MakeCode. Re-audit
+  Duckie and report its first lighting-frame difference or next
+  unsupported operation. For the separate Vector2 extension, admit
+  typed `Vector2[]` procedure parameters and qualify element types in
+  `for…of` with that exact archived source.
 - **Suspending tile contacts during wall replacement motion.** Use a
   fixture in which a wall callback places a replacement on a tile whose
   handler waits. Preserve the original collision and movement state
@@ -2558,13 +2592,12 @@ gates passed 281 unit tests and four Linux package tests.
   connections, and custom rendering in the original Bigger Tilemaps
   archive. Bomberman still lacks the resource named in its pinned
   compiler diagnostic.
-- **Arcade program reset.** Start at `control.reset` on line 10 of the
-  active Python Guess the Letter project. Compare disposal of dialog,
-  scene and scheduled work, reinitialization of top-level state, and
-  the first prompt after reset against pinned MakeCode. Also qualify
-  `game.reset` at `main.ts:822` in `DaneMaldonado/unit-4-project`.
-  Verify repeat reset from the packaged Linux application and re-audit
-  both original archives.
+- **Unit 4 item selection arrays.** Start at the `any[]` parameter
+  of `ItemsSelection` in the exact `DaneMaldonado/unit-4-project`
+  archive at `main.ts:363`. Determine the values actually stored and
+  read before choosing their representation. Exercise menu selection,
+  empty lists, and invocation with the original project in pinned
+  MakeCode, then replay through the authored `game.reset()` call.
 - **Stateful Darts sprites.** Start with the `Dart` binding on line 83 of
   `meltedelement/darts`. Use the bundled PXT Darts implementation to
   qualify construction, Sprite subtype identity, flight, landing and
