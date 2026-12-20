@@ -404,6 +404,74 @@ export async function checkCdp1802Elf (bench, circuit, examples) {
     return summarize(checks);
 }
 
+export async function checkI8086Ne2000Ping (bench, circuit, examples) {
+    const [{flatWire}, {extract8086Machine}, {createI8086Adapter}] = await Promise.all([
+        import('bw-circuit-ui/model/wire-endpoints.js'),
+        import('bw-board/i8086-extract.js'),
+        import('bw-board/i8086-adapter.js')
+    ]);
+    const {Lan} = await import('bw-board/net/lan.js');
+    const board = circuit.board;
+    const config = extract8086Machine({parts: circuit.parts, wires: circuit.wires.map(flatWire)});
+    if (!config.ok) throw new Error(config.reasons.join(', '));
+    const checks = [
+        eq('decoded 8088 memory map, PPI and NE2000 windows', [
+            ['ram', 0, 0x1ffff], ['rom', 0xe0000, 0xfffff],
+            ['ppi', 'ppi1', 0x300, 32], ['ne2000', 'eth0', 0x320, 32]
+        ], [
+            ...config.regions.map(({kind, start, end}) => [kind, start, end]),
+            ...config.chips.map(({kind, name, at, span}) => [kind, name, at, span])
+        ])
+    ];
+    const rom = await readFile(join(examples, bench.rom));
+    const adapter = createI8086Adapter({
+        config: {clockHz: 4_772_727, ...config},
+        rom,
+        romAt: 0x100000 - rom.length
+    });
+    adapter.attachBoard(boardAtClockOrigin(board));
+    const lan = new Lan({name: 'gallery-peer'});
+    lan.attach(adapter.machine.chips.eth0);
+    const peer = {
+        deliver(frame) {
+            const bytes = Uint8Array.from(frame);
+            if (bytes[5] !== 0x0b ||
+                String.fromCharCode(...bytes.subarray(14, 20)) !== 'PING42') return;
+            const reply = Uint8Array.from([
+                0x02, 0x00, 0x00, 0x80, 0x00, 0x0a,
+                0x02, 0x00, 0x00, 0x80, 0x00, 0x0b,
+                0x88, 0xb5, ...Array.from('PONG99', ch => ch.charCodeAt(0))
+            ]);
+            lan.send(reply, peer);
+        }
+    };
+    lan.attach(peer);
+    const leds = () => Array.from({length: 8}, (_, bit) => bit)
+        .filter(bit => board.ledBrightnessNow(`led${bit}`) > 0.05)
+        .join(',');
+    const status = () => [0, 1, 2]
+        .filter(bit => board.ledBrightnessNow(`stat${bit}`) > 0.05)
+        .join(',');
+    circuit.setControl('sw1', 1);
+    circuit.setControl('sw6', 1);
+    adapter.advanceNs(5_000_000);
+    checks.push(eq('GUEST TX and RX markers recorded', [1, 1],
+        [adapter.machine.mem[0x400], adapter.machine.mem[0x401]]));
+    checks.push(eq('closed switches mirror onto port B LEDs', '1,6', leds()));
+    checks.push(eq('INIT, TX and RX status LEDs are lit', '0,1,2', status()));
+    checks.push(eq('peer reply PONG99 lands in RAM 0500h', 'PONG99',
+        Array.from(adapter.machine.mem.slice(0x50e, 0x514))
+            .map(byte => String.fromCharCode(byte)).join('')));
+    checks.push(eq('offline LAN saw the request and reply', {sent: 2, delivered: 2, refused: 0}, lan.counters));
+    circuit.setControl('sw1', 0);
+    circuit.setControl('sw6', 0);
+    circuit.setControl('sw0', 1);
+    circuit.setControl('sw7', 1);
+    adapter.advanceNs(2_000_000);
+    checks.push(eq('the switch mirror keeps updating after the reply', '0,7', leds()));
+    return summarize(checks);
+}
+
 export async function checkI8086SamplingCard (bench, circuit, examples) {
     const [{flatWire}, {extract8086Machine}, {createI8086Adapter}] = await Promise.all([
         import('bw-circuit-ui/model/wire-endpoints.js'),
