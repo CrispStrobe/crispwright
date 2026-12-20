@@ -227,6 +227,91 @@ const lessons = {
         });
         return checks;
     },
+    'lab26-harmonic-oscillator': (circuit) => {
+        const fresh = () => circuit.constructor.fromJSON(circuit.toJSON());
+        const periodMs = 2 * Math.PI * 10000 * 8e-8 * 1000;
+        const checks = [];
+        const sample = (bench, count, dtMs) => {
+            const rows = [];
+            for (let i = 0; i < count; i++) {
+                advance(bench.board, dtMs);
+                rows.push({
+                    t: i * dtMs,
+                    x: voltage(bench.board, 'U1', '1_out'),
+                    v: voltage(bench.board, 'U1', '2_out'),
+                });
+            }
+            return rows;
+        };
+        const kick = bench => {
+            advance(bench.board, 0.1);
+            bench.setControl('sw_kick', 1);
+            advance(bench.board, 100);
+            bench.setControl('sw_kick', 0);
+        };
+
+        const free = fresh();
+        const rest = voltage(free.board, 'U1', '1_out');
+        checks.push({
+            check: 'oscillator rests near 0 V before a kick',
+            expected: '< 0.01 V',
+            observed: rest,
+            ok: Math.abs(rest) < 0.01,
+        });
+        kick(free);
+        const rows = sample(free, 120, 0.25);
+        const crossings = [];
+        for (let i = 1; i < rows.length; i++) {
+            const a = rows[i - 1], b = rows[i];
+            if (a.x <= 0 && b.x > 0) crossings.push(a.t + (b.t - a.t) * (-a.x) / (b.x - a.x));
+        }
+        const periods = crossings.slice(1).map((t, i) => t - crossings[i]);
+        const average = periods.reduce((a, b) => a + b, 0) / Math.max(1, periods.length);
+        checks.push({
+            check: 'free oscillation period matches 2*pi*R*C',
+            expected: periodMs,
+            observed: average,
+            tolerance: periodMs * 0.025,
+            ok: Math.abs(average - periodMs) / periodMs < 0.025,
+        });
+        const amplitude = rowsSlice => Math.max(...rowsSlice.map(s => Math.abs(s.x)));
+        const early = amplitude(rows.slice(0, 40));
+        const late = amplitude(rows.slice(80));
+        checks.push({
+            check: 'undamped amplitude remains constant over several cycles',
+            expected: 'early/late within 12% and > 0.2 V',
+            observed: {early, late},
+            ok: early > 0.2 && early < 0.6 && Math.abs(early - late) / early < 0.12,
+        });
+        const vPeak = Math.max(...rows.map(s => Math.abs(s.v)));
+        checks.push({
+            check: 'position and velocity amplitudes are comparable in quadrature',
+            expected: '0.7 < vPeak/xPeak < 1.3',
+            observed: {xPeak: early, vPeak},
+            ok: vPeak > early * 0.7 && vPeak < early * 1.3,
+        });
+
+        const damped = fresh();
+        kick(damped);
+        damped.setControl('sw_damp', 1);
+        const drows = sample(damped, 120, 0.25);
+        const peaks = [];
+        for (let i = 1; i < drows.length - 1; i++) {
+            const a = drows[i - 1], b = drows[i], c = drows[i + 1];
+            if (b.x > 0 && b.x >= a.x && b.x > c.x && b.x > 0.01) peaks.push(b.x);
+        }
+        const ratio = peaks.length > 1 ? peaks[1] / peaks[0] : 0;
+        const expectedRatio = Math.exp(-2 * Math.PI * 0.1);
+        checks.push({
+            check: 'Damping resistor 50 kOhm gives zeta=0.1 envelope decay per cycle',
+            expected: expectedRatio,
+            observed: ratio,
+            tolerance: 0.1,
+            ok: peaks.length > 2 && Math.abs(ratio - expectedRatio) < 0.1
+                && peaks.at(-1) < peaks[0] * 0.35,
+        });
+        return checks;
+    },
     'lab32-line-follower': (circuit) => {
         const fresh = () => circuit.constructor.fromJSON(circuit.toJSON());
         const set = (c, board, {left, center, right}, ms) => {
