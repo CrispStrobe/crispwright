@@ -75,6 +75,7 @@ const rgbFromFrame = ({palette, pix}) => {
 const positions = traceFrame => traceFrame.sprites.map(({x, y}) => [x, y]);
 const splashFrames = [];
 const newMapFrames = [];
+const retainedSplashFrames = [];
 const newMapLife = [];
 const enemy = [];
 const differentFrames = [];
@@ -98,6 +99,12 @@ for (let index = 0; index < frameCount; index++) {
         assert.ok(exact, 'Level unlock splash differs at ' + ms + ' ms');
         splashFrames.push(ms);
     }
+    if (index >= firstNewMapFrame - 2 && index < firstNewMapFrame) {
+        assert.equal(native.dialog, undefined);
+        assert.ok(exact, 'Suspended tile handler lost the displayed splash at ' + ms + ' ms');
+        assert.deepEqual(positions(native), positions(sample));
+        retainedSplashFrames.push(ms);
+    }
     if (index >= firstNewMapFrame && index < firstNewMapFrame + 4) {
         assert.equal(sample.globals.currentLevel, 1);
         assert.equal(native.dialog, undefined);
@@ -109,8 +116,12 @@ for (let index = 0; index < frameCount; index++) {
     assert.equal(sample.globals.currentLevel, 1);
     assert.equal(sample.score, 19);
     newMapLife.push(sample.life);
-    if (!matchesRegion(actual, expected, 0, 0, 39, 11) ||
-        !matchesRegion(actual, expected, 120, 0, 40, 11)) hudDifferences.push(ms);
+    // Compare the panels themselves. Clouds beside the right-aligned
+    // score can differ while both HUD values and their pixels still agree.
+    const lifeWidth = sample.life * 9 + 3;
+    const scoreWidth = String(sample.score).length * 6 + 2;
+    if (!matchesRegion(actual, expected, 0, 0, lifeWidth, 11) ||
+        !matchesRegion(actual, expected, 160 - scoreWidth, 0, scoreWidth, 11)) hudDifferences.push(ms);
     if (index < visibleEnemyStart || index > lastBeforeContact) continue;
     const bumper = native.sprites[1];
     const expectedBumper = sample.sprites[1];
@@ -124,17 +135,16 @@ for (let index = 0; index < frameCount; index++) {
 assert.equal(splashFrames.length, 18);
 assert.equal(splashFrames[0], 5850);
 assert.equal(splashFrames.at(-1), 6190);
+assert.deepEqual(retainedSplashFrames, [6210, 6230]);
 assert.deepEqual(newMapFrames, [6250, 6270, 6290, 6310]);
 assert.deepEqual(newMapLife, Array.from({length: frameCount - firstNewMapFrame}, (_, index) =>
     firstNewMapFrame + index <= lastBeforeContact ? 4 : 3));
-// The expected comparison ends before the later HUD drift. Keep the remaining
-// frame and HUD disagreements in the receipt to drive the next investigation.
-assert.deepEqual(hudDifferences.filter(ms => ms <= 7210), []);
+assert.deepEqual(hudDifferences, []);
 assert.equal(enemy.length, 43);
 assert.deepEqual(enemyDifferences, []);
-const receipt = {sourceHash, frameCount, events, splashFrames, newMapFrames, newMapLife, enemy,
+const receipt = {sourceHash, frameCount, events, splashFrames, retainedSplashFrames, newMapFrames, newMapLife, enemy,
     differentFrames, hudDifferences, enemyDifferences};
 await writeFile(join(output, 'receipt.json'), JSON.stringify(receipt, null, 2) + '\n');
 console.log(JSON.stringify({sourceHash, frameCount, exactFrames: frameCount - differentFrames.length,
-    splashFrames: splashFrames.length, newMapFrames: newMapFrames.length, enemyFrames: enemy.length,
+    splashFrames: splashFrames.length, retainedSplashFrames: retainedSplashFrames.length, newMapFrames: newMapFrames.length, enemyFrames: enemy.length,
     hudDifferences, enemyDifferences}));

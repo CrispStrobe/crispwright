@@ -7054,8 +7054,9 @@ static void update(SDL_Renderer *renderer, uint64_t millis) {
         frame_millis = millis;
         if (tile_chain->suspended && !tile_chain->waiting_for_dialog) return;
         draw(renderer, 0);
-        // Keep the last dialog image until the suspended animation frame resumes.
-        if (tile_chain->suspended && root_animation_frame.active) {
+        // The restored HUD can draw before a tile handler resumes, but the
+        // dialog's last image stays on the root frame until that resume.
+        if (tile_chain->suspended) {
             draw_dialog(renderer, &dialog, 1, dialog.drawn_page, false, 0);
         }
         return;
