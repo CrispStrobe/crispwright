@@ -279,7 +279,8 @@ test('Green Flag and Red Flag reach Circuit Designer even without MCU code', () 
     // is held and dropped when a start follows, or the designer ends in build mode.
     assert.match(source, /runtime\.on\('PROJECT_STOP_ALL', this\.handleVmStopAll\)/);
     assert.match(source, /runtime\.on\('PROJECT_START', this\.handleVmProjectStart\)/);
-    assert.match(source, /handleVmProjectStart \(\) \{\s*this\._vmStopPending = false;/);
+    // The Stage machine-bus hold (#2894) may run first; it does not touch the stop state.
+    assert.match(source, /handleVmProjectStart \(\) \{\s*(?:this\._ensureStageMachineBus\(\);\s*)?this\._vmStopPending = false;/);
 });
 
 test('an explicit Circuit Stop consumes its VM notification without a second pin release', async () => {
@@ -287,7 +288,9 @@ test('an explicit Circuit Stop consumes its VM notification without a second pin
     const window = new EventTarget();
     let releases = 0;
     const globals = {window, CustomEvent, releaseCircuitProgramPins: () => { releases++; }};
-    const host = {state: {}, props: {}, setState: update => Object.assign(host.state, update(host.state))};
+    const host = {state: {}, props: {}, setState: update => Object.assign(host.state, update(host.state)),
+        // The Stage machine-bus hold (#2894) has its own tests; this host has no Stage.
+        _ensureStageMachineBus () {}};
     for (const name of ['handleProjectStop', 'handleProjectStart', 'handleSimulationStop',
         'handleVmStopAll', 'handleVmProjectStart']) {
         host[name] = executableMethod(source, 'CircuitTab', name, globals);

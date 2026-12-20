@@ -430,6 +430,7 @@ export default {
     "legospikeprimeBLE_motorStop": {"PORT":"+PORT"},
     "legospikeprimeBLE_resetMotorPosition": {"PORT":"+PORT"},
     "legospikeprimeBLE_setMovementMotors": {"PORT_A":"+PORT","PORT_B":"+PORT"},
+    "machine_via_write": {"TARGET":"viaTarget"},
     "makeymakey_whenCodePressed": {"SEQUENCE":"+SEQUENCE"},
     "makeymakey_whenMakeyKeyPressed": {"KEY":"+KEY"},
     "microbit_getTiltAngle": {"DIRECTION":"+tiltDirection"},
