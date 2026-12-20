@@ -400,6 +400,10 @@ export async function verifyArcadeProbeCompanions (manifestPath, projectFiles) {
     return {};
 }
 
+export function preparedArcadeLegacySources (projectFiles) {
+    return Object.fromEntries(projectFiles[legacyGallerySources] ?? []);
+}
+
 export function arcadeProjectSources (source, filename, projectFiles) {
     if (!projectFiles) return [{source, filename}];
     const {files} = JSON.parse(projectFiles['pxt.json'] || '{"files":["main.ts"]}');
