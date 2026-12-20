@@ -4666,6 +4666,7 @@ void game_dialog_string(const char16_t *message, int32_t length, bool on_screen_
     dialog.text_prompt = true;
     dialog.prompt_length = length < 0 ? 0u : length > MAX_PROMPT_TEXT ? MAX_PROMPT_TEXT : (unsigned)length;
     dialog.prompt_keyboard = !on_screen_keyboard;
+    if (dialog.prompt_keyboard) dialog.prompt_changed_at = dialog.opened_at;
 }
 
 void game_dialog_confirm(const char16_t *title, const char16_t *subtitle) {

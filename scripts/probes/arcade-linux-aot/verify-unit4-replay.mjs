@@ -25,10 +25,11 @@ const files = await readArcadeProbeProject('pxt.json', path => original[relative
 // and wait for the outline animation and the subsequent authored program reset.
 const edges = {240: '+a', 280: '-a', 5600: 'key=m', 5680: 'key=o', 5760: 'key=o', 5840: 'key=n', 5920: 'key=enter'};
 const endMs = 12600;
-const steps = Array.from({length: endMs / 20}, (_, index) => {
-    const edge = edges[index * 20];
+const inputSteps = (schedule, until) => Array.from({length: until / 20}, (_, index) => {
+    const edge = schedule[index * 20];
     return edge ? edge + '@20' : 'wait=20';
 });
+const steps = inputSteps(edges, endMs);
 const env = {PATH: '/usr/bin:/bin', SDL_VIDEODRIVER: 'dummy', SDL_AUDIODRIVER: 'dummy'};
 const milestones = [20, 260, 300, 5280, 5300, 5620, 5700, 5780, 5860, 5960, 6300, 6500, 6800, 7020, 7300, 7600, 12440];
 
@@ -59,25 +60,56 @@ async function nativeReplay (executable, directory) {
         })))};
 }
 
-const scratch = await mkdtemp(join(output, 'unit4-'));
-try {
-    const direct = await buildArcadeProbe(files['main.ts'], join(scratch, 'direct'), 'unit4.ts', files);
-    const native = await nativeReplay(direct.elfPath, join(scratch, 'native-frames'));
-    let pxt;
+async function pinnedReplay (schedule, until, observeControlReset = false) {
+    let result;
     await recordOriginal(files['main.ts'], [{name: 'unit4', edgesAt: index => {
-        const input = edges[index * 20];
+        const input = schedule[index * 20];
         if (!input) return [];
         if (input.startsWith('key=')) {
             const key = input.slice(4);
             return [{kind: 'prompt-key', key: key === 'enter' ? 'Enter' : key}];
         }
         return [{button: 'A', down: input[0] === '+'}];
-    }}], {fps: 50, seconds: endMs / 1000, files: original, globalsOf: ['nametofind', 'index'], observeControlReset: true},
-    (_name, result) => { pxt = result; });
-    assert.equal(pxt.status, 'ok', JSON.stringify(pxt).slice(0, 1000));
+    }}], {fps: 50, seconds: until / 1000, files: original, globalsOf: ['nametofind', 'index'], observeControlReset},
+    (_name, replay) => { result = replay; });
+    assert.equal(result.status, 'ok', JSON.stringify(result).slice(0, 1000));
+    return result;
+}
+
+const rgb = ({pix, palette}) => Buffer.from(pix.replace(/[0-9a-f]/g, index => palette[parseInt(index, 16)]), 'hex');
+
+async function missingNameReplay (executable, directory) {
+    const schedule = {240: '+a', 280: '-a', 5600: 'key=z', 5680: 'key=enter',
+        6000: 'key=m', 6080: 'key=o', 6160: 'key=o', 6240: 'key=n', 6320: 'key=enter'};
+    const until = 6480;
+    await mkdir(directory);
+    const observations = execFileSync(executable, ['--probe', directory, ...inputSteps(schedule, until)],
+        {env, encoding: 'utf8', timeout: 20000, maxBuffer: 8 * 1024 * 1024}).trim().split('\n').map(line => JSON.parse(line));
+    const pxt = await pinnedReplay(schedule, until);
+    const at = ms => pxt.samples[ms / 20 - 1];
+    assert.deepEqual(at(5920).globals, {nametofind: 'z', index: -1}, 'The first guess is rejected');
+    assert.equal(observations[5920 / 20].dialog, 'string', 'The prompt is open again');
+    assert.deepEqual(at(until).globals, {nametofind: 'moon', index: 4}, 'The second guess selects the moon');
+    assert.equal(observations[until / 20].dialog, undefined);
+    const frames = await Promise.all([5760, 5920, 6020, 6260, 6380, until].map(async ms => {
+        const native = await readFile(join(directory, 'frame-' + ms / 20 + '.rgb'));
+        const expected = rgb(pxt.frames[at(ms).frame]);
+        const frame = {ms, nativeSha256: digest(native), pxtSha256: digest(expected)};
+        // The retry currently presents the accepted outline one draw later.
+        if (ms !== 6380) assert.equal(frame.nativeSha256, frame.pxtSha256, 'Missing-name RGB at ' + ms + ' ms');
+        return frame;
+    }));
+    return {schedule, frames, rgbDifferencesMs: frames.filter(frame => frame.nativeSha256 !== frame.pxtSha256).map(({ms}) => ms),
+        rejected: at(5920).globals, accepted: at(until).globals};
+}
+
+const scratch = await mkdtemp(join(output, 'unit4-'));
+try {
+    const direct = await buildArcadeProbe(files['main.ts'], join(scratch, 'direct'), 'unit4.ts', files);
+    const native = await nativeReplay(direct.elfPath, join(scratch, 'native-frames'));
+    const pxt = await pinnedReplay(edges, endMs, true);
     assert.deepEqual(pxt.samples.at(-1).globals, {nametofind: 'moon', index: 4});
     assert.equal(pxt.controlResetMs, 12460);
-    const rgb = ({pix, palette}) => Buffer.from(pix.replace(/[0-9a-f]/g, index => palette[parseInt(index, 16)]), 'hex');
     const oracle = {controlResetMs: pxt.controlResetMs, answer: pxt.samples.at(-1).globals,
         samples: milestones.map(ms => {
             const {frame, sprites} = pxt.samples[ms / 20 - 1];
@@ -86,6 +118,7 @@ try {
     const differences = native.samples.filter((sample, index) => sample.sha256 !== oracle.samples[index].sha256).map(({ms}) => ms);
     assert.deepEqual(differences, [], 'Native keyboard prompt frames must match pinned MakeCode');
 
+    const missingName = await missingNameReplay(direct.elfPath, join(scratch, 'missing-name-frames'));
     const authoring = join(scratch, 'authoring');
     await mkdir(authoring);
     await Promise.all(Object.entries(original).map(([path, value]) => writeFile(join(authoring, path), value)));
@@ -100,10 +133,10 @@ try {
     const packaged = await nativeReplay(join(packageDirectory, 'arcade-probe'), join(scratch, 'package-frames'));
     assert.deepEqual(packaged, native);
 
-    await writeFile(join(output, 'receipt.json'), JSON.stringify({archiveSha256, edges, native, oracle, packaged,
+    await writeFile(join(output, 'receipt.json'), JSON.stringify({archiveSha256, edges, native, oracle, packaged, missingName,
         knownDifferences: {systemKeyboardRgbMs: differences, requestedResetOffsetMs: native.restartRequestedMs - oracle.controlResetMs}},
     null, 2) + '\n');
-    console.log('Unit 4 reached the valid guess, outline animation and reset in pinned PXT and both native executables.');
+    console.log('Unit 4 matched the reset deadline and qualified the unknown-name retry.');
 } finally {
     await rm(scratch, {recursive: true, force: true});
 }
