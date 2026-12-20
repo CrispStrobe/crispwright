@@ -77,6 +77,10 @@ const DebugPanel = React.lazy(() =>
     import(/* webpackChunkName: "bw-debug-panel" */ './debug-panel.jsx')
 );
 
+const CircuitNextWaveDrawer = React.lazy(() =>
+    import(/* webpackChunkName: "bw-circuit-next-wave" */ './circuit-next-wave-drawer.jsx')
+);
+
 /**
  * The circuit designer, as a first-class editor tab beside Code / Costumes / Sounds.
  *
@@ -152,17 +156,43 @@ const DEBUG_LIVE_REFRESH_MS = 250;
 // These modes share the right column with panes owned by gui.jsx. Remember
 // their selection too, so a controller/device face never covers a stale
 // debugger portal that still thinks the column belongs to it.
-function CircuitPanelNavigation({Switch, panel, drc, locale, onSelect, menu, onPick}) {
+function CircuitPanelNavigation({Switch, panel, drc, locale, onSelect, menu, onPick, onOpenLabTools, labToolsOpen}) {
+    const isDe = /^de/i.test(locale);
     return <>
         <Switch {...{panel, drc, locale, onSelect, menu, onPick}} />
-        {menu && <button type="button" className="circuit-menu-row" data-testid="bw-circuit-machines"
-            onClick={() => {
-                onPick?.();
-                window.dispatchEvent(new CustomEvent('bw-open-machine-manager'));
+        {menu ? <>
+            {onOpenLabTools && <button type="button" className="circuit-menu-row" data-testid="bw-circuit-lab-tools"
+                aria-pressed={Boolean(labToolsOpen)}
+                onClick={() => {
+                    onPick?.();
+                    onOpenLabTools();
+                }}>
+                <span aria-hidden="true" style={{width: 18, textAlign: 'center'}}>⚙</span>
+                <span className="circuit-menu-label">{isDe ? 'Labor-Werkzeuge…' : 'Lab Tools'}</span>
+            </button>}
+            <button type="button" className="circuit-menu-row" data-testid="bw-circuit-machines"
+                onClick={() => {
+                    onPick?.();
+                    window.dispatchEvent(new CustomEvent('bw-open-machine-manager'));
+                }}>
+                <span aria-hidden="true" style={{width: 18, textAlign: 'center'}}>▣</span>
+                <span className="circuit-menu-label">{isDe ? 'Maschinen…' : 'Machines…'}</span>
+            </button>
+        </> : (onOpenLabTools && <button type="button" data-testid="bw-circuit-lab-tools"
+            aria-pressed={Boolean(labToolsOpen)}
+            title={isDe ? 'Labor-Werkzeuge öffnen (3D-Gehäuse, Bauteile, Trainer, ESP32)' : 'Open Lab Tools (3D Enclosure, Custom Parts, Trainer, ESP32)'}
+            onClick={onOpenLabTools}
+            style={{
+                display: 'inline-flex', alignItems: 'center', gap: 4, height: 34, padding: '0 10px',
+                marginLeft: 6, boxSizing: 'border-box', borderRadius: 6,
+                border: `1px solid ${labToolsOpen ? '#6366f1' : '#cbd5e1'}`,
+                background: labToolsOpen ? '#eef2ff' : '#ffffff',
+                color: labToolsOpen ? '#312e81' : '#1e293b',
+                fontSize: 12, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', flex: '0 0 auto'
             }}>
-            <span aria-hidden="true" style={{width: 18, textAlign: 'center'}}>▣</span>
-            <span className="circuit-menu-label">{/^de/i.test(locale) ? 'Maschinen…' : 'Machines…'}</span>
-        </button>}
+            <span aria-hidden="true">⚙</span>
+            <span>{isDe ? 'Labor-Werkzeuge' : 'Lab Tools'}</span>
+        </button>)}
     </>;
 }
 
@@ -216,7 +246,12 @@ class CircuitTab extends React.Component {
             machineBooted: false, pendingExampleTitle: null,
             // The air every part sits in (lib/bench-temperature.js): the chips'
             // on-die sensors and the temperature-dependent parts read it.
-            benchC: loadBenchTemperature()};
+            benchC: loadBenchTemperature(),
+            labToolsOpen: false};
+        this.toggleLabTools = this.toggleLabTools.bind(this);
+        this.closeLabTools = this.closeLabTools.bind(this);
+        this.handleLoadCircuitPreset = this.handleLoadCircuitPreset.bind(this);
+        this.getActiveCircuitJson = this.getActiveCircuitJson.bind(this);
         this.handleRunnerChange = this.handleRunnerChange.bind(this);
         this.handleBenchTemperature = this.handleBenchTemperature.bind(this);
         this.handleCircuitReady = this.handleCircuitReady.bind(this);
@@ -3838,6 +3873,17 @@ class CircuitTab extends React.Component {
                     below — the inline column that sat BETWEEN the instruments
                     and the splitter is gone (owner screenshot, 2026-08-17). */}
                 </div>
+                {this.state.labToolsOpen ? (
+                    <React.Suspense fallback={null}>
+                        <CircuitNextWaveDrawer
+                            isOpen={this.state.labToolsOpen}
+                            onClose={this.closeLabTools}
+                            circuitJson={this.getActiveCircuitJson()}
+                            locale={this.props.locale}
+                            onLoadCircuitPreset={this.handleLoadCircuitPreset}
+                        />
+                    </React.Suspense>
+                ) : null}
             </div>
         );
         const panelPortal = ReactDOM.createPortal(
@@ -3966,16 +4012,41 @@ class CircuitTab extends React.Component {
         if (panel === 'examples') this.loadExamplesGallery();
     }
 
+    toggleLabTools () {
+        this.setState(prev => ({labToolsOpen: !prev.labToolsOpen}));
+    }
+
+    closeLabTools () {
+        this.setState({labToolsOpen: false});
+    }
+
+    getActiveCircuitJson () {
+        const circuit = this.state.circuit || this.props.vm?.runtime?.circuitModel;
+        if (circuit && typeof circuit.toJSON === 'function') {
+            try {
+                return circuit.toJSON();
+            } catch { /* fall back to circuitData */ }
+        }
+        return this.state.circuitData || {board: 'arduino_uno', parts: [], nets: []};
+    }
+
+    handleLoadCircuitPreset (preset) {
+        if (!preset || typeof preset !== 'object') return;
+        const clone = JSON.parse(JSON.stringify(preset));
+        this.setState({circuitData: clone, panel: 'designer'});
+    }
+
     /**
      * Designer | Warnings | Parts list | Examples (circuit-panels.jsx, loaded with the
      * designer). In the designer's toolbar this is its panel navigation; the other panels
      * carry it in their own header row.
      */
     renderPanelStrip () {
-        const {panels, panel} = this.state;
+        const {panels, panel, labToolsOpen} = this.state;
         if (!panels) return null;
         return <CircuitPanelNavigation Switch={panels.PanelSwitch} panel={panel} drc={this.drcWarnings()}
-            locale={this.props.locale} onSelect={this.selectPanel} />;
+            locale={this.props.locale} onSelect={this.selectPanel}
+            onOpenLabTools={this.toggleLabTools} labToolsOpen={labToolsOpen} />;
     }
 
     renderPanel () {
