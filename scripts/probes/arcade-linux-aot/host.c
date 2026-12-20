@@ -6673,11 +6673,16 @@ static void finish_frame(SDL_Renderer *renderer, uint64_t millis, uint64_t delta
     if (hud.game_over) return;
     finish_frame_state(delta);
     draw(renderer, delta);
+    const bool finished_during_draw = hud.game_over;
     // PXT queues overlap effects after the frame. The next draw presents them.
     if (!hud.game_over) dispatch_overlaps();
     if (!hud.game_over && !dialog_busy()) dispatch_button_repeats(delta);
     if (!hud.game_over && !dialog_busy()) dispatch_browser_key_repeats(delta);
     if (fiber_order) tick_fibers(millis, true);
+    // A finish requested after the draw clones the displayed frame, including
+    // this frame's shading. A finish during the draw may already have captured
+    // the screen at an earlier HUD phase.
+    if (!finished_during_draw && hud.game_over) remember_frame(renderer);
 }
 
 static void resume_tile_handler(struct arcade_fiber *fiber) {

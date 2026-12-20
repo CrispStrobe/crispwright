@@ -67,7 +67,7 @@ if (process.env.BW_ARCADE_DUCKIE_FILES) {
         '78c12cdcc3516196dd2a3f76916e72e88d8519c94daae0c25d8168c2cf8db536');
     receipts.duckie = await replay('duckie-exact', files['main.ts'], 21,
         {1: '+a', 2: '-a', 6: '+right', 16: '-right'}, null, files);
-    receipts.duckieFirstSpawn = await replay('duckie-first-spawn', files['main.ts'], 90,
+    receipts.duckieEnding = await replay('duckie-ending', files['main.ts'], 140,
         {1: '+a', 2: '-a', 34: '+a', 35: '-a', 67: '+a', 68: '-a'}, null, files);
 }
 await writeFile(join(output, 'receipt.json'), JSON.stringify(receipts, null, 2) + '\n');
