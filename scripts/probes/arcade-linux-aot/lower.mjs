@@ -3402,9 +3402,18 @@ game_continue_after_tile_move(${resume});`));
             if (contact?.kind === 'wall') refuse(form, 'Edit tiles outside the synchronous wall callback.');
             const [location, value] = call(form, 2);
             const cell = tileLocation(location, scope);
-            if (api === 'tiles.setTileAt') return sequence([location, value], [
-                {type: TILE_LOCATION, code: cell}, {type: IMAGE_REFERENCE, code: imageReference(value, 32, scope)}
-            ], args => `game_set_tile(${args.join(', ')})`) + ';';
+            if (api === 'tiles.setTileAt') {
+                if (ts.isTaggedTemplateExpression(value) && name(value.tag) === 'assets.tile' &&
+                    ts.isNoSubstitutionTemplateLiteral(value.template)) {
+                    const key = value.template.text.trim();
+                    const lookup = assetLookup(value);
+                    // The pinned SDK rejects the wrong factory kind and setTileAt ignores its null.
+                    if (!lookup.lookup('tile', key) && lookup.lookup('image', key)) return `(void)(${cell});`;
+                }
+                return sequence([location, value], [
+                    {type: TILE_LOCATION, code: cell}, {type: IMAGE_REFERENCE, code: imageReference(value, 32, scope)}
+                ], args => `game_set_tile(${args.join(', ')})`) + ';';
+            }
             const on = values.requireType(value, values.expression(value, scope), 'boolean');
             return sequence([location, value], [{type: TILE_LOCATION, code: cell}, {type: 'boolean', code: on}],
                 ([target, state]) => `game_set_wall(${target}, ${state})`) + ';';
