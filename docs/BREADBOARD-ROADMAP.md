@@ -439,10 +439,10 @@ software compatibility is an additional milestone.
 
 ## Native nRF24L01+ export from Circuit and Code
 
-- **Uno and Nano editor build.** Circuit Play and Code Run use the
-  bundled CrispLib driver to build nRF24 firmware for the wired AVR
-  example. The local and hosted compilers both pass the connected
-  and open-SCK replay. See [Circuit qualification](CRISPLIB-CIRCUIT-QUALIFICATION.md#run-the-radio-example-as-avr-firmware).
+- **Editor build on four boards.** Circuit Play and Code Run use the
+  bundled CrispLib driver on Uno R3, classic Nano, Mega 2560, and Pico.
+  Local and hosted compilers pass the connected and open-SCK replays.
+  See [Circuit qualification](CRISPLIB-CIRCUIT-QUALIFICATION.md#run-the-radio-example-as-native-firmware).
 - **Qualify further MCU adapters.** Reuse the CrispLib packet driver and
   provide each target's GPIO SPI, CE, and timing callbacks. Done for
   each target when generated code compiles and the wired replay passes

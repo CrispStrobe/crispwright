@@ -11,9 +11,9 @@ import {Circuit} from 'bw-circuit-ui/model/circuit.js';
 registerAllDevices();
 setEngine({BoardImpl, inferNetlist, checkWiring, getDevice});
 
-export function avrWiredReplayFactory(hex) {
+export function avrWiredReplayFactory(hex, chip = 'atmega328p') {
     const program = parseIntelHex(hex);
-    assert.ok(program.length > 8 && program.length <= 32 * 1024);
+    assert.ok(program.length > 8 && program.length <= (chip === 'atmega2560' ? 128 : 16) * 1024);
     return (data, {complete, configure, observe, wiredPins, deadlineMs = 500,
         runToDeadline = false, onSerialLine}) => {
         const {board, netlistError} = Circuit.fromJSON(data);
@@ -21,7 +21,7 @@ export function avrWiredReplayFactory(hex) {
         board.setPower(true);
         configure?.(board);
         const onPin = observe(board);
-        const adapter = createAvr8jsAdapter({chip: 'atmega328p', clockHz: 16000000, program});
+        const adapter = createAvr8jsAdapter({chip, clockHz: 16000000, program});
         let output = '';
         let line = '';
         adapter.onSerial(byte => {

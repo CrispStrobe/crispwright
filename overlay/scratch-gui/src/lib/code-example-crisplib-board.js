@@ -46,6 +46,10 @@ const pinCount = {
 };
 const packedBus = new Set([20, 21, 31, 36, 37]);
 
+export function crispLibCircuitPinName (device, pin, bench) {
+    return boards[device].pad(pinMapFor(device, bench)[pin] ?? pin).toUpperCase();
+}
+
 export function crispLibCircuitSupplyMv (device) {
     return Math.round(boards[device].voltage * 1000);
 }

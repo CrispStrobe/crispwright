@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
-import {nrf24AvrDevices, nrf24BenchPseudocode} from './crisplib-radio-avr.js';
+import {nrf24NativeDevices, nrf24BenchPseudocode} from './crisplib-radio-native.js';
 import {buttonLed, dcMotor, dcMotorPwm} from './code-example-crisplib-gpio.js';
 import {circuitBudgetSource, circuitStopChecks, crispBasicBenchSource, emCircuitBenchSource, peripheralFixtures} from './code-example-crisplib-bench.js';
 import {crispLibCircuitAvailability} from './code-example-crisplib-board.js';
@@ -334,7 +334,7 @@ const circuitExample = (lesson, language, bench = lesson.id, repeat = false, pro
         crispLibCircuitBench: bench,
         crispLibCircuitRepeat: repeat,
         crispLibCircuitCustom: Boolean(program),
-        machines: language === 'pseudocode' ? nrf24AvrDevices : crispLibCircuitAvailability(bench).targets,
+        machines: language === 'pseudocode' ? nrf24NativeDevices : crispLibCircuitAvailability(bench).targets,
         ...(basic ? {profile: CRISPBASIC_CIRCUIT_PROFILE, connectCircuit: true} : {})
     });
 };

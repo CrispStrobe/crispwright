@@ -13,7 +13,7 @@ import {usesScratchStage} from './code-example-view.js';
 import {ROBOT_LAB_EVENTS} from '../../lib/robot-lab-events.js';
 import {sameCodeProblemContext} from '../../lib/code-problems.js';
 import {LLVM_PRODUCER, LLVM_FILENAME, llvmProblemValue} from '../../lib/llvm-wasm/llvm-route.js';
-import {linkNrf24CircuitC, nrf24BenchPseudocode, requestNrf24CircuitBuild} from '../../lib/crisplib-radio-avr.js';
+import {linkNrf24CircuitC, nrf24BenchPseudocode, requestNrf24CircuitBuild} from '../../lib/crisplib-radio-native.js';
 import {compileAvrWithLlvm} from '../../lib/llvm-wasm/llvm-avr.js';
 import {firmwareLineDebugInfo} from '../../lib/code-debug-info.js';
 import {codeIdeSessionFor} from '../../lib/code-ide-session.js';
@@ -2505,12 +2505,12 @@ ${pseudo}`;
         this.setState({busy: false, status: this.L.runCZ80Built(detail.rom.length)});
     },
 
-    async runNrf24Avr () {
+    async runNativeNrf24 () {
         const {lang} = this.state;
         const device = this.codeDevice();
         const source = this.activeCode();
-        if (!this.nrf24AvrRunAvailable() || this.state.busy || this.state.running) return;
-        const circuit = this.activeNrf24AvrCircuit();
+        if (!this.nrf24NativeRunAvailable() || this.state.busy || this.state.running) return;
+        const circuit = this.activeNativeNrf24Circuit();
         if (!circuit) {
             this.setState({status: this.L.runSketchRefused(
                 'Open a wired nRF24 circuit for the selected board first.')});
@@ -2519,7 +2519,7 @@ ${pseudo}`;
         const build = this.beginCodeCBuild(() => this.activeCode());
         if (!build) return;
         this._codeBuild.stopOnCodeStop = true;
-        this.setState({busy: true, status: this.L.runSketchBuilding, output: null});
+        this.setState({busy: true, status: this.L.flashCompiling, output: null});
         let detail;
         try {
             let code = source;

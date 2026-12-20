@@ -34,7 +34,7 @@
  * @module
  */
 
-import {linkNrf24CircuitC} from '../crisplib-radio-avr.js';
+import {linkNrf24CircuitC} from '../crisplib-radio-native.js';
 import {createPybadgeGpio} from './pybadge-gpio.js';
 import {createFirmwareVdu} from './firmware-vdu.js';
 import {CALLIOPE_BASIC_TARGET, readCalliopeOutputs} from './calliope-basic-firmware.js';
@@ -2226,10 +2226,16 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
         const stc = {...(declared || {}), pins: (declared && declared.pins) || []};
         const clockHz = built.f_cpu || built.clockHz || 125_000_000;
 
-        // Board — one-board-one-truth, same as AVR.
-        const netlist = await resolveNetlist(vm, stc, inferNetlist);
-        board = new BoardImpl(3.3);
-        board.setNetlist(netlist.parts, netlist.nets);
+        const wiredBoard = userFirmware?.wiredBoard;
+        if (wiredBoard) {
+            const error = wiredCircuitError(wiredBoard, 'RP2040', userFirmware.wiredCircuitCurrent);
+            if (error) throw error;
+            board = wiredBoard;
+        } else {
+            const netlist = await resolveNetlist(vm, stc, inferNetlist);
+            board = new BoardImpl(3.3);
+            board.setNetlist(netlist.parts, netlist.nets);
+        }
         board.setPower(true);
         // Publish the RUN board: the Widgets panel binds to whatever board
         // the GUI resolves, and during a run the DESIGNER's board is the
@@ -2244,7 +2250,7 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
         const program = built.image instanceof Uint16Array ? built.image : null;
 
         const { target: picoTarget, adapter: picoAdapter } = await createDebugTarget('rp2040js', {
-            board, program, symbols: built.symbols, clockHz,
+            board: wiredBoard ? boardAtClockOrigin(board) : board, program, symbols: built.symbols, clockHz,
         });
 
         // Wire serial output — same accumulator pattern as AVR.
@@ -5481,7 +5487,9 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
                     wiredCircuitError(bootMedia?.wiredZ80Board, 'Z80') ||
                     wiredCircuitError(bootMedia?.wired8086Board, '8086') ||
                     wiredCircuitError(bootMedia?.wiredRp2040Board, 'RP2040') ||
-                    wiredCircuitError(userFirmware?.wiredBoard, targetKind === 'avr8js' ? 'AVR' : 'STM32');
+                    wiredCircuitError(userFirmware?.wiredBoard, targetKind === 'rp2040js' ? 'RP2040' :
+                        (targetKind === 'avr8js' || targetKind === 'atmega2560') ? 'AVR' : 'STM32',
+                        userFirmware?.wiredCircuitCurrent);
                 if (error) throw error;
                 // Claim the board before start() can reset it or notify observers.
                 if (!publishRunBoard()) return {accepted: false, code: destroyed ? 'destroyed' : 'cancelled'};

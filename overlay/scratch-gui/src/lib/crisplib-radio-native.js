@@ -1,8 +1,22 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import {normalizeDeviceId} from './example-bench.js';
+import {crispLibCircuitPinName} from './code-example-crisplib-board.js';
 import {hexImageBytes, sketchFirmware} from './bw-debug/arduino-sketch.js';
 
-export const nrf24AvrDevices = Object.freeze(['arduino-uno', 'arduino-nano']);
+const atmega328p = {target: 'atmega328p', kind: 'avr8js', format: 'hex', clockHz: 16000000, maxBytes: 32768};
+const boards = {
+    'arduino-uno': {...atmega328p, circuitKind: 'arduino_uno'},
+    'arduino-nano': {...atmega328p, circuitKind: 'arduino_nano'},
+    'arduino-mega': {target: 'atmega2560', kind: 'atmega2560', format: 'hex', clockHz: 16000000,
+        maxBytes: 262144, circuitKind: 'arduino_mega'},
+    pico: {target: 'rp2040', kind: 'rp2040js', format: 'bin', clockHz: 125000000,
+        maxBytes: 264 * 1024, circuitKind: 'pi_pico'}
+};
+export const nrf24NativeDevices = Object.freeze(Object.keys(boards));
+export const nrf24CircuitKind = device => boards[device]?.circuitKind;
+const targetSupported = target => Object.values(boards).some(board => board.target === target);
+const unsupported = 'nRF24 native C supports Uno R3, classic Nano, Mega 2560, and Pico.';
+
 const includeRadio = /^[ \t]*#[ \t]*include[ \t]*<crisp\/nrf24\.h>[ \t]*$/m;
 const includeSpi = /^[ \t]*#[ \t]*include[ \t]*<crisp\/spi_peripherals\.h>[ \t]*$/m;
 
@@ -12,7 +26,7 @@ function radioIncludes (source) {
     return [...masked.matchAll(new RegExp(includeRadio.source, 'gm'))];
 }
 
-export function isNrf24AvrSource (source, language) {
+export function isNrf24NativeSource (source, language) {
     if (typeof source !== 'string') return false;
     if (language === 'c') return radioIncludes(source).length > 0;
     return language === 'pseudocode' &&
@@ -20,10 +34,12 @@ export function isNrf24AvrSource (source, language) {
 }
 
 export function nrf24BenchPseudocode (device = 'arduino-uno') {
+    const pin = number => crispLibCircuitPinName(device, number, 'nrf24');
+    const spi = ' SCK ' + pin(13) + ' MOSI ' + pin(11) + ' MISO ' + pin(12);
     return [
         'DEVICE ' + device,
-        'PART receiver = NRF24L01 CE D4 CSN D2 SCK D13 MOSI D11 MISO D12 IRQ D3',
-        'PART transmitter = NRF24L01 CE D9 CSN D10 SCK D13 MOSI D11 MISO D12 IRQ D5',
+        'PART receiver = NRF24L01 CE ' + pin(4) + ' CSN ' + pin(2) + spi + ' IRQ ' + pin(3),
+        'PART transmitter = NRF24L01 CE ' + pin(9) + ' CSN ' + pin(10) + spi + ' IRQ ' + pin(5),
         '',
         'WHEN flag clicked:',
         '    set channel 41 on receiver',
@@ -47,15 +63,13 @@ export function nrf24BenchPseudocode (device = 'arduino-uno') {
     ].join('\n');
 }
 
-// The hosted AVR endpoint takes one C translation unit. Use the same files
+// The hosted compiler takes one C translation unit. Use the same files
 // as the firmware-export SDK and preserve the generated program's line numbers.
 export async function linkNrf24CircuitC (source, target, {signal, fetchAsset = globalThis.fetch,
     baseURL = globalThis.document?.baseURI} = {}) {
     const includes = radioIncludes(source);
     if (!includes.length) return source;
-    if (target !== 'atmega328p') {
-        throw new Error('The CrispLib nRF24 C build requires Arduino Uno or classic Nano.');
-    }
+    if (!targetSupported(target)) throw new Error(unsupported);
     signal?.throwIfAborted();
     const response = await fetchAsset(new URL('static/ack-circuit/basic-firmware.json', baseURL), {signal});
     if (!response.ok) throw new Error('Could not load the bundled CrispLib radio driver (HTTP ' + response.status + ').');
@@ -81,21 +95,24 @@ export async function linkNrf24CircuitC (source, target, {signal, fetchAsset = g
 }
 
 export async function requestNrf24CircuitBuild ({source, device, compile}) {
-    const selected = normalizeDeviceId(device);
-    if (!nrf24AvrDevices.includes(selected) || !isNrf24AvrSource(source, 'c')) {
-        throw new Error('The CrispLib nRF24 C build requires Arduino Uno or classic Nano.');
-    }
-    const target = 'atmega328p';
-    const clockHz = 16000000;
-    const out = await compile(source, target, 'hex', 'c', {symbols: true, fosc: clockHz});
-    const hex = atob(String(out.base64 || ''));
-    const bytes = hexImageBytes(hex);
-    if (!bytes || bytes > 32768 || !/^\s*:/.test(hex) || !/:00000001FF\s*$/i.test(hex)) {
-        throw new Error('The compiler did not return a complete ATmega328P Intel HEX image.');
-    }
+    const board = boards[normalizeDeviceId(device)];
+    if (!board || !isNrf24NativeSource(source, 'c')) throw new Error(unsupported);
+    const {target, kind, format, clockHz, maxBytes} = board;
+    const out = await compile(source, target, format, 'c', {symbols: format === 'hex', fosc: clockHz});
+    const image = atob(String(out.base64 || ''));
     if (out.f_cpu && Number(out.f_cpu) !== clockHz) {
         throw new Error('The compiler returned a radio image for the wrong clock.');
     }
-    return {format: 'avr-sketch', kind: 'avr8js', target, keepCircuitView: true,
-        firmware: sketchFirmware({hex, clockHz, target, symbols: out.symbols}, 'nrf24.hex')};
+    if (format === 'bin') {
+        if (!image.length || image.length > maxBytes) throw new Error('Invalid RP2040 SRAM image.');
+        const bytes = Uint8Array.from(image, char => char.charCodeAt(0));
+        return {format: 'firmware', kind, target, keepCircuitView: true,
+            firmware: {name: 'nrf24.bin', bytes, device: target}};
+    }
+    const bytes = hexImageBytes(image);
+    if (!bytes || bytes > maxBytes || !/^\s*:/.test(image) || !/:00000001FF\s*$/i.test(image)) {
+        throw new Error('The compiler did not return a complete AVR Intel HEX image.');
+    }
+    return {format: 'avr-sketch', kind, target, keepCircuitView: true,
+        firmware: sketchFirmware({hex: image, clockHz, target, symbols: out.symbols}, 'nrf24.hex')};
 }

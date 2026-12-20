@@ -435,9 +435,11 @@ test('vendored SPIKE compiler emits a canonical executable round-trip artifact',
     // -> 739a4de7 (2026-12-20): add the three-op-amp harmonic oscillator example (#325); src/ is unchanged. SPIKE unchanged.
     // -> 435d2659: use CrispLib for AVR nRF24 exports. SPIKE is unchanged.
     // -> e10f5f4b (2026-12-20): bump engine pins for the board-level CompactFlash device (#326); src/ is unchanged. SPIKE unchanged.
+    // -> fc1e34be: share the radio driver with Mega 2560 and Pico. SPIKE is unchanged.
+    // -> c0e5fc5d: sync the qualified ELF lesson ROM. SPIKE is unchanged.
     // Keep the exact supplier identity gate and every SPIKE artifact assertion below.
     assert.equal(JSON.parse(readFileSync(new URL('../vendor-pins.json', import.meta.url)))['sb3-creator'],
-        'e10f5f4b667c27a99390bf588571cda97642b198');
+        'c0e5fc5db1a18c3d0a6d7e3542dbdbab394adc70');
 
     const creator = new SB3Creator();
     creator.parse(PROGRAM);

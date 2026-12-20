@@ -219,12 +219,13 @@ CRISPLIB_CHECK_API_DOCS=1 node --test \
   scripts/verify-crisplib-circuit.mjs
 ~~~
 
-### Run the radio example as AVR firmware
+### Run the radio example as native firmware
 
 Open **CrispLib nRF24 packet exchange** in Circuit or Code. Choose Uno
-R3 or classic Nano and select **Pseudocode**. Press Play in Circuit or
-choose **Run in Circuit** in Code. The editor compiles the program with
-the hosted AVR toolchain and the app's bundled CrispLib driver. It runs
+R3, classic Nano, Mega 2560, or Pico (RP2040) and select **Pseudocode**.
+Press **Play** in Circuit or **Run in Circuit** in Code. The editor
+uses the hosted compiler for the selected chip and the app's bundled
+CrispLib driver. It runs
 the firmware on the open circuit and shows the serial output in the
 Debugger. The lines are `0`, `255`, `104` (the first byte of
 `hello`), `-1` (the empty receive queue), and `RADIO DONE`.
@@ -240,7 +241,8 @@ receiver. Opening the receiver's SCK line disables it at startup.
 
 Use **Convert → C** to inspect the generated code. **Run in Circuit**
 also accepts that C in the editor. For a standalone build, link the
-export against the CrispLib SDK and build for an ATmega328P.
+export against the CrispLib SDK. Use an ATmega328P for Uno or Nano
+and an ATmega2560 for Mega. The Pico editor build runs from simulator SRAM.
 
 ~~~sh
 avr-gcc -mmcu=atmega328p -std=gnu99 -Os -I "$CRISPLIB_SDK_DIR/include" \
@@ -249,8 +251,9 @@ avr-objcopy -O ihex -R .eeprom radio.elf radio.hex
 ~~~
 
 Both replay commands use the bundled SDK, the editor's linker, and
-the gallery's bench reseating. The first uses local AVR GCC. The
-second uses the app's hosted compiler and requires network access.
+the gallery's bench reseating. The first uses local AVR and Arm GCC.
+The second uses the app's hosted compiler and requires network access.
+Set NRF24_DEVICE to a single board ID to replay just that board.
 
 ~~~sh
 node scripts/verify-nrf24-c-export.mjs

@@ -130,7 +130,7 @@ export function buildPicoCImage (cSource, opts) {
         run(gcc, [...GCC_FLAGS, '-c', 'prog.c', '-o', 'prog.o']);
         run(gcc, [...GCC_FLAGS, '-c', 'boot.c', '-o', 'boot.o']);
         // gcc drives its OWN ld (from beside it), so no host linker is consulted.
-        run(gcc, [...GCC_FLAGS, '-T', 'link.ld', 'boot.o', 'prog.o', '-o', 'prog.elf']);
+        run(gcc, [...GCC_FLAGS, '-T', 'link.ld', 'boot.o', 'prog.o', '-lgcc', '-o', 'prog.elf']);
         run(objcopy, ['-O', 'binary',
             '-j', '.boot2', '-j', '.boot_vectors', '-j', '.text', '-j', '.data',
             'prog.elf', 'prog.bin']);

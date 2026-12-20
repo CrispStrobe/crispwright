@@ -11,7 +11,7 @@ import {parseIntelHex} from 'bw-board/intel-hex.js';
 import {circuitExamplesWithArtwork} from '../overlay/scratch-gui/src/lib/gallery-artwork.js';
 import {crispLibExampleGallery, resolveCrispLibGalleryChoice} from '../overlay/scratch-gui/src/lib/crisplib-example-gallery.js';
 import {scopeAfter} from './helpers/js-scope.mjs';
-import {nrf24BenchPseudocode} from '../overlay/scratch-gui/src/lib/crisplib-radio-avr.js';
+import {nrf24BenchPseudocode} from '../overlay/scratch-gui/src/lib/crisplib-radio-native.js';
 
 import {crispBasicBenchSource} from '../overlay/scratch-gui/src/lib/code-example-crisplib-bench.js';
 import {withCrispBasicCircuitLibraries} from '../overlay/scratch-gui/src/lib/crisplib-basic-library.js';
@@ -58,9 +58,9 @@ test('new CrispLib peripherals include five editable programs and matching schem
         assert.equal(card.variants.filter(variant => variant.codeExample.language !== 'pseudocode').length, 5);
         if (device === 'nrf24') {
             const native = card.variants.find(variant => variant.codeExample.language === 'pseudocode');
-            assert.deepEqual(native.availableDevices, ['arduino-uno', 'arduino-nano']);
+            assert.deepEqual(native.availableDevices, ['arduino-uno', 'arduino-nano', 'arduino-mega', 'pico']);
             assert.equal(resolveCrispLibGalleryChoice(card, {device: 'arduino-nano', variant: native.id}).example, card);
-            assert.match(resolveCrispLibGalleryChoice(card, {device: 'pico', variant: native.id}).error, /no Pseudocode route/);
+            assert.match(resolveCrispLibGalleryChoice(card, {device: 'stm32f030', variant: native.id}).error, /no Pseudocode route/);
         }
         assert.equal(artwork.circuits[card.id].source, card.artworkSource);
         assert.match((await readFile(new URL(artwork.circuits[card.id].artwork, path), 'utf8')), /<svg/);
@@ -429,9 +429,9 @@ test('the nRF24 Circuit play button hands off the selected source to the editor'
     const host = {
         state: {lang: 'pseudocode'},
         props: {},
-        nrf24AvrRunAvailable: () => true,
-        activeNrf24AvrCircuit: () => ({board: {}}),
-        runNrf24Avr: () => ++launches
+        nrf24NativeRunAvailable: () => true,
+        activeNativeNrf24Circuit: () => ({board: {}}),
+        runNativeNrf24: () => ++launches
     };
     const event = new CustomEvent('bw-run-active-code', {cancelable: true, detail: {editor: 'circuit'}});
     assert.equal(run().call(host, event), 1);
@@ -443,7 +443,7 @@ test('native nRF24 Run delivers firmware only for the captured wiring', async ()
     const actions = await readFile(new URL('../overlay/scratch-gui/src/components/tw-pseudocode/pseudocode-importer-actions.jsx',
         import.meta.url), 'utf8');
     const make = new Function('requestNrf24CircuitBuild', 'showCircuitDebugger',
-        'return async function () ' + scopeAfter(actions, 'async runNrf24Avr ()'));
+        'return async function () ' + scopeAfter(actions, 'async runNativeNrf24 ()'));
     const source = nrf24BenchPseudocode('arduino-nano');
     const {default: SB3Creator} = await import('../overlay/scratch-gui/src/lib/sb3-creator.js');
     const requests = [];
@@ -461,8 +461,8 @@ test('native nRF24 Run delivers firmware only for the captured wiring', async ()
         L: {runSketchBuilding: 'Building', runSketchRefused: message => message},
         codeDevice: () => 'arduino-nano',
         activeCode: () => source,
-        nrf24AvrRunAvailable: () => true,
-        activeNrf24AvrCircuit: () => ({board, isCurrent, check() {
+        nrf24NativeRunAvailable: () => true,
+        activeNativeNrf24Circuit: () => ({board, isCurrent, check() {
             if (changed) throw new Error('The circuit changed.');
         }}),
         beginCodeCBuild: () => ({current: () => true, finish: () => true}),

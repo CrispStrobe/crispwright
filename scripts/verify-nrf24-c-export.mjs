@@ -7,9 +7,11 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import SB3Creator from '../overlay/scratch-gui/src/lib/sb3-creator.js';
 import {avrWiredReplayFactory} from './lib/crisplib-avr-wired-replay.mjs';
-import {linkNrf24CircuitC, nrf24AvrDevices, nrf24BenchPseudocode,
-    requestNrf24CircuitBuild} from '../overlay/scratch-gui/src/lib/crisplib-radio-avr.js';
-import {reseatCrispLibCircuit} from '../overlay/scratch-gui/src/lib/code-example-crisplib-board.js';
+import {picoSramWiredReplayFactory, picoWiredReplayFactory} from './lib/crisplib-pico-wired-replay.mjs';
+import {buildPicoCImage} from './build-pico-c-image.mjs';
+import {linkNrf24CircuitC, nrf24NativeDevices, nrf24CircuitKind, nrf24BenchPseudocode,
+    requestNrf24CircuitBuild} from '../overlay/scratch-gui/src/lib/crisplib-radio-native.js';
+import {crispLibCircuitPinName, reseatCrispLibCircuit} from '../overlay/scratch-gui/src/lib/code-example-crisplib-board.js';
 
 const hosted = process.argv.includes('--hosted');
 const baseURL = new URL('../overlay/scratch-gui/', import.meta.url);
@@ -24,7 +26,6 @@ const bench = JSON.parse(await readFile(new URL(
     '../overlay/scratch-gui/static/code-examples/crisplib-nrf24-bench.json', import.meta.url), 'utf8'));
 
 async function compile (code, target, format, language, options) {
-    assert.equal(target, 'atmega328p');
     assert.equal(language, 'c');
     const linked = await linkNrf24CircuitC(code, target, {baseURL, fetchAsset});
     assert.match(linked, /#line 1 "main.c"/);
@@ -40,28 +41,39 @@ async function compile (code, target, format, language, options) {
         return result;
     }
     await writeFile(source, linked);
-    execFileSync('avr-gcc', ['-mmcu=atmega328p', '-std=c99', '-Os', '-Wall', '-Wextra',
+    execFileSync('avr-gcc', ['-mmcu=' + target, '-std=c99', '-Os', '-Wall', '-Wextra',
         source, '-o', elf], {stdio: 'inherit'});
     execFileSync('avr-objcopy', ['-O', 'ihex', '-R', '.eeprom', elf, hex]);
     return {base64: (await readFile(hex)).toString('base64')};
 }
 
 try {
-    for (const device of nrf24AvrDevices) {
+    const devices = nrf24NativeDevices.filter(device => !process.env.NRF24_DEVICE || process.env.NRF24_DEVICE === device);
+    assert.ok(devices.length, 'Unknown NRF24_DEVICE');
+    for (const device of devices) {
         const creator = new SB3Creator();
         creator.parse(nrf24BenchPseudocode(device));
         assert.deepEqual(creator.warnings, []);
         const code = creator.generateC();
-        await assert.rejects(linkNrf24CircuitC(code, 'atmega2560', {baseURL, fetchAsset}), /requires Arduino Uno/);
+        await assert.rejects(linkNrf24CircuitC(code, 'stm32f030', {baseURL, fetchAsset}), /nRF24 native C supports/);
         await assert.rejects(linkNrf24CircuitC(code, 'atmega328p', {baseURL,
             fetchAsset: async () => Response.json({...sdk, common: {}})}), /missing the nRF24 source files/);
-        const built = await requestNrf24CircuitBuild({source: code, device, compile});
         const fixture = reseatCrispLibCircuit(structuredClone(bench), 'nrf24', device);
-        assert.equal(fixture.parts.find(({id}) => id === 'uno').kind, device.replace('-', '_'));
-        const replay = avrWiredReplayFactory(built.firmware.text);
+        assert.equal(fixture.parts.find(({id}) => id === 'uno').kind, nrf24CircuitKind(device));
+        let replay;
+        if (device === 'pico' && !hosted) {
+            const linked = await linkNrf24CircuitC(code, 'rp2040', {baseURL, fetchAsset});
+            const image = buildPicoCImage(linked, {gcc: process.env.ARM_GCC || 'arm-none-eabi-gcc'});
+            replay = await picoWiredReplayFactory(image.uf2, 'pico');
+        } else {
+            const built = await requestNrf24CircuitBuild({source: code, device, compile});
+            replay = device === 'pico' ? picoSramWiredReplayFactory(built.firmware.bytes) :
+                avrWiredReplayFactory(built.firmware.text, built.target);
+        }
         const options = {
             complete: /RADIO DONE/,
-            wiredPins: ['D2', 'D4', 'D9', 'D10', 'D11', 'D12', 'D13'],
+            deadlineMs: 500,
+            wiredPins: [2, 4, 9, 10, 11, 12, 13].map(pin => crispLibCircuitPinName(device, pin, 'nrf24')),
             observe: () => () => {}
         };
         const {output} = await replay(fixture, options);
@@ -72,7 +84,7 @@ try {
         fixture.wires = fixture.wires.filter(({id}) => id !== 'w6');
         assert.equal(fixture.wires.length, wireCount - 1);
         assert.equal((await replay(fixture, options)).output.trim(), 'RADIO DONE');
-        console.log(device + (hosted ? ' hosted' : ' local') + ' AVR compile and wired nRF24 replay passed');
+        console.log(device + (hosted ? ' hosted' : ' local') + ' compile and wired nRF24 replay passed');
     }
 } finally {
     await rm(dir, {recursive: true, force: true});
