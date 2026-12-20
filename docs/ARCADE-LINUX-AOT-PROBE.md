@@ -2101,7 +2101,7 @@ MakeCode frames. The 1,199-snapshot corpus audit found
 
 ### Linux Arcade raster, timer, and tilemap support
 
-The full audit covered 1,199 archived projects with verified inputs. Native six-frame smoke passed for 398, including 1 new passes. All 397 previous passes retained their frame hashes. Offline pinned PXT compiled each new native pass.
+The full audit covered 1,199 archived projects with verified inputs. Native six-frame smoke passed for 398, including one new pass. All 397 previous passes retained their frame hashes. Offline pinned PXT compiled each new native pass.
 
 - Local numeric coordinate helpers can use expression-bodied `const` arrows,
   typed parameters, literal defaults, and an omitted Boolean tested as a
@@ -2865,15 +2865,46 @@ All 289 source tests and four Linux package tests passed.
   remaining projects were 164 at preparation, 331
   at lowering, 4 at runtime, and 205 empty.
 
+### Linux Arcade Sprite Data, palette aliases, and splash dismissal
+
+- The pinned Sprite Data v0.2.1 path stores named signed integers and
+  Boolean values on separate sprite instances. The 20-frame replay
+  covers increment from an absent key, null access, and a replacement
+  sprite starting without the destroyed sprite's data. The unchanged
+  `mrlilholt/demoforcodereview2` archive passes its native smoke schedule.
+- Constructed and current Palette values now share mutable RGB storage
+  when assigned through aliases. Reassignment leaves older aliases
+  intact. Palette fades clone their endpoints, so later alias writes
+  preserve the running fade. The alias replay matches 24 frames, and
+  the prior 30 palette and 36 waiter frames still match.
+- Synchronous procedures with explicit Sprite results pass a
+  generation-tagged reference through locals, calls and Sprite lists.
+  The replay matches 21 frames and sprite poses across null results,
+  expiry and slot reuse. The unchanged Dani and Adam archive now
+  reaches a separate nullable numeric comparison at line 195.
+- In Hero Run, the root HUD can redraw while a suspended tile handler
+  still owns the previous splash pixels. The two dismissal frames now
+  match, raising the exact continuation count from 255 to 257 of 385.
+  Tight HUD panel comparisons match all 73 next-map samples. The
+  remaining differences include scene/cloud pixels outside the HUD.
+
+- The combined source suite passed 291 checks. The full audit and targeted rerun verified
+  1,199 archived projects and recorded 496 native smoke passes,
+  with one new pass and zero prior passes lost.
+  The initial audit found an early read of procedure return context. The
+  patched build reran all 11 affected archives and restored all eight
+  previous passes. The
+  remaining projects were 163 at preparation, 331
+  at lowering, 4 at runtime, and 205 empty.
+
 ### Next Linux Arcade capabilities
 
-- **Hero Run after the first level transition.** Keep the exact 200-frame
-  enemy-contact replay and the verified unlock splash. Use the existing
-  385-frame input schedule to qualify the two frames between splash
-  dismissal and map placement, the scene differences after the first
-  four next-map frames, and the HUD drift from 7,230 ms. Keep the
-  original archive and compare complete RGB frames alongside camera,
-  HUD, and sprite poses until the tracked differences close.
+- **Hero Run after the first level transition.** Preserve the exact
+  200-frame enemy-contact replay, the unlock splash, and the two newly
+  matched splash-dismissal frames. Compare the remaining full-scene
+  differences with the same 385-frame schedule. Check the first
+  divergent effect pixels, camera state, sprite poses, and the tight
+  HUD panel crops against pinned MakeCode.
 - **Versioned package gaps.** Rank the exact dependency and version groups
   in `unsupportedDependencyCounts`. Distinguish unsupported packages from
   unqualified versions of already integrated packages. For each admitted
@@ -2900,13 +2931,20 @@ All 289 source tests and four Linux package tests passed.
   a live scene. Verify storage, overridden method dispatch and callable
   fields against pinned MakeCode. Re-audit the unchanged Cursor Menu
   archive without broadening the admitted scalar class storage model.
-- **Mutable Color Fading palettes and scene ownership.** Preserve the
-  30-frame palette comparison and the 36 waiter frames. Admit aliased
-  palette bindings only after a fixture compares writes and reads through
-  both aliases. In a separate parent/modal replay, compare color snapshots
-  before the modal opens, while each scene has a fade, and through modal
-  dismissal. Check waiter resumption and parent restoration against the
-  pinned implementation. Re-audit all nine original Color Fading projects.
+- **Color Fading preset aliases and scene ownership.** Preserve the
+  24-frame alias replay, the 30-frame palette comparison, and the 36
+  waiter frames. Verify whether changing an alias of a named preset is
+  observable through future references. In a separate parent/modal replay,
+  compare color snapshots before the modal opens, while each scene has a
+  fade, and through modal dismissal. Check waiter resumption and parent
+  restoration against pinned MakeCode. Re-audit all nine Color Fading
+  archives after extending the implementation.
+- **Nullable numeric Sprite-producing procedure arguments.** Preserve the
+  explicit Sprite-result replay. In the unchanged Dani and Adam archive,
+  give line 195 a qualified integer-or-null argument representation.
+  Compare an explicit zero, null, and an ordinary coordinate. Check
+  conditional fallback, call evaluation order, and any later blocker in
+  the unchanged project before counting it as a native smoke pass.
 - **Short nested tile contacts during wall replacement motion.** Keep
   the 16-frame guarded direct-jump replay. Use the short-placement variant
   in the wall replay evidence. Compare all frames through the nested
