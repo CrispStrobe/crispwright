@@ -63,6 +63,10 @@ void game_set_image_pixel(const struct arcade_image *image, int32_t x, int32_t y
     const char *source, int line);
 void game_map_image_rect(const struct arcade_image *image, int32_t x, int32_t y, int32_t width,
     int32_t height, const struct arcade_list *buffer, const char *source, int line);
+void game_draw_image_line(const struct arcade_image *image, int32_t x0, int32_t y0, int32_t x1,
+    int32_t y1, int32_t color, const char *source, int line);
+void game_draw_image_circle(const struct arcade_image *image, int32_t x, int32_t y, int32_t radius,
+    int32_t color, bool filled, const char *source, int line);
 void game_fill_image_rect(const struct arcade_image *image, int32_t x, int32_t y, int32_t width,
     int32_t height, int32_t color, const char *source, int line);
 void game_fill_image_polygon4(const struct arcade_image *image, const int32_t points[8], int32_t color,
@@ -299,6 +303,15 @@ double game_sprite_coordinate(unsigned slot, enum arcade_coordinate coordinate);
 void game_position_precise(unsigned slot, double x, double y);
 void game_write_coordinate(unsigned slot, enum arcade_coordinate coordinate, double value, int adjustment);
 void game_velocity_precise(unsigned slot, double x, double y);
+bool game_sprite_is_destroyed(struct arcade_sprite_ref sprite);
+double game_sprite_distance_between(struct arcade_sprite_ref from, struct arcade_sprite_ref to, const char *source, int line);
+double game_sprite_angle_from(struct arcade_sprite_ref from, struct arcade_sprite_ref to, const char *source, int line);
+void game_place_sprite_at_angle(struct arcade_sprite_ref sprite, double angle, double distance,
+    struct arcade_sprite_ref from, const char *source, int line);
+void game_set_sprite_velocity_at_angle(struct arcade_sprite_ref sprite, double angle, double speed,
+    const char *source, int line);
+struct arcade_list *game_sprites_within(int32_t kind, double distance, struct arcade_sprite_ref center,
+    const char *source, int line);
 void game_follow_sprite(unsigned slot, int target, double speed, double turn_rate);
 void game_sprite_say_legacy(unsigned slot, const char16_t *value, double duration, int32_t foreground, int32_t background);
 void game_sprite_say_text(unsigned slot, const char16_t *value, int32_t duration, int32_t foreground, int32_t background);
@@ -364,6 +377,7 @@ int32_t game_info_value(enum arcade_info_field field);
 int32_t game_info_best_score(void);
 bool game_info_has(enum arcade_info_field field);
 bool game_has_ended(void);
+_Noreturn void game_reset_program(void);
 extern const char arcade_score_id[65];
 enum arcade_scoring { ARCADE_SCORE_HIGH, ARCADE_SCORE_LOW, ARCADE_SCORE_NONE };
 void game_finish(bool win);
@@ -377,8 +391,12 @@ void game_set_finish_message(bool win, const char16_t *message);
 struct arcade_text_value {
     char16_t data[129];
 };
+int32_t game_text_compare(struct arcade_text_value left, struct arcade_text_value right);
+bool game_text_equal(struct arcade_text_value left, struct arcade_text_value right);
+struct arcade_text_value game_text_from_char_code(double value, const char *source, int line);
 struct arcade_text_value game_text_join(struct arcade_text_value left, struct arcade_text_value right,
     const char *source, int line);
+void game_console_log(const char16_t *value);
 struct arcade_text_value game_text_number(double value, const char *source, int line);
 struct arcade_dialog_buffer {
     char16_t *data;
@@ -482,6 +500,7 @@ enum arcade_boolean_cell { ARCADE_BOOLEAN_MISSING, ARCADE_BOOLEAN_FALSE, ARCADE_
 struct arcade_list *game_create_list(enum arcade_list_kind kind, size_t count, const void *items,
     const char *source, int line);
 struct arcade_list *game_create_buffer(int32_t length, const char *source, int line);
+struct arcade_list *game_checked_buffer(struct arcade_list *buffer, const char *source, int line);
 int32_t game_buffer_get(const struct arcade_list *buffer, int32_t index);
 void game_buffer_set(struct arcade_list *buffer, int32_t index, int32_t value);
 void game_image_get_rows(const struct arcade_image *image, int32_t column, struct arcade_list *buffer,
@@ -504,12 +523,15 @@ int32_t game_list_number_index_of(const struct arcade_list *list, int32_t number
 int32_t game_list_real_index_of(const struct arcade_list *list, double number, int32_t from,
                                   const char *source, int line);
 struct arcade_list_item game_list_get(const struct arcade_list *list, int32_t index, const char *source, int line);
+double game_list_number_for_ordering(const struct arcade_list *list, int32_t index, const char *source, int line);
 const struct arcade_image *game_list_image_at(const struct arcade_list *list, int32_t index,
     const char *source, int line);
 struct arcade_list_item game_list_pick_random(const struct arcade_list *list, bool allow_empty, const char *source, int line);
 void game_list_set(struct arcade_list *list, int32_t index, struct arcade_list_item value,
     const char *source, int line);
 void game_list_push(struct arcade_list *list, struct arcade_list_item value, const char *source, int line);
+void game_list_insert_at(struct arcade_list *list, int32_t index, struct arcade_list_item value,
+    const char *source, int line);
 void game_list_remove_at(struct arcade_list *list, int32_t index, const char *source, int line);
 struct arcade_list_item game_list_shift(struct arcade_list *list, bool allow_empty, const char *source, int line);
 struct arcade_text_value game_list_text_at(const struct arcade_list *list, int32_t index,

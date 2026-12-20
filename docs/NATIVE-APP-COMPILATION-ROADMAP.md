@@ -481,8 +481,10 @@ and verifies the relocated application. The shared provider still has a
 single-file source contract. The standalone packager also preserves active
 Python and its pinned generated TypeScript. Standalone project packages
 verify regenerated resource companions and preserve the original project
-files. Legacy JRES preprocessing and the general value, scheduling,
-ownership and graphics gates remain open.
+files. The standalone packager also binds legacy JRES projects to the
+prepared native source and verifies the relocated application. Shared
+project packaging and general value, scheduling, ownership and graphics
+qualification remain open.
 
 - [ ] **NA-03a, values and control:** define the derived native representation,
   numeric/string/list conversions, variables, arrays, procedures, closures and

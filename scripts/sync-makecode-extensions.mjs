@@ -245,6 +245,17 @@ export const EXTENSIONS = [
         holder: 'Microsoft Corporation',
         target: 'arcade',
         usedBy: ['Arcade Tilemaps v1.12.0 projects and Linux differential replays']
+    },
+    {
+        id: 'arcade-sprite-util',
+        spec: 'github:jwunderl/arcade-sprite-util#v0.4.1',
+        repo: 'jwunderl/arcade-sprite-util',
+        tag: 'v0.4.1',
+        commit: '3990483c33eac14e71e37570f7fca5df0ccfe1d1',
+        licence: 'MIT',
+        holder: 'Joey Wunderlich',
+        target: 'arcade',
+        usedBy: ['Arcade Sprite Utils v0.4.1 projects and Linux differential replays']
     }
 ];
 

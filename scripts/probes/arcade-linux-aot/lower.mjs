@@ -5,10 +5,10 @@ import {createRequire} from 'node:module';
 import {arcadeValues, BACKGROUND_WORKER, BOOLEAN_LIST, BUFFER_LIST, BUFFER_REFERENCE, IMAGE_LIST, IMAGE_REFERENCE, OPTIONAL_BOOLEAN, LIST_ELEMENTS, NUMBER_LIST, REAL_LIST, SCENE_KIND_INDEX, SPRITE_LIST, SPRITE_REFERENCE, TEXT_LIST, LEGACY_TILE_LIST, LEGACY_TILE_LOCATION, TILE_LOCATION, TILEMAP_DATA} from './lower-values.mjs';
 import {arcadeMusic} from './lower-music.mjs';
 import {decodePackedArcadeImage} from '../../../overlay/scratch-gui/src/lib/bw-makecode/arcade-assets.js';
-import {MOTION_MATH, motionValueDeclarations} from './lower-motion-values.mjs';
+import {DARTS_MATH, MOTION_MATH, SPRITE_UTIL_MATH, motionValueDeclarations} from './lower-motion-values.mjs';
 import {lowerMovementPath} from './lower-movement.mjs';
 import {lowerScalarClasses} from './lower-scalar-classes.mjs';
-import {ARCADE_BACKGROUND_SCROLL_SPEC, ARCADE_TEXT_SPEC, ARCADE_TILEMAPS_SPEC, ARCADE_TIMERS_SPEC, arcadeProjectAssetLookup, arcadeProjectSources} from './project.mjs';
+import {ARCADE_BACKGROUND_SCROLL_SPEC, ARCADE_SPRITE_UTIL_SPEC, ARCADE_TEXT_SPEC, ARCADE_TILEMAPS_SPEC, ARCADE_TIMERS_SPEC, arcadeProjectAssetLookup, arcadeProjectSources} from './project.mjs';
 import {lowerArcadeTilemap, lowerProjectTilemap, paletteIndex} from './lower-tilemap.mjs';
 
 const requireGui = createRequire(new URL('../../../packages/scratch-gui/package.json', import.meta.url));
@@ -523,9 +523,13 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
         }
         return id;
     }
+    const projectDependencies = projectFiles?.['pxt.json'] ? JSON.parse(projectFiles['pxt.json']).dependencies : null;
+    const usesSpriteUtil = projectDependencies?.['arcade-sprite-util'] === ARCADE_SPRITE_UTIL_SPEC;
+    const motionCalls = new Map([...MOTION_MATH, ...(projectDependencies?.darts === '*' ? DARTS_MATH : []),
+        ...(usesSpriteUtil ? SPRITE_UTIL_MATH : [])]);
     const {motion: motionValues, realLists, readsMotion: inferredMotion} = motionValueDeclarations(
         ts, file, new Set([...COORDINATES, ...MOTION_RATES]), COORDINATE_ARITHMETIC, functions.values(),
-        operation => functions.get(procedureId(operation)));
+        operation => functions.get(procedureId(operation)), motionCalls, Boolean(normalizedClasses));
     const procedureEffect = new Map();
     const activeProcedures = new Set();
     function analyzeProcedure (id, node) {
@@ -660,7 +664,6 @@ game_continue_after_tile_move(${resume});`));
     const pendingSprites = new Set();
     const spriteKinds = new Map(SPRITE_KINDS);
     let nextKind = 1003;
-    const projectDependencies = projectFiles?.['pxt.json'] ? JSON.parse(projectFiles['pxt.json']).dependencies : null;
     const arcadeText = projectDependencies?.['arcade-text'] === ARCADE_TEXT_SPEC;
     const usesBackgroundScroll = projectDependencies?.['arcade-background-scroll'] === ARCADE_BACKGROUND_SCROLL_SPEC;
     if (arcadeText) spriteKinds.set('SpriteKind.Text', nextKind++);
@@ -786,7 +789,8 @@ game_continue_after_tile_move(${resume});`));
             const api = name(operation.expression);
             if (api === 'image.create') return IMAGE_REFERENCE;
             if (BUFFER_CONSTRUCTORS.has(api)) return BUFFER_REFERENCE;
-            if (api === 'sprites.allOfKind' || indexedSpriteSetCall(operation)) return SPRITE_LIST;
+            if (api === 'sprites.allOfKind' || (usesSpriteUtil && api === 'spriteutils.getSpritesWithin') ||
+                indexedSpriteSetCall(operation)) return SPRITE_LIST;
             if (api === 'scene.getTilesByType' && usesColorCodedTilemap && !functions.has(api)) return LEGACY_TILE_LIST;
             const member = operation.expression;
             if (ts.isPropertyAccessExpression(member) && member.name.text === 'blit') return 'boolean';
@@ -1296,6 +1300,8 @@ game_continue_after_tile_move(${resume});`));
             return listLiteral(node, scope, BOOLEAN_LIST);
         }
         if (ts.isArrayLiteralExpression(node) && node.elements.length &&
+            node.elements.every(item => isDialogString(item, scope))) return listLiteral(node, scope, TEXT_LIST);
+        if (ts.isArrayLiteralExpression(node) && node.elements.length &&
             node.elements.every(item => hasImageValue(item, scope))) return listLiteral(node, scope, IMAGE_LIST);
         if (ts.isArrayLiteralExpression(node) && node.elements.length &&
             node.elements.every(item => bufferOperand(item, scope))) return listLiteral(node, scope, BUFFER_LIST);
@@ -1337,6 +1343,16 @@ game_continue_after_tile_move(${resume});`));
                 return {type: procedure.resultType, code: invokeProcedure(procedure, nodes, args)};
             }
         }
+        if (ts.isCallExpression(node) && name(node.expression) === 'spriteutils.getSpritesWithin' &&
+            usesSpriteUtil && !scope.has('spriteutils') && !functions.has('spriteutils.getSpritesWithin')) {
+            const nodes = call(node, 3);
+            const [kind, distance, center] = nodes;
+            const operands = [{type: 'number', code: integerExpression(kind, scope)},
+                {type: 'real', code: coordinateExpression(distance, scope)},
+                {type: SPRITE_REFERENCE, code: spriteArgument(center, scope)}];
+            return {type: SPRITE_LIST, code: sequence(nodes, operands, args =>
+                `game_sprites_within(${args.join(', ')}, __FILE__, __LINE__)`)};
+        }
         if (ts.isCallExpression(node) && name(node.expression) === 'sprites.allOfKind' &&
             !functions.has('sprites.allOfKind') && !scope.has('sprites')) {
             const [kind] = call(node, 1);
@@ -1377,6 +1393,15 @@ game_continue_after_tile_move(${resume});`));
             ([receiver, offset]) => readListItem(list.type, receiver, offset, field));
         if (kind === 'BOOLEAN') return {type, code: `(${code} == ARCADE_BOOLEAN_TRUE)`, booleanCell: code};
         return {type, code, numericListItem: type === 'number' || type === 'real', booleanRow: kind === 'BOOLEAN_ROWS'};
+    }
+
+    function numericListOrderingOperand (node, scope) {
+        const item = listItemSource(node, scope);
+        if (!item?.index || ![NUMBER_LIST, REAL_LIST].includes(item.list.type)) return null;
+        const {list, target, index} = item;
+        return {type: 'real', code: sequence([target, index],
+            [list, {type: 'number', code: integerExpression(index, scope)}], ([receiver, offset]) =>
+                `game_list_number_for_ordering(${receiver}, ${offset}, __FILE__, __LINE__)`)};
     }
 
     function readListItem (listType, receiver, offset, field) {
@@ -1452,7 +1477,7 @@ game_continue_after_tile_move(${resume});`));
             args.push({type: 'number', code: integerExpression(value, scope)});
         }
         return sequence(nodes, args, ordered =>
-            `game_buffer_${value ? 'set' : 'get'}(${ordered.join(', ')})`);
+            `game_buffer_${value ? 'set' : 'get'}(game_checked_buffer(${ordered[0]}, __FILE__, __LINE__), ${ordered.slice(1).join(', ')})`);
     }
 
     function listAssignment (operation, scope) {
@@ -1611,6 +1636,19 @@ game_continue_after_tile_move(${resume});`));
         if (method.name.text === '_pickRandom') {
             call(form, 0);
             return '(void)' + listPickRandom(list, true) + ';';
+        }
+        if (['insertAt', 'unshift'].includes(method.name.text) && (list.type === NUMBER_LIST || list.type === REAL_LIST)) {
+            const insertion = method.name.text === 'insertAt';
+            const args = call(form, insertion ? 2 : 1);
+            const [index, item] = insertion ? args : [null, args[0]];
+            const element = LIST_ELEMENTS.get(list.type);
+            const nodes = [method.expression, ...(insertion ? [index] : []), item];
+            const operands = [list, ...(insertion ? [{type: 'number', code: integerExpression(index, scope)}] : []),
+                listElementValue(item, scope, element)];
+            return sequence(nodes, operands, ordered => {
+                const [target, offset, value] = insertion ? ordered : [ordered[0], '0', ordered[1]];
+                return `game_list_insert_at(${target}, ${offset}, ${packListValue(element.field, value)}, __FILE__, __LINE__)`;
+            }) + ';';
         }
         if (method.name.text === 'removeAt' && (list.type === NUMBER_LIST || list.type === REAL_LIST)) {
             const [index] = call(form, 1);
@@ -1855,9 +1893,10 @@ game_continue_after_tile_move(${resume});`));
     }
 
     function motionMath (node, scope) {
-        if (!ts.isCallExpression(node) || scope.has('Math')) return null;
+        if (!ts.isCallExpression(node)) return null;
         const api = name(node.expression);
-        const math = MOTION_MATH.get(api);
+        if (scope.has(api.split('.')[0])) return null;
+        const math = motionCalls.get(api);
         if (!math || functions.has(api)) return null;
         if (math.alwaysReal || node.arguments.some(argument => coordinateOperand(argument, scope))) return math;
         return null;
@@ -1911,8 +1950,12 @@ game_continue_after_tile_move(${resume});`));
         }
         const math = motionMath(node, scope);
         if (math) {
-            return orderedCoordinates(call(node, math.arity), scope,
-                args => `${math.functionName}(${args.join(', ')})`);
+            const nodes = call(node, math.arity);
+            if (math.sprites) {
+                const args = nodes.map(sprite => ({type: SPRITE_REFERENCE, code: spriteArgument(sprite, scope)}));
+                return sequence(nodes, args, ordered => `${math.functionName}(${ordered.join(', ')}, __FILE__, __LINE__)`);
+            }
+            return orderedCoordinates(nodes, scope, args => `${math.functionName}(${args.join(', ')})`);
         }
         if (ts.isParenthesizedExpression(node)) return coordinateExpression(node.expression, scope);
         if (ts.isNumericLiteral(node)) {
@@ -2018,8 +2061,7 @@ game_continue_after_tile_move(${resume});`));
         if (byte) return {type: 'number', code: byte};
         const collection = listItem(form, scope) ?? listExpression(form, scope);
         if (collection) return collection;
-        if ((expectedType === 'text' && (ts.isStringLiteralLike(form) || ts.isTemplateExpression(form))) ||
-            (isDialogConcatenation(form, scope) && (expectedType === 'text' || usesTextBinding(form, scope)))) {
+        if (ts.isStringLiteralLike(form) || ts.isTemplateExpression(form) || isDialogConcatenation(form, scope)) {
             return {type: 'text', code: textValue(form, scope)};
         }
         if (constantImage(form, scope)) {
@@ -2033,6 +2075,16 @@ game_continue_after_tile_move(${resume});`));
             if ((operator === '||' && coordinateOperand(form, scope)) ||
                 (COORDINATE_ARITHMETIC.has(operator) && readsMotionValue(form, scope))) {
                 return {type: 'real', code: coordinateExpression(form, scope)};
+            }
+            if (['<', '<=', '>', '>='].includes(operator)) {
+                const terms = [form.left, form.right];
+                const indexed = terms.map(term => numericListOrderingOperand(term, scope));
+                if (indexed.some(Boolean)) {
+                    const args = terms.map((term, index) => indexed[index] ??
+                        {type: 'real', code: values.requireType(term, values.expression(term, scope), 'real')});
+                    return {type: 'boolean', code: sequence(terms, args, ([left, right]) =>
+                        `((${left}) ${operator} (${right}))`)};
+                }
             }
             const compare = COUNTDOWN_COMPARISONS.get(operator);
             if (compare === '==' || compare === '!=') {
@@ -2144,7 +2196,9 @@ game_continue_after_tile_move(${resume});`));
                 }
             }
             if (form.name.text === 'length' && !form.questionDotToken) {
-                const list = bufferOperand(form.expression, scope) ?? listExpression(form.expression, scope);
+                const buffer = bufferOperand(form.expression, scope);
+                if (buffer) return {type: 'number', code: `game_list_length(game_checked_buffer(${buffer.code}, __FILE__, __LINE__))`};
+                const list = listExpression(form.expression, scope);
                 if (list) return {type: 'number', code: `game_list_length(${list.code})`};
             }
             const target = spriteMember(form, scope);
@@ -2181,6 +2235,25 @@ game_continue_after_tile_move(${resume});`));
         if (!ts.isCallExpression(form)) return null;
         const api = name(form.expression);
         const member = form.expression;
+        if (isCharacterCodeCall(form, scope)) {
+            const [value] = call(form, 1);
+            return {type: 'text',
+                code: `game_text_from_char_code(${coordinateExpression(value, scope)}, __FILE__, __LINE__)`};
+        }
+        if (ts.isPropertyAccessExpression(member) && member.name.text === 'compare' &&
+            isDialogString(member.expression, scope)) {
+            if (member.questionDotToken) refuse(member, 'Compare Arcade text directly.');
+            const [argument] = call(form, 1);
+            const nodes = [member.expression, argument];
+            const args = nodes.map(node => ({type: 'text',
+                code: values.requireType(node, values.expression(node, scope, 'text'), 'text')}));
+            return {type: 'number', code: sequence(nodes, args, ([left, right]) =>
+                `game_text_compare(${left}, ${right})`)};
+        }
+        if (api === 'spriteutils.isDestroyed' && usesSpriteUtil && !scope.has('spriteutils') && !functions.has(api)) {
+            const [target] = call(form, 1);
+            return {type: 'boolean', code: `game_sprite_is_destroyed(${spriteArgument(target, scope)})`};
+        }
         const keyboardKey = browserKey(api, 'isPressed', scope, form);
         if (keyboardKey !== null) {
             call(form, 0);
@@ -2886,6 +2959,9 @@ game_continue_after_tile_move(${resume});`));
         ['flipX', ['game_flip_image', 0, true]],
         ['flipY', ['game_flip_image', 0, false]],
         ['drawRect', ['game_draw_image_rect', 5]],
+        ['drawLine', ['game_draw_image_line', 5]],
+        ['drawCircle', ['game_draw_image_circle', 4, false]],
+        ['fillCircle', ['game_draw_image_circle', 4, true]],
         ['mapRect', ['game_map_image_rect', 5]],
         ['drawImage', ['game_draw_image', 3, true]],
         ['drawTransparentImage', ['game_draw_image', 3, false]]
@@ -2923,14 +2999,33 @@ game_continue_after_tile_move(${resume});`));
                 if (method === 'game_map_image_rect' && index === 4) {
                     return {type: BUFFER_REFERENCE, code: values.requireType(node, values.expression(node, scope), BUFFER_REFERENCE)};
                 }
-                const code = method === 'game_set_image_pixel' && index < 2 ?
-                    shimInteger(node, scope) : integerExpression(node, scope);
+                const pixelCoordinate = method === 'game_set_image_pixel' && index < 2 ||
+                    method === 'game_draw_image_line' && index < 4 ||
+                    method === 'game_draw_image_circle' && index < 3;
+                const code = pixelCoordinate ? shimInteger(node, scope) : integerExpression(node, scope);
                 return {type: 'number', code};
             })];
             return sequence([image, ...args], operands, ordered =>
                 `${method}(${[...ordered, ...options].join(', ')}, __FILE__, __LINE__)`) + ';';
         }
         const api = name(form.expression);
+        if (usesSpriteUtil && !scope.has('spriteutils') && !functions.has(api) &&
+            (api === 'spriteutils.placeAngleFrom' || api === 'spriteutils.setVelocityAtAngle')) {
+            const place = api === 'spriteutils.placeAngleFrom';
+            const nodes = call(form, place ? 4 : 3);
+            const operands = nodes.map((node, index) => index === 0 || index === 3 ?
+                {type: SPRITE_REFERENCE, code: spriteArgument(node, scope)} :
+                {type: 'real', code: coordinateExpression(node, scope)});
+            const method = place ? 'game_place_sprite_at_angle' : 'game_set_sprite_velocity_at_angle';
+            return sequence(nodes, operands, args => `${method}(${args.join(', ')}, __FILE__, __LINE__)`) + ';';
+        }
+        if (api === 'console.log' && !scope.has('console') && !functions.has(api)) {
+            const [message] = call(form, 1);
+            const text = message.kind === ts.SyntaxKind.NullKeyword ? {code: 'u"null"'} :
+                dialogArgument(message, scope, 'console_log', true, 128, false, textSpriteLiteral);
+            const invoke = `game_console_log(${text.code});`;
+            return text.setup ? body([text.setup, invoke]) : invoke;
+        }
         if (api === 'browserEvents.setCursorVisible' && !scope.has('browserEvents')) {
             if (!usesBrowserEvents) refuse(form, 'Enable the bundled browser-events dependency for pointer input.');
             const [visible] = call(form, 1);
@@ -2998,6 +3093,12 @@ game_continue_after_tile_move(${resume});`));
         }
         const played = music.emit(form);
         if (played) return played;
+        if ((api === 'control.reset' || api === 'game.reset') &&
+            ts.isPropertyAccessExpression(member) && !member.questionDotToken &&
+            !scope.has(name(member.expression)) && !functions.has(api)) {
+            call(form, 0);
+            return 'game_reset_program();';
+        }
         if (api === 'game.gameOverPlayerWin' || api === 'mp.gameOverPlayerWin') {
             const [player] = call(form, 1);
             const number = api === 'mp.gameOverPlayerWin' ? selectedPlayer(player, scope) :
@@ -3047,7 +3148,8 @@ game_continue_after_tile_move(${resume});`));
         if (api === 'game.setDialogFrame' || api === 'game.setDialogCursor') {
             const [image] = call(form, 1);
             const frame = api === 'game.setDialogFrame';
-            const rows = literalImage(image, frame ? 36 : 24, frame ? 36 : 24);
+            const limit = frame ? 36 : 64;
+            const rows = literalImage(image, limit, limit);
             if (frame && rows[0].length < 3) {
                 refuse(image, 'Use a dialog frame at least three pixels wide.');
             }
@@ -3988,7 +4090,7 @@ game_continue_after_tile_move(${resume});`));
             }
             if (node.initializer) {
                 const value = node.initializer;
-                const literal = (type === 'number' && ts.isNumericLiteral(value)) ||
+                const literal = (type === 'number' && (ts.isNumericLiteral(value) || values.isNegativeNumberLiteral(value))) ||
                     (type === 'boolean' && [ts.SyntaxKind.TrueKeyword, ts.SyntaxKind.FalseKeyword].includes(value.kind)) ||
                     (type === IMAGE_REFERENCE && value.kind === ts.SyntaxKind.NullKeyword);
                 if (!literal) refuse(value, 'Use a number or boolean literal or a null Image for an Arcade parameter default.');
@@ -4395,6 +4497,7 @@ game_continue_after_tile_move(${resume});`));
         if (!ts.isCallExpression(node)) return false;
         const api = name(node.expression);
         return api === 'tiles.placeOnTile' || api === 'tiles.placeOnRandomTile' || api === 'scene.placeOnRandomTile' || api === 'scene.place' ||
+            (usesSpriteUtil && api === 'spriteutils.placeAngleFrom') ||
             (ts.isPropertyAccessExpression(node.expression) && ['setPosition', 'place'].includes(node.expression.name.text));
     }
 
@@ -4548,21 +4651,20 @@ game_continue_after_tile_move(${resume});`));
         return ts.isCallExpression(node) && ['game.splash', 'game.showLongText'].includes(name(node.expression));
     }
 
-    function usesTextBinding (node, scope) {
-        if (ts.isIdentifier(node)) return scope.get(node.text)?.type === 'text';
-        if (ts.isCallExpression(node)) return functions.get(procedureId(node))?.resultType === 'text';
-        if (ts.isParenthesizedExpression(node)) return usesTextBinding(node.expression, scope);
-        return ts.isBinaryExpression(node) && (usesTextBinding(node.left, scope) || usesTextBinding(node.right, scope));
-    }
-
     function isDialogConcatenation (node, scope) {
         return ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.PlusToken &&
             (isDialogString(node.left, scope) || isDialogString(node.right, scope));
     }
 
+    function isCharacterCodeCall (node, scope) {
+        return ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) &&
+            !node.expression.questionDotToken && name(node.expression) === 'String.fromCharCode' &&
+            !scope.has('String') && !namespaces.has('String') && !sprites.has('String') && !functions.has('String.fromCharCode');
+    }
+
     function isDialogString (node, scope) {
         if (ts.isParenthesizedExpression(node)) return isDialogString(node.expression, scope);
-        return ts.isStringLiteralLike(node) || ts.isTemplateExpression(node) ||
+        return ts.isStringLiteralLike(node) || ts.isTemplateExpression(node) || isCharacterCodeCall(node, scope) ||
             ts.isIdentifier(node) && scope.get(node.text)?.type === 'text' ||
             ts.isCallExpression(node) && functions.get(procedureId(node))?.resultType === 'text' ||
             listItemSource(node, scope)?.list.type === TEXT_LIST || isDialogConcatenation(node, scope);
@@ -4781,7 +4883,11 @@ game_continue_after_tile_move(${resume});`));
         const scope = new Map(parentScope);
         const block = statement.statement;
         if (ts.isForOfStatement(statement)) {
-            const list = isLegacyTileSelection(statement.expression, scope) ? null : listExpression(statement.expression, scope);
+            const iterable = unwrapHandler(statement.expression);
+            const spriteLiteral = ts.isArrayLiteralExpression(iterable) && iterable.elements.length &&
+                iterable.elements.every(item => spriteIdentity(item, scope));
+            const list = spriteLiteral ? listLiteral(iterable, scope, SPRITE_LIST) :
+                isLegacyTileSelection(statement.expression, scope) ? null : listExpression(statement.expression, scope);
             return list ? listForOf(statement, list, scope, callback, fiber, region) :
                 tileForOf(statement, scope, callback, fiber, region);
         }
