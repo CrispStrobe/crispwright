@@ -964,8 +964,8 @@ test('Arcade tile placement refuses a number used as a tile location', () => {
 
 test('the Arcade probe bounds literal tilemap storage', () => {
     const set = `\ntiles.setCurrentTilemap(${oneTile})\n`;
-    assert.doesNotThrow(() => lowerArcadeProbe(source + set.repeat(8)));
-    assert.throws(() => lowerArcadeProbe(source + set.repeat(9)), /up to eight tilemap instances/);
+    assert.doesNotThrow(() => lowerArcadeProbe(source + set.repeat(32)));
+    assert.throws(() => lowerArcadeProbe(source + set.repeat(33)), /up to 32 tilemap instances/);
 });
 
 const wallSource = await readFile(new URL('../scripts/probes/arcade-linux-aot/wall-game.ts', import.meta.url), 'utf8');

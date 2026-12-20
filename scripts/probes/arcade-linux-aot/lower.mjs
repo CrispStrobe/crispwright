@@ -2496,7 +2496,7 @@ game_continue_after_tile_move(${resume});`));
             return writeCoordinate(target, operation, scope);
         }
         if (MOTION_RATES.has(target.member)) {
-            if (contact) refuse(operation, `Change sprite acceleration or friction outside the synchronous ${contact.kind} callback.`);
+            if (contact?.kind === 'wall') refuse(operation, 'Change sprite acceleration or friction outside the synchronous wall callback.');
             if (operator !== ts.SyntaxKind.EqualsToken) refuse(operation, 'Assign Arcade sprite acceleration or friction with =.');
             const rate = coordinateOperand(operation.right, scope) ?
                 coordinateExpression(operation.right, scope) : integerExpression(operation.right, scope);
@@ -2531,8 +2531,9 @@ game_continue_after_tile_move(${resume});`));
         return lowerProjectTilemap(entry, form, mapDefinitions.length, lookup, refuse, fresh);
     };
     const createTilemap = (form, fresh = false) => {
-        const limit = arcadeTilemaps ? maxWorldMaps : 8;
-        if (mapDefinitions.length === limit) refuse(form, `This probe supports up to ${arcadeTilemaps ? limit : 'eight'} tilemap instances.`);
+        if (mapDefinitions.length === maxWorldMaps) {
+            refuse(form, `This probe supports up to ${maxWorldMaps} tilemap instances.`);
+        }
         const map = isProjectMap(form) ? projectTilemap(form, fresh) :
             lowerArcadeTilemap(ts, form, mapDefinitions.length, {name, call, refuse, literalImage});
         mapDefinitions.push(map);
@@ -4362,7 +4363,10 @@ game_continue_after_tile_move(${resume});`));
 
     function pauseMillis (form, scope) {
         const [duration] = call(form, 1);
-        return integerExpression(duration, scope);
+        // Resume at the first whole-millisecond tick at or after the duration.
+        return coordinateOperand(duration, scope) ?
+            `game_number_round(${coordinateExpression(duration, scope)}, ARCADE_CEIL, __FILE__, __LINE__)` :
+            integerExpression(duration, scope);
     }
 
     function containsPause (node) {
