@@ -298,6 +298,10 @@ const crispLibLessons = [
     {id: 'max7219-chain', title: {en: 'CrispLib Two MAX7219 matrices', de: 'CrispLib Zwei MAX7219-Matrizen'}},
     {id: 'max7219-scroll', title: {en: 'CrispLib MAX7219 scrolling rows', de: 'CrispLib-MAX7219: laufende Zeilen'}},
     {id: 'max7219', title: {en: 'CrispLib MAX7219 LED matrix', de: 'CrispLib-MAX7219-LED-Matrix'}},
+    {id: 'nrf24', title: {en: 'CrispLib nRF24 packet exchange', de: 'CrispLib nRF24-Paketaustausch'}, description: {
+        en: 'Send a byte between two radios, then retune to see how a missing acknowledgment is detected.',
+        de: 'Sende ein Byte zwischen zwei Funkmodulen und prüfe beim Kanalwechsel die fehlende Empfangsbestätigung.'
+    }},
     {id: 'mcp3008', title: {en: 'CrispLib MCP3008 ADC', de: 'CrispLib-MCP3008-ADC'}},
     {id: 'bh1750', title: {en: 'CrispLib BH1750 light sensor', de: 'CrispLib-BH1750-Lichtsensor'}},
     {id: 'as5600', title: {en: 'CrispLib AS5600 angle sensor', de: 'CrispLib-AS5600-Winkelsensor'}},

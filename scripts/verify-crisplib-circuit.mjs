@@ -406,6 +406,60 @@ if (process.env.CRISPLIB_CHECK_CALENDAR) {
     }
 }
 
+if (process.env.CRISPLIB_CHECK_RADIO) {
+    const card = crispLibCircuitExamples().find(entry => entry.id === 'crisplib-nrf24');
+    for (const language of languages) {
+        for (const board of crispLibCircuitAvailability('nrf24').targets) {
+            test(language + ' exchanges bytes on wired nRF24 radios on ' + board, {timeout: 150000}, async () => {
+                const variant = card.variants.find(({codeExample}) =>
+                    codeExample.language === (language === 'crispbasic' ? 'basic' : language));
+                assert.ok(variant);
+                const source = board === 'arduino-uno' ? variant.codeExample.source : null;
+                const result = await page.evaluate(([lang, target, code]) =>
+                    window.bench.runBench(lang, 'nrf24', false, code, target, null, 120000),
+                [language, board, source]);
+                assert.equal(result.status, language === 'crispbasic' ? 'completed' : 0, result.text);
+                assert.match(result.text, /CIRCUIT[- ]OK/);
+                assert.deepEqual(result.text.match(/\b(65|67)\b/g), ['65', '67']);
+                assert.equal(result.released, true);
+            });
+        }
+    }
+}
+
+if (process.env.CRISPLIB_CHECK_EEPROM) {
+    const card = crispLibCircuitExamples().find(entry => entry.id === 'crisplib-at24c02');
+    for (const language of languages) {
+        for (const board of crispLibCircuitAvailability('at24c02').targets) {
+            test(language + ' saves and loads EEPROM blocks on ' + board, {timeout: 150000}, async () => {
+                const variant = card.variants.find(({codeExample}) =>
+                    codeExample.language === (language === 'crispbasic' ? 'basic' : language));
+                assert.ok(variant);
+                const source = board === 'arduino-uno' ? variant.codeExample.source : null;
+                const result = await page.evaluate(([lang, target, code]) =>
+                    window.bench.runBench(lang, 'at24c02', false, code, target, null, 120000, true),
+                [language, board, source]);
+                assert.equal(result.status, language === 'crispbasic' ? 'completed' : 0, result.text);
+                assert.match(result.text, /CIRCUIT[- ]OK/);
+                assert.deepEqual(result.eeprom, [91, 166, 255, 255]);
+                assert.deepEqual(result.retainedEeprom, [91, 166, 0, 1, 2, 3, 4, 5, 6, 195]);
+                assert.equal(result.released, true);
+                const frames = clockFrames(result.i2cEdges);
+                assert.deepEqual(frames.map(frame => frame.values), [
+                    [0xa0, 7, 91], [0xa0],
+                    [0xa0, 8, 166, 0, 1, 2, 3, 4, 5, 6], [0xa0],
+                    [0xa0, 16, 195], [0xa0],
+                    [0xa0, 7], [0xa1, 91, 166, 0, 1, 2, 3, 4, 5],
+                    [0xa0, 15], [0xa1, 6, 195],
+                    [0xa4]
+                ]);
+                assert.equal(frames[7].repeated, true);
+                assert.equal(frames[9].repeated, true);
+            });
+        }
+    }
+}
+
 if (process.env.CRISPLIB_CHECK_DISPLAY_CONTROLS) {
     const cards = new Map(crispLibCircuitExamples().map(card => [card.id, card]));
     const displays = ['seven-segment', 'hd44780', 'lcd20', 'max7219', 'ssd1306', 'sh1106'];
@@ -475,14 +529,14 @@ if (process.env.CRISPLIB_CHECK_API_DOCS && process.env.CRISPLIB_SDK_DIR) {
     // Each number is the quick start's last printed value on the authored Uno fixture.
     const expectedConsole = {
         gpio: 1, pwm: 0, motor: 0, pcf8574: 0, hd44780: 0, ds3231: 29,
-        mcp4725: 2048, at24c02: 91, max7219: 0, mcp3008: 2500, bh1750: 156,
+        mcp4725: 2048, at24c02: 166, max7219: 0, mcp3008: 2500, bh1750: 156,
         as5600: 2700, ssd1306: 0, sh1106: 0, bmp280: 9876, servo: 0, tcs34725: 195,
-        ina219: 4800, mpu6050: 1000, veml7700: 2688, sgp30: 38,
+        ina219: 4800, mpu6050: 1000, veml7700: 2688, sgp30: 38, nrf24: 0,
         '74hc595': 0, '74hc165': 1, 'seven-segment': 0, 'keypad-4x4': 56, tmp36: 247
     };
     const fence = String.fromCharCode(96).repeat(3);
     for (const language of languages) {
-        for (const device of [...libraries, 'sh1106']) {
+        for (const device of [...libraries, 'sh1106', 'nrf24']) {
             test(`${language} runs the ${device} API quick start`, {timeout: 90000}, async () => {
                 const text = await readFile(resolve(process.env.CRISPLIB_SDK_DIR,
                     `docs/circuit-api/${pages[device] || device}.md`), 'utf8');
