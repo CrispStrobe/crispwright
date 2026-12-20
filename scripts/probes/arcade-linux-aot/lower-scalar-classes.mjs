@@ -406,6 +406,23 @@ export function lowerScalarClasses (ts, input, refuse) {
         const signature = checker.getSignatureFromDeclaration(node);
         return signature && registry.get(checker.getReturnTypeOfSignature(signature)?.getSymbol());
     };
+    function inferredNumericFieldResult (node) {
+        const signature = checker.getSignatureFromDeclaration(node);
+        if (!signature || !(checker.getReturnTypeOfSignature(signature).flags & ts.TypeFlags.NumberLike)) return false;
+        function returnsField (child) {
+            if (ts.isFunctionLike(child)) return false;
+            if (ts.isReturnStatement(child) && child.expression) {
+                const value = unparen(child.expression);
+                if (ts.isPropertyAccessExpression(value) && !value.questionDotToken) {
+                    const field = lookup(classValue(value.expression), 'fields', value.name.text);
+                    return fieldType(field?.member.type) === 'number';
+                }
+            }
+            return ts.forEachChild(child, returnsField);
+        }
+        // The original numeric type is lost when the field becomes a backing-list read.
+        return returnsField(node.body);
+    }
     // Standalone builds have no extension entry points. An unreferenced
     // namespace export with a mixed class/number result needs no native ABI.
     const unusedMixedExports = new Map();
@@ -726,7 +743,8 @@ export function lowerScalarClasses (ts, input, refuse) {
             }
         }
         if (omittedExports.has(node)) return [];
-        if (ts.isFunctionDeclaration(node) && node.body && !node.type && returnClass(node)) {
+        if (ts.isFunctionDeclaration(node) && node.body && !node.type &&
+                (returnClass(node) || inferredNumericFieldResult(node))) {
             const children = [];
             ts.forEachChild(node, child => { if (child !== node.body) children.push(child); });
             return join([renderRange(origin, start(node.body), children), emit(': number '), render(node.body)]);
