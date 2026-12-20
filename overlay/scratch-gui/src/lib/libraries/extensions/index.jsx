@@ -192,6 +192,22 @@ export default [
         featured: true
     },
     {
+        name: 'Machine Bus',
+        extensionId: 'machine',
+        iconURL: 'static/extension-posters/csp.png',
+        insetIconURL: 'static/extension-posters/csp-badge.png',
+        description: 'Write the AY sound, TMS9918 video and 65C22 port chips and the memory of a 6502 or Z80 breadboard computer — bundled built-in.',
+        featured: true
+    },
+    {
+        name: 'Z80 Ports',
+        extensionId: 'z80',
+        iconURL: 'static/extension-posters/csp.png',
+        insetIconURL: 'static/extension-posters/csp-badge.png',
+        description: 'Write the MC6850 serial and MC6845 video chips and read the input buffer on a Z80 breadboard computer — bundled built-in.',
+        featured: true
+    },
+    {
         name: 'Controller',
         extensionId: 'controller',
         iconURL: 'static/extension-posters/controller.svg',

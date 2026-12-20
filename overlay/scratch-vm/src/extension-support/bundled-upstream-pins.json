@@ -151,6 +151,20 @@
             "bytes": 15234,
             "repo": "CrispStrobe/cw-board",
             "commit": "78719c9479faca7fe07e8d794ec53a5f2fbfd778"
+        },
+        "machine": {
+            "path": "extensions/CrispStrobe/machine.js",
+            "sha256": "a48d0eeb8b50ec89bd363edae986de18576bd77a32e4226090e692779f7223b9",
+            "bytes": 7634,
+            "repo": "CrispStrobe/extensions",
+            "commit": "48d5f7900c034efb97730cda82dddda4e508a85d"
+        },
+        "z80": {
+            "path": "extensions/CrispStrobe/z80.js",
+            "sha256": "f77ad28d0c4fd26e7617def9d7077b412747de3c716bb7e0860899e5b1d6e436",
+            "bytes": 4287,
+            "repo": "CrispStrobe/extensions",
+            "commit": "48d5f7900c034efb97730cda82dddda4e508a85d"
         }
     }
 }
