@@ -1382,6 +1382,15 @@ game_continue_after_tile_move(${resume});`));
         return {type, code, numericListItem: type === 'number' || type === 'real', booleanRow: kind === 'BOOLEAN_ROWS'};
     }
 
+    function numericListOrderingOperand (node, scope) {
+        const item = listItemSource(node, scope);
+        if (!item?.index || ![NUMBER_LIST, REAL_LIST].includes(item.list.type)) return null;
+        const {list, target, index} = item;
+        return {type: 'real', code: sequence([target, index],
+            [list, {type: 'number', code: integerExpression(index, scope)}], ([receiver, offset]) =>
+                `game_list_number_for_ordering(${receiver}, ${offset}, __FILE__, __LINE__)`)};
+    }
+
     function readListItem (listType, receiver, offset, field) {
         const parameters = `${receiver}, ${offset}, __FILE__, __LINE__`;
         if (listType === IMAGE_LIST) return `game_list_image_at(${parameters})`;
@@ -2049,6 +2058,16 @@ game_continue_after_tile_move(${resume});`));
             if ((operator === '||' && coordinateOperand(form, scope)) ||
                 (COORDINATE_ARITHMETIC.has(operator) && readsMotionValue(form, scope))) {
                 return {type: 'real', code: coordinateExpression(form, scope)};
+            }
+            if (['<', '<=', '>', '>='].includes(operator)) {
+                const terms = [form.left, form.right];
+                const indexed = terms.map(term => numericListOrderingOperand(term, scope));
+                if (indexed.some(Boolean)) {
+                    const args = terms.map((term, index) => indexed[index] ??
+                        {type: 'real', code: values.requireType(term, values.expression(term, scope), 'real')});
+                    return {type: 'boolean', code: sequence(terms, args, ([left, right]) =>
+                        `((${left}) ${operator} (${right}))`)};
+                }
             }
             const compare = COUNTDOWN_COMPARISONS.get(operator);
             if (compare === '==' || compare === '!=') {
