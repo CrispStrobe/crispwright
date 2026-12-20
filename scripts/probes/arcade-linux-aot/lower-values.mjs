@@ -163,6 +163,9 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
             const empty = emptyImage(node, scope);
             if (empty) return {type: IMAGE_REFERENCE, code: empty};
         }
+        if (expectedType === BUFFER_REFERENCE && undefinedValue(node, scope)) {
+            return {type: BUFFER_REFERENCE, code: 'NULL'};
+        }
         const state = namespaceBinding(node, scope);
         if (state) {
             if (handlerArity(state.type)) refuse(node, 'Use an Arcade handler in an assignment or call.');
@@ -190,7 +193,7 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
                 if (value?.booleanCell) {
                     return {type: 'boolean', code: `(${value.booleanCell} ${equality.get(node.operatorToken.kind)} ARCADE_BOOLEAN_MISSING)`};
                 }
-                if (value?.booleanRow) {
+                if (value?.booleanRow || value?.type === BUFFER_REFERENCE) {
                     return {type: 'boolean', code: `(${value.code} ${equality.get(node.operatorToken.kind)} NULL)`};
                 }
             }
@@ -210,8 +213,8 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
                 return {type: 'boolean', code: equality.get(node.operatorToken.kind) === '==' ?
                     `!${binding.symbol}.defined` : `${binding.symbol}.defined`};
             }
-            if (binding && LIST_ELEMENTS.has(binding.type)) {
-                return {type: 'boolean', code: `(${binding.symbol} ${equality.get(node.operatorToken.kind)} NULL)`};
+            if (binding && (LIST_ELEMENTS.has(binding.type) || binding.type === BUFFER_REFERENCE)) {
+                return {type: 'boolean', code:  `(${binding.symbol} ${equality.get(node.operatorToken.kind)} NULL)`};
             }
         }
         if (ts.isCallExpression(node) || ts.isPropertyAccessExpression(node) || ts.isIdentifier(node) ||
@@ -237,8 +240,7 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
         if (node.kind === kinds.TrueKeyword || node.kind === kinds.FalseKeyword) {
             return {type: 'boolean', code: node.kind === kinds.TrueKeyword ? 'true' : 'false'};
         }
-        const negativeLiteral = ts.isPrefixUnaryExpression(node) && node.operator === kinds.MinusToken &&
-            ts.isNumericLiteral(node.operand);
+        const negativeLiteral = isNegativeNumberLiteral(node);
         if (ts.isNumericLiteral(node) || negativeLiteral) {
             const value = Number(negativeLiteral ? node.operand.text : node.text) * (negativeLiteral ? -1 : 1);
             if (!Number.isInteger(value) || value < -2147483648 || value > 2147483647) {
@@ -255,9 +257,6 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
                 return {type: 'boolean', code: `!(${condition(node.operand, scope)})`};
             }
             if (node.operator === kinds.MinusToken) {
-                if (isNegativeNumberLiteral(node) && Number(node.operand.text) === 2147483648) {
-                    return {type: 'number', code: 'INT32_MIN'};
-                }
                 const operand = expression(node.operand, scope);
                 if (operand.type === 'real') return {type: 'real', code: `-(${operand.code})`};
                 return {type: 'number', code: checked('0', '-', requireType(node.operand, operand, 'number'))};

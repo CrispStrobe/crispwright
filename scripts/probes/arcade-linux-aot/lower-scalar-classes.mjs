@@ -135,7 +135,8 @@ export function lowerScalarClasses (ts, input, refuse) {
                 }
             } else if (ts.isPropertyDeclaration(member)) {
                 if (!plainName(member.name) || !supportedFieldType(member.type) || member.modifiers?.length ||
-                        member.questionToken || member.exclamationToken || (!member.initializer && !anchorType(member.type)) || cls.fields.has(member.name.text)) {
+                        member.questionToken || member.exclamationToken || (!member.initializer &&
+                            !anchorType(member.type) && fieldType(member.type) !== 'Buffer') || cls.fields.has(member.name.text)) {
                     refuse(member, 'Initialize each Arcade class field with an explicit number, Boolean, string, Sprite, Image, Buffer, authored class or authored class array type.');
                 }
                 if (['Sprite', 'Image'].includes(fieldType(member.type)) &&
@@ -425,7 +426,8 @@ export function lowerScalarClasses (ts, input, refuse) {
                 return anchorParts.map(([part], index) => store(anchorName(field, part), values[index]));
             }
             return store(field, ts.isParameter(member) ? render(member.name) :
-                classType(member.type) && isNull(member.initializer) ? emit(nullSlot) : render(member.initializer));
+                !member.initializer ? emit('undefined') :
+                    classType(member.type) && isNull(member.initializer) ? emit(nullSlot) : render(member.initializer));
         });
         const parameters = params => intersperse(params.map(parameter => parameterProperty(parameter) ?
             renderRange(start(parameter.name), parameter.end, [parameter.name, parameter.type,
