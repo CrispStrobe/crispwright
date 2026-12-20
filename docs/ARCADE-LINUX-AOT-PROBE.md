@@ -2802,6 +2802,36 @@ All 289 source tests and four Linux package tests passed.
   remaining projects were 167 at preparation, 346
   at lowering, 4 at runtime, and 204 empty.
 
+### Linux Arcade archive coverage and modal pointer state
+
+- The camera accepts a declared sprite that is still null before its first
+  assignment. The initial call leaves the camera unfollowed. The 15-frame
+  MakeCode comparison covers the delayed assignment and an explicit later
+  follow. Three unchanged archives pass the native smoke schedule.
+- Division by a nonzero signed integer literal keeps fractional values
+  through scalar declarations and assignments. The 13-frame area example
+  covers both positive and negative divisors. Four unchanged trapezoid
+  projects pass the native smoke schedule and compile in pinned MakeCode.
+- Projects can extend the Arcade `controller` namespace with procedures
+  and enums without replacing SDK members. The 37-frame replay exercises
+  authored and SDK calls together. The original `abnomal-pixel/dino` fork
+  now passes its six-frame native smoke schedule.
+- Sprite conditions test whether the object reference is present through
+  destruction and slot reuse. Status bar callbacks can pass their
+  generation-tagged attached sprite as an argument. The two replays match
+  34 frames. Both unchanged darzu shooter archives pass their smoke
+  schedules. A full power-up replay remains open.
+- SDL updates physical pointer state during dialogs while suppressing
+  callbacks from the covered scene. The modal replay matches 36 full RGB
+  and sprite-pose samples, and the focus and capture replay still passes
+  at both viewport sizes. Seven dismissal-window frames remain open.
+
+- The combined source suite passed 290 checks. The offline audit verified
+  1,199 archived projects and recorded 491 native smoke passes,
+  with 13 new passes and zero prior passes lost. The
+  remaining projects were 167 at preparation, 332
+  at lowering, 4 at runtime, and 205 empty.
+
 ### Next Linux Arcade capabilities
 
 - **Hero Run after the first level transition.** Keep the exact 200-frame
@@ -2819,12 +2849,19 @@ All 289 source tests and four Linux package tests passed.
   fixtures for the supported API. Keep other versions outside the
   allowlist. Re-audit the projects that use the version and confirm PXT
   compilation for each new Linux pass.
-- **Desktop browser events across modal scenes.** Use two overlapping
-  interactive sprites with listeners in the parent and modal scenes.
-  Compare button and pointer events before opening, during the dialog,
-  and immediately after closing with pinned MakeCode. Verify retained
-  listener identity, capture release and held-key repeats across both
-  scene boundaries. Retain the existing two-viewport focus replay.
+- **Desktop browser events across modal scenes.** Keep the 36 exact
+  root-scene, splash, and settled-restoration samples and the two-viewport
+  focus replay. Extend the differential fixture to the seven excluded
+  dismissal samples. Compare the first restored frame and held-key repeat
+  deadlines on both sides of that boundary. Add a modal-only listener and
+  verify its registration, delivery and disposal while the parent listener
+  retains its identity and receives fresh input after restoration.
+- **Status bar shooter power-ups.** Use both original darzu shooter archives
+  that now pass the smoke schedule. Enter the double-fire power-up path and
+  exercise its active and expired checks, status bar callbacks, and slot reuse.
+  Compare shots and sprite poses through expiry in pinned MakeCode. Verify
+  the observed lifespan and attachment behavior before extending stale
+  sprite member reads.
 - **Cursor Menu SDK inheritance and dispatch.** Qualify an authored
   subclass of the SDK Sprite type and its construction and lifetime on
   a live scene. Verify storage, overridden method dispatch and callable
