@@ -21,10 +21,10 @@ struct arcade_palette_value {
     unsigned count;
 };
 struct arcade_palette_value game_color_palette(bool original);
-struct arcade_list *game_create_palette(struct arcade_palette_value value);
+struct arcade_list *game_create_palette(struct arcade_palette_value value, bool read_only);
 struct arcade_palette_value game_read_palette(const struct arcade_list *palette);
 int32_t game_palette_color(const struct arcade_list *palette, int32_t index);
-void game_palette_write_color(struct arcade_list *palette, int32_t index, int32_t color);
+void game_palette_write_color(struct arcade_list *palette, int32_t index, int32_t color, const char *source, int line);
 void game_color_copy(struct arcade_palette_value palette, int32_t start, int32_t length, int32_t offset);
 void game_color_fade(struct arcade_palette_value from, struct arcade_palette_value to, int32_t duration);
 void game_color_fade_current(struct arcade_palette_value to, int32_t duration);

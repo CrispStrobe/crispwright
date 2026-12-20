@@ -374,6 +374,7 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
     const animationFrames = [];
     const movementPaths = [];
     const namespaceImageRoots = [], namespaceListRoots = [];
+    const namedColorPaletteBindings = new Map();
     const namedAnimations = new Map();
     const actionAnimations = new Map();
     const emittedAnimations = new Map();
@@ -2207,10 +2208,12 @@ game_continue_after_tile_move(${resume});`));
         if (usesColorExtension && !scope.has('color') && ts.isCallExpression(form) && !form.questionDotToken) {
             const api = name(form.expression);
             if ((api === 'color.hexArrayToPalette' || api === 'color.currentPalette') && !functions.has(api)) {
-                return {type: PALETTE_REFERENCE, code: 'game_create_palette(' + colorPaletteValue(form) + ')'};
+                return {type: PALETTE_REFERENCE, code: 'game_create_palette(' + colorPaletteValue(form) + ', false)'};
             }
         }
         if (ts.isPropertyAccessExpression(form) && !form.questionDotToken) {
+            const named = namedColorPalette(form, scope);
+            if (named) return {type: PALETTE_REFERENCE, code: named.symbol};
             const palette = colorPaletteBinding(form.expression, scope);
             if (palette && form.name.text === 'length') {
                 return {type: 'number', code: '(game_list_length(' + palette.symbol + ') / 3)'};
@@ -3196,10 +3199,28 @@ game_continue_after_tile_move(${resume});`));
         ['drawImage', ['game_draw_image', 3, true]],
         ['drawTransparentImage', ['game_draw_image', 3, false]]
     ]);
+    function namedColorPalette (node, scope) {
+        if (!usesColorExtension || scope.has('color') || !ts.isPropertyAccessExpression(node) ||
+                node.questionDotToken || !ts.isIdentifier(node.expression) || node.expression.text !== 'color') return null;
+        const key = node.name.text;
+        if (functions.has('color.' + key)) return null;
+        const colors = fixedColorPalettes.get(key);
+        if (!colors) return null;
+        let preset = namedColorPaletteBindings.get(key);
+        if (!preset) {
+            const symbol = 'arcade_named_palette_' + namedColorPaletteBindings.size;
+            preset = {symbol, colors};
+            namedColorPaletteBindings.set(key, preset);
+            namespaceStates.push(`static struct arcade_list *${symbol};`);
+            namespaceListRoots.push(symbol);
+        }
+        return preset;
+    }
+
     function colorPaletteBinding (node, scope) {
         node = unwrapHandler(node);
         const binding = ts.isIdentifier(node) && scope.get(node.text);
-        return binding?.type === PALETTE_REFERENCE ? binding : null;
+        return binding?.type === PALETTE_REFERENCE ? binding : namedColorPalette(node, scope);
     }
 
     function colorPaletteArgument (node, scope, symbol) {
@@ -3218,8 +3239,7 @@ game_continue_after_tile_move(${resume});`));
         node = unwrapHandler(node);
         const api = name(node);
         if (api === 'color.originalPalette') return 'game_color_palette(true)';
-        let colors = fixedColorPalettes.get(api.replace(/^color\./, ''));
-        if (!api.startsWith('color.')) colors = null;
+        let colors;
         if (ts.isCallExpression(node) && !node.questionDotToken) {
             const callee = name(node.expression);
             if (callee === 'color.currentPalette' && !functions.has(callee)) {
@@ -3249,7 +3269,7 @@ game_continue_after_tile_move(${resume});`));
                 const args = call(form, 2);
                 return sequence([form.expression.expression, ...args], [{type: PALETTE_REFERENCE, code: palette.symbol},
                     ...args.map(node => ({type: 'number', code: integerExpression(node, scope)}))],
-                values => 'game_palette_write_color(' + values.join(', ') + ')') + ';';
+                values => 'game_palette_write_color(' + values.join(', ') + ', __FILE__, __LINE__)') + ';';
             }
         }
         if (nameOfCall === 'image.setPalette' && !scope.has('image') && !functions.has(nameOfCall)) {
@@ -6658,7 +6678,10 @@ arcade_resume_${step}:;`);
         ...(projectPalette ? ['game_install_project_palette((const uint32_t[16]){' +
             projectPalette.map(color => '0x' + color.slice(1)).join(', ') + '});'] : []),
         ...[...browserKeysUsed].map(key => 'game_enable_browser_key(' + key + ');'),
-        ...trackSpriteBindings, ...trackImageBindings, ...trackLists, ...registerGlyphs, ...finishDefaults, ...start.slice(0, startupWaits[0]?.next)
+        ...trackSpriteBindings, ...trackImageBindings, ...trackLists,
+        ...[...namedColorPaletteBindings.values()].map(({symbol, colors}) =>
+            `${symbol} = game_create_palette((struct arcade_palette_value){ {${colors.join(', ')}}, ${colors.length} }, true);`),
+        ...registerGlyphs, ...finishDefaults, ...start.slice(0, startupWaits[0]?.next)
     ], true)));
     const hasEntryPoint = Boolean(start.length > inertNamespaceStores || handlers.size ||
         overlaps.length || wallHits.length || tileOverlaps.length || statusEvents.length || infoEvents.length || pointerHandlers.length || keyboardEvents.length);

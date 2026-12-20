@@ -3393,8 +3393,15 @@ int32_t game_palette_color(const struct arcade_list *palette, int32_t index) {
         game_buffer_get(palette, start + 2);
 }
 
-void game_palette_write_color(struct arcade_list *palette, int32_t index, int32_t color) {
+static bool list_is_read_only(const struct arcade_list *list);
+static void seal_list(struct arcade_list *list);
+
+void game_palette_write_color(struct arcade_list *palette, int32_t index, int32_t color, const char *source, int line) {
     if (index < 0 || index >= game_list_length(palette) / 3) return;
+    if (list_is_read_only(palette)) {
+        SDL_SetError("%s:%d: Writing to read only buffer.", source, line);
+        fail("Write Arcade palette");
+    }
     const uint32_t rgb = (uint32_t)color;
     const int32_t start = index * 3;
     game_buffer_set(palette, start, (rgb >> 16) & 255);
@@ -3402,11 +3409,12 @@ void game_palette_write_color(struct arcade_list *palette, int32_t index, int32_
     game_buffer_set(palette, start + 2, rgb & 255);
 }
 
-struct arcade_list *game_create_palette(struct arcade_palette_value value) {
+struct arcade_list *game_create_palette(struct arcade_palette_value value, bool read_only) {
     struct arcade_list *result = game_create_buffer(value.count * 3, __FILE__, __LINE__);
     for (unsigned index = 0; index < value.count; index++) {
-        game_palette_write_color(result, index, value.colors[index]);
+        game_palette_write_color(result, index, value.colors[index], __FILE__, __LINE__);
     }
+    if (read_only) seal_list(result);
     return result;
 }
 

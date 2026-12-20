@@ -11,8 +11,16 @@ struct arcade_list {
     void *items;
     enum arcade_list_kind kind;
     size_t length, capacity;
-    bool marked;
+    bool marked, read_only;
 };
+
+static bool list_is_read_only(const struct arcade_list *list) {
+    return list->read_only;
+}
+
+static void seal_list(struct arcade_list *list) {
+    list->read_only = true;
+}
 
 static struct arcade_list *lists;
 static size_t list_count, numeric_list_bytes, text_list_bytes;
