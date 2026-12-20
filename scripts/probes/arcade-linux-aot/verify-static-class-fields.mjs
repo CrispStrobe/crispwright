@@ -15,7 +15,7 @@ const fixture = [
     '            if (!Shared.instance) Shared.instance = new Shared()',
     '            return Shared.instance',
     '        }',
-    '        public add(amount: number): void { this.value += amount }',
+    '        public add(amount: number): void { this.value += amount };',
     '    }',
     '}',
     'class Independent {',

@@ -138,6 +138,7 @@ export function lowerScalarClasses (ts, input, refuse) {
     for (const cls of registry.values()) {
         const {node} = cls;
         for (const member of node.members) {
+            if (member.kind === ts.SyntaxKind.SemicolonClassElement) continue;
             if (ts.isConstructorDeclaration(member)) {
                 if (cls.ctor || !member.body || (!ordinaryVisibility(member) && !privateConstructor(member)) || !member.parameters.every(parameter => parameterOK(parameter, true))) {
                     refuse(member, 'Use one synchronous Arcade scalar constructor with ordinary number, Boolean, string, Sprite, Image or Buffer parameters and optional public field parameters.');
