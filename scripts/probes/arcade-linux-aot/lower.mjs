@@ -9,7 +9,7 @@ import {VENDORED_EXTENSIONS} from '../../../overlay/scratch-gui/src/lib/bw-makec
 import {DARTS_MATH, MOTION_MATH, RANDOM_RANGE_MATH, SPRITE_UTIL_MATH, isLiteralQuotient, motionValueDeclarations} from './lower-motion-values.mjs';
 import {lowerMovementPath} from './lower-movement.mjs';
 import {lowerScalarClasses} from './lower-scalar-classes.mjs';
-import {ARCADE_COLOR_SPEC, ARCADE_SPRITE_UTIL_SPEC, ARCADE_TEXT_SPEC, ARCADE_TIMERS_SPEC, arcadeProjectAssetLookup, arcadeProjectSources, isArcadeBackgroundScrollDependency, isArcadeTilemapsDependency, usesLegacyArcadeStatusBar} from './project.mjs';
+import {ARCADE_COLOR_SPEC, ARCADE_SPRITE_DATA_SPEC, ARCADE_SPRITE_UTIL_SPEC, ARCADE_TEXT_SPEC, ARCADE_TIMERS_SPEC, arcadeProjectAssetLookup, arcadeProjectSources, isArcadeBackgroundScrollDependency, isArcadeTilemapsDependency, usesLegacyArcadeStatusBar} from './project.mjs';
 import {lowerArcadeTilemap, lowerProjectTilemap, paletteIndex} from './lower-tilemap.mjs';
 
 const requireGui = createRequire(new URL('../../../packages/scratch-gui/package.json', import.meta.url));
@@ -2153,7 +2153,41 @@ game_continue_after_tile_move(${resume});`));
         return `&${map.symbol}`;
     }
 
+    const spriteDataKeys = new Map();
+    function spriteDataCall (form, scope, read) {
+        const api = name(form.expression);
+        const operation = (/^sprites\.(readDataNumber|readDataBoolean|setDataNumber|setDataBoolean|changeDataNumberBy)$/).exec(api)?.[1];
+        if (!operation || operation.startsWith('read') !== read || scope.has('sprites') || functions.has(api)) return null;
+        if (projectDependencies?.['arcade-sprite-data'] !== ARCADE_SPRITE_DATA_SPEC) {
+            refuse(form, 'Enable the pinned Arcade Sprite Data extension.');
+        }
+        const [sprite, key, value] = call(form, read ? 2 : 3);
+        if (!ts.isStringLiteralLike(key) || (key.text && (key.text in Object.prototype || key.text.length > 64))) {
+            refuse(key, 'Use an Arcade Sprite Data key literal of at most 64 characters outside the object prototype.');
+        }
+        if (key.text && !spriteDataKeys.has(key.text)) {
+            const capacity = Number(hostHeader.match(/^#define ARCADE_SPRITE_DATA_KEYS (\d+)$/m)[1]);
+            if (spriteDataKeys.size === capacity) refuse(key, `Use at most ${capacity} distinct Arcade Sprite Data keys.`);
+            spriteDataKeys.set(key.text, spriteDataKeys.size);
+        }
+        const index = key.text ? spriteDataKeys.get(key.text) : -1;
+        const ref = {type: SPRITE_REFERENCE, code: spriteArgument(sprite, scope)};
+        const boolean = operation.endsWith('Boolean');
+        if (read) return {type: boolean ? 'boolean' : 'number',
+            code: `game_sprite_data_read(${ref.code}, ${index}, ${boolean}, __FILE__, __LINE__)`};
+        const payload = boolean ? {type: 'boolean', code: booleanCondition(value, scope)} :
+            {type: 'number', code: integerExpression(value, scope)};
+        const mode = boolean ? 'ARCADE_DATA_BOOLEAN' :
+            operation === 'changeDataNumberBy' ? 'ARCADE_DATA_INCREMENT' : 'ARCADE_DATA_NUMBER';
+        return sequence([sprite, value], [ref, payload], ([actor, data]) =>
+            `game_sprite_data_write(${actor}, ${index}, ${data}, ${mode}, __FILE__, __LINE__)`) + ';';
+    }
+
     function arcadeExpression (form, scope, expectedType) {
+        if (ts.isCallExpression(form)) {
+            const data = spriteDataCall(form, scope, true);
+            if (data) return data;
+        }
         if (ts.isIdentifier(form) && scope.get(form.text)?.coordinateClosure) {
             refuse(form, 'Call this local Arcade coordinate function directly.');
         }
@@ -3149,6 +3183,8 @@ game_continue_after_tile_move(${resume});`));
     }
 
     const visualCall = (form, scope) => {
+        const data = spriteDataCall(form, scope, false);
+        if (data) return data;
         const nameOfCall = name(form.expression);
         if (nameOfCall === 'image.setPalette' && !scope.has('image') && !functions.has(nameOfCall)) {
             const [buffer] = call(form, 1);

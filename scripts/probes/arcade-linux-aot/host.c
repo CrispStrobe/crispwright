@@ -144,6 +144,8 @@ static struct arcade_sprite {
     uint64_t generation;
     int32_t kind, z, action;
     int32_t lifespan_ms;
+    int32_t data_values[ARCADE_SPRITE_DATA_KEYS];
+    uint32_t data_present, data_boolean;
     bool has_lifespan, has_action;
     unsigned flags, obstacles, dialog_depth;
     bool alive, detached, clipping, destroying, destroyed;
@@ -995,6 +997,33 @@ unsigned game_resolve_contact_sprite(struct arcade_sprite_ref ref, const char *s
     // A tile handler can still read the original object after destroying it.
     if (current_sprite_ref(ref)) return ref.slot;
     return game_resolve_sprite(ref, source, line);
+}
+
+int32_t game_sprite_data_read(struct arcade_sprite_ref sprite, int key, bool as_boolean,
+        const char *source, int line) {
+    if (!sprite.generation || key < 0) return 0;
+    const struct arcade_sprite *object = &sprites[game_resolve_sprite(sprite, source, line)];
+    const uint32_t bit = UINT32_C(1) << key;
+    if (as_boolean) return (object->data_present & bit) && object->data_values[key] != 0;
+    if (!(object->data_present & bit) || (object->data_boolean & bit)) {
+        SDL_SetError("%s:%d: Initialize Arcade sprite data with a number before reading it as a number", source, line);
+        fail("Read Arcade sprite data");
+    }
+    return object->data_values[key];
+}
+
+void game_sprite_data_write(struct arcade_sprite_ref sprite, int key, int32_t value,
+        enum arcade_sprite_data_write operation, const char *source, int line) {
+    if (!sprite.generation || key < 0) return;
+    struct arcade_sprite *object = &sprites[game_resolve_sprite(sprite, source, line)];
+    const uint32_t bit = UINT32_C(1) << key;
+    if (operation == ARCADE_DATA_INCREMENT && (object->data_present & bit)) {
+        value = arcade_checked_number((int64_t)object->data_values[key] + value, source, line);
+    }
+    object->data_values[key] = value;
+    object->data_present |= bit;
+    if (operation == ARCADE_DATA_BOOLEAN) object->data_boolean |= bit;
+    else object->data_boolean &= ~bit;
 }
 
 int game_optional_sprite(struct arcade_sprite_ref ref) {

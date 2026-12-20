@@ -325,6 +325,11 @@ void game_position_precise(unsigned slot, double x, double y);
 void game_write_coordinate(unsigned slot, enum arcade_coordinate coordinate, double value, int adjustment);
 void game_velocity_precise(unsigned slot, double x, double y);
 bool game_sprite_is_destroyed(struct arcade_sprite_ref sprite);
+#define ARCADE_SPRITE_DATA_KEYS 16
+enum arcade_sprite_data_write { ARCADE_DATA_NUMBER, ARCADE_DATA_BOOLEAN, ARCADE_DATA_INCREMENT };
+int32_t game_sprite_data_read(struct arcade_sprite_ref sprite, int key, bool as_boolean, const char *source, int line);
+void game_sprite_data_write(struct arcade_sprite_ref sprite, int key, int32_t value,
+    enum arcade_sprite_data_write operation, const char *source, int line);
 double game_sprite_distance_between(struct arcade_sprite_ref from, struct arcade_sprite_ref to, const char *source, int line);
 double game_sprite_angle_from(struct arcade_sprite_ref from, struct arcade_sprite_ref to, const char *source, int line);
 void game_place_sprite_at_angle(struct arcade_sprite_ref sprite, double angle, double distance,
