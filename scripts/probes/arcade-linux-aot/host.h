@@ -163,6 +163,7 @@ void game_set_wall(struct arcade_tile_location location, bool on);
 bool game_tile_equals(struct arcade_tile_location location, const struct arcade_image *tile);
 bool game_tile_is_wall(struct arcade_tile_location location);
 void game_place_on_tile(unsigned slot, struct arcade_tile_location location);
+void game_place_on_tile_from_wall(int slot, struct arcade_tile_location location, const char *source, int line);
 void game_camera_at(int32_t x, int32_t y);
 void game_camera_follow(int slot);
 void game_camera_shake(int32_t amplitude, int32_t duration);

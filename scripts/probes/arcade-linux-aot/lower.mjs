@@ -3476,9 +3476,14 @@ game_continue_after_tile_move(${resume});`));
         }
         if (api === 'tiles.placeOnTile') {
             const [sprite, location] = call(form, 2);
-            const slot = wallMotionSlot(sprite.kind === ts.SyntaxKind.NullKeyword ? -1 :
-                namedSprite(sprite, 'Expected a named Arcade sprite or null to place on a tile.', true, scope), form);
-            return `game_place_on_tile(${slot}, ${tileLocation(location, scope)});`;
+            const slot = sprite.kind === ts.SyntaxKind.NullKeyword ? -1 :
+                namedSprite(sprite, 'Expected a named Arcade sprite or null to place on a tile.', true, scope);
+            const cell = tileLocation(location, scope);
+            if (contact?.kind === 'wall' && tileWaits && slot !== contact.spriteSlot) {
+                return sequence([sprite, location], [{type: 'number', code: slot}, {type: TILE_LOCATION, code: cell}],
+                    ([target, tile]) => `game_place_on_tile_from_wall(${target}, ${tile}, __FILE__, __LINE__)`) + ';';
+            }
+            return `game_place_on_tile(${wallMotionSlot(slot, form)}, ${cell});`;
         }
         if (api === 'tiles.setTileAt' || api === 'tiles.setWallAt') {
             if (contact?.kind === 'wall') refuse(form, 'Edit tiles outside the synchronous wall callback.');

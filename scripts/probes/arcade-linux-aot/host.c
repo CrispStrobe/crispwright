@@ -863,7 +863,10 @@ struct arcade_tile_location game_sprite_tile(unsigned slot) {
         (int32_t)floor_divide(sprite->y_fp / SUBPIXELS, current_tile_size));
 }
 
-void game_place_on_tile(unsigned slot, struct arcade_tile_location location) {
+static bool jumps_across_wall_steps(int64_t dx, int64_t dy);
+
+static void place_on_tile(unsigned slot, struct arcade_tile_location location,
+        bool require_jump, const char *source, int line) {
     if (slot >= MAX_SPRITES || !sprites[slot].alive || !location.valid || !tilemap_generation) return;
     const int32_t x = game_tile_location_pixel(location, true, __FILE__, __LINE__);
     const int32_t y = game_tile_location_pixel(location, false, __FILE__, __LINE__);
@@ -871,7 +874,22 @@ void game_place_on_tile(unsigned slot, struct arcade_tile_location location) {
         SDL_SetError("Arcade tile location is outside the guarded fixed-point range");
         fail("Place Arcade sprite");
     }
+    // Direct jumps resolve clipping without dispatching tile contacts in the wall callback.
+    if (require_jump && !jumps_across_wall_steps((int64_t)x * SUBPIXELS - sprites[slot].x_fp,
+            (int64_t)y * SUBPIXELS - sprites[slot].y_fp)) {
+        SDL_SetError("%s:%d: A wall handler must jump to place another sprite while tile handlers can wait", source, line);
+        fail("Place another Arcade sprite");
+    }
     game_position(slot, (int)x, (int)y);
+}
+
+void game_place_on_tile(unsigned slot, struct arcade_tile_location location) {
+    place_on_tile(slot, location, false, __FILE__, __LINE__);
+}
+
+void game_place_on_tile_from_wall(int slot, struct arcade_tile_location location, const char *source, int line) {
+    game_require_other_wall_sprite(slot, source, line);
+    place_on_tile(slot, location, true, source, line);
 }
 
 void game_camera_follow(int slot) {
@@ -2243,6 +2261,10 @@ static void observe_tile_overlap(unsigned slot, const struct arcade_tilemap *map
     }
 }
 
+static bool jumps_across_wall_steps(int64_t dx, int64_t dy) {
+    return llabs(round_wall_coordinate(dx)) > WALL_STEP || llabs(round_wall_coordinate(dy)) > WALL_STEP;
+}
+
 static struct motion_wall_response move_sprite_on_chain(unsigned slot, int64_t x_fp, int64_t y_fp) {
     const int64_t limit = SUBPIXELS * (int64_t)POSITION_LIMIT;
     if (x_fp < -limit || x_fp > limit || y_fp < -limit || y_fp > limit) {
@@ -2256,7 +2278,7 @@ static struct motion_wall_response move_sprite_on_chain(unsigned slot, int64_t x
     const struct arcade_tilemap *map = sprite->dialog_depth ? NULL : tilemap;
     struct motion_wall_response walls = {0};
     if (!map) return walls;
-    if (llabs(round_wall_coordinate(dx)) > WALL_STEP || llabs(round_wall_coordinate(dy)) > WALL_STEP) {
+    if (jumps_across_wall_steps(dx, dy)) {
         // Direct jumps only try to resolve clipping at the destination.
         sprite->clipping = is_on_wall(sprite, map) && !resolve_clipping(sprite, map);
         return walls;
