@@ -4106,7 +4106,9 @@ game_continue_after_tile_move(${resume});`));
         procedure.parameters = procedure.definition.parameters.map((node, index) =>
             values.parameter(node, procedure.scope, types[index], globals,
                 ts.isIdentifier(node.name) &&
-                    (functions.has(node.name.text) || (types[index] === SPRITE_REFERENCE && namespaces.has(node.name.text)))));
+                    (functions.has(node.name.text) || (types[index] === SPRITE_REFERENCE && namespaces.has(node.name.text)) ||
+                        (types[index] === 'number' && node.name.text !== 'SpriteKind' && numericEnums.has(node.name.text) &&
+                            node.type && name(node.type) === node.name.text))));
         procedure.moves = tileWaits && procedureEffect.get(id).moves;
         procedure.waits = procedureEffect.get(id).waits;
     }
