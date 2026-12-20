@@ -16,6 +16,7 @@ const search = [
 ].join('\n');
 
 const source = [
+    'let index = 77',
     search,
     'const names = ["pear", "plum", "pear"]',
     'const marker = sprites.create(img`3`, SpriteKind.Player)',
@@ -23,7 +24,7 @@ const source = [
     'scene.setBackgroundColor(8)',
     'controller.A.onEvent(ControllerButtonEvent.Pressed, () => {',
     '    if (findName("pear", names) === 0 && findName("plum", names) === 1 &&',
-    '        findName("lime", names) === -1 && findName("pear", []) === -1) {',
+    '        findName("lime", names) === -1 && findName("pear", []) === -1 && index === 77) {',
     '        marker.setPosition(22, 25)',
     '        scene.setBackgroundColor(3)',
     '    }',
@@ -40,4 +41,7 @@ for (const unsupported of ['names.push(term)', 'names[0] = term', 'const alias =
     assert.throws(() => lowerArcadeProbe(source.replace('    for (let index', '    ' + unsupported + '\n    for (let index')),
         /Use an explicit number, boolean or tiles.Location type/);
 }
+assert.throws(() => lowerArcadeProbe(source.replace('names: any[]) {', 'names: any[]): number {')
+    .replace('let index = 0', 'let index = index')),
+    /Use the shadowed Arcade local after its declaration/);
 await writeFile(join(output, 'receipt.json'), JSON.stringify(receipt, null, 2) + '\n');

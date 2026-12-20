@@ -517,10 +517,13 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
     function shadowedScalar (node, scope, block) {
         const name = node.name.text;
         const outer = scope.get(name);
-        if (!outer?.lexicalBlock || outer.lexicalBlock === block || !ts.isBlock(block) ||
-            !['number', 'real', 'boolean'].includes(outer.type)) return undefined;
-        for (let ancestor = block.parent; ancestor !== outer.lexicalBlock; ancestor = ancestor.parent) {
-            if (!ancestor || ts.isFunctionLike(ancestor)) return undefined;
+        if (!outer || !['number', 'real', 'boolean'].includes(outer.type)) return undefined;
+        const loopScope = ts.isForStatement(block) && block.initializer === node.parent;
+        if (!loopScope) {
+            if (!outer.lexicalBlock || outer.lexicalBlock === block || !ts.isBlock(block)) return undefined;
+            for (let ancestor = block.parent; ancestor !== outer.lexicalBlock; ancestor = ancestor.parent) {
+                if (!ancestor || ts.isFunctionLike(ancestor)) return undefined;
+            }
         }
         // Scope maps are filled in declaration order. Do not resolve a
         // pre-declaration use, including a self-initializer, to the outer value.
@@ -543,7 +546,7 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
             !ts.isIdentifier(node.name) || node.exclamationToken) {
             refuse(node, 'Declare an Arcade binding with let or const and an identifier.');
         }
-        const block = list.parent.parent;
+        const block = ts.isForStatement(list.parent) ? list.parent : list.parent.parent;
         const shadowed = shadowedScalar(node, scope, block);
         const annotation = inferredBindingType(node) ?? declaredType(node.type);
         if (!node.initializer) {
