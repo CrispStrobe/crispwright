@@ -2775,11 +2775,16 @@ All 289 source tests and four Linux package tests passed.
   preserve class visibility through inheritance and getters. Initialized
   number, Boolean and string literals can supply the field type. Two
   13-frame replays match pinned MakeCode and cover field independence,
-  setter-free getters, parameter visibility and inherited access.
+  direct getters, parameter visibility and inherited access.
 - The archived untagged Background Scroll spelling resolves to the
   existing pinned implementation. The 45-frame comparison exercises
   both spellings. The original `Garrett916/animate-it-game-mods` passes
   the native smoke schedule and compiles in pinned MakeCode offline.
+- Status Bar v0.2.10 is pinned by tag and commit. Native status bars
+  apply that version's default smooth transition, with 15 exact RGB
+  frames and matching sprite positions. Two original archives compile
+  offline in PXT and reach native lowering. Both need support for a
+  nullable sprite reference used directly as a condition.
 
 ### Next Linux Arcade capabilities
 
