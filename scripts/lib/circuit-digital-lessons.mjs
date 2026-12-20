@@ -217,6 +217,83 @@ function alu (view) {
     }
 }
 
+function stack (view) {
+    const settle = () => {
+        const board = view.board;
+        board.advanceTo(board.getTime() + 25_000_000n);
+        board.advanceTo(board.getTime() + 25_000_000n);
+    };
+    let bits = 0;
+    const setc = mask => { bits = mask; view.set('swc', mask); settle(); };
+    const pulse = bit => { setc(bits | (1 << bit)); setc(bits & ~(1 << bit)); };
+    const sp = () => view.read('led_sp');
+    const clear = () => pulse(3);
+    const push = value => {
+        view.set('swd', value & 15);
+        settle();
+        pulse(0);
+        pulse(1);
+    };
+    const pop = () => { pulse(2); return view.read('led_d'); };
+    clear();
+    push(3);
+    push(7);
+    push(12);
+    const afterPush = sp();
+    const pops = [pop(), pop(), pop()];
+    view.record('pushing 3, 7, 12 leaves SP=3 and pops 12, 7, 3 back to SP=0',
+        [3, [12, 7, 3], 0], [afterPush, pops, sp()]);
+    clear();
+    for (let i = 0; i < 16; i++) push(i & 15);
+    view.record('sixteen pushes wrap the four-bit stack pointer to 0', 0, sp());
+}
+
+function callReturn (view) {
+    const settle = () => {
+        const board = view.board;
+        board.advanceTo(board.getTime() + 25_000_000n);
+        board.advanceTo(board.getTime() + 25_000_000n);
+    };
+    const tick = (sw = 'swc', otherBits = 0) => {
+        view.set(sw, otherBits | 1);
+        settle();
+        view.set(sw, otherBits);
+        settle();
+    };
+    const sp = () => view.read('led_sp');
+    const step = () => view.read('led_s', 3);
+    const CALL = 0b0101;
+    const RET = 0b0110;
+    view.set('swf', 0b100);
+    settle();
+    view.set('swf', 0);
+    settle();
+    const run = op => {
+        view.set('swi', op);
+        settle();
+        let guard = 0;
+        while (step() !== 0 && guard++ < 12) tick('swc');
+        settle();
+        for (let t = 0; t < 6; t++) {
+            if (t > 0) tick('swc');
+            settle();
+        }
+        tick('swc');
+        settle();
+    };
+    run(CALL);
+    const afterCall = sp();
+    run(CALL);
+    run(CALL);
+    const nested = sp();
+    run(RET);
+    const afterFirstRet = sp();
+    run(RET);
+    run(RET);
+    view.record('CALL nests SP 0->15->13 and RET unwinds 14->0',
+        [15, 13, 14, 0], [afterCall, nested, afterFirstRet, sp()]);
+}
+
 const scripts = {
     'pc102-ram-16x4': memory,
     'pc103-accumulator': accumulator,
@@ -229,6 +306,8 @@ const scripts = {
     'pc112-control-rom': view => controlMatrix(view, false),
     'pc113-conditional-jump': conditionalJump,
     'pc114-alu-flags': alu,
+    'pc115-the-stack': stack,
+    'pc116-call-and-return': callReturn,
     'pc117-microcoded-machine': view => machine(view, false),
     'pc118-eight-bit-machine': view => machine(view, true)
 };
