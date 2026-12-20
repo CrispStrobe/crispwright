@@ -2563,6 +2563,38 @@ package tests.
   114 to 84 and retains both contact times. The early edge-pixel
   difference and the cloud frame at 2,170 ms match the reference.
 
+### Linux Arcade render captures, tile locations, and math results
+
+The audit verified all 1,199 archived inputs. Linux smoke passed
+470 projects, up from 468, with every prior pass retaining its sampled
+frame hashes. Both new passes use retained tile-location arrays and
+compiled offline with pinned MakeCode. The integrated gate passed
+289 unit tests and four Linux package tests.
+
+- Named class setup methods can register paint and shade handlers with
+  lexical access to the owning instance. The runtime keeps render
+  callback contexts alive while registered. A replay uses two objects
+  with separate lights and a timer and shader sharing state.
+- Typed class-array `forEach` callbacks visit the original length,
+  accept a class element and optional index, and preserve the PXT
+  receiver inside an ordinary callback. The bounded lowering requires
+  a synchronous statement block without early exits.
+- Retained `tiles.Location[]` selections preserve tile order, support
+  aliasing, indexing, iteration, push, shift, and value-returning
+  removal. A selection retains its saved coordinates after its tile
+  cells change. Location edges follow the active map scale, and
+  synchronous procedures can return a location.
+- Math power uses MakeCode number behavior including its NaN cases,
+  and composes with square root and bitwise coercion. Inferred numeric
+  class field results preserve fractional values.
+- Closed applications omit unused mixed-result class exports. Calls
+  and other references still require a supported result representation.
+  The unchanged Vector2 archive now reaches the `axis` parameter
+  that shares its name with the enum at `vectors.ts:294`.
+- An exact Dino replay includes between-frame dialog polling. It
+  verifies both projectiles at 250 ms, matches 62 startup frames,
+  and matches 51 frames with an additional thrust input.
+
 ### Next Linux Arcade capabilities
 
 - **Shared project packaging.** Add authored TypeScript and active
@@ -2597,23 +2629,26 @@ package tests.
   a live scene. Verify storage, overridden method dispatch and callable
   fields against pinned MakeCode. Re-audit the unchanged Cursor Menu
   archive without broadening the admitted scalar class storage model.
-- **Duckie shade callback.** Start with the arrow callback at
-  `main.ts:158` in the exact Duckie archive. Preserve lexical class
-  receiver capture and protected access to `this.sources`. Qualify
-  framebuffer reads and shade ordering with multiple light sources
-  against pinned MakeCode. Verify captures still point to the owning
-  instance after another light is created.
-- **Vector2 mixed procedure results.** Start at `vectors.ts:212`
-  in the exact Vector2 archive. Inspect `returnVal()` callers and
-  qualify both numeric and class-reference results before admitting
-  a representation. Compare constructor-initialized reference
-  fields and both return paths in a pinned MakeCode replay.
-- **Dino startup and spawned projectiles.** Preserve the exact
-  `bschoun/dino` archive and replay its opening dialog. After the
-  first dismiss input, compare position and spawn timing at the
-  first remaining mismatch at 250 ms. Include a later controller
-  action and retain the qualified fractional velocity and random
-  bounds behavior.
+- **Duckie local math and render procedures.** Start with
+  `y2 = Math.pow(y, 2)` at `main.ts:62` in the exact Duckie archive.
+  Preserve its numeric type through the uninitialized local storage
+  and retain source-located errors for early reads. Then exercise the
+  original lighting code, including framebuffer reads and shade ordering
+  for two instances, against pinned MakeCode.
+- **Vector2 enum parameters.** Start at `vectors.ts:294` in the
+  exact Vector2 archive. Qualify a parameter with the same spelling
+  as its numeric enum annotation. Keep enum member access and the
+  parameter value distinct through lexical lowering. Then re-audit
+  and exercise both vector-axis branches with pinned MakeCode.
+- **Dino periodic spawn after thrust.** Reuse the exact later-thrust
+  schedule from the Dino verifier. Compare per-frame fire particle
+  random draws and the timed spawn at 1,030 ms. Match sprite poses
+  through that spawn without shifting the opening pause or the two
+  projectiles at 250 ms.
+- **Train asset recovery.** The exact `vadim-goryunov/testmakecode`
+  archive now reaches the image named `trainHead` at `main.ts:40`.
+  Verify whether the original project manifest contains a recoverable
+  image mapping. Record any missing input before qualifying behavior.
 - **Suspending tile contacts during wall replacement motion.** Use a
   fixture in which a wall callback places a replacement on a tile whose
   handler waits. Preserve the original collision and movement state
