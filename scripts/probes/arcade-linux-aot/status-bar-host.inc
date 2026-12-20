@@ -199,6 +199,10 @@ void game_attach_status(unsigned slot, int target, bool has_padding, int32_t pad
     position_status(slot, false);
 }
 
+struct arcade_sprite_ref game_status_anchor(unsigned slot) {
+    return require_status(slot)->anchor;
+}
+
 struct arcade_sprite_ref game_find_status(int32_t kind, unsigned anchor) {
     for (unsigned index = 0; index < draw_count; index++) {
         const unsigned slot = creation_order[index];

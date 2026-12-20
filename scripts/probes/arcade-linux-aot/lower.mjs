@@ -1326,6 +1326,14 @@ game_continue_after_tile_move(${resume});`));
     };
     const managedSpriteRef = (node, scope) => {
         if (isPlayerSpriteLookup(node)) return playerSprite(node, scope);
+        if (ts.isCallExpression(node) && !node.questionDotToken && ts.isPropertyAccessExpression(node.expression) &&
+                node.expression.name.text === 'spriteAttachedTo') {
+            const status = spriteMember(node.expression, scope);
+            if (status?.status) {
+                call(node, 0);
+                return `game_status_anchor(${status.slot})`;
+            }
+        }
         if (node.kind === ts.SyntaxKind.NullKeyword) return '(struct arcade_sprite_ref){0}';
         const local = listItem(node, scope, SPRITE_REFERENCE)?.code ?? localSpriteRef(node, scope);
         if (local) return local;

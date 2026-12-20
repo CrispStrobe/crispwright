@@ -288,6 +288,7 @@ void game_create_status(unsigned slot, int32_t width, int32_t height, int32_t ki
 struct arcade_sprite_ref game_spawn_status(int32_t width, int32_t height, int32_t kind,
                                            bool smooth, const char *source, int line);
 void game_attach_status(unsigned slot, int target, bool has_padding, int32_t padding, int32_t offset);
+struct arcade_sprite_ref game_status_anchor(unsigned slot);
 struct arcade_sprite_ref game_find_status(int32_t kind, unsigned anchor);
 void game_status_colors(unsigned slot, int32_t fill, int32_t background, bool has_drain, int32_t drain);
 void game_status_border(unsigned slot, int32_t width, int32_t ink);
