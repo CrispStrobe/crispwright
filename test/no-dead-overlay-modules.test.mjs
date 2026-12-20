@@ -180,9 +180,8 @@ const KNOWN_DEAD = new Map([
     ['lib/webserial-flasher-protocols.js', {roadmap: '4.14',
         reason: 'ESP32 SLIP and AVR STK500v1 framers, tested by mcp-and-webserial; the Web Serial ' +
             'flash route of PLAN WEBSERIAL-UNIFIED is its caller and has not landed.'}],
-    ['lib/robot-challenge-mats.js', {roadmap: '4.14',
-        reason: 'Robot Lab challenge mats and scoring (#2896), tested by robot-challenge-mats; no ' +
-            'Robot Lab pane offers a mat yet, which PLAN ROBOT-MATS still needs.'}],
+    // robot-challenge-mats.js removed from KNOWN_DEAD: the Robot Lab challenge
+    // list imports it through sim-lab-challenge-mats.jsx (#2918).
 
 ]);
 

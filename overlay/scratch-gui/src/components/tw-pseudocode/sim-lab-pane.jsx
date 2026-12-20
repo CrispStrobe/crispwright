@@ -447,6 +447,8 @@ class SimLabPane extends React.Component {
             // Simulate: sensor rays, the Readings panel, slow motion, and the replay position (null: live)
             measurementsOpen: false, showMeasurements: false, measurementTick: 0, showSensors: false, readings: false, showStats: false, timeScale: 1, replayAt: null, replayFrames: 0, readingsTick: 0,
             examplesOpen: false, examplesLesson: false, lessonKey: null, challengesOpen: false, challenge: null, challengeResult: null, challengeBest: readBest(),
+            // Nothing fills matTelemetrySamples yet: the 3D floor does not load the challenge
+            // mats (PLAN ROBOT-MATS), so the mat score stays at Ready until it does.
             matComparisonOverlay: null, matTelemetrySamples: [],
             paneWidth: 0, menu: null, drawer: false, paletteDragging: false, infoOpen: false, route: 'scratch',
             paletteOpen: true, paletteShare: null, propsShare: null, propsDocked: true,
