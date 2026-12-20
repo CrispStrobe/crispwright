@@ -53,7 +53,7 @@
     "balance-text": "^3.3.1",
     "base64-loader": "^1.0.0",
     "bowser": "^1.9.4",
-    "bw-board": "github:CrispStrobe/cw-board#7758091385bfb452366871815c7356e3bb91719f",
+    "bw-board": "github:CrispStrobe/cw-board#9780596b21f6acd9715086af661ceb57225d8f28",
     "bw-circuit-ui": "github:CrispStrobe/cw-circuit-ui#02cc56f5ad1be052daeb483c07b1ef2505ee19d6",
     "cat-blocks": "npm:scratch-blocks@0.1.0-prerelease.20220318143026",
     "classnames": "^2.2.6",

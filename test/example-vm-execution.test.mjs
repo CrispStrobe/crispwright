@@ -460,10 +460,10 @@ test('every device kind the devices extension can drive accepts a control verb',
     // by test/b7-actuators-reach-the-circuit.test.mjs (dc_motor) and
     // test/b14-motor-sign-and-minus.test.mjs (gearmotor, dc_motor_encoder).
     const BOARD_ROUTED = new Set(['dc_motor', 'gearmotor', 'dc_motor_encoder']);
-    // max7219 joined MATRIX_KINDS with the devices re-vendor of 2026-12-19 (#2883):
-    // "show image" on it calls setDeviceControl(..., 'image') and the cw-board model
-    // has no control() handler, so the matrix stays dark. PLAN task, cw-board side.
-    const KNOWN_NO_CONTROL = new Set(['relay_dpdt', 'solenoid', 'max7219']);
+    // max7219 came off this list on 2026-12-20: "show image" (MATRIX_KINDS since #2883)
+    // calls setDeviceControl(..., 'image'), which cw-board#944 (9780596b) handles by
+    // writing the rows into the chip's registers.
+    const KNOWN_NO_CONTROL = new Set(['relay_dpdt', 'solenoid']);
 
     const registered = new Set(registeredKinds());
     const missing = [...addressable]
