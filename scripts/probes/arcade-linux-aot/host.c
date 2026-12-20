@@ -5407,7 +5407,7 @@ static void draw_dialog_overlay(SDL_Renderer *renderer, struct arcade_dialog *ov
             const int tile_x = col < unit ? 0 : col >= (columns - 1) * unit ? 2 : 1;
             const int art_x = tile_x * unit + col % unit;
             pixels[(row + area.top) * bounds.w + col + area.left] =
-                overlay->frame->pixels[art_y * overlay->frame->width + art_x];
+                (unsigned char)arcade_image_pixel(overlay->frame, art_x, art_y);
         }
     }
     if (overlay->splash) {

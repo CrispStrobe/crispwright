@@ -3048,8 +3048,8 @@ game_continue_after_tile_move(${resume});`));
             const [image] = call(form, 1);
             const frame = api === 'game.setDialogFrame';
             const rows = literalImage(image, frame ? 36 : 24, frame ? 36 : 24);
-            if (frame && (rows[0].length !== rows.length || rows.length % 3)) {
-                refuse(image, 'Use a square dialog frame with a width divisible by three.');
+            if (frame && rows[0].length < 3) {
+                refuse(image, 'Use a dialog frame at least three pixels wide.');
             }
             return `game_set_dialog_art(${frame}, ${imageRowsReference(rows)});`;
         }

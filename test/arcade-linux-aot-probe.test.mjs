@@ -2068,7 +2068,7 @@ test('Arcade countdown callbacks stop lowering after an unconditional game over'
 for (const [source, expected] of [
     ['game.splash("🌕")', /characters from the pinned Arcade fonts/],
     ['game.showLongText("Text", 2)', /DialogLayout member/],
-    ['game.setDialogFrame(img`12`)', /square dialog frame/],
+    ['game.setDialogFrame(img`12`)', /dialog frame at least three pixels wide/],
     ['game.onUpdate(() => { game.showLongText("Wait", 2) })', /DialogLayout member/],
     ['controller.A.onEvent(ControllerButtonEvent.Pressed, () => { let x = 1; game.splash("Wait") })', /locals after a blocking dialog/],
     ['game.over(false, effects.trail)', /admitted MakeCode ending screen effect/]
