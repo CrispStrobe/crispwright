@@ -315,6 +315,17 @@ void game_list_push(struct arcade_list *list, struct arcade_list_item value,
     store_list_item(list, append_list_item(list, source, line), value);
 }
 
+void game_list_insert_at(struct arcade_list *list, int32_t index, struct arcade_list_item value,
+        const char *source, int line) {
+    const size_t end = append_list_item(list, source, line);
+    const int64_t effective = index < 0 ? (int64_t)end + index : index;
+    const size_t at = effective < 0 ? 0 : (uint64_t)effective > end ? end : (size_t)effective;
+    const size_t width = list_item_size(list);
+    unsigned char *item = (unsigned char *)list->items + at * width;
+    memmove(item + width, item, (end - at) * width);
+    store_list_item(list, at, value);
+}
+
 static void erase_list_item(struct arcade_list *list, size_t index) {
     const size_t width = list_item_size(list);
     unsigned char *item = (unsigned char *)list->items + index * width;

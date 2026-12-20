@@ -4319,10 +4319,25 @@ void game_dialog_append_text(struct arcade_dialog_buffer *buffer, const char16_t
     buffer->data[buffer->length] = 0;
 }
 
-bool game_text_equal(struct arcade_text_value left, struct arcade_text_value right) {
+int32_t game_text_compare(struct arcade_text_value left, struct arcade_text_value right) {
     size_t index = 0;
     while (left.data[index] && left.data[index] == right.data[index]) index++;
-    return left.data[index] == right.data[index];
+    return (left.data[index] > right.data[index]) - (left.data[index] < right.data[index]);
+}
+
+bool game_text_equal(struct arcade_text_value left, struct arcade_text_value right) {
+    return game_text_compare(left, right) == 0;
+}
+
+struct arcade_text_value game_text_from_char_code(double value, const char *source, int line) {
+    const char16_t code = (uint16_t)game_to_int32(value);
+    const bool ascii = code >= 0x20 && code <= 0x7e;
+    const bool extended = (code >= 0xa0 && code <= 0xd7ff) || (code >= 0xe000 && code <= 0xfffd);
+    if (!ascii && !extended && code != '\t' && code != '\n' && code != '\r') {
+        fprintf(stderr, "%s:%d: Arcade character code must produce a supported non-NUL character.\n", source, line);
+        exit(EXIT_FAILURE);
+    }
+    return (struct arcade_text_value){.data = {code, 0}};
 }
 
 struct arcade_text_value game_text_join(struct arcade_text_value left, struct arcade_text_value right,
