@@ -32,7 +32,7 @@ export async function createGameplayReplay (script, {captureMusic = false, obser
         }
         const browserKey = /^browser-key-(down|up)=(\d+)$/.exec(input);
         if (browserKey) return {kind: 'browser-key', code: Number(browserKey[2]), down: browserKey[1] === 'down'};
-        const match = /^(?:pad([1-4]):)?([+-])(left|right|up|down|a|b)$/.exec(input);
+        const match = /^(?:pad([1-4]):)?([+-])(left|right|up|down|a|b|menu)$/.exec(input);
         assert.ok(match, `Unknown Arcade replay input ${input}`);
         const [, player, edge, key] = match;
         return {button: key.length === 1 ? key.toUpperCase() : key, down: edge === '+',

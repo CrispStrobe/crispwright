@@ -19,9 +19,14 @@ static size_t list_count, numeric_list_bytes, text_list_bytes;
 static struct arcade_list *const *const *global_lists;
 static size_t global_list_count;
 
+static bool is_numeric_list(const struct arcade_list *list) {
+    return list->kind == ARCADE_LIST_NUMBER || list->kind == ARCADE_LIST_REAL;
+}
+
 static size_t list_item_size(const struct arcade_list *list) {
     if (list->kind == ARCADE_LIST_BYTES || list->kind == ARCADE_LIST_BOOLEAN) return sizeof(uint8_t);
     if (list->kind == ARCADE_LIST_TEXT) return sizeof(struct arcade_text_value);
+    if (list->kind == ARCADE_LIST_REAL) return sizeof(double);
     return list->kind == ARCADE_LIST_NUMBER ? sizeof(int32_t) : sizeof(struct arcade_list_item);
 }
 
@@ -29,6 +34,10 @@ static struct arcade_list_item load_list_item(const struct arcade_list *list, si
     if (list->kind == ARCADE_LIST_NUMBER) {
         const int32_t *items = list->items;
         return (struct arcade_list_item){.number = items[index]};
+    }
+    if (list->kind == ARCADE_LIST_REAL) {
+        const double *items = list->items;
+        return (struct arcade_list_item){.real = items[index]};
     }
     if (list->kind == ARCADE_LIST_BOOLEAN) {
         const uint8_t *items = list->items;
@@ -42,6 +51,9 @@ static void store_list_item(struct arcade_list *list, size_t index, struct arcad
     if (list->kind == ARCADE_LIST_NUMBER) {
         int32_t *items = list->items;
         items[index] = value.number;
+    } else if (list->kind == ARCADE_LIST_REAL) {
+        double *items = list->items;
+        items[index] = value.real;
     } else if (list->kind == ARCADE_LIST_BOOLEAN) {
         uint8_t *items = list->items;
         items[index] = value.boolean_cell;
@@ -53,7 +65,7 @@ static void store_list_item(struct arcade_list *list, size_t index, struct arcad
 
 static void reserve_list_items(struct arcade_list *list, size_t needed, const char *source, int line) {
     if (needed <= list->capacity) return;
-    const bool numeric = list->kind == ARCADE_LIST_NUMBER;
+    const bool numeric = is_numeric_list(list);
     size_t limit = numeric ? MAX_NUMERIC_LIST_ITEMS : MAX_LIST_ITEMS;
     if (needed > limit) {
         SDL_SetError("%s:%d: Arcade list exceeds %zu entries", source, line, limit);
@@ -188,16 +200,31 @@ int32_t game_list_length(const struct arcade_list *list) {
     return list ? (int32_t)list->length : 0;
 }
 
-int32_t game_list_number_index_of(const struct arcade_list *list, int32_t number, int32_t from,
-                                  const char *source, int line) {
+static size_t numeric_list_search_start(const struct arcade_list *list, int32_t from, const char *source, int line) {
     if (!list) {
         SDL_SetError("%s:%d: Cannot search an uninitialized Arcade list", source, line);
         fail("Search Arcade list");
-        return -1;
+        return 0;
     }
-    const int32_t *items = list->items;
     const int64_t start = from < 0 ? (int64_t)list->length + from : from;
-    for (size_t index = start < 0 ? 0 : (size_t)start; index < list->length; ++index) {
+    return start < 0 ? 0 : (size_t)start;
+}
+
+int32_t game_list_number_index_of(const struct arcade_list *list, int32_t number, int32_t from,
+                                  const char *source, int line) {
+    const size_t start = numeric_list_search_start(list, from, source, line);
+    const int32_t *items = list->items;
+    for (size_t index = start; index < list->length; ++index) {
+        if (items[index] == number) return (int32_t)index;
+    }
+    return -1;
+}
+
+int32_t game_list_real_index_of(const struct arcade_list *list, double number, int32_t from,
+                                  const char *source, int line) {
+    const size_t start = numeric_list_search_start(list, from, source, line);
+    const double *items = list->items;
+    for (size_t index = start; index < list->length; ++index) {
         if (items[index] == number) return (int32_t)index;
     }
     return -1;
@@ -274,18 +301,24 @@ void game_list_push(struct arcade_list *list, struct arcade_list_item value,
     store_list_item(list, append_list_item(list, source, line), value);
 }
 
-static void remove_first_list_item(struct arcade_list *list) {
+static void erase_list_item(struct arcade_list *list, size_t index) {
     const size_t width = list_item_size(list);
-    unsigned char *items = list->items;
+    unsigned char *item = (unsigned char *)list->items + index * width;
     list->length--;
-    memmove(items, items + width, list->length * width);
+    memmove(item, item + width, (list->length - index) * width);
+}
+
+void game_list_remove_at(struct arcade_list *list, int32_t index, const char *source, int line) {
+    if (!list) require_list_index(list, index, source, line);
+    if (index < 0 || (size_t)index >= list->length) return;
+    erase_list_item(list, (size_t)index);
 }
 
 struct arcade_list_item game_list_shift(struct arcade_list *list, bool allow_empty, const char *source, int line) {
     if (allow_empty && list && !list->length) return (struct arcade_list_item){0};
     require_list_index(list, 0, source, line);
     const struct arcade_list_item first = load_list_item(list, 0);
-    remove_first_list_item(list);
+    erase_list_item(list, 0);
     return first;
 }
 
@@ -305,7 +338,7 @@ struct arcade_text_value game_list_text_shift(struct arcade_list *list, bool all
         const char *source, int line) {
     if (allow_empty && list && !list->length) return (struct arcade_text_value){0};
     const struct arcade_text_value first = game_list_text_at(list, 0, source, line);
-    remove_first_list_item(list);
+    erase_list_item(list, 0);
     return first;
 }
 
@@ -360,7 +393,7 @@ static void mark_fiber_lists(const struct arcade_fiber *fiber) {
 static void release_list(struct arcade_list **link) {
     struct arcade_list *list = *link;
     *link = list->next;
-    if (list->kind == ARCADE_LIST_NUMBER) numeric_list_bytes -= list->capacity * sizeof(int32_t);
+    if (is_numeric_list(list)) numeric_list_bytes -= list->capacity * list_item_size(list);
     if (list->kind == ARCADE_LIST_TEXT) text_list_bytes -= list->capacity * sizeof(struct arcade_text_value);
     free(list->items);
     free(list);

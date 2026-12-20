@@ -129,6 +129,7 @@ void game_select_legacy_tiles(struct arcade_tile_selection *selection, int32_t c
 void game_place_on_legacy_tile(int32_t slot, struct arcade_legacy_tile tile, bool nullable, const char *source, int line);
 struct arcade_legacy_tile game_next_selected_legacy_tile(struct arcade_tile_selection *selection);
 struct arcade_tile_location game_next_selected_tile(struct arcade_tile_selection *selection);
+struct arcade_tile_location game_selected_tile_at(const struct arcade_image *image, unsigned index);
 bool game_sprite_tile_kind_at(unsigned slot, int dx, int dy, const struct arcade_image *image);
 struct arcade_tile_location game_tile_location(double column, double row);
 double game_tile_location_axis(struct arcade_tile_location location, bool column, const char *source, int line);
@@ -229,7 +230,7 @@ void game_z(unsigned slot, int32_t z);
 void game_flag(unsigned slot, enum arcade_sprite_flag flag, bool enabled);
 void game_image(unsigned slot, int width, int height, const unsigned char *pixels);
 enum { ARCADE_LEGACY_ANIMATION_LIMIT = 32, ARCADE_LEGACY_FRAME_LIMIT = 32 };
-void game_create_action_animation(unsigned id, int32_t action, int32_t interval);
+unsigned game_create_action_animation(int32_t action, int32_t interval, const char *source, int line);
 void game_add_action_frame(unsigned id, const struct arcade_image *frame, const char *source, int line);
 void game_attach_action_animation(struct arcade_sprite_ref sprite, unsigned id, const char *source, int line);
 void game_set_sprite_action(struct arcade_sprite_ref sprite, int32_t action, const char *source, int line);
@@ -299,7 +300,7 @@ void game_position_precise(unsigned slot, double x, double y);
 void game_write_coordinate(unsigned slot, enum arcade_coordinate coordinate, double value, int adjustment);
 void game_velocity_precise(unsigned slot, double x, double y);
 void game_follow_sprite(unsigned slot, int target, double speed, double turn_rate);
-void game_sprite_say_legacy(unsigned slot, const char16_t *value, int32_t duration, int32_t foreground, int32_t background);
+void game_sprite_say_legacy(unsigned slot, const char16_t *value, double duration, int32_t foreground, int32_t background);
 void game_sprite_say_text(unsigned slot, const char16_t *value, int32_t duration, int32_t foreground, int32_t background);
 void game_sprite_say_text_with_animation(unsigned slot, const char16_t *value, int32_t duration,
     bool animated, int32_t foreground, int32_t background);
@@ -321,8 +322,8 @@ void game_position(unsigned slot, int32_t x, int32_t y);
 void game_set_axis(unsigned slot, bool horizontal, int32_t coordinate);
 void game_set_velocity(unsigned slot, int32_t x, int32_t y);
 void game_set_velocity_axis(unsigned slot, bool horizontal, int32_t speed);
-void game_set_motion_rate(unsigned slot, bool horizontal, bool friction, int32_t rate);
-int32_t game_sprite_motion_rate(unsigned slot, bool horizontal, bool friction);
+void game_set_motion_rate(unsigned slot, bool horizontal, bool friction, double rate);
+double game_sprite_motion_rate(unsigned slot, bool horizontal, bool friction);
 int32_t game_sprite_velocity(unsigned slot, bool horizontal, const char *source, int line);
 int32_t game_sprite_velocity_rounded(unsigned slot, bool horizontal, enum arcade_rounding rounding);
 void game_control_sprite(unsigned slot, int32_t x, int32_t y);
@@ -469,14 +470,15 @@ struct arcade_list_item {
     struct arcade_legacy_tile legacy_tile;
     const struct arcade_image *image;
     int32_t number;
+    double real;
     uint8_t boolean_cell;
     struct arcade_list *list;
 };
 enum arcade_list_kind { ARCADE_LIST_NUMBER, ARCADE_LIST_SPRITE, ARCADE_LIST_IMAGE, ARCADE_LIST_ROWS, ARCADE_LIST_BYTES,
-    ARCADE_LIST_BOOLEAN, ARCADE_LIST_BOOLEAN_ROWS, ARCADE_LIST_LEGACY_TILE, ARCADE_LIST_TEXT };
+    ARCADE_LIST_BOOLEAN, ARCADE_LIST_BOOLEAN_ROWS, ARCADE_LIST_LEGACY_TILE, ARCADE_LIST_TEXT, ARCADE_LIST_REAL };
 /* Sparse Boolean lists preserve holes separately from a stored false value. */
 enum arcade_boolean_cell { ARCADE_BOOLEAN_MISSING, ARCADE_BOOLEAN_FALSE, ARCADE_BOOLEAN_TRUE };
-/* Numeric lists use int32_t. Buffers and Boolean lists use bytes. Other lists use arcade_list_item. */
+/* Numeric lists use int32_t or double. Buffers and Boolean lists use bytes. Other lists use arcade_list_item. */
 struct arcade_list *game_create_list(enum arcade_list_kind kind, size_t count, const void *items,
     const char *source, int line);
 struct arcade_list *game_create_buffer(int32_t length, const char *source, int line);
@@ -499,6 +501,8 @@ struct arcade_list *game_legacy_tiles_of_type(int32_t color, const char *source,
 int32_t game_list_length(const struct arcade_list *list);
 int32_t game_list_number_index_of(const struct arcade_list *list, int32_t number, int32_t from,
                                   const char *source, int line);
+int32_t game_list_real_index_of(const struct arcade_list *list, double number, int32_t from,
+                                  const char *source, int line);
 struct arcade_list_item game_list_get(const struct arcade_list *list, int32_t index, const char *source, int line);
 const struct arcade_image *game_list_image_at(const struct arcade_list *list, int32_t index,
     const char *source, int line);
@@ -506,6 +510,7 @@ struct arcade_list_item game_list_pick_random(const struct arcade_list *list, bo
 void game_list_set(struct arcade_list *list, int32_t index, struct arcade_list_item value,
     const char *source, int line);
 void game_list_push(struct arcade_list *list, struct arcade_list_item value, const char *source, int line);
+void game_list_remove_at(struct arcade_list *list, int32_t index, const char *source, int line);
 struct arcade_list_item game_list_shift(struct arcade_list *list, bool allow_empty, const char *source, int line);
 struct arcade_text_value game_list_text_at(const struct arcade_list *list, int32_t index,
         const char *source, int line);
@@ -544,7 +549,7 @@ void arcade_start(void);
 void arcade_tick(uint64_t millis);
 enum arcade_button {
     ARCADE_BUTTON_LEFT, ARCADE_BUTTON_RIGHT, ARCADE_BUTTON_A,
-    ARCADE_BUTTON_UP, ARCADE_BUTTON_DOWN, ARCADE_BUTTON_B, ARCADE_BUTTON_COUNT
+    ARCADE_BUTTON_UP, ARCADE_BUTTON_DOWN, ARCADE_BUTTON_B, ARCADE_BUTTON_MENU, ARCADE_BUTTON_COUNT
 };
 
 enum { ARCADE_PLAYERS = 4 };
