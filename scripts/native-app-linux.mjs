@@ -27,6 +27,8 @@ const packageScript = fileURLToPath(new URL('./probes/arcade-linux-aot/package.m
 const legacyPayload = [...packagePaths(legacyRuntimeFiles), 'manifest.json'];
 const projectSourcePath = 'source/project.json';
 const scriptSourcePath = 'source/game.ts';
+const isPython = snapshot => snapshot.source?.lang === 'python';
+const projectEntry = snapshot => isPython(snapshot) ? 'main.py' : 'main.ts';
 const projectEntries = snapshot => snapshot.entries.some(entry => entry.path === 'pxt.json');
 const json = value => JSON.stringify(value, null, 2) + '\n';
 const same = (left, right) => canonicalApplicationJson(left) === canonicalApplicationJson(right);
@@ -52,12 +54,16 @@ export async function validateLinuxArcadeRequest (snapshot, descriptor, {files} 
     // malformed records or turn them into misleading provider errors.
     if (issues.length) return issues;
     const add = (code, message, path) => issues.push(diagnostic(code, message, path));
-    if (source.kind !== 'authored') add('app-provider-source', 'This provider requires an authored Arcade JavaScript document.', 'kind');
+    if (source.kind !== 'authored') add('app-provider-source', 'This provider requires an authored Arcade document.', 'kind');
     else {
         const document = source.source;
-        if (document.lang !== 'javascript' || document.runtime !== 'javascript' || document.target !== 'arcade' ||
-            document.execution !== null) {
-            add('app-provider-source', 'Select authored JavaScript with runtime javascript, target arcade and no execution override.', 'source');
+        const runtime = {javascript: 'javascript', python: 'skulpt'};
+        if (!Object.hasOwn(runtime, document.lang) || document.runtime !== runtime[document.lang] ||
+            document.target !== 'arcade' || document.execution !== null) {
+            add('app-provider-source', 'Select authored Arcade JavaScript or Python with its saved runtime and no execution override.', 'source');
+        }
+        if (isPython(source) && !projectEntries(source)) {
+            add('app-provider-source', 'Arcade Python requires an active pyprj project and a snapshot entry for pxt.json.', 'pxt.json');
         }
         for (const [key, value] of Object.entries(document.generationOptions)) {
             const admitted = key === 'basicLineNumbers' ? typeof value === 'boolean' :
@@ -82,8 +88,8 @@ export async function validateLinuxArcadeRequest (snapshot, descriptor, {files} 
     if (!projectEntries(source)) {
         for (const asset of source.entries) add('app-provider-asset', 'Arcade project assets require a snapshot entry for pxt.json.', asset.path);
     } else for (const asset of source.entries) {
-        if (asset.path === 'main.ts' || !/^(?:[A-Za-z0-9_][A-Za-z0-9_.-]*\/)*[A-Za-z0-9_][A-Za-z0-9_.-]*$/.test(asset.path)) {
-            add('app-provider-asset', 'Use a portable project filename and keep main.ts in the authored document.', asset.path);
+        if (asset.path === projectEntry(source) || !/^(?:[A-Za-z0-9_][A-Za-z0-9_.-]*\/)*[A-Za-z0-9_][A-Za-z0-9_.-]*$/.test(asset.path)) {
+            add('app-provider-asset', `Use a portable project filename and keep ${projectEntry(source)} in the authored document.`, asset.path);
         }
     }
     if (!same(request.sourceProfile, {id: 'arcade', version: 1}) || request.execution !== 'native-aot') {
@@ -182,7 +188,7 @@ function command (executable, args, {signal, timeout = 180000} = {}) {
             if (failure) reject(failure);
             else if (code !== 0) {
                 const message = stderr.trim() || stdout.trim() || `${basename(executable)} exited with status ${code}.`;
-                const located = [...message.matchAll(/source\/game\.ts:(\d+):(\d+)\s+([^\r\n]+)/g)].map(match =>
+                const located = [...message.matchAll(/(?:^|[\r\n])(?:source\/game\.ts|main\.py):(\d+):(\d+):?[ \t]+([^\r\n]+)/g)].map(match =>
                     diagnostic('app-source-unsupported', match[3], 'source.code', {line: Number(match[1]), column: Number(match[2])}));
                 reject(located.length ? new ApplicationContractError(located) : fail(
                     /unavailable|ENOENT|not found|No such file|Package .* was not found/.test(message) ?
@@ -202,9 +208,9 @@ async function verifyPackagedSource (snapshot, bytes) {
     }
     const project = JSON.parse(new TextDecoder('utf-8', {fatal: true}).decode(bytes));
     const entries = snapshot.entries.map(entry => entry.path);
-    if (!same(Object.keys(project).sort(), [...entries, 'main.ts'].sort()) ||
-        project['main.ts'] !== snapshot.source.code) {
-        throw fail('app-source-mismatch', 'Package project inventory or main.ts differs from the snapshot.');
+    const entry = projectEntry(snapshot);
+    if (!same(Object.keys(project).sort(), [...entries, entry].sort()) || project[entry] !== snapshot.source.code) {
+        throw fail('app-source-mismatch', `Package project inventory or ${entry} differs from the snapshot.`);
     }
     for (const {path, bytes: size, sha256} of snapshot.entries) {
         const text = project[path];
@@ -219,6 +225,9 @@ async function statementMap (snapshot, source, generated, sourcePath, project) {
     const isProject = sourcePath === projectSourcePath;
     const sourceLines = new Map(Object.entries(project).map(([path, text]) =>
         [path, text.split(/\r\n|[\r\n\u2028\u2029]/).length]));
+    // When PXT has no Python location, the fallback refers to generated
+    // main.ts. A saved main.ts asset cannot own those statement anchors.
+    if (isPython(snapshot)) sourceLines.delete('main.ts');
     const mappings = [];
     generated.toString('utf8').split('\n').forEach((line, index) => {
         const directive = /^\s*#line (\d+) "([^"]+)"\s*$/.exec(line);
@@ -259,13 +268,14 @@ desktop entry with brickwright app desktop APP-DIRECTORY --out DIRECTORY.
 It points directly to this installed location; regenerate it after moving.
 Window branding and an OS-wide installation are not implemented.
 
-source.json preserves the authored JavaScript document, whose target is Arcade.
+source.json preserves the authored Code document, whose target is Arcade.
 It also retains reviewed editor preferences: the shim driver, synchronous
 generation without event wrappers, the CrispBASIC projection profile and
 either BASIC line-number setting. Preferences remain part of the source hash;
 they do not rewrite the authored program. Other options refuse before building.
-The provider feeds its exact UTF-8 text to the bounded Arcade TypeScript parser;
-the generated source/game.ts filename does not change source ownership.
+The provider compiles TypeScript with the bounded Arcade parser. For an active
+Python project it derives TypeScript with pinned MakeCode from the authored
+main.py. A saved main.ts companion remains part of the archived input.
 source-map.json contains C statement anchors, not expression or block maps.
 The receipt reports build/link/package success, with execution and signing false.
 
@@ -275,8 +285,8 @@ libraries and optional SDL device plugins retain the exclusions in manifest.json
 Unknown system-library licenses/versions use NOASSERTION and content identity;
 consult the supplying Linux distribution. No system libraries are redistributed.
 Physical graphics/audio, saved state and a distribution-wide OS floor are not
-qualified by this experimental provider. The TypeScript project route retains the source-file map and any verified
-resource companions when a snapshot declares pxt.json. Blocks, pseudocode,
+qualified by this experimental provider. Project packages retain their original
+source-file inventory and any verified resource companions. Blocks, pseudocode,
 BASIC and other editor modes need separate adapters.
 `;
 
@@ -324,13 +334,14 @@ export async function buildLinuxArcadeApplication ({snapshot, descriptor, files 
             } catch (error) {
                 throw fail('app-provider-asset', error.message, 'pxt.json');
             }
-            if (JSON.parse(manifest).preferredEditor === 'pyprj') {
-                throw fail('app-provider-source', 'The shared provider requires a TypeScript Arcade project.', 'pxt.json');
+            const entry = projectEntry(source);
+            if ((JSON.parse(manifest).preferredEditor === 'pyprj') !== isPython(source)) {
+                throw fail('app-provider-source', 'The active project editor must match the authored document language.', 'pxt.json');
             }
-            if (!same(Object.keys(assets).concat('main.ts').sort(), expected)) {
-                throw fail('app-provider-asset', 'Supply exactly the declared pxt.json files, with main.ts in the authored document.', 'pxt.json');
+            if (!same(Object.keys(assets).concat(entry).sort(), expected)) {
+                throw fail('app-provider-asset', `Supply exactly the declared pxt.json files, with ${entry} in the authored document.`, 'pxt.json');
             }
-            for (const [name, bytes] of Object.entries({...assets, 'main.ts': authored})) {
+            for (const [name, bytes] of Object.entries({...assets, [entry]: authored})) {
                 const path = join(inputRoot, name);
                 await mkdir(dirname(path), {recursive: true});
                 await writeFile(path, bytes);

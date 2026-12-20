@@ -31,8 +31,22 @@ node bin/bwlite.mjs app build source.json --descriptor descriptor.json --assets 
   --provider arcade-linux-x86_64-experimental --out my-arcade-app
 ```
 
-The shared provider accepts TypeScript projects. Active Python projects use
-the standalone packager.
+## Build a Python Arcade project
+
+For an active Python project, put the exact `main.py` text in the authored Code
+document. Set its language and selected language to `python`, its target to
+`arcade` and its saved runtime to the editor default `skulpt`. Use the same CLI
+commands and native Arcade descriptor. Supply a `pxt.json` with
+`"preferredEditor": "pyprj"` and the other declared production files in the
+assets directory. Keep `main.py` in the document only. The build descriptor
+selects native MakeCode translation and compilation.
+
+The original project archive retains the exact digest-bound assets, including
+a saved `main.ts` companion when the manifest declares one. The build derives
+a fresh `arcade-app/generated/main.ts` from the active Python through pinned
+offline MakeCode. Its generated C statement anchors point to the authored
+Python lines when MakeCode supplies a mapping. The receipt binds the translation,
+source, regenerated resources and the packaged ELF to the same snapshot.
 
 ## Prepare the build host
 
