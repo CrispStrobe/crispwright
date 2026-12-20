@@ -2696,6 +2696,25 @@ All 289 source tests and four Linux package tests passed.
   Linux now reports null sprite references separately from expired handles
   and includes the authored location in both diagnostics.
 
+### Linux Arcade ending capture, startup timing, and keyboard settings
+
+- A loss triggered after drawing now captures the fully shaded frame.
+  Duckie matches all 140 RGB frames and sprite positions in its exact
+  ending schedule, including the first obstacle spawn, loss, and settled
+  result panel. The separate 12-frame paint fixture and 21-frame Duckie
+  startup replay still match pinned MakeCode.
+- Explicit startup pauses preserve the scheduled deadline when resumed
+  within one render period. The unchanged Unit 4 replay requests reset
+  at 12,460 ms in both runtimes. All 17 established RGB checkpoints
+  match, and both the direct executable and relocated Linux package
+  relaunch and reproduce the opening splash.
+- Individual browser keys support repeat-delay and repeat-interval
+  overrides. Setting either field to `undefined` restores the default
+  for that field. Named synchronous listeners can be removed without
+  affecting the primary handler or other listeners. The 33-frame replay
+  covers different repeat settings for two held keys, restoration of
+  defaults, and removal of duplicate registrations during delivery.
+
 ### Next Linux Arcade capabilities
 
 - **Shared project packaging.** Add authored TypeScript and active
@@ -2719,20 +2738,13 @@ All 289 source tests and four Linux package tests passed.
   across two viewport sizes. Compare a held key or button before focus
   loss, immediately after it, and on the next press. Use overlapping
   interactive sprites and preserve arbitrary parent-scene state during
-  modal dialogs. Qualify per-key repeat settings and listener removal
-  using pinned PXT before admitting them.
+  modal dialogs. Retain the per-key repeat and listener-removal replay
+  while testing input at these boundaries.
 - **Cursor Menu SDK inheritance and dispatch.** Qualify an authored
   subclass of the SDK Sprite type and its construction and lifetime on
   a live scene. Verify storage, overridden method dispatch and callable
   fields against pinned MakeCode. Re-audit the unchanged Cursor Menu
   archive without broadening the admitted scalar class storage model.
-- **Duckie ending-frame parity.** Use the unchanged Duckie archive
-  with the first-spawn schedule in `verify-paint-helpers.mjs`. Preserve
-  the first 90 exact frames. Extend the comparison through the loss at
-  native frame 90, corresponding to pinned time 1,810 ms. Both sprite
-  lists are empty at the first pixel difference. Compare the captured
-  background, retained lighting and ending-effect order until the result
-  panel settles. Keep the two-light compositor and startup regressions.
 - **Color Fading timed operations.** Start from the exact vendored
   `pxt-color` v0.2.3. Add `startFade`, `pauseUntilFadeDone` and timed
   `setColor` with the anchored start time and per-channel rounding used
@@ -2773,12 +2785,11 @@ All 289 source tests and four Linux package tests passed.
   connections, and custom rendering in the original Bigger Tilemaps
   archive. Bomberman still lacks the resource named in its pinned
   compiler diagnostic.
-- **Unit 4 blink and reset timing.** Use the exact
-  `verify-unit4-replay.mjs` fixture with `DaneMaldonado/unit-4-project`.
-  Retain all 17 matched RGB checkpoints and the separate system-keyboard
-  and alphabet fixtures. Drive a missing name through the authored flow.
-  Match each blink transition and the reset request time, then verify the
-  opening frame and input state after a relocated Linux package relaunch.
+- **Unit 4 rejected-name flow.** Extend the exact replay through an
+  incorrect name and the authored retry. Compare visible prompt state,
+  the result of the retry, and the program's reset request time with
+  pinned MakeCode. Verify the same behavior and the fresh opening splash
+  after relocating the Linux package.
 - **Stateful Darts sprites.** Start with the `Dart` binding on line 83 of
   `meltedelement/darts`. Use the bundled PXT Darts implementation to
   qualify construction, Sprite subtype identity, flight, landing and
