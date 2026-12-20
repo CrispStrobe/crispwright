@@ -274,19 +274,78 @@ test('malformed active Arcade Python cannot fall back to the saved TypeScript', 
     await assert.rejects(lstat(output), {code: 'ENOENT'});
 });
 
-test('Arcade project packaging refuses generated inputs and files outside the project', async () => {
+test('a relocated Arcade project package verifies and records pinned resource companions', async () => {
+    const {resolveProjectInputs} = await import('../../scripts/lib/pxt-node.mjs');
+    const config = {name: 'packaged tilemap', files: ['main.ts', 'tilemap.g.jres'], dependencies: {device: '*'}};
+    const original = {
+        'pxt.json': JSON.stringify(config),
+        'tilemap.g.jres': await readFile(join(root, 'scripts/probes/arcade-linux-aot/project-tilemaps/tilemap.g.jres'), 'utf8'),
+        'main.ts': [
+            'tiles.setTilemap(tilemap`Workshop`)',
+            'let walker = sprites.create(img`9`, SpriteKind.Player)',
+            'tiles.placeOnTile(walker, tiles.getTileLocation(2, 1))',
+            'controller.A.onEvent(ControllerButtonEvent.Pressed, () => {',
+            '    tiles.placeOnTile(walker, tiles.getTileLocation(1, 1))',
+            '})'
+        ].join('\n')
+    };
+    const generated = (await resolveProjectInputs('arcade', original)).generatedRootFiles['tilemap.g.ts'];
+    // Save an older equivalent companion to prove both representations survive.
+    const saved = generated.replace('helpers._registerFactory("tilemap", ', 'helpers.registerTilemapFactory(')
+        .replace(/(, TileScale\.Sixteen\));/g, '$1')
+        .replace(/\n    helpers\._registerFactory\("tile", function\(name: string\) \{[\s\S]*?\n    \}\)\n/, '');
+    assert.notEqual(saved, generated);
+    original['tilemap.g.ts'] = saved;
+    original['pxt.json'] = JSON.stringify({...config, files: [...config.files, 'tilemap.g.ts']});
+    const setup = async (name, companion) => {
+        const directory = join(work, name);
+        await mkdir(directory);
+        for (const [file, text] of Object.entries({...original, 'tilemap.g.ts': companion})) {
+            await writeFile(join(directory, file), text);
+        }
+        return join(directory, 'pxt.json');
+    };
+    const build = async name => {
+        const input = await setup(name, saved);
+        const packaged = await packageArcadeProbe({input, output: join(work, name + '.tar.gz')});
+        await rm(dirname(input), {recursive: true});
+        return packaged;
+    };
+    const first = await build('Tilemap resource source');
+    const second = await build('Another tilemap resource source');
+    assert.equal(first.sha256, second.sha256);
+    const relocated = await extract(first.archivePath, 'relocated generated tilemap');
+    const manifest = await verifyArcadePackageDirectory(relocated);
+    assert.deepEqual(JSON.parse(await readFile(join(relocated, 'source/project.json'), 'utf8')), original);
+    assert.equal(manifest.compilerInputs.pxt.execution, 'offline');
+    assert.equal(manifest.generated.companions.path, 'generated/resource-companions.json');
+    const companionPath = join(relocated, manifest.generated.companions.path);
+    const companionBytes = await readFile(companionPath, 'utf8');
+    assert.deepEqual(JSON.parse(companionBytes), {'tilemap.g.ts': generated});
+    const frames = join(work, 'Generated tilemap frames');
+    await mkdir(frames);
+    const observations = run(join(relocated, 'arcade-probe'), ['--probe', frames, 'a'], {
+        cwd: frames, env: {PATH: '', SDL_VIDEODRIVER: 'dummy', SDL_AUDIODRIVER: 'dummy'}
+    }).trim().split('\n').map(line => JSON.parse(line));
+    assert.deepEqual(observations.map(({x, y}) => [x, y]), [[40, 24], [24, 24]]);
+    assert.notDeepEqual(await readFile(join(frames, 'frame-0.rgb')), await readFile(join(frames, 'frame-1.rgb')));
+    await writeFile(companionPath, companionBytes + '\n');
+    await assert.rejects(verifyArcadePackageDirectory(relocated),
+        /Package hash, size or mode mismatch: generated\/resource-companions\.json/);
+    const badInput = await setup('Unverified tilemap resource source', generated + '\nlet fakeGenerated = 27\n');
+    const badOutput = join(work, 'unverified-tilemap.tar.gz');
+    await assert.rejects(packageArcadeProbe({input: badInput, output: badOutput}),
+        /Generated companion differs from pinned MakeCode output/);
+    await assert.rejects(lstat(badOutput), {code: 'ENOENT'});
+});
+
+test('Arcade project packaging refuses legacy galleries and files outside the project', async () => {
     const directory = join(work, 'invalid Arcade project');
     const manifest = join(directory, 'pxt.json');
     const output = join(work, 'invalid-project.tar.gz');
     await mkdir(directory);
-    const unsupported = [
-        {files: ['main.ts', 'images.g.ts', 'images.g.jres']},
-        {files: ['main.ts', 'images.jres']}
-    ];
-    for (const project of unsupported) {
-        await writeFile(manifest, JSON.stringify(project));
-        await assert.rejects(packageArcadeProbe({input: manifest, output}), /without PXT-generated companions or legacy JRES galleries/);
-    }
+    await writeFile(manifest, JSON.stringify({files: ['main.ts', 'images.jres']}));
+    await assert.rejects(packageArcadeProbe({input: manifest, output}), /resource galleries in generated \.g\.jres form/);
     await writeFile(manifest, JSON.stringify({files: ['main.ts']}));
     const outside = join(work, 'outside.ts');
     await writeFile(outside, 'scene.setBackgroundColor(2)');

@@ -395,7 +395,9 @@ export async function verifyArcadeProbeCompanions (manifestPath, projectFiles) {
                 throw new Error(`${join(dirname(manifestPath), name)}: Generated companion differs from pinned MakeCode output.`);
             }
         }
+        return Object.fromEntries(companions.map(name => [name, generatedRootFiles[name]]));
     }
+    return {};
 }
 
 export function arcadeProjectSources (source, filename, projectFiles) {
