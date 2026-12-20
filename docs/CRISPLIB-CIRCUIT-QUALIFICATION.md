@@ -160,6 +160,37 @@ CRISPLIB_SDK_DIR=/path/to/CrispLib CRISPLIB_CHECK_CALENDAR=1 CRISPLIB_CHECK_API_
 
 [DS3231 function reference and five quick starts](https://github.com/CrispStrobe/CrispLib/blob/7a3f467fa0cbc796a60f3cc012b8134df5eac9ba/docs/circuit-api/ds3231.md)
 
+## Save an AT24C02 EEPROM block from editable examples
+
+Open **CrispLib AT24C02 EEPROM** in Circuit or Code. The program puts ten
+bytes in a run-local buffer and saves them starting at offset 7. The
+replay checks three separate page writes, a write-address poll after each
+page, repeated STARTs during readback, the missing-address result, and
+retention through a simulator power cycle. It uses all five languages on
+Uno, Nano, Mega, Pico, ESP8266, micro:bit, STM32F030, and STC89. Native C
+tests also check write-cycle polling when the simulated chip is busy.
+
+## Exchange nRF24L01+ packets from editable examples
+
+Open **CrispLib nRF24 packet exchange**. Both radios use one SPI bus with
+separate CSN and CE pins and a 3.3 V supply. The example sends one packet
+with acknowledgment, checks that a mismatched channel gives a retry
+failure, then sends a second packet without requesting acknowledgment.
+The receiver prints 65 and 67. The replay checks that the receiver
+consumes both packets and the circuit releases its pins when the program
+exits. It uses all five languages on eight hosted controller profiles.
+The Circuit API supports one meaningful byte per packet. At width two
+the second byte is zero padding.
+
+Replay the two fixtures and their API quick starts.
+
+~~~shell
+CRISPLIB_SDK_DIR=/path/to/CrispLib CRISPLIB_CHECK_EEPROM=1 CRISPLIB_CHECK_RADIO=1 \
+CRISPLIB_CHECK_API_DOCS=1 node --test \
+  --test-name-pattern 'EEPROM blocks|wired nRF24 radios|runs the (at24c02|nrf24) API quick start' \
+  scripts/verify-crisplib-circuit.mjs
+~~~
+
 ## Named peripheral APIs
 
 The 20 editable peripheral suites use named calls in the five Circuit

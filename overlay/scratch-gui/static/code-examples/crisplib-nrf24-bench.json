@@ -1,0 +1,398 @@
+{
+  "vcc": 5,
+  "parts": [
+    {
+      "id": "VCC",
+      "kind": "vcc",
+      "x": 55,
+      "y": 100,
+      "params": {}
+    },
+    {
+      "id": "GND",
+      "kind": "gnd",
+      "x": 55,
+      "y": 350,
+      "params": {}
+    },
+    {
+      "id": "radioSupply",
+      "kind": "battery",
+      "x": 80,
+      "y": 470,
+      "params": {
+        "volts": 3.3
+      }
+    },
+    {
+      "id": "uno",
+      "kind": "arduino_uno",
+      "x": 255,
+      "y": 230,
+      "params": {},
+      "terminals": [
+        "5v",
+        "gnd2",
+        "d2",
+        "d4",
+        "d9",
+        "d10",
+        "d11",
+        "d12",
+        "d13"
+      ]
+    },
+    {
+      "id": "receiver",
+      "kind": "nrf24l01",
+      "x": 590,
+      "y": 115,
+      "params": {}
+    },
+    {
+      "id": "transmitter",
+      "kind": "nrf24l01",
+      "x": 590,
+      "y": 350,
+      "params": {}
+    },
+    {
+      "id": "receivercsn",
+      "kind": "resistor",
+      "x": 500,
+      "y": 35,
+      "params": {
+        "ohms": 10000
+      }
+    },
+    {
+      "id": "receiverce",
+      "kind": "resistor",
+      "x": 440,
+      "y": 35,
+      "params": {
+        "ohms": 10000
+      }
+    },
+    {
+      "id": "transmittercsn",
+      "kind": "resistor",
+      "x": 500,
+      "y": 270,
+      "params": {
+        "ohms": 10000
+      }
+    },
+    {
+      "id": "transmitterce",
+      "kind": "resistor",
+      "x": 440,
+      "y": 270,
+      "params": {
+        "ohms": 10000
+      }
+    }
+  ],
+  "wires": [
+    {
+      "id": "w1",
+      "from": {
+        "part": "VCC",
+        "terminal": "vcc"
+      },
+      "to": {
+        "part": "uno",
+        "terminal": "5v"
+      },
+      "color": "red"
+    },
+    {
+      "id": "w2",
+      "from": {
+        "part": "GND",
+        "terminal": "gnd"
+      },
+      "to": {
+        "part": "uno",
+        "terminal": "gnd2"
+      },
+      "color": "black"
+    },
+    {
+      "id": "w3",
+      "from": {
+        "part": "GND",
+        "terminal": "gnd"
+      },
+      "to": {
+        "part": "radioSupply",
+        "terminal": "neg"
+      },
+      "color": "black"
+    },
+    {
+      "id": "w4",
+      "from": {
+        "part": "radioSupply",
+        "terminal": "pos"
+      },
+      "to": {
+        "part": "receiver",
+        "terminal": "vcc"
+      },
+      "color": "red"
+    },
+    {
+      "id": "w5",
+      "from": {
+        "part": "GND",
+        "terminal": "gnd"
+      },
+      "to": {
+        "part": "receiver",
+        "terminal": "gnd"
+      },
+      "color": "black"
+    },
+    {
+      "id": "w6",
+      "from": {
+        "part": "uno",
+        "terminal": "d13"
+      },
+      "to": {
+        "part": "receiver",
+        "terminal": "sck"
+      },
+      "color": "yellow"
+    },
+    {
+      "id": "w7",
+      "from": {
+        "part": "uno",
+        "terminal": "d11"
+      },
+      "to": {
+        "part": "receiver",
+        "terminal": "mosi"
+      },
+      "color": "green"
+    },
+    {
+      "id": "w8",
+      "from": {
+        "part": "uno",
+        "terminal": "d12"
+      },
+      "to": {
+        "part": "receiver",
+        "terminal": "miso"
+      },
+      "color": "blue"
+    },
+    {
+      "id": "w9",
+      "from": {
+        "part": "uno",
+        "terminal": "d2"
+      },
+      "to": {
+        "part": "receiver",
+        "terminal": "csn"
+      },
+      "color": "orange"
+    },
+    {
+      "id": "w10",
+      "from": {
+        "part": "uno",
+        "terminal": "d4"
+      },
+      "to": {
+        "part": "receiver",
+        "terminal": "ce"
+      },
+      "color": "purple"
+    },
+    {
+      "id": "w11",
+      "from": {
+        "part": "radioSupply",
+        "terminal": "pos"
+      },
+      "to": {
+        "part": "transmitter",
+        "terminal": "vcc"
+      },
+      "color": "red"
+    },
+    {
+      "id": "w12",
+      "from": {
+        "part": "GND",
+        "terminal": "gnd"
+      },
+      "to": {
+        "part": "transmitter",
+        "terminal": "gnd"
+      },
+      "color": "black"
+    },
+    {
+      "id": "w13",
+      "from": {
+        "part": "uno",
+        "terminal": "d13"
+      },
+      "to": {
+        "part": "transmitter",
+        "terminal": "sck"
+      },
+      "color": "yellow"
+    },
+    {
+      "id": "w14",
+      "from": {
+        "part": "uno",
+        "terminal": "d11"
+      },
+      "to": {
+        "part": "transmitter",
+        "terminal": "mosi"
+      },
+      "color": "green"
+    },
+    {
+      "id": "w15",
+      "from": {
+        "part": "uno",
+        "terminal": "d12"
+      },
+      "to": {
+        "part": "transmitter",
+        "terminal": "miso"
+      },
+      "color": "blue"
+    },
+    {
+      "id": "w16",
+      "from": {
+        "part": "uno",
+        "terminal": "d10"
+      },
+      "to": {
+        "part": "transmitter",
+        "terminal": "csn"
+      },
+      "color": "orange"
+    },
+    {
+      "id": "w17",
+      "from": {
+        "part": "uno",
+        "terminal": "d9"
+      },
+      "to": {
+        "part": "transmitter",
+        "terminal": "ce"
+      },
+      "color": "purple"
+    },
+    {
+      "id": "w18",
+      "from": {
+        "part": "radioSupply",
+        "terminal": "pos"
+      },
+      "to": {
+        "part": "receivercsn",
+        "terminal": "a"
+      },
+      "color": "red"
+    },
+    {
+      "id": "w19",
+      "from": {
+        "part": "receivercsn",
+        "terminal": "b"
+      },
+      "to": {
+        "part": "receiver",
+        "terminal": "csn"
+      },
+      "color": "red"
+    },
+    {
+      "id": "w20",
+      "from": {
+        "part": "GND",
+        "terminal": "gnd"
+      },
+      "to": {
+        "part": "receiverce",
+        "terminal": "a"
+      },
+      "color": "black"
+    },
+    {
+      "id": "w21",
+      "from": {
+        "part": "receiverce",
+        "terminal": "b"
+      },
+      "to": {
+        "part": "receiver",
+        "terminal": "ce"
+      },
+      "color": "black"
+    },
+    {
+      "id": "w22",
+      "from": {
+        "part": "radioSupply",
+        "terminal": "pos"
+      },
+      "to": {
+        "part": "transmittercsn",
+        "terminal": "a"
+      },
+      "color": "red"
+    },
+    {
+      "id": "w23",
+      "from": {
+        "part": "transmittercsn",
+        "terminal": "b"
+      },
+      "to": {
+        "part": "transmitter",
+        "terminal": "csn"
+      },
+      "color": "red"
+    },
+    {
+      "id": "w24",
+      "from": {
+        "part": "GND",
+        "terminal": "gnd"
+      },
+      "to": {
+        "part": "transmitterce",
+        "terminal": "a"
+      },
+      "color": "black"
+    },
+    {
+      "id": "w25",
+      "from": {
+        "part": "transmitterce",
+        "terminal": "b"
+      },
+      "to": {
+        "part": "transmitter",
+        "terminal": "ce"
+      },
+      "color": "black"
+    }
+  ]
+}

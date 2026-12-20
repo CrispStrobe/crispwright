@@ -3265,6 +3265,13 @@
       "artwork": "e9c008c71845c8464b60af25e2081af7786c287d2bf6326291a5e853f2c97942.svg",
       "bytes": 7186
     },
+    "crisplib-nrf24": {
+      "source": "static/code-examples/crisplib-nrf24-bench.json",
+      "input": "3e6b48b205702b54fc1e547edead67ccd575b6095ec741b6ae6a2252ed85c137",
+      "renderer": "fbd0116a93fbd0f78895e212b8e105023e72155834505865ebc54746857117f5",
+      "artwork": "557c09fb3e888d5a5d51cfcc01a58963aaae8b2ae9a2c5e625f7bd11fd08d422.svg",
+      "bytes": 15239
+    },
     "crisplib-mpu6050": {
       "source": "static/code-examples/crisplib-sensor-snapshots-bench.json",
       "input": "148e68175b30bfa47855c89b69ce8153d38a078470b6b1c659314e65419dd20c",
