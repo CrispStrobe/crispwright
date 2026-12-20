@@ -170,6 +170,10 @@ static inline int32_t arcade_constrain(int32_t value, int32_t low, int32_t high)
     return value < low ? low : value > high ? high : value;
 }
 
+static inline double arcade_real_constrain(double value, double low, double high) {
+    return value < low ? low : value > high ? high : value;
+}
+
 enum { ARCADE_LOOP_LIMIT = 10000, ARCADE_STARTUP_LOOP_LIMIT = 2000000 };
 
 static inline void arcade_loop_step(unsigned *remaining, bool startup, const char *source, int line) {
