@@ -34,15 +34,21 @@ export function lowerScalarClasses (ts, input, refuse) {
     const classType = node => node && ts.isTypeReferenceNode(node) &&
         registry.get(checker.getSymbolAtLocation(node.typeName));
     const fieldType = node => node?.getText(input);
-    const fieldStorageType = node => classType(node) ? 'number' : fieldType(node);
-    const supportedFieldType = node => Boolean(classType(node)) || fieldTypes.has(fieldType(node));
-    const sameFieldType = (left, right) => classType(left) || classType(right) ?
-        classType(left) === classType(right) : fieldType(left) === fieldType(right);
+    const classArrayType = node => node && ts.isArrayTypeNode(node) && classType(node.elementType);
+    const fieldStorageType = node => classArrayType(node) ? 'number[]' : classType(node) ? 'number' : fieldType(node);
+    const supportedParameterType = node => Boolean(classType(node)) || fieldTypes.has(fieldType(node));
+    const supportedFieldType = node => Boolean(classArrayType(node)) || supportedParameterType(node);
+    const sameFieldType = (left, right) => {
+        const lhs = classType(left) || classArrayType(left);
+        const rhs = classType(right) || classArrayType(right);
+        return lhs || rhs ? lhs === rhs && Boolean(classArrayType(left)) === Boolean(classArrayType(right)) :
+            fieldType(left) === fieldType(right);
+    };
     // Instance slots are non-negative, including the first live object at zero.
     const nullSlot = '-1';
     const parameterProperty = node => node.modifiers?.length === 1 &&
         node.modifiers[0].kind === ts.SyntaxKind.PublicKeyword;
-    const parameterOK = (node, constructor = false) => plainName(node.name) && supportedFieldType(node.type) &&
+    const parameterOK = (node, constructor = false) => plainName(node.name) && supportedParameterType(node.type) &&
         (!node.modifiers?.length || (constructor && parameterProperty(node))) && !node.dotDotDotToken && !node.questionToken;
     const start = node => node.getStart(input);
     for (const [index, node] of declarations.entries()) {
@@ -113,7 +119,7 @@ export function lowerScalarClasses (ts, input, refuse) {
             } else if (ts.isPropertyDeclaration(member)) {
                 if (!plainName(member.name) || !supportedFieldType(member.type) || member.modifiers?.length ||
                         member.questionToken || member.exclamationToken || !member.initializer || cls.fields.has(member.name.text)) {
-                    refuse(member, 'Initialize each Arcade class field with an explicit number, Boolean, string, Sprite, Image, Buffer or authored class type.');
+                    refuse(member, 'Initialize each Arcade class field with an explicit number, Boolean, string, Sprite, Image, Buffer, authored class or authored class array type.');
                 }
                 if (['Sprite', 'Image'].includes(fieldType(member.type)) &&
                         member.initializer.kind !== ts.SyntaxKind.NullKeyword) {
@@ -182,8 +188,34 @@ export function lowerScalarClasses (ts, input, refuse) {
         }
     }
 
-    const classValue = node => node.kind === ts.SyntaxKind.ThisKeyword ? ownerOf(node) :
-        registry.get(checker.getTypeAtLocation(node)?.getSymbol());
+    // The checker runs without the JavaScript library declarations. Recover
+    // element types from authored array annotations and follow direct aliases.
+    const arrayTypes = new WeakMap();
+    function classArrayValue (node) {
+        if (arrayTypes.has(node)) return arrayTypes.get(node);
+        arrayTypes.set(node, null);
+        const declaration = ts.isIdentifier(node) || ts.isPropertyAccessExpression(node) ?
+            checker.getSymbolAtLocation(ts.isPropertyAccessExpression(node) ? node.name : node)?.valueDeclaration : null;
+        const type = ts.isParenthesizedExpression(node) ? classArrayValue(node.expression) : declaration?.type ?
+            classArrayType(declaration.type) : declaration && ts.isVariableDeclaration(declaration) && declaration.initializer ?
+                classArrayValue(declaration.initializer) : null;
+        arrayTypes.set(node, type);
+        return type;
+    }
+    const instanceTypes = new WeakMap();
+    function classValue (node) {
+        if (instanceTypes.has(node)) return instanceTypes.get(node);
+        instanceTypes.set(node, null);
+        const declaration = ts.isIdentifier(node) ? checker.getSymbolAtLocation(node)?.valueDeclaration : null;
+        const type = ts.isParenthesizedExpression(node) ? classValue(node.expression) :
+            node.kind === ts.SyntaxKind.ThisKeyword ? ownerOf(node) :
+            (ts.isElementAccessExpression(node) && !node.questionDotToken && classArrayValue(node.expression)) ||
+            registry.get(checker.getTypeAtLocation(node)?.getSymbol()) ||
+            (declaration && ts.isVariableDeclaration(declaration) && !declaration.type && declaration.initializer ?
+                classValue(declaration.initializer) : null);
+        instanceTypes.set(node, type);
+        return type;
+    }
     const isNull = node => {
         while (ts.isParenthesizedExpression(node)) node = node.expression;
         return node.kind === ts.SyntaxKind.NullKeyword;
@@ -214,8 +246,41 @@ export function lowerScalarClasses (ts, input, refuse) {
         return join(parts);
     };
     const nominalArgumentType = (call, index) => {
+        if (index === 0 && ts.isPropertyAccessExpression(call.expression) &&
+                ['push', 'indexOf'].includes(call.expression.name.text)) {
+            const element = classArrayValue(call.expression.expression);
+            if (element) return element;
+        }
         const signature = checker.getResolvedSignature(call);
         return classType(signature?.getDeclaration()?.parameters[index]?.type);
+    };
+    const returnClass = node => {
+        if (node.type) return classType(node.type);
+        const signature = checker.getSignatureFromDeclaration(node);
+        return signature && registry.get(checker.getReturnTypeOfSignature(signature)?.getSymbol());
+    };
+    const arrayLiteralType = node => {
+        let literal = node;
+        while (ts.isParenthesizedExpression(literal.parent)) literal = literal.parent;
+        const parent = literal.parent;
+        if ((ts.isVariableDeclaration(parent) || ts.isPropertyDeclaration(parent)) && parent.initializer === literal) {
+            return classArrayType(parent.type);
+        }
+        return null;
+    };
+    const validArrayUse = (node, type) => {
+        const parent = node.parent;
+        if (ts.isParenthesizedExpression(parent)) return validArrayUse(parent, type);
+        if (ts.isVariableDeclaration(parent) && parent.initializer === node) {
+            return !parent.type || classArrayType(parent.type) === type;
+        }
+        if (ts.isElementAccessExpression(parent) && parent.expression === node) return !parent.questionDotToken;
+        if (ts.isPropertyAccessExpression(parent) && parent.expression === node && !parent.questionDotToken) {
+            return parent.name.text === 'length' ||
+                (ts.isCallExpression(parent.parent) && parent.parent.expression === parent &&
+                    ['push', 'indexOf', 'reverse', 'shift', 'removeAt'].includes(parent.name.text));
+        }
+        return false;
     };
     const validateNominalArguments = call => {
         for (const [index, argument] of (call.arguments ?? []).entries()) {
@@ -229,6 +294,7 @@ export function lowerScalarClasses (ts, input, refuse) {
         const parent = node.parent;
         if (ts.isPropertyAccessExpression(parent) && parent.expression === node) return true;
         if (ts.isParenthesizedExpression(parent)) return validUse(parent, cls);
+        if (ts.isArrayLiteralExpression(parent)) return assignable(cls, arrayLiteralType(parent));
         if (ts.isVariableDeclaration(parent) && parent.initializer === node) return !parent.type || assignable(cls, classType(parent.type));
         if ((ts.isPropertyDeclaration(parent) || ts.isParameter(parent)) && parent.initializer === node) {
             return assignable(cls, classType(parent.type));
@@ -247,7 +313,7 @@ export function lowerScalarClasses (ts, input, refuse) {
         }
         if (ts.isReturnStatement(parent)) {
             for (let block = parent.parent; block; block = block.parent) {
-                if (ts.isFunctionLike(block)) return Boolean(block.type && assignable(cls, classType(block.type)));
+                if (ts.isFunctionLike(block)) return assignable(cls, returnClass(block));
             }
         }
         return false;
@@ -261,6 +327,9 @@ export function lowerScalarClasses (ts, input, refuse) {
         const inherited = cls.root.family.length > 1;
         const fieldEntries = [...fields];
         for (const [, member] of fieldEntries) {
+            if (classArrayType(member.type) && !ts.isArrayLiteralExpression(member.initializer)) {
+                refuse(member, 'Initialize each Arcade class array field with its own array literal.');
+            }
             const target = classType(member.type);
             if (target && member.initializer && !isNull(member.initializer) &&
                     !assignable(classValue(member.initializer), target)) {
@@ -316,7 +385,7 @@ export function lowerScalarClasses (ts, input, refuse) {
                 const defaults = {number: '0', boolean: 'false', string: '""', Sprite: 'null', Image: 'null'};
                 parts.push(emit(pub + 'function ' + name('allocate') + '(): number {\nconst ' + slot + ' = ' +
                     first + '.length;\n'), slots.flatMap(owner => [...owner.fields].map(([key, member]) =>
-                    emit(owner.local + 'field_' + key + '.push(' + (classType(member.type) ? nullSlot : defaults[fieldType(member.type)]) + ');\n'))),
+                    emit(owner.local + 'field_' + key + '.push(' + (classArrayType(member.type) ? '[]' : classType(member.type) ? nullSlot : defaults[fieldType(member.type)]) + ');\n'))),
                 emit('return ' + slot + ';\n}\n'));
             }
             parts.push(emit(pub + 'function ' + name('init') + '(' + slot + ': number' +
@@ -336,7 +405,7 @@ export function lowerScalarClasses (ts, input, refuse) {
         for (const [key, method] of methods) {
             parts.push(emit(pub + 'function ' + name('method_' + key) + '(' + slot + ': number' +
                 (method.parameters.length ? ', ' : '')), parameters(method.parameters), emit(')' +
-                (method.type ? ': ' + fieldStorageType(method.type) : '') + ' {'), block(method.body), emit('}\n'));
+                (method.type ? ': ' + fieldStorageType(method.type) : returnClass(method) ? ': number' : '') + ' {'), block(method.body), emit('}\n'));
         }
         for (const [key, setter] of setters) {
             parts.push(emit(pub + 'function ' + name('set_' + key) + '(' + slot + ': number, '),
@@ -344,6 +413,7 @@ export function lowerScalarClasses (ts, input, refuse) {
         }
         return join(parts);
     };
+    let usesArrayReverse = false;
     function render (node) {
         const origin = start(node);
         const emit = text => literalPiece(text, origin);
@@ -351,10 +421,30 @@ export function lowerScalarClasses (ts, input, refuse) {
             let argument = node;
             while (ts.isParenthesizedExpression(argument.parent)) argument = argument.parent;
             const call = argument.parent;
+            if (ts.isArrayLiteralExpression(call) && arrayLiteralType(call)) return [emit(nullSlot)];
             if ((ts.isCallExpression(call) || ts.isNewExpression(call)) && call.arguments?.includes(argument) &&
                     nominalArgumentType(call, call.arguments.indexOf(argument))) return [emit(nullSlot)];
         }
         if (ts.isCallExpression(node) || ts.isNewExpression(node)) validateNominalArguments(node);
+        if (ts.isArrayLiteralExpression(node)) {
+            const itemType = arrayLiteralType(node);
+            if (itemType) for (const item of node.elements) {
+                if (!isNull(item) && !assignable(classValue(item), itemType)) {
+                    refuse(item, 'Use an instance of the Arcade array element class or null.');
+                }
+            }
+        }
+        if (ts.isFunctionDeclaration(node) && node.body && !node.type && returnClass(node)) {
+            const children = [];
+            ts.forEachChild(node, child => { if (child !== node.body) children.push(child); });
+            return join([renderRange(origin, start(node.body), children), emit(': number '), render(node.body)]);
+        }
+        if (ts.isArrayTypeNode(node) && classArrayType(node)) {
+            if (!ts.isVariableDeclaration(node.parent) || node.parent.type !== node) {
+                refuse(node, 'Use an Arcade class array type on a field or local binding.');
+            }
+            return [emit('number[]')];
+        }
         if (ts.isClassDeclaration(node)) {
             const cls = node.name && registry.get(checker.getSymbolAtLocation(node.name));
             if (!cls) refuse(node, 'Keep Arcade scalar class declarations at the project or namespace level.');
@@ -367,6 +457,11 @@ export function lowerScalarClasses (ts, input, refuse) {
             return [emit('number')];
         }
         if (ts.isVariableDeclaration(node) || ts.isParameter(node)) {
+            const arrayType = classArrayType(node.type);
+            if (arrayType && (!node.initializer || (!ts.isArrayLiteralExpression(node.initializer) &&
+                    classArrayValue(node.initializer) !== arrayType))) {
+                refuse(node, 'Initialize an Arcade class array with a literal or an alias of the same element class.');
+            }
             const declared = node.type && classType(node.type);
             if (declared && ((node.initializer && !assignable(classValue(node.initializer), declared)) ||
                     (!node.initializer && ts.isVariableDeclaration(node)))) {
@@ -376,7 +471,7 @@ export function lowerScalarClasses (ts, input, refuse) {
         if (ts.isReturnStatement(node)) {
             for (let block = node.parent; block; block = block.parent) {
                 if (!ts.isFunctionLike(block)) continue;
-                const declared = block.type && classType(block.type);
+                const declared = returnClass(block);
                 if (declared && (!node.expression || !assignable(classValue(node.expression), declared))) {
                     refuse(node, 'Return an instance of the declared Arcade class.');
                 }
@@ -450,11 +545,28 @@ export function lowerScalarClasses (ts, input, refuse) {
                     render(node.right), emit(')')]);
             }
         }
+        const array = (ts.isIdentifier(node) || ts.isPropertyAccessExpression(node)) &&
+            !ts.isDeclarationName(node) && classArrayValue(node);
+        if (array && !validArrayUse(node, array)) refuse(node, 'Keep an Arcade class array in a typed binding or supported array operation.');
         const instance = (ts.isIdentifier(node) || ts.isPropertyAccessExpression(node) || ts.isCallExpression(node) ||
-            ts.isConditionalExpression(node)) && !ts.isDeclarationName(node) && classValue(node);
+            ts.isElementAccessExpression(node) || ts.isConditionalExpression(node)) && !ts.isDeclarationName(node) && classValue(node);
         if (instance && !validUse(node, instance)) refuse(node, 'Keep an Arcade scalar class instance in a typed reference.');
         if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression)) {
             const receiver = node.expression.expression;
+            const arrayType = classArrayValue(receiver);
+            if (arrayType) {
+                const operation = node.expression.name.text;
+                const arity = operation === 'push' || operation === 'indexOf' || operation === 'removeAt' ? 1 : 0;
+                if (!['push', 'indexOf', 'reverse', 'shift', 'removeAt'].includes(operation) ||
+                        node.questionDotToken || node.expression.questionDotToken || node.arguments.length !== arity ||
+                        (operation !== 'indexOf' && !ts.isExpressionStatement(node.parent))) {
+                    refuse(node, 'Use a supported Arcade class array mutation as a standalone statement.');
+                }
+                if (operation === 'reverse') {
+                    usesArrayReverse = true;
+                    return join([emit(prefix + 'Reverse('), render(receiver), emit(')')]);
+                }
+            }
             const isSuper = receiver.kind === ts.SyntaxKind.SuperKeyword;
             const cls = isSuper ? ownerOf(receiver)?.base :
                 receiver.kind === ts.SyntaxKind.ThisKeyword ? ownerOf(receiver) : classValue(receiver);
@@ -510,6 +622,20 @@ export function lowerScalarClasses (ts, input, refuse) {
         return renderRange(origin, node.end, children);
     }
     const parts = renderRange(0, source.length, input.statements), positions = [];
+    if (usesArrayReverse) {
+        const items = prefix + 'Items', low = prefix + 'Low', high = prefix + 'High', saved = prefix + 'Saved';
+        parts.unshift(literalPiece(`function ${prefix}Reverse(${items}: number[]): void {
+    let ${high} = ${items}.length - 1;
+    for (let ${low} = 0; ${low} < ${high}; ${low}++) {
+        const ${saved} = ${items}[${low}];
+        ${items}[${low}] = ${items}[${high}];
+        ${items}[${high}] = ${saved};
+        ${high}--;
+    }
+}
+`, 0));
+    }
+
     let offset = 0;
     for (const part of parts) {
         if (!part.text.length) continue;
