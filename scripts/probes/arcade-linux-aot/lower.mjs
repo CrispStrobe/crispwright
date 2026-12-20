@@ -527,7 +527,7 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
     const motionCalls = projectDependencies?.darts === '*' ? new Map([...MOTION_MATH, ...DARTS_MATH]) : MOTION_MATH;
     const {motion: motionValues, realLists, readsMotion: inferredMotion} = motionValueDeclarations(
         ts, file, new Set([...COORDINATES, ...MOTION_RATES]), COORDINATE_ARITHMETIC, functions.values(),
-        operation => functions.get(procedureId(operation)), motionCalls);
+        operation => functions.get(procedureId(operation)), motionCalls, Boolean(normalizedClasses));
     const procedureEffect = new Map();
     const activeProcedures = new Set();
     function analyzeProcedure (id, node) {
@@ -2920,6 +2920,8 @@ game_continue_after_tile_move(${resume});`));
         ['flipY', ['game_flip_image', 0, false]],
         ['drawRect', ['game_draw_image_rect', 5]],
         ['drawLine', ['game_draw_image_line', 5]],
+        ['drawCircle', ['game_draw_image_circle', 4, false]],
+        ['fillCircle', ['game_draw_image_circle', 4, true]],
         ['mapRect', ['game_map_image_rect', 5]],
         ['drawImage', ['game_draw_image', 3, true]],
         ['drawTransparentImage', ['game_draw_image', 3, false]]
@@ -2958,7 +2960,8 @@ game_continue_after_tile_move(${resume});`));
                     return {type: BUFFER_REFERENCE, code: values.requireType(node, values.expression(node, scope), BUFFER_REFERENCE)};
                 }
                 const pixelCoordinate = method === 'game_set_image_pixel' && index < 2 ||
-                    method === 'game_draw_image_line' && index < 4;
+                    method === 'game_draw_image_line' && index < 4 ||
+                    method === 'game_draw_image_circle' && index < 3;
                 const code = pixelCoordinate ? shimInteger(node, scope) : integerExpression(node, scope);
                 return {type: 'number', code};
             })];

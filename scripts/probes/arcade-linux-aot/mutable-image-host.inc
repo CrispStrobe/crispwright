@@ -189,6 +189,60 @@ void game_fill_image_rect(const struct arcade_image *image, int32_t x, int32_t y
     if (fill_image_region(item, x, y, width, height, color, source, line)) refresh_image_sprites(item);
 }
 
+void game_draw_image_circle(const struct arcade_image *image, int32_t x, int32_t y, int32_t radius,
+        int32_t color, bool filled, const char *source, int line) {
+    if (radius < 0 || (filled && radius == 0)) return;
+    if (radius > 4096) {
+        SDL_SetError("%s:%d: Arcade circle radius exceeds 4096 pixels.", source, line);
+        fail("Draw Arcade image circle");
+    }
+    struct owned_image *item = writable_image(image, source, line);
+    if (filled) {
+        // The Arcade image shim packs the center after clamping it to signed coordinates.
+        x = x < -30000 ? -30000 : x > 30000 ? 30000 : x;
+        y = y < -30000 ? -30000 : y > 30000 ? 30000 : y;
+        int column = radius - 1, row = 0, dx = 1, dy = 1, error = 1 - 2 * radius;
+        while (column >= row) {
+            fill_image_region(item, x + column, y - row, 1, 1 + 2 * row, color, source, line);
+            fill_image_region(item, x + row, y - column, 1, 1 + 2 * column, color, source, line);
+            fill_image_region(item, x - column, y - row, 1, 1 + 2 * row, color, source, line);
+            fill_image_region(item, x - row, y - column, 1, 1 + 2 * column, color, source, line);
+            if (error <= 0) {
+                row++;
+                error += dy;
+                dy += 2;
+            }
+            if (error > 0) {
+                column--;
+                dx += 2;
+                error += dx - 2 * radius;
+            }
+        }
+    } else {
+        if ((int64_t)x + radius < 0 || (int64_t)y + radius < 0 ||
+                (int64_t)x - radius >= image->width || (int64_t)y - radius >= image->height) return;
+        int column = 0, row = radius, error = 3 - 2 * radius;
+        while (row >= column) {
+            fill_image_region(item, x + column, y + row, 1, 1, color, source, line);
+            fill_image_region(item, x - column, y + row, 1, 1, color, source, line);
+            fill_image_region(item, x + column, y - row, 1, 1, color, source, line);
+            fill_image_region(item, x - column, y - row, 1, 1, color, source, line);
+            fill_image_region(item, x + row, y + column, 1, 1, color, source, line);
+            fill_image_region(item, x - row, y + column, 1, 1, color, source, line);
+            fill_image_region(item, x + row, y - column, 1, 1, color, source, line);
+            fill_image_region(item, x - row, y - column, 1, 1, color, source, line);
+            column++;
+            if (error > 0) {
+                row--;
+                error += 4 * (column - row) + 10;
+            } else {
+                error += 4 * column + 6;
+            }
+        }
+    }
+    refresh_image_sprites(item);
+}
+
 void game_draw_image_line(const struct arcade_image *image, int32_t start_x, int32_t start_y,
         int32_t end_x, int32_t end_y, int32_t color, const char *source, int line) {
     int64_t x0 = start_x, y0 = start_y, x1 = end_x, y1 = end_y;

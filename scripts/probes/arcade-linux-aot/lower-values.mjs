@@ -611,12 +611,12 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
                     /^&arcade_tile_\d+$/.test(reference)};
         }
         const uninitialized = !node.initializer || undefinedValue(node.initializer, scope);
-        const explicitList = listType(node.type);
+        const explicitList = inferredBindingType(node) ?? listType(node.type);
         if (uninitialized && (!mutable || !node.type)) {
             refuse(node, 'Declare an uninitialized Arcade namespace variable with an explicit number or boolean type.');
         }
         const initial = uninitialized ? null : expression(node.initializer, scope, explicitList);
-        const type = declaredType(node.type) ?? initial.type;
+        const type = explicitList ?? declaredType(node.type) ?? initial.type;
         if (LIST_ELEMENTS.has(type)) {
             const code = uninitialized ? 'NULL' : requireType(node.initializer, initial, type);
             const literal = !uninitialized && ts.isArrayLiteralExpression(node.initializer) && literalList(node.initializer);
