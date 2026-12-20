@@ -189,11 +189,26 @@ Open **CrispLib nRF24 packet exchange**. Both radios use one SPI bus with
 separate CSN and CE pins and a 3.3 V supply. The example sends one packet
 with acknowledgment, checks that a mismatched channel gives a retry
 failure, then sends a second packet without requesting acknowledgment.
-The receiver prints 65 and 67. The replay checks that the receiver
-consumes both packets and the circuit releases its pins when the program
-exits. It uses all five languages on eight hosted controller profiles.
-The Circuit API supports one meaningful byte per packet. At width two
-the second byte is zero padding.
+The receiver prints 65 and 67. The example then checks that no packet is
+available and that a read of the empty receiver returns −1. The replay
+also checks that the circuit releases its pins when the program exits.
+It uses all five languages on eight hosted controller profiles. The
+Circuit API carries one application byte per packet. At width two the
+second byte is zero padding.
+
+The included CrispLib C driver rejects a static send wider than the
+configured packet before touching the radio. An empty native C read
+returns zero bytes and leaves the caller's buffer intact. The hosted
+single-byte API converts an empty read to −1.
+
+The bundle at CrispLib revision `2a9d871` passed 40 hosted packet
+replays with the new empty-read check and 40 hosted EEPROM block replays.
+All ten API quick starts ran from the published device pages. The ten
+installed STM32 EEPROM images passed their native simulator replays
+with page boundaries, repeated START, a missing address, and retained
+data after power cycling. The revised nRF24 C fixture also passed on
+the engine's 16-bit-int ATmega328P emulator using its SPI radio mock.
+[Native packet API](https://github.com/CrispStrobe/CrispLib/blob/2a9d871bdb6227c63dc83e15a29aba3a4bd31191/docs/circuit-api/nrf24.md#native-c-packet-buffers)
 
 Replay the two fixtures and their API quick starts.
 

@@ -158,6 +158,8 @@ Rules for this file (read before editing):
   *Done when:* both replays pass with recorded hashes and the job succeeds.
 - Qualify the next CrispLib driver batch (environmental sensor, buffered SSD1306, timed actuator) in five languages; make the three skipped STC cases run.
   *Done when:* recorded in docs/CRISPLIB-CIRCUIT-QUALIFICATION.md and the STC cases pass instead of skipping.
+- Repair sb3-creator's generated C for named nRF24 radio blocks. The current receive expression supplies a null buffer, and numeric sends cast the value to a pointer. Qualify an actual board provider separately from the hosted CrispLib examples.
+  *Done when:* generated code initializes the declared radio, evaluates a numeric send into a byte, gives a receive a writable buffer, and preserves text length after C escaping. A compiled program exchanges bytes including 0 and 255 on a wired two-radio simulator, reports an empty receive, and keeps the selected board's pin bindings.
 - Older campaign residue: the causes of the four failed gates in Build 40869128682 (from the retained originals), the profiling-build initial-JavaScript byte guard, and reconciliation notes on the closed PRs #1515, #1516, #1517 and #1538.
   *Done when:* docs/CIRCUIT-INSTRUMENT-REGRESSION.md names a cause per failed gate (or the owner closes them as superseded by green Build 41735633603), a hosted run shows the byte guard failing on growth, and each closed PR names its landing.
 - Owner chooses the next circuit priority from the candidates in the notes.

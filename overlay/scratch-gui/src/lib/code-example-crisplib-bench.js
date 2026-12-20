@@ -346,7 +346,8 @@ const presentationChecks = (bench, checks, verify, repeat, device) => {
             namedStep('NrfAvailable', [], 1),
             namedStep('NrfRead', [], 65, 'First byte received'),
             namedStep('NrfRead', [], 67, 'Second byte received'),
-            namedStep('NrfAvailable', [], 0)
+            namedStep('NrfAvailable', [], 0),
+            namedStep('NrfRead', [], -1)
         ];
     }
     if (bench === 'at24c02' && !repeat) {
