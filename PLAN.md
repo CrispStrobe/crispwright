@@ -28,7 +28,7 @@ Rules for this file (read before editing):
 - Give cw-board's MAX7219 model an `image` control so the devices "show image" block drives it (#2883 added it to MATRIX_KINDS).
   *Done when:* `max7219` leaves KNOWN_NO_CONTROL in `test/example-vm-execution.test.mjs` with the pin bump that adds the handler.
 - Fix main's reds left after #2887 and the 2026-12-19 merges (Build 50534446247: rename leftovers, cw-board's MPL relicence, unwired modules, the Arcade differential's posted-error stop, EV3 Wi-Fi Tauri ACL).
-  Owned by branch `fix/main-red-3` ([claim](lanes/2026-12-19-main-red-followup.md)).
+  Owned by branch `fix/main-red-3` ([claim](lanes/2026-12-19-main-red-followup.md)); round 3 merged in #2904. Riding on #2894: the About gate's CrispWright label, the AOT job's PXT-dependent tests moved to `test/arcade-linux-aot-makecode.test.mjs`, and a gate-shapes marker in the AOT lowerer.
   *Done when:* main's Build and deploy complete green, or each remaining red has a written owner decision.
 - Make sb3-creator write a declared part name into a device menu argument as that menu's shadow (`devices_menu_lcds` and the other `+menu` arguments #2883 introduced), and read it back in the decompiler and emitters. Today it writes a text literal, which loses the dropdown; `test/extension-menu-args.test.mjs` reds on the six LCD blocks in the shipped examples.
   *Done when:* that test passes with the corpus unchanged and every `.bw` example round-trips.
