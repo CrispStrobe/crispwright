@@ -2634,6 +2634,12 @@ tests passed.
 
 ### Linux Arcade typed lists, camera coordinates, and simulated tilt
 
+The full 1,199-project audit verified all archive hashes. Linux smoke
+passed 473 projects, up from 471. All previous passes retained their
+sampled frame hashes. CSPCT and Vector2 also passed offline pinned
+MakeCode compilation. The branch passed 289 source tests and four
+Linux package tests.
+
 - The typed-list replay matches 18 RGB frames and sprite positions in
   pinned MakeCode. It exercises duplicate text, text insertion through
   aliases, negative and out-of-range starts, and identical-looking
