@@ -29,6 +29,6 @@ const {output, replay} = await createGameplayReplay('verify-dino-startup.mjs', {
 const dismiss = {10: '+a', 13: '-a'};
 const laterPress = {...dismiss, 42: '+a'};
 const startup = await replay('dino-startup', files['main.ts'], 62, dismiss, null, files, original);
-const thrust = await replay('dino-thrust-after-startup', files['main.ts'], 51, laterPress, null, files, original);
+const thrust = await replay('dino-thrust-after-startup', files['main.ts'], 64, laterPress, null, files, original);
 const receipt = {archiveSha256, startup: {...startup, events: dismiss}, thrust: {...thrust, events: laterPress}};
 await writeFile(join(output, 'receipt.json'), JSON.stringify(receipt, null, 2) + '\n');

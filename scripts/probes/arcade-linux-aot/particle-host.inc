@@ -122,7 +122,7 @@ void game_start_effect(enum arcade_effect kind, unsigned slot, int32_t duration,
     if (kind == ARCADE_EFFECT_NONE || (!screen && (slot >= MAX_SPRITES || !sprites[slot].alive))) return;
     if (!effect_clock_started) {
         effect_clock_started = true;
-        last_effect_update = clock_millis;
+        last_effect_update = input_arrival_millis == UINT64_MAX ? clock_millis : input_arrival_millis;
         next_effect_prune = scene_millis;
     }
     const struct effect_definition *definition = &effect_definitions[kind];

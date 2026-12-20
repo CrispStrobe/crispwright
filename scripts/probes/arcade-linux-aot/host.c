@@ -303,6 +303,10 @@ static unsigned char last_frame[WIDTH * HEIGHT * 3];
 static unsigned tone_count, last_samples, last_crossings, last_peak;
 static int last_hz;
 static uint64_t frame_millis, clock_millis, scene_millis;
+// During SDL dispatch, the first particle source can use the input arrival
+// clock while the rest of the callback retains the current scene timestamp.
+static uint64_t input_arrival_millis = UINT64_MAX;
+static uint64_t probe_input_arrival = UINT64_MAX;
 static int effect_frame_phase;
 static uint32_t random_state;
 
@@ -7346,9 +7350,12 @@ static void pointer_wheel(const SDL_MouseWheelEvent *wheel) {
     }
 }
 
-static bool dispatch(void) {
+static bool dispatch(uint32_t frame_ticks) {
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
+        const uint32_t age = frame_ticks - event.common.timestamp;
+        input_arrival_millis = probe_input ? probe_input_arrival :
+            age < UINT32_MAX / 2 ? clock_millis - smaller64(clock_millis, age) : clock_millis;
         switch (event.type) {
             case SDL_QUIT:
                 return false;
@@ -7423,6 +7430,7 @@ static bool dispatch(void) {
                 break;
         }
     }
+    input_arrival_millis = UINT64_MAX;
     return true;
 }
 
@@ -7487,7 +7495,7 @@ static SDL_Joystick *connect_probe_gamepad(unsigned index) {
         const int device = SDL_JoystickAttachVirtual(SDL_JOYSTICK_TYPE_GAMECONTROLLER,
             SDL_CONTROLLER_AXIS_MAX, SDL_CONTROLLER_BUTTON_MAX, 0);
         if (device < 0 || !(probe_gamepads[index] = SDL_JoystickOpen(device))) fail("Attach Arcade probe gamepad");
-        if (!dispatch() || !gamepads[index].device) fail("Activate Arcade probe gamepad");
+        if (!dispatch(0) || !gamepads[index].device) fail("Activate Arcade probe gamepad");
     }
     return probe_gamepads[index];
 }
@@ -7513,7 +7521,7 @@ static void probe_step(SDL_Renderer *renderer, uint64_t millis, bool poll_only) 
     if (poll_only) {
         resume_startup_dialog_between_frames(renderer);
     } else {
-        if (!dispatch()) fail("Probe window closed");
+        if (!dispatch(0)) fail("Probe window closed");
         update(renderer, millis);
         if (show_finish) draw_ending(renderer);
     }
@@ -7628,7 +7636,7 @@ static bool play_frame(SDL_Renderer *renderer, uint64_t start) {
     if (setjmp(reset_target)) return false;
     const uint64_t frame_start = SDL_GetTicks64();
     clock_millis = frame_start - start;
-    if (!dispatch() || restart_requested) return false;
+    if (!dispatch((uint32_t)frame_start) || restart_requested) return false;
     update(renderer, clock_millis);
     if (show_finish) draw_ending(renderer);
     else remember_frame(renderer);
@@ -7733,6 +7741,11 @@ int main(int argc, char **argv) {
             if (poll_only || strncmp(command, "wait=", 5) == 0) {
                 millis += parse_probe_wait(command + 5, command);
             } else {
+                // An edge stamped before its delay arrives between render slots.
+                if (strncmp(command, "edge:", 5) == 0) {
+                    probe_input_arrival = millis;
+                    command += 5;
+                }
                 const bool pad = strncmp(command, "pad:", 4) == 0 ||
                     (strncmp(command, "pad", 3) == 0 && command[3] >= '1' && command[3] <= '4' && command[4] == ':');
                 unsigned player = 0;
@@ -7807,6 +7820,7 @@ int main(int argc, char **argv) {
                 }
             }
             probe_frame(renderer, argv[2], (unsigned)(index - 2), millis, poll_only);
+            probe_input_arrival = UINT64_MAX;
         }
 
     } else {
