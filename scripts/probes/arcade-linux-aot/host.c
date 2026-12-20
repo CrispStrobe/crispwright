@@ -302,6 +302,13 @@ static SDL_Texture *canvas, *ending_background, *palette_output;
 static uint32_t last_frame[WIDTH * HEIGHT];
 static uint32_t display_palette[16], project_palette[16], extension_palette[16];
 static bool project_palette_initialized, extension_palette_initialized;
+struct color_fade {
+    uint32_t from[16], to[16];
+    uint64_t worker_start, started_at, last_step;
+    int32_t duration;
+    bool worker, active;
+};
+static struct color_fade color_fades[MAX_DIALOG_DEPTH + 1];
 static bool custom_display_palette;
 static unsigned tone_count, last_samples, last_crossings, last_peak;
 static int last_hz;
@@ -3268,10 +3275,54 @@ void game_color_reset(void) {
     apply_display_palette(extension_palette);
 }
 
-void game_color_set(int32_t index, int32_t rgb) {
+static void step_color_fade(uint64_t millis) {
+    struct color_fade *fade = &color_fades[current_dialog_depth()];
+    if (!fade->active || millis < fade->worker_start + FRAME_PERIOD_MS) return;
+    // The pinned extension's scene-owned forever worker steps every 20 ms.
+    const uint64_t step = millis - (millis - fade->worker_start) % FRAME_PERIOD_MS;
+    if (step <= fade->last_step || step < fade->started_at) return;
+    fade->last_step = step;
+    const uint64_t elapsed = step - fade->started_at;
+    if (fade->duration <= 0 || elapsed >= (uint64_t)fade->duration) {
+        memcpy(extension_palette, fade->to, sizeof(extension_palette));
+        fade->active = false;
+    } else {
+        for (unsigned index = 0; index < 16; ++index) {
+            uint32_t rgb = 0;
+            for (unsigned shift = 0; shift < 24; shift += 8) {
+                const int from = (fade->from[index] >> shift) & 255;
+                const int to = (fade->to[index] >> shift) & 255;
+                const double change = (to - from) * ((double)elapsed / fade->duration);
+                rgb |= (uint32_t)(from + (int)floor(change + 0.5)) << shift;
+            }
+            extension_palette[index] = rgb;
+        }
+    }
+    apply_display_palette(extension_palette);
+}
+
+void game_color_set(int32_t index, int32_t rgb, int32_t duration) {
     if (index <= 0 || index > 15) return;
     if (!extension_palette_initialized) game_color_reset();
-    extension_palette[index] = (uint32_t)rgb & UINT32_C(0x00ffffff);
+    const uint64_t start = input_arrival_millis != UINT64_MAX ? input_arrival_millis : clock_millis;
+    step_color_fade(start);
+    const uint32_t color = (uint32_t)rgb & UINT32_C(0x00ffffff);
+    if (!duration) {
+        extension_palette[index] = color;
+        apply_display_palette(extension_palette);
+        return;
+    }
+    struct color_fade *fade = &color_fades[current_dialog_depth()];
+    if (!fade->worker) {
+        fade->worker = true;
+        fade->worker_start = start;
+    }
+    fade->active = true;
+    fade->started_at = start;
+    fade->duration = duration;
+    memcpy(fade->from, extension_palette, sizeof(fade->from));
+    memcpy(fade->to, extension_palette, sizeof(fade->to));
+    fade->to[index] = color;
     apply_display_palette(extension_palette);
 }
 
@@ -3303,9 +3354,9 @@ static unsigned framebuffer_index(uint32_t pixel) {
     return index;
 }
 
-static void recolor_frame(uint32_t pixels[WIDTH * HEIGHT]) {
+static void recolor_frame(uint32_t pixels[WIDTH * HEIGHT], const uint32_t colors[16]) {
     for (unsigned index = 0; index < WIDTH * HEIGHT; ++index) {
-        pixels[index] = UINT32_C(0xff000000) | display_palette[framebuffer_index(pixels[index])];
+        pixels[index] = UINT32_C(0xff000000) | colors[framebuffer_index(pixels[index])];
     }
 }
 
@@ -4133,6 +4184,7 @@ static unsigned current_dialog_depth(void) {
 
 static void release_dialog_scene(void) {
     const unsigned depth = current_dialog_depth();
+    color_fades[depth] = (struct color_fade){0};
     missing_animation_target[depth].source = NULL;
     release_action_animation_scene(depth);
     modern_animation_registration[depth] = 0;
@@ -7671,7 +7723,7 @@ static void present_arcade_frame(SDL_Renderer *renderer) {
         if (SDL_RenderReadPixels(renderer, NULL, SDL_PIXELFORMAT_ARGB8888, pixels, WIDTH * sizeof(*pixels)) < 0) {
             fail("Read indexed Arcade frame");
         }
-        recolor_frame(pixels);
+        recolor_frame(pixels, display_palette);
         if (!palette_output) {
             palette_output = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, WIDTH, HEIGHT);
             if (!palette_output) fail("Create Arcade palette texture");
@@ -7686,28 +7738,37 @@ static void present_arcade_frame(SDL_Renderer *renderer) {
     if (SDL_SetRenderTarget(renderer, canvas) < 0) fail("Render Arcade frame");
 }
 
-static void probe_step(SDL_Renderer *renderer, uint64_t millis, bool poll_only) {
-    if (program_reset_requested) return;
-    if (setjmp(reset_target)) return;
+static bool probe_step(SDL_Renderer *renderer, uint64_t millis, bool poll_only) {
+    if (program_reset_requested) return false;
+    if (setjmp(reset_target)) return false;
     clock_millis = millis;
+    bool redrawn = true;
     if (poll_only) {
-        resume_startup_dialog_between_frames(renderer);
+        redrawn = resume_startup_dialog_between_frames(renderer);
     } else {
         if (!dispatch(0)) fail("Probe window closed");
         update(renderer, millis);
         if (show_finish) draw_ending(renderer);
     }
     render_music(millis);
+    return redrawn;
 }
 
 static void probe_frame(SDL_Renderer *renderer, const char *directory, unsigned frame, uint64_t millis, bool poll_only) {
-    probe_step(renderer, millis, poll_only);
+    static uint32_t shown_colors[16];
+    static bool shown_custom_palette;
+    const bool redrawn = probe_step(renderer, millis, poll_only);
+    if (redrawn) {
+        if (!hud.game_over && millis) step_color_fade(millis - 1);
+        shown_custom_palette = custom_display_palette;
+        if (shown_custom_palette) memcpy(shown_colors, display_palette, sizeof(shown_colors));
+    }
     uint32_t pixels[WIDTH * HEIGHT];
     if (SDL_RenderReadPixels(renderer, NULL, SDL_PIXELFORMAT_ARGB8888, pixels, WIDTH * sizeof(*pixels)) < 0) {
         fail("Read Arcade frame");
     }
     if (!hud.game_over) memcpy(last_frame, pixels, sizeof(pixels));
-    if (custom_display_palette) recolor_frame(pixels);
+    if (shown_custom_palette) recolor_frame(pixels, shown_colors);
     unsigned char rgb[WIDTH * HEIGHT * 3];
     for (unsigned index = 0; index < WIDTH * HEIGHT; ++index) {
         rgb[3 * index] = (unsigned char)(pixels[index] >> 16);
@@ -7720,7 +7781,8 @@ static void probe_frame(SDL_Renderer *renderer, const char *directory, unsigned 
     FILE *file = fopen(path, "wb");
     if (!file) fail("Open Arcade frame");
     if (fwrite(rgb, 1, sizeof(rgb), file) != sizeof(rgb) || fclose(file) != 0) fail("Write Arcade frame");
-    present_arcade_frame(renderer);
+    if (redrawn) present_arcade_frame(renderer);
+    if (!poll_only && !hud.game_over) step_color_fade(millis);
     collect_callback_contexts();
     collect_lists();
     collect_images();
@@ -7819,10 +7881,12 @@ static bool play_frame(SDL_Renderer *renderer, uint64_t start) {
     clock_millis = frame_start - start;
     if (!dispatch((uint32_t)frame_start) || restart_requested) return false;
     update(renderer, clock_millis);
+    if (!hud.game_over && clock_millis) step_color_fade(clock_millis - 1);
     if (show_finish) draw_ending(renderer);
     else remember_frame(renderer);
     render_music(clock_millis);
     present_arcade_frame(renderer);
+    if (!hud.game_over) step_color_fade(clock_millis);
     collect_callback_contexts();
     collect_lists();
     collect_images();

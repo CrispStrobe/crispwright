@@ -101,7 +101,16 @@ async function recordOne(browser, port, code, schedule, {seconds, fps, seed, ent
             // (child.mjs) passes stopOnPostedError: false: there a fault kills one fiber while
             // the others run on, and that continuation is what the fault tests compare.
             if (stopOnPostedError) runtime.postError = error => { window.__bwPxtError = String(error?.message ?? error).slice(0, 500); };
-            return runtime.board.initAsync(msg).then(() => runtime.run(() => { window.__bwPxtDone = true; }));
+            return runtime.board.initAsync(msg).then(() => {
+                const state = runtime.board.screenState;
+                const showImage = state.showImage;
+                state.showImage = function (image) {
+                    const result = showImage.call(this, image);
+                    this.__bwDrawnPalette = this.palette;
+                    return result;
+                };
+                runtime.run(() => { window.__bwPxtDone = true; });
+            });
         }, {code, seed, entropy, prng: PRNG_SOURCE, skip: PXT_PLATFORM_DRAWS, seeds: PXT_SEED_DRAWS, snapshotSource: PXT_SNAPSHOT_SOURCE, captureMusic, stopOnPostedError, observeControlReset});
         const times = sampleTimes(seconds, fps), samples = [];
         let now = 0, error = null, controlResetMs;

@@ -3093,9 +3093,9 @@ game_continue_after_tile_move(${resume});`));
         }
         if (usesColorExtension && !scope.has('color') && !functions.has(nameOfCall)) {
             if (nameOfCall === 'color.setColor') {
-                const args = call(form, 2);
+                const args = call(form, form.arguments.length === 3 ? 3 : 2);
                 return sequence(args, args.map(node => ({type: 'number', code: integerExpression(node, scope)})),
-                    values => 'game_color_set(' + values.join(', ') + ')') + ';';
+                    ([index, rgb, duration = '0']) => 'game_color_set(' + [index, rgb, duration].join(', ') + ')') + ';';
             }
             if (nameOfCall === 'color.resetColorsToDefault') {
                 call(form, 0);

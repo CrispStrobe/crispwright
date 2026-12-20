@@ -14,7 +14,7 @@ struct arcade_list;
 
 void game_register_render_callback(void (*run)(void *, void *), bool shade, void *locals);
 void game_install_project_palette(const uint32_t colors[16]);
-void game_color_set(int32_t index, int32_t rgb);
+void game_color_set(int32_t index, int32_t rgb, int32_t duration);
 void game_color_reset(void);
 void game_palette_set_buffer(const struct arcade_list *buffer, const char *source, int line);
 void game_render_fill(void *target, int32_t x, int32_t y, int32_t width, int32_t height, int32_t ink);
