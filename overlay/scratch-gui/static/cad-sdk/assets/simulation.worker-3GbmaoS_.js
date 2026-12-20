@@ -2394,7 +2394,34 @@ Benannte Formen verwenden let; ein abschließendes return erzeugt einen starren 
   "Clearance offset (mm)": "Spielversatz (mm)",
   "Optional extrude height (mm, 0 = sketch only)": "Optionale Extrusionshöhe (mm, 0 = nur Skizze)",
   "Project sketch": "Skizze projizieren",
-  "Projected {0} onto target plane.": "{0} auf die Zielebene projiziert."
+  "Projected {0} onto target plane.": "{0} auf die Zielebene projiziert.",
+  "Usage: review.": "Verwendung: review.",
+  "Model is empty.": "Das Modell ist leer.",
+  "Add a shape, sketch, or code object to begin.": "Füge eine Form, eine Skizze oder ein Code-Objekt hinzu, um zu beginnen.",
+  "Exact feature {0} is out of date or not computed yet.": "Das exakte Feature {0} ist veraltet oder wurde noch nicht berechnet.",
+  "Run Recompute exact (or terminal command recompute exact).": "Führe „Exakt neu berechnen“ (oder im Terminal recompute exact) aus.",
+  "{0} top-level bodies share the name “{1}”.": "{0} oberste Körper teilen sich den Namen „{1}“.",
+  "Rename duplicate bodies for clear BOM tables and CLI commands.": "Benenne doppelte Körper für eindeutige Stücklisten und CLI-Befehle um.",
+  "{0} is an open surface sheet (not a closed solid).": "{0} ist eine offene Flächenschale (kein geschlossener Festkörper).",
+  "Use Thicken or Join sheets before 3D printing or STEP solid export.": "Verwende „Verdicken“ oder „Flächen verbinden“ vor dem 3D-Druck oder STEP-Festkörperexport.",
+  "{0} is an imported triangle mesh without an exact B-rep.": "{0} ist ein importiertes Dreiecksnetz ohne exakte B-Rep-Geometrie.",
+  "Use Convert to solid for flat Z-extrusions, or Repair mesh before printing.": "Verwende „In Festkörper umwandeln“ für flache Z-Extrusionen oder „Netz reparieren“ vor dem Drucken.",
+  "Feature step {0} on {1} is currently suppressed.": "Der Featureschritt {0} an {1} ist derzeit unterdrückt.",
+  "Unsuppress it in Objects › Steps (or step unsuppress) to include it in exports.": "Hebe die Unterdrückung unter Objekte › Schritte (oder mit step unsuppress) auf, um ihn in Exporte einzubeziehen.",
+  "Sketch {0} is not used by any solid yet.": "Die Skizze {0} wird noch von keinem Festkörper verwendet.",
+  "Extrude, revolve, loft, or sweep this sketch, or delete it if no longer needed.": "Extrudiere, drehe, forme (Loft) oder trage (Sweep) diese Skizze aus oder lösche sie.",
+  "Datum plane {0} has no sketches attached.": "An der Bezugsebene {0} hängen keine Skizzen.",
+  "Attach a sketch to this datum plane or delete it in Objects › Datum plane….": "Verknüpfe eine Skizze mit dieser Bezugsebene oder lösche sie unter Objekte › Bezugsebene….",
+  "Model review (v{0}): {1} solid(s), {2} reference/sheet(s), {3} sketch(es), {4} datum plane(s), {5} joint(s), {6} parameter(s).": "Modellprüfung (v{0}): {1} Festkörper, {2} Referenz/Fläche(n), {3} Skizze(n), {4} Bezugsebene(n), {5} Gelenk(e), {6} Parameter.",
+  "No issues found.": "Keine Probleme gefunden.",
+  Error: "Fehler",
+  Note: "Hinweis",
+  "Select body": "Körper auswählen",
+  "Selected {0}.": "{0} ausgewählt.",
+  "Model review": "Modellprüfung",
+  "Model review…": "Modellprüfung…",
+  "Check the model for stale exact features, open sheets, suppressed steps, and unused sketches or datum planes": "Prüft das Modell auf veraltete exakte Features, offene Flächen, unterdrückte Schritte sowie ungenutzte Skizzen oder Bezugsebenen",
+  Refresh: "Aktualisieren"
 }, ba = {
   "At most 64 boolean operands": "Höchstens 64 boolesche Operanden sind erlaubt",
   "Boolean operations need at least two shapes": "Boolesche Operationen benötigen mindestens zwei Formen",
@@ -16100,6 +16127,7 @@ const Lq = 1, J3 = 200, Y = (e, n, t = {}) => ({ name: e, kind: n, ...t }), di =
   { name: "step", aliases: [], description: "List, suppress/unsuppress, or reorder wrapper steps on a body feature timeline", usage: 'step list ["body"] | step suppress <stepId> | step unsuppress <stepId> | step move <stepId> <earlier|later>', category: "feature", editsModel: !0, arguments: [Y("action", "keyword")], headless: !0 },
   { name: "project-sketch", aliases: [], description: "Project a closed master sketch onto another plane or datum plane with optional clearance offset", usage: 'project-sketch <sketch> <XY|XZ|YZ|datum> [--offset <mm>] [--extrude <mm>] [--name "name"]', category: "feature", editsModel: !0, arguments: [Y("sketch", "sketch"), Y("plane", "keyword")], headless: !0 },
   { name: "extrude-sketch", aliases: [], description: "Create a new extrusion body sharing an existing master sketch", usage: "extrude-sketch <sketch> <distance> [--symmetric]", category: "feature", editsModel: !0, arguments: [Y("sketch", "sketch"), Y("distance", "number")], headless: !0 },
+  { name: "review", aliases: [], description: "Run a read-only structural health check of the current model (stale exact features, open sheets, meshes, suppressed steps, unused sketches/datums)", usage: "review", category: "analysis", editsModel: !1, arguments: [], headless: !0 },
   { name: "line", aliases: ["l"], description: "Draw an XY sketch line", usage: "line [start] [end]", category: "sketch", editsModel: !0, arguments: [{ ...di("start"), optional: !1 }, { ...di("end"), optional: !1 }], headless: !0 },
   { name: "rectangle", aliases: ["rect"], description: "Draw an XY sketch rectangle", usage: "rectangle [corner] [opposite]", category: "sketch", editsModel: !0, arguments: [{ ...di("corner"), optional: !1 }, { ...di("opposite"), optional: !1 }], headless: !0 },
   { name: "circle", aliases: ["c"], description: "Draw an XY sketch circle", usage: "circle [center] [radius]", category: "sketch", editsModel: !0, arguments: [{ ...di("center"), optional: !1 }, Y("radius", "number", { min: 0.01, max: 1e5 })], headless: !0 },
@@ -16247,6 +16275,7 @@ const Lq = 1, J3 = 200, Y = (e, n, t = {}) => ({ name: e, kind: n, ...t }), di =
   { command: "sweep-sketch", label: "Sweep along path…", alias: "sweep pipe rail path profile sketch" },
   { command: "datum-planes", label: "Datum plane…", alias: "datum construction plane offset angled workplane" },
   { command: "project-sketch", label: "Project master sketch…", alias: "project master sketch clearance offset cross body reuse" },
+  { command: "model-review", label: "Model review…", alias: "review audit health check stale unused suppressed issues" },
   { command: "move", label: "Move", alias: "translate" },
   { command: "rotate", label: "Rotate" },
   { command: "scale", label: "Scale", alias: "resize" },
@@ -19811,14 +19840,13 @@ function i5(e, n, t = !1, i, r, s, a) {
         N = o(c(new e.CrossSection([p0(J)])).revolve(J.segments, 360));
         break;
       case "code": {
-        const C = Wt(J.program);
-        if (C.usesExactPostOp) {
+        if (Wt(J.program).usesExactPostOp) {
           if (!J.display || J.display.sourceKey !== bq(J.program))
             throw Yr(J);
           const ne = new e.Mesh({ numProp: 3, vertProperties: new Float32Array(J.display.positions), triVerts: new Uint32Array(J.display.indices) });
           ne.merge(), N = o(new e.Manifold(ne));
         } else {
-          if (N = te(C.shape), N.isEmpty() || N.volume() <= 1e-8)
+          if (N = te(U(J)), N.isEmpty() || N.volume() <= 1e-8)
             throw new Error(h("Code produces no printable solid"));
           if (N.numTri() > 2e5)
             throw new ln(h("Evaluated solid exceeds 200000 faces"));
@@ -20280,14 +20308,14 @@ function yh(e, n, t, i, r, s = 0.25, a = 2e6) {
   return !0;
 }
 let x4, Dr;
-const zr = () => x4 ?? (x4 = import("./jolt-physics.wasm-compat-BMxs60GH.js").then((e) => e.default()));
+const zr = () => x4 ?? (x4 = import("./jolt-physics.wasm-compat-CiugF30w.js").then((e) => e.default()));
 function O0(e) {
   if (!e)
     return zr();
   if (Dr)
     return Dr;
   const n = new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 4, 1, 96, 0, 0, 3, 2, 1, 0, 10, 9, 1, 7, 0, 65, 0, 253, 15, 26, 11]);
-  return Dr = WebAssembly.validate(n) ? import("./jolt-physics.simd.wasm-compat-mGHBe15F.js").then((t) => t.default()).catch(zr) : zr();
+  return Dr = WebAssembly.validate(n) ? import("./jolt-physics.simd.wasm-compat-DE3_qWE8.js").then((t) => t.default()).catch(zr) : zr();
 }
 const U0 = /* @__PURE__ */ new WeakMap(), W0 = /* @__PURE__ */ new WeakMap();
 function vh(e) {
@@ -21581,7 +21609,7 @@ function Ch(e, n, t, i, r) {
   try {
     d = new Worker(new URL(
       /* @vite-ignore */
-      "" + new URL("collision-measurement.worker-klFW49ZF.js", import.meta.url).href,
+      "" + new URL("collision-measurement.worker-x5v-G8KS.js", import.meta.url).href,
       import.meta.url
     ), { type: "module" });
   } catch {
