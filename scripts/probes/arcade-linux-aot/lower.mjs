@@ -1453,7 +1453,7 @@ game_continue_after_tile_move(${resume});`));
             args.push({type: 'number', code: integerExpression(value, scope)});
         }
         return sequence(nodes, args, ordered =>
-            `game_buffer_${value ? 'set' : 'get'}(${ordered.join(', ')})`);
+            `game_buffer_${value ? 'set' : 'get'}(game_checked_buffer(${ordered[0]}, __FILE__, __LINE__), ${ordered.slice(1).join(', ')})`);
     }
 
     function listAssignment (operation, scope) {
@@ -2145,7 +2145,9 @@ game_continue_after_tile_move(${resume});`));
                 }
             }
             if (form.name.text === 'length' && !form.questionDotToken) {
-                const list = bufferOperand(form.expression, scope) ?? listExpression(form.expression, scope);
+                const buffer = bufferOperand(form.expression, scope);
+                if (buffer) return {type: 'number', code: `game_list_length(game_checked_buffer(${buffer.code}, __FILE__, __LINE__))`};
+                const list = listExpression(form.expression, scope);
                 if (list) return {type: 'number', code: `game_list_length(${list.code})`};
             }
             const target = spriteMember(form, scope);

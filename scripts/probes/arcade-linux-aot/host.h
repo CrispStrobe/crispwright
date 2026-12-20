@@ -486,6 +486,7 @@ enum arcade_boolean_cell { ARCADE_BOOLEAN_MISSING, ARCADE_BOOLEAN_FALSE, ARCADE_
 struct arcade_list *game_create_list(enum arcade_list_kind kind, size_t count, const void *items,
     const char *source, int line);
 struct arcade_list *game_create_buffer(int32_t length, const char *source, int line);
+struct arcade_list *game_checked_buffer(struct arcade_list *buffer, const char *source, int line);
 int32_t game_buffer_get(const struct arcade_list *buffer, int32_t index);
 void game_buffer_set(struct arcade_list *buffer, int32_t index, int32_t value);
 void game_image_get_rows(const struct arcade_image *image, int32_t column, struct arcade_list *buffer,

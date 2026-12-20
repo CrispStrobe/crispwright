@@ -123,6 +123,18 @@ struct arcade_list *game_create_buffer(int32_t length, const char *source, int l
     return game_create_list(ARCADE_LIST_BYTES, (size_t)length, NULL, source, line);
 }
 
+static void require_arcade_buffer(const struct arcade_list *buffer, const char *source, int line) {
+    if (!buffer || buffer->kind != ARCADE_LIST_BYTES) {
+        SDL_SetError("%s:%d: Cannot read or write an uninitialized Arcade Buffer", source, line);
+        fail("Access Arcade Buffer");
+    }
+}
+
+struct arcade_list *game_checked_buffer(struct arcade_list *buffer, const char *source, int line) {
+    require_arcade_buffer(buffer, source, line);
+    return buffer;
+}
+
 int32_t game_buffer_get(const struct arcade_list *buffer, int32_t index) {
     if (index < 0 || (size_t)index >= buffer->length) return 0;
     return ((const uint8_t *)buffer->items)[index];
@@ -142,6 +154,7 @@ static size_t image_rows_length(const struct arcade_image *image, int32_t column
 void game_image_get_rows(const struct arcade_image *image, int32_t column, struct arcade_list *buffer,
         const char *source, int line) {
     image = arcade_checked_image(image, ARCADE_MAX_SPRITE_IMAGE, ARCADE_MAX_SPRITE_IMAGE, source, line);
+    require_arcade_buffer(buffer, source, line);
     const size_t count = image_rows_length(image, column, buffer);
     uint8_t *bytes = buffer->items;
     for (size_t index = 0; index < count; index++) {
@@ -153,6 +166,7 @@ void game_image_get_rows(const struct arcade_image *image, int32_t column, struc
 void game_image_set_rows(const struct arcade_image *image, int32_t column, const struct arcade_list *buffer,
         const char *source, int line) {
     struct owned_image *target = writable_image(image, source, line);
+    require_arcade_buffer(buffer, source, line);
     const size_t count = image_rows_length(image, column, buffer);
     const uint8_t *bytes = buffer->items;
     for (size_t index = 0; index < count; index++) {
