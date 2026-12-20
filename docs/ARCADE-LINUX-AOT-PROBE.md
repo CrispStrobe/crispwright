@@ -2744,6 +2744,12 @@ All 289 source tests and four Linux package tests passed.
   capture still work. Both letterbox orientations pass the native focus
   fixture, and resolved pointer positions and wheel events match 18
   MakeCode frames at each viewport.
+- Dino matches 325 consecutive exact original RGB frames and sprite
+  positions after the startup schedules. Its extended replay checks the
+  2,550 ms and 6,350 ms spawns and the removal of one projectile with
+  score 1 at 5,970 ms. The two shorter schedules still match all 126
+  frames. Expired particles are pruned before their update and when
+  their source ends.
 - The archived `vadim-goryunov/testmakecode` has an empty `assets.json`
   and only the image `myImage` in its image resource map. Native
   lowering identifies missing `trainHead` on line 40. Pinned MakeCode
@@ -2789,10 +2795,6 @@ All 289 source tests and four Linux package tests passed.
   Compare intermediate frames, replacement, dialog-scene ownership
   and the existing fade waiter's resumption against pinned MakeCode.
   Re-audit all nine original projects with this dependency revision.
-- **Dino after the first periodic spawn.** Retain both exact startup
-  schedules and the spawn at 1,030 ms. Extend thrust and release
-  input through a later spawn and check sprite lifetimes and sampled
-  RGB against pinned MakeCode before claiming the longer sequence.
 - **Suspending tile contacts during wall replacement motion.** Use a
   fixture in which a wall callback places a replacement on a tile whose
   handler waits. Preserve the original collision and movement state
