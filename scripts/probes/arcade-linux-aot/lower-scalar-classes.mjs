@@ -69,7 +69,7 @@ export function lowerScalarClasses (ts, input, refuse) {
     // Instance slots are non-negative, including the first live object at zero.
     const nullSlot = '-1';
     const parameterProperty = node => node.modifiers?.length === 1 &&
-        node.modifiers[0].kind === ts.SyntaxKind.PublicKeyword;
+        (ordinaryVisibility(node) || protectedField(node) || privateField(node));
     const parameterOK = (node, constructor = false) => plainName(node.name) && !node.dotDotDotToken &&
         !node.questionToken && (node.modifiers?.length ?
             constructor && parameterProperty(node) && supportedScalarType(node.type) :
@@ -77,6 +77,7 @@ export function lowerScalarClasses (ts, input, refuse) {
     const start = node => node.getStart(input);
     const onlyModifier = (node, kind) => node.modifiers?.length === 1 && node.modifiers[0].kind === kind;
     const protectedField = member => onlyModifier(member, ts.SyntaxKind.ProtectedKeyword);
+    const privateField = member => onlyModifier(member, ts.SyntaxKind.PrivateKeyword);
     const isStatic = member => member?.modifiers?.some(modifier => modifier.kind === ts.SyntaxKind.StaticKeyword);
     const protectedStatic = member => member.modifiers?.some(modifier => modifier.kind === ts.SyntaxKind.ProtectedKeyword);
     const privateConstructor = member => member && onlyModifier(member, ts.SyntaxKind.PrivateKeyword);
@@ -142,7 +143,7 @@ export function lowerScalarClasses (ts, input, refuse) {
             if (member.kind === ts.SyntaxKind.SemicolonClassElement) continue;
             if (ts.isConstructorDeclaration(member)) {
                 if (cls.ctor || !member.body || (!ordinaryVisibility(member) && !privateConstructor(member)) || !member.parameters.every(parameter => parameterOK(parameter, true))) {
-                    refuse(member, 'Use one synchronous Arcade scalar constructor with ordinary number, Boolean, string, Sprite, Image or Buffer parameters and optional public field parameters.');
+                    refuse(member, 'Use one synchronous Arcade scalar constructor with ordinary number, Boolean, string, Sprite, Image or Buffer parameters and optional instance field parameters.');
                 }
                 cls.ctor = member;
                 owners.set(member, cls);
@@ -161,7 +162,7 @@ export function lowerScalarClasses (ts, input, refuse) {
                 cls.staticFields.set(member.name.text, member);
             } else if (ts.isPropertyDeclaration(member)) {
                 if (!plainName(member.name) || !supportedFieldType(member.type) ||
-                        (member.modifiers?.length && !protectedField(member)) ||
+                        (!ordinaryVisibility(member) && !protectedField(member) && !privateField(member)) ||
                         member.questionToken || member.exclamationToken || (!member.initializer &&
                             !anchorType(member.type) && !classType(member.type) && !classArrayType(member.type) &&
                             fieldType(member.type) !== 'Buffer' && !unsetScalarField(member)) || cls.fields.has(member.name.text)) {
@@ -195,6 +196,7 @@ export function lowerScalarClasses (ts, input, refuse) {
                     refuse(member, 'Use an Arcade class getter that returns one field directly.');
                 }
                 cls.getters.set(member.name.text, {member, field: value.name.text});
+                owners.set(member, cls);
             } else if (ts.isSetAccessorDeclaration(member)) {
                 if (!plainName(member.name) || member.modifiers?.length || !member.body ||
                         member.parameters.length !== 1 || !parameterOK(member.parameters[0]) ||
@@ -312,13 +314,17 @@ export function lowerScalarClasses (ts, input, refuse) {
         }
         return null;
     };
-    // Resolve protected visibility before replacing accesses with backing lists.
-    function validateProtectedAccess (node) {
+    // Resolve instance field visibility before replacing accesses with backing lists.
+    function validateFieldAccess (node) {
         if (ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node)) {
             const member = checker.getSymbolAtLocation(ts.isPropertyAccessExpression(node) ? node.name : node)?.valueDeclaration;
-            if (member && ts.isPropertyDeclaration(member) && protectedField(member) && member.parent.name) {
-                const declaring = registry.get(checker.getSymbolAtLocation(member.parent.name));
-                if (declaring) {
+            if (member && (ts.isPropertyDeclaration(member) || (ts.isParameter(member) && parameterProperty(member)))) {
+                const parent = ts.isParameter(member) ? member.parent.parent : member.parent;
+                const declaring = parent.name && registry.get(checker.getSymbolAtLocation(parent.name));
+                if (declaring && privateField(member) && ownerOf(node) !== declaring) {
+                    refuse(node, 'Access an Arcade private field from its declaring class.');
+                }
+                if (declaring && protectedField(member)) {
                     const caller = ownerOf(node);
                     const receiver = classValue(node.expression);
                     if (!assignable(caller, declaring) || !assignable(receiver, caller)) {
@@ -327,9 +333,11 @@ export function lowerScalarClasses (ts, input, refuse) {
                 }
             }
         }
-        ts.forEachChild(node, validateProtectedAccess);
+        ts.forEachChild(node, validateFieldAccess);
     }
-    if ([...registry.values()].some(cls => [...cls.fields.values()].some(protectedField))) validateProtectedAccess(input);
+    if ([...registry.values()].some(cls => [...cls.fields.values()].some(member => protectedField(member) || privateField(member)))) {
+        validateFieldAccess(input);
+    }
     const staticReceiver = node => (ts.isIdentifier(node) || ts.isPropertyAccessExpression(node)) &&
         registry.get(checker.getSymbolAtLocation(node));
     const staticField = node => ts.isPropertyAccessExpression(node) &&
