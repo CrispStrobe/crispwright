@@ -6259,7 +6259,15 @@ arcade_resume_${step}:;`);
         }
         const effects = (list, allowTone) => statements({statements: list}, new Map(scope), true, allowTone);
         const active = handler.ready ? [`if (!${handler.ready}) return;`] : [];
-        if (!segments.length) return [functionCode(symbol, [...active, ...dispatch(effects(current, true))])];
+        if (!segments.length) {
+            const previousReturn = procedureReturn;
+            procedureReturn = {type: null, exit: 'return;'};
+            try {
+                return [functionCode(symbol, [...active, ...dispatch(effects(current, true))])];
+            } finally {
+                procedureReturn = previousReturn;
+            }
+        }
         const entry = symbol + '_entry';
         const queue = symbol + '_queue';
         const code = [
