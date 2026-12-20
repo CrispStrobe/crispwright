@@ -58,6 +58,7 @@ const scenarioNames = {
     en: {
         'gpio-motor': 'GPIO, button, LED PWM and motor',
         'i2c-peripherals': '5 V I²C peripherals',
+        'at24c02-block': 'AT24C02 EEPROM blocks (PA0/PA1)',
         'spi-sensors': 'SPI and I²C peripherals',
         'sensor-snapshots': 'I²C sensor snapshots',
         l293d: 'L293D motor',
@@ -73,6 +74,7 @@ const scenarioNames = {
     de: {
         'gpio-motor': 'GPIO, Taster, LED-PWM und Motor',
         'i2c-peripherals': '5-V-I²C-Peripherie',
+        'at24c02-block': 'AT24C02-EEPROM-Blöcke (PA0/PA1)',
         'spi-sensors': 'SPI- und I²C-Peripherie',
         'sensor-snapshots': 'I²C-Sensormessungen',
         l293d: 'L293D-Motor',
@@ -99,11 +101,12 @@ const shiftAdcLabels = board => ({
 const stm32Profiles = [
     ['stm32f030', 'STM32F030', 'stm32'],
     ['stm32g030', 'STM32G030', 'stm32g030']
-].flatMap(([board, name, fixture]) => ['l293d', 'lcd20', 'oled-text', 'sh1106-text', 'tcs34725', 'gpio-peripherals', 'keypad', 'bmp280', 'servo'].map(scenario => ({
+].flatMap(([board, name, fixture]) => ['l293d', 'lcd20', 'oled-text', 'sh1106-text', 'tcs34725',
+    'gpio-peripherals', 'keypad', 'bmp280', 'servo', 'at24c02-block'].map(scenario => ({
     id: `${board}-${scenario}`,
     ...(scenario === 'gpio-peripherals' ? shiftAdcLabels(name) : profileLabels(name, scenario)),
     group: 'stm32f030',
-    fixture: `crisplib-${fixture}-${scenario}/circuit.json`,
+    fixture: `crisplib-${fixture}-${scenario === 'at24c02-block' ? 'i2c-peripherals' : scenario}/circuit.json`,
     args: [scenario, 'build', board], extension: 'bin'
 })));
 

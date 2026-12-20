@@ -35,7 +35,7 @@ async function fixture(bench, target = 'arduino-uno') {
     }};
 }
 
-export async function runBench(language, bench, verify = true, source, target = 'arduino-uno', expectedController, compileTimeoutMs) {
+export async function runBench(language, bench, verify = true, source, target = 'arduino-uno', expectedController, compileTimeoutMs, checkRetained = false) {
     const {board, runtime} = await fixture(bench, target);
     const mapping = resolvePortableGpioController(board);
     const terminal = pin => mapping.pinMap.find(entry =>
@@ -117,7 +117,7 @@ export async function runBench(language, bench, verify = true, source, target = 
         }
         if (isI2cBatch) {
             const scl = board.readPin(`uno.${terminal(19)}`), sda = board.readPin(`uno.${terminal(18)}`);
-            if (bench === 'ds3231' && (i2cEdges.at(-1)?.scl !== scl || i2cEdges.at(-1)?.sda !== sda))
+            if (['ds3231', 'at24c02'].includes(bench) && (i2cEdges.at(-1)?.scl !== scl || i2cEdges.at(-1)?.sda !== sda))
                 i2cEdges.push({scl, sda, time: Number(time) / 1000});
             if (scl && previousSda !== sda) {
                 if (!sda) {
@@ -229,8 +229,14 @@ export async function runBench(language, bench, verify = true, source, target = 
     } finally {
         clearInterval(presentationTimer);
     }
+    let retainedEeprom;
+    if (bench === 'at24c02' && checkRetained) {
+        board.setPower(false);
+        board.setPower(true);
+        retainedEeprom = Array.from(board.getDeviceState('eeprom').mem.slice(7, 17));
+    }
     return {status, text, led, visibleLed, edges, contact, maxVelocity, minVelocity, expander, display, expelledLed, safeDirection, braked,
-        repeatedStarts, rtcTimes, i2cEdges, dacReadings, eeprom, matrix, matrixPair, matrixRows, displayTest, adcCodes, adcVoltages, device, firstOledByte,
+        repeatedStarts, rtcTimes, i2cEdges, dacReadings, eeprom, retainedEeprom, matrix, matrixPair, matrixRows, displayTest, adcCodes, adcVoltages, device, firstOledByte,
         outputPatterns, keypadReleased, matrixFills, backlightLevels,
         elapsedMs: Number(board.getTime()) / 1e6, powered: board.powered,
         released: board.getPinStates().every(pin => pin.mode === 'input')};
