@@ -1067,7 +1067,8 @@ game_continue_after_tile_move(${resume});`));
         if (ts.isCallExpression(node) && name(node.expression) === 'mp.getPlayerProperty') {
             return multiplayerProperty(node, scope);
         }
-        const kind = numericEnumMember(node, scope) ?? spriteKinds.get(name(node));
+        const binding = ts.isIdentifier(node) ? scope.get(node.text) : null;
+        const kind = binding?.spriteKind ?? numericEnumMember(node, scope) ?? spriteKinds.get(name(node));
         if (kind === undefined) refuse(node, 'Expected a declared Arcade sprite kind or numeric enum member.');
         return kind;
     };
@@ -3930,6 +3931,17 @@ game_continue_after_tile_move(${resume});`));
             }
             const [declaration] = statement.declarationList.declarations;
             const initializer = declaration.initializer;
+            if (initializer && ts.isCallExpression(initializer) && name(initializer.expression) === 'SpriteKind.create') {
+                if (!(statement.declarationList.flags & ts.NodeFlags.Const)) {
+                    refuse(statement, 'Declare a top-level Arcade sprite kind with const.');
+                }
+                call(initializer, 0);
+                const kind = nextKind++;
+                const value = values.declaration(statement, globals, {type: 'number', code: String(kind)});
+                value.spriteKind = kind;
+                start.push(located(statement, `${value.symbol} = ${value.initializer};`));
+                continue;
+            }
             const prompt = initializer && promptCall(initializer);
             if (prompt) {
                 const value = values.declaration(statement, globals, promptInitializer(prompt));
