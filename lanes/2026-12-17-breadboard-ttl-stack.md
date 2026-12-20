@@ -984,8 +984,7 @@ The intake also combines cw-board #939 and cw-circuit-ui #273 with the
 trainer examples. The bare-part 8085 extractor refuses an open ALE or
 latch output-enable connection. The MC6809 PIA now samples its attached
 pin before returning the first read. The extracted maps and the saved
-trainer simulations have separate test coverage. Launching a bare-chip
-extraction with the Circuit media loader remains a follow-up.
+trainer simulations have separate test coverage.
 
 ### ENG intake verification
 
@@ -1002,3 +1001,27 @@ checkout comparison.
 Release requires upstream CI evidence for the exact engine pin. The
 full pin-history audit requires a checkout with the historical receipts
 and pin commits. This run used a shallow checkout and headless simulation.
+
+### Load a ROM into an extracted classic CPU circuit
+
+Use **Build Machine** in Circuit, then **Open ROM file** in the decoded
+machine panel. The debugger starts paused on the extracted board. The
+8085 expects its image at $0000. The CDP1802 accepts up to 256 bytes for
+the ELF memory page. The MC6809 requires a binary the size of its decoded
+ROM region, including the reset vector at $FFFE–$FFFF.
+
+The bundled 8085, CDP1802, and MC6809 gallery ROMs use the same board
+ownership checks. Changing the wiring or replacing the circuit invalidates
+the prepared launch. The runner tests verify the 8085 output latch, the
+CDP1802 Q pin, and MC6809 PIA PB0 on the selected Circuit boards. These
+extracted machines execute from the CPU model's memory map. The wired
+8085 SRAM lesson above exercises external fetch and write bus cycles
+through the placed latch and SRAM.
+
+Crispwright #2914 and #2915 are included in this intake. The imported
+CDP1802 lesson needed absolute low-byte operands for its short branches.
+With the ROM fixed, the simulator observes Q toggling with EF1 open and
+no further Q edges after EF1 sends the processor to IDL. The lesson sweep
+passed 48 observable checks across all eight imported retro lessons,
+including the NE2000 ping path. The current supplier branches also
+include cw-board #940–#941 and cw-circuit-ui #274–#275.

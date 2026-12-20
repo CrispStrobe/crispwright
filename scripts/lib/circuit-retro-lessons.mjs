@@ -275,6 +275,203 @@ export async function checkApple1PiaTerminal (bench, circuit, examples) {
     return summarize(checks);
 }
 
+export async function checkM6809Trainer (bench, circuit, examples) {
+    const [{flatWire}, {extractM6809Machine}, {createM6809Adapter}] = await Promise.all([
+        import('bw-circuit-ui/model/wire-endpoints.js'),
+        import('bw-board/classic-cpu-extract.js'),
+        import('bw-board/m6809-adapter.js')
+    ]);
+    const board = circuit.board;
+    const config = extractM6809Machine({parts: circuit.parts, wires: circuit.wires.map(flatWire)});
+    if (!config.ok) throw new Error(config.reasons.join(', '));
+    const checks = [
+        eq('decoded MC6809 trainer memory and peripheral windows', [
+            ['ram', 0, 0x7fff], ['rom', 0xf000, 0xffff],
+            ['acia6850', 'acia1', 0xa000, 0x2000], ['pia', 'pia1', 0xc000, 0x2000]
+        ], [
+            ...config.regions.map(({kind, start, end}) => [kind, start, end]),
+            ...config.chips.map(({kind, name, at, span}) => [kind, name, at, span])
+        ])
+    ];
+    const rom = await readFile(join(examples, bench.rom));
+    const adapter = createM6809Adapter({
+        config: {clockHz: 1_000_000, ...config.config},
+        rom
+    });
+    adapter.attachBoard(boardAtClockOrigin(board));
+    const serial = [];
+    adapter.onSerial(byte => serial.push(byte));
+    const settle = () => adapter.advanceNs(500_000);
+    const leds = () => Array.from({length: 8}, (_, bit) => bit)
+        .filter(bit => board.ledBrightnessNow(`led${bit}`) > 0.05)
+        .join(',');
+    settle();
+    checks.push(eq('PIA direction and control words',
+        {ddra: 0, ddrb: 255, cra: 4, crb: 4},
+        {ddra: adapter.machine.chips.pia1.ddra, ddrb: adapter.machine.chips.pia1.ddrb,
+            cra: adapter.machine.chips.pia1.cra, crb: adapter.machine.chips.pia1.crb}));
+    checks.push(eq('open switches leave all PIA port B LEDs dark', '', leds()));
+    circuit.setControl('sw0', 1);
+    circuit.setControl('sw2', 1);
+    circuit.setControl('sw7', 1);
+    settle();
+    checks.push(eq('closing SW0, SW2 and SW7 lights PB0, PB2 and PB7', '0,2,7', leds()));
+    for (const byte of [0x41, 0x00, 0xff]) {
+        adapter.sendSerial(byte);
+        settle();
+    }
+    checks.push(eq('MC6850 ACIA echoes received bytes including zero', [0x41, 0x00, 0xff], serial));
+    return summarize(checks);
+}
+
+export async function checkI8085Trainer (bench, circuit, examples) {
+    const [{flatWire}, {extractI8085Machine}, {createI8085Adapter}] = await Promise.all([
+        import('bw-circuit-ui/model/wire-endpoints.js'),
+        import('bw-board/classic-cpu-extract.js'),
+        import('bw-board/i8085-adapter.js')
+    ]);
+    const board = circuit.board;
+    const config = extractI8085Machine({parts: circuit.parts, wires: circuit.wires.map(flatWire)});
+    if (!config.ok) throw new Error(config.reasons.join(', '));
+    const checks = [
+        eq('decoded 8085 latched memory map and I/O cards', [
+            ['ram', 0x8000, 0xffff], ['rom', 0x0000, 0x7fff],
+            ['latch', 'out1'], ['buffer', 'in1']
+        ], [
+            ...config.regions.map(({kind, start, end}) => [kind, start, end]),
+            ...config.ports.map(({kind, name}) => [kind, name])
+        ])
+    ];
+    const rom = await readFile(join(examples, bench.rom));
+    const adapter = createI8085Adapter({clockHz: 1_000_000, rom});
+    adapter.attachBoard(boardAtClockOrigin(board));
+    const settle = () => adapter.advanceNs(500_000);
+    const leds = () => Array.from({length: 8}, (_, bit) => bit)
+        .filter(bit => board.ledBrightnessNow(`led${bit}`) > 0.05)
+        .join(',');
+    settle();
+    checks.push(eq('STA 8000h stores the marker in the CPU memory map', 0x5a,
+        adapter.machine.mem[0x8000]));
+    checks.push(eq('open switches leave all 74HC374 output LEDs dark', '', leds()));
+    circuit.setControl('sw0', 1);
+    circuit.setControl('sw3', 1);
+    circuit.setControl('sw7', 1);
+    settle();
+    checks.push(eq('closing SW0, SW3 and SW7 lights Q0, Q3 and Q7', '0,3,7', leds()));
+    checks.push(eq('port 42h read/write trace carries the mirror byte', 0x89,
+        adapter.machine.ioOutputs[0x42]));
+    return summarize(checks);
+}
+
+export async function checkCdp1802Elf (bench, circuit, examples) {
+    const [{flatWire}, {extractCdp1802Machine}, {createCdp1802Adapter}] = await Promise.all([
+        import('bw-circuit-ui/model/wire-endpoints.js'),
+        import('bw-board/classic-cpu-extract.js'),
+        import('bw-board/cdp1802-adapter.js')
+    ]);
+    const board = circuit.board;
+    const config = extractCdp1802Machine({parts: circuit.parts, wires: circuit.wires.map(flatWire)});
+    if (!config.ok) throw new Error(config.reasons.join(', '));
+    const checks = [
+        eq('decoded 256-byte COSMAC ELF RAM page', [
+            ['ram', 0, 0xff], 256
+        ], [
+            config.regions.map(({kind, start, end}) => [kind, start, end])[0],
+            config.config.memoryBytes
+        ])
+    ];
+    const rom = await readFile(join(examples, bench.rom));
+    const adapter = createCdp1802Adapter({
+        clockHz: 1_000_000,
+        rom
+    });
+    adapter.attachBoard(boardAtClockOrigin(board));
+    adapter.advanceNs(20_000_000);
+    checks.push(eq('open EF1 keeps the CPU running and toggling Q', [false, true],
+        [adapter.machine.waiting, adapter.machine.qEvents.length >= 2]));
+    let lit = false;
+    for (let i = 0; i < 20 && !lit; i++) {
+        adapter.advanceNs(1_000_000);
+        if (adapter.machine.q === 1) lit = board.ledBrightnessNow('led1') > 0.05;
+    }
+    checks.push(eq('Q high lights the green LED and drives the Q pin', [true, true],
+        [lit, board.getPinState('cpu1.q')?.driveHigh === !!adapter.machine.q]));
+    circuit.setControl('sw_ef1', 1);
+    adapter.advanceNs(60_000_000);
+    const events = adapter.machine.qEvents.length;
+    checks.push(eq('closed EF1 branches to IDL and stops Q edges', [true, 0],
+        [adapter.machine.waiting, (adapter.advanceNs(20_000_000), adapter.machine.qEvents.length - events)]));
+    return summarize(checks);
+}
+
+export async function checkI8086Ne2000Ping (bench, circuit, examples) {
+    const [{flatWire}, {extract8086Machine}, {createI8086Adapter}] = await Promise.all([
+        import('bw-circuit-ui/model/wire-endpoints.js'),
+        import('bw-board/i8086-extract.js'),
+        import('bw-board/i8086-adapter.js')
+    ]);
+    const {Lan} = await import('bw-board/net/lan.js');
+    const board = circuit.board;
+    const config = extract8086Machine({parts: circuit.parts, wires: circuit.wires.map(flatWire)});
+    if (!config.ok) throw new Error(config.reasons.join(', '));
+    const checks = [
+        eq('decoded 8088 memory map, PPI and NE2000 windows', [
+            ['ram', 0, 0x1ffff], ['rom', 0xe0000, 0xfffff],
+            ['ppi', 'ppi1', 0x300, 32], ['ne2000', 'eth0', 0x320, 32]
+        ], [
+            ...config.regions.map(({kind, start, end}) => [kind, start, end]),
+            ...config.chips.map(({kind, name, at, span}) => [kind, name, at, span])
+        ])
+    ];
+    const rom = await readFile(join(examples, bench.rom));
+    const adapter = createI8086Adapter({
+        config: {clockHz: 4_772_727, ...config},
+        rom,
+        romAt: 0x100000 - rom.length
+    });
+    adapter.attachBoard(boardAtClockOrigin(board));
+    const lan = new Lan({name: 'gallery-peer'});
+    lan.attach(adapter.machine.chips.eth0);
+    const peer = {
+        deliver(frame) {
+            const bytes = Uint8Array.from(frame);
+            if (bytes[5] !== 0x0b ||
+                String.fromCharCode(...bytes.subarray(14, 20)) !== 'PING42') return;
+            const reply = Uint8Array.from([
+                0x02, 0x00, 0x00, 0x80, 0x00, 0x0a,
+                0x02, 0x00, 0x00, 0x80, 0x00, 0x0b,
+                0x88, 0xb5, ...Array.from('PONG99', ch => ch.charCodeAt(0))
+            ]);
+            lan.send(reply, peer);
+        }
+    };
+    lan.attach(peer);
+    const leds = () => Array.from({length: 8}, (_, bit) => bit)
+        .filter(bit => board.ledBrightnessNow(`led${bit}`) > 0.05)
+        .join(',');
+    const status = () => [0, 1, 2]
+        .filter(bit => board.ledBrightnessNow(`stat${bit}`) > 0.05)
+        .join(',');
+    circuit.setControl('sw1', 1);
+    circuit.setControl('sw6', 1);
+    adapter.advanceNs(5_000_000);
+    checks.push(eq('GUEST TX and RX markers recorded', [1, 1],
+        [adapter.machine.mem[0x400], adapter.machine.mem[0x401]]));
+    checks.push(eq('closed switches mirror onto port B LEDs', '1,6', leds()));
+    checks.push(eq('INIT, TX and RX status LEDs are lit', '0,1,2', status()));
+    checks.push(eq('peer reply PONG99 lands in RAM 0500h', 'PONG99',
+        Array.from(adapter.machine.mem.slice(0x50e, 0x514))
+            .map(byte => String.fromCharCode(byte)).join('')));
+    checks.push(eq('offline LAN saw the request and reply', {sent: 2, delivered: 2, refused: 0}, lan.counters));
+    circuit.setControl('sw1', 0);
+    circuit.setControl('sw6', 0);
+    circuit.setControl('sw0', 1);
+    circuit.setControl('sw7', 1);
+    adapter.advanceNs(2_000_000);
+    checks.push(eq('the switch mirror keeps updating after the reply', '0,7', leds()));
+    return summarize(checks);
+}
+
 export async function checkI8086SamplingCard (bench, circuit, examples) {
     const [{flatWire}, {extract8086Machine}, {createI8086Adapter}] = await Promise.all([
         import('bw-circuit-ui/model/wire-endpoints.js'),

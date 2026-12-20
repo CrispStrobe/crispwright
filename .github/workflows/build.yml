@@ -5325,10 +5325,10 @@ jobs:
           sha256sum packages/scratch-gui/package.json packages/scratch-gui/package-lock.json \
             packages/scratch-gui/node_modules/scratch-vm/src/index.js \
             packages/scratch-gui/node_modules/bw-circuit-ui/package.json
-          # CUI 7e35c9ccb661c3624da00b20320a1b4bda70d7ab, package blob d474767359e1c3075804276616921c95a1f40c8a.
+          # CUI 95cc584631ff322be09f766850cdc6eb86d71a68, package blob 0e2b656f474cbb859cfc3e1d6dea67cd7c1eb033.
           printf '%s  %s\n' \
             '814d2a96184f7b490905f25317197ec0dcea8128e234efcf3fe3f173f799300a' packages/scratch-gui/node_modules/bw-board/src/i8086.js \
-            'e0d5199bcc8a1881c6721588c578388a2b5d525f38841f06bd9820677c7cc095' packages/scratch-gui/node_modules/bw-circuit-ui/package.json | sha256sum --check
+            'f3fe7d27c3e4c9f533949d318c2ebb786df2f969a6d5d6d453ad3d3fba3e968f' packages/scratch-gui/node_modules/bw-circuit-ui/package.json | sha256sum --check
       - name: Apply the scratch-vm overlay
         run: node scripts/apply-vm-overlay.mjs
       - name: Actual production IDE numeric/settings/source-loop authoring

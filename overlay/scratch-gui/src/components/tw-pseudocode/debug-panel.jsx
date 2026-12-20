@@ -370,12 +370,15 @@ class DebugPanel extends React.Component {
             this._bootMedia = detail.resumeCp1 ? this._suspendedCp1Media : null;
             this._suspendedCp1Media = null;
         }
-        if (detail.clearLoadedMedia) this._bootMedia = null;
+        if (detail.clearLoadedMedia || (classicCpuName(detail.kind) && this._bootMedia?.classicCpuKind !== detail.kind)) {
+            this._bootMedia = null;
+        }
         const media = this._bootMedia;
         const hasBootMedia = !!media;
         const kind = detail.kind === 'cardiac' ? 'cardiac' : detail.kind === 'cp1' ? 'cp1' : detail.kind === 'z80' ? 'z80'
             : detail.kind === 'eater6502' || detail.kind === '6502' ? 'eater6502'
-                : detail.kind === 'i8086' || detail.kind === 'i8088' ? 'i8086' : this.state.kind;
+                : detail.kind === 'i8086' || detail.kind === 'i8088' ? 'i8086' :
+                    classicCpuName(detail.kind) ? detail.kind : this.state.kind;
         this.setState({machineConfig: detail.config, kind, runner: null,
             cardiacGeneration: (this.state.cardiacGeneration || 0) + 1,
             ui: {phase: 'idle', message: hasBootMedia ?
@@ -558,7 +561,7 @@ class DebugPanel extends React.Component {
             if (!boot.isCurrent()) return cancelLaunch();
         }
         const wired8086Board = i8086Hardware ? i8086WiredCircuit?.board : e.detail?.wired8086Board;
-        const replacementBoard = wired8086Board ?? e.detail?.wired6502Board ?? e.detail?.wiredZ80Board;
+        const replacementBoard = wired8086Board ?? e.detail?.wired6502Board ?? e.detail?.wiredZ80Board ?? e.detail?.wiredClassicBoard;
         this._teardownRunner(boot, replacementBoard);
         if (!boot.isCurrent()) return cancelLaunch();
         const media = {
@@ -612,6 +615,7 @@ class DebugPanel extends React.Component {
             wiredCircuitCurrent: e.detail?.wiredCircuitCurrent,
             wired6502Board: kind === 'eater6502' ? e.detail?.wired6502Board : null,
             wiredRp2040Board: kind === 'rp2040js' ? e.detail?.wiredRp2040Board : null,
+            wiredClassicBoard: classicCpuName(kind) ? e.detail?.wiredClassicBoard : null,
             machineConfigZ80: kind === 'z80' ? e.detail?.machineConfigZ80 : null,
             wiredZ80Board: kind === 'z80' ? e.detail?.wiredZ80Board : null,
             machineConfig: e.detail?.machineConfig || null,

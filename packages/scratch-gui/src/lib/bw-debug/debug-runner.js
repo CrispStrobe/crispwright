@@ -109,7 +109,7 @@ import {
     LOCAL_8051_TARGETS, compileTargetFor, compileFormatFor,
     shippedImageFor, provenanceSentence
 } from './shipped-images.js';
-import {classicCpuName} from './classic-cpu-media.js';
+import {classicCpuName, validateWiredClassicRom} from './classic-cpu-media.js';
 import { t as statusT } from './runner-status-l10n.js';
 import {createCp1LessonBatch} from '../cp1-lesson-observation.js';
 
@@ -3585,15 +3585,19 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
             options.romAt = romAt;
             if (kind === 'cdp1802' && options.entry == null) options.entry = romAt;
         }
-        const wiredBoard = romMedia ? designerBoard().board : null;
-        const result = await createDebugTarget(kind, {
-            ...options, clockHz, rom: image.bytes,
-            ...(wiredBoard ? {board: wiredBoard} : {})
-        });
-        if (!checkMediaLaunch()) {
+        const wiredBoard = romMedia?.wiredClassicBoard;
+        const stale = wiredCircuitError(wiredBoard, cpu);
+        if (stale) throw stale;
+        if (wiredBoard) validateWiredClassicRom(kind, declared, image.bytes, romAt);
+        const result = await createDebugTarget(kind, {...options, clockHz, rom: image.bytes});
+        const error = wiredCircuitError(wiredBoard, cpu);
+        if (!checkMediaLaunch() || error) {
             result.target.destroy();
+            if (error) throw error;
             return null;
         }
+        // Classic adapters already align themselves to the existing board clock.
+        if (wiredBoard) result.adapter.attachBoard(wiredBoard);
         board = result.adapter.board;
         wireMachineBench(result, createDebugSession);
         if (!result.adapter.capabilities.serial) delete runner.sendSerial;
