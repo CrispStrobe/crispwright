@@ -162,17 +162,17 @@ runtime pin after this signing step and rebuild with that pin. The receipt's
 runtime-pin check covers the package before Apple's TestFlight re-signing;
 launching the installed TestFlight simulator was not tested in this delivery.
 
-## Move-drag performance, incremental worker transfer, SDFormat, CoM gizmo & P27 repair (19 December 2026)
+## Move-drag performance, surfaces v81–82, everyday modeling UX (P44a–h, v83–84), SDFormat & CoM gizmo (20 December 2026)
 
-Lite pins CrispCAD SDK `89b674b3716b151cf82fa95defd92cfbed44bbee` (previously `dbdcf899607de0729a01abb339282c8a308bcdee`, document version 81). Over `dbdcf899` it brings:
+Lite pins CrispCAD SDK `165f292afc9793296f00b6643a5b83ade510f40c` (previously `dbdcf899607de0729a01abb339282c8a308bcdee`, document version 84). Over `dbdcf899` it brings:
 
 - **Zero-worker rigid & positive-scale transform fast path, unscaled body cache & incremental worker evaluation** (`538babf5`, `fc0a29ea`, `101cb1ea`): pure moves, rotations, and positive scales of independent root bodies update cached meshes synchronously in `< 1 ms` with no `"Building solid…"` flash and reuse Three.js geometries without re-running `surfaceAndEdges`; real rebuilds delay the busy banner by 150 ms and skip re-transforming/transferring unchanged bodies across the worker boundary. `documentGeometryKey` is `WeakMap`-cached on frozen documents, and per-frame drag overhead is cut via O(1) `meshBounds`-driven selection boxes, cached inspector `<input>` refs, AABB broad-phase raycast pre-filtering, and diffed move-snap guides.
-- **Four-boundary-curve Coons surface patch (doc version 81), tappable next-step status prompt, FreeCAD healed `.brep` exact preservation & kernelCAD named-feature topology connectors** (`3a1b4126`, `c475c84d`, `d76c2b12`, `89b674b3`).
-- **Silent non-exact viewport clicks** (`b7a100e9`): clicking a non-exact body no longer pops up a blocking `"Edges and faces cannot be read"` banner (cached per revision; explicit `Enter` shows a compact `(!)` indicator). Kestrel servo spline gauge M2 bore raised to 16 segments.
-- **SDFormat 1.9 exporter, 3D CoM/inertia axes gizmo & GUI MJCF/SDF export** (`01bff990`, `66a73eff`): adds `.sdf.zip` and `.mjcf.zip` to GUI Export alongside URDF, plus transient 3D center-of-mass & principal inertia axes overlay.
-- **P27 localized self-crossing mesh repair** (`67f98a60`) and `EXACT_KERNEL_VERSION` `0.1.19` alignment (`456f57a1`).
+- **Surfaces v81–82 & interactive pickers** (`89b674b3`, `e75e55c7`, `15a02c27`, `0f85d713`): 4-boundary Coons patch (`from: 'coons'`, GUI Coons mode in `surfaceTool`), Gordon curve-network surface (`from: 'network'`), and tangent-continuous sheet extension (`operation: 'extend'`).
+- **Everyday modeling & UX tools (P44a–h, doc versions 83–84)** (`35fa6a74`..`165f292a`): docked Body Quick-Action Bar, Align & Distribute (`align`/`distribute`), interactive 3D Measure/Ruler (`distance`), 1-click 3D Text (`text`), Prismatic Triangle-Mesh → Exact Solid converter (`convert-solid`), Sketch Loft & Path Sweep (`loft`, `sweep-path`), reusable offset/angled Datum Planes (`datum-plane`, v83), declarative 3D exact `fillet`/`chamfer`/`shell` inside CAD Script (v83), live Feature-Timeline Suppression & Reordering (`step`, v84), and cross-body Master-Sketch Projection (`project-sketch`, `extrude-sketch`).
+- **Silent non-exact viewport clicks, tappable next-step prompt, FreeCAD healed `.brep` exact preservation & kernelCAD named-feature topology connectors** (`b7a100e9`, `3a1b4126`, `c475c84d`, `d76c2b12`).
+- **SDFormat 1.9 exporter, 3D CoM/inertia axes gizmo, GUI MJCF/SDF export, P27 localized self-crossing repair & `0.1.19` identity** (`01bff990`, `66a73eff`, `67f98a60`, `456f57a1`).
 
-No new document version (stays at v80), no host code change.
+Document version advances to **84** (no host code change).
 
 ## Exact kernel 0.1.19, P12d mitred thicken, P32 URDF, P31/P37 joints, P30 KiCad, P41 repair, P8/P9/P33, drag & perf (18 December 2026)
 
