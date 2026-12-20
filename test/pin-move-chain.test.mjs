@@ -93,7 +93,7 @@ const PINS = path.join(ROOT, 'vendor-pins.json');
 // GLOBAL pin: no tracked file outside the exempt roles may carry a crispbasic
 // commit other than the current pin.
 const REPOS = ['bw-board', 'sb3-creator', 'bw-circuit-ui', 'crispbasic'];
-const SCOPED_PINS = ['stc-compiler-flasher', 'devices', 'stc12', 'arrays-values', 'microbitplus', 'circuitplayground', 'wedo2unified', 'spikeprime',
+const SCOPED_PINS = ['stc-compiler-flasher', 'devices', 'machine-bus', 'stc12', 'arrays-values', 'microbitplus', 'circuitplayground', 'wedo2unified', 'spikeprime',
     'ev3comprehensive', 'legoboostunified', 'legonxt', 'legopoweredup'];
 const ENV_DIR = {'bw-board': 'BW_BOARD_DIR', 'sb3-creator': 'SB3_CREATOR_DIR', 'bw-circuit-ui': 'BW_CIRCUIT_UI_DIR', crispbasic: 'CRISPBASIC_DIR'};
 // The floor below which a "history" is not one. crispbasic was extracted with
@@ -164,7 +164,7 @@ const HISTORICAL_X86_CURRENT_BOARD = '836867513c3e7fac420ddaa32c17e1c7b6d3e513';
 // the reviewed bodies (historicalSb3Spans) and this declaration may carry.
 const HISTORICAL_X86_SB3 = '1cbaeed325f5a890e43b78a4211acae8f801f2d2';
 // The live supplier identity follows the current pin, separate from consumed F10.
-const LIVE_X86_SB3 = '9e2dd07ece7a534dc88c082f6bff343c2392f79d';
+const LIVE_X86_SB3 = 'd0b48c10078b58e951bcd66ad0c82575d001a9b5';
 // Consumed F10 controllers remain whole-file sealed at this shipped epoch.
 const HISTORICAL_X86_F10_SB3 = '8e53c1621a1b9eeb42e0565f987c4c47ab598961';
 const HISTORICAL_X86_FINITE_V7_PINS = "FINITE_V7_PINS = {'bw-board':'" + HISTORICAL_X86_CURRENT_BOARD + "','bw-circuit-ui':'" + HISTORICAL_X86_V8_CUI + "','sb3-creator':'" + HISTORICAL_X86_SB3 + "'}";
@@ -1619,6 +1619,10 @@ test('the pins file names four global repos plus explicitly scoped artifact pins
     assert.equal(bundles.files.arrays.repo, 'CrispStrobe/extensions', 'scoped Arrays source belongs to its declared repository');
     assert.equal(bundles.files.circuitplayground.commit, pins.circuitplayground, 'scoped Circuit Playground pin must name the actual bundled source');
     assert.equal(bundles.files.circuitplayground.repo, 'CrispStrobe/extensions', 'scoped Circuit Playground source belongs to its declared repository');
+    for (const name of ['machine', 'z80']) {
+        assert.equal(bundles.files[name].commit, pins['machine-bus'], `scoped machine-bus pin must name the actual ${name} bundle source`);
+        assert.equal(bundles.files[name].repo, 'CrispStrobe/extensions', `scoped ${name} source belongs to its declared repository`);
+    }
     for (const repo of REPOS) {
         const sha = pins[repo];
         if (where[repo]) assert.equal(history.get(sha), repo, `${repo}'s pin ${sha.slice(0, 9)} is not a commit in ${where[repo]}`);

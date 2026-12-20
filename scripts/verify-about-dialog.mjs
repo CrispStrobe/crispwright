@@ -63,7 +63,7 @@ async function verify() {
         await settingsBtn.click();
 
         // The label is intentionally bilingual; this is the user-facing action.
-        const aboutItem = page.getByText(/About Brickwright|Über Brickwright/i, {exact: false});
+        const aboutItem = page.getByText(/About CrispWright|Über CrispWright/i, {exact: false});
         await aboutItem.waitFor({state: 'visible', timeout: 10000});
         await aboutItem.click();
 

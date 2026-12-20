@@ -118,6 +118,13 @@ const builtinExtensions = {
     // whenirreceived) are hidden from the palette; methods remain so saved
     // projects load.  NeoPixel hidden on 12T, servo/motor hidden on STC89 (no PCA).
     devices: () => require('../extensions/crispstrobe/devices'),
+    // sb3-creator's machine-bus blocks on the 6502 / Z80 breadboard machines:
+    // machine_* (AY, VDP, VIA, memory) and z80_* (ACIA, CRTC, input buffer).
+    // They write the CPU-less Stage machine the GUI publishes as
+    // runtime.machineBus (gui lib/stage-machine-bus.js). Small, and a loaded
+    // example names them before any user gesture, so they load with the rest.
+    machine: () => require('../extensions/crispstrobe/machine'),
+    z80: () => require('../extensions/crispstrobe/z80'),
     brickwrightTTS: () => require('../extensions/crispstrobe/text2speech'),
     csp: () => require('../extensions/crispstrobe/csp'),
     // This is an example that isn't loaded with the other core blocks,

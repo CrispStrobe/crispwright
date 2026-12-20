@@ -1538,6 +1538,7 @@ class DebugPanel extends React.Component {
         this._hddDownloadRunner = null;
         this._hddDownloadPhase = 'idle';
         this._runnerStoppedExplicitly = false;
+        this._syncStageMachineBus(null);
         // The host shows a runner's board only while that runner lives (B8).
         if (this.props.onRunnerGone) this.props.onRunnerGone(replacementBoard);
         // Stop mirroring the old machine's video / draining its keyboard into the
@@ -1559,6 +1560,26 @@ class DebugPanel extends React.Component {
         }
     }
 
+    /**
+     * While this pane runs a booted 6502 or Z80 machine, its CPU owns the
+     * chips: hold the Stage's machine bus so the `machine` / `z80` blocks write
+     * nothing (owner decision, notes/stage-machine-bus-design.md). Released
+     * when the session ends or the runner goes.
+     */
+    _syncStageMachineBus (ui) {
+        const bus = this.props.vm && this.props.vm.runtime && this.props.vm.runtime.machineBus;
+        const kind = this._stageBusKind;
+        const core = /z80|zx/i.test(String(kind || '')) ? 'Z80' : /6502|w65c02/i.test(String(kind || '')) ? '6502' : null;
+        const owns = Boolean(core && ui && ['running', 'stepping', 'paused'].includes(ui.phase));
+        if (owns && !this._holdsStageBus && bus && typeof bus.hold === 'function') {
+            bus.hold(`the ${core} machine in the Debug pane is running its ROM`);
+            this._holdsStageBus = bus;
+        } else if (!owns && this._holdsStageBus) {
+            if (typeof this._holdsStageBus.release === 'function') this._holdsStageBus.release();
+            this._holdsStageBus = null;
+        }
+    }
+
     async runner () {
         if (this._runnerPromise) return this._runnerPromise;
         this._runnerPromise = this._createRunner(this._runnerOwnership.claim());
@@ -1571,6 +1592,8 @@ class DebugPanel extends React.Component {
         // runner its replacement's launch control, which teardown would cancel.
         const vm = this.props.vm;
         const {kind, machineConfig, labwiredChip, esp32s3Console, esp32S040McuId} = this.state;
+        // The runner's machine kind, for the Stage machine-bus hold in onChange.
+        this._stageBusKind = kind;
         const bootMedia = this._bootMedia;
         const userFirmware = this._userFirmware;
         const codeRoute = bootMedia ? bootMedia.codeRoute || null : userFirmware ? this._codeFirmwareRoute || null : null;
@@ -1611,6 +1634,7 @@ class DebugPanel extends React.Component {
                         this._mountGuestTerminal(runner, ui, !bootMedia?.keepCircuitView);
                     }
                     this.setState({ui});
+                    this._syncStageMachineBus(ui);
                     // The board only exists after attach, and the tab has to be told:
                     // until it is, the designer is showing a board of its own that
                     // nothing drives. See circuit-tab.jsx.
