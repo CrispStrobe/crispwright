@@ -217,7 +217,7 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
         if (ts.isCallExpression(node) || ts.isPropertyAccessExpression(node) || ts.isIdentifier(node) ||
             ts.isBinaryExpression(node) || ts.isTaggedTemplateExpression(node) ||
             ts.isElementAccessExpression(node) || ts.isArrayLiteralExpression(node) ||
-            (expectedType === 'text' && (ts.isStringLiteralLike(node) || ts.isTemplateExpression(node)))) {
+            ts.isStringLiteralLike(node) || ts.isTemplateExpression(node)) {
             const result = arcadeExpression(node, scope, expectedType);
             if (result) return result;
         }
@@ -332,6 +332,8 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
                     return {type: 'boolean', code: equality.get(op) === '==' ? `!${present}` : present};
                 }
                 if (left.type === SCENE_KIND_INDEX) refuse(node, 'Test an entry in the Arcade scene sprite kind index.');
+                if (left.type === 'text') return {type: 'boolean', code: orderedPair(([a, b]) =>
+                    `${equality.get(op) === '!=' ? '!' : ''}game_text_equal(${a}, ${b})`)};
                 if (left.type === BUFFER_REFERENCE) refuse(node, 'Compare Arcade Buffer bytes instead of Buffer identity.');
                 if (left.type === SPRITE_REFERENCE) return {type: 'boolean', code: orderedPair(([a, b]) =>
                     `${equality.get(op) === '!=' ? '!' : ''}game_same_sprite(${a}, ${b})`)};

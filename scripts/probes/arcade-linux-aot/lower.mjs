@@ -2018,8 +2018,7 @@ game_continue_after_tile_move(${resume});`));
         if (byte) return {type: 'number', code: byte};
         const collection = listItem(form, scope) ?? listExpression(form, scope);
         if (collection) return collection;
-        if ((expectedType === 'text' && (ts.isStringLiteralLike(form) || ts.isTemplateExpression(form))) ||
-            (isDialogConcatenation(form, scope) && (expectedType === 'text' || usesTextBinding(form, scope)))) {
+        if (ts.isStringLiteralLike(form) || ts.isTemplateExpression(form) || isDialogConcatenation(form, scope)) {
             return {type: 'text', code: textValue(form, scope)};
         }
         if (constantImage(form, scope)) {
@@ -3047,7 +3046,8 @@ game_continue_after_tile_move(${resume});`));
         if (api === 'game.setDialogFrame' || api === 'game.setDialogCursor') {
             const [image] = call(form, 1);
             const frame = api === 'game.setDialogFrame';
-            const rows = literalImage(image, frame ? 36 : 24, frame ? 36 : 24);
+            const limit = frame ? 36 : 64;
+            const rows = literalImage(image, limit, limit);
             if (frame && rows[0].length < 3) {
                 refuse(image, 'Use a dialog frame at least three pixels wide.');
             }
@@ -4546,13 +4546,6 @@ game_continue_after_tile_move(${resume});`));
 
     function isDialog (node) {
         return ts.isCallExpression(node) && ['game.splash', 'game.showLongText'].includes(name(node.expression));
-    }
-
-    function usesTextBinding (node, scope) {
-        if (ts.isIdentifier(node)) return scope.get(node.text)?.type === 'text';
-        if (ts.isCallExpression(node)) return functions.get(procedureId(node))?.resultType === 'text';
-        if (ts.isParenthesizedExpression(node)) return usesTextBinding(node.expression, scope);
-        return ts.isBinaryExpression(node) && (usesTextBinding(node.left, scope) || usesTextBinding(node.right, scope));
     }
 
     function isDialogConcatenation (node, scope) {

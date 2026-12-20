@@ -377,6 +377,7 @@ void game_set_finish_message(bool win, const char16_t *message);
 struct arcade_text_value {
     char16_t data[129];
 };
+bool game_text_equal(struct arcade_text_value left, struct arcade_text_value right);
 struct arcade_text_value game_text_join(struct arcade_text_value left, struct arcade_text_value right,
     const char *source, int line);
 struct arcade_text_value game_text_number(double value, const char *source, int line);
