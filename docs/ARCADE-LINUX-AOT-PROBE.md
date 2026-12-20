@@ -2734,6 +2734,16 @@ tests passed.
   missing name through the corresponding authored menu. Match the blink
   transitions at each scheduled edge, the reset request time, and the
   startup frame and input state after a relocated Linux package relaunch.
+- **Classify expired-sprite runtime failures.** Reproduce the four
+  runtime failures from the full archive audit with the same startup
+  and input schedule in native Linux and pinned PXT. Check the
+  uninitialized actor passed to `animation.stopAnimation` in
+  `MiroTotev/demo_arcade`, the early status-bar write in
+  `issue4th/untitled`, and input handlers that can reach unset actors
+  in `PomPomMom/base-code-conditionals` and `GustavLK/sep1-spil`.
+  Record guest faults with their authored locations. For any Linux
+  divergence, add a differential replay covering before assignment and
+  after actor creation or destruction before re-running the exact archive.
 - **Stateful Darts sprites.** Start with the `Dart` binding on line 83 of
   `meltedelement/darts`. Use the bundled PXT Darts implementation to
   qualify construction, Sprite subtype identity, flight, landing and
