@@ -4,9 +4,11 @@
 // A reference is a stable index into private compiler-owned field storage.
 export function lowerScalarClasses (ts, input, refuse) {
     const declarations = [];
+    const namespaceNames = new Set();
     for (const statement of input.statements) {
         if (ts.isClassDeclaration(statement)) declarations.push(statement);
         else if (ts.isModuleDeclaration(statement) && statement.body && ts.isModuleBlock(statement.body)) {
+            if (ts.isIdentifier(statement.name)) namespaceNames.add(statement.name.text);
             declarations.push(...statement.body.statements.filter(ts.isClassDeclaration));
         }
     }
@@ -513,6 +515,14 @@ export function lowerScalarClasses (ts, input, refuse) {
     function render (node) {
         const origin = start(node);
         const emit = text => literalPiece(text, origin);
+        if (ts.isIdentifier(node) && namespaceNames.has(node.text)) {
+            const declaration = checker.getSymbolAtLocation(node)?.valueDeclaration;
+            // Keep generated namespace calls distinct from the parameter that
+            // receives the lowered class slot.
+            if (declaration && ts.isParameter(declaration) && ts.isFunctionDeclaration(declaration.parent) && classType(declaration.type)) {
+                return [emit(prefix + 'Parameter' + start(declaration.name))];
+            }
+        }
         if (node.kind === ts.SyntaxKind.NullKeyword) {
             let argument = node;
             while (ts.isParenthesizedExpression(argument.parent)) argument = argument.parent;
