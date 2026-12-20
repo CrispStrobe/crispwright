@@ -43,6 +43,9 @@ const USAGE = `usage: machine-manager <command> [args]
   import-manifest <brickwright-media.json>   a media manifest -> a machine config
   import-repo     <manifest.json> [more…]    many manifests -> a library (a store)
   activate        <config.json>              a boot plan (targetKind/bootMedia; no fetch)
+  run-rom         <program.bin> --machine i8085|cdp1802|m6809 [--rom-at N] [--entry N]
+                    [--max-steps N] [--serial TEXT] [--config FILE]
+                    boot and step a classic CPU trainer, printing registers/serial JSON
   run-program     <program.com> --target msdos86|cpm [--stdin FILE] [--max-steps N]
                     [--args TEXT] [--mount GUEST=HOST ...] [--extract GUEST=HOST]
 `;
@@ -75,6 +78,10 @@ export async function run(argv, io = {}) {
     const [cmd, ...rest] = argv;
     try {
         switch (cmd) {
+        case 'run-rom': {
+            const {runClassicRom} = await import('./lib/run-classic-rom.mjs');
+            return await runClassicRom(rest, out, err, {readFile});
+        }
         case 'run-program': {
             const {runMachineProgram} = await import('./lib/run-machine-program.mjs');
             return await runMachineProgram(rest, out, err);

@@ -156,3 +156,62 @@ test('activation rejects an empty classic-trainer ROM before the runner attaches
         );
     }
 });
+
+test('CLI run-rom boots the 8085, CDP1802 and MC6809 trainers and prints state JSON', async () => {
+    // 8085: MVI A,11h; STA 2000h; HLT
+    let io = cliHarness({'prog.bin': Buffer.from(ROMS.i8085)});
+    assert.equal(await runMachineManager(['run-rom', 'prog.bin', '--machine', 'i8085'], io), 0, io.err);
+    let result = JSON.parse(io.out);
+    assert.equal(result.machine, 'i8085');
+    assert.equal(result.halted, true);
+    assert.equal(result.fault, null);
+    assert.equal(result.registers.a, 0x11);
+    assert.ok(result.cycles > 0);
+
+    // CDP1802: SEQ; REQ; IDL — stops waiting with Q low.
+    io = cliHarness({'prog.bin': Buffer.from(ROMS.cdp1802)});
+    assert.equal(await runMachineManager(['run-rom', 'prog.bin', '--machine', 'cdp1802'], io), 0, io.err);
+    result = JSON.parse(io.out);
+    assert.equal(result.machine, 'cdp1802');
+    assert.equal(result.halted, true);
+    assert.equal(result.registers.waiting, true);
+    assert.equal(result.registers.q, 0);
+    assert.equal(result.registers.mode, 'run');
+
+    // MC6809: configure the ACIA, transmit 'H', spin.
+    const m6809Rom = new Uint8Array(0x1000);
+    m6809Rom.set(Uint8Array.of(
+        0x86, 0x03, 0xb7, 0xa0, 0x00, // LDA #$03; STA $A000 (ACIA reset)
+        0x86, 0x15, 0xb7, 0xa0, 0x00, // LDA #$15; STA $A000 (8N1)
+        0x86, 0x48, 0xb7, 0xa0, 0x01, // LDA #'H'; STA $A001 (TX data)
+        0x20, 0xfe                    // BRA *
+    ), 0);
+    m6809Rom[0xffe] = 0xf0;
+    m6809Rom[0xfff] = 0x00;
+    io = cliHarness({'prog.bin': Buffer.from(m6809Rom)});
+    assert.equal(await runMachineManager(
+        ['run-rom', 'prog.bin', '--machine', 'm6809', '--max-steps', '40'], io), 0, io.err);
+    result = JSON.parse(io.out);
+    assert.equal(result.machine, 'm6809');
+    assert.equal(result.steps, 40, 'a spinning program stops at the step budget');
+    assert.equal(result.serialOutput, 'H');
+    assert.deepEqual(result.serialBytes, [0x48]);
+    assert.equal(result.fault, null);
+    assert.equal(result.registers.pc, 0xf00f);
+});
+
+test('CLI run-rom refuses missing options, unknown machines and empty ROMs', async () => {
+    let io = cliHarness({});
+    assert.equal(await runMachineManager(['run-rom', 'prog.bin'], io), 2);
+    assert.match(io.err, /--machine/);
+    io = cliHarness({'prog.bin': Buffer.from(ROMS.i8085)});
+    assert.equal(await runMachineManager(['run-rom', 'prog.bin', '--machine', 'z80'], io), 1);
+    assert.match(io.err, /--machine must be i8085, cdp1802 or m6809/);
+    io = cliHarness({'prog.bin': Buffer.alloc(0)});
+    assert.equal(await runMachineManager(['run-rom', 'prog.bin', '--machine', 'i8085'], io), 1);
+    assert.match(io.err, /ROM is empty/);
+    io = cliHarness({'prog.bin': Buffer.from(ROMS.i8085)});
+    assert.equal(await runMachineManager(
+        ['run-rom', 'prog.bin', '--machine', 'm6809', '--rom-at', '0xf000'], io), 1);
+    assert.match(io.err, /--rom-at is not used by m6809/);
+});
