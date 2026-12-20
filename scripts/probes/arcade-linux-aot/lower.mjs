@@ -5,7 +5,7 @@ import {createRequire} from 'node:module';
 import {arcadeValues, BACKGROUND_WORKER, BOOLEAN_LIST, BUFFER_LIST, BUFFER_REFERENCE, IMAGE_LIST, IMAGE_REFERENCE, OPTIONAL_BOOLEAN, LIST_ELEMENTS, NUMBER_LIST, REAL_LIST, SCENE_KIND_INDEX, SPRITE_LIST, SPRITE_REFERENCE, TEXT_LIST, LEGACY_TILE_LIST, LEGACY_TILE_LOCATION, TILE_LOCATION, TILEMAP_DATA} from './lower-values.mjs';
 import {arcadeMusic} from './lower-music.mjs';
 import {decodePackedArcadeImage} from '../../../overlay/scratch-gui/src/lib/bw-makecode/arcade-assets.js';
-import {MOTION_MATH, motionValueDeclarations} from './lower-motion-values.mjs';
+import {DARTS_MATH, MOTION_MATH, motionValueDeclarations} from './lower-motion-values.mjs';
 import {lowerMovementPath} from './lower-movement.mjs';
 import {lowerScalarClasses} from './lower-scalar-classes.mjs';
 import {ARCADE_BACKGROUND_SCROLL_SPEC, ARCADE_TEXT_SPEC, ARCADE_TILEMAPS_SPEC, ARCADE_TIMERS_SPEC, arcadeProjectAssetLookup, arcadeProjectSources} from './project.mjs';
@@ -523,9 +523,11 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
         }
         return id;
     }
+    const projectDependencies = projectFiles?.['pxt.json'] ? JSON.parse(projectFiles['pxt.json']).dependencies : null;
+    const motionCalls = projectDependencies?.darts === '*' ? new Map([...MOTION_MATH, ...DARTS_MATH]) : MOTION_MATH;
     const {motion: motionValues, realLists, readsMotion: inferredMotion} = motionValueDeclarations(
         ts, file, new Set([...COORDINATES, ...MOTION_RATES]), COORDINATE_ARITHMETIC, functions.values(),
-        operation => functions.get(procedureId(operation)));
+        operation => functions.get(procedureId(operation)), motionCalls);
     const procedureEffect = new Map();
     const activeProcedures = new Set();
     function analyzeProcedure (id, node) {
@@ -660,7 +662,6 @@ game_continue_after_tile_move(${resume});`));
     const pendingSprites = new Set();
     const spriteKinds = new Map(SPRITE_KINDS);
     let nextKind = 1003;
-    const projectDependencies = projectFiles?.['pxt.json'] ? JSON.parse(projectFiles['pxt.json']).dependencies : null;
     const arcadeText = projectDependencies?.['arcade-text'] === ARCADE_TEXT_SPEC;
     const usesBackgroundScroll = projectDependencies?.['arcade-background-scroll'] === ARCADE_BACKGROUND_SCROLL_SPEC;
     if (arcadeText) spriteKinds.set('SpriteKind.Text', nextKind++);
@@ -1855,9 +1856,10 @@ game_continue_after_tile_move(${resume});`));
     }
 
     function motionMath (node, scope) {
-        if (!ts.isCallExpression(node) || scope.has('Math')) return null;
+        if (!ts.isCallExpression(node)) return null;
         const api = name(node.expression);
-        const math = MOTION_MATH.get(api);
+        if (scope.has(api.split('.')[0])) return null;
+        const math = motionCalls.get(api);
         if (!math || functions.has(api)) return null;
         if (math.alwaysReal || node.arguments.some(argument => coordinateOperand(argument, scope))) return math;
         return null;
@@ -2885,6 +2887,7 @@ game_continue_after_tile_move(${resume});`));
         ['flipX', ['game_flip_image', 0, true]],
         ['flipY', ['game_flip_image', 0, false]],
         ['drawRect', ['game_draw_image_rect', 5]],
+        ['drawLine', ['game_draw_image_line', 5]],
         ['mapRect', ['game_map_image_rect', 5]],
         ['drawImage', ['game_draw_image', 3, true]],
         ['drawTransparentImage', ['game_draw_image', 3, false]]
@@ -2922,14 +2925,22 @@ game_continue_after_tile_move(${resume});`));
                 if (method === 'game_map_image_rect' && index === 4) {
                     return {type: BUFFER_REFERENCE, code: values.requireType(node, values.expression(node, scope), BUFFER_REFERENCE)};
                 }
-                const code = method === 'game_set_image_pixel' && index < 2 ?
-                    shimInteger(node, scope) : integerExpression(node, scope);
+                const pixelCoordinate = method === 'game_set_image_pixel' && index < 2 ||
+                    method === 'game_draw_image_line' && index < 4;
+                const code = pixelCoordinate ? shimInteger(node, scope) : integerExpression(node, scope);
                 return {type: 'number', code};
             })];
             return sequence([image, ...args], operands, ordered =>
                 `${method}(${[...ordered, ...options].join(', ')}, __FILE__, __LINE__)`) + ';';
         }
         const api = name(form.expression);
+        if (api === 'console.log' && !scope.has('console') && !functions.has(api)) {
+            const [message] = call(form, 1);
+            const text = message.kind === ts.SyntaxKind.NullKeyword ? {code: 'u"null"'} :
+                dialogArgument(message, scope, 'console_log', true, 128, false, textSpriteLiteral);
+            const invoke = `game_console_log(${text.code});`;
+            return text.setup ? body([text.setup, invoke]) : invoke;
+        }
         if (api === 'browserEvents.setCursorVisible' && !scope.has('browserEvents')) {
             if (!usesBrowserEvents) refuse(form, 'Enable the bundled browser-events dependency for pointer input.');
             const [visible] = call(form, 1);

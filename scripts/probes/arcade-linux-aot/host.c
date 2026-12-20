@@ -4334,6 +4334,17 @@ struct arcade_text_value game_text_join(struct arcade_text_value left, struct ar
     return result;
 }
 
+void game_console_log(const char16_t *value) {
+    size_t units = 0;
+    while (value[units]) units++;
+    const char *encoding = SDL_BYTEORDER == SDL_LIL_ENDIAN ? "UTF-16LE" : "UTF-16BE";
+    char *text = SDL_iconv_string("UTF-8", encoding, (const char *)value, (units + 1) * sizeof(*value));
+    if (!text) fail("Encode Arcade console message");
+    // Reserve stdout for structured observations when running the probe.
+    fprintf(stderr, "%s\n", text);
+    SDL_free(text);
+}
+
 struct arcade_text_value game_text_number(double value, const char *source, int line) {
     struct arcade_text_value result = {0};
     struct arcade_dialog_buffer buffer = {result.data, 0, sizeof(result.data) / sizeof(result.data[0])};

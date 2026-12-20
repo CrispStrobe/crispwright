@@ -189,6 +189,86 @@ void game_fill_image_rect(const struct arcade_image *image, int32_t x, int32_t y
     if (fill_image_region(item, x, y, width, height, color, source, line)) refresh_image_sprites(item);
 }
 
+void game_draw_image_line(const struct arcade_image *image, int32_t start_x, int32_t start_y,
+        int32_t end_x, int32_t end_y, int32_t color, const char *source, int line) {
+    int64_t x0 = start_x, y0 = start_y, x1 = end_x, y1 = end_y;
+    if (x1 < x0) {
+        x0 = end_x; y0 = end_y; x1 = start_x; y1 = start_y;
+    }
+    const int64_t width = x1 - x0, height = y1 - y0;
+    struct owned_image *item = writable_image(image, source, line);
+    if (!height || !width) {
+        const int64_t left = x0 < 0 ? 0 : x0;
+        const int64_t right = x1 >= image->width ? image->width - 1 : x1;
+        const int64_t low_y = y0 < y1 ? y0 : y1, high_y = y0 < y1 ? y1 : y0;
+        const int64_t top = low_y < 0 ? 0 : low_y;
+        const int64_t bottom = high_y >= image->height ? image->height - 1 : high_y;
+        if (left <= right && top <= bottom &&
+            fill_image_region(item, (int32_t)left, (int32_t)top, (int32_t)(right - left + 1),
+                (int32_t)(bottom - top + 1), color, source, line)) refresh_image_sprites(item);
+        return;
+    }
+    if (x1 < 0 || x0 >= image->width) return;
+    if (x0 < 0) {
+        y0 -= game_to_int32((double)height * x0 / width);
+        x0 = 0;
+    }
+    if (x1 >= image->width) {
+        y1 += game_to_int32((double)height * (image->width - 1 - x1) / width);
+        x1 = image->width - 1;
+    }
+    if (y0 < y1) {
+        if (y0 >= image->height || y1 < 0) return;
+        if (y0 < 0) {
+            x0 -= game_to_int32((double)width * y0 / height);
+            y0 = 0;
+        }
+        if (y1 >= image->height) {
+            x1 += game_to_int32((double)width * (image->height - 1 - y1) / height);
+            y1 = image->height;
+        }
+    } else {
+        if (y1 >= image->height || y0 < 0) return;
+        if (y1 < 0) {
+            x1 -= game_to_int32((double)width * y1 / height);
+            y1 = 0;
+        }
+        if (y0 >= image->height) {
+            x0 += game_to_int32((double)width * (image->height - 1 - y0) / height);
+            y0 = image->height;
+        }
+    }
+
+    // Match the pinned renderer's choice of major axis before clipping,
+    // its strict midpoint comparison, and its linear image-buffer writes.
+    const bool steep = llabs(height) >= width;
+    if (steep && height < 0) {
+        const int64_t swap_x = x0, swap_y = y0;
+        x0 = x1; y0 = y1; x1 = swap_x; y1 = swap_y;
+    }
+    const int64_t major = steep ? y1 - y0 : x1 - x0;
+    const int64_t cross = steep ? x1 - x0 : y1 - y0;
+    const int64_t limit = steep ? image->height : image->width;
+    if (major < 0 || major > limit) return;
+    const int64_t minor = llabs(cross);
+    const int64_t primary_step = steep ? image->width : 1;
+    const int64_t secondary_step = (steep ? 1 : image->width) * (cross < 0 ? -1 : 1);
+    const int64_t size = (int64_t)image->width * image->height;
+    int64_t pixel = x0 + y0 * image->width;
+    int64_t error = 2 * minor - major;
+    const uint8_t ink = palette_color(color, source, line);
+    for (int64_t step = 0; step <= major; step++) {
+        if (pixel >= 0 && pixel < size) item->pixels[pixel] = ink;
+        if (error > 0) {
+            pixel += secondary_step;
+            error -= 2 * major;
+        }
+        pixel += primary_step;
+        error += 2 * minor;
+    }
+    refresh_image_sprites(item);
+}
+
 struct polygon_point { int32_t x, y; };
 
 static void polygon_edge_span(struct polygon_point a, struct polygon_point b, int32_t x,
