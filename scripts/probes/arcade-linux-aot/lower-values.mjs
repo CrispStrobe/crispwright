@@ -50,7 +50,7 @@ const TYPES = {[SCENE_KIND_INDEX]: 'struct arcade_scene_kind_index', number: 'in
     [TILEMAP_DATA]: 'struct arcade_tilemap *',
     [SPRITE_REFERENCE]: 'struct arcade_sprite_ref', [BACKGROUND_WORKER]: 'struct arcade_worker'};
 
-export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequence, temporary, numericEnums, namespaceBinding, hasImageValue, inferredBindingType, coordinateValue) {
+export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequence, temporary, numericEnums, namespaceBinding, hasImageValue, inferredBindingType, coordinateValue, spriteIdentity) {
     const kinds = ts.SyntaxKind;
     const arithmetic = new Map([[kinds.PlusToken, '+'], [kinds.MinusToken, '-'], [kinds.AsteriskToken, '*']]);
     const compound = new Map([[kinds.PlusEqualsToken, '+'], [kinds.MinusEqualsToken, '-'],
@@ -127,6 +127,9 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
             const op = logical.get(node.operatorToken.kind);
             if (op) return `((${condition(node.left, scope, true)}) ${op} (${condition(node.right, scope, true)}))`;
         }
+        const sprite = spriteIdentity(node, scope);
+        // A destroyed sprite is still an object until its reference is cleared.
+        if (sprite) return `((${sprite}).generation != 0)`;
         const value = expression(node, scope, 'boolean');
         if ([BOOLEAN_LIST, BOOLEAN_PLANES, BOOLEAN_GENERATIONS].includes(value.type)) return `(${value.code} != NULL)`;
         if (value.optionalBoolean) return value.code;

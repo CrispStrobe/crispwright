@@ -426,7 +426,7 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
     }
     const values = arcadeValues(ts, file, refuse, reserved, arcadeExpression, sequence, temporary, numericEnums,
         namespaceBinding, (node, scope) => hasImageValue(node, scope), node => realLists.has(node) ? REAL_LIST : motionValues.has(node) ? 'real' : null,
-        (node, scope) => coordinateOperand(node, scope) ? coordinateExpression(node, scope) : null);
+        (node, scope) => coordinateOperand(node, scope) ? coordinateExpression(node, scope) : null, spriteIdentity);
     const playerVisibility = (node, scope) => {
         if (!ts.isBinaryExpression(node)) return null;
         const match = /^info\.player([1-4])\.(showPlayer|showScore|showLife)$/.exec(name(node.left));
@@ -1781,9 +1781,15 @@ game_continue_after_tile_move(${resume});`));
     function spriteIdentity (node, scope) {
         if (ts.isParenthesizedExpression(node)) return spriteIdentity(node.expression, scope);
         if (!ts.isIdentifier(node) && !ts.isElementAccessExpression(node) && !isPlayerSpriteLookup(node)) return null;
+        const binding = ts.isIdentifier(node) ? scope.get(node.text) : null;
+        if (binding) {
+            if (binding.type === SPRITE_REFERENCE || binding.ref) return localSpriteRef(node, scope);
+            if (binding.type === 'sprite' || binding.type === 'status') return `game_capture_sprite(${binding.symbol})`;
+            return null;
+        }
         const ref = managedSpriteRef(node, scope);
         if (ref) return ref;
-        const slot = ts.isIdentifier(node) && !scope.has(node.text) ? spriteSlot(node.text) : undefined;
+        const slot = ts.isIdentifier(node) ? spriteSlot(node.text) : undefined;
         return slot === undefined ? null : `game_capture_sprite(${slot})`;
     }
 
