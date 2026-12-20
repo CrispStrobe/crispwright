@@ -26,6 +26,7 @@ Rules for this file (read before editing):
 - Handoff T4–T8 (docs/HANDOFF-2026-12-11-MAIN-GREEN.md): P21 blocking again, new circuit not inheriting the previous clock, device reset audit, census drift, Robot Lab speed wait.
   *Done when:* each meets its definition of done in the handoff doc.
 - Give cw-board's MAX7219 model an `image` control so the devices "show image" block drives it (#2883 added it to MATRIX_KINDS).
+  Owned by branch `feat/max7219-image` (2026-12-20).
   *Done when:* `max7219` leaves KNOWN_NO_CONTROL in `test/example-vm-execution.test.mjs` with the pin bump that adds the handler.
 - Fix main's reds left after #2887 and the 2026-12-19 merges (Build 50534446247: rename leftovers, cw-board's MPL relicence, unwired modules, the Arcade differential's posted-error stop, EV3 Wi-Fi Tauri ACL).
   Owned by branch `fix/main-red-4` ([claim](lanes/2026-12-19-main-red-followup.md)): rounds 3 and 4 merged (#2904, #2894, #2921). Left: confirm main's next full Build, and the micro:bit flash gate that fails only on CI's Linux runner (#2921 made its error name what the editor holds).
