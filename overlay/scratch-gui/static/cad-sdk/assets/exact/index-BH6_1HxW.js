@@ -1,7 +1,7 @@
 var Nf = Object.defineProperty;
 var Pf = (e, t, n) => t in e ? Nf(e, t, { enumerable: !0, configurable: !0, writable: !0, value: n }) : e[t] = n;
 var Xe = (e, t, n) => Pf(e, typeof t != "symbol" ? t + "" : t, n);
-import { B as fo, t as $, C as Cr, E as xi, F as zt, G as Wn, H as Ss, J as vn, K as _f, L as Cf, O as Nn, P as zs, Q as Mi, R as Qi, T as pr, U as ls, V as Io, W as qn, X as Or, Y as Oc, Z as Of, _ as Fc, $ as vi, a0 as Ff, a1 as ea, a2 as Df, a3 as Rf, a4 as $i, a5 as Dc, a6 as Rc, a7 as zc, a8 as Fr, a9 as Bt, aa as zf, ab as Wo, ac as Lc, ad as Lf, ae as Bc, af as Ls, ag as os, ah as or, ai as Bs, aj as Dr, ak as Bf, al as Uf, am as Gf, an as jf, ao as Ei, u as Ht, ap as Vf, aq as Pn, ar as Xf, as as zo, at as Us, au as Si, av as Hf, aw as Kf, ax as Wf, ay as Yf, az as qf, aA as Uc, aB as ta, aC as Ze, aD as na, aE as Zf, aF as Jf, aG as Qf, aH as eu, aI as tu, aJ as nu, aK as Rr, aL as ou, aM as su, aN as ru, aO as mr, A as iu, aP as au, aQ as cu, aR as lu, aS as Ti, aT as ge, aU as Ai, aV as fu, aW as uu, aX as sr, aY as oa, aZ as Gc, a_ as sa, a$ as hu, b0 as du, b1 as ra, b2 as Bn, b3 as fs, b4 as ia, b5 as pu, b6 as mu, b7 as gu, f as bu } from "../geometry.worker-CjwhozNR.js";
+import { B as fo, t as $, C as Cr, E as xi, F as zt, G as Wn, H as Ss, J as vn, K as _f, L as Cf, O as Nn, P as zs, Q as Mi, R as Qi, T as pr, U as ls, V as Io, W as qn, X as Or, Y as Oc, Z as Of, _ as Fc, $ as vi, a0 as Ff, a1 as ea, a2 as Df, a3 as Rf, a4 as $i, a5 as Dc, a6 as Rc, a7 as zc, a8 as Fr, a9 as Bt, aa as zf, ab as Wo, ac as Lc, ad as Lf, ae as Bc, af as Ls, ag as os, ah as or, ai as Bs, aj as Dr, ak as Bf, al as Uf, am as Gf, an as jf, ao as Ei, u as Ht, ap as Vf, aq as Pn, ar as Xf, as as zo, at as Us, au as Si, av as Hf, aw as Kf, ax as Wf, ay as Yf, az as qf, aA as Uc, aB as ta, aC as Ze, aD as na, aE as Zf, aF as Jf, aG as Qf, aH as eu, aI as tu, aJ as nu, aK as Rr, aL as ou, aM as su, aN as ru, aO as mr, A as iu, aP as au, aQ as cu, aR as lu, aS as Ti, aT as ge, aU as Ai, aV as fu, aW as uu, aX as sr, aY as oa, aZ as Gc, a_ as sa, a$ as hu, b0 as du, b1 as ra, b2 as Bn, b3 as fs, b4 as ia, b5 as pu, b6 as mu, b7 as gu, f as bu } from "../geometry.worker-CuUMR5Gu.js";
 const yu = 1, gr = 1e-6, us = (e) => [...e.matchAll(/'((?:[^']|'')*)'/g)].map((t) => t[1].replace(/''/g, "'"));
 function wu(e) {
   const t = /HEADER\s*;([\s\S]*?)ENDSEC\s*;/i.exec(e.slice(0, 65536))?.[1] ?? "", n = (l) => new RegExp(`${l}\\s*\\(([\\s\\S]*?)\\)\\s*;`, "i").exec(t)?.[1], o = n("FILE_DESCRIPTION"), s = n("FILE_NAME"), r = n("FILE_SCHEMA"), i = s ? us(s) : [], a = o ? us(o) : [], c = (l, h) => h && h.trim() ? { [l]: h.trim().slice(0, 200) } : {}, f = s ? [...s.matchAll(/\(([^()]*)\)/g)].map((l) => l[0]) : [], u = s ? us(s.replace(/\([^()]*\)/g, "")) : [];
@@ -62,7 +62,7 @@ function Mu(e, t = { maxLoops: 16, maxPoints: 256 }) {
           r.add(h);
           continue;
         }
-        const m = [Pt(p.attributes.CenterX), Pt(p.attributes.CenterY)], b = Pt(p.attributes.Radius), g = Pt(p.attributes.NormalZ), M = Pt(p.attributes.AngleXU) || 0;
+        const m = [Pt(p.attributes.CenterX), Pt(p.attributes.CenterY)], b = Pt(p.attributes.Radius), g = Pt(p.attributes.NormalZ), x = Pt(p.attributes.AngleXU) || 0;
         if (m.some(Number.isNaN) || !(b > 0))
           return { problem: $("an arc of the sketch has no valid centre or radius") };
         if (Math.abs(Pt(p.attributes.NormalX) || 0) > 1e-9 || Math.abs(Pt(p.attributes.NormalY) || 0) > 1e-9 || !(Math.abs(g) > 0.999999))
@@ -71,19 +71,19 @@ function Mu(e, t = { maxLoops: 16, maxPoints: 256 }) {
           s.push({ kind: "circle", center: m, radius: b });
           continue;
         }
-        const y = g > 0 ? 1 : -1, x = Pt(p.attributes.StartAngle), v = Pt(p.attributes.EndAngle);
-        if (Number.isNaN(x) || Number.isNaN(v))
+        const y = g > 0 ? 1 : -1, M = Pt(p.attributes.StartAngle), v = Pt(p.attributes.EndAngle);
+        if (Number.isNaN(M) || Number.isNaN(v))
           return { problem: $("an arc of the sketch has no valid angles") };
-        let A = v - x;
+        let A = v - M;
         for (; A <= 0; )
           A += 2 * Math.PI;
         for (; A > 2 * Math.PI; )
           A -= 2 * Math.PI;
         const S = (w) => {
-          const T = M + y * w;
+          const T = x + y * w;
           return [m[0] + b * Math.cos(T), m[1] + b * Math.sin(T)];
         };
-        o.push({ a: S(x), b: S(x + A), bulge: y * Math.tan(A / 4) });
+        o.push({ a: S(M), b: S(M + A), bulge: y * Math.tan(A / 4) });
       } else
         r.add(h.replace(/^Part::Geom/, ""));
   }
@@ -104,8 +104,8 @@ function Mu(e, t = { maxLoops: 16, maxPoints: 256 }) {
         !f[y] && (u(o[y].a, p) || u(o[y].b, p)) && b.push(y);
       if (b.length !== 1)
         return { problem: b.length ? $("the sketch outline branches (more than two sides meet at a point)") : $("the sketch outline does not close") };
-      const g = b[0], M = o[g];
-      f[g] = !0, u(M.a, p) ? (h.push(M.a), d.push(M.bulge), p = M.b) : (h.push(M.b), d.push(M.bulge ? -M.bulge : 0), p = M.a);
+      const g = b[0], x = o[g];
+      f[g] = !0, u(x.a, p) ? (h.push(x.a), d.push(x.bulge), p = x.b) : (h.push(x.b), d.push(x.bulge ? -x.bulge : 0), p = x.a);
     }
     if (h.length < 2 || h.length === 2 && d.every((m) => m === 0))
       return { problem: $("the sketch outline does not enclose an area") };
@@ -265,27 +265,27 @@ function Cu(e, t, n) {
     let l;
     const h = f ? f.type !== "Sketcher::SketchObject" ? { problem: $`its profile is a ${f.type}, not a sketch` } : c.subs.some((S) => S) ? { problem: $("it uses only some faces of its sketch") } : Mu(f) : { problem: $("its profile is missing") };
     Math.abs(vn(t.properties.get("TaperAngle")) ?? 0) > 1e-9 || Math.abs(vn(t.properties.get("TaperAngle2")) ?? 0) > 1e-9 ? l = $("it is tapered") : Nn(t.properties.get("UseCustomVector")) ? l = $("it runs along a custom direction") : Math.abs(vn(t.properties.get("Offset")) ?? 0) > 1e-9 && (l = $("it has an offset"));
-    const d = pr(t.properties.get("SideType")) ?? "0", p = /two/i.test(d) || d === "1", m = /symm/i.test(d) || d === "2", b = p ? "TwoLengths" : pr(t.properties.get("Type")) ?? "0", g = f ? [...ls(f.properties.get("AttachmentSupport")), ...ls(f.properties.get("Support"))] : [], M = [...new Set(g.map((S) => S.object))];
-    let y = M.length === 1 ? M[0] : void 0, x, v;
+    const d = pr(t.properties.get("SideType")) ?? "0", p = /two/i.test(d) || d === "1", m = /symm/i.test(d) || d === "2", b = p ? "TwoLengths" : pr(t.properties.get("Type")) ?? "0", g = f ? [...ls(f.properties.get("AttachmentSupport")), ...ls(f.properties.get("Support"))] : [], x = [...new Set(g.map((S) => S.object))];
+    let y = x.length === 1 ? x[0] : void 0, M, v;
     const A = (S) => {
       const w = Mi(S);
       for (const [T, E] of [["AttachmentOffset.Base.z", "AttachmentOffset"], ["Placement.Base.z", "Placement"]]) {
-        const P = w.get(T);
-        if (P === void 0)
+        const N = w.get(T);
+        if (N === void 0)
           continue;
-        const C = Wn(S.properties.get(E))?.position[2] ?? 0, D = jc(P, n);
-        return D ? { value: C, expression: D } : { value: C, unbound: P };
+        const C = Wn(S.properties.get(E))?.position[2] ?? 0, D = jc(N, n);
+        return D ? { value: C, expression: D } : { value: C, unbound: N };
       }
     };
     if (f && (v = A(f)), y) {
       const S = e.byName.get(y);
       if (S?.type === "PartDesign::Plane") {
-        x = S.label, v || (v = A(S));
+        M = S.label, v || (v = A(S));
         const w = [...new Set([...ls(S.properties.get("AttachmentSupport")), ...ls(S.properties.get("Support"))].map((T) => T.object))];
         y = w.length === 1 ? w[0] : void 0;
       } else if (S && !/^App::(Origin|Plane|Line|Point)$/.test(S.type)) {
         const w = g.find((T) => T.object === y && T.sub)?.sub;
-        x = w ? `${S.label} (${w})` : S.label;
+        M = w ? `${S.label} (${w})` : S.label;
       }
     }
     return {
@@ -301,7 +301,7 @@ function Cu(e, t, n) {
       midplane: m || !!Nn(t.properties.get("Midplane")),
       reversed: !!Nn(t.properties.get("Reversed")),
       ...y ? { attachedTo: y } : {},
-      ...x ? { attachedLabel: x } : {},
+      ...M ? { attachedLabel: M } : {},
       ...v ? { planeOffset: v } : {},
       ...l ? { problem: l } : {},
       ...a
@@ -406,8 +406,8 @@ function Du(e) {
   let l = 0, h = 0;
   const d = /* @__PURE__ */ new Set(), p = (m) => e.views.get(m.name)?.visible ?? Nn(m.properties.get("Visibility"));
   for (const m of e.objects) {
-    const b = m.type, g = f(m), M = g.some((P) => P.type === "PartDesign::Body");
-    if (Tu.test(b) || M || Ts.has(b)) {
+    const b = m.type, g = f(m), x = g.some((N) => N.type === "PartDesign::Body");
+    if (Tu.test(b) || x || Ts.has(b)) {
       Ts.has(b) || l++;
       continue;
     }
@@ -418,16 +418,16 @@ function Du(e) {
       continue;
     }
     if (b === "App::Link") {
-      let P = zt;
+      let N = zt;
       for (const O of g)
-        O.type === "App::Part" && (P = Wt(P, Wn(O.properties.get("Placement")) ?? zt));
+        O.type === "App::Part" && (N = Wt(N, Wn(O.properties.get("Placement")) ?? zt));
       const D = ((O) => {
         let I = O, k = zt, _ = !1;
-        const N = /* @__PURE__ */ new Set();
+        const P = /* @__PURE__ */ new Set();
         for (let F = 0; F < 8; F++) {
-          if (N.has(I.name))
+          if (P.has(I.name))
             return $("the link refers to itself");
-          if (N.add(I.name), (vn(I.properties.get("ElementCount")) ?? 0) > 0)
+          if (P.add(I.name), (vn(I.properties.get("ElementCount")) ?? 0) > 0)
             return $("link arrays are not imported yet");
           const R = vn(I.properties.get("Scale")), B = _f(I.properties.get("ScaleVector"));
           if (R !== void 0 && Math.abs(R - 1) > 1e-9 || B && B.some((ne) => Math.abs(ne - 1) > 1e-9))
@@ -445,7 +445,7 @@ function Du(e) {
           const V = Wn(I.properties.get("Placement")) ?? zt, J = !!Nn(I.properties.get("LinkTransform"));
           if (k = F === 0 ? V : _ ? Wt(k, V) : k, _ = (F === 0 || _) && J, j.type !== "App::Link") {
             const ne = e.views.get(O.name);
-            return { object: O, name: O.label, target: j.name, ...ne?.color ? { color: ne.color } : {}, placement: P, linkPlacement: k, linkTransform: _, hidden: p(O) === !1, groups: g.map((Q) => Q.label) };
+            return { object: O, name: O.label, target: j.name, ...ne?.color ? { color: ne.color } : {}, placement: N, linkPlacement: k, linkTransform: _, hidden: p(O) === !1, groups: g.map((Q) => Q.label) };
           }
           I = j;
         }
@@ -454,22 +454,22 @@ function Du(e) {
       typeof D == "string" ? n.push({ label: m.label, type: b, reason: D }) : s.push(D);
       continue;
     }
-    const y = Ss(m.properties.get("Shape")), x = b === "PartDesign::Body";
+    const y = Ss(m.properties.get("Shape")), M = b === "PartDesign::Body";
     if (!m.properties.has("Shape")) {
       b.startsWith("App::Link") ? n.push({ label: m.label, type: b, reason: $("links to other objects are not imported yet") }) : (h++, d.add(b));
       continue;
     }
     const v = p(m);
-    if (!x && u.has(m.name) && v !== !0)
+    if (!M && u.has(m.name) && v !== !0)
       continue;
     if (!y) {
       n.push({ label: m.label, type: b, reason: $("the file holds no shape for it (save it in FreeCAD after a recompute)") });
       continue;
     }
     let A = zt;
-    for (const P of g)
-      P.type === "App::Part" && (A = Wt(A, Wn(P.properties.get("Placement")) ?? zt));
-    const S = e.views.get(m.name), w = x ? Ou(e, m, i, t) : void 0, T = Vc(m, e), E = Wn(m.properties.get("Placement")) ?? zt;
+    for (const N of g)
+      N.type === "App::Part" && (A = Wt(A, Wn(N.properties.get("Placement")) ?? zt));
+    const S = e.views.get(m.name), w = M ? Ou(e, m, i, t) : void 0, T = Vc(m, e), E = Wn(m.properties.get("Placement")) ?? zt;
     o.push({
       object: m,
       name: m.label,
@@ -477,11 +477,11 @@ function Du(e) {
       ...S?.faceColorCount ? { faceColorCount: S.faceColorCount } : {},
       shape: y,
       placement: A,
-      bodyPlacement: x ? E : zt,
+      bodyPlacement: M ? E : zt,
       ownPlacement: E,
       hidden: v === !1,
       ...w ? { steps: w } : {},
-      groups: g.map((P) => P.label),
+      groups: g.map((N) => N.label),
       ...T ? { primitive: T } : {}
     });
   }
@@ -619,22 +619,22 @@ function ju(e) {
     if (!Array.isArray(w)) return;
     const T = /* @__PURE__ */ new Set();
     for (const E of w) {
-      const P = Ke(E);
-      if (P === void 0) continue;
-      T.add(P);
-      const C = r.get(P);
-      C ? C.push(S) : r.set(P, [S]);
+      const N = Ke(E);
+      if (N === void 0) continue;
+      T.add(N);
+      const C = r.get(N);
+      C ? C.push(S) : r.set(N, [S]);
     }
     s.set(S, T);
   };
   for (const [S, w] of t) w.type.endsWith("REPRESENTATION") && w.args.length >= 2 && i(S, w.args[1]);
   for (const [S, w] of n) for (const [T, E] of w) if (T.endsWith("REPRESENTATION") && E.length >= 2 && !s.has(S)) {
-    const P = /* @__PURE__ */ new Set();
+    const N = /* @__PURE__ */ new Set();
     for (const C of Array.isArray(E[1]) ? E[1] : []) {
       const D = Ke(C);
-      D !== void 0 && P.add(D);
+      D !== void 0 && N.add(D);
     }
-    s.set(S, P);
+    s.set(S, N);
   }
   const a = (S) => {
     const w = o(S);
@@ -646,8 +646,8 @@ function ju(e) {
     if (S.type !== "SHAPE_DEFINITION_REPRESENTATION") continue;
     const w = o(Ke(S.args[0])), T = Ke(S.args[1]);
     if (!w || T === void 0) continue;
-    const E = Ke(w.args[2]), P = o(E);
-    if (!P || !P.type.includes("PRODUCT_DEFINITION") || P.type.includes("SHAPE")) continue;
+    const E = Ke(w.args[2]), N = o(E);
+    if (!N || !N.type.includes("PRODUCT_DEFINITION") || N.type.includes("SHAPE")) continue;
     w.type === "PRODUCT_DEFINITION_SHAPE" && (c.set(E, T), u.set(T, E));
     const C = a(E);
     C && f.set(T, C);
@@ -656,9 +656,9 @@ function ju(e) {
     let w = !1;
     for (const [, T] of t) {
       if (!ca.includes(T.type) || T.args.length < 4) continue;
-      const E = Ke(T.args[2]), P = Ke(T.args[3]);
-      if (!(E === void 0 || P === void 0))
-        for (const [C, D] of [[E, P], [P, E]]) !f.has(C) && f.has(D) && (f.set(C, f.get(D)), w = !0);
+      const E = Ke(T.args[2]), N = Ke(T.args[3]);
+      if (!(E === void 0 || N === void 0))
+        for (const [C, D] of [[E, N], [N, E]]) !f.has(C) && f.has(D) && (f.set(C, f.get(D)), w = !0);
     }
     if (!w) break;
   }
@@ -675,15 +675,15 @@ function ju(e) {
   for (const [S, w] of n) {
     const T = w.get("REPRESENTATION_RELATIONSHIP"), E = w.get("REPRESENTATION_RELATIONSHIP_WITH_TRANSFORMATION");
     if (!T || !E) continue;
-    const P = Ke(T[2]), C = Ke(T[3]);
-    if (P === void 0 || C === void 0) continue;
+    const N = Ke(T[2]), C = Ke(T[3]);
+    if (N === void 0 || C === void 0) continue;
     const D = o(Ke(E[0]));
     if (D && D.type !== "ITEM_DEFINED_TRANSFORMATION") continue;
-    let O = P, I = C;
+    let O = N, I = C;
     const k = l.get(S);
     if (k) {
-      const N = Ke(k.args[3]), F = Ke(k.args[4]);
-      (N !== void 0 && c.get(N) === P || F !== void 0 && c.get(F) === C) && ([O, I] = [C, P]);
+      const P = Ke(k.args[3]), F = Ke(k.args[4]);
+      (P !== void 0 && c.get(P) === N || F !== void 0 && c.get(F) === C) && ([O, I] = [C, N]);
     }
     const _ = k ? { product: a(Ke(k.args[4])) ?? f.get(O) ?? null, instance: so(k.args[1]) ?? so(k.args[0]) ?? null } : { product: f.get(O) ?? null, instance: null };
     d(O, I, _);
@@ -697,23 +697,23 @@ function ju(e) {
     } else if (w.type === "MAPPED_ITEM") {
       const T = o(Ke(w.args[1])), E = Ke(T?.args[1]);
       if (E === void 0) continue;
-      for (const [P, C] of s) C.has(S) && d(E, P, { product: f.get(E) ?? null, instance: so(w.args[0]) ?? null });
+      for (const [N, C] of s) C.has(S) && d(E, N, { product: f.get(E) ?? null, instance: so(w.args[0]) ?? null });
     }
   const m = /* @__PURE__ */ new Map(), b = (S, w = 0) => {
     const T = m.get(S);
     if (T) return T;
     const E = h.get(S);
     if (w > 32 || !E) return [[{ product: f.get(S) ?? null, instance: null }]];
-    const P = [];
-    for (const [D, O] of E) for (const I of b(D, w + 1)) P.push([...I, O]);
-    const C = P.length ? P : [[{ product: f.get(S) ?? null, instance: null }]];
+    const N = [];
+    for (const [D, O] of E) for (const I of b(D, w + 1)) N.push([...I, O]);
+    const C = N.length ? N : [[{ product: f.get(S) ?? null, instance: null }]];
     return m.set(S, C), C;
-  }, g = /* @__PURE__ */ new Map(), M = (S, w = 0) => {
+  }, g = /* @__PURE__ */ new Map(), x = (S, w = 0) => {
     if (!g.has(S)) {
       g.set(S, !1);
       let T = p.has(S);
       if (!T && w < 32) {
-        for (const [E] of h.get(S) ?? []) if (M(E, w + 1)) {
+        for (const [E] of h.get(S) ?? []) if (x(E, w + 1)) {
           T = !0;
           break;
         }
@@ -721,13 +721,13 @@ function ju(e) {
       g.set(S, T);
     }
     return g.get(S);
-  }, y = [], x = [], v = [];
+  }, y = [], M = [], v = [];
   let A = !1;
   for (const [S, w] of t) {
     if (!Bu.has(w.type)) continue;
-    const T = r.get(S) ?? [], E = T.filter((k) => M(k)), P = E.length ? E : T;
+    const T = r.get(S) ?? [], E = T.filter((k) => x(k)), N = E.length ? E : T;
     let C = "";
-    for (const k of P) {
+    for (const k of N) {
       const _ = f.get(k);
       if (_ !== void 0) {
         C = _;
@@ -735,15 +735,15 @@ function ju(e) {
       }
     }
     const D = so(w.args[0]) ?? (C || null), O = /* @__PURE__ */ new Set(), I = [];
-    for (const k of P) for (const _ of b(k)) {
-      const N = _.filter((R) => R !== null), F = JSON.stringify(N);
-      O.has(F) || (O.add(F), I.push(N));
+    for (const k of N) for (const _ of b(k)) {
+      const P = _.filter((R) => R !== null), F = JSON.stringify(P);
+      O.has(F) || (O.add(F), I.push(P));
     }
     I.length || I.push([{ product: C || null, instance: null }]);
     for (const k of I)
-      k.length > 1 && (A = !0), y.push(k), x.push(D), v.push(S);
+      k.length > 1 && (A = !0), y.push(k), M.push(D), v.push(S);
   }
-  return { bodies: y, names: x, solids: v, assembly: A };
+  return { bodies: y, names: M, solids: v, assembly: A };
 }
 var Gs = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0];
 function js(e, t) {
@@ -814,7 +814,7 @@ function pa(e) {
     const k = [];
     for (; f < t.length && !Wu.test(t[f].trim()); ) k.push(t[f++]);
     f >= t.length && u(`is cut short in shape ${c.length + 1}`);
-    const _ = t[f++].trim(), N = [];
+    const _ = t[f++].trim(), P = [];
     for (; ; ) {
       f >= t.length && u(`is cut short in shape ${c.length + 1}`);
       const F = t[f++].trim().split(/\s+/).filter(Boolean);
@@ -827,11 +827,11 @@ function pa(e) {
         const X = ha.exec(F[B]), j = Number(F[B + 1]);
         (!X || !Number.isInteger(j) || j < 0 || j >= r.length) && u(`has a malformed sub-shape in shape ${c.length + 1}`);
         const V = Number(X[2]);
-        (V < 1 || V > a) && u(`refers to shape ${V} of ${a}`), N.push({ orientation: X[1], shape: V, location: j }), B++;
+        (V < 1 || V > a) && u(`refers to shape ${V} of ${a}`), P.push({ orientation: X[1], shape: V, location: j }), B++;
       }
       if (R) break;
     }
-    c.push({ kind: I, data: k, flags: _, uses: N });
+    c.push({ kind: I, data: k, flags: _, uses: P });
   }
   let l = t.length - 1;
   for (; l >= f && !t[l].trim(); ) l--;
@@ -839,44 +839,44 @@ function pa(e) {
   if (l < f || h.length !== 2 || !d || !Number.isInteger(p) || p < 0 || p >= r.length) return e;
   const m = Number(d[2]);
   if (m < 1 || m > a || !p && c.every((I) => I.uses.every((k) => !k.location))) return e;
-  const b = (I) => a - I, g = 1e-9 * Math.max(1, ...r.map((I) => Math.max(Math.abs(I[3]), Math.abs(I[7]), Math.abs(I[11])))), M = (I, k) => I.every((_, N) => Math.abs(_ - k[N]) <= (N % 4 === 3 ? g : 1e-9)), y = [], x = (I) => {
+  const b = (I) => a - I, g = 1e-9 * Math.max(1, ...r.map((I) => Math.max(Math.abs(I[3]), Math.abs(I[7]), Math.abs(I[11])))), x = (I, k) => I.every((_, P) => Math.abs(_ - k[P]) <= (P % 4 === 3 ? g : 1e-9)), y = [], M = (I) => {
     if (fa(I, g)) return 0;
-    for (let _ = 1; _ < r.length; _++) if (M(r[_], I)) return _;
-    const k = y.findIndex((_) => M(_, I));
+    for (let _ = 1; _ < r.length; _++) if (x(r[_], I)) return _;
+    const k = y.findIndex((_) => x(_, I));
     return k >= 0 ? r.length + k : (y.push(I), r.length + y.length - 1);
   }, v = (I, k) => {
     const _ = Number(k);
-    return (!Number.isInteger(_) || _ < 0 || _ >= r.length) && u(`names location ${k}, which is not listed`), String(x(js(I, r[_])));
+    return (!Number.isInteger(_) || _ < 0 || _ >= r.length) && u(`names location ${k}, which is not listed`), String(M(js(I, r[_])));
   };
   function A(I, k) {
-    const _ = [], N = I.data;
+    const _ = [], P = I.data;
     if (I.kind === "Ve") {
       let F = 0;
-      for (; F < N.length && !N[F].trim(); ) _.push(N[F++]);
-      _.push(N[F++]);
-      const R = N[F++].trim().split(/\s+/).map(Number);
-      for ((R.length !== 3 || R.some((B) => !Number.isFinite(B))) && u("has a vertex without a point"), _.push([0, 1, 2].map((B) => da(k[B * 4] * R[0] + k[B * 4 + 1] * R[1] + k[B * 4 + 2] * R[2] + k[B * 4 + 3])).join(" ")); F < N.length; F++) {
-        const B = N[F].trim().split(/\s+/).filter(Boolean);
-        B.length >= 4 && !(B.length === 2 && B[0] === "0") ? (B[B.length - 1] = v(k, B[B.length - 1]), _.push(B.join(" "))) : _.push(N[F]);
+      for (; F < P.length && !P[F].trim(); ) _.push(P[F++]);
+      _.push(P[F++]);
+      const R = P[F++].trim().split(/\s+/).map(Number);
+      for ((R.length !== 3 || R.some((B) => !Number.isFinite(B))) && u("has a vertex without a point"), _.push([0, 1, 2].map((B) => da(k[B * 4] * R[0] + k[B * 4 + 1] * R[1] + k[B * 4 + 2] * R[2] + k[B * 4 + 3])).join(" ")); F < P.length; F++) {
+        const B = P[F].trim().split(/\s+/).filter(Boolean);
+        B.length >= 4 && !(B.length === 2 && B[0] === "0") ? (B[B.length - 1] = v(k, B[B.length - 1]), _.push(B.join(" "))) : _.push(P[F]);
       }
       return _;
     }
     if (I.kind === "Ed") {
       let F = 0;
-      for (; F < N.length && !N[F].trim(); ) _.push(N[F++]);
-      for (_.push(N[F++]); F < N.length; F++) {
-        const R = N[F].trim().split(/\s+/).filter(Boolean), B = R[0];
+      for (; F < P.length && !P[F].trim(); ) _.push(P[F++]);
+      for (_.push(P[F++]); F < P.length; F++) {
+        const R = P[F].trim().split(/\s+/).filter(Boolean), B = R[0];
         if (R.length === 1 && B === "0") {
-          _.push(N[F]);
+          _.push(P[F]);
           continue;
         }
         if (!R.length) {
-          _.push(N[F]);
+          _.push(P[F]);
           continue;
         }
         if (!(B === "5" || B === "6" || B === "7")) {
           if (B === "1" || B === "2" || B === "3") {
-            R[R.length - 3] = v(k, R[R.length - 3]), _.push(R.join(" ")), (B === "2" || B === "3") && s >= 2 && F + 1 < N.length && N[F + 1].trim().split(/\s+/).length === 4 && _.push(N[++F]);
+            R[R.length - 3] = v(k, R[R.length - 3]), _.push(R.join(" ")), (B === "2" || B === "3") && s >= 2 && F + 1 < P.length && P[F + 1].trim().split(/\s+/).length === 4 && _.push(P[++F]);
             continue;
           }
           if (B === "4") {
@@ -890,28 +890,28 @@ function pa(e) {
     }
     if (I.kind === "Fa") {
       let F = 0;
-      for (; F < N.length && !N[F].trim(); ) _.push(N[F++]);
-      const R = N[F++].trim().split(/\s+/);
-      for (R.length !== 4 && u("has a face without its surface"), R[3] = v(k, R[3]), _.push(R.join(" ")); F < N.length; F++) /^\s*2\s+\d+\s*$/.test(N[F]) || _.push(N[F]);
+      for (; F < P.length && !P[F].trim(); ) _.push(P[F++]);
+      const R = P[F++].trim().split(/\s+/);
+      for (R.length !== 4 && u("has a face without its surface"), R[3] = v(k, R[3]), _.push(R.join(" ")); F < P.length; F++) /^\s*2\s+\d+\s*$/.test(P[F]) || _.push(P[F]);
       return _;
     }
-    return N;
+    return P;
   }
   const S = [], w = c.map(() => []);
   let T = 0;
   const E = (I, k) => {
-    const _ = w[I].find((B) => M(B.place, k));
+    const _ = w[I].find((B) => x(B.place, k));
     if (_) return _.index;
     ++T > ua && u(`uses its shapes at more than ${ua} places`);
-    const N = c[I], F = N.uses.map((B) => (b(B.shape) >= I && u(`lists shape ${B.shape} after its parent`), { orientation: B.orientation, shape: E(b(B.shape), js(k, r[B.location])), location: 0 })), R = fa(k, g) ? N.data : A(N, k);
-    return S.push({ shape: N, data: R, uses: F }), w[I].push({ place: k, index: S.length - 1 }), S.length - 1;
-  }, P = E(b(m), r[p]), C = S.length, D = (I) => C - I, O = t.slice(0, n);
+    const P = c[I], F = P.uses.map((B) => (b(B.shape) >= I && u(`lists shape ${B.shape} after its parent`), { orientation: B.orientation, shape: E(b(B.shape), js(k, r[B.location])), location: 0 })), R = fa(k, g) ? P.data : A(P, k);
+    return S.push({ shape: P, data: R, uses: F }), w[I].push({ place: k, index: S.length - 1 }), S.length - 1;
+  }, N = E(b(m), r[p]), C = S.length, D = (I) => C - I, O = t.slice(0, n);
   O.push(`Locations ${r.length - 1 + y.length}`, ...t.slice(n + 1, i));
   for (const I of y) O.push("1", ...[0, 1, 2].map((k) => [0, 1, 2, 3].map((_) => da(I[k * 4 + _])).join(" ")));
   O.push(...t.slice(i, o), `TShapes ${C}`);
   for (const { shape: I, data: k, uses: _ } of S)
-    O.push(I.kind, ...k, I.flags, `${_.map((N) => `${N.orientation}${D(N.shape)} 0`).join(" ")}${_.length ? " " : ""}*`);
-  return O.push("", `${d[1]}${D(P)} 0`, ""), O.join(`
+    O.push(I.kind, ...k, I.flags, `${_.map((P) => `${P.orientation}${D(P.shape)} 0`).join(" ")}${_.length ? " " : ""}*`);
+  return O.push("", `${d[1]}${D(N)} 0`, ""), O.join(`
 `);
 }
 function qu(e) {
@@ -952,10 +952,10 @@ function Zu(e, t) {
     [l - d, i - u - p, a + f, h + c],
     [h - c, a + f, -i + u - p, l + d],
     [a - f, h + c, l + d, -i - u + p]
-  ]), b = Math.hypot(...m), [g, M, y, x] = m.map((S) => S / b), v = [
-    [1 - 2 * (y * y + x * x), 2 * (M * y - g * x), 2 * (M * x + g * y)],
-    [2 * (M * y + g * x), 1 - 2 * (M * M + x * x), 2 * (y * x - g * M)],
-    [2 * (M * x - g * y), 2 * (y * x + g * M), 1 - 2 * (M * M + y * y)]
+  ]), b = Math.hypot(...m), [g, x, y, M] = m.map((S) => S / b), v = [
+    [1 - 2 * (y * y + M * M), 2 * (x * y - g * M), 2 * (x * M + g * y)],
+    [2 * (x * y + g * M), 1 - 2 * (x * x + M * M), 2 * (y * M - g * x)],
+    [2 * (x * M - g * y), 2 * (y * M + g * x), 1 - 2 * (x * x + y * y)]
   ], A = Hc(v, o);
   return { rotation: v, translation: [s[0] - A[0], s[1] - A[1], s[2] - A[2]] };
 }
@@ -1008,7 +1008,7 @@ var U = (e) => {
 function ve(e, ...t) {
   for (const n of t) (typeof n != "number" || !Number.isFinite(n)) && U(`${e} must be finite numbers (got ${String(n)}).`);
 }
-function Fe(e, ...t) {
+function _e(e, ...t) {
   ve(e, ...t);
   for (const n of t) n > 0 || U(`${e} must be positive (got ${n}).`);
 }
@@ -1189,12 +1189,12 @@ function ih(e, t = "authored") {
   for (let b = n - 1; b > 0; b--) {
     const g = [...r[b]];
     if (g.length > a) return;
-    for (const M of g) {
-      const y = ya(M.p, i[b], i[b - 1]);
+    for (const x of g) {
+      const y = ya(x.p, i[b], i[b - 1]);
       if (Kt(y, i[b - 1].pos) <= Yo) continue;
-      const x = xa(r[b - 1], i[b - 1].pos, y, (v) => f.has(v.id), s);
-      if (!x) return;
-      c.set(M.id, x.id), f.add(x.id);
+      const M = xa(r[b - 1], i[b - 1].pos, y, (v) => f.has(v.id), s);
+      if (!M) return;
+      c.set(x.id, M.id), f.add(M.id);
     }
   }
   const u = /* @__PURE__ */ new Map();
@@ -1203,36 +1203,36 @@ function ih(e, t = "authored") {
   for (const b of r[0]) {
     const g = [b.id];
     h.set(b.id, b.id);
-    let M = b.id;
-    for (; g.length < n && u.has(M) && (M = u.get(M), M !== b.id); )
-      g.push(M), h.set(M, b.id);
+    let x = b.id;
+    for (; g.length < n && u.has(x) && (x = u.get(x), x !== b.id); )
+      g.push(x), h.set(x, b.id);
     l.set(b.id, g);
   }
   const d = r[0].length;
   for (let b = 0; b < n - 1; b++) {
     const g = [...r[b]];
     if (g.length > a || g.length > d) return;
-    for (const M of g) {
-      const y = h.get(M.id);
+    for (const x of g) {
+      const y = h.get(x.id);
       if (y === void 0) return;
-      const x = l.get(y), v = new Set(r[b + 1].map((w) => w.id));
-      if (x.some((w) => v.has(w))) continue;
-      const A = ya(M.p, i[b], i[b + 1]);
+      const M = l.get(y), v = new Set(r[b + 1].map((w) => w.id));
+      if (M.some((w) => v.has(w))) continue;
+      const A = ya(x.p, i[b], i[b + 1]);
       if (Kt(A, i[b + 1].pos) <= Yo) continue;
       const S = xa(r[b + 1], i[b + 1].pos, A, (w) => h.has(w.id), s);
       if (!S) return;
-      x.push(S.id), h.set(S.id, y);
+      M.push(S.id), h.set(S.id, y);
     }
   }
   const p = r[0], m = [p.map((b) => b.p)];
   for (let b = 1; b < n; b++) {
     const g = r[b];
     if (g.length !== p.length) return;
-    const M = l.get(p[0].id)?.[b], y = l.get(p[1].id)?.[b], x = g.findIndex((w) => w.id === M), v = g.findIndex((w) => w.id === y);
-    if (x < 0 || v < 0) return;
-    const A = g.length, S = (x + 1) % A === v ? 1 : (v + 1) % A === x ? -1 : 0;
+    const x = l.get(p[0].id)?.[b], y = l.get(p[1].id)?.[b], M = g.findIndex((w) => w.id === x), v = g.findIndex((w) => w.id === y);
+    if (M < 0 || v < 0) return;
+    const A = g.length, S = (M + 1) % A === v ? 1 : (v + 1) % A === M ? -1 : 0;
     if (!S) return;
-    m.push(Array.from({ length: A }, (w, T) => g[((x + S * T) % A + A) % A].p));
+    m.push(Array.from({ length: A }, (w, T) => g[((M + S * T) % A + A) % A].p));
   }
   return m;
 }
@@ -1251,14 +1251,14 @@ function Zc(e, t = e.map(Yc)) {
     const l = it(r, f);
     let h = 1 / 0, d = 0, p = !0;
     const m = (g) => {
-      let M = 0;
-      for (let y = 0; y < c; y++) M += Kt(s[y], $t(a[g(y)], l));
-      return M;
+      let x = 0;
+      for (let y = 0; y < c; y++) x += Kt(s[y], $t(a[g(y)], l));
+      return x;
     };
     for (let g = 0; g < c; g++) {
-      const M = m((x) => (g + x) % c);
-      M < h && (h = M, d = g, p = !0);
-      const y = m((x) => ((g - x) % c + c) % c);
+      const x = m((M) => (g + M) % c);
+      x < h && (h = x, d = g, p = !0);
+      const y = m((M) => ((g - M) % c + c) % c);
       y < h && (h = y, d = g, p = !1);
     }
     const b = { start: d, forward: p };
@@ -1345,8 +1345,8 @@ function uh(e) {
     for (; h < o && n[h + 1] <= l; ) h++;
     for (let p = 0; p <= t; p++) for (let m = 0; m < 4; m++) f[p][m] = r[p + h - t][m];
     for (let p = 1; p <= t; p++) for (let m = t; m >= p; m--) {
-      const b = n[m + h - t], g = n[m + 1 + h - p] - b, M = g > 0 ? (l - b) / g : 0;
-      for (let y = 0; y < 4; y++) f[m][y] = (1 - M) * f[m - 1][y] + M * f[m][y];
+      const b = n[m + h - t], g = n[m + 1 + h - p] - b, x = g > 0 ? (l - b) / g : 0;
+      for (let y = 0; y < 4; y++) f[m][y] = (1 - x) * f[m - 1][y] + x * f[m][y];
     }
     const d = f[t];
     return [d[0] / d[3], d[1] / d[3], d[2] / d[3]];
@@ -1457,58 +1457,58 @@ function wh(e, t) {
   for (let g = 1; g < n; g++) e[g][0] < e[o][0] && (o = g);
   let s = -1, r = -1;
   for (let g = 0; g < n; g++) {
-    const M = Math.hypot(...In(e[g], e[o]));
-    M > r && (r = M, s = g);
+    const x = Math.hypot(...In(e[g], e[o]));
+    x > r && (r = x, s = g);
   }
   let i = -1;
   r = -1;
   const a = In(e[s], e[o]);
   for (let g = 0; g < n; g++) {
-    const M = Math.hypot(...Hs(a, In(e[g], e[o])));
-    M > r && (r = M, i = g);
+    const x = Math.hypot(...Hs(a, In(e[g], e[o])));
+    x > r && (r = x, i = g);
   }
   if (!(r > t * Math.hypot(...a))) throw new L("invalid-input", "The hull is flat (all points collinear).");
   const c = $a(e, o, s, i);
   let f = -1;
   r = -1;
   for (let g = 0; g < n; g++) {
-    const M = Math.abs(Tt(c.n, e[g]) - c.d);
-    M > r && (r = M, f = g);
+    const x = Math.abs(Tt(c.n, e[g]) - c.d);
+    x > r && (r = x, f = g);
   }
   if (!(r > t)) throw new L("invalid-input", "The hull is flat (all points coplanar).");
-  const u = [], l = /* @__PURE__ */ new Map(), h = (g, M, y) => {
-    const x = $a(e, g, M, y), v = u.length;
-    return u.push(x), l.set(g * n + M, v), l.set(M * n + y, v), l.set(y * n + g, v), v;
+  const u = [], l = /* @__PURE__ */ new Map(), h = (g, x, y) => {
+    const M = $a(e, g, x, y), v = u.length;
+    return u.push(M), l.set(g * n + x, v), l.set(x * n + y, v), l.set(y * n + g, v), v;
   }, d = (g) => {
-    const M = u[g];
-    M.alive = !1;
-    const [y, x, v] = M.v;
-    for (const A of [y * n + x, x * n + v, v * n + y]) l.get(A) === g && l.delete(A);
+    const x = u[g];
+    x.alive = !1;
+    const [y, M, v] = x.v;
+    for (const A of [y * n + M, M * n + v, v * n + y]) l.get(A) === g && l.delete(A);
   };
   Tt(c.n, e[f]) - c.d > 0 ? (h(o, i, s), h(o, s, f), h(s, i, f), h(i, o, f)) : (h(o, s, i), h(o, f, s), h(s, f, i), h(i, f, o));
-  const p = /* @__PURE__ */ new Set([o, s, i, f]), m = e.reduce((g, M) => [g[0] + M[0] / n, g[1] + M[1] / n, g[2] + M[2] / n], [0, 0, 0]), b = [...e.keys()].filter((g) => !p.has(g)).sort((g, M) => Math.hypot(...In(e[M], m)) - Math.hypot(...In(e[g], m)));
+  const p = /* @__PURE__ */ new Set([o, s, i, f]), m = e.reduce((g, x) => [g[0] + x[0] / n, g[1] + x[1] / n, g[2] + x[2] / n], [0, 0, 0]), b = [...e.keys()].filter((g) => !p.has(g)).sort((g, x) => Math.hypot(...In(e[x], m)) - Math.hypot(...In(e[g], m)));
   for (const g of b) {
-    const M = e[g];
-    let y = -1, x = t;
+    const x = e[g];
+    let y = -1, M = t;
     for (let w = 0; w < u.length; w++) {
       const T = u[w];
       if (!T.alive) continue;
-      const E = Tt(T.n, M) - T.d;
-      E > x && (x = E, y = w);
+      const E = Tt(T.n, x) - T.d;
+      E > M && (M = E, y = w);
     }
     if (y < 0) continue;
     const v = /* @__PURE__ */ new Set([y]), A = [y];
     for (; A.length; ) {
-      const w = A.pop(), [T, E, P] = u[w].v;
-      for (const [C, D] of [[T, E], [E, P], [P, T]]) {
+      const w = A.pop(), [T, E, N] = u[w].v;
+      for (const [C, D] of [[T, E], [E, N], [N, T]]) {
         const O = l.get(D * n + C);
-        O === void 0 || v.has(O) || Tt(u[O].n, M) - u[O].d > t && (v.add(O), A.push(O));
+        O === void 0 || v.has(O) || Tt(u[O].n, x) - u[O].d > t && (v.add(O), A.push(O));
       }
     }
     const S = [];
     for (const w of v) {
-      const [T, E, P] = u[w].v;
-      for (const [C, D] of [[T, E], [E, P], [P, T]]) {
+      const [T, E, N] = u[w].v;
+      for (const [C, D] of [[T, E], [E, N], [N, T]]) {
         const O = l.get(D * n + C);
         (O === void 0 || !v.has(O)) && S.push([C, D]);
       }
@@ -1529,21 +1529,21 @@ function xh(e, t, n) {
     if (r[h] >= 0) continue;
     const { n: d, d: p } = t[h], m = i.length, b = [h];
     r[h] = m;
-    for (let M = 0; M < b.length; M++) {
-      const [y, x, v] = t[b[M]].v;
-      for (const [A, S] of [[y, x], [x, v], [v, y]]) {
+    for (let x = 0; x < b.length; x++) {
+      const [y, M, v] = t[b[x]].v;
+      for (const [A, S] of [[y, M], [M, v], [v, y]]) {
         const w = s.get(S * o + A);
         if (w === void 0 || r[w] >= 0) continue;
         const T = t[w];
         Tt(T.n, d) < 1 - 1e-6 || T.v.some((E) => Math.abs(Tt(d, e[E]) - p) > n) || (r[w] = m, b.push(w));
       }
     }
-    const g = b.length > 1 ? Mh(b.map((M) => t[M].v), o) : t[h].v.slice();
+    const g = b.length > 1 ? Mh(b.map((x) => t[x].v), o) : t[h].v.slice();
     if (g) i.push(g);
     else {
       r[h] = m, i.push(t[h].v.slice());
-      for (const M of b.slice(1))
-        r[M] = i.length, i.push(t[M].v.slice());
+      for (const x of b.slice(1))
+        r[x] = i.length, i.push(t[x].v.slice());
     }
   }
   const c = /* @__PURE__ */ new Map();
@@ -1600,16 +1600,16 @@ function $h(e, t) {
 }
 function Eh(e, t, n) {
   const o = Math.abs(n[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0], s = Hs(n, o), r = Math.hypot(...s), i = [s[0] / r, s[1] / r, s[2] / r], a = Hs(n, i), c = new Map(t.map((p) => [p, [Tt(e[p], i), Tt(e[p], a)]])), f = (p, m, b) => {
-    const [g, M] = c.get(p), [y, x] = c.get(m), [v, A] = c.get(b);
-    return (y - g) * (A - M) - (x - M) * (v - g);
+    const [g, x] = c.get(p), [y, M] = c.get(m), [v, A] = c.get(b);
+    return (y - g) * (A - x) - (M - x) * (v - g);
   }, u = (p, m, b, g) => f(m, b, p) >= 0 && f(b, g, p) >= 0 && f(g, m, p) >= 0, l = [...t], h = [];
   let d = 0;
   for (; l.length > 3 && d++ < 10 * t.length * t.length; ) {
     let p = !1;
     for (let m = 0; m < l.length; m++) {
-      const b = l[(m + l.length - 1) % l.length], g = l[m], M = l[(m + 1) % l.length];
-      if (!(f(b, g, M) <= 0) && !l.some((y) => y !== b && y !== g && y !== M && u(y, b, g, M))) {
-        h.push([b, g, M]), l.splice(m, 1), p = !0;
+      const b = l[(m + l.length - 1) % l.length], g = l[m], x = l[(m + 1) % l.length];
+      if (!(f(b, g, x) <= 0) && !l.some((y) => y !== b && y !== g && y !== x && u(y, b, g, x))) {
+        h.push([b, g, x]), l.splice(m, 1), p = !0;
         break;
       }
     }
@@ -1648,7 +1648,7 @@ function Th(e) {
     for (let d = 0; d <= t; d++) for (let p = 0; p < 4; p++) c[d][p] = r[d + l - t][p];
     for (let d = 1; d <= t; d++) for (let p = t; p >= d; p--) {
       const m = n[p + l - t], b = n[p + 1 + l - d] - m, g = b > 0 ? (u - m) / b : 0;
-      for (let M = 0; M < 4; M++) c[p][M] = (1 - g) * c[p - 1][M] + g * c[p][M];
+      for (let x = 0; x < 4; x++) c[p][x] = (1 - g) * c[p - 1][x] + g * c[p][x];
     }
     const h = c[t];
     return [h[0] / h[3], h[1] / h[3], h[2] / h[3]];
@@ -1711,7 +1711,7 @@ function Br(e, t, n, o) {
 }
 function ol(e, t, n) {
   const o = n.points.map((c) => Ut("NURBS point", c));
-  Br("A NURBS curve", n.knots, o.length, n.degree), n.weights && (n.weights.length !== o.length && U("A NURBS curve needs one weight per control point."), Fe("NURBS weights", ...n.weights));
+  Br("A NURBS curve", n.knots, o.length, n.degree), n.weights && (n.weights.length !== o.length && U("A NURBS curve needs one weight per control point."), _e("NURBS weights", ...n.weights));
   const s = e.Edge.fromNurbs({ degree: n.degree, knots: [...n.knots], points: o.map(Te), weights: n.weights ? [...n.weights] : null }), r = s.pointAt(0), i = s.pointAt(1), a = o.at(-1);
   return Math.hypot(r.x - t[0], r.y - t[1], r.z - t[2]) > Ta && U("A NURBS curve must start where the path before it ends."), Math.hypot(i.x - a[0], i.y - a[1], i.z - a[2]) > Ta && U("A NURBS curve must end at its last control point (repeat the end knots degree + 1 times)."), s;
 }
@@ -1757,10 +1757,10 @@ function _h(e) {
   if (e === void 0) return null;
   if (!Array.isArray(e) || e.length < 2) return U("The sweep scale must be [start, end] or [fraction, scale] pairs.");
   if (!Array.isArray(e[0]))
-    return e.length !== 2 && U("The sweep scale must be [start, end] or [fraction, scale] pairs."), Fe("Sweep scale", ...e), [...e];
+    return e.length !== 2 && U("The sweep scale must be [start, end] or [fraction, scale] pairs."), _e("Sweep scale", ...e), [...e];
   const t = e;
   for (const [n, o] of t)
-    ve("Sweep scale fraction", n), (n < 0 || n > 1) && U("Sweep scale fractions run from 0 to 1."), Fe("Sweep scale", o);
+    ve("Sweep scale fraction", n), (n < 0 || n > 1) && U("Sweep scale fractions run from 0 to 1."), _e("Sweep scale", o);
   return t.some(([n], o) => o > 0 && n <= t[o - 1][0]) && U("Sweep scale fractions must increase."), t.map(([n, o]) => [n, o]);
 }
 function Ch(e) {
@@ -1871,13 +1871,13 @@ function Bh(e) {
       });
     },
     circle(t) {
-      return Fe("Circle radius", t), K("Circle", () => mt(e.Circle(t)));
+      return _e("Circle radius", t), K("Circle", () => mt(e.Circle(t)));
     },
     rectangle(t, n, o) {
-      return Fe("Rectangle size", t, n), K("Rectangle", () => mt(o ? e.Rectangle(t, n) : e.Rectangle(t, n, { align: "min" })));
+      return _e("Rectangle size", t, n), K("Rectangle", () => mt(o ? e.Rectangle(t, n) : e.Rectangle(t, n, { align: "min" })));
     },
     roundedRectangle(t, n, o) {
-      return Fe("Rounded rectangle size and radius", t, n, o), o >= Math.min(t, n) / 2 && U("The corner radius must be below half the short side."), K("RoundedRectangle", () => mt(e.RoundedRectangle(t, n, o)));
+      return _e("Rounded rectangle size and radius", t, n, o), o >= Math.min(t, n) / 2 && U("The corner radius must be below half the short side."), K("RoundedRectangle", () => mt(e.RoundedRectangle(t, n, o)));
     },
     path(t, n) {
       return (!Array.isArray(n) || !n.length) && U("A path profile needs at least one segment."), ve("Path start", ...Array.isArray(t) ? t : [NaN]), K("path", () => {
@@ -1888,7 +1888,7 @@ function Bh(e) {
       });
     },
     text(t, n) {
-      (typeof t != "string" || !t.length) && U("Text must be a non-empty string."), Fe("Text size", n);
+      (typeof t != "string" || !t.length) && U("Text must be a non-empty string."), _e("Text size", n);
       try {
         return mt(e.Text(t, n));
       } catch (o) {
@@ -1972,13 +1972,13 @@ function ka(e, t, n, o, s) {
     if (gt(Me(b.center()), m) < 1e-3) continue;
     const g = [...b.edges()];
     if (!g.some((v) => Is(v) === r)) continue;
-    let y = null, x = 1 / 0;
+    let y = null, M = 1 / 0;
     for (const v of g) {
       if (Is(v) === r) continue;
       const A = Me(v.pointAt(0.5)), S = Me(v.pointAt(0)), w = Me(v.pointAt(1)), T = Math.min(gt(S, h) + gt(w, d), gt(S, d) + gt(w, h)), E = gt(A, p) + T * 0.5;
-      E < x && (x = E, y = v);
+      E < M && (M = E, y = v);
     }
-    if (y && x < Math.max(0.5, s * 0.5))
+    if (y && M < Math.max(0.5, s * 0.5))
       return { wall: b, offsetEdge: y };
   }
   return null;
@@ -2002,27 +2002,27 @@ function yr(e, t, n, o = !1) {
     return e.thicken(t, n, { both: !1 });
   const r = Math.sign(n), i = Math.abs(n), a = s.map((g) => e.thicken(g.toShell(), n, { both: !1 })), c = /* @__PURE__ */ new Map();
   for (let g = 0; g < s.length; g++)
-    for (const M of s[g].edges()) {
-      const y = Is(M);
-      let x = c.get(y);
-      x || (x = { edge: M, faceIndices: [] }, c.set(y, x)), x.faceIndices.includes(g) || x.faceIndices.push(g);
+    for (const x of s[g].edges()) {
+      const y = Is(x);
+      let M = c.get(y);
+      M || (M = { edge: x, faceIndices: [] }, c.set(y, M)), M.faceIndices.includes(g) || M.faceIndices.push(g);
     }
   const f = s.map((g) => Me(g.center())), u = [];
   let l = !1;
-  for (const { edge: g, faceIndices: M } of c.values()) {
-    if (M.length !== 2) continue;
-    const [y, x] = M, v = Me(g.pointAt(0.5)), A = lt(Me(s[y].normalAt(v))).map((Q) => Q * r), S = lt(Me(s[x].normalAt(v))).map((Q) => Q * r);
+  for (const { edge: g, faceIndices: x } of c.values()) {
+    if (x.length !== 2) continue;
+    const [y, M] = x, v = Me(g.pointAt(0.5)), A = lt(Me(s[y].normalAt(v))).map((Q) => Q * r), S = lt(Me(s[M].normalAt(v))).map((Q) => Q * r);
     if (on(A, S) > 1 - 1e-6) continue;
     const w = lt(nn(Me(g.pointAt(0.55)), Me(g.pointAt(0.45))));
     let T = lt(As(S, w));
-    if (on(T, nn(f[x], v)) < 0 && (T = [-T[0], -T[1], -T[2]]), on(A, T) >= -1e-4) {
+    if (on(T, nn(f[M], v)) < 0 && (T = [-T[0], -T[1], -T[2]]), on(A, T) >= -1e-4) {
       l = !0;
       continue;
     }
-    const E = ka(a[y], s[y], g, r, i), P = ka(a[x], s[x], g, r, i);
-    if (!E || !P)
+    const E = ka(a[y], s[y], g, r, i), N = ka(a[M], s[M], g, r, i);
+    if (!E || !N)
       throw new Error("Could not locate crease side wall on thickened face.");
-    const C = Me(g.pointAt(0)), D = Me(g.pointAt(1)), O = At(C, nn(D, C), 0.5), I = gt(v, O) < 1e-5 * Math.max(1, gt(C, D)), k = I ? 2 : 9, _ = At(C, lt(Me(s[y].normalAt(C))), r * i), N = At(C, lt(Me(s[x].normalAt(C))), r * i), F = gt(Me(E.offsetEdge.pointAt(1)), _) < gt(Me(E.offsetEdge.pointAt(0)), _), R = gt(Me(P.offsetEdge.pointAt(1)), N) < gt(Me(P.offsetEdge.pointAt(0)), N), B = Na(E.offsetEdge, _, k), X = Na(P.offsetEdge, N, k), j = [];
+    const C = Me(g.pointAt(0)), D = Me(g.pointAt(1)), O = At(C, nn(D, C), 0.5), I = gt(v, O) < 1e-5 * Math.max(1, gt(C, D)), k = I ? 2 : 9, _ = At(C, lt(Me(s[y].normalAt(C))), r * i), P = At(C, lt(Me(s[M].normalAt(C))), r * i), F = gt(Me(E.offsetEdge.pointAt(1)), _) < gt(Me(E.offsetEdge.pointAt(0)), _), R = gt(Me(N.offsetEdge.pointAt(1)), P) < gt(Me(N.offsetEdge.pointAt(0)), P), B = Na(E.offsetEdge, _, k), X = Na(N.offsetEdge, P, k), j = [];
     for (let Q = 0; Q < k; Q++) {
       const be = Q / (k - 1), fe = Me(g.pointAt(be)), z = lt(nn(B[Q], fe)), G = lt(nn(X[Q], fe));
       j.push(Uh(fe, z, G, i));
@@ -2031,11 +2031,11 @@ function yr(e, t, n, o = !1) {
     u.push({
       edge: g,
       fa: y,
-      fb: x,
+      fb: M,
       wallA: E.wall,
-      wallB: P.wall,
+      wallB: N.wall,
       offsetEdgeA: E.offsetEdge,
-      offsetEdgeB: P.offsetEdge,
+      offsetEdgeB: N.offsetEdge,
       revA: F,
       revB: R,
       mitreEdge: J,
@@ -2052,34 +2052,34 @@ function yr(e, t, n, o = !1) {
   }
   const h = /* @__PURE__ */ new Map();
   for (const g of u)
-    for (const [M, y] of [[g.p0, 0], [g.p1, 1]]) {
-      const x = go(M);
-      let v = h.get(x);
-      v || (v = { pos: M, creases: [] }, h.set(x, v)), v.creases.push({ crease: g, end: y });
+    for (const [x, y] of [[g.p0, 0], [g.p1, 1]]) {
+      const M = go(x);
+      let v = h.get(M);
+      v || (v = { pos: x, creases: [] }, h.set(M, v)), v.creases.push({ crease: g, end: y });
     }
-  const d = (g, M) => {
+  const d = (g, x) => {
     if (g.creases.length < 2) return null;
-    const y = g.pos, x = /* @__PURE__ */ new Set(), v = [], A = /* @__PURE__ */ new Set(), S = (_, N) => {
+    const y = g.pos, M = /* @__PURE__ */ new Set(), v = [], A = /* @__PURE__ */ new Set(), S = (_, P) => {
       const F = go(_);
-      A.has(F) || (A.add(F), v.push({ pt: _, isMitre: N }));
+      A.has(F) || (A.add(F), v.push({ pt: _, isMitre: P }));
     };
-    for (const { crease: _, end: N } of g.creases)
-      x.add(_.fa), x.add(_.fb), S(N === 0 ? _.pa0 : _.pa1, !1), S(N === 0 ? _.pb0 : _.pb1, !1), S(N === 0 ? _.m0 : _.m1, !0);
+    for (const { crease: _, end: P } of g.creases)
+      M.add(_.fa), M.add(_.fb), S(P === 0 ? _.pa0 : _.pa1, !1), S(P === 0 ? _.pb0 : _.pb1, !1), S(P === 0 ? _.m0 : _.m1, !0);
     if (v.length < 3) return null;
-    const w = [...x].map((_) => lt(Me(s[_].normalAt(y))).map((N) => N * r)), T = lt(w.reduce((_, N) => At(_, N), [0, 0, 0])), E = jh(y, w, i), P = Math.abs(T[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0], C = lt(As(T, P)), D = As(T, C);
-    v.sort((_, N) => {
-      const F = nn(_.pt, y), R = nn(N.pt, y);
+    const w = [...M].map((_) => lt(Me(s[_].normalAt(y))).map((P) => P * r)), T = lt(w.reduce((_, P) => At(_, P), [0, 0, 0])), E = jh(y, w, i), N = Math.abs(T[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0], C = lt(As(T, N)), D = As(T, C);
+    v.sort((_, P) => {
+      const F = nn(_.pt, y), R = nn(P.pt, y);
       return Math.atan2(on(F, D), on(F, C)) - Math.atan2(on(R, D), on(R, C));
     });
     const O = [], I = [];
     for (let _ = 0; _ < v.length; _++) {
-      const N = v[_].pt, F = v[(_ + 1) % v.length].pt, R = ro(e, E, N, F);
-      if (R && O.push(R), M) {
-        const B = ro(e, y, N, F);
+      const P = v[_].pt, F = v[(_ + 1) % v.length].pt, R = ro(e, E, P, F);
+      if (R && O.push(R), x) {
+        const B = ro(e, y, P, F);
         B && I.push(B);
       }
     }
-    if (!M) return O;
+    if (!x) return O;
     const [k] = e.stitch(...O, ...I, { report: !0 });
     return k instanceof e.Part ? k : null;
   };
@@ -2087,10 +2087,10 @@ function yr(e, t, n, o = !1) {
     const g = [];
     for (const v of u)
       g.push(v.wallA, v.wallB);
-    const M = (v) => g.some((A) => A.equals(v)), y = [];
+    const x = (v) => g.some((A) => A.equals(v)), y = [];
     for (const v of a)
       for (const A of v.faces())
-        M(A) || y.push(A.toShell());
+        x(A) || y.push(A.toShell());
     for (const v of u) {
       y.push(e.ruled(v.offsetEdgeA, v.revA ? v.mitreEdgeRev : v.mitreEdge)), y.push(e.ruled(v.revB ? v.mitreEdgeRev : v.mitreEdge, v.offsetEdgeB));
       for (const [A, S, w, T] of [
@@ -2099,8 +2099,8 @@ function yr(e, t, n, o = !1) {
       ]) {
         const E = h.get(go(A));
         if (!E || E.creases.length < 2) {
-          const P = ro(e, A, S, T), C = ro(e, A, T, w);
-          P && y.push(P), C && y.push(C);
+          const N = ro(e, A, S, T), C = ro(e, A, T, w);
+          N && y.push(N), C && y.push(C);
         }
       }
     }
@@ -2108,38 +2108,38 @@ function yr(e, t, n, o = !1) {
       const A = d(v, !1);
       A && y.push(...A);
     }
-    const [x] = e.stitch(...y, { tolerance: 1e-3, report: !0 });
-    if (x instanceof e.Part) return x;
+    const [M] = e.stitch(...y, { tolerance: 1e-3, report: !0 });
+    if (M instanceof e.Part) return M;
   }
   const p = [...a];
   for (const g of u) {
-    const M = [
+    const x = [
       g.wallA.toShell(),
       g.wallB.toShell(),
       e.ruled(g.offsetEdgeA, g.revA ? g.mitreEdgeRev : g.mitreEdge),
       e.ruled(g.revB ? g.mitreEdgeRev : g.mitreEdge, g.offsetEdgeB)
     ];
-    for (const [x, v, A, S] of [
+    for (const [M, v, A, S] of [
       [g.p0, g.pa0, g.pb0, g.m0],
       [g.p1, g.pa1, g.pb1, g.m1]
     ]) {
-      const w = ro(e, x, v, S), T = ro(e, x, S, A);
-      w && M.push(w), T && M.push(T);
+      const w = ro(e, M, v, S), T = ro(e, M, S, A);
+      w && x.push(w), T && x.push(T);
     }
-    const [y] = e.stitch(...M, { tolerance: 1e-3, report: !0 });
+    const [y] = e.stitch(...x, { tolerance: 1e-3, report: !0 });
     y instanceof e.Part && p.push(y);
   }
   for (const g of h.values()) {
-    const M = d(g, !0);
-    M && p.push(M);
+    const x = d(g, !0);
+    x && p.push(x);
   }
   let m = p[0];
   const b = p.slice(1);
   for (; b.length; ) {
     let g = !1;
-    for (let M = 0; M < b.length; M++)
+    for (let x = 0; x < b.length; x++)
       try {
-        m = e.fuse(m, b[M]), b.splice(M, 1), g = !0;
+        m = e.fuse(m, b[x]), b.splice(x, 1), g = !0;
         break;
       } catch {
       }
@@ -2210,20 +2210,20 @@ function Kh(e) {
   const s = e.weights ?? null;
   if (s) {
     (s.length !== t.length || s.some((r) => r.length !== t[0].length)) && U("A NURBS surface needs one weight per control point, in the same rows.");
-    for (const r of s) Fe("NURBS weights", ...r);
+    for (const r of s) _e("NURBS weights", ...r);
   }
   return { degrees: [n, o], knots: [[...e.knots[0]], [...e.knots[1]]], points: t, weights: s?.map((r) => [...r]) ?? null };
 }
 function Wh({ sm: e, sheet: t, solid: n }) {
   return {
-    stitch: (o, s = {}) => ((!Array.isArray(o) || !o.length) && U("Stitching needs at least one sheet."), s.tolerance !== void 0 && Fe("Stitch tolerance", s.tolerance), K("stitch", () => {
+    stitch: (o, s = {}) => ((!Array.isArray(o) || !o.length) && U("Stitching needs at least one sheet."), s.tolerance !== void 0 && _e("Stitch tolerance", s.tolerance), K("stitch", () => {
       const [r, i] = e.stitch(...o.map(ft), { tolerance: s.tolerance ?? null, report: !0 }), a = { sewnEdges: i.sewnEdges, openEdges: i.openEdges, maxGap: i.maxGap, turnedFaces: i.turnedFaces, tolerance: i.tolerance };
       return r instanceof e.Part ? { kind: "solid", solid: Jt(r), report: a } : { kind: "sheet", sheet: t("stitch", r), report: a };
     })),
     fillet: (o, s, r, i = {}) => {
-      Fe("Surface fillet radius", r);
+      _e("Surface fillet radius", r);
       const { radius2: a, shape: c = "round", sides: f = [1, 1], trim: u = !1 } = i;
-      return c !== "round" && c !== "chamfer" && U("A surface fillet's shape must be 'round' or 'chamfer'."), a !== void 0 && (Fe("Surface fillet radius2", a), c !== "chamfer" && U("Only a chamfer takes a second distance.")), (!Array.isArray(f) || f.length !== 2 || f.some((l) => l !== 1 && l !== -1)) && U("The sides of a surface fillet are 1 or -1, one per face."), K("surfaceFillet", () => t("surfaceFillet", e.surfaceFillet(ft(o), ft(s), r, { radius2: a ?? null, shape: c, sides: [f[0], f[1]], trim: u })));
+      return c !== "round" && c !== "chamfer" && U("A surface fillet's shape must be 'round' or 'chamfer'."), a !== void 0 && (_e("Surface fillet radius2", a), c !== "chamfer" && U("Only a chamfer takes a second distance.")), (!Array.isArray(f) || f.length !== 2 || f.some((l) => l !== 1 && l !== -1)) && U("The sides of a surface fillet are 1 or -1, one per face."), K("surfaceFillet", () => t("surfaceFillet", e.surfaceFillet(ft(o), ft(s), r, { radius2: a ?? null, shape: c, sides: [f[0], f[1]], trim: u })));
     },
     thicken: (o, s, r = {}) => {
       ve("Sheet thickness", s), s === 0 && U("The sheet thickness must not be 0.");
@@ -2313,11 +2313,11 @@ function il(e) {
     const n = e;
     (!n.length || n.some((o) => !Array.isArray(o) || o.length !== 2)) && U("A K-factor table holds [radius / thickness, k] pairs.");
     for (const [o, s] of n)
-      Fe("K-factor table ratios", o), Uo(s);
+      _e("K-factor table ratios", o), Uo(s);
     return n.map(([o, s]) => [o, s]);
   }
   const t = e?.byRadius;
-  return !t || typeof t != "object" ? U("The K-factor must be a number, 'din6935', [radius / thickness, k] pairs or { byRadius }.") : new Map(Object.entries(t).map(([n, o]) => (Fe("K-factor radii", Number(n)), [Number(n), Uo(o)])));
+  return !t || typeof t != "object" ? U("The K-factor must be a number, 'din6935', [radius / thickness, k] pairs or { byRadius }.") : new Map(Object.entries(t).map(([n, o]) => (_e("K-factor radii", Number(n)), [Number(n), Uo(o)])));
 }
 var Ca = (e) => e === void 0 ? {} : { kFactor: Uo(e) };
 function Oa(e) {
@@ -2364,7 +2364,7 @@ function td({ sm: e, solid: t }) {
       });
     },
     flange: (o, s, r, i) => {
-      Fe("Flange length", r), Oa(i?.radius);
+      _e("Flange length", r), Oa(i?.radius);
       const { radius: a, angle: c = 90, kFactor: f } = i;
       return ve("Flange angle", c), (c === 0 || Math.abs(c) >= 180) && U("The flange angle must lie between -180 and 180 degrees and not be 0."), K("flange", () => {
         const u = me(o), l = Fa(u, s);
@@ -2379,9 +2379,9 @@ function nd(e, t) {
 ` : `
 `, o = e.split(n), s = [];
   for (let b = 0; b + 1 < o.length; b += 2) s.push([o[b], o[b + 1]]);
-  const r = (b, g, M) => s[b]?.[0].trim() === g && (M === void 0 || s[b][1] === M), i = (b, g, M) => {
-    for (let y = b; y < s.length; y++) if (r(y, g, M)) return y;
-    throw new Error(`the DXF writer wrote no ${M}`);
+  const r = (b, g, x) => s[b]?.[0].trim() === g && (x === void 0 || s[b][1] === x), i = (b, g, x) => {
+    for (let y = b; y < s.length; y++) if (r(y, g, x)) return y;
+    throw new Error(`the DXF writer wrote no ${x}`);
   };
   let a = 0;
   for (let b = i(0, "2", "ENTITIES"); !r(b, "0", "ENDSEC"); b++) r(b, "8", "0") && (s[b][1] = t[a++] ?? "0");
@@ -2391,7 +2391,7 @@ function nd(e, t) {
   for (; !r(l, "0"); ) l--;
   for (; !r(h, "0"); ) h++;
   let d = parseInt(s[u][1], 16);
-  const p = [...new Set(t)].flatMap((b) => s.slice(l, h).map(([g, M]) => [g, g.trim() === "5" ? (d++).toString(16).toUpperCase() : g.trim() === "2" ? b : M])), m = s.findIndex((b, g) => g > c && r(g, "70"));
+  const p = [...new Set(t)].flatMap((b) => s.slice(l, h).map(([g, x]) => [g, g.trim() === "5" ? (d++).toString(16).toUpperCase() : g.trim() === "2" ? b : x])), m = s.findIndex((b, g) => g > c && r(g, "70"));
   return s[m][1] = String(Number(s[m][1]) + new Set(t).size), s[u][1] = d.toString(16).toUpperCase(), s.splice(h, 0, ...p), s.flat().join(n) + n;
 }
 function od({ sm: e, solid: t }) {
@@ -2426,7 +2426,7 @@ function od({ sm: e, solid: t }) {
 }
 function sd({ sm: e }) {
   const t = (n, o) => {
-    Fe("Bend angle, radius and thickness", n, o?.radius, o?.thickness);
+    _e("Bend angle, radius and thickness", n, o?.radius, o?.thickness);
     const { radius: s, thickness: r } = o;
     return { radius: s, thickness: r, kFactor: o.kFactor === "din6935" ? Qh(s, r) : Uo(o.kFactor ?? Jh) };
   };
@@ -2447,10 +2447,10 @@ async function fd(e) {
   if (e.wasmBinary) return e.wasmBinary;
   const t = ld(), n = e.locateFile ? e.locateFile("smlibwasm.wasm", new URL(".", t).href) : t.href, o = !!globalThis.process?.versions?.node;
   if (n.startsWith("file:") || o && !/^[a-z]+:/i.test(n)) {
-    const { readFile: r } = await import("../geometry.worker-CjwhozNR.js").then(function(a) {
-      return a.eb;
-    }), { fileURLToPath: i } = await import("../geometry.worker-CjwhozNR.js").then(function(a) {
-      return a.eb;
+    const { readFile: r } = await import("../geometry.worker-CuUMR5Gu.js").then(function(a) {
+      return a.ed;
+    }), { fileURLToPath: i } = await import("../geometry.worker-CuUMR5Gu.js").then(function(a) {
+      return a.ed;
     });
     return r(n.startsWith("file:") ? i(n) : n);
   }
@@ -2520,24 +2520,24 @@ async function hd(e) {
 }
 var jr = (e) => {
   const t = e.tolerance ?? id, n = e.angleDeg ?? ad;
-  return Fe("Tessellation tolerance and angle", t, n), { tolerance: t, angle: n };
+  return _e("Tessellation tolerance and angle", t, n), { tolerance: t, angle: n };
 };
 function dd({ sm: e, solid: t }) {
   return {
     box(n) {
-      return Fe("Box size", ...n), K("Box", () => t("Box", e.Box(n[0], n[1], n[2])));
+      return _e("Box size", ...n), K("Box", () => t("Box", e.Box(n[0], n[1], n[2])));
     },
     cylinder(n, o) {
-      return Fe("Cylinder radius and height", n, o), K("Cylinder", () => t("Cylinder", e.Cylinder(n, o)));
+      return _e("Cylinder radius and height", n, o), K("Cylinder", () => t("Cylinder", e.Cylinder(n, o)));
     },
     cone(n, o, s) {
-      return ve("Cone radii", n, o), Fe("Cone height", s), (n < 0 || o < 0 || !(n > 0 || o > 0)) && U("Cone radii must be non-negative and not both zero."), K("Cone", () => t("Cone", n === o ? e.Cylinder(n, s) : e.Cone(n, o, s)));
+      return ve("Cone radii", n, o), _e("Cone height", s), (n < 0 || o < 0 || !(n > 0 || o > 0)) && U("Cone radii must be non-negative and not both zero."), K("Cone", () => t("Cone", n === o ? e.Cylinder(n, s) : e.Cone(n, o, s)));
     },
     sphere(n) {
-      return Fe("Sphere radius", n), K("Sphere", () => t("Sphere", e.Sphere(n)));
+      return _e("Sphere radius", n), K("Sphere", () => t("Sphere", e.Sphere(n)));
     },
     torus(n, o) {
-      return Fe("Torus radii", n, o), o >= n && U("The tube radius must be smaller than the major radius."), K("Torus", () => t("Torus", e.Torus(n, o)));
+      return _e("Torus radii", n, o), o >= n && U("The tube radius must be smaller than the major radius."), K("Torus", () => t("Torus", e.Torus(n, o)));
     },
     polyhedron(n, o) {
       (!Array.isArray(n) || n.length < 4 || !Array.isArray(o) || o.length < 4) && U("A polyhedron needs at least four points and four faces.");
@@ -2613,7 +2613,7 @@ function yd(e) {
   const { sm: t, solid: n } = e;
   return {
     extrude(o, s) {
-      return Fe("Extrusion height", s), K("extrude", () => n("extrude", t.extrude(We(o), s)));
+      return _e("Extrusion height", s), K("extrude", () => n("extrude", t.extrude(We(o), s)));
     },
     revolve(o, s) {
       return ve("Revolution angle", s), (s === 0 || Math.abs(s) > 360) && U("Revolution angle must be in (0, 360] degrees in magnitude."), K("revolve", () => t.scope(() => {
@@ -2678,8 +2678,8 @@ function xd(e) {
     return o(i, a).edges();
   };
   return {
-    fillet: (i, a, c = "all") => (Fe("Fillet radius", a), K("fillet", () => n("fillet", t.fillet(r(me(i), c), a)))),
-    chamfer: (i, a, c = "all", f) => (Fe("Chamfer distance", a), f && Md(f), K("chamfer", () => {
+    fillet: (i, a, c = "all", f) => (typeof a == "number" ? _e("Fillet radius", a) : a && typeof a == "object" && "start" in a && "end" in a ? (_e("Fillet start radius", a.start), _e("Fillet end radius", a.end)) : U("Fillet radius must be a positive number or { start, end }."), f?.setback !== void 0 && _e("Fillet setback", f.setback), K("fillet", () => n("fillet", f ? t.fillet(r(me(i), c), a, f) : t.fillet(r(me(i), c), a)))),
+    chamfer: (i, a, c = "all", f) => (_e("Chamfer distance", a), f && Md(f), K("chamfer", () => {
       const u = me(i), l = r(u, c);
       return f ? n("chamfer", t.chamfer(l, a, { length2: f.distance2 ?? null, angle: f.angle ?? null, reference: s(u, f.reference) })) : n("chamfer", t.chamfer(l, a));
     })),
@@ -2700,7 +2700,7 @@ function xd(e) {
       }
     })),
     shell: (i, a, c = [], f = {}) => {
-      Fe("Shell thickness", a);
+      _e("Shell thickness", a);
       const { direction: u = "inward", corners: l } = f;
       return u !== "inward" && u !== "outward" && U("The shell direction must be 'inward' or 'outward'."), l !== void 0 && l !== "round" && l !== "sharp" && U("Shell corners must be 'round' or 'sharp'."), K("shell", () => {
         const h = me(i), d = s(h, c);
@@ -2724,7 +2724,7 @@ function xd(e) {
   };
 }
 function Md(e) {
-  e.distance2 === void 0 == (e.angle === void 0) && U("An asymmetric chamfer takes either distance2 or angle."), e.distance2 !== void 0 && Fe("Chamfer distance2", e.distance2), e.angle !== void 0 && !(e.angle > 0 && e.angle < 90) && U("The chamfer angle must lie between 0 and 90 degrees."), e.reference || U("An asymmetric chamfer needs the reference face its distance is measured on.");
+  e.distance2 === void 0 == (e.angle === void 0) && U("An asymmetric chamfer takes either distance2 or angle."), e.distance2 !== void 0 && _e("Chamfer distance2", e.distance2), e.angle !== void 0 && !(e.angle > 0 && e.angle < 90) && U("The chamfer angle must lie between 0 and 90 degrees."), e.reference || U("An asymmetric chamfer needs the reference face its distance is measured on.");
 }
 function vd({ sm: e }) {
   return {
@@ -2883,11 +2883,11 @@ function Pd(e, t) {
 var wr = (e) => (Object.is(e, -0) ? 0 : e).toPrecision(17).replace("e", "E"), _d = (e) => `'${e.replace(/'/g, "''")}'`;
 function Cd(e, t, n) {
   const s = K("toStep", () => e.scope(() => {
-    const d = /* @__PURE__ */ new Map(), p = t.map(({ part: m, name: b, color: g, solid: M }) => {
-      let y = d.get(M);
+    const d = /* @__PURE__ */ new Map(), p = t.map(({ part: m, name: b, color: g, solid: x }) => {
+      let y = d.get(x);
       if (!y) {
-        let x = b === void 0 ? m : m.named(b);
-        g !== void 0 && (x = x.colored([g[0], g[1], g[2]])), d.set(M, y = x);
+        let M = b === void 0 ? m : m.named(b);
+        g !== void 0 && (M = M.colored([g[0], g[1], g[2]])), d.set(x, y = M);
       }
       return y;
     });
@@ -2910,8 +2910,8 @@ function Cd(e, t, n) {
     if (m) {
       const b = /,#(\d+)\);$/.exec(s[f[p]]), g = b ? i.get(Number(b[1])) : void 0;
       if (g === void 0 || !/^#\d+=AXIS2_PLACEMENT_3D\(/.test(s[g])) throw new L("kernel-failure", "exportStep: unexpected assembly placement.");
-      const M = m.rotation, y = m.translation, x = h(`CARTESIAN_POINT('',(${y.map(wr).join(",")}))`), v = h(`DIRECTION('',(${[M[0][2], M[1][2], M[2][2]].map(wr).join(",")}))`), A = h(`DIRECTION('',(${[M[0][0], M[1][0], M[2][0]].map(wr).join(",")}))`);
-      s[g] = s[g].replace(/=AXIS2_PLACEMENT_3D\(.*\);$/, `=AXIS2_PLACEMENT_3D('',#${x},#${v},#${A});`);
+      const x = m.rotation, y = m.translation, M = h(`CARTESIAN_POINT('',(${y.map(wr).join(",")}))`), v = h(`DIRECTION('',(${[x[0][2], x[1][2], x[2][2]].map(wr).join(",")}))`), A = h(`DIRECTION('',(${[x[0][0], x[1][0], x[2][0]].map(wr).join(",")}))`);
+      s[g] = s[g].replace(/=AXIS2_PLACEMENT_3D\(.*\);$/, `=AXIS2_PLACEMENT_3D('',#${M},#${v},#${A});`);
     }
     d.name !== void 0 && (s[u[p]] = s[u[p]].replace(/^(#\d+=NEXT_ASSEMBLY_USAGE_OCCURRENCE\('[^']*',)'(?:[^']|'')*'/, (b, g) => g + _d(d.name)));
   }), s.splice(c, 0, ...l), s.join(`
@@ -3044,8 +3044,8 @@ function Bd(e, t, n, o) {
   const [s, r] = t, i = n[0] - s, a = n[1] - r, c = o[0] - s, f = o[1] - r, u = 2 * (i * f - a * c);
   if (Math.abs(u) < 1e-12)
     return ml(e, t, o);
-  const l = s + (f * (i * i + a * a) - a * (c * c + f * f)) / u, h = r + (i * (c * c + f * f) - c * (i * i + a * a)) / u, d = Math.hypot(s - l, r - h), p = (y) => Math.atan2(y[1] - h, y[0] - l), m = (y) => (y % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI), b = p(t), g = m(p(n) - b) < m(p(o) - b), M = (y) => m(g ? p(y) - b : b - p(y));
-  return M(e) <= M(o) ? { d: Math.abs(Math.hypot(e[0] - l, e[1] - h) - d), corner: !1 } : { d: Math.min(Math.hypot(e[0] - t[0], e[1] - t[1]), Math.hypot(e[0] - o[0], e[1] - o[1])), corner: !0 };
+  const l = s + (f * (i * i + a * a) - a * (c * c + f * f)) / u, h = r + (i * (c * c + f * f) - c * (i * i + a * a)) / u, d = Math.hypot(s - l, r - h), p = (y) => Math.atan2(y[1] - h, y[0] - l), m = (y) => (y % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI), b = p(t), g = m(p(n) - b) < m(p(o) - b), x = (y) => m(g ? p(y) - b : b - p(y));
+  return x(e) <= x(o) ? { d: Math.abs(Math.hypot(e[0] - l, e[1] - h) - d), corner: !1 } : { d: Math.min(Math.hypot(e[0] - t[0], e[1] - t[1]), Math.hypot(e[0] - o[0], e[1] - o[1])), corner: !0 };
 }
 const Zn = (e, t = "", n) => (o) => {
   let s;
@@ -3192,7 +3192,7 @@ function jd(e, t, n, o, s = "") {
     let h = [0, 0, 0];
     for (let p = 0; p < l.length; p++) {
       const m = n[l[p]], b = n[l[(p + 1) % l.length]], g = Kr(m, b);
-      h = h.map((M, y) => M + g[y]);
+      h = h.map((x, y) => x + g[y]);
     }
     const d = Math.hypot(...h) || 1;
     return { normal: h.map((p) => p / d), offset: gn(h.map((p) => p / d), n[l[0]]) };
@@ -3200,12 +3200,12 @@ function jd(e, t, n, o, s = "") {
   if (r.faces.length !== o.length) {
     const l = /* @__PURE__ */ new Map();
     o.forEach((h, d) => h.forEach((p, m) => {
-      const b = h[(m + 1) % h.length], g = p < b ? `${p},${b}` : `${b},${p}`, M = l.get(g);
-      if (M === void 0)
+      const b = h[(m + 1) % h.length], g = p < b ? `${p},${b}` : `${b},${p}`, x = l.get(g);
+      if (x === void 0)
         l.set(g, d);
-      else if (gn(c[d].normal, c[M].normal) > 1 - 1e-9 && Math.abs(c[d].offset - c[M].offset) < a) {
-        const [y, x] = [u(d), u(M)].sort((v, A) => v - A);
-        f[x] = y;
+      else if (gn(c[d].normal, c[x].normal) > 1 - 1e-9 && Math.abs(c[d].offset - c[x].offset) < a) {
+        const [y, M] = [u(d), u(x)].sort((v, A) => v - A);
+        f[M] = y;
       }
     }));
   }
@@ -3215,12 +3215,12 @@ function jd(e, t, n, o, s = "") {
       const { normal: b, offset: g } = c[m];
       if (gn(b, l.normal) < 1 - 1e-6 || Math.abs(gn(b, l.point) - g) > a)
         return;
-      let M = 0;
+      let x = 0;
       for (let y = 0; y < p.length; y++) {
-        const x = n[p[y]], v = n[p[(y + 1) % p.length]], A = Qo(v, x);
-        M = Math.max(M, -gn(Kr(A, Qo(l.point, x)), b) / (Math.hypot(...A) || 1));
+        const M = n[p[y]], v = n[p[(y + 1) % p.length]], A = Qo(v, M);
+        x = Math.max(x, -gn(Kr(A, Qo(l.point, M)), b) / (Math.hypot(...A) || 1));
       }
-      M < d - a && (d = M, h = m);
+      x < d - a && (d = x, h = m);
     }), h < 0 ? void 0 : `p${u(h)}.${o.length}`;
   }, s);
 }
@@ -3236,10 +3236,10 @@ function Ua(e, t, n, o = "") {
   for (const f of s.edges) {
     const u = f.points[0], l = f.points.at(-1);
     n.forEach((h, d) => h.forEach((p, m) => {
-      const b = h[0][2], g = (x) => [x[0], x[1], b], M = g(p), y = g(h[(m + 1) % h.length]);
-      if (i(u, M) && i(l, y) || i(u, y) && i(l, M))
-        for (const x of f.faces)
-          a[x].push(`l${d}.${m}.${h.length}`);
+      const b = h[0][2], g = (M) => [M[0], M[1], b], x = g(p), y = g(h[(m + 1) % h.length]);
+      if (i(u, x) && i(l, y) || i(u, y) && i(l, x))
+        for (const M of f.faces)
+          a[M].push(`l${d}.${m}.${h.length}`);
     }));
   }
   const c = n[0][0][2];
@@ -3644,7 +3644,7 @@ function ir(e, t, n) {
     case "union":
     case "subtract":
     case "intersect": {
-      const u = ([b, g]) => b.kind === "union" ? b.shapes.flatMap((M, y) => u([M, g && { names: g.names, at: `${g.at}/${y}`, calls: `${g.calls}>${ea(b) ?? ""}` }])) : [[b, g]], l = t.shapes.map((b, g) => [b, r(g)]), d = (t.kind === "subtract" ? [l[0], ...l.slice(1).flatMap(u)] : l).map(([b, g]) => i(b, g)), p = d.filter((b) => b !== null);
+      const u = ([b, g]) => b.kind === "union" ? b.shapes.flatMap((x, y) => u([x, g && { names: g.names, at: `${g.at}/${y}`, calls: `${g.calls}>${ea(b) ?? ""}` }])) : [[b, g]], l = t.shapes.map((b, g) => [b, r(g)]), d = (t.kind === "subtract" ? [l[0], ...l.slice(1).flatMap(u)] : l).map(([b, g]) => i(b, g)), p = d.filter((b) => b !== null);
       if (t.kind === "union")
         return p.length ? e.union(p[0], ...p.slice(1)) : null;
       if (t.kind === "intersect")
@@ -3722,8 +3722,8 @@ function ir(e, t, n) {
         back: [0, 1, 0],
         right: [1, 0, 0],
         left: [-1, 0, 0]
-      }, h = t.face ? { faceNormal: l[t.face], outermost: !0 } : void 0;
-      return t.kind === "fillet" ? e.fillet(u, t.size, h ?? "all") : t.kind === "chamfer" ? e.chamfer(u, t.size, h ?? "all") : e.shell(u, t.size, h ? [h] : []);
+      }, h = t.face ? { faceNormal: l[t.face], outermost: !0 } : void 0, d = t.edgeIndices?.length ? { edgeIndices: t.edgeIndices } : h ?? "all";
+      return t.kind === "fillet" ? e.fillet(u, t.endSize !== void 0 ? { start: t.size, end: t.endSize } : t.size, d) : t.kind === "chamfer" ? e.chamfer(u, t.size, d) : e.shell(u, t.size, h ? [h] : []);
     }
     default:
       return ot(`CAD Script '${t.kind}' has no exact lowering.`);
@@ -3838,9 +3838,9 @@ function El(e, t) {
     return null;
   const s = t.map((w, T) => T === 0 == o[T] > 0 ? w : [...w].reverse()), r = ja(e, s[0], n), i = s.slice(1).map((w) => {
     const T = ja(e, w, n);
-    let E = T, P = T.next;
-    for (; P !== T; )
-      (P.x > E.x || P.x === E.x && P.y > E.y) && (E = P), P = P.next;
+    let E = T, N = T.next;
+    for (; N !== T; )
+      (N.x > E.x || N.x === E.x && N.y > E.y) && (E = N), N = N.next;
     return E;
   });
   i.sort((w, T) => T.x - w.x || T.y - w.y);
@@ -3857,18 +3857,18 @@ function El(e, t) {
   for (const w of n)
     m[p(w.y, c, d) * l + p(w.x, a, h)].push(w);
   const b = (w, T) => {
-    const E = w.prev, P = w.next, C = Yt(E, w, P);
+    const E = w.prev, N = w.next, C = Yt(E, w, N);
     if (T ? C < 0 : C <= 0)
       return !1;
-    const D = p(Math.min(E.x, w.x, P.x), a, h), O = p(Math.max(E.x, w.x, P.x), a, h), I = p(Math.min(E.y, w.y, P.y), c, d), k = p(Math.max(E.y, w.y, P.y), c, d);
+    const D = p(Math.min(E.x, w.x, N.x), a, h), O = p(Math.max(E.x, w.x, N.x), a, h), I = p(Math.min(E.y, w.y, N.y), c, d), k = p(Math.max(E.y, w.y, N.y), c, d);
     for (let _ = I; _ <= k; _++)
-      for (let N = D; N <= O; N++)
-        for (const F of m[_ * l + N])
-          if (!(F.removed || F === E || F === w || F === P || Go(F, E) || Go(F, w) || Go(F, P)) && $l(E, w, P, F, !1))
+      for (let P = D; P <= O; P++)
+        for (const F of m[_ * l + P])
+          if (!(F.removed || F === E || F === w || F === N || Go(F, E) || Go(F, w) || Go(F, N)) && $l(E, w, N, F, !1))
             return !1;
     return !0;
   }, g = [];
-  let M = r, y = M, x = !1, v = 0;
+  let x = r, y = x, M = !1, v = 0;
   {
     let w = r;
     do
@@ -3876,24 +3876,24 @@ function El(e, t) {
     while (w !== r);
   }
   for (; v > 3; ) {
-    if (b(M, x)) {
-      g.push(M.prev.i, M.i, M.next.i), M.removed = !0, M.prev.next = M.next, M.next.prev = M.prev, v--, M = M.next, y = M, x = !1;
+    if (b(x, M)) {
+      g.push(x.prev.i, x.i, x.next.i), x.removed = !0, x.prev.next = x.next, x.next.prev = x.prev, v--, x = x.next, y = x, M = !1;
       continue;
     }
-    if (M = M.next, M === y) {
-      if (x)
+    if (x = x.next, x === y) {
+      if (M)
         return null;
-      x = !0;
+      M = !0;
     }
   }
-  if (Yt(M.prev, M, M.next) < 0)
+  if (Yt(x.prev, x, x.next) < 0)
     return null;
-  g.push(M.prev.i, M.i, M.next.i);
+  g.push(x.prev.i, x.i, x.next.i);
   const A = o.reduce((w, T, E) => w + (E === 0 ? Math.abs(T) : -Math.abs(T)), 0);
   let S = 0;
   for (let w = 0; w < g.length; w += 3) {
-    const T = g[w], E = g[w + 1], P = g[w + 2];
-    S += ((e[2 * E] - e[2 * T]) * (e[2 * P + 1] - e[2 * T + 1]) - (e[2 * E + 1] - e[2 * T + 1]) * (e[2 * P] - e[2 * T])) / 2;
+    const T = g[w], E = g[w + 1], N = g[w + 2];
+    S += ((e[2 * E] - e[2 * T]) * (e[2 * N + 1] - e[2 * T + 1]) - (e[2 * E + 1] - e[2 * T + 1]) * (e[2 * N] - e[2 * T])) / 2;
   }
   return Math.abs(S - A) <= 1e-9 * Math.abs(o[0]) + 1e-12 ? g : null;
 }
@@ -3957,26 +3957,26 @@ function Rn(e, t, n) {
   const o = Sl(t);
   if (!o)
     return;
-  const s = [...o.faces()], r = new Jr(), i = [], a = n.faces ? [] : void 0, c = a ? new Map(s.map((g, M) => [g._identity(), M])) : void 0;
+  const s = [...o.faces()], r = new Jr(), i = [], a = n.faces ? [] : void 0, c = a ? new Map(s.map((g, x) => [g._identity(), x])) : void 0;
   let f = 0;
   const u = (g) => {
     if (a && c)
       for (f = c.get(g._identity()); a.length < i.length / 3; )
         a.push(f);
   }, l = /* @__PURE__ */ new Map(), h = (g) => {
-    const M = new Uint32Array(g.vertices.length / 3);
-    for (let v = 0; v < M.length; v++)
-      M[v] = r.add(g.vertices[3 * v], g.vertices[3 * v + 1], g.vertices[3 * v + 2]);
-    const y = /* @__PURE__ */ new Set(), x = [];
+    const x = new Uint32Array(g.vertices.length / 3);
+    for (let v = 0; v < x.length; v++)
+      x[v] = r.add(g.vertices[3 * v], g.vertices[3 * v + 1], g.vertices[3 * v + 2]);
+    const y = /* @__PURE__ */ new Set(), M = [];
     for (let v = 0; v < g.triangles.length; v += 3) {
-      const A = M[g.triangles[v]], S = M[g.triangles[v + 1]], w = M[g.triangles[v + 2]];
+      const A = x[g.triangles[v]], S = x[g.triangles[v + 1]], w = x[g.triangles[v + 2]];
       A === S || S === w || w === A || (i.push(A, S, w), y.add(_n(A, S)), y.add(_n(S, w)), y.add(_n(w, A)));
     }
     for (const v of y) {
       const A = Math.floor(v / 67108864), S = v - A * 67108864;
-      y.has(_n(S, A)) || x.push([A, S]);
+      y.has(_n(S, A)) || M.push([A, S]);
     }
-    return x;
+    return M;
   }, d = [], p = n.bands !== !1 ? hp(s, n) : /* @__PURE__ */ new Map();
   for (const g of s) {
     if (g.geomType === "plane") {
@@ -3988,15 +3988,15 @@ function Rn(e, t, n) {
   const m = p.size;
   let b = 0;
   for (const g of d) {
-    const M = pp(g, r, l), y = g.normalAt(), x = [y.x, y.y, y.z], v = Math.abs(x[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0], A = ar(Jn(v, x)), S = Jn(x, A);
+    const x = pp(g, r, l), y = g.normalAt(), M = [y.x, y.y, y.z], v = Math.abs(M[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0], A = ar(Jn(v, M)), S = Jn(M, A);
     let w = null;
-    if (M && M.length === g.wires().length) {
-      const T = [...new Set(M.flat())], E = new Map(T.map((D, O) => [D, O])), P = new Float64Array(2 * T.length);
+    if (x && x.length === g.wires().length) {
+      const T = [...new Set(x.flat())], E = new Map(T.map((D, O) => [D, O])), N = new Float64Array(2 * T.length);
       T.forEach((D, O) => {
         const I = r.positions;
-        P[2 * O] = I[3 * D] * A[0] + I[3 * D + 1] * A[1] + I[3 * D + 2] * A[2], P[2 * O + 1] = I[3 * D] * S[0] + I[3 * D + 1] * S[1] + I[3 * D + 2] * S[2];
+        N[2 * O] = I[3 * D] * A[0] + I[3 * D + 1] * A[1] + I[3 * D + 2] * A[2], N[2 * O + 1] = I[3 * D] * S[0] + I[3 * D + 1] * S[1] + I[3 * D + 2] * S[2];
       });
-      const C = El(P, M.map((D) => D.map((O) => E.get(O))));
+      const C = El(N, x.map((D) => D.map((O) => E.get(O))));
       C && (w = C.map((D) => T[D]));
     }
     w ? i.push(...w) : (b++, h(g.mesh(n.tolerance, n.angleDeg))), u(g);
@@ -4078,47 +4078,47 @@ function hp(e, t) {
 }
 function dp(e, t) {
   const n = e[0].circles[0].center, o = e[0].circles[0].normal, s = Math.max(1, ...e.flatMap((b) => b.circles.map((g) => g.radius))), r = (b) => {
-    const g = lo(b, n), M = jn(g, o);
-    return [Math.hypot(g[0] - M * o[0], g[1] - M * o[1], g[2] - M * o[2]), M];
+    const g = lo(b, n), x = jn(g, o);
+    return [Math.hypot(g[0] - x * o[0], g[1] - x * o[1], g[2] - x * o[2]), x];
   }, i = t.angleDeg * Math.PI / 180, a = /* @__PURE__ */ new Map();
   for (const b of e) {
     for (const _ of b.circles) {
       if (Math.abs(jn(_.normal, o)) < 1 - 1e-9)
         return;
-      const N = lo(_.center, n), F = jn(N, o);
-      if (Math.hypot(N[0] - F * o[0], N[1] - F * o[1], N[2] - F * o[2]) > 1e-7 * s)
+      const P = lo(_.center, n), F = jn(P, o);
+      if (Math.hypot(P[0] - F * o[0], P[1] - F * o[1], P[2] - F * o[2]) > 1e-7 * s)
         return;
     }
-    const [g, M] = [b.circles[0].radius, jn(lo(b.circles[0].center, n), o)], [y, x] = [b.circles[1].radius, jn(lo(b.circles[1].center, n), o)], v = 1e-6 * s, A = b.samples.map(r), [S, w] = A[0];
+    const [g, x] = [b.circles[0].radius, jn(lo(b.circles[0].center, n), o)], [y, M] = [b.circles[1].radius, jn(lo(b.circles[1].center, n), o)], v = 1e-6 * s, A = b.samples.map(r), [S, w] = A[0];
     let T;
-    const E = y - g, P = x - M, C = S - g, D = w - M, O = 2 * (E * D - P * C), I = Math.hypot(E, P);
+    const E = y - g, N = M - x, C = S - g, D = w - x, O = 2 * (E * D - N * C), I = Math.hypot(E, N);
     if (!(I > v))
       return;
     const k = Math.abs(O) / I <= 2 * v;
     if (k || b.face.geomType === "cylinder" || b.face.geomType === "cone") {
       if (!k)
         return;
-      for (const [_, N] of A)
-        if (Math.abs((_ - g) * P - (N - M) * E) / I > v)
+      for (const [_, P] of A)
+        if (Math.abs((_ - g) * N - (P - x) * E) / I > v)
           return;
       if (b.face.geomType === "cylinder" && (Math.abs(g - y) > v || Math.abs(b.face.radius - g) > v))
         return;
-      T = [[g, M], [y, x]];
+      T = [[g, x], [y, M]];
     } else {
-      const _ = E * E + P * P, N = C * C + D * D, F = (D * _ - P * N) / O, R = (E * N - C * _) / O, B = g + F, X = M + R, j = Math.hypot(F, R);
+      const _ = E * E + N * N, P = C * C + D * D, F = (D * _ - N * P) / O, R = (E * P - C * _) / O, B = g + F, X = x + R, j = Math.hypot(F, R);
       if (!(j > v) || !Number.isFinite(j))
         return;
       for (const [z, G] of A)
         if (Math.abs(Math.hypot(z - B, G - X) - j) > v)
           return;
-      const V = (z, G) => Math.atan2(G - X, z - B), J = (z) => (z % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI), ne = V(g, M);
-      let Q = J(V(y, x) - ne);
+      const V = (z, G) => Math.atan2(G - X, z - B), J = (z) => (z % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI), ne = V(g, x);
+      let Q = J(V(y, M) - ne);
       J(V(S, w) - ne) > Q && (Q -= 2 * Math.PI);
       for (const [z, G] of A)
         if ((Q > 0 ? J(V(z, G) - ne) : J(ne - V(z, G))) > Math.abs(Q) + 1e-9)
           return;
       const be = Math.min(i, 2 * Math.acos(Math.max(-1, 1 - t.tolerance / j))), fe = Math.max(1, Math.ceil(Math.abs(Q) / be - 1e-9));
-      T = Array.from({ length: fe + 1 }, (z, G) => G === 0 ? [g, M] : G === fe ? [y, x] : [B + j * Math.cos(ne + Q * G / fe), X + j * Math.sin(ne + Q * G / fe)]);
+      T = Array.from({ length: fe + 1 }, (z, G) => G === 0 ? [g, x] : G === fe ? [y, M] : [B + j * Math.cos(ne + Q * G / fe), X + j * Math.sin(ne + Q * G / fe)]);
     }
     if (T.some(([_]) => !(_ > v)))
       return;
@@ -4129,16 +4129,16 @@ function dp(e, t) {
     return;
   const u = Math.abs(o[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0], l = ar(Jn(u, o)), h = Jn(o, l), d = Array.from({ length: f }, (b, g) => Math.cos(2 * Math.PI * g / f)), p = Array.from({ length: f }, (b, g) => Math.sin(2 * Math.PI * g / f)), m = /* @__PURE__ */ new Map();
   for (const b of e) {
-    const g = a.get(b.id), M = new Float64Array(3 * f * g.length);
+    const g = a.get(b.id), x = new Float64Array(3 * f * g.length);
     g.forEach(([I, k], _) => {
-      for (let N = 0; N < f; N++)
+      for (let P = 0; P < f; P++)
         for (let F = 0; F < 3; F++)
-          M[3 * (_ * f + N) + F] = n[F] + k * o[F] + I * (d[N] * l[F] + p[N] * h[F]);
+          x[3 * (_ * f + P) + F] = n[F] + k * o[F] + I * (d[P] * l[F] + p[P] * h[F]);
     });
-    const y = Math.floor((g.length - 1) / 2), x = y * f, v = x + 1, A = x + f + 1, S = (I) => [M[3 * I], M[3 * I + 1], M[3 * I + 2]], w = S(x), T = S(v), E = S(A), P = [0, 1, 2].map((I) => (w[I] + T[I] + E[I]) / 3);
+    const y = Math.floor((g.length - 1) / 2), M = y * f, v = M + 1, A = M + f + 1, S = (I) => [x[3 * I], x[3 * I + 1], x[3 * I + 2]], w = S(M), T = S(v), E = S(A), N = [0, 1, 2].map((I) => (w[I] + T[I] + E[I]) / 3);
     let C;
     try {
-      C = b.face.normalAt(P);
+      C = b.face.normalAt(N);
     } catch {
       return;
     }
@@ -4148,10 +4148,10 @@ function dp(e, t) {
     const O = new Uint32Array(6 * f * (g.length - 1));
     for (let I = 0; I + 1 < g.length; I++)
       for (let k = 0; k < f; k++) {
-        const _ = I * f + k, N = I * f + (k + 1) % f, F = _ + f, R = N + f;
-        O.set(D > 0 ? [_, N, R, _, R, F] : [_, R, N, _, F, R], 6 * (I * f + k));
+        const _ = I * f + k, P = I * f + (k + 1) % f, F = _ + f, R = P + f;
+        O.set(D > 0 ? [_, P, R, _, R, F] : [_, R, P, _, F, R], 6 * (I * f + k));
       }
-    m.set(b.id, { vertices: M, triangles: O });
+    m.set(b.id, { vertices: x, triangles: O });
   }
   return m;
 }
@@ -4171,8 +4171,8 @@ function pp(e, t, n) {
     if (S.geomType === "plane") {
       if (!(v._isStraight ? v._isStraight() : v.geomType === "line"))
         return;
-      const w = v.start, T = v.end, E = t.add(w.x, w.y, w.z), P = t.add(T.x, T.y, T.z);
-      a ?? (a = s.x * w.x + s.y * w.y + s.z * w.z), E !== P && r.add(E < P ? `${E},${P}` : `${P},${E}`);
+      const w = v.start, T = v.end, E = t.add(w.x, w.y, w.z), N = t.add(T.x, T.y, T.z);
+      a ?? (a = s.x * w.x + s.y * w.y + s.z * w.z), E !== N && r.add(E < N ? `${E},${N}` : `${N},${E}`);
     } else if (c.add(S._identity()), a === void 0) {
       const w = v.start;
       a = s.x * w.x + s.y * w.y + s.z * w.z;
@@ -4210,22 +4210,22 @@ function pp(e, t, n) {
       if (d.has(w))
         return;
       A.push(w), d.add(w);
-      const [T, E] = l.get(w), P = T === S ? E : T;
-      S = w, w = P;
+      const [T, E] = l.get(w), N = T === S ? E : T;
+      S = w, w = N;
     }
     if (A.length < 3)
       return;
     h.push(A);
   }
-  const p = Math.abs(s.x) < 0.9 ? [1, 0, 0] : [0, 1, 0], m = [s.x, s.y, s.z], b = ar(Jn(p, m)), g = Jn(m, b), M = (v) => {
+  const p = Math.abs(s.x) < 0.9 ? [1, 0, 0] : [0, 1, 0], m = [s.x, s.y, s.z], b = ar(Jn(p, m)), g = Jn(m, b), x = (v) => {
     let A = 0;
     for (let S = 0, w = v.length - 1; S < v.length; w = S++) {
-      const T = v[w], E = v[S], P = i[3 * T] * b[0] + i[3 * T + 1] * b[1] + i[3 * T + 2] * b[2], C = i[3 * T] * g[0] + i[3 * T + 1] * g[1] + i[3 * T + 2] * g[2], D = i[3 * E] * b[0] + i[3 * E + 1] * b[1] + i[3 * E + 2] * b[2], O = i[3 * E] * g[0] + i[3 * E + 1] * g[1] + i[3 * E + 2] * g[2];
-      A += P * O - D * C;
+      const T = v[w], E = v[S], N = i[3 * T] * b[0] + i[3 * T + 1] * b[1] + i[3 * T + 2] * b[2], C = i[3 * T] * g[0] + i[3 * T + 1] * g[1] + i[3 * T + 2] * g[2], D = i[3 * E] * b[0] + i[3 * E + 1] * b[1] + i[3 * E + 2] * b[2], O = i[3 * E] * g[0] + i[3 * E + 1] * g[1] + i[3 * E + 2] * g[2];
+      A += N * O - D * C;
     }
     return Math.abs(A);
-  }, y = h.map(M), x = y.indexOf(Math.max(...y));
-  return [h[x], ...h.filter((v, A) => A !== x)];
+  }, y = h.map(x), M = y.indexOf(Math.max(...y));
+  return [h[M], ...h.filter((v, A) => A !== M)];
 }
 const Mr = (e) => {
   const t = Math.round(e * 1e6) / 1e6;
@@ -4383,7 +4383,7 @@ function Pl(e) {
   if (n < 1e-9)
     return;
   let o = [e.r[2][1] - e.r[1][2], e.r[0][2] - e.r[2][0], e.r[1][0] - e.r[0][1]];
-  qt(o) < 1e-9 && (o = [0, 1, 2].map((g) => [0, 1, 2].map((M) => e.r[M][g] + (M === g ? 1 : 0))).sort((g, M) => qt(M) - qt(g))[0]);
+  qt(o) < 1e-9 && (o = [0, 1, 2].map((g) => [0, 1, 2].map((x) => e.r[x][g] + (x === g ? 1 : 0))).sort((g, x) => qt(x) - qt(g))[0]);
   const s = o.map((b) => b / qt(o)), r = Qt(e.t, s), i = bt(e.t, s.map((b) => b * r)), a = Math.abs(s[0]) < 0.9 ? Lt(s, [1, 0, 0]) : Lt(s, [0, 1, 0]), c = a.map((b) => b / qt(a)), f = Lt(s, c), u = bt(c, Mo(e, c)), l = bt(f, Mo(e, f)), h = Qt(Lt(u, l), s);
   if (Math.abs(h) < 1e-12)
     return;
@@ -4396,7 +4396,7 @@ function Mp(e, t) {
   const n = Pl(e);
   if (!n)
     return { r: Ps.r, t: e.t.map((g) => g * t) };
-  const { c: o, w: s, angle: r } = n, i = Qt(e.t, s), a = Math.abs(s[0]) < 0.9 ? Lt(s, [1, 0, 0]) : Lt(s, [0, 1, 0]), c = a.map((g) => g / qt(a)), f = r * t, u = Math.cos(f), l = Math.sin(f), h = [[0, -s[2], s[1]], [s[2], 0, -s[0]], [-s[1], s[0], 0]], d = [0, 1, 2].map((g) => [0, 1, 2].map((M) => (g === M ? u : 0) + l * h[g][M] + (1 - u) * s[g] * s[M])), m = (Qt(Lt(c, Mo(e, c)), s) >= 0 ? 1 : -1) > 0 ? d : [0, 1, 2].map((g) => [0, 1, 2].map((M) => (g === M ? u : 0) - l * h[g][M] + (1 - u) * s[g] * s[M])), b = bt(o, Mo({ r: m }, o)).map((g, M) => g + s[M] * i * t);
+  const { c: o, w: s, angle: r } = n, i = Qt(e.t, s), a = Math.abs(s[0]) < 0.9 ? Lt(s, [1, 0, 0]) : Lt(s, [0, 1, 0]), c = a.map((g) => g / qt(a)), f = r * t, u = Math.cos(f), l = Math.sin(f), h = [[0, -s[2], s[1]], [s[2], 0, -s[0]], [-s[1], s[0], 0]], d = [0, 1, 2].map((g) => [0, 1, 2].map((x) => (g === x ? u : 0) + l * h[g][x] + (1 - u) * s[g] * s[x])), m = (Qt(Lt(c, Mo(e, c)), s) >= 0 ? 1 : -1) > 0 ? d : [0, 1, 2].map((g) => [0, 1, 2].map((x) => (g === x ? u : 0) - l * h[g][x] + (1 - u) * s[g] * s[x])), b = bt(o, Mo({ r: m }, o)).map((g, x) => g + s[x] * i * t);
   return { r: m, t: b };
 }
 function Ha(e, t) {
@@ -4428,30 +4428,30 @@ function vp(e, t, n, o = 2e4) {
     r[I] && i[O.to] < 0 && O.to !== 0 && (i[O.to] = I);
   });
   const a = t.map((O, I) => r[I] ? Va(Xa(s[O.from]), s[O.to]) : Ps), c = e.map((O, I) => {
-    const k = Mo(Xa(s[I]), O.frame.n.map((N) => -N)), _ = qt(k) || 1;
-    return k.map((N) => N / _);
+    const k = Mo(Xa(s[I]), O.frame.n.map((P) => -P)), _ = qt(k) || 1;
+    return k.map((P) => P / _);
   }), f = (O) => {
     const I = [];
     for (let k = O, _ = 0; i[k] >= 0 && _ < 1e3; _++)
       I.unshift(i[k]), k = t[i[k]].from;
     return I;
-  }, u = e.map((O, I) => f(I)), l = (O, I, k, _ = 1) => u[O].reduce((N, F) => Va(N, F === k ? Mp(a[F], _) : I.has(F) ? a[F] : Ps), Ps), h = (O, I) => t.some((k, _) => r[_] && (k.from === O && k.to === I || k.from === I && k.to === O)), d = e.flatMap((O) => O.triangles.flat()), p = d.length ? Math.hypot(Math.max(...d.map((O) => O[0])) - Math.min(...d.map((O) => O[0])), Math.max(...d.map((O) => O[1])) - Math.min(...d.map((O) => O[1]))) : 100, m = Math.max(p, 20), b = t.map((O, I) => {
+  }, u = e.map((O, I) => f(I)), l = (O, I, k, _ = 1) => u[O].reduce((P, F) => Va(P, F === k ? Mp(a[F], _) : I.has(F) ? a[F] : Ps), Ps), h = (O, I) => t.some((k, _) => r[_] && (k.from === O && k.to === I || k.from === I && k.to === O)), d = e.flatMap((O) => O.triangles.flat()), p = d.length ? Math.hypot(Math.max(...d.map((O) => O[0])) - Math.min(...d.map((O) => O[0])), Math.max(...d.map((O) => O[1])) - Math.min(...d.map((O) => O[1]))) : 100, m = Math.max(p, 20), b = t.map((O, I) => {
     if (!r[I])
       return;
     const k = Pl(a[I]);
     if (!k)
       return;
-    const _ = e[O.to].triangles.flat(), N = e[O.from].triangles.flat();
-    if (!_.length || !N.length)
+    const _ = e[O.to].triangles.flat(), P = e[O.from].triangles.flat();
+    if (!_.length || !P.length)
       return;
     let F = 1 / 0, R = -1 / 0, B = 0, X = 0, j = 0, V = 0;
     for (const ee of _) {
       const pe = [ee[0], ee[1], 0], le = Qt(bt(pe, k.c), k.w);
       le < F && (F = le), le > R && (R = le), B += ee[0], X += ee[1];
     }
-    for (const ee of N)
+    for (const ee of P)
       j += ee[0], V += ee[1];
-    B /= _.length, X /= _.length, j /= N.length, V /= N.length;
+    B /= _.length, X /= _.length, j /= P.length, V /= P.length;
     const J = Math.min(1, (R - F) * 0.1);
     if (R - F <= J * 2 + 1e-3)
       return;
@@ -4464,7 +4464,7 @@ function vp(e, t, n, o = 2e4) {
     const I = O.map((k) => ({ min: [0, 1, 2].map((_) => Math.min(k[0][_], k[1][_], k[2][_])), max: [0, 1, 2].map((_) => Math.max(k[0][_], k[1][_], k[2][_])) }));
     return { faces: O, boxes: I, min: [0, 1, 2].map((k) => Math.min(...I.map((_) => _.min[k]))), max: [0, 1, 2].map((k) => Math.max(...I.map((_) => _.max[k]))) };
   };
-  let M = 0;
+  let x = 0;
   function y(O, I) {
     const k = e.map((F, R) => u[R].includes(O));
     let _ = 0;
@@ -4478,10 +4478,10 @@ function vp(e, t, n, o = 2e4) {
           _ = Math.max(_, qt(bt(kn(X, J), kn(B, J))));
         }
     });
-    const N = Math.max(4, Math.min(48, Math.ceil(_ * 1.6 / Math.max(n, 1e-3))));
-    for (let F = 1; F <= N; F++) {
-      const R = F / N;
-      M++;
+    const P = Math.max(4, Math.min(48, Math.ceil(_ * 1.6 / Math.max(n, 1e-3))));
+    for (let F = 1; F <= P; F++) {
+      const R = F / P;
+      x++;
       const B = e.map((X, j) => Ka(X.triangles, n, c[j], l(j, I, O, R)));
       for (let X = 0; X < e.length; X++)
         if (k[X]) {
@@ -4492,12 +4492,12 @@ function vp(e, t, n, o = 2e4) {
     }
     return -1;
   }
-  function x(O) {
+  function M(O) {
     const I = /* @__PURE__ */ new Set(), k = [];
     for (const _ of O) {
-      const N = b[_];
-      if (N) {
-        const F = e.map((X, j) => Ka(X.triangles, n, c[j], l(j, I, _, 1))), R = l(t[_].from, I, _, 1), B = g(N.map((X) => X.map((j) => kn(R, j))));
+      const P = b[_];
+      if (P) {
+        const F = e.map((X, j) => Ka(X.triangles, n, c[j], l(j, I, _, 1))), R = l(t[_].from, I, _, 1), B = g(P.map((X) => X.map((j) => kn(R, j))));
         for (let X = 0; X < e.length; X++)
           if (X !== t[_].from && X !== t[_].to && Wa(B, F[X])) {
             k.push({ bend: _, region: X });
@@ -4519,22 +4519,22 @@ function vp(e, t, n, o = 2e4) {
     S.add(O);
   }
   if (w) {
-    const O = x(v);
+    const O = M(v);
     return { steps: v, blocked: A, ...O.length ? { toolingBlocked: O } : {} };
   }
-  const T = [], E = /* @__PURE__ */ new Set(), P = () => {
+  const T = [], E = /* @__PURE__ */ new Set(), N = () => {
     if (T.length === v.length)
       return !0;
     for (const O of v)
-      if (!(E.has(O) || M > o) && !(y(O, E) >= 0)) {
-        if (E.add(O), T.push(O), P())
+      if (!(E.has(O) || x > o) && !(y(O, E) >= 0)) {
+        if (E.add(O), T.push(O), N())
           return !0;
         E.delete(O), T.pop();
       }
     return !1;
   };
-  if (P()) {
-    const O = x(T);
+  if (N()) {
+    const O = M(T);
     return { steps: [...T], blocked: A, ...O.length ? { toolingBlocked: O } : {} };
   }
   const C = new Set(v), D = [];
@@ -4576,13 +4576,13 @@ function Sp(e, t, n) {
   const o = () => we($("A sheet is a flat plate of one thickness: extrude a closed sketch, and round or bevel its edges after bending."));
   if (e.solidCount(t) !== 1)
     return we($("A sheet is one piece; this body has several."));
-  const { faces: s } = e.topology(t), r = s.filter((g) => g.surface === "plane").sort((g, M) => M.area - g.area)[0];
+  const { faces: s } = e.topology(t), r = s.filter((g) => g.surface === "plane").sort((g, x) => x.area - g.area)[0];
   if (!r)
     return o();
-  const i = s.filter((g) => g.surface === "plane" && W(g.normal, r.normal) < -1 + 1e-9 && Gt(g.area, r.area, r.area)).sort((g, M) => W(re(r.point, M.point), r.normal) - W(re(r.point, g.point), r.normal))[0], a = i ? W(re(r.point, i.point), r.normal) : 0;
+  const i = s.filter((g) => g.surface === "plane" && W(g.normal, r.normal) < -1 + 1e-9 && Gt(g.area, r.area, r.area)).sort((g, x) => W(re(r.point, x.point), r.normal) - W(re(r.point, g.point), r.normal))[0], a = i ? W(re(r.point, i.point), r.normal) : 0;
   if (!i || !(a > 0) || !Gt(e.volume(t), a * r.area, a * r.area))
     return o();
-  const c = [0, 1, 2].reduce((g, M) => Math.abs(r.normal[M]) > Math.abs(r.normal[g]) + 1e-9 ? M : g, 0), f = r.normal[c] > 0 ? r : i, u = f === r ? i : r, l = et(f.normal);
+  const c = [0, 1, 2].reduce((g, x) => Math.abs(r.normal[x]) > Math.abs(r.normal[g]) + 1e-9 ? x : g, 0), f = r.normal[c] > 0 ? r : i, u = f === r ? i : r, l = et(f.normal);
   if (!f.name || !u.name)
     return o();
   const h = c === 0 ? [0, 1, 0] : [1, 0, 0], d = et(ae(h, l, -W(h, l))), p = c === 2 ? [0, 1, 0] : [0, 0, 1], m = et(ae(ae(p, l, -W(p, l)), d, -W(p, d))), b = e.nameFaces(t, s.map(() => null));
@@ -4649,8 +4649,8 @@ function Tp(e, t, n) {
       const m = (p + 1) % 3, b = d[p], g = d[m];
       if (!(b > 1e-5 && g < -1e-5 || b < -1e-5 && g > 1e-5))
         return !1;
-      const M = ae(i.p[p], re(i.p[m], i.p[p]), b / (b - g));
-      return [[c, f], [f, u], [u, c]].every(([y, x]) => W(ht(re(x, y), re(M, y)), l) >= 0);
+      const x = ae(i.p[p], re(i.p[m], i.p[p]), b / (b - g));
+      return [[c, f], [f, u], [u, c]].every(([y, M]) => W(ht(re(M, y), re(x, y)), l) >= 0);
     });
   };
   return s[0].some((i) => s[1].some((a) => [0, 1, 2].every((c) => i.min[c] < a.max[c] && a.min[c] < i.max[c]) && (r(i, a) || r(a, i))));
@@ -4683,17 +4683,17 @@ function Cl(e, t, n, o, s, r, i) {
   const a = zn(n), c = e.topology(n), f = 4 * Eo(c), u = et(re(s.q, s.p)), l = ht(r, u), h = (k) => W(re(k, s.p), r), d = Be(ae(s.p, s.q), 0.5), p = s.top ? a.regions[s.region].a : a.regions[s.region].b, m = (k, _) => fn(e, e.translate(e.extrude(e.profile.polygon([[[k[0], k[1]], [_[0], k[1]], [_[0], _[1]], [k[0], _[1]]]]), _[2] - k[2]), [0, 0, k[2]]), { u: r, v: u, origin: ae(s.p, [0, 0, 0]) }, s.p), b = e.components(e.intersect(n, m([-i, -f, -f], [1, f, f]))), g = b.find((k) => Qn(e.topology(k), a, s).some((_) => W(re(_.p, d), u) * W(re(_.q, d), u) <= 0));
   if (!g)
     throw new L("kernel-failure", $("The sheet could not be cut back for this bend. The model was not changed."));
-  const M = e.topology(g), y = M.edges.flatMap((k) => k.points), x = new Set(M.faces.map((k) => k.name)), v = () => we($`The outside size can only stay if the sheet is cut back by ${Ae(i)} mm for this bend, and there is not that much sheet here. Bend it at the edge (position edge), or use a smaller radius or angle.`);
+  const x = e.topology(g), y = x.edges.flatMap((k) => k.points), M = new Set(x.faces.map((k) => k.name)), v = () => we($`The outside size can only stay if the sheet is cut back by ${Ae(i)} mm for this bend, and there is not that much sheet here. Bend it at the edge (position edge), or use a smaller radius or angle.`);
   for (const k of a.bends)
-    if ((x.has(k.inner) || x.has(k.outer)) && Math.abs(W(k.along, r)) < 1 - 1e-7)
+    if ((M.has(k.inner) || M.has(k.outer)) && Math.abs(W(k.along, r)) < 1 - 1e-7)
       return Math.abs(W(k.along, r)) < 1e-7 ? we($`The outside size can only stay if the sheet is cut back by ${Ae(i)} mm, and the bend of ${t.nodes[k.feature]?.name ?? k.feature} lies there. Bend it at the edge (position edge), or use a smaller radius or angle.`) : we($`This flange meets ${t.nodes[k.feature]?.name ?? k.feature} at a corner that is not square. There the outside size cannot be kept yet. At corners under 90° both can bend at the edge (position edge); at wider ones flanges side by side are not possible yet.`);
   if (y.some((k) => h(k) > 1e-5))
     return we($`Beside this bend the sheet stands still, so it would tear. Cut a slot at both ends of the bend first, from the edge to at least ${Ae(i)} mm past where the bend starts, or bend along a whole side.`);
   const A = (k) => {
-    const _ = k.map((N) => N.name?.split("/").pop().split(":")[0]).map((N) => N && t.nodes[N]).find((N) => N && N.kind === "exact-feature");
+    const _ = k.map((P) => P.name?.split("/").pop().split(":")[0]).map((P) => P && t.nodes[P]).find((P) => P && P.kind === "exact-feature");
     return we($`${_ ? _.name : $("A hole")} lies where this flange bends, because the outside size stays and the sheet is cut back by ${Ae(i)} mm. Move it, or bend at the edge (position edge).`);
-  }, S = M.faces.filter((k) => Np(t, k.name) === "cutout"), w = b.length === 1 ? m([-i, Math.min(...y.map((k) => W(re(k, s.p), u))) - 1, Math.min(...y.map((k) => W(re(k, s.p), l))) - 1], [1, Math.max(...y.map((k) => W(re(k, s.p), u))) + 1, Math.max(...y.map((k) => W(re(k, s.p), l))) + 1]) : g;
-  if (Qn(M, a, s).length > 1 || M.faces.some((k) => k.name === p && k.surface === "plane" && Ap(M, k.index) > 1))
+  }, S = x.faces.filter((k) => Np(t, k.name) === "cutout"), w = b.length === 1 ? m([-i, Math.min(...y.map((k) => W(re(k, s.p), u))) - 1, Math.min(...y.map((k) => W(re(k, s.p), l))) - 1], [1, Math.max(...y.map((k) => W(re(k, s.p), u))) + 1, Math.max(...y.map((k) => W(re(k, s.p), l))) + 1]) : g;
+  if (Qn(x, a, s).length > 1 || x.faces.some((k) => k.name === p && k.surface === "plane" && Ap(x, k.index) > 1))
     return A(S);
   let T;
   try {
@@ -4703,20 +4703,20 @@ function Cl(e, t, n, o, s, r, i) {
   }
   if (!(e.volume(T) > 1e-6) || e.solidCount(T) !== 1)
     return v();
-  const E = e.topology(T), P = Qn(E, a, s, Be(r, -i));
-  if (!P.length)
+  const E = e.topology(T), N = Qn(E, a, s, Be(r, -i));
+  if (!N.length)
     return v();
-  if (P.length > 1)
+  if (N.length > 1)
     return A(S);
-  const C = (k, _) => new Set(k.edges.filter((N) => N.faces.includes(_)).flatMap((N) => N.faces).filter((N) => N !== _).map((N) => k.faces[N].name)), D = (k, _) => k.faces.filter((N) => N.surface === "plane" && W(N.normal, r) > 1 - 1e-7 && Math.abs(h(N.point) - _) < 1e-5), O = D(c, 0).map((k) => ({ name: k.name, next: C(c, k.index) })), I = E.faces.map(() => null);
+  const C = (k, _) => new Set(k.edges.filter((P) => P.faces.includes(_)).flatMap((P) => P.faces).filter((P) => P !== _).map((P) => k.faces[P].name)), D = (k, _) => k.faces.filter((P) => P.surface === "plane" && W(P.normal, r) > 1 - 1e-7 && Math.abs(h(P.point) - _) < 1e-5), O = D(c, 0).map((k) => ({ name: k.name, next: C(c, k.index) })), I = E.faces.map(() => null);
   for (const k of D(E, -i)) {
     const _ = C(E, k.index);
-    let N = null, F = 0;
+    let P = null, F = 0;
     for (const R of O) {
       const B = [...R.next].filter((X) => X && _.has(X)).length;
-      B > F && (F = B, N = R.name);
+      B > F && (F = B, P = R.name);
     }
-    N && (I[k.index] = N);
+    P && (I[k.index] = P);
   }
   return xn(n, cr(e, T, E, o, I));
 }
@@ -4737,17 +4737,17 @@ function Pp(e, t, n, o, s, r, i) {
   const a = zn(n), { thickness: c } = a, f = s.angle, u = zi(e, a, s, f), { radius: l, allowance: h } = u, d = a.regions[r.region], p = (l + c) * Math.tan(f * It / 2), m = s.size;
   if (m <= p + 1e-6 && we($`This flange must be longer than ${Ae(p)} mm: that much of its length is the bend itself (radius ${Ae(l)}, thickness ${Ae(c)}, ${Ae(f)}°).`), s.inset)
     return Fl(e, t, n, o, s, r, i, { steps: [{ arc: f, r: l }, { line: m - p }], reach: s.bendPosition === "inward" ? p : 0, kind: "flange", inset: s.inset, ...s.relief ? { relief: s.relief } : {}, setback: p });
-  const b = () => we($("An earlier flange of this feature took an edge away. Give the edges to separate flange features.")), g = e.topology(n), [M, ...y] = Qn(g, a, r).filter((he) => [he.p, he.q].every((at) => W(re(at, r.p), re(at, r.q)) < 1e-6));
-  if (!M || y.length)
+  const b = () => we($("An earlier flange of this feature took an edge away. Give the edges to separate flange features.")), g = e.topology(n), [x, ...y] = Qn(g, a, r).filter((he) => [he.p, he.q].every((at) => W(re(at, r.p), re(at, r.q)) < 1e-6));
+  if (!x || y.length)
     return b();
-  const x = et(g.edges[M.index].faces.map((he) => g.faces[he]).find((he) => he.name !== d.a && he.name !== d.b).normal), v = s.bendPosition === "inward", A = v ? Cl(e, t, n, o, { ...r, p: M.p, q: M.q }, x, p) : n, S = v ? e.topology(A) : g, w = v ? Qn(S, a, { ...r, p: M.p, q: M.q }, Be(x, -p))[0] : M;
+  const M = et(g.edges[x.index].faces.map((he) => g.faces[he]).find((he) => he.name !== d.a && he.name !== d.b).normal), v = s.bendPosition === "inward", A = v ? Cl(e, t, n, o, { ...r, p: x.p, q: x.q }, M, p) : n, S = v ? e.topology(A) : g, w = v ? Qn(S, a, { ...r, p: x.p, q: x.q }, Be(M, -p))[0] : x;
   if (!w)
     return b();
   const T = w.index;
-  let [E, P] = [w.p, w.q];
-  const C = et(re(P, E)), D = W(C, d.frame.u), O = W(C, d.frame.v);
-  (Math.abs(D) > 1e-9 ? D < 0 : O < 0) && ([E, P] = [P, E]);
-  const I = et(re(P, E)), k = Ot(re(P, E)), _ = r.top ? d.frame.n : Be(d.frame.n, -1), N = W(re(E, d.frame.origin), I), F = Math.cos(f * It), R = Math.sin(f * It), B = ae(Be(x, F), _, R), X = ae(Be(_, F), x, -R), j = ae(E, _, l), V = ae(j, X, -(r.top ? l : l + c)), J = { origin: ae(V, B, -p), u: I, v: B, n: r.top ? X : Be(X, -1) }, ne = { ...J, origin: ae(J.origin, I, -N) }, Q = Math.min(1e-3, c / 100), be = e.translate(e.extrude(e.profile.polygon([[[Q, p + Q], [k - Q, p + Q], [k - Q, m - Q], [Q, m - Q]]]), c - 2 * Q), [0, 0, Q]), fe = W(ht(J.u, J.v), J.n) > 0 ? Be(J.n, -c) : [0, 0, 0];
+  let [E, N] = [w.p, w.q];
+  const C = et(re(N, E)), D = W(C, d.frame.u), O = W(C, d.frame.v);
+  (Math.abs(D) > 1e-9 ? D < 0 : O < 0) && ([E, N] = [N, E]);
+  const I = et(re(N, E)), k = Ot(re(N, E)), _ = r.top ? d.frame.n : Be(d.frame.n, -1), P = W(re(E, d.frame.origin), I), F = Math.cos(f * It), R = Math.sin(f * It), B = ae(Be(M, F), _, R), X = ae(Be(_, F), M, -R), j = ae(E, _, l), V = ae(j, X, -(r.top ? l : l + c)), J = { origin: ae(V, B, -p), u: I, v: B, n: r.top ? X : Be(X, -1) }, ne = { ...J, origin: ae(J.origin, I, -P) }, Q = Math.min(1e-3, c / 100), be = e.translate(e.extrude(e.profile.polygon([[[Q, p + Q], [k - Q, p + Q], [k - Q, m - Q], [Q, m - Q]]]), c - 2 * Q), [0, 0, Q]), fe = W(ht(J.u, J.v), J.n) > 0 ? Be(J.n, -c) : [0, 0, 0];
   m - p > 2 * Q && k > 2 * Q && Bi(e, fn(e, be, J, ae(J.origin, fe)), A) > 1e-6 && we($("This flange would run into another part of the sheet. Make it shorter or bend it less."));
   let z;
   try {
@@ -4761,7 +4761,7 @@ function Pp(e, t, n, o, s, r, i) {
   const Z = e.topology(z), ie = Eo(Z), xe = Bt(o, `fbi${i}`), Ie = Bt(o, `fbo${i}`), Ve = Z.faces.map((he) => {
     if (S.faces.some((se) => _l(se, he, ie)))
       return null;
-    const at = (se) => Bt(o, se + i), pt = (se, _e) => he.surface === "plane" && W(he.normal, se) > 1 - 1e-7 && Math.abs(W(re(he.point, _e), se)) < 1e-5 * ie;
+    const at = (se) => Bt(o, se + i), pt = (se, Ce) => he.surface === "plane" && W(he.normal, se) > 1 - 1e-7 && Math.abs(W(re(he.point, Ce), se)) < 1e-5 * ie;
     if (he.surface === "cylinder")
       return Gt(he.radius ?? 0, l, ie) ? xe : Gt(he.radius ?? 0, l + c, ie) ? Ie : null;
     const st = ae(j, X, -l);
@@ -4771,13 +4771,13 @@ function Pp(e, t, n, o, s, r, i) {
       return at("fo");
     if (pt(B, ae(ne.origin, B, m)))
       return at("fe");
-    const qe = pt(Be(I, -1), E) ? "s" : pt(I, P) ? "z" : void 0, H = Z.edges.filter((se) => se.faces.includes(he.index)).flatMap((se) => se.faces).map((se) => Z.faces[se]).filter((se) => se.surface === "cylinder");
-    return qe ? at([l, l + c].every((se) => H.some((_e) => Gt(_e.radius ?? 0, se, ie))) ? `fb${qe}` : `f${qe}`) : null;
-  }), Le = cr(e, z, Z, o, Ve), q = d.flat, ee = $o(d.frame, E), pe = is(q, ee[0], ee[1]), le = vo(q, W(I, d.frame.u), W(I, d.frame.v)), $e = vo(q, W(x, d.frame.u), W(x, d.frame.v)), Re = h - p, ce = Bt(o, `fi${i}`), Ye = Bt(o, `fo${i}`);
+    const qe = pt(Be(I, -1), E) ? "s" : pt(I, N) ? "z" : void 0, H = Z.edges.filter((se) => se.faces.includes(he.index)).flatMap((se) => se.faces).map((se) => Z.faces[se]).filter((se) => se.surface === "cylinder");
+    return qe ? at([l, l + c].every((se) => H.some((Ce) => Gt(Ce.radius ?? 0, se, ie))) ? `fb${qe}` : `f${qe}`) : null;
+  }), Le = cr(e, z, Z, o, Ve), q = d.flat, ee = $o(d.frame, E), pe = is(q, ee[0], ee[1]), le = vo(q, W(I, d.frame.u), W(I, d.frame.v)), $e = vo(q, W(M, d.frame.u), W(M, d.frame.v)), Re = h - p, ce = Bt(o, `fi${i}`), Ye = Bt(o, `fo${i}`);
   return wt.set(Le, {
     ...a,
-    regions: [...a.regions, { feature: o, a: r.top ? ce : Ye, b: r.top ? Ye : ce, frame: ne, flat: { o: [pe[0] + $e[0] * Re - le[0] * N, pe[1] + $e[1] * Re - le[1] * N], u: le, v: $e } }],
-    bends: [...a.bends, { feature: o, inner: xe, outer: Ie, ...u, position: s.bendPosition, cutBack: s.bendPosition === "inward" ? p : 0, axis: j, along: I, start: Be(_, -1), out: x, from: r.region, to: a.regions.length, strip: { o: pe, u: le, v: $e, from: 0, to: k }, up: r.top }]
+    regions: [...a.regions, { feature: o, a: r.top ? ce : Ye, b: r.top ? Ye : ce, frame: ne, flat: { o: [pe[0] + $e[0] * Re - le[0] * P, pe[1] + $e[1] * Re - le[1] * P], u: le, v: $e } }],
+    bends: [...a.bends, { feature: o, inner: xe, outer: Ie, ...u, position: s.bendPosition, cutBack: s.bendPosition === "inward" ? p : 0, axis: j, along: I, start: Be(_, -1), out: M, from: r.region, to: a.regions.length, strip: { o: pe, u: le, v: $e, from: 0, to: k }, up: r.top }]
   }), Le;
 }
 const ti = (e, t) => [e[0] * Math.cos(t) - e[1] * Math.sin(t), e[0] * Math.sin(t) + e[1] * Math.cos(t)];
@@ -4850,33 +4850,33 @@ function Op(e, t, n, o, s) {
       const m = [r.bends.indexOf(d), r.bends.indexOf(p)].sort().join();
       if (l.has(m) || (l.add(m), Math.abs(W(d.along, p.along)) > 1 - 1e-6))
         continue;
-      const { frame: b } = r.regions[d.from], g = (V) => ae(V.axis, V.start, V.radius), M = $o(b, g(d)), y = $o(b, g(p)), x = [W(d.along, b.u), W(d.along, b.v)], v = [W(p.along, b.u), W(p.along, b.v)], A = x[0] * v[1] - x[1] * v[0];
+      const { frame: b } = r.regions[d.from], g = (V) => ae(V.axis, V.start, V.radius), x = $o(b, g(d)), y = $o(b, g(p)), M = [W(d.along, b.u), W(d.along, b.v)], v = [W(p.along, b.u), W(p.along, b.v)], A = M[0] * v[1] - M[1] * v[0];
       if (Math.abs(A) < 1e-9)
         continue;
-      const S = ((y[0] - M[0]) * v[1] - (y[1] - M[1]) * v[0]) / A, w = [M[0] + x[0] * S, M[1] + x[1] * S], T = (V) => W(re(ei(b, w[0], w[1]), V.axis), V.along), E = (V) => Math.min(Math.abs(T(V) - V.strip.from), Math.abs(T(V) - V.strip.to)) <= c + 2 * (Math.max(d.radius, p.radius) + i) + 1e-6;
+      const S = ((y[0] - x[0]) * v[1] - (y[1] - x[1]) * v[0]) / A, w = [x[0] + M[0] * S, x[1] + M[1] * S], T = (V) => W(re(ei(b, w[0], w[1]), V.axis), V.along), E = (V) => Math.min(Math.abs(T(V) - V.strip.from), Math.abs(T(V) - V.strip.to)) <= c + 2 * (Math.max(d.radius, p.radius) + i) + 1e-6;
       if (!E(d) || !E(p))
         continue;
-      const P = [], C = (V) => {
+      const N = [], C = (V) => {
         const J = [W(V.out, b.u), W(V.out, b.v)];
         return [-J[0], -J[1]];
-      }, D = C(p), O = C(d), I = [x[0] * (W(D, x) >= 0 ? 1 : -1), x[1] * (W(D, x) >= 0 ? 1 : -1)], k = [v[0] * (W(O, v) >= 0 ? 1 : -1), v[1] * (W(O, v) >= 0 ? 1 : -1)], _ = w, N = c, F = [_, [_[0] + I[0] * N, _[1] + I[1] * N], [_[0] + (I[0] + k[0]) * N, _[1] + (I[1] + k[1]) * N], [_[0] + k[0] * N, _[1] + k[1] * N]], R = W(ht(b.u, b.v), b.n) > 0, B = i + 2 * h;
-      P.push(fn(e, e.translate(e.extrude(e.profile.polygon([F.map((V) => [V[0], V[1]])]), B), [0, 0, R ? -i - h : -h]), b, b.origin));
+      }, D = C(p), O = C(d), I = [M[0] * (W(D, M) >= 0 ? 1 : -1), M[1] * (W(D, M) >= 0 ? 1 : -1)], k = [v[0] * (W(O, v) >= 0 ? 1 : -1), v[1] * (W(O, v) >= 0 ? 1 : -1)], _ = w, P = c, F = [_, [_[0] + I[0] * P, _[1] + I[1] * P], [_[0] + (I[0] + k[0]) * P, _[1] + (I[1] + k[1]) * P], [_[0] + k[0] * P, _[1] + k[1] * P]], R = W(ht(b.u, b.v), b.n) > 0, B = i + 2 * h;
+      N.push(fn(e, e.translate(e.extrude(e.profile.polygon([F.map((V) => [V[0], V[1]])]), B), [0, 0, R ? -i - h : -h]), b, b.origin));
       for (const [V, J] of [[d, I], [p, k]]) {
         const ne = V.angle, Q = Be(V.start, -1), be = V.out, fe = ht(be, Q), z = T(V), G = Math.sign(J[0] * W(V.along, b.u) + J[1] * W(V.along, b.v)) || 1, te = z, Z = z + G * c, ie = Math.min(0.5, ne / 10), xe = e.extrude(Gi(e, Ui([{ arc: ne + ie, r: V.radius - h }], i + 2 * h), i + 2 * h), c), Ie = ae(ae(V.axis, V.start, V.radius - h), V.along, W(fe, V.along) > 0 ? Math.min(te, Z) : Math.max(te, Z));
-        P.push(e.rotate(fn(e, xe, { u: be, v: Q }, Ie), [V.along[0], V.along[1], V.along[2]], -ie * (W(ht(V.start, V.out), V.along) > 0 ? 1 : -1), [V.axis[0], V.axis[1], V.axis[2]]));
+        N.push(e.rotate(fn(e, xe, { u: be, v: Q }, Ie), [V.along[0], V.along[1], V.along[2]], -ie * (W(ht(V.start, V.out), V.along) > 0 ? 1 : -1), [V.axis[0], V.axis[1], V.axis[2]]));
       }
-      const X = e.volume(f), j = e.subtract(f, ...P);
+      const X = e.volume(f), j = e.subtract(f, ...N);
       e.solidCount(j) !== 1 && we($("This corner relief would cut the sheet apart. Make it smaller.")), X - e.volume(j) > 1e-9 && (f = xn(n, j), u++);
     }
   return u || we($("There is no corner here where this flange meets another: a corner relief needs two bends whose lines meet at their ends.")), f;
 }
 const Ol = 0.1;
 function Fl(e, t, n, o, s, r, i, a) {
-  const c = zn(n), { thickness: f } = c, u = c.regions[r.region], { steps: l, reach: h, kind: d } = a, p = d === "hem", m = () => we(p ? $("An earlier hem of this feature took an edge away. Give the edges to separate hem features.") : $("An earlier flange of this feature took an edge away. Give the edges to separate flange features.")), b = e.topology(n), [g, ...M] = Qn(b, c, r).filter((q) => [q.p, q.q].every((ee) => W(re(ee, r.p), re(ee, r.q)) < 1e-6));
-  if (!g || M.length)
+  const c = zn(n), { thickness: f } = c, u = c.regions[r.region], { steps: l, reach: h, kind: d } = a, p = d === "hem", m = () => we(p ? $("An earlier hem of this feature took an edge away. Give the edges to separate hem features.") : $("An earlier flange of this feature took an edge away. Give the edges to separate flange features.")), b = e.topology(n), [g, ...x] = Qn(b, c, r).filter((q) => [q.p, q.q].every((ee) => W(re(ee, r.p), re(ee, r.q)) < 1e-6));
+  if (!g || x.length)
     return m();
   const y = et(b.edges[g.index].faces.map((q) => b.faces[q]).find((q) => q.name !== u.a && q.name !== u.b).normal);
-  let x, v, A;
+  let M, v, A;
   const S = (q, ee) => {
     const pe = et(re(ee, q)), le = W(pe, u.frame.u), $e = W(pe, u.frame.v);
     return (Math.abs(le) > 1e-9 ? le < 0 : $e < 0) ? [ee, q] : [q, ee];
@@ -4884,22 +4884,22 @@ function Fl(e, t, n, o, s, r, i, a) {
   if (a.inset) {
     [v, A] = S(g.p, g.q);
     const q = Ot(re(A, v));
-    if (q - w - T > 1e-3 || we($`This edge is ${Ae(q)} mm long: there is nothing left of it between the two insets.`), x = n, h > 0) {
+    if (q - w - T > 1e-3 || we($`This edge is ${Ae(q)} mm long: there is nothing left of it between the two insets.`), M = n, h > 0) {
       const ee = a.relief ?? { kind: "rectangular", width: -1, depth: -1 }, pe = ee.kind === "tear" ? Ol : ee.width < 0 ? f : ee.width, le = ee.kind === "tear" ? 0 : ee.depth < 0 ? f : ee.depth, $e = w > 1e-9 ? w - pe : -1, Re = q - T + (T > 1e-9 ? pe : 1), ce = [e.profile.polygon([[[-h, $e], [1, $e], [1, Re], [-h, Re]]])];
       for (const [pt, st, qe] of [[w, w - pe, w], [T, q - T, q - T + pe]])
         pt <= 1e-9 || le <= 0 || (ee.kind === "round" && le > pe / 2 ? ce.push(e.profile.polygon([[[-(h + le - pe / 2), st], [-h, st], [-h, qe], [-(h + le - pe / 2), qe]]]), e.profile.translate(e.profile.circle(pe / 2), [-(h + le - pe / 2), (st + qe) / 2])) : ce.push(e.profile.polygon([[[-(h + le), st], [-h, st], [-h, qe], [-(h + le), qe]]])));
       const Ye = 4 * Eo(b), he = fn(e, e.translate(e.extrude(e.profile.union(ce[0], ...ce.slice(1)), 2 * Ye), [0, 0, -Ye]), { u: y, v: et(re(A, v)) }, v), at = e.subtract(n, he);
-      e.solidCount(at) !== 1 && we($("The notch for this flange and its reliefs would cut the sheet apart. Make the reliefs smaller, or the insets larger.")), x = xn(n, at);
+      e.solidCount(at) !== 1 && we($("The notch for this flange and its reliefs would cut the sheet apart. Make the reliefs smaller, or the insets larger.")), M = xn(n, at);
     }
     v = ae(v, y, -h), A = ae(A, y, -h);
   } else {
-    x = h > 0 ? Cl(e, t, n, o, { ...r, p: g.p, q: g.q }, y, h) : n;
-    const q = h > 0 ? Qn(e.topology(x), c, { ...r, p: g.p, q: g.q }, Be(y, -h))[0] : g;
+    M = h > 0 ? Cl(e, t, n, o, { ...r, p: g.p, q: g.q }, y, h) : n;
+    const q = h > 0 ? Qn(e.topology(M), c, { ...r, p: g.p, q: g.q }, Be(y, -h))[0] : g;
     if (!q)
       return m();
     [v, A] = S(q.p, q.q);
   }
-  const E = e.topology(x), P = et(re(A, v)), C = Ot(re(A, v)), D = C - w - T, O = r.top ? u.frame.n : Be(u.frame.n, -1), I = W(re(v, u.frame.origin), P), k = Ui(l, f), _ = (q, ee, pe = 0) => ae(ae(ae(v, y, q), O, ee), P, pe), N = (q) => ae(Be(y, q[0]), O, q[1]);
+  const E = e.topology(M), N = et(re(A, v)), C = Ot(re(A, v)), D = C - w - T, O = r.top ? u.frame.n : Be(u.frame.n, -1), I = W(re(v, u.frame.origin), N), k = Ui(l, f), _ = (q, ee, pe = 0) => ae(ae(ae(v, y, q), O, ee), N, pe), P = (q) => ae(Be(y, q[0]), O, q[1]);
   let F;
   try {
     F = e.extrude(Gi(e, k, f), D);
@@ -4907,24 +4907,24 @@ function Fl(e, t, n, o, s, r, i, a) {
     return we(p ? $("This hem turns so far that it runs into itself. Turn it less, or make it larger.") : $("This flange could not be built. Make it longer, or bend it less."));
   }
   const R = ht(y, O);
-  F = fn(e, F, { u: y, v: O }, W(R, P) > 0 ? ae(v, P, w) : ae(A, P, -T)), Bi(e, F, x) > 1e-6 && we(p ? $("This hem would run into another part of the sheet. Make it smaller, or turn it less.") : $("This flange would run into another part of the sheet. Make it shorter or bend it less."));
-  const B = e.union(x, F), X = k.pieces.reduce((q, ee) => q + (ee.line ?? Math.abs(ee.arc.sweep) * (ee.arc.r + f / 2)), 0), j = e.volume(B) - e.volume(x), V = D * f * X;
+  F = fn(e, F, { u: y, v: O }, W(R, N) > 0 ? ae(v, N, w) : ae(A, N, -T)), Bi(e, F, M) > 1e-6 && we(p ? $("This hem would run into another part of the sheet. Make it smaller, or turn it less.") : $("This flange would run into another part of the sheet. Make it shorter or bend it less."));
+  const B = e.union(M, F), X = k.pieces.reduce((q, ee) => q + (ee.line ?? Math.abs(ee.arc.sweep) * (ee.arc.r + f / 2)), 0), j = e.volume(B) - e.volume(M), V = D * f * X;
   if (e.solidCount(B) !== 1 || Math.abs(j - V) > 1e-5 * V)
     throw new L("kernel-failure", p ? $`The exact kernel built a hem of ${Ae(j)} mm³ instead of ${Ae(V)} mm³. The model was not changed.` : $`The exact kernel built a flange of ${Ae(j)} mm³ instead of ${Ae(V)} mm³. The model was not changed.`);
-  const J = e.topology(B), ne = Eo(J), Q = (q) => Bt(o, `${q}${i}`), be = (q, ee) => p ? Bt(o, `h${q}${i}.${ee}`) : Bt(o, `${q === "r" ? "fi" : q === "o" ? "fo" : q === "bi" ? "fbi" : "fbo"}${i}`), fe = vo(u.flat, W(y, u.frame.u), W(y, u.frame.v)), z = vo(u.flat, W(P, u.frame.u), W(P, u.frame.v)), G = $o(u.frame, v), te = is(u.flat, G[0], G[1]), Z = [], ie = [];
+  const J = e.topology(B), ne = Eo(J), Q = (q) => Bt(o, `${q}${i}`), be = (q, ee) => p ? Bt(o, `h${q}${i}.${ee}`) : Bt(o, `${q === "r" ? "fi" : q === "o" ? "fo" : q === "bi" ? "fbi" : "fbo"}${i}`), fe = vo(u.flat, W(y, u.frame.u), W(y, u.frame.v)), z = vo(u.flat, W(N, u.frame.u), W(N, u.frame.v)), G = $o(u.frame, v), te = is(u.flat, G[0], G[1]), Z = [], ie = [];
   let xe = 0, Ie = r.region;
   const Ve = J.faces.map((q) => {
     if (E.faces.some((le) => _l(le, q, ne)))
       return null;
     for (const [le, $e] of k.pieces.entries()) {
-      if ($e.arc && q.surface === "cylinder" && q.axis && Math.abs(W(et(q.axis.direction), P)) > 1 - 1e-9 && Ot(ht(re(q.axis.origin, _(...$e.arc.center)), P)) < 1e-5 * ne) {
+      if ($e.arc && q.surface === "cylinder" && q.axis && Math.abs(W(et(q.axis.direction), N)) > 1 - 1e-9 && Ot(ht(re(q.axis.origin, _(...$e.arc.center)), N)) < 1e-5 * ne) {
         if (Gt(q.radius ?? 0, $e.arc.r, ne))
           return be("bi", le);
         if (Gt(q.radius ?? 0, $e.arc.r + f, ne))
           return be("bo", le);
       }
       if ($e.line !== void 0 && q.surface === "plane") {
-        const Re = N($e.left), ce = _(...$e.start), Ye = W(re(q.point, ce), N($e.d));
+        const Re = P($e.left), ce = _(...$e.start), Ye = W(re(q.point, ce), P($e.d));
         if (Ye < -1e-6 * ne || Ye > $e.line + 1e-6 * ne)
           continue;
         if (W(q.normal, Re) > 1 - 1e-7 && Math.abs(W(re(q.point, ce), Re)) < 1e-5 * ne)
@@ -4934,16 +4934,16 @@ function Fl(e, t, n, o, s, r, i, a) {
       }
     }
     const ee = k.d, pe = _(...k.end);
-    return q.surface === "plane" && W(q.normal, N(ee)) > 1 - 1e-7 && Math.abs(W(re(q.point, pe), N(ee))) < 1e-5 * ne ? Q(p ? "he" : "fe") : null;
+    return q.surface === "plane" && W(q.normal, P(ee)) > 1 - 1e-7 && Math.abs(W(re(q.point, pe), P(ee))) < 1e-5 * ne ? Q(p ? "he" : "fe") : null;
   }), Le = cr(e, B, J, o, Ve);
   for (const [q, ee] of k.pieces.entries()) {
     if (ee.line !== void 0) {
-      const qe = !p && !Z.length ? a.setback ?? 0 : 0, H = N(ee.left), se = _(...ee.start), _e = r.top ? se : ae(se, H, -f), En = N(ee.d), Po = r.top ? H : Be(H, -1), as = [te[0] + fe[0] * (xe - qe) - z[0] * I, te[1] + fe[1] * (xe - qe) - z[1] * I];
-      Z.push({ feature: o, a: r.top ? be("r", q) : be("o", q), b: r.top ? be("o", q) : be("r", q), frame: { origin: ae(ae(_e, P, -I), En, -qe), u: P, v: En, n: Po }, flat: { o: as, u: z, v: fe } }), Ie = c.regions.length + Z.length - 1, xe += ee.line;
+      const qe = !p && !Z.length ? a.setback ?? 0 : 0, H = P(ee.left), se = _(...ee.start), Ce = r.top ? se : ae(se, H, -f), En = P(ee.d), Po = r.top ? H : Be(H, -1), as = [te[0] + fe[0] * (xe - qe) - z[0] * I, te[1] + fe[1] * (xe - qe) - z[1] * I];
+      Z.push({ feature: o, a: r.top ? be("r", q) : be("o", q), b: r.top ? be("o", q) : be("r", q), frame: { origin: ae(ae(Ce, N, -I), En, -qe), u: N, v: En, n: Po }, flat: { o: as, u: z, v: fe } }), Ie = c.regions.length + Z.length - 1, xe += ee.line;
       continue;
     }
     const { center: pe, sweep: le, r: $e } = ee.arc, Re = zi(e, c, { ...s, radius: $e }, Math.abs(le) / It), ce = _(...pe), Ye = _(...ee.start), he = le > 0, at = be("bi", q), pt = be("bo", q), st = k.pieces[q + 1]?.line !== void 0 ? c.regions.length + Z.length : Ie;
-    ie.push({ feature: o, inner: at, outer: pt, ...Re, ...p ? {} : { position: s.bendPosition, cutBack: h }, axis: ce, along: P, start: et(re(Ye, ce)), out: N(ee.d), from: Ie, to: st, strip: { o: [te[0] + fe[0] * xe, te[1] + fe[1] * xe], u: z, v: fe, from: w, to: C - T }, up: he === r.top }), xe += Re.allowance;
+    ie.push({ feature: o, inner: at, outer: pt, ...Re, ...p ? {} : { position: s.bendPosition, cutBack: h }, axis: ce, along: N, start: et(re(Ye, ce)), out: P(ee.d), from: Ie, to: st, strip: { o: [te[0] + fe[0] * xe, te[1] + fe[1] * xe], u: z, v: fe, from: w, to: C - T }, up: he === r.top }), xe += Re.allowance;
   }
   return wt.set(Le, { ...c, regions: [...c.regions, ...Z], bends: [...c.bends, ...ie] }), Le;
 }
@@ -4952,14 +4952,14 @@ const Fp = (e, t, n) => {
   return o < -1e-9 ? o + 2 * Math.PI : o;
 };
 function Dp(e, t, { from: n, along: o, normal: s, out: r, allowance: i, radius: a, thickness: c }) {
-  const f = ae(n, r, -i / 2), u = 4 * Eo(e.topology(t)), l = s, h = (P, C) => fn(e, e.translate(e.extrude(e.profile.polygon([[[P, -u], [C, -u], [C, u], [P, u]]]), 2 * u), [0, 0, -u]), { u: r, v: o }, f), d = e.intersect(t, h(-u, 0)), p = e.intersect(t, h(0, i)), m = e.intersect(t, h(i, u)), b = e.topology(p).edges.flatMap((P) => P.points).map((P) => W(re(P, f), o)), g = Math.min(...b), M = Math.max(...b), y = M - g;
+  const f = ae(n, r, -i / 2), u = 4 * Eo(e.topology(t)), l = s, h = (N, C) => fn(e, e.translate(e.extrude(e.profile.polygon([[[N, -u], [C, -u], [C, u], [N, u]]]), 2 * u), [0, 0, -u]), { u: r, v: o }, f), d = e.intersect(t, h(-u, 0)), p = e.intersect(t, h(0, i)), m = e.intersect(t, h(i, u)), b = e.topology(p).edges.flatMap((N) => N.points).map((N) => W(re(N, f), o)), g = Math.min(...b), x = Math.max(...b), y = x - g;
   if (!(e.volume(d) > 1e-9) || !(e.volume(m) > 1e-9) || !(e.volume(p) > 1e-9))
     return Li(new Error("does not cut the sheet in two"), i);
   (e.solidCount(p) !== 1 || Math.abs(e.volume(p) - y * i * c) > 1e-6 * y * i * c) && we($("A fold of 180° needs the sheet whole across the bend: no hole or notch may reach into it. Move the line, or fold it less."));
-  const x = Ui([{ arc: 180, r: a }], c);
-  let v = fn(e, e.extrude(Gi(e, x, c), y), { u: r, v: l }, f);
+  const M = Ui([{ arc: 180, r: a }], c);
+  let v = fn(e, e.extrude(Gi(e, M, c), y), { u: r, v: l }, f);
   const A = ht(r, l), S = W(A, o) > 0;
-  v = e.translate(v, Be(o, S ? g : M));
+  v = e.translate(v, Be(o, S ? g : x));
   const w = ae(f, l, a), T = e.rotate(e.translate(m, Be(r, -i)), [o[0], o[1], o[2]], 180, [w[0], w[1], w[2]]);
   Bi(e, T, d) > 1e-6 && we($("Folded like this the sheet would run into itself. Bend it less, or move the line."));
   const E = e.union(d, v, T);
@@ -4968,41 +4968,41 @@ function Dp(e, t, { from: n, along: o, normal: s, out: r, allowance: i, radius: 
   return E;
 }
 function Rp(e, t, n, o, s) {
-  const r = zn(t), { thickness: i } = r, a = o.size, c = zi(e, r, o, a), { radius: f, allowance: u } = c, l = r.regions[s.region], { frame: h } = l, [d, p, m, b] = o.line, g = s.top ? h.n : Be(h.n, -1), M = s.top ? 0 : -i, y = (H) => ae(H, h.n, M), x = y(ei(h, d, p)), v = y(ei(h, m, b)), A = et(re(v, x)), S = ht(A, g), w = o.moves === "left" ? Be(S, -1) : S, T = e.topology(t), E = ae(x, w, -u);
-  let P;
+  const r = zn(t), { thickness: i } = r, a = o.size, c = zi(e, r, o, a), { radius: f, allowance: u } = c, l = r.regions[s.region], { frame: h } = l, [d, p, m, b] = o.line, g = s.top ? h.n : Be(h.n, -1), x = s.top ? 0 : -i, y = (H) => ae(H, h.n, x), M = y(ei(h, d, p)), v = y(ei(h, m, b)), A = et(re(v, M)), S = ht(A, g), w = o.moves === "left" ? Be(S, -1) : S, T = e.topology(t), E = ae(M, w, -u);
+  let N;
   if (a >= 180 - 1e-9)
-    P = Dp(e, t, { from: x, along: A, normal: g, out: w, allowance: u, radius: f, thickness: i });
+    N = Dp(e, t, { from: M, along: A, normal: g, out: w, allowance: u, radius: f, thickness: i });
   else
     try {
-      P = e.sheetMetal.fold(t, [x, v], a, { radius: f, kFactor: c.kFactor, fixed: E });
+      N = e.sheetMetal.fold(t, [M, v], a, { radius: f, kFactor: c.kFactor, fixed: E });
     } catch (H) {
       return Li(H, u);
     }
-  const C = ae(x, w, -u / 2), D = ae(C, g, f), O = Math.cos(a * It), I = Math.sin(a * It), k = (H) => {
-    const se = W(H, w), _e = W(H, g);
-    return ae(ae(ae(H, w, se * (O - 1) - _e * I), g, _e * (O - 1) + se * I), A, 0);
-  }, _ = (H) => ae(D, k(re(ae(H, w, -u), D))), N = e.volume(t), F = a * It * i * i * Math.abs(0.5 - c.kFactor), R = e.topology(P), B = Eo(R), X = T.edges.filter((H) => H.faces.some((se) => T.faces[se].name === l.a)).flatMap((H) => H.points.map((se) => W(re(se, x), A))), j = Math.min(...X), V = Math.max(...X);
-  if (Math.abs(e.volume(P) - N) > 3 * F * (V - j) + 1e-5 * N)
-    throw new L("kernel-failure", $`The exact kernel folded ${Ae(N)} mm³ into ${Ae(e.volume(P))} mm³. The model was not changed.`);
+  const C = ae(M, w, -u / 2), D = ae(C, g, f), O = Math.cos(a * It), I = Math.sin(a * It), k = (H) => {
+    const se = W(H, w), Ce = W(H, g);
+    return ae(ae(ae(H, w, se * (O - 1) - Ce * I), g, Ce * (O - 1) + se * I), A, 0);
+  }, _ = (H) => ae(D, k(re(ae(H, w, -u), D))), P = e.volume(t), F = a * It * i * i * Math.abs(0.5 - c.kFactor), R = e.topology(N), B = Eo(R), X = T.edges.filter((H) => H.faces.some((se) => T.faces[se].name === l.a)).flatMap((H) => H.points.map((se) => W(re(se, M), A))), j = Math.min(...X), V = Math.max(...X);
+  if (Math.abs(e.volume(N) - P) > 3 * F * (V - j) + 1e-5 * P)
+    throw new L("kernel-failure", $`The exact kernel folded ${Ae(P)} mm³ into ${Ae(e.volume(N))} mm³. The model was not changed.`);
   const J = (H, se) => H.surface === "cylinder" && Gt(H.radius ?? 0, se, B) && !!H.axis && Math.abs(W(et(H.axis.direction), A)) > 1 - 1e-9 && Ot(ht(re(H.axis.origin, D), A)) < 1e-5 * B, ne = R.faces.map((H) => J(H, f) ? "inner" : J(H, f + i) ? "outer" : "rest"), Q = R.faces.map(() => /* @__PURE__ */ new Set());
   for (const H of R.edges)
     for (const se of H.faces)
-      for (const _e of H.faces)
-        se !== _e && Q[se].add(_e);
-  const be = new Set(R.faces.flatMap((H, se) => ne[se] !== "rest" || [...Q[se]].some((_e) => ne[_e] === "inner") && [...Q[se]].some((_e) => ne[_e] === "outer") ? [se] : [])), fe = /* @__PURE__ */ new Set(), z = [], G = k(g), te = _(ae(x, w, u / 2));
+      for (const Ce of H.faces)
+        se !== Ce && Q[se].add(Ce);
+  const be = new Set(R.faces.flatMap((H, se) => ne[se] !== "rest" || [...Q[se]].some((Ce) => ne[Ce] === "inner") && [...Q[se]].some((Ce) => ne[Ce] === "outer") ? [se] : [])), fe = /* @__PURE__ */ new Set(), z = [], G = k(g), te = _(ae(M, w, u / 2));
   for (R.faces.forEach((H, se) => {
-    if (!(ne[se] !== "rest" || H.surface !== "plane" || ![...Q[se]].some((_e) => ne[_e] !== "rest")))
-      for (const [_e, En] of [[G, 0], [Be(G, -1), -i]])
-        W(H.normal, _e) > 1 - 1e-7 && Math.abs(W(re(H.point, ae(te, G, En)), _e)) < 1e-5 * B && W(re(H.point, te), k(w)) > -1e-6 * B && z.push(se);
+    if (!(ne[se] !== "rest" || H.surface !== "plane" || ![...Q[se]].some((Ce) => ne[Ce] !== "rest")))
+      for (const [Ce, En] of [[G, 0], [Be(G, -1), -i]])
+        W(H.normal, Ce) > 1 - 1e-7 && Math.abs(W(re(H.point, ae(te, G, En)), Ce)) < 1e-5 * B && W(re(H.point, te), k(w)) > -1e-6 * B && z.push(se);
   }); z.length; ) {
     const H = z.pop();
     fe.has(H) || be.has(H) || (fe.add(H), z.push(...Q[H]));
   }
-  Tp(e, P, (H) => fe.has(H) ? 1 : be.has(H) ? void 0 : 0) && we($("Folded like this the sheet would run into itself. Bend it less, or move the line."));
+  Tp(e, N, (H) => fe.has(H) ? 1 : be.has(H) ? void 0 : 0) && we($("Folded like this the sheet would run into itself. Bend it less, or move the line."));
   const Z = new Set(R.faces.flatMap((H, se) => !fe.has(se) && !be.has(se) && H.name ? [H.name] : [])), ie = (H) => Bt(n, H), xe = s.top ? l.a : l.b, Ie = s.top ? l.b : l.a, Ve = new Set(R.faces.flatMap((H, se) => fe.has(se) && H.name ? [H.name] : [])), Le = ie("fbi0"), q = ie("fbo0"), ee = (H, se) => {
-    const _e = Or(n, H, [se]);
-    return _e.length <= Oc && qn(_e) ? _e : "";
-  }, pe = R.faces.map((H, se) => ne[se] === "inner" ? Le : ne[se] === "outer" ? q : fe.has(se) ? H.name === xe ? ie("fi0") : H.name === Ie ? ie("fo0") : H.name && Z.has(H.name) ? ee("along", H.name) : null : be.has(se) && H.name && (Z.has(H.name) || Ve.has(H.name)) ? ee("between", H.name) : null), le = cr(e, P, R, n, pe), $e = (H) => ({ origin: _(H.origin), u: k(H.u), v: k(H.v), n: k(H.n) }), Re = r.regions.map((H, se) => se !== s.region && Ve.has(H.a) ? { ...H, frame: $e(H.frame) } : H), ce = Re.length, Ye = r.bends.map((H) => Ve.has(H.inner) ? { ...H, axis: _(H.axis), along: k(H.along), start: k(H.start), out: k(H.out), from: H.from === s.region ? ce : H.from, to: H.to === s.region ? ce : H.to } : H), he = $o(h, C), at = vo(l.flat, W(A, h.u), W(A, h.v)), pt = vo(l.flat, W(w, h.u), W(w, h.v)), st = ie("fi0"), qe = ie("fo0");
+    const Ce = Or(n, H, [se]);
+    return Ce.length <= Oc && qn(Ce) ? Ce : "";
+  }, pe = R.faces.map((H, se) => ne[se] === "inner" ? Le : ne[se] === "outer" ? q : fe.has(se) ? H.name === xe ? ie("fi0") : H.name === Ie ? ie("fo0") : H.name && Z.has(H.name) ? ee("along", H.name) : null : be.has(se) && H.name && (Z.has(H.name) || Ve.has(H.name)) ? ee("between", H.name) : null), le = cr(e, N, R, n, pe), $e = (H) => ({ origin: _(H.origin), u: k(H.u), v: k(H.v), n: k(H.n) }), Re = r.regions.map((H, se) => se !== s.region && Ve.has(H.a) ? { ...H, frame: $e(H.frame) } : H), ce = Re.length, Ye = r.bends.map((H) => Ve.has(H.inner) ? { ...H, axis: _(H.axis), along: k(H.along), start: k(H.start), out: k(H.out), from: H.from === s.region ? ce : H.from, to: H.to === s.region ? ce : H.to } : H), he = $o(h, C), at = vo(l.flat, W(A, h.u), W(A, h.v)), pt = vo(l.flat, W(w, h.u), W(w, h.v)), st = ie("fi0"), qe = ie("fo0");
   return wt.set(le, {
     ...r,
     regions: [...Re, { feature: n, a: s.top ? st : qe, b: s.top ? qe : st, frame: $e(h), flat: l.flat }],
@@ -5044,19 +5044,19 @@ function Lp(e, t, n, o, s, r, i) {
   const a = zn(n), { thickness: c } = a, f = a.regions[r.region], [u, l] = s.at, h = { version: 1, id: "cut", name: "", plane: "XY", profile: zp(s) }, d = Math.min(0.05, Fr / 4), p = e.profile.translate(s.angle ? e.profile.rotate(i(h), s.angle) : i(h), [u, l]), m = e.extrude(i(h), c + 2 * d);
   let b = Jo(e, m, Ws(h, (E) => Number(E)), `${o}:g`);
   s.angle && (b = e.rotate(b, [0, 0, 1], s.angle));
-  const { frame: g } = f, M = W(ht(g.u, g.v), g.n) > 0, y = fn(e, e.translate(b, [u, l, 0]), g, ae(g.origin, g.n, M ? -c - d : d)), x = e.tessellate(e.extrude(p, 1), { tolerance: 0.01, angleDeg: 5 }), v = [];
-  for (let E = 0; E < x.indices.length; E += 3) {
-    const P = [0, 1, 2].map((C) => {
-      const D = 3 * x.indices[E + C];
-      return [x.positions[D], x.positions[D + 1], x.positions[D + 2]];
+  const { frame: g } = f, x = W(ht(g.u, g.v), g.n) > 0, y = fn(e, e.translate(b, [u, l, 0]), g, ae(g.origin, g.n, x ? -c - d : d)), M = e.tessellate(e.extrude(p, 1), { tolerance: 0.01, angleDeg: 5 }), v = [];
+  for (let E = 0; E < M.indices.length; E += 3) {
+    const N = [0, 1, 2].map((C) => {
+      const D = 3 * M.indices[E + C];
+      return [M.positions[D], M.positions[D + 1], M.positions[D + 2]];
     });
-    P.every((C) => Math.abs(C[2]) < 1e-9) && v.push(P.map((C) => is(f.flat, C[0], C[1])));
+    N.every((C) => Math.abs(C[2]) < 1e-9) && v.push(N.map((C) => is(f.flat, C[0], C[1])));
   }
   for (const E of a.bends) {
     if (E.from !== r.region && E.to !== r.region)
       continue;
-    const { o: P, u: C, v: D, from: O, to: I } = E.strip, k = (N, F) => [P[0] + N * C[0] + F * D[0], P[1] + N * C[1] + F * D[1]], _ = [k(O, 0), k(I, 0), k(I, E.allowance), k(O, E.allowance)];
-    v.reduce((N, F) => N + Dl(F, _), 0) > 1e-6 && we($`This cut-out reaches into the bend of ${t.nodes[E.feature]?.name ?? E.feature}. Move it, or cut it into the flat sheet before that bend (a cut-out may run across the line of a later bend).`);
+    const { o: N, u: C, v: D, from: O, to: I } = E.strip, k = (P, F) => [N[0] + P * C[0] + F * D[0], N[1] + P * C[1] + F * D[1]], _ = [k(O, 0), k(I, 0), k(I, E.allowance), k(O, E.allowance)];
+    v.reduce((P, F) => P + Dl(F, _), 0) > 1e-6 && we($`This cut-out reaches into the bend of ${t.nodes[E.feature]?.name ?? E.feature}. Move it, or cut it into the flat sheet before that bend (a cut-out may run across the line of a later bend).`);
   }
   const A = e.volume(n), S = e.subtract(n, y), w = A - e.volume(S), T = e.profile.area(p) * c;
   if (w > 1e-6 || we($("This cut-out misses the sheet.")), w > T * (1 + 1e-5) + 1e-6)
@@ -5167,26 +5167,26 @@ function jp(e, t, n, o, s) {
       line: [[v.line[0][0], v.line[0][1]], [v.line[1][0], v.line[1][1]]],
       ...w ? { marks: i.edges.filter((T) => T.faces.some((E) => i.faces[E].name === w.inner || i.faces[E].name === w.outer)).map((T) => T.points.flat()) } : {}
     };
-  }), b = e.topology(h.solid), g = b.faces.map((v) => v.surface === "plane" && v.normal[2] < -1 + 1e-9), M = b.edges.filter((v) => v.faces.filter((A) => g[A]).length === 1).map((v) => v.points.flatMap((A) => [A[0], A[1]]));
+  }), b = e.topology(h.solid), g = b.faces.map((v) => v.surface === "plane" && v.normal[2] < -1 + 1e-9), x = b.edges.filter((v) => v.faces.filter((A) => g[A]).length === 1).map((v) => v.points.flatMap((A) => [A[0], A[1]]));
   let y;
   if (s.order && r && r.bends.length && r.bends.every((v) => p.includes(v))) {
     const v = vp(r.regions.map((w, T) => ({ frame: w.frame, flat: w.flat, triangles: f[T]?.triangles ?? [] })), r.bends, r.thickness), A = (w) => p.indexOf(r.bends[w]), S = (w) => t.nodes[r.regions[w].feature]?.name ?? r.regions[w].feature;
     y = { ...v.steps ? { steps: v.steps.map(A) } : {}, blocked: v.blocked.map(({ bend: w, region: T }) => ({ bend: A(w), by: S(T) })) };
   }
-  let x;
+  let M;
   if (s.dxf && !u.length) {
     const v = s.kerfMm && s.kerfMm > 0 ? s.kerfMm : 0;
     if (v > 0) {
       const A = e.profile.offset(h.outline, v / 2, !1);
       try {
-        x = e.sheetMetal.flatPatternDxf({ ...h, outline: A }, { bendLines: !!s.bendLines });
+        M = e.sheetMetal.flatPatternDxf({ ...h, outline: A }, { bendLines: !!s.bendLines });
       } finally {
         A.dispose();
       }
     } else
-      x = e.sheetMetal.flatPatternDxf(h, { bendLines: !!s.bendLines });
+      M = e.sheetMetal.flatPatternDxf(h, { bendLines: !!s.bendLines });
   }
-  return { id: n, name: a, thickness: h.thickness, size: [h.size[0], h.size[1]], area: e.profile.area(h.outline), outline: M, bends: m, overlaps: u, ...c, ...y ? { order: y } : {}, ...x !== void 0 ? { dxf: x } : {} };
+  return { id: n, name: a, thickness: h.thickness, size: [h.size[0], h.size[1]], area: e.profile.area(h.outline), outline: x, bends: m, overlaps: u, ...c, ...y ? { order: y } : {}, ...M !== void 0 ? { dxf: M } : {} };
 }
 function Rl(e, t) {
   const n = [];
@@ -5248,8 +5248,8 @@ function Ul(e, t, n, o = "", s = "", r) {
   const c = e.solidCount(t), f = Math.max(ts(a), ts(n.bounds)), u = n.area * f * 12e-8 + 1e-7 * n.volume, l = n.faceting.volume + u, h = 4 * n.faceting.sag + f * 1e-6 + 1e-4;
   let d = _s(a, n.bounds);
   if (d > h && (a = Bl(e, t), d = _s(a, n.bounds)), d > h && r) {
-    const M = r(), y = _s(a, M.bounds);
-    M.faceting.sag <= n.faceting.sag / 4 && y <= 0.4 * d && (d = Math.min(y, h));
+    const x = r(), y = _s(a, x.bounds);
+    x.faceting.sag <= n.faceting.sag / 4 && y <= 0.4 * d && (d = Math.min(y, h));
   }
   const p = i - n.volume, { most: m, least: b } = n.solids, g = Math.abs(p) <= l ? d <= h ? c < b || c > m ? "solids" : void 0 : "box" : p < 0 ? "smaller" : "larger";
   return { id: o, name: s, volume: i, meshVolume: n.volume, volumeLimit: l, boxShift: d, boxLimit: h, solids: c, meshSolids: n.solids, ...g ? { fault: g } : {} };
@@ -5298,20 +5298,20 @@ const Qp = 0.01;
 function em(e, t, n, o, s) {
   if (n.sheet || n.sketchId || n.surface)
     return;
-  const r = e.volume(o), i = e.volume(s), a = e.bbox(o), c = e.bbox(s), f = Math.max(ts(a), 1), u = e.topology(o), l = u.faces.reduce((x, v) => x + v.area, 0), h = u.edges.reduce((x, v) => x + v.length, 0), d = (x) => {
-    throw new So(t, x, $("Try another size, or choose fewer edges or faces."));
-  }, p = Math.max(...[0, 1, 2].flatMap((x) => [a.min[x] - c.min[x], c.max[x] - a.max[x]])), m = n.size, b = 1e-6 * (r + l * f * 0.01) + 1e-6, g = (x, v, A) => {
-    i >= x - b && i <= v + b || d($`The exact result of “${t}” has ${i.toPrecision(6)} mm³. From ${r.toPrecision(6)} mm³ this step can make ${Math.max(0, x).toPrecision(6)} to ${v.toPrecision(6)} mm³.`), p > A + 1e-4 + 1e-6 * f && d($`The exact result of “${t}” reaches ${p.toPrecision(2)} mm further than this step can.`), e.solidCount(s) !== e.solidCount(o) && n.operation !== "shell" && d($`The exact result of “${t}” has ${e.solidCount(s)} separate solids, before it there were ${e.solidCount(o)}.`);
+  const r = e.volume(o), i = e.volume(s), a = e.bbox(o), c = e.bbox(s), f = Math.max(ts(a), 1), u = e.topology(o), l = u.faces.reduce((M, v) => M + v.area, 0), h = u.edges.reduce((M, v) => M + v.length, 0), d = (M) => {
+    throw new So(t, M, $("Try another size, or choose fewer edges or faces."));
+  }, p = Math.max(...[0, 1, 2].flatMap((M) => [a.min[M] - c.min[M], c.max[M] - a.max[M]])), m = n.size, b = 1e-6 * (r + l * f * 0.01) + 1e-6, g = (M, v, A) => {
+    i >= M - b && i <= v + b || d($`The exact result of “${t}” has ${i.toPrecision(6)} mm³. From ${r.toPrecision(6)} mm³ this step can make ${Math.max(0, M).toPrecision(6)} to ${v.toPrecision(6)} mm³.`), p > A + 1e-4 + 1e-6 * f && d($`The exact result of “${t}” reaches ${p.toPrecision(2)} mm further than this step can.`), e.solidCount(s) !== e.solidCount(o) && n.operation !== "shell" && d($`The exact result of “${t}” has ${e.solidCount(s)} separate solids, before it there were ${e.solidCount(o)}.`);
   };
   if (n.operation === "fillet" || n.operation === "chamfer") {
-    const x = n.operation === "chamfer" ? n.distance2 ?? (n.angle !== void 0 ? m * Math.tan(n.angle * Math.PI / 180) : m) : m, v = 2.5 * m * Math.max(m, x) * h;
+    const M = n.operation === "chamfer" ? n.distance2 ?? (n.angle !== void 0 ? m * Math.tan(n.angle * Math.PI / 180) : m) : n.endSize ?? m, v = 2.5 * m * Math.max(m, M) * h;
     return g(r - v, r + v, 0);
   }
   if (n.operation === "shell") {
-    const x = l * m, v = m * m * h * 2 + 8 * m ** 3;
-    return n.direction === "outward" ? g(0, x + v, m) : g(0, Math.min(r, x + v), 0);
+    const M = l * m, v = m * m * h * 2 + 8 * m ** 3;
+    return n.direction === "outward" ? g(0, M + v, m) : g(0, Math.min(r, M + v), 0);
   }
-  const M = Math.hypot(...[0, 1, 2].map((x) => a.max[x] - a.min[x])), y = M * Math.tan(Math.abs(m) * Math.PI / 180);
+  const x = Math.hypot(...[0, 1, 2].map((M) => a.max[M] - a.min[M])), y = x * Math.tan(Math.abs(m) * Math.PI / 180);
   g(r - l * y, r + l * y, y);
 }
 function ji(e) {
@@ -5331,7 +5331,7 @@ function ji(e) {
     const u = e.union(c, ...f);
     if (!f.length)
       return u;
-    const l = [c, ...f], h = l.map(n), d = h.reduce((g, M) => g + M, 0), p = Math.max(...h), m = n(u), b = 1e-6 * d;
+    const l = [c, ...f], h = l.map(n), d = h.reduce((g, x) => g + x, 0), p = Math.max(...h), m = n(u), b = 1e-6 * d;
     return m < p - b && o($`The exact kernel joined ${l.length} parts into a body of ${m.toPrecision(6)} mm³, less than the largest of them (${p.toPrecision(6)} mm³). Change the order in which they are joined, or export STL.`), m > d + b && o($`The exact kernel joined ${l.length} parts into a body of ${m.toPrecision(6)} mm³, more than all of them together (${d.toPrecision(6)} mm³). Change the order in which they are joined, or export STL.`), u;
   }, r = (c, ...f) => {
     const u = e.subtract(c, ...f);
@@ -5468,17 +5468,17 @@ function im(e, t, n, o, s, r) {
     throw new L("invalid-input", y);
   };
   if (s.operation === "extrude") {
-    const y = tc(e, t, n.id, i, c, a, 0, s.size), x = e.union(o, y), v = e.volume(x) - u, A = f * s.size;
-    if (e.solidCount(x) > l && h($("This extrusion does not touch the body: draw the sketch where the face is.")), v > 1e-9 || h($("This extrusion adds nothing to the body: it lies inside it.")), v > A * (1 + 1e-6) + 1e-6)
+    const y = tc(e, t, n.id, i, c, a, 0, s.size), M = e.union(o, y), v = e.volume(M) - u, A = f * s.size;
+    if (e.solidCount(M) > l && h($("This extrusion does not touch the body: draw the sketch where the face is.")), v > 1e-9 || h($("This extrusion adds nothing to the body: it lies inside it.")), v > A * (1 + 1e-6) + 1e-6)
       throw new L("kernel-failure", $`The exact kernel added ${ds(v)} mm³ instead of at most ${ds(A)} mm³. The model was not changed.`);
-    return x;
+    return M;
   }
   const d = s.through ? rm(e, o, a) : s.size, p = tc(e, t, n.id, i, c, a, -d, 0), m = e.subtract(o, p), b = u - e.volume(m), g = f * d;
   if (b > 1e-9 || h($("This cut misses the body: draw the sketch where the face is.")), b > g * (1 + 1e-6) + 1e-6)
     throw new L("kernel-failure", $`The exact kernel cut ${ds(b)} mm³ out of the body instead of at most ${ds(g)} mm³. The model was not changed.`);
   e.volume(m) > 1e-9 || h($("This cut takes away the whole body."));
-  const M = $p(o);
-  return M && e.solidCount(m) === l && Math.abs(b - f * M.thickness) <= 1e-6 * Math.max(1, b) && xn(o, m), m;
+  const x = $p(o);
+  return x && e.solidCount(m) === l && Math.abs(b - f * x.thickness) <= 1e-6 * Math.max(1, b) && xn(o, m), m;
 }
 const Ue = (e, t = "invalid-input") => {
   throw new L(t, e);
@@ -5502,15 +5502,15 @@ function lm(e, t, n, o = 32) {
     return [t, n];
   const p = [(e[0] - h[0]) / d, (e[1] - h[1]) / d, (e[2] - h[2]) / d], m = Math.sqrt(a), b = [i[0] / m, i[1] / m, i[2] / m];
   let g = ps(b, p);
-  const M = (A) => {
+  const x = (A) => {
     const S = $r(A, h), w = Math.atan2(Do(S, g), Do(S, p));
     return w < 0 ? w + 2 * Math.PI : w;
-  }, y = M(t);
-  let x = M(n);
-  y > x && (g = [-g[0], -g[1], -g[2]], x = 2 * Math.PI - x);
+  }, y = x(t);
+  let M = x(n);
+  y > M && (g = [-g[0], -g[1], -g[2]], M = 2 * Math.PI - M);
   const v = [];
   for (let A = 1; A <= o; A++) {
-    const S = x * (A / o), w = Math.cos(S), T = Math.sin(S);
+    const S = M * (A / o), w = Math.cos(S), T = Math.sin(S);
     v.push(A === o ? n : [h[0] + d * (w * p[0] + T * g[0]), h[1] + d * (w * p[1] + T * g[1]), h[2] + d * (w * p[2] + T * g[2])]);
   }
   return v;
@@ -5526,8 +5526,8 @@ function fm(e, t = 16) {
         s.push(c);
         continue;
       }
-      const m = l + (h - l) * (p / t), b = rn(i, a, (m - u) / (l - u)), g = rn(a, c, (m - l) / (h - l)), M = rn(c, f, (m - h) / (d - h)), y = rn(b, g, (m - u) / (h - u)), x = rn(g, M, (m - l) / (d - l));
-      s.push(rn(y, x, (m - l) / (h - l)));
+      const m = l + (h - l) * (p / t), b = rn(i, a, (m - u) / (l - u)), g = rn(a, c, (m - l) / (h - l)), x = rn(c, f, (m - h) / (d - h)), y = rn(b, g, (m - u) / (h - u)), M = rn(g, x, (m - l) / (d - l));
+      s.push(rn(y, M, (m - l) / (h - l)));
     }
   }
   return s;
@@ -5611,54 +5611,54 @@ function hm(e, t) {
 function dm(e, t, n, o = 9) {
   const s = e.length, r = t.length, i = 65, a = e.map((y) => Cn(y, i)), c = t.map((y) => Cn(y, i)), f = Math.max(1, ...[...a, ...c].flat().flatMap((y) => y.map(Math.abs))), u = Math.max(0.25, 0.01 * f), l = Array.from({ length: s }, () => new Array(r)), h = new Array(r).fill(0), d = new Array(s).fill(0);
   for (let y = 0; y < s; y++)
-    for (let x = 0; x < r; x++) {
-      const v = hm(a[y], c[x]);
-      v.dist > u && Ue($`${n}: U curve ${y + 1} and V curve ${x + 1} miss by ${v.dist.toPrecision(3)} mm. All U and V curves of a network must intersect.`), l[y][x] = v.point, h[x] += v.ua, d[y] += v.ub;
+    for (let M = 0; M < r; M++) {
+      const v = hm(a[y], c[M]);
+      v.dist > u && Ue($`${n}: U curve ${y + 1} and V curve ${M + 1} miss by ${v.dist.toPrecision(3)} mm. All U and V curves of a network must intersect.`), l[y][M] = v.point, h[M] += v.ua, d[y] += v.ub;
     }
-  const p = h.map((y, x) => x === 0 ? 0 : x === r - 1 ? 1 : y / s), m = d.map((y, x) => x === 0 ? 0 : x === s - 1 ? 1 : y / r);
+  const p = h.map((y, M) => M === 0 ? 0 : M === r - 1 ? 1 : y / s), m = d.map((y, M) => M === 0 ? 0 : M === s - 1 ? 1 : y / r);
   for (let y = 1; y < r; y++)
     p[y] > p[y - 1] + 1e-6 || Ue($`${n}: V curves must cross the U curves in strictly increasing order.`);
   for (let y = 1; y < s; y++)
     m[y] > m[y - 1] + 1e-6 || Ue($`${n}: U curves must cross the V curves in strictly increasing order.`);
-  const b = e.map((y) => Cn(y, o)), g = t.map((y) => Cn(y, o)), M = [];
+  const b = e.map((y) => Cn(y, o)), g = t.map((y) => Cn(y, o)), x = [];
   for (let y = 0; y < o; y++) {
-    const x = y / (o - 1), v = [];
+    const M = y / (o - 1), v = [];
     for (let A = 0; A < o; A++) {
-      const S = A / (o - 1), w = ms(m, b.map((P) => P[A]), x), T = ms(p, g.map((P) => P[y]), S), E = ms(m, l.map((P) => ms(p, P, S)), x);
+      const S = A / (o - 1), w = ms(m, b.map((N) => N[A]), M), T = ms(p, g.map((N) => N[y]), S), E = ms(m, l.map((N) => ms(p, N, S)), M);
       v.push([w[0] + T[0] - E[0], w[1] + T[1] - E[1], w[2] + T[2] - E[2]]);
     }
-    M.push(v);
+    x.push(v);
   }
-  return M;
+  return x;
 }
 function pm(e, t, n) {
   const o = (p, m, b, g) => {
-    const M = p[g];
+    const x = p[g];
     let y = m;
-    if (b >= M)
+    if (b >= x)
       y = g - 1;
     else
       for (; y < g - 1 && p[y + 1] <= b; )
         y++;
-    const x = new Array(m + 1).fill(0);
-    x[0] = 1;
+    const M = new Array(m + 1).fill(0);
+    M[0] = 1;
     const v = new Array(m + 1).fill(0), A = new Array(m + 1).fill(0);
     for (let S = 1; S <= m; S++) {
       v[S] = b - p[y + 1 - S], A[S] = p[y + S] - b;
       let w = 0;
       for (let T = 0; T < S; T++) {
-        const E = A[T + 1] + v[S - T], P = E ? x[T] / E : 0;
-        x[T] = w + A[T + 1] * P, w = v[S - T] * P;
+        const E = A[T + 1] + v[S - T], N = E ? M[T] / E : 0;
+        M[T] = w + A[T + 1] * N, w = v[S - T] * N;
       }
-      x[S] = w;
+      M[S] = w;
     }
-    return { k: y, N: x };
+    return { k: y, N: M };
   }, [s, r] = e.degrees, i = e.points.length, a = e.points[0].length, c = o(e.knots[0], s, t, i), f = o(e.knots[1], r, n, a);
   let u = 0, l = 0, h = 0, d = 0;
   for (let p = 0; p <= s; p++)
     for (let m = 0; m <= r; m++) {
-      const b = c.k - s + p, g = f.k - r + m, M = e.points[b][g], y = (e.weights ? e.weights[b][g] : 1) * c.N[p] * f.N[m];
-      u += y * M[0], l += y * M[1], h += y * M[2], d += y;
+      const b = c.k - s + p, g = f.k - r + m, x = e.points[b][g], y = (e.weights ? e.weights[b][g] : 1) * c.N[p] * f.N[m];
+      u += y * x[0], l += y * x[1], h += y * x[2], d += y;
     }
   return d > 1e-15 ? [u / d, l / d, h / d] : [u, l, h];
 }
@@ -5669,24 +5669,24 @@ function gs(e, t, n) {
 function mm(e, t, n, o, s) {
   e.sheet.topology(n).faces.length !== 1 && Ue($`${t}: only a single-face sheet can be extended.`);
   const i = e.sheet.nurbsOf(n, 0), [a, c] = i.degrees, f = i.points.length, u = i.points[0].length, l = i.knots[0][a], h = i.knots[0][f], d = i.knots[1][c], p = i.knots[1][u], m = 7;
-  let b = Array.from({ length: m }, (y, x) => {
-    const v = d + (p - d) * (x / (m - 1));
+  let b = Array.from({ length: m }, (y, M) => {
+    const v = d + (p - d) * (M / (m - 1));
     return Array.from({ length: m }, (A, S) => pm(i, l + (h - l) * (S / (m - 1)), v));
   });
-  const g = (y, x, v) => [y[0] + x[0] * v, y[1] + x[1] * v, y[2] + x[2] * v];
+  const g = (y, M, v) => [y[0] + M[0] * v, y[1] + M[1] * v, y[2] + M[2] * v];
   if ((s === "all" || s === "u0") && (b = b.map((y) => [g(y[0], gs(y[0], y[1], y[2]), o), ...y])), (s === "all" || s === "u1") && (b = b.map((y) => {
-    const x = y.length - 1;
-    return [...y, g(y[x], gs(y[x], y[x - 1], y[x - 2]), o)];
+    const M = y.length - 1;
+    return [...y, g(y[M], gs(y[M], y[M - 1], y[M - 2]), o)];
   })), s === "all" || s === "v0") {
     const y = b[0].length;
     b = [Array.from({ length: y }, (v, A) => g(b[0][A], gs(b[0][A], b[1][A], b[2][A]), o)), ...b];
   }
   if (s === "all" || s === "v1") {
-    const y = b.length - 1, x = b[0].length, v = Array.from({ length: x }, (A, S) => g(b[y][S], gs(b[y][S], b[y - 1][S], b[y - 2][S]), o));
+    const y = b.length - 1, M = b[0].length, v = Array.from({ length: M }, (A, S) => g(b[y][S], gs(b[y][S], b[y - 1][S], b[y - 2][S]), o));
     b = [...b, v];
   }
-  const M = e.sheet.grid(b);
-  return no(e, t, M), M;
+  const x = e.sheet.grid(b);
+  return no(e, t, x), x;
 }
 function gm(e, t) {
   const n = Et(e.start, t.start) + Et(zo(e), zo(t));
@@ -5831,10 +5831,10 @@ function Xi(e, t, n, o, s) {
   if (o.close && a.kind === "sheet") {
     const p = a.sheet, m = e.sheet.topology(p), b = [];
     for (const g of Xl(m)) {
-      const { off: M, size: y } = bm(m, g);
-      M <= Math.max(1e-6 * y, i) || Ue($`${n.name}: an opening of ${y.toPrecision(3)} mm is not flat (${M === 1 / 0 ? "its edges do not go round" : `${M.toPrecision(2)} mm out of its plane`}), so it cannot be capped. Fill it with a surface (surface fill) and join that.`), b.push(e.sheet.fill([{ body: p, edgeIndices: g }], { tangent: !1 }));
+      const { off: x, size: y } = bm(m, g);
+      x <= Math.max(1e-6 * y, i) || Ue($`${n.name}: an opening of ${y.toPrecision(3)} mm is not flat (${x === 1 / 0 ? "its edges do not go round" : `${x.toPrecision(2)} mm out of its plane`}), so it cannot be capped. Fill it with a surface (surface fill) and join that.`), b.push(e.sheet.fill([{ body: p, edgeIndices: g }], { tangent: !1 }));
     }
-    c += b.reduce((g, M) => g + e.sheet.area(M), 0), b.length && (a = e.sheet.stitch([p, ...b], { tolerance: i }));
+    c += b.reduce((g, x) => g + e.sheet.area(x), 0), b.length && (a = e.sheet.stitch([p, ...b], { tolerance: i }));
   }
   if (a.kind === "sheet")
     return no(e, n.name, a.sheet), { kind: "sheet", sheet: a.sheet, open: a.report.openEdges };
@@ -5852,12 +5852,12 @@ function Hi(e, t, n, o) {
 }
 function wm(e, t, n, o, s) {
   if (o.operation === "thicken") {
-    const m = On(e, t, n.source, s), b = e.sheet.area(m), g = Math.abs(o.size), M = e.sheet.thicken(m, o.size, o.both ? { both: !0 } : {}), y = e.volume(M), x = e.sheet.bbox(m), v = e.bbox(M);
-    (!e.isValid(M) || e.solidCount(M) !== 1) && Ue($`${n.name}: the thickened sheet is not one closed solid.`, "kernel-failure");
-    const A = e.sheet.topology(m).edges.reduce((E, P) => E + (P.faces.length === 1 ? P.length : 0), 0), S = (e.area(M) - A * g) / 2, w = S * g;
+    const m = On(e, t, n.source, s), b = e.sheet.area(m), g = Math.abs(o.size), x = e.sheet.thicken(m, o.size, o.both ? { both: !0 } : {}), y = e.volume(x), M = e.sheet.bbox(m), v = e.bbox(x);
+    (!e.isValid(x) || e.solidCount(x) !== 1) && Ue($`${n.name}: the thickened sheet is not one closed solid.`, "kernel-failure");
+    const A = e.sheet.topology(m).edges.reduce((E, N) => E + (N.faces.length === 1 ? N.length : 0), 0), S = (e.area(x) - A * g) / 2, w = S * g;
     y >= 0.5 * b * g && y <= 1.5 * b * g && Math.abs(y - w) <= 0.02 * w || Ue($`${n.name}: a sheet of ${b.toPrecision(6)} mm² thickened by ${g} mm has ${y.toPrecision(6)} mm³; its surface says ${w.toPrecision(6)} mm³. It was not used.`, "kernel-failure");
-    const T = Math.max(...[0, 1, 2].flatMap((E) => [x.min[E] - v.min[E], v.max[E] - x.max[E]]));
-    return T > g * (1 + 1e-6) + 1e-4 && Ue($`${n.name}: the thickened sheet reaches ${T.toPrecision(3)} mm beyond the sheet, more than its thickness. It was not used.`, "kernel-failure"), Hi(e, n.name, M, y), M;
+    const T = Math.max(...[0, 1, 2].flatMap((E) => [M.min[E] - v.min[E], v.max[E] - M.max[E]]));
+    return T > g * (1 + 1e-6) + 1e-4 && Ue($`${n.name}: the thickened sheet reaches ${T.toPrecision(3)} mm beyond the sheet, more than its thickness. It was not used.`, "kernel-failure"), Hi(e, n.name, x, y), x;
   }
   if (o.operation === "join") {
     const m = Xi(e, t, n, o, s);
@@ -5998,14 +5998,14 @@ function Ki(e, t, n, o, s, r) {
   const i = Si(n.edges) ? n.edges.group : void 0;
   if (i)
     return Hf(e.topology(o), i, t, n);
-  if (!s.some((x) => Kf(t, x)))
+  if (!s.some((v) => Kf(t, v)))
     return Vo(e, t, o, s);
   let a = !0;
-  const c = s.map((x) => ({ ...x, faces: x.faces.map((v) => {
-    if (!Wf(t, v))
-      return v;
-    const A = Sm(r, v);
-    return A?.sure || (a = !1), A?.name ?? v;
+  const c = s.map((v) => ({ ...v, faces: v.faces.map((A) => {
+    if (!Wf(t, A))
+      return A;
+    const S = Sm(r, A);
+    return S?.sure || (a = !1), S?.name ?? A;
   }).sort() }));
   if (a)
     return Vo(e, t, o, c);
@@ -6014,25 +6014,25 @@ function Ki(e, t, n, o, s, r) {
   }, { display: u } = n;
   if (!u || u.sourceKey !== Wo(t, n.id))
     return f();
-  const l = e.topology(o), h = l.edges.reduce((x, v) => v.points.reduce((A, S) => Math.max(A, ...S.map(Math.abs)), x), 1), { size: d, operation: p } = Pn(n, t), m = 2 * $i.tolerance, b = l.edges.flatMap((x, v) => {
-    const A = x.points.length, S = x.curve === "line", w = S ? [x.points[0].map((T, E) => (T + x.points[A - 1][E]) / 2)] : Array.from({ length: Math.min(5, A) }, (T, E) => x.points[Math.round((A - 1) * (0.3 + 0.1 * E))]);
-    return Math.max(...w.map((T) => xu(T, u))) > (S ? 1e-5 * h : m) ? [v] : [];
-  }), g = es(u), M = (x) => {
-    if (!x.every((v) => b.includes(v)))
+  const l = e.topology(o), h = l.edges.reduce((v, A) => A.points.reduce((S, w) => Math.max(S, ...w.map(Math.abs)), v), 1), { size: d, endSize: p, operation: m } = Pn(n, t), b = 2 * $i.tolerance, g = l.edges.flatMap((v, A) => {
+    const S = v.points.length, w = v.curve === "line", T = w ? [v.points[0].map((E, N) => (E + v.points[S - 1][N]) / 2)] : Array.from({ length: Math.min(5, S) }, (E, N) => v.points[Math.round((S - 1) * (0.3 + 0.1 * N))]);
+    return Math.max(...T.map((E) => xu(E, u))) > (w ? 1e-5 * h : b) ? [A] : [];
+  }), x = es(u), y = (v) => {
+    if (!v.every((A) => g.includes(A)))
       return !1;
     try {
-      const v = p === "fillet" ? e.fillet(o, d, { edgeIndices: x }) : e.chamfer(o, d, { edgeIndices: x });
-      return Math.abs(es(wn(e, v, n.name)) - g) <= 1e-6 * Math.abs(g);
+      const A = m === "fillet" ? e.fillet(o, p !== void 0 ? { start: d, end: p } : d, { edgeIndices: v }) : e.chamfer(o, d, { edgeIndices: v });
+      return Math.abs(es(wn(e, A, n.name)) - x) <= 1e-6 * Math.abs(x);
     } catch {
       return !1;
     }
   };
-  let y;
+  let M;
   try {
-    y = Vo(e, t, o, c);
+    M = Vo(e, t, o, c);
   } catch {
   }
-  return y && M(y) ? y : b.length === s.length && M(b) ? b : f();
+  return M && y(M) ? M : g.length === s.length && y(g) ? g : f();
 }
 function Wi(e, t, n, o) {
   const { faces: s } = e.topology(n), r = /* @__PURE__ */ new Set();
@@ -6064,7 +6064,7 @@ const Am = (e) => e === "fillet" || e === "chamfer";
 function Im(e, t, n, o, s) {
   const { operation: r, size: i } = o, a = (c) => ({ faceIndices: Wi(e, t, n, c) });
   if (r === "fillet")
-    return e.fillet(n, i, s);
+    return e.fillet(n, o.endSize !== void 0 ? { start: i, end: o.endSize } : i, s);
   if (r === "chamfer") {
     if (!o.measuredOn)
       return e.chamfer(n, i, s);
@@ -6105,21 +6105,21 @@ function Rt(e, t, n, o, s, r, i = !1, a, c = wo(), f) {
         break;
       }
       case "code": {
-        const { shape: y } = vi(h.program), x = i ? Hd(y) : void 0, v = ir(e, y, x);
-        if (x && (p = { shape: y, names: x }), !v)
+        const { shape: y } = vi(h.program), M = i ? Hd(y) : void 0, v = ir(e, y, M);
+        if (M && (p = { shape: y, names: M }), !v)
           throw new L("invalid-input", "Code produces no printable solid.");
         d = v;
         break;
       }
       case "extrusion": {
-        const { distance: y, start: x, plane: v, datumTransform: A } = tu(h, t), S = t.sketches[h.sketchId];
-        d = e.extrude(Bo(e, S, t), y), i && (d = Jo(e, d, Ws(S, (w) => Ht(w, t)))), x && (d = e.translate(d, [0, 0, x])), v === "XZ" ? d = Gn(e, d, [90, 0, 0]) : v === "YZ" && (d = Gn(e, d, [90, 0, 90])), A && (A.rotation.some((w) => w !== 0) && (d = Gn(e, d, A.rotation)), A.position.some((w) => w !== 0) && (d = e.translate(d, A.position)));
+        const { distance: y, start: M, plane: v, datumTransform: A } = tu(h, t), S = t.sketches[h.sketchId];
+        d = e.extrude(Bo(e, S, t), y), i && (d = Jo(e, d, Ws(S, (w) => Ht(w, t)))), M && (d = e.translate(d, [0, 0, M])), v === "XZ" ? d = Gn(e, d, [90, 0, 0]) : v === "YZ" && (d = Gn(e, d, [90, 0, 90])), A && (A.rotation.some((w) => w !== 0) && (d = Gn(e, d, A.rotation)), A.position.some((w) => w !== 0) && (d = e.translate(d, A.position)));
         break;
       }
       case "revolution": {
-        const { plane: y, datumTransform: x, angle: v, axisOffset: A } = eu(h, t);
+        const { plane: y, datumTransform: M, angle: v, axisOffset: A } = eu(h, t);
         let S = Bo(e, t.sketches[h.sketchId], t);
-        A && (S = e.profile.translate(S, [-A, 0])), d = Di(e, S, v), i && (d = Hr(e, d, Ud(Ws(t.sketches[h.sketchId], (w) => Ht(w, t)), -A), e.profile.bounds(S).max[0] <= 0)), y === "XY" ? d = Gn(e, d, [-90, 0, 0]) : y === "YZ" && (d = Gn(e, d, [0, 0, 90])), A && (d = e.translate(d, y === "YZ" ? [0, A, 0] : [A, 0, 0])), x && (x.rotation.some((w) => w !== 0) && (d = Gn(e, d, x.rotation)), x.position.some((w) => w !== 0) && (d = e.translate(d, x.position)));
+        A && (S = e.profile.translate(S, [-A, 0])), d = Di(e, S, v), i && (d = Hr(e, d, Ud(Ws(t.sketches[h.sketchId], (w) => Ht(w, t)), -A), e.profile.bounds(S).max[0] <= 0)), y === "XY" ? d = Gn(e, d, [-90, 0, 0]) : y === "YZ" && (d = Gn(e, d, [0, 0, 90])), A && (d = e.translate(d, y === "YZ" ? [0, A, 0] : [A, 0, 0])), M && (M.rotation.some((w) => w !== 0) && (d = Gn(e, d, M.rotation)), M.position.some((w) => w !== 0) && (d = e.translate(d, M.position)));
         break;
       }
       case "mirror": {
@@ -6127,15 +6127,15 @@ function Rt(e, t, n, o, s, r, i = !1, a, c = wo(), f) {
           d = Rt(e, t, h.source, o, s, r, i, a, c, f);
           break;
         }
-        const { axis: y, offset: x } = Qf(h, t), v = [0, 0, 0];
+        const { axis: y, offset: M } = Qf(h, t), v = [0, 0, 0];
         v[y] = 1;
         const A = Rt(e, t, h.source, o, s, r, i, a, c, f);
-        if (d = e.mirror(A, v), x) {
+        if (d = e.mirror(A, v), M) {
           const w = [0, 0, 0];
-          w[y] = 2 * x, d = e.translate(d, w);
+          w[y] = 2 * M, d = e.translate(d, w);
         }
         const S = (w) => w.map((T, E) => E === y ? -T : T);
-        Ya(A, d, S, (w) => S(w).map((T, E) => E === y ? T + 2 * x : T));
+        Ya(A, d, S, (w) => S(w).map((T, E) => E === y ? T + 2 * M : T));
         break;
       }
       case "split": {
@@ -6143,10 +6143,10 @@ function Rt(e, t, n, o, s, r, i = !1, a, c = wo(), f) {
           d = Rt(e, t, h.source, o, s, r, i, a, c, f);
           break;
         }
-        const { normal: y, offset: x } = Jf(h, t), v = Rt(e, t, h.source, o, s, r, i, a, c, f), A = () => new L("invalid-input", h.side === "positive" ? $("Nothing of the body lies on the + side of the split plane") : $("Nothing of the body lies on the − side of the split plane"));
+        const { normal: y, offset: M } = Jf(h, t), v = Rt(e, t, h.source, o, s, r, i, a, c, f), A = () => new L("invalid-input", h.side === "positive" ? $("Nothing of the body lies on the + side of the split plane") : $("Nothing of the body lies on the − side of the split plane"));
         let S;
         try {
-          S = e.splitByPlane(v, y, x);
+          S = e.splitByPlane(v, y, M);
         } catch (w) {
           throw w instanceof Error && /nothing of the part lies/i.test(w.message) ? A() : w;
         }
@@ -6160,17 +6160,17 @@ function Rt(e, t, n, o, s, r, i = !1, a, c = wo(), f) {
           d = Rt(e, t, h.source, o, s, r, i, a, c, f);
           break;
         }
-        const y = Zf(h, t), x = Rt(e, t, h.source, o, s, r, i, a, c, f), v = [x];
+        const y = Zf(h, t), M = Rt(e, t, h.source, o, s, r, i, a, c, f), v = [M];
         if (y.mode === "linear")
           for (let A = 1; A < y.count; A++) {
             const S = [0, 0, 0];
-            S[y.axis] = A * y.spacing, v.push(e.translate(x, S));
+            S[y.axis] = A * y.spacing, v.push(e.translate(M, S));
           }
         else {
           const A = y.sweep / (Math.abs(y.sweep) === 360 ? y.count : y.count - 1), S = [0, 0, 0];
           S[y.axis] = 1;
           for (let w = 1; w < y.count; w++)
-            v.push(e.rotate(x, S, w * A, y.center));
+            v.push(e.rotate(M, S, w * A, y.center));
         }
         i && v.forEach((A, S) => {
           v[S] = Em(e, A, n, S);
@@ -6179,12 +6179,12 @@ function Rt(e, t, n, o, s, r, i = !1, a, c = wo(), f) {
       }
       case "boolean": {
         (h.useHoleRoles || h.operation !== "subtract") && (c.unsteady = !0);
-        const y = h.inputs.map((x) => Rt(e, t, x, o, s, r, i, a, c, f));
+        const y = h.inputs.map((M) => Rt(e, t, M, o, s, r, i, a, c, f));
         if (h.useHoleRoles) {
-          const x = y.filter((S, w) => t.nodes[h.inputs[w]].role !== "hole"), v = y.filter((S, w) => t.nodes[h.inputs[w]].role === "hole");
-          x.length || po("A combination of holes only has no solid to export.");
-          const A = x.length > 1 ? e.union(x[0], ...x.slice(1)) : x[0];
-          d = v.length ? e.subtract(A, ...v) : A, x.length === 1 && xn(A, d);
+          const M = y.filter((S, w) => t.nodes[h.inputs[w]].role !== "hole"), v = y.filter((S, w) => t.nodes[h.inputs[w]].role === "hole");
+          M.length || po("A combination of holes only has no solid to export.");
+          const A = M.length > 1 ? e.union(M[0], ...M.slice(1)) : M[0];
+          d = v.length ? e.subtract(A, ...v) : A, M.length === 1 && xn(A, d);
         } else
           d = h.operation === "union" ? e.union(y[0], ...y.slice(1)) : h.operation === "subtract" ? e.subtract(y[0], ...y.slice(1)) : e.intersect(y[0], ...y.slice(1));
         !h.useHoleRoles && h.operation === "subtract" && xn(y[0], d);
@@ -6204,28 +6204,28 @@ function Rt(e, t, n, o, s, r, i = !1, a, c = wo(), f) {
           d = wm(e, t, h, y.surface, S), f?.feature(t, h, y, d, d, () => wn(e, d, h.name)), i && (d = xm(e, d, h.id)), c.unsteady = !0;
           break;
         }
-        const x = Si(y.edges) ? y.edges.references : void 0, v = Rt(e, t, h.source, o, s, r, i || !!x || !!y.sheet || !!y.sketchId || na(y).length > 0, a, c, f);
+        const M = Si(y.edges) ? y.edges.references : void 0, v = Rt(e, t, h.source, o, s, r, i || !!M || !!y.sheet || !!y.sketchId || na(y).length > 0, a, c, f);
         if (f?.body(t, h.source, v), y.sheet) {
-          d = Bp(e, t, v, n, y.sheet, { edges: () => Vo(e, t, v, x), faces: (S) => Wi(e, t, v, S), profile: (S) => Bo(e, S, t) }), f?.feature(t, h, y, v, d, () => wn(e, d, h.name));
+          d = Bp(e, t, v, n, y.sheet, { edges: () => Vo(e, t, v, M), faces: (S) => Wi(e, t, v, S), profile: (S) => Bo(e, S, t) }), f?.feature(t, h, y, v, d, () => wn(e, d, h.name));
           break;
         }
         if (y.sketchId) {
           d = im(e, t, h, v, y, (S) => Bo(e, S, t)), f?.feature(t, h, y, v, d, () => wn(e, d, h.name));
           break;
         }
-        const A = x ? { edgeIndices: Ki(e, t, h, v, x, c) } : y.edges;
-        r && Nl(v, y.operation, A, r), d = Im(e, t, v, y, A), f?.feature(t, h, y, v, d, () => wn(e, d, h.name)), (i || x || na(y).length) && (d = Kd(e, d, v, h.id, y.operation, y.size)), Am(y.operation) && xn(v, d);
+        const A = M ? { edgeIndices: Ki(e, t, h, v, M, c) } : y.edges;
+        r && Nl(v, y.operation, A, r), d = Im(e, t, v, y, A), f?.feature(t, h, y, v, d, () => wn(e, d, h.name)), (i || M || na(y).length) && (d = Kd(e, d, v, h.id, y.operation, y.size)), Am(y.operation) && xn(v, d);
         break;
       }
       case "exact-body":
         d = a ? a.solid(h) : jo(e, 0).solid(h);
         break;
       case "instance": {
-        const y = t.nodes[h.source], x = (i ? "named:" : "") + "local:" + h.source;
-        let v = s.get(x);
+        const y = t.nodes[h.source], M = (i ? "named:" : "") + "local:" + h.source;
+        let v = s.get(M);
         if (!v) {
           const A = { ...t, nodes: { ...t.nodes, [y.id]: { ...y, transform: { ...Ze(), scale: [...y.transform.scale] } } } };
-          v = Rt(e, A, y.id, o, /* @__PURE__ */ new Map(), r, i, a, c, f), s.set(x, v);
+          v = Rt(e, A, y.id, o, /* @__PURE__ */ new Map(), r, i, a, c, f), s.set(M, v);
         }
         d = v;
         break;
@@ -6238,10 +6238,10 @@ function Rt(e, t, n, o, s, r, i = !1, a, c = wo(), f) {
         return po(`'${h.kind}' has no exact lowering.`);
     }
     i && vm.has(h.kind) && (d = $m(e, d, h, c, p));
-    const { scale: m, rotation: b, position: g } = h.transform, M = d;
-    if (m.some((y) => y !== 1) && (d = e.scale(d, m)), d = Gn(e, d, b), g.some((y) => y !== 0) && (d = e.translate(d, g)), d !== M && m.every((y) => y === m[0])) {
-      const y = Rr(b), x = (v) => [0, 1, 2].map((A) => y[3 * A] * v[0] + y[3 * A + 1] * v[1] + y[3 * A + 2] * v[2]);
-      Ya(M, d, x, (v) => x(v).map((A, S) => A * m[0] + g[S]), m[0]);
+    const { scale: m, rotation: b, position: g } = h.transform, x = d;
+    if (m.some((y) => y !== 1) && (d = e.scale(d, m)), d = Gn(e, d, b), g.some((y) => y !== 0) && (d = e.translate(d, g)), d !== x && m.every((y) => y === m[0])) {
+      const y = Rr(b), M = (v) => [0, 1, 2].map((A) => y[3 * A] * v[0] + y[3 * A + 1] * v[1] + y[3 * A + 2] * v[2]);
+      Ya(x, d, M, (v) => M(v).map((A, S) => A * m[0] + g[S]), m[0]);
     }
   } catch (m) {
     if (m instanceof yo)
@@ -6250,8 +6250,8 @@ function Rt(e, t, n, o, s, r, i = !1, a, c = wo(), f) {
     if (m instanceof Uc)
       throw new yo({ code: "invalid-input", bodyId: o, nodeId: n, feature: h.kind, reason: m.code, ...m instanceof ou ? { counts: { chosen: m.count, found: m.found } } : {}, message: `${h.name}: ${m.message}` }, { cause: m });
     let g = m instanceof Error ? m.message : String(m);
-    const M = /the kernel did not finish within ([\d.]+) s/.exec(g);
-    throw M && (g = $`The exact kernel stopped this step at its own ${M[1]} s limit, so it was not built. The model was not changed. Try a simpler body.`), new yo({ code: b, bodyId: o, nodeId: n, feature: h.kind, message: `${h.name} (${h.kind}): ${g}` }, { cause: m });
+    const x = /the kernel did not finish within ([\d.]+) s/.exec(g);
+    throw x && (g = $`The exact kernel stopped this step at its own ${x[1]} s limit, so it was not built. The model was not changed. Try a simpler body.`), new yo({ code: b, bodyId: o, nodeId: n, feature: h.kind, message: `${h.name} (${h.kind}): ${g}` }, { cause: m });
   }
   return s.set(u, d), d;
 }
@@ -6536,8 +6536,8 @@ function ef(e) {
       if (h.parameterStart < 1 || h.parameterLines < 1 || h.parameterStart - 1 + h.parameterLines > u.length)
         throw new Y($`The IGES file is malformed: the parameters of entity ${h.type} (directory entry ${h.de}) lie outside the Parameter Data section.`);
       let p = "";
-      for (let M = h.parameterStart - 1; M < h.parameterStart - 1 + h.parameterLines; M++)
-        p += u[M].slice(0, 64);
+      for (let x = h.parameterStart - 1; x < h.parameterStart - 1 + h.parameterLines; x++)
+        p += u[x].slice(0, 64);
       const { parameters: m } = Ql(p, c.parameterDelimiter, c.recordDelimiter);
       if (Xo(m[0]?.text ?? "") !== h.type)
         throw new Y($`The IGES file is malformed: directory entry ${h.de} names entity ${h.type} but its parameters start with ${m[0]?.text ?? ""}.`);
@@ -6653,20 +6653,20 @@ function Lm(e, t, n) {
   let f = 0, u = 0, l = 0, h = 0;
   for (let d = 0; d <= e.degreeU; d++)
     for (let p = 0; p <= e.degreeV; p++) {
-      const m = r - e.degreeU + d, b = i - e.degreeV + p, g = (e.weights ? e.weights[m][b] : 1) * a[d] * c[p], M = e.poles[m][b];
-      f += M[0] * g, u += M[1] * g, l += M[2] * g, h += g;
+      const m = r - e.degreeU + d, b = i - e.degreeV + p, g = (e.weights ? e.weights[m][b] : 1) * a[d] * c[p], x = e.poles[m][b];
+      f += x[0] * g, u += x[1] * g, l += x[2] * g, h += g;
     }
   return [f / h, u / h, l / h];
 }
 function ys(e, t, n) {
   const o = e.poles.length, s = e.poles[0].length, r = t === "u", i = r ? e.degreeU : e.degreeV, a = r ? e.knotsU : e.knotsV, f = qs(a, i, r ? o : s, n), u = Zs(a, i, f, n), l = r ? s : o, h = [], d = [];
   for (let m = 0; m < l; m++) {
-    let b = 0, g = 0, M = 0, y = 0;
-    for (let x = 0; x <= i; x++) {
-      const v = f - i + x, [A, S] = r ? [v, m] : [m, v], w = (e.weights ? e.weights[A][S] : 1) * u[x], T = e.poles[A][S];
-      b += T[0] * w, g += T[1] * w, M += T[2] * w, y += w;
+    let b = 0, g = 0, x = 0, y = 0;
+    for (let M = 0; M <= i; M++) {
+      const v = f - i + M, [A, S] = r ? [v, m] : [m, v], w = (e.weights ? e.weights[A][S] : 1) * u[M], T = e.poles[A][S];
+      b += T[0] * w, g += T[1] * w, x += T[2] * w, y += w;
     }
-    h.push([b / y, g / y, M / y]), d.push(y);
+    h.push([b / y, g / y, x / y]), d.push(y);
   }
   const p = d.some((m) => Math.abs(m - d[0]) > 1e-12 * Math.abs(d[0]));
   return { degree: r ? e.degreeV : e.degreeU, knots: r ? [...e.knotsV] : [...e.knotsU], poles: h, weights: p ? d : null };
@@ -6810,10 +6810,10 @@ function Gm(e, t, n, o = 0) {
     return { u: s[0], v: s[1], gap: ze(St(e, s[0], s[1]), t) };
   const r = ur(e), i = (f, u) => {
     for (let l = 0; l < 40; l++) {
-      const { p: h, su: d, sv: p } = nf(e, f, u), m = ke(h, t), b = Ne(d, d), g = Ne(d, p), M = Ne(p, p), y = -Ne(d, m), x = -Ne(p, m), v = b * M - g * g;
+      const { p: h, su: d, sv: p } = nf(e, f, u), m = ke(h, t), b = Ne(d, d), g = Ne(d, p), x = Ne(p, p), y = -Ne(d, m), M = -Ne(p, m), v = b * x - g * g;
       if (!(Math.abs(v) > 1e-300))
         break;
-      let A = (y * M - g * x) / v, S = (b * x - g * y) / v;
+      let A = (y * x - g * M) / v, S = (b * M - g * y) / v;
       const w = (r.u[1] - r.u[0]) / 2, T = (r.v[1] - r.v[0]) / 2;
       if (Math.abs(A) > w && (A = Math.sign(A) * w), Math.abs(S) > T && (S = Math.sign(S) * T), f += A, u += S, e.kind === "nurbs") {
         if (r.periodU) {
@@ -6874,14 +6874,14 @@ function jm(e, t, n = 0) {
   const o = ur(e), s = Math.max(1e-9, ...t.map((g) => ze(g, t[0]))), r = [], i = [];
   let a, c = !1, f = !1, u = 0;
   for (const g of t) {
-    const M = Gm(e, g, a, n);
-    u = Math.max(u, M.gap);
-    const { su: y, sv: x } = nf(e, M.u, M.v);
-    if (Se(He(y, x)) <= 1e-10 * Math.max(Se(y) * Se(x), 1e-300) || Se(y) < 1e-9 * s && o.periodU > 0 || Se(x) < 1e-9 * s && o.periodV > 0) {
+    const x = Gm(e, g, a, n);
+    u = Math.max(u, x.gap);
+    const { su: y, sv: M } = nf(e, x.u, x.v);
+    if (Se(He(y, M)) <= 1e-10 * Math.max(Se(y) * Se(M), 1e-300) || Se(y) < 1e-9 * s && o.periodU > 0 || Se(M) < 1e-9 * s && o.periodV > 0) {
       c = !0;
       continue;
     }
-    let A = M.u, S = M.v;
+    let A = x.u, S = x.v;
     a && (o.periodU && (A += Math.round((a[0] - A) / o.periodU) * o.periodU), o.periodV && (S += Math.round((a[1] - S) / o.periodV) * o.periodV)), c && (r.length ? i.push(r.length) : f = !0), c = !1, r.push([A, S]), a = [A, S];
   }
   if (c && (f = !0), r.length < 3)
@@ -6893,14 +6893,14 @@ function jm(e, t, n = 0) {
         r[g][0] -= d * o.periodU, r[g][1] -= p * o.periodV;
   } else {
     if (d && !p)
-      return { kind: "wrap", along: "u", advance: Math.sign(d), across: r.reduce((g, M) => g + M[1], 0) / r.length, gap: u };
+      return { kind: "wrap", along: "u", advance: Math.sign(d), across: r.reduce((g, x) => g + x[1], 0) / r.length, gap: u };
     if (p && !d)
-      return { kind: "wrap", along: "v", advance: Math.sign(p), across: r.reduce((g, M) => g + M[0], 0) / r.length, gap: u };
+      return { kind: "wrap", along: "v", advance: Math.sign(p), across: r.reduce((g, x) => g + x[0], 0) / r.length, gap: u };
   }
   let b = 0;
   for (let g = 0; g < r.length; g++) {
-    const M = r[g], y = r[(g + 1) % r.length];
-    b += M[0] * y[1] - y[0] * M[1];
+    const x = r[g], y = r[(g + 1) % r.length];
+    b += x[0] * y[1] - y[0] * x[1];
   }
   return { kind: "closed", area: b / 2, gap: u };
 }
@@ -6936,15 +6936,15 @@ function Vm(e, t) {
   s(`APPLICATION_PROTOCOL_DEFINITION('international standard','automotive_design',2000,${r(f)})`);
   const u = s(`PRODUCT_CONTEXT('',${r(f)},'mechanical')`), l = s(`PRODUCT('iges','iges','',(${r(u)}))`);
   s(`PRODUCT_RELATED_PRODUCT_CATEGORY('part',$,(${r(l)}))`);
-  const h = s(`PRODUCT_DEFINITION_FORMATION('','',${r(l)})`), d = s(`PRODUCT_DEFINITION_CONTEXT('part definition',${r(f)},'design')`), p = s(`PRODUCT_DEFINITION('design','',${r(h)},${r(d)})`), m = s(`PRODUCT_DEFINITION_SHAPE('','',${r(p)})`), b = s("(LENGTH_UNIT() NAMED_UNIT(*) SI_UNIT(.MILLI.,.METRE.))"), g = s("(NAMED_UNIT(*) PLANE_ANGLE_UNIT() SI_UNIT($,.RADIAN.))"), M = s("(NAMED_UNIT(*) SI_UNIT($,.STERADIAN.) SOLID_ANGLE_UNIT())"), y = s(`UNCERTAINTY_MEASURE_WITH_UNIT(LENGTH_MEASURE(1.E-7),${r(b)},'distance_accuracy_value','confusion accuracy')`), x = s(`(GEOMETRIC_REPRESENTATION_CONTEXT(3) GLOBAL_UNCERTAINTY_ASSIGNED_CONTEXT((${r(y)})) GLOBAL_UNIT_ASSIGNED_CONTEXT((${r(b)},${r(g)},${r(M)})) REPRESENTATION_CONTEXT('Context #1','3D Context with UNIT and UNCERTAINTY'))`), v = c([0, 0, 0], [0, 0, 1], [1, 0, 0]), A = (I) => {
+  const h = s(`PRODUCT_DEFINITION_FORMATION('','',${r(l)})`), d = s(`PRODUCT_DEFINITION_CONTEXT('part definition',${r(f)},'design')`), p = s(`PRODUCT_DEFINITION('design','',${r(h)},${r(d)})`), m = s(`PRODUCT_DEFINITION_SHAPE('','',${r(p)})`), b = s("(LENGTH_UNIT() NAMED_UNIT(*) SI_UNIT(.MILLI.,.METRE.))"), g = s("(NAMED_UNIT(*) PLANE_ANGLE_UNIT() SI_UNIT($,.RADIAN.))"), x = s("(NAMED_UNIT(*) SI_UNIT($,.STERADIAN.) SOLID_ANGLE_UNIT())"), y = s(`UNCERTAINTY_MEASURE_WITH_UNIT(LENGTH_MEASURE(1.E-7),${r(b)},'distance_accuracy_value','confusion accuracy')`), M = s(`(GEOMETRIC_REPRESENTATION_CONTEXT(3) GLOBAL_UNCERTAINTY_ASSIGNED_CONTEXT((${r(y)})) GLOBAL_UNIT_ASSIGNED_CONTEXT((${r(b)},${r(g)},${r(x)})) REPRESENTATION_CONTEXT('Context #1','3D Context with UNIT and UNCERTAINTY'))`), v = c([0, 0, 0], [0, 0, 1], [1, 0, 0]), A = (I) => {
     if (I.kind === "line") {
       const F = [I.q[0] - I.p[0], I.q[1] - I.p[1], I.q[2] - I.p[2]], R = Se(F);
       return s(`LINE('',${r(i(I.p))},${r(s(`VECTOR('',${r(a(F))},${rt(R)})`))})`);
     }
     if (I.kind === "circle")
       return s(`CIRCLE('',${r(c(I.c, I.n, I.x))},${rt(I.r)})`);
-    const k = I.poles.map((F) => r(i(F))).join(","), { values: _, mults: N } = kr(I.knots);
-    return I.weights ? s(`(BOUNDED_CURVE() B_SPLINE_CURVE(${I.degree},(${k}),.UNSPECIFIED.,.F.,.F.) B_SPLINE_CURVE_WITH_KNOTS((${N.join(",")}),(${_.map(rt).join(",")}),.UNSPECIFIED.) CURVE() GEOMETRIC_REPRESENTATION_ITEM() RATIONAL_B_SPLINE_CURVE((${I.weights.map(rt).join(",")})) REPRESENTATION_ITEM(''))`) : s(`B_SPLINE_CURVE_WITH_KNOTS('',${I.degree},(${k}),.UNSPECIFIED.,.F.,.F.,(${N.join(",")}),(${_.map(rt).join(",")}),.UNSPECIFIED.)`);
+    const k = I.poles.map((F) => r(i(F))).join(","), { values: _, mults: P } = kr(I.knots);
+    return I.weights ? s(`(BOUNDED_CURVE() B_SPLINE_CURVE(${I.degree},(${k}),.UNSPECIFIED.,.F.,.F.) B_SPLINE_CURVE_WITH_KNOTS((${P.join(",")}),(${_.map(rt).join(",")}),.UNSPECIFIED.) CURVE() GEOMETRIC_REPRESENTATION_ITEM() RATIONAL_B_SPLINE_CURVE((${I.weights.map(rt).join(",")})) REPRESENTATION_ITEM(''))`) : s(`B_SPLINE_CURVE_WITH_KNOTS('',${I.degree},(${k}),.UNSPECIFIED.,.F.,.F.,(${P.join(",")}),(${_.map(rt).join(",")}),.UNSPECIFIED.)`);
   }, S = (I) => {
     switch (I.kind) {
       case "plane":
@@ -6962,14 +6962,14 @@ function Vm(e, t) {
       case "extrusion":
         return s(`SURFACE_OF_LINEAR_EXTRUSION('',${r(A(I.curve))},${r(s(`VECTOR('',${r(a(I.d))},${rt(Se(I.d))})`))})`);
       case "nurbs": {
-        const k = `(${I.poles.map((R) => `(${R.map((B) => r(i(B))).join(",")})`).join(",")})`, _ = kr(I.knotsU), N = kr(I.knotsV), F = `(${_.mults.join(",")}),(${N.mults.join(",")}),(${_.values.map(rt).join(",")}),(${N.values.map(rt).join(",")})`;
+        const k = `(${I.poles.map((R) => `(${R.map((B) => r(i(B))).join(",")})`).join(",")})`, _ = kr(I.knotsU), P = kr(I.knotsV), F = `(${_.mults.join(",")}),(${P.mults.join(",")}),(${_.values.map(rt).join(",")}),(${P.values.map(rt).join(",")})`;
         return I.weights ? s(`(BOUNDED_SURFACE() B_SPLINE_SURFACE(${I.degreeU},${I.degreeV},${k},.UNSPECIFIED.,.F.,.F.,.F.) B_SPLINE_SURFACE_WITH_KNOTS(${F},.UNSPECIFIED.) GEOMETRIC_REPRESENTATION_ITEM() RATIONAL_B_SPLINE_SURFACE((${I.weights.map((R) => `(${R.map(rt).join(",")})`).join(",")})) REPRESENTATION_ITEM('') SURFACE())`) : s(`B_SPLINE_SURFACE_WITH_KNOTS('',${I.degreeU},${I.degreeV},${k},.UNSPECIFIED.,.F.,.F.,.F.,${F},.UNSPECIFIED.)`);
       }
     }
   }, w = /* @__PURE__ */ new Map(), T = /* @__PURE__ */ new Map(), E = (I) => {
     let k = w.get(I);
     return k === void 0 && (k = s(`VERTEX_POINT('',${r(i(e.vertices[I].point))})`), w.set(I, k)), k;
-  }, P = (I) => {
+  }, N = (I) => {
     let k = T.get(I);
     if (k === void 0) {
       const _ = e.edges[I];
@@ -6978,20 +6978,20 @@ function Vm(e, t) {
     return k;
   }, C = (I) => {
     const k = I.faces.map((_) => {
-      const N = S(_.surface), F = _.bounds.map((R) => {
-        const B = R.edges.map((j) => s(`ORIENTED_EDGE('',*,*,${r(P(j.edge))},${Ir(j.sense)})`)), X = s(`EDGE_LOOP('',(${B.map(r).join(",")}))`);
+      const P = S(_.surface), F = _.bounds.map((R) => {
+        const B = R.edges.map((j) => s(`ORIENTED_EDGE('',*,*,${r(N(j.edge))},${Ir(j.sense)})`)), X = s(`EDGE_LOOP('',(${B.map(r).join(",")}))`);
         return s(`${R.outer ? "FACE_OUTER_BOUND" : "FACE_BOUND"}('',${r(X)},${Ir(R.orientation)})`);
       });
-      return s(`ADVANCED_FACE('',(${F.map(r).join(",")}),${r(N)},${Ir(_.sameSense)})`);
+      return s(`ADVANCED_FACE('',(${F.map(r).join(",")}),${r(P)},${Ir(_.sameSense)})`);
     });
     return s(`CLOSED_SHELL('',(${k.map(r).join(",")}))`);
   }, D = e.bodies.map((I) => {
     const k = C(I.shell);
     if (!I.voids.length)
       return s(`MANIFOLD_SOLID_BREP(${Ar(I.name)},${r(k)})`);
-    const _ = I.voids.map((N) => s(`ORIENTED_CLOSED_SHELL('',*,${r(C(N))},.F.)`));
+    const _ = I.voids.map((P) => s(`ORIENTED_CLOSED_SHELL('',*,${r(C(P))},.F.)`));
     return s(`BREP_WITH_VOIDS(${Ar(I.name)},${r(k)},(${_.map(r).join(",")}))`);
-  }), O = s(`ADVANCED_BREP_SHAPE_REPRESENTATION('iges',(${[v, ...D].map(r).join(",")}),${r(x)})`);
+  }), O = s(`ADVANCED_BREP_SHAPE_REPRESENTATION('iges',(${[v, ...D].map(r).join(",")}),${r(M)})`);
   return s(`SHAPE_DEFINITION_REPRESENTATION(${r(m)},${r(O)})`), [
     "ISO-10303-21;",
     "HEADER;",
@@ -7366,23 +7366,23 @@ class Ym {
       }, [ce, Ye] = $e(u, l), [he, at] = $e(h, d), pt = Math.atan2(Ye / le, ce / pe);
       let st = Math.atan2(at / le, he / pe) - pt;
       st <= 1e-12 && (st += 2 * Math.PI);
-      const qe = Math.max(1, Math.ceil(st / (Math.PI / 2))), H = st / qe, se = Math.cos(H / 2), _e = [], En = [], Po = [0, 0, 0], as = (Nt) => Re(pe * Math.cos(Nt), le * Math.sin(Nt));
-      _e.push(as(pt)), En.push(1);
+      const qe = Math.max(1, Math.ceil(st / (Math.PI / 2))), H = st / qe, se = Math.cos(H / 2), Ce = [], En = [], Po = [0, 0, 0], as = (Nt) => Re(pe * Math.cos(Nt), le * Math.sin(Nt));
+      Ce.push(as(pt)), En.push(1);
       for (let Nt = 0; Nt < qe; Nt++) {
         const Ln = pt + Nt * H, cs = Ln + H, _o = Ln + H / 2;
-        _e.push(Re(pe * Math.cos(_o) / se, le * Math.sin(_o) / se), as(cs)), En.push(se, 1);
+        Ce.push(Re(pe * Math.cos(_o) / se, le * Math.sin(_o) / se), as(cs)), En.push(se, 1);
         const dr = (Nt + 1) / qe;
         Po.push(dr, dr), Nt === qe - 1 && Po.push(dr);
       }
-      return { kind: "nurbs", degree: 2, knots: Po, poles: _e, weights: En, t0: 0, t1: 1 };
+      return { kind: "nurbs", degree: 2, knots: Po, poles: Ce, weights: En, t0: 0, t1: 1 };
     }
-    const b = (fe, z) => [2 * o * fe + s * z + i, s * fe + 2 * r * z + a], g = b(u, l), M = b(h, d), y = -g[1], x = g[0], v = -M[1], A = M[0], S = y * A - x * v;
+    const b = (fe, z) => [2 * o * fe + s * z + i, s * fe + 2 * r * z + a], g = b(u, l), x = b(h, d), y = -g[1], M = g[0], v = -x[1], A = x[0], S = y * A - M * v;
     if (Math.abs(S) < 1e-14)
       throw new Y($`The IGES file is malformed: ${oe(t)} has parallel endpoint tangents.`);
-    const w = h - u, T = d - l, E = (w * A - T * v) / S, P = u + E * y, C = l + E * x, D = [u, l, f], O = [P, C, f], I = [h, d, f];
+    const w = h - u, T = d - l, E = (w * A - T * v) / S, N = u + E * y, C = l + E * M, D = [u, l, f], O = [N, C, f], I = [h, d, f];
     if (t.form === 3 || t.form === 0 && Math.abs(p) <= 1e-12 * m * m)
       return { kind: "nurbs", degree: 2, knots: [0, 0, 0, 1, 1, 1], poles: [D, O, I], weights: null, t0: 0, t1: 1 };
-    const k = (u + h) / 2, _ = (l + d) / 2, N = P - k, F = C - _, R = o * N * N + s * N * F + r * F * F, B = 2 * o * k * N + s * (k * F + _ * N) + 2 * r * _ * F + i * N + a * F, X = o * k * k + s * k * _ + r * _ * _ + i * k + a * _ + c, j = B * B - 4 * R * X;
+    const k = (u + h) / 2, _ = (l + d) / 2, P = N - k, F = C - _, R = o * P * P + s * P * F + r * F * F, B = 2 * o * k * P + s * (k * F + _ * P) + 2 * r * _ * F + i * P + a * F, X = o * k * k + s * k * _ + r * _ * _ + i * k + a * _ + c, j = B * B - 4 * R * X;
     if (!(j >= 0) || Math.abs(R) < 1e-14)
       throw new Y($`The IGES file is malformed: ${oe(t)} is a degenerate hyperbola.`);
     const V = Math.sqrt(j), J = (-B + V) / (2 * R), ne = (-B - V) / (2 * R), Q = [J, ne].find((fe) => fe > 1e-9 && fe < 1 - 1e-9);
@@ -7405,8 +7405,8 @@ class Ym {
     const r = [], i = [s[0], s[0], s[0], s[0]];
     let a = 5 + o;
     for (let c = 0; c < o; c++) {
-      const f = s[c + 1] - s[c], u = f * f, l = u * f, h = this.num(t, n, a++), d = this.num(t, n, a++), p = this.num(t, n, a++), m = this.num(t, n, a++), b = this.num(t, n, a++), g = this.num(t, n, a++), M = this.num(t, n, a++), y = this.num(t, n, a++), x = this.num(t, n, a++), v = this.num(t, n, a++), A = this.num(t, n, a++), S = this.num(t, n, a++), w = [h, b, x], T = [h + d * f / 3, b + g * f / 3, x + v * f / 3], E = [h + 2 * d * f / 3 + p * u / 3, b + 2 * g * f / 3 + M * u / 3, x + 2 * v * f / 3 + A * u / 3], P = [h + d * f + p * u + m * l, b + g * f + M * u + y * l, x + v * f + A * u + S * l];
-      c === 0 && r.push(w), r.push(T, E, P), i.push(s[c + 1], s[c + 1], s[c + 1]), c === o - 1 && i.push(s[c + 1]);
+      const f = s[c + 1] - s[c], u = f * f, l = u * f, h = this.num(t, n, a++), d = this.num(t, n, a++), p = this.num(t, n, a++), m = this.num(t, n, a++), b = this.num(t, n, a++), g = this.num(t, n, a++), x = this.num(t, n, a++), y = this.num(t, n, a++), M = this.num(t, n, a++), v = this.num(t, n, a++), A = this.num(t, n, a++), S = this.num(t, n, a++), w = [h, b, M], T = [h + d * f / 3, b + g * f / 3, M + v * f / 3], E = [h + 2 * d * f / 3 + p * u / 3, b + 2 * g * f / 3 + x * u / 3, M + 2 * v * f / 3 + A * u / 3], N = [h + d * f + p * u + m * l, b + g * f + x * u + y * l, M + v * f + A * u + S * l];
+      c === 0 && r.push(w), r.push(T, E, N), i.push(s[c + 1], s[c + 1], s[c + 1]), c === o - 1 && i.push(s[c + 1]);
     }
     return { kind: "nurbs", degree: 3, knots: i, poles: r, weights: null, t0: s[0], t1: s[o] };
   }
@@ -7429,27 +7429,27 @@ class Ym {
         throw new Y($`The IGES file is malformed: the V breakpoints of ${oe(t)} must strictly increase.`);
     const f = [[1, 0, 0, 0], [1, 1 / 3, 0, 0], [1, 2 / 3, 1 / 3, 0], [1, 1, 1, 1]], u = Array.from({ length: 3 * s + 1 }, () => Array.from({ length: 3 * r + 1 }, () => [0, 0, 0])), l = c;
     for (let y = 0; y < s; y++) {
-      const x = i[y + 1] - i[y], v = [1, x, x * x, x * x * x];
+      const M = i[y + 1] - i[y], v = [1, M, M * M, M * M * M];
       for (let A = 0; A < r; A++) {
         const S = a[A + 1] - a[A], w = [1, S, S * S, S * S * S], T = l + (y * (r + 1) + A) * 48, E = (O) => {
           const I = T + O * 16, k = Array.from({ length: 4 }, () => [0, 0, 0, 0]);
-          for (let N = 0; N < 4; N++)
+          for (let P = 0; P < 4; P++)
             for (let F = 0; F < 4; F++)
-              k[F][N] = this.num(t, n, I + N * 4 + F) * v[F] * w[N];
+              k[F][P] = this.num(t, n, I + P * 4 + F) * v[F] * w[P];
           const _ = Array.from({ length: 4 }, () => [0, 0, 0, 0]);
-          for (let N = 0; N < 4; N++)
+          for (let P = 0; P < 4; P++)
             for (let F = 0; F < 4; F++) {
               let R = 0;
               for (let B = 0; B < 4; B++)
                 for (let X = 0; X < 4; X++)
-                  R += f[N][B] * k[B][X] * f[F][X];
-              _[N][F] = R;
+                  R += f[P][B] * k[B][X] * f[F][X];
+              _[P][F] = R;
             }
           return _;
-        }, P = E(0), C = E(1), D = E(2);
+        }, N = E(0), C = E(1), D = E(2);
         for (let O = 0; O < 4; O++)
           for (let I = 0; I < 4; I++)
-            u[y * 3 + O][A * 3 + I] = Mt(o, [P[O][I], C[O][I], D[O][I]]);
+            u[y * 3 + O][A * 3 + I] = Mt(o, [N[O][I], C[O][I], D[O][I]]);
       }
     }
     const h = [i[0], i[0], i[0], i[0]], d = [a[0], a[0], a[0], a[0]];
@@ -7457,10 +7457,10 @@ class Ym {
       h.push(i[y], i[y], i[y]), y === s && h.push(i[y]);
     for (let y = 1; y <= r; y++)
       d.push(a[y], a[y], a[y]), y === r && d.push(a[y]);
-    const p = { kind: "nurbs", degreeU: 3, degreeV: 3, knotsU: h, knotsV: d, poles: u, weights: null }, m = i[0], b = i[s], g = a[0], M = a[r];
+    const p = { kind: "nurbs", degreeU: 3, degreeV: 3, knotsU: h, knotsV: d, poles: u, weights: null }, m = i[0], b = i[s], g = a[0], x = a[r];
     return { surface: p, boundary: () => {
-      const y = (x, v, A, S) => ({ curve: { kind: "nurbs", ...ys(p, x, v), t0: Math.min(A, S), t1: Math.max(A, S) }, reversed: A > S });
-      return [y("v", g, m, b), y("u", b, g, M), y("v", M, b, m), y("u", m, M, g)];
+      const y = (M, v, A, S) => ({ curve: { kind: "nurbs", ...ys(p, M, v), t0: Math.min(A, S), t1: Math.max(A, S) }, reversed: A > S });
+      return [y("v", g, m, b), y("u", b, g, x), y("v", x, b, m), y("u", m, x, g)];
     } };
   }
   checkKnots(t, n) {
@@ -7502,11 +7502,11 @@ class Ym {
             p[E][T] = Mt(o, this.point(t, s, u)), u += 3;
         if (d.flat().some((T) => !(T > 0)))
           throw new Y($`The IGES file is malformed: ${oe(t)} has a weight that is not positive.`);
-        const m = this.num(t, s, u, l[a]), b = this.num(t, s, u + 1, l[r + 1]), g = this.num(t, s, u + 2, h[c]), M = this.num(t, s, u + 3, h[i + 1]), y = !f && d.flat().some((T) => Math.abs(T - d[0][0]) > 1e-12 * d[0][0]), x = { kind: "nurbs", degreeU: a, degreeV: c, knotsU: l, knotsV: h, poles: p, weights: y ? d : null }, v = Math.max(m, l[a]), A = Math.min(b, l[r + 1]), S = Math.max(g, h[c]), w = Math.min(M, h[i + 1]);
+        const m = this.num(t, s, u, l[a]), b = this.num(t, s, u + 1, l[r + 1]), g = this.num(t, s, u + 2, h[c]), x = this.num(t, s, u + 3, h[i + 1]), y = !f && d.flat().some((T) => Math.abs(T - d[0][0]) > 1e-12 * d[0][0]), M = { kind: "nurbs", degreeU: a, degreeV: c, knotsU: l, knotsV: h, poles: p, weights: y ? d : null }, v = Math.max(m, l[a]), A = Math.min(b, l[r + 1]), S = Math.max(g, h[c]), w = Math.min(x, h[i + 1]);
         if (!(A > v && w > S))
           throw new Y($`The IGES file is malformed: ${oe(t)} has an empty parameter range.`);
-        return { surface: x, boundary: () => {
-          const T = (E, P, C, D) => ({ curve: { kind: "nurbs", ...ys(x, E, P), t0: Math.min(C, D), t1: Math.max(C, D) }, reversed: C > D });
+        return { surface: M, boundary: () => {
+          const T = (E, N, C, D) => ({ curve: { kind: "nurbs", ...ys(M, E, N), t0: Math.min(C, D), t1: Math.max(C, D) }, reversed: C > D });
           return [T("v", S, v, A), T("u", A, S, w), T("v", w, A, v), T("u", v, w, S)];
         } };
       }
@@ -7627,8 +7627,8 @@ class Ym {
           return null;
         const w = je(ke(v, A));
         return { kind: "circle", c: A, n: u, x: w, r: S, a0: a, a1: c };
-      }, M = [], y = g(p), x = g(m);
-      return y && M.push({ curve: y, reversed: !1 }), M.push({ curve: b(c), reversed: !1 }), x && M.push({ curve: x, reversed: !0 }), M.push({ curve: b(a), reversed: !0 }), M;
+      }, x = [], y = g(p), M = g(m);
+      return y && x.push({ curve: y, reversed: !1 }), x.push({ curve: b(c), reversed: !1 }), M && x.push({ curve: M, reversed: !0 }), x.push({ curve: b(a), reversed: !0 }), x;
     } };
   }
   // ------------------------------------------------------------ faces
@@ -7650,9 +7650,9 @@ class Ym {
           throw new Y($`The IGES file is malformed: ${oe(t)} names a boundary that is not a boundary entity (141).`);
         const d = this.place(o, h), p = this.params(h), m = this.count(h, p, 3, 1e5), b = [];
         let g = 4;
-        for (let M = 0; M < m; M++) {
-          const y = this.ref(h, p, g), x = this.int(h, p, g + 1, 1), v = this.count(h, p, g + 2, 1e3), A = this.curve(y, d);
-          b.push(...x === 2 ? A.reverse().map(fi) : A);
+        for (let x = 0; x < m; x++) {
+          const y = this.ref(h, p, g), M = this.int(h, p, g + 1, 1), v = this.count(h, p, g + 2, 1e3), A = this.curve(y, d);
+          b.push(...M === 2 ? A.reverse().map(fi) : A);
           for (let S = 0; S < v; S++)
             this.used.add(Math.abs(this.int(h, p, g + 3 + S)));
           g += 3 + v;
@@ -7716,30 +7716,30 @@ class Ym {
       const p = this.place(o, u), m = this.params(u), b = this.count(u, m, 0, 1e6);
       if (l < 1 || l > b)
         throw new Y($`The IGES file is malformed: ${oe(t)} names edge ${l} of a list of ${b}.`);
-      const g = 1 + 5 * (l - 1), M = this.curve(this.ref(u, m, g), p);
+      const g = 1 + 5 * (l - 1), x = this.curve(this.ref(u, m, g), p);
       for (const y of [g + 1, g + 3])
         this.used.add(Math.abs(this.int(u, m, y, 0)));
-      i.push(...h ? M : M.reverse().map(fi));
+      i.push(...h ? x : x.reverse().map(fi));
     }
     return i;
   }
   // ------------------------------------------------------------ the file
   run() {
     const t = this.file, n = t.global, o = this.roots(), s = [], r = [], i = /* @__PURE__ */ new Map(), a = (w, T) => {
-      const E = `${w.type}|${T}`, P = i.get(E) ?? { type: w.type, reason: T, des: [] };
-      P.des.push(w.de), i.set(E, P);
-    }, c = (w, T, E, P) => {
+      const E = `${w.type}|${T}`, N = i.get(E) ?? { type: w.type, reason: T, des: [] };
+      N.des.push(w.de), i.set(E, N);
+    }, c = (w, T, E, N) => {
       if (w.type === 186) {
         const C = this.place(T, w), D = this.params(w), O = this.int(w, D, 1, 1) !== 0, I = this.count(w, D, 2, 1e3), k = this.shellFaces(this.ref(w, D, 0), C, O), _ = [];
-        for (let N = 0; N < I; N++)
-          _.push(this.shellFaces(this.ref(w, D, 3 + 2 * N), C, this.int(w, D, 4 + 2 * N, 1) !== 0 === O));
-        s.push({ faces: k, voids: _, source: w, name: hc(w), color: w.color, ...P ? { subfig: { key: P, affine: C } } : {} });
+        for (let P = 0; P < I; P++)
+          _.push(this.shellFaces(this.ref(w, D, 3 + 2 * P), C, this.int(w, D, 4 + 2 * P, 1) !== 0 === O));
+        s.push({ faces: k, voids: _, source: w, name: hc(w), color: w.color, ...N ? { subfig: { key: N, affine: C } } : {} });
       } else if (w.type === 514) {
         if (w.form !== 1) {
           a(w, $("an open shell, not a solid"));
           return;
         }
-        s.push({ faces: this.shellFaces(w, T, !0), voids: [], source: w, name: hc(w), color: w.color, ...P ? { subfig: { key: P, affine: T } } : {} });
+        s.push({ faces: this.shellFaces(w, T, !0), voids: [], source: w, name: hc(w), color: w.color, ...N ? { subfig: { key: N, affine: T } } : {} });
       } else if (w.type === 408) {
         if (++this.instances > li)
           throw new Y($`The IGES file places more than ${li} subfigure instances.`, "unsupported");
@@ -7751,9 +7751,9 @@ class Ym {
         const O = [this.num(w, C, 1, 0), this.num(w, C, 2, 0), this.num(w, C, 3, 0)], I = this.num(w, C, 4, 1);
         if (!(I > 0))
           throw new Y($`The IGES file is malformed: ${oe(w)} has a scale that is not positive.`);
-        const k = bs(this.place(T, w), { m: [I, 0, 0, 0, I, 0, 0, 0, I], t: O }), _ = this.place(k, D), N = this.params(D), F = this.count(D, N, 2, 1e6);
+        const k = bs(this.place(T, w), { m: [I, 0, 0, 0, I, 0, 0, 0, I], t: O }), _ = this.place(k, D), P = this.params(D), F = this.count(D, P, 2, 1e6);
         for (let R = 0; R < F; R++)
-          c(this.ref(D, N, 3 + R), _, E + 1, P ? `${P}/${D.de}:${R}` : `${D.de}:${R}`);
+          c(this.ref(D, P, 3 + R), _, E + 1, N ? `${N}/${D.de}:${R}` : `${D.de}:${R}`);
       } else if (w.type === 308)
         a(w, $("a subfigure definition without an instance"));
       else if (Km.has(w.type)) {
@@ -7779,39 +7779,39 @@ class Ym {
     f.push($`IGES file from ${(n.system || n.preprocessor || "an unnamed system").trim()}: ${t.entities.length} entities, units ${u}${l !== 1 ? $` (× ${Ko(l)} to millimetres${n.modelScale !== 1 ? $`, model scale ${Ko(n.modelScale)}` : ""})` : ""}.`);
     const h = this.tolerance([...s.flatMap((w) => [...w.faces, ...w.voids.flat()]), ...r]), d = { vertices: [], edges: [], bodies: [] }, p = [], m = this.fileName.replace(/\.(igs|iges)$/i, "") || "IGES body";
     let b = 0;
-    const g = (w, T, E, P) => {
+    const g = (w, T, E, N) => {
       if (b += T.faces.length + E.reduce((C, D) => C + D.faces.length, 0), b > Os)
         throw new Y($`The IGES file's solids have more than ${Os} faces.`, "unsupported");
       if (p.length >= Xn)
         throw new Y($`The IGES file holds more than ${Xn} solids; at most ${Xn} can be imported at once.`, "unsupported");
-      d.bodies.push({ name: w, shell: T, voids: E }), p.push({ name: w, color: P, faces: T.faces.length });
-    }, M = (w, T) => {
-      const E = Cs(w), P = Cs(T);
-      if (E === null || P === null || Math.abs(E - P) > 1e-7 * Math.max(E, 1) || Tr(w) * Tr(T) <= 0)
+      d.bodies.push({ name: w, shell: T, voids: E }), p.push({ name: w, color: N, faces: T.faces.length });
+    }, x = (w, T) => {
+      const E = Cs(w), N = Cs(T);
+      if (E === null || N === null || Math.abs(E - N) > 1e-7 * Math.max(E, 1) || Tr(w) * Tr(T) <= 0)
         return null;
       const C = 1 / (E * E), D = w.m, O = [D[0] * C, D[3] * C, D[6] * C, D[1] * C, D[4] * C, D[7] * C, D[2] * C, D[5] * C, D[8] * C], I = [-(O[0] * w.t[0] + O[1] * w.t[1] + O[2] * w.t[2]), -(O[3] * w.t[0] + O[4] * w.t[1] + O[5] * w.t[2]), -(O[6] * w.t[0] + O[7] * w.t[1] + O[8] * w.t[2])], k = bs(T, { m: O, t: I }), _ = Cs(k);
       return _ !== null && Math.abs(_ - 1) <= 1e-6 && Tr(k) > 0 ? k : null;
-    }, y = /* @__PURE__ */ new Map(), x = [];
+    }, y = /* @__PURE__ */ new Map(), M = [];
     for (const w of s) {
-      const T = w.subfig ? y.get(w.subfig.key) : void 0, E = T && w.subfig ? M(T.affine, w.subfig.affine) : null;
+      const T = w.subfig ? y.get(w.subfig.key) : void 0, E = T && w.subfig ? x(T.affine, w.subfig.affine) : null;
       if (T && E) {
         if (p.length >= Xn)
           throw new Y($`The IGES file holds more than ${Xn} solids; at most ${Xn} can be imported at once.`, "unsupported");
         p.push({ name: w.name, color: this.color(w.color), faces: w.faces.length, copyOf: { source: T.bodyIndex, affine: E } });
         continue;
       }
-      const P = p.length, C = new lc(h, d), D = C.shell(w.faces, "solid", oe(w.source)), O = w.voids.map((I) => C.shell(I, "solid", oe(w.source)));
-      g(w.name, D, O, this.color(w.color)), w.subfig && !y.has(w.subfig.key) && y.set(w.subfig.key, { bodyIndex: P, affine: w.subfig.affine }), x.push($`${w.faces.length} faces from ${oe(w.source)}`);
+      const N = p.length, C = new lc(h, d), D = C.shell(w.faces, "solid", oe(w.source)), O = w.voids.map((I) => C.shell(I, "solid", oe(w.source)));
+      g(w.name, D, O, this.color(w.color)), w.subfig && !y.has(w.subfig.key) && y.set(w.subfig.key, { bodyIndex: N, affine: w.subfig.affine }), M.push($`${w.faces.length} faces from ${oe(w.source)}`);
     }
     if (r.length) {
-      const w = new lc(h, d), T = w.groups(r), E = T.filter((P) => !P.closed);
+      const w = new lc(h, d), T = w.groups(r), E = T.filter((N) => !N.closed);
       if (E.length) {
-        const P = E.flatMap((D) => D.faces), C = P.slice(0, 6).map((D) => oe(D.source)).join("; ");
-        throw new Y($`${P.length} of the file's ${r.length} surfaces do not close into a solid (${E.reduce((D, O) => D + O.openEdges, 0)} open edges; ${C}${P.length > 6 ? " …" : ""}). The exact kernel imports closed solids only, so nothing was imported.`, "unsupported");
+        const N = E.flatMap((D) => D.faces), C = N.slice(0, 6).map((D) => oe(D.source)).join("; ");
+        throw new Y($`${N.length} of the file's ${r.length} surfaces do not close into a solid (${E.reduce((D, O) => D + O.openEdges, 0)} open edges; ${C}${N.length > 6 ? " …" : ""}). The exact kernel imports closed solids only, so nothing was imported.`, "unsupported");
       }
-      for (const P of T) {
-        const C = w.shell(P.faces, "pool", oe(P.faces[0].source)), D = new Set(P.faces.map((O) => O.color));
-        g("", C, [], D.size === 1 ? this.color(P.faces[0].color) : null), x.push($`${P.faces.length} surfaces stitched into a closed shell (${[...new Set(P.faces.map((O) => O.source.type))].sort().map((O) => `${O}`).join(", ")})`);
+      for (const N of T) {
+        const C = w.shell(N.faces, "pool", oe(N.faces[0].source)), D = new Set(N.faces.map((O) => O.color));
+        g("", C, [], D.size === 1 ? this.color(N.faces[0].color) : null), M.push($`${N.faces.length} surfaces stitched into a closed shell (${[...new Set(N.faces.map((O) => O.source.type))].sort().map((O) => `${O}`).join(", ")})`);
       }
     }
     if (!d.bodies.length) {
@@ -7823,7 +7823,7 @@ class Ym {
       w.name = v[T];
     });
     let A = 0;
-    d.bodies = p.flatMap((w, T) => w.copyOf ? [] : [{ ...d.bodies[A++], name: v[T] }]), f.push($`Closed solids: ${p.length} (${x.join("; ")}).`);
+    d.bodies = p.flatMap((w, T) => w.copyOf ? [] : [{ ...d.bodies[A++], name: v[T] }]), f.push($`Closed solids: ${p.length} (${M.join("; ")}).`);
     for (const w of i.values()) {
       const T = w.des.slice(0, 8).join(", ") + (w.des.length > 8 ? " …" : "");
       f.push($`Not imported: ${w.des.length} × entity ${w.type} (${sf(w.type)}), ${w.reason}: directory entries ${T}.`);
@@ -8015,10 +8015,10 @@ class lc {
         for (const b of f) {
           if (b === l.from || b === l.to)
             continue;
-          const g = this.model.vertices[b].point, M = Fs(d, g);
-          if (ze(Ge(d, M), g) > this.tol || ze(Ge(d, p), g) <= this.tol || ze(Ge(d, m), g) <= this.tol)
+          const g = this.model.vertices[b].point, x = Fs(d, g);
+          if (ze(Ge(d, x), g) > this.tol || ze(Ge(d, p), g) <= this.tol || ze(Ge(d, m), g) <= this.tol)
             continue;
-          const y = { curve: fc(d, p, M), reversed: l.seg.reversed }, x = { curve: fc(d, M, m), reversed: l.seg.reversed }, v = l.seg.reversed ? [{ seg: x, from: l.from, to: b }, { seg: y, from: b, to: l.to }] : [{ seg: y, from: l.from, to: b }, { seg: x, from: b, to: l.to }];
+          const y = { curve: fc(d, p, x), reversed: l.seg.reversed }, M = { curve: fc(d, x, m), reversed: l.seg.reversed }, v = l.seg.reversed ? [{ seg: M, from: l.from, to: b }, { seg: y, from: b, to: l.to }] : [{ seg: y, from: l.from, to: b }, { seg: M, from: b, to: l.to }];
           h.splice(h.indexOf(l), 1, ...v), u = !0;
           break;
         }
@@ -8074,9 +8074,9 @@ class lc {
     const s = t.map((p) => this.chain(p, oe(p.source)));
     this.splitTJunctions(s);
     const r = /* @__PURE__ */ new Map(), i = s.map((p, m) => p.map((b, g) => ({
-      edges: b.map((M, y) => {
-        const x = this.edge(M);
-        return (r.get(x.edge) ?? r.set(x.edge, []).get(x.edge)).push({ face: m, loop: g, index: y, sense: x.sense }), x;
+      edges: b.map((x, y) => {
+        const M = this.edge(x);
+        return (r.get(M.edge) ?? r.set(M.edge, []).get(M.edge)).push({ face: m, loop: g, index: y, sense: M.sense }), M;
       }),
       orientation: !0,
       outer: t[m].loops[g].outer
@@ -8089,23 +8089,23 @@ class lc {
     const c = t.map(() => !0);
     t.forEach((p, m) => {
       const b = s[m].map((y) => {
-        const x = [];
+        const M = [];
         for (const A of y) {
           const S = tf(A.seg.curve);
           for (let w = 0; w < S - 1; w++)
-            x.push(xt(A.seg, w / (S - 1)));
+            M.push(xt(A.seg, w / (S - 1)));
         }
-        const v = jm(p.surface, x, this.tol);
+        const v = jm(p.surface, M, this.tol);
         if (v.gap > Math.max(100 * this.tol, 1e-6))
           throw new Y($`${oe(p.source)}: its boundary lies up to ${Ko(v.gap)} mm off its surface.`, "unsupported");
         return v;
-      }), g = b.filter((y) => y.kind === "wrap"), M = g.length ? g.reduce((y, x) => y + x.across, 0) / g.length : 0;
-      b.forEach((y, x) => {
-        const v = i[m][x];
+      }), g = b.filter((y) => y.kind === "wrap"), x = g.length ? g.reduce((y, M) => y + M.across, 0) / g.length : 0;
+      b.forEach((y, M) => {
+        const v = i[m][M];
         if (y.kind === "closed")
           Math.abs(y.area) > 0 && (v.orientation = y.area > 0 === (v.outer || b.length === 1));
         else if (g.length > 1) {
-          const A = y.across < M, S = y.along === "u" ? A ? 1 : -1 : A ? -1 : 1;
+          const A = y.across < x, S = y.along === "u" ? A ? 1 : -1 : A ? -1 : 1;
           v.orientation = y.advance === S;
         } else if (n === "solid")
           p.outward === !1 && (c[m] = !1);
@@ -8130,8 +8130,8 @@ class lc {
       const m = [p];
       for (; m.length; ) {
         const b = m.pop();
-        for (const { face: g, same: M } of l[b]) {
-          const y = f[b] ^ (M ? 1 : 0);
+        for (const { face: g, same: x } of l[b]) {
+          const y = f[b] ^ (x ? 1 : 0);
           if (!u[g])
             u[g] = !0, f[g] = y, m.push(g);
           else if (f[g] !== y)
@@ -8312,7 +8312,7 @@ function Dt(e, t, n) {
   }, l = u(t, n) + u(n, t);
   return { volume: a, box: c, mismatch: l, same: a <= dc && c <= pc + f * s0 && l <= r0 * Math.max(s, 1e-9) };
 }
-function Ce(e) {
+function Oe(e) {
   const t = e instanceof Error ? e.message : String(e);
   return /\bAborted\(|out of memory|memory access out of bounds|bad_alloc|Cannot enlarge memory|memory may be damaged|kernel crashed|cancel/i.test(t) || typeof WebAssembly < "u" && e instanceof WebAssembly.RuntimeError ? !0 : e instanceof L ? e.code !== "unsupported" && e.code !== "invalid-input" && e.code !== "kernel-failure" : !(e instanceof Error);
 }
@@ -8321,7 +8321,7 @@ function lf(e, t, n) {
   try {
     return e.scope(() => ns(e, t, n)), t;
   } catch (o) {
-    if (!(o instanceof L && o.code === "kernel-failure" && !Ce(o)))
+    if (!(o instanceof L && o.code === "kernel-failure" && !Oe(o)))
       throw o;
   }
   try {
@@ -8339,7 +8339,7 @@ function lf(e, t, n) {
       return ns(e, f, n), f;
     });
   } catch (o) {
-    if (o instanceof L && !Ce(o))
+    if (o instanceof L && !Oe(o))
       return null;
     throw o;
   }
@@ -8366,7 +8366,7 @@ function Pr(e) {
 const f0 = (e, t) => ({ constant: e.constant - t.constant, terms: [...e.terms, ...t.terms.map((n) => ({ factor: -n.factor, scalar: n.scalar }))] });
 function u0(e, t) {
   const n = e.length, o = e.length2, s = e.kind === "pocket", r = [], i = (m, b, g) => {
-    an(b) - an(m) > 1e-9 && !r.some((M) => Math.abs(an(M.from) - an(m)) < 1e-9 && Math.abs(an(M.to) - an(b)) < 1e-9) && r.push({ from: m, to: b, label: g });
+    an(b) - an(m) > 1e-9 && !r.some((x) => Math.abs(an(x.from) - an(m)) < 1e-9 && Math.abs(an(x.to) - an(b)) < 1e-9) && r.push({ from: m, to: b, label: g });
   }, a = (s ? -1 : 1) * (e.reversed ? -1 : 1), c = e.type.toLowerCase(), f = c === "1" && s || /through/.test(c), u = c === "4" || /two/.test(c);
   if (f)
     return e.midplane && i(tt(-t), tt(t), $("through all, both ways")), i(a > 0 ? tt(0) : tt(-t), a > 0 ? tt(t) : tt(0), $("through all")), i(tt(-t), tt(t), $("through all, both ways")), r;
@@ -8409,49 +8409,49 @@ function ff(e, t, n, o, s = {}) {
   } catch (E) {
     throw E instanceof lu ? new L("invalid-input", E.message, { cause: E }) : E;
   }
-  const a = Du(i), c = Ti(t), f = { format: "brickwright-cad", version: Ai, units: "mm", id: ge(), title: n.replace(/\.fcstd$/i, ""), nodes: {}, roots: [] }, u = [], l = [], h = [], d = [...a.leftOut], p = [], m = /* @__PURE__ */ new Map(), b = [], g = /* @__PURE__ */ new Map(), M = /* @__PURE__ */ new Map(), y = (E) => {
+  const a = Du(i), c = Ti(t), f = { format: "brickwright-cad", version: Ai, units: "mm", id: ge(), title: n.replace(/\.fcstd$/i, ""), nodes: {}, roots: [] }, u = [], l = [], h = [], d = [...a.leftOut], p = [], m = /* @__PURE__ */ new Map(), b = [], g = /* @__PURE__ */ new Map(), x = /* @__PURE__ */ new Map(), y = (E) => {
     if (!E)
       return $("the file holds no shape for it");
-    const P = M.get(E);
-    if (P)
-      return P;
+    const N = x.get(E);
+    if (N)
+      return N;
     const C = i.file(E);
     if (!C)
       return $`the file lacks its shape ${E}`;
     try {
       const D = c0(r, C);
-      return M.set(E, D), D;
+      return x.set(E, D), D;
     } catch (D) {
-      if (Ce(D) || !(D instanceof L))
+      if (Oe(D) || !(D instanceof L))
         throw D;
       return D.message.replace(/^The \.brep file/, $("its stored shape"));
     }
   };
   a.parameters.length && (f.parametric = { version: 1, parameters: Object.fromEntries(a.parameters.map((E) => [E.name, { expression: E.unit === "scalar" ? Qe(E.value) : `${Qe(E.value)} ${E.unit}`, unit: E.unit }])), bindings: [] });
-  const x = a.bodies.length;
-  a.bodies.forEach((E, P) => {
-    s.progress?.({ phase: "body", done: P, total: x });
+  const M = a.bodies.length;
+  a.bodies.forEach((E, N) => {
+    s.progress?.({ phase: "body", done: N, total: M });
     const C = yc(E.name), D = E.color ?? i0, O = eo(Wt(E.placement, E.bodyPlacement));
     let I = [], k = zt;
-    const _ = E.steps?.length ? m0(r, E, C, D, o, y, (N) => i.file(N), l, f) : void 0;
+    const _ = E.steps?.length ? m0(r, E, C, D, o, y, (P) => i.file(P), l, f) : void 0;
     if (_?.current) {
       Object.assign(f.nodes, _.nodes), f.sketches = { ...f.sketches ?? {}, ..._.sketches }, _.bindings.length && (f.parametric ?? (f.parametric = { version: 1, parameters: {}, bindings: [] }), f.parametric.bindings.push(..._.bindings)), h.push(..._.features);
-      const N = f.nodes[_.current];
-      f.nodes[_.current] = { ...N, name: C, color: D, transform: O }, I = [_.current], _.unbound.length && u.push($`${C}: these FreeCAD expressions could not be written as CrispCAD parameters and were imported as their values: ${[...new Set(_.unbound)].slice(0, 6).join("; ")}.`);
+      const P = f.nodes[_.current];
+      f.nodes[_.current] = { ...P, name: C, color: D, transform: O }, I = [_.current], _.unbound.length && u.push($`${C}: these FreeCAD expressions could not be written as CrispCAD parameters and were imported as their values: ${[...new Set(_.unbound)].slice(0, 6).join("; ")}.`);
       for (const F of _.fixedAttachments ?? [])
         u.push($`${C} › ${F.feature}: its sketch is attached to ${F.attachedTo} and stays where FreeCAD placed it.`);
     } else {
-      const N = y(E.shape);
-      if (typeof N == "string") {
-        d.push({ label: E.name, type: E.object.type, reason: N });
+      const P = y(E.shape);
+      if (typeof P == "string") {
+        d.push({ label: E.name, type: E.object.type, reason: P });
         return;
       }
-      if (!N.bodies.length) {
-        d.push({ label: E.name, type: E.object.type, reason: N.sheets ? $("its shape is an open surface, not a closed solid") : $("its shape holds no solid") });
+      if (!P.bodies.length) {
+        d.push({ label: E.name, type: E.object.type, reason: P.sheets ? $("its shape is an open surface, not a closed solid") : $("its shape holds no solid") });
         return;
       }
-      if (E.primitive && N.bodies.length === 1) {
-        const R = p0(e, E, C, D, N.bodies[0].solid, o, f, l);
+      if (E.primitive && P.bodies.length === 1) {
+        const R = p0(e, E, C, D, P.bodies[0].solid, o, f, l);
         if (R) {
           Object.assign(f.nodes, R.nodes), I.push(R.root.id);
           const B = E.primitive;
@@ -8461,13 +8461,13 @@ function ff(e, t, n, o, s = {}) {
       const F = eo(E.placement);
       if (!I.length)
         try {
-          k = Iu(E.ownPlacement), N.bodies.forEach(({ solid: R }, B) => {
-            const X = N.bodies.length > 1 ? `${C} ${B + 1}` : C, j = ge(), V = Ft(e, R, X), J = lf(e, V, X);
+          k = Iu(E.ownPlacement), P.bodies.forEach(({ solid: R }, B) => {
+            const X = P.bodies.length > 1 ? `${C} ${B + 1}` : C, j = ge(), V = Ft(e, R, X), J = lf(e, V, X);
             if (!J) {
               f.nodes[j] = { id: j, name: X, color: D, transform: { ...F }, kind: "mesh", positions: [...V.display.positions], indices: [...V.display.indices] }, b.push(X), I.push(j);
               return;
             }
-            f.nodes[j] = { id: j, name: X, color: D, transform: { ...F }, kind: "exact-body", bodyVersion: 1, ...J, origin: { file: n.split(/[\\/]/).pop().slice(-255), sha256: c, bytes: t.byteLength, body: P + 1, bodies: Math.max(x, P + 1) } }, I.push(j);
+            f.nodes[j] = { id: j, name: X, color: D, transform: { ...F }, kind: "exact-body", bodyVersion: 1, ...J, origin: { file: n.split(/[\\/]/).pop().slice(-255), sha256: c, bytes: t.byteLength, body: N + 1, bodies: Math.max(M, N + 1) } }, I.push(j);
           });
         } catch (R) {
           if (R instanceof L && (R.code === "unsupported" || R.code === "invalid-input")) {
@@ -8478,17 +8478,17 @@ function ff(e, t, n, o, s = {}) {
           }
           throw R;
         }
-      N.sheets && u.push($`${C}: ${N.sheets} open surfaces of its shape are not imported (only closed solids are).`);
+      P.sheets && u.push($`${C}: ${P.sheets} open surfaces of its shape are not imported (only closed solids are).`);
     }
     if (E.faceColorCount && E.faceColorCount > 1 && u.push($`${C}: has ${E.faceColorCount} face colours; CrispCAD keeps one colour per body (the first is used).`), I.length === 1 && g.set(E.object.name, { rootId: I[0], color: D, ownPlacement: E.ownPlacement, localBase: k }), f.roots.push(...I), E.hidden && p.push(...I), E.groups.length) {
-      const N = E.groups.join("\0");
-      m.set(N, [...m.get(N) ?? [], ...I]);
+      const P = E.groups.join("\0");
+      m.set(P, [...m.get(P) ?? [], ...I]);
     }
   });
   let v = 0;
   for (const E of a.links) {
-    const P = g.get(E.target);
-    if (!P) {
+    const N = g.get(E.target);
+    if (!N) {
       d.push({ label: E.name, type: E.object.type, reason: $("its linked object was not imported as a body") });
       continue;
     }
@@ -8496,23 +8496,23 @@ function ff(e, t, n, o, s = {}) {
       d.push({ label: E.name, type: E.object.type, reason: $`At most ${oa} linked instances` });
       continue;
     }
-    const C = ge(), D = E.linkTransform ? Wt(E.placement, Wt(E.linkPlacement, P.ownPlacement)) : Wt(E.placement, E.linkPlacement);
-    if (f.nodes[C] = { id: C, name: yc(E.name), color: E.color ?? P.color, transform: eo(Wt(D, P.localBase)), kind: "instance", instanceVersion: 1, source: P.rootId }, f.roots.push(C), v++, E.hidden && p.push(C), E.groups.length) {
+    const C = ge(), D = E.linkTransform ? Wt(E.placement, Wt(E.linkPlacement, N.ownPlacement)) : Wt(E.placement, E.linkPlacement);
+    if (f.nodes[C] = { id: C, name: yc(E.name), color: E.color ?? N.color, transform: eo(Wt(D, N.localBase)), kind: "instance", instanceVersion: 1, source: N.rootId }, f.roots.push(C), v++, E.hidden && p.push(C), E.groups.length) {
       const O = E.groups.join("\0");
       m.set(O, [...m.get(O) ?? [], C]);
     }
   }
-  if (s.progress?.({ phase: "body", done: x, total: x }), !f.roots.length)
+  if (s.progress?.({ phase: "body", done: M, total: M }), !f.roots.length)
     throw new L("unsupported", a.leftOut.length || d.length ? $`The FreeCAD file holds nothing CrispCAD can import as a solid: ${d.slice(0, 4).map((E) => `${E.label} (${E.reason})`).join("; ")}.` : $("The FreeCAD file holds no solid."));
   if (m.size || p.length) {
-    const E = [], P = /* @__PURE__ */ new Map();
+    const E = [], N = /* @__PURE__ */ new Map();
     for (const [C, D] of m) {
       const O = C.split("\0");
       let I;
       O.forEach((k, _) => {
-        const N = O.slice(0, _ + 1).join("\0");
-        let F = P.get(N);
-        F || (F = ge(), P.set(N, F), E.push({ id: F, name: k.slice(0, 160) || $("FreeCAD part"), members: [], ...I ? { parent: I } : {} })), I = F;
+        const P = O.slice(0, _ + 1).join("\0");
+        let F = N.get(P);
+        F || (F = ge(), N.set(P, F), E.push({ id: F, name: k.slice(0, 160) || $("FreeCAD part"), members: [], ...I ? { parent: I } : {} })), I = F;
       }), E.find((k) => k.id === I).members.push(...D);
     }
     f.assembly = { version: 1, ...E.length ? { groups: E } : {}, ...p.length ? { suppressed: p } : {} };
@@ -8520,8 +8520,8 @@ function ff(e, t, n, o, s = {}) {
   const A = l.filter((E) => E.outcome === "replayed").length, S = l.filter((E) => E.outcome === "tool" || E.outcome === "change").length, w = l.length - A - S;
   u.unshift($`Read ${n} (FreeCAD ${i.programVersion || "?"}): ${f.roots.length} bodies, ${a.parameters.length} parameters.`), l.length && u.push($`PartDesign steps: ${A} replayed as CrispCAD features and matching FreeCAD's stored shapes, ${S} added as FreeCAD's shapes for the step, ${w} taken from the stored shapes or not kept.`);
   for (const E of l) {
-    const P = E.difference ? $` (volume ${E.difference.volume.toExponential(1)}, box ${Qe(E.difference.box)} mm, difference ${Number.isNaN(E.difference.mismatch) ? "–" : Qe(E.difference.mismatch)} mm³)` : "";
-    u.push(E.outcome === "replayed" ? E.reason ? $`  ${E.body} › ${E.feature}: replayed (${E.reason})${P}.` : $`  ${E.body} › ${E.feature}: replayed${P}.` : E.outcome === "tool" ? $`  ${E.body} › ${E.feature}: FreeCAD's tool shape for this step, as an exact body, joined or cut by a CrispCAD Boolean (${E.reason ?? ""})${P}.` : E.outcome === "change" ? $`  ${E.body} › ${E.feature}: the change FreeCAD made in this step, as exact bodies joined or cut by CrispCAD Booleans (${E.reason ?? ""})${P}.` : E.outcome === "superseded" ? $`  ${E.body} › ${E.feature}: replayed, but not kept: a later step uses FreeCAD's whole shape.` : $`  ${E.body} › ${E.feature}: stored shape used: ${E.reason ?? ""}${P}.`);
+    const N = E.difference ? $` (volume ${E.difference.volume.toExponential(1)}, box ${Qe(E.difference.box)} mm, difference ${Number.isNaN(E.difference.mismatch) ? "–" : Qe(E.difference.mismatch)} mm³)` : "";
+    u.push(E.outcome === "replayed" ? E.reason ? $`  ${E.body} › ${E.feature}: replayed (${E.reason})${N}.` : $`  ${E.body} › ${E.feature}: replayed${N}.` : E.outcome === "tool" ? $`  ${E.body} › ${E.feature}: FreeCAD's tool shape for this step, as an exact body, joined or cut by a CrispCAD Boolean (${E.reason ?? ""})${N}.` : E.outcome === "change" ? $`  ${E.body} › ${E.feature}: the change FreeCAD made in this step, as exact bodies joined or cut by CrispCAD Booleans (${E.reason ?? ""})${N}.` : E.outcome === "superseded" ? $`  ${E.body} › ${E.feature}: replayed, but not kept: a later step uses FreeCAD's whole shape.` : $`  ${E.body} › ${E.feature}: stored shape used: ${E.reason ?? ""}${N}.`);
   }
   for (const E of a.parameters)
     u.push($`Parameter ${E.name} = ${Qe(E.value)}${E.unit === "scalar" ? "" : " " + E.unit} (from ${E.source}).`);
@@ -8530,19 +8530,19 @@ function ff(e, t, n, o, s = {}) {
   const T = /* @__PURE__ */ new Map();
   for (const E of d)
     T.set(E.reason, [...T.get(E.reason) ?? [], E.label]);
-  for (const [E, P] of T)
-    u.push(P.length <= 4 ? $`Not imported: ${P.join(", ")} (${E}).` : $`Not imported: ${P.length} objects (${E}): ${P.slice(0, 6).join(", ")} …`);
+  for (const [E, N] of T)
+    u.push(N.length <= 4 ? $`Not imported: ${N.join(", ")} (${E}).` : $`Not imported: ${N.length} objects (${E}): ${N.slice(0, 6).join(", ")} …`);
   return a.construction && u.push($`${a.construction} construction objects, sketches and features inside bodies are part of the bodies above, not bodies of their own.`), b.length && u.push($`Imported as meshes, not exact bodies (their exact shape does not read back the same once stored, so exact work on them would not be exact): ${b.slice(0, 8).join(", ")}${b.length > 8 ? " …" : ""}.`), i.hasGui || u.push($("The file was saved without its view settings (GuiDocument.xml), so it has no colours.")), { fragment: f, report: u, steps: l, bodies: f.roots.length, features: h };
 }
 function p0(e, t, n, o, s, r, i, a) {
   const c = t.primitive, f = {}, u = (m, b) => {
     const g = ge();
     if (m.kind === "boolean") {
-      const x = m.operands.map((v, A) => u(v, m.labels[A]).id);
-      return f[g] = { id: g, name: b, color: o, transform: eo(m.placement), kind: "boolean", operation: m.operation, inputs: x };
+      const M = m.operands.map((v, A) => u(v, m.labels[A]).id);
+      return f[g] = { id: g, name: b, color: o, transform: eo(m.placement), kind: "boolean", operation: m.operation, inputs: M };
     }
-    const M = m.kind === "box" ? [m.size[0] / 2, m.size[1] / 2, m.size[2] / 2] : m.kind === "cylinder" ? [0, 0, m.height / 2] : [0, 0, 0], y = m.kind === "box" ? { kind: "box", size: [...m.size] } : m.kind === "cylinder" ? { kind: "cylinder", radius: m.radius, height: m.height, segments: 64 } : { kind: "sphere", radius: m.radius, segments: 64 };
-    return f[g] = { id: g, name: b, color: o, transform: eo(Wt(m.placement, { position: M, rotation: [0, 0, 0, 1] })), ...y };
+    const x = m.kind === "box" ? [m.size[0] / 2, m.size[1] / 2, m.size[2] / 2] : m.kind === "cylinder" ? [0, 0, m.height / 2] : [0, 0, 0], y = m.kind === "box" ? { kind: "box", size: [...m.size] } : m.kind === "cylinder" ? { kind: "cylinder", radius: m.radius, height: m.height, segments: 64 } : { kind: "sphere", radius: m.radius, segments: 64 };
+    return f[g] = { id: g, name: b, color: o, transform: eo(Wt(m.placement, { position: x, rotation: [0, 0, 0, 1] })), ...y };
   }, l = u(c, n), h = (m) => [...m.unbound, ...m.kind === "boolean" ? m.operands.flatMap(h) : []], d = (m, b, g) => a.push({ body: n, feature: t.object.label, type: t.object.type, outcome: m, ...b ? { reason: b } : {}, ...g ? { difference: g } : {} }), p = c.kind === "boolean" ? $("Boolean") : c.kind;
   try {
     const m = r.lower({ ...i, nodes: f, roots: [l.id], sketches: {} }, l.id, !1), b = Dt(e, m, s), g = { volume: b.volume, box: b.box, mismatch: b.mismatch };
@@ -8550,64 +8550,64 @@ function p0(e, t, n, o, s, r, i, a) {
       d("stored", $`the ${p} differs from the stored shape`, g);
       return;
     }
-    const M = h(c);
-    d("replayed", M.length ? $`expressions kept as values: ${M.join("; ")}` : void 0, g);
+    const x = h(c);
+    d("replayed", x.length ? $`expressions kept as values: ${x.join("; ")}` : void 0, g);
     const y = { ...l, transform: eo(Wt(t.placement, c.kind === "boolean" ? c.placement : Wt(c.placement, { position: c.kind === "box" ? [c.size[0] / 2, c.size[1] / 2, c.size[2] / 2] : c.kind === "cylinder" ? [0, 0, c.height / 2] : [0, 0, 0], rotation: [0, 0, 0, 1] }))) };
     return { root: y, nodes: { ...f, [l.id]: y } };
   } catch (m) {
-    if (Ce(m))
+    if (Oe(m))
       throw m;
     d("stored", $`the kernel could not build the ${p}: ${Qs(m)}`);
     return;
   }
 }
 function m0(e, t, n, o, s, r, i, a, c) {
-  const f = t.steps, u = [], l = { nodes: {}, sketches: {}, bindings: [], features: [], unbound: [] }, h = () => ({ ...c, nodes: { ...l.nodes }, sketches: { ...l.sketches }, roots: l.current ? [l.current] : [], ...c.parametric ? { parametric: { ...c.parametric, bindings: [...c.parametric.bindings, ...l.bindings] } } : {} }), d = (x) => {
-    const v = r(x);
+  const f = t.steps, u = [], l = { nodes: {}, sketches: {}, bindings: [], features: [], unbound: [] }, h = () => ({ ...c, nodes: { ...l.nodes }, sketches: { ...l.sketches }, roots: l.current ? [l.current] : [], ...c.parametric ? { parametric: { ...c.parametric, bindings: [...c.parametric.bindings, ...l.bindings] } } : {} }), d = (M) => {
+    const v = r(M);
     return typeof v == "string" ? v : v.bodies.length !== 1 ? v.bodies.length ? $`its stored shape holds ${v.bodies.length} solids` : $("its stored shape holds no solid") : v.bodies[0].solid;
-  }, p = (x, v, A) => {
-    const S = d(x.shape);
-    if (u.push({ body: n, feature: x.object.label, type: x.object.type, outcome: "stored", reason: v, ...A ? { difference: A } : {} }), typeof S == "string")
+  }, p = (M, v, A) => {
+    const S = d(M.shape);
+    if (u.push({ body: n, feature: M.object.label, type: M.object.type, outcome: "stored", reason: v, ...A ? { difference: A } : {} }), typeof S == "string")
       return !1;
-    const w = ge(), T = Ft(e, S, x.object.label), E = lf(e, T, x.object.label);
-    return E ? (l.nodes = {}, l.sketches = {}, l.bindings = [], l.features = [], l.ends = [], l.fixedAttachments = [], l.nodes[w] = { id: w, name: `${x.object.label}`, color: o, transform: Ze(), kind: "exact-body", bodyVersion: 1, ...E }, l.current = w, !0) : (u[u.length - 1] = { ...u[u.length - 1], reason: $`${v}; its stored shape does not read back exactly, so the body is FreeCAD's result` }, !1);
-  }, m = (x, v, A, S) => {
+    const w = ge(), T = Ft(e, S, M.object.label), E = lf(e, T, M.object.label);
+    return E ? (l.nodes = {}, l.sketches = {}, l.bindings = [], l.features = [], l.ends = [], l.fixedAttachments = [], l.nodes[w] = { id: w, name: `${M.object.label}`, color: o, transform: Ze(), kind: "exact-body", bodyVersion: 1, ...E }, l.current = w, !0) : (u[u.length - 1] = { ...u[u.length - 1], reason: $`${v}; its stored shape does not read back exactly, so the body is FreeCAD's result` }, !1);
+  }, m = (M, v, A, S) => {
     if (!l.current && v.operation === "subtract")
       return { ok: !1, reason: S };
     const w = d(v.shape);
     if (typeof w == "string")
       return { ok: !1, reason: S };
     const T = ge(), E = { ...l.nodes };
-    E[T] = { id: T, name: $`${x.object.label} (FreeCAD shape)`, color: o, transform: Ze(), kind: "exact-body", bodyVersion: 1, ...Ft(e, w, x.object.label) };
-    let P = T;
+    E[T] = { id: T, name: $`${M.object.label} (FreeCAD shape)`, color: o, transform: Ze(), kind: "exact-body", bodyVersion: 1, ...Ft(e, w, M.object.label) };
+    let N = T;
     if (l.current) {
       const D = ge();
-      E[D] = { id: D, name: x.object.label, color: o, transform: Ze(), kind: "boolean", operation: v.operation, inputs: [l.current, T] }, P = D;
+      E[D] = { id: D, name: M.object.label, color: o, transform: Ze(), kind: "boolean", operation: v.operation, inputs: [l.current, T] }, N = D;
     }
     const C = { nodes: l.nodes, current: l.current };
     try {
-      Object.assign(l, { nodes: E, current: P });
+      Object.assign(l, { nodes: E, current: N });
       let D;
       try {
-        D = s.lower(h(), P, !1);
+        D = s.lower(h(), N, !1);
       } finally {
         Object.assign(l, C);
       }
       const O = Dt(e, D, A), I = { volume: O.volume, box: O.box, mismatch: O.mismatch };
-      return O.same ? { ok: !0, state: { ...l, nodes: E, current: P }, difference: I, reason: S } : { ok: !1, reason: S, difference: I };
+      return O.same ? { ok: !0, state: { ...l, nodes: E, current: N }, difference: I, reason: S } : { ok: !1, reason: S, difference: I };
     } catch (D) {
-      if (Ce(D))
+      if (Oe(D))
         throw D;
       return { ok: !1, reason: S };
     }
-  }, b = (x, v, A) => {
+  }, b = (M, v, A) => {
     if (!l.current)
       return { ok: !1, reason: A };
     let S;
     try {
       S = s.lower(h(), l.current, !1);
     } catch (I) {
-      if (Ce(I))
+      if (Oe(I))
         throw I;
       return { ok: !1, reason: A };
     }
@@ -8619,34 +8619,34 @@ function m0(e, t, n, o, s, r, i, a, c) {
     try {
       T = w(e.subtract(v, S)), E = w(e.subtract(S, v));
     } catch (I) {
-      if (Ce(I))
+      if (Oe(I))
         throw I;
       return { ok: !1, reason: A };
     }
     if (!T.length && !E.length || T.length + E.length > 64)
       return { ok: !1, reason: A };
-    const P = { ...l.nodes }, C = (I, k) => {
+    const N = { ...l.nodes }, C = (I, k) => {
       const _ = ge();
-      return P[_] = { id: _, name: k, color: o, transform: Ze(), kind: "exact-body", bodyVersion: 1, ...Ft(e, I, k) }, _;
+      return N[_] = { id: _, name: k, color: o, transform: Ze(), kind: "exact-body", bodyVersion: 1, ...Ft(e, I, k) }, _;
     };
     let D = l.current;
     try {
       if (E.length) {
-        const I = E.map((_, N) => C(_, $`${x.object.label}: removed ${N + 1}`)), k = ge();
-        P[k] = { id: k, name: x.object.label, color: o, transform: Ze(), kind: "boolean", operation: "subtract", inputs: [D, ...I] }, D = k;
+        const I = E.map((_, P) => C(_, $`${M.object.label}: removed ${P + 1}`)), k = ge();
+        N[k] = { id: k, name: M.object.label, color: o, transform: Ze(), kind: "boolean", operation: "subtract", inputs: [D, ...I] }, D = k;
       }
       if (T.length) {
-        const I = T.map((_, N) => C(_, $`${x.object.label}: added ${N + 1}`)), k = ge();
-        P[k] = { id: k, name: x.object.label, color: o, transform: Ze(), kind: "boolean", operation: "union", inputs: [D, ...I] }, D = k;
+        const I = T.map((_, P) => C(_, $`${M.object.label}: added ${P + 1}`)), k = ge();
+        N[k] = { id: k, name: M.object.label, color: o, transform: Ze(), kind: "boolean", operation: "union", inputs: [D, ...I] }, D = k;
       }
     } catch (I) {
-      if (I instanceof L && !Ce(I))
+      if (I instanceof L && !Oe(I))
         return { ok: !1, reason: A };
       throw I;
     }
     const O = { nodes: l.nodes, current: l.current };
     try {
-      Object.assign(l, { nodes: P, current: D });
+      Object.assign(l, { nodes: N, current: D });
       let I;
       try {
         I = s.lower(h(), D, !1);
@@ -8654,41 +8654,41 @@ function m0(e, t, n, o, s, r, i, a, c) {
         Object.assign(l, O);
       }
       const k = Dt(e, I, v), _ = { volume: k.volume, box: k.box, mismatch: k.mismatch };
-      return k.same ? { ok: !0, state: { ...l, nodes: P, current: D }, difference: _, reason: A } : { ok: !1, reason: A, difference: _ };
+      return k.same ? { ok: !0, state: { ...l, nodes: N, current: D }, difference: _, reason: A } : { ok: !1, reason: A, difference: _ };
     } catch (I) {
-      if (Ce(I))
+      if (Oe(I))
         throw I;
       return { ok: !1, reason: A };
     }
   };
   let g = !0;
-  for (const x of f) {
-    const v = d(x.shape);
+  for (const M of f) {
+    const v = d(M.shape);
     if (typeof v == "string") {
-      u.push({ body: n, feature: x.object.label, type: x.object.type, outcome: "stored", reason: v }), g = !1;
+      u.push({ body: n, feature: M.object.label, type: M.object.type, outcome: "stored", reason: v }), g = !1;
       break;
     }
     let A;
-    x.kind === "other" ? A = { ok: !1, reason: $`CrispCAD does not replay ${x.object.type.replace(/^PartDesign::/, "")} features yet` } : "problem" in x && x.problem ? A = { ok: !1, reason: x.problem } : A = x.kind === "fillet" || x.kind === "chamfer" ? b0(e, x, l, h, s, v, o, i) : g0(e, x, l, h, s, v, o);
+    M.kind === "other" ? A = { ok: !1, reason: $`CrispCAD does not replay ${M.object.type.replace(/^PartDesign::/, "")} features yet` } : "problem" in M && M.problem ? A = { ok: !1, reason: M.problem } : A = M.kind === "fillet" || M.kind === "chamfer" ? b0(e, M, l, h, s, v, o, i) : g0(e, M, l, h, s, v, o);
     let S = "replayed";
-    const w = "tool" in x ? x.tool : void 0;
+    const w = "tool" in M ? M.tool : void 0;
     if (!A.ok && w) {
-      const T = m(x, w, v, A.reason);
+      const T = m(M, w, v, A.reason);
       T.ok && (A = T, S = "tool");
     }
     if (!A.ok && l.current) {
-      const T = b(x, v, A.reason);
+      const T = b(M, v, A.reason);
       T.ok && (A = T, S = "change");
     }
     if (A.ok)
-      Object.assign(l, A.state), u.push({ body: n, feature: x.object.label, type: x.object.type, outcome: S, difference: A.difference, ...S !== "replayed" && A.reason ? { reason: A.reason } : {} });
-    else if (!p(x, A.reason, A.difference)) {
+      Object.assign(l, A.state), u.push({ body: n, feature: M.object.label, type: M.object.type, outcome: S, difference: A.difference, ...S !== "replayed" && A.reason ? { reason: A.reason } : {} });
+    else if (!p(M, A.reason, A.difference)) {
       g = !1;
       break;
     }
   }
-  const M = g ? u.map((x) => x.outcome).lastIndexOf("stored") : u.length, y = u.map((x, v) => v < M && x.outcome !== "stored" ? { ...x, outcome: "superseded" } : x);
-  return a.push(...y), g && y.some((x) => x.outcome === "replayed" || x.outcome === "tool" || x.outcome === "change") ? l : void 0;
+  const x = g ? u.map((M) => M.outcome).lastIndexOf("stored") : u.length, y = u.map((M, v) => v < x && M.outcome !== "stored" ? { ...M, outcome: "superseded" } : M);
+  return a.push(...y), g && y.some((M) => M.outcome === "replayed" || M.outcome === "tool" || M.outcome === "change") ? l : void 0;
 }
 const Qs = (e) => e instanceof Error ? e.message : String(e);
 function g0(e, t, n, o, s, r, i) {
@@ -8699,15 +8699,15 @@ function g0(e, t, n, o, s, r, i) {
   const a = e.bbox(r), c = 2 * Math.hypot(a.max[0] - a.min[0], a.max[1] - a.min[1], a.max[2] - a.min[2]) + 10, f = u0(t, c);
   if (!f.length)
     return { ok: !1, reason: $`CrispCAD does not replay a ${t.kind} of type ${t.type} (up to a face or shape)` };
-  const u = Ii(t.plane.rotation, [0, 0, 1]), l = [t.length, t.length2, ...t.planeOffset ? [t.planeOffset] : []].filter((y) => y.unbound).map((y) => y.unbound), h = (y, x) => y[0] * x[0] + y[1] * x[1] + y[2] * x[2], d = h(u, t.plane.position), p = t.planeOffset?.value ?? 0, m = t.attachedTo ? (n.ends ?? []).find((y) => y.feature === t.attachedTo && Math.abs(Math.abs(h(y.normal, u)) - 1) < 1e-9 && Math.abs(h(y.normal, t.plane.position) - (y.value + (h(y.normal, u) > 0 ? p : -p))) < 1e-6 * Math.max(1, Math.abs(y.value), Math.abs(p))) : void 0, b = t.planeOffset?.expression, g = [...n.fixedAttachments ?? [], ...!m && !b && t.attachedLabel ? [{ feature: t.object.label, attachedTo: t.attachedLabel }] : []];
-  let M;
+  const u = Ii(t.plane.rotation, [0, 0, 1]), l = [t.length, t.length2, ...t.planeOffset ? [t.planeOffset] : []].filter((y) => y.unbound).map((y) => y.unbound), h = (y, M) => y[0] * M[0] + y[1] * M[1] + y[2] * M[2], d = h(u, t.plane.position), p = t.planeOffset?.value ?? 0, m = t.attachedTo ? (n.ends ?? []).find((y) => y.feature === t.attachedTo && Math.abs(Math.abs(h(y.normal, u)) - 1) < 1e-9 && Math.abs(h(y.normal, t.plane.position) - (y.value + (h(y.normal, u) > 0 ? p : -p))) < 1e-6 * Math.max(1, Math.abs(y.value), Math.abs(p))) : void 0, b = t.planeOffset?.expression, g = [...n.fixedAttachments ?? [], ...!m && !b && t.attachedLabel ? [{ feature: t.object.label, attachedTo: t.attachedLabel }] : []];
+  let x;
   for (const y of f) {
-    const x = an(y.from), v = an(y.to) - x, A = t.plane.position.map((R, B) => R + u[B] * x), S = { ...eo(t.plane), position: A }, w = Pr(f0(y.to, y.from)), T = Pr(y.from), E = Su(t.loops.loops), P = {}, C = { ...n.nodes }, D = [], O = [];
+    const M = an(y.from), v = an(y.to) - M, A = t.plane.position.map((R, B) => R + u[B] * M), S = { ...eo(t.plane), position: A }, w = Pr(f0(y.to, y.from)), T = Pr(y.from), E = Su(t.loops.loops), N = {}, C = { ...n.nodes }, D = [], O = [];
     E.forEach((R, B) => {
       const X = ge(), j = ge();
-      P[X] = { version: 1, id: X, name: (t.sketch?.label ?? $("Sketch")) + (E.length > 1 ? ` ${B + 1}` : ""), plane: "XY", profile: h0(R) }, C[j] = { id: j, name: t.object.label + (E.length > 1 ? ` ${B + 1}` : ""), color: i, transform: { ...S, position: [...A] }, kind: "extrusion", featureVersion: 1, sketchId: X, distance: w ?? v, symmetric: !1 }, (T || m || b) && ["positionX", "positionY", "positionZ"].forEach((V, J) => {
+      N[X] = { version: 1, id: X, name: (t.sketch?.label ?? $("Sketch")) + (E.length > 1 ? ` ${B + 1}` : ""), plane: "XY", profile: h0(R) }, C[j] = { id: j, name: t.object.label + (E.length > 1 ? ` ${B + 1}` : ""), color: i, transform: { ...S, position: [...A] }, kind: "extrusion", featureVersion: 1, sketchId: X, distance: w ?? v, symmetric: !1 }, (T || m || b) && ["positionX", "positionY", "positionZ"].forEach((V, J) => {
         const ne = [`${Qe(t.plane.position[J])} mm`];
-        T && Math.abs(u[J]) > 1e-12 ? ne.push(`${Qe(u[J])} * (${T})`) : Math.abs(u[J] * x) > 1e-12 && ne.push(`${Qe(u[J] * x)} mm`), m && Math.abs(m.normal[J]) > 1e-12 && ne.push(`${Qe(m.normal[J])} * ((${m.expression}) - ${Qe(m.value)} mm)`), b && Math.abs(u[J]) > 1e-12 && ne.push(`${Qe(u[J])} * ((${b}) - ${Qe(p)} mm)`), ne.length > 1 && D.push({ nodeId: j, property: V, expression: ne.join(" + ") });
+        T && Math.abs(u[J]) > 1e-12 ? ne.push(`${Qe(u[J])} * (${T})`) : Math.abs(u[J] * M) > 1e-12 && ne.push(`${Qe(u[J] * M)} mm`), m && Math.abs(m.normal[J]) > 1e-12 && ne.push(`${Qe(m.normal[J])} * ((${m.expression}) - ${Qe(m.value)} mm)`), b && Math.abs(u[J]) > 1e-12 && ne.push(`${Qe(u[J])} * ((${b}) - ${Qe(p)} mm)`), ne.length > 1 && D.push({ nodeId: j, property: V, expression: ne.join(" + ") });
       }), O.push(j);
     });
     let I = O[0];
@@ -8715,12 +8715,12 @@ function g0(e, t, n, o, s, r, i) {
       const R = ge();
       C[R] = { id: R, name: t.object.label, color: i, transform: Ze(), kind: "boolean", operation: t.kind === "pad" || !n.current ? "union" : "subtract", inputs: n.current ? [n.current, ...O] : O }, I = R;
     }
-    const k = m ? `(${m.expression})${h(m.normal, u) < 0 ? " * -1" : ""}` : void 0, _ = k && b ? `(${k}) + (${b})` : k ?? (b ? `${Qe(d - p)} mm + (${b})` : void 0), N = [...n.ends ?? []];
+    const k = m ? `(${m.expression})${h(m.normal, u) < 0 ? " * -1" : ""}` : void 0, _ = k && b ? `(${k}) + (${b})` : k ?? (b ? `${Qe(d - p)} mm + (${b})` : void 0), P = [...n.ends ?? []];
     for (const R of [y.from, y.to]) {
       const B = Pr(R);
-      !B && !_ || N.push({ feature: t.object.name, normal: u, value: d + an(R), expression: `${_ ?? `${Qe(d)} mm`} + ${B ?? `${Qe(an(R))} mm`}` });
+      !B && !_ || P.push({ feature: t.object.name, normal: u, value: d + an(R), expression: `${_ ?? `${Qe(d)} mm`} + ${B ?? `${Qe(an(R))} mm`}` });
     }
-    const F = { ...n, nodes: C, sketches: { ...n.sketches, ...P }, bindings: [...n.bindings, ...D], current: I, unbound: [...n.unbound, ...l], ends: N, fixedAttachments: g };
+    const F = { ...n, nodes: C, sketches: { ...n.sketches, ...N }, bindings: [...n.bindings, ...D], current: I, unbound: [...n.unbound, ...l], ends: P, fixedAttachments: g };
     try {
       const R = { nodes: n.nodes, sketches: n.sketches, bindings: n.bindings, current: n.current };
       Object.assign(n, { nodes: F.nodes, sketches: F.sketches, bindings: F.bindings, current: F.current });
@@ -8733,14 +8733,14 @@ function g0(e, t, n, o, s, r, i) {
       const X = Dt(e, B, r), j = { volume: X.volume, box: X.box, mismatch: X.mismatch };
       if (X.same)
         return { ok: !0, state: F, difference: j };
-      M = { ok: !1, reason: $`the replayed ${t.kind} differs from the stored shape (tried: ${f.map((V) => V.label).join(", ")})`, difference: M && !M.ok && M.difference && M.difference.volume < j.volume ? M.difference : j };
+      x = { ok: !1, reason: $`the replayed ${t.kind} differs from the stored shape (tried: ${f.map((V) => V.label).join(", ")})`, difference: x && !x.ok && x.difference && x.difference.volume < j.volume ? x.difference : j };
     } catch (R) {
-      if (Ce(R))
+      if (Oe(R))
         throw R;
-      M = { ok: !1, reason: $`the kernel could not build the replayed ${t.kind}: ${Qs(R)}` };
+      x = { ok: !1, reason: $`the kernel could not build the replayed ${t.kind}: ${Qs(R)}` };
     }
   }
-  return M;
+  return x;
 }
 function b0(e, t, n, o, s, r, i, a) {
   if (!n.current)
@@ -8771,11 +8771,11 @@ function b0(e, t, n, o, s, r, i, a) {
     try {
       b = s.lower(o(), n.current, !0), g = e.topology(b);
     } catch (v) {
-      if (Ce(v))
+      if (Oe(v))
         throw v;
       return { ok: !1, reason: $`the kernel could not build the body before it: ${Qs(v)}` };
     }
-    const M = e.bbox(b), y = Math.max(1, ...[0, 1, 2].map((v) => Math.max(Math.abs(M.min[v]), Math.abs(M.max[v])))), x = [];
+    const x = e.bbox(b), y = Math.max(1, ...[0, 1, 2].map((v) => Math.max(Math.abs(x.min[v]), Math.abs(x.max[v])))), M = [];
     for (const v of t.edges) {
       const A = /^Edge(\d+)$/.exec(v);
       if (!A)
@@ -8789,9 +8789,9 @@ function b0(e, t, n, o, s, r, i, a) {
       const T = sr(g, w);
       if (!T.reference)
         return { ok: !1, reason: T.reason === "seam" ? $`${v} is a seam` : $`${v} lies on a face without a stable name (a rounding made before it)` };
-      x.push(T.reference);
+      M.push(T.reference);
     }
-    f = { references: x };
+    f = { references: M };
   }
   const u = ge(), l = { id: u, name: t.object.label, color: i, transform: Ze(), kind: "exact-feature", featureVersion: 1, source: n.current, operation: t.kind, size: t.size.expression ?? t.size.value, edges: f }, h = { ...n, nodes: { ...n.nodes, [u]: l }, current: u, features: [...n.features, u], unbound: [...n.unbound, ...c] }, d = { nodes: n.nodes, current: n.current };
   try {
@@ -8805,12 +8805,12 @@ function b0(e, t, n, o, s, r, i, a) {
     const m = Dt(e, p, r), b = { volume: m.volume, box: m.box, mismatch: m.mismatch };
     return m.same ? { ok: !0, state: h, difference: b } : { ok: !1, reason: $`the replayed ${t.kind} differs from the stored shape`, difference: b };
   } catch (p) {
-    if (Ce(p))
+    if (Oe(p))
       throw p;
     return { ok: !1, reason: $`the kernel could not build the replayed ${t.kind}: ${Qs(p)}` };
   }
 }
-const di = 1500, y0 = 6e4, _r = 48, Je = 0.2, w0 = "#ccccd0", ye = (e, t) => e[0] * t[0] + e[1] * t[1] + e[2] * t[2], de = (e, t) => [e[0] - t[0], e[1] - t[1], e[2] - t[2]], kt = (e, t) => [e[0] + t[0], e[1] + t[1], e[2] + t[2]], Oe = (e, t) => [e[0] * t, e[1] * t, e[2] * t], dt = (e, t) => [e[1] * t[2] - e[2] * t[1], e[2] * t[0] - e[0] * t[2], e[0] * t[1] - e[1] * t[0]], De = (e) => Math.hypot(e[0], e[1], e[2]), yt = (e) => {
+const di = 1500, y0 = 6e4, _r = 48, Je = 0.2, w0 = "#ccccd0", ye = (e, t) => e[0] * t[0] + e[1] * t[1] + e[2] * t[2], de = (e, t) => [e[0] - t[0], e[1] - t[1], e[2] - t[2]], kt = (e, t) => [e[0] + t[0], e[1] + t[1], e[2] + t[2]], Fe = (e, t) => [e[0] * t, e[1] * t, e[2] * t], dt = (e, t) => [e[1] * t[2] - e[2] * t[1], e[2] * t[0] - e[0] * t[2], e[0] * t[1] - e[1] * t[0]], De = (e) => Math.hypot(e[0], e[1], e[2]), yt = (e) => {
   const t = De(e);
   return [e[0] / t, e[1] / t, e[2] / t];
 }, ue = (e) => String(Number(e.toPrecision(6)) + 0), To = (e) => `${ue(e)} mm`, wc = (e) => Math.abs(e) < 1e-12 ? "0" : e.toExponential(1), xc = (e) => e?.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 120) || "", x0 = (e) => e && e.length === 3 && e.every((t) => Number.isFinite(t)) ? "#" + e.map((t) => Math.round(Math.min(1, Math.max(0, t)) * 255).toString(16).padStart(2, "0")).join("") : null;
@@ -8818,7 +8818,7 @@ function uf(e) {
   const t = yt(e);
   for (const n of t)
     if (Math.abs(n) > 1e-9)
-      return n < 0 ? Oe(t, -1) : t;
+      return n < 0 ? Fe(t, -1) : t;
   return t;
 }
 const Ct = (e, t, n = 1e-6) => De(dt(e, t)) <= n;
@@ -8851,7 +8851,7 @@ function No(e) {
   const t = e.points[0], n = e.points[e.points.length - 1], o = de(n, t), s = De(o);
   if (s < 1e-12)
     return !1;
-  const r = Oe(o, 1 / s);
+  const r = Fe(o, 1 / s);
   return e.points.every((i) => De(Zt(i, t, r)) <= 1e-7 * Math.max(1, s));
 }
 function bn(e, t) {
@@ -8873,7 +8873,7 @@ function er(e, t, n, o) {
 }
 const Zt = (e, t, n) => {
   const o = de(e, t);
-  return de(o, Oe(n, ye(o, n)));
+  return de(o, Fe(n, ye(o, n)));
 };
 function hf(e) {
   if (!e.axis)
@@ -8915,7 +8915,7 @@ function df(e) {
     if (!hf(c))
       continue;
     const { dir: f, o: u, found: l } = r(c);
-    l ? l.faces.push(c.index) : s.push({ origin: de(u, Oe(f, ye(u, f))), dir: f, faces: [c.index] });
+    l ? l.faces.push(c.index) : s.push({ origin: de(u, Fe(f, ye(u, f))), dir: f, faces: [c.index] });
   }
   for (const c of i) {
     const f = r(c).found;
@@ -8928,26 +8928,26 @@ function df(e) {
       const d = o[h];
       let [p, m] = er(e, h, c.origin, c.dir);
       if (d.surface === "cone" && m - p <= n * 10) {
-        const x = p, v = v0(e, h, c, x), A = De(Zt(d.normal, [0, 0, 0], c.dir)), S = Math.abs(ye(d.normal, c.dir));
+        const M = p, v = v0(e, h, c, M), A = De(Zt(d.normal, [0, 0, 0], c.dir)), S = Math.abs(ye(d.normal, c.dir));
         if (v !== void 0 && S > 1e-9) {
-          const w = ye(de(d.point, c.origin), c.dir), T = x + Math.sign(w - x || 1) * v * A / S;
-          p = Math.min(x, T), m = Math.max(x, T);
+          const w = ye(de(d.point, c.origin), c.dir), T = M + Math.sign(w - M || 1) * v * A / S;
+          p = Math.min(M, T), m = Math.max(M, T);
         }
       }
-      const b = (x) => {
+      const b = (M) => {
         for (const S of e.faceEdges[h]) {
           const w = t.edges[S];
-          if (w.curve === "circle" && w.center && w.radius !== void 0 && Math.abs(ye(de(w.center, c.origin), c.dir) - x) <= n * 10)
+          if (w.curve === "circle" && w.center && w.radius !== void 0 && Math.abs(ye(de(w.center, c.origin), c.dir) - M) <= n * 10)
             return w.radius;
         }
         if (d.surface === "cylinder")
           return d.radius;
         let v = 0, A = 0;
         for (const S of pi(e, h))
-          Math.abs(ye(de(S, c.origin), c.dir) - x) <= n * 10 && (v += De(Zt(S, c.origin, c.dir)), A++);
+          Math.abs(ye(de(S, c.origin), c.dir) - M) <= n * 10 && (v += De(Zt(S, c.origin, c.dir)), A++);
         return A ? v / A : 0;
-      }, g = d.surface === "cylinder" ? d.radius : b(p), M = d.surface === "cylinder" ? d.radius : b(m), y = f.find((x) => x.kind === d.surface && Math.abs(x.s0 - p) <= n * 10 && Math.abs(x.s1 - m) <= n * 10 && Math.abs(x.r0 - g) <= n * 10 && Math.abs(x.r1 - M) <= n * 10);
-      y ? y.faces.push(h) : f.push({ kind: d.surface, faces: [h], s0: p, s1: m, r0: g, r1: M });
+      }, g = d.surface === "cylinder" ? d.radius : b(p), x = d.surface === "cylinder" ? d.radius : b(m), y = f.find((M) => M.kind === d.surface && Math.abs(M.s0 - p) <= n * 10 && Math.abs(M.s1 - m) <= n * 10 && Math.abs(M.r0 - g) <= n * 10 && Math.abs(M.r1 - x) <= n * 10);
+      y ? y.faces.push(h) : f.push({ kind: d.surface, faces: [h], s0: p, s1: m, r0: g, r1: x });
     }
     const u = f.filter((h) => M0(h.faces.flatMap((d) => pi(e, d)), c.origin, c.dir));
     u.sort((h, d) => h.s0 - d.s0);
@@ -8957,15 +8957,15 @@ function df(e) {
       d && Math.abs(d[d.length - 1].s1 - h.s0) <= n * 10 ? d.push(h) : l.push([h]);
     }
     for (const h of l) {
-      const d = h[0], p = h[h.length - 1], m = (N, F, R) => {
-        if (N.kind === "cone" && R <= n * 10)
+      const d = h[0], p = h[h.length - 1], m = (P, F, R) => {
+        if (P.kind === "cone" && R <= n * 10)
           return "tip";
-        for (const B of N.faces)
+        for (const B of P.faces)
           for (const X of e.faceEdges[B]) {
             const j = t.edges[X];
             if (!(j.curve !== "circle" || !j.center || Math.abs(ye(de(j.center, c.origin), c.dir) - F) > n * 10))
               for (const V of j.faces) {
-                if (N.faces.includes(V))
+                if (P.faces.includes(V))
                   continue;
                 const J = o[V];
                 if (J.surface === "plane" && Ct(J.normal, c.dir, 1e-6) && e.faceEdges[V].every((ne) => {
@@ -8979,27 +8979,27 @@ function df(e) {
       }, b = m(d, d.s0, d.r0), g = m(p, p.s1, p.r1);
       if (b !== "open" && g !== "open")
         continue;
-      const M = b === "open" && (g !== "open" ? !0 : d.r0 > p.r1 + n * 10), y = M ? c.dir : Oe(c.dir, -1), x = M ? d.s0 : p.s1, v = kt(c.origin, Oe(c.dir, x)), S = (M ? h : [...h].reverse()).map((N) => M ? { kind: N.kind, from: N.s0 - x, to: N.s1 - x, r0: N.r0, r1: N.r1 } : { kind: N.kind, from: x - N.s1, to: x - N.s0, r0: N.r1, r1: N.r0 }), w = b === "open" && g === "open", T = p.s1 - d.s0, E = b === "tip" || g === "tip", P = [];
+      const x = b === "open" && (g !== "open" ? !0 : d.r0 > p.r1 + n * 10), y = x ? c.dir : Fe(c.dir, -1), M = x ? d.s0 : p.s1, v = kt(c.origin, Fe(c.dir, M)), S = (x ? h : [...h].reverse()).map((P) => x ? { kind: P.kind, from: P.s0 - M, to: P.s1 - M, r0: P.r0, r1: P.r1 } : { kind: P.kind, from: M - P.s1, to: M - P.s0, r0: P.r1, r1: P.r0 }), w = b === "open" && g === "open", T = p.s1 - d.s0, E = b === "tip" || g === "tip", N = [];
       let C = S;
-      const D = (N, F, R) => !!F && N.kind === "cone" && F.kind === "cylinder" && Math.abs((R === "in" ? N.r0 - N.r1 : N.r1 - N.r0) - (N.to - N.from)) <= n * 100 && Math.abs((R === "in" ? N.r1 : N.r0) - F.r0) <= n * 100 && N.to - N.from > n * 100;
-      D(C[0], C[1], "in") && (P.push({ at: "mouth", size: C[0].to - C[0].from }), C = C.slice(1));
+      const D = (P, F, R) => !!F && P.kind === "cone" && F.kind === "cylinder" && Math.abs((R === "in" ? P.r0 - P.r1 : P.r1 - P.r0) - (P.to - P.from)) <= n * 100 && Math.abs((R === "in" ? P.r1 : P.r0) - F.r0) <= n * 100 && P.to - P.from > n * 100;
+      D(C[0], C[1], "in") && (N.push({ at: "mouth", size: C[0].to - C[0].from }), C = C.slice(1));
       const O = C[C.length - 1];
-      w && C.length > 1 && D(O, C[C.length - 2], "out") && (P.push({ at: "end", size: O.to - O.from }), C = C.slice(0, -1));
+      w && C.length > 1 && D(O, C[C.length - 2], "out") && (N.push({ at: "end", size: O.to - O.from }), C = C.slice(0, -1));
       let I;
       if (C.length >= 2 && C[0].kind === "cone" && C[1].kind === "cylinder" && C[0].r0 > C[0].r1 + n * 10 && C[0].r1 > n * 10 && Math.abs(C[0].r1 - C[1].r0) <= n * 100 && C[0].to - C[0].from > n * 10) {
-        const N = C[0], F = N.to - N.from, R = N.r0 * F / (N.r0 - N.r1);
-        (w || R <= T + n * 10) && (I = { radius: N.r0, depth: F, angle: 2 * Math.atan2(N.r0 - N.r1, F) * 180 / Math.PI }, C = C.slice(1));
+        const P = C[0], F = P.to - P.from, R = P.r0 * F / (P.r0 - P.r1);
+        (w || R <= T + n * 10) && (I = { radius: P.r0, depth: F, angle: 2 * Math.atan2(P.r0 - P.r1, F) * 180 / Math.PI }, C = C.slice(1));
       }
       let k;
       if (E && C.length >= 2) {
-        const N = C[C.length - 1], F = C[C.length - 2];
-        if (N.kind === "cone" && F.kind === "cylinder" && N.r1 <= n * 10 && N.r0 > n * 10 && Math.abs(N.r0 - F.r0) <= n * 100 && N.to - N.from > n * 10) {
-          const R = N.to - N.from;
-          k = { radius: N.r0, depth: R, angle: 2 * Math.atan2(N.r0, R) * 180 / Math.PI, at: N.from }, C = C.slice(0, -1);
+        const P = C[C.length - 1], F = C[C.length - 2];
+        if (P.kind === "cone" && F.kind === "cylinder" && P.r1 <= n * 10 && P.r0 > n * 10 && Math.abs(P.r0 - F.r0) <= n * 100 && P.to - P.from > n * 10) {
+          const R = P.to - P.from;
+          k = { radius: P.r0, depth: R, angle: 2 * Math.atan2(P.r0, R) * 180 / Math.PI, at: P.from }, C = C.slice(0, -1);
         }
       }
-      const _ = (!E || !!k) && C.length > 0 && C.every((N) => N.kind === "cylinder") && C.every((N, F) => F === 0 || N.r0 < C[F - 1].r0 - n * 10);
-      a.push({ faces: h.flatMap((N) => N.faces), mouth: v, dir: y, segments: S, through: w, length: T, tip: E, plain: _, core: C, rims: P, ...I ? { countersink: I } : {}, ...k ? { drillTip: k } : {} });
+      const _ = (!E || !!k) && C.length > 0 && C.every((P) => P.kind === "cylinder") && C.every((P, F) => F === 0 || P.r0 < C[F - 1].r0 - n * 10);
+      a.push({ faces: h.flatMap((P) => P.faces), mouth: v, dir: y, segments: S, through: w, length: T, tip: E, plain: _, core: C, rims: N, ...I ? { countersink: I } : {}, ...k ? { drillTip: k } : {} });
     }
   }
   return a;
@@ -9007,7 +9007,7 @@ function df(e) {
 function Zi(e, t) {
   const n = oo(t.dir), o = dt(t.dir, n), s = t.segments.map((r) => {
     const i = r.to - r.from, a = r.kind === "cylinder" ? e.cylinder(r.r0, i) : e.cone(Math.max(r.r0, 0), Math.max(r.r1, 0), i);
-    return Mn(e, a, kt(t.mouth, Oe(t.dir, (r.from + r.to) / 2)), n, o, t.dir);
+    return Mn(e, a, kt(t.mouth, Fe(t.dir, (r.from + r.to) / 2)), n, o, t.dir);
   });
   return s.length > 1 ? e.union(s[0], ...s.slice(1)) : s[0];
 }
@@ -9015,19 +9015,19 @@ function pf(e) {
   return e.core.map((t, n) => ({ radius: t.r0, length: Je + (e.through && n === e.core.length - 1 ? e.length + Je : t.to) }));
 }
 function mf(e, t) {
-  const n = oo(t.dir), o = dt(t.dir, n), s = pf(t).map((r) => Mn(e, e.cylinder(r.radius, r.length), kt(t.mouth, Oe(t.dir, r.length / 2 - Je)), n, o, t.dir));
+  const n = oo(t.dir), o = dt(t.dir, n), s = pf(t).map((r) => Mn(e, e.cylinder(r.radius, r.length), kt(t.mouth, Fe(t.dir, r.length / 2 - Je)), n, o, t.dir));
   if (t.countersink) {
     const r = t.countersink.radius / Math.tan(t.countersink.angle * Math.PI / 360);
-    s.push(Mn(e, e.cone(t.countersink.radius, 0, r), kt(t.mouth, Oe(t.dir, r / 2)), n, o, t.dir)), s.push(Mn(e, e.cylinder(t.countersink.radius, Je), kt(t.mouth, Oe(t.dir, -Je / 2)), n, o, t.dir));
+    s.push(Mn(e, e.cone(t.countersink.radius, 0, r), kt(t.mouth, Fe(t.dir, r / 2)), n, o, t.dir)), s.push(Mn(e, e.cylinder(t.countersink.radius, Je), kt(t.mouth, Fe(t.dir, -Je / 2)), n, o, t.dir));
   }
-  return t.drillTip && s.push(Mn(e, e.cone(t.drillTip.radius, 0, t.drillTip.depth), kt(t.mouth, Oe(t.dir, t.drillTip.at + t.drillTip.depth / 2)), n, o, t.dir)), s.length > 1 ? e.union(s[0], ...s.slice(1)) : s[0];
+  return t.drillTip && s.push(Mn(e, e.cone(t.drillTip.radius, 0, t.drillTip.depth), kt(t.mouth, Fe(t.dir, t.drillTip.at + t.drillTip.depth / 2)), n, o, t.dir)), s.length > 1 ? e.union(s[0], ...s.slice(1)) : s[0];
 }
 function Ji(e, t) {
-  const n = oo(t.dir), o = dt(t.dir, n), s = Zi(e, t), r = t.segments[0].r0, i = Mn(e, e.cylinder(r, Je), kt(t.mouth, Oe(t.dir, -Je / 2)), n, o, t.dir);
+  const n = oo(t.dir), o = dt(t.dir, n), s = Zi(e, t), r = t.segments[0].r0, i = Mn(e, e.cylinder(r, Je), kt(t.mouth, Fe(t.dir, -Je / 2)), n, o, t.dir);
   let a = e.union(s, i);
   if (t.through) {
     const c = t.segments[t.segments.length - 1];
-    a = e.union(a, Mn(e, e.cylinder(c.r1, Je), kt(t.mouth, Oe(t.dir, t.length + Je / 2)), n, o, t.dir));
+    a = e.union(a, Mn(e, e.cylinder(c.r1, Je), kt(t.mouth, Fe(t.dir, t.length + Je / 2)), n, o, t.dir));
   }
   return a;
 }
@@ -9046,7 +9046,7 @@ function vc(e, t, n, o, s) {
   if (De(r) < 1e-9)
     return;
   const i = ye(t, de(e, s)), a = ye(o, de(n, s)), c = ye(t, o), f = 1 - c * c, u = (i - c * a) / f, l = (a - c * i) / f;
-  return kt(s, kt(Oe(t, u), Oe(o, l)));
+  return kt(s, kt(Fe(t, u), Fe(o, l)));
 }
 function E0(e, t) {
   const n = e.topology.faces[t], o = e.tol * 10;
@@ -9054,17 +9054,17 @@ function E0(e, t) {
     const s = yt(n.axis.direction), r = n.axis.origin, i = n.radius, a = Mc(e, t, s);
     if (!a)
       return;
-    const [c, f] = a.map((x) => e.topology.faces[x]), u = ye(de(r, c.point), c.normal), l = ye(de(r, f.point), f.normal);
+    const [c, f] = a.map((M) => e.topology.faces[M]), u = ye(de(r, c.point), c.normal), l = ye(de(r, f.point), f.normal);
     if (Math.abs(Math.abs(u) - i) > o || Math.abs(Math.abs(l) - i) > o || !Ct(dt(c.normal, f.normal), s, 1e-4) && De(dt(c.normal, f.normal)) > 1e-9)
       return;
     const h = vc(c.point, c.normal, f.point, f.normal, r);
     if (!h)
       return;
-    const d = de(r, Oe(c.normal, u)), p = de(r, Oe(f.normal, l));
+    const d = de(r, Fe(c.normal, u)), p = de(r, Fe(f.normal, l));
     if (De(Zt(h, r, s)) < 1e-9)
       return;
-    const m = kt(r, Oe(yt(Zt(h, r, s)), i)), [b, g] = er(e, t, r, s), M = (x) => de(x, Oe(s, ye(de(x, r), s))), y = M(h);
-    return { kind: "fillet", face: t, size: i, corner: y, dir: s, s0: b, s1: g, convex: !hf(n), points: [y, M(d), M(p)], arcMiddle: M(m) };
+    const m = kt(r, Fe(yt(Zt(h, r, s)), i)), [b, g] = er(e, t, r, s), x = (M) => de(M, Fe(s, ye(de(M, r), s))), y = x(h);
+    return { kind: "fillet", face: t, size: i, corner: y, dir: s, s0: b, s1: g, convex: !hf(n), points: [y, x(d), x(p)], arcMiddle: x(m) };
   }
   if (n.surface === "plane") {
     const s = e.faceEdges[t].map((w) => e.topology.edges[w]).filter(No);
@@ -9085,13 +9085,13 @@ function E0(e, t) {
     }, d = h(a[0]), p = h(a[1]);
     if (!d || !p)
       return;
-    const m = (w) => de(w, Oe(i, ye(de(w, u), i))), b = m(l), g = m(d), M = m(p), y = De(de(g, b)), x = De(de(M, b)), v = ye(n.normal, de(b, g)) > 0, [A, S] = er(e, t, u, i);
-    return { kind: "chamfer", face: t, size: Math.min(y, x), ...Math.abs(y - x) > o ? { size2: Math.max(y, x) } : {}, corner: b, dir: i, s0: A, s1: S, convex: v, points: [b, g, M] };
+    const m = (w) => de(w, Fe(i, ye(de(w, u), i))), b = m(l), g = m(d), x = m(p), y = De(de(g, b)), M = De(de(x, b)), v = ye(n.normal, de(b, g)) > 0, [A, S] = er(e, t, u, i);
+    return { kind: "chamfer", face: t, size: Math.min(y, M), ...Math.abs(y - M) > o ? { size2: Math.max(y, M) } : {}, corner: b, dir: i, s0: A, s1: S, convex: v, points: [b, g, x] };
   }
 }
 function $c(e, t) {
   const n = t.points[0], o = t.dir, s = ye(dt(de(t.points[1], n), de(t.points[2], n)), o), [r, i] = s >= 0 ? [t.points[1], t.points[2]] : [t.points[2], t.points[1]], a = yt(de(r, n)), c = yt(dt(o, a)), f = (p) => [ye(de(p, n), a), ye(de(p, n), c)], u = f(r), l = f(i), h = t.arcMiddle ? [{ kind: "line", to: u }, { kind: "arc", via: f(t.arcMiddle), to: l }, { kind: "line", to: [0, 0] }] : [{ kind: "line", to: u }, { kind: "line", to: l }, { kind: "line", to: [0, 0] }], d = e.profile.path([0, 0], h);
-  return Mn(e, e.extrude(d, t.s1 - t.s0), kt(n, Oe(o, t.s0)), a, c, o);
+  return Mn(e, e.extrude(d, t.s1 - t.s0), kt(n, Fe(o, t.s0)), a, c, o);
 }
 const mo = (e, t, n) => Math.hypot(e[0] - t[0], e[1] - t[1]) <= n;
 function tr(e) {
@@ -9171,7 +9171,7 @@ function bf(e, t, n, o, s) {
         c.push({ kind: "circle", center: i(l.center), radius: l.radius });
         continue;
       }
-      const d = i(l.center), p = i(h[0]), m = i(h[h.length - 1]), b = i(h[Math.floor(h.length / 2)]), g = (A) => Math.atan2(A[1] - d[1], A[0] - d[0]), M = (A) => (A % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI), y = M(g(m) - g(p)), v = M(g(b) - g(p)) < y ? y : -(2 * Math.PI - y);
+      const d = i(l.center), p = i(h[0]), m = i(h[h.length - 1]), b = i(h[Math.floor(h.length / 2)]), g = (A) => Math.atan2(A[1] - d[1], A[0] - d[0]), x = (A) => (A % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI), y = x(g(m) - g(p)), v = x(g(b) - g(p)) < y ? y : -(2 * Math.PI - y);
       a.push({ a: p, b: m, bulge: Math.tan(v / 4) });
     } else if (No(l))
       a.push({ a: i(h[0]), b: i(h[h.length - 1]), bulge: 0 });
@@ -9187,8 +9187,8 @@ function bf(e, t, n, o, s) {
     let d = a[u].b;
     for (let p = 0; p < a.length && !mo(d, l[0], s * 100); p++) {
       let m = -1, b = !1;
-      for (let M = 0; M < a.length && m < 0; M++)
-        f.has(M) || (mo(a[M].a, d, s * 100) ? m = M : mo(a[M].b, d, s * 100) && (m = M, b = !0));
+      for (let x = 0; x < a.length && m < 0; x++)
+        f.has(x) || (mo(a[x].a, d, s * 100) ? m = x : mo(a[x].b, d, s * 100) && (m = x, b = !0));
       if (m < 0)
         throw new Error($("its section does not close"));
       f.add(m);
@@ -9213,12 +9213,12 @@ function xs(e, t, n, o, s) {
         f.push({ kind: "line", to: h });
         continue;
       }
-      const p = 4 * Math.atan(d), m = Math.hypot(h[0] - l[0], h[1] - l[1]), b = m / (2 * Math.sin(Math.abs(p) / 2)), g = [(l[0] + h[0]) / 2, (l[1] + h[1]) / 2], M = -(h[1] - l[1]) / m, y = (h[0] - l[0]) / m, x = b * Math.cos(Math.abs(p) / 2) * Math.sign(p), v = [g[0] + M * x, g[1] + y * x], A = Math.atan2(l[1] - v[1], l[0] - v[0]) + p / 2;
+      const p = 4 * Math.atan(d), m = Math.hypot(h[0] - l[0], h[1] - l[1]), b = m / (2 * Math.sin(Math.abs(p) / 2)), g = [(l[0] + h[0]) / 2, (l[1] + h[1]) / 2], x = -(h[1] - l[1]) / m, y = (h[0] - l[0]) / m, M = b * Math.cos(Math.abs(p) / 2) * Math.sign(p), v = [g[0] + x * M, g[1] + y * M], A = Math.atan2(l[1] - v[1], l[0] - v[0]) + p / 2;
       f.push({ kind: "arc", via: [v[0] + b * Math.cos(A), v[1] + b * Math.sin(A)], to: h });
     }
     r = e.profile.path(a[0], f);
   }
-  return Mn(e, e.extrude(r, s), Oe(n.d, o), n.u, n.v, n.d);
+  return Mn(e, e.extrude(r, s), Fe(n.d, o), n.u, n.v, n.d);
 }
 function T0(e, t, n) {
   let o = t;
@@ -9241,56 +9241,56 @@ function T0(e, t, n) {
         return T.surface === "plane" ? Math.abs(ye(T.normal, h)) < 1e-6 : T.surface === "cylinder" && T.axis ? Ct(T.axis.direction, h, 1e-6) : !1;
       }))
         continue;
-      const g = m.map((w) => er(i, w, [0, 0, 0], h)), M = g.every(([w, T]) => w >= d - c * 10 && T > d + c * 10), y = !M && g.every(([w, T]) => T <= d + c * 10 && w < d - c * 10);
-      if (!M && !y)
+      const g = m.map((w) => er(i, w, [0, 0, 0], h)), x = g.every(([w, T]) => w >= d - c * 10 && T > d + c * 10), y = !x && g.every(([w, T]) => T <= d + c * 10 && w < d - c * 10);
+      if (!x && !y)
         continue;
-      const { u: x, v } = gi(i, h);
+      const { u: M, v } = gi(i, h);
       let A;
       try {
-        A = bf(i, l.index, x, v, c);
+        A = bf(i, l.index, M, v, c);
       } catch {
         continue;
       }
       if (A.length !== 1)
         continue;
       const S = A[0];
-      if (M) {
+      if (x) {
         const w = Math.min(...g.map(([, E]) => E)), T = w - d;
         if (!(T > c * 10))
           continue;
         try {
-          const E = xs(e, S, { d: h, u: x, v }, d, T), P = xs(e, S, { d: h, u: x, v }, d, T + Je), C = e.union(o, E);
-          if (!Dt(e, e.subtract(C, P), o).same)
+          const E = xs(e, S, { d: h, u: M, v }, d, T), N = xs(e, S, { d: h, u: M, v }, d, T + Je), C = e.union(o, E);
+          if (!Dt(e, e.subtract(C, N), o).same)
             continue;
-          o = C, s.push({ kind: "pocket", frame: { d: h, u: x, v }, loop: S, from: w, distance: T }), u = !0;
+          o = C, s.push({ kind: "pocket", frame: { d: h, u: M, v }, loop: S, from: w, distance: T }), u = !0;
           break;
         } catch (E) {
-          if (Ce(E))
+          if (Oe(E))
             throw E;
           continue;
         }
       } else {
-        const w = Math.max(...g.map(([P]) => P)), T = d - w;
+        const w = Math.max(...g.map(([N]) => N)), T = d - w;
         if (!(T > c * 10))
           continue;
         let E = 1 / 0;
-        for (const P of a.edges)
-          for (const C of P.points)
+        for (const N of a.edges)
+          for (const C of N.points)
             E = Math.min(E, ye(C, h));
         if (w <= E + c * 10)
           continue;
         try {
-          const P = xs(e, S, { d: h, u: x, v }, w, T);
-          if (e.volume(P) >= 0.5 * f)
+          const N = xs(e, S, { d: h, u: M, v }, w, T);
+          if (e.volume(N) >= 0.5 * f)
             continue;
-          const C = xs(e, S, { d: h, u: x, v }, w, T + Je), D = e.subtract(o, C);
-          if (!Dt(e, e.union(D, P), o).same)
+          const C = xs(e, S, { d: h, u: M, v }, w, T + Je), D = e.subtract(o, C);
+          if (!Dt(e, e.union(D, N), o).same)
             continue;
-          o = D, s.push({ kind: "boss", frame: { d: h, u: x, v }, loop: S, from: w, distance: T }), u = !0;
+          o = D, s.push({ kind: "boss", frame: { d: h, u: M, v }, loop: S, from: w, distance: T }), u = !0;
           break;
-        } catch (P) {
-          if (Ce(P))
-            throw P;
+        } catch (N) {
+          if (Oe(N))
+            throw N;
           continue;
         }
       }
@@ -9371,8 +9371,8 @@ function A0(e, t) {
 function Kn(e, t, n, o, s, r, i, a = !1) {
   const c = ge(), f = ge(), { d: u, u: l, v: h } = s, d = A0(o, a);
   e.sketches[c] = { version: 1, id: c, name: t, plane: "XY", profile: d };
-  const p = a ? Oe(u, -1) : u, m = a ? Oe(h, -1) : h;
-  return e.nodes[f] = { id: f, name: t, color: n, transform: qi(Oe(u, r), l, m, p), kind: "extrusion", featureVersion: 1, sketchId: c, distance: i, symmetric: !1 }, f;
+  const p = a ? Fe(u, -1) : u, m = a ? Fe(h, -1) : h;
+  return e.nodes[f] = { id: f, name: t, color: n, transform: qi(Fe(u, r), l, m, p), kind: "extrusion", featureVersion: 1, sketchId: c, distance: i, symmetric: !1 }, f;
 }
 function Dn(e, t, n, o, s) {
   if (s.length === 1)
@@ -9382,7 +9382,7 @@ function Dn(e, t, n, o, s) {
 }
 function I0(e, t, n, o, s, r) {
   const i = ge(), a = ge(), c = oo(o.dir), f = dt(o.dir, c);
-  return e.sketches[i] = { version: 1, id: i, name: t, plane: "XY", profile: { kind: "circle", id: ge(), radius: s, segments: 64 } }, e.nodes[a] = { id: a, name: t, color: n, transform: qi(de(o.mouth, Oe(o.dir, Je)), c, f, o.dir), kind: "extrusion", featureVersion: 1, sketchId: i, distance: r, symmetric: !1 }, a;
+  return e.sketches[i] = { version: 1, id: i, name: t, plane: "XY", profile: { kind: "circle", id: ge(), radius: s, segments: 64 } }, e.nodes[a] = { id: a, name: t, color: n, transform: qi(de(o.mouth, Fe(o.dir, Je)), c, f, o.dir), kind: "extrusion", featureVersion: 1, sketchId: i, distance: r, symmetric: !1 }, a;
 }
 function kc(e, t, n, o, s, r, i, a, c, f, u) {
   const l = s === "tip" ? -0.02 : -0.1;
@@ -9390,9 +9390,9 @@ function kc(e, t, n, o, s, r, i, a, c, f, u) {
   h || (h = ge(), e.sketches[h] = { version: 1, id: h, name: s === "tip" ? $("Drill point cone") : $("Countersink cone"), plane: "XZ", profile: { kind: "outline", id: ge(), points: [[0, l], [1, l], [1, 0], [0, 1]], bulges: [0, 0, 0, 0] } }, s === "tip" ? e.drillTipSketch = h : e.countersinkSketch = h);
   const d = ge(), p = oo(o.dir), m = dt(o.dir, p), b = { ...qi(r, p, m, o.dir), scale: [i, i, a] };
   e.nodes[d] = { id: d, name: t, color: n, transform: b, kind: "revolution", featureVersion: 1, sketchId: h, angle: 360, axisOffset: 0 };
-  const g = `(${c} / 2) / (1 mm)`, M = `(${c} / (2 * tan(${f} / 2))) / (1 mm)`;
-  return e.bindings.push({ nodeId: d, property: "scaleX", expression: g }, { nodeId: d, property: "scaleY", expression: g }, { nodeId: d, property: "scaleZ", expression: M }), u && ["positionX", "positionY", "positionZ"].forEach((y, x) => {
-    Math.abs(o.dir[x]) > 1e-12 && e.bindings.push({ nodeId: d, property: y, expression: `${To(o.mouth[x])} + ${ue(o.dir[x])} * ${u}` });
+  const g = `(${c} / 2) / (1 mm)`, x = `(${c} / (2 * tan(${f} / 2))) / (1 mm)`;
+  return e.bindings.push({ nodeId: d, property: "scaleX", expression: g }, { nodeId: d, property: "scaleY", expression: g }, { nodeId: d, property: "scaleZ", expression: x }), u && ["positionX", "positionY", "positionZ"].forEach((y, M) => {
+    Math.abs(o.dir[M]) > 1e-12 && e.bindings.push({ nodeId: d, property: y, expression: `${To(o.mouth[M])} + ${ue(o.dir[M])} * ${u}` });
   }), d;
 }
 function dn(e) {
@@ -9435,8 +9435,8 @@ function N0(e, t, n) {
       let m = 1 / 0;
       const b = [];
       for (const g of n.faceEdges[p.index]) {
-        const M = n.topology.edges[g];
-        M.curve === "circle" && M.radius !== void 0 && (!M.closed && M.radius < m ? m = M.radius : M.closed && b.push(M.radius));
+        const x = n.topology.edges[g];
+        x.curve === "circle" && x.radius !== void 0 && (!x.closed && x.radius < m ? m = x.radius : x.closed && b.push(x.radius));
       }
       if (!Number.isFinite(m) && b.length >= 2) {
         const g = Math.max(...b) - Math.min(...b);
@@ -9450,7 +9450,7 @@ function N0(e, t, n) {
   try {
     s = e.removeFillets(t, void 0, { partial: !0 });
   } catch (p) {
-    if (Ce(p))
+    if (Oe(p))
       throw p;
     return;
   }
@@ -9461,18 +9461,18 @@ function N0(e, t, n) {
     return p.points.length <= 2 || No(p) ? [(m[0] + b[0]) / 2, (m[1] + b[1]) / 2, (m[2] + b[2]) / 2] : p.points[Math.floor(p.points.length / 2)];
   }, u = n.topology.edges.map((p) => ({ a: p.points[0], b: p.points[p.points.length - 1], mid: f(p), curve: p.curve, center: p.center, radius: p.radius })), l = (p, m) => De(de(p, m)) <= i, h = (p) => {
     const m = p.points[0], b = p.points[p.points.length - 1], g = f(p);
-    return u.some((M) => p.curve === "circle" && M.curve === "circle" && p.center && M.center && p.radius !== void 0 && M.radius !== void 0 && p.closed ? l(p.center, M.center) && Math.abs(p.radius - M.radius) <= i : l(g, M.mid) && (l(m, M.a) && l(b, M.b) || l(m, M.b) && l(b, M.a)));
+    return u.some((x) => p.curve === "circle" && x.curve === "circle" && p.center && x.center && p.radius !== void 0 && x.radius !== void 0 && p.closed ? l(p.center, x.center) && Math.abs(p.radius - x.radius) <= i : l(g, x.mid) && (l(m, x.a) && l(b, x.b) || l(m, x.b) && l(b, x.a)));
   }, d = [];
   for (const p of r.topology.edges) {
     if (!p.points.length || h(p))
       continue;
     const m = p.points[0], b = p.points[p.points.length - 1], g = f(p);
-    let M = c[0], y = 1 / 0;
-    for (const x of c) {
-      const v = Math.min(De(de(g, x.point)), De(de(m, x.point)), De(de(b, x.point)));
-      v < y && (y = v, M = x);
+    let x = c[0], y = 1 / 0;
+    for (const M of c) {
+      const v = Math.min(De(de(g, M.point)), De(de(m, M.point)), De(de(b, M.point)));
+      v < y && (y = v, x = M);
     }
-    d.push({ radius: M.radius, a: m, b, mid: g, curve: p.curve, ...p.center ? { center: p.center } : {}, ...p.radius !== void 0 ? { edgeRadius: p.radius } : {} });
+    d.push({ radius: x.radius, a: m, b, mid: g, curve: p.curve, ...p.center ? { center: p.center } : {}, ...p.radius !== void 0 ? { edgeRadius: p.radius } : {} });
   }
   return d.length ? { sharp: s, edges: d } : void 0;
 }
@@ -9485,15 +9485,15 @@ function P0(e, t, n, o, s, r, i, a, c, f) {
   let l = n, h = f;
   const d = [], p = [], m = (b, g) => De(de(b, g)) <= c * 20;
   for (const b of u.values()) {
-    const g = b[0].radius, M = i.lower(Ao(t, l), l, !0), y = e.topology(M), x = [];
+    const g = b[0].radius, x = i.lower(Ao(t, l), l, !0), y = e.topology(x), M = [];
     for (const S of b) {
       const w = y.edges.filter((T) => {
         if (!T.points.length)
           return !1;
         if (S.curve === "circle" && S.center && S.edgeRadius !== void 0)
           return T.curve === "circle" && !!T.center && T.radius !== void 0 && m(T.center, S.center) && Math.abs(T.radius - S.edgeRadius) <= c * 20;
-        const E = T.points[0], P = T.points[T.points.length - 1], C = T.points.length <= 2 || No(T) ? [(E[0] + P[0]) / 2, (E[1] + P[1]) / 2, (E[2] + P[2]) / 2] : T.points[Math.floor(T.points.length / 2)];
-        return m(C, S.mid) && (m(E, S.a) && m(P, S.b) || m(E, S.b) && m(P, S.a));
+        const E = T.points[0], N = T.points[T.points.length - 1], C = T.points.length <= 2 || No(T) ? [(E[0] + N[0]) / 2, (E[1] + N[1]) / 2, (E[2] + N[2]) / 2] : T.points[Math.floor(T.points.length / 2)];
+        return m(C, S.mid) && (m(E, S.a) && m(N, S.b) || m(E, S.b) && m(N, S.a));
       });
       if (!w.length)
         throw new Error($`the edge of a ${"fillet"} was not found on the rebuilt part`);
@@ -9501,11 +9501,11 @@ function P0(e, t, n, o, s, r, i, a, c, f) {
         const E = sr(y, T.index);
         if (!E.reference)
           throw new Error($`an edge of a ${"fillet"} has no stable name on the rebuilt part`);
-        x.some((P) => JSON.stringify(P) === JSON.stringify(E.reference)) || x.push(E.reference);
+        M.some((N) => JSON.stringify(N) === JSON.stringify(E.reference)) || M.push(E.reference);
       }
     }
     const v = cn(t, a(`fillet${++h}_r`), g), A = ge();
-    t.nodes[A] = { id: A, name: $`Fillet R${ue(g)}`, color: r, transform: Ze(), kind: "exact-feature", featureVersion: 1, source: l, operation: "fillet", size: v, edges: { references: x } }, l = A, d.push(A), p.push({ body: s, kind: "fillet", label: $`R${ue(g)} mm on ${x.length} edges`, parameters: [v], outcome: "rebuilt" });
+    t.nodes[A] = { id: A, name: $`Fillet R${ue(g)}`, color: r, transform: Ze(), kind: "exact-feature", featureVersion: 1, source: l, operation: "fillet", size: v, edges: { references: M } }, l = A, d.push(A), p.push({ body: s, kind: "fillet", label: $`R${ue(g)} mm on ${M.length} edges`, parameters: [v], outcome: "rebuilt" });
   }
   return { root: l, ids: d, features: p };
 }
@@ -9521,7 +9521,7 @@ function _0(e, t, n, o, s, r, i) {
     try {
       m.push({ hole: z, fill: Zi(e, z), cutter: z.plain && !z.rims.length ? mf(e, z) : Ji(e, z) });
     } catch (G) {
-      if (Ce(G))
+      if (Oe(G))
         throw G;
       p.push({ hole: z, reason: G instanceof Error ? G.message : String(G) });
     }
@@ -9529,7 +9529,7 @@ function _0(e, t, n, o, s, r, i) {
     try {
       return Dt(e, e.subtract(e.union(t, ...z.map((G) => G.fill)), ...z.map((G) => G.cutter)), t).same;
     } catch (G) {
-      if (Ce(G))
+      if (Oe(G))
         throw G;
       return !1;
     }
@@ -9549,20 +9549,20 @@ function _0(e, t, n, o, s, r, i) {
     try {
       g = e.union(t, ...d.map((z) => z.fill));
     } catch (z) {
-      if (Ce(z))
+      if (Oe(z))
         throw z;
       d.length = 0, g = t;
     }
-  const M = d.length ? bn(e, g) : a;
-  let y, x = $("no flat faces to extrude from"), v = [], A = g, S = [], w = [];
-  const T = Ac(M).map((z) => {
-    const G = Ms(M, z, /* @__PURE__ */ new Set());
-    return { d: z, roles: G, others: G.filter((te) => te === "other").length, blends: G.filter((te) => te === "blend").length, levels: vs(M, z, G).length };
+  const x = d.length ? bn(e, g) : a;
+  let y, M = $("no flat faces to extrude from"), v = [], A = g, S = [], w = [];
+  const T = Ac(x).map((z) => {
+    const G = Ms(x, z, /* @__PURE__ */ new Set());
+    return { d: z, roles: G, others: G.filter((te) => te === "other").length, blends: G.filter((te) => te === "blend").length, levels: vs(x, z, G).length };
   }).sort((z, G) => z.others - G.others || z.blends - G.blends || z.levels - G.levels);
   for (const z of T.slice(0, 4)) {
-    const G = T0(e, g, z.d), te = G.features.length ? G.base : g, Z = G.features.length ? bn(e, te) : M, ie = G.features.length ? Ms(Z, z.d, /* @__PURE__ */ new Set()) : z.roles, xe = ie.filter((ce) => ce === "other").length;
+    const G = T0(e, g, z.d), te = G.features.length ? G.base : g, Z = G.features.length ? bn(e, te) : x, ie = G.features.length ? Ms(Z, z.d, /* @__PURE__ */ new Set()) : z.roles, xe = ie.filter((ce) => ce === "other").length;
     if (xe) {
-      x = $`${xe} of its faces are neither flat nor cylinders along one direction`;
+      M = $`${xe} of its faces are neither flat nor cylinders along one direction`;
       continue;
     }
     const Ie = [];
@@ -9573,7 +9573,7 @@ function _0(e, t, n, o, s, r, i) {
       const he = E0(Z, Ye);
       he ? Ie.push(he) : Ve++;
     }), Ve) {
-      x = $`${Ve} of its faces are curved or sloped in a way not recognised (not a fillet or chamfer of a straight edge between two flat faces)`;
+      M = $`${Ve} of its faces are curved or sloped in a way not recognised (not a fillet or chamfer of a straight edge between two flat faces)`;
       continue;
     }
     let Le = te;
@@ -9582,23 +9582,23 @@ function _0(e, t, n, o, s, r, i) {
         const ce = Ie.filter((he) => he.convex).map((he) => $c(e, he)), Ye = Ie.filter((he) => !he.convex).map((he) => $c(e, he));
         ce.length && (Le = e.union(Le, ...ce)), Ye.length && (Le = e.subtract(Le, ...Ye));
       } catch (ce) {
-        if (Ce(ce))
+        if (Oe(ce))
           throw ce;
-        x = $`its fillets and chamfers could not be filled to sharp edges: ${ce instanceof Error ? ce.message : String(ce)}`;
+        M = $`its fillets and chamfers could not be filled to sharp edges: ${ce instanceof Error ? ce.message : String(ce)}`;
         continue;
       }
     const q = Ie.length ? bn(e, Le) : Z, ee = Ms(q, z.d, /* @__PURE__ */ new Set()), pe = ee.filter((ce) => ce !== "cap" && ce !== "wall").length;
     if (pe) {
-      x = $`${pe} of its faces remain after filling its fillets and chamfers (corners where roundings meet)`;
+      M = $`${pe} of its faces remain after filling its fillets and chamfers (corners where roundings meet)`;
       continue;
     }
     const le = vs(q, z.d, ee);
     if (le.length < 2) {
-      x = $("it has no flat faces across the direction to extrude along");
+      M = $("it has no flat faces across the direction to extrude along");
       continue;
     }
     if (le.length - 1 > _r) {
-      x = $`it has ${le.length - 1} levels; at most ${_r} are recognised`;
+      M = $`it has ${le.length - 1} levels; at most ${_r} are recognised`;
       continue;
     }
     const { u: $e, v: Re } = gi(q, z.d);
@@ -9607,13 +9607,13 @@ function _0(e, t, n, o, s, r, i) {
       y = { d: z.d, u: $e, v: Re, levels: le, slabs: ce }, v = Ie, A = Le, S = G.features;
       break;
     } catch (ce) {
-      if (Ce(ce))
+      if (Oe(ce))
         throw ce;
-      x = ce instanceof Error ? ce.message : String(ce);
+      M = ce instanceof Error ? ce.message : String(ce);
     }
   }
   if (!y) {
-    const z = N0(e, g, M);
+    const z = N0(e, g, x);
     if (z) {
       const G = bn(e, z.sharp), te = Ac(G).map((Z) => {
         const ie = Ms(G, Z, /* @__PURE__ */ new Set());
@@ -9631,38 +9631,38 @@ function _0(e, t, n, o, s, r, i) {
           y = { d: Z.d, u: xe, v: Ie, levels: ie, slabs: Ve }, v = [], A = z.sharp, S = [], w = z.edges;
           break;
         } catch (Ve) {
-          if (Ce(Ve))
+          if (Oe(Ve))
             throw Ve;
         }
       }
     }
   }
-  const E = { nodes: {}, sketches: {}, parameters: {}, bindings: [], used: r }, P = Math.max(a.tol * 100, 1e-5);
+  const E = { nodes: {}, sketches: {}, parameters: {}, bindings: [], used: r }, N = Math.max(a.tol * 100, 1e-5);
   let C, D = [];
   if (y)
     try {
-      const z = C0(E, y, n, o, P, l), G = s.lower(Ao(E, z.root), z.root, !1), te = Dt(e, G, A);
-      te.same ? (C = z.root, D = z.features.map((Z) => ({ ...Z, body: n }))) : x = $`its outlines rebuilt differ from it (volume ${te.volume.toExponential(1)}, box ${ue(te.box)} mm)`;
+      const z = C0(E, y, n, o, N, l), G = s.lower(Ao(E, z.root), z.root, !1), te = Dt(e, G, A);
+      te.same ? (C = z.root, D = z.features.map((Z) => ({ ...Z, body: n }))) : M = $`its outlines rebuilt differ from it (volume ${te.volume.toExponential(1)}, box ${ue(te.box)} mm)`;
     } catch (z) {
-      if (Ce(z))
+      if (Oe(z))
         throw z;
-      x = z instanceof Error ? z.message : String(z);
+      M = z instanceof Error ? z.message : String(z);
     }
   let O = [], I = [];
   if (C && (v.length || w.length))
     try {
       if (v.length) {
-        const z = O0(e, E, C, v, n, o, s, l, P);
+        const z = O0(e, E, C, v, n, o, s, l, N);
         C = z.root, O = z.ids, I = z.features;
       }
       if (w.length) {
-        const z = I.filter((te) => te.kind === "fillet").length, G = P0(e, E, C, w, n, o, s, l, P, z);
+        const z = I.filter((te) => te.kind === "fillet").length, G = P0(e, E, C, w, n, o, s, l, N, z);
         C = G.root, O = [...O, ...G.ids], I = [...I, ...G.features];
       }
     } catch (z) {
-      if (Ce(z))
+      if (Oe(z))
         throw z;
-      x = $`its fillets and chamfers could not be placed on the rebuilt edges: ${z instanceof Error ? z.message : String(z)}`, C = void 0, D = [], O = [], I = [];
+      M = $`its fillets and chamfers could not be placed on the rebuilt edges: ${z instanceof Error ? z.message : String(z)}`, C = void 0, D = [], O = [], I = [];
     }
   if (C && S.length) {
     let z = D.filter((te) => te.kind === "boss").length, G = D.filter((te) => te.kind === "pocket").length;
@@ -9690,13 +9690,13 @@ function _0(e, t, n, o, s, r, i) {
     E.bindings.length = 0, E.drillTipSketch = void 0, E.countersinkSketch = void 0, E.nodes[k] = { id: k, name: d.length ? $`${n} (imported shape, holes filled)` : $`${n} (imported shape)`, color: o, transform: Ze(), kind: "exact-body", bodyVersion: 1, ...Ft(e, g, n) }, C = k;
   }
   const _ = { nodes: new Set(Object.keys(E.nodes)), sketches: new Set(Object.keys(E.sketches)), parameters: new Set(Object.keys(E.parameters)), bindings: E.bindings.length };
-  let N = bi(e, E, d.map((z) => z.hole), p, n, o, l), F = !1, R = N.cutters.length ? Dn(E, n, o, "subtract", [C, ...N.cutters]) : C;
-  if (N.rims.length)
+  let P = bi(e, E, d.map((z) => z.hole), p, n, o, l), F = !1, R = P.cutters.length ? Dn(E, n, o, "subtract", [C, ...P.cutters]) : C;
+  if (P.rims.length)
     try {
-      const z = wf(e, E, R, N.rims, n, o, s, P);
+      const z = wf(e, E, R, P.rims, n, o, s, N);
       R = z.root, O = [...O, ...z.ids];
     } catch (z) {
-      if (Ce(z))
+      if (Oe(z))
         throw z;
       for (const G of Object.keys(E.nodes))
         _.nodes.has(G) || delete E.nodes[G];
@@ -9704,16 +9704,16 @@ function _0(e, t, n, o, s, r, i) {
         _.sketches.has(G) || delete E.sketches[G];
       for (const G of Object.keys(E.parameters))
         _.parameters.has(G) || (delete E.parameters[G], r.delete(G));
-      E.bindings.length = _.bindings, E.drillTipSketch = void 0, E.countersinkSketch = void 0, N = bi(e, E, d.map((G) => G.hole), p, n, o, l, !0), F = !0, R = N.cutters.length ? Dn(E, n, o, "subtract", [C, ...N.cutters]) : C;
+      E.bindings.length = _.bindings, E.drillTipSketch = void 0, E.countersinkSketch = void 0, P = bi(e, E, d.map((G) => G.hole), p, n, o, l, !0), F = !0, R = P.cutters.length ? Dn(E, n, o, "subtract", [C, ...P.cutters]) : C;
     }
-  const B = N.features;
+  const B = P.features;
   R === C && E.nodes[R] && (E.nodes[R] = { ...E.nodes[R], name: n });
   const X = (z) => Dt(e, s.lower(Ao(E, z), z, !1), t);
   let j;
   try {
     j = X(R);
   } catch (z) {
-    if (Ce(z))
+    if (Oe(z))
       throw z;
     const G = $`the rebuilt part could not be built: ${z instanceof Error ? z.message : String(z)}`;
     return C !== k && d.length ? Nc(e, t, g, n, o, s, r, i, d, p, a, G) : u(G);
@@ -9722,43 +9722,43 @@ function _0(e, t, n, o, s, r, i) {
   if (!j.same)
     return C !== k && d.length ? Nc(e, t, g, n, o, s, r, i, d, p, a, $("the rebuilt outline did not hold together with the holes")) : u($`the rebuilt part differs from the imported one (volume ${j.volume.toExponential(1)}, box ${ue(j.box)} mm)`, V(j));
   const J = C !== k;
-  E.nodes[R] && (E.nodes[R] = { ...E.nodes[R], name: n }), f.push(...J ? D : [{ body: n, kind: "imported", label: $("the body without its holes, as imported"), parameters: [], outcome: "imported", reason: x }], ...I, ...B);
+  E.nodes[R] && (E.nodes[R] = { ...E.nodes[R], name: n }), f.push(...J ? D : [{ body: n, kind: "imported", label: $("the body without its holes, as imported"), parameters: [], outcome: "imported", reason: M }], ...I, ...B);
   const ne = [...d.map((z) => z.hole).filter((z) => !z.plain || F && z.rims.length), ...p.map((z) => z.hole)], Q = J ? ne.reduce((z, G) => z + G.faces.length, 0) : Math.max(0, c - d.reduce((z, G) => z + G.hole.faces.length, 0)), be = J && !p.length && B.every((z) => z.outcome === "rebuilt") ? "rebuilt" : d.length || J ? "partial" : "imported";
   if (be === "imported")
-    return u(x, V(j));
-  const fe = J ? be === "partial" ? $`holes kept as the imported shape: ${ne.length}` : void 0 : x;
+    return u(M, V(j));
+  const fe = J ? be === "partial" ? $`holes kept as the imported shape: ${ne.length}` : void 0 : M;
   return { root: R, nodes: E.nodes, sketches: E.sketches, parameters: E.parameters, bindings: E.bindings, features: f, body: { name: n, outcome: be, faces: c, leftover: Q, ...fe ? { reason: fe } : {}, difference: V(j) }, exactFeatures: O };
 }
 function Nc(e, t, n, o, s, r, i, a, c, f, u, l) {
   const h = { nodes: {}, sketches: {}, parameters: {}, bindings: [], used: i }, d = ge();
   h.nodes[d] = { id: d, name: $`${o} (imported shape, holes filled)`, color: s, transform: Ze(), kind: "exact-body", bodyVersion: 1, ...Ft(e, n, o) };
   const p = bi(e, h, c.map((v) => v.hole), f, o, s, (v) => a + v), m = p.cutters, b = [{ body: o, kind: "imported", label: $("the body without its holes, as imported"), parameters: [], outcome: "imported", reason: l }, ...p.features];
-  let g = Dn(h, o, s, "subtract", [d, ...m]), M = [];
+  let g = Dn(h, o, s, "subtract", [d, ...m]), x = [];
   if (p.rims.length)
     try {
       const v = wf(e, h, g, p.rims, o, s, r, Math.max(u.tol * 100, 1e-5));
-      g = v.root, M = v.ids;
+      g = v.root, x = v.ids;
     } catch (v) {
-      if (Ce(v))
+      if (Oe(v))
         throw v;
     }
   let y;
   try {
     y = Dt(e, r.lower(Ao(h, g), g, !1), t);
   } catch (v) {
-    if (Ce(v))
+    if (Oe(v))
       throw v;
     const A = v instanceof Error ? v.message : String(v);
     l.includes(A) || (l = $`${l}; with its holes cut again: ${A}`);
   }
-  const x = u.topology.faces.length;
+  const M = u.topology.faces.length;
   if (!y?.same) {
     for (const A of Object.keys(h.parameters))
       i.delete(A);
     const v = ge();
-    return { root: v, nodes: { [v]: { id: v, name: o, color: s, transform: Ze(), kind: "exact-body", bodyVersion: 1, ...Ft(e, t, o) } }, sketches: {}, parameters: {}, bindings: [], features: [{ body: o, kind: "imported", label: $("the whole body, as imported"), parameters: [], outcome: "imported", reason: l }], body: { name: o, outcome: "imported", faces: x, leftover: x, reason: l }, exactFeatures: [] };
+    return { root: v, nodes: { [v]: { id: v, name: o, color: s, transform: Ze(), kind: "exact-body", bodyVersion: 1, ...Ft(e, t, o) } }, sketches: {}, parameters: {}, bindings: [], features: [{ body: o, kind: "imported", label: $("the whole body, as imported"), parameters: [], outcome: "imported", reason: l }], body: { name: o, outcome: "imported", faces: M, leftover: M, reason: l }, exactFeatures: [] };
   }
-  return h.nodes[g] = { ...h.nodes[g], name: o }, { root: g, nodes: h.nodes, sketches: h.sketches, parameters: h.parameters, bindings: h.bindings, features: b, body: { name: o, outcome: "partial", faces: x, leftover: Math.max(0, x - c.reduce((v, A) => v + A.hole.faces.length, 0)), reason: l, difference: { volume: y.volume, box: y.box, mismatch: y.mismatch } }, exactFeatures: M };
+  return h.nodes[g] = { ...h.nodes[g], name: o }, { root: g, nodes: h.nodes, sketches: h.sketches, parameters: h.parameters, bindings: h.bindings, features: b, body: { name: o, outcome: "partial", faces: M, leftover: Math.max(0, M - c.reduce((v, A) => v + A.hole.faces.length, 0)), reason: l, difference: { volume: y.volume, box: y.box, mismatch: y.mismatch } }, exactFeatures: x };
 }
 function wf(e, t, n, o, s, r, i, a) {
   const c = /* @__PURE__ */ new Map();
@@ -9769,8 +9769,8 @@ function wf(e, t, n, o, s, r, i, a) {
   const u = [];
   for (const [l, h] of c) {
     const d = e.topology(i.lower(Ao(t, f), f, !0)), p = [];
-    for (const { hole: g, at: M } of h) {
-      const y = M === "mouth" ? g.mouth : kt(g.mouth, Oe(g.dir, g.length)), x = M === "mouth" ? g.core[0].r0 : g.core[g.core.length - 1].r0, v = d.edges.filter((A) => A.curve === "circle" && A.center && A.radius !== void 0 && Math.abs(A.radius - x) <= a * 10 && De(de(A.center, y)) <= a * 10);
+    for (const { hole: g, at: x } of h) {
+      const y = x === "mouth" ? g.mouth : kt(g.mouth, Fe(g.dir, g.length)), M = x === "mouth" ? g.core[0].r0 : g.core[g.core.length - 1].r0, v = d.edges.filter((A) => A.curve === "circle" && A.center && A.radius !== void 0 && Math.abs(A.radius - M) <= a * 10 && De(de(A.center, y)) <= a * 10);
       if (!v.length)
         throw new Error($`the edge of a ${"chamfer"} was not found on the rebuilt part`);
       for (const A of v) {
@@ -9804,27 +9804,27 @@ function bi(e, t, n, o, s, r, i, a = !1) {
       continue;
     }
     const b = [], g = p.core.length;
-    let M, y;
-    p.countersink && (M = cn(t, i(`hole${h}_cs_d`), p.countersink.radius * 2), y = Ic(t, i(`hole${h}_cs_angle`), p.countersink.angle), b.push(M, y));
-    const x = p.core.map((S, w) => {
+    let x, y;
+    p.countersink && (x = cn(t, i(`hole${h}_cs_d`), p.countersink.radius * 2), y = Ic(t, i(`hole${h}_cs_angle`), p.countersink.angle), b.push(x, y));
+    const M = p.core.map((S, w) => {
       const T = g === 1 ? "" : w === 0 && g === 2 ? "_cb" : g > 2 ? `_${w + 1}` : "", E = cn(t, i(`hole${h}${T}_d`), S.r0 * 2);
       b.push(E);
-      const P = w === g - 1 && p.through ? void 0 : cn(t, i(`hole${h}${T}_depth`), S.to);
-      return P && b.push(P), { d: E, depth: P };
+      const N = w === g - 1 && p.through ? void 0 : cn(t, i(`hole${h}${T}_depth`), S.to);
+      return N && b.push(N), { d: E, depth: N };
     });
     let v;
     p.drillTip && (v = Ic(t, i(`hole${h}_tip_angle`), p.drillTip.angle), b.push(v)), d.forEach((S, w) => {
       const T = d.length > 1 ? `${$("Hole")} ${h}.${w + 1}` : `${$("Hole")} ${h}`;
-      if (pf(S).forEach((E, P) => {
-        const { d: C, depth: D } = x[P];
-        f.push(I0(t, P === 0 && g > 1 ? `${T} ${$("counterbore")}` : T, r, S, `${C} / 2`, D ? `${D} + ${To(Je)}` : E.length));
-      }), S.countersink && M && y) {
+      if (pf(S).forEach((E, N) => {
+        const { d: C, depth: D } = M[N];
+        f.push(I0(t, N === 0 && g > 1 ? `${T} ${$("counterbore")}` : T, r, S, `${C} / 2`, D ? `${D} + ${To(Je)}` : E.length));
+      }), S.countersink && x && y) {
         const E = S.countersink.radius / Math.tan(S.countersink.angle * Math.PI / 360);
-        f.push(kc(t, `${T} ${$("countersink")}`, r, S, "countersink", S.mouth, S.countersink.radius, E, M, y));
+        f.push(kc(t, `${T} ${$("countersink")}`, r, S, "countersink", S.mouth, S.countersink.radius, E, x, y));
       }
       if (S.drillTip && v) {
-        const E = x[x.length - 1];
-        f.push(kc(t, `${T} ${$("drill point")}`, r, S, "tip", kt(S.mouth, Oe(S.dir, S.drillTip.at)), S.drillTip.radius, S.drillTip.depth, E.d, v, E.depth));
+        const E = M[M.length - 1];
+        f.push(kc(t, `${T} ${$("drill point")}`, r, S, "tip", kt(S.mouth, Fe(S.dir, S.drillTip.at)), S.drillTip.radius, S.drillTip.depth, E.d, v, E.depth));
       }
     });
     const A = /* @__PURE__ */ new Map();
@@ -9873,8 +9873,8 @@ function Ao(e, t) {
 function C0(e, t, n, o, s, r) {
   const { slabs: i, levels: a } = t, c = { d: t.d, u: t.u, v: t.v }, f = i.length, u = [];
   let l = 0, h = 0, d = -1;
-  i.forEach((k, _) => k.forEach((N, F) => {
-    const R = Math.abs(tr(N.outer));
+  i.forEach((k, _) => k.forEach((P, F) => {
+    const R = Math.abs(tr(P.outer));
     R > d && (d = R, l = _, h = F);
   }));
   const p = i[l][h].outer, m = (k) => i[k].some((_) => ws(_.outer, p, s));
@@ -9883,28 +9883,28 @@ function C0(e, t, n, o, s, r) {
     b--;
   for (; g < f - 1 && m(g + 1); )
     g++;
-  const M = a[g + 1] - a[b], y = Kn(e, $("Base"), o, [p], c, a[b], M), x = k0(p);
-  u.push({ body: n, kind: "base", label: x.length ? $`${dn(p)}, ${ue(M)} mm, rounded corners R${x.map(ue).join("/")} mm in the sketch` : $`${dn(p)}, ${ue(M)} mm`, parameters: [], outcome: "rebuilt" });
-  const v = i.map((k, _) => k.map((N) => _ >= b && _ <= g && ws(N.outer, p, s))), A = [];
+  const x = a[g + 1] - a[b], y = Kn(e, $("Base"), o, [p], c, a[b], x), M = k0(p);
+  u.push({ body: n, kind: "base", label: M.length ? $`${dn(p)}, ${ue(x)} mm, rounded corners R${M.map(ue).join("/")} mm in the sketch` : $`${dn(p)}, ${ue(x)} mm`, parameters: [], outcome: "rebuilt" });
+  const v = i.map((k, _) => k.map((P) => _ >= b && _ <= g && ws(P.outer, p, s))), A = [];
   let S = 0;
-  i.forEach((k, _) => k.forEach((N, F) => {
+  i.forEach((k, _) => k.forEach((P, F) => {
     if (v[_][F])
       return;
     let R = _;
     v[_][F] = !0;
     for (let V = _ + 1; V < f; V++) {
-      const J = i[V].findIndex((ne, Q) => !v[V][Q] && ws(ne.outer, N.outer, s));
+      const J = i[V].findIndex((ne, Q) => !v[V][Q] && ws(ne.outer, P.outer, s));
       if (J < 0)
         break;
       v[V][J] = !0, R = V;
     }
     S++;
-    const B = a[R + 1] - a[_], X = cn(e, r(`boss${S}_height`), B), j = Kn(e, `${$("Boss")} ${S}`, o, [N.outer], c, a[_], X);
-    A.push({ id: j, outer: N.outer, slab: _ }), u.push({ body: n, kind: "boss", label: $`${dn(N.outer)}, ${ue(B)} mm high, from ${ue(a[_])} mm`, parameters: [X], outcome: "rebuilt" });
+    const B = a[R + 1] - a[_], X = cn(e, r(`boss${S}_height`), B), j = Kn(e, `${$("Boss")} ${S}`, o, [P.outer], c, a[_], X);
+    A.push({ id: j, outer: P.outer, slab: _ }), u.push({ body: n, kind: "boss", label: $`${dn(P.outer)}, ${ue(B)} mm high, from ${ue(a[_])} mm`, parameters: [X], outcome: "rebuilt" });
   }));
   const w = i.map((k) => k.map((_) => _.inner.map(() => !1))), T = [];
-  let E = 0, P = 0;
-  i.forEach((k, _) => k.forEach((N, F) => N.inner.forEach((R, B) => {
+  let E = 0, N = 0;
+  i.forEach((k, _) => k.forEach((P, F) => P.inner.forEach((R, B) => {
     if (w[_][F][B])
       return;
     w[_][F][B] = !0;
@@ -9927,7 +9927,7 @@ function C0(e, t, n, o, s, r) {
       throw new Error($`a hollow inside it (${dn(R)}) opens to no side`);
     const Q = a[_], be = a[j + 1];
     if (J && ne) {
-      P++, T.push({ id: Kn(e, `${$("Cut-out")} ${P}`, o, [R], c, Q - Je, be - Q + 2 * Je), loop: R, slabs: [_, j] }), u.push({ body: n, kind: "cut-out", label: $`${dn(R)}, through ${ue(be - Q)} mm`, parameters: [], outcome: "rebuilt" });
+      N++, T.push({ id: Kn(e, `${$("Cut-out")} ${N}`, o, [R], c, Q - Je, be - Q + 2 * Je), loop: R, slabs: [_, j] }), u.push({ body: n, kind: "cut-out", label: $`${dn(R)}, through ${ue(be - Q)} mm`, parameters: [], outcome: "rebuilt" });
       return;
     }
     E++;
@@ -9950,30 +9950,30 @@ function O0(e, t, n, o, s, r, i, a, c) {
   const l = [], h = [];
   let d = 0, p = 0;
   for (const m of f.values()) {
-    const b = m[0], g = i.lower(Ao(t, u), u, !0), M = e.topology(g), y = [];
+    const b = m[0], g = i.lower(Ao(t, u), u, !0), x = e.topology(g), y = [];
     for (const S of m) {
-      const w = M.edges.filter((T) => {
+      const w = x.edges.filter((T) => {
         if (!No(T))
           return !1;
-        const E = T.points[0], P = T.points[T.points.length - 1];
-        if (!Ct(yt(de(P, E)), S.dir, 1e-6))
+        const E = T.points[0], N = T.points[T.points.length - 1];
+        if (!Ct(yt(de(N, E)), S.dir, 1e-6))
           return !1;
         const C = (I) => De(Zt(I, S.corner, S.dir));
-        if (C(E) > c * 10 || C(P) > c * 10)
+        if (C(E) > c * 10 || C(N) > c * 10)
           return !1;
-        const D = ye(de(E, S.corner), S.dir), O = ye(de(P, S.corner), S.dir);
+        const D = ye(de(E, S.corner), S.dir), O = ye(de(N, S.corner), S.dir);
         return Math.min(Math.max(D, O), S.s1) - Math.max(Math.min(D, O), S.s0) > c;
       });
       if (!w.length)
         throw new Error($`the edge of a ${S.kind} was not found on the rebuilt part`);
       for (const T of w) {
-        const E = sr(M, T.index);
+        const E = sr(x, T.index);
         if (!E.reference)
           throw new Error($`an edge of a ${S.kind} has no stable name on the rebuilt part`);
-        y.some((P) => JSON.stringify(P) === JSON.stringify(E.reference)) || y.push(E.reference);
+        y.some((N) => JSON.stringify(N) === JSON.stringify(E.reference)) || y.push(E.reference);
       }
     }
-    const x = b.kind === "fillet" ? ++d : ++p, v = cn(t, a(b.kind === "fillet" ? `fillet${x}_r` : `chamfer${x}_d`), b.size), A = ge();
+    const M = b.kind === "fillet" ? ++d : ++p, v = cn(t, a(b.kind === "fillet" ? `fillet${M}_r` : `chamfer${M}_d`), b.size), A = ge();
     t.nodes[A] = { id: A, name: b.kind === "fillet" ? $`Fillet R${ue(b.size)}` : $`Chamfer ${ue(b.size)} mm`, color: r, transform: Ze(), kind: "exact-feature", featureVersion: 1, source: u, operation: b.kind, size: v, edges: { references: y } }, u = A, l.push(A), h.push({ body: s, kind: b.kind, label: b.kind === "fillet" ? $`R${ue(b.size)} mm on ${y.length} edges` : $`${ue(b.size)} mm on ${y.length} edges`, parameters: [v], outcome: "rebuilt" });
   }
   return { root: u, ids: l, features: h };
@@ -9989,21 +9989,21 @@ function xf(e, t, n, o, s = {}) {
     throw Vi(b);
   }
   const i = n.replace(/\.(step|stp)$/i, "") || "STEP body", a = r.bodies.length, c = new Set(s.usedParameters ?? []), f = { format: "brickwright-cad", version: Ai, units: "mm", id: ge(), title: i, nodes: {}, roots: [], sketches: {} }, u = {}, l = [], h = [], d = [], p = [], m = /* @__PURE__ */ new Set();
-  return r.bodies.forEach(({ solid: b, name: g, color: M }, y) => {
+  return r.bodies.forEach(({ solid: b, name: g, color: x }, y) => {
     s.progress?.({ phase: "body", done: y, total: a });
-    let x = xc(g) || (a > 1 ? `${i} ${y + 1}` : i);
-    for (let w = 2; m.has(x); w++)
-      x = `${xc(g) || i} (${w})`;
-    m.add(x);
-    const v = a > 1 ? `b${y + 1}_` : "", A = x0(M) ?? w0;
+    let M = xc(g) || (a > 1 ? `${i} ${y + 1}` : i);
+    for (let w = 2; m.has(M); w++)
+      M = `${xc(g) || i} (${w})`;
+    m.add(M);
+    const v = a > 1 ? `b${y + 1}_` : "", A = x0(x) ?? w0;
     let S;
     try {
-      S = _0(e, b, x, A, o, c, v);
+      S = _0(e, b, M, A, o, c, v);
     } catch (w) {
-      if (Ce(w))
+      if (Oe(w))
         throw w;
-      const T = $`recognising its features failed in the kernel: ${w instanceof Error ? w.message : String(w)}`, E = ge(), P = e.topology(b).faces.length;
-      S = { root: E, nodes: { [E]: { id: E, name: x, color: A, transform: Ze(), kind: "exact-body", bodyVersion: 1, ...Ft(e, b, x) } }, sketches: {}, parameters: {}, bindings: [], features: [{ body: x, kind: "imported", label: $("the whole body, as imported"), parameters: [], outcome: "imported", reason: T }], body: { name: x, outcome: "imported", faces: P, leftover: P, reason: T }, exactFeatures: [] };
+      const T = $`recognising its features failed in the kernel: ${w instanceof Error ? w.message : String(w)}`, E = ge(), N = e.topology(b).faces.length;
+      S = { root: E, nodes: { [E]: { id: E, name: M, color: A, transform: Ze(), kind: "exact-body", bodyVersion: 1, ...Ft(e, b, M) } }, sketches: {}, parameters: {}, bindings: [], features: [{ body: M, kind: "imported", label: $("the whole body, as imported"), parameters: [], outcome: "imported", reason: T }], body: { name: M, outcome: "imported", faces: N, leftover: N, reason: T }, exactFeatures: [] };
     }
     Object.assign(f.nodes, S.nodes), Object.assign(f.sketches, S.sketches), Object.assign(u, S.parameters), l.push(...S.bindings), f.roots.push(S.root), h.push(...S.features), d.push(S.body), p.push(...S.exactFeatures);
   }), s.progress?.({ phase: "body", done: a, total: a }), Object.keys(u).length && (f.parametric = { version: 1, parameters: u, bindings: l }), { fragment: f, report: Mf(n, h, d), features: h, bodies: d, exactFeatures: p };
@@ -10040,13 +10040,13 @@ function yi(e, t, n) {
   const s = n.replace(/\.(step|stp)$/i, "") || "STEP body", r = o.bodies.map(({ solid: a, name: c, color: f }, u) => {
     var b, g;
     const l = e.topology(a), h = e.bbox(a), d = e.massProperties(a), p = {}, m = {};
-    for (const M of l.faces) {
-      const y = p[b = M.surface] ?? (p[b] = { count: 0, areaMm2: 0 });
-      y.count++, y.areaMm2 += M.area;
+    for (const x of l.faces) {
+      const y = p[b = x.surface] ?? (p[b] = { count: 0, areaMm2: 0 });
+      y.count++, y.areaMm2 += x.area;
     }
-    for (const M of l.edges) {
-      const y = m[g = M.curve] ?? (m[g] = { count: 0, lengthMm: 0 });
-      y.count++, y.lengthMm += M.length;
+    for (const x of l.edges) {
+      const y = m[g = x.curve] ?? (m[g] = { count: 0, lengthMm: 0 });
+      y.count++, y.lengthMm += x.length;
     }
     return {
       name: R0(c) || (o.bodies.length > 1 ? `${s} ${u + 1}` : s),
@@ -10057,14 +10057,14 @@ function yi(e, t, n) {
       areaMm2: e.area(a),
       bounds: { min: [...h.min], max: [...h.max] },
       centroid: [...d.centroid],
-      principalMoments: [...d.principalMoments].sort((M, y) => M - y),
-      faces: { total: l.faces.length, bySurface: p, smallestMm2: l.faces.length ? Math.min(...l.faces.map((M) => M.area)) : 0 },
+      principalMoments: [...d.principalMoments].sort((x, y) => x - y),
+      faces: { total: l.faces.length, bySurface: p, smallestMm2: l.faces.length ? Math.min(...l.faces.map((x) => x.area)) : 0 },
       edges: {
         total: l.edges.length,
         byCurve: m,
-        closed: l.edges.filter((M) => M.closed).length,
-        free: l.edges.filter((M) => M.faces.length !== 2).length,
-        shortestMm: l.edges.length ? Math.min(...l.edges.map((M) => M.length)) : 0
+        closed: l.edges.filter((x) => x.closed).length,
+        free: l.edges.filter((x) => x.faces.length !== 2).length,
+        shortestMm: l.edges.length ? Math.min(...l.edges.map((x) => x.length)) : 0
       }
     };
   }), i = new TextDecoder("latin1").decode(t.subarray(0, 64 * 1024));
@@ -10088,14 +10088,14 @@ function vf(e, t, n = {}) {
     c.length > _c && _t($`The cage has ${c.length} pieces between its creases; at most ${_c} are built.`, "unsupported");
     const f = [];
     let u = 0;
-    const l = [0, 1, 2].map((y) => Math.max(...t.points.flat().map((x) => x[y])) - Math.min(...t.points.flat().map((x) => x[y]))), h = Math.max(1, ...l);
-    for (const [y, x] of c.entries()) {
-      const v = e.sheet.nurbs({ degrees: [3, 3], knots: [x.knots[0], x.knots[1]], points: x.points });
+    const l = [0, 1, 2].map((y) => Math.max(...t.points.flat().map((M) => M[y])) - Math.min(...t.points.flat().map((M) => M[y]))), h = Math.max(1, ...l);
+    for (const [y, M] of c.entries()) {
+      const v = e.sheet.nurbs({ degrees: [3, 3], knots: [M.knots[0], M.knots[1]], points: M.points });
       no(e, `${o} ${y + 1}`, v);
-      const A = e.sheet.nurbsOf(v, 0), S = x.knots[0], w = x.knots[1];
+      const A = e.sheet.nurbsOf(v, 0), S = M.knots[0], w = M.knots[1];
       for (const T of [0, 0.25, 0.5, 0.75, 1])
         for (const E of [0, 0.3, 0.6, 1]) {
-          const P = S[0] + (S[S.length - 1] - S[0]) * T, C = w[0] + (w[w.length - 1] - w[0]) * E, D = sa(x, P, C), O = sa({ knots: [A.knots[0], A.knots[1]], points: A.points }, A.knots[0][0] + (A.knots[0][A.knots[0].length - 1] - A.knots[0][0]) * T, A.knots[1][0] + (A.knots[1][A.knots[1].length - 1] - A.knots[1][0]) * E);
+          const N = S[0] + (S[S.length - 1] - S[0]) * T, C = w[0] + (w[w.length - 1] - w[0]) * E, D = sa(M, N, C), O = sa({ knots: [A.knots[0], A.knots[1]], points: A.points }, A.knots[0][0] + (A.knots[0][A.knots[0].length - 1] - A.knots[0][0]) * T, A.knots[1][0] + (A.knots[1][A.knots[1].length - 1] - A.knots[1][0]) * E);
           u = Math.max(u, Math.hypot(D[0] - O[0], D[1] - O[1], D[2] - O[2]));
         }
       f.push(v);
@@ -10106,7 +10106,7 @@ function vf(e, t, n = {}) {
     if (t.closed) {
       if (p.kind !== "sheet")
         return _t($`${o}: the tube closed without its ends. It was not used.`);
-      const y = p.sheet, x = e.sheet.topology(y), v = Xl(x);
+      const y = p.sheet, M = e.sheet.topology(y), v = Xl(M);
       v.length !== 2 && _t($`${o}: the surface has ${v.length} open loops where a tube has two (its ends). The cage may cross itself.`);
       const A = v.map((S) => e.sheet.fill([{ body: y, edgeIndices: S }], { tangent: !1 }));
       if (A.forEach((S, w) => {
@@ -10124,29 +10124,29 @@ function vf(e, t, n = {}) {
         return _t($`${o}: the sheet closed on itself. It was not used.`);
       const y = n.thickness ?? 2;
       Math.abs(y) >= 0.2 && Math.abs(y) <= 100 || _t($("Thicken the sheet by 0.2 to 100 mm."), "invalid-input");
-      const x = p.sheet, v = e.sheet.area(x), A = e.sheet.topology(x).edges.reduce((C, D) => C + (D.faces.length === 1 ? D.length : 0), 0);
+      const M = p.sheet, v = e.sheet.area(M), A = e.sheet.topology(M).edges.reduce((C, D) => C + (D.faces.length === 1 ? D.length : 0), 0);
       let S = !1;
       try {
-        m = e.sheet.thicken(x, y);
+        m = e.sheet.thicken(M, y);
       } catch (C) {
         if (!(C instanceof L))
           throw C;
         m = z0(e, t, y, o, d), S = !0;
       }
-      const w = e.volume(m), T = (e.area(m) - A * Math.abs(y)) / 2, E = T * Math.abs(y), P = S ? 0.08 : 0.02;
-      w >= 0.5 * v * Math.abs(y) && w <= 1.5 * v * Math.abs(y) && Math.abs(w - E) <= P * E || _t($`${o}: a sheet of ${v.toPrecision(6)} mm² thickened by ${Math.abs(y)} mm has ${w.toPrecision(6)} mm³; its surface says ${E.toPrecision(6)} mm³. It was not used.`), r.push(S ? $`Sheet of ${v.toFixed(1)} mm² with creases: the kernel cannot offset it, so the cage was moved by ${Math.abs(y)} mm and the two layers closed by walls (the thickness is close to, not exactly, ${Math.abs(y)} mm): ${w.toFixed(1)} mm³, ${(100 * Math.abs(w - E) / E).toFixed(2)} % from area × thickness.` : $`Sheet of ${v.toFixed(1)} mm² thickened by ${Math.abs(y)} mm (an exact offset): ${w.toFixed(1)} mm³, ${(100 * Math.abs(w - E) / E).toFixed(2)} % from area × thickness.`);
+      const w = e.volume(m), T = (e.area(m) - A * Math.abs(y)) / 2, E = T * Math.abs(y), N = S ? 0.08 : 0.02;
+      w >= 0.5 * v * Math.abs(y) && w <= 1.5 * v * Math.abs(y) && Math.abs(w - E) <= N * E || _t($`${o}: a sheet of ${v.toPrecision(6)} mm² thickened by ${Math.abs(y)} mm has ${w.toPrecision(6)} mm³; its surface says ${E.toPrecision(6)} mm³. It was not used.`), r.push(S ? $`Sheet of ${v.toFixed(1)} mm² with creases: the kernel cannot offset it, so the cage was moved by ${Math.abs(y)} mm and the two layers closed by walls (the thickness is close to, not exactly, ${Math.abs(y)} mm): ${w.toFixed(1)} mm³, ${(100 * Math.abs(w - E) / E).toFixed(2)} % from area × thickness.` : $`Sheet of ${v.toFixed(1)} mm² thickened by ${Math.abs(y)} mm (an exact offset): ${w.toFixed(1)} mm³, ${(100 * Math.abs(w - E) / E).toFixed(2)} % from area × thickness.`);
     }
     (!e.isValid(m) || e.solidCount(m) !== 1) && _t($`${o}: the result is not one valid closed solid. It was not used.`);
     const b = e.volume(m);
     if (ym(e, o, m, b), r.push($`One valid solid of ${b.toFixed(1)} mm³, the volume its own fine mesh encloses.`), t.closed) {
-      const y = hu(t, 32), x = Math.abs(b - y) / b, v = [0, i - 1].map((w) => {
+      const y = hu(t, 32), M = Math.abs(b - y) / b, v = [0, i - 1].map((w) => {
         const T = t.points[w].map((E) => E[2]);
         return Math.max(...T) - Math.min(...T);
       }), S = 0.01 + Math.max(...v) / Math.max(1e-6, l[2]) * 0.5;
-      x <= S || _t($`${o}: the exact solid has ${b.toFixed(1)} mm³, the preview ${y.toFixed(1)} mm³ (${(x * 100).toFixed(1)} % apart). It was not used.`), r.push($`The preview with flat ends encloses ${y.toFixed(1)} mm³: ${(x * 100).toFixed(2)} % from the exact volume.`);
+      M <= S || _t($`${o}: the exact solid has ${b.toFixed(1)} mm³, the preview ${y.toFixed(1)} mm³ (${(M * 100).toFixed(1)} % apart). It was not used.`), r.push($`The preview with flat ends encloses ${y.toFixed(1)} mm³: ${(M * 100).toFixed(2)} % from the exact volume.`);
     }
-    const g = performance.now(), M = L0(e, m, o);
-    return ns(e, M, o).dispose(), r.push($`Written as STEP (${Math.round(M.brep.text.length / 1024)} KB) and read back with the same volume, area and box; its display mesh is closed.`), { body: M, kind: t.closed ? "tube" : "sheet", pieces: c.length, checks: r, timing: { buildMs: g - s, checkMs: performance.now() - g } };
+    const g = performance.now(), x = L0(e, m, o);
+    return ns(e, x, o).dispose(), r.push($`Written as STEP (${Math.round(x.brep.text.length / 1024)} KB) and read back with the same volume, area and box; its display mesh is closed.`), { body: x, kind: t.closed ? "tube" : "sheet", pieces: c.length, checks: r, timing: { buildMs: g - s, checkMs: performance.now() - g } };
   });
 }
 function z0(e, t, n, o, s) {
@@ -10249,8 +10249,8 @@ function Af(e, t, n = e.maxMemoryBytes) {
       return e.scope(() => {
         const { doc: l, targets: h, solids: d } = i(u, f);
         return { kernel: o, bodies: d.map((p, m) => {
-          const b = Wp(e, p), g = e.massProperties(p), M = e.volume(p);
-          return Sn(l, [h[m]]).some((y) => y.kind === "exact-feature") && Zp(e, l.nodes[h[m]].name, p, M), { id: h[m], name: l.nodes[h[m]].name, volume: M, area: e.area(p), bounds: { min: [...b.min], max: [...b.max] }, centroid: [...g.centroid], solids: e.solidCount(p) };
+          const b = Wp(e, p), g = e.massProperties(p), x = e.volume(p);
+          return Sn(l, [h[m]]).some((y) => y.kind === "exact-feature") && Zp(e, l.nodes[h[m]].name, p, x), { id: h[m], name: l.nodes[h[m]].name, volume: x, area: e.area(p), bounds: { min: [...b.min], max: [...b.max] }, centroid: [...g.centroid], solids: e.solidCount(p) };
         }) };
       });
     },
@@ -10268,9 +10268,9 @@ function Af(e, t, n = e.maxMemoryBytes) {
         if (m.edges.length > Rs)
           throw new L("unsupported", $`${u.nodes[h].name} has ${m.edges.length} edges, more than ${Rs} can be listed. Fillet every edge or a face instead.`);
         const b = fs(m);
-        return { id: h, name: u.nodes[h].name, edges: Cc(m, d).map((g, M) => {
-          const y = m.edges[g], x = b[g];
-          return { number: M + 1, curve: y.curve, length: y.length, points: y.points.map((v) => [...v]), ...x.reference ? { reference: x.reference } : { unreferable: x.reason } };
+        return { id: h, name: u.nodes[h].name, edges: Cc(m, d).map((g, x) => {
+          const y = m.edges[g], M = b[g];
+          return { number: x + 1, curve: y.curve, length: y.length, points: y.points.map((v) => [...v]), ...M.reference ? { reference: M.reference } : { unreferable: M.reason } };
         }) };
       })) };
     },
@@ -10294,8 +10294,8 @@ function Af(e, t, n = e.maxMemoryBytes) {
                 throw S;
               return !1;
             }
-          }, M = b.map(g), y = M.lastIndexOf(!0), x = y >= 0 && y < b.length - 1 ? l.nodes[b[y + 1]] : void 0, v = m instanceof Error ? m.message : String(m);
-          throw new L("invalid-input", x ? $`${l.nodes[d].name} cannot be laid flat since ${x.name}: it changes the sheet in a way that has no flat form. Cut sheet metal with a cut-out (sheetmetal cut), straight through the sheet. (${v})` : $`${l.nodes[d].name} cannot be laid flat: it is not a sheet of one thickness with round bends. (${v})`);
+          }, x = b.map(g), y = x.lastIndexOf(!0), M = y >= 0 && y < b.length - 1 ? l.nodes[b[y + 1]] : void 0, v = m instanceof Error ? m.message : String(m);
+          throw new L("invalid-input", M ? $`${l.nodes[d].name} cannot be laid flat since ${M.name}: it changes the sheet in a way that has no flat form. Cut sheet metal with a cut-out (sheetmetal cut), straight through the sheet. (${v})` : $`${l.nodes[d].name} cannot be laid flat: it is not a sheet of one thickness with round bends. (${v})`);
         }
       })) };
     },
@@ -10310,7 +10310,7 @@ function Af(e, t, n = e.maxMemoryBytes) {
           return { id: l };
         try {
           const p = wo(), m = tn(e, u, h.source, { named: !0, limits: f.limits, breps: s, notes: p }), b = d.group ? mu(e.topology(m), d.group, u) : Ki(e, u, h, m, d.references, p), g = fs(e.topology(m));
-          return { id: l, references: b.map((M) => g[M].reference) };
+          return { id: l, references: b.map((x) => g[x].reference) };
         } catch (p) {
           if (Tn(p))
             throw p;
@@ -10349,37 +10349,37 @@ function Af(e, t, n = e.maxMemoryBytes) {
           throw new L("invalid-input", $`Unknown object id: ${m}`);
       s.warm(Sn(l, h));
       const d = { triangles: Ef }, p = (m, b, g) => {
-        const M = e.bbox(m), y = Yi({ min: [...M.min], max: [...M.max] });
-        let x = Rn(e, m, { tolerance: y, angleDeg: 15, faces: !0 });
-        if (x?.bands && x.planarFallbacks && (x = Rn(e, m, { tolerance: y, angleDeg: 15, bands: !1, faces: !0 })), !x?.faceOf || x.indices.length / 3 > g.triangles)
+        const x = e.bbox(m), y = Yi({ min: [...x.min], max: [...x.max] });
+        let M = Rn(e, m, { tolerance: y, angleDeg: 15, faces: !0 });
+        if (M?.bands && M.planarFallbacks && (M = Rn(e, m, { tolerance: y, angleDeg: 15, bands: !1, faces: !0 })), !M?.faceOf || M.indices.length / 3 > g.triangles)
           return {};
-        g.triangles -= x.indices.length / 3;
+        g.triangles -= M.indices.length / 3;
         const v = new Map(b.map((w, T) => [w.name, T])), S = e.topology(m).faces.map((w) => w.name ? v.get(w.name) ?? -1 : -1);
-        return { mesh: { positions: Float32Array.from(x.positions), indices: Uint32Array.from(x.indices), face: Int32Array.from(x.faceOf, (w) => S[w] ?? -1) } };
+        return { mesh: { positions: Float32Array.from(M.positions), indices: Uint32Array.from(M.indices), face: Int32Array.from(M.faceOf, (w) => S[w] ?? -1) } };
       };
       return { kernel: o, bodies: h.map((m) => e.scope(() => {
-        const b = wo(), g = tn(e, l, m, { named: !0, limits: f.limits, breps: s, notes: b }), M = /* @__PURE__ */ new Map(), y = e.topology(g), x = Hl(b);
+        const b = wo(), g = tn(e, l, m, { named: !0, limits: f.limits, breps: s, notes: b }), x = /* @__PURE__ */ new Map(), y = e.topology(g), M = Hl(b);
         let v = 0;
         for (const w of j0(y, b)) {
           if (!w.name || !qn(w.name)) {
             v++;
             continue;
           }
-          const T = M.get(w.name), E = x(w.name), P = { name: w.name, ...E ? { old: E } : {}, surface: w.surface, area: w.area, point: [...w.point], normal: [...w.normal], ...w.radius !== void 0 ? { radius: w.radius } : {}, ...w.axis ? { axis: { origin: [...w.axis.origin], direction: [...w.axis.direction] } } : {} };
-          T ? M.set(w.name, { ...P.area > T.area ? P : T, area: T.area + P.area }) : M.set(w.name, P);
+          const T = x.get(w.name), E = M(w.name), N = { name: w.name, ...E ? { old: E } : {}, surface: w.surface, area: w.area, point: [...w.point], normal: [...w.normal], ...w.radius !== void 0 ? { radius: w.radius } : {}, ...w.axis ? { axis: { origin: [...w.axis.origin], direction: [...w.axis.direction] } } : {} };
+          T ? x.set(w.name, { ...N.area > T.area ? N : T, area: T.area + N.area }) : x.set(w.name, N);
         }
-        const A = [...M.values()];
+        const A = [...x.values()];
         let S;
         if (y.edges.length <= Rs) {
-          const w = fs(y), T = fs({ faces: y.faces.map((E) => ({ name: E.name && (x(E.name)?.name ?? E.name) })), edges: y.edges }, !0);
-          S = Cc(y, b).flatMap((E, P) => {
+          const w = fs(y), T = fs({ faces: y.faces.map((E) => ({ name: E.name && (M(E.name)?.name ?? E.name) })), edges: y.edges }, !0);
+          S = Cc(y, b).flatMap((E, N) => {
             const C = y.edges[E], D = w[E].reference;
             if (!D)
               return [];
-            const O = T[E].reference, I = C.faces.map((N) => x(y.faces[N].name)), k = O && I.some(Boolean) ? { name: ia(O), sure: I.every((N) => !N || N.sure) } : void 0, _ = { name: ia(D), ...k ? { old: k } : {}, number: P + 1, length: C.length };
+            const O = T[E].reference, I = C.faces.map((P) => M(y.faces[P].name)), k = O && I.some(Boolean) ? { name: ia(O), sure: I.every((P) => !P || P.sure) } : void 0, _ = { name: ia(D), ...k ? { old: k } : {}, number: N + 1, length: C.length };
             if (C.curve === "line" && C.points.length >= 2) {
-              const N = C.points[0], F = C.points[C.points.length - 1], R = [F[0] - N[0], F[1] - N[1], F[2] - N[2]], B = Math.hypot(R[0], R[1], R[2]);
-              return B > 1e-12 ? [{ ..._, curve: "line", point: [N[0], N[1], N[2]], direction: [R[0] / B, R[1] / B, R[2] / B] }] : [];
+              const P = C.points[0], F = C.points[C.points.length - 1], R = [F[0] - P[0], F[1] - P[1], F[2] - P[2]], B = Math.hypot(R[0], R[1], R[2]);
+              return B > 1e-12 ? [{ ..._, curve: "line", point: [P[0], P[1], P[2]], direction: [R[0] / B, R[1] / B, R[2] / B] }] : [];
             }
             return C.curve === "circle" && C.center && C.axis && C.radius !== void 0 ? [{ ..._, curve: "circle", point: [...C.center], direction: [...C.axis], radius: C.radius }] : [];
           });
@@ -10426,8 +10426,8 @@ function Af(e, t, n = e.maxMemoryBytes) {
       const h = e.scope(() => {
         const p = jo(e, Number.MAX_SAFE_INTEGER);
         return xf(e, a, c, { lower: (m, b, g) => {
-          const M = Bn(m);
-          return p.warm(Sn(M, [b])), tn(e, M, b, { named: g, limits: u.limits, breps: p });
+          const x = Bn(m);
+          return p.warm(Sn(x, [b])), tn(e, x, b, { named: g, limits: u.limits, breps: p });
         } }, { usedParameters: f, progress: u.progress });
       });
       let d = h.fragment;
@@ -10447,33 +10447,33 @@ function Af(e, t, n = e.maxMemoryBytes) {
     },
     stepEvidence(a, c = {}) {
       if ("bytes" in a) {
-        const M = c.limits?.maxStepImportBytes;
-        if (M !== void 0 && a.bytes.byteLength > M)
-          throw new L("unsupported", $`${a.file} is ${(a.bytes.byteLength / 1048576).toFixed(1)} MiB; this device reads STEP files of up to ${Math.round(M / 1048576)} MiB.`);
+        const x = c.limits?.maxStepImportBytes;
+        if (x !== void 0 && a.bytes.byteLength > x)
+          throw new L("unsupported", $`${a.file} is ${(a.bytes.byteLength / 1048576).toFixed(1)} MiB; this device reads STEP files of up to ${Math.round(x / 1048576)} MiB.`);
         return { kernel: o, evidence: e.scope(() => yi(e, a.bytes, a.file)) };
       }
-      const f = this.measure(a.doc, a.ids, c), u = f.bodies.map((M) => {
-        const y = this.exportStep(a.doc, [M.id], c).step, x = new TextEncoder().encode(y);
-        return { id: M.id, bytes: x, evidence: e.scope(() => yi(e, x, M.name + ".step")) };
+      const f = this.measure(a.doc, a.ids, c), u = f.bodies.map((x) => {
+        const y = this.exportStep(a.doc, [x.id], c).step, M = new TextEncoder().encode(y);
+        return { id: x.id, bytes: M, evidence: e.scope(() => yi(e, M, x.name + ".step")) };
       });
-      for (const M of u)
-        if (M.evidence.bodies.length !== 1)
-          throw new L("kernel-failure", $`The STEP file read back with ${M.evidence.bodies.length} bodies instead of ${1}.`);
-      const l = (a.doc.title.replace(/[\\/:*?"<>|\u0000-\u001f\u007f]/g, "-").trim().slice(0, 230) || "design") + ".step", h = new Uint8Array(u.reduce((M, y) => M + y.bytes.byteLength, 0));
+      for (const x of u)
+        if (x.evidence.bodies.length !== 1)
+          throw new L("kernel-failure", $`The STEP file read back with ${x.evidence.bodies.length} bodies instead of ${1}.`);
+      const l = (a.doc.title.replace(/[\\/:*?"<>|\u0000-\u001f\u007f]/g, "-").trim().slice(0, 230) || "design") + ".step", h = new Uint8Array(u.reduce((x, y) => x + y.bytes.byteLength, 0));
       let d = 0;
-      for (const M of u)
-        h.set(M.bytes, d), d += M.bytes.byteLength;
-      const p = u.map((M) => M.evidence.bodies[0]), m = {
+      for (const x of u)
+        h.set(x.bytes, d), d += x.bytes.byteLength;
+      const p = u.map((x) => x.evidence.bodies[0]), m = {
         ...u[0].evidence,
         file: { name: l, bytes: h.byteLength, sha256: Ti(h), header: u[0].evidence.file.header },
         bodies: p,
-        notes: u.flatMap((M) => M.evidence.notes),
-        totals: { volumeMm3: p.reduce((M, y) => M + y.volumeMm3, 0), areaMm2: p.reduce((M, y) => M + y.areaMm2, 0), faces: p.reduce((M, y) => M + y.faces.total, 0), edges: p.reduce((M, y) => M + y.edges.total, 0) }
-      }, b = (M, y) => Math.abs(M - y) / Math.max(Math.abs(M), 1e-12), g = f.bodies.map((M, y) => {
-        const x = p[y], v = b(M.volume, x.volumeMm3), A = b(M.area, x.areaMm2);
-        return { id: M.id, name: M.name, volumeMm3: M.volume, readVolumeMm3: x.volumeMm3, areaMm2: M.area, readAreaMm2: x.areaMm2, volumeDeviation: v, areaDeviation: A, pass: x.valid && v <= gr && A <= gr };
+        notes: u.flatMap((x) => x.evidence.notes),
+        totals: { volumeMm3: p.reduce((x, y) => x + y.volumeMm3, 0), areaMm2: p.reduce((x, y) => x + y.areaMm2, 0), faces: p.reduce((x, y) => x + y.faces.total, 0), edges: p.reduce((x, y) => x + y.edges.total, 0) }
+      }, b = (x, y) => Math.abs(x - y) / Math.max(Math.abs(x), 1e-12), g = f.bodies.map((x, y) => {
+        const M = p[y], v = b(x.volume, M.volumeMm3), A = b(x.area, M.areaMm2);
+        return { id: x.id, name: x.name, volumeMm3: x.volume, readVolumeMm3: M.volumeMm3, areaMm2: x.area, readAreaMm2: M.areaMm2, volumeDeviation: v, areaDeviation: A, pass: M.valid && v <= gr && A <= gr };
       });
-      return { kernel: o, evidence: { ...m, roundTrip: { tolerance: gr, bodies: g, pass: g.every((M) => M.pass) } } };
+      return { kernel: o, evidence: { ...m, roundTrip: { tolerance: gr, bodies: g, pass: g.every((x) => x.pass) } } };
     },
     exportStep(a, c, f) {
       const u = r(a, c);
@@ -10486,18 +10486,18 @@ function Af(e, t, n = e.maxMemoryBytes) {
           }
         })(), p = G0(l, h);
         if (d.length > 1 && !p) {
-          const g = d.reduce((y, x) => y + e.solidCount(x), 0), M = ji(e).union(d[0], ...d.slice(1));
-          if (e.solidCount(M) !== g) {
+          const g = d.reduce((y, M) => y + e.solidCount(M), 0), x = ji(e).union(d[0], ...d.slice(1));
+          if (e.solidCount(x) !== g) {
             for (let y = 0; y < d.length; y++)
-              for (let x = y + 1; x < d.length; x++)
-                if (e.solidCount(e.union(d[y], d[x])) < e.solidCount(d[y]) + e.solidCount(d[x]))
-                  throw new L("unsupported", $`${l.nodes[h[y]].name} and ${l.nodes[h[x]].name} touch or overlap, so one STEP file would merge them. Export them separately or combine them first.`);
+              for (let M = y + 1; M < d.length; M++)
+                if (e.solidCount(e.union(d[y], d[M])) < e.solidCount(d[y]) + e.solidCount(d[M]))
+                  throw new L("unsupported", $`${l.nodes[h[y]].name} and ${l.nodes[h[M]].name} touch or overlap, so one STEP file would merge them. Export them separately or combine them first.`);
             throw new L("unsupported", $("Selected bodies touch or overlap, so one STEP file would merge them. Export them separately or combine them first."));
           }
         }
-        const m = e.exportStep(h.map((g, M) => {
-          const y = { name: l.nodes[g].name, color: B0(l.nodes[g].color) }, x = p?.get(g);
-          return p ? x ? { ...y, solid: d[h.indexOf(x.source)], placement: x.placement } : { ...y, solid: d[M], placement: U0 } : { ...y, solid: d[M] };
+        const m = e.exportStep(h.map((g, x) => {
+          const y = { name: l.nodes[g].name, color: B0(l.nodes[g].color) }, M = p?.get(g);
+          return p ? M ? { ...y, solid: d[h.indexOf(M.source)], placement: M.placement } : { ...y, solid: d[x], placement: U0 } : { ...y, solid: d[x] };
         }), h.length > 1 && V0(l.title) ? { product: l.title } : {}), b = new TextEncoder().encode(m).byteLength;
         if (b > $f)
           throw new L("unsupported", $("The STEP file exceeds 64 MiB."));
@@ -10509,7 +10509,7 @@ function Af(e, t, n = e.maxMemoryBytes) {
 let $s;
 function If(e = {}) {
   const { mesh: t, ...n } = e;
-  return $s ?? ($s = Promise.all([Rd(n), t ?? import("../dist-CQJ0Qb8E.js").then((o) => o.createGeometryKernel())]).then(([o, s]) => Af(o, s), (o) => {
+  return $s ?? ($s = Promise.all([Rd(n), t ?? import("../dist-WRom5HDo.js").then((o) => o.createGeometryKernel())]).then(([o, s]) => Af(o, s), (o) => {
     throw $s = void 0, o;
   })), $s;
 }

@@ -1447,7 +1447,7 @@ const rr = class rr {
   }
 };
 VT(rr, "XY"), a(rr, "zero", new rr(0, 0)), a(rr, "axisX", new rr(1, 0)), a(rr, "axisY", new rr(0, 1));
-let P = rr;
+let R = rr;
 var HT = Object.defineProperty, $T = (i, t) => HT(i, "name", { value: t, configurable: !0 });
 const yu = class yu {
   constructor(t) {
@@ -1806,7 +1806,7 @@ const U_ = class U_ extends Ie {
       return [...e];
     const s = Math.sin(r), n = Math.cos(r), o = [];
     for (const l of e)
-      o.push(new P(l.x * n - l.y * s, l.x * s + l.y * n));
+      o.push(new R(l.x * n - l.y * s, l.x * s + l.y * n));
     return o;
   }
   applyTransformToPoint(e, r) {
@@ -2161,7 +2161,7 @@ const $a = class $a extends ae {
     a(this, "elevation", 0);
     a(this, "frontClipPlane", 0);
     a(this, "frozenLayers", []);
-    a(this, "gridSpacing", new P(0, 0));
+    a(this, "gridSpacing", new R(0, 0));
     a(this, "height", 0);
     a(this, "lensLength", 0);
     a(this, "majorGridLineFrequency", 0);
@@ -2169,8 +2169,8 @@ const $a = class $a extends ae {
     a(this, "scale", null);
     a(this, "shadePlotMode", 0);
     a(this, "snapAngle", 0);
-    a(this, "snapBase", new P(0, 0));
-    a(this, "snapSpacing", new P(0, 0));
+    a(this, "snapBase", new R(0, 0));
+    a(this, "snapSpacing", new R(0, 0));
     a(this, "status", 0);
     a(this, "styleSheetName", "");
     a(this, "twistAngle", 0);
@@ -2180,7 +2180,7 @@ const $a = class $a extends ae {
     a(this, "ucsXAxis", new u(1, 0, 0));
     a(this, "ucsYAxis", new u(0, 1, 0));
     a(this, "useDefaultLighting", !1);
-    a(this, "viewCenter", new P(0, 0));
+    a(this, "viewCenter", new R(0, 0));
     a(this, "viewDirection", new u(0, 0, 1));
     a(this, "viewHeight", 0);
     a(this, "viewTarget", new u(0, 0, 0));
@@ -2470,10 +2470,10 @@ const Z_ = class Z_ {
     this.left = t, this.bottom = e, this.right = r, this.top = s;
   }
   get bottomLeftCorner() {
-    return new P(this.left, this.bottom);
+    return new R(this.left, this.bottom);
   }
   get topCorner() {
-    return new P(this.right, this.top);
+    return new R(this.right, this.top);
   }
 };
 mD(Z_, "PaperMargin");
@@ -2495,7 +2495,7 @@ const K_ = class K_ extends pe {
     a(this, "flags", $n.DrawViewportsFirst | $n.PrintLineweights | $n.PlotPlotStyles | $n.UseStandardScale);
     a(this, "pageName", "none_device");
     a(this, "paperHeight", 0);
-    a(this, "paperImageOrigin", new P(0, 0));
+    a(this, "paperImageOrigin", new R(0, 0));
     a(this, "paperImageOriginX", 0);
     a(this, "paperImageOriginY", 0);
     a(this, "paperRotation", en.NoRotation);
@@ -2573,9 +2573,9 @@ const Gn = class Gn extends xi {
     a(this, "insertionBasePoint", new u(0, 0, 0));
     a(this, "layoutFlags", Uf.PaperSpaceLinetypeScaling);
     a(this, "maxExtents", new u(231.3, 175.5, 0));
-    a(this, "maxLimits", new P(277, 202.5));
+    a(this, "maxLimits", new R(277, 202.5));
     a(this, "minExtents", new u(25.7, 19.5, 0));
-    a(this, "minLimits", new P(-20, -7.5));
+    a(this, "minLimits", new R(-20, -7.5));
     a(this, "origin", new u(0, 0, 0));
     a(this, "tabOrder", 0);
     a(this, "ucs", null);
@@ -3071,7 +3071,7 @@ const ml = class ml extends it {
   }
   static getCenter(e, r, s) {
     const n = 4 * Math.atan(Math.abs(s)), o = r.x - e.x, l = r.y - e.y, d = Math.sqrt(o * o + l * l) / 2 / Math.sin(n / 2), h = (Math.PI - n) / 2, m = Math.atan2(l, o) + Math.sign(s) * h;
-    return { center: new P(e.x + d * Math.cos(m), e.y + d * Math.sin(m)), radius: d };
+    return { center: new R(e.x + d * Math.cos(m), e.y + d * Math.sin(m)), radius: d };
   }
   applyTransform(e) {
     e instanceof Ve && (super.applyTransform(e), this.startAngle += e.eulerRotation.z, this.endAngle += e.eulerRotation.z);
@@ -3193,7 +3193,7 @@ const sw = class sw {
     return Ac(e.location) ? e.location.z : Ac(r.location) ? r.location.z : t.elevation;
   }
   static _toXY(t) {
-    return new P(t.x, t.y);
+    return new R(t.x, t.y);
   }
   static _toXYZ(t, e) {
     const r = t;
@@ -3205,14 +3205,14 @@ let Nl = sw;
 var VD = Object.defineProperty, hv = (i, t) => VD(i, "name", { value: t, configurable: !0 });
 const aw = class aw {
   constructor(t) {
-    a(this, "location", new P(0, 0));
+    a(this, "location", new R(0, 0));
     a(this, "startWidth", 0);
     a(this, "endWidth", 0);
     a(this, "bulge", 0);
     a(this, "flags", 0);
     a(this, "curveTangent", 0);
     a(this, "id", 0);
-    t && (this.location = new P(t.x, t.y));
+    t && (this.location = new R(t.x, t.y));
   }
   getLocation3D() {
     return new u(this.location.x, this.location.y, 0);
@@ -3229,7 +3229,7 @@ const nw = class nw extends ae {
     a(this, "thickness", 0);
     a(this, "vertices", []);
     a(this, "_flags", _i.Default);
-    e && e.length > 0 && ("location" in e[0] ? this.vertices = e : this.vertices = e.map((r) => new _t(new P(r[0], r[1]))));
+    e && e.length > 0 && ("location" in e[0] ? this.vertices = e : this.vertices = e.map((r) => new _t(new R(r[0], r[1]))));
   }
   get flags() {
     return this._flags;
@@ -3255,7 +3255,7 @@ const nw = class nw extends ae {
   applyTransform(e) {
     for (const r of this.vertices) {
       const s = this.applyTransformToPoint(e, new u(r.location.x, r.location.y, this.elevation));
-      r.location = new P(s.x, s.y);
+      r.location = new R(s.x, s.y);
     }
     if (this.vertices.length > 0) {
       const r = this.applyTransformToPoint(e, new u(0, 0, this.elevation));
@@ -3270,7 +3270,7 @@ const nw = class nw extends ae {
     const e = super.clone();
     return e.vertices = this.vertices.map((r) => {
       const s = new _t();
-      return s.location = new P(r.location.x, r.location.y), s.startWidth = r.startWidth, s.endWidth = r.endWidth, s.bulge = r.bulge, s.flags = r.flags, s.curveTangent = r.curveTangent, s.id = r.id, s;
+      return s.location = new R(r.location.x, r.location.y), s.startWidth = r.startWidth, s.endWidth = r.endWidth, s.bulge = r.bulge, s.flags = r.flags, s.curveTangent = r.curveTangent, s.id = r.id, s;
     }), e;
   }
   getBoundingBox() {
@@ -3318,7 +3318,7 @@ let Ei = ow;
 var UD = Object.defineProperty, zD = (i, t) => UD(i, "name", { value: t, configurable: !0 });
 const Ye = class Ye {
   static get architecturalTick() {
-    const t = [new _t(new P(-0.5, -0.5)), new _t(new P(0.5, 0.5))], e = this._defaults(new qt(t));
+    const t = [new _t(new R(-0.5, -0.5)), new _t(new R(0.5, 0.5))], e = this._defaults(new qt(t));
     return e.isClosed = !0, e.constantWidth = 0.15, this._block(this.architecturalTickName, e);
   }
   static get boxBlank() {
@@ -3341,7 +3341,7 @@ const Ye = class Ye {
     return this._block(this.datumBlankName, this._line(0, t, -1, 0), this._line(-1, 0, 0, -t), this._line(0, -t, 0, t));
   }
   static get dot() {
-    const t = [new _t(new P(-0.25, 0)), new _t(new P(0.25, 0))];
+    const t = [new _t(new R(-0.25, 0)), new _t(new R(0.25, 0))];
     t[0].bulge = t[1].bulge = 1;
     const e = this._defaults(new qt(t));
     return e.isClosed = !0, e.constantWidth = 0.5, this._block(this.dotName, e, this._line(-0.5, 0, -1, 0));
@@ -3350,7 +3350,7 @@ const Ye = class Ye {
     return this._block(this.dotBlankName, this._defaults(new it(u.zero, 0.5)), this._line(-0.5, 0, -1, 0));
   }
   static get dotSmall() {
-    const t = [new _t(new P(-0.0625, 0)), new _t(new P(0.0625, 0))];
+    const t = [new _t(new R(-0.0625, 0)), new _t(new R(0.0625, 0))];
     t[0].bulge = t[1].bulge = 1;
     const e = this._defaults(new qt(t));
     return e.isClosed = !0, e.constantWidth = 0.5, this._block(this.dotSmallName, e);
@@ -4231,7 +4231,7 @@ tA(_l, "GroupCodeValue");
 let ur = _l;
 var rA = Object.defineProperty, Jm = (i, t) => rA(i, "name", { value: t, configurable: !0 });
 function ip(i) {
-  return i instanceof P || i instanceof u;
+  return i instanceof R || i instanceof u;
 }
 Jm(ip, "isVector");
 function Xe(i) {
@@ -4341,8 +4341,8 @@ const dw = class dw {
       return;
     const r = this.getPropertyValue(t);
     if (e.length > 1) {
-      if (r instanceof P) {
-        this.setPropertyValue(t, new P(Xe(e[0]), Xe(e[1])));
+      if (r instanceof R) {
+        this.setPropertyValue(t, new R(Xe(e[0]), Xe(e[1])));
         return;
       }
       if (r instanceof u) {
@@ -15096,8 +15096,8 @@ const Cr = class Cr {
     a(this, "modelSpaceExtMax", new u(0, 0, 0));
     a(this, "modelSpaceExtMin", new u(0, 0, 0));
     a(this, "modelSpaceInsertionBase", new u(0, 0, 0));
-    a(this, "modelSpaceLimitsMax", new P(0, 0));
-    a(this, "modelSpaceLimitsMin", new P(0, 0));
+    a(this, "modelSpaceLimitsMax", new R(0, 0));
+    a(this, "modelSpaceLimitsMin", new R(0, 0));
     a(this, "modelSpaceOrthographicBackDOrigin", new u(0, 0, 0));
     a(this, "modelSpaceOrthographicBottomDOrigin", new u(0, 0, 0));
     a(this, "modelSpaceOrthographicFrontDOrigin", new u(0, 0, 0));
@@ -15116,8 +15116,8 @@ const Cr = class Cr {
     a(this, "paperSpaceExtMin", new u(0, 0, 0));
     a(this, "paperSpaceInsertionBase", new u(0, 0, 0));
     a(this, "paperSpaceLimitsChecking", !1);
-    a(this, "paperSpaceLimitsMax", new P(0, 0));
-    a(this, "paperSpaceLimitsMin", new P(0, 0));
+    a(this, "paperSpaceLimitsMax", new R(0, 0));
+    a(this, "paperSpaceLimitsMin", new R(0, 0));
     a(this, "paperSpaceLineTypeScaling", mo.Normal);
     a(this, "paperSpaceOrthographicBackDOrigin", new u(0, 0, 0));
     a(this, "paperSpaceOrthographicBottomDOrigin", new u(0, 0, 0));
@@ -17214,7 +17214,7 @@ const Nw = class Nw extends ae {
     a(this, "clippingState", !1);
     a(this, "clipType", an.Rectangular);
     a(this, "insertPoint", new u(0, 0, 0));
-    a(this, "size", new P(0, 0));
+    a(this, "size", new R(0, 0));
     a(this, "uVector", new u(1, 0, 0));
     a(this, "vVector", new u(0, 1, 0));
     /** @internal */
@@ -17656,12 +17656,12 @@ var CN = Object.defineProperty, BN = (i, t) => CN(i, "name", { value: t, configu
 const qn = class qn extends Ar {
   constructor(e) {
     super(e);
-    a(this, "bottomLeft", new P(0, 0));
-    a(this, "topRight", new P(1, 1));
-    a(this, "center", new P(0, 0));
-    a(this, "snapBasePoint", new P(0, 0));
-    a(this, "snapSpacing", new P(0.5, 0.5));
-    a(this, "gridSpacing", new P(10, 10));
+    a(this, "bottomLeft", new R(0, 0));
+    a(this, "topRight", new R(1, 1));
+    a(this, "center", new R(0, 0));
+    a(this, "snapBasePoint", new R(0, 0));
+    a(this, "snapSpacing", new R(0.5, 0.5));
+    a(this, "gridSpacing", new R(10, 10));
     a(this, "target", new u(0, 0, 0));
     a(this, "viewHeight", 10);
     a(this, "aspectRatio", 1);
@@ -18977,12 +18977,12 @@ const ab = class ab extends ae {
         break;
     }
     const c = this.rotation, d = [
-      new P(o, l),
-      new P(o + s, l),
-      new P(o, l + n),
-      new P(o + s, l + n)
+      new R(o, l),
+      new R(o + s, l),
+      new R(o, l + n),
+      new R(o + s, l + n)
     ].map((h) => {
-      const m = P.rotate(h, c);
+      const m = R.rotate(h, c);
       return new u(this.insertPoint.x + m.x, this.insertPoint.y + m.y, this.insertPoint.z);
     });
     return oe.fromPoints(d);
@@ -19515,7 +19515,7 @@ const ub = class ub extends Ne {
     e ? this._flags = this._flags | ve.OrdinateTypeX : this._flags = this._flags & ~ve.OrdinateTypeX;
   }
   get measurement() {
-    const e = this.isOrdinateTypeX ? new P(0, 1) : new P(1, 0), r = Math.sin(this.horizontalDirection), s = Math.cos(this.horizontalDirection), n = new P(e.x * s - e.y * r, e.x * r + e.y * s), o = new P(this.definitionPoint.x - this.featureLocation.x, this.definitionPoint.y - this.featureLocation.y), l = n.x * o.x + n.y * o.y, c = new P(this.featureLocation.x + l * n.x, this.featureLocation.y + l * n.y), d = new P(this.definitionPoint.x - c.x, this.definitionPoint.y - c.y), h = d.x * d.x + d.y * d.y;
+    const e = this.isOrdinateTypeX ? new R(0, 1) : new R(1, 0), r = Math.sin(this.horizontalDirection), s = Math.cos(this.horizontalDirection), n = new R(e.x * s - e.y * r, e.x * r + e.y * s), o = new R(this.definitionPoint.x - this.featureLocation.x, this.definitionPoint.y - this.featureLocation.y), l = n.x * o.x + n.y * o.y, c = new R(this.featureLocation.x + l * n.x, this.featureLocation.y + l * n.y), d = new R(this.definitionPoint.x - c.x, this.definitionPoint.y - c.y), h = d.x * d.x + d.y * d.y;
     return Math.sqrt(h);
   }
   get objectName() {
@@ -19747,12 +19747,12 @@ var zP = Object.defineProperty, Sv = (i, t) => zP(i, "name", { value: t, configu
 const Gu = class Gu {
   constructor() {
     a(this, "angle", 0);
-    a(this, "basePoint", new P(0, 0));
+    a(this, "basePoint", new R(0, 0));
     a(this, "dashLengths", []);
-    a(this, "offset", new P(0, 0));
+    a(this, "offset", new R(0, 0));
   }
   get direction() {
-    return new P(Math.cos(this.angle), Math.sin(this.angle));
+    return new R(Math.cos(this.angle), Math.sin(this.angle));
   }
   get lineOffset() {
     const t = Math.cos(-this.angle), e = Math.sin(-this.angle);
@@ -19764,7 +19764,7 @@ const Gu = class Gu {
   }
   clone() {
     const t = new Gu();
-    return t.angle = this.angle, t.basePoint = new P(this.basePoint.x, this.basePoint.y), t.offset = new P(this.offset.x, this.offset.y), t.dashLengths = [...this.dashLengths], t;
+    return t.angle = this.angle, t.basePoint = new R(this.basePoint.x, this.basePoint.y), t.offset = new R(this.offset.x, this.offset.y), t.dashLengths = [...this.dashLengths], t;
   }
 };
 Sv(Gu, "HatchPatternLine");
@@ -19788,8 +19788,8 @@ const wl = class wl {
   }
   update(t, e, r) {
     for (const s of this.lines) {
-      const n = new P(s.basePoint.x * r, s.basePoint.y * r), o = new P(s.offset.x * r, s.offset.y * r), l = P.rotate(n, e), c = P.rotate(o, e);
-      s.angle += e, s.basePoint = new P(l.x + t.x, l.y + t.y), s.offset = c, s.dashLengths = s.dashLengths.map((d) => d * r);
+      const n = new R(s.basePoint.x * r, s.basePoint.y * r), o = new R(s.offset.x * r, s.offset.y * r), l = R.rotate(n, e), c = R.rotate(o, e);
+      s.angle += e, s.basePoint = new R(l.x + t.x, l.y + t.y), s.offset = c, s.dashLengths = s.dashLengths.map((d) => d * r);
     }
   }
 };
@@ -20172,7 +20172,7 @@ let fe = Mr;
 var rR = Object.defineProperty, pr = (i, t) => rR(i, "name", { value: t, configurable: !0 });
 function To(i, t) {
   const e = i.applyTransform(new u(t.x, t.y, 0));
-  return new P(e.x, e.y);
+  return new R(e.x, e.y);
 }
 pr(To, "transformXYPoint");
 function Cd(i, t) {
@@ -20199,7 +20199,7 @@ let mn = gb;
 const yb = class yb extends mn {
   constructor() {
     super(...arguments);
-    a(this, "center", new P(0, 0));
+    a(this, "center", new R(0, 0));
     a(this, "counterClockWise", !1);
     a(this, "endAngle", 0);
     a(this, "radius", 0);
@@ -20212,7 +20212,7 @@ const yb = class yb extends mn {
     if (!(e instanceof Ve))
       return;
     const r = this.counterClockWise, s = this.toEntity();
-    s.applyTransform(e), this.center = new P(s.center.x, s.center.y), this.radius = s.radius, this.startAngle = r ? s.startAngle : s.endAngle, this.endAngle = r ? s.endAngle : s.startAngle;
+    s.applyTransform(e), this.center = new R(s.center.x, s.center.y), this.radius = s.radius, this.startAngle = r ? s.startAngle : s.endAngle, this.endAngle = r ? s.endAngle : s.startAngle;
   }
   getBoundingBox() {
     const e = this.polygonalVertexes(64);
@@ -20231,10 +20231,10 @@ let os = yb;
 const Cb = class Cb extends mn {
   constructor() {
     super(...arguments);
-    a(this, "center", new P(0, 0));
+    a(this, "center", new R(0, 0));
     a(this, "counterClockWise", !1);
     a(this, "endAngle", 0);
-    a(this, "majorAxisEndPoint", new P(0, 0));
+    a(this, "majorAxisEndPoint", new R(0, 0));
     a(this, "minorToMajorRatio", 0);
     a(this, "startAngle", 0);
   }
@@ -20245,7 +20245,7 @@ const Cb = class Cb extends mn {
     if (!(e instanceof Ve))
       return;
     const r = this.counterClockWise, s = this.toEntity();
-    s.applyTransform(e), this.center = new P(s.center.x, s.center.y), this.majorAxisEndPoint = new P(s.majorAxisEndPoint.x, s.majorAxisEndPoint.y), this.minorToMajorRatio = s.radiusRatio, this.startAngle = r ? s.startParameter : s.endParameter, this.endAngle = r ? s.endParameter : s.startParameter;
+    s.applyTransform(e), this.center = new R(s.center.x, s.center.y), this.majorAxisEndPoint = new R(s.majorAxisEndPoint.x, s.majorAxisEndPoint.y), this.minorToMajorRatio = s.radiusRatio, this.startAngle = r ? s.startParameter : s.endParameter, this.endAngle = r ? s.endParameter : s.startParameter;
   }
   getBoundingBox() {
     const e = this.polygonalVertexes(64);
@@ -20264,8 +20264,8 @@ let ls = Cb;
 const Bb = class Bb extends mn {
   constructor() {
     super(...arguments);
-    a(this, "end", new P(0, 0));
-    a(this, "start", new P(0, 0));
+    a(this, "end", new R(0, 0));
+    a(this, "start", new R(0, 0));
   }
   get type() {
     return zr.Line;
@@ -20330,12 +20330,12 @@ const vb = class vb extends mn {
     super(...arguments);
     a(this, "controlPoints", []);
     a(this, "degree", 0);
-    a(this, "endTangent", new P(0, 0));
+    a(this, "endTangent", new R(0, 0));
     a(this, "fitPoints", []);
     a(this, "knots", []);
     a(this, "isPeriodic", !1);
     a(this, "isRational", !1);
-    a(this, "startTangent", new P(0, 0));
+    a(this, "startTangent", new R(0, 0));
   }
   get weights() {
     return this.controlPoints.map((e) => e.z);
@@ -20351,7 +20351,7 @@ const vb = class vb extends mn {
       return new u(o.x, o.y, n.z);
     }), this.fitPoints = this.fitPoints.map((n) => To(e, n));
     const r = Cd(e, new u(this.startTangent.x, this.startTangent.y, 0)), s = Cd(e, new u(this.endTangent.x, this.endTangent.y, 0));
-    this.startTangent = new P(r.x, r.y), this.endTangent = new P(s.x, s.y);
+    this.startTangent = new R(r.x, r.y), this.endTangent = new R(s.x, s.y);
   }
   clone() {
     const e = super.clone();
@@ -20416,11 +20416,11 @@ const Xu = class Xu {
   }
   findIntersections(t, e, r = 256) {
     const s = [], n = /* @__PURE__ */ pr((o, l) => {
-      const c = new P(l.x - o.x, l.y - o.y), d = e.cross(c);
+      const c = new R(l.x - o.x, l.y - o.y), d = e.cross(c);
       if (Math.abs(d) <= fe.epsilon)
         return;
-      const h = new P(o.x - t.x, o.y - t.y), m = h.cross(c) / d, w = h.cross(e) / d;
-      w < -fe.epsilon || w > 1 + fe.epsilon || s.push(new P(t.x + e.x * m, t.y + e.y * m));
+      const h = new R(o.x - t.x, o.y - t.y), m = h.cross(c) / d, w = h.cross(e) / d;
+      w < -fe.epsilon || w > 1 + fe.epsilon || s.push(new R(t.x + e.x * m, t.y + e.y * m));
     }, "addSegmentIntersection");
     for (const o of this.edges) {
       if (o instanceof cs) {
@@ -20430,10 +20430,10 @@ const Xu = class Xu {
       let l = [], c = !1;
       o instanceof os || o instanceof ls ? l = o.polygonalVertexes(r) : o instanceof pi ? (l = o.toEntity().getPoints(r), c = o.isClosed) : o instanceof ds && (l = o.polygonalVertexes(r));
       for (let d = 0; d + 1 < l.length; d++)
-        n(new P(l[d].x, l[d].y), new P(l[d + 1].x, l[d + 1].y));
+        n(new R(l[d].x, l[d].y), new R(l[d + 1].x, l[d + 1].y));
       if (c && l.length > 2) {
         const d = l[0], h = l[l.length - 1];
-        (d.x !== h.x || d.y !== h.y) && n(new P(h.x, h.y), new P(d.x, d.y));
+        (d.x !== h.x || d.y !== h.y) && n(new R(h.x, h.y), new R(d.x, d.y));
       }
     }
     return s;
@@ -20444,13 +20444,13 @@ const Xu = class Xu {
       for (const t of this.entities)
         if (t instanceof Nt) {
           const e = new cs();
-          e.start = new P(t.startPoint.x, t.startPoint.y), e.end = new P(t.endPoint.x, t.endPoint.y), this.edges.push(e);
+          e.start = new R(t.startPoint.x, t.startPoint.y), e.end = new R(t.endPoint.x, t.endPoint.y), this.edges.push(e);
         } else if (t instanceof At) {
           const e = new os();
-          e.center = new P(t.center.x, t.center.y), e.radius = t.radius, e.startAngle = t.startAngle, e.endAngle = t.endAngle, e.counterClockWise = !0, this.edges.push(e);
+          e.center = new R(t.center.x, t.center.y), e.radius = t.radius, e.startAngle = t.startAngle, e.endAngle = t.endAngle, e.counterClockWise = !0, this.edges.push(e);
         } else if (t instanceof Jr) {
           const e = new ls();
-          e.center = new P(t.center.x, t.center.y), e.majorAxisEndPoint = new P(t.majorAxisEndPoint.x, t.majorAxisEndPoint.y), e.minorToMajorRatio = t.radiusRatio, e.startAngle = t.startParameter, e.endAngle = t.endParameter, e.counterClockWise = !0, this.edges.push(e);
+          e.center = new R(t.center.x, t.center.y), e.majorAxisEndPoint = new R(t.majorAxisEndPoint.x, t.majorAxisEndPoint.y), e.minorToMajorRatio = t.radiusRatio, e.startAngle = t.startParameter, e.endAngle = t.endParameter, e.counterClockWise = !0, this.edges.push(e);
         } else if (t instanceof zt) {
           const e = new pi();
           e.isClosed = t.isClosed, e.vertices = t.vertices.filter((r) => r instanceof Pi).map((r) => new u(r.location.x, r.location.y, r.bulge)), this.edges.push(e);
@@ -20459,7 +20459,7 @@ const Xu = class Xu {
           e.isClosed = t.isClosed, e.vertices = t.vertices.map((r) => new u(r.location.x, r.location.y, r.bulge)), this.edges.push(e);
         } else if (t instanceof Ii) {
           const e = new ds();
-          e.degree = t.degree, e.isPeriodic = t.isPeriodic, e.knots = [...t.knots], e.controlPoints = t.controlPoints.map((r, s) => new u(r.x, r.y, t.weights[s] ?? 1)), e.fitPoints = t.fitPoints.map((r) => new P(r.x, r.y)), e.startTangent = new P(t.startTangent.x, t.startTangent.y), e.endTangent = new P(t.endTangent.x, t.endTangent.y), this.edges.push(e);
+          e.degree = t.degree, e.isPeriodic = t.isPeriodic, e.knots = [...t.knots], e.controlPoints = t.controlPoints.map((r, s) => new u(r.x, r.y, t.weights[s] ?? 1)), e.fitPoints = t.fitPoints.map((r) => new R(r.x, r.y)), e.startTangent = new R(t.startTangent.x, t.startTangent.y), e.endTangent = new R(t.endTangent.x, t.endTangent.y), this.edges.push(e);
         }
     }
   }
@@ -20494,13 +20494,13 @@ const js = class js extends ae {
     return this._patternAngle;
   }
   set patternAngle(e) {
-    this._patternAngle = e, this.pattern?.update(new P(0, 0), this._patternAngle, 1);
+    this._patternAngle = e, this.pattern?.update(new R(0, 0), this._patternAngle, 1);
   }
   get patternScale() {
     return this._patternScale;
   }
   set patternScale(e) {
-    this._patternScale = e, this.pattern?.update(new P(0, 0), 0, this._patternScale);
+    this._patternScale = e, this.pattern?.update(new R(0, 0), 0, this._patternScale);
   }
   get subclassMarker() {
     return p.hatch;
@@ -20510,7 +20510,7 @@ const js = class js extends ae {
       r.applyTransform(e);
     if (e instanceof Ve) {
       this.seedPoints = this.seedPoints.map((l) => To(e, l)), this.normal = this.applyTransformToVector(e, this.normal).normalize(), this.elevation = this.applyTransformToPoint(e, new u(0, 0, this.elevation)).z;
-      const r = To(e, P.zero), s = Cd(e, u.axisX), n = Math.atan2(s.y, s.x), o = Math.hypot(s.x, s.y) || 1;
+      const r = To(e, R.zero), s = Cd(e, u.axisX), n = Math.atan2(s.y, s.x), o = Math.hypot(s.x, s.y) || 1;
       this.pattern?.update(r, n, o), this._patternAngle += n, this._patternScale = this._patternScale === 0 ? o : this._patternScale * o;
     }
   }
@@ -20531,26 +20531,26 @@ const js = class js extends ae {
     if (r == null)
       return e;
     const s = [
-      new P(r.min.x, r.min.y),
-      new P(r.min.x, r.max.y),
-      new P(r.max.x, r.min.y),
-      new P(r.max.x, r.max.y)
+      new R(r.min.x, r.min.y),
+      new R(r.min.x, r.max.y),
+      new R(r.max.x, r.min.y),
+      new R(r.max.x, r.max.y)
     ];
     for (const n of this.pattern.lines) {
       const o = n.direction.normalize();
       if (o.getLength() <= fe.epsilon)
         continue;
-      const l = new P(-o.y, o.x), c = s.map((g) => g.dot(l)), d = Math.min(...c), h = Math.max(...c), m = n.basePoint.dot(l);
+      const l = new R(-o.y, o.x), c = s.map((g) => g.dot(l)), d = Math.min(...c), h = Math.max(...c), m = n.basePoint.dot(l);
       let w = 0, x = 0;
       if (Math.abs(n.lineOffset) > fe.epsilon) {
         const g = (d - m) / n.lineOffset, T = (h - m) / n.lineOffset;
         w = Math.floor(Math.min(g, T)) - 1, x = Math.ceil(Math.max(g, T)) + 1;
       }
       for (let g = w; g <= x; g++) {
-        const T = new P(n.basePoint.x + n.offset.x * g, n.basePoint.y + n.offset.y * g), L = [];
+        const T = new R(n.basePoint.x + n.offset.x * g, n.basePoint.y + n.offset.y * g), L = [];
         for (const j of this.paths)
           for (const I of j.findIntersections(T, o))
-            L.push(new P(I.x - T.x, I.y - T.y).dot(o));
+            L.push(new R(I.x - T.x, I.y - T.y).dot(o));
         const E = js.mergeParameters(L);
         for (let j = 0; j + 1 < E.length; j++) {
           const I = E[j], M = E[j + 1];
@@ -20606,9 +20606,9 @@ const js = class js extends ae {
     return w;
   }
   isPointInsideByParity(e, r = 1e-7) {
-    const s = new P(e.x, e.y + r), n = [];
+    const s = new R(e.x, e.y + r), n = [];
     for (const o of this.paths)
-      for (const l of o.findIntersections(s, P.axisX))
+      for (const l of o.findIntersections(s, R.axisX))
         l.x >= e.x - fe.epsilon && n.push(l.x);
     return js.mergeParameters(n).length % 2 === 1;
   }
@@ -21475,7 +21475,7 @@ const Ob = class Ob extends ae {
     if (this.clipBoundaryVertices.length === 0)
       return null;
     const e = this.clipBoundaryVertices.map((r) => {
-      const s = new P(r.x * this.xScale, r.y * this.yScale), n = P.rotate(s, this.rotation);
+      const s = new R(r.x * this.xScale, r.y * this.yScale), n = R.rotate(s, this.rotation);
       return new u(this.insertPoint.x + n.x, this.insertPoint.y + n.y, this.insertPoint.z);
     });
     return oe.fromPoints(e);
@@ -21827,7 +21827,7 @@ const Wb = class Wb {
     return t;
   }
   read2BitDouble() {
-    return new P(this.readBitDouble(), this.readBitDouble());
+    return new R(this.readBitDouble(), this.readBitDouble());
   }
   read3BitDouble() {
     return new u(this.readBitDouble(), this.readBitDouble(), this.readBitDouble());
@@ -21842,7 +21842,7 @@ const Wb = class Wb {
     return this.readULongLittleEndian();
   }
   read2RawDouble() {
-    return new P(this.readDouble(), this.readDouble());
+    return new R(this.readDouble(), this.readDouble());
   }
   read3RawDouble() {
     return new u(this.readDouble(), this.readDouble(), this.readDouble());
@@ -21952,7 +21952,7 @@ const Wb = class Wb {
     return this.readBytes(16);
   }
   read2BitDoubleWithDefault(t) {
-    return new P(this.readBitDoubleWithDefault(t.x), this.readBitDoubleWithDefault(t.y));
+    return new R(this.readBitDoubleWithDefault(t.x), this.readBitDoubleWithDefault(t.y));
   }
   read3BitDoubleWithDefault(t) {
     return new u(this.readBitDoubleWithDefault(t.x), this.readBitDoubleWithDefault(t.y), this.readBitDoubleWithDefault(t.z));
@@ -23573,12 +23573,12 @@ const mg = class mg extends ae {
   }
   getBoundingBox() {
     const e = this.size * Math.max(Math.abs(this.relativeXScale), 1e-12), r = [
-      new P(0, 0),
-      new P(e, 0),
-      new P(0, this.size),
-      new P(e, this.size)
+      new R(0, 0),
+      new R(e, 0),
+      new R(0, this.size),
+      new R(e, this.size)
     ].map((s) => {
-      const n = P.rotate(s, this.rotation);
+      const n = R.rotate(s, this.rotation);
       return new u(this.insertionPoint.x + n.x, this.insertionPoint.y + n.y, this.insertionPoint.z);
     });
     return oe.fromPoints(r);
@@ -27037,7 +27037,7 @@ const jy = class jy extends Ar {
     a(this, "isUcsAssociated", !1);
     a(this, "isPlottable", !1);
     a(this, "renderMode", nd.Optimized2D);
-    a(this, "center", new P(0, 0));
+    a(this, "center", new R(0, 0));
     a(this, "direction", new u(0, 0, 0));
     a(this, "target", new u(0, 0, 0));
     a(this, "visualStyle", null);
@@ -27264,8 +27264,8 @@ c_(Gy, "GeoMeshFace");
 let fh = Gy;
 const Xy = class Xy {
   constructor() {
-    a(this, "source", new P(0, 0));
-    a(this, "destination", new P(0, 0));
+    a(this, "source", new R(0, 0));
+    a(this, "destination", new R(0, 0));
   }
   toString() {
     return `src:${this.source.x},${this.source.y} dest:${this.destination.x},${this.destination.y}`;
@@ -27281,7 +27281,7 @@ const Yy = class Yy extends pe {
     a(this, "_hostBlock", null);
     a(this, "designPoint", new u(0, 0, 0));
     a(this, "referencePoint", new u(0, 0, 0));
-    a(this, "northDirection", new P(0, 1));
+    a(this, "northDirection", new R(0, 1));
     a(this, "horizontalUnitScale", 1);
     a(this, "verticalUnitScale", 1);
     a(this, "horizontalUnits", 0);
@@ -28442,8 +28442,8 @@ const K1 = class K1 extends pe {
     super(e);
     a(this, "classVersion", 0);
     a(this, "fileName", "");
-    a(this, "size", new P(0, 0));
-    a(this, "defaultSize", new P(1, 1));
+    a(this, "size", new R(0, 0));
+    a(this, "defaultSize", new R(1, 1));
     a(this, "isLoaded", !0);
     a(this, "units", R0.None);
   }
@@ -30455,7 +30455,7 @@ const Yi = class Yi extends Qe {
     let o = !1;
     for (let c = 0; c < n; c++) {
       const d = new ya.SegmentTemplate();
-      d.segment.length = this._objectReader.readBitDouble(), d.segment.shapeNumber = this._objectReader.readBitShort(), d.segment.offset = new P(this._objectReader.readDouble(), this._objectReader.readDouble()), d.segment.scale = this._objectReader.readBitDouble(), d.segment.rotation = this._objectReader.readBitDouble(), d.segment.shapeFlags = this._objectReader.readBitShort(), d.segment.shapeFlags & Wr.Text && (o = !0), r.segmentTemplates.push(d);
+      d.segment.length = this._objectReader.readBitDouble(), d.segment.shapeNumber = this._objectReader.readBitShort(), d.segment.offset = new R(this._objectReader.readDouble(), this._objectReader.readDouble()), d.segment.scale = this._objectReader.readBitDouble(), d.segment.rotation = this._objectReader.readBitDouble(), d.segment.shapeFlags = this._objectReader.readBitShort(), d.segment.shapeFlags & Wr.Text && (o = !0), r.segmentTemplates.push(d);
     }
     let l = null;
     this._version <= b.AC1018 && (l = this._objectReader.readBytes(256)), this.r2007Plus && o && (l = this._objectReader.readBytes(512)), o && l && this._readLineTypeSegmentTexts(r.segmentTemplates, l), r.ltypeControlHandle = this._handleReference();
@@ -31373,7 +31373,7 @@ const Yi = class Yi extends Qe {
       case Wt.R2009:
         e.referencePoint = this._mergedReaders.read3BitDouble(), e.horizontalUnits = this._mergedReaders.readBitLong(), e.verticalUnits = e.horizontalUnits, e.designPoint = this._mergedReaders.read3BitDouble(), this._mergedReaders.read3BitDouble(), e.upDirection = this._mergedReaders.read3BitDouble();
         const o = Math.PI / 2 - this._mergedReaders.readBitDouble();
-        e.northDirection = new P(Math.cos(o), Math.sin(o)), this._mergedReaders.read3BitDouble(), e.coordinateSystemDefinition = this._mergedReaders.readVariableText(), e.geoRssTag = this._mergedReaders.readVariableText(), e.horizontalUnitScale = this._mergedReaders.readBitDouble(), e.verticalUnitScale = e.horizontalUnitScale, this._mergedReaders.readVariableText(), this._mergedReaders.readVariableText();
+        e.northDirection = new R(Math.cos(o), Math.sin(o)), this._mergedReaders.read3BitDouble(), e.coordinateSystemDefinition = this._mergedReaders.readVariableText(), e.geoRssTag = this._mergedReaders.readVariableText(), e.horizontalUnitScale = this._mergedReaders.readBitDouble(), e.verticalUnitScale = e.horizontalUnitScale, this._mergedReaders.readVariableText(), this._mergedReaders.readVariableText();
         break;
       case Wt.R2010:
       case Wt.R2013:
@@ -32192,7 +32192,7 @@ const Yi = class Yi extends Qe {
   _readValueXY() {
     const e = this._mergedReaders.readBitLong();
     if (e === 0)
-      return new P(0, 0);
+      return new R(0, 0);
     if (e !== 16)
       throw new Error(`Invalid 2D CadValue size ${e}.`);
     return this._mergedReaders.read2RawDouble();
@@ -34058,7 +34058,7 @@ const nB = class nB extends xs {
       this._writer.write(96, e.faces.length, r);
       for (const s of e.faces)
         this._writer.write(97, s.index1, r), this._writer.write(98, s.index2, r), this._writer.write(99, s.index3, r);
-      this._writer.write(3, "CIVIL3D_DATA_BEGIN", r), this._writer.write(292, !1, r), this._writer.writeVector(14, new P(e.referencePoint.x, e.referencePoint.y), r), this._writer.writeVector(15, new P(e.referencePoint.x, e.referencePoint.y), r), this._writer.write(93, 0, r), this._writer.write(94, 0, r), this._writer.write(293, !1, r), this._writer.writeVector(16, P.zero, r), this._writer.writeVector(17, P.zero, r), this._writer.write(54, fe.radToDeg(Math.PI / 2 - e.northDirection.getAngle()), r), this._writer.write(140, Math.PI / 2 - e.northDirection.getAngle(), r), this._writer.write(95, e.scaleEstimationMethod, r), this._writer.write(141, e.userSpecifiedScaleFactor, r), this._writer.write(294, e.enableSeaLevelCorrection, r), this._writer.write(142, e.seaLevelElevation, r), this._writer.write(143, e.coordinateProjectionRadius, r), this._writer.write(4, "CIVIL3D_DATA_END", r);
+      this._writer.write(3, "CIVIL3D_DATA_BEGIN", r), this._writer.write(292, !1, r), this._writer.writeVector(14, new R(e.referencePoint.x, e.referencePoint.y), r), this._writer.writeVector(15, new R(e.referencePoint.x, e.referencePoint.y), r), this._writer.write(93, 0, r), this._writer.write(94, 0, r), this._writer.write(293, !1, r), this._writer.writeVector(16, R.zero, r), this._writer.writeVector(17, R.zero, r), this._writer.write(54, fe.radToDeg(Math.PI / 2 - e.northDirection.getAngle()), r), this._writer.write(140, Math.PI / 2 - e.northDirection.getAngle(), r), this._writer.write(95, e.scaleEstimationMethod, r), this._writer.write(141, e.userSpecifiedScaleFactor, r), this._writer.write(294, e.enableSeaLevelCorrection, r), this._writer.write(142, e.seaLevelElevation, r), this._writer.write(143, e.coordinateProjectionRadius, r), this._writer.write(4, "CIVIL3D_DATA_END", r);
     } else {
       this._writer.writeVector(10, e.designPoint, r), this._writer.writeVector(11, e.referencePoint, r), this._writer.write(40, e.verticalUnitScale, r), this._writer.write(91, e.horizontalUnits, r), this._writer.write(41, e.verticalUnitScale, r), this._writer.write(92, e.verticalUnits, r), this._writer.writeVector(210, e.upDirection, r), this._writer.writeVector(12, e.northDirection, r), this._writer.write(95, e.scaleEstimationMethod, r), this._writer.write(141, e.userSpecifiedScaleFactor, r), this._writer.write(294, e.enableSeaLevelCorrection, r), this._writer.write(142, e.seaLevelElevation, r), this._writer.write(143, e.coordinateProjectionRadius, r), this.writeLongTextValue(301, 303, e.coordinateSystemDefinition), this._writer.write(302, e.geoRssTag, r), this._writer.write(305, e.observationFromTag, r), this._writer.write(306, e.observationToTag, r), this._writer.write(307, e.observationCoverageTag, r), this._writer.write(93, e.points.length, r);
       for (const s of e.points)
@@ -35192,7 +35192,7 @@ const uB = class uB {
       case 2:
         return n.pattern.name = this._reader.valueAsString, !0;
       case 10:
-        return s.seedPointCount !== null && n.seedPoints.length < s.seedPointCount && n.seedPoints.push(new P(this._reader.valueAsDouble, 0)), !0;
+        return s.seedPointCount !== null && n.seedPoints.length < s.seedPointCount && n.seedPoints.push(new R(this._reader.valueAsDouble, 0)), !0;
       case 20: {
         if (s.seedPointCount !== null && n.seedPoints.length > 0) {
           const o = n.seedPoints[n.seedPoints.length - 1];
@@ -35361,9 +35361,9 @@ const uB = class uB {
     const s = t, n = s.cadObject, o = n.vertices[n.vertices.length - 1] ?? null;
     switch (this._reader.code) {
       case 10:
-        return n.vertices.push(new _t(new P(this._reader.valueAsDouble, 0))), !0;
+        return n.vertices.push(new _t(new R(this._reader.valueAsDouble, 0))), !0;
       case 20:
-        return o !== null && (o.location = new P(o.location.x, this._reader.valueAsDouble)), !0;
+        return o !== null && (o.location = new R(o.location.x, this._reader.valueAsDouble)), !0;
       case 40:
         return o !== null && (o.startWidth = this._reader.valueAsDouble), !0;
       case 41:
@@ -35568,7 +35568,7 @@ const uB = class uB {
           const c = this._reader.valueAsDouble;
           this._reader.readNext();
           const d = this._reader.valueAsDouble;
-          n.clipBoundaryVertices.push(new P(c, d));
+          n.clipBoundaryVertices.push(new R(c, d));
         }
         return this._reader.readNext(), this.checkEntityEnd(t, e, r, this._readWipeoutBase.bind(this));
       }
@@ -35813,7 +35813,7 @@ ${l}` : l), !0;
   _readPattern(t, e) {
     this._reader.readNext();
     for (let r = 0; r < e; r++) {
-      const s = new bd(), n = new P(), o = new P();
+      const s = new bd(), n = new R(), o = new R();
       let l = !1;
       const c = /* @__PURE__ */ new Set();
       for (; !l && !c.has(this._reader.code); ) {
@@ -35936,16 +35936,16 @@ ${l}` : l), !0;
         for (; ; ) {
           switch (this._reader.code) {
             case 10:
-              e.start = new P(this._reader.valueAsDouble, e.start.y);
+              e.start = new R(this._reader.valueAsDouble, e.start.y);
               break;
             case 20:
-              e.start = new P(e.start.x, this._reader.valueAsDouble);
+              e.start = new R(e.start.x, this._reader.valueAsDouble);
               break;
             case 11:
-              e.end = new P(this._reader.valueAsDouble, e.end.y);
+              e.end = new R(this._reader.valueAsDouble, e.end.y);
               break;
             case 21:
-              e.end = new P(e.end.x, this._reader.valueAsDouble);
+              e.end = new R(e.end.x, this._reader.valueAsDouble);
               break;
             default:
               return e;
@@ -35958,10 +35958,10 @@ ${l}` : l), !0;
         for (; ; ) {
           switch (this._reader.code) {
             case 10:
-              e.center = new P(this._reader.valueAsDouble, e.center.y);
+              e.center = new R(this._reader.valueAsDouble, e.center.y);
               break;
             case 20:
-              e.center = new P(e.center.x, this._reader.valueAsDouble);
+              e.center = new R(e.center.x, this._reader.valueAsDouble);
               break;
             case 40:
               e.radius = this._reader.valueAsDouble;
@@ -35986,16 +35986,16 @@ ${l}` : l), !0;
         for (; ; ) {
           switch (this._reader.code) {
             case 10:
-              e.center = new P(this._reader.valueAsDouble, e.center.y);
+              e.center = new R(this._reader.valueAsDouble, e.center.y);
               break;
             case 20:
-              e.center = new P(e.center.x, this._reader.valueAsDouble);
+              e.center = new R(e.center.x, this._reader.valueAsDouble);
               break;
             case 11:
-              e.majorAxisEndPoint = new P(this._reader.valueAsDouble, e.center.y);
+              e.majorAxisEndPoint = new R(this._reader.valueAsDouble, e.center.y);
               break;
             case 21:
-              e.majorAxisEndPoint = new P(e.center.x, this._reader.valueAsDouble);
+              e.majorAxisEndPoint = new R(e.center.x, this._reader.valueAsDouble);
               break;
             case 40:
               e.minorToMajorRatio = this._reader.valueAsDouble;
@@ -36017,7 +36017,7 @@ ${l}` : l), !0;
       }
       case zr.Spline: {
         const e = new ds();
-        let r = new u(), s = new P();
+        let r = new u(), s = new R();
         for (; ; ) {
           switch (this._reader.code) {
             case 10:
@@ -36027,10 +36027,10 @@ ${l}` : l), !0;
               r = new u(r.x, this._reader.valueAsDouble, r.z), e.controlPoints.push(r);
               break;
             case 11:
-              s = new P(this._reader.valueAsDouble, 0);
+              s = new R(this._reader.valueAsDouble, 0);
               break;
             case 21:
-              s = new P(s.x, this._reader.valueAsDouble), e.fitPoints.push(s);
+              s = new R(s.x, this._reader.valueAsDouble), e.fitPoints.push(s);
               break;
             case 42: {
               const n = e.controlPoints[e.controlPoints.length - 1];
@@ -36038,16 +36038,16 @@ ${l}` : l), !0;
               break;
             }
             case 12:
-              e.startTangent = new P(this._reader.valueAsDouble, e.startTangent.y);
+              e.startTangent = new R(this._reader.valueAsDouble, e.startTangent.y);
               break;
             case 22:
-              e.startTangent = new P(e.startTangent.x, this._reader.valueAsDouble);
+              e.startTangent = new R(e.startTangent.x, this._reader.valueAsDouble);
               break;
             case 13:
-              e.endTangent = new P(this._reader.valueAsDouble, e.endTangent.y);
+              e.endTangent = new R(this._reader.valueAsDouble, e.endTangent.y);
               break;
             case 23:
-              e.endTangent = new P(e.endTangent.x, this._reader.valueAsDouble);
+              e.endTangent = new R(e.endTangent.x, this._reader.valueAsDouble);
               break;
             case 94:
               e.degree = this._reader.valueAsInt;
@@ -37000,10 +37000,10 @@ const bB = class bB extends Rn {
           t.segment.text = this._reader.valueAsString;
           break;
         case 44:
-          t.segment.offset = new P(this._reader.valueAsDouble, t.segment.offset.y);
+          t.segment.offset = new R(this._reader.valueAsDouble, t.segment.offset.y);
           break;
         case 45:
-          t.segment.offset = new P(t.segment.offset.x, this._reader.valueAsDouble);
+          t.segment.offset = new R(t.segment.offset.x, this._reader.valueAsDouble);
           break;
         case 46:
           t.segment.scale = this._reader.valueAsDouble;
@@ -37603,7 +37603,7 @@ const PB = class PB extends Rn {
       case 52:
         if (r.cadObject.version === Wt.R2009) {
           const s = Math.PI / 2 - this._reader.valueAsAngle;
-          return r.cadObject.northDirection = new P(Math.cos(s), Math.sin(s)), !0;
+          return r.cadObject.northDirection = new R(Math.cos(s), Math.sin(s)), !0;
         }
         return !1;
       case 93: {
@@ -37617,7 +37617,7 @@ const PB = class PB extends Rn {
           const c = this._reader.valueAsDouble;
           this._reader.readNext();
           const d = this._reader.valueAsDouble, h = new ph();
-          h.source = new P(o, l), h.destination = new P(c, d), r.cadObject.points.push(h);
+          h.source = new R(o, l), h.destination = new R(c, d), r.cadObject.points.push(h);
         }
         return !0;
       }
@@ -38335,10 +38335,10 @@ const PB = class PB extends Rn {
     const r = t, s = r.cadObject;
     switch (this._reader.code) {
       case 10:
-        return s.boundaryPoints.push(new P(this._reader.valueAsDouble, 0)), !0;
+        return s.boundaryPoints.push(new R(this._reader.valueAsDouble, 0)), !0;
       case 20: {
         const n = s.boundaryPoints[s.boundaryPoints.length - 1];
-        return s.boundaryPoints[s.boundaryPoints.length - 1] = new P(n.x, this._reader.valueAsDouble), !0;
+        return s.boundaryPoints[s.boundaryPoints.length - 1] = new R(n.x, this._reader.valueAsDouble), !0;
       }
       case 40: {
         if (s.clipFrontPlane && !r.hasFrontPlane)
@@ -41514,9 +41514,9 @@ const FB = class FB extends Qe {
     this._writer.write3BitDouble(e.center), this._writer.writeBitDouble(e.radius), this._writer.writeBitThickness(e.thickness), this._writer.writeBitExtrusion(e.normal);
   }
   _writeCommonDimensionData(e) {
-    this.r2010Plus && this._writer.writeByte(e.version), this._writer.write3BitDouble(e.normal), this._writer.write2RawDouble(new P(e.textMiddlePoint.x, e.textMiddlePoint.y)), this._writer.writeBitDouble(e.insertionPoint.z);
+    this.r2010Plus && this._writer.writeByte(e.version), this._writer.write3BitDouble(e.normal), this._writer.write2RawDouble(new R(e.textMiddlePoint.x, e.textMiddlePoint.y)), this._writer.writeBitDouble(e.insertionPoint.z);
     let r = 0;
-    r |= e.isTextUserDefinedLocation ? 0 : 1, this._writer.writeByte(r), this._writer.writeVariableText(e.text), this._writer.writeBitDouble(e.textRotation), this._writer.writeBitDouble(e.horizontalDirection), this._writer.write3BitDouble(new u(1, 1, 1)), this._writer.writeBitDouble(0), this.r2000Plus && (this._writer.writeBitShort(e.attachmentPoint), this._writer.writeBitShort(e.lineSpacingStyle), this._writer.writeBitDouble(e.lineSpacingFactor), this._writer.writeBitDouble(e.measurement)), this.r2007Plus && (this._writer.writeBit(!1), this._writer.writeBit(e.flipArrow1), this._writer.writeBit(e.flipArrow2)), this._writer.write2RawDouble(new P(e.insertionPoint.x, e.insertionPoint.y)), this._writer.handleReferenceTyped(y.HardPointer, e.style), this._writer.handleReferenceTyped(y.HardPointer, e.block);
+    r |= e.isTextUserDefinedLocation ? 0 : 1, this._writer.writeByte(r), this._writer.writeVariableText(e.text), this._writer.writeBitDouble(e.textRotation), this._writer.writeBitDouble(e.horizontalDirection), this._writer.write3BitDouble(new u(1, 1, 1)), this._writer.writeBitDouble(0), this.r2000Plus && (this._writer.writeBitShort(e.attachmentPoint), this._writer.writeBitShort(e.lineSpacingStyle), this._writer.writeBitDouble(e.lineSpacingFactor), this._writer.writeBitDouble(e.measurement)), this.r2007Plus && (this._writer.writeBit(!1), this._writer.writeBit(e.flipArrow1), this._writer.writeBit(e.flipArrow2)), this._writer.write2RawDouble(new R(e.insertionPoint.x, e.insertionPoint.y)), this._writer.handleReferenceTyped(y.HardPointer, e.style), this._writer.handleReferenceTyped(y.HardPointer, e.block);
   }
   _writeDimensionLinear(e) {
     this._writeDimensionAligned(e), this._writer.writeBitDouble(e.rotation);
@@ -41528,7 +41528,7 @@ const FB = class FB extends Qe {
     this._writer.write3BitDouble(e.definitionPoint), this._writer.write3BitDouble(e.angleVertex), this._writer.writeBitDouble(e.leaderLength);
   }
   _writeDimensionAngular2Line(e) {
-    this._writer.write2RawDouble(new P(e.dimensionArc.x, e.dimensionArc.y)), this._writer.write3BitDouble(e.firstPoint), this._writer.write3BitDouble(e.secondPoint), this._writer.write3BitDouble(e.angleVertex), this._writer.write3BitDouble(e.definitionPoint);
+    this._writer.write2RawDouble(new R(e.dimensionArc.x, e.dimensionArc.y)), this._writer.write3BitDouble(e.firstPoint), this._writer.write3BitDouble(e.secondPoint), this._writer.write3BitDouble(e.angleVertex), this._writer.write3BitDouble(e.definitionPoint);
   }
   _writeDimensionAngular3Pt(e) {
     this._writer.write3BitDouble(e.definitionPoint), this._writer.write3BitDouble(e.firstPoint), this._writer.write3BitDouble(e.secondPoint), this._writer.write3BitDouble(e.angleVertex);
@@ -41639,7 +41639,7 @@ const FB = class FB extends Qe {
         const n = s.edges[0];
         this._writer.writeBit(n.hasBulge), this._writer.writeBit(n.isClosed), this._writer.writeBitLong(n.vertices.length);
         for (const o of n.vertices)
-          this._writer.write2RawDouble(new P(o.x, o.y)), n.hasBulge && this._writer.writeBitDouble(o.z);
+          this._writer.write2RawDouble(new R(o.x, o.y)), n.hasBulge && this._writer.writeBitDouble(o.z);
       } else {
         this._writer.writeBitLong(s.edges.length);
         for (const n of s.edges)
@@ -41654,7 +41654,7 @@ const FB = class FB extends Qe {
             for (const o of n.knots)
               this._writer.writeBitDouble(o);
             for (let o = 0; o < n.controlPoints.length; ++o)
-              this._writer.write2RawDouble(new P(n.controlPoints[o].x, n.controlPoints[o].y)), n.isRational && this._writer.writeBitDouble(n.controlPoints[o].z);
+              this._writer.write2RawDouble(new R(n.controlPoints[o].x, n.controlPoints[o].y)), n.isRational && this._writer.writeBitDouble(n.controlPoints[o].z);
             if (this.r2010Plus && (this._writer.writeBitLong(n.fitPoints.length), n.fitPoints.length > 0)) {
               for (const o of n.fitPoints)
                 this._writer.write2RawDouble(o);
@@ -43499,7 +43499,7 @@ const QB = class QB {
       const s = typeof r.getLocation3D == "function" ? r.getLocation3D() : r.location;
       if (typeof s == "object" && s !== null) {
         const n = s;
-        typeof n.x == "number" && typeof n.y == "number" && typeof n.z == "number" ? e.push(new u(n.x, n.y, n.z)) : typeof n.x == "number" && typeof n.y == "number" && e.push(new P(n.x, n.y));
+        typeof n.x == "number" && typeof n.y == "number" && typeof n.z == "number" ? e.push(new u(n.x, n.y, n.z)) : typeof n.x == "number" && typeof n.y == "number" && e.push(new R(n.x, n.y));
       }
     }
     return e;
@@ -47261,101 +47261,101 @@ jscad primitives booleans transforms extrusions hulls geometries geom2 geom3 cub
   const t = i.map((l) => l[0]), e = i.map((l) => l[1]), r = Math.max(...t) - Math.min(...t), s = Math.max(...e) - Math.min(...e), n = (Math.max(...e) + Math.min(...e)) / 2, o = Math.max(r, s);
   return i.map(([l, c]) => [l / o, (c - n) / o]).reverse();
 })();
-const R = (i, t, e = {}) => ({ name: i, kind: t, ...e }), rl = (i) => R(i, "point", { optional: !0, plane: "XY" }), KS = [
-  { name: "help", aliases: ["?"], description: "Command help", usage: "help [command]", category: "terminal", editsModel: !1, arguments: [R("command", "command", { optional: !0 })], headless: !0 },
+const P = (i, t, e = {}) => ({ name: i, kind: t, ...e }), rl = (i) => P(i, "point", { optional: !0, plane: "XY" }), KS = [
+  { name: "help", aliases: ["?"], description: "Command help", usage: "help [command]", category: "terminal", editsModel: !1, arguments: [P("command", "command", { optional: !0 })], headless: !0 },
   { name: "list", aliases: ["ls"], description: "List objects and sketches", usage: "list", category: "terminal", editsModel: !1, arguments: [], headless: !0 },
   { name: "clear", aliases: ["cls"], description: "Clear the terminal transcript", usage: "clear", category: "terminal", editsModel: !1, arguments: [] },
-  { name: "alias", aliases: [], description: "List, inspect or define a custom command alias", usage: "alias [name [command]]", category: "terminal", editsModel: !1, arguments: [R("name", "alias", { optional: !0 }), R("command", "command", { optional: !0 })] },
-  { name: "unalias", aliases: [], description: "Remove a custom command alias", usage: "unalias <name>", category: "terminal", editsModel: !1, arguments: [R("name", "alias")] },
+  { name: "alias", aliases: [], description: "List, inspect or define a custom command alias", usage: "alias [name [command]]", category: "terminal", editsModel: !1, arguments: [P("name", "alias", { optional: !0 }), P("command", "command", { optional: !0 })] },
+  { name: "unalias", aliases: [], description: "Remove a custom command alias", usage: "unalias <name>", category: "terminal", editsModel: !1, arguments: [P("name", "alias")] },
   { name: "repeat", aliases: [], description: "Repeat the last command or script", usage: "repeat", category: "terminal", editsModel: !0, arguments: [] },
-  { name: "box", aliases: ["b"], description: "Create a box", usage: "box [width,depth,height] [center]", category: "create", editsModel: !0, arguments: [R("size", "vector", { min: 0.01, max: 1e5 }), R("center", "point", { optional: !0 })], headless: !0 },
-  { name: "sphere", aliases: ["sp"], description: "Create a sphere", usage: "sphere [radius] [center]", category: "create", editsModel: !0, arguments: [R("radius", "number", { min: 0.01, max: 5e4 }), R("center", "point", { optional: !0 })], headless: !0 },
-  { name: "cylinder", aliases: ["cyl"], description: "Create a cylinder", usage: "cylinder [radius] [height] [center]", category: "create", editsModel: !0, arguments: [R("radius", "number", { min: 0.01, max: 5e4 }), R("height", "number", { min: 0.01, max: 1e5 }), R("center", "point", { optional: !0 })], headless: !0 },
-  { name: "text", aliases: [], description: "Create extruded 3D text using the built-in font engine", usage: 'text "<label>" [size] [height] [--font sans|serif|mono] [--name "name"]', category: "create", editsModel: !0, arguments: [R("label", "keyword"), R("size", "number", { optional: !0, min: 0.5, max: 5e3 }), R("height", "number", { optional: !0, min: 0.5, max: 5e3 })], headless: !0 },
-  { name: "convert-solid", aliases: ["mesh-to-solid"], description: "Convert a flat Z-prismatic imported triangle mesh into an editable sketch + extrusion solid", usage: 'convert-solid ["name"|id]', category: "feature", editsModel: !0, arguments: [R("target", "bodies", { optional: !0 })], headless: !0 },
-  { name: "loft", aliases: [], description: "Loft a solid across two or more closed sketches at ascending Z heights", usage: 'loft "Sketch1" "Sketch2" ["Sketch3" …] [--step <mm> | --heights z0,z1,…] [--smooth] [--name "name"]', category: "feature", editsModel: !0, arguments: [R("sketches", "sketch", { repeated: !0 })], headless: !0 },
-  { name: "sweep-path", aliases: [], description: "Sweep a closed profile sketch along a path sketch into a solid", usage: 'sweep-path "ProfileSketch" "PathSketch" [--steps <n>] [--name "name"]', category: "feature", editsModel: !0, arguments: [R("profile", "sketch"), R("path", "sketch")], headless: !0 },
-  { name: "datum-plane", aliases: [], description: "Create, list or delete reusable offset/angled datum planes for sketches", usage: 'datum-plane add <XY|XZ|YZ> [--offset <mm>] [--tilt-x <deg>] [--tilt-y <deg>] [--tilt-z <deg>] [--name "name"] | datum-plane list | datum-plane delete <name|id>', category: "feature", editsModel: !0, arguments: [R("action", "keyword")], headless: !0 },
-  { name: "step", aliases: [], description: "List, suppress/unsuppress, or reorder wrapper steps on a body feature timeline", usage: 'step list ["body"] | step suppress <stepId> | step unsuppress <stepId> | step move <stepId> <earlier|later>', category: "feature", editsModel: !0, arguments: [R("action", "keyword")], headless: !0 },
-  { name: "project-sketch", aliases: [], description: "Project a closed master sketch onto another plane or datum plane with optional clearance offset", usage: 'project-sketch <sketch> <XY|XZ|YZ|datum> [--offset <mm>] [--extrude <mm>] [--name "name"]', category: "feature", editsModel: !0, arguments: [R("sketch", "sketch"), R("plane", "keyword")], headless: !0 },
-  { name: "extrude-sketch", aliases: [], description: "Create a new extrusion body sharing an existing master sketch", usage: "extrude-sketch <sketch> <distance> [--symmetric]", category: "feature", editsModel: !0, arguments: [R("sketch", "sketch"), R("distance", "number")], headless: !0 },
+  { name: "box", aliases: ["b"], description: "Create a box", usage: "box [width,depth,height] [center]", category: "create", editsModel: !0, arguments: [P("size", "vector", { min: 0.01, max: 1e5 }), P("center", "point", { optional: !0 })], headless: !0 },
+  { name: "sphere", aliases: ["sp"], description: "Create a sphere", usage: "sphere [radius] [center]", category: "create", editsModel: !0, arguments: [P("radius", "number", { min: 0.01, max: 5e4 }), P("center", "point", { optional: !0 })], headless: !0 },
+  { name: "cylinder", aliases: ["cyl"], description: "Create a cylinder", usage: "cylinder [radius] [height] [center]", category: "create", editsModel: !0, arguments: [P("radius", "number", { min: 0.01, max: 5e4 }), P("height", "number", { min: 0.01, max: 1e5 }), P("center", "point", { optional: !0 })], headless: !0 },
+  { name: "text", aliases: [], description: "Create extruded 3D text using the built-in font engine", usage: 'text "<label>" [size] [height] [--font sans|serif|mono] [--name "name"]', category: "create", editsModel: !0, arguments: [P("label", "keyword"), P("size", "number", { optional: !0, min: 0.5, max: 5e3 }), P("height", "number", { optional: !0, min: 0.5, max: 5e3 })], headless: !0 },
+  { name: "convert-solid", aliases: ["mesh-to-solid"], description: "Convert a flat Z-prismatic imported triangle mesh into an editable sketch + extrusion solid", usage: 'convert-solid ["name"|id]', category: "feature", editsModel: !0, arguments: [P("target", "bodies", { optional: !0 })], headless: !0 },
+  { name: "loft", aliases: [], description: "Loft a solid across two or more closed sketches at ascending Z heights", usage: 'loft "Sketch1" "Sketch2" ["Sketch3" …] [--step <mm> | --heights z0,z1,…] [--smooth] [--name "name"]', category: "feature", editsModel: !0, arguments: [P("sketches", "sketch", { repeated: !0 })], headless: !0 },
+  { name: "sweep-path", aliases: [], description: "Sweep a closed profile sketch along a path sketch into a solid", usage: 'sweep-path "ProfileSketch" "PathSketch" [--steps <n>] [--name "name"]', category: "feature", editsModel: !0, arguments: [P("profile", "sketch"), P("path", "sketch")], headless: !0 },
+  { name: "datum-plane", aliases: [], description: "Create, list or delete reusable offset/angled datum planes for sketches", usage: 'datum-plane add <XY|XZ|YZ> [--offset <mm>] [--tilt-x <deg>] [--tilt-y <deg>] [--tilt-z <deg>] [--name "name"] | datum-plane list | datum-plane delete <name|id>', category: "feature", editsModel: !0, arguments: [P("action", "keyword")], headless: !0 },
+  { name: "step", aliases: [], description: "List, suppress/unsuppress, or reorder wrapper steps on a body feature timeline", usage: 'step list ["body"] | step suppress <stepId> | step unsuppress <stepId> | step move <stepId> <earlier|later>', category: "feature", editsModel: !0, arguments: [P("action", "keyword")], headless: !0 },
+  { name: "project-sketch", aliases: [], description: "Project a closed master sketch onto another plane or datum plane with optional clearance offset", usage: 'project-sketch <sketch> <XY|XZ|YZ|datum> [--offset <mm>] [--extrude <mm>] [--name "name"]', category: "feature", editsModel: !0, arguments: [P("sketch", "sketch"), P("plane", "keyword")], headless: !0 },
+  { name: "extrude-sketch", aliases: [], description: "Create a new extrusion body sharing an existing master sketch", usage: "extrude-sketch <sketch> <distance> [--symmetric]", category: "feature", editsModel: !0, arguments: [P("sketch", "sketch"), P("distance", "number")], headless: !0 },
   { name: "review", aliases: [], description: "Run a read-only structural health check of the current model (stale exact features, open sheets, meshes, suppressed steps, unused sketches/datums)", usage: "review", category: "analysis", editsModel: !1, arguments: [], headless: !0 },
   { name: "line", aliases: ["l"], description: "Draw an XY sketch line", usage: "line [start] [end]", category: "sketch", editsModel: !0, arguments: [{ ...rl("start"), optional: !1 }, { ...rl("end"), optional: !1 }], headless: !0 },
   { name: "rectangle", aliases: ["rect"], description: "Draw an XY sketch rectangle", usage: "rectangle [corner] [opposite]", category: "sketch", editsModel: !0, arguments: [{ ...rl("corner"), optional: !1 }, { ...rl("opposite"), optional: !1 }], headless: !0 },
-  { name: "circle", aliases: ["c"], description: "Draw an XY sketch circle", usage: "circle [center] [radius]", category: "sketch", editsModel: !0, arguments: [{ ...rl("center"), optional: !1 }, R("radius", "number", { min: 0.01, max: 1e5 })], headless: !0 },
-  { name: "extrude", aliases: ["ex"], description: "Extrude a closed sketch", usage: 'extrude [sketch ID or "name"] [height]', category: "feature", editsModel: !0, arguments: [R("sketch", "sketch"), R("height", "number", { min: 0.01, max: 1e5 })], headless: !0 },
-  { name: "constraint", aliases: ["constraints"], description: "Add, list, remove or clear geometric constraints on a closed outline sketch (horizontal, vertical, length, parallel, perpendicular, equal, angle, concentric, midpoint, symmetric)", usage: "constraint list|clear <sketch> | constraint remove <sketch> <n> | constraint add <sketch> horizontal|vertical|length|parallel|perpendicular|equal|angle|concentric|midpoint|symmetric …", category: "sketch", editsModel: !0, arguments: [R("action", "keyword", { values: ["add", "list", "remove", "clear"] }), R("options", "keyword", { optional: !0, repeated: !0 })], headless: !0 },
-  { name: "rollback", aliases: [], description: "View a body as it was right after an earlier step (view state only, never saved), or return to the end", usage: "rollback <step name|id> | rollback end", category: "view", editsModel: !1, arguments: [R("step", "keyword")], headless: !1 },
-  { name: "move", aliases: ["m"], description: "Move selected bodies between points", usage: "move [base] [destination]", category: "transform", editsModel: !0, arguments: [R("base", "point", { optional: !0 }), R("destination", "point")], headless: !0 },
-  { name: "rotate", aliases: ["ro"], description: "Rotate selected bodies by XYZ degrees", usage: "rotate [x,y,z]", category: "transform", editsModel: !0, arguments: [R("degrees", "vector")], headless: !0 },
-  { name: "scale", aliases: ["sc"], description: "Scale selected bodies by XYZ factors", usage: "scale [x,y,z]", category: "transform", editsModel: !0, arguments: [R("factors", "vector", { min: 0, max: 1e5 })], headless: !0 },
-  { name: "align", aliases: [], description: "Align two or more bodies to their collective min, center or max along X, Y or Z", usage: 'align <x|y|z> <min|center|max> [all|"name"|id ...]', category: "transform", editsModel: !0, arguments: [R("axis", "keyword", { values: ["x", "y", "z"] }), R("mode", "keyword", { values: ["min", "center", "max"] }), R("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
-  { name: "distribute", aliases: [], description: "Distribute three or more bodies evenly along X, Y or Z (by equal gaps or centers)", usage: 'distribute <x|y|z> [gaps|centers] [all|"name"|id ...]', category: "transform", editsModel: !0, arguments: [R("axis", "keyword", { values: ["x", "y", "z"] }), R("mode", "keyword", { optional: !0, values: ["gaps", "centers"] }), R("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
-  { name: "distance", aliases: ["dist", "ruler"], description: "Measure Euclidean distance and ΔX/ΔY/ΔZ between two 3D points or two bodies (read-only)", usage: 'distance <x1,y1,z1> <x2,y2,z2> | distance "bodyA" "bodyB"', category: "analysis", editsModel: !1, arguments: [R("from", "keyword"), R("to", "keyword")], headless: !0 },
-  { name: "select", aliases: ["sel"], description: "Select bodies by ID or exact name", usage: 'select [all|none|"name"|id ...]', category: "selection", editsModel: !1, arguments: [R("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
+  { name: "circle", aliases: ["c"], description: "Draw an XY sketch circle", usage: "circle [center] [radius]", category: "sketch", editsModel: !0, arguments: [{ ...rl("center"), optional: !1 }, P("radius", "number", { min: 0.01, max: 1e5 })], headless: !0 },
+  { name: "extrude", aliases: ["ex"], description: "Extrude a closed sketch", usage: 'extrude [sketch ID or "name"] [height]', category: "feature", editsModel: !0, arguments: [P("sketch", "sketch"), P("height", "number", { min: 0.01, max: 1e5 })], headless: !0 },
+  { name: "constraint", aliases: ["constraints"], description: "Add, list, remove or clear geometric constraints on a closed outline sketch (horizontal, vertical, length, parallel, perpendicular, equal, angle, concentric, midpoint, symmetric)", usage: "constraint list|clear <sketch> | constraint remove <sketch> <n> | constraint add <sketch> horizontal|vertical|length|parallel|perpendicular|equal|angle|concentric|midpoint|symmetric …", category: "sketch", editsModel: !0, arguments: [P("action", "keyword", { values: ["add", "list", "remove", "clear"] }), P("options", "keyword", { optional: !0, repeated: !0 })], headless: !0 },
+  { name: "rollback", aliases: [], description: "View a body as it was right after an earlier step (view state only, never saved), or return to the end", usage: "rollback <step name|id> | rollback end", category: "view", editsModel: !1, arguments: [P("step", "keyword")], headless: !1 },
+  { name: "move", aliases: ["m"], description: "Move selected bodies between points", usage: "move [base] [destination]", category: "transform", editsModel: !0, arguments: [P("base", "point", { optional: !0 }), P("destination", "point")], headless: !0 },
+  { name: "rotate", aliases: ["ro"], description: "Rotate selected bodies by XYZ degrees", usage: "rotate [x,y,z]", category: "transform", editsModel: !0, arguments: [P("degrees", "vector")], headless: !0 },
+  { name: "scale", aliases: ["sc"], description: "Scale selected bodies by XYZ factors", usage: "scale [x,y,z]", category: "transform", editsModel: !0, arguments: [P("factors", "vector", { min: 0, max: 1e5 })], headless: !0 },
+  { name: "align", aliases: [], description: "Align two or more bodies to their collective min, center or max along X, Y or Z", usage: 'align <x|y|z> <min|center|max> [all|"name"|id ...]', category: "transform", editsModel: !0, arguments: [P("axis", "keyword", { values: ["x", "y", "z"] }), P("mode", "keyword", { values: ["min", "center", "max"] }), P("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
+  { name: "distribute", aliases: [], description: "Distribute three or more bodies evenly along X, Y or Z (by equal gaps or centers)", usage: 'distribute <x|y|z> [gaps|centers] [all|"name"|id ...]', category: "transform", editsModel: !0, arguments: [P("axis", "keyword", { values: ["x", "y", "z"] }), P("mode", "keyword", { optional: !0, values: ["gaps", "centers"] }), P("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
+  { name: "distance", aliases: ["dist", "ruler"], description: "Measure Euclidean distance and ΔX/ΔY/ΔZ between two 3D points or two bodies (read-only)", usage: 'distance <x1,y1,z1> <x2,y2,z2> | distance "bodyA" "bodyB"', category: "analysis", editsModel: !1, arguments: [P("from", "keyword"), P("to", "keyword")], headless: !0 },
+  { name: "select", aliases: ["sel"], description: "Select bodies by ID or exact name", usage: 'select [all|none|"name"|id ...]', category: "selection", editsModel: !1, arguments: [P("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
   { name: "code", aliases: ["script"], description: "Open the persistent code workspace", usage: "code", category: "panel", editsModel: !1, arguments: [] },
   { name: "kcad", aliases: ["kernelcad"], description: "Open the kernelCAD script workspace", usage: "kcad", category: "panel", editsModel: !1, arguments: [] },
-  { name: "apply", aliases: [], description: "Replay a recorded model edit", usage: "apply <recorded JSON>", category: "replay", editsModel: !0, arguments: [R("record", "json")], headless: !0 },
-  { name: "export", aliases: [], description: "Export geometry", usage: 'export [step|ldraw [all|"name"|id ...]]', category: "exchange", editsModel: !1, arguments: [R("format", "keyword", { optional: !0, values: ["step", "ldraw"] }), R("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0, kernel: "exact" },
-  { name: "import", aliases: [], description: "Import a STEP or IGES file as exact bodies with the B-rep kernel (a STEP part with features recognised: add features), a FreeCAD file, a layerling project or an LDraw model", usage: "import step|iges|freecad|lyl|ldraw [file] [features]", category: "exchange", editsModel: !0, arguments: [R("format", "keyword", { values: ["step", "iges", "freecad", "lyl", "ldraw"] }), R("file", "file", { optional: !0 }), R("features", "keyword", { optional: !0, values: ["features"] })], headless: !0, kernel: "exact" },
-  { name: "ldraw", aliases: [], description: "Insert an LDraw library part by number (for example 3001) as a reference body for fit checks", usage: "ldraw part <number> [--colour <code>] [--at X,Y,Z] [--solid] [--online] [--non-commercial]", category: "exchange", editsModel: !0, arguments: [R("action", "keyword", { values: ["part"] }), R("part", "keyword")], headless: !0 },
-  { name: "measure", aliases: [], description: "Measure volume, area and bounds exactly with the B-rep kernel", usage: 'measure exact [all|"name"|id ...]', category: "analysis", editsModel: !1, arguments: [R("mode", "keyword", { values: ["exact"] }), R("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0, kernel: "exact" },
-  { name: "check", aliases: ["dfm"], description: "Check bodies for manufacturing (FDM, CNC milling, laser-cut sheet, injection moulding, bent sheet metal) on the exact B-rep where they have one; read-only", usage: 'check fdm|cnc|laser|molding|sheet-metal [all|"name"|id ...] [--tool <mm>] [--axes +z,+x] [--depth-ratio <n>] [--dogbones] [--pull +z] [--draft <deg>] [--min-wall <mm>] [--max-wall <mm>] [--variation <fraction>] [--nozzle <mm>] [--min-hole <mm>] [--min-radius <mm>] [--max-radius <mm>] [--edge-break none|external|internal|all] [--bend-ratio <n>] [--flange <n>] [--mesh]', category: "analysis", editsModel: !1, arguments: [R("process", "keyword", { values: ["fdm", "cnc", "laser", "molding"] }), R("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
-  { name: "faces", aliases: [], description: "List the exact faces of bodies with their stable names, optionally of one surface kind or nearest a point; read-only", usage: 'faces [all|"name"|id ...] [--kind plane|cylinder|cone|sphere|torus|…] [--near X,Y,Z]', category: "analysis", editsModel: !1, arguments: [R("targets", "bodies", { optional: !0, repeated: !0 }), R("kind", "keyword", { optional: !0, values: ["--kind"] }), R("near", "keyword", { optional: !0, values: ["--near"] })], headless: !0, kernel: "exact" },
-  { name: "edges", aliases: [], description: "List the exact B-rep edges of bodies, numbered for fillet and chamfer", usage: 'edges ["name"|id ...]', category: "analysis", editsModel: !1, arguments: [R("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0, kernel: "exact" },
-  { name: "fillet", aliases: [], description: "Round edges exactly with the B-rep kernel", usage: 'fillet <radius> [all|"name"|id ...] [--face <normal>] | fillet <radius> "name"|id edges <number|reference> ... | fillet <radius> "name"|id group line|size <number|reference> | fillet <radius> "name"|id group around <face>', category: "feature", editsModel: !0, arguments: [R("radius", "number", { min: 0.01, max: 1e4 }), R("targets", "bodies", { optional: !0, repeated: !0 }), R("face", "keyword", { optional: !0, values: ["--face"] })], headless: !0, kernel: "exact" },
-  { name: "chamfer", aliases: [], description: "Bevel edges exactly with the B-rep kernel", usage: 'chamfer <distance> [all|"name"|id ...] [--face <normal>] [--distance2 <mm>|--angle <degrees> --on <normal>] | chamfer <distance> "name"|id edges <number|reference> ... | chamfer <distance> "name"|id group line|size <number|reference> | chamfer <distance> "name"|id group around <face>', category: "feature", editsModel: !0, arguments: [R("distance", "number", { min: 0.01, max: 1e4 }), R("targets", "bodies", { optional: !0, repeated: !0 }), R("face", "keyword", { optional: !0, values: ["--face"] }), R("leg", "keyword", { optional: !0, values: ["--distance2", "--angle", "--on"] })], headless: !0, kernel: "exact" },
-  { name: "shell", aliases: [], description: "Hollow a body to a wall thickness with open faces, exactly with the B-rep kernel", usage: 'shell <thickness> [all|"name"|id ...] --open <normal> [--open <normal> ...] [--outward] | shell <thickness> [all|"name"|id ...] --closed [--outward]', category: "feature", editsModel: !0, arguments: [R("thickness", "number", { min: 0.01, max: 1e4 }), R("targets", "bodies", { optional: !0, repeated: !0 }), R("open", "keyword", { values: ["--open", "--closed", "--outward"], repeated: !0 })], headless: !0, kernel: "exact" },
-  { name: "draft", aliases: [], description: "Tilt faces by a draft angle so that a moulded part comes out of its mould, exactly with the B-rep kernel", usage: 'draft <angle> [all|"name"|id ...] --face <normal> [--face <normal> ...] [--keep <normal>]', category: "feature", editsModel: !0, arguments: [R("angle", "number", { min: -89, max: 89 }), R("targets", "bodies", { optional: !0, repeated: !0 }), R("face", "keyword", { values: ["--face"], repeated: !0 }), R("keep", "keyword", { optional: !0, values: ["--keep"] })], headless: !0, kernel: "exact" },
-  { name: "sheetmetal", aliases: [], description: "Sheet metal: make a plate, add flanges, bends and cut-outs, change them, and unfold the part with its bend table and DXF for cutting", usage: 'sheetmetal plate <width>x<depth>x<thickness>|<thickness> --sketch "name"|"body" [--radius <mm>] [--k <0…1>|din6935] | sheetmetal flange <length> ["body"] [--angle <deg>] [--position inward|edge] [--radius <mm>] [--k <k>] edges <number|reference> ... | sheetmetal bend <angle> ["body"] --line X1,Y1,X2,Y2 [--on <face>] [--moves left|right] [--radius <mm>] [--k <k>] | sheetmetal cut ["body"] --circle <d>|--rect <w>x<h>|--sketch "name" [--at X,Y] [--turn <deg>] [--on <face>] | sheetmetal edit <feature> --length|--angle|--position|--radius|--k|--thickness|--line|--moves|--at|--size|--height|--turn <value> ... | sheetmetal list ["body"] | sheetmetal flat ["body"] [--dxf [--bend-lines]] [--k <k>]', category: "feature", editsModel: !0, arguments: [R("action", "keyword", { values: ["plate", "flange", "bend", "cut", "edit", "list", "flat"] }), R("options", "keyword", { optional: !0, repeated: !0 })], headless: !0, kernel: "exact" },
-  { name: "face-sketch", aliases: ["onface"], description: "Sketch on a flat face of a body: extrude the sketch outward from the face, or cut it into the body to a depth or through; the sketch follows the face when the body changes", usage: 'face-sketch extrude <distance> | cut <depth>|through | sketch ["body"|id] --face <name|top|bottom|front|back|left|right> --rect <width>x<height>|--circle <diameter>|--outline "X,Y X,Y …"|--sketch "name"|id [--at X,Y]; face-sketch edit <feature> [--distance|--depth <mm>|--through] [--face <face>]; face-sketch frame ["body"|id] --face <face>', category: "feature", editsModel: !0, arguments: [R("action", "keyword", { values: ["extrude", "cut", "sketch", "edit", "frame"] }), R("options", "keyword", { optional: !0, repeated: !0 })], headless: !0, kernel: "exact" },
-  { name: "surface", aliases: [], description: "Surfaces: make a sheet through points, between or along curves or edges, filling a loop, a four-curve Coons patch, or a curve network; thicken, extend, fillet, trim, join sheets into a closed body, close flat openings, or cut a solid with a sheet", usage: 'surface grid "x,y,z …; …" | surface cloud "x,y,z …" [--controls <n>] [--smoothing <0…1>] [--tolerance <mm>] | surface between --line|--spline|--arc "x,y,z …" ×2 | surface between "body" edges <a> <b> | surface along <curve>|"body" edges <n> … --direction X,Y,Z --distance <mm> | surface fill <curve> …|"body" edges <n> … | surface coons <curve> ×4|"body" edges <e1> <e2> <e3> <e4> | surface network --u-line|--u-spline|--u-arc "…" ×2+ --v-line|--v-spline|--v-arc "…" ×2+ | surface thicken <mm> ["sheet"] [--both] | surface extend <mm> ["sheet"] [--side all|u0|u1|v0|v1] | surface join "sheet" "sheet" … [--close] [--gap <mm>] | surface close ["sheet"] | surface cut ["body"] --with "sheet" [--keep above|below|both] | surface edit <name> --thickness|--radius|--both|--gap|--keep|--side|--distance|--direction|--tolerance <value> | surface list', category: "feature", editsModel: !0, arguments: [R("action", "keyword", { values: ["grid", "cloud", "between", "along", "fill", "coons", "network", "thicken", "extend", "join", "close", "cut", "fillet", "trim", "edit", "list"] }), R("options", "keyword", { optional: !0, repeated: !0 })], headless: !0, kernel: "exact" },
-  { name: "recompute", aliases: [], description: "Recompute out-of-date exact fillets, chamfers, shells and drafts with the B-rep kernel", usage: 'recompute exact [all|"name"|id ...]', category: "feature", editsModel: !0, arguments: [R("mode", "keyword", { values: ["exact"] }), R("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0, kernel: "exact" },
-  { name: "remove-feature", aliases: [], description: "Remove an exact fillet, chamfer, shell or draft; the body under it takes its place", usage: 'remove-feature ["name"|id]', category: "feature", editsModel: !0, arguments: [R("feature", "keyword", { optional: !0 })], headless: !0, kernel: "exact" },
-  { name: "edge-group", aliases: [], description: "A fillet or chamfer that keeps the rule its edges were chosen by: say what the rule finds now; when that is another number of edges, take all of them or keep the edges chosen and drop the rule", usage: 'edge-group ["name"|id] [take|keep]', category: "feature", editsModel: !0, arguments: [R("feature", "keyword", { optional: !0 }), R("action", "keyword", { optional: !0, values: ["take", "keep"] })], headless: !0, kernel: "exact" },
-  { name: "script-number", aliases: ["code-number"], description: "Read and change the numbers inside a script body: list those of the script or of one face (with what each changes, or why it cannot be changed), and set one, naming the number expected there; a parameter's value changes the parameter. Comments and formatting stay; one Undo step", usage: 'script-number list ["body"|id] [--face <face>]; script-number set ["body"|id] <@offset|parameter> <old> <new> [--face <face>]', category: "edit", editsModel: !0, arguments: [R("action", "keyword", { values: ["list", "set"] }), R("options", "keyword", { optional: !0, repeated: !0 })], headless: !0 },
-  { name: "upgrade-lofts", aliases: [], description: "Rebuild triangulated lofts (CAD Script revision 1) as ruled surfaces in one Undo step", usage: 'upgrade-lofts [all|"name"|id ...]', category: "edit", editsModel: !0, arguments: [R("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
-  { name: "hole", aliases: [], description: "Add a standard hole: ISO 273 clearance, tapped, counterbore, countersink or heat-set insert pocket", usage: 'hole <clearance|tapped|counterbore|countersink|heat-set> <M2…M20> [close|normal|loose] [fit "M3 loose"] [<depth>|through <thickness>] [at X,Y,Z] [axis X,Y,Z] [in "body"|id]', category: "feature", editsModel: !0, arguments: [R("type", "keyword", { values: ["clearance", "tapped", "counterbore", "countersink", "heat-set"] }), R("thread", "keyword", { values: ["M2", "M2.5", "M3", "M4", "M5", "M6", "M8", "M10", "M12", "M16", "M20"] }), R("options", "keyword", { optional: !0, repeated: !0 })], headless: !0 },
-  { name: "fasten", aliases: [], description: "Place ISO fasteners in standard holes: the screw, washers and nut each hole needs", usage: "fasten [hole|body|M3 ...] [socket-head|button-head|countersunk|hex-bolt|heat-set-insert] [screw|bolt] [length <mm>] [envelope|threaded]", category: "feature", editsModel: !0, arguments: [R("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
-  { name: "part", aliases: [], description: "Insert a standard part with ISO dimensions: screw, nut, washer or heat-set insert", usage: "part <socket-head|button-head|countersunk|hex-bolt|set-screw|hex-nut|washer|heat-set-insert> <M2…M20> [length] [at X,Y,Z] [axis X,Y,Z] [envelope|threaded]", category: "create", editsModel: !0, arguments: [R("family", "keyword", { values: ["socket-head", "button-head", "countersunk", "hex-bolt", "set-screw", "hex-nut", "washer", "heat-set-insert"] }), R("thread", "keyword"), R("options", "keyword", { optional: !0, repeated: !0 })], headless: !0 },
-  { name: "fasteners", aliases: [], description: "List the ISO fastener tables: clearance holes, tap drills, heads, nuts, washers, inserts", usage: "fasteners [M2…M20]", category: "analysis", editsModel: !1, arguments: [R("thread", "keyword", { optional: !0 })], headless: !0 },
-  { name: "split", aliases: [], description: "Split a body at a plane into two bodies (both kernels; the exact path cuts the B-rep)", usage: 'split ["name"|id] <x|y|z|-x|-y|-z|X,Y,Z> [offset] [both|positive|negative]', category: "feature", editsModel: !0, arguments: [R("targets", "bodies", { optional: !0 }), R("normal", "keyword"), R("offset", "number", { optional: !0, min: -1e5, max: 1e5 }), R("keep", "keyword", { optional: !0, values: ["both", "positive", "negative"] })], headless: !0 },
-  { name: "repair", aliases: ["mend"], description: "Repair mesh bodies (STL, OBJ, PLY, 3MF): join corners a hair apart, remove triangles without area and doubled ones, split T-junctions, turn triangles and shells to face the right way, close openings and merge overlapping shells; lists every change, refuses what it cannot fix safely, one Undo step", usage: K6, category: "feature", editsModel: !0, arguments: [R("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
-  { name: "lay-flat", aliases: ["face-down"], description: "Put a face of a body on the bed: turn the body about its middle so that the given direction (out of that face) points down, then drop it onto the bed; reports how much lies on the bed. One Undo step", usage: 'lay-flat ["name"|id] <x|-x|y|-y|z|-z|X,Y,Z>', category: "transform", editsModel: !0, arguments: [R("targets", "bodies", { optional: !0 }), R("direction", "keyword")], headless: !0 },
-  { name: "fit-bed", aliases: ["split-to-fit"], description: "Split a body that is too large for the bed into pieces that fit, with holes for alignment pins at every joint (at least two per pair of pieces) and the pins as bodies to print; one Undo step", usage: 'fit-bed ["name"|id] [bed X,Y,Z] [pin <diameter>] [pin-length <mm>] [clearance <mm>] [wall <mm>] [no-pins]', category: "feature", editsModel: !0, arguments: [R("targets", "bodies", { optional: !0 })], headless: !0 },
-  { name: "estimate", aliases: ["filament", "print-time"], description: "Filament weight, length and print time as a slicer would print the bodies: walls, top and bottom skins and infill instead of solid bodies, with the range of the error measured against a slicer; time is far less certain than weight; read-only", usage: J6, category: "analysis", editsModel: !1, arguments: [R("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
-  { name: "materials", aliases: ["mass"], description: "Report the material, colour, volume and mass of each body, per material and per colour, and fused or overlapping materials; read-only", usage: 'materials [all|"name"|id ...] [--exact]', category: "analysis", editsModel: !1, arguments: [R("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
-  { name: "blends", aliases: [], description: "Inspect the fillets, rounds, chamfers and freeform blends of bodies on their exact B-rep, with their radii and tangency; read-only", usage: 'blends [all|"name"|id ...]', category: "analysis", editsModel: !1, arguments: [R("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0, kernel: "exact" },
-  { name: "evidence", aliases: [], description: "STEP evidence: exact measures and a topology summary of a STEP file, or of the model's bodies written as STEP and read back; read-only", usage: 'evidence step [all|"name"|id ...] | evidence step --file <file.step>', category: "analysis", editsModel: !1, arguments: [R("format", "keyword", { values: ["step"] }), R("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0, kernel: "exact" },
-  { name: "group", aliases: [], description: "Group top-level bodies under a name (an assembly)", usage: 'group "name" [bodies…] [in "group"]', category: "edit", editsModel: !0, arguments: [R("name", "keyword"), R("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
-  { name: "ungroup", aliases: [], description: "Dissolve a group; its bodies move to the parent group", usage: 'ungroup "group"', category: "edit", editsModel: !0, arguments: [R("group", "keyword")], headless: !0 },
+  { name: "apply", aliases: [], description: "Replay a recorded model edit", usage: "apply <recorded JSON>", category: "replay", editsModel: !0, arguments: [P("record", "json")], headless: !0 },
+  { name: "export", aliases: [], description: "Export geometry", usage: 'export [step|ldraw [all|"name"|id ...]]', category: "exchange", editsModel: !1, arguments: [P("format", "keyword", { optional: !0, values: ["step", "ldraw"] }), P("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0, kernel: "exact" },
+  { name: "import", aliases: [], description: "Import a STEP or IGES file as exact bodies with the B-rep kernel (a STEP part with features recognised: add features), a FreeCAD file, a layerling project or an LDraw model", usage: "import step|iges|freecad|lyl|ldraw [file] [features]", category: "exchange", editsModel: !0, arguments: [P("format", "keyword", { values: ["step", "iges", "freecad", "lyl", "ldraw"] }), P("file", "file", { optional: !0 }), P("features", "keyword", { optional: !0, values: ["features"] })], headless: !0, kernel: "exact" },
+  { name: "ldraw", aliases: [], description: "Insert an LDraw library part by number (for example 3001) as a reference body for fit checks", usage: "ldraw part <number> [--colour <code>] [--at X,Y,Z] [--solid] [--online] [--non-commercial]", category: "exchange", editsModel: !0, arguments: [P("action", "keyword", { values: ["part"] }), P("part", "keyword")], headless: !0 },
+  { name: "measure", aliases: [], description: "Measure volume, area and bounds exactly with the B-rep kernel", usage: 'measure exact [all|"name"|id ...]', category: "analysis", editsModel: !1, arguments: [P("mode", "keyword", { values: ["exact"] }), P("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0, kernel: "exact" },
+  { name: "check", aliases: ["dfm"], description: "Check bodies for manufacturing (FDM, CNC milling, laser-cut sheet, injection moulding, bent sheet metal) on the exact B-rep where they have one; read-only", usage: 'check fdm|cnc|laser|molding|sheet-metal [all|"name"|id ...] [--tool <mm>] [--axes +z,+x] [--depth-ratio <n>] [--dogbones] [--pull +z] [--draft <deg>] [--min-wall <mm>] [--max-wall <mm>] [--variation <fraction>] [--nozzle <mm>] [--min-hole <mm>] [--min-radius <mm>] [--max-radius <mm>] [--edge-break none|external|internal|all] [--bend-ratio <n>] [--flange <n>] [--mesh]', category: "analysis", editsModel: !1, arguments: [P("process", "keyword", { values: ["fdm", "cnc", "laser", "molding"] }), P("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
+  { name: "faces", aliases: [], description: "List the exact faces of bodies with their stable names, optionally of one surface kind or nearest a point; read-only", usage: 'faces [all|"name"|id ...] [--kind plane|cylinder|cone|sphere|torus|…] [--near X,Y,Z]', category: "analysis", editsModel: !1, arguments: [P("targets", "bodies", { optional: !0, repeated: !0 }), P("kind", "keyword", { optional: !0, values: ["--kind"] }), P("near", "keyword", { optional: !0, values: ["--near"] })], headless: !0, kernel: "exact" },
+  { name: "edges", aliases: [], description: "List the exact B-rep edges of bodies, numbered for fillet and chamfer", usage: 'edges ["name"|id ...]', category: "analysis", editsModel: !1, arguments: [P("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0, kernel: "exact" },
+  { name: "fillet", aliases: [], description: "Round edges exactly with the B-rep kernel", usage: 'fillet <radius> [all|"name"|id ...] [--face <normal>] [--end <mm>] | fillet <radius> "name"|id edges <number|reference> ... [--end <mm>] | fillet <radius> "name"|id group line|size <number|reference> [--end <mm>] | fillet <radius> "name"|id group around <face> [--end <mm>]', category: "feature", editsModel: !0, arguments: [P("radius", "number", { min: 0.01, max: 1e4 }), P("targets", "bodies", { optional: !0, repeated: !0 }), P("face", "keyword", { optional: !0, values: ["--face"] }), P("end", "keyword", { optional: !0, values: ["--end"] })], headless: !0, kernel: "exact" },
+  { name: "chamfer", aliases: [], description: "Bevel edges exactly with the B-rep kernel", usage: 'chamfer <distance> [all|"name"|id ...] [--face <normal>] [--distance2 <mm>|--angle <degrees> --on <normal>] | chamfer <distance> "name"|id edges <number|reference> ... | chamfer <distance> "name"|id group line|size <number|reference> | chamfer <distance> "name"|id group around <face>', category: "feature", editsModel: !0, arguments: [P("distance", "number", { min: 0.01, max: 1e4 }), P("targets", "bodies", { optional: !0, repeated: !0 }), P("face", "keyword", { optional: !0, values: ["--face"] }), P("leg", "keyword", { optional: !0, values: ["--distance2", "--angle", "--on"] })], headless: !0, kernel: "exact" },
+  { name: "shell", aliases: [], description: "Hollow a body to a wall thickness with open faces, exactly with the B-rep kernel", usage: 'shell <thickness> [all|"name"|id ...] --open <normal> [--open <normal> ...] [--outward] | shell <thickness> [all|"name"|id ...] --closed [--outward]', category: "feature", editsModel: !0, arguments: [P("thickness", "number", { min: 0.01, max: 1e4 }), P("targets", "bodies", { optional: !0, repeated: !0 }), P("open", "keyword", { values: ["--open", "--closed", "--outward"], repeated: !0 })], headless: !0, kernel: "exact" },
+  { name: "draft", aliases: [], description: "Tilt faces by a draft angle so that a moulded part comes out of its mould, exactly with the B-rep kernel", usage: 'draft <angle> [all|"name"|id ...] --face <normal> [--face <normal> ...] [--keep <normal>]', category: "feature", editsModel: !0, arguments: [P("angle", "number", { min: -89, max: 89 }), P("targets", "bodies", { optional: !0, repeated: !0 }), P("face", "keyword", { values: ["--face"], repeated: !0 }), P("keep", "keyword", { optional: !0, values: ["--keep"] })], headless: !0, kernel: "exact" },
+  { name: "sheetmetal", aliases: [], description: "Sheet metal: make a plate, add flanges, bends and cut-outs, change them, and unfold the part with its bend table and DXF for cutting", usage: 'sheetmetal plate <width>x<depth>x<thickness>|<thickness> --sketch "name"|"body" [--radius <mm>] [--k <0…1>|din6935] | sheetmetal flange <length> ["body"] [--angle <deg>] [--position inward|edge] [--radius <mm>] [--k <k>] edges <number|reference> ... | sheetmetal bend <angle> ["body"] --line X1,Y1,X2,Y2 [--on <face>] [--moves left|right] [--radius <mm>] [--k <k>] | sheetmetal cut ["body"] --circle <d>|--rect <w>x<h>|--sketch "name" [--at X,Y] [--turn <deg>] [--on <face>] | sheetmetal edit <feature> --length|--angle|--position|--radius|--k|--thickness|--line|--moves|--at|--size|--height|--turn <value> ... | sheetmetal list ["body"] | sheetmetal flat ["body"] [--dxf [--bend-lines]] [--k <k>]', category: "feature", editsModel: !0, arguments: [P("action", "keyword", { values: ["plate", "flange", "bend", "cut", "edit", "list", "flat"] }), P("options", "keyword", { optional: !0, repeated: !0 })], headless: !0, kernel: "exact" },
+  { name: "face-sketch", aliases: ["onface"], description: "Sketch on a flat face of a body: extrude the sketch outward from the face, or cut it into the body to a depth or through; the sketch follows the face when the body changes", usage: 'face-sketch extrude <distance> | cut <depth>|through | sketch ["body"|id] --face <name|top|bottom|front|back|left|right> --rect <width>x<height>|--circle <diameter>|--outline "X,Y X,Y …"|--sketch "name"|id [--at X,Y]; face-sketch edit <feature> [--distance|--depth <mm>|--through] [--face <face>]; face-sketch frame ["body"|id] --face <face>', category: "feature", editsModel: !0, arguments: [P("action", "keyword", { values: ["extrude", "cut", "sketch", "edit", "frame"] }), P("options", "keyword", { optional: !0, repeated: !0 })], headless: !0, kernel: "exact" },
+  { name: "surface", aliases: [], description: "Surfaces: make a sheet through points, between or along curves or edges, filling a loop, a four-curve Coons patch, or a curve network; thicken, extend, fillet, trim, join sheets into a closed body, close flat openings, or cut a solid with a sheet", usage: 'surface grid "x,y,z …; …" | surface cloud "x,y,z …" [--controls <n>] [--smoothing <0…1>] [--tolerance <mm>] | surface between --line|--spline|--arc "x,y,z …" ×2 | surface between "body" edges <a> <b> | surface along <curve>|"body" edges <n> … --direction X,Y,Z --distance <mm> | surface fill <curve> …|"body" edges <n> … | surface coons <curve> ×4|"body" edges <e1> <e2> <e3> <e4> | surface network --u-line|--u-spline|--u-arc "…" ×2+ --v-line|--v-spline|--v-arc "…" ×2+ | surface thicken <mm> ["sheet"] [--both] | surface extend <mm> ["sheet"] [--side all|u0|u1|v0|v1] | surface join "sheet" "sheet" … [--close] [--gap <mm>] | surface close ["sheet"] | surface cut ["body"] --with "sheet" [--keep above|below|both] | surface edit <name> --thickness|--radius|--both|--gap|--keep|--side|--distance|--direction|--tolerance <value> | surface list', category: "feature", editsModel: !0, arguments: [P("action", "keyword", { values: ["grid", "cloud", "between", "along", "fill", "coons", "network", "thicken", "extend", "join", "close", "cut", "fillet", "trim", "edit", "list"] }), P("options", "keyword", { optional: !0, repeated: !0 })], headless: !0, kernel: "exact" },
+  { name: "recompute", aliases: [], description: "Recompute out-of-date exact fillets, chamfers, shells and drafts with the B-rep kernel", usage: 'recompute exact [all|"name"|id ...]', category: "feature", editsModel: !0, arguments: [P("mode", "keyword", { values: ["exact"] }), P("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0, kernel: "exact" },
+  { name: "remove-feature", aliases: [], description: "Remove an exact fillet, chamfer, shell or draft; the body under it takes its place", usage: 'remove-feature ["name"|id]', category: "feature", editsModel: !0, arguments: [P("feature", "keyword", { optional: !0 })], headless: !0, kernel: "exact" },
+  { name: "edge-group", aliases: [], description: "A fillet or chamfer that keeps the rule its edges were chosen by: say what the rule finds now; when that is another number of edges, take all of them or keep the edges chosen and drop the rule", usage: 'edge-group ["name"|id] [take|keep]', category: "feature", editsModel: !0, arguments: [P("feature", "keyword", { optional: !0 }), P("action", "keyword", { optional: !0, values: ["take", "keep"] })], headless: !0, kernel: "exact" },
+  { name: "script-number", aliases: ["code-number"], description: "Read and change the numbers inside a script body: list those of the script or of one face (with what each changes, or why it cannot be changed), and set one, naming the number expected there; a parameter's value changes the parameter. Comments and formatting stay; one Undo step", usage: 'script-number list ["body"|id] [--face <face>]; script-number set ["body"|id] <@offset|parameter> <old> <new> [--face <face>]', category: "edit", editsModel: !0, arguments: [P("action", "keyword", { values: ["list", "set"] }), P("options", "keyword", { optional: !0, repeated: !0 })], headless: !0 },
+  { name: "upgrade-lofts", aliases: [], description: "Rebuild triangulated lofts (CAD Script revision 1) as ruled surfaces in one Undo step", usage: 'upgrade-lofts [all|"name"|id ...]', category: "edit", editsModel: !0, arguments: [P("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
+  { name: "hole", aliases: [], description: "Add a standard hole: ISO 273 clearance, tapped, counterbore, countersink or heat-set insert pocket", usage: 'hole <clearance|tapped|counterbore|countersink|heat-set> <M2…M20> [close|normal|loose] [fit "M3 loose"] [<depth>|through <thickness>] [at X,Y,Z] [axis X,Y,Z] [in "body"|id]', category: "feature", editsModel: !0, arguments: [P("type", "keyword", { values: ["clearance", "tapped", "counterbore", "countersink", "heat-set"] }), P("thread", "keyword", { values: ["M2", "M2.5", "M3", "M4", "M5", "M6", "M8", "M10", "M12", "M16", "M20"] }), P("options", "keyword", { optional: !0, repeated: !0 })], headless: !0 },
+  { name: "fasten", aliases: [], description: "Place ISO fasteners in standard holes: the screw, washers and nut each hole needs", usage: "fasten [hole|body|M3 ...] [socket-head|button-head|countersunk|hex-bolt|heat-set-insert] [screw|bolt] [length <mm>] [envelope|threaded]", category: "feature", editsModel: !0, arguments: [P("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
+  { name: "part", aliases: [], description: "Insert a standard part with ISO dimensions: screw, nut, washer or heat-set insert", usage: "part <socket-head|button-head|countersunk|hex-bolt|set-screw|hex-nut|washer|heat-set-insert> <M2…M20> [length] [at X,Y,Z] [axis X,Y,Z] [envelope|threaded]", category: "create", editsModel: !0, arguments: [P("family", "keyword", { values: ["socket-head", "button-head", "countersunk", "hex-bolt", "set-screw", "hex-nut", "washer", "heat-set-insert"] }), P("thread", "keyword"), P("options", "keyword", { optional: !0, repeated: !0 })], headless: !0 },
+  { name: "fasteners", aliases: [], description: "List the ISO fastener tables: clearance holes, tap drills, heads, nuts, washers, inserts", usage: "fasteners [M2…M20]", category: "analysis", editsModel: !1, arguments: [P("thread", "keyword", { optional: !0 })], headless: !0 },
+  { name: "split", aliases: [], description: "Split a body at a plane into two bodies (both kernels; the exact path cuts the B-rep)", usage: 'split ["name"|id] <x|y|z|-x|-y|-z|X,Y,Z> [offset] [both|positive|negative]', category: "feature", editsModel: !0, arguments: [P("targets", "bodies", { optional: !0 }), P("normal", "keyword"), P("offset", "number", { optional: !0, min: -1e5, max: 1e5 }), P("keep", "keyword", { optional: !0, values: ["both", "positive", "negative"] })], headless: !0 },
+  { name: "repair", aliases: ["mend"], description: "Repair mesh bodies (STL, OBJ, PLY, 3MF): join corners a hair apart, remove triangles without area and doubled ones, split T-junctions, turn triangles and shells to face the right way, close openings and merge overlapping shells; lists every change, refuses what it cannot fix safely, one Undo step", usage: K6, category: "feature", editsModel: !0, arguments: [P("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
+  { name: "lay-flat", aliases: ["face-down"], description: "Put a face of a body on the bed: turn the body about its middle so that the given direction (out of that face) points down, then drop it onto the bed; reports how much lies on the bed. One Undo step", usage: 'lay-flat ["name"|id] <x|-x|y|-y|z|-z|X,Y,Z>', category: "transform", editsModel: !0, arguments: [P("targets", "bodies", { optional: !0 }), P("direction", "keyword")], headless: !0 },
+  { name: "fit-bed", aliases: ["split-to-fit"], description: "Split a body that is too large for the bed into pieces that fit, with holes for alignment pins at every joint (at least two per pair of pieces) and the pins as bodies to print; one Undo step", usage: 'fit-bed ["name"|id] [bed X,Y,Z] [pin <diameter>] [pin-length <mm>] [clearance <mm>] [wall <mm>] [no-pins]', category: "feature", editsModel: !0, arguments: [P("targets", "bodies", { optional: !0 })], headless: !0 },
+  { name: "estimate", aliases: ["filament", "print-time"], description: "Filament weight, length and print time as a slicer would print the bodies: walls, top and bottom skins and infill instead of solid bodies, with the range of the error measured against a slicer; time is far less certain than weight; read-only", usage: J6, category: "analysis", editsModel: !1, arguments: [P("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
+  { name: "materials", aliases: ["mass"], description: "Report the material, colour, volume and mass of each body, per material and per colour, and fused or overlapping materials; read-only", usage: 'materials [all|"name"|id ...] [--exact]', category: "analysis", editsModel: !1, arguments: [P("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
+  { name: "blends", aliases: [], description: "Inspect the fillets, rounds, chamfers and freeform blends of bodies on their exact B-rep, with their radii and tangency; read-only", usage: 'blends [all|"name"|id ...]', category: "analysis", editsModel: !1, arguments: [P("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0, kernel: "exact" },
+  { name: "evidence", aliases: [], description: "STEP evidence: exact measures and a topology summary of a STEP file, or of the model's bodies written as STEP and read back; read-only", usage: 'evidence step [all|"name"|id ...] | evidence step --file <file.step>', category: "analysis", editsModel: !1, arguments: [P("format", "keyword", { values: ["step"] }), P("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0, kernel: "exact" },
+  { name: "group", aliases: [], description: "Group top-level bodies under a name (an assembly)", usage: 'group "name" [bodies…] [in "group"]', category: "edit", editsModel: !0, arguments: [P("name", "keyword"), P("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
+  { name: "ungroup", aliases: [], description: "Dissolve a group; its bodies move to the parent group", usage: 'ungroup "group"', category: "edit", editsModel: !0, arguments: [P("group", "keyword")], headless: !0 },
   { name: "groups", aliases: [], description: "List the assembly: groups, bodies, exploded views and configurations", usage: "groups", category: "analysis", editsModel: !1, arguments: [], headless: !0 },
-  { name: "suppress", aliases: [], description: "Leave bodies out of the model (not built, exported, simulated or drawn) until unsuppressed", usage: "suppress [bodies…]", category: "edit", editsModel: !0, arguments: [R("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
-  { name: "unsuppress", aliases: [], description: "Put suppressed bodies back into the model", usage: "unsuppress [bodies…|all]", category: "edit", editsModel: !0, arguments: [R("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
-  { name: "config", aliases: ["configuration"], description: "Configurations: named parameter values and suppressed bodies, saved and switched in one Undo step", usage: 'config [save|use|delete "name"]', category: "edit", editsModel: !0, arguments: [R("action", "keyword", { optional: !0, values: ["save", "use", "delete"] }), R("name", "keyword", { optional: !0 })], headless: !0 },
-  { name: "explode", aliases: [], description: "Exploded views: plan one from the bodies, list or delete them (the model does not move)", usage: 'explode [auto [axis|radial] [+z|X,Y,Z] [spacing <mm>] [group "name"] [name "view"] | delete "view"]', category: "edit", editsModel: !0, arguments: [R("action", "keyword", { optional: !0, values: ["auto", "delete"] })], headless: !0 },
-  { name: "mechanism", aliases: [], description: "Sweep a joint (and the gears it drives) through its range and report collisions at every sampled pose; read-only (mechanism range <joint> ... [apply] suggests or applies safe limits)", usage: "mechanism [range] [joint] [range <from> <to>] [steps <n>] [clearance <mm>] [margin <v>] [apply]", category: "analysis", editsModel: !1, arguments: [R("joint", "keyword", { optional: !0 })], headless: !0 },
-  { name: "instance", aliases: ["link"], description: "Place linked instances of a body: copies that share its definition, so editing the part changes every instance", usage: 'instance "body" [count <n>] [step X,Y,Z] [rotate X,Y,Z]', category: "edit", editsModel: !0, arguments: [R("targets", "bodies")], headless: !0 },
-  { name: "unlink", aliases: [], description: "Make linked instances independent copies of their part", usage: "unlink [instances…]", category: "edit", editsModel: !0, arguments: [R("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
-  { name: "mate", aliases: ["mates"], description: "Mates between faces of two bodies (coincident, concentric, distance), solved into the bodies' placements; list faces, solve, delete", usage: 'mate [coincident|concentric "A" <face> "B" <face> [aligned] | distance <mm> "A" <face> "B" <face> [aligned] | faces "body" | solve | delete <number>]', category: "edit", editsModel: !0, arguments: [R("action", "keyword", { optional: !0, values: ["coincident", "concentric", "distance", "faces", "solve", "delete"] })], headless: !0 },
+  { name: "suppress", aliases: [], description: "Leave bodies out of the model (not built, exported, simulated or drawn) until unsuppressed", usage: "suppress [bodies…]", category: "edit", editsModel: !0, arguments: [P("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
+  { name: "unsuppress", aliases: [], description: "Put suppressed bodies back into the model", usage: "unsuppress [bodies…|all]", category: "edit", editsModel: !0, arguments: [P("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
+  { name: "config", aliases: ["configuration"], description: "Configurations: named parameter values and suppressed bodies, saved and switched in one Undo step", usage: 'config [save|use|delete "name"]', category: "edit", editsModel: !0, arguments: [P("action", "keyword", { optional: !0, values: ["save", "use", "delete"] }), P("name", "keyword", { optional: !0 })], headless: !0 },
+  { name: "explode", aliases: [], description: "Exploded views: plan one from the bodies, list or delete them (the model does not move)", usage: 'explode [auto [axis|radial] [+z|X,Y,Z] [spacing <mm>] [group "name"] [name "view"] | delete "view"]', category: "edit", editsModel: !0, arguments: [P("action", "keyword", { optional: !0, values: ["auto", "delete"] })], headless: !0 },
+  { name: "mechanism", aliases: [], description: "Sweep a joint (and the gears it drives) through its range and report collisions at every sampled pose; read-only (mechanism range <joint> ... [apply] suggests or applies safe limits)", usage: "mechanism [range] [joint] [range <from> <to>] [steps <n>] [clearance <mm>] [margin <v>] [apply]", category: "analysis", editsModel: !1, arguments: [P("joint", "keyword", { optional: !0 })], headless: !0 },
+  { name: "instance", aliases: ["link"], description: "Place linked instances of a body: copies that share its definition, so editing the part changes every instance", usage: 'instance "body" [count <n>] [step X,Y,Z] [rotate X,Y,Z]', category: "edit", editsModel: !0, arguments: [P("targets", "bodies")], headless: !0 },
+  { name: "unlink", aliases: [], description: "Make linked instances independent copies of their part", usage: "unlink [instances…]", category: "edit", editsModel: !0, arguments: [P("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
+  { name: "mate", aliases: ["mates"], description: "Mates between faces of two bodies (coincident, concentric, distance), solved into the bodies' placements; list faces, solve, delete", usage: 'mate [coincident|concentric "A" <face> "B" <face> [aligned] | distance <mm> "A" <face> "B" <face> [aligned] | faces "body" | solve | delete <number>]', category: "edit", editsModel: !0, arguments: [P("action", "keyword", { optional: !0, values: ["coincident", "concentric", "distance", "faces", "solve", "delete"] })], headless: !0 },
   { name: "planetary", aliases: [], description: "Insert a planetary gear set: sun, planets and ring gear on hinges with gear meshes; the carrier is held, or turns with the ring or the sun fixed", usage: "planetary [sun <teeth>] [planet <teeth>] [planets <n>] [module <mm>] [width <mm>] [backlash <mm>] [fixed carrier|ring|sun]", category: "create", editsModel: !0, arguments: [], headless: !0 },
-  { name: "drawing", aliases: ["drawings", "sheet"], description: "Create, change, list or remove drawing sheets of the assembly or of a sketch extrusion, and place dimensions on them", usage: 'drawing [list] | drawing "sheet" | drawing new assembly|<body> [title "T"] [scale 1:2] [hidden on|off] [zones on|off] [number|revision|drawn-by "text"|none] [section x|y <mm> [jog <at> <mm>]…|off] [parts-list on|off] [exact on|off] [auto-dimensions on|off] [explode "view"|off] | drawing set "sheet" [options] [source <body>] | drawing remove "sheet" | drawing anchors "sheet" [body <body>] [view top|front|right] [kind edge|circle] [near X,Y[,Z]] [limit <n>] | drawing dimension "sheet" <kind> <from> [<to>] at X,Y | drawing dimension "sheet" ordinate|baseline x|y <origin> <anchor> [<anchor>…] at X,Y | drawing dimension "sheet" delete <number|id> | drawing dimension "sheet" delete set <number>', category: "edit", editsModel: !0, arguments: [R("action", "keyword", { optional: !0, values: ["list", "new", "set", "remove", "anchors", "dimension"] })], headless: !0 },
-  { name: "datum", aliases: ["datums"], description: "Place a datum feature symbol on a face or edge of a saved exact drawing sheet, remove one, or list the datums and tolerances", usage: 'datum ["sheet"] | datum "sheet" <letter> <face|edge> [top|front|right] [at X,Y] | datum delete|confirm "sheet" <letter>', category: "edit", editsModel: !0, arguments: [R("sheet", "keyword", { optional: !0 })], headless: !0 },
-  { name: "tolerance", aliases: ["tolerances", "fcf"], description: "Place a geometric tolerance frame on a face or edge of a saved exact drawing sheet, remove one, or list them", usage: 'tolerance ["sheet"] | tolerance "sheet" <characteristic> <mm> [diameter] [M|L] [datums A,B,C] <face|edge> [top|front|right] [at X,Y] | tolerance delete|confirm "sheet" <number|id>', category: "edit", editsModel: !0, arguments: [R("sheet", "keyword", { optional: !0 })], headless: !0 },
-  { name: "licence", aliases: ["license"], description: "Record or list where bodies come from and their licence", usage: 'licence [list] | licence [all|"name"|id ...] <licence|none> [--title <text>] [--author <name>] [--source <https address>]', category: "edit", editsModel: !0, arguments: [R("targets", "bodies", { optional: !0 }), R("licence", "keyword", { optional: !0 })], headless: !0 },
-  { name: "require", aliases: ["requirement", "requirements"], description: "Requirements kept in the model: at most or at least a size per axis, a volume, a mass, a clearance between two bodies, a hole diameter or a parameter; list, check, add, change and remove them", usage: X6, category: "analysis", editsModel: !0, arguments: [R("action", "keyword", { optional: !0, values: ["list", "check", "size", "volume", "mass", "clearance", "hole", "param", "set", "remove"] })], headless: !0 },
-  { name: "steps", aliases: ["step", "instructions"], description: "Building steps for instructions: list them, make them from the model order, put bodies into a step, move, join and remove steps", usage: "steps | steps new [--per body|group|all] | steps put <bodies…> in <n> | steps add <bodies…> [at <n>] | steps move <n> to <m> | steps merge <n> | steps remove <n> | steps clear", category: "edit", editsModel: !0, arguments: [R("action", "keyword", { optional: !0, values: ["list", "new", "put", "add", "move", "merge", "remove", "clear"] })], headless: !0 },
-  { name: "joint", aliases: ["joints", "printed-joint"], description: "Joints for printed parts: snap fit, twist lock, print-in-place hinge and dovetail on a face of a body, with their few values, checks with numbers (strain, walls, overhangs, bridges, gaps) and a test piece; the play comes from the printer profile. One Undo step", usage: Y6, category: "feature", editsModel: !0, arguments: [R("action", "keyword", { optional: !0, values: ["kinds", "list", "add", "set", "check", "remove", "coupon"] })], headless: !0 },
-  { name: "printer", aliases: ["printers", "fits"], description: 'Printer profiles and fits by name: list, add and choose a profile, set or measure a fit, and make a test piece for it; scripts name a fit with param d: mm = 4.9 fit "Brick stud";', usage: q6, category: "edit", editsModel: !0, arguments: [R("action", "keyword", { optional: !0, values: ["list", "fits", "add", "use", "remove", "set", "coupon", "pick"] })], headless: !0 },
-  { name: "dependents", aliases: ["depends"], description: "Name what goes with bodies or breaks when they are deleted (roundings, holes, parts, mates, connectors, drawing sheets); read-only", usage: 'dependents [all|"name"|id ...]', category: "analysis", editsModel: !1, arguments: [R("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
-  { name: "rename", aliases: [], description: "Rename a body", usage: 'rename ["name"|id] "new name"', category: "edit", editsModel: !0, arguments: [R("target", "bodies", { optional: !0 }), R("name", "keyword")], headless: !0 },
-  { name: "color", aliases: ["colour"], description: "Set the colour of bodies", usage: 'color [all|"name"|id ...] <#rrggbb>', category: "edit", editsModel: !0, arguments: [R("targets", "bodies", { optional: !0, repeated: !0 }), R("color", "keyword")], headless: !0 },
-  { name: "material", aliases: [], description: "Apply a material preset (density, friction, restitution) to bodies", usage: 'material [all|"name"|id ...] <plastic|wood|steel|rubber|ice|foam>', category: "edit", editsModel: !0, arguments: [R("targets", "bodies", { optional: !0, repeated: !0 }), R("material", "keyword", { values: ["plastic", "wood", "steel", "rubber", "ice", "foam"] })], headless: !0 },
-  { name: "param", aliases: ["parameter"], description: "List, set or delete a named parameter", usage: "param [<name> <expression> [mm|deg|scalar] | delete <name> | drive <body> <property> <expression> | release <body> <property>]", category: "edit", editsModel: !0, arguments: [R("name", "keyword", { optional: !0 }), R("expression", "keyword", { optional: !0 }), R("unit", "keyword", { optional: !0, values: ["mm", "deg", "scalar"] })], headless: !0 },
-  { name: "section", aliases: ["cross-section"], description: "Section probe: area, perimeter and loops of the bodies cut at a plane, and a stack scan for the thinnest section; read-only", usage: 'section <x|y|z|-x|-y|-z|X,Y,Z> [at <mm>] [scan [<planes>]] [all|"name"|id ...]', category: "analysis", editsModel: !1, arguments: [R("normal", "keyword"), R("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
-  { name: "sweep", aliases: ["variants"], description: "Parameter sweep: build the model over values of one or two parameters and report volume, area, box, mass and optional checks per value, without changing it; sweep apply commits values as one Undo step", usage: "sweep [<parameter> <values> [by <parameter> <values>] [interference [<clearance mm>]] [printability] | apply <parameter> <value> [by <parameter> <value>]]", category: "analysis", editsModel: !0, arguments: [R("parameter", "keyword", { optional: !0 }), R("values", "keyword", { optional: !0 })], headless: !0 },
-  { name: "diff", aliases: ["compare"], description: "Revision diff: added, removed and changed nodes, parameters, program sources and the volume and box of each body between an earlier state and the current model; read-only", usage: "diff [undo <n> | revision <serial>] [--no-geometry]", category: "analysis", editsModel: !1, arguments: [R("reference", "keyword", { optional: !0, values: ["undo", "revision"] }), R("n", "number", { optional: !0 })], headless: !0 },
-  { name: "journal", aliases: [], description: "Summarize or export the command journal", usage: "journal [export [cadscript|replay]]", category: "terminal", editsModel: !1, arguments: [R("action", "keyword", { optional: !0, values: ["export"] }), R("format", "keyword", { optional: !0, values: ["cadscript", "replay"] })], headless: !0 }
+  { name: "drawing", aliases: ["drawings", "sheet"], description: "Create, change, list or remove drawing sheets of the assembly or of a sketch extrusion, and place dimensions on them", usage: 'drawing [list] | drawing "sheet" | drawing new assembly|<body> [title "T"] [scale 1:2] [hidden on|off] [zones on|off] [number|revision|drawn-by "text"|none] [section x|y <mm> [jog <at> <mm>]…|off] [parts-list on|off] [exact on|off] [auto-dimensions on|off] [explode "view"|off] | drawing set "sheet" [options] [source <body>] | drawing remove "sheet" | drawing anchors "sheet" [body <body>] [view top|front|right] [kind edge|circle] [near X,Y[,Z]] [limit <n>] | drawing dimension "sheet" <kind> <from> [<to>] at X,Y | drawing dimension "sheet" ordinate|baseline x|y <origin> <anchor> [<anchor>…] at X,Y | drawing dimension "sheet" delete <number|id> | drawing dimension "sheet" delete set <number>', category: "edit", editsModel: !0, arguments: [P("action", "keyword", { optional: !0, values: ["list", "new", "set", "remove", "anchors", "dimension"] })], headless: !0 },
+  { name: "datum", aliases: ["datums"], description: "Place a datum feature symbol on a face or edge of a saved exact drawing sheet, remove one, or list the datums and tolerances", usage: 'datum ["sheet"] | datum "sheet" <letter> <face|edge> [top|front|right] [at X,Y] | datum delete|confirm "sheet" <letter>', category: "edit", editsModel: !0, arguments: [P("sheet", "keyword", { optional: !0 })], headless: !0 },
+  { name: "tolerance", aliases: ["tolerances", "fcf"], description: "Place a geometric tolerance frame on a face or edge of a saved exact drawing sheet, remove one, or list them", usage: 'tolerance ["sheet"] | tolerance "sheet" <characteristic> <mm> [diameter] [M|L] [datums A,B,C] <face|edge> [top|front|right] [at X,Y] | tolerance delete|confirm "sheet" <number|id>', category: "edit", editsModel: !0, arguments: [P("sheet", "keyword", { optional: !0 })], headless: !0 },
+  { name: "licence", aliases: ["license"], description: "Record or list where bodies come from and their licence", usage: 'licence [list] | licence [all|"name"|id ...] <licence|none> [--title <text>] [--author <name>] [--source <https address>]', category: "edit", editsModel: !0, arguments: [P("targets", "bodies", { optional: !0 }), P("licence", "keyword", { optional: !0 })], headless: !0 },
+  { name: "require", aliases: ["requirement", "requirements"], description: "Requirements kept in the model: at most or at least a size per axis, a volume, a mass, a clearance between two bodies, a hole diameter or a parameter; list, check, add, change and remove them", usage: X6, category: "analysis", editsModel: !0, arguments: [P("action", "keyword", { optional: !0, values: ["list", "check", "size", "volume", "mass", "clearance", "hole", "param", "set", "remove"] })], headless: !0 },
+  { name: "steps", aliases: ["step", "instructions"], description: "Building steps for instructions: list them, make them from the model order, put bodies into a step, move, join and remove steps", usage: "steps | steps new [--per body|group|all] | steps put <bodies…> in <n> | steps add <bodies…> [at <n>] | steps move <n> to <m> | steps merge <n> | steps remove <n> | steps clear", category: "edit", editsModel: !0, arguments: [P("action", "keyword", { optional: !0, values: ["list", "new", "put", "add", "move", "merge", "remove", "clear"] })], headless: !0 },
+  { name: "joint", aliases: ["joints", "printed-joint"], description: "Joints for printed parts: snap fit, twist lock, print-in-place hinge and dovetail on a face of a body, with their few values, checks with numbers (strain, walls, overhangs, bridges, gaps) and a test piece; the play comes from the printer profile. One Undo step", usage: Y6, category: "feature", editsModel: !0, arguments: [P("action", "keyword", { optional: !0, values: ["kinds", "list", "add", "set", "check", "remove", "coupon"] })], headless: !0 },
+  { name: "printer", aliases: ["printers", "fits"], description: 'Printer profiles and fits by name: list, add and choose a profile, set or measure a fit, and make a test piece for it; scripts name a fit with param d: mm = 4.9 fit "Brick stud";', usage: q6, category: "edit", editsModel: !0, arguments: [P("action", "keyword", { optional: !0, values: ["list", "fits", "add", "use", "remove", "set", "coupon", "pick"] })], headless: !0 },
+  { name: "dependents", aliases: ["depends"], description: "Name what goes with bodies or breaks when they are deleted (roundings, holes, parts, mates, connectors, drawing sheets); read-only", usage: 'dependents [all|"name"|id ...]', category: "analysis", editsModel: !1, arguments: [P("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
+  { name: "rename", aliases: [], description: "Rename a body", usage: 'rename ["name"|id] "new name"', category: "edit", editsModel: !0, arguments: [P("target", "bodies", { optional: !0 }), P("name", "keyword")], headless: !0 },
+  { name: "color", aliases: ["colour"], description: "Set the colour of bodies", usage: 'color [all|"name"|id ...] <#rrggbb>', category: "edit", editsModel: !0, arguments: [P("targets", "bodies", { optional: !0, repeated: !0 }), P("color", "keyword")], headless: !0 },
+  { name: "material", aliases: [], description: "Apply a material preset (density, friction, restitution) to bodies", usage: 'material [all|"name"|id ...] <plastic|wood|steel|rubber|ice|foam>', category: "edit", editsModel: !0, arguments: [P("targets", "bodies", { optional: !0, repeated: !0 }), P("material", "keyword", { values: ["plastic", "wood", "steel", "rubber", "ice", "foam"] })], headless: !0 },
+  { name: "param", aliases: ["parameter"], description: "List, set or delete a named parameter", usage: "param [<name> <expression> [mm|deg|scalar] | delete <name> | drive <body> <property> <expression> | release <body> <property>]", category: "edit", editsModel: !0, arguments: [P("name", "keyword", { optional: !0 }), P("expression", "keyword", { optional: !0 }), P("unit", "keyword", { optional: !0, values: ["mm", "deg", "scalar"] })], headless: !0 },
+  { name: "section", aliases: ["cross-section"], description: "Section probe: area, perimeter and loops of the bodies cut at a plane, and a stack scan for the thinnest section; read-only", usage: 'section <x|y|z|-x|-y|-z|X,Y,Z> [at <mm>] [scan [<planes>]] [all|"name"|id ...]', category: "analysis", editsModel: !1, arguments: [P("normal", "keyword"), P("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
+  { name: "sweep", aliases: ["variants"], description: "Parameter sweep: build the model over values of one or two parameters and report volume, area, box, mass and optional checks per value, without changing it; sweep apply commits values as one Undo step", usage: "sweep [<parameter> <values> [by <parameter> <values>] [interference [<clearance mm>]] [printability] | apply <parameter> <value> [by <parameter> <value>]]", category: "analysis", editsModel: !0, arguments: [P("parameter", "keyword", { optional: !0 }), P("values", "keyword", { optional: !0 })], headless: !0 },
+  { name: "diff", aliases: ["compare"], description: "Revision diff: added, removed and changed nodes, parameters, program sources and the volume and box of each body between an earlier state and the current model; read-only", usage: "diff [undo <n> | revision <serial>] [--no-geometry]", category: "analysis", editsModel: !1, arguments: [P("reference", "keyword", { optional: !0, values: ["undo", "revision"] }), P("n", "number", { optional: !0 })], headless: !0 },
+  { name: "journal", aliases: [], description: "Summarize or export the command journal", usage: "journal [export [cadscript|replay]]", category: "terminal", editsModel: !1, arguments: [P("action", "keyword", { optional: !0, values: ["export"] }), P("format", "keyword", { optional: !0, values: ["cadscript", "replay"] })], headless: !0 }
 ], JS = { sketch: ["push/pull", "press pull", "extrude", "pad", "boss", "Drücken/Ziehen", "Extrusion", "Extrudieren", "Aufpolsterung", "Austragung"], subtract: ["pocket", "cut extrude", "difference", "Tasche", "Differenz", "Abziehen"], union: ["group", "combine", "merge", "Gruppieren", "Vereinigen", "Kombinieren"], hole: ["hole tool", "hole wizard", "Bohrung", "Bohrungswerkzeug"], "round-edges": ["fillet", "round", "Verrundung", "Abrunden", "Rundung"], "bevel-edges": ["chamfer", "Fase", "Anfasen", "Abschrägen"], "hollow-body": ["shell", "Wandstärke", "Schale", "Aushöhlen"], "tilt-faces": ["draft", "taper", "Formschräge", "Entformungsschräge", "Auszugsschräge"], flange: ["flange", "edge flange", "Lasche", "Flansch"], revolve: ["revolve", "lathe", "Rotation", "Drehen"], mirror: ["mirror", "Spiegeln"], pattern: ["array", "pattern", "Muster", "Anordnung", "Reihe"], "split-body": ["split", "Trennen", "Teilen"], scale: ["resize", "Skalieren"] }, qm = [
   { command: "shapes", label: "Find a shape", alias: "shape browser primitives" },
   { command: "model-library", label: "Model library", alias: "parts catalog" },
@@ -47455,16 +47455,16 @@ const R = (i, t, e = {}) => ({ name: i, kind: t, ...e }), rl = (i) => R(i, "poin
   { command: "properties", label: "Properties" },
   { command: "readout", label: "Show on-canvas parameters", alias: "transform values XYZ" },
   { command: "export", label: "Export geometry", alias: "STL 3MF", requires: "canExport" }
-], Q6 = { undo: ["u"], redo: ["re"], delete: ["erase", "del"], duplicate: ["dup"], fit: ["zoom"], union: ["join"] }, e8 = { mirror: "feature", pattern: "feature", revolve: "feature", manufacturing: "analysis", interference: "analysis", "measure-mesh": "analysis", "section-probe": "analysis", "parameter-sweep": "analysis", "revision-diff": "analysis", "surface-blends": "analysis", "step-evidence": "analysis", "split-body": "feature", "edit-split": "feature", "repair-mesh": "feature", "lay-flat": "transform", "fit-bed": "feature", "print-estimate": "analysis", undo: "history", redo: "history", copy: "edit", cut: "edit", paste: "edit", duplicate: "edit", delete: "edit", drop: "transform", union: "boolean", subtract: "boolean", intersect: "boolean", "select-all": "selection", deselect: "selection", fit: "view", home: "view", top: "view", front: "view", right: "view", back: "view", left: "view", bottom: "view", projection: "view", workplane: "view" }, t8 = /* @__PURE__ */ new Set(["undo", "redo", "duplicate", "delete", "union", "subtract", "intersect", "select-all", "deselect", "drop", "mirror", "pattern", "revolve"]), r8 = /* @__PURE__ */ new Set(["undo", "redo", "cut", "paste", "duplicate", "delete", "drop", "union", "subtract", "intersect", "mirror", "pattern", "revolve"]), Hn = R("targets", "bodies", { optional: !0, repeated: !0 }), QS = {
+], Q6 = { undo: ["u"], redo: ["re"], delete: ["erase", "del"], duplicate: ["dup"], fit: ["zoom"], union: ["join"] }, e8 = { mirror: "feature", pattern: "feature", revolve: "feature", manufacturing: "analysis", interference: "analysis", "measure-mesh": "analysis", "section-probe": "analysis", "parameter-sweep": "analysis", "revision-diff": "analysis", "surface-blends": "analysis", "step-evidence": "analysis", "split-body": "feature", "edit-split": "feature", "repair-mesh": "feature", "lay-flat": "transform", "fit-bed": "feature", "print-estimate": "analysis", undo: "history", redo: "history", copy: "edit", cut: "edit", paste: "edit", duplicate: "edit", delete: "edit", drop: "transform", union: "boolean", subtract: "boolean", intersect: "boolean", "select-all": "selection", deselect: "selection", fit: "view", home: "view", top: "view", front: "view", right: "view", back: "view", left: "view", bottom: "view", projection: "view", workplane: "view" }, t8 = /* @__PURE__ */ new Set(["undo", "redo", "duplicate", "delete", "union", "subtract", "intersect", "select-all", "deselect", "drop", "mirror", "pattern", "revolve"]), r8 = /* @__PURE__ */ new Set(["undo", "redo", "cut", "paste", "duplicate", "delete", "drop", "union", "subtract", "intersect", "mirror", "pattern", "revolve"]), Hn = P("targets", "bodies", { optional: !0, repeated: !0 }), QS = {
   union: { usage: 'union [all|"name"|id ...]', arguments: [Hn] },
   subtract: { usage: 'subtract ["base" "tool" ...]', arguments: [Hn] },
   intersect: { usage: 'intersect [all|"name"|id ...]', arguments: [Hn] },
   delete: { usage: 'delete [all|"name"|id ...]', arguments: [Hn] },
   duplicate: { usage: 'duplicate [all|"name"|id ...]', arguments: [Hn] },
   drop: { usage: 'drop [all|"name"|id ...]', arguments: [Hn] },
-  mirror: { usage: 'mirror ["name"|id] <yz|xz|xy> [offset]', arguments: [R("target", "bodies", { optional: !0 }), R("plane", "keyword", { values: ["yz", "xz", "xy"] }), R("offset", "number", { optional: !0, min: -1e5, max: 1e5 })] },
-  pattern: { usage: 'pattern ["name"|id] linear <x|y|z> <count> <spacing> | pattern ["name"|id] circular <x|y|z> <count> [sweep <deg>] [center <a>,<b>]', arguments: [R("target", "bodies", { optional: !0 }), R("mode", "keyword", { values: ["linear", "circular"] }), R("axis", "keyword", { values: ["x", "y", "z"] }), R("count", "number", { min: 2, max: 64 }), R("options", "keyword", { optional: !0, repeated: !0 })] },
-  revolve: { usage: 'revolve <sketch ID or "name"> [angle] [axis <offset>]', arguments: [R("sketch", "sketch"), R("angle", "number", { optional: !0, min: -360, max: 360 }), R("axis", "keyword", { optional: !0, values: ["axis"] })] }
+  mirror: { usage: 'mirror ["name"|id] <yz|xz|xy> [offset]', arguments: [P("target", "bodies", { optional: !0 }), P("plane", "keyword", { values: ["yz", "xz", "xy"] }), P("offset", "number", { optional: !0, min: -1e5, max: 1e5 })] },
+  pattern: { usage: 'pattern ["name"|id] linear <x|y|z> <count> <spacing> | pattern ["name"|id] circular <x|y|z> <count> [sweep <deg>] [center <a>,<b>]', arguments: [P("target", "bodies", { optional: !0 }), P("mode", "keyword", { values: ["linear", "circular"] }), P("axis", "keyword", { values: ["x", "y", "z"] }), P("count", "number", { min: 2, max: 64 }), P("options", "keyword", { optional: !0, repeated: !0 })] },
+  revolve: { usage: 'revolve <sketch ID or "name"> [angle] [axis <offset>]', arguments: [P("sketch", "sketch"), P("angle", "number", { optional: !0, min: -360, max: 360 }), P("axis", "keyword", { optional: !0, values: ["axis"] })] }
 }, i8 = /* @__PURE__ */ new Set(["terminal", "code-workspace", "kcad-workspace", "licences", "connect-agent", "first-steps"]), tT = (i) => {
   Object.freeze(i);
   for (const t of Object.values(i))
@@ -47518,7 +47518,7 @@ function s8({ layers: i, entities: t }) {
       continue;
     }
     const w = h.widths ? G6(h.widths, h.closed) : void 0, x = new qt(h.points.map(([g, T], L) => {
-      const E = new _t(new P(g, T));
+      const E = new _t(new R(g, T));
       return E.bulge = h.bulges?.[L] ?? 0, h.widths && !w && ([E.startWidth, E.endWidth] = h.widths[L]), E;
     }));
     x.isClosed = h.closed, w && (x.constantWidth = w), x.layer = m, s.entities.add(x);
@@ -47701,7 +47701,7 @@ function d8(i) {
       const ie = new Nt(kt(j[0]), kt(j[1]));
       return ie.layer = $, ie;
     }
-    const U = new qt(j.map(([ie, O]) => new _t(new P(ie, O))));
+    const U = new qt(j.map(([ie, O]) => new _t(new R(ie, O))));
     return U.isClosed = !!M, U.layer = $, U;
   }, L = ({ x: j, y: I, size: M, text: $, angle: U }) => {
     const ie = new cr($);

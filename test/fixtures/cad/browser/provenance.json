@@ -3,7 +3,7 @@
   "cadSdk": {
     "repository": "https://github.com/CrispStrobe/CrispCAD",
     "previousRepositoryName": "CrispStrobe/brickwright-cad",
-    "commit": "7319a57c24a57f268ee925ca634d7019ced6b98e",
+    "commit": "ae198e20a4e7685ff0ae16b2c04648f1a925b3c8",
     "consumerManifest": "overlay/scratch-gui/static/cad-sdk/manifest.json",
     "previousCommit": "dbdcf899607de0729a01abb339282c8a308bcdee"
   },
@@ -26,9 +26,9 @@
         "command": "TZ=UTC node scripts/gen-cad-browser-dwg-fixture.mjs",
         "nodeVersion": "26.4.0",
         "factoryOptions": {},
-        "worker": "overlay/scratch-gui/static/cad-sdk/assets/sketch-dwg.worker-Bjwdi8fB.js",
-        "workerBytes": 1897762,
-        "workerSha256": "f5b2c7257138eda85d45649dd1c7e1b28f00a519067a6547267cc0bcc8464aba",
+        "worker": "overlay/scratch-gui/static/cad-sdk/assets/sketch-dwg.worker-VmZ2gjLX.js",
+        "workerBytes": 1897872,
+        "workerSha256": "ac0a3598aa31a7b8eb4955a73d356ad00c58cdac429404be5be4c9c5df15e3e4",
         "clock": "2026-01-01T00:00:00.000Z",
         "uuidSequence": "00000000-0000-4000-8000-000000000001, incrementing the final twelve decimal digits",
         "verification": "Two fresh codec contexts produced identical bytes; the unmodified shipping worker read protocol decoded CUT and GUIDES.",
