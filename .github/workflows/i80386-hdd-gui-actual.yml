@@ -3,29 +3,19 @@ name: 386 GUI HDD and forward-debug acceptance
 on:
   pull_request:
     types: [opened, synchronize, reopened, labeled, ready_for_review]
-    # The PR-time controls job reads only these (2026-12-20: it ran on every push of
-    # every PR, whatever changed). Main and the label-gated jobs are unaffected: main
-    # runs these tests in Build, and a 386 HDD label is set on a PR that touches them.
+    # Only what the PR-time controls job reads.
     paths:
       - '.github/workflows/**'
-      - 'test/i80386-hdd-gui-actual.test.mjs'
-      - 'test/i80386-hdd-download.test.mjs'
-      - 'test/helpers/reviewed-*.mjs'
+      - 'test/i80386-hdd-*'
+      - 'test/helpers/reviewed-*'
+      - 'scripts/*i80386*'
       - 'scripts/package-provenance.mjs'
-      - 'scripts/run-i80386-hdd-gui-actual.py'
-      - 'scripts/read-i80386-hdd-gui-originals.py'
-      - 'scripts/verify-i80386-local-hdd-gui.mjs'
-      - 'overlay/scratch-gui/src/components/tw-pseudocode/debug-drawer.jsx'
-      - 'overlay/scratch-gui/src/components/tw-pseudocode/debug-panel.jsx'
-      - 'overlay/scratch-gui/src/components/tw-pseudocode/machine-manager.jsx'
-      - 'packages/scratch-gui/src/components/tw-pseudocode/debug-panel.jsx'
-      - 'overlay/scratch-gui/src/lib/bw-debug/**'
-      - 'overlay/scratch-gui/src/lib/bw-machines/**'
-      - 'overlay/scratch-gui/src/lib/distribution-policy.js'
-      - 'package.json'
-      - 'package-lock.json'
-      - 'packages/scratch-gui/package.json'
-      - 'packages/scratch-gui/package-lock.json'
+      - '**/tw-pseudocode/debug-*'
+      - '**/machine-manager.jsx'
+      - '**/lib/bw-debug/**'
+      - '**/lib/bw-machines/**'
+      - '**/distribution-policy.js'
+      - '**/package*.json'
       - 'vendor-pins.json'
   workflow_dispatch:
     inputs:
