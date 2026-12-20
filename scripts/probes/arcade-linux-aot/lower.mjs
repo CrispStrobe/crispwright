@@ -321,6 +321,7 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
     const statusEvents = [];
     const infoEvents = [];
     const keyboardEvents = [];
+    let keyboardRegistrations = 0;
     const pointerHandlers = [];
     const pointerButtons = new Map([
         ['Any', 0], ['Left', 1], ['Wheel', 2], ['Right', 3], ['Back', 4], ['Forward', 5]
@@ -716,6 +717,41 @@ game_continue_after_tile_move(${resume});`));
         if (!usesBrowserEvents) refuse(form, 'Enable the bundled browser-events dependency for keyboard input.');
         browserKeysUsed.add(id);
         return id;
+    }
+    function keyboardRepeatAssignment (node, scope) {
+        if (!ts.isBinaryExpression(node)) return null;
+        const api = name(node.left);
+        const field = api.split('.').at(-1);
+        if (!['repeatDelay', 'repeatInterval'].includes(field)) return null;
+        const key = browserKey(api, field, scope, node);
+        if (key === null) return null;
+        if (node.operatorToken.kind !== ts.SyntaxKind.EqualsToken) {
+            refuse(node, 'Assign a keyboard repeat setting with =.');
+        }
+        const value = unwrapHandler(node.right);
+        const useDefault = ts.isIdentifier(value) && value.text === 'undefined' && !scope.has('undefined') &&
+            !namespaceBinding(value, scope);
+        return 'game_browser_key_repeat_setting(' + [key, field === 'repeatDelay', useDefault,
+            useDefault ? '0' : coordinateExpression(value, scope)].join(', ') + ');';
+    }
+    function keyboardEventKind (node) {
+        const kind = /^(?:browserEvents\.)?KeyEvent\.(Pressed|Released|Repeat)$/.exec(name(node))?.[1];
+        if (!kind) refuse(node, 'Use Pressed, Released or Repeat for a browser keyboard event.');
+        return 'ARCADE_KEY_' + kind.toUpperCase();
+    }
+    function namedKeyboardCallback (node, scope) {
+        const target = unwrapHandler(node);
+        const procedure = ts.isIdentifier(target) && !scope.has(target.text) && functions.get(target.text);
+        if (!procedure || procedure.definition.parameters.length || procedure.resultType || procedure.unsupportedResult ||
+            ![undefined, ts.SyntaxKind.VoidKeyword].includes(procedure.definition.type?.kind)) {
+            refuse(node, 'Use a named parameterless Arcade void procedure for this keyboard listener.');
+        }
+        const effects = procedureEffect.get(procedure.id);
+        if (effects.paints || effects.waits || effects.finishes || (tileWaits && effects.moves)) {
+            refuse(node, 'Use a keyboard listener that completes without waiting or ending the game.');
+        }
+        namedHandlerTargets.add(procedure);
+        return procedure.symbol;
     }
     const usesScalingExtension = projectDependencies?.['sprite-scaling'] === '*';
     const scalesSprites = usesScalingExtension || containsOperation(file, node =>
@@ -3141,6 +3177,12 @@ game_continue_after_tile_move(${resume});`));
             const scroll = scrollCall(form, scope, api);
             if (scroll) return scroll;
         }
+        const removeKeyboardListener = browserKey(api, 'removeEventListener', scope, form);
+        if (removeKeyboardListener !== null) {
+            const [event, callback] = call(form, 2);
+            return 'game_remove_browser_key_listener(' + [removeKeyboardListener, keyboardEventKind(event),
+                namedKeyboardCallback(callback, scope)].join(', ') + ');';
+        }
         if (api === 'browserEvents.setKeyboardRepeatDefault' && !scope.has('browserEvents')) {
             if (!usesBrowserEvents) refuse(form, 'Enable the bundled browser-events dependency for keyboard input.');
             const args = call(form, 2);
@@ -3967,6 +4009,11 @@ game_continue_after_tile_move(${resume});`));
             startupMove(statement, form, property);
             continue;
         }
+        const repeatSetting = keyboardRepeatAssignment(form, globals);
+        if (repeatSetting) {
+            start.push(located(statement, repeatSetting));
+            continue;
+        }
         if (ts.isBinaryExpression(form) && ts.isIdentifier(form.left)) {
             const key = form.left.text;
             if (pendingSprites.has(key)) {
@@ -3998,15 +4045,18 @@ game_continue_after_tile_move(${resume});`));
             start.push(located(statement, handler));
         } else if (keyboardKey !== null) {
             const [event, callback] = call(form, 2);
-            const kind = /^(?:browserEvents\.)?KeyEvent\.(Pressed|Released|Repeat)$/.exec(name(event))?.[1];
-            if (!kind || !syncCallback(callback)) {
-                refuse(form, 'Use Pressed, Released or Repeat with a synchronous, parameterless keyboard callback.');
+            const kind = keyboardEventKind(event);
+            if (keyboardRegistrations === 64) refuse(form, 'Use at most 64 browser keyboard registrations.');
+            keyboardRegistrations++;
+            let symbol;
+            if (syncCallback(callback)) {
+                symbol = 'arcade_keyboard_event_' + keyboardEvents.length;
+                keyboardEvents.push({callback, symbol});
+            } else {
+                symbol = namedKeyboardCallback(callback, globals);
             }
-            if (keyboardEvents.length === 64) refuse(form, 'Use at most 64 browser keyboard registrations.');
-            const symbol = 'arcade_keyboard_event_' + keyboardEvents.length;
-            keyboardEvents.push({callback, symbol});
-            start.push(located(statement, 'game_register_browser_key(' + keyboardKey + ', ARCADE_KEY_' +
-                kind.toUpperCase() + ', ' + (keyboardMethod === 'addEventListener') + ', ' + symbol + ');'));
+            start.push(located(statement, 'game_register_browser_key(' + [keyboardKey, kind,
+                keyboardMethod === 'addEventListener', symbol].join(', ') + ');'));
         } else if (startupProcedure(form) || blocksOnMusic(form)) {
             startupScript(statement);
         } else if (preparesSong || isPauseUntil(form) || suspends(form)) {
@@ -5511,7 +5561,8 @@ if (game_has_ended()) goto arcade_script_end;`;
             if (promptCall(operation)) return located(statement, entryPromptEffect(promptCall(operation), scope, fiber));
             const speechProcedure = speechPromptProcedure(operation);
             if (speechProcedure) return located(statement, speechAfterPrompts(operation, speechProcedure, scope, fiber));
-            const update = assignActionAnimation(operation, scope) ?? listAssignment(operation, scope) ?? assignWorldmapList(operation) ?? assignHandler(operation, scope) ?? values.assignNamespace(operation, scope) ?? values.update(operation, scope);
+            const update = keyboardRepeatAssignment(operation, scope) ??
+                assignActionAnimation(operation, scope) ?? listAssignment(operation, scope) ?? assignWorldmapList(operation) ?? assignHandler(operation, scope) ?? values.assignNamespace(operation, scope) ?? values.update(operation, scope);
             if (update) return located(statement, update);
             if (ts.isBinaryExpression(operation)) {
                 const visibility = playerVisibility(operation, scope);

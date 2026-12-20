@@ -7197,8 +7197,8 @@ static const struct { SDL_Keycode key; unsigned id, modifier; } browser_keycodes
 };
 enum { BROWSER_KEY_COUNT = 1020, BROWSER_KEY_LISTENERS = 64 };
 struct browser_key_state {
-    bool enabled, pressed;
-    double elapsed, repeat;
+    bool enabled, pressed, delay_override, interval_override;
+    double elapsed, repeat, delay, interval;
     void (*primary[3])(void);
 };
 static struct browser_key_state browser_keys[BROWSER_KEY_COUNT];
@@ -7226,6 +7226,17 @@ void game_browser_key_repeat_default(double delay, double interval) {
     browser_key_interval = fmax(1, interval);
 }
 
+void game_browser_key_repeat_setting(unsigned key, bool delay, bool use_default, double value) {
+    struct browser_key_state *state = &browser_keys[key];
+    if (delay) {
+        state->delay_override = !use_default;
+        state->delay = value;
+    } else {
+        state->interval_override = !use_default;
+        state->interval = value;
+    }
+}
+
 void game_register_browser_key(unsigned key, enum arcade_key_event event, bool add, void (*callback)(void)) {
     if (!add) {
         browser_keys[key].primary[event] = callback;
@@ -7238,15 +7249,30 @@ void game_register_browser_key(unsigned key, enum arcade_key_event event, bool a
     browser_key_listeners[index].callback = callback;
 }
 
+void game_remove_browser_key_listener(unsigned key, enum arcade_key_event event, void (*callback)(void)) {
+    unsigned kept = 0;
+    for (unsigned index = 0; index < browser_key_listener_count; ++index) {
+        if (browser_key_listeners[index].key == key && browser_key_listeners[index].event == event &&
+            browser_key_listeners[index].callback == callback) continue;
+        browser_key_listeners[kept++] = browser_key_listeners[index];
+    }
+    browser_key_listener_count = kept;
+}
+
 static void invoke_browser_key(unsigned key, enum arcade_key_event event) {
     if (hud.game_over || dialog_busy()) return;
     void (*primary)(void) = browser_keys[key].primary[event];
     if (primary) primary();
+    // PXT replaces the listener array on removal. An in-progress listener
+    // iteration keeps its original array, while the primary runs before it.
+    void (*listeners[BROWSER_KEY_LISTENERS])(void);
+    unsigned count = 0;
     for (unsigned index = 0; index < browser_key_listener_count; index++) {
-        if (hud.game_over || dialog_busy()) break;
-        if (browser_key_listeners[index].key == key && browser_key_listeners[index].event == event)
-            browser_key_listeners[index].callback();
+        if (browser_key_listeners[index].key == key && browser_key_listeners[index].event == event) {
+            listeners[count++] = browser_key_listeners[index].callback;
+        }
     }
+    for (unsigned index = 0; index < count && !hud.game_over && !dialog_busy(); ++index) listeners[index]();
 }
 
 static void emit_browser_key(unsigned key, enum arcade_key_event event) {
@@ -7306,8 +7332,10 @@ static void dispatch_browser_key_repeats(uint64_t delta) {
         struct browser_key_state *state = &browser_keys[key];
         if (!state->pressed) continue;
         state->elapsed += delta;
-        if (state->elapsed < browser_key_delay) continue;
-        const double count = floor((state->elapsed - browser_key_delay) / browser_key_interval) - 1;
+        const double delay = state->delay_override ? state->delay : browser_key_delay;
+        const double interval = state->interval_override ? state->interval : browser_key_interval;
+        if (state->elapsed < delay) continue;
+        const double count = floor((state->elapsed - delay - interval) / interval);
         if (count == state->repeat) continue;
         state->repeat = count;
         emit_browser_key(key, ARCADE_KEY_REPEAT);

@@ -301,6 +301,8 @@ enum arcade_key_event { ARCADE_KEY_PRESSED, ARCADE_KEY_RELEASED, ARCADE_KEY_REPE
 void game_enable_browser_key(unsigned key);
 bool game_browser_key_pressed(unsigned key);
 void game_browser_key_repeat_default(double delay, double interval);
+void game_browser_key_repeat_setting(unsigned key, bool delay, bool use_default, double value);
+void game_remove_browser_key_listener(unsigned key, enum arcade_key_event event, void (*callback)(void));
 void game_register_browser_key(unsigned key, enum arcade_key_event event, bool add, void (*callback)(void));
 void game_register_status(int32_t kind, int comparison, bool percentage, int32_t threshold, void (*callback)(unsigned));
 enum arcade_coordinate {
