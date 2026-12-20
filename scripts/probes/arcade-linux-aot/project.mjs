@@ -26,6 +26,9 @@ const BUILTIN_DEPENDENCIES = new Set(['device', 'animation', 'controller', 'mult
 export const ARCADE_TIMERS_SPEC = 'github:microsoft/arcade-timers#v1.1.0';
 export const ARCADE_TILEMAPS_SPEC = 'github:microsoft/pxt-tilemaps#v1.12.0';
 export const ARCADE_BACKGROUND_SCROLL_SPEC = 'github:microsoft/arcade-background-scroll#v0.1.2';
+const BACKGROUND_SCROLL_ALIAS = 'github:microsoft/arcade-background-scroll/';
+export const isArcadeBackgroundScrollDependency = spec =>
+    spec === ARCADE_BACKGROUND_SCROLL_SPEC || spec === BACKGROUND_SCROLL_ALIAS;
 export const ARCADE_TEXT_SPEC = 'github:microsoft/arcade-text#v1.3.0';
 export const ARCADE_COLOR_SPEC = 'github:jwunderl/pxt-color#v0.2.3';
 export const ARCADE_SPRITE_UTIL_SPEC = 'github:jwunderl/arcade-sprite-util#v0.4.1';
@@ -38,7 +41,7 @@ const supportedDependency = (name, version) => {
     if (name === 'tilemaps') return version === ARCADE_TILEMAPS_SPEC;
     if (name === 'arcade-text') return version === ARCADE_TEXT_SPEC;
     if (name === 'arcade-sprite-util') return version === ARCADE_SPRITE_UTIL_SPEC;
-    if (name === 'arcade-background-scroll') return version === ARCADE_BACKGROUND_SCROLL_SPEC;
+    if (name === 'arcade-background-scroll') return isArcadeBackgroundScrollDependency(version);
     if (name !== 'pxt-status-bar' || typeof version !== 'string') return false;
     const match = /^github:jwunderl\/pxt-status-bar#(.+)$/i.exec(version);
     return Boolean(match && STATUS_BAR_VERSIONS.has(match[1]));
