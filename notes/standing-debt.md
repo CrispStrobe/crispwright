@@ -331,17 +331,21 @@ says "PC/XT-Startdiskettenprofil". The fix is a route-label lookup in the Code t
 `{en, de}`, read with the tab's locale) and the three entries leaving the exemption sets. Owned
 by whoever next works on the Code tab's run menu.
 
-### 4.14 ESP32 simulator bridge, Web Serial framers and Robot Lab mats — BUILT 2026-12-19, NOT YET WIRED
+### 4.14 ESP32 simulator bridge, Web Serial framers and Robot Lab mats — BUILT 2026-12-19, PARTLY WIRED
 
-Two DOM-free modules landed with their tests but without a GUI caller. `lib/esp32sim-bridge.js`
+Three DOM-free modules landed with their tests but without a GUI caller. `lib/esp32sim-bridge.js`
 (ee4ac65e1, a19818d41 / #2891) drives the non-JIT `esp32sim.wasm` and bridges its Bluetooth,
 BLE and breadboard peripheral frames; `test/mcp-spice-and-esp32sim.test.mjs` exercises it. Its
-consumer is the Circuit and Debugger pane wiring of PLAN's ESP32-WIFI-BT-UI task.
+consumer is the Circuit and Debugger pane wiring of PLAN's ESP32-WIFI-BT-UI task; since #2919 the
+Circuit Lab Tools drawer's ESP32 tab calls it, so it left KNOWN_DEAD (the Wi-Fi and BT panes are still open).
 `lib/webserial-flasher-protocols.js` holds the ESP32 ROM SLIP and AVR STK500v1 framers
 (`test/mcp-and-webserial.test.mjs`); its consumer is the flash route of PLAN's WEBSERIAL-UNIFIED
 task. `lib/robot-challenge-mats.js` (ab90ab637 / #2896) holds the challenge mats, their scoring
-and SVG rendering (`test/robot-challenge-mats.test.mjs`); no Robot Lab pane offers a mat yet, so
-PLAN's ROBOT-MATS is not done until the pane imports it. All three are in KNOWN_DEAD (`test/no-dead-overlay-modules.test.mjs`) with this section as
+and SVG rendering (`test/robot-challenge-mats.test.mjs`); since #2918 the Robot Lab challenge list
+offers a mat selector, preview and Run A/B controls, so it left KNOWN_DEAD. Those controls get no
+data yet: the mats live in their own 1200×800 plane, the 3D floor does not load them, and the pane
+never fills `matTelemetrySamples`, so the score stays at Ready and Save Run A stays disabled.
+PLAN's ROBOT-MATS owns that. Only the Web Serial framers are still in KNOWN_DEAD (`test/no-dead-overlay-modules.test.mjs`), with this section as
 their owner. Each entry leaves in the commit that gives its module a caller.
 
 ### 5.1 The stc12 extension lite ships is missing 8 opcodes the emitter emits — FIXED
