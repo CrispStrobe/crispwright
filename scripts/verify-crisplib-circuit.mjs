@@ -415,9 +415,12 @@ if (process.env.CRISPLIB_CHECK_RADIO) {
                     codeExample.language === (language === 'crispbasic' ? 'basic' : language));
                 assert.ok(variant);
                 const source = board === 'arduino-uno' ? variant.codeExample.source : null;
-                const result = await page.evaluate(([lang, target, code]) =>
-                    window.bench.runBench(lang, 'nrf24', false, code, target, null, 120000),
-                [language, board, source]);
+                const expectedController = language === 'crispbasic' ?
+                    basicProfileFor(board, CRISPBASIC_CIRCUIT_PROFILE) : null;
+                if (language === 'crispbasic') assert.equal(expectedController?.id, CRISPBASIC_CIRCUIT_PROFILE);
+                const result = await page.evaluate(([lang, target, code, controller]) =>
+                    window.bench.runBench(lang, 'nrf24', false, code, target, controller, 120000),
+                [language, board, source, expectedController]);
                 assert.equal(result.status, language === 'crispbasic' ? 'completed' : 0, result.text);
                 assert.match(result.text, /CIRCUIT[- ]OK/);
                 assert.deepEqual(result.text.match(/\b(65|67)\b/g), ['65', '67']);

@@ -76,7 +76,7 @@ try {
         await assert.rejects(linkNrf24CircuitC(code, 'stm32f103', {baseURL, fetchAsset}), /nRF24 native C supports/);
         await assert.rejects(linkNrf24CircuitC(code, 'atmega328p', {baseURL,
             fetchAsset: async () => Response.json({...sdk, common: {}})}), /missing the nRF24 source files/);
-        const fixture = reseatCrispLibCircuit(structuredClone(bench), 'nrf24', device, {nativeFirmware: true});
+        const fixture = reseatCrispLibCircuit(structuredClone(bench), 'nrf24', device);
         const controller = fixture.parts.find(({id}) => id === 'uno');
         assert.equal(controller.kind === 'mcu' ? controller.params.device : controller.kind, nrf24CircuitKind(device));
         let replay;

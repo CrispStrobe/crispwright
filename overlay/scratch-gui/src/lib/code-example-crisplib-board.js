@@ -17,7 +17,7 @@ const boards = {
         pad: pin => `p${pin}`, power: '3v_l', ground: 'gnd_l'},
     stm32f030: {kind: 'stm32f030', voltage: 3.3, pin: positions([2, 4, 5, 17, 0, 7, 6, 9, 3, 10]),
         pad: pin => pin === 17 ? 'pb1' : `pa${pin}`, power: 'vcc', ground: 'gnd'},
-    stm32g030: {kind: 'mcu', voltage: 3.3, radioOnly: true, nativeOnly: true, pin: positions([2, 4, 5, 17, 0, 7, 6, 9, 3, 10]),
+    stm32g030: {kind: 'mcu', voltage: 3.3, radioOnly: true, pin: positions([2, 4, 17, 5, 0, 7, 6, 9, 3, 10]),
         pad: pin => pin === 17 ? 'pb1' : `pa${pin}`, power: 'vcc', ground: 'gnd'},
     attiny88: {kind: 'attiny88', voltage: 5, radioOnly: true,
         pin: {...positions([26, 28, 29, 9, 10, 11, 12, 13, 20, 21]), 3: 27},
@@ -41,10 +41,10 @@ const keypadPins = {
     'arduino-uno': 2, 'arduino-nano': 2, 'arduino-mega': 2, pico: 2, stm32f030: 0, stc89c52rc: 8
 };
 
-export function crispLibCircuitAvailability (bench, {nativeFirmware = false} = {}) {
+export function crispLibCircuitAvailability (bench) {
     const transformRefused = {z80: 'Z80 uses a separate native port fixture'};
     const targets = bench === 'keypad-4x4' ? Object.keys(keypadPins) : Object.keys(boards).filter(device =>
-        (!boards[device].radioOnly || bench === 'nrf24') && (!boards[device].nativeOnly || nativeFirmware));
+        !boards[device].radioOnly || bench === 'nrf24');
     if (bench === 'keypad-4x4') {
         transformRefused.microbit = 'The breakout has no two groups of four consecutive GPIO pins';
         transformRefused.esp8266 = 'The available GPIO pins cannot form two groups of four';
@@ -127,9 +127,9 @@ function shiftI2c (data, controller, rail, pins) {
 
 // These fixtures are direct part-to-part circuits. Use only pins actually
 // wired by the example, since a breakout can reuse pads between examples.
-export function reseatCrispLibCircuit (data, bench, device, options) {
+export function reseatCrispLibCircuit (data, bench, device) {
     if (device === 'arduino-uno') return data;
-    const availability = crispLibCircuitAvailability(bench, options);
+    const availability = crispLibCircuitAvailability(bench);
     const refusal = availability.transformRefused[device];
     if (!availability.targets.includes(device)) throw new Error(refusal || 'No qualified wiring for this device');
     if (refusal || !Object.hasOwn(boards, device)) throw new Error(refusal || `Unsupported Circuit board: ${device}`);

@@ -4,13 +4,15 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFile} from 'node:fs/promises';
 import {parseUF2, FLASH_BASE} from 'bw-board/uf2.js';
+import {getMcuSidecar} from 'bw-circuit-ui/model/parts-registry.js';
 import {codeExampleStage, crispLibCircuitExamples} from '../overlay/scratch-gui/src/lib/code-example-stage.js';
-import {codeExampleSurfaces, groupCodeExamples} from '../overlay/scratch-gui/src/lib/code-example-library.js';
+import {codeExampleMachines, codeExampleSurfaces, groupCodeExamples} from '../overlay/scratch-gui/src/lib/code-example-library.js';
 import {circuitGalleryExample, resolveExampleBench} from '../overlay/scratch-gui/src/lib/example-bench.js';
 import {parseIntelHex} from 'bw-board/intel-hex.js';
 import {circuitExamplesWithArtwork} from '../overlay/scratch-gui/src/lib/gallery-artwork.js';
 import {crispLibExampleGallery, resolveCrispLibGalleryChoice} from '../overlay/scratch-gui/src/lib/crisplib-example-gallery.js';
 import {scopeAfter} from './helpers/js-scope.mjs';
+import {reseatCrispLibCircuit} from '../overlay/scratch-gui/src/lib/code-example-crisplib-board.js';
 import {nrf24BenchPseudocode} from '../overlay/scratch-gui/src/lib/crisplib-radio-native.js';
 
 import {crispBasicBenchSource} from '../overlay/scratch-gui/src/lib/code-example-crisplib-bench.js';
@@ -61,9 +63,13 @@ test('new CrispLib peripherals include five editable programs and matching schem
             assert.deepEqual(native.availableDevices,
                 ['arduino-uno', 'arduino-nano', 'arduino-mega', 'pico', 'stm32f030', 'stm32g030', 'attiny88']);
             assert.equal(resolveCrispLibGalleryChoice(card, {device: 'stm32g030', variant: native.id}).example, card);
-            const basic = card.variants.find(variant => variant.codeExample.language === 'basic');
-            assert.match(resolveCrispLibGalleryChoice(card, {device: 'stm32g030', variant: basic.id}).error, /no CrispBASIC route/);
-            assert.equal(resolveCrispLibGalleryChoice(card, {device: 'attiny88', variant: basic.id}).example, card);
+            for (const {id, availableDevices, codeExample} of card.variants) {
+                for (const target of ['stm32g030', 'attiny88']) {
+                    assert.ok(availableDevices.includes(target));
+                    assert.ok(codeExampleMachines(codeExample).includes(target));
+                    assert.equal(resolveCrispLibGalleryChoice(card, {device: target, variant: id}).example, card);
+                }
+            }
             assert.equal(resolveCrispLibGalleryChoice(card, {device: 'arduino-nano', variant: native.id}).example, card);
             assert.match(resolveCrispLibGalleryChoice(card, {device: 'microbit', variant: native.id}).error, /no Pseudocode route/);
         }
@@ -77,6 +83,20 @@ test('new CrispLib peripherals include five editable programs and matching schem
             assert.ok(card.variants.every(({codeExample}) => codeExample.crispLibCircuitRepeat));
         } else assert.ok(card.targets.includes('microbit'));
     }
+});
+
+test('all STM32G030 radio wires land on visible controller terminals', async () => {
+    const path = new URL('../overlay/scratch-gui/static/code-examples/crisplib-nrf24-bench.json', import.meta.url);
+    const fixture = reseatCrispLibCircuit(JSON.parse(await readFile(path, 'utf8')), 'nrf24', 'stm32g030');
+    const controller = fixture.parts.find(part => part.id === 'uno');
+    const visible = new Set(getMcuSidecar(controller.params.device).terminals.map(pad => pad.name));
+    for (const {from, to} of fixture.wires) {
+        for (const endpoint of [from, to].filter(pin => pin.part === controller.id)) {
+            assert.ok(visible.has(endpoint.terminal), endpoint.terminal);
+        }
+    }
+    const source = nrf24BenchPseudocode('stm32g030');
+    assert.match(source, /PART transmitter = NRF24L01 CE PA5 CSN PA0/);
 });
 
 test('the Circuit gallery serves five native ROMs and artwork for each wired W65C22 bench', async () => {
