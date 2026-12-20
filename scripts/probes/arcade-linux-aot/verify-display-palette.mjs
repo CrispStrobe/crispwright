@@ -80,4 +80,4 @@ const extensionFrames = extensionResult.frames.map(frame => frame.sha256);
 assert.equal(new Set([0, 4, 8, 12, 20].map(index => extensionFrames[index])).size, 5);
 assert.equal(extensionFrames[16], extensionFrames[0]);
 assert.equal(extensionFrames[24], extensionFrames[0]);
-await writeFile(join(output, 'receipt.json'), JSON.stringify({raw: result, extension: extensionResult}, null, 2) + '\\n');
+await writeFile(join(output, 'receipt.json'), JSON.stringify({raw: result, extension: extensionResult}, null, 2) + '\n');
