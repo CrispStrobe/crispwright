@@ -28,9 +28,9 @@ const EXPECTED_ENTRIES = [
     'scratch-gui',                // Editor platform
     'scratch-vm',                 // Editor platform
     'scratch-blocks',             // Editor platform
-    'sb3-creator',                // BrickWright modules
-    'bw-board',                   // BrickWright modules
-    'wokwi-elements',             // BrickWright modules
+    'sb3-creator',                // CrispWright modules
+    'bw-board',                   // CrispWright modules
+    'wokwi-elements',             // CrispWright modules
     'React',                      // Key runtime deps
     'Skulpt',                     // Key runtime deps
     'Tauri',                      // Desktop app
@@ -123,7 +123,7 @@ async function verify() {
             'Design references',
             'Example corpus',
             'Editor platform',
-            'BrickWright modules',
+            'CrispWright modules',
             'Key runtime',
             'Tauri',
         ];

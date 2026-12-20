@@ -122,7 +122,11 @@ async function openToMicropythonBar (present) {
     const sourceReady = await waitFor(() => cm.innerText().catch(() => ''),
         text => /DEVICE MICROBIT/.test(text) && /print "hi"/.test(text), 60000);
     if (!/DEVICE MICROBIT/.test(sourceReady || '') || !/print "hi"/.test(sourceReady || '')) {
-        throw new Error('the pseudocode editor did not commit the micro:bit fixture');
+        // Say what the editor held and what was typed into, so a red run is diagnosable from its log.
+        const target = await cm.evaluate(el => `${el.tagName.toLowerCase()}.${[...el.classList].join('.')} in ${
+            el.closest('[data-testid]')?.getAttribute('data-testid') ?? 'no test id'}`).catch(() => 'unknown');
+        throw new Error(`the pseudocode editor did not commit the micro:bit fixture: typed into ${target}; it holds ${
+            JSON.stringify(String(sourceReady || '').slice(0, 300))}`);
     }
 
     // The tab conversion produces the read-only MicroPython preview; that is

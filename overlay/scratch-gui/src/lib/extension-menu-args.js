@@ -76,6 +76,22 @@ export const normalizeMenuArgs = (blocks, newId) => {
                     block.inputs[arg] = [1, shadowId];
                 }
                 delete block.fields[arg];
+            } else if (reporters && Array.isArray(input)) {
+                // A menu that accepts reporters holds a shadow menu block. A bare text or
+                // number primitive there (sb3-creator writes a declared part name such as
+                // `lcd` as [1, [10, 'lcd']], #2883) loses its dropdown in Blockly, so it
+                // becomes the shadow, with the primitive's value; a reporter dropped over
+                // the primitive keeps its place and gets the shadow underneath.
+                const slot = input[0] === 1 ? 1 : input[0] === 3 ? 2 : -1;
+                const primitive = slot > 0 ? input[slot] : null;
+                if (Array.isArray(primitive) && primitive[0] >= 4 && primitive[0] <= 10) {
+                    const shadowId = newId(blocks);
+                    blocks[shadowId] = {
+                        opcode: menuShadowOpcode(block.opcode, menu), next: null, parent: id,
+                        inputs: {}, fields: {[menu]: [String(primitive[1]), null]}, shadow: true, topLevel: false
+                    };
+                    block.inputs[arg] = slot === 1 ? [1, shadowId] : [3, input[1], shadowId];
+                }
             } else if (!reporters && input !== undefined) {
                 const value = literalOf(input, blocks);
                 if (field === undefined && value === undefined) {
