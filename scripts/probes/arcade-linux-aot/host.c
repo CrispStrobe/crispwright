@@ -3167,9 +3167,16 @@ void game_fiber_play_tone(struct arcade_fiber *fiber, int32_t hz, int32_t millis
     game_fiber_pause(fiber, milliseconds, step);
 }
 
+static uint32_t framebuffer_color(unsigned index) {
+    // Both 0 and 15 display as black. Retain the logical palette index in the
+    // framebuffer's alpha byte so a later screen.mapRect can distinguish them.
+    return palette[index] | (index == 0 ? UINT32_C(0xfe000000) : UINT32_C(0xff000000));
+}
+
 static void color(SDL_Renderer *renderer, unsigned index) {
-    const uint32_t rgb = palette[index];
-    if (SDL_SetRenderDrawColor(renderer, (Uint8)(rgb >> 16), (Uint8)(rgb >> 8), (Uint8)rgb, 255) < 0) fail("Set draw color");
+    const uint32_t argb = framebuffer_color(index);
+    if (SDL_SetRenderDrawColor(renderer, (Uint8)(argb >> 16), (Uint8)(argb >> 8), (Uint8)argb,
+            (Uint8)(argb >> 24)) < 0) fail("Set draw color");
 }
 
 static void draw_image(SDL_Renderer *renderer, int width, int height, const unsigned char *pixels,
@@ -5429,6 +5436,7 @@ static void draw_dialog(SDL_Renderer *renderer, struct arcade_dialog *overlay, u
 
 static void update_dialog_input(void);
 static void dispatch_button_repeats(uint64_t delta);
+static void dispatch_browser_key_repeats(uint64_t delta);
 
 
 static void end_arcade_run(void) {
@@ -5510,6 +5518,57 @@ void game_render_fill(void *target, int32_t x, int32_t y, int32_t width, int32_t
     const SDL_Rect region = {left, top, right - left, bottom - top};
     color(target, (unsigned)ink & 15);
     if (SDL_RenderFillRect(target, &region) < 0) fail("Fill Arcade paint rectangle");
+}
+
+// The pinned web simulator clamps both inclusive endpoints independently,
+// including rectangles outside the screen. Keep that behavior for images too.
+static SDL_Rect palette_map_rect(int32_t x, int32_t y, int32_t width, int32_t height,
+        int32_t image_width, int32_t image_height) {
+    if (image_width == 0 || image_height == 0) return (SDL_Rect){0};
+    x = clamp_paint_coordinate(x);
+    y = clamp_paint_coordinate(y);
+    width = clamp_paint_coordinate(width);
+    height = clamp_paint_coordinate(height);
+    const int left = smaller64(larger64(x, 0), image_width - 1);
+    const int top = smaller64(larger64(y, 0), image_height - 1);
+    const int right = smaller64(larger64(x + width - 1, 0), image_width - 1);
+    const int bottom = smaller64(larger64(y + height - 1, 0), image_height - 1);
+    return (SDL_Rect){left, top, right - left + 1, bottom - top + 1};
+}
+
+static bool read_palette_map(const struct arcade_list *buffer, uint8_t map[16], const char *source, int line) {
+    if (game_list_length(buffer) < 16) return false;
+    for (unsigned index = 0; index < 16; ++index) {
+        const int32_t next = game_buffer_get(buffer, index);
+        if (next > 15) {
+            SDL_SetError("%s:%d: Arcade palette maps require color indices between 0 and 15", source, line);
+            fail("Read Arcade palette map");
+        }
+        map[index] = (uint8_t)next;
+    }
+    return true;
+}
+
+void game_map_screen_rect(void *target, int32_t x, int32_t y, int32_t width, int32_t height,
+        const struct arcade_list *buffer, const char *source, int line) {
+    uint8_t map[16];
+    if (!read_palette_map(buffer, map, source, line)) return;
+    const SDL_Rect region = palette_map_rect(x, y, width, height, WIDTH, HEIGHT);
+    if (region.w <= 0 || region.h <= 0) return;
+    uint32_t pixels[WIDTH * HEIGHT];
+    if (SDL_RenderReadPixels(target, &region, SDL_PIXELFORMAT_ARGB8888, pixels, region.w * sizeof(*pixels)) < 0) {
+        fail("Read Arcade paint rectangle");
+    }
+    for (int row = 0; row < region.h; ++row) {
+        for (int column = 0; column < region.w; ++column) {
+            const uint32_t pixel = pixels[row * region.w + column];
+            unsigned index = 0;
+            while (index < 15 && pixel != framebuffer_color(index)) ++index;
+            if (map[index] == index) continue;
+            color(target, map[index]);
+            if (SDL_RenderDrawPoint(target, region.x + column, region.y + row) < 0) fail("Map Arcade paint pixel");
+        }
+    }
 }
 
 void game_render_print(void *target, const char16_t *text, int32_t x, int32_t y, int32_t ink) {
@@ -6430,6 +6489,7 @@ static void finish_frame(SDL_Renderer *renderer, uint64_t millis, uint64_t delta
     // PXT queues overlap effects after the frame. The next draw presents them.
     if (!hud.game_over) dispatch_overlaps();
     if (!hud.game_over && !dialog_busy()) dispatch_button_repeats(delta);
+    if (!hud.game_over && !dialog_busy()) dispatch_browser_key_repeats(delta);
     if (fiber_order) tick_fibers(millis, true);
 }
 
@@ -6923,16 +6983,266 @@ void game_poll_startup_quit(void) {
     if (SDL_HasEvent(SDL_QUIT)) exit(EXIT_SUCCESS);
 }
 
+
+// Browser key IDs follow the bundled PXT browser-events package. SDL uses
+// the same physical key whether or not a modifier changes its character.
+static const struct { SDL_Keycode key; unsigned id, modifier; } browser_keycodes[] = {
+    {SDLK_BACKSPACE, 8, 0}, {SDLK_TAB, 9, 0}, {SDLK_RETURN, 13, 0},
+    {SDLK_LALT, 18, 0}, {SDLK_RALT, 18, 0}, {SDLK_CAPSLOCK, 20, 0},
+    {SDLK_SPACE, 32, 0}, {SDLK_PAGEUP, 33, 0}, {SDLK_PAGEDOWN, 34, 0},
+    {SDLK_END, 35, 0}, {SDLK_HOME, 36, 0}, {SDLK_LEFT, 37, 0},
+    {SDLK_UP, 38, 0}, {SDLK_RIGHT, 39, 0}, {SDLK_DOWN, 40, 0}, {SDLK_DELETE, 46, 0},
+    {SDLK_LGUI, 91, 0}, {SDLK_RGUI, 91, 0}, {SDLK_SEMICOLON, 186, 0},
+    {SDLK_EQUALS, 187, 0}, {SDLK_COMMA, 188, 0}, {SDLK_MINUS, 189, 0},
+    {SDLK_PERIOD, 190, 0}, {SDLK_SLASH, 191, 0}, {SDLK_BACKQUOTE, 192, 0},
+    {SDLK_LEFTBRACKET, 219, 0}, {SDLK_BACKSLASH, 220, 0}, {SDLK_RIGHTBRACKET, 221, 0},
+    {SDLK_QUOTE, 222, 0}, {SDLK_LSHIFT, 1016, 16}, {SDLK_RSHIFT, 1017, 16},
+    {SDLK_LCTRL, 1018, 17}, {SDLK_RCTRL, 1019, 17}
+};
+enum { BROWSER_KEY_COUNT = 1020, BROWSER_KEY_LISTENERS = 64 };
+struct browser_key_state {
+    bool enabled, pressed;
+    double elapsed, repeat;
+    void (*primary[3])(void);
+};
+static struct browser_key_state browser_keys[BROWSER_KEY_COUNT];
+static struct {
+    unsigned key;
+    enum arcade_key_event event;
+    void (*callback)(void);
+} browser_key_listeners[BROWSER_KEY_LISTENERS];
+static unsigned browser_key_listener_count, browser_key_enabled_count;
+static unsigned browser_key_order[BROWSER_KEY_COUNT];
+static double browser_key_delay = 500, browser_key_interval = 30;
+
+void game_enable_browser_key(unsigned key) {
+    if (key >= BROWSER_KEY_COUNT || browser_keys[key].enabled) return;
+    browser_keys[key].enabled = true;
+    browser_key_order[browser_key_enabled_count++] = key;
+}
+
+bool game_browser_key_pressed(unsigned key) {
+    return key < BROWSER_KEY_COUNT && browser_keys[key].pressed;
+}
+
+void game_browser_key_repeat_default(double delay, double interval) {
+    browser_key_delay = fmax(0, delay);
+    browser_key_interval = fmax(1, interval);
+}
+
+void game_register_browser_key(unsigned key, enum arcade_key_event event, bool add, void (*callback)(void)) {
+    if (!add) {
+        browser_keys[key].primary[event] = callback;
+        return;
+    }
+    if (browser_key_listener_count == BROWSER_KEY_LISTENERS) fail("Register Arcade keyboard listener");
+    unsigned index = browser_key_listener_count++;
+    browser_key_listeners[index].key = key;
+    browser_key_listeners[index].event = event;
+    browser_key_listeners[index].callback = callback;
+}
+
+static void invoke_browser_key(unsigned key, enum arcade_key_event event) {
+    if (hud.game_over || dialog_busy()) return;
+    void (*primary)(void) = browser_keys[key].primary[event];
+    if (primary) primary();
+    for (unsigned index = 0; index < browser_key_listener_count; index++) {
+        if (hud.game_over || dialog_busy()) break;
+        if (browser_key_listeners[index].key == key && browser_key_listeners[index].event == event)
+            browser_key_listeners[index].callback();
+    }
+}
+
+static void emit_browser_key(unsigned key, enum arcade_key_event event) {
+    invoke_browser_key(0, event);
+    if (key) invoke_browser_key(key, event);
+}
+
+static bool set_browser_key(unsigned key, bool pressed) {
+    struct browser_key_state *state = &browser_keys[key];
+    if (!state->enabled || state->pressed == pressed) return false;
+    state->pressed = pressed;
+    state->elapsed = 0;
+    state->repeat = 0;
+    return true;
+}
+
+static void dispatch_browser_key(unsigned key, bool pressed) {
+    const bool any_changed = set_browser_key(0, pressed);
+    const bool key_changed = key && set_browser_key(key, pressed);
+    const enum arcade_key_event event = pressed ? ARCADE_KEY_PRESSED : ARCADE_KEY_RELEASED;
+    if (any_changed) emit_browser_key(0, event);
+    if (key_changed) emit_browser_key(key, event);
+}
+
+static void dispatch_sdl_browser_key(SDL_Keycode key, bool pressed) {
+    if (!browser_key_enabled_count) return;
+    if (key >= SDLK_a && key <= SDLK_z) {
+        dispatch_browser_key((unsigned)(key - SDLK_a + 'A'), pressed);
+        return;
+    }
+    if (key >= SDLK_0 && key <= SDLK_9) {
+        dispatch_browser_key((unsigned)key, pressed);
+        return;
+    }
+    for (unsigned index = 0; index < sizeof browser_keycodes / sizeof *browser_keycodes; index++) {
+        if (browser_keycodes[index].key != key) continue;
+        if (browser_keycodes[index].modifier) dispatch_browser_key(browser_keycodes[index].modifier, pressed);
+        dispatch_browser_key(browser_keycodes[index].id, pressed);
+        return;
+    }
+    dispatch_browser_key(0, pressed);
+}
+
+static SDL_Keycode probe_browser_key(unsigned id) {
+    if (id >= 'A' && id <= 'Z') return (SDL_Keycode)(id - 'A' + SDLK_a);
+    if (id >= '0' && id <= '9') return (SDL_Keycode)id;
+    for (unsigned index = 0; index < sizeof browser_keycodes / sizeof *browser_keycodes; index++) {
+        if (browser_keycodes[index].id == id || browser_keycodes[index].modifier == id)
+            return browser_keycodes[index].key;
+    }
+    return SDLK_UNKNOWN;
+}
+
+static void dispatch_browser_key_repeats(uint64_t delta) {
+    for (unsigned index = 0; index < browser_key_enabled_count; index++) {
+        const unsigned key = browser_key_order[index];
+        struct browser_key_state *state = &browser_keys[key];
+        if (!state->pressed) continue;
+        state->elapsed += delta;
+        if (state->elapsed < browser_key_delay) continue;
+        const double count = floor((state->elapsed - browser_key_delay) / browser_key_interval) - 1;
+        if (count == state->repeat) continue;
+        state->repeat = count;
+        emit_browser_key(key, ARCADE_KEY_REPEAT);
+    }
+}
+
+static void clear_browser_keys(void) {
+    bool releases[BROWSER_KEY_COUNT] = {false};
+    for (unsigned index = 0; index < browser_key_enabled_count; index++)
+        releases[index] = set_browser_key(browser_key_order[index], false);
+    for (unsigned index = 0; index < browser_key_enabled_count; index++) {
+        if (releases[index]) emit_browser_key(browser_key_order[index], ARCADE_KEY_RELEASED);
+    }
+}
+
+enum arcade_pointer_event {
+    POINTER_DOWN, POINTER_UP, POINTER_MOVE, POINTER_LEAVE, POINTER_ENTER, POINTER_CANCEL,
+    POINTER_OVER, POINTER_OUT, POINTER_WHEEL, POINTER_EVENT_COUNT
+};
+
+typedef void (*pointer_callback)(int32_t, int32_t, int32_t);
+static pointer_callback pointer_events[POINTER_EVENT_COUNT];
+static pointer_callback pointer_button_events[2][SDL_BUTTON_X2 + 1];
+static int32_t pointer_data[5];
+static unsigned pointer_buttons;
+static bool pointer_inside;
+static bool pointer_wheel_delivered;
+static uint64_t pointer_wheel_millis;
+
+void game_register_pointer_event(unsigned event, unsigned button, bool button_handler, pointer_callback callback) {
+    if (button_handler) pointer_button_events[event][button] = callback;
+    else pointer_events[event] = callback;
+}
+
+bool game_pointer_pressed(unsigned button) {
+    return button ? (pointer_buttons & SDL_BUTTON(button)) != 0 : pointer_buttons != 0;
+}
+
+int32_t game_pointer_value(unsigned field) {
+    return pointer_data[field];
+}
+
+void game_pointer_cursor(bool visible) {
+    SDL_ShowCursor(visible ? SDL_ENABLE : SDL_DISABLE);
+}
+
+static void emit_pointer_event(enum arcade_pointer_event event, pointer_callback callback) {
+    if (!callback) return;
+    if (event == POINTER_WHEEL) callback(pointer_data[2], pointer_data[3], pointer_data[4]);
+    else callback(pointer_data[0], pointer_data[1], 0);
+}
+
+static void pointer_boundary(bool inside) {
+    if (pointer_inside == inside) return;
+    pointer_inside = inside;
+    const enum arcade_pointer_event boundary = inside ? POINTER_OVER : POINTER_OUT;
+    const enum arcade_pointer_event crossing = inside ? POINTER_ENTER : POINTER_LEAVE;
+    emit_pointer_event(boundary, pointer_events[boundary]);
+    emit_pointer_event(crossing, pointer_events[crossing]);
+}
+
+static void pointer_position(int32_t x, int32_t y) {
+    // SDL_RenderSetLogicalSize projects mouse events to the game framebuffer,
+    // including the letterbox offset, before they reach SDL_PollEvent.
+    pointer_data[0] = x;
+    pointer_data[1] = y;
+    pointer_boundary(x >= 0 && x < WIDTH && y >= 0 && y < HEIGHT);
+}
+
+static void pointer_button_edge(unsigned button, bool down) {
+    const enum arcade_pointer_event event = down ? POINTER_DOWN : POINTER_UP;
+    if (down) pointer_buttons |= SDL_BUTTON(button);
+    else pointer_buttons &= ~SDL_BUTTON(button);
+    emit_pointer_event(event, pointer_events[event]);
+    emit_pointer_event(event, pointer_button_events[event][button]);
+    emit_pointer_event(event, pointer_button_events[event][0]);
+}
+
+static void pointer_cancel(void) {
+    if (!pointer_buttons) return;
+    emit_pointer_event(POINTER_CANCEL, pointer_events[POINTER_CANCEL]);
+    pointer_buttons = 0;
+}
+
+static void pointer_wheel(const SDL_MouseWheelEvent *wheel) {
+#if SDL_VERSION_ATLEAST(2, 0, 18)
+    const double x = wheel->preciseX, y = wheel->preciseY;
+#else
+    const double x = wheel->x, y = wheel->y;
+#endif
+    // Represent one SDL scroll step as 100 browser wheel pixels. SDL's
+    // positive vertical direction is the reverse of WheelEvent.deltaY.
+    const int direction = wheel->direction == SDL_MOUSEWHEEL_FLIPPED ? -1 : 1;
+    pointer_data[2] = (int32_t)(100 * direction * x);
+    pointer_data[3] = (int32_t)(-100 * direction * y);
+    if (!pointer_wheel_delivered || clock_millis - pointer_wheel_millis >= 50) {
+        pointer_wheel_delivered = true;
+        pointer_wheel_millis = clock_millis;
+        emit_pointer_event(POINTER_WHEEL, pointer_events[POINTER_WHEEL]);
+    }
+}
+
 static bool dispatch(void) {
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
         switch (event.type) {
             case SDL_QUIT:
                 return false;
+            case SDL_MOUSEMOTION:
+                pointer_position(event.motion.x, event.motion.y);
+                if (pointer_inside) emit_pointer_event(POINTER_MOVE, pointer_events[POINTER_MOVE]);
+                break;
+            case SDL_MOUSEBUTTONDOWN:
+            case SDL_MOUSEBUTTONUP: {
+                pointer_position(event.button.x, event.button.y);
+                const unsigned button = event.button.button;
+                const bool down = event.type == SDL_MOUSEBUTTONDOWN;
+                if (button >= SDL_BUTTON_LEFT && button <= SDL_BUTTON_X2 &&
+                    (pointer_inside || (!down && game_pointer_pressed(button)))) pointer_button_edge(button, down);
+                break;
+            }
+            case SDL_MOUSEWHEEL:
+                if (pointer_inside) pointer_wheel(&event.wheel);
+                break;
             case SDL_WINDOWEVENT:
+                if (event.window.event == SDL_WINDOWEVENT_LEAVE) pointer_boundary(false);
                 if (event.window.event == SDL_WINDOWEVENT_FOCUS_LOST) {
+                    pointer_cancel();
                     const unsigned before = input_mask(0);
                     keyboard_buttons = 0;
+                    clear_browser_keys();
                     dispatch_input_changes(0, before);
                 }
                 break;
@@ -6969,6 +7279,7 @@ static bool dispatch(void) {
                     number_prompt_key(&dialog, event.key.keysym.sym)) break;
                 if (event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_ESCAPE) return false;
                 if (event.key.repeat) break;
+                dispatch_sdl_browser_key(event.key.keysym.sym, event.type == SDL_KEYDOWN);
                 for (unsigned index = 0; index < ARCADE_BUTTON_COUNT; index++) {
                     if (event.key.keysym.sym == buttons[index].key) {
                         set_button(0, &keyboard_buttons, index, event.type == SDL_KEYDOWN);
@@ -6980,6 +7291,43 @@ static bool dispatch(void) {
                 break;
         }
     }
+    return true;
+}
+
+static bool queue_probe_pointer(SDL_Window *window, const char *command, size_t width) {
+    SDL_Event event = {0};
+    int x, y, consumed;
+    unsigned button;
+    if (sscanf(command, "pointer-move=%d,%d%n", &x, &y, &consumed) == 2 && (size_t)consumed == width) {
+        event.type = SDL_MOUSEMOTION;
+        event.motion.windowID = SDL_GetWindowID(window);
+        event.motion.x = x;
+        event.motion.y = y;
+    } else if (sscanf(command, "pointer-wheel=%d,%d%n", &x, &y, &consumed) == 2 && (size_t)consumed == width) {
+        event.type = SDL_MOUSEWHEEL;
+        event.wheel.windowID = SDL_GetWindowID(window);
+        event.wheel.x = x;
+        event.wheel.y = y;
+#if SDL_VERSION_ATLEAST(2, 0, 18)
+        event.wheel.preciseX = (float)x;
+        event.wheel.preciseY = (float)y;
+#endif
+    } else {
+        const bool down = strncmp(command, "pointer-down=", 13) == 0;
+        if (!down && strncmp(command, "pointer-up=", 11) != 0) return false;
+        const unsigned prefix = down ? 13 : 11;
+        if (sscanf(command + prefix, "%u,%d,%d%n", &button, &x, &y, &consumed) != 3 ||
+            prefix + (size_t)consumed != width || button < SDL_BUTTON_LEFT || button > SDL_BUTTON_X2) {
+            SDL_SetError("Invalid pointer input: %s", command);
+            fail("Read Arcade probe input");
+        }
+        event.type = down ? SDL_MOUSEBUTTONDOWN : SDL_MOUSEBUTTONUP;
+        event.button.windowID = SDL_GetWindowID(window);
+        event.button.button = (uint8_t)button;
+        event.button.x = x;
+        event.button.y = y;
+    }
+    if (SDL_PushEvent(&event) != 1) fail("Queue Arcade probe pointer input");
     return true;
 }
 
@@ -7145,14 +7493,25 @@ int main(int argc, char **argv) {
     probe_input = probe;
     if (probe) SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
     SDL_InitSubSystem(SDL_INIT_GAMECONTROLLER);
+    int window_width = probe ? WIDTH : WIDTH * 4, window_height = probe ? HEIGHT : HEIGHT * 4;
+    const char *probe_viewport = probe ? SDL_getenv("BW_ARCADE_PROBE_VIEWPORT") : NULL;
+    if (probe_viewport) {
+        char extra;
+        if (sscanf(probe_viewport, "%dx%d%c", &window_width, &window_height, &extra) != 2 ||
+            window_width < WIDTH || window_height < HEIGHT || window_width > 4096 || window_height > 4096) {
+            SDL_SetError("Invalid probe viewport: %s", probe_viewport);
+            fail("Read Arcade probe viewport");
+        }
+    }
     SDL_Window *window = SDL_CreateWindow("Arcade AOT probe", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
-        probe ? WIDTH : WIDTH * 4, probe ? HEIGHT : HEIGHT * 4, probe ? SDL_WINDOW_HIDDEN : SDL_WINDOW_RESIZABLE);
+        window_width, window_height, probe ? SDL_WINDOW_HIDDEN : SDL_WINDOW_RESIZABLE);
     if (!window) fail("Open SDL window");
     SDL_Renderer *renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_SOFTWARE);
     if (!renderer) fail("Open SDL renderer");
     if (SDL_RenderSetLogicalSize(renderer, WIDTH, HEIGHT) < 0) fail("Set Arcade logical size");
     canvas = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_TARGET, WIDTH, HEIGHT);
-    if (!canvas || SDL_SetRenderTarget(renderer, canvas) < 0) fail("Create Arcade framebuffer");
+    if (!canvas || SDL_SetTextureBlendMode(canvas, SDL_BLENDMODE_NONE) < 0
+            || SDL_SetRenderTarget(renderer, canvas) < 0) fail("Create Arcade framebuffer");
     color(renderer, 15);
     if (SDL_RenderClear(renderer) < 0) fail("Clear Arcade framebuffer");
     SDL_AudioSpec format = {.freq = AUDIO_RATE, .format = AUDIO_S16SYS, .channels = 1, .samples = 512};
@@ -7213,7 +7572,17 @@ int main(int argc, char **argv) {
                 const size_t width = suffix ? (size_t)(suffix - command) : strlen(command);
                 if (suffix) millis += parse_probe_wait(suffix + 1, command);
                 clock_millis = millis;
-                if (!pad && width >= 5 && strncmp(command, "key=", 4) == 0) {
+                const bool browser_down = strncmp(command, "browser-key-down=", 17) == 0;
+                if (!pad && queue_probe_pointer(window, command, width)) {
+                    // The next probe frame dispatches the same SDL event as a real mouse.
+                } else if (!pad && (browser_down || strncmp(command, "browser-key-up=", 15) == 0)) {
+                    const char *number = command + (browser_down ? 17 : 15);
+                    char *end;
+                    const unsigned long id = strtoul(number, &end, 10);
+                    const SDL_Keycode key = id && id < BROWSER_KEY_COUNT ? probe_browser_key((unsigned)id) : SDLK_UNKNOWN;
+                    if (end != command + width || key == SDLK_UNKNOWN) fail("Read Arcade browser keyboard key");
+                    queue_probe_key(key, browser_down);
+                } else if (!pad && width >= 5 && strncmp(command, "key=", 4) == 0) {
                     const char *key_name = command + 4;
                     const size_t key_length = width - 4;
                     SDL_Keycode key = SDLK_UNKNOWN;

@@ -3392,3 +3392,22 @@ test('Arcade numeric list search checks receiver type and arity before emitting 
     scene.setBackgroundColor(pictures.indexOf(7))`;
     assert.throws(() => lowerArcadeProbe(images), /Use indexOf on a numeric Arcade list/);
 });
+
+test('Arcade keyboard registration is gated by the bundled browser-events dependency', () => {
+    const source = `browserEvents.Q.onEvent(browserEvents.KeyEvent.Pressed, () => { info.changeScoreBy(1) })
+browserEvents.Q.addEventListener(browserEvents.KeyEvent.Released, () => { info.changeScoreBy(2) })
+game.onPaint(() => { if (browserEvents.Q.isPressed()) screen.fillRect(0, 0, 5, 5, 2) })`;
+    const files = {'main.ts': source, 'pxt.json': JSON.stringify({files: ['main.ts'], dependencies: {'browser-events': '*'}})};
+    const c = lowerArcadeProbe(source, 'keyboard.ts', files);
+    assert.match(c, /game_enable_browser_key\(81\);/);
+    assert.match(c, /game_register_browser_key\(81, ARCADE_KEY_PRESSED, false, arcade_keyboard_event_0\)/);
+    assert.match(c, /game_register_browser_key\(81, ARCADE_KEY_RELEASED, true, arcade_keyboard_event_1\)/);
+    assert.match(c, /game_browser_key_pressed\(81\)/);
+    assert.match(lowerArcadeProbe(source, 'keyboard.ts'),
+        /game_register_browser_key\(81, ARCADE_KEY_PRESSED, false, arcade_keyboard_event_0\)/);
+    const missingDependency = {...files, 'pxt.json': JSON.stringify({files: ['main.ts']})};
+    assert.throws(() => lowerArcadeProbe(source, 'keyboard.ts', missingDependency),
+        /Enable the bundled browser-events dependency/);
+    assert.throws(() => lowerArcadeProbe(source.replace('KeyEvent.Pressed', 'KeyEvent.Unknown'), 'keyboard.ts', files),
+        /Use Pressed, Released or Repeat/);
+});

@@ -10,8 +10,12 @@
 #define ARCADE_MAX_TILE_OVERLAP_HANDLERS 64
 #define ARCADE_MAX_WORLD_MAPS 32
 
+struct arcade_list;
+
 void game_register_render_callback(void (*run)(void *), bool shade);
 void game_render_fill(void *target, int32_t x, int32_t y, int32_t width, int32_t height, int32_t ink);
+void game_map_screen_rect(void *target, int32_t x, int32_t y, int32_t width, int32_t height,
+    const struct arcade_list *buffer, const char *source, int line);
 void game_render_print(void *target, const char16_t *text, int32_t x, int32_t y, int32_t ink);
 
 enum arcade_dialog_layout {
@@ -57,6 +61,8 @@ bool game_image_blit(const struct arcade_image *image, const struct arcade_image
     bool transparent, bool check, const char *source, int line);
 void game_set_image_pixel(const struct arcade_image *image, int32_t x, int32_t y, int32_t color,
     const char *source, int line);
+void game_map_image_rect(const struct arcade_image *image, int32_t x, int32_t y, int32_t width,
+    int32_t height, const struct arcade_list *buffer, const char *source, int line);
 void game_fill_image_rect(const struct arcade_image *image, int32_t x, int32_t y, int32_t width,
     int32_t height, int32_t color, const char *source, int line);
 void game_fill_image_polygon4(const struct arcade_image *image, const int32_t points[8], int32_t color,
@@ -233,7 +239,6 @@ const struct arcade_image *game_action_animation_frame(unsigned id, const char *
 
 void game_start_ref_image_animation(struct arcade_sprite_ref ref, const struct arcade_image *const *frames,
     unsigned count, unsigned interval, bool loop, const char *source, int line);
-struct arcade_list;
 void game_start_list_image_animation(struct arcade_sprite_ref ref, struct arcade_list *frames, int32_t interval,
     bool loop, const char *source, int line);
 void game_stop_ref_image_animation(struct arcade_sprite_ref ref, const char *source, int line);
@@ -279,6 +284,11 @@ void game_status_padding(unsigned slot, int32_t offset, int32_t padding);
 void game_status_flag(unsigned slot, unsigned flag, bool enabled);
 int32_t game_status_value(unsigned slot, bool maximum);
 void game_write_status(unsigned slot, bool maximum, int32_t value, int adjustment);
+enum arcade_key_event { ARCADE_KEY_PRESSED, ARCADE_KEY_RELEASED, ARCADE_KEY_REPEAT };
+void game_enable_browser_key(unsigned key);
+bool game_browser_key_pressed(unsigned key);
+void game_browser_key_repeat_default(double delay, double interval);
+void game_register_browser_key(unsigned key, enum arcade_key_event event, bool add, void (*callback)(void));
 void game_register_status(int32_t kind, int comparison, bool percentage, int32_t threshold, void (*callback)(unsigned));
 enum arcade_coordinate {
     ARCADE_COORD_X, ARCADE_COORD_Y, ARCADE_COORD_LEFT, ARCADE_COORD_RIGHT,
@@ -463,7 +473,7 @@ struct arcade_list_item {
     struct arcade_list *list;
 };
 enum arcade_list_kind { ARCADE_LIST_NUMBER, ARCADE_LIST_SPRITE, ARCADE_LIST_IMAGE, ARCADE_LIST_ROWS, ARCADE_LIST_BYTES,
-    ARCADE_LIST_BOOLEAN, ARCADE_LIST_BOOLEAN_ROWS, ARCADE_LIST_LEGACY_TILE };
+    ARCADE_LIST_BOOLEAN, ARCADE_LIST_BOOLEAN_ROWS, ARCADE_LIST_LEGACY_TILE, ARCADE_LIST_TEXT };
 /* Sparse Boolean lists preserve holes separately from a stored false value. */
 enum arcade_boolean_cell { ARCADE_BOOLEAN_MISSING, ARCADE_BOOLEAN_FALSE, ARCADE_BOOLEAN_TRUE };
 /* Numeric lists use int32_t. Buffers and Boolean lists use bytes. Other lists use arcade_list_item. */
@@ -497,6 +507,16 @@ void game_list_set(struct arcade_list *list, int32_t index, struct arcade_list_i
     const char *source, int line);
 void game_list_push(struct arcade_list *list, struct arcade_list_item value, const char *source, int line);
 struct arcade_list_item game_list_shift(struct arcade_list *list, bool allow_empty, const char *source, int line);
+struct arcade_text_value game_list_text_at(const struct arcade_list *list, int32_t index,
+        const char *source, int line);
+struct arcade_text_value game_list_text_pick_random(const struct arcade_list *list, bool allow_empty,
+        const char *source, int line);
+struct arcade_text_value game_list_text_shift(struct arcade_list *list, bool allow_empty,
+        const char *source, int line);
+void game_list_text_set(struct arcade_list *list, int32_t index, struct arcade_text_value value,
+        const char *source, int line);
+void game_list_text_push(struct arcade_list *list, struct arcade_text_value value,
+        const char *source, int line);
 void game_track_lists(struct arcade_list *const *const *bindings, size_t count);
 void game_track_fiber_lists(struct arcade_fiber *fiber, const size_t *offsets, size_t count);
 unsigned game_fiber_step(const struct arcade_fiber *fiber);
@@ -542,6 +562,10 @@ bool game_button_pressed(enum arcade_button button);
 bool game_player_button_pressed(unsigned player, enum arcade_button button);
 bool game_player_connected(unsigned player);
 bool game_any_button_pressed(void);
+void game_register_pointer_event(unsigned event, unsigned button, bool button_handler, void (*callback)(int32_t, int32_t, int32_t));
+bool game_pointer_pressed(unsigned button);
+int32_t game_pointer_value(unsigned field);
+void game_pointer_cursor(bool visible);
 void arcade_any_button(void);
 void arcade_any_button_released(void);
 

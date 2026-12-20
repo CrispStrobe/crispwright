@@ -2,7 +2,7 @@
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
-import {arcadeValues, BACKGROUND_WORKER, BOOLEAN_LIST, BUFFER_LIST, BUFFER_REFERENCE, IMAGE_LIST, IMAGE_REFERENCE, OPTIONAL_BOOLEAN, LIST_ELEMENTS, NUMBER_LIST, SCENE_KIND_INDEX, SPRITE_LIST, SPRITE_REFERENCE, LEGACY_TILE_LIST, LEGACY_TILE_LOCATION, TILE_LOCATION, TILEMAP_DATA} from './lower-values.mjs';
+import {arcadeValues, BACKGROUND_WORKER, BOOLEAN_LIST, BUFFER_LIST, BUFFER_REFERENCE, IMAGE_LIST, IMAGE_REFERENCE, OPTIONAL_BOOLEAN, LIST_ELEMENTS, NUMBER_LIST, SCENE_KIND_INDEX, SPRITE_LIST, SPRITE_REFERENCE, TEXT_LIST, LEGACY_TILE_LIST, LEGACY_TILE_LOCATION, TILE_LOCATION, TILEMAP_DATA} from './lower-values.mjs';
 import {arcadeMusic} from './lower-music.mjs';
 import {decodePackedArcadeImage} from '../../../overlay/scratch-gui/src/lib/bw-makecode/arcade-assets.js';
 import {MOTION_MATH, motionValueDeclarations} from './lower-motion-values.mjs';
@@ -319,6 +319,14 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
     const spriteEvents = [];
     const statusEvents = [];
     const infoEvents = [];
+    const keyboardEvents = [];
+    const pointerHandlers = [];
+    const pointerButtons = new Map([
+        ['Any', 0], ['Left', 1], ['Wheel', 2], ['Right', 3], ['Back', 4], ['Forward', 5]
+    ]);
+    const pointerValues = new Map([['mouseX', 0], ['mouseY', 1], ['wheelDx', 2], ['wheelDy', 3], ['wheelDz', 4]]);
+    const pointerEvents = new Map(['PointerDown', 'PointerUp', 'PointerMove', 'PointerLeave', 'PointerEnter',
+        'PointerCancel', 'PointerOver', 'PointerOut', 'Wheel'].map((event, index) => ['browserEvents.Event.' + event, index]));
     const tileOverlaps = [];
     const wallHits = [];
     let contact;
@@ -668,6 +676,29 @@ game_continue_after_tile_move(${resume});`));
             node.name.text === 'image' && name(node.expression) !== 'assets';
     }
     const usesColorCodedTilemap = projectDependencies?.['color-coded-tilemap'] === '*';
+    // A standalone editor listing has no package manifest. Its browser input
+    // calls bind directly to the same pinned built-in operations as project builds.
+    const usesBrowserEvents = !projectFiles?.['pxt.json'] || projectDependencies?.['browser-events'] === '*';
+    const browserKeyNames = {
+        Any: 0, Backspace: 8, Tab: 9, Enter: 13, Shift: 16, Control: 17, Alt: 18, CapsLock: 20,
+        Space: 32, PageUp: 33, PageDown: 34, End: 35, Home: 36, ArrowLeft: 37, ArrowUp: 38,
+        ArrowRight: 39, ArrowDown: 40, Delete: 46, Meta: 91, SemiColon: 186, Equals: 187,
+        Comma: 188, Hyphen: 189, Period: 190, ForwardSlash: 191, BackTick: 192, OpenBracket: 219,
+        BackSlash: 220, CloseBracket: 221, Apostrophe: 222, LeftShift: 1016, RightShift: 1017,
+        LeftControl: 1018, RightControl: 1019
+    };
+    const browserKeysUsed = new Set();
+    function browserKey (api, method, scope, form) {
+        const [namespace, key, operation, extra] = api.split('.');
+        if (namespace !== 'browserEvents' || operation !== method || extra || scope.has(namespace)) return null;
+        const digit = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'].indexOf(key);
+        const id = /^[A-Z]$/.test(key) ? key.charCodeAt(0) : digit >= 0 ? 48 + digit :
+            Object.hasOwn(browserKeyNames, key) ? browserKeyNames[key] : undefined;
+        if (id === undefined) return null;
+        if (!usesBrowserEvents) refuse(form, 'Enable the bundled browser-events dependency for keyboard input.');
+        browserKeysUsed.add(id);
+        return id;
+    }
     const usesScalingExtension = projectDependencies?.['sprite-scaling'] === '*';
     const scalesSprites = usesScalingExtension || containsOperation(file, node =>
         ts.isPropertyAccessExpression(node) && (SCALE_PROPERTIES.has(node.name.text) ||
@@ -1335,17 +1366,21 @@ game_continue_after_tile_move(${resume});`));
         if (wantList ? !LIST_ELEMENTS.has(type) : expectedType && type !== expectedType) return null;
         if (!index) {
             call(source.node, 0);
-            const effect = source.random ? listPickRandom(list) :
-                `game_list_shift(${list.code}, false, __FILE__, __LINE__)`;
-            const code = effect + '.' + field;
+            const effect = source.random ? listPickRandom(list) : listShift(list, false);
+            const code = list.type === TEXT_LIST ? effect : effect + '.' + field;
             return kind === 'BOOLEAN' ? {type, code: `(${code} == ARCADE_BOOLEAN_TRUE)`, booleanCell: code} : {type, code};
         }
         const code = sequence([target, index], [list, {type: 'number', code: integerExpression(index, scope)}],
-            ([receiver, offset]) => type === IMAGE_REFERENCE ?
-                `game_list_image_at(${receiver}, ${offset}, __FILE__, __LINE__)` :
-                `game_list_get(${receiver}, ${offset}, __FILE__, __LINE__).${field}`);
+            ([receiver, offset]) => readListItem(list.type, receiver, offset, field));
         if (kind === 'BOOLEAN') return {type, code: `(${code} == ARCADE_BOOLEAN_TRUE)`, booleanCell: code};
         return {type, code, numericListItem: type === 'number', booleanRow: kind === 'BOOLEAN_ROWS'};
+    }
+
+    function readListItem (listType, receiver, offset, field) {
+        const parameters = `${receiver}, ${offset}, __FILE__, __LINE__`;
+        if (listType === IMAGE_LIST) return `game_list_image_at(${parameters})`;
+        if (listType === TEXT_LIST) return `game_list_text_at(${parameters})`;
+        return `game_list_get(${parameters}).${field}`;
     }
 
     function listValue (node, scope, type) {
@@ -1368,9 +1403,10 @@ game_continue_after_tile_move(${resume});`));
         const {field} = element;
         const entries = node.elements.map(item => listElementValue(item, scope, element));
         const kind = element.kind ?? (field === 'list' ? 'ROWS' : field.toUpperCase());
+        const inlineType = {NUMBER: 'int32_t', BOOLEAN: 'uint8_t', TEXT: 'struct arcade_text_value'}[kind];
         const code = sequence(node.elements, entries, items => {
-            const storage = kind === 'NUMBER' || kind === 'BOOLEAN' ?
-                `(${kind === 'NUMBER' ? 'int32_t' : 'uint8_t'}[]) {${items.join(', ')}}` :
+            const storage = inlineType ?
+                `(${inlineType}[]) {${items.join(', ')}}` :
                 '(struct arcade_list_item[]) {' + items.map(item => `{.${field} = ${item}}`).join(', ') + '}';
             return `game_create_list(ARCADE_LIST_${kind}, ${items.length}, ${items.length ? storage : 'NULL'}, __FILE__, __LINE__)`;
         });
@@ -1378,7 +1414,13 @@ game_continue_after_tile_move(${resume});`));
     }
 
     function listPickRandom (list, allowEmpty = list.type !== NUMBER_LIST) {
-        return `game_list_pick_random(${list.code}, ${allowEmpty}, __FILE__, __LINE__)`;
+        const pick = list.type === TEXT_LIST ? 'game_list_text_pick_random' : 'game_list_pick_random';
+        return `${pick}(${list.code}, ${allowEmpty}, __FILE__, __LINE__)`;
+    }
+
+    function listShift (list, allowEmpty) {
+        const shift = list.type === TEXT_LIST ? 'game_list_text_shift' : 'game_list_shift';
+        return `${shift}(${list.code}, ${allowEmpty}, __FILE__, __LINE__)`;
     }
 
     function bufferOperand (node, scope) {
@@ -1429,7 +1471,8 @@ game_continue_after_tile_move(${resume});`));
         const {field} = element;
         const args = [list, {type: 'number', code: integerExpression(index, scope)}, listElementValue(operation.right, scope, element)];
         return sequence([target, index, operation.right], args, ([receiver, offset, value]) =>
-            `game_list_set(${receiver}, ${offset}, ${packListValue(field, value)}, __FILE__, __LINE__)`) + ';';
+            list.type === TEXT_LIST ? `game_list_text_set(${receiver}, ${offset}, ${value}, __FILE__, __LINE__)` :
+                `game_list_set(${receiver}, ${offset}, ${packListValue(field, value)}, __FILE__, __LINE__)`) + ';';
     }
 
     function listIndexOf (form, list, scope) {
@@ -1559,7 +1602,7 @@ game_continue_after_tile_move(${resume});`));
         if (method.name.text === 'indexOf') return '(void)' + listIndexOf(form, list, scope).code + ';';
         if (method.name.text === 'shift') {
             call(form, 0);
-            return `(void)game_list_shift(${list.code}, true, __FILE__, __LINE__);`;
+            return '(void)' + listShift(list, true) + ';';
         }
         if (method.name.text === '_pickRandom') {
             call(form, 0);
@@ -1569,7 +1612,8 @@ game_continue_after_tile_move(${resume});`));
         const [item] = call(form, 1);
         const element = LIST_ELEMENTS.get(list.type);
         return sequence([method.expression, item], [list, listElementValue(item, scope, element)], ([target, value]) =>
-            `game_list_push(${target}, ${packListValue(element.field, value)}, __FILE__, __LINE__)`) + ';';
+            list.type === TEXT_LIST ? `game_list_text_push(${target}, ${value}, __FILE__, __LINE__)` :
+                `game_list_push(${target}, ${packListValue(element.field, value)}, __FILE__, __LINE__)`) + ';';
     }
 
     function spriteIdentity (node, scope) {
@@ -2077,6 +2121,25 @@ game_continue_after_tile_move(${resume});`));
         if (!ts.isCallExpression(form)) return null;
         const api = name(form.expression);
         const member = form.expression;
+        const keyboardKey = browserKey(api, 'isPressed', scope, form);
+        if (keyboardKey !== null) {
+            call(form, 0);
+            return {type: 'boolean', code: 'game_browser_key_pressed(' + keyboardKey + ')'};
+        }
+        if (api.startsWith('browserEvents.') && !scope.has('browserEvents')) {
+            const field = pointerValues.get(api.slice('browserEvents.'.length));
+            if (field !== undefined) {
+                if (!usesBrowserEvents) refuse(form, 'Enable the bundled browser-events dependency for pointer input.');
+                call(form, 0);
+                return {type: 'number', code: 'game_pointer_value(' + field + ')'};
+            }
+            const button = /^browserEvents\.Mouse(\w+)\.isPressed$/.exec(api);
+            if (button && pointerButtons.has(button[1])) {
+                if (!usesBrowserEvents) refuse(form, 'Enable the bundled browser-events dependency for pointer input.');
+                call(form, 0);
+                return {type: 'boolean', code: 'game_pointer_pressed(' + pointerButtons.get(button[1]) + ')'};
+            }
+        }
         if (api.startsWith('sprites.') && scope.has('sprites')) {
             refuse(form, 'Use a supported Arcade Sprite list operation on the local sprites value.');
         }
@@ -2760,6 +2823,7 @@ game_continue_after_tile_move(${resume});`));
         ['flipX', ['game_flip_image', 0, true]],
         ['flipY', ['game_flip_image', 0, false]],
         ['drawRect', ['game_draw_image_rect', 5]],
+        ['mapRect', ['game_map_image_rect', 5]],
         ['drawImage', ['game_draw_image', 3, true]],
         ['drawTransparentImage', ['game_draw_image', 3, false]]
     ]);
@@ -2789,17 +2853,33 @@ game_continue_after_tile_move(${resume});`));
             const [method, arity, ...options] = writer;
             const args = call(form, arity);
             const art = values.requireType(image, values.expression(image, scope), IMAGE_REFERENCE);
-            const operands = [{type: IMAGE_REFERENCE, code: art},
-                ...args.map((node, index) => method === 'game_draw_image' && index === 0 ?
-                    {type: IMAGE_REFERENCE, code: checkedImage(node, scope)} :
-                    {type: 'number', code: integerExpression(node, scope)})];
+            const operands = [{type: IMAGE_REFERENCE, code: art}, ...args.map((node, index) => {
+                if (method === 'game_draw_image' && index === 0) {
+                    return {type: IMAGE_REFERENCE, code: checkedImage(node, scope)};
+                }
+                if (method === 'game_map_image_rect' && index === 4) {
+                    return {type: BUFFER_REFERENCE, code: values.requireType(node, values.expression(node, scope), BUFFER_REFERENCE)};
+                }
+                return {type: 'number', code: integerExpression(node, scope)};
+            })];
             return sequence([image, ...args], operands, ordered =>
                 `${method}(${[...ordered, ...options].join(', ')}, __FILE__, __LINE__)`) + ';';
         }
         const api = name(form.expression);
+        if (api === 'browserEvents.setCursorVisible' && !scope.has('browserEvents')) {
+            if (!usesBrowserEvents) refuse(form, 'Enable the bundled browser-events dependency for pointer input.');
+            const [visible] = call(form, 1);
+            return 'game_pointer_cursor(' + values.condition(visible, scope) + ');';
+        }
         if (api.startsWith('scroller.') && !scope.has('scroller') && !functions.has(api)) {
             const scroll = scrollCall(form, scope, api);
             if (scroll) return scroll;
+        }
+        if (api === 'browserEvents.setKeyboardRepeatDefault' && !scope.has('browserEvents')) {
+            if (!usesBrowserEvents) refuse(form, 'Enable the bundled browser-events dependency for keyboard input.');
+            const args = call(form, 2);
+            return sequence(args, args.map(node => ({type: 'real', code: coordinateExpression(node, scope)})),
+                ordered => 'game_browser_key_repeat_default(' + ordered.join(', ') + ')') + ';';
         }
         if ((api === 'game.onPaint' || api === 'game.onShade') && !scope.has('game') && !functions.has(api)) {
             const [callback] = call(form, 1);
@@ -2811,8 +2891,8 @@ game_continue_after_tile_move(${resume});`));
             renderCallbacks.push({symbol, callback});
             return `game_register_render_callback(${symbol}, ${api === 'game.onShade'});`;
         }
-        if (/^screen\.(?:fill|fillRect|print|clearScreen|printString)$/.test(api) && !scope.has('screen') && !functions.has(api)) {
-            refuse(form, 'Draw with screen.fill, screen.fillRect or screen.print inside game.onPaint or game.onShade.');
+        if (/^screen\.(?:fill|fillRect|mapRect|print|clearScreen|printString)$/.test(api) && !scope.has('screen') && !functions.has(api)) {
+            refuse(form, 'Draw with screen.fill, screen.fillRect, screen.mapRect or screen.print inside game.onPaint or game.onShade.');
         }
         if (api === 'helpers.imageFillPolygon4' && !scope.has('helpers') && !functions.has(api)) {
             const nodes = call(form, 10);
@@ -3632,10 +3712,24 @@ game_continue_after_tile_move(${resume});`));
         }
         if (!ts.isCallExpression(form)) refuse(form, 'Expected an Arcade call or a supported sprite assignment.');
         const api = name(form.expression);
+        const keyboardMethod = api.split('.').at(-1);
+        const keyboardKey = ['onEvent', 'addEventListener'].includes(keyboardMethod) ?
+            browserKey(api, keyboardMethod, globals, form) : null;
         const preparesSong = music.preparesBackgroundSong(form);
         const handler = invokeHandler(form, globals);
         if (handler) {
             start.push(located(statement, handler));
+        } else if (keyboardKey !== null) {
+            const [event, callback] = call(form, 2);
+            const kind = /^(?:browserEvents\.)?KeyEvent\.(Pressed|Released|Repeat)$/.exec(name(event))?.[1];
+            if (!kind || !syncCallback(callback)) {
+                refuse(form, 'Use Pressed, Released or Repeat with a synchronous, parameterless keyboard callback.');
+            }
+            if (keyboardEvents.length === 64) refuse(form, 'Use at most 64 browser keyboard registrations.');
+            const symbol = 'arcade_keyboard_event_' + keyboardEvents.length;
+            keyboardEvents.push({callback, symbol});
+            start.push(located(statement, 'game_register_browser_key(' + keyboardKey + ', ARCADE_KEY_' +
+                kind.toUpperCase() + ', ' + (keyboardMethod === 'addEventListener') + ', ' + symbol + ');'));
         } else if (startupProcedure(form) || blocksOnMusic(form)) {
             startupScript(statement);
         } else if (preparesSong || isPauseUntil(form) || suspends(form)) {
@@ -3646,6 +3740,39 @@ game_continue_after_tile_move(${resume});`));
             startupWaits.push({resume, next: start.length, beginScore: preparesSong ? located(statement, music.emit(form)) : null});
         } else if (isBackgroundRegistration(api)) {
             start.push(located(statement, registerBackground(form, globals)));
+        } else if (api.startsWith('browserEvents.') && !globals.has('browserEvents') &&
+            (/^browserEvents\.Mouse\w+\.onEvent$/.test(api) ||
+                ['browserEvents.onMouseMove', 'browserEvents.onWheel'].includes(api) ||
+                api === 'browserEvents.onEvent' && pointerEvents.has(form.arguments[0] && name(form.arguments[0])))) {
+            if (!usesBrowserEvents) refuse(form, 'Enable the bundled browser-events dependency for pointer input.');
+            const mouse = /^browserEvents\.Mouse(\w+)\.onEvent$/.exec(api);
+            const [first, second] = call(form, mouse || api === 'browserEvents.onEvent' ? 2 : 1);
+            const callback = second ?? first;
+            let event, button = 0, arity;
+            if (mouse) {
+                button = pointerButtons.get(mouse[1]);
+                if (button === undefined) refuse(form, 'Use a bundled browser-events mouse button.');
+                event = ['browserEvents.MouseButtonEvent.Pressed', 'browserEvents.MouseButtonEvent.Released'].indexOf(name(first));
+                if (event < 0) refuse(first, 'Use a Pressed or Released mouse button event.');
+                arity = 2;
+            } else if (api === 'browserEvents.onEvent') {
+                event = pointerEvents.get(name(first));
+                arity = 0;
+            } else {
+                event = api === 'browserEvents.onMouseMove' ? 2 : 8;
+                arity = event === 2 ? 2 : 3;
+            }
+            if (!syncCallback(callback, callback.parameters?.length ?? -1, false, true) ||
+                callback.parameters.length > arity || callback.parameters.some(parameter =>
+                    !ts.isIdentifier(parameter.name) || parameter.dotDotDotToken || parameter.questionToken ||
+                    parameter.initializer || parameter.modifiers || (parameter.type && name(parameter.type) !== 'number'))) {
+                refuse(callback, 'Use a synchronous browser-events callback with named numeric parameters.');
+            }
+            const symbol = 'arcade_pointer_event_' + pointerHandlers.length;
+            pointerHandlers.push({callback, symbol});
+            start.push(located(statement, [
+                'game_register_pointer_event(', [event, button, mouse ? 'true' : 'false', symbol].join(', '), ');'
+            ].join('')));
         } else if (api === 'mp.onButtonEvent' || api === 'mp.onControllerEvent') {
             const controllerEvent = api === 'mp.onControllerEvent';
             const [first, second, third] = call(form, controllerEvent ? 2 : 3);
@@ -4351,7 +4478,7 @@ game_continue_after_tile_move(${resume});`));
         return ts.isStringLiteralLike(node) || ts.isTemplateExpression(node) ||
             ts.isIdentifier(node) && scope.get(node.text)?.type === 'text' ||
             ts.isCallExpression(node) && functions.get(procedureId(node))?.resultType === 'text' ||
-            isDialogConcatenation(node, scope);
+            listItemSource(node, scope)?.list.type === TEXT_LIST || isDialogConcatenation(node, scope);
     }
 
     function textValue (node, scope) {
@@ -4615,7 +4742,8 @@ ${located(statement.expression, `while (${test});`)}`);
         const bindings = intervalBinding(item) ? [source, index] : [source, index, item];
         const locals = fiber ? [] : bindings.map(binding => `${values.cType(binding.type)} ${binding.symbol};`);
         if (fiber) for (const binding of bindings) persistFiberValue(fiber, binding);
-        const load = `${item.symbol} = game_list_get(${source.symbol}, ${index.symbol}, __FILE__, __LINE__).${field}; (void)${item.symbol};`;
+        const entry = readListItem(list.type, source.symbol, index.symbol, field);
+        const load = `${item.symbol} = ${entry}; (void)${item.symbol};`;
         const loop = loopIteration(region, [
             located(statement, loopStep), load, ...loopBodyStatements(block, scope, callback, fiber)
         ]);
@@ -5178,7 +5306,7 @@ arcade_resume_${step}:;`);
     // visible. Only allow effects whose dialog-scene ownership is modeled.
     function canResumeMusicUnderDialog (blocks) {
         if (authoredFinish || changesTilemap || wallHits.length || tileOverlaps.length || overlaps.length ||
-            statusEvents.length || infoEvents.length) return false;
+            statusEvents.length || infoEvents.length || pointerHandlers.length || keyboardEvents.length) return false;
         return blocks.every(block => !containsOperation(block, node => {
             if (ts.isCallExpression(node)) {
                 const api = name(node.expression);
@@ -5470,8 +5598,19 @@ arcade_resume_${step}:;`);
         return [...fiberStep(fiber, symbol, effects),
             header + body([`game_start_overlap_script(${symbol}_step, ${size}, actor_0, actor_1);`])];
     };
+    const keyboardHandlers = keyboardEvents.map(({callback, symbol}) => 'static ' +
+        functionCode(symbol, dispatch(statements(callback.body, new Map(globals), true))));
     const hudHandlers = infoEvents.map(({callback, symbol}) => 'static ' +
         functionCode(symbol, dispatch(statements(callback.body, new Map(globals), true))));
+    const compiledPointerHandlers = pointerHandlers.map(({callback, symbol}) => {
+        const scope = new Map(globals);
+        const parameters = callback.parameters.map(parameter => values.parameter(parameter, scope, 'number', globals));
+        while (parameters.length < 3) parameters.push({type: 'number', symbol: 'unused_pointer_' + parameters.length});
+        return 'static ' + functionCode(symbol, dispatch([
+            ...parameters.map(parameter => '(void)' + parameter.symbol + ';'),
+            ...statements(callback.body, scope, true)
+        ]), parameters);
+    });
     const statusHandlers = statusEvents.flatMap(({callback, symbol}) => spriteCallback(callback, symbol, false, true));
     const overlapHandlers = overlaps.flatMap(({callback, symbol, registration}) => {
         if (!startupMaySuspend) start.push(registration);
@@ -5654,7 +5793,8 @@ arcade_resume_${step}:;`);
     function renderStatement (node) {
         const scope = globals;
         const readOnly = expression => {
-            if (containsOperation(expression, child => ts.isCallExpression(child) ||
+            if (containsOperation(expression, child => ts.isCallExpression(child) &&
+                browserKey(name(child.expression), 'isPressed', scope, child) === null ||
                 values.isUpdate(child) || ts.isBinaryExpression(child) &&
                 child.operatorToken.kind >= ts.SyntaxKind.FirstAssignment &&
                 child.operatorToken.kind <= ts.SyntaxKind.LastAssignment)) {
@@ -5669,7 +5809,7 @@ arcade_resume_${step}:;`);
                 (node.elseStatement ? ` else ${body([renderStatement(node.elseStatement)])}` : '');
         }
         if (!ts.isExpressionStatement(node) || !ts.isCallExpression(node.expression) || scope.has('screen')) {
-            refuse(node, 'Draw with screen.fill, screen.fillRect or screen.print inside an Arcade paint callback.');
+            refuse(node, 'Draw with screen.fill, screen.fillRect, screen.mapRect or screen.print inside an Arcade paint callback.');
         }
         const form = node.expression;
         const api = name(form.expression);
@@ -5682,13 +5822,21 @@ arcade_resume_${step}:;`);
             effect = `game_render_fill(target, 0, 0, 160, 120, ${integer(color)});`;
         } else if (api === 'screen.fillRect') {
             effect = `game_render_fill(target, ${call(form, 5).map(integer).join(', ')});`;
+        } else if (api === 'screen.mapRect') {
+            const args = call(form, 5);
+            const bufferNode = args[4];
+            const buffer = values.requireType(bufferNode, values.expression(bufferNode, scope), BUFFER_REFERENCE);
+            const operands = [...args.slice(0, 4).map(operand => ({type: 'number', code: integer(operand)})),
+                {type: BUFFER_REFERENCE, code: buffer}];
+            effect = sequence(args, operands, ordered =>
+                'game_map_screen_rect(target, ' + ordered.join(', ') + ', __FILE__, __LINE__)') + ';';
         } else if (api === 'screen.print' && form.arguments.length >= 3 && form.arguments.length <= 4) {
             const [message, x, y, color] = call(form, form.arguments.length);
             const text = textSpriteArgument(message, scope);
             const print = `game_render_print(target, ${text.code}, ${integer(x)}, ${integer(y)}, ${color ? integer(color) : 1});`;
             effect = text.setup ? body([text.setup, print]) : print;
         } else {
-            refuse(form, 'Use screen.fill, screen.fillRect or screen.print with the default font in an Arcade paint callback.');
+            refuse(form, 'Use screen.fill, screen.fillRect, screen.mapRect or screen.print with the default font in an Arcade paint callback.');
         }
         return located(node, effect);
     }
@@ -5716,10 +5864,11 @@ arcade_resume_${step}:;`);
     const finishDefaults = authoredFinish || hasImplicitFinish(file) ? music.finishDefaults(file) : [];
     startup.push(functionCode('arcade_start', dispatch([
         'arcade_startup_loop_budget = ARCADE_STARTUP_LOOP_LIMIT;',
+        ...[...browserKeysUsed].map(key => 'game_enable_browser_key(' + key + ');'),
         ...trackSpriteBindings, ...trackImageBindings, ...trackLists, ...registerGlyphs, ...finishDefaults, ...start.slice(0, startupWaits[0]?.next)
     ], true)));
     const hasEntryPoint = Boolean(start.length > inertNamespaceStores || handlers.size ||
-        overlaps.length || wallHits.length || tileOverlaps.length || statusEvents.length || infoEvents.length);
+        overlaps.length || wallHits.length || tileOverlaps.length || statusEvents.length || infoEvents.length || pointerHandlers.length || keyboardEvents.length);
     // A handler may replace its slot. Dispatching another handler could re-enter a
     // procedure while its generated argument temporaries are still live.
     for (const id of procedureEffect.keys()) {
@@ -5755,7 +5904,7 @@ arcade_resume_${step}:;`);
     ];
     const definitions = [
         ...spriteBindings, ...declared, ...namespaceStates, ...handlerDeclarations, ...lifecycleDeclarations,
-        ...timerKeys, ...timerDeclarations, ...backgroundDeclarations, ...procedureSignatures, ...procedures, ...spriteFilters.map(filter => filter.definition), ...compiledHandlers.values(), ...hudHandlers,
+        ...timerKeys, ...timerDeclarations, ...backgroundDeclarations, ...procedureSignatures, ...procedures, ...spriteFilters.map(filter => filter.definition), ...compiledHandlers.values(), ...hudHandlers, ...keyboardHandlers, ...compiledPointerHandlers,
         ...lifecycleHandlers, ...statusHandlers, ...overlapHandlers, ...wallHandlers, ...tileHandlers,
         ...generatedBackground, ...startupPredicates, ...renderDefinitions, ...startup, ...frameCode, ...timerCode, ...controllerHandlers,
         `const struct arcade_player_input arcade_player_inputs[ARCADE_PLAYERS] = ${controllerTable};`

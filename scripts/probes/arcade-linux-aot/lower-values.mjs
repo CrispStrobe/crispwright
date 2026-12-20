@@ -14,6 +14,7 @@ export const IMAGE_LIST = 'Image[]';
 export const NUMBER_LIST = 'number[]';
 export const NUMBER_LISTS = 'number[][]';
 export const BOOLEAN_LIST = 'boolean[]';
+export const TEXT_LIST = 'string[]';
 export const BOOLEAN_PLANES = 'boolean[][]';
 export const BOOLEAN_GENERATIONS = 'boolean[][][]';
 export const BUFFER_LIST = 'Buffer[]';
@@ -23,6 +24,7 @@ export const LIST_ELEMENTS = new Map([
     [IMAGE_LIST, {type: IMAGE_REFERENCE, field: 'image', annotation: 'Image'}],
     [NUMBER_LIST, {type: 'number', field: 'number', annotation: 'number'}],
     [NUMBER_LISTS, {type: NUMBER_LIST, field: 'list', annotation: NUMBER_LIST}],
+    [TEXT_LIST, {type: 'text', field: 'text', annotation: 'string', kind: 'TEXT'}],
     [BOOLEAN_LIST, {type: 'boolean', field: 'boolean_cell', annotation: 'boolean', kind: 'BOOLEAN'}],
     [BOOLEAN_PLANES, {type: BOOLEAN_LIST, field: 'list', annotation: BOOLEAN_LIST, kind: 'BOOLEAN_ROWS'}],
     [BOOLEAN_GENERATIONS, {type: BOOLEAN_PLANES, field: 'list', annotation: BOOLEAN_PLANES, kind: 'BOOLEAN_ROWS'}],
