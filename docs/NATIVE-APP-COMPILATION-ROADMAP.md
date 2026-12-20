@@ -479,9 +479,10 @@ managed string fields. The [project package path](ARCADE-LINUX-AOT-PROBE.md#linu
 preserves declared authored TypeScript files in the standalone Linux archive
 and verifies the relocated application. The shared provider still has a
 single-file source contract. The standalone packager also preserves active
-Python and its pinned generated TypeScript. PXT-generated resource
-companions and the general value, scheduling, ownership and graphics gates
-remain open.
+Python and its pinned generated TypeScript. Standalone project packages
+verify regenerated resource companions and preserve the original project
+files. Legacy JRES preprocessing and the general value, scheduling,
+ownership and graphics gates remain open.
 
 - [ ] **NA-03a, values and control:** define the derived native representation,
   numeric/string/list conversions, variables, arrays, procedures, closures and

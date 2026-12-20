@@ -2355,21 +2355,54 @@ and the integrated gates passed 278 targeted tests and eight package tests.
   writes and constructor field initialization. Duckie still reaches
   `LightSource.anchor`, which can hold a live Sprite or a point object.
 
+### Linux Arcade scheduler, collections, and verified resource packages
+
+The native smoke audit verified all 1,199 archived inputs. It passed
+440 projects, including 13 new passes. Every one of the 427 previous
+passes retained its sampled frame hashes. All 13 original inputs compiled
+offline in pinned MakeCode. Ten are Hero Run variants. The other three
+are 2D array of life, Su Oyunu, and Meowbit Cat Game.
+
+The focused and regression replays matched 131 RGB samples. The complete
+integrated gates passed 279 targeted tests and nine package tests.
+
+- Fractional `pause()` durations resume on the first eligible whole
+  millisecond while preserving the bounded scheduler. The replay covers
+  startup, a button callback, and repeated sprite overlap.
+- Core tilemap projects use the shared 32-instance limit. Synchronous tile
+  overlaps can set sprite acceleration and friction, including on a sprite
+  created during the callback. These changes are qualified across map
+  switches and the first motion frames after contact.
+- Custom dialog frames use MakeCode's floor-of-width-divided-by-three
+  sampling. Remainder pixels are cropped, and missing rows read as
+  transparent. The fixtures cover a 16-by-16 frame and a short rectangle.
+- Real-backed typed number lists preserve fractional coordinates through
+  aliases, indexing, resets and mutation. Integer-only lists retain packed
+  integer storage. The original 2D array of life project passes native
+  smoke and compiles in pinned MakeCode.
+- Nominal class reference fields retain alias and subclass identity and
+  accept nullable links. Constructor properties, getters and setters can
+  carry these links. Duckie's structural reference and Circle's typed
+  class arrays still need their own representations.
+- Standalone Linux Arcade packages retain the original MakeCode resource
+  companions and verify their regeneration with pinned compiler inputs.
+  The relocated app executes generated tilemap code, and the package
+  verifier checks its source, regeneration and output bindings.
+
 ### Next Linux Arcade capabilities
 
-- **Generated companions and shared project packaging.** Extend the
-  standalone package to PXT-generated TypeScript companions and legacy
-  resource galleries. Bind regeneration to the pinned inputs, compare
-  the expected companions, and replay a relocated generated-tilemap
-  archive. Add authored TypeScript and active Python project snapshots
-  to the shared app provider with the same source and provenance checks.
-- **Hero Run scheduling and real-valued list state.** Start at
-  `pause(invincibilityPeriod * 1.5)` inside an overlap callback. Compare
-  the first resumed frame and repeated collision timing with pinned
-  MakeCode, then re-audit the unchanged Hero Run family. Qualify real
-  list storage with the unchanged 2D array of life project. Replay cell
-  clicks across empty and populated positions and preserve integer
-  boundaries for list indexes and image pixel coordinates.
+- **Legacy resources and shared project packaging.** Extend standalone
+  packaging to legacy JRES preprocessing. Record source and generated
+  resource identities, reproduce the package across independent builds,
+  and replay a relocated legacy gallery application. Add authored
+  TypeScript and active Python project snapshots to the shared app
+  provider with the same source and provenance checks.
+- **Hero Run interaction and larger artwork.** Use the original Hero Run
+  archive to compare dismissal of its introduction, the first landing,
+  enemy contact and invulnerability timing against pinned MakeCode.
+  Qualify Jumpy Platformer Prova's image that exceeds the 24-pixel bound.
+  Keep the missing `fireGoal` tile in the Cubby fork visible as an
+  input asset issue.
 - **Versioned package gaps.** Rank the exact dependency and version groups
   in `unsupportedDependencyCounts`. Distinguish unsupported packages from
   unqualified versions of already integrated packages. For each admitted
