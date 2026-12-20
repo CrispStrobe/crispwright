@@ -23,7 +23,7 @@ export const PXT_SEED_DRAWS = 'FastRandom_constructor';
  * context per schedule. `onResult(name, result)` receives each finished run.
  * Guest errors are data in the result; this never throws for them.
  */
-export async function recordOriginal(source, schedules, {seconds, fps = 30, seed = 1, entropy = 'sequence', files = null, dependencies = {device: '*'}, globalsOf = [], captureMusic = false, stopOnPostedError = true}, onResult) {
+export async function recordOriginal(source, schedules, {seconds, fps = 30, seed = 1, entropy = 'sequence', files = null, dependencies = {device: '*'}, globalsOf = [], captureMusic = false, stopOnPostedError = true, observeControlReset = false}, onResult) {
     const projectFiles = files || {'main.ts': source, 'pxt.json': JSON.stringify({name: 'bw-differential', dependencies, files: ['main.ts']})};
     const built = await compile('arcade', projectFiles);
     if (!built.success) {
@@ -47,14 +47,14 @@ export async function recordOriginal(source, schedules, {seconds, fps = 30, seed
         browser = await chromium.launch(process.env.BW_PXT_CLOCK_BROWSER_EXECUTABLE ? {executablePath: process.env.BW_PXT_CLOCK_BROWSER_EXECUTABLE} : {});
         for (const schedule of schedules) {
             let result;
-            try { result = await recordOne(browser, server.address().port, built.outfiles['binary.js'], schedule, {seconds, fps, seed, entropy, globalsOf, captureMusic, stopOnPostedError}); }
+            try { result = await recordOne(browser, server.address().port, built.outfiles['binary.js'], schedule, {seconds, fps, seed, entropy, globalsOf, captureMusic, stopOnPostedError, observeControlReset}); }
             catch (e) { result = {status: 'error', error: String(e?.message || e).slice(0, 500), samples: []}; }
             await onResult(schedule.name, result);
         }
     } finally { try { await browser?.close(); } catch { /* the watchdog also reaps the tree */ } await new Promise(done => server.close(done)); }
 }
 
-async function recordOne(browser, port, code, schedule, {seconds, fps, seed, entropy, globalsOf, captureMusic, stopOnPostedError}) {
+async function recordOne(browser, port, code, schedule, {seconds, fps, seed, entropy, globalsOf, captureMusic, stopOnPostedError, observeControlReset}) {
     const context = await browser.newContext();
     try {
         await preparePxtInitialClock(context);
@@ -64,8 +64,17 @@ async function recordOne(browser, port, code, schedule, {seconds, fps, seed, ent
         await page.goto(`http://127.0.0.1:${port}/simulator.html`);
         await assertPxtInitialClock(page);
         await bootstrapPxtProfilerClock(page);
-        await page.evaluate(({code, seed, entropy, prng, skip, seeds, snapshotSource, captureMusic, stopOnPostedError}) => {
+        await page.evaluate(({code, seed, entropy, prng, skip, seeds, snapshotSource, captureMusic, stopOnPostedError, observeControlReset}) => {
             pxsim.AudioContextManager.mute(true);
+            if (observeControlReset) {
+                const postMessage = pxsim.Runtime.postMessage;
+                pxsim.Runtime.postMessage = function (message) {
+                    if (message.type === 'simulator' && message.command === 'restart' && message.controlReset) {
+                        window.__bwControlReset = true;
+                    }
+                    return postMessage.call(this, message);
+                };
+            }
             if (captureMusic) {
                 window.__bwMusicTrace = [];
                 const queue = pxsim.music.queuePlayInstructions;
@@ -93,11 +102,17 @@ async function recordOne(browser, port, code, schedule, {seconds, fps, seed, ent
             // the others run on, and that continuation is what the fault tests compare.
             if (stopOnPostedError) runtime.postError = error => { window.__bwPxtError = String(error?.message ?? error).slice(0, 500); };
             return runtime.board.initAsync(msg).then(() => runtime.run(() => { window.__bwPxtDone = true; }));
-        }, {code, seed, entropy, prng: PRNG_SOURCE, skip: PXT_PLATFORM_DRAWS, seeds: PXT_SEED_DRAWS, snapshotSource: PXT_SNAPSHOT_SOURCE, captureMusic, stopOnPostedError});
+        }, {code, seed, entropy, prng: PRNG_SOURCE, skip: PXT_PLATFORM_DRAWS, seeds: PXT_SEED_DRAWS, snapshotSource: PXT_SNAPSHOT_SOURCE, captureMusic, stopOnPostedError, observeControlReset});
         const times = sampleTimes(seconds, fps), samples = [];
-        let now = 0, error = null;
+        let now = 0, error = null, controlResetMs;
         for (let k = 0; k < times.length; k++) {
             for (const edge of schedule.edgesAt(k)) {
+                if (edge.kind === 'prompt-key') {
+                    const active = page.locator('input[type="text"]:focus');
+                    if (await active.count() !== 1) throw new Error('No focused Arcade system-keyboard prompt');
+                    await active.press(edge.key);
+                    continue;
+                }
                 if (edge.kind === 'browser-key') {
                     await page.evaluate(({code, down}) => {
                         const names = {8: 'Backspace', 9: 'Tab', 13: 'Enter', 16: 'Shift', 17: 'Control',
@@ -163,14 +178,21 @@ async function recordOne(browser, port, code, schedule, {seconds, fps, seed, ent
             }
             if (times[k] > now) { await page.clock.runFor(times[k] - now); now = times[k]; }
             const observation = await page.evaluate(globals => window.__bwPxtError ?
-                {error: window.__bwPxtError} : {snap: window.__bwSnapshot(globals)}, globalsOf);
+                {error: window.__bwPxtError} : {
+                    snap: window.__bwSnapshot(globals), resetRequested: !!window.__bwControlReset
+                }, globalsOf);
             error = errors[0] || observation.error || null;
             if (error) break;
             const {snap} = observation;
             samples.push({k, t: times[k], ...snap});
+            if (observation.resetRequested) {
+                controlResetMs = times[k];
+                break;
+            }
             if (snap.dead) break;
         }
         const musicTrace = captureMusic ? await page.evaluate(() => window.__bwMusicTrace) : undefined;
-        return {status: error ? 'error' : 'ok', error, ...packSamples(samples), ...(musicTrace && {musicTrace})};
+        return {status: error ? 'error' : 'ok', error, ...packSamples(samples),
+            ...(musicTrace && {musicTrace}), ...(controlResetMs !== undefined && {controlResetMs})};
     } finally { await context.close().catch(() => {}); }
 }
