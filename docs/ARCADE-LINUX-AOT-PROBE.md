@@ -2707,13 +2707,21 @@ All 289 source tests and four Linux package tests passed.
   within one render period. The unchanged Unit 4 replay requests reset
   at 12,460 ms in both runtimes. All 17 established RGB checkpoints
   match, and both the direct executable and relocated Linux package
-  relaunch and reproduce the opening splash.
+  relaunch and reproduce the opening splash. An unknown name reopens
+  input and the correct name works on retry. Five of six additional
+  RGB checkpoints match. Linux reveals the accepted outline one frame
+  later at the remaining retry boundary.
 - Individual browser keys support repeat-delay and repeat-interval
   overrides. Setting either field to `undefined` restores the default
   for that field. Named synchronous listeners can be removed without
   affecting the primary handler or other listeners. The 33-frame replay
   covers different repeat settings for two held keys, restoration of
   defaults, and removal of duplicate registrations during delivery.
+- Timed `color.setColor` uses the pinned Color Fading worker cadence,
+  per-channel rounding, and replacement ordering. Startup and controller
+  schedules match 32 full RGB frames. The PXT recorder captures the palette
+  that produced the displayed pixels even when the next palette update
+  has already run.
 
 ### Next Linux Arcade capabilities
 
@@ -2745,12 +2753,11 @@ All 289 source tests and four Linux package tests passed.
   a live scene. Verify storage, overridden method dispatch and callable
   fields against pinned MakeCode. Re-audit the unchanged Cursor Menu
   archive without broadening the admitted scalar class storage model.
-- **Color Fading timed operations.** Start from the exact vendored
-  `pxt-color` v0.2.3. Add `startFade`, `pauseUntilFadeDone` and timed
-  `setColor` with the anchored start time and per-channel rounding used
-  by pinned MakeCode. Verify intermediate frames, stop and replace
-  behavior, restoration after dialog, and duplicate-color indices.
-  Next qualify `Palette` objects and partial copies with explicit bounds.
+- **Color Fading palette objects and waiters.** Start from the exact
+  vendored `pxt-color` v0.2.3 and the 32-frame timed color replay. Add
+  `Palette` objects, bounded partial copies, `startFade` and
+  `pauseUntilFadeDone`. Compare intermediate frames, replacement,
+  dialog-scene ownership and waiter resumption against pinned MakeCode.
   Re-audit all nine original projects with this dependency revision.
 - **Dino after the first periodic spawn.** Retain both exact startup
   schedules and the spawn at 1,030 ms. Extend thrust and release
@@ -2785,11 +2792,11 @@ All 289 source tests and four Linux package tests passed.
   connections, and custom rendering in the original Bigger Tilemaps
   archive. Bomberman still lacks the resource named in its pinned
   compiler diagnostic.
-- **Unit 4 rejected-name flow.** Extend the exact replay through an
-  incorrect name and the authored retry. Compare visible prompt state,
-  the result of the retry, and the program's reset request time with
-  pinned MakeCode. Verify the same behavior and the fresh opening splash
-  after relocating the Linux package.
+- **Unit 4 retry outline.** Preserve the valid-name run at 12,460 ms
+  and the six new rejected-name checkpoints in `verify-unit4-replay.mjs`.
+  Compare the first frame of the accepted outline after entering `moon`
+  on retry. Match the 6,380 ms pinned boundary and preserve both
+  direct and relocated Linux executable restarts.
 - **Stateful Darts sprites.** Start with the `Dart` binding on line 83 of
   `meltedelement/darts`. Use the bundled PXT Darts implementation to
   qualify construction, Sprite subtype identity, flight, landing and
