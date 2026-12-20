@@ -302,6 +302,7 @@ static unsigned char last_frame[WIDTH * HEIGHT * 3];
 static unsigned tone_count, last_samples, last_crossings, last_peak;
 static int last_hz;
 static uint64_t frame_millis, clock_millis, scene_millis;
+static int effect_frame_phase;
 static uint32_t random_state;
 
 enum { HUD_Z = 100, MAX_SCORE_HANDLERS = 16, MAX_SCORE_CALLBACK_DEPTH = 32 };
@@ -6518,7 +6519,11 @@ static void finish_frame_state(uint64_t delta) {
     destroy_offscreen_sprites(0, camera.rendered_x, camera.rendered_y);
     update_legacy_speech(0, &camera, delta);
     update_status_bars();
-    if (!hud.game_over) update_effects(clock_millis);
+    if (!hud.game_over) {
+        const uint64_t effect_time = dialog_frame_time(clock_millis, effect_frame_phase);
+        // Probe input can advance by less than a frame while changing phase.
+        update_effects(effect_time < last_effect_update ? last_effect_update : effect_time);
+    }
 }
 
 static void finish_frame(SDL_Renderer *renderer, uint64_t millis, uint64_t delta) {
@@ -6887,6 +6892,9 @@ static void close_dialog(void) {
         // Only the outer dialog owns the countdown and particle suspension.
         if (hud.timer_active) hud.deadline += (int64_t)(clock_millis - dialog.opened_at);
         dialog.active = false;
+        // The restored EventContext renders on the modal worker's frame phase.
+        // Particle motion uses that wall clock, independently of scene physics.
+        effect_frame_phase = dialog.frame_phase;
         game_particle_control(ARCADE_PARTICLES_ENABLE);
     }
 }
