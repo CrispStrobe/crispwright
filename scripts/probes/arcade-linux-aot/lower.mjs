@@ -498,6 +498,7 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
                 member.type?.kind === ts.SyntaxKind.BooleanKeyword ? 'boolean' :
                     member.type?.kind === ts.SyntaxKind.StringKeyword ? 'text' :
                         member.type && name(member.type) === 'Image' ? IMAGE_REFERENCE :
+                            member.type && name(member.type) === 'Sprite' ? SPRITE_REFERENCE :
                             member.type && name(member.type) === TILEMAP_DATA ? TILEMAP_DATA :
                                 member.type && name(member.type) === 'tiles.Location' ? TILE_LOCATION : values.listType(member.type);
             const procedure = {id: key, definition: member, symbol: 'arcade_procedure_' + functions.size,
@@ -1336,7 +1337,14 @@ game_continue_after_tile_move(${resume});`));
         const actor = sprites.get(key);
         return actor?.managed && !callbackSprites.has(key) ? `game_optional_sprite(${actor.slot})` : spriteSlot(key);
     };
+    const spriteResultCall = node => node && ts.isCallExpression(node) &&
+        functions.get(procedureId(node))?.resultType === SPRITE_REFERENCE;
     const managedSpriteRef = (node, scope) => {
+        if (spriteResultCall(node)) {
+            const procedure = functions.get(procedureId(node));
+            const {nodes, args} = procedureArguments(node, procedure, scope);
+            return invokeProcedure(procedure, nodes, args);
+        }
         if (isPlayerSpriteLookup(node)) return playerSprite(node, scope);
         if (ts.isCallExpression(node) && !node.questionDotToken && ts.isPropertyAccessExpression(node.expression) &&
                 node.expression.name.text === 'spriteAttachedTo') {
@@ -3998,7 +4006,7 @@ game_continue_after_tile_move(${resume});`));
             refuse(statement, 'Declare a unique synchronous Arcade procedure.');
         }
         if (statement.type && statement.type.kind !== ts.SyntaxKind.VoidKeyword && !procedure.resultType) {
-            refuse(statement.type, 'Use a void, number, boolean, string, Image, tile location, TileMapData or typed list Arcade procedure result.');
+            refuse(statement.type, 'Use a void, number, boolean, string, Image, Sprite, tile location, TileMapData or typed list Arcade procedure result.');
         }
         if (procedure.unsupportedResult) refuse(procedure.unsupportedResult, 'Return compatible numbers, booleans, strings, images, tile locations, tilemap data or typed lists from this Arcade procedure.');
         if (procedure.resultType) {
@@ -4499,6 +4507,9 @@ game_continue_after_tile_move(${resume});`));
 
     function procedureArguments (form, procedure, scope, prepare = null, inPaint = false) {
         if (procedure.paints && !inPaint) refuse(form, 'Call this Arcade paint helper only from game.onPaint or game.onShade.');
+        if (procedure.resultType === SPRITE_REFERENCE && inSpriteCallback && !inDeferredOverlap) {
+            refuse(form, 'Use an Arcade Sprite result outside a synchronous collision callback.');
+        }
         if (procedure.privateScope &&
             (!ts.isIdentifier(form.expression) || namespaceDeclaration(form) !== procedure.privateScope)) {
             refuse(form, 'Call a private Arcade procedure only inside its namespace.');
@@ -5663,6 +5674,25 @@ if (game_has_ended()) goto arcade_script_end;`;
             SPRITE_CREATORS.has(name(bar.initializer.expression)) && name(bar.initializer.expression).startsWith('sprites.')) {
             refuse(bar.initializer, 'Use a supported Arcade Sprite list operation on the local sprites value.');
         }
+        const returnsSprite = spriteResultCall(bar.initializer);
+        const pendingSprite = procedureReturn?.type === SPRITE_REFERENCE && bar.type && name(bar.type) === 'Sprite' &&
+            (!bar.initializer || bar.initializer.kind === ts.SyntaxKind.NullKeyword);
+        if (returnsSprite || pendingSprite) {
+            if (!ts.isIdentifier(bar.name) || scope.has(bar.name.text) || reserved.has(bar.name.text) ||
+                bar.type && name(bar.type) !== 'Sprite' ||
+                pendingSprite && !(statement.declarationList.flags & ts.NodeFlags.Let)) {
+                refuse(bar, 'Declare one local Arcade Sprite result binding.');
+            }
+            const initial = returnsSprite ? spriteArgument(bar.initializer, scope) : '(struct arcade_sprite_ref){0}';
+            const local = {name: bar.name.text, type: SPRITE_REFERENCE, pendingSprite,
+                mutable: Boolean(statement.declarationList.flags & ts.NodeFlags.Let),
+                symbol: 'arcade_local_sprite_' + spriteLocalCount++};
+            const captured = intervalBinding(local);
+            if (fiber && !captured) persistFiberValue(fiber, local);
+            scope.set(local.name, local);
+            return located(source, (fiber || captured ? '' : 'struct arcade_sprite_ref ') +
+                `${local.symbol} = ${initial}; (void)${local.symbol};`);
+        }
         const playerLookup = isPlayerSpriteLookup(bar.initializer);
         if (playerLookup || isStatusInitializer(bar.initializer) || isStatusLookup(bar.initializer) || isSpriteInitializer(bar.initializer)) {
             const status = isStatusInitializer(bar.initializer) || isStatusLookup(bar.initializer);
@@ -5734,7 +5764,8 @@ if (game_has_ended()) goto arcade_script_end;`;
                 const value = statement.expression;
                 if (procedureReturn?.type) {
                     if (!value) refuse(statement, 'Return a value from this Arcade result procedure.');
-                    const result = values.requireType(value, values.expression(value, scope, procedureReturn.type), procedureReturn.type);
+                    const result = procedureReturn.type === SPRITE_REFERENCE ? spriteArgument(value, scope) :
+                        values.requireType(value, values.expression(value, scope, procedureReturn.type), procedureReturn.type);
                     return located(statement, `return ${result};`);
                 }
                 if (!value && procedureReturn) return located(statement, procedureReturn.exit);
@@ -5788,7 +5819,12 @@ if (game_has_ended()) goto arcade_script_end;`;
                         if (!local.mutable || operation.operatorToken.kind !== ts.SyntaxKind.EqualsToken) {
                             refuse(operation, 'Assign a mutable Arcade Sprite parameter with =.');
                         }
-                        return located(statement, `${local.symbol} = ${spriteArgument(operation.right, scope)};`);
+                        const right = unwrapHandler(operation.right);
+                        if (local.pendingSprite && isSpriteInitializer(right)) {
+                            if (!canCreateInCallback(right)) refuse(right, 'This sprite creation is outside the callback subset.');
+                            return located(statement, createSprite(right, {managed: true, slot: local.symbol}, scope));
+                        }
+                        return located(statement, `${local.symbol} = ${spriteArgument(right, scope)};`);
                     }
                     const actor = sprites.get(operation.left.text);
                     const safeRebind = operation.right.kind === ts.SyntaxKind.NullKeyword ||
@@ -5959,7 +5995,8 @@ arcade_resume_${step}:;`);
             const type = procedure.resultType;
             const fallback = type === 'boolean' ? 'false' :
                 type === 'text' ? '(struct arcade_text_value){0}' :
-                    type === IMAGE_REFERENCE || usesListStorage(type) ? 'NULL' : '0';
+                    type === SPRITE_REFERENCE ? '(struct arcade_sprite_ref){0}' :
+                        type === IMAGE_REFERENCE || usesListStorage(type) ? 'NULL' : '0';
             end.push(`return ${fallback};`);
         }
         return functionCode(procedure.symbol, [
