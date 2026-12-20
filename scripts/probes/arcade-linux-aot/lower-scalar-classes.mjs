@@ -35,7 +35,22 @@ export function lowerScalarClasses (ts, input, refuse) {
     const fieldTypes = new Set(['number', 'boolean', 'string', 'Sprite', 'Image', 'Buffer']);
     const classType = node => node && ts.isTypeReferenceNode(node) &&
         registry.get(checker.getSymbolAtLocation(node.typeName));
-    const fieldType = node => node?.getText(input);
+    const fieldType = node => node && (node.pos < 0 ? ts.tokenToString(node.kind) : node.getText(input));
+    const inferredFieldTypes = new Map();
+    const instanceType = member => member?.type ?? inferredFieldTypes.get(member);
+    const inferLiteralFieldType = initializer => {
+        while (initializer && ts.isParenthesizedExpression(initializer)) initializer = initializer.expression;
+        if (!initializer) return null;
+        if (ts.isNumericLiteral(initializer) || (ts.isPrefixUnaryExpression(initializer) &&
+                initializer.operator === ts.SyntaxKind.MinusToken && ts.isNumericLiteral(initializer.operand))) {
+            return ts.SyntaxKind.NumberKeyword;
+        }
+        if (initializer.kind === ts.SyntaxKind.TrueKeyword || initializer.kind === ts.SyntaxKind.FalseKeyword) {
+            return ts.SyntaxKind.BooleanKeyword;
+        }
+        if (ts.isStringLiteralLike(initializer)) return ts.SyntaxKind.StringKeyword;
+        return null;
+    };
     const classArrayType = node => node && ts.isArrayTypeNode(node) && classType(node.elementType);
     const constructorNumberFields = new Set();
     // Use an empty cell for undefined and a one-element cell after assignment.
@@ -161,7 +176,11 @@ export function lowerScalarClasses (ts, input, refuse) {
                 }
                 cls.staticFields.set(member.name.text, member);
             } else if (ts.isPropertyDeclaration(member)) {
-                if (!plainName(member.name) || !supportedFieldType(member.type) ||
+                if (!member.type) {
+                    const inferred = inferLiteralFieldType(member.initializer);
+                    if (inferred) inferredFieldTypes.set(member, ts.factory.createKeywordTypeNode(inferred));
+                }
+                if (!plainName(member.name) || !supportedFieldType(instanceType(member)) ||
                         (!ordinaryVisibility(member) && !protectedField(member) && !privateField(member)) ||
                         member.questionToken || member.exclamationToken || (!member.initializer &&
                             !anchorType(member.type) && !classType(member.type) && !classArrayType(member.type) &&
@@ -239,14 +258,14 @@ export function lowerScalarClasses (ts, input, refuse) {
         }
         for (const [key, {member, field}] of cls.getters) {
             if (cls.fields.has(key) || cls.methods.has(key) || !lookup(cls, 'fields', field) ||
-                    member.type && !sameFieldType(member.type, lookup(cls, 'fields', field).member.type)) {
+                    member.type && !sameFieldType(member.type, instanceType(lookup(cls, 'fields', field).member))) {
                 refuse(member, 'Expose a declared Arcade class field with its matching type and a distinct getter name.');
             }
         }
         for (const [key, setter] of cls.setters) {
             const getter = cls.getters.get(key);
             if (cls.fields.has(key) || cls.methods.has(key) ||
-                    getter && !sameFieldType(setter.parameters[0].type, lookup(cls, 'fields', getter.field).member.type)) {
+                    getter && !sameFieldType(setter.parameters[0].type, instanceType(lookup(cls, 'fields', getter.field).member))) {
                 refuse(setter, 'Use a distinct Arcade class setter name and match its getter type.');
             }
         }
@@ -431,7 +450,7 @@ export function lowerScalarClasses (ts, input, refuse) {
                 const value = unparen(child.expression);
                 if (ts.isPropertyAccessExpression(value) && !value.questionDotToken) {
                     const field = lookup(classValue(value.expression), 'fields', value.name.text);
-                    return fieldType(field?.member.type) === 'number';
+                    return fieldType(instanceType(field?.member)) === 'number';
                 }
             }
             return ts.forEachChild(child, returnsField);
@@ -663,7 +682,7 @@ export function lowerScalarClasses (ts, input, refuse) {
         const storage = slots.flatMap(owner => [...owner.fields].flatMap(([key, member]) => {
             const field = owner.local + 'field_' + key;
             return (anchorType(member.type) ? anchorParts.map(([part, type]) => [anchorName(field, part), type]) :
-                [[field, unsetScalarField(member) ? fieldType(member.type) + '[]' : fieldStorageType(member.type)]]).map(([fieldName, type]) =>
+                [[field, unsetScalarField(member) ? fieldType(member.type) + '[]' : fieldStorageType(instanceType(member))]]).map(([fieldName, type]) =>
                 emit(pub + 'const ' + fieldName + ': ' + type + '[] = [];\n'));
         }));
         if (ctor && ts.forEachChild(ctor.body, function hasReturn (node) {
@@ -706,7 +725,7 @@ export function lowerScalarClasses (ts, input, refuse) {
                     if (anchorType(member.type)) return anchorParts.map(([part, , initial]) =>
                         emit(anchorName(field, part) + '.push(' + initial + ');\n'));
                     return emit(field + '.push(' + (classArrayType(member.type) || unsetScalarField(member) ? '[]' : classType(member.type) ?
-                        nullSlot : defaults[fieldType(member.type)]) + ');\n');
+                        nullSlot : defaults[fieldType(instanceType(member))]) + ');\n');
                 })),
                 emit('return ' + slot + ';\n}\n'));
             }

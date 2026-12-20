@@ -53,8 +53,10 @@ assert.throws(() => lowerArcadeProbe(fixture.replace('const adjusted = value + 1
 const visibilityFixture = [
     'class Counter {',
     '    private total: number',
-    '    private enabled: boolean = true',
-    '    public marker: number = 4',
+    '    private enabled = (true)',
+    '    public marker = (-4)',
+    '    private label = "ready"',
+    '    get status(): string { return this.label }',
     '    constructor(private seed: number, protected step: number) { this.total = seed }',
     '    get initial(): number { return this.seed }',
     '    read(): number { return this.total }',
@@ -69,10 +71,10 @@ const visibilityFixture = [
     'controller.A.onEvent(ControllerButtonEvent.Pressed, () => {',
     '    counter.add(donor)',
     '    counter.marker += 2',
-    '    if (counter.read() === 8 && donor.read() === 5 && counter.readMarker() === 8 && counter.initial === 3) scene.setBackgroundColor(5)',
+    '    if (counter.read() === 8 && donor.read() === 5 && counter.readMarker() === 0 && counter.initial === 3 && counter.status === "ready") scene.setBackgroundColor(5)',
     '})',
     'controller.B.onEvent(ControllerButtonEvent.Pressed, () => {',
-    '    if (counter.read() === 8 && donor.marker === 4) scene.setBackgroundColor(7)',
+    '    if (counter.read() === 8 && donor.marker === -4) scene.setBackgroundColor(7)',
     '})'
 ].join('\n');
 const visibility = await replay('private-public-instance-fields', visibilityFixture, 13,
