@@ -4117,10 +4117,42 @@ game_continue_after_tile_move(${resume});`));
         if (effects.finishes) refuse(node, 'End the game from a statement instead of an Arcade result procedure.');
     }
 
+    function isReadOnlyTextListParameter (parameter, definition) {
+        if (!ts.isIdentifier(parameter.name) || parameter.dotDotDotToken || parameter.initializer ||
+            parameter.questionToken || parameter.modifiers?.length || !parameter.type ||
+            !ts.isArrayTypeNode(parameter.type) || parameter.type.elementType.kind !== ts.SyntaxKind.AnyKeyword) {
+            return false;
+        }
+        const textNames = new Set(definition.parameters.filter(item =>
+            ts.isIdentifier(item.name) && item.type?.kind === ts.SyntaxKind.StringKeyword).map(item => item.name.text));
+        let comparesText = false;
+        const comparisons = new Set([ts.SyntaxKind.EqualsEqualsToken, ts.SyntaxKind.EqualsEqualsEqualsToken,
+            ts.SyntaxKind.ExclamationEqualsToken, ts.SyntaxKind.ExclamationEqualsEqualsToken]);
+        function check (part) {
+            if (ts.isIdentifier(part) && part.text === parameter.name.text &&
+                !(ts.isPropertyAccessExpression(part.parent) && part.parent.name === part)) {
+                const access = part.parent;
+                if (ts.isPropertyAccessExpression(access) && access.expression === part &&
+                    access.name.text === 'length' && !access.questionDotToken) return true;
+                if (!ts.isElementAccessExpression(access) || access.expression !== part || access.questionDotToken) return false;
+                const comparison = access.parent;
+                if (!ts.isBinaryExpression(comparison) || !comparisons.has(comparison.operatorToken.kind)) return false;
+                const other = comparison.left === access ? comparison.right : comparison.left;
+                if (!ts.isStringLiteralLike(other) && !(ts.isIdentifier(other) && textNames.has(other.text))) return false;
+                comparesText = true;
+            }
+            return !ts.forEachChild(part, child => check(child) ? undefined : true);
+        }
+        // Every call still has to supply a typed string array. Do not box,
+        // mutate, or pass through an any[] whose element type can escape.
+        return check(definition.body) && comparesText;
+    }
+
     function procedureParameterTypes (procedure) {
         return procedure.parameterTypes ??= procedure.definition.parameters.map(node => {
             const enumName = procedure.namespace && node.type && procedure.namespace + '.' + name(node.type);
-            const type = values.parameterType(node, enumName);
+            const type = isReadOnlyTextListParameter(node, procedure.definition) ?
+                TEXT_LIST : values.parameterType(node, enumName);
             if (node.questionToken) {
                 if (node.initializer || ![IMAGE_REFERENCE, 'boolean'].includes(type)) {
                     refuse(node, 'Use an Image or Boolean for an optional Arcade parameter.');
