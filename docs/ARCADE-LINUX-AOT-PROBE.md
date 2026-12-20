@@ -2665,6 +2665,13 @@ Linux package tests.
 
 ### Linux Arcade paint helpers, display palettes, and text input
 
+The complete 1,199-project audit verified all archive hashes. Linux
+smoke increased from 473 to 476, with no lost passes. The unchanged
+Duckie, test_assets, and under-world archives also compiled in pinned
+MakeCode offline. Of the earlier smoke passes, 470 retained the same
+sampled RGB. Three archives changed at their default text-entry prompt.
+All 289 source tests and four Linux package tests passed.
+
 - Paint and shade callbacks can invoke bounded void helpers that pass the
   compositor target through nested calls. The two-light replay matches
   12 complete RGB frames and sprite positions in pinned MakeCode across
