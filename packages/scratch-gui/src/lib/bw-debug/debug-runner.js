@@ -3577,10 +3577,10 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
 
         const image = romMedia ? await resolveMediaImage(romMedia) : {bytes: media.bytes, origin: null};
         if (!checkMediaLaunch()) return null;
-        const declared = romMedia?.machineConfig || machineConfig || {};
-        const clockHz = declared.clockHz || 1_000_000;
+        const declared = romMedia?.machineConfig || machineConfig || null;
+        const clockHz = declared?.clockHz || 1_000_000;
         const romAt = image.origin ?? romMedia?.romAt;
-        const options = kind === 'm6809' ? {config: declared} : {...declared};
+        const options = kind === 'm6809' && declared ? {config: declared} : {...declared};
         if (Number.isInteger(romAt)) {
             options.romAt = romAt;
             if (kind === 'cdp1802' && options.entry == null) options.entry = romAt;
