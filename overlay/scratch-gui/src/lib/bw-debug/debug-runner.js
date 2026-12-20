@@ -512,6 +512,7 @@ export function boardTimeBase (board, target) {
  */
 export function runnerCompilesProjectBlocks ({selectedKind, bootMedia = null, userFirmware = null}) {
     if (selectedKind === 'cp1' || selectedKind === 'cardiac') return false;
+    if (['i8085', 'cdp1802', 'm6809'].includes(selectedKind)) return false;
     if (selectedKind === 'z80' || selectedKind === 'eater6502' || selectedKind === 'riscv32') return false;
     if (selectedKind === 'i8086' || selectedKind === 'i80286' || selectedKind === 'i80386') return false;
     // An rp2040 .uf2 media bundle boots prebuilt firmware from flash; it does
@@ -525,6 +526,9 @@ export function selectDebugTargetKind(device, requested = 'emulator') {
     const normalized = String(device || '').toLowerCase();
     if (normalized === 'cardiac') return 'cardiac';
     if (['cp1', 'kosmos-cp1', '8049'].includes(normalized)) return 'cp1';
+    if (['i8085', '8085'].includes(normalized)) return 'i8085';
+    if (['cdp1802', '1802', 'cosmac-elf', 'cosmac'].includes(normalized)) return 'cdp1802';
+    if (['m6809', '6809', 'mc6809'].includes(normalized)) return 'm6809';
     if (['arduino-uno', 'arduino-nano', 'atmega328p', 'atmega168p'].includes(normalized)) return 'avr8js';
     if (['arduino-mega', 'atmega2560'].includes(normalized)) return 'atmega2560';
     // Chip-specific AVR kinds — the coarse avr8js kind is an ATmega328P
@@ -1786,6 +1790,9 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
 
         if (selectedTargetKind === 'cardiac') return attachCardiac();
         if (selectedTargetKind === 'cp1') return attachCp1();
+        if (['i8085', 'cdp1802', 'm6809'].includes(selectedTargetKind)) {
+            return attachClassicCpu(selectedTargetKind);
+        }
 
         if (selectedTargetKind === 'riscv32') {
             if (bootMedia && bootMedia.profile === 'linux') return attachRiscV32Linux();
@@ -3556,6 +3563,53 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
         wireMachineBench(result, createDebugSession);
         delete runner.sendSerial;
         setStatus('ready', S('ready.cp1', {name: media.name || S('noun.userRom')}));
+        return session;
+    }
+
+    // ── Small classic CPU trainers: 8085, CDP1802, MC6809 ─────────────────
+    // Each factory kind owns its core, adapter and debug target. The runner
+    // only supplies the boot image/config and the ordinary machine-bench
+    // session wiring: step/run/breakpoints, memory, serial where present.
+    async function attachClassicCpu(kind) {
+        const { createDebugTarget, createDebugSession } =
+            await import(/* webpackChunkName: "bw-board" */ 'bw-board');
+        if (!checkMediaLaunch()) return null;
+        const declared = bootMedia?.machineConfig || machineConfig || null;
+        const targetOpts = {};
+        let readyMsg;
+        if (bootMedia) {
+            setStatus('attaching', S('boot.media', {name: bootMedia.name || S('noun.rom')}));
+            const img = await resolveMediaImage(bootMedia);
+            targetOpts.rom = img.bytes;
+            const romAt = img.origin ?? (Number.isInteger(bootMedia.romAt) ? bootMedia.romAt : null);
+            if (romAt != null) targetOpts.romAt = romAt;
+            readyMsg = S(`ready.${kind}`, {name: bootMedia.name || S('noun.rom')});
+        } else {
+            setStatus('attaching', S('attach.classicCpu'));
+            readyMsg = S(`ready.${kind}`, {name: S('noun.rom')});
+        }
+        if (kind === 'm6809') {
+            targetOpts.config = {...(declared || {})};
+            targetOpts.clockHz = declared?.clockHz || 1_000_000;
+            // createM6809Adapter requires a ROM image; an empty 4 KiB trainer
+            // image lets the panel open before the user loads one from a slot.
+            if (!targetOpts.rom) targetOpts.rom = new Uint8Array(0x1000);
+        } else {
+            if (declared) Object.assign(targetOpts, declared);
+            targetOpts.clockHz = declared?.clockHz || 1_000_000;
+            if (kind === 'cdp1802' && targetOpts.romAt != null && targetOpts.entry == null) {
+                targetOpts.entry = targetOpts.romAt;
+            }
+        }
+        const db = designerBoard();
+        if (db.board) board = db.board;
+        const result = await createDebugTarget(kind, {
+            ...targetOpts,
+            ...(board ? {board} : {})
+        });
+        board = result.adapter?.board || board;
+        wireMachineBench(result, createDebugSession);
+        setStatus('ready', readyMsg);
         return session;
     }
 

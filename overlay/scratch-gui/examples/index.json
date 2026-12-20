@@ -18048,5 +18048,81 @@
    "controller": "w65c02-music-workstation/controller.json"
   },
   "kind": "full"
+ },
+ {
+  "id": "i8086-control-card",
+  "title": {
+   "en": "8088 control card: PPI, PIT and PIC interrupts",
+   "de": "8088-Steuerkarte: PPI, PIT und PIC-Unterbrechungen"
+  },
+  "category": "digital",
+  "difficulty": 3,
+  "files": {
+   "circuit": "i8086-control-card/circuit.json",
+   "expected": "i8086-control-card/EXPECTED.md",
+   "intro": "i8086-control-card/intro.md",
+   "introDE": "i8086-control-card/intro.de.md",
+   "rom": "i8086-control-card/rom.bin",
+   "controller": "i8086-control-card/controller.json",
+   "assembly": "i8086-control-card/main.s"
+  },
+  "kind": "circuit"
+ },
+ {
+  "id": "rc2014-z80-cards",
+  "title": {
+   "en": "RC2014 Z80 card bus: switches and LEDs",
+   "de": "RC2014-Z80-Kartenbus: Schalter und LEDs"
+  },
+  "category": "digital",
+  "difficulty": 3,
+  "files": {
+   "circuit": "rc2014-z80-cards/circuit.json",
+   "expected": "rc2014-z80-cards/EXPECTED.md",
+   "intro": "rc2014-z80-cards/intro.md",
+   "introDE": "rc2014-z80-cards/intro.de.md",
+   "rom": "rc2014-z80-cards/rom.bin",
+   "controller": "rc2014-z80-cards/controller.json",
+   "assembly": "rc2014-z80-cards/main.s"
+  },
+  "kind": "circuit"
+ },
+ {
+  "id": "i8086-sampling-card",
+  "title": {
+   "en": "8088 sampling card: ADC0809, DAC0832 and PPI",
+   "de": "8088-Samplingkarte: ADC0809, DAC0832 und PPI"
+  },
+  "category": "digital",
+  "difficulty": 3,
+  "files": {
+   "circuit": "i8086-sampling-card/circuit.json",
+   "expected": "i8086-sampling-card/EXPECTED.md",
+   "intro": "i8086-sampling-card/intro.md",
+   "introDE": "i8086-sampling-card/intro.de.md",
+   "rom": "i8086-sampling-card/rom.bin",
+   "controller": "i8086-sampling-card/controller.json",
+   "assembly": "i8086-sampling-card/main.s"
+  },
+  "kind": "circuit"
+ },
+ {
+  "id": "apple1-pia-terminal",
+  "title": {
+   "en": "Apple-1-style MC6821 PIA terminal",
+   "de": "Apple-1-artiges MC6821-PIA-Terminal"
+  },
+  "category": "digital",
+  "difficulty": 3,
+  "files": {
+   "circuit": "apple1-pia-terminal/circuit.json",
+   "expected": "apple1-pia-terminal/EXPECTED.md",
+   "intro": "apple1-pia-terminal/intro.md",
+   "introDE": "apple1-pia-terminal/intro.de.md",
+   "rom": "apple1-pia-terminal/rom.bin",
+   "controller": "apple1-pia-terminal/controller.json",
+   "assembly": "apple1-pia-terminal/main.s"
+  },
+  "kind": "circuit"
  }
 ]

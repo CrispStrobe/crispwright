@@ -423,9 +423,12 @@ test('vendored SPIKE compiler emits a canonical executable round-trip artifact',
     // -> e21098d6 (2026-12-19): extend devices_definepart & alias preservation across all device families (#313). SPIKE unchanged.
     // -> 9e2dd07e (2026-12-19): mark the machine-bus examples compileOnly (#314); src/ is unchanged. SPIKE unchanged.
     // -> d0b48c10 (2026-12-19): the Stage runs the machine-bus examples, compileOnly dropped (#315); src/ is unchanged. SPIKE unchanged.
+    // -> a2fb3103 (2026-12-20): add the i8086 control-card example (#316); src/ is unchanged. SPIKE unchanged.
+    // -> 82d60df8 (2026-12-20): add the rc2014-z80-cards example (#317); src/ is unchanged. SPIKE unchanged.
+    // -> 61bd1f3e (2026-12-20): add the sampling-card and Apple-1 PIA examples (#318) and bump engine pins; src/ is unchanged. SPIKE unchanged.
     // Keep the exact supplier identity gate and every SPIKE artifact assertion below.
     assert.equal(JSON.parse(readFileSync(new URL('../vendor-pins.json', import.meta.url)))['sb3-creator'],
-        'd0b48c10078b58e951bcd66ad0c82575d001a9b5');
+        '61bd1f3ed1d027920b7e653718e6a62354bedc40');
 
     const creator = new SB3Creator();
     creator.parse(PROGRAM);

@@ -61,6 +61,7 @@ const TABLE = {
         'attach.labwired': 'starting the labwired engine…',
         'attach.stm32': 'starting the STM32F030 emulator…',
         'attach.esp8266': 'starting the ESP8266 emulator…',
+        'attach.classicCpu': 'starting the classic CPU trainer…',
 
         // ---- what was built
         'built.plain': '{bytes} bytes, {points} yield points',
@@ -87,6 +88,9 @@ const TABLE = {
 
         // ---- the ready sentence: where the output will appear
         'ready.cp1': 'CP1 firmware loaded: {name}',
+        'ready.i8085': '{name} on the 8085 trainer (external 74HC373 address latch)',
+        'ready.cdp1802': '{name} on the CDP1802 COSMAC ELF (front panel, EF switches, Q output)',
+        'ready.m6809': '{name} on the MC6809 trainer (ACIA console at $A000)',
         'ready.cardiac': 'CARDIAC · decimal instruction stepping',
         'ready.emptyRom': 'extracted machine booted with an empty ROM — load a program '
             + '(presets, file, or ASM tab)',
@@ -162,6 +166,7 @@ const TABLE = {
         'attach.labwired': 'labwired-Engine wird gestartet…',
         'attach.stm32': 'STM32F030-Emulator wird gestartet…',
         'attach.esp8266': 'ESP8266-Emulator wird gestartet…',
+        'attach.classicCpu': 'klassischer CPU-Trainer wird gestartet…',
 
         'built.plain': '{bytes} Bytes, {points} Haltepunkte',
         'built.device': '{bytes} Bytes ({device}), {points} Haltepunkte',
@@ -186,6 +191,9 @@ const TABLE = {
         'boot.free386Named': 'free-386 wird gestartet — {name}…',
 
         'ready.cp1': 'CP1-Firmware geladen: {name}',
+        'ready.i8085': '{name} auf dem 8085-Trainer (externer 74HC373-Adresslatch)',
+        'ready.cdp1802': '{name} auf dem CDP1802 COSMAC ELF (Frontplatte, EF-Schalter, Q-Ausgang)',
+        'ready.m6809': '{name} auf dem MC6809-Trainer (ACIA-Konsole bei $A000)',
         'ready.cardiac': 'CARDIAC · dezimale Einzelschritte',
         'ready.emptyRom': 'extrahierte Maschine mit leerem ROM gestartet — lade ein Programm '
             + '(Vorlagen, Datei oder ASM-Reiter)',

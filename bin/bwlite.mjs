@@ -41,6 +41,8 @@ const help = `Brickwright CLI
   brickwright 8051 flash FIRMWARE.ihx --port SERIAL_DEVICE
   brickwright circuit test [EXAMPLE_ID] [--device DEVICE] [--smoke-only] [--jobs N] [--timeout-ms MS] [--json]
   brickwright machine validate|normalize|import-dosbox|import-manifest|import-repo|activate ...
+  brickwright machine run-rom PROGRAM.bin --machine i8085|cdp1802|m6809 [--rom-at N] [--entry N]
+                    [--max-steps N] [--serial TEXT] [--config FILE]
   brickwright machine run-program PROGRAM.COM --target msdos86|cpm [--stdin FILE] [--max-steps N]
                     [--args TEXT] [--mount GUEST=HOST ...] [--extract GUEST=HOST]
   brickwright fpga ...
