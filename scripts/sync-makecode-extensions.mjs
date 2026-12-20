@@ -247,6 +247,7 @@ export const EXTENSIONS = [
         usedBy: ['Arcade Timers v1.1.0 projects and Linux differential replays']
     },
     {
+        // The untagged project spelling uses the same package files as v1.12.0.
         id: 'tilemaps',
         spec: 'github:microsoft/pxt-tilemaps#v1.12.0',
         repo: 'microsoft/pxt-tilemaps',
@@ -255,6 +256,7 @@ export const EXTENSIONS = [
         licence: 'MIT',
         holder: 'Microsoft Corporation',
         target: 'arcade',
+        untagged: true,
         usedBy: ['Arcade Tilemaps v1.12.0 projects and Linux differential replays']
     },
     {

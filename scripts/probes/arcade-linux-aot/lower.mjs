@@ -8,7 +8,7 @@ import {decodePackedArcadeImage} from '../../../overlay/scratch-gui/src/lib/bw-m
 import {DARTS_MATH, MOTION_MATH, RANDOM_RANGE_MATH, SPRITE_UTIL_MATH, isLiteralQuotient, motionValueDeclarations} from './lower-motion-values.mjs';
 import {lowerMovementPath} from './lower-movement.mjs';
 import {lowerScalarClasses} from './lower-scalar-classes.mjs';
-import {ARCADE_COLOR_SPEC, ARCADE_SPRITE_UTIL_SPEC, ARCADE_TEXT_SPEC, ARCADE_TILEMAPS_SPEC, ARCADE_TIMERS_SPEC, arcadeProjectAssetLookup, arcadeProjectSources, isArcadeBackgroundScrollDependency, usesLegacyArcadeStatusBar} from './project.mjs';
+import {ARCADE_COLOR_SPEC, ARCADE_SPRITE_UTIL_SPEC, ARCADE_TEXT_SPEC, ARCADE_TIMERS_SPEC, arcadeProjectAssetLookup, arcadeProjectSources, isArcadeBackgroundScrollDependency, isArcadeTilemapsDependency, usesLegacyArcadeStatusBar} from './project.mjs';
 import {lowerArcadeTilemap, lowerProjectTilemap, paletteIndex} from './lower-tilemap.mjs';
 
 const requireGui = createRequire(new URL('../../../packages/scratch-gui/package.json', import.meta.url));
@@ -695,7 +695,8 @@ game_continue_after_tile_move(${resume});`));
     const arcadeText = projectDependencies?.['arcade-text'] === ARCADE_TEXT_SPEC;
     const usesBackgroundScroll = isArcadeBackgroundScrollDependency(projectDependencies?.['arcade-background-scroll']);
     if (arcadeText) spriteKinds.set('SpriteKind.Text', nextKind++);
-    const arcadeTilemaps = projectDependencies?.tilemaps === ARCADE_TILEMAPS_SPEC;
+    const arcadeTilemaps = Object.entries(projectDependencies ?? {})
+        .some(([id, spec]) => isArcadeTilemapsDependency(id, spec));
     const coverSpriteKind = arcadeTilemaps ? nextKind++ : null;
     if (arcadeTilemaps) spriteKinds.set('SpriteKind._TileSprite', coverSpriteKind);
     const statusKinds = new Map(['Health', 'Energy', 'Magic', 'EnemyHealth'].map((kind, index) =>
