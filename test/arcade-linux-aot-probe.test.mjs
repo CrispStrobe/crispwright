@@ -25,6 +25,16 @@ test('the Arcade probe lowers the authored image, position, movement and tone to
     assert.equal(lowerArcadeProbe(source), c);
 });
 
+test('Arcade startup loop locals lower before entering a procedure', () => {
+    const source = `
+for (let column = 0; column < 3; column++) {
+    const value = column + 1
+    info.setScore(value)
+}
+`;
+    assert.match(lowerArcadeProbe(source), /game_info_set/);
+});
+
 test('the Arcade corpus screen keeps source-specific score IDs out of empty-program counts', async t => {
     const directory = await mkdtemp(join(tmpdir(), 'arcade-corpus-empty-program-'));
     t.after(() => rm(directory, {recursive: true, force: true}));

@@ -353,6 +353,7 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
     let statusCallbackNames = new Set();
     let inSpriteCallback = false;
     let inDeferredOverlap = false;
+    let procedureReturn;
     let tileLoopCount = 0;
     let spriteLocalCount = 0;
     const globals = new Map();
@@ -5445,7 +5446,6 @@ if (game_has_ended()) goto arcade_script_end;`;
     }
 
     let procedureCallCount = 0;
-    let procedureReturn;
     const intervalRootKinds = [
         ['sprite', type => type === SPRITE_REFERENCE], ['image', type => type === IMAGE_REFERENCE],
         ['list', usesListStorage], ['worker', type => type === BACKGROUND_WORKER]
