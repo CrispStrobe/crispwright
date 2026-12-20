@@ -406,6 +406,37 @@ export function lowerScalarClasses (ts, input, refuse) {
         const signature = checker.getSignatureFromDeclaration(node);
         return signature && registry.get(checker.getReturnTypeOfSignature(signature)?.getSymbol());
     };
+    // Standalone builds have no extension entry points. An unreferenced
+    // namespace export with a mixed class/number result needs no native ABI.
+    const unusedMixedExports = new Map();
+    for (const statement of input.statements) {
+        if (!ts.isModuleDeclaration(statement) || !statement.body || !ts.isModuleBlock(statement.body)) continue;
+        for (const member of statement.body.statements) {
+            if (!ts.isFunctionDeclaration(member) || !member.body || !member.name ||
+                    !onlyModifier(member, ts.SyntaxKind.ExportKeyword) || member.type || member.asteriskToken ||
+                    member.typeParameters?.length) continue;
+            const symbol = checker.getSymbolAtLocation(member.name);
+            if (symbol?.declarations?.length !== 1) continue;
+            const signature = checker.getSignatureFromDeclaration(member);
+            const result = signature && checker.getReturnTypeOfSignature(signature);
+            if (result?.isUnion() && result.types.some(type => registry.has(type.getSymbol())) &&
+                    result.types.some(type => type.flags & ts.TypeFlags.NumberLike) &&
+                    result.types.every(type => registry.has(type.getSymbol()) || (type.flags & ts.TypeFlags.NumberLike))) {
+                unusedMixedExports.set(checker.getExportSymbolOfSymbol(symbol), member);
+            }
+        }
+    }
+    function retainReferencedExport (node) {
+        const propertyKey = ts.isStringLiteralLike(node) && ts.isElementAccessExpression(node.parent) &&
+            node.parent.argumentExpression === node;
+        if ((ts.isIdentifier(node) && !ts.isDeclarationName(node)) || propertyKey) {
+            const symbol = checker.getSymbolAtLocation(node);
+            if (symbol) unusedMixedExports.delete(checker.getExportSymbolOfSymbol(symbol));
+        }
+        ts.forEachChild(node, retainReferencedExport);
+    }
+    if (unusedMixedExports.size) retainReferencedExport(input);
+    const omittedExports = new Set(unusedMixedExports.values());
     const arrayLiteralType = node => {
         let literal = node;
         while (ts.isParenthesizedExpression(literal.parent)) literal = literal.parent;
@@ -694,6 +725,7 @@ export function lowerScalarClasses (ts, input, refuse) {
                 }
             }
         }
+        if (omittedExports.has(node)) return [];
         if (ts.isFunctionDeclaration(node) && node.body && !node.type && returnClass(node)) {
             const children = [];
             ts.forEachChild(node, child => { if (child !== node.body) children.push(child); });
