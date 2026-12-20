@@ -2677,7 +2677,8 @@ All 289 source tests and four Linux package tests passed.
   12 complete RGB frames and sprite positions in pinned MakeCode across
   loop-local updates, seeded jitter, palette mapping, and camera motion.
   The original Duckie archive now passes native smoke and pinned MakeCode
-  compilation. Its complete lighting gameplay replay is a separate check.
+  compilation. Two unchanged-project schedules match 21 RGB frames on
+  startup and 90 RGB frames through the first obstacle spawn.
 - The display uses the 16 authored project colors and applies RGB changes
   from `image.setPalette`. Indexed paint and captured ending images retain
   their color indices even when two entries have equal RGB values. The
@@ -2725,12 +2726,13 @@ All 289 source tests and four Linux package tests passed.
   a live scene. Verify storage, overridden method dispatch and callable
   fields against pinned MakeCode. Re-audit the unchanged Cursor Menu
   archive without broadening the admitted scalar class storage model.
-- **Duckie lighting gameplay.** Use the unchanged Duckie archive
-  after its successful native smoke and pinned MakeCode compile. Record
-  camera movement across the dark scene and overlapping lights at
-  fixed input times. Compare whole RGB frames, sprite positions, palette
-  changes and random draw order. Keep the two-light fixture as the
-  isolated compositor regression.
+- **Duckie ending-frame parity.** Use the unchanged Duckie archive
+  with the first-spawn schedule in `verify-paint-helpers.mjs`. Preserve
+  the first 90 exact frames. Extend the comparison through the loss at
+  native frame 90, corresponding to pinned time 1,810 ms. Both sprite
+  lists are empty at the first pixel difference. Compare the captured
+  background, retained lighting and ending-effect order until the result
+  panel settles. Keep the two-light compositor and startup regressions.
 - **Color Fading timed operations.** Start from the exact vendored
   `pxt-color` v0.2.3. Add `startFade`, `pauseUntilFadeDone` and timed
   `setColor` with the anchored start time and per-channel rounding used

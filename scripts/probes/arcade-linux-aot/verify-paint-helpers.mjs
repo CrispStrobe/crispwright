@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import assert from 'node:assert/strict';
-import {writeFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {readFile, writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {createGameplayReplay} from './gameplay-replay.mjs';
 import {lowerArcadeProbe} from './lower.mjs';
@@ -58,4 +59,15 @@ assert.throws(() => lowerArcadeProbe(source.replace('width--', 'hero.x = 8')),
     /Assign only local values in an Arcade paint helper/);
 const {output, replay} = await createGameplayReplay(import.meta.url);
 const result = await replay('paint-helpers', source, 12, {3: '+right', 5: '-right', 8: '+right', 10: '-right'});
-await writeFile(join(output, 'receipt.json'), JSON.stringify(result, null, 2) + '\n');
+const receipts = {fixture: result};
+if (process.env.BW_ARCADE_DUCKIE_FILES) {
+    const files = JSON.parse(await readFile(process.env.BW_ARCADE_DUCKIE_FILES, 'utf8'));
+    const canonicalFiles = Object.fromEntries(Object.keys(files).sort().map(key => [key, files[key]]));
+    assert.equal(createHash('sha256').update(JSON.stringify(canonicalFiles)).digest('hex'),
+        '78c12cdcc3516196dd2a3f76916e72e88d8519c94daae0c25d8168c2cf8db536');
+    receipts.duckie = await replay('duckie-exact', files['main.ts'], 21,
+        {1: '+a', 2: '-a', 6: '+right', 16: '-right'}, null, files);
+    receipts.duckieFirstSpawn = await replay('duckie-first-spawn', files['main.ts'], 90,
+        {1: '+a', 2: '-a', 34: '+a', 35: '-a', 67: '+a', 68: '-a'}, null, files);
+}
+await writeFile(join(output, 'receipt.json'), JSON.stringify(receipts, null, 2) + '\n');
