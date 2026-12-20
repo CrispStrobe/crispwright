@@ -434,9 +434,10 @@ test('vendored SPIKE compiler emits a canonical executable round-trip artifact',
     // -> e362faeb (2026-12-20): add the op-amp first-order leaky integrator example (#324); src/ is unchanged. SPIKE unchanged.
     // -> 739a4de7 (2026-12-20): add the three-op-amp harmonic oscillator example (#325); src/ is unchanged. SPIKE unchanged.
     // -> 435d2659: use CrispLib for AVR nRF24 exports. SPIKE is unchanged.
+    // -> e10f5f4b (2026-12-20): bump engine pins for the board-level CompactFlash device (#326); src/ is unchanged. SPIKE unchanged.
     // Keep the exact supplier identity gate and every SPIKE artifact assertion below.
     assert.equal(JSON.parse(readFileSync(new URL('../vendor-pins.json', import.meta.url)))['sb3-creator'],
-        '435d2659a1a8894f8b0104e2cf3afe6fc4291fd0');
+        'e10f5f4b667c27a99390bf588571cda97642b198');
 
     const creator = new SB3Creator();
     creator.parse(PROGRAM);
