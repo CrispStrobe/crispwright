@@ -3407,6 +3407,24 @@ load()
 `), /Arcade value “later” is outside this scope/);
 });
 
+test('Arcade widens a numeric list and its aliases when an element needs real storage', () => {
+    const source = `const integers: number[] = [1, 2]
+const positions: number[] = [3]
+const alias = positions
+const actor = sprites.create(img\`77\`)
+actor.x = 2.5
+alias.push(actor.x)
+positions[0] = 0.25
+alias.removeAt(0)
+if (alias[0] === 2.5) scene.setBackgroundColor(integers.indexOf(2) + 1)`;
+    const c = lowerArcadeProbe(source);
+    assert.match(c, /game_create_list\(ARCADE_LIST_NUMBER, 2, \(int32_t\[\]\)/);
+    assert.match(c, /game_create_list\(ARCADE_LIST_REAL, 1, \(double\[\]\)/);
+    assert.match(c, /game_list_push\(value_\d+, \(struct arcade_list_item\)\{\.real = /);
+    assert.match(c, /game_list_remove_at\(value_\d+, 0,/);
+    assert.match(c, /game_list_get\([^;]+\.real/);
+});
+
 test('Arcade numeric list search checks receiver type and arity before emitting C', () => {
     const numeric = `function find(numbers: number[]): number {
         return numbers.indexOf(7, -2)

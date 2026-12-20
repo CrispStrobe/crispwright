@@ -12,6 +12,7 @@ export const SPRITE_LIST = 'Sprite[]';
 export const SCENE_KIND_INDEX = 'scene sprite kinds';
 export const IMAGE_LIST = 'Image[]';
 export const NUMBER_LIST = 'number[]';
+export const REAL_LIST = 'real number[]';
 export const NUMBER_LISTS = 'number[][]';
 export const BOOLEAN_LIST = 'boolean[]';
 export const TEXT_LIST = 'string[]';
@@ -23,6 +24,7 @@ export const LIST_ELEMENTS = new Map([
     [LEGACY_TILE_LIST, {type: LEGACY_TILE_LOCATION, field: 'legacy_tile', annotation: 'tiles.Tile', kind: 'LEGACY_TILE'}],
     [IMAGE_LIST, {type: IMAGE_REFERENCE, field: 'image', annotation: 'Image'}],
     [NUMBER_LIST, {type: 'number', field: 'number', annotation: 'number'}],
+    [REAL_LIST, {type: 'real', field: 'real', annotation: 'number'}],
     [NUMBER_LISTS, {type: NUMBER_LIST, field: 'list', annotation: NUMBER_LIST}],
     [TEXT_LIST, {type: 'text', field: 'text', annotation: 'string', kind: 'TEXT'}],
     [BOOLEAN_LIST, {type: 'boolean', field: 'boolean_cell', annotation: 'boolean', kind: 'BOOLEAN'}],
@@ -37,7 +39,7 @@ const TYPES = {[SCENE_KIND_INDEX]: 'struct arcade_scene_kind_index', number: 'in
     [TILEMAP_DATA]: 'struct arcade_tilemap *',
     [SPRITE_REFERENCE]: 'struct arcade_sprite_ref', [BACKGROUND_WORKER]: 'struct arcade_worker'};
 
-export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequence, temporary, numericEnums, namespaceBinding, hasImageValue, isMotionBinding, coordinateValue) {
+export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequence, temporary, numericEnums, namespaceBinding, hasImageValue, inferredBindingType, coordinateValue) {
     const kinds = ts.SyntaxKind;
     const arithmetic = new Map([[kinds.PlusToken, '+'], [kinds.MinusToken, '-'], [kinds.AsteriskToken, '*']]);
     const compound = new Map([[kinds.PlusEqualsToken, '+'], [kinds.MinusEqualsToken, '-'],
@@ -119,8 +121,8 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
         if (value.optionalBoolean) return value.code;
         if (value.type === IMAGE_REFERENCE) return `arcade_image_present(${value.code})`;
         if (value.type === LEGACY_TILE_LOCATION) return `((${value.code}).origin != NULL)`;
+        if ((allowNumeric || value.numericListItem) && value.type === 'real') return `arcade_real_truthy(${value.code})`;
         if (value.numericListItem || (allowNumeric && value.type === 'number')) return `((${value.code}) != 0)`;
-        if (allowNumeric && value.type === 'real') return `arcade_real_truthy(${value.code})`;
         return requireType(node, value, 'boolean');
     }
 
@@ -528,7 +530,7 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
         }
         const block = list.parent.parent;
         const shadowed = shadowedScalar(node, scope, block);
-        const annotation = isMotionBinding(node) ? 'real' : declaredType(node.type);
+        const annotation = inferredBindingType(node) ?? declaredType(node.type);
         if (!node.initializer) {
             if (!(list.flags & ts.NodeFlags.Let)) refuse(node, 'Initialize each Arcade const.');
             if (allowUndefinedScalar && (!annotation || annotation === 'number' || annotation === 'boolean')) {

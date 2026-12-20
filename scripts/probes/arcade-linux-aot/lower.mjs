@@ -2,7 +2,7 @@
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
-import {arcadeValues, BACKGROUND_WORKER, BOOLEAN_LIST, BUFFER_LIST, BUFFER_REFERENCE, IMAGE_LIST, IMAGE_REFERENCE, OPTIONAL_BOOLEAN, LIST_ELEMENTS, NUMBER_LIST, SCENE_KIND_INDEX, SPRITE_LIST, SPRITE_REFERENCE, TEXT_LIST, LEGACY_TILE_LIST, LEGACY_TILE_LOCATION, TILE_LOCATION, TILEMAP_DATA} from './lower-values.mjs';
+import {arcadeValues, BACKGROUND_WORKER, BOOLEAN_LIST, BUFFER_LIST, BUFFER_REFERENCE, IMAGE_LIST, IMAGE_REFERENCE, OPTIONAL_BOOLEAN, LIST_ELEMENTS, NUMBER_LIST, REAL_LIST, SCENE_KIND_INDEX, SPRITE_LIST, SPRITE_REFERENCE, TEXT_LIST, LEGACY_TILE_LIST, LEGACY_TILE_LOCATION, TILE_LOCATION, TILEMAP_DATA} from './lower-values.mjs';
 import {arcadeMusic} from './lower-music.mjs';
 import {decodePackedArcadeImage} from '../../../overlay/scratch-gui/src/lib/bw-makecode/arcade-assets.js';
 import {MOTION_MATH, motionValueDeclarations} from './lower-motion-values.mjs';
@@ -411,7 +411,7 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
         return null;
     }
     const values = arcadeValues(ts, file, refuse, reserved, arcadeExpression, sequence, temporary, numericEnums,
-        namespaceBinding, (node, scope) => hasImageValue(node, scope), node => motionValues.has(node),
+        namespaceBinding, (node, scope) => hasImageValue(node, scope), node => realLists.has(node) ? REAL_LIST : motionValues.has(node) ? 'real' : null,
         (node, scope) => coordinateOperand(node, scope) ? coordinateExpression(node, scope) : null);
     const playerVisibility = (node, scope) => {
         if (!ts.isBinaryExpression(node)) return null;
@@ -523,7 +523,7 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
         }
         return id;
     }
-    const {motion: motionValues, readsMotion: inferredMotion} = motionValueDeclarations(
+    const {motion: motionValues, realLists, readsMotion: inferredMotion} = motionValueDeclarations(
         ts, file, new Set([...COORDINATES, ...MOTION_RATES]), COORDINATE_ARITHMETIC, functions.values(),
         operation => functions.get(procedureId(operation)));
     const procedureEffect = new Map();
@@ -1376,7 +1376,7 @@ game_continue_after_tile_move(${resume});`));
         const code = sequence([target, index], [list, {type: 'number', code: integerExpression(index, scope)}],
             ([receiver, offset]) => readListItem(list.type, receiver, offset, field));
         if (kind === 'BOOLEAN') return {type, code: `(${code} == ARCADE_BOOLEAN_TRUE)`, booleanCell: code};
-        return {type, code, numericListItem: type === 'number', booleanRow: kind === 'BOOLEAN_ROWS'};
+        return {type, code, numericListItem: type === 'number' || type === 'real', booleanRow: kind === 'BOOLEAN_ROWS'};
     }
 
     function readListItem (listType, receiver, offset, field) {
@@ -1406,7 +1406,7 @@ game_continue_after_tile_move(${resume});`));
         const {field} = element;
         const entries = node.elements.map(item => listElementValue(item, scope, element));
         const kind = element.kind ?? (field === 'list' ? 'ROWS' : field.toUpperCase());
-        const inlineType = {NUMBER: 'int32_t', BOOLEAN: 'uint8_t', TEXT: 'struct arcade_text_value'}[kind];
+        const inlineType = {NUMBER: 'int32_t', REAL: 'double', BOOLEAN: 'uint8_t', TEXT: 'struct arcade_text_value'}[kind];
         const code = sequence(node.elements, entries, items => {
             const storage = inlineType ?
                 `(${inlineType}[]) {${items.join(', ')}}` :
@@ -1416,7 +1416,7 @@ game_continue_after_tile_move(${resume});`));
         return {type: listType, code};
     }
 
-    function listPickRandom (list, allowEmpty = list.type !== NUMBER_LIST) {
+    function listPickRandom (list, allowEmpty = list.type !== NUMBER_LIST && list.type !== REAL_LIST) {
         const pick = list.type === TEXT_LIST ? 'game_list_text_pick_random' : 'game_list_pick_random';
         return `${pick}(${list.code}, ${allowEmpty}, __FILE__, __LINE__)`;
     }
@@ -1480,15 +1480,16 @@ game_continue_after_tile_move(${resume});`));
 
     function listIndexOf (form, list, scope) {
         const [item, from] = call(form, form.arguments.length === 2 ? 2 : 1);
-        if (list.type !== NUMBER_LIST) refuse(form, 'Use indexOf on a numeric Arcade list.');
+        if (list.type !== NUMBER_LIST && list.type !== REAL_LIST) refuse(form, 'Use indexOf on a numeric Arcade list.');
         const nodes = [form.expression.expression, item];
-        const args = [list, listValue(item, scope, 'number')];
+        const args = [list, listValue(item, scope, LIST_ELEMENTS.get(list.type).type)];
         if (from) {
             nodes.push(from);
             args.push(listValue(from, scope, 'number'));
         }
+        const search = list.type === REAL_LIST ? 'game_list_real_index_of' : 'game_list_number_index_of';
         const code = sequence(nodes, args, ([receiver, value, start = '0']) =>
-            `game_list_number_index_of(${receiver}, ${value}, ${start}, __FILE__, __LINE__)`);
+            `${search}(${receiver}, ${value}, ${start}, __FILE__, __LINE__)`);
         return {type: 'number', code};
     }
 
@@ -1610,6 +1611,11 @@ game_continue_after_tile_move(${resume});`));
         if (method.name.text === '_pickRandom') {
             call(form, 0);
             return '(void)' + listPickRandom(list, true) + ';';
+        }
+        if (method.name.text === 'removeAt' && (list.type === NUMBER_LIST || list.type === REAL_LIST)) {
+            const [index] = call(form, 1);
+            return sequence([method.expression, index], [list, {type: 'number', code: integerExpression(index, scope)}],
+                args => `game_list_remove_at(${args.join(', ')}, __FILE__, __LINE__)`) + ';';
         }
         if (method.name.text !== 'push') refuse(method, 'Use push or shift to update an Arcade list.');
         const [item] = call(form, 1);
@@ -1817,9 +1823,14 @@ game_continue_after_tile_move(${resume});`));
             name(node.expression) !== contact?.name && isLocation(node.expression, scope);
     }
 
+    function isRealListRead (node, scope) {
+        return listItemSource(node, scope)?.list.type === REAL_LIST;
+    }
+
     function coordinateOperand (node, scope) {
         if (ts.isParenthesizedExpression(node)) return coordinateOperand(node.expression, scope);
         if (ts.isNumericLiteral(node)) return !Number.isInteger(Number(node.text));
+        if (isRealListRead(node, scope)) return true;
         if (ts.isIdentifier(node)) return scope.get(node.text)?.type === 'real';
         if (values.isUpdate(node)) return ts.isIdentifier(node.operand) && scope.get(node.operand.text)?.type === 'real';
         if (ts.isPropertyAccessExpression(node)) {
@@ -1858,6 +1869,7 @@ game_continue_after_tile_move(${resume});`));
     }
 
     function readsMotionValue (node, scope) {
+        if (isRealListRead(node, scope)) return true;
         if (isScrollOffsetCall(node, scope)) return true;
         if (ts.isParenthesizedExpression(node)) return readsMotionValue(node.expression, scope);
         if (ts.isIdentifier(node)) return scope.get(node.text)?.type === 'real';
@@ -1887,6 +1899,7 @@ game_continue_after_tile_move(${resume});`));
     function coordinateExpression (node, scope) {
         if (isScrollOffsetCall(node, scope)) return scrollOffset(node, scope);
         if (!coordinateOperand(node, scope)) return `(double)(${integerExpression(node, scope)})`;
+        if (isRealListRead(node, scope)) return listItem(node, scope, 'real').code;
         if (ts.isIdentifier(node) || values.isUpdate(node) || realProcedureCall(node, scope)) {
             return values.requireType(node, values.expression(node, scope), 'real');
         }
