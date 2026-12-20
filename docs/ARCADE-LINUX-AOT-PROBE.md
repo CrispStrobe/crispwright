@@ -1804,9 +1804,15 @@ captured interval callback. Direct reads of undefined scalars report
 the authored source location.
 
 Homogeneous nonempty list literals in procedure returns can infer a
-result type. Numeric lists support `indexOf(value, fromIndex?)` with
-first-match order, negative offsets relative to the list end, and
-`-1` for misses or a start past the end.
+result type. Numeric, text and image lists support
+`indexOf(value, fromIndex?)` with first-match order, negative offsets
+relative to the list end, and `-1` for misses or a start past the end.
+Text is compared by value and images by reference identity. Text lists
+also support `insertAt` and `unshift`, including through aliases.
+The original `kairom316/CSPCT` archive now passes the Linux smoke
+and offline pinned MakeCode compilation. The typed-list replay checks
+that identical-looking images can occupy distinct positions and that
+a text list can be searched after mutation through an alias.
 
 The archived `Quarequin/betterimage` source now lowers as a library.
 The replay runs its original `ReColor` and `stampImage` functions
