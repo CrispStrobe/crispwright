@@ -10,6 +10,11 @@ export const MOTION_MATH = new Map([
     ['Math.atan2', {functionName: 'atan2', arity: 2, alwaysReal: true}]
 ]);
 
+export const RANDOM_RANGE_MATH = new Map(
+    ['randint', 'Math.randomRange'].map(api => [api,
+        {functionName: 'game_random_range', arity: 2, fractionalBounds: true}])
+);
+
 export const DARTS_MATH = new Map([
     ['darts.degreeToRadian', {functionName: 'arcade_degrees_to_radians', arity: 1, alwaysReal: true}],
     ['darts.xComponent', {functionName: 'arcade_dart_x', arity: 2, alwaysReal: true}],
@@ -202,7 +207,7 @@ export function motionValueDeclarations (ts, file, coordinates, arithmetic, proc
         if (callee) return motion.has(callee);
         const math = mathCalls.get(node.expression.getText(file));
         return math && node.arguments.length === math.arity &&
-            (math.alwaysReal || node.arguments.some(argument => readsMotion(argument, boundary)));
+            (math.alwaysReal || node.arguments.some(argument => readsMotion(argument, boundary || math.fractionalBounds)));
     }
 
     let previousSize;

@@ -600,6 +600,19 @@ int32_t game_randint(int32_t first, int32_t second) {
     return (int32_t)(minimum + (int64_t)(arcade_random() * (maximum - minimum + 1)));
 }
 
+double game_random_range(double first, double second) {
+    if (first == second) return first;
+    if (first > second) {
+        const double swapped = first;
+        first = second;
+        second = swapped;
+    }
+    const double draw = arcade_random();
+    const double width = second - first;
+    if (floor(first) == first && floor(second) == second) return first + floor(draw * (width + 1));
+    return first + draw * width;
+}
+
 bool game_percent_chance(double percentage) {
     if (percentage >= 100) return true;
     if (percentage <= 0) return false;

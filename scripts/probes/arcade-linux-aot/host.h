@@ -162,6 +162,7 @@ void game_parallax(int width, int height, const unsigned char *pixels, int32_t d
     enum arcade_alignment alignment);
 int32_t game_screen_dimension(bool horizontal);
 int32_t game_randint(int32_t first, int32_t second);
+double game_random_range(double first, double second);
 void game_background(int color);
 int32_t game_background_color(void);
 enum arcade_scroll_operation { ARCADE_SCROLL_SPEED, ARCADE_SCROLL_MULTIPLIERS, ARCADE_SCROLL_OFFSET };
