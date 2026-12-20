@@ -1,0 +1,376 @@
+{
+  "fileOnly": true,
+  "vcc": 5,
+  "parts": [
+    {
+      "id": "trainer",
+      "kind": "i8085-trainer",
+      "x": 410,
+      "y": 252,
+      "params": {
+        "instructionHz": 40,
+        "program": [
+          6,
+          0,
+          251,
+          219,
+          66,
+          176,
+          211,
+          66,
+          195,
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          195,
+          60,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          245,
+          120,
+          238,
+          2,
+          71,
+          241,
+          201
+        ]
+      },
+      "terminals": [
+        "RUN",
+        "IN0",
+        "RST75",
+        "TRAP",
+        "OUT0",
+        "OUT1",
+        "5v",
+        "gnd"
+      ],
+      "declName": "8085 trainer"
+    },
+    {
+      "id": "run",
+      "kind": "switch",
+      "x": 125,
+      "y": 118,
+      "params": {
+        "closed": false
+      },
+      "terminals": [
+        "a",
+        "b"
+      ],
+      "declName": "RUN"
+    },
+    {
+      "id": "in0",
+      "kind": "switch",
+      "x": 125,
+      "y": 181,
+      "params": {
+        "closed": false
+      },
+      "terminals": [
+        "a",
+        "b"
+      ],
+      "declName": "IN0"
+    },
+    {
+      "id": "rst75",
+      "kind": "switch",
+      "x": 125,
+      "y": 244,
+      "params": {
+        "closed": false
+      },
+      "terminals": [
+        "a",
+        "b"
+      ],
+      "declName": "RST 7.5"
+    },
+    {
+      "id": "trap",
+      "kind": "switch",
+      "x": 125,
+      "y": 307,
+      "params": {
+        "closed": false
+      },
+      "terminals": [
+        "a",
+        "b"
+      ],
+      "declName": "TRAP"
+    },
+    {
+      "id": "r0",
+      "kind": "resistor",
+      "x": 630,
+      "y": 204,
+      "params": {
+        "ohms": 470
+      },
+      "terminals": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "id": "lamp0",
+      "kind": "led",
+      "x": 750,
+      "y": 204,
+      "params": {
+        "color": "red"
+      },
+      "terminals": [
+        "anode",
+        "cathode"
+      ],
+      "declName": "OUT0"
+    },
+    {
+      "id": "r1",
+      "kind": "resistor",
+      "x": 630,
+      "y": 302,
+      "params": {
+        "ohms": 470
+      },
+      "terminals": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "id": "lamp1",
+      "kind": "led",
+      "x": 750,
+      "y": 302,
+      "params": {
+        "color": "green"
+      },
+      "terminals": [
+        "anode",
+        "cathode"
+      ],
+      "declName": "OUT1"
+    }
+  ],
+  "wires": [
+    {
+      "id": "w1",
+      "from": {
+        "part": "trainer",
+        "terminal": "5v"
+      },
+      "to": {
+        "part": "run",
+        "terminal": "a"
+      },
+      "color": "#ef4444"
+    },
+    {
+      "id": "w2",
+      "from": {
+        "part": "run",
+        "terminal": "b"
+      },
+      "to": {
+        "part": "trainer",
+        "terminal": "RUN"
+      },
+      "color": "#38bdf8"
+    },
+    {
+      "id": "w3",
+      "from": {
+        "part": "trainer",
+        "terminal": "5v"
+      },
+      "to": {
+        "part": "in0",
+        "terminal": "a"
+      },
+      "color": "#ef4444"
+    },
+    {
+      "id": "w4",
+      "from": {
+        "part": "in0",
+        "terminal": "b"
+      },
+      "to": {
+        "part": "trainer",
+        "terminal": "IN0"
+      },
+      "color": "#38bdf8"
+    },
+    {
+      "id": "w5",
+      "from": {
+        "part": "trainer",
+        "terminal": "5v"
+      },
+      "to": {
+        "part": "rst75",
+        "terminal": "a"
+      },
+      "color": "#ef4444"
+    },
+    {
+      "id": "w6",
+      "from": {
+        "part": "rst75",
+        "terminal": "b"
+      },
+      "to": {
+        "part": "trainer",
+        "terminal": "RST75"
+      },
+      "color": "#38bdf8"
+    },
+    {
+      "id": "w7",
+      "from": {
+        "part": "trainer",
+        "terminal": "5v"
+      },
+      "to": {
+        "part": "trap",
+        "terminal": "a"
+      },
+      "color": "#ef4444"
+    },
+    {
+      "id": "w8",
+      "from": {
+        "part": "trap",
+        "terminal": "b"
+      },
+      "to": {
+        "part": "trainer",
+        "terminal": "TRAP"
+      },
+      "color": "#38bdf8"
+    },
+    {
+      "id": "w9",
+      "from": {
+        "part": "trainer",
+        "terminal": "OUT0"
+      },
+      "to": {
+        "part": "r0",
+        "terminal": "a"
+      },
+      "color": "#f59e0b"
+    },
+    {
+      "id": "w10",
+      "from": {
+        "part": "r0",
+        "terminal": "b"
+      },
+      "to": {
+        "part": "lamp0",
+        "terminal": "anode"
+      },
+      "color": "#f59e0b"
+    },
+    {
+      "id": "w11",
+      "from": {
+        "part": "lamp0",
+        "terminal": "cathode"
+      },
+      "to": {
+        "part": "trainer",
+        "terminal": "gnd"
+      },
+      "color": "#64748b"
+    },
+    {
+      "id": "w12",
+      "from": {
+        "part": "trainer",
+        "terminal": "OUT1"
+      },
+      "to": {
+        "part": "r1",
+        "terminal": "a"
+      },
+      "color": "#f59e0b"
+    },
+    {
+      "id": "w13",
+      "from": {
+        "part": "r1",
+        "terminal": "b"
+      },
+      "to": {
+        "part": "lamp1",
+        "terminal": "anode"
+      },
+      "color": "#f59e0b"
+    },
+    {
+      "id": "w14",
+      "from": {
+        "part": "lamp1",
+        "terminal": "cathode"
+      },
+      "to": {
+        "part": "trainer",
+        "terminal": "gnd"
+      },
+      "color": "#64748b"
+    }
+  ],
+  "holeWires": []
+}
