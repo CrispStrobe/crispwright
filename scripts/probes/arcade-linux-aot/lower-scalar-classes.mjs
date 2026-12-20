@@ -76,6 +76,13 @@ export function lowerScalarClasses (ts, input, refuse) {
     const start = node => node.getStart(input);
     const onlyModifier = (node, kind) => node.modifiers?.length === 1 && node.modifiers[0].kind === kind;
     const protectedField = member => onlyModifier(member, ts.SyntaxKind.ProtectedKeyword);
+    const isStatic = member => member?.modifiers?.some(modifier => modifier.kind === ts.SyntaxKind.StaticKeyword);
+    const protectedStatic = member => member.modifiers?.some(modifier => modifier.kind === ts.SyntaxKind.ProtectedKeyword);
+    const privateConstructor = member => member && onlyModifier(member, ts.SyntaxKind.PrivateKeyword);
+    const staticVisibility = (member, allowed) => {
+        const visibility = member.modifiers.filter(modifier => modifier.kind !== ts.SyntaxKind.StaticKeyword);
+        return visibility.length === 0 || (visibility.length === 1 && allowed.includes(visibility[0].kind));
+    };
     const ordinaryVisibility = node => !node.modifiers?.length || onlyModifier(node, ts.SyntaxKind.PublicKeyword);
     for (const [index, node] of declarations.entries()) {
         if (!plainName(node.name) || !hasOnlyExport(node) || node.typeParameters?.length) {
@@ -87,7 +94,7 @@ export function lowerScalarClasses (ts, input, refuse) {
         }
         const cls = {
             local: prefix + index + '_', namespace: namespace?.name.text,
-            fields: new Map(), methods: new Map(), getters: new Map(), setters: new Map(), node
+            fields: new Map(), methods: new Map(), staticFields: new Map(), staticMethods: new Map(), getters: new Map(), setters: new Map(), node
         };
         registry.set(checker.getSymbolAtLocation(node.name), cls);
     }
@@ -132,7 +139,7 @@ export function lowerScalarClasses (ts, input, refuse) {
         const {node} = cls;
         for (const member of node.members) {
             if (ts.isConstructorDeclaration(member)) {
-                if (cls.ctor || !member.body || !ordinaryVisibility(member) || !member.parameters.every(parameter => parameterOK(parameter, true))) {
+                if (cls.ctor || !member.body || (!ordinaryVisibility(member) && !privateConstructor(member)) || !member.parameters.every(parameter => parameterOK(parameter, true))) {
                     refuse(member, 'Use one synchronous Arcade scalar constructor with ordinary number, Boolean, string, Sprite, Image or Buffer parameters and optional public field parameters.');
                 }
                 cls.ctor = member;
@@ -142,6 +149,14 @@ export function lowerScalarClasses (ts, input, refuse) {
                     if (cls.fields.has(key)) refuse(parameter, 'Give an Arcade constructor field a unique name.');
                     cls.fields.set(key, parameter);
                 }
+            } else if (ts.isPropertyDeclaration(member) && isStatic(member)) {
+                if (!plainName(member.name) || !classType(member.type) || member.initializer ||
+                        member.questionToken || member.exclamationToken ||
+                        !staticVisibility(member, [ts.SyntaxKind.ProtectedKeyword, ts.SyntaxKind.PublicKeyword]) ||
+                        cls.staticFields.has(member.name.text)) {
+                    refuse(member, 'Declare an Arcade static class reference with a class type and assign it from a method.');
+                }
+                cls.staticFields.set(member.name.text, member);
             } else if (ts.isPropertyDeclaration(member)) {
                 if (!plainName(member.name) || !supportedFieldType(member.type) ||
                         (member.modifiers?.length && !protectedField(member)) ||
@@ -155,15 +170,17 @@ export function lowerScalarClasses (ts, input, refuse) {
                 }
                 cls.fields.set(member.name.text, member);
             } else if (ts.isMethodDeclaration(member)) {
-                if (!plainName(member.name) || !member.body || !ordinaryVisibility(member) || member.asteriskToken ||
+                const methods = isStatic(member) ? cls.staticMethods : cls.methods;
+                const visible = isStatic(member) ? staticVisibility(member, [ts.SyntaxKind.PublicKeyword]) : ordinaryVisibility(member);
+                if (!plainName(member.name) || !member.body || !visible || member.asteriskToken ||
                         member.questionToken || member.typeParameters?.length || !member.parameters.every(parameter => parameterOK(parameter) ||
                             (anchorType(parameter.type) && plainName(parameter.name) && !parameter.modifiers?.length &&
                                 !parameter.initializer && !parameter.dotDotDotToken && !parameter.questionToken)) ||
                         member.type && !classType(member.type) && !['number', 'boolean', 'string', 'Image', 'void'].includes(fieldType(member.type)) ||
-                        cls.methods.has(member.name.text)) {
+                        methods.has(member.name.text)) {
                     refuse(member, 'Use a synchronous Arcade scalar method with supported scalar or reference arguments and a number, Boolean, string, Image, authored class or void result.');
                 }
-                cls.methods.set(member.name.text, member);
+                methods.set(member.name.text, member);
                 owners.set(member, cls);
             } else if (ts.isGetAccessorDeclaration(member)) {
                 const result = member.body?.statements[0];
@@ -189,6 +206,17 @@ export function lowerScalarClasses (ts, input, refuse) {
         if (!cls.base && !cls.fields.size) refuse(node, 'Declare at least one initialized Arcade scalar class field.');
     }
     for (const cls of registry.values()) {
+        if (privateConstructor(cls.base?.ctor)) refuse(cls.node, 'Extend an Arcade class with a public constructor.');
+        for (const [key, member] of cls.staticFields) {
+            if (cls.staticMethods.has(key) || lookup(cls.base, 'staticFields', key) || lookup(cls.base, 'staticMethods', key)) {
+                refuse(member, 'Use distinct Arcade static member names.');
+            }
+        }
+        for (const [key, member] of cls.staticMethods) {
+            if (lookup(cls.base, 'staticFields', key) || lookup(cls.base, 'staticMethods', key)) {
+                refuse(member, 'Use distinct Arcade static member names.');
+            }
+        }
         for (const group of ['fields', 'methods', 'getters', 'setters']) {
             for (const [key, value] of cls[group]) {
                 if (cls.base && ['fields', 'methods', 'getters', 'setters'].some(kind => lookup(cls.base, kind, key))) {
@@ -292,6 +320,10 @@ export function lowerScalarClasses (ts, input, refuse) {
         ts.forEachChild(node, validateProtectedAccess);
     }
     if ([...registry.values()].some(cls => [...cls.fields.values()].some(protectedField))) validateProtectedAccess(input);
+    const staticReceiver = node => (ts.isIdentifier(node) || ts.isPropertyAccessExpression(node)) &&
+        registry.get(checker.getSymbolAtLocation(node));
+    const staticField = node => ts.isPropertyAccessExpression(node) &&
+        lookup(staticReceiver(node.expression), 'staticFields', node.name.text);
     const qualified = (cls, key) => (cls.namespace ? cls.namespace + '.' : '') + cls.local + key;
     const slot = prefix + 'Slot';
     const literalPiece = (text, origin) => ({text, origin});
@@ -414,8 +446,17 @@ export function lowerScalarClasses (ts, input, refuse) {
             }
         }
     };
+    const staticRefCondition = node => {
+        let term = node;
+        while (ts.isParenthesizedExpression(term.parent)) term = term.parent;
+        if (!staticField(node)) return false;
+        const parent = term.parent;
+        return (ts.isIfStatement(parent) && parent.expression === term) ||
+            (ts.isPrefixUnaryExpression(parent) && parent.operator === ts.SyntaxKind.ExclamationToken);
+    };
     const validUse = (node, cls) => {
         const parent = node.parent;
+        if (staticRefCondition(node)) return true;
         if (ts.isExpressionStatement(parent) && classArrayRemovalType(node)) return true;
         if (ts.isPropertyAccessExpression(parent) && parent.expression === node) return true;
         if (ts.isParenthesizedExpression(parent)) return validUse(parent, cls);
@@ -510,7 +551,8 @@ export function lowerScalarClasses (ts, input, refuse) {
         if (ctor && ts.forEachChild(ctor.body, function hasReturn (node) {
             return ts.isReturnStatement(node) || ts.forEachChild(node, hasReturn);
         })) refuse(ctor, 'Use an Arcade scalar constructor without an explicit return.');
-        const parts = [...storage];
+        const parts = [...storage, ...[...cls.staticFields.keys()].map(key =>
+            emit(pub + 'let ' + name('static_' + key) + ': number = ' + nullSlot + ';\n'))];
         if (!inherited) {
             parts.push(emit(pub + 'function ' + name('create') + '('), parameters(ctor?.parameters ?? []),
                 emit('): number {\nconst ' + slot + ' = ' + firstStorage + '.length;\n'), fieldsInit,
@@ -568,6 +610,11 @@ export function lowerScalarClasses (ts, input, refuse) {
             parts.push(emit(pub + 'function ' + name('method_' + key) + '(' + slot + ': number' +
                 (method.parameters.length ? ', ' : '')), parameters(method.parameters), emit(')' +
                 (method.type ? ': ' + fieldStorageType(method.type) : returnClass(method) ? ': number' : '') + ' {'), block(method.body), emit('}\n'));
+        }
+        for (const [key, method] of cls.staticMethods) {
+            parts.push(emit(pub + 'function ' + name('static_method_' + key) + '('),
+                parameters(method.parameters), emit(')' + (method.type ? ': ' + fieldStorageType(method.type) :
+                    returnClass(method) ? ': number' : '') + ' {'), block(method.body), emit('}\n'));
         }
         for (const [key, setter] of setters) {
             parts.push(emit(pub + 'function ' + name('set_' + key) + '(' + slot + ': number, '),
@@ -668,6 +715,9 @@ export function lowerScalarClasses (ts, input, refuse) {
         if (ts.isNewExpression(node)) {
             const cls = registry.get(checker.getSymbolAtLocation(node.expression));
             if (cls) {
+                if (privateConstructor(cls.ctor) && ownerOf(node) !== cls) {
+                    refuse(node, 'Construct an Arcade class with a private constructor from within that class.');
+                }
                 if (node.typeArguments?.length || !validUse(node, cls)) refuse(node, 'Store or pass an Arcade class instance as a typed reference.');
                 return join([emit(qualified(cls, 'create') + '('),
                     intersperse((node.arguments ?? []).map(render), ', ', origin), emit(')')]);
@@ -762,6 +812,16 @@ export function lowerScalarClasses (ts, input, refuse) {
         if (instance && !validUse(node, instance)) refuse(node, 'Keep an Arcade scalar class instance in a typed reference.');
         if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression)) {
             const receiver = node.expression.expression;
+            const owner = staticReceiver(receiver);
+            if (owner) {
+                const method = lookup(owner, 'staticMethods', node.expression.name.text);
+                if (!method || node.questionDotToken || node.expression.questionDotToken || node.typeArguments?.length) {
+                    refuse(node, 'Call a declared Arcade static class method directly.');
+                }
+                return join([emit(qualified(method.owner, 'static_method_' + method.member.name.text) + '('),
+                    intersperse(node.arguments.flatMap((argument, index) => anchorType(method.member.parameters[index]?.type) ?
+                        anchorValues(argument, emit) : [render(argument)]), ', ', origin), emit(')')]);
+            }
             const arrayType = classArrayValue(receiver);
             if (arrayType) {
                 const operation = node.expression.name.text;
@@ -802,6 +862,17 @@ export function lowerScalarClasses (ts, input, refuse) {
         }
         if (ts.isPropertyAccessExpression(node)) {
             const receiver = node.expression;
+            const owner = staticReceiver(receiver);
+            if (owner) {
+                const field = staticField(node);
+                if (!field || node.questionDotToken) refuse(node, 'Access a declared Arcade static class reference directly.');
+                if (protectedStatic(field.member)) {
+                    const caller = ownerOf(node);
+                    if (!assignable(caller, field.owner)) refuse(node, 'Access an Arcade protected static field from its declaring class or a descendant.');
+                }
+                const value = qualified(field.owner, 'static_' + node.name.text);
+                return [emit(staticRefCondition(node) ? '(' + value + ' != ' + nullSlot + ')' : value)];
+            }
             const anchor = anchorAccess(receiver);
             if (anchor) {
                 let access = node;
@@ -862,7 +933,9 @@ export function lowerScalarClasses (ts, input, refuse) {
         }
         if (node.kind === ts.SyntaxKind.ThisKeyword) {
             const owner = ownerOf(node);
-            if (!owner || !validUse(node, owner)) {
+            let method = node.parent;
+            while (method && !ts.isFunctionLike(method)) method = method.parent;
+            if (!owner || isStatic(method) || !validUse(node, owner)) {
                 refuse(node, 'Use this only to access a member of its Arcade scalar class.');
             }
             return [emit(slot)];
