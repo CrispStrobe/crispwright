@@ -13,6 +13,7 @@ import {usesScratchStage} from './code-example-view.js';
 import {ROBOT_LAB_EVENTS} from '../../lib/robot-lab-events.js';
 import {sameCodeProblemContext} from '../../lib/code-problems.js';
 import {LLVM_PRODUCER, LLVM_FILENAME, llvmProblemValue} from '../../lib/llvm-wasm/llvm-route.js';
+import {linkNrf24CircuitC, nrf24BenchPseudocode, requestNrf24CircuitBuild} from '../../lib/crisplib-radio-avr.js';
 import {compileAvrWithLlvm} from '../../lib/llvm-wasm/llvm-avr.js';
 import {firmwareLineDebugInfo} from '../../lib/code-debug-info.js';
 import {codeIdeSessionFor} from '../../lib/code-ide-session.js';
@@ -2504,6 +2505,48 @@ ${pseudo}`;
         this.setState({busy: false, status: this.L.runCZ80Built(detail.rom.length)});
     },
 
+    async runNrf24Avr () {
+        const {lang} = this.state;
+        const device = this.codeDevice();
+        const source = this.activeCode();
+        if (!this.nrf24AvrRunAvailable() || this.state.busy || this.state.running) return;
+        const circuit = this.activeNrf24AvrCircuit();
+        if (!circuit) {
+            this.setState({status: this.L.runSketchRefused(
+                'Open a wired nRF24 circuit for the selected board first.')});
+            return;
+        }
+        const build = this.beginCodeCBuild(() => this.activeCode());
+        if (!build) return;
+        this._codeBuild.stopOnCodeStop = true;
+        this.setState({busy: true, status: this.L.runSketchBuilding, output: null});
+        let detail;
+        try {
+            let code = source;
+            if (lang === 'pseudocode') {
+                const SB3Creator = (await this.lib()).default;
+                if (!build.current()) { build.finish(); return; }
+                const creator = new SB3Creator();
+                creator.parse(source);
+                if (creator.warnings.length) throw new Error(creator.warnings.join('\n'));
+                code = creator.generateC(creator.project, {device});
+            }
+            detail = await requestNrf24CircuitBuild({source: code, device,
+                compile: (program, target, format, language, options) =>
+                    this.hostedCompileC(program, target, format, language, options, build.signal)});
+            if (build.current()) circuit.check();
+        } catch (error) {
+            if (build.finish()) this.setState({busy: false, output: error.log || null,
+                status: this.L.runSketchRefused(error.message)});
+            return;
+        }
+        if (!build.finish()) return;
+        detail.firmware = {...detail.firmware, wiredBoard: circuit.board,
+            wiredCircuitCurrent: circuit.isCurrent, focusController: false};
+        showCircuitDebugger();
+        this.deliverAssembly(detail, null, '');
+    },
+
     async runSketchOnAvr (mode) {
         // 'llvm' (LLVM-07) builds with the installed CrispLLVM pack; anything else,
         // including a click event, is the hosted sketch build.
@@ -3468,9 +3511,10 @@ ${pseudo}`;
         else signal?.addEventListener('abort', abort, {once: true});
         const timer = setTimeout(() => controller.abort(new Error('The compiler did not respond within 60 seconds.')), 60000);
         try {
+            const linked = language === 'c' ? await linkNrf24CircuitC(code, target, {signal: controller.signal}) : code;
             const res = await fetch(unoBasic ? crispBasicAvrEndpoint : 'https://stc-compiler.vercel.app/compile', {
                 method: 'POST', headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({code, language, target, format, ...extra}), signal: controller.signal
+                body: JSON.stringify({code: linked, language, target, format, ...extra}), signal: controller.signal
             });
             const out = await res.json();
             if (!out.success) {
@@ -7257,6 +7301,8 @@ ${document.code}` : document.code;
                             crispBasicBenchSource(bench, false, repeat, exampleMachine) :
                             emCircuitBenchSource(example.language, bench, false, repeat, exampleMachine);
                         example = {...example, source};
+                    } else if (example.language === 'pseudocode' && bench === 'nrf24') {
+                        example = {...example, source: nrf24BenchPseudocode(exampleMachine)};
                     }
                 }
                 const ownsCircuit = await this.applyMachineCircuit(data, {isCurrent, galleryRequest});
@@ -7315,7 +7361,7 @@ ${document.code}` : document.code;
                 profiles: {[machine || 'scratch-stage']: nextRunProfile}
             } : undefined;
             const document = createCodeDocument({lang: language, code: source, target: machine,
-                runtime: example.crispLibCircuit ? 'crisplib-circuit' : this.codeRuntimeFor(language, machine),
+                runtime: example.crispLibCircuit && language !== 'pseudocode' ? 'crisplib-circuit' : this.codeRuntimeFor(language, machine),
                 generationOptions: options, pascal});
             const retained = retainPascalExampleDrafts(document, this.state.codeDocument);
             const editor = this.withRetainedDrafts(this.codeDocumentState(retained), this.state, language, machine);
@@ -7338,7 +7384,7 @@ ${document.code}` : document.code;
                 langMenuOpen: false, emptyTabOffer: null, conversionReport: null,
                 basicEdition: null, ...resourceState
             })) return;
-            if (language === 'pseudocode' && !(machinePseudocodeProfileFor(machine) && example.circuitId) && /^[ 	]*(?:PIN|PART)\s+/im.test(source) &&
+            if (language === 'pseudocode' && !example.crispLibCircuit && !(machinePseudocodeProfileFor(machine) && example.circuitId) && /^[ 	]*(?:PIN|PART)\s+/im.test(source) &&
                 !await this.compileCodeExample(request, {preserveHistory: true})) return;
             if (!sketchBench && !example.circuitPath && !example.circuitId) {
                 await this.retireStaleTrainers(machine, isCurrent);

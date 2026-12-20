@@ -41,6 +41,7 @@ import {setProjectTitle} from '../../reducers/project-title';
 import {closeAlertWithId, showStandardAlert} from '../../reducers/alerts';
 import {DEVICE_CHIP_LABELS} from '../../lib/device-labels.js';
 import {normalizeDeviceId} from '../../lib/example-bench.js';
+import {isNrf24AvrSource, nrf24AvrDevices} from '../../lib/crisplib-radio-avr.js';
 import brickRobot from './brick-robot.svg';
 import {IMPORT_ACCEPT, isImportableArtefact} from '../../lib/bw-makecode/accept.js';
 import {isSpectrumAssemblyTarget, SPECTRUM_C_PROFILE} from '../../lib/bw-asm/spectrum-assembly.js';
@@ -2210,6 +2211,10 @@ class PseudocodeImporter extends React.Component {
         const {codeDocument} = this.state;
         const board = this.props.vm?.runtime?.circuitBoard;
         const circuitIntent = event.detail.editor === 'circuit';
+        if (circuitIntent && this.nrf24AvrRunAvailable() && this.activeNrf24AvrCircuit()) {
+            event.preventDefault();
+            return this.runNrf24Avr();
+        }
         const circuitSource = codeDocument?.runtime === 'crisplib-circuit' &&
             codeDocument.lang === this.state.lang &&
             (this.state.lang !== 'basic' || this.selectedBasicProfile()?.sourceTarget !== 'cpm8080');
@@ -5357,6 +5362,20 @@ class PseudocodeImporter extends React.Component {
         detail.firmware.sourceBreakpoints = [...(this.state.ideBreakpoints || [])];
         this.deliverAssembly(detail, null, `${built.bytes} bytes ELF · ${built.compiler}`);
     }
+
+    nrf24AvrRunAvailable () {
+        return remoteToolchainsAllowed() && nrf24AvrDevices.includes(this.codeDevice()) &&
+            isNrf24AvrSource(this.activeCode(), this.state.lang);
+    }
+
+    activeNrf24AvrCircuit () {
+        const device = this.codeDevice();
+        if (!nrf24AvrDevices.includes(device)) return null;
+        const circuit = this.captureWiredCodeCircuit(device.replace('-', '_'));
+        return circuit?.board.getParts().some(part => part.kind === 'nrf24l01') ? circuit : null;
+    }
+
+    runNrf24Avr (...args) { return importerAction(this, 'runNrf24Avr', args); }
 
     runSketchOnAvr (...args) { return importerAction(this, 'runSketchOnAvr', args); }
 
@@ -10167,6 +10186,7 @@ class PseudocodeImporter extends React.Component {
         const showDriverOptions = ['python', 'javascript'].includes(this.state.lang) &&
             !(this.state.lang === 'javascript' && this.state.jsExecution === OWNED_CONSOLE_EXECUTION) && Boolean(codeDevice) &&
             /_[a-z]+\.|Driver/.test(this.activeCode());
+        const nrf24Source = isNrf24AvrSource(this.activeCode(), this.state.lang);
         const directC = this.state.lang === 'c' && !this.state.libraryProgram && this.directCExecutionTarget();
         const profileEnvironment = this.codeProfileEnvironment();
         const sdlRoutes = basicRunProfile?.id === CRISPBASIC_SDL_ARCADE_ROUTE.editorProfile ?
@@ -10475,7 +10495,7 @@ class PseudocodeImporter extends React.Component {
                             serves. */}
                         {/* The first AVR action is also the default Examples filter.
                             Preserve Arduino sketches until the user chooses Clang. */}
-                        {hasCProfile('arduino') ? (
+                        {hasCProfile('arduino') && !nrf24Source ? (
                                 <span style={{display: 'inline-flex', alignItems: 'center', gap: 8}}>
                                     {(!compiledBasicTarget(this.state.buffers.c) || crispBasicAvrAvailable(codeDevice)) &&
                                     <button data-code-action="run" onClick={this.runSketchOnAvr} disabled={this.state.busy}
@@ -10486,7 +10506,7 @@ class PseudocodeImporter extends React.Component {
                                     </button>}
                                 </span>
                             ) : null}
-                        {hasCProfile('llvm-avr') ? (
+                        {hasCProfile('llvm-avr') && !nrf24Source ? (
                                 <button data-code-action="run" type="button" onClick={() => this.runSketchOnAvr('llvm')}
                                     disabled={this.state.busy || this.state.running || !this.activeCode().trim()}
                                     data-testid={menu ? 'bw-run-c-llvm-avr-menu' : 'bw-run-c-llvm-avr'}
@@ -11230,6 +11250,13 @@ class PseudocodeImporter extends React.Component {
         const primary = collectCodeToolbarActions(controls);
         const arduboySourceMismatch = this.state.lang === 'c' && this.arduboySourceMismatch(this.activeCode(), codeDevice);
         if (arduboySourceMismatch) primary.run.forEach(option => { option.disabled = true; });
+        if (!machine && this.nrf24AvrRunAvailable()) {
+            primary.run.unshift({
+                id: 'nrf24-avr', testId: 'bw-run-nrf24-avr',
+                label: german ? 'In der Schaltung ausführen' : 'Run in Circuit',
+                action: () => this.runNrf24Avr(), disabled: this.state.busy || this.state.running
+            });
+        }
         const runStage = () => this.runStagePseudocode();
         if (!machine && this.state.lang === 'pseudocode') {
             const nativeProfile = machinePseudocodeProfileFor(codeDevice);
@@ -11256,7 +11283,7 @@ class PseudocodeImporter extends React.Component {
             // simulator only when nothing else was listed left a Pico program
             // with "Deploy to Pico" as its one way to run.
             const simulated = primary.run.some(option =>
-                option.id === nativeProfile?.id || option.id === 'microbit-pseudocode');
+                option.id === nativeProfile?.id || option.id === 'microbit-pseudocode' || option.id === 'nrf24-avr');
             if (this.activeRobotLabCodeExample()) {
                 primary.run.unshift({...stage, id: 'robot-lab-pseudocode',
                     label: german ? 'In Roboter ausführen' : 'Run in Robots'});

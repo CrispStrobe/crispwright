@@ -219,30 +219,43 @@ CRISPLIB_CHECK_API_DOCS=1 node --test \
   scripts/verify-crisplib-circuit.mjs
 ~~~
 
-### Compile radio blocks as AVR C
+### Run the radio example as AVR firmware
 
-For Uno R3 and classic Nano, export the radio blocks as C and link the
-generated file against CrispLib's nRF24 driver. Each declared radio gets
-its own CE and CSN pins. The radios can share SCK, MOSI, and MISO. The
-export uses pipe 0 address E7:E7:E7:E7:E7, channel 76 by default, and
-32-byte static packets. A send accepts a byte from 0 to 255 or a text
-literal up to 32 encoded bytes. The read reporter consumes a packet and
-returns its first byte, or −1 if no packet is queued.
+Open **CrispLib nRF24 packet exchange** in Circuit or Code. Choose Uno
+R3 or classic Nano and select **Pseudocode**. Press Play in Circuit or
+choose **Run in Circuit** in Code. The editor compiles the program with
+the hosted AVR toolchain and the app's bundled CrispLib driver. It runs
+the firmware on the open circuit and shows the serial output in the
+Debugger. The lines are `0`, `255`, `104` (the first byte of
+`hello`), `-1` (the empty receive queue), and `RADIO DONE`.
+The five CrispLib language choices on this card still use their
+Circuit providers.
+
+Each radio has its own CE and CSN pins. The radios share SCK, MOSI, and
+MISO and use pipe 0 address E7:E7:E7:E7:E7. The default channel is 76.
+The example sets both radios to channel 41. The driver sends 32-byte
+static packets, padding short payloads with zero. The packet reporter
+consumes one packet and returns its first byte, or −1 on an empty
+receiver. Opening the receiver's SCK line disables it at startup.
+
+Use **Convert → C** to inspect the generated code. **Run in Circuit**
+also accepts that C in the editor. For a standalone build, link the
+export against the CrispLib SDK and build for an ATmega328P.
 
 ~~~sh
 avr-gcc -mmcu=atmega328p -std=gnu99 -Os -I "$CRISPLIB_SDK_DIR/include" \
   radio.c "$CRISPLIB_SDK_DIR/c/core/nrf24.c" -o radio.elf
 avr-objcopy -O ihex -R .eeprom radio.elf radio.hex
-node scripts/verify-nrf24-c-export.mjs "$CRISPLIB_SDK_DIR"
 ~~~
 
-The replay compiles the vendored export, then boots the resulting HEX in
-each wired bench. It checks sends with and without acknowledgment requested, text, byte
-values 0 and 255, and empty reads. Opening the
-receiver's SCK line disables that receiver during startup. The replay
-uses the standalone AVR toolchain. The editor's hosted C compiler still
-needs to link the radio module. The five Circuit language examples use
-their existing Circuit providers.
+Both replay commands use the bundled SDK, the editor's linker, and
+the gallery's bench reseating. The first uses local AVR GCC. The
+second uses the app's hosted compiler and requires network access.
+
+~~~sh
+node scripts/verify-nrf24-c-export.mjs
+node scripts/verify-nrf24-c-export.mjs --hosted
+~~~
 
 ## Named peripheral APIs
 

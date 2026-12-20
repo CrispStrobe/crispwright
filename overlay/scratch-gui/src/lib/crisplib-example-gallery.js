@@ -112,14 +112,14 @@ export function crispLibExampleGallery (examples, editable) {
 }
 
 export function resolveCrispLibGalleryChoice (example, options = {}) {
-    if (!example.variants?.some(variant => variant.nativeByDevice || variant.circuitExample)) return {example, options};
+    if (!example.variants?.some(variant => variant.nativeByDevice || variant.circuitExample || variant.availableDevices)) return {example, options};
     const device = normalizeDeviceId(options.device || example.authored);
     const variant = options.variant ? example.variants.find(item => item.id === options.variant) : example.variants[0];
     if (!variant) return {error: 'This Circuit example does not have the selected language.'};
     if (!example.targets.includes(device)) return {
         error: example.transformRefused[device] || `This Circuit example has no ${device} route.`
     };
-    if (!variant.availableDevices.includes(device)) return {
+    if (variant.availableDevices && !variant.availableDevices.includes(device)) return {
         error: `This Circuit example has no ${variant.label} route for ${device}.`
     };
     const native = variant.nativeByDevice?.[device];

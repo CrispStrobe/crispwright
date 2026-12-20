@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
+import {nrf24AvrDevices, nrf24BenchPseudocode} from './crisplib-radio-avr.js';
 import {buttonLed, dcMotor, dcMotorPwm} from './code-example-crisplib-gpio.js';
 import {circuitBudgetSource, circuitStopChecks, crispBasicBenchSource, emCircuitBenchSource, peripheralFixtures} from './code-example-crisplib-bench.js';
 import {crispLibCircuitAvailability} from './code-example-crisplib-board.js';
@@ -333,7 +334,7 @@ const circuitExample = (lesson, language, bench = lesson.id, repeat = false, pro
         crispLibCircuitBench: bench,
         crispLibCircuitRepeat: repeat,
         crispLibCircuitCustom: Boolean(program),
-        machines: crispLibCircuitAvailability(bench).targets,
+        machines: language === 'pseudocode' ? nrf24AvrDevices : crispLibCircuitAvailability(bench).targets,
         ...(basic ? {profile: CRISPBASIC_CIRCUIT_PROFILE, connectCircuit: true} : {})
     });
 };
@@ -446,6 +447,8 @@ UNTIL FALSE`), null, 'stage', {
         {profile: CRISPBASIC_CIRCUIT_PROFILE, connectCircuit: true})),
     ...crispLibLessons.flatMap(lesson => circuitLanguages.map(language =>
         circuitExample(lesson, language, lesson.bench || lesson.id, ['keypad-4x4', 'max7219-scroll'].includes(lesson.id)))),
+    circuitExample(crispLibLessons.find(lesson => lesson.id === 'nrf24'), 'pseudocode',
+        'nrf24', false, nrf24BenchPseudocode()),
     ...circuitDiagnostics,
     ...circuit.flatMap(example => [
         entry(example, 'pseudocode', example.pseudocode, 'pico', 'circuit'),
@@ -457,7 +460,7 @@ UNTIL FALSE`), null, 'stage', {
 export default codeExampleStage;
 
 const crispLibCircuitLanguages = {basic: 'CrispBASIC', 'ack-basic': 'ACK EM BASIC', logo: 'CrispLogo',
-    cowgol: 'Cowgol', pascal: 'ACK Pascal'};
+    cowgol: 'Cowgol', pascal: 'ACK Pascal', pseudocode: 'Pseudocode'};
 
 export const crispLibCircuitExamples = () => {
     const examples = new Map();
@@ -476,7 +479,7 @@ export const crispLibCircuitExamples = () => {
             variants: []
         });
         examples.get(id).variants.push({id: variant.id, label: crispLibCircuitLanguages[variant.language],
-            codeExample: variant});
+            codeExample: variant, ...(variant.language === 'pseudocode' && {availableDevices: variant.machines})});
     }
     return [...examples.values()];
 };

@@ -34,6 +34,7 @@
  * @module
  */
 
+import {linkNrf24CircuitC} from '../crisplib-radio-avr.js';
 import {createPybadgeGpio} from './pybadge-gpio.js';
 import {createFirmwareVdu} from './firmware-vdu.js';
 import {CALLIOPE_BASIC_TARGET, readCalliopeOutputs} from './calliope-basic-firmware.js';
@@ -1533,7 +1534,7 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
         if (!checkMediaLaunch()) return null;
         const project = projectForEmit();
         const stc = project.stc;
-        if (!stc || !(stc.pins || []).length) {
+        if (!stc || (!(stc.pins || []).length && !stc.parts?.some(part => part.type === 'nrf24l01'))) {
             throw new Error(
                 'This project declares no pins, so there is no hardware to debug. ' +
                 'Add DEVICE / PIN declarations in the Code tab first.'
@@ -1624,7 +1625,10 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
             // live in a small localStorage LRU keyed by the FULL request (exact
             // match, no hash collisions), so a repeat Run skips the network.
             if (!checkMediaLaunch()) return null;
-            const cacheKey = JSON.stringify([c, compileTarget, compileFormat]);
+            const linked = c.includes('#include <crisp/nrf24.h>') ?
+                await linkNrf24CircuitC(c, compileTarget, {signal: circuitPreparation?.signal}) : c;
+            if (!checkMediaLaunch()) return null;
+            const cacheKey = JSON.stringify([linked, compileTarget, compileFormat]);
             out = compileCacheGet(cacheKey);
             if (out) {
                 setStatus('building', S('compile.cached'));
@@ -1636,7 +1640,7 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
                         signal: circuitPreparation?.signal,
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({
-                            code: c,
+                            code: linked,
                             language: 'c',
                             target: compileTarget,
                             format: compileFormat,

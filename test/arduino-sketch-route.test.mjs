@@ -227,7 +227,7 @@ test('a Mega sketch prints over Serial on the atmega2560 engine', async () => {
 
 test('the C tab ▶ is gated by the route table and uses the one hosted compile', () => {
     const src = readPseudocodeImporterSource();
-    assert.match(src, /hasCProfile\('arduino'\) \? \(/);
+    assert.match(src, /hasCProfile\('arduino'\) && !nrf24Source \? \(/);
     assert.match(src, /data-testid=\{menu \? "bw-run-arduino-sketch-menu" : "bw-run-arduino-sketch"\}/);
     assert.doesNotMatch(src, /bw-arduino-sketch-examples/);
     const handler = src.slice(src.indexOf('async runSketchOnAvr ('));
@@ -241,7 +241,8 @@ test('the C tab ▶ is gated by the route table and uses the one hosted compile'
     assert.doesNotMatch(body, /output: built\.prototypes/);
     assert.match(body, /generatedPrototypes: built\.prototypes\.length/);
     assert.match(src, /async hostedCompileC \(code, target, format, language = 'c', extra = \{\}, signal\)/);
-    assert.match(src, /body: JSON\.stringify\(\{code, language, target, format, \.\.\.extra\}\)/);
+    assert.match(src, /const linked = language === 'c' \? await linkNrf24CircuitC\(code, target,/);
+    assert.match(src, /body: JSON\.stringify\(\{code: linked, language, target, format, \.\.\.extra\}\)/);
     for (const key of ['runSketch', 'runSketchTitle', 'runSketchBuilding', 'runSketchBuilt',
         'runSketchRefused', 'runSketchUnavailable', 'runSketchEmpty', 'runSketchClockMismatch']) {
         assert.equal(src.split(`${key}:`).length - 1, 2, `${key} is not in both locales`);
