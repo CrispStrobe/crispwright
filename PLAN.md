@@ -297,7 +297,7 @@ Rules for this file (read before editing):
 
 - **HIL-RCONTROL — Live simulator JSON-RPC bridge & `sim load` CLI:** Expose a local WebSocket/IPC control API (load firmware, pause/step/reset, read/write pins & part controls, query scope/meter, dump memory) and a CLI command for external IDE upload and automated lab grading.
   *Done when:* an automated Playwright/Node harness drives a live session end-to-end via the RPC API (upload HEX/ELF → toggle input → assert LED/UART/scope reading).
-- **HIL-PTY-GDB — Host PTY UART bridge & local GDB RSP server (desktop/Tauri):** Allow simulated MCU UARTs to bind to a host PTY/TCP port and expose a GDB Remote Serial Protocol stub over the existing debug adapters.
+- **HIL-PTY-GDB — Host PTY UART bridge & local GDB RSP server (desktop/Tauri) *(implemented)*:** Allow simulated MCU UARTs to bind to a host PTY/TCP port and expose a GDB Remote Serial Protocol stub over the existing debug adapters (`overlay/scratch-gui/src/lib/hil-gdb-rsp.js`, `scripts/hil-pty-gdb-server.mjs`, verified by `test/hil-pty-gdb.test.mjs`).
   *Done when:* a host serial test client exchanges bytes with simulated firmware over PTY and GDB attaches, sets a breakpoint, and inspects registers on STM32/RV32/AVR.
 - **MCP-READONLY — Read-only local/CLI MCP server:** Expose a zero-key, read-only MCP subcommand letting external coding assistants query part pinouts/footprints, `LANGUAGE-DEVICE-MATRIX.md`, circuit SPICE/DRC diagnostics, and CLI measurements.
   *Done when:* MCP tool calls return structured part metadata, netlist diagnostics, and measurement JSON with zero external network calls.
