@@ -48,7 +48,7 @@ async function nativeReplay (executable, directory) {
     assert.equal(native[315].sprites.length, 5);
     assert.equal(native[380].sprites.length, 6);
     const restartRequestedMs = native.find(sample => sample.restartRequested)?.ms;
-    assert.equal(restartRequestedMs, 12520);
+    assert.equal(restartRequestedMs, 12460);
     assert.equal(restarted.ms, 0);
     assert.equal(restarted.dialog, 'splash');
     assert.deepEqual(restarted.sprites, []);

@@ -5990,7 +5990,7 @@ struct arcade_fiber {
     uint64_t due, order, timeout;
     unsigned step;
     struct arcade_button_queue queue;
-    bool repeat, after_frame, controller, continue_under_dialog, timer;
+    bool repeat, after_frame, controller, continue_under_dialog, timer, timed_pause;
 };
 static struct arcade_fiber fibers[MAX_FIBERS], frame_script, startup_script;
 static void mark_callback_images(void);
@@ -6077,6 +6077,7 @@ static struct arcade_fiber *reserve_fiber(void) {
 }
 
 static void schedule_fiber(struct arcade_fiber *fiber, uint64_t due, bool after_frame) {
+    fiber->timed_pause = false;
     fiber->due = due;
     fiber->after_frame = after_frame;
     fiber->order = ++fiber_order;
@@ -6546,6 +6547,7 @@ void game_fiber_pause(struct arcade_fiber *fiber, int32_t millis, unsigned step)
     fiber->step = step;
     suspend_tile_handler(fiber, false);
     schedule_fiber(fiber, clock_millis + (millis > 0 ? (uint64_t)millis : 1), false);
+    fiber->timed_pause = true;
 }
 
 void game_fiber_complete(struct arcade_fiber *fiber) {
@@ -6641,7 +6643,18 @@ static void tick_fibers(uint64_t millis, bool after_frame) {
         next->condition = NULL;
         if (next->tile_chain) resume_tile_handler(next);
         else if (next == &frame_script) run_resumed_fiber(next);
-        else run_independent_fiber(next);
+        else {
+            const uint64_t frame_time = clock_millis;
+            // PXT startup pauses can finish between two draws. Use their
+            // scheduled time for promptly serviced continuations so a chain
+            // of subframe pauses does not drift by one rounding step each.
+            if (next == &startup_script && next->timed_pause && millis - next->due < FRAME_PERIOD_MS) {
+                clock_millis = next->due;
+            }
+            next->timed_pause = false;
+            run_independent_fiber(next);
+            clock_millis = frame_time;
+        }
     }
 }
 
