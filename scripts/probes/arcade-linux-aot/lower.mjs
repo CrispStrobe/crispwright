@@ -18,6 +18,18 @@ const maxTileOverlapHandlers = Number(hostHeader.match(/^#define ARCADE_MAX_TILE
 const maxWorldMaps = Number(hostHeader.match(/^#define ARCADE_MAX_WORLD_MAPS (\d+)$/m)[1]);
 const fixedSpriteCapacity = Number(hostHeader.match(/\bARCADE_NAMED_SPRITES = (\d+)/)[1]);
 
+// Exported controller members in the pinned MakeCode Arcade target bundle.
+const SDK_CONTROLLER_MEMBERS = new Set([
+    'A', 'B', 'Button', 'ButtonEventHandlerState', 'ButtonHandler', 'ControlledSprite',
+    'Controller', 'ControllerSceneState', 'CustomGestureHandler', '__update', '_moveSprites',
+    '_player1', '_setUserEventsEnabled', 'acceleration', 'anyButton', 'configureRepeatEventDefaults',
+    'crankPosition', 'down', 'dx', 'dy', 'left', 'lightLevel', 'menu', 'moveSprite',
+    'onCustomGesture', 'onGesture', 'onLightConditionChanged', 'pauseUntilAnyButtonIsPressed',
+    'player1', 'player2', 'player3', 'player4', 'players', 'right', 'sceneState', 'serialize',
+    'setCrankPins', 'setRepeatDefault', 'startLightAnimation', 'startLightPulse', 'temperature',
+    'up', 'vibrate'
+]);
+
 const dialogFontPath = '../../../overlay/scratch-vm/src/extensions/crispstrobe/arcade/speech-fonts.json';
 const dialogFontSHA = '37b0229f75cbbe613390f03a6213790a62a2fe3825e93d675af725b9974575cb';
 const legacyDialogGlyph = code => (code >= 32 && code <= 126) || (code >= 0xa0 && code <= 0x17f);
@@ -3866,11 +3878,20 @@ game_continue_after_tile_move(${resume});`));
                 continue;
             }
             if (!namespaces.has(namespace)) {
-                if (reserved.has(namespace) || globals.has(namespace)) refuse(statement, 'Declare an Arcade namespace with a unique name.');
+                if ((namespace !== 'controller' && reserved.has(namespace)) || globals.has(namespace)) {
+                    refuse(statement, 'Declare an Arcade namespace with a unique name.');
+                }
                 reserved.add(namespace);
                 namespaces.add(namespace);
             }
             for (const member of statement.body.statements) {
+                if (namespace === 'controller') {
+                    if ((!ts.isEnumDeclaration(member) && !ts.isFunctionDeclaration(member)) ||
+                        (member.modifiers?.some(modifier => modifier.kind === ts.SyntaxKind.ExportKeyword) &&
+                            SDK_CONTROLLER_MEMBERS.has(member.name?.text))) {
+                        refuse(member, 'Extend Arcade controller with procedures or enums that do not replace SDK members.');
+                    }
+                }
                 if (ts.isInterfaceDeclaration(member)) continue;
                 if (ts.isFunctionDeclaration(member)) declareProcedure(member, namespace);
                 else if (ts.isEnumDeclaration(member)) declareEnum(member, namespace);
