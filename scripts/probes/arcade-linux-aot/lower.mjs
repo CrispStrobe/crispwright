@@ -904,14 +904,19 @@ game_continue_after_tile_move(${resume});`));
         }
         return rows;
     };
+    let declaredLegacySpriteKinds = false;
     const declareEnum = (statement, namespace = null) => {
         const key = namespace ? namespace + '.' + statement.name.text : statement.name.text;
         const exported = statement.modifiers?.some(modifier => modifier.kind === ts.SyntaxKind.ExportKeyword);
-        if (reserved.has(key) || globals.has(key) || Boolean(exported) !== Boolean(namespace) ||
+        // Older projects declare custom SpriteKind members as a numeric enum.
+        const legacySpriteKinds = key === 'SpriteKind' && !declaredLegacySpriteKinds && !file.statements.some(other =>
+            ts.isModuleDeclaration(other) && other.name.text === key);
+        if ((!legacySpriteKinds && reserved.has(key)) || globals.has(key) || Boolean(exported) !== Boolean(namespace) ||
             statement.modifiers?.some(modifier =>
                 ![ts.SyntaxKind.ConstKeyword, ts.SyntaxKind.ExportKeyword].includes(modifier.kind))) {
             refuse(statement, 'Declare a unique numeric Arcade enum.');
         }
+        declaredLegacySpriteKinds ||= legacySpriteKinds;
         reserved.add(key);
         numericEnums.add(key);
         let nextValue = 0;
@@ -993,7 +998,7 @@ game_continue_after_tile_move(${resume});`));
         if (ts.isCallExpression(node) && name(node.expression) === 'mp.getPlayerProperty') {
             return multiplayerProperty(node, scope);
         }
-        const kind = spriteKinds.get(name(node)) ?? numericEnumMember(node, scope);
+        const kind = numericEnumMember(node, scope) ?? spriteKinds.get(name(node));
         if (kind === undefined) refuse(node, 'Expected a declared Arcade sprite kind or numeric enum member.');
         return kind;
     };
