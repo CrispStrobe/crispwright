@@ -37,9 +37,10 @@ export function lowerScalarClasses (ts, input, refuse) {
         registry.get(checker.getSymbolAtLocation(node.typeName));
     const fieldType = node => node?.getText(input);
     const classArrayType = node => node && ts.isArrayTypeNode(node) && classType(node.elementType);
+    const constructorNumberFields = new Set();
     // Use an empty cell for undefined and a one-element cell after assignment.
     const unsetScalarField = member => member && ts.isPropertyDeclaration(member) &&
-        !member.initializer && ['number', 'boolean'].includes(fieldType(member.type));
+        !member.initializer && !constructorNumberFields.has(member) && ['number', 'boolean'].includes(fieldType(member.type));
     const fieldStorageType = node => classArrayType(node) ? 'number[]' : classType(node) ? 'number' : fieldType(node);
     const supportedScalarType = node => Boolean(classType(node)) || fieldTypes.has(fieldType(node));
     const supportedArrayParameter = node => Boolean(classArrayType(node)) || fieldType(node) === 'number[]';
@@ -541,6 +542,52 @@ export function lowerScalarClasses (ts, input, refuse) {
         }
         return false;
     };
+    function usesThis (node) {
+        return node.kind === ts.SyntaxKind.ThisKeyword || ts.forEachChild(node, usesThis);
+    }
+
+    function constructorParameterInitializers (cls) {
+        const {ctor, fields} = cls;
+        const initializers = new Map();
+        if (cls.root.family.length > 1 || !ctor ||
+                [...fields.values()].some(field => field.initializer && usesThis(field.initializer))) return initializers;
+        // Only a straight-line prefix of writes from constructor parameters
+        // can establish a field before any code can observe the receiver.
+        for (const statement of ctor.body.statements) {
+            const assignment = ts.isExpressionStatement(statement) && statement.expression;
+            if (!assignment || !ts.isBinaryExpression(assignment) ||
+                    assignment.operatorToken.kind !== ts.SyntaxKind.EqualsToken) break;
+            const {left, right} = assignment;
+            if (!ts.isPropertyAccessExpression(left) || left.questionDotToken ||
+                    left.expression.kind !== ts.SyntaxKind.ThisKeyword || !fields.has(left.name.text) ||
+                    !ts.isIdentifier(right)) break;
+            const parameter = checker.getSymbolAtLocation(right)?.valueDeclaration;
+            if (!parameter || !ctor.parameters.includes(parameter)) break;
+            initializers.set(left.name.text, parameter);
+        }
+        return initializers;
+    }
+
+    const constructorInitializersByClass = new Map([...registry.values()].map(cls =>
+        [cls, constructorParameterInitializers(cls)]));
+    function observesMissing (node) {
+        return bareUndefined(node) || ts.forEachChild(node, observesMissing);
+    }
+    // Programs that explicitly use undefined keep the missing-value cells.
+    // Other constructors with guaranteed writes can use the regular number
+    // storage, which participates in fractional value inference.
+    if (!observesMissing(input)) {
+        for (const [cls, initializers] of constructorInitializersByClass) {
+            for (const [key, parameter] of initializers) {
+                const member = cls.fields.get(key);
+                if (unsetScalarField(member) && fieldType(member.type) === 'number' &&
+                        parameter.type?.kind === ts.SyntaxKind.NumberKeyword && !parameter.questionToken) {
+                    constructorNumberFields.add(member);
+                }
+            }
+        }
+    }
+
     const renderClass = cls => {
         const {node, fields, methods, setters, ctor, local} = cls;
         const origin = start(node);
@@ -549,28 +596,7 @@ export function lowerScalarClasses (ts, input, refuse) {
         const name = key => local + key;
         const inherited = cls.root.family.length > 1;
         const fieldEntries = [...fields];
-        function usesThis (node) {
-            return node.kind === ts.SyntaxKind.ThisKeyword || ts.forEachChild(node, usesThis);
-        }
-        // Before all constructor-supplied references are initialized, do not
-        // admit callbacks, arbitrary RHS expressions or reads through this.
-        const referenceInitializers = new Map();
-        if (!inherited && ctor &&
-                fieldEntries.some(([, field]) => ts.isPropertyDeclaration(field) && classType(field.type) && !field.initializer) &&
-                !fieldEntries.some(([, field]) => field.initializer && usesThis(field.initializer))) {
-            for (const statement of ctor.body.statements) {
-                const assignment = ts.isExpressionStatement(statement) && statement.expression;
-                if (!assignment || !ts.isBinaryExpression(assignment) ||
-                        assignment.operatorToken.kind !== ts.SyntaxKind.EqualsToken) break;
-                const {left, right} = assignment;
-                if (!ts.isPropertyAccessExpression(left) || left.questionDotToken ||
-                        left.expression.kind !== ts.SyntaxKind.ThisKeyword || !fields.has(left.name.text) ||
-                        !ts.isIdentifier(right)) break;
-                const parameter = checker.getSymbolAtLocation(right)?.valueDeclaration;
-                if (!parameter || !ctor.parameters.includes(parameter)) break;
-                referenceInitializers.set(left.name.text, parameter);
-            }
-        }
+        const referenceInitializers = constructorInitializersByClass.get(cls);
         const constructorInitializers = new Set();
         for (const [key, member] of fieldEntries) {
             if (classArrayType(member.type) && (!member.initializer || !ts.isArrayLiteralExpression(member.initializer))) {
@@ -612,7 +638,8 @@ export function lowerScalarClasses (ts, input, refuse) {
                 return store(field, emit(nullSlot));
             }
             return store(field, member.initializer ? render(member.initializer) :
-                emit(unsetScalarField(member) || classArrayType(member.type) ? '[]' : 'undefined'));
+                emit(constructorNumberFields.has(member) ? '0' :
+                    unsetScalarField(member) || classArrayType(member.type) ? '[]' : 'undefined'));
         });
         const parameters = params => intersperse(params.map(parameter => parameterProperty(parameter) ?
             renderRange(start(parameter.name), parameter.end, [parameter.name, parameter.type,
