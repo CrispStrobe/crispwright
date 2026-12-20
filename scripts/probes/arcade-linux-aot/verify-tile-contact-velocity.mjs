@@ -33,4 +33,14 @@ scene.onOverlapTile(SpriteKind.Player, gate, (actor, location) => {
 controller.A.onEvent(ControllerButtonEvent.Pressed, () => { runner.vx = 40 })
 `;
 const result = await replay('tile-contact-retunes-motion', source, 21, {3: '+a', 5: '-a', 14: '+right', 19: '-right'});
-await writeFile(join(output, 'receipt.json'), JSON.stringify(result, null, 2) + '\n');
+const withRates = source.replace('let runner =', 'let bumper: Sprite = null\nlet runner =')
+    .replace('    controller.moveSprite(actor, 15, 0)', [
+        '    actor.ay = 37.5',
+        '    bumper = sprites.create(img\`7\`, SpriteKind.Enemy)',
+        '    tiles.placeOnTile(bumper, location)',
+        '    bumper.ax = 60.5',
+        '    bumper.vx = 20',
+        '    bumper.fx = 7.25'
+    ].join('\n'));
+const rates = await replay('tile-contact-retunes-and-spawns', withRates, 25, {3: '+a', 5: '-a'});
+await writeFile(join(output, 'receipt.json'), JSON.stringify({result, rates}, null, 2) + '\n');

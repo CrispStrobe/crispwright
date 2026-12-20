@@ -42,8 +42,8 @@ controller.B.onEvent(ControllerButtonEvent.Pressed, () => {
 const scalarClasses = await replay('scalar-constructor-method-and-alias', source, 13,
     {2: '+a', 3: '-a', 6: '+b', 7: '-b', 10: '+a', 11: '-a'}, [0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12]);
 const invalid = [
-    ['class Clock extends Timer { value: number = 0 }', /without inheritance/],
-    ['class Clock { value: string = "" }', /explicit number, Boolean, Sprite or Image type/],
+    ['class Clock extends Timer { value: number = 0 }', /Extend a declared Arcade scalar class/],
+    ['class Clock { value: Buffer = null }', /explicit number, Boolean, string, Sprite or Image type/],
     ['class Clock { value: number = 0 }\nlet c = new Clock()\nlet n: number = c', /typed reference/],
     ['class Clock { value: number = 0 }\nlet c = new Clock()\nlet id = c + 1', /typed reference/],
     ['class Clock { value: number = 0 }\nlet c: Clock = 3', /declared class/],

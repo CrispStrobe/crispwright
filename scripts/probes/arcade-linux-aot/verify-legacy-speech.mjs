@@ -91,4 +91,14 @@ controller.A.onEvent(ControllerButtonEvent.Pressed, () => {
 })
 `, 30, {6: '+a', 8: '-a'}, [0, 2, 4, 11, 14, 18, 19, 20, 21, 22, 25, 29]);
 
-await writeFile(join(output, 'receipt.json'), JSON.stringify({lifecycle, scrolling, camera, modal}, null, 2) + '\n');
+const fractional = await replay('legacy-speech-fractional-duration', `
+scene.setBackgroundColor(8)
+const left = sprites.create(img\`55\`)
+const right = sprites.create(img\`77\`)
+left.setPosition(42, 70)
+right.setPosition(117, 70)
+left.say("Short", 39.5)
+right.say("Longer", 40.5)
+`, 9);
+
+await writeFile(join(output, 'receipt.json'), JSON.stringify({lifecycle, scrolling, camera, modal, fractional}, null, 2) + '\n');

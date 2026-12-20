@@ -109,7 +109,7 @@ struct arcade_legacy_speech {
     int font_width, font_height, foreground, background, owner_ink_top, max_offset;
     double offset, speed, hold;
     bool timed;
-    int64_t end;
+    double end;
 };
 
 struct arcade_text_sprite {
@@ -175,7 +175,7 @@ static size_t global_sprite_binding_count;
 static bool sprite_is_retained(unsigned slot, bool closing_dialog);
 static bool callback_keeps_sprite(struct arcade_sprite_ref ref);
 static bool list_keeps_sprite(struct arcade_sprite_ref ref);
-enum { MAX_OVERLAP_HANDLERS = 16, MAX_PHYSICS_STEPS = MAX_TIME_STEP * MAX_SPEED / 2000 };
+enum { MAX_OVERLAP_HANDLERS = 32, MAX_PHYSICS_STEPS = MAX_TIME_STEP * MAX_SPEED / 2000 };
 enum { MAX_OVERLAP_EVENTS = MAX_OVERLAP_HANDLERS * MAX_SPRITES * (MAX_SPRITES - 1) / 2 };
 static struct overlap_handler {
     void (*callback)(unsigned, unsigned);
@@ -185,7 +185,7 @@ static struct overlap_event {
     uint64_t first_generation, second_generation;
     uint8_t handler, first, second;
 } *overlap_queue;
-static uint16_t observed_overlaps[MAX_SPRITES][MAX_SPRITES];
+static uint32_t observed_overlaps[MAX_SPRITES][MAX_SPRITES];
 static unsigned overlap_count, overlap_queue_count, overlap_queue_capacity;
 static unsigned waiting_overlap_scripts;
 static bool overlap_script_busy(unsigned first, unsigned second);
@@ -1673,7 +1673,7 @@ static void observe_overlaps(void) {
                     const int32_t left = sprites[first].kind, right = sprites[second].kind;
                     const bool ordered = handler->first_kind == left && handler->second_kind == right;
                     const bool reversed = handler->first_kind == right && handler->second_kind == left;
-                    const uint16_t bit = (uint16_t)(1u << h);
+                    const uint32_t bit = UINT32_C(1) << h;
                     if ((!ordered && !reversed) || (observed_overlaps[first][second] & bit)) continue;
                     observed_overlaps[first][second] |= bit;
                     observed_overlaps[second][first] |= bit;
@@ -1918,6 +1918,16 @@ struct arcade_tile_location game_next_selected_tile(struct arcade_tile_selection
         }
     }
     return (struct arcade_tile_location){0};
+}
+
+struct arcade_tile_location game_selected_tile_at(const struct arcade_image *image, unsigned index) {
+    struct arcade_tile_selection selection;
+    game_select_tiles(&selection, image);
+    for (;;) {
+        const struct arcade_tile_location location = game_next_selected_tile(&selection);
+        if (!location.valid || index == 0) return location;
+        index--;
+    }
 }
 
 struct arcade_legacy_tile game_next_selected_legacy_tile(struct arcade_tile_selection *selection) {
@@ -2372,19 +2382,19 @@ static int32_t *motion_rate(unsigned slot, bool horizontal, bool friction) {
     return horizontal ? &sprite->ax_fp : &sprite->ay_fp;
 }
 
-void game_set_motion_rate(unsigned slot, bool horizontal, bool friction, int32_t rate) {
+void game_set_motion_rate(unsigned slot, bool horizontal, bool friction, double rate) {
     // PXT multiplies Fx8 rates by the capped 100 ms frame time with Math.imul.
     enum { RATE_LIMIT = INT32_MAX / SUBPIXELS / MAX_TIME_STEP };
     if (friction && rate < 0) rate = 0;
-    if (rate < -RATE_LIMIT || rate > RATE_LIMIT) {
+    if (!isfinite(rate) || rate < -RATE_LIMIT || rate > RATE_LIMIT) {
         SDL_SetError("Arcade acceleration or friction is outside the guarded fixed-point range");
         fail("Set Arcade sprite motion rate");
     }
-    *motion_rate(slot, horizontal, friction) = SUBPIXELS * rate;
+    *motion_rate(slot, horizontal, friction) = (int32_t)(SUBPIXELS * rate);
 }
 
-int32_t game_sprite_motion_rate(unsigned slot, bool horizontal, bool friction) {
-    return *motion_rate(slot, horizontal, friction) / SUBPIXELS;
+double game_sprite_motion_rate(unsigned slot, bool horizontal, bool friction) {
+    return *motion_rate(slot, horizontal, friction) / (double)SUBPIXELS;
 }
 
 static int32_t velocity_fixed(unsigned slot, bool horizontal) {
@@ -5118,7 +5128,7 @@ static void position_legacy_speech(struct arcade_sprite *owner, struct arcade_le
     game_flag(speech->bubble.slot, ARCADE_RELATIVE_TO_CAMERA, relative);
 }
 
-void game_sprite_say_legacy(unsigned slot, const char16_t *value, int32_t duration, int32_t foreground, int32_t background) {
+void game_sprite_say_legacy(unsigned slot, const char16_t *value, double duration, int32_t foreground, int32_t background) {
     if (slot >= MAX_SPRITES || !sprites[slot].alive) return;
     struct arcade_sprite *owner = &sprites[slot];
     if (foreground < 0 || foreground > 15 || background < 0 || background > 15) {
@@ -5139,7 +5149,11 @@ void game_sprite_say_legacy(unsigned slot, const char16_t *value, int32_t durati
         SDL_SetError("Arcade sprite speech is longer than its text limit");
         fail("Set Arcade legacy sprite speech");
     }
-    if (duration >= 0) owner->speech_deadline = clock_millis + (uint64_t)duration + 1;
+    if (!isfinite(duration) || duration < INT32_MIN || duration > INT32_MAX) {
+        SDL_SetError("Arcade legacy speech duration is outside the supported range");
+        fail("Set Arcade legacy sprite speech");
+    }
+    if (duration >= 0) owner->speech_deadline = clock_millis + (uint64_t)ceil(duration) + 1;
 
     const struct dialog_font font = dialog_font_for(value);
     const int width = (int)smaller64((int64_t)length * font.width, 100) + 4;
@@ -5155,7 +5169,7 @@ void game_sprite_say_legacy(unsigned slot, const char16_t *value, int32_t durati
         .length = length, .font_width = font.width, .font_height = font.height,
         .foreground = foreground, .background = background, .owner_ink_top = owner->ink_top,
         .max_offset = width == (int)length * font.width + 4 ? -1 : (int)length * font.width - 100,
-        .speed = 45, .hold = 1.5, .timed = timed, .end = (int64_t)clock_millis + duration
+        .speed = 45, .hold = 1.5, .timed = timed, .end = (double)clock_millis + duration
     };
     if (timed && speech->max_offset > 0) {
         speech->speed = fmax(45, (speech->max_offset + 200) / (duration / 1000.0));
@@ -5204,7 +5218,7 @@ static void update_legacy_speech(unsigned depth, const struct arcade_camera *vie
             continue;
         }
         const bool draw_expired = legacy_speech_draw_expired(owner);
-        if (draw_expired || (speech->timed && (int64_t)clock_millis >= speech->end)) {
+        if (draw_expired || (speech->timed && (double)clock_millis >= speech->end)) {
             clear_legacy_speech(owner);
             if (draw_expired) owner->speech_deadline = 0;
             continue;
@@ -5393,7 +5407,7 @@ static void draw_dialog_overlay(SDL_Renderer *renderer, struct arcade_dialog *ov
             const int tile_x = col < unit ? 0 : col >= (columns - 1) * unit ? 2 : 1;
             const int art_x = tile_x * unit + col % unit;
             pixels[(row + area.top) * bounds.w + col + area.left] =
-                overlay->frame->pixels[art_y * overlay->frame->width + art_x];
+                (unsigned char)arcade_image_pixel(overlay->frame, art_x, art_y);
         }
     }
     if (overlay->splash) {
@@ -6733,7 +6747,8 @@ static const struct controller_button {
     [ARCADE_BUTTON_A] = {"a", SDLK_SPACE, SDL_CONTROLLER_BUTTON_A, arcade_a, arcade_a_released},
     [ARCADE_BUTTON_UP] = {"up", SDLK_UP, SDL_CONTROLLER_BUTTON_DPAD_UP, arcade_up, arcade_up_released},
     [ARCADE_BUTTON_DOWN] = {"down", SDLK_DOWN, SDL_CONTROLLER_BUTTON_DPAD_DOWN, arcade_down, arcade_down_released},
-    [ARCADE_BUTTON_B] = {"b", SDLK_x, SDL_CONTROLLER_BUTTON_B, arcade_b, arcade_b_released}
+    [ARCADE_BUTTON_B] = {"b", SDLK_x, SDL_CONTROLLER_BUTTON_B, arcade_b, arcade_b_released},
+    [ARCADE_BUTTON_MENU] = {"menu", SDLK_BACKQUOTE, SDL_CONTROLLER_BUTTON_START, NULL, NULL}
 };
 static unsigned keyboard_buttons;
 static struct button_repeat {
@@ -6754,7 +6769,7 @@ static void dispatch_button_repeats(uint64_t delta) {
     enum { REPEAT_DELAY_MS = 500, REPEAT_INTERVAL_MS = 30 };
     static const enum arcade_button order[] = {
         ARCADE_BUTTON_LEFT, ARCADE_BUTTON_UP, ARCADE_BUTTON_RIGHT,
-        ARCADE_BUTTON_DOWN, ARCADE_BUTTON_A, ARCADE_BUTTON_B
+        ARCADE_BUTTON_DOWN, ARCADE_BUTTON_A, ARCADE_BUTTON_B, ARCADE_BUTTON_MENU
     };
     void (*wildcard)(void) = arcade_player_inputs[0].any_repeated;
     void (*callbacks[ARCADE_PLAYERS * ARCADE_BUTTON_COUNT])(void);
@@ -6901,7 +6916,7 @@ static void dispatch_input_changes(unsigned index, unsigned before) {
         // The Arcade event bus delivers the wildcard before the named button.
         if (down) arcade_any_button();
         else arcade_any_button_released();
-        void (*callback)(void) = index == 0 ?
+        void (*callback)(void) = index == 0 && button != ARCADE_BUTTON_MENU ?
             (down ? buttons[button].pressed : buttons[button].released) :
             (down ? arcade_player_inputs[index].pressed[button] : arcade_player_inputs[index].released[button]);
         if (callback) callback();
@@ -6909,6 +6924,8 @@ static void dispatch_input_changes(unsigned index, unsigned before) {
 }
 
 static void set_button(unsigned index, unsigned *mask, unsigned button, bool down) {
+    // The pinned controller namespace exposes Menu on the primary controller.
+    if (button == ARCADE_BUTTON_MENU && index != 0) return;
     const unsigned before = input_mask(index);
     const unsigned bit = 1u << button;
     if (down) *mask |= bit;

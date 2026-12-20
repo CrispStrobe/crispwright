@@ -112,8 +112,8 @@ mp.onControllerEvent(ControllerEvent.Disconnected, function (player) {
     assert.throws(() => lowerArcadeProbe(source.replace('mp.PlayerNumber.Two', '5')), /Integer must be between 1 and 4/);
     assert.throws(() => lowerArcadeProbe(source.replace('ControllerButtonEvent.Pressed', 'ControllerButtonEvent.Repeated')),
         /Use a Pressed or Released multiplayer button event/);
-    assert.throws(() => lowerArcadeProbe(source + '\ncontroller.A.onEvent(ControllerButtonEvent.Pressed, () => {})'),
-        /Add one synchronous Pressed callback/);
+    assert.match(lowerArcadeProbe(source + '\ncontroller.A.onEvent(ControllerButtonEvent.Pressed, () => { info.setScore(79) })'),
+        /void arcade_a\(void\) \{[^}]*game_info_set\(ARCADE_INFO_SCORE, 79, false\)/);
 });
 
 test('Arcade text lowers only with the pinned extension and preserves text operations', () => {
@@ -175,7 +175,6 @@ test('integer and Boolean state, scoped values and typed procedures lower with a
 });
 
 for (const [label, before, after, diagnostic] of [
-    ['fractional literal', 'const step = 8', 'const step = 1.5', /signed 32-bit integer literal/],
     ['out-of-range literal', 'const step = 8', 'const step = 2147483648', /signed 32-bit integer literal/],
     ['number used as Boolean', 'if (alongY) {', 'if (distance) {', /Expected an Arcade boolean value/],
     ['wrong argument type', 'moveBy(1, false)', 'moveBy(1, 0)', /Expected an Arcade boolean value/],
@@ -456,13 +455,40 @@ scene.setBackgroundColor(walking.getInterval() - 34 + walking.getAction())
 `;
     const c = lowerArcadeProbe(source, 'legacy.ts');
     assert.match(c, /game_set_sprite_action\(game_capture_sprite\(0\), 0/);
-    assert.match(c, /game_create_action_animation\(0, 0, 25\)[\s\S]*game_add_action_frame\(0, &arcade_tile_\d+/);
-    assert.match(c, /game_attach_action_animation\(game_capture_sprite\(0\), 0/);
-    assert.match(c, /game_set_action_interval\(0, 40/);
-    assert.match(c, /game_action_animation_frame\(0, __FILE__, __LINE__\)/);
-    assert.match(c, /game_action_animation_value\(0, true,[\s\S]*game_action_animation_value\(0, false/);
+    const animation = 'arcade_action_animation_0';
+    assert.match(c, /arcade_action_animation_0 = game_create_action_animation\(0, 25, __FILE__, __LINE__\)/);
+    assert.ok(c.includes('game_add_action_frame(' + animation + ', &arcade_tile_'));
+    assert.ok(c.includes('game_attach_action_animation(game_capture_sprite(0), ' + animation));
+    assert.ok(c.includes('game_set_action_interval(' + animation + ', 40'));
+    assert.ok(c.includes('game_action_animation_frame(' + animation + ', __FILE__, __LINE__)'));
+    assert.ok(c.includes('game_action_animation_value(' + animation + ', true,'));
+    assert.ok(c.includes('game_action_animation_value(' + animation + ', false,'));
     assert.throws(() => lowerArcadeProbe(source.replace('actor, walking)', 'actor, 9)')), /Attach a named Arcade action animation/);
     assert.throws(() => lowerArcadeProbe(source.replace('Walking, 25)', 'Walking, true)')), /Expected an Arcade number value/);
+});
+
+test('Arcade action animation bindings accept delayed creation, aliases, and null checks', () => {
+    const source = `
+let animationState: animation.Animation = null
+let alias: animation.Animation = null
+function initialize() {
+    animationState = animation.createAnimation(1, 25)
+    alias = animationState
+}
+if (animationState == null) initialize()
+if (alias == animationState && alias != null) scene.setBackgroundColor(5)
+animationState = null
+scene.setBackgroundColor(alias.getAction())
+`;
+    const c = lowerArcadeProbe(source, 'animation-binding.ts');
+    assert.match(c, /static unsigned arcade_action_animation_0 = ARCADE_LEGACY_ANIMATION_LIMIT;/);
+    assert.match(c, /arcade_action_animation_0 = game_create_action_animation\(1, 25, __FILE__, __LINE__\)/);
+    assert.match(c, /arcade_action_animation_1 = arcade_action_animation_0;/);
+    assert.match(c, /arcade_action_animation_0 == ARCADE_LEGACY_ANIMATION_LIMIT/);
+    assert.match(c, /arcade_action_animation_1 == arcade_action_animation_0/);
+    assert.match(c, /arcade_action_animation_0 = ARCADE_LEGACY_ANIMATION_LIMIT;[\s\S]*game_action_animation_value\(arcade_action_animation_1/);
+    assert.throws(() => lowerArcadeProbe(source.replace('alias = animationState', 'alias = 2')),
+        /Assign null, createAnimation, or a named Arcade action animation/);
 });
 
 test('Arcade namespace handlers pass through typed parameters and select fallbacks before arguments', () => {
@@ -811,7 +837,7 @@ test('Arcade overlap pauses keep both callback sprites across the timer', () => 
 
 for (const [label, before, after, diagnostic] of [
     ['an undeclared custom kind', 'SpriteKind.Enemy, SpriteKind.Player', 'SpriteKind.Custom, SpriteKind.Player', /declared Arcade sprite kind/],
-    ['too many registrations', 'let hits = 0', 'sprites.onOverlap(SpriteKind.Enemy, SpriteKind.Player, (one, two) => {})\n'.repeat(16) + 'let hits = 0', /up to 16 sprite overlap registrations/],
+    ['too many registrations', 'let hits = 0', 'sprites.onOverlap(SpriteKind.Enemy, SpriteKind.Player, (one, two) => {})\n'.repeat(32) + 'let hits = 0', /up to 32 sprite overlap registrations/],
     ['a missing parameter', 'target: Sprite, player: Sprite', 'target: Sprite', /two named sprite parameters/],
     ['duplicate parameter names', 'target: Sprite, player: Sprite', 'target: Sprite, target: Sprite', /unique sprite name/],
     ['a parameter named after a builtin', 'target: Sprite, player: Sprite', 'sprites: Sprite, player: Sprite', /unique sprite name/],
@@ -938,8 +964,8 @@ test('Arcade tile placement refuses a number used as a tile location', () => {
 
 test('the Arcade probe bounds literal tilemap storage', () => {
     const set = `\ntiles.setCurrentTilemap(${oneTile})\n`;
-    assert.doesNotThrow(() => lowerArcadeProbe(source + set.repeat(8)));
-    assert.throws(() => lowerArcadeProbe(source + set.repeat(9)), /up to eight tilemap instances/);
+    assert.doesNotThrow(() => lowerArcadeProbe(source + set.repeat(32)));
+    assert.throws(() => lowerArcadeProbe(source + set.repeat(33)), /up to 32 tilemap instances/);
 });
 
 const wallSource = await readFile(new URL('../scripts/probes/arcade-linux-aot/wall-game.ts', import.meta.url), 'utf8');
@@ -972,9 +998,9 @@ test('controller events retain their edge and held-state queries in generated C'
     assert.match(result, /void arcade_up_released\(void\)[\s\S]*?game_move/);
     assert.match(result, /game_button_pressed\(ARCADE_BUTTON_UP\)/);
     assert.match(result, /game_button_pressed\(ARCADE_BUTTON_B\)/);
-    assert.throws(() => lowerArcadeProbe(controllerSource +
-        '\ncontroller.B.onEvent(ControllerButtonEvent.Released, function () {})', 'controller-game.ts'),
-    /controller-game\.ts:\d+:1 Add one synchronous Released callback/);
+    assert.match(lowerArcadeProbe(controllerSource +
+        '\ncontroller.B.onEvent(ControllerButtonEvent.Released, function () { info.setScore(80) })', 'controller-game.ts'),
+    /void arcade_b_released\(void\) \{[^}]*game_info_set\(ARCADE_INFO_SCORE, 80, false\)/);
     assert.throws(() => lowerArcadeProbe(controllerSource.replace('controller.up.isPressed()', 'controller.up.isPressed(1)'),
         'controller-game.ts'), /controller-game\.ts:\d+:\d+ Expected an Arcade call with 0 argument/);
 });
@@ -1217,7 +1243,7 @@ actor.sayText(null)
         /follow-speech\.ts:\d+:\d+ Expected an Arcade boolean value/);
 });
 
-test('Arcade acceleration and friction lower integer reads, writes and guards', async () => {
+test('Arcade acceleration and friction lower guarded fixed-point reads and writes', async () => {
     const source = await readFile(new URL('../scripts/probes/arcade-linux-aot/acceleration-game.ts', import.meta.url), 'utf8');
     const result = lowerArcadeProbe(source, 'acceleration-game.ts');
     assert.match(result, /game_set_motion_rate\(0, true, false, 73\)/);
@@ -1225,9 +1251,9 @@ test('Arcade acceleration and friction lower integer reads, writes and guards', 
     assert.match(result, /game_set_motion_rate\(1, false, true, 25000\)/);
     assert.match(result, /game_sprite_motion_rate\(0, false, true\)/);
     assert.throws(() => lowerArcadeProbe(source.replace('falling.ax = 73', 'falling.ax += 73'), 'acceleration-game.ts'),
-        /acceleration-game\.ts:\d+:\d+ Assign an integer Arcade sprite acceleration or friction with =/);
-    assert.throws(() => lowerArcadeProbe(source.replace('falling.ax = 73', 'falling.ax = 0.1'), 'acceleration-game.ts'),
-        /acceleration-game\.ts:\d+:\d+/);
+        /acceleration-game\.ts:\d+:\d+ Assign Arcade sprite acceleration or friction with =/);
+    assert.match(lowerArcadeProbe(source.replace('falling.ax = 73', 'falling.ax = 0.1'), 'acceleration-game.ts'),
+        /game_set_motion_rate\(0, true, false, 0\.1\)/);
 });
 
 test('Arcade deferred overlap can change both moving sprites after contact', async () => {
@@ -1936,7 +1962,7 @@ test('Arcade countdown callbacks stop lowering after an unconditional game over'
 for (const [source, expected] of [
     ['game.splash("🌕")', /characters from the pinned Arcade fonts/],
     ['game.showLongText("Text", 2)', /DialogLayout member/],
-    ['game.setDialogFrame(img`12`)', /square dialog frame/],
+    ['game.setDialogFrame(img`12`)', /dialog frame at least three pixels wide/],
     ['game.onUpdate(() => { game.showLongText("Wait", 2) })', /DialogLayout member/],
     ['controller.A.onEvent(ControllerButtonEvent.Pressed, () => { let x = 1; game.splash("Wait") })', /locals after a blocking dialog/],
     ['game.over(false, effects.trail)', /admitted MakeCode ending screen effect/]
@@ -2232,7 +2258,8 @@ test('Arcade lowers spatial expressions while retaining checked integer bindings
     assert.match(c, /game_number_round\(.*game_sprite_coordinate\(0, ARCADE_COORD_X\)/);
     assert.match(c, /game_to_int32\(-\(3\.75\)\)/);
     assert.match(c, /game_is_hitting_tile\(0, ARCADE_EDGE_BOTTOM\)/);
-    assert.throws(() => lowerArcadeProbe('const number = 1.25', 'gameplay.ts'), /signed 32-bit integer literal/);
+    const fractional = lowerArcadeProbe('const number = 1.25\nscene.setBackgroundColor(number | 0)', 'gameplay.ts');
+    assert.match(fractional, /static double value_0;/);
 });
 
 test('Arcade binds numbered controller reads, movement, and events to the same player', () => {
@@ -2255,9 +2282,9 @@ test('Arcade binds numbered controller reads, movement, and events to the same p
     assert.match(c, /game_player_button_pressed\(4, ARCADE_BUTTON_A\)/);
     assert.match(c, /game_control_player_sprite\(2, 0, 100, 100\)/);
     assert.match(c, /\[3\] = \{\.pressed = \{\[ARCADE_BUTTON_A\] = arcade_player4_a\}, \.disconnected = arcade_player4_disconnected\}/);
-    assert.throws(() => lowerArcadeProbe(source +
-        'controller.player4.A.onEvent(ControllerButtonEvent.Pressed, () => {})'),
-    /Add one synchronous Pressed callback/);
+    assert.match(lowerArcadeProbe(source +
+        'controller.player4.A.onEvent(ControllerButtonEvent.Pressed, () => { info.setScore(81) })'),
+    /void arcade_player4_a\(void\) \{[^}]*game_info_set\(ARCADE_INFO_SCORE, 81, false\)/);
 });
 
 test('Arcade queues controller events for handlers that suspend on music or dialogs', () => {
@@ -3252,6 +3279,24 @@ load()
 `), /Arcade value “later” is outside this scope/);
 });
 
+test('Arcade widens a numeric list and its aliases when an element needs real storage', () => {
+    const source = `const integers: number[] = [1, 2]
+const positions: number[] = [3]
+const alias = positions
+const actor = sprites.create(img\`77\`)
+actor.x = 2.5
+alias.push(actor.x)
+positions[0] = 0.25
+alias.removeAt(0)
+if (alias[0] === 2.5) scene.setBackgroundColor(integers.indexOf(2) + 1)`;
+    const c = lowerArcadeProbe(source);
+    assert.match(c, /game_create_list\(ARCADE_LIST_NUMBER, 2, \(int32_t\[\]\)/);
+    assert.match(c, /game_create_list\(ARCADE_LIST_REAL, 1, \(double\[\]\)/);
+    assert.match(c, /game_list_push\(value_\d+, \(struct arcade_list_item\)\{\.real = /);
+    assert.match(c, /game_list_remove_at\(value_\d+, 0,/);
+    assert.match(c, /game_list_get\([^;]+\.real/);
+});
+
 test('Arcade numeric list search checks receiver type and arity before emitting C', () => {
     const numeric = `function find(numbers: number[]): number {
         return numbers.indexOf(7, -2)
@@ -3282,4 +3327,17 @@ game.onPaint(() => { if (browserEvents.Q.isPressed()) screen.fillRect(0, 0, 5, 5
         /Enable the bundled browser-events dependency/);
     assert.throws(() => lowerArcadeProbe(source.replace('KeyEvent.Pressed', 'KeyEvent.Unknown'), 'keyboard.ts', files),
         /Use Pressed, Released or Repeat/);
+});
+
+test('Arcade controller Menu compiles as a primary SDL button', () => {
+    const source = `controller.menu.onEvent(ControllerButtonEvent.Pressed, () => {
+    if (controller.menu.isPressed()) info.setScore(7)
+})
+controller.menu.onEvent(ControllerButtonEvent.Released, () => { info.setScore(8) })
+controller.menu.onEvent(ControllerButtonEvent.Repeated, () => { info.setScore(9) })`;
+    const c = lowerArcadeProbe(source, 'menu.ts');
+    assert.match(c, /game_button_pressed\(ARCADE_BUTTON_MENU\)/);
+    assert.match(c, /\.pressed = \{\[ARCADE_BUTTON_MENU\] = arcade_menu\}/);
+    assert.match(c, /\.released = \{\[ARCADE_BUTTON_MENU\] = arcade_menu_released\}/);
+    assert.match(c, /\.repeated = \{\[ARCADE_BUTTON_MENU\] = arcade_menu_repeated\}/);
 });

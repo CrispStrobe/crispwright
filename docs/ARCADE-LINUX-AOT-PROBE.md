@@ -2281,25 +2281,128 @@ Circle library reaches a nested `Circle[]` field after compiling its
 string fields and setters. These are first compiler diagnostics for the
 original inputs.
 
+### Linux Arcade project packages, controller replacement, and inheritance
+
+The native smoke audit verified all 1,199 archived inputs. It passed
+419 projects. Every one of the 417 previous passes retained all sampled
+frame hashes. The unchanged Mag Beta and Moving Ducks 1 Player Complete
+archives also compiled offline in pinned MakeCode. Four focused replays
+matched 74 frames against the reference. The integrated test gates passed
+278 targeted tests and six Linux package tests.
+
+- The standalone Linux package builder accepts an authored TypeScript
+  `pxt.json` project, including its declared production sources and native
+  generated resource data. The verified archive stores original UTF-8
+  source in `source/project.json`, with stable paths in generated C.
+  Packaged applications run with the system SDL2 runtime.
+- Direct controller handlers and multiplayer callbacks can replace earlier
+  registrations. A second multiplayer registration updates its original
+  wrapper while preserving a direct handler that subsequently took over
+  that player's button. Startup delays preserve each binding's installation
+  point. The unchanged Mag Beta archive now compiles in pinned MakeCode
+  and passes native smoke.
+- Nullable legacy action-animation bindings accept later construction in
+  source order. The exact Moving Ducks 1 Player Complete archive passes
+  native smoke and pinned MakeCode compilation. Hero Run reaches the
+  remaining decimal gravity expression.
+- Authored scalar classes can extend a named class in the same namespace
+  and inherit its fields, accessors and methods. Explicit and implicit
+  constructor forwarding preserve base instance state. Base aliases and
+  `super` method calls use the same live object. Cursor Menu still
+  requires inheritance from the SDK Sprite type.
+- Image pixel reads and writes convert real coordinates to signed 32-bit
+  values at the runtime boundary. Positive and negative fractions follow
+  the pinned simulator's truncation and clipping. The unchanged 2D array
+  of life project reaches real-coordinate storage in its number list.
+
+### Linux Arcade Python packages, Menu input, and expanded gameplay
+
+The native smoke audit verified the hashes of all 1,199 archived inputs.
+It passed 427 projects, including eight new passes. All 419 previous
+passes retained every sampled frame hash. Five new passes use fractional
+values in pizza cost examples, two use Menu input, and one uses expanded
+overlap registration. Pinned MakeCode compiled all eight original inputs
+offline. The focused and regression replays matched 154 RGB samples,
+and the integrated gates passed 278 targeted tests and eight package tests.
+
+- The standalone Linux packager accepts an active Python project through
+  `pxt.json`. The archive keeps the original Python and companion text,
+  the authoritative pinned MakeCode translation in `generated/main.ts`,
+  and the generator identities. The relocated Linux executable runs the
+  translated Python. Independent builds produced identical archives.
+  Verification rejects an altered translation, and malformed Python
+  fails before publication. The command accepts either language through
+  `node scripts/probes/arcade-linux-aot/package.mjs path/to/pxt.json output.tar.gz`.
+- Authored `controller.menu` callbacks receive SDL Backtick and primary
+  gamepad Start input, including press, release, repeat and held state.
+  The headless replay compares 47 RGB samples with pinned MakeCode.
+- The overlap dispatcher tracks up to 32 ordered registrations. A
+  pinned MakeCode replay uses the low and high halves of the overlap
+  mask on the same pair of sprites and compares 15 RGB samples across
+  contact, sustained overlap and separation.
+- Explicit and inferred numeric bindings can retain fractional values
+  from their initializer or assignment. Sprite acceleration and
+  friction preserve the pinned MakeCode Fx8 conversion at their motion
+  boundary. Literal indexing into `tiles.getTilesByType` follows packed
+  snapshot order and keeps the originating map with the selected location.
+  Legacy speech preserves fractional durations through scrolling and expiry.
+  The replay covers two bubbles whose durations straddle the same frame
+  boundary.
+- Managed classes support initialized Buffer fields, Buffer getter
+  results and method parameters, and public constructor parameter
+  properties. TypeScript `implements` annotations compile as metadata.
+  The headless replay compares 12 RGB frames using aliased Buffer
+  writes and constructor field initialization. Duckie still reaches
+  `LightSource.anchor`, which can hold a live Sprite or a point object.
+
+### Linux Arcade scheduler, collections, and verified resource packages
+
+The native smoke audit verified all 1,199 archived inputs. It passed
+440 projects, including 13 new passes. Every one of the 427 previous
+passes retained its sampled frame hashes. All 13 original inputs compiled
+offline in pinned MakeCode. Ten are Hero Run variants. The other three
+are 2D array of life, Su Oyunu, and Meowbit Cat Game.
+
+The focused and regression replays matched 131 RGB samples. The complete
+integrated gates passed 279 targeted tests and nine package tests.
+
+- Fractional `pause()` durations resume on the first eligible whole
+  millisecond while preserving the bounded scheduler. The replay covers
+  startup, a button callback, and repeated sprite overlap.
+- Core tilemap projects use the shared 32-instance limit. Synchronous tile
+  overlaps can set sprite acceleration and friction, including on a sprite
+  created during the callback. These changes are qualified across map
+  switches and the first motion frames after contact.
+- Custom dialog frames use MakeCode's floor-of-width-divided-by-three
+  sampling. Remainder pixels are cropped, and missing rows read as
+  transparent. The fixtures cover a 16-by-16 frame and a short rectangle.
+- Real-backed typed number lists preserve fractional coordinates through
+  aliases, indexing, resets and mutation. Integer-only lists retain packed
+  integer storage. The original 2D array of life project passes native
+  smoke and compiles in pinned MakeCode.
+- Nominal class reference fields retain alias and subclass identity and
+  accept nullable links. Constructor properties, getters and setters can
+  carry these links. Duckie's structural reference and Circle's typed
+  class arrays still need their own representations.
+- Standalone Linux Arcade packages retain the original MakeCode resource
+  companions and verify their regeneration with pinned compiler inputs.
+  The relocated app executes generated tilemap code, and the package
+  verifier checks its source, regeneration and output bindings.
+
 ### Next Linux Arcade capabilities
 
-- **Standalone packages from Arcade project inputs.** Extend the Linux
-  package builder and its caller to accept `pxt.json` through the same
-  project reader as `build.mjs`. Preserve the original project files and
-  dependency declarations in a fixed, verifiable payload. Keep existing
-  single-file archives readable. Bind the generated C to the original
-  inputs and the compiler used, including the pinned PXT inputs when it
-  generates Python or resource companions. Finish with reproducibility,
-  tamper detection and a relocated executable replay of an actual
-  `browser-events` project using no build tree or development tools.
-- **Nullable legacy action animation bindings.** Qualify the exact
-  Hero Run project and the other archives whose first blocker is a
-  declaration such as `let mainCrouchRight: animation.Animation = null`.
-  Preserve source order when a later `createAnimation` initializes that
-  binding, including frame additions, attachment to a sprite and action
-  selection. Compare the first visible frame, action transitions and
-  resets in pinned MakeCode. Verify a replacement or a null read with
-  the reference runtime before admitting it.
+- **Legacy resources and shared project packaging.** Extend standalone
+  packaging to legacy JRES preprocessing. Record source and generated
+  resource identities, reproduce the package across independent builds,
+  and replay a relocated legacy gallery application. Add authored
+  TypeScript and active Python project snapshots to the shared app
+  provider with the same source and provenance checks.
+- **Hero Run interaction and larger artwork.** Use the original Hero Run
+  archive to compare dismissal of its introduction, the first landing,
+  enemy contact and invulnerability timing against pinned MakeCode.
+  Qualify Jumpy Platformer Prova's image that exceeds the 24-pixel bound.
+  Keep the missing `fireGoal` tile in the Cubby fork visible as an
+  input asset issue.
 - **Versioned package gaps.** Rank the exact dependency and version groups
   in `unsupportedDependencyCounts`. Distinguish unsupported packages from
   unqualified versions of already integrated packages. For each admitted
@@ -2314,13 +2417,11 @@ original inputs.
   interactive sprites and preserve arbitrary parent-scene state during
   modal dialogs. Qualify per-key repeat settings and listener removal
   using pinned PXT before admitting them.
-- **Cursor Menu inheritance and Mag Beta controller ownership.** For
-  Cursor Menu, compare base initialization, inherited lookup and overrides
-  across two live instances. For Mag Beta, preserve pinned PXT's primary
-  controller callback replacement when a later `mp.onButtonEvent`
-  registration names the same player and button. Include both registration
-  orders and a startup wait between registrations. Re-audit both unchanged
-  projects and compare their first interaction frames when runnable.
+- **Cursor Menu SDK inheritance and dispatch.** Qualify an authored
+  subclass of the SDK Sprite type and its construction and lifetime on
+  a live scene. Verify storage, overridden method dispatch and callable
+  fields against pinned MakeCode. Re-audit the unchanged Cursor Menu
+  archive without broadening the admitted scalar class storage model.
 - **Duckie reference fields and framebuffer reads.** Start at
   `LightSource.anchor` in the hash-verified Duckie archive. Qualify
   interface-shaped references with independent instance state and alias

@@ -8,7 +8,7 @@ export const scoreRuntimeFiles = Object.freeze([...endingRuntimeFiles, 'score-st
 export const runtimeFiles = Object.freeze([...scoreRuntimeFiles,
     'action-animation-host.inc', 'list-host.inc', 'mutable-image-host.inc', 'number-prompt-host.inc'].sort());
 
-export function packagePaths (runtime = runtimeFiles) {
+export function packagePaths (runtime = runtimeFiles, source = 'source/game.ts') {
     return ['LICENSE', 'README.md', 'arcade-probe', 'generated/game.c',
-        ...runtime.map(name => 'runtime/' + name), 'source/game.ts'].sort();
+        ...runtime.map(name => 'runtime/' + name), source].sort();
 }
