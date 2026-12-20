@@ -3616,8 +3616,10 @@ game_continue_after_tile_move(${resume});`));
                 args => `game_camera_shake(${args.join(', ')})`, [4, 500]) + ';';
         }
         if (api === 'scene.cameraFollowSprite') {
-            const [sprite] = call(form, 1);
-            const slot = sprite.kind === ts.SyntaxKind.NullKeyword ? -1 :
+            const [argument] = call(form, 1);
+            const sprite = unwrapHandler(argument);
+            const pending = ts.isIdentifier(sprite) && !scope.has(sprite.text) && pendingSprites.has(sprite.text);
+            const slot = pending || sprite.kind === ts.SyntaxKind.NullKeyword ? -1 :
                 namedSprite(sprite, 'Expected a named Arcade sprite or null for camera follow.', true, scope);
             return `game_camera_follow(${slot});`;
         }

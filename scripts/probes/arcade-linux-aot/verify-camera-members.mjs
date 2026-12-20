@@ -37,3 +37,17 @@ assert.throws(() => lowerArcadeProbe(source.replace('camera.offsetX', 'camera.sp
     /Read Arcade camera coordinates and offsets/);
 const receipt = await replay('camera-members', source, 12, {3: '+right', 5: '-right', 8: '+right', 10: '-right'});
 await writeFile(join(output, 'receipt.json'), JSON.stringify(receipt, null, 2) + '\n');
+
+const pendingSource = [
+    'let hero: Sprite = null',
+    'scene.cameraFollowSprite((hero))',
+    'hero = sprites.create(img`7777`, SpriteKind.Player)',
+    'hero.setPosition(100, 60)',
+    'controller.right.onEvent(ControllerButtonEvent.Pressed, () => { hero.x += 8 })',
+    'controller.A.onEvent(ControllerButtonEvent.Pressed, () => { scene.cameraFollowSprite(hero) })'
+].join('\n');
+assert.throws(() => lowerArcadeProbe(pendingSource.replace('((hero))', '(unknown)')),
+    /named Arcade sprite or null/);
+const pending = await replay('camera-null-before-sprite-creation', pendingSource, 15,
+    {3: '+right', 5: '-right', 8: '+a', 10: '-a', 12: '+right', 14: '-right'});
+await writeFile(join(output, 'pending-sprite-receipt.json'), JSON.stringify(pending, null, 2) + '\n');
