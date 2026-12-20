@@ -138,6 +138,8 @@ bool game_sprite_tile_kind_at(unsigned slot, int dx, int dy, const struct arcade
 struct arcade_tile_location game_tile_location(double column, double row);
 double game_tile_location_axis(struct arcade_tile_location location, bool column, const char *source, int line);
 int32_t game_tile_location_pixel(struct arcade_tile_location location, bool horizontal, const char *source, int line);
+int32_t game_tile_location_edge(struct arcade_tile_location location, bool horizontal, bool far_edge,
+        const char *source, int line);
 struct arcade_tile_location game_neighbor_tile(struct arcade_tile_location location, int dx, int dy,
         const char *source, int line);
 struct arcade_tile_location game_sprite_tile(unsigned slot);

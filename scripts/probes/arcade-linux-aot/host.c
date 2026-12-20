@@ -813,12 +813,22 @@ double game_tile_location_axis(struct arcade_tile_location location, bool column
     return column ? location.column : location.row;
 }
 
-int32_t game_tile_location_pixel(struct arcade_tile_location location, bool horizontal, const char *source, int line) {
+static int32_t tile_location_origin(struct arcade_tile_location location, bool horizontal, const char *source, int line) {
     const int32_t cell = game_to_int32(game_tile_location_axis(location, horizontal, source, line));
-    // The pinned Location getter applies a signed shift, then adds a half tile.
+    // The pinned Location getter applies a signed shift at the active map scale.
     const uint32_t bits = (uint32_t)cell * (uint32_t)current_tile_size;
-    const int32_t shifted = (int32_t)(bits > INT32_MAX ? (int64_t)bits - INT64_C(4294967296) : bits);
-    return shifted + current_tile_size / 2;
+    return (int32_t)(bits > INT32_MAX ? (int64_t)bits - INT64_C(4294967296) : bits);
+}
+
+int32_t game_tile_location_pixel(struct arcade_tile_location location, bool horizontal, const char *source, int line) {
+    return tile_location_origin(location, horizontal, source, line) + current_tile_size / 2;
+}
+
+int32_t game_tile_location_edge(struct arcade_tile_location location, bool horizontal, bool far_edge,
+        const char *source, int line) {
+    const int64_t edge = (int64_t)tile_location_origin(location, horizontal, source, line) +
+        (far_edge ? current_tile_size : 0);
+    return arcade_checked_number(edge, source, line);
 }
 
 struct arcade_tile_location game_neighbor_tile(struct arcade_tile_location location, int dx, int dy,

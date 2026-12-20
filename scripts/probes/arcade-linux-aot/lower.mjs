@@ -2190,7 +2190,16 @@ game_continue_after_tile_move(${resume});`));
             }
             if (!form.questionDotToken && isLocation(form.expression, scope)) {
                 const field = form.name.text;
-                if (!['column', 'row', 'x', 'y'].includes(field)) refuse(form, 'Use column or row, or x or y to read an Arcade tile location.');
+                const edge = EDGES.has(field);
+                if (!edge && !['column', 'row', 'x', 'y'].includes(field)) {
+                    refuse(form, 'Read column, row, x, y, or an edge of an Arcade tile location.');
+                }
+                if (edge) {
+                    const horizontal = field === 'left' || field === 'right';
+                    const far = field === 'right' || field === 'bottom';
+                    return {type: 'number', code:
+                        `game_tile_location_edge(${tileLocation(form.expression, scope)}, ${horizontal}, ${far}, __FILE__, __LINE__)`};
+                }
                 const axis = field === 'column' || field === 'row';
                 const accessor = axis ? 'game_tile_location_axis' : 'game_tile_location_pixel';
                 return {type: axis ? 'real' : 'number', code:
