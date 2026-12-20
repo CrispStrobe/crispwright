@@ -30,6 +30,16 @@ export const SPRITE_UTIL_MATH = new Map([
     ['spriteutils.angleFrom', {functionName: 'game_sprite_angle_from', arity: 2, alwaysReal: true, sprites: true}]
 ]);
 
+export function isLiteralQuotient (ts, node) {
+    if (!ts.isBinaryExpression(node) || node.operatorToken.kind !== ts.SyntaxKind.SlashToken) return false;
+    let divisor = node.right;
+    while (ts.isParenthesizedExpression(divisor)) divisor = divisor.expression;
+    if (ts.isPrefixUnaryExpression(divisor) && divisor.operator === ts.SyntaxKind.MinusToken) divisor = divisor.operand;
+    if (!ts.isNumericLiteral(divisor)) return false;
+    const value = Number(divisor.text);
+    return Number.isInteger(value) && value > 0 && value <= 2147483647;
+}
+
 // Track which bindings receive fractional motion or math values before
 // choosing their C storage, even when their first initializer is an integer.
 export function motionValueDeclarations (ts, file, coordinates, arithmetic, procedures, resolveProcedure, mathCalls = MOTION_MATH, loweredClasses = false) {
@@ -201,7 +211,7 @@ export function motionValueDeclarations (ts, file, coordinates, arithmetic, proc
             }
             if (node.operatorToken.kind === ts.SyntaxKind.AsteriskAsteriskToken) return true;
             if (arithmetic.has(node.operatorToken.getText(file))) {
-                return boundary && node.operatorToken.kind === ts.SyntaxKind.SlashToken ||
+                return isLiteralQuotient(ts, node) || boundary && node.operatorToken.kind === ts.SyntaxKind.SlashToken ||
                     readsMotion(node.left, boundary) || readsMotion(node.right, boundary);
             }
         }
