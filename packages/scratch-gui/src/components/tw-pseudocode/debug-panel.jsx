@@ -612,6 +612,7 @@ class DebugPanel extends React.Component {
             wiredRp2040Board: kind === 'rp2040js' ? e.detail?.wiredRp2040Board : null,
             machineConfigZ80: kind === 'z80' ? e.detail?.machineConfigZ80 : null,
             wiredZ80Board: kind === 'z80' ? e.detail?.wiredZ80Board : null,
+            machineConfig: e.detail?.machineConfig || null,
             // HARDWARE THE PROGRAM ASKED FOR, and it has to be listed here
             // explicitly: this destructure is a fixed field list, so a new
             // field on the event is silently dropped unless it is named in
@@ -631,6 +632,9 @@ class DebugPanel extends React.Component {
             romAt: typeof romAt === 'number' ? romAt : null
         };
         const nextKind = kind === 'cp1' ? 'cp1' : kind === 'riscv32' ? 'riscv32'
+            : kind === 'i8085' || kind === '8085' ? 'i8085'
+            : kind === 'cdp1802' || kind === '1802' ? 'cdp1802'
+            : kind === 'm6809' || kind === '6809' ? 'm6809'
             // The RP2040 media bundle (a pico-sdk .uf2 in a `flash` slot) boots
             // on the rp2040js target from flash — debug-runner's
             // attachRp2040jsBundle, UART0 REPL on the serial terminal below.

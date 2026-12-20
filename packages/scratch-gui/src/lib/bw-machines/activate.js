@@ -28,6 +28,7 @@ import {cpmFileName} from '../bw-debug/cpm-z80.js';
  *  activateConfig). */
 const TARGET_KIND = Object.freeze({
     cp1: 'cp1',
+    i8085: 'i8085', cdp1802: 'cdp1802', m6809: 'm6809',
     i8086: 'i8086', i8088: 'i8086', i80186: 'i8086', i80286: 'i8086',
     i80386: 'i80386',
     z80: 'z80', zx48: 'z80', zx128: 'z80',

@@ -244,3 +244,80 @@ export async function check8086Blink (bench, circuit, examples) {
     return summarize([eq('wired LEDs at reset and during the first three half-cycles',
         [[], [0], [], [0]], samples)]);
 }
+
+// The 8088 control card: switches on PPI port A mirror to LEDs on port B, while
+// the 8254 PIT -> 8259 PIC interrupt toggles the PC0 heartbeat and returns from
+// its ISR without perturbing the foreground loop or the LED mirror.
+export async function check8086ControlCard (bench, circuit, examples) {
+    const [{flatWire}, {extract8086Machine}, {createI8086Adapter}] = await Promise.all([
+        import('bw-circuit-ui/model/wire-endpoints.js'),
+        import('bw-board/i8086-extract.js'),
+        import('bw-board/i8086-adapter.js')
+    ]);
+    const board = circuit.board;
+    const config = extract8086Machine({parts: circuit.parts, wires: circuit.wires.map(flatWire)});
+    if (!config.ok) throw new Error(config.reasons.join(', '));
+    const rom = await readFile(join(examples, bench.rom));
+    const adapter = createI8086Adapter({config: {clockHz: 4_772_727, ...config}, rom, romAt: 0x100000 - rom.length});
+    adapter.attachBoard(boardAtClockOrigin(board));
+    const machine = adapter.machine;
+    const word = address => machine.mem[address] | (machine.mem[address + 1] << 8);
+    const leds = () => Array.from({length: 8}, (_, bit) => bit)
+        .filter(bit => board.ledBrightnessNow(`led${bit}`) > 0.02)
+        .join(',');
+    const heartbeat = () => board.getPinState('ppi1.PC0')?.driveHigh ? 1 : 0;
+    const checks = [
+        eq('decoded memory map and control chips',
+            [['ram', 0, 0x1ffff], ['rom', 0xe0000, 0xfffff],
+                ['ppi', 'ppi1', 0], ['pit', 'pit1', 0x20], ['pic', 'pic1', 0x40]],
+            [...config.regions.map(({kind, start, end}) => [kind, start, end]),
+                ...config.chips.map(({kind, name, at}) => [kind, name, at])])
+    ];
+
+    adapter.advanceNs(20_000_000);
+    const ticksAfter20ms = word(0x502);
+    const mainAfter20ms = word(0x500);
+    checks.push(eq('all switch LEDs are dark with every switch open', '', leds()));
+    checks.push({
+        check: 'PIT/PIC interrupts run and the handler acknowledges with EOI',
+        expected: 'at least 2 interrupts in 20 ms, PIC ISR clear',
+        observed: {ticks: ticksAfter20ms, picIsr: machine.chips.pic1.isr & 0xff},
+        ok: ticksAfter20ms >= 2 && (machine.chips.pic1.isr & 0xff) === 0
+    });
+
+    circuit.setControl('sw0', 1);
+    adapter.advanceNs(2_000_000);
+    checks.push(eq('closing SW0 lights only LED0 through the port A -> B mirror', '0', leds()));
+    circuit.setControl('sw7', 1);
+    adapter.advanceNs(2_000_000);
+    checks.push(eq('closing SW7 lights LED7 beside LED0', '0,7', leds()));
+    circuit.setControl('sw0', 0);
+    circuit.setControl('sw7', 0);
+    adapter.advanceNs(2_000_000);
+    checks.push(eq('opening both switches darkens the mirror LEDs again', '', leds()));
+
+    const ticksBefore = word(0x502);
+    const mainBefore = word(0x500);
+    let previous = heartbeat();
+    let toggles = 0;
+    for (let step = 0; step < 75; step++) {
+        adapter.advanceNs(20_000_000);
+        const now = heartbeat();
+        if (now !== previous) { toggles++; previous = now; }
+    }
+    const interrupts = word(0x502) - ticksBefore;
+    checks.push({
+        check: 'the timer ISR toggles the PC0 heartbeat about once per 0.44 s',
+        expected: 'at least 2 toggles and ~109 interrupts in 1.5 s',
+        observed: {toggles, interrupts},
+        ok: toggles >= 2 && interrupts > 80 && interrupts < 130
+    });
+    checks.push({
+        check: 'the foreground loop keeps counting while interrupts are serviced',
+        expected: 'main-loop counter advances',
+        observed: {before: mainBefore, after: word(0x500)},
+        ok: word(0x500) > mainBefore
+    });
+    checks.push(eq('the ISR leaves the switch-mirror LEDs untouched', '', leds()));
+    return summarize(checks);
+}

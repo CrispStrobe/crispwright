@@ -7,16 +7,22 @@ const WIRED_TARGETS = {
     'busch-microtronic-wired-io': 'microtronic'
 };
 
-export const CIRCUIT_LIBRARY_MACHINES = ['cardiac', 'cp1', 'eater6502', 'i8086', 'kim1', 'microtronic', 'z80'];
+export const CIRCUIT_LIBRARY_MACHINES = ['cardiac', 'cp1', 'i8085', 'cdp1802', 'm6809', 'eater6502', 'i8086', 'kim1', 'microtronic', 'z80'];
 
 function romCircuitMachine (example) {
     const target = normalizeDeviceId(example.authored || example.device);
     if (target) {
         if (/^(eater6502|w65c02|6502)$/.test(target)) return 'eater6502';
         if (/^i?808[68]$/.test(target)) return 'i8086';
+        if (/^(i8085|8085)$/.test(target)) return 'i8085';
+        if (/^(cdp1802|1802|cosmac)$/.test(target)) return 'cdp1802';
+        if (/^(m6809|mc6809|6809)$/.test(target)) return 'm6809';
         return target === 'z80' ? target : null;
     }
     if (/^(eater6502-|aurora65-)/.test(example.id)) return 'eater6502';
+    if (/^i8085-/.test(example.id)) return 'i8085';
+    if (/^cdp1802-/.test(example.id)) return 'cdp1802';
+    if (/^m6809-/.test(example.id)) return 'm6809';
     return /^z80-/.test(example.id) ? 'z80' : null;
 }
 
