@@ -63,6 +63,8 @@ void game_set_image_pixel(const struct arcade_image *image, int32_t x, int32_t y
     const char *source, int line);
 void game_map_image_rect(const struct arcade_image *image, int32_t x, int32_t y, int32_t width,
     int32_t height, const struct arcade_list *buffer, const char *source, int line);
+void game_draw_image_line(const struct arcade_image *image, int32_t x0, int32_t y0, int32_t x1,
+    int32_t y1, int32_t color, const char *source, int line);
 void game_fill_image_rect(const struct arcade_image *image, int32_t x, int32_t y, int32_t width,
     int32_t height, int32_t color, const char *source, int line);
 void game_fill_image_polygon4(const struct arcade_image *image, const int32_t points[8], int32_t color,
@@ -380,6 +382,7 @@ struct arcade_text_value {
 bool game_text_equal(struct arcade_text_value left, struct arcade_text_value right);
 struct arcade_text_value game_text_join(struct arcade_text_value left, struct arcade_text_value right,
     const char *source, int line);
+void game_console_log(const char16_t *value);
 struct arcade_text_value game_text_number(double value, const char *source, int line);
 struct arcade_dialog_buffer {
     char16_t *data;

@@ -10,9 +10,15 @@ export const MOTION_MATH = new Map([
     ['Math.atan2', {functionName: 'atan2', arity: 2, alwaysReal: true}]
 ]);
 
+export const DARTS_MATH = new Map([
+    ['darts.degreeToRadian', {functionName: 'arcade_dart_radians', arity: 1, alwaysReal: true}],
+    ['darts.xComponent', {functionName: 'arcade_dart_x', arity: 2, alwaysReal: true}],
+    ['darts.yComponent', {functionName: 'arcade_dart_y', arity: 2, alwaysReal: true}]
+]);
+
 // Track which bindings receive fractional motion or math values before
 // choosing their C storage, even when their first initializer is an integer.
-export function motionValueDeclarations (ts, file, coordinates, arithmetic, procedures, resolveProcedure) {
+export function motionValueDeclarations (ts, file, coordinates, arithmetic, procedures, resolveProcedure, mathCalls = MOTION_MATH) {
     const declarations = new Set();
     const motion = new Set();
     const writes = [];
@@ -158,7 +164,7 @@ export function motionValueDeclarations (ts, file, coordinates, arithmetic, proc
         if (!ts.isCallExpression(node) || node.questionDotToken || node.typeArguments) return false;
         const callee = calledDefinition(node);
         if (callee) return motion.has(callee);
-        const math = MOTION_MATH.get(node.expression.getText(file));
+        const math = mathCalls.get(node.expression.getText(file));
         return math && node.arguments.length === math.arity &&
             (math.alwaysReal || node.arguments.some(argument => readsMotion(argument, boundary)));
     }
