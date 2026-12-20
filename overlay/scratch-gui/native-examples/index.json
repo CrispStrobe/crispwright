@@ -10832,5 +10832,65 @@
       "introDE": "crisplib-stm32-at24c02-block/intro.de.md"
     },
     "kind": "circuit"
+  },
+  {
+    "id": "cdp1802-elf-front-panel",
+    "title": {
+      "en": "CDP1802 COSMAC ELF · EF1 and Q",
+      "de": "CDP1802 COSMAC ELF · EF1 und Q"
+    },
+    "category": "digital",
+    "difficulty": 2,
+    "kind": "circuit",
+    "parts": [
+      "cdp1802-elf",
+      "switch",
+      "led"
+    ],
+    "files": {
+      "circuit": "cdp1802-elf-front-panel/circuit.json",
+      "intro": "cdp1802-elf-front-panel/intro.md",
+      "introDE": "cdp1802-elf-front-panel/intro.de.md"
+    }
+  },
+  {
+    "id": "i8085-trainer-port-interrupt",
+    "title": {
+      "en": "Intel 8085 · Port I/O and interrupts",
+      "de": "Intel 8085 · Port-E/A und Interrupts"
+    },
+    "category": "digital",
+    "difficulty": 2,
+    "kind": "circuit",
+    "parts": [
+      "i8085-trainer",
+      "switch",
+      "led"
+    ],
+    "files": {
+      "circuit": "i8085-trainer-port-interrupt/circuit.json",
+      "intro": "i8085-trainer-port-interrupt/intro.md",
+      "introDE": "i8085-trainer-port-interrupt/intro.de.md"
+    }
+  },
+  {
+    "id": "m6809-trainer-pia-acia",
+    "title": {
+      "en": "MC6809 · PIA and serial echo",
+      "de": "MC6809 · PIA und serielles Echo"
+    },
+    "category": "digital",
+    "difficulty": 2,
+    "kind": "circuit",
+    "parts": [
+      "m6809-trainer",
+      "switch",
+      "led"
+    ],
+    "files": {
+      "circuit": "m6809-trainer-pia-acia/circuit.json",
+      "intro": "m6809-trainer-pia-acia/intro.md",
+      "introDE": "m6809-trainer-pia-acia/intro.de.md"
+    }
   }
 ]

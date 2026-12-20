@@ -8822,6 +8822,27 @@
       "renderer": "fbd0116a93fbd0f78895e212b8e105023e72155834505865ebc54746857117f5",
       "artwork": "1155b3711f1813f38e93403ee0f34715224a78b6afa30cee7416aea76c7aaeaa.svg",
       "bytes": 44412
+    },
+    "cdp1802-elf-front-panel": {
+      "source": "cdp1802-elf-front-panel/circuit.json",
+      "input": "9b00fc42cd97a7a2223da2cba55d4af0416617d7e5895028378681f967d45974",
+      "renderer": "fbd0116a93fbd0f78895e212b8e105023e72155834505865ebc54746857117f5",
+      "artwork": "9b9296e8529edd2412285ae5f6bfe75328171d90a8b3b72ac27d3a0b362c7d99.svg",
+      "bytes": 5531
+    },
+    "i8085-trainer-port-interrupt": {
+      "source": "i8085-trainer-port-interrupt/circuit.json",
+      "input": "dec1e0df2cc9727c389ac1fa1f2bc06b8c81c7a0f440671a46350dc5d4a7e7fc",
+      "renderer": "fbd0116a93fbd0f78895e212b8e105023e72155834505865ebc54746857117f5",
+      "artwork": "aa64b2bed71ff232973b8b6e358af29e260511c32d749ac7d4657e7c87c0918b.svg",
+      "bytes": 9479
+    },
+    "m6809-trainer-pia-acia": {
+      "source": "m6809-trainer-pia-acia/circuit.json",
+      "input": "df438634f593a6afb5debc284db7012bd9c989208a800d9f4cb21b0a50651d47",
+      "renderer": "fbd0116a93fbd0f78895e212b8e105023e72155834505865ebc54746857117f5",
+      "artwork": "a6498ccc87a20c5a9f481d0559a66cf9d757cc2e3adb87408fb33e1879996f97.svg",
+      "bytes": 5544
     }
   }
 }

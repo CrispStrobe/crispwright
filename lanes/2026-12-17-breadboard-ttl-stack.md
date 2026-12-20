@@ -932,3 +932,26 @@ interrupt signals, and the MC6809 ACIA. Done when each saved example
 opens directly in Circuit, runs its bundled program, and shows its
 observable output. The corresponding disconnected input must change the
 result in each example's integration test.
+
+### Saved classic trainer circuits
+
+The Circuit gallery ships three boards with a program stored on each trainer
+part. Open a card, turn on Sim, and close its RUN switch.
+
+- **CDP1802 COSMAC ELF.** EF1 routes the program to SEQ or REQ. The solver
+  drives the wired Q LED through its resistor. In LOAD, the front panel can
+  write a hex byte to the current R0 address. The engine DMA qualification
+  remains available separately.
+- **Intel 8085.** The IN0 switch feeds port $42 and OUT0 tracks it. RST 7.5
+  and TRAP drive the modeled interrupt inputs from wires, and OUT1 latches
+  the test program's response. The internal address latch remains a core
+  model. A separate board-level task will route the address/data, ALE, and
+  strobes through a placed latch and verify the resulting memory transactions.
+- **MC6809.** PA0 feeds the PIA and PB0 drives the LED. The Circuit console
+  sends and receives bytes through the trainer's ACIA while that same board
+  runs. The console exercises the ACIA byte interface.
+
+The CLI tests load the saved files through the Circuit model. They exercise
+each output, repeat with a disconnected input, and verify that the programmed
+bytes survive saving and reopening. The trainer instruction clocks are
+deliberately slowed to make the changes visible on the drawing.

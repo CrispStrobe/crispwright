@@ -1,3 +1,4 @@
+import ClassicTrainerControls, {hasClassicTrainer} from './classic-trainer-controls.jsx';
 import {releaseCircuitProgramPins} from '../../lib/circuit-program-pins.js';
 import {installStageMachineBus, stageMachineCore} from '../../lib/stage-machine-bus.js';
 import {startKim1ExpansionTape} from '../../lib/bw-machines/kim1-expansion-tape.js';
@@ -208,7 +209,7 @@ class CircuitTab extends React.Component {
             if (CIRCUIT_DOCKS.has(d) || DEVICE_DOCKS.has(d)) debugDock = d;
         } catch { /* private mode: defaults */ }
         this.state = {Designer: null, ui: null, panels: null, error: null, reloading: false, stc: null,
-            board: null, debugState: null, rfFailure: null, s040PartIds: [], panel: 'designer', circuit: null, hintDismissed,
+            board: null, classicTrainerBoard: null, debugState: null, rfFailure: null, s040PartIds: [], panel: 'designer', circuit: null, hintDismissed,
             debugHintDismissed, hideStage, debugDock, showInStage, rightPaneHidden,
             examples: null, examplesError: null, curriculum: null,
             circuitData: null, loadingExample: null,
@@ -3660,6 +3661,8 @@ class CircuitTab extends React.Component {
                     The guidance they carried lives in the Examples/docs, not a persistent banner. */}
                 <div style={{display: 'flex', flex: '1 1 auto', minHeight: 0, gap: 8}}>
                 <div style={{flex: '1 1 auto', minWidth: 0, display: 'flex', flexDirection: 'column'}}>
+                {panel === 'designer' && this.state.classicTrainerBoard && <ClassicTrainerControls
+                    board={this.state.classicTrainerBoard} locale={this.props.locale} />}
                 {panel === 'designer' && examplesError && panels?.ExampleNotice ? (
                     <panels.ExampleNotice message={examplesError} locale={this.props.locale}
                         onDismiss={() => this.setState({examplesError: null})} />
@@ -3711,6 +3714,10 @@ class CircuitTab extends React.Component {
                         // production incidents get measured, not guessed at.
                         window.__board = board;
                         this._designerRfBoard = board;
+                        const classicTrainerBoard = hasClassicTrainer(board) ? board : null;
+                        if (this.state.classicTrainerBoard !== classicTrainerBoard) {
+                            this.setState({classicTrainerBoard});
+                        }
                         this.watchActiveRfBoard();
                         applyBenchTemperature(board, this.state.benchC);
                         // Publish the board so the Code tab's sim runner can use it
