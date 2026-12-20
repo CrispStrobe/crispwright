@@ -336,7 +336,8 @@ by whoever next works on the Code tab's run menu.
 Two DOM-free modules landed with their tests but without a GUI caller. `lib/esp32sim-bridge.js`
 (ee4ac65e1, a19818d41 / #2891) drives the non-JIT `esp32sim.wasm` and bridges its Bluetooth,
 BLE and breadboard peripheral frames; `test/mcp-spice-and-esp32sim.test.mjs` exercises it. Its
-consumer is the Circuit and Debugger pane wiring of PLAN's ESP32-WIFI-BT-UI task.
+consumer is the Circuit and Debugger pane wiring of PLAN's ESP32-WIFI-BT-UI task; since #2919 the
+Circuit Lab Tools drawer's ESP32 tab calls it, so it left KNOWN_DEAD (the Wi-Fi and BT panes are still open).
 `lib/webserial-flasher-protocols.js` holds the ESP32 ROM SLIP and AVR STK500v1 framers
 (`test/mcp-and-webserial.test.mjs`); its consumer is the flash route of PLAN's WEBSERIAL-UNIFIED
 task. `lib/robot-challenge-mats.js` (ab90ab637 / #2896) holds the challenge mats, their scoring

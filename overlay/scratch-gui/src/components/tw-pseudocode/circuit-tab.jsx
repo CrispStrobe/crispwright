@@ -160,6 +160,9 @@ function CircuitPanelNavigation({Switch, panel, drc, locale, onSelect, menu, onP
     const isDe = /^de/i.test(locale);
     return <>
         <Switch {...{panel, drc, locale, onSelect, menu, onPick}} />
+        {/* Menu rows only: on the bar, cw-circuit-ui gives panelNav a fixed 150 px
+            box that holds the panel switch alone, so a Lab Tools button there would
+            overflow it. The bar's More menu renders this with menu set. */}
         {menu ? <>
             {onOpenLabTools && <button type="button" className="circuit-menu-row" data-testid="bw-circuit-lab-tools"
                 aria-pressed={Boolean(labToolsOpen)}
@@ -168,7 +171,7 @@ function CircuitPanelNavigation({Switch, panel, drc, locale, onSelect, menu, onP
                     onOpenLabTools();
                 }}>
                 <span aria-hidden="true" style={{width: 18, textAlign: 'center'}}>⚙</span>
-                <span className="circuit-menu-label">{isDe ? 'Labor-Werkzeuge…' : 'Lab Tools'}</span>
+                <span className="circuit-menu-label">{isDe ? 'Labor-Werkzeuge…' : 'Lab Tools…'}</span>
             </button>}
             <button type="button" className="circuit-menu-row" data-testid="bw-circuit-machines"
                 onClick={() => {
@@ -178,21 +181,7 @@ function CircuitPanelNavigation({Switch, panel, drc, locale, onSelect, menu, onP
                 <span aria-hidden="true" style={{width: 18, textAlign: 'center'}}>▣</span>
                 <span className="circuit-menu-label">{isDe ? 'Maschinen…' : 'Machines…'}</span>
             </button>
-        </> : (onOpenLabTools && <button type="button" data-testid="bw-circuit-lab-tools"
-            aria-pressed={Boolean(labToolsOpen)}
-            title={isDe ? 'Labor-Werkzeuge öffnen (3D-Gehäuse, Bauteile, Trainer, ESP32)' : 'Open Lab Tools (3D Enclosure, Custom Parts, Trainer, ESP32)'}
-            onClick={onOpenLabTools}
-            style={{
-                display: 'inline-flex', alignItems: 'center', gap: 4, height: 34, padding: '0 10px',
-                marginLeft: 6, boxSizing: 'border-box', borderRadius: 6,
-                border: `1px solid ${labToolsOpen ? '#6366f1' : '#cbd5e1'}`,
-                background: labToolsOpen ? '#eef2ff' : '#ffffff',
-                color: labToolsOpen ? '#312e81' : '#1e293b',
-                fontSize: 12, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', flex: '0 0 auto'
-            }}>
-            <span aria-hidden="true">⚙</span>
-            <span>{isDe ? 'Labor-Werkzeuge' : 'Lab Tools'}</span>
-        </button>)}
+        </> : null}
     </>;
 }
 

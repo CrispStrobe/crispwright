@@ -174,9 +174,8 @@ const KNOWN_DEAD = new Map([
     // hubs/rcx/rcx-virtual-hub.js runs it in the Robot Lab.
     // The six virtual transports left this list when the Lab connection
     // coordinator became reachable through sim-lab.js and the pane controls.
-    ['lib/esp32sim-bridge.js', {roadmap: '4.14',
-        reason: 'ESP32 simulator bridge (#2891), tested by mcp-spice-and-esp32sim; the Circuit and ' +
-            'Debugger pane wiring of PLAN ESP32-WIFI-BT-UI is its caller and has not landed.'}],
+    // esp32sim-bridge.js removed from KNOWN_DEAD: the Circuit Lab Tools drawer's
+    // ESP32 tab drives it through circuit-next-wave-controller.js (#2919).
     ['lib/webserial-flasher-protocols.js', {roadmap: '4.14',
         reason: 'ESP32 SLIP and AVR STK500v1 framers, tested by mcp-and-webserial; the Web Serial ' +
             'flash route of PLAN WEBSERIAL-UNIFIED is its caller and has not landed.'}],
