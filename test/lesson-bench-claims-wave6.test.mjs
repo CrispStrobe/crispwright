@@ -755,7 +755,9 @@ test('signals-aliasing-fft: the spectrum view exists, over a sample series and n
     assert.equal(lesson('signals-aliasing-fft').exampleId, '49-function-generator-sine');
     const panel = readFileSync(path.join(CUI, 'components/ScopePanel.jsx'), 'utf8');
     assert.match(panel, /data-testid="bw-scope-view"/, 'the view selector is rendered');
-    assert.match(panel, /\['time', 'spectrum'\]/, 'and spectrum is one of the two views it offers');
+    // cw-circuit-ui 02cc56f5 added a third view ('math'); what the lesson needs is that
+    // spectrum stays one of the views offered, not how many there are.
+    assert.match(panel, /\[(?:'[a-z]+', )*'spectrum'(?:, '[a-z]+')*\]\.map\(/, 'and spectrum is one of the views it offers');
     assert.match(panel, /data-testid="bw-scope-fft-window"/, 'the window is named on screen');
     assert.match(panel, /from '\.\.\/model\/fft\.js'/, 'and it is the real transform');
 
