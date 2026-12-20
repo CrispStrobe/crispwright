@@ -958,7 +958,8 @@ struct arcade_sprite_ref game_capture_sprite(unsigned slot) {
 
 unsigned game_resolve_sprite(struct arcade_sprite_ref ref, const char *source, int line) {
     if (!live_sprite_ref(ref)) {
-        SDL_SetError("%s:%d: Arcade sprite binding is empty or its sprite has expired", source, line);
+        const char *reason = ref.generation ? "Arcade sprite reference has expired" : "Arcade sprite reference is null";
+        SDL_SetError("%s:%d: %s", source, line, reason);
         fail("Read Arcade sprite");
     }
     return ref.slot;
