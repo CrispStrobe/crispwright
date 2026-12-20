@@ -84,7 +84,7 @@ try {
             return {ms, sha256: digest(rgb(pxt.frames[frame])), sprites: sprites.length};
         })};
     const differences = native.samples.filter((sample, index) => sample.sha256 !== oracle.samples[index].sha256).map(({ms}) => ms);
-    assert.deepEqual(differences, [5300, 5620, 5700, 5780, 5860], 'Only the known system-keyboard UI differs at the selected milestones');
+    assert.deepEqual(differences, [], 'Native keyboard prompt frames must match pinned MakeCode');
 
     const authoring = join(scratch, 'authoring');
     await mkdir(authoring);
