@@ -26,4 +26,4 @@ owners for three unwired modules, and the Arcade differential's stop on a
 posted guest error. Left with an owner decision: the device menu shadows in
 sb3-creator (PLAN task).
 
-**Status** Claimed 2026-12-19; round 4 open on `fix/main-red-4` (2026-12-20).
+**Status** Claimed 2026-12-19; round 4 merged in #2921 (2026-12-20); open until main's next full Build confirms it.

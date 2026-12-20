@@ -28,7 +28,7 @@ Rules for this file (read before editing):
 - Give cw-board's MAX7219 model an `image` control so the devices "show image" block drives it (#2883 added it to MATRIX_KINDS).
   *Done when:* `max7219` leaves KNOWN_NO_CONTROL in `test/example-vm-execution.test.mjs` with the pin bump that adds the handler.
 - Fix main's reds left after #2887 and the 2026-12-19 merges (Build 50534446247: rename leftovers, cw-board's MPL relicence, unwired modules, the Arcade differential's posted-error stop, EV3 Wi-Fi Tauri ACL).
-  Owned by branch `fix/main-red-4` ([claim](lanes/2026-12-19-main-red-followup.md)): round 3 merged in #2904 and #2894; round 4 takes main's reds after b0a616c04e (cw-board and cw-circuit-ui pin fallout, the circuit toolbar via cw-circuit-ui#277, About and micro:bit gates).
+  Owned by branch `fix/main-red-4` ([claim](lanes/2026-12-19-main-red-followup.md)): rounds 3 and 4 merged (#2904, #2894, #2921). Left: confirm main's next full Build, and the micro:bit flash gate that fails only on CI's Linux runner (#2921 made its error name what the editor holds).
   *Done when:* main's Build and deploy complete green, or each remaining red has a written owner decision.
 - Owner decides on required status checks for main (T11) and on fanning browser gates out beyond the two shards.
   *Done when:* both decisions are recorded in the notes.
