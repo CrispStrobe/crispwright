@@ -363,6 +363,252 @@ export async function checkI8085Trainer (bench, circuit, examples) {
     return summarize(checks);
 }
 
+// The Z80 timer/sound/storage trainer: CTC channel 0 drives IM 2 interrupts,
+// the ISR alternates AY-3-8912 tone A periods, the main loop writes the AY
+// state bytes into CompactFlash sector 0 and mirrors switches to the 74HC374
+// LED latch.
+export async function checkZ80TimerSoundStorage (bench, circuit, examples) {
+    const [{flatWire}, {extractZ80Machine}, {createZ80Adapter}] = await Promise.all([
+        import('bw-circuit-ui/model/wire-endpoints.js'),
+        import('bw-board/z80-extract.js'),
+        import('bw-board/z80-adapter.js')
+    ]);
+    const board = circuit.board;
+    const config = extractZ80Machine({parts: circuit.parts, wires: circuit.wires.map(flatWire)});
+    if (!config.ok) throw new Error(config.reasons.join(', '));
+    const byKind = Object.fromEntries(config.ports.map(port => [port.kind, port]));
+    const checks = [
+        eq('decoded Z80 memory map and timer/sound/storage ports', [
+            ['rom', 0, 0x7fff], ['ram', 0x8000, 0xffff],
+            ['ctc', 'ctc1', 0x10], ['psg8912', 'ay1', 0x20], ['cf8', 'cf1', 0x30],
+            ['latch', 'out1', 0x40], ['buffer', 'in1', 0x50]
+        ], [
+            ...config.regions.slice().sort((a, b) => a.start - b.start)
+                .map(({kind, start, end}) => [kind, start, end]),
+            ...['ctc', 'psg8912', 'cf8', 'latch', 'buffer']
+                .map(kind => [kind, byKind[kind]?.name, byKind[kind]?.at])
+        ])
+    ];
+    const rom = await readFile(join(examples, bench.rom));
+    const adapter = createZ80Adapter({
+        config: {clockHz: 4_000_000, regions: config.regions, ports: config.ports},
+        rom
+    });
+    adapter.attachBoard(boardAtClockOrigin(board));
+    const leds = () => Array.from({length: 8}, (_, bit) => bit)
+        .filter(bit => board.ledBrightnessNow(`led${bit}`) > 0.05)
+        .join(',');
+    circuit.setControl('sw1', 1);
+    circuit.setControl('sw6', 1);
+    adapter.advanceNs(20_000_000);
+    checks.push({
+        check: 'CTC timer interrupts run the IM 2 ISR at least twice in 20 ms',
+        expected: '>=2',
+        observed: adapter.machine.mem[0x8002],
+        ok: adapter.machine.mem[0x8002] >= 2
+    });
+    checks.push(eq('AY state bytes are saved in CompactFlash sector 0',
+        [100, 0, 62, 15, 0, 0, 0, 0],
+        Array.from(adapter.machine.chips.cf1.card.image.slice(0, 8))));
+    checks.push(eq('closed SW1 and SW6 light output latch LEDs Q1 and Q6', '1,6', leds()));
+    const tones = new Set();
+    let volume = null;
+    for (let i = 0; i < 40; i++) {
+        adapter.advanceNs(500_000);
+        const tone = adapter.machine.audioTone()[0];
+        if (tone?.on) {
+            tones.add(Math.round(tone.hz));
+            volume = tone.vol;
+        }
+    }
+    checks.push(eq('timer ISR alternates AY tone A between periods 100 and 150',
+        [true, true, true], [
+            adapter.machine.canRenderAudio(),
+            tones.has(1302),
+            tones.has(1953)
+        ]));
+    checks.push(eq('AY tone A stays at volume 15', 15, volume));
+    circuit.setControl('sw1', 0);
+    circuit.setControl('sw6', 0);
+    circuit.setControl('sw0', 1);
+    adapter.advanceNs(2_000_000);
+    checks.push(eq('opening SW1/SW6 and closing SW0 moves the LED mirror to Q0', '0', leds()));
+    return summarize(checks);
+}
+
+// The Z80 CompactFlash storage trainer: switch-selected SAVE/LOAD/REFUSE
+// operations against an 8-bit CompactFlash task-file card, with OK/ERR LEDs,
+// saved-image reopen in a fresh adapter and missing-card refusal.
+export async function checkZ80CompactFlashStorage (bench, circuit, examples) {
+    const [{flatWire}, {extractZ80Machine}, {createZ80Adapter}] = await Promise.all([
+        import('bw-circuit-ui/model/wire-endpoints.js'),
+        import('bw-board/z80-extract.js'),
+        import('bw-board/z80-adapter.js')
+    ]);
+    const board = circuit.board;
+    const config = extractZ80Machine({parts: circuit.parts, wires: circuit.wires.map(flatWire)});
+    if (!config.ok) throw new Error(config.reasons.join(', '));
+    const byKind = Object.fromEntries(config.ports.map(port => [port.kind, port]));
+    const checks = [
+        eq('decoded Z80 memory map and CompactFlash storage ports', [
+            ['rom', 0, 0x7fff], ['ram', 0x8000, 0xffff],
+            ['cf8', 'cf1', 0x30], ['latch', 'out1', 0x40], ['buffer', 'in1', 0x50]
+        ], [
+            ...config.regions.slice().sort((a, b) => a.start - b.start)
+                .map(({kind, start, end}) => [kind, start, end]),
+            ...['cf8', 'latch', 'buffer']
+                .map(kind => [kind, byKind[kind]?.name, byKind[kind]?.at])
+        ])
+    ];
+    const rom = await readFile(join(examples, bench.rom));
+    const state = () => {
+        let data = 0;
+        for (let bit = 0; bit < 5; bit++) {
+            if (board.ledBrightnessNow(`led${bit}`) > 0.05) data |= 1 << bit;
+        }
+        return {
+            data,
+            ok: board.ledBrightnessNow('led_ok') > 0.05,
+            err: board.ledBrightnessNow('led_err') > 0.05
+        };
+    };
+    const switches = ({data = 0, save = false, load = false, refuse = false}) => {
+        for (let bit = 0; bit < 5; bit++) circuit.setControl(`sw${bit}`, (data >> bit) & 1);
+        circuit.setControl('sw5', save ? 1 : 0);
+        circuit.setControl('sw6', load ? 1 : 0);
+        circuit.setControl('sw7', refuse ? 1 : 0);
+        board.advanceTo(board.getTime() + 50_000n);
+    };
+    const attach = ports => {
+        const adapter = createZ80Adapter({
+            config: {clockHz: 4_000_000, regions: config.regions, ports},
+            rom
+        });
+        adapter.attachBoard(boardAtClockOrigin(board));
+        return adapter;
+    };
+    let adapter = attach(config.ports);
+    const waitFor = predicate => {
+        let observed = state();
+        for (let i = 0; i < 80 && !predicate(observed); i++) {
+            adapter.advanceNs(500_000);
+            observed = state();
+        }
+        return observed;
+    };
+    checks.push(eq('all switches open leave the storage LEDs dark',
+        {data: 0, ok: false, err: false}, state()));
+    switches({data: 0x15, save: true});
+    checks.push(eq('SW5 SAVE writes 15h to sector 0 and lights OK',
+        {data: 0x15, ok: true, err: false},
+        waitFor(s => s.data === 0x15 && s.ok && !s.err)));
+    const card = adapter.machine.chips.cf1.card;
+    checks.push(eq('CompactFlash sector 0 begins with 15h and zero fill',
+        [0x15, 0, 0, 0, 0, 0, 0, 0], Array.from(card.image.slice(0, 8))));
+    switches({data: 0x0a, load: true});
+    checks.push(eq('SW6 LOAD returns the saved 15h despite 0Ah switches',
+        {data: 0x15, ok: true, err: false},
+        waitFor(s => s.data === 0x15 && s.ok && !s.err)));
+    switches({data: 0x0a, refuse: true});
+    checks.push(eq('SW7 REFUSE shows the preserved sector 0 byte with ERR',
+        {data: 0x15, ok: false, err: true},
+        waitFor(s => s.data === 0x15 && s.err && !s.ok)));
+    checks.push(eq('refused write leaves the last good sector 0 byte intact',
+        0x15, card.image[0]));
+    switches({data: 0x0b, save: true});
+    checks.push(eq('a later SAVE updates sector 0 to 0Bh',
+        {data: 0x0b, ok: true, err: false},
+        waitFor(s => s.data === 0x0b && s.ok && !s.err)));
+    const savedImage = card.image.slice();
+
+    adapter = attach(config.ports.map(port =>
+        port.kind === 'cf8' ? {...port, image: savedImage} : port));
+    switches({data: 0, load: true});
+    checks.push(eq('fresh adapter LOAD reopens the saved card image showing 0Bh',
+        {data: 0x0b, ok: true, err: false},
+        waitFor(s => s.data === 0x0b && s.ok && !s.err)));
+
+    adapter = attach(config.ports.map(port =>
+        port.kind === 'cf8' ? {...port, present: false} : port));
+    switches({data: 0x0c, save: true});
+    checks.push(eq('missing card SAVE reports ERR with data LEDs dark',
+        {data: 0, ok: false, err: true},
+        waitFor(s => s.err && !s.ok)));
+    switches({data: 0x0c, load: true});
+    checks.push(eq('missing card LOAD reports ERR with data LEDs dark',
+        {data: 0, ok: false, err: true},
+        waitFor(s => s.err && !s.ok)));
+    return summarize(checks);
+}
+
+// The 8088 EEPROM programmer: switches on PPI2 port C are driven through two
+// 8255 PPIs onto an off-bus 28C256, committed with a /WE pulse at address
+// 0100h, read back through PPI1 port A and shown on eight LEDs.
+export async function checkI8086EepromProgrammer (bench, circuit, examples) {
+    const [{flatWire}, {extract8086Machine}, {createI8086Adapter}] = await Promise.all([
+        import('bw-circuit-ui/model/wire-endpoints.js'),
+        import('bw-board/i8086-extract.js'),
+        import('bw-board/i8086-adapter.js')
+    ]);
+    const board = circuit.board;
+    const config = extract8086Machine({parts: circuit.parts, wires: circuit.wires.map(flatWire)});
+    if (!config.ok) throw new Error(config.reasons.join(', '));
+    const checks = [
+        eq('decoded 8088 memory map and dual PPI programmer windows', [
+            ['ram', 0, 0x1ffff], ['rom', 0xe0000, 0xfffff],
+            ['ppi', 'ppi1', 0x300, 16], ['ppi', 'ppi2', 0x310, 16]
+        ], [
+            ...config.regions.map(({kind, start, end}) => [kind, start, end]),
+            ...config.chips.map(({kind, name, at, span}) => [kind, name, at, span])
+        ]),
+        eq('target 28C256 is marked off the CPU bus',
+            [true, false], [
+                circuit.parts.find(part => part.id === 'eeprom1')?.params?.programmerTarget === true,
+                config.regions.some(region => region.kind === 'eeprom') ||
+                    config.chips.some(chip => chip.name === 'eeprom1')
+            ])
+    ];
+    const rom = await readFile(join(examples, bench.rom));
+    const adapter = createI8086Adapter({
+        config: {clockHz: 4_772_727, ...config},
+        rom,
+        romAt: 0x100000 - rom.length
+    });
+    adapter.attachBoard(boardAtClockOrigin(board));
+    const ledBits = () => Array.from({length: 8}, (_, bit) => bit)
+        .reduce((mask, bit) => mask | (board.ledBrightnessNow(`led${bit}`) > 0.05 ? 1 << bit : 0), 0);
+    const program = pattern => {
+        for (let bit = 0; bit < 8; bit++) circuit.setControl(`sw${bit}`, (pattern >> bit) & 1);
+        let bits = 0;
+        for (let i = 0; i < 60 && bits !== pattern; i++) {
+            adapter.advanceNs(500_000);
+            bits = ledBits();
+        }
+        return [
+            bits,
+            adapter.machine.mem[0x400],
+            board.getDeviceState('eeprom1').mem[0x100]
+        ];
+    };
+    checks.push(eq('closing SW1 and SW6 programs and reads back 42h at address 0100h',
+        [0x42, 0x42, 0x42], program(0x42)));
+    checks.push(eq('the 42h readback drives PPI1 PC1 and PC6 high',
+        [true, true], [
+            !!board.readPin('ppi1.PC1'),
+            !!board.readPin('ppi1.PC6')
+        ]));
+    checks.push(eq('switching to SW0 and SW7 programs and verifies 81h on the next pass',
+        [0x81, 0x81, 0x81], program(0x81)));
+    checks.push(eq('the 81h readback drives PPI1 PC0 and PC7 high and clears PC1/PC6',
+        [true, true, false, false], [
+            !!board.readPin('ppi1.PC0'),
+            !!board.readPin('ppi1.PC7'),
+            !!board.readPin('ppi1.PC1'),
+            !!board.readPin('ppi1.PC6')
+        ]));
+    return summarize(checks);
+}
+
 export async function checkCdp1802Elf (bench, circuit, examples) {
     const [{flatWire}, {extractCdp1802Machine}, {createCdp1802Adapter}] = await Promise.all([
         import('bw-circuit-ui/model/wire-endpoints.js'),
