@@ -7496,7 +7496,9 @@ void game_pointer_cursor(bool visible) {
 }
 
 static void emit_pointer_event(enum arcade_pointer_event event, pointer_callback callback) {
-    if (!callback) return;
+    // The pinned browser event context routes guest callbacks to the active scene.
+    // Keep physical pointer state current while the dialog owns the scene.
+    if (!callback || hud.game_over || dialog_busy()) return;
     if (event == POINTER_WHEEL) callback(pointer_data[2], pointer_data[3], pointer_data[4]);
     else callback(pointer_data[0], pointer_data[1], 0);
 }
