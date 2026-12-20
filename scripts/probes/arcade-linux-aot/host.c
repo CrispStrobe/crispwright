@@ -303,8 +303,8 @@ static unsigned char last_frame[WIDTH * HEIGHT * 3];
 static unsigned tone_count, last_samples, last_crossings, last_peak;
 static int last_hz;
 static uint64_t frame_millis, clock_millis, scene_millis;
-// During SDL dispatch, the first particle source can use the input arrival
-// clock while the rest of the callback retains the current scene timestamp.
+// During SDL dispatch, visual effects can use the input arrival clock
+// while the rest of the callback retains the current scene timestamp.
 static uint64_t input_arrival_millis = UINT64_MAX;
 static uint64_t probe_input_arrival = UINT64_MAX;
 static int effect_frame_phase;
@@ -660,7 +660,7 @@ int64_t game_camera_property(enum arcade_camera_property property) {
 
 void game_camera_shake(int32_t amplitude, int32_t duration) {
     struct arcade_camera *state = current_camera();
-    state->shake_start = clock_millis;
+    state->shake_start = input_arrival_millis != UINT64_MAX ? input_arrival_millis : clock_millis;
     state->shake_amplitude = amplitude;
     state->shake_duration = amplitude > 0 && duration > 0 ? duration : 0;
 }
