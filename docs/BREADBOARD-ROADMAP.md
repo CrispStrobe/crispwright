@@ -436,3 +436,18 @@ software compatibility is an additional milestone.
    actual output, and evidence for the negative case. A skipped or unavailable
    check leaves that claim open. Record supplier completion separately from
    app delivery and move completed [plan](../PLAN.md) entries to [history](../HISTORY.md).
+
+## Native nRF24L01+ export from Circuit and Code
+
+- **Link CrispLib in the editor's C build.** Pass the pinned radio driver
+  and headers to the AVR build route when the generated program uses an
+  nRF24 part. Done when **Run** builds and loads the two-radio circuit
+  from either editor on Uno and Nano, reports a missing SDK or
+  unsupported target clearly, and passes the connected and open-SCK
+  replay documented in [Circuit qualification](CRISPLIB-CIRCUIT-QUALIFICATION.md#compile-radio-blocks-as-avr-c).
+- **Qualify further MCU adapters.** Reuse the CrispLib packet driver and
+  provide each target's GPIO SPI, CE, and timing callbacks. Done for
+  each target when generated code compiles and the wired replay passes
+  for acknowledged and unacknowledged sends, text, byte 0, byte 255,
+  empty reads, and disconnected SCK. Offer the target in the example's
+  native C choices once its build and replay pass.
