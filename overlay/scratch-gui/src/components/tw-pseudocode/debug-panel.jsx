@@ -19,6 +19,7 @@ import DebugTimingWaveform from './debug-timing-waveform.jsx';
 import DebugSessionTransfer from './debug-session-transfer.jsx';
 import DebugDivergenceBisection from './debug-divergence-bisection.jsx';
 import DebugCorrelatedTargets from './debug-correlated-targets.jsx';
+import {classicCpuName} from '../../lib/bw-debug/classic-cpu-media.js';
 import {mergeTargetKinds} from '../../lib/bw-debug/target-kinds.js';
 import {reverseCycleControlStatus} from '../../lib/bw-debug/reverse-cycle-ui.js';
 import {createRunnerOwnership} from '../../lib/bw-debug/runner-ownership.js';
@@ -562,6 +563,7 @@ class DebugPanel extends React.Component {
         if (!boot.isCurrent()) return cancelLaunch();
         const media = {
             slot: slotId,
+            classicCpuKind: slotId === 'rom' && classicCpuName(kind) ? kind : null,
             bytes: bytes ? (bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes)) : null,
             riscvImage: riscvImage || null,
             riscvEcallTraps: riscvEcallTraps || false,
@@ -630,7 +632,7 @@ class DebugPanel extends React.Component {
             // identical to one that failed to start.
             romAt: typeof romAt === 'number' ? romAt : null
         };
-        const nextKind = kind === 'cp1' ? 'cp1' : kind === 'riscv32' ? 'riscv32'
+        const nextKind = media.classicCpuKind || (kind === 'cp1' ? 'cp1' : kind === 'riscv32' ? 'riscv32'
             // The RP2040 media bundle (a pico-sdk .uf2 in a `flash` slot) boots
             // on the rp2040js target from flash — debug-runner's
             // attachRp2040jsBundle, UART0 REPL on the serial terminal below.
@@ -647,7 +649,7 @@ class DebugPanel extends React.Component {
                     // onto i8086 would run a 386 boot floppy on the XT map.
                     : kind === 'i80286' || kind === '80286' ? 'i80286'
                     : kind === 'i80386' || kind === '80386' ? 'i80386'
-                        : this.state.kind;
+                        : this.state.kind);
         await new Promise(resolve => this.setState(() => boot.isCurrent() ?
             {kind: nextKind, runner: null, ui: {phase: 'attaching', message: ''},
                 ...(i8086WiredCircuit ? {machineConfig: i8086WiredCircuit.config} : {})} : null, resolve));
@@ -2643,7 +2645,7 @@ class DebugPanel extends React.Component {
                         <input
                             ref={input => { this.firmwareInput = input; }}
                             type="file"
-                            accept={s040Selected ? '.elf,.bin' : this.state.kind === 'labwired'
+                            accept={classicCpuName(this.state.kind) ? '.bin' : s040Selected ? '.elf,.bin' : this.state.kind === 'labwired'
                                 ? '.elf,.uf2,.bin,.hex,.ihx' : '.bin,.hex,.ihx'}
                             hidden
                             disabled={running || paused || busy}

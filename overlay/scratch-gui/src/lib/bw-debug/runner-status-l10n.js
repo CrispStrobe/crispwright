@@ -87,6 +87,8 @@ const TABLE = {
 
         // ---- the ready sentence: where the output will appear
         'ready.cp1': 'CP1 firmware loaded: {name}',
+        'boot.classicCpuNeedsRom': '{cpu}: open a binary ROM file (.bin) before starting.',
+        'ready.classicCpu': '{cpu} ROM loaded: {name}',
         'ready.cardiac': 'CARDIAC · decimal instruction stepping',
         'ready.emptyRom': 'extracted machine booted with an empty ROM — load a program '
             + '(presets, file, or ASM tab)',
@@ -186,6 +188,8 @@ const TABLE = {
         'boot.free386Named': 'free-386 wird gestartet — {name}…',
 
         'ready.cp1': 'CP1-Firmware geladen: {name}',
+        'boot.classicCpuNeedsRom': '{cpu}: Vor dem Start eine binäre ROM-Datei (.bin) öffnen.',
+        'ready.classicCpu': '{cpu}-ROM geladen: {name}',
         'ready.cardiac': 'CARDIAC · dezimale Einzelschritte',
         'ready.emptyRom': 'extrahierte Maschine mit leerem ROM gestartet — lade ein Programm '
             + '(Vorlagen, Datei oder ASM-Reiter)',

@@ -109,6 +109,7 @@ import {
     LOCAL_8051_TARGETS, compileTargetFor, compileFormatFor,
     shippedImageFor, provenanceSentence
 } from './shipped-images.js';
+import {classicCpuName} from './classic-cpu-media.js';
 import { t as statusT } from './runner-status-l10n.js';
 import {createCp1LessonBatch} from '../cp1-lesson-observation.js';
 
@@ -511,7 +512,7 @@ export function boardTimeBase (board, target) {
  * (task B8: one board per run, one author per board).
  */
 export function runnerCompilesProjectBlocks ({selectedKind, bootMedia = null, userFirmware = null}) {
-    if (selectedKind === 'cp1' || selectedKind === 'cardiac') return false;
+    if (selectedKind === 'cp1' || selectedKind === 'cardiac' || classicCpuName(selectedKind)) return false;
     if (selectedKind === 'z80' || selectedKind === 'eater6502' || selectedKind === 'riscv32') return false;
     if (selectedKind === 'i8086' || selectedKind === 'i80286' || selectedKind === 'i80386') return false;
     // An rp2040 .uf2 media bundle boots prebuilt firmware from flash; it does
@@ -1786,6 +1787,7 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
 
         if (selectedTargetKind === 'cardiac') return attachCardiac();
         if (selectedTargetKind === 'cp1') return attachCp1();
+        if (classicCpuName(selectedTargetKind)) return attachClassicCpu(selectedTargetKind);
 
         if (selectedTargetKind === 'riscv32') {
             if (bootMedia && bootMedia.profile === 'linux') return attachRiscV32Linux();
@@ -3556,6 +3558,26 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
         wireMachineBench(result, createDebugSession);
         delete runner.sendSerial;
         setStatus('ready', S('ready.cp1', {name: media.name || S('noun.userRom')}));
+        return session;
+    }
+
+    async function attachClassicCpu(kind) {
+        const cpu = classicCpuName(kind);
+        const media = bootMedia?.classicCpuKind === kind ? bootMedia : userFirmware;
+        if (!(media?.bytes instanceof Uint8Array) || media.bytes.length === 0) {
+            throw new Error(S('boot.classicCpuNeedsRom', {cpu}));
+        }
+        const {createDebugTarget, createDebugSession} =
+            await import(/* webpackChunkName: "bw-board" */ 'bw-board');
+        if (!checkMediaLaunch()) return null;
+        const result = await createDebugTarget(kind, {rom: media.bytes});
+        if (!checkMediaLaunch()) {
+            result.target.destroy();
+            return null;
+        }
+        wireMachineBench(result, createDebugSession);
+        if (!result.adapter.capabilities.serial) delete runner.sendSerial;
+        setStatus('ready', S('ready.classicCpu', {cpu, name: media.name || S('noun.userRom')}));
         return session;
     }
 
@@ -5709,7 +5731,7 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
             // with the bank-register array; anything else inspects as
             // 'generic' with no sfr/stack, and the drawer renders what the
             // target actually has instead of what an 8051 would have.
-            if (!Array.isArray(regs.r)) {
+            if (!Array.isArray(regs.r) || !Number.isInteger(regs.sp)) {
                 return { regs, sfr: null, stack: null, pc: regs.pc, tNs: target.timeNs(), flavor: 'generic' };
             }
             const sfr = {};

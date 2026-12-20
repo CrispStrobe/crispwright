@@ -910,3 +910,25 @@ Keep this dependency intake out of the release until the exact cw-board
 commit has the required upstream test, vector, and corpus verdicts. When
 adopting a different source commit, regenerate the locks, notices and census
 and repeat the consumer checks with that pair.
+
+### Classic CPU ROMs in Code
+
+cw-board #937 added the 8085, CDP1802 and MC6809 debugger targets.
+The intake includes #936 on top of that implementation. The combined
+tests exercise ROM replacement, reset, instruction stepping against the
+board clock, breakpoint continuation, and relocated MC6809 ROM media.
+
+In Code, select the matching processor in the debugger's target menu.
+Open a raw binary ROM with the firmware button and press Start. The
+8085 starts at $0000. The CDP1802 starts at $0000 and has 256 bytes of
+ELF memory in this bench. For the default MC6809 trainer, supply a 4 KB
+image for $F000–$FFFF with the reset vector at $FFFE–$FFFF. The
+trainer's ACIA serial console is available while it runs.
+
+CLI tests boot each binary through the Code runner and single-step to a
+known register value. The next Circuit Editor task is to open saved
+circuits that expose the ELF LOAD/EF/Q controls, the 8085 ALE and
+interrupt signals, and the MC6809 ACIA. Done when each saved example
+opens directly in Circuit, runs its bundled program, and shows its
+observable output. The corresponding disconnected input must change the
+result in each example's integration test.
