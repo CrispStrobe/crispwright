@@ -5,6 +5,10 @@ moves here from [PLAN.md](PLAN.md) in the same commit that deletes it there; lan
 detail stays in `notes/`. Detailed commit, CI and ownership evidence remains in Git
 and `LANES.md`.
 
+## 2026-12-20
+
+- Device menu arguments keep their dropdown: since #2883 sb3-creator writes a declared part name (`lcd`, a radio, a sensor) into a reporter-accepting device menu as a text primitive. `normalizeMenuArgs` in `lib/extension-menu-args.js`, which every compiled and loaded project passes through, now turns that primitive into the `devices_menu_<menu>` shadow with the same value; `test/extension-menu-args.test.mjs` 11/11 with the corpus unchanged (branch `fix/main-red-4`).
+
 ## 2026-12-19
 
 - Stage extensions for the machine-bus blocks: `machine` and `z80` (CrispStrobe/extensions [#87](https://github.com/CrispStrobe/extensions/pull/87), 48d5f790) write a CPU-less Stage machine built from the program's CHIP lines (`lib/stage-machine-bus.js`), held while a booted ROM runs (owner decision, option A); sb3-creator [#315](https://github.com/CrispStrobe/sb3-creator/pull/315) dropped `compileOnly`, so `w65c02-music-workstation` and `z80-text-terminal` run in the real-VM gate ([notes](notes/stage-machine-bus-design.md), [claim](lanes/2026-12-19-stage-machine-bus-extension.md)).
