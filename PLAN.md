@@ -25,6 +25,9 @@ Rules for this file (read before editing):
 
 - Handoff T4–T8 (docs/HANDOFF-2026-12-11-MAIN-GREEN.md): P21 blocking again, new circuit not inheriting the previous clock, device reset audit, census drift, Robot Lab speed wait.
   *Done when:* each meets its definition of done in the handoff doc.
+- Replace age labels with one 5-step level scale (owner decision 2026-12-20): 1 Discover/Einstieg, 2 Foundation/Grundlagen, 3 Practitioner/Anwendung, 4 Advanced/Fortgeschritten, 5 Research/Forschung. Lessons drop `ageGuidance` (keep `depth`), trails drop `audience` for a level range from their stations, the impedance trail's station ages become levels; cw-circuit-ui's gallery filter and stars cover 1–5 (today 4–5 show nothing, and the trail reader throws on `'☆'.repeat(3 - 4)`).
+  Owned by branch `feat/levels-not-ages` here and in cw-circuit-ui (2026-12-20).
+  *Done when:* no `ageGuidance`/`audience` remains in lesson or curriculum data, the gallery filters and shows all five levels, and the trail reader opens `76-multimeter`.
 - Give cw-board's MAX7219 model an `image` control so the devices "show image" block drives it (#2883 added it to MATRIX_KINDS).
   Owned by branch `feat/max7219-image` (2026-12-20).
   *Done when:* `max7219` leaves KNOWN_NO_CONTROL in `test/example-vm-execution.test.mjs` with the pin bump that adds the handler.
