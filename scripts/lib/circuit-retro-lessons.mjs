@@ -222,6 +222,113 @@ export async function checkZ80Bench (bench, circuit, examples) {
     return summarize(checks);
 }
 
+export async function checkApple1PiaTerminal (bench, circuit, examples) {
+    const [{flatWire}, {extract6502Machine}, {createM6502Adapter}] = await Promise.all([
+        import('bw-circuit-ui/model/wire-endpoints.js'),
+        import('bw-board/m6502-extract.js'),
+        import('bw-board/m6502-adapter.js')
+    ]);
+    const board = circuit.board;
+    const config = extract6502Machine({parts: circuit.parts, wires: circuit.wires.map(flatWire)});
+    if (!config.ok) throw new Error(config.reasons.join(', '));
+    const pia = config.chips.find(chip => chip.name === 'pia1');
+    const checks = [
+        eq('decoded memory map and MC6821 PIA window', [
+            ['ram', 0, 0x3fff], ['rom', 0x8000, 0xffff],
+            ['pia', 'pia1', 0x4000, 0x1000]
+        ], [
+            ...config.regions.map(({kind, start, end}) => [kind, start, end]),
+            ['pia', pia?.name, pia?.at, pia?.span]
+        ])
+    ];
+    const rom = await readFile(join(examples, bench.rom));
+    const adapter = createM6502Adapter({
+        config: {clockHz: 1_000_000, ...config},
+        rom
+    });
+    adapter.attachBoard(boardAtClockOrigin(board));
+    const leds = () => Array.from({length: 8}, (_, bit) => bit)
+        .filter(bit => board.ledBrightnessNow(`led${bit}`) > 0.1)
+        .join(',');
+    adapter.advanceNs(100_000);
+    checks.push(eq('open switches leave all PIA port B LEDs dark', '', leds()));
+    checks.push(eq('PIA direction and control words',
+        {ddra: 0, ddrb: 255, cra: 4, crb: 4},
+        {
+            ddra: adapter.machine.chips.pia1.ddra,
+            ddrb: adapter.machine.chips.pia1.ddrb,
+            cra: adapter.machine.chips.pia1.cra,
+            crb: adapter.machine.chips.pia1.crb
+        }));
+    circuit.setControl('sw0', 1);
+    adapter.advanceNs(100_000);
+    checks.push(eq('closing SW0 drives PA0 and lights PIA output PB0', '0', leds()));
+    circuit.setControl('sw2', 1);
+    circuit.setControl('sw7', 1);
+    adapter.advanceNs(100_000);
+    checks.push(eq('closing SW2 and SW7 lights PB2 and PB7 beside PB0', '0,2,7', leds()));
+    circuit.setControl('sw0', 0);
+    circuit.setControl('sw2', 0);
+    circuit.setControl('sw7', 0);
+    adapter.advanceNs(100_000);
+    checks.push(eq('opening every switch clears the PIA port B LEDs', '', leds()));
+    return summarize(checks);
+}
+
+export async function checkI8086SamplingCard (bench, circuit, examples) {
+    const [{flatWire}, {extract8086Machine}, {createI8086Adapter}] = await Promise.all([
+        import('bw-circuit-ui/model/wire-endpoints.js'),
+        import('bw-board/i8086-extract.js'),
+        import('bw-board/i8086-adapter.js')
+    ]);
+    const board = circuit.board;
+    const config = extract8086Machine({parts: circuit.parts, wires: circuit.wires.map(flatWire)});
+    if (!config.ok) throw new Error(config.reasons.join(', '));
+    const checks = [
+        eq('decoded memory map and sampling chips',
+            [['ram', 0, 0x1ffff], ['rom', 0xe0000, 0xfffff],
+                ['adc0809', 'adc1', 0x300, 16], ['dac0832', 'dac1', 0x310, 16], ['ppi', 'ppi1', 0x320, 16]],
+            [...config.regions.map(({kind, start, end}) => [kind, start, end]),
+                ...config.chips.map(({kind, name, at, span}) => [kind, name, at, span])])
+    ];
+    const rom = await readFile(join(examples, bench.rom));
+    const adapter = createI8086Adapter({
+        config: {clockHz: 4_772_727, ...config},
+        rom,
+        romAt: 0x100000 - rom.length
+    });
+    adapter.attachBoard(boardAtClockOrigin(board));
+    const machine = adapter.machine;
+    const settle = () => { for (let i = 0; i < 4; i++) adapter.advanceNs(1_250_000); };
+    const ledCode = () => Array.from({length: 8}, (_, bit) => bit)
+        .reduce((value, bit) => value | (board.ledBrightnessNow(`led${bit}`) > 0.05 ? 1 << bit : 0), 0);
+    const dacCode = () => machine.chips.dac1.counts & 0xff;
+    settle();
+    checks.push(eq('ADC0809 reference follows the solved VCC rail', 5, machine.chips.adc1.vref));
+    for (const [pot, expected] of [[0, 0], [0.5, 128], [1, 255]]) {
+        circuit.setControl('pot0', pot);
+        settle();
+        const observed = ledCode();
+        checks.push({
+            check: `ADC channel 0 at ${pot} shows code near ${expected} on LEDs and DAC`,
+            expected,
+            observed: {leds: observed, dac: dacCode()},
+            ok: Math.abs(observed - expected) <= 2 && dacCode() === (machine.chips.ppi1.outB & 0xff)
+        });
+    }
+    circuit.setControl('sel', 1);
+    circuit.setControl('pot1', 0.25);
+    settle();
+    const channelOne = ledCode();
+    checks.push({
+        check: 'closing the channel switch samples ADC channel 1 near code 64',
+        expected: 64,
+        observed: {leds: channelOne, dac: dacCode(), pa0: machine.chips.ppi1.inA & 1},
+        ok: Math.abs(channelOne - 64) <= 2 && (machine.chips.ppi1.inA & 1) === 1
+    });
+    return summarize(checks);
+}
+
 export async function checkRc2014Cards (bench, circuit, examples) {
     const [{flatWire}, {extractZ80Machine}, {createZ80Adapter}] = await Promise.all([
         import('bw-circuit-ui/model/wire-endpoints.js'),
