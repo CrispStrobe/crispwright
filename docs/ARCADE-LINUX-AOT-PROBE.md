@@ -2526,19 +2526,58 @@ four Linux package tests.
   crops agree through both hits. A right-edge pixel first differs at
   1,730 ms, and a distant bumper's position first differs at 2,190 ms.
 
+### Linux Arcade class references, numeric ranges, and particle order
+
+The audit verified all 1,199 archived inputs. Linux smoke passed
+468 projects, up from 465. All prior passes retained their sampled
+frame hashes. The three newly runnable archives use fractional or
+computed random bounds and all three compiled offline with pinned
+MakeCode. The integrated gate passed 289 unit tests and four Linux
+package tests.
+
+- Protected static class references and public static methods support
+  shared singleton state. A private constructor can be called within
+  its own class. The replay covers repeated lookup, shared mutation,
+  slot zero, and access restrictions.
+- Authored class arrays and numeric arrays can be passed to supported
+  procedures and methods. Class arrays retain their nominal element
+  type when indexed or iterated with `for…of`. Mutation through a
+  parameter is visible to the caller. A class-reference field may take
+  its initial value from an unconditional, same-type constructor
+  parameter assignment before `this` is observed.
+- An initially unset Boolean field has a distinct missing state for
+  each instance. Truth tests and comparisons to `undefined` preserve the
+  difference between unset and assigned false. Empty semicolon members
+  in class declarations are ignored.
+- Fractional `randint` and `Math.randomRange` bounds follow pinned
+  MakeCode's continuous range. Integral bounds still include both
+  ends. Equal bounds consume no random draw, and the compiler
+  evaluates bound expressions in source order. `Math.constrain`
+  accepts fractional sprite motion values without truncation.
+- Legacy numeric `SpriteKind` enums preserve their explicit and
+  implicit values alongside the built-in kinds. The original
+  `vadim-goryunov/testmakecode` archive advances to its tile-location
+  array declaration at `main.ts:13`.
+- Hero Run runs its particle update before the prerender camera
+  update. The 200-frame replay reduces differing RGB samples from
+  114 to 84 and retains both contact times. The early edge-pixel
+  difference and the cloud frame at 2,170 ms match the reference.
+
 ### Next Linux Arcade capabilities
 
 - **Shared project packaging.** Add authored TypeScript and active
   Python project snapshots to the shared app provider. Verify original
   content, regenerated resources, complete payload digests, and
   relocated application behavior with the same standalone package gates.
-- **Hero Run edge pixels and bumper reversal.** Reuse the exact
+- **Hero Run camera shake and bumper reversal.** Reuse the exact
   `sam47933/jumpy-platformer` archive `3913228ca76b66f89f0478d7`
-  and the 200-frame replay. Diagnose the rightmost pixel at (159, 103)
-  before 1,730 ms and the distant bumper's first divergent pose at
-  2,190 ms. Match all RGB frames and sprite poses across the existing
-  replay, keeping the 600 ms interval between hits. Keep the missing
-  `fireGoal` tile in the Cubby fork visible as an input asset issue.
+  and the 200-frame replay. At 1,990 ms the PXT camera draws at
+  (41, 8) and Linux draws at (42, 9); the positions match again at
+  2,010 ms. Compare the shake start timestamps at input dispatch and
+  prerender before altering the damping. Diagnose the offscreen
+  bumper pose difference at 2,190 ms and the visible divergence
+  beginning at 2,350 ms. Match all RGB frames and poses while
+  retaining both hit times and the 600 ms cooldown.
 - **Versioned package gaps.** Rank the exact dependency and version groups
   in `unsupportedDependencyCounts`. Distinguish unsupported packages from
   unqualified versions of already integrated packages. For each admitted
@@ -2558,15 +2597,23 @@ four Linux package tests.
   a live scene. Verify storage, overridden method dispatch and callable
   fields against pinned MakeCode. Re-audit the unchanged Cursor Menu
   archive without broadening the admitted scalar class storage model.
-- **Duckie protected static state and framebuffer reads.** Start
-  with the protected static singleton at `main.ts:125`. Require shared
-  class-level storage across instances, legal derived access, and a
-  source-located error for prohibited reads. Compare initialization order
-  and independent instance arrays against pinned MakeCode. Re-audit
-  Duckie and report its first lighting-frame difference or next
-  unsupported operation. For the separate Vector2 extension, admit
-  typed `Vector2[]` procedure parameters and qualify element types in
-  `for…of` with that exact archived source.
+- **Duckie shade callback.** Start with the arrow callback at
+  `main.ts:158` in the exact Duckie archive. Preserve lexical class
+  receiver capture and protected access to `this.sources`. Qualify
+  framebuffer reads and shade ordering with multiple light sources
+  against pinned MakeCode. Verify captures still point to the owning
+  instance after another light is created.
+- **Vector2 mixed procedure results.** Start at `vectors.ts:212`
+  in the exact Vector2 archive. Inspect `returnVal()` callers and
+  qualify both numeric and class-reference results before admitting
+  a representation. Compare constructor-initialized reference
+  fields and both return paths in a pinned MakeCode replay.
+- **Dino startup and spawned projectiles.** Preserve the exact
+  `bschoun/dino` archive and replay its opening dialog. After the
+  first dismiss input, compare position and spawn timing at the
+  first remaining mismatch at 250 ms. Include a later controller
+  action and retain the qualified fractional velocity and random
+  bounds behavior.
 - **Suspending tile contacts during wall replacement motion.** Use a
   fixture in which a wall callback places a replacement on a tile whose
   handler waits. Preserve the original collision and movement state
