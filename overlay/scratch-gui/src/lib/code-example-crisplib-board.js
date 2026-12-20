@@ -35,22 +35,17 @@ function pinMapFor (device, bench) {
     return pin;
 }
 
-// These two controllers only advertise benches that have a wired replay.
-const qualifiedExpansionBenches = new Set([
-    'nrf24', 'gpio', 'pwm', 'motor', 'servo', '74hc595', '74hc165', 'seven-segment',
-    'tmp36', 'mcp3008', 'ds3231', 'mcp4725', 'at24c02', 'ssd1306', 'pcf8574', 'hd44780'
-]);
 const matrixBenches = new Set(['max7219', 'max7219-chain', 'max7219-scroll']);
 const fiveVoltI2cBenches = new Set(['pcf8574', 'hd44780', 'lcd20']);
 
 const keypadPins = {
-    'arduino-uno': 2, 'arduino-nano': 2, 'arduino-mega': 2, pico: 2, stm32f030: 0, stc89c52rc: 8
+    'arduino-uno': 2, 'arduino-nano': 2, 'arduino-mega': 2, pico: 2, stm32f030: 0, stm32g030: 0,
+    attiny88: 8, stc89c52rc: 8
 };
 
 export function crispLibCircuitAvailability (bench) {
     const transformRefused = {z80: 'Z80 uses a separate native port fixture'};
-    const targets = bench === 'keypad-4x4' ? Object.keys(keypadPins) : Object.keys(boards).filter(device =>
-        (device !== 'stm32g030' && device !== 'attiny88') || qualifiedExpansionBenches.has(bench));
+    const targets = bench === 'keypad-4x4' ? Object.keys(keypadPins) : Object.keys(boards);
     if (bench === 'keypad-4x4') {
         transformRefused.microbit = 'The breakout has no two groups of four consecutive GPIO pins';
         transformRefused.esp8266 = 'The available GPIO pins cannot form two groups of four';
@@ -152,6 +147,7 @@ export function reseatCrispLibCircuit (data, bench, device) {
         for (let i = 0; i < 8; i++) translated.set(`d${i + 2}`, board.pad(keypadPins[device] + i));
     }
     const used = new Set();
+    const bareKeypadController = bench === 'keypad-4x4' && ['stm32g030', 'attiny88'].includes(device);
     const lowVoltage = board.voltage === 3.3;
     const keepFive = lowVoltage && (['motor', 'servo'].includes(bench) || matrixBenches.has(bench) || fiveVoltI2cBenches.has(bench));
     if (keepFive && device === 'stm32g030') {
@@ -180,7 +176,9 @@ export function reseatCrispLibCircuit (data, bench, device) {
             pin.terminal = translated.get(authored);
             if (!pin.terminal) throw new Error(`No ${device} pad for ${authored}`);
             used.add(pin.terminal);
-            if ((lowVoltage || attinySupply) && authored === '5v') wire[other] = {...rail};
+            if (authored === '5v' && (lowVoltage || attinySupply || bareKeypadController)) wire[other] = {...rail};
+            // The authored Uno powers the breadboard. A bare controller instead needs explicit rails.
+            if (bareKeypadController && authored === 'gnd2') wire[other] = {part: 'GND', terminal: 'gnd'};
         }
     }
     if (lowVoltage) {

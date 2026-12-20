@@ -296,7 +296,7 @@ export async function exerciseI2cFrames() {
     return result;
 }
 
-export async function stopBench(language, bench, target = 'arduino-uno') {
+export async function stopBench(language, bench, target = 'arduino-uno', expectedController) {
     const {board, runtime} = await fixture(bench, target);
     const signal = new AbortController();
     const reason = new DOMException('Stopped', 'AbortError');
@@ -307,7 +307,7 @@ export async function stopBench(language, bench, target = 'arduino-uno') {
     board.onChange(stop);
     let status;
     if (language === 'crispbasic') {
-        const runner = createCrispBasicRunner({circuit: {runtime}});
+        const runner = createCrispBasicRunner({circuit: {runtime, expectedController}});
         try { ({status} = await runner.run(crispBasicBenchSource(bench, false, true, target), {signal: signal.signal})); }
         finally { await runner.dispose(); }
     } else {

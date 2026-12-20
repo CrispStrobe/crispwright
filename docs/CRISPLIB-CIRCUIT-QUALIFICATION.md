@@ -321,6 +321,46 @@ CRISPLIB_RESEAT=stm32g030,attiny88 node --test \
   --test-name-pattern '^reseated (stm32g030|attiny88) ' scripts/verify-crisplib-circuit.mjs
 ~~~
 
+### Keypad, display and sensor examples
+
+The same chip and language pickers also offer the remaining editable
+peripheral benches. All five languages use the circuit shown for the
+selected chip.
+
+| What to open | What to watch in the simulator |
+| --- | --- |
+| 4×4 keypad | Press a key in Circuit. The program reports the key's character code and the row pins return to input between scans. |
+| MAX7219 matrix, scrolling rows and two-panel chain | The matrix shows an X, lights the rows in order, or draws distinct patterns on the two panels. Watch the wired panels in Circuit. |
+| HD44780 20×4 and SH1106 text | The LCD writes CRISP on the first row and OK at the end of row four. The OLED shows the title and lower-right clipping sample. |
+| BH1750, AS5600, BMP280 | The program prints a light reading, angle from a software zero, or temperature and pressure. |
+| TCS34725, INA219, MPU6050, VEML7700, SGP30 | Inspect color channels, shunt readings, motion, ambient light, and raw gas readings on the sensor bench. |
+| I²C without pull-ups | The diagnostic detects the held bus and releases its pins on exit. |
+
+The keypad uses PA0–PA3 for rows and PA4–PA7 for columns on STM32G030.
+On ATtiny88 it uses PB0–PB3 and PB4–PB7. STM32G030 sends the MAX7219
+clock, data and LOAD signals from PA3, PA7 and PA0 through a level
+shifter to the 5 V panel. ATtiny88 uses PB5, PB3 and PB2. The sensor
+examples use the I²C pin assignments above.
+
+The display replay checks all eight scrolling rows, independent
+contents on both chained panels, the 20×4 LCD's fourth row, and exact
+SH1106 output bytes. The sensor and keypad replays check the expected
+readings and pin release. All 150 cases in this batch passed. A separate
+set of 90 Stop checks covers nine diagnostics on both boards in all five
+languages.
+
+~~~sh
+boards='stm32g030|attiny88'
+peripherals='max7219|bh1750|as5600|bmp280|tcs34725|ina219|mpu6050|veml7700|sgp30|keypad-4x4|bus-held'
+displays='scrolls all eight visible MAX7219 rows|drives two MAX7219 panels from editable source|draws with named display controls for (lcd20|sh1106)'
+CRISPLIB_RESEAT=stm32g030,attiny88 CRISPLIB_CHECK_DISPLAY_CONTROLS=1 \
+  node --test --test-name-pattern "reseated ($boards) .* exercises ($peripherals)$| ($displays) on ($boards)$" \
+  scripts/verify-crisplib-circuit.mjs
+
+CRISPLIB_RESEAT=stm32g030,attiny88 node --test \
+  --test-name-pattern '^reseated (stm32g030|attiny88) .* Stop releases ' scripts/verify-crisplib-circuit.mjs
+~~~
+
 ## Named peripheral APIs
 
 The 20 editable peripheral suites use named calls in the five Circuit

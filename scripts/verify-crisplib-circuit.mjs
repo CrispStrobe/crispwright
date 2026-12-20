@@ -24,6 +24,12 @@ const libraries = ['gpio', 'pwm', 'motor', 'pcf8574', 'hd44780',
     'ds3231', 'mcp4725', 'at24c02', 'max7219', 'mcp3008', 'bh1750', 'as5600', 'ssd1306', 'bmp280', 'servo',
     'tcs34725', 'ina219', 'mpu6050', 'veml7700', 'sgp30', '74hc595', '74hc165', 'seven-segment', 'keypad-4x4', 'tmp36'];
 const languages = ['ack-basic', 'crispbasic', 'logo', 'cowgol', 'pascal'];
+const circuitProfileFor = (language, board) => {
+    if (language !== 'crispbasic') return null;
+    const profile = basicProfileFor(board, CRISPBASIC_CIRCUIT_PROFILE);
+    assert.equal(profile?.id, CRISPBASIC_CIRCUIT_PROFILE, board);
+    return profile;
+};
 const checkTmp36 = result => {
     const [input, reference] = result.adcVoltages;
     assert.ok(Math.abs(input - 0.75) < 0.001);
@@ -123,8 +129,9 @@ after(async () => {
 for (const language of languages) {
     for (const board of crispLibCircuitAvailability('max7219-scroll').targets) {
         test(`${language} scrolls all eight visible MAX7219 rows on ${board}`, {timeout: 90000}, async () => {
-            const result = await page.evaluate(([lang, device]) =>
-                window.bench.runBench(lang, 'max7219-scroll', false, null, device), [language, board]);
+            const result = await page.evaluate(([lang, device, controller]) =>
+                window.bench.runBench(lang, 'max7219-scroll', false, null, device, controller),
+            [language, board, circuitProfileFor(language, board)]);
             assert.equal(result.status, language === 'crispbasic' ? 'completed' : 0, result.text);
             assert.deepEqual(result.matrixRows, [0, 1, 2, 3, 4, 5, 6, 7]);
             assert.equal(result.released, true);
@@ -134,8 +141,9 @@ for (const language of languages) {
 for (const language of languages) {
     for (const board of crispLibCircuitAvailability('max7219-chain').targets) {
         test(`${language} drives two MAX7219 panels from editable source on ${board}`, {timeout: 90000}, async () => {
-            const result = await page.evaluate(([lang, device]) =>
-                window.bench.runBench(lang, 'max7219-chain', false, null, device), [language, board]);
+            const result = await page.evaluate(([lang, device, controller]) =>
+                window.bench.runBench(lang, 'max7219-chain', false, null, device, controller),
+            [language, board, circuitProfileFor(language, board)]);
             assert.equal(result.status, language === 'crispbasic' ? 'completed' : 0, result.text);
             assert.match(result.text, /CIRCUIT[- ]OK/);
             assert.deepEqual(result.matrixPair, [
@@ -476,9 +484,9 @@ if (process.env.CRISPLIB_CHECK_DISPLAY_CONTROLS) {
                         codeExample.language === (language === 'crispbasic' ? 'basic' : language));
                     assert.ok(variant, 'Missing the editable Circuit example');
                     const source = board === 'arduino-uno' ? variant.codeExample.source : null;
-                    const result = await page.evaluate(([lang, id, code, target]) =>
-                        window.bench.runBench(lang, id, false, code, target, null, 180000),
-                    [language, bench, source, board]);
+                    const result = await page.evaluate(([lang, id, code, target, controller]) =>
+                        window.bench.runBench(lang, id, false, code, target, controller, 180000),
+                    [language, bench, source, board, circuitProfileFor(language, board)]);
                     assert.equal(result.status, language === 'crispbasic' ? 'completed' : 0, result.text);
                     assert.match(result.text, /CIRCUIT[- ]OK/);
                     assert.equal(result.released, true);
@@ -646,14 +654,18 @@ if (process.env.CRISPLIB_RESEAT) {
                 });
             }
         }
-        for (const language of languages) {
-            test(`reseated ${target} ${language} PWM Stop releases the selected board`, {timeout: 90000}, async () => {
-                const result = await page.evaluate(([lang, device]) => window.bench.stopBench(lang, 'pwm', device),
-                    [language, target]);
-                const {elapsedMs, ...outcome} = result;
-                assert.ok(elapsedMs >= 2 && elapsedMs <= 16, `Unexpected stop time ${elapsedMs} ms`);
-                assert.deepEqual(outcome, {status: 'cancelled', stopped: true, powered: false, released: true});
-            });
+        for (const [bench, minimum, maximum] of circuitStopChecks) {
+            if (!crispLibCircuitAvailability(bench).targets.includes(target)) continue;
+            for (const language of languages) {
+                test('reseated ' + target + ' ' + language + ' Stop releases ' + bench, {timeout: 90000}, async () => {
+                    const result = await page.evaluate(([lang, id, device, controller]) =>
+                        window.bench.stopBench(lang, id, device, controller),
+                    [language, bench, target, circuitProfileFor(language, target)]);
+                    const {elapsedMs, ...outcome} = result;
+                    assert.ok(elapsedMs >= minimum && elapsedMs <= maximum, 'Unexpected stop time ' + elapsedMs + ' ms');
+                    assert.deepEqual(outcome, {status: 'cancelled', stopped: true, powered: false, released: true});
+                });
+            }
         }
     }
 }

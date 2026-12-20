@@ -7,6 +7,10 @@ and `LANES.md`.
 
 ## 2026-12-20
 
+- The STM32G030 and ATtiny88 gallery stage covers 31 editable
+  CrispLib benches. The [qualification guide](docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#use-the-stm32g030-or-attiny88-in-editable-examples)
+  records the board choices, wiring, display checks, and Stop replay.
+
 - The nRF24 Pseudocode exporter uses the CrispLib driver for numeric bytes,
   bounded text packets, and packet reads. The wired simulator replay covers
   byte 0, byte 255, text, an empty receive, and disconnected SCK on seven

@@ -86,15 +86,18 @@ test('new CrispLib peripherals include five editable programs and matching schem
 });
 
 test('STM32G030 and ATtiny88 offer the qualified editable peripheral benches', async () => {
-    const benches = ['gpio', 'pwm', 'motor', 'servo', '74hc595', '74hc165', 'seven-segment',
-        'tmp36', 'mcp3008', 'ds3231', 'mcp4725', 'at24c02', 'ssd1306', 'pcf8574', 'hd44780', 'nrf24'];
+    const benches = Object.keys(peripheralFixtures);
+    const lessonNames = {sh1106: 'sh1106-text'};
     const targets = ['stm32g030', 'attiny88'];
     const cards = new Map(crispLibCircuitExamples().map(card => [card.id, card]));
 
     for (const bench of benches) {
-        const card = cards.get('crisplib-' + bench);
+        const card = cards.get('crisplib-' + (lessonNames[bench] || bench));
         assert.ok(card, bench);
-        const path = new URL('../overlay/scratch-gui/static/code-examples/' + peripheralFixtures[bench], import.meta.url);
+        const file = peripheralFixtures[bench];
+        const relative = file.startsWith('examples/') ? file.replace(/^examples\//, 'native-examples/') :
+            'static/code-examples/' + file;
+        const path = new URL('../overlay/scratch-gui/' + relative, import.meta.url);
         const fixture = JSON.parse(await readFile(path, 'utf8'));
         for (const target of targets) {
             assert.ok(card.targets.includes(target), bench + ' / ' + target);
@@ -103,13 +106,18 @@ test('STM32G030 and ATtiny88 offer the qualified editable peripheral benches', a
                 assert.equal(resolveCrispLibGalleryChoice(card, {device: target, variant: variant.id}).example, card);
             }
             const wired = reseatCrispLibCircuit(structuredClone(fixture), bench, target);
-            const controller = wired.parts.find(part => part.id === 'uno');
+            const controller = wired.parts.find(part => part.id === (bench === 'max7219-chain' ? 'avr' : 'uno'));
             if (target === 'attiny88') {
-                const vcc = wired.wires.find(({to}) => to.part === controller.id && to.terminal === 'vcc');
-                const avcc = wired.wires.find(({to}) => to.part === controller.id && to.terminal === 'avcc');
-                assert.deepEqual(avcc.from, vcc.from, bench + ' supply');
+                const supplyEndpoint = terminal => wired.wires.flatMap(({from, to}) => {
+                    if (to.part === controller.id && to.terminal === terminal) return [from];
+                    if (from.part === controller.id && from.terminal === terminal) return [to];
+                    return [];
+                });
+                const vcc = supplyEndpoint('vcc');
+                assert.equal(vcc.length, 1, bench + ' supply');
+                assert.deepEqual(supplyEndpoint('avcc'), vcc, bench + ' analog supply');
                 if (fixture.vcc === 3.3) {
-                    const supply = wired.parts.find(part => part.id === vcc.from.part);
+                    const supply = wired.parts.find(part => part.id === vcc[0].part);
                     assert.equal(supply.params.volts, 5, bench);
                     assert.equal(wired.vcc, 3.3, bench);
                 }
@@ -123,7 +131,7 @@ test('STM32G030 and ATtiny88 offer the qualified editable peripheral benches', a
                     assert.ok(visible.has(endpoint.terminal), bench + ' / ' + endpoint.terminal);
                 }
             }
-            if (['motor', 'servo', 'pcf8574', 'hd44780'].includes(bench)) {
+            if (['motor', 'servo', 'pcf8574', 'hd44780', 'lcd20'].includes(bench) || bench.startsWith('max7219')) {
                 assert.equal(wired.parts.find(part => part.id === 'VCC').params.volts, 5, bench);
                 assert.equal(wired.parts.find(part => part.id === 'controllerSupply').params.volts, 3.3, bench);
             }
@@ -131,10 +139,8 @@ test('STM32G030 and ATtiny88 offer the qualified editable peripheral benches', a
     }
 
     assert.match(nrf24BenchPseudocode('stm32g030'), /PART transmitter = NRF24L01 CE PA5 CSN PA0/);
-    for (const target of targets) {
-        for (const bench of ['keypad-4x4', 'max7219', 'lcd20']) {
-            assert.ok(!crispLibCircuitAvailability(bench).targets.includes(target), target + ' / ' + bench);
-        }
+    for (const bench of benches) {
+        assert.ok(!crispLibCircuitAvailability(bench).targets.includes('z80'));
     }
 });
 

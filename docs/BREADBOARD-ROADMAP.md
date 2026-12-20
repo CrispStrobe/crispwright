@@ -455,12 +455,13 @@ software compatibility is an additional milestone.
 
 ## Editable CrispLib examples on STM32G030 and ATtiny88
 
-- Qualify each gallery addition in all five hosted languages on both boards.
-  The GPIO, PWM, motor, servo, shift-register, digit, ADC, DAC, RTC, EEPROM,
-  expander, LCD and OLED batch is covered by the [wired replay](CRISPLIB-CIRCUIT-QUALIFICATION.md#use-the-stm32g030-or-attiny88-in-editable-examples).
-- Extend the keypad, MAX7219, HD44780 20×4 and remaining sensor examples.
-  For each chip and peripheral, check that the Code and Circuit galleries
-  offer the verified language choices, that every wire lands on a visible
-  terminal, and that replay verifies the peripheral output and pin release.
-  Verify the 3.3 V controller and 5 V peripheral supply independently where
-  the two voltages share a circuit.
+- The staged gallery covers the 31 editable peripheral benches on both
+  boards. The [wired replay](CRISPLIB-CIRCUIT-QUALIFICATION.md#use-the-stm32g030-or-attiny88-in-editable-examples)
+  covers the five languages, the keypad and display results, sensor readings,
+  controller voltage, and pin release after Stop.
+- During the next board and Circuit UI pin update, include the MAX7219
+  image control from [cw-board #944](https://github.com/CrispStrobe/cw-board/pull/944)
+  and MCU signal routing from [cw-circuit-ui #280](https://github.com/CrispStrobe/cw-circuit-ui/pull/280).
+  Done when the pinned package checks pass, the scrolling example shows
+  all eight rows, and the MAX7219 wires terminate on visible MCU pads
+  in the Circuit view.

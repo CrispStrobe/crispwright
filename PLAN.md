@@ -163,9 +163,6 @@ Rules for this file (read before editing):
   *Done when:* the pinned board engine passes its release checks and the served
   Circuit and Code galleries load the qualified chip and language combinations
   with the expected packet, input, and display results.
-- Extend the [STM32G030 and ATtiny88 peripheral batches](docs/BREADBOARD-ROADMAP.md#editable-crisplib-examples-on-stm32g030-and-attiny88).
-  *Done when:* each new chip and language choice opens its wired example and
-  pins are released when the simulation ends or the user clicks Stop.
 - Older campaign residue: the causes of the four failed gates in Build 40869128682 (from the retained originals), the profiling-build initial-JavaScript byte guard, and reconciliation notes on the closed PRs #1515, #1516, #1517 and #1538.
   *Done when:* docs/CIRCUIT-INSTRUMENT-REGRESSION.md names a cause per failed gate (or the owner closes them as superseded by green Build 41735633603), a hosted run shows the byte guard failing on growth, and each closed PR names its landing.
 - Owner chooses the next circuit priority from the candidates in the notes.
