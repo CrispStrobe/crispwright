@@ -7,6 +7,7 @@ and `LANES.md`.
 
 ## 2026-12-19
 
+- Main's CrispBASIC production step is green: [run 50528260607](https://github.com/CrispStrobe/crispwright/actions/runs/50528260607) on 1baa95c1f6 completed with success after the route fixes in #2887; branch `fix/main-red-crispbasic-routes` is retired.
 - BW-PAS-01 (preserve published routes and saved Pascal programs) verified done: `test/code-source-document.test.mjs` covers old project → edit → save → reopen on the historical ACK route with CRLF and non-ASCII comments, independent drafts across engine and machine switches, and an unknown engine; with `test/ack-external-em-code.test.mjs` 55/55 pass on main `8156a1ded5`. Supplier package #2281 merged 2026-12-06; #2284 closed ([notes](notes/pascal.md)).
 - Handoff T1 (land bw-board pin #2665) superseded: #2665 closed unmerged, main's cw-board pin has since moved past it, and its remaining condition (main Build green including `browser (light2)`, deploy succeeded) is the Code-matrix lane's main-Build task. T10's branch `ci/heavy-timeout-40` and worktree are gone ([notes](notes/ci-deploy.md)).
 - Main-red repairs folded into [#2887](https://github.com/CrispStrobe/crispwright/pull/2887) ([8156a1ded5](https://github.com/CrispStrobe/crispwright/commit/8156a1ded5)): #2876 (devices re-pin, reader coverage, Z80/N2f fixtures, schematic baselines), #2878 (unit fixes, scoped browser gates, picker gates), #2885 and an `APPSTORE_APP_ID` fallback; CrispBASIC and `debugger-focused` green on its head.

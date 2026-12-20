@@ -107,7 +107,9 @@ const audit = ({handler, build, main, mobile, ack, runtime, peers, editor}) => {
     const entries = all.filter(entry => entry.cfg !== PEER_CFG);
     const registered = entries.map(entry => entry.name);
     // 48: download_machine_media (3ec6a62e6, desktop-only reviewed DOS guest media) joined the 47.
-    assert.equal(registered.length, 48, 'review a deliberate command-count change');
+    // 51: ev3_wifi_connect, ev3_wifi_exchange and ev3_wifi_disconnect (2395c086f7, #2862,
+    // EV3 Direct Wi-Fi TCP 5555 transport) joined the 48.
+    assert.equal(registered.length, 51, 'review a deliberate command-count change');
     assert.equal(new Set(registered).size, registered.length, 'handler commands must be unique');
     assert.equal(new Set(manifested).size, manifested.length, 'manifest commands must be unique');
     assert.deepEqual(uniqueSorted(manifested), uniqueSorted(registered),

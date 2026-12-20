@@ -444,6 +444,7 @@ export function arcadeProjectAssetLookup (projectFiles) {
                 companion === omitGeneratedFactories(companion, TILE_FACTORY, 'myTiles'));
             if (!omittedFactory) mapGalleries[filename] = source;
             for (const {key, tile} of entries) {
+                // gate-shapes-allow: PXT names a project tile myTiles.<last segment>; the duplicate check is over that generated member name.
                 const member = `myTiles.${key.split('.').at(-1)}`;
                 if (tiles.has(member)) throw new Error(`${filename}: Duplicate project tile member ${member}.`);
                 tiles.set(member, tile);

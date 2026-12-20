@@ -16,7 +16,7 @@ assert.ok(begin >= 0 && end > begin, 'extract the complete shipping receipt vali
 const validate = new Function('assert', 'readFile', 'path', 'root', 'receipt', 'source', 'pins', 'digest', 'process',
     `return (async () => {${verifier.slice(begin, end)}})();`);
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
-const repository = 'CrispStrobe/brickwright';
+const repository = 'CrispStrobe/crispwright';
 const runId = '46200423934';
 const runUrl = `https://github.com/${repository}/actions/runs/${runId}`;
 
@@ -54,9 +54,10 @@ test('the official verifier rejects former, foreign and lookalike repository run
     const {receipt, check} = await fixture(t);
     for (const url of [
         `https://github.com/CrispStrobe/brickwright-lite/actions/runs/${runId}`,
-        `https://github.com/another-owner/brickwright/actions/runs/${runId}`,
+        `https://github.com/CrispStrobe/brickwright/actions/runs/${runId}`,
+        `https://github.com/another-owner/crispwright/actions/runs/${runId}`,
         `https://github.com/CrispStrobe/another-repository/actions/runs/${runId}`,
-        `https://example.invalid/CrispStrobe/brickwright/actions/runs/${runId}`,
+        `https://example.invalid/CrispStrobe/crispwright/actions/runs/${runId}`,
         `${runUrl}?repository=another`, `${runUrl}/extra`
     ]) {
         await assert.rejects(check({...receipt, build: {...receipt.build, runUrl: url}}),

@@ -35,16 +35,13 @@ for (const name of PACKAGES) {
     test(`${name}: the installed package preserves its actual upstream licence`, () => {
         assert.ok(fs.existsSync(rootCopy(name)), `${name} has no LICENSE in node_modules — the package stopped shipping it`);
         const text = fs.readFileSync(rootCopy(name), 'utf8');
-        if (name === 'bw-board') {
-            assert.ok(licenceLooksReal(text), `${name}/LICENSE is not a real MIT notice with a year`);
-            assert.match(text, /CrispStrobe/, `${name}/LICENSE does not name the upstream holder`);
-        } else {
-            assert.equal(name, 'bw-circuit-ui', 'classify any newly pinned package explicitly');
-            assert.match(text, /^Mozilla Public License Version 2\.0\r?\n/);
-            assert.match(text, /Exhibit A/);
-            assert.match(text, /Exhibit B/);
-        }
-        const license = name === 'bw-board' ? 'MIT' : 'MPL-2.0';
+        // Both packages are MPL-2.0: cw-board was relicensed from MIT upstream
+        // (CrispStrobe/cw-board#896, 2026-12-18).
+        assert.ok(['bw-board', 'bw-circuit-ui'].includes(name), 'classify any newly pinned package explicitly');
+        assert.match(text, /^Mozilla Public License Version 2\.0\r?\n/);
+        assert.match(text, /Exhibit A/);
+        assert.match(text, /Exhibit B/);
+        const license = 'MPL-2.0';
         assert.equal(fs.readFileSync(path.join(ROOT, 'overlay/scratch-gui/static/licenses', `${name}.${license}.txt`), 'utf8'), text,
             'the app static notice preserves the complete installed LICENSE bytes');
     });

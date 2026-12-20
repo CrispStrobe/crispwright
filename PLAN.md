@@ -25,15 +25,14 @@ Rules for this file (read before editing):
 
 - Handoff T4–T8 (docs/HANDOFF-2026-12-11-MAIN-GREEN.md): P21 blocking again, new circuit not inheriting the previous clock, device reset audit, census drift, Robot Lab speed wait.
   *Done when:* each meets its definition of done in the handoff doc.
-- Get main's CrispBASIC production step green: the scripts after `verify-code-machine-profile-regressions` (list in the notes).
-  Owned by branch `fix/main-red-crispbasic-routes`.
-  *Done when:* every workflow on main is success or skipped, each fix saying whether product or script changed.
 - Stage extension for the machine-bus blocks (VIA, VDP, AY, memory, ACIA, CRTC, input buffer), driving the cw-board chip models in the example's circuit.
   Owned by branch `feat/stage-machine-bus` ([claim](lanes/2026-12-19-stage-machine-bus-extension.md)).
   *Done when:* `w65c02-music-workstation` and `z80-text-terminal` run in the real-VM gate and their `compileOnly` marker is gone upstream.
-- Fix main's reds left after #2887: the "BrickWright Project" title and ADC point-mode timeout in `scripts/verify-circuit-ux.mjs`, stale translations in the deploy manifest step, and any Build leftover.
-  Owned by branch `fix/main-red-followup` ([claim](lanes/2026-12-19-main-red-followup.md)).
+- Fix main's reds left after #2887 and the 2026-12-19 merges (Build 50534446247: rename leftovers, cw-board's MPL relicence, unwired modules, the Arcade differential's posted-error stop, EV3 Wi-Fi Tauri ACL).
+  Owned by branch `fix/main-red-3` ([claim](lanes/2026-12-19-main-red-followup.md)).
   *Done when:* main's Build and deploy complete green, or each remaining red has a written owner decision.
+- Make sb3-creator write a declared part name into a device menu argument as that menu's shadow (`devices_menu_lcds` and the other `+menu` arguments #2883 introduced), and read it back in the decompiler and emitters. Today it writes a text literal, which loses the dropdown; `test/extension-menu-args.test.mjs` reds on the six LCD blocks in the shipped examples.
+  *Done when:* that test passes with the corpus unchanged and every `.bw` example round-trips.
 - Owner decides on required status checks for main (T11) and on fanning browser gates out beyond the two shards.
   *Done when:* both decisions are recorded in the notes.
 - Make the deploy guard check deployment success, not record existence, so a failed newest `deploy-pages` cannot leave the site a commit behind.
@@ -311,7 +310,7 @@ Rules for this file (read before editing):
   *Done when:* a user-authored part round-trips through `.sb3` save/load and simulates cleanly on a breadboard.
 - **CAD-ENCLOSURE-STL — Board-aware 3D enclosure / mount STL export *(implemented)*:** Generate a parametric 3D-printable tray/case with port and screen cutouts from active Circuit board/display/button coordinates (`overlay/scratch-gui/src/lib/cad-enclosure-stl.js`, MCP tool `export_enclosure_stl`, verified by `test/cad-enclosure-stl.test.mjs`).
   *Done when:* exported STL passes manifold/watertight validation with cutouts matching board footprint dimensions.
-- **ROBOT-MATS — Robot Lab challenge mats & multi-run telemetry overlay (Implemented):** Selectable challenge mats (`line-follower-oval`, `obstacle-slalom`, `mission-cargo`) with bilingual EN/DE metadata, deterministic per-frame and recorded-run scoring, SVG mat/trajectory rendering (`overlay/scratch-gui/src/lib/robot-challenge-mats.js`), and A/B run comparison overlays in Time Plot (`measurementOverlayPlotGeometry` / `SimLabMeasurementPlot`), verified in `test/robot-challenge-mats.test.mjs`.
+- **ROBOT-MATS — Robot Lab challenge mats & multi-run telemetry overlay (model and tests landed; no pane offers a mat yet, see notes/standing-debt.md §4.14):** Selectable challenge mats (`line-follower-oval`, `obstacle-slalom`, `mission-cargo`) with bilingual EN/DE metadata, deterministic per-frame and recorded-run scoring, SVG mat/trajectory rendering (`overlay/scratch-gui/src/lib/robot-challenge-mats.js`), and A/B run comparison overlays in Time Plot (`measurementOverlayPlotGeometry` / `SimLabMeasurementPlot`), verified in `test/robot-challenge-mats.test.mjs`.
   *Done when:* two recorded runs overlay cleanly in Time Plot and deterministic mat scoring passes in CI.
 - **EDU-TRAINER — All-in-one university trainer preset & PID/protocol lab wave *(implemented)*:** Locked trainer-board circuit preset (ESP32-S3 MCU + mux 7-seg + 4x4 keypad + 16x2 I2C LCD + `thermal_plant` + piezo buzzer) with 5 bilingual EN/DE guided labs and deterministic functional verification harnesses (`overlay/scratch-gui/src/lib/edu-trainer-labs.js`, MCP tools `list_edu_trainer_labs` / `run_edu_trainer_lab`, verified by `test/edu-trainer-labs.test.mjs`).
   *Done when:* all 5 lab circuits pass automated functional checks across English and German locales.

@@ -15,7 +15,7 @@ const drivers = [
     'verify-arcade-controller-repeat-authoring-gui.mjs'
 ];
 const observedRun = '46199315544';
-const observedUrl = 'https://github.com/CrispStrobe/brickwright/actions/runs/' + observedRun;
+const observedUrl = 'https://github.com/CrispStrobe/crispwright/actions/runs/' + observedRun;
 const memberName = node => node?.type === 'Identifier' ? node.name :
     node?.type === 'MemberExpression' && !node.computed ?
         memberName(node.object) + '.' + memberName(node.property) : '';
@@ -51,12 +51,13 @@ for (const name of drivers) {
     test(name + ': rejects a different repository, host or run identity', () => {
         const invalid = [
             'https://github.com/CrispStrobe/brickwright-lite/actions/runs/' + observedRun,
-            'https://github.com/another-owner/brickwright/actions/runs/' + observedRun,
+            'https://github.com/CrispStrobe/brickwright/actions/runs/' + observedRun,
+            'https://github.com/another-owner/crispwright/actions/runs/' + observedRun,
             'https://github.com/CrispStrobe/another-repository/actions/runs/' + observedRun,
-            'https://example.invalid/CrispStrobe/brickwright/actions/runs/' + observedRun,
+            'https://example.invalid/CrispStrobe/crispwright/actions/runs/' + observedRun,
             observedUrl + '0',
             observedUrl + '#different-run',
-            'http://github.com/CrispStrobe/brickwright/actions/runs/' + observedRun
+            'http://github.com/CrispStrobe/crispwright/actions/runs/' + observedRun
         ];
         for (const runUrl of invalid) {
             assert.throws(() => evaluate(statement, runUrl), {code: 'ERR_ASSERTION'}, runUrl);
@@ -65,7 +66,7 @@ for (const name of drivers) {
     });
 
     test(name + ': restoring the former repository reproduces the hosted failure', () => {
-        const old = statement.replace('/brickwright/actions/', '/brickwright-lite/actions/');
+        const old = statement.replace('/crispwright/actions/', '/brickwright/actions/');
         assert.notEqual(old, statement, 'the control restores the previous repository in the actual assertion');
         assert.throws(() => evaluate(old, observedUrl), {code: 'ERR_ASSERTION'});
     });

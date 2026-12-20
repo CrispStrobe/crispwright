@@ -49,8 +49,8 @@ test('the disclaimers name every brand the import/export menus show', () => {
     const store = readFileSync(path.join(REPO, 'docs/app-store-metadata.md'), 'utf8');
     const places = {
         'README "Affiliation"': between(readme, 'Not affiliated with', 'owners.'),
-        'App Store (en)': between(store, 'Brickwright is not affiliated with', 'owners.'),
-        'App Store (de)': between(store, 'Brickwright steht in keiner Verbindung', 'Inhabern.')
+        'App Store (en)': between(store, 'CrispWright is not affiliated with', 'owners.'),
+        'App Store (de)': between(store, 'CrispWright steht in keiner Verbindung', 'Inhabern.')
     };
     for (const [where, text] of Object.entries(places)) {
         const missing = names.filter(n => !text.replace(/\s+/g, ' ').includes(n));
