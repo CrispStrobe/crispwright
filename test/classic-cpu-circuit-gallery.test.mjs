@@ -129,13 +129,43 @@ test('the 8085 bus gallery circuit uses the placed SRAM and refuses the demo wit
         assert.equal(Circuit.fromJSON(circuit.toJSON()).netlistError, null);
         const sram = board.getDeviceState('ram').mem;
         const bootOpcode = sram[0];
+        const portAliasByte = sram[0x42];
         if (!aleConnected) board.setControl('link', 0);
         board.setControl('run', 1);
         tick(750);
         assert.equal(board.ledBrightnessNow('lamp') > 0.05, aleConnected);
         assert.deepEqual(Array.from(sram.slice(0x2000, 0x2002)), aleConnected ? [0x11, 0x22] : [0, 0]);
         assert.equal(sram[0], bootOpcode);
-        assert.equal(sram[0x42], 0);
+        assert.equal(sram[0x42], portAliasByte);
         if (!aleConnected) assert.equal(board.getDeviceState('latch').reg, 0);
+    }
+});
+
+test('the 8085 SRAM lesson wakes from HLT on wired RST 7.5 and TRAP', async () => {
+    const id = 'i8085-wired-sram-bus';
+    for (const disconnect of [undefined, 'RST75']) {
+        const {board, tick} = await open(id, {disconnect});
+        const ram = board.getDeviceState('ram').mem;
+        board.setControl('run', 1);
+        tick(750);
+        const cpu = board.getDeviceState('cpu').machine;
+        assert.equal(cpu.halted, true);
+        assert.equal(cpu.pc, 0x65);
+
+        board.setControl('rst75', 1);
+        tick(500);
+        assert.equal(cpu.interruptLog.some(irq => irq.vector === 0x3c), !disconnect);
+        assert.equal(board.ledBrightnessNow('irq-lamp') > 0.05, !disconnect);
+        assert.equal(ram[0x2002], disconnect ? 0 : 0x75);
+        assert.deepEqual([...ram.slice(0x6ffe, 0x7000)], disconnect ? [0, 0] : [0x65, 0]);
+        assert.equal(cpu.halted, true);
+
+        board.setControl('trap', 1);
+        tick(500);
+        assert.equal(cpu.interruptLog.at(-1).vector, 0x24);
+        assert.equal(ram[0x2003], 0x24);
+        assert.ok(board.ledBrightnessNow('irq-lamp') < 0.001);
+        assert.equal(cpu.pc, 0x65);
+        assert.equal(cpu.halted, true);
     }
 });

@@ -971,3 +971,19 @@ lights its LED after checking the readback. With ALE open those writes
 never reach SRAM. Opening ALE during execution also leaves the last
 nonzero address on the latch outputs. The slow bus phases qualify
 ordering and electrical ownership within the simulator.
+
+### Wake the wired 8085 from HLT
+
+The SRAM gallery lesson now parks in HLT after readback. Its wired RST 7.5
+and TRAP switches can wake it. The panel reports the last accepted vector
+and the yellow LED follows the handler. The regression checks read the
+return address from placed SRAM, verify the vector fetch and RET, and repeat
+with RST 7.5 disconnected. Core tests cover the EI delay and TRAP with
+maskable interrupts disabled.
+
+The intake also combines cw-board #939 and cw-circuit-ui #273 with the
+trainer examples. The bare-part 8085 extractor refuses an open ALE or
+latch output-enable connection. The MC6809 PIA now samples its attached
+pin before returning the first read. The extracted maps and the saved
+trainer simulations have separate test coverage. Launching a bare-chip
+extraction with the Circuit media loader remains a follow-up.

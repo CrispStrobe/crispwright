@@ -23,8 +23,11 @@ function readPanel(board, id, kind) {
         const ramParts = board.getParts().filter(part => part.kind === '62256');
         const mem = ramParts.length === 1 ? board.getDeviceState(ramParts[0].id)?.mem : null;
         const byteLabel = address => hexAddress(address) + '=' + mem[address].toString(16).toUpperCase().padStart(2, '0');
-        const detail = mem ? 'SRAM ' + byteLabel(0x2000) + ' · ' + byteLabel(0x2001) : '';
-        return {running: running && !machine.halted, error: error || machine.fault, detail};
+        const memory = mem ? 'SRAM ' + byteLabel(0x2000) + ' · ' + byteLabel(0x2001) : '';
+        const irq = machine.interruptLog.at(-1);
+        const vector = irq && (irq.kind === 'rst75' ? 'RST 7.5' : 'TRAP') + ' → ' + hexAddress(irq.vector);
+        return {running: running && !machine.halted, halted: running && machine.halted,
+            error: error || machine.fault, detail: [memory, vector].filter(Boolean).join(' · ')};
     }
     if (kind === 'i8085-trainer') {
         const last = machine.interruptLog.at(-1);
@@ -76,7 +79,7 @@ function TrainerControls({board, part, locale}) {
         <section aria-label={LABELS[kind]} data-classic-trainer={kind}
             style={{padding: '6px 10px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8}}>
             <strong>{LABELS[kind]}</strong>
-            <span>{panel.running ? 'RUN' : elf ? 'LOAD' : (german ? 'Stopp' : 'Stopped')}</span>
+            <span>{panel.running ? 'RUN' : panel.halted ? 'HLT' : elf ? 'LOAD' : (german ? 'Stopp' : 'Stopped')}</span>
             {panel.detail && (terminal ? <pre role="log" aria-label={LABELS[kind]}
                 style={{margin: 0, maxHeight: 72, minWidth: 48, overflow: 'auto', whiteSpace: 'pre-wrap'}}>{panel.detail}</pre> :
                 <samp>{panel.detail}</samp>)}

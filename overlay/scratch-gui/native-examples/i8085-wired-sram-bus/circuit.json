@@ -4,13 +4,17 @@
   "parts": [
     {"id":"cpu","kind":"i8085-bus-trainer","x":310,"y":330,"terminals":["AD0","AD1","AD2","AD3","AD4","AD5","AD6","AD7","A8","A9","A10","A11","A12","A13","A14","A15","ALE","RDb","WRb","IOM","LA0","LA1","LA2","LA3","LA4","LA5","LA6","LA7","RUN","IN0","RST75","TRAP","OUT0","OUT1","5v","gnd"],"params":{"instructionHz":40},"declName":"8085 bus trainer"},
     {"id":"latch","kind":"74hc373","x":630,"y":150,"terminals":["oeb","q0","d0","d1","q1","q2","d2","d3","q3","gnd","le","q4","d4","d5","q5","q6","d6","d7","q7","vcc"],"params":{},"declName":"Address latch"},
-    {"id":"ram","kind":"62256","x":955,"y":320,"terminals":["a14","a12","a7","a6","a5","a4","a3","a2","a1","a0","d0","d1","d2","gnd","vcc","web","a13","a8","a9","a11","oeb","a10","csb","d7","d6","d5","d4","d3"],"params":{"contents":[62,17,50,0,32,62,34,50,1,32,50,0,128,58,1,32,254,34,194,25,0,62,1,211,66,118]},"declName":"Program and work SRAM"},
+    {"id":"ram","kind":"62256","x":955,"y":320,"terminals":["a14","a12","a7","a6","a5","a4","a3","a2","a1","a0","d0","d1","d2","gnd","vcc","web","a13","a8","a9","a11","oeb","a10","csb","d7","d6","d5","d4","d3"],"params":{"contents":[62,17,50,0,32,62,34,50,1,32,50,0,128,58,1,32,254,34,194,80,0,62,1,211,66,195,96,0,0,0,0,0,0,0,0,0,62,36,50,3,32,62,1,211,66,201,0,0,0,0,0,0,0,0,0,0,0,0,0,0,62,117,50,2,32,62,3,211,66,201,0,0,0,0,0,0,0,0,0,0,118,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,49,0,112,251,118,195,99,0,0]},"declName":"Program and work SRAM"},
     {"id":"decode","kind":"74hc32","x":640,"y":510,"terminals":["1a","1b","1y","2a","2b","2y","gnd","3y","3a","3b","4y","4a","4b","vcc"],"params":{},"declName":"SRAM select"},
     {"id":"run","kind":"switch","x":92,"y":245,"terminals":["a","b"],"params":{"closed":false},"declName":"RUN"},
     {"id":"link","kind":"switch","x":452,"y":110,"terminals":["a","b"],"params":{"closed":true},"declName":"ALE link"},
     {"id":"bias","kind":"resistor","x":500,"y":198,"terminals":["a","b"],"params":{"ohms":33000},"declName":"LE pull-down"},
     {"id":"limit","kind":"resistor","x":176,"y":421,"terminals":["a","b"],"params":{"ohms":470}},
-    {"id":"lamp","kind":"led","x":97,"y":467,"terminals":["anode","cathode"],"params":{"color":"green"},"declName":"Readback passed"}
+    {"id":"lamp","kind":"led","x":97,"y":467,"terminals":["anode","cathode"],"params":{"color":"green"},"declName":"Readback passed"},
+    {"id":"rst75","kind":"switch","x":92,"y":94,"terminals":["a","b"],"params":{"closed":false},"declName":"RST 7.5"},
+    {"id":"trap","kind":"switch","x":92,"y":170,"terminals":["a","b"],"params":{"closed":false},"declName":"TRAP"},
+    {"id":"irq-limit","kind":"resistor","x":170,"y":542,"terminals":["a","b"],"params":{"ohms":470}},
+    {"id":"irq-lamp","kind":"led","x":97,"y":591,"terminals":["anode","cathode"],"params":{"color":"yellow"},"declName":"Interrupt"}
   ],
   "wires": [
     {"id":"w1","from":{"part":"cpu","terminal":"5v"},"to":{"part":"latch","terminal":"vcc"},"color":"#ef4444"},
@@ -78,7 +82,14 @@
     {"id":"w63","from":{"part":"cpu","terminal":"A11"},"to":{"part":"ram","terminal":"a11"},"color":"#a78bfa"},
     {"id":"w64","from":{"part":"cpu","terminal":"A12"},"to":{"part":"ram","terminal":"a12"},"color":"#a78bfa"},
     {"id":"w65","from":{"part":"cpu","terminal":"A13"},"to":{"part":"ram","terminal":"a13"},"color":"#a78bfa"},
-    {"id":"w66","from":{"part":"cpu","terminal":"A14"},"to":{"part":"ram","terminal":"a14"},"color":"#a78bfa"}
+    {"id":"w66","from":{"part":"cpu","terminal":"A14"},"to":{"part":"ram","terminal":"a14"},"color":"#a78bfa"},
+    {"id":"w67","from":{"part":"cpu","terminal":"5v"},"to":{"part":"rst75","terminal":"a"},"color":"#ef4444"},
+    {"id":"w68","from":{"part":"rst75","terminal":"b"},"to":{"part":"cpu","terminal":"RST75"},"color":"#22c55e"},
+    {"id":"w69","from":{"part":"cpu","terminal":"5v"},"to":{"part":"trap","terminal":"a"},"color":"#ef4444"},
+    {"id":"w70","from":{"part":"trap","terminal":"b"},"to":{"part":"cpu","terminal":"TRAP"},"color":"#22c55e"},
+    {"id":"w71","from":{"part":"cpu","terminal":"OUT1"},"to":{"part":"irq-limit","terminal":"a"},"color":"#f59e0b"},
+    {"id":"w72","from":{"part":"irq-limit","terminal":"b"},"to":{"part":"irq-lamp","terminal":"anode"},"color":"#f59e0b"},
+    {"id":"w73","from":{"part":"irq-lamp","terminal":"cathode"},"to":{"part":"cpu","terminal":"gnd"},"color":"#64748b"}
   ],
   "holeWires": []
 }
