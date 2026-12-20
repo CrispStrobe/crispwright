@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: BSD-3-Clause
 import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {readFile, readdir, writeFile} from 'node:fs/promises';
 import {dirname, join, resolve} from 'node:path';
@@ -14,6 +15,16 @@ const digest = value => createHash('sha256').update(value).digest('hex');
 const [action, sdkPath] = process.argv.slice(2);
 assert.ok(['--stage-sdk', '--check', '--record'].includes(action) &&
     (action !== '--stage-sdk' || sdkPath), 'Use --stage-sdk PATH, --record or --check [PATH]');
+
+const manifestPath = join(bundle, 'manifest.json');
+const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
+if (action === '--stage-sdk') {
+    const git = args => execFileSync('git', ['-C', sdkPath, ...args], {encoding: 'utf8'}).trim();
+    assert.equal(git(['rev-parse', '--show-prefix']), '', 'Stage from the root of a CrispLib checkout');
+    assert.equal(git(['status', '--porcelain', '--untracked-files=normal']), '',
+        'Commit the CrispLib SDK before staging its release bundle');
+    manifest.sources.crisplib.revision = git(['rev-parse', 'HEAD']);
+}
 
 if (sdkPath) {
     const read = name => readFile(resolve(sdkPath, name), 'utf8');
@@ -131,8 +142,6 @@ const files = await Promise.all(assets.map(async path => {
     const data = await readFile(join(bundle, path));
     return {path, bytes: data.length, sha256: digest(data)};
 }));
-const path = join(bundle, 'manifest.json');
-const manifest = JSON.parse(await readFile(path, 'utf8'));
 if (action === '--check') {
     const [pins, ack, logo] = await Promise.all([
         join(root, 'vendor-pins.json'), join(gui, 'static/ack-wasm-cpm/manifest.json'), join(bundle, 'logo/build.json')
@@ -143,6 +152,8 @@ if (action === '--check') {
     assert.equal(manifest.sources.crisplogoCompiler.revision, logo.source.revision, 'CrispLogo compiler pin');
     assert.deepEqual(manifest.files, files, 'CrispLib Circuit bundle inventory');
 } else {
-    await writeFile(path, json({...manifest, files}));
+    const content = json({...manifest, files});
+    await writeFile(manifestPath, content);
+    await writeFile(join(root, 'packages/scratch-gui/static/ack-circuit/manifest.json'), content);
 }
 console.log(`CrispLib Circuit ${action === '--check' ? 'verified' : 'recorded'} ${files.length} assets`);

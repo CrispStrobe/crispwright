@@ -9,6 +9,7 @@
 #include <float.h>
 #include <inttypes.h>
 #include <math.h>
+#include <setjmp.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -302,6 +303,7 @@ static unsigned char last_frame[WIDTH * HEIGHT * 3];
 static unsigned tone_count, last_samples, last_crossings, last_peak;
 static int last_hz;
 static uint64_t frame_millis, clock_millis, scene_millis;
+static int effect_frame_phase;
 static uint32_t random_state;
 
 enum { HUD_Z = 100, MAX_SCORE_HANDLERS = 16, MAX_SCORE_CALLBACK_DEPTH = 32 };
@@ -2466,6 +2468,42 @@ void game_velocity_precise(unsigned slot, double x, double y) {
     sprite->vy_fp = precise_speed(y);
 }
 
+bool game_sprite_is_destroyed(struct arcade_sprite_ref sprite) {
+    return !live_sprite_ref(sprite) || sprites[sprite.slot].destroyed;
+}
+
+double game_sprite_distance_between(struct arcade_sprite_ref from, struct arcade_sprite_ref to, const char *source, int line) {
+    if (!from.generation || !to.generation) return 0;
+    const unsigned a = game_resolve_contact_sprite(from, source, line);
+    const unsigned b = game_resolve_contact_sprite(to, source, line);
+    const double x = game_sprite_coordinate(a, ARCADE_COORD_X) - game_sprite_coordinate(b, ARCADE_COORD_X);
+    const double y = game_sprite_coordinate(a, ARCADE_COORD_Y) - game_sprite_coordinate(b, ARCADE_COORD_Y);
+    return sqrt(x * x + y * y);
+}
+
+double game_sprite_angle_from(struct arcade_sprite_ref from, struct arcade_sprite_ref to, const char *source, int line) {
+    if (!from.generation || !to.generation) return 0;
+    const unsigned a = game_resolve_contact_sprite(from, source, line);
+    const unsigned b = game_resolve_contact_sprite(to, source, line);
+    return atan2(game_sprite_coordinate(b, ARCADE_COORD_Y) - game_sprite_coordinate(a, ARCADE_COORD_Y),
+        game_sprite_coordinate(b, ARCADE_COORD_X) - game_sprite_coordinate(a, ARCADE_COORD_X));
+}
+
+void game_place_sprite_at_angle(struct arcade_sprite_ref sprite, double angle, double distance,
+        struct arcade_sprite_ref from, const char *source, int line) {
+    if (!sprite.generation || !from.generation) return;
+    const unsigned target = game_resolve_contact_sprite(sprite, source, line);
+    const unsigned origin = game_resolve_contact_sprite(from, source, line);
+    game_position_precise(target, game_sprite_coordinate(origin, ARCADE_COORD_X) + cos(angle) * distance,
+        game_sprite_coordinate(origin, ARCADE_COORD_Y) + sin(angle) * distance);
+}
+
+void game_set_sprite_velocity_at_angle(struct arcade_sprite_ref sprite, double angle, double speed,
+        const char *source, int line) {
+    if (!sprite.generation) return;
+    game_velocity_precise(game_resolve_contact_sprite(sprite, source, line), cos(angle) * speed, sin(angle) * speed);
+}
+
 void game_write_coordinate(unsigned slot, enum arcade_coordinate coordinate, double value, int adjustment) {
     struct arcade_sprite *sprite = &sprites[slot];
     if (adjustment) value = game_sprite_coordinate(slot, coordinate) + adjustment * value;
@@ -4206,7 +4244,15 @@ static struct arcade_result_score {
     unsigned player;
     int32_t value;
 } finish_scores[ARCADE_PLAYERS];
-static bool best_score_set, restart_requested;
+static bool best_score_set, restart_requested, program_reset_requested;
+static jmp_buf reset_target;
+
+_Noreturn void game_reset_program(void) {
+    // Program reset abandons the current script, including callers and modal
+    // continuations. The host then releases SDL resources before re-executing.
+    program_reset_requested = restart_requested = true;
+    longjmp(reset_target, 1);
+}
 static int32_t best_score, finish_panel_best;
 static uint64_t finish_opened_at;
 static unsigned finish_cursor_frame;
@@ -4319,6 +4365,27 @@ void game_dialog_append_text(struct arcade_dialog_buffer *buffer, const char16_t
     buffer->data[buffer->length] = 0;
 }
 
+int32_t game_text_compare(struct arcade_text_value left, struct arcade_text_value right) {
+    size_t index = 0;
+    while (left.data[index] && left.data[index] == right.data[index]) index++;
+    return (left.data[index] > right.data[index]) - (left.data[index] < right.data[index]);
+}
+
+bool game_text_equal(struct arcade_text_value left, struct arcade_text_value right) {
+    return game_text_compare(left, right) == 0;
+}
+
+struct arcade_text_value game_text_from_char_code(double value, const char *source, int line) {
+    const char16_t code = (uint16_t)game_to_int32(value);
+    const bool ascii = code >= 0x20 && code <= 0x7e;
+    const bool extended = (code >= 0xa0 && code <= 0xd7ff) || (code >= 0xe000 && code <= 0xfffd);
+    if (!ascii && !extended && code != '\t' && code != '\n' && code != '\r') {
+        fprintf(stderr, "%s:%d: Arcade character code must produce a supported non-NUL character.\n", source, line);
+        exit(EXIT_FAILURE);
+    }
+    return (struct arcade_text_value){.data = {code, 0}};
+}
+
 struct arcade_text_value game_text_join(struct arcade_text_value left, struct arcade_text_value right,
     const char *source, int line) {
     struct arcade_text_value result = {0};
@@ -4326,6 +4393,17 @@ struct arcade_text_value game_text_join(struct arcade_text_value left, struct ar
     game_dialog_append_text(&buffer, left.data, source, line);
     game_dialog_append_text(&buffer, right.data, source, line);
     return result;
+}
+
+void game_console_log(const char16_t *value) {
+    size_t units = 0;
+    while (value[units]) units++;
+    const char *encoding = SDL_BYTEORDER == SDL_LIL_ENDIAN ? "UTF-16LE" : "UTF-16BE";
+    char *text = SDL_iconv_string("UTF-8", encoding, (const char *)value, (units + 1) * sizeof(*value));
+    if (!text) fail("Encode Arcade console message");
+    // Reserve stdout for structured observations when running the probe.
+    fprintf(stderr, "%s\n", text);
+    SDL_free(text);
 }
 
 struct arcade_text_value game_text_number(double value, const char *source, int line) {
@@ -5429,7 +5507,7 @@ static void draw_dialog_overlay(SDL_Renderer *renderer, struct arcade_dialog *ov
         overlay->drawn_cursor_tick = overlay->cursor_tick;
         overlay->cursor_tick = (overlay->cursor_tick + 1) % 40;
     }
-    const int cursor_x = area.left + area.width + unit + (overlay->drawn_cursor_tick > 20) - overlay->cursor->width;
+    const int cursor_x = area.left + area.width + unit + (overlay->drawn_cursor_tick >= 20) - overlay->cursor->width;
     const int cursor_y = area.top + unit + area.height - overlay->cursor->height;
     dialog_pixels(overlay->cursor, pixels, bounds, cursor_x, cursor_y, true);
     draw_image(renderer, bounds.w, bounds.h, pixels,
@@ -6486,7 +6564,11 @@ static void finish_frame_state(uint64_t delta) {
     destroy_offscreen_sprites(0, camera.rendered_x, camera.rendered_y);
     update_legacy_speech(0, &camera, delta);
     update_status_bars();
-    if (!hud.game_over) update_effects(clock_millis);
+    if (!hud.game_over) {
+        const uint64_t effect_time = dialog_frame_time(clock_millis, effect_frame_phase);
+        // Probe input can advance by less than a frame while changing phase.
+        update_effects(effect_time < last_effect_update ? last_effect_update : effect_time);
+    }
 }
 
 static void finish_frame(SDL_Renderer *renderer, uint64_t millis, uint64_t delta) {
@@ -6558,12 +6640,12 @@ static void resume_dialog_waiter(unsigned index) {
     }
     if (waiter.tile_chain) resume_tile_handler(waiter.fiber);
     else if (waiter.fiber == &frame_script) run_resumed_fiber(waiter.fiber);
-    else if (waiter.fiber) run_independent_fiber(waiter.fiber);
-    else if (waiter.resume) {
+    else if (waiter.fiber == &startup_script || waiter.resume) {
         dialog_continuation_at = waiter.due;
-        waiter.resume();
+        if (waiter.fiber) run_independent_fiber(waiter.fiber);
+        else waiter.resume();
         dialog_continuation_at = 0;
-    }
+    } else if (waiter.fiber) run_independent_fiber(waiter.fiber);
 }
 
 static void resume_dialog_waiters(uint64_t millis) {
@@ -6583,9 +6665,12 @@ static void resume_dialog_waiters(uint64_t millis) {
 
 static uint64_t next_startup_dialog_poll(void) {
     if (hud.game_over || dialog.active || tile_chain->suspended || frame_callbacks_pending ||
-            root_frame_in_progress() || dialog_waiter_count != 1 || !dialog_waiters[0].resume ||
-            dialog_waiters[0].fiber || dialog_waiters[0].tile_chain) return 0;
-    return dialog_waiters[0].due;
+            root_frame_in_progress() || dialog_waiter_count != 1) return 0;
+    const struct arcade_dialog_waiter *waiter = &dialog_waiters[0];
+    // Startup code can suspend either in a generated fiber or in a direct continuation.
+    const bool startup = waiter->fiber ? waiter->fiber == &startup_script : waiter->resume != NULL;
+    if (waiter->tile_chain || !startup) return 0;
+    return waiter->due;
 }
 
 static bool resume_startup_dialog_between_frames(SDL_Renderer *renderer) {
@@ -6852,6 +6937,9 @@ static void close_dialog(void) {
         // Only the outer dialog owns the countdown and particle suspension.
         if (hud.timer_active) hud.deadline += (int64_t)(clock_millis - dialog.opened_at);
         dialog.active = false;
+        // The restored EventContext renders on the modal worker's frame phase.
+        // Particle motion uses that wall clock, independently of scene physics.
+        effect_frame_phase = dialog.frame_phase;
         game_particle_control(ARCADE_PARTICLES_ENABLE);
     }
 }
@@ -7391,7 +7479,9 @@ static void present_arcade_frame(SDL_Renderer *renderer) {
     if (SDL_SetRenderTarget(renderer, canvas) < 0) fail("Render Arcade frame");
 }
 
-static void probe_frame(SDL_Renderer *renderer, const char *directory, unsigned frame, uint64_t millis, bool poll_only) {
+static void probe_step(SDL_Renderer *renderer, uint64_t millis, bool poll_only) {
+    if (program_reset_requested) return;
+    if (setjmp(reset_target)) return;
     clock_millis = millis;
     if (poll_only) {
         resume_startup_dialog_between_frames(renderer);
@@ -7401,6 +7491,10 @@ static void probe_frame(SDL_Renderer *renderer, const char *directory, unsigned 
         if (show_finish) draw_ending(renderer);
     }
     render_music(millis);
+}
+
+static void probe_frame(SDL_Renderer *renderer, const char *directory, unsigned frame, uint64_t millis, bool poll_only) {
+    probe_step(renderer, millis, poll_only);
     unsigned char rgb[WIDTH * HEIGHT * 3];
     if (SDL_RenderReadPixels(renderer, NULL, SDL_PIXELFORMAT_RGB24, rgb, WIDTH * 3) < 0) fail("Read Arcade frame");
     char path[4096];
@@ -7447,8 +7541,8 @@ static void probe_frame(SDL_Renderer *renderer, const char *directory, unsigned 
         }
         if (finish_show_best) printf(",\"bestScore\":%" PRId32 ",\"newBest\":%s",
             best_score, finish_new_best ? "true" : "false");
-        if (restart_requested) fputs(",\"restartRequested\":true", stdout);
     }
+    if (restart_requested) fputs(",\"restartRequested\":true", stdout);
     if (callback_context_allocations) {
         printf(",\"callbackContexts\":{\"allocated\":%" PRIu64 ",\"live\":%u}",
             callback_context_allocations, callback_context_count);
@@ -7495,6 +7589,40 @@ static void release_overlap_storage(void) {
     free(overlap_grid.lookup);
     free(overlap_grid.buckets);
     free(overlap_queue);
+}
+
+static void start_program(void) {
+    if (setjmp(reset_target)) return;
+    arcade_start();
+}
+
+static bool play_frame(SDL_Renderer *renderer, uint64_t start) {
+    if (restart_requested) return false;
+    if (setjmp(reset_target)) return false;
+    const uint64_t frame_start = SDL_GetTicks64();
+    clock_millis = frame_start - start;
+    if (!dispatch() || restart_requested) return false;
+    update(renderer, clock_millis);
+    if (show_finish) draw_ending(renderer);
+    else remember_frame(renderer);
+    render_music(clock_millis);
+    present_arcade_frame(renderer);
+    collect_callback_contexts();
+    collect_lists();
+    collect_images();
+    const uint64_t poll = next_startup_dialog_poll();
+    if (poll && start + poll < frame_start + FRAME_PERIOD_MS) {
+        const uint64_t now = SDL_GetTicks64();
+        if (start + poll > now) SDL_Delay((Uint32)(start + poll - now));
+        clock_millis = SDL_GetTicks64() - start;
+        if (resume_startup_dialog_between_frames(renderer)) {
+            if (!hud.game_over) remember_frame(renderer);
+            present_arcade_frame(renderer);
+        }
+    }
+    const uint64_t spent = SDL_GetTicks64() - frame_start;
+    SDL_Delay(spent < FRAME_PERIOD_MS ? (Uint32)(FRAME_PERIOD_MS - spent) : 1);
+    return true;
 }
 
 int main(int argc, char **argv) {
@@ -7552,7 +7680,7 @@ int main(int argc, char **argv) {
         }
     }
     char **restart_args = NULL;
-    arcade_start();
+    start_program();
     if (probe) {
         uint64_t millis = 0;
         probe_frame(renderer, argv[2], 0, millis, false);
@@ -7567,7 +7695,7 @@ int main(int argc, char **argv) {
         for (int index = 3; index < argc; index++) {
             const char *command = argv[index];
             if (strncmp(command, "restart:", 8) == 0) {
-                if (!restart_requested || !command[8]) fail("Restart Arcade probe before the ending accepts input");
+                if (!restart_requested || !command[8]) fail("Restart Arcade probe without a pending reset or output directory");
                 argv[index - 2] = argv[0];
                 argv[index - 1] = "--probe";
                 argv[index] = (char *)command + 8;
@@ -7656,35 +7784,8 @@ int main(int argc, char **argv) {
 
     } else {
         const uint64_t start = SDL_GetTicks64();
-        for (;;) {
-            const uint64_t frame_start = SDL_GetTicks64();
-            clock_millis = frame_start - start;
-            if (!dispatch()) break;
-            if (restart_requested) {
-                restart_args = argv;
-                break;
-            }
-            update(renderer, clock_millis);
-            if (show_finish) draw_ending(renderer);
-            else remember_frame(renderer);
-            render_music(clock_millis);
-            present_arcade_frame(renderer);
-            collect_callback_contexts();
-            collect_lists();
-            collect_images();
-            const uint64_t poll = next_startup_dialog_poll();
-            if (poll && start + poll < frame_start + FRAME_PERIOD_MS) {
-                const uint64_t now = SDL_GetTicks64();
-                if (start + poll > now) SDL_Delay((Uint32)(start + poll - now));
-                clock_millis = SDL_GetTicks64() - start;
-                if (resume_startup_dialog_between_frames(renderer)) {
-                    if (!hud.game_over) remember_frame(renderer);
-                    present_arcade_frame(renderer);
-                }
-            }
-            const uint64_t spent = SDL_GetTicks64() - frame_start;
-            SDL_Delay(spent < FRAME_PERIOD_MS ? (Uint32)(FRAME_PERIOD_MS - spent) : 1);
-        }
+        while (play_frame(renderer, start)) {}
+        if (restart_requested) restart_args = argv;
     }
 
     for (unsigned index = 0; index < MAX_FIBERS; index++) release_fiber(&fibers[index]);

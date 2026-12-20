@@ -26,6 +26,7 @@ export const peripheralFixtures = Object.freeze({
     'max7219-scroll': 'crisplib-max7219-bench.json',
     'max7219-chain': 'examples/crisplib-avr-max7219-chain/uno.json',
     mcp3008: 'crisplib-mcp3008-bench.json',
+    nrf24: 'crisplib-nrf24-bench.json',
     bh1750: 'crisplib-i2c-sensors-bench.json',
     as5600: 'crisplib-i2c-sensors-bench.json',
     ssd1306: 'crisplib-i2c-sensors-bench.json',
@@ -152,8 +153,11 @@ const suites = [
         setup(18, 19, 18, 97, 2048), setup(4, 5), [19, [19, 18, 97], 2048, 'sample'],
         setup(18, 19, 18, 97, 3072), setup(4, 5), [19, [19, 18, 97], 3072, 'sample']
     ]},
+    {id: 'nrf24', comment: 'Two nRF24L01+ radios on a shared SPI bus',
+        observe: 'The receiver listens on channel 76. The transmitter sends byte 65 and then tests a channel mismatch.',
+        checks: []},
     {id: 'at24c02', comment: 'AT24C02 EEPROM',
-        observe: 'Store bytes at offsets 7, 8 and 255, then check the three values read back.', checks: [
+        observe: 'Save ten bytes starting at offset 7. The library splits the write into pages and checks that every byte is stored.', checks: [
         [20, [2450, 80, 7], 255, 'check'], [21, [2450, 80, 256, 91], -1, 'check'],
         [20, [2450, 82, 7], -3, 'check'],
         setup(21, 2450, 80, 7, 91), setup(21, 2450, 80, 8, 166),
@@ -327,6 +331,44 @@ const presentationChecks = (bench, checks, verify, repeat, device) => {
             namedStep('MatrixClear', []), setup(4, 200),
             namedStep('MatrixRowWithPixel', [0, 2, 1], 4, 'Updated row mask'),
             namedStep('MatrixRow', [1, previousReading]), setup(4, 200)];
+    }
+    if (bench === 'nrf24') {
+        const radio = (select, enable) => [
+            namedStep('NrfSelect', remapCrispLibArguments(device, 22, [13, 11, select, 12], bench)),
+            namedStep('NrfBegin', [...remapCrispLibArguments(device, 1, [enable], bench), 76, 2])
+        ];
+        return [
+            ...radio(2, 4), namedStep('NrfListen', [1]),
+            ...radio(10, 9), namedStep('NrfSend', [65]),
+            namedStep('NrfSetChannel', [77]), namedStep('NrfSend', [66], -2),
+            namedStep('NrfSetChannel', [76]), namedStep('NrfSendNoAck', [67]),
+            namedStep('NrfSelect', remapCrispLibArguments(device, 22, [13, 11, 2, 12], bench)),
+            namedStep('NrfAvailable', [], 1),
+            namedStep('NrfRead', [], 65, 'First byte received'),
+            namedStep('NrfRead', [], 67, 'Second byte received'),
+            namedStep('NrfAvailable', [], 0)
+        ];
+    }
+    if (bench === 'at24c02' && !repeat) {
+        const pins = remapCrispLibArguments(device, 14, [19, 18]);
+        const data = [91, 166, 0, 1, 2, 3, 4, 5, 6, 195];
+        return [
+            namedStep('EepromSelect', [...pins, 80]),
+            ...data.map((byte, slot) => namedStep('EepromPut', [slot, byte])),
+            namedStep('EepromSave', [7, data.length]),
+            namedStep('EepromBytesCompleted', [], data.length, 'Bytes saved'),
+            namedStep('EepromPut', [1, 0]),
+            namedStep('EepromLoad', [7, data.length]),
+            namedStep('EepromBytesCompleted', [], data.length, 'Bytes loaded'),
+            ...data.map((byte, slot) => namedStep('EepromGet', [slot], byte,
+                slot === 1 ? 'Byte at EEPROM offset 8' : undefined)),
+            namedStep('EepromSelect', [...pins, 82]),
+            namedStep('EepromLoad', [7, 1], -3),
+            namedStep('EepromBytesCompleted', [], 0, 'Bytes loaded from missing EEPROM'),
+            namedStep('EepromGet', [1], 166, 'Previously loaded byte'),
+            namedStep('EepromSave', [255, 2], -1),
+            namedStep('EepromBytesCompleted', [], 0)
+        ];
     }
     if (bench === 'ds3231' && !repeat) {
         const pins = remapCrispLibArguments(device, 14, [19, 18]);

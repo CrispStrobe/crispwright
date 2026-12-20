@@ -20,6 +20,9 @@ const boards = {
     stc89c52rc: {kind: 'mcu', voltage: 5, pin: positions([10, 12, 13, 17, 18, 19, 20, 21, 22, 23]),
         pad: pin => `p${pin >> 3}.${pin & 7}`, power: 'vcc', ground: 'gnd'}
 };
+const pinMapFor = (device, bench) => bench === 'nrf24' && device === 'microbit' ?
+    {...boards[device].pin, 4: 13} : boards[device].pin;
+
 const matrixBenches = new Set(['max7219', 'max7219-chain', 'max7219-scroll']);
 const fiveVoltI2cBenches = new Set(['pcf8574', 'hd44780', 'lcd20']);
 
@@ -47,10 +50,10 @@ export function crispLibCircuitSupplyMv (device) {
     return Math.round(boards[device].voltage * 1000);
 }
 
-export function remapCrispLibArguments (device, service, args) {
+export function remapCrispLibArguments (device, service, args, bench) {
     if (service === 51) return args.map(pin => pin - 2 + keypadPins[device]);
     if (service === 52 && args[1] === 5000) return [args[0], crispLibCircuitSupplyMv(device)];
-    const map = boards[device].pin;
+    const map = pinMapFor(device, bench);
     const pin = value => map[value] ?? value;
     if (packedBus.has(service))
         return [pin(args[0] >> 7) * 128 + pin(args[0] & 127), ...args.slice(1)];
@@ -118,9 +121,10 @@ export function reseatCrispLibCircuit (data, bench, device) {
     const controller = data.parts.find(part =>
         part.id === (bench === 'max7219-chain' ? 'avr' : 'uno') && part.kind === 'arduino_uno');
     if (!controller) throw new Error('The CrispLib circuit has no authored Uno');
+    const pinMap = pinMapFor(device, bench);
     const translated = new Map([
         ['gnd', board.ground], ['gnd2', board.ground], ['5v', board.power],
-        ...identity.map(pin => [arduinoPad(pin), board.pad(board.pin[pin])])
+        ...identity.map(pin => [arduinoPad(pin), board.pad(pinMap[pin])])
     ]);
     if (bench === 'keypad-4x4') {
         for (let i = 0; i < 8; i++) translated.set(`d${i + 2}`, board.pad(keypadPins[device] + i));

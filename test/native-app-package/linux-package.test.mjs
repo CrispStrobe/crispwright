@@ -339,13 +339,77 @@ test('a relocated Arcade project package verifies and records pinned resource co
     await assert.rejects(lstat(badOutput), {code: 'ENOENT'});
 });
 
-test('Arcade project packaging refuses legacy galleries and files outside the project', async () => {
+test('a relocated Arcade project package preserves prepared legacy gallery sources', async () => {
+    const {encodeTileImage} = await import('../../overlay/scratch-gui/src/lib/bw-makecode/tile-assets.js');
+    const hero = encodeTileImage({width: 3, height: 2, pixels: [2, 0, 3, 5, 6, 9]});
+    const metadata = {namespace: 'art.pack', mimeType: 'image/x-mkcd-f4', dataEncoding: 'base64'};
+    const original = {
+        'pxt.json': JSON.stringify({name: 'legacy-gallery', files: ['main.ts', 'images.pack.jres', 'art.ts'],
+            dependencies: {device: '*'}}),
+        'images.pack.jres': JSON.stringify({'*': metadata, hero}, null, 2) + '\n',
+        'art.ts': 'namespace art.pack {\r\n' +
+            '    //% fixedInstance jres blockIdentity=images._image\r\n' +
+            '    export const hero = image.ofBuffer(hex``);\r\n' +
+            '}\r\n',
+        'main.ts': 'const actor = sprites.create(art.pack.hero, SpriteKind.Player)\n' +
+            'actor.setPosition(20, 20)\n' +
+            'controller.A.onEvent(ControllerButtonEvent.Pressed, () => { actor.setPosition(7, 8) })\n'
+    };
+    const setup = async (name, gallery) => {
+        const directory = join(work, name);
+        await mkdir(directory);
+        for (const [file, text] of Object.entries({...original, 'images.pack.jres': gallery})) {
+            await writeFile(join(directory, file), text);
+        }
+        return join(directory, 'pxt.json');
+    };
+    const build = async name => {
+        const input = await setup(name, original['images.pack.jres']);
+        const packaged = await packageArcadeProbe({input, output: join(work, name + '.tar.gz')});
+        await rm(dirname(input), {recursive: true});
+        return packaged;
+    };
+    const first = await build('Legacy resource original');
+    const second = await build('Legacy resource copy');
+    assert.equal(first.sha256, second.sha256);
+    const relocated = await extract(first.archivePath, 'relocated legacy resource gallery');
+    const manifest = await verifyArcadePackageDirectory(relocated);
+    assert.deepEqual(JSON.parse(await readFile(join(relocated, 'source/project.json'), 'utf8')), original);
+    assert.equal(manifest.compilerInputs.pxt.execution, 'offline');
+    assert.equal(manifest.generated.legacy.path, 'generated/legacy-gallery-sources.json');
+    const preparedPath = join(relocated, manifest.generated.legacy.path);
+    const prepared = await readFile(preparedPath, 'utf8');
+    assert.deepEqual(JSON.parse(prepared), {'art.ts': original['art.ts'].replace('hex``',
+        'hex`' + Buffer.from(hero, 'base64').toString('hex') + '`')});
+    const frames = join(work, 'Legacy resource gallery frames');
+    await mkdir(frames);
+    const observations = run(join(relocated, 'arcade-probe'), ['--probe', frames, 'a'], {
+        cwd: frames, env: {PATH: '', SDL_VIDEODRIVER: 'dummy', SDL_AUDIODRIVER: 'dummy'}
+    }).trim().split('\n').map(line => JSON.parse(line));
+    assert.deepEqual(observations.map(({x, y}) => [x, y]), [[20, 20], [7, 8]]);
+    const before = await readFile(join(frames, 'frame-0.rgb'));
+    const after = await readFile(join(frames, 'frame-1.rgb'));
+    assert.notDeepEqual(before, after);
+    // The top-left pixel of the decoded 3×2 image is red in both frames.
+    for (const [rgb, x, y] of [[before, 18, 19], [after, 5, 7]]) {
+        const offset = (y * 160 + x) * 3;
+        assert.deepEqual([...rgb.subarray(offset, offset + 3)], [255, 33, 33]);
+    }
+    await writeFile(preparedPath, prepared + '\n');
+    await assert.rejects(verifyArcadePackageDirectory(relocated),
+        /Package hash, size or mode mismatch: generated\/legacy-gallery-sources\.json/);
+    const badInput = await setup('Missing legacy resource', JSON.stringify({'*': metadata}));
+    const badOutput = join(work, 'missing-legacy-resource.tar.gz');
+    await assert.rejects(packageArcadeProbe({input: badInput, output: badOutput}),
+        /missing or ambiguous actual package resource: art\.pack\.hero/);
+    await assert.rejects(lstat(badOutput), {code: 'ENOENT'});
+});
+
+test('Arcade project packaging refuses files outside the project', async () => {
     const directory = join(work, 'invalid Arcade project');
     const manifest = join(directory, 'pxt.json');
     const output = join(work, 'invalid-project.tar.gz');
     await mkdir(directory);
-    await writeFile(manifest, JSON.stringify({files: ['main.ts', 'images.jres']}));
-    await assert.rejects(packageArcadeProbe({input: manifest, output}), /resource galleries in generated \.g\.jres form/);
     await writeFile(manifest, JSON.stringify({files: ['main.ts']}));
     const outside = join(work, 'outside.ts');
     await writeFile(outside, 'scene.setBackgroundColor(2)');

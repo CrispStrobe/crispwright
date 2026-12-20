@@ -149,7 +149,7 @@ test('the export chooser offers board-matched recipes and keeps reference-only e
             'i2c-peripherals', 'spi-sensors', 'sensor-snapshots'].map(scenario => 'pico2-' + scenario));
     for (const board of ['stm32f030', 'stm32g030']) {
         assert.deepEqual(options([{kind: 'mcu', params: {device: board}}]),
-            ['l293d', 'lcd20', 'oled-text', 'sh1106-text', 'tcs34725', 'gpio-peripherals', 'keypad', 'bmp280', 'servo']
+            ['l293d', 'lcd20', 'oled-text', 'sh1106-text', 'tcs34725', 'gpio-peripherals', 'keypad', 'bmp280', 'servo', 'at24c02-block']
                 .map(scenario => `${board}-${scenario}`));
     }
     assert.deepEqual(options([{kind: 'mcu', params: {device: 'stc89c52rc'}}]),

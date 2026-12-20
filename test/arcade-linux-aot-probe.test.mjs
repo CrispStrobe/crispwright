@@ -210,6 +210,20 @@ test('Arcade text parameters and trailing literal defaults retain their types an
         /Use a number or boolean literal or a null Image for an Arcade parameter default/);
 });
 
+test('Arcade defaults accept negative numeric literals and preserve the signed minimum', () => {
+    const source = [
+        'function one(value = -1): number { return value }',
+        'function min(value: number = -2147483648): number { return value }',
+        'info.setScore(one())',
+        'info.changeScoreBy(min())'
+    ].join('\n');
+    const code = lowerArcadeProbe(source, 'signed-defaults.ts');
+    assert.match(code, /arcade_procedure_0\(-1\)/);
+    assert.match(code, /arcade_procedure_1\(INT32_MIN\)/);
+    assert.throws(() => lowerArcadeProbe(source.replace('value = -1', 'value: number = -(1 + 1)')),
+        /Use a number or boolean literal or a null Image for an Arcade parameter default/);
+});
+
 test('namespaced Arcade procedures use lexical helpers, typed Sprite references and exported enum members', () => {
     const source = `
 namespace Motion {
@@ -1551,6 +1565,23 @@ if (matches(fixed)) scene.setBackgroundColor(9)
     assert.match(c, /game_same_sprite\([^,]+, game_capture_sprite\(0\)\)/);
     assert.throws(() => lowerArcadeProbe(source.replace('other === fixed', 'other === 1')),
         /Expected an Arcade sprite reference value/);
+});
+
+test('Arcade class parameters can shadow an authored namespace', () => {
+    const source = [
+        'namespace orbit {',
+        '    export class Angle {',
+        '        value: number = 42',
+        '        read(): number { return this.value }',
+        '    }',
+        '    export function read(): number { return 7 }',
+        '    export function value(orbit: Angle): number { return orbit.read() }',
+        '}',
+        'const angle = new orbit.Angle()',
+        'info.setScore(orbit.value(angle) + orbit.read())'
+    ].join('\n');
+    const code = lowerArcadeProbe(source, 'namespace-parameter-shadow.ts');
+    assert.match(code, /game_info_set\(ARCADE_INFO_SCORE,/);
 });
 
 test('Arcade parameters can shadow procedure names without rebinding the outer procedure', () => {

@@ -123,6 +123,18 @@ struct arcade_list *game_create_buffer(int32_t length, const char *source, int l
     return game_create_list(ARCADE_LIST_BYTES, (size_t)length, NULL, source, line);
 }
 
+static void require_arcade_buffer(const struct arcade_list *buffer, const char *source, int line) {
+    if (!buffer || buffer->kind != ARCADE_LIST_BYTES) {
+        SDL_SetError("%s:%d: Cannot read or write an uninitialized Arcade Buffer", source, line);
+        fail("Access Arcade Buffer");
+    }
+}
+
+struct arcade_list *game_checked_buffer(struct arcade_list *buffer, const char *source, int line) {
+    require_arcade_buffer(buffer, source, line);
+    return buffer;
+}
+
 int32_t game_buffer_get(const struct arcade_list *buffer, int32_t index) {
     if (index < 0 || (size_t)index >= buffer->length) return 0;
     return ((const uint8_t *)buffer->items)[index];
@@ -142,6 +154,7 @@ static size_t image_rows_length(const struct arcade_image *image, int32_t column
 void game_image_get_rows(const struct arcade_image *image, int32_t column, struct arcade_list *buffer,
         const char *source, int line) {
     image = arcade_checked_image(image, ARCADE_MAX_SPRITE_IMAGE, ARCADE_MAX_SPRITE_IMAGE, source, line);
+    require_arcade_buffer(buffer, source, line);
     const size_t count = image_rows_length(image, column, buffer);
     uint8_t *bytes = buffer->items;
     for (size_t index = 0; index < count; index++) {
@@ -153,6 +166,7 @@ void game_image_get_rows(const struct arcade_image *image, int32_t column, struc
 void game_image_set_rows(const struct arcade_image *image, int32_t column, const struct arcade_list *buffer,
         const char *source, int line) {
     struct owned_image *target = writable_image(image, source, line);
+    require_arcade_buffer(buffer, source, line);
     const size_t count = image_rows_length(image, column, buffer);
     const uint8_t *bytes = buffer->items;
     for (size_t index = 0; index < count; index++) {
@@ -175,6 +189,30 @@ static struct arcade_list *snapshot_kind_set(const struct scene_kinds *scene, in
 
 struct arcade_list *game_sprites_of_kind(int32_t kind, const char *source, int line) {
     return snapshot_kind_set(&sprite_kinds[current_dialog_depth()], kind, source, line);
+}
+
+struct arcade_list *game_sprites_within(int32_t kind, double distance, struct arcade_sprite_ref center,
+        const char *source, int line) {
+    struct arcade_list_item items[MAX_SPRITES];
+    double distances[MAX_SPRITES];
+    size_t count = 0;
+    const struct scene_kinds *scene = &sprite_kinds[current_dialog_depth()];
+    for (unsigned index = 0; index < scene->count; index++) {
+        const struct kind_membership member = scene->entries[index];
+        if (!in_kind_set(member, kind)) continue;
+        const struct arcade_sprite_ref sprite = game_capture_sprite(member.slot);
+        const double current = game_sprite_distance_between(sprite, center, source, line);
+        if (!(current <= distance)) continue;
+        // Equal distances keep the original scene kind order.
+        size_t at = count++;
+        for (; at && distances[at - 1] > current; at--) {
+            distances[at] = distances[at - 1];
+            items[at] = items[at - 1];
+        }
+        distances[at] = current;
+        items[at] = (struct arcade_list_item){.sprite = sprite};
+    }
+    return game_create_list(ARCADE_LIST_SPRITE, count, items, source, line);
 }
 
 struct arcade_list *game_snapshot_sprite_kind(struct arcade_scene_kind_index index, int32_t kind,
@@ -247,6 +285,14 @@ struct arcade_list_item game_list_get(const struct arcade_list *list, int32_t in
     return load_list_item(list, (size_t)index);
 }
 
+double game_list_number_for_ordering(const struct arcade_list *list, int32_t index, const char *source, int line) {
+    if (!list) require_list_index(list, index, source, line);
+    // Relational comparison of an absent element follows MakeCode's NaN coercion.
+    if (index < 0 || (size_t)index >= list->length) return NAN;
+    const struct arcade_list_item item = load_list_item(list, (size_t)index);
+    return list->kind == ARCADE_LIST_REAL ? item.real : (double)item.number;
+}
+
 const struct arcade_image *game_list_image_at(const struct arcade_list *list, int32_t index,
         const char *source, int line) {
     // An initialized array returns undefined for a missing image. A missing
@@ -299,6 +345,17 @@ static size_t append_list_item(struct arcade_list *list, const char *source, int
 void game_list_push(struct arcade_list *list, struct arcade_list_item value,
         const char *source, int line) {
     store_list_item(list, append_list_item(list, source, line), value);
+}
+
+void game_list_insert_at(struct arcade_list *list, int32_t index, struct arcade_list_item value,
+        const char *source, int line) {
+    const size_t end = append_list_item(list, source, line);
+    const int64_t effective = index < 0 ? (int64_t)end + index : index;
+    const size_t at = effective < 0 ? 0 : (uint64_t)effective > end ? end : (size_t)effective;
+    const size_t width = list_item_size(list);
+    unsigned char *item = (unsigned char *)list->items + at * width;
+    memmove(item + width, item, (end - at) * width);
+    store_list_item(list, at, value);
 }
 
 static void erase_list_item(struct arcade_list *list, size_t index) {
