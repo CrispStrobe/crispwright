@@ -1932,3 +1932,25 @@ Dieses Update bringt die Phase-2-Schaltungs- & UI-Welle, den integrierten Zero-J
 - Prüfe Offline-Betrieb und App-Store-Sandbox-Konformität auf macOS und iOS/iPadOS.
 
 Bitte nenne bei Problemen Plattform, Projekt und die genauen Schritte.
+
+## What to Test — 0.1.41 en-US
+
+This update brings live GUI entry points for the Next Wave maker/education tools, offline ESP32 bridge simulation, and new retro/breadboard lab lessons:
+
+- Circuit Lab: open the new **Lab Tools** drawer to export a watertight 3D enclosure (`.stl`), build/preview custom parts in the Custom Part Wizard, launch the locked University Trainer board (5 bilingual EN/DE labs), or load firmware into the bundled zero-JIT `esp32sim.wasm` with live UART and virtual `air.js` radio logs.
+- Robot Lab: in Challenges, pick a Challenge Mat (`Line-Follower Oval`, `Obstacle Slalom`, `Cargo Mission`) and check its preview and goal text in English and German. Live mat scores and the Run A/B comparison are not wired to the simulator yet.
+- Breadboard & Retro Labs: test the new LAB-25/26/32 analog & line-follower lessons, Z80 CompactFlash & EEPROM trainers, NE2000 ping, and classic 8085/CDP1802/MC6809 CPU lessons.
+- Verify offline operation and App Store sandbox compliance across macOS and iOS/iPadOS.
+
+Please report the platform, project, and exact steps for any issue.
+
+## What to Test — 0.1.41 de-DE
+
+Dieses Update bringt direkte GUI-Zugänge für die neuen Maker- und Lernwerkzeuge, Offline-ESP32-Bridge-Simulation sowie neue Retro- und Steckbrett-Labore:
+
+- Schaltungslabor: Öffne das neue **Lab Tools**-Panel, um wasserdichte 3D-Gehäuse (`.stl`) zu exportieren, eigene Bauteile im Bauteil-Assistenten zu erstellen, das gesperrte Universitäts-Trainerboard (5 zweisprachige EN/DE-Labore) zu starten oder Firmware in das gebündelte Zero-JIT-`esp32sim.wasm` mit Live-UART und virtuellem `air.js`-Funklog zu laden.
+- Robot-Lab: Wähle unter „Aufgaben“ eine Aufgabenmatte (`Line-Follower Oval`, `Obstacle Slalom`, `Cargo Mission`) und prüfe Vorschau und Zieltext auf Deutsch und Englisch. Live-Punkte und der Vergleich Lauf A/B sind noch nicht an die Simulation angebunden.
+- Steckbrett- & Retro-Labore: Teste die neuen LAB-25/26/32 Analog- und Linienfolger-Lektionen, Z80-CompactFlash- & EEPROM-Trainer, NE2000-Ping sowie 8085/CDP1802/MC6809-CPU-Lektionen.
+- Prüfe Offline-Betrieb und App-Store-Sandbox-Konformität auf macOS und iOS/iPadOS.
+
+Bitte nenne bei Problemen Plattform, Projekt und die genauen Schritte.
