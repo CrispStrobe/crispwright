@@ -40,11 +40,24 @@ controller.B.onEvent(ControllerButtonEvent.Pressed, () => {
 `;
 const {output, replay, host} = await createGameplayReplay(import.meta.url);
 const result = await replay('wall-placement-tile-wait', code, 16, {3: '+a', 5: '-a', 11: '+b', 12: '-b'});
-const near = await buildArcadeProbe(code.replace('replacement.setPosition(15, 12)', 'replacement.setPosition(16, 12)'),
-    join(output, 'short-wall-placement'), 'short-wall-placement.ts', null, host);
+const shortCode = code.replace('replacement.setPosition(15, 12)', 'replacement.setPosition(16, 12)');
+const schedule = {3: '+a', 5: '-a', 11: '+b', 12: '-b'};
+const otherKind = await replay('short-wall-placement-other-kind',
+    shortCode.replace('img`55`, SpriteKind.Food', 'img`55`, SpriteKind.Enemy'), 16, schedule);
+const ghost = await replay('short-wall-placement-ghost',
+    shortCode.replace('replacement.setPosition(16, 12)',
+        'replacement.setFlag(SpriteFlag.GhostThroughTiles, true)\nreplacement.setPosition(16, 12)'), 16, schedule);
+const mayHitWall = shortCode.replace('img`55`, SpriteKind.Food', 'img`55`, SpriteKind.Enemy') +
+    '\nscene.onHitWall(SpriteKind.Enemy, (sprite, location) => { marker.setImage(img`8`) })';
+const refused = {};
 const env = {...process.env, SDL_VIDEODRIVER: 'dummy', SDL_AUDIODRIVER: 'dummy'};
-const refused = spawnSync(near.elfPath, ['--probe', near.work, 'wait=20', 'wait=20', '+a@20', 'wait=20', '-a@20', 'wait=20', 'wait=20', 'wait=20'],
-    {env, encoding: 'utf8', timeout: 5000});
-assert.equal(refused.status, 1);
-assert.match(refused.stderr, /short-wall-placement\.ts:\d+: A wall handler must jump to place another sprite/);
-await writeFile(join(output, 'receipt.json'), JSON.stringify({result, refused: refused.stderr.trim()}, null, 2) + '\n');
+for (const [name, source] of Object.entries({tileHandler: shortCode, wallHandler: mayHitWall})) {
+    const near = await buildArcadeProbe(source, join(output, name), name + '.ts', null, host);
+    const attempt = spawnSync(near.elfPath,
+        ['--probe', near.work, 'wait=20', 'wait=20', '+a@20', 'wait=20', '-a@20', 'wait=20', 'wait=20', 'wait=20'],
+        {env, encoding: 'utf8', timeout: 5000});
+    assert.equal(attempt.status, 1);
+    assert.match(attempt.stderr, new RegExp(name + '\\.ts:\\d+: A short wall placement can dispatch nested callbacks'));
+    refused[name] = attempt.stderr.trim();
+}
+await writeFile(join(output, 'receipt.json'), JSON.stringify({result, otherKind, ghost, refused}, null, 2) + '\n');

@@ -868,8 +868,20 @@ struct arcade_tile_location game_sprite_tile(unsigned slot) {
 
 static bool jumps_across_wall_steps(int64_t dx, int64_t dy);
 
+static bool watches_tile_overlap(int32_t kind);
+
+static bool wall_placement_can_dispatch_callbacks(const struct arcade_sprite *sprite) {
+    // A nested wall handler could change the target's kind or flags before
+    // tile contacts are checked. Preserve the guard for that case.
+    for (unsigned index = 0; index < wall_handler_count; index++) {
+        if (wall_handlers[index].kind == sprite->kind) return true;
+    }
+    return !(sprite->flags & (ARCADE_RELATIVE_TO_CAMERA | ARCADE_GHOST_THROUGH_TILES)) &&
+        watches_tile_overlap(sprite->kind);
+}
+
 static void place_on_tile(unsigned slot, struct arcade_tile_location location,
-        bool require_jump, const char *source, int line) {
+        bool guard_nested_callbacks, const char *source, int line) {
     if (slot >= MAX_SPRITES || !sprites[slot].alive || !location.valid || !tilemap_generation) return;
     const int32_t x = game_tile_location_pixel(location, true, __FILE__, __LINE__);
     const int32_t y = game_tile_location_pixel(location, false, __FILE__, __LINE__);
@@ -878,9 +890,10 @@ static void place_on_tile(unsigned slot, struct arcade_tile_location location,
         fail("Place Arcade sprite");
     }
     // Direct jumps resolve clipping without dispatching tile contacts in the wall callback.
-    if (require_jump && !jumps_across_wall_steps((int64_t)x * SUBPIXELS - sprites[slot].x_fp,
-            (int64_t)y * SUBPIXELS - sprites[slot].y_fp)) {
-        SDL_SetError("%s:%d: A wall handler must jump to place another sprite while tile handlers can wait", source, line);
+    if (guard_nested_callbacks && !jumps_across_wall_steps(
+            (int64_t)x * SUBPIXELS - sprites[slot].x_fp, (int64_t)y * SUBPIXELS - sprites[slot].y_fp) &&
+            wall_placement_can_dispatch_callbacks(&sprites[slot])) {
+        SDL_SetError("%s:%d: A short wall placement can dispatch nested callbacks while tile handlers can wait; use a direct jump", source, line);
         fail("Place another Arcade sprite");
     }
     game_position(slot, (int)x, (int)y);
