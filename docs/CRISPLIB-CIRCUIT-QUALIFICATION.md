@@ -280,6 +280,47 @@ STC_COMPILER_DIR=/path/to/stc-compiler node scripts/verify-nrf24-c-export.mjs
 node scripts/verify-nrf24-c-export.mjs --hosted
 ~~~
 
+## Use the STM32G030 or ATtiny88 in editable examples
+
+In **Code → Examples**, choose **Circuit**, select **STM32G030** or
+**ATtiny88**, and open the peripheral in your language. Run it with
+**Run in Circuit**. You can also start from the chip and language
+picker in **Circuit → Examples**. Cards with bundled firmware for
+that selection open the firmware in Circuit. Use the Code examples
+when you want to edit the program.
+
+| What to open | What to watch in the simulator |
+| --- | --- |
+| Button and GPIO, LED PWM | The button takes the pulled-up input low. PWM varies the time the LED is lit. |
+| L293D motor, RC servo | The motor runs forward and reverse, coasts and brakes. The servo follows 1 ms and 2 ms pulses. |
+| 74HC595, 74HC165, seven-segment digit | The output register shows two LED patterns, the input register captures byte 165, and the digit shows a hexadecimal A. |
+| TMP36, MCP3008 | The program prints a temperature derived from ADC voltage or a reading from the half-reference ADC input. |
+| DS3231, MCP4725, AT24C02 | The clock crosses into leap day, the DAC changes output voltage, and EEPROM holds the written bytes. |
+| PCF8574, HD44780, SSD1306 | The expander reads the switch while driving an output, the LCD shows CRISP and OK, and the OLED draws the test pattern. |
+
+The editor generates the pin arguments for the selected circuit. On the
+STM32G030, the GPIO interface uses a 3.3 V bench. The motor, servo, and
+5 V I²C fixtures keep a separate peripheral supply. On the ATtiny88,
+VCC and AVCC share the controller's 5 V supply. A 3.3 V peripheral
+fixture keeps its own supply.
+
+| Signals | STM32G030 | ATtiny88 |
+| --- | --- | --- |
+| Button, LED | PA2, PA3 | PD2, PB5 |
+| Motor enable, IN1, IN2 | PA1, PA4, PA5 | PB1, PD4, PD5 |
+| Servo signal | PA1 | PB1 |
+| SPI clock, MOSI, MISO, select on ADC benches | PA3, PA7, PA6, PA0 | PB5, PB3, PB4, PB2 |
+| I²C clock, data | PA1, PA9 | PC5, PC4 |
+
+All 150 wired runs passed across the 15 programs, two boards, and five
+languages. Ten additional runs checked that clicking Stop during LED PWM
+releases the pins and restores the starting power state.
+
+~~~sh
+CRISPLIB_RESEAT=stm32g030,attiny88 node --test \
+  --test-name-pattern '^reseated (stm32g030|attiny88) ' scripts/verify-crisplib-circuit.mjs
+~~~
+
 ## Named peripheral APIs
 
 The 20 editable peripheral suites use named calls in the five Circuit

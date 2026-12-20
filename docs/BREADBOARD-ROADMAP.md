@@ -452,3 +452,15 @@ software compatibility is an additional milestone.
   for acknowledged and unacknowledged sends, text, byte 0, byte 255,
   empty reads, and disconnected SCK. Offer the target in the example's
   native C choices once its build and replay pass.
+
+## Editable CrispLib examples on STM32G030 and ATtiny88
+
+- Qualify each gallery addition in all five hosted languages on both boards.
+  The GPIO, PWM, motor, servo, shift-register, digit, ADC, DAC, RTC, EEPROM,
+  expander, LCD and OLED batch is covered by the [wired replay](CRISPLIB-CIRCUIT-QUALIFICATION.md#use-the-stm32g030-or-attiny88-in-editable-examples).
+- Extend the keypad, MAX7219, HD44780 20×4 and remaining sensor examples.
+  For each chip and peripheral, check that the Code and Circuit galleries
+  offer the verified language choices, that every wire lands on a visible
+  terminal, and that replay verifies the peripheral output and pin release.
+  Verify the 3.3 V controller and 5 V peripheral supply independently where
+  the two voltages share a circuit.

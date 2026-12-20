@@ -17,9 +17,9 @@ const boards = {
         pad: pin => `p${pin}`, power: '3v_l', ground: 'gnd_l'},
     stm32f030: {kind: 'stm32f030', voltage: 3.3, pin: positions([2, 4, 5, 17, 0, 7, 6, 9, 3, 10]),
         pad: pin => pin === 17 ? 'pb1' : `pa${pin}`, power: 'vcc', ground: 'gnd'},
-    stm32g030: {kind: 'mcu', voltage: 3.3, radioOnly: true, pin: positions([2, 4, 17, 5, 0, 7, 6, 9, 3, 10]),
+    stm32g030: {kind: 'mcu', voltage: 3.3, pin: positions([2, 4, 5, 1, 0, 7, 6, 3, 9, 1]),
         pad: pin => pin === 17 ? 'pb1' : `pa${pin}`, power: 'vcc', ground: 'gnd'},
-    attiny88: {kind: 'attiny88', voltage: 5, radioOnly: true,
+    attiny88: {kind: 'attiny88', voltage: 5,
         pin: {...positions([26, 28, 29, 9, 10, 11, 12, 13, 20, 21]), 3: 27},
         pad: pin => `p${'abcd'[pin >> 3]}${pin & 7}`, power: 'vcc', ground: 'gnd'},
     stc89c52rc: {kind: 'mcu', voltage: 5, pin: positions([10, 12, 13, 17, 18, 19, 20, 21, 22, 23]),
@@ -30,10 +30,16 @@ function pinMapFor (device, bench) {
     if (bench !== 'nrf24') return pin;
     if (device === 'microbit') return {...pin, 4: 13};
     // Keep PA9/PA10 free for USART1. The receiver IRQ on PA1 is unwired.
-    if (device === 'stm32f030' || device === 'stm32g030') return {...pin, 3: 1, 13: 3};
+    if (device === 'stm32f030') return {...pin, 3: 1, 13: 3};
+    if (device === 'stm32g030') return {...pin, 3: 1, 5: 17, 9: 5};
     return pin;
 }
 
+// These two controllers only advertise benches that have a wired replay.
+const qualifiedExpansionBenches = new Set([
+    'nrf24', 'gpio', 'pwm', 'motor', 'servo', '74hc595', '74hc165', 'seven-segment',
+    'tmp36', 'mcp3008', 'ds3231', 'mcp4725', 'at24c02', 'ssd1306', 'pcf8574', 'hd44780'
+]);
 const matrixBenches = new Set(['max7219', 'max7219-chain', 'max7219-scroll']);
 const fiveVoltI2cBenches = new Set(['pcf8574', 'hd44780', 'lcd20']);
 
@@ -44,7 +50,7 @@ const keypadPins = {
 export function crispLibCircuitAvailability (bench) {
     const transformRefused = {z80: 'Z80 uses a separate native port fixture'};
     const targets = bench === 'keypad-4x4' ? Object.keys(keypadPins) : Object.keys(boards).filter(device =>
-        !boards[device].radioOnly || bench === 'nrf24');
+        (device !== 'stm32g030' && device !== 'attiny88') || qualifiedExpansionBenches.has(bench));
     if (bench === 'keypad-4x4') {
         transformRefused.microbit = 'The breakout has no two groups of four consecutive GPIO pins';
         transformRefused.esp8266 = 'The available GPIO pins cannot form two groups of four';
@@ -148,10 +154,21 @@ export function reseatCrispLibCircuit (data, bench, device) {
     const used = new Set();
     const lowVoltage = board.voltage === 3.3;
     const keepFive = lowVoltage && (['motor', 'servo'].includes(bench) || matrixBenches.has(bench) || fiveVoltI2cBenches.has(bench));
-    if (lowVoltage && !keepFive) data.vcc = 3.3;
-    const rail = keepFive ? {part: 'controllerSupply', terminal: 'pos'} : {part: 'VCC', terminal: 'vcc'};
-    if (keepFive) {
-        data.parts.push({id: rail.part, kind: 'battery', x: controller.x - 110, y: controller.y - 100, params: {volts: 3.3}});
+    if (keepFive && device === 'stm32g030') {
+        // This GPIO interface drives at bench VCC. Keep the existing 5 V
+        // peripheral rail explicit and set the controller logic rail to 3.3 V.
+        const supply = data.parts.find(part => part.id === 'VCC');
+        supply.params = {...supply.params, volts: supply.params?.volts ?? data.vcc};
+    }
+    if (lowVoltage && (!keepFive || device === 'stm32g030')) data.vcc = 3.3;
+    const attinySupply = device === 'attiny88' && data.vcc === 3.3;
+    const authoredSupply = attinySupply && data.parts.some(part => part.id === 'unoSupply');
+    const addSupply = keepFive || (attinySupply && !authoredSupply);
+    const rail = addSupply ? {part: 'controllerSupply', terminal: 'pos'} :
+        authoredSupply ? {part: 'unoSupply', terminal: 'pos'} : {part: 'VCC', terminal: 'vcc'};
+    if (addSupply) {
+        data.parts.push({id: rail.part, kind: 'battery', x: controller.x - 110, y: controller.y - 100,
+            params: {volts: board.voltage}});
         data.wires.push({id: 'controller-supply-return', from: {part: rail.part, terminal: 'neg'},
             to: {part: 'GND', terminal: 'gnd'}});
     }
@@ -163,7 +180,7 @@ export function reseatCrispLibCircuit (data, bench, device) {
             pin.terminal = translated.get(authored);
             if (!pin.terminal) throw new Error(`No ${device} pad for ${authored}`);
             used.add(pin.terminal);
-            if (lowVoltage && authored === '5v') wire[other] = {...rail};
+            if ((lowVoltage || attinySupply) && authored === '5v') wire[other] = {...rail};
         }
     }
     if (lowVoltage) {

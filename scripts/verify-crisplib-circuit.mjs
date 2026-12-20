@@ -13,7 +13,7 @@ import {CRISPBASIC_DESTINATION, packageCrispBasic} from './package-crispbasic.mj
 
 import {crispLibCircuitExamples} from '../overlay/scratch-gui/src/lib/code-example-stage.js';
 import {circuitStopChecks} from '../overlay/scratch-gui/src/lib/code-example-crisplib-bench.js';
-import {crispLibCircuitAvailability} from '../overlay/scratch-gui/src/lib/code-example-crisplib-board.js';
+import {crispLibCircuitAvailability, crispLibCircuitSupplyMv} from '../overlay/scratch-gui/src/lib/code-example-crisplib-board.js';
 import {basicProfileFor, CRISPBASIC_CIRCUIT_PROFILE} from '../overlay/scratch-gui/src/lib/bw-matrix/code-languages.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -618,6 +618,30 @@ if (process.env.CRISPLIB_RESEAT) {
                     if (bench === 'pwm') assert.ok(result.led[0] > 0.0005 && Math.abs(result.led[1]) < 0.00001);
                     if (bench === 'max7219') assert.deepEqual(result.matrix?.digits, [129, 66, 36, 24, 24, 36, 66, 129]);
                     if (bench === 'mcp3008') assert.deepEqual(result.adcCodes, [512, 0, 1023, 767, 1023, 512, 0]);
+                    if (bench === 'gpio') {
+                        assert.equal(result.contact[0], 1);
+                        assert.equal(result.contact.at(-1), 0);
+                        assert.ok(result.led[0] > 0.0005);
+                    }
+                    if (bench === 'ds3231') {
+                        assert.deepEqual(result.rtcTimes.at(-1), [24, 2, 29, 0, 0, 0, false]);
+                    }
+                    if (bench === 'at24c02') {
+                        assert.deepEqual(result.eeprom, [91, 166, 195, 255]);
+                    }
+                    if (bench === 'mcp4725') {
+                        const reference = crispLibCircuitSupplyMv(target) / 1000;
+                        assert.deepEqual(result.dacReadings.map(([code]) => code), [0, 2048, 3072]);
+                        for (const [code, voltage] of result.dacReadings) {
+                            assert.ok(Math.abs(voltage - reference * code / 4096) < 0.01,
+                                JSON.stringify(result.dacReadings));
+                        }
+                    }
+                    if (bench === 'servo') {
+                        const highWidths = result.edges.flatMap(([time, high], index) =>
+                            high ? [result.edges[index + 1][0] - time] : []);
+                        assert.deepEqual(highWidths, [...Array(20).fill(1), ...Array(35).fill(2)]);
+                    }
                     if (bench === 'ssd1306') assert.deepEqual(result.device?.bytes, [24, 36, 66, 129]);
                 });
             }

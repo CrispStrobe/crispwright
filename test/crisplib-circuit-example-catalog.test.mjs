@@ -12,10 +12,10 @@ import {parseIntelHex} from 'bw-board/intel-hex.js';
 import {circuitExamplesWithArtwork} from '../overlay/scratch-gui/src/lib/gallery-artwork.js';
 import {crispLibExampleGallery, resolveCrispLibGalleryChoice} from '../overlay/scratch-gui/src/lib/crisplib-example-gallery.js';
 import {scopeAfter} from './helpers/js-scope.mjs';
-import {reseatCrispLibCircuit} from '../overlay/scratch-gui/src/lib/code-example-crisplib-board.js';
+import {crispLibCircuitAvailability, reseatCrispLibCircuit} from '../overlay/scratch-gui/src/lib/code-example-crisplib-board.js';
 import {nrf24BenchPseudocode} from '../overlay/scratch-gui/src/lib/crisplib-radio-native.js';
 
-import {crispBasicBenchSource} from '../overlay/scratch-gui/src/lib/code-example-crisplib-bench.js';
+import {crispBasicBenchSource, peripheralFixtures} from '../overlay/scratch-gui/src/lib/code-example-crisplib-bench.js';
 import {withCrispBasicCircuitLibraries} from '../overlay/scratch-gui/src/lib/crisplib-basic-library.js';
 
 test('named CrispBASIC display and servo Stop examples keep the last output visible', () => {
@@ -85,18 +85,57 @@ test('new CrispLib peripherals include five editable programs and matching schem
     }
 });
 
-test('all STM32G030 radio wires land on visible controller terminals', async () => {
-    const path = new URL('../overlay/scratch-gui/static/code-examples/crisplib-nrf24-bench.json', import.meta.url);
-    const fixture = reseatCrispLibCircuit(JSON.parse(await readFile(path, 'utf8')), 'nrf24', 'stm32g030');
-    const controller = fixture.parts.find(part => part.id === 'uno');
-    const visible = new Set(getMcuSidecar(controller.params.device).terminals.map(pad => pad.name));
-    for (const {from, to} of fixture.wires) {
-        for (const endpoint of [from, to].filter(pin => pin.part === controller.id)) {
-            assert.ok(visible.has(endpoint.terminal), endpoint.terminal);
+test('STM32G030 and ATtiny88 offer the qualified editable peripheral benches', async () => {
+    const benches = ['gpio', 'pwm', 'motor', 'servo', '74hc595', '74hc165', 'seven-segment',
+        'tmp36', 'mcp3008', 'ds3231', 'mcp4725', 'at24c02', 'ssd1306', 'pcf8574', 'hd44780', 'nrf24'];
+    const targets = ['stm32g030', 'attiny88'];
+    const cards = new Map(crispLibCircuitExamples().map(card => [card.id, card]));
+
+    for (const bench of benches) {
+        const card = cards.get('crisplib-' + bench);
+        assert.ok(card, bench);
+        const path = new URL('../overlay/scratch-gui/static/code-examples/' + peripheralFixtures[bench], import.meta.url);
+        const fixture = JSON.parse(await readFile(path, 'utf8'));
+        for (const target of targets) {
+            assert.ok(card.targets.includes(target), bench + ' / ' + target);
+            for (const variant of card.variants) {
+                assert.ok(codeExampleMachines(variant.codeExample).includes(target));
+                assert.equal(resolveCrispLibGalleryChoice(card, {device: target, variant: variant.id}).example, card);
+            }
+            const wired = reseatCrispLibCircuit(structuredClone(fixture), bench, target);
+            const controller = wired.parts.find(part => part.id === 'uno');
+            if (target === 'attiny88') {
+                const vcc = wired.wires.find(({to}) => to.part === controller.id && to.terminal === 'vcc');
+                const avcc = wired.wires.find(({to}) => to.part === controller.id && to.terminal === 'avcc');
+                assert.deepEqual(avcc.from, vcc.from, bench + ' supply');
+                if (fixture.vcc === 3.3) {
+                    const supply = wired.parts.find(part => part.id === vcc.from.part);
+                    assert.equal(supply.params.volts, 5, bench);
+                    assert.equal(wired.vcc, 3.3, bench);
+                }
+                continue;
+            }
+
+            assert.equal(wired.vcc, 3.3, bench);
+            const visible = new Set(getMcuSidecar(controller.params.device).terminals.map(pad => pad.name));
+            for (const {from, to} of wired.wires) {
+                for (const endpoint of [from, to].filter(pin => pin.part === controller.id)) {
+                    assert.ok(visible.has(endpoint.terminal), bench + ' / ' + endpoint.terminal);
+                }
+            }
+            if (['motor', 'servo', 'pcf8574', 'hd44780'].includes(bench)) {
+                assert.equal(wired.parts.find(part => part.id === 'VCC').params.volts, 5, bench);
+                assert.equal(wired.parts.find(part => part.id === 'controllerSupply').params.volts, 3.3, bench);
+            }
         }
     }
-    const source = nrf24BenchPseudocode('stm32g030');
-    assert.match(source, /PART transmitter = NRF24L01 CE PA5 CSN PA0/);
+
+    assert.match(nrf24BenchPseudocode('stm32g030'), /PART transmitter = NRF24L01 CE PA5 CSN PA0/);
+    for (const target of targets) {
+        for (const bench of ['keypad-4x4', 'max7219', 'lcd20']) {
+            assert.ok(!crispLibCircuitAvailability(bench).targets.includes(target), target + ' / ' + bench);
+        }
+    }
 });
 
 test('the Circuit gallery serves five native ROMs and artwork for each wired W65C22 bench', async () => {
