@@ -60,6 +60,9 @@ for (let index = 0; index < frameCount; index++) {
     const palette = image.palette.map(color => Buffer.from(color, 'hex'));
     const expected = Buffer.concat(Array.from(image.pix, pixel => palette[parseInt(pixel, 16)]));
     const actual = await readFile(join(built.work, 'frame-' + native.frame + '.rgb'));
+    if (native.ms <= 1970 || native.ms === 2170) {
+        assert.ok(actual.equals(expected), 'Particle and camera ordering differs at ' + native.ms + ' ms');
+    }
     if (!actual.equals(expected) && firstFrameDifference === undefined) firstFrameDifference = native.ms;
     if (!native.dialogBounds && JSON.stringify(native.sprites.map(({x, y}) => [x, y])) !==
             JSON.stringify(sample.sprites.map(({x, y}) => [x, y])) && firstPoseDifference === undefined) {
@@ -86,7 +89,7 @@ for (let index = 0; index < frameCount; index++) {
     }
 }
 assert.deepEqual(hitTimes, [2910, 3510]);
-assert.ok(firstFrameDifference === undefined || firstFrameDifference >= 1730);
+assert.ok(firstFrameDifference === undefined || firstFrameDifference >= 1990);
 assert.ok(firstPoseDifference === undefined || firstPoseDifference >= 2190);
 const receipt = {sourceHash, frameCount, hitTimes, firstFrameDifference, firstPoseDifference};
 await writeFile(join(output, 'receipt.json'), JSON.stringify(receipt, null, 2) + '\n');

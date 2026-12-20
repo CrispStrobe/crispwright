@@ -6569,6 +6569,12 @@ static void tick_fibers(uint64_t millis, bool after_frame) {
 }
 
 static void finish_frame_state(uint64_t delta) {
+    // Particle onUpdate runs before the prerender camera follows its sprite.
+    if (!hud.game_over) {
+        const uint64_t effect_time = dialog_frame_time(clock_millis, effect_frame_phase);
+        // Probe input can advance by less than a frame while changing phase.
+        update_effects(effect_time < last_effect_update ? last_effect_update : effect_time);
+    }
     update_camera(&camera);
     camera.rendered_x = camera.draw_x;
     camera.rendered_y = camera.draw_y;
@@ -6577,11 +6583,6 @@ static void finish_frame_state(uint64_t delta) {
     destroy_offscreen_sprites(0, camera.rendered_x, camera.rendered_y);
     update_legacy_speech(0, &camera, delta);
     update_status_bars();
-    if (!hud.game_over) {
-        const uint64_t effect_time = dialog_frame_time(clock_millis, effect_frame_phase);
-        // Probe input can advance by less than a frame while changing phase.
-        update_effects(effect_time < last_effect_update ? last_effect_update : effect_time);
-    }
 }
 
 static void finish_frame(SDL_Renderer *renderer, uint64_t millis, uint64_t delta) {
