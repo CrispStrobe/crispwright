@@ -7274,6 +7274,9 @@ static pointer_callback pointer_button_events[2][SDL_BUTTON_X2 + 1];
 static int32_t pointer_data[5];
 static unsigned pointer_buttons;
 static bool pointer_inside;
+static bool acceleration_active;
+static int32_t acceleration_sample[3] = {0, 0, -1023};
+static uint64_t acceleration_decay_at;
 static bool pointer_wheel_delivered;
 static uint64_t pointer_wheel_millis;
 
@@ -7300,9 +7303,54 @@ static void emit_pointer_event(enum arcade_pointer_event event, pointer_callback
     else callback(pointer_data[0], pointer_data[1], 0);
 }
 
+// Pinned Arcade's simulator reports milli-g and enables mouse tilt on the first read.
+static void decay_acceleration(uint64_t millis) {
+    while (acceleration_decay_at && acceleration_decay_at <= millis) {
+        const int32_t x = acceleration_sample[0], y = acceleration_sample[1];
+        acceleration_sample[0] = (int32_t)(abs(x) * 0.85) * (x > 0 ? 1 : -1);
+        acceleration_sample[1] = (int32_t)(abs(y) * 0.85) * (y > 0 ? 1 : -1);
+        const int32_t next_x = acceleration_sample[0], next_y = acceleration_sample[1];
+        if (abs(next_x) <= 24 && abs(next_y) <= 24) {
+            acceleration_sample[0] = acceleration_sample[1] = 0;
+            acceleration_sample[2] = -1023;
+            acceleration_decay_at = 0;
+        } else {
+            const int32_t z_squared = 1023 * 1023 - next_x * next_x - next_y * next_y;
+            acceleration_sample[2] = (int32_t)floor(-sqrt(z_squared > 0 ? z_squared : 0));
+            acceleration_decay_at += 50;
+        }
+    }
+}
+
+int32_t game_controller_acceleration(int32_t dimension) {
+    acceleration_active = true;
+    decay_acceleration(clock_millis);
+    if (dimension >= 0 && dimension < 3) return acceleration_sample[dimension];
+    const int32_t x = acceleration_sample[0], y = acceleration_sample[1], z = acceleration_sample[2];
+    return (int32_t)sqrt(x * x + y * y + z * z);
+}
+
+static int32_t pointer_tilt_axis(int32_t position, int32_t size) {
+    const double sample = floor((position - size / 2.0) / (size / 3.0) * 1023);
+    return sample < -1023 ? -1023 : sample > 1023 ? 1023 : (int32_t)sample;
+}
+
+static void pointer_tilt(void) {
+    if (!acceleration_active) return;
+    acceleration_decay_at = 0;
+    const int32_t x = pointer_tilt_axis(pointer_data[0], WIDTH), y = pointer_tilt_axis(pointer_data[1], HEIGHT);
+    const int32_t z_squared = 1023 * 1023 - x * x - y * y;
+    acceleration_sample[0] = x;
+    acceleration_sample[1] = y;
+    acceleration_sample[2] = (int32_t)floor(z_squared > 0 ? -sqrt(z_squared) : sqrt(-z_squared));
+}
+
 static void pointer_boundary(bool inside) {
     if (pointer_inside == inside) return;
     pointer_inside = inside;
+    if (!inside && acceleration_active && !acceleration_decay_at) {
+        acceleration_decay_at = (input_arrival_millis == UINT64_MAX ? clock_millis : input_arrival_millis) + 50;
+    }
     const enum arcade_pointer_event boundary = inside ? POINTER_OVER : POINTER_OUT;
     const enum arcade_pointer_event crossing = inside ? POINTER_ENTER : POINTER_LEAVE;
     emit_pointer_event(boundary, pointer_events[boundary]);
@@ -7361,7 +7409,10 @@ static bool dispatch(uint32_t frame_ticks) {
                 return false;
             case SDL_MOUSEMOTION:
                 pointer_position(event.motion.x, event.motion.y);
-                if (pointer_inside) emit_pointer_event(POINTER_MOVE, pointer_events[POINTER_MOVE]);
+                if (pointer_inside) {
+                    pointer_tilt();
+                    emit_pointer_event(POINTER_MOVE, pointer_events[POINTER_MOVE]);
+                }
                 break;
             case SDL_MOUSEBUTTONDOWN:
             case SDL_MOUSEBUTTONUP: {

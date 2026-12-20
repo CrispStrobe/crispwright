@@ -599,6 +599,7 @@ struct arcade_player_input {
 extern const struct arcade_player_input arcade_player_inputs[ARCADE_PLAYERS];
 
 bool game_button_pressed(enum arcade_button button);
+int32_t game_controller_acceleration(int32_t dimension);
 bool game_player_button_pressed(unsigned player, enum arcade_button button);
 bool game_player_connected(unsigned player);
 bool game_any_button_pressed(void);

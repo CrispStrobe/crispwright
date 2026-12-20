@@ -116,7 +116,8 @@ async function recordOne(browser, port, code, schedule, {seconds, fps, seed, ent
                 }
                 if (edge.kind === 'pointer') {
                     await page.evaluate(({event, button, x, y, dx, dy}) => {
-                        const mouse = window.__bwPxtRuntime.board.mouseState;
+                        const board = window.__bwPxtRuntime.board;
+                        const mouse = board.mouseState;
                         if (event === 'wheel') {
                             mouse.onWheelEvent(dx, dy, 0);
                             return;
@@ -130,6 +131,27 @@ async function recordOne(browser, port, code, schedule, {seconds, fps, seed, ent
                             send(inside ? 'enter' : 'leave');
                         }
                         if (inside) send(event);
+                        // Replay the simulator's accelerometer listener on its own surface.
+                        // Logical pixels are converted to its normalized pointer coordinates.
+                        const surface = board.accelerometerState?.element;
+                        if (surface && event === 'move') {
+                            if (!window.__bwReplayTiltOwnsPointer) {
+                                window.__bwReplayTiltOwnsPointer = true;
+                                // A CSS tilt can move the body boundary across Chromium's
+                                // stationary pointer and generate an unscheduled leave.
+                                surface.addEventListener(pxsim.pointerEvents.leave, event => {
+                                    if (event.isTrusted) event.stopImmediatePropagation();
+                                }, true);
+                            }
+                            if (inside) {
+                                const {width, height} = surface.getBoundingClientRect();
+                                const move = new Event(pxsim.pointerEvents.move);
+                                Object.assign(move, {clientX: width * x / 160, clientY: height * y / 120});
+                                surface.dispatchEvent(move);
+                            } else if (wasInside) {
+                                surface.dispatchEvent(new Event(pxsim.pointerEvents.leave));
+                            }
+                        }
                     }, edge);
                     continue;
                 }

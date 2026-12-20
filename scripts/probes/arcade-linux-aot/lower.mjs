@@ -343,7 +343,8 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
     const handlerSlots = [];
     const namedHandlerTargets = new Set();
     const inlineHandlers = new Map();
-    const enumValues = new Map();
+    const enumValues = new Map([['ControllerDimension.X', '0'], ['ControllerDimension.Y', '1'],
+        ['ControllerDimension.Z', '2'], ['ControllerDimension.Strength', '3']]);
     const numericEnums = new Set();
     const tilemaps = new Map();
     const worldmaps = new Map();
@@ -358,7 +359,7 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
     const actionAnimations = new Map();
     const emittedAnimations = new Map();
     const functions = new Map();
-    const reserved = new Set(['scene', 'sprites', 'controller', 'music', 'game', 'img', 'assets', 'hex', 'tiles', 'tilemap', 'animation', 'Math', 'TileScale', 'TileDirection', 'screen', 'info', 'SpriteKind', 'SpriteFlag', 'CameraProperty', 'CollisionDirection', 'randint', 'ControllerButtonEvent', 'BackgroundAlignment', 'statusbars', 'StatusBarKind', 'StatusBarFlag', 'StatusBarSprite', 'mp', 'MultiplayerState', 'textsprite']);
+    const reserved = new Set(['ControllerDimension', 'scene', 'sprites', 'controller', 'music', 'game', 'img', 'assets', 'hex', 'tiles', 'tilemap', 'animation', 'Math', 'TileScale', 'TileDirection', 'screen', 'info', 'SpriteKind', 'SpriteFlag', 'CameraProperty', 'CollisionDirection', 'randint', 'ControllerButtonEvent', 'BackgroundAlignment', 'statusbars', 'StatusBarKind', 'StatusBarFlag', 'StatusBarSprite', 'mp', 'MultiplayerState', 'textsprite']);
     const sequenceSlots = [];
     const randomness = new WeakMap();
     const drawsRandom = node => {
@@ -803,7 +804,7 @@ game_continue_after_tile_move(${resume});`));
                 if (['getAction', 'getInterval'].includes(member.name.text)) return 'number';
             }
             if (INTEGER_MATH.has(api) || CENTER_ROUNDING.has(api) || api === 'Math.constrain' ||
-                api === 'randint' || api === 'Math.randomRange') return 'number';
+                api === 'randint' || api === 'Math.randomRange' || api === 'controller.acceleration') return 'number';
             return api === 'Math.percentChance' ? 'boolean' : null;
         }, node => isImageInitializer(node) || isSpriteImageMember(node) || knownNamespaceImages.has(imageAssetName(node)),
         node => inferredMotion(node, true));
@@ -2561,6 +2562,10 @@ game_continue_after_tile_move(${resume});`));
         if (api === 'game.runtime') {
             call(form, 0);
             return {type: 'number', code: 'arcade_checked_number(game_runtime_ms(), __FILE__, __LINE__)'};
+        }
+        if (api === 'controller.acceleration') {
+            const [dimension] = call(form, 1);
+            return {type: 'number', code: `game_controller_acceleration(${integerExpression(dimension, scope)})`};
         }
         const controllerRead = /^controller\.player([1-4])\.isPressed$/.exec(api);
         if (controllerRead) {
