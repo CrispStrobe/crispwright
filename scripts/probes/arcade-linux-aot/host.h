@@ -65,6 +65,8 @@ void game_map_image_rect(const struct arcade_image *image, int32_t x, int32_t y,
     int32_t height, const struct arcade_list *buffer, const char *source, int line);
 void game_draw_image_line(const struct arcade_image *image, int32_t x0, int32_t y0, int32_t x1,
     int32_t y1, int32_t color, const char *source, int line);
+void game_draw_image_circle(const struct arcade_image *image, int32_t x, int32_t y, int32_t radius,
+    int32_t color, bool filled, const char *source, int line);
 void game_fill_image_rect(const struct arcade_image *image, int32_t x, int32_t y, int32_t width,
     int32_t height, int32_t color, const char *source, int line);
 void game_fill_image_polygon4(const struct arcade_image *image, const int32_t points[8], int32_t color,
