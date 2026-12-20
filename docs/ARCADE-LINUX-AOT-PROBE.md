@@ -2462,20 +2462,52 @@ archive now reaches its uninitialized numeric field on line 50.
 Four focused Buffer replays matched 48 RGB frames. The targeted
 qualification passed 281 unit tests and four Linux package tests.
 
+### Linux Arcade numeric fields, image circles, and text ordering
+
+The native smoke audit verified all 1,199 archived inputs. It passed
+457 projects, including four new passes. All 453 previous passes
+retained their sampled frame hashes. The four new passes compiled offline
+with pinned MakeCode. Focused replays matched 235 frames. The integrated
+gates passed 281 unit tests and four Linux package tests.
+
+- Initially unset numeric fields keep an independent missing state for
+  each class instance. The replay covers zero, alias writes, clearing
+  a field, and a source-located error for a numeric read of an unset
+  field. Duckie now reaches the protected `LightSource[]` field on
+  line 124.
+- Compiler-generated numeric class storage retains fractional division
+  results. Mutable images support outline and filled circles through
+  the pinned raster semantics. The unchanged Circle archive passes
+  native smoke and pinned MakeCode compilation. Two client replays
+  check 24 frames, including a driver using the original library source.
+- Inferred string arrays, text ordering, `string.compare`, and bounded
+  `String.fromCharCode` are available in the Linux path. The character
+  conversion uses MakeCode's UTF-16 code unit conversion and reports a
+  source-located error for unrepresentable characters. Two original
+  name-search archives pass after these additions. The Python
+  Guess the Letter archive now reaches `control.reset`.
+- Packed integer and fractional lists support `insertAt` and `unshift`.
+  Relational comparisons follow MakeCode when an index is missing.
+  The replay covers aliases, clamped and negative insertion indices,
+  source evaluation order, fractional elements, and missing indices.
+- The restored scene retains MakeCode's particle clock phase after a
+  dialog. The exact Hero Run archive now matches 85 RGB frames and
+  sprite positions through the introduction, movement, jump and landing
+  inputs. The 670 ms cloud-particle divergence is resolved.
+
 ### Next Linux Arcade capabilities
 
 - **Shared project packaging.** Add authored TypeScript and active
   Python project snapshots to the shared app provider. Verify original
   content, regenerated resources, complete payload digests, and
   relocated application behavior with the same standalone package gates.
-- **Hero Run gameplay.** Use the exact `sam47933/jumpy-platformer`
-  archive `3913228ca76b66f89f0478d7` and replay the intro dismissal
-  sequence at 20 ms frames. Continue with Right held from frame 32.
-  At the 670 ms pinned MakeCode sample, compare the edge flier's
-  image and legacy animation timestamps. Once exact frames agree,
-  qualify the first landing, enemy contact and invulnerability timing.
-  Keep the missing `fireGoal` tile in the Cubby fork visible as an
-  input asset issue.
+- **Hero Run enemy contact.** Extend the 85-frame replay of the exact
+  `sam47933/jumpy-platformer` archive `3913228ca76b66f89f0478d7`.
+  Drive the player into an enemy, verify the first life change, compare
+  suppressed repeat hits during invulnerability, and check the next
+  eligible hit in pinned MakeCode. Preserve the restored cloud and
+  landing frames. Keep the missing `fireGoal` tile in the Cubby fork
+  visible as an input asset issue.
 - **Versioned package gaps.** Rank the exact dependency and version groups
   in `unsupportedDependencyCounts`. Distinguish unsupported packages from
   unqualified versions of already integrated packages. For each admitted
@@ -2495,12 +2527,12 @@ qualification passed 281 unit tests and four Linux package tests.
   a live scene. Verify storage, overridden method dispatch and callable
   fields against pinned MakeCode. Re-audit the unchanged Cursor Menu
   archive without broadening the admitted scalar class storage model.
-- **Duckie numeric field initialization and framebuffer reads.** Start
-  at `width: number` on `main.ts:50` in the hash-verified Duckie archive.
-  Compare undefined defaults, first writes, distinct instances and
-  reads through aliases. Preserve the Buffer initialization and
-  coordinate-anchor replays. Advance the exact project and record its
-  first lighting-frame difference or next unsupported operation.
+- **Duckie protected class arrays and framebuffer reads.** Start at
+  the protected `LightSource[]` declaration on `main.ts:124`. Qualify
+  field visibility, independent instance arrays and reads from a
+  derived method. Preserve the Buffer initialization, unset numeric,
+  and coordinate-anchor replays. Advance the exact project and record
+  its first lighting-frame difference or next unsupported operation.
 - **Suspending tile contacts during wall replacement motion.** Use a
   fixture in which a wall callback places a replacement on a tile whose
   handler waits. Preserve the original collision and movement state
@@ -2521,15 +2553,18 @@ qualification passed 281 unit tests and four Linux package tests.
   Keep Python source locations in diagnostics and verify that independent
   calls retain their own locals and result. Re-audit the unchanged project
   after the implementation.
-- **Circle field division and Bigger Tilemaps classes.** Start at
-  `this.centerXY = this.imageWH / 2` on line 41 of the Circle archive.
-  Support numeric division through the lowered class field representation.
-  Compare odd and even operands, aliases, and a fractional result that
-  crosses a pixel-coordinate boundary. Preserve the signed-default and
-  class-array replay, then re-audit the unchanged Circle library and a
-  runnable client. Exercise independent map states, connections and
-  custom rendering in Bigger Tilemaps. Bomberman still lacks the resource
-  named in its pinned compiler diagnostic.
+- **Bigger Tilemaps classes.** Reuse the qualified division, mutable
+  image and per-instance class storage. Exercise independent map states,
+  connections, and custom rendering in the original Bigger Tilemaps
+  archive. Bomberman still lacks the resource named in its pinned
+  compiler diagnostic.
+- **Arcade program reset.** Start at `control.reset` on line 10 of the
+  active Python Guess the Letter project. Compare disposal of dialog,
+  scene and scheduled work, reinitialization of top-level state, and
+  the first prompt after reset against pinned MakeCode. Also qualify
+  `game.reset` at `main.ts:822` in `DaneMaldonado/unit-4-project`.
+  Verify repeat reset from the packaged Linux application and re-audit
+  both original archives.
 - **Stateful Darts sprites.** Start with the `Dart` binding on line 83 of
   `meltedelement/darts`. Use the bundled PXT Darts implementation to
   qualify construction, Sprite subtype identity, flight, landing and
