@@ -1297,6 +1297,8 @@ game_continue_after_tile_move(${resume});`));
             return listLiteral(node, scope, BOOLEAN_LIST);
         }
         if (ts.isArrayLiteralExpression(node) && node.elements.length &&
+            node.elements.every(item => isDialogString(item, scope))) return listLiteral(node, scope, TEXT_LIST);
+        if (ts.isArrayLiteralExpression(node) && node.elements.length &&
             node.elements.every(item => hasImageValue(item, scope))) return listLiteral(node, scope, IMAGE_LIST);
         if (ts.isArrayLiteralExpression(node) && node.elements.length &&
             node.elements.every(item => bufferOperand(item, scope))) return listLiteral(node, scope, BUFFER_LIST);
@@ -1612,6 +1614,19 @@ game_continue_after_tile_move(${resume});`));
         if (method.name.text === '_pickRandom') {
             call(form, 0);
             return '(void)' + listPickRandom(list, true) + ';';
+        }
+        if (['insertAt', 'unshift'].includes(method.name.text) && (list.type === NUMBER_LIST || list.type === REAL_LIST)) {
+            const insertion = method.name.text === 'insertAt';
+            const args = call(form, insertion ? 2 : 1);
+            const [index, item] = insertion ? args : [null, args[0]];
+            const element = LIST_ELEMENTS.get(list.type);
+            const nodes = [method.expression, ...(insertion ? [index] : []), item];
+            const operands = [list, ...(insertion ? [{type: 'number', code: integerExpression(index, scope)}] : []),
+                listElementValue(item, scope, element)];
+            return sequence(nodes, operands, ordered => {
+                const [target, offset, value] = insertion ? ordered : [ordered[0], '0', ordered[1]];
+                return `game_list_insert_at(${target}, ${offset}, ${packListValue(element.field, value)}, __FILE__, __LINE__)`;
+            }) + ';';
         }
         if (method.name.text === 'removeAt' && (list.type === NUMBER_LIST || list.type === REAL_LIST)) {
             const [index] = call(form, 1);
@@ -2184,6 +2199,21 @@ game_continue_after_tile_move(${resume});`));
         if (!ts.isCallExpression(form)) return null;
         const api = name(form.expression);
         const member = form.expression;
+        if (isCharacterCodeCall(form, scope)) {
+            const [value] = call(form, 1);
+            return {type: 'text',
+                code: `game_text_from_char_code(${coordinateExpression(value, scope)}, __FILE__, __LINE__)`};
+        }
+        if (ts.isPropertyAccessExpression(member) && member.name.text === 'compare' &&
+            isDialogString(member.expression, scope)) {
+            if (member.questionDotToken) refuse(member, 'Compare Arcade text directly.');
+            const [argument] = call(form, 1);
+            const nodes = [member.expression, argument];
+            const args = nodes.map(node => ({type: 'text',
+                code: values.requireType(node, values.expression(node, scope, 'text'), 'text')}));
+            return {type: 'number', code: sequence(nodes, args, ([left, right]) =>
+                `game_text_compare(${left}, ${right})`)};
+        }
         const keyboardKey = browserKey(api, 'isPressed', scope, form);
         if (keyboardKey !== null) {
             call(form, 0);
@@ -4565,9 +4595,15 @@ game_continue_after_tile_move(${resume});`));
             (isDialogString(node.left, scope) || isDialogString(node.right, scope));
     }
 
+    function isCharacterCodeCall (node, scope) {
+        return ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) &&
+            !node.expression.questionDotToken && name(node.expression) === 'String.fromCharCode' &&
+            !scope.has('String') && !namespaces.has('String') && !sprites.has('String') && !functions.has('String.fromCharCode');
+    }
+
     function isDialogString (node, scope) {
         if (ts.isParenthesizedExpression(node)) return isDialogString(node.expression, scope);
-        return ts.isStringLiteralLike(node) || ts.isTemplateExpression(node) ||
+        return ts.isStringLiteralLike(node) || ts.isTemplateExpression(node) || isCharacterCodeCall(node, scope) ||
             ts.isIdentifier(node) && scope.get(node.text)?.type === 'text' ||
             ts.isCallExpression(node) && functions.get(procedureId(node))?.resultType === 'text' ||
             listItemSource(node, scope)?.list.type === TEXT_LIST || isDialogConcatenation(node, scope);

@@ -379,7 +379,9 @@ void game_set_finish_message(bool win, const char16_t *message);
 struct arcade_text_value {
     char16_t data[129];
 };
+int32_t game_text_compare(struct arcade_text_value left, struct arcade_text_value right);
 bool game_text_equal(struct arcade_text_value left, struct arcade_text_value right);
+struct arcade_text_value game_text_from_char_code(double value, const char *source, int line);
 struct arcade_text_value game_text_join(struct arcade_text_value left, struct arcade_text_value right,
     const char *source, int line);
 void game_console_log(const char16_t *value);
@@ -515,6 +517,8 @@ struct arcade_list_item game_list_pick_random(const struct arcade_list *list, bo
 void game_list_set(struct arcade_list *list, int32_t index, struct arcade_list_item value,
     const char *source, int line);
 void game_list_push(struct arcade_list *list, struct arcade_list_item value, const char *source, int line);
+void game_list_insert_at(struct arcade_list *list, int32_t index, struct arcade_list_item value,
+    const char *source, int line);
 void game_list_remove_at(struct arcade_list *list, int32_t index, const char *source, int line);
 struct arcade_list_item game_list_shift(struct arcade_list *list, bool allow_empty, const char *source, int line);
 struct arcade_text_value game_list_text_at(const struct arcade_list *list, int32_t index,
