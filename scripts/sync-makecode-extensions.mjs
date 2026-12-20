@@ -256,6 +256,17 @@ export const EXTENSIONS = [
         holder: 'Joey Wunderlich',
         target: 'arcade',
         usedBy: ['Arcade Sprite Utils v0.4.1 projects and Linux differential replays']
+    },
+    {
+        id: 'Color Fading',
+        spec: 'github:jwunderl/pxt-color#v0.2.3',
+        repo: 'jwunderl/pxt-color',
+        tag: 'v0.2.3',
+        commit: '8ab36179e6577947dbb742aa5650bc9cf7a31da8',
+        licence: 'MIT',
+        holder: 'Joey Wunderlich',
+        target: 'arcade',
+        usedBy: ['Arcade Color Fading v0.2.3 projects and Linux palette replays']
     }
 ];
 

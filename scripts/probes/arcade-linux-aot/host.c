@@ -298,8 +298,11 @@ static unsigned tile_overlap_count;
 static int current_tile_size = 16;
 static SDL_AudioDeviceID audio;
 static bool probe_input;
-static SDL_Texture *canvas, *ending_background;
-static unsigned char last_frame[WIDTH * HEIGHT * 3];
+static SDL_Texture *canvas, *ending_background, *palette_output;
+static uint32_t last_frame[WIDTH * HEIGHT];
+static uint32_t display_palette[16], project_palette[16], extension_palette[16];
+static bool project_palette_initialized, extension_palette_initialized;
+static bool custom_display_palette;
 static unsigned tone_count, last_samples, last_crossings, last_peak;
 static int last_hz;
 static uint64_t frame_millis, clock_millis, scene_millis;
@@ -3247,10 +3250,62 @@ void game_fiber_play_tone(struct arcade_fiber *fiber, int32_t hz, int32_t millis
     game_fiber_pause(fiber, milliseconds, step);
 }
 
+static void apply_display_palette(const uint32_t colors[16]) {
+    memcpy(display_palette, colors, sizeof(display_palette));
+    custom_display_palette = memcmp(display_palette, palette, sizeof(display_palette)) != 0;
+}
+
+void game_install_project_palette(const uint32_t colors[16]) {
+    memcpy(project_palette, colors, sizeof(project_palette));
+    project_palette_initialized = true;
+    apply_display_palette(colors);
+}
+
+void game_color_reset(void) {
+    memcpy(extension_palette, project_palette_initialized ? project_palette : palette, sizeof(extension_palette));
+    extension_palette_initialized = true;
+    apply_display_palette(extension_palette);
+}
+
+void game_color_set(int32_t index, int32_t rgb) {
+    if (index <= 0 || index > 15) return;
+    if (!extension_palette_initialized) game_color_reset();
+    extension_palette[index] = (uint32_t)rgb & UINT32_C(0x00ffffff);
+    apply_display_palette(extension_palette);
+}
+
+void game_palette_set_buffer(const struct arcade_list *buffer, const char *source, int line) {
+    if (game_list_length(buffer) != 48) {
+        SDL_SetError("%s:%d: An Arcade palette requires 48 RGB bytes", source, line);
+        fail("Set Arcade palette");
+    }
+    uint32_t colors[16];
+    for (unsigned index = 0; index < 16; ++index) {
+        colors[index] = (uint32_t)game_buffer_get(buffer, 3 * index) << 16 |
+            (uint32_t)game_buffer_get(buffer, 3 * index + 1) << 8 |
+            (uint32_t)game_buffer_get(buffer, 3 * index + 2);
+    }
+    apply_display_palette(colors);
+}
+
 static uint32_t framebuffer_color(unsigned index) {
     // Both 0 and 15 display as black. Retain the logical palette index in the
     // framebuffer's alpha byte so a later screen.mapRect can distinguish them.
     return palette[index] | (index == 0 ? UINT32_C(0xfe000000) : UINT32_C(0xff000000));
+}
+
+static unsigned framebuffer_index(uint32_t pixel) {
+    // The ending dissolve clears the underlying indexed image to color zero.
+    if (!pixel) return 0;
+    unsigned index = 0;
+    while (index < 15 && pixel != framebuffer_color(index)) ++index;
+    return index;
+}
+
+static void recolor_frame(uint32_t pixels[WIDTH * HEIGHT]) {
+    for (unsigned index = 0; index < WIDTH * HEIGHT; ++index) {
+        pixels[index] = UINT32_C(0xff000000) | display_palette[framebuffer_index(pixels[index])];
+    }
 }
 
 static void color(SDL_Renderer *renderer, unsigned index) {
@@ -4381,7 +4436,7 @@ void game_finish_legacy(bool win, enum arcade_effect effect) {
 }
 
 static void remember_frame(SDL_Renderer *renderer) {
-    if (SDL_RenderReadPixels(renderer, NULL, SDL_PIXELFORMAT_RGB24, last_frame, WIDTH * 3) < 0) {
+    if (SDL_RenderReadPixels(renderer, NULL, SDL_PIXELFORMAT_ARGB8888, last_frame, WIDTH * sizeof(*last_frame)) < 0) {
         fail("Capture Arcade ending background");
     }
 }
@@ -5687,8 +5742,7 @@ void game_map_screen_rect(void *target, int32_t x, int32_t y, int32_t width, int
     for (int row = 0; row < region.h; ++row) {
         for (int column = 0; column < region.w; ++column) {
             const uint32_t pixel = pixels[row * region.w + column];
-            unsigned index = 0;
-            while (index < 15 && pixel != framebuffer_color(index)) ++index;
+            const unsigned index = framebuffer_index(pixel);
             if (map[index] == index) continue;
             color(target, map[index]);
             if (SDL_RenderDrawPoint(target, region.x + column, region.y + row) < 0) fail("Map Arcade paint pixel");
@@ -7563,9 +7617,23 @@ static void queue_probe_pad(unsigned index, SDL_GameControllerButton button, boo
 }
 
 static void present_arcade_frame(SDL_Renderer *renderer) {
+    SDL_Texture *output = canvas;
+    if (custom_display_palette) {
+        uint32_t pixels[WIDTH * HEIGHT];
+        if (SDL_RenderReadPixels(renderer, NULL, SDL_PIXELFORMAT_ARGB8888, pixels, WIDTH * sizeof(*pixels)) < 0) {
+            fail("Read indexed Arcade frame");
+        }
+        recolor_frame(pixels);
+        if (!palette_output) {
+            palette_output = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, WIDTH, HEIGHT);
+            if (!palette_output) fail("Create Arcade palette texture");
+        }
+        if (SDL_UpdateTexture(palette_output, NULL, pixels, WIDTH * sizeof(*pixels)) < 0) fail("Update Arcade palette texture");
+        output = palette_output;
+    }
     if (SDL_SetRenderTarget(renderer, NULL) < 0) fail("Present Arcade frame");
     color(renderer, 15);
-    if (SDL_RenderClear(renderer) < 0 || SDL_RenderCopy(renderer, canvas, NULL, NULL) < 0) fail("Present Arcade frame");
+    if (SDL_RenderClear(renderer) < 0 || SDL_RenderCopy(renderer, output, NULL, NULL) < 0) fail("Present Arcade frame");
     SDL_RenderPresent(renderer);
     if (SDL_SetRenderTarget(renderer, canvas) < 0) fail("Render Arcade frame");
 }
@@ -7586,15 +7654,24 @@ static void probe_step(SDL_Renderer *renderer, uint64_t millis, bool poll_only) 
 
 static void probe_frame(SDL_Renderer *renderer, const char *directory, unsigned frame, uint64_t millis, bool poll_only) {
     probe_step(renderer, millis, poll_only);
+    uint32_t pixels[WIDTH * HEIGHT];
+    if (SDL_RenderReadPixels(renderer, NULL, SDL_PIXELFORMAT_ARGB8888, pixels, WIDTH * sizeof(*pixels)) < 0) {
+        fail("Read Arcade frame");
+    }
+    if (!hud.game_over) memcpy(last_frame, pixels, sizeof(pixels));
+    if (custom_display_palette) recolor_frame(pixels);
     unsigned char rgb[WIDTH * HEIGHT * 3];
-    if (SDL_RenderReadPixels(renderer, NULL, SDL_PIXELFORMAT_RGB24, rgb, WIDTH * 3) < 0) fail("Read Arcade frame");
+    for (unsigned index = 0; index < WIDTH * HEIGHT; ++index) {
+        rgb[3 * index] = (unsigned char)(pixels[index] >> 16);
+        rgb[3 * index + 1] = (unsigned char)(pixels[index] >> 8);
+        rgb[3 * index + 2] = (unsigned char)pixels[index];
+    }
     char path[4096];
     const int length = snprintf(path, sizeof(path), "%s/frame-%u.rgb", directory, frame);
     if (length < 0 || (size_t)length >= sizeof(path)) fail("Frame path is too long");
     FILE *file = fopen(path, "wb");
     if (!file) fail("Open Arcade frame");
     if (fwrite(rgb, 1, sizeof(rgb), file) != sizeof(rgb) || fclose(file) != 0) fail("Write Arcade frame");
-    if (!hud.game_over) memcpy(last_frame, rgb, sizeof(rgb));
     present_arcade_frame(renderer);
     collect_callback_contexts();
     collect_lists();

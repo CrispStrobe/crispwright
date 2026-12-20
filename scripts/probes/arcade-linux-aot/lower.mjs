@@ -8,7 +8,7 @@ import {decodePackedArcadeImage} from '../../../overlay/scratch-gui/src/lib/bw-m
 import {DARTS_MATH, MOTION_MATH, RANDOM_RANGE_MATH, SPRITE_UTIL_MATH, motionValueDeclarations} from './lower-motion-values.mjs';
 import {lowerMovementPath} from './lower-movement.mjs';
 import {lowerScalarClasses} from './lower-scalar-classes.mjs';
-import {ARCADE_BACKGROUND_SCROLL_SPEC, ARCADE_SPRITE_UTIL_SPEC, ARCADE_TEXT_SPEC, ARCADE_TILEMAPS_SPEC, ARCADE_TIMERS_SPEC, arcadeProjectAssetLookup, arcadeProjectSources} from './project.mjs';
+import {ARCADE_BACKGROUND_SCROLL_SPEC, ARCADE_COLOR_SPEC, ARCADE_SPRITE_UTIL_SPEC, ARCADE_TEXT_SPEC, ARCADE_TILEMAPS_SPEC, ARCADE_TIMERS_SPEC, arcadeProjectAssetLookup, arcadeProjectSources} from './project.mjs';
 import {lowerArcadeTilemap, lowerProjectTilemap, paletteIndex} from './lower-tilemap.mjs';
 
 const requireGui = createRequire(new URL('../../../packages/scratch-gui/package.json', import.meta.url));
@@ -525,7 +525,15 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
         }
         return id;
     }
-    const projectDependencies = projectFiles?.['pxt.json'] ? JSON.parse(projectFiles['pxt.json']).dependencies : null;
+    const projectConfig = projectFiles?.['pxt.json'] ? JSON.parse(projectFiles['pxt.json']) : null;
+    const projectDependencies = projectConfig?.dependencies ?? null;
+    const projectPalette = projectConfig?.palette;
+    if (projectPalette !== undefined &&
+        (!Array.isArray(projectPalette) || projectPalette.length !== 16 ||
+            !projectPalette.every(color => typeof color === 'string' && /^#[0-9a-f]{6}$/i.test(color)))) {
+        throw new Error(filename + ': Expected 16 project palette entries in #RRGGBB format.');
+    }
+    const usesColorExtension = projectDependencies?.['Color Fading'] === ARCADE_COLOR_SPEC;
     const usesSpriteUtil = projectDependencies?.['arcade-sprite-util'] === ARCADE_SPRITE_UTIL_SPEC;
     const motionCalls = new Map([...MOTION_MATH, ...RANDOM_RANGE_MATH, ...(projectDependencies?.darts === '*' ? DARTS_MATH : []),
         ...(usesSpriteUtil ? SPRITE_UTIL_MATH : [])]);
@@ -3037,6 +3045,30 @@ game_continue_after_tile_move(${resume});`));
         ['drawTransparentImage', ['game_draw_image', 3, false]]
     ]);
     const visualCall = (form, scope) => {
+        const nameOfCall = name(form.expression);
+        if (nameOfCall === 'image.setPalette' && !scope.has('image') && !functions.has(nameOfCall)) {
+            const [buffer] = call(form, 1);
+            const bytes = values.requireType(buffer, values.expression(buffer, scope, BUFFER_REFERENCE), BUFFER_REFERENCE);
+            return 'game_palette_set_buffer(' + bytes + ', __FILE__, __LINE__);';
+        }
+        if (usesColorExtension && !scope.has('color') && !functions.has(nameOfCall)) {
+            if (nameOfCall === 'color.setColor') {
+                const args = call(form, 2);
+                return sequence(args, args.map(node => ({type: 'number', code: integerExpression(node, scope)})),
+                    values => 'game_color_set(' + values.join(', ') + ')') + ';';
+            }
+            if (nameOfCall === 'color.resetColorsToDefault') {
+                call(form, 0);
+                return 'game_color_reset();';
+            }
+            if (nameOfCall === 'color.setPalette') {
+                const [palette] = call(form, 1);
+                if (name(palette) !== 'color.originalPalette') {
+                    refuse(palette, 'Use color.originalPalette or pass RGB bytes to image.setPalette.');
+                }
+                return 'game_color_reset();';
+            }
+        }
         const updateList = listMethod(form, scope);
         if (updateList) return updateList;
         const member = form.expression;
@@ -6210,6 +6242,8 @@ arcade_resume_${step}:;`);
     const finishDefaults = authoredFinish || hasImplicitFinish(file) ? music.finishDefaults(file) : [];
     startup.push(functionCode('arcade_start', dispatch([
         'arcade_startup_loop_budget = ARCADE_STARTUP_LOOP_LIMIT;',
+        ...(projectPalette ? ['game_install_project_palette((const uint32_t[16]){' +
+            projectPalette.map(color => '0x' + color.slice(1)).join(', ') + '});'] : []),
         ...[...browserKeysUsed].map(key => 'game_enable_browser_key(' + key + ');'),
         ...trackSpriteBindings, ...trackImageBindings, ...trackLists, ...registerGlyphs, ...finishDefaults, ...start.slice(0, startupWaits[0]?.next)
     ], true)));
