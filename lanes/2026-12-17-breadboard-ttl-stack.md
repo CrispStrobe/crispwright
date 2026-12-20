@@ -998,9 +998,8 @@ breadboard fixture manifest. The engine suite passed 99 checks. The
 Circuit UI suite passed 21 checks and skipped its optional cw-parts
 checkout comparison.
 
-Release requires upstream CI evidence for the exact engine pin. The
-full pin-history audit requires a checkout with the historical receipts
-and pin commits. This run used a shallow checkout and headless simulation.
+That run used a shallow checkout and headless simulation. The release
+checks below cover the later intake.
 
 ### Load a ROM into an extracted classic CPU circuit
 
@@ -1025,3 +1024,26 @@ no further Q edges after EF1 sends the processor to IDL. The lesson sweep
 passed 48 observable checks across all eight imported retro lessons,
 including the NE2000 ping path. The current supplier branches also
 include cw-board #940–#941 and cw-circuit-ui #274–#275.
+
+### Release checks
+
+The [cw-board qualification run](https://github.com/CrispStrobe/cw-board/actions/runs/50617619757)
+passed source, vector and corpus jobs for the exact engine pin. Both app
+lockfiles match npm packages rebuilt from the GitHub source archives.
+A clean supplier-package install opened the 8085 target and resolved the
+Circuit UI extraction API.
+
+Crispwright #2916, #2917, #2920, and #2923 are included. Their five new
+lessons passed 45 simulator checks for EEPROM programming, CompactFlash
+storage, timer and sound, the leaky integrator, and the line follower.
+The app also includes #2921's device-menu, About and micro:bit gate fixes.
+The Circuit UI pin combines the ROM picker with cw-circuit-ui #277, which
+moves the analysis controls to **More circuit controls**.
+
+Chromium ran the Circuit Designer and Code debug runner together against
+all three bare-chip lessons. In each, **Build Machine → Open ROM file**
+started the runner paused on the same board. Stepping drove the 8085
+latch output, CDP1802 Q, or MC6809 PIA pin. The same browser test opened the
+toolbar menu and checked all three analysis actions. This check uses the
+browser simulator. The app's packaged build and production browser gates
+run in its required CI tier.
