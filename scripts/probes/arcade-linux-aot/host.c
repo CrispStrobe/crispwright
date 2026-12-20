@@ -306,6 +306,7 @@ struct color_fade {
     uint32_t from[16], to[16];
     uint64_t worker_start, started_at, last_step;
     int32_t duration;
+    unsigned count;
     bool worker, active;
 };
 static struct color_fade color_fades[MAX_DIALOG_DEPTH + 1];
@@ -3275,6 +3276,26 @@ void game_color_reset(void) {
     apply_display_palette(extension_palette);
 }
 
+struct arcade_palette_value game_color_palette(bool original) {
+    struct arcade_palette_value result = {.count = 16};
+    const uint32_t *source = !original && extension_palette_initialized ? extension_palette :
+        project_palette_initialized ? project_palette : palette;
+    memcpy(result.colors, source, sizeof(result.colors));
+    return result;
+}
+
+void game_color_copy(struct arcade_palette_value source, int32_t start, int32_t length, int32_t offset) {
+    if (!extension_palette_initialized) game_color_reset();
+    if (!length || length > (int32_t)source.count) length = (int32_t)source.count;
+    for (int32_t i = 0; i < length; ++i) {
+        const int64_t dest = (int64_t)start + i, index = (int64_t)offset + i;
+        if (dest >= 0 && dest < 16) {
+            extension_palette[dest] = index >= 0 && index < source.count ? source.colors[index] : 0;
+        }
+    }
+    apply_display_palette(extension_palette);
+}
+
 static void step_color_fade(uint64_t millis) {
     struct color_fade *fade = &color_fades[current_dialog_depth()];
     if (!fade->active || millis < fade->worker_start + FRAME_PERIOD_MS) return;
@@ -3284,10 +3305,10 @@ static void step_color_fade(uint64_t millis) {
     fade->last_step = step;
     const uint64_t elapsed = step - fade->started_at;
     if (fade->duration <= 0 || elapsed >= (uint64_t)fade->duration) {
-        memcpy(extension_palette, fade->to, sizeof(extension_palette));
+        memcpy(extension_palette, fade->to, fade->count * sizeof(*fade->to));
         fade->active = false;
     } else {
-        for (unsigned index = 0; index < 16; ++index) {
+        for (unsigned index = 0; index < fade->count; ++index) {
             uint32_t rgb = 0;
             for (unsigned shift = 0; shift < 24; shift += 8) {
                 const int from = (fade->from[index] >> shift) & 255;
@@ -3301,6 +3322,35 @@ static void step_color_fade(uint64_t millis) {
     apply_display_palette(extension_palette);
 }
 
+static void start_color_fade(struct arcade_palette_value from, struct arcade_palette_value to,
+        int32_t duration, uint64_t start) {
+    if (from.count != to.count || !from.count) return;
+    struct color_fade *fade = &color_fades[current_dialog_depth()];
+    if (!fade->worker) {
+        fade->worker = true;
+        fade->worker_start = start;
+    }
+    fade->active = true;
+    fade->started_at = start;
+    fade->duration = duration;
+    fade->count = from.count;
+    memcpy(fade->from, from.colors, sizeof(fade->from));
+    memcpy(fade->to, to.colors, sizeof(fade->to));
+    game_color_copy(from, 0, 0, 0);
+}
+
+void game_color_fade(struct arcade_palette_value from, struct arcade_palette_value to, int32_t duration) {
+    const uint64_t start = input_arrival_millis != UINT64_MAX ? input_arrival_millis : clock_millis;
+    start_color_fade(from, to, duration, start);
+}
+
+void game_color_fade_current(struct arcade_palette_value to, int32_t duration) {
+    if (to.count != 16) return;
+    const uint64_t start = input_arrival_millis != UINT64_MAX ? input_arrival_millis : clock_millis;
+    step_color_fade(start);
+    start_color_fade(game_color_palette(false), to, duration, start);
+}
+
 void game_color_set(int32_t index, int32_t rgb, int32_t duration) {
     if (index <= 0 || index > 15) return;
     if (!extension_palette_initialized) game_color_reset();
@@ -3312,18 +3362,10 @@ void game_color_set(int32_t index, int32_t rgb, int32_t duration) {
         apply_display_palette(extension_palette);
         return;
     }
-    struct color_fade *fade = &color_fades[current_dialog_depth()];
-    if (!fade->worker) {
-        fade->worker = true;
-        fade->worker_start = start;
-    }
-    fade->active = true;
-    fade->started_at = start;
-    fade->duration = duration;
-    memcpy(fade->from, extension_palette, sizeof(fade->from));
-    memcpy(fade->to, extension_palette, sizeof(fade->to));
-    fade->to[index] = color;
-    apply_display_palette(extension_palette);
+    const struct arcade_palette_value from = game_color_palette(false);
+    struct arcade_palette_value to = from;
+    to.colors[index] = color;
+    start_color_fade(from, to, duration, start);
 }
 
 void game_palette_set_buffer(const struct arcade_list *buffer, const char *source, int line) {

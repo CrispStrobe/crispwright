@@ -16,6 +16,14 @@ void game_register_render_callback(void (*run)(void *, void *), bool shade, void
 void game_install_project_palette(const uint32_t colors[16]);
 void game_color_set(int32_t index, int32_t rgb, int32_t duration);
 void game_color_reset(void);
+struct arcade_palette_value {
+    uint32_t colors[16];
+    unsigned count;
+};
+struct arcade_palette_value game_color_palette(bool original);
+void game_color_copy(struct arcade_palette_value palette, int32_t start, int32_t length, int32_t offset);
+void game_color_fade(struct arcade_palette_value from, struct arcade_palette_value to, int32_t duration);
+void game_color_fade_current(struct arcade_palette_value to, int32_t duration);
 void game_palette_set_buffer(const struct arcade_list *buffer, const char *source, int line);
 void game_render_fill(void *target, int32_t x, int32_t y, int32_t width, int32_t height, int32_t ink);
 void game_map_screen_rect(void *target, int32_t x, int32_t y, int32_t width, int32_t height,

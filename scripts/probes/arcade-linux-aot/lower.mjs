@@ -5,6 +5,7 @@ import {createRequire} from 'node:module';
 import {arcadeValues, BACKGROUND_WORKER, BOOLEAN_LIST, BUFFER_LIST, BUFFER_REFERENCE, IMAGE_LIST, IMAGE_REFERENCE, listSearchFunction, OPTIONAL_BOOLEAN, LIST_ELEMENTS, NUMBER_LIST, REAL_LIST, SCENE_KIND_INDEX, SPRITE_LIST, SPRITE_REFERENCE, TEXT_LIST, LEGACY_TILE_LIST, LEGACY_TILE_LOCATION, TILE_LOCATION, TILE_LOCATION_LIST, TILEMAP_DATA} from './lower-values.mjs';
 import {arcadeMusic} from './lower-music.mjs';
 import {decodePackedArcadeImage} from '../../../overlay/scratch-gui/src/lib/bw-makecode/arcade-assets.js';
+import {VENDORED_EXTENSIONS} from '../../../overlay/scratch-gui/src/lib/bw-makecode/extensions-vendored.js';
 import {DARTS_MATH, MOTION_MATH, RANDOM_RANGE_MATH, SPRITE_UTIL_MATH, isLiteralQuotient, motionValueDeclarations} from './lower-motion-values.mjs';
 import {lowerMovementPath} from './lower-movement.mjs';
 import {lowerScalarClasses} from './lower-scalar-classes.mjs';
@@ -13,6 +14,10 @@ import {lowerArcadeTilemap, lowerProjectTilemap, paletteIndex} from './lower-til
 
 const requireGui = createRequire(new URL('../../../packages/scratch-gui/package.json', import.meta.url));
 const ts = requireGui('typescript');
+const colorFadingSource = VENDORED_EXTENSIONS.find(item => item.spec === ARCADE_COLOR_SPEC)?.files?.['palettes.ts']?.text ?? '';
+const fixedColorPalettes = new Map([...colorFadingSource.matchAll(
+    /export const (\w+) = bufferToPalette\(hex`([\da-fA-F\s]+)`\);/g
+)].map(([, key, source]) => [key, source.match(/[\da-fA-F]{6}/g).map(rgb => '0x' + rgb)]));
 const hostHeader = readFileSync(new URL('./host.h', import.meta.url), 'utf8');
 const maxTileOverlapHandlers = Number(hostHeader.match(/^#define ARCADE_MAX_TILE_OVERLAP_HANDLERS (\d+)$/m)[1]);
 const maxWorldMaps = Number(hostHeader.match(/^#define ARCADE_MAX_WORLD_MAPS (\d+)$/m)[1]);
@@ -3119,6 +3124,30 @@ game_continue_after_tile_move(${resume});`));
         ['drawImage', ['game_draw_image', 3, true]],
         ['drawTransparentImage', ['game_draw_image', 3, false]]
     ]);
+    function colorPaletteValue (node) {
+        node = unwrapHandler(node);
+        const api = name(node);
+        if (api === 'color.originalPalette') return 'game_color_palette(true)';
+        let colors = fixedColorPalettes.get(api.replace(/^color\./, ''));
+        if (!api.startsWith('color.')) colors = null;
+        if (ts.isCallExpression(node) && !node.questionDotToken) {
+            const callee = name(node.expression);
+            if (callee === 'color.currentPalette' && !functions.has(callee)) {
+                call(node, 0);
+                return 'game_color_palette(false)';
+            }
+            if (callee === 'color.hexArrayToPalette' && !functions.has(callee)) {
+                const [array] = call(node, 1);
+                if (!ts.isArrayLiteralExpression(array) || !array.elements.length || array.elements.length > 16) {
+                    refuse(array, 'Use an array of 1 through 16 RGB literals for this Arcade palette.');
+                }
+                colors = array.elements.map(value => integer(value, 0, 0xffffff));
+            }
+        }
+        if (!colors) refuse(node, 'Use a pinned Color Fading palette, a current palette snapshot, or an RGB literal array.');
+        return '(struct arcade_palette_value){ {' + colors.join(', ') + '}, ' + colors.length + ' }';
+    }
+
     const visualCall = (form, scope) => {
         const nameOfCall = name(form.expression);
         if (nameOfCall === 'image.setPalette' && !scope.has('image') && !functions.has(nameOfCall)) {
@@ -3137,11 +3166,31 @@ game_continue_after_tile_move(${resume});`));
                 return 'game_color_reset();';
             }
             if (nameOfCall === 'color.setPalette') {
-                const [palette] = call(form, 1);
-                if (name(palette) !== 'color.originalPalette') {
-                    refuse(palette, 'Use color.originalPalette or pass RGB bytes to image.setPalette.');
+                const arity = Math.max(1, Math.min(4, form.arguments.length));
+                const [palette, ...parameters] = call(form, arity);
+                if (!parameters.length && name(unwrapHandler(palette)) === 'color.originalPalette') {
+                    return 'game_color_reset();';
                 }
-                return 'game_color_reset();';
+                const source = colorPaletteValue(palette);
+                const copy = sequence(parameters, parameters.map(node => ({type: 'number', code: integerExpression(node, scope)})),
+                    ([start = '0', length = '0', offset = '0']) => `game_color_copy(arcade_palette_source, ${start}, ${length}, ${offset})`);
+                return `{ struct arcade_palette_value arcade_palette_source = ${source}; ${copy}; }`;
+            }
+            if (nameOfCall === 'color.startFade' || nameOfCall === 'color.startFadeFromCurrent') {
+                const current = nameOfCall === 'color.startFadeFromCurrent';
+                const required = current ? 1 : 2;
+                const args = call(form, form.arguments.length === required + 1 ? required + 1 : required);
+                const from = current ? null : colorPaletteValue(args[0]);
+                const to = colorPaletteValue(args[required - 1]);
+                const duration = args[required] ? integerExpression(args[required], scope) : '2000';
+                const declarations = [
+                    from && `struct arcade_palette_value arcade_fade_from = ${from};`,
+                    `struct arcade_palette_value arcade_fade_to = ${to};`,
+                    `int32_t arcade_fade_duration = ${duration};`
+                ].filter(Boolean);
+                const begin = from ? 'game_color_fade(arcade_fade_from, arcade_fade_to, arcade_fade_duration)' :
+                    'game_color_fade_current(arcade_fade_to, arcade_fade_duration)';
+                return `{ ${declarations.join(' ')} ${begin}; }`;
             }
         }
         const updateList = listMethod(form, scope);
