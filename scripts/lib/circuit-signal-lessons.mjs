@@ -161,6 +161,101 @@ const lessons = {
             return near(`RL step current at ${t} µs (mA)`, 50 * (1 - Math.exp(-t / 100)),
                 Math.abs(board.branchCurrent('r', 'a')) * 1000, 0.6);
         });
+    },
+    'lab32-line-follower': (circuit) => {
+        const fresh = () => circuit.constructor.fromJSON(circuit.toJSON());
+        const set = (c, board, {left, center, right}, ms) => {
+            c.setControl('pot_l', left);
+            c.setControl('pot_c', center);
+            c.setControl('pot_r', right);
+            advance(board, ms);
+            const ml = board.getDeviceState('MOTOR_L');
+            const mr = board.getDeviceState('MOTOR_R');
+            return {
+                bits: {
+                    left: voltage(board, 'U1', '1_out') > 2.5,
+                    center: voltage(board, 'U1', '2_out') > 2.5,
+                    right: voltage(board, 'U2', '1_out') > 2.5,
+                },
+                drives: {
+                    left: voltage(board, 'OR1', '1y') > 2.5,
+                    right: voltage(board, 'OR1', '2y') > 2.5,
+                },
+                motors: {
+                    left: {velocity: ml.velocity, direction: ml.direction},
+                    right: {velocity: mr.velocity, direction: mr.direction},
+                },
+            };
+        };
+        const checks = [];
+        for (const key of ['000', '001', '010', '011', '100', '101', '110', '111']) {
+            const L = key[0] === '1', C = key[1] === '1', R = key[2] === '1';
+            const c = fresh();
+            const observed = set(c, c.board, {
+                left: L ? 0.8 : 0.2, center: C ? 0.8 : 0.2, right: R ? 0.8 : 0.2,
+            }, 0.1);
+            const expected = {
+                bits: {left: L, center: C, right: R},
+                drives: {left: C || R, right: C || L},
+            };
+            checks.push({
+                check: `LM393/74HC32 truth table for sensor state ${key}`,
+                expected,
+                observed: {bits: observed.bits, drives: observed.drives},
+                ok: JSON.stringify(expected) === JSON.stringify(observed.bits && {
+                    bits: observed.bits, drives: observed.drives,
+                }),
+            });
+        }
+        const center = fresh();
+        const straight = set(center, center.board, {left: 0.2, center: 0.8, right: 0.2}, 4);
+        checks.push({
+            check: 'centre line drives both motors forward together',
+            expected: 'both forward, velocity > 1 and equal within 0.01',
+            observed: straight.motors,
+            ok: straight.motors.left.direction === 'forward'
+                && straight.motors.right.direction === 'forward'
+                && straight.motors.left.velocity > 1 && straight.motors.right.velocity > 1
+                && Math.abs(straight.motors.left.velocity - straight.motors.right.velocity) < 0.01,
+        });
+        const left = fresh();
+        const leftTurn = set(left, left.board, {left: 0.8, center: 0.2, right: 0.2}, 4);
+        checks.push({
+            check: 'left sensor on the line brakes the left wheel while the right wheel runs',
+            expected: 'right velocity > 2, left velocity < 0.01',
+            observed: leftTurn.motors,
+            ok: leftTurn.motors.right.velocity > 2 && leftTurn.motors.left.velocity < 0.01,
+        });
+        const right = fresh();
+        const rightTurn = set(right, right.board, {left: 0.2, center: 0.2, right: 0.8}, 4);
+        checks.push({
+            check: 'right sensor on the line brakes the right wheel while the left wheel runs',
+            expected: 'left velocity > 2, right velocity < 0.01',
+            observed: rightTurn.motors,
+            ok: rightTurn.motors.left.velocity > 2 && rightTurn.motors.right.velocity < 0.01,
+        });
+        const lost = fresh();
+        set(lost, lost.board, {left: 0.2, center: 0.8, right: 0.2}, 4);
+        const stopped = set(lost, lost.board, {left: 0.2, center: 0.2, right: 0.2}, 20);
+        checks.push({
+            check: 'all sensors dark brakes both motors to rest',
+            expected: 'both stopped with |velocity| < 0.05',
+            observed: stopped.motors,
+            ok: stopped.motors.left.direction === 'stopped'
+                && stopped.motors.right.direction === 'stopped'
+                && Math.abs(stopped.motors.left.velocity) < 0.05
+                && Math.abs(stopped.motors.right.velocity) < 0.05,
+        });
+        const back = set(lost, lost.board, {left: 0.2, center: 0.8, right: 0.2}, 4);
+        checks.push({
+            check: 'returning the centre sensor to the line restarts both wheels',
+            expected: 'both forward with velocity > 1',
+            observed: back.motors,
+            ok: back.motors.left.direction === 'forward'
+                && back.motors.right.direction === 'forward'
+                && back.motors.left.velocity > 1 && back.motors.right.velocity > 1,
+        });
+        return checks;
     }
 };
 
