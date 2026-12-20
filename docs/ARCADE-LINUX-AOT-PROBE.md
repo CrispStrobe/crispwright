@@ -2762,15 +2762,27 @@ All 289 source tests and four Linux package tests passed.
   at lowering, 4 at runtime, and 204 had
   no runnable source.
 
+### Linux Arcade Python projects and class fields
+
+- The shared Linux CLI accepts active `pyprj` projects with digest-bound
+  assets. It retains the exact authored Python and original companions,
+  translates `main.py` with pinned MakeCode, and verifies the regenerated
+  TypeScript and resources. The relocated ELF renders the tile map and
+  responds to input. Authored diagnostics and supported statement anchors
+  identify the original Python line.
+- Scalar classes accept public and private instance fields. Constructor
+  parameters can declare private or protected fields. Access checks
+  preserve class visibility through inheritance and getters. Initialized
+  number, Boolean and string literals can supply the field type. Two
+  13-frame replays match pinned MakeCode and cover field independence,
+  setter-free getters, parameter visibility and inherited access.
+- The archived untagged Background Scroll spelling resolves to the
+  existing pinned implementation. The 45-frame comparison exercises
+  both spellings. The original `Garrett916/animate-it-game-mods` passes
+  the native smoke schedule and compiles in pinned MakeCode offline.
+
 ### Next Linux Arcade capabilities
 
-- **Shared Python project packaging.** Extend the shared project's
-  verified TypeScript packaging route to active `pyprj` snapshots.
-  Preserve the exact Python source and the pinned translator's output
-  with the adjoining resource maps and authored source locations.
-  Reject stale TypeScript companions as execution input. Verify the
-  relocated application from the public CLI with the existing digest
-  and companion checks.
 - **Hero Run continuation.** Preserve the full 200-frame exact
   `sam47933/jumpy-platformer` replay with both hits and their cooldown.
   Add an input schedule that reaches a later level and check transition,
