@@ -3335,6 +3335,38 @@ struct arcade_palette_value game_color_palette(bool original) {
     return result;
 }
 
+int32_t game_palette_color(const struct arcade_list *palette, int32_t index) {
+    if (index < 0 || index >= game_list_length(palette) / 3) return -1;
+    const int32_t start = index * 3;
+    return (game_buffer_get(palette, start) << 16) | (game_buffer_get(palette, start + 1) << 8) |
+        game_buffer_get(palette, start + 2);
+}
+
+void game_palette_write_color(struct arcade_list *palette, int32_t index, int32_t color) {
+    if (index < 0 || index >= game_list_length(palette) / 3) return;
+    const uint32_t rgb = (uint32_t)color;
+    const int32_t start = index * 3;
+    game_buffer_set(palette, start, (rgb >> 16) & 255);
+    game_buffer_set(palette, start + 1, (rgb >> 8) & 255);
+    game_buffer_set(palette, start + 2, rgb & 255);
+}
+
+struct arcade_list *game_create_palette(struct arcade_palette_value value) {
+    struct arcade_list *result = game_create_buffer(value.count * 3, __FILE__, __LINE__);
+    for (unsigned index = 0; index < value.count; index++) {
+        game_palette_write_color(result, index, value.colors[index]);
+    }
+    return result;
+}
+
+struct arcade_palette_value game_read_palette(const struct arcade_list *palette) {
+    struct arcade_palette_value result = {.count = game_list_length(palette) / 3};
+    for (unsigned index = 0; index < result.count; index++) {
+        result.colors[index] = game_palette_color(palette, index);
+    }
+    return result;
+}
+
 void game_color_copy(struct arcade_palette_value source, int32_t start, int32_t length, int32_t offset) {
     if (!extension_palette_initialized) game_color_reset();
     if (!length || length > (int32_t)source.count) length = (int32_t)source.count;
