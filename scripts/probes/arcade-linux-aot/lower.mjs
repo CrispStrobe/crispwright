@@ -479,7 +479,8 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
                 member.type?.kind === ts.SyntaxKind.BooleanKeyword ? 'boolean' :
                     member.type?.kind === ts.SyntaxKind.StringKeyword ? 'text' :
                         member.type && name(member.type) === 'Image' ? IMAGE_REFERENCE :
-                            member.type && name(member.type) === TILEMAP_DATA ? TILEMAP_DATA : values.listType(member.type);
+                            member.type && name(member.type) === TILEMAP_DATA ? TILEMAP_DATA :
+                                member.type && name(member.type) === 'tiles.Location' ? TILE_LOCATION : values.listType(member.type);
             const procedure = {id: key, definition: member, symbol: 'arcade_procedure_' + functions.size,
                 namespace, privateScope: local ? statement : null, resultType};
             functions.set(key, procedure);
@@ -792,6 +793,7 @@ game_continue_after_tile_move(${resume});`));
             if (api === 'sprites.allOfKind' || (usesSpriteUtil && api === 'spriteutils.getSpritesWithin') ||
                 indexedSpriteSetCall(operation)) return SPRITE_LIST;
             if (api === 'tiles.getTilesByType') return TILE_LOCATION_LIST;
+            if (api === 'tiles.getTileLocation' || api === 'tiles.getRandomTileByType') return TILE_LOCATION;
             if (api === 'scene.getTilesByType' && usesColorCodedTilemap && !functions.has(api)) return LEGACY_TILE_LIST;
             const member = operation.expression;
             if (ts.isPropertyAccessExpression(member) && member.name.text === 'blit') return 'boolean';
@@ -1751,7 +1753,8 @@ game_continue_after_tile_move(${resume});`));
         if (ts.isIdentifier(form)) return form.text === contact?.name || scope.get(form.text)?.type === TILE_LOCATION;
         if (listItemSource(form, scope)?.list.type === TILE_LOCATION_LIST) return true;
         if (!ts.isCallExpression(form)) return false;
-        return ['tiles.getTileLocation', 'tiles.getRandomTileByType'].includes(name(form.expression)) ||
+        return functions.get(procedureId(form))?.resultType === TILE_LOCATION ||
+            ['tiles.getTileLocation', 'tiles.getRandomTileByType'].includes(name(form.expression)) ||
             (ts.isPropertyAccessExpression(form.expression) && ['tilemapLocation', 'getNeighboringLocation'].includes(form.expression.name.text));
     };
     const imageRowsReference = rows => {
@@ -3703,9 +3706,9 @@ game_continue_after_tile_move(${resume});`));
             refuse(statement, 'Declare a unique synchronous Arcade procedure.');
         }
         if (statement.type && statement.type.kind !== ts.SyntaxKind.VoidKeyword && !procedure.resultType) {
-            refuse(statement.type, 'Use a void, number, boolean, string, Image, TileMapData or typed list Arcade procedure result.');
+            refuse(statement.type, 'Use a void, number, boolean, string, Image, tile location, TileMapData or typed list Arcade procedure result.');
         }
-        if (procedure.unsupportedResult) refuse(procedure.unsupportedResult, 'Return compatible numbers, booleans, strings, images, tilemap data or typed lists from this Arcade procedure.');
+        if (procedure.unsupportedResult) refuse(procedure.unsupportedResult, 'Return compatible numbers, booleans, strings, images, tile locations, tilemap data or typed lists from this Arcade procedure.');
         if (procedure.resultType) {
             checkResultEffects(statement, procedure);
             if (!alwaysReturns(statement.body)) guardExhaustiveResultSwitch(procedure);

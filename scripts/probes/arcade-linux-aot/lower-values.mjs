@@ -377,6 +377,7 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
             if (annotation === 'Image') type = IMAGE_REFERENCE;
             else if (annotation === 'Buffer') type = BUFFER_REFERENCE;
             else if (annotation === TILEMAP_DATA) type = TILEMAP_DATA;
+            else if (annotation === 'tiles.Location') type = TILE_LOCATION;
             else if (annotation === 'Sprite') type = SPRITE_REFERENCE;
             else if (node.type?.kind === kinds.BooleanKeyword) type = 'boolean';
             else if (node.type?.kind === kinds.NumberKeyword || numericEnums.has(annotation)) type = 'number';
