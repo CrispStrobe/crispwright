@@ -883,3 +883,30 @@ standalone pure-JS modules as breadboard/circuit labs. They are superseded:
   `h_bridge` + physical encoder feedback switches) and LAB-30
   (`createLab30PlcBench`: input switches, relays and LEDs with scan phases).
   Their standalone JavaScript modules remain oracles only.
+
+## 20 December engine and schematic intake
+
+The cw-board ENG batch through #935 and the cw-circuit-ui schematic
+readability work through #270 are on their upstream default branches.
+The later CDP1802 fixture audit found that the blink program used signed
+displacements instead of the RCA short-branch address byte. cw-board
+#936 corrects the processor behavior and checks both page-boundary cases,
+long branches, arithmetic direction, and the I/O and selector rules.
+
+- The candidate board passed 76 ENG and 6821 extraction checks. The 8088
+  control and sampling cards exercise drawn wiring and fault controls.
+  The offline Ethernet tests exchange bytes between two simulated guests.
+  The EEPROM writer verifies an image and boots another socket. The
+  storage suite exercises the cassette, SD, CF, and floppy interfaces.
+- Those checks qualify the named engine paths. Keep the CDP1802, MC6809,
+  and 8085 Circuit cards open until the user can load a saved fixture and
+  exercise its controls and output through CrispWright.
+- The candidate schematic package reproduced the reviewed baselines at the
+  pinned corpus revision. Four focused drawings also passed the independent
+  electrical-equivalence check. The CrispWright Circuit catalog and engine
+  surface tests passed together with the candidate engine.
+
+Keep this dependency intake out of the release until the exact cw-board
+commit has the required upstream test, vector, and corpus verdicts. When
+adopting a different source commit, regenerate the locks, notices and census
+and repeat the consumer checks with that pair.
