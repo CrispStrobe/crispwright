@@ -6575,12 +6575,12 @@ static void resume_dialog_waiter(unsigned index) {
     }
     if (waiter.tile_chain) resume_tile_handler(waiter.fiber);
     else if (waiter.fiber == &frame_script) run_resumed_fiber(waiter.fiber);
-    else if (waiter.fiber) run_independent_fiber(waiter.fiber);
-    else if (waiter.resume) {
+    else if (waiter.fiber == &startup_script || waiter.resume) {
         dialog_continuation_at = waiter.due;
-        waiter.resume();
+        if (waiter.fiber) run_independent_fiber(waiter.fiber);
+        else waiter.resume();
         dialog_continuation_at = 0;
-    }
+    } else if (waiter.fiber) run_independent_fiber(waiter.fiber);
 }
 
 static void resume_dialog_waiters(uint64_t millis) {
@@ -6600,9 +6600,12 @@ static void resume_dialog_waiters(uint64_t millis) {
 
 static uint64_t next_startup_dialog_poll(void) {
     if (hud.game_over || dialog.active || tile_chain->suspended || frame_callbacks_pending ||
-            root_frame_in_progress() || dialog_waiter_count != 1 || !dialog_waiters[0].resume ||
-            dialog_waiters[0].fiber || dialog_waiters[0].tile_chain) return 0;
-    return dialog_waiters[0].due;
+            root_frame_in_progress() || dialog_waiter_count != 1) return 0;
+    const struct arcade_dialog_waiter *waiter = &dialog_waiters[0];
+    // Startup code can suspend either in a generated fiber or in a direct continuation.
+    const bool startup = waiter->fiber ? waiter->fiber == &startup_script : waiter->resume != NULL;
+    if (waiter->tile_chain || !startup) return 0;
+    return waiter->due;
 }
 
 static bool resume_startup_dialog_between_frames(SDL_Renderer *renderer) {
