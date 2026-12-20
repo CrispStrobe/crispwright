@@ -241,6 +241,9 @@ receiver. Opening the receiver's SCK line disables it at startup.
 On STM32F030, the two radios share PA3 (SCK), PA7 (MOSI), and PA6
 (MISO). The receiver uses PA4 (CE) and PA2 (CSN). The transmitter
 uses PB1 (CE) and PA0 (CSN). PA9 and PA10 remain available to USART1.
+The ACK EM BASIC, CrispBASIC, CrispLogo, Cowgol, and ACK Pascal
+examples each passed on this wiring in Chromium. They received bytes
+65 and 67 and released the radio pins when the program exited.
 
 Use **Convert → C** to inspect the generated code. **Run in Circuit**
 also accepts that C in the editor. For a standalone build, link the
