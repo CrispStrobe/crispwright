@@ -1910,3 +1910,25 @@ Dieses Update bringt den vollständigen App-Namen CrispWright, die erweiterte SP
 - Prüfe Offline-Betrieb, LEGO-/BLE-/EV3-WLAN-Hardware-Bridges sowie App-Store-Sandbox-Konformität.
 
 Bitte nenne bei Problemen Plattform, Projekt und die genauen Schritte.
+
+## What to Test — 0.1.40 en-US
+
+This update brings the Phase 2 circuit & UI wave, bundled zero-JIT ESP32 simulator, and the full Next Wave of maker/education tools:
+
+- Circuit Lab: test the new live EnergyOverlay, SpectrumPanel FFT view, CalculatorsModal, DesignReportModal, Monte Carlo/FMEA & noise/pole-zero SPICE analyses, KiCad/LTspice importers, continuous servo, Uno kit modules, and 386DX interrupt support.
+- ESP32 Simulator: verify offline ESP32 firmware simulation via the bundled zero-JIT App-Store-safe `esp32sim.wasm`.
+- New Tools & Labs: test board-aware 3D enclosure STL export, Robot Lab challenge mats & A/B Time Plot overlays, custom component wizard, locked University Trainer board (5 bilingual EN/DE labs), and local HIL UART/GDB bridge.
+- Verify offline operation and App Store sandbox compliance across macOS and iOS/iPadOS.
+
+Please report the platform, project, and exact steps for any issue.
+
+## What to Test — 0.1.40 de-DE
+
+Dieses Update bringt die Phase-2-Schaltungs- & UI-Welle, den integrierten Zero-JIT-ESP32-Simulator sowie die vollständige Next-Wave an Maker- und Lernwerkzeugen:
+
+- Schaltungslabor: Teste das neue Live-EnergyOverlay, die SpectrumPanel-FFT-Ansicht, CalculatorsModal, DesignReportModal, Monte-Carlo-/FMEA- sowie Rausch-/Pol-Nullstellen-SPICE-Analysen, KiCad-/LTspice-Importer, Endlos-Servo, Uno-Kit-Module und 386DX-Interrupts.
+- ESP32-Simulator: Prüfe die Offline-ESP32-Simulation über das gebündelte, App-Store-konforme Zero-JIT-`esp32sim.wasm`.
+- Neue Werkzeuge & Labore: Teste den 3D-Gehäuse-STL-Export, Robot-Lab-Challenge-Matten mit A/B-Zeitdiagramm-Overlay, den Bauteil-Assistenten, das gesperrte Universitäts-Trainerboard (5 zweisprachige EN/DE-Labore) sowie die lokale HIL-UART-/GDB-Bridge.
+- Prüfe Offline-Betrieb und App-Store-Sandbox-Konformität auf macOS und iOS/iPadOS.
+
+Bitte nenne bei Problemen Plattform, Projekt und die genauen Schritte.
