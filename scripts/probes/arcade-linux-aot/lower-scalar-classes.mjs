@@ -323,11 +323,31 @@ export function lowerScalarClasses (ts, input, refuse) {
         arrayTypes.set(node, null);
         const declaration = ts.isIdentifier(node) || ts.isPropertyAccessExpression(node) ?
             checker.getSymbolAtLocation(ts.isPropertyAccessExpression(node) ? node.name : node)?.valueDeclaration : null;
-        const type = ts.isParenthesizedExpression(node) ? classArrayValue(node.expression) : declaration?.type ?
-            classArrayType(declaration.type) : declaration && ts.isVariableDeclaration(declaration) && declaration.initializer ?
-                classArrayValue(declaration.initializer) : null;
+        const type = ts.isParenthesizedExpression(node) ? classArrayValue(node.expression) :
+            ts.isCallExpression(node) && !node.questionDotToken ?
+                inferredClassArrayResult(checker.getResolvedSignature(node)?.declaration) :
+                declaration?.type ? classArrayType(declaration.type) :
+                    declaration && ts.isVariableDeclaration(declaration) && declaration.initializer ?
+                        classArrayValue(declaration.initializer) : classArrayFieldValue(node);
         arrayTypes.set(node, type);
         return type;
+    }
+    function classArrayFieldValue (node) {
+        if (!ts.isPropertyAccessExpression(node) || node.questionDotToken) return null;
+        const owner = classValue(node.expression);
+        const getter = lookup(owner, 'getters', node.name.text);
+        const field = lookup(getter?.owner ?? owner, 'fields', getter?.member.field ?? node.name.text);
+        return classArrayType(instanceType(field?.member));
+    }
+    function inferredClassArrayResult (method) {
+        if (!method || !ts.isMethodDeclaration(method) || !owners.has(method) || method.type ||
+                isStatic(method) || method.body?.statements.length !== 1) return null;
+        const [statement] = method.body.statements;
+        if (!ts.isReturnStatement(statement) || !statement.expression) return null;
+        const expression = unparen(statement.expression);
+        // Keep the receiver's array by reference and recover its original nominal type.
+        return ts.isPropertyAccessExpression(expression) && expression.expression.kind === ts.SyntaxKind.ThisKeyword ?
+            classArrayFieldValue(expression) : null;
     }
     function classArrayRemovalType (node) {
         if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) &&
@@ -486,23 +506,28 @@ export function lowerScalarClasses (ts, input, refuse) {
         return signature && registry.get(checker.getReturnTypeOfSignature(signature)?.getSymbol());
     };
     function inferredFieldResult (node, type) {
-        const signature = checker.getSignatureFromDeclaration(node);
-        const flags = type === 'string' ? ts.TypeFlags.StringLike : ts.TypeFlags.NumberLike;
-        if (!signature || !(checker.getReturnTypeOfSignature(signature).flags & flags)) return false;
+        // Arcade SDK types are unresolved by this source-only checker. An
+        // explicitly declared Image field supplies the result type, and the
+        // lowerer subsequently validates each return against that type.
+        if (type !== 'Image') {
+            const signature = checker.getSignatureFromDeclaration(node);
+            const flags = type === 'string' ? ts.TypeFlags.StringLike : ts.TypeFlags.NumberLike;
+            if (!signature || !(checker.getReturnTypeOfSignature(signature).flags & flags)) return false;
+        }
         function returnsField (child) {
             if (ts.isFunctionLike(child)) return false;
             if (ts.isReturnStatement(child) && child.expression) {
                 const value = unparen(child.expression);
                 if (ts.isPropertyAccessExpression(value) && !value.questionDotToken) {
                     const owner = classValue(value.expression);
-                    const getter = type === 'string' ? lookup(owner, 'getters', value.name.text) : null;
+                    const getter = type === 'Image' ? null : lookup(owner, 'getters', value.name.text);
                     const field = lookup(getter?.owner ?? owner, 'fields', getter?.member.field ?? value.name.text);
                     return fieldType(instanceType(field?.member)) === type;
                 }
             }
             return ts.forEachChild(child, returnsField);
         }
-        // The original scalar type is lost when the field becomes a backing-list read.
+        // The original field type is lost when the field becomes a backing-list read.
         return returnsField(node.body);
     }
     // Standalone builds have no extension entry points. An unreferenced
@@ -571,6 +596,7 @@ export function lowerScalarClasses (ts, input, refuse) {
         const parent = node.parent;
         if (ts.isParenthesizedExpression(parent)) return validArrayUse(parent, type);
         if (classArrayAssignment(parent, type)) return true;
+        if (ts.isReturnStatement(parent)) return inferredClassArrayResult(parent.parent.parent) === type;
         if (ts.isVariableDeclaration(parent) && parent.initializer === node) {
             return !parent.type || classArrayType(parent.type) === type;
         }
@@ -844,7 +870,10 @@ export function lowerScalarClasses (ts, input, refuse) {
             parts.push(emit(pub + 'function ' + name('method_' + key) + '(' + slot + ': number' +
                 (method.parameters.length ? ', ' : '')), parameters(method.parameters), emit(')' +
                 (method.type ? ': ' + fieldStorageType(method.type) :
-                    returnClass(method) ? ': number' : inferredFieldResult(method, 'string') ? ': string' : '') +
+                    returnClass(method) || inferredFieldResult(method, 'number') ? ': number' :
+                        inferredFieldResult(method, 'string') ? ': string' :
+                        inferredFieldResult(method, 'Image') ? ': Image' :
+                            inferredClassArrayResult(method) ? ': number[]' : '') +
                 ' {'), block(method.body), emit('}\n'));
         }
         for (const [key, method] of cls.staticMethods) {
@@ -1052,7 +1081,7 @@ export function lowerScalarClasses (ts, input, refuse) {
                     render(node.right), emit(')')]);
             }
         }
-        const array = (ts.isIdentifier(node) || ts.isPropertyAccessExpression(node)) &&
+        const array = (ts.isIdentifier(node) || ts.isPropertyAccessExpression(node) || ts.isCallExpression(node)) &&
             !ts.isDeclarationName(node) && classArrayValue(node);
         if (array && !validArrayUse(node, array)) refuse(node, 'Keep an Arcade class array in a typed binding or supported array operation.');
         const instance = (ts.isIdentifier(node) || ts.isPropertyAccessExpression(node) || ts.isCallExpression(node) ||

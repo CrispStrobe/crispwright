@@ -73,6 +73,7 @@ export const ACK_PLATFORMS = Object.freeze({
 // naming a target, so unlike the target labels above it is prose and carries
 // its German; ackProfileLabel picks it.
 const FORTRAN_DOS386_LABEL = Object.freeze({en: 'FreeDOS 386 (integer and text)', de: 'FreeDOS 386 (Ganzzahlen und Text)'});
+const CPM_CONSOLE_LABEL = Object.freeze({en: 'CP/M (8080) text console', de: 'CP/M (8080) Textkonsole'});
 
 const metaFor = lang => lang === 'c' ? {language: 'c', label: 'C', suffix: 'c'} : ACK_SOURCE_LANGUAGES[lang];
 /** The file name the packaged compiler records for a one-file program (FIL of its line stops). */
@@ -108,6 +109,7 @@ export const isAckSourceLanguage = lang => Object.hasOwn(ACK_SOURCE_LANGUAGES, l
 export const ackArtifactFormat = route => route.exportOnly ? route.format : ACK_PLATFORMS[route.platform]?.format;
 
 export const ackActionPrefix = (route, device) => {
+    if (route.cpmConsole) return 'bw-ack-in-app-cpm-console';
     if (!device) return `bw-ack-in-app-${route.platform}`;
     return ['pc86', 'z80bench', 'eater65c02', 'z80native'].includes(route.platform) ? `bw-ack-${route.platform}` : 'bw-ack';
 };
@@ -122,6 +124,11 @@ const ackRoutesFor = (lang, device = null) => {
         .map(([platform, info]) => ({lang, language: meta.language, platform, ...info,
             ...(lang === 'fortran' && platform === 'msdos386' ?
                 {label: FORTRAN_DOS386_LABEL.en, labelDe: FORTRAN_DOS386_LABEL.de} : {})}));
+    if (!device && lang === 'pascal' && packagedLanguageAvailable('cpm', meta)) {
+        const cpm = ACK_PLATFORMS.cpm;
+        routes.push({lang, language: meta.language, platform: 'cpm', device: null,
+            label: CPM_CONSOLE_LABEL.en, labelDe: CPM_CONSOLE_LABEL.de, format: cpm.format, cpmConsole: true, maxBytes: 0xe400 - 0x0100});
+    }
     if (!device && meta.model === 'em22') {
         if (packagedLanguageAvailable('cpm', meta)) {
             const cpm = ACK_PLATFORMS.cpm;
@@ -251,10 +258,10 @@ export async function ackPascalC89Targets (loadCompiler = loadPackagedCompiler) 
     const {getCompilerCapabilities} = await loadCompiler();
     if (!getCompilerCapabilities) return [];
     const caps = await getCompilerCapabilities();
-    return ['em44', 'em22'].filter(target => {
+    return ['em44', 'em22', 'cpm'].filter(target => {
         const profile = caps.targetDetails?.[target];
         return profile?.pascalCProviderVersion === 1 && profile.languages?.includes('pascal') &&
-            profile.languages?.includes('c') && profile.runner === 'em';
+            profile.languages?.includes('c') && profile.runner === (target === 'cpm' ? 'cpm' : 'em');
     });
 }
 
@@ -367,14 +374,16 @@ export async function compileAck (source, route, options = {}) {
     if (options.pascalProvider != null && options.pascalProvider !== 'standalone-pascal') {
         const {platform} = expected;
         if (options.pascalProvider !== ACK_PASCAL_C89_PROVIDER || expected.lang !== 'pascal' ||
-            !['em44', 'em22'].includes(platform) || expected.device || Object.hasOwn(options, 'url') ||
+            !['em44', 'em22', 'cpm'].includes(platform) || expected.device || Object.hasOwn(options, 'url') ||
             !ackUsesPackagedCompiler(expected) || !(await ackPascalC89Targets(options.loadCompiler)).includes(platform)) {
             throw new Error('The C89 provider requires the installed ACK Pascal C provider v1 for this route.');
         }
         signal?.throwIfAborted();
         const {c89Files, c89Request} = await import('./crisplib-pascal-c89.js');
         const files = {...c89Files, 'checksum.p': prepareAckSource(source, expected, 'checksum.p')};
-        const request = {...c89Request, target: platform, pascalProvider: {...c89Request.pascalProvider, model: platform}};
+        const cpm = platform === 'cpm';
+        const request = {...c89Request, target: platform, output: cpm ? 'checksum.com' : c89Request.output,
+            pascalProvider: {...c89Request.pascalProvider, model: cpm ? 'em22' : platform}};
         return compilePackagedAck(files, request.entrypoints, expected, options, request);
     }
     const text = prepareAckSource(source, expected, options.filename);

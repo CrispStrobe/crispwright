@@ -393,7 +393,7 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
         refuse(node, 'Expected a supported integer or Boolean expression.');
     }
 
-    function inferResult (definition, callType, imageSource, realSource) {
+    function inferResult (definition, callType, imageSource, realSource, parameterType) {
         const empty = Symbol('empty image branch');
         const emptyList = Symbol('empty list branch');
         function combine (left, right) {
@@ -418,7 +418,7 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
             else if (node.type?.kind === kinds.BooleanKeyword) type = 'boolean';
             else if (node.type?.kind === kinds.NumberKeyword || numericEnums.has(annotation)) type = 'number';
             else if (node.type?.kind === kinds.StringKeyword) type = 'text';
-            else if (node.type) type = listType(node.type);
+            else if (node.type) type = listType(node.type) ?? (ts.isParameter(node) ? parameterType(node) : null);
             else if (node.initializer) type = infer(node.initializer);
             else if (ts.isVariableDeclaration(node) && (node.parent.flags & ts.NodeFlags.Let) &&
                 ts.isBlock(node.parent.parent.parent)) type = 'number';
@@ -469,7 +469,8 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
                 const field = node.name.text;
                 if ((receiver === IMAGE_REFERENCE || receiver === TILEMAP_DATA) && ['width', 'height'].includes(field)) return 'number';
                 if (receiver === TILEMAP_DATA && field === 'scale') return 'number';
-                if (receiver === BUFFER_REFERENCE && field === 'length') return 'number';
+                if (field === 'length' && !node.questionDotToken &&
+                    (receiver === BUFFER_REFERENCE || LIST_ELEMENTS.has(receiver))) return 'number';
             }
             if (ts.isElementAccessExpression(node) && !node.questionDotToken) {
                 const receiver = infer(node.expression);

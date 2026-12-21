@@ -99,7 +99,10 @@ const example = (lesson, language, route, machine) => ({
 });
 
 export default lessons.flatMap(lesson => Object.keys(lesson.programs).flatMap(language =>
-    ackInAppRoutes(language).filter(route => qualifiedPlatforms.has(route.platform) && ackUsesPackagedCompiler(route))
+    // The CP/M text console is another way to run the CP/M lessons, not a lesson set of its own:
+    // building lessons from it too gave every Pascal CP/M lesson a second entry with the same id.
+    ackInAppRoutes(language).filter(route => qualifiedPlatforms.has(route.platform) && ackUsesPackagedCompiler(route) &&
+        !route.cpmConsole)
         .flatMap(route => [
             example(lesson, language, route, null),
             ...(route.device ? [example(lesson, language, route, route.device)] : [])

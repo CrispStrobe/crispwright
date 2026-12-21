@@ -299,6 +299,15 @@ if (isMain) {
         }
     });
 
+    // Handlers first: the connection line is the caller's signal that the server is ready,
+    // and a caller may stop it the moment that line arrives.
+    const shutdown = async () => {
+        await Promise.all([gdbServer.close(), uartServer.close()]);
+        process.exit(0);
+    };
+    process.once('SIGINT', shutdown);
+    process.once('SIGTERM', shutdown);
+
     process.stdout.write(`${JSON.stringify({
         host: cfg.host,
         arch: cfg.arch,
@@ -306,11 +315,4 @@ if (isMain) {
         uartPort: uartServer.port,
         ...(uartServer.unixSocketPath ? {unixSocketPath: uartServer.unixSocketPath} : {})
     })}\n`);
-
-    const shutdown = async () => {
-        await Promise.all([gdbServer.close(), uartServer.close()]);
-        process.exit(0);
-    };
-    process.once('SIGINT', shutdown);
-    process.once('SIGTERM', shutdown);
 }

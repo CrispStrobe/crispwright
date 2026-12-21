@@ -12,20 +12,28 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import styles from './circuit-next-wave-drawer.css';
 import {
+    DEFAULT_BRIDGE_MANIFEST_URL,
     DEFAULT_ENCLOSURE_OPTIONS,
     DEFAULT_ESP32SIM_WASM_URL,
     EDU_TRAINER_BOARD_PRESET,
+    ESP32_BRIDGE_PRESETS,
     PRESET_CUSTOM_PART_TEMPLATES,
     VALID_PACKAGE_TYPES,
     VALID_PIN_ROLES,
     buildEnclosurePreview,
+    buildWebSerialFlashPlan,
+    canDownloadRemoteBridgeFirmware,
     createCustomPartDraftFromTemplate,
     createEsp32SimSession,
     evaluateCustomPartDraft,
     executeEduTrainerLabCheck,
+    flashPlanOverWebSerial,
     getEduTrainerState,
+    getRemoteBridgeFirmwareUrl,
     listCustomPartTemplates,
-    normalizeNextWaveLocale
+    listLocalizedBridgePresets,
+    normalizeNextWaveLocale,
+    parseBridgeFirmwareManifest
 } from '../../lib/circuit-next-wave-controller.js';
 import {
     HIL_ARCH_OPTIONS,
@@ -108,7 +116,28 @@ const LABELS = {
         uartHeading: 'UART Console Log',
         uartEmpty: 'No UART output yet.',
         btHeading: 'Virtual air.js BLE / Classic-BT Packet Log',
-        btEmpty: 'No Bluetooth packets captured yet.'
+        btEmpty: 'No Bluetooth packets captured yet.',
+        bridgeHeading: 'ESP32 Bridge Firmware Presets',
+        bridgePresetLabel: 'Bridge Firmware Preset',
+        bridgeChipLabel: 'Target Chip / Board',
+        bridgeProtocolsLabel: 'Protocols',
+        bridgeOffsetLabel: 'Web Serial SLIP Flash Offset',
+        bridgeOffsetMerged: 'Merged image (0x0)',
+        bridgeOffsetApp: 'App image (0x10000)',
+        bridgeSimCompatYes: 'esp32sim.wasm compatible',
+        bridgeSimCompatNo: 'Hardware-only (not in esp32sim.wasm)',
+        bridgeLocalFileLabel: 'Local Bridge Firmware (.bin / .elf)',
+        bridgeManifestLabel: 'Optional firmware-manifest.json',
+        bridgeManifestLoaded: 'Manifest loaded',
+        bridgePlanHeading: 'Web Serial SLIP Flash Plan',
+        bridgePlanMeta: 'blocks · SLIP wire bytes · baud',
+        bridgeFlashBtn: 'Flash via Web Serial (SLIP)',
+        bridgeFlashing: 'Flashing…',
+        bridgeFlashSuccess: 'Flashed SLIP frames over Web Serial',
+        bridgeNoWebSerial: 'Web Serial API unavailable in this browser (flash plan inspection & esp32sim.wasm remain available offline).',
+        bridgeLoadSimBtn: 'Load into esp32sim.wasm',
+        bridgeRemoteAllowed: 'Direct build: prebuilt release binaries available from crispwright-bridges Releases',
+        bridgeRemoteBlocked: 'Store-safe offline mode: remote firmware downloads are disabled; select a local .bin or .elf file.'
     },
     de: {
         drawerTitle: 'Labor-Werkzeuge',
@@ -171,7 +200,28 @@ const LABELS = {
         uartHeading: 'UART-Konsole',
         uartEmpty: 'Noch keine UART-Ausgabe.',
         btHeading: 'Virtuelles air.js BLE / Classic-BT Paketprotokoll',
-        btEmpty: 'Noch keine Bluetooth-Pakete erfasst.'
+        btEmpty: 'Noch keine Bluetooth-Pakete erfasst.',
+        bridgeHeading: 'ESP32-Bridge-Firmware-Presets',
+        bridgePresetLabel: 'Bridge-Firmware-Preset',
+        bridgeChipLabel: 'Ziel-Chip / Board',
+        bridgeProtocolsLabel: 'Protokolle',
+        bridgeOffsetLabel: 'Web-Serial-SLIP-Flash-Offset',
+        bridgeOffsetMerged: 'Komplett-Image (0x0)',
+        bridgeOffsetApp: 'App-Image (0x10000)',
+        bridgeSimCompatYes: 'esp32sim.wasm-kompatibel',
+        bridgeSimCompatNo: 'Nur Hardware (nicht in esp32sim.wasm)',
+        bridgeLocalFileLabel: 'Lokale Bridge-Firmware (.bin / .elf)',
+        bridgeManifestLabel: 'Optionale firmware-manifest.json',
+        bridgeManifestLoaded: 'Manifest geladen',
+        bridgePlanHeading: 'Web-Serial-SLIP-Flash-Plan',
+        bridgePlanMeta: 'Blöcke · SLIP-Bytes · Baud',
+        bridgeFlashBtn: 'Per Web Serial flashen (SLIP)',
+        bridgeFlashing: 'Flashe…',
+        bridgeFlashSuccess: 'SLIP-Frames per Web Serial geflasht',
+        bridgeNoWebSerial: 'Web Serial API in diesem Browser nicht verfügbar (Flash-Plan-Prüfung & esp32sim.wasm bleiben offline nutzbar).',
+        bridgeLoadSimBtn: 'In esp32sim.wasm laden',
+        bridgeRemoteAllowed: 'Direkt-Build: Vorkompilierte Releases über crispwright-bridges Releases verfügbar',
+        bridgeRemoteBlocked: 'Store-sicherer Offline-Modus: Remote-Firmware-Downloads sind deaktiviert; lokale .bin- oder .elf-Datei wählen.'
     }
 };
 
@@ -676,8 +726,17 @@ const EduTrainerTab = ({locale, onLoadCircuitPreset, t}) => {
 // Tab 4: ESP32 Simulator (esp32sim.wasm)
 // ---------------------------------------------------------------------------
 
-const Esp32SimTab = ({t}) => {
+const Esp32SimTab = ({locale, t}) => {
     const sessionRef = React.useRef(null);
+    const [manifestCatalog, setManifestCatalog] = React.useState(null);
+    const [manifestError, setManifestError] = React.useState('');
+    const [selectedPresetId, setSelectedPresetId] = React.useState(ESP32_BRIDGE_PRESETS[0].id);
+    const [flashImageType, setFlashImageType] = React.useState('merged');
+    const [localBridgeFile, setLocalBridgeFile] = React.useState(null);
+    const [flashStatus, setFlashStatus] = React.useState('');
+    const [flashError, setFlashError] = React.useState('');
+    const [flashing, setFlashing] = React.useState(false);
+
     const [simState, setSimState] = React.useState({
         wasmUrl: DEFAULT_ESP32SIM_WASM_URL,
         wasmLoaded: false,
@@ -692,6 +751,39 @@ const Esp32SimTab = ({t}) => {
         btPackets: [],
         error: null
     });
+
+    const bridgePresets = React.useMemo(
+        () => listLocalizedBridgePresets(locale, manifestCatalog?.targets || ESP32_BRIDGE_PRESETS),
+        [locale, manifestCatalog]
+    );
+    const selectedPreset = React.useMemo(
+        () => bridgePresets.find(p => p.id === selectedPresetId) || bridgePresets[0],
+        [bridgePresets, selectedPresetId]
+    );
+    const remoteFirmwareAllowed = React.useMemo(() => canDownloadRemoteBridgeFirmware(), []);
+    const webSerialAvailable = typeof navigator !== 'undefined' &&
+        Boolean(navigator.serial && typeof navigator.serial.requestPort === 'function');
+
+    const flashPlanState = React.useMemo(() => {
+        if (!localBridgeFile || !localBridgeFile.bytes || localBridgeFile.isElf || !selectedPreset) {
+            return {plan: null, error: ''};
+        }
+        try {
+            const plan = buildWebSerialFlashPlan(selectedPreset, localBridgeFile.bytes, {
+                imageType: flashImageType
+            });
+            return {plan, error: ''};
+        } catch (err) {
+            return {plan: null, error: err instanceof Error ? err.message : String(err)};
+        }
+    }, [localBridgeFile, selectedPreset, flashImageType]);
+
+    const remoteReleaseUrl = React.useMemo(() => {
+        if (!remoteFirmwareAllowed || !selectedPreset) return null;
+        return getRemoteBridgeFirmwareUrl(selectedPreset, {
+            role: flashImageType === 'app' ? 'app' : 'merged'
+        });
+    }, [remoteFirmwareAllowed, selectedPreset, flashImageType]);
 
     React.useEffect(() => {
         const session = createEsp32SimSession({
@@ -728,6 +820,81 @@ const Esp32SimTab = ({t}) => {
         }
     };
 
+    const handleBridgeFileSelect = async e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        setFlashStatus('');
+        setFlashError('');
+        try {
+            const buf = await file.arrayBuffer();
+            const bytes = new Uint8Array(buf);
+            const isElf = file.name.toLowerCase().endsWith('.elf') || (
+                bytes.length >= 4 &&
+                bytes[0] === 0x7f && bytes[1] === 0x45 && bytes[2] === 0x4c && bytes[3] === 0x46
+            );
+            setLocalBridgeFile({
+                name: file.name,
+                bytes,
+                isElf
+            });
+        } catch (err) {
+            setFlashError(err instanceof Error ? err.message : String(err));
+        }
+    };
+
+    const handleBridgeManifestFile = async e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        setManifestError('');
+        try {
+            const text = await file.text();
+            const parsed = parseBridgeFirmwareManifest(text);
+            if (!parsed.ok) {
+                setManifestError(parsed.errors.join('; '));
+                return;
+            }
+            setManifestCatalog(parsed);
+            if (parsed.targets.length > 0 && !parsed.targets.some(item => item.id === selectedPresetId)) {
+                setSelectedPresetId(parsed.targets[0].id);
+            }
+        } catch (err) {
+            setManifestError(err instanceof Error ? err.message : String(err));
+        }
+    };
+
+    const handleFlashWebSerial = async () => {
+        if (!webSerialAvailable || !flashPlanState.plan) return;
+        setFlashing(true);
+        setFlashError('');
+        setFlashStatus('');
+        try {
+            const port = await navigator.serial.requestPort();
+            const res = await flashPlanOverWebSerial(port, flashPlanState.plan, {
+                onProgress: ({step, total, stage}) => {
+                    setFlashStatus(`${stage} (${step}/${total})`);
+                }
+            });
+            setFlashStatus(`${t.bridgeFlashSuccess}: ${res.framesWritten} frames (${res.totalWireBytes} B)`);
+        } catch (err) {
+            setFlashError(err instanceof Error ? err.message : String(err));
+        } finally {
+            setFlashing(false);
+        }
+    };
+
+    const handleLoadBridgeIntoSim = async () => {
+        if (!localBridgeFile || !localBridgeFile.bytes || !sessionRef.current) return;
+        setFlashError('');
+        try {
+            if (!sessionRef.current.getState().wasmLoaded) {
+                await sessionRef.current.loadWasm();
+            }
+            sessionRef.current.loadFirmware(localBridgeFile.bytes, localBridgeFile.name);
+        } catch {
+            // error captured in simState
+        }
+    };
+
     const handleStep = () => {
         if (!sessionRef.current) return;
         try {
@@ -748,6 +915,167 @@ const Esp32SimTab = ({t}) => {
 
     return (
         <>
+            <div className={styles.section} data-testid="bw-esp32-bridge-section">
+                <div className={styles.row} style={{justifyContent: 'space-between'}}>
+                    <span className={styles.sectionTitle}>{t.bridgeHeading}</span>
+                    {selectedPreset ? (
+                        <span
+                            className={selectedPreset.simCompatible ? styles.badgeOk : styles.badgeWarn}
+                            data-testid="bw-esp32-bridge-sim-compat"
+                        >
+                            {selectedPreset.simCompatible ? t.bridgeSimCompatYes : t.bridgeSimCompatNo}
+                        </span>
+                    ) : null}
+                </div>
+
+                <div className={styles.row}>
+                    <label className={styles.field}>
+                        <span className={styles.label}>{t.bridgePresetLabel}</span>
+                        <select
+                            className={styles.select}
+                            data-testid="bw-esp32-bridge-preset"
+                            value={selectedPreset ? selectedPreset.id : ''}
+                            onChange={e => setSelectedPresetId(e.target.value)}
+                        >
+                            {bridgePresets.map(preset => (
+                                <option key={preset.id} value={preset.id}>
+                                    {`${preset.localizedTitle} [${preset.chip}]`}
+                                </option>
+                            ))}
+                        </select>
+                    </label>
+                    <label className={styles.field}>
+                        <span className={styles.label}>{t.bridgeOffsetLabel}</span>
+                        <select
+                            className={styles.select}
+                            data-testid="bw-esp32-bridge-offset"
+                            value={flashImageType}
+                            onChange={e => setFlashImageType(e.target.value)}
+                        >
+                            <option value="merged">{t.bridgeOffsetMerged}</option>
+                            <option value="app">{t.bridgeOffsetApp}</option>
+                        </select>
+                    </label>
+                </div>
+
+                {selectedPreset ? (
+                    <>
+                        <p className={styles.labSummary}>{selectedPreset.localizedSummary}</p>
+                        <div className={styles.metricsGrid}>
+                            <div className={styles.metricCard}>
+                                <div className={styles.metricLabel}>{t.bridgeChipLabel}</div>
+                                <div className={styles.metricValue} data-testid="bw-esp32-bridge-chip">
+                                    {`${selectedPreset.chip} · ${selectedPreset.board}`}
+                                </div>
+                            </div>
+                            <div className={styles.metricCard}>
+                                <div className={styles.metricLabel}>{t.bridgeProtocolsLabel}</div>
+                                <div className={styles.metricValue} data-testid="bw-esp32-bridge-protocols">
+                                    {selectedPreset.protocols.join(' · ')}
+                                </div>
+                            </div>
+                            <div className={styles.metricCard}>
+                                <div className={styles.metricLabel}>{t.bridgeOffsetLabel}</div>
+                                <div className={styles.metricValue} data-testid="bw-esp32-bridge-offset-value">
+                                    {`${selectedPreset.mergedFlashOffsetHex} / ${selectedPreset.appFlashOffsetHex}`}
+                                </div>
+                            </div>
+                        </div>
+                    </>
+                ) : null}
+
+                <div className={styles.row}>
+                    <label className={styles.field}>
+                        <span className={styles.label}>{t.bridgeLocalFileLabel}</span>
+                        <input
+                            type="file"
+                            accept=".bin,.elf"
+                            data-testid="bw-esp32-bridge-file"
+                            onChange={handleBridgeFileSelect}
+                        />
+                    </label>
+                    <label className={styles.field}>
+                        <span className={styles.label}>{t.bridgeManifestLabel}</span>
+                        <input
+                            type="file"
+                            accept=".json,application/json"
+                            data-testid="bw-esp32-bridge-manifest-file"
+                            onChange={handleBridgeManifestFile}
+                        />
+                    </label>
+                </div>
+
+                {manifestCatalog ? (
+                    <div style={{fontSize: 12, color: '#166534'}} data-testid="bw-esp32-bridge-manifest-status">
+                        {`${t.bridgeManifestLoaded}: v${manifestCatalog.version} (${manifestCatalog.targets.length} targets)`}
+                    </div>
+                ) : null}
+                {manifestError ? (
+                    <div className={styles.errorBox}>{manifestError}</div>
+                ) : null}
+
+                {flashPlanState.plan ? (
+                    <div className={styles.metricCard} data-testid="bw-esp32-bridge-flash-plan">
+                        <div className={styles.metricLabel}>{t.bridgePlanHeading}</div>
+                        <div style={{fontSize: 12, fontFamily: 'monospace', color: '#0f172a', marginTop: 2}}>
+                            {`${flashPlanState.plan.targetId} @ ${flashPlanState.plan.flashOffsetHex} · ` +
+                                `${flashPlanState.plan.numBlocks} × ${flashPlanState.plan.blockSize}B · ` +
+                                `${flashPlanState.plan.totalWireBytes}B SLIP · ${flashPlanState.plan.baudRate} baud`}
+                        </div>
+                    </div>
+                ) : null}
+
+                <div className={styles.row}>
+                    <button
+                        type="button"
+                        className={styles.primaryButton}
+                        data-testid="bw-esp32-bridge-flash"
+                        disabled={!webSerialAvailable || !flashPlanState.plan || flashing}
+                        onClick={handleFlashWebSerial}
+                    >
+                        {flashing ? t.bridgeFlashing : t.bridgeFlashBtn}
+                    </button>
+                    <button
+                        type="button"
+                        className={styles.secondaryButton}
+                        data-testid="bw-esp32-bridge-load-sim"
+                        disabled={!localBridgeFile || !selectedPreset?.simCompatible}
+                        onClick={handleLoadBridgeIntoSim}
+                    >
+                        {t.bridgeLoadSimBtn}
+                    </button>
+                </div>
+
+                {!webSerialAvailable ? (
+                    <div className={styles.warnBox}>{t.bridgeNoWebSerial}</div>
+                ) : null}
+                {flashStatus ? (
+                    <div style={{fontSize: 12, color: '#166534'}} data-testid="bw-esp32-bridge-flash-status">
+                        {flashStatus}
+                    </div>
+                ) : null}
+                {flashPlanState.error || flashError ? (
+                    <div className={styles.errorBox}>{flashPlanState.error || flashError}</div>
+                ) : null}
+
+                {remoteFirmwareAllowed ? (
+                    <div style={{fontSize: 11.5, color: '#475569'}} data-testid="bw-esp32-bridge-policy-notice">
+                        {`${t.bridgeRemoteAllowed}: `}
+                        <a
+                            href={remoteReleaseUrl || DEFAULT_BRIDGE_MANIFEST_URL}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            {remoteReleaseUrl || DEFAULT_BRIDGE_MANIFEST_URL}
+                        </a>
+                    </div>
+                ) : (
+                    <div className={styles.warnBox} data-testid="bw-esp32-bridge-policy-notice">
+                        {t.bridgeRemoteBlocked}
+                    </div>
+                )}
+            </div>
+
             <div className={styles.section}>
                 <div className={styles.row} style={{justifyContent: 'space-between'}}>
                     <span className={styles.sectionTitle}>{t.wasmStatusHeading}</span>
@@ -1029,7 +1357,7 @@ const CircuitNextWaveDrawer = ({isOpen, onClose, circuitJson, locale, onLoadCirc
                     {activeTab === 'edu-trainer' ? (
                         <EduTrainerTab locale={loc} onLoadCircuitPreset={onLoadCircuitPreset} t={t} />
                     ) : null}
-                    {activeTab === 'esp32sim' ? <Esp32SimTab t={t} /> : null}
+                    {activeTab === 'esp32sim' ? <Esp32SimTab locale={loc} t={t} /> : null}
                     {activeTab === 'hil-gdb' ? <HilGdbTab locale={loc} /> : null}
                 </div>
             </div>

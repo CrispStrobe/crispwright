@@ -927,7 +927,8 @@ game_continue_after_tile_move(${resume});`));
                 api === 'randint' || api === 'Math.randomRange' || api === 'controller.acceleration') return 'number';
             return api === 'Math.percentChance' ? 'boolean' : null;
         }, node => isImageInitializer(node) || isSpriteImageMember(node) || knownNamespaceImages.has(imageAssetName(node)),
-        node => inferredMotion(node, true));
+        node => inferredMotion(node, true),
+        parameter => isReadOnlyTextListParameter(parameter, procedure.definition) ? TEXT_LIST : null);
         procedure.resultType = type;
         procedure.unsupportedResult = unsupported;
     }
@@ -1201,8 +1202,21 @@ game_continue_after_tile_move(${resume});`));
     const isPlayerSelector = node => node && ts.isCallExpression(node) &&
         ['mp.playerSelector', 'mp.getPlayerByNumber', 'mp.getPlayerByIndex'].includes(name(node.expression));
     const isPlayerSpriteLookup = node => node && ts.isCallExpression(node) && name(node.expression) === 'mp.getPlayerSprite';
-    function selectedPlayer (node, scope) {
-        if (ts.isIdentifier(node) && scope.get(node.text)?.type === 'player') return scope.get(node.text).player;
+    const isSpritePlayerSelector = node => {
+        const expression = node && unwrapHandler(node);
+        return expression && ts.isCallExpression(expression) && name(expression.expression) === 'mp.getPlayerBySprite';
+    };
+    let storedPlayerCount = 0;
+    let sceneChanges;
+    function selectedPlayer (node, scope, allowStored = true, allowRootRead = false) {
+        const binding = ts.isIdentifier(node) && scope.get(node.text);
+        if (binding?.type === 'player') {
+            if (binding.symbol && !allowStored) refuse(node, 'Use a fixed Arcade player for this operation.');
+            if (binding.rootScene && !allowRootRead) {
+                refuse(node, 'Read only the Sprite or property of a stored root-scene Arcade player in a project with dialogs.');
+            }
+            return binding.symbol ?? binding.player;
+        }
         if (isPlayerSelector(node)) {
             const [number] = call(node, 1);
             const selector = name(node.expression);
@@ -1217,7 +1231,7 @@ game_continue_after_tile_move(${resume});`));
         refuse(node, 'Select a local Arcade player by a fixed number or use the multiplayer callback player.');
     }
 
-    function declarePlayer (statement, scope) {
+    function declarePlayer (statement, scope, fiber = null) {
         const [declaration] = statement.declarationList.declarations;
         if (statement.modifiers || !(statement.declarationList.flags & ts.NodeFlags.Const) ||
             statement.declarationList.declarations.length !== 1 || !ts.isIdentifier(declaration.name) ||
@@ -1225,7 +1239,28 @@ game_continue_after_tile_move(${resume});`));
             scope.has(declaration.name.text) || reserved.has(declaration.name.text)) {
             refuse(statement, 'Declare one constant local Arcade player with a unique name.');
         }
-        scope.set(declaration.name.text, {type: 'player', player: selectedPlayer(declaration.initializer, scope)});
+        const initializer = multiplayerLookup(declaration.initializer, scope);
+        const binding = {type: 'player', name: declaration.name.text};
+        if (!initializer) {
+            binding.player = selectedPlayer(declaration.initializer, scope);
+            scope.set(binding.name, binding);
+            return '';
+        }
+        // Modal players are discarded on pop. Root players remain owned
+        // by the root scene even while another dialog covers it.
+        sceneChanges ??= containsOperation(file, node => isDialog(node) || isEntryPrompt(node));
+        const global = scope === globals;
+        if (sceneChanges && !global) {
+            refuse(declaration, 'Store a Sprite-selected Arcade player at startup when the project opens dialogs.');
+        }
+        binding.rootScene = sceneChanges;
+        binding.symbol = 'arcade_stored_player_' + storedPlayerCount++;
+        const captured = !global && intervalBinding(binding);
+        if (fiber && !captured) persistFiberValue(fiber, binding);
+        scope.set(binding.name, binding);
+        const variable = global || fiber || captured ? binding.symbol : `const unsigned ${binding.symbol}`;
+        const guard = binding.rootScene ? 'game_require_root_player_scene(__FILE__, __LINE__); ' : '';
+        return located(statement, `${guard}${variable} = ${initializer}; (void)${binding.symbol};`);
     }
 
     function multiplayerLookup (node, scope) {
@@ -1242,6 +1277,13 @@ game_continue_after_tile_move(${resume});`));
 
     const readPlayer = (node, scope) => multiplayerLookup(node, scope) ?? selectedPlayer(node, scope);
 
+    function afterSelectingPlayer (node, scope, emit) {
+        const lookup = multiplayerLookup(node, scope);
+        if (!lookup) return emit(selectedPlayer(node, scope));
+        const player = 'arcade_player_lookup_' + spriteLocalCount++;
+        return body([`const unsigned ${player} = ${lookup};`, emit(player)]);
+    }
+
     function multiplayerProperty (form, scope, allowLookup = false) {
         const [player, property] = call(form, 2);
         const isIndex = name(property) === 'mp.PlayerProperty.Index';
@@ -1249,9 +1291,10 @@ game_continue_after_tile_move(${resume});`));
             refuse(property, 'Use the multiplayer player Index or Number property.');
         }
         const lookup = allowLookup ? multiplayerLookup(player, scope) : null;
-        if (lookup) return `game_mp_player_property(${lookup}, ${isIndex})`;
-        const id = selectedPlayer(player, scope);
-        return isIndex ? id - 1 : id;
+        const id = lookup ?? selectedPlayer(player, scope, true, true);
+        if (typeof id === 'number') return isIndex ? id - 1 : id;
+        if (!allowLookup) refuse(player, 'Use a fixed Arcade player property in a SpriteKind expression.');
+        return `game_mp_player_property(${id}, ${isIndex})`;
     }
 
     function multiplayerButton (node) {
@@ -1269,6 +1312,8 @@ game_continue_after_tile_move(${resume});`));
 
     function playerSprite (form, scope) {
         const [player] = call(form, 1);
+        const stored = ts.isIdentifier(player) && scope.get(player.text);
+        if (stored?.rootScene) return `game_mp_root_player_sprite(${stored.symbol})`;
         return `game_mp_player_sprite(${readPlayer(player, scope)})`;
     }
 
@@ -1430,7 +1475,7 @@ game_continue_after_tile_move(${resume});`));
             }
             for (const declaration of statement.declarationList.declarations) {
                 const initializer = declaration.initializer;
-                if (!ts.isIdentifier(declaration.name) || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(declaration.name.text) ||
+                if (!ts.isIdentifier(declaration.name) ||
                     (declaration.type && declaration.type.kind !== ts.SyntaxKind.NumberKeyword) ||
                     !initializer || !ts.isCallExpression(initializer) || name(initializer.expression) !== owner + '.create') {
                     refuse(declaration, `Initialize each custom kind with ${owner}.create().`);
@@ -2921,10 +2966,20 @@ game_continue_after_tile_move(${resume});`));
         }
         if (MOTION_RATES.has(target.member)) {
             if (contact?.kind === 'wall') refuse(operation, 'Change sprite acceleration or friction outside the synchronous wall callback.');
-            if (operator !== ts.SyntaxKind.EqualsToken) refuse(operation, 'Assign Arcade sprite acceleration or friction with =.');
+            if (!ASSIGN_MODE.has(operator)) refuse(operation, 'Use =, += or -= to change Arcade sprite acceleration or friction.');
+            const axis = target.member.endsWith('x');
+            const friction = target.member.startsWith('f');
             const rate = coordinateOperand(operation.right, scope) ?
                 coordinateExpression(operation.right, scope) : integerExpression(operation.right, scope);
-            return `game_set_motion_rate(${target.slot}, ${target.member.endsWith('x')}, ${target.member.startsWith('f')}, ${rate});`;
+            if (operator === ts.SyntaxKind.EqualsToken) {
+                return `game_set_motion_rate(${target.slot}, ${axis}, ${friction}, ${rate});`;
+            }
+            const sign = operator === ts.SyntaxKind.PlusEqualsToken ? '+' : '-';
+            // Keep the receiver and its old rate before evaluating a callback-capable RHS.
+            return body([`const struct arcade_sprite_ref motion_target = game_capture_sprite(${target.slot});`,
+                `const double motion_before = game_sprite_motion_rate(motion_target.slot, ${axis}, ${friction});`,
+                `const double motion_amount = ${rate};`,
+                `game_set_motion_rate(${resolveSprite('motion_target')}, ${axis}, ${friction}, motion_before ${sign} motion_amount);`]);
         }
         const edge = EDGES.get(target.member);
         if (target.member !== 'x' && target.member !== 'y' && !edge) return null;
@@ -3620,7 +3675,7 @@ game_continue_after_tile_move(${resume});`));
         }
         if (api === 'game.gameOverPlayerWin' || api === 'mp.gameOverPlayerWin') {
             const [player] = call(form, 1);
-            const number = api === 'mp.gameOverPlayerWin' ? selectedPlayer(player, scope) :
+            const number = api === 'mp.gameOverPlayerWin' ? selectedPlayer(player, scope, false) :
                 ts.isNumericLiteral(player) ? integer(player, 1, 4) : integerExpression(player, scope);
             return `game_finish_player(${number}); goto arcade_script_end;`;
         }
@@ -3898,12 +3953,13 @@ game_continue_after_tile_move(${resume});`));
         if (api === 'mp.moveWithButtons') {
             if (contact) refuse(form, 'Change multiplayer movement outside synchronous tile and wall callbacks.');
             const [player, x, y] = call(form, Math.max(1, Math.min(3, form.arguments.length)));
-            const id = selectedPlayer(player, scope);
-            return orderedIntegers([x, y], scope, args => `game_mp_move_with_buttons(${id}, ${args.join(', ')})`, [100, 100]) + ';';
+            return afterSelectingPlayer(player, scope, id =>
+                orderedIntegers([x, y], scope, args => `game_mp_move_with_buttons(${id}, ${args.join(', ')})`, [100, 100]) + ';');
         }
         if (api === 'mp.setPlayerState' || api === 'mp.changePlayerStateBy') {
             const [player, state, value] = call(form, 3);
-            return `game_set_player_${multiplayerState(state)}(${selectedPlayer(player, scope)}, ${integerExpression(value, scope)}, ${api === 'mp.changePlayerStateBy'});`;
+            return afterSelectingPlayer(player, scope, id =>
+                `game_set_player_${multiplayerState(state)}(${id}, ${integerExpression(value, scope)}, ${api === 'mp.changePlayerStateBy'});`);
         }
         if (api === 'mp.setPlayerIndicatorsVisible') {
             const [visible] = call(form, 1);
@@ -4047,10 +4103,12 @@ game_continue_after_tile_move(${resume});`));
                 if (kind) effectKind(kind);
                 return '(void)0;';
             }
+            if (!kind) {
+                const ref = managedSpriteRef(unwrapHandler(sprite), scope);
+                if (ref) return `game_destroy_ref(${ref}, true, __FILE__, __LINE__);`;
+            }
             const slot = namedSprite(sprite, 'Destroy a named Arcade sprite.', true, scope);
-            if (kind) return timedDestroy(slot, kind, duration, scope);
-            const ref = managedSpriteRef(sprite, scope);
-            return ref ? `game_destroy_ref(${ref}, true, __FILE__, __LINE__);` : `game_destroy(${slot});`;
+            return kind ? timedDestroy(slot, kind, duration, scope) : `game_destroy(${slot});`;
         }
         if (target?.member === 'setVelocity') {
             const slot = wallMotionSlot(target.slot, form, true);
@@ -4315,8 +4373,9 @@ game_continue_after_tile_move(${resume});`));
                 start.push(located(statement, `${symbol} = (struct arcade_worldmap_list){0}; ${initializeWorldmapList(initializer, symbol)}`));
                 continue;
             }
-            if (isPlayerSelector(initializer)) {
-                declarePlayer(statement, globals);
+            if (isPlayerSelector(initializer) || isSpritePlayerSelector(initializer)) {
+                const initialization = declarePlayer(statement, globals);
+                if (initialization) start.push(initialization);
                 continue;
             }
             if (isActionAnimationDeclaration(declaration)) {
@@ -4803,7 +4862,8 @@ game_continue_after_tile_move(${resume});`));
 
     function intervalBinding (value, region = intervalActivation?.region) {
         if (!region || !intervalActivation.candidates.has(value.name) ||
-            !(['number', 'real', 'boolean', 'text', NULLABLE_INTEGER, SPRITE_REFERENCE, IMAGE_REFERENCE, BACKGROUND_WORKER].includes(value.type) || usesListStorage(value.type))) return false;
+            !(['number', 'real', 'boolean', 'text', NULLABLE_INTEGER, SPRITE_REFERENCE, IMAGE_REFERENCE, BACKGROUND_WORKER].includes(value.type) ||
+                value.type === 'player' && value.symbol || usesListStorage(value.type))) return false;
         // The same callback site can be reached from several inline call sites.
         value.intervalMember = 'field_' + region.fields.length;
         value.intervalRegion = region;
@@ -5686,6 +5746,7 @@ ${located(statement.expression, `while (${test});`)}`);
     }
 
     function storageType (value) {
+        if (value.type === 'player') return 'unsigned';
         return value.state ? values.scalarStorage(value.type) : values.cType(value.type);
     }
 
@@ -5928,12 +5989,11 @@ if (game_has_ended()) goto arcade_script_end;`;
             if (fiber && !intervalBinding(value)) persistFiberValue(fiber, value);
             return located(source, waitingValueEffect(waitingCall, initializerScope, fiber, value));
         }
-        if (isPlayerSelector(bar.initializer)) {
+        if (isPlayerSelector(bar.initializer) || isSpritePlayerSelector(bar.initializer)) {
             if (statement.declarationList.declarations.length !== 1) {
                 refuse(bar, 'Declare the Arcade player in its own statement.');
             }
-            declarePlayer(statement, scope);
-            return '';
+            return declarePlayer(statement, scope, fiber);
         }
         if (bar.initializer && ts.isCallExpression(bar.initializer) && scope.has('sprites') &&
             SPRITE_CREATORS.has(name(bar.initializer.expression)) && name(bar.initializer.expression).startsWith('sprites.')) {
@@ -6253,8 +6313,8 @@ arcade_resume_${step}:;`);
     };
     const functionCode = (name, lines, parameters = [], resultType = null, paints = false) =>
         `${functionSignature(name, parameters, resultType, false, paints)} ${body(lines)}`;
-    const declared = [...globals.values()].filter(value => value.type !== 'player')
-        .map(value => `static ${values.cType(value.type)} ${value.symbol};`);
+    const declared = [...globals.values()].filter(value => value.type !== 'player' || value.symbol)
+        .map(value => `static ${value.type === 'player' ? 'unsigned' : values.cType(value.type)} ${value.symbol};`);
     const synchronousProcedures = [...procedureEffect.keys()].map(id => functions.get(id)).filter(procedure => !procedure.waits);
     const procedureSignatures = synchronousProcedures.map(({symbol, parameters, resultType, paints}) =>
         `${functionSignature(symbol, parameters, resultType, true, paints)};`);
@@ -6309,6 +6369,10 @@ arcade_resume_${step}:;`);
                     return !ts.isExpressionStatement(parent) && !initializer && !assignment;
                 }
                 if (api === 'sprites.destroyAllSpritesOfKind' || api === 'sprites.destroy') return node.arguments.length !== 1;
+                if (api === 'mp.getPlayerSprite' || api === 'mp.getPlayerProperty') {
+                    const [player] = node.arguments;
+                    return !player || !ts.isIdentifier(player) || !globals.get(player.text)?.rootScene;
+                }
                 if (ts.isPropertyAccessExpression(node.expression)) {
                     const member = node.expression.name.text;
                     if (member === 'setPosition' || member === 'setKind') return false;

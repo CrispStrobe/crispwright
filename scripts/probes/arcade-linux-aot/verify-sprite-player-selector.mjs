@@ -39,7 +39,7 @@ const result = await replay('sprite-player-selector', source, 13,
 assert.equal(new Set([0, 3, 8].map(index => result.frames[index].sha256)).size, 3);
 const guarded = 'mp.moveWithButtons(mp.getPlayerBySprite(sprites.create(img`2`)))';
 assert.throws(() => lowerArcadeProbe(guarded, 'guarded.ts', projectFiles('guarded', guarded)),
-    /Select a local Arcade player/);
+    /Select a multiplayer player from a Sprite object/);
 const missing = 'mp.setPlayerSprite(mp.getPlayerBySprite(42), sprites.create(img`2`))';
 assert.throws(() => lowerArcadeProbe(missing, 'missing.ts', projectFiles('missing', missing)),
     /from a Sprite object/);

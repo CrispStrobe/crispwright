@@ -15,7 +15,7 @@ test('ACK lessons offer exact in-app and machine variants of each packaged execu
         const selected = examples.filter(example => example.language === language);
         // Only the platforms these lessons ran on; later ACK routes (EM22, ...) carry their own lessons.
         const routes = ackInAppRoutes(language).filter(ackUsesPackagedCompiler)
-            .filter(route => qualifiedPlatforms.has(route.platform));
+            .filter(route => qualifiedPlatforms.has(route.platform) && !route.cpmConsole); // the console runs the CP/M lessons
         assert.ok(routes.some(route => route.platform === 'cpm'), language);
         for (const route of routes) {
             for (const machine of route.device ? [null, route.device] : [null]) {
