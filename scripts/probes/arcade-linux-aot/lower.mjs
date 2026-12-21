@@ -1241,6 +1241,13 @@ game_continue_after_tile_move(${resume});`));
 
     const readPlayer = (node, scope) => multiplayerLookup(node, scope) ?? selectedPlayer(node, scope);
 
+    function afterSelectingPlayer (node, scope, emit) {
+        const lookup = multiplayerLookup(node, scope);
+        if (!lookup) return emit(selectedPlayer(node, scope));
+        const player = 'arcade_player_lookup_' + spriteLocalCount++;
+        return body([`const unsigned ${player} = ${lookup};`, emit(player)]);
+    }
+
     function multiplayerProperty (form, scope, allowLookup = false) {
         const [player, property] = call(form, 2);
         const isIndex = name(property) === 'mp.PlayerProperty.Index';
@@ -3897,12 +3904,13 @@ game_continue_after_tile_move(${resume});`));
         if (api === 'mp.moveWithButtons') {
             if (contact) refuse(form, 'Change multiplayer movement outside synchronous tile and wall callbacks.');
             const [player, x, y] = call(form, Math.max(1, Math.min(3, form.arguments.length)));
-            const id = selectedPlayer(player, scope);
-            return orderedIntegers([x, y], scope, args => `game_mp_move_with_buttons(${id}, ${args.join(', ')})`, [100, 100]) + ';';
+            return afterSelectingPlayer(player, scope, id =>
+                orderedIntegers([x, y], scope, args => `game_mp_move_with_buttons(${id}, ${args.join(', ')})`, [100, 100]) + ';');
         }
         if (api === 'mp.setPlayerState' || api === 'mp.changePlayerStateBy') {
             const [player, state, value] = call(form, 3);
-            return `game_set_player_${multiplayerState(state)}(${selectedPlayer(player, scope)}, ${integerExpression(value, scope)}, ${api === 'mp.changePlayerStateBy'});`;
+            return afterSelectingPlayer(player, scope, id =>
+                `game_set_player_${multiplayerState(state)}(${id}, ${integerExpression(value, scope)}, ${api === 'mp.changePlayerStateBy'});`);
         }
         if (api === 'mp.setPlayerIndicatorsVisible') {
             const [visible] = call(form, 1);
