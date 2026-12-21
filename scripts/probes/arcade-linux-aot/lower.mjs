@@ -1295,12 +1295,36 @@ game_continue_after_tile_move(${resume});`));
         sprites.set(key, actor);
         if (create) start.push(located(statement, create));
     };
+    // The host currently uses one absent Sprite reference. Clearing with
+    // undefined is safe only while authored code cannot observe its identity.
+    function observesMissingSpriteIdentity (key) {
+        return containsOperation(file, node => {
+            if (!ts.isIdentifier(node) || node.text !== key) return false;
+            let operand = node;
+            while (ts.isParenthesizedExpression(operand.parent)) operand = operand.parent;
+            const parent = operand.parent;
+            if (ts.isVariableDeclaration(parent) && parent.name === node) return false;
+            if (ts.isPropertyAccessExpression(parent)) return false;
+            if (ts.isPrefixUnaryExpression(parent) && parent.operator === ts.SyntaxKind.ExclamationToken) return false;
+            if (ts.isConditionalExpression(parent) && parent.condition === operand) return false;
+            if ((ts.isIfStatement(parent) || ts.isWhileStatement(parent) || ts.isDoStatement(parent)) &&
+                    parent.expression === operand) return false;
+            return !(ts.isBinaryExpression(parent) && parent.left === operand &&
+                parent.operatorToken.kind === ts.SyntaxKind.EqualsToken);
+        });
+    }
     const rebindSprite = (operation, actor, scope) => {
         if (!actor.mutable) refuse(operation.left, 'A const sprite binding cannot be reassigned.');
         if (operation.operatorToken.kind !== ts.SyntaxKind.EqualsToken) {
             refuse(operation, 'Assign sprites and null using =.');
         }
-        if (actor.managed && operation.right.kind === ts.SyntaxKind.NullKeyword) {
+        const assigned = unwrapHandler(operation.right);
+        const clearsToUndefined = ts.isIdentifier(assigned) && assigned.text === 'undefined' &&
+            !scope.has('undefined') && !reserved.has('undefined') && !functions.has('undefined');
+        if (actor.managed && (operation.right.kind === ts.SyntaxKind.NullKeyword || clearsToUndefined)) {
+            if (clearsToUndefined && observesMissingSpriteIdentity(operation.left.text)) {
+                refuse(assigned, 'Use an undefined Sprite binding only as a condition, property receiver, or assignment target.');
+            }
             return `${actor.slot} = (struct arcade_sprite_ref){0};`;
         }
         if (actor.managed && (isPlayerSpriteLookup(operation.right) || ts.isIdentifier(operation.right))) {
