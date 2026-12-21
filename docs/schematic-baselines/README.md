@@ -79,3 +79,14 @@ the motor node, the base resistor goes to gp25 and the pot wiper to gp26. LED
 chaser: gp14 → rclk, gp15 → srclk, gp25 → ser and qa → r1, as the old net
 labels said, now as drawn wires. Z80 bench: packages stay separate and bounded;
 the data and address buses are routed trunks with labels.
+
+Regenerated 2026-12-21 again at the cw-circuit-ui `729df05d` pin, which brings
+schematic readability stages 7a (#272, partly wired nets) and 7b (#280, signal
+flow out of the microcontroller). Rendered old and new as PNG and compared them
+by eye. Blink and motor speed are mirrored so the signal leaves the Pico on the
+left and runs right: pico1 gp25 → R_led1 → led1 → ground, and pot → gp26,
+gp25 → R_motor_pwm → Q_motor_pwm → motor with its flyback diode. In the LED
+chaser the Pico moves below the shift register and the outputs are sorted by
+side (qd/qf/qh left, qb/qc/qe/qg right); the wiring is unchanged: gp15 → srclk,
+gp14 → rclk, gp25 → ser, qa → r1, and each qX to its own resistor and LED. The
+Z80 bench is byte-identical.
