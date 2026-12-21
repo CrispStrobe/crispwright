@@ -26,4 +26,13 @@ owners for three unwired modules, and the Arcade differential's stop on a
 posted guest error. Left with an owner decision: the device menu shadows in
 sb3-creator (PLAN task).
 
-**Status** Claimed 2026-12-19; round 4 merged in #2921 (2026-12-20); open until main's next full Build confirms it.
+Round 5 (2026-12-21) on branch `fix/main-red-5` for main's Build 50660735496
+(e4a62a6433), reproduced locally on f9d0b46748: the Arcade exporter read only
+inline text for fixed menu inputs, but sb3-creator now writes the extension's
+menu shadows, so every button registration was refused (the array frame,
+official-build and rotation proofs); 27 cw-board parts had no bw-parts
+profile; the new nRF24 CrispLib bench was not seated; the cw-circuit-ui pin
+redrew the four reviewed schematics and changed implicit ground; and the
+Stage machine-bus disposal ran before the ESP32-S040 input release on unmount.
+
+**Status** Claimed 2026-12-19; round 4 merged in #2921 (2026-12-20); round 5 open on `fix/main-red-5`; open until main's next full Build confirms it.
