@@ -2995,6 +2995,59 @@ handler wait replay passed after the host cherry-pick conflict was resolved.
 - Pinned offline PXT built every new native smoke pass.
   - `darzu/arcade-hades`
 
+### Linux Arcade backdrop drawing, constructor fields, and timed callbacks
+
+- Bundled Arcade `color` resolves the pinned SDK RGB operation. Directly
+  drawn, named backdrop images keep their pixels when loaded from a
+  companion source. A 21-frame differential compares byte order,
+  clipped lines, and the installed image after pixel writes.
+- Constructor fields typed as string, Image, and Sprite can be initialized
+  by proven straight-line assignments. Two instances match 15 frames
+  across independent field reads and writes.
+- Authored enum values work as typed class method parameters. The 19-frame
+  replay covers both loose and strict enum equality and separate instances.
+- Due fade steps become visible before waiting code resumes. The 310 ms
+  palette restoration matches 78 frames across all three pinned versions.
+- Due initial setTimeout callbacks run on observation-only samples and
+  preserve the last rendered pixels. The two clear/recreate expiries are
+  included in the 24-frame Dani and Adam comparison.
+
+- All 291 source checks passed. The audit verified 1,199
+  archived projects and recorded 499 native smoke passes,
+  with 1 new passes and 0 prior
+  passes lost. 0 previous passes changed frame hashes.
+- Pinned offline PXT built every new native smoke pass.
+  - `SPH-ICD2OR-2-2324/rst-keypad-m4dz0`
+
+### Linux Arcade class accessors, Sprite lists, and conditional dialogs
+
+- Explicit public getters and scalar setters now lower in authored classes.
+  A two-instance replay matches 19 frames.
+- Same-element-type class array setters share the existing list storage.
+  The 15-frame replay checks two owners, aliasing after assignment, and the guard
+  against assigning an unrelated class array.
+- Sprite list prepend keeps element identity, aliasing, and argument order.
+  Its pinned replay matches 15 frames.
+- A multiplayer Sprite setter can look up a player by Sprite identity.
+  The 13-frame replay covers first-player priority, the lookup before
+  evaluation of the assigned Sprite, and an unbound selector.
+- Conditional button dialogs use the existing continuation. The replay
+  compares 20 frames across both branches and the original local after
+  resumption. It excludes a single dismissal poll where MakeCode resumes
+  at 250 ms and the native probe resumes at the next draw.
+
+Rebased onto e6733b8e108f828f7f768c22b549530f4187ab64. The merged tree matched the expected result and the Arcade source suite passed.
+
+- All 291 combined source checks passed. The audit verified 1,199
+  archived projects and recorded 503 native smoke passes,
+  including 4 new. It lost 0 prior
+  passes and changed 0 prior frame hash sets.
+- Pinned offline PXT built each new native smoke pass.
+  - `tgboutz/stuff`
+  - `StudentCHS/seaweedlifev2`
+  - `JoshyGamer12347/jbeachy-catchy`
+  - `SPH-ICD2OR-1-2324/rst-keypad-VictorSZETO1`
+
 ### Next Linux Arcade capabilities
 
 - **Hero Run after the first level transition.** Preserve the exact
@@ -3024,33 +3077,28 @@ handler wait replay passed after the host cherry-pick conflict was resolved.
   Compare shots and sprite poses through expiry in pinned MakeCode. Verify
   the observed lifespan and attachment behavior before extending stale
   sprite member reads.
-- **Constructor fields for Inventory and Cursor Menu.** Preserve the
-  18-frame SDK Drawable replay and the direct first-statement
-  `super(image)` guard. Inventory now reaches `Item.name` at
-  inventory.ts:57:9. Compare fields `name`, `image`, and `description`
-  through constructor assignment and two independent instances. Verify
-  omitted description versus explicit empty text plus image mutation,
-  and guard any read before proven initialization. Cursor Menu reaches a
-  boxed `String` field at main.ts:30:9. Qualify primitive assignment and
-  equality, then verify image clone and print before `super`, omitted
-  text and Boolean arguments, and replacing a stored callback. Re-audit
-  both unchanged archives.
-- **Legacy Color Fading waiter boundary.** Preserve the 70 modal frames
-  and the 78 common operation frames across the three pinned releases.
-  Reproduce the legacy 140 ms fade started by a controller event. Pinned
-  MakeCode restores the original palette at the 310 ms sample while
-  native still displays black. Compare the condition polling and
-  presentation order, then check the next frame and both release pins.
-  Keep older version-specific effects outside the admitted subset until
-  their distinct implementation is exercised.
-- **Shooter power-up expiry frame and Sprite absence identity.** Preserve
-  the new Dani and Adam smoke pass, the 24-frame integral bar comparison,
-  and the 20 matched clear/recreate frames. Reproduce the omitted expiry
-  samples and compare callback order and removal in the first divergent
-  frame against pinned MakeCode. For Sprite bindings whose absence escapes,
-  qualify distinct null/undefined representations through assignment,
-  strict equality, function arguments, and stale-generation checks before
-  widening the guarded clear.
+- **Inventory item labels and Cursor Menu fields.** Preserve the public
+  accessor, enum parameter and class array setter replays. In Inventory
+  qualify `print_right_aligned` at inventory.ts:397:9 with Image, text,
+  coordinates, font selection and the omitted Boolean argument. Compare
+  rendered text and retention after item selection in pinned MakeCode.
+  Cursor Menu still needs its boxed `String` field, callable state and
+  code before `super` exercised. Re-audit both unchanged archives.
+- **Sprite absence identity.** Preserve all 24 Dani and Adam clear and
+  recreate samples and the archive smoke run. Extend Sprite absence only
+  after strict equality, explicit and omitted values, arguments and
+  stale-generation checks distinguish null and undefined as pinned PXT does.
+- **Conditional button dialog dismissal poll.** Preserve the qualified
+  Keypad list insertion and button continuations. Compare the 250 ms
+  dismissal sample, where pinned MakeCode has resumed but native still
+  shows the previous sprite pose, then the converged next frame. Verify
+  independent timers and a second button press across this boundary.
+- **Sprite lookup in other multiplayer calls.** Preserve the setter
+  replay, including first-player priority and an unbound selector that
+  still evaluates its assigned Sprite. Bring separate fixtures for
+  getter and property calls that observe an unbound player and compare
+  the resulting values, callback ownership and input state in pinned
+  MakeCode before admitting those contexts.
 - **Arcade Hades beyond the smoke timetable.** Preserve the original
   archive smoke run and the 32-frame authored wall replay. Drive the
   original game through a horizontal bounce, a vertical bounce and a
