@@ -8,7 +8,7 @@ import {codeExampleAcceptsTarget, describeCircuitFirmware} from '../overlay/scra
 import {circuitExamplesWithArtwork} from '../overlay/scratch-gui/src/lib/gallery-artwork.js';
 import {crispLibCircuitExamples} from '../overlay/scratch-gui/src/lib/code-example-stage.js';
 
-test('Circuit and Code choose all 100 STM32, micro:bit and Pico 2 firmware pairs and keep editable Pico routes', async () => {
+test('Circuit and Code choose all 125 STM32, micro:bit, Pico and Pico 2 firmware pairs and keep editable routes', async () => {
     const root = new URL('../overlay/scratch-gui/native-examples/', import.meta.url);
     const index = JSON.parse(await readFile(new URL('index.json', root), 'utf8'));
     const artworkRoot = new URL('../overlay/scratch-gui/static/thumbnails/gallery-artwork/', import.meta.url);
@@ -25,6 +25,7 @@ test('Circuit and Code choose all 100 STM32, micro:bit and Pico 2 firmware pairs
         ['stm32f030', 'stm32', '.bin', 'stm32'],
         ['stm32g030', 'stm32g030', '.bin', 'stm32'],
         ['microbit', 'microbit-v2', '.hex', 'mcu'],
+        ['pico', 'pico', '.uf2', 'pico'],
         ['pico2', 'pico2', '.elf', 'pico']
     ];
     let routes = 0;
@@ -39,7 +40,8 @@ test('Circuit and Code choose all 100 STM32, micro:bit and Pico 2 firmware pairs
         for (const [label, rom] of languages) {
             const variant = card.variants.find(candidate => candidate.label === label);
             assert.ok(variant?.codeExample, id + ' ' + label);
-            assert.equal(resolveCrispLibGalleryChoice(card, {device: 'pico', variant: variant.id}).example, card);
+            assert.ok(codeExampleAcceptsTarget(variant.codeExample, 'pico'));
+            assert.equal(resolveCrispLibGalleryChoice(card, {device: 'attiny88', variant: variant.id}).example, card);
             for (const [device, prefix, extension, controllerId] of targets) {
                 const result = resolveCrispLibGalleryChoice(card, {device, variant: variant.id});
                 assert.ifError(result.error);
@@ -54,13 +56,17 @@ test('Circuit and Code choose all 100 STM32, micro:bit and Pico 2 firmware pairs
                 const bench = JSON.parse(await readFile(new URL(example.files.circuit, root), 'utf8'));
                 const controller = bench.parts.find(candidate => candidate.id === controllerId);
                 const controllerType = controller.params.device || controller.params.variant || controller.kind;
-                assert.equal(controllerType, device === 'microbit' ? 'microbit_breakout' : device);
+                assert.equal(controllerType, device === 'microbit' ? 'microbit_breakout' : device === 'pico' ? 'pi_pico' : device);
                 assert.ok(bench.parts.some(candidate => candidate.kind === part));
                 const bytes = await readFile(new URL(example.files.rom, root));
                 if (extension === '.hex') {
                     const image = bytes.toString('ascii').trim();
                     assert.match(image, /^:[a-f0-9]+\r?\n/i);
                     assert.ok(image.endsWith(':00000001FF'), 'Expected an Intel HEX end-of-file record');
+                } else if (extension === '.uf2') {
+                    assert.equal(bytes.length % 512, 0);
+                    assert.equal(bytes.readUInt32LE(0), 0x0a324655, 'Expected a UF2 block');
+                    assert.equal(bytes.readUInt32LE(28), 0xe48bff56, 'Expected the RP2040 UF2 family');
                 } else if (extension === '.elf') {
                     assert.equal(example.firmwareChip, 'rp2350');
                     assert.deepEqual([...bytes.subarray(0, 6)], [0x7f, 0x45, 0x4c, 0x46, 1, 1]);
@@ -73,5 +79,5 @@ test('Circuit and Code choose all 100 STM32, micro:bit and Pico 2 firmware pairs
             }
         }
     }
-    assert.equal(routes, 100);
+    assert.equal(routes, 125);
 });

@@ -25,8 +25,8 @@ try {
         localStorage.setItem('bw-right-pane-hidden', '0');
     });
     await page.goto(url, {waitUntil: 'domcontentloaded'});
-    // Pico retains the editable route for each of these languages.
-    const chip = 'pico';
+    // Check a chip that exercises the editable route for each language.
+    const chip = 'attiny88';
     for (const [part, language, marker] of devices) {
         const id = 'crisplib-' + part;
         const {title, variants} = examples.find(example => example.id === id);
@@ -48,7 +48,7 @@ try {
         await page.waitForFunction(expectedPart => {
             const parts = window.__circuit?.board?.getParts();
             return parts?.some(p => p.id === expectedPart) &&
-                parts.some(p => p.id === 'uno' && p.kind === 'pi_pico');
+                parts.some(p => p.id === 'uno' && p.kind === 'attiny88');
         }, part);
 
         await page.getByRole('tab', {name: 'Code', exact: true}).click();
@@ -58,16 +58,20 @@ try {
     }
     const nativeChoices = [
         ['microbit', 'microbit-v2', 'ack-basic', 'hex', 'mcu', 'microbit_breakout', ['p0', 'p1']],
+        ['pico', 'pico', 'crispbasic', 'uf2', 'pico', 'pi_pico', ['gp5', 'gp4']],
         ['pico2', 'pico2', 'cowgol', 'elf', 'pico', 'pi_pico', ['gp5', 'gp4']]
     ];
     for (const [device, family, language, extension, controllerId, controllerKind, pins] of nativeChoices) {
         await openNativeCrispLibExample(page, 'crisplib-' + family + '-mcp23017-' + language, device);
         await page.waitForFunction(({device, name, controllerId, controllerKind}) => {
             const pending = window.__bwPendingMedia;
-            const firmware = pending?.detail?.firmware;
-            return pending?.attached && pending.detail.kind === 'labwired' && firmware?.name === name &&
-                firmware.device === device && firmware.wiredBoard === window.__board &&
-                window.__board?.getParts().some(part => part.id === controllerId && part.kind === controllerKind);
+            const media = pending?.detail;
+            const firmware = media?.firmware;
+            const board = window.__board;
+            if (!pending?.attached || !board?.getParts().some(part => part.id === controllerId && part.kind === controllerKind))
+                return false;
+            return device === 'pico' ? media.kind === 'rp2040js' && media.name === name && media.wiredRp2040Board === board :
+                media.kind === 'labwired' && firmware?.name === name && firmware.device === device && firmware.wiredBoard === board;
         }, {device, name: language + '.' + extension, controllerId, controllerKind});
         const pane = page.getByTestId('bw-right-pane-view').filter({visible: true});
         const controllerButton = page.locator('[data-right-pane] button[title="Controller"]').filter({visible: true});
@@ -77,7 +81,7 @@ try {
         await setCircuitGalleryMode(page, 'sim', {noWaitAfter: true});
         const controller = page.locator('[data-bw-stage-dock="controller"]');
         // gate-shapes-allow (EVENT-AS-STATE): check the new runner’s serial result alongside its final electrical state.
-        await controller.getByTestId('bw-serial-console').filter({hasText: /SENSOR[ -]OK/})
+        await controller.locator('[data-testid="bw-serial-console"], .xterm-rows').filter({hasText: /SENSOR[ -]OK/})
             .first().waitFor({state: 'visible', timeout: 180_000});
         await page.waitForFunction(busPins => {
             const board = window.__board;
