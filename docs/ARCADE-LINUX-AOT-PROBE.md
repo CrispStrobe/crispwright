@@ -2961,6 +2961,40 @@ frames are preserved alongside the corpus evidence.
 - Pinned offline PXT compiled each new native smoke pass.
   - `mirusz9/dani-and-adam-project`
 
+### Linux Arcade modal clocks, wall timers, and SDK Sprite drawables
+
+- One-shot `control.runInParallel` workers resume after a timed pause while
+  a dialog is active. The 36-frame replay compares two pauses, modal
+  backdrop changes, and the original sprite after dismissal.
+- Color Fading uses the active scene clock for modal and parent palettes
+  and for fade waiters. The modal replay matches 70 frames through
+  dismissal and waiter resumption. The agent reran 32 ordinary fade frames
+  and 36 waiter frames.
+- Native capture of a wall callback's Sprite by `timer.background` keeps
+  the correct generation and runs after the wall response. The two
+  replays match 32 frames through both bounce axes and after destruction
+  with a replacement Sprite present.
+- Direct SDK Sprite subclasses can be created as drawables using a
+  first-statement `super(image)`. The 18-frame replay checks distinct
+  instance storage, inherited position and image methods, scene kind
+  membership, destruction, and the SDK's separation of drawables from
+  factory creation and physics.
+- Color Fading v0.1.3 and v0.2.1 are pinned by commit. The packed RGB
+  adapter preserves the SDK's eight-bit channel wrapping and evaluation
+  order. The three version replays match 78 frames through palette
+  changes, an explicit fade and later palette restoration.
+
+The combined one-shot parallel and scene-clock changes also match all 40
+frames of the previous modal palette reproduction. The integrated tile
+handler wait replay passed after the host cherry-pick conflict was resolved.
+
+- All 291 source checks passed. The audit verified 1,199
+  archived projects and recorded 498 native smoke passes,
+  with 1 new passes and 0 prior
+  passes lost. 0 previous passes changed frame hashes.
+- Pinned offline PXT built every new native smoke pass.
+  - `darzu/arcade-hades`
+
 ### Next Linux Arcade capabilities
 
 - **Hero Run after the first level transition.** Preserve the exact
@@ -2990,21 +3024,25 @@ frames are preserved alongside the corpus evidence.
   Compare shots and sprite poses through expiry in pinned MakeCode. Verify
   the observed lifespan and attachment behavior before extending stale
   sprite member reads.
-- **SDK Sprite inheritance for Cursor Menu and Inventory.** Qualify
-  construction, scene ownership, overridden dispatch, and callable fields for
-  an authored subclass of the SDK Sprite type. Start at `Toolbar extends
-  Sprite` at line 159 of the original Inventory companion. Exercise the
-  toolbar selection and image draws, then the Cursor Menu callbacks. Compare
-  rendered pixels and sprite lifetime against pinned MakeCode. Verify both
-  unchanged archives without broadening the admitted scalar class storage model.
-- **Color Fading clocks across parent and modal scenes.** Use the two modal
-  reproducers in the December 21 qualification. The timer-based case
-  matches 40 sprite-pose samples and the first 11 RGB samples. Compare the
-  first modal fade tick at 230 ms and the root's restored palette at 410 ms
-  against pinned MakeCode's per-scene runtime. Preserve original-palette
-  alias reads and the read-only fault. Include waiting fibers before and
-  after the pop. Qualify separately whether a covered parallel fiber can
-  start the active modal's fade at the pinned 210 ms sample.
+- **Constructor fields for Inventory and Cursor Menu.** Preserve the
+  18-frame SDK Drawable replay and the direct first-statement
+  `super(image)` guard. Inventory now reaches `Item.name` at
+  inventory.ts:57:9. Compare fields `name`, `image`, and `description`
+  through constructor assignment and two independent instances. Verify
+  omitted description versus explicit empty text plus image mutation,
+  and guard any read before proven initialization. Cursor Menu reaches a
+  boxed `String` field at main.ts:30:9. Qualify primitive assignment and
+  equality, then verify image clone and print before `super`, omitted
+  text and Boolean arguments, and replacing a stored callback. Re-audit
+  both unchanged archives.
+- **Legacy Color Fading waiter boundary.** Preserve the 70 modal frames
+  and the 78 common operation frames across the three pinned releases.
+  Reproduce the legacy 140 ms fade started by a controller event. Pinned
+  MakeCode restores the original palette at the 310 ms sample while
+  native still displays black. Compare the condition polling and
+  presentation order, then check the next frame and both release pins.
+  Keep older version-specific effects outside the admitted subset until
+  their distinct implementation is exercised.
 - **Shooter power-up expiry frame and Sprite absence identity.** Preserve
   the new Dani and Adam smoke pass, the 24-frame integral bar comparison,
   and the 20 matched clear/recreate frames. Reproduce the omitted expiry
@@ -3013,13 +3051,13 @@ frames are preserved alongside the corpus evidence.
   qualify distinct null/undefined representations through assignment,
   strict equality, function arguments, and stale-generation checks before
   widening the guarded clear.
-- **Deferred Sprite from a wall handler in Arcade Hades.** Preserve all
-  computed-key cases in the timer replay. Use the original project at
-  line 48 inside `timer.background`. Verify when the wall handler's captured
-  Sprite becomes visible to the deferred task relative to the bounce, whether
-  the same generation remains valid through destruction and slot reuse, and
-  the velocity reported by the next frame. Compare both wall axes against
-  pinned MakeCode and re-audit the unchanged project.
+- **Arcade Hades beyond the smoke timetable.** Preserve the original
+  archive smoke run and the 32-frame authored wall replay. Drive the
+  original game through a horizontal bounce, a vertical bounce and a
+  rebound near a destroyed sprite. Record wall callback order, bounce
+  state, velocity and generation with pinned MakeCode. Verify rendered
+  frames across the first affected transition before qualifying that
+  gameplay route.
 - **Short nested tile contacts during wall replacement motion.** Preserve
   the 48-frame comparison for ordinary jumps, unrelated tile kinds, and
   ghost sprites. Compare the unsupported short placement with matching
