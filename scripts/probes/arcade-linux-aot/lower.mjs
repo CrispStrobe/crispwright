@@ -2965,10 +2965,20 @@ game_continue_after_tile_move(${resume});`));
         }
         if (MOTION_RATES.has(target.member)) {
             if (contact?.kind === 'wall') refuse(operation, 'Change sprite acceleration or friction outside the synchronous wall callback.');
-            if (operator !== ts.SyntaxKind.EqualsToken) refuse(operation, 'Assign Arcade sprite acceleration or friction with =.');
+            if (!ASSIGN_MODE.has(operator)) refuse(operation, 'Use =, += or -= to change Arcade sprite acceleration or friction.');
+            const axis = target.member.endsWith('x');
+            const friction = target.member.startsWith('f');
             const rate = coordinateOperand(operation.right, scope) ?
                 coordinateExpression(operation.right, scope) : integerExpression(operation.right, scope);
-            return `game_set_motion_rate(${target.slot}, ${target.member.endsWith('x')}, ${target.member.startsWith('f')}, ${rate});`;
+            if (operator === ts.SyntaxKind.EqualsToken) {
+                return `game_set_motion_rate(${target.slot}, ${axis}, ${friction}, ${rate});`;
+            }
+            const sign = operator === ts.SyntaxKind.PlusEqualsToken ? '+' : '-';
+            // Keep the receiver and its old rate before evaluating a callback-capable RHS.
+            return body([`const struct arcade_sprite_ref motion_target = game_capture_sprite(${target.slot});`,
+                `const double motion_before = game_sprite_motion_rate(motion_target.slot, ${axis}, ${friction});`,
+                `const double motion_amount = ${rate};`,
+                `game_set_motion_rate(${resolveSprite('motion_target')}, ${axis}, ${friction}, motion_before ${sign} motion_amount);`]);
         }
         const edge = EDGES.get(target.member);
         if (target.member !== 'x' && target.member !== 'y' && !edge) return null;
