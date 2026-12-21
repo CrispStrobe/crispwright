@@ -6399,7 +6399,11 @@ arcade_resume_${step}:;`);
             Number(finalCall.arguments[0].text) >= 100 && Number(finalCall.arguments[0].text) <= 4000 &&
             Number(finalCall.arguments[1].text) >= 1 && Number(finalCall.arguments[1].text) <= 200 ? finalCall : null;
         const explicitMotion = tileWaits && containsOperation(handler.block, maySuspendOnMotion);
-        if (containsPause(handler.block) || containsOperation(handler.block, isEntryPrompt) || explicitMotion ||
+        const dialogInBranch = node => !ts.isFunctionLike(node) &&
+            (isDialog(node) || Boolean(ts.forEachChild(node, child => dialogInBranch(child) || undefined)));
+        const conditionalDialog = handler.block.statements.some(statement =>
+            ts.isIfStatement(statement) && dialogInBranch(statement));
+        if (containsPause(handler.block) || containsOperation(handler.block, isEntryPrompt) || explicitMotion || conditionalDialog ||
             containsOperation(handler.block, node => isColorFadeWait(node, scope) || (node !== terminalTone && blocksOnMusic(node)) || nestedProcedureWait(node))) {
             const internal = symbol + '_fiber';
             return [...lowerFiber(handler.block, internal, true, scope), functionCode(symbol, [
