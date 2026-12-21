@@ -54,7 +54,7 @@ export const usesLegacyArcadeStatusBar = spec => LEGACY_STATUS_BAR_VERSIONS.has(
 const STATUS_BAR_VERSIONS = new Set([...LEGACY_STATUS_BAR_VERSIONS, 'v0.4.1', 'v0.4.2',
     'efcd376357ae7215e65616a11283e03bceaa7fa2', '917b24b4a9b61b581734b2d44cd418f211a55586']);
 const supportedDependency = (name, version) => {
-    if (BUILTIN_DEPENDENCIES.has(name)) return version === '*';
+    if (BUILTIN_DEPENDENCIES.has(name) || name === 'sevenseg') return version === '*';
     if (name === 'Color Fading') return isArcadeColorDependency(version);
     if (name === 'Timers') return version === ARCADE_TIMERS_SPEC;
     if (isArcadeTilemapsDependency(name, version)) return true;
@@ -328,7 +328,7 @@ export async function readArcadeProbeInput (manifestPath, readSource) {
     if (unsupportedDependencies.length) {
         const unsupported = unsupportedDependencies.map(([name, version]) =>
             `${JSON.stringify(name)} ${JSON.stringify(version)}`).join(', ');
-        throw Object.assign(new Error(`${manifestPath}: The Linux Arcade probe supports only the pinned bundled dependencies (${[...BUILTIN_DEPENDENCIES].join(', ')}), pinned pxt-status-bar versions, Arcade Text v1.3.0, Tilemaps v1.12.0, Timers v1.1.0, Background Scroll v0.1.2, Sprite Utils v0.2.0, v0.2.4 or v0.4.1, Sprite Data v0.1.0 or v0.2.1, and Color Fading v0.1.3, v0.2.1 or v0.2.3. Unsupported dependencies: ${unsupported}.`),
+        throw Object.assign(new Error(`${manifestPath}: The Linux Arcade probe supports only the pinned bundled dependencies (${[...BUILTIN_DEPENDENCIES].join(', ')}), unused sevenseg imports, pinned pxt-status-bar versions, Arcade Text v1.3.0, Tilemaps v1.12.0, Timers v1.1.0, Background Scroll v0.1.2, Sprite Utils v0.2.0, v0.2.4 or v0.4.1, Sprite Data v0.1.0 or v0.2.1, and Color Fading v0.1.3, v0.2.1 or v0.2.3. Unsupported dependencies: ${unsupported}.`),
             {unsupportedDependencies});
     }
     const projectFiles = Object.create(null);

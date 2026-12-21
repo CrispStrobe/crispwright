@@ -3084,6 +3084,57 @@ Rebased onto e6733b8e108f828f7f768c22b549530f4187ab64. The merged tree matched t
 - Pinned offline PXT built each new native smoke pass.
   - `diegoarteagaITB/mp15-uf1-ta03-conversor-de-mesura-c-f-diego-arteaga-quevedo`
 
+### Linux Arcade class results, multiplayer lookups, and startup keypad timing
+
+- Sprite-to-player lookups now work for Sprite, property, input and
+  score/life reads. The replay covers first-player priority, explicit null
+  and unset Sprite bindings, and the zero, false and undefined results
+  when a Sprite belongs to no player. It preserves the setter replay,
+  including evaluation of the replacement Sprite after selection.
+- Arcade constructors preserve an incoming authored class array's identity
+  through field assignment, including after the Sprite superclass is
+  initialized. The Inventory archive proceeds to later item accessors.
+- Startup number-keypad confirmation uses the timestamp of the input edge.
+  The modal remains visible through the condition poll, and the next
+  authored frame is drawn without an extra simulation step.
+- String results inferred from authored class fields and getters retain
+  their string type through class lowering. The unchanged Inventory archive
+  now reaches its Image-returning Item.get_image accessor at inventory.ts:135:20.
+- An unused bundled sevenseg dependency is admitted for projects using the
+  pinned SDK. Source still reports a diagnostic for actual seven-segment
+  references and unqualified package versions.
+
+- All 291 combined source checks passed. The audit verified 1,199
+  archived projects and recorded 505 native smoke passes,
+  including 1 new. It lost 0 prior
+  passes and changed 0 prior frame hash sets.
+- Pinned offline PXT built each new native smoke pass.
+  - `gilbertalgordo/make`
+
+### Linux Arcade Image results, stored players, and custom kind identifiers
+
+- Unannotated Arcade class methods infer Image from declared Image fields.
+  The 13-frame replay covers mutation through returned aliases and separation
+  between instances. The original Inventory archive advances to the
+  Item[] result of Toolbar.get_items at inventory.ts:214:20.
+- A saved Sprite-selected player survives rebinding within its owning scene.
+  The 13-frame replay covers startup, controller-local bindings, and an
+  interval registered from a named setup procedure. Stored selections across
+  modal scene changes remain outside the admitted subset.
+- Sprite-selected movement, score and life operations resolve the player
+  before evaluating later arguments. The 17-frame replay covers rebinding
+  during argument evaluation and evaluation of side effects on a missing
+  player.
+- Custom Arcade Sprite and status kinds accept Unicode and dollar-prefixed
+  names. The 13-frame replay verifies both forms. Four archived projects advance beyond their custom-kind declarations.
+
+- All 291 combined source checks passed. The audit verified 1,199
+  archived projects and recorded 506 native smoke passes,
+  including 1 new. It lost 0 prior
+  passes and changed 0 prior frame hash sets.
+- Pinned offline PXT built each new native smoke pass.
+  - `jingmiao99/happy-pig-xd-yaaa`
+
 ### Next Linux Arcade capabilities
 
 - **Hero Run after the first level transition.** Preserve the exact
@@ -3114,25 +3165,27 @@ Rebased onto e6733b8e108f828f7f768c22b549530f4187ab64. The merged tree matched t
   the observed lifespan and attachment behavior before extending stale
   sprite member reads.
 - **Inventory item arrays, labels, and Cursor Menu fields.** Preserve
-  the private method and Sprite subclass accessor replays. In Inventory
-  begin with the Toolbar constructor at inventory.ts:163–180. Verify
-  incoming Item[] identity through `super(image)`, field initialization,
-  mutation, and a second independent toolbar. Continue into the original
-  item label rendering with its real font and omitted Boolean argument.
-  Cursor Menu still needs its boxed String field, callable state and
-  code before super exercised. Re-audit both unchanged archives.
+  the private helper, Sprite accessor, constructor aliasing, string
+  results, and Image identity replays. In Inventory begin with the
+  unannotated Item[] result of Toolbar.get_items at inventory.ts:214:20.
+  Verify aliasing through the returned array, independent Toolbar instances
+  and refusal for unrelated item types. Continue to item label rendering
+  with its real font and omitted Boolean argument. Cursor Menu still
+  needs boxed String fields, callable state and code before super.
+  Re-audit both unchanged archives.
 - **Sprite absence in SDK API calls.** Preserve strict and loose equality,
   the original clear and recreate sequence, and comparisons before and
   after destroying and replacing a sprite. Compare aliasing through
   procedure results and nullable SDK arguments against pinned PXT before
   widening admission. Include no attached status Sprite and an unbound
   multiplayer slot, and distinguish missing from expired references.
-- **Sprite lookup in other multiplayer calls.** Preserve the setter
-  replay, including first-player priority and an unbound selector that
-  still evaluates its assigned Sprite. Bring separate fixtures for
-  getter and property calls that observe an unbound player and compare
-  the resulting values, callback ownership and input state in pinned
-  MakeCode before admitting those contexts.
+- **Stored multiplayer player ownership across scenes.** Preserve the
+  Sprite identity getter, setter, movement, state and stored Player
+  replays. Compare a retained Player across opening and closing a modal,
+  with parent and modal bindings and independently scheduled callbacks.
+  Verify which scene owns Sprite, score, life and controller operations
+  before admitting cross-scene access. Include a stored missing Player
+  and a replacement Sprite assigned inside the modal.
 - **Arcade Hades beyond the smoke timetable.** Preserve the original
   archive smoke run and the 32-frame authored wall replay. Drive the
   original game through a horizontal bounce, a vertical bounce and a
@@ -3163,11 +3216,11 @@ Rebased onto e6733b8e108f828f7f768c22b549530f4187ab64. The merged tree matched t
   continuations before extending Boolean, string or reference results.
   Compare dialog and resumed frames against pinned PXT and re-audit the
   unchanged original projects.
-- **Numeric keypad retry timing.** Reproduce the keypad-integer-retry
-  mismatch at pinned MakeCode 790 ms in verify-number-prompts.mjs.
-  Compare input lockout, invalid entry dismissal and first restored
-  sprite poses before adjusting the scheduler. Preserve the dedicated
-  Python returned-number fixture and both original converter branches.
+- **Modal input across confirmation and scene restoration.** Preserve
+  the exact keypad retry samples at the 750 ms poll and restored frame,
+  keyboard and decimal input, and both original converter branches.
+  Compare held and rapid input across consecutive prompts in pinned
+  PXT, including parent scene listeners and a second independent callback.
 - **Bigger Tilemaps classes.** Reuse the qualified division, mutable
   image and per-instance class storage. Exercise independent map states,
   connections, and custom rendering in the original Bigger Tilemaps

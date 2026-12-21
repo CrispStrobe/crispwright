@@ -10845,7 +10845,7 @@ class PseudocodeImporter extends React.Component {
                         {showAckProfiles && ackCodeRoutes.map(route => {
                             const id = ackActionPrefix(route, codeDevice);
                             const refused = Boolean(pascalDocument &&
-                                pascalRouteRefusal(pascalDocument, codeDevice, route.platform, this.state.pascalC89Targets));
+                                pascalRouteRefusal(pascalDocument, codeDevice || route.device, route.platform, this.state.pascalC89Targets));
                             const disabled = compilerActionDisabled || refused;
                             return <React.Fragment key={route.platform}>
                                 <button type="button" data-code-action="run" data-testid={`${id}-run`}
@@ -10868,7 +10868,7 @@ class PseudocodeImporter extends React.Component {
                             <button key={route.platform} type="button" data-code-action="download"
                                 data-testid={`bw-ack-export-${route.platform}`} style={actionBtn}
                                 disabled={compilerActionDisabled || Boolean(pascalDocument &&
-                                    pascalRouteRefusal(pascalDocument, codeDevice, route.platform, this.state.pascalC89Targets))} onClick={() => this.runAck(true, null, route.platform)}>
+                                    pascalRouteRefusal(pascalDocument, codeDevice || route.device, route.platform, this.state.pascalC89Targets))} onClick={() => this.runAck(true, null, route.platform)}>
                                 ACK .{route.format.toUpperCase()} · {route.label}
                             </button>
                         ))}

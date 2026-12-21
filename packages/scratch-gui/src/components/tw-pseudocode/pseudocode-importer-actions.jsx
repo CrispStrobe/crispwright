@@ -4676,7 +4676,8 @@ ${pseudo}`;
         const source = this.activeCode();
         if ((device && device !== compilerDevice) || this.state.busy || this.state.running || !source.trim()) return;
         if (lang === 'pascal' && ['gpascal', 'pascal-p5'].includes(this.state.codeDocument?.pascal?.engine)) return;
-        const refusal = lang === 'pascal' && pascalRouteRefusal(this.state.codeDocument, device, platform, this.state.pascalC89Targets ?? this.state.pascalC89Available);
+        const refusal = lang === 'pascal' && pascalRouteRefusal(this.state.codeDocument, device || compilerDevice, platform,
+                this.state.pascalC89Targets ?? this.state.pascalC89Available);
         if (refusal) {
             this.setState({status: refusal});
             return;
@@ -4778,6 +4779,14 @@ ${pseudo}`;
                     {isCurrent: () => this._libraryBuild === build && current()});
             } else if (lined) {
                 await this.runAckEmDebug(route, image, {source, lang, selection, signal: build.signal, current, pascalDebug});
+            } else if (route.cpmConsole) {
+                const {runAckCpmConsole} = await import('../../lib/bw-lang/ack-cpm-console.js');
+                if (!current()) return;
+                const {stdout, stderr, exitCode} = await runAckCpmConsole(image, {signal: build.signal});
+                if (!current()) return;
+                const decoder = new TextDecoder();
+                this.setState({output: decoder.decode(stdout) + decoder.decode(stderr) || this.L.codeNoOutput});
+                if (exitCode !== 0) throw new Error(`${route.label} exited with status ${exitCode}.`);
             } else if (format === 'elf' || ['mcs51', 'pdpv7'].includes(route.platform) || isAckEm(route.platform)) {
                 const fullEm = keepConsole ||
                     (route.platform === 'em44' && Boolean(pascalProvider)) ||

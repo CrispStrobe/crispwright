@@ -390,6 +390,7 @@ static struct arcade_player_hud *player_hud(unsigned player) {
 }
 
 int32_t game_player_score(unsigned player) {
+    if (!player) return 0;
     struct arcade_player_hud *status = player_hud(player);
     status->score_set = true;
     return status->score;
@@ -400,6 +401,7 @@ bool game_player_has_score(unsigned player) {
 }
 
 int32_t game_player_life(unsigned player) {
+    if (!player) return 0;
     struct arcade_player_hud *status = player_hud(player);
     if (status->life_state == ARCADE_LIFE_UNSET) {
         status->life = 3;
@@ -444,6 +446,7 @@ bool game_info_has(enum arcade_info_field field) {
 }
 
 void game_set_player_score(unsigned player, int32_t amount, bool relative) {
+    if (!player) return;
     struct arcade_player_hud *status = player_hud(player);
     if (!hud.visibility_set[ARCADE_INFO_SCORE]) hud.visible[ARCADE_INFO_SCORE] = true;
     const int32_t before = status->score;
@@ -465,6 +468,7 @@ void game_set_player_score(unsigned player, int32_t amount, bool relative) {
 }
 
 void game_set_player_life(unsigned player, int32_t amount, bool relative) {
+    if (!player) return;
     struct arcade_player_hud *status = player_hud(player);
     if (!hud.visibility_set[ARCADE_INFO_LIFE]) hud.visible[ARCADE_INFO_LIFE] = true;
     status->life = relative ? wrap_int32((int64_t)game_player_life(player) + amount) : amount;
@@ -2730,16 +2734,17 @@ static struct multiplayer_binding {
 } multiplayer_bindings[MAX_DIALOG_DEPTH + 1][ARCADE_PLAYERS];
 
 struct arcade_sprite_ref game_mp_player_sprite(unsigned player) {
-    return multiplayer_bindings[current_dialog_depth()][player - 1].sprite;
+    return player ? multiplayer_bindings[current_dialog_depth()][player - 1].sprite :
+        (struct arcade_sprite_ref){0};
 }
 
-unsigned game_mp_player_for_sprite(struct arcade_sprite_ref sprite, const char *source, int line) {
-    if (!sprite.generation) {
-        SDL_SetError("%s:%d: Select a multiplayer player from a Sprite object.", source, line);
-        fail("Select Arcade player");
-    }
+int32_t game_mp_player_property(unsigned player, bool index) {
+    return player ? (int32_t)player - index : 0;
+}
+
+unsigned game_mp_player_for_sprite(struct arcade_sprite_ref sprite) {
     for (unsigned player = 1; player <= ARCADE_PLAYERS; ++player) {
-        if (same_sprite(game_mp_player_sprite(player), sprite)) return player;
+        if (game_same_sprite(game_mp_player_sprite(player), sprite, true)) return player;
     }
     return 0;
 }
@@ -2757,6 +2762,7 @@ void game_mp_bind_sprite(unsigned player, struct arcade_sprite_ref sprite) {
 }
 
 void game_mp_move_with_buttons(unsigned player, int32_t x, int32_t y) {
+    if (!player) return;
     struct multiplayer_binding *binding = &multiplayer_bindings[current_dialog_depth()][player - 1];
     binding->controls = true;
     binding->x = x;
@@ -4377,7 +4383,7 @@ struct arcade_dialog {
     unsigned prompt_length, prompt_size, prompt_row, prompt_column;
     char number_text[11];
     char16_t prompt_text[MAX_PROMPT_TEXT + 1];
-    uint64_t prompt_changed_at;
+    uint64_t prompt_changed_at, number_confirm_poll;
     unsigned page, cursor_tick, ink, drawn_page, drawn_cursor_tick;
     bool advance_latched, back_latched;
     uint64_t opened_at, splash_updated_at, poll_origin, frame_at;
@@ -4883,6 +4889,11 @@ static uint64_t dialog_poll_origin(void) {
 static uint64_t dialog_frame_time(uint64_t millis, int phase) {
     if (phase >= 0) return millis + (unsigned)phase;
     return millis - smaller64(millis, (unsigned)-phase);
+}
+
+static uint64_t condition_poll_after(uint64_t origin, uint64_t time) {
+    const uint64_t elapsed = time >= origin ? time - origin : 0;
+    return origin + (elapsed / CONDITION_POLL_MS + 1) * CONDITION_POLL_MS;
 }
 
 static void rebase_color_waiters(uint64_t old_origin, uint64_t new_origin);
@@ -7170,8 +7181,12 @@ static void resume_dialog_waiters(uint64_t millis) {
     }
 }
 
-static uint64_t next_uncovered_dialog_poll(void) {
-    if (hud.game_over || dialog.active || tile_chain->suspended || frame_callbacks_pending ||
+static void close_dialog(void);
+
+static uint64_t next_between_frame_dialog_poll(void) {
+    if (hud.game_over) return 0;
+    if (dialog.active) return dialog.number_confirm_poll;
+    if (tile_chain->suspended || frame_callbacks_pending ||
             root_frame_in_progress() || dialog_waiter_count != 1) return 0;
     const struct arcade_dialog_waiter *waiter = &dialog_waiters[0];
     // Startup code can suspend either in a generated fiber or in a direct continuation.
@@ -7182,31 +7197,38 @@ static uint64_t next_uncovered_dialog_poll(void) {
 }
 
 static bool resume_dialog_between_frames(SDL_Renderer *renderer) {
-    const uint64_t due = next_uncovered_dialog_poll(), sample_at = clock_millis;
+    const uint64_t due = next_between_frame_dialog_poll(), sample_at = clock_millis;
     if (!due || due > sample_at) return false;
 
     // The condition worker can run between scene frames. Its continuation
     // may create a new dialog or update the uncovered scene from a controller
     // callback. Repaint without advancing the root scene simulation.
-    const bool controller = dialog_waiters[0].fiber && dialog_waiters[0].fiber->controller;
+    const bool controller = !dialog.active && dialog_waiters[0].fiber && dialog_waiters[0].fiber->controller;
+    const bool number_confirmed = dialog.active && dialog.number_confirm_poll;
     clock_millis = due;
-    resume_dialog_waiter(0);
+    if (number_confirmed) {
+        close_dialog();
+        resume_dialog_waiters(due);
+    } else {
+        resume_dialog_waiter(0);
+    }
     if (dialog.active) {
         const uint64_t delta = advance_dialog_frame();
         update_dialog_input();
         draw_dialog_frame(renderer, dialog.page, delta);
     } else if (show_finish) {
         draw_ending(renderer);
-    } else if (controller) {
+    } else if (controller || number_confirmed) {
         draw(renderer, 0);
     }
     clock_millis = sample_at;
-    return dialog.active || show_finish || controller;
+    return dialog.active || show_finish || controller || number_confirmed;
 }
 
 static void update(SDL_Renderer *renderer, uint64_t millis) {
     if (hud.game_over) return;
     tick_music(millis);
+    if (dialog.active && dialog.number_confirm_poll && dialog.number_confirm_poll <= millis) close_dialog();
     resume_dialog_waiters(millis);
     if (blocked_startup_resume && !dialog_busy() && !hud.game_over) {
         void (*resume)(void) = blocked_startup_resume;
@@ -7401,11 +7423,11 @@ static void dispatch_button_repeats(uint64_t delta) {
 }
 
 bool game_player_button_pressed(unsigned player, enum arcade_button button) {
-    return (input_mask(player - 1) & (1u << button)) != 0;
+    return player && (input_mask(player - 1) & (1u << button)) != 0;
 }
 
 bool game_player_connected(unsigned player) {
-    return gamepads[player - 1].device != NULL;
+    return player && gamepads[player - 1].device != NULL;
 }
 
 bool game_button_pressed(enum arcade_button button) {
@@ -7418,8 +7440,8 @@ bool game_any_button_pressed(void) {
 
 static void close_dialog(void) {
     const uint64_t frame_time = dialog_frame_time(clock_millis, dialog.frame_phase);
-    const uint64_t poll_elapsed = frame_time >= dialog.poll_origin ? frame_time - dialog.poll_origin : 0;
-    const uint64_t next_poll = dialog.poll_origin + (poll_elapsed / CONDITION_POLL_MS + 1) * CONDITION_POLL_MS;
+    const uint64_t next_poll = dialog.number_confirm_poll ? dialog.number_confirm_poll :
+        condition_poll_after(dialog.poll_origin, frame_time);
     if (dialog_waiter_count == MAX_DIALOG_WAITERS) {
         SDL_SetError("Arcade reached its limit of waiting dialog callbacks");
         fail("Close Arcade dialog");
@@ -7484,7 +7506,7 @@ static void update_dialog_input(void) {
         return;
     }
     if (dialog.number_prompt || dialog.text_prompt) {
-        if (dialog.prompt_confirmed) close_dialog();
+        if (dialog.prompt_confirmed && !dialog.number_confirm_poll) close_dialog();
         return;
     }
     const bool advance = game_button_pressed(ARCADE_BUTTON_A) ||
@@ -7521,7 +7543,16 @@ static void dispatch_input_changes(unsigned index, unsigned before) {
         }
         if (dialog_busy()) {
             if (index == 0 && down && dialog.active) {
-                if (dialog.number_prompt) number_prompt_button(&dialog, button);
+                if (dialog.number_prompt) {
+                    number_prompt_button(&dialog, button);
+                    // An on-screen startup prompt remains visible while its
+                    // condition worker waits to observe the confirmation edge.
+                    if (dialog.prompt_confirmed && !dialog.number_confirm_poll && !dialog.prompt_keyboard &&
+                            dialog.fiber == &startup_script) {
+                        const uint64_t confirmed = input_arrival_millis != UINT64_MAX ? input_arrival_millis : clock_millis;
+                        dialog.number_confirm_poll = condition_poll_after(dialog.poll_origin, confirmed);
+                    }
+                }
                 if (dialog.text_prompt) text_prompt_button(&dialog, button);
             }
             continue;
@@ -8266,7 +8297,7 @@ static bool play_frame(SDL_Renderer *renderer, uint64_t start) {
     collect_callback_contexts();
     collect_lists();
     collect_images();
-    const uint64_t poll = next_uncovered_dialog_poll();
+    const uint64_t poll = next_between_frame_dialog_poll();
     if (poll && start + poll < frame_start + FRAME_PERIOD_MS) {
         const uint64_t now = SDL_GetTicks64();
         if (start + poll > now) SDL_Delay((Uint32)(start + poll - now));

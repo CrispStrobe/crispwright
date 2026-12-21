@@ -448,8 +448,13 @@ const profileRowsForBasic = ({device, remoteImages, remoteToolchains, riscvHoste
 
 const ackRows = ({language, device, remoteImages}) => (device ? ackAvailableRoutes(language, device) : ackInAppRoutes(language))
     .filter(route => !route.guest || remoteImages)
-    .map(route => run(`ack:${route.platform}`, ackProfileLabel(route),
-        route.guest || route.platform === 'pdpv7' ? 'guest' : isAckEm(route.platform) ? 'browser' : 'simulator'));
+    .map(route => {
+        if (route.cpmConsole) {
+            return {...run('ack:cpm-console', ackProfileLabel(route), 'browser'), ackPlatform: route.platform};
+        }
+        return run(`ack:${route.platform}`, ackProfileLabel(route),
+            route.guest || route.platform === 'pdpv7' ? 'guest' : isAckEm(route.platform) ? 'browser' : 'simulator');
+    });
 
 const pascalRows = context => {
     const routes = ackRows(context);

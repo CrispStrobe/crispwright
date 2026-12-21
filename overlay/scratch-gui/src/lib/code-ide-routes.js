@@ -68,7 +68,7 @@ function routeDetails (language, device, route, options) {
         if (target) return {...details, compiler: compiler.js, output: sourceOutput(target.compact ? 'C89' : 'C99')};
     }
     if (route.id.startsWith('ack:')) {
-        const platform = route.id.slice(4);
+        const platform = route.ackPlatform || route.id.slice(4);
         const native = {platform, lang: language, language: ackLanguage(language)};
         return {...details, compiler: ackUsesPackagedCompiler(native) ? compiler.wasm : compiler.hosted,
             output: targetOutput(ACK_PLATFORMS[platform]?.format)};

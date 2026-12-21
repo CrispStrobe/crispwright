@@ -75,12 +75,12 @@ export const pascalRouteRefusal = (document, target, platform, c89Available = fa
     const selectedPlatform = platform || route?.platform;
     if (selection.provider === ACK_PASCAL_C89_PROVIDER) {
         const targets = Array.isArray(c89Available) ? c89Available : c89Available ? ['em44'] : [];
-        if (!targets.length || (!target && ['em44', 'em22'].includes(selectedPlatform) &&
+        if (!targets.length || (!target && ['em44', 'em22', 'cpm'].includes(selectedPlatform) &&
             !targets.includes(selectedPlatform))) {
             return 'The C89 provider requires the installed ACK Pascal C provider v1 for this route.';
         }
-        if (target || !['em44', 'em22'].includes(selectedPlatform)) {
-            return 'The C89 provider requires a Stage ACK EM44 or EM22 profile.';
+        if (target || (!platform && route?.device) || !['em44', 'em22', 'cpm'].includes(selectedPlatform)) {
+            return 'The C89 provider requires a Stage ACK EM44, EM22 or CP/M profile.';
         }
     }
     if (selection.provider === 'standalone-pascal' && (target || selectedPlatform !== 'em44')) {
