@@ -183,10 +183,10 @@ const LAZY = [
     {what: 'the Robot Lab catalogue\'s core parts', marker: 'Kugelrad-Halter', chunk: 'bw-sim-lab',
         notInChunks: ['bw-spike-simulator', 'bw-sim-parts'],
         why: 'sim-lab.js imports parts.json?core (parts-subset-loader.js); the derived chunk must not repeat it'},
+    {what: 'the core guided lesson catalog', marker: 'instrument-voltage-divider', chunk: 'guided-lessons',
+        sharedLazy: true, why: 'the lesson catalog is imported by the lazy GuidedLessons panel'},
     {what: 'lesson waves', marker: '"journeyId":"lesson-waves', altMarkers: ['journeyId:"lesson-waves'], chunk: 'guided-lessons',
         why: 'React.lazy(GuidedLessons) in src/components/gui/gui.jsx',
-        // The core lessons.json IS eager (gui.jsx needs it for journey routing), so the
-        // marker must be one only the waves carry. Checked below against the chunk.
         optional: true}
 ];
 /**
@@ -263,7 +263,7 @@ const EAGER_GZ_BUDGET_KIB = 1300;
 const looksMinified = !eagerSources.some(({src}) => /^\/\*\*\*\/ "\.\/(?:src|node_modules)\//m.test(src));
 if (looksMinified) {
     check(`eager scripts stay under ${EAGER_GZ_BUDGET_KIB} KiB gzipped`, gzTotal / 1024 <= EAGER_GZ_BUDGET_KIB,
-        `${kib(gzTotal)} gz`);
+        `${gzTotal.toLocaleString('en-US')} of ${(EAGER_GZ_BUDGET_KIB * 1024).toLocaleString('en-US')} bytes gzipped`);
 } else {
     console.log(`skip eager gzip ratchet — development build (module headers present); ${kib(gzTotal)} gz here says nothing about production`);
 }

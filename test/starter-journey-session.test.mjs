@@ -32,7 +32,6 @@ function guiFixture ({receive = true, cad = async () => true, cadAvailable = tru
         requestExampleHandoff,
         localStorage: {getItem: key => storage.get(key), setItem: (key, value) => storage.set(key, value)},
         window: host, CustomEvent, STARTER_COMPLETE_KEY: 'complete',
-        lessonCatalog: {lessons: [{id: 'walkthrough', journeyId: 'circuit'}]},
         recordStarterEvent: (kind, id) => events.push([kind, id]),
         setStarterOpen: set('open'), setStarterBusy: set('busy'), setStarterError: set('error'),
         setActiveLessonId: set('lesson'), setLessonInitialEvent: set('initial'), setLessonsOpen: set('lessonsOpen'),
@@ -59,6 +58,13 @@ function guiFixture ({receive = true, cad = async () => true, cadAvailable = tru
         event (type, detail) { host.dispatchEvent(new CustomEvent(type, {detail})); }};
 }
 
+test('starter cards link to the lazily loaded core lesson catalog', () => {
+    const {lessons} = JSON.parse(read('lessons.json'));
+    assert.doesNotMatch(gui, /from\s+[\x27"]\.\/lessons\.json[\x27"]/);
+    assert.deepEqual(Object.fromEntries(journeys.filter(card => card.lessonId).map(card => [card.id, card.lessonId])),
+        Object.fromEntries(lessons.filter(lesson => lesson.journeyId).map(lesson => [lesson.journeyId, lesson.id])));
+});
+
 test('foreign project results leave Getting Started and first-run storage alone', () => {
     const f = guiFixture();
     f.event('bw-starter-result', {journeyId: 'code-example:cp1', ok: true});
@@ -81,7 +87,7 @@ test('lesson results are still forwarded without releasing a busy starter reques
     f.calls[0].onResult({ok: true});
     await pending;
     assert.equal(f.state.open, false);
-    assert.equal(f.state.lesson, 'walkthrough');
+    assert.equal(f.state.lesson, circuit.lessonId);
 });
 
 test('a duplicate click or Settings reopen cannot start another project while one is loading', async () => {

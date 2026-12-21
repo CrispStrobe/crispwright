@@ -227,6 +227,7 @@ import {SONG_MIME} from './song-jres.js';
 import {tilemapSource} from './tilemap-values.js';
 import {ValueTypeGraph} from './value-type-graph.js';
 import {legacyDirectMenuValue} from '../arcadeDialect.js';
+import {menuArgOf, menuShadowOpcode} from '../extension-menu-args.js';
 
 // Fixed native fields take precedence; only genuine old literal menu shadows
 // can supply a missing type. Never evaluate a type reporter.
@@ -1374,6 +1375,22 @@ class ArcadeEmitter {
         if(isArrayMenuSelector(b,name))return arrayMenuLiteral(this.target,b,name);
         const slot = b.inputs?.[name]?.[1];
         return Array.isArray(slot) && [10, 11].includes(slot[0]) ? String(slot[1]) : null;
+    }
+
+    fixedMenuInput (block, name) {
+        const input = block.inputs?.[name];
+        if (!Array.isArray(input) || input.length !== 2 || input[0] !== 1) return null;
+        const value = input[1];
+        // Older projects used inline text and numeric literals for these menus.
+        if (Array.isArray(value)) {
+            return [4, 5, 6, 7, 8, 10].includes(value[0]) ? value[1] : null;
+        }
+        const spec = menuArgOf(block.opcode, name);
+        const shadow = typeof value === 'string' ? this.block(value) : null;
+        if (!spec || shadow?.opcode !== menuShadowOpcode(block.opcode, spec.menu) ||
+            shadow.shadow !== true || shadow.next != null || Object.keys(shadow.inputs || {}).length) return null;
+        if (this.block(shadow.parent) !== block) return null;
+        return shadow.fields?.[spec.menu]?.[0] ?? null;
     }
 
     scrollerLayerSuffix(b) {
@@ -3483,15 +3500,19 @@ class ArcadeEmitter {
             if(kind==='multiplayerConnection'){this.requiresMultiplayerPackage=true;api='mp.onControllerEvent';const event=this.literalNumber(b,'EVENT');args.push(event===1?'ControllerEvent.Connected':event===2?'ControllerEvent.Disconnected':this.arrayValue(b,'EVENT'));}
             if(kind==='multiplayerButton'){this.requiresMultiplayerPackage=true;api='mp.onButtonEvent';args.push(this.arrayValue(b,'BUTTON'),this.arrayValue(b,'EVENT'));}
             if(kind==='button'){
-                const button=this.literalInput(b,'BUTTON');
+                const button=this.fixedMenuInput(b,'BUTTON');
                 if(!['A','B','up','down','left','right'].includes(button)){push(`// ${this.note('Arcade button registration requires a fixed supported button')}`);return;}
+                const eventValue = this.fixedMenuInput(b, 'EVENT');
+                const event = {2049:'Pressed',2048:'Released',2054:'Repeated'}[Number(eventValue)];
                 if(b.opcode==='arcade_registerPlayerButtonHandler'){
                     const player=this.literalNumber(b,'PLAYER'),enumButton={A:'A',B:'B',up:'Up',down:'Down',left:'Left',right:'Right'}[button];
                     if(!Number.isInteger(player)||player<1||player>4){push(`// ${this.note('Arcade player button registration requires fixed player 1 through 4')}`);return;}
-                    const event={2049:'Pressed',2048:'Released',2054:'Repeated'}[this.literalNumber(b,'EVENT')];
                     if(!event){push(`// ${this.note('Arcade player button registration requires a fixed supported event')}`);return;}
                     api=`controller.player${player}.onButtonEvent`;args.push(`ControllerButton.${enumButton}`,`ControllerButtonEvent.${event}`);
-                }else{api=`controller.${button}.onEvent`;args.push(this.arrayValue(b,'EVENT'));}
+                } else {
+                    api = `controller.${button}.onEvent`;
+                    args.push(event ? `ControllerButtonEvent.${event}` : this.arrayValue(b, 'EVENT'));
+                }
             }
             if(kind==='controlEvent'){api='control.onEvent';args.push(this.arrayValue(b,'SOURCE'),this.arrayValue(b,'VALUE'),body,this.arrayValue(b,'FLAGS'));}
             else args.push(body);

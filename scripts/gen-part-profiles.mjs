@@ -315,7 +315,7 @@ export function buildPartProfiles () {
     w(`${H} (schema v${SCHEMA_VERSION}). Do not edit by hand. -->`);
     w('# Part profiles');
     w('');
-    w(`Every peripheral part bw-board knows, and whether a learner can program it from the Code tab. `
+    w(`Every part registered in bw-board and the verbs the Pseudocode-to-C emitter provides. `
         + `Of **${total}** rendered verb×family cells, **${impl}** are implemented and **${gaps}** are gaps — `
         + `**${i8086Gaps}** of them the i8086 column, where only \`pin\` and \`shiftOut\` (through the 8255) have a branch. `
         + `Those gaps are the P-lane's next lanes. This file is generated from `
@@ -335,7 +335,9 @@ export function buildPartProfiles () {
         w(`| ${v} | ${COLS.map((c) => cell(VERB_FAMILIES[v], c)).join(' | ')} |`);
     }
     w('');
-    w('## Programmable parts');
+    w('For language bindings and wired simulator examples, see the [CrispLib Circuit qualification](../CRISPLIB-CIRCUIT-QUALIFICATION.md).');
+    w('');
+    w('## Parts with Pseudocode-to-C verbs');
     w('');
     w('| id | bus | verbs |');
     w('|---|---|---|');
@@ -343,7 +345,7 @@ export function buildPartProfiles () {
         w(`| ${p.id} | ${p.bus} | ${p.verbs.join(', ')} |`);
     }
     w('');
-    w('## Not programmable from the Code tab');
+    w('## Parts without Pseudocode-to-C verbs');
     w('');
     w('By category (the closed `REASON` vocabulary). These carry no verbs.');
     w('');

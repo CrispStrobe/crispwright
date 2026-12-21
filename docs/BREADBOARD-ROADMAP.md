@@ -469,3 +469,11 @@ software compatibility is an additional milestone.
 - Before promotion, require the [board CI run for the combined revision](https://github.com/CrispStrobe/cw-board/actions/runs/50730640544)
   and the integrated release gates in the
   [Circuit release PR](https://github.com/CrispStrobe/crispwright/pull/2924).
+- The [part profiles](generated/PART-PROFILES.md) account for every kind registered
+  by the pinned board engine. The profile table covers the Pseudocode-to-C
+  emitter. Use the [CrispLib qualification](CRISPLIB-CIRCUIT-QUALIFICATION.md)
+  to choose a language, device, and verified wired example.
+- Rerun the release startup-weight check against the production GUI after
+  moving the lesson catalog into the lazy Guided Lessons panel. Done when the
+  emitted first-load scripts stay within the existing 1,300 KiB compressed
+  budget and the Circuit starter still opens its walkthrough.

@@ -208,6 +208,7 @@ export const PROGRAMMABLE = Object.freeze([
     {id: 'force_sensor', bus: 'analog', verbs: ['adc', 'sensor']},
     {id: 'flex_sensor', bus: 'analog', verbs: ['adc', 'sensor']},
     {id: 'soil_moisture', bus: 'analog', verbs: ['adc', 'sensor']},
+    {id: 'water_level_probe', bus: 'analog', verbs: ['adc']},
     {id: 'gas_sensor', bus: 'analog', verbs: ['adc', 'sensor']},
     {id: 'ambient_light', bus: 'analog', verbs: ['adc', 'sensor']},
     {id: 'hall_analog', bus: 'analog', verbs: ['adc', 'sensor']},
@@ -238,12 +239,19 @@ export const REFUSED = Object.freeze({
         'calliopemini', 'circuit_playground_express', 'pybadge',
         // The micro:bit, bare and in a breakout (bw-board, task A1): the same
         // board-model registration the Calliope got, driven the same way.
-        'microbit', 'microbit_breakout'
+        'microbit', 'microbit_breakout',
+        // STM32 and ESP32 aliases share the same simulated MCU or board.
+        'blue_pill', 'bluepill', 'stm32f103', 'esp32', 'esp32_devkit', 'esp32_devkitc',
+        'esp32c3', 'esp32c3_devkit', 'esp32c3_devkitc',
+        // Bare processors and their assembled training boards boot guest code.
+        'cdp1802', 'cdp1802-elf', 'i8085', 'i8085-bus-trainer', 'i8085-trainer',
+        'm6809', 'm6809-trainer'
     ],
     'dip-surface': [
         'i8251', 'i8253', 'i8254', 'i8255', 'i8259', 'i8284', 'm6532', 'mc6850',
         'ns16c550', 'w65c22', 'w65c51', 'ay8912', 'tms9918', 'mc6845', 'simplevga_card',
-        'ps2', 'ps2mouse', 'um245r', 'um66t', 'kd9561', 'isd1820'
+        'ps2', 'ps2mouse', 'um245r', 'um66t', 'kd9561', 'isd1820',
+        'adc0809', 'dac0832', 'mc6821', 'ne2000', 'z80_ctc'
     ],
     passive: [
         'battery', 'battery_9v', 'battery_aa', 'battery_coin', 'solar_cell',
@@ -321,7 +329,10 @@ export const REFUSED = Object.freeze({
         // modeled, no Code-tab verbs yet.
         'mcp23017', 'sht30', 'sht31', 'sht35', 'sht3x',
         // ST7735R is a modeled SPI display; the Code TFT emitter targets ILI9341.
-        'st7735r'
+        'st7735r', 'pcd8544',
+        'adxl345', 'ds1307', 'ds1621', 'mcp23s17', 'mfrc522', 'qmi8658c', 'w5500',
+        // CompactFlash has an ATA register interface on the guest's data bus.
+        'compactflash8'
     ]
 });
 
