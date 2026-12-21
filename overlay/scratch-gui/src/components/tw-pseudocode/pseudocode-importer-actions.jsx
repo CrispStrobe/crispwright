@@ -4744,7 +4744,7 @@ ${pseudo}`;
                 this.setState({output: decoder.decode(stdout) + decoder.decode(stderr) || this.L.codeNoOutput});
                 if (exitCode !== 0) throw new Error(`${route.label} exited with status ${exitCode}.`);
             } else if (format === 'elf' || ['mcs51', 'pdpv7'].includes(route.platform) || isAckEm(route.platform)) {
-                const fullEm = pascalProvider === ACK_PASCAL_C89_PROVIDER ||
+                const fullEm = keepConsole ||
                     (route.platform === 'em44' && Boolean(pascalProvider)) ||
                     (crispBasicEmTargets.includes(route.platform) && compiledBasicTarget(source) === route.platform);
                 await this.runAckConsole(fullEm ? {...route, fullEm} : route, image, build.signal, current);
