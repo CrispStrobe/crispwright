@@ -3616,15 +3616,17 @@ static void color(SDL_Renderer *renderer, unsigned index) {
 
 static void draw_image(SDL_Renderer *renderer, int width, int height, const unsigned char *pixels,
         int64_t left, int64_t top, bool transparent) {
-    for (int row = 0; row < height; row++) {
-        const int64_t y = top + row;
-        if (y < 0 || y >= HEIGHT) continue;
-        for (int column = 0; column < width; column++) {
+    if (left <= -width || top <= -height || left >= WIDTH || top >= HEIGHT) return;
+    const int first_row = top < 0 ? (int)-top : 0;
+    const int first_column = left < 0 ? (int)-left : 0;
+    const int end_row = height < HEIGHT - top ? height : (int)(HEIGHT - top);
+    const int end_column = width < WIDTH - left ? width : (int)(WIDTH - left);
+    for (int row = first_row; row < end_row; row++) {
+        for (int column = first_column; column < end_column; column++) {
             const unsigned ink = pixels[row * width + column];
-            const int64_t x = left + column;
-            if ((ink || !transparent) && x >= 0 && x < WIDTH) {
+            if (ink || !transparent) {
                 color(renderer, ink);
-                if (SDL_RenderDrawPoint(renderer, (int)x, (int)y) < 0) fail("Draw Arcade image");
+                if (SDL_RenderDrawPoint(renderer, (int)(left + column), (int)(top + row)) < 0) fail("Draw Arcade image");
             }
         }
     }
