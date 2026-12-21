@@ -6845,6 +6845,11 @@ bool game_fiber_wait_for_dialog(struct arcade_fiber *fiber, unsigned step) {
     if (!dialog.active) return false;
     fiber->step = step;
     dialog.fiber = fiber;
+    // The condition worker starts at the input edge, even when dispatch
+    // opens the dialog on the following render slot. Preserve inherited polls.
+    if (fiber->controller && input_arrival_millis != UINT64_MAX && dialog.poll_origin == clock_millis) {
+        dialog.poll_origin = input_arrival_millis;
+    }
     suspend_tile_handler(fiber, true);
     dialog.tile_chain = fiber->tile_chain;
     return true;
@@ -7146,23 +7151,25 @@ static void resume_dialog_waiters(uint64_t millis) {
     }
 }
 
-static uint64_t next_startup_dialog_poll(void) {
+static uint64_t next_uncovered_dialog_poll(void) {
     if (hud.game_over || dialog.active || tile_chain->suspended || frame_callbacks_pending ||
             root_frame_in_progress() || dialog_waiter_count != 1) return 0;
     const struct arcade_dialog_waiter *waiter = &dialog_waiters[0];
     // Startup code can suspend either in a generated fiber or in a direct continuation.
     const bool startup = waiter->fiber ? waiter->fiber == &startup_script : waiter->resume != NULL;
-    if (waiter->tile_chain || !startup) return 0;
+    const bool controller = waiter->fiber && waiter->fiber->controller;
+    if (waiter->tile_chain || (!startup && !controller)) return 0;
     return waiter->due;
 }
 
-static bool resume_startup_dialog_between_frames(SDL_Renderer *renderer) {
-    const uint64_t due = next_startup_dialog_poll(), sample_at = clock_millis;
+static bool resume_dialog_between_frames(SDL_Renderer *renderer) {
+    const uint64_t due = next_uncovered_dialog_poll(), sample_at = clock_millis;
     if (!due || due > sample_at) return false;
 
     // The condition worker can run between scene frames. Its continuation
-    // may create a new dialog with a first draw at the poll time. The root
-    // scene has already rendered and must only move on its next frame.
+    // may create a new dialog or update the uncovered scene from a controller
+    // callback. Repaint without advancing the root scene simulation.
+    const bool controller = dialog_waiters[0].fiber && dialog_waiters[0].fiber->controller;
     clock_millis = due;
     resume_dialog_waiter(0);
     if (dialog.active) {
@@ -7171,9 +7178,11 @@ static bool resume_startup_dialog_between_frames(SDL_Renderer *renderer) {
         draw_dialog_frame(renderer, dialog.page, delta);
     } else if (show_finish) {
         draw_ending(renderer);
+    } else if (controller) {
+        draw(renderer, 0);
     }
     clock_millis = sample_at;
-    return dialog.active || show_finish;
+    return dialog.active || show_finish || controller;
 }
 
 static void update(SDL_Renderer *renderer, uint64_t millis) {
@@ -8092,7 +8101,7 @@ static bool probe_step(SDL_Renderer *renderer, uint64_t millis, bool poll_only) 
     if (poll_only) {
         // A timeout can change live sprite state before the next scene draw.
         if (fiber_order) tick_fibers(millis, false, true);
-        redrawn = resume_startup_dialog_between_frames(renderer);
+        redrawn = resume_dialog_between_frames(renderer);
     } else {
         if (!dispatch(0)) fail("Probe window closed");
         update(renderer, millis);
@@ -8238,12 +8247,12 @@ static bool play_frame(SDL_Renderer *renderer, uint64_t start) {
     collect_callback_contexts();
     collect_lists();
     collect_images();
-    const uint64_t poll = next_startup_dialog_poll();
+    const uint64_t poll = next_uncovered_dialog_poll();
     if (poll && start + poll < frame_start + FRAME_PERIOD_MS) {
         const uint64_t now = SDL_GetTicks64();
         if (start + poll > now) SDL_Delay((Uint32)(start + poll - now));
         clock_millis = SDL_GetTicks64() - start;
-        if (resume_startup_dialog_between_frames(renderer)) {
+        if (resume_dialog_between_frames(renderer)) {
             if (!hud.game_over) remember_frame(renderer);
             present_arcade_frame(renderer);
         }

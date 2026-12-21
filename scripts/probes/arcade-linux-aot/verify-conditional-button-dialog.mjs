@@ -24,13 +24,9 @@ controller.B.onEvent(ControllerButtonEvent.Pressed, () => {
 })
 `;
 
-// Pinned MakeCode resumes at the dismissal poll, ten milliseconds before
-// the native controller fiber resumes at the next draw.
-const dismissalPoll = 12;
-const samples = Array.from({length: 21}, (_, index) => index).filter(index => index !== dismissalPoll);
 const frames = await replay('conditional-button-dialog-and-resume', source, 21, {
     3: '+b', 4: '-b', 11: '+a', 12: '-a', 17: '+b', 18: '-b'
-}, samples);
+});
 assert.ok(frames.frames.some(frame => frame.dialog === 'splash'));
 assert.equal(new Set([0, 3, 14, 17].map(index => frames.frames.find(({frame}) => frame === index).sha256)).size, 4);
-await writeFile(join(output, 'receipt.json'), JSON.stringify({...frames, excludedSample: dismissalPoll}, null, 2) + '\n');
+await writeFile(join(output, 'receipt.json'), JSON.stringify(frames, null, 2) + '\n');
