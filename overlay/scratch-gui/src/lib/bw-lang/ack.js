@@ -73,6 +73,7 @@ export const ACK_PLATFORMS = Object.freeze({
 // naming a target, so unlike the target labels above it is prose and carries
 // its German; ackProfileLabel picks it.
 const FORTRAN_DOS386_LABEL = Object.freeze({en: 'FreeDOS 386 (integer and text)', de: 'FreeDOS 386 (Ganzzahlen und Text)'});
+const CPM_CONSOLE_LABEL = Object.freeze({en: 'CP/M (8080) text console', de: 'CP/M (8080) Textkonsole'});
 
 const metaFor = lang => lang === 'c' ? {language: 'c', label: 'C', suffix: 'c'} : ACK_SOURCE_LANGUAGES[lang];
 /** The file name the packaged compiler records for a one-file program (FIL of its line stops). */
@@ -126,7 +127,7 @@ const ackRoutesFor = (lang, device = null) => {
     if (!device && lang === 'pascal' && packagedLanguageAvailable('cpm', meta)) {
         const cpm = ACK_PLATFORMS.cpm;
         routes.push({lang, language: meta.language, platform: 'cpm', device: null,
-            label: 'CP/M (8080) text console', format: cpm.format, cpmConsole: true, maxBytes: 0xe400 - 0x0100});
+            label: CPM_CONSOLE_LABEL.en, labelDe: CPM_CONSOLE_LABEL.de, format: cpm.format, cpmConsole: true, maxBytes: 0xe400 - 0x0100});
     }
     if (!device && meta.model === 'em22') {
         if (packagedLanguageAvailable('cpm', meta)) {
