@@ -520,7 +520,7 @@ export function lowerScalarClasses (ts, input, refuse) {
                 const value = unparen(child.expression);
                 if (ts.isPropertyAccessExpression(value) && !value.questionDotToken) {
                     const owner = classValue(value.expression);
-                    const getter = type === 'string' ? lookup(owner, 'getters', value.name.text) : null;
+                    const getter = type === 'Image' ? null : lookup(owner, 'getters', value.name.text);
                     const field = lookup(getter?.owner ?? owner, 'fields', getter?.member.field ?? value.name.text);
                     return fieldType(instanceType(field?.member)) === type;
                 }
@@ -870,7 +870,8 @@ export function lowerScalarClasses (ts, input, refuse) {
             parts.push(emit(pub + 'function ' + name('method_' + key) + '(' + slot + ': number' +
                 (method.parameters.length ? ', ' : '')), parameters(method.parameters), emit(')' +
                 (method.type ? ': ' + fieldStorageType(method.type) :
-                    returnClass(method) ? ': number' : inferredFieldResult(method, 'string') ? ': string' :
+                    returnClass(method) || inferredFieldResult(method, 'number') ? ': number' :
+                        inferredFieldResult(method, 'string') ? ': string' :
                         inferredFieldResult(method, 'Image') ? ': Image' :
                             inferredClassArrayResult(method) ? ': number[]' : '') +
                 ' {'), block(method.body), emit('}\n'));
