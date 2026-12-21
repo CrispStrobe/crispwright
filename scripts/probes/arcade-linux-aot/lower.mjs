@@ -1839,8 +1839,10 @@ game_continue_after_tile_move(${resume});`));
             call(form, 0);
             return '(void)' + listPickRandom(list, true) + ';';
         }
-        if (['insertAt', 'unshift'].includes(method.name.text) && [NUMBER_LIST, REAL_LIST, TEXT_LIST].includes(list.type)) {
-            const insertion = method.name.text === 'insertAt';
+        const insertion = method.name.text === 'insertAt';
+        const prepend = method.name.text === 'unshift';
+        const supportsIndexedInsertion = [NUMBER_LIST, REAL_LIST, TEXT_LIST].includes(list.type);
+        if (((insertion || prepend) && supportsIndexedInsertion) || (prepend && list.type === SPRITE_LIST)) {
             const args = call(form, insertion ? 2 : 1);
             const [index, item] = insertion ? args : [null, args[0]];
             const element = LIST_ELEMENTS.get(list.type);
