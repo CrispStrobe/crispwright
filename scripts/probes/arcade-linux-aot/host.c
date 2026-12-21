@@ -149,7 +149,7 @@ static struct arcade_sprite {
     struct arcade_text_value *data_text;
     bool has_lifespan, has_action;
     unsigned flags, obstacles, dialog_depth;
-    bool alive, detached, clipping, destroying, destroyed;
+    bool alive, detached, clipping, destroying, destroyed, draw_only;
     // A scene can animate a sprite belonging to a covered scene.
     struct image_animation animations[MAX_DIALOG_DEPTH + 1];
     struct movement_animation movements[MAX_DIALOG_DEPTH + 1];
@@ -313,6 +313,7 @@ struct color_fade {
     bool worker, active;
 };
 static struct color_fade color_fades[MAX_DIALOG_DEPTH + 1];
+static uint64_t color_scene_origins[MAX_DIALOG_DEPTH + 1];
 static bool custom_display_palette;
 static unsigned tone_count, last_samples, last_crossings, last_peak;
 static int last_hz;
@@ -1123,6 +1124,16 @@ struct arcade_sprite_ref game_spawn_sprite(int width, int height, const unsigned
     return ref;
 }
 
+struct arcade_sprite_ref game_spawn_sdk_sprite(int width, int height, const unsigned char *pixels,
+        const char *source, int line) {
+    const struct arcade_sprite_ref ref = reserve_sprite_slot(source, line);
+    // SDK Sprite construction adds a drawable to the scene. The sprites.create
+    // helper separately registers it with physics and dispatches creation events.
+    create_sprite(ref.slot, width, height, pixels, -1, false);
+    sprites[ref.slot].draw_only = true;
+    return ref;
+}
+
 int32_t game_sprite_kind(unsigned slot) {
     return sprites[slot].kind;
 }
@@ -1779,7 +1790,7 @@ static void insert_overlap_key(int key, unsigned slot) {
 }
 
 static void insert_overlap_sprite(unsigned slot, int64_t x, int64_t y) {
-    if (!watches_overlap(sprites[slot].kind) || !accepts_contact(&sprites[slot])) return;
+    if (sprites[slot].draw_only || !watches_overlap(sprites[slot].kind) || !accepts_contact(&sprites[slot])) return;
     const struct arcade_sprite *sprite = &sprites[slot];
     const int64_t left = x - sprite_half_width(sprite);
     const int64_t top = y - sprite_half_height(sprite);
@@ -2992,11 +3003,12 @@ static void begin_physics(uint64_t delta) {
     physics.count = physics.index = physics.stationary = 0;
     physics.processed = (struct sprite_slots){0};
     physics.phase = MOTION_MOVE;
-    physics.frame_sprite_count = draw_count;
+    physics.frame_sprite_count = 0;
     for (unsigned index = 0; index < draw_count; index++) {
         const unsigned slot = creation_order[index];
-        physics.frame_sprites[index] = game_capture_sprite(slot);
         struct arcade_sprite *sprite = &sprites[slot];
+        if (sprite->draw_only) continue;
+        physics.frame_sprites[physics.frame_sprite_count++] = game_capture_sprite(slot);
         if (sprite->vx_fp || sprite->vy_fp) sprite->obstacles = 0;
         if (!sprite->vx_fp && !sprite->vy_fp && !sprite->ax_fp && !sprite->ay_fp && !has_screen_edges(sprite) &&
             !watches_overlap(sprite->kind) && !(tilemap && watches_tile_overlap(sprite->kind))) continue;
@@ -4841,9 +4853,12 @@ static uint64_t dialog_frame_time(uint64_t millis, int phase) {
     return millis - smaller64(millis, (unsigned)-phase);
 }
 
+static void rebase_color_waiters(uint64_t old_origin, uint64_t new_origin);
+
 static void open_dialog(const char16_t *text, const char16_t *subtitle, enum arcade_dialog_layout layout,
     bool splash, void (*resume)(void)) {
     if (hud.game_over) return;
+    const uint64_t parent_origin = color_scene_origins[current_dialog_depth()];
     if (dialog.active) {
         if (dialog_parent_count == MAX_DIALOG_DEPTH - 1) {
             SDL_SetError("Arcade reached its limit of nested dialogs");
@@ -4866,6 +4881,8 @@ static void open_dialog(const char16_t *text, const char16_t *subtitle, enum arc
         .poll_origin = dialog_poll_origin(),
         .splash_updated_at = clock_millis, .splash_hold_ms = 2000, .frame_at = clock_millis
     };
+    color_scene_origins[current_dialog_depth()] = clock_millis;
+    rebase_color_waiters(parent_origin, clock_millis);
     struct arcade_dialog_buffer title = {dialog.text, 0, splash ? MAX_DIALOG_TITLE + 1 : MAX_DIALOG_TEXT + 1};
     game_dialog_append_text(&title, text, __FILE__, __LINE__);
     if (subtitle) {
@@ -6228,6 +6245,7 @@ struct arcade_fiber {
     unsigned step;
     struct arcade_button_queue queue;
     bool repeat, after_frame, controller, continue_under_dialog, timer, timed_pause;
+    bool color_wait, parallel;
 };
 static struct arcade_fiber fibers[MAX_FIBERS], frame_script, startup_script;
 static void mark_callback_images(void);
@@ -6318,6 +6336,18 @@ static void schedule_fiber(struct arcade_fiber *fiber, uint64_t due, bool after_
     fiber->due = due;
     fiber->after_frame = after_frame;
     fiber->order = ++fiber_order;
+}
+
+// Fade.isActive uses the current scene's runtime even when the waiter
+// observed a Fade created in a scene that is no longer visible.
+static void rebase_color_waiters(uint64_t old_origin, uint64_t new_origin) {
+    for (unsigned index = 0; index < MAX_FIBERS + 2; ++index) {
+        struct arcade_fiber *fiber = index < MAX_FIBERS ? &fibers[index] :
+            index == MAX_FIBERS ? &startup_script : &frame_script;
+        if (!fiber->order || !fiber->color_wait) continue;
+        fiber->due += new_origin;
+        fiber->due -= smaller64(fiber->due, old_origin);
+    }
 }
 
 static void resume_tile_handler(struct arcade_fiber *fiber);
@@ -6608,7 +6638,7 @@ static void start_fiber(void (*run)(struct arcade_fiber *), size_t local_size, b
     }
     struct arcade_fiber *fiber = reserve_fiber();
     *fiber = (struct arcade_fiber){.run = run, .local_size = local_size, .repeat = repeat, .controller = immediate,
-        .callback_locals = capture};
+        .callback_locals = capture, .parallel = !repeat && !immediate};
     if (local_size && !(fiber->locals = calloc(1, local_size))) {
         fputs("Unable to allocate Arcade fiber locals.\n", stderr);
         exit(EXIT_FAILURE);
@@ -6672,7 +6702,15 @@ void game_schedule_timeout(void (*run)(struct arcade_fiber *), size_t local_size
     schedule_fiber(fiber, clock_millis + (uint32_t)ceil(delay), false);
 }
 
-void game_schedule_timer(void (*run)(struct arcade_fiber *), size_t size, int32_t delay,
+void game_schedule_captured_background(void (*run)(struct arcade_fiber *), size_t size,
+        void *captures, size_t capture_size, const struct arcade_callback_roots *roots) {
+    if (hud.game_over) return;
+    struct arcade_fiber *fiber = new_timer(run, size);
+    fiber->callback_locals = game_promote_callback_locals(captures, capture_size, roots);
+    schedule_fiber(fiber, clock_millis, true);
+}
+
+static void schedule_timer(void (*run)(struct arcade_fiber *), size_t size, int32_t delay,
         struct arcade_fiber **pending) {
     if (hud.game_over) return;
     if (pending && *pending) release_fiber(*pending);
@@ -6683,10 +6721,43 @@ void game_schedule_timer(void (*run)(struct arcade_fiber *), size_t size, int32_
     schedule_fiber(fiber, clock_millis + (uint32_t)delay, delay == 0);
 }
 
-void game_throttle_timer(void (*run)(struct arcade_fiber *), size_t size, int32_t delay, uint64_t *until) {
-    if (hud.game_over || clock_millis < *until) return;
-    run_independent_fiber(new_timer(run, size));
-    if (delay >= 0) *until = clock_millis + (delay > 0 ? (uint32_t)delay : 1);
+struct arcade_timer_key {
+    struct arcade_timer_key *next;
+    struct arcade_text_value text;
+    struct arcade_fiber *pending;
+    uint64_t until;
+};
+static struct arcade_timer_key *timer_keys;
+
+struct arcade_timer_key *game_timer_key(struct arcade_text_value text) {
+    for (struct arcade_timer_key *key = timer_keys; key; key = key->next) {
+        if (game_text_equal(key->text, text)) return key;
+    }
+    struct arcade_timer_key *key = malloc(sizeof(*key));
+    if (!key) {
+        SDL_OutOfMemory();
+        fail("Remember Arcade timer key");
+    }
+    *key = (struct arcade_timer_key){.next = timer_keys, .text = text};
+    timer_keys = key;
+    return key;
+}
+
+void game_schedule_timer(void (*run)(struct arcade_fiber *), size_t size, int32_t delay) {
+    schedule_timer(run, size, delay, NULL);
+}
+
+void game_schedule_debounce(void (*run)(struct arcade_fiber *), size_t size, int32_t delay,
+        struct arcade_timer_key *key) {
+    schedule_timer(run, size, delay, &key->pending);
+}
+
+bool game_throttle_ready(const struct arcade_timer_key *key) {
+    return !hud.game_over && clock_millis >= key->until;
+}
+
+void game_throttle_hold(struct arcade_timer_key *key, int32_t delay) {
+    if (delay >= 0) key->until = clock_millis + (delay > 0 ? (uint32_t)delay : 1);
 }
 
 void game_start_overlap_script(void (*run)(struct arcade_fiber *), size_t local_size, unsigned first, unsigned second) {
@@ -6847,7 +6918,7 @@ void game_color_wait_then(void (*resume)(void)) {
         return;
     }
     struct arcade_fiber *fiber = reserve_fiber();
-    *fiber = (struct arcade_fiber){.continuation = resume};
+    *fiber = (struct arcade_fiber){.continuation = resume, .color_wait = true};
     schedule_fiber(fiber, due, false);
 }
 
@@ -6858,6 +6929,7 @@ bool game_fiber_wait_for_color(struct arcade_fiber *fiber, unsigned step) {
     suspend_tile_handler(fiber, false);
     schedule_fiber(fiber, due, false);
     fiber->timed_pause = true;
+    fiber->color_wait = true;
     return true;
 }
 
@@ -6898,7 +6970,11 @@ static void tick_fibers(uint64_t millis, bool after_frame) {
         struct arcade_fiber *fixed_fibers[] = {&startup_script, &frame_script};
         for (unsigned index = 0; index < MAX_FIBERS + sizeof fixed_fibers / sizeof *fixed_fibers; index++) {
             struct arcade_fiber *fiber = index < MAX_FIBERS ? &fibers[index] : fixed_fibers[index - MAX_FIBERS];
-            if (dialog.active && !fiber->timer && (after_frame || (!fiber->tile_chain && !fiber->overlap[0].generation))) {
+            // One-shot parallel workers share the active scene after a timed pause.
+            // Frame, startup, and repeating callbacks keep their existing gates.
+            const bool parallel_resume = fiber->parallel && fiber->timed_pause && !after_frame;
+            if (dialog.active && !fiber->timer && !parallel_resume &&
+                    (after_frame || (!fiber->tile_chain && !fiber->overlap[0].generation))) {
                 continue;
             }
             // Sequencer promises queued by startup continuations can settle in the same scene frame.
@@ -6916,6 +6992,7 @@ static void tick_fibers(uint64_t millis, bool after_frame) {
             continue;
         }
         next->condition = NULL;
+        next->color_wait = false;
         if (next->tile_chain) resume_tile_handler(next);
         else if (next == &frame_script) run_resumed_fiber(next);
         else {
@@ -7305,7 +7382,20 @@ static void close_dialog(void) {
     if (dialog.text_prompt) {
         memcpy(dialog_waiters[dialog_waiter_count - 1].text_answer.data, dialog.prompt_text, sizeof(dialog.prompt_text));
     }
+    const unsigned depth = current_dialog_depth();
+    const uint64_t modal_origin = color_scene_origins[depth];
+    const uint64_t covered = clock_millis - dialog.opened_at;
     release_dialog_scene();
+    // EventContext restarts with a zero-delta frame after the pop. Keep
+    // the palette last written by the modal until the parent worker runs.
+    color_scene_origins[depth - 1] += covered + FRAME_PERIOD_MS;
+    rebase_color_waiters(modal_origin, color_scene_origins[depth - 1]);
+    struct color_fade *covered_fade = &color_fades[depth - 1];
+    if (covered_fade->worker) {
+        covered_fade->worker_start += covered + FRAME_PERIOD_MS;
+        covered_fade->started_at += covered + FRAME_PERIOD_MS;
+        covered_fade->last_step += covered;
+    }
     if (dialog_parent_count) {
         dialog = dialog_parents[--dialog_parent_count];
         dialog.splash_updated_at = clock_millis;
@@ -7993,7 +8083,7 @@ static void probe_frame(SDL_Renderer *renderer, const char *directory, unsigned 
     static bool shown_custom_palette;
     const bool redrawn = probe_step(renderer, millis, poll_only);
     if (redrawn) {
-        if (!hud.game_over && millis) step_color_fade(millis - 1);
+        if (!hud.game_over && millis) step_color_fade(dialog.active ? millis : millis - 1);
         shown_custom_palette = custom_display_palette;
         if (shown_custom_palette) memcpy(shown_colors, display_palette, sizeof(shown_colors));
     }
@@ -8115,7 +8205,7 @@ static bool play_frame(SDL_Renderer *renderer, uint64_t start) {
     clock_millis = frame_start - start;
     if (!dispatch((uint32_t)frame_start) || restart_requested) return false;
     update(renderer, clock_millis);
-    if (!hud.game_over && clock_millis) step_color_fade(clock_millis - 1);
+    if (!hud.game_over && clock_millis) step_color_fade(dialog.active ? clock_millis : clock_millis - 1);
     if (show_finish) draw_ending(renderer);
     else remember_frame(renderer);
     render_music(clock_millis);
@@ -8309,6 +8399,11 @@ int main(int argc, char **argv) {
     }
 
     for (unsigned index = 0; index < MAX_FIBERS; index++) release_fiber(&fibers[index]);
+    while (timer_keys) {
+        struct arcade_timer_key *key = timer_keys;
+        timer_keys = key->next;
+        free(key);
+    }
     while (callback_contexts) {
         struct arcade_callback_context *context = callback_contexts;
         callback_contexts = context->next;
