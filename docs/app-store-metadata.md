@@ -1954,3 +1954,27 @@ Dieses Update bringt direkte GUI-Zugänge für die neuen Maker- und Lernwerkzeug
 - Prüfe Offline-Betrieb und App-Store-Sandbox-Konformität auf macOS und iOS/iPadOS.
 
 Bitte nenne bei Problemen Plattform, Projekt und die genauen Schritte.
+
+## What to Test — 0.1.42 en-US
+
+This update adds HIL/GDB debugging workflows, official ESP32 bridge firmware presets with Web Serial flashing, schematic routing and importer upgrades, plus Arcade and Pascal CP/M updates:
+
+- **Lab Tools → HIL / GDB:** open the new **HIL / GDB** tab to generate ready-to-copy `crispwright sim load` / `serve` CLI commands (JSON-RPC 2.0, Intel HEX / ELF32 / raw binary), `target remote` GDB RSP commands, and UART PTY/TCP quick-connect strings across supported targets.
+- **Lab Tools → ESP32 Simulator:** browse the 8 official ESP32 bridge firmware presets (EV3, NXT, RCX/PF-IR, Mould King BLE-Adv, nRF24L01+), load a schema v1 `firmware-manifest.json` or local binary offline (App-Store-safe), and test the Web Serial SLIP flasher (`0x0` / `0x10000` offsets) where Web Serial is available.
+- **Circuit Lab & Schematic:** check the toolbar **More** menu for Energy, Calculators, and Design Report, inspect Stage 11b A* maze schematic routing on complex boards, import Yosys JSON and CircuitJS circuits, and verify fast MCP23017 I2C settling.
+- **Arcade & Pascal CP/M:** test Arcade Image results, stored players, Unicode sprite kinds, keypad timing, class results, and multiplayer reads; in Code, try the packaged EM22 and CP/M Pascal C89 console routes alongside the updated radio exporter.
+- Verify offline operation and App Store sandbox compliance across macOS and iOS/iPadOS.
+
+Please report the platform, project, and exact steps for any issue.
+
+## What to Test — 0.1.42 de-DE
+
+Dieses Update ergänzt HIL-/GDB-Debugging-Workflows, offizielle ESP32-Bridge-Firmware-Presets mit Web-Serial-Flashen, Schaltplan-Routing- und Importer-Verbesserungen sowie Updates für Arcade und Pascal CP/M:
+
+- **Lab Tools → HIL / GDB:** Öffne den neuen Reiter **HIL / GDB**, um kopierfertige `crispwright sim load`-/`serve`-CLI-Befehle (JSON-RPC 2.0, Intel HEX / ELF32 / Rohbinärdateien), GDB-RSP-Befehle (`target remote`) und UART-PTY-/TCP-Schnellverbindungen für unterstützte Zielarchitekturen zu erzeugen.
+- **Lab Tools → ESP32-Simulator:** Teste die 8 offiziellen ESP32-Bridge-Firmware-Presets (EV3, NXT, RCX/PF-IR, Mould King BLE-Adv, nRF24L01+), lade eine Schema-v1-`firmware-manifest.json` oder lokale Binärdateien App-Store-konform offline und prüfe den Web-Serial-SLIP-Flasher (Offsets `0x0` / `0x10000`) auf Plattformen mit Web-Serial-Unterstützung.
+- **Schaltungslabor & Schaltplan:** Prüfe das **Mehr**-Menü der Werkzeugleiste für Energie, Rechner und Entwurfsbericht, teste das Stage-11b-A*-Labyrinth-Routing im Schaltplan, importiere Yosys-JSON- und CircuitJS-Schaltungen und prüfe das schnelle I2C-Einschwingen beim MCP23017.
+- **Arcade & Pascal CP/M:** Teste Arcade-Bildergebnisse, gespeicherte Spieler, Unicode-Arten, Tastenfeld-Timing, Klassenergebnisse und Mehrspieler-Abfragen; probiere im Code-Reiter die gebündelten EM22- und CP/M-Pascal-C89-Konsolenrouten sowie den aktualisierten Funk-Export.
+- Prüfe Offline-Betrieb und App-Store-Sandbox-Konformität auf macOS und iOS/iPadOS.
+
+Bitte nenne bei Problemen Plattform, Projekt und die genauen Schritte.
