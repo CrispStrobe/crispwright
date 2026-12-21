@@ -11,20 +11,21 @@ const search = [
     '    for (let index = 0; index < names.length; index++) {',
     '        if (term == names[index]) return index',
     '    }',
-    '    return -1',
+    '    return names.length',
     '}'
 ].join('\n');
 
 const source = [
     'let index = 77',
     search,
+    'function listLength(list: number[]) { return list.length }',
     'const names = ["pear", "plum", "pear"]',
     'const marker = sprites.create(img`3`, SpriteKind.Player)',
     'marker.setPosition(6, 6)',
     'scene.setBackgroundColor(8)',
     'controller.A.onEvent(ControllerButtonEvent.Pressed, () => {',
     '    if (findName("pear", names) === 0 && findName("plum", names) === 1 &&',
-    '        findName("lime", names) === -1 && findName("pear", []) === -1 && index === 77) {',
+    '        findName("lime", names) === 3 && findName("pear", []) === 0 && listLength([7, 9]) === 2 && index === 77) {',
     '        marker.setPosition(22, 25)',
     '        scene.setBackgroundColor(3)',
     '    }',
@@ -39,7 +40,7 @@ assert.throws(() => lowerArcadeProbe(source.replace('findName("lime", names)', '
     /Expected an Arcade text value/);
 for (const unsupported of ['names.push(term)', 'names[0] = term', 'const alias = names']) {
     assert.throws(() => lowerArcadeProbe(source.replace('    for (let index', '    ' + unsupported + '\n    for (let index')),
-        /Use an explicit number, boolean or tiles.Location type/);
+        /Return compatible numbers, booleans, strings, images, tile locations, tilemap data or typed lists/);
 }
 assert.throws(() => lowerArcadeProbe(source.replace('names: any[]) {', 'names: any[]): number {')
     .replace('let index = 0', 'let index = index')),

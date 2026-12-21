@@ -1282,8 +1282,10 @@ test('Arcade acceleration and friction lower guarded fixed-point reads and write
     assert.match(result, /game_set_motion_rate\(0, false, false,/);
     assert.match(result, /game_set_motion_rate\(1, false, true, 25000\)/);
     assert.match(result, /game_sprite_motion_rate\(0, false, true\)/);
-    assert.throws(() => lowerArcadeProbe(source.replace('falling.ax = 73', 'falling.ax += 73'), 'acceleration-game.ts'),
-        /acceleration-game\.ts:\d+:\d+ Assign Arcade sprite acceleration or friction with =/);
+    const compound = lowerArcadeProbe(source.replace('falling.ax = 73', 'falling.ax += 73'), 'acceleration-game.ts');
+    assert.match(compound, /game_sprite_motion_rate\(motion_target\.slot, true, false\);/);
+    assert.throws(() => lowerArcadeProbe(source.replace('falling.ax = 73', 'falling.ax *= 73'), 'acceleration-game.ts'),
+        /acceleration-game\.ts:\d+:\d+ Use =, \+= or -= to change Arcade sprite acceleration or friction/);
     assert.match(lowerArcadeProbe(source.replace('falling.ax = 73', 'falling.ax = 0.1'), 'acceleration-game.ts'),
         /game_set_motion_rate\(0, true, false, 0\.1\)/);
 });

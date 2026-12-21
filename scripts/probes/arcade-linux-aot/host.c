@@ -2738,6 +2738,16 @@ struct arcade_sprite_ref game_mp_player_sprite(unsigned player) {
         (struct arcade_sprite_ref){0};
 }
 
+void game_require_root_player_scene(const char *source, int line) {
+    if (!current_dialog_depth()) return;
+    SDL_SetError("%s:%d: Capture the stored Arcade player in the root scene.", source, line);
+    fail("Store Arcade player");
+}
+
+struct arcade_sprite_ref game_mp_root_player_sprite(unsigned player) {
+    return player ? multiplayer_bindings[0][player - 1].sprite : (struct arcade_sprite_ref){0};
+}
+
 int32_t game_mp_player_property(unsigned player, bool index) {
     return player ? (int32_t)player - index : 0;
 }

@@ -28,4 +28,11 @@ const files = {'main.ts': source, 'pxt.json': JSON.stringify({
 })};
 const result = await replay(name, source, 13, {3: '+a', 5: '-a', 8: '+b', 10: '-b'}, null, files);
 assert.ok(new Set(result.frames.map(frame => frame.sha256)).size >= 3);
-await writeFile(join(output, 'receipt.json'), JSON.stringify(result, null, 2) + '\n');
+const destroyName = 'status-sprite-attachment-destroy';
+const destroySource = source
+    .replace('check(status.spriteAttachedTo(), true)', 'check(status.spriteAttachedTo(), true)\n    sprites.destroy(status.spriteAttachedTo())')
+    .replace('check(unattached.spriteAttachedTo(), false)', 'sprites.destroy(unattached.spriteAttachedTo())\n    check(unattached.spriteAttachedTo(), false)');
+const destruction = await replay(destroyName, destroySource, 13,
+    {3: '+a', 5: '-a', 8: '+b', 10: '-b'}, null, {...files, 'main.ts': destroySource});
+assert.notEqual(destruction.frames[4].sha256, result.frames[4].sha256);
+await writeFile(join(output, 'receipt.json'), JSON.stringify({...result, destruction}, null, 2) + '\n');
