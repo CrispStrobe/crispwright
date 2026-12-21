@@ -1213,12 +1213,28 @@ game_continue_after_tile_move(${resume});`));
         scope.set(declaration.name.text, {type: 'player', player: selectedPlayer(declaration.initializer, scope)});
     }
 
-    function multiplayerProperty (form, scope) {
+    function multiplayerLookup (node, scope) {
+        const selector = unwrapHandler(node);
+        if (projectDependencies?.multiplayer !== '*' || scope.has('mp') || !ts.isCallExpression(selector) ||
+                name(selector.expression) !== 'mp.getPlayerBySprite') return null;
+        const [argument] = call(selector, 1);
+        const actor = unwrapHandler(argument);
+        const message = 'Select a multiplayer player from a Sprite object.';
+        if (actor.kind === ts.SyntaxKind.NullKeyword) refuse(actor, message);
+        const ref = managedSpriteRef(actor, scope) ?? `game_capture_sprite(${namedSprite(actor, message, false, scope)})`;
+        return `game_mp_player_for_sprite(${ref}, __FILE__, __LINE__)`;
+    }
+
+    function multiplayerProperty (form, scope, allowLookup = false) {
         const [player, property] = call(form, 2);
+        const isIndex = name(property) === 'mp.PlayerProperty.Index';
+        if (!isIndex && name(property) !== 'mp.PlayerProperty.Number') {
+            refuse(property, 'Use the multiplayer player Index or Number property.');
+        }
+        const lookup = allowLookup ? multiplayerLookup(player, scope) : null;
+        if (lookup) return `game_mp_player_property(${lookup}, ${isIndex})`;
         const id = selectedPlayer(player, scope);
-        if (name(property) === 'mp.PlayerProperty.Index') return id - 1;
-        if (name(property) === 'mp.PlayerProperty.Number') return id;
-        refuse(property, 'Use the multiplayer player Index or Number property.');
+        return isIndex ? id - 1 : id;
     }
 
     function multiplayerButton (node) {
@@ -1236,7 +1252,7 @@ game_continue_after_tile_move(${resume});`));
 
     function playerSprite (form, scope) {
         const [player] = call(form, 1);
-        return `game_mp_player_sprite(${selectedPlayer(player, scope)})`;
+        return `game_mp_player_sprite(${multiplayerLookup(player, scope) ?? selectedPlayer(player, scope)})`;
     }
 
     const localSpriteRef = (node, scope) => {
@@ -2655,7 +2671,7 @@ game_continue_after_tile_move(${resume});`));
             const [functionName, field, type] = infoValue;
             return {type, code: functionName + '(ARCADE_INFO_' + field + ')'};
         }
-        if (api === 'mp.getPlayerProperty') return {type: 'number', code: String(multiplayerProperty(form, scope))};
+        if (api === 'mp.getPlayerProperty') return {type: 'number', code: String(multiplayerProperty(form, scope, true))};
         if (api === 'mp.isConnected') {
             const [player] = call(form, 1);
             return {type: 'boolean', code: `game_player_connected(${selectedPlayer(player, scope)})`};
@@ -3841,20 +3857,13 @@ game_continue_after_tile_move(${resume});`));
         if (api === 'mp.setPlayerSprite') {
             if (contact) refuse(form, 'Bind multiplayer sprites outside synchronous tile and wall callbacks.');
             const [player, sprite] = call(form, 2);
-            const selector = unwrapHandler(player);
-            const bySprite = projectDependencies?.multiplayer === '*' && !scope.has('mp') &&
-                ts.isCallExpression(selector) && name(selector.expression) === 'mp.getPlayerBySprite';
+            const lookup = multiplayerLookup(player, scope);
             const setup = [];
             let id;
-            if (bySprite) {
-                const [argument] = call(selector, 1);
-                const actor = unwrapHandler(argument);
-                if (actor.kind === ts.SyntaxKind.NullKeyword) refuse(actor, 'Select a multiplayer player from a Sprite object.');
-                const ref = managedSpriteRef(actor, scope) ??
-                    `game_capture_sprite(${namedSprite(actor, 'Select a multiplayer player from a Sprite object.', false, scope)})`;
+            if (lookup) {
                 id = 'arcade_player_lookup_' + spriteLocalCount++;
                 // Resolve the player before the replacement expression can create or rebind a sprite.
-                setup.push(`const unsigned ${id} = game_mp_player_for_sprite(${ref}, __FILE__, __LINE__);`);
+                setup.push(`const unsigned ${id} = ${lookup};`);
             } else {
                 id = selectedPlayer(player, scope);
             }

@@ -2730,7 +2730,12 @@ static struct multiplayer_binding {
 } multiplayer_bindings[MAX_DIALOG_DEPTH + 1][ARCADE_PLAYERS];
 
 struct arcade_sprite_ref game_mp_player_sprite(unsigned player) {
-    return multiplayer_bindings[current_dialog_depth()][player - 1].sprite;
+    return player ? multiplayer_bindings[current_dialog_depth()][player - 1].sprite :
+        (struct arcade_sprite_ref){0};
+}
+
+int32_t game_mp_player_property(unsigned player, bool index) {
+    return player ? (int32_t)player - index : 0;
 }
 
 unsigned game_mp_player_for_sprite(struct arcade_sprite_ref sprite, const char *source, int line) {

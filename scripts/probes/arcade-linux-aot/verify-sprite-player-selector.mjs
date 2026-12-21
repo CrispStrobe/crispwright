@@ -43,4 +43,37 @@ assert.throws(() => lowerArcadeProbe(guarded, 'guarded.ts', projectFiles('guarde
 const missing = 'mp.setPlayerSprite(mp.getPlayerBySprite(null), sprites.create(img`2`))';
 assert.throws(() => lowerArcadeProbe(missing, 'missing.ts', projectFiles('missing', missing)),
     /from a Sprite object/);
-await writeFile(join(output, 'receipt.json'), JSON.stringify(result, null, 2) + '\n');
+const readsSource = `const first = mp.playerSelector(mp.PlayerNumber.One)
+const second = mp.playerSelector(mp.PlayerNumber.Two)
+const actor = sprites.create(img\`2\`, SpriteKind.Player)
+actor.setPosition(30, 50)
+const witness = sprites.create(img\`4\`, SpriteKind.Player)
+witness.setPosition(60, 55)
+mp.setPlayerSprite(first, actor)
+mp.setPlayerSprite(second, actor)
+controller.A.onEvent(ControllerButtonEvent.Pressed, () => {
+    const found = mp.getPlayerSprite(mp.getPlayerBySprite(actor))
+    const number = mp.getPlayerProperty(mp.getPlayerBySprite(actor), mp.PlayerProperty.Number)
+    const index = mp.getPlayerProperty(mp.getPlayerBySprite(actor), mp.PlayerProperty.Index)
+    found.setPosition(40 + number * 10, 55 + index * 10)
+    mp.setPlayerSprite(first, witness)
+})
+controller.B.onEvent(ControllerButtonEvent.Pressed, () => {
+    const number = mp.getPlayerProperty(mp.getPlayerBySprite(actor), mp.PlayerProperty.Number)
+    const index = mp.getPlayerProperty(mp.getPlayerBySprite(actor), mp.PlayerProperty.Index)
+    const found = mp.getPlayerSprite(mp.getPlayerBySprite(actor))
+    found.setPosition(40 + number * 10, 55 + index * 10)
+    mp.setPlayerSprite(second, witness)
+    const missingSprite = mp.getPlayerSprite(mp.getPlayerBySprite(actor))
+    const missingNumber = mp.getPlayerProperty(mp.getPlayerBySprite(actor), mp.PlayerProperty.Number)
+    const missingIndex = mp.getPlayerProperty(mp.getPlayerBySprite(actor), mp.PlayerProperty.Index)
+    if (missingSprite === undefined && missingNumber === 0 && missingIndex === 0) {
+        scene.setBackgroundColor(5)
+    }
+})
+`;
+const readsName = 'sprite-player-selector-reads';
+const reads = await replay(readsName, readsSource, 13,
+    {2: '+a', 5: '-a', 7: '+b', 10: '-b'}, null, projectFiles(readsName, readsSource));
+assert.equal(new Set([0, 3, 8].map(index => reads.frames[index].sha256)).size, 3);
+await writeFile(join(output, 'receipt.json'), JSON.stringify({...result, reads}, null, 2) + '\n');

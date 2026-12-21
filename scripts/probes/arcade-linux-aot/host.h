@@ -381,6 +381,7 @@ void game_control_player_sprite(unsigned player, unsigned slot, int32_t x, int32
 void game_stop_player_control(unsigned player, unsigned slot);
 void game_mp_bind_sprite(unsigned player, struct arcade_sprite_ref sprite);
 struct arcade_sprite_ref game_mp_player_sprite(unsigned player);
+int32_t game_mp_player_property(unsigned player, bool index);
 unsigned game_mp_player_for_sprite(struct arcade_sprite_ref sprite, const char *source, int line);
 void game_mp_move_with_buttons(unsigned player, int32_t x, int32_t y);
 void game_stop_control(unsigned slot);
