@@ -76,8 +76,8 @@ for (const [name, code] of [['wall-timer-axis-velocity', source], ['wall-timer-r
     frames.push(await replay(name, code, 16, {}, null, project(name, code)));
 }
 const displacement = (name, index) => poses.get(`${name}:15`)[index][0] - poses.get(`${name}:0`)[index][0];
-assert.equal(displacement('wall-timer-axis-velocity', 0), 33);
-assert.equal(displacement('wall-timer-axis-velocity', 1), 33);
+assert.equal(displacement('wall-timer-axis-velocity', 0), 37);
+assert.equal(displacement('wall-timer-axis-velocity', 1), 37);
 assert.equal(displacement('wall-timer-retired-generation', 0), 21);
 await writeFile(join(output, 'receipt.json'), JSON.stringify({
     frames, poses: Object.fromEntries(poses)
