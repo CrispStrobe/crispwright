@@ -377,8 +377,11 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
                 if (left.type === 'text') return {type: 'boolean', code: orderedPair(([a, b]) =>
                     `${equality.get(op) === '!=' ? '!' : ''}game_text_equal(${a}, ${b})`)};
                 if (left.type === BUFFER_REFERENCE) refuse(node, 'Compare Arcade Buffer bytes instead of Buffer identity.');
-                if (left.type === SPRITE_REFERENCE) return {type: 'boolean', code: orderedPair(([a, b]) =>
-                    `${equality.get(op) === '!=' ? '!' : ''}game_same_sprite(${a}, ${b})`)};
+                if (left.type === SPRITE_REFERENCE) {
+                    const strict = op === kinds.EqualsEqualsEqualsToken || op === kinds.ExclamationEqualsEqualsToken;
+                    return {type: 'boolean', code: orderedPair(([a, b]) =>
+                        `${equality.get(op) === '!=' ? '!' : ''}game_same_sprite(${a}, ${b}, ${strict})`)};
+                }
                 return {type: 'boolean', code: orderedPair(([a, b]) => `((${a}) ${equality.get(op)} (${b}))`)};
             }
             if (logical.has(op)) {
