@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import test from 'node:test';
 import {ACK_PASCAL_C89_PROVIDER, ackPascalC89Available, ackPascalC89Targets, ackRouteFor, compileAck} from '../overlay/scratch-gui/src/lib/bw-lang/ack.js';
+import {runAckCpmConsole} from '../overlay/scratch-gui/src/lib/bw-lang/ack-cpm-console.js';
 import {runAckExternalEm} from '../overlay/scratch-gui/src/lib/bw-lang/ack-em-console.js';
 import {c89Files} from '../overlay/scratch-gui/src/lib/bw-lang/crisplib-pascal-c89.js';
 import {crispLibPascalCrcSource} from '../overlay/scratch-gui/src/lib/code-example-pascal-crc.js';
@@ -43,7 +44,7 @@ test('supplier bytes, edited caller, custom routines and independent drafts surv
     assert.equal(doc.code, other);
     assert.equal(choose(doc, standalone).code, custom);
     assert.match(pascalRouteRefusal(doc, null), /requires the installed ACK/);
-    assert.match(pascalRouteRefusal(doc, 'z80', 'cpm', true), /requires a Stage ACK EM44 or EM22/);
+    assert.match(pascalRouteRefusal(doc, 'z80', 'cpm', true), /requires a Stage ACK EM44, EM22 or CP\/M/);
     assert.equal(pascalRouteRefusal(doc, null, 'em44', true), null);
 });
 
@@ -65,6 +66,16 @@ test('the installed compiler physically advertises v1 or refuses C89 without a s
         assert.equal(result.exitCode, 0);
         assert.equal(new TextDecoder().decode(result.stdout), '10673\n');
         assert.equal(result.stderr.length, 0);
+    }
+    if ((await ackPascalC89Targets(loadAckCompiler)).includes('cpm')) {
+        const cpm = ackRouteFor('pascal', null, 'cpm');
+        const image = await compileAck(source, cpm, options);
+        const result = await runAckCpmConsole(image, {loadRunner: () => import(new URL('cpm.mjs', ackWasmBundle))});
+        assert.equal(result.exitCode, 0);
+        assert.equal(new TextDecoder().decode(result.stdout), '10673\r\n');
+        assert.equal(result.stderr.length, 0);
+        await assert.rejects(compileAck(source, ackRouteFor('pascal', 'z80', 'cpm'), options),
+            /requires the installed ACK/);
     }
     await assert.rejects(compileAck(source, route, {...options, url: 'https://invalid.example/compile'}), /requires the installed ACK/);
     if (!capable) {
