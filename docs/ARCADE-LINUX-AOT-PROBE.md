@@ -3190,6 +3190,52 @@ Native smoke passes went from 508 to 508, with
 
 Production commit tested at `0cc1ea171ca96ea48f2975ab4e31f307936d6c1f`.
 
+### Native viewport backdrops, string indexing, tile images and status waits
+
+- Static `scene.setBackgroundImage` accepts rectangular images up to
+  512 × 512 pixels. Rendering clips before walking the pixel buffer.
+  The replay covers a 400 × 200 image, transparent pixels, camera movement,
+  and replacement with a small image.
+- String length and indexing count UTF-16 code units. The differential
+  checks surrogate halves, out-of-range values and operand order, and both
+  runtimes reject missing receivers. Inventory now reaches its image text
+  print call.
+- `tiles.tileImageAtLocation`, `tiles.getTileImage` and `tiles.getTileAt`
+  resolve against the active map at lookup time. Retained image values,
+  blank and out-of-bounds tiles, and missing locations match the pinned
+  replay. Things to Do When You’re Bored advances to a velocity write in
+  a synchronous wall callback.
+- The lowerer infers a local empty numeric list from numeric writes, and
+  `reverse()` mutates numeric lists in place. The replay covers an empty
+  typed list, loop population, aliasing and fractional elements. The
+  original GPA calculator runs unchanged. Uppercase prompt input now
+  runs through the SDL keyboard path in the headless verifier. The
+  one-A and A-plus-pass cases both produce 4.00 and match the pinned
+  simulator's final splash pixels.
+- A supported suspending status-zero callback runs in the writing fiber.
+  Two independent writers can wait, resume and finish in order. Other
+  status crossings and the caller continuation follow the zero callback.
+  The unchanged hyper spaceship now lowers. The replay matches the
+  sampled states before and after each resume and leaves two clock-offset
+  boundary samples open.
+
+291 integrated tests passed. 28 exact RGB and sprite-pose
+samples matched across five pinned MakeCode replays. The corpus audit
+rechecked 1,199 original archives with zero hash mismatches.
+Native smoke passes went from 508 to 513, with
+0 prior passes lost and
+0 prior frame-hash sets changed.
+
+Pinned offline PXT built each new native smoke pass.
+
+- `bndouglas/bellabriangame`
+- `WrenMCarter/create-performance-task`
+- `Chiara-Anna/sadfdjfsa`
+- `RCamp101/lab-24`
+- `valgolei/hyper-spaceship`
+
+Production commit tested at `655086157008b6f026f3ac9f4acbdcd770adef50`.
+
 ### Next Linux Arcade capabilities
 
 - **Hero Run after the first level transition.** Preserve the exact
@@ -3219,17 +3265,14 @@ Production commit tested at `0cc1ea171ca96ea48f2975ab4e31f307936d6c1f`.
   Compare shots and sprite poses through expiry in pinned MakeCode. Verify
   the observed lifespan and attachment behavior before extending stale
   sprite member reads.
-- **Inventory item labels.** Start with the first failure in the
-  unchanged Inventory archive at inventory.ts:400:42, where right-aligned
-  printing uses `text.length * 6`. Match pinned PXT's UTF-16 length for
-  empty, nonempty, and missing values before implementing
-  `Image.print` against the pinned 5x5 and 5x8 fonts, with clipping and
-  independent image receivers. Check the original right-aligned rows and
-  the font selected by its conditional argument with exact pixels. Preserve nullable/defaulted string
-  comparison and interpolation, independent class instances, and the
-  explicit class-reference array constructor call. Re-audit Inventory
-  unchanged and drive the item selection path. Cursor Menu still needs
-  boxed String fields, callable state and code before super.
+- **Inventory item labels.** Start at inventory.ts:402:13 in the unchanged
+  Inventory snapshot. Qualify `Image.print` with the conditional
+  `image.font5` and `image.font8` arguments, horizontal clipping, palette
+  index zero, and separate destination Images. Preserve the UTF-16 length
+  used by the preceding right-alignment calculation. Compare exact label
+  pixels against pinned PXT, then run original item selection and redraw.
+  Cursor Menu still needs boxed String fields, callable state and code
+  before super.
 - **Missing strings in SDK comparisons and direct display arguments.**
   Preserve string-coercion behavior inside concatenation and templates.
   Compare direct missing receivers and arguments for `String.compare`,
@@ -3248,30 +3291,31 @@ Production commit tested at `0cc1ea171ca96ea48f2975ab4e31f307936d6c1f`.
   Player handles for controller input, state updates and Sprite writes.
   Include modal-local captures and a post-pop callback. Verify SDK owner,
   lifetime and frame output before admitting each operation.
-- **Status callback suspension.** Use the pinned status-bar v0.4.2
-  differential oracle. Two independent status writes 40 ms apart each
-  enter a zero callback that adds one, pauses 100 ms and then adds ten
-  before the threshold callback doubles the result. The writer adds 40
-  after the assignment. Match the MakeCode sprite positions 11/11 at
-  100 ms, 82/11 at 140 ms, and 82/82 at 180 ms. Preserve callback ordering,
-  per-write pre/post values, receiver and callback cursor, and cover scene
-  restoration. Replay the original hyper spaceship Health-zero handler
-  through destruction, its one-second wait and game over, then re-audit the
-  original archive. Preserve the status attachment destroy replay.
-- **String indexing in the performance task.** Start with
-  WrenMCarter/create-performance-task main.ts:13, which reads digits from
-  a formatted value with `charAt`. Compare UTF-16 indices, dynamic index
-  conversion, empty and out-of-range results, and receiver/index evaluation
-  order against pinned PXT. Preserve the numeric formatting, dynamic
-  exponent and fractional integer-division replay, then re-audit the
-  original project and compare the resulting labels.
-- **Runtime tile-image lookup.** Start with `tiles.tileImageAtLocation`
-  in the unchanged Things to Do When You’re Bored archive. Compare current
-  versus retained tilemap locations, blank and out-of-bounds tiles, and
-  image identity after a map or tile replacement in pinned PXT. Preserve
-  the default, small-scale and signed fractional coordinate helper replay.
-  Keep Delivery's `tiles.locationOfPoint` outside the pinned API until an
-  executable dependency or source migration establishes its behavior.
+- **Status callback timing and lifecycle.** Preserve the status-zero
+  replay at the 100, 140 and 180 ms checkpoints, including the concurrent
+  writers and threshold-before-caller order. Compare the two remaining
+  transition samples on a common clock, then exercise distinct fibers
+  writing the same bar, modal cover and restoration, and a destroyed or
+  replaced bar while the first writer waits. Drive the unchanged hyper
+  spaceship archive through its Health-zero callback, one-second wait and
+  game over. Keep multiple suspending registrations and nested, synchronous
+  contact or frame writes guarded until their ordering is demonstrated.
+- **GPA calculator branch coverage.** Preserve the original calculator's
+  A and A-plus-pass results and matching final splash. Add two distinct
+  numeric grades and a long grade-entry session. Compare class count,
+  divisor changes, final GPA and final splash pixels. Include one cleared
+  or re-entered grade before submission and verify keyboard behavior and
+  dialog restoration against pinned PXT.
+- **Tile lookup consumers and wall callbacks.** Preserve the native
+  `tiles.tileImageAtLocation`, `tiles.getTileImage` and `tiles.getTileAt`
+  replay, including blank and out-of-bounds cells, saved location versus
+  current tilemap, and retained image values. Start the unchanged Things to
+  Do When You’re Bored archive at its synchronous wall callback velocity
+  write. Compare before and after the wall contact, nested collision order,
+  and the first motion step after resumption against pinned PXT. Test mutable
+  oversized replacement art and tileset retention independently before
+  widening image lookup. Delivery's `tiles.locationOfPoint` requires a
+  dependency or source migration that establishes its PXT behavior.
 - **Arcade Hades beyond the smoke timetable.** Preserve the original
   archive smoke run and the 32-frame authored wall replay. Drive the
   original game through a horizontal bounce, a vertical bounce and a

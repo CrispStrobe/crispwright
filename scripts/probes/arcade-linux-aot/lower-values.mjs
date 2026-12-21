@@ -481,7 +481,7 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
                 if ((receiver === IMAGE_REFERENCE || receiver === TILEMAP_DATA) && ['width', 'height'].includes(field)) return 'number';
                 if (receiver === TILEMAP_DATA && field === 'scale') return 'number';
                 if (field === 'length' && !node.questionDotToken &&
-                    (receiver === BUFFER_REFERENCE || LIST_ELEMENTS.has(receiver))) return 'number';
+                    (receiver === 'text' || receiver === BUFFER_REFERENCE || LIST_ELEMENTS.has(receiver))) return 'number';
             }
             if (ts.isElementAccessExpression(node) && !node.questionDotToken) {
                 const receiver = infer(node.expression);
@@ -494,6 +494,10 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
                     if (receiver === IMAGE_REFERENCE) {
                         if (target.name.text === 'getPixel') return 'number';
                         if (target.name.text === 'clone') return IMAGE_REFERENCE;
+                    }
+                    if (receiver === 'text' && !target.questionDotToken && !node.questionDotToken) {
+                        if (target.name.text === 'charAt') return 'text';
+                        if (['charCodeAt', 'compare'].includes(target.name.text)) return 'number';
                     }
                     if (target.name.text === 'shift' || target.name.text === '_pickRandom') {
                         return LIST_ELEMENTS.get(receiver)?.type ?? null;

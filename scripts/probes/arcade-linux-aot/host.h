@@ -167,6 +167,7 @@ unsigned game_tile_count(const struct arcade_image *image);
 void game_place_on_random_tile(unsigned slot, const struct arcade_image *image);
 void game_set_tile(struct arcade_tile_location location, const struct arcade_image *tile);
 void game_set_wall(struct arcade_tile_location location, bool on);
+const struct arcade_image *game_tile_image_at(struct arcade_tile_location location, const char *source, int line);
 bool game_tile_equals(struct arcade_tile_location location, const struct arcade_image *tile);
 bool game_tile_is_wall(struct arcade_tile_location location);
 void game_place_on_tile(unsigned slot, struct arcade_tile_location location);
@@ -326,6 +327,17 @@ void game_browser_key_repeat_default(double delay, double interval);
 void game_browser_key_repeat_setting(unsigned key, bool delay, bool use_default, double value);
 void game_remove_browser_key_listener(unsigned key, enum arcade_key_event event, void (*callback)(void));
 void game_register_browser_key(unsigned key, enum arcade_key_event event, bool add, void (*callback)(void));
+enum { ARCADE_MAX_STATUS_EVENTS = 32 };
+struct arcade_status_write {
+    struct arcade_sprite_ref receiver;
+    int32_t value;
+    unsigned count;
+    bool maximum, waiting;
+    void (*crossings[ARCADE_MAX_STATUS_EVENTS])(unsigned);
+};
+bool game_begin_status_write(struct arcade_status_write *write, unsigned slot, bool maximum, int32_t value, int adjustment);
+void game_finish_status_write(struct arcade_status_write *write);
+void game_register_waiting_status_zero(int32_t kind);
 void game_register_status(int32_t kind, int comparison, bool percentage, int32_t threshold, void (*callback)(unsigned));
 enum arcade_coordinate {
     ARCADE_COORD_X, ARCADE_COORD_Y, ARCADE_COORD_LEFT, ARCADE_COORD_RIGHT,
@@ -439,6 +451,9 @@ struct arcade_text_value game_sprite_data_read_string(struct arcade_sprite_ref s
     const char *source, int line);
 void game_sprite_data_write_string(struct arcade_sprite_ref sprite, int key, struct arcade_text_value value,
     const char *source, int line);
+int32_t game_text_length(struct arcade_text_value value, const char *source, int line);
+struct arcade_text_value game_text_char_at(struct arcade_text_value value, double index, const char *source, int line);
+int32_t game_text_char_code_at(struct arcade_text_value value, double index, const char *source, int line);
 int32_t game_text_compare(struct arcade_text_value left, struct arcade_text_value right);
 bool game_text_equal(struct arcade_text_value left, struct arcade_text_value right);
 bool game_text_equal_loose(struct arcade_text_value left, struct arcade_text_value right);
@@ -595,6 +610,7 @@ struct arcade_list_item game_list_pick_random(const struct arcade_list *list, bo
 void game_list_set(struct arcade_list *list, int32_t index, struct arcade_list_item value,
     const char *source, int line);
 void game_list_push(struct arcade_list *list, struct arcade_list_item value, const char *source, int line);
+void game_list_reverse_numbers(struct arcade_list *list, const char *source, int line);
 void game_list_insert_at(struct arcade_list *list, int32_t index, struct arcade_list_item value,
     const char *source, int line);
 struct arcade_list_item game_list_remove_at(struct arcade_list *list, int32_t index, const char *source, int line);

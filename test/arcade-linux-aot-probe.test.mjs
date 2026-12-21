@@ -910,12 +910,12 @@ for (const [label, before, after, diagnostic] of [
     });
 }
 
-test('backdrops accept 160-pixel squares with runtime clipping', () => {
+test('backdrops accept static images up to 512 pixels per axis with runtime clipping', () => {
     const backdrop = (w, h) => 'scene.setBackgroundImage(img`\n' + Array(h).fill('2'.repeat(w)).join('\n') + '\n`)\n';
     assert.match(lowerArcadeProbe(backdrop(160, 120) + source), /game_backdrop\(160, 120, pixels\);/);
     assert.match(lowerArcadeProbe(backdrop(160, 160) + source), /game_backdrop\(160, 160, pixels\);/);
-    assert.throws(() => lowerArcadeProbe(backdrop(161, 120) + source), /up to 160 × 160/);
-    assert.throws(() => lowerArcadeProbe(backdrop(160, 161) + source), /up to 160 × 160/);
+    assert.throws(() => lowerArcadeProbe(backdrop(513, 120) + source), /up to 512 × 512/);
+    assert.throws(() => lowerArcadeProbe(backdrop(160, 513) + source), /up to 512 × 512/);
 });
 
 const cameraSource = await readFile(new URL('../scripts/probes/arcade-linux-aot/camera-game.ts', import.meta.url), 'utf8');
