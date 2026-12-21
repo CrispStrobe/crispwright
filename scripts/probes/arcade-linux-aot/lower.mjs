@@ -12,6 +12,8 @@ import {lowerScalarClasses} from './lower-scalar-classes.mjs';
 import {ARCADE_COLOR_SPEC, ARCADE_COLOR_V013_SPEC, ARCADE_TEXT_SPEC, ARCADE_TIMERS_SPEC, arcadeProjectAssetLookup, arcadeProjectSources, isArcadeBackgroundScrollDependency, isArcadeColorDependency, isArcadeSpriteDataDependency, isArcadeSpriteUtilDependency, isArcadeTilemapsDependency, usesLegacyArcadeStatusBar} from './project.mjs';
 import {lowerArcadeTilemap, lowerProjectTilemap, paletteIndex} from './lower-tilemap.mjs';
 
+const TILE_IMAGE_CALLS = new Set(['tiles.tileImageAtLocation', 'tiles.getTileImage', 'tiles.getTileAt']);
+
 const requireGui = createRequire(new URL('../../../packages/scratch-gui/package.json', import.meta.url));
 const ts = requireGui('typescript');
 const colorFadingSource = VENDORED_EXTENSIONS.find(item => item.spec === ARCADE_COLOR_SPEC)?.files?.['palettes.ts']?.text ?? '';
@@ -909,7 +911,7 @@ game_continue_after_tile_move(${resume});`));
             if (callee) return callee.resultType;
             const api = name(operation.expression);
             if (isEntryPrompt(operation)) return promptInitializer(operation).type;
-            if (api === 'image.create') return IMAGE_REFERENCE;
+            if (api === 'image.create' || TILE_IMAGE_CALLS.has(api)) return IMAGE_REFERENCE;
             if (BUFFER_CONSTRUCTORS.has(api)) return BUFFER_REFERENCE;
             if (api === 'sprites.allOfKind' || (usesSpriteUtil && api === 'spriteutils.getSpritesWithin') ||
                 indexedSpriteSetCall(operation)) return SPRITE_LIST;
@@ -2111,6 +2113,7 @@ game_continue_after_tile_move(${resume});`));
         if (ts.isCallExpression(node)) {
             const member = node.expression;
             return constantImage(node, scope) || name(member) === 'image.create' ||
+                TILE_IMAGE_CALLS.has(name(member)) && !scope.has('tiles') && !functions.has(name(member)) ||
                 (name(member) === 'scene.backgroundImage' && !scope.has('scene') && !functions.has('scene.backgroundImage')) ||
                 functions.get(procedureId(node))?.resultType === IMAGE_REFERENCE ||
                 ts.isPropertyAccessExpression(member) && member.name.text === 'clone' && hasImageValue(member.expression, scope) ||
@@ -2886,6 +2889,15 @@ game_continue_after_tile_move(${resume});`));
             }
             const slot = namedSprite(unwrapHandler(argument), 'Read the tile location of an Arcade Sprite.', false, scope);
             return {type: TILE_LOCATION, code: 'game_sprite_tile(' + slot + ')'};
+        }
+        if (TILE_IMAGE_CALLS.has(api) && !scope.has('tiles') && !functions.has(api)) {
+            const emit = location => `game_tile_image_at(${location}, __FILE__, __LINE__)`;
+            if (api === 'tiles.getTileAt') {
+                const fromCoordinates = args => emit(`game_tile_location(${args.join(', ')})`);
+                return {type: IMAGE_REFERENCE, code: coordinateCall(form, scope, fromCoordinates, fromCoordinates)};
+            }
+            const [location] = call(form, 1);
+            return {type: IMAGE_REFERENCE, code: emit(tileLocation(location, scope))};
         }
         if (api === 'tiles.getTileLocation') {
             const emit = args => `game_tile_location(${args.join(', ')})`;

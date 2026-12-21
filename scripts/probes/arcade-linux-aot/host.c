@@ -2117,13 +2117,27 @@ bool game_sprite_tile_kind_at(unsigned slot, int dx, int dy, const struct arcade
     return true;
 }
 
+static unsigned location_tile_index(const struct arcade_tilemap *map, struct arcade_tile_location location) {
+    // The pinned backing buffer tests bounds before coercing its coordinates to int32.
+    return location_outside_tilemap(map, location) ? 0 :
+        map_tile_index(map, game_to_int32(location.column), game_to_int32(location.row));
+}
+
+const struct arcade_image *game_tile_image_at(struct arcade_tile_location location, const char *source, int line) {
+    if (!location.valid) return &arcade_null_image;
+    if (!tilemap) {
+        fprintf(stderr, "%s:%d: Read an Arcade tile image without active map data.\n", source, line);
+        exit(EXIT_FAILURE);
+    }
+    // A Location retains its coordinates. getImage uses the scene's current tilemap.
+    return map_tile_art(tilemap, location_tile_index(tilemap, location));
+}
+
 bool game_tile_equals(struct arcade_tile_location location, const struct arcade_image *image) {
     if (!location.valid || !tilemap) return false;
     const int index = tile_image_index(tilemap, image);
     if (index < 0) return false;
-    // The location's bounds are checked before the backing tile buffer truncates its indices.
-    const unsigned cell = location_outside_tilemap(tilemap, location) ? 0 :
-        map_tile_index(tilemap, game_to_int32(location.column), game_to_int32(location.row));
+    const unsigned cell = location_tile_index(tilemap, location);
     return cell == (unsigned)index;
 }
 

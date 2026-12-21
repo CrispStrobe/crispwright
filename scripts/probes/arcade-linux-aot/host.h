@@ -167,6 +167,7 @@ unsigned game_tile_count(const struct arcade_image *image);
 void game_place_on_random_tile(unsigned slot, const struct arcade_image *image);
 void game_set_tile(struct arcade_tile_location location, const struct arcade_image *tile);
 void game_set_wall(struct arcade_tile_location location, bool on);
+const struct arcade_image *game_tile_image_at(struct arcade_tile_location location, const char *source, int line);
 bool game_tile_equals(struct arcade_tile_location location, const struct arcade_image *tile);
 bool game_tile_is_wall(struct arcade_tile_location location);
 void game_place_on_tile(unsigned slot, struct arcade_tile_location location);
