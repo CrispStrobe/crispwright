@@ -20,6 +20,9 @@ class Other {
 class Holder {
     private current: Item[] = [];
     constructor() {}
+    public get items(): Item[] {
+        return this.current;
+    }
     public set items(next: Item[]) {
         this.current = next;
     }
