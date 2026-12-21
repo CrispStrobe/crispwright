@@ -404,3 +404,15 @@ implicit rule the runner was living by should be written down where a test can h
 **Rule that came out of it:** a redirect, a skip, a timeout, a re-include — anything the runner
 does implicitly — gets a log line first and a declared list second, and the list is compared to
 the measurement on every build. A count that only grows is not a gate.
+
+## Unit tests before merge (2026-12-21)
+
+PRs run only the source checks unless labelled, and main's full Build queues for
+hours, so a PR can merge without anyone seeing its unit failures. Round 5b of the
+main-red lane found eight such regressions: #2894 (Stage bus sync missing from two
+test stand-in panels), #2919 (untranslated Lab Tools labels), #2928 (Color Fading
+without a test program, two gate-shape suspects, an unlisted gate, an unref'd MCP
+budget timer). The CAD robot archives changed with sb3-creator's menu shadows and
+would only have been caught by the unit job too. `ci:build` adds the eight unit
+shards and no browser jobs, so requiring it for PRs that touch `overlay/`,
+`scripts/`, `test/` or vendored inputs costs far less than one full Build.

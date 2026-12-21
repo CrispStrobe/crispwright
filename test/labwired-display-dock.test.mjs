@@ -183,6 +183,7 @@ function firmwareFocusFixture (firstStart = null) {
         syncProjectTokens(prevProps, initial) ${scopeAfter(panel, 'syncProjectTokens (prevProps, initial) {')}
         ${terminalSignature} ${terminalBody}
         async _startRunner(runner, options) ${scopeAfter(panel, '_startRunner (runner, options) {')}
+        _syncStageMachineBus(ui) ${scopeAfter(panel, '_syncStageMachineBus (ui) {')}
         mirrorRunnerDisplay(runner, keyboardSet) ${scopeAfter(panel, 'mirrorRunnerDisplay (runner, keyboardSet) {')}
     }`)(browser, {unstable_batchedUpdates: callback => callback()}, createRunner,
         async () => ({runnerCompilesProjectBlocks: () => false, selectDebugTargetKind: () => 'labwired'}),

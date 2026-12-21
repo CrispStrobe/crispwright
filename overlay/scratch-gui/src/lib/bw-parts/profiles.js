@@ -238,12 +238,21 @@ export const REFUSED = Object.freeze({
         'calliopemini', 'circuit_playground_express', 'pybadge',
         // The micro:bit, bare and in a breakout (bw-board, task A1): the same
         // board-model registration the Calliope got, driven the same way.
-        'microbit', 'microbit_breakout'
+        'microbit', 'microbit_breakout',
+        // Further boards and CPUs the cw-board pin registers: STM32 Blue Pill and
+        // ESP32/ESP32-C3 dev boards run their own firmware; the CDP1802, 8085 and
+        // 6809 run their own ROMs in the classic-trainer panels.
+        'blue_pill', 'bluepill', 'stm32f103',
+        'esp32', 'esp32_devkit', 'esp32_devkitc', 'esp32c3', 'esp32c3_devkit', 'esp32c3_devkitc',
+        'cdp1802', 'i8085', 'm6809'
     ],
     'dip-surface': [
         'i8251', 'i8253', 'i8254', 'i8255', 'i8259', 'i8284', 'm6532', 'mc6850',
         'ns16c550', 'w65c22', 'w65c51', 'ay8912', 'tms9918', 'mc6845', 'simplevga_card',
-        'ps2', 'ps2mouse', 'um245r', 'um66t', 'kd9561', 'isd1820'
+        'ps2', 'ps2mouse', 'um245r', 'um66t', 'kd9561', 'isd1820',
+        // Machine-bus chips on the classic trainers and the 386 machines: the
+        // 6821 PIA, Z80 CTC, bus ADC/DAC, CompactFlash in 8-bit mode and NE2000.
+        'mc6821', 'z80_ctc', 'adc0809', 'dac0832', 'compactflash8', 'ne2000'
     ],
     passive: [
         'battery', 'battery_9v', 'battery_aa', 'battery_coin', 'solar_cell',
@@ -264,6 +273,9 @@ export const REFUSED = Object.freeze({
         // set by the circuit, like ntc/ldr/inductor/diode above.
         'ptc_sensor', 'humidity_comb', 'induction_loop', 'coil_pendulum',
         'dipole', 'ceramic_filter', 'spark_gap',
+        // The analog water-level probe: a resistive wetness transducer read at
+        // the ADC, as humidity_comb is.
+        'water_level_probe',
         // Sources a learner builds rather than codes: fruit cells, a
         // thermocouple's EMF, an electrolysis cell (profiled as solar_cell /
         // ntc are — read at a pin or the ADC through the generic path).
@@ -321,7 +333,11 @@ export const REFUSED = Object.freeze({
         // modeled, no Code-tab verbs yet.
         'mcp23017', 'sht30', 'sht31', 'sht35', 'sht3x',
         // ST7735R is a modeled SPI display; the Code TFT emitter targets ILI9341.
-        'st7735r'
+        'st7735r',
+        // Modeled I2C/SPI parts from later cw-board pins, no Code-tab verbs yet:
+        // accelerometer/IMU, RTC, thermometer, SPI GPIO expander, RFID reader,
+        // Nokia LCD and the Ethernet controller.
+        'adxl345', 'qmi8658c', 'ds1307', 'ds1621', 'mcp23s17', 'mfrc522', 'pcd8544', 'w5500'
     ]
 });
 

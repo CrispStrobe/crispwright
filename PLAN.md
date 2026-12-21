@@ -29,8 +29,10 @@ Rules for this file (read before editing):
   Owned by branch `feat/levels-not-ages` (#2929), with cw-circuit-ui#281 and sb3-creator#327 (2026-12-20).
   *Done when:* no `ageGuidance`/`audience` remains in lesson or curriculum data, the gallery filters and shows all five levels, and the trail reader opens `76-multimeter`.
 - Fix main's reds left after #2887 and the 2026-12-19 merges (Build 50534446247: rename leftovers, cw-board's MPL relicence, unwired modules, the Arcade differential's posted-error stop, EV3 Wi-Fi Tauri ACL).
-  Owned by branch `fix/main-red-4` ([claim](lanes/2026-12-19-main-red-followup.md)): rounds 3 and 4 merged (#2904, #2894, #2921). Left: confirm main's next full Build, and the micro:bit flash gate that fails only on CI's Linux runner (#2921 made its error name what the editor holds).
+  Owned by branch `fix/main-red-5` ([claim](lanes/2026-12-19-main-red-followup.md)): round 5 fixes Build 50660735496 (Arcade menu-shadow buttons, 27 uncatalogued cw-board parts, the unseated nRF24 bench, schematic baselines, the Stage-bus teardown order). Left: confirm main's next full Build, and the micro:bit flash gate that fails only on CI's Linux runner.
   *Done when:* main's Build and deploy complete green, or each remaining red has a written owner decision.
+- Stop PRs merging past the unit tests: a PR that changes files the unit shards read cannot merge until its `ci:build` checks are green (2026-12-21: #2894, #2919 and #2928 merged on source checks alone and left 8 unit failures on main).
+  *Done when:* a check on PRs fails while such a PR lacks a green `ci:build` run, proven on one PR with and one without the label.
 - Owner decides on required status checks for main (T11) and on fanning browser gates out beyond the two shards.
   *Done when:* both decisions are recorded in the notes.
 - Make the deploy guard check deployment success, not record existence, so a failed newest `deploy-pages` cannot leave the site a commit behind.
