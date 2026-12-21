@@ -2188,6 +2188,7 @@ game_continue_after_tile_move(${resume});`));
             return coordinateOperand(node.operand, scope);
         }
         if (!ts.isBinaryExpression(node)) return false;
+        if (isDialogConcatenation(node, scope)) return false;
         const operator = name(node.operatorToken);
         return operator === '/' || operator === '**' || (operator === '||' || COORDINATE_ARITHMETIC.has(operator)) &&
             (coordinateOperand(node.left, scope) || coordinateOperand(node.right, scope));
@@ -2229,7 +2230,7 @@ game_continue_after_tile_move(${resume});`));
             if (node.operatorToken.kind === ts.SyntaxKind.BarBarToken || node.operatorToken.kind === ts.SyntaxKind.AsteriskAsteriskToken) {
                 return coordinateOperand(node, scope);
             }
-            if (COORDINATE_ARITHMETIC.has(name(node.operatorToken))) {
+            if (!isDialogConcatenation(node, scope) && COORDINATE_ARITHMETIC.has(name(node.operatorToken))) {
                 return isLiteralQuotient(ts, node) || readsMotionValue(node.left, scope) || readsMotionValue(node.right, scope);
             }
         }
@@ -5432,7 +5433,8 @@ game_continue_after_tile_move(${resume});`));
         const literal = (part, text) => `(struct arcade_text_value){${textSpriteLiteral(part, text, true, 128)}}`;
         const join = (left, right) => `game_text_join(${left}, ${right}, __FILE__, __LINE__)`;
         function operand (part) {
-            const value = values.expression(part, scope, 'text');
+            const type = coordinateOperand(part, scope) ? 'real' : 'text';
+            const value = values.expression(part, scope, type);
             if (value.type === 'text') return value;
             if (value.type === 'boolean') return {type: 'text', code:
                 `((${value.code}) ? (struct arcade_text_value){u"true"} : (struct arcade_text_value){u"false"})`};

@@ -181,6 +181,25 @@ export function motionValueDeclarations (ts, file, coordinates, arithmetic, proc
     }
 
     inspect(file, null);
+    function readsText (node, visited = new Set()) {
+        if (ts.isStringLiteralLike(node) || ts.isTemplateExpression(node)) return true;
+        if (ts.isParenthesizedExpression(node)) return readsText(node.expression, visited);
+        if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.PlusToken) {
+            return readsText(node.left, visited) || readsText(node.right, visited);
+        }
+        if (ts.isIdentifier(node)) {
+            const declaration = binding(node);
+            if (!declaration) return false;
+            if (declaration.type) return declaration.type.kind === ts.SyntaxKind.StringKeyword;
+            if (!declaration.initializer || visited.has(declaration)) return false;
+            visited.add(declaration);
+            const text = readsText(declaration.initializer, visited);
+            visited.delete(declaration);
+            return text;
+        }
+        return ts.isCallExpression(node) && calledDefinition(node)?.type?.kind === ts.SyntaxKind.StringKeyword;
+    }
+
     function readsMotion (node, boundary = false) {
         if (ts.isIdentifier(node)) return motion.has(binding(node));
         if (ts.isElementAccessExpression(node) && !node.questionDotToken) {
@@ -211,6 +230,7 @@ export function motionValueDeclarations (ts, file, coordinates, arithmetic, proc
                 return readsMotion(node.left, true) || readsMotion(node.right, true);
             }
             if (node.operatorToken.kind === ts.SyntaxKind.AsteriskAsteriskToken) return true;
+            if (node.operatorToken.kind === ts.SyntaxKind.PlusToken && readsText(node)) return false;
             if (arithmetic.has(node.operatorToken.getText(file))) {
                 return isLiteralQuotient(ts, node) || boundary && node.operatorToken.kind === ts.SyntaxKind.SlashToken ||
                     readsMotion(node.left, boundary) || readsMotion(node.right, boundary);
