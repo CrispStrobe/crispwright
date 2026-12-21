@@ -254,7 +254,7 @@ export function lowerScalarClasses (ts, input, refuse) {
             } else if (ts.isSetAccessorDeclaration(member)) {
                 if (!plainName(member.name) || !ordinaryVisibility(member) || !member.body ||
                         member.parameters.length !== 1 || !parameterOK(member.parameters[0]) ||
-                        supportedArrayParameter(member.parameters[0].type) ||
+                        (supportedArrayParameter(member.parameters[0].type) && !classArrayType(member.parameters[0].type)) ||
                         member.parameters[0].initializer || cls.setters.has(member.name.text)) {
                     refuse(member, 'Use an Arcade class setter with one supported typed parameter and a synchronous body.');
                 }
@@ -543,9 +543,26 @@ export function lowerScalarClasses (ts, input, refuse) {
         }
         return null;
     };
+    function classArraySetterAssignment (assignment, type) {
+        if (!ts.isBinaryExpression(assignment) || assignment.operatorToken.kind !== ts.SyntaxKind.EqualsToken ||
+                !ts.isExpressionStatement(assignment.parent)) return false;
+        const left = unparen(assignment.left), right = unparen(assignment.right);
+        if (!ts.isPropertyAccessExpression(left) || left.questionDotToken || classArrayValue(right) !== type) return false;
+        const receiver = left.expression;
+        const cls = receiver.kind === ts.SyntaxKind.ThisKeyword ? ownerOf(receiver) : classValue(receiver);
+        const setter = lookup(cls, 'setters', left.name.text)?.member;
+        if (classArrayType(setter?.parameters[0].type) === type) return true;
+        const field = lookup(cls, 'fields', left.name.text)?.member;
+        if (receiver.kind !== ts.SyntaxKind.ThisKeyword || classArrayType(field?.type) !== type) return false;
+        let scope = assignment.parent.parent;
+        while (scope && !ts.isFunctionLike(scope)) scope = scope.parent;
+        return Boolean(scope && ts.isSetAccessorDeclaration(scope) &&
+            checker.getSymbolAtLocation(right)?.valueDeclaration === scope.parameters[0]);
+    }
     const validArrayUse = (node, type) => {
         const parent = node.parent;
         if (ts.isParenthesizedExpression(parent)) return validArrayUse(parent, type);
+        if (classArraySetterAssignment(parent, type)) return true;
         if (ts.isVariableDeclaration(parent) && parent.initializer === node) {
             return !parent.type || classArrayType(parent.type) === type;
         }
@@ -977,7 +994,12 @@ export function lowerScalarClasses (ts, input, refuse) {
                             index === 0 ? values[index] : emit(locals[index]), emit('; ')]), emit('}')]);
                 }
                 if (setter && simpleAssignment && !left.questionDotToken) {
-                    const target = classType(setter.member.parameters[0].type);
+                    const type = setter.member.parameters[0].type;
+                    const array = classArrayType(type);
+                    if (array && !classArraySetterAssignment(node.expression, array)) {
+                        refuse(right, 'Assign an Arcade class array with the same nominal element type.');
+                    }
+                    const target = classType(type);
                     const empty = target && isNull(right);
                     if (target && !empty && !assignable(classValue(right), target)) {
                         refuse(right, 'Assign an Arcade class reference of its declared nominal type or null.');
