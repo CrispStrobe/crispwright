@@ -459,9 +459,13 @@ software compatibility is an additional milestone.
   boards. The [wired replay](CRISPLIB-CIRCUIT-QUALIFICATION.md#use-the-stm32g030-or-attiny88-in-editable-examples)
   covers the five languages, the keypad and display results, sensor readings,
   controller voltage, and pin release after Stop.
-- During the next board and Circuit UI pin update, include the MAX7219
-  image control from [cw-board #944](https://github.com/CrispStrobe/cw-board/pull/944)
-  and MCU signal routing from [cw-circuit-ui #280](https://github.com/CrispStrobe/cw-circuit-ui/pull/280).
-  Done when the pinned package checks pass, the scrolling example shows
-  all eight rows, and the MAX7219 wires terminate on visible MCU pads
-  in the Circuit view.
+- The staging branch combines the MAX7219 image control and MCU schematic
+  routing with portable GPIO and the classic CPU ROM loaders.
+  The [MAX7219 replay](CRISPLIB-CIRCUIT-QUALIFICATION.md#replay-the-max7219-after-a-circuit-package-update)
+  checks all eight scrolling rows and the signal connections on each
+  visual pin, including the level shifter on Pico and STM32G030.
+  [cw-board #944](https://github.com/CrispStrobe/cw-board/pull/944) ·
+  [cw-circuit-ui #280](https://github.com/CrispStrobe/cw-circuit-ui/pull/280)
+- Before promotion, require the [board CI run for the combined revision](https://github.com/CrispStrobe/cw-board/actions/runs/50730640544)
+  and the integrated release gates in the
+  [Circuit release PR](https://github.com/CrispStrobe/crispwright/pull/2924).

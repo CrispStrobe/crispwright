@@ -366,6 +366,29 @@ CRISPLIB_RESEAT=stm32g030,attiny88 node --test \
   --test-name-pattern '^reseated (stm32g030|attiny88) .* Stop releases ' scripts/verify-crisplib-circuit.mjs
 ~~~
 
+### Replay the MAX7219 after a Circuit package update
+
+The staged package pins include MAX7219 image control and MCU signal
+routing. In the **MAX7219 8×8 matrix: scrolling rows** example, watch the
+lit stripe move through each of the eight rows on the panel. The
+two-panel example writes a different pattern to each display. On Pico
+and STM32G030, the schematic shows the three signals crossing the 74HCT245
+level shifter. On ATtiny88, the three signals go directly to the panel.
+
+The combined board and Circuit UI pins passed 30 Chromium replays of
+the three matrix programs on STM32G030 and ATtiny88 in ACK EM BASIC,
+CrispBASIC, CrispLogo, Cowgol, and ACK Pascal. The same run passed 10 wired
+nRF24 exchanges. The schematic regression checks the clock, data, and
+LOAD connections on those two boards and Pico.
+
+~~~sh
+CRISPLIB_CHECK_DISPLAY_CONTROLS=1 node --test \
+  --test-name-pattern ' (scrolls all eight visible MAX7219 rows|drives two MAX7219 panels from editable source|draws with named display controls for max7219) on (stm32g030|attiny88)$' \
+  scripts/verify-crisplib-circuit.mjs
+
+node --test --test-name-pattern 'scrolling MAX7219 schematic' test/crisplib-benches-seated.test.mjs
+~~~
+
 ## Named peripheral APIs
 
 The 20 editable peripheral suites use named calls in the five Circuit
