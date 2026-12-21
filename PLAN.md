@@ -164,6 +164,13 @@ Rules for this file (read before editing):
   Verify package provenance and run the required board workflow once for
   the combined revision.
 
+- Publish the native DS1307, MCP23017, DS1621, ADXL345 and SHT3x cards for
+  Uno R3 and classic Nano. The [CrispLib qualification report](https://github.com/CrispStrobe/CrispLib/blob/main/reports/atmega328p-extended-i2c-qualification.md)
+  gives the named APIs, source, build commands and wired replay.
+  Completion requires all five languages in Circuit and Code for both boards.
+  The choices must load the matching assets, and the installed release must
+  start the firmware and show its serial result.
+
 - Publish the micro:bit V2 Circuit gallery on the qualified LabWired pin; open all five mixed-bus cards on a combined release deployment.
   *Done when:* each card shows `BUS OK` and drives MAX7219 and SSD1306 on the served revision.
 - Make the package record board, compiler, CrispLib and image revisions; reconcile open Circuit PRs (ACK #324, CrispLogo #88) in dependency order.

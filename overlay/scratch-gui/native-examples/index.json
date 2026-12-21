@@ -10913,5 +10913,655 @@
       "intro": "i8085-wired-sram-bus/intro.md",
       "introDE": "i8085-wired-sram-bus/intro.de.md"
     }
+  },
+  {
+    "id": "crisplib-avr-ds1307-ack-basic",
+    "title": {
+      "en": "CrispLib AVR DS1307 real-time clock · ACK EM BASIC",
+      "de": "CrispLib AVR DS1307-Echtzeituhr · ACK EM BASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "arduino-uno",
+    "firmwareChip": "atmega328p",
+    "devices": [
+      "arduino-uno",
+      "arduino-nano"
+    ],
+    "benches": {
+      "arduino-uno": "crisplib-avr-ds1307/uno.json",
+      "arduino-nano": "crisplib-avr-ds1307/nano.json"
+    },
+    "files": {
+      "circuit": "crisplib-avr-ds1307/uno.json",
+      "rom": "crisplib-avr-ds1307/ack-basic.hex",
+      "intro": "crisplib-avr-ds1307/intro.md",
+      "introDE": "crisplib-avr-ds1307/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-avr-ds1307-crispbasic",
+    "title": {
+      "en": "CrispLib AVR DS1307 real-time clock · CrispBASIC",
+      "de": "CrispLib AVR DS1307-Echtzeituhr · CrispBASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "arduino-uno",
+    "firmwareChip": "atmega328p",
+    "devices": [
+      "arduino-uno",
+      "arduino-nano"
+    ],
+    "benches": {
+      "arduino-uno": "crisplib-avr-ds1307/uno.json",
+      "arduino-nano": "crisplib-avr-ds1307/nano.json"
+    },
+    "files": {
+      "circuit": "crisplib-avr-ds1307/uno.json",
+      "rom": "crisplib-avr-ds1307/crispbasic.hex",
+      "intro": "crisplib-avr-ds1307/intro.md",
+      "introDE": "crisplib-avr-ds1307/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-avr-ds1307-logo",
+    "title": {
+      "en": "CrispLib AVR DS1307 real-time clock · CrispLogo",
+      "de": "CrispLib AVR DS1307-Echtzeituhr · CrispLogo"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "arduino-uno",
+    "firmwareChip": "atmega328p",
+    "devices": [
+      "arduino-uno",
+      "arduino-nano"
+    ],
+    "benches": {
+      "arduino-uno": "crisplib-avr-ds1307/uno.json",
+      "arduino-nano": "crisplib-avr-ds1307/nano.json"
+    },
+    "files": {
+      "circuit": "crisplib-avr-ds1307/uno.json",
+      "rom": "crisplib-avr-ds1307/logo.hex",
+      "intro": "crisplib-avr-ds1307/intro.md",
+      "introDE": "crisplib-avr-ds1307/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-avr-ds1307-cowgol",
+    "title": {
+      "en": "CrispLib AVR DS1307 real-time clock · Cowgol",
+      "de": "CrispLib AVR DS1307-Echtzeituhr · Cowgol"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "arduino-uno",
+    "firmwareChip": "atmega328p",
+    "devices": [
+      "arduino-uno",
+      "arduino-nano"
+    ],
+    "benches": {
+      "arduino-uno": "crisplib-avr-ds1307/uno.json",
+      "arduino-nano": "crisplib-avr-ds1307/nano.json"
+    },
+    "files": {
+      "circuit": "crisplib-avr-ds1307/uno.json",
+      "rom": "crisplib-avr-ds1307/cowgol.hex",
+      "intro": "crisplib-avr-ds1307/intro.md",
+      "introDE": "crisplib-avr-ds1307/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-avr-ds1307-ack-pascal",
+    "title": {
+      "en": "CrispLib AVR DS1307 real-time clock · ACK Pascal",
+      "de": "CrispLib AVR DS1307-Echtzeituhr · ACK Pascal"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "arduino-uno",
+    "firmwareChip": "atmega328p",
+    "devices": [
+      "arduino-uno",
+      "arduino-nano"
+    ],
+    "benches": {
+      "arduino-uno": "crisplib-avr-ds1307/uno.json",
+      "arduino-nano": "crisplib-avr-ds1307/nano.json"
+    },
+    "files": {
+      "circuit": "crisplib-avr-ds1307/uno.json",
+      "rom": "crisplib-avr-ds1307/ack-pascal.hex",
+      "intro": "crisplib-avr-ds1307/intro.md",
+      "introDE": "crisplib-avr-ds1307/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-avr-mcp23017-ack-basic",
+    "title": {
+      "en": "CrispLib AVR MCP23017 GPIO expander · ACK EM BASIC",
+      "de": "CrispLib AVR MCP23017-I/O-Expander · ACK EM BASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "arduino-uno",
+    "firmwareChip": "atmega328p",
+    "devices": [
+      "arduino-uno",
+      "arduino-nano"
+    ],
+    "benches": {
+      "arduino-uno": "crisplib-avr-mcp23017/uno.json",
+      "arduino-nano": "crisplib-avr-mcp23017/nano.json"
+    },
+    "files": {
+      "circuit": "crisplib-avr-mcp23017/uno.json",
+      "rom": "crisplib-avr-mcp23017/ack-basic.hex",
+      "intro": "crisplib-avr-mcp23017/intro.md",
+      "introDE": "crisplib-avr-mcp23017/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-avr-mcp23017-crispbasic",
+    "title": {
+      "en": "CrispLib AVR MCP23017 GPIO expander · CrispBASIC",
+      "de": "CrispLib AVR MCP23017-I/O-Expander · CrispBASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "arduino-uno",
+    "firmwareChip": "atmega328p",
+    "devices": [
+      "arduino-uno",
+      "arduino-nano"
+    ],
+    "benches": {
+      "arduino-uno": "crisplib-avr-mcp23017/uno.json",
+      "arduino-nano": "crisplib-avr-mcp23017/nano.json"
+    },
+    "files": {
+      "circuit": "crisplib-avr-mcp23017/uno.json",
+      "rom": "crisplib-avr-mcp23017/crispbasic.hex",
+      "intro": "crisplib-avr-mcp23017/intro.md",
+      "introDE": "crisplib-avr-mcp23017/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-avr-mcp23017-logo",
+    "title": {
+      "en": "CrispLib AVR MCP23017 GPIO expander · CrispLogo",
+      "de": "CrispLib AVR MCP23017-I/O-Expander · CrispLogo"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "arduino-uno",
+    "firmwareChip": "atmega328p",
+    "devices": [
+      "arduino-uno",
+      "arduino-nano"
+    ],
+    "benches": {
+      "arduino-uno": "crisplib-avr-mcp23017/uno.json",
+      "arduino-nano": "crisplib-avr-mcp23017/nano.json"
+    },
+    "files": {
+      "circuit": "crisplib-avr-mcp23017/uno.json",
+      "rom": "crisplib-avr-mcp23017/logo.hex",
+      "intro": "crisplib-avr-mcp23017/intro.md",
+      "introDE": "crisplib-avr-mcp23017/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-avr-mcp23017-cowgol",
+    "title": {
+      "en": "CrispLib AVR MCP23017 GPIO expander · Cowgol",
+      "de": "CrispLib AVR MCP23017-I/O-Expander · Cowgol"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "arduino-uno",
+    "firmwareChip": "atmega328p",
+    "devices": [
+      "arduino-uno",
+      "arduino-nano"
+    ],
+    "benches": {
+      "arduino-uno": "crisplib-avr-mcp23017/uno.json",
+      "arduino-nano": "crisplib-avr-mcp23017/nano.json"
+    },
+    "files": {
+      "circuit": "crisplib-avr-mcp23017/uno.json",
+      "rom": "crisplib-avr-mcp23017/cowgol.hex",
+      "intro": "crisplib-avr-mcp23017/intro.md",
+      "introDE": "crisplib-avr-mcp23017/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-avr-mcp23017-ack-pascal",
+    "title": {
+      "en": "CrispLib AVR MCP23017 GPIO expander · ACK Pascal",
+      "de": "CrispLib AVR MCP23017-I/O-Expander · ACK Pascal"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "arduino-uno",
+    "firmwareChip": "atmega328p",
+    "devices": [
+      "arduino-uno",
+      "arduino-nano"
+    ],
+    "benches": {
+      "arduino-uno": "crisplib-avr-mcp23017/uno.json",
+      "arduino-nano": "crisplib-avr-mcp23017/nano.json"
+    },
+    "files": {
+      "circuit": "crisplib-avr-mcp23017/uno.json",
+      "rom": "crisplib-avr-mcp23017/ack-pascal.hex",
+      "intro": "crisplib-avr-mcp23017/intro.md",
+      "introDE": "crisplib-avr-mcp23017/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-avr-ds1621-ack-basic",
+    "title": {
+      "en": "CrispLib AVR DS1621 thermometer · ACK EM BASIC",
+      "de": "CrispLib AVR DS1621-Thermometer · ACK EM BASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "arduino-uno",
+    "firmwareChip": "atmega328p",
+    "devices": [
+      "arduino-uno",
+      "arduino-nano"
+    ],
+    "benches": {
+      "arduino-uno": "crisplib-avr-ds1621/uno.json",
+      "arduino-nano": "crisplib-avr-ds1621/nano.json"
+    },
+    "files": {
+      "circuit": "crisplib-avr-ds1621/uno.json",
+      "rom": "crisplib-avr-ds1621/ack-basic.hex",
+      "intro": "crisplib-avr-ds1621/intro.md",
+      "introDE": "crisplib-avr-ds1621/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-avr-ds1621-crispbasic",
+    "title": {
+      "en": "CrispLib AVR DS1621 thermometer · CrispBASIC",
+      "de": "CrispLib AVR DS1621-Thermometer · CrispBASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "arduino-uno",
+    "firmwareChip": "atmega328p",
+    "devices": [
+      "arduino-uno",
+      "arduino-nano"
+    ],
+    "benches": {
+      "arduino-uno": "crisplib-avr-ds1621/uno.json",
+      "arduino-nano": "crisplib-avr-ds1621/nano.json"
+    },
+    "files": {
+      "circuit": "crisplib-avr-ds1621/uno.json",
+      "rom": "crisplib-avr-ds1621/crispbasic.hex",
+      "intro": "crisplib-avr-ds1621/intro.md",
+      "introDE": "crisplib-avr-ds1621/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-avr-ds1621-logo",
+    "title": {
+      "en": "CrispLib AVR DS1621 thermometer · CrispLogo",
+      "de": "CrispLib AVR DS1621-Thermometer · CrispLogo"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "arduino-uno",
+    "firmwareChip": "atmega328p",
+    "devices": [
+      "arduino-uno",
+      "arduino-nano"
+    ],
+    "benches": {
+      "arduino-uno": "crisplib-avr-ds1621/uno.json",
+      "arduino-nano": "crisplib-avr-ds1621/nano.json"
+    },
+    "files": {
+      "circuit": "crisplib-avr-ds1621/uno.json",
+      "rom": "crisplib-avr-ds1621/logo.hex",
+      "intro": "crisplib-avr-ds1621/intro.md",
+      "introDE": "crisplib-avr-ds1621/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-avr-ds1621-cowgol",
+    "title": {
+      "en": "CrispLib AVR DS1621 thermometer · Cowgol",
+      "de": "CrispLib AVR DS1621-Thermometer · Cowgol"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "arduino-uno",
+    "firmwareChip": "atmega328p",
+    "devices": [
+      "arduino-uno",
+      "arduino-nano"
+    ],
+    "benches": {
+      "arduino-uno": "crisplib-avr-ds1621/uno.json",
+      "arduino-nano": "crisplib-avr-ds1621/nano.json"
+    },
+    "files": {
+      "circuit": "crisplib-avr-ds1621/uno.json",
+      "rom": "crisplib-avr-ds1621/cowgol.hex",
+      "intro": "crisplib-avr-ds1621/intro.md",
+      "introDE": "crisplib-avr-ds1621/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-avr-ds1621-ack-pascal",
+    "title": {
+      "en": "CrispLib AVR DS1621 thermometer · ACK Pascal",
+      "de": "CrispLib AVR DS1621-Thermometer · ACK Pascal"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "arduino-uno",
+    "firmwareChip": "atmega328p",
+    "devices": [
+      "arduino-uno",
+      "arduino-nano"
+    ],
+    "benches": {
+      "arduino-uno": "crisplib-avr-ds1621/uno.json",
+      "arduino-nano": "crisplib-avr-ds1621/nano.json"
+    },
+    "files": {
+      "circuit": "crisplib-avr-ds1621/uno.json",
+      "rom": "crisplib-avr-ds1621/ack-pascal.hex",
+      "intro": "crisplib-avr-ds1621/intro.md",
+      "introDE": "crisplib-avr-ds1621/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-avr-adxl345-ack-basic",
+    "title": {
+      "en": "CrispLib AVR ADXL345 accelerometer · ACK EM BASIC",
+      "de": "CrispLib AVR ADXL345-Beschleunigungssensor · ACK EM BASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "arduino-uno",
+    "firmwareChip": "atmega328p",
+    "devices": [
+      "arduino-uno",
+      "arduino-nano"
+    ],
+    "benches": {
+      "arduino-uno": "crisplib-avr-adxl345/uno.json",
+      "arduino-nano": "crisplib-avr-adxl345/nano.json"
+    },
+    "files": {
+      "circuit": "crisplib-avr-adxl345/uno.json",
+      "rom": "crisplib-avr-adxl345/ack-basic.hex",
+      "intro": "crisplib-avr-adxl345/intro.md",
+      "introDE": "crisplib-avr-adxl345/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-avr-adxl345-crispbasic",
+    "title": {
+      "en": "CrispLib AVR ADXL345 accelerometer · CrispBASIC",
+      "de": "CrispLib AVR ADXL345-Beschleunigungssensor · CrispBASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "arduino-uno",
+    "firmwareChip": "atmega328p",
+    "devices": [
+      "arduino-uno",
+      "arduino-nano"
+    ],
+    "benches": {
+      "arduino-uno": "crisplib-avr-adxl345/uno.json",
+      "arduino-nano": "crisplib-avr-adxl345/nano.json"
+    },
+    "files": {
+      "circuit": "crisplib-avr-adxl345/uno.json",
+      "rom": "crisplib-avr-adxl345/crispbasic.hex",
+      "intro": "crisplib-avr-adxl345/intro.md",
+      "introDE": "crisplib-avr-adxl345/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-avr-adxl345-logo",
+    "title": {
+      "en": "CrispLib AVR ADXL345 accelerometer · CrispLogo",
+      "de": "CrispLib AVR ADXL345-Beschleunigungssensor · CrispLogo"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "arduino-uno",
+    "firmwareChip": "atmega328p",
+    "devices": [
+      "arduino-uno",
+      "arduino-nano"
+    ],
+    "benches": {
+      "arduino-uno": "crisplib-avr-adxl345/uno.json",
+      "arduino-nano": "crisplib-avr-adxl345/nano.json"
+    },
+    "files": {
+      "circuit": "crisplib-avr-adxl345/uno.json",
+      "rom": "crisplib-avr-adxl345/logo.hex",
+      "intro": "crisplib-avr-adxl345/intro.md",
+      "introDE": "crisplib-avr-adxl345/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-avr-adxl345-cowgol",
+    "title": {
+      "en": "CrispLib AVR ADXL345 accelerometer · Cowgol",
+      "de": "CrispLib AVR ADXL345-Beschleunigungssensor · Cowgol"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "arduino-uno",
+    "firmwareChip": "atmega328p",
+    "devices": [
+      "arduino-uno",
+      "arduino-nano"
+    ],
+    "benches": {
+      "arduino-uno": "crisplib-avr-adxl345/uno.json",
+      "arduino-nano": "crisplib-avr-adxl345/nano.json"
+    },
+    "files": {
+      "circuit": "crisplib-avr-adxl345/uno.json",
+      "rom": "crisplib-avr-adxl345/cowgol.hex",
+      "intro": "crisplib-avr-adxl345/intro.md",
+      "introDE": "crisplib-avr-adxl345/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-avr-adxl345-ack-pascal",
+    "title": {
+      "en": "CrispLib AVR ADXL345 accelerometer · ACK Pascal",
+      "de": "CrispLib AVR ADXL345-Beschleunigungssensor · ACK Pascal"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "arduino-uno",
+    "firmwareChip": "atmega328p",
+    "devices": [
+      "arduino-uno",
+      "arduino-nano"
+    ],
+    "benches": {
+      "arduino-uno": "crisplib-avr-adxl345/uno.json",
+      "arduino-nano": "crisplib-avr-adxl345/nano.json"
+    },
+    "files": {
+      "circuit": "crisplib-avr-adxl345/uno.json",
+      "rom": "crisplib-avr-adxl345/ack-pascal.hex",
+      "intro": "crisplib-avr-adxl345/intro.md",
+      "introDE": "crisplib-avr-adxl345/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-avr-sht3x-ack-basic",
+    "title": {
+      "en": "CrispLib AVR SHT3x temperature and humidity · ACK EM BASIC",
+      "de": "CrispLib AVR SHT3x-Temperatur und Luftfeuchtigkeit · ACK EM BASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "arduino-uno",
+    "firmwareChip": "atmega328p",
+    "devices": [
+      "arduino-uno",
+      "arduino-nano"
+    ],
+    "benches": {
+      "arduino-uno": "crisplib-avr-sht3x/uno.json",
+      "arduino-nano": "crisplib-avr-sht3x/nano.json"
+    },
+    "files": {
+      "circuit": "crisplib-avr-sht3x/uno.json",
+      "rom": "crisplib-avr-sht3x/ack-basic.hex",
+      "intro": "crisplib-avr-sht3x/intro.md",
+      "introDE": "crisplib-avr-sht3x/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-avr-sht3x-crispbasic",
+    "title": {
+      "en": "CrispLib AVR SHT3x temperature and humidity · CrispBASIC",
+      "de": "CrispLib AVR SHT3x-Temperatur und Luftfeuchtigkeit · CrispBASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "arduino-uno",
+    "firmwareChip": "atmega328p",
+    "devices": [
+      "arduino-uno",
+      "arduino-nano"
+    ],
+    "benches": {
+      "arduino-uno": "crisplib-avr-sht3x/uno.json",
+      "arduino-nano": "crisplib-avr-sht3x/nano.json"
+    },
+    "files": {
+      "circuit": "crisplib-avr-sht3x/uno.json",
+      "rom": "crisplib-avr-sht3x/crispbasic.hex",
+      "intro": "crisplib-avr-sht3x/intro.md",
+      "introDE": "crisplib-avr-sht3x/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-avr-sht3x-logo",
+    "title": {
+      "en": "CrispLib AVR SHT3x temperature and humidity · CrispLogo",
+      "de": "CrispLib AVR SHT3x-Temperatur und Luftfeuchtigkeit · CrispLogo"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "arduino-uno",
+    "firmwareChip": "atmega328p",
+    "devices": [
+      "arduino-uno",
+      "arduino-nano"
+    ],
+    "benches": {
+      "arduino-uno": "crisplib-avr-sht3x/uno.json",
+      "arduino-nano": "crisplib-avr-sht3x/nano.json"
+    },
+    "files": {
+      "circuit": "crisplib-avr-sht3x/uno.json",
+      "rom": "crisplib-avr-sht3x/logo.hex",
+      "intro": "crisplib-avr-sht3x/intro.md",
+      "introDE": "crisplib-avr-sht3x/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-avr-sht3x-cowgol",
+    "title": {
+      "en": "CrispLib AVR SHT3x temperature and humidity · Cowgol",
+      "de": "CrispLib AVR SHT3x-Temperatur und Luftfeuchtigkeit · Cowgol"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "arduino-uno",
+    "firmwareChip": "atmega328p",
+    "devices": [
+      "arduino-uno",
+      "arduino-nano"
+    ],
+    "benches": {
+      "arduino-uno": "crisplib-avr-sht3x/uno.json",
+      "arduino-nano": "crisplib-avr-sht3x/nano.json"
+    },
+    "files": {
+      "circuit": "crisplib-avr-sht3x/uno.json",
+      "rom": "crisplib-avr-sht3x/cowgol.hex",
+      "intro": "crisplib-avr-sht3x/intro.md",
+      "introDE": "crisplib-avr-sht3x/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-avr-sht3x-ack-pascal",
+    "title": {
+      "en": "CrispLib AVR SHT3x temperature and humidity · ACK Pascal",
+      "de": "CrispLib AVR SHT3x-Temperatur und Luftfeuchtigkeit · ACK Pascal"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "arduino-uno",
+    "firmwareChip": "atmega328p",
+    "devices": [
+      "arduino-uno",
+      "arduino-nano"
+    ],
+    "benches": {
+      "arduino-uno": "crisplib-avr-sht3x/uno.json",
+      "arduino-nano": "crisplib-avr-sht3x/nano.json"
+    },
+    "files": {
+      "circuit": "crisplib-avr-sht3x/uno.json",
+      "rom": "crisplib-avr-sht3x/ack-pascal.hex",
+      "intro": "crisplib-avr-sht3x/intro.md",
+      "introDE": "crisplib-avr-sht3x/intro.de.md"
+    },
+    "kind": "circuit"
   }
 ]

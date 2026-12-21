@@ -156,7 +156,9 @@ try {
     for (const [id, device, image, kind, expectedPart] of [
         ['crisplib-stc89-tcs34725-cowgol', 'stc89c52rc', 'cowgol.ihx', 'emulator', 'color'],
         ['crisplib-stm32-tcs34725-pascal', 'stm32f030', 'pascal.bin', 'stm32f0', 'color'],
-        ['crisplib-avr-l293d-logo', 'arduino-nano', 'logo.hex', 'avr8js', 'avr']
+        ['crisplib-avr-l293d-logo', 'arduino-nano', 'logo.hex', 'avr8js', 'avr'],
+        ['crisplib-avr-mcp23017-ack-basic', 'arduino-uno', 'ack-basic.hex', 'avr8js', 'mcp23017'],
+        ['crisplib-avr-sht3x-ack-pascal', 'arduino-nano', 'ack-pascal.hex', 'avr8js', 'sht3x']
     ]) {
         await openNativeCrispLibExample(page, id, device);
         await page.waitForFunction(({image, kind, device, expectedPart}) => {
