@@ -25,9 +25,6 @@ Rules for this file (read before editing):
 
 - Handoff T4–T8 (docs/HANDOFF-2026-12-11-MAIN-GREEN.md): P21 blocking again, new circuit not inheriting the previous clock, device reset audit, census drift, Robot Lab speed wait.
   *Done when:* each meets its definition of done in the handoff doc.
-- Replace age labels with one 5-step level scale (owner decision 2026-12-20): 1 Discover/Einstieg, 2 Foundation/Grundlagen, 3 Practitioner/Anwendung, 4 Advanced/Fortgeschritten, 5 Research/Forschung. Lessons drop `ageGuidance` (keep `depth`), trails drop `audience` for a level range from their stations, the impedance trail's station ages become levels; cw-circuit-ui's gallery filter and stars cover 1–5 (today 4–5 show nothing, and the trail reader throws on `'☆'.repeat(3 - 4)`).
-  Owned by branch `feat/levels-not-ages` (#2929), with cw-circuit-ui#281 and sb3-creator#327 (2026-12-20).
-  *Done when:* no `ageGuidance`/`audience` remains in lesson or curriculum data, the gallery filters and shows all five levels, and the trail reader opens `76-multimeter`.
 - Fix main's reds left after #2887 and the 2026-12-19 merges (Build 50534446247: rename leftovers, cw-board's MPL relicence, unwired modules, the Arcade differential's posted-error stop, EV3 Wi-Fi Tauri ACL).
   Owned by branch `fix/main-red-5` ([claim](lanes/2026-12-19-main-red-followup.md)): round 5 fixes Build 50660735496 (Arcade menu-shadow buttons, 27 uncatalogued cw-board parts, the unseated nRF24 bench, schematic baselines, the Stage-bus teardown order). Left: confirm main's next full Build, and the micro:bit flash gate that fails only on CI's Linux runner.
   *Done when:* main's Build and deploy complete green, or each remaining red has a written owner decision.
