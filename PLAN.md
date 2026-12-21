@@ -150,6 +150,20 @@ Rules for this file (read before editing):
 
 ## Circuits, instruments and CrispLib peripherals — [notes](notes/circuits.md)
 
+- Finish the Circuit release checks for [PR #2924](https://github.com/CrispStrobe/crispwright/pull/2924).
+  The release repair stage merges current app main, adopts the AVR ADC fix,
+  and qualifies the seated nRF24 bench on seven boards.
+  *Done when:* the app unit jobs pass with the real debugger bindings,
+  the CAD tangent browser closes its sketch dialog, the Arcade browser
+  completes its reference run, and the required release checks pass on
+  the same app revision.
+- Fold current board and Circuit UI changes into the next shared pin update.
+  *Done when:* the combined board keeps the STM32G030 GPIO profile and the
+  qualified classic CPU paths, and an exact-pin browser run confirms that
+  all eight MAX7219 rows appear and routing ends on the intended pads.
+  Verify package provenance and run the required board workflow once for
+  the combined revision.
+
 - Publish the micro:bit V2 Circuit gallery on the qualified LabWired pin; open all five mixed-bus cards on a combined release deployment.
   *Done when:* each card shows `BUS OK` and drives MAX7219 and SSD1306 on the served revision.
 - Make the package record board, compiler, CrispLib and image revisions; reconcile open Circuit PRs (ACK #324, CrispLogo #88) in dependency order.

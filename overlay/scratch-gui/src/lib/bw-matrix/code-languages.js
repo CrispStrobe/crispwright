@@ -237,6 +237,7 @@ const circuitBasicControllers = {
     esp8266: ['esp8266'],
     microbit: ['microbit', 'microbit_breakout'],
     stm32f030: ['stm32f030'],
+    attiny88: ['attiny88'],
     stc89c52rc: ['mcu']
 };
 export const CIRCUIT_BASIC_DEVICES = Object.freeze(Object.keys(circuitBasicControllers));

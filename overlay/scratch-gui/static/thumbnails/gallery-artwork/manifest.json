@@ -3267,10 +3267,10 @@
     },
     "crisplib-nrf24": {
       "source": "static/code-examples/crisplib-nrf24-bench.json",
-      "input": "3e6b48b205702b54fc1e547edead67ccd575b6095ec741b6ae6a2252ed85c137",
+      "input": "7a604e0be983efd46e304526ab1a1050c3fa633bd19c3a6e56798022b21a5675",
       "renderer": "fbd0116a93fbd0f78895e212b8e105023e72155834505865ebc54746857117f5",
-      "artwork": "557c09fb3e888d5a5d51cfcc01a58963aaae8b2ae9a2c5e625f7bd11fd08d422.svg",
-      "bytes": 15239
+      "artwork": "bad34b86840c718350c3448d1aa9b81792dda33671ea49b0203c95e51a29efc5.svg",
+      "bytes": 15615
     },
     "crisplib-mpu6050": {
       "source": "static/code-examples/crisplib-sensor-snapshots-bench.json",
