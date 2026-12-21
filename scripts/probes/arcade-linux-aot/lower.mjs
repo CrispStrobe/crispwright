@@ -3836,16 +3836,33 @@ game_continue_after_tile_move(${resume});`));
         if (api === 'mp.setPlayerSprite') {
             if (contact) refuse(form, 'Bind multiplayer sprites outside synchronous tile and wall callbacks.');
             const [player, sprite] = call(form, 2);
-            const id = selectedPlayer(player, scope);
+            const selector = unwrapHandler(player);
+            const bySprite = projectDependencies?.multiplayer === '*' && !scope.has('mp') &&
+                ts.isCallExpression(selector) && name(selector.expression) === 'mp.getPlayerBySprite';
+            const setup = [];
+            let id;
+            if (bySprite) {
+                const [argument] = call(selector, 1);
+                const actor = unwrapHandler(argument);
+                if (actor.kind === ts.SyntaxKind.NullKeyword) refuse(actor, 'Select a multiplayer player from a Sprite object.');
+                const ref = managedSpriteRef(actor, scope) ??
+                    `game_capture_sprite(${namedSprite(actor, 'Select a multiplayer player from a Sprite object.', false, scope)})`;
+                id = 'arcade_player_lookup_' + spriteLocalCount++;
+                // Resolve the player before the replacement expression can create or rebind a sprite.
+                setup.push(`const unsigned ${id} = game_mp_player_for_sprite(${ref}, __FILE__, __LINE__);`);
+            } else {
+                id = selectedPlayer(player, scope);
+            }
             if (isSpriteInitializer(sprite)) {
                 if (inSpriteCallback && !inDeferredOverlap) refuse(sprite, 'Create Arcade sprites outside synchronous contact callbacks.');
                 const ref = 'arcade_player_binding_' + spriteLocalCount++;
-                return body([`struct arcade_sprite_ref ${ref};`, createSprite(sprite, {managed: true, slot: ref}, scope),
+                return body([...setup, `struct arcade_sprite_ref ${ref};`, createSprite(sprite, {managed: true, slot: ref}, scope),
                     `game_mp_bind_sprite(${id}, ${ref});`]);
             }
             const ref = managedSpriteRef(sprite, scope) ??
                 `game_capture_sprite(${namedSprite(sprite, 'Bind a named Arcade sprite to a player.', false, scope)})`;
-            return `game_mp_bind_sprite(${id}, ${ref});`;
+            const bind = `game_mp_bind_sprite(${id}, ${ref});`;
+            return setup.length ? body([...setup, bind]) : bind;
         }
         if (api === 'mp.moveWithButtons') {
             if (contact) refuse(form, 'Change multiplayer movement outside synchronous tile and wall callbacks.');

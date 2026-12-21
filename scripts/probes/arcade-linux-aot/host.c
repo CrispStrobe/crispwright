@@ -2713,7 +2713,19 @@ struct arcade_sprite_ref game_mp_player_sprite(unsigned player) {
     return multiplayer_bindings[current_dialog_depth()][player - 1].sprite;
 }
 
+unsigned game_mp_player_for_sprite(struct arcade_sprite_ref sprite, const char *source, int line) {
+    if (!sprite.generation) {
+        SDL_SetError("%s:%d: Select a multiplayer player from a Sprite object.", source, line);
+        fail("Select Arcade player");
+    }
+    for (unsigned player = 1; player <= ARCADE_PLAYERS; ++player) {
+        if (same_sprite(game_mp_player_sprite(player), sprite)) return player;
+    }
+    return 0;
+}
+
 void game_mp_bind_sprite(unsigned player, struct arcade_sprite_ref sprite) {
+    if (!player) return;
     struct multiplayer_binding *binding = &multiplayer_bindings[current_dialog_depth()][player - 1];
     if (binding->controls && live_sprite_ref(binding->sprite)) {
         game_stop_player_control(player, binding->sprite.slot);
