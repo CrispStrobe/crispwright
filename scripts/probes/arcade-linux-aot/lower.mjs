@@ -914,7 +914,7 @@ game_continue_after_tile_move(${resume});`));
             if (api === 'sprites.allOfKind' || (usesSpriteUtil && api === 'spriteutils.getSpritesWithin') ||
                 indexedSpriteSetCall(operation)) return SPRITE_LIST;
             if (api === 'tiles.getTilesByType') return TILE_LOCATION_LIST;
-            if (api === 'tiles.getTileLocation' || api === 'tiles.getRandomTileByType') return TILE_LOCATION;
+            if (['tiles.getTileLocation', 'tiles.getRandomTileByType', 'tiles.locationOfSprite'].includes(api)) return TILE_LOCATION;
             if (api === 'scene.getTilesByType' && usesColorCodedTilemap && !functions.has(api)) return LEGACY_TILE_LIST;
             const member = operation.expression;
             if (ts.isPropertyAccessExpression(member) && member.name.text === 'blit') return 'boolean';
@@ -924,7 +924,7 @@ game_continue_after_tile_move(${resume});`));
                 if (['getAction', 'getInterval'].includes(member.name.text)) return 'number';
             }
             if (INTEGER_MATH.has(api) || CENTER_ROUNDING.has(api) || api === 'Math.constrain' ||
-                api === 'randint' || api === 'Math.randomRange' || api === 'controller.acceleration') return 'number';
+                api === 'randint' || api === 'Math.randomRange' || api === 'controller.acceleration' || api === 'tiles.screenCoordinateToTile') return 'number';
             return api === 'Math.percentChance' ? 'boolean' : null;
         }, node => isImageInitializer(node) || isSpriteImageMember(node) || knownNamespaceImages.has(imageAssetName(node)),
         node => inferredMotion(node, true),
@@ -2034,7 +2034,7 @@ game_continue_after_tile_move(${resume});`));
         if (listItemSource(form, scope)?.list.type === TILE_LOCATION_LIST) return true;
         if (!ts.isCallExpression(form)) return false;
         return functions.get(procedureId(form))?.resultType === TILE_LOCATION ||
-            ['tiles.getTileLocation', 'tiles.getRandomTileByType'].includes(name(form.expression)) ||
+            ['tiles.getTileLocation', 'tiles.getRandomTileByType', 'tiles.locationOfSprite'].includes(name(form.expression)) ||
             (ts.isPropertyAccessExpression(form.expression) && ['tilemapLocation', 'getNeighboringLocation'].includes(form.expression.name.text));
     };
     const imageRowsReference = rows => {
@@ -2189,6 +2189,7 @@ game_continue_after_tile_move(${resume});`));
             return coordinateOperand(node.operand, scope);
         }
         if (!ts.isBinaryExpression(node)) return false;
+        if (isDialogConcatenation(node, scope)) return false;
         const operator = name(node.operatorToken);
         return operator === '/' || operator === '**' || (operator === '||' || COORDINATE_ARITHMETIC.has(operator)) &&
             (coordinateOperand(node.left, scope) || coordinateOperand(node.right, scope));
@@ -2230,7 +2231,7 @@ game_continue_after_tile_move(${resume});`));
             if (node.operatorToken.kind === ts.SyntaxKind.BarBarToken || node.operatorToken.kind === ts.SyntaxKind.AsteriskAsteriskToken) {
                 return coordinateOperand(node, scope);
             }
-            if (COORDINATE_ARITHMETIC.has(name(node.operatorToken))) {
+            if (!isDialogConcatenation(node, scope) && COORDINATE_ARITHMETIC.has(name(node.operatorToken))) {
                 return isLiteralQuotient(ts, node) || readsMotionValue(node.left, scope) || readsMotionValue(node.right, scope);
             }
         }
@@ -2284,10 +2285,8 @@ game_continue_after_tile_move(${resume});`));
         }
         const operator = name(node.operatorToken);
         if (operator === '**') {
-            if (!ts.isNumericLiteral(node.right) || Number(node.right.text) !== 2) {
-                refuse(node.right, 'Use an Arcade squared distance with a literal exponent of 2.');
-            }
-            return `pow(${coordinateExpression(node.left, scope)}, 2.0)`;
+            return orderedCoordinates([node.left, node.right], scope,
+                args => `arcade_real_pow(${args.join(', ')})`);
         }
         if (operator === '||') {
             return values.numericFallback(coordinateExpression(node.left, scope), coordinateExpression(node.right, scope), 'real').code;
@@ -2823,6 +2822,11 @@ game_continue_after_tile_move(${resume});`));
             const [image] = call(form, 1);
             return {type: TILE_LOCATION, code: `game_random_tile(${imageReference(image, 32, scope)})`};
         }
+        if (api === 'Math.idiv') {
+            const nodes = call(form, 2);
+            const operands = nodes.map(node => ({type: 'number', code: shimInteger(node, scope)}));
+            return {type: 'number', code: sequence(nodes, operands, args => `arcade_idiv(${args.join(', ')})`)};
+        }
         if (INTEGER_MATH.has(api)) {
             const [helper, arity, diagnostic] = INTEGER_MATH.get(api);
             const nodes = call(form, arity);
@@ -2858,6 +2862,15 @@ game_continue_after_tile_move(${resume});`));
             const dimension = api === 'tiles.tileWidth' ? 'game_tilemap_width()' :
                 `game_tilemap_dimension(${api === 'tiles.tilemapColumns'})`;
             return {type: 'number', code: dimension};
+        }
+        if (api === 'tiles.locationOfSprite' || api === 'tiles.screenCoordinateToTile') {
+            requireArcadeTilemaps(form);
+            const [argument] = call(form, 1);
+            if (api === 'tiles.screenCoordinateToTile') {
+                return {type: 'number', code: 'game_screen_coordinate_tile(' + shimInteger(argument, scope) + ')'};
+            }
+            const slot = namedSprite(unwrapHandler(argument), 'Read the tile location of an Arcade Sprite.', false, scope);
+            return {type: TILE_LOCATION, code: 'game_sprite_tile(' + slot + ')'};
         }
         if (api === 'tiles.getTileLocation') {
             const emit = args => `game_tile_location(${args.join(', ')})`;
@@ -4774,13 +4787,6 @@ game_continue_after_tile_move(${resume});`));
                 }
                 return type === 'boolean' ? OPTIONAL_BOOLEAN : type;
             }
-            if (node.initializer) {
-                const value = node.initializer;
-                const literal = (type === 'number' && (ts.isNumericLiteral(value) || values.isNegativeNumberLiteral(value))) ||
-                    (type === 'boolean' && [ts.SyntaxKind.TrueKeyword, ts.SyntaxKind.FalseKeyword].includes(value.kind)) ||
-                    (type === IMAGE_REFERENCE && value.kind === ts.SyntaxKind.NullKeyword);
-                if (!literal) refuse(value, 'Use a number or boolean literal or a null Image for an Arcade parameter default.');
-            }
             if (comparesNumberParameterWithNull(node)) return NULLABLE_INTEGER;
             return type === 'number' && motionValues.has(node) ? 'real' : type;
         });
@@ -4817,7 +4823,15 @@ game_continue_after_tile_move(${resume});`));
             const lower = () => {
                 // Pinned PXT substitutes defaults for omitted arguments. An
                 // authored undefined reaches the callee without substitution.
-                if (!node && parameter.initializer) return procedureArgument(parameter.initializer, type, globals);
+                if (!node && parameter.initializer) {
+                    const value = parameter.initializer;
+                    const numeric = type === 'number' || type === 'real';
+                    const literal = (numeric && (ts.isNumericLiteral(value) || values.isNegativeNumberLiteral(value))) ||
+                        (type === 'boolean' && [ts.SyntaxKind.TrueKeyword, ts.SyntaxKind.FalseKeyword].includes(value.kind)) ||
+                        ((type === 'text' || type === IMAGE_REFERENCE) && value.kind === ts.SyntaxKind.NullKeyword);
+                    if (!literal) refuse(value, 'Use a number or boolean literal or a null string or Image for an Arcade parameter default.');
+                    return procedureArgument(value, type, globals);
+                }
                 if (parameter.questionToken) {
                     if (type === SPRITE_REFERENCE && !node) return {type, code: '(struct arcade_sprite_ref){0}'};
                     if (type !== SPRITE_REFERENCE && (!node || values.undefinedValue(node, scope))) {
@@ -5418,13 +5432,14 @@ game_continue_after_tile_move(${resume});`));
     }
 
     function textValue (node, scope) {
-        const literal = (part, text) => `(struct arcade_text_value){${textSpriteLiteral(part, text, true, 128)}}`;
+        const literal = (part, text) => `(struct arcade_text_value){.data = ${textSpriteLiteral(part, text, true, 128)}}`;
         const join = (left, right) => `game_text_join(${left}, ${right}, __FILE__, __LINE__)`;
         function operand (part) {
-            const value = values.expression(part, scope, 'text');
+            const type = coordinateOperand(part, scope) ? 'real' : 'text';
+            const value = values.expression(part, scope, type);
             if (value.type === 'text') return value;
             if (value.type === 'boolean') return {type: 'text', code:
-                `((${value.code}) ? (struct arcade_text_value){u"true"} : (struct arcade_text_value){u"false"})`};
+                `((${value.code}) ? (struct arcade_text_value){.data = u"true"} : (struct arcade_text_value){.data = u"false"})`};
             if (['number', 'real'].includes(value.type)) return {type: 'text', code:
                 `game_text_number(${value.code}, __FILE__, __LINE__)`};
             refuse(part, 'Use text, numbers or booleans inside an Arcade string.');
@@ -5450,26 +5465,28 @@ game_continue_after_tile_move(${resume});`));
         const appendText = code => setup.push(`game_dialog_append_text(&${buffer}, ${code}, __FILE__, __LINE__);`);
         const appendLiteral = (literal, text) => appendText(encode(literal, text, multiline, limit));
         let code = data;
-        function append (part, testPresence = false) {
-            if (ts.isParenthesizedExpression(part)) return append(part.expression, testPresence);
+        function append (part, testPresence = false, stringify = false) {
+            if (ts.isParenthesizedExpression(part)) return append(part.expression, testPresence, stringify);
             if (ts.isStringLiteralLike(part)) return appendLiteral(part, part.text);
             if (ts.isTemplateExpression(part)) {
                 appendLiteral(part.head, part.head.text);
                 for (const span of part.templateSpans) {
-                    append(span.expression);
+                    append(span.expression, false, true);
                     appendLiteral(span.literal, span.literal.text);
                 }
                 return;
             }
             if (isDialogConcatenation(part, scope)) {
-                append(part.left);
-                append(part.right);
+                append(part.left, false, true);
+                append(part.right, false, true);
                 return;
             }
             const value = coordinateOperand(part, scope) ?
-                {type: 'real', code: coordinateExpression(part, scope)} : values.expression(part, scope);
+                {type: 'real', code: coordinateExpression(part, scope)} : values.expression(part, scope, stringify ? 'text' : undefined);
             if (value.type === 'text') {
-                appendText(`(${value.code}).data`);
+                if (stringify) {
+                    setup.push(`game_dialog_append_text_value(&${buffer}, ${value.code}, __FILE__, __LINE__);`);
+                } else appendText(`(${value.code}).data`);
                 if (testPresence) code = `(${data}[0] ? ${data} : NULL)`;
                 return;
             }

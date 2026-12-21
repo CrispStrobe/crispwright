@@ -865,10 +865,14 @@ struct arcade_tile_location game_neighbor_tile(struct arcade_tile_location locat
     return game_tile_location(column + dx, location.row + dy);
 }
 
+int32_t game_screen_coordinate_tile(int32_t pixel) {
+    return (int32_t)floor_divide(pixel, current_tile_size);
+}
+
 struct arcade_tile_location game_sprite_tile(unsigned slot) {
     const struct arcade_sprite *sprite = &sprites[slot];
-    return game_tile_location((int32_t)floor_divide(sprite->x_fp / SUBPIXELS, current_tile_size),
-        (int32_t)floor_divide(sprite->y_fp / SUBPIXELS, current_tile_size));
+    return game_tile_location(game_screen_coordinate_tile(sprite->x_fp / SUBPIXELS),
+        game_screen_coordinate_tile(sprite->y_fp / SUBPIXELS));
 }
 
 static bool jumps_across_wall_steps(int64_t dx, int64_t dy);
@@ -4756,7 +4760,22 @@ int32_t game_text_compare(struct arcade_text_value left, struct arcade_text_valu
 }
 
 bool game_text_equal(struct arcade_text_value left, struct arcade_text_value right) {
-    return game_text_compare(left, right) == 0;
+    return left.kind == right.kind && game_text_compare(left, right) == 0;
+}
+
+bool game_text_equal_loose(struct arcade_text_value left, struct arcade_text_value right) {
+    return (left.kind != ARCADE_TEXT_STRING && right.kind != ARCADE_TEXT_STRING) || game_text_equal(left, right);
+}
+
+static const char16_t *text_for_concatenation(const struct arcade_text_value *value) {
+    if (value->kind == ARCADE_TEXT_NULL) return u"null";
+    if (value->kind == ARCADE_TEXT_UNDEFINED) return u"undefined";
+    return value->data;
+}
+
+void game_dialog_append_text_value(struct arcade_dialog_buffer *buffer, struct arcade_text_value value,
+    const char *source, int line) {
+    game_dialog_append_text(buffer, text_for_concatenation(&value), source, line);
 }
 
 struct arcade_text_value game_text_from_char_code(double value, const char *source, int line) {
@@ -4774,8 +4793,8 @@ struct arcade_text_value game_text_join(struct arcade_text_value left, struct ar
     const char *source, int line) {
     struct arcade_text_value result = {0};
     struct arcade_dialog_buffer buffer = {result.data, 0, sizeof(result.data) / sizeof(result.data[0])};
-    game_dialog_append_text(&buffer, left.data, source, line);
-    game_dialog_append_text(&buffer, right.data, source, line);
+    game_dialog_append_text(&buffer, text_for_concatenation(&left), source, line);
+    game_dialog_append_text(&buffer, text_for_concatenation(&right), source, line);
     return result;
 }
 

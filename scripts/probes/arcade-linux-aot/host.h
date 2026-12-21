@@ -160,6 +160,7 @@ int32_t game_tile_location_edge(struct arcade_tile_location location, bool horiz
         const char *source, int line);
 struct arcade_tile_location game_neighbor_tile(struct arcade_tile_location location, int dx, int dy,
         const char *source, int line);
+int32_t game_screen_coordinate_tile(int32_t pixel);
 struct arcade_tile_location game_sprite_tile(unsigned slot);
 struct arcade_tile_location game_random_tile(const struct arcade_image *image);
 unsigned game_tile_count(const struct arcade_image *image);
@@ -429,8 +430,10 @@ void game_set_finish_scoring(enum arcade_scoring scoring);
 void game_set_default_finish_score(bool win, const struct arcade_score *score);
 void game_set_finish_score(bool win, const struct arcade_score *score, int volume, bool loop);
 void game_set_finish_message(bool win, const char16_t *message);
+enum arcade_text_kind { ARCADE_TEXT_STRING, ARCADE_TEXT_NULL, ARCADE_TEXT_UNDEFINED };
 struct arcade_text_value {
     char16_t data[129];
+    enum arcade_text_kind kind;
 };
 struct arcade_text_value game_sprite_data_read_string(struct arcade_sprite_ref sprite, int key,
     const char *source, int line);
@@ -438,6 +441,7 @@ void game_sprite_data_write_string(struct arcade_sprite_ref sprite, int key, str
     const char *source, int line);
 int32_t game_text_compare(struct arcade_text_value left, struct arcade_text_value right);
 bool game_text_equal(struct arcade_text_value left, struct arcade_text_value right);
+bool game_text_equal_loose(struct arcade_text_value left, struct arcade_text_value right);
 struct arcade_text_value game_text_from_char_code(double value, const char *source, int line);
 struct arcade_text_value game_text_join(struct arcade_text_value left, struct arcade_text_value right,
     const char *source, int line);
@@ -448,6 +452,8 @@ struct arcade_dialog_buffer {
     size_t length, capacity;
 };
 void game_dialog_append_text(struct arcade_dialog_buffer *buffer, const char16_t *value, const char *source, int line);
+void game_dialog_append_text_value(struct arcade_dialog_buffer *buffer, struct arcade_text_value value,
+    const char *source, int line);
 void game_dialog_append_number(struct arcade_dialog_buffer *buffer, double value, const char *source, int line);
 struct arcade_dialog_glyph {
     uint32_t key;
