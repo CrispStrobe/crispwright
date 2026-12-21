@@ -331,7 +331,7 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
     const intervalLayouts = new Map();
     let intervalActivation = null;
     const backgroundFibers = new Map();
-    const timerCallbacks = new Map(), debounceKeys = new Map(), throttleKeys = new Map();
+    const timerCallbacks = new Map();
     let layerCount = 0;
     const overlaps = [];
     const spriteEvents = [];
@@ -3172,20 +3172,42 @@ game_continue_after_tile_move(${resume});`));
         const callback = args.at(-1);
         if (!syncCallback(callback)) refuse(callback, 'Use a parameterless Arcade timer callback block.');
         const delay = method === 'background' ? '0' : integerExpression(args.at(-2), scope);
-        let state = null;
-        if (keyed) {
-            const key = args[0];
-            if (!ts.isStringLiteralLike(key)) refuse(key, 'Use a literal Arcade debounce or throttle key.');
-            const keys = method === 'debounce' ? debounceKeys : throttleKeys;
-            if (!keys.has(key.text)) keys.set(key.text, 'arcade_' + method + '_key_' + keys.size);
-            state = keys.get(key.text);
+        const key = keyed ? values.requireType(args[0], values.expression(args[0], scope, 'text'), 'text') : null;
+        if (method === 'throttle') {
+            if (containsOperation(callback.body, node => waitsInTileHandler(node) || nestedProcedureWait(node) ||
+                (tileWaits && isExplicitMove(node)))) {
+                refuse(callback, 'Use a throttle callback that completes without waiting.');
+            }
+            const site = spriteLocalCount++;
+            const end = `arcade_throttle_return_${site}`;
+            const previous = procedureReturn;
+            procedureReturn = {type: null, exit: `goto ${end};`};
+            let effects;
+            try {
+                // In the pinned package the callback runs before the hold
+                // starts, so it can observe and change the caller's locals.
+                effects = statements(callback.body, new Map(scope), true);
+            } finally {
+                procedureReturn = previous;
+            }
+            return body([
+                `struct arcade_timer_key *timer_key = game_timer_key(${key});`,
+                `int32_t timer_delay = ${delay};`,
+                `if (game_throttle_ready(timer_key)) ${body([
+                    ...effects,
+                    ...(effects.some(effect => effect.includes(`goto ${end};`)) ? [`${end}:;`] : []),
+                    'game_throttle_hold(timer_key, timer_delay);'
+                ])}`
+            ]);
         }
         let entry = timerCallbacks.get(form);
         if (!entry) {
             entry = {callback, method, symbol: 'arcade_timer_' + timerCallbacks.size};
             timerCallbacks.set(form, entry);
         }
-        return `${entry.symbol}_schedule(${delay}, ${state ? '&' + state : 'NULL'});`;
+        if (!keyed) return `${entry.symbol}_schedule(${delay});`;
+        return sequence(args.slice(0, 2), [{type: 'text', code: key}, {type: 'number', code: delay}],
+            ([text, duration]) => `${entry.symbol}_schedule(${duration}, game_timer_key(${text}))`) + ';';
     }
 
     const imageWriters = new Map([
@@ -6579,22 +6601,17 @@ arcade_resume_${step}:;`);
             continue;
         }
         const effects = statements(callback.body, new Map(globals), true, false, false, fiber);
-        const throttle = method === 'throttle';
-        if (throttle && fiber.steps) refuse(callback, 'Use a throttle callback that completes without waiting.');
-        const state = throttle ? 'uint64_t *state' : 'struct arcade_fiber **state';
+        const debounce = method === 'debounce';
+        const params = debounce ? 'int32_t delay, struct arcade_timer_key *key' : 'int32_t delay';
         const size = fiber.fields.length ? 'sizeof(struct ' + symbol + '_locals)' : '0';
-        const schedule = throttle ? 'game_throttle_timer' : 'game_schedule_timer';
-        timerDeclarations.push(`static void ${symbol}_schedule(int32_t delay, ${state});`);
-        timerCode.push(...fiberStep(fiber, symbol, effects), `static void ${symbol}_schedule(int32_t delay, ${state}) ${body([
-            `${schedule}(${symbol}_step, ${size}, delay, state);`
+        const schedule = debounce ? 'game_schedule_debounce' : 'game_schedule_timer';
+        timerDeclarations.push(`static void ${symbol}_schedule(${params});`);
+        timerCode.push(...fiberStep(fiber, symbol, effects), `static void ${symbol}_schedule(${params}) ${body([
+            `${schedule}(${symbol}_step, ${size}, delay${debounce ? ', key' : ''});`
         ])}`);
     }
     const frameCode = generatedFrame();
     const lifecycleDeclarations = spriteEvents.map(({symbol}) => `static void ${symbol}(unsigned);`);
-    const timerKeys = [
-        ...[...debounceKeys.values()].map(symbol => `static struct arcade_fiber *${symbol};`),
-        ...[...throttleKeys.values()].map(symbol => `static uint64_t ${symbol};`)
-    ];
     function renderStatement (node, scope) {
         const readOnly = expression => {
             if (containsOperation(expression, child => ts.isCallExpression(child) &&
@@ -6734,7 +6751,7 @@ arcade_resume_${step}:;`);
     const definitions = [
         ...spriteBindings, ...declared, ...namespaceStates, ...handlerDeclarations, ...lifecycleDeclarations,
         ...[...actionAnimations.values()].map(({symbol}) => 'static unsigned ' + symbol + ' = ' + nullActionAnimation + ';'),
-        ...timerKeys, ...timerDeclarations, ...backgroundDeclarations, ...procedureSignatures, ...procedures, ...spriteFilters.map(filter => filter.definition), ...compiledHandlers.values(), ...hudHandlers, ...keyboardHandlers, ...compiledPointerHandlers,
+        ...timerDeclarations, ...backgroundDeclarations, ...procedureSignatures, ...procedures, ...spriteFilters.map(filter => filter.definition), ...compiledHandlers.values(), ...hudHandlers, ...keyboardHandlers, ...compiledPointerHandlers,
         ...lifecycleHandlers, ...statusHandlers, ...overlapHandlers, ...wallHandlers, ...tileHandlers,
         ...generatedBackground, ...startupPredicates, ...renderDefinitions, ...startup, ...frameCode, ...timerCode, ...controllerHandlers,
         `const struct arcade_player_input arcade_player_inputs[ARCADE_PLAYERS] = ${controllerTable};`

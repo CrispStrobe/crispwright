@@ -6672,7 +6672,7 @@ void game_schedule_timeout(void (*run)(struct arcade_fiber *), size_t local_size
     schedule_fiber(fiber, clock_millis + (uint32_t)ceil(delay), false);
 }
 
-void game_schedule_timer(void (*run)(struct arcade_fiber *), size_t size, int32_t delay,
+static void schedule_timer(void (*run)(struct arcade_fiber *), size_t size, int32_t delay,
         struct arcade_fiber **pending) {
     if (hud.game_over) return;
     if (pending && *pending) release_fiber(*pending);
@@ -6683,10 +6683,43 @@ void game_schedule_timer(void (*run)(struct arcade_fiber *), size_t size, int32_
     schedule_fiber(fiber, clock_millis + (uint32_t)delay, delay == 0);
 }
 
-void game_throttle_timer(void (*run)(struct arcade_fiber *), size_t size, int32_t delay, uint64_t *until) {
-    if (hud.game_over || clock_millis < *until) return;
-    run_independent_fiber(new_timer(run, size));
-    if (delay >= 0) *until = clock_millis + (delay > 0 ? (uint32_t)delay : 1);
+struct arcade_timer_key {
+    struct arcade_timer_key *next;
+    struct arcade_text_value text;
+    struct arcade_fiber *pending;
+    uint64_t until;
+};
+static struct arcade_timer_key *timer_keys;
+
+struct arcade_timer_key *game_timer_key(struct arcade_text_value text) {
+    for (struct arcade_timer_key *key = timer_keys; key; key = key->next) {
+        if (game_text_equal(key->text, text)) return key;
+    }
+    struct arcade_timer_key *key = malloc(sizeof(*key));
+    if (!key) {
+        SDL_OutOfMemory();
+        fail("Remember Arcade timer key");
+    }
+    *key = (struct arcade_timer_key){.next = timer_keys, .text = text};
+    timer_keys = key;
+    return key;
+}
+
+void game_schedule_timer(void (*run)(struct arcade_fiber *), size_t size, int32_t delay) {
+    schedule_timer(run, size, delay, NULL);
+}
+
+void game_schedule_debounce(void (*run)(struct arcade_fiber *), size_t size, int32_t delay,
+        struct arcade_timer_key *key) {
+    schedule_timer(run, size, delay, &key->pending);
+}
+
+bool game_throttle_ready(const struct arcade_timer_key *key) {
+    return !hud.game_over && clock_millis >= key->until;
+}
+
+void game_throttle_hold(struct arcade_timer_key *key, int32_t delay) {
+    if (delay >= 0) key->until = clock_millis + (delay > 0 ? (uint32_t)delay : 1);
 }
 
 void game_start_overlap_script(void (*run)(struct arcade_fiber *), size_t local_size, unsigned first, unsigned second) {
@@ -8309,6 +8342,11 @@ int main(int argc, char **argv) {
     }
 
     for (unsigned index = 0; index < MAX_FIBERS; index++) release_fiber(&fibers[index]);
+    while (timer_keys) {
+        struct arcade_timer_key *key = timer_keys;
+        timer_keys = key->next;
+        free(key);
+    }
     while (callback_contexts) {
         struct arcade_callback_context *context = callback_contexts;
         callback_contexts = context->next;

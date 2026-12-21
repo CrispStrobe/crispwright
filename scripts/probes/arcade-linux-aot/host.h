@@ -513,9 +513,13 @@ void game_track_fiber_workers(struct arcade_fiber *fiber, const size_t *offsets,
 void game_track_fiber_contexts(struct arcade_fiber *fiber, const size_t *offsets, size_t count);
 void game_schedule_timeout(void (*run)(struct arcade_fiber *), size_t local_size, double delay,
     void *captures, size_t capture_size, const struct arcade_callback_roots *roots);
-void game_schedule_timer(void (*run)(struct arcade_fiber *), size_t size, int32_t delay,
-    struct arcade_fiber **pending);
-void game_throttle_timer(void (*run)(struct arcade_fiber *), size_t size, int32_t delay, uint64_t *until);
+struct arcade_timer_key;
+struct arcade_timer_key *game_timer_key(struct arcade_text_value text);
+void game_schedule_timer(void (*run)(struct arcade_fiber *), size_t size, int32_t delay);
+void game_schedule_debounce(void (*run)(struct arcade_fiber *), size_t size, int32_t delay,
+    struct arcade_timer_key *key);
+bool game_throttle_ready(const struct arcade_timer_key *key);
+void game_throttle_hold(struct arcade_timer_key *key, int32_t delay);
 void *game_fiber_locals(const struct arcade_fiber *fiber);
 void game_track_fiber_images(struct arcade_fiber *fiber, const size_t *offsets, size_t count);
 void game_track_fiber_sprites(struct arcade_fiber *fiber, const size_t *offsets, size_t count);
