@@ -125,7 +125,7 @@
   ],
   "sources": {
     "crisplib": {
-      "revision": "0f179cbce90ce26c14bcc83031a3e6fb84d6fa19",
+      "revision": "67774da82180bfa401daf8dfefe5c7253e85a874",
       "license": "MIT"
     },
     "ackInterpreter": {
