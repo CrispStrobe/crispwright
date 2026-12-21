@@ -56,7 +56,8 @@ test('invalid or unsupported shard requests refuse instead of falling back to an
 test('unit shards retain exact integrated build prerequisites and hard deployment/census gates',()=>{
     for(const key of ['build','unit','deploy'])assert.ok(jobs.has(key),key);
     const unit=jobs.get('unit'),build=jobs.get('build'),deploy=jobs.get('deploy');
-    assert.match(unit,/timeout-minutes: 30/);
+    // 40, not 30: shards take 17-30 minutes; on 2026-12-21 shard 5 hit 30 with no test failed.
+    assert.match(unit,/timeout-minutes: 40/);
     assert.match(unit,/fail-fast: false/);assert.match(unit,/shard: \[1, 2, 3, 4, 5, 6, 7, 8\]/);
     const arraysAdmission='      - name: Admit the pinned Arrays source for native unit inputs\n'+
         '        id: arrays_number_value_source\n'+
@@ -81,7 +82,9 @@ test('unit shards retain exact integrated build prerequisites and hard deploymen
     const buildNode='        with: { node-version: 24 }';
     assert.equal(unitPrep.split(unitNode).length,2,'unit preparation selects Node 22 exactly once');
     assert.equal(buildPrep.split(buildNode).length,2,'Pages preparation selects Node 24 exactly once');
-    assert.equal(unitPrep,buildPrep.replace(buildNode,unitNode),'unit preparation must not omit or drift from the integrated build prerequisites');
+    // The job time limits differ too (unit 40, asserted above); every step must not.
+    const timeless=text=>text.replace(/^    timeout-minutes: \d+\n/m,'');
+    assert.equal(timeless(unitPrep),timeless(buildPrep.replace(buildNode,unitNode)),'unit preparation must not omit or drift from the integrated build prerequisites');
     assert.ok(unitPrep.includes('steps.stc_flasher_pin.outputs.sha'));
     assert.match(unit,/BW_TEST_SHARD: \$\{\{ matrix.shard \}\}\/8/);
     assert.match(unit,/steps\.arrays_number_value_source\.outcome == 'success'/);
