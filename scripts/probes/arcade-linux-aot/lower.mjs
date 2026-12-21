@@ -582,6 +582,20 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
         operation => functions.get(procedureId(operation)), motionCalls, Boolean(normalizedClasses));
     const paintMethods = new Set(['screen.fill', 'screen.fillRect', 'screen.mapRect', 'screen.print']);
     let emittingPaintHelper = false;
+    const waitingStatusZero = file.statements.flatMap(statement => {
+        if (!ts.isExpressionStatement(statement)) return [];
+        const form = statement.expression;
+        if (!ts.isCallExpression(form) || name(form.expression) !== 'statusbars.onZero') return [];
+        const callback = form.arguments[1];
+        return callback && ts.isFunctionLike(callback) && callback.body &&
+            containsOperation(callback.body, isPause) ? [{statement, callback}] : [];
+    });
+    if (waitingStatusZero.length > 1) refuse(waitingStatusZero[1].callback, 'Use one suspending Arcade status-zero callback.');
+    const statusMayWait = node => waitingStatusZero.length > 0 && ts.isBinaryExpression(node) &&
+        ASSIGN_MODE.has(node.operatorToken.kind) && ts.isPropertyAccessExpression(node.left) &&
+        ['value', 'max'].includes(node.left.name.text);
+    let statusWriteCount = 0;
+    let inWaitingStatusZero = false;
     const procedureEffect = new Map();
     const activeProcedures = new Set();
     const hasValueReturn = node => !ts.isFunctionLike(node) &&
@@ -611,7 +625,7 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
                 }
             }
             if (isExplicitMove(child)) effects.moves = true;
-            if (waitsInTileHandler(child)) effects.waits = true;
+            if (waitsInTileHandler(child) || statusMayWait(child)) effects.waits = true;
             if (isFinishCall(child) || (ts.isCallExpression(child) && implicitFinishCalls.has(name(child.expression)))) {
                 effects.finishes = true;
             }
@@ -659,7 +673,7 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
         return startupProcedure(node) && procedureEffect.get(procedureId(node)).moves;
     };
     const usesStartupControl = statement => isLoop(statement) || ts.isIfStatement(statement) || ts.isSwitchStatement(statement);
-    const startupWait = node => waitsInTileHandler(node) || nestedProcedureWait(node);
+    const startupWait = node => waitsInTileHandler(node) || nestedProcedureWait(node) || statusMayWait(node);
     const startupMaySuspend = file.statements.some(statement => {
         if (ts.isVariableStatement(statement)) {
             return statement.declarationList.declarations.some(({initializer}) => initializer && waitingValueCall(initializer));
@@ -670,7 +684,7 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
         }
         if (!ts.isExpressionStatement(statement)) return false;
         const form = statement.expression;
-        return Boolean(waitingValueAssignment(form) || waitingValueCall(form) || speechPromptProcedure(form)) ||
+        return Boolean(statusMayWait(form) || waitingValueAssignment(form) || waitingValueCall(form) || speechPromptProcedure(form)) ||
             (afterTileRegistration(statement) && startupMotion(form)) || (ts.isCallExpression(form) &&
             (music.preparesBackgroundSong(form) || startupWait(form)));
     });
@@ -1152,6 +1166,27 @@ game_continue_after_tile_move(${resume});`));
             if (isStatusInitializer(initializer) || type && name(type) === 'StatusBarSprite') statusBindingNames.add(id.text);
         }
     }
+    const statusBindingKinds = new Map();
+    if (waitingStatusZero.length) {
+        const record = (key, initializer) => {
+            if (!statusBindingNames.has(key) || !initializer) return;
+            initializer = unwrapHandler(initializer);
+            if (initializer.kind === ts.SyntaxKind.NullKeyword) return;
+            const candidate = isStatusInitializer(initializer) && initializer.arguments[2];
+            const kind = candidate ? statusKinds.get(name(candidate)) : undefined;
+            if (statusBindingKinds.has(key) && statusBindingKinds.get(key) !== kind) statusBindingKinds.set(key, undefined);
+            else statusBindingKinds.set(key, kind);
+        };
+        function scan (node) {
+            if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name)) {
+                record(node.name.text, node.initializer);
+            } else if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
+                ts.isIdentifier(node.left)) record(node.left.text, node.right);
+            ts.forEachChild(node, scan);
+        }
+        scan(file);
+    }
+
     const precedingDestroy = (statement, key) => {
         if (!statement || !ts.isExpressionStatement(statement) || !ts.isCallExpression(statement.expression)) return false;
         return name(statement.expression.expression) === key + '.destroy';
@@ -2976,7 +3011,53 @@ game_continue_after_tile_move(${resume});`));
         const slot = namedSprite(other, 'Expected a named Arcade sprite to test for overlap.', false, scope);
         return {type: 'boolean', code: `game_overlaps(${target.slot}, ${slot})`};
     }
-    const setSpriteProperty = (operation, scope) => {
+    function waitingStatusWrite (operation, fiber, operands) {
+        if (inWaitingStatusZero) refuse(operation, 'Keep status writes outside the suspending Arcade status-zero callback.');
+        if (!fiber || fiber.frame || contact) refuse(operation, 'Write a status bar with a suspending zero callback from a resumable script.');
+        const callback = waitingStatusZero[0].callback;
+        const id = callback.parameters[0]?.name;
+        if (!id || !ts.isIdentifier(id) || sprites.has(id.text) || globals.has(id.text)) {
+            refuse(callback, 'Give the Arcade status-zero callback one unique status bar parameter.');
+        }
+        const index = statusWriteCount++;
+        const write = {symbol: 'arcade_status_write_' + index};
+        persistFiberValue(fiber, write, 'struct arcade_status_write');
+        (fiber.spriteFields ||= []).push('arcade_status_write_' + index + '.receiver');
+        const reference = write.symbol + '.receiver';
+        const actor = `game_resolve_contact_sprite(${reference}, __FILE__, __LINE__)`;
+        const callerSprites = callbackSprites, callerStatus = statusCallbackNames;
+        const callerCallback = inSpriteCallback, callerOverlap = inDeferredOverlap;
+        const callerReturn = procedureReturn, callerActivation = intervalActivation;
+        const end = 'arcade_status_zero_end_' + index;
+        const parameterAlreadyReserved = reserved.has(id.text);
+        reserved.add(id.text);
+        callbackSprites = new Map([[id.text, actor]]);
+        statusCallbackNames = new Set([id.text]);
+        inSpriteCallback = true;
+        inDeferredOverlap = false;
+        inWaitingStatusZero = true;
+        procedureReturn = {type: null, exit: `goto ${end};`};
+        intervalActivation = null;
+        let effects;
+        try {
+            effects = statements(callback.body, new Map(globals), true, false, false, fiber);
+        } finally {
+            callbackSprites = callerSprites;
+            statusCallbackNames = callerStatus;
+            inSpriteCallback = callerCallback;
+            inDeferredOverlap = callerOverlap;
+            procedureReturn = callerReturn;
+            intervalActivation = callerActivation;
+            inWaitingStatusZero = false;
+            if (!parameterAlreadyReserved) reserved.delete(id.text);
+        }
+        if (effects.some(line => line.includes(`goto ${end};`))) effects.push(`${end}:;`);
+        return `if (game_begin_status_write(&${write.symbol}, ${operands})) ${body(effects)}
+game_finish_status_write(&${write.symbol});
+if (game_has_ended()) goto arcade_script_end;`;
+    }
+
+    const setSpriteProperty = (operation, scope, fiber = null, startup = false) => {
         if (!ts.isBinaryExpression(operation)) return null;
         const target = spriteMember(operation.left, scope);
         if (!target) return null;
@@ -2992,7 +3073,20 @@ game_continue_after_tile_move(${resume});`));
         }
         if (target.status && ['value', 'max'].includes(target.member)) {
             if (!ASSIGN_MODE.has(operator)) refuse(operation, 'Assign or increment a status bar value with =, += or -=.');
-            return `game_write_status(${target.slot}, ${target.member === 'max'}, ${integerExpression(operation.right, scope)}, ${ASSIGN_MODE.get(operator)});`;
+            const operands = `${target.slot}, ${target.member === 'max'}, ${integerExpression(operation.right, scope)}, ${ASSIGN_MODE.get(operator)}`;
+            if (waitingStatusZero.length && !startup) {
+                const receiver = operation.left.expression;
+                const knownKind = isStatusLookup(receiver) ? statusKinds.get(name(receiver.arguments[0])) :
+                    target.key && !scope.has(target.key) && !callbackSprites.has(target.key) ?
+                        statusBindingKinds.get(target.key) : undefined;
+                const registeredKind = statusKinds.get(name(waitingStatusZero[0].statement.expression.arguments[0]));
+                const positive = target.member === 'value' && operator === ts.SyntaxKind.EqualsToken &&
+                    ts.isNumericLiteral(operation.right) && Number(operation.right.text) > 0;
+                if (!positive && (!knownKind || !registeredKind || knownKind === registeredKind)) {
+                    return waitingStatusWrite(operation, fiber, operands);
+                }
+            }
+            return `game_write_status(${operands});`;
         }
         if (target.member === 'lifespan') {
             if (operator !== ts.SyntaxKind.EqualsToken) refuse(operation, 'Assign an integer Arcade sprite lifespan with =.');
@@ -4521,8 +4615,12 @@ game_continue_after_tile_move(${resume});`));
             start.push(located(statement, visibility));
             continue;
         }
-        const property = setSpriteProperty(form, globals);
+        const property = setSpriteProperty(form, globals, null, true);
         if (property) {
+            if (statusMayWait(form) && property.startsWith('game_write_status(') && statement.pos > waitingStatusZero[0].statement.pos) {
+                startupScript(statement);
+                continue;
+            }
             startupMove(statement, form, property);
             continue;
         }
@@ -4664,7 +4762,8 @@ game_continue_after_tile_move(${resume});`));
             const callback = args.at(-1);
             if (!syncCallback(callback, 1)) refuse(callback, 'Use a synchronous status bar callback with one parameter.');
             const symbol = 'arcade_status_event_' + statusEvents.length;
-            statusEvents.push({callback, symbol});
+            const waiting = callback === waitingStatusZero[0]?.callback;
+            statusEvents.push({callback, symbol, waiting});
             let comparison = 'ZERO', percentage = false, threshold = 0;
             if (!zero) {
                 const match = /^statusbars\.StatusComparison\.(EQ|NEQ|LT|LTE|GT|GTE)$/.exec(name(args[1]));
@@ -4678,7 +4777,8 @@ game_continue_after_tile_move(${resume});`));
                 threshold = integerExpression(args[3], globals);
             }
             const kind = integerExpression(args[0], globals);
-            start.push(located(statement, `game_register_status(${kind}, ARCADE_STATUS_${comparison}, ${percentage}, ${threshold}, ${symbol});`));
+            if (waiting) start.push(located(statement, `game_register_waiting_status_zero(${kind});`));
+            else start.push(located(statement, `game_register_status(${kind}, ARCADE_STATUS_${comparison}, ${percentage}, ${threshold}, ${symbol});`));
         } else if (/^info\.(?:player[1-4]\.)?on(?:Score|LifeZero)$/.test(api) ||
                 api === 'info.onCountdownEnd') {
             const player = /^info\.player([1-4])\./.exec(api)?.[1];
@@ -6205,7 +6305,7 @@ if (game_has_ended()) goto arcade_script_end;`;
             if (ts.isBinaryExpression(operation)) {
                 const visibility = playerVisibility(operation, scope);
                 if (visibility) return located(statement, visibility);
-                const property = setSpriteProperty(operation, scope);
+                const property = setSpriteProperty(operation, scope, fiber);
                 if (property) return located(statement, explicitMove(operation, property, fiber));
                 if (ts.isIdentifier(operation.left)) {
                     if (operation.left.text === contact?.name) refuse(operation.left, 'Keep the callback tile location binding unchanged.');
@@ -6610,7 +6710,7 @@ arcade_resume_${step}:;`);
         const conditionalDialog = handler.block.statements.some(statement =>
             ts.isIfStatement(statement) && dialogInBranch(statement));
         if (containsPause(handler.block) || containsOperation(handler.block, isEntryPrompt) || explicitMotion || conditionalDialog ||
-            containsOperation(handler.block, node => isColorFadeWait(node, scope) || (node !== terminalTone && blocksOnMusic(node)) || nestedProcedureWait(node))) {
+            containsOperation(handler.block, node => isColorFadeWait(node, scope) || (node !== terminalTone && blocksOnMusic(node)) || nestedProcedureWait(node) || statusMayWait(node))) {
             const internal = symbol + '_fiber';
             return [...lowerFiber(handler.block, internal, true, scope), functionCode(symbol, [
                 'if (game_has_ended()) return;',
@@ -6715,7 +6815,7 @@ arcade_resume_${step}:;`);
     const spriteCallback = (definition, symbol, deferred = false, status = false) => {
         const resumes = deferred && containsOperation(definition.body, node =>
             isPause(node) || isEntryPrompt(node) || isDialog(node) || blocksOnMusic(node) ||
-            nestedProcedureWait(node) || (tileWaits && maySuspendOnMotion(node)));
+            nestedProcedureWait(node) || statusMayWait(node) || (tileWaits && maySuspendOnMotion(node)));
         const fiber = resumes ? {fields: [], steps: 0, musicUnderDialog: canResumeMusicUnderDialog([definition.body])} : null;
         const slots = definition.parameters.map((parameter, index) => {
             const id = parameter.name;
@@ -6756,7 +6856,8 @@ arcade_resume_${step}:;`);
             ...statements(callback.body, scope, true)
         ]), parameters);
     });
-    const statusHandlers = statusEvents.flatMap(({callback, symbol}) => spriteCallback(callback, symbol, false, true));
+    const statusHandlers = statusEvents.flatMap(({callback, symbol, waiting}) =>
+        waiting ? [] : spriteCallback(callback, symbol, false, true));
     const overlapHandlers = overlaps.flatMap(({callback, symbol, registration}) => {
         if (!startupMaySuspend) start.push(registration);
         return spriteCallback(callback, symbol, true);
