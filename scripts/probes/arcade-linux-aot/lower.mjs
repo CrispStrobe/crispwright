@@ -4083,10 +4083,12 @@ game_continue_after_tile_move(${resume});`));
                 if (kind) effectKind(kind);
                 return '(void)0;';
             }
+            if (!kind) {
+                const ref = managedSpriteRef(unwrapHandler(sprite), scope);
+                if (ref) return `game_destroy_ref(${ref}, true, __FILE__, __LINE__);`;
+            }
             const slot = namedSprite(sprite, 'Destroy a named Arcade sprite.', true, scope);
-            if (kind) return timedDestroy(slot, kind, duration, scope);
-            const ref = managedSpriteRef(sprite, scope);
-            return ref ? `game_destroy_ref(${ref}, true, __FILE__, __LINE__);` : `game_destroy(${slot});`;
+            return kind ? timedDestroy(slot, kind, duration, scope) : `game_destroy(${slot});`;
         }
         if (target?.member === 'setVelocity') {
             const slot = wallMotionSlot(target.slot, form, true);
