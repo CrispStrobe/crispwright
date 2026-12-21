@@ -390,6 +390,7 @@ static struct arcade_player_hud *player_hud(unsigned player) {
 }
 
 int32_t game_player_score(unsigned player) {
+    if (!player) return 0;
     struct arcade_player_hud *status = player_hud(player);
     status->score_set = true;
     return status->score;
@@ -400,6 +401,7 @@ bool game_player_has_score(unsigned player) {
 }
 
 int32_t game_player_life(unsigned player) {
+    if (!player) return 0;
     struct arcade_player_hud *status = player_hud(player);
     if (status->life_state == ARCADE_LIFE_UNSET) {
         status->life = 3;
@@ -2738,13 +2740,9 @@ int32_t game_mp_player_property(unsigned player, bool index) {
     return player ? (int32_t)player - index : 0;
 }
 
-unsigned game_mp_player_for_sprite(struct arcade_sprite_ref sprite, const char *source, int line) {
-    if (!sprite.generation) {
-        SDL_SetError("%s:%d: Select a multiplayer player from a Sprite object.", source, line);
-        fail("Select Arcade player");
-    }
+unsigned game_mp_player_for_sprite(struct arcade_sprite_ref sprite) {
     for (unsigned player = 1; player <= ARCADE_PLAYERS; ++player) {
-        if (same_sprite(game_mp_player_sprite(player), sprite)) return player;
+        if (game_same_sprite(game_mp_player_sprite(player), sprite, true)) return player;
     }
     return 0;
 }
@@ -7406,11 +7404,11 @@ static void dispatch_button_repeats(uint64_t delta) {
 }
 
 bool game_player_button_pressed(unsigned player, enum arcade_button button) {
-    return (input_mask(player - 1) & (1u << button)) != 0;
+    return player && (input_mask(player - 1) & (1u << button)) != 0;
 }
 
 bool game_player_connected(unsigned player) {
-    return gamepads[player - 1].device != NULL;
+    return player && gamepads[player - 1].device != NULL;
 }
 
 bool game_button_pressed(enum arcade_button button) {

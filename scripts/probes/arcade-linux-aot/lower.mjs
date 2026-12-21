@@ -1220,10 +1220,12 @@ game_continue_after_tile_move(${resume});`));
         const [argument] = call(selector, 1);
         const actor = unwrapHandler(argument);
         const message = 'Select a multiplayer player from a Sprite object.';
-        if (actor.kind === ts.SyntaxKind.NullKeyword) refuse(actor, message);
-        const ref = managedSpriteRef(actor, scope) ?? `game_capture_sprite(${namedSprite(actor, message, false, scope)})`;
-        return `game_mp_player_for_sprite(${ref}, __FILE__, __LINE__)`;
+        const ref = absentSprite(actor, scope) ?? managedSpriteRef(actor, scope) ??
+            `game_capture_sprite(${namedSprite(actor, message, false, scope)})`;
+        return `game_mp_player_for_sprite(${ref})`;
     }
+
+    const readPlayer = (node, scope) => multiplayerLookup(node, scope) ?? selectedPlayer(node, scope);
 
     function multiplayerProperty (form, scope, allowLookup = false) {
         const [player, property] = call(form, 2);
@@ -1252,7 +1254,7 @@ game_continue_after_tile_move(${resume});`));
 
     function playerSprite (form, scope) {
         const [player] = call(form, 1);
-        return `game_mp_player_sprite(${multiplayerLookup(player, scope) ?? selectedPlayer(player, scope)})`;
+        return `game_mp_player_sprite(${readPlayer(player, scope)})`;
     }
 
     const localSpriteRef = (node, scope) => {
@@ -2674,15 +2676,15 @@ game_continue_after_tile_move(${resume});`));
         if (api === 'mp.getPlayerProperty') return {type: 'number', code: String(multiplayerProperty(form, scope, true))};
         if (api === 'mp.isConnected') {
             const [player] = call(form, 1);
-            return {type: 'boolean', code: `game_player_connected(${selectedPlayer(player, scope)})`};
+            return {type: 'boolean', code: `game_player_connected(${readPlayer(player, scope)})`};
         }
         if (api === 'mp.isButtonPressed') {
             const [player, button] = call(form, 2);
-            return {type: 'boolean', code: `game_player_button_pressed(${selectedPlayer(player, scope)}, ARCADE_BUTTON_${multiplayerButton(button).toUpperCase()})`};
+            return {type: 'boolean', code: `game_player_button_pressed(${readPlayer(player, scope)}, ARCADE_BUTTON_${multiplayerButton(button).toUpperCase()})`};
         }
         if (api === 'mp.getPlayerState') {
             const [player, state] = call(form, 2);
-            return {type: 'number', code: `game_player_${multiplayerState(state)}(${selectedPlayer(player, scope)})`};
+            return {type: 'number', code: `game_player_${multiplayerState(state)}(${readPlayer(player, scope)})`};
         }
         const playerNumber = /^info\.player([1-4])\.id$/.exec(api);
         if (playerNumber) {

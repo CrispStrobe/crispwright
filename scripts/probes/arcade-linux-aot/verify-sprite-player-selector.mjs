@@ -40,7 +40,7 @@ assert.equal(new Set([0, 3, 8].map(index => result.frames[index].sha256)).size, 
 const guarded = 'mp.moveWithButtons(mp.getPlayerBySprite(sprites.create(img`2`)))';
 assert.throws(() => lowerArcadeProbe(guarded, 'guarded.ts', projectFiles('guarded', guarded)),
     /Select a local Arcade player/);
-const missing = 'mp.setPlayerSprite(mp.getPlayerBySprite(null), sprites.create(img`2`))';
+const missing = 'mp.setPlayerSprite(mp.getPlayerBySprite(42), sprites.create(img`2`))';
 assert.throws(() => lowerArcadeProbe(missing, 'missing.ts', projectFiles('missing', missing)),
     /from a Sprite object/);
 const readsSource = `const first = mp.playerSelector(mp.PlayerNumber.One)
