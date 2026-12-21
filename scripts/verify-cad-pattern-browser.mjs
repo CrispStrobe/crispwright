@@ -46,7 +46,7 @@ try{
  assert.deepEqual(source.bounds.min,[12,0,0]);
 
  await page.locator('summary[aria-label="Edit menu"]').tap();
- await page.getByRole('button',{name:'Pattern',exact:true}).tap();
+ await page.locator('button[data-command="pattern"]').tap();
  const create=page.getByRole('region',{name:'Pattern body',exact:true});
  await create.getByLabel('Total instances').fill('3');
  const spacing=create.getByLabel('Spacing (mm)');
