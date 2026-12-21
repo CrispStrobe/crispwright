@@ -52,12 +52,19 @@ namespace Inventory {
         getDescription(): string { return this.description }
     }
     export function create(description: string = null): Item { return new Item(description) }
+    export class Toolbar {
+        size: number = 0
+        constructor(items: Item[] = [], extra: number) {
+            this.size = items.length + extra
+        }
+    }
 }
 const omitted = Inventory.create()
 const empty = Inventory.create("")
 const missing = Inventory.create(undefined)
 const explicitNull = new Inventory.Item(null)
 const explicitText = Inventory.create("stock")
+const toolbar = new Inventory.Toolbar([omitted, empty], 2)
 const actor = sprites.create(img\`7\`, SpriteKind.Player)
 actor.setPosition(20, 20)
 controller.A.onEvent(ControllerButtonEvent.Pressed, () => {
@@ -73,6 +80,7 @@ controller.B.onEvent(ControllerButtonEvent.Pressed, () => {
     if ((missing.getDescription() + "/") === "undefined/") actor.y += 2
     if (explicitText.getDescription() === "stock") actor.y += 4
     if (explicitNull.getDescription() === null) actor.y += 8
+    actor.y += toolbar.size
 })
 `;
 const textDefaults = await replay('scalar-constructor-and-factory-text-defaults', textDefaultsSource, 9,

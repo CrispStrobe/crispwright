@@ -4786,13 +4786,6 @@ game_continue_after_tile_move(${resume});`));
                 }
                 return type === 'boolean' ? OPTIONAL_BOOLEAN : type;
             }
-            if (node.initializer) {
-                const value = node.initializer;
-                const literal = (type === 'number' && (ts.isNumericLiteral(value) || values.isNegativeNumberLiteral(value))) ||
-                    (type === 'boolean' && [ts.SyntaxKind.TrueKeyword, ts.SyntaxKind.FalseKeyword].includes(value.kind)) ||
-                    ((type === 'text' || type === IMAGE_REFERENCE) && value.kind === ts.SyntaxKind.NullKeyword);
-                if (!literal) refuse(value, 'Use a number or boolean literal or a null string or Image for an Arcade parameter default.');
-            }
             if (comparesNumberParameterWithNull(node)) return NULLABLE_INTEGER;
             return type === 'number' && motionValues.has(node) ? 'real' : type;
         });
@@ -4829,7 +4822,15 @@ game_continue_after_tile_move(${resume});`));
             const lower = () => {
                 // Pinned PXT substitutes defaults for omitted arguments. An
                 // authored undefined reaches the callee without substitution.
-                if (!node && parameter.initializer) return procedureArgument(parameter.initializer, type, globals);
+                if (!node && parameter.initializer) {
+                    const value = parameter.initializer;
+                    const numeric = type === 'number' || type === 'real';
+                    const literal = (numeric && (ts.isNumericLiteral(value) || values.isNegativeNumberLiteral(value))) ||
+                        (type === 'boolean' && [ts.SyntaxKind.TrueKeyword, ts.SyntaxKind.FalseKeyword].includes(value.kind)) ||
+                        ((type === 'text' || type === IMAGE_REFERENCE) && value.kind === ts.SyntaxKind.NullKeyword);
+                    if (!literal) refuse(value, 'Use a number or boolean literal or a null string or Image for an Arcade parameter default.');
+                    return procedureArgument(value, type, globals);
+                }
                 if (parameter.questionToken) {
                     if (type === SPRITE_REFERENCE && !node) return {type, code: '(struct arcade_sprite_ref){0}'};
                     if (type !== SPRITE_REFERENCE && (!node || values.undefinedValue(node, scope))) {
