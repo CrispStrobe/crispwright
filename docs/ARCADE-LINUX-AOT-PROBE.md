@@ -3135,6 +3135,33 @@ Rebased onto e6733b8e108f828f7f768c22b549530f4187ab64. The merged tree matched t
 - Pinned offline PXT built each new native smoke pass.
   - `jingmiao99/happy-pig-xd-yaaa`
 
+### Linux Arcade class results, modal Player reads, and motion writes
+
+- Arcade class methods preserve nominal array results and infer numeric
+  getter returns. The focused replays verify alias mutation, independent
+  owners and mixed-type refusals. The unchanged Inventory archive reaches
+  the string parameter default at inventory.ts:69:71.
+- Root-owned stored players can supply Sprite and property reads while
+  a modal covers their scene. A background continuation reads the root
+  Sprite under cover and a restored callback moves it. Local modal
+  captures and scene-sensitive state operations retain diagnostic refusals.
+- Acceleration and friction support compound addition and subtraction.
+  The native write keeps the original receiver and rate across RHS effects.
+- Procedures infer a numeric return from typed list lengths, including
+  the guarded read-only text array parameter. The original task archive
+  advances to a dynamic exponent.
+- Plain sprites.destroy accepts Sprite results such as status.spriteAttachedTo().
+  The replay covers both live and empty attachments. The original hyper
+  spaceship archive advances to a pause inside its status-zero callback.
+
+- All 291 combined source checks passed. The audit verified 1,199
+  archived projects and recorded 508 native smoke passes,
+  including 2 new. It lost 0 prior
+  passes and changed 0 prior frame hash sets.
+- Pinned offline PXT built each new native smoke pass.
+  - `minango/action-game`
+  - `spaceballtwo/agame`
+
 ### Next Linux Arcade capabilities
 
 - **Hero Run after the first level transition.** Preserve the exact
@@ -3164,28 +3191,35 @@ Rebased onto e6733b8e108f828f7f768c22b549530f4187ab64. The merged tree matched t
   Compare shots and sprite poses through expiry in pinned MakeCode. Verify
   the observed lifespan and attachment behavior before extending stale
   sprite member reads.
-- **Inventory item arrays, labels, and Cursor Menu fields.** Preserve
-  the private helper, Sprite accessor, constructor aliasing, string
-  results, and Image identity replays. In Inventory begin with the
-  unannotated Item[] result of Toolbar.get_items at inventory.ts:214:20.
-  Verify aliasing through the returned array, independent Toolbar instances
-  and refusal for unrelated item types. Continue to item label rendering
-  with its real font and omitted Boolean argument. Cursor Menu still
-  needs boxed String fields, callable state and code before super.
-  Re-audit both unchanged archives.
+- **Inventory string defaults and item labels.** Preserve class field
+  results, constructor and returned-array aliasing, and per-instance
+  accessors. Begin with the original string parameter default at
+  inventory.ts:69:71. Compare omission and explicit empty or undefined
+  arguments, argument order, and two independent item labels against
+  pinned MakeCode. Continue into original font rendering and item
+  selection. Re-audit Inventory and Cursor Menu, whose boxed String
+  fields, callable state and code before super remain open.
 - **Sprite absence in SDK API calls.** Preserve strict and loose equality,
   the original clear and recreate sequence, and comparisons before and
   after destroying and replacing a sprite. Compare aliasing through
   procedure results and nullable SDK arguments against pinned PXT before
   widening admission. Include no attached status Sprite and an unbound
   multiplayer slot, and distinguish missing from expired references.
-- **Stored multiplayer player ownership across scenes.** Preserve the
-  Sprite identity getter, setter, movement, state and stored Player
-  replays. Compare a retained Player across opening and closing a modal,
-  with parent and modal bindings and independently scheduled callbacks.
-  Verify which scene owns Sprite, score, life and controller operations
-  before admitting cross-scene access. Include a stored missing Player
-  and a replacement Sprite assigned inside the modal.
+- **Scene-sensitive multiplayer operations.** Preserve the root Sprite
+  and property reads under modal cover. Compare retained parent and modal
+  Player handles for controller input, state updates and Sprite writes.
+  Include modal-local captures and a post-pop callback. Verify SDK owner,
+  lifetime and frame output before admitting each operation.
+- **Status callback suspension.** Preserve the status attachment destroy
+  replay, including empty attachments. Replay the original hyper spaceship
+  Health-zero handler through destruction, its one-second wait and game
+  over. Compare overlapping callbacks and scene restoration with pinned
+  PXT, then re-audit the unchanged project.
+- **Numeric exponentiation in the performance task.** Preserve the
+  typed list-length result and squared-distance controls. Start with
+  WrenMCarter/create-performance-task main.ts:3, which evaluates
+  10 ** decimalPlaces. Verify exponent coercion, operand order, numeric
+  bounds and the resulting rounded labels in pinned MakeCode.
 - **Arcade Hades beyond the smoke timetable.** Preserve the original
   archive smoke run and the 32-frame authored wall replay. Drive the
   original game through a horizontal bounce, a vertical bounce and a
