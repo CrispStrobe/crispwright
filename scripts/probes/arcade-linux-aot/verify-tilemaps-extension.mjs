@@ -72,8 +72,10 @@ let car =`)
     .replace('tiles.loadMap(first)', 'tiles.loadMap(rooms[room])')
     .replace('tiles.loadMap(second)', 'room += 1\n    tiles.loadMap(rooms[room])')
     .replace('tiles.loadMap(first)', 'room -= 1\n    tiles.loadMap(rooms[room])');
+const alias = JSON.parse(files['pxt.json']);
+alias.dependencies = {device: '*', 'pxt-tilemaps': 'github:microsoft/pxt-tilemaps/'};
 const indexed = await replay('indexed-worldmaps', listSource, 25, inputs, sampleFrames,
-    {...files, 'main.ts': listSource});
+    {'main.ts': listSource, 'pxt.json': JSON.stringify(alias)});
 const archive = process.env.BW_ARCADE_TILEMAPS_ARCHIVE_PROJECT;
 let original;
 if (archive) {

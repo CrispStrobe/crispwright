@@ -397,6 +397,8 @@ class SimLabMeasurements extends React.Component {
                                     this.setState({plots}, () => { this.props.onPlotSelection?.(plots); this.props.onSample?.(); });
                                 }} />{de ? 'Zeitdiagramm' : 'Time plot'}</label>
                             {!replaying && selected.includes(d.id) && <SimLabMeasurementPlot points={histories.get(d.id) || []}
+                                overlayPoints={this.props.comparisonOverlay?.overlayPoints || null}
+                                overlayLabel={this.props.comparisonOverlay?.overlayLabel || null}
                                 name={name} unit={MEASUREMENT_KINDS[d.kind].unit} locale={locale} />}
                         </li>;
                     })}
@@ -479,6 +481,7 @@ class SimLabMeasurements extends React.Component {
     }
 }
 SimLabMeasurements.propTypes = {
+    comparisonOverlay: PropTypes.object,
     controlPair: PropTypes.object, histories: PropTypes.array, onControlPair: PropTypes.func, onClearControlPair: PropTypes.func,
     precisionOptions: PropTypes.object, onPrecisionOptions: PropTypes.func,
     precisionEnabled: PropTypes.bool, onPrecisionToggle: PropTypes.func,

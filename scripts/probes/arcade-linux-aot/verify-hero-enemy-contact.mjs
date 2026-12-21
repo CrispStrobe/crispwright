@@ -30,7 +30,7 @@ const events = {
 const frameCount = 200;
 const commands = ['poll=10'];
 for (let frame = 1; frame < frameCount; frame++) {
-    commands.push(events[frame] ? events[frame] + '@10' : 'wait=10', 'poll=10');
+    commands.push(events[frame] ? 'edge:' + events[frame] + '@10' : 'wait=10', 'poll=10');
 }
 const trace = execFileSync(built.elfPath, ['--probe', built.work, ...commands], {
     env: {...process.env, SDL_VIDEODRIVER: 'dummy', SDL_AUDIODRIVER: 'dummy'},
@@ -50,8 +50,7 @@ assert.equal(pinned.status, 'ok', JSON.stringify(pinned).slice(0, 1000));
 const hitTimes = [];
 let lastLife = 3;
 let hitSounds = 3;
-let firstFrameDifference;
-let firstPoseDifference;
+let comparedPoseFrames = 0;
 for (let index = 0; index < frameCount; index++) {
     const sample = pinned.samples[index * 2];
     const native = trace[index];
@@ -60,10 +59,11 @@ for (let index = 0; index < frameCount; index++) {
     const palette = image.palette.map(color => Buffer.from(color, 'hex'));
     const expected = Buffer.concat(Array.from(image.pix, pixel => palette[parseInt(pixel, 16)]));
     const actual = await readFile(join(built.work, 'frame-' + native.frame + '.rgb'));
-    if (!actual.equals(expected) && firstFrameDifference === undefined) firstFrameDifference = native.ms;
-    if (!native.dialogBounds && JSON.stringify(native.sprites.map(({x, y}) => [x, y])) !==
-            JSON.stringify(sample.sprites.map(({x, y}) => [x, y])) && firstPoseDifference === undefined) {
-        firstPoseDifference = native.ms;
+    assert.ok(actual.equals(expected), 'Hero Run RGB differs at ' + native.ms + ' ms');
+    if (!native.dialogBounds) {
+        assert.deepEqual(native.sprites.map(({x, y}) => [x, y]), sample.sprites.map(({x, y}) => [x, y]),
+            'Hero Run sprite positions differ at ' + native.ms + ' ms');
+        comparedPoseFrames++;
     }
     if (index < 135) continue;
     // The top-left HUD shows the actual lives on both runtimes. Full-scene
@@ -86,8 +86,6 @@ for (let index = 0; index < frameCount; index++) {
     }
 }
 assert.deepEqual(hitTimes, [2910, 3510]);
-assert.ok(firstFrameDifference === undefined || firstFrameDifference >= 1730);
-assert.ok(firstPoseDifference === undefined || firstPoseDifference >= 2190);
-const receipt = {sourceHash, frameCount, hitTimes, firstFrameDifference, firstPoseDifference};
+const receipt = {sourceHash, frameCount, comparedPoseFrames, hitTimes};
 await writeFile(join(output, 'receipt.json'), JSON.stringify(receipt, null, 2) + '\n');
 console.log(JSON.stringify(receipt));

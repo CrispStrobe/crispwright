@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
-import {readFile, writeFile} from 'node:fs/promises';
+import {mkdir, readFile, writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {buildArcadeProbe} from './build.mjs';
 import {createGameplayReplay} from './gameplay-replay.mjs';
@@ -33,7 +33,7 @@ controller.A.onEvent(ControllerButtonEvent.Pressed, () => {
 const keyboardFiles = {...files, 'main.ts': keyboardSource};
 const app = await buildArcadeProbe(keyboardSource, join(output, 'keyboard-entry'), 'keyboard.ts', keyboardFiles, host);
 const env = {...process.env, SDL_VIDEODRIVER: 'dummy', SDL_AUDIODRIVER: 'dummy'};
-const commands = ['+a@20', '-a@20', 'key=h@20', 'key=i@20', 'key=z@20',
+const commands = ['+a@20', '-a@20', 'pad:+a@20', 'pad:-a@20', 'key=h@20', 'key=i@20', 'key=z@20',
     'key=backspace@20', 'key=o@20', 'key=enter@20', 'wait=40'];
 const trace = execFileSync(app.elfPath, ['--probe', app.work, ...commands], {env, encoding: 'utf8'})
     .trim().split('\n').map(line => JSON.parse(line));
@@ -45,6 +45,22 @@ const expected = await buildArcadeProbe(expectedSource, join(output, 'expected-t
 execFileSync(expected.elfPath, ['--probe', expected.work, 'wait=20'], {env, timeout: 5000});
 assert.deepEqual(await readFile(join(app.work, 'frame-' + trace.at(-1).frame + '.rgb')),
     await readFile(join(expected.work, 'frame-1.rgb')));
+const fallbackCommands = ['+a@20', '-a@20', 'key=h@20', 'key=escape@20', '+a@20', '-a@20',
+    '+down@20', '-down@20', '+down@20', '-down@20', '+down@20', '-down@20',
+    '+right@20', '-right@20', '+a@20', '-a@20', 'wait=40'];
+const referenceCommands = ['+a@20', '-a@20', 'key=h@20', 'key=a@20', 'key=enter@20', 'wait=40'];
+async function finishedPromptFrame (name, commands) {
+    const directory = join(output, name);
+    await mkdir(directory);
+    const samples = execFileSync(app.elfPath, ['--probe', directory, ...commands], {env, encoding: 'utf8'})
+        .trim().split('\n').map(line => JSON.parse(line));
+    const last = samples.at(-1);
+    assert.equal(last.dialog, undefined, name);
+    return readFile(join(directory, 'frame-' + last.frame + '.rgb'));
+}
+assert.deepEqual(await finishedPromptFrame('escape-fallback', fallbackCommands),
+    await finishedPromptFrame('keyboard-reference', referenceCommands),
+    'Escape preserves typed text and unlocks the controller alphabet');
 const confirmationSource = `
 let answer = game.ask("Begin?", "Read the controls")
 scene.setBackgroundColor(answer ? 7 : 2)
@@ -75,5 +91,6 @@ for (const [frame, button] of [[53, 'a'], [57, 'down'], [59, 'down'], [61, 'down
     nestedEdges[frame + 1] = '-' + button;
 }
 const nested = await replay('two-prompt-speech', nestedSource, 74, nestedEdges, [12, 39, 52, 56, 70, 73]);
-await writeFile(join(output, 'receipt.json'), JSON.stringify({controller, keyboard: {commands, answer: 'ho', trace}, accept, cancel, nested},
+await writeFile(join(output, 'receipt.json'), JSON.stringify({controller, keyboard: {commands, answer: 'ho', trace},
+    fallback: {commands: fallbackCommands, answer: 'ha'}, accept, cancel, nested},
     null, 2) + '\n');

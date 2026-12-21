@@ -1804,9 +1804,15 @@ captured interval callback. Direct reads of undefined scalars report
 the authored source location.
 
 Homogeneous nonempty list literals in procedure returns can infer a
-result type. Numeric lists support `indexOf(value, fromIndex?)` with
-first-match order, negative offsets relative to the list end, and
-`-1` for misses or a start past the end.
+result type. Numeric, text and image lists support
+`indexOf(value, fromIndex?)` with first-match order, negative offsets
+relative to the list end, and `-1` for misses or a start past the end.
+Text is compared by value and images by reference identity. Text lists
+also support `insertAt` and `unshift`, including through aliases.
+The original `kairom316/CSPCT` archive now passes the Linux smoke
+and offline pinned MakeCode compilation. The typed-list replay checks
+that identical-looking images can occupy distinct positions and that
+a text list can be searched after mutation through an alias.
 
 The archived `Quarequin/betterimage` source now lowers as a library.
 The replay runs its original `ReColor` and `stampImage` functions
@@ -2095,7 +2101,7 @@ MakeCode frames. The 1,199-snapshot corpus audit found
 
 ### Linux Arcade raster, timer, and tilemap support
 
-The full audit covered 1,199 archived projects with verified inputs. Native six-frame smoke passed for 398, including 1 new passes. All 397 previous passes retained their frame hashes. Offline pinned PXT compiled each new native pass.
+The full audit covered 1,199 archived projects with verified inputs. Native six-frame smoke passed for 398, including one new pass. All 397 previous passes retained their frame hashes. Offline pinned PXT compiled each new native pass.
 
 - Local numeric coordinate helpers can use expression-bodied `const` arrows,
   typed parameters, literal defaults, and an omitted Boolean tested as a
@@ -2526,19 +2532,408 @@ four Linux package tests.
   crops agree through both hits. A right-edge pixel first differs at
   1,730 ms, and a distant bumper's position first differs at 2,190 ms.
 
+### Linux Arcade class references, numeric ranges, and particle order
+
+The audit verified all 1,199 archived inputs. Linux smoke passed
+468 projects, up from 465. All prior passes retained their sampled
+frame hashes. The three newly runnable archives use fractional or
+computed random bounds and all three compiled offline with pinned
+MakeCode. The integrated gate passed 289 unit tests and four Linux
+package tests.
+
+- Protected static class references and public static methods support
+  shared singleton state. A private constructor can be called within
+  its own class. The replay covers repeated lookup, shared mutation,
+  slot zero, and access restrictions.
+- Authored class arrays and numeric arrays can be passed to supported
+  procedures and methods. Class arrays retain their nominal element
+  type when indexed or iterated with `for…of`. Mutation through a
+  parameter is visible to the caller. A class-reference field may take
+  its initial value from an unconditional, same-type constructor
+  parameter assignment before `this` is observed.
+- An initially unset Boolean field has a distinct missing state for
+  each instance. Truth tests and comparisons to `undefined` preserve the
+  difference between unset and assigned false. Empty semicolon members
+  in class declarations are ignored.
+- Fractional `randint` and `Math.randomRange` bounds follow pinned
+  MakeCode's continuous range. Integral bounds still include both
+  ends. Equal bounds consume no random draw, and the compiler
+  evaluates bound expressions in source order. `Math.constrain`
+  accepts fractional sprite motion values without truncation.
+- Legacy numeric `SpriteKind` enums preserve their explicit and
+  implicit values alongside the built-in kinds. The original
+  `vadim-goryunov/testmakecode` archive advances to its tile-location
+  array declaration at `main.ts:13`.
+- Hero Run runs its particle update before the prerender camera
+  update. The 200-frame replay reduces differing RGB samples from
+  114 to 84 and retains both contact times. The early edge-pixel
+  difference and the cloud frame at 2,170 ms match the reference.
+
+### Linux Arcade render captures, tile locations, and math results
+
+The audit verified all 1,199 archived inputs. Linux smoke passed
+470 projects, up from 468, with every prior pass retaining its sampled
+frame hashes. Both new passes use retained tile-location arrays and
+compiled offline with pinned MakeCode. The integrated gate passed
+289 unit tests and four Linux package tests.
+
+- Named class setup methods can register paint and shade handlers with
+  lexical access to the owning instance. The runtime keeps render
+  callback contexts alive while registered. A replay uses two objects
+  with separate lights and a timer and shader sharing state.
+- Typed class-array `forEach` callbacks visit the original length,
+  accept a class element and optional index, and preserve the PXT
+  receiver inside an ordinary callback. The bounded lowering requires
+  a synchronous statement block without early exits.
+- Retained `tiles.Location[]` selections preserve tile order, support
+  aliasing, indexing, iteration, push, shift, and value-returning
+  removal. A selection retains its saved coordinates after its tile
+  cells change. Location edges follow the active map scale, and
+  synchronous procedures can return a location.
+- Math power uses MakeCode number behavior including its NaN cases,
+  and composes with square root and bitwise coercion. Inferred numeric
+  class field results preserve fractional values.
+- Closed applications omit unused mixed-result class exports. Calls
+  and other references still require a supported result representation.
+  The unchanged Vector2 archive now reaches the `axis` parameter
+  that shares its name with the enum at `vectors.ts:294`.
+- An exact Dino replay includes between-frame dialog polling. It
+  verifies both projectiles at 250 ms, matches 62 startup frames,
+  and matches 51 frames with an additional thrust input.
+
+### Linux Arcade input timing, numeric locals, and loop scopes
+
+The audit verified all 1,199 archived inputs. Linux smoke passed
+471 projects, up from 470. Every prior pass retained its sampled
+frame hashes. The newly passing Unit 4 archive compiled offline
+with pinned MakeCode. All 289 unit tests and four Linux package
+tests passed.
+
+- SDL input-triggered particles and camera shake use the event's
+  arrival time. The update still uses the render frame time. Dino's
+  exact replay matches 62 startup and 64 later-thrust RGB and sprite
+  frames, including the periodic spawn at 1,030 ms.
+- The exact 200-frame Hero Run replay matches RGB throughout and
+  sprite positions outside dialogs. It retains both hit times and the
+  600 ms cooldown. Camera damping at 1,990 ms and the later bumper
+  reversal now match pinned MakeCode.
+- An initially unset local can acquire a fractional numeric type from
+  later assignments while preserving the guard on reads before
+  initialization. A classic for loop can initialize an existing
+  mutable integer counter, or use a scoped counter whose spelling
+  matches an outer scalar. The replays preserve the outer binding in
+  the latter case.
+- A numeric enum parameter can have the same spelling as its enum
+  type. Constructor-assigned numeric fields preserve fractional input
+  when assigned unconditionally before being observed. Vector2 now
+  reaches `controller.acceleration` at `vectors.ts:351`.
+- Read-only `any[]` parameters used for text comparisons accept typed
+  string arrays. Nontext arguments, mutation, and aliasing are
+  refused. The exact Unit 4 archive passes native smoke and pinned
+  MakeCode compilation.
+
+### Linux Arcade typed lists, camera coordinates, and simulated tilt
+
+The full 1,199-project audit verified all archive hashes. Linux smoke
+passed 473 projects, up from 471. All previous passes retained their
+sampled frame hashes. CSPCT and Vector2 also passed offline pinned
+MakeCode compilation. The branch passed 289 source tests and four
+Linux package tests.
+
+- The typed-list replay matches 18 RGB frames and sprite positions in
+  pinned MakeCode. It exercises duplicate text, text insertion through
+  aliases, negative and out-of-range starts, and identical-looking
+  images with different reference identities. The unchanged CSPCT
+  archive now passes Linux smoke and offline MakeCode compilation.
+- Direct current-scene camera coordinate and draw-offset reads match
+  12 complete RGB frames and sprite positions while following an actor.
+  An unused local camera reference may be skipped. Retaining the camera
+  across scenes requires a separate object lifetime model. Duckie now
+  reaches its lighting helper's `screen.fillRect` at `main.ts:86:13`.
+- `controller.acceleration` reports signed simulated mouse tilt and
+  strength in milli-g. The headless SDL and pinned PXT replay matches
+  10 whole RGB frames, with readings encoded in sprite positions. It
+  covers both tilt signs, corner saturation, clicks, decay and rest.
+  The original Vector2 library archive passes Linux smoke and offline
+  pinned MakeCode compilation.
+- The unchanged Unit 4 archive accepts `moon` through the default
+  keyboard route and requests a reset in both runtimes. The Linux probe
+  and a relocated Linux package both relaunch and reproduce the startup
+  splash byte for byte. Of 17 RGB checkpoints, 12 match pinned PXT.
+  The first difference is the keyboard prompt at 5,300 ms. The native
+  reset request arrives 60 ms after the pinned PXT request.
+
+### Linux Arcade paint helpers, display palettes, and text input
+
+The complete 1,199-project audit verified all archive hashes. Linux
+smoke increased from 473 to 476, with no lost passes. The unchanged
+Duckie, test_assets, and under-world archives also compiled in pinned
+MakeCode offline. Of the earlier smoke passes, 470 retained the same
+sampled RGB. Three archives changed at their default text-entry prompt.
+All 289 source tests and four Linux package tests passed.
+
+- Paint and shade callbacks can invoke bounded void helpers that pass the
+  compositor target through nested calls. The two-light replay matches
+  12 complete RGB frames and sprite positions in pinned MakeCode across
+  loop-local updates, seeded jitter, palette mapping, and camera motion.
+  The original Duckie archive now passes native smoke and pinned MakeCode
+  compilation. Two unchanged-project schedules match 21 RGB frames on
+  startup and 90 RGB frames through the first obstacle spawn.
+- The display uses the 16 authored project colors and applies RGB changes
+  from `image.setPalette`. Indexed paint and captured ending images retain
+  their color indices even when two entries have equal RGB values. The
+  raw-palette replay matches 21 whole RGB frames. Color Fading v0.2.3 is
+  bundled at its exact revision. Immediate `color.setColor` and restoration
+  through `color.originalPalette` or `color.resetColorsToDefault` match
+  31 further RGB frames.
+- Unit 4 now matches all 17 selected RGB checkpoints, including the default
+  keyboard prompt. Both Linux executables restart and reproduce the splash.
+  The pinned prompt fixture covers explicit controller alphabet mode and
+  Escape from keyboard mode while retaining input. The Linux reset request
+  still occurs 60 ms after pinned MakeCode in the original replay.
+- The four archived runtime failures all reproduced in pinned MakeCode.
+  Two fault on startup and two fault only on their triggering button.
+  Linux now reports null sprite references separately from expired handles
+  and includes the authored location in both diagnostics.
+
+### Linux Arcade ending capture, startup timing, and keyboard settings
+
+The complete 1,199-project audit verified all archive hashes. All 476
+earlier Linux smoke passes retained their sampled RGB frame hashes.
+All 289 source tests and four Linux package tests passed.
+
+- A loss triggered after drawing now captures the fully shaded frame.
+  Duckie matches all 140 RGB frames and sprite positions in its exact
+  ending schedule, including the first obstacle spawn, loss, and settled
+  result panel. The separate 12-frame paint fixture and 21-frame Duckie
+  startup replay still match pinned MakeCode.
+- Explicit startup pauses preserve the scheduled deadline when resumed
+  within one render period. The unchanged Unit 4 replay requests reset
+  at 12,460 ms in both runtimes. All 17 established RGB checkpoints
+  match, and both the direct executable and relocated Linux package
+  relaunch and reproduce the opening splash. An unknown name reopens
+  input and the correct name works on retry. Five of six additional
+  RGB checkpoints match. Linux reveals the accepted outline one frame
+  later at the remaining retry boundary.
+- Individual browser keys support repeat-delay and repeat-interval
+  overrides. Setting either field to `undefined` restores the default
+  for that field. Named synchronous listeners can be removed without
+  affecting the primary handler or other listeners. The 33-frame replay
+  covers different repeat settings for two held keys, restoration of
+  defaults, and removal of duplicate registrations during delivery.
+- Timed `color.setColor` uses the pinned Color Fading worker cadence,
+  per-channel rounding, and replacement ordering. Startup and controller
+  schedules match 32 full RGB frames. The PXT recorder captures the palette
+  that produced the displayed pixels even when the next palette update
+  has already run.
+
+### Linux Arcade authored packages, fade waits, and desktop pointer state
+
+- The shared Linux provider accepts an authored Arcade TypeScript project
+  when its snapshot declares `pxt.json` and the CLI receives the matching
+  files via `--assets`. It checks asset digests, retains the original
+  project files and verifies regenerated companions. A relocated package
+  launches its ELF and responds to input in the headless provider test.
+- `color.pauseUntilFadeDone` completes inline when the current scene has
+  no active fade. An active waiter follows the fade it observed, including
+  when a replacement starts and establishes a separate deadline. The
+  pinned comparison matches 12 startup and 24 replacement RGB frames.
+- Native focus loss clears pointer and keyboard state before callbacks.
+  A delayed mouse-up from the cancelled press no longer fires a release.
+  Fresh presses and releases outside the logical viewport through SDL
+  capture still work. Both letterbox orientations pass the native focus
+  fixture, and resolved pointer positions and wheel events match 18
+  MakeCode frames at each viewport.
+- Dino matches 325 consecutive exact original RGB frames and sprite
+  positions after the startup schedules. Its extended replay checks the
+  2,550 ms and 6,350 ms spawns and the removal of one projectile with
+  score 1 at 5,970 ms. The two shorter schedules still match all 126
+  frames. Expired particles are pruned before their update and when
+  their source ends.
+- The archived `vadim-goryunov/testmakecode` has an empty `assets.json`
+  and only the image `myImage` in its image resource map. Native
+  lowering identifies missing `trainHead` on line 40. Pinned MakeCode
+  compiles this archive, then faults before its first sample while
+  reading the width of the undefined sprite image.
+
+- The offline audit verified all 1,199 Arcade inputs. 476 passed
+  the native smoke schedule with zero prior passes lost.
+  171 were blocked at project preparation, 344
+  at lowering, 4 at runtime, and 204 had
+  no runnable source.
+
+### Linux Arcade Python projects, class fields, and level transitions
+
+- The shared Linux CLI accepts active `pyprj` projects with digest-bound
+  assets. It retains the exact authored Python and original companions,
+  translates `main.py` with pinned MakeCode, and verifies the regenerated
+  TypeScript and resources. The relocated ELF renders the tile map and
+  responds to input. Authored diagnostics and supported statement anchors
+  identify the original Python line.
+- Scalar classes accept public and private instance fields. Constructor
+  parameters can declare private or protected fields. Access checks
+  preserve class visibility through inheritance and getters. Initialized
+  number, Boolean and string literals can supply the field type. Two
+  13-frame replays match pinned MakeCode and cover field independence,
+  direct getters, parameter visibility and inherited access.
+- The archived untagged Background Scroll spelling resolves to the
+  existing pinned implementation. The 45-frame comparison exercises
+  both spellings. The original `Garrett916/animate-it-game-mods` passes
+  the native smoke schedule and compiles in pinned MakeCode offline.
+- Status Bar v0.2.10 is pinned by tag and commit. Native status bars
+  apply that version's default smooth transition, with 15 exact RGB
+  frames and matching sprite positions. Two original archives compile
+  offline in PXT and reach native lowering. Both need support for a
+  nullable sprite reference used directly as a condition.
+
+- The original `kevmcdonk/cubby-platformer` archive uses `fireGoal` as a
+  tile even though its resource is an image. Pinned MakeCode leaves the
+  existing tile in place. Linux now preserves that behavior and still
+  evaluates the location argument. The original archive passes its
+  smoke schedule and matches 40 pinned RGB frames and sprite poses.
+- `verify-hero-level-transition.mjs` extends the archived
+  `sam47933/jumpy-platformer` replay to the second map. It matches
+  255 of 385 full RGB frames, including the 18-frame unlock splash,
+  the initial four next-map frames, and 43 enemy poses and crops.
+  The HUD matches through 7,210 ms.
+- The combined source suite passed 290 checks. The offline audit verified
+  1,199 archived projects and recorded 478 native smoke passes,
+  with 2 new passes and zero prior passes lost. The
+  remaining projects were 167 at preparation, 346
+  at lowering, 4 at runtime, and 204 empty.
+
+### Linux Arcade archive coverage and modal pointer state
+
+- The camera accepts a declared sprite that is still null before its first
+  assignment. The initial call leaves the camera unfollowed. The 15-frame
+  MakeCode comparison covers the delayed assignment and an explicit later
+  follow. Three unchanged archives pass the native smoke schedule.
+- Division by a nonzero signed integer literal keeps fractional values
+  through scalar declarations and assignments. The 13-frame area example
+  covers both positive and negative divisors. Four unchanged trapezoid
+  projects pass the native smoke schedule and compile in pinned MakeCode.
+- Projects can extend the Arcade `controller` namespace with procedures
+  and enums without replacing SDK members. The 37-frame replay exercises
+  authored and SDK calls together. The original `abnomal-pixel/dino` fork
+  now passes its six-frame native smoke schedule.
+- Sprite conditions test whether the object reference is present through
+  destruction and slot reuse. Status bar callbacks can pass their
+  generation-tagged attached sprite as an argument. The two replays match
+  34 frames. Both unchanged darzu shooter archives pass their smoke
+  schedules. A full power-up replay remains open.
+- SDL updates physical pointer state during dialogs while suppressing
+  callbacks from the covered scene. The modal replay matches 36 full RGB
+  and sprite-pose samples, and the focus and capture replay still passes
+  at both viewport sizes. Seven dismissal-window frames remain open.
+
+- The combined source suite passed 290 checks. The offline audit verified
+  1,199 archived projects and recorded 491 native smoke passes,
+  with 13 new passes and zero prior passes lost. The
+  remaining projects were 167 at preparation, 332
+  at lowering, 4 at runtime, and 205 empty.
+
+### Linux Arcade Tilemaps, palette operations, and wall jumps
+
+- The untagged Arcade Tilemaps dependency resolves to the existing
+  v1.12.0 pin. The upstream default adds only SECURITY.md over that tag.
+  Both tagged and archived dependency names pass the world-map replay.
+  Three original Avoid the Fans archives pass native smoke checks.
+- Controller calls with a sprite that is still null leave movement
+  unattached until an explicit later call. Both speed expressions are
+  still evaluated. The two-player replay matches 22 frames and sprite
+  poses, and the original Mickey Cheese Fight archive passes its smoke
+  schedule. The four existing runtime faults still reproduce in pinned
+  MakeCode at their recorded triggers.
+- Top-level `const` declarations can allocate custom sprite kinds.
+  The 15-frame replay distinguishes two top-level kinds from a namespace
+  kind and verifies that the overlap callbacks only fire for their kinds.
+  The unchanged Dani and Adam project now reaches its Sprite return
+  annotation, which remains outside the admitted procedure result types.
+- Pinned Color Fading supports bounded fixed, constructed and current
+  palettes, partial copy offsets, and full and short fades. It matches 30
+  RGB samples and preserves the 36 existing waiter samples. Both prior
+  smoke passes among nine original Color Fading archives retain all six
+  frame hashes.
+- A wall callback can move a different sprite directly to a tile when a
+  tile handler can suspend. The 16-frame replay matches the jump, wait,
+  next wall handler and resumed motion. Short nested placements remain
+  guarded because the first resumed step differs by four pixels.
+
+- The combined source suite passed 290 checks. The offline audit verified
+  1,199 archived projects and recorded 495 native smoke passes,
+  with 4 new passes and zero prior passes lost. The
+  remaining projects were 164 at preparation, 331
+  at lowering, 4 at runtime, and 205 empty.
+
+### Linux Arcade Sprite Data, palette aliases, and splash dismissal
+
+- The pinned Sprite Data v0.2.1 path stores named signed integers and
+  Boolean values on separate sprite instances. The 20-frame replay
+  covers increment from an absent key, null access, and a replacement
+  sprite starting without the destroyed sprite's data. The unchanged
+  `mrlilholt/demoforcodereview2` archive passes its native smoke schedule.
+- Constructed and current Palette values now share mutable RGB storage
+  when assigned through aliases. Reassignment leaves older aliases
+  intact. Palette fades clone their endpoints, so later alias writes
+  preserve the running fade. The alias replay matches 24 frames, and
+  the prior 30 palette and 36 waiter frames still match.
+- Synchronous procedures with explicit Sprite results pass a
+  generation-tagged reference through locals, calls and Sprite lists.
+  The replay matches 21 frames and sprite poses across null results,
+  expiry and slot reuse. The unchanged Dani and Adam archive now
+  reaches a separate nullable numeric comparison at line 195.
+- In Hero Run, the root HUD can redraw while a suspended tile handler
+  still owns the previous splash pixels. The two dismissal frames now
+  match, raising the exact continuation count from 255 to 257 of 385.
+  Tight HUD panel comparisons match all 73 next-map samples. The
+  remaining differences include scene/cloud pixels outside the HUD.
+
+- The combined source suite passed 291 checks. The full audit and targeted rerun verified
+  1,199 archived projects and recorded 496 native smoke passes,
+  with one new pass and zero prior passes lost.
+  The initial audit found an early read of procedure return context. The
+  patched build reran all 11 affected archives and restored all eight
+  previous passes. The
+  remaining projects were 163 at preparation, 331
+  at lowering, 4 at runtime, and 205 empty.
+
+### Linux Arcade Sprite Data text, nullable coordinates, and guarded placement
+
+- Sprite Data retains strings per sprite and applies MakeCode truthiness
+  when read as a Boolean. Numeric and text overwrites remain distinct.
+  The replay matches 26 frames on each pinned package version, v0.1.0 and
+  v0.2.1, including text copying and retirement of the owning sprite.
+- Explicit Sprite-producing procedures accept bounded nullable integer
+  coordinates. The 13-frame replay distinguishes null, zero, signed
+  coordinates, and argument evaluation order.
+- Synchronous button handlers support a bare early return. The replay
+  matches 20 frames including a disabled second press and a later re-enabled press. The
+  generator still requires a supported result context for value returns.
+- Short wall placements are admitted when the replacement sprite cannot
+  dispatch nested callbacks. Three schedules match 48 frames and poses
+  across ordinary jumps, unrelated tile kinds, and ghost sprites.
+  Matching tile and wall handlers still trigger the authored guard.
+- Named Palette presets can be read through aliases and used to copy and
+  fade. The replay matches 24 frames and poses. Both runtimes refuse
+  writes through a rebound preset alias with the read-only buffer fault.
+- The original Arcade Hades project advances from dependency preparation to
+  the computed timer key at line 149. The nine Color Fading projects retain
+  their prior smoke outcomes and the two passing projects retain their hashes.
+
+- The combined source suite passed 291 checks. The offline audit verified
+  1,199 archived projects and recorded 496 native smoke passes,
+  with 0 new passes and zero prior passes lost. The
+  remaining projects were 162 at preparation, 332
+  at lowering, 4 at runtime, and 205 empty.
+
 ### Next Linux Arcade capabilities
 
-- **Shared project packaging.** Add authored TypeScript and active
-  Python project snapshots to the shared app provider. Verify original
-  content, regenerated resources, complete payload digests, and
-  relocated application behavior with the same standalone package gates.
-- **Hero Run edge pixels and bumper reversal.** Reuse the exact
-  `sam47933/jumpy-platformer` archive `3913228ca76b66f89f0478d7`
-  and the 200-frame replay. Diagnose the rightmost pixel at (159, 103)
-  before 1,730 ms and the distant bumper's first divergent pose at
-  2,190 ms. Match all RGB frames and sprite poses across the existing
-  replay, keeping the 600 ms interval between hits. Keep the missing
-  `fireGoal` tile in the Cubby fork visible as an input asset issue.
+- **Hero Run after the first level transition.** Preserve the exact
+  200-frame enemy-contact replay, the unlock splash, and the two newly
+  matched splash-dismissal frames. Compare the remaining full-scene
+  differences with the same 385-frame schedule. Check the first
+  divergent effect pixels, camera state, sprite poses, and the tight
+  HUD panel crops against pinned MakeCode.
 - **Versioned package gaps.** Rank the exact dependency and version groups
   in `unsupportedDependencyCounts`. Distinguish unsupported packages from
   unqualified versions of already integrated packages. For each admitted
@@ -2547,31 +2942,50 @@ four Linux package tests.
   fixtures for the supported API. Keep other versions outside the
   allowlist. Re-audit the projects that use the version and confirm PXT
   compilation for each new Linux pass.
-- **Desktop browser-events follow-up.** Qualify focus loss and capture
-  across two viewport sizes. Compare a held key or button before focus
-  loss, immediately after it, and on the next press. Use overlapping
-  interactive sprites and preserve arbitrary parent-scene state during
-  modal dialogs. Qualify per-key repeat settings and listener removal
-  using pinned PXT before admitting them.
+- **Desktop browser events across modal scenes.** Keep the 36 exact
+  root-scene, splash, and settled-restoration samples and the two-viewport
+  focus replay. Extend the differential fixture to the seven excluded
+  dismissal samples. Compare the first restored frame and held-key repeat
+  deadlines on both sides of that boundary. Add a modal-only listener and
+  verify its registration, delivery and disposal while the parent listener
+  retains its identity and receives fresh input after restoration.
+- **Status bar shooter power-ups.** Use both original darzu shooter archives
+  that now pass the smoke schedule. Enter the double-fire power-up path and
+  exercise its active and expired checks, status bar callbacks, and slot reuse.
+  Compare shots and sprite poses through expiry in pinned MakeCode. Verify
+  the observed lifespan and attachment behavior before extending stale
+  sprite member reads.
 - **Cursor Menu SDK inheritance and dispatch.** Qualify an authored
   subclass of the SDK Sprite type and its construction and lifetime on
   a live scene. Verify storage, overridden method dispatch and callable
   fields against pinned MakeCode. Re-audit the unchanged Cursor Menu
   archive without broadening the admitted scalar class storage model.
-- **Duckie protected static state and framebuffer reads.** Start
-  with the protected static singleton at `main.ts:125`. Require shared
-  class-level storage across instances, legal derived access, and a
-  source-located error for prohibited reads. Compare initialization order
-  and independent instance arrays against pinned MakeCode. Re-audit
-  Duckie and report its first lighting-frame difference or next
-  unsupported operation. For the separate Vector2 extension, admit
-  typed `Vector2[]` procedure parameters and qualify element types in
-  `for…of` with that exact archived source.
-- **Suspending tile contacts during wall replacement motion.** Use a
-  fixture in which a wall callback places a replacement on a tile whose
-  handler waits. Preserve the original collision and movement state
-  through the nested continuation. Compare the placement, delay, next
-  wall handler, and first physics step after resume in pinned MakeCode.
+- **Color Fading across parent and modal scenes.** Preserve the 24-frame
+  alias replay with the named-preset write fault, the 30-frame palette
+  comparison, and the 36 waiter frames. In a separate parent/modal replay,
+  compare colors before the modal opens, while each scene has a fade,
+  and through dismissal. Check waiter resumption and parent restoration
+  against pinned MakeCode. Re-audit all nine Color Fading projects.
+- **Status bar size from a live life counter.** Keep the 13-frame
+  nullable-coordinate and 20-frame button-return replays. Use the
+  unchanged Dani and Adam archive and qualify its next failing expression
+  on line 306, `statusbar.setBarSize(info.life() / 5, 4)`. Replay the
+  ship's projectile contacts through zero life against pinned MakeCode.
+  Compare health, bar width and position, and end-screen timing. Record
+  the next diagnostic if the unchanged archive still fails.
+- **Dynamic timer keys in Arcade Hades.** The pinned Sprite Data version
+  now admits this archive up to line 149. Trace the computed throttle key
+  in pinned MakeCode. Verify equal text coalesces, distinct text remains
+  independent, and a reused sprite slot has the same behavior as an
+  independently created sprite. Compare the scheduled callbacks and
+  rendered effects, then re-audit the unchanged project.
+- **Short nested tile contacts during wall replacement motion.** Preserve
+  the 48-frame comparison for ordinary jumps, unrelated tile kinds, and
+  ghost sprites. Compare the unsupported short placement with matching
+  handlers through the nested suspension and the first resumed step,
+  where MakeCode reaches x24 and native reaches x20. Admit that path when
+  the catch-up pixels, collision sprite state, and following wall callback
+  match. Cover active collision sprite aliases in the comparison.
 - **Fighting-game interaction qualification.** Preserve the archive
   unchanged and use the explicit supported-screen migration for local
   replay. Compare attack hit, miss, knockback, and changing health over
@@ -2592,12 +3006,11 @@ four Linux package tests.
   connections, and custom rendering in the original Bigger Tilemaps
   archive. Bomberman still lacks the resource named in its pinned
   compiler diagnostic.
-- **Unit 4 item selection arrays.** Start at the `any[]` parameter
-  of `ItemsSelection` in the exact `DaneMaldonado/unit-4-project`
-  archive at `main.ts:363`. Determine the values actually stored and
-  read before choosing their representation. Exercise menu selection,
-  empty lists, and invocation with the original project in pinned
-  MakeCode, then replay through the authored `game.reset()` call.
+- **Unit 4 retry outline.** Preserve the valid-name run at 12,460 ms
+  and the six new rejected-name checkpoints in `verify-unit4-replay.mjs`.
+  Compare the first frame of the accepted outline after entering `moon`
+  on retry. Match the 6,380 ms pinned boundary and preserve both
+  direct and relocated Linux executable restarts.
 - **Stateful Darts sprites.** Start with the `Dart` binding on line 83 of
   `meltedelement/darts`. Use the bundled PXT Darts implementation to
   qualify construction, Sprite subtype identity, flight, landing and

@@ -115,6 +115,19 @@ test('Arcade 1.2.9 tilemap companions preserve map cells, artwork, code and look
     await assert.rejects(readProject(currentWithoutTileFactory), /Generated companion differs from pinned MakeCode output/);
 });
 
+test('Arcade tile writes ignore an image-only tile name after evaluating the location', async () => {
+    const gallery = await readFile(new URL('../scripts/probes/arcade-linux-aot/project-images/images.g.jres',
+        import.meta.url), 'utf8');
+    const original = 'tiles.setTileAt(tiles.getTileLocation(randint(0, 3), 0), assets.tile`Scout ship`)';
+    const project = {'main.ts': original, 'images.g.jres': gallery};
+    const lower = source => lowerArcadeProbe(source, 'main.ts', project);
+    const code = lower(original);
+    assert.match(code, /\(void\).*game_.*rand/);
+    assert.doesNotMatch(code, /game_set_tile\(/);
+    assert.throws(() => lower(original.replace('Scout ship', 'Missing asset')), /Unknown Arcade project tile/);
+    assert.throws(() => lower('let marker = sprites.create(assets.tile`Scout ship`)'), /Unknown Arcade project tile/);
+});
+
 test('Arcade lowers literal and preset movement paths and stops paths independently', () => {
     const source = `let marker = sprites.create(img\`77\`, SpriteKind.Player)
 let duration = 400
