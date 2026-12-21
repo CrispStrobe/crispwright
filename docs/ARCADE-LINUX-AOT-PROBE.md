@@ -2926,6 +2926,41 @@ All 289 source tests and four Linux package tests passed.
   remaining projects were 162 at preparation, 332
   at lowering, 4 at runtime, and 205 empty.
 
+### Linux Arcade timer keys, Sprite Utils versions, and display values
+
+- Pinned Sprite Utils v0.2.0 and v0.2.4 at their verified source commits.
+  The native adapter copies nonzero pixels with clipping and ignores an
+  absent source or destination. Geometry and transparent copies match 32
+  RGB frames and poses on each of three versions, including v0.4.1.
+  The original Inventory archive advances to SDK Sprite inheritance.
+- Computed debounce and throttle keys share state by text across literal
+  and computed calls. Synchronous throttle closures can update local
+  values. Six timer schedules match 126 pinned MakeCode frames and poses.
+  The Hades archive now reaches the deferred Sprite from its wall callback.
+- Status bars can be resized using computed whole-pixel values. The
+  24-frame replay follows four projectile contacts and the zero-life
+  transition. Fractional sizes report the authored line.
+- Default and project palettes can be read through `color.originalPalette`
+  aliases. Both replay variants match 48 RGB frames and poses in total.
+  Pinned MakeCode and the native runner report the same read-only fault.
+- A Sprite binding can be cleared to `undefined` when authored uses only
+  inspect its truthiness, access its properties, or assign it. The compiler
+  still rejects identity comparisons and escaping uses on that path.
+  Twenty selected replay frames match pinned MakeCode across two clear and
+  recreate cycles. Expiry itself still differs by one sampled frame.
+
+The two remaining modal fade reproductions isolate covered parallel
+fibers and scene-local fade timing. Their commands and first divergent
+frames are preserved alongside the corpus evidence.
+
+- All 291 combined source checks passed. The audit verified all
+  1,199 archived projects and recorded 497
+  native smoke passes, with 1 new passes and
+  0 prior passes lost. 0
+  previously passing projects changed frame hashes.
+- Pinned offline PXT compiled each new native smoke pass.
+  - `mirusz9/dani-and-adam-project`
+
 ### Next Linux Arcade capabilities
 
 - **Hero Run after the first level transition.** Preserve the exact
@@ -2955,30 +2990,36 @@ All 289 source tests and four Linux package tests passed.
   Compare shots and sprite poses through expiry in pinned MakeCode. Verify
   the observed lifespan and attachment behavior before extending stale
   sprite member reads.
-- **Cursor Menu SDK inheritance and dispatch.** Qualify an authored
-  subclass of the SDK Sprite type and its construction and lifetime on
-  a live scene. Verify storage, overridden method dispatch and callable
-  fields against pinned MakeCode. Re-audit the unchanged Cursor Menu
-  archive without broadening the admitted scalar class storage model.
-- **Color Fading across parent and modal scenes.** Preserve the 24-frame
-  alias replay with the named-preset write fault, the 30-frame palette
-  comparison, and the 36 waiter frames. In a separate parent/modal replay,
-  compare colors before the modal opens, while each scene has a fade,
-  and through dismissal. Check waiter resumption and parent restoration
-  against pinned MakeCode. Re-audit all nine Color Fading projects.
-- **Status bar size from a live life counter.** Keep the 13-frame
-  nullable-coordinate and 20-frame button-return replays. Use the
-  unchanged Dani and Adam archive and qualify its next failing expression
-  on line 306, `statusbar.setBarSize(info.life() / 5, 4)`. Replay the
-  ship's projectile contacts through zero life against pinned MakeCode.
-  Compare health, bar width and position, and end-screen timing. Record
-  the next diagnostic if the unchanged archive still fails.
-- **Dynamic timer keys in Arcade Hades.** The pinned Sprite Data version
-  now admits this archive up to line 149. Trace the computed throttle key
-  in pinned MakeCode. Verify equal text coalesces, distinct text remains
-  independent, and a reused sprite slot has the same behavior as an
-  independently created sprite. Compare the scheduled callbacks and
-  rendered effects, then re-audit the unchanged project.
+- **SDK Sprite inheritance for Cursor Menu and Inventory.** Qualify
+  construction, scene ownership, overridden dispatch, and callable fields for
+  an authored subclass of the SDK Sprite type. Start at `Toolbar extends
+  Sprite` at line 159 of the original Inventory companion. Exercise the
+  toolbar selection and image draws, then the Cursor Menu callbacks. Compare
+  rendered pixels and sprite lifetime against pinned MakeCode. Verify both
+  unchanged archives without broadening the admitted scalar class storage model.
+- **Color Fading clocks across parent and modal scenes.** Use the two modal
+  reproducers in the December 21 qualification. The timer-based case
+  matches 40 sprite-pose samples and the first 11 RGB samples. Compare the
+  first modal fade tick at 230 ms and the root's restored palette at 410 ms
+  against pinned MakeCode's per-scene runtime. Preserve original-palette
+  alias reads and the read-only fault. Include waiting fibers before and
+  after the pop. Qualify separately whether a covered parallel fiber can
+  start the active modal's fade at the pinned 210 ms sample.
+- **Shooter power-up expiry frame and Sprite absence identity.** Preserve
+  the new Dani and Adam smoke pass, the 24-frame integral bar comparison,
+  and the 20 matched clear/recreate frames. Reproduce the omitted expiry
+  samples and compare callback order and removal in the first divergent
+  frame against pinned MakeCode. For Sprite bindings whose absence escapes,
+  qualify distinct null/undefined representations through assignment,
+  strict equality, function arguments, and stale-generation checks before
+  widening the guarded clear.
+- **Deferred Sprite from a wall handler in Arcade Hades.** Preserve all
+  computed-key cases in the timer replay. Use the original project at
+  line 48 inside `timer.background`. Verify when the wall handler's captured
+  Sprite becomes visible to the deferred task relative to the bounce, whether
+  the same generation remains valid through destruction and slot reuse, and
+  the velocity reported by the next frame. Compare both wall axes against
+  pinned MakeCode and re-audit the unchanged project.
 - **Short nested tile contacts during wall replacement motion.** Preserve
   the 48-frame comparison for ordinary jumps, unrelated tile kinds, and
   ghost sprites. Compare the unsupported short placement with matching
