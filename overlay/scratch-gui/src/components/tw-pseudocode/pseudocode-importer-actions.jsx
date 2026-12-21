@@ -4735,7 +4735,7 @@ ${pseudo}`;
             } else if (lined) {
                 await this.runAckEmDebug(route, image, {source, lang, selection, signal: build.signal, current, pascalDebug});
             } else if (format === 'elf' || ['mcs51', 'pdpv7'].includes(route.platform) || isAckEm(route.platform)) {
-                const fullEm = pascalProvider === ACK_PASCAL_C89_PROVIDER ||
+                const fullEm = keepConsole ||
                     (route.platform === 'em44' && Boolean(pascalProvider)) ||
                     (crispBasicEmTargets.includes(route.platform) && compiledBasicTarget(source) === route.platform);
                 await this.runAckConsole(fullEm ? {...route, fullEm} : route, image, build.signal, current);
