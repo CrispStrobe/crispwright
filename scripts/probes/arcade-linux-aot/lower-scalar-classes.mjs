@@ -103,10 +103,16 @@ export function lowerScalarClasses (ts, input, refuse) {
     const nullSlot = '-1';
     const parameterProperty = node => node.modifiers?.length === 1 &&
         (ordinaryVisibility(node) || protectedField(node) || privateField(node));
+    const authoredEnumType = node => {
+        if (!node || !ts.isTypeReferenceNode(node) || node.typeArguments?.length) return false;
+        const declaration = checker.getSymbolAtLocation(node.typeName)?.valueDeclaration;
+        return declaration && ts.isEnumDeclaration(declaration);
+    };
     const parameterOK = (node, constructor = false) => plainName(node.name) && !node.dotDotDotToken &&
         !node.questionToken && (node.modifiers?.length ?
             constructor && parameterProperty(node) && supportedScalarType(node.type) :
-            supportedScalarType(node.type) || supportedArrayParameter(node.type));
+            supportedScalarType(node.type) || supportedArrayParameter(node.type) ||
+                (!constructor && authoredEnumType(node.type)));
     const start = node => node.getStart(input);
     const onlyModifier = (node, kind) => node.modifiers?.length === 1 && node.modifiers[0].kind === kind;
     const protectedField = member => onlyModifier(member, ts.SyntaxKind.ProtectedKeyword);
