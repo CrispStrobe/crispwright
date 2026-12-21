@@ -913,7 +913,7 @@ game_continue_after_tile_move(${resume});`));
             if (api === 'sprites.allOfKind' || (usesSpriteUtil && api === 'spriteutils.getSpritesWithin') ||
                 indexedSpriteSetCall(operation)) return SPRITE_LIST;
             if (api === 'tiles.getTilesByType') return TILE_LOCATION_LIST;
-            if (api === 'tiles.getTileLocation' || api === 'tiles.getRandomTileByType') return TILE_LOCATION;
+            if (['tiles.getTileLocation', 'tiles.getRandomTileByType', 'tiles.locationOfSprite'].includes(api)) return TILE_LOCATION;
             if (api === 'scene.getTilesByType' && usesColorCodedTilemap && !functions.has(api)) return LEGACY_TILE_LIST;
             const member = operation.expression;
             if (ts.isPropertyAccessExpression(member) && member.name.text === 'blit') return 'boolean';
@@ -923,7 +923,7 @@ game_continue_after_tile_move(${resume});`));
                 if (['getAction', 'getInterval'].includes(member.name.text)) return 'number';
             }
             if (INTEGER_MATH.has(api) || CENTER_ROUNDING.has(api) || api === 'Math.constrain' ||
-                api === 'randint' || api === 'Math.randomRange' || api === 'controller.acceleration') return 'number';
+                api === 'randint' || api === 'Math.randomRange' || api === 'controller.acceleration' || api === 'tiles.screenCoordinateToTile') return 'number';
             return api === 'Math.percentChance' ? 'boolean' : null;
         }, node => isImageInitializer(node) || isSpriteImageMember(node) || knownNamespaceImages.has(imageAssetName(node)),
         node => inferredMotion(node, true),
@@ -2033,7 +2033,7 @@ game_continue_after_tile_move(${resume});`));
         if (listItemSource(form, scope)?.list.type === TILE_LOCATION_LIST) return true;
         if (!ts.isCallExpression(form)) return false;
         return functions.get(procedureId(form))?.resultType === TILE_LOCATION ||
-            ['tiles.getTileLocation', 'tiles.getRandomTileByType'].includes(name(form.expression)) ||
+            ['tiles.getTileLocation', 'tiles.getRandomTileByType', 'tiles.locationOfSprite'].includes(name(form.expression)) ||
             (ts.isPropertyAccessExpression(form.expression) && ['tilemapLocation', 'getNeighboringLocation'].includes(form.expression.name.text));
     };
     const imageRowsReference = rows => {
@@ -2860,6 +2860,15 @@ game_continue_after_tile_move(${resume});`));
             const dimension = api === 'tiles.tileWidth' ? 'game_tilemap_width()' :
                 `game_tilemap_dimension(${api === 'tiles.tilemapColumns'})`;
             return {type: 'number', code: dimension};
+        }
+        if (api === 'tiles.locationOfSprite' || api === 'tiles.screenCoordinateToTile') {
+            requireArcadeTilemaps(form);
+            const [argument] = call(form, 1);
+            if (api === 'tiles.screenCoordinateToTile') {
+                return {type: 'number', code: 'game_screen_coordinate_tile(' + shimInteger(argument, scope) + ')'};
+            }
+            const slot = namedSprite(unwrapHandler(argument), 'Read the tile location of an Arcade Sprite.', false, scope);
+            return {type: TILE_LOCATION, code: 'game_sprite_tile(' + slot + ')'};
         }
         if (api === 'tiles.getTileLocation') {
             const emit = args => `game_tile_location(${args.join(', ')})`;

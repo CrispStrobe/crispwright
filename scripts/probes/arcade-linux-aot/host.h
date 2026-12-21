@@ -160,6 +160,7 @@ int32_t game_tile_location_edge(struct arcade_tile_location location, bool horiz
         const char *source, int line);
 struct arcade_tile_location game_neighbor_tile(struct arcade_tile_location location, int dx, int dy,
         const char *source, int line);
+int32_t game_screen_coordinate_tile(int32_t pixel);
 struct arcade_tile_location game_sprite_tile(unsigned slot);
 struct arcade_tile_location game_random_tile(const struct arcade_image *image);
 unsigned game_tile_count(const struct arcade_image *image);

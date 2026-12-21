@@ -865,10 +865,14 @@ struct arcade_tile_location game_neighbor_tile(struct arcade_tile_location locat
     return game_tile_location(column + dx, location.row + dy);
 }
 
+int32_t game_screen_coordinate_tile(int32_t pixel) {
+    return (int32_t)floor_divide(pixel, current_tile_size);
+}
+
 struct arcade_tile_location game_sprite_tile(unsigned slot) {
     const struct arcade_sprite *sprite = &sprites[slot];
-    return game_tile_location((int32_t)floor_divide(sprite->x_fp / SUBPIXELS, current_tile_size),
-        (int32_t)floor_divide(sprite->y_fp / SUBPIXELS, current_tile_size));
+    return game_tile_location(game_screen_coordinate_tile(sprite->x_fp / SUBPIXELS),
+        game_screen_coordinate_tile(sprite->y_fp / SUBPIXELS));
 }
 
 static bool jumps_across_wall_steps(int64_t dx, int64_t dy);
