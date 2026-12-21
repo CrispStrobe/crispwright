@@ -3056,6 +3056,34 @@ Rebased onto e6733b8e108f828f7f768c22b549530f4187ab64. The merged tree matched t
   - `JoshyGamer12347/jbeachy-catchy`
   - `SPH-ICD2OR-1-2324/rst-keypad-VictorSZETO1`
 
+### Linux Arcade missing Sprite values, dismissal timing, and waiting results
+
+- Controller dialogs opened from a queued button edge resume at the
+  source-time poll and repaint without advancing physics. All 21
+  samples now match pinned MakeCode, including dismissal at 250 ms.
+- The 24-frame Sprite clear and recreate sequence still matches. An
+  18-frame replay checks strict null and undefined distinction, loose
+  comparison, omitted and explicit procedure arguments, and identity
+  after destruction and replacement.
+- Two 15-frame class replays cover a private method with an Image, text,
+  coordinates and Boolean arguments, and per-instance Sprite subclass
+  text accessors. Calls from outside the declaring class still refuse
+  private methods. The unchanged Inventory archive reaches its Toolbar
+  constructor array assignment at inventory.ts:163:9.
+- A numeric Arcade procedure can suspend for input and return its result
+  to a resumable caller. The unchanged Python measurement converter
+  builds to Linux ELF and runs both Celsius and Fahrenheit branches.
+  The source map retains Python lines and the rounded output uses
+  Arcade's precision rounding. The SDL fixture checks startup and callback
+  result storage, including a saved local and nested numeric result.
+
+- All 291 combined source checks passed. The audit verified 1,199
+  archived projects and recorded 504 native smoke passes,
+  including 1 new. It lost 0 prior
+  passes and changed 0 prior frame hash sets.
+- Pinned offline PXT built each new native smoke pass.
+  - `diegoarteagaITB/mp15-uf1-ta03-conversor-de-mesura-c-f-diego-arteaga-quevedo`
+
 ### Next Linux Arcade capabilities
 
 - **Hero Run after the first level transition.** Preserve the exact
@@ -3085,22 +3113,20 @@ Rebased onto e6733b8e108f828f7f768c22b549530f4187ab64. The merged tree matched t
   Compare shots and sprite poses through expiry in pinned MakeCode. Verify
   the observed lifespan and attachment behavior before extending stale
   sprite member reads.
-- **Inventory item labels and Cursor Menu fields.** Preserve the public
-  accessor, enum parameter and class array setter replays. In Inventory
-  qualify `print_right_aligned` at inventory.ts:397:9 with Image, text,
-  coordinates, font selection and the omitted Boolean argument. Compare
-  rendered text and retention after item selection in pinned MakeCode.
-  Cursor Menu still needs its boxed `String` field, callable state and
-  code before `super` exercised. Re-audit both unchanged archives.
-- **Sprite absence identity.** Preserve all 24 Dani and Adam clear and
-  recreate samples and the archive smoke run. Extend Sprite absence only
-  after strict equality, explicit and omitted values, arguments and
-  stale-generation checks distinguish null and undefined as pinned PXT does.
-- **Conditional button dialog dismissal poll.** Preserve the qualified
-  Keypad list insertion and button continuations. Compare the 250 ms
-  dismissal sample, where pinned MakeCode has resumed but native still
-  shows the previous sprite pose, then the converged next frame. Verify
-  independent timers and a second button press across this boundary.
+- **Inventory item arrays, labels, and Cursor Menu fields.** Preserve
+  the private method and Sprite subclass accessor replays. In Inventory
+  begin with the Toolbar constructor at inventory.ts:163–180. Verify
+  incoming Item[] identity through `super(image)`, field initialization,
+  mutation, and a second independent toolbar. Continue into the original
+  item label rendering with its real font and omitted Boolean argument.
+  Cursor Menu still needs its boxed String field, callable state and
+  code before super exercised. Re-audit both unchanged archives.
+- **Sprite absence in SDK API calls.** Preserve strict and loose equality,
+  the original clear and recreate sequence, and comparisons before and
+  after destroying and replacing a sprite. Compare aliasing through
+  procedure results and nullable SDK arguments against pinned PXT before
+  widening admission. Include no attached status Sprite and an unbound
+  multiplayer slot, and distinguish missing from expired references.
 - **Sprite lookup in other multiplayer calls.** Preserve the setter
   replay, including first-player priority and an unbound selector that
   still evaluates its assigned Sprite. Bring separate fixtures for
@@ -3130,12 +3156,18 @@ Rebased onto e6733b8e108f828f7f768c22b549530f4187ab64. The merged tree matched t
   in both directions while a `tiles.Tile` or `tiles.Location` is live.
   Compare handle identity, saved lists, scale, and placement across
   transitions in pinned PXT before re-auditing the unchanged archives.
-- **Suspending procedures that return values.** Use the Python measurement
-  converter's `game.ask_for_number` call as a first case. Compare successful
-  entry and dismissal, with the result observed by the caller after resume.
-  Keep Python source locations in diagnostics and verify that independent
-  calls retain their own locals and result. Re-audit the unchanged project
-  after the implementation.
+- **Remaining suspending procedure results.** Preserve the Python
+  measurement converter and numeric prompt replays. Inventory archived
+  nonnumeric waiting results by result type and caller expression. Prove
+  left-to-right argument effects, nested waits and independently active
+  continuations before extending Boolean, string or reference results.
+  Compare dialog and resumed frames against pinned PXT and re-audit the
+  unchanged original projects.
+- **Numeric keypad retry timing.** Reproduce the keypad-integer-retry
+  mismatch at pinned MakeCode 790 ms in verify-number-prompts.mjs.
+  Compare input lockout, invalid entry dismissal and first restored
+  sprite poses before adjusting the scheduler. Preserve the dedicated
+  Python returned-number fixture and both original converter branches.
 - **Bigger Tilemaps classes.** Reuse the qualified division, mutable
   image and per-instance class storage. Exercise independent map states,
   connections, and custom rendering in the original Bigger Tilemaps
