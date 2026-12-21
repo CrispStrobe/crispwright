@@ -210,14 +210,14 @@ test('Arcade text parameters and trailing literal defaults retain their types an
     show("hi", 2, false)`;
     const c = lowerArcadeProbe(source);
     assert.match(c, /arcade_procedure_0\(struct arcade_text_value value_\d+, int32_t value_\d+, bool value_\d+\)/);
-    assert.match(c, /arcade_procedure_0\(\(struct arcade_text_value\)\{u"hi"\}, 3, true\)/);
-    assert.match(c, /arcade_procedure_0\(\(struct arcade_text_value\)\{u"hi"\}, 2, false\)/);
+    assert.match(c, /arcade_procedure_0\(\(struct arcade_text_value\)\{\.data = u"hi"\}, 3, true\)/);
+    assert.match(c, /arcade_procedure_0\(\(struct arcade_text_value\)\{\.data = u"hi"\}, 2, false\)/);
     assert.throws(() => lowerArcadeProbe(source.replace('show("hi")', 'show()')),
         /Expected an Arcade call with 1 to 3 arguments/);
     assert.throws(() => lowerArcadeProbe(source.replace('show("hi")', 'show(1)')),
         /Expected an Arcade text value/);
     assert.throws(() => lowerArcadeProbe(source.replace('= 3', '= 1 + 2')),
-        /Use a number or boolean literal or a null Image for an Arcade parameter default/);
+        /Use a number or boolean literal or a null string or Image for an Arcade parameter default/);
 });
 
 test('Arcade defaults accept negative numeric literals and preserve the signed minimum', () => {
@@ -231,7 +231,7 @@ test('Arcade defaults accept negative numeric literals and preserve the signed m
     assert.match(code, /arcade_procedure_0\(-1\)/);
     assert.match(code, /arcade_procedure_1\(INT32_MIN\)/);
     assert.throws(() => lowerArcadeProbe(source.replace('value = -1', 'value: number = -(1 + 1)')),
-        /Use a number or boolean literal or a null Image for an Arcade parameter default/);
+        /Use a number or boolean literal or a null string or Image for an Arcade parameter default/);
 });
 
 test('namespaced Arcade procedures use lexical helpers, typed Sprite references and exported enum members', () => {

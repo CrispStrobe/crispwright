@@ -184,6 +184,10 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
             const empty = emptyImage(node, scope);
             if (empty) return {type: IMAGE_REFERENCE, code: empty};
         }
+        if (expectedType === 'text') {
+            if (node.kind === kinds.NullKeyword) return {type: 'text', code: '(struct arcade_text_value){.kind = ARCADE_TEXT_NULL}'};
+            if (undefinedValue(node, scope)) return {type: 'text', code: '(struct arcade_text_value){.kind = ARCADE_TEXT_UNDEFINED}'};
+        }
         if (expectedType === BUFFER_REFERENCE && undefinedValue(node, scope)) {
             return {type: BUFFER_REFERENCE, code: 'NULL'};
         }
@@ -326,8 +330,11 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
                 return {type: IMAGE_REFERENCE,
                     code: `((${saved} = (${leftImage})), arcade_image_present(${saved}) ? (${present}) : (${empty}))`};
             }
-            const left = expression(node.left, scope);
-            const right = expression(node.right, scope);
+            const leftEmpty = equality.has(op) && emptyImage(node.left, scope);
+            const rightEmpty = equality.has(op) && emptyImage(node.right, scope);
+            const rightValue = leftEmpty && !rightEmpty ? expression(node.right, scope) : null;
+            const left = expression(node.left, scope, rightValue?.type === 'text' ? 'text' : undefined);
+            const right = rightValue ?? expression(node.right, scope, rightEmpty && left.type === 'text' ? 'text' : undefined);
             if (op === kinds.BarBarToken && [left.type, right.type].every(type => type === 'number' || type === 'real')) {
                 const type = left.type === 'real' || right.type === 'real' ? 'real' : 'number';
                 return numericFallback(requireType(node.left, left, type), requireType(node.right, right, type), type);
@@ -374,8 +381,12 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
                     return {type: 'boolean', code: equality.get(op) === '==' ? `!${present}` : present};
                 }
                 if (left.type === SCENE_KIND_INDEX) refuse(node, 'Test an entry in the Arcade scene sprite kind index.');
-                if (left.type === 'text') return {type: 'boolean', code: orderedPair(([a, b]) =>
-                    `${equality.get(op) === '!=' ? '!' : ''}game_text_equal(${a}, ${b})`)};
+                if (left.type === 'text') {
+                    const strict = op === kinds.EqualsEqualsEqualsToken || op === kinds.ExclamationEqualsEqualsToken;
+                    const equal = strict ? 'game_text_equal' : 'game_text_equal_loose';
+                    return {type: 'boolean', code: orderedPair(([a, b]) =>
+                        `${equality.get(op) === '!=' ? '!' : ''}${equal}(${a}, ${b})`)};
+                }
                 if (left.type === BUFFER_REFERENCE) refuse(node, 'Compare Arcade Buffer bytes instead of Buffer identity.');
                 if (left.type === SPRITE_REFERENCE) {
                     const strict = op === kinds.EqualsEqualsEqualsToken || op === kinds.ExclamationEqualsEqualsToken;
