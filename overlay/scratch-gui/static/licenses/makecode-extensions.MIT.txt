@@ -272,7 +272,9 @@ https://github.com/microsoft/arcade-text
     SOFTWARE
 
 ==============================================================================
-jwunderl/arcade-sprite-util v0.3.1 (commit df4991a9793a0fff092225a67d0a81936b75d7e1) — MIT
+jwunderl/arcade-sprite-util v0.2.0 (commit e79266647516c6f44fd6df1f26958de4c741faff),
+v0.2.4 (commit a25125f23b4f8751cf623152c861afd7e5d21c67), and
+v0.3.1 (commit df4991a9793a0fff092225a67d0a81936b75d7e1) — MIT
 https://github.com/jwunderl/arcade-sprite-util
 ==============================================================================
 

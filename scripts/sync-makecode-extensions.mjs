@@ -272,6 +272,28 @@ export const EXTENSIONS = [
     },
     {
         id: 'arcade-sprite-util',
+        spec: 'github:jwunderl/arcade-sprite-util#v0.2.0',
+        repo: 'jwunderl/arcade-sprite-util',
+        tag: 'v0.2.0',
+        commit: 'e79266647516c6f44fd6df1f26958de4c741faff',
+        licence: 'MIT',
+        holder: 'Joey Wunderlich',
+        target: 'arcade',
+        usedBy: ['Archived Arcade projects and Linux Sprite Utils differential replays']
+    },
+    {
+        id: 'arcade-sprite-util',
+        spec: 'github:jwunderl/arcade-sprite-util#v0.2.4',
+        repo: 'jwunderl/arcade-sprite-util',
+        tag: 'v0.2.4',
+        commit: 'a25125f23b4f8751cf623152c861afd7e5d21c67',
+        licence: 'MIT',
+        holder: 'Joey Wunderlich',
+        target: 'arcade',
+        usedBy: ['Archived Arcade projects and Linux Sprite Utils differential replays']
+    },
+    {
+        id: 'arcade-sprite-util',
         spec: 'github:jwunderl/arcade-sprite-util#v0.4.1',
         repo: 'jwunderl/arcade-sprite-util',
         tag: 'v0.4.1',

@@ -9,7 +9,7 @@ import {VENDORED_EXTENSIONS} from '../../../overlay/scratch-gui/src/lib/bw-makec
 import {DARTS_MATH, MOTION_MATH, RANDOM_RANGE_MATH, SPRITE_UTIL_MATH, isLiteralQuotient, motionValueDeclarations} from './lower-motion-values.mjs';
 import {lowerMovementPath} from './lower-movement.mjs';
 import {lowerScalarClasses} from './lower-scalar-classes.mjs';
-import {ARCADE_COLOR_SPEC, ARCADE_SPRITE_UTIL_SPEC, ARCADE_TEXT_SPEC, ARCADE_TIMERS_SPEC, arcadeProjectAssetLookup, arcadeProjectSources, isArcadeBackgroundScrollDependency, isArcadeSpriteDataDependency, isArcadeTilemapsDependency, usesLegacyArcadeStatusBar} from './project.mjs';
+import {ARCADE_COLOR_SPEC, ARCADE_TEXT_SPEC, ARCADE_TIMERS_SPEC, arcadeProjectAssetLookup, arcadeProjectSources, isArcadeBackgroundScrollDependency, isArcadeSpriteDataDependency, isArcadeSpriteUtilDependency, isArcadeTilemapsDependency, usesLegacyArcadeStatusBar} from './project.mjs';
 import {lowerArcadeTilemap, lowerProjectTilemap, paletteIndex} from './lower-tilemap.mjs';
 
 const requireGui = createRequire(new URL('../../../packages/scratch-gui/package.json', import.meta.url));
@@ -556,7 +556,7 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
         throw new Error(filename + ': Expected 16 project palette entries in #RRGGBB format.');
     }
     const usesColorExtension = projectDependencies?.['Color Fading'] === ARCADE_COLOR_SPEC;
-    const usesSpriteUtil = projectDependencies?.['arcade-sprite-util'] === ARCADE_SPRITE_UTIL_SPEC;
+    const usesSpriteUtil = isArcadeSpriteUtilDependency(projectDependencies?.['arcade-sprite-util']);
     const motionCalls = new Map([...MOTION_MATH, ...RANDOM_RANGE_MATH, ...(projectDependencies?.darts === '*' ? DARTS_MATH : []),
         ...(usesSpriteUtil ? SPRITE_UTIL_MATH : [])]);
     const {motion: motionValues, realLists, readsMotion: inferredMotion} = motionValueDeclarations(
@@ -3366,6 +3366,15 @@ game_continue_after_tile_move(${resume});`));
                 {type: 'real', code: coordinateExpression(node, scope)});
             const method = place ? 'game_place_sprite_at_angle' : 'game_set_sprite_velocity_at_angle';
             return sequence(nodes, operands, args => `${method}(${args.join(', ')}, __FILE__, __LINE__)`) + ';';
+        }
+        if (api === 'spriteutils.drawTransparentImage' && usesSpriteUtil && !scope.has('spriteutils') &&
+                !functions.has(api)) {
+            const nodes = call(form, 4);
+            const operands = nodes.map((node, index) => index < 2 ?
+                {type: IMAGE_REFERENCE, code: values.requireType(node, values.expression(node, scope, IMAGE_REFERENCE), IMAGE_REFERENCE)} :
+                {type: 'number', code: shimInteger(node, scope)});
+            return sequence(nodes, operands, args =>
+                `game_sprite_util_draw_image(${args.join(', ')}, __FILE__, __LINE__)`) + ';';
         }
         if (api === 'console.log' && !scope.has('console') && !functions.has(api)) {
             const [message] = call(form, 1);

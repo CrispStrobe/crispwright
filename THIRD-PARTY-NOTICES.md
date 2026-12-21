@@ -1940,6 +1940,12 @@ compiler when a project's pxt.json names them. Unmodified:
   carried natively, see the text-sprite notice below).
 - **arcade-sprite-util** v0.3.1 — `jwunderl/arcade-sprite-util` at
   `df4991a9793a0fff092225a67d0a81936b75d7e1`, for Arcade projects. MIT, Copyright (c) 2020 Joey Wunderlich. Vendored for: dependency of arcade-carnival.
+- **arcade-sprite-util** v0.2.0 — `jwunderl/arcade-sprite-util` at
+  `e79266647516c6f44fd6df1f26958de4c741faff`, for Arcade projects. MIT, Copyright (c)
+  2020 Joey Wunderlich. Vendored for archived projects and Linux differential replays.
+- **arcade-sprite-util** v0.2.4 — `jwunderl/arcade-sprite-util` at
+  `a25125f23b4f8751cf623152c861afd7e5d21c67`, for Arcade projects. MIT, Copyright (c)
+  2020 Joey Wunderlich. Vendored for archived projects and Linux differential replays.
 - **arcade-sprite-util** v0.4.1 — `jwunderl/arcade-sprite-util` at
   `3990483c33eac14e71e37570f7fca5df0ccfe1d1`, for Arcade projects. MIT, Copyright (c)
   2020 Joey Wunderlich. Vendored for archived projects and Linux differential replays.
