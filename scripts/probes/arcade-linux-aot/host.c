@@ -6245,7 +6245,7 @@ struct arcade_fiber {
     unsigned step;
     struct arcade_button_queue queue;
     bool repeat, after_frame, controller, continue_under_dialog, timer, timed_pause;
-    bool color_wait, parallel;
+    bool color_wait, parallel, timeout_callback;
 };
 static struct arcade_fiber fibers[MAX_FIBERS], frame_script, startup_script;
 static void mark_callback_images(void);
@@ -6698,8 +6698,11 @@ void game_schedule_timeout(void (*run)(struct arcade_fiber *), size_t local_size
     }
     struct arcade_fiber *fiber = new_timer(run, local_size);
     if (capture_size) fiber->callback_locals = game_promote_callback_locals(captures, capture_size, roots);
-    // A zero timeout runs asynchronously, but may still update the next draw.
-    schedule_fiber(fiber, clock_millis + (uint32_t)ceil(delay), false);
+    // An input callback runs when its input arrives, even if the native
+    // renderer receives the event at the next draw.
+    const uint64_t start = input_arrival_millis != UINT64_MAX ? input_arrival_millis : clock_millis;
+    fiber->timeout_callback = true;
+    schedule_fiber(fiber, start + (uint32_t)ceil(delay), false);
 }
 
 void game_schedule_captured_background(void (*run)(struct arcade_fiber *), size_t size,
@@ -6963,13 +6966,14 @@ void game_wait_until(bool (*condition)(const struct arcade_fiber *), int32_t tim
     schedule_fiber(fiber, clock_millis, true);
 }
 
-static void tick_fibers(uint64_t millis, bool after_frame) {
+static void tick_fibers(uint64_t millis, bool after_frame, bool timeout_poll) {
     const uint64_t ready_through = fiber_order;
     while (!hud.game_over) {
         struct arcade_fiber *next = NULL;
         struct arcade_fiber *fixed_fibers[] = {&startup_script, &frame_script};
         for (unsigned index = 0; index < MAX_FIBERS + sizeof fixed_fibers / sizeof *fixed_fibers; index++) {
             struct arcade_fiber *fiber = index < MAX_FIBERS ? &fibers[index] : fixed_fibers[index - MAX_FIBERS];
+            if (timeout_poll && !fiber->timeout_callback) continue;
             // One-shot parallel workers share the active scene after a timed pause.
             // Frame, startup, and repeating callbacks keep their existing gates.
             const bool parallel_resume = fiber->parallel && fiber->timed_pause && !after_frame;
@@ -6997,6 +7001,7 @@ static void tick_fibers(uint64_t millis, bool after_frame) {
             step_color_fade(next->due);
             next->color_wait = false;
         }
+        next->timeout_callback = false;
         if (next->tile_chain) resume_tile_handler(next);
         else if (next == &frame_script) run_resumed_fiber(next);
         else {
@@ -7047,7 +7052,7 @@ static void finish_frame(SDL_Renderer *renderer, uint64_t millis, uint64_t delta
     if (!hud.game_over) dispatch_overlaps();
     if (!hud.game_over && !dialog_busy()) dispatch_button_repeats(delta);
     if (!hud.game_over && !dialog_busy()) dispatch_browser_key_repeats(delta);
-    if (fiber_order) tick_fibers(millis, true);
+    if (fiber_order) tick_fibers(millis, true, false);
     // A finish requested after the draw clones the displayed frame, including
     // this frame's shading. A finish during the draw may already have captured
     // the screen at an earlier HUD phase.
@@ -7174,7 +7179,7 @@ static void update(SDL_Renderer *renderer, uint64_t millis) {
     // Timed resumes can affect the next draw. During a frame's music wait,
     // independent scripts still run while the frame retains its state.
     if (fiber_order && (dialog.active || tile_chain->suspended || (!root_frame_in_progress() &&
-            (!frame_callbacks_pending || (frame_script.run && !dialog_busy()))))) tick_fibers(millis, false);
+            (!frame_callbacks_pending || (frame_script.run && !dialog_busy()))))) tick_fibers(millis, false, false);
     if (dialog.active) {
         // The text bitmap is updated before the controller changes the selected page.
         const unsigned page = dialog.page, parent_count = dialog_parent_count;
@@ -7184,7 +7189,7 @@ static void update(SDL_Renderer *renderer, uint64_t millis) {
         if (dialog.active) {
             if (parent_count != dialog_parent_count) delta = advance_dialog_frame();
             draw_dialog_frame(renderer, parent_count == dialog_parent_count ? page : dialog.page, delta);
-            if (fiber_order) tick_fibers(millis, true);
+            if (fiber_order) tick_fibers(millis, true, false);
             return;
         }
         // The restored scene renders immediately with zero scene-time delta.
@@ -7203,7 +7208,7 @@ static void update(SDL_Renderer *renderer, uint64_t millis) {
     }
     if (frame_callbacks_pending) {
         if (frame_script.run) {
-            if (fiber_order) tick_fibers(millis, true);
+            if (fiber_order) tick_fibers(millis, true, false);
             return;
         }
         frame_callbacks_pending = false;
@@ -7280,7 +7285,7 @@ static void update(SDL_Renderer *renderer, uint64_t millis) {
         if (dialog.active) {
             const uint64_t modal_delta = advance_dialog_frame();
             draw_dialog_frame(renderer, dialog.page, modal_delta);
-        } else if (fiber_order) tick_fibers(millis, true);
+        } else if (fiber_order) tick_fibers(millis, true, false);
         return;
     }
     finish_frame(renderer, millis, delta);
@@ -8072,6 +8077,8 @@ static bool probe_step(SDL_Renderer *renderer, uint64_t millis, bool poll_only) 
     clock_millis = millis;
     bool redrawn = true;
     if (poll_only) {
+        // A timeout can change live sprite state before the next scene draw.
+        if (fiber_order) tick_fibers(millis, false, true);
         redrawn = resume_startup_dialog_between_frames(renderer);
     } else {
         if (!dispatch(0)) fail("Probe window closed");

@@ -31,15 +31,16 @@ for (const observer of [
     assert.throws(() => lowerArcadeProbeResult(source + '\n' + observer, name + '.ts'),
         /Use an undefined Sprite binding only as a condition, property receiver, or assignment target/);
 }
-const {output, replay} = await createGameplayReplay(import.meta.url);
-// The timer queues run at different points in the frame. Compare before
-// expiry and after both timers have delivered the clear.
-const samples = [0, 1, 2, 3, 4, 7, 8, 9, 10, 11, 12, 13, 16, 17, 18, 19, 20, 21, 22, 23];
-const result = await replay(name, source, 24, {3: '+a', 5: '-a', 12: '+a', 14: '-a'}, samples);
+const {output, replay} = await createGameplayReplay(import.meta.url, {observeDialogPolls: true});
+const result = await replay(name, source, 24, {3: '+a', 5: '-a', 12: '+a', 14: '-a'}, null);
 const hashes = new Map(result.frames.map(frame => [frame.frame, frame.sha256]));
 assert.notEqual(hashes.get(3), hashes.get(0));
 assert.notEqual(hashes.get(4), hashes.get(3));
-assert.equal(hashes.get(7), hashes.get(0));
+// The timeout clears the live Sprite during the poll. The displayed
+// pixels retain the previous draw until the next regular frame.
+assert.notEqual(hashes.get(5), hashes.get(0));
+assert.equal(hashes.get(6), hashes.get(0));
 assert.equal(hashes.get(12), hashes.get(3));
-assert.equal(hashes.get(16), hashes.get(0));
+assert.notEqual(hashes.get(14), hashes.get(0));
+assert.equal(hashes.get(15), hashes.get(0));
 await writeFile(join(output, 'receipt.json'), JSON.stringify(result, null, 2) + '\n');
