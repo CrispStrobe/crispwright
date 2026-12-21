@@ -9,7 +9,7 @@ import {VENDORED_EXTENSIONS} from '../../../overlay/scratch-gui/src/lib/bw-makec
 import {DARTS_MATH, MOTION_MATH, RANDOM_RANGE_MATH, SPRITE_UTIL_MATH, isLiteralQuotient, motionValueDeclarations} from './lower-motion-values.mjs';
 import {lowerMovementPath} from './lower-movement.mjs';
 import {lowerScalarClasses} from './lower-scalar-classes.mjs';
-import {ARCADE_COLOR_SPEC, ARCADE_TEXT_SPEC, ARCADE_TIMERS_SPEC, arcadeProjectAssetLookup, arcadeProjectSources, isArcadeBackgroundScrollDependency, isArcadeSpriteDataDependency, isArcadeSpriteUtilDependency, isArcadeTilemapsDependency, usesLegacyArcadeStatusBar} from './project.mjs';
+import {ARCADE_COLOR_SPEC, ARCADE_COLOR_V013_SPEC, ARCADE_TEXT_SPEC, ARCADE_TIMERS_SPEC, arcadeProjectAssetLookup, arcadeProjectSources, isArcadeBackgroundScrollDependency, isArcadeColorDependency, isArcadeSpriteDataDependency, isArcadeSpriteUtilDependency, isArcadeTilemapsDependency, usesLegacyArcadeStatusBar} from './project.mjs';
 import {lowerArcadeTilemap, lowerProjectTilemap, paletteIndex} from './lower-tilemap.mjs';
 
 const requireGui = createRequire(new URL('../../../packages/scratch-gui/package.json', import.meta.url));
@@ -555,7 +555,8 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
             !projectPalette.every(color => typeof color === 'string' && /^#[0-9a-f]{6}$/i.test(color)))) {
         throw new Error(filename + ': Expected 16 project palette entries in #RRGGBB format.');
     }
-    const usesColorExtension = projectDependencies?.['Color Fading'] === ARCADE_COLOR_SPEC;
+    const colorExtension = projectDependencies?.['Color Fading'];
+    const usesColorExtension = isArcadeColorDependency(colorExtension);
     const usesSpriteUtil = isArcadeSpriteUtilDependency(projectDependencies?.['arcade-sprite-util']);
     const motionCalls = new Map([...MOTION_MATH, ...RANDOM_RANGE_MATH, ...(projectDependencies?.darts === '*' ? DARTS_MATH : []),
         ...(usesSpriteUtil ? SPRITE_UTIL_MATH : [])]);
@@ -2231,6 +2232,12 @@ game_continue_after_tile_move(${resume});`));
         }
         if (usesColorExtension && !scope.has('color') && ts.isCallExpression(form) && !form.questionDotToken) {
             const api = name(form.expression);
+            if ((api === 'color.rgb' || api === 'color.__rgb') && !functions.has(api)) {
+                const args = call(form, 3);
+                const operands = args.map(node => ({type: 'number', code: shimInteger(node, scope)}));
+                return {type: 'number', code: sequence(args, operands, ([red, green, blue]) =>
+                    `(((${red}) & 255) << 16 | ((${green}) & 255) << 8 | ((${blue}) & 255))`)};
+            }
             if ((api === 'color.hexArrayToPalette' || api === 'color.currentPalette') && !functions.has(api)) {
                 return {type: PALETTE_REFERENCE, code: 'game_create_palette(' + colorPaletteValue(form) + ', false)'};
             }
@@ -3329,6 +3336,9 @@ game_continue_after_tile_move(${resume});`));
         }
         if (usesColorExtension && !scope.has('color') && !functions.has(nameOfCall)) {
             if (nameOfCall === 'color.setColor') {
+                if (colorExtension === ARCADE_COLOR_V013_SPEC && form.arguments.length > 2) {
+                    refuse(form, 'Color Fading v0.1.3 sets a color without a duration. Use color.startFade to animate a palette.');
+                }
                 const args = call(form, form.arguments.length === 3 ? 3 : 2);
                 return sequence(args, args.map(node => ({type: 'number', code: integerExpression(node, scope)})),
                     ([index, rgb, duration = '0']) => 'game_color_set(' + [index, rgb, duration].join(', ') + ')') + ';';
@@ -3350,6 +3360,9 @@ game_continue_after_tile_move(${resume});`));
             }
             if (nameOfCall === 'color.startFade' || nameOfCall === 'color.startFadeFromCurrent') {
                 const current = nameOfCall === 'color.startFadeFromCurrent';
+                if (current && colorExtension !== ARCADE_COLOR_SPEC) {
+                    refuse(form, 'Use color.startFade with both palettes on this Color Fading version.');
+                }
                 const required = current ? 1 : 2;
                 const args = call(form, form.arguments.length === required + 1 ? required + 1 : required);
                 const from = current ? null : colorPaletteArgument(args[0], scope, 'arcade_fade_from');

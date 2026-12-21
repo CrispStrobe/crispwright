@@ -1949,6 +1949,12 @@ compiler when a project's pxt.json names them. Unmodified:
 - **arcade-sprite-util** v0.4.1 — `jwunderl/arcade-sprite-util` at
   `3990483c33eac14e71e37570f7fca5df0ccfe1d1`, for Arcade projects. MIT, Copyright (c)
   2020 Joey Wunderlich. Vendored for archived projects and Linux differential replays.
+- **Color Fading** v0.1.3 — `jwunderl/pxt-color` at
+  `a656c93ec8b553923d2d890b405a8485d77de71b`, for Arcade projects. MIT, Copyright (c)
+  2019 Joey Wunderlich. Vendored for archived projects and Linux palette replays.
+- **Color Fading** v0.2.1 — `jwunderl/pxt-color` at
+  `2d1e30f69d233776509eb4ed4327f16ec35cedd1`, for Arcade projects. MIT, Copyright (c)
+  2019 Joey Wunderlich. Vendored for archived projects and Linux palette replays.
 - **Color Fading** v0.2.3 — `jwunderl/pxt-color` at
   `8ab36179e6577947dbb742aa5650bc9cf7a31da8`, for Arcade projects.
   MIT, Copyright (c) 2019 Joey Wunderlich.

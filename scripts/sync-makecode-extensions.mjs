@@ -305,6 +305,28 @@ export const EXTENSIONS = [
     },
     {
         id: 'Color Fading',
+        spec: 'github:jwunderl/pxt-color#v0.1.3',
+        repo: 'jwunderl/pxt-color',
+        tag: 'v0.1.3',
+        commit: 'a656c93ec8b553923d2d890b405a8485d77de71b',
+        licence: 'MIT',
+        holder: 'Joey Wunderlich',
+        target: 'arcade',
+        usedBy: ['Archived Arcade projects and Linux palette replays']
+    },
+    {
+        id: 'Color Fading',
+        spec: 'github:jwunderl/pxt-color#v0.2.1',
+        repo: 'jwunderl/pxt-color',
+        tag: 'v0.2.1',
+        commit: '2d1e30f69d233776509eb4ed4327f16ec35cedd1',
+        licence: 'MIT',
+        holder: 'Joey Wunderlich',
+        target: 'arcade',
+        usedBy: ['Archived Arcade projects and Linux palette replays']
+    },
+    {
+        id: 'Color Fading',
         spec: 'github:jwunderl/pxt-color#v0.2.3',
         repo: 'jwunderl/pxt-color',
         tag: 'v0.2.3',
