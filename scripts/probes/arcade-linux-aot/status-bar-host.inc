@@ -229,10 +229,16 @@ void game_status_border(unsigned slot, int32_t width, int32_t ink) {
     redraw_status(slot);
 }
 
-void game_status_size(unsigned slot, int32_t width, int32_t height) {
+void game_status_size(unsigned slot, double width, double height, const char *source, int line) {
     struct status_bar *bar = require_status(slot);
-    bar->width = status_dimension(width, WIDTH);
-    bar->height = status_dimension(height, HEIGHT);
+    // Fractional dimensions also affect the extension's fill and label layout.
+    if (!(width >= 0 && width <= WIDTH && height >= 0 && height <= HEIGHT &&
+          width == trunc(width) && height == trunc(height))) {
+        SDL_SetError("%s:%d: Use whole Arcade status bar dimensions within 160 × 120 pixels", source, line);
+        fail("Resize Arcade status bar");
+    }
+    bar->width = (int)width;
+    bar->height = (int)height;
     redraw_status(slot);
 }
 

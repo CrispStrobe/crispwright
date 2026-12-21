@@ -2982,11 +2982,15 @@ game_continue_after_tile_move(${resume});`));
         ['IgnoreValueEvents', 'IGNORE_EVENTS']
     ].map(([flag, native]) => ['StatusBarFlag.' + flag, 'ARCADE_STATUS_' + native]));
     const statusMethods = new Map([
-        ['setBarBorder', 'game_status_border'], ['setBarSize', 'game_status_size'], ['setOffsetPadding', 'game_status_padding']
+        ['setBarBorder', 'game_status_border'], ['setOffsetPadding', 'game_status_padding']
     ]);
     const statusCall = (form, target, scope) => {
         const slot = target.slot;
         const method = target.member;
+        if (method === 'setBarSize') {
+            return orderedCoordinates(call(form, 2), scope,
+                args => `game_status_size(${slot}, ${args.join(', ')}, __FILE__, __LINE__)`) + ';';
+        }
         const native = statusMethods.get(method);
         if (native) return orderedIntegers(call(form, 2), scope, args => `${native}(${slot}, ${args.join(', ')})`) + ';';
         if (method === 'setColor') {
