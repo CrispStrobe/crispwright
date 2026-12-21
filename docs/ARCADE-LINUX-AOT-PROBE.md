@@ -63,6 +63,7 @@ For MakeCode Python, pass a standalone listing or a project manifest:
 node scripts/probes/arcade-linux-aot/build.mjs main.py /tmp/my-arcade-python
 node scripts/probes/arcade-linux-aot/build.mjs path/to/pxt.json /tmp/my-arcade-project
 node scripts/probes/arcade-linux-aot/verify-python.mjs /tmp/arcade-python-replay
+node scripts/probes/arcade-linux-aot/verify-returned-number-prompts.mjs /tmp/arcade-number-results
 ```
 
 With `preferredEditor: "pyprj"`, the probe compiles the declared `main.py`
@@ -1515,8 +1516,12 @@ matched the first 24 RGB frames. VPS qualification evidence is at
 Linux Arcade accepts `game.askForNumber(message, answerLength, useOnScreenKeyboard)`
 in a numeric declaration, assignment, or standalone statement. The calling
 script suspends while the prompt owns input and then resumes with its own
-answer. This works inside retry loops and in a setup procedure that calls
-the prompt. The keypad shows up to ten characters. Use the directional
+answer. A numeric procedure can return the answer directly or store it
+in a local, compute a result, and return it later. Call a suspending
+procedure as a complete initializer, assignment, or return value from a
+script with a continuation. Evaluate it into a binding before using the
+number in a larger expression. Each invocation retains its own locals
+and arguments across the dialog. The keypad shows up to ten characters. Use the directional
 buttons to select a key, A to enter it, and B to delete. SDL also accepts
 digits, minus, a decimal point, Backspace and Enter. Escape switches
 physical entry to keypad-only mode. The third argument can select
@@ -1987,7 +1992,10 @@ handler parameters resolve lexically in TypeScript and Python-normalized
 source. A call to a scalar parameter reports a diagnostic at the call site.
 The Python measurement converter
 (`diegoarteagaITB/mp15-uf1-ta03-conversor-de-mesura-c-f-diego-arteaga-quevedo`)
-still reaches a suspending result procedure first.
+uses two suspending numeric procedures at startup. The generated
+Linux program requests both values before running the selected conversion
+and uses the pinned Arcade semantics for `Math.roundWithPrecision`.
+The original Python source positions are retained in the generated C.
 
 Legacy `sprite.say` creates a ghost sprite that keeps its position,
 depth and lifetime behavior in its owning scene. Four headless replays
@@ -2995,6 +3003,114 @@ handler wait replay passed after the host cherry-pick conflict was resolved.
 - Pinned offline PXT built every new native smoke pass.
   - `darzu/arcade-hades`
 
+### Linux Arcade backdrop drawing, constructor fields, and timed callbacks
+
+- Bundled Arcade `color` resolves the pinned SDK RGB operation. Directly
+  drawn, named backdrop images keep their pixels when loaded from a
+  companion source. A 21-frame differential compares byte order,
+  clipped lines, and the installed image after pixel writes.
+- Constructor fields typed as string, Image, and Sprite can be initialized
+  by proven straight-line assignments. Two instances match 15 frames
+  across independent field reads and writes.
+- Authored enum values work as typed class method parameters. The 19-frame
+  replay covers both loose and strict enum equality and separate instances.
+- Due fade steps become visible before waiting code resumes. The 310 ms
+  palette restoration matches 78 frames across all three pinned versions.
+- Due initial setTimeout callbacks run on observation-only samples and
+  preserve the last rendered pixels. The two clear/recreate expiries are
+  included in the 24-frame Dani and Adam comparison.
+
+- All 291 source checks passed. The audit verified 1,199
+  archived projects and recorded 499 native smoke passes,
+  with 1 new passes and 0 prior
+  passes lost. 0 previous passes changed frame hashes.
+- Pinned offline PXT built every new native smoke pass.
+  - `SPH-ICD2OR-2-2324/rst-keypad-m4dz0`
+
+### Linux Arcade class accessors, Sprite lists, and conditional dialogs
+
+- Explicit public getters and scalar setters now lower in authored classes.
+  A two-instance replay matches 19 frames.
+- Same-element-type class array setters share the existing list storage.
+  The 15-frame replay checks two owners, aliasing after assignment, and the guard
+  against assigning an unrelated class array.
+- Sprite list prepend keeps element identity, aliasing, and argument order.
+  Its pinned replay matches 15 frames.
+- A multiplayer Sprite setter can look up a player by Sprite identity.
+  The 13-frame replay covers first-player priority, the lookup before
+  evaluation of the assigned Sprite, and an unbound selector.
+- Conditional button dialogs use the existing continuation. The replay
+  compares 20 frames across both branches and the original local after
+  resumption. It excludes a single dismissal poll where MakeCode resumes
+  at 250 ms and the native probe resumes at the next draw.
+
+Rebased onto e6733b8e108f828f7f768c22b549530f4187ab64. The merged tree matched the expected result and the Arcade source suite passed.
+
+- All 291 combined source checks passed. The audit verified 1,199
+  archived projects and recorded 503 native smoke passes,
+  including 4 new. It lost 0 prior
+  passes and changed 0 prior frame hash sets.
+- Pinned offline PXT built each new native smoke pass.
+  - `tgboutz/stuff`
+  - `StudentCHS/seaweedlifev2`
+  - `JoshyGamer12347/jbeachy-catchy`
+  - `SPH-ICD2OR-1-2324/rst-keypad-VictorSZETO1`
+
+### Linux Arcade missing Sprite values, dismissal timing, and waiting results
+
+- Controller dialogs opened from a queued button edge resume at the
+  source-time poll and repaint without advancing physics. All 21
+  samples now match pinned MakeCode, including dismissal at 250 ms.
+- The 24-frame Sprite clear and recreate sequence still matches. An
+  18-frame replay checks strict null and undefined distinction, loose
+  comparison, omitted and explicit procedure arguments, and identity
+  after destruction and replacement.
+- Two 15-frame class replays cover a private method with an Image, text,
+  coordinates and Boolean arguments, and per-instance Sprite subclass
+  text accessors. Calls from outside the declaring class still refuse
+  private methods. The unchanged Inventory archive reaches its Toolbar
+  constructor array assignment at inventory.ts:163:9.
+- A numeric Arcade procedure can suspend for input and return its result
+  to a resumable caller. The unchanged Python measurement converter
+  builds to Linux ELF and runs both Celsius and Fahrenheit branches.
+  The source map retains Python lines and the rounded output uses
+  Arcade's precision rounding. The SDL fixture checks startup and callback
+  result storage, including a saved local and nested numeric result.
+
+- All 291 combined source checks passed. The audit verified 1,199
+  archived projects and recorded 504 native smoke passes,
+  including 1 new. It lost 0 prior
+  passes and changed 0 prior frame hash sets.
+- Pinned offline PXT built each new native smoke pass.
+  - `diegoarteagaITB/mp15-uf1-ta03-conversor-de-mesura-c-f-diego-arteaga-quevedo`
+
+### Linux Arcade class results, multiplayer lookups, and startup keypad timing
+
+- Sprite-to-player lookups now work for Sprite, property, input and
+  score/life reads. The replay covers first-player priority, explicit null
+  and unset Sprite bindings, and the zero, false and undefined results
+  when a Sprite belongs to no player. It preserves the setter replay,
+  including evaluation of the replacement Sprite after selection.
+- Arcade constructors preserve an incoming authored class array's identity
+  through field assignment, including after the Sprite superclass is
+  initialized. The Inventory archive proceeds to later item accessors.
+- Startup number-keypad confirmation uses the timestamp of the input edge.
+  The modal remains visible through the condition poll, and the next
+  authored frame is drawn without an extra simulation step.
+- String results inferred from authored class fields and getters retain
+  their string type through class lowering. The unchanged Inventory archive
+  now reaches its Image-returning Item.get_image accessor at inventory.ts:135:20.
+- An unused bundled sevenseg dependency is admitted for projects using the
+  pinned SDK. Source still reports a diagnostic for actual seven-segment
+  references and unqualified package versions.
+
+- All 291 combined source checks passed. The audit verified 1,199
+  archived projects and recorded 505 native smoke passes,
+  including 1 new. It lost 0 prior
+  passes and changed 0 prior frame hash sets.
+- Pinned offline PXT built each new native smoke pass.
+  - `gilbertalgordo/make`
+
 ### Next Linux Arcade capabilities
 
 - **Hero Run after the first level transition.** Preserve the exact
@@ -3024,33 +3140,28 @@ handler wait replay passed after the host cherry-pick conflict was resolved.
   Compare shots and sprite poses through expiry in pinned MakeCode. Verify
   the observed lifespan and attachment behavior before extending stale
   sprite member reads.
-- **Constructor fields for Inventory and Cursor Menu.** Preserve the
-  18-frame SDK Drawable replay and the direct first-statement
-  `super(image)` guard. Inventory now reaches `Item.name` at
-  inventory.ts:57:9. Compare fields `name`, `image`, and `description`
-  through constructor assignment and two independent instances. Verify
-  omitted description versus explicit empty text plus image mutation,
-  and guard any read before proven initialization. Cursor Menu reaches a
-  boxed `String` field at main.ts:30:9. Qualify primitive assignment and
-  equality, then verify image clone and print before `super`, omitted
-  text and Boolean arguments, and replacing a stored callback. Re-audit
+- **Inventory item images, labels, and Cursor Menu fields.** Preserve
+  the private helper, Sprite subclass accessor, nominal constructor array
+  aliasing and inferred string result replays. In Inventory begin with
+  the unannotated Image field result in Item.get_image at inventory.ts:135:20.
+  Verify per-instance image identity, mutation through a returned alias,
+  and refusal for a mixed result. Continue to item label rendering with
+  its real font and omitted Boolean argument. Cursor Menu still needs
+  boxed String fields, callable state and code before super. Re-audit
   both unchanged archives.
-- **Legacy Color Fading waiter boundary.** Preserve the 70 modal frames
-  and the 78 common operation frames across the three pinned releases.
-  Reproduce the legacy 140 ms fade started by a controller event. Pinned
-  MakeCode restores the original palette at the 310 ms sample while
-  native still displays black. Compare the condition polling and
-  presentation order, then check the next frame and both release pins.
-  Keep older version-specific effects outside the admitted subset until
-  their distinct implementation is exercised.
-- **Shooter power-up expiry frame and Sprite absence identity.** Preserve
-  the new Dani and Adam smoke pass, the 24-frame integral bar comparison,
-  and the 20 matched clear/recreate frames. Reproduce the omitted expiry
-  samples and compare callback order and removal in the first divergent
-  frame against pinned MakeCode. For Sprite bindings whose absence escapes,
-  qualify distinct null/undefined representations through assignment,
-  strict equality, function arguments, and stale-generation checks before
-  widening the guarded clear.
+- **Sprite absence in SDK API calls.** Preserve strict and loose equality,
+  the original clear and recreate sequence, and comparisons before and
+  after destroying and replacing a sprite. Compare aliasing through
+  procedure results and nullable SDK arguments against pinned PXT before
+  widening admission. Include no attached status Sprite and an unbound
+  multiplayer slot, and distinguish missing from expired references.
+- **Captured multiplayer players and dynamic movement.** Preserve the
+  Sprite identity setter and getter replays, including unset and explicit
+  null Sprite bindings. Verify the lifetime of a saved Player across
+  Sprite reassignment, controller dispatch and separate scenes. Test
+  movement and state changes selected by Sprite identity, evaluating the
+  selector before any side effects in the remaining arguments, including
+  calls with no matching player.
 - **Arcade Hades beyond the smoke timetable.** Preserve the original
   archive smoke run and the 32-frame authored wall replay. Drive the
   original game through a horizontal bounce, a vertical bounce and a
@@ -3074,12 +3185,18 @@ handler wait replay passed after the host cherry-pick conflict was resolved.
   in both directions while a `tiles.Tile` or `tiles.Location` is live.
   Compare handle identity, saved lists, scale, and placement across
   transitions in pinned PXT before re-auditing the unchanged archives.
-- **Suspending procedures that return values.** Use the Python measurement
-  converter's `game.ask_for_number` call as a first case. Compare successful
-  entry and dismissal, with the result observed by the caller after resume.
-  Keep Python source locations in diagnostics and verify that independent
-  calls retain their own locals and result. Re-audit the unchanged project
-  after the implementation.
+- **Remaining suspending procedure results.** Preserve the Python
+  measurement converter and numeric prompt replays. Inventory archived
+  nonnumeric waiting results by result type and caller expression. Prove
+  left-to-right argument effects, nested waits and independently active
+  continuations before extending Boolean, string or reference results.
+  Compare dialog and resumed frames against pinned PXT and re-audit the
+  unchanged original projects.
+- **Modal input across confirmation and scene restoration.** Preserve
+  the exact keypad retry samples at the 750 ms poll and restored frame,
+  keyboard and decimal input, and both original converter branches.
+  Compare held and rapid input across consecutive prompts in pinned
+  PXT, including parent scene listeners and a second independent callback.
 - **Bigger Tilemaps classes.** Reuse the qualified division, mutable
   image and per-instance class storage. Exercise independent map states,
   connections, and custom rendering in the original Bigger Tilemaps

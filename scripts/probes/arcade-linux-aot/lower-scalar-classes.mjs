@@ -36,13 +36,14 @@ export function lowerScalarClasses (ts, input, refuse) {
     const sdkSpriteMethods = new Set(['setImage', 'setPosition', 'destroy', 'setKind', 'kind']);
     // Sprite and BaseSprite members that the pinned SDK may invoke directly.
     // Unknown internal hooks are also reserved so a class cannot change host dispatch.
+    // Speech text belongs to sayRenderer in Arcade 4.2.1, so a Sprite subclass can declare text.
     const sdkSpriteMembers = new Set([
         ...sdkSpriteProperties, ...sdkSpriteMethods, 'id', 'flags', 'data', 'left', 'top', 'right', 'bottom',
         'layer', 'ax', 'ay', 'fx', 'fy', 'sx', 'sy', 'anchor', 'scale', 'rotation', 'rotationDegrees',
         'drawSprite', 'drawDebug', 'drawSay', 'isHittingTile', 'isOutOfScreen', 'isScaled', 'isStatic',
         'overlapsWith', 'tileHitFrom', 'tileKindAt', 'tilemapLocation', 'onDestroyed', 'destroyHandler',
         'setBounceOnWall', 'setFlag', 'setHitbox', 'setScale', 'setScaleCore', 'changeScale', 'setStayInScreen',
-        'setVelocity', 'say', 'sayText', 'sayRenderer', 'sayEndTime', 'text', 'follow', 'unfollow',
+        'setVelocity', 'say', 'sayText', 'sayRenderer', 'sayEndTime', 'follow', 'unfollow',
         'startEffect', 'calcDimensionalHash', 'clearObstacles', 'registerObstacle', 'resetHitbox',
         'recalcSize', 'toString'
     ]);
@@ -67,6 +68,10 @@ export function lowerScalarClasses (ts, input, refuse) {
     };
     const classArrayType = node => node && ts.isArrayTypeNode(node) && classType(node.elementType);
     const constructorNumberFields = new Set();
+    // Reserve correctly typed storage before the proven constructor writes.
+    const constructorFieldDefaults = new Map([['string', '""'], ['Image', 'null'], ['Sprite', 'null']]);
+    const needsConstructorInitializer = member => !member.initializer &&
+        constructorFieldDefaults.has(fieldType(member.type));
     // Use an empty cell for undefined and a one-element cell after assignment.
     const unsetScalarField = member => member && ts.isPropertyDeclaration(member) &&
         !member.initializer && !constructorNumberFields.has(member) && ['number', 'boolean'].includes(fieldType(member.type));
@@ -99,10 +104,16 @@ export function lowerScalarClasses (ts, input, refuse) {
     const nullSlot = '-1';
     const parameterProperty = node => node.modifiers?.length === 1 &&
         (ordinaryVisibility(node) || protectedField(node) || privateField(node));
+    const authoredEnumType = node => {
+        if (!node || !ts.isTypeReferenceNode(node) || node.typeArguments?.length) return false;
+        const declaration = checker.getSymbolAtLocation(node.typeName)?.valueDeclaration;
+        return declaration && ts.isEnumDeclaration(declaration);
+    };
     const parameterOK = (node, constructor = false) => plainName(node.name) && !node.dotDotDotToken &&
         !node.questionToken && (node.modifiers?.length ?
             constructor && parameterProperty(node) && supportedScalarType(node.type) :
-            supportedScalarType(node.type) || supportedArrayParameter(node.type));
+            supportedScalarType(node.type) || supportedArrayParameter(node.type) ||
+                (!constructor && authoredEnumType(node.type)));
     const start = node => node.getStart(input);
     const onlyModifier = (node, kind) => node.modifiers?.length === 1 && node.modifiers[0].kind === kind;
     const protectedField = member => onlyModifier(member, ts.SyntaxKind.ProtectedKeyword);
@@ -209,17 +220,18 @@ export function lowerScalarClasses (ts, input, refuse) {
                         (!ordinaryVisibility(member) && !protectedField(member) && !privateField(member)) ||
                         member.questionToken || member.exclamationToken || (!member.initializer &&
                             !anchorType(member.type) && !classType(member.type) && !classArrayType(member.type) &&
-                            fieldType(member.type) !== 'Buffer' && !unsetScalarField(member)) || cls.fields.has(member.name.text)) {
+                            fieldType(member.type) !== 'Buffer' && !unsetScalarField(member) && !needsConstructorInitializer(member)) || cls.fields.has(member.name.text)) {
                     refuse(member, 'Initialize each Arcade class field with an explicit number, Boolean, string, Sprite, Image, Buffer, authored class or authored class array type.');
                 }
-                if (['Sprite', 'Image'].includes(fieldType(member.type)) &&
+                if (['Sprite', 'Image'].includes(fieldType(member.type)) && member.initializer &&
                         member.initializer.kind !== ts.SyntaxKind.NullKeyword) {
                     refuse(member.initializer, 'Initialize an Arcade class reference field with null before assigning it in the constructor.');
                 }
                 cls.fields.set(member.name.text, member);
             } else if (ts.isMethodDeclaration(member)) {
                 const methods = isStatic(member) ? cls.staticMethods : cls.methods;
-                const visible = isStatic(member) ? staticVisibility(member, [ts.SyntaxKind.PublicKeyword]) : ordinaryVisibility(member);
+                const visible = isStatic(member) ? staticVisibility(member, [ts.SyntaxKind.PublicKeyword]) :
+                    ordinaryVisibility(member) || privateField(member);
                 if (!plainName(member.name) || !member.body || !visible || member.asteriskToken ||
                         member.questionToken || member.typeParameters?.length || !member.parameters.every(parameter => parameterOK(parameter) ||
                             (anchorType(parameter.type) && plainName(parameter.name) && !parameter.modifiers?.length &&
@@ -233,7 +245,7 @@ export function lowerScalarClasses (ts, input, refuse) {
             } else if (ts.isGetAccessorDeclaration(member)) {
                 const result = member.body?.statements[0];
                 const value = result && ts.isReturnStatement(result) && result.expression;
-                if (!plainName(member.name) || member.modifiers?.length || member.parameters.length ||
+                if (!plainName(member.name) || !ordinaryVisibility(member) || member.parameters.length ||
                         member.body?.statements.length !== 1 || !value || !ts.isPropertyAccessExpression(value) ||
                         value.expression.kind !== ts.SyntaxKind.ThisKeyword || value.questionDotToken ||
                         cls.getters.has(member.name.text)) {
@@ -242,9 +254,9 @@ export function lowerScalarClasses (ts, input, refuse) {
                 cls.getters.set(member.name.text, {member, field: value.name.text});
                 owners.set(member, cls);
             } else if (ts.isSetAccessorDeclaration(member)) {
-                if (!plainName(member.name) || member.modifiers?.length || !member.body ||
+                if (!plainName(member.name) || !ordinaryVisibility(member) || !member.body ||
                         member.parameters.length !== 1 || !parameterOK(member.parameters[0]) ||
-                        supportedArrayParameter(member.parameters[0].type) ||
+                        (supportedArrayParameter(member.parameters[0].type) && !classArrayType(member.parameters[0].type)) ||
                         member.parameters[0].initializer || cls.setters.has(member.name.text)) {
                     refuse(member, 'Use an Arcade class setter with one supported typed parameter and a synchronous body.');
                 }
@@ -473,21 +485,24 @@ export function lowerScalarClasses (ts, input, refuse) {
         const signature = checker.getSignatureFromDeclaration(node);
         return signature && registry.get(checker.getReturnTypeOfSignature(signature)?.getSymbol());
     };
-    function inferredNumericFieldResult (node) {
+    function inferredFieldResult (node, type) {
         const signature = checker.getSignatureFromDeclaration(node);
-        if (!signature || !(checker.getReturnTypeOfSignature(signature).flags & ts.TypeFlags.NumberLike)) return false;
+        const flags = type === 'string' ? ts.TypeFlags.StringLike : ts.TypeFlags.NumberLike;
+        if (!signature || !(checker.getReturnTypeOfSignature(signature).flags & flags)) return false;
         function returnsField (child) {
             if (ts.isFunctionLike(child)) return false;
             if (ts.isReturnStatement(child) && child.expression) {
                 const value = unparen(child.expression);
                 if (ts.isPropertyAccessExpression(value) && !value.questionDotToken) {
-                    const field = lookup(classValue(value.expression), 'fields', value.name.text);
-                    return fieldType(instanceType(field?.member)) === 'number';
+                    const owner = classValue(value.expression);
+                    const getter = type === 'string' ? lookup(owner, 'getters', value.name.text) : null;
+                    const field = lookup(getter?.owner ?? owner, 'fields', getter?.member.field ?? value.name.text);
+                    return fieldType(instanceType(field?.member)) === type;
                 }
             }
             return ts.forEachChild(child, returnsField);
         }
-        // The original numeric type is lost when the field becomes a backing-list read.
+        // The original scalar type is lost when the field becomes a backing-list read.
         return returnsField(node.body);
     }
     // Standalone builds have no extension entry points. An unreferenced
@@ -533,9 +548,29 @@ export function lowerScalarClasses (ts, input, refuse) {
         }
         return null;
     };
+    function classArrayAssignment (assignment, type) {
+        if (!ts.isBinaryExpression(assignment) || assignment.operatorToken.kind !== ts.SyntaxKind.EqualsToken ||
+                !ts.isExpressionStatement(assignment.parent)) return false;
+        const left = unparen(assignment.left), right = unparen(assignment.right);
+        if (!ts.isPropertyAccessExpression(left) || left.questionDotToken || classArrayValue(right) !== type) return false;
+        const receiver = left.expression;
+        const cls = receiver.kind === ts.SyntaxKind.ThisKeyword ? ownerOf(receiver) : classValue(receiver);
+        const setter = lookup(cls, 'setters', left.name.text)?.member;
+        if (classArrayType(setter?.parameters[0].type) === type) return true;
+        const field = lookup(cls, 'fields', left.name.text)?.member;
+        if (receiver.kind !== ts.SyntaxKind.ThisKeyword || classArrayType(field?.type) !== type) return false;
+        let scope = assignment.parent.parent;
+        while (scope && !ts.isFunctionLike(scope)) scope = scope.parent;
+        const parameter = checker.getSymbolAtLocation(right)?.valueDeclaration;
+        if (!scope || !parameter) return false;
+        if (ts.isSetAccessorDeclaration(scope)) return parameter === scope.parameters[0];
+        return ts.isConstructorDeclaration(scope) && scope === cls.ctor &&
+            constructorInitializersByClass.get(cls)?.get(left.name.text) === parameter;
+    }
     const validArrayUse = (node, type) => {
         const parent = node.parent;
         if (ts.isParenthesizedExpression(parent)) return validArrayUse(parent, type);
+        if (classArrayAssignment(parent, type)) return true;
         if (ts.isVariableDeclaration(parent) && parent.initializer === node) {
             return !parent.type || classArrayType(parent.type) === type;
         }
@@ -612,7 +647,11 @@ export function lowerScalarClasses (ts, input, refuse) {
                 [...fields.values()].some(field => field.initializer && usesThis(field.initializer))) return initializers;
         // Only a straight-line prefix of writes from constructor parameters
         // can establish a field before any code can observe the receiver.
-        for (const statement of ctor.body.statements) {
+        // The SDK Sprite construction precedes every authored field write.
+        // Authored super calls can observe fields, so inherited classes
+        // continue to use the existing restrictions.
+        const statements = cls.sdkSprite ? ctor.body.statements.slice(1) : ctor.body.statements;
+        for (const statement of statements) {
             const assignment = ts.isExpressionStatement(statement) && statement.expression;
             if (!assignment || !ts.isBinaryExpression(assignment) ||
                     assignment.operatorToken.kind !== ts.SyntaxKind.EqualsToken) break;
@@ -622,7 +661,9 @@ export function lowerScalarClasses (ts, input, refuse) {
                     !ts.isIdentifier(right)) break;
             const parameter = checker.getSymbolAtLocation(right)?.valueDeclaration;
             if (!parameter || !ctor.parameters.includes(parameter)) break;
-            initializers.set(left.name.text, parameter);
+            if (!cls.sdkSprite || classArrayType(fields.get(left.name.text).type)) {
+                initializers.set(left.name.text, parameter);
+            }
         }
         return initializers;
     }
@@ -658,7 +699,14 @@ export function lowerScalarClasses (ts, input, refuse) {
         const referenceInitializers = constructorInitializersByClass.get(cls);
         const constructorInitializers = new Set();
         for (const [key, member] of fieldEntries) {
-            if (classArrayType(member.type) && (!member.initializer || !ts.isArrayLiteralExpression(member.initializer))) {
+            if (ts.isPropertyDeclaration(member) && needsConstructorInitializer(member) &&
+                    !sameFieldType(member.type, referenceInitializers.get(key)?.type)) {
+                refuse(member, 'Initialize each Arcade text, Image or Sprite field with a same-type parameter before observing this.');
+            }
+            const arrayType = classArrayType(member.type);
+            const arrayParameter = referenceInitializers.get(key);
+            if (arrayType && (!member.initializer || !ts.isArrayLiteralExpression(member.initializer)) &&
+                    (member.initializer || classArrayType(arrayParameter?.type) !== arrayType)) {
                 const initial = !member.initializer && !inherited && ctor?.body.statements.find(statement => {
                     const assignment = ts.isExpressionStatement(statement) && statement.expression;
                     const left = assignment && ts.isBinaryExpression(assignment) && assignment.left;
@@ -669,7 +717,7 @@ export function lowerScalarClasses (ts, input, refuse) {
                 });
                 // Hoisting an empty list is unobservable before the first use of this.
                 if (!initial || ctor.body.statements.slice(0, ctor.body.statements.indexOf(initial)).some(usesThis)) {
-                    refuse(member, 'Initialize each Arcade class array field with its own array literal before accessing this.');
+                    refuse(member, 'Initialize each Arcade class array field with an array literal or a same-type constructor parameter before accessing this.');
                 }
                 constructorInitializers.add(initial);
             }
@@ -698,7 +746,8 @@ export function lowerScalarClasses (ts, input, refuse) {
             }
             return store(field, member.initializer ? render(member.initializer) :
                 emit(constructorNumberFields.has(member) ? '0' :
-                    unsetScalarField(member) || classArrayType(member.type) ? '[]' : 'undefined'));
+                    unsetScalarField(member) || classArrayType(member.type) ? '[]' :
+                        constructorFieldDefaults.get(fieldType(member.type)) ?? 'undefined'));
         });
         const parameters = params => intersperse(params.map(parameter => parameterProperty(parameter) ?
             renderRange(start(parameter.name), parameter.end, [parameter.name, parameter.type,
@@ -794,7 +843,9 @@ export function lowerScalarClasses (ts, input, refuse) {
         for (const [key, method] of methods) {
             parts.push(emit(pub + 'function ' + name('method_' + key) + '(' + slot + ': number' +
                 (method.parameters.length ? ', ' : '')), parameters(method.parameters), emit(')' +
-                (method.type ? ': ' + fieldStorageType(method.type) : returnClass(method) ? ': number' : '') + ' {'), block(method.body), emit('}\n'));
+                (method.type ? ': ' + fieldStorageType(method.type) :
+                    returnClass(method) ? ': number' : inferredFieldResult(method, 'string') ? ': string' : '') +
+                ' {'), block(method.body), emit('}\n'));
         }
         for (const [key, method] of cls.staticMethods) {
             parts.push(emit(pub + 'function ' + name('static_method_' + key) + '('),
@@ -853,7 +904,7 @@ export function lowerScalarClasses (ts, input, refuse) {
         }
         if (omittedExports.has(node)) return [];
         if (ts.isFunctionDeclaration(node) && node.body && !node.type &&
-                (returnClass(node) || inferredNumericFieldResult(node))) {
+                (returnClass(node) || inferredFieldResult(node, 'number'))) {
             const children = [];
             ts.forEachChild(node, child => { if (child !== node.body) children.push(child); });
             return join([renderRange(origin, start(node.body), children), emit(': number '), render(node.body)]);
@@ -962,7 +1013,12 @@ export function lowerScalarClasses (ts, input, refuse) {
                             index === 0 ? values[index] : emit(locals[index]), emit('; ')]), emit('}')]);
                 }
                 if (setter && simpleAssignment && !left.questionDotToken) {
-                    const target = classType(setter.member.parameters[0].type);
+                    const type = setter.member.parameters[0].type;
+                    const array = classArrayType(type);
+                    if (array && !classArrayAssignment(node.expression, array)) {
+                        refuse(right, 'Assign an Arcade class array with the same nominal element type.');
+                    }
+                    const target = classType(type);
                     const empty = target && isNull(right);
                     if (target && !empty && !assignable(classValue(right), target)) {
                         refuse(right, 'Assign an Arcade class reference of its declared nominal type or null.');
@@ -1079,6 +1135,9 @@ export function lowerScalarClasses (ts, input, refuse) {
                 }
                 if (!method || node.questionDotToken || node.expression.questionDotToken || node.typeArguments?.length) {
                     refuse(node, 'Call a declared Arcade scalar class method directly.');
+                }
+                if (privateField(method.member) && ownerOf(node) !== method.owner) {
+                    refuse(node, 'Call an Arcade private method from its declaring class.');
                 }
                 return join([emit(qualified(method.owner, 'method_' + method.member.name.text) + '('), isSuper ? emit(slot) : render(receiver),
                     ...node.arguments.flatMap((argument, index) => (anchorType(method.member.parameters[index]?.type) ?
