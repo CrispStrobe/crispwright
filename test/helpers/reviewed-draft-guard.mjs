@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
+import {hddWorkflowBeforePathScope} from './reviewed-pr-path-scope.mjs';
 
 // Commit 6b54697e45 ("ci: skip draft PRs, build each PR commit once, cancel
 // superseded PR runs") added, per workflow: `ready_for_review` to the
@@ -60,6 +61,9 @@ const workflowName = name => {
 // the pre-guard text at every reviewed position (an earlier projection in the
 // same chain); a removed or altered guard there refuses as partial drift.
 export const workflowBeforeDraftGuard = (name, text) => {
+    // The newest reviewed change to the 386 HDD workflow (its PR path scope) is inverted
+    // first, so every older projection in the chain sees the bytes it was reviewed against.
+    text = hddWorkflowBeforePathScope(name, text);
     const hunks = review.workflows[workflowName(name)];
     if (!hunks) return text;
     if (!text.includes(draftGuard)) {

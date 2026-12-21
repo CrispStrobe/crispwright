@@ -3,6 +3,20 @@ name: 386 GUI HDD and forward-debug acceptance
 on:
   pull_request:
     types: [opened, synchronize, reopened, labeled, ready_for_review]
+    # Only what the PR-time controls job reads.
+    paths:
+      - '.github/workflows/**'
+      - 'test/i80386-hdd-*'
+      - 'test/helpers/reviewed-*'
+      - 'scripts/*i80386*'
+      - 'scripts/package-provenance.mjs'
+      - '**/tw-pseudocode/debug-*'
+      - '**/machine-manager.jsx'
+      - '**/lib/bw-debug/**'
+      - '**/lib/bw-machines/**'
+      - '**/distribution-policy.js'
+      - '**/package*.json'
+      - 'vendor-pins.json'
   workflow_dispatch:
     inputs:
       pull_request:
