@@ -49,6 +49,7 @@ export function motionValueDeclarations (ts, file, coordinates, arithmetic, proc
     const writes = [];
     const numericLists = new Set(), realLists = new Set();
     const listWrites = [], listAliases = [];
+    const emptyLocalLists = new Set(), inferredNumberLists = new Set();
     const classFields = new Map();
     const namespaceVariable = node => ts.isVariableStatement(node.parent.parent) &&
         ts.isModuleBlock(node.parent.parent.parent);
@@ -117,6 +118,8 @@ export function motionValueDeclarations (ts, file, coordinates, arithmetic, proc
     function inspect (node, owner) {
         if (ts.isFunctionLike(node)) owner = node;
         if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer && !namespaceVariable(node)) {
+            if (!node.type && ts.isBlock(node.parent.parent.parent) && ts.isArrayLiteralExpression(node.initializer) &&
+                    !node.initializer.elements.length) emptyLocalLists.add(node);
             if (node.type && ts.isArrayTypeNode(node.type) && node.type.elementType.kind === ts.SyntaxKind.NumberKeyword) {
                 numericLists.add(node);
                 if (ts.isArrayLiteralExpression(node.initializer)) {
@@ -181,6 +184,26 @@ export function motionValueDeclarations (ts, file, coordinates, arithmetic, proc
     }
 
     inspect(file, null);
+    function numericListSeed (source) {
+        while (ts.isParenthesizedExpression(source)) source = source.expression;
+        if (ts.isIdentifier(source)) {
+            const declaration = binding(source);
+            if (declaration?.type) return declaration.type.kind === ts.SyntaxKind.NumberKeyword;
+            if (!declaration?.initializer) return false;
+            source = declaration.initializer;
+            while (ts.isParenthesizedExpression(source)) source = source.expression;
+        }
+        if (ts.isPrefixUnaryExpression(source) && source.operator === ts.SyntaxKind.MinusToken) source = source.operand;
+        return ts.isNumericLiteral(source);
+    }
+
+    for (const [target, value] of listWrites) {
+        if (emptyLocalLists.has(target) && numericListSeed(value)) {
+            inferredNumberLists.add(target);
+            numericLists.add(target);
+        }
+    }
+
     function readsText (node, visited = new Set()) {
         if (ts.isStringLiteralLike(node) || ts.isTemplateExpression(node)) return true;
         if (ts.isParenthesizedExpression(node)) return readsText(node.expression, visited);
@@ -268,5 +291,5 @@ export function motionValueDeclarations (ts, file, coordinates, arithmetic, proc
                 !motion.has(declaration) && readsMotion(source, boundary)) motion.add(declaration);
         }
     } while (motion.size + numericLists.size + realLists.size !== previousSize);
-    return {motion, realLists, readsMotion};
+    return {motion, realLists, inferredNumberLists, readsMotion};
 }

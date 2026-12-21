@@ -450,7 +450,8 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
         return null;
     }
     const values = arcadeValues(ts, file, refuse, reserved, arcadeExpression, sequence, temporary, numericEnums,
-        namespaceBinding, (node, scope) => hasImageValue(node, scope), node => realLists.has(node) ? REAL_LIST : motionValues.has(node) ? 'real' : null,
+        namespaceBinding, (node, scope) => hasImageValue(node, scope), node => realLists.has(node) ? REAL_LIST :
+            inferredNumberLists.has(node) ? NUMBER_LIST : motionValues.has(node) ? 'real' : null,
         (node, scope) => coordinateOperand(node, scope) ? coordinateExpression(node, scope) : null, spriteIdentity);
     const playerVisibility = (node, scope) => {
         if (!ts.isBinaryExpression(node)) return null;
@@ -576,7 +577,7 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
     const usesSpriteUtil = isArcadeSpriteUtilDependency(projectDependencies?.['arcade-sprite-util']);
     const motionCalls = new Map([...MOTION_MATH, ...RANDOM_RANGE_MATH, ...(projectDependencies?.darts === '*' ? DARTS_MATH : []),
         ...(usesSpriteUtil ? SPRITE_UTIL_MATH : [])]);
-    const {motion: motionValues, realLists, readsMotion: inferredMotion} = motionValueDeclarations(
+    const {motion: motionValues, realLists, inferredNumberLists, readsMotion: inferredMotion} = motionValueDeclarations(
         ts, file, new Set([...COORDINATES, ...MOTION_RATES]), COORDINATE_ARITHMETIC, functions.values(),
         operation => functions.get(procedureId(operation)), motionCalls, Boolean(normalizedClasses));
     const paintMethods = new Set(['screen.fill', 'screen.fillRect', 'screen.mapRect', 'screen.print']);
@@ -1953,6 +1954,10 @@ game_continue_after_tile_move(${resume});`));
                 }
                 return `game_list_insert_at(${target}, ${offset}, ${packListValue(element.field, value)}, __FILE__, __LINE__)`;
             }) + ';';
+        }
+        if (method.name.text === 'reverse' && [NUMBER_LIST, REAL_LIST].includes(list.type)) {
+            call(form, 0);
+            return `game_list_reverse_numbers(${list.code}, __FILE__, __LINE__);`;
         }
         if (method.name.text === 'removeAt' && [NUMBER_LIST, REAL_LIST, TILE_LOCATION_LIST].includes(list.type)) {
             const [index] = call(form, 1);
