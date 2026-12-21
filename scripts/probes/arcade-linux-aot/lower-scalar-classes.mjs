@@ -36,13 +36,14 @@ export function lowerScalarClasses (ts, input, refuse) {
     const sdkSpriteMethods = new Set(['setImage', 'setPosition', 'destroy', 'setKind', 'kind']);
     // Sprite and BaseSprite members that the pinned SDK may invoke directly.
     // Unknown internal hooks are also reserved so a class cannot change host dispatch.
+    // Speech text belongs to sayRenderer in Arcade 4.2.1, so a Sprite subclass can declare text.
     const sdkSpriteMembers = new Set([
         ...sdkSpriteProperties, ...sdkSpriteMethods, 'id', 'flags', 'data', 'left', 'top', 'right', 'bottom',
         'layer', 'ax', 'ay', 'fx', 'fy', 'sx', 'sy', 'anchor', 'scale', 'rotation', 'rotationDegrees',
         'drawSprite', 'drawDebug', 'drawSay', 'isHittingTile', 'isOutOfScreen', 'isScaled', 'isStatic',
         'overlapsWith', 'tileHitFrom', 'tileKindAt', 'tilemapLocation', 'onDestroyed', 'destroyHandler',
         'setBounceOnWall', 'setFlag', 'setHitbox', 'setScale', 'setScaleCore', 'changeScale', 'setStayInScreen',
-        'setVelocity', 'say', 'sayText', 'sayRenderer', 'sayEndTime', 'text', 'follow', 'unfollow',
+        'setVelocity', 'say', 'sayText', 'sayRenderer', 'sayEndTime', 'follow', 'unfollow',
         'startEffect', 'calcDimensionalHash', 'clearObstacles', 'registerObstacle', 'resetHitbox',
         'recalcSize', 'toString'
     ]);
