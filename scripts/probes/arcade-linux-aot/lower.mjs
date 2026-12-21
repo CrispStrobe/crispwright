@@ -2820,6 +2820,11 @@ game_continue_after_tile_move(${resume});`));
             const [image] = call(form, 1);
             return {type: TILE_LOCATION, code: `game_random_tile(${imageReference(image, 32, scope)})`};
         }
+        if (api === 'Math.idiv') {
+            const nodes = call(form, 2);
+            const operands = nodes.map(node => ({type: 'number', code: shimInteger(node, scope)}));
+            return {type: 'number', code: sequence(nodes, operands, args => `arcade_idiv(${args.join(', ')})`)};
+        }
         if (INTEGER_MATH.has(api)) {
             const [helper, arity, diagnostic] = INTEGER_MATH.get(api);
             const nodes = call(form, arity);
