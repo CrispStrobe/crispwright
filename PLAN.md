@@ -162,7 +162,10 @@ Rules for this file (read before editing):
   qualified classic CPU paths, and an exact-pin browser run confirms that
   all eight MAX7219 rows appear and routing ends on the intended pads.
   Verify package provenance and run the required board workflow once for
-  the combined revision.
+  the combined revision. The release board pin contains the same MCP23017
+  driver as upstream master and carries additional 8085 and trainer changes.
+  Bring forward the upstream board and Circuit UI changes after verifying the
+  classic CPU benches and the combined schematic routing on one candidate.
 
 - Publish the native DS1307, MCP23017, DS1621, ADXL345 and SHT3x cards for
   Uno R3 and classic Nano. The [CrispLib qualification report](https://github.com/CrispStrobe/CrispLib/blob/main/reports/atmega328p-extended-i2c-qualification.md)
@@ -174,6 +177,12 @@ Rules for this file (read before editing):
   [STM32 qualification report](https://github.com/CrispStrobe/CrispLib/blob/main/reports/stm32-extended-i2c-qualification.md)
   records the 50 wired replays. Completion requires an installed build to open
   the correct firmware and bench for each chip and language and show its serial result.
+
+- Publish DS1307, MCP23017, DS1621, ADXL345 and SHT3x on micro:bit V2.
+  The [micro:bit qualification report](https://github.com/CrispStrobe/CrispLib/blob/main/reports/microbit-extended-i2c-qualification.md)
+  records 25 native programs and 100 simulator cases. Completion requires the
+  installed Circuit and Code galleries to load all 25 matching image and bench
+  pairs and show the serial result when the firmware starts.
 
 - Publish the micro:bit V2 Circuit gallery on the qualified LabWired pin; open all five mixed-bus cards on a combined release deployment.
   *Done when:* each card shows `BUS OK` and drives MAX7219 and SSD1306 on the served revision.
