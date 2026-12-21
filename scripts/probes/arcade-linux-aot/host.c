@@ -313,6 +313,7 @@ struct color_fade {
     bool worker, active;
 };
 static struct color_fade color_fades[MAX_DIALOG_DEPTH + 1];
+static uint64_t color_scene_origins[MAX_DIALOG_DEPTH + 1];
 static bool custom_display_palette;
 static unsigned tone_count, last_samples, last_crossings, last_peak;
 static int last_hz;
@@ -4841,9 +4842,12 @@ static uint64_t dialog_frame_time(uint64_t millis, int phase) {
     return millis - smaller64(millis, (unsigned)-phase);
 }
 
+static void rebase_color_waiters(uint64_t old_origin, uint64_t new_origin);
+
 static void open_dialog(const char16_t *text, const char16_t *subtitle, enum arcade_dialog_layout layout,
     bool splash, void (*resume)(void)) {
     if (hud.game_over) return;
+    const uint64_t parent_origin = color_scene_origins[current_dialog_depth()];
     if (dialog.active) {
         if (dialog_parent_count == MAX_DIALOG_DEPTH - 1) {
             SDL_SetError("Arcade reached its limit of nested dialogs");
@@ -4866,6 +4870,8 @@ static void open_dialog(const char16_t *text, const char16_t *subtitle, enum arc
         .poll_origin = dialog_poll_origin(),
         .splash_updated_at = clock_millis, .splash_hold_ms = 2000, .frame_at = clock_millis
     };
+    color_scene_origins[current_dialog_depth()] = clock_millis;
+    rebase_color_waiters(parent_origin, clock_millis);
     struct arcade_dialog_buffer title = {dialog.text, 0, splash ? MAX_DIALOG_TITLE + 1 : MAX_DIALOG_TEXT + 1};
     game_dialog_append_text(&title, text, __FILE__, __LINE__);
     if (subtitle) {
@@ -6228,7 +6234,7 @@ struct arcade_fiber {
     unsigned step;
     struct arcade_button_queue queue;
     bool repeat, after_frame, controller, continue_under_dialog, timer, timed_pause;
-    bool parallel;
+    bool color_wait, parallel;
 };
 static struct arcade_fiber fibers[MAX_FIBERS], frame_script, startup_script;
 static void mark_callback_images(void);
@@ -6319,6 +6325,18 @@ static void schedule_fiber(struct arcade_fiber *fiber, uint64_t due, bool after_
     fiber->due = due;
     fiber->after_frame = after_frame;
     fiber->order = ++fiber_order;
+}
+
+// Fade.isActive uses the current scene's runtime even when the waiter
+// observed a Fade created in a scene that is no longer visible.
+static void rebase_color_waiters(uint64_t old_origin, uint64_t new_origin) {
+    for (unsigned index = 0; index < MAX_FIBERS + 2; ++index) {
+        struct arcade_fiber *fiber = index < MAX_FIBERS ? &fibers[index] :
+            index == MAX_FIBERS ? &startup_script : &frame_script;
+        if (!fiber->order || !fiber->color_wait) continue;
+        fiber->due += new_origin;
+        fiber->due -= smaller64(fiber->due, old_origin);
+    }
 }
 
 static void resume_tile_handler(struct arcade_fiber *fiber);
@@ -6881,7 +6899,7 @@ void game_color_wait_then(void (*resume)(void)) {
         return;
     }
     struct arcade_fiber *fiber = reserve_fiber();
-    *fiber = (struct arcade_fiber){.continuation = resume};
+    *fiber = (struct arcade_fiber){.continuation = resume, .color_wait = true};
     schedule_fiber(fiber, due, false);
 }
 
@@ -6892,6 +6910,7 @@ bool game_fiber_wait_for_color(struct arcade_fiber *fiber, unsigned step) {
     suspend_tile_handler(fiber, false);
     schedule_fiber(fiber, due, false);
     fiber->timed_pause = true;
+    fiber->color_wait = true;
     return true;
 }
 
@@ -6954,6 +6973,7 @@ static void tick_fibers(uint64_t millis, bool after_frame) {
             continue;
         }
         next->condition = NULL;
+        next->color_wait = false;
         if (next->tile_chain) resume_tile_handler(next);
         else if (next == &frame_script) run_resumed_fiber(next);
         else {
@@ -7343,7 +7363,20 @@ static void close_dialog(void) {
     if (dialog.text_prompt) {
         memcpy(dialog_waiters[dialog_waiter_count - 1].text_answer.data, dialog.prompt_text, sizeof(dialog.prompt_text));
     }
+    const unsigned depth = current_dialog_depth();
+    const uint64_t modal_origin = color_scene_origins[depth];
+    const uint64_t covered = clock_millis - dialog.opened_at;
     release_dialog_scene();
+    // EventContext restarts with a zero-delta frame after the pop. Keep
+    // the palette last written by the modal until the parent worker runs.
+    color_scene_origins[depth - 1] += covered + FRAME_PERIOD_MS;
+    rebase_color_waiters(modal_origin, color_scene_origins[depth - 1]);
+    struct color_fade *covered_fade = &color_fades[depth - 1];
+    if (covered_fade->worker) {
+        covered_fade->worker_start += covered + FRAME_PERIOD_MS;
+        covered_fade->started_at += covered + FRAME_PERIOD_MS;
+        covered_fade->last_step += covered;
+    }
     if (dialog_parent_count) {
         dialog = dialog_parents[--dialog_parent_count];
         dialog.splash_updated_at = clock_millis;
@@ -8031,7 +8064,7 @@ static void probe_frame(SDL_Renderer *renderer, const char *directory, unsigned 
     static bool shown_custom_palette;
     const bool redrawn = probe_step(renderer, millis, poll_only);
     if (redrawn) {
-        if (!hud.game_over && millis) step_color_fade(millis - 1);
+        if (!hud.game_over && millis) step_color_fade(dialog.active ? millis : millis - 1);
         shown_custom_palette = custom_display_palette;
         if (shown_custom_palette) memcpy(shown_colors, display_palette, sizeof(shown_colors));
     }
@@ -8153,7 +8186,7 @@ static bool play_frame(SDL_Renderer *renderer, uint64_t start) {
     clock_millis = frame_start - start;
     if (!dispatch((uint32_t)frame_start) || restart_requested) return false;
     update(renderer, clock_millis);
-    if (!hud.game_over && clock_millis) step_color_fade(clock_millis - 1);
+    if (!hud.game_over && clock_millis) step_color_fade(dialog.active ? clock_millis : clock_millis - 1);
     if (show_finish) draw_ending(renderer);
     else remember_frame(renderer);
     render_music(clock_millis);
