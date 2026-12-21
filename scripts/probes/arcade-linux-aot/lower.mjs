@@ -3231,11 +3231,13 @@ game_continue_after_tile_move(${resume});`));
         const key = node.name.text;
         if (functions.has('color.' + key)) return null;
         const colors = fixedColorPalettes.get(key);
-        if (!colors) return null;
+        if (!colors && key !== 'originalPalette') return null;
         let preset = namedColorPaletteBindings.get(key);
         if (!preset) {
             const symbol = 'arcade_named_palette_' + namedColorPaletteBindings.size;
-            preset = {symbol, colors};
+            const value = colors ? `(struct arcade_palette_value){ {${colors.join(', ')}}, ${colors.length} }` :
+                'game_color_palette(true)';
+            preset = {symbol, value};
             namedColorPaletteBindings.set(key, preset);
             namespaceStates.push(`static struct arcade_list *${symbol};`);
             namespaceListRoots.push(symbol);
@@ -3263,8 +3265,6 @@ game_continue_after_tile_move(${resume});`));
 
     function colorPaletteValue (node) {
         node = unwrapHandler(node);
-        const api = name(node);
-        if (api === 'color.originalPalette') return 'game_color_palette(true)';
         let colors;
         if (ts.isCallExpression(node) && !node.questionDotToken) {
             const callee = name(node.expression);
@@ -6709,8 +6709,8 @@ arcade_resume_${step}:;`);
             projectPalette.map(color => '0x' + color.slice(1)).join(', ') + '});'] : []),
         ...[...browserKeysUsed].map(key => 'game_enable_browser_key(' + key + ');'),
         ...trackSpriteBindings, ...trackImageBindings, ...trackLists,
-        ...[...namedColorPaletteBindings.values()].map(({symbol, colors}) =>
-            `${symbol} = game_create_palette((struct arcade_palette_value){ {${colors.join(', ')}}, ${colors.length} }, true);`),
+        ...[...namedColorPaletteBindings.values()].map(({symbol, value}) =>
+            `${symbol} = game_create_palette(${value}, true);`),
         ...registerGlyphs, ...finishDefaults, ...start.slice(0, startupWaits[0]?.next)
     ], true)));
     const hasEntryPoint = Boolean(start.length > inertNamespaceStores || handlers.size ||
