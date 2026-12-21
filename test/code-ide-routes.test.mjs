@@ -41,6 +41,20 @@ test('IDE summaries retain every registered language/machine route and its avail
     }
 });
 
+test('the Pascal CP/M text console and Z80 simulator have distinct routes and compile to COM', () => {
+    const stage = codeIdeRouteSummary('pascal');
+    const console = stage.routes.find(route => route.id === 'ack:cpm-console');
+    const simulator = stage.routes.find(route => route.id === 'ack:cpm');
+    assert.equal(console.execution.id, 'browser');
+    assert.equal(simulator.execution.id, 'simulator');
+    assert.equal(console.compiler.id, 'browser-wasm');
+    assert.equal(console.output.format, 'com');
+    assert.equal(simulator.output.format, 'com');
+    assert.equal(console.sourceDebug, 'adapter-required');
+    const z80 = codeIdeRouteSummary('pascal', 'z80');
+    assert.deepEqual(z80.routes.filter(route => route.id.startsWith('ack:cpm')).map(route => route.id), ['ack:cpm']);
+});
+
 test('all pinned CrispBASIC targets remain source exports, including both application-WASM targets', () => {
     const summary = codeIdeRouteSummary('basic');
     assert.deepEqual(ids(summary.buildTargets), ids(crispBasicSourceTargets));

@@ -18,21 +18,26 @@ const html = `<!doctype html><title>Pascal runtime check</title>
 const args = process.argv.slice(2);
 const platform = args[2] || 'em44';
 assert.ok(!args.length || ((args.length === 2 || args.length === 3) && args[0] === '--c89' &&
-    ['em44', 'em22'].includes(platform)), 'Use --c89 <qualified ACK package> [em44|em22] for mixed Pascal');
+    ['em44', 'em22', 'cpm'].includes(platform)), 'Use --c89 <qualified ACK package> [em44|em22|cpm] for mixed Pascal');
 const mixed = args.length > 0;
-const profile = `bw-ack-in-app-${platform}-run`;
+const profile = platform === 'cpm' ? 'bw-ack-in-app-cpm-console-run' : `bw-ack-in-app-${platform}-run`;
 const provider = mixed ? 'crisplib.crc16.c89' : 'standalone-pascal';
 const packageRoot = mixed ? resolve(args[1]) : fileURLToPath(new URL('static/ack-wasm-cpm/', gui));
 const compiler = await verifyAckPackage(packageRoot);
 const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
 const unexpected = [];
+let withheld = 0;
 try {
-    const openPage = async () => {
+    const openPage = async (missingAsset) => {
         const page = await browser.newPage({serviceWorkers: 'block'});
         await page.context().route('**/*', async route => {
             const request = route.request();
             const url = new URL(request.url());
             if (request.method() === 'GET' && url.origin === workbench.origin) {
+                if (missingAsset && url.pathname === `/static/ack-wasm-cpm/${missingAsset}`) {
+                    withheld++;
+                    return route.abort();
+                }
                 if (url.pathname === '/') return route.fulfill({
                     contentType: 'text/html', body: html
                 });
@@ -80,7 +85,9 @@ try {
         }
         if (edit) doc = editCodeDocument(doc, {lang: 'pascal', code: doc.code.replace("'123456789'", "'123456788'")});
         const image = await compileAck(doc.code, savedPascalRunRoute(doc, doc.target), {pascalProvider: doc.pascal.provider});
-        const {stdout, stderr, exitCode} = await runAckExternalEm(image);
+        const {stdout, stderr, exitCode} = platform === 'cpm' ?
+            await (await import('/src/lib/bw-lang/ack-cpm-console.js')).runAckCpmConsole(image) :
+            await runAckExternalEm(image);
         const digest = await crypto.subtle.digest('SHA-256', image);
         return {saved: serializeCodeDocument(doc), imageBytes: image.length,
             imageHash: Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join(''),
@@ -117,15 +124,20 @@ try {
         assert.equal(doc.pascal.engine, 'ack');
         assert.equal(doc.pascal.provider, provider);
         assert.equal(doc.pascal.profiles['scratch-stage'], profile);
-        assert.equal(result.stdout, i === 0 ? '10673\n' : '14736\n');
+        assert.equal(result.stdout, (i === 0 ? '10673' : '14736') + (platform === 'cpm' ? '\r\n' : '\n'));
         assert.equal(result.stderr, '');
         assert.equal(result.exitCode, 0);
         return {sourceHash: createHash('sha256').update(doc.code).digest('hex'), ...result};
     });
     assert.notEqual(receipts[0].imageHash, receipts[1].imageHash);
+    const missingAsset = platform === 'cpm' ? 'cpmemu.wasm' : 'stage-em-int.wasm';
+    const missing = await openPage(missingAsset);
+    await assert.rejects(execute(missing), /wasm|Wasm|runtime|fetch|network/i);
+    assert.ok(withheld > 0, 'The execution must request its packaged runner');
+    await missing.close();
     assert.deepEqual(unexpected, []);
     console.log(JSON.stringify({browser: browser.version(), ackRevision: compiler.source.revision,
-        provider, profile, receipts, reopened: restored.stdout}, null, 2));
+        provider, profile, receipts, reopened: restored.stdout, missingRunnerRefused: missingAsset}, null, 2));
 } finally {
     await browser.close();
 }

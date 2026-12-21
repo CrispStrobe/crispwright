@@ -446,6 +446,7 @@ bool game_info_has(enum arcade_info_field field) {
 }
 
 void game_set_player_score(unsigned player, int32_t amount, bool relative) {
+    if (!player) return;
     struct arcade_player_hud *status = player_hud(player);
     if (!hud.visibility_set[ARCADE_INFO_SCORE]) hud.visible[ARCADE_INFO_SCORE] = true;
     const int32_t before = status->score;
@@ -467,6 +468,7 @@ void game_set_player_score(unsigned player, int32_t amount, bool relative) {
 }
 
 void game_set_player_life(unsigned player, int32_t amount, bool relative) {
+    if (!player) return;
     struct arcade_player_hud *status = player_hud(player);
     if (!hud.visibility_set[ARCADE_INFO_LIFE]) hud.visible[ARCADE_INFO_LIFE] = true;
     status->life = relative ? wrap_int32((int64_t)game_player_life(player) + amount) : amount;
@@ -2760,6 +2762,7 @@ void game_mp_bind_sprite(unsigned player, struct arcade_sprite_ref sprite) {
 }
 
 void game_mp_move_with_buttons(unsigned player, int32_t x, int32_t y) {
+    if (!player) return;
     struct multiplayer_binding *binding = &multiplayer_bindings[current_dialog_depth()][player - 1];
     binding->controls = true;
     binding->x = x;

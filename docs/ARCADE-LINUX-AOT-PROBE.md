@@ -3111,6 +3111,30 @@ Rebased onto e6733b8e108f828f7f768c22b549530f4187ab64. The merged tree matched t
 - Pinned offline PXT built each new native smoke pass.
   - `gilbertalgordo/make`
 
+### Linux Arcade Image results, stored players, and custom kind identifiers
+
+- Unannotated Arcade class methods infer Image from declared Image fields.
+  The 13-frame replay covers mutation through returned aliases and separation
+  between instances. The original Inventory archive advances to the
+  Item[] result of Toolbar.get_items at inventory.ts:214:20.
+- A saved Sprite-selected player survives rebinding within its owning scene.
+  The 13-frame replay covers startup, controller-local bindings, and an
+  interval registered from a named setup procedure. Stored selections across
+  modal scene changes remain outside the admitted subset.
+- Sprite-selected movement, score and life operations resolve the player
+  before evaluating later arguments. The 17-frame replay covers rebinding
+  during argument evaluation and evaluation of side effects on a missing
+  player.
+- Custom Arcade Sprite and status kinds accept Unicode and dollar-prefixed
+  names. The 13-frame replay verifies both forms. Four archived projects advance beyond their custom-kind declarations.
+
+- All 291 combined source checks passed. The audit verified 1,199
+  archived projects and recorded 506 native smoke passes,
+  including 1 new. It lost 0 prior
+  passes and changed 0 prior frame hash sets.
+- Pinned offline PXT built each new native smoke pass.
+  - `jingmiao99/happy-pig-xd-yaaa`
+
 ### Next Linux Arcade capabilities
 
 - **Hero Run after the first level transition.** Preserve the exact
@@ -3140,28 +3164,28 @@ Rebased onto e6733b8e108f828f7f768c22b549530f4187ab64. The merged tree matched t
   Compare shots and sprite poses through expiry in pinned MakeCode. Verify
   the observed lifespan and attachment behavior before extending stale
   sprite member reads.
-- **Inventory item images, labels, and Cursor Menu fields.** Preserve
-  the private helper, Sprite subclass accessor, nominal constructor array
-  aliasing and inferred string result replays. In Inventory begin with
-  the unannotated Image field result in Item.get_image at inventory.ts:135:20.
-  Verify per-instance image identity, mutation through a returned alias,
-  and refusal for a mixed result. Continue to item label rendering with
-  its real font and omitted Boolean argument. Cursor Menu still needs
-  boxed String fields, callable state and code before super. Re-audit
-  both unchanged archives.
+- **Inventory item arrays, labels, and Cursor Menu fields.** Preserve
+  the private helper, Sprite accessor, constructor aliasing, string
+  results, and Image identity replays. In Inventory begin with the
+  unannotated Item[] result of Toolbar.get_items at inventory.ts:214:20.
+  Verify aliasing through the returned array, independent Toolbar instances
+  and refusal for unrelated item types. Continue to item label rendering
+  with its real font and omitted Boolean argument. Cursor Menu still
+  needs boxed String fields, callable state and code before super.
+  Re-audit both unchanged archives.
 - **Sprite absence in SDK API calls.** Preserve strict and loose equality,
   the original clear and recreate sequence, and comparisons before and
   after destroying and replacing a sprite. Compare aliasing through
   procedure results and nullable SDK arguments against pinned PXT before
   widening admission. Include no attached status Sprite and an unbound
   multiplayer slot, and distinguish missing from expired references.
-- **Captured multiplayer players and dynamic movement.** Preserve the
-  Sprite identity setter and getter replays, including unset and explicit
-  null Sprite bindings. Verify the lifetime of a saved Player across
-  Sprite reassignment, controller dispatch and separate scenes. Test
-  movement and state changes selected by Sprite identity, evaluating the
-  selector before any side effects in the remaining arguments, including
-  calls with no matching player.
+- **Stored multiplayer player ownership across scenes.** Preserve the
+  Sprite identity getter, setter, movement, state and stored Player
+  replays. Compare a retained Player across opening and closing a modal,
+  with parent and modal bindings and independently scheduled callbacks.
+  Verify which scene owns Sprite, score, life and controller operations
+  before admitting cross-scene access. Include a stored missing Player
+  and a replacement Sprite assigned inside the modal.
 - **Arcade Hades beyond the smoke timetable.** Preserve the original
   archive smoke run and the 32-frame authored wall replay. Drive the
   original game through a horizontal bounce, a vertical bounce and a
