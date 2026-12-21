@@ -23,6 +23,11 @@ const maxTileOverlapHandlers = Number(hostHeader.match(/^#define ARCADE_MAX_TILE
 const maxWorldMaps = Number(hostHeader.match(/^#define ARCADE_MAX_WORLD_MAPS (\d+)$/m)[1]);
 const fixedSpriteCapacity = Number(hostHeader.match(/\bARCADE_NAMED_SPRITES = (\d+)/)[1]);
 
+// The pinned sevenseg SDK module only constructs segment tables at import time.
+const SEVENSEG_SDK_IDENTIFIERS = new Set([
+    'sevenseg', 'SevenSegDigit', 'DigitCounter', 'DigitRadix', 'SegmentCharacter', 'SegmentScale', 'SegmentStyle'
+]);
+
 // Exported controller members in the pinned MakeCode Arcade target bundle.
 const SDK_CONTROLLER_MEMBERS = new Set([
     'A', 'B', 'Button', 'ButtonEventHandlerState', 'ButtonHandler', 'ControlledSprite',
@@ -264,6 +269,17 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
     if (file.parseDiagnostics.length) {
         throw new Error(file.parseDiagnostics.map(diagnostic =>
             `${at(diagnostic.start)} ${ts.flattenDiagnosticMessageText(diagnostic.messageText, ' ')}`).join('\n'));
+    }
+    const projectConfig = projectFiles?.['pxt.json'] ? JSON.parse(projectFiles['pxt.json']) : null;
+    const projectDependencies = projectConfig?.dependencies ?? null;
+    if (projectDependencies?.sevenseg === '*') {
+        const checkSevenseg = node => {
+            if (ts.isIdentifier(node) && SEVENSEG_SDK_IDENTIFIERS.has(node.text)) {
+                refuse(node, 'The Linux Arcade probe allows the pinned sevenseg import only when its API is unused.');
+            }
+            ts.forEachChild(node, checkSevenseg);
+        };
+        checkSevenseg(file);
     }
     normalizedClasses = lowerScalarClasses(ts, file, refuse);
     if (normalizedClasses) {
@@ -546,8 +562,6 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
         }
         return id;
     }
-    const projectConfig = projectFiles?.['pxt.json'] ? JSON.parse(projectFiles['pxt.json']) : null;
-    const projectDependencies = projectConfig?.dependencies ?? null;
     const smoothStatusByDefault = usesLegacyArcadeStatusBar(projectDependencies?.['pxt-status-bar']);
     const projectPalette = projectConfig?.palette;
     if (projectPalette !== undefined &&
@@ -1213,12 +1227,30 @@ game_continue_after_tile_move(${resume});`));
         scope.set(declaration.name.text, {type: 'player', player: selectedPlayer(declaration.initializer, scope)});
     }
 
-    function multiplayerProperty (form, scope) {
+    function multiplayerLookup (node, scope) {
+        const selector = unwrapHandler(node);
+        if (projectDependencies?.multiplayer !== '*' || scope.has('mp') || !ts.isCallExpression(selector) ||
+                name(selector.expression) !== 'mp.getPlayerBySprite') return null;
+        const [argument] = call(selector, 1);
+        const actor = unwrapHandler(argument);
+        const message = 'Select a multiplayer player from a Sprite object.';
+        const ref = absentSprite(actor, scope) ?? managedSpriteRef(actor, scope) ??
+            `game_capture_sprite(${namedSprite(actor, message, false, scope)})`;
+        return `game_mp_player_for_sprite(${ref})`;
+    }
+
+    const readPlayer = (node, scope) => multiplayerLookup(node, scope) ?? selectedPlayer(node, scope);
+
+    function multiplayerProperty (form, scope, allowLookup = false) {
         const [player, property] = call(form, 2);
+        const isIndex = name(property) === 'mp.PlayerProperty.Index';
+        if (!isIndex && name(property) !== 'mp.PlayerProperty.Number') {
+            refuse(property, 'Use the multiplayer player Index or Number property.');
+        }
+        const lookup = allowLookup ? multiplayerLookup(player, scope) : null;
+        if (lookup) return `game_mp_player_property(${lookup}, ${isIndex})`;
         const id = selectedPlayer(player, scope);
-        if (name(property) === 'mp.PlayerProperty.Index') return id - 1;
-        if (name(property) === 'mp.PlayerProperty.Number') return id;
-        refuse(property, 'Use the multiplayer player Index or Number property.');
+        return isIndex ? id - 1 : id;
     }
 
     function multiplayerButton (node) {
@@ -1236,7 +1268,7 @@ game_continue_after_tile_move(${resume});`));
 
     function playerSprite (form, scope) {
         const [player] = call(form, 1);
-        return `game_mp_player_sprite(${selectedPlayer(player, scope)})`;
+        return `game_mp_player_sprite(${readPlayer(player, scope)})`;
     }
 
     const localSpriteRef = (node, scope) => {
@@ -2655,18 +2687,18 @@ game_continue_after_tile_move(${resume});`));
             const [functionName, field, type] = infoValue;
             return {type, code: functionName + '(ARCADE_INFO_' + field + ')'};
         }
-        if (api === 'mp.getPlayerProperty') return {type: 'number', code: String(multiplayerProperty(form, scope))};
+        if (api === 'mp.getPlayerProperty') return {type: 'number', code: String(multiplayerProperty(form, scope, true))};
         if (api === 'mp.isConnected') {
             const [player] = call(form, 1);
-            return {type: 'boolean', code: `game_player_connected(${selectedPlayer(player, scope)})`};
+            return {type: 'boolean', code: `game_player_connected(${readPlayer(player, scope)})`};
         }
         if (api === 'mp.isButtonPressed') {
             const [player, button] = call(form, 2);
-            return {type: 'boolean', code: `game_player_button_pressed(${selectedPlayer(player, scope)}, ARCADE_BUTTON_${multiplayerButton(button).toUpperCase()})`};
+            return {type: 'boolean', code: `game_player_button_pressed(${readPlayer(player, scope)}, ARCADE_BUTTON_${multiplayerButton(button).toUpperCase()})`};
         }
         if (api === 'mp.getPlayerState') {
             const [player, state] = call(form, 2);
-            return {type: 'number', code: `game_player_${multiplayerState(state)}(${selectedPlayer(player, scope)})`};
+            return {type: 'number', code: `game_player_${multiplayerState(state)}(${readPlayer(player, scope)})`};
         }
         const playerNumber = /^info\.player([1-4])\.id$/.exec(api);
         if (playerNumber) {
@@ -3841,20 +3873,13 @@ game_continue_after_tile_move(${resume});`));
         if (api === 'mp.setPlayerSprite') {
             if (contact) refuse(form, 'Bind multiplayer sprites outside synchronous tile and wall callbacks.');
             const [player, sprite] = call(form, 2);
-            const selector = unwrapHandler(player);
-            const bySprite = projectDependencies?.multiplayer === '*' && !scope.has('mp') &&
-                ts.isCallExpression(selector) && name(selector.expression) === 'mp.getPlayerBySprite';
+            const lookup = multiplayerLookup(player, scope);
             const setup = [];
             let id;
-            if (bySprite) {
-                const [argument] = call(selector, 1);
-                const actor = unwrapHandler(argument);
-                if (actor.kind === ts.SyntaxKind.NullKeyword) refuse(actor, 'Select a multiplayer player from a Sprite object.');
-                const ref = managedSpriteRef(actor, scope) ??
-                    `game_capture_sprite(${namedSprite(actor, 'Select a multiplayer player from a Sprite object.', false, scope)})`;
+            if (lookup) {
                 id = 'arcade_player_lookup_' + spriteLocalCount++;
                 // Resolve the player before the replacement expression can create or rebind a sprite.
-                setup.push(`const unsigned ${id} = game_mp_player_for_sprite(${ref}, __FILE__, __LINE__);`);
+                setup.push(`const unsigned ${id} = ${lookup};`);
             } else {
                 id = selectedPlayer(player, scope);
             }
