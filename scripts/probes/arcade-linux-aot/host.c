@@ -6228,6 +6228,7 @@ struct arcade_fiber {
     unsigned step;
     struct arcade_button_queue queue;
     bool repeat, after_frame, controller, continue_under_dialog, timer, timed_pause;
+    bool parallel;
 };
 static struct arcade_fiber fibers[MAX_FIBERS], frame_script, startup_script;
 static void mark_callback_images(void);
@@ -6608,7 +6609,7 @@ static void start_fiber(void (*run)(struct arcade_fiber *), size_t local_size, b
     }
     struct arcade_fiber *fiber = reserve_fiber();
     *fiber = (struct arcade_fiber){.run = run, .local_size = local_size, .repeat = repeat, .controller = immediate,
-        .callback_locals = capture};
+        .callback_locals = capture, .parallel = !repeat && !immediate};
     if (local_size && !(fiber->locals = calloc(1, local_size))) {
         fputs("Unable to allocate Arcade fiber locals.\n", stderr);
         exit(EXIT_FAILURE);
@@ -6931,7 +6932,11 @@ static void tick_fibers(uint64_t millis, bool after_frame) {
         struct arcade_fiber *fixed_fibers[] = {&startup_script, &frame_script};
         for (unsigned index = 0; index < MAX_FIBERS + sizeof fixed_fibers / sizeof *fixed_fibers; index++) {
             struct arcade_fiber *fiber = index < MAX_FIBERS ? &fibers[index] : fixed_fibers[index - MAX_FIBERS];
-            if (dialog.active && !fiber->timer && (after_frame || (!fiber->tile_chain && !fiber->overlap[0].generation))) {
+            // One-shot parallel workers share the active scene after a timed pause.
+            // Frame, startup, and repeating callbacks keep their existing gates.
+            const bool parallel_resume = fiber->parallel && fiber->timed_pause && !after_frame;
+            if (dialog.active && !fiber->timer && !parallel_resume &&
+                    (after_frame || (!fiber->tile_chain && !fiber->overlap[0].generation))) {
                 continue;
             }
             // Sequencer promises queued by startup continuations can settle in the same scene frame.
