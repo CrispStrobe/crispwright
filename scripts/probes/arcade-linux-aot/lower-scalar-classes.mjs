@@ -545,7 +545,7 @@ export function lowerScalarClasses (ts, input, refuse) {
         }
         return null;
     };
-    function classArraySetterAssignment (assignment, type) {
+    function classArrayAssignment (assignment, type) {
         if (!ts.isBinaryExpression(assignment) || assignment.operatorToken.kind !== ts.SyntaxKind.EqualsToken ||
                 !ts.isExpressionStatement(assignment.parent)) return false;
         const left = unparen(assignment.left), right = unparen(assignment.right);
@@ -558,13 +558,16 @@ export function lowerScalarClasses (ts, input, refuse) {
         if (receiver.kind !== ts.SyntaxKind.ThisKeyword || classArrayType(field?.type) !== type) return false;
         let scope = assignment.parent.parent;
         while (scope && !ts.isFunctionLike(scope)) scope = scope.parent;
-        return Boolean(scope && ts.isSetAccessorDeclaration(scope) &&
-            checker.getSymbolAtLocation(right)?.valueDeclaration === scope.parameters[0]);
+        const parameter = checker.getSymbolAtLocation(right)?.valueDeclaration;
+        if (!scope || !parameter) return false;
+        if (ts.isSetAccessorDeclaration(scope)) return parameter === scope.parameters[0];
+        return ts.isConstructorDeclaration(scope) && scope === cls.ctor &&
+            constructorInitializersByClass.get(cls)?.get(left.name.text) === parameter;
     }
     const validArrayUse = (node, type) => {
         const parent = node.parent;
         if (ts.isParenthesizedExpression(parent)) return validArrayUse(parent, type);
-        if (classArraySetterAssignment(parent, type)) return true;
+        if (classArrayAssignment(parent, type)) return true;
         if (ts.isVariableDeclaration(parent) && parent.initializer === node) {
             return !parent.type || classArrayType(parent.type) === type;
         }
@@ -641,7 +644,11 @@ export function lowerScalarClasses (ts, input, refuse) {
                 [...fields.values()].some(field => field.initializer && usesThis(field.initializer))) return initializers;
         // Only a straight-line prefix of writes from constructor parameters
         // can establish a field before any code can observe the receiver.
-        for (const statement of ctor.body.statements) {
+        // The SDK Sprite construction precedes every authored field write.
+        // Authored super calls can observe fields, so inherited classes
+        // continue to use the existing restrictions.
+        const statements = cls.sdkSprite ? ctor.body.statements.slice(1) : ctor.body.statements;
+        for (const statement of statements) {
             const assignment = ts.isExpressionStatement(statement) && statement.expression;
             if (!assignment || !ts.isBinaryExpression(assignment) ||
                     assignment.operatorToken.kind !== ts.SyntaxKind.EqualsToken) break;
@@ -651,7 +658,9 @@ export function lowerScalarClasses (ts, input, refuse) {
                     !ts.isIdentifier(right)) break;
             const parameter = checker.getSymbolAtLocation(right)?.valueDeclaration;
             if (!parameter || !ctor.parameters.includes(parameter)) break;
-            initializers.set(left.name.text, parameter);
+            if (!cls.sdkSprite || classArrayType(fields.get(left.name.text).type)) {
+                initializers.set(left.name.text, parameter);
+            }
         }
         return initializers;
     }
@@ -691,7 +700,10 @@ export function lowerScalarClasses (ts, input, refuse) {
                     !sameFieldType(member.type, referenceInitializers.get(key)?.type)) {
                 refuse(member, 'Initialize each Arcade text, Image or Sprite field with a same-type parameter before observing this.');
             }
-            if (classArrayType(member.type) && (!member.initializer || !ts.isArrayLiteralExpression(member.initializer))) {
+            const arrayType = classArrayType(member.type);
+            const arrayParameter = referenceInitializers.get(key);
+            if (arrayType && (!member.initializer || !ts.isArrayLiteralExpression(member.initializer)) &&
+                    (member.initializer || classArrayType(arrayParameter?.type) !== arrayType)) {
                 const initial = !member.initializer && !inherited && ctor?.body.statements.find(statement => {
                     const assignment = ts.isExpressionStatement(statement) && statement.expression;
                     const left = assignment && ts.isBinaryExpression(assignment) && assignment.left;
@@ -702,7 +714,7 @@ export function lowerScalarClasses (ts, input, refuse) {
                 });
                 // Hoisting an empty list is unobservable before the first use of this.
                 if (!initial || ctor.body.statements.slice(0, ctor.body.statements.indexOf(initial)).some(usesThis)) {
-                    refuse(member, 'Initialize each Arcade class array field with its own array literal before accessing this.');
+                    refuse(member, 'Initialize each Arcade class array field with an array literal or a same-type constructor parameter before accessing this.');
                 }
                 constructorInitializers.add(initial);
             }
@@ -998,7 +1010,7 @@ export function lowerScalarClasses (ts, input, refuse) {
                 if (setter && simpleAssignment && !left.questionDotToken) {
                     const type = setter.member.parameters[0].type;
                     const array = classArrayType(type);
-                    if (array && !classArraySetterAssignment(node.expression, array)) {
+                    if (array && !classArrayAssignment(node.expression, array)) {
                         refuse(right, 'Assign an Arcade class array with the same nominal element type.');
                     }
                     const target = classType(type);
