@@ -452,6 +452,8 @@ struct arcade_dialog_buffer {
     size_t length, capacity;
 };
 void game_dialog_append_text(struct arcade_dialog_buffer *buffer, const char16_t *value, const char *source, int line);
+void game_dialog_append_text_value(struct arcade_dialog_buffer *buffer, struct arcade_text_value value,
+    const char *source, int line);
 void game_dialog_append_number(struct arcade_dialog_buffer *buffer, double value, const char *source, int line);
 struct arcade_dialog_glyph {
     uint32_t key;

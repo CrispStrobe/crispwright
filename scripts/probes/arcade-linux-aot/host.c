@@ -4773,6 +4773,11 @@ static const char16_t *text_for_concatenation(const struct arcade_text_value *va
     return value->data;
 }
 
+void game_dialog_append_text_value(struct arcade_dialog_buffer *buffer, struct arcade_text_value value,
+    const char *source, int line) {
+    game_dialog_append_text(buffer, text_for_concatenation(&value), source, line);
+}
+
 struct arcade_text_value game_text_from_char_code(double value, const char *source, int line) {
     const char16_t code = (uint16_t)game_to_int32(value);
     const bool ascii = code >= 0x20 && code <= 0x7e;

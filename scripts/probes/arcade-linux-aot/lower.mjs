@@ -5463,26 +5463,28 @@ game_continue_after_tile_move(${resume});`));
         const appendText = code => setup.push(`game_dialog_append_text(&${buffer}, ${code}, __FILE__, __LINE__);`);
         const appendLiteral = (literal, text) => appendText(encode(literal, text, multiline, limit));
         let code = data;
-        function append (part, testPresence = false) {
-            if (ts.isParenthesizedExpression(part)) return append(part.expression, testPresence);
+        function append (part, testPresence = false, stringify = false) {
+            if (ts.isParenthesizedExpression(part)) return append(part.expression, testPresence, stringify);
             if (ts.isStringLiteralLike(part)) return appendLiteral(part, part.text);
             if (ts.isTemplateExpression(part)) {
                 appendLiteral(part.head, part.head.text);
                 for (const span of part.templateSpans) {
-                    append(span.expression);
+                    append(span.expression, false, true);
                     appendLiteral(span.literal, span.literal.text);
                 }
                 return;
             }
             if (isDialogConcatenation(part, scope)) {
-                append(part.left);
-                append(part.right);
+                append(part.left, false, true);
+                append(part.right, false, true);
                 return;
             }
             const value = coordinateOperand(part, scope) ?
-                {type: 'real', code: coordinateExpression(part, scope)} : values.expression(part, scope);
+                {type: 'real', code: coordinateExpression(part, scope)} : values.expression(part, scope, stringify ? 'text' : undefined);
             if (value.type === 'text') {
-                appendText(`(${value.code}).data`);
+                if (stringify) {
+                    setup.push(`game_dialog_append_text_value(&${buffer}, ${value.code}, __FILE__, __LINE__);`);
+                } else appendText(`(${value.code}).data`);
                 if (testPresence) code = `(${data}[0] ? ${data} : NULL)`;
                 return;
             }
