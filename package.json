@@ -9,6 +9,7 @@
     },
     "scripts": {
         "cli": "node bin/bwlite.mjs",
+        "sim": "node scripts/crispwright-sim.mjs",
         "vendor": "node scripts/vendor.mjs",
         "postvendor": "echo 'Vendored. Next: npm run integrate && cd packages/scratch-gui && npm install --ignore-scripts && cd ../.. && npm run build:gui'",
         "check:load": "node scripts/check-system-load.mjs",

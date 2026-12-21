@@ -429,6 +429,11 @@ void game_draw_image(const struct arcade_image *image, const struct arcade_image
     refresh_image_sprites(target);
 }
 
+void game_sprite_util_draw_image(const struct arcade_image *from, const struct arcade_image *to,
+        int32_t x, int32_t y, const char *source, int line) {
+    if (arcade_image_present(from) && arcade_image_present(to)) game_draw_image(to, from, x, y, false, source, line);
+}
+
 struct blit_axis {
     int32_t start;
     int64_t end, source_start, source_end, step;

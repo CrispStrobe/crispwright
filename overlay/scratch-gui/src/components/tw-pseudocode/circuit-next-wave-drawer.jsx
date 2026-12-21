@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // Copyright (c) 2026 CrispWright contributors
 //
-// 4-tab slide-over "Lab Tools" drawer for the Circuit Lab:
+// 5-tab slide-over "Lab Tools" drawer for the Circuit Lab:
 //   1. 3D Enclosure (.stl)
 //   2. Custom Part Wizard
 //   3. University Trainer (5 EN/DE Labs)
 //   4. ESP32 Simulator (esp32sim.wasm)
+//   5. HIL / GDB Quick-Connect (GDB RSP, UART PTY/TCP, CLI sim load)
 
 import React from 'react';
 import PropTypes from 'prop-types';
@@ -26,6 +27,12 @@ import {
     listCustomPartTemplates,
     normalizeNextWaveLocale
 } from '../../lib/circuit-next-wave-controller.js';
+import {
+    HIL_ARCH_OPTIONS,
+    HIL_CONNECT_DEFAULTS,
+    buildHilConnectCommands,
+    getHilConnectLabels
+} from '../../lib/hil-debug-connect.js';
 
 function triggerBlobDownload (blob, filename) {
     if (typeof document === 'undefined' || typeof URL === 'undefined') return;
@@ -47,6 +54,7 @@ const LABELS = {
         tabCustomPart: 'Custom Part Wizard',
         tabTrainer: 'University Trainer',
         tabEsp32: 'ESP32 Simulator',
+        tabHilGdb: 'HIL / GDB',
         style: 'Style',
         styleTray: 'Open Tray',
         styleCase: 'Closed Case',
@@ -109,6 +117,7 @@ const LABELS = {
         tabCustomPart: 'Bauteil-Assistent',
         tabTrainer: 'Uni-Trainer',
         tabEsp32: 'ESP32-Simulator',
+        tabHilGdb: 'HIL / GDB',
         style: 'Bauform',
         styleTray: 'Offene Schale',
         styleCase: 'Geschlossenes Gehäuse',
@@ -821,7 +830,141 @@ const Esp32SimTab = ({t}) => {
 };
 
 // ---------------------------------------------------------------------------
-// Main 4-tab Drawer
+// Tab 5: HIL / GDB Quick-Connect
+// ---------------------------------------------------------------------------
+
+const HilGdbTab = ({locale}) => {
+    const [arch, setArch] = React.useState(HIL_CONNECT_DEFAULTS.arch);
+    const [gdbPort, setGdbPort] = React.useState(HIL_CONNECT_DEFAULTS.gdbPort);
+    const [uartPort, setUartPort] = React.useState(HIL_CONNECT_DEFAULTS.uartPort);
+    const [rpcPort, setRpcPort] = React.useState(HIL_CONNECT_DEFAULTS.rpcPort);
+    const [firmwarePath, setFirmwarePath] = React.useState(HIL_CONNECT_DEFAULTS.firmwarePath);
+    const [copiedKey, setCopiedKey] = React.useState('');
+
+    const h = getHilConnectLabels(locale);
+    const commands = React.useMemo(
+        () => buildHilConnectCommands({
+            arch,
+            host: HIL_CONNECT_DEFAULTS.host,
+            gdbPort,
+            uartPort,
+            rpcPort,
+            firmwarePath
+        }),
+        [arch, gdbPort, uartPort, rpcPort, firmwarePath]
+    );
+
+    const handleCopy = (key, text) => {
+        if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            navigator.clipboard.writeText(text).catch(() => {});
+        }
+        setCopiedKey(key);
+        setTimeout(() => {
+            setCopiedKey(prev => (prev === key ? '' : prev));
+        }, 1500);
+    };
+
+    const renderCommandBlock = (key, heading, commandText, testId, note = '') => (
+        <div className={styles.section}>
+            <div className={styles.row} style={{justifyContent: 'space-between'}}>
+                <span className={styles.sectionTitle}>{heading}</span>
+                <button
+                    type="button"
+                    className={styles.secondaryButton}
+                    data-testid={`${testId}-copy`}
+                    onClick={() => handleCopy(key, commandText)}
+                >
+                    {copiedKey === key ? h.copied : h.copy}
+                </button>
+            </div>
+            {note ? <p className={styles.labSummary}>{note}</p> : null}
+            <pre className={styles.console} style={{minHeight: 40}} data-testid={testId}>
+                {commandText}
+            </pre>
+        </div>
+    );
+
+    return (
+        <>
+            <div className={styles.section}>
+                <span className={styles.sectionTitle}>{h.heading}</span>
+                <p className={styles.labSummary}>{h.intro}</p>
+                <div className={styles.row}>
+                    <label className={styles.field}>
+                        <span className={styles.label}>{h.archLabel}</span>
+                        <select
+                            className={styles.select}
+                            data-testid="bw-hil-arch"
+                            value={arch}
+                            onChange={e => setArch(e.target.value)}
+                        >
+                            {HIL_ARCH_OPTIONS.map(opt => (
+                                <option key={opt.id} value={opt.id}>{opt.label}</option>
+                            ))}
+                        </select>
+                    </label>
+                    <label className={styles.field}>
+                        <span className={styles.label}>{h.firmwarePathLabel}</span>
+                        <input
+                            className={styles.input}
+                            data-testid="bw-hil-firmware"
+                            value={firmwarePath}
+                            onChange={e => setFirmwarePath(e.target.value)}
+                        />
+                    </label>
+                </div>
+                <div className={styles.row}>
+                    <label className={styles.field}>
+                        <span className={styles.label}>{h.gdbPortLabel}</span>
+                        <input
+                            className={styles.input}
+                            type="number"
+                            min="1"
+                            max="65535"
+                            data-testid="bw-hil-gdb-port"
+                            value={gdbPort}
+                            onChange={e => setGdbPort(Number(e.target.value))}
+                        />
+                    </label>
+                    <label className={styles.field}>
+                        <span className={styles.label}>{h.uartPortLabel}</span>
+                        <input
+                            className={styles.input}
+                            type="number"
+                            min="1"
+                            max="65535"
+                            data-testid="bw-hil-uart-port"
+                            value={uartPort}
+                            onChange={e => setUartPort(Number(e.target.value))}
+                        />
+                    </label>
+                    <label className={styles.field}>
+                        <span className={styles.label}>{h.rpcPortLabel}</span>
+                        <input
+                            className={styles.input}
+                            type="number"
+                            min="1"
+                            max="65535"
+                            data-testid="bw-hil-rpc-port"
+                            value={rpcPort}
+                            onChange={e => setRpcPort(Number(e.target.value))}
+                        />
+                    </label>
+                </div>
+            </div>
+
+            {renderCommandBlock('serve', h.serveHeading, commands.serveCommand, 'bw-hil-cmd-serve')}
+            {renderCommandBlock('gdb', h.gdbHeading, commands.gdbCommand, 'bw-hil-cmd-gdb')}
+            {renderCommandBlock('gdb-multi', h.gdbFallbackHeading, commands.gdbMultiarchCommand, 'bw-hil-cmd-gdb-multiarch')}
+            {renderCommandBlock('uart-nc', h.uartHeading, commands.uartNcCommand, 'bw-hil-cmd-uart-nc')}
+            {renderCommandBlock('uart-socat', h.uartSocatNote, commands.uartSocatCommand, 'bw-hil-cmd-uart-socat')}
+            {renderCommandBlock('load', h.cliLoadHeading, commands.loadCommand, 'bw-hil-cmd-load')}
+        </>
+    );
+};
+
+// ---------------------------------------------------------------------------
+// Main 5-tab Drawer
 // ---------------------------------------------------------------------------
 
 const CircuitNextWaveDrawer = ({isOpen, onClose, circuitJson, locale, onLoadCircuitPreset}) => {
@@ -835,7 +978,8 @@ const CircuitNextWaveDrawer = ({isOpen, onClose, circuitJson, locale, onLoadCirc
         {id: 'enclosure', label: t.tabEnclosure},
         {id: 'custom-part', label: t.tabCustomPart},
         {id: 'edu-trainer', label: t.tabTrainer},
-        {id: 'esp32sim', label: t.tabEsp32}
+        {id: 'esp32sim', label: t.tabEsp32},
+        {id: 'hil-gdb', label: t.tabHilGdb}
     ];
 
     return (
@@ -886,6 +1030,7 @@ const CircuitNextWaveDrawer = ({isOpen, onClose, circuitJson, locale, onLoadCirc
                         <EduTrainerTab locale={loc} onLoadCircuitPreset={onLoadCircuitPreset} t={t} />
                     ) : null}
                     {activeTab === 'esp32sim' ? <Esp32SimTab t={t} /> : null}
+                    {activeTab === 'hil-gdb' ? <HilGdbTab locale={loc} /> : null}
                 </div>
             </div>
         </div>

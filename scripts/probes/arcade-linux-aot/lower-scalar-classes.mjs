@@ -32,6 +32,20 @@ export function lowerScalarClasses (ts, input, refuse) {
     const registry = new Map(), owners = new Map();
     const hasOnlyExport = node => !node.modifiers?.some(modifier => modifier.kind !== ts.SyntaxKind.ExportKeyword);
     const plainName = node => node && ts.isIdentifier(node);
+    const sdkSpriteProperties = new Set(['image', 'x', 'y', 'z', 'width', 'height', 'vx', 'vy', 'lifespan']);
+    const sdkSpriteMethods = new Set(['setImage', 'setPosition', 'destroy', 'setKind', 'kind']);
+    // Sprite and BaseSprite members that the pinned SDK may invoke directly.
+    // Unknown internal hooks are also reserved so a class cannot change host dispatch.
+    const sdkSpriteMembers = new Set([
+        ...sdkSpriteProperties, ...sdkSpriteMethods, 'id', 'flags', 'data', 'left', 'top', 'right', 'bottom',
+        'layer', 'ax', 'ay', 'fx', 'fy', 'sx', 'sy', 'anchor', 'scale', 'rotation', 'rotationDegrees',
+        'drawSprite', 'drawDebug', 'drawSay', 'isHittingTile', 'isOutOfScreen', 'isScaled', 'isStatic',
+        'overlapsWith', 'tileHitFrom', 'tileKindAt', 'tilemapLocation', 'onDestroyed', 'destroyHandler',
+        'setBounceOnWall', 'setFlag', 'setHitbox', 'setScale', 'setScaleCore', 'changeScale', 'setStayInScreen',
+        'setVelocity', 'say', 'sayText', 'sayRenderer', 'sayEndTime', 'text', 'follow', 'unfollow',
+        'startEffect', 'calcDimensionalHash', 'clearObstacles', 'registerObstacle', 'resetHitbox',
+        'recalcSize', 'toString'
+    ]);
     const fieldTypes = new Set(['number', 'boolean', 'string', 'Sprite', 'Image', 'Buffer']);
     const classType = node => node && ts.isTypeReferenceNode(node) &&
         registry.get(checker.getSymbolAtLocation(node.typeName));
@@ -137,6 +151,14 @@ export function lowerScalarClasses (ts, input, refuse) {
         if (bases.length) {
             const heritage = bases[0].types[0];
             const base = heritage && registry.get(checker.getSymbolAtLocation(heritage.expression));
+            if (bases.length === 1 && bases[0].types.length === 1 && heritage && !heritage.typeArguments?.length &&
+                    plainName(heritage.expression) && heritage.expression.text === 'Sprite' &&
+                    !checker.getSymbolAtLocation(heritage.expression)) {
+                cls.sdkSprite = true;
+                cls.root = cls;
+                cls.family = [cls];
+                return;
+            }
             if (bases.length !== 1 || bases[0].types.length !== 1 || !base || heritage.typeArguments?.length ||
                     base.namespace !== cls.namespace) {
                 refuse(cls.node, 'Extend a declared Arcade scalar class in the same project namespace.');
@@ -144,6 +166,9 @@ export function lowerScalarClasses (ts, input, refuse) {
             if (start(base.node) > start(cls.node)) refuse(cls.node, 'Declare an Arcade base class before its descendants.');
             cls.base = base;
             link(base);
+            if (base.root.sdkSprite) {
+                refuse(cls.node, 'Extend the Arcade SDK Sprite directly for a sprite-backed class.');
+            }
             cls.root = base.root;
             cls.root.family.push(cls);
         } else {
@@ -227,10 +252,17 @@ export function lowerScalarClasses (ts, input, refuse) {
                 owners.set(member, cls);
             } else refuse(member, 'Use initialized fields, a constructor and synchronous methods in an Arcade scalar class.');
         }
-        if (!cls.base && !cls.fields.size) refuse(node, 'Declare at least one initialized Arcade scalar class field.');
+        if (!cls.base && !cls.sdkSprite && !cls.fields.size) refuse(node, 'Declare at least one initialized Arcade scalar class field.');
     }
     for (const cls of registry.values()) {
         if (privateConstructor(cls.base?.ctor)) refuse(cls.node, 'Extend an Arcade class with a public constructor.');
+        if (cls.sdkSprite) {
+            for (const key of [...cls.fields.keys(), ...cls.methods.keys(), ...cls.getters.keys(), ...cls.setters.keys()]) {
+                if (sdkSpriteMembers.has(key) || key.startsWith('__')) {
+                    refuse(cls.node, 'Use distinct members without overriding Arcade SDK Sprite behavior.');
+                }
+            }
+        }
         for (const [key, member] of cls.staticFields) {
             if (cls.staticMethods.has(key) || lookup(cls.base, 'staticFields', key) || lookup(cls.base, 'staticMethods', key)) {
                 refuse(member, 'Use distinct Arcade static member names.');
@@ -690,7 +722,23 @@ export function lowerScalarClasses (ts, input, refuse) {
         })) refuse(ctor, 'Use an Arcade scalar constructor without an explicit return.');
         const parts = [...storage, ...[...cls.staticFields.keys()].map(key =>
             emit(pub + 'let ' + name('static_' + key) + ': number = ' + nullSlot + ';\n'))];
-        if (!inherited) {
+        if (cls.sdkSprite) {
+            const statement = ctor?.body.statements[0];
+            const base = statement && ts.isExpressionStatement(statement) && statement.expression;
+            if (!base || !ts.isCallExpression(base) || base.expression.kind !== ts.SyntaxKind.SuperKeyword ||
+                    base.arguments.length !== 1 || usesThis(base.arguments[0])) {
+                refuse(ctor ?? node, 'Start the Arcade SDK Sprite constructor with super(image).');
+            }
+            const list = name('sdkSprites');
+            const localSprite = name('sdkSprite');
+            parts.push(emit(pub + 'const ' + list + ': Sprite[] = [];\n' +
+                pub + 'function ' + name('create') + '('), parameters(ctor.parameters),
+            emit('): number {\n'), literalPiece('const ' + localSprite + ' = bwAotClassConstructSdkSprite(', start(statement)),
+            render(base.arguments[0]), emit(');\nconst ' + slot + ' = ' + list + '.length;\n' +
+                list + '.push(' + localSprite + ');\n'), fieldsInit,
+            renderRange(statement.end, ctor.body.end - 1, ctor.body.statements.slice(1)),
+            emit('\nreturn ' + slot + ';\n}\n'));
+        } else if (!inherited) {
             parts.push(emit(pub + 'function ' + name('create') + '('), parameters(ctor?.parameters ?? []),
                 emit('): number {\nconst ' + slot + ' = ' + firstStorage + '.length;\n'), fieldsInit,
                 ctor ? block(ctor.body) : [], emit('\nreturn ' + slot + ';\n}\n'));
@@ -1024,6 +1072,11 @@ export function lowerScalarClasses (ts, input, refuse) {
                 receiver.kind === ts.SyntaxKind.ThisKeyword ? ownerOf(receiver) : classValue(receiver);
             if (cls) {
                 const method = lookup(cls, 'methods', node.expression.name.text);
+                if (!method && cls.sdkSprite && sdkSpriteMethods.has(node.expression.name.text) &&
+                        !node.questionDotToken && !node.expression.questionDotToken && !node.typeArguments?.length) {
+                    return join([render(node.expression), emit('('),
+                        intersperse(node.arguments.map(argument => render(argument)), ', ', origin), emit(')')]);
+                }
                 if (!method || node.questionDotToken || node.expression.questionDotToken || node.typeArguments?.length) {
                     refuse(node, 'Call a declared Arcade scalar class method directly.');
                 }
@@ -1067,6 +1120,11 @@ export function lowerScalarClasses (ts, input, refuse) {
                 const getter = lookup(cls, 'getters', node.name.text);
                 const fieldName = getter?.member.field ?? node.name.text;
                 const field = lookup(getter?.owner ?? cls, 'fields', fieldName);
+                if (!field && cls.sdkSprite && !node.questionDotToken &&
+                        (sdkSpriteProperties.has(node.name.text) || sdkSpriteMethods.has(node.name.text) &&
+                            ts.isCallExpression(node.parent) && node.parent.expression === node)) {
+                    return join([emit(qualified(cls, 'sdkSprites') + '['), render(receiver), emit('].' + node.name.text)]);
+                }
                 if (!field || node.questionDotToken) {
                     refuse(node, 'Read a declared class field or getter, or call a method directly.');
                 }
