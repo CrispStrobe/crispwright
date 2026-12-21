@@ -75262,7 +75262,7 @@ function Kf1(t, e, n = {}) {
         throw new Error(l("Geometry worker failed"));
       const K = e ? e() : new Worker(new URL(
         /* @vite-ignore */
-        "" + new URL("assets/geometry.worker-CuUMR5Gu.js", import.meta.url).href,
+        "" + new URL("assets/geometry.worker-y2DjmBj9.js", import.meta.url).href,
         import.meta.url
       ), { type: "module" });
       return E = K, K.onmessage = (H) => {
@@ -75466,7 +75466,7 @@ function Kf1(t, e, n = {}) {
     }
   };
 }
-const Hf1 = "@crispcad/exact-kernel", Wf1 = "0.1.19", Xf1 = "smlib", Ce = Object.freeze({ id: Xf1, package: Hf1, version: Wf1 }), Zf1 = Object.freeze([Ce]);
+const Hf1 = "@crispcad/exact-kernel", Wf1 = "0.1.21", Xf1 = "smlib", Ce = Object.freeze({ id: Xf1, package: Hf1, version: Wf1 }), Zf1 = Object.freeze([Ce]);
 function yb(t, e) {
   return t.some((n) => n.id === e.id && n.package === e.package && n.version === e.version);
 }
@@ -105770,7 +105770,7 @@ function hA1(t, e) {
   async function _1(G) {
     if (!M) {
       if (!T1) {
-        const { mountModelLibraryPanel: g1 } = await import("./model-library-panel-BYz6X9Az.js");
+        const { mountModelLibraryPanel: g1 } = await import("./model-library-panel-APzaMUKr.js");
         if (M)
           return;
         T1 ?? (T1 = g1(r, n, (k1) => L.evaluate(k1), e.modelLibrary, async () => {
@@ -108850,7 +108850,7 @@ function hA1(t, e) {
 }
 let oE, kj;
 async function k11() {
-  const [{ createBundledModelLibraryOptions: t }, { createModelLibraryBrowserCache: e }] = await Promise.all([import("./model-library-local-BAcgVRi2.js"), import("./model-library-cache-DiMFGzp9.js")]);
+  const [{ createBundledModelLibraryOptions: t }, { createModelLibraryBrowserCache: e }] = await Promise.all([import("./model-library-local-BXAct8YZ.js"), import("./model-library-cache-DiMFGzp9.js")]);
   return oE ?? (oE = t()), { ...oE, cache: e() };
 }
 async function DA1() {
@@ -108858,7 +108858,7 @@ async function DA1() {
   return { ...e, localFiles: kj ?? (kj = t.materialize()) };
 }
 async function pA1(t) {
-  const { readPortableHistory: e } = await import("./dist-O20v9tdZ.js"), n = await e(t);
+  const { readPortableHistory: e } = await import("./dist-eVahJvq-.js"), n = await e(t);
   return n.readDocument(n.project.headId);
 }
 function TA1(t, e) {

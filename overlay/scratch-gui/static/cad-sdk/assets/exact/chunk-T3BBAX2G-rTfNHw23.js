@@ -1,7 +1,7 @@
 var oo = Object.defineProperty;
 var ao = (f, c, d) => c in f ? oo(f, c, { enumerable: !0, configurable: !0, writable: !0, value: d }) : f[c] = d;
 var $ = (f, c, d) => ao(f, typeof c != "symbol" ? c + "" : c, d);
-import { K as te, _ as re, M as io, a as so } from "./_defeature_worker-DDh5K7Ok.js";
+import { K as te, _ as re, M as io, a as so } from "./_defeature_worker-BpdPVafZ.js";
 function lo(f) {
   const c = {}, d = {};
   let p = null;
@@ -90,7 +90,7 @@ async function co(f = {}) {
   }
   var Re;
   function Jr() {
-    return c.locateFile ? F("smlibwasm.wasm") : new URL("" + new URL("smlibwasm-BqML84lg.wasm", import.meta.url).href, import.meta.url).href;
+    return c.locateFile ? F("smlibwasm.wasm") : new URL("" + new URL("smlibwasm-Dzc0A-Ai.wasm", import.meta.url).href, import.meta.url).href;
   }
   function Qr(e) {
     if (G)
@@ -258,7 +258,7 @@ async function co(f = {}) {
       }
     }
     return r[t >>> 0] = 0, t - a;
-  }, Be = (e, r, t) => {
+  }, Oe = (e, r, t) => {
     var n = Me(e) + 1, a = new Array(n), i = nr(e, a, 0, a.length);
     return a.length = i, a;
   }, st = () => {
@@ -277,7 +277,7 @@ async function co(f = {}) {
 `));
       if (!e)
         return null;
-      $e = Be(e);
+      $e = Oe(e);
     }
     return $e.shift();
   }, ne = { ttys: [], init() {
@@ -430,7 +430,7 @@ async function co(f = {}) {
     if (typeof t > "u")
       throw new Error(`Unknown file open mode: ${e}`);
     return t;
-  }, ar = (e) => (typeof e == "string" && (e = Be(e)), e.subarray || (e = new Uint8Array(e)), e), Oe = (e, r) => {
+  }, ar = (e) => (typeof e == "string" && (e = Oe(e)), e.subarray || (e = new Uint8Array(e)), e), Be = (e, r) => {
     var t = 0;
     return e && (t |= 365), r && (t |= 146), t;
   }, ct = async (e) => {
@@ -1134,12 +1134,12 @@ async function co(f = {}) {
     }
     return s;
   }, createFile(e, r, t, n, a) {
-    var i = A.join2(typeof e == "string" ? e : o.getPath(e), r), s = Oe(n, a);
+    var i = A.join2(typeof e == "string" ? e : o.getPath(e), r), s = Be(n, a);
     return o.create(i, s);
   }, createDataFile(e, r, t, n, a, i) {
     var s = r;
     e && (e = typeof e == "string" ? e : o.getPath(e), s = r ? A.join2(e, r) : e);
-    var l = Oe(n, a), u = o.create(s, l);
+    var l = Be(n, a), u = o.create(s, l);
     if (t) {
       t = ar(t), o.chmod(u, l | 146);
       var v = o.open(u, 577);
@@ -1147,7 +1147,7 @@ async function co(f = {}) {
     }
   }, createDevice(e, r, t, n) {
     var l;
-    var a = A.join2(typeof e == "string" ? e : o.getPath(e), r), i = Oe(!!t, !!n);
+    var a = A.join2(typeof e == "string" ? e : o.getPath(e), r), i = Be(!!t, !!n);
     (l = o.createDevice).major ?? (l.major = 64);
     var s = o.makedev(o.createDevice.major++, 0);
     return o.registerDevice(s, { open(u) {
@@ -1205,17 +1205,17 @@ async function co(f = {}) {
       cacheLength() {
         var E = new XMLHttpRequest();
         E.open("HEAD", t, !1), E.send(null), E.status >= 200 && E.status < 300 || E.status === 304 || I(`Couldn't load ${t}. Status: ${E.status}`);
-        var h = Number(E.getResponseHeader("Content-length")), S, x = (S = E.getResponseHeader("Accept-Ranges")) && S === "bytes", B = (S = E.getResponseHeader("Content-Encoding")) && S === "gzip", U = 1024 * 1024;
+        var h = Number(E.getResponseHeader("Content-length")), S, x = (S = E.getResponseHeader("Accept-Ranges")) && S === "bytes", O = (S = E.getResponseHeader("Content-Encoding")) && S === "gzip", U = 1024 * 1024;
         x || (U = h);
         var z = (Y, _e) => {
           Y > _e && I(`invalid range (${Y}, ${_e}) or no bytes requested!`), _e > h - 1 && I(`only ${h} bytes available! programmer error!`);
-          var O = new XMLHttpRequest();
-          return O.open("GET", t, !1), h !== U && O.setRequestHeader("Range", `bytes=${Y}-${_e}`), O.responseType = "arraybuffer", O.overrideMimeType && O.overrideMimeType("text/plain; charset=x-user-defined"), O.send(null), O.status >= 200 && O.status < 300 || O.status === 304 || I(`Couldn't load ${t}. Status: ${O.status}`), O.response !== void 0 ? new Uint8Array(O.response || []) : Be(O.responseText ?? "");
+          var B = new XMLHttpRequest();
+          return B.open("GET", t, !1), h !== U && B.setRequestHeader("Range", `bytes=${Y}-${_e}`), B.responseType = "arraybuffer", B.overrideMimeType && B.overrideMimeType("text/plain; charset=x-user-defined"), B.send(null), B.status >= 200 && B.status < 300 || B.status === 304 || I(`Couldn't load ${t}. Status: ${B.status}`), B.response !== void 0 ? new Uint8Array(B.response || []) : Oe(B.responseText ?? "");
         }, ye = this;
         ye.setDataGetter((Y) => {
-          var _e = Y * U, O = (Y + 1) * U - 1;
-          return O = Math.min(O, h - 1), typeof ye.chunks[Y] > "u" && (ye.chunks[Y] = z(_e, O)), typeof ye.chunks[Y] > "u" && I("doXHR failed!"), ye.chunks[Y];
-        }), (B || !h) && (U = h = 1, h = this.getter(0).length, U = h, xe("LazyFiles on gzip forces download of the whole file when length is accessed")), this._length = h, this._chunkSize = U, this.lengthKnown = !0;
+          var _e = Y * U, B = (Y + 1) * U - 1;
+          return B = Math.min(B, h - 1), typeof ye.chunks[Y] > "u" && (ye.chunks[Y] = z(_e, B)), typeof ye.chunks[Y] > "u" && I("doXHR failed!"), ye.chunks[Y];
+        }), (O || !h) && (U = h = 1, h = this.getter(0).length, U = h, xe("LazyFiles on gzip forces download of the whole file when length is accessed")), this._length = h, this._chunkSize = U, this.lengthKnown = !0;
       }
       get length() {
         return this.lengthKnown || this.cacheLength(), this._length;
@@ -1237,23 +1237,23 @@ async function co(f = {}) {
     for (const [b, E] of Object.entries(u.stream_ops))
       v[b] = (...h) => (o.forceLoadFile(u), E(...h));
     function m(b, E, h, S, x) {
-      var B = b.node.contents;
-      if (x >= B.length) return 0;
-      var U = Math.min(B.length - x, S);
-      if (B.slice)
+      var O = b.node.contents;
+      if (x >= O.length) return 0;
+      var U = Math.min(O.length - x, S);
+      if (O.slice)
         for (var z = 0; z < U; z++)
-          E[h + z] = B[x + z];
+          E[h + z] = O[x + z];
       else
         for (var z = 0; z < U; z++)
-          E[h + z] = B.get(x + z);
+          E[h + z] = O.get(x + z);
       return U;
     }
     return v.read = (b, E, h, S, x) => (o.forceLoadFile(u), m(b, E, h, S, x)), v.mmap = (b, E, h, S, x) => {
       o.forceLoadFile(u);
-      var B = or();
-      if (!B)
+      var O = or();
+      if (!O)
         throw new o.ErrnoError(48);
-      return m(b, L, B, E, h), { ptr: B, allocated: !0 };
+      return m(b, L, O, E, h), { ptr: O, allocated: !0 };
     }, u.stream_ops = v, u;
   } }, X, We = (e, r, t) => (e >>>= 0, e ? ce(X, e, r, t) : ""), M, k, N, W = { currentUmask: 18, calculateAt(e, r, t = !1) {
     if (A.isAbs(r))
@@ -1577,7 +1577,7 @@ async function co(f = {}) {
     return !1;
   }
   var br = () => Cr(), Er = (e) => Dr(e);
-  function Bt(e, r, t, n) {
+  function Ot(e, r, t, n) {
     var a = yr(e), i = wr(e), s = i && !n && !a;
     i && !s && (a = !0);
     for (var l = e.length - 2, u = [], v = ["fn"], m = 0; m < l; ++m)
@@ -1614,7 +1614,7 @@ return ret;
 `), b += `}
 `, new Function(h, b);
   }
-  function Ot(e, r, t, n, a, i) {
+  function Bt(e, r, t, n, a, i) {
     var s = r.length;
     s < 2 && V("argTypes array size mismatch! Must at least get return value and receiver (this) types!");
     var l = r[1] !== null && t !== null, u = yr(r), v = wr(r), m = v && !i && !u;
@@ -1622,13 +1622,13 @@ return ret;
     var b = !r[0].isVoid, E = r[0], h = r[1], S = [e, V, n, a, mr, E.fromWireType.bind(E), h?.toWireType.bind(h)];
     m && S.push(br, Er);
     for (var x = 2; x < s; ++x) {
-      var B = r[x];
-      S.push(B.toWireType.bind(B));
+      var O = r[x];
+      S.push(O.toWireType.bind(O));
     }
     if (!u)
       for (var x = 2; x < r.length; ++x)
         r[x].destructorFunction !== null && S.push(r[x].destructorFunction);
-    var z = Bt(r, l, b, i)(...S);
+    var z = Ot(r, l, b, i)(...S);
     return gr(e, z);
   }
   var Wt = (e, r, t) => {
@@ -1648,7 +1648,7 @@ return ret;
     c.hasOwnProperty(e) || fr("Replacing nonexistent public symbol"), c[e].overloadTable !== void 0 && t !== void 0 ? c[e].overloadTable[t] = r : (c[e] = r, c[e].argCount = t);
   }, kr = [], xr = (e) => {
     var r = kr[e];
-    return r || (kr[e] = r = Br.get(e)), r;
+    return r || (kr[e] = r = Or.get(e)), r;
   }, zt = (e, r, t = [], n = !1) => {
     var a = xr(r), i = a(...t);
     function s(l) {
@@ -1695,7 +1695,7 @@ return ret;
       It(`Cannot call ${e} due to unbound types`, u);
     }, r - 1), dr([], u, (v) => {
       var m = [v[0], null].concat(v.slice(1));
-      return jt(e, Ot(e, m, null, a, i, s), r - 1), [];
+      return jt(e, Bt(e, m, null, a, i, s), r - 1), [];
     });
   }
   var qt = function(e, r, t, n, a) {
@@ -1881,7 +1881,7 @@ ${m}
     Rr(r);
   }, Tn = (e) => e instanceof WebAssembly.Exception;
   function An(e) {
-    throw e >>>= 0, e = R.toValue(e), Tn(e) && (Or(), Pn(e)), e;
+    throw e >>>= 0, e = R.toValue(e), Tn(e) && (Br(), Pn(e)), e;
   }
   function Dn(e) {
     return e >>>= 0, e = R.toValue(e), R.toHandle(typeof e);
@@ -1891,12 +1891,12 @@ ${m}
     var a = (/* @__PURE__ */ new Date()).getFullYear(), i = new Date(a, 0, 1), s = new Date(a, 6, 1), l = i.getTimezoneOffset(), u = s.getTimezoneOffset(), v = Math.max(l, u);
     k[e >>> 2 >>> 0] = v * 60, M[r >>> 2 >>> 0] = +(l != u);
     var m = (h) => {
-      var S = h >= 0 ? "-" : "+", x = Math.abs(h), B = String(Math.floor(x / 60)).padStart(2, "0"), U = String(x % 60).padStart(2, "0");
-      return `UTC${S}${B}${U}`;
+      var S = h >= 0 ? "-" : "+", x = Math.abs(h), O = String(Math.floor(x / 60)).padStart(2, "0"), U = String(x % 60).padStart(2, "0");
+      return `UTC${S}${O}${U}`;
     }, b = m(l), E = m(u);
     u < l ? (de(b, t, 17), de(E, n, 17)) : (de(b, n, 17), de(E, t, 17));
   }, Rn = () => performance.now(), $n = () => Date.now(), Mn = (e) => e >= 0 && e <= 3;
-  function Bn(e, r, t) {
+  function On(e, r, t) {
     if (t >>>= 0, !Mn(e))
       return 28;
     var n;
@@ -1905,7 +1905,7 @@ ${m}
     return N[t >>> 3 >>> 0] = BigInt(a), 0;
   }
   var Pr = () => 4294901760;
-  function On() {
+  function Bn() {
     return Pr();
   }
   var Wn = (e, r) => Math.ceil(e / r) * r, Nn = (e) => {
@@ -2040,11 +2040,11 @@ ${m}
         ve.shift()();
   }
   c.stackSave = br, c.stackRestore = Er, c.FS = o;
-  var Tr, Ve, ee, Ar, Dr, Cr, Rr, $r, Mr, Pe, Br, Or;
+  var Tr, Ve, ee, Ar, Dr, Cr, Rr, $r, Mr, Pe, Or, Br;
   function eo(e) {
-    Tr = e.U, Ve = e.X, ee = e.Y, Ar = e.Z, Dr = e._, Cr = e.$, Rr = e.aa, $r = e.ba, Or = e.ca, Pe = e.S, Mr = e.V, Br = e.W;
+    Tr = e.U, Ve = e.X, ee = e.Y, Ar = e.Z, Dr = e._, Cr = e.$, Rr = e.aa, $r = e.ba, Br = e.ca, Pe = e.S, Mr = e.V, Or = e.W;
   }
-  var ro = { G: gt, r: bt, I: Et, J: kt, E: xt, y: Pt, P: Tt, l: Dt, N: Rt, x: Mt, b: Xt, p: qt, n: Yt, O: Kt, s: nn, Q: on, M: an, e: dn, a: Ne, m: vn, j: _n, k: pn, d: hn, o: gn, w: mn, g: yn, f: wn, i: bn, L: En, c: kn, h: xn, R: An, q: Dn, B: Cn, C: Bn, K: On, D: Un, z: zn, A: Ln, v: Xn, t: qn, H: Kn, F: Zn, u: Qn };
+  var ro = { G: gt, r: bt, I: Et, J: kt, E: xt, y: Pt, P: Tt, l: Dt, N: Rt, x: Mt, b: Xt, p: qt, n: Yt, O: Kt, s: nn, Q: on, M: an, e: dn, a: Ne, m: vn, j: _n, k: pn, d: hn, o: gn, w: mn, g: yn, f: wn, i: bn, L: En, c: kn, h: xn, R: An, q: Dn, B: Cn, C: On, K: Bn, D: Un, z: zn, A: Ln, v: Xn, t: qn, H: Kn, F: Zn, u: Qn };
   function to(e) {
     e = Object.assign({}, e);
     var r = (n) => (a) => n(a) >>> 0, t = (n) => () => n() >>> 0;
@@ -2799,10 +2799,10 @@ function Hr(f, c) {
   const d = `the kernel crashed (${f}), and its memory may be damaged: load the module again before relying on its results (a KernelWorker does so by itself)`;
   return c ? `${d}; ${c}` : d;
 }
-function Bo() {
+function Oo() {
   return re.count;
 }
-function Oo(f, c = null) {
+function Bo(f, c = null) {
   const d = re.last ?? "a trap";
   return new te(f, `the kernel crashed (${d})`, null, Hr(d, c));
 }
@@ -3024,8 +3024,8 @@ export {
   Lo as PolyHandle,
   zo as SurfaceHandle,
   Co as _OWN,
-  Bo as _crashCount,
-  Oo as _crashError,
+  Oo as _crashCount,
+  Bo as _crashError,
   Mo as _crashOf,
   Eo as _crashText,
   Ge as _disposed,

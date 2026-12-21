@@ -25869,7 +25869,7 @@ self.onmessage = async (e) => {
       const l = performance.now(), q = e.data.exactLimits;
       Bi ?? (Bi = Qa({ wasmURL: t }));
       const d = Bi;
-      V2 ?? (V2 = import("./exact/index-BH6_1HxW.js").then(function(u) {
+      V2 ?? (V2 = import("./exact/index-iROoHEsk.js").then(function(u) {
         return u.d;
       }).then(async (u) => ({ module: u, backend: await u.createExactBackend({ ...q ? u.exactKernelOptions(q) : {}, mesh: d }) })).catch((u) => {
         throw V2 = null, u;
@@ -25889,7 +25889,7 @@ self.onmessage = async (e) => {
     Bi ?? (Bi = Qa({ wasmURL: t }));
     const i = await Bi;
     if ("meshRepair" in e.data) {
-      const { repairMesh: l } = await import("./mesh-repair-IgbiBhcj.js").then(function(h) {
+      const { repairMesh: l } = await import("./mesh-repair-RupegzRN.js").then(function(h) {
         return h.d;
       }), { positions: q, indices: d, settings: o } = e.data.meshRepair;
       self.postMessage({ request: n, result: l(q, d, { ...o, union: (h) => i.unionShells(h) }) });
@@ -25906,13 +25906,13 @@ self.onmessage = async (e) => {
       return;
     }
     if ("blends" in e.data) {
-      const { inspectSurfaceBlends: l } = await import("./blends-CFK607GN.js"), { document: q, exact: d, bodies: o, kernel: h, marks: u } = e.data.blends;
+      const { inspectSurfaceBlends: l } = await import("./blends-Cmy9VWnW.js"), { document: q, exact: d, bodies: o, kernel: h, marks: u } = e.data.blends;
       self.postMessage({ request: n, result: l({ document: q, exact: d, bodies: o, ...h ? { kernel: h } : {}, marks: !!u }) });
       return;
     }
     const s = !e.data.instructions && !e.data.materials && !e.data.interference && !e.data.inspect && !e.data.measure && !e.data.sectionProbe && !e.data.mechanism && !e.data.manufacturing && !e.data.printability && !e.data.slicePrint && !e.data.firstLayerBevelMm && e.data.skipBodies?.length ? new Set(e.data.skipBodies) : void 0, a = i.evaluate(e.data.document, s ? { skipBodies: s } : void 0);
     if (e.data.instructions) {
-      const { bookletPdf: l } = await import("./booklet-CekfPRp8.js").then(function(d) {
+      const { bookletPdf: l } = await import("./booklet-C95SYEdy.js").then(function(d) {
         return d.a;
       }), q = l(e.data.document, a.bodies, { ...e.data.instructions, progress: (d, o) => self.postMessage({ request: n, progress: { phase: "body", done: d, total: o } }) });
       self.postMessage({ request: n, result: { pdf: q.pdf, pages: q.pages } }, { transfer: [q.pdf.buffer] });
@@ -25928,12 +25928,12 @@ self.onmessage = async (e) => {
       return;
     }
     if (e.data.inspect) {
-      const { inspectBodies: l } = await import("./inspect-BLErRDdv.js");
+      const { inspectBodies: l } = await import("./inspect-B67zx3VI.js");
       self.postMessage({ request: n, result: l(a.bodies) });
       return;
     }
     if (e.data.measure) {
-      const { measureDesign: l } = await import("./design-measure-B4-aPbsc.js");
+      const { measureDesign: l } = await import("./design-measure-DQm3nmrF.js");
       self.postMessage({ request: n, result: l(a.bodies, e.data.measure, (q, d) => i.interference(q, d), (q, d) => i.clipBody(q, d)) });
       return;
     }
@@ -25942,24 +25942,24 @@ self.onmessage = async (e) => {
       return;
     }
     if (e.data.mechanism) {
-      const { checkMechanism: l } = await import("./mechanism-Cs5UkT55.js");
+      const { checkMechanism: l } = await import("./mechanism-BlNwQJVl.js");
       self.postMessage({ request: n, result: l((q, d) => i.interference(q, d), e.data.document, a, e.data.mechanism) });
       return;
     }
     if (e.data.manufacturing) {
-      const { checkManufacturing: l } = await import("./manufacturing-BpnNGeEr.js"), { settings: q, bodies: d, exact: o, exactUnavailable: h, kernel: u } = e.data.manufacturing;
+      const { checkManufacturing: l } = await import("./manufacturing-Dr-oPaSb.js"), { settings: q, bodies: d, exact: o, exactUnavailable: h, kernel: u } = e.data.manufacturing;
       self.postMessage({ request: n, result: l({ meshes: a.bodies, bodies: d, ...o ? { exact: o } : {}, ...h ? { exactUnavailable: h } : {}, ...u ? { kernel: u } : {} }, q) });
       return;
     }
     if (e.data.printability) {
-      const { checkPrintability: l } = await import("./printability-C7lC6sRT.js").then(function(q) {
+      const { checkPrintability: l } = await import("./printability-CJ2l-Rkj.js").then(function(q) {
         return q.p;
       });
       self.postMessage({ request: n, result: l(a.bodies, e.data.printability) });
       return;
     }
     if (e.data.slicePrint) {
-      const l = e.data.slicePrint.engine === "kiri" ? await (await import("./kiri-slicer-Cg19QxME.js")).sliceBodiesWithKiri(a.bodies, e.data.slicePrint) : i.sliceForPrint(a.bodies, e.data.slicePrint), q = l.layers.flatMap((d) => [d.segments.buffer, d.roles.buffer]);
+      const l = e.data.slicePrint.engine === "kiri" ? await (await import("./kiri-slicer-CJImN5Z2.js")).sliceBodiesWithKiri(a.bodies, e.data.slicePrint) : i.sliceForPrint(a.bodies, e.data.slicePrint), q = l.layers.flatMap((d) => [d.segments.buffer, d.roles.buffer]);
       self.postMessage({ request: n, result: l }, { transfer: q });
       return;
     }
