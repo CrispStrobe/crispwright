@@ -6,7 +6,7 @@ import {join} from 'node:path';
 import {buildArcadeProbe} from './build.mjs';
 import {createGameplayReplay} from './gameplay-replay.mjs';
 
-const {host, output, replay} = await createGameplayReplay('verify-number-prompts.mjs');
+const {host, output, replay} = await createGameplayReplay('verify-number-prompts.mjs', {observeDialogPolls: true});
 const source = `
 let answer = 0
 function enter() {
@@ -32,7 +32,7 @@ const presses = [[3, 'a'], [7, 'down'], [9, 'down'], [11, 'down'], [13, 'down'],
     [22, 'down'], [25, 'a'], [29, 'down'], [31, 'down'], [33, 'down'], [37, 'a']];
 const edges = Object.fromEntries(presses.flatMap(([frame, button]) => [[frame, '+' + button], [frame + 1, '-' + button]]));
 const keypad = await replay('keypad-integer-retry', source, 42, edges,
-    [0, 2, 4, 6, 8, 10, 12, 14, 18, 20, 23, 26, 28, 30, 32, 34, 39, 41]);
+    [0, 2, 4, 6, 8, 10, 12, 14, 15, 16, 17, 18, 20, 23, 26, 28, 30, 32, 34, 36, 37, 38, 39, 41]);
 
 const serialSource = `
 let serial = game.askForNumber("Last Digit of Serial Number", 2, true)
@@ -44,7 +44,7 @@ const serialEdges = Object.fromEntries([[3, 'a'], [5, 'a'], [7, 'b'], [9, 'down'
     [13, 'down'], [15, 'down'], [18, 'a']].flatMap(([frame, button]) =>
     [[frame, '+' + button], [frame + 1, '-' + button]]));
 const serial = await replay('keypad-serial-deletion', serialSource, 23, serialEdges,
-    [0, 2, 4, 6, 8, 10, 12, 14, 16, 21, 22]);
+    [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 19, 20, 21, 22]);
 
 const nativeSource = `
 let answer = game.askForNumber("Count", 2)

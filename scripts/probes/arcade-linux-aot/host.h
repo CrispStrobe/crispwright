@@ -207,7 +207,9 @@ struct arcade_sprite_ref {
 };
 void game_track_sprite_bindings(const struct arcade_sprite_ref *const *bindings, size_t count);
 struct arcade_sprite_ref game_capture_sprite(unsigned slot);
-bool game_same_sprite(struct arcade_sprite_ref first, struct arcade_sprite_ref second);
+// Generation zero cannot resolve to a sprite. Reserve one slot value for explicit null.
+#define ARCADE_NULL_SPRITE ((struct arcade_sprite_ref){UINT32_MAX, 0})
+bool game_same_sprite(struct arcade_sprite_ref first, struct arcade_sprite_ref second, bool strict);
 unsigned game_resolve_sprite(struct arcade_sprite_ref ref, const char *source, int line);
 unsigned game_resolve_contact_sprite(struct arcade_sprite_ref ref, const char *source, int line);
 int game_optional_sprite(struct arcade_sprite_ref ref);
@@ -355,6 +357,7 @@ void game_camera_precise(double x, double y);
 bool game_is_hitting_tile(unsigned slot, enum arcade_edge edge);
 bool game_percent_chance(double percentage);
 int32_t game_number_round(double value, enum arcade_rounding rounding, const char *source, int line);
+double game_round_with_precision(double value, double precision);
 int32_t game_to_int32(double value);
 int32_t game_sprite_edge(unsigned slot, enum arcade_edge edge, const char *source, int line);
 int32_t game_sprite_edge_rounded(unsigned slot, enum arcade_edge edge, enum arcade_rounding rounding);
@@ -378,6 +381,8 @@ void game_control_player_sprite(unsigned player, unsigned slot, int32_t x, int32
 void game_stop_player_control(unsigned player, unsigned slot);
 void game_mp_bind_sprite(unsigned player, struct arcade_sprite_ref sprite);
 struct arcade_sprite_ref game_mp_player_sprite(unsigned player);
+int32_t game_mp_player_property(unsigned player, bool index);
+unsigned game_mp_player_for_sprite(struct arcade_sprite_ref sprite);
 void game_mp_move_with_buttons(unsigned player, int32_t x, int32_t y);
 void game_stop_control(unsigned slot);
 void game_move(unsigned slot, int64_t dx, int64_t dy);

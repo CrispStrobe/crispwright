@@ -69,15 +69,22 @@ export const pascalRouteRefusal = (document, target, platform, c89Available = fa
     if (selection.provider && !crcProvider(selection.provider)) {
         return `Pascal provider “${selection.provider}” is unavailable.`;
     }
-    if (selection.provider === ACK_PASCAL_C89_PROVIDER && !c89Available) {
-        return 'The C89 provider requires the installed ACK EM44 Pascal C provider v1.';
-    }
     const profile = pascalRunProfile(document, target);
-    if (profile && !savedPascalRunRoute(document, target)) return `Pascal profile “${profile}” is unavailable.`;
-    if (crcProvider(selection.provider) &&
-        (target || (platform && platform !== 'em44') || (!platform && profile !== 'bw-ack-in-app-em44-run'))) {
-        return selection.provider === 'standalone-pascal' ? 'The standalone Pascal provider requires the Stage ACK EM44 profile.' :
-            'The C89 provider requires the Stage ACK EM44 profile.';
+    const route = savedPascalRunRoute(document, target);
+    if (profile && !route) return `Pascal profile “${profile}” is unavailable.`;
+    const selectedPlatform = platform || route?.platform;
+    if (selection.provider === ACK_PASCAL_C89_PROVIDER) {
+        const targets = Array.isArray(c89Available) ? c89Available : c89Available ? ['em44'] : [];
+        if (!targets.length || (!target && ['em44', 'em22'].includes(selectedPlatform) &&
+            !targets.includes(selectedPlatform))) {
+            return 'The C89 provider requires the installed ACK Pascal C provider v1 for this route.';
+        }
+        if (target || !['em44', 'em22'].includes(selectedPlatform)) {
+            return 'The C89 provider requires a Stage ACK EM44 or EM22 profile.';
+        }
+    }
+    if (selection.provider === 'standalone-pascal' && (target || selectedPlatform !== 'em44')) {
+        return 'The standalone Pascal provider requires the Stage ACK EM44 profile.';
     }
     return null;
 };
