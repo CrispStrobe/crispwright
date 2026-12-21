@@ -926,7 +926,8 @@ game_continue_after_tile_move(${resume});`));
                 api === 'randint' || api === 'Math.randomRange' || api === 'controller.acceleration') return 'number';
             return api === 'Math.percentChance' ? 'boolean' : null;
         }, node => isImageInitializer(node) || isSpriteImageMember(node) || knownNamespaceImages.has(imageAssetName(node)),
-        node => inferredMotion(node, true));
+        node => inferredMotion(node, true),
+        parameter => isReadOnlyTextListParameter(parameter, procedure.definition) ? TEXT_LIST : null);
         procedure.resultType = type;
         procedure.unsupportedResult = unsupported;
     }
