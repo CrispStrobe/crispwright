@@ -379,6 +379,55 @@ if (process.env.CRISPLIB_CHECK_DIGITAL_CONTROLS) {
     }
 }
 
+if (process.env.CRISPLIB_CHECK_EXTENDED_I2C) {
+    const examples = {
+        ds1307: ['29', '24', '0'],
+        mcp23017: ['3', '2'],
+        ds1621: ['-21'],
+        adxl345: ['64', '-128', '256'],
+        sht3x: ['-1050', '5000']
+    };
+    for (const [id, values] of Object.entries(examples)) {
+        const card = crispLibCircuitExamples().find(example => example.id === 'crisplib-' + id);
+        assert.ok(card?.artworkSource, id);
+        const targets = process.env.CRISPLIB_EXTENDED_I2C_TARGET ?
+            [process.env.CRISPLIB_EXTENDED_I2C_TARGET] : card.targets;
+        for (const target of targets) {
+            assert.ok(card.targets.includes(target));
+            for (const language of languages) {
+                test('extended I2C ' + id + ' ' + language + ' ' + target, {timeout: 150000}, async () => {
+                    const variant = card.variants.find(({codeExample}) =>
+                        codeExample.language === (language === 'crispbasic' ? 'basic' : language));
+                    assert.ok(variant, language);
+                    const result = await page.evaluate(([lang, benchId, device, profile]) =>
+                        window.bench.runBench(lang, benchId, true, null, device, profile, 120000),
+                    [language, id, target, circuitProfileFor(language, target)]);
+                    assert.equal(result.status, language === 'crispbasic' ? 'completed' : 0, result.text);
+                    assert.match(result.text, /CIRCUIT[- ]OK/);
+                    assert.doesNotMatch(result.text, /CIRCUIT[- ]FAILED/);
+                    assert.equal(result.released, true);
+                });
+                if (target !== 'arduino-uno') continue;
+                test('extended I2C gallery source ' + id + ' ' + language, {timeout: 150000}, async () => {
+                    const variant = card.variants.find(({codeExample}) =>
+                        codeExample.language === (language === 'crispbasic' ? 'basic' : language));
+                    const result = await page.evaluate(([lang, benchId, device, profile, source]) =>
+                        window.bench.runBench(lang, benchId, false, source, device, profile, 120000),
+                    [language, id, target, circuitProfileFor(language, target), variant.codeExample.source]);
+                    assert.equal(result.status, language === 'crispbasic' ? 'completed' : 0, result.text);
+                    assert.match(result.text, /CIRCUIT[- ]OK/);
+                    assert.equal(result.released, true);
+                    const readings = result.text.split(/\r?\n/).flatMap(line => {
+                        const number = line.trimEnd().match(/(?:^|\s)(-?\d+)$/);
+                        return number ? [number[1]] : [];
+                    });
+                    assert.deepEqual(readings, values, result.text);
+                });
+            }
+        }
+    }
+}
+
 if (process.env.CRISPLIB_CHECK_CALENDAR) {
     test('commits bounded extended I2C frames and probes the EEPROM address', {timeout: 60000}, async () => {
         assert.deepEqual(await page.evaluate(() => window.bench.exerciseI2cFrames()), {
@@ -543,11 +592,12 @@ if (process.env.CRISPLIB_CHECK_API_DOCS && process.env.CRISPLIB_SDK_DIR) {
         mcp4725: 2048, at24c02: 166, max7219: 0, mcp3008: 2500, bh1750: 156,
         as5600: 2700, ssd1306: 0, sh1106: 0, bmp280: 9876, servo: 0, tcs34725: 195,
         ina219: 4800, mpu6050: 1000, veml7700: 2688, sgp30: 38, nrf24: 0,
-        '74hc595': 0, '74hc165': 1, 'seven-segment': 0, 'keypad-4x4': 56, tmp36: 247
+        '74hc595': 0, '74hc165': 1, 'seven-segment': 0, 'keypad-4x4': 56, tmp36: 247,
+        ds1307: 0, mcp23017: 3, ds1621: -21, adxl345: [64, -128, 256], sht3x: [-1050, 5000]
     };
     const fence = String.fromCharCode(96).repeat(3);
     for (const language of languages) {
-        for (const device of [...libraries, 'sh1106', 'nrf24']) {
+        for (const device of [...libraries, 'sh1106', 'nrf24', 'ds1307', 'mcp23017', 'ds1621', 'adxl345', 'sht3x']) {
             test(`${language} runs the ${device} API quick start`, {timeout: 90000}, async () => {
                 const text = await readFile(resolve(process.env.CRISPLIB_SDK_DIR,
                     `docs/circuit-api/${pages[device] || device}.md`), 'utf8');
@@ -560,9 +610,9 @@ if (process.env.CRISPLIB_CHECK_API_DOCS && process.env.CRISPLIB_SDK_DIR) {
                 assert.equal(result.status, language === 'crispbasic' ? 'completed' : 0, result.text);
                 assert.equal(result.released, true);
                 assert.equal(result.powered, false);
-                const output = result.text.trim();
-                assert.match(output, /^-?\d+$/, result.text);
-                assert.equal(Number(output), expectedConsole[device], result.text);
+                const output = result.text.trim().split(/\r?\n/).map(line => line.trim());
+                for (const line of output) assert.match(line, /^-?\d+$/, result.text);
+                assert.deepEqual(output.map(Number), [expectedConsole[device]].flat(), result.text);
                 if (device === 'gpio') {
                     assert.equal(result.contact[0], 1);
                     assert.equal(result.contact.at(-1), 0);
