@@ -2,11 +2,12 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {chromium} from 'playwright';
+import {guiChromiumOptions} from './lib/gui-chromium-options.mjs';
 import {crispLibCircuitExamples} from '../overlay/scratch-gui/src/lib/code-example-stage.js';
 import {findCircuitGalleryExample, openNativeCrispLibExample} from './lib/circuit-gallery-example.mjs';
 
 const url = process.argv[2] || 'http://localhost:8617/';
-const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
+const browser = await chromium.launch(guiChromiumOptions());
 try {
     const page = await browser.newPage({locale: 'en-US', viewport: {width: 1600, height: 980}, serviceWorkers: 'block'});
     page.setDefaultTimeout(25000);

@@ -5,12 +5,13 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import JSZip from 'jszip';
 import {chromium} from 'playwright';
+import {guiChromiumOptions} from './lib/gui-chromium-options.mjs';
 import {CAD_PROJECT_PATH} from '../overlay/scratch-gui/src/lib/bw-cad-project.js';
 
 const [url]=process.argv.slice(2);
 if(!url)throw Error('Usage: node scripts/verify-cad-tangent-browser.mjs <app-url>');
 const dir=await mkdtemp(join(tmpdir(),'bw-tangent-'));
-const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
+const browser=await chromium.launch(guiChromiumOptions());
 
 async function open(){
  const page=await browser.newPage({viewport:{width:1024,height:768},hasTouch:true,serviceWorkers:'block',acceptDownloads:true});

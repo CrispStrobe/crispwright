@@ -10,6 +10,7 @@ import path from 'node:path';
 import {createHash} from 'node:crypto';
 import JSZip from 'jszip';
 import {chromium} from 'playwright';
+import {guiChromiumOptions} from './lib/gui-chromium-options.mjs';
 import {openCodeActions, openCodeInfo, waitForBlocksLoaded} from './lib-code-actions.mjs';
 import {waitForArcadeStageFrame} from './lib/arcade-stage-frame.mjs';
 import {makeCodeProjectFile, readMakeCodeProjectText} from '../overlay/scratch-gui/src/lib/bw-makecode/project-file.js';
@@ -24,7 +25,7 @@ await mkdir(out, {recursive: true});
 const report = {status: 'running', source: process.env.GITHUB_SHA || null, journeys: [], native: [],
     original: [], pageErrors: [], blockErrors: [], boundary: 'Owned four-pixel-square art, TextSprite and A/B game; no arbitrary-game promotion or dedicated TextSprite inspector claim.'};
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
-const browser = await chromium.launch(process.env.BW_BROWSER ? {executablePath: process.env.BW_BROWSER} : {});
+const browser = await chromium.launch(guiChromiumOptions(process.env.BW_BROWSER));
 let page;
 const expected = (message, pixel, pressed = 0) => ({ready: 1, pressed,
     labelText: pressed ? 'GO1' : message, heroX: pressed ? 48 : 40, heroPixel: pixel});

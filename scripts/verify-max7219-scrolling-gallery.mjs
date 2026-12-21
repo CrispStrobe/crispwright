@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
+import {guiChromiumOptions} from './lib/gui-chromium-options.mjs';
 import {findCircuitGalleryExample, setCircuitGalleryMode} from './lib/circuit-gallery-example.mjs';
 
 const [url] = process.argv.slice(2);
 assert.ok(url, 'Usage: node scripts/verify-max7219-scrolling-gallery.mjs APP_URL');
-const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,
-    ...(process.platform === 'linux' ? {args: ['--use-angle=swiftshader', '--in-process-gpu', '--enable-unsafe-swiftshader']} : {})});
+const browser = await chromium.launch(guiChromiumOptions());
 try {
     const page = await browser.newPage({locale: 'en-US', viewport: {width: 1600, height: 980}, serviceWorkers: 'block'});
     page.setDefaultTimeout(45000);
