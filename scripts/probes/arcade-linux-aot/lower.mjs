@@ -4363,8 +4363,7 @@ game_continue_after_tile_move(${resume});`));
             const sprite = declaration.name.text;
             if (reserved.has(sprite) || globals.has(sprite)) refuse(declaration, 'Declare a unique sprite name.');
             reserved.add(sprite);
-            const managed = playerLookup || managedSpriteNames.has(sprite) ||
-                (nullSprite && (initializer || !startupSpriteWrites.has(sprite)));
+            const managed = playerLookup || managedSpriteNames.has(sprite) || (nullSprite && !startupSpriteWrites.has(sprite));
             if (nullSprite && !managed) pendingSprites.add(sprite);
             else declareSprite(statement, sprite, initializer, mutable, managed);
             continue;

@@ -114,9 +114,9 @@ mp.onControllerEvent(ControllerEvent.Disconnected, function (player) {
     const c = lowerArcadeProbe(source);
     assert.doesNotMatch(c, /static undefined/);
     assert.match(c, /game_mp_move_with_buttons\(2, 50, 0\)/);
-    assert.match(c, /game_mp_bind_sprite\(2, game_capture_sprite\(0\), true\)/);
+    assert.match(c, /game_mp_bind_sprite\(2, game_capture_sprite\(0\)\)/);
     assert.match(c, /arcade_player2_a\(void\)[\s\S]*?game_mp_player_sprite\(2\)[\s\S]*?game_set_player_score\(2, 1, true\)/);
-    assert.match(c, /arcade_player4_disconnected\(void\)[\s\S]*?game_mp_bind_sprite\(4, \(struct arcade_sprite_ref\)\{0\}\)/);
+    assert.match(c, /arcade_player4_disconnected\(void\)[\s\S]*?game_mp_bind_sprite\(4, ARCADE_NULL_SPRITE\)/);
     assert.throws(() => lowerArcadeProbe(source + '\nmp.setPlayerIndicatorsVisible(true)'),
         /supports hidden multiplayer indicators/);
     assert.throws(() => lowerArcadeProbe(source.replace('mp.PlayerNumber.Two', '5')), /Integer must be between 1 and 4/);
@@ -1552,7 +1552,7 @@ test('Arcade synchronous sprite events can install and clear managed sprite bind
     const result = lowerArcadeProbe(source, 'sprite-replacement.ts');
     assert.match(result, /arcade_sprite_binding_0 = game_spawn_sprite\(1, 1, pixels, 1001,/);
     assert.match(result, /game_set_axis\(game_resolve_sprite\(arcade_sprite_binding_0, __FILE__, __LINE__\), true, 24\)/);
-    assert.match(result, /arcade_sprite_binding_0 = \(struct arcade_sprite_ref\)\{0\};/);
+    assert.match(result, /arcade_sprite_binding_0 = ARCADE_NULL_SPRITE;/);
     assert.throws(() => lowerArcadeProbe(source.replace('replacement = sprites.create', 'original = sprites.create')),
         /cannot replace its binding/);
 });
