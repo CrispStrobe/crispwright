@@ -35,7 +35,7 @@ try {
         ['crisplib-veml7700', 'ACK Pascal', 'VEML7700 light sensor', 'pico', 'pi_pico'],
         ['crisplib-sgp30', 'CrispBASIC', 'SGP30 raw gas readings', 'arduino-uno', 'arduino_uno'],
         ['crisplib-pwm-stop', 'CrispBASIC', 'LED PWM', 'arduino-nano', 'arduino_nano'],
-        ['crisplib-hd44780', 'ACK EM BASIC', 'TEXT$="CRISP"', 'arduino-nano', 'arduino_nano'],
+        ['crisplib-hd44780', 'ACK EM BASIC', 'clblcd16text', 'arduino-nano', 'arduino_nano'],
         ['crisplib-hd44780', 'CrispBASIC', 'FNCircuitLcd16Text("CRISP")', 'pico', 'pi_pico']
     ]) {
         const {title, variants} = examples.find(example => example.id === id);
