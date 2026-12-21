@@ -111,25 +111,36 @@ test('closed pure constructors before overwrite do not exempt constructor public
     const foreign=parse(localPrefix);foreign.project.extensions.push('foreign');checks(foreign,false);
 });
 
+// The OP selector as Creator saved it: an inline text tuple [10,'push'], or
+// the Array extension's own menu shadow, whose field pair is ['push',null].
+function selectorRow(target,mutation){
+    const slot=mutation.inputs.OP;assert.equal(slot[0],1,'an unobscured OP selector');
+    if(Array.isArray(slot[1])){assert.deepEqual(slot[1],[10,'push'],'inline push selector');return slot[1];}
+    const menu=target.blocks[slot[1]];
+    assert.equal(menu?.opcode,'arrays_menu_referenceMutations');assert.equal(menu.shadow,true);
+    assert.deepEqual(menu.fields.referenceMutations,['push',null],'menu push selector');
+    return menu.fields.referenceMutations;
+}
+
 test('new reset facts require genuine owned JSON and cannot enroll caller objects or mutable metadata',()=>{
     const c=parse(localPrefix);checkProject(c.project,false);
     const frozen=structuredClone(c.project);Object.freeze(frozen);checkProject(frozen,false);
     const owned=createProjectJsonSnapshot(JSON.stringify(c.project));assert.equal(isProjectJsonSnapshot(owned),true);
     const actual=checkProject(owned,true);assert.equal(Object.isFrozen(owned),true);
     const writer=Object.values(actual.target.blocks).find(n=>n.opcode==='arrays_mutateReference');
-    assert.deepEqual(writer.inputs.OP,[1,[10,'push']],'actual first mutation has a literal inline selector');
-    const selector=writer.inputs.OP[1],previous=selector[1];
-    assert.throws(()=>{selector[1]='foreign';},TypeError);
-    assert.equal(selector[1],previous);assert.equal(actual.proof.validateInput(actual.target,actual.node).ok,true);
+    const selector=selectorRow(actual.target,writer);
+    const slot=selector[1]===null?0:1,value=selector[slot];
+    assert.throws(()=>{selector[slot]='foreign';},TypeError);
+    assert.equal(selector[slot],value);assert.equal(actual.proof.validateInput(actual.target,actual.node).ok,true);
     const proxy=new Proxy(owned,{});assert.equal(isProjectJsonSnapshot(proxy),false);checkProject(proxy,false);
     for(const kind of ['selector','index']){
         const raw=parse(localPrefix);raw.project.monitors=[];
         const stage=raw.project.targets.find(t=>Object.values(t.blocks).some(n=>n.opcode==='arrays_mutateReference'));
         const mutation=Object.values(stage.blocks).find(n=>n.opcode==='arrays_mutateReference');
-        assert.deepEqual(mutation.inputs.OP,[1,[10,'push']],'raw control selects the actual inline OP');
-        const row=kind==='selector'?mutation.inputs.OP[1]:mutation.inputs.INDEX[1];
+        const row=kind==='selector'?selectorRow(stage,mutation):mutation.inputs.INDEX[1];
         assert.ok(Array.isArray(row)&&row.length===2,'actual inline '+kind+' tuple');
-        Object.defineProperty(raw.project.monitors,'toJSON',{value(){row[1]='foreign';return [];}});
+        const slot=row[1]===null?0:1;
+        Object.defineProperty(raw.project.monitors,'toJSON',{value(){row[slot]='foreign';return [];}});
         checkProject(raw.project,false);
         assert.equal(isProjectJsonSnapshot(raw.project),false);
     }

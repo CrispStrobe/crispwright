@@ -635,7 +635,8 @@ const CircuitHost = new Function('applyBenchTemperature', 'advanceDebugPhase',
         'createEsp32S040InputOwner', 'releaseEsp32S040Input'])}
 }`)(() => {}, (_previous, phase) => ({next: phase, dispatch: false}), () => true, 250);
 const panelMethods = classMethods(panelClass, ['_teardownRunner', '_cancelSessionImport', '_startRunner',
-    'onStart', 'onStop', 'runner', '_onMediaLoad', '_bootFromMedia', '_ownsCodeMedia', '_onAsmRomReady', '_runSketch']);
+    'onStart', 'onStop', 'runner', '_onMediaLoad', '_bootFromMedia', '_ownsCodeMedia', '_onAsmRomReady', '_runSketch',
+    '_syncStageMachineBus']);
 const PanelHost = new Function('MICROBIT_V2_LABWIRED_BOARD', `return class { ${panelMethods} }`)('board:microbit-v2');
 function panelHost (Panel = PanelHost) {
     const panel = new Panel();
