@@ -812,6 +812,35 @@ game_continue_after_tile_move(${resume});`));
         }
         return null;
     };
+    const backdropImageUses = new Set();
+    const backdropImageWrites = new Set();
+    function noteBackdropImage (node, refs) {
+        const image = unwrapHandler(node);
+        const key = imageAssetName(image);
+        const ns = ts.isIdentifier(image) && namespaceOf(image);
+        if (key) refs.add(ns ? ns + '.' + key : key);
+    }
+    containsOperation(file, node => {
+        if (!ts.isCallExpression(node)) return false;
+        if (node.arguments.length === 1 && name(node.expression) === 'scene.setBackgroundImage') {
+            noteBackdropImage(node.arguments[0], backdropImageUses);
+        }
+        const receiver = node.expression;
+        if (ts.isPropertyAccessExpression(receiver) && ['drawLine', 'setPixel'].includes(receiver.name.text)) {
+            noteBackdropImage(receiver.expression, backdropImageWrites);
+        }
+        return false;
+    });
+    function authoredImageIdentity (node) {
+        const key = imageAssetName(node);
+        const ns = ts.isIdentifier(node) && namespaceOf(node);
+        const scopedKey = ns && ns + '.' + key;
+        return imageAssets.has(scopedKey) ? scopedKey : key;
+    }
+    const mutableBackdrop = node => {
+        const key = authoredImageIdentity(node);
+        return imageAssets.has(key) && backdropImageUses.has(key) && backdropImageWrites.has(key);
+    };
     const isActionAnimation = node => node && ts.isCallExpression(node) && name(node.expression) === 'animation.createAnimation';
     const isActionAnimationDeclaration = declaration => isActionAnimation(declaration.initializer) ||
         (declaration.type && name(declaration.type) === 'animation.Animation');
@@ -1038,7 +1067,7 @@ game_continue_after_tile_move(${resume});`));
         const backdrop = runtime === 'game_backdrop' || runtime === 'game_parallax';
         const maxWidth = runtime === 'game_backdrop' && usesBackgroundScroll ? 512 : backdrop ? 160 : MAX_SPRITE_IMAGE;
         const maxHeight = runtime === 'game_parallax' ? 120 : maxWidth;
-        const sourceArt = (usesMutableImageAssets || isEmptyImageTemplate(image)) && constantImage(image, scope);
+        const sourceArt = (usesMutableImageAssets || mutableBackdrop(image) || isEmptyImageTemplate(image)) && constantImage(image, scope);
         if (sourceArt || hasImageValue(image, scope) && !constantImage(image, scope)) {
             const receiver = runtime === 'game_image';
             const args = slot === undefined ? [] : [receiver ? resolveSprite('image_target') : 'image_target'];
@@ -1940,11 +1969,8 @@ game_continue_after_tile_move(${resume});`));
     const authoredImageValue = (node, materialize = false) => {
         if (isEmptyImageTemplate(node)) return '&arcade_null_image';
         const seed = imageReference(node, MAX_SPRITE_IMAGE);
-        if (!usesMutableImageAssets && !materialize) return seed;
-        const key = imageAssetName(node);
-        const namespace = ts.isIdentifier(node) && namespaceOf(node);
-        const scopedKey = namespace && namespace + '.' + key;
-        const identity = imageAssets.has(scopedKey) ? scopedKey : key;
+        if (!usesMutableImageAssets && !materialize && !mutableBackdrop(node)) return seed;
+        const identity = authoredImageIdentity(node);
         const clone = `game_clone_image(${seed}, __FILE__, __LINE__)`;
         if (!imageAssets.has(identity)) return clone;
         if (!sourceImageBindings.has(identity)) {
@@ -2236,15 +2262,17 @@ game_continue_after_tile_move(${resume});`));
             const data = spriteDataCall(form, scope, true);
             if (data) return data;
         }
-        if (usesColorExtension && !scope.has('color') && ts.isCallExpression(form) && !form.questionDotToken) {
+        if (!scope.has('color') && ts.isCallExpression(form) && !form.questionDotToken) {
             const api = name(form.expression);
-            if ((api === 'color.rgb' || api === 'color.__rgb') && !functions.has(api)) {
+            const colorRgb = api === 'color.rgb' && (usesColorExtension || projectDependencies?.color === '*');
+            if ((colorRgb || api === 'color.__rgb' && usesColorExtension) && !functions.has(api)) {
                 const args = call(form, 3);
                 const operands = args.map(node => ({type: 'number', code: shimInteger(node, scope)}));
                 return {type: 'number', code: sequence(args, operands, ([red, green, blue]) =>
                     `(((${red}) & 255) << 16 | ((${green}) & 255) << 8 | ((${blue}) & 255))`)};
             }
-            if ((api === 'color.hexArrayToPalette' || api === 'color.currentPalette') && !functions.has(api)) {
+            if (usesColorExtension && (api === 'color.hexArrayToPalette' || api === 'color.currentPalette') &&
+                    !functions.has(api)) {
                 return {type: PALETTE_REFERENCE, code: 'game_create_palette(' + colorPaletteValue(form) + ', false)'};
             }
         }
@@ -3419,7 +3447,9 @@ game_continue_after_tile_move(${resume});`));
             if (!writer) return `(void)(${arcadeExpression(form, scope).code});`;
             if (member.questionDotToken) refuse(member, 'Update an Arcade image directly.');
             const image = member.expression;
-            if (!usesMutableImageAssets && constantImage(image, scope)) refuse(image, 'Clone the read-only Arcade image before changing its pixels.');
+            if (!usesMutableImageAssets && !mutableBackdrop(image) && constantImage(image, scope)) {
+                refuse(image, 'Clone the read-only Arcade image before changing its pixels.');
+            }
             const [method, arity, ...options] = writer;
             const args = call(form, arity);
             const art = values.requireType(image, values.expression(image, scope), IMAGE_REFERENCE);
@@ -3504,7 +3534,9 @@ game_continue_after_tile_move(${resume});`));
         if (api === 'helpers.imageFillPolygon4' && !scope.has('helpers') && !functions.has(api)) {
             const nodes = call(form, 10);
             const [image, ...coordinates] = nodes;
-            if (!usesMutableImageAssets && constantImage(image, scope)) refuse(image, 'Clone the read-only Arcade image before changing its pixels.');
+            if (!usesMutableImageAssets && !mutableBackdrop(image) && constantImage(image, scope)) {
+                refuse(image, 'Clone the read-only Arcade image before changing its pixels.');
+            }
             const operands = [{type: IMAGE_REFERENCE, code: checkedImage(image, scope)},
                 ...coordinates.map(node => ({type: 'number', code: shimInteger(node, scope)}))];
             return sequence(nodes, operands, ([target, ...points]) =>
@@ -3898,7 +3930,7 @@ game_continue_after_tile_move(${resume});`));
         }
         if (api === 'scene.setBackgroundImage') {
             const [image] = call(form, 1);
-            if (usesLiveBackdrop && !scope.has('scene') && !functions.has(api)) {
+            if ((usesLiveBackdrop || mutableBackdrop(image)) && !scope.has('scene') && !functions.has(api)) {
                 const value = values.requireType(image, values.expression(image, scope, IMAGE_REFERENCE), IMAGE_REFERENCE);
                 return `game_bind_backdrop(${value}, __FILE__, __LINE__);`;
             }
