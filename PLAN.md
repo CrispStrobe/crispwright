@@ -31,7 +31,7 @@ Rules for this file (read before editing):
 - Stop PRs merging past the unit tests: a PR that changes files the unit shards read cannot merge until its `ci:build` checks are green (2026-12-21: #2894, #2919 and #2928 merged on source checks alone and left 8 unit failures on main).
   *Done when:* a check on PRs fails while such a PR lacks a green `ci:build` run, proven on one PR with and one without the label.
 - Tie the Arcade official build's cw-circuit-ui `package.json` fingerprint in `build.yml` to the pin: it stayed at 44d7315b through two pin moves and failed the job (fixed by hand in #2931 and #2929).
-  *Done when:* a unit test fails while that fingerprint and its comment do not match the `bw-circuit-ui` pin in `vendor-pins.json`.
+  *Done when:* a unit test fails while that fingerprint and its comment do not match the `bw-circuit-ui` pin in `vendor-pins.json`, and `pin:packages --check` also fails on a stale `packages/scratch-gui/package-lock.json` (it checks only the root lockfile; #2929 found the GUI lockfile two pins behind).
 - Owner decides on required status checks for main (T11) and on fanning browser gates out beyond the two shards.
   *Done when:* both decisions are recorded in the notes.
 - Make the deploy guard check deployment success, not record existence, so a failed newest `deploy-pages` cannot leave the site a commit behind.
