@@ -84,6 +84,11 @@ const LABELS = {
         pinsHeading: 'Pins',
         addPin: '+ Add Pin',
         removePin: 'Remove',
+        pinId: 'Pin ID',
+        pinLabel: 'Pin label',
+        pinRole: 'Pin role',
+        pinX: 'Pin X',
+        pinY: 'Pin Y',
         modelHeading: 'Simulation Model',
         spiceSubckt: 'SPICE .subckt',
         behavioralJson: 'Behavioral Model JSON',
@@ -93,6 +98,7 @@ const LABELS = {
         validationOk: 'Valid definition',
         validationFail: 'Validation errors',
         trainerBoardHeading: 'Locked Trainer Board Preset',
+        trainerLanguage: 'Trainer language',
         lockedBadge: 'Locked Board',
         loadTrainerBoard: 'Load Trainer Board',
         runLabCheck: 'Run Lab Check',
@@ -162,6 +168,11 @@ const LABELS = {
         pinsHeading: 'Anschlüsse (Pins)',
         addPin: '+ Pin hinzufügen',
         removePin: 'Entfernen',
+        pinId: 'Pin-ID',
+        pinLabel: 'Pin-Beschriftung',
+        pinRole: 'Pin-Funktion',
+        pinX: 'Pin X',
+        pinY: 'Pin Y',
         modelHeading: 'Simulationsmodell',
         spiceSubckt: 'SPICE .subckt',
         behavioralJson: 'Verhaltensmodell (JSON)',
@@ -171,6 +182,7 @@ const LABELS = {
         validationOk: 'Gültige Definition',
         validationFail: 'Validierungsfehler',
         trainerBoardHeading: 'Gesperrtes Trainerboard-Preset',
+        trainerLanguage: 'Trainer-Sprache',
         lockedBadge: 'Gesperrtes Board',
         loadTrainerBoard: 'Trainerboard laden',
         runLabCheck: 'Laborprüfung ausführen',
@@ -494,19 +506,19 @@ const CustomPartTab = ({locale, t}) => {
                     <div key={idx} className={styles.pinRow}>
                         <input
                             className={styles.input}
-                            aria-label="Pin ID"
+                            aria-label={t.pinId}
                             value={pin.id}
                             onChange={e => updatePin(idx, 'id', e.target.value)}
                         />
                         <input
                             className={styles.input}
-                            aria-label="Pin Label"
+                            aria-label={t.pinLabel}
                             value={pin.label || ''}
                             onChange={e => updatePin(idx, 'label', e.target.value)}
                         />
                         <select
                             className={styles.select}
-                            aria-label="Pin Role"
+                            aria-label={t.pinRole}
                             value={pin.role}
                             onChange={e => updatePin(idx, 'role', e.target.value)}
                         >
@@ -518,7 +530,7 @@ const CustomPartTab = ({locale, t}) => {
                             className={styles.input}
                             type="number"
                             step="10"
-                            aria-label="Pin X"
+                            aria-label={t.pinX}
                             value={pin.x}
                             onChange={e => updatePin(idx, 'x', Number(e.target.value))}
                         />
@@ -526,7 +538,7 @@ const CustomPartTab = ({locale, t}) => {
                             className={styles.input}
                             type="number"
                             step="10"
-                            aria-label="Pin Y"
+                            aria-label={t.pinY}
                             value={pin.y}
                             onChange={e => updatePin(idx, 'y', Number(e.target.value))}
                         />
@@ -628,7 +640,7 @@ const EduTrainerTab = ({locale, onLoadCircuitPreset, t}) => {
             <div className={styles.section}>
                 <div className={styles.row} style={{justifyContent: 'space-between'}}>
                     <span className={styles.sectionTitle}>{t.trainerBoardHeading}</span>
-                    <div className={styles.row} role="group" aria-label="Trainer language">
+                    <div className={styles.row} role="group" aria-label={t.trainerLanguage}>
                         <button
                             type="button"
                             data-testid="bw-trainer-lang-en"

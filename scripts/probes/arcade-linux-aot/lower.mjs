@@ -762,6 +762,7 @@ game_continue_after_tile_move(${resume});`));
     function keyboardRepeatAssignment (node, scope) {
         if (!ts.isBinaryExpression(node)) return null;
         const api = name(node.left);
+        // gate-shapes-allow: a quick filter only; browserKey below checks the whole browserEvents.<Key>.<field> name.
         const field = api.split('.').at(-1);
         if (!['repeatDelay', 'repeatInterval'].includes(field)) return null;
         const key = browserKey(api, field, scope, node);
