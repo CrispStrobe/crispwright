@@ -40,6 +40,7 @@ for (const spec of [ARCADE_COLOR_V013_SPEC, ARCADE_COLOR_V021_SPEC]) {
 
 const results = [];
 for (const spec of [ARCADE_COLOR_V013_SPEC, ARCADE_COLOR_V021_SPEC, ARCADE_COLOR_SPEC]) {
+    // gate-shapes-allow: builds a replay label from the version tag; nothing is matched against it.
     const name = 'color-' + spec.split('#').at(-1).replaceAll('.', '');
     const result = await replay(name, scene, 26, {3: '+a', 5: '-a', 8: '+b', 10: '-b', 21: '+right', 22: '-right'}, null, project(name, scene, spec));
     assert.notEqual(result.frames[0].sha256, result.frames[3].sha256);
