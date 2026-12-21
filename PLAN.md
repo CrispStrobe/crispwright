@@ -184,6 +184,13 @@ Rules for this file (read before editing):
   installed Circuit and Code galleries to load all 25 matching image and bench
   pairs and show the serial result when the firmware starts.
 
+- Publish DS1307, MCP23017, DS1621, ADXL345 and SHT3x on Pico 2.
+  All five languages should offer an RP2350 firmware choice on the shared
+  Circuit and Code cards. Completion requires the installed release to load
+  each matching bench and image and run the firmware through the simulated
+  bus. Pico retains the editable programs on these cards.
+  [Pico and Pico 2 qualification](https://github.com/CrispStrobe/CrispLib/blob/main/reports/pico-extended-i2c-qualification.md)
+
 - Publish the micro:bit V2 Circuit gallery on the qualified LabWired pin; open all five mixed-bus cards on a combined release deployment.
   *Done when:* each card shows `BUS OK` and drives MAX7219 and SSD1306 on the served revision.
 - Make the package record board, compiler, CrispLib and image revisions; reconcile open Circuit PRs (ACK #324, CrispLogo #88) in dependency order.

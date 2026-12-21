@@ -12938,5 +12938,455 @@
       "introDE": "crisplib-microbit-v2-sht3x/intro.de.md"
     },
     "kind": "circuit"
+  },
+  {
+    "id": "crisplib-pico2-ds1307-ack-basic",
+    "title": {
+      "en": "CrispLib Pico 2 DS1307 real-time clock · ACK EM BASIC",
+      "de": "CrispLib Pico 2 DS1307-Echtzeituhr · ACK EM BASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico2",
+    "files": {
+      "circuit": "crisplib-pico2-ds1307/circuit.json",
+      "rom": "crisplib-pico2-ds1307/ack-basic.elf",
+      "intro": "crisplib-pico2-ds1307/intro.md",
+      "introDE": "crisplib-pico2-ds1307/intro.de.md"
+    },
+    "kind": "circuit",
+    "firmwareChip": "rp2350"
+  },
+  {
+    "id": "crisplib-pico2-ds1307-crispbasic",
+    "title": {
+      "en": "CrispLib Pico 2 DS1307 real-time clock · CrispBASIC",
+      "de": "CrispLib Pico 2 DS1307-Echtzeituhr · CrispBASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico2",
+    "files": {
+      "circuit": "crisplib-pico2-ds1307/circuit.json",
+      "rom": "crisplib-pico2-ds1307/crispbasic.elf",
+      "intro": "crisplib-pico2-ds1307/intro.md",
+      "introDE": "crisplib-pico2-ds1307/intro.de.md"
+    },
+    "kind": "circuit",
+    "firmwareChip": "rp2350"
+  },
+  {
+    "id": "crisplib-pico2-ds1307-logo",
+    "title": {
+      "en": "CrispLib Pico 2 DS1307 real-time clock · CrispLogo",
+      "de": "CrispLib Pico 2 DS1307-Echtzeituhr · CrispLogo"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico2",
+    "files": {
+      "circuit": "crisplib-pico2-ds1307/circuit.json",
+      "rom": "crisplib-pico2-ds1307/logo.elf",
+      "intro": "crisplib-pico2-ds1307/intro.md",
+      "introDE": "crisplib-pico2-ds1307/intro.de.md"
+    },
+    "kind": "circuit",
+    "firmwareChip": "rp2350"
+  },
+  {
+    "id": "crisplib-pico2-ds1307-cowgol",
+    "title": {
+      "en": "CrispLib Pico 2 DS1307 real-time clock · Cowgol",
+      "de": "CrispLib Pico 2 DS1307-Echtzeituhr · Cowgol"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico2",
+    "files": {
+      "circuit": "crisplib-pico2-ds1307/circuit.json",
+      "rom": "crisplib-pico2-ds1307/cowgol.elf",
+      "intro": "crisplib-pico2-ds1307/intro.md",
+      "introDE": "crisplib-pico2-ds1307/intro.de.md"
+    },
+    "kind": "circuit",
+    "firmwareChip": "rp2350"
+  },
+  {
+    "id": "crisplib-pico2-ds1307-pascal",
+    "title": {
+      "en": "CrispLib Pico 2 DS1307 real-time clock · ACK Pascal",
+      "de": "CrispLib Pico 2 DS1307-Echtzeituhr · ACK Pascal"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico2",
+    "files": {
+      "circuit": "crisplib-pico2-ds1307/circuit.json",
+      "rom": "crisplib-pico2-ds1307/pascal.elf",
+      "intro": "crisplib-pico2-ds1307/intro.md",
+      "introDE": "crisplib-pico2-ds1307/intro.de.md"
+    },
+    "kind": "circuit",
+    "firmwareChip": "rp2350"
+  },
+  {
+    "id": "crisplib-pico2-mcp23017-ack-basic",
+    "title": {
+      "en": "CrispLib Pico 2 MCP23017 port expander · ACK EM BASIC",
+      "de": "CrispLib Pico 2 MCP23017-Portexpander · ACK EM BASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico2",
+    "files": {
+      "circuit": "crisplib-pico2-mcp23017/circuit.json",
+      "rom": "crisplib-pico2-mcp23017/ack-basic.elf",
+      "intro": "crisplib-pico2-mcp23017/intro.md",
+      "introDE": "crisplib-pico2-mcp23017/intro.de.md"
+    },
+    "kind": "circuit",
+    "firmwareChip": "rp2350"
+  },
+  {
+    "id": "crisplib-pico2-mcp23017-crispbasic",
+    "title": {
+      "en": "CrispLib Pico 2 MCP23017 port expander · CrispBASIC",
+      "de": "CrispLib Pico 2 MCP23017-Portexpander · CrispBASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico2",
+    "files": {
+      "circuit": "crisplib-pico2-mcp23017/circuit.json",
+      "rom": "crisplib-pico2-mcp23017/crispbasic.elf",
+      "intro": "crisplib-pico2-mcp23017/intro.md",
+      "introDE": "crisplib-pico2-mcp23017/intro.de.md"
+    },
+    "kind": "circuit",
+    "firmwareChip": "rp2350"
+  },
+  {
+    "id": "crisplib-pico2-mcp23017-logo",
+    "title": {
+      "en": "CrispLib Pico 2 MCP23017 port expander · CrispLogo",
+      "de": "CrispLib Pico 2 MCP23017-Portexpander · CrispLogo"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico2",
+    "files": {
+      "circuit": "crisplib-pico2-mcp23017/circuit.json",
+      "rom": "crisplib-pico2-mcp23017/logo.elf",
+      "intro": "crisplib-pico2-mcp23017/intro.md",
+      "introDE": "crisplib-pico2-mcp23017/intro.de.md"
+    },
+    "kind": "circuit",
+    "firmwareChip": "rp2350"
+  },
+  {
+    "id": "crisplib-pico2-mcp23017-cowgol",
+    "title": {
+      "en": "CrispLib Pico 2 MCP23017 port expander · Cowgol",
+      "de": "CrispLib Pico 2 MCP23017-Portexpander · Cowgol"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico2",
+    "files": {
+      "circuit": "crisplib-pico2-mcp23017/circuit.json",
+      "rom": "crisplib-pico2-mcp23017/cowgol.elf",
+      "intro": "crisplib-pico2-mcp23017/intro.md",
+      "introDE": "crisplib-pico2-mcp23017/intro.de.md"
+    },
+    "kind": "circuit",
+    "firmwareChip": "rp2350"
+  },
+  {
+    "id": "crisplib-pico2-mcp23017-pascal",
+    "title": {
+      "en": "CrispLib Pico 2 MCP23017 port expander · ACK Pascal",
+      "de": "CrispLib Pico 2 MCP23017-Portexpander · ACK Pascal"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico2",
+    "files": {
+      "circuit": "crisplib-pico2-mcp23017/circuit.json",
+      "rom": "crisplib-pico2-mcp23017/pascal.elf",
+      "intro": "crisplib-pico2-mcp23017/intro.md",
+      "introDE": "crisplib-pico2-mcp23017/intro.de.md"
+    },
+    "kind": "circuit",
+    "firmwareChip": "rp2350"
+  },
+  {
+    "id": "crisplib-pico2-ds1621-ack-basic",
+    "title": {
+      "en": "CrispLib Pico 2 DS1621 thermometer · ACK EM BASIC",
+      "de": "CrispLib Pico 2 DS1621-Thermometer · ACK EM BASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico2",
+    "files": {
+      "circuit": "crisplib-pico2-ds1621/circuit.json",
+      "rom": "crisplib-pico2-ds1621/ack-basic.elf",
+      "intro": "crisplib-pico2-ds1621/intro.md",
+      "introDE": "crisplib-pico2-ds1621/intro.de.md"
+    },
+    "kind": "circuit",
+    "firmwareChip": "rp2350"
+  },
+  {
+    "id": "crisplib-pico2-ds1621-crispbasic",
+    "title": {
+      "en": "CrispLib Pico 2 DS1621 thermometer · CrispBASIC",
+      "de": "CrispLib Pico 2 DS1621-Thermometer · CrispBASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico2",
+    "files": {
+      "circuit": "crisplib-pico2-ds1621/circuit.json",
+      "rom": "crisplib-pico2-ds1621/crispbasic.elf",
+      "intro": "crisplib-pico2-ds1621/intro.md",
+      "introDE": "crisplib-pico2-ds1621/intro.de.md"
+    },
+    "kind": "circuit",
+    "firmwareChip": "rp2350"
+  },
+  {
+    "id": "crisplib-pico2-ds1621-logo",
+    "title": {
+      "en": "CrispLib Pico 2 DS1621 thermometer · CrispLogo",
+      "de": "CrispLib Pico 2 DS1621-Thermometer · CrispLogo"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico2",
+    "files": {
+      "circuit": "crisplib-pico2-ds1621/circuit.json",
+      "rom": "crisplib-pico2-ds1621/logo.elf",
+      "intro": "crisplib-pico2-ds1621/intro.md",
+      "introDE": "crisplib-pico2-ds1621/intro.de.md"
+    },
+    "kind": "circuit",
+    "firmwareChip": "rp2350"
+  },
+  {
+    "id": "crisplib-pico2-ds1621-cowgol",
+    "title": {
+      "en": "CrispLib Pico 2 DS1621 thermometer · Cowgol",
+      "de": "CrispLib Pico 2 DS1621-Thermometer · Cowgol"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico2",
+    "files": {
+      "circuit": "crisplib-pico2-ds1621/circuit.json",
+      "rom": "crisplib-pico2-ds1621/cowgol.elf",
+      "intro": "crisplib-pico2-ds1621/intro.md",
+      "introDE": "crisplib-pico2-ds1621/intro.de.md"
+    },
+    "kind": "circuit",
+    "firmwareChip": "rp2350"
+  },
+  {
+    "id": "crisplib-pico2-ds1621-pascal",
+    "title": {
+      "en": "CrispLib Pico 2 DS1621 thermometer · ACK Pascal",
+      "de": "CrispLib Pico 2 DS1621-Thermometer · ACK Pascal"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico2",
+    "files": {
+      "circuit": "crisplib-pico2-ds1621/circuit.json",
+      "rom": "crisplib-pico2-ds1621/pascal.elf",
+      "intro": "crisplib-pico2-ds1621/intro.md",
+      "introDE": "crisplib-pico2-ds1621/intro.de.md"
+    },
+    "kind": "circuit",
+    "firmwareChip": "rp2350"
+  },
+  {
+    "id": "crisplib-pico2-adxl345-ack-basic",
+    "title": {
+      "en": "CrispLib Pico 2 ADXL345 accelerometer · ACK EM BASIC",
+      "de": "CrispLib Pico 2 ADXL345-Beschleunigungssensor · ACK EM BASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico2",
+    "files": {
+      "circuit": "crisplib-pico2-adxl345/circuit.json",
+      "rom": "crisplib-pico2-adxl345/ack-basic.elf",
+      "intro": "crisplib-pico2-adxl345/intro.md",
+      "introDE": "crisplib-pico2-adxl345/intro.de.md"
+    },
+    "kind": "circuit",
+    "firmwareChip": "rp2350"
+  },
+  {
+    "id": "crisplib-pico2-adxl345-crispbasic",
+    "title": {
+      "en": "CrispLib Pico 2 ADXL345 accelerometer · CrispBASIC",
+      "de": "CrispLib Pico 2 ADXL345-Beschleunigungssensor · CrispBASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico2",
+    "files": {
+      "circuit": "crisplib-pico2-adxl345/circuit.json",
+      "rom": "crisplib-pico2-adxl345/crispbasic.elf",
+      "intro": "crisplib-pico2-adxl345/intro.md",
+      "introDE": "crisplib-pico2-adxl345/intro.de.md"
+    },
+    "kind": "circuit",
+    "firmwareChip": "rp2350"
+  },
+  {
+    "id": "crisplib-pico2-adxl345-logo",
+    "title": {
+      "en": "CrispLib Pico 2 ADXL345 accelerometer · CrispLogo",
+      "de": "CrispLib Pico 2 ADXL345-Beschleunigungssensor · CrispLogo"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico2",
+    "files": {
+      "circuit": "crisplib-pico2-adxl345/circuit.json",
+      "rom": "crisplib-pico2-adxl345/logo.elf",
+      "intro": "crisplib-pico2-adxl345/intro.md",
+      "introDE": "crisplib-pico2-adxl345/intro.de.md"
+    },
+    "kind": "circuit",
+    "firmwareChip": "rp2350"
+  },
+  {
+    "id": "crisplib-pico2-adxl345-cowgol",
+    "title": {
+      "en": "CrispLib Pico 2 ADXL345 accelerometer · Cowgol",
+      "de": "CrispLib Pico 2 ADXL345-Beschleunigungssensor · Cowgol"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico2",
+    "files": {
+      "circuit": "crisplib-pico2-adxl345/circuit.json",
+      "rom": "crisplib-pico2-adxl345/cowgol.elf",
+      "intro": "crisplib-pico2-adxl345/intro.md",
+      "introDE": "crisplib-pico2-adxl345/intro.de.md"
+    },
+    "kind": "circuit",
+    "firmwareChip": "rp2350"
+  },
+  {
+    "id": "crisplib-pico2-adxl345-pascal",
+    "title": {
+      "en": "CrispLib Pico 2 ADXL345 accelerometer · ACK Pascal",
+      "de": "CrispLib Pico 2 ADXL345-Beschleunigungssensor · ACK Pascal"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico2",
+    "files": {
+      "circuit": "crisplib-pico2-adxl345/circuit.json",
+      "rom": "crisplib-pico2-adxl345/pascal.elf",
+      "intro": "crisplib-pico2-adxl345/intro.md",
+      "introDE": "crisplib-pico2-adxl345/intro.de.md"
+    },
+    "kind": "circuit",
+    "firmwareChip": "rp2350"
+  },
+  {
+    "id": "crisplib-pico2-sht3x-ack-basic",
+    "title": {
+      "en": "CrispLib Pico 2 SHT3x temperature and humidity · ACK EM BASIC",
+      "de": "CrispLib Pico 2 SHT3x-Temperatur und Luftfeuchtigkeit · ACK EM BASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico2",
+    "files": {
+      "circuit": "crisplib-pico2-sht3x/circuit.json",
+      "rom": "crisplib-pico2-sht3x/ack-basic.elf",
+      "intro": "crisplib-pico2-sht3x/intro.md",
+      "introDE": "crisplib-pico2-sht3x/intro.de.md"
+    },
+    "kind": "circuit",
+    "firmwareChip": "rp2350"
+  },
+  {
+    "id": "crisplib-pico2-sht3x-crispbasic",
+    "title": {
+      "en": "CrispLib Pico 2 SHT3x temperature and humidity · CrispBASIC",
+      "de": "CrispLib Pico 2 SHT3x-Temperatur und Luftfeuchtigkeit · CrispBASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico2",
+    "files": {
+      "circuit": "crisplib-pico2-sht3x/circuit.json",
+      "rom": "crisplib-pico2-sht3x/crispbasic.elf",
+      "intro": "crisplib-pico2-sht3x/intro.md",
+      "introDE": "crisplib-pico2-sht3x/intro.de.md"
+    },
+    "kind": "circuit",
+    "firmwareChip": "rp2350"
+  },
+  {
+    "id": "crisplib-pico2-sht3x-logo",
+    "title": {
+      "en": "CrispLib Pico 2 SHT3x temperature and humidity · CrispLogo",
+      "de": "CrispLib Pico 2 SHT3x-Temperatur und Luftfeuchtigkeit · CrispLogo"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico2",
+    "files": {
+      "circuit": "crisplib-pico2-sht3x/circuit.json",
+      "rom": "crisplib-pico2-sht3x/logo.elf",
+      "intro": "crisplib-pico2-sht3x/intro.md",
+      "introDE": "crisplib-pico2-sht3x/intro.de.md"
+    },
+    "kind": "circuit",
+    "firmwareChip": "rp2350"
+  },
+  {
+    "id": "crisplib-pico2-sht3x-cowgol",
+    "title": {
+      "en": "CrispLib Pico 2 SHT3x temperature and humidity · Cowgol",
+      "de": "CrispLib Pico 2 SHT3x-Temperatur und Luftfeuchtigkeit · Cowgol"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico2",
+    "files": {
+      "circuit": "crisplib-pico2-sht3x/circuit.json",
+      "rom": "crisplib-pico2-sht3x/cowgol.elf",
+      "intro": "crisplib-pico2-sht3x/intro.md",
+      "introDE": "crisplib-pico2-sht3x/intro.de.md"
+    },
+    "kind": "circuit",
+    "firmwareChip": "rp2350"
+  },
+  {
+    "id": "crisplib-pico2-sht3x-pascal",
+    "title": {
+      "en": "CrispLib Pico 2 SHT3x temperature and humidity · ACK Pascal",
+      "de": "CrispLib Pico 2 SHT3x-Temperatur und Luftfeuchtigkeit · ACK Pascal"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico2",
+    "files": {
+      "circuit": "crisplib-pico2-sht3x/circuit.json",
+      "rom": "crisplib-pico2-sht3x/pascal.elf",
+      "intro": "crisplib-pico2-sht3x/intro.md",
+      "introDE": "crisplib-pico2-sht3x/intro.de.md"
+    },
+    "kind": "circuit",
+    "firmwareChip": "rp2350"
   }
 ]

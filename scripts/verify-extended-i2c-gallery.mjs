@@ -56,34 +56,40 @@ try {
         await page.getByTestId('bw-code-editor').locator('.cm-content').getByText(marker).first().waitFor();
         console.log(part + ' loaded with artwork, ' + chip + ' and ' + language);
     }
-    await openNativeCrispLibExample(page, 'crisplib-microbit-v2-mcp23017-ack-basic', 'microbit');
-    await page.waitForFunction(() => {
-        const pending = window.__bwPendingMedia;
-        const firmware = pending?.detail?.firmware;
-        return pending?.attached && pending.detail.kind === 'labwired' && firmware?.name === 'ack-basic.hex' &&
-            firmware.device === 'microbit' && firmware.wiredBoard === window.__board &&
-            window.__board?.getParts().some(part => part.id === 'mcu' && part.kind === 'microbit_breakout');
-    });
-    const pane = page.getByTestId('bw-right-pane-view').filter({visible: true});
-    const controllerButton = page.locator('[data-right-pane] button[title="Controller"]').filter({visible: true});
-    await pane.or(controllerButton).first().waitFor();
-    if (await pane.isVisible()) await pane.selectOption({label: 'Controller'});
-    else await controllerButton.click();
-    await setCircuitGalleryMode(page, 'sim', {noWaitAfter: true});
-    const controller = page.locator('[data-bw-stage-dock="controller"]');
-    // gate-shapes-allow (EVENT-AS-STATE): check the new runner’s serial result alongside its final electrical state.
-    await controller.getByTestId('bw-serial-console').filter({hasText: /SENSOR[ -]OK/})
-        .first().waitFor({state: 'visible', timeout: 180_000});
-    await page.waitForFunction(() => {
-        const board = window.__board;
-        const registers = board?.getDeviceState('mcp23017')?.regs;
-        // IODIRA configures GPA0 as output. GPPUA pulls up GPA1.
-        // The last GPIOA read sees GPA0 low and GPA1 high.
-        return registers?.[0x00] === 0xfe && registers[0x0c] === 0x02 && registers[0x12] === 0x02 &&
-            ['p0', 'p1'].every(pin => board.readPin(pin) === 1);
-    });
-    await setCircuitGalleryMode(page, 'build');
-    console.log('mcp23017 ran native on micro:bit in ACK EM BASIC');
+    const nativeChoices = [
+        ['microbit', 'microbit-v2', 'ack-basic', 'hex', 'mcu', 'microbit_breakout', ['p0', 'p1']],
+        ['pico2', 'pico2', 'cowgol', 'elf', 'pico', 'pi_pico', ['gp5', 'gp4']]
+    ];
+    for (const [device, family, language, extension, controllerId, controllerKind, pins] of nativeChoices) {
+        await openNativeCrispLibExample(page, 'crisplib-' + family + '-mcp23017-' + language, device);
+        await page.waitForFunction(({device, name, controllerId, controllerKind}) => {
+            const pending = window.__bwPendingMedia;
+            const firmware = pending?.detail?.firmware;
+            return pending?.attached && pending.detail.kind === 'labwired' && firmware?.name === name &&
+                firmware.device === device && firmware.wiredBoard === window.__board &&
+                window.__board?.getParts().some(part => part.id === controllerId && part.kind === controllerKind);
+        }, {device, name: language + '.' + extension, controllerId, controllerKind});
+        const pane = page.getByTestId('bw-right-pane-view').filter({visible: true});
+        const controllerButton = page.locator('[data-right-pane] button[title="Controller"]').filter({visible: true});
+        await pane.or(controllerButton).first().waitFor();
+        if (await pane.isVisible()) await pane.selectOption({label: 'Controller'});
+        else await controllerButton.click();
+        await setCircuitGalleryMode(page, 'sim', {noWaitAfter: true});
+        const controller = page.locator('[data-bw-stage-dock="controller"]');
+        // gate-shapes-allow (EVENT-AS-STATE): check the new runner’s serial result alongside its final electrical state.
+        await controller.getByTestId('bw-serial-console').filter({hasText: /SENSOR[ -]OK/})
+            .first().waitFor({state: 'visible', timeout: 180_000});
+        await page.waitForFunction(busPins => {
+            const board = window.__board;
+            const registers = board?.getDeviceState('mcp23017')?.regs;
+            // IODIRA configures GPA0 as output. GPPUA pulls up GPA1.
+            // The last GPIOA read sees GPA0 low and GPA1 high.
+            return registers?.[0x00] === 0xfe && registers[0x0c] === 0x02 && registers[0x12] === 0x02 &&
+                busPins.every(pin => board.readPin(pin) === 1);
+        }, pins);
+        await setCircuitGalleryMode(page, 'build');
+        console.log('mcp23017 ran native on ' + device + ' in ' + language);
+    }
 } finally {
     await browser.close();
 }
