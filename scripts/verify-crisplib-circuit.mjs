@@ -423,6 +423,14 @@ if (process.env.CRISPLIB_CHECK_EXTENDED_I2C) {
                     });
                     assert.deepEqual(readings, values, result.text);
                 });
+                test('extended I2C Stop ' + id + ' ' + language, {timeout: 90000}, async () => {
+                    const result = await page.evaluate(([lang, benchId, device, profile]) =>
+                        window.bench.stopBench(lang, benchId, device, profile),
+                    [language, id, target, circuitProfileFor(language, target)]);
+                    const {elapsedMs, ...outcome} = result;
+                    assert.ok(elapsedMs >= 0.15 && elapsedMs <= 0.16, 'Unexpected stop time ' + elapsedMs + ' ms');
+                    assert.deepEqual(outcome, {status: 'cancelled', stopped: true, powered: false, released: true});
+                });
             }
         }
     }
