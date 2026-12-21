@@ -4676,8 +4676,8 @@ game_continue_after_tile_move(${resume});`));
             const type = isReadOnlyTextListParameter(node, procedure.definition) ?
                 TEXT_LIST : values.parameterType(node, enumName);
             if (node.questionToken) {
-                if (node.initializer || ![IMAGE_REFERENCE, 'boolean'].includes(type)) {
-                    refuse(node, 'Use an Image or Boolean for an optional Arcade parameter.');
+                if (node.initializer || ![IMAGE_REFERENCE, SPRITE_REFERENCE, 'boolean'].includes(type)) {
+                    refuse(node, 'Use an Image, Sprite or Boolean for an optional Arcade parameter.');
                 }
                 return type === 'boolean' ? OPTIONAL_BOOLEAN : type;
             }
@@ -4725,8 +4725,11 @@ game_continue_after_tile_move(${resume});`));
                 // Pinned PXT substitutes defaults for omitted arguments. An
                 // authored undefined reaches the callee without substitution.
                 if (!node && parameter.initializer) return procedureArgument(parameter.initializer, type, globals);
-                if (parameter.questionToken && (!node || values.undefinedValue(node, scope))) {
-                    return {type, code: type === IMAGE_REFERENCE ? 'NULL' : 'ARCADE_BOOLEAN_MISSING'};
+                if (parameter.questionToken) {
+                    if (type === SPRITE_REFERENCE && !node) return {type, code: '(struct arcade_sprite_ref){0}'};
+                    if (type !== SPRITE_REFERENCE && (!node || values.undefinedValue(node, scope))) {
+                        return {type, code: type === IMAGE_REFERENCE ? 'NULL' : 'ARCADE_BOOLEAN_MISSING'};
+                    }
                 }
                 return procedureArgument(node, type, scope);
             };
@@ -4749,7 +4752,7 @@ game_continue_after_tile_move(${resume});`));
             return {type, code: value.booleanCell ??
                 `(${values.requireType(node, value, 'boolean')} ? ARCADE_BOOLEAN_TRUE : ARCADE_BOOLEAN_FALSE)`};
         }
-        if (type === SPRITE_REFERENCE) return {type, code: spriteArgument(node, scope)};
+        if (type === SPRITE_REFERENCE) return {type, code: absentSprite(node, scope) || spriteArgument(node, scope)};
         if (values.handlerArity(type)) return {type, code: handlerValue(node, type, scope)};
         if (type === BACKGROUND_WORKER) return {type, code: workerValue(node, scope)};
         return {type, code: values.requireType(node, values.expression(node, scope, type), type)};
