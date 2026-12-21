@@ -987,8 +987,9 @@ static bool same_sprite(struct arcade_sprite_ref first, struct arcade_sprite_ref
     return first.slot == second.slot && first.generation == second.generation;
 }
 
-bool game_same_sprite(struct arcade_sprite_ref first, struct arcade_sprite_ref second) {
-    return same_sprite(first, second) || (!first.generation && !second.generation);
+bool game_same_sprite(struct arcade_sprite_ref first, struct arcade_sprite_ref second, bool strict) {
+    if (first.generation || second.generation) return same_sprite(first, second);
+    return !strict || (first.slot == ARCADE_NULL_SPRITE.slot) == (second.slot == ARCADE_NULL_SPRITE.slot);
 }
 
 static bool live_sprite_ref(struct arcade_sprite_ref ref) {
@@ -2417,10 +2418,29 @@ bool game_is_hitting_tile(unsigned slot, enum arcade_edge edge) {
     return (sprites[slot].obstacles & (1u << edge)) != 0;
 }
 
-int32_t game_number_round(double value, enum arcade_rounding rounding, const char *source, int line) {
+static double round_to_nearest(double value) {
     const double lower = floor(value);
+    const double rounded = value - lower >= 0.5 ? lower + 1 : lower;
+    return rounded == 0 ? copysign(0, value) : rounded;
+}
+
+double game_round_with_precision(double value, double precision) {
+    int64_t digits = game_to_int32(precision);
+    if (digits <= 0) return round_to_nearest(value);
+    if (value == 0) return 0;
+    double rounded;
+    // The Arcade helper increases the precision if the result rounded to zero.
+    do {
+        const double factor = pow(10, (double)digits);
+        rounded = round_to_nearest(value * factor) / factor;
+        digits++;
+    } while (rounded == 0 && digits < 21);
+    return rounded;
+}
+
+int32_t game_number_round(double value, enum arcade_rounding rounding, const char *source, int line) {
     const double rounded = rounding == ARCADE_TRUNC ? trunc(value) : rounding == ARCADE_CEIL ? ceil(value) :
-        rounding == ARCADE_ROUND && value - lower >= 0.5 ? lower + 1 : lower;
+        rounding == ARCADE_ROUND ? round_to_nearest(value) : floor(value);
     if (!isfinite(rounded) || rounded < INT32_MIN || rounded > INT32_MAX) {
         fprintf(stderr, "%s:%d: Rounded Arcade number is outside the signed 32-bit range.\n", source, line);
         exit(EXIT_FAILURE);
@@ -2713,7 +2733,19 @@ struct arcade_sprite_ref game_mp_player_sprite(unsigned player) {
     return multiplayer_bindings[current_dialog_depth()][player - 1].sprite;
 }
 
+unsigned game_mp_player_for_sprite(struct arcade_sprite_ref sprite, const char *source, int line) {
+    if (!sprite.generation) {
+        SDL_SetError("%s:%d: Select a multiplayer player from a Sprite object.", source, line);
+        fail("Select Arcade player");
+    }
+    for (unsigned player = 1; player <= ARCADE_PLAYERS; ++player) {
+        if (same_sprite(game_mp_player_sprite(player), sprite)) return player;
+    }
+    return 0;
+}
+
 void game_mp_bind_sprite(unsigned player, struct arcade_sprite_ref sprite) {
+    if (!player) return;
     struct multiplayer_binding *binding = &multiplayer_bindings[current_dialog_depth()][player - 1];
     if (binding->controls && live_sprite_ref(binding->sprite)) {
         game_stop_player_control(player, binding->sprite.slot);
@@ -6245,7 +6277,7 @@ struct arcade_fiber {
     unsigned step;
     struct arcade_button_queue queue;
     bool repeat, after_frame, controller, continue_under_dialog, timer, timed_pause;
-    bool color_wait, parallel;
+    bool color_wait, parallel, timeout_callback;
 };
 static struct arcade_fiber fibers[MAX_FIBERS], frame_script, startup_script;
 static void mark_callback_images(void);
@@ -6698,8 +6730,11 @@ void game_schedule_timeout(void (*run)(struct arcade_fiber *), size_t local_size
     }
     struct arcade_fiber *fiber = new_timer(run, local_size);
     if (capture_size) fiber->callback_locals = game_promote_callback_locals(captures, capture_size, roots);
-    // A zero timeout runs asynchronously, but may still update the next draw.
-    schedule_fiber(fiber, clock_millis + (uint32_t)ceil(delay), false);
+    // An input callback runs when its input arrives, even if the native
+    // renderer receives the event at the next draw.
+    const uint64_t start = input_arrival_millis != UINT64_MAX ? input_arrival_millis : clock_millis;
+    fiber->timeout_callback = true;
+    schedule_fiber(fiber, start + (uint32_t)ceil(delay), false);
 }
 
 void game_schedule_captured_background(void (*run)(struct arcade_fiber *), size_t size,
@@ -6829,6 +6864,11 @@ bool game_fiber_wait_for_dialog(struct arcade_fiber *fiber, unsigned step) {
     if (!dialog.active) return false;
     fiber->step = step;
     dialog.fiber = fiber;
+    // The condition worker starts at the input edge, even when dispatch
+    // opens the dialog on the following render slot. Preserve inherited polls.
+    if (fiber->controller && input_arrival_millis != UINT64_MAX && dialog.poll_origin == clock_millis) {
+        dialog.poll_origin = input_arrival_millis;
+    }
     suspend_tile_handler(fiber, true);
     dialog.tile_chain = fiber->tile_chain;
     return true;
@@ -6963,13 +7003,14 @@ void game_wait_until(bool (*condition)(const struct arcade_fiber *), int32_t tim
     schedule_fiber(fiber, clock_millis, true);
 }
 
-static void tick_fibers(uint64_t millis, bool after_frame) {
+static void tick_fibers(uint64_t millis, bool after_frame, bool timeout_poll) {
     const uint64_t ready_through = fiber_order;
     while (!hud.game_over) {
         struct arcade_fiber *next = NULL;
         struct arcade_fiber *fixed_fibers[] = {&startup_script, &frame_script};
         for (unsigned index = 0; index < MAX_FIBERS + sizeof fixed_fibers / sizeof *fixed_fibers; index++) {
             struct arcade_fiber *fiber = index < MAX_FIBERS ? &fibers[index] : fixed_fibers[index - MAX_FIBERS];
+            if (timeout_poll && !fiber->timeout_callback) continue;
             // One-shot parallel workers share the active scene after a timed pause.
             // Frame, startup, and repeating callbacks keep their existing gates.
             const bool parallel_resume = fiber->parallel && fiber->timed_pause && !after_frame;
@@ -6992,7 +7033,12 @@ static void tick_fibers(uint64_t millis, bool after_frame) {
             continue;
         }
         next->condition = NULL;
-        next->color_wait = false;
+        if (next->color_wait) {
+            // Publish any fade worker step due before the waiter writes its next palette.
+            step_color_fade(next->due);
+            next->color_wait = false;
+        }
+        next->timeout_callback = false;
         if (next->tile_chain) resume_tile_handler(next);
         else if (next == &frame_script) run_resumed_fiber(next);
         else {
@@ -7043,7 +7089,7 @@ static void finish_frame(SDL_Renderer *renderer, uint64_t millis, uint64_t delta
     if (!hud.game_over) dispatch_overlaps();
     if (!hud.game_over && !dialog_busy()) dispatch_button_repeats(delta);
     if (!hud.game_over && !dialog_busy()) dispatch_browser_key_repeats(delta);
-    if (fiber_order) tick_fibers(millis, true);
+    if (fiber_order) tick_fibers(millis, true, false);
     // A finish requested after the draw clones the displayed frame, including
     // this frame's shading. A finish during the draw may already have captured
     // the screen at an earlier HUD phase.
@@ -7124,23 +7170,25 @@ static void resume_dialog_waiters(uint64_t millis) {
     }
 }
 
-static uint64_t next_startup_dialog_poll(void) {
+static uint64_t next_uncovered_dialog_poll(void) {
     if (hud.game_over || dialog.active || tile_chain->suspended || frame_callbacks_pending ||
             root_frame_in_progress() || dialog_waiter_count != 1) return 0;
     const struct arcade_dialog_waiter *waiter = &dialog_waiters[0];
     // Startup code can suspend either in a generated fiber or in a direct continuation.
     const bool startup = waiter->fiber ? waiter->fiber == &startup_script : waiter->resume != NULL;
-    if (waiter->tile_chain || !startup) return 0;
+    const bool controller = waiter->fiber && waiter->fiber->controller;
+    if (waiter->tile_chain || (!startup && !controller)) return 0;
     return waiter->due;
 }
 
-static bool resume_startup_dialog_between_frames(SDL_Renderer *renderer) {
-    const uint64_t due = next_startup_dialog_poll(), sample_at = clock_millis;
+static bool resume_dialog_between_frames(SDL_Renderer *renderer) {
+    const uint64_t due = next_uncovered_dialog_poll(), sample_at = clock_millis;
     if (!due || due > sample_at) return false;
 
     // The condition worker can run between scene frames. Its continuation
-    // may create a new dialog with a first draw at the poll time. The root
-    // scene has already rendered and must only move on its next frame.
+    // may create a new dialog or update the uncovered scene from a controller
+    // callback. Repaint without advancing the root scene simulation.
+    const bool controller = dialog_waiters[0].fiber && dialog_waiters[0].fiber->controller;
     clock_millis = due;
     resume_dialog_waiter(0);
     if (dialog.active) {
@@ -7149,9 +7197,11 @@ static bool resume_startup_dialog_between_frames(SDL_Renderer *renderer) {
         draw_dialog_frame(renderer, dialog.page, delta);
     } else if (show_finish) {
         draw_ending(renderer);
+    } else if (controller) {
+        draw(renderer, 0);
     }
     clock_millis = sample_at;
-    return dialog.active || show_finish;
+    return dialog.active || show_finish || controller;
 }
 
 static void update(SDL_Renderer *renderer, uint64_t millis) {
@@ -7170,7 +7220,7 @@ static void update(SDL_Renderer *renderer, uint64_t millis) {
     // Timed resumes can affect the next draw. During a frame's music wait,
     // independent scripts still run while the frame retains its state.
     if (fiber_order && (dialog.active || tile_chain->suspended || (!root_frame_in_progress() &&
-            (!frame_callbacks_pending || (frame_script.run && !dialog_busy()))))) tick_fibers(millis, false);
+            (!frame_callbacks_pending || (frame_script.run && !dialog_busy()))))) tick_fibers(millis, false, false);
     if (dialog.active) {
         // The text bitmap is updated before the controller changes the selected page.
         const unsigned page = dialog.page, parent_count = dialog_parent_count;
@@ -7180,7 +7230,7 @@ static void update(SDL_Renderer *renderer, uint64_t millis) {
         if (dialog.active) {
             if (parent_count != dialog_parent_count) delta = advance_dialog_frame();
             draw_dialog_frame(renderer, parent_count == dialog_parent_count ? page : dialog.page, delta);
-            if (fiber_order) tick_fibers(millis, true);
+            if (fiber_order) tick_fibers(millis, true, false);
             return;
         }
         // The restored scene renders immediately with zero scene-time delta.
@@ -7199,7 +7249,7 @@ static void update(SDL_Renderer *renderer, uint64_t millis) {
     }
     if (frame_callbacks_pending) {
         if (frame_script.run) {
-            if (fiber_order) tick_fibers(millis, true);
+            if (fiber_order) tick_fibers(millis, true, false);
             return;
         }
         frame_callbacks_pending = false;
@@ -7276,7 +7326,7 @@ static void update(SDL_Renderer *renderer, uint64_t millis) {
         if (dialog.active) {
             const uint64_t modal_delta = advance_dialog_frame();
             draw_dialog_frame(renderer, dialog.page, modal_delta);
-        } else if (fiber_order) tick_fibers(millis, true);
+        } else if (fiber_order) tick_fibers(millis, true, false);
         return;
     }
     finish_frame(renderer, millis, delta);
@@ -8068,7 +8118,9 @@ static bool probe_step(SDL_Renderer *renderer, uint64_t millis, bool poll_only) 
     clock_millis = millis;
     bool redrawn = true;
     if (poll_only) {
-        redrawn = resume_startup_dialog_between_frames(renderer);
+        // A timeout can change live sprite state before the next scene draw.
+        if (fiber_order) tick_fibers(millis, false, true);
+        redrawn = resume_dialog_between_frames(renderer);
     } else {
         if (!dispatch(0)) fail("Probe window closed");
         update(renderer, millis);
@@ -8214,12 +8266,12 @@ static bool play_frame(SDL_Renderer *renderer, uint64_t start) {
     collect_callback_contexts();
     collect_lists();
     collect_images();
-    const uint64_t poll = next_startup_dialog_poll();
+    const uint64_t poll = next_uncovered_dialog_poll();
     if (poll && start + poll < frame_start + FRAME_PERIOD_MS) {
         const uint64_t now = SDL_GetTicks64();
         if (start + poll > now) SDL_Delay((Uint32)(start + poll - now));
         clock_millis = SDL_GetTicks64() - start;
-        if (resume_startup_dialog_between_frames(renderer)) {
+        if (resume_dialog_between_frames(renderer)) {
             if (!hud.game_over) remember_frame(renderer);
             present_arcade_frame(renderer);
         }
