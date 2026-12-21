@@ -8154,10 +8154,15 @@ static bool queue_probe_window_input(SDL_Window *window, const char *command, si
     return true;
 }
 
-static void queue_probe_key(SDL_Keycode key, bool down) {
+static void queue_probe_key_with_modifiers(SDL_Keycode key, bool down, Uint16 modifiers) {
     SDL_Event edge = {.type = down ? SDL_KEYDOWN : SDL_KEYUP};
     edge.key.keysym.sym = key;
+    edge.key.keysym.mod = modifiers;
     if (SDL_PushEvent(&edge) != 1) fail("Queue probe key edge");
+}
+
+static void queue_probe_key(SDL_Keycode key, bool down) {
+    queue_probe_key_with_modifiers(key, down, KMOD_NONE);
 }
 
 static void disconnect_probe_gamepad(unsigned index) {
@@ -8491,13 +8496,17 @@ int main(int argc, char **argv) {
                     const char *key_name = command + 4;
                     const size_t key_length = width - 4;
                     SDL_Keycode key = SDLK_UNKNOWN;
-                    if (key_length == 1 && strchr("abcdefghijklmnopqrstuvwxyz0123456789.-", key_name[0])) key = (SDL_Keycode)key_name[0];
+                    Uint16 modifiers = KMOD_NONE;
+                    if (key_length == 1 && key_name[0] >= 'A' && key_name[0] <= 'Z') {
+                        key = (SDL_Keycode)(key_name[0] + ('a' - 'A'));
+                        modifiers = KMOD_SHIFT;
+                    } else if (key_length == 1 && strchr("abcdefghijklmnopqrstuvwxyz0123456789.-", key_name[0])) key = (SDL_Keycode)key_name[0];
                     else if (key_length == 5 && strncmp(key_name, "enter", 5) == 0) key = SDLK_RETURN;
                     else if (key_length == 9 && strncmp(key_name, "backspace", 9) == 0) key = SDLK_BACKSPACE;
                     else if (key_length == 6 && strncmp(key_name, "escape", 6) == 0) key = SDLK_ESCAPE;
                     if (key == SDLK_UNKNOWN) fail("Read Arcade prompt test key");
-                    queue_probe_key(key, true);
-                    queue_probe_key(key, false);
+                    queue_probe_key_with_modifiers(key, true, modifiers);
+                    queue_probe_key_with_modifiers(key, false, modifiers);
                 } else if (pad && width == 10 && strncmp(command, "disconnect", width) == 0) {
                     disconnect_probe_gamepad(player);
                 } else if (pad && width == 7 && strncmp(command, "connect", width) == 0) {
