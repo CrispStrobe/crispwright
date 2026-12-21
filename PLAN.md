@@ -170,6 +170,10 @@ Rules for this file (read before editing):
   Completion requires all five languages in Circuit and Code for both boards.
   The choices must load the matching assets, and the installed release must
   start the firmware and show its serial result.
+- Publish the same five libraries on STM32F030 and STM32G030. The
+  [STM32 qualification report](https://github.com/CrispStrobe/CrispLib/blob/main/reports/stm32-extended-i2c-qualification.md)
+  records the 50 wired replays. Completion requires an installed build to open
+  the correct firmware and bench for each chip and language and show its serial result.
 
 - Publish the micro:bit V2 Circuit gallery on the qualified LabWired pin; open all five mixed-bus cards on a combined release deployment.
   *Done when:* each card shows `BUS OK` and drives MAX7219 and SSD1306 on the served revision.

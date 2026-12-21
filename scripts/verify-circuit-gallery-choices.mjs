@@ -158,7 +158,9 @@ try {
         ['crisplib-stm32-tcs34725-pascal', 'stm32f030', 'pascal.bin', 'stm32f0', 'color'],
         ['crisplib-avr-l293d-logo', 'arduino-nano', 'logo.hex', 'avr8js', 'avr'],
         ['crisplib-avr-mcp23017-ack-basic', 'arduino-uno', 'ack-basic.hex', 'avr8js', 'mcp23017'],
-        ['crisplib-avr-sht3x-ack-pascal', 'arduino-nano', 'ack-pascal.hex', 'avr8js', 'sht3x']
+        ['crisplib-avr-sht3x-ack-pascal', 'arduino-nano', 'ack-pascal.hex', 'avr8js', 'sht3x'],
+        ['crisplib-stm32-ds1307-ack-basic', 'stm32f030', 'ack-basic.bin', 'stm32f0', 'ds1307'],
+        ['crisplib-stm32g030-mcp23017-logo', 'stm32g030', 'logo.bin', 'stm32g0', 'mcp23017']
     ]) {
         await openNativeCrispLibExample(page, id, device);
         await page.waitForFunction(({image, kind, device, expectedPart}) => {
