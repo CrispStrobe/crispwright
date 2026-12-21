@@ -3162,6 +3162,34 @@ Rebased onto e6733b8e108f828f7f768c22b549530f4187ab64. The merged tree matched t
   - `minango/action-game`
   - `spaceballtwo/agame`
 
+### Native string defaults, numeric expressions and tile coordinates
+
+- Native exponentiation evaluates dynamic operands in order. `Math.idiv`
+  converts each operand to int32 before division. Numeric values retain
+  their fractional part when concatenated into text.
+- Class calls preserve the distinction between omitted, null, undefined
+  and empty strings, including comparisons and text interpolation in
+  dialogs. Default expressions are validated at a call that omits an
+  argument. A call that supplies the class-reference array can compile
+  with its SDK-valid declaration intact. The original Inventory snapshot
+  advances to text length in right-aligned printing.
+- Tile lookups support `tiles.locationOfSprite` and
+  `tiles.screenCoordinateToTile`. The PXT comparison covers the standard
+  and small tile sizes and signed fractional input. The original Things to
+  Do When You’re Bored snapshot advances to tile-image lookup.
+- The independent status-bar oracle confirms that two concurrent zero
+  callbacks each resume before their threshold and caller. The native
+  diagnostic remains intentional until the write can suspend correctly.
+
+291 integrated tests passed. 49 exact RGB and sprite-pose
+samples matched across five pinned MakeCode replays. The corpus audit
+rechecked 1,199 original archives with zero hash mismatches.
+Native smoke passes went from 508 to 508, with
+0 prior passes lost and
+0 prior frame-hash sets changed.
+
+Production commit tested at `0cc1ea171ca96ea48f2975ab4e31f307936d6c1f`.
+
 ### Next Linux Arcade capabilities
 
 - **Hero Run after the first level transition.** Preserve the exact
@@ -3191,14 +3219,24 @@ Rebased onto e6733b8e108f828f7f768c22b549530f4187ab64. The merged tree matched t
   Compare shots and sprite poses through expiry in pinned MakeCode. Verify
   the observed lifespan and attachment behavior before extending stale
   sprite member reads.
-- **Inventory string defaults and item labels.** Preserve class field
-  results, constructor and returned-array aliasing, and per-instance
-  accessors. Begin with the original string parameter default at
-  inventory.ts:69:71. Compare omission and explicit empty or undefined
-  arguments, argument order, and two independent item labels against
-  pinned MakeCode. Continue into original font rendering and item
-  selection. Re-audit Inventory and Cursor Menu, whose boxed String
-  fields, callable state and code before super remain open.
+- **Inventory item labels.** Start with the first failure in the
+  unchanged Inventory archive at inventory.ts:400:42, where right-aligned
+  printing uses `text.length * 6`. Match pinned PXT's UTF-16 length for
+  empty, nonempty, and missing values before implementing
+  `Image.print` against the pinned 5x5 and 5x8 fonts, with clipping and
+  independent image receivers. Check the original right-aligned rows and
+  the font selected by its conditional argument with exact pixels. Preserve nullable/defaulted string
+  comparison and interpolation, independent class instances, and the
+  explicit class-reference array constructor call. Re-audit Inventory
+  unchanged and drive the item selection path. Cursor Menu still needs
+  boxed String fields, callable state and code before super.
+- **Missing strings in SDK comparisons and direct display arguments.**
+  Preserve string-coercion behavior inside concatenation and templates.
+  Compare direct missing receivers and arguments for `String.compare`,
+  ordered string comparisons, and direct title and subtitle arguments
+  against pinned PXT. Assert the observed result or failure before
+  widening admission, and retain the existing null/undefined distinction
+  under strict equality.
 - **Sprite absence in SDK API calls.** Preserve strict and loose equality,
   the original clear and recreate sequence, and comparisons before and
   after destroying and replacing a sprite. Compare aliasing through
@@ -3210,16 +3248,30 @@ Rebased onto e6733b8e108f828f7f768c22b549530f4187ab64. The merged tree matched t
   Player handles for controller input, state updates and Sprite writes.
   Include modal-local captures and a post-pop callback. Verify SDK owner,
   lifetime and frame output before admitting each operation.
-- **Status callback suspension.** Preserve the status attachment destroy
-  replay, including empty attachments. Replay the original hyper spaceship
-  Health-zero handler through destruction, its one-second wait and game
-  over. Compare overlapping callbacks and scene restoration with pinned
-  PXT, then re-audit the unchanged project.
-- **Numeric exponentiation in the performance task.** Preserve the
-  typed list-length result and squared-distance controls. Start with
-  WrenMCarter/create-performance-task main.ts:3, which evaluates
-  10 ** decimalPlaces. Verify exponent coercion, operand order, numeric
-  bounds and the resulting rounded labels in pinned MakeCode.
+- **Status callback suspension.** Use the pinned status-bar v0.4.2
+  differential oracle. Two independent status writes 40 ms apart each
+  enter a zero callback that adds one, pauses 100 ms and then adds ten
+  before the threshold callback doubles the result. The writer adds 40
+  after the assignment. Match the MakeCode sprite positions 11/11 at
+  100 ms, 82/11 at 140 ms, and 82/82 at 180 ms. Preserve callback ordering,
+  per-write pre/post values, receiver and callback cursor, and cover scene
+  restoration. Replay the original hyper spaceship Health-zero handler
+  through destruction, its one-second wait and game over, then re-audit the
+  original archive. Preserve the status attachment destroy replay.
+- **String indexing in the performance task.** Start with
+  WrenMCarter/create-performance-task main.ts:13, which reads digits from
+  a formatted value with `charAt`. Compare UTF-16 indices, dynamic index
+  conversion, empty and out-of-range results, and receiver/index evaluation
+  order against pinned PXT. Preserve the numeric formatting, dynamic
+  exponent and fractional integer-division replay, then re-audit the
+  original project and compare the resulting labels.
+- **Runtime tile-image lookup.** Start with `tiles.tileImageAtLocation`
+  in the unchanged Things to Do When You’re Bored archive. Compare current
+  versus retained tilemap locations, blank and out-of-bounds tiles, and
+  image identity after a map or tile replacement in pinned PXT. Preserve
+  the default, small-scale and signed fractional coordinate helper replay.
+  Keep Delivery's `tiles.locationOfPoint` outside the pinned API until an
+  executable dependency or source migration establishes its behavior.
 - **Arcade Hades beyond the smoke timetable.** Preserve the original
   archive smoke run and the 32-frame authored wall replay. Drive the
   original game through a horizontal bounce, a vertical bounce and a
