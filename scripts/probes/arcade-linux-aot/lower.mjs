@@ -23,6 +23,11 @@ const maxTileOverlapHandlers = Number(hostHeader.match(/^#define ARCADE_MAX_TILE
 const maxWorldMaps = Number(hostHeader.match(/^#define ARCADE_MAX_WORLD_MAPS (\d+)$/m)[1]);
 const fixedSpriteCapacity = Number(hostHeader.match(/\bARCADE_NAMED_SPRITES = (\d+)/)[1]);
 
+// The pinned sevenseg SDK module only constructs segment tables at import time.
+const SEVENSEG_SDK_IDENTIFIERS = new Set([
+    'sevenseg', 'SevenSegDigit', 'DigitCounter', 'DigitRadix', 'SegmentCharacter', 'SegmentScale', 'SegmentStyle'
+]);
+
 // Exported controller members in the pinned MakeCode Arcade target bundle.
 const SDK_CONTROLLER_MEMBERS = new Set([
     'A', 'B', 'Button', 'ButtonEventHandlerState', 'ButtonHandler', 'ControlledSprite',
@@ -264,6 +269,17 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
     if (file.parseDiagnostics.length) {
         throw new Error(file.parseDiagnostics.map(diagnostic =>
             `${at(diagnostic.start)} ${ts.flattenDiagnosticMessageText(diagnostic.messageText, ' ')}`).join('\n'));
+    }
+    const projectConfig = projectFiles?.['pxt.json'] ? JSON.parse(projectFiles['pxt.json']) : null;
+    const projectDependencies = projectConfig?.dependencies ?? null;
+    if (projectDependencies?.sevenseg === '*') {
+        const checkSevenseg = node => {
+            if (ts.isIdentifier(node) && SEVENSEG_SDK_IDENTIFIERS.has(node.text)) {
+                refuse(node, 'The Linux Arcade probe allows the pinned sevenseg import only when its API is unused.');
+            }
+            ts.forEachChild(node, checkSevenseg);
+        };
+        checkSevenseg(file);
     }
     normalizedClasses = lowerScalarClasses(ts, file, refuse);
     if (normalizedClasses) {
@@ -546,8 +562,6 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
         }
         return id;
     }
-    const projectConfig = projectFiles?.['pxt.json'] ? JSON.parse(projectFiles['pxt.json']) : null;
-    const projectDependencies = projectConfig?.dependencies ?? null;
     const smoothStatusByDefault = usesLegacyArcadeStatusBar(projectDependencies?.['pxt-status-bar']);
     const projectPalette = projectConfig?.palette;
     if (projectPalette !== undefined &&
