@@ -486,9 +486,14 @@ export function lowerScalarClasses (ts, input, refuse) {
         return signature && registry.get(checker.getReturnTypeOfSignature(signature)?.getSymbol());
     };
     function inferredFieldResult (node, type) {
-        const signature = checker.getSignatureFromDeclaration(node);
-        const flags = type === 'string' ? ts.TypeFlags.StringLike : ts.TypeFlags.NumberLike;
-        if (!signature || !(checker.getReturnTypeOfSignature(signature).flags & flags)) return false;
+        // Arcade SDK types are unresolved by this source-only checker. An
+        // explicitly declared Image field supplies the result type, and the
+        // lowerer subsequently validates each return against that type.
+        if (type !== 'Image') {
+            const signature = checker.getSignatureFromDeclaration(node);
+            const flags = type === 'string' ? ts.TypeFlags.StringLike : ts.TypeFlags.NumberLike;
+            if (!signature || !(checker.getReturnTypeOfSignature(signature).flags & flags)) return false;
+        }
         function returnsField (child) {
             if (ts.isFunctionLike(child)) return false;
             if (ts.isReturnStatement(child) && child.expression) {
@@ -502,7 +507,7 @@ export function lowerScalarClasses (ts, input, refuse) {
             }
             return ts.forEachChild(child, returnsField);
         }
-        // The original scalar type is lost when the field becomes a backing-list read.
+        // The original field type is lost when the field becomes a backing-list read.
         return returnsField(node.body);
     }
     // Standalone builds have no extension entry points. An unreferenced
@@ -844,7 +849,8 @@ export function lowerScalarClasses (ts, input, refuse) {
             parts.push(emit(pub + 'function ' + name('method_' + key) + '(' + slot + ': number' +
                 (method.parameters.length ? ', ' : '')), parameters(method.parameters), emit(')' +
                 (method.type ? ': ' + fieldStorageType(method.type) :
-                    returnClass(method) ? ': number' : inferredFieldResult(method, 'string') ? ': string' : '') +
+                    returnClass(method) ? ': number' : inferredFieldResult(method, 'string') ? ': string' :
+                        inferredFieldResult(method, 'Image') ? ': Image' : '') +
                 ' {'), block(method.body), emit('}\n'));
         }
         for (const [key, method] of cls.staticMethods) {
