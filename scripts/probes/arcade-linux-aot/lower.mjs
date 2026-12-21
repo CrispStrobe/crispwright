@@ -1207,10 +1207,13 @@ game_continue_after_tile_move(${resume});`));
     };
     let storedPlayerCount = 0;
     let sceneChanges;
-    function selectedPlayer (node, scope, allowStored = true) {
+    function selectedPlayer (node, scope, allowStored = true, allowRootRead = false) {
         const binding = ts.isIdentifier(node) && scope.get(node.text);
         if (binding?.type === 'player') {
             if (binding.symbol && !allowStored) refuse(node, 'Use a fixed Arcade player for this operation.');
+            if (binding.rootScene && !allowRootRead) {
+                refuse(node, 'Read only the Sprite or property of a stored root-scene Arcade player in a project with dialogs.');
+            }
             return binding.symbol ?? binding.player;
         }
         if (isPlayerSelector(node)) {
@@ -1242,17 +1245,21 @@ game_continue_after_tile_move(${resume});`));
             scope.set(binding.name, binding);
             return '';
         }
-        // A PXT Player belongs to the scene that supplied it. The stored
-        // number is sufficient only for projects that stay in one scene.
+        // Modal players are discarded on pop. Root players remain owned
+        // by the root scene even while another dialog covers it.
         sceneChanges ??= containsOperation(file, node => isDialog(node) || isEntryPrompt(node));
-        if (sceneChanges) refuse(declaration, 'Store an Arcade Sprite-selected player in a project without modal scene changes.');
-        binding.symbol = 'arcade_stored_player_' + storedPlayerCount++;
         const global = scope === globals;
+        if (sceneChanges && !global) {
+            refuse(declaration, 'Store a Sprite-selected Arcade player at startup when the project opens dialogs.');
+        }
+        binding.rootScene = sceneChanges;
+        binding.symbol = 'arcade_stored_player_' + storedPlayerCount++;
         const captured = !global && intervalBinding(binding);
         if (fiber && !captured) persistFiberValue(fiber, binding);
         scope.set(binding.name, binding);
         const variable = global || fiber || captured ? binding.symbol : `const unsigned ${binding.symbol}`;
-        return located(statement, `${variable} = ${initializer}; (void)${binding.symbol};`);
+        const guard = binding.rootScene ? 'game_require_root_player_scene(__FILE__, __LINE__); ' : '';
+        return located(statement, `${guard}${variable} = ${initializer}; (void)${binding.symbol};`);
     }
 
     function multiplayerLookup (node, scope) {
@@ -1283,7 +1290,7 @@ game_continue_after_tile_move(${resume});`));
             refuse(property, 'Use the multiplayer player Index or Number property.');
         }
         const lookup = allowLookup ? multiplayerLookup(player, scope) : null;
-        const id = lookup ?? selectedPlayer(player, scope);
+        const id = lookup ?? selectedPlayer(player, scope, true, true);
         if (typeof id === 'number') return isIndex ? id - 1 : id;
         if (!allowLookup) refuse(player, 'Use a fixed Arcade player property in a SpriteKind expression.');
         return `game_mp_player_property(${id}, ${isIndex})`;
@@ -1304,6 +1311,8 @@ game_continue_after_tile_move(${resume});`));
 
     function playerSprite (form, scope) {
         const [player] = call(form, 1);
+        const stored = ts.isIdentifier(player) && scope.get(player.text);
+        if (stored?.rootScene) return `game_mp_root_player_sprite(${stored.symbol})`;
         return `game_mp_player_sprite(${readPlayer(player, scope)})`;
     }
 
@@ -6349,6 +6358,10 @@ arcade_resume_${step}:;`);
                     return !ts.isExpressionStatement(parent) && !initializer && !assignment;
                 }
                 if (api === 'sprites.destroyAllSpritesOfKind' || api === 'sprites.destroy') return node.arguments.length !== 1;
+                if (api === 'mp.getPlayerSprite' || api === 'mp.getPlayerProperty') {
+                    const [player] = node.arguments;
+                    return !player || !ts.isIdentifier(player) || !globals.get(player.text)?.rootScene;
+                }
                 if (ts.isPropertyAccessExpression(node.expression)) {
                     const member = node.expression.name.text;
                     if (member === 'setPosition' || member === 'setKind') return false;

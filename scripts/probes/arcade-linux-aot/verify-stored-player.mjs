@@ -45,7 +45,7 @@ const files = {'main.ts': source, 'pxt.json': JSON.stringify({name, files: ['mai
 assert.throws(() => lowerArcadeProbe(source.replace('const saved:', 'let saved:'), 'mutable.ts', files),
     /Declare one constant local Arcade player/);
 assert.throws(() => lowerArcadeProbe(source + '\ngame.splash("New scene")', 'modal.ts', files),
-    /without modal scene changes/);
+    /at startup when the project opens dialogs/);
 assert.throws(() => lowerArcadeProbe(source + '\nsprites.onCreated(mp.getPlayerProperty(saved, mp.PlayerProperty.Index), value => {})',
     'kind.ts', files), /fixed Arcade player property/);
 const {output, replay} = await createGameplayReplay(import.meta.url);
