@@ -185,9 +185,13 @@ test('vendored devices.js & sb3-creator resolve I2C OLED (I2C 0x3C) and SPI radi
     assert.equal(allBlocks.find(b => b && b.opcode === 'devices_oledprint').inputs.DISPLAY[1][1], 'screen');
     assert.equal(allBlocks.find(b => b && b.opcode === 'devices_rfchannel').inputs.RADIO[1][1], 'link');
 
-    const cCode = creator.generateC();
-    assert.match(cCode, /#define SCREEN_I2C_ADDR 0x3C\b/);
-    assert.match(cCode, /#define LINK_CS_PIN 10\b/);
+    // sb3-creator a16bee80 (#328): the C back end drives a radio through its full
+    // SPI wiring, so a radio bound only by `SPI CS=` is refused by name rather than
+    // exported as calls to helpers that were never emitted.
+    assert.throws(() => creator.generateC(), /requires a named NRF24L01 PART: link .*CE .*chip select/);
+    const withoutRadio = new SB3Creator();
+    withoutRadio.parse(program.split('\n').filter(line => !/\bradio\b/.test(line)).join('\n'));
+    assert.match(withoutRadio.generateC(), /#define SCREEN_I2C_ADDR 0x3C\b/);
 });
 
 test('vendored devices.js exposes button/sensor/relay explicit nouns, dynamic menus, and pin resolution', () => {

@@ -1,7 +1,7 @@
 {
-  "bw-circuit-ui": "02cc56f5ad1be052daeb483c07b1ef2505ee19d6",
-  "bw-board": "9780596b21f6acd9715086af661ceb57225d8f28",
-  "sb3-creator": "e10f5f4b667c27a99390bf588571cda97642b198",
+  "bw-circuit-ui": "729df05d3c3b232ac4586dd187b64f8ed25c93d6",
+  "bw-board": "262f76e7d7ad23a8b5b17222695e3f53b50c55ea",
+  "sb3-creator": "a16bee80fcfeb96387b79119f62f693c2c659d2e",
   "stc-compiler-flasher": "30f43384a9f226de3c3cb753e119dd93ca2e81ff",
   "devices": "55473f2ef1b401c1b399789397c4be83be8b807b",
   "machine-bus": "48d5f7900c034efb97730cda82dddda4e508a85d",

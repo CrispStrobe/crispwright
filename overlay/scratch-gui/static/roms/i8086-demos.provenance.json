@@ -1,6 +1,6 @@
 {
   "note": "Pre-built 8086 demo ROMs vendored from bw-board. See scripts/sync-i8086-demo-roms.mjs.",
-  "pinAtBuild": "9780596b21f6acd9715086af661ceb57225d8f28",
+  "pinAtBuild": "262f76e7d7ad23a8b5b17222695e3f53b50c55ea",
   "roms": [
     {
       "rom": "i8086-blink-demo.bin",
