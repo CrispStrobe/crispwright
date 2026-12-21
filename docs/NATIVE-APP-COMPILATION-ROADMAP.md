@@ -477,14 +477,15 @@ against pinned MakeCode. Its [desktop input and palette slice](ARCADE-LINUX-AOT-
 adds browser keyboard and mouse delivery, palette-rectangle remapping, and
 managed string fields. The [project package path](ARCADE-LINUX-AOT-PROBE.md#linux-arcade-project-packages-controller-replacement-and-inheritance)
 preserves declared authored TypeScript files in the standalone Linux archive
-and verifies the relocated application. The shared provider still has a
-single-file source contract. The standalone packager also preserves active
-Python and its pinned generated TypeScript. Standalone project packages
-verify regenerated resource companions and preserve the original project
-files. The standalone packager also binds legacy JRES projects to the
-prepared native source and verifies the relocated application. Shared
-project packaging and general value, scheduling, ownership and graphics
-qualification remain open.
+and verifies the relocated application. The shared provider accepts a
+TypeScript project through a digest-bound source snapshot and its declared
+project files. It preserves those original files, verifies regenerated
+resource companions, and binds the relocated payload to the shared build
+receipt. The standalone packager also preserves active Python and its
+pinned generated TypeScript. The standalone packager binds legacy JRES
+projects to the prepared native source and verifies the relocated
+application. Shared active Python project admission and general value,
+scheduling, ownership and graphics qualification remain open.
 
 - [ ] **NA-03a, values and control:** define the derived native representation,
   numeric/string/list conversions, variables, arrays, procedures, closures and
@@ -716,10 +717,10 @@ correctly labeled and cannot satisfy an AOT acceptance check.
 **P1 · Brickwright editor/CLI/build integration · depends on NA-00/01 and one working platform backend.**
 
 **Bounded CLI delivery:** `app build` now offers
-`arcade-linux-x86_64-experimental` for an explicitly authored JavaScript
-document targeting Arcade. Its Linux x86-64 directory contains the actual ELF,
-relocatable archive, immutable source/descriptor, statement map and common
-receipt. The [provider guide](NATIVE-APP-LINUX-PROVIDER.md) defines strict
+`arcade-linux-x86_64-experimental` for explicitly authored Arcade
+JavaScript and active Arcade Python projects. Its Linux x86-64 directory
+contains the ELF, relocatable archive, immutable source and descriptor,
+statement map and common receipt. The [provider guide](NATIVE-APP-LINUX-PROVIDER.md) defines strict
 admission, observed build locks, progress/cancellation and qualification.
 This closes the initial shared-contract-to-native-provider connection only;
 the three parent tasks below remain open for the full requested source and
@@ -729,9 +730,12 @@ The CLI input/descriptor/receipt boundary is implemented as `brickwright app`.
 The Linux provider returns the requested artifact before reporting build
 success. Saved authored Arcade documents now retain their reviewed editor
 preferences through that same CLI path, with actual editor persistence and
-native replay coverage. Archive/resource adapters and editor provider
-controls, progress and cancellation remain
-part of this task; the existing standalone export actions keep their own scope.
+native replay coverage. A digest-bound `pxt.json` and its declared files
+can travel through the shared CLI. The Python route translates the active
+`main.py` with pinned MakeCode, keeps any saved TypeScript companion in the
+original archive, and maps supported C statement anchors back to Python.
+Build and export controls in the editor, their progress and cancellation,
+and additional project archive adapters remain part of this task.
 
 - [ ] Expose target/profile, actual capability, required build provider and
   package result through the existing export UI/CLI. Preserve authored source

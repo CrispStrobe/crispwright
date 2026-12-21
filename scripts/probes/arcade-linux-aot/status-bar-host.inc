@@ -126,7 +126,7 @@ static unsigned char *retire_status(unsigned slot) {
     return pixels;
 }
 
-void game_create_status(unsigned slot, int32_t width, int32_t height, int32_t kind) {
+void game_create_status(unsigned slot, int32_t width, int32_t height, int32_t kind, bool smooth) {
     const int w = status_dimension(width, WIDTH), h = status_dimension(height, HEIGHT);
     // Initial placement uses the same fixed-point rules as other Arcade sprites.
     static const unsigned char transparent[WIDTH * HEIGHT] = {0};
@@ -139,15 +139,17 @@ void game_create_status(unsigned slot, int32_t width, int32_t height, int32_t ki
         .generation = sprites[slot].generation, .last_update = frame_millis, .value = 100, .maximum = 100,
         .display = 100, .kind = kind, .direction = -1, .width = w, .height = h,
         .fill = energy ? 5 : magic ? 8 : 7, .background = energy || magic ? 11 : 2,
-        .drain = energy ? 4 : magic ? 9 : 3, .label_ink = 1, .flags = ARCADE_STATUS_CLAMP
+        .drain = energy ? 4 : magic ? 9 : 3, .label_ink = 1,
+        .flags = ARCADE_STATUS_CLAMP | (smooth ? ARCADE_STATUS_SMOOTH : 0)
     };
     status_bars[slot].border_ink = status_bars[slot].background;
     redraw_status(slot);
 }
 
-struct arcade_sprite_ref game_spawn_status(int32_t width, int32_t height, int32_t kind, const char *source, int line) {
+struct arcade_sprite_ref game_spawn_status(int32_t width, int32_t height, int32_t kind,
+                                           bool smooth, const char *source, int line) {
     const struct arcade_sprite_ref ref = reserve_sprite_slot(source, line);
-    game_create_status(ref.slot, width, height, kind);
+    game_create_status(ref.slot, width, height, kind, smooth);
     return ref;
 }
 
@@ -195,6 +197,10 @@ void game_attach_status(unsigned slot, int target, bool has_padding, int32_t pad
         (struct arcade_sprite_ref){0};
     if (has_padding) { bar->padding = padding; bar->offset = offset; }
     position_status(slot, false);
+}
+
+struct arcade_sprite_ref game_status_anchor(unsigned slot) {
+    return require_status(slot)->anchor;
 }
 
 struct arcade_sprite_ref game_find_status(int32_t kind, unsigned anchor) {
