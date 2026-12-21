@@ -485,21 +485,24 @@ export function lowerScalarClasses (ts, input, refuse) {
         const signature = checker.getSignatureFromDeclaration(node);
         return signature && registry.get(checker.getReturnTypeOfSignature(signature)?.getSymbol());
     };
-    function inferredNumericFieldResult (node) {
+    function inferredFieldResult (node, type) {
         const signature = checker.getSignatureFromDeclaration(node);
-        if (!signature || !(checker.getReturnTypeOfSignature(signature).flags & ts.TypeFlags.NumberLike)) return false;
+        const flags = type === 'string' ? ts.TypeFlags.StringLike : ts.TypeFlags.NumberLike;
+        if (!signature || !(checker.getReturnTypeOfSignature(signature).flags & flags)) return false;
         function returnsField (child) {
             if (ts.isFunctionLike(child)) return false;
             if (ts.isReturnStatement(child) && child.expression) {
                 const value = unparen(child.expression);
                 if (ts.isPropertyAccessExpression(value) && !value.questionDotToken) {
-                    const field = lookup(classValue(value.expression), 'fields', value.name.text);
-                    return fieldType(instanceType(field?.member)) === 'number';
+                    const owner = classValue(value.expression);
+                    const getter = type === 'string' ? lookup(owner, 'getters', value.name.text) : null;
+                    const field = lookup(getter?.owner ?? owner, 'fields', getter?.member.field ?? value.name.text);
+                    return fieldType(instanceType(field?.member)) === type;
                 }
             }
             return ts.forEachChild(child, returnsField);
         }
-        // The original numeric type is lost when the field becomes a backing-list read.
+        // The original scalar type is lost when the field becomes a backing-list read.
         return returnsField(node.body);
     }
     // Standalone builds have no extension entry points. An unreferenced
@@ -840,7 +843,9 @@ export function lowerScalarClasses (ts, input, refuse) {
         for (const [key, method] of methods) {
             parts.push(emit(pub + 'function ' + name('method_' + key) + '(' + slot + ': number' +
                 (method.parameters.length ? ', ' : '')), parameters(method.parameters), emit(')' +
-                (method.type ? ': ' + fieldStorageType(method.type) : returnClass(method) ? ': number' : '') + ' {'), block(method.body), emit('}\n'));
+                (method.type ? ': ' + fieldStorageType(method.type) :
+                    returnClass(method) ? ': number' : inferredFieldResult(method, 'string') ? ': string' : '') +
+                ' {'), block(method.body), emit('}\n'));
         }
         for (const [key, method] of cls.staticMethods) {
             parts.push(emit(pub + 'function ' + name('static_method_' + key) + '('),
@@ -899,7 +904,7 @@ export function lowerScalarClasses (ts, input, refuse) {
         }
         if (omittedExports.has(node)) return [];
         if (ts.isFunctionDeclaration(node) && node.body && !node.type &&
-                (returnClass(node) || inferredNumericFieldResult(node))) {
+                (returnClass(node) || inferredFieldResult(node, 'number'))) {
             const children = [];
             ts.forEachChild(node, child => { if (child !== node.body) children.push(child); });
             return join([renderRange(origin, start(node.body), children), emit(': number '), render(node.body)]);
