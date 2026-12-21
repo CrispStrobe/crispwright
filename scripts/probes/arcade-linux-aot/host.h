@@ -69,6 +69,8 @@ void game_replace_image_color(const struct arcade_image *image, int32_t from, in
 void game_flip_image(const struct arcade_image *image, bool horizontal, const char *source, int line);
 void game_draw_image_rect(const struct arcade_image *image, int32_t x, int32_t y, int32_t width,
     int32_t height, int32_t color, const char *source, int line);
+void game_sprite_util_draw_image(const struct arcade_image *from, const struct arcade_image *to,
+    int32_t x, int32_t y, const char *source, int line);
 void game_draw_image(const struct arcade_image *image, const struct arcade_image *from,
     int32_t x, int32_t y, bool opaque, const char *source, int line);
 bool game_image_blit(const struct arcade_image *image, const struct arcade_image *from,
@@ -210,6 +212,8 @@ unsigned game_resolve_sprite(struct arcade_sprite_ref ref, const char *source, i
 unsigned game_resolve_contact_sprite(struct arcade_sprite_ref ref, const char *source, int line);
 int game_optional_sprite(struct arcade_sprite_ref ref);
 void game_destroy_ref(struct arcade_sprite_ref ref, bool allow_null, const char *source, int line);
+struct arcade_sprite_ref game_spawn_sdk_sprite(int width, int height, const unsigned char *pixels,
+    const char *source, int line);
 struct arcade_sprite_ref game_spawn_sprite(int width, int height, const unsigned char *pixels,
     int32_t kind, const char *source, int line);
 struct arcade_sprite_ref game_spawn_projectile(int width, int height, const unsigned char *pixels,
@@ -305,7 +309,7 @@ struct arcade_sprite_ref game_status_anchor(unsigned slot);
 struct arcade_sprite_ref game_find_status(int32_t kind, unsigned anchor);
 void game_status_colors(unsigned slot, int32_t fill, int32_t background, bool has_drain, int32_t drain);
 void game_status_border(unsigned slot, int32_t width, int32_t ink);
-void game_status_size(unsigned slot, int32_t width, int32_t height);
+void game_status_size(unsigned slot, double width, double height, const char *source, int line);
 void game_status_label(unsigned slot, const char *label, int32_t ink);
 void game_status_direction(unsigned slot, enum arcade_edge direction);
 void game_status_padding(unsigned slot, int32_t offset, int32_t padding);
@@ -511,9 +515,15 @@ void game_track_fiber_workers(struct arcade_fiber *fiber, const size_t *offsets,
 void game_track_fiber_contexts(struct arcade_fiber *fiber, const size_t *offsets, size_t count);
 void game_schedule_timeout(void (*run)(struct arcade_fiber *), size_t local_size, double delay,
     void *captures, size_t capture_size, const struct arcade_callback_roots *roots);
-void game_schedule_timer(void (*run)(struct arcade_fiber *), size_t size, int32_t delay,
-    struct arcade_fiber **pending);
-void game_throttle_timer(void (*run)(struct arcade_fiber *), size_t size, int32_t delay, uint64_t *until);
+void game_schedule_captured_background(void (*run)(struct arcade_fiber *), size_t size,
+    void *captures, size_t capture_size, const struct arcade_callback_roots *roots);
+struct arcade_timer_key;
+struct arcade_timer_key *game_timer_key(struct arcade_text_value text);
+void game_schedule_timer(void (*run)(struct arcade_fiber *), size_t size, int32_t delay);
+void game_schedule_debounce(void (*run)(struct arcade_fiber *), size_t size, int32_t delay,
+    struct arcade_timer_key *key);
+bool game_throttle_ready(const struct arcade_timer_key *key);
+void game_throttle_hold(struct arcade_timer_key *key, int32_t delay);
 void *game_fiber_locals(const struct arcade_fiber *fiber);
 void game_track_fiber_images(struct arcade_fiber *fiber, const size_t *offsets, size_t count);
 void game_track_fiber_sprites(struct arcade_fiber *fiber, const size_t *offsets, size_t count);

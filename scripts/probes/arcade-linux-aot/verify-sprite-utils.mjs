@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile, writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {createGameplayReplay} from './gameplay-replay.mjs';
-import {ARCADE_SPRITE_UTIL_SPEC} from './project.mjs';
+import {ARCADE_SPRITE_UTIL_LEGACY_SPECS, ARCADE_SPRITE_UTIL_SPEC} from './project.mjs';
 import {lowerArcadeProbe} from './lower.mjs';
 
 const {output, replay} = await createGameplayReplay(import.meta.url);
@@ -40,13 +40,43 @@ const source = [
     '})'
 ].join('\n');
 
-const files = {'main.ts': source, 'pxt.json': JSON.stringify({name: 'sprite-utils-v041', files: ['main.ts'],
-    dependencies: {device: '*', 'arcade-sprite-util': ARCADE_SPRITE_UTIL_SPEC}})};
-const result = await replay('sprite-utils-v041', source, 17,
-    {3: '+a', 5: '-a', 10: '+b', 12: '-b'}, null, files);
 assert.throws(() => lowerArcadeProbe(source, 'unconfigured-sprite-utils.ts'),
     /supported integer or Boolean expression|supported|Declare an Arcade/);
-const backgrounds = await Promise.all([0, 3, 10].map(frame =>
-    readFile(join(output, 'sprite-utils-v041', 'frame-' + frame + '.rgb')).then(bytes => bytes.subarray(0, 3).toString('hex'))));
-assert.equal(new Set(backgrounds).size, backgrounds.length, 'Both Sprite Utils checks must change the background');
-await writeFile(join(output, 'receipt.json'), JSON.stringify(result, null, 2) + '\n');
+const blitSource = [
+    'let absent: Image = null',
+    'const previewArt = image.create(14, 10)',
+    'previewArt.fill(3)',
+    'const art = img`', '7.7', '.9.', '7.7`',
+    'const preview = sprites.create(previewArt, SpriteKind.Player)',
+    'scene.setBackgroundColor(8)',
+    'controller.A.onEvent(ControllerButtonEvent.Pressed, () => {',
+    '    spriteutils.drawTransparentImage(absent, previewArt, 0, 0)',
+    '    spriteutils.drawTransparentImage(undefined, previewArt, 0, 0)',
+    '    spriteutils.drawTransparentImage(art, absent, 0, 0)',
+    '    spriteutils.drawTransparentImage(art, previewArt, 2, 1)',
+    '})',
+    'controller.B.onEvent(ControllerButtonEvent.Pressed, () => {',
+    '    spriteutils.drawTransparentImage(art, previewArt, -1, 8)',
+    '})'
+].join('\n');
+
+const project = (name, code, spec) => ({
+    'main.ts': code,
+    'pxt.json': JSON.stringify({name, files: ['main.ts'], dependencies: {device: '*', 'arcade-sprite-util': spec}})
+});
+const receipt = [];
+for (const spec of [ARCADE_SPRITE_UTIL_SPEC, ...ARCADE_SPRITE_UTIL_LEGACY_SPECS]) {
+    const tag = spec.split('#').at(-1).replaceAll('.', '');
+    const name = `sprite-utils-${tag}`;
+    const geometry = await replay(name, source, 17,
+        {3: '+a', 5: '-a', 10: '+b', 12: '-b'}, null, project(name, source, spec));
+    const backgrounds = await Promise.all([0, 3, 10].map(frame =>
+        readFile(join(output, name, 'frame-' + frame + '.rgb')).then(bytes => bytes.subarray(0, 3).toString('hex'))));
+    assert.equal(new Set(backgrounds).size, backgrounds.length, 'Both Sprite Utils checks must change the background');
+    const blitName = name + '-transparent-blit';
+    const blit = await replay(blitName, blitSource, 15,
+        {3: '+a', 5: '-a', 10: '+b', 12: '-b'}, null, project(blitName, blitSource, spec));
+    assert.equal(new Set([0, 3, 10].map(index => blit.frames[index].sha256)).size, 3);
+    receipt.push({spec, geometry, blit});
+}
+await writeFile(join(output, 'receipt.json'), JSON.stringify(receipt, null, 2) + '\n');

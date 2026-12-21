@@ -1462,10 +1462,10 @@ test('Arcade Timers require the pinned dependency and guard keyed callback seman
         dependencies: {device: '*', Timers: 'github:microsoft/arcade-timers#v1.1.0'}})};
     assert.throws(() => lowerArcadeProbe(source, 'main.ts'), /Declare the pinned Arcade Timers/);
     const output = lowerArcadeProbe(source, 'main.ts', project);
-    assert.match(output, /arcade_timer_0_schedule\(120, &arcade_throttle_key_0\)/);
-    assert.match(output, /game_throttle_timer\(arcade_timer_0_step, 0, delay, state\)/);
+    assert.match(output, /game_throttle_ready\(timer_key\)/);
+    assert.match(output, /game_throttle_hold\(timer_key, timer_delay\)/);
     assert.throws(() => lowerArcadeProbe(source.replace('"hits"', '12'), 'main.ts', project),
-        /Use a literal Arcade debounce or throttle key/);
+        /Expected an Arcade text value/);
     assert.throws(() => lowerArcadeProbe(source.replace('scene.setBackgroundColor(6)', 'pause(100)'),
         'main.ts', project), /Use a throttle callback that completes without waiting/);
 });

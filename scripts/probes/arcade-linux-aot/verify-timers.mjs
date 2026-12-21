@@ -2,12 +2,12 @@
 import {writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {createGameplayReplay} from './gameplay-replay.mjs';
-import {ARCADE_TIMERS_SPEC, readArcadeProbeProject} from './project.mjs';
+import {ARCADE_SPRITE_DATA_LEGACY_SPEC, ARCADE_TIMERS_SPEC, readArcadeProbeProject} from './project.mjs';
 
 const {output, replay} = await createGameplayReplay('verify-timers.mjs');
-async function verify (name, source, frames, edges = {}, samples = null) {
+async function verify (name, source, frames, edges = {}, samples = null, dependencies = {}) {
     const original = {
-        'pxt.json': JSON.stringify({name, files: ['main.ts'], dependencies: {device: '*', Timers: ARCADE_TIMERS_SPEC}}),
+        'pxt.json': JSON.stringify({name, files: ['main.ts'], dependencies: {device: '*', Timers: ARCADE_TIMERS_SPEC, ...dependencies}}),
         'main.ts': source
     };
     const files = await readArcadeProbeProject('pxt.json', key => original[key]);
@@ -68,6 +68,44 @@ controller.B.onEvent(ControllerButtonEvent.Pressed, () => {
 })
 `, 27, {3: '+a', 4: '-a', 7: '+a', 8: '-a', 10: '+b', 11: '-b', 17: '+a', 18: '-a'});
 
+const computed = await verify('timer-computed-text-keys-and-sprite-reuse', `
+scene.setBackgroundColor(8)
+let actor = sprites.create(img\`55\`, SpriteKind.Player)
+actor.setPosition(30, 20)
+sprites.setDataString(actor, "index", "shared")
+let calls = 0
+controller.A.onEvent(ControllerButtonEvent.Pressed, () => {
+    let move = 5
+    timer.throttle(sprites.readDataString(actor, "index"), 180, () => {
+        actor.x += move
+        move += 1
+        calls += 1
+    })
+    actor.y += move
+    timer.debounce(sprites.readDataString(actor, "index"), 180, () => {
+        scene.setBackgroundColor(7)
+    })
+})
+controller.B.onEvent(ControllerButtonEvent.Pressed, () => {
+    actor.destroy()
+    actor = sprites.create(img\`55\`, SpriteKind.Player)
+    actor.setPosition(30, 20)
+    sprites.setDataString(actor, "index", "shared")
+    timer.throttle("shared", 180, () => {
+        calls += 2
+        actor.x += 20
+    })
+    timer.throttle("other", 60, () => {
+        calls += 2
+        actor.y += 15
+    })
+    timer.debounce("shared", 180, () => {
+        scene.setBackgroundColor(calls)
+    })
+})
+`, 28, {3: '+a', 4: '-a', 7: '+b', 8: '-b', 10: '+a', 11: '-a', 18: '+a', 19: '-a'},
+null, {'arcade-sprite-data': ARCADE_SPRITE_DATA_LEGACY_SPEC});
+
 const modal = await verify('timers-continue-under-a-dialog', `
 scene.setBackgroundColor(8)
 const actor = sprites.create(img\`55\`, SpriteKind.Player)
@@ -93,4 +131,4 @@ timer.after(180, () => {
 })
 `, 15);
 
-await writeFile(join(output, 'receipt.json'), JSON.stringify({queue, debounce, throttle, modal, backdrop}, null, 2) + '\n');
+await writeFile(join(output, 'receipt.json'), JSON.stringify({queue, debounce, throttle, computed, modal, backdrop}, null, 2) + '\n');
