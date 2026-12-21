@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import test from 'node:test';
-import {ACK_PASCAL_C89_PROVIDER, ackPascalC89Available, ackRouteFor, compileAck} from '../overlay/scratch-gui/src/lib/bw-lang/ack.js';
+import {ACK_PASCAL_C89_PROVIDER, ackPascalC89Available, ackPascalC89Targets, ackRouteFor, compileAck} from '../overlay/scratch-gui/src/lib/bw-lang/ack.js';
 import {runAckExternalEm} from '../overlay/scratch-gui/src/lib/bw-lang/ack-em-console.js';
 import {c89Files} from '../overlay/scratch-gui/src/lib/bw-lang/crisplib-pascal-c89.js';
 import {crispLibPascalCrcSource} from '../overlay/scratch-gui/src/lib/code-example-pascal-crc.js';
@@ -43,7 +43,7 @@ test('supplier bytes, edited caller, custom routines and independent drafts surv
     assert.equal(doc.code, other);
     assert.equal(choose(doc, standalone).code, custom);
     assert.match(pascalRouteRefusal(doc, null), /requires the installed ACK/);
-    assert.match(pascalRouteRefusal(doc, 'z80', 'cpm', true), /requires the Stage ACK EM44/);
+    assert.match(pascalRouteRefusal(doc, 'z80', 'cpm', true), /requires a Stage ACK EM44 or EM22/);
     assert.equal(pascalRouteRefusal(doc, null, 'em44', true), null);
 });
 
@@ -51,7 +51,21 @@ test('the installed compiler physically advertises v1 or refuses C89 without a s
     const capable = await ackPascalC89Available(loadAckCompiler);
     const options = {pascalProvider: mixed, loadCompiler: loadAckCompiler,
         fetcher: () => assert.fail('remote compiler request')};
-    await assert.rejects(compileAck(source, ackRouteFor('pascal', null, 'em22'), options), /requires the installed ACK/);
+    const em22 = ackRouteFor('pascal', null, 'em22');
+    const withoutEm22 = async () => ({getCompilerCapabilities: async () => ({targetDetails: {}})});
+    assert.match(pascalRouteRefusal(choose(crcDocument(source), mixed), null, 'em22', ['em44']),
+        /requires the installed ACK/);
+    await assert.rejects(compileAck(source, em22, {...options, loadCompiler: withoutEm22}),
+        /requires the installed ACK/);
+    if ((await ackPascalC89Targets(loadAckCompiler)).includes('em22')) {
+        const {emLoadImageModel} = await import(new URL('em.mjs', ackWasmBundle));
+        const image = await compileAck(source, em22, options);
+        assert.deepEqual(emLoadImageModel(image), {word: 2, pointer: 2});
+        const result = await runAckExternalEm(image, {loadRunner: () => import(new URL('em.mjs', ackWasmBundle))});
+        assert.equal(result.exitCode, 0);
+        assert.equal(new TextDecoder().decode(result.stdout), '10673\n');
+        assert.equal(result.stderr.length, 0);
+    }
     await assert.rejects(compileAck(source, route, {...options, url: 'https://invalid.example/compile'}), /requires the installed ACK/);
     if (!capable) {
         assert.equal(process.env.BW_REQUIRE_PASCAL_C89, undefined, 'The selected qualification package must advertise C89 v1.');
