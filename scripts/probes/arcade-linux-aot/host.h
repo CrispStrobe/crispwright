@@ -439,6 +439,9 @@ struct arcade_text_value game_sprite_data_read_string(struct arcade_sprite_ref s
     const char *source, int line);
 void game_sprite_data_write_string(struct arcade_sprite_ref sprite, int key, struct arcade_text_value value,
     const char *source, int line);
+int32_t game_text_length(struct arcade_text_value value, const char *source, int line);
+struct arcade_text_value game_text_char_at(struct arcade_text_value value, double index, const char *source, int line);
+int32_t game_text_char_code_at(struct arcade_text_value value, double index, const char *source, int line);
 int32_t game_text_compare(struct arcade_text_value left, struct arcade_text_value right);
 bool game_text_equal(struct arcade_text_value left, struct arcade_text_value right);
 bool game_text_equal_loose(struct arcade_text_value left, struct arcade_text_value right);

@@ -4755,6 +4755,29 @@ void game_dialog_append_text(struct arcade_dialog_buffer *buffer, const char16_t
     buffer->data[buffer->length] = 0;
 }
 
+int32_t game_text_length(struct arcade_text_value value, const char *source, int line) {
+    if (value.kind != ARCADE_TEXT_STRING) {
+        fprintf(stderr, "%s:%d: Expected an Arcade string receiver.\n", source, line);
+        exit(EXIT_FAILURE);
+    }
+    int32_t length = 0;
+    while (value.data[length]) length++;
+    return length;
+}
+
+struct arcade_text_value game_text_char_at(struct arcade_text_value value, double index, const char *source, int line) {
+    const int32_t length = game_text_length(value, source, line);
+    const double position = isnan(index) ? 0 : trunc(index);
+    const char16_t unit = position >= 0 && position < length ? value.data[(int32_t)position] : 0;
+    return (struct arcade_text_value){.data = {unit, 0}};
+}
+
+int32_t game_text_char_code_at(struct arcade_text_value value, double index, const char *source, int line) {
+    const int32_t length = game_text_length(value, source, line);
+    // PXT checks the original number against the length before truncating.
+    return index >= 0 && index < length ? value.data[(int32_t)index] : 0;
+}
+
 int32_t game_text_compare(struct arcade_text_value left, struct arcade_text_value right) {
     size_t index = 0;
     while (left.data[index] && left.data[index] == right.data[index]) index++;

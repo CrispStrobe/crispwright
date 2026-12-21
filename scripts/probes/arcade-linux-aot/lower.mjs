@@ -2574,6 +2574,10 @@ game_continue_after_tile_move(${resume});`));
                 }
             }
             if (form.name.text === 'length' && !form.questionDotToken) {
+                if (isDialogString(form.expression, scope)) {
+                    const value = values.expression(form.expression, scope, 'text');
+                    return {type: 'number', code: `game_text_length(${value.code}, __FILE__, __LINE__)`};
+                }
                 const buffer = bufferOperand(form.expression, scope);
                 if (buffer) return {type: 'number', code: `game_list_length(game_checked_buffer(${buffer.code}, __FILE__, __LINE__))`};
                 const list = listExpression(form.expression, scope);
@@ -2617,6 +2621,17 @@ game_continue_after_tile_move(${resume});`));
             const [value] = call(form, 1);
             return {type: 'text',
                 code: `game_text_from_char_code(${coordinateExpression(value, scope)}, __FILE__, __LINE__)`};
+        }
+        if (ts.isPropertyAccessExpression(member) && ['charAt', 'charCodeAt'].includes(member.name.text) &&
+            isDialogString(member.expression, scope)) {
+            if (member.questionDotToken) refuse(member, 'Index Arcade text directly.');
+            const [index] = call(form, 1);
+            const receiver = values.expression(member.expression, scope, 'text');
+            const args = [receiver, {type: 'real', code: coordinateExpression(index, scope)}];
+            const numeric = member.name.text === 'charCodeAt';
+            const method = numeric ? 'game_text_char_code_at' : 'game_text_char_at';
+            return {type: numeric ? 'number' : 'text', code: sequence([member.expression, index], args,
+                ([text, offset]) => `${method}(${text}, ${offset}, __FILE__, __LINE__)`)};
         }
         if (ts.isPropertyAccessExpression(member) && member.name.text === 'compare' &&
             isDialogString(member.expression, scope)) {
@@ -5426,13 +5441,23 @@ game_continue_after_tile_move(${resume});`));
     function isDialogString (node, scope) {
         if (ts.isParenthesizedExpression(node)) return isDialogString(node.expression, scope);
         return ts.isStringLiteralLike(node) || ts.isTemplateExpression(node) || isCharacterCodeCall(node, scope) ||
-            ts.isIdentifier(node) && scope.get(node.text)?.type === 'text' ||
-            ts.isCallExpression(node) && functions.get(procedureId(node))?.resultType === 'text' ||
+            (ts.isIdentifier(node) && scope.get(node.text)?.type === 'text' || namespaceBinding(node, scope)?.type === 'text') ||
+            ts.isCallExpression(node) && (functions.get(procedureId(node))?.resultType === 'text' ||
+                ts.isPropertyAccessExpression(node.expression) && node.expression.name.text === 'charAt' &&
+                isDialogString(node.expression.expression, scope)) ||
             listItemSource(node, scope)?.list.type === TEXT_LIST || isDialogConcatenation(node, scope);
     }
 
     function textValue (node, scope) {
-        const literal = (part, text) => `(struct arcade_text_value){.data = ${textSpriteLiteral(part, text, true, 128)}}`;
+        function literal (part, text) {
+            let data;
+            if (/[\ud800-\udfff]/.test(text)) {
+                textSpriteLiteral(part, text.replace(/[\ud800-\udfff]/g, ' '), true, 128);
+                const units = text.split('').map(unit => '0x' + unit.charCodeAt(0).toString(16));
+                data = `{${units.join(', ')}}`;
+            } else data = textSpriteLiteral(part, text, true, 128);
+            return `(struct arcade_text_value){.data = ${data}}`;
+        }
         const join = (left, right) => `game_text_join(${left}, ${right}, __FILE__, __LINE__)`;
         function operand (part) {
             const type = coordinateOperand(part, scope) ? 'real' : 'text';
