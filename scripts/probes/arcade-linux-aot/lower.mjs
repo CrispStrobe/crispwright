@@ -1464,7 +1464,7 @@ game_continue_after_tile_move(${resume});`));
             }
             for (const declaration of statement.declarationList.declarations) {
                 const initializer = declaration.initializer;
-                if (!ts.isIdentifier(declaration.name) || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(declaration.name.text) ||
+                if (!ts.isIdentifier(declaration.name) ||
                     (declaration.type && declaration.type.kind !== ts.SyntaxKind.NumberKeyword) ||
                     !initializer || !ts.isCallExpression(initializer) || name(initializer.expression) !== owner + '.create') {
                     refuse(declaration, `Initialize each custom kind with ${owner}.create().`);
