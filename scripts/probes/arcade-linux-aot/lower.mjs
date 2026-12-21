@@ -4790,8 +4790,8 @@ game_continue_after_tile_move(${resume});`));
                 const value = node.initializer;
                 const literal = (type === 'number' && (ts.isNumericLiteral(value) || values.isNegativeNumberLiteral(value))) ||
                     (type === 'boolean' && [ts.SyntaxKind.TrueKeyword, ts.SyntaxKind.FalseKeyword].includes(value.kind)) ||
-                    (type === IMAGE_REFERENCE && value.kind === ts.SyntaxKind.NullKeyword);
-                if (!literal) refuse(value, 'Use a number or boolean literal or a null Image for an Arcade parameter default.');
+                    ((type === 'text' || type === IMAGE_REFERENCE) && value.kind === ts.SyntaxKind.NullKeyword);
+                if (!literal) refuse(value, 'Use a number or boolean literal or a null string or Image for an Arcade parameter default.');
             }
             if (comparesNumberParameterWithNull(node)) return NULLABLE_INTEGER;
             return type === 'number' && motionValues.has(node) ? 'real' : type;
@@ -5430,14 +5430,14 @@ game_continue_after_tile_move(${resume});`));
     }
 
     function textValue (node, scope) {
-        const literal = (part, text) => `(struct arcade_text_value){${textSpriteLiteral(part, text, true, 128)}}`;
+        const literal = (part, text) => `(struct arcade_text_value){.data = ${textSpriteLiteral(part, text, true, 128)}}`;
         const join = (left, right) => `game_text_join(${left}, ${right}, __FILE__, __LINE__)`;
         function operand (part) {
             const type = coordinateOperand(part, scope) ? 'real' : 'text';
             const value = values.expression(part, scope, type);
             if (value.type === 'text') return value;
             if (value.type === 'boolean') return {type: 'text', code:
-                `((${value.code}) ? (struct arcade_text_value){u"true"} : (struct arcade_text_value){u"false"})`};
+                `((${value.code}) ? (struct arcade_text_value){.data = u"true"} : (struct arcade_text_value){.data = u"false"})`};
             if (['number', 'real'].includes(value.type)) return {type: 'text', code:
                 `game_text_number(${value.code}, __FILE__, __LINE__)`};
             refuse(part, 'Use text, numbers or booleans inside an Arcade string.');

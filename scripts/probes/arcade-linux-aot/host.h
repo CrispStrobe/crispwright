@@ -430,8 +430,10 @@ void game_set_finish_scoring(enum arcade_scoring scoring);
 void game_set_default_finish_score(bool win, const struct arcade_score *score);
 void game_set_finish_score(bool win, const struct arcade_score *score, int volume, bool loop);
 void game_set_finish_message(bool win, const char16_t *message);
+enum arcade_text_kind { ARCADE_TEXT_STRING, ARCADE_TEXT_NULL, ARCADE_TEXT_UNDEFINED };
 struct arcade_text_value {
     char16_t data[129];
+    enum arcade_text_kind kind;
 };
 struct arcade_text_value game_sprite_data_read_string(struct arcade_sprite_ref sprite, int key,
     const char *source, int line);
@@ -439,6 +441,7 @@ void game_sprite_data_write_string(struct arcade_sprite_ref sprite, int key, str
     const char *source, int line);
 int32_t game_text_compare(struct arcade_text_value left, struct arcade_text_value right);
 bool game_text_equal(struct arcade_text_value left, struct arcade_text_value right);
+bool game_text_equal_loose(struct arcade_text_value left, struct arcade_text_value right);
 struct arcade_text_value game_text_from_char_code(double value, const char *source, int line);
 struct arcade_text_value game_text_join(struct arcade_text_value left, struct arcade_text_value right,
     const char *source, int line);

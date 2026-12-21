@@ -4760,7 +4760,17 @@ int32_t game_text_compare(struct arcade_text_value left, struct arcade_text_valu
 }
 
 bool game_text_equal(struct arcade_text_value left, struct arcade_text_value right) {
-    return game_text_compare(left, right) == 0;
+    return left.kind == right.kind && game_text_compare(left, right) == 0;
+}
+
+bool game_text_equal_loose(struct arcade_text_value left, struct arcade_text_value right) {
+    return (left.kind != ARCADE_TEXT_STRING && right.kind != ARCADE_TEXT_STRING) || game_text_equal(left, right);
+}
+
+static const char16_t *text_for_concatenation(const struct arcade_text_value *value) {
+    if (value->kind == ARCADE_TEXT_NULL) return u"null";
+    if (value->kind == ARCADE_TEXT_UNDEFINED) return u"undefined";
+    return value->data;
 }
 
 struct arcade_text_value game_text_from_char_code(double value, const char *source, int line) {
@@ -4778,8 +4788,8 @@ struct arcade_text_value game_text_join(struct arcade_text_value left, struct ar
     const char *source, int line) {
     struct arcade_text_value result = {0};
     struct arcade_dialog_buffer buffer = {result.data, 0, sizeof(result.data) / sizeof(result.data[0])};
-    game_dialog_append_text(&buffer, left.data, source, line);
-    game_dialog_append_text(&buffer, right.data, source, line);
+    game_dialog_append_text(&buffer, text_for_concatenation(&left), source, line);
+    game_dialog_append_text(&buffer, text_for_concatenation(&right), source, line);
     return result;
 }
 
