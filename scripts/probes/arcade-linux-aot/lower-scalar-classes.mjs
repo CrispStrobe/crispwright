@@ -67,6 +67,10 @@ export function lowerScalarClasses (ts, input, refuse) {
     };
     const classArrayType = node => node && ts.isArrayTypeNode(node) && classType(node.elementType);
     const constructorNumberFields = new Set();
+    // Reserve correctly typed storage before the proven constructor writes.
+    const constructorFieldDefaults = new Map([['string', '""'], ['Image', 'null'], ['Sprite', 'null']]);
+    const needsConstructorInitializer = member => !member.initializer &&
+        constructorFieldDefaults.has(fieldType(member.type));
     // Use an empty cell for undefined and a one-element cell after assignment.
     const unsetScalarField = member => member && ts.isPropertyDeclaration(member) &&
         !member.initializer && !constructorNumberFields.has(member) && ['number', 'boolean'].includes(fieldType(member.type));
@@ -209,10 +213,10 @@ export function lowerScalarClasses (ts, input, refuse) {
                         (!ordinaryVisibility(member) && !protectedField(member) && !privateField(member)) ||
                         member.questionToken || member.exclamationToken || (!member.initializer &&
                             !anchorType(member.type) && !classType(member.type) && !classArrayType(member.type) &&
-                            fieldType(member.type) !== 'Buffer' && !unsetScalarField(member)) || cls.fields.has(member.name.text)) {
+                            fieldType(member.type) !== 'Buffer' && !unsetScalarField(member) && !needsConstructorInitializer(member)) || cls.fields.has(member.name.text)) {
                     refuse(member, 'Initialize each Arcade class field with an explicit number, Boolean, string, Sprite, Image, Buffer, authored class or authored class array type.');
                 }
-                if (['Sprite', 'Image'].includes(fieldType(member.type)) &&
+                if (['Sprite', 'Image'].includes(fieldType(member.type)) && member.initializer &&
                         member.initializer.kind !== ts.SyntaxKind.NullKeyword) {
                     refuse(member.initializer, 'Initialize an Arcade class reference field with null before assigning it in the constructor.');
                 }
@@ -658,6 +662,10 @@ export function lowerScalarClasses (ts, input, refuse) {
         const referenceInitializers = constructorInitializersByClass.get(cls);
         const constructorInitializers = new Set();
         for (const [key, member] of fieldEntries) {
+            if (ts.isPropertyDeclaration(member) && needsConstructorInitializer(member) &&
+                    !sameFieldType(member.type, referenceInitializers.get(key)?.type)) {
+                refuse(member, 'Initialize each Arcade text, Image or Sprite field with a same-type parameter before observing this.');
+            }
             if (classArrayType(member.type) && (!member.initializer || !ts.isArrayLiteralExpression(member.initializer))) {
                 const initial = !member.initializer && !inherited && ctor?.body.statements.find(statement => {
                     const assignment = ts.isExpressionStatement(statement) && statement.expression;
@@ -698,7 +706,8 @@ export function lowerScalarClasses (ts, input, refuse) {
             }
             return store(field, member.initializer ? render(member.initializer) :
                 emit(constructorNumberFields.has(member) ? '0' :
-                    unsetScalarField(member) || classArrayType(member.type) ? '[]' : 'undefined'));
+                    unsetScalarField(member) || classArrayType(member.type) ? '[]' :
+                        constructorFieldDefaults.get(fieldType(member.type)) ?? 'undefined'));
         });
         const parameters = params => intersperse(params.map(parameter => parameterProperty(parameter) ?
             renderRange(start(parameter.name), parameter.end, [parameter.name, parameter.type,
