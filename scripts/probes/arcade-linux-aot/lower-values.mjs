@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 export const OPTIONAL_BOOLEAN = 'optional Boolean';
+export const NULLABLE_INTEGER = 'nullable integer';
 export const IMAGE_REFERENCE = 'Image';
 export const BUFFER_REFERENCE = 'Buffer';
+export const PALETTE_REFERENCE = 'color.Palette';
 export const TILEMAP_DATA = 'tiles.TileMapData';
 export const TILE_LOCATION = 'tile location';
+export const TILE_LOCATION_LIST = 'tiles.Location[]';
 export const LEGACY_TILE_LOCATION = 'color-coded tile location';
 export const LEGACY_TILE_LIST = 'tiles.Tile[]';
 export const SPRITE_REFERENCE = 'sprite reference';
@@ -19,7 +22,17 @@ export const TEXT_LIST = 'string[]';
 export const BOOLEAN_PLANES = 'boolean[][]';
 export const BOOLEAN_GENERATIONS = 'boolean[][][]';
 export const BUFFER_LIST = 'Buffer[]';
+const listSearchFunctions = new Map([
+    [NUMBER_LIST, 'game_list_number_index_of'],
+    [REAL_LIST, 'game_list_real_index_of'],
+    [IMAGE_LIST, 'game_list_image_index_of'],
+    [TEXT_LIST, 'game_list_text_index_of']
+]);
+
+export const listSearchFunction = type => listSearchFunctions.get(type);
+
 export const LIST_ELEMENTS = new Map([
+    [TILE_LOCATION_LIST, {type: TILE_LOCATION, field: 'location', annotation: 'tiles.Location'}],
     [SPRITE_LIST, {type: SPRITE_REFERENCE, field: 'sprite', annotation: 'Sprite'}],
     [LEGACY_TILE_LIST, {type: LEGACY_TILE_LOCATION, field: 'legacy_tile', annotation: 'tiles.Tile', kind: 'LEGACY_TILE'}],
     [IMAGE_LIST, {type: IMAGE_REFERENCE, field: 'image', annotation: 'Image'}],
@@ -33,13 +46,13 @@ export const LIST_ELEMENTS = new Map([
     [BUFFER_LIST, {type: BUFFER_REFERENCE, field: 'list', annotation: BUFFER_REFERENCE}]
 ]);
 export const BACKGROUND_WORKER = 'background callback';
-const TYPES = {[SCENE_KIND_INDEX]: 'struct arcade_scene_kind_index', number: 'int32_t', wide: 'int64_t', real: 'double', boolean: 'bool', [OPTIONAL_BOOLEAN]: 'int32_t', text: 'struct arcade_text_value',
-    [IMAGE_REFERENCE]: 'const struct arcade_image *', [BUFFER_REFERENCE]: 'struct arcade_list *',
+const TYPES = {[SCENE_KIND_INDEX]: 'struct arcade_scene_kind_index', number: 'int32_t', wide: 'int64_t', real: 'double', boolean: 'bool', [OPTIONAL_BOOLEAN]: 'int32_t', [NULLABLE_INTEGER]: 'int64_t', text: 'struct arcade_text_value',
+    [IMAGE_REFERENCE]: 'const struct arcade_image *', [BUFFER_REFERENCE]: 'struct arcade_list *', [PALETTE_REFERENCE]: 'struct arcade_list *',
     [TILE_LOCATION]: 'struct arcade_tile_location', [LEGACY_TILE_LOCATION]: 'struct arcade_legacy_tile',
     [TILEMAP_DATA]: 'struct arcade_tilemap *',
     [SPRITE_REFERENCE]: 'struct arcade_sprite_ref', [BACKGROUND_WORKER]: 'struct arcade_worker'};
 
-export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequence, temporary, numericEnums, namespaceBinding, hasImageValue, inferredBindingType, coordinateValue) {
+export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequence, temporary, numericEnums, namespaceBinding, hasImageValue, inferredBindingType, coordinateValue, spriteIdentity) {
     const kinds = ts.SyntaxKind;
     const arithmetic = new Map([[kinds.PlusToken, '+'], [kinds.MinusToken, '-'], [kinds.AsteriskToken, '*']]);
     const compound = new Map([[kinds.PlusEqualsToken, '+'], [kinds.MinusEqualsToken, '-'],
@@ -80,6 +93,7 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
         if (node?.getText(file) === TILEMAP_DATA) return TILEMAP_DATA;
         if (node?.getText(file) === 'Image') return IMAGE_REFERENCE;
         if (node?.getText(file) === 'Buffer') return BUFFER_REFERENCE;
+        if (node?.getText(file) === PALETTE_REFERENCE) return PALETTE_REFERENCE;
         const list = listType(node);
         if (list) return list;
         refuse(node || required, 'Use an explicit number, boolean or tiles.Location type.');
@@ -116,24 +130,31 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
             const op = logical.get(node.operatorToken.kind);
             if (op) return `((${condition(node.left, scope, true)}) ${op} (${condition(node.right, scope, true)}))`;
         }
+        const sprite = spriteIdentity(node, scope);
+        // A destroyed sprite is still an object until its reference is cleared.
+        if (sprite) return `((${sprite}).generation != 0)`;
         const value = expression(node, scope, 'boolean');
         if ([BOOLEAN_LIST, BOOLEAN_PLANES, BOOLEAN_GENERATIONS].includes(value.type)) return `(${value.code} != NULL)`;
         if (value.optionalBoolean) return value.code;
         if (value.type === IMAGE_REFERENCE) return `arcade_image_present(${value.code})`;
+        if (value.type === TILE_LOCATION) return `((${value.code}).valid)`;
         if (value.type === LEGACY_TILE_LOCATION) return `((${value.code}).origin != NULL)`;
         if ((allowNumeric || value.numericListItem) && value.type === 'real') return `arcade_real_truthy(${value.code})`;
         if (value.numericListItem || (allowNumeric && value.type === 'number')) return `((${value.code}) != 0)`;
         return requireType(node, value, 'boolean');
     }
 
+    const stateSuffix = type => type === 'real' ? 'real_state' : 'state';
+    const scalarStorage = type => type === 'real' ? 'struct arcade_real_state' : 'struct arcade_scalar_state';
+
     function readBinding (value) {
         if (!value.state) return value.symbol;
-        const read = `arcade_read_state(&${value.symbol}, __FILE__, __LINE__)`;
+        const read = `arcade_read_${stateSuffix(value.type)}(&${value.symbol}, __FILE__, __LINE__)`;
         return value.type === 'boolean' ? `((bool)(${read}))` : read;
     }
 
     function writeBinding (value, code) {
-        return value.state ? `arcade_write_state(&${value.symbol}, ${code});` : `${value.symbol} = ${code};`;
+        return value.state ? `arcade_write_${stateSuffix(value.type)}(&${value.symbol}, ${code});` : `${value.symbol} = ${code};`;
     }
 
 
@@ -173,6 +194,17 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
         }
         if (isUpdate(node)) return {type: lookup(node.operand, scope).type, code: increment(node, scope)};
         if (ts.isBinaryExpression(node) && equality.has(node.operatorToken.kind)) {
+            const unwrapped = value => {
+                while (ts.isParenthesizedExpression(value)) value = value.expression;
+                return value;
+            };
+            const left = unwrapped(node.left), right = unwrapped(node.right);
+            const candidateInteger = left.kind === kinds.NullKeyword ? right :
+                right.kind === kinds.NullKeyword ? left : null;
+            const nullable = candidateInteger && ts.isIdentifier(candidateInteger) && scope.get(candidateInteger.text);
+            if (nullable?.type === NULLABLE_INTEGER) {
+                return {type: 'boolean', code: `(${nullable.symbol} ${equality.get(node.operatorToken.kind)} INT64_MIN)`};
+            }
             const leftEmpty = emptyImage(node.left, scope);
             const rightEmpty = emptyImage(node.right, scope);
             const image = leftEmpty && hasImageValue(node.right, scope) ? node.right :
@@ -230,6 +262,10 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
             if (found.type === OPTIONAL_BOOLEAN) {
                 return {type: 'boolean', code: `(${found.symbol} == ARCADE_BOOLEAN_TRUE)`,
                     booleanCell: found.symbol, optionalBoolean: true};
+            }
+            if (found.type === NULLABLE_INTEGER) {
+                if (expectedType === NULLABLE_INTEGER) return {type: found.type, code: found.symbol};
+                return {type: 'number', code: `arcade_checked_number(${found.symbol}, __FILE__, __LINE__)`};
             }
             return {type: found.type, code: readBinding(found)};
         }
@@ -374,6 +410,7 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
             if (annotation === 'Image') type = IMAGE_REFERENCE;
             else if (annotation === 'Buffer') type = BUFFER_REFERENCE;
             else if (annotation === TILEMAP_DATA) type = TILEMAP_DATA;
+            else if (annotation === 'tiles.Location') type = TILE_LOCATION;
             else if (annotation === 'Sprite') type = SPRITE_REFERENCE;
             else if (node.type?.kind === kinds.BooleanKeyword) type = 'boolean';
             else if (node.type?.kind === kinds.NumberKeyword || numericEnums.has(annotation)) type = 'number';
@@ -447,7 +484,7 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
                         return LIST_ELEMENTS.get(receiver)?.type ?? null;
                     }
                     if (receiver === SPRITE_LIST && target.name.text === 'filter') return SPRITE_LIST;
-                    if (receiver === NUMBER_LIST && target.name.text === 'indexOf') return 'number';
+                    if (listSearchFunction(receiver) && target.name.text === 'indexOf') return 'number';
                 }
                 return callType(node);
             }
@@ -510,10 +547,13 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
     function shadowedScalar (node, scope, block) {
         const name = node.name.text;
         const outer = scope.get(name);
-        if (!outer?.lexicalBlock || outer.lexicalBlock === block || !ts.isBlock(block) ||
-            !['number', 'real', 'boolean'].includes(outer.type)) return undefined;
-        for (let ancestor = block.parent; ancestor !== outer.lexicalBlock; ancestor = ancestor.parent) {
-            if (!ancestor || ts.isFunctionLike(ancestor)) return undefined;
+        if (!outer || !['number', 'real', 'boolean'].includes(outer.type)) return undefined;
+        const loopScope = ts.isForStatement(block) && block.initializer === node.parent;
+        if (!loopScope) {
+            if (!outer.lexicalBlock || outer.lexicalBlock === block || !ts.isBlock(block)) return undefined;
+            for (let ancestor = block.parent; ancestor !== outer.lexicalBlock; ancestor = ancestor.parent) {
+                if (!ancestor || ts.isFunctionLike(ancestor)) return undefined;
+            }
         }
         // Scope maps are filled in declaration order. Do not resolve a
         // pre-declaration use, including a self-initializer, to the outer value.
@@ -536,15 +576,15 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
             !ts.isIdentifier(node.name) || node.exclamationToken) {
             refuse(node, 'Declare an Arcade binding with let or const and an identifier.');
         }
-        const block = list.parent.parent;
+        const block = ts.isForStatement(list.parent) ? list.parent : list.parent.parent;
         const shadowed = shadowedScalar(node, scope, block);
         const annotation = inferredBindingType(node) ?? declaredType(node.type);
         if (!node.initializer) {
             if (!(list.flags & ts.NodeFlags.Let)) refuse(node, 'Initialize each Arcade const.');
-            if (allowUndefinedScalar && (!annotation || annotation === 'number' || annotation === 'boolean')) {
+            if (allowUndefinedScalar && (!annotation || ['number', 'boolean', 'real'].includes(annotation))) {
                 const type = annotation || 'number';
                 const value = {...binding(node.name, scope, shadowed), type, lexicalBlock: ts.isBlock(block) ? block : null, mutable: true, state: true,
-                    initializer: '(struct arcade_scalar_state){0}'};
+                    initializer: `(${scalarStorage(type)}){0}`};
                 scope.set(value.name, value);
                 return value;
             }
@@ -671,7 +711,7 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
     function parameter (node, scope, type, globals, shadowsProcedure = false) {
         const namedImg = type === IMAGE_REFERENCE && node.name.text === 'img';
         if (namedImg) checkImageTag(node.parent);
-        const value = {...binding(node.name, scope, globals.get(node.name.text), namedImg || shadowsProcedure), type, mutable: type !== OPTIONAL_BOOLEAN};
+        const value = {...binding(node.name, scope, globals.get(node.name.text), namedImg || shadowsProcedure), type, mutable: type !== OPTIONAL_BOOLEAN && type !== NULLABLE_INTEGER};
         if (type === SPRITE_REFERENCE) value.spriteParameter = node;
         scope.set(value.name, value);
         return value;
@@ -695,7 +735,9 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
         const value = mutableValue(node.operand, scope);
         if (value.type === 'real') {
             const operator = node.operator === kinds.PlusPlusToken ? '++' : '--';
-            return ts.isPostfixUnaryExpression(node) ? value.symbol + operator : operator + value.symbol;
+            const target = value.state ? value.symbol + '.value' : value.symbol;
+            const update = ts.isPostfixUnaryExpression(node) ? target + operator : operator + target;
+            return value.state ? `((void)${readBinding(value)}, ${update})` : update;
         }
         if (value.type !== 'number') refuse(node, 'Increment or decrement a named integer value.');
         const increasing = node.operator === kinds.PlusPlusToken;
@@ -739,5 +781,5 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
     }
 
     return {expression, numericFallback, condition, emptyImage, undefinedValue, inferResult, requireType, declaration, declare, declareBinding, stateDeclaration, parameter, parameterType, isNegativeNumberLiteral, handlerType, handlerArity, handlerTypes, isWorkerType, listType,
-        assignment, assignNamespace, update, isUpdate, iteratorBinding, mutableValue, writeBinding, cType: type => LIST_ELEMENTS.has(type) ? 'struct arcade_list *' : handlerArity(type) ? type : TYPES[type]};
+        assignment, assignNamespace, update, isUpdate, iteratorBinding, mutableValue, writeBinding, scalarStorage, cType: type => LIST_ELEMENTS.has(type) ? 'struct arcade_list *' : handlerArity(type) ? type : TYPES[type]};
 }

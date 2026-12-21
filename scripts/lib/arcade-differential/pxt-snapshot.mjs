@@ -11,7 +11,8 @@ export const PXT_SNAPSHOT_SOURCE = `(globalsOf) => {
   // by resolved RGB, so duplicate palette entries (e.g. two blacks) are immaterial.
   const st = rt.board.screenState;
   if (st && st.screen) {
-    const pal = Array.from(st.palette || []), lookup = new Map();
+    // Palette changes apply to the next draw, not the already-resolved display buffer.
+    const pal = Array.from(st.__bwDrawnPalette || st.palette || []), lookup = new Map();
     pal.forEach((v, i) => { if (!lookup.has(v >>> 0)) lookup.set(v >>> 0, i); });
     let s = ''; const px = st.screen;
     for (let i = 0; i < px.length; i++) { const idx = lookup.get(px[i] >>> 0); s += (idx === undefined ? 0 : idx).toString(16); }

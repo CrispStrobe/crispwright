@@ -212,7 +212,7 @@ controller.A.onEvent(ControllerButtonEvent.Pressed, () => {
 })`, join(output, 'stale-reference'), 'stale-reference.ts', null, host);
 const stale = spawnSync(badRead.elfPath, ['--probe', badRead.work, '+a@20'], {env, encoding: 'utf8', timeout: 5000});
 assert.equal(stale.status, 1);
-assert.match(stale.stderr, /stale-reference\.ts:7: Arcade sprite binding is empty or its sprite has expired/);
+assert.match(stale.stderr, /stale-reference\.ts:7: Arcade sprite reference has expired/);
 
 await writeFile(join(output, 'receipt.json'), JSON.stringify({
     replays: [spriteFrames, wideFrames, tallFrames],

@@ -46,6 +46,7 @@ import {measurementJointBound} from '../../lib/bw-sim/measurements/readings.js';
 import {teachingMeasurementPreset} from '../../lib/bw-sim/measurements/teaching-presets.js';
 import SimLabStats from './sim-lab-stats.jsx';
 import SimLabChallenges from './sim-lab-challenges.jsx';
+import SimLabChallengeMats from './sim-lab-challenge-mats.jsx';
 import SimLabInstructions from './sim-lab-instructions.jsx';
 import SimLabExamples from './sim-lab-examples.jsx';
 import SimLabLesson from './sim-lab-lesson.jsx';
@@ -446,6 +447,9 @@ class SimLabPane extends React.Component {
             // Simulate: sensor rays, the Readings panel, slow motion, and the replay position (null: live)
             measurementsOpen: false, showMeasurements: false, measurementTick: 0, showSensors: false, readings: false, showStats: false, timeScale: 1, replayAt: null, replayFrames: 0, readingsTick: 0,
             examplesOpen: false, examplesLesson: false, lessonKey: null, challengesOpen: false, challenge: null, challengeResult: null, challengeBest: readBest(),
+            // Nothing fills matTelemetrySamples yet: the 3D floor does not load the challenge
+            // mats (PLAN ROBOT-MATS), so the mat score stays at Ready until it does.
+            matComparisonOverlay: null, matTelemetrySamples: [],
             paneWidth: 0, menu: null, drawer: false, paletteDragging: false, infoOpen: false, route: 'scratch',
             paletteOpen: true, paletteShare: null, propsShare: null, propsDocked: true,
             hidden: [], editGroup: null, pick: null, measurement: null, placeColor: null, propsOpen: false, shortcuts: false,
@@ -3500,7 +3504,13 @@ class SimLabPane extends React.Component {
         const active = challenge ? {id: challenge.id, result: r, measureText: r && r.status === 'done' ? this.measureText(challenge, r.value) : ''} : null;
         return (
             <SimLabChallenges text={{...T, close: T.readingsClose}} challenges={list} active={active}
-                onStart={id => this.startChallenge(id)} onClose={() => this.closeChallenges()} />
+                onStart={id => this.startChallenge(id)} onClose={() => this.closeChallenges()}>
+                <SimLabChallengeMats
+                    locale={this.locale}
+                    samples={this.state.matTelemetrySamples}
+                    onComparisonChange={overlay => this.setState({matComparisonOverlay: overlay})}
+                />
+            </SimLabChallenges>
         );
     }
 
@@ -4901,6 +4911,7 @@ class SimLabPane extends React.Component {
                         )}
                         {simulate && this.state.measurementsOpen && this.session && this.measurementReader && (
                             <SimLabMeasurements locale={this.locale} definitions={this.measurements} rows={this.measurementRows}
+                                comparisonOverlay={this.state.matComparisonOverlay}
                                 modelKey={this.opened?.text || ''} recorder={this.measurementRecording} modelContext={this.measurementContext} recorderRevision={this.measurementRevision}
                                 recordingAllowed={!this.measurementContext || this.measurementExperiments.has(this.measurementContext.modelSha256) || this.measurementExperiments.size < 4}
                                 controlPair={this.measurementControlPair}

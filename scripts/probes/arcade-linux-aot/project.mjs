@@ -25,21 +25,35 @@ const FIXED_IMAGE_FACTORY = /image\s*\.\s*ofBuffer\s*\(\s*hex``\s*\)/g;
 const BUILTIN_DEPENDENCIES = new Set(['device', 'animation', 'controller', 'multiplayer', 'color-coded-tilemap', 'sprite-scaling', 'browser-events', 'darts']);
 export const ARCADE_TIMERS_SPEC = 'github:microsoft/arcade-timers#v1.1.0';
 export const ARCADE_TILEMAPS_SPEC = 'github:microsoft/pxt-tilemaps#v1.12.0';
+export const isArcadeTilemapsDependency = (name, spec) => (name === 'tilemaps' || name === 'pxt-tilemaps') &&
+    (spec === ARCADE_TILEMAPS_SPEC || spec === 'github:microsoft/pxt-tilemaps' || spec === 'github:microsoft/pxt-tilemaps/');
 export const ARCADE_BACKGROUND_SCROLL_SPEC = 'github:microsoft/arcade-background-scroll#v0.1.2';
+const BACKGROUND_SCROLL_ALIAS = 'github:microsoft/arcade-background-scroll/';
+export const isArcadeBackgroundScrollDependency = spec =>
+    spec === ARCADE_BACKGROUND_SCROLL_SPEC || spec === BACKGROUND_SCROLL_ALIAS;
 export const ARCADE_TEXT_SPEC = 'github:microsoft/arcade-text#v1.3.0';
+export const ARCADE_COLOR_SPEC = 'github:jwunderl/pxt-color#v0.2.3';
 export const ARCADE_SPRITE_UTIL_SPEC = 'github:jwunderl/arcade-sprite-util#v0.4.1';
-const STATUS_BAR_VERSIONS = new Set(['v0.4.1', 'v0.4.2',
+export const ARCADE_SPRITE_DATA_SPEC = 'github:microsoft/arcade-sprite-data#v0.2.1';
+export const ARCADE_SPRITE_DATA_LEGACY_SPEC = 'github:microsoft/arcade-sprite-data#v0.1.0';
+export const isArcadeSpriteDataDependency = spec =>
+    spec === ARCADE_SPRITE_DATA_SPEC || spec === ARCADE_SPRITE_DATA_LEGACY_SPEC;
+const LEGACY_STATUS_BAR_VERSIONS = new Set(['v0.2.10', '6177e118b46167166c62804308b1d6336266a17f']);
+const statusBarVersion = spec => /^github:jwunderl\/pxt-status-bar#(.+)$/i.exec(spec)?.[1];
+export const usesLegacyArcadeStatusBar = spec => LEGACY_STATUS_BAR_VERSIONS.has(statusBarVersion(spec));
+const STATUS_BAR_VERSIONS = new Set([...LEGACY_STATUS_BAR_VERSIONS, 'v0.4.1', 'v0.4.2',
     'efcd376357ae7215e65616a11283e03bceaa7fa2', '917b24b4a9b61b581734b2d44cd418f211a55586']);
 const supportedDependency = (name, version) => {
     if (BUILTIN_DEPENDENCIES.has(name)) return version === '*';
+    if (name === 'Color Fading') return version === ARCADE_COLOR_SPEC;
     if (name === 'Timers') return version === ARCADE_TIMERS_SPEC;
-    if (name === 'tilemaps') return version === ARCADE_TILEMAPS_SPEC;
+    if (isArcadeTilemapsDependency(name, version)) return true;
     if (name === 'arcade-text') return version === ARCADE_TEXT_SPEC;
+    if (name === 'arcade-sprite-data') return isArcadeSpriteDataDependency(version);
     if (name === 'arcade-sprite-util') return version === ARCADE_SPRITE_UTIL_SPEC;
-    if (name === 'arcade-background-scroll') return version === ARCADE_BACKGROUND_SCROLL_SPEC;
+    if (name === 'arcade-background-scroll') return isArcadeBackgroundScrollDependency(version);
     if (name !== 'pxt-status-bar' || typeof version !== 'string') return false;
-    const match = /^github:jwunderl\/pxt-status-bar#(.+)$/i.exec(version);
-    return Boolean(match && STATUS_BAR_VERSIONS.has(match[1]));
+    return STATUS_BAR_VERSIONS.has(statusBarVersion(version));
 };
 const PROJECT_METADATA = new Set(['pxt.json', 'main.blocks', 'assets.json', 'tsconfig.json', 'tutorial-info-cache.json', '_history']);
 const MARKDOWN = /^(?:[A-Za-z0-9_][A-Za-z0-9_.-]*\/)*[A-Za-z0-9_][A-Za-z0-9_.-]*\.md$/;
@@ -304,7 +318,7 @@ export async function readArcadeProbeInput (manifestPath, readSource) {
     if (unsupportedDependencies.length) {
         const unsupported = unsupportedDependencies.map(([name, version]) =>
             `${JSON.stringify(name)} ${JSON.stringify(version)}`).join(', ');
-        throw Object.assign(new Error(`${manifestPath}: The Linux Arcade probe supports only the pinned bundled dependencies (${[...BUILTIN_DEPENDENCIES].join(', ')}), pinned pxt-status-bar versions, Arcade Text v1.3.0, Tilemaps v1.12.0, Timers v1.1.0, Background Scroll v0.1.2 and Sprite Utils v0.4.1. Unsupported dependencies: ${unsupported}.`),
+        throw Object.assign(new Error(`${manifestPath}: The Linux Arcade probe supports only the pinned bundled dependencies (${[...BUILTIN_DEPENDENCIES].join(', ')}), pinned pxt-status-bar versions, Arcade Text v1.3.0, Tilemaps v1.12.0, Timers v1.1.0, Background Scroll v0.1.2, Sprite Utils v0.4.1, Sprite Data v0.1.0 or v0.2.1, and Color Fading v0.2.3. Unsupported dependencies: ${unsupported}.`),
             {unsupportedDependencies});
     }
     const projectFiles = Object.create(null);
