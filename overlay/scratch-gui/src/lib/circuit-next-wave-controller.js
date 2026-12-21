@@ -8,6 +8,7 @@
  *  2. Custom Part Wizard validation, SVG data-URI preview, SPICE `.subckt`, and `.sb3` export (`custom-part-wizard.js`)
  *  3. University Trainer bilingual EN/DE board preset & 5 guided lab checks (`edu-trainer-labs.js`)
  *  4. Bundled zero-JIT ESP32 simulator (`esp32sim-bridge.js` + `static/esp32sim/esp32sim.wasm`)
+ *     & 8 official ESP32 bridge firmware presets + Web Serial SLIP flash planner (`esp32-bridge-presets.js`)
  */
 
 import {exportCircuitEnclosureStl} from './cad-enclosure-stl.js';
@@ -31,6 +32,18 @@ import {
     Esp32SimBridge,
     loadDefaultEsp32SimWasm
 } from './esp32sim-bridge.js';
+import {
+    BRIDGE_RELEASES_BASE_URL,
+    DEFAULT_BRIDGE_MANIFEST_URL,
+    ESP32_BRIDGE_PRESETS,
+    buildWebSerialFlashPlan,
+    canDownloadRemoteBridgeFirmware,
+    flashPlanOverWebSerial,
+    getEsp32BridgePresetById,
+    getRemoteBridgeFirmwareUrl,
+    listLocalizedBridgePresets,
+    parseBridgeFirmwareManifest
+} from './esp32-bridge-presets.js';
 
 export const NEXT_WAVE_TABS = Object.freeze([
     'enclosure',
@@ -46,11 +59,21 @@ export const DEFAULT_ENCLOSURE_OPTIONS = Object.freeze({
 });
 
 export {
+    BRIDGE_RELEASES_BASE_URL,
+    DEFAULT_BRIDGE_MANIFEST_URL,
     DEFAULT_ESP32SIM_WASM_URL,
     EDU_TRAINER_BOARD_PRESET,
+    ESP32_BRIDGE_PRESETS,
     PRESET_CUSTOM_PART_TEMPLATES,
     VALID_PACKAGE_TYPES,
-    VALID_PIN_ROLES
+    VALID_PIN_ROLES,
+    buildWebSerialFlashPlan,
+    canDownloadRemoteBridgeFirmware,
+    flashPlanOverWebSerial,
+    getEsp32BridgePresetById,
+    getRemoteBridgeFirmwareUrl,
+    listLocalizedBridgePresets,
+    parseBridgeFirmwareManifest
 };
 
 /**
