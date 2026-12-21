@@ -357,6 +357,7 @@ void game_camera_precise(double x, double y);
 bool game_is_hitting_tile(unsigned slot, enum arcade_edge edge);
 bool game_percent_chance(double percentage);
 int32_t game_number_round(double value, enum arcade_rounding rounding, const char *source, int line);
+double game_round_with_precision(double value, double precision);
 int32_t game_to_int32(double value);
 int32_t game_sprite_edge(unsigned slot, enum arcade_edge edge, const char *source, int line);
 int32_t game_sprite_edge_rounded(unsigned slot, enum arcade_edge edge, enum arcade_rounding rounding);

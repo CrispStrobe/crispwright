@@ -2418,10 +2418,29 @@ bool game_is_hitting_tile(unsigned slot, enum arcade_edge edge) {
     return (sprites[slot].obstacles & (1u << edge)) != 0;
 }
 
-int32_t game_number_round(double value, enum arcade_rounding rounding, const char *source, int line) {
+static double round_to_nearest(double value) {
     const double lower = floor(value);
+    const double rounded = value - lower >= 0.5 ? lower + 1 : lower;
+    return rounded == 0 ? copysign(0, value) : rounded;
+}
+
+double game_round_with_precision(double value, double precision) {
+    int64_t digits = game_to_int32(precision);
+    if (digits <= 0) return round_to_nearest(value);
+    if (value == 0) return 0;
+    double rounded;
+    // The Arcade helper increases the precision if the result rounded to zero.
+    do {
+        const double factor = pow(10, (double)digits);
+        rounded = round_to_nearest(value * factor) / factor;
+        digits++;
+    } while (rounded == 0 && digits < 21);
+    return rounded;
+}
+
+int32_t game_number_round(double value, enum arcade_rounding rounding, const char *source, int line) {
     const double rounded = rounding == ARCADE_TRUNC ? trunc(value) : rounding == ARCADE_CEIL ? ceil(value) :
-        rounding == ARCADE_ROUND && value - lower >= 0.5 ? lower + 1 : lower;
+        rounding == ARCADE_ROUND ? round_to_nearest(value) : floor(value);
     if (!isfinite(rounded) || rounded < INT32_MIN || rounded > INT32_MAX) {
         fprintf(stderr, "%s:%d: Rounded Arcade number is outside the signed 32-bit range.\n", source, line);
         exit(EXIT_FAILURE);

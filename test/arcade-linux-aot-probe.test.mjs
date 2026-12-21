@@ -338,7 +338,7 @@ test('Arcade inferred results retain path, type and suspension checks', () => {
         ['function choose(flag: boolean) { if (flag) return 1 }', /Return a result on every Arcade procedure path/],
         ['function choose(flag: boolean) { if (flag) return 1; else return true }',
             /Return compatible numbers, booleans, strings, images, tile locations, tilemap data or typed lists/],
-        ['function wait() { pause(10) }\nfunction choose() { wait(); return 1 }',
+        ['function wait() { pause(10) }\nfunction choose() { wait(); return true }',
             /Use an Arcade result procedure that completes without waiting/],
         ['function choose() { return 2147483648 }', /Expected a signed 32-bit integer literal/]
     ];
@@ -346,6 +346,11 @@ test('Arcade inferred results retain path, type and suspension checks', () => {
     assert.doesNotThrow(() => lowerArcadeProbe(
         'function wait() { pauseUntil(function () { return controller.anyButton.isPressed() }); return }\nwait()',
         'inferred.ts'));
+    const c = lowerArcadeProbe(
+        'function wait() { pause(10) }\nfunction choose() { wait(); return 1 }\nlet answer = choose()',
+        'inferred.ts');
+    assert.match(c, /game_fiber_pause\(fiber, 10,/);
+    assert.match(c, /arcade_procedure_result_\d+ = 1;/);
 });
 
 test('Arcade procedures pass and infer read-only Image references', () => {
@@ -711,14 +716,17 @@ test('Arcade procedures return text and typed lists as values', () => {
         /Expected an Arcade Image value/);
 });
 
-test('Arcade scalar procedures reject invalid result paths, unsupported types and suspending callees', () => {
+test('Arcade scalar procedures reject invalid result paths, unsupported types and embedded suspending calls', () => {
     const cases = [
         ['function choose(flag: boolean): number { if (flag) return 1 }', /Return a result on every Arcade procedure path/],
         ['function choose(): number { return true }', /Expected an Arcade number value/],
         ['function choose(): boolean { return }', /Return a value from this Arcade result procedure/],
         ['function choose(): Buffer { return null }', /Use a void, number, boolean, string, Image, Sprite, tile location, TileMapData or typed list Arcade procedure result/],
-        ['function wait() { pause(10) }\nfunction choose(): number { wait(); return 1 }',
-            /Use an Arcade result procedure that completes without waiting/],
+        ['function choose(): number { return game.askForNumber("Number", 1) }\n' +
+            'scene.setBackgroundColor(choose() + 1)',
+        /invalid-result\.ts:2:26 Store this suspending Arcade result in a binding/],
+        ['function choose(): number { pause(10); return true }\nlet answer = choose()',
+            /Expected an Arcade number value/],
         ['function choose(): number { game.gameOver(true); return 1 }',
             /End the game from a statement instead of an Arcade result procedure/]
     ];

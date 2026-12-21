@@ -63,6 +63,7 @@ For MakeCode Python, pass a standalone listing or a project manifest:
 node scripts/probes/arcade-linux-aot/build.mjs main.py /tmp/my-arcade-python
 node scripts/probes/arcade-linux-aot/build.mjs path/to/pxt.json /tmp/my-arcade-project
 node scripts/probes/arcade-linux-aot/verify-python.mjs /tmp/arcade-python-replay
+node scripts/probes/arcade-linux-aot/verify-returned-number-prompts.mjs /tmp/arcade-number-results
 ```
 
 With `preferredEditor: "pyprj"`, the probe compiles the declared `main.py`
@@ -1515,8 +1516,12 @@ matched the first 24 RGB frames. VPS qualification evidence is at
 Linux Arcade accepts `game.askForNumber(message, answerLength, useOnScreenKeyboard)`
 in a numeric declaration, assignment, or standalone statement. The calling
 script suspends while the prompt owns input and then resumes with its own
-answer. This works inside retry loops and in a setup procedure that calls
-the prompt. The keypad shows up to ten characters. Use the directional
+answer. A numeric procedure can return the answer directly or store it
+in a local, compute a result, and return it later. Call a suspending
+procedure as a complete initializer, assignment, or return value from a
+script with a continuation. Evaluate it into a binding before using the
+number in a larger expression. Each invocation retains its own locals
+and arguments across the dialog. The keypad shows up to ten characters. Use the directional
 buttons to select a key, A to enter it, and B to delete. SDL also accepts
 digits, minus, a decimal point, Backspace and Enter. Escape switches
 physical entry to keypad-only mode. The third argument can select
@@ -1987,7 +1992,10 @@ handler parameters resolve lexically in TypeScript and Python-normalized
 source. A call to a scalar parameter reports a diagnostic at the call site.
 The Python measurement converter
 (`diegoarteagaITB/mp15-uf1-ta03-conversor-de-mesura-c-f-diego-arteaga-quevedo`)
-still reaches a suspending result procedure first.
+uses two suspending numeric procedures at startup. The generated
+Linux program requests both values before running the selected conversion
+and uses the pinned Arcade semantics for `Math.roundWithPrecision`.
+The original Python source positions are retained in the generated C.
 
 Legacy `sprite.say` creates a ghost sprite that keeps its position,
 depth and lifetime behavior in its owning scene. Four headless replays

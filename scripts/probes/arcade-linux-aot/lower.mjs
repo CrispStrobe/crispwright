@@ -567,11 +567,15 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
     let emittingPaintHelper = false;
     const procedureEffect = new Map();
     const activeProcedures = new Set();
+    const hasValueReturn = node => !ts.isFunctionLike(node) &&
+        (ts.isReturnStatement(node) && Boolean(node.expression) ||
+        Boolean(ts.forEachChild(node, child => hasValueReturn(child) || undefined)));
     function analyzeProcedure (id, node) {
         if (activeProcedures.has(id)) refuse(node, 'Arcade procedures cannot call themselves directly or through another procedure.');
         if (procedureEffect.has(id)) return procedureEffect.get(id);
         activeProcedures.add(id);
-        const effects = {moves: false, waits: false, finishes: false, paints: false, callees: new Set()};
+        const effects = {moves: false, waits: false, returnsValue: hasValueReturn(procedureBodies.get(id)),
+            finishes: false, paints: false, callees: new Set()};
         function visit (child) {
             if (ts.isFunctionLike(child)) return;
             if (ts.isCallExpression(child)) {
@@ -641,7 +645,7 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
     const startupWait = node => waitsInTileHandler(node) || nestedProcedureWait(node);
     const startupMaySuspend = file.statements.some(statement => {
         if (ts.isVariableStatement(statement)) {
-            return statement.declarationList.declarations.some(({initializer}) => initializer && promptCall(initializer));
+            return statement.declarationList.declarations.some(({initializer}) => initializer && waitingValueCall(initializer));
         }
         if (usesStartupControl(statement)) {
             return containsOperation(statement, node => startupWait(node) ||
@@ -649,7 +653,7 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
         }
         if (!ts.isExpressionStatement(statement)) return false;
         const form = statement.expression;
-        return Boolean(promptAssignment(form) || promptCall(form) || speechPromptProcedure(form)) ||
+        return Boolean(waitingValueAssignment(form) || waitingValueCall(form) || speechPromptProcedure(form)) ||
             (afterTileRegistration(statement) && startupMotion(form)) || (ts.isCallExpression(form) &&
             (music.preparesBackgroundSong(form) || startupWait(form)));
     });
@@ -889,6 +893,7 @@ game_continue_after_tile_move(${resume});`));
             const callee = functions.get(procedureId(operation));
             if (callee) return callee.resultType;
             const api = name(operation.expression);
+            if (isEntryPrompt(operation)) return promptInitializer(operation).type;
             if (api === 'image.create') return IMAGE_REFERENCE;
             if (BUFFER_CONSTRUCTORS.has(api)) return BUFFER_REFERENCE;
             if (api === 'sprites.allOfKind' || (usesSpriteUtil && api === 'spriteutils.getSpritesWithin') ||
@@ -1417,7 +1422,7 @@ game_continue_after_tile_move(${resume});`));
         if (spriteResultCall(node)) {
             const procedure = functions.get(procedureId(node));
             const {nodes, args} = procedureArguments(node, procedure, scope);
-            return invokeProcedure(procedure, nodes, args);
+            return invokeProcedure(node, procedure, nodes, args);
         }
         if (isPlayerSpriteLookup(node)) return playerSprite(node, scope);
         if (ts.isCallExpression(node) && !node.questionDotToken && ts.isPropertyAccessExpression(node.expression) &&
@@ -1547,7 +1552,7 @@ game_continue_after_tile_move(${resume});`));
             const procedure = functions.get(procedureId(node));
             if (procedure && LIST_ELEMENTS.has(procedure.resultType)) {
                 const {nodes, args} = procedureArguments(node, procedure, scope);
-                return {type: procedure.resultType, code: invokeProcedure(procedure, nodes, args)};
+                return {type: procedure.resultType, code: invokeProcedure(node, procedure, nodes, args)};
             }
         }
         if (ts.isCallExpression(node) && name(node.expression) === 'spriteutils.getSpritesWithin' &&
@@ -2642,7 +2647,7 @@ game_continue_after_tile_move(${resume});`));
         const procedure = functions.get(procedureId(form));
         if (procedure?.resultType) {
             const {nodes, args} = procedureArguments(form, procedure, scope);
-            return {type: procedure.resultType, code: invokeProcedure(procedure, nodes, args)};
+            return {type: procedure.resultType, code: invokeProcedure(form, procedure, nodes, args)};
         }
         const infoValue = INFO_VALUE_CALLS.get(api);
         if (infoValue) {
@@ -4181,7 +4186,7 @@ game_continue_after_tile_move(${resume});`));
         }
         if (procedure.unsupportedResult) refuse(procedure.unsupportedResult, 'Return compatible numbers, booleans, strings, images, tile locations, tilemap data or typed lists from this Arcade procedure.');
         if (procedure.resultType) {
-            checkResultEffects(statement, procedure);
+            checkResultEffects(statement, procedure, procedureEffect.get(id).waits && supportsSuspendingResult(procedure));
             if (!alwaysReturns(statement.body)) guardExhaustiveResultSwitch(procedure);
             if (!alwaysReturns(statement.body)) refuse(statement, 'Return a result on every Arcade procedure path.');
         }
@@ -4261,9 +4266,9 @@ game_continue_after_tile_move(${resume});`));
                 start.push(located(statement, `${value.symbol} = ${value.initializer};`));
                 continue;
             }
-            const prompt = initializer && promptCall(initializer);
-            if (prompt) {
-                const value = values.declaration(statement, globals, promptInitializer(prompt));
+            const waitingCall = initializer && waitingValueCall(initializer);
+            if (waitingCall) {
+                const value = values.declaration(statement, globals, waitingValueInitializer(waitingCall));
                 startupScript(statement, value);
                 continue;
             }
@@ -4373,7 +4378,7 @@ game_continue_after_tile_move(${resume});`));
             continue;
         }
         const form = expression(statement);
-        if (promptAssignment(form) || promptCall(form) || speechPromptProcedure(form)) {
+        if (waitingValueAssignment(form) || waitingValueCall(form) || speechPromptProcedure(form)) {
             startupScript(statement);
             continue;
         }
@@ -4619,9 +4624,13 @@ game_continue_after_tile_move(${resume});`));
         }
     }
 
-    function checkResultEffects (node, procedure) {
+    function supportsSuspendingResult (procedure) {
+        return ['number', 'real'].includes(procedure.resultType);
+    }
+
+    function checkResultEffects (node, procedure, suspending = false) {
         const effects = procedureEffect.get(procedure.id);
-        if (effects.waits || (tileWaits && effects.moves)) refuse(node, 'Use an Arcade result procedure that completes without waiting.');
+        if (!suspending && (effects.waits || (tileWaits && effects.moves))) refuse(node, 'Use an Arcade result procedure that completes without waiting.');
         if (effects.finishes) refuse(node, 'End the game from a statement instead of an Arcade result procedure.');
     }
 
@@ -4994,7 +5003,11 @@ game_continue_after_tile_move(${resume});`));
         ]);
     }
 
-    function invokeProcedure (procedure, nodes, args) {
+    function invokeProcedure (form, procedure, nodes, args) {
+        if (procedure.resultType && procedureEffect.get(procedure.id).waits) {
+            refuse(form,
+                'Store this suspending Arcade result in a binding before using it in an expression.');
+        }
         const target = procedure.paints ? ['target'] : [];
         return sequence(nodes, args, ordered => `${procedure.symbol}(${[...target, ...ordered].join(', ')})`);
     }
@@ -5139,9 +5152,38 @@ game_continue_after_tile_move(${resume});`));
         return isEntryPrompt(node) ? node : null;
     }
 
-    function promptAssignment (node) {
+    function waitingValueCall (node) {
+        if (!node) return null;
+        node = unwrapHandler(node);
+        if (!ts.isCallExpression(node)) return null;
+        if (isEntryPrompt(node)) return node;
+        const effects = procedureEffect.get(procedureId(node));
+        return effects?.waits && effects.returnsValue ? node : null;
+    }
+
+    function waitingValueAssignment (node) {
         return ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.EqualsToken ?
-            promptCall(node.right) : null;
+            waitingValueCall(node.right) : null;
+    }
+
+    function waitingValueInitializer (form) {
+        if (isEntryPrompt(form)) return promptInitializer(form);
+        return {type: functions.get(procedureId(form)).resultType, code: '0'};
+    }
+
+    function waitingValueEffect (form, scope, fiber, binding) {
+        if (isEntryPrompt(form)) return entryPromptEffect(form, scope, fiber, binding);
+        const procedure = functions.get(procedureId(form));
+        if (!fiber || !supportsSuspendingResult(procedure)) {
+            refuse(form, 'Use a suspending numeric Arcade result procedure from a script that can suspend.');
+        }
+        const {nodes, args} = procedureArguments(form, procedure, scope);
+        const result = {type: procedure.resultType, symbol: 'arcade_procedure_result_' + procedureCallCount};
+        persistFiberValue(fiber, result);
+        const invoke = inlineProcedure(procedure, nodes, args, fiber, result);
+        if (!binding) return invoke;
+        const code = values.requireType(form, {type: result.type, code: result.symbol}, binding.type);
+        return invoke + '\n' + values.writeBinding(binding, code);
     }
 
     function promptInitializer (form) {
@@ -5686,7 +5728,7 @@ if (game_has_ended()) goto arcade_script_end;`;
             '= ' + body(roots) + ';' : '= {0};'}`);
     }
 
-    function procedureStatements (procedure, scope, fiber, end) {
+    function procedureStatements (procedure, scope, fiber, end, result) {
         const previous = procedureReturn, callerActivation = intervalActivation;
         const candidates = intervalOwners.get(procedure.definition);
         const type = `arcade_interval_context_${procedure.symbol}`;
@@ -5712,7 +5754,7 @@ if (game_has_ended()) goto arcade_script_end;`;
         callbackSprites = new Map();
         statusCallbackNames = new Set();
         if (contact) contact = {...contact, name: null};
-        procedureReturn = {type: procedure.resultType, exit: end ? `goto ${end};` : 'return;'};
+        procedureReturn = {type: procedure.resultType, exit: end ? `goto ${end};` : 'return;', result};
         try {
             const lines = statements(procedure.definition.body, scope, false, false, false, fiber);
             if (lines.some(line => line.includes('arcade_begin_number_handler('))) procedure.dispatchesHandler = true;
@@ -5737,7 +5779,7 @@ if (game_has_ended()) goto arcade_script_end;`;
         }
     }
 
-    function inlineProcedure (procedure, nodes, args, fiber) {
+    function inlineProcedure (procedure, nodes, args, fiber, result) {
         const scope = new Map(procedure.scope);
         const site = procedureCallCount++;
         const bindings = procedure.parameters.map((parameter, index) => {
@@ -5751,7 +5793,7 @@ if (game_has_ended()) goto arcade_script_end;`;
         // An inlined procedure keeps its own lexical view of global sprites.
         const shadowed = [...callbackSprites].filter(([key]) => sprites.has(key));
         for (const [key] of shadowed) callbackSprites.delete(key);
-        const effects = procedureStatements(procedure, scope, fiber, end);
+        const effects = procedureStatements(procedure, scope, fiber, end, result);
         for (const [key, slot] of shadowed) callbackSprites.set(key, slot);
         return body([...bindings, ...effects]);
     }
@@ -5854,12 +5896,12 @@ if (game_has_ended()) goto arcade_script_end;`;
             return declareCoordinateClosure(bar, arrow, scope);
         }
         const source = statement.declarationList.declarations.length === 1 ? statement : bar;
-        const prompt = bar.initializer && promptCall(bar.initializer);
-        if (prompt) {
-            const promptScope = new Map(scope);
-            const value = values.declareBinding(bar, scope, promptInitializer(prompt), true);
+        const waitingCall = bar.initializer && waitingValueCall(bar.initializer);
+        if (waitingCall) {
+            const initializerScope = new Map(scope);
+            const value = values.declareBinding(bar, scope, waitingValueInitializer(waitingCall), true);
             if (fiber && !intervalBinding(value)) persistFiberValue(fiber, value);
-            return located(source, entryPromptEffect(prompt, promptScope, fiber, value));
+            return located(source, waitingValueEffect(waitingCall, initializerScope, fiber, value));
         }
         if (isPlayerSelector(bar.initializer)) {
             if (statement.declarationList.declarations.length !== 1) {
@@ -5963,8 +6005,17 @@ if (game_has_ended()) goto arcade_script_end;`;
                 const value = statement.expression;
                 if (procedureReturn?.type) {
                     if (!value) refuse(statement, 'Return a value from this Arcade result procedure.');
+                    const waitingCall = procedureReturn.result && waitingValueCall(value);
+                    if (waitingCall) {
+                        const {result, exit} = procedureReturn;
+                        return located(statement, waitingValueEffect(waitingCall, scope, fiber, result) + '\n' + exit);
+                    }
                     const result = procedureReturn.type === SPRITE_REFERENCE ? spriteArgument(value, scope) :
                         values.requireType(value, values.expression(value, scope, procedureReturn.type), procedureReturn.type);
+                    if (procedureReturn.result) {
+                        const assignment = values.writeBinding(procedureReturn.result, result);
+                        return located(statement, assignment + '\n' + procedureReturn.exit);
+                    }
                     return located(statement, `return ${result};`);
                 }
                 if (!value && procedureReturn) return located(statement, procedureReturn.exit);
@@ -5997,10 +6048,11 @@ if (game_has_ended()) goto arcade_script_end;`;
                 if (!effect) refuse(operation, 'Assign a local value or draw from an Arcade paint helper.');
                 return located(statement, effect);
             }
-            const prompt = promptAssignment(operation);
-            if (prompt) return located(statement,
-                entryPromptEffect(prompt, scope, fiber, values.mutableValue(operation.left, scope)));
-            if (promptCall(operation)) return located(statement, entryPromptEffect(promptCall(operation), scope, fiber));
+            const assignedCall = waitingValueAssignment(operation);
+            if (assignedCall) return located(statement,
+                waitingValueEffect(assignedCall, scope, fiber, values.mutableValue(operation.left, scope)));
+            const waitingCall = waitingValueCall(operation);
+            if (waitingCall) return located(statement, waitingValueEffect(waitingCall, scope, fiber));
             const speechProcedure = speechPromptProcedure(operation);
             if (speechProcedure) return located(statement, speechAfterPrompts(operation, speechProcedure, scope, fiber));
             const update = keyboardRepeatAssignment(operation, scope) ??
@@ -6096,7 +6148,7 @@ arcade_resume_${step}:;`);
                     if (!procedure.resultType && (procedure.waits || inSpriteCallback || (fiber && procedure.moves))) {
                         return located(statement, inlineProcedure(procedure, nodes, args, fiber));
                     }
-                    const invocation = invokeProcedure(procedure, nodes, args);
+                    const invocation = invokeProcedure(operation, procedure, nodes, args);
                     return located(statement, invocation + '; if (game_has_ended()) goto arcade_script_end;');
                 }
             }
@@ -6641,8 +6693,8 @@ arcade_resume_${step}:;`);
             const continueUnderDialog = startupContinuationSafety.get(statement);
             const fiber = {fields: [], steps: 0, startup: true, symbol, predicates: [],
                 musicUnderDialog: canResumeMusicUnderDialog([statement])};
-            const effects = binding ? [located(statement, entryPromptEffect(
-                promptCall(statement.declarationList.declarations[0].initializer), scope, fiber, binding))] :
+            const effects = binding ? [located(statement, waitingValueEffect(
+                waitingValueCall(statement.declarationList.declarations[0].initializer), scope, fiber, binding))] :
                 statements({statements: [statement]}, scope, true, false, false, fiber);
             const locals = `${symbol}_locals`;
             code.push(...fiberStep(fiber, symbol, effects), 'static ' + functionCode(symbol + '_start', [
@@ -6760,7 +6812,7 @@ arcade_resume_${step}:;`);
         if (procedure?.paints) {
             for (const operand of form.arguments) readOnly(operand);
             const {nodes, args} = procedureArguments(form, procedure, scope, null, true);
-            return located(node, invokeProcedure(procedure, nodes, args) + ';');
+            return located(node, invokeProcedure(form, procedure, nodes, args) + ';');
         }
         if (scope.has('screen')) refuse(form, 'Draw with the Arcade compositor screen in an Arcade paint callback.');
         for (const operand of form.arguments) readOnly(operand);
