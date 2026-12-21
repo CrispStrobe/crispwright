@@ -243,7 +243,7 @@ export function lowerScalarClasses (ts, input, refuse) {
             } else if (ts.isGetAccessorDeclaration(member)) {
                 const result = member.body?.statements[0];
                 const value = result && ts.isReturnStatement(result) && result.expression;
-                if (!plainName(member.name) || member.modifiers?.length || member.parameters.length ||
+                if (!plainName(member.name) || !ordinaryVisibility(member) || member.parameters.length ||
                         member.body?.statements.length !== 1 || !value || !ts.isPropertyAccessExpression(value) ||
                         value.expression.kind !== ts.SyntaxKind.ThisKeyword || value.questionDotToken ||
                         cls.getters.has(member.name.text)) {
@@ -252,7 +252,7 @@ export function lowerScalarClasses (ts, input, refuse) {
                 cls.getters.set(member.name.text, {member, field: value.name.text});
                 owners.set(member, cls);
             } else if (ts.isSetAccessorDeclaration(member)) {
-                if (!plainName(member.name) || member.modifiers?.length || !member.body ||
+                if (!plainName(member.name) || !ordinaryVisibility(member) || !member.body ||
                         member.parameters.length !== 1 || !parameterOK(member.parameters[0]) ||
                         supportedArrayParameter(member.parameters[0].type) ||
                         member.parameters[0].initializer || cls.setters.has(member.name.text)) {
