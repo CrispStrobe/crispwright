@@ -465,8 +465,10 @@
       "color": "black"
     },
     {
-      "from": "GND",
-      "fromTerminal": "gnd",
+      "from": {
+        "part": "GND",
+        "terminal": "gnd"
+      },
       "to": {
         "board": "bb1",
         "hole": "t-2"
