@@ -229,7 +229,8 @@ export function lowerScalarClasses (ts, input, refuse) {
                 cls.fields.set(member.name.text, member);
             } else if (ts.isMethodDeclaration(member)) {
                 const methods = isStatic(member) ? cls.staticMethods : cls.methods;
-                const visible = isStatic(member) ? staticVisibility(member, [ts.SyntaxKind.PublicKeyword]) : ordinaryVisibility(member);
+                const visible = isStatic(member) ? staticVisibility(member, [ts.SyntaxKind.PublicKeyword]) :
+                    ordinaryVisibility(member) || privateField(member);
                 if (!plainName(member.name) || !member.body || !visible || member.asteriskToken ||
                         member.questionToken || member.typeParameters?.length || !member.parameters.every(parameter => parameterOK(parameter) ||
                             (anchorType(parameter.type) && plainName(parameter.name) && !parameter.modifiers?.length &&
@@ -1116,6 +1117,9 @@ export function lowerScalarClasses (ts, input, refuse) {
                 }
                 if (!method || node.questionDotToken || node.expression.questionDotToken || node.typeArguments?.length) {
                     refuse(node, 'Call a declared Arcade scalar class method directly.');
+                }
+                if (privateField(method.member) && ownerOf(node) !== method.owner) {
+                    refuse(node, 'Call an Arcade private method from its declaring class.');
                 }
                 return join([emit(qualified(method.owner, 'method_' + method.member.name.text) + '('), isSuper ? emit(slot) : render(receiver),
                     ...node.arguments.flatMap((argument, index) => (anchorType(method.member.parameters[index]?.type) ?
