@@ -701,7 +701,7 @@ export class Esp32SimBridge {
 
         if (typeof this.wasm.esp32sim_load === 'function') {
             const segments = [];
-            if (fw.rom) segments.push({offset: fw.romOffset ?? 0, bytes: toBytes(fw.rom), kind: 0});
+            if (fw.rom) segments.push({offset: fw.romOffset ?? null, bytes: toBytes(fw.rom), kind: 0});
             if (fw.flash) segments.push({offset: fw.flashOffset ?? 0, bytes: toBytes(fw.flash), kind: 1});
             if (fw.app) segments.push({offset: fw.appOffset ?? 0x10000, bytes: toBytes(fw.app), kind: 2});
             if (Array.isArray(fw.images)) {
@@ -718,7 +718,7 @@ export class Esp32SimBridge {
                             this.wasm.esp32sim_load(this.emuPtr, seg.kind, ptr, len);
                         }
                     } else {
-                        this.wasm.esp32sim_load(this.emuPtr, seg.offset, ptr, len, seg.kind);
+                        this.wasm.esp32sim_load(this.emuPtr, seg.offset ?? 0, ptr, len, seg.kind);
                     }
                 });
             }

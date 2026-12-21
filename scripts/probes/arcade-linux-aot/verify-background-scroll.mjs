@@ -4,8 +4,8 @@ import {join} from 'node:path';
 import {createGameplayReplay} from './gameplay-replay.mjs';
 
 const dependency = 'github:microsoft/arcade-background-scroll#v0.1.2';
-const project = (name, source) => ({'main.ts': source, 'pxt.json': JSON.stringify({
-    name, files: ['main.ts'], dependencies: {device: '*', 'arcade-background-scroll': dependency}
+const project = (name, source, spec = dependency) => ({'main.ts': source, 'pxt.json': JSON.stringify({
+    name, files: ['main.ts'], dependencies: {device: '*', 'arcade-background-scroll': spec}
 })});
 const {output, replay} = await createGameplayReplay('verify-background-scroll.mjs');
 const scenery = `
@@ -73,4 +73,6 @@ controller.A.onEvent(ControllerButtonEvent.Pressed, () => {
 `;
 const large = await replay('scroll-backdrop-larger-than-sprite-limit', largeSource, 9,
     {3: '+a', 4: '-a'}, null, project('scroll-backdrop-larger-than-sprite-limit', largeSource));
-await writeFile(join(output, 'receipt.json'), JSON.stringify({speed, camera, large}, null, 2) + '\n');
+const untagged = await replay('scroll-untagged-pin', speedSource, 12, edges, null,
+    project('scroll-untagged-pin', speedSource, 'github:microsoft/arcade-background-scroll/'));
+await writeFile(join(output, 'receipt.json'), JSON.stringify({speed, camera, large, untagged}, null, 2) + '\n');

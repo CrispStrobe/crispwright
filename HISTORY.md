@@ -19,6 +19,7 @@ and `LANES.md`.
   [Circuit qualification](docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#run-the-radio-example-as-native-firmware)
   and [plan](PLAN.md#circuits-instruments-and-crisplib-peripherals--notes).
 
+- CI: the 386 GUI HDD workflow's `controls` job ran on every push of every PR; it now runs only when a file it reads changes (20-entry PR path scope, `test/i80386-hdd-pr-scope.test.mjs` keeps each entry matching; `test/helpers/reviewed-pr-path-scope.mjs` inverts the hunk first so the reviewed historical digests stay binding).
 - Main reds, round 4 (#2921): the circuit stop contract allows #2894's Stage machine-bus hold; the About gate expects CrispWright; the toolbar gates' overflow fixed in cw-circuit-ui#277 (pinned by #2927); the AOT reset probe's host `tar` marked as intended for gate-shapes; the micro:bit gate names what the editor holds when it fails.
 - Device menu arguments keep their dropdown: since #2883 sb3-creator writes a declared part name (`lcd`, a radio, a sensor) into a reporter-accepting device menu as a text primitive. `normalizeMenuArgs` in `lib/extension-menu-args.js`, which every compiled and loaded project passes through, now turns that primitive into the `devices_menu_<menu>` shadow with the same value; `test/extension-menu-args.test.mjs` 11/11 with the corpus unchanged (branch `fix/main-red-4`).
 

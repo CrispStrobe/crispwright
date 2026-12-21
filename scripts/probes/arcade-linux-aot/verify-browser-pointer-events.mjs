@@ -38,18 +38,20 @@ browserEvents.onWheel((dx, dy, dz) => {
 const files = {'main.ts': source, 'pxt.json': JSON.stringify({
     name: 'browser-pointer-events', files: ['main.ts'], dependencies: {device: '*', 'browser-events': '*'}
 })};
-// The 400 x 240 window has a 40-pixel horizontal offset and a 2x viewport.
-const {output, replay} = await createGameplayReplay('verify-browser-pointer-events.mjs', {viewport: [400, 240]});
+const vertical = process.env.BW_ARCADE_POINTER_LETTERBOX === 'vertical';
+const viewport = vertical ? [320, 320] : [400, 240];
+const move = (x, y) => [2 * x + (vertical ? 0 : 40), 2 * y + (vertical ? 40 : 0)].join(',');
+const {output, replay} = await createGameplayReplay('verify-browser-pointer-events.mjs', {viewport});
 const result = await replay('browser-pointer-events-letterbox-buttons-wheel', source, 18, {
-    2: 'pointer-move=88,64',
-    4: 'pointer-down=1,104,72',
-    6: 'pointer-up=1,112,80',
-    8: 'pointer-down=3,120,88',
-    9: 'pointer-up=3,120,88',
+    2: 'pointer-move=' + move(24, 32),
+    4: 'pointer-down=1,' + move(32, 36),
+    6: 'pointer-up=1,' + move(36, 40),
+    8: 'pointer-down=3,' + move(40, 44),
+    9: 'pointer-up=3,' + move(40, 44),
     10: 'pointer-wheel=1,2',
     11: 'pointer-wheel=3,3',
     13: 'pointer-wheel=-2,-1',
-    15: 'pointer-move=30,88',
-    16: 'pointer-move=200,88'
+    15: 'pointer-move=' + move(-5, 44),
+    16: 'pointer-move=' + move(80, 44)
 }, null, files);
-await writeFile(join(output, 'receipt.json'), JSON.stringify(result, null, 2) + '\n');
+await writeFile(join(output, 'receipt.json'), JSON.stringify({...result, viewport}, null, 2) + '\n');

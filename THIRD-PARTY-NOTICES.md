@@ -1925,6 +1925,9 @@ compiler when a project's pxt.json names them. Unmodified:
   `9ef28dd8ec9e72548391746025a2c252fc8f9998`. MIT, Copyright (c) Microsoft Corporation. Vendored for: MakeCode approved list, preferred (Lights and Display); namespace neopixel.
 - **pxt-sonar** v0.0.6 — `microsoft/pxt-sonar` at
   `d72f6d0733c1903b7097e055d6a12d32105365bb`. MIT, Copyright (c) Microsoft Corporation. Vendored for: MakeCode approved list, preferred (Science); namespace sonar.
+- **pxt-status-bar** v0.2.10 — `jwunderl/pxt-status-bar` at
+  `6177e118b46167166c62804308b1d6336266a17f`. MIT, Copyright (c) 2020 Joey Wunderlich.
+  Vendored for archived Arcade space-shooter projects.
 - **pxt-status-bar** v0.4.1 — `jwunderl/pxt-status-bar` at
   `efcd376357ae7215e65616a11283e03bceaa7fa2`, for Arcade projects. MIT, Copyright (c) 2020 Joey Wunderlich. Vendored for: dependency of arcade-carnival.
 - **pxt-status-bar** v0.4.2 — `jwunderl/pxt-status-bar` at
@@ -1940,11 +1943,17 @@ compiler when a project's pxt.json names them. Unmodified:
 - **arcade-sprite-util** v0.4.1 — `jwunderl/arcade-sprite-util` at
   `3990483c33eac14e71e37570f7fca5df0ccfe1d1`, for Arcade projects. MIT, Copyright (c)
   2020 Joey Wunderlich. Vendored for archived projects and Linux differential replays.
+- **Color Fading** v0.2.3 — `jwunderl/pxt-color` at
+  `8ab36179e6577947dbb742aa5650bc9cf7a31da8`, for Arcade projects.
+  MIT, Copyright (c) 2019 Joey Wunderlich.
 - **arcade-carnival** v0.0.7 — `microsoft/arcade-carnival` at
   `915caca4a2d83a7071df59407a9987992c083750`, for Arcade projects. MIT, Copyright (c) Microsoft Corporation. Vendored for: 4 Arcade programs of the surveyed corpus (namespace carnival).
 - **pxt-settings-blocks** v1.0.0 — `microsoft/pxt-settings-blocks` at
   `068d05d80a063b04d373bf9b411af45201d7ce7a`, for Arcade projects. MIT, Copyright (c) Microsoft Corporation.
 . Vendored for: 1 Arcade program of the surveyed corpus (namespace blockSettings); approved list, preferred.
+- **arcade-sprite-data** v0.1.0 at `3b9ab5375d8c6e6f9e8f6e86f2197aeaa088ce9a`
+  from `microsoft/arcade-sprite-data`, for archived Arcade projects.
+  MIT, Copyright (c) Microsoft Corporation.
 - **arcade-sprite-data** v0.2.1 — `microsoft/arcade-sprite-data` at
   `61a8caa503dcd83a192d935f6251f61013d60848`, for Arcade projects. MIT, Copyright (c) Microsoft Corporation.
 . Vendored for: MakeCode approved list, preferred (Sprites, Gameplay).

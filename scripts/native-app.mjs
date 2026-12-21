@@ -17,7 +17,7 @@ const HELP = `Brickwright application contracts and builds
   brickwright app snapshot CODE-DOCUMENT.json --kind authored [--assets DIRECTORY] [--out SOURCE.json]
   brickwright app snapshot PROJECT.sb3 --kind authored [--out SOURCE.json]
   brickwright app describe SOURCE.json --config PROFILE.json [--out DESCRIPTOR.json]
-  brickwright app build SOURCE.json --descriptor DESCRIPTOR.json --provider arcade-linux-x86_64-experimental --out APP-DIRECTORY
+  brickwright app build SOURCE.json --descriptor DESCRIPTOR.json --provider arcade-linux-x86_64-experimental [--assets DIRECTORY] --out APP-DIRECTORY
   brickwright app desktop APP-DIRECTORY --out EXISTING-LAUNCHER-DIRECTORY
   brickwright app inspect PROGRAM [--out INSPECTION.json]
   brickwright app verify RECEIPT.json --descriptor DESCRIPTOR.json --snapshot SOURCE.json --root APP-DIRECTORY
@@ -141,7 +141,7 @@ function parseArguments (argv) {
     const allowed = {
         snapshot: ['kind', 'assets', 'out'],
         describe: ['config', 'out'],
-        build: ['descriptor', 'provider', 'out'],
+        build: ['descriptor', 'provider', 'assets', 'out'],
         desktop: ['out'],
         inspect: ['out'],
         verify: ['descriptor', 'snapshot', 'root']
@@ -330,7 +330,7 @@ export async function nativeAppCli (argv) {
             process.on('SIGINT', cancel);
             process.on('SIGTERM', cancel);
             try {
-                const result = await buildLinuxArcadeApplication({snapshot, descriptor, output: options.out,
+                const result = await buildLinuxArcadeApplication({snapshot, descriptor, files: await assetDirectory(options.assets), output: options.out,
                     signal: controller.signal, onProgress: event => process.stderr.write(JSON.stringify({
                         type: 'application-build-progress', ...event
                     }) + '\n')});

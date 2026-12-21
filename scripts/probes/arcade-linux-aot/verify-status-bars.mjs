@@ -149,5 +149,23 @@ proofs.push(await replay('local-creation-and-replacement', `
         statusbars.getStatusBarAttachedTo(StatusBarKind.EnemyHealth, target).value = 75
     })
 `, 14, {2: '+a', 3: '-a', 5: '+b', 6: '-b', 8: '+a', 9: '-a'}));
+proofs.push(await replay('attached-health-v0210', `
+    scene.setBackgroundColor(8)
+    const actor = sprites.create(img\`2 2 2 2\`, SpriteKind.Player)
+    actor.setPosition(45, 50)
+    const hp = statusbars.create(16, 4, StatusBarKind.Health)
+    hp.attachToSprite(actor)
+    hp.setColor(7, 2)
+    hp.max = 80
+    hp.value = 80
+    statusbars.onZero(StatusBarKind.Health, (status: StatusBarSprite) => {
+        scene.setBackgroundColor(11)
+        status.setColor(5, 14)
+    })
+    controller.A.onEvent(ControllerButtonEvent.Pressed, () => {
+        actor.x += 8
+        statusbars.getStatusBarAttachedTo(StatusBarKind.Health, actor).value -= 40
+    })
+`, 15, {2: '+a', 3: '-a', 8: '+a', 9: '-a'}, 'v0.2.10'));
 await writeFile(join(output, 'receipt.json'), JSON.stringify({proofs}, null, 2) + '\n');
 console.log(`${proofs.length} status bar fixtures and ${proofs.reduce((sum, proof) => sum + proof.frames.length, 0)} RGB frames matched`);

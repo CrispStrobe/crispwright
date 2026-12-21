@@ -221,6 +221,11 @@ CRISPLIB_CHECK_API_DOCS=1 node --test \
 
 ### Run the radio example as native firmware
 
+The earlier release branch used bw-board revision `44c39416e3a73b50881053f28bb59ff9338b8358`.
+Brickwright's release verifier accepted the [board CI run](https://github.com/CrispStrobe/cw-board/actions/runs/50661175928)
+for that revision, including the board tests, processor vectors, and corpus.
+
+
 Open **CrispLib nRF24 packet exchange** in Circuit or Code. Choose Uno
 R3, classic Nano, Mega 2560, Pico (RP2040), STM32F030, STM32G030, or
 ATtiny88 and select **Pseudocode**. Press **Play** in Circuit or **Run in Circuit** in Code.

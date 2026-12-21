@@ -101,8 +101,8 @@ function fixture (t, candidate = source, {commit = bundle.commitBrickwrightInspe
             autosave.getCircuitProjectGeneration));
     host._cancelPendingExamples = new Function('galleryRequest = null',
         scopeAfter(candidate, '_cancelPendingExamples = (galleryRequest = null) => {').slice(1, -1)).bind(host);
-    host.retireCircuitDebugger = new Function('window', 'CustomEvent', 'projectReplaced',
-        scopeAfter(candidate, 'retireCircuitDebugger (projectReplaced = false) {').slice(1, -1)).bind(host, browser, CustomEvent);
+    host.retireCircuitDebugger = new Function('window', 'CustomEvent', 'classicCpuName', 'projectReplaced',
+        scopeAfter(candidate, 'retireCircuitDebugger (projectReplaced = false) {').slice(1, -1)).bind(host, browser, CustomEvent, circuitGalleryBindings.classicCpuName);
     host.handleCircuitFileLoaded = new Function('window', 'CustomEvent',
         scopeAfter(candidate, 'handleCircuitFileLoaded = () => {').slice(1, -1)).bind(host, browser, CustomEvent);
     const start = candidate.indexOf('        if (prevProps.isVisible && !this.props.isVisible && !this._boxRef.current');
@@ -355,9 +355,9 @@ for (const replaceProject of [true, false]) {
         const body = scopeAfter(debuggerSource, 'async _bootFromMedia (e) {');
         const importSite = "import('../../lib/bw-debug/i8086-media-hardware.js')";
         assert.ok(body.includes(importSite));
-        const boot = new Function('window', 'loadHardware', 'confirmAsync',
+        const boot = new Function('window', 'loadHardware', 'confirmAsync', 'classicCpuName',
             `return async function (e) ${body.replace(importSite, 'loadHardware()')};`)(
-            f.browser, () => helpers.promise, () => assert.fail('obsolete ROM prompted for a target'));
+            f.browser, () => helpers.promise, () => assert.fail('obsolete ROM prompted for a target'), circuitGalleryBindings.classicCpuName);
         const pending = boot.call(panel, {detail: media});
         assert.equal(panel._lastMediaDetail, media, 'the media request entered the hardware import');
         if (replaceProject) f.host.handleCircuitFileLoaded();

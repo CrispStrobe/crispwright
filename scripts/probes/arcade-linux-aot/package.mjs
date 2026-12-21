@@ -57,6 +57,14 @@ const packageLayouts = [
             }))));
     });
 });
+const archiveInventory = paths => ['arcade-app/', 'arcade-app/generated/', 'arcade-app/runtime/', 'arcade-app/source/',
+    ...[...paths, 'manifest.json'].map(path => 'arcade-app/' + path)].sort();
+
+export function acceptsArcadeArchiveInventory (entries, sourcePath) {
+    return packageLayouts.some(candidate => candidate.compiler === compilerPaths && candidate.sourcePath === sourcePath &&
+        same(entries, archiveInventory(candidate.paths)));
+}
+
 // Node caches imported compiler modules. Bind their identities when this entry
 // module loads so a later build cannot attest new file bytes while executing
 // an earlier cached implementation. Verifier-only use needs no TypeScript.
@@ -107,7 +115,7 @@ function legacySnapshot (sources, names) {
     return Buffer.from(JSON.stringify(Object.fromEntries(keys.map(name => [name, sources[name]])), null, 2) + '\n');
 }
 
-function declaredProjectFiles (manifest) {
+export function declaredProjectFiles (manifest) {
     const {files, preferredEditor} = JSON.parse(manifest);
     const entry = preferredEditor === 'pyprj' ? 'main.py' : 'main.ts';
     if (!Array.isArray(files) || !files.includes(entry) || new Set(files).size !== files.length ||
@@ -543,8 +551,7 @@ async function packageArcadeProbeInProcess ({input, output}) {
         run('tar', ['--sort=name', '--mtime=@0', '--owner=0', '--group=0', '--numeric-owner',
             '--format=ustar', '-cf', archive, '-C', stage, 'arcade-app']);
         const archiveFiles = run('tar', ['-tf', archive]).trim().split('\n').sort();
-        const expectedArchive = ['arcade-app/', 'arcade-app/generated/', 'arcade-app/runtime/', 'arcade-app/source/',
-            ...[...expectedPaths, 'manifest.json'].map(path => `arcade-app/${path}`)].sort();
+        const expectedArchive = archiveInventory(expectedPaths);
         if (!same(archiveFiles, expectedArchive)) throw new Error('Archive file inventory does not match the verified package.');
         const compressed = gzipSync(await readFile(archive), {level: 9});
         const stagedArchive = join(stage, 'application.tar.gz');

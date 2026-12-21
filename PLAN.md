@@ -150,6 +150,20 @@ Rules for this file (read before editing):
 
 ## Circuits, instruments and CrispLib peripherals — [notes](notes/circuits.md)
 
+- Finish the Circuit release checks for [PR #2924](https://github.com/CrispStrobe/crispwright/pull/2924).
+  The release repair stage merges current app main, adopts the AVR ADC fix,
+  and qualifies the seated nRF24 bench on seven boards.
+  *Done when:* the app unit jobs pass with the real debugger bindings,
+  the CAD tangent browser closes its sketch dialog, the Arcade browser
+  completes its reference run, and the required release checks pass on
+  the same app revision.
+- Fold current board and Circuit UI changes into the next shared pin update.
+  *Done when:* the combined board keeps the STM32G030 GPIO profile and the
+  qualified classic CPU paths, and an exact-pin browser run confirms that
+  all eight MAX7219 rows appear and routing ends on the intended pads.
+  Verify package provenance and run the required board workflow once for
+  the combined revision.
+
 - Publish the micro:bit V2 Circuit gallery on the qualified LabWired pin; open all five mixed-bus cards on a combined release deployment.
   *Done when:* each card shows `BUS OK` and drives MAX7219 and SSD1306 on the served revision.
 - Make the package record board, compiler, CrispLib and image revisions; reconcile open Circuit PRs (ACK #324, CrispLogo #88) in dependency order.
@@ -312,7 +326,7 @@ Rules for this file (read before editing):
   *Done when:* a user-authored part round-trips through `.sb3` save/load and simulates cleanly on a breadboard.
 - **CAD-ENCLOSURE-STL — Board-aware 3D enclosure / mount STL export *(implemented)*:** Generate a parametric 3D-printable tray/case with port and screen cutouts from active Circuit board/display/button coordinates (`overlay/scratch-gui/src/lib/cad-enclosure-stl.js`, MCP tool `export_enclosure_stl`, verified by `test/cad-enclosure-stl.test.mjs`).
   *Done when:* exported STL passes manifold/watertight validation with cutouts matching board footprint dimensions.
-- **ROBOT-MATS — Robot Lab challenge mats & multi-run telemetry overlay (model and tests landed; no pane offers a mat yet, see notes/standing-debt.md §4.14):** Selectable challenge mats (`line-follower-oval`, `obstacle-slalom`, `mission-cargo`) with bilingual EN/DE metadata, deterministic per-frame and recorded-run scoring, SVG mat/trajectory rendering (`overlay/scratch-gui/src/lib/robot-challenge-mats.js`), and A/B run comparison overlays in Time Plot (`measurementOverlayPlotGeometry` / `SimLabMeasurementPlot`), verified in `test/robot-challenge-mats.test.mjs`.
+- **ROBOT-MATS — feed the Robot Lab challenge mats live telemetry (see notes/standing-debt.md §4.14):** #2918 put the mat selector, SVG preview, score panel and Run A/B controls in the challenge list (`sim-lab-challenge-mats.jsx`, `lib/robot-mats-ui-state.js`), but nothing fills `matTelemetrySamples`, so the score never leaves Ready. Load the selected mat as a floor in the 3D world (`lib.createMat`), map the robot's pose into the mat's 1200×800 plane, and append `{t, x, y, headingDeg, speed, error}` samples while a run plays. Done when a scripted run on `line-follower-oval` shows a nonzero live score and Save Run A then Compare draws both runs in the Time Plot, in a test that drives the pane.
   *Done when:* two recorded runs overlay cleanly in Time Plot and deterministic mat scoring passes in CI.
 - **EDU-TRAINER — All-in-one university trainer preset & PID/protocol lab wave *(implemented)*:** Locked trainer-board circuit preset (ESP32-S3 MCU + mux 7-seg + 4x4 keypad + 16x2 I2C LCD + `thermal_plant` + piezo buzzer) with 5 bilingual EN/DE guided labs and deterministic functional verification harnesses (`overlay/scratch-gui/src/lib/edu-trainer-labs.js`, MCP tools `list_edu_trainer_labs` / `run_edu_trainer_lab`, verified by `test/edu-trainer-labs.test.mjs`).
   *Done when:* all 5 lab circuits pass automated functional checks across English and German locales.

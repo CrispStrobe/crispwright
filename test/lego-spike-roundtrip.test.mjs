@@ -441,7 +441,7 @@ test('vendored SPIKE compiler emits a canonical executable round-trip artifact',
     // -> 328657b5: add STM32G030 and ATtiny88 radio C export. SPIKE is unchanged.
     // Keep the exact supplier identity gate and every SPIKE artifact assertion below.
     assert.equal(JSON.parse(readFileSync(new URL('../vendor-pins.json', import.meta.url)))['sb3-creator'],
-        '328657b5a98078add1b9b155247eca353ee175ea');
+        'a16bee80fcfeb96387b79119f62f693c2c659d2e');
 
     const creator = new SB3Creator();
     creator.parse(PROGRAM);

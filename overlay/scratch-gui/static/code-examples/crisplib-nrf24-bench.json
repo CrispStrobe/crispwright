@@ -2,33 +2,49 @@
   "vcc": 5,
   "parts": [
     {
+      "id": "bb1",
+      "kind": "breadboard",
+      "params": {},
+      "terminals": [],
+      "x": 470,
+      "y": 330,
+      "rotation": 0
+    },
+    {
       "id": "VCC",
       "kind": "vcc",
-      "x": 55,
-      "y": 100,
+      "x": 58,
+      "y": 115,
       "params": {}
     },
     {
       "id": "GND",
       "kind": "gnd",
-      "x": 55,
-      "y": 350,
+      "x": 134,
+      "y": 115,
       "params": {}
     },
     {
       "id": "radioSupply",
       "kind": "battery",
-      "x": 80,
-      "y": 470,
+      "x": 64,
+      "y": 255,
       "params": {
         "volts": 3.3
+      },
+      "seat": {
+        "boardId": "bb1",
+        "leadMap": {
+          "pos": "a3",
+          "neg": "a4"
+        }
       }
     },
     {
       "id": "uno",
       "kind": "arduino_uno",
-      "x": 255,
-      "y": 230,
+      "x": 392,
+      "y": -12,
       "params": {},
       "terminals": [
         "5v",
@@ -45,51 +61,105 @@
     {
       "id": "receiver",
       "kind": "nrf24l01",
-      "x": 590,
-      "y": 115,
-      "params": {}
+      "x": 134,
+      "y": 255,
+      "params": {},
+      "seat": {
+        "boardId": "bb1",
+        "leadMap": {
+          "vcc": "a8",
+          "gnd": "a9",
+          "ce": "a10",
+          "csn": "a11",
+          "sck": "a12",
+          "mosi": "a13",
+          "miso": "a14",
+          "irq": "a15"
+        }
+      }
     },
     {
       "id": "transmitter",
       "kind": "nrf24l01",
-      "x": 590,
-      "y": 350,
-      "params": {}
+      "x": 456,
+      "y": 255,
+      "params": {},
+      "seat": {
+        "boardId": "bb1",
+        "leadMap": {
+          "vcc": "a31",
+          "gnd": "a32",
+          "ce": "a33",
+          "csn": "a34",
+          "sck": "a35",
+          "mosi": "a36",
+          "miso": "a37",
+          "irq": "a38"
+        }
+      }
     },
     {
       "id": "receivercsn",
       "kind": "resistor",
-      "x": 500,
-      "y": 35,
+      "x": 288,
+      "y": 255,
       "params": {
         "ohms": 10000
+      },
+      "seat": {
+        "boardId": "bb1",
+        "leadMap": {
+          "a": "a19",
+          "b": "a23"
+        }
       }
     },
     {
       "id": "receiverce",
       "kind": "resistor",
-      "x": 440,
-      "y": 35,
+      "x": 372,
+      "y": 255,
       "params": {
         "ohms": 10000
+      },
+      "seat": {
+        "boardId": "bb1",
+        "leadMap": {
+          "a": "a25",
+          "b": "a29"
+        }
       }
     },
     {
       "id": "transmittercsn",
       "kind": "resistor",
-      "x": 500,
-      "y": 270,
+      "x": 610,
+      "y": 255,
       "params": {
         "ohms": 10000
+      },
+      "seat": {
+        "boardId": "bb1",
+        "leadMap": {
+          "a": "a42",
+          "b": "a46"
+        }
       }
     },
     {
       "id": "transmitterce",
       "kind": "resistor",
-      "x": 440,
-      "y": 270,
+      "x": 694,
+      "y": 255,
       "params": {
         "ohms": 10000
+      },
+      "seat": {
+        "boardId": "bb1",
+        "leadMap": {
+          "a": "a48",
+          "b": "a52"
+        }
       }
     }
   ],
@@ -393,6 +463,111 @@
         "terminal": "ce"
       },
       "color": "black"
+    },
+    {
+      "from": {
+        "part": "GND",
+        "terminal": "gnd"
+      },
+      "to": {
+        "board": "bb1",
+        "hole": "t-2"
+      },
+      "color": "black",
+      "genPower": true
+    }
+  ],
+  "holeWires": [
+    {
+      "ref": "bbw:bb1:gen_0",
+      "boardId": "bb1",
+      "a": "b4",
+      "b": "t-4",
+      "color": "black"
+    },
+    {
+      "ref": "bbw:bb1:gen_1",
+      "boardId": "bb1",
+      "a": "b3",
+      "b": "b8",
+      "color": "green"
+    },
+    {
+      "ref": "bbw:bb1:gen_2",
+      "boardId": "bb1",
+      "a": "b9",
+      "b": "t-9",
+      "color": "black"
+    },
+    {
+      "ref": "bbw:bb1:gen_3",
+      "boardId": "bb1",
+      "a": "c3",
+      "b": "b31",
+      "color": "blue"
+    },
+    {
+      "ref": "bbw:bb1:gen_4",
+      "boardId": "bb1",
+      "a": "b32",
+      "b": "t-32",
+      "color": "black"
+    },
+    {
+      "ref": "bbw:bb1:gen_5",
+      "boardId": "bb1",
+      "a": "d3",
+      "b": "b19",
+      "color": "yellow"
+    },
+    {
+      "ref": "bbw:bb1:gen_6",
+      "boardId": "bb1",
+      "a": "b23",
+      "b": "b11",
+      "color": "orange"
+    },
+    {
+      "ref": "bbw:bb1:gen_7",
+      "boardId": "bb1",
+      "a": "b25",
+      "b": "t-25",
+      "color": "black"
+    },
+    {
+      "ref": "bbw:bb1:gen_8",
+      "boardId": "bb1",
+      "a": "b29",
+      "b": "b10",
+      "color": "purple"
+    },
+    {
+      "ref": "bbw:bb1:gen_9",
+      "boardId": "bb1",
+      "a": "e3",
+      "b": "b42",
+      "color": "green"
+    },
+    {
+      "ref": "bbw:bb1:gen_10",
+      "boardId": "bb1",
+      "a": "b46",
+      "b": "b34",
+      "color": "blue"
+    },
+    {
+      "ref": "bbw:bb1:gen_11",
+      "boardId": "bb1",
+      "a": "b48",
+      "b": "t-48",
+      "color": "black"
+    },
+    {
+      "ref": "bbw:bb1:gen_12",
+      "boardId": "bb1",
+      "a": "b52",
+      "b": "b33",
+      "color": "yellow"
     }
   ]
 }

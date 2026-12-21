@@ -1,3 +1,4 @@
+import {classicCpuName} from '../overlay/scratch-gui/src/lib/bw-debug/classic-cpu-media.js';
 import {packageSourceRoot} from './helpers/package-source.mjs';
 /**
  * Wave 7 — "Computers from wires upward" — claims gate.
@@ -480,8 +481,8 @@ test('D7 CLOSED for the two 6502 benches: they ship an image and the example loa
     const policyAt = runner.indexOf(policySignature);
     assert.ok(policyAt >= 0, 'the shared runner policy is present');
     const bodyAt = runner.indexOf(') {', policyAt) + 2;
-    const policy = new Function(`return (${runner.slice(policyAt, bodyAt).replace(/^export /, '')}${
-        balancedFrom(runner, bodyAt, '{', '}')});`)();
+    const policy = new Function('classicCpuName', `return (${runner.slice(policyAt, bodyAt).replace(/^export /, '')}${
+        balancedFrom(runner, bodyAt, '{', '}')});`)(classicCpuName);
     // The decision is the one expression assigned to `built`; a launch check
     // may sit between it and `await attach(built)`.
     const expression = /const built = (runnerCompilesProjectBlocks\([\s\S]*?);\n/.exec(runner)?.[1];

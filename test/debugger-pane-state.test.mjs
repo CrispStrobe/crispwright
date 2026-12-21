@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {execFileSync} from 'node:child_process';
+import {classicCpuName} from '../overlay/scratch-gui/src/lib/bw-debug/classic-cpu-media.js';
 import {advanceDebugPhase} from '../overlay/scratch-gui/src/lib/bw-debug/debug-phase-transition.js';
 import {shouldRefreshDesignerDebugState} from '../overlay/scratch-gui/src/lib/bw-debug/debug-ui-refresh.js';
 import {applyBenchTemperature} from '../overlay/scratch-gui/src/lib/bench-temperature.js';
@@ -50,9 +51,10 @@ const circuitCode = compile(['PanelBoundary', 'HostMount', 'stcDrives',
 const factoryCode = `const {React, ReactDOM, document, window, localStorage,
     DebugPanel, loadBenchTemperature, getReactPerformanceProbe, profileReactSubtree,
     pt, advanceDebugPhase, shouldRefreshDesignerDebugState, applyBenchTemperature,
-    getCircuitProjectGeneration} = env;
+    getCircuitProjectGeneration, classicCpuName} = env;
     ${circuitCode}\nreturn CircuitTab;`;
-const makeCircuit = new Function('env', factoryCode);
+const circuitFixture = new Function('env', factoryCode);
+const makeCircuit = env => circuitFixture({...env, classicCpuName});
 
 // These are the actual final visibility statements in componentDidUpdate.
 // Running them separately avoids mounting the unrelated VM/event services.
