@@ -126,6 +126,7 @@ try {
     await packageArcadeProbe({input: join(authoring, 'pxt.json'), output: packagePath});
     const relocated = join(scratch, 'relocated app');
     await mkdir(relocated);
+    // gate-shapes-allow: unpacks the archive the way its users will, with the host tar; the replay below fails if any packaged file is missing.
     execFileSync('tar', ['-xzf', packagePath, '-C', relocated]);
     await rm(authoring, {recursive: true});
     const packageDirectory = join(relocated, 'arcade-app');

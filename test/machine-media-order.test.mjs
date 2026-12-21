@@ -70,7 +70,7 @@ function firmwarePanel () {
     return Object.assign(new Panel(), {
         props: {vm: {}}, state: {kind: 'avr8js', ui: {phase: 'idle'}, firmwareName: null},
         firmwareInput: {click() {}}, _runnerOwnership: {release() {}},
-        _invalidateHddDownload() {}, releaseSamdButtons() {},
+        _invalidateHddDownload() {}, releaseSamdButtons() {}, _syncStageMachineBus() {},
         tx(key) { return key; },
         setState(patch) { Object.assign(this.state, patch); }
     });
