@@ -3236,6 +3236,20 @@ game_continue_after_tile_move(${resume});`));
             entry = {callback, method, symbol: 'arcade_timer_' + timerCallbacks.size};
             timerCallbacks.set(form, entry);
         }
+        if (method === 'background' && contact?.kind === 'wall') {
+            const captures = new Map();
+            containsOperation(callback.body, node => {
+                if (isIntervalIdentifier(node) && !scope.has(node.text) && callbackSprites.has(node.text)) {
+                    captures.set(node.text, callbackSprites.get(node.text));
+                }
+                return false;
+            });
+            if (captures.size) {
+                entry.captures = [...captures.keys()];
+                const args = [...captures.values()].map(slot => `game_capture_sprite(${slot})`);
+                return `${entry.symbol}_schedule(${args.join(', ')});`;
+            }
+        }
         if (!keyed) return `${entry.symbol}_schedule(${delay});`;
         return sequence(args.slice(0, 2), [{type: 'text', code: key}, {type: 'number', code: delay}],
             ([text, duration]) => `${entry.symbol}_schedule(${duration}, game_timer_key(${text}))`) + ';';
@@ -6610,7 +6624,7 @@ arcade_resume_${step}:;`);
         compiledTimers.add(timer);
         const {callback, method, symbol} = timer;
         const fiber = {fields: [], steps: 0, musicUnderDialog: true};
-        if (method === 'timeout') {
+        if (method === 'timeout' || timer.captures) {
             const scope = new Map(globals);
             const context = symbol + '_capture';
             const captures = timer.captures.map((name, index) => {
@@ -6622,7 +6636,10 @@ arcade_resume_${step}:;`);
                 [`const struct ${context} *capture = game_fiber_callback_locals(fiber);`] : [];
             const effects = statements(callback.body, scope, true, false, false, fiber);
             const size = fiber.fields.length ? `sizeof(struct ${symbol}_locals)` : '0';
-            const params = ['double delay', ...captures.map(field => `struct arcade_sprite_ref ${field}`)].join(', ');
+            const timeout = method === 'timeout';
+            const params = [...(timeout ? ['double delay'] : []),
+                ...captures.map(field => `struct arcade_sprite_ref ${field}`)].join(', ');
+            const schedule = timeout ? 'game_schedule_timeout' : 'game_schedule_captured_background';
             timerDeclarations.push(`static void ${symbol}_schedule(${params});`);
             const captureDefinitions = captures.length ? [
                 `struct ${context} ${body(captures.map(field => `struct arcade_sprite_ref ${field};`))};`,
@@ -6632,7 +6649,7 @@ arcade_resume_${step}:;`);
             timerCode.push(...captureDefinitions, ...fiberStep(fiber, symbol, effects, setup),
                 `static void ${symbol}_schedule(${params}) ${body([
                     ...(captures.length ? [`struct ${context} capture = {${captures.join(', ')}};`] : []),
-                    `game_schedule_timeout(${symbol}_step, ${size}, delay, ${captures.length ?
+                    `${schedule}(${symbol}_step, ${size}, ${timeout ? 'delay, ' : ''}${captures.length ?
                         `&capture, sizeof(capture), &${context}_roots` : 'NULL, 0, NULL'});`
                 ])}`);
             continue;

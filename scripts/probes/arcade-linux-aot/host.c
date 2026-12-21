@@ -6691,6 +6691,14 @@ void game_schedule_timeout(void (*run)(struct arcade_fiber *), size_t local_size
     schedule_fiber(fiber, clock_millis + (uint32_t)ceil(delay), false);
 }
 
+void game_schedule_captured_background(void (*run)(struct arcade_fiber *), size_t size,
+        void *captures, size_t capture_size, const struct arcade_callback_roots *roots) {
+    if (hud.game_over) return;
+    struct arcade_fiber *fiber = new_timer(run, size);
+    fiber->callback_locals = game_promote_callback_locals(captures, capture_size, roots);
+    schedule_fiber(fiber, clock_millis, true);
+}
+
 static void schedule_timer(void (*run)(struct arcade_fiber *), size_t size, int32_t delay,
         struct arcade_fiber **pending) {
     if (hud.game_over) return;
