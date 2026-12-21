@@ -212,6 +212,8 @@ unsigned game_resolve_sprite(struct arcade_sprite_ref ref, const char *source, i
 unsigned game_resolve_contact_sprite(struct arcade_sprite_ref ref, const char *source, int line);
 int game_optional_sprite(struct arcade_sprite_ref ref);
 void game_destroy_ref(struct arcade_sprite_ref ref, bool allow_null, const char *source, int line);
+struct arcade_sprite_ref game_spawn_sdk_sprite(int width, int height, const unsigned char *pixels,
+    const char *source, int line);
 struct arcade_sprite_ref game_spawn_sprite(int width, int height, const unsigned char *pixels,
     int32_t kind, const char *source, int line);
 struct arcade_sprite_ref game_spawn_projectile(int width, int height, const unsigned char *pixels,

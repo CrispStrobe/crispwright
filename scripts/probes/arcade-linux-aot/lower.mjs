@@ -1081,7 +1081,9 @@ game_continue_after_tile_move(${resume});`));
         if (kind === undefined) refuse(node, 'Expected a declared Arcade sprite kind or numeric enum member.');
         return kind;
     };
-    const isSpriteInitializer = node => node && ts.isCallExpression(node) && SPRITE_CREATORS.has(name(node.expression));
+    const isSdkSpriteConstructor = api => normalizedClasses && api === 'bwAotClassConstructSdkSprite';
+    const isSpriteInitializer = node => node && ts.isCallExpression(node) &&
+        (SPRITE_CREATORS.has(name(node.expression)) || isSdkSpriteConstructor(name(node.expression)));
     const statusBindingNames = new Set();
     const isStatusInitializer = node => node && ts.isCallExpression(node) && name(node.expression) === 'statusbars.create';
     const isStatusLookup = node => node && ts.isCallExpression(node) &&
@@ -1247,6 +1249,10 @@ game_continue_after_tile_move(${resume});`));
             return bind + orderedIntegers([width, height, kind], scope, args => managed ?
                 `game_spawn_status(${[...args, smoothStatusByDefault, ...location].join(', ')})` :
                 `game_create_status(${[slot, ...args, smoothStatusByDefault].join(', ')})`) + ';';
+        }
+        if (isSdkSpriteConstructor(api)) {
+            const [image] = call(initializer, 1);
+            return imageCall(image, 'game_spawn_sdk_sprite', undefined, invoke => bind + invoke(location), scope);
         }
         if (api === 'sprites.create' && arity >= 1 && arity <= 2) {
             const [image, kind] = call(initializer, arity);

@@ -149,7 +149,7 @@ static struct arcade_sprite {
     struct arcade_text_value *data_text;
     bool has_lifespan, has_action;
     unsigned flags, obstacles, dialog_depth;
-    bool alive, detached, clipping, destroying, destroyed;
+    bool alive, detached, clipping, destroying, destroyed, draw_only;
     // A scene can animate a sprite belonging to a covered scene.
     struct image_animation animations[MAX_DIALOG_DEPTH + 1];
     struct movement_animation movements[MAX_DIALOG_DEPTH + 1];
@@ -1124,6 +1124,16 @@ struct arcade_sprite_ref game_spawn_sprite(int width, int height, const unsigned
     return ref;
 }
 
+struct arcade_sprite_ref game_spawn_sdk_sprite(int width, int height, const unsigned char *pixels,
+        const char *source, int line) {
+    const struct arcade_sprite_ref ref = reserve_sprite_slot(source, line);
+    // SDK Sprite construction adds a drawable to the scene. The sprites.create
+    // helper separately registers it with physics and dispatches creation events.
+    create_sprite(ref.slot, width, height, pixels, -1, false);
+    sprites[ref.slot].draw_only = true;
+    return ref;
+}
+
 int32_t game_sprite_kind(unsigned slot) {
     return sprites[slot].kind;
 }
@@ -1780,7 +1790,7 @@ static void insert_overlap_key(int key, unsigned slot) {
 }
 
 static void insert_overlap_sprite(unsigned slot, int64_t x, int64_t y) {
-    if (!watches_overlap(sprites[slot].kind) || !accepts_contact(&sprites[slot])) return;
+    if (sprites[slot].draw_only || !watches_overlap(sprites[slot].kind) || !accepts_contact(&sprites[slot])) return;
     const struct arcade_sprite *sprite = &sprites[slot];
     const int64_t left = x - sprite_half_width(sprite);
     const int64_t top = y - sprite_half_height(sprite);
@@ -2993,11 +3003,12 @@ static void begin_physics(uint64_t delta) {
     physics.count = physics.index = physics.stationary = 0;
     physics.processed = (struct sprite_slots){0};
     physics.phase = MOTION_MOVE;
-    physics.frame_sprite_count = draw_count;
+    physics.frame_sprite_count = 0;
     for (unsigned index = 0; index < draw_count; index++) {
         const unsigned slot = creation_order[index];
-        physics.frame_sprites[index] = game_capture_sprite(slot);
         struct arcade_sprite *sprite = &sprites[slot];
+        if (sprite->draw_only) continue;
+        physics.frame_sprites[physics.frame_sprite_count++] = game_capture_sprite(slot);
         if (sprite->vx_fp || sprite->vy_fp) sprite->obstacles = 0;
         if (!sprite->vx_fp && !sprite->vy_fp && !sprite->ax_fp && !sprite->ay_fp && !has_screen_edges(sprite) &&
             !watches_overlap(sprite->kind) && !(tilemap && watches_tile_overlap(sprite->kind))) continue;
