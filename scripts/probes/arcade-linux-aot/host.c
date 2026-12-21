@@ -6992,7 +6992,11 @@ static void tick_fibers(uint64_t millis, bool after_frame) {
             continue;
         }
         next->condition = NULL;
-        next->color_wait = false;
+        if (next->color_wait) {
+            // Publish any fade worker step due before the waiter writes its next palette.
+            step_color_fade(next->due);
+            next->color_wait = false;
+        }
         if (next->tile_chain) resume_tile_handler(next);
         else if (next == &frame_script) run_resumed_fiber(next);
         else {
