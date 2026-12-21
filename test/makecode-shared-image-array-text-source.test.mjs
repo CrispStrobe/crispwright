@@ -928,8 +928,8 @@ const sharedSdkPublic=async(source,label,resolved=null)=>{
     const exported=projectToArcade(creator.project,{costumeSvg:(_target,costume)=>creator.assets.get(costume.assetId)?.data});record({stage:label+'-export',result:exported,channels:channels(exported)});clean(exported);
     return {f,imported,creator,code,bytes,zip,members,exported};
 };
-const assertSharedSdkArtwork=async(first,second)=>{
-    assert.deepEqual(second.imported.costumes,first.imported.costumes,'full current SVG upload roles remain identical');
+const assertSharedSdkArtwork=async(first,second,expectedUploads=first.imported.costumes)=>{
+    assert.deepEqual(second.imported.costumes,expectedUploads,'the SVG upload follows its expected target, name, and mode');
     for(const run of [first,second])for(const upload of run.imported.costumes){
         const targets=run.creator.project.targets.filter(target=>target.name===upload.sprite);assert.equal(targets.length,1);const costumes=targets[0].costumes;assert.equal(costumes.length,1);
         const costume=costumes[0],asset=run.creator.assets.get(costume.assetId);assert.ok(asset);assert.equal(asset.type,costume.dataFormat);assert.equal(asset.filename,costume.md5ext);
@@ -961,10 +961,40 @@ test('exact A button registration preserves real token handler body frame select
         const trace=root=>{const result=[],active=new Set();const walk=id=>{assert.ok(!active.has(id));active.add(id);let prior=id,next=blocks[id].next;while(next){const block=blocks[next];assert.ok(block);assert.equal(block.parent,prior);result.push(next);assert.ok(result.length<10000);if(block.opcode==='procedures_call'){const definition=definitions.get(block.mutation.proccode);assert.ok(definition);walk(definition);}prior=next;next=block.next;}active.delete(id);};walk(root);return result;};
         const startup=rows.filter(row=>row.target===handler.target&&row.block.opcode==='arcade_whenSourceStarts');assert.equal(startup.length,1);const startupTrace=trace(startup[0].id),handlerTrace=trace(handler.id);assert.ok(startupTrace.includes(registration.id));
         const visibility=startupTrace.filter(id=>blocks[id].opcode==='arcade_setHudVisibility');assert.equal(visibility.length,2);assert.ok(startupTrace.indexOf(visibility[0])<startupTrace.indexOf(registration.id));assert.ok(startupTrace.indexOf(registration.id)<startupTrace.indexOf(visibility[1]));
-        const logs=handlerTrace.filter(id=>blocks[id].opcode==='arcade_log');assert.equal(logs.length,1);const pixel=blocks[blocks[logs[0]].inputs.TEXT[1]];assert.equal(pixel.opcode,'arcade_imagePixel');assert.equal(pixel.parent,logs[0]);const frame=blocks[pixel.inputs.IMAGE[1]];assert.equal(frame.opcode,'arcade_frameImage');assert.equal(frame.parent,blocks[logs[0]].inputs.TEXT[1]);assert.deepEqual(frame.inputs.INDEX,[1,[4,'0']]);
+        const logs=handlerTrace.filter(id=>blocks[id].opcode==='arcade_log');assert.equal(logs.length,1);
+        const pixelId=blocks[logs[0]].inputs.TEXT[1],pixel=blocks[pixelId];
+        assert.equal(pixel.opcode,'arcade_imagePixel');assert.equal(pixel.parent,logs[0]);
+        const frameId=pixel.inputs.IMAGE[1],frame=blocks[frameId];
+        assert.equal(frame.parent,pixelId);
+        if(run===first){
+            assert.equal(frame.opcode,'arcade_frameImage');
+            assert.deepEqual(frame.inputs.KEY,[1,[10,'pictures']]);
+            assert.deepEqual(frame.inputs.INDEX,[1,[4,'0']]);
+        }else{
+            // The public project lowers the guarded frame selection to a read of
+            // the generated backing array. Re-import preserves that live read.
+            assert.equal(frame.opcode,'arrays_referenceItem');
+            const [type,name,variableId]=frame.inputs.ARRAY[1];
+            assert.equal(type,12);assert.equal(name,'__bwFrames_selected');
+            const initialized=startupTrace.findIndex(id=>{
+                const block=blocks[id];
+                return block.opcode==='data_setvariableto'&&block.fields.VARIABLE[1]===variableId;
+            });
+            assert.ok(initialized>=0&&initialized<startupTrace.indexOf(registration.id));
+            const index=blocks[frame.inputs.INDEX[1]];
+            assert.equal(index.parent,frameId);assert.equal(index.opcode,'arrays_valueBinary');
+            assert.equal(index.fields.OP[0],'%');
+        }
         record({stage:'sdk-button-connected-roles',registration,handler,startupTrace,handlerTrace,pixel,frame});
     }
-    assert.equal(frames(second.imported.code).length,frames(first.imported.code).length);await assertSharedSdkArtwork(first,second);
+    assert.deepEqual(frames(first.imported.code).map(row=>row[1]),['pictures','pictures']);
+    assert.equal(frames(second.imported.code).length,1); // The handler now uses the verified backing-array read.
+    assert.equal(first.imported.costumes.length,1);
+    const [upload]=first.imported.costumes;
+    assert.equal(upload.name,'selected-1');
+    // The exported backing array materializes this image under its selected
+    // value name. Its sprite, replacement role and SVG still round-trip.
+    await assertSharedSdkArtwork(first,second,[{...upload,name:'selected'}]);
 });
 test('batched SDK profiles enforce codecs while full F rejects unknown callbacks and backing captures',()=>{
     const base=array+'let selected=pictures[0];';
