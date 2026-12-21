@@ -247,13 +247,19 @@ const ackArtifactLimit = (route, format) =>
     route.maxBytes || {bin: 0x8000, com: 0xff00, img: 0x10000, exe: 256 * 1024, ihx: 256 * 1024}[format];
 
 export {ACK_PASCAL_C89_PROVIDER};
-export async function ackPascalC89Available (loadCompiler = loadPackagedCompiler) {
+export async function ackPascalC89Targets (loadCompiler = loadPackagedCompiler) {
     const {getCompilerCapabilities} = await loadCompiler();
-    if (!getCompilerCapabilities) return false;
+    if (!getCompilerCapabilities) return [];
     const caps = await getCompilerCapabilities();
-    const em44 = caps.targetDetails?.em44;
-    return em44?.pascalCProviderVersion === 1 && em44.languages?.includes('pascal') &&
-        em44.languages?.includes('c') && em44.runner === 'em';
+    return ['em44', 'em22'].filter(target => {
+        const profile = caps.targetDetails?.[target];
+        return profile?.pascalCProviderVersion === 1 && profile.languages?.includes('pascal') &&
+            profile.languages?.includes('c') && profile.runner === 'em';
+    });
+}
+
+export async function ackPascalC89Available (loadCompiler = loadPackagedCompiler) {
+    return (await ackPascalC89Targets(loadCompiler)).includes('em44');
 }
 
 async function compilePackagedAck (files, entrypoints, expected, options, mixedRequest, debugSymbols = false) {
@@ -359,15 +365,17 @@ export async function compileAck (source, route, options = {}) {
     signal?.throwIfAborted();
     const expected = expectedAckRoute(route);
     if (options.pascalProvider != null && options.pascalProvider !== 'standalone-pascal') {
+        const {platform} = expected;
         if (options.pascalProvider !== ACK_PASCAL_C89_PROVIDER || expected.lang !== 'pascal' ||
-            expected.platform !== 'em44' || expected.device || Object.hasOwn(options, 'url') ||
-            !ackUsesPackagedCompiler(expected) || !await ackPascalC89Available(options.loadCompiler)) {
-            throw new Error('The C89 provider requires the installed ACK EM44 Pascal C provider v1.');
+            !['em44', 'em22'].includes(platform) || expected.device || Object.hasOwn(options, 'url') ||
+            !ackUsesPackagedCompiler(expected) || !(await ackPascalC89Targets(options.loadCompiler)).includes(platform)) {
+            throw new Error('The C89 provider requires the installed ACK Pascal C provider v1 for this route.');
         }
         signal?.throwIfAborted();
         const {c89Files, c89Request} = await import('./crisplib-pascal-c89.js');
         const files = {...c89Files, 'checksum.p': prepareAckSource(source, expected, 'checksum.p')};
-        return compilePackagedAck(files, c89Request.entrypoints, expected, options, c89Request);
+        const request = {...c89Request, target: platform, pascalProvider: {...c89Request.pascalProvider, model: platform}};
+        return compilePackagedAck(files, request.entrypoints, expected, options, request);
     }
     const text = prepareAckSource(source, expected, options.filename);
     const {language, platform, cpu, abi} = expected;

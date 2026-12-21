@@ -116,7 +116,7 @@ import {recordProjectEdit} from '../../lib/bw-undo-coordinator.js';
 
 import {sketchBoardCircuit} from '../../lib/circuit-machine-switch.js';
 import {
-    ACK_PASCAL_C89_PROVIDER, ackPascalC89Available, ACK_SOURCE_LANGUAGES, ackRouteAvailable, ackRouteFor,
+    ACK_PASCAL_C89_PROVIDER, ackPascalC89Targets, ACK_SOURCE_LANGUAGES, ackRouteAvailable, ackRouteFor,
     ackInAppRoutes, ackAvailableRoutes, ackArtifactExportRoutes, ackArtifactFormat, ackProfileLabel,
     ackActionPrefix, isAckSourceLanguage, ackEntryFile, ackEmSourceDebuggable
 } from '../../lib/bw-lang/ack.js';
@@ -2261,8 +2261,8 @@ class PseudocodeImporter extends React.Component {
 
     probePascalProvider () {
         if (this._pascalC89Probe) return;
-        this._pascalC89Probe = ackPascalC89Available().then(available => {
-            if (!this._unmounted) this.setState({pascalC89Available: available});
+        this._pascalC89Probe = ackPascalC89Targets().then(targets => {
+            if (!this._unmounted) this.setState({pascalC89Available: targets.length > 0, pascalC89Targets: targets});
         }).catch(() => {
             // A later visit can retry a transient package read. Run checks the installed compiler again.
             this._pascalC89Probe = null;
@@ -10137,7 +10137,7 @@ class PseudocodeImporter extends React.Component {
         const gPascal = pascalDocument?.pascal?.engine === 'gpascal';
         const pascalP5 = pascalDocument?.pascal?.engine === 'pascal-p5';
         const showAckProfiles = !gPascal && !pascalP5;
-        const pascalRefusal = pascalDocument && pascalRouteRefusal(pascalDocument, codeDevice, undefined, this.state.pascalC89Available);
+        const pascalRefusal = pascalDocument && pascalRouteRefusal(pascalDocument, codeDevice, undefined, this.state.pascalC89Targets);
         const actionChoice = (stateKey, options) => {
             if (pascalRefusal && stateKey.startsWith('run:pascal:')) return {
                 id: pascalRunProfile(pascalDocument, codeDevice) || '', label: pascalRefusal, disabled: true
@@ -10825,7 +10825,7 @@ class PseudocodeImporter extends React.Component {
                         {showAckProfiles && ackCodeRoutes.map(route => {
                             const id = ackActionPrefix(route, codeDevice);
                             const refused = Boolean(pascalDocument &&
-                                pascalRouteRefusal(pascalDocument, codeDevice, route.platform, this.state.pascalC89Available));
+                                pascalRouteRefusal(pascalDocument, codeDevice, route.platform, this.state.pascalC89Targets));
                             const disabled = compilerActionDisabled || refused;
                             return <React.Fragment key={route.platform}>
                                 <button type="button" data-code-action="run" data-testid={`${id}-run`}
@@ -10848,7 +10848,7 @@ class PseudocodeImporter extends React.Component {
                             <button key={route.platform} type="button" data-code-action="download"
                                 data-testid={`bw-ack-export-${route.platform}`} style={actionBtn}
                                 disabled={compilerActionDisabled || Boolean(pascalDocument &&
-                                    pascalRouteRefusal(pascalDocument, codeDevice, route.platform, this.state.pascalC89Available))} onClick={() => this.runAck(true, null, route.platform)}>
+                                    pascalRouteRefusal(pascalDocument, codeDevice, route.platform, this.state.pascalC89Targets))} onClick={() => this.runAck(true, null, route.platform)}>
                                 ACK .{route.format.toUpperCase()} · {route.label}
                             </button>
                         ))}
@@ -11773,8 +11773,8 @@ class PseudocodeImporter extends React.Component {
                             <option value="standalone-pascal">CrispLib · Standalone Pascal</option>
                             <option value={ACK_PASCAL_C89_PROVIDER} disabled={!this.state.pascalC89Available}>
                                 {this.state.pascalC89Available ? 'CrispLib · C89' : german ?
-                                    'CrispLib · C89 (ACK EM44 Pascal-C v1 erforderlich)' :
-                                    'CrispLib · C89 (requires ACK EM44 Pascal C v1)'}
+                                    'CrispLib · C89 (ACK Pascal-C v1 erforderlich)' :
+                                    'CrispLib · C89 (requires ACK Pascal C v1)'}
                             </option>
                         </select>
                     </label> : <span data-testid="bw-pascal-provider">

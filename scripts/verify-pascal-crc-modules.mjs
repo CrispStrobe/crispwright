@@ -16,8 +16,11 @@ const fixture = await readFile(new URL('../test/fixtures/saved-before-font-swap.
 const html = `<!doctype html><title>Pascal runtime check</title>
     <script type="importmap">{"imports":{"jszip":"/vendor/archive.mjs"}}</script>`;
 const args = process.argv.slice(2);
-assert.ok(!args.length || (args.length === 2 && args[0] === '--c89'), 'Use --c89 <qualified ACK package> for mixed Pascal');
+const platform = args[2] || 'em44';
+assert.ok(!args.length || ((args.length === 2 || args.length === 3) && args[0] === '--c89' &&
+    ['em44', 'em22'].includes(platform)), 'Use --c89 <qualified ACK package> [em44|em22] for mixed Pascal');
 const mixed = args.length > 0;
+const profile = `bw-ack-in-app-${platform}-run`;
 const provider = mixed ? 'crisplib.crc16.c89' : 'standalone-pascal';
 const packageRoot = mixed ? resolve(args[1]) : fileURLToPath(new URL('static/ack-wasm-cpm/', gui));
 const compiler = await verifyAckPackage(packageRoot);
@@ -58,17 +61,19 @@ try {
         return page;
     };
 
-    const execute = async (page, saved, edit = false) => page.evaluate(async ({saved, edit, mixed, source}) => {
-        const {compileAck, ackPascalC89Available} = await import('/src/lib/bw-lang/ack.js');
+    const execute = async (page, saved, edit = false) => page.evaluate(async ({saved, edit, mixed, profile, platform, source}) => {
+        const {compileAck, ackPascalC89Targets} = await import('/src/lib/bw-lang/ack.js');
         const {runAckExternalEm} = await import('/src/lib/bw-lang/ack-em-console.js');
         const {createCodeDocument, editCodeDocument, readCodeDocument, savedPascalRunRoute, selectPascalCrcProvider, serializeCodeDocument} =
             await import('/src/lib/code-source-document.js');
         let doc = saved ? readCodeDocument(JSON.parse(saved)) : createCodeDocument({
             lang: 'pascal', code: source, target: null,
-            pascal: {engine: 'ack', provider: 'standalone-pascal', profiles: {'scratch-stage': 'bw-ack-in-app-em44-run'}}
+            pascal: {engine: 'ack', provider: 'standalone-pascal', profiles: {'scratch-stage': profile}}
         });
         if (mixed && !saved) {
-            if (!await ackPascalC89Available()) throw Error('This ACK package lacks the EM44 Pascal C provider v1.');
+            if (!(await ackPascalC89Targets()).includes(platform)) {
+                throw Error(`The ACK package lacks the ${platform.toUpperCase()} Pascal C provider v1.`);
+            }
             const {pascalCrcProviderSource} = await import('/src/lib/pascal-crc-provider-source.js');
             const id = 'crisplib.crc16.c89';
             doc = selectPascalCrcProvider(doc, id, pascalCrcProviderSource(doc.code, id).code);
@@ -80,7 +85,7 @@ try {
         return {saved: serializeCodeDocument(doc), imageBytes: image.length,
             imageHash: Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join(''),
             stdout: new TextDecoder().decode(stdout), stderr: new TextDecoder().decode(stderr), exitCode};
-    }, {saved, edit, mixed, source: crispLibPascalCrcSource});
+    }, {saved, edit, mixed, profile, platform, source: crispLibPascalCrcSource});
 
     const page = await openPage();
     const original = await execute(page);
@@ -111,7 +116,7 @@ try {
         const doc = JSON.parse(saved);
         assert.equal(doc.pascal.engine, 'ack');
         assert.equal(doc.pascal.provider, provider);
-        assert.equal(doc.pascal.profiles['scratch-stage'], 'bw-ack-in-app-em44-run');
+        assert.equal(doc.pascal.profiles['scratch-stage'], profile);
         assert.equal(result.stdout, i === 0 ? '10673\n' : '14736\n');
         assert.equal(result.stderr, '');
         assert.equal(result.exitCode, 0);
@@ -120,7 +125,7 @@ try {
     assert.notEqual(receipts[0].imageHash, receipts[1].imageHash);
     assert.deepEqual(unexpected, []);
     console.log(JSON.stringify({browser: browser.version(), ackRevision: compiler.source.revision,
-        provider, profile: 'bw-ack-in-app-em44-run', receipts, reopened: restored.stdout}, null, 2));
+        provider, profile, receipts, reopened: restored.stdout}, null, 2));
 } finally {
     await browser.close();
 }
