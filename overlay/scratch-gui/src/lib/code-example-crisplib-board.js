@@ -158,7 +158,7 @@ export function reseatCrispLibCircuit (data, bench, device) {
     }
     if (lowVoltage && (!keepFive || device === 'stm32g030')) data.vcc = 3.3;
     const attinySupply = device === 'attiny88' && data.vcc === 3.3;
-    const authoredSupply = attinySupply && data.parts.some(part => part.id === 'unoSupply');
+    const authoredSupply = device === 'attiny88' && data.parts.some(part => part.id === 'unoSupply');
     const addSupply = keepFive || (attinySupply && !authoredSupply);
     const rail = addSupply ? {part: 'controllerSupply', terminal: 'pos'} :
         authoredSupply ? {part: 'unoSupply', terminal: 'pos'} : {part: 'VCC', terminal: 'vcc'};
