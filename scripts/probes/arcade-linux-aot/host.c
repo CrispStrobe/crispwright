@@ -987,8 +987,9 @@ static bool same_sprite(struct arcade_sprite_ref first, struct arcade_sprite_ref
     return first.slot == second.slot && first.generation == second.generation;
 }
 
-bool game_same_sprite(struct arcade_sprite_ref first, struct arcade_sprite_ref second) {
-    return same_sprite(first, second) || (!first.generation && !second.generation);
+bool game_same_sprite(struct arcade_sprite_ref first, struct arcade_sprite_ref second, bool strict) {
+    if (first.generation || second.generation) return same_sprite(first, second);
+    return !strict || (first.slot == ARCADE_NULL_SPRITE.slot) == (second.slot == ARCADE_NULL_SPRITE.slot);
 }
 
 static bool live_sprite_ref(struct arcade_sprite_ref ref) {

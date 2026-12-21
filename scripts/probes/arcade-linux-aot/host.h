@@ -207,7 +207,9 @@ struct arcade_sprite_ref {
 };
 void game_track_sprite_bindings(const struct arcade_sprite_ref *const *bindings, size_t count);
 struct arcade_sprite_ref game_capture_sprite(unsigned slot);
-bool game_same_sprite(struct arcade_sprite_ref first, struct arcade_sprite_ref second);
+// Generation zero cannot resolve to a sprite. Reserve one slot value for explicit null.
+#define ARCADE_NULL_SPRITE ((struct arcade_sprite_ref){UINT32_MAX, 0})
+bool game_same_sprite(struct arcade_sprite_ref first, struct arcade_sprite_ref second, bool strict);
 unsigned game_resolve_sprite(struct arcade_sprite_ref ref, const char *source, int line);
 unsigned game_resolve_contact_sprite(struct arcade_sprite_ref ref, const char *source, int line);
 int game_optional_sprite(struct arcade_sprite_ref ref);

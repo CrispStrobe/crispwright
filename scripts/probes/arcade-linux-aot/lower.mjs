@@ -1156,7 +1156,8 @@ game_continue_after_tile_move(${resume});`));
         if (ts.isBinaryExpression(node) && ts.isIdentifier(node.left) &&
             node.operatorToken.kind === ts.SyntaxKind.EqualsToken) {
             const key = node.left.text;
-            if (node.right.kind === ts.SyntaxKind.NullKeyword || ts.isIdentifier(node.right)) {
+            const assigned = unwrapHandler(node.right);
+            if (assigned.kind === ts.SyntaxKind.NullKeyword || ts.isIdentifier(assigned)) {
                 managedSpriteNames.add(key);
             }
             else if (isSpriteInitializer(node.right)) {
@@ -1316,6 +1317,15 @@ game_continue_after_tile_move(${resume});`));
     let fixedSpriteSlots = 0;
     const spriteBindings = [];
     const spriteBindingRoots = [];
+    function absentSprite (node, scope) {
+        if (!node) return null;
+        node = unwrapHandler(node);
+        if (node.kind === ts.SyntaxKind.NullKeyword) return 'ARCADE_NULL_SPRITE';
+        if (values.undefinedValue(node, scope) && !reserved.has('undefined') && !functions.has('undefined')) {
+            return '(struct arcade_sprite_ref){0}';
+        }
+        return null;
+    }
     const declareSprite = (statement, key, initializer, mutable, requiresReference) => {
         // Extra names use the existing spawned pool and generation checks.
         const managed = requiresReference || fixedSpriteSlots >= fixedSpriteCapacity;
@@ -1326,14 +1336,15 @@ game_continue_after_tile_move(${resume});`));
             spriteBindingRoots.push(`&${slot}`);
         }
         // Initializer arguments still resolve the previous values and bindings.
-        const create = isPlayerSpriteLookup(initializer) ? `${actor.slot} = ${playerSprite(initializer, globals)};` :
-            initializer && createSprite(initializer, actor, globals);
+        const absent = absentSprite(initializer, globals);
+        const create = absent ? `${actor.slot} = ${absent};` :
+            isPlayerSpriteLookup(initializer) ? `${actor.slot} = ${playerSprite(initializer, globals)};` :
+                initializer && createSprite(initializer, actor, globals);
         sprites.set(key, actor);
         if (create) start.push(located(statement, create));
     };
-    // The host currently uses one absent Sprite reference. Clearing with
-    // undefined is safe only while authored code cannot observe its identity.
-    function observesMissingSpriteIdentity (key) {
+    // APIs that consume a Sprite may have their own distinct missing-value contract.
+    function escapesMissingSprite (key) {
         return containsOperation(file, node => {
             if (!ts.isIdentifier(node) || node.text !== key) return false;
             let operand = node;
@@ -1345,8 +1356,10 @@ game_continue_after_tile_move(${resume});`));
             if (ts.isConditionalExpression(parent) && parent.condition === operand) return false;
             if ((ts.isIfStatement(parent) || ts.isWhileStatement(parent) || ts.isDoStatement(parent)) &&
                     parent.expression === operand) return false;
-            return !(ts.isBinaryExpression(parent) && parent.left === operand &&
-                parent.operatorToken.kind === ts.SyntaxKind.EqualsToken);
+            if (!ts.isBinaryExpression(parent)) return true;
+            const operator = parent.operatorToken.getText(file);
+            return !(['==', '===', '!=', '!=='].includes(operator) ||
+                parent.left === operand && operator === '=');
         });
     }
     const rebindSprite = (operation, actor, scope) => {
@@ -1355,13 +1368,12 @@ game_continue_after_tile_move(${resume});`));
             refuse(operation, 'Assign sprites and null using =.');
         }
         const assigned = unwrapHandler(operation.right);
-        const clearsToUndefined = ts.isIdentifier(assigned) && assigned.text === 'undefined' &&
-            !scope.has('undefined') && !reserved.has('undefined') && !functions.has('undefined');
-        if (actor.managed && (operation.right.kind === ts.SyntaxKind.NullKeyword || clearsToUndefined)) {
-            if (clearsToUndefined && observesMissingSpriteIdentity(operation.left.text)) {
-                refuse(assigned, 'Use an undefined Sprite binding only as a condition, property receiver, or assignment target.');
+        const absent = absentSprite(assigned, scope);
+        if (actor.managed && absent) {
+            if (assigned.kind !== ts.SyntaxKind.NullKeyword && escapesMissingSprite(operation.left.text)) {
+                refuse(assigned, 'Use an undefined Sprite binding only in comparisons, conditions, property access, or assignment targets.');
             }
-            return `${actor.slot} = (struct arcade_sprite_ref){0};`;
+            return `${actor.slot} = ${absent};`;
         }
         if (actor.managed && (isPlayerSpriteLookup(operation.right) || ts.isIdentifier(operation.right))) {
             return `${actor.slot} = ${spriteArgument(operation.right, scope)};`;
@@ -1416,7 +1428,7 @@ game_continue_after_tile_move(${resume});`));
                 return `game_status_anchor(${status.slot})`;
             }
         }
-        if (node.kind === ts.SyntaxKind.NullKeyword) return '(struct arcade_sprite_ref){0}';
+        if (node.kind === ts.SyntaxKind.NullKeyword) return 'ARCADE_NULL_SPRITE';
         const local = listItem(node, scope, SPRITE_REFERENCE)?.code ?? localSpriteRef(node, scope);
         if (local) return local;
         const actor = ts.isIdentifier(node) && sprites.get(node.text);
@@ -2377,35 +2389,23 @@ game_continue_after_tile_move(${resume});`));
             if (compare === '==' || compare === '!=') {
                 const left = unwrapHandler(form.left), right = unwrapHandler(form.right);
                 const nullOnLeft = left.kind === ts.SyntaxKind.NullKeyword;
-                const candidate = nullOnLeft ? right : right.kind === ts.SyntaxKind.NullKeyword ? left : null;
                 const leftAnimation = nullOnLeft ? nullActionAnimation : actionAnimationBinding(left, scope);
                 const rightAnimation = right.kind === ts.SyntaxKind.NullKeyword ? nullActionAnimation :
                     actionAnimationBinding(right, scope);
                 if (leftAnimation && rightAnimation) {
                     return {type: 'boolean', code: '(' + leftAnimation + ' ' + compare + ' ' + rightAnimation + ')'};
                 }
-                if (candidate && ts.isIdentifier(candidate)) {
-                    const ref = localSpriteRef(candidate, scope);
-                    if (ref) return {type: 'boolean', code: `(${ref}.generation ${compare} 0)`};
-                    const actor = sprites.get(candidate.text);
-                    if (actor && !callbackSprites.has(candidate.text)) {
-                        const code = actor.managed ? `(${actor.slot}.generation ${compare} 0)` : String(compare === '!=');
-                        return {type: 'boolean', code};
-                    }
-                }
                 const nodes = [form.left, form.right];
                 const refs = nodes.map(node => spriteIdentity(node, scope));
                 if (refs.some(Boolean)) {
-                    if (candidate) {
-                        const ref = nullOnLeft ? refs[1] : refs[0];
-                        return {type: 'boolean', code: `((${ref}).generation ${compare} 0)`};
-                    }
-                    const operands = nodes.map((node, index) => refs[index] ?
-                        {type: SPRITE_REFERENCE, code: refs[index]} :
-                        {type: SPRITE_REFERENCE, code: values.requireType(node,
-                            values.expression(node, scope), SPRITE_REFERENCE)});
+                    const operands = nodes.map((node, index) => {
+                        const ref = refs[index] || absentSprite(node, scope);
+                        return {type: SPRITE_REFERENCE,
+                            code: ref || values.requireType(node, values.expression(node, scope), SPRITE_REFERENCE)};
+                    });
+                    const strict = operator.length === 3;
                     const code = sequence(nodes, operands, ([left, right]) =>
-                        `${compare === '!=' ? '!' : ''}game_same_sprite(${left}, ${right})`);
+                        `${compare === '!=' ? '!' : ''}game_same_sprite(${left}, ${right}, ${strict})`);
                     return {type: 'boolean', code};
                 }
             }
@@ -4343,7 +4343,8 @@ game_continue_after_tile_move(${resume});`));
             const playerLookup = isPlayerSpriteLookup(initializer);
             const initializesSprite = playerLookup || isSpriteInitializer(initializer);
             const type = declaration.type && name(declaration.type);
-            const nullSprite = ['Sprite', 'StatusBarSprite', 'TextSprite'].includes(type) && (!initializer || initializer.kind === ts.SyntaxKind.NullKeyword);
+            const nullSprite = ['Sprite', 'StatusBarSprite', 'TextSprite'].includes(type) &&
+                (!initializer || absentSprite(initializer, globals));
             if (!initializesSprite && !nullSprite) {
                 const value = values.declaration(statement, globals);
                 start.push(located(statement, `${value.symbol} = ${value.initializer};`));
@@ -4357,9 +4358,10 @@ game_continue_after_tile_move(${resume});`));
             const sprite = declaration.name.text;
             if (reserved.has(sprite) || globals.has(sprite)) refuse(declaration, 'Declare a unique sprite name.');
             reserved.add(sprite);
-            const managed = playerLookup || managedSpriteNames.has(sprite) || (nullSprite && !startupSpriteWrites.has(sprite));
+            const managed = playerLookup || managedSpriteNames.has(sprite) ||
+                (nullSprite && (initializer || !startupSpriteWrites.has(sprite)));
             if (nullSprite && !managed) pendingSprites.add(sprite);
-            else declareSprite(statement, sprite, nullSprite ? null : initializer, mutable, managed);
+            else declareSprite(statement, sprite, initializer, mutable, managed);
             continue;
         }
         if (usesStartupControl(statement)) {
@@ -5876,7 +5878,8 @@ if (game_has_ended()) goto arcade_script_end;`;
                 pendingSprite && !(statement.declarationList.flags & ts.NodeFlags.Let)) {
                 refuse(bar, 'Declare one local Arcade Sprite result binding.');
             }
-            const initial = returnsSprite ? spriteArgument(bar.initializer, scope) : '(struct arcade_sprite_ref){0}';
+            const initial = returnsSprite ? spriteArgument(bar.initializer, scope) :
+                absentSprite(bar.initializer, scope) || '(struct arcade_sprite_ref){0}';
             const local = {name: bar.name.text, type: SPRITE_REFERENCE, pendingSprite,
                 mutable: Boolean(statement.declarationList.flags & ts.NodeFlags.Let),
                 symbol: 'arcade_local_sprite_' + spriteLocalCount++};

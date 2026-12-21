@@ -24,13 +24,9 @@ const source = [
     '    }',
     '})'
 ].join('\n');
-for (const observer of [
-    'if (powerUp === null) scene.setBackgroundColor(8)',
-    'controller.B.onEvent(ControllerButtonEvent.Pressed, function () { scene.cameraFollowSprite(powerUp) })'
-]) {
-    assert.throws(() => lowerArcadeProbeResult(source + '\n' + observer, name + '.ts'),
-        /Use an undefined Sprite binding only as a condition, property receiver, or assignment target/);
-}
+const escapingObserver = 'controller.B.onEvent(ControllerButtonEvent.Pressed, function () { scene.cameraFollowSprite(powerUp) })';
+assert.throws(() => lowerArcadeProbeResult(source + '\n' + escapingObserver, name + '.ts'),
+    /Use an undefined Sprite binding only in comparisons, conditions, property access, or assignment targets./);
 const {output, replay} = await createGameplayReplay(import.meta.url, {observeDialogPolls: true});
 const result = await replay(name, source, 24, {3: '+a', 5: '-a', 12: '+a', 14: '-a'}, null);
 const hashes = new Map(result.frames.map(frame => [frame.frame, frame.sha256]));
@@ -43,4 +39,35 @@ assert.equal(hashes.get(6), hashes.get(0));
 assert.equal(hashes.get(12), hashes.get(3));
 assert.notEqual(hashes.get(14), hashes.get(0));
 assert.equal(hashes.get(15), hashes.get(0));
-await writeFile(join(output, 'receipt.json'), JSON.stringify(result, null, 2) + '\n');
+const identitySource = [
+    'let absent: Sprite',
+    'let empty: Sprite = null',
+    'let subject: Sprite = undefined',
+    'let earlier: Sprite',
+    'function isNull(value: Sprite): boolean { return value === null }',
+    'function isUndefined(value: Sprite): boolean { return undefined === value }',
+    'game.onUpdate(function () {',
+    '    let color = 1',
+    '    if (subject == empty) color += 1',
+    '    if (subject === empty) color += 2',
+    '    if (subject === absent) color += 4',
+    '    if ((subject) === earlier && earlier !== undefined) color += 8',
+    '    scene.setBackgroundColor(color)',
+    '})',
+    'controller.A.onEvent(ControllerButtonEvent.Pressed, function () {',
+    '    subject = (null)',
+    '})',
+    'controller.B.onEvent(ControllerButtonEvent.Pressed, function () {',
+    '    subject = sprites.create(img`2`, SpriteKind.Player)',
+    '    if (isNull(null) && !isUndefined(null)) earlier = subject',
+    '    subject.destroy()',
+    '})',
+    'controller.left.onEvent(ControllerButtonEvent.Pressed, function () {',
+    '    subject = sprites.create(img`4`, SpriteKind.Player)',
+    '})'
+].join('\n');
+const identity = await replay('sprite-absence-identity', identitySource, 18, {
+    3: '+a', 5: '-a', 7: '+b', 9: '-b', 11: '+left', 13: '-left'
+}, null);
+assert.ok(new Set(identity.frames.map(frame => frame.sha256)).size >= 4);
+await writeFile(join(output, 'receipt.json'), JSON.stringify({...result, identity}, null, 2) + '\n');

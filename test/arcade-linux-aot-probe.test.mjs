@@ -114,7 +114,7 @@ mp.onControllerEvent(ControllerEvent.Disconnected, function (player) {
     const c = lowerArcadeProbe(source);
     assert.doesNotMatch(c, /static undefined/);
     assert.match(c, /game_mp_move_with_buttons\(2, 50, 0\)/);
-    assert.match(c, /game_mp_bind_sprite\(2, game_capture_sprite\(0\)\)/);
+    assert.match(c, /game_mp_bind_sprite\(2, game_capture_sprite\(0\), true\)/);
     assert.match(c, /arcade_player2_a\(void\)[\s\S]*?game_mp_player_sprite\(2\)[\s\S]*?game_set_player_score\(2, 1, true\)/);
     assert.match(c, /arcade_player4_disconnected\(void\)[\s\S]*?game_mp_bind_sprite\(4, \(struct arcade_sprite_ref\)\{0\}\)/);
     assert.throws(() => lowerArcadeProbe(source + '\nmp.setPlayerIndicatorsVisible(true)'),
@@ -1574,7 +1574,7 @@ function matches(other: Sprite): boolean {
 if (matches(fixed)) scene.setBackgroundColor(9)
 `;
     const c = lowerArcadeProbe(source);
-    assert.match(c, /game_same_sprite\([^,]+, game_capture_sprite\(0\)\)/);
+    assert.match(c, /game_same_sprite\([^,]+, game_capture_sprite\(0\), true\)/);
     assert.throws(() => lowerArcadeProbe(source.replace('other === fixed', 'other === 1')),
         /Expected an Arcade sprite reference value/);
 });
