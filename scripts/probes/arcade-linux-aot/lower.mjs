@@ -2283,10 +2283,8 @@ game_continue_after_tile_move(${resume});`));
         }
         const operator = name(node.operatorToken);
         if (operator === '**') {
-            if (!ts.isNumericLiteral(node.right) || Number(node.right.text) !== 2) {
-                refuse(node.right, 'Use an Arcade squared distance with a literal exponent of 2.');
-            }
-            return `pow(${coordinateExpression(node.left, scope)}, 2.0)`;
+            return orderedCoordinates([node.left, node.right], scope,
+                args => `arcade_real_pow(${args.join(', ')})`);
         }
         if (operator === '||') {
             return values.numericFallback(coordinateExpression(node.left, scope), coordinateExpression(node.right, scope), 'real').code;
