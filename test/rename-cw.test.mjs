@@ -40,8 +40,9 @@ test('rename-cw rules rewrite the old names and keep the kept identifiers', () =
     assert.match(code, /github\.com\/CrispStrobe\/crispwright\/pull\/12/, 'phase B: repository URLs in code');
     assert.match(code, /CrispStrobe\/cw-board, designer CrispStrobe\/cw-circuit-ui, bridges CrispStrobe\/crispwright-bridges/);
     assert.match(code, /Brickwright's editor/, 'UI strings and identifiers are phase D');
-    assert.equal(rewrite('overlay/x.js', "import {setEngine} from 'bw-circuit-ui/engine.js'; // bw-board stays").text,
-        "import {setEngine} from 'cw-circuit-ui/engine.js'; // bw-board stays", 'phase C: the circuit designer key');
+    assert.equal(rewrite('overlay/x.js', "import {setEngine} from 'bw-circuit-ui/engine.js'; import 'bw-board/board.js'; // bw-board-ready, bw-boards stay").text,
+        "import {setEngine} from 'cw-circuit-ui/engine.js'; import 'cw-board/board.js'; // bw-board-ready, bw-boards stay", 'phases B/C: the package keys');
+    assert.equal(rewrite('scripts/x.mjs', "'src/assembler/bw-board/z80.js'").text, "'src/assembler/bw-board/z80.js'", 'crispbasic keeps its own directory');
     for (const kept of ['// Copyright (c) 2026 Brickwright contributors', 'BSD-3-Clause, copyright 2026 Brickwright\ncontributors.',
         "const slug = 'CrispStrobe/brickwright-lite';"]) {
         assert.equal(rewrite('docs/EXAMPLE.md', kept).text, kept, kept);

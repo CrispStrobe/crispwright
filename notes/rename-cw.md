@@ -122,6 +122,15 @@ published URLs or store identity. `KEPT` in `scripts/rename-cw.mjs` masks them.
   `bw-board-ready` and similar event names (phase D), the `--bw-board-dir` flag, `BW_BOARD*`
   environment variables, the npm script `verify:bwboard-ci`, and `packages/crisp-basic`'s own
   `pins.json` key and catalog provenance (vendored from crispbasic, renamed upstream).
+  Also excluded in this step, because their bytes are approved by hash: the native benchmark
+  proof (`overlay/scratch-gui/src/lib/bw-native-benchmarks/`), the x86 HDD workflow and the five
+  workflows the HDD test byte-holds (`ack-z80-cpm`, `basic-oracle`, `makecode-arcade-bases`,
+  `pascal-ack-image`, `target-performance`; only comments named `bw-board` there). Shipped ROM
+  manifests keep the package name they were built from, so the notices census treats both
+  `bw-*` and `cw-*` names as own code. **Open:** the sealed x86 HDD actual workflow
+  (`i80386-hdd-gui-actual.yml`, four steps) still passes `node_modules/bw-board` to its owned-HDD
+  step; it is a retired, label-gated qualification, and re-running it after the rename needs one
+  more reviewed reverse hunk in `test/fixtures/i80386-repository-identity-review.json`'s chain.
 - **D:** product name in UI strings and code identifiers.
 
 Kept by phases B/C, beside the list above:

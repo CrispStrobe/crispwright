@@ -584,7 +584,7 @@ jobs:
           echo '45b1fa7c52dd996c3bfa5e352ffcd410781b952a6ad629f15a4c9ec4bbaefc5a  gui-inputs/FD14-FloppyEdition.zip' | sha256sum --check
           unzip -p gui-inputs/FD14-FloppyEdition.zip 120m/x86BOOT.img > gui-inputs/floppy.img
           timeout 30s node scripts/prepare-i80386-freedos-interaction.mjs \
-            node_modules/cw-board gui-inputs/hdd.img > gui-setup/owned-hdd.stdout 2> gui-setup/owned-hdd.stderr
+            node_modules/bw-board gui-inputs/hdd.img > gui-setup/owned-hdd.stdout 2> gui-setup/owned-hdd.stderr
           cp overlay/scratch-gui/static/roms/free-386-bochs-bios.rom gui-inputs/bios.bin
           cp overlay/scratch-gui/static/roms/free-386-vgabios-lgpl.bin gui-inputs/vga.bin
       - name: One official frontend acquisition and two serial genuine UI scenarios
@@ -714,7 +714,7 @@ jobs:
           echo '45b1fa7c52dd996c3bfa5e352ffcd410781b952a6ad629f15a4c9ec4bbaefc5a  gui-inputs/FD14-FloppyEdition.zip' | sha256sum --check
           unzip -p gui-inputs/FD14-FloppyEdition.zip 120m/x86BOOT.img > gui-inputs/floppy.img
           timeout 30s node scripts/prepare-i80386-freedos-interaction.mjs \
-            node_modules/cw-board gui-inputs/hdd.img > gui-setup/owned-hdd.stdout 2> gui-setup/owned-hdd.stderr
+            node_modules/bw-board gui-inputs/hdd.img > gui-setup/owned-hdd.stdout 2> gui-setup/owned-hdd.stderr
           cp overlay/scratch-gui/static/roms/free-386-bochs-bios.rom gui-inputs/bios.bin
           cp overlay/scratch-gui/static/roms/free-386-vgabios-lgpl.bin gui-inputs/vga.bin
       - name: One official frontend acquisition and two serial genuine v7 UI scenarios
@@ -870,7 +870,7 @@ jobs:
           echo '45b1fa7c52dd996c3bfa5e352ffcd410781b952a6ad629f15a4c9ec4bbaefc5a  gui-inputs/FD14-FloppyEdition.zip' | sha256sum --check
           unzip -p gui-inputs/FD14-FloppyEdition.zip 120m/x86BOOT.img > gui-inputs/floppy.img
           timeout 30s node scripts/prepare-i80386-freedos-interaction.mjs \
-            node_modules/cw-board gui-inputs/hdd.img > gui-setup/owned-hdd.stdout 2> gui-setup/owned-hdd.stderr
+            node_modules/bw-board gui-inputs/hdd.img > gui-setup/owned-hdd.stdout 2> gui-setup/owned-hdd.stderr
           cp overlay/scratch-gui/static/roms/free-386-bochs-bios.rom gui-inputs/bios.bin
           cp overlay/scratch-gui/static/roms/free-386-vgabios-lgpl.bin gui-inputs/vga.bin
       - name: One official frontend acquisition and two serial genuine v8 UI scenarios
@@ -1069,7 +1069,7 @@ jobs:
           echo '45b1fa7c52dd996c3bfa5e352ffcd410781b952a6ad629f15a4c9ec4bbaefc5a  gui-inputs/FD14-FloppyEdition.zip' | sha256sum --check
           unzip -p gui-inputs/FD14-FloppyEdition.zip 120m/x86BOOT.img > gui-inputs/floppy.img
           timeout 30s node scripts/prepare-i80386-freedos-interaction.mjs \
-            node_modules/cw-board gui-inputs/hdd.img > gui-setup/owned-hdd.stdout 2> gui-setup/owned-hdd.stderr
+            node_modules/bw-board gui-inputs/hdd.img > gui-setup/owned-hdd.stdout 2> gui-setup/owned-hdd.stderr
           cp overlay/scratch-gui/static/roms/free-386-bochs-bios.rom gui-inputs/bios.bin
           cp overlay/scratch-gui/static/roms/free-386-vgabios-lgpl.bin gui-inputs/vga.bin
       - name: One official frontend acquisition and two serial genuine v9 UI scenarios

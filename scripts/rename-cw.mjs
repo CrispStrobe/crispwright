@@ -67,6 +67,12 @@ export const EXCLUDED = [
     // vendored crispbasic catalog, fixture fetch lines, identity forms of the bw-board key):
     // edited by hand where the rename reaches them
     /^test\/(arcade-numeric-provenance|arcade-official-authoring-provenance|crispbasic-board-target-identity|fetch-pinning|package-provenance)\.test\.mjs$/,
+    // hash-approved sources: the native benchmark proof (scripts/lib/native-benchmark-fetch-pin.mjs)
+    // and the x86 HDD workflow (test/fixtures/i80386-repository-identity-review.json)
+    /^(overlay|packages)\/scratch-gui\/src\/lib\/bw-native-benchmarks\//,
+    /^\.github\/workflows\/i80386-hdd-gui-actual\.yml$/,
+    // byte-held by test/i80386-hdd-gui-actual.test.mjs (internal V8 tag isolation); comments only
+    /^\.github\/workflows\/(ack-z80-cpm|basic-oracle|makecode-arcade-bases|pascal-ack-image|target-performance)\.yml$/,
     // sealed study: the README is one of the source files its workflow binds (run.py SOURCE)
     /^scripts\/i80386-native-font-selection\//,
     /^packages\/crisp-basic\//, // CrispStrobe/crispbasic at the pin, blob-identical (crispbasic-vendor-identity)

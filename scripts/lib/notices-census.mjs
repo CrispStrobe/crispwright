@@ -273,7 +273,8 @@ export const judge = ({notices, owner, items}) => {
             continue;
         }
         if (it.kind === 'rom') {
-            const ownRepo = it.repo && (owner ? new RegExp(escapeRe(owner), 'i').test(it.repo) || ['cw-board', 'sb3-creator', 'cw-circuit-ui'].includes(it.repo) : false);
+            const ownRepo = it.repo && (owner ? new RegExp(escapeRe(owner), 'i').test(it.repo) || (it.repo === 'sb3-creator' || /^[bc]w-(?:board|circuit-ui)$/.test(it.repo)) : false);
+            // Shipped ROM manifests record the package name they were built from (bw-* before RENAME-CW).
             if (ownRepo) continue; // own code: a manifest naming the owner's repo
             if (!notices.includes(it.name)) findings.push(`${it.evidence}: shipped ROM with ${it.manifest ? `a manifest naming ${it.repo}` : 'no provenance manifest'} and no notice naming the file`);
             continue;

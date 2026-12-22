@@ -62,9 +62,9 @@ jobs:
         with:
           node-version: 22
 
-      # The emulated engine runs on cw-board's Z80 machine: basic-twin-oracle.js
-      # imports `cw-board/bbc-z80-runner.js`, so the oracle needs it installed.
-      - name: Install source-test dependencies (brings cw-board)
+      # The emulated engine runs on bw-board's Z80 machine: basic-twin-oracle.js
+      # imports `bw-board/bbc-z80-runner.js`, so the oracle needs it installed.
+      - name: Install source-test dependencies (brings bw-board)
         run: npm ci --ignore-scripts --no-audit --no-fund
 
       # BBCSDL's console build assembles one data file with nasm; everything else
