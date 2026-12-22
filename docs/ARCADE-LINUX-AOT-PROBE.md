@@ -3335,12 +3335,23 @@ Production commit tested at `c65b7280429cd20bb009e43a7f147501746377ed`.
   transition resume after the melody. The mapped native route still
   needs a suspension and resumption implementation.
 - The unchanged Things to Do When You’re Bored archive now matches the
-  approach across two Crossy Road traffic lanes, collision with a car,
-  reset to the start, and a retry. The final replay covers 260 exact
+  Crossy Road approach, collision with a car, reset to the start,
+  and a retry through the first lane. The final replay covers 260 exact
   Crossy Road frames and retains the original 180 Geometry Dash frames.
   Its level12 tileset lacks the unique asset used by the
   win trigger. A playable completion fixture therefore needs an explicit
   project variant with that asset added.
+
+The native audit rechecked 1,199 archived projects and verified every input hash. Smoke passes increased from 518 to 520, with zero previous passes lost. 0 prior smoke frame-hash sets changed.
+
+Pinned offline PXT built each new native smoke pass.
+
+- `IagoMar/dancce_game`
+- `valgolei/vaisseau`
+
+The integrated suite passed 291 tests. Five replay scripts checked 477 exact RGB and sprite-pose samples and the two missing string receiver failures. The mapped wall-melody timeline was recorded in PXT to guide the remaining native continuation.
+
+Tested source `c368e623ec00357c9d4253f2c64ca82771f91f9d`.
 
 ### Next Linux Arcade capabilities
 
