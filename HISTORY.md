@@ -7,6 +7,17 @@ and `LANES.md`.
 
 ## 2026-12-22
 
+- Plan hygiene ([#2953](https://github.com/CrispStrobe/crispwright/pull/2953)): moved to HISTORY after checking *Done when* against main:
+  - HIL-PTY-GDB, host PTY/TCP UART bridge and GDB RSP server for STM32/RV32/AVR: [#2902](https://github.com/CrispStrobe/crispwright/pull/2902) (`500ab12566`); `test/hil-pty-gdb.test.mjs` 7/7 pass.
+  - PART-WIZARD, custom part wizard, `.sb3` round-trip and `validate_custom_part`: [#2897](https://github.com/CrispStrobe/crispwright/pull/2897) (`5119804bcf`); `test/custom-part-wizard.test.mjs` 7/7 pass. Breadboard simulation of a wizard part stays open in PLAN.
+  - CAD-ENCLOSURE-STL, board-aware watertight enclosure STL and `export_enclosure_stl`: [#2895](https://github.com/CrispStrobe/crispwright/pull/2895) (`149d187c93`); `test/cad-enclosure-stl.test.mjs` 7/7 pass.
+  - EDU-TRAINER, locked trainer preset and 5 bilingual labs (10 checks): [#2903](https://github.com/CrispStrobe/crispwright/pull/2903) (`24755e401a`); `test/edu-trainer-labs.test.mjs` 4/4 pass.
+  - WEBSERIAL-UNIFIED, ESP32 SLIP and AVR STK500v1 framers with mock-stream tests: [#2865](https://github.com/CrispStrobe/crispwright/pull/2865) (`6830584854`); `test/mcp-and-webserial.test.mjs` 3/3 pass. MCP-READONLY landed in the same PR; its part-pinout tool stays open in PLAN.
+  - Robot Lab virtual transports wired into the pane, `KNOWN_DEAD` empty: [#1274](https://github.com/CrispStrobe/crispwright/pull/1274) (`ab8403e718`, 2026-10-23).
+  - Pascal December PRs (#2318 to #2366) verified: merged or folded into #2250, #2335, #2361, #2363, all ancestors of main; per-PR table in notes/pascal.md.
+  - Closed circuit PRs #1515, #1516, #1517, #1538: all ancestors of the #1536 merge `81d8f4929a`; recorded in notes/circuits.md.
+  - #2647 is on main through #2687 (`913a5bd682`); #2641 and #2638 merged 2026-12-12; recorded in notes/retro-machines.md.
+
 - Main green: Build 50962648955 on 0cb84bce95 completed with 57 jobs passed and none failed, the first complete green main Build since 77d78cfc5. Main reds round 5 (#2931): Arcade export reads menu-shadow buttons; 27 cw-board parts catalogued; nRF24 bench seated; schematic ports; Stage-bus teardown order; then the regressions merged meanwhile (#2894 test panels, #2902 HIL GDB readiness race, #2919 Lab Tools labels, #2928/#2932/#2937 Arcade gates, #2935 duplicate Pascal CP/M lessons), the MCP budget timer, the Arcade build's cw-circuit-ui fingerprint, and a 40-minute unit shard limit.
 
 ## 2026-12-21

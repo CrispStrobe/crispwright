@@ -14,8 +14,7 @@ sections below when PLAN.md and ROADMAP.md were restructured.
   *Done when:* upstream extension calls `runtime.rcxDownload`, the pin moves into Lite, and a test drives blocks through the hook.
 - Implement `generateNQC(project)` in sb3-creator with refusal by name for NQC limits, then decide `TWO_WAY` only after `nqcToPseudocode` exists.
   *Done when:* `generateNQC` returns `{ok, nqc, reasons}` with refusal tests for 32 variables, 10 tasks and nested/recursive subs.
-- Wire Robot Lab virtual transports (`lib/bw-sim/transports/`) into `sim-lab-pane.jsx` after the open Robot Lab PRs land, and remove them from KNOWN_DEAD.
-  *Done when:* the pane offers scene bricks on these routes during a Lab connect and the six files leave KNOWN_DEAD in `test/no-dead-overlay-modules.test.mjs`.
+- Robot Lab virtual transports: wired into the pane by #1274 (`ab8403e718`, 2026-10-23); KNOWN_DEAD in `test/no-dead-overlay-modules.test.mjs` is now empty. Done.
 - Localize Code route labels "EMVM console", "Linux 68K console", "PC/XT boot floppy" via a route-id to `{en, de}` lookup in the Code tab run menu.
   *Done when:* German run menu shows translated labels and the three entries leave the exemption sets in `test/i18n-no-hardcoded-strings.test.mjs`.
 - Add the electrical-equivalence schematic gate: assert each rendered schematic is the same circuit the simulator solves (ROADMAP §6 "next gate").

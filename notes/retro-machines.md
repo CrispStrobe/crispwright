@@ -10,10 +10,14 @@ were moved here verbatim from the old PLAN.md and ROADMAP.md (ROADMAP.md was rem
 The fuller wording of the tasks that PLAN.md condenses, as extracted from the
 sections below when PLAN.md and ROADMAP.md were restructured.
 
-- T-B1: land #2647 (with #2641 and #2638) on main.
-  *Done when:* all three are merged into main with green CI (verify whether done).
-- T-B2: rebase or close #2639.
-  *Done when:* #2639 is rebased and merged, or closed with a reason.
+- T-B1 (checked 2026-12-22): #2638 and #2641 merged 2026-12-12 (`0b74e89f2a`, `b48ff8f9e0`). #2647 was closed
+  with the comment that every commit is an ancestor of main through the integration PR #2687
+  (`913a5bd682`); `gh api compare` confirms. Done.
+- T-B2 (open, narrowed in PLAN.md): #2639 "run BBC example programs across Code BASIC profiles" was closed
+  2026-12-11 without a comment. Its single commit `ebab643633` (docs/BASIC-EXAMPLE-SWEEP.md,
+  `scripts/basic-example-sweep*.mjs`, `bbc-z80-text-host.js`, `basic-dialect-check.js`, importer and
+  `retro-chips.js` edits, `test/basic-example-sweep.test.mjs`) is 2112 commits behind main and none of its
+  new files exist on main. Re-landing needs a rebase onto current main; the owner may instead drop it.
 - Complete remaining CPC 6128/C64 tasks T-B3 to T-H2 in docs/RETRO-MACHINES.md.
   *Done when:* each task meets its definition of done in docs/RETRO-MACHINES.md.
 - Spectrum TZX and snapshot intake (lanes/2026-12-06-spectrum-picker-tape-snapshot.md).

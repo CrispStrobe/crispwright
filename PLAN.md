@@ -126,8 +126,8 @@ Rules for this file (read before editing):
 
 ## Retro machines: CPC, C64, Spectrum, Bill Shen — [notes](notes/retro-machines.md)
 
-- Re-land or drop the retro follow-ups closed unmerged: #2647 (re-vendored CPC/C64 ROMs by script and more; closed 12-12) and #2639 (Electron starter BASIC programs; closed 12-11). Neither head is on main.
-  *Done when:* each change is on main through a new PR, or recorded in notes/retro-machines.md as dropped with a reason.
+- Re-land or drop #2639 (BBC example sweep across Code BASIC profiles; closed 12-11, one commit `ebab643633` not on main, see the notes).
+  *Done when:* the change is on main through a new PR, or recorded in notes/retro-machines.md as dropped with a reason.
 - Finish CPC 6128/C64 tasks T-B3 to T-H2 in docs/RETRO-MACHINES.md, and Spectrum TZX/snapshot intake.
   *Done when:* each meets its definition of done there and in lanes/2026-12-06-spectrum-picker-tape-snapshot.md.
 - SHEN-0/1: Z80ALL provenance contract, then a bw-board engine (banking, video RAM, PS/2, VBlank IRQ).
@@ -161,15 +161,13 @@ Rules for this file (read before editing):
   *Done when:* both replays pass with recorded hashes and the job succeeds.
 - Qualify the next CrispLib driver batch (environmental sensor, buffered SSD1306, timed actuator) in five languages; make the three skipped STC cases run.
   *Done when:* recorded in docs/CRISPLIB-CIRCUIT-QUALIFICATION.md and the STC cases pass instead of skipping.
-- Older campaign residue: the causes of the four failed gates in Build 40869128682 (from the retained originals), the profiling-build initial-JavaScript byte guard, and reconciliation notes on the closed PRs #1515, #1516, #1517 and #1538.
-  *Done when:* docs/CIRCUIT-INSTRUMENT-REGRESSION.md names a cause per failed gate (or the owner closes them as superseded by green Build 41735633603), a hosted run shows the byte guard failing on growth, and each closed PR names its landing.
+- Older campaign residue: the causes of the four failed gates in Build 40869128682 (from the retained originals), and the profiling-build initial-JavaScript byte guard.
+  *Done when:* docs/CIRCUIT-INSTRUMENT-REGRESSION.md names a cause per failed gate (or the owner closes them as superseded by green Build 41735633603), and a hosted run shows the byte guard failing on growth.
 - Owner chooses the next circuit priority from the candidates in the notes.
   *Done when:* the decision is recorded and a lane claim is opened.
 
 ## Pascal variants — [notes](notes/pascal.md)
 
-- Verify the merge state and landing commit of the 5 December Pascal PRs (#2318 … #2366, listed in the notes).
-  *Done when:* each is recorded as merged or closed, with the deployed pin.
 - Profile the Firefox P5 interpreter (#2363) on the seven-vector CRC workload before promoting it.
   *Done when:* it finishes within budget or a profile explains why, and the decision is in services/pascal-variants/p5/README.md.
 - Adopt ACK #177's live-output SDK and a provider-capable ACK package (#171/#172) for BW-PAS-03.
@@ -278,8 +276,6 @@ Rules for this file (read before editing):
   *Done when:* the pin moves into Lite and a test drives blocks through the hook.
 - `generateNQC(project)` in sb3-creator with refusal by name for NQC limits.
   *Done when:* it returns `{ok, nqc, reasons}` with refusal tests for the limits.
-- Wire the Robot Lab virtual transports into `sim-lab-pane.jsx`.
-  *Done when:* the six files leave KNOWN_DEAD in `test/no-dead-overlay-modules.test.mjs`.
 - Localize the Code route labels (§4.13).
   *Done when:* German shows translations and the three entries leave the i18n exemption sets.
 - Schematic electrical-equivalence gate (§6).
@@ -292,39 +288,31 @@ Rules for this file (read before editing):
 - Owner decides whether restoring the collapsed stage strip uses the `FIT` width instead of the `m` share.
   *Done when:* recorded in the notes, and if FIT, `npm run probe:layout -- --report` shows it.
 
-## Next wave: Instruments, HIL, ESP32/Wi-Fi/BT, Web Serial, MCP & `cw-*` rename
+## Next wave: Instruments, HIL, ESP32/Wi-Fi/BT, Web Serial, MCP & `cw-*` rename — [notes](notes/next-wave.md)
 
-- **HIL-RCONTROL — Live simulator JSON-RPC bridge & `sim load` CLI:** Expose a local WebSocket/IPC control API (load firmware, pause/step/reset, read/write pins & part controls, query scope/meter, dump memory) and a CLI command for external IDE upload and automated lab grading.
-  *Done when:* an automated Playwright/Node harness drives a live session end-to-end via the RPC API (upload HEX/ELF → toggle input → assert LED/UART/scope reading).
-- **HIL-PTY-GDB — Host PTY UART bridge & local GDB RSP server (desktop/Tauri) *(implemented)*:** Allow simulated MCU UARTs to bind to a host PTY/TCP port and expose a GDB Remote Serial Protocol stub over the existing debug adapters (`overlay/scratch-gui/src/lib/hil-gdb-rsp.js`, `scripts/hil-pty-gdb-server.mjs`, verified by `test/hil-pty-gdb.test.mjs`).
-  *Done when:* a host serial test client exchanges bytes with simulated firmware over PTY and GDB attaches, sets a breakpoint, and inspects registers on STM32/RV32/AVR.
-- **MCP-READONLY — Read-only local/CLI MCP server:** Expose a zero-key, read-only MCP subcommand letting external coding assistants query part pinouts/footprints, `LANGUAGE-DEVICE-MATRIX.md`, circuit SPICE/DRC diagnostics, and CLI measurements.
-  *Done when:* MCP tool calls return structured part metadata, netlist diagnostics, and measurement JSON with zero external network calls.
-- **CIRCUIT-PREFLIGHT — Plain-language pre-flight Circuit Check & stress indicators:** Elevate operating-point checks into instant plain-language warnings (missing LED current-limiting resistor, rail short, 3.3V/5V logic-level mismatch) plus optional visual overcurrent stress and battery-life estimation.
+- **HIL-RCONTROL:** local WebSocket/IPC control API and a `sim load` CLI for external upload and lab grading.
+  *Done when:* an automated Playwright/Node harness drives a live session end-to-end via the RPC API (upload HEX/ELF, toggle input, assert LED/UART/scope reading).
+- **MCP-READONLY (remaining gap):** the zero-key read-only MCP server exists (#2865), but no tool returns part pinouts or footprints.
+  *Done when:* an MCP tool call returns structured pinout and footprint metadata for a named part with zero network calls, covered in `test/mcp-and-webserial.test.mjs`.
+- **CIRCUIT-PREFLIGHT:** plain-language pre-flight Circuit Check (missing LED resistor, rail short, 3.3V/5V mismatch) with optional stress and battery-life indicators.
   *Done when:* faulted breadboard fixtures surface exact human-readable warnings with pin/component names before and during simulation.
-- **WEBSERIAL-UNIFIED — Zero-install Web Serial flasher across MCUs:** Extend the DOM-free flasher ESM package to support one-click browser Web Serial flashing for `esptool` SLIP (ESP32/S3/C3) and `stk500v1` (AVR) alongside STC 8051 and Pico UF2.
-  *Done when:* protocol unit tests verify SLIP/STK500 framing and checksums against mock serial streams.
-- **ESP32-WIFI-BT-UI — Surface `CrispStrobe/esp32sim` Wi-Fi AP, Live Network/pcap & Virtual BT/BLE in UI:** Wire `CrispStrobe/esp32sim`'s `BwBoard`, virtual 802.11 AP/Network inspector, and `Esp32BtAirAdapter` (`ble:adv` / `ble:gatt` / `btc:rfcomm`) into the Circuit & Debugger panes (keeping external host networking gated by `BW_REMOTE_CODE_POLICY`).
+- **ESP32-WIFI-BT-UI:** surface `CrispStrobe/esp32sim` Wi-Fi AP, network/pcap inspector and virtual BT/BLE in the Circuit and Debugger panes (external networking stays behind `BW_REMOTE_CODE_POLICY`).
   *Done when:* an unmodified ESP32 bridge firmware boots in Wasm, advertises over `air.js`, and exchanges packets with a virtual hub offline.
-- **PART-WIZARD — Custom simulatable component wizard (implemented):** Guided part creator (`overlay/scratch-gui/src/lib/custom-part-wizard.js`: SVG footprint + pin roles + SPICE `.subckt` or CSP-safe declarative behavioral model, EN/DE preset templates, `.sb3` `crispwrightCustomParts` round-trip, and `validate_custom_part` MCP tool in `scripts/crispwright-mcp.mjs`, verified by `test/custom-part-wizard.test.mjs`).
-  *Done when:* a user-authored part round-trips through `.sb3` save/load and simulates cleanly on a breadboard.
-- **CAD-ENCLOSURE-STL — Board-aware 3D enclosure / mount STL export *(implemented)*:** Generate a parametric 3D-printable tray/case with port and screen cutouts from active Circuit board/display/button coordinates (`overlay/scratch-gui/src/lib/cad-enclosure-stl.js`, MCP tool `export_enclosure_stl`, verified by `test/cad-enclosure-stl.test.mjs`).
-  *Done when:* exported STL passes manifold/watertight validation with cutouts matching board footprint dimensions.
-- **ROBOT-MATS — feed the Robot Lab challenge mats live telemetry (see notes/standing-debt.md §4.14):** #2918 put the mat selector, SVG preview, score panel and Run A/B controls in the challenge list (`sim-lab-challenge-mats.jsx`, `lib/robot-mats-ui-state.js`), but nothing fills `matTelemetrySamples`, so the score never leaves Ready. Load the selected mat as a floor in the 3D world (`lib.createMat`), map the robot's pose into the mat's 1200×800 plane, and append `{t, x, y, headingDeg, speed, error}` samples while a run plays. Done when a scripted run on `line-follower-oval` shows a nonzero live score and Save Run A then Compare draws both runs in the Time Plot, in a test that drives the pane.
-  *Done when:* two recorded runs overlay cleanly in Time Plot and deterministic mat scoring passes in CI.
-- **EDU-TRAINER — All-in-one university trainer preset & PID/protocol lab wave *(implemented)*:** Locked trainer-board circuit preset (ESP32-S3 MCU + mux 7-seg + 4x4 keypad + 16x2 I2C LCD + `thermal_plant` + piezo buzzer) with 5 bilingual EN/DE guided labs and deterministic functional verification harnesses (`overlay/scratch-gui/src/lib/edu-trainer-labs.js`, MCP tools `list_edu_trainer_labs` / `run_edu_trainer_lab`, verified by `test/edu-trainer-labs.test.mjs`).
-  *Done when:* all 5 lab circuits pass automated functional checks across English and German locales.
-- **SPICE-PARITY-UI-MCP — Full SPICE3 / Analog IC Solver Parity in Circuit Lab & MCP:** Wire `bw-board`'s SPICE3 parity wave (`SPICE-AC-COMPLEX` native complex sparse LU, `SPICE-TRAN-TRAP` trapezoidal + adaptive timestep transient, `SPICE-SOURCES` `E`/`G`/`H`/`F`, `SPICE-PARASITICS` cap ESR/ESL & inductor DCR/core-loss, `SPICE-VDMOS`, `SPICE-BSIM3` `LEVEL=49`, `SPICE-BATCH-MOS`, `SPICE-DECK-PARSER` `.subckt`/`.lib`/`.include`/`.param`, `SPICE-DIAG-STREAM`, and `SPICE-PARITY-100`) into CrispWright's Circuit Lab (SPICE `.cir`/`.sp` deck import, Bode/transient controls, `.measure` readouts) and `scripts/crispwright-mcp.mjs` (`spice_validate`, `spice_simulate`, `spice_measure` returning typed diagnostics with node/element IDs).
-  *Done when:* vendor `.subckt`/`.lib` SPICE decks import and simulate offline in Circuit Lab and MCP with `ngspice`-verified parity across the 100-circuit benchmark suite.
-- **AGENT-COEDIT-LINT — Live agent presence, Activity log & schematic drawing-quality linter (`check_drawing`):** Show a live presence banner, cursor highlight, and Activity log when MCP/control API edits an open schematic; add file-locking/conflict detection for concurrent headless runs; and enforce a schematic drawing-quality linter (`check_drawing`) rejecting placeholder boxes, label-only spaghetti, and wire-through-pin shorts with actionable fixes.
-  *Done when:* headless MCP edits surface live presence/Activity entries, concurrent edits detect conflicts cleanly, and `check_drawing` catches and reports layout defects deterministically.
-- **MCP-CARDS-BUDGETS — MCP rich visual cards, async long-run tasks & resource budgets:** Attach compact schematic/plot preview payloads to MCP tool responses for capable clients, expose async task status/cancel endpoints for long analyses (Monte Carlo/FMEA/corner sweeps), and enforce `--max-memory` / `--timeout` budgets with actionable error hints.
+- **PART-WIZARD (remaining gap):** the wizard, `.sb3` round-trip and `validate_custom_part` tool exist; no test places a wizard part on a breadboard and simulates it.
+  *Done when:* a test loads a user-authored part from a saved `.sb3`, seats it on a breadboard and simulates it cleanly.
+- **ROBOT-MATS:** feed the Robot Lab challenge mats live telemetry; nothing fills `matTelemetrySamples` in `sim-lab-pane.jsx`, so the score never leaves Ready (details: notes/next-wave.md, notes/standing-debt.md §4.14).
+  *Done when:* a pane-driving test shows a nonzero live score on a scripted `line-follower-oval` run, and Save Run A then Compare draws both runs in the Time Plot with deterministic scoring in CI.
+- **SPICE-PARITY-UI-MCP:** wire `bw-board`'s SPICE3 parity wave into Circuit Lab (deck import, Bode/transient, `.measure`) and the MCP `spice_*` tools.
+  *Done when:* vendor `.subckt`/`.lib` decks import and simulate offline in Circuit Lab and MCP with `ngspice`-verified parity across the 100-circuit benchmark suite.
+- **AGENT-COEDIT-LINT:** live agent presence and Activity log for MCP/control-API edits, file-locking for concurrent headless runs, and a `check_drawing` schematic linter.
+  *Done when:* headless MCP edits surface live presence/Activity entries, concurrent edits detect conflicts cleanly, and `check_drawing` reports layout defects deterministically.
+- **MCP-CARDS-BUDGETS:** rich preview payloads, async task status/cancel for long analyses, and `--max-memory` / `--timeout` budgets in MCP.
   *Done when:* long-running MCP analyses report progress and cancel cleanly, and budget-exceeded runs exit with structured diagnostics instead of OOMing.
-- **MCU-SYNC-BREAKPOINTS — Synchronized circuit-wide MCU breakpoints & pin-map HAL export:** Allow line breakpoints in MCU code to freeze the entire analog/digital circuit solver at the exact instant (with Step/Continue/Variables inspection), overlay color-coded live pin states (`HIGH`/`LOW`/`Hi-Z`/`PWM`/`ANALOG`) on MCU symbols, and export starter pin-map/HAL code directly from schematic wiring.
+- **MCU-SYNC-BREAKPOINTS:** MCU line breakpoints that freeze the whole circuit solver, live pin-state overlays, and pin-map/HAL export.
   *Done when:* hitting a breakpoint in AVR/RP2040/STM32/ESP32 firmware freezes analog node voltages and scope traces in lockstep and resumes cleanly on Continue.
-- **PARITY-TIERS-LIVE — Tiered verification harness & live-vs-batch solver parity gate:** Organize analog/mixed-signal verification into quick/pre-release/full tiers with JSON/HTML reports explicitly separating SPICE-reference parity from closed-form/datasheet checks, and add a CI gate verifying live-engine frames match batch transient results.
+- **PARITY-TIERS-LIVE:** quick/pre-release/full verification tiers with JSON/HTML reports, plus a live-vs-batch solver parity gate.
   *Done when:* tiered verification produces deterministic JSON/HTML reports and the live-vs-batch gate passes across reference RC/RLC/nonlinear fixtures.
-- **MODEL-PROVENANCE-CMP — Component model provenance badges & side-by-side model comparator:** Track datasheet verification status (`verified`, `datasheet-corrected`, `unverified`) and extracted key specs (GBW, slew rate, `Rds(on)`, `Vf`) per part model, with a picker dialog plotting 2–3 candidate models' curves and specs side by side before assignment.
-  *Done when:* part picker displays provenance badges and renders live overlaid comparison curves for at least 2 candidate transistors/op-amps.
-- **RENAME-CW — Final repository & package prefix rename (`Brickwright` → `CrispWright`, `bw-*` → `cw-*`):** After active release and feature waves settle, rename GitHub repositories (`brickwright` → `crispwright`, `bw-board` → `cw-board`, `bw-circuit-ui` → `cw-circuit-ui`, `brickwright-bridges` → `crispwright-bridges`, etc.), update package prefixes/imports/pins/CI paths atomically in one coordinated sweep, and verify all tests and distribution channels stay green.
-
+- **MODEL-PROVENANCE-CMP:** model provenance badges and a side-by-side model comparator in the part picker.
+  *Done when:* the part picker displays provenance badges and renders live overlaid comparison curves for at least 2 candidate transistors/op-amps.
+- **RENAME-CW (remaining gap):** the GitHub repositories are renamed (`crispwright`, `cw-board`, `cw-circuit-ui`, `crispwright-bridges`), but the source still imports `bw-board` and `bw-circuit-ui` (about 1,800 tracked files), `package.json` is named `brickwright`, and CI paths use the old names.
+  *Done when:* `git grep -l "bw-board\|bw-circuit-ui\|brickwright-bridges"` finds only HISTORY.md and notes, package names and `vendor-pins.json` use `cw-*`, and the unit and CI gates stay green.

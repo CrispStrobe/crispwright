@@ -702,8 +702,10 @@ Checked on main `cd11d893e` for the PLAN.md "(verify whether done)" audit.
 - Build 40869128682 (2026-10-29, `2e7846f8`, failure): docs/CIRCUIT-INSTRUMENT-REGRESSION.md still
   says the causes were not established from the retained originals. The later green run passes
   the same gates, which is not a cause. Kept open.
-- #1515, #1516, #1517, #1538 were closed on 2026-10-29 with no comment naming PR1536 as their
-  landing (#1538's last comment is a check result). Kept open.
+- #1515, #1516, #1517, #1538 were closed on 2026-10-29 with no comment naming a landing. Checked
+  2026-12-22 with `gh api compare`: each head (`dd65910fea`, `a18d5cd46b`, `26f3866cc8`,
+  `93aba75473`) is an ancestor of the PR1536 merge commit `81d8f4929a`, so all four were already
+  integrated when #1536 landed (2026-10-29). Recorded as done; no comment was added to the closed PRs.
 - CUI S040 adoption: PR1622 was closed in favour of #1659, then #1691, which merged
   (`e2cedcac`, 2026-11-10). Main adopted CUI `9d7a9a26` in `a1a02c8d2a` and later moved on to
   `6b4d7029`. Recorded as done. The hosted S040 replay stays in the separate gallery task.
