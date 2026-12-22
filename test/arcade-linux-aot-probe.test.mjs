@@ -1023,6 +1023,26 @@ for (const [label, before, after, diagnostic] of [
     });
 }
 
+test('blocking wall music is elided only when the project cannot install a tilemap', () => {
+    const source = `
+scene.onHitWall(SpriteKind.Projectile, (projectile, location) => {
+    sprites.destroy(projectile)
+    music.play(music.melodyPlayable(music.jumpDown), music.PlaybackMode.UntilDone)
+})
+scene.setBackgroundColor(8)
+`;
+    assert.doesNotMatch(lowerArcadeProbe(source), /game_register_wall_hit/);
+    const installMap = `function later() { tiles.setCurrentTilemap(${oneTile}) }
+`;
+    assert.throws(() => lowerArcadeProbe(installMap + source), /Use blocking Arcade music/);
+    const manifest = {name: 'late-map', dependencies: {device: '*'}, files: ['main.ts', 'terrain.ts']};
+    const files = {'pxt.json': JSON.stringify(manifest), 'main.ts': source, 'terrain.ts': installMap};
+    assert.throws(() => lowerArcadeProbe(source, 'main.ts', files), /Use blocking Arcade music/);
+    const legacy = {...manifest, dependencies: {...manifest.dependencies, 'color-coded-tilemap': '*'}, files: ['main.ts']};
+    assert.throws(() => lowerArcadeProbe(source, 'main.ts', {'pxt.json': JSON.stringify(legacy), 'main.ts': source}),
+        /Use blocking Arcade music/);
+});
+
 test('controller events retain their edge and held-state queries in generated C', async () => {
     const controllerSource = await readFile(new URL('../scripts/probes/arcade-linux-aot/controller-game.ts', import.meta.url), 'utf8');
     const result = lowerArcadeProbe(controllerSource, 'controller-game.ts');

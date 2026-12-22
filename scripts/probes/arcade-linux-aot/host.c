@@ -4792,11 +4792,16 @@ void game_dialog_append_text(struct arcade_dialog_buffer *buffer, const char16_t
     buffer->data[buffer->length] = 0;
 }
 
-int32_t game_text_length(struct arcade_text_value value, const char *source, int line) {
-    if (value.kind != ARCADE_TEXT_STRING) {
-        fprintf(stderr, "%s:%d: Expected an Arcade string receiver.\n", source, line);
+static void require_text_receiver(enum arcade_text_kind kind, const char *source, int line) {
+    if (kind != ARCADE_TEXT_STRING) {
+        fprintf(stderr, "%s:%d: Expected an Arcade string receiver. Received %s.\n",
+            source, line, kind == ARCADE_TEXT_NULL ? "null" : "undefined");
         exit(EXIT_FAILURE);
     }
+}
+
+int32_t game_text_length(struct arcade_text_value value, const char *source, int line) {
+    require_text_receiver(value.kind, source, line);
     int32_t length = 0;
     while (value.data[length]) length++;
     return length;
@@ -4837,14 +4842,79 @@ int32_t game_text_char_code_at(struct arcade_text_value value, double index, con
     return index >= 0 && index < length ? value.data[(int32_t)index] : 0;
 }
 
-int32_t game_text_compare(struct arcade_text_value left, struct arcade_text_value right) {
-    size_t index = 0;
-    while (left.data[index] && left.data[index] == right.data[index]) index++;
-    return (left.data[index] > right.data[index]) - (left.data[index] < right.data[index]);
+static int32_t compare_text_units(const char16_t *left, const char16_t *right) {
+    while (*left && *left == *right) {
+        left++;
+        right++;
+    }
+    return (*left > *right) - (*left < *right);
+}
+
+static bool text_numeric_space(char16_t unit) {
+    return (unit >= 0x09 && unit <= 0x0d) || (unit >= 0x2000 && unit <= 0x200a) ||
+        unit == 0x20 || unit == 0xa0 || unit == 0x1680 || unit == 0x2028 ||
+        unit == 0x2029 || unit == 0x202f || unit == 0x205f || unit == 0x3000 || unit == 0xfeff;
+}
+
+// The only numeric comparison of a UTF-16 string here is against null,
+// which coerces to zero. A valid nonzero base-prefixed integer is positive.
+static double text_number_for_ordering(const struct arcade_text_value *value) {
+    const char16_t *start = value->data;
+    const char16_t *end = start;
+    while (*end) end++;
+    while (start < end && text_numeric_space(*start)) start++;
+    while (end > start && text_numeric_space(end[-1])) end--;
+    if (start == end) return 0;
+    if (end - start > 2 && start[0] == u'0') {
+        const char16_t prefix = start[1] | 0x20;
+        const int base = prefix == u'x' ? 16 : prefix == u'o' ? 8 : prefix == u'b' ? 2 : 0;
+        if (base) {
+            static const char digits[] = "0123456789abcdef";
+            bool positive = false;
+            for (const char16_t *p = start + 2; p < end; p++) {
+                const char *digit = *p < 0x80 ? memchr(digits, *p | 0x20, (size_t)base) : NULL;
+                if (!digit) return NAN;
+                positive |= digit != digits;
+            }
+            return positive ? 1 : 0;
+        }
+    }
+
+    char number[sizeof(value->data) / sizeof(value->data[0])];
+    const size_t length = (size_t)(end - start);
+    for (size_t i = 0; i < length; i++) {
+        if (start[i] > 0x7f) return NAN;
+        number[i] = (char)start[i];
+    }
+    number[length] = 0;
+    if (!strcmp(number, "Infinity") || !strcmp(number, "+Infinity")) return INFINITY;
+    if (!strcmp(number, "-Infinity")) return -INFINITY;
+    if (strspn(number, "0123456789+-.eE") != length) return NAN;
+    char *parsed_end;
+    const double result = strtod(number, &parsed_end);
+    return parsed_end == number + length ? result : NAN;
+}
+
+double game_text_ordering(struct arcade_text_value left, struct arcade_text_value right) {
+    if (left.kind == ARCADE_TEXT_STRING && right.kind == ARCADE_TEXT_STRING) {
+        return compare_text_units(left.data, right.data);
+    }
+    if (left.kind == ARCADE_TEXT_UNDEFINED || right.kind == ARCADE_TEXT_UNDEFINED) return NAN;
+    if (left.kind == ARCADE_TEXT_STRING) return text_number_for_ordering(&left);
+    if (right.kind == ARCADE_TEXT_STRING) return -text_number_for_ordering(&right);
+    return 0;
+}
+
+int32_t game_text_compare(struct arcade_text_value left, struct arcade_text_value right,
+    const char *source, int line) {
+    require_text_receiver(left.kind, source, line);
+    if (right.kind == ARCADE_TEXT_STRING) return compare_text_units(left.data, right.data);
+    return game_text_ordering(left, right) < 0 ? -1 : 1;
 }
 
 bool game_text_equal(struct arcade_text_value left, struct arcade_text_value right) {
-    return left.kind == right.kind && game_text_compare(left, right) == 0;
+    return left.kind == right.kind &&
+        (left.kind != ARCADE_TEXT_STRING || compare_text_units(left.data, right.data) == 0);
 }
 
 bool game_text_equal_loose(struct arcade_text_value left, struct arcade_text_value right) {

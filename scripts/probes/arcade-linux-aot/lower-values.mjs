@@ -363,7 +363,7 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
             }
             if (ordered.has(op) && left.type === 'text' && right.type === 'text') {
                 return {type: 'boolean', code: orderedPair(([a, b]) =>
-                    `(game_text_compare(${a}, ${b}) ${ordered.get(op)} 0)`)};
+                    `(game_text_ordering(${a}, ${b}) ${ordered.get(op)} 0)`)};
             }
             if (arithmetic.has(op) || ordered.has(op)) {
                 requireType(node.left, left, 'number');
@@ -646,14 +646,14 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
         return value;
     }
 
-    function iteratorBinding (list, scope, type, description, shadowOuter = false) {
+    function iteratorBinding (list, scope, type, description, shadowOuter = false, shadowsSprite = false) {
         const [node] = list.declarations;
         if (!(list.flags & (ts.NodeFlags.Let | ts.NodeFlags.Const)) || list.declarations.length !== 1 ||
             !ts.isIdentifier(node.name) || node.initializer || node.type && node.type.getText(file) !== description) {
             refuse(list, `Use one let or const ${description} as the loop binding.`);
         }
         const shadowed = shadowOuter ? scope.get(node.name.text) : undefined;
-        const value = {...binding(node.name, scope, shadowed), type, mutable: !(list.flags & ts.NodeFlags.Const)};
+        const value = {...binding(node.name, scope, shadowed, shadowsSprite), type, mutable: !(list.flags & ts.NodeFlags.Const)};
         scope.set(value.name, value);
         return value;
     }
