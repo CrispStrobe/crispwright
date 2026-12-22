@@ -27,8 +27,8 @@ Rules for this file (read before editing):
   *Done when:* a `Vercel production deploy` run publishes, and `brickwright-version.json` reports a December main commit.
 - Owner decides how the site stays under Vercel's 15,000 files with room to grow (about 14,820 after `EXPECTED.md` left): pack each example's per-board circuit variants (~1,500 files) into one file, ship the LDraw parts library (1,747) as an archive, or another split.
   *Done when:* the decision is recorded and the built site has at least 2,000 files of headroom.
-- `verify-microbit-flash` fails intermittently on CI's Linux runner only: the editor holds just `DEVICE MICROBIT` after the fixture is typed (a late device-switch commit). Passed 2/2 locally against the failing run's own build.
-  *Done when:* the gate waits on the device switch's own completion, and 5 consecutive light3 runs pass.
+- `verify-microbit-flash` failed intermittently on CI's Linux runner (main Build 50975977461, #2929, #2924): the editor held only the device starter. The gate now waits for that starter to settle before typing (#2948).
+  *Done when:* 5 consecutive light3 runs on main pass.
 - Stop PRs merging past the unit tests: a PR that changes files the unit shards read cannot merge until its `ci:build` checks are green (2026-12-21: #2894, #2919 and #2928 merged on source checks alone and left 8 unit failures on main).
   *Done when:* a check on PRs fails while such a PR lacks a green `ci:build` run, proven on one PR with and one without the label.
 - Tie the Arcade official build's cw-circuit-ui `package.json` fingerprint in `build.yml` to the pin: it stayed at 44d7315b through two pin moves and failed the job (fixed by hand in #2931 and #2929).
