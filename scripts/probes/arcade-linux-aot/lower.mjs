@@ -3162,7 +3162,7 @@ if (game_has_ended()) goto arcade_script_end;`;
                 if (operator !== ts.SyntaxKind.EqualsToken) {
                     refuse(operation, 'Use a direct velocity assignment in a synchronous wall callback.');
                 }
-                const slot = target.slot === contact.spriteSlot ? target.slot : wallMotionSlot(target.slot, operation, true);
+                const slot = wallMotionSlot(target.slot, operation, true);
                 const amount = coordinateExpression(operation.right, scope);
                 return body([`const struct arcade_sprite_ref velocity_target = game_capture_sprite(${slot});`,
                     `const double velocity_amount = ${amount};`,
@@ -3333,9 +3333,9 @@ if (game_has_ended()) goto arcade_script_end;`;
     };
     function wallMotionSlot (slot, operation, velocity = false) {
         if (contact?.kind !== 'wall') return slot;
+        if (velocity && slot === contact.spriteSlot) return slot;
         if (slot === contact.spriteSlot || (!velocity && tileWaits)) {
-            refuse(operation, velocity ? 'Change sprite velocity outside the synchronous wall callback.' :
-                'Move sprites outside the synchronous wall callback.');
+            refuse(operation, 'Move sprites outside the synchronous wall callback.');
         }
         // Aliases and nested wall callbacks may reach an active collision sprite.
         return `game_require_other_wall_sprite(${slot}, __FILE__, __LINE__)`;
@@ -4364,6 +4364,13 @@ if (game_has_ended()) goto arcade_script_end;`;
         }
         if (target?.member === 'setVelocity') {
             const slot = wallMotionSlot(target.slot, form, true);
+            if (contact?.kind === 'wall') {
+                const [x, y] = call(form, 2);
+                return body([`const struct arcade_sprite_ref velocity_target = game_capture_sprite(${slot});`,
+                    `const double velocity_x = ${coordinateExpression(x, scope)};`,
+                    `const double velocity_y = ${coordinateExpression(y, scope)};`,
+                    `game_velocity_precise(${resolveSprite('velocity_target')}, velocity_x, velocity_y);`]);
+            }
             return coordinateCall(form, scope, args => `game_set_velocity(${slot}, ${args.join(', ')})`,
                 args => `game_velocity_precise(${slot}, ${args.join(', ')})`) + ';';
         }

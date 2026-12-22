@@ -1227,8 +1227,8 @@ test('Arcade wall callbacks lower direct writes to the collision sprite velocity
     assert.match(result, /game_sprite_coordinate\(0, ARCADE_COORD_VX\)/);
     const active = lowerArcadeProbe(source.replace('verticalHit = true', 'target.vx = 0'), 'velocity-walls-game.ts');
     assert.match(active, /const struct arcade_sprite_ref velocity_target = game_capture_sprite\(wall_slot\);/);
-    assert.throws(() => lowerArcadeProbe(source.replace('verticalHit = true', 'target.setVelocity(0, 0)'), 'velocity-walls-game.ts'),
-        /velocity-walls-game\.ts:\d+:\d+ Change sprite velocity outside the synchronous wall callback/);
+    const method = lowerArcadeProbe(source.replace('verticalHit = true', 'target.setVelocity(0, 2.5)'), 'velocity-walls-game.ts');
+    assert.match(method, /game_capture_sprite\(wall_slot\);\s+const double velocity_x = \(double\)\(0\);\s+const double velocity_y = 2.5;\s+game_velocity_precise\(game_resolve_sprite\(velocity_target,/);
     assert.match(lowerArcadeProbe(source.replace('collected = true', 'target.setVelocity(1, 0)'), 'velocity-walls-game.ts'),
         /game_set_velocity\(tile_slot, 1, 0\)/);
 });
