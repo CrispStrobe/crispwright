@@ -42,9 +42,9 @@ test('rename-cw rules rewrite the old names and keep the kept identifiers', () =
 test('rename-cw never rewrites historical records, vendored trees or data', () => {
     for (const file of ['HISTORY.md', 'lanes/2026-12-22-x.md', 'docs/receipts/a/b.md', 'docs/validation/x/README.md',
         'packages/crisp-basic/README.md', 'docs/app-store-metadata.md', 'package-lock.json', 'vendor-pins.json',
-        'docs/OPEN-TASKS-2026-09-29.md', 'LICENSE', 'THIRD-PARTY-NOTICES.md']) {
+        'docs/EXAMPLE-2026-09-29.md', 'LICENSE', 'THIRD-PARTY-NOTICES.md']) {
         assert.ok(isExcluded(file), file);
     }
-    for (const file of ['README.md', 'PLAN.md', 'docs/CLI.md', 'notes/circuits.md']) assert.ok(!isExcluded(file), file);
+    for (const file of ['README.md', 'PLAN.md', 'docs/EXAMPLE.md', 'notes/circuits.md']) assert.ok(!isExcluded(file), file);
     assert.ok(EXCLUDED.length && KEPT.length && RULES.length);
 });
