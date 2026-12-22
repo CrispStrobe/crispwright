@@ -1,6 +1,6 @@
 # PyBadge CrispBASIC simulator compiler
 
-The loopback compiler accepts BASIC source from a configured CrispWright editor
+The loopback compiler accepts BASIC source from a configured Brickwright editor
 and returns an addressed ARM ELF. It uses the repository's pinned CrispBASIC
 compiler, the PyBadge PlatformIO SDK, and the UART startup used by the LabWired
 qualification. The service builds firmware only. The debugger executes it on the
@@ -108,7 +108,7 @@ preview uses a different endpoint.
 ## micro:bit V2 firmware download
 
 The same loopback service can build the pinned `microbit-v2` SDK target.
-Start it with `BW_ENABLE_MICROBIT_BASIC=1` and build CrispWright with
+Start it with `BW_ENABLE_MICROBIT_BASIC=1` and build Brickwright with
 `BW_CRISPBASIC_MICROBIT_ENDPOINT=http://127.0.0.1:8788/compile/microbit-v2`.
 The service sends BASIC through the pinned CrispBASIC compiler and PlatformIO
 and returns the nRF52833 Intel HEX. Use **micro:bit → BAS → Download format →
@@ -144,7 +144,7 @@ GCC, avr-size and avr-objcopy on its PATH. `AVR_CC`, `AVR_SIZE` and
 builds the board-specific runtime and checks flash and SRAM limits.
 
 Set `BW_CRISPBASIC_AVR_BOARD_ENDPOINT=http://127.0.0.1:8788/compile/avr`
-when building CrispWright. In Code, select the classic Arduino Nano,
+when building Brickwright. In Code, select the classic Arduino Nano,
 Mega 2560, or ATmega168P, choose BAS, and use Run or the green flag. Serial
 appears in Controller. The ATmega168P examples fit within 16 KiB of flash and
 512 bytes of static SRAM, reserving the other 512 bytes for the stack. The

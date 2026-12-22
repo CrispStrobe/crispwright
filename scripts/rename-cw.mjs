@@ -51,6 +51,10 @@ export const EXCLUDED = [
     // overlay examples are synced from sb3-creator (scripts/sync-examples.mjs, vendor-freshness):
     // renaming them here makes them stale; the rename belongs upstream in sb3-creator
     /^(overlay|packages)\/scratch-gui\/examples\//,
+    // Phase A renames prose that no path-filtered workflow watches. READMEs under these
+    // trees each start their own CI workflow (services, apps, probes ...): they move with
+    // the code in phase B, so the free-tier queue pays for one round, not two.
+    /^(services|apps|tools|scripts|firmware|examples|curriculum|overlay|packages)\//,
     // sealed study: the README is one of the source files its workflow binds (run.py SOURCE)
     /^scripts\/i80386-native-font-selection\//,
     /^packages\/crisp-basic\//, // CrispStrobe/crispbasic at the pin, blob-identical (crispbasic-vendor-identity)

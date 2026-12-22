@@ -6,7 +6,7 @@ virtual cassettes contain newly written BASIC programs. Each guided tour
 loads 37 files in sequence, starting with INTRO and returning to it after
 each of the 18 activities.
 
-## Export from CrispWright · Aus CrispWright exportieren
+## Export from Brickwright · Aus Brickwright exportieren
 
 Open **Code → BAS → Examples → Examples library**, search for **PIANO** or **INTRO**
 and expand the activity. Pick **EN** or **DE** on the **Acorn Electron**
@@ -81,7 +81,7 @@ eigenen Electron-Emulator mit ROMs verwenden.
 
 Load **intro.uef** or **de-intro.uef** with the same three commands.
 Use the up and down arrows or **+** and **−**. You can also enter a listed
-number. The numbers match CrispWright's INTRO. BYE is **19**.
+number. The numbers match Brickwright's INTRO. BYE is **19**.
 **Return** opens a card. **L** changes the menu language and **H** opens
 help. **M** cancels a card without counting a visit.
 

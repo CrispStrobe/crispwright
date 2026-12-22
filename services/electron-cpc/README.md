@@ -1,6 +1,6 @@
 # Open CPC runtime for Electron Starter
 
-These are unmodified files from [CrispWright #2647 at 79c5e0dc](https://github.com/CrispStrobe/crispwright/tree/79c5e0dce6084e05d259682ab23596a24560ccd4/overlay/scratch-gui).
+These are unmodified files from [Brickwright #2647 at 79c5e0dc](https://github.com/CrispStrobe/brickwright/tree/79c5e0dce6084e05d259682ab23596a24560ccd4/overlay/scratch-gui).
 The CPC subset contains the firmware, extension, BBCZ80 and MOS/assembler
 ROMs, their notices, the full upstream manifest, the chips core and its
 session adapter. The Compact ROMs named in that manifest are unused here.

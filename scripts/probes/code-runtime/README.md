@@ -1,7 +1,7 @@
 # Python runtime probe
 
 This directory evaluates three pinned runtime distributions in disposable workers.
-It is a diagnostic harness, not a CrispWright runtime implementation or a security
+It is a diagnostic harness, not a Brickwright runtime implementation or a security
 boundary. It was executed only after the initial plan was published at
 `a29ac18c9e4a8789b6d58f8d5be4b5f034667627`. The reviewed application source baseline
 is `14de1c42bd2e2ea84086a2162d1eff1fdbbac20d`.
@@ -47,7 +47,7 @@ assets are served from installed files on a transient localhost HTTP port.
 
 MicroPython here is the released PyScript distribution. This probe does not test
 the later JSPI preview build. The browser dependency belongs only to this probe.
-It must not be added to CrispWright's application dependency graph.
+It must not be added to Brickwright's application dependency graph.
 
 ## What is measured
 
@@ -75,7 +75,7 @@ of each small warm workload. Raw results retain every sample and failure.
   bridging. The Skulpt adapter intentionally has no `delay` binding. This case is
   an API diagnostic, not ordinary Python-script conformance.
 - The bridge exposes only deterministic mock arithmetic/sensor functions, delayed
-  results and an explicit asynchronous input request. No CrispWright VM,
+  results and an explicit asynchronous input request. No Brickwright VM,
   simulator, hardware or generated application program is exercised.
 
 The limits are 30 seconds for startup, 5 seconds per fixture, a 1 MiB output budget,
@@ -274,7 +274,7 @@ That generator checkout needs its own locked dependencies for source imports.
 Omitting `--generator-root` runs only the production session/worker cases; it does
 not establish generator integration. A supplied old generator is rejected rather
 than silently testing hand-written replacement output. This explicit external
-source probe does not adopt or modify CrispWright's pinned generator.
+source probe does not adopt or modify Brickwright's pinned generator.
 
 The new cases cover registered concurrent/nested completion, ignored rejection,
 task-scoped input/sleeps, Stop, orphan input, invalid continued owned work while

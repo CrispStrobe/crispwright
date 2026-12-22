@@ -1,6 +1,6 @@
 # MicroPython UART program lifecycle
 
-New components in this directory use BSD-3-Clause, copyright 2026 CrispWright
+New components in this directory use BSD-3-Clause, copyright 2026 Brickwright
 contributors. They use browser byte/text primitives and have no runtime or
 firmware dependencies. The protocol follows the documented
 [MicroPython raw REPL](https://docs.micropython.org/en/v1.26.0/reference/repl.html#raw-mode-and-raw-paste-mode).

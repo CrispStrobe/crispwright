@@ -1,6 +1,6 @@
 # Python reader semantic witnesses
 
-This bounded probe records what CrispWright's Python reader emits for eight small, originally authored Python programs. It compares the **input programs' actual CPython stdout** with the **reader's emitted pseudocode and warnings**. It does not execute that pseudocode in Creator or Scratch VM, and it does not measure the Code tab, a browser, a board runtime, or game behavior.
+This bounded probe records what Brickwright's Python reader emits for eight small, originally authored Python programs. It compares the **input programs' actual CPython stdout** with the **reader's emitted pseudocode and warnings**. It does not execute that pseudocode in Creator or Scratch VM, and it does not measure the Code tab, a browser, a board runtime, or game behavior.
 
 The input uses the reader's existing `when_flag_clicked` convention. The harness loads the actual `Tokenizer`, `Parser`, and `Translator` classes and their actual Scratch runtime helpers. It removes only ES module import/export declarations to load them in isolated Node execution. The application wrapper and board-specific routing are outside this probe.
 
@@ -25,7 +25,7 @@ The harness reads these files from the checkout, with no vendored reader/helper 
 - `overlay/scratch-gui/src/lib/sb3-creator-python.js`
 - `overlay/scratch-gui/src/lib/sb3-creator-scratchruntime.js`
 
-It verifies both the Git blob SHA-1 and SHA-256 in `metadata.json` before loading either file. The pinned content was read at commit [`14de1c42bd2e2ea84086a2162d1eff1fdbbac20d`](https://github.com/CrispStrobe/crispwright/commit/14de1c42bd2e2ea84086a2162d1eff1fdbbac20d). A later checkout is acceptable only while these file bytes still match. An altered source file or checkout line endings produce a deliberate hash error; use the pinned LF source to reproduce these historical observations. Do not update the hashes and present a new result as the original measurement.
+It verifies both the Git blob SHA-1 and SHA-256 in `metadata.json` before loading either file. The pinned content was read at commit [`14de1c42bd2e2ea84086a2162d1eff1fdbbac20d`](https://github.com/CrispStrobe/brickwright/commit/14de1c42bd2e2ea84086a2162d1eff1fdbbac20d). A later checkout is acceptable only while these file bytes still match. An altered source file or checkout line endings produce a deliberate hash error; use the pinned LF source to reproduce these historical observations. Do not update the hashes and present a new result as the original measurement.
 
 The default output is `results-rerun.json`, leaving `results.json` untouched. The latter preserves the original raw run and its timestamp, source hashes, exact fixture bytes, CPython output, reader output, and warnings. Its `sources[].local` fields refer to the original scratch input locations; those inputs are not bundled here. `metadata.json` uses repository-relative source paths for reruns.
 

@@ -12,7 +12,7 @@ runners with bw-board `bc951049f`. This service is a
 host cross-compiler; the returned program executes on the selected guest.
 A successful compilation is not an execution or live-endpoint qualification.
 
-CrispWright also bundles the **ACK WASM C → CP/M** pilot. That Code route
+Brickwright also bundles the **ACK WASM C → CP/M** pilot. That Code route
 compiles locally in a worker and emits a CP/M `.COM`. The native service
 continues to provide DOS86, Z80 bench ROM, Pascal, Modula-2 and ACK BASIC routes.
 The app's bundled package comes from ACK revision

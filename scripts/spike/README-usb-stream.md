@@ -1,6 +1,6 @@
 # SPIKE USB pseudocode stream
 
-`usb-stream.py` sends CrispWright SPIKE pseudocode lines directly to a hub
+`usb-stream.py` sends Brickwright SPIKE pseudocode lines directly to a hub
 running LEGO MINDSTORMS MicroPython over USB. It was tested with firmware
 3.2.36 (`hub.__version__` `v1.5.06.0000-2596c23`). The MINDSTORMS app must be
 closed so the serial port is available.
@@ -35,11 +35,11 @@ The script identifies devices before running, refuses motor commands on
 non-motor ports, limits each run to 10 seconds, and floats motors when it exits.
 It accepts `DEVICE SPIKE`, `when flag clicked`, `display text "..."`, `display clear`,
 `set motor speed A 30`, `start motor A forward`, `stop motor A`,
-`run motor A forward 0.6 seconds`, and `wait 0.3 seconds`. Other CrispWright
+`run motor A forward 0.6 seconds`, and `wait 0.3 seconds`. Other Brickwright
 pseudocode lines fail explicitly. A `start motor` command should be paired
 with `stop motor`; the CLI also stops all motors on exit.
 
 This is a USB REPL stream for the MINDSTORMS firmware, separate from the
-SPIKE 3 BLE protocol used by CrispWright's BLE extension. It does not flash
+SPIKE 3 BLE protocol used by Brickwright's BLE extension. It does not flash
 or upload firmware. The Code tab streams only the supported subset and
 reports unsupported lines instead of silently running a different command.

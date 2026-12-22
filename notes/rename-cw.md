@@ -115,3 +115,11 @@ Each phase moves its class from `DEFERRED` to `RULES` and adds the phase to
 `scripts/sync-examples.mjs` and checked by the vendor-freshness workflow. Phase A first
 rewrote 28 of its Markdown files and vendor-freshness reported them stale, so the tree is now
 in EXCLUDED. Its rename happens upstream in sb3-creator and arrives with the next sync.
+
+## Phase A scope narrowed (2026-12-22)
+
+Phase A first also rewrote 21 READMEs under `services/`, `apps/`, `tools/`, `scripts/`,
+`firmware/`, `examples/`, `curriculum/` and `overlay/`. Each of those trees starts its own
+path-filtered workflow, so the prose-only change queued about fifteen extra workflows on the
+free-tier runners. Phase A now covers `docs/`, `notes/` and the root Markdown files; those
+trees are renamed with their code in phase B.

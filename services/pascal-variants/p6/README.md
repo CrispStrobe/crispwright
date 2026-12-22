@@ -4,7 +4,7 @@ Two small programs exercise the Linux x86-64 route selected for BW-ENG-02. `scop
 
 ## Replay
 
-On Linux x86-64 with glibc 2.29 or later, use Python 3.9+, Git and GCC. From CrispWright:
+On Linux x86-64 with glibc 2.29 or later, use Python 3.9+, Git and GCC. From Brickwright:
 
 ```sh
 git clone --no-checkout --filter=blob:none https://github.com/samiam95124/Pascal-P6.git p6-src

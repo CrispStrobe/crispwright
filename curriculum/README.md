@@ -1,8 +1,8 @@
-# CrispWright Academy trial content
+# Brickwright Academy trial content
 
 The expanded trial contains six original English/German lessons. Original
 lesson prose, prompts, feedback and support cards are licensed under
-**CC BY 4.0**, attributed to CrispWright contributors. Original program
+**CC BY 4.0**, attributed to Brickwright contributors. Original program
 files use the repository's **BSD-3-Clause** grant and exact copyright
 notice. These declarations implement the policy selected by the merged
 Academy implementation claim; they do not relicense third-party material.

@@ -1,4 +1,4 @@
-# CrispWright native apps
+# Brickwright native apps
 
 Native wrappers around the `brickwright-lite` web build (`packages/scratch-gui/build`).
 

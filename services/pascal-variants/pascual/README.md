@@ -4,11 +4,11 @@ The native exporter translates a Pascal source file, rebuilds the generated C wi
 Clang, and writes a relocatable ZIP. Extract the ZIP on a Linux desktop with
 Clang, make and libc development headers. Run `make CC=clang`, then `./app`.
 The extracted project builds offline and needs neither Pascal nor Git. The
-CrispWright entry point for this route is the command below.
+Brickwright entry point for this route is the command below.
 
 ## Export an edited program
 
-From the CrispWright root, make local checkouts containing the pinned revisions.
+From the Brickwright root, make local checkouts containing the pinned revisions.
 The exporter reads tracked files from those commits with `git archive`. Local
 edits and prebuilt compiler executables in the supplier checkouts have no role.
 
@@ -38,7 +38,7 @@ string concatenation. Its two arithmetic edits print `Pascal 42` and `Pascal 48`
 | `program.c` | C emitted by the self-hosted Pascual translator. |
 | `runtime/` | The nine upstream C sources, their headers and the Apache-2.0 license from Jacobo Tarrío's Pascual project. |
 | `crisplib/` | When selected, the canonical C89 CRC implementation, public headers, MIT license and the adapter for Pascual strings. |
-| `Makefile`, `README.txt`, `LICENSE.Brickwright` | Offline desktop build, launch instructions and CrispWright license. |
+| `Makefile`, `README.txt`, `LICENSE.Brickwright` | Offline desktop build, launch instructions and Brickwright license. |
 | `manifest.json` | Entry point, compiler and provider revisions, adapter digest, Clang version and target, inventory, sizes and SHA-256 values. |
 
 The exporter retranslates the copied Pascal tree and compares the resulting C
