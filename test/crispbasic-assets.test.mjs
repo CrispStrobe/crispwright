@@ -66,7 +66,7 @@ async function fixture(t) {
 test('the relocated runtime includes a working mixed BASIC and 6502 worker with the CPU notice', async t => {
     const options = await fixture(t);
     const manifest = await packageCrispBasic(options);
-    assert.ok(manifest.files['src/assembler/cw-board/LICENSE']);
+    assert.ok(manifest.files['src/assembler/bw-board/LICENSE']);
     const compiled = await import(pathToFileURL(join(options.destination, 'src/assembler/compiled-session.mjs')).href);
     assert.equal(typeof compiled.createCompiledElectronSession, 'function');
     const url = pathToFileURL(join(options.destination, 'src/assembler/session.mjs'));
@@ -84,7 +84,7 @@ test('the relocated runtime includes a working mixed BASIC and 6502 worker with 
 test('a relocated Electron worker renders a held-key scan and a watched screen write', async t => {
     const options = await fixture(t);
     const manifest = await packageCrispBasic(options);
-    assert.ok(manifest.files['src/assembler/cw-board/electron.js']);
+    assert.ok(manifest.files['src/assembler/bw-board/electron.js']);
     assert.ok(manifest.files['src/assembler/electron-vdu.mjs']);
     const {createAssemblySession} = await import(pathToFileURL(join(options.destination, 'src/assembler/session.mjs')).href);
     const source = 'MODE 0:DIM c% 15:P%=c%:[OPT 2:LDA #&AA:STA &3000:RTS]:CALL c%:k%=INKEY(-66)';

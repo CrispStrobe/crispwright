@@ -1146,12 +1146,12 @@ table gains or changes a row this copy lacks.
 | [Weave](https://github.com/senolgulgonul/weave) | MIT for Weave code; bundled elkjs is EPL-2.0 | Its independent ASC connectivity verifier was used as a differential oracle for endpoint-on-segment and crossing behavior, and its generated companion-ASY approach was reviewed. No embedded/vendor-derived symbol table or implementation code was copied. |
 | [ltspice2kicad](https://github.com/LBurnsUF/ltspice2kicad) | MIT | Cross-format ASC record vocabulary and generated-KiCad behavior were reviewed. Its known detached-pin output was treated as a counterexample, not an oracle; no Zig source was copied. |
 
-## bw-board — MPL-2.0
+## cw-board — MPL-2.0
 
-**Installed location:** `node_modules/bw-board/` (root tooling) and
-`packages/scratch-gui/node_modules/bw-board/` (application).
+**Installed location:** `node_modules/cw-board/` (root tooling) and
+`packages/scratch-gui/node_modules/cw-board/` (application).
 
-The application imports the pinned Git package **bw-board** (simulation engine:
+The application imports the pinned Git package **cw-board** (simulation engine:
 netlist inference, pin model, MNA solver, device drivers, emu8051 adapter),
 licensed under the **Mozilla Public License Version 2.0 (MPL-2.0)**.
 
@@ -1161,8 +1161,8 @@ licensed under the **Mozilla Public License Version 2.0 (MPL-2.0)**.
   built from the engine's original `firmware/cp1` sources. The focused CP1
   workflow rebuilds the image from the adopted Board revision and compares the
   complete binary. See [the firmware record](docs/CP1-EDITOR-CONTRACT.md).
-- **Licence file:** `overlay/scratch-gui/static/licenses/bw-board.MPL-2.0.txt`,
-  shipped as `static/licenses/bw-board.MPL-2.0.txt`.
+- **Licence file:** `overlay/scratch-gui/static/licenses/cw-board.MPL-2.0.txt`,
+  shipped as `static/licenses/cw-board.MPL-2.0.txt`.
 - **Pinned source links:** `static/licenses/bw-packages.sources.json` in the application.
 
 MPL-2.0 requires the license text and source availability information to be

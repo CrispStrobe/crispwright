@@ -3,10 +3,10 @@
   "provenance": "Requires separate pinned installed-content verification; these URLs identify expected source availability, not a network availability check.",
   "packages": [
     {
-      "name": "bw-board",
+      "name": "cw-board",
       "commit": "0df852bcbe3d6c08fc71de9c1e2e18c308758f4e",
       "license": "MPL-2.0",
-      "licenseFile": "bw-board.MPL-2.0.txt",
+      "licenseFile": "cw-board.MPL-2.0.txt",
       "licenseSha256": "3f3d9e0024b1921b067d6f7f88deb4a60cbe7a78e76c64e3f1d7fc3b779b9d04",
       "sourceTree": "https://github.com/CrispStrobe/cw-board/tree/0df852bcbe3d6c08fc71de9c1e2e18c308758f4e",
       "sourceArchive": "https://github.com/CrispStrobe/cw-board/archive/0df852bcbe3d6c08fc71de9c1e2e18c308758f4e.tar.gz",
@@ -14,13 +14,13 @@
     },
     {
       "name": "cw-circuit-ui",
-      "commit": "a9aa985bce787725c9a6170aba08beaedbfe5b83",
+      "commit": "e69385887e6821aa20da4f3e194cd5e10d6d47c6",
       "license": "MPL-2.0",
       "licenseFile": "cw-circuit-ui.MPL-2.0.txt",
       "licenseSha256": "3f3d9e0024b1921b067d6f7f88deb4a60cbe7a78e76c64e3f1d7fc3b779b9d04",
-      "sourceTree": "https://github.com/CrispStrobe/cw-circuit-ui/tree/a9aa985bce787725c9a6170aba08beaedbfe5b83",
-      "sourceArchive": "https://github.com/CrispStrobe/cw-circuit-ui/archive/a9aa985bce787725c9a6170aba08beaedbfe5b83.tar.gz",
-      "upstreamLicense": "https://github.com/CrispStrobe/cw-circuit-ui/blob/a9aa985bce787725c9a6170aba08beaedbfe5b83/LICENSE"
+      "sourceTree": "https://github.com/CrispStrobe/cw-circuit-ui/tree/e69385887e6821aa20da4f3e194cd5e10d6d47c6",
+      "sourceArchive": "https://github.com/CrispStrobe/cw-circuit-ui/archive/e69385887e6821aa20da4f3e194cd5e10d6d47c6.tar.gz",
+      "upstreamLicense": "https://github.com/CrispStrobe/cw-circuit-ui/blob/e69385887e6821aa20da4f3e194cd5e10d6d47c6/LICENSE"
     }
   ]
 }

@@ -9,7 +9,7 @@ A cell is **N** native (the language itself runs on the chip), **L** lowered (re
 dialect AST and re-emitted as something the chip runs natively), or both. Reach is computed
 from the device's shipped engines and transports, never typed per cell. _declared_ marks a
 shipped fact no gate in this repository re-derives from source. `tier` is the verification
-tier of the capability itself (bw-board `VERIFICATION.md` vocabulary), which is a different
+tier of the capability itself (cw-board `VERIFICATION.md` vocabulary), which is a different
 question from whether the row agrees with the code.
 
 ## The matrix (one column per chip family)
@@ -428,16 +428,16 @@ service with `BW_COWGOL_COMPILE_ENDPOINT` and the target list with
 | BASIC | pybadge-lc | no-port | no on-board BASIC interpreter; compiled PyBadge support is listed under compiler routes |
 | BASIC | samd51 | no-port | no on-board BASIC interpreter; compiled PyBadge support is listed under compiler routes |
 
-## Oracles the tiers rest on (bw-board census at the pinned sha)
+## Oracles the tiers rest on (cw-board census at the pinned sha)
 
-Joined from `docs/generated/bw-board-census.json` (bw-board `0df852bcb`, read 2026-12-21).
-**standing** = bw-board's CI runs the oracle on every push (the census reports bw-board's gates only — a cell whose
+Joined from `docs/generated/cw-board-census.json` (cw-board `0df852bcb`, read 2026-12-21).
+**standing** = cw-board's CI runs the oracle on every push (the census reports cw-board's gates only — a cell whose
 standing check lives in lite's own CI, like the labwired heavy tier, says so in its row); **recorded** = CI does not run it,
-but the input ships in the pinned bw-board tree; **absent** = an optional input outside that tree (vectors, host tools,
+but the input ships in the pinned cw-board tree; **absent** = an optional input outside that tree (vectors, host tools,
 corpora: the census is a clean read and never counts them); a **service** row is reachability, never probed.
-The last column is bw-board's description AS AUTHORED: a stable string, not a re-measured fact.
+The last column is cw-board's description AS AUTHORED: a stable string, not a re-measured fact.
 
-| census id | kind | status in bw-board's CI | gates in bw-board | what (as authored) |
+| census id | kind | status in cw-board's CI | gates in cw-board | what (as authored) |
 | --- | --- | --- | --- | --- |
 | 8086-vectors | oracle | standing | test/i8086.test.mjs<br>test/i8086-disasm.test.mjs<br>test/moo.test.mjs<br>scripts/grind-i8086.mjs<br>scripts/grind-i8086-disasm.mjs | SingleStepTests 8086 — 646,000 vectors from an Intel P80C86A-2. |
 | z80-vectors | oracle | standing | test/z80-disasm.test.mjs<br>scripts/grind-z80.mjs | SingleStepTests z80 — 1,604 opcode files with full undocumented state (X/Y flags, Q latch, R per-M1, WZ). |

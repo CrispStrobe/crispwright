@@ -178,6 +178,8 @@ export const KEPT = [
     {id: 'persisted-keys', pattern: /brickwright\.(?:trial|[a-z]+)\.[\w.-]*|brickwright[-_](?:state|sync|design)\b/g},
     {id: 'wasm-target', pattern: /wasm32-brickwright/g},
     {id: 'bundle-id', pattern: /com\.crispstrobe\.brickwright[\w.-]*/g},
+    // packages/crisp-basic's own source directory (vendored from crispbasic, renamed upstream)
+    {id: 'crispbasic-assembler-dir', pattern: /assembler\/bw-board\b/g},
     {id: 'legacy-product', pattern: /Brick[Ww]right Legacy/g},
     {id: 'license-holder', pattern: /(?:[Cc]opyright (?:\(c\) )?\d{4}(?:-\d{4})?,?\s+)?Brick[Ww]right\s+contributors|[Cc]opyright (?:\(c\) )?\d{4}(?:-\d{4})?,?\s+Brick[Ww]right/g}
 ];

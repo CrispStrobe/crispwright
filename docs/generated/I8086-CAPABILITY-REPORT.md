@@ -69,17 +69,17 @@ The framebuffer renderer and DOS/BIOS service layer also ship as `i8086-cga.js` 
 
 | Area | Current boundary | Source of truth |
 |---|---|---|
-| CPU timing | Instruction-level architectural state; no prefetch/BIU or T-state schedule | `node_modules/bw-board/src/i8086.js` |
-| 80286 machine memory | The core retains real-mode addresses above 1 MiB, but the shipped breadboard machine decodes only 1 MiB; no PC/AT extended-memory or A20-gate model | `node_modules/bw-board/src/i8086-machine.js` |
-| 8088 BIU experiment | Orders bus operations, but omits wait states, DMA stealing and exact transfer T-states | `node_modules/bw-board/src/i8088-biu.js` |
-| 8255 | Mode 0 exact; modes 1/2 fall back with a warning and no handshake IRQ | `node_modules/bw-board/src/i8255.js` |
-| 8254 | Modes 0-5 and BCD decades; no sub-instruction timing | `node_modules/bw-board/src/i8254.js` |
-| 8259 | Modes and priority rotation, poll and special mask; one controller, no cascaded slave; level-sensed, no LTIM edge/level distinction | `node_modules/bw-board/src/i8259.js` |
-| 8251 | Byte protocol only; no bit timing, parity/framing, or synchronous data path | `node_modules/bw-board/src/i8251.js` |
-| 8237 | Programmer-visible transfer model without bus-cycle arbitration | `node_modules/bw-board/src/i8237.js` |
-| uPD765 | Sector-level phase machine; no magnetic encoding or physical drive timing | `node_modules/bw-board/src/upd765.js` |
-| Video | Useful CGA/EGA/VGA/Hercules subsets; frame cadence is not scanline/cycle exact | `node_modules/bw-board/src/vga-card.js` |
-| OPL2 | Pitch and envelope-shape target, not chip-identical timbre | `node_modules/bw-board/src/ym3812.js` |
-| Sound Blaster | SB 1.x/2.0 8-bit mono subset; no SB16, mixer, or ADC | `node_modules/bw-board/src/sb-dsp.js` |
+| CPU timing | Instruction-level architectural state; no prefetch/BIU or T-state schedule | `node_modules/cw-board/src/i8086.js` |
+| 80286 machine memory | The core retains real-mode addresses above 1 MiB, but the shipped breadboard machine decodes only 1 MiB; no PC/AT extended-memory or A20-gate model | `node_modules/cw-board/src/i8086-machine.js` |
+| 8088 BIU experiment | Orders bus operations, but omits wait states, DMA stealing and exact transfer T-states | `node_modules/cw-board/src/i8088-biu.js` |
+| 8255 | Mode 0 exact; modes 1/2 fall back with a warning and no handshake IRQ | `node_modules/cw-board/src/i8255.js` |
+| 8254 | Modes 0-5 and BCD decades; no sub-instruction timing | `node_modules/cw-board/src/i8254.js` |
+| 8259 | Modes and priority rotation, poll and special mask; one controller, no cascaded slave; level-sensed, no LTIM edge/level distinction | `node_modules/cw-board/src/i8259.js` |
+| 8251 | Byte protocol only; no bit timing, parity/framing, or synchronous data path | `node_modules/cw-board/src/i8251.js` |
+| 8237 | Programmer-visible transfer model without bus-cycle arbitration | `node_modules/cw-board/src/i8237.js` |
+| uPD765 | Sector-level phase machine; no magnetic encoding or physical drive timing | `node_modules/cw-board/src/upd765.js` |
+| Video | Useful CGA/EGA/VGA/Hercules subsets; frame cadence is not scanline/cycle exact | `node_modules/cw-board/src/vga-card.js` |
+| OPL2 | Pitch and envelope-shape target, not chip-identical timbre | `node_modules/cw-board/src/ym3812.js` |
+| Sound Blaster | SB 1.x/2.0 8-bit mono subset; no SB16, mixer, or ADC | `node_modules/cw-board/src/sb-dsp.js` |
 
 These are intentional boundaries, not an exhaustive bug list. The module headers remain authoritative and generation fails when a named boundary disappears, forcing this summary to be reviewed alongside the implementation.
