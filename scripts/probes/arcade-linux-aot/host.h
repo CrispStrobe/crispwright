@@ -504,6 +504,7 @@ bool game_player_life_visible(unsigned player);
 void game_player_show_life(unsigned player, bool visible);
 void game_player_on_life_zero(unsigned player, void (*callback)(void));
 void game_info_on_end(bool countdown, void (*callback)(void));
+extern const bool arcade_hud_handlers_wait;
 void game_info_show(enum arcade_info_field field, bool visible);
 void game_info_color(enum arcade_info_color target, int32_t ink);
 int32_t game_info_get_color(enum arcade_info_color target);
@@ -524,6 +525,7 @@ void game_play_tone_playable_fiber(int32_t pitch, int32_t duration, struct arcad
 void game_start_startup_script(void (*run)(struct arcade_fiber *), void *locals, void (*resume)(void),
     bool continue_under_dialog);
 void game_start_frame_script(void (*run)(struct arcade_fiber *), void *locals);
+void game_start_hud_script(void (*run)(struct arcade_fiber *), void *locals);
 struct arcade_worker {
     void (*run)(struct arcade_fiber *);
     size_t local_size;

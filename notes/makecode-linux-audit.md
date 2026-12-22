@@ -7,14 +7,13 @@ for the previous decisions and outstanding semantic details.
 
 ## Baseline and inputs
 
-PR #2950 landed as `fbaf142478c137964124f365421b43683aa59b66`. At that tree,
-521 of 1,199 original cycle112 Arcade projects passed the Linux native smoke
-schedule. The other results were 313 lowering failures, 154 project or dependency
-failures, 207 empty programs, and four runtime failures. All project hashes and
-the 520 prior native frame-hash sets matched. The one new success,
-`ekenes/walrus-penny-collector`, built with the pinned offline PXT compiler.
-The sprint also ran 291 focused tests and matched 906 full RGB frames in its
-targeted replays.
+The waiting life-zero and countdown handler batch follows `ee9396da`. In its
+audit, 528 of 1,199 original cycle112 Arcade projects passed the Linux native
+smoke schedule. The other results were 305 lowering failures, 154 project or
+dependency failures, 207 empty programs, and five runtime failures. All project
+hashes and the 521 prior native frame-hash sets matched. The seven new successes
+built with the pinned offline PXT compiler. The previous baseline was 521 at
+`fbaf142478c137964124f365421b43683aa59b66` (PR #2950).
 
 - Corpus input is the staged cycle112 `corpus.jsonl` with its neighboring
   `projects/*/files.json` tree. Use the existing VPS staging tree at
@@ -24,7 +23,7 @@ targeted replays.
   project paths relative to the manifest and checks the sorted file-map hash
   against each manifest entry.
 - Use `current.json` and `SHA256SUMS` from the last verified run under
-  `/mnt/storage/brickwright-corpora/native-linux-audit/2026-12-22-arcade-wall-velocity-and-endings`.
+  `/mnt/storage/brickwright-corpora/native-linux-audit/2026-12-22-arcade-waiting-info-handlers`.
   If storage is unavailable, wait for the mount or regenerate the baseline at
   the merged commit above in an isolated checkout with the same corpus and pins.
   Record where the baseline came from.
@@ -44,6 +43,10 @@ targeted replays.
    SDL2 prefix and existing headless Chromium. Use one low-priority worker for the
    full sweep. At sustained high load, start with inspection or a small targeted
    replay and wait before another heavy job. Keep scratch outside the checkout.
+   The full sweep can also run on an offline CPU worker that carries the pinned
+   toolchain, sources and corpus. First reproduce a few known project reports
+   there, and reject any report with an `ENOENT` diagnostic. A missing input file
+   otherwise looks like a lost pass.
 3. Run a lowering screen for fast triage or run the default command for native
    build and smoke results. The screen does not compile or execute an ELF.
    Match the mode, manifest and input schedule when comparing reports.
