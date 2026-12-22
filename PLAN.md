@@ -85,6 +85,28 @@ Rules for this file (read before editing):
 - Build separate browser packages for the Z80 and Xtensa CrispLLVM targets.
   *Done when:* both load in the browser and pass their checks in docs/LLVM-WASM-ROADMAP.md.
 
+## MakeCode Arcade audit and failure census — [runbook](notes/makecode-linux-audit.md)
+
+- MC-AUDIT: reproduce the pinned Linux corpus baseline, group first blockers by stage and capability, and re-audit each qualified batch.
+  *Done when:* all 1,199 inputs match their recorded hashes, the comparison identifies every lost pass or changed frame, and pinned offline PXT builds each new native pass.
+
+## MakeCode Arcade compiler and project intake — [runbook](notes/makecode-linux-audit.md)
+
+- MC-LOWER: take the highest-impact valid project blocker, preserve its original source and companions, and add the smallest shared lowering or intake rule that fixes it.
+  *Done when:* the unchanged project advances or passes, a pinned-PXT replay proves the admitted semantics, and unsupported neighbors have specific diagnostics.
+
+## MakeCode Arcade native runtime parity — [runbook](notes/makecode-linux-audit.md), [capabilities](docs/ARCADE-LINUX-AOT-PROBE.md#next-linux-arcade-capabilities)
+
+- MC-WALL: resume tile-wall callbacks after blocking music with the active contact and pending HUD transition intact.
+  *Done when:* native matches the mapped PXT timing and first resumed frame, and the mapless, nonblocking and direct wall-velocity replays still pass.
+- MC-GAME: align Vaisseau title and loss timing and qualify the unchanged Hyper Spaceship zero-health path.
+  *Done when:* exact-time pinned-PXT samples agree on scene transitions, status and sprite lifetime, and the Crossy Road and Geometry Dash ending and traffic proofs retain their frame hashes.
+
+## MakeCode Arcade packaged execution — [runbook](notes/makecode-linux-audit.md), [native app roadmap](docs/NATIVE-APP-COMPILATION-ROADMAP.md)
+
+- MC-PACKAGE: qualify one newly admitted route through Brickwright's native export and Linux package entry points on each claimed architecture.
+  *Done when:* the packaged artifact launches headlessly, accepts input, renders the expected frames and exits, with the artifact and receipt tied to the tested commit.
+
 ## 386 machines — [notes](notes/386-machines.md), [wired tasks](docs/BREADBOARD-ROADMAP.md#bb-pc)
 
 - Wire PIC and PIT register access and timer output, then interrupt acknowledge and bus ownership (W386 milestones).
