@@ -1,0 +1,50 @@
+// RENAME-CW: the applied rename phases must stay applied. `--check` names every
+// file:line a rule would still rewrite, so a regression (an old repository URL or
+// the old product name in Markdown prose) fails here by name.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import {APPLIED, EXCLUDED, KEPT, RULES, isExcluded, rewrite, run} from '../scripts/rename-cw.mjs';
+
+const ROOT = path.resolve(import.meta.dirname, '..');
+
+test('rename-cw --check: no old name left for an applied rule', () => {
+    const lines = [];
+    const {changed} = run({root: ROOT, mode: 'check', log: line => lines.push(line)});
+    assert.equal(changed.length, 0, `run node scripts/rename-cw.mjs\n${lines.slice(0, 60).join('\n')}`);
+});
+
+test('rename-cw rules rewrite the old names and keep the kept identifiers', () => {
+    assert.ok(APPLIED.length > 0);
+    const input = [
+        'See [CrispStrobe/brickwright-lite](https://github.com/CrispStrobe/brickwright-lite/pull/12).',
+        'API: https://api.github.com/repos/CrispStrobe/brickwright/actions.',
+        'Engine: CrispStrobe/bw-board, designer CrispStrobe/bw-circuit-ui, bridges CrispStrobe/brickwright-bridges.',
+        "Brickwright's editor and BrickWright Lite.",
+        'Kept: `Brickwright`, https://brickwright.vercel.app/brickwright-version.json, Brickwright Legacy,',
+        'https://github.com/CrispStrobe/brickwright-cad, https://github.com/CrispStrobe/brickwright-legacy,',
+        '`window.__brickwrightStore`, scripts/lib/brickwright-repository.mjs, Brickwright-Monitor, wasm32-brickwright.'
+    ].join('\n');
+    const {text} = rewrite('docs/EXAMPLE.md', input);
+    assert.equal(text, [
+        'See [CrispStrobe/brickwright-lite](https://github.com/CrispStrobe/crispwright/pull/12).',
+        'API: https://api.github.com/repos/CrispStrobe/crispwright/actions.',
+        'Engine: CrispStrobe/cw-board, designer CrispStrobe/cw-circuit-ui, bridges CrispStrobe/crispwright-bridges.',
+        "CrispWright's editor and CrispWright Lite.",
+        'Kept: `Brickwright`, https://brickwright.vercel.app/brickwright-version.json, Brickwright Legacy,',
+        'https://github.com/CrispStrobe/brickwright-cad, https://github.com/CrispStrobe/brickwright-legacy,',
+        '`window.__brickwrightStore`, scripts/lib/brickwright-repository.mjs, Brickwright-Monitor, wasm32-brickwright.'
+    ].join('\n'));
+    assert.equal(rewrite('docs/EXAMPLE.md', text).hits.length, 0, 'idempotent');
+    assert.equal(rewrite('scripts/example.mjs', input).hits.length, 0, 'code files are a later phase');
+});
+
+test('rename-cw never rewrites historical records, vendored trees or data', () => {
+    for (const file of ['HISTORY.md', 'lanes/2026-12-22-x.md', 'docs/receipts/a/b.md', 'docs/validation/x/README.md',
+        'packages/crisp-basic/README.md', 'docs/app-store-metadata.md', 'package-lock.json', 'vendor-pins.json',
+        'docs/OPEN-TASKS-2026-09-29.md', 'LICENSE', 'THIRD-PARTY-NOTICES.md']) {
+        assert.ok(isExcluded(file), file);
+    }
+    for (const file of ['README.md', 'PLAN.md', 'docs/CLI.md', 'notes/circuits.md']) assert.ok(!isExcluded(file), file);
+    assert.ok(EXCLUDED.length && KEPT.length && RULES.length);
+});
