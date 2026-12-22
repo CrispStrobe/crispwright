@@ -7,6 +7,7 @@ and `LANES.md`.
 
 ## 2026-12-22
 
+- RENAME-CW phase A (#2957, with cw-circuit-ui#299 open): `scripts/rename-cw.mjs` applies the Brickwright → CrispWright, `bw-*` → `cw-*` rename in ordered phases, and `test/rename-cw.test.mjs` runs its `--check`. Phase A rewrote Markdown prose and links (product name, this repo's old GitHub URLs, sibling repo slugs); historical records, vendored trees, licences, data and persisted or external identifiers stay. [notes/rename-cw.md](notes/rename-cw.md) holds the classification, the kept-identifier list and phases B–D, which stay in PLAN.
 - Main green: Build 50962648955 on 0cb84bce95 completed with 57 jobs passed and none failed, the first complete green main Build since 77d78cfc5. Main reds round 5 (#2931): Arcade export reads menu-shadow buttons; 27 cw-board parts catalogued; nRF24 bench seated; schematic ports; Stage-bus teardown order; then the regressions merged meanwhile (#2894 test panels, #2902 HIL GDB readiness race, #2919 Lab Tools labels, #2928/#2932/#2937 Arcade gates, #2935 duplicate Pascal CP/M lessons), the MCP budget timer, the Arcade build's cw-circuit-ui fingerprint, and a 40-minute unit shard limit.
 
 ## 2026-12-21
