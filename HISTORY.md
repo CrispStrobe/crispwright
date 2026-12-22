@@ -5,6 +5,10 @@ moves here from [PLAN.md](PLAN.md) in the same commit that deletes it there; lan
 detail stays in `notes/`. Detailed commit, CI and ownership evidence remains in Git
 and `LANES.md`.
 
+## 2026-12-22
+
+- Main green: Build 50962648955 on 0cb84bce95 completed with 57 jobs passed and none failed, the first complete green main Build since 77d78cfc5. Main reds round 5 (#2931): Arcade export reads menu-shadow buttons; 27 cw-board parts catalogued; nRF24 bench seated; schematic ports; Stage-bus teardown order; then the regressions merged meanwhile (#2894 test panels, #2902 HIL GDB readiness race, #2919 Lab Tools labels, #2928/#2932/#2937 Arcade gates, #2935 duplicate Pascal CP/M lessons), the MCP budget timer, the Arcade build's cw-circuit-ui fingerprint, and a 40-minute unit shard limit.
+
 ## 2026-12-21
 
 - Levels, not ages (#2929, with sb3-creator#327 and cw-circuit-ui#281): one five-step scale (1 Discover/Einstieg … 5 Research/Forschung) replaces ages. Lessons drop `ageGuidance`, trails take a level range from their stations, and the gallery filter, stars and trail reader cover 1–5 (`76-multimeter` opens). Pins: sb3-creator a16bee80, cw-board 262f76e7, cw-circuit-ui 729df05d; schematic baselines re-reviewed for readability stages 7a/7b.

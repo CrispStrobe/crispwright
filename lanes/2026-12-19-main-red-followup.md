@@ -42,4 +42,4 @@ gate-shape suspects and an unlisted native EEPROM gate, a firmware-intake
 test missing the `_syncStageMachineBus` stub, and an unref'd MCP budget timer
 that let the event loop exit mid-test. Fixed in 76268b9145.
 
-**Status** Claimed 2026-12-19; round 4 merged in #2921 (2026-12-20); round 5 open on `fix/main-red-5`; open until main's next full Build confirms it.
+**Status** Claimed 2026-12-19; round 4 merged in #2921 (2026-12-20); round 5 merged in #2931 (2026-12-21); main's Build 50962648955 on 0cb84bce95 completed green 2026-12-22. Closed. Vercel production was found stuck on 6e8f065c (2026-11-14) by the deploy's shallow ancestry check; fixed in `deploy-daily.yml` on `docs/close-main-red`, tracked in PLAN until a run publishes.

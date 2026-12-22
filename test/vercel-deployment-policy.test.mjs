@@ -118,6 +118,13 @@ test('every Vercel production run publishes the newest validated main, never an 
     // Production must never move backwards: what it serves must be an ancestor
     // of the target, checked before the build and again right before publishing.
     assert.match(workflow, /git merge-base --is-ancestor "\$live_sha" "\$target_sha"/);
+    // Ancestry is judged on main's whole commit graph. In the depth-200 checkout a November
+    // production commit was missing (git exit 128 on every run for five weeks), and a shallow
+    // --is-ancestor answers "no" even when both commits are present.
+    const unshallow = workflow.indexOf('git fetch --quiet --filter=tree:0 --unshallow origin main');
+    assert.ok(unshallow > 0, 'the deploy must fetch the full commit graph before its ancestry checks');
+    assert.ok(unshallow < workflow.indexOf('git merge-base --is-ancestor'),
+        'the full commit graph must be fetched before the first ancestry check');
     assert.match(workflow, /if git merge-base --is-ancestor "\$now_live" "\$local_sha" && \[ "\$now_live" != "\$local_sha" \]; then\s*\n\s*vercel deploy --prebuilt --prod/,
         'the production publish must be guarded by the post-build ancestry comparison');
     // Green means published or already current: a run that cannot validate any
