@@ -3698,15 +3698,21 @@ if (game_has_ended()) goto arcade_script_end;`;
             {type: 'real', code: color ? coordinateExpression(color, scope) : '1'},
             {type: 'number', code: font ? imagePrintFont(font, scope) : '0'}
         ];
-        const print = ordered => `game_print_image(${ordered.join(', ')}, __FILE__, __LINE__)`;
-        if (font && ts.isConditionalExpression(unwrapHandler(font))) {
-            // PXT evaluates the conditional argument before the remaining Image.print operands.
-            const fontValue = temporary('number');
-            const invoke = sequence([image, ...args.slice(0, -1)], operands.slice(0, -1),
-                ordered => print([...ordered, fontValue]));
-            return `((${fontValue} = (${operands.at(-1).code})), ${invoke});`;
-        }
-        return sequence([image, ...args], operands, print) + ';';
+        // PXT first evaluates conditional operands in source order. The
+        // receiver and other operands then observe those completed choices.
+        const nodes = [image, text, x, y, color, font];
+        const choices = [];
+        const argumentsInOrder = operands.map((operand, index) => {
+            const node = nodes[index];
+            if (!node || !ts.isConditionalExpression(unwrapHandler(node))) return operand;
+            const slot = temporary(operand.type);
+            choices.push(`(${slot} = (${operand.code}))`);
+            nodes[index] = undefined;
+            return {...operand, code: slot};
+        });
+        const invoke = sequence(nodes, argumentsInOrder, ordered =>
+            `game_print_image(${ordered.join(', ')}, __FILE__, __LINE__)`);
+        return choices.length ? `(${[...choices, invoke].join(', ')});` : invoke + ';';
     }
 
     const visualCall = (form, scope) => {

@@ -58,6 +58,7 @@ function color(): number { order = order * 10 + 5; return 7 }
 function small(): boolean { order = order * 10 + 6; return true }
 function choice(): boolean { order = order * 10 + 7; return false }
 function unselected(): boolean { order = 0; return true }
+function useOffset(): boolean { order = order * 10 + 7; return true }
 controller.A.onEvent(ControllerButtonEvent.Pressed, () => {
     target().print(label(), x(), y(), color(),
         (small() ? (choice() ? image.font8 : image.font5) : (unselected() ? image.font5 : image.font8)))
@@ -73,6 +74,13 @@ controller.left.onEvent(ControllerButtonEvent.Pressed, () => {
     target().print(label(), x(), y() + 25)
     if (order === 1234) scene.setBackgroundColor(5)
 })
-`, 17, {3: '+a', 5: '-a', 8: '+b', 10: '-b', 12: '+left', 14: '-left'}, [0, 3, 5, 8, 12, 16]);
-assert.equal(new Set(evaluation.frames.map(frame => frame.sha256)).size, 4);
+controller.right.onEvent(ControllerButtonEvent.Pressed, () => {
+    order = 0
+    target().print(label(), useOffset() ? x() + 28 : x(), y() + 25, color(),
+        small() ? image.font5 : image.font8)
+    if (order === 7361245) scene.setBackgroundColor(6)
+})
+`, 22, {3: '+a', 5: '-a', 8: '+b', 10: '-b', 12: '+left', 14: '-left', 17: '+right', 19: '-right'},
+[0, 3, 5, 8, 12, 16, 17, 21]);
+assert.equal(new Set(evaluation.frames.map(frame => frame.sha256)).size, 5);
 await writeFile(join(output, 'receipt.json'), JSON.stringify({result, evaluation}, null, 2) + '\n');
