@@ -646,14 +646,14 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
         return value;
     }
 
-    function iteratorBinding (list, scope, type, description, shadowOuter = false) {
+    function iteratorBinding (list, scope, type, description, shadowOuter = false, shadowsSprite = false) {
         const [node] = list.declarations;
         if (!(list.flags & (ts.NodeFlags.Let | ts.NodeFlags.Const)) || list.declarations.length !== 1 ||
             !ts.isIdentifier(node.name) || node.initializer || node.type && node.type.getText(file) !== description) {
             refuse(list, `Use one let or const ${description} as the loop binding.`);
         }
         const shadowed = shadowOuter ? scope.get(node.name.text) : undefined;
-        const value = {...binding(node.name, scope, shadowed), type, mutable: !(list.flags & ts.NodeFlags.Const)};
+        const value = {...binding(node.name, scope, shadowed, shadowsSprite), type, mutable: !(list.flags & ts.NodeFlags.Const)};
         scope.set(value.name, value);
         return value;
     }

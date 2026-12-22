@@ -5973,7 +5973,11 @@ ${located(statement.expression, `while (${test});`)}`);
         }
         const {type, field, annotation} = LIST_ELEMENTS.get(list.type);
         if (list.type === BOOLEAN_LIST) refuse(statement, 'Use indices for a sparse Arcade Boolean list.');
-        const item = values.iteratorBinding(initializer, scope, type, annotation, true);
+        const iterator = initializer.declarations[0]?.name;
+        const key = iterator && ts.isIdentifier(iterator) ? iterator.text : null;
+        const shadowsSprite = type === SPRITE_REFERENCE && sprites.has(key) &&
+            !callbackSprites.has(key) && !statusBindingNames.has(key);
+        const item = values.iteratorBinding(initializer, scope, type, annotation, true, shadowsSprite);
         const sequenceId = spriteLocalCount++;
         const source = {type: list.type, symbol: 'arcade_list_' + sequenceId};
         const index = {type: 'number', symbol: 'arcade_list_index_' + sequenceId};
