@@ -307,9 +307,11 @@ try {
         for (let i = 0; i < 10000 && queue.length; i++) {
             const f = queue.shift();
             if (f?.stateNode?.loadExample && Object.hasOwn(f.stateNode.state || {}, 'circuitData')) {
-                const response = await fetch('examples/01-blink/circuit.pico.json');
+                // Example circuits ship packed per folder (src/lib/example-files.js).
+                const response = await fetch('examples/01-blink/circuits.json');
                 if (!response.ok) return false;
-                const circuitData = await response.json();
+                const circuitData = (await response.json())['circuit.pico.json'];
+                if (!circuitData) return false;
                 await new Promise(resolve => f.stateNode.setState({circuitData}, resolve));
                 return true;
             }

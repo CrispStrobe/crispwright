@@ -13,6 +13,8 @@
 // exists so that decision is asked rather than forgotten.
 // --- end lite-authored marker ---
 
+import {fetchExampleFile} from '../example-files.js';
+
 /**
  * Resolve the ONE board the runner drives: the designer's live circuit if it
  * is up, the example's own bench next, and only then the inferred LED-per-pin
@@ -75,7 +77,7 @@ export async function resolveNetlist(vm, stc, inferNetlist, waitMs = 2500) {
         const stash = (typeof window !== 'undefined') && window.__bwExampleBench;
         if (stash && stash.benchPath && stash.isCurrent?.() !== false) {
             try {
-                const res = await fetch(`examples/${stash.benchPath}`, {signal: stash.signal});
+                const res = await fetchExampleFile(stash.benchPath, {signal: stash.signal});
                 if (res.ok) {
                     const data = await res.json();
                     const built = netlistFromCircuitFile(data);

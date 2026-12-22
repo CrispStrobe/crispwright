@@ -25,8 +25,8 @@ Rules for this file (read before editing):
   *Done when:* each meets its definition of done in the handoff doc.
 - Get Vercel production onto current main: it serves 6e8f065c (2026-11-14). The ancestry check now sees full history (#2946); the next blocker was Vercel's 15,000-file cap (15,656 files): `EXPECTED.md` leaves the build (-839) and the deploy job counts files before publishing.
   *Done when:* a `Vercel production deploy` run publishes, and `brickwright-version.json` reports a December main commit.
-- Owner decides how the site stays under Vercel's 15,000 files with room to grow (about 14,820 after `EXPECTED.md` left): pack each example's per-board circuit variants (~1,500 files) into one file, ship the LDraw parts library (1,747) as an archive, or another split.
-  *Done when:* the decision is recorded and the built site has at least 2,000 files of headroom.
+- Keep the site under Vercel's 15,000 files with room to grow. Owner decision 2026-12-22: pack the example circuits. The build folds each example's `circuit*.json` (3,125 files in 919 folders) into one `circuits.json`; the app reads them through `src/lib/example-files.js` (#2948). Expected about 12,600 files.
+  *Done when:* the Pages build of main counts at least 2,000 files below the cap.
 - `verify-microbit-flash` failed intermittently on CI's Linux runner (main Build 50975977461, #2929, #2924): the editor held only the device starter. The gate now waits for that starter to settle before typing (#2948).
   *Done when:* 5 consecutive light3 runs on main pass.
 - Stop PRs merging past the unit tests: a PR that changes files the unit shards read cannot merge until its `ci:build` checks are green (2026-12-21: #2894, #2919 and #2928 merged on source checks alone and left 8 unit failures on main).

@@ -22,6 +22,7 @@ import {balancedFrom, scopeAfter} from './helpers/js-scope.mjs';
 import {ControllerPanel} from 'bw-board/controller.js';
 import {clearControllerPanel, installControllerLayout} from '../overlay/scratch-gui/src/lib/controller-inputs.js';
 import {circuitGalleryBindings} from './helpers/circuit-gallery-bindings.mjs';
+import {exampleFilesVia} from './helpers/example-files-via.mjs';
 
 const ROOT = join(import.meta.dirname, '..');
 const TAB = join(ROOT, 'overlay/scratch-gui/src/components/tw-pseudocode/circuit-tab.jsx');
@@ -443,7 +444,7 @@ test('a valid gallery Controller layout replaces the old controls and enters Pla
 for (const outcome of ['layout success', 'layout failure', 'ROM success', 'ROM failure']) {
     test(`an older gallery ${outcome} leaves the newer circuit, Controller and title in place`, async () => {
         const source = readFileSync(TAB, 'utf8');
-        const program = new Function('fetch', 'clearControllerPanel', 'installControllerLayout', ...Object.keys(circuitGalleryBindings), 'window',
+        const program = new Function('fetch', 'fetchExampleFile', 'clearControllerPanel', 'installControllerLayout', ...Object.keys(circuitGalleryBindings), 'window',
             `class Gallery {
                 async loadExample (ex, opts) ${scopeAfter(source, 'async loadExample (ex, opts) {')}
                 retireCircuitDebugger (projectReplaced = false) ${scopeAfter(source, 'retireCircuitDebugger (projectReplaced = false) {')}
@@ -469,7 +470,7 @@ for (const outcome of ['layout success', 'layout failure', 'ROM success', 'ROM f
             if (file.endsWith('rom.bin')) return {ok: true, arrayBuffer: async () => Uint8Array.of(42).buffer};
             return {ok: true, json: async () => ({parts: [{id, kind: 'w65c02'}], wires: []})};
         };
-        const host = program(fetch, clearControllerPanel, installControllerLayout, ...Object.values(circuitGalleryBindings),
+        const host = program(fetch, exampleFilesVia(fetch), clearControllerPanel, installControllerLayout, ...Object.values(circuitGalleryBindings),
             {dispatchEvent: event => events.push(event)});
         const controllerPanel = new ControllerPanel();
         host.props = {vm: {runtime: {controllerPanel, stc: {}}}};

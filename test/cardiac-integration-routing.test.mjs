@@ -12,6 +12,7 @@ import {confirmTrainerDraftReplacement} from '../overlay/scratch-gui/src/lib/tra
 import * as CardiacProject from '../overlay/scratch-gui/src/lib/cardiac-project.js';
 import {circuitGalleryBindings} from './helpers/circuit-gallery-bindings.mjs';
 import {getCircuitProjectGeneration} from '../overlay/scratch-gui/src/lib/circuit-autosave-record.js';
+import {exampleFilesVia} from './helpers/example-files-via.mjs';
 const {CARDIAC_WORKSPACE_KEY, createCardiacWorkspace} = CardiacProject;
 
 const source = readFileSync(new URL('../overlay/scratch-gui/src/components/tw-pseudocode/circuit-tab.jsx', import.meta.url), 'utf8');
@@ -66,11 +67,11 @@ function routingFixture ({deferState = false, circuitFailure = false, initialCir
     const methods = ['activateCardiac', 'activateCp1Circuit', 'loadCardiacExample', 'loadExample', 'loadStarterJourney', 'selectKim1',
         'retireCircuitDebugger'].map(method);
     const fields = ['_onCardiacCodeSelection', '_onCp1CodeSelection', '_onKim1CodeSelection'].map(field);
-    const host = new Function('window', 'localStorage', 'fetch', 'CustomEvent', ...Object.keys(CardiacProject),
+    const host = new Function('window', 'localStorage', 'fetch', 'fetchExampleFile', 'CustomEvent', ...Object.keys(CardiacProject),
         ...Object.keys(circuitGalleryBindings), 'confirmAsync', 'navigator', 'isCardiacFace', 'serializeControllerPanel',
         'confirmTrainerDraftReplacement',
         `return new class {${methods.join('\n')}\n${fields.join('\n')}};`)(
-        browser, localStorage, fetch, Event, ...Object.values(CardiacProject),
+        browser, localStorage, fetch, exampleFilesVia(fetch), Event, ...Object.values(CardiacProject),
         ...Object.values(circuitGalleryBindings), confirmAsync, {language: 'en'}, isCardiacFace, panel => panel.toJSON(),
         confirmTrainerDraftReplacement);
     host.state = {circuitData: initialCircuit, debugDock: 'top'};

@@ -11,6 +11,7 @@ import {loadCircuitModel} from '../scripts/lib/polarity-oracle.mjs';
 import {STC_FIRMWARE_EXAMPLES, STC_FIRMWARE_ASSET_ROOT, loadStcFirmwareExample}
     from '../overlay/scratch-gui/src/lib/bw-asm/stc-firmware-examples.js';
 import {readPseudocodeImporterSource} from '../scripts/lib/pseudocode-importer-source.mjs';
+import {exampleFilesVia} from './helpers/example-files-via.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const read = file => readFileSync(path.join(ROOT, file), 'utf8');
@@ -123,9 +124,9 @@ function wireBlinkLoader (h, fetch, timers = {setTimeout, clearTimeout}) {
         event.preventDefault = () => {};
         return handler.call(h.host, event);
     });
-    return new Function('fetch', 'document', 'window', 'CustomEvent', 'pickLocale', 'setTimeout', 'clearTimeout',
+    return new Function('fetch', 'fetchExampleFile', 'document', 'window', 'CustomEvent', 'pickLocale', 'setTimeout', 'clearTimeout',
         `return async function (machine, isCurrent, checkCircuit, signal) ${scopeAfter(importerSource, 'async prepareBlinkCircuit (')}`)(
-        fetch, {baseURI: 'https://brickwright.invalid/'}, h.window, CustomEvent, () => 'en',
+        fetch, exampleFilesVia(fetch), {baseURI: 'https://brickwright.invalid/'}, h.window, CustomEvent, () => 'en',
         timers.setTimeout, timers.clearTimeout).bind(h.host);
 }
 

@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
 import {circuitGalleryBindings} from './helpers/circuit-gallery-bindings.mjs';
 import {scopeAfter} from './helpers/js-scope.mjs';
+import {exampleFilesVia} from './helpers/example-files-via.mjs';
 
 const read = file => readFileSync(new URL(`../overlay/scratch-gui/src/components/${file}`, import.meta.url), 'utf8');
 const tab = read('tw-pseudocode/circuit-tab.jsx');
@@ -23,9 +24,9 @@ function fixture ({mounted = true, fetch = async () => ({ok: true, json: async (
         `return event => ${scopeAfter(gui, 'const open = event => {\n            const {detail} = event;')}`)(
         currentRequest, request => { props.circuitCodeExample = request; });
     if (mounted) window.addEventListener('bw-load-circuit-code-example', open);
-    const loadExample = new Function('fetch', 'window', ...Object.keys(circuitGalleryBindings),
+    const loadExample = new Function('fetch', 'fetchExampleFile', 'window', ...Object.keys(circuitGalleryBindings),
         `return async function (ex, opts) ${scopeAfter(tab, 'async loadExample (ex, opts) {')}`)(
-        fetch, window, ...Object.values(circuitGalleryBindings));
+        fetch, exampleFilesVia(fetch), window, ...Object.values(circuitGalleryBindings));
     const host = {state: {}, loadExample, readStc() {}, selectKim1() {}, activateCp1Circuit() {},
         retireCircuitDebugger() {}, async applyControllerLayout() {},
         publishExampleTitle(example) { this.title = example.id; },
