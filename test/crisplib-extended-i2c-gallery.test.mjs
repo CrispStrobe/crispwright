@@ -5,7 +5,7 @@ import {readFile} from 'node:fs/promises';
 import {circuitGalleryExample, resolveExampleBench} from '../overlay/scratch-gui/src/lib/example-bench.js';
 import {crispLibExampleGallery, resolveCrispLibGalleryChoice} from '../overlay/scratch-gui/src/lib/crisplib-example-gallery.js';
 import {codeExampleAcceptsTarget, describeCircuitFirmware} from '../overlay/scratch-gui/src/lib/code-example-library.js';
-import {circuitExamplesWithArtwork} from '../overlay/scratch-gui/src/lib/gallery-artwork.js';
+import {circuitExamplesWithArtwork, galleryArtworkUrl} from '../overlay/scratch-gui/src/lib/gallery-artwork.js';
 import {crispLibCircuitExamples} from '../overlay/scratch-gui/src/lib/code-example-stage.js';
 
 test('Circuit and Code choose all 125 STM32, micro:bit, Pico and Pico 2 firmware pairs and keep editable routes', async () => {
@@ -34,8 +34,10 @@ test('Circuit and Code choose all 125 STM32, micro:bit, Pico and Pico 2 firmware
         const matches = cards.filter(candidate => candidate.id === id);
         assert.equal(matches.length, 1, id);
         const [card] = matches;
-        assert.ok(card.artworkUrl, id + ' is missing its schematic');
-        const svg = await readFile(new URL(card.artworkUrl.split('/').at(-1), artworkRoot), 'utf8');
+        const artwork = manifest.circuits[id]?.artwork;
+        assert.ok(artwork, id + ' is missing its schematic');
+        assert.equal(card.artworkUrl, galleryArtworkUrl(artwork));
+        const svg = await readFile(new URL(artwork, artworkRoot), 'utf8');
         assert.match(svg, /<svg/);
         for (const [label, rom] of languages) {
             const variant = card.variants.find(candidate => candidate.label === label);
