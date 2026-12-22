@@ -45,6 +45,7 @@ try {
         assert.deepEqual((await picker.locator('option').allTextContents()).sort(), variants.map(v => v.label).sort());
         await picker.selectOption({label: language});
         await dialog.getByRole('button', {name: 'OK', exact: true}).click();
+        await dialog.waitFor({state: 'hidden'});
         await page.waitForFunction(expectedPart => {
             const parts = window.__circuit?.board?.getParts();
             return parts?.some(p => p.id === expectedPart) &&
