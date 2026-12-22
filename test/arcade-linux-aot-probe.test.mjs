@@ -190,7 +190,6 @@ for (const [label, before, after, diagnostic] of [
     ['wrong argument type', 'moveBy(1, false)', 'moveBy(1, 0)', /Expected an Arcade boolean value/],
     ['mutated const', 'moves += 1', 'step += 1', /“step” is a const value/],
     ['mixed comparison', 'moves === 0', 'moves === true', /Expected an Arcade number value/],
-    ['unsupported division', 'multiplier * step', 'multiplier / step', /supported integer or Boolean expression/],
     ['procedural recursion', 'let distance = multiplier * step', 'moveBy(multiplier, alongY)', /Arcade procedures cannot call themselves directly or through another procedure/],
     ['shadowed global', 'let distance = multiplier * step', 'let moves = multiplier * step', /“moves” is already in scope/]
 ]) {

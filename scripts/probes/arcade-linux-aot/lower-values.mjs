@@ -45,6 +45,10 @@ export const LIST_ELEMENTS = new Map([
     [BOOLEAN_GENERATIONS, {type: BOOLEAN_PLANES, field: 'list', annotation: BOOLEAN_PLANES, kind: 'BOOLEAN_ROWS'}],
     [BUFFER_LIST, {type: BUFFER_REFERENCE, field: 'list', annotation: BUFFER_REFERENCE}]
 ]);
+export function isAnyAssertion (ts, node) {
+    return (ts.isAsExpression(node) || ts.isTypeAssertionExpression(node)) && node.type.kind === ts.SyntaxKind.AnyKeyword;
+}
+
 export const BACKGROUND_WORKER = 'background callback';
 const TYPES = {[SCENE_KIND_INDEX]: 'struct arcade_scene_kind_index', number: 'int32_t', wide: 'int64_t', real: 'double', boolean: 'bool', [OPTIONAL_BOOLEAN]: 'int32_t', [NULLABLE_INTEGER]: 'int64_t', text: 'struct arcade_text_value',
     [IMAGE_REFERENCE]: 'const struct arcade_image *', [BUFFER_REFERENCE]: 'struct arcade_list *', [PALETTE_REFERENCE]: 'struct arcade_list *',
@@ -56,7 +60,7 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
     const kinds = ts.SyntaxKind;
     const arithmetic = new Map([[kinds.PlusToken, '+'], [kinds.MinusToken, '-'], [kinds.AsteriskToken, '*']]);
     const compound = new Map([[kinds.PlusEqualsToken, '+'], [kinds.MinusEqualsToken, '-'],
-        [kinds.AsteriskEqualsToken, '*'], [kinds.PercentEqualsToken, '%']]);
+        [kinds.AsteriskEqualsToken, '*'], [kinds.SlashEqualsToken, '/'], [kinds.PercentEqualsToken, '%']]);
     const ordered = new Map([[kinds.LessThanToken, '<'], [kinds.LessThanEqualsToken, '<='],
         [kinds.GreaterThanToken, '>'], [kinds.GreaterThanEqualsToken, '>=']]);
     const equality = new Map([[kinds.EqualsEqualsEqualsToken, '=='], [kinds.ExclamationEqualsEqualsToken, '!='],
@@ -176,6 +180,13 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
 
     function expression (node, scope, expectedType) {
         if (ts.isParenthesizedExpression(node)) return expression(node.expression, scope, expectedType);
+        if (isAnyAssertion(ts, node)) {
+            const value = expression(node.expression, scope, expectedType);
+            if (!['number', 'real', 'boolean', 'text'].includes(value.type)) {
+                refuse(node, 'Use an Arcade numeric, Boolean or string value in an any assertion.');
+            }
+            return value;
+        }
         if (expectedType === 'real') {
             const code = coordinateValue(node, scope);
             if (code !== null) return {type: 'real', code};
@@ -461,7 +472,7 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
 
         function infer (node) {
             if (realSource(node)) return 'real';
-            if (ts.isParenthesizedExpression(node)) return infer(node.expression);
+            if (ts.isParenthesizedExpression(node) || isAnyAssertion(ts, node)) return infer(node.expression);
             if (ts.isNumericLiteral(node) || isUpdate(node)) return 'number';
             if (ts.isStringLiteralLike(node) || ts.isTemplateExpression(node)) return 'text';
             if (node.kind === kinds.TrueKeyword || node.kind === kinds.FalseKeyword) return 'boolean';
@@ -786,13 +797,16 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
             if (value.type !== 'number' && value.type !== 'real') refuse(node.left, 'An arithmetic assignment needs a number.');
             const rhs = {type: value.type, code: requireType(node.right, right, value.type)};
             const symbol = compound.get(op);
+            if (symbol === '/' && value.type !== 'real') {
+                refuse(node.left, 'Use an Arcade binding that preserves fractional division.');
+            }
             const result = sequence([node.left, node.right], [{type: value.type, code: readBinding(value)}, rhs],
                 ([left, rightCode]) => value.type === 'real' ?
                     (symbol === '%' ? `fmod((${left}), (${rightCode}))` : `((${left}) ${symbol} (${rightCode}))`) :
                     (symbol === '%' ? remainder(left, rightCode) : checked(left, symbol, rightCode)));
             return writeBinding(value, result);
         }
-        refuse(node, 'Use =, +=, -=, *= or %= for value assignments.');
+        refuse(node, 'Use =, +=, -=, *=, /= or %= for value assignments.');
     }
 
     function assignNamespace (node, scope) {

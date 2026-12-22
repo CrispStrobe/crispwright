@@ -2,11 +2,11 @@
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
-import {arcadeValues, BACKGROUND_WORKER, BOOLEAN_LIST, BUFFER_LIST, BUFFER_REFERENCE, IMAGE_LIST, IMAGE_REFERENCE, listSearchFunction, NULLABLE_INTEGER, OPTIONAL_BOOLEAN, LIST_ELEMENTS, NUMBER_LIST, REAL_LIST, PALETTE_REFERENCE, SCENE_KIND_INDEX, SPRITE_LIST, SPRITE_REFERENCE, TEXT_LIST, LEGACY_TILE_LIST, LEGACY_TILE_LOCATION, TILE_LOCATION, TILE_LOCATION_LIST, TILEMAP_DATA} from './lower-values.mjs';
+import {arcadeValues, BACKGROUND_WORKER, BOOLEAN_LIST, BUFFER_LIST, BUFFER_REFERENCE, IMAGE_LIST, IMAGE_REFERENCE, isAnyAssertion, listSearchFunction, NULLABLE_INTEGER, OPTIONAL_BOOLEAN, LIST_ELEMENTS, NUMBER_LIST, REAL_LIST, PALETTE_REFERENCE, SCENE_KIND_INDEX, SPRITE_LIST, SPRITE_REFERENCE, TEXT_LIST, LEGACY_TILE_LIST, LEGACY_TILE_LOCATION, TILE_LOCATION, TILE_LOCATION_LIST, TILEMAP_DATA} from './lower-values.mjs';
 import {arcadeMusic} from './lower-music.mjs';
 import {decodePackedArcadeImage} from '../../../overlay/scratch-gui/src/lib/bw-makecode/arcade-assets.js';
 import {VENDORED_EXTENSIONS} from '../../../overlay/scratch-gui/src/lib/bw-makecode/extensions-vendored.js';
-import {DARTS_MATH, MOTION_MATH, RANDOM_RANGE_MATH, SPRITE_UTIL_MATH, isLiteralQuotient, motionValueDeclarations} from './lower-motion-values.mjs';
+import {DARTS_MATH, MOTION_MATH, RANDOM_RANGE_MATH, SPRITE_UTIL_MATH, motionValueDeclarations} from './lower-motion-values.mjs';
 import {lowerMovementPath} from './lower-movement.mjs';
 import {lowerScalarClasses} from './lower-scalar-classes.mjs';
 import {ARCADE_COLOR_SPEC, ARCADE_COLOR_V013_SPEC, ARCADE_TEXT_SPEC, ARCADE_TIMERS_SPEC, arcadeProjectAssetLookup, arcadeProjectSources, isArcadeBackgroundScrollDependency, isArcadeColorDependency, isArcadeSpriteDataDependency, isArcadeSpriteUtilDependency, isArcadeTilemapsDependency, usesLegacyArcadeStatusBar} from './project.mjs';
@@ -944,7 +944,7 @@ game_continue_after_tile_move(${resume});`));
                 api === 'randint' || api === 'Math.randomRange' || api === 'controller.acceleration' || api === 'tiles.screenCoordinateToTile') return 'number';
             return api === 'Math.percentChance' ? 'boolean' : null;
         }, node => isImageInitializer(node) || isSpriteImageMember(node) || knownNamespaceImages.has(imageAssetName(node)),
-        node => inferredMotion(node, true),
+        inferredMotion,
         parameter => isReadOnlyTextListParameter(parameter, procedure.definition) ? TEXT_LIST : null);
         procedure.resultType = type;
         procedure.unsupportedResult = unsupported;
@@ -2216,7 +2216,7 @@ game_continue_after_tile_move(${resume});`));
     }
 
     function coordinateOperand (node, scope) {
-        if (ts.isParenthesizedExpression(node)) return coordinateOperand(node.expression, scope);
+        if (ts.isParenthesizedExpression(node) || isAnyAssertion(ts, node)) return coordinateOperand(node.expression, scope);
         if (ts.isNumericLiteral(node)) return !Number.isInteger(Number(node.text));
         if (isRealListRead(node, scope)) return true;
         if (ts.isIdentifier(node)) return scope.get(node.text)?.type === 'real';
@@ -2261,7 +2261,7 @@ game_continue_after_tile_move(${resume});`));
     function readsMotionValue (node, scope) {
         if (isRealListRead(node, scope)) return true;
         if (isScrollOffsetCall(node, scope)) return true;
-        if (ts.isParenthesizedExpression(node)) return readsMotionValue(node.expression, scope);
+        if (ts.isParenthesizedExpression(node) || isAnyAssertion(ts, node)) return readsMotionValue(node.expression, scope);
         if (ts.isIdentifier(node)) return scope.get(node.text)?.type === 'real';
         if (values.isUpdate(node)) return ts.isIdentifier(node.operand) && scope.get(node.operand.text)?.type === 'real';
         if (ts.isPropertyAccessExpression(node)) {
@@ -2271,11 +2271,11 @@ game_continue_after_tile_move(${resume});`));
             return readsMotionValue(node.operand, scope);
         }
         if (ts.isBinaryExpression(node)) {
-            if (node.operatorToken.kind === ts.SyntaxKind.BarBarToken || node.operatorToken.kind === ts.SyntaxKind.AsteriskAsteriskToken) {
+            if ([ts.SyntaxKind.BarBarToken, ts.SyntaxKind.AsteriskAsteriskToken, ts.SyntaxKind.SlashToken].includes(node.operatorToken.kind)) {
                 return coordinateOperand(node, scope);
             }
             if (!isDialogConcatenation(node, scope) && COORDINATE_ARITHMETIC.has(name(node.operatorToken))) {
-                return isLiteralQuotient(ts, node) || readsMotionValue(node.left, scope) || readsMotionValue(node.right, scope);
+                return readsMotionValue(node.left, scope) || readsMotionValue(node.right, scope);
             }
         }
         return Boolean(motionMath(node, scope) || realProcedureCall(node, scope));
@@ -2308,7 +2308,7 @@ game_continue_after_tile_move(${resume});`));
             }
             return orderedCoordinates(nodes, scope, args => `${math.functionName}(${args.join(', ')})`);
         }
-        if (ts.isParenthesizedExpression(node)) return coordinateExpression(node.expression, scope);
+        if (ts.isParenthesizedExpression(node) || isAnyAssertion(ts, node)) return coordinateExpression(node.expression, scope);
         if (ts.isNumericLiteral(node)) {
             const literal = Number(node.text);
             if (!Number.isFinite(literal)) refuse(node, 'Expected a finite Arcade number.');
@@ -5556,7 +5556,7 @@ if (game_has_ended()) goto arcade_script_end;`;
     }
 
     function isDialogString (node, scope) {
-        if (ts.isParenthesizedExpression(node)) return isDialogString(node.expression, scope);
+        if (ts.isParenthesizedExpression(node) || isAnyAssertion(ts, node)) return isDialogString(node.expression, scope);
         return ts.isStringLiteralLike(node) || ts.isTemplateExpression(node) || isCharacterCodeCall(node, scope) ||
             (ts.isIdentifier(node) && scope.get(node.text)?.type === 'text' || namespaceBinding(node, scope)?.type === 'text') ||
             ts.isCallExpression(node) && (functions.get(procedureId(node))?.resultType === 'text' ||

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
+import {isAnyAssertion} from './lower-values.mjs';
 
 export const MOTION_MATH = new Map([
     ['Math.abs', {functionName: 'fabs', arity: 1, alwaysReal: false}],
@@ -15,7 +16,7 @@ export const MOTION_MATH = new Map([
 
 export const RANDOM_RANGE_MATH = new Map(
     ['randint', 'Math.randomRange'].map(api => [api,
-        {functionName: 'game_random_range', arity: 2, fractionalBounds: true}])
+        {functionName: 'game_random_range', arity: 2}])
 );
 
 export const DARTS_MATH = new Map([
@@ -30,16 +31,6 @@ export const SPRITE_UTIL_MATH = new Map([
     ['spriteutils.distanceBetween', {functionName: 'game_sprite_distance_between', arity: 2, alwaysReal: true, sprites: true}],
     ['spriteutils.angleFrom', {functionName: 'game_sprite_angle_from', arity: 2, alwaysReal: true, sprites: true}]
 ]);
-
-export function isLiteralQuotient (ts, node) {
-    if (!ts.isBinaryExpression(node) || node.operatorToken.kind !== ts.SyntaxKind.SlashToken) return false;
-    let divisor = node.right;
-    while (ts.isParenthesizedExpression(divisor)) divisor = divisor.expression;
-    if (ts.isPrefixUnaryExpression(divisor) && divisor.operator === ts.SyntaxKind.MinusToken) divisor = divisor.operand;
-    if (!ts.isNumericLiteral(divisor)) return false;
-    const value = Number(divisor.text);
-    return Number.isInteger(value) && value > 0 && value <= 2147483647;
-}
 
 // Track which bindings receive fractional motion or math values before
 // choosing their C storage, even when their first initializer is an integer.
@@ -99,7 +90,6 @@ export function motionValueDeclarations (ts, file, coordinates, arithmetic, proc
         }
         return null;
     }
-    const generatedFields = new Set(classFields.values());
 
     const numericResults = new Set();
     for (const {definition} of procedures) {
@@ -156,27 +146,18 @@ export function motionValueDeclarations (ts, file, coordinates, arithmetic, proc
             !namespaceVariable(node) && (node.initializer || ts.isBlock(node.parent.parent.parent))) {
             declarations.add(node);
             if (!node.initializer) return;
-            let literal = node.initializer;
-            while (ts.isParenthesizedExpression(literal)) literal = literal.expression;
-            if (ts.isPrefixUnaryExpression(literal) && literal.operator === ts.SyntaxKind.MinusToken) {
-                literal = literal.operand;
-                while (ts.isParenthesizedExpression(literal)) literal = literal.expression;
-            }
-            // A local const quotient carries its fractional result into later uses.
-            const localQuotient = Boolean(owner && (node.parent.flags & ts.NodeFlags.Const) &&
-                ts.isBinaryExpression(literal) && literal.operatorToken.kind === ts.SyntaxKind.SlashToken);
-            writes.push([node, node.initializer, localQuotient]);
+            writes.push([node, node.initializer]);
         } else if (ts.isBinaryExpression(node) && ts.isIdentifier(node.left) &&
             node.operatorToken.kind >= ts.SyntaxKind.FirstAssignment && node.operatorToken.kind <= ts.SyntaxKind.LastAssignment) {
             const target = binding(node.left);
-            if (target) writes.push([target, node.right, ts.isParameter(target)]);
+            if (target) writes.push([target, node.right, node.operatorToken.kind === ts.SyntaxKind.SlashEqualsToken]);
         } else if (ts.isReturnStatement(node) && node.expression && numericResults.has(owner)) {
-            writes.push([owner, node.expression, true]);
+            writes.push([owner, node.expression]);
         } else if (ts.isCallExpression(node)) {
             const callee = calledDefinition(node);
             if (callee && node.arguments.length <= callee.parameters.length) {
                 for (const [index, argument] of node.arguments.entries()) {
-                    if (declarations.has(callee.parameters[index])) writes.push([callee.parameters[index], argument, true]);
+                    if (declarations.has(callee.parameters[index])) writes.push([callee.parameters[index], argument]);
                 }
             }
         }
@@ -206,7 +187,7 @@ export function motionValueDeclarations (ts, file, coordinates, arithmetic, proc
 
     function readsText (node, visited = new Set()) {
         if (ts.isStringLiteralLike(node) || ts.isTemplateExpression(node)) return true;
-        if (ts.isParenthesizedExpression(node)) return readsText(node.expression, visited);
+        if (ts.isParenthesizedExpression(node) || isAnyAssertion(ts, node)) return readsText(node.expression, visited);
         if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.PlusToken) {
             return readsText(node.left, visited) || readsText(node.right, visited);
         }
@@ -223,7 +204,7 @@ export function motionValueDeclarations (ts, file, coordinates, arithmetic, proc
         return ts.isCallExpression(node) && calledDefinition(node)?.type?.kind === ts.SyntaxKind.StringKeyword;
     }
 
-    function readsMotion (node, boundary = false) {
+    function readsMotion (node) {
         if (ts.isIdentifier(node)) return motion.has(binding(node));
         if (ts.isElementAccessExpression(node) && !node.questionDotToken) {
             return realLists.has(listBinding(node.expression));
@@ -235,28 +216,27 @@ export function motionValueDeclarations (ts, file, coordinates, arithmetic, proc
             const value = Number(node.text);
             return Number.isFinite(value) && !Number.isInteger(value);
         }
-        if (ts.isParenthesizedExpression(node)) return readsMotion(node.expression, boundary);
+        if (ts.isParenthesizedExpression(node) || isAnyAssertion(ts, node)) return readsMotion(node.expression);
         if (ts.isPropertyAccessExpression(node) && !node.questionDotToken) {
             return coordinates.has(node.name.text) || (node.name.text === 'PI' &&
                 ts.isIdentifier(node.expression) && node.expression.text === 'Math' && !binding(node.expression));
         }
         if (ts.isPrefixUnaryExpression(node) &&
             [ts.SyntaxKind.MinusToken, ts.SyntaxKind.PlusPlusToken, ts.SyntaxKind.MinusMinusToken].includes(node.operator)) {
-            return readsMotion(node.operand, boundary);
+            return readsMotion(node.operand);
         }
-        if (ts.isPostfixUnaryExpression(node)) return readsMotion(node.operand, boundary);
+        if (ts.isPostfixUnaryExpression(node)) return readsMotion(node.operand);
         if (ts.isConditionalExpression(node)) {
-            return readsMotion(node.whenTrue, boundary) || readsMotion(node.whenFalse, boundary);
+            return readsMotion(node.whenTrue) || readsMotion(node.whenFalse);
         }
         if (ts.isBinaryExpression(node)) {
             if (node.operatorToken.kind === ts.SyntaxKind.BarBarToken) {
-                return readsMotion(node.left, true) || readsMotion(node.right, true);
+                return readsMotion(node.left) || readsMotion(node.right);
             }
-            if (node.operatorToken.kind === ts.SyntaxKind.AsteriskAsteriskToken) return true;
+            if ([ts.SyntaxKind.SlashToken, ts.SyntaxKind.AsteriskAsteriskToken].includes(node.operatorToken.kind)) return true;
             if (node.operatorToken.kind === ts.SyntaxKind.PlusToken && readsText(node)) return false;
             if (arithmetic.has(node.operatorToken.getText(file))) {
-                return isLiteralQuotient(ts, node) || boundary && node.operatorToken.kind === ts.SyntaxKind.SlashToken ||
-                    readsMotion(node.left, boundary) || readsMotion(node.right, boundary);
+                return readsMotion(node.left) || readsMotion(node.right);
             }
         }
         if (!ts.isCallExpression(node) || node.questionDotToken || node.typeArguments) return false;
@@ -264,7 +244,7 @@ export function motionValueDeclarations (ts, file, coordinates, arithmetic, proc
         if (callee) return motion.has(callee);
         const math = mathCalls.get(node.expression.getText(file));
         return math && node.arguments.length === math.arity &&
-            (math.alwaysReal || node.arguments.some(argument => readsMotion(argument, boundary || math.fractionalBounds)));
+            (math.alwaysReal || node.arguments.some(argument => readsMotion(argument)));
     }
 
     let previousSize;
@@ -284,11 +264,11 @@ export function motionValueDeclarations (ts, file, coordinates, arithmetic, proc
             }
         }
         for (const [target, source] of listWrites) {
-            if (numericLists.has(target) && readsMotion(source, generatedFields.has(target))) realLists.add(target);
+            if (numericLists.has(target) && readsMotion(source)) realLists.add(target);
         }
-        for (const [declaration, source, boundary] of writes) {
+        for (const [declaration, source, division] of writes) {
             if ((declarations.has(declaration) || numericResults.has(declaration)) &&
-                !motion.has(declaration) && readsMotion(source, boundary)) motion.add(declaration);
+                !motion.has(declaration) && (division || readsMotion(source))) motion.add(declaration);
         }
     } while (motion.size + numericLists.size + realLists.size !== previousSize);
     return {motion, realLists, inferredNumberLists, readsMotion};
