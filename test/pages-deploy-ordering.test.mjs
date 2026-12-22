@@ -33,7 +33,10 @@
  */
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readFileSync, mkdtempSync, writeFileSync, rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {execFileSync} from 'node:child_process';
 import {resolve, dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
@@ -137,4 +140,49 @@ test('the post-deploy smoke test only runs when this run published', () => {
     assert.match(verify, /needs\.deploy\.outputs\.deployed\s*==\s*'true'/,
         'verify-gui smoke-tests the LIVE site. When this run stood down for a newer commit, ' +
         'the live site is somebody else\'s tree, and the verdict would be attributed to ours.');
+});
+
+test('the ordering guard counts only SUCCESSFUL deployments as published', () => {
+    // A deployment record exists for a deploy job that started and then failed or was
+    // cancelled. Reading the newest record as "published" let a failed newest
+    // `deploy-pages` make an older run stand down, leaving the site a commit behind.
+    const deploy = JOBS.get('deploy');
+    assert.match(deploy, /deployments\/\$\{dep_id\}\/statuses/,
+        'the ordering guard must read each deployment\'s status, not just list the records');
+    assert.match(deploy, /\[ "\$state" = "success" \]/,
+        'only a deployment whose newest status is `success` may count as published');
+    assert.doesNotMatch(deploy, /published=\$\(gh api "repos\/\$\{\{ github\.repository \}\}\/deployments\?[^)]*\.\[0\]\.sha/,
+        'the guard takes the newest deployment RECORD as published again: a failed newest deploy would then leave the site behind');
+});
+
+test('the ordering guard walks deployments newest-first, skipping failed ones, and still excludes our own record', () => {
+    // Execute the guard's selection loop against a stubbed `gh`, so the behaviour is
+    // proven and not only the text: newest record failed -> the next success is "published".
+    const deploy = JOBS.get('deploy');
+    const m = /published=""\n([\s\S]*?done < <\(gh api [^\n]*\n[^\n]*\))/.exec(deploy);
+    assert.ok(m, 'the selection loop was not found in the deploy job');
+    const dedent = (t) => t.split('\n').map((l) => l.replace(/^ {10}/, '')).join('\n');
+    const loop = dedent(m[0]).replaceAll('${{ github.repository }}', 'o/r');
+    const dir = mkdtempSync(join(tmpdir(), 'ghstub-'));
+    try {
+        const stub = `#!/bin/bash
+case "$2" in
+  *deployments/30/statuses*) echo '[{"state":"failure"}]';;
+  *deployments/20/statuses*) echo '[{"state":"in_progress"}]';;
+  *deployments/10/statuses*) echo '[{"state":"success"}]';;
+  *deployments/5/statuses*)  echo '[{"state":"success"}]';;
+  *deployments?environment*) echo '[{"id":40,"sha":"ours"},{"id":30,"sha":"failedsha"},{"id":20,"sha":"pendingsha"},{"id":10,"sha":"goodsha"},{"id":5,"sha":"oldsha"}]';;
+  *) exit 1;;
+esac
+`;
+        writeFileSync(join(dir, 'gh'), stub, {mode: 0o755});
+        const out = execFileSync('bash', ['-c', `set -euo pipefail\n${loop}\necho "RESULT=$published"`], {
+            env: {...process.env, PATH: `${dir}:${process.env.PATH}`, GITHUB_SHA: 'ours'}, encoding: 'utf8'
+        });
+        assert.match(out, /RESULT=goodsha$/m, `expected the newest SUCCESSFUL non-own deployment, got:\n${out}`);
+        assert.match(out, /deployment 30 failedsha state=failure/);
+        assert.doesNotMatch(out, /deployment 40/, 'our own record must be filtered out before statuses are read');
+    } finally {
+        rmSync(dir, {recursive: true, force: true});
+    }
 });

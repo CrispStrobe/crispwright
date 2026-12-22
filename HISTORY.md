@@ -17,7 +17,7 @@ and `LANES.md`.
   - Pascal December PRs (#2318 to #2366) verified: merged or folded into #2250, #2335, #2361, #2363, all ancestors of main; per-PR table in notes/pascal.md.
   - Closed circuit PRs #1515, #1516, #1517, #1538: all ancestors of the #1536 merge `81d8f4929a`; recorded in notes/circuits.md.
   - #2647 is on main through #2687 (`913a5bd682`); #2641 and #2638 merged 2026-12-12; recorded in notes/retro-machines.md.
-
+- CI guard tests ([#2952](https://github.com/CrispStrobe/crispwright/pull/2952)): the Arcade official build's package fingerprint and its commit comment are held to the `vendor-pins.json` pin by `test/ci-pin-fingerprints.test.mjs` (record in `vendor-pin-fingerprints.json`), and `pin:packages --check` now also fails on a stale `packages/scratch-gui` manifest or lockfile. A declared list of the 280 browser gate steps (`test/fixtures/browser-gate-steps.json`) fails by name when `build.yml` loses one. The Pages deploy guard counts only a `success` deployment as published, closing the failed-newest-deploy residual (`test/pages-deploy-ordering.test.mjs`).
 - Main green: Build 50962648955 on 0cb84bce95 completed with 57 jobs passed and none failed, the first complete green main Build since 77d78cfc5. Main reds round 5 (#2931): Arcade export reads menu-shadow buttons; 27 cw-board parts catalogued; nRF24 bench seated; schematic ports; Stage-bus teardown order; then the regressions merged meanwhile (#2894 test panels, #2902 HIL GDB readiness race, #2919 Lab Tools labels, #2928/#2932/#2937 Arcade gates, #2935 duplicate Pascal CP/M lessons), the MCP budget timer, the Arcade build's cw-circuit-ui fingerprint, and a 40-minute unit shard limit.
 
 ## 2026-12-21

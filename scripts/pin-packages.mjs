@@ -10,7 +10,9 @@
 //   (default)        write root package.json specs from vendor-pins.json and
 //                    `npm install` so package-lock.json follows.
 //   --check          exit non-zero (without writing) if package.json or
-//                    package-lock.json disagrees with vendor-pins.json, for CI.
+//                    package-lock.json, or the integrated packages/scratch-gui
+//                    package.json / package-lock.json, disagrees with
+//                    vendor-pins.json, for CI.
 //   --set <repo>=<sha>
 //                    move the pin FIRST (recordPin, the same writer every sync
 //                    used, so the pin-move gates see one writer), then do the
@@ -35,6 +37,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PINS = path.join(ROOT, 'vendor-pins.json');
 const PKG = path.join(ROOT, 'package.json');
 const LOCK = path.join(ROOT, 'package-lock.json');
+const GUI_PKG = path.join(ROOT, 'packages/scratch-gui/package.json');
+const GUI_LOCK = path.join(ROOT, 'packages/scratch-gui/package-lock.json');
 const SHA = /^[0-9a-f]{40}$/;
 
 export const specFor = (name, sha) => `github:${OWNER}/${repoFor(name)}#${sha}`;
@@ -56,7 +60,9 @@ export function pinnedSpecs (pinsFile = PINS) {
  * consistent. Each finding names the file and the two values so the fix is
  * readable from the message.
  */
-export function findings ({pinsFile = PINS, pkgFile = PKG, lockFile = LOCK} = {}) {
+export function findings ({pinsFile = PINS, pkgFile = PKG, lockFile = LOCK, guiPkgFile, guiLockFile = GUI_LOCK} = {}) {
+    // The GUI files belong to the real pins; a caller planting its own pins file opts in by passing guiPkgFile.
+    if (guiPkgFile === undefined) guiPkgFile = pinsFile === PINS ? GUI_PKG : null;
     const want = pinnedSpecs(pinsFile);
     const out = [];
     const pkg = JSON.parse(readFileSync(pkgFile, 'utf8'));
@@ -75,6 +81,26 @@ export function findings ({pinsFile = PINS, pkgFile = PKG, lockFile = LOCK} = {}
         }
     } else {
         out.push('package-lock.json is missing');
+    }
+    // The integrated GUI is installed (`npm ci`) from its own manifest and lockfile; #2929 found
+    // that lockfile two pins behind while the root one was current. Skipped only where the GUI is
+    // not integrated at all (no manifest).
+    if (guiPkgFile && existsSync(guiPkgFile)) {
+        const gui = JSON.parse(readFileSync(guiPkgFile, 'utf8'));
+        for (const name of PACKAGES) {
+            if (gui.dependencies?.[name] !== want[name]) out.push(`packages/scratch-gui/package.json dependencies.${name} is ${JSON.stringify(gui.dependencies?.[name])}, vendor-pins.json says ${want[name]} (run node scripts/integrate.mjs)`);
+        }
+        if (!existsSync(guiLockFile)) {
+            out.push('packages/scratch-gui/package-lock.json is missing');
+        } else {
+            const lock = JSON.parse(readFileSync(guiLockFile, 'utf8'));
+            for (const name of PACKAGES) {
+                const entry = lock.packages?.[`node_modules/${name}`];
+                const sha = want[name].slice(-40);
+                if (lock.packages?.['']?.dependencies?.[name] !== want[name]) out.push(`packages/scratch-gui/package-lock.json root dependencies.${name} does not match ${want[name]}`);
+                if (!githubIdentityMatches(entry?.resolved || '', OWNER, repoFor(name), sha) || entry?.link) out.push(`packages/scratch-gui/package-lock.json node_modules/${name} resolved ${JSON.stringify(entry?.resolved || '')} is not exactly ${OWNER}/${repoFor(name)}@${sha}`);
+            }
+        }
     }
     return out;
 }
