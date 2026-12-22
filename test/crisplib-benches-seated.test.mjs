@@ -133,9 +133,9 @@ test('the CrispLib machine benches in the native gallery seat every peripheral',
         const floating = data.parts.filter(part => !part.seat && !offBoard.includes(part.kind)).map(part => `${part.id} (${part.kind})`);
         assert.deepEqual(floating, [], `${id} leaves parts off the breadboard`);
     }
-    // bw-board's 6502 extractor reads the string wire form; the seated bench keeps it.
+    // cw-board's 6502 extractor reads the string wire form; the seated bench keeps it.
     const {importPackageSource} = await import('./helpers/package-source.mjs');
-    const {extract6502Machine} = await importPackageSource('bw-board/m6502-extract.js');
+    const {extract6502Machine} = await importPackageSource('cw-board/m6502-extract.js');
     const via = JSON.parse(readFileSync(new URL('crisplib-via-spi-sensors/circuit.json', native), 'utf8'));
     const extracted = extract6502Machine(via);
     assert.ok(extracted.ok, extracted.reasons?.join('; '));

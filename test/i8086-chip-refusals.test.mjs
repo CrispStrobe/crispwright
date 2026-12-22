@@ -14,8 +14,8 @@
 // nobody read the report. AN ANNOUNCEMENT WITH NO READER IS THE SAME SILENCE IT
 // WAS MEANT TO REPLACE, arrived at more expensively.
 //
-// WHY IT IS A LITE GATE AND NOT ONLY AN UPSTREAM ONE. bw-board has its own
-// reachability test. It runs against bw-board's tree. This one runs against the
+// WHY IT IS A LITE GATE AND NOT ONLY AN UPSTREAM ONE. cw-board has its own
+// reachability test. It runs against cw-board's tree. This one runs against the
 // VENDORED copies -- the ones the browser actually loads -- and the vendor
 // allow-list permits i8086-machine.js to diverge from upstream by nine named
 // forward-ports. A merge that preserved all nine and dropped the collector
@@ -26,7 +26,7 @@ import assert from 'node:assert/strict';
 //
 // THE ROW SHAPE IS IMPORTED, NOT RESTATED, and that took a round trip worth
 // recording. This file first carried a literal list of the row's fields, and
-// bw-board's CHIP-REFUSALS.md carried the same list in prose — a second list
+// cw-board's CHIP-REFUSALS.md carried the same list in prose — a second list
 // that has to agree with a first, which is the shape the collector's own
 // comments argue against. lego-be closed it upstream the same day it was
 // pointed out, exporting ROW_FIELDS from src/chip-ledger.js, the file lite
@@ -34,8 +34,8 @@ import assert from 'node:assert/strict';
 // EXPLAIN a contract and the wrong place to be its only machine-readable copy.
 // Lite pinned past it at 435599c and the literal list is gone. Three readers,
 // one list.
-import {I8086Machine, PCXT8086} from 'bw-board/i8086-machine.js';
-import {ROW_FIELDS} from 'bw-board/chip-ledger.js';
+import {I8086Machine, PCXT8086} from 'cw-board/i8086-machine.js';
+import {ROW_FIELDS} from 'cw-board/chip-ledger.js';
 
 const machine = () => new I8086Machine(PCXT8086);
 
@@ -72,7 +72,7 @@ test('programming the 8237 for memory-to-memory reaches the machine, with its ad
     assert.equal(r.count, 1, 'counts distinguish a bit set once from a bit set in a loop');
     // `ats` is the set of addresses this feature was reached through; `at` is the
     // first of them, kept so a consumer that wants one address does not have to
-    // know about the set. bw-board's CHIP-REFUSALS.md caps `ats` at 8 and sets
+    // know about the set. cw-board's CHIP-REFUSALS.md caps `ats` at 8 and sets
     // atsMore when it overflowed, so ats.length is NOT a count of distinct
     // addresses once atsMore is true -- asserted here so a consumer reading it as
     // a count fails against the contract rather than against a user.
@@ -82,7 +82,7 @@ test('programming the 8237 for memory-to-memory reaches the machine, with its ad
     // Against the IMPORTED contract, so a field added or renamed upstream is
     // caught here rather than being quietly absent from a list nobody updated.
     assert.deepEqual(Object.keys(r).sort(), [...ROW_FIELDS].sort(),
-        'the collector row and bw-board\'s exported ROW_FIELDS disagree — one moved without '
+        'the collector row and cw-board\'s exported ROW_FIELDS disagree — one moved without '
         + 'the other, which is exactly the drift the export exists to make impossible');
 });
 

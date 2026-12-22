@@ -1,7 +1,7 @@
 /**
  * Blocks programs RUN on the Mega -- the engine half of the ATmega2560 fix.
  *
- * Until bw-board 957a118 the atmega2560 engine ended the chip's data space at
+ * Until cw-board 957a118 the atmega2560 engine ended the chip's data space at
  * 0x20FF, below RAMEND 0x21FF where avr-libc puts the stack. Every push was
  * dropped and every pop read 0. Found with a compiled Arduino sketch, but it
  * was never sketch-specific: `mega02-adc-print`, a stock Mega example, printed
@@ -36,7 +36,7 @@ const {generateDebugC} = await import(
 const {canonicalCode} = await import(pathToFileURL(
     path.join(REPO, 'overlay/scratch-gui/src/lib/bw-debug/shipped-images.js')).href);
 
-const BW_BOARD = packageSourceRoot('bw-board');
+const BW_BOARD = packageSourceRoot('cw-board');
 const bw = await import(pathToFileURL(path.join(BW_BOARD, 'index.js')).href);
 (await import(pathToFileURL(path.join(BW_BOARD, 'register-all.js')).href)).registerAllDevices();
 

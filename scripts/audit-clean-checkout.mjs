@@ -29,7 +29,7 @@
  * CI runs `npm run vendor` and then `node scripts/integrate.mjs`, which copies
  * overlay/ into packages/. .gitignore says so in as many words: packages/ is
  * POPULATED, not tracked. 33 of the 127 files under
- * packages/scratch-gui/node_modules/bw-board/src -- the whole 8086 support-chip tier --
+ * packages/scratch-gui/node_modules/cw-board/src -- the whole 8086 support-chip tier --
  * are correctly absent from git and correctly present after integrate.
  *
  * So a bare `git archive HEAD` MANUFACTURES A FAILURE for any test that reads
@@ -197,13 +197,13 @@ function killStragglersIn (dir) {
  * needs a signal and can be fooled, which is why the rest of this file is not
  * one.
  *
- * Raised by lego-a4, who hit three in bw-board -- the ehBASIC ROM, an MS-DOS
+ * Raised by lego-a4, who hit three in cw-board -- the ehBASIC ROM, an MS-DOS
  * toolchain, and a 191 MB corpus at an absolute path no runner has -- after
  * building a CI step whose success quantified over "the assembler is present"
  * while its goal was "the comparison ran".
  *
  * ONLY PATHS THAT ARE ACTUALLY READ COUNT. lite's own `gate-shapes.test.mjs`
- * contains `/mnt/volume1/code/bw-board/src/i8086.js` as a FIXTURE STRING for
+ * contains `/mnt/volume1/code/cw-board/src/i8086.js` as a FIXTURE STRING for
  * a detector test -- it is a needle, not a dependency, and flagging it would
  * be the same false positive that had this repo's shape auditor crying wolf
  * on nine module specifiers this morning.

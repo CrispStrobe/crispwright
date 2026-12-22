@@ -1939,7 +1939,7 @@ The full camera-shake producer run passed its quantity comparison suite but
 failed stale `EXPECTED.md` model stamps in
 [run37942017622](https://github.com/CrispStrobe/sb3-creator/actions/runs/37942017622/job/113858532220).
 Producer `4df2b00f` regenerates31 stamps through the existing solver/claim tools
-against exact `bw-board@a112631` and `cw-circuit-ui@557c471` sources. The diff
+against exact `cw-board@a112631` and `cw-circuit-ui@557c471` sources. The diff
 changes only the recorded model revision; numerical values, tolerances and
 coverage counts remain unchanged. No compiler/runtime source changes.
 

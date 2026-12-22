@@ -4,10 +4,10 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
 import {setImmediate as nextTurn} from 'node:timers/promises';
-import {BbcZ80Runner} from 'bw-board/bbc-z80-runner.js';
+import {BbcZ80Runner} from 'cw-board/bbc-z80-runner.js';
 import {BbcAcornZ80Runner} from '../overlay/scratch-gui/src/lib/bbc-acorn-z80-runner.js';
 import {LiveBbcZ80Runner} from '../overlay/scratch-gui/src/lib/bw-basic/live-bbc-z80.js';
-import {BasicMachineRunner} from 'bw-board/basic-machine-runner.js';
+import {BasicMachineRunner} from 'cw-board/basic-machine-runner.js';
 import {ackArtifactExportRoutes, ackArtifactFormat, ackAvailableRoutes, ackMachineConfig, ackRouteAvailable, ackRouteFor, ackUsesPackagedCompiler, isAckEm} from '../overlay/scratch-gui/src/lib/bw-lang/ack.js';
 import {ackWasmHasPascalDebug} from '../overlay/scratch-gui/src/lib/bw-lang/ack-packaged-profiles.js';
 import {PDP11_DEVICE} from '../overlay/scratch-gui/src/lib/bw-lang/ack-pdp11.js';
@@ -58,12 +58,12 @@ const methods = [
     'directBasicKey (event) {',
     'async compileCrispBasic ({runOnBoard = false, chooseTarget = false, download = false} = {}) {'
 ].map(signature => codeEditorMethod(source, signature)).join('\n')
-    .replace(/import\(\/\* webpackChunkName: "bw-board" \*\/ 'bw-board\/(bbc-z80|basic-machine)-runner\.js'\)/g,
+    .replace(/import\(\/\* webpackChunkName: "cw-board" \*\/ 'cw-board\/(bbc-z80|basic-machine)-runner\.js'\)/g,
         (_match, runner) => `loadRetroBasicModule('${runner}')`)
     // The Z80 bench's BBC BASIC runs BBCZ80's Acorn build over a MOS shim.
     .replace(`import(/* webpackChunkName: "bw-bbc-acorn" */ '../../lib/bbc-acorn-z80-runner.js')`,
         "loadRetroBasicModule('bbc-acorn-z80')")
-    .replace(`import(/* webpackChunkName: "bw-board" */ '../../lib/bw-basic/live-bbc-z80.js')`, "loadRetroBasicModule('live-bbc-z80')")
+    .replace(`import(/* webpackChunkName: "cw-board" */ '../../lib/bw-basic/live-bbc-z80.js')`, "loadRetroBasicModule('live-bbc-z80')")
     .replace("import('../../lib/bw-lang/cowgol-compile.js')", 'loadCowgolCompiler()')
     .replace("import('../../lib/bw-lang/em-ide-adapter.js')", 'loadEmIdeAdapter()')
     .replace("import('../../lib/bw-lang/sqlite-in-app.js')", 'loadSqlite()');

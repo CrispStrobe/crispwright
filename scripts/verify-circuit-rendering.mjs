@@ -349,9 +349,9 @@ try {
         startup.meanError < .0001 && Math.abs(startup.mean - startup.final) > .5 &&
         startup.accuracyMet === true, JSON.stringify(startup));
 
-    // ROUND 3 (bw-board #740, pin a685b220): the interactive step control's
+    // ROUND 3 (cw-board #740, pin a685b220): the interactive step control's
     // step-doubling estimate is Richardson-scaled by 1/(2^p - 1), so steps spend
-    // the stated tolerance instead of a third of it; bw-board 50d8cf37 widened its
+    // the stated tolerance instead of a third of it; cw-board 50d8cf37 widened its
     // own RLC oracle for the same reason. Measured in CI run 45318622606: overload
     // worst sample 1.45e-4 V (was 6.8e-5), partitioned 1.40e-4 (was 1.0e-4); inrush
     // worst sample 1.38e-5 V (was 1.7e-6). The profile's local scale is

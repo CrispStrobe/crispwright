@@ -19,7 +19,7 @@ const expected = new Map([
     ['maximum', '71'], ['minutes', '12|34'], ['pack', '165|10|5'], ['checksum', '4']
 ]);
 const decoder = new TextDecoder();
-const {createEmu8051Adapter, createEmu8051DebugTarget, BoardImpl} = await importPackageSource('bw-board/index.js');
+const {createEmu8051Adapter, createEmu8051DebugTarget, BoardImpl} = await importPackageSource('cw-board/index.js');
 
 async function runGeneric (bytes) {
     const bench = await createAck8052Bench(bytes);

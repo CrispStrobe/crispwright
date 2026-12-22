@@ -82,7 +82,7 @@ peripheral configuration had an unprogrammed PIT, also corrected subsequently.
 
 ## Final engine integration
 
-The two accepted changes are isolated on `bw-board` branch
+The two accepted changes are isolated on `cw-board` branch
 `fable/i8086-optimized`, revision `492e6782ee92f1ad351d64afcf16cfc224a5d508`,
 based directly on Lite's original source pin. No unrelated upstream board
 changes are included. Upstream run `34198916054` passed unit tests, all

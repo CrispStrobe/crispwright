@@ -3,7 +3,7 @@
  * something circuit-tab.jsx actually hands it.
  *
  * cw-circuit-ui is engine-agnostic by construction — it holds no reference to
- * bw-board and reads every engine capability off the object the host injects
+ * cw-board and reads every engine capability off the object the host injects
  * with `setEngine`. Each capability has a fallback for the host that does not
  * supply it, which is what makes the whole class of defect INVISIBLE: an
  * omitted key is never an error, it is a quieter product.
@@ -13,9 +13,9 @@
  *     generic MCUs in the browser while the isolated tests stayed green.
  *   - the machine extractors omitted → every deployed "Build Machine" answered
  *     "no retro CPU found" with the W65C02 seated in plain sight.
- *   - `getDevice` omitted from bw-board's own census script → it blamed
+ *   - `getDevice` omitted from cw-board's own census script → it blamed
  *     `disp-bargraph`'s bench for a pin table the bench had right all along
- *     (bw-board LABWIRED-BRIDGE.md §5).
+ *     (cw-board LABWIRED-BRIDGE.md §5).
  *   - `getMaxCurrent` / `PORT_LIMITS` omitted → drc.js fell back to
  *     `getMaxCurrent: () => null`, so rule 8 could not sum chip current and
  *     every part in the deployed app was an "honest unknown" (fab-sbx's find,
@@ -29,7 +29,7 @@
  *
  * The second half proves the DRC consequence by running it both ways.
  *
- * TWO CURRENT-SUMMING PATHS, kept apart on purpose. bw-board's own
+ * TWO CURRENT-SUMMING PATHS, kept apart on purpose. cw-board's own
  * `checkCurrentBudget` holds the ratings by construction and surfaces a generic
  * ceiling through the board's render state ("Up to 125.0 mA at maximum
  * ratings") whatever the host injected — measured on production before the fix,
@@ -48,7 +48,7 @@ import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..');
 const cui = path.join(root, 'node_modules/cw-circuit-ui/src');
-const bwb = path.join(root, 'node_modules/bw-board/src');
+const bwb = path.join(root, 'node_modules/cw-board/src');
 const circuitTab = path.join(root, 'overlay/scratch-gui/src/components/tw-pseudocode/circuit-tab.jsx');
 
 /**

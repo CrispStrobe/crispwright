@@ -164,7 +164,7 @@ export const vendoredTrees = (root, owner) => {
             out.push({kind: 'vendored-tree', name, licence: licenceId(text), holder: holderOf(text), evidence, pinned: true});
             continue;
         }
-        // A pinned upstream taken as an npm PACKAGE (bw-board, cw-circuit-ui since
+        // A pinned upstream taken as an npm PACKAGE (cw-board, cw-circuit-ui since
         // 2026-09-12) ships its LICENSE inside node_modules, not under lib/.
         const pkgLicence = path.join(root, 'node_modules', name, 'LICENSE');
         if (existsSync(pkgLicence)) {
@@ -247,7 +247,7 @@ export const sectionFor = (notices, name) => {
     const lines = notices.split('\n');
     const heads = lines.map((l, i) => [l, i]).filter(([l]) => /^#{2,3} /.test(l));
     let hit = null;
-    // a hyphen may FOLLOW the name ("labwired-core"), never precede it ("bw-board" is not "board")
+    // a hyphen may FOLLOW the name ("labwired-core"), never precede it ("cw-board" is not "board")
     // exact word first ("MicroPython for RP2040" must not land on "micropython-microbit-…"), then hyphen-suffixed
     for (const strict of [true, false]) {
         for (const c of candidates) { const re = new RegExp(`(^|[^\\w@/.-])${escapeRe(c)}(${strict ? '[^\\w-]' : '[^\\w]'}|$)`, 'i'); hit = heads.find(([l]) => re.test(l)); if (hit) break; }
@@ -273,7 +273,7 @@ export const judge = ({notices, owner, items}) => {
             continue;
         }
         if (it.kind === 'rom') {
-            const ownRepo = it.repo && (owner ? new RegExp(escapeRe(owner), 'i').test(it.repo) || ['bw-board', 'sb3-creator', 'cw-circuit-ui'].includes(it.repo) : false);
+            const ownRepo = it.repo && (owner ? new RegExp(escapeRe(owner), 'i').test(it.repo) || ['cw-board', 'sb3-creator', 'cw-circuit-ui'].includes(it.repo) : false);
             if (ownRepo) continue; // own code: a manifest naming the owner's repo
             if (!notices.includes(it.name)) findings.push(`${it.evidence}: shipped ROM with ${it.manifest ? `a manifest naming ${it.repo}` : 'no provenance manifest'} and no notice naming the file`);
             continue;

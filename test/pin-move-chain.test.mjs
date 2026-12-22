@@ -151,7 +151,7 @@ const HISTORICAL_X86_CUI_V5_V7 = '91d8434a79d373cef2837c137ab356356f1a3b44';
 const HISTORICAL_X86_V8_CUI = '1bc233c9297e03abb9b7eb603e045b4e92b0bb40';
 const CURRENT_X86_CUI = 'a5860b9cf6cb0e7f652130ce987d51dc42651b8b';
 // CURRENT_X86_CUI retains the F9 epoch meaning; only these F10 values are live.
-const LIVE_X86_CUI = 'a9aa985bce787725c9a6170aba08beaedbfe5b83';
+const LIVE_X86_CUI = 'e69385887e6821aa20da4f3e194cd5e10d6d47c6';
 // The CUI the consumed, whole-file-sealed F10 controllers were shipped at. Like
 // HISTORICAL_X86_F10_SB3, it stays in their exact F10 map field after the live
 // pin moves on (to LIVE_X86_CUI); no other position may carry it.
@@ -203,10 +203,10 @@ const gitReadingContent = (cwd, ...args) => {
     }
 };
 
-// RENAME-CW renamed the circuit designer's vendor-pins.json key bw-circuit-ui -> cw-circuit-ui.
+// RENAME-CW renamed the vendor-pins.json keys bw-circuit-ui -> cw-circuit-ui and bw-board -> cw-board.
 // This gate keeps one repo identity across that rename: every former pin was recorded under
-// the old key, so the current key is read as the same repo rather than a fifth one.
-export const PIN_KEY_ALIASES = Object.freeze({'cw-circuit-ui': 'bw-circuit-ui'});
+// the old key, so the current key is read as the same repo rather than a new one.
+export const PIN_KEY_ALIASES = Object.freeze({'cw-circuit-ui': 'bw-circuit-ui', 'cw-board': 'bw-board'});
 const internalKey = key => PIN_KEY_ALIASES[key] || key;
 export const currentPins = () => Object.fromEntries(Object.entries(JSON.parse(readFileSync(PINS, 'utf8')))
     .map(([key, sha]) => [internalKey(key), sha]));
@@ -1418,12 +1418,12 @@ test('reviewed fixture inverse retains sealed extents and rejects missing duplic
     assert.equal(createHash('sha256').update(fixtureSource).digest('hex'),review.after.sha256);
     // RENAME-CW: one reviewed hunk holds the live key selection, which now reads cw-circuit-ui
     // (test/helpers/reviewed-cw-repo-slugs.mjs inverts that exact line first).
-    const currentForm=text=>text.replace("for(const dependency of ['bw-board','bw-circuit-ui']){","for(const dependency of ['bw-board','cw-circuit-ui']){");
+    const currentForm=text=>text.replace("for(const dependency of ['bw-board','bw-circuit-ui']){","for(const dependency of ['cw-board','cw-circuit-ui']){");
     for(const {after: reviewed} of review.changes){
         const after=currentForm(reviewed);
         for(const changed of [source.replace(after,''),source+after,source.replace(after,after.slice(0,-1)+'X')]){
             assert.notEqual(changed,source);
-            assert.throws(()=>hddBeforeFixtureControl(file,changed),/exact reviewed (fixture hunk|cw-circuit-ui key selection)/);
+            assert.throws(()=>hddBeforeFixtureControl(file,changed),/exact reviewed (fixture hunk|cw-\* key selection)/);
         }
     }
     const drift=hddBeforeConcurrencyControl(file,source+'// unrelated drift\n');

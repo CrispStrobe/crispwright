@@ -24,7 +24,7 @@
  * all" into a caught defect rather than a silent omission.
  *
  * WHICH ENGINE THIS TESTS.
- * The one lite VENDORS (overlay/scratch-gui/src/lib/{cw-circuit-ui,bw-board}),
+ * The one lite VENDORS (overlay/scratch-gui/src/lib/{cw-circuit-ui,cw-board}),
  * which is the engine lite ships to users, so a defect here is a defect users
  * get. It needs no sibling checkout and therefore cannot skip in CI. The cost,
  * flagged by bw-audit from the stc12 conformance gap: a vendored-against-
@@ -47,7 +47,7 @@ import {isOnboardCp1Circuit} from './helpers/onboard-cp1-circuit.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const cui = path.join(root, 'node_modules/cw-circuit-ui/src');
-const bwb = path.join(root, 'node_modules/bw-board/src');
+const bwb = path.join(root, 'node_modules/cw-board/src');
 const EXAMPLES = path.join(root, 'overlay/scratch-gui/examples');
 
 /** Parts that provide program-addressable pads. Not only the MCU: eater6502
@@ -137,7 +137,7 @@ const isRail = (t) => /^(gnd\d*|gnd_\d+|vcc|vdd|vss|v\+|v-|5v|3v3|vin|vbus|vsys|
 
 /** Pads that are wired on the PCB and correctly absent from the circuit. */
 const ON_PCB_PADS = new Map([
-    ['pico01-blink:gp25', 'the Pico\'s onboard LED is on the PCB. bw-board\'s board.js '
+    ['pico01-blink:gp25', 'the Pico\'s onboard LED is on the PCB. cw-board\'s board.js '
         + 'synthesises its net for a seated pi_pico whether or not gp25 is wired.'],
 ]);
 
@@ -151,7 +151,7 @@ const ON_PCB_PADS = new Map([
  * would have been wrong: its fix changes a pin's MODE (OUTPUT to PWM/TONE) and
  * the actuation verb, and wires nothing. What actually closed them was
  * REBUILDING THE BENCH FROM ITS OWN PROGRAM, which is a different repair in a
- * different repo — sb3-creator, with bw-board's servo/sensor/panel inference
+ * different repo — sb3-creator, with cw-board's servo/sensor/panel inference
  * behind it.
  *
  * SHRANK 2026-09-21 from 13 to 2, in two steps. Eight went with the rebuilt
@@ -165,7 +165,7 @@ const ON_PCB_PADS = new Map([
  * ones whose benches genuinely lacked the hardware, and both were built
  * upstream rather than exempted here: p04 gained the three pots and the
  * rgb_led its page had always described (it had held ONE pot), and p15 gained
- * the optocoupler its lesson is about — bw-board has registered the device all
+ * the optocoupler its lesson is about — cw-board has registered the device all
  * along — and moved off D13, which was not even the pad its program declares.
  * This gate reported both dead before they were removed: "0 example(s)
  * declared-but-unwired, 2 ratcheted".
@@ -373,7 +373,7 @@ test('INSTRUMENT: the corpus walk actually derived something', t => {
     }
     assert.deepEqual(degraded.slice(0, 10), [],
         `${degraded.length} multi-pin part(s) resolved to two or fewer terminals — the default `
-        + '["a","b"] fallback. Neither the sidecar registry nor bw-board devices supplied '
+        + '["a","b"] fallback. Neither the sidecar registry nor cw-board devices supplied '
         + 'real pins, and every pad this gate checks would be wrong');
 
     // Declared pins are the gate's whole input; if the extractor stops matching
@@ -478,7 +478,7 @@ const NAME_IMPLIES = [
     [/^(motor|fan)/i, new Set(['dc_motor', 'gearmotor'])],
     [/^(tilt)/i, new Set(['tilt_switch', 'tilt_sensor'])],
     [/^(relay)/i, new Set(['relay'])],
-    // Sensor modules that drive their own output (bw-board #404 infers them
+    // Sensor modules that drive their own output (cw-board #404 infers them
     // from these names). A button standing in for a PIR "works" -- the pin
     // reads a level -- and only the lesson is wrong, the LDR-as-knob species.
     [/^(pir|motion|presence)/i, new Set(['pir'])],

@@ -330,7 +330,7 @@ try {
         }) : null;
         // The causal window above answers what selection/assembly requested.
         // This cold journey also includes chunks fetched when opening Code;
-        // otherwise an eager bw-board barrel looks "absent" merely because it
+        // otherwise an eager cw-board barrel looks "absent" merely because it
         // finished downloading before the device picker appeared.
         const dosJourneyResources = webpackStats ? auditWebpackResourceWindow(webpackStats, raw.resources, {
             from: 0,

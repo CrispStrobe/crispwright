@@ -6,7 +6,7 @@ import {spawnSync} from 'node:child_process';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {loadCircuitModel} from '../scripts/lib/polarity-oracle.mjs';
-import {REFUSED} from '../overlay/scratch-gui/src/lib/bw-parts/profiles.js';
+import {REFUSED} from '../overlay/scratch-gui/src/lib/cw-parts/profiles.js';
 
 const root = path.resolve(import.meta.dirname, '..');
 const fixture = JSON.parse(readFileSync(
@@ -107,7 +107,7 @@ test('installed LM741 CLI qualifies six signed phase captures, finite watch and 
     const dir = mkdtempSync(path.join(tmpdir(), 'lite-lm741-cli-'));
     t.after(() => rmSync(dir, {recursive: true, force: true}));
     const cliRoot = realpathSync(path.join(root, 'node_modules/cw-circuit-ui'));
-    const engineRoot = realpathSync(path.join(root, 'node_modules/bw-board'));
+    const engineRoot = realpathSync(path.join(root, 'node_modules/cw-board'));
     const cli = path.join(cliRoot, 'bin/bwc.mjs');
     const env = {...process.env}; delete env.BW_BOARD;
     const close = (actual, expected, bound, label) => {
@@ -218,7 +218,7 @@ test('installed LM741 CLI qualifies six signed phase captures, finite watch and 
     // Change only the observed engine receipt in an isolated child process.
     // The completed ordinary acquisition above must not become qualified when
     // its whole-capture authority is missing; installed bytes stay untouched.
-    const preload = `import {BoardImpl} from ${JSON.stringify(import.meta.resolve('bw-board/board.js'))};
+    const preload = `import {BoardImpl} from ${JSON.stringify(import.meta.resolve('cw-board/board.js'))};
         const original=BoardImpl.prototype.transientAnalysisStatus;
         BoardImpl.prototype.transientAnalysisStatus=function(...args){
             const status=original.apply(this,args);return {...status,boundedAdvance:undefined};};`;

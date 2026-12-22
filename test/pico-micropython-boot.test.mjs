@@ -30,7 +30,7 @@ import {SOURCE, INTEGRATED} from './helpers/bw-integrated.mjs';
 import {
     ensureFirmware, parseUF2, createPicoMachine, CACHED_UF2, FIRMWARE
 } from '../scripts/probe-pico-micropython.mjs';
-import {ROM_FUNC} from 'bw-board/rp2040-bootrom.js';
+import {ROM_FUNC} from 'cw-board/rp2040-bootrom.js';
 
 const SKIP = !existsSync(join(INTEGRATED, 'node_modules', 'rp2040js'))
     ? 'needs rp2040js from the integrated tree (npm run integrate, then npm install in packages/scratch-gui)'
@@ -100,7 +100,7 @@ test('the raw REPL protocol in pico-repl.js drives the emulated device', {skip: 
  * that does not answer sends the call to address 0.
  *
  * Asserted as a CONSISTENCY, not as a fixed expectation, because the fix
- * lives in bw-board (docs/bw-board-rp2040-bootrom-flash-funcs.patch) and
+ * lives in cw-board (docs/cw-board-rp2040-bootrom-flash-funcs.patch) and
  * arrives here through `npm run sync:bwboard`. Whichever side of that sync
  * this runs on, a mismatch is a real failure.
  */
@@ -127,7 +127,7 @@ test('the flash ROM functions decide whether the filesystem works', {skip: SKIP}
     } else {
         assert.match(result, /ENODEV/,
             'the ROM has no flash functions, so writing a file should be ENODEV — ' +
-            `instead: ${result}. If the bw-board patch landed, ROM_FUNC lost its entries.`);
+            `instead: ${result}. If the cw-board patch landed, ROM_FUNC lost its entries.`);
     }
 });
 

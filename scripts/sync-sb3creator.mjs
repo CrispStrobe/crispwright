@@ -22,7 +22,7 @@
 // REMOTE MODE FETCHES BY RESOLVED SHA, never by the branch name. `main` is a
 // mutable name and raw.githubusercontent caches branch URLs for minutes, so
 // fetching it quotes a freshness it does not have — the exact failure that
-// vendored a stale bw-board on 2026-08-23 while printing "@master". The
+// vendored a stale cw-board on 2026-08-23 while printing "@master". The
 // commits API resolves the name once; every file after that is fetched from an
 // immutable URL, and the sha is written to vendor-pins.json so a later reader
 // can tell what was taken. See scripts/lib-pin.mjs.
@@ -152,7 +152,7 @@ async function readSource (rel) {
 // IMPORTED FROM scripts/lib/vendor-rewrites.mjs, NOT DEFINED HERE. The table used
 // to live in this file — and this file does its work at import time, so no test
 // could read it. That is exactly why sb3-creator had no judge-test while
-// bw-board and cw-circuit-ui did: a gate cannot check a transformation it has no
+// cw-board and cw-circuit-ui did: a gate cannot check a transformation it has no
 // way to apply. vendor-identity.test.mjs carried the note "sb3-creator already
 // has a CI pin-proof though no judge-test consumes it yet" for months because of
 // where these six lines sat.
@@ -176,7 +176,7 @@ const rewriteImports = applySb3CreatorRewrites;
 // own tooling cannot parse it: present, unverifiable, and indistinguishable
 // from working. The examples are lite-only because the DEVICE is lite-only.
 //
-// So the fix is the same one sync-bw-board.mjs got today: derive the direction
+// So the fix is the same one sync-cw-board.mjs got today: derive the direction
 // from content on every run, and refuse. It protects every file this script
 // touches, not just the one whose loss someone happened to notice -- which is
 // the whole argument, since the reason a curated list fails is that it
@@ -262,7 +262,7 @@ const pinAlreadyMoved = async () => {
         return stdout.trim() === OLD_PIN.trim();
     } catch { return false; }
 };
-// PER-FILE, BY CONTENT. See sync-bw-board.mjs for the argument: a pin is a
+// PER-FILE, BY CONTENT. See sync-cw-board.mjs for the argument: a pin is a
 // claim about a SET, a base is a question about a FILE, and a scoped bump
 // makes the two disagree. `baseForFile` finds the commit the vendored copy
 // actually came from by walking that file's own history; the recorded pin is

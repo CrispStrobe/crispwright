@@ -34,7 +34,7 @@ screen session was notified not to resume conflicting writes without coordinatio
 
 ## Initial facts
 
-Snapshot dependencies: bw-board `d7436dc782dd1c499f0fb29ae5cfaa8ab78ec2d6`,
+Snapshot dependencies: cw-board `d7436dc782dd1c499f0fb29ae5cfaa8ab78ec2d6`,
 cw-circuit-ui `657e0217fa14fe345ad2781ae87d7f1e9b1e42fe`; sb3-creator remains
 copied and pinned separately. Engine policy implementation is on the reviewed
 engine feature branch, not the snapshot's engine pin. Circuit UI PR20 has a
@@ -151,7 +151,7 @@ was not reproduced, so no speculative production fix is claimed.
 Follow-up CI at `7748746f7` passed 3255 unit tests (8 skips), corpus,
 debugger and production compilation, but exposed a stale boot-payload assertion:
 the package build splits the 6502 extractor into anonymous lazy chunk `8933`
-in the named `bw-board` group. The guard now permits shared lazy JS for this
+in the named `cw-board` group. The guard now permits shared lazy JS for this
 marker while retaining the named entry, positive emitted-byte control, eager
 exclusion and preload prohibition (including the actual shared asset names).
 Fixture mutations reject missing/map-only markers, eager/script-loaded bytes,

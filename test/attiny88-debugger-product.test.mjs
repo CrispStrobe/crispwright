@@ -16,7 +16,7 @@ import {packageSourceRoot} from './helpers/package-source.mjs';
 const ROOT = path.resolve(import.meta.dirname, '..');
 const fixture = JSON.parse(readFileSync(
     path.join(ROOT, 'test/fixtures/arduino-sketch-images.json'), 'utf8')).images.attiny88;
-const BW_BOARD = packageSourceRoot('bw-board');
+const BW_BOARD = packageSourceRoot('cw-board');
 const bw = await import(pathToFileURL(path.join(BW_BOARD, 'index.js')).href);
 (await import(pathToFileURL(path.join(BW_BOARD, 'register-all.js')).href)).registerAllDevices();
 

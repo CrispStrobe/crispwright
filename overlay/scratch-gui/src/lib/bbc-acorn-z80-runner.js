@@ -2,7 +2,7 @@
 // BBC BASIC (Z80) for the Acorn Z80 second processor (R.T. Russell, zlib;
 // rtrussell/BBCZ80 bin/acorn/BBCBASIC.COM) over a small Acorn MOS shim.
 //
-// Why: the generic CP/M build (static/roms/bbcbasic.com, bw-board's
+// Why: the generic CP/M build (static/roms/bbcbasic.com, cw-board's
 // BbcZ80Runner) has no graphics or sound. Its HOOK module answers CLG, COLOUR,
 // DRAW, GCOL, MODE, MOVE, PLOT, SOUND, ENVELOPE, CIRCLE, RECTANGLE, FILL, ORIGIN,
 // LINE, POINT and ADVAL with "Sorry" (BBCZ80 src/HOOK.Z80). That is the "Sorry
@@ -17,7 +17,7 @@
 // (sendKey), lines for INPUT (sendLine), negative INKEY (keyDown / keyUp) and
 // Escape (escape). Files (*LOAD, OPENIN, …) are refused: the BDOS shim has no
 // disk.
-import {Z80} from 'bw-board/z80.js';
+import {Z80} from 'cw-board/z80.js';
 
 const BDOS = 0xfe00;
 const BRKFLG = 0xff80;

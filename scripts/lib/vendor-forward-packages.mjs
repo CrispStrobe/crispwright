@@ -10,7 +10,7 @@ export function parseForwardPins (args) {
         if (args[i] === '--no-commit') continue;
         if (args[i] !== '--at') throw new Error(`unknown forward argument ${args[i]}`);
         const [name, sha, extra] = String(args[++i] || '').split('=');
-        if (!['bw-board', 'cw-circuit-ui', 'sb3-creator'].includes(name)) throw new Error(`--at: unknown upstream ${name}`);
+        if (!['cw-board', 'cw-circuit-ui', 'sb3-creator'].includes(name)) throw new Error(`--at: unknown upstream ${name}`);
         if (extra !== undefined || !/^[0-9a-f]{40}$/.test(sha || '')) throw new Error(`--at ${name}: expected a full 40-hex sha`);
         if (pinned[name] && pinned[name] !== sha) throw new Error(`conflicting --at selections for ${name}`);
         pinned[name] = sha;
@@ -20,7 +20,7 @@ export function parseForwardPins (args) {
 
 /** Ordered transaction boundary; run throws, so later stages never mask failure. */
 export function refreshForwardPackages (run, {root, clones, verifyGuiMetadata = verifyGuiPackageMetadata}) {
-    const sources = ['bw-board', 'cw-circuit-ui'].map(name =>
+    const sources = ['cw-board', 'cw-circuit-ui'].map(name =>
         `--source ${quote(`${name}=${clones[name]}`)}`).join(' ');
     const verify = roots => run(`node scripts/pin-packages.mjs --verify-installed ${sources} ` +
         roots.map(dir => `--installed-root ${quote(dir)}`).join(' '));
@@ -29,23 +29,23 @@ export function refreshForwardPackages (run, {root, clones, verifyGuiMetadata = 
     // Verify the assembler's installed source before deriving ROMs or reports.
     verify([registry]);
     try {
-        run(`node scripts/sync-i8086-bios.mjs --dir ${quote(clones['bw-board'])}`);
+        run(`node scripts/sync-i8086-bios.mjs --dir ${quote(clones['cw-board'])}`);
     } catch (error) {
         throw new Error('Forward refused: BIOS bytes/source require manual review. Refresh and review ' +
             'the BIOS with sync-i8086-bios.mjs before retrying; no build or commit was accepted.', {cause: error});
     }
     // Default mode established byte identity. --record refreshes provenance
     // for the existing ROM, without replacing the binary.
-    run(`node scripts/sync-i8086-bios.mjs --dir ${quote(clones['bw-board'])} --record`);
+    run(`node scripts/sync-i8086-bios.mjs --dir ${quote(clones['cw-board'])} --record`);
     // Retained static records (DOS image, CP/M and free-386 ROMs) re-admit together or refuse by name.
     try {
-        run(`node scripts/admit-static-provenance.mjs --dir ${quote(clones['bw-board'])}`);
+        run(`node scripts/admit-static-provenance.mjs --dir ${quote(clones['cw-board'])}`);
     } catch (error) {
         throw new Error('Forward refused: static provenance records could not be re-admitted at the new pin. ' +
             'Review the named records/assets; no integrate, install or notices ran.', {cause: error});
     }
-    run(`node scripts/sync-i8086-demo-roms.mjs --dir ${quote(clones['bw-board'])} --write`);
-    run(`node scripts/gen-bw-board-census.mjs --dir ${quote(clones['bw-board'])}`);
+    run(`node scripts/sync-i8086-demo-roms.mjs --dir ${quote(clones['cw-board'])} --write`);
+    run(`node scripts/gen-cw-board-census.mjs --dir ${quote(clones['cw-board'])}`);
     run('npm run integrate');
     run('npm install --ignore-scripts --legacy-peer-deps --no-audit --no-fund', {cwd: gui});
     for (const name of ['vm', 'paint', 'render']) run(`node scripts/apply-${name}-overlay.mjs`);
@@ -59,14 +59,14 @@ export function refreshForwardPackages (run, {root, clones, verifyGuiMetadata = 
     run('node scripts/gen-language-device-matrix.mjs');
 }
 
-const REPO_FOR = Object.freeze({'bw-board': 'cw-board', 'cw-circuit-ui': 'cw-circuit-ui'});
+const REPO_FOR = Object.freeze({'cw-board': 'cw-board', 'cw-circuit-ui': 'cw-circuit-ui'});
 
 export function verifyGuiPackageMetadata (root) {
     const read = file => JSON.parse(readFileSync(path.join(root, file), 'utf8'));
     const pins = read('vendor-pins.json');
     const manifest = read('packages/scratch-gui/package.json');
     const lock = read('packages/scratch-gui/package-lock.json');
-    for (const name of ['bw-board', 'cw-circuit-ui']) {
+    for (const name of ['cw-board', 'cw-circuit-ui']) {
         const sha = pins[name];
         const repo = REPO_FOR[name] || name;
         if (!/^[0-9a-f]{40}$/.test(sha || '')) throw new Error(`invalid package pin ${name}`);
@@ -99,13 +99,13 @@ const ARTIFACTS = [
     ...['i8086-bios.bin', 'i8086-bios.asm', 'i8086-bios.provenance.json', 'i8086-demos.provenance.json',
         ...['blink', 'cga-gfx', 'desk', 'ega', 'hercules', 'keyboard', 'vga'].map(name => `i8086-${name}-demo.bin`)]
         .map(name => `static/roms/${name}`),
-    ...['bw-board.MPL-2.0.txt', 'cw-circuit-ui.MPL-2.0.txt', 'bw-packages.sources.json']
+    ...['cw-board.MPL-2.0.txt', 'cw-circuit-ui.MPL-2.0.txt', 'bw-packages.sources.json']
         .map(name => `static/licenses/${name}`)
 ];
 export const FORWARD_OUTPUTS = Object.freeze([
     'vendor-pins.json', 'package.json', 'package-lock.json',
     'packages/scratch-gui/package.json', 'packages/scratch-gui/package-lock.json',
-    'docs/generated/bw-board-census.json', 'docs/generated/I8086-CAPABILITY-REPORT.md',
+    'docs/generated/cw-board-census.json', 'docs/generated/I8086-CAPABILITY-REPORT.md',
     'docs/generated/LANGUAGE-DEVICE-MATRIX.md',
     ...['overlay/scratch-gui', 'packages/scratch-gui'].flatMap(root => ARTIFACTS.map(file => `${root}/${file}`))
 ]);

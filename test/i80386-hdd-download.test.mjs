@@ -475,7 +475,7 @@ const packageFiles = ['package.json', 'packages/scratch-gui/package.json'];
 function packagePinFixture () {
     const packages = Object.fromEntries(packageFiles.map(name => [name,
         JSON.parse(fs.readFileSync(new URL(`../${name}`, import.meta.url), 'utf8'))]));
-    const boardPin = packages['package.json'].devDependencies['bw-board'].split('#')[1];
+    const boardPin = packages['package.json'].devDependencies['cw-board'].split('#')[1];
     assert.match(boardPin, /^[0-9a-f]{40}$/);
     const critical = () => Object.fromEntries(packageFiles.map(name => [name, Buffer.from(JSON.stringify(packages[name]))]));
     return {packages, admission: {boardPin}, critical};
@@ -483,18 +483,18 @@ function packagePinFixture () {
 
 test('persistence admission accepts the real root devDependency and GUI dependency manifests', () => {
     const f = packagePinFixture();
-    assert.equal(f.packages['package.json'].dependencies?.['bw-board'], undefined);
-    assert.equal(f.packages['packages/scratch-gui/package.json'].devDependencies?.['bw-board'], undefined);
+    assert.equal(f.packages['package.json'].dependencies?.['cw-board'], undefined);
+    assert.equal(f.packages['packages/scratch-gui/package.json'].devDependencies?.['cw-board'], undefined);
     assert.doesNotThrow(() => admitPackagePins(f.admission, f.critical(), githubIdentityMatches));
     assert.match(persistenceSource, /persistencePackagePins\(admission, critical, githubIdentityMatches\);/);
 });
 
 test('persistence admission rejects a missing or different canonical supplier in either manifest', () => {
     for (const [name, field] of [['package.json', 'devDependencies'], ['packages/scratch-gui/package.json', 'dependencies']]) {
-        for (const value of [undefined, 'github:CrispStrobe/cw-board#' + '0'.repeat(40), 'github:Other/bw-board#' + '1'.repeat(40)]) {
+        for (const value of [undefined, 'github:CrispStrobe/cw-board#' + '0'.repeat(40), 'github:Other/cw-board#' + '1'.repeat(40)]) {
             const f = packagePinFixture();
-            if (value === undefined) delete f.packages[name][field]['bw-board'];
-            else f.packages[name][field]['bw-board'] = value;
+            if (value === undefined) delete f.packages[name][field]['cw-board'];
+            else f.packages[name][field]['cw-board'] = value;
             assert.throws(() => admitPackagePins(f.admission, f.critical(), githubIdentityMatches), /declared supplier pin mismatch/);
         }
     }
@@ -505,7 +505,7 @@ test('persistence admission rejects second supplier declarations even when they 
         for (const field of ['dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies'].filter(value => value !== canonical)) {
             for (const pin of ['github:CrispStrobe/cw-board#' + '0'.repeat(40), `github:CrispStrobe/cw-board#${packagePinFixture().admission.boardPin}`]) {
                 const f = packagePinFixture();
-                f.packages[name][field] = {...f.packages[name][field], 'bw-board': pin};
+                f.packages[name][field] = {...f.packages[name][field], 'cw-board': pin};
                 assert.throws(() => admitPackagePins(f.admission, f.critical(), githubIdentityMatches), /ambiguous supplier declaration/);
             }
         }
@@ -515,9 +515,9 @@ test('persistence admission rejects second supplier declarations even when they 
 test('persistence admission never substitutes a supplier from a noncanonical field', () => {
     for (const [name, canonical, other] of [['package.json', 'devDependencies', 'dependencies'],
         ['packages/scratch-gui/package.json', 'dependencies', 'devDependencies']]) {
-        const f = packagePinFixture(), pin = f.packages[name][canonical]['bw-board'];
-        delete f.packages[name][canonical]['bw-board'];
-        f.packages[name][other] = {...f.packages[name][other], 'bw-board': pin};
+        const f = packagePinFixture(), pin = f.packages[name][canonical]['cw-board'];
+        delete f.packages[name][canonical]['cw-board'];
+        f.packages[name][other] = {...f.packages[name][other], 'cw-board': pin};
         assert.throws(() => admitPackagePins(f.admission, f.critical(), githubIdentityMatches), /declared supplier pin mismatch/);
     }
 });

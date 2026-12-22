@@ -36,7 +36,7 @@ import path from 'node:path';
  */
 export async function loadCircuitModel (root) {
     const cui = path.join(root, 'node_modules/cw-circuit-ui/src');
-    const bwb = path.join(root, 'node_modules/bw-board/src');
+    const bwb = path.join(root, 'node_modules/cw-board/src');
     const {setEngine} = await import(path.join(cui, 'engine.js'));
     const {BoardImpl} = await import(path.join(bwb, 'board.js'));
     const {inferNetlist, checkWiring} = await import(path.join(bwb, 'infer-netlist.js'));

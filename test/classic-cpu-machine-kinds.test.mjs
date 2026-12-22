@@ -12,7 +12,7 @@ import {runMachineConfig} from '../overlay/scratch-gui/src/lib/bw-machines/run-m
 import {
     runnerCompilesProjectBlocks, selectDebugTargetKind, createDebugRunner
 } from '../overlay/scratch-gui/src/lib/bw-debug/debug-runner.js';
-import {getTargetKinds, describeMedia} from 'bw-board';
+import {getTargetKinds, describeMedia} from 'cw-board';
 import {run as runMachineManager} from '../scripts/machine-manager.mjs';
 
 const CLASSIC = [

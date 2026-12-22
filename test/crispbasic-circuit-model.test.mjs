@@ -3,10 +3,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {EventEmitter} from 'node:events';
-import {BoardImpl} from 'bw-board/board.js';
-import {inferNetlist, checkWiring} from 'bw-board/infer-netlist.js';
-import {getDevice} from 'bw-board/devices.js';
-import {registerBoardKinds} from 'bw-board/devices/board-kinds.js';
+import {BoardImpl} from 'cw-board/board.js';
+import {inferNetlist, checkWiring} from 'cw-board/infer-netlist.js';
+import {getDevice} from 'cw-board/devices.js';
+import {registerBoardKinds} from 'cw-board/devices/board-kinds.js';
 import {Circuit} from 'cw-circuit-ui/model/circuit.js';
 import {setEngine} from 'cw-circuit-ui/engine.js';
 import {SimulationError} from '../packages/crisp-basic/src/simulation-host.mjs';

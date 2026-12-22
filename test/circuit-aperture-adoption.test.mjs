@@ -74,7 +74,7 @@ for (let key = 1; key <= 8; key++) {
     test(`installed organ Widget key${key} retains actual pulses in audio means and releases`, async () => {
         const {readFileSync} = await import('node:fs');
         const {Circuit} = await loadCircuitModel(root);
-        const boardModule = file => import(path.join(root, 'node_modules/bw-board/src', file));
+        const boardModule = file => import(path.join(root, 'node_modules/cw-board/src', file));
         const {ControllerPanel} = await boardModule('controller.js');
         const {ControllerExtension} = await boardModule('controller-extension.js');
         const {bindPanelToBoard} = await boardModule('controller-binding.js');

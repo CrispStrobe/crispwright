@@ -7,19 +7,19 @@ import path from 'node:path';
 import {githubIdentityMatches, verifyInstalledPackage, verifySingleEngineResolution} from '../scripts/package-provenance.mjs';
 
 test('Git identity accepts only exact supported host/owner/package/commit forms', () => {
-    const sha = 'a'.repeat(40), url = `git+ssh://git@github.com/CrispStrobe/bw-board.git#${sha}`;
-    assert.equal(githubIdentityMatches(url, 'CrispStrobe', 'bw-board', sha), true);
-    const checkoutOrigin = 'https://github.com/CrispStrobe/bw-board';
-    assert.equal(githubIdentityMatches(checkoutOrigin, 'CrispStrobe', 'bw-board'), true);
-    assert.equal(githubIdentityMatches(`${checkoutOrigin}#${sha}`, 'CrispStrobe', 'bw-board', sha), true);
+    const sha = 'a'.repeat(40), url = `git+ssh://git@github.com/CrispStrobe/cw-board.git#${sha}`;
+    assert.equal(githubIdentityMatches(url, 'CrispStrobe', 'cw-board', sha), true);
+    const checkoutOrigin = 'https://github.com/CrispStrobe/cw-board';
+    assert.equal(githubIdentityMatches(checkoutOrigin, 'CrispStrobe', 'cw-board'), true);
+    assert.equal(githubIdentityMatches(`${checkoutOrigin}#${sha}`, 'CrispStrobe', 'cw-board', sha), true);
     for (const bad of [`${checkoutOrigin}/`, `${checkoutOrigin}.evil`, `${checkoutOrigin}-fork`,
         checkoutOrigin.replace('github.com', 'github.com.evil'),
         checkoutOrigin.replace('CrispStrobe', 'Other'),
-        checkoutOrigin.replace('bw-board', 'cw-circuit-ui')]) {
-        assert.equal(githubIdentityMatches(bad, 'CrispStrobe', 'bw-board'), false);
+        checkoutOrigin.replace('cw-board', 'cw-circuit-ui')]) {
+        assert.equal(githubIdentityMatches(bad, 'CrispStrobe', 'cw-board'), false);
     }
-    for (const bad of [url.replace('github.com', 'github.com.evil'), url.replace('bw-board', 'cw-circuit-ui'), url + '?x', url.replace('CrispStrobe', 'Other')]) {
-        assert.equal(githubIdentityMatches(bad, 'CrispStrobe', 'bw-board', sha), false);
+    for (const bad of [url.replace('github.com', 'github.com.evil'), url.replace('cw-board', 'cw-circuit-ui'), url + '?x', url.replace('CrispStrobe', 'Other')]) {
+        assert.equal(githubIdentityMatches(bad, 'CrispStrobe', 'cw-board', sha), false);
     }
 });
 
@@ -29,23 +29,23 @@ test('each UI resolves its own verified sibling engine, never a nested or ancest
         const roots = [path.join(temp, 'node_modules'), path.join(temp, 'gui/node_modules')];
         const engine = dir => {
             mkdirSync(dir, {recursive: true});
-            writeFileSync(path.join(dir, 'package.json'), JSON.stringify({name: 'bw-board', exports: {'./package.json': './package.json'}}));
+            writeFileSync(path.join(dir, 'package.json'), JSON.stringify({name: 'cw-board', exports: {'./package.json': './package.json'}}));
         };
         for (const root of roots) {
-            engine(path.join(root, 'bw-board'));
+            engine(path.join(root, 'cw-board'));
             mkdirSync(path.join(root, 'cw-circuit-ui'), {recursive: true});
             writeFileSync(path.join(root, 'cw-circuit-ui/package.json'), '{"name":"cw-circuit-ui"}');
             const result = verifySingleEngineResolution(root);
             assert.ok(Object.isFrozen(result));
-            assert.equal(result.engineManifest, realpathSync(path.join(root, 'bw-board/package.json')));
+            assert.equal(result.engineManifest, realpathSync(path.join(root, 'cw-board/package.json')));
         }
         // Same metadata and bytes still constitute another physical engine instance.
-        const shadow = path.join(roots[1], 'cw-circuit-ui/node_modules/bw-board');
+        const shadow = path.join(roots[1], 'cw-circuit-ui/node_modules/cw-board');
         engine(shadow);
-        assert.throws(() => verifySingleEngineResolution(roots[1]), /shadow bw-board/);
+        assert.throws(() => verifySingleEngineResolution(roots[1]), /shadow cw-board/);
         assert.doesNotThrow(() => verifySingleEngineResolution(roots[0]));
         rmSync(shadow, {recursive: true});
-        rmSync(path.join(roots[1], 'bw-board'), {recursive: true});
+        rmSync(path.join(roots[1], 'cw-board'), {recursive: true});
         // Do not accept ancestor fallback merely because Node can resolve it.
         assert.throws(() => verifySingleEngineResolution(roots[1]), /ENOENT/);
     } finally { rmSync(temp, {recursive: true, force: true}); }
@@ -60,8 +60,8 @@ test('offline pinned pack rejects modified installed source even when metadata s
         // oracle. This fixture creates its own isolated repository; no ambient
         // checkout supplies expected bytes. gate-shapes-allow
         const git = args => execFileSync('git', ['-C', repoDir, ...args], {encoding: 'utf8'}).trim();
-        git(['init', '-q']); git(['remote', 'add', 'origin', 'https://github.com/CrispStrobe/bw-board.git']);
-        writeFileSync(path.join(repoDir, 'package.json'), JSON.stringify({name: 'bw-board', version: '0.0.1', files: ['src'], scripts: {prepack: 'exit 77', prepare: 'exit 78'}}) + '\n');
+        git(['init', '-q']); git(['remote', 'add', 'origin', 'https://github.com/CrispStrobe/cw-board.git']);
+        writeFileSync(path.join(repoDir, 'package.json'), JSON.stringify({name: 'cw-board', version: '0.0.1', files: ['src'], scripts: {prepack: 'exit 77', prepare: 'exit 78'}}) + '\n');
         mkdirSync(path.join(repoDir, 'src'));
         writeFileSync(path.join(repoDir, 'src', 'index.js'), 'export const actual = 1;\n');
         git(['add', 'package.json', 'src']);
@@ -69,12 +69,12 @@ test('offline pinned pack rejects modified installed source even when metadata s
         const sha = git(['rev-parse', 'HEAD']);
         cpSync(path.join(repoDir, 'package.json'), path.join(installedDir, 'package.json'));
         cpSync(path.join(repoDir, 'src'), path.join(installedDir, 'src'), {recursive: true});
-        const options = {repoDir, installedDir, name: 'bw-board', sha};
+        const options = {repoDir, installedDir, name: 'cw-board', sha};
         // Dirty source checkout is deliberately ignored; the commit is authority.
         writeFileSync(path.join(repoDir, 'src', 'index.js'), 'dirty checkout ignored\n');
         const result = verifyInstalledPackage(options);
         assert.equal(result.files, 2); assert.ok(Object.isFrozen(result));
-        git(['remote', 'set-url', 'origin', 'https://github.com/CrispStrobe/bw-board']);
+        git(['remote', 'set-url', 'origin', 'https://github.com/CrispStrobe/cw-board']);
         assert.equal(verifyInstalledPackage(options).files, 2,
             'Actions checkout origin without .git still checks the pinned pack bytes');
         writeFileSync(path.join(installedDir, 'src', 'index.js'), 'export const actual = 2;\n');
@@ -88,7 +88,7 @@ test('offline pinned pack rejects modified installed source even when metadata s
         assert.throws(() => verifyInstalledPackage(options), /missing src\/index.js/);
         symlinkSync(path.join(repoDir, 'src', 'index.js'), path.join(installedDir, 'src', 'index.js'));
         assert.throws(() => verifyInstalledPackage(options), /unsupported package symlink/);
-        for (const origin of ['https://evil.example/CrispStrobe/bw-board.git', 'https://github.com/CrispStrobe/cw-circuit-ui.git']) {
+        for (const origin of ['https://evil.example/CrispStrobe/cw-board.git', 'https://github.com/CrispStrobe/cw-circuit-ui.git']) {
             git(['remote', 'set-url', 'origin', origin]);
             assert.throws(() => verifyInstalledPackage(options), /source origin does not match/);
         }

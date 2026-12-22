@@ -100,7 +100,7 @@ test('an unreachable service and an HTTP error are named, not swallowed', async 
 import {requestRiscvCBuild} from '../overlay/scratch-gui/src/lib/bw-asm/assemble-route.js';
 
 test('requestRiscvCBuild compiles IN THE BROWSER by default — no endpoint, no server', async () => {
-    // The primary road: bw-board's riscv-cc-wasm (shecc→wasm). No fetch, no
+    // The primary road: cw-board's riscv-cc-wasm (shecc→wasm). No fetch, no
     // endpoint. Returns the shared riscv image shape debug-runner boots.
     const out = await requestRiscvCBuild({source: 'int main(){ printf("%d\\n", 6*7); return 0; }'});
     assert.equal(out.route, 'local-wasm', 'compiled in-browser, not on a service');

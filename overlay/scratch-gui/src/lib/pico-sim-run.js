@@ -136,13 +136,13 @@ async function startPicoSimRunOwned ({image, vm, stc, py, live = false, onStatus
         // the labwired-engine.js discipline. rp2040js carries USBCDC (the RPI_PICO
         // REPL is on USB, not UART0).
         const {BoardImpl, inferNetlist} = await import(
-            /* webpackChunkName: "bw-board" */ 'bw-board');
+            /* webpackChunkName: "cw-board" */ 'cw-board');
         requireActive();
         const {createRp2040jsAdapter} = await import(
-            /* webpackChunkName: "bw-board" */ 'bw-board/rp2040js-adapter');
+            /* webpackChunkName: "cw-board" */ 'cw-board/rp2040js-adapter');
         requireActive();
         const {resolveNetlist} = await import(
-            /* webpackChunkName: "bw-board" */ './bw-debug/resolve-netlist.js');
+            /* webpackChunkName: "cw-board" */ './bw-debug/resolve-netlist.js');
         requireActive();
         const {createPicoRepl, startProgramOnRepl} = await import('./pico-repl.js');
         requireActive();

@@ -6,7 +6,7 @@ import {kim1T} from '../overlay/scratch-gui/src/lib/bw-machines/kim1-l10n.js';
 
 const source = readFileSync(new URL('../overlay/scratch-gui/src/lib/bw-machines/kim1-tty.js', import.meta.url), 'utf8');
 const factory = source.replace(/^import .*;$/m, '').replace('export async function', 'async function')
-    .replace(/await import\(\/\*[^]*?\*\/ 'bw-board\/kim1-machine\.js'\)/, 'engine');
+    .replace(/await import\(\/\*[^]*?\*\/ 'cw-board\/kim1-machine\.js'\)/, 'engine');
 
 async function terminalHarness (options = {}) {
     const scheduled = new Set();

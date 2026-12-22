@@ -10,7 +10,7 @@ were moved here verbatim from the old PLAN.md and ROADMAP.md (ROADMAP.md was rem
 The fuller wording of the tasks that PLAN.md condenses, as extracted from the
 sections below when PLAN.md and ROADMAP.md were restructured.
 
-- T1: move the bw-board pin (#2665) to fix the LM741 gate in `browser (light2)`, the only deploy blocker.
+- T1: move the cw-board pin (#2665) to fix the LM741 gate in `browser (light2)`, the only deploy blocker.
   *Done when:* #2665 merged and `browser (light2)` plus deploy are green on main (verify whether done).
 - T4: make the P21 gate blocking again.
   *Done when:* P21 runs as a required/blocking step in CI and is green.
@@ -30,9 +30,9 @@ sections below when PLAN.md and ROADMAP.md were restructured.
 
 Start with [the handoff](../docs/HANDOFF-2026-12-11-MAIN-GREEN.md): it says where
 the programme stands and scopes the remaining work as tasks T1–T11 with a
-definition of done. In short: #2609, #2664 and bw-board #866 are landed. The
+definition of done. In short: #2609, #2664 and cw-board #866 are landed. The
 only deploy blocker is the LM741 gate in `browser (light2)`, fixed by the
-bw-board pin move in #2665 (T1). Follow-ups: make P21 blocking again (T4), a
+cw-board pin move in #2665 (T1). Follow-ups: make P21 blocking again (T4), a
 new circuit must not inherit the previous bench's clock in cw-circuit-ui (T5),
 device reset audit (T6), census drift (T7), Robot Lab speed wait (T8), and an
 owner decision on required status checks (T11).
@@ -42,9 +42,9 @@ owner decision on required status checks (T11).
 
 Start with [the handoff](../docs/HANDOFF-2026-12-11-MAIN-GREEN.md): it says where
 the programme stands and scopes the remaining work as tasks T1–T11 with a
-definition of done. In short: #2609, #2664 and bw-board #866 are landed. The
+definition of done. In short: #2609, #2664 and cw-board #866 are landed. The
 only deploy blocker is the LM741 gate in `browser (light2)`, fixed by the
-bw-board pin move in #2665 (T1). Follow-ups: make P21 blocking again (T4), a
+cw-board pin move in #2665 (T1). Follow-ups: make P21 blocking again (T4), a
 new circuit must not inherit the previous bench's clock in cw-circuit-ui (T5),
 device reset audit (T6), census drift (T7), Robot Lab speed wait (T8), and an
 owner decision on required status checks (T11).
@@ -324,8 +324,8 @@ tuned to a production build fails a development one for being a development one.
   directory does not survive the run, so there it would only cost the write).
 
 - (2026-09-05, afternoon) `verify-boot-payload` also holds the circuit-designer boundary from
-  971bf4207 in BYTES — bw-board / cw-circuit-ui markers absent from the eager scripts, present in
-  `chunks/bw-board.js` and `chunks/cw-circuit-ui.js` — beside the text assertions in
+  971bf4207 in BYTES — cw-board / cw-circuit-ui markers absent from the eager scripts, present in
+  `chunks/cw-board.js` and `chunks/cw-circuit-ui.js` — beside the text assertions in
   `test/circuit-designer-load-policy.test.mjs`, whose line-51 co-presence check became containment.
   Measured on main 115b4da18: first load 5.86 MB over 14 requests; ratchet 9 → 7 MB.
 - `scripts/check-test-run.mjs` + `scripts/lib/test-census-reporter.mjs`: both CI test steps now

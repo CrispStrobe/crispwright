@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Verify that Brickwright's exact vendored bw-board commit has green upstream evidence.
+ * Verify that Brickwright's exact vendored cw-board commit has green upstream evidence.
  *
  * This deliberately reads GitHub's run record instead of re-running the large
  * vector and program corpora. It belongs in networked CI/release builds, not in
@@ -44,9 +44,9 @@ export function pinnedBwBoardSha(pinsFile = path.join(ROOT, 'vendor-pins.json'))
     } catch (error) {
         throw new Error(`cannot read ${path.relative(ROOT, pinsFile)}: ${error.message}`);
     }
-    const sha = pins['bw-board'];
+    const sha = pins['cw-board'];
     if (!FULL_SHA.test(sha || '')) {
-        throw new Error(`vendor-pins.json bw-board pin is ${JSON.stringify(sha)}, not a lowercase 40-hex commit SHA`);
+        throw new Error(`vendor-pins.json cw-board pin is ${JSON.stringify(sha)}, not a lowercase 40-hex commit SHA`);
     }
     return sha;
 }
@@ -182,10 +182,10 @@ export async function verifyBwBoardCi({
     waitForPendingMs = 0,
     log = console.log
 } = {}) {
-    if (!FULL_SHA.test(sha || '')) throw new Error(`bw-board SHA is not a lowercase 40-hex commit: ${JSON.stringify(sha)}`);
+    if (!FULL_SHA.test(sha || '')) throw new Error(`cw-board SHA is not a lowercase 40-hex commit: ${JSON.stringify(sha)}`);
     if (typeof fetchImpl !== 'function') throw new Error('fetch is unavailable; Node 22 or a fetch implementation is required');
     if (!Number.isSafeInteger(waitForPendingMs) || waitForPendingMs < 0) {
-        throw new Error('bw-board CI wait must be a nonnegative whole number of milliseconds');
+        throw new Error('cw-board CI wait must be a nonnegative whole number of milliseconds');
     }
     const options = {fetchImpl, token, sleep, now};
     const deadline = now() + waitForPendingMs;
@@ -206,7 +206,7 @@ export async function verifyBwBoardCi({
                 continue;
             }
             const url = run.html_url || `https://github.com/${REPO}/actions/runs/${run.id}`;
-            log(`bw-board@${sha}: upstream CI evidence is green`);
+            log(`cw-board@${sha}: upstream CI evidence is green`);
             log(`  run ${run.id}, attempt ${run.run_attempt}: ${url}`);
             for (const job of acceptedJobs) log(`  ${job.name}: ${job.html_url || 'success'}`);
             return {sha, run, jobs: acceptedJobs};
@@ -216,7 +216,7 @@ export async function verifyBwBoardCi({
         const remaining = deadline - now();
         if (pending.length && remaining > 0) {
             const delay = Math.min(60_000, remaining);
-            log(`bw-board@${sha}: waiting for upstream CI run ${pending.map(run => run.id).join(', ')} (checking in ${Math.ceil(delay / 1000)}s)`);
+            log(`cw-board@${sha}: waiting for upstream CI run ${pending.map(run => run.id).join(', ')} (checking in ${Math.ceil(delay / 1000)}s)`);
             await sleep(delay);
             continue;
         }
@@ -232,7 +232,7 @@ export async function verifyBwBoardCi({
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
     const waitForPendingMs = Number(process.env.BW_BOARD_CI_WAIT_SECONDS ?? 0) * 1000;
     verifyBwBoardCi({waitForPendingMs}).catch(error => {
-        console.error(`bw-board CI evidence FAILED: ${error.message}`);
+        console.error(`cw-board CI evidence FAILED: ${error.message}`);
         process.exitCode = 1;
     });
 }

@@ -31,9 +31,9 @@ export async function createCpmZ80Bench(opts = {}) {
     // does for INT 21h.
     const diskFiles = (files instanceof Map) ? files : new Map();
 
-    const {Z80Machine, CPM64K} = await import(/* webpackChunkName: "bw-debug-z80" */ 'bw-board/z80-machine.js');
+    const {Z80Machine, CPM64K} = await import(/* webpackChunkName: "bw-debug-z80" */ 'cw-board/z80-machine.js');
 
-    // CPM64K is bw-board's CP/M preset: all-RAM 0x0000-0xFFFF (so the BDOS trap
+    // CPM64K is cw-board's CP/M preset: all-RAM 0x0000-0xFFFF (so the BDOS trap
     // page is writable) plus a console ACIA. It is the documented CP/M analogue
     // of the DOS bench's DOSBOX8086_XT.
     const machine = new Z80Machine(CPM64K);

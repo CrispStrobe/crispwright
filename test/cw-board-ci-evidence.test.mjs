@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
-import {REQUIRED_BW_BOARD_JOBS, verifyBwBoardCi} from '../scripts/verify-bw-board-ci.mjs';
+import {REQUIRED_BW_BOARD_JOBS, verifyBwBoardCi} from '../scripts/verify-cw-board-ci.mjs';
 
 const SHA = 'a'.repeat(40);
 const response = (body, status = 200, headers = {}) => ({

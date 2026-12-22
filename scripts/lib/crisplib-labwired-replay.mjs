@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {createDebugTarget} from 'bw-board/debug-target-factory.js';
+import {createDebugTarget} from 'cw-board/debug-target-factory.js';
 import {labwiredFirmwareImage} from '../../overlay/scratch-gui/src/lib/bw-debug/labwired-firmware.js';
 
 const root = new URL('../../packages/scratch-gui/static/labwired/', import.meta.url);

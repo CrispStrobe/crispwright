@@ -32,16 +32,16 @@ const hddAfter = [
     '};',
 ].join('\n');
 
-// RENAME-CW phase C renamed the circuit designer's package key bw-circuit-ui -> cw-circuit-ui.
-// The live-declaration control now selects the current key; this one exact line is inverted.
+// RENAME-CW renamed the package keys bw-circuit-ui -> cw-circuit-ui and bw-board -> cw-board.
+// The live-declaration control now selects the current keys; this one exact line is inverted.
 const hddKeyBefore = "    for(const dependency of ['bw-board','bw-circuit-ui']){\n";
-const hddKeyAfter = "    for(const dependency of ['bw-board','cw-circuit-ui']){\n";
+const hddKeyAfter = "    for(const dependency of ['cw-board','cw-circuit-ui']){\n";
 
 export const hddBeforeCwRepoSlugsControl = (file, source) => {
     if (file !== hddFile) return source;
     assert.equal(source.split(hddAfter).length, 2, 'one exact reviewed cw-* repo-slug selection control');
     assert.equal(source.includes(hddBefore), false, 'no duplicate historical bw-* repo-slug selection control');
-    assert.equal(source.split(hddKeyAfter).length, 2, 'one exact reviewed cw-circuit-ui key selection');
-    assert.equal(source.includes(hddKeyBefore), false, 'no duplicate historical bw-circuit-ui key selection');
+    assert.equal(source.split(hddKeyAfter).length, 2, 'one exact reviewed cw-* key selection');
+    assert.equal(source.includes(hddKeyBefore), false, 'no duplicate historical bw-* key selection');
     return source.replace(hddAfter, hddBefore).replace(hddKeyAfter, hddKeyBefore);
 };

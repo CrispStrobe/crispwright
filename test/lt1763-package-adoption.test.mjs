@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import path from 'node:path';
 import {loadCircuitModel} from '../scripts/lib/polarity-oracle.mjs';
-import {REFUSED} from '../overlay/scratch-gui/src/lib/bw-parts/profiles.js';
+import {REFUSED} from '../overlay/scratch-gui/src/lib/cw-parts/profiles.js';
 
 const root = path.resolve(import.meta.dirname, '..');
 const fixture = JSON.parse(readFileSync(

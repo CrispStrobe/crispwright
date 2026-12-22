@@ -10,11 +10,11 @@ import {createI8086ExecutionController, I8086_EXECUTION_KEY}
 let policyModule;
 try {
     policyModule = await import(process.env.BW_EXECUTION_POLICY_SOURCE
-        ? pathToFileURL(process.env.BW_EXECUTION_POLICY_SOURCE).href : 'bw-board/execution-policy');
+        ? pathToFileURL(process.env.BW_EXECUTION_POLICY_SOURCE).href : 'cw-board/execution-policy');
 } catch (error) {
     if (process.env.BW_EXECUTION_POLICY_SOURCE || error.code !== 'ERR_MODULE_NOT_FOUND') throw error;
 }
-const needsPolicy = {skip: !policyModule && 'Install migrated bw-board package or explicitly set BW_EXECUTION_POLICY_SOURCE'};
+const needsPolicy = {skip: !policyModule && 'Install migrated cw-board package or explicitly set BW_EXECUTION_POLICY_SOURCE'};
 const controller = options => createI8086ExecutionController({storage: () => null,
     loadPolicy: async () => policyModule, ...options});
 
@@ -159,7 +159,7 @@ test('target boundaries, lifecycle and GUI hold actual admission/status and mirr
         assert.equal(readFileSync(new URL(`packages/scratch-gui/${file}`, root), 'utf8'), overlay);
         return overlay;
     });
-    assert.match(texts[0], /import\('bw-board\/execution-policy'\)/);
+    assert.match(texts[0], /import\('cw-board\/execution-policy'\)/);
     assert.match(texts[1], /i8086Execution\.construct\(\{context: 'dos'/);
     assert.match(texts[2], /i8086Execution\.construct\(\{context: 'hardware'/);
     // destroy() first retires a circuit preparation and a pending media launch (914c1cae5), then, as

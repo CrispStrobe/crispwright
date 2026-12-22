@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
-// The Pico's source-stepping machine on bw-board's rp2040js debug target: the
+// The Pico's source-stepping machine on cw-board's rp2040js debug target: the
 // shared Cortex-M machine (Thumb BL/BLX calls, BX LR/POP {pc} returns), with
 // one difference in how an exception arrives.
 //

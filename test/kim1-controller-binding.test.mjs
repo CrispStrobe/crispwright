@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
 import {fileURLToPath} from 'node:url';
-import {ControllerPanel} from 'bw-board/controller.js';
+import {ControllerPanel} from 'cw-board/controller.js';
 import {loadCircuitModel} from '../scripts/lib/polarity-oracle.mjs';
 import {planCircuitMachineSwitch} from '../overlay/scratch-gui/src/lib/circuit-machine-switch.js';
 import {addKim1Face, addKim1VideoFace, isKim1FaceBound, isKim1FaceVisible} from '../overlay/scratch-gui/src/lib/controller-machine-faces.js';

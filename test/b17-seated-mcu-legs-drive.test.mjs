@@ -6,10 +6,10 @@
  * kind is the MCU surface (`mcu`, or a device that follows pin states -- the
  * STC benches, AVR, Pico, STM32 and the machine chips). Each file is loaded as
  * CircuitDesigner.handleLoad loads it (Circuit.fromJSON, then the file's nets
- * or _syncNetlist), through cw-circuit-ui and bw-board as the app injects them.
+ * or _syncNetlist), through cw-circuit-ui and cw-board as the app injects them.
  *
  * The 16 A2 benches (79-82, one file per chip) store the seated 8051 as
- * `"terminals": []`, and bw-board drives only declared terminals. Up to
+ * `"terminals": []`, and cw-board drives only declared terminals. Up to
  * cw-circuit-ui 5f336b24 fromJSON kept that list, so all 160 wired port legs
  * on them stood in their strips with nothing able to drive them (driven high
  * or low, each net read 0 V), and 624 seated MCUs had undeclared legs. Since
@@ -34,7 +34,7 @@ import {loadCircuitModel} from '../scripts/lib/polarity-oracle.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const EXAMPLES = path.join(ROOT, 'overlay/scratch-gui/examples');
 const {Circuit} = await loadCircuitModel(ROOT);
-const {getDevice} = await import(path.join(ROOT, 'node_modules/bw-board/src/devices.js'));
+const {getDevice} = await import(path.join(ROOT, 'node_modules/cw-board/src/devices.js'));
 
 const GPIO = /^(p\d\.\d|d\d+|a\d+|gp\d+|p[a-f]\d+)$/i;
 const IDEAL = new Set(['vcc', 'gnd', 'vsource']);

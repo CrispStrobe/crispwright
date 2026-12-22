@@ -256,7 +256,7 @@ pass('click selects; inspector opens');
 // -- everything survives save/reload -----------------------------------------
 {
     const roundtrip = await page.evaluate(async () => {
-        const mod = await import('./chunks/bw-board.js').catch(() => null);
+        const mod = await import('./chunks/cw-board.js').catch(() => null);
         const p = window.__vm.runtime.controllerPanel;
         const json = p.toJSON();
         // restore through the SAME class (reachable via the panel's constructor)

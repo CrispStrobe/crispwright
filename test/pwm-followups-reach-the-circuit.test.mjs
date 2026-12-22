@@ -1,6 +1,6 @@
 /**
  * The PWM follow-ups B1 named reach the circuit (task B5,
- * docs/OPEN-TASKS-2026-09-29.md), at the pinned bw-board and cw-circuit-ui and
+ * docs/OPEN-TASKS-2026-09-29.md), at the pinned cw-board and cw-circuit-ui and
  * through the bundled extensions exactly as the app loads them.
  *
  *  1. micro:bit+ `set pin P0 analog N %` dims an LED to N % of full-on. It used
@@ -9,7 +9,7 @@
  *     servo on the micro:bit's pin by CODAL's pulse (500 + N * 2000 / 180 us at
  *     50 Hz). Both were empty stubs.
  *  3. devices `set motor 1 speed to N` turns the motor at the speed N % duty on
- *     its pin gives. bw-board refused the verb ("no simulator action"), and the
+ *     its pin gives. cw-board refused the verb ("no simulator action"), and the
  *     block addressed the part by an ordinal the board did not resolve.
  *  4. devices `set servo 1 angle to N` puts pulses on the servo's pin, so the
  *     servo's state says `signal: 'pulse'` (what the canvas face reads) and the
@@ -36,7 +36,7 @@ import {loadExtensionClass, stubRuntime} from './helpers/bw-extensions.mjs';
 import {loadCircuitModel} from '../scripts/lib/polarity-oracle.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const BWB = path.join(ROOT, 'node_modules/bw-board/src');
+const BWB = path.join(ROOT, 'node_modules/cw-board/src');
 const {BoardImpl} = await import(path.join(BWB, 'board.js'));
 (await import(path.join(BWB, 'register-all.js'))).registerAllDevices();
 const {Circuit} = await loadCircuitModel(ROOT);

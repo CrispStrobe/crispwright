@@ -24,7 +24,7 @@ export async function readAceKimFirmware (locale = 'en', {signal} = {}) {
 export async function createLibraryAceKim (locale = 'en', {signal} = {}) {
     const roms = await readAceKimFirmware(locale, {signal});
     signal?.throwIfAborted();
-    const {AceKimMachine} = await import(/* webpackChunkName: "bw-ace-kim" */ 'bw-board/ace-kim-machine.js');
+    const {AceKimMachine} = await import(/* webpackChunkName: "bw-ace-kim" */ 'cw-board/ace-kim-machine.js');
     signal?.throwIfAborted();
     return new AceKimMachine(roms);
 }

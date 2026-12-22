@@ -2,7 +2,7 @@
 import {
     BLINK8086, CGADEMO8086, DESKDEMO8086, EGADEMO8086, HERCDEMO8086,
     KBDDEMO8086, PCXT8086, SERIALSHELL8086, TIMERDEMO8086, VGADEMO8086
-} from 'bw-board/i8086-machine.js';
+} from 'cw-board/i8086-machine.js';
 
 const presets = new Map([
     ['blink', BLINK8086],

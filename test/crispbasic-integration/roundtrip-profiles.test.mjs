@@ -3,8 +3,8 @@
 // firmware ports; both source forms must preserve physical solved voltages.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {BoardImpl} from 'bw-board/board.js';
-import {registerBoardKinds} from 'bw-board/devices/board-kinds.js';
+import {BoardImpl} from 'cw-board/board.js';
+import {registerBoardKinds} from 'cw-board/devices/board-kinds.js';
 import SB3Creator from '../../overlay/scratch-gui/src/lib/sb3-creator.js';
 import basicToPseudocode from '../../overlay/scratch-gui/src/lib/sb3-creator-basic.js';
 import {createCrispBasicBoardHost} from '../../overlay/scratch-gui/src/lib/crispbasic-board-host.js';

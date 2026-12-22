@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {BoardImpl} from 'bw-board/board.js';
-import {registerAllDevices} from 'bw-board/register-all.js';
-import {inferNetlist, checkWiring} from 'bw-board/infer-netlist.js';
-import {getDevice} from 'bw-board/devices.js';
+import {BoardImpl} from 'cw-board/board.js';
+import {registerAllDevices} from 'cw-board/register-all.js';
+import {inferNetlist, checkWiring} from 'cw-board/infer-netlist.js';
+import {getDevice} from 'cw-board/devices.js';
 import {setEngine} from 'cw-circuit-ui/engine.js';
 import {Circuit} from 'cw-circuit-ui/model/circuit.js';
 import {extractMachine} from 'cw-circuit-ui/model/machine-extract.js';
@@ -37,11 +37,11 @@ setEngine({BoardImpl, inferNetlist, checkWiring, getDevice});
 
 async function firmwareAdapter() {
     if (z80) {
-        const {createZ80Adapter} = await import('bw-board/z80-adapter.js');
-        const {CPM64K} = await import('bw-board/z80-machine.js');
+        const {createZ80Adapter} = await import('cw-board/z80-adapter.js');
+        const {CPM64K} = await import('cw-board/z80-machine.js');
         let config = {...CPM64K, ports: [...CPM64K.ports, {kind: 'latch', name: 'uno', at: 0x40}]};
         if (z80Gallery) {
-            const {extractZ80Machine} = await import('bw-board/z80-extract.js');
+            const {extractZ80Machine} = await import('cw-board/z80-extract.js');
             const extracted = extractMachine(JSON.parse(fixture), {extractZ80Machine});
             assert.ok(extracted.ok, extracted.reasons.join('; '));
             assert.deepEqual(extracted.ports, [{kind: 'latch', name: 'latch', at: 0x40}]);
@@ -53,12 +53,12 @@ async function firmwareAdapter() {
             cpm: {com: new Uint8Array(firmware)}});
     }
     if (eater) {
-        const {createM6502Adapter} = await import('bw-board/m6502-adapter.js');
+        const {createM6502Adapter} = await import('cw-board/m6502-adapter.js');
         assert.equal(firmware.length, 32768, 'Eater ROM must occupy $8000–$FFFF');
         return () => createM6502Adapter({rom: new Uint8Array(firmware)});
     }
     if (pico) {
-        const {createRp2040jsAdapter} = await import('bw-board/rp2040js-adapter.js');
+        const {createRp2040jsAdapter} = await import('cw-board/rp2040js-adapter.js');
         if (picoSram) {
             assert.ok(firmware.length >= 192 && firmware.length <= 0x3dff0, 'Invalid SRAM image size');
             assert.equal(firmware.readUInt32LE(0), 0x20042000, 'Invalid SRAM stack pointer');
@@ -72,7 +72,7 @@ async function firmwareAdapter() {
                 return adapter;
             };
         }
-        const {parseUF2} = await import('bw-board/uf2.js');
+        const {parseUF2} = await import('cw-board/uf2.js');
         const {image, base} = parseUF2(firmware);
         assert.equal(base, 0x10000000);
         return () => {
@@ -81,8 +81,8 @@ async function firmwareAdapter() {
             return adapter;
         };
     }
-    const {createAvr8jsAdapter} = await import('bw-board/avr8js-adapter.js');
-    const {parseIntelHex} = await import('bw-board/intel-hex.js');
+    const {createAvr8jsAdapter} = await import('cw-board/avr8js-adapter.js');
+    const {parseIntelHex} = await import('cw-board/intel-hex.js');
     const program = parseIntelHex(firmware.toString('utf8'));
     return () => createAvr8jsAdapter({chip: 'atmega328p', clockHz: 16000000, program});
 }

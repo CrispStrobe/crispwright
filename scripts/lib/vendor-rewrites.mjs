@@ -5,8 +5,8 @@ import { join } from 'node:path';
  * THE ONE PLACE THAT KNOWS HOW A VENDORED FILE DIFFERS FROM ITS UPSTREAM BY
  * CONSTRUCTION.
  *
- * `sync-bw-board.mjs` rewrites a deep import as it copies a file in, because the
- * relative path that is correct inside the bw-board checkout is wrong from the
+ * `sync-cw-board.mjs` rewrites a deep import as it copies a file in, because the
+ * relative path that is correct inside the cw-board checkout is wrong from the
  * vendored location. The result is a vendored file that does NOT match upstream
  * byte for byte and never will, no matter how converged the two repositories
  * are: the difference is something the sync ITSELF put there.
@@ -19,7 +19,7 @@ import { join } from 'node:path';
  * docs/VENDOR-DIVERGENCE-I8086-MACHINE.md -- an inventory whose own `why` says it
  * records "forward-ported work". The file carries none. A sync reproduces lite's
  * bytes exactly, which was measured rather than assumed: run
- * `sync-bw-board.mjs --only cortex-m0-machine.js` against a checkout at the pin
+ * `sync-cw-board.mjs --only cortex-m0-machine.js` against a checkout at the pin
  * and the file's hash does not move.
  *
  * That is species 37 -- a number that travels without its instrument -- in its
@@ -72,15 +72,15 @@ import { join } from 'node:path';
 /**
  * cortex-m0-machine.js deep-imports rp2040js's core BY FILE PATH because the
  * package's exports map exposes only '.' and './gdb-tcp-server'. The path is
- * correct in the bw-board checkout and wrong from the vendored location, so the
+ * correct in the cw-board checkout and wrong from the vendored location, so the
  * sync rewrites it to reach packages/scratch-gui/node_modules from
- * src/lib/bw-board/ -- three levels up. A plain file path bypasses the exports
+ * src/lib/cw-board/ -- three levels up. A plain file path bypasses the exports
  * map, which a bare 'rp2040js/dist/…' specifier would trip over in webpack 5.
  */
 /**
  * SB3-CREATOR: THE ONE UPSTREAM STILL COPIED IN.
  *
- * bw-board and cw-circuit-ui are npm packages pinned by sha (vendor-pins.json
+ * cw-board and cw-circuit-ui are npm packages pinned by sha (vendor-pins.json
  * -> package.json), so nothing of theirs is rewritten any more; the deep-import
  * rewrite that used to live here went with the copies on 2026-09-12.
  * sb3-creator is still vendored, and not by identity: fourteen named files are

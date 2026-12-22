@@ -1,6 +1,6 @@
 import React, {useEffect, useRef} from 'react';
-import { ControllerPanel, WIDGET_TYPES, WIDGET_DEFAULTS } from 'bw-board/controller.js';
-import { bindPanelToBoard } from 'bw-board/controller-binding.js';
+import { ControllerPanel, WIDGET_TYPES, WIDGET_DEFAULTS } from 'cw-board/controller.js';
+import { bindPanelToBoard } from 'cw-board/controller-binding.js';
 import {clearControllerPanel, createWidgetButtonInputs, releaseMomentaryControls,
     serializeControllerPanel} from '../../lib/controller-inputs.js';
 import EditorHelp from '../gui/editor-help.jsx';
@@ -1682,7 +1682,7 @@ function WidgetCard({ widget, mode, panel, onRemove, onBindPart, hideBindings, b
             {mode === 'edit' && <RemoveWidgetButton name={widget.name} onRemove={onRemove} />}
 
             {/* Hidden by the panel-level hideBindings flag, which lives in
-                bw-board's ControllerPanel because the serialised shape is that
+                cw-board's ControllerPanel because the serialised shape is that
                 project's. It arrived with the pin bump this commit performs; the
                 control was deliberately unwired until then, since a checkbox
                 calling a method the vendored copy did not have would have been a

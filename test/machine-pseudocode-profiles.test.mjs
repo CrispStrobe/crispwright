@@ -4,7 +4,7 @@ import {spawnSync, execFileSync} from 'node:child_process';
 import {mkdtempSync, rmSync, readFileSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {createDebugTarget} from 'bw-board';
+import {createDebugTarget} from 'cw-board';
 import {importPackageSource} from './helpers/package-source.mjs';
 import SB3Creator from '../overlay/scratch-gui/src/lib/sb3-creator.js';
 import examples from '../overlay/scratch-gui/src/lib/code-example-machine-pseudocode.js';
@@ -108,8 +108,8 @@ async function z80Rom (source) {
 test('Z80 Pseudocode runs all twelve lessons and drives the wired bench latch', {
     skip: !hostedZ80 && !nativeSdcc && !requireNativeTools && 'SDCC and makebin are required for local qualification'
 }, async t => {
-    const {extractZ80Machine} = await importPackageSource('bw-board/z80-extract.js');
-    const {createZ80Adapter} = await importPackageSource('bw-board/z80-adapter.js');
+    const {extractZ80Machine} = await importPackageSource('cw-board/z80-extract.js');
+    const {createZ80Adapter} = await importPackageSource('cw-board/z80-adapter.js');
     const circuit = new URL('../overlay/scratch-gui/examples/z80-pd-bench/circuit.json', import.meta.url);
     const {ok, reasons, regions, ports} = extractZ80Machine(JSON.parse(readFileSync(circuit, 'utf8')));
     assert.ok(ok, reasons.join('; '));

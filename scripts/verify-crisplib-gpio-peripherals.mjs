@@ -2,23 +2,23 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {BoardImpl} from 'bw-board/board.js';
-import {registerAllDevices} from 'bw-board/register-all.js';
-import {inferNetlist, checkWiring} from 'bw-board/infer-netlist.js';
-import {getDevice} from 'bw-board/devices.js';
-import {createAvr8jsAdapter} from 'bw-board/avr8js-adapter.js';
-import {parseIntelHex} from 'bw-board/intel-hex.js';
-import {createRp2040jsAdapter} from 'bw-board/rp2040js-adapter.js';
-import {createZ80Adapter} from 'bw-board/z80-adapter.js';
-import {createM6502Adapter} from 'bw-board/m6502-adapter.js';
-import {EATER6502, GPASCAL} from 'bw-board/m6502-machine.js';
-import {extract6502Machine} from 'bw-board/m6502-extract.js';
+import {BoardImpl} from 'cw-board/board.js';
+import {registerAllDevices} from 'cw-board/register-all.js';
+import {inferNetlist, checkWiring} from 'cw-board/infer-netlist.js';
+import {getDevice} from 'cw-board/devices.js';
+import {createAvr8jsAdapter} from 'cw-board/avr8js-adapter.js';
+import {parseIntelHex} from 'cw-board/intel-hex.js';
+import {createRp2040jsAdapter} from 'cw-board/rp2040js-adapter.js';
+import {createZ80Adapter} from 'cw-board/z80-adapter.js';
+import {createM6502Adapter} from 'cw-board/m6502-adapter.js';
+import {EATER6502, GPASCAL} from 'cw-board/m6502-machine.js';
+import {extract6502Machine} from 'cw-board/m6502-extract.js';
 import {crispBasicZ80MachineConfig} from '../overlay/scratch-gui/src/lib/crisplib-basic-firmware.js';
-import {createEmu8051Adapter} from 'bw-board/emu8051-adapter.js';
-import {createDebugTarget} from 'bw-board/debug-target-factory.js';
+import {createEmu8051Adapter} from 'cw-board/emu8051-adapter.js';
+import {createDebugTarget} from 'cw-board/debug-target-factory.js';
 import {labwiredFirmwareImage} from '../overlay/scratch-gui/src/lib/bw-debug/labwired-firmware.js';
-import {createStm32F0Adapter, createStm32G0Adapter} from 'bw-board/stm32-adapter.js';
-import {parseUF2, FLASH_BASE} from 'bw-board/uf2.js';
+import {createStm32F0Adapter, createStm32G0Adapter} from 'cw-board/stm32-adapter.js';
+import {parseUF2, FLASH_BASE} from 'cw-board/uf2.js';
 import {setEngine} from 'cw-circuit-ui/engine.js';
 import {Circuit} from 'cw-circuit-ui/model/circuit.js';
 

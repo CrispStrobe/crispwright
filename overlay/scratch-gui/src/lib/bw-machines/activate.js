@@ -50,7 +50,7 @@ const SLOT_PROFILE = Object.freeze({
     // attachRiscV32Linux); its `initrd` slot rides along as extra media.
     kernel: 'linux',
     // A 'flash' slot boots a pico-sdk .uf2 on the RP2040 (debug-runner's
-    // attachRp2040jsBundle, via bw-board's runRp2040Bundle path). The console
+    // attachRp2040jsBundle, via cw-board's runRp2040Bundle path). The console
     // is UART0 on the debug panel's serial terminal.
     flash: 'uf2'
 });
@@ -313,7 +313,7 @@ export async function activateConfig(config, opts = {}) {
 
     // machineConfig for createDebugRunner is the wired-extractor {regions,chips}
     // — an INLINE object (the Eater 6502 case) passes straight through; a STRING
-    // preset name ('PCXT8086') is bw-board's, resolved inside the boot path (the
+    // preset name ('PCXT8086') is cw-board's, resolved inside the boot path (the
     // floppy branch builds PCXT8086 itself), so it is not a machineConfig object
     // and is surfaced separately instead.
     let machineConfig = null;
@@ -326,7 +326,7 @@ export async function activateConfig(config, opts = {}) {
     }
 
     // Additional media a full boot needs beyond the primary image: the 386's
-    // BIOS + VGA option ROM (bw-board marks the 386 `bios` slot required). These
+    // BIOS + VGA option ROM (cw-board marks the 386 `bios` slot required). These
     // are resolved here so the caller has every byte a boot needs; the i8086
     // boot path normally supplies its own XT BIOS.
     // A Linux kernel's initramfs is the same kind of companion: a `kernel`
@@ -458,7 +458,7 @@ export async function activateConfig(config, opts = {}) {
     // The i80386 boot path IS wired into lite's debug-runner now (attachI80386:
     // the fully-free 386 on the vendored LGPL Bochs BIOS + VGABios, booting a
     // FreeDOS floppy or hard disk and mirroring VGA video into the Widgets
-    // pane). The pin bump landed bw-board's free-386 core, so activateConfig's
+    // pane). The pin bump landed cw-board's free-386 core, so activateConfig's
     // {targetKind, bootMedia, media} feed a real boot rather than a stub.
 
     // The panel widgets the manifest declared, and which one is the machine's

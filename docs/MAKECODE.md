@@ -37,7 +37,7 @@ Three independent walls. Any one of them is fatal on its own.
    machine code into.
 2. **Wrong instruction set.** MakeCode Arcade's micro:bit build targets V2 =
    nRF52833, Cortex-M4 (ARMv7E-M). Our in-tree ARM core is rp2040js's
-   `CortexM0Core`, wrapped by `bw-board/cortex-m0-machine.js` — ARMv6-M. It
+   `CortexM0Core`, wrapped by `cw-board/cortex-m0-machine.js` — ARMv6-M. It
    cannot decode M4 encodings. (See "The labwired revision" below: this wall
    is the one that moved.)
 3. **Wrong I/O surface.** The arcade shield is a 128x160 ST7735/ILI9163C over

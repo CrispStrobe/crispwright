@@ -72,7 +72,7 @@ that runs on the user's own ev3dev brick — it does not vendor or link ev3dev's
 `legonxt` (emits NXC, compiled elsewhere) and `ev3comprehensive` (LMS bytecode). We produce code for
 their runtime; we never embed their runtime. The GPL boundary is never crossed.
 
-The **faceplate campaign** (cw-circuit-ui widgets + bw-board faces + the LCD/RGB widgets in
+The **faceplate campaign** (cw-circuit-ui widgets + cw-board faces + the LCD/RGB widgets in
 flight) adds the **offline visual face** for these hubs — what a learner sees when no hardware
 is connected.
 
@@ -195,7 +195,7 @@ write motor/display state; focused and extension-level tests exercise both direc
 
 The remaining boundary is API breadth, physical calibration and reuse by other hub
 families. SPIKE motor position advances under one deterministic clock; firmware
-routes publish observed motor state through the same hub and arena. The generic `bw-board/src/face.js`
+routes publish observed motor state through the same hub and arena. The generic `cw-board/src/face.js`
 render binding (`matrix | lcd | level | needle`) is also not yet a view over the virtual hub.
 
 The pattern to follow already exists on the STC12 side: `stc12SimulatorDriver` in
@@ -230,7 +230,7 @@ the first second-family proof and the LPF2 family as the first shared-protocol p
 widgets write the world; display/gauge widgets read the brick model. Port counts, sensor
 kinds and ranges must be derived from the same device descriptors used by Gap 1.
 
-**Lives in:** `lite` faces + `cw-circuit-ui` widgets + `bw-board` device model, following
+**Lives in:** `lite` faces + `cw-circuit-ui` widgets + `cw-board` device model, following
 `sb3-creator`'s simulator-driver pattern.
 
 ---

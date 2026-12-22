@@ -142,7 +142,7 @@ import {validateCrispBasicPseudocode} from '../../lib/sb3-creator-crispbasic-mod
 import {pythonCodeProfiles, pythonCodeProfileAlternatives, selectedPythonCodeProfile,
     usesMicrobitPythonSimulator} from '../../lib/python-code-profiles.js';
 import {CODE_AUTOSAVE_KEY as BW_AUTOSAVE_KEY} from '../../lib/hard-reload.js';
-import {PORTABLE_GPIO_PROFILES} from 'bw-board/portable-gpio.js';
+import {PORTABLE_GPIO_PROFILES} from 'cw-board/portable-gpio.js';
 import {syncAnimationResources} from '../../lib/bw-artwork-bundle.js';
 
 const NO_CODE_PROBLEMS = Object.freeze([]);
@@ -8055,9 +8055,9 @@ class PseudocodeImporter extends React.Component {
                     {maxSteps: 200_000_000, inputs: []});
             }
             const Runner = acorn ? null : pico ?
-                (await import(/* webpackChunkName: "bw-board" */ '../../lib/bw-basic/live-pico.js')).LivePicoRunner : isBbc ?
-                (await import(/* webpackChunkName: "bw-board" */ '../../lib/bw-basic/live-bbc-z80.js')).LiveBbcZ80Runner :
-                (await import(/* webpackChunkName: "bw-board" */ 'bw-board/basic-machine-runner.js')).BasicMachineRunner;
+                (await import(/* webpackChunkName: "cw-board" */ '../../lib/bw-basic/live-pico.js')).LivePicoRunner : isBbc ?
+                (await import(/* webpackChunkName: "cw-board" */ '../../lib/bw-basic/live-bbc-z80.js')).LiveBbcZ80Runner :
+                (await import(/* webpackChunkName: "cw-board" */ 'cw-board/basic-machine-runner.js')).BasicMachineRunner;
             if (!ownsRun()) return;
             let bytes = null;
             if (pico) {

@@ -24,7 +24,7 @@
  * game never enumerates, it just wants the clock.
  *
  * Everything else is ordinary. The display is an SSD1306 — the same
- * controller `bw-board/devices/ssd1306.js` already models for I2C parts,
+ * controller `cw-board/devices/ssd1306.js` already models for I2C parts,
  * driven here through its SPI front end. The buttons are active-low with
  * pull-ups. The speaker is a pin pair we report the state of and leave
  * to the caller to sound.
@@ -32,9 +32,9 @@
  * @module
  */
 
-import {parseIntelHex} from 'bw-board/intel-hex.js';
-import {createAvr8jsAdapter} from 'bw-board/avr8js-adapter.js';
-import {createSSD1306SPI} from 'bw-board/devices/ssd1306.js';
+import {parseIntelHex} from 'cw-board/intel-hex.js';
+import {createAvr8jsAdapter} from 'cw-board/avr8js-adapter.js';
+import {createSSD1306SPI} from 'cw-board/devices/ssd1306.js';
 
 /** PLLCSR, in data space. Bit 1 enables the USB PLL, bit 0 says it locked. */
 const PLLCSR = 0x49;

@@ -214,7 +214,7 @@ does not automatically certify the lesson's explanation or completion.
 ## Execution contract and historical boundaries
 
 The model identifier is `brickwright-cardiac-v1`. The authoritative contract and
-testable software conventions live in [bw-board's CARDIAC documentation][engine-contract].
+testable software conventions live in [cw-board's CARDIAC documentation][engine-contract].
 
 | Opcode | Instruction | Effect |
 | --- | --- | --- |
@@ -298,7 +298,7 @@ and the package lockfiles remain the build authority:
 
 | Supplier | CARDIAC revision | Draft review | Boundary |
 | --- | --- | --- | --- |
-| `bw-board` | `0f6b38a8d6d3b15861ee7b35eda45e5db45035f2` | [PR 777](https://github.com/CrispStrobe/cw-board/pull/777) | Machine, Board adapter and debug target. |
+| `cw-board` | `0f6b38a8d6d3b15861ee7b35eda45e5db45035f2` | [PR 777](https://github.com/CrispStrobe/cw-board/pull/777) | Machine, Board adapter and debug target. |
 | `sb3-creator` | `fd5ea63fc4bda8696fbe6c672b4f11c1c8171d12` | [PR 243](https://github.com/CrispStrobe/sb3-creator/pull/243) | Assembler, decks, examples and gallery metadata. |
 | `cw-circuit-ui` | `42aaddc8aaa93b4f584b2e9d81303b2673fdb9a5` | [PR 182](https://github.com/CrispStrobe/cw-circuit-ui/pull/182) | Original circuit part, compact controls and host notifications. |
 
@@ -455,7 +455,7 @@ for the draft PR's `ci:full` tier completed successfully with `vectors`,
 the existing pull-request tier policy. This is useful hosted evidence, but it
 does not satisfy CrispWright's full upstream gate.
 
-[`scripts/verify-bw-board-ci.mjs`](../scripts/verify-bw-board-ci.mjs) requires
+[`scripts/verify-cw-board-ci.mjs`](../scripts/verify-cw-board-ci.mjs) requires
 `test`, `vectors`, `corpus` and `vectors186`, including their required steps,
 to succeed in **one CI run for the exact pinned SHA**. It cannot combine the
 fast push run with the thorough PR run. A qualifying full run, such as an
@@ -474,12 +474,12 @@ dependencies before its checks.
 Core and assembler/example execution:
 
 ```sh
-cd ../bw-board
+cd ../cw-board
 node --test test/cardiac-machine.test.mjs test/cardiac-circuit.test.mjs test/cardiac-debug.test.mjs
 cd ../sb3-creator
 node --test test/cardiac-program.test.mjs
-node scripts/verify-cardiac-examples.mjs --board ../bw-board
-BW_BOARD=../bw-board BW_CIRCUIT_UI=../cw-circuit-ui \
+node scripts/verify-cardiac-examples.mjs --board ../cw-board
+BW_BOARD=../cw-board BW_CIRCUIT_UI=../cw-circuit-ui \
   node --test --test-name-pattern='CARDIAC|the engine loads' test/circuit-params-are-read.test.mjs
 ```
 
@@ -506,7 +506,7 @@ locations, then run the separate full GUI production build:
 
 ```sh
 node scripts/pin-packages.mjs --verify-installed \
-  --source bw-board=../bw-board --source cw-circuit-ui=../cw-circuit-ui \
+  --source cw-board=../cw-board --source cw-circuit-ui=../cw-circuit-ui \
   --installed-root node_modules \
   --installed-root packages/scratch-gui/node_modules
 npm run build:gui
@@ -518,7 +518,7 @@ CircuitDesigner and Board modules in an authored browser shell:
 ```sh
 node scripts/verify-cardiac-lab-browser.mjs \
   --deps ../cw-circuit-ui/node_modules \
-  --board ../bw-board --circuit ../cw-circuit-ui \
+  --board ../cw-board --circuit ../cw-circuit-ui \
   --out test-results/cardiac-browser/react18
 ```
 
@@ -530,7 +530,7 @@ then run from the CrispWright root:
 node scripts/verify-cardiac-lab-browser.mjs \
   --deps packages/scratch-gui/node_modules \
   --compiler-deps ../cw-circuit-ui/node_modules \
-  --board ../bw-board --circuit ../cw-circuit-ui \
+  --board ../cw-board --circuit ../cw-circuit-ui \
   --out test-results/cardiac-browser/react16
 ```
 

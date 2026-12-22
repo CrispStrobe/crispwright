@@ -1,6 +1,6 @@
 // Read-only text observation from rendered mode-3 pixels, using the installed
 // board's fixed public-domain font. Does not read VGA memory or alter latches.
-import {buildFont} from '../../node_modules/bw-board/src/i8086-cga.js';
+import {buildFont} from '../../node_modules/cw-board/src/i8086-cga.js';
 export function fixedTextGlyphs() {
     const font=buildFont(9,16), glyphs=[];
     for(let code=32;code<127;code++)glyphs.push([String.fromCharCode(code),Array.from(font.subarray(code*16,code*16+16))]);

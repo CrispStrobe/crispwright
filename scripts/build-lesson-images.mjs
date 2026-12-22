@@ -212,7 +212,7 @@ async function main () {
         //
         // The echoed `block` id in each symbol yield is DELETED. It belongs to
         // the parse this script happened to do and to no other, nothing in
-        // bw-board or lite reads it (both debug targets index
+        // cw-board or lite reads it (both debug targets index
         // `${task.name}/${y.state}`), and an id that is wrong is worse than an
         // id that is absent: absent fails loudly the day someone needs it.
         const symbols = out.symbols ? JSON.parse(JSON.stringify(out.symbols)) : null;

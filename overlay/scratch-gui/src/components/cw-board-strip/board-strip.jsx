@@ -30,7 +30,7 @@ const BoardStrip = ({boards, active, label, onSelect}) => (
         style={strip}
         role="tablist"
         aria-label={label}
-        data-bw-board-strip=""
+        data-cw-board-strip=""
     >
         {boards.map((board, index) => (
             <button
@@ -38,7 +38,7 @@ const BoardStrip = ({boards, active, label, onSelect}) => (
                 type="button"
                 role="tab"
                 aria-selected={index === active}
-                data-bw-board={board.name}
+                data-cw-board={board.name}
                 style={chip(index === active)}
                 title={String(board.stc.device || '')}
                 onClick={() => onSelect(index)} // eslint-disable-line react/jsx-no-bind

@@ -1,7 +1,7 @@
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
-import {createCp1Adapter} from 'bw-board/cp1-adapter.js';
-import {createCp1SemanticObserver} from 'bw-board/cp1-semantics.js';
+import {createCp1Adapter} from 'cw-board/cp1-adapter.js';
+import {createCp1SemanticObserver} from 'cw-board/cp1-semantics.js';
 import {parseCp1Scenarios, runCp1Scenario} from './cp1-documented-scenarios.mjs';
 import {parseCp1Program} from '../../overlay/scratch-gui/src/lib/cp1-program.js';
 

@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {createCardiacMachine, controlCardiacMachine, runCardiacMachine} from 'bw-board/cardiac-machine.js';
-import {createKim1Machine, controlKim1Machine, stepKim1Machine} from 'bw-board/kim1-machine.js';
+import {createCardiacMachine, controlCardiacMachine, runCardiacMachine} from 'cw-board/cardiac-machine.js';
+import {createKim1Machine, controlKim1Machine, stepKim1Machine} from 'cw-board/kim1-machine.js';
 import {createMicrotronicMachine, controlMicrotronicMachine, stepMicrotronicMachine}
-    from 'bw-board/microtronic-machine.js';
-import {MicrotronicNative} from 'bw-board/microtronic-native.js';
+    from 'cw-board/microtronic-machine.js';
+import {MicrotronicNative} from 'cw-board/microtronic-native.js';
 import {assembleCardiac} from '../overlay/scratch-gui/src/lib/cardiac-program.js';
 import {hardwareCodeExamples} from '../overlay/scratch-gui/src/lib/code-example-hardware.js';
 import {RcxVirtualHub} from '../overlay/scratch-gui/src/lib/bw-sim/hubs/rcx/rcx-virtual-hub.js';

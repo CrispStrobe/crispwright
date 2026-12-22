@@ -1,5 +1,5 @@
 // The Linux lesson's terminal, end to end, on the REAL guest: Linux 6.1 +
-// busybox, booted on bw-board's RV32 machine from the lesson's own pinned,
+// busybox, booted on cw-board's RV32 machine from the lesson's own pinned,
 // sha256-checked media, driven through the very feed the browser uses
 // (lib/bw-debug/linux-console.js: key table → ready gate → FIFO-paced 16550A
 // input; UART output → per-frame terminal stream).
@@ -24,7 +24,7 @@ import {createHash} from 'node:crypto';
 import {readFileSync, existsSync} from 'node:fs';
 import {join} from 'node:path';
 
-import {createDebugTarget, createDebugSession} from 'bw-board';
+import {createDebugTarget, createDebugSession} from 'cw-board';
 import {LINUX_RISCV_MEDIA} from '../overlay/scratch-gui/src/lib/bw-machines/lessons.js';
 import {defaultImageFetcher} from '../overlay/scratch-gui/src/lib/bw-machines/activate.js';
 import {createLinuxConsole} from '../overlay/scratch-gui/src/lib/bw-debug/linux-console.js';

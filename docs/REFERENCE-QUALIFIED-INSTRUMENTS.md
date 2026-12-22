@@ -88,7 +88,7 @@ complete failing report does not qualify its circuits.
 
 ## Source and method admission
 
-The prepared v2 study source contract is `bw-board`
+The prepared v2 study source contract is `cw-board`
 `c7bcbe4bcd583d2215372dd4ee1e65002e249a04` and `cw-circuit-ui`
 `da28bb8ce9b38aa18d2e424f692c6570fc1d6d1d`, the suppliers Lite main pins.
 They replace the earlier prepared `dfa4be8e`/`66e37240` binding through a fresh

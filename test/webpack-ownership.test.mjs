@@ -10,7 +10,7 @@ import {
 } from '../scripts/lib/webpack-ownership.mjs';
 
 const fixture = (dosModules = [
-    {name: './src/lib/bw-board/i8086-machine.js', size: 700, chunks: [8]},
+    {name: './src/lib/cw-board/i8086-machine.js', size: 700, chunks: [8]},
     {name: './src/lib/bw-debug/i8086-dos-bench.js', size: 300, chunks: [8]}
 ]) => ({
     hash: 'abc',
@@ -35,8 +35,8 @@ const fixture = (dosModules = [
 test('a causal resource window maps fetched assets back to nested webpack modules and bytes', () => {
     const stats = fixture();
     stats.modules.push({name: './concatenated', size: 1000, chunks: [8], modules: [
-        {name: './src/lib/bw-board/mna.js', size: 600},
-        {name: './src/lib/bw-board/audio-bus.js', size: 400}
+        {name: './src/lib/cw-board/mna.js', size: 600},
+        {name: './src/lib/cw-board/audio-bus.js', size: 400}
     ]});
     const report = auditWebpackResourceWindow(stats, [
         {name: 'http://localhost/chunks/bw-debug-i8086.js', kind: 'script', at: 12,
@@ -82,9 +82,9 @@ test('webpack ownership reports initial assets, package owners and the isolated 
 
 test('the DOS boundary rejects broad registries, solvers and unrelated CPU families', () => {
     const report = summarizeWebpackOwnership(fixture([
-        {name: './src/lib/bw-board/index.js', size: 1, chunks: [8]},
-        {name: './src/lib/bw-board/analog-solver.js', size: 1, chunks: [8]},
-        {name: './src/lib/bw-board/z80-machine.js', size: 1, chunks: [8]}
+        {name: './src/lib/cw-board/index.js', size: 1, chunks: [8]},
+        {name: './src/lib/cw-board/analog-solver.js', size: 1, chunks: [8]},
+        {name: './src/lib/cw-board/z80-machine.js', size: 1, chunks: [8]}
     ]));
     assert.deepEqual(report.dosChunk.forbiddenModules.map(module => module.reason), [
         'broad-board-or-device-registry', 'solver', 'unrelated-cpu-family'

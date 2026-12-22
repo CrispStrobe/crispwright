@@ -15,7 +15,7 @@ stale/unsupported guard. The machine-readable source is
 ## Installed revisions and freshness
 
 - `docs/breadboard-fixtures.json` records the installed pinned revisions of
-  `bw-board`, `cw-circuit-ui` and `sb3-creator`; the test fails if they drift
+  `cw-board`, `cw-circuit-ui` and `sb3-creator`; the test fails if they drift
   from `vendor-pins.json` without a deliberate mapping refresh.
 - MUSIC-01 and Z80-01 record the SHA-256 of their shipped ROM images. A stale
   or hand-edited ROM fails the fixture test, `build-block-roms.mjs --check`,

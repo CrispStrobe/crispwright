@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import JSZip from 'jszip';
 import {sandboxWorld, SANDBOX_STORAGE_KEY} from '../overlay/scratch-gui/src/lib/spike-arena/arena-sandbox.js';
-import {ControllerPanel} from 'bw-board/controller.js';
+import {ControllerPanel} from 'cw-board/controller.js';
 import {readFileSync} from 'node:fs';
 import {SIM_LAB_STORAGE_KEY} from '../overlay/scratch-gui/src/lib/bw-sim/model/sim-lab-persist.js';
 

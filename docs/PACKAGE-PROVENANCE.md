@@ -11,7 +11,7 @@ For actual installed payload verification, run:
 
 ```sh
 node scripts/pin-packages.mjs --verify-installed \
-  --source bw-board=/trusted/local/bw-board \
+  --source cw-board=/trusted/local/cw-board \
   --source cw-circuit-ui=/trusted/local/cw-circuit-ui \
   --installed-root node_modules \
   --installed-root packages/scratch-gui/node_modules
@@ -35,7 +35,7 @@ working directory; every package in every supplied root must pass. Omitting
 the option verifies only this repository's root install, never implicitly the
 GUI install. Missing roots fail, not skip. Metadata checks remain root-scoped;
 the `pinned-packages` test checks the integrated GUI manifest and lockfile separately.
-After byte verification, each UI must resolve `bw-board/package.json` to its
+After byte verification, each UI must resolve `cw-board/package.json` to its
 own verified sibling engine's physical path. A nested UI engine copy is refused,
 even with identical version or bytes; an absent sibling cannot fall back to an
 ancestor. This is a narrow single-engine architecture check, not a claim that

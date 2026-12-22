@@ -4,10 +4,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {setEngine} from 'cw-circuit-ui/engine.js';
 import {Circuit} from 'cw-circuit-ui/model/circuit.js';
-import {BoardImpl} from 'bw-board/board.js';
-import {inferNetlist,checkWiring} from 'bw-board/infer-netlist.js';
-import {registerAllDevices} from 'bw-board/register-all.js';
-import {getDevice} from 'bw-board/devices.js';
+import {BoardImpl} from 'cw-board/board.js';
+import {inferNetlist,checkWiring} from 'cw-board/infer-netlist.js';
+import {registerAllDevices} from 'cw-board/register-all.js';
+import {getDevice} from 'cw-board/devices.js';
 registerAllDevices();setEngine({BoardImpl,inferNetlist,checkWiring,getDevice});
 const examples=path.resolve(import.meta.dirname,'../overlay/scratch-gui/examples');
 const load=id=>Circuit.fromJSON(JSON.parse(fs.readFileSync(path.join(examples,id,'circuit.json'))));
@@ -61,7 +61,7 @@ test('AA people/dog split currents at the shared arm and parallel legs',()=>{
  assert.ok(Math.abs(current(c,'R1')-current(c,'R2'))<1e-9);
  assert.ok(Math.abs(current(c,'R13')-current(c,'R11')-current(c,'R12'))<1e-9);
  assert.ok(Math.abs(current(c,'R14')-current(c,'R15'))<1e-9);
- // bw-board round 3 (a685b22) solves LEDs on the exponential junction: the
+ // cw-board round 3 (a685b22) solves LEDs on the exponential junction: the
  // class default n = 1.8 and series rs = 10 Ω (parts-library classDefaults),
  // with Is chosen so the total drop is the LED's vf at its rated 20 mA. The
  // old knee model (1.8 V threshold + 10 Ω) is replaced by an independent

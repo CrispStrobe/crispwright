@@ -1,7 +1,7 @@
 # Wave 6 technical review — "Signals and systems"
 
 Reviewed 2026-08-23 against `d7325a272`, and every number re-derived unchanged
-against `1d10902cb` after the `bw-board` vendor that landed mid-review
+against `1d10902cb` after the `cw-board` vendor that landed mid-review
 (scheduled device events, gate tpd, controller floor fix — 640 changed lines
 across `board.js`, `mna.js` and `ac.js`). Ten lessons, twenty checkpoints.
 
@@ -17,7 +17,7 @@ them in an instrument or an engine, none in a lesson.**
 > `signals-aliasing-fft` → v4. **Two are still open**: `pc52` cannot be both an
 > RL bench and a resonant one, and `arduino-03-smoothing`'s simulated sensor is
 > still bit-exact so the noise lesson still has no noise. Every other number in
-> this document was re-derived against the vendored engines at bw-board
+> this document was re-derived against the vendored engines at cw-board
 > `4ae89b5` / cw-circuit-ui `60fd117` and is unchanged.
 
 > **Updated 2026-08-25.** `signals-resonance`'s observable was closed on
@@ -41,7 +41,7 @@ them in an instrument or an engine, none in a lesson.**
 
 Wave 6 goes back to circuits, so it goes back to Wave 1's instrument: every
 number below came out of the engine the browser runs — `cw-circuit-ui`'s
-`Circuit.fromJSON` over a fully-registered `bw-board` — through
+`Circuit.fromJSON` over a fully-registered `cw-board` — through
 `scripts/lesson-bench.mjs`. What is new is that half of this wave's checkpoints
 name the **frequency-domain** instruments, so this review also drives the app's
 own sweep (`model/sweep-runner.js`'s `runBode`, the call `SweepPanel` makes) and
@@ -82,15 +82,15 @@ and it is a smaller and more fixable story than "nine broken lessons".
 
 | lesson | example | v | verdict |
 | --- | --- | --- | --- |
-| signals-rc-response | 43-rc-timing | 2→3→4→5→**6** | defect, **ENGINE FIXED 2026-08-29** — the t = 0 reading was the supply voltage; bw-board `f87adcc` makes the first solve honour stored capacitor state, and it reads 0.0000 V |
+| signals-rc-response | 43-rc-timing | 2→3→4→5→**6** | defect, **ENGINE FIXED 2026-08-29** — the t = 0 reading was the supply voltage; cw-board `f87adcc` makes the first solve honour stored capacitor state, and it reads 0.0000 V |
 | signals-rl-response | **pc89-rl-step** (was pc52-inductor-filter) | 1→2→**3** | **defect, BENCH REPLACED 2026-08-25** — the old bench was an RLC; L/R held only in its first 300 µs, and the hint's "total series resistance" was the wrong R |
 | signals-complex-impedance | 50-rc-scope | 1→**2** | **defect, fixed** — the scope route it names cannot reach the below-cutoff point |
 | signals-cutoff-phase | 50-rc-scope | 1→2→**3** | achievable; **revised for disclosure**, then **READOUT FIXED 2026-08-25** — both criteria bracket the same cutoff, and the plot now has the frequency axis and the per-point table to read one off |
 | signals-bode-sweep | pc50-two-stage-rc | 1→2→3→**4** | defect, **BENCH FIXED 2026-08-25** — the corners were at 0.159 Hz, where one sweep point cost over ten minutes of simulated time; they are now at 159.155 Hz. **v4 (2026-08-24):** the hint still contrasted the new cost against "the ten minutes it cost while the stages were 100 µF" — a changelog note quoting a capacitance this bench no longer has. Dropped in both languages; check C now derives corner frequencies, which is what surfaced it |
 | signals-resonance | pc52-inductor-filter | 1→**2** | **defect ×2, fixed** — as shipped the network is overdamped and has no peak; and its observable cannot fire |
-| signals-loading | pc54-opamp-follower | 1→2→**3** | defect ×2, **BOTH ENGINE-FIXED 2026-08-29** — the divider half was always excellent; the follower limit landed in bw-board `18555e7` (40 mA) and probe loading in cw-circuit-ui `3f1d194` (10 MΩ), so all three regimes are measurable |
+| signals-loading | pc54-opamp-follower | 1→2→**3** | defect ×2, **BOTH ENGINE-FIXED 2026-08-29** — the divider half was always excellent; the follower limit landed in cw-board `18555e7` (40 mA) and probe loading in cw-circuit-ui `3f1d194` (10 MΩ), so all three regimes are measurable |
 | signals-noise | arduino-03-smoothing | 1→**2** | **defect, fixed** — the simulated sensor is bit-exact, so the standard deviation is exactly zero |
-| signals-aliasing-fft | 49-function-generator-sine | 1→2→3→**4** | defect, **ENGINE FIXED 2026-08-29** — there was no FFT and the scope stored only an envelope; cw-circuit-ui `7696656` added the spectrum view and bw-board `9441e4f` added `capture: 'sample'`, so the transform runs over a real sample series |
+| signals-aliasing-fft | 49-function-generator-sine | 1→2→3→**4** | defect, **ENGINE FIXED 2026-08-29** — there was no FFT and the scope stored only an envelope; cw-circuit-ui `7696656` added the spectrum view and cw-board `9441e4f` added `capture: 'sample'`, so the transform runs over a real sample series |
 | signals-model-measurement | pc50-two-stage-rc | 1→2→3→**4** | **defect, fixed** — "report residuals with propagated uncertainty" from an instrument that reports no numbers; the range half is **BENCH FIXED 2026-08-25** and the readout half (D3) **the same day** — the sweep exports every point at full precision |
 
 `signals-cutoff-phase` is counted as achievable: both of its search criteria
@@ -155,10 +155,10 @@ second-order peak.
 
 ### 1. signals-rc-response/measure — the reading at t = 0 was the supply — FIXED 2026-08-29
 
-> **FIXED.** bw-board `f87adcc` ("D23: the first solve honours stored capacitor
+> **FIXED.** cw-board `f87adcc` ("D23: the first solve honours stored capacitor
 > state") makes the first solve of a fresh board use the capacitor's stored
 > voltage instead of treating it as an open circuit. Re-measured 2026-08-29
-> against the vendored engine at bw-board `4ae89b5`:
+> against the vendored engine at cw-board `4ae89b5`:
 >
 > ```
 > a freshly loaded board, never advanced   V(c1.a) = 0.0000 V
@@ -405,7 +405,7 @@ button. `docs/WAVE-OPEN-DEFECTS.md` D6.
 ### 6. signals-loading — two of its three regimes had no model behind them — BOTH FIXED 2026-08-29
 
 > **FIXED, both halves, in the same wave.** Re-measured 2026-08-29 against the
-> vendored engine at bw-board `4ae89b5` / cw-circuit-ui `60fd117`:
+> vendored engine at cw-board `4ae89b5` / cw-circuit-ui `60fd117`:
 >
 > ```
 > follower output, pot at 50%          probe loading, 1 MΩ / 1 MΩ divider
@@ -419,14 +419,14 @@ button. `docs/WAVE-OPEN-DEFECTS.md` D6.
 > load    1 Ω 0.040000 V  40.0000 mA
 > ```
 >
-> - **The output limit** is bw-board `18555e7` (GATED: `spec-updates/opamp-output-limit.md`
+> - **The output limit** is cw-board `18555e7` (GATED: `spec-updates/opamp-output-limit.md`
 >   plus hand-computed oracles in the same commit). `iShort` defaults to 40 mA,
 >   so the follower holds 2.5 V down to 62.5 Ω and is a 40 mA current source
 >   below it. The numbers above reproduce fab-board's independent probe exactly.
 > - **Probe input impedance** is cw-circuit-ui `3f1d194`, and it was TWO defects
 >   rather than one. The meter did not load — and, unrecorded until that lane
 >   measured it, leaving the meter's probe terminals in the nets while filtering
->   the meter out of `parts` made bw-board's validator reject the WHOLE netlist,
+>   the meter out of `parts` made cw-board's validator reject the WHOLE netlist,
 >   so the board went empty and the meter read a fabricated 0 V off nothing.
 >   `model/meter-load.js` folds a voltage-mode meter in as a resistor carrying
 >   its own part id; resistance and current modes deliberately do not load, and
@@ -480,7 +480,7 @@ readings are identical to the count, and measure the delay instead.
 ### 8. signals-aliasing-fft — there was no FFT — FIXED 2026-08-29
 
 > **FIXED, both obstacles.** cw-circuit-ui `7696656` added `model/fft.js` and a
-> spectrum view to `ScopePanel`; bw-board `9441e4f`+`2169d9b` added
+> spectrum view to `ScopePanel`; cw-board `9441e4f`+`2169d9b` added
 > `addScopeChannel({capture: 'sample'})`, a true uniformly-spaced sample series
 > whose instants are solve points. Re-measured 2026-08-29 on this bench's own
 > 1 kHz, 2.5 V-amplitude sine, at the spectrum tap's default 10 kHz over 8192

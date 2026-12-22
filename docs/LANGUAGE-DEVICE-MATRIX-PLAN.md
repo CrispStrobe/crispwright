@@ -395,7 +395,7 @@ new dependency to `THIRD-PARTY-NOTICES.md` in the same change, and extend a
 verify script rather than writing a prose claim. Every DoD line is mechanically
 checkable unless marked *(manual)*.
 
-Work that lands in another repository (stc-compiler, bw-board, sb3-creator) is
+Work that lands in another repository (stc-compiler, cw-board, sb3-creator) is
 a task here too: the lite-side half is "bump the pin and prove the cell", and
 the row says which repo the other half lives in.
 
@@ -494,22 +494,22 @@ DoD: `test/bw-matrix-conformance.test.mjs` 11/11 green; overlay + tracked
 the changes are picker/marker, not cell values, so the rendered matrix is
 unchanged).
 
-**T6. Census snapshot join (`needs` → bw-board census rows). DONE 2026-09-05** (lego-ac).
-`scripts/gen-bw-board-census.mjs --dir <bw-board>` runs the PINNED tree's `oracle-census.mjs
+**T6. Census snapshot join (`needs` → cw-board census rows). DONE 2026-09-05** (lego-ac).
+`scripts/gen-cw-board-census.mjs --dir <cw-board>` runs the PINNED tree's `oracle-census.mjs
 --snapshot` (refusing by name when the checkout is not at `vendor-pins.json`'s sha, or when
 the tree predates `a9fea52` and has no `--snapshot`) and writes
-`docs/generated/bw-board-census.json` (schema 1, 19 rows at `88bbdcf78`); `--check` compares
+`docs/generated/cw-board-census.json` (schema 1, 19 rows at `88bbdcf78`); `--check` compares
 the STABLE fields (`id, kind, ciAvailable, ci, gates, what`) — `present`/`via` are the box the
 census was read on and do not make the snapshot stale. Every `needs` name in `capabilities.js`
 is now a census ROW ID (`ucsim-stc`→`emu8051`, `singlesteptests-*`→`*-vectors`,
-`labwired`→`labwired-wasm`), gated by `test/bw-board-census.test.mjs` (a name with no row is
+`labwired`→`labwired-wasm`), gated by `test/cw-board-census.test.mjs` (a name with no row is
 red by name; a `service` row must not claim presence). The generated matrix renders each
 need beside its tier as **standing** (CI runs it), **recorded** (measured once where present)
 or **absent**, plus a table of the census rows the tiers rest on. First finding of the join:
-the STM32F030 sim tier 2a rests on `labwired-wasm`, which bw-board's census marks absent and
+the STM32F030 sim tier 2a rests on `labwired-wasm`, which cw-board's census marks absent and
 CI-less — lite's own build fetches the engine and gates on it ("the labwired heavy tier
-actually executes"), so the standing check for that cell is lite's, not bw-board's; the doc
-now says so instead of showing an unqualified 2a. Refresh on every bw-board pin bump
+actually executes"), so the standing check for that cell is lite's, not cw-board's; the doc
+now says so instead of showing an unqualified 2a. Refresh on every cw-board pin bump
 (`npm run gen:census -- --dir <checkout at the pin>`), and set `BW_BOARD_DIR` to have the
 test verify freshness locally. Contract notes kept: `kind: service` rows are reachability,
 never probed; the `via` "(under /tmp: …)" suffix is shown verbatim.
@@ -540,24 +540,24 @@ the actual sets. DoD:
 **T8. The GUI shows the verification story, not only the doc. DONE 2026-09-06** (lego-ac).
 D3 says GUI and docs derive from one table; until today the generated doc rendered tier and each
 oracle's census status (T6) while the panel's sentence (`explain()`) stopped at native/lowered and
-reach. Now `scripts/gen-bw-board-census.mjs` also emits `lib/bw-matrix/census-snapshot.js` (the join
+reach. Now `scripts/gen-cw-board-census.mjs` also emits `lib/bw-matrix/census-snapshot.js` (the join
 fields only — id, kind, present, ciAvailable — never `via`, which is a path on the reading box; gated
 identical to the JSON and to its tracked mirror), and `explain()` appends `· tier 2a (emu8051: standing
-in bw-board CI)` to a shipped native fact, `· declared, not checked` when evidence is declared, and a
+in cw-board CI)` to a shipped native fact, `· declared, not checked` when evidence is declared, and a
 `simulator: <engine> · tier …` clause for the device's shipped engines, in both locales. Gate:
-`test/bw-board-census.test.mjs` (module parity, the sentences) and `verify-matrix-ui.mjs` reads the
-clause off the C × STC12 cell's title. The five status words: standing (bw-board's CI runs it),
+`test/cw-board-census.test.mjs` (module parity, the sentences) and `verify-matrix-ui.mjs` reads the
+clause off the C × STC12 cell's title. The five status words: standing (cw-board's CI runs it),
 recorded once, oracle absent, service reachability only, no census row (refused in CI by T6).
 
-**T9. The pin-move chain enumerates itself. BUILT 2026-09-07** (lego-b9, `test/pin-move-chain.test.mjs`; measured on main 119d509b3 before landing: 17 non-current vendored-repo shas in 6 files, every one in a history role — LANES.md 10, docs prose 6, the ROM provenance's `lastTouchedBy` field 1 — and ZERO in a file that must carry the pin; all four regenerated documents at d5850e6. Previous-pin half from `git log -p vendor-pins.json` (372 values), refused by name on a shallow checkout; repo-history half from `BW_*_DIR` checkouts or `BW_VENDOR_HISTORY_DIR` bare clones, which build.yml now makes in ~1 s each. Fired live: the previous bw-board pin planted in the capability report → red naming file, line, sha, "the bw-board pin until lite 65abaf2ee (2026-09-07)". Limit stated in the header: a sha assembled from parts is out of a by-name scan's reach.) Original finding: (lego-be's finding while moving bw-board to
+**T9. The pin-move chain enumerates itself. BUILT 2026-09-07** (lego-b9, `test/pin-move-chain.test.mjs`; measured on main 119d509b3 before landing: 17 non-current vendored-repo shas in 6 files, every one in a history role — LANES.md 10, docs prose 6, the ROM provenance's `lastTouchedBy` field 1 — and ZERO in a file that must carry the pin; all four regenerated documents at d5850e6. Previous-pin half from `git log -p vendor-pins.json` (372 values), refused by name on a shallow checkout; repo-history half from `BW_*_DIR` checkouts or `BW_VENDOR_HISTORY_DIR` bare clones, which build.yml now makes in ~1 s each. Fired live: the previous cw-board pin planted in the capability report → red naming file, line, sha, "the cw-board pin until lite 65abaf2ee (2026-09-07)". Limit stated in the header: a sha assembled from parts is out of a by-name scan's reach.) Original finding: (lego-be's finding while moving cw-board to
 cbe310d): a pin bump must regenerate FOUR documents (census snapshot, matrix doc, ROM provenance, the 8086
 capability report) and the fourth was found by CI, not by the checklist. Gate: no tracked file may contain a
-full 40-hex sha of a bw-board or sb3-creator commit other than the current pins, except files that are HISTORY by
+full 40-hex sha of a cw-board or sb3-creator commit other than the current pins, except files that are HISTORY by
 role (LANES, HISTORY, plan and docs prose, test comments); red names the file and the stale sha. Derive the
 document set from the gate, do not keep a list of it. Owner-level: it touches every vendor lane.
 
 **T9b. A file sync never moves the pin. BUILT 2026-09-07** (lego-b9; the catch is lego-be's: a scoped
-`sync-bw-board.mjs --only <file> --dir <tip>` rewrote vendor-pins.json to the tip inside a one-file sync
+`sync-cw-board.mjs --only <file> --dir <tip>` rewrote vendor-pins.json to the tip inside a one-file sync
 commit). `scripts/lib-pin.mjs` refuses a pin move without `--pin`, naming old and new sha, before any sync
 writes — every sync that records a pin pre-checks (derived, not listed: five scripts, one more than anyone
 had typed), `recordPin` is the backstop, `vendor-forward` passes `--pin`, `--check` is unaffected. Gate:
@@ -569,7 +569,7 @@ never measured until now). MEASURED on main 45fe94bb7 before the gate: the shipp
 file, 16 ROMs with their manifests, 3 .wasm toolchains + 6 static-placing syncs) against the notices: FIVE
 shipped third-party things unnamed — jszip (MIT or GPL-3.0, taken under MIT), skulpt (MIT), lit + @lit/react
 (BSD-3-Clause, Google), emu8051 (MIT, Jari Komppa), MicroPython for RP2040 (MIT, fetched into static/ at
-build time) — 0 wrong licence strings, 0 stale paths; own code unlisted (BIOS + demo ROMs from bw-board,
+build time) — 0 wrong licence strings, 0 stale paths; own code unlisted (BIOS + demo ROMs from cw-board,
 flasher.js from stc-compiler, three older demo ROMs) now listed as own. Two questions to the owner, not
 gated: the SPDX Apache-2.0 tags on the owner's own virtual-hub files; the SIL-OFL faces from upstream's
 scratch-render-fonts. Gate: `scripts/lib/notices-census.mjs` + `test/notices-drift.test.mjs` derive the
@@ -577,7 +577,7 @@ set (every static-placing sync now declares `export const NOTICE`), red by name,
 
 **T11. A scanner's skipped set is reported, never silent. BUILT 2026-09-07** (lego-b9; lego-be's proof,
 ea's byte). T9's pin-move-chain skipped any file holding a NUL, so for as long as fetch-pinning.test.mjs held
-ea's literal NUL the staleness gate said CLEAN while a former bw-board pin (a301937d9, replaced 2026-08-24)
+ea's literal NUL the staleness gate said CLEAN while a former cw-board pin (a301937d9, replaced 2026-08-24)
 sat on one of its code lines — lego-be proved it both ways by putting the byte back. MEASURED on main: 56
 files under test/ and scripts/ walk a tree; the content-based file skips (NUL, missing file, parse failure,
 unreadable) and their skipped sets today — pin-move-chain: 4 files, hiding exactly that one pin; fetch-pinning's
@@ -628,7 +628,7 @@ census reporter records each file's skips with reason; check-test-run holds ever
 execute elsewhere": file + verbatim reason → dated box run or a workflow that names the file) and cross-checks the TAP's
 `# SKIP` count; `gen-ci-skips.mjs --fetch` writes docs/generated/ci-skip-census.json; test/ci-skip-census.test.mjs holds
 readings to pointers and proves the mutations. **T13c (2026-09-07):** the last class-a skip with a fix — the build job
-clones bw-board's default-branch tip beside the pin (BW_BOARD_HEAD_DIR, a graph fetch of a moving ref, waived in the fetch
+clones cw-board's default-branch tip beside the pin (BW_BOARD_HEAD_DIR, a graph fetch of a moving ref, waived in the fetch
 census, tolerated absent by name), so lego-be's absent-by-design proof executes in CI; its pointer is the step.
 
 **T12. Every browser gate's budget is derived from measurement, never typed. BUILT 2026-09-07** (lego-b9;
@@ -685,8 +685,8 @@ DoD:
 **N2. 8086 C — connect SmallerC to the assembler that already reads NASM.** Lite only. **DONE 2026-09-05** on `lane/language-device-matrix` (delegate, audited by lego-ac): 5 of 5 corpus programs assemble, `requestCBuild`/`cRouteFor` in `bw-asm/assemble-route.js`, ▶ Run C on 8086 in the C tab, an exit-code leak in the WASM glue fixed; `test/smallerc-to-i8086-asm.test.mjs` prints the tally on every run. Not done: a browser gate (box forbids playwright today), `float` support. **Port-I/O edge (added by the pin·i8086 lane):** SmallerC has no inline asm and no port intrinsic, so the C route supplies two primitives, `bw_outb(port, value)` and `bw_inb(port)`, injected into the image by `compileC8086` ONLY when the compiled body calls them (externs stripped). Their contract is SmallerC's cdecl: 16-bit args pushed right to left (first arg at `[bp+4]`), the caller cleans, a byte result in AX; their bodies are the same `OUT DX, AL` / `IN AL, DX` idiom `pseudocode-8086.js` emits inline. This is what lets emitted C reach the I/O-mapped 8255 (the 6502/Z80 peripherals are memory-mapped and need no such primitive).
 `notes/standing-debt.md` §4.6 (formerly ROADMAP.md) says the local assembler "is MASM-dialect and rejects that
 output on line 1 (measured 2026-09-04)". **That is stale**: the vendored
-`bw-board/i8086-asm.js` carries a source-to-source NASM front end (header line
-6, section "The NASM front end", bw-board `df06ddd`, graded byte-identical to
+`cw-board/i8086-asm.js` carries a source-to-source NASM front end (header line
+6, section "The NASM front end", cw-board `df06ddd`, graded byte-identical to
 NASM 2.16 on 21 of 31 corpus sources — the rest are `%include` fragments or
 constructs NASM itself rejects). What nobody has done is point
 `smallerc-wasm`'s output at it. Measure that first; then wire the C tab for
@@ -817,13 +817,13 @@ VTOR; the real assert was `irq_set_exclusive_handler` on spinlock 9, and spinloc
 (4 tests, named skip without the cached firmware).
 **The real gap:** the flash filesystem. Five bootrom table entries (`IF`/`EX`/`FC`/`RE`/`RP`)
 miss and the SDK calls the null result, so `deployMainPy` gets `ENODEV`. Fix written and
-measured as `docs/bw-board-rp2040-bootrom-flash-funcs.patch` — it belongs in **bw-board**
+measured as `docs/cw-board-rp2040-bootrom-flash-funcs.patch` — it belongs in **cw-board**
 `src/rp2040-bootrom.js` (vendored here), not in lite.
 Remaining, in order:
-- [x] N3a (upstream half): landed in bw-board — flash ROM functions `be02550`, reviewed by a
+- [x] N3a (upstream half): landed in cw-board — flash ROM functions `be02550`, reviewed by a
       second session that re-ran the oracle in both directions; `bootFromFlash(image)` on the
       adapter `ff744c5`.
-- [x] N3a (lite half): **UNBLOCKED 2026-09-05** — bw-board pin 547bb4e → `88bbdcf78` landed
+- [x] N3a (lite half): **UNBLOCKED 2026-09-05** — cw-board pin 547bb4e → `88bbdcf78` landed
       (lego-be, `lane/bwboard-pin-0a779af`, audited by lego-ac): `rp2040-bootrom.js` with the five flash
       ROM functions and `rp2040js-adapter.js` with `bootFromFlash(image)` are now vendored, plus the
       i8086/i8259/ne2000/cga-card files and `target-kinds.js` (upstream RESTORED the leaf at `0a779af`,
@@ -834,7 +834,7 @@ Remaining, in order:
       caught only by lite's `test/i8086-performance-regressions.test.mjs`; fixed upstream (`88bbdcf`),
       lite's assertion stays as the consumer's proof. N3b (`deployMainPy` via `bootFromFlash`) and
       N3c (the Pico deploy button) are now plain lite work; T7 lands before N3c.
-- [x] N3b: `bootFromFlash(image)` on the rp2040js adapter, bw-board `ff744c5` (a second session;
+- [x] N3b: `bootFromFlash(image)` on the rp2040js adapter, cw-board `ff744c5` (a second session;
       2/2 tests, stage-2 stub proves execution from flash base). Reaches lite with the pin bump.
 - [x] N3c: **DONE 2026-09-06** (delegate `8086 coverage testing materials`, audited by lego-ac, six CI
       rounds read per step). The Python tab's ▶ Run for the Pico boots MicroPython v1.22.2 in rp2040js
@@ -842,11 +842,11 @@ Remaining, in order:
       committed, census row `content-hash`) and runs the program over the SAME `createPicoRepl` and the
       same raw-REPL handshake (`startProgramOnRepl`, shared by the node oracle and the browser seam).
       The persistence seam (run-live in the sim because `machine.reset()` froze rp2040js, N3c-1) lasted
-      one day: the owner closed N3c-1 on 2026-09-06 (bw-board `435599c` adds `onResetRequest` at the
+      one day: the owner closed N3c-1 on 2026-09-06 (cw-board `435599c` adds `onResetRequest` at the
       watchdog boundary; lite pins there and replaces the whole SoC per reset epoch, `pico-sim-epoch.js`),
       so the sim Run uses `deployMainPy` again like silicon, the reset refusal is gone, and a program
       may call `machine.reset()`; a missing firmware asset is still refused by name. `resolveNetlist` moved to
-      `lib/bw-board/resolve-netlist.js` (one truth, two callers). Gates: `test/pico-micropython-gpio`
+      `lib/cw-board/resolve-netlist.js` (one truth, two callers). Gates: `test/pico-micropython-gpio`
       (node oracle: GP25 toggles), `verify-pico-micropython.mjs` execute + absent in the browser job, each
       with its own timeout and a transition trail in its failure output. What the trail found, in order:
       the gate never switched to the Python tab; the program was typed into the FRIENDLY REPL before raw
@@ -872,14 +872,14 @@ behind the clean-room bootrom (CDC at instruction 946,123, REPL prompt at 1,175,
 runs JavaScript live through the same run-live seam (one extra: its ANSI line editor emits `ESC[6n` and
 blocks until answered). The first GPIO call HANGS: `pinMode(25, OUTPUT)` busy-loops in the bootrom's
 `rom_table_lookup` from LR 0x1000463f with a null lookup result used as a base pointer — the same shape
-as MicroPython's flash-funcs gap (N3a). **(CORRECTED 2026-09-17: this hang is ALREADY FIXED at lite's pin, not merely upstream. The one-byte fix is bw-board `64354e8` — an ANCESTOR of our pin `76877a2`, with `rom[0x13] = 0x01` present in the pinned tree at line 2202 — so N5's hang does NOT stand for lite's current pin. An earlier version of this pointer cited `64850bc` and called the fix 17 commits ahead; `64850bc` is the docs-lane close, not the fix. See the corrected N11a note below.)** Licence ledger: Kaluma/JerryScript/CMSIS Apache-2.0, pico-sdk
+as MicroPython's flash-funcs gap (N3a). **(CORRECTED 2026-09-17: this hang is ALREADY FIXED at lite's pin, not merely upstream. The one-byte fix is cw-board `64354e8` — an ANCESTOR of our pin `76877a2`, with `rom[0x13] = 0x01` present in the pinned tree at line 2202 — so N5's hang does NOT stand for lite's current pin. An earlier version of this pointer cited `64850bc` and called the fix 17 commits ahead; `64850bc` is the docs-lane close, not the fix. See the corrected N11a note below.)** Licence ledger: Kaluma/JerryScript/CMSIS Apache-2.0, pico-sdk
 and littlefs BSD-3, TinyUSB MIT; a shipped UF2 would need the Apache NOTICE and attributions.
 Recommendation: buildable through the existing seam, BLOCKED on one bootrom entry; the JS·Pico cell
 does not flip until a blink is observed. **N5-1 (2026-09-06):** the ROM code is `'SF'` (0x4653), the bootrom's single-precision SOFT-FLOAT
 table (RP2040 datasheet §2.8.3.1.2, a data-table lookup), which the clean-room bootrom leaves EMPTY by
 construction because MicroPython never uses it; Kaluma routes JS Numbers through pico_float, caches a
 null-derived operator pointer and calls it via `blx r3` at 0x10020760. Independent proof without a
-disassembler: `2.5+1.0` evaluates to 0 in the REPL while integer arithmetic is right. So the bw-board
+disassembler: `2.5+1.0` evaluates to 0 in the REPL while integer arithmetic is right. So the cw-board
 task is not a stub: a real soft-float jump table (clean-room, at least the operators Kaluma's number
 path uses), DoD `probe-pico-kaluma.mjs --eval` shows 3.5 and `--blink` drives GP25. The micro:bit half (PXT static TypeScript) is DEFERRED: the real compiler
 is reachable only as makecode.microbit.org (network) or by vendoring PXT + CODAL + toolchain.
@@ -890,7 +890,7 @@ path if Kaluma boots in rp2040js.
 DoD (investigation): a doc with the boot measurement and licence ledger;
 (build): a blink in JS deploys and runs on a real Pico *(manual, recorded)*.
 
-**N6. BASIC native on the 8086 bench.** Investigation. **DONE 2026-09-05, result `native: null`** (a second session, bw-board branch `lane/gw-basic-investigation` `eb19f21`, `docs/GW-BASIC-ON-THE-BENCH.md`): 0 of 35 GW-BASIC (MIT, 2020) sources assemble through `i8086-asm.js` — refusals are MASM's assembly-language layer (COMMENT 19, EXTRN 8, IF1 4, PUBLIC 2, 18 unexpanded macros) plus the unreleased OEM layer the README warns about; the assembler is a single-module subset by design. Unlike the 6502's MS BASIC ROM and the Z80's BBC BASIC image there is no redistributable binary to boot, so the cell is null with that cite, not open.
+**N6. BASIC native on the 8086 bench.** Investigation. **DONE 2026-09-05, result `native: null`** (a second session, cw-board branch `lane/gw-basic-investigation` `eb19f21`, `docs/GW-BASIC-ON-THE-BENCH.md`): 0 of 35 GW-BASIC (MIT, 2020) sources assemble through `i8086-asm.js` — refusals are MASM's assembly-language layer (COMMENT 19, EXTRN 8, IF1 4, PUBLIC 2, 18 unexpanded macros) plus the unreleased OEM layer the README warns about; the assembler is a single-module subset by design. Unlike the 6502's MS BASIC ROM and the Z80's BBC BASIC image there is no redistributable binary to boot, so the cell is null with that cite, not open.
 GW-BASIC's 2020 MIT source is 8088 assembly for MASM; the bench has a MASM
 assembler. Measure whether it assembles and boots on the DOS bench; if not,
 list what is missing. Alternative candidates must be permissively licensed.
@@ -1030,7 +1030,7 @@ clang→WASM ~15–40 MB) stays OPEN** — N11a is the CI-differential oracle, n
 `rom_table_lookup` from `0x1000463f`. That wall is **gone, and gone at our own pin**, not merely
 upstream.
 
-**The fix, and where it sits.** bw-board `64354e8` ("the bootrom version byte is at 0x13, and it was
+**The fix, and where it sits.** cw-board `64354e8` ("the bootrom version byte is at 0x13, and it was
 zero") sets `rom[0x13] = 0x01`; it is an **ancestor of lite's pin `76877a2`** (GitHub `compare`:
 `behind_by 0`), and the byte is present in the pinned tree at line 2202. Measured at a detached
 worktree at exactly `76877a2`, Kaluma 1.2.1: `pinMode(25, OUTPUT); digitalWrite(25, HIGH)` returns
@@ -1059,7 +1059,7 @@ genuinely open, not blocked (subject to the flash-entry limit below, which is a 
 **One limit, kept visible — and now narrowed on one half, not closed.** `--blink` sends a REPL line
 and watches `gpio[25]`; it does NOT load a program, so it drives the hardware through the same
 run-live seam already measured, not through a distinct loaded-image entry. **Narrowed 2026-09-17**
-(bw-board `b8faec5`, verified 19 commits ahead of our pin `76877a2` — still upstream, not in lite's
+(cw-board `b8faec5`, verified 19 commits ahead of our pin `76877a2` — still upstream, not in lite's
 tree, and a DIFFERENT commit from the version-byte fix `64354e8`, which IS pinned): `test/rp2040-bootrom-guest-abi.test.mjs` loads a 24-halfword Thumb
 program into SRAM that performs the documented ROM sequence itself — reads the u16 at `0x16`, reads
 `rom_table_lookup` at `0x18`, `blx`-es it with the `'SF'` code, loads an entry and `blx`-es that —
@@ -1084,7 +1084,7 @@ and green flag with exact output, verify the reader refuses unsupported
 constructs, and promote the corresponding matrix path only after it passes.
 
 **N13. ESP8266 C on the hosted service. DONE 2026-10-15.** The esp8266
-column joined with sb3-creator's DEVICE ESP8266 back end and bw-board's
+column joined with sb3-creator's DEVICE ESP8266 back end and cw-board's
 `esp8266` debug kind (2026-10-14), with its C cell open until the service
 deployed the target. `gen-hosted-targets.mjs` now reads stc-compiler's
 optional `ESP8266_TARGETS` (test/hosted-targets-esp8266.test.mjs, on
@@ -1341,13 +1341,13 @@ first written into lite's vendored `sb3-creator.js`, then moved to their home: s
 (with `i8086-cgen.test.mjs`); the same move for N3c's raw-REPL 64-byte chunking, `ea30b80c`; lite pinned
 there, both vendored files byte-identical to upstream, 0 lite-only lines.
 
-**P1. DONE 2026-09-06** (delegate `8086 coverage testing materials`, audited by lego-ac): `lib/bw-parts/profiles.js`
+**P1. DONE 2026-09-06** (delegate `8086 coverage testing materials`, audited by lego-ac): `lib/cw-parts/profiles.js`
 (the table), `scripts/gen-part-profiles.mjs` (derives verb × family from the emitter's own `this._core`
-branches, attribution rule in the header, refusal branches excluded), `test/bw-parts-conformance.test.mjs`
+branches, attribution rule in the header, refusal branches excluded), `test/cw-parts-conformance.test.mjs`
 (every device model has a profile or a named refusal; verbs both ways; stored matrix == emitter branches;
 doc current — each mutation-proved). The chipRefusals() join is declared PARTIAL (clean literals only for
 i8237 and ym3812). Originally: one part-profile registry (bus, pin roles, verbs, host families) with a
-gate: every part that has a `bw-board` device model has a profile or an
+gate: every part that has a `cw-board` device model has a profile or an
 explicit `programmable: false` reason. **P2.** Split C drivers into a
 part-specific protocol layer over a family-specific bus layer; the emitter
 half-does this already (`shift_out` has four family variants). **MEASURED AND PROVED 2026-09-07**
@@ -1472,13 +1472,13 @@ chip select is PROVABLY bound, not merely assumed from a green run:
 a mutation that drops the `rom86.ceb` wire reddens by name ("rom86.ceb is undriven
 — a floating chip select is not a decode"). This matters because the two memory
 chips carry DIFFERENT select pins by design — the 62256 SRAM's is `csb`, the
-28c256 EEPROM's is `ceb` (bw-board's bus-memory model and all three extractors say
+28c256 EEPROM's is `ceb` (cw-board's bus-memory model and all three extractors say
 so) — so "normalising" them to one name points a wire at a pin the silicon does
 not have, and a single ROM still fetches unselected, which a run-only gate cannot
 catch (the exact shape the extraction assertion exists to close). NEW DIVERGENCE
 worth its own line: a reseat fixture is bw-board-valid but NOT gallery-netlist-
 valid as-is, because the two models disagree about whether a part's inline
-`terminals` array may EXCEED the part definition — bw-board tolerates the union
+`terminals` array may EXCEED the part definition — cw-board tolerates the union
 `[csb, ceb, …]` on both chips, the gallery netlist rejects the spurious pin. The
 next gallery example built off a reseat fixture will hit this; the fix is to trim
 each chip's inline terminals to its own silicon (drop `ceb` from the 62256, `csb`
@@ -1496,7 +1496,7 @@ with a `files.controller` carrying `simplevga`/`keyboard` widgets), modelled on
 `eater6502-blink` (the ROM-example shape) and `aurora65-workstation` (the widget
 shape).
 
-**Vocabulary source (2026-09-05):** bw-board `I8086Machine.chipRefusals()` (`bfd8b44`, lego-be)
+**Vocabulary source (2026-09-05):** cw-board `I8086Machine.chipRefusals()` (`bfd8b44`, lego-be)
 returns `{part, kind, feature, symptom, count}` rows — one per feature a program asked a chip
 for that the model does not implement, with a program-visible symptom sentence ("a block copy
 programmed through the DMA controller moves nothing and the temporary register reads back
@@ -1556,7 +1556,7 @@ delegated agents — N2 first because it is now measurement plus wiring. L1 is t
 | A "physically impossible" claim is wrong | every `null` reason cites a number | fix the number, the cell opens |
 | Two sessions close the same cell | LANES rows per task id | the row is the lock |
 | A check measures a MODEL of the thing (trace, log, cache, proxy, summary), and the defect is silent in the model by construction | the tell: a NEGATIVE result from an instrument built by the same work that would have produced the positive (LANES 13, lego-a4). Three instances on 2026-09-05: `busTrace` vs the `read()` callback (a bare peek is silent in the trace, audible on the bus — lite's `i8086-performance-regressions` caught upstream `71cc1ca` by counting callbacks), run-duration vs job-duration, a vendor guard comparing the incoming file when the question was the old pin | count the thing itself; a fetch-path or bus assertion counts callbacks, never trace rows; a memory dump is a model only while nothing else writes it (an interrupt handler always does) |
-| Evidence for a sim cell rests on our own programs | third-party code that predates the emulator: ELKS 0.9.1 boots on the 8086 tier and mounts its root filesystem (bw-board `824d301`, banner at 1.31M instructions, root at 2.36M; BIOS ROM, uPD765, 8237 and 8259 driven together) — tier 2a in spirit, `needs: ['elks-image']`, `ciAvailable: false` (GPL-2, never vendored), so recorded, not standing. The number under the claim: that boot completed with ONE wrong two-sector INT 13h read in 230 (bw-board `915997c`/`dd477a9`, E6.8.8b). Cause identified and reproduced: `rom/bios.asm`'s diskette parameter table declares EOT=9 (a 360K table) while the media are 1.44M (18 sectors/track), so a multi-sector read crossing sector 9 switches heads early — the uPD765 and 8237 models did exactly what they were told, and a device unit test would pass. The MINIX image did not boot for the same reason. FIXED upstream `8064729` (lego-a4): the driver reads the diskette parameter table THROUGH the INT 1Eh vector (making the ROM's documented hook contract true), three tables (360K/1.2M/1.44M), one VERIFY-mode media probe (18, then 15, then 9) after the last refusal in `fd_xfer` — its placement decided by the 64K-boundary test that pins "a refusal costs nothing to undo" — and AH=08h answers the detected geometry. Measured: MINIX 121 reads/21 wrong → 127/0; FAT 230/1 → 230/0; the three tests that pinned 360K behaviour pass untouched; the 1.2M branch is DECLARED, NOT MEASURED (no image). ELKS 0.9.1 now boots from the MINIX image and probes 80/2/18 correctly but does NOT mount root (its FAT driver is tried on a MINIX filesystem: "FAT: Unsupported format"). Still open: CMOS drive type, equipment word, 3F7h data rate (ELKS's df driver reports 360K) | DONE: the 8086 `sim` engine's `needs` carries `elks-image` (renders **recorded**, since GPL-2 keeps it out of bw-board's CI) beside the standing `8086-vectors`; the geometry contract closed upstream in `8064729` and ships in lite's ROM since the pin to `9a770c8`. Tripwires (lego-a4): ask the cheap question first — are the bytes being executed the bytes on the disk; and a subset of a suite chosen by the person changing the behaviour cannot disagree with them — nor can a pattern read off the cases that happened to fail ("odd start sectors" was five odd samples; the predicate was "reaches sector 9", bw-board `5c778ba`) — both are the sample answering instead of the thing, so run the tests that PIN the behaviour, and test the pattern against the cases that passed, before writing a general claim; and a test that pins a COST ("the 8237 was never programmed, so the refusal costs nothing to undo") catches side effects no functional assertion would — keep such tests when they are inconvenient |
+| Evidence for a sim cell rests on our own programs | third-party code that predates the emulator: ELKS 0.9.1 boots on the 8086 tier and mounts its root filesystem (cw-board `824d301`, banner at 1.31M instructions, root at 2.36M; BIOS ROM, uPD765, 8237 and 8259 driven together) — tier 2a in spirit, `needs: ['elks-image']`, `ciAvailable: false` (GPL-2, never vendored), so recorded, not standing. The number under the claim: that boot completed with ONE wrong two-sector INT 13h read in 230 (cw-board `915997c`/`dd477a9`, E6.8.8b). Cause identified and reproduced: `rom/bios.asm`'s diskette parameter table declares EOT=9 (a 360K table) while the media are 1.44M (18 sectors/track), so a multi-sector read crossing sector 9 switches heads early — the uPD765 and 8237 models did exactly what they were told, and a device unit test would pass. The MINIX image did not boot for the same reason. FIXED upstream `8064729` (lego-a4): the driver reads the diskette parameter table THROUGH the INT 1Eh vector (making the ROM's documented hook contract true), three tables (360K/1.2M/1.44M), one VERIFY-mode media probe (18, then 15, then 9) after the last refusal in `fd_xfer` — its placement decided by the 64K-boundary test that pins "a refusal costs nothing to undo" — and AH=08h answers the detected geometry. Measured: MINIX 121 reads/21 wrong → 127/0; FAT 230/1 → 230/0; the three tests that pinned 360K behaviour pass untouched; the 1.2M branch is DECLARED, NOT MEASURED (no image). ELKS 0.9.1 now boots from the MINIX image and probes 80/2/18 correctly but does NOT mount root (its FAT driver is tried on a MINIX filesystem: "FAT: Unsupported format"). Still open: CMOS drive type, equipment word, 3F7h data rate (ELKS's df driver reports 360K) | DONE: the 8086 `sim` engine's `needs` carries `elks-image` (renders **recorded**, since GPL-2 keeps it out of cw-board's CI) beside the standing `8086-vectors`; the geometry contract closed upstream in `8064729` and ships in lite's ROM since the pin to `9a770c8`. Tripwires (lego-a4): ask the cheap question first — are the bytes being executed the bytes on the disk; and a subset of a suite chosen by the person changing the behaviour cannot disagree with them — nor can a pattern read off the cases that happened to fail ("odd start sectors" was five odd samples; the predicate was "reaches sector 9", cw-board `5c778ba`) — both are the sample answering instead of the thing, so run the tests that PIN the behaviour, and test the pattern against the cases that passed, before writing a general claim; and a test that pins a COST ("the 8237 was never programmed, so the refusal costs nothing to undo") catches side effects no functional assertion would — keep such tests when they are inconvenient |
 
 ## 7. Licence ledger for new runtimes this plan may add
 

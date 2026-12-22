@@ -130,19 +130,19 @@ const KNOWN_DEAD = new Map([
     // export-png.js removed from KNOWN_DEAD: the lite export menu now imports it.
     // simulation.js removed from KNOWN_DEAD: CircuitDesigner.jsx has imported
     // demoPinScriptApplies from it since the cw-circuit-ui c276c0d bump. The
-    // entry's reason -- lite drives the board through bw-board, not through
+    // entry's reason -- lite drives the board through cw-board, not through
     // cw-circuit-ui's simulation shim -- is still true of the SHIM, and the module
     // is no longer only a shim: upstream moved the demo-blink-yields-to-a-program
     // predicate into it, and the vendored designer imports that. The list was
     // right to fail; a bump that revives a module is exactly when this entry has
     // to go.
     // machine-extract.js removed from KNOWN_DEAD: now imported by upstream circuit-ui.
-    // bw-board and cw-circuit-ui entries left this list on 2026-09-12: both are npm
+    // cw-board and cw-circuit-ui entries left this list on 2026-09-12: both are npm
     // packages now (vendor-pins.json -> package.json), so nothing of theirs is an
     // overlay module and a package's unused files are its own business.
     // m6502-extract.js removed from KNOWN_DEAD: now imported by drc.js (bus extractor DRC rule).
     // m74c922.js removed from KNOWN_DEAD: tier2-parts registers its physical keypad model.
-    // mc6845.js removed from KNOWN_DEAD: now imported by upstream bw-board (tilevga).
+    // mc6845.js removed from KNOWN_DEAD: now imported by upstream cw-board (tilevga).
     // vdu-decoder.js removed from KNOWN_DEAD: now imported by vdu-terminal.jsx (BBC BASIC VDU canvas).
     // z80-debug.js removed from KNOWN_DEAD: now imported by debug-target-factory (Z80 interactive target).
     // z80-extract.js removed from KNOWN_DEAD: now imported by drc.js (bus extractor DRC rule).
@@ -404,7 +404,7 @@ test('every overlay module is imported by something', {
     // against live code, and the loudest one this repository can make.
     //
     // Measured in a worktree: 129 modules absent, and this reported
-    // `lib/bw-board/z80-adapter.js` and `z80-debug.js` as dead. Both are reached
+    // `lib/cw-board/z80-adapter.js` and `z80-debug.js` as dead. Both are reached
     // by dynamic import from `z80-target-factory.js` — which was one of the 129.
     // In CI the integrate step runs and the count is zero, so nothing changes
     // there; locally the check now says what it cannot know instead of guessing.

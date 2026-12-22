@@ -89,7 +89,7 @@ Rules for this file (read before editing):
   *Done when:* those milestones are qualified by lessons running on the edited circuit.
 - Compare accelerated wired execution with clock stepping; drive ISA, DOS and protected-mode exercises from the circuit.
   *Done when:* a parity check passes and those lessons use circuit-driven I/O.
-- Adopt the bw-board functional PC worker in Machines/Controller; qualify boot, pause, Stop, reset, keyboard, mouse, debugger stops, floppy export.
+- Adopt the cw-board functional PC worker in Machines/Controller; qualify boot, pause, Stop, reset, keyboard, mouse, debugger stops, floppy export.
   *Done when:* the pin includes the worker and each interaction has a passing check.
 - Prototype Tiny386 as functional PC backend; evaluate ao486 (W386-14) as an RTL target.
   *Done when:* benchmark and DOS/ELKS results for browser and native are in the notes, and the ao486 evaluation is recorded.
@@ -124,7 +124,7 @@ Rules for this file (read before editing):
 
 - Finish CPC 6128/C64 tasks T-B3 to T-H2 in docs/RETRO-MACHINES.md, and Spectrum TZX/snapshot intake.
   *Done when:* each meets its definition of done there and in lanes/2026-12-06-spectrum-picker-tape-snapshot.md.
-- SHEN-0/1: Z80ALL provenance contract, then a bw-board engine (banking, video RAM, PS/2, VBlank IRQ).
+- SHEN-0/1: Z80ALL provenance contract, then a cw-board engine (banking, video RAM, PS/2, VBlank IRQ).
   *Done when:* the contract exists without upstream asset intake and own fixtures pass with no Z80 regression.
 - SHEN-2/3: owned firmware with CF/ATA cold-booting CP/M 2.2; adopt the pin in Machines, Code and the debugger with EN/DE examples.
   *Done when:* persistence checks pass without host BDOS shortcuts and examples have browser, native and offline receipts.
@@ -142,7 +142,7 @@ Rules for this file (read before editing):
 - P4 · Complete the remaining processor, lab and graphics tasks and compare wired logic with exported HDL.
   *Done when:* each named design passes its own reference and fault tests, and FPGA-03–05 record synthesis, trace parity and hardware results separately.
 
-- Retrocomputer/console breadboards · RB-P0–P5 · deliver the [strict permissive profile and machine tasks](docs/BREADBOARD-ROADMAP.md#retrocomputer-and-console-breadboards) across CrispWright, bw-board, cw-circuit-ui and bw-parts. Prioritize Spectrum, CPC and C64; then MSX1/SG-1000, VIC-20, NES, Atari 2600, Master System, Game Boy/Color, Apple II and Amiga as their dependencies qualify.
+- Retrocomputer/console breadboards · RB-P0–P5 · deliver the [strict permissive profile and machine tasks](docs/BREADBOARD-ROADMAP.md#retrocomputer-and-console-breadboards) across CrispWright, cw-board, cw-circuit-ui and cw-parts. Prioritize Spectrum, CPC and C64; then MSX1/SG-1000, VIC-20, NES, Atari 2600, Master System, Game Boy/Color, Apple II and Amiga as their dependencies qualify.
   *Done when:* each machine meets its own original-ROM, wiring/fault, debugger and delivery DoD, and the RB-LIC gates establish the full required permissive dependency/asset/tool chain, including remediation of current MPL packages. Track independently qualified simulation and hardware claims.
 
 ## Circuits, instruments and CrispLib peripherals — [notes](notes/circuits.md)
@@ -186,7 +186,7 @@ Rules for this file (read before editing):
 
 ## Languages across Simulator and silicon, ACK — [notes](notes/languages.md)
 
-- ACK runtime receipts: rerun the eight-cell matrix on a bw-board that contains the DOS handle fix (cw-board #792), and fix or refuse Pascal/DOS86 (exit 103) and ACK BASIC/CP/M (`TRAP!`).
+- ACK runtime receipts: rerun the eight-cell matrix on a cw-board that contains the DOS handle fix (cw-board #792), and fix or refuse Pascal/DOS86 (exit 103) and ACK BASIC/CP/M (`TRAP!`).
   *Done when:* docs/ACK-LANGUAGE-PLAN.md has a passing run receipt for every pair the service offers, and the service refuses by name any pair without one.
 - LP0: generate the visible language/device matrix from capability data.
   *Done when:* host, simulation, compile and silicon capabilities are separate, declared vs measured.
@@ -242,7 +242,7 @@ Rules for this file (read before editing):
   *Done when:* all four acceptance criteria pass in CI.
 - Scope Milestone 5 (one run and debug model) into tasks.
   *Done when:* the notes hold a task list with acceptance per task.
-- 68000 serial SBC (bw-board #818) to the acceptance bar; owner decides on asking for `SingleStepTests/680x0` permission.
+- 68000 serial SBC (cw-board #818) to the acceptance bar; owner decides on asking for `SingleStepTests/680x0` permission.
   *Done when:* every 68000 acceptance bullet passes, and the decision is recorded.
 
 ## Hardware, debugger and the 8086 tier — [notes](notes/hardware-debugger.md)
@@ -257,7 +257,7 @@ Rules for this file (read before editing):
   *Done when:* receipts are recorded and a wrong hash fails closed.
 - Tang Nano 20K: identify the USB-JTAG bridge; TN3 refuses GPL cores by name.
   *Done when:* the bridge is in docs/TANG-NANO.md and the refusal is tested.
-- 74-series example wave: blocked on Milestone 0's review-debt rule (Wave 7 still open) and the bw-board gate-delay enablers.
+- 74-series example wave: blocked on Milestone 0's review-debt rule (Wave 7 still open) and the cw-board gate-delay enablers.
   *Done when:* the gates are clear and the wave is authored, or the owner drops it.
 
 ## Standing debt — [notes](notes/standing-debt.md)
@@ -290,7 +290,7 @@ Rules for this file (read before editing):
   *Done when:* a test loads a user-authored part from a saved `.sb3`, seats it on a breadboard and simulates it cleanly.
 - **ROBOT-MATS floors:** the slalom and cargo challenge mats have no 3D world floor, so they show "no 3D floor yet" and score nothing (notes/standing-debt.md §4.14).
   *Done when:* each has a world floor with its obstacles and a world challenge, and a scripted run on it shows a nonzero live score.
-- **SPICE-PARITY-UI-MCP:** wire `bw-board`'s SPICE3 parity wave into Circuit Lab (deck import, Bode/transient, `.measure`) and the MCP `spice_*` tools.
+- **SPICE-PARITY-UI-MCP:** wire `cw-board`'s SPICE3 parity wave into Circuit Lab (deck import, Bode/transient, `.measure`) and the MCP `spice_*` tools.
   *Done when:* vendor `.subckt`/`.lib` decks import and simulate offline in Circuit Lab and MCP with `ngspice`-verified parity across the 100-circuit benchmark suite.
 - **AGENT-COEDIT-LINT:** live agent presence and Activity log for MCP/control-API edits, file-locking for concurrent headless runs, and a `check_drawing` schematic linter.
   *Done when:* headless MCP edits surface live presence/Activity entries, concurrent edits detect conflicts cleanly, and `check_drawing` reports layout defects deterministically.
@@ -302,5 +302,5 @@ Rules for this file (read before editing):
   *Done when:* tiered verification produces deterministic JSON/HTML reports and the live-vs-batch gate passes across reference RC/RLC/nonlinear fixtures.
 - **MODEL-PROVENANCE-CMP:** model provenance badges and a side-by-side model comparator in the part picker.
   *Done when:* the part picker displays provenance badges and renders live overlaid comparison curves for at least 2 candidate transistors/op-amps.
-- **RENAME-CW — finish the `Brickwright` → `CrispWright`, `bw-*` → `cw-*` sweep (`bw-board` key, phase D):** [notes/rename-cw.md](notes/rename-cw.md) classifies what is left and lists the kept identifiers. `bw-board` key: after cw-circuit-ui#300 (its engine dependency `bw-board` → `cw-board`) merges, move the cw-circuit-ui pin to that merge and rename crispwright's `bw-board` key, imports, `node_modules/` paths and in-repo `bw-board`/`bw-parts` paths in the same PR. D: in-app display name "CrispWright", UI strings and code identifiers.
-  *Done when:* phases B and D are complete in `APPLIED` in `scripts/rename-cw.mjs`, `node scripts/rename-cw.mjs --check` passes, `pin:packages --check` and the mirrors check pass, and `--report` shows only `kept:*` classes and excluded paths.
+- **RENAME-CW — finish the `Brickwright` → `CrispWright` sweep (phase D):** [notes/rename-cw.md](notes/rename-cw.md) classifies what is left and lists the kept identifiers. D: in-app display name "CrispWright", UI strings and code identifiers (`__brickwrightStore`, `attachBrickwrightState`, `bw-board-ready` and similar, both sides of each native-shell/test-harness global in one commit).
+  *Done when:* phase D is in `APPLIED` in `scripts/rename-cw.mjs`, `node scripts/rename-cw.mjs --check` passes, and `--report` shows only `kept:*` classes and excluded paths.

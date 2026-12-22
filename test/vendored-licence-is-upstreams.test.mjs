@@ -3,7 +3,7 @@
  *
  * History: two vendored LICENSE files drifted from upstream for weeks because
  * a comparison could not reach them and a ledger excused them as "attribution,
- * not code — permanent". Now that bw-board and cw-circuit-ui are npm packages
+ * not code — permanent". Now that cw-board and cw-circuit-ui are npm packages
  * pinned by sha, installed bytes are checked separately against Git archives;
  * two things can still go wrong and this holds both:
  *
@@ -37,7 +37,7 @@ for (const name of PACKAGES) {
         const text = fs.readFileSync(rootCopy(name), 'utf8');
         // Both packages are MPL-2.0: cw-board was relicensed from MIT upstream
         // (CrispStrobe/cw-board#896, 2026-12-18).
-        assert.ok(['bw-board', 'cw-circuit-ui'].includes(name), 'classify any newly pinned package explicitly');
+        assert.ok(['cw-board', 'cw-circuit-ui'].includes(name), 'classify any newly pinned package explicitly');
         assert.match(text, /^Mozilla Public License Version 2\.0\r?\n/);
         assert.match(text, /Exhibit A/);
         assert.match(text, /Exhibit B/);

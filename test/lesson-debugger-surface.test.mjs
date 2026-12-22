@@ -24,7 +24,7 @@ const ROOT = path.resolve(import.meta.dirname, '..');
 const read = rel => readFileSync(path.join(ROOT, rel), 'utf8');
 
 const TARGETS = ['emu8051-debug', 'avr8js-debug', 'rp2040js-debug']
-    .map(n => [n, read(`node_modules/bw-board/src/${n}.js`)]);
+    .map(n => [n, read(`node_modules/cw-board/src/${n}.js`)]);
 const PANEL = read('node_modules/cw-circuit-ui/src/components/DebugStatus.jsx');
 
 test('conditional breakpoints accept the syntax debug-conditional-breakpoints teaches', async () => {

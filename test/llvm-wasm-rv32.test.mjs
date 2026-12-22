@@ -4,15 +4,15 @@ import {readFileSync} from 'node:fs';
 import {rv32ElfToImage, ElfImageError} from '../overlay/scratch-gui/src/lib/llvm-wasm/elf32-image.js';
 import {compileRiscvWithLlvm, llvmRv32Available, LlvmRv32Error, disposeRiscvLlvmCompiler}
     from '../overlay/scratch-gui/src/lib/llvm-wasm/llvm-rv32.js';
-import {execElfToImage} from '../node_modules/bw-board/scripts/riscv-elf.mjs';
-import {RiscV32Machine} from '../node_modules/bw-board/src/riscv32-machine.js';
+import {execElfToImage} from '../node_modules/cw-board/scripts/riscv-elf.mjs';
+import {RiscV32Machine} from '../node_modules/cw-board/src/riscv32-machine.js';
 
 // CrispLLVM fixtures/rv32 (main.c + calc.c), riscv32-console profile at -O2, linked
 // with the CrispLLVM runtime (crt0, link.ld, console library, compiler-rt builtins).
 const fixture = new Uint8Array(readFileSync(new URL('fixtures/llvm/rv32-console-fixture.elf', import.meta.url)));
 const mutate = (edit) => { const copy = fixture.slice(); edit(new DataView(copy.buffer)); return copy; };
 
-test('the image equals bw-board execElfToImage and runs on the RV32 console machine', () => {
+test('the image equals cw-board execElfToImage and runs on the RV32 console machine', () => {
     const image = rv32ElfToImage(fixture);
     const reference = execElfToImage(fixture);
     assert.equal(image.entry, reference.entry);

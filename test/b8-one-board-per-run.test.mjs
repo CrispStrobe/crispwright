@@ -24,7 +24,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
-import {BoardImpl} from 'bw-board';
+import {BoardImpl} from 'cw-board';
 
 import {runnerCompilesProjectBlocks, boardTimeBase} from
     '../overlay/scratch-gui/src/lib/bw-debug/debug-runner.js';

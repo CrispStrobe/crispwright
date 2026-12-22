@@ -18,13 +18,13 @@ not on the table. Arduboy is the opposite case on every axis that matters:
 |---|---|---|
 | CPU | Cortex-M4 | **ATmega32U4 — and we already ship an AVR emulator** |
 | emulator | none in tree | `avr8js` 0.21, MIT, already used for the 328P |
-| display | 128x160 colour, ST7735 | **128x64 SSD1306 — already modelled in `bw-board/devices`** |
+| display | 128x160 colour, ST7735 | **128x64 SSD1306 — already modelled in `cw-board/devices`** |
 | source | embedded in the artefact | absent, and irrelevant |
 
 Nothing here needed a new emulator. avr8js ships a generic AVR core and
 **no chip definitions at all** — the 328P beside it is a data file — so
 the ATmega32U4 is ports B–F, three timers, and a 43-entry vector table in
-`bw-board/avr-chips.js`. Timer4 is deliberately left out: it is the 10-bit
+`cw-board/avr-chips.js`. Timer4 is deliberately left out: it is the 10-bit
 high-speed one with a register layout avr8js's timer model does not
 describe, and the Arduboy does not drive the pins the Arduino core uses it
 for.
@@ -57,8 +57,8 @@ that removing the bit stops it dead on those three instructions.
 
 | | |
 |---|---|
-| `lib/bw-board/avr-chips.js` | the `ATMEGA32U4` definition |
-| `lib/bw-board/devices/ssd1306.js` | gained a **SPI front end**. The SSD1306 is one chip with two front ends — I2C wraps each byte in a control byte, SPI puts command/data on a pin — so `createSSD1306SPI()` shares the command decode, the addressing modes and the GDDRAM with the I2C device rather than describing the controller twice |
+| `lib/cw-board/avr-chips.js` | the `ATMEGA32U4` definition |
+| `lib/cw-board/devices/ssd1306.js` | gained a **SPI front end**. The SSD1306 is one chip with two front ends — I2C wraps each byte in a control byte, SPI puts command/data on a pin — so `createSSD1306SPI()` shares the command decode, the addressing modes and the GDDRAM with the I2C device rather than describing the controller twice |
 | `lib/bw-arduboy/index.js` | the console: the board that answers the MCU's pins, the display on the far end of its SPI bus, the PLL hook, and `advance(ms)` |
 | `components/tw-pseudocode/arduboy-pane.jsx` | 128x64 canvas, six buttons, keyboard, pause and reset. No iframe — the CPU runs in this page, so the frame is drawn straight out of GDDRAM |
 

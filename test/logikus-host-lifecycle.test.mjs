@@ -6,7 +6,7 @@ import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {EventEmitter} from 'node:events';
 import JSZip from 'jszip';
-import {ControllerPanel} from 'bw-board/controller.js';
+import {ControllerPanel} from 'cw-board/controller.js';
 import * as workspaceModule from '../overlay/scratch-gui/src/lib/logikus/workspace.js';
 import * as presets from '../overlay/scratch-gui/src/lib/logikus/presets.js';
 import * as bridgeModule from '../overlay/scratch-gui/src/lib/logikus/controller-bridge.js';

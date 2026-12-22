@@ -94,7 +94,7 @@ jobs:
       # Each check exits non-zero on drift; run ALL of them even after a
       # failure so one report names every stale tree, then fail once.
       #
-      # ONLY sb3-creator IS COPIED IN ANY MORE. bw-board and cw-circuit-ui became
+      # ONLY sb3-creator IS COPIED IN ANY MORE. cw-board and cw-circuit-ui became
       # npm packages on 2026-09-12: vendor-pins.json still pins them, integrate.mjs
       # and scripts/pin-packages.mjs derive the package.json specs from the pin,
       # and npm installs that sha. Matching lock metadata does NOT establish
@@ -199,7 +199,7 @@ jobs:
         if: always()
 
       # Report-only, same contract as the hosted-service step above. The two
-      # sha-pinned npm upstreams (bw-board, cw-circuit-ui) are installed by sha,
+      # sha-pinned npm upstreams (cw-board, cw-circuit-ui) are installed by sha,
       # and build.yml verifies the pinned payloads — but nothing notices a pin
       # falling BEHIND upstream master. That lag is exactly how cw-circuit-ui's
       # regenerated sidecar index (registering tang_nano_20k) sat on master while
@@ -207,7 +207,7 @@ jobs:
       # each pin is behind and warns; it never fails — bumping is a deliberate,
       # reviewed act (scripts/pin-packages.mjs), and a network hiccup is a
       # "could not compare", not a red build.
-      - name: vendor pin freshness — bw-board / cw-circuit-ui behind master (report only)
+      - name: vendor pin freshness — cw-board / cw-circuit-ui behind master (report only)
         run: node brickwright-lite/scripts/check-pin-drift.mjs
         if: always()
         env:

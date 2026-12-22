@@ -116,7 +116,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: CrispStrobe/cw-board
-          ref: ${{ steps.pins.outputs.bw-board }}
+          ref: ${{ steps.pins.outputs.cw-board }}
           path: .kim1-board
           fetch-depth: 0
           persist-credentials: false
@@ -163,10 +163,10 @@ jobs:
       - name: Verify installed source contents and package evidence
         run: |
           node scripts/pin-packages.mjs --verify-installed \
-            --source bw-board=.kim1-board --source cw-circuit-ui=.kim1-ui \
+            --source cw-board=.kim1-board --source cw-circuit-ui=.kim1-ui \
             --installed-root node_modules --installed-root packages/scratch-gui/node_modules
           node scripts/package-upstream-notices.mjs --check
-          node scripts/gen-bw-board-census.mjs --dir .kim1-board --check
+          node scripts/gen-cw-board-census.mjs --dir .kim1-board --check
       - name: Build the actual application
         env:
           NODE_ENV: production
@@ -201,7 +201,7 @@ jobs:
       - name: Exercise KIM-1 through the actual app gallery
         timeout-minutes: 4
         env:
-          BW_KIM1_BOARD_SHA: ${{ steps.pins.outputs.bw-board }}
+          BW_KIM1_BOARD_SHA: ${{ steps.pins.outputs.cw-board }}
           BW_KIM1_UI_SHA: ${{ steps.pins.outputs.cw-circuit-ui }}
         run: node scripts/verify-kim1-circuits-browser.mjs http://127.0.0.1:8242/
       - name: Exercise wired 386DX COM1 through Machines and Controller

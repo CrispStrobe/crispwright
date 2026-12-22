@@ -12,7 +12,7 @@ sections below when PLAN.md and ROADMAP.md were restructured.
 
 - Replace the generated `flasher.js` copy with a dedicated SHA-pinned flasher ESM package (DOM-free protocol/transport, per-protocol entry points); migrate stc-compiler's browser first, then Lite (ROADMAP §3.6).
   *Done when:* both consumers import the package with unchanged flash sequences, offline, and Lite has deleted `sync-flasher.mjs`, both generated mirrors, the `stc-compiler-flasher` pin and its copy-provenance checks.
-- Take the 68000 serial SBC (bw-board #818, `66ca0fd8a217`) from bench to the PLAN acceptance bar: MC6850 byte-lane machine, neutral debug target, then a Moira WASM runtime spike measured in CI.
+- Take the 68000 serial SBC (cw-board #818, `66ca0fd8a217`) from bench to the PLAN acceptance bar: MC6850 byte-lane machine, neutral debug target, then a Moira WASM runtime spike measured in CI.
   *Done when:* every listed 68000 acceptance bullet (vector-tested core with mutations, 24-bit byte-lane ROM boot, neutral D0–D7/A0–A7/SR debug target, instruction-level scheduler, local reproducible ROM path) passes.
 - Owner decides whether to seek licence/maintainer permission for `SingleStepTests/680x0` vectors (no repository licence; hard provenance stop on vendoring/caching/downloading).
   *Done when:* decision and any obtained permission recorded in notes; until then only a loader against synthetic fixtures exists.
@@ -31,8 +31,8 @@ sections below when PLAN.md and ROADMAP.md were restructured.
 This historical shortlist started from `main` at `1a48f9212`; it is not the
 current execution order or ownership table. Completed and rejected work is
 recorded in `HISTORY.md`; `LANES.md` is the live ownership authority. In
-particular, the former 14-file `bw-board` convergence priority is complete by a
-change of architecture: `bw-board` and `cw-circuit-ui` are direct npm
+particular, the former 14-file `cw-board` convergence priority is complete by a
+change of architecture: `cw-board` and `cw-circuit-ui` are direct npm
 dependencies pinned to exact Git SHAs. They have no tracked Lite source trees to
 converge. `sb3-creator` is the sole remaining vendored tree, with its mapped
 rewrite and dual-tracked mirrors still judged at its exact pin. The measured
@@ -48,7 +48,7 @@ under review; see `docs/UPSTREAM-WIP.md`.
 
 | Order | Bounded track | Ownership and acceptance boundary |
 |---|---|---|
-| 1 | Complete the consolidated circuit package refresh | **Owned by bwcx in `LANES.md`.** It carries the already-selected `cw-circuit-ui` and `bw-board` ranges through package pins/specs/locks, derived evidence, the 80286 capability/census and lesson/corpus consequences, and one hosted Build on a frozen final head. Other lanes must not duplicate that adoption or edit either package boundary. |
+| 1 | Complete the consolidated circuit package refresh | **Owned by bwcx in `LANES.md`.** It carries the already-selected `cw-circuit-ui` and `cw-board` ranges through package pins/specs/locks, derived evidence, the 80286 capability/census and lesson/corpus consequences, and one hosted Build on a frozen final head. Other lanes must not duplicate that adoption or edit either package boundary. |
 | 2 | Consolidate the active FPGA development without widening its delivery claim | **Unknown-state correctness and RAM canvas integration are separately owned in `LANES.md`.** Preserve the compiled HDL surface, tested hosted/local synthesis paths, hierarchy ports, localization, and the current schematic renderer while that lane reconciles the open work and the package refresh crosses beneath it. The deployable build now includes the lazily loaded FPGA code, with the tab default-off until a user enables **Settings ▸ Workspace ▸ FPGA lab**; an off build can still omit the surface. Re-test the integrated surface on the eventual package candidate rather than replacing its implementation or starting another pin move. |
 | 3 | Advance the next real-hardware FPGA boundary only from measured facts | The Tang Nano board part and `gate-level` semantics are already present through Lite's shipped package pins; the package refresh adopts later work without establishing that foundation. The read-only USB-identification step is separately owned in `LANES.md`: it can classify descriptors from a granted device, but descriptors alone cannot establish which bridge or board revision is physically present. A flashing lane requires descriptor capture from the real board, independent board-revision evidence, and hardware transport proof. Keep service availability, feature-default policy, and a release claim separate from a successful synthesis/download demonstration. |
 
@@ -100,7 +100,7 @@ existing latch/buffer parts for LEDs and switches. That is enough to teach the
 architecture and exercise the machine/debugger contracts without pretending
 that a famous computer's custom chipset has been emulated.
 
-[bw-board #818](https://github.com/CrispStrobe/cw-board/pull/818) adds a
+[cw-board #818](https://github.com/CrispStrobe/cw-board/pull/818) adds a
 minimal Musashi 68000 machine at `66ca0fd8a217c2499059b3cc9de525199f8c5f01`.
 It has 64 KiB of ROM at address zero, 1 MiB of RAM at `0x100000`, and
 serial status and data registers at `0xf00000` and `0xf00002`. A ROM probe
@@ -371,7 +371,7 @@ Acceptance criteria:
 Status: scoped (2026-08-23) — the work items live upstream and land here by vendoring.
 
 Deepen the circuit engine to measurement-grade and open the format surface both ways.
-Fully-scoped items: `../../bw-board/ROADMAP.md` (E0–E4: correctness fixes, sparse
+Fully-scoped items: `../../cw-board/ROADMAP.md` (E0–E4: correctness fixes, sparse
 solver with factorization reuse, adaptive transient, exponential junctions, true
 small-signal AC, model depth, scheduled digital events — mna.js items gated on the
 spec-updates filed there) and `../../cw-circuit-ui/ROADMAP.md` (X0–X2: export-path

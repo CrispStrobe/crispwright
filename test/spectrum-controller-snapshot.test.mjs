@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
 import {createDebugRunner} from '../overlay/scratch-gui/src/lib/bw-debug/debug-runner.js';
-import {Z80Machine} from 'bw-board/z80-machine.js';
-import {loadZ80, parseZ80} from 'bw-board/zx-z80file.js';
-import {zxScreenText} from 'bw-board/zx-ula.js';
+import {Z80Machine} from 'cw-board/z80-machine.js';
+import {loadZ80, parseZ80} from 'cw-board/zx-z80file.js';
+import {zxScreenText} from 'cw-board/zx-ula.js';
 
 const rom = new Uint8Array(16384);
 // Write a known value through the guest CPU, then wait at a stable address.

@@ -1,6 +1,6 @@
 // A GUARD PUT IN PLACE BEFORE THE HAZARD ARRIVES.
 //
-// bw-board's three machines cache a flattened advance schedule: iterating
+// cw-board's three machines cache a flattened advance schedule: iterating
 // `Object.keys(this.chips)` in `_advanceChips` was allocating a fresh array
 // every instruction, measured at 89% of `machine.step()` on a 7-chip 8086.
 // Lite's vendored copies do NOT have that cache yet — they still walk the
@@ -16,7 +16,7 @@
 //
 // Take (1) without (2) and any device attached after the first `step()`
 // SILENTLY NEVER TICKS. No exception, no wrong value, nothing red: the
-// defect has no symptom at the layer it lives in. bw-board's author found
+// defect has no symptom at the layer it lives in. cw-board's author found
 // it by deleting the invalidation and watching three machines go red — and
 // that guard lives in `test/machine-contract.test.mjs`, which this tree does
 // not have. **The one file that makes the graft safe is not in the repo
@@ -43,7 +43,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 
-const L = new URL('../node_modules/bw-board/src/', import.meta.url);
+const L = new URL('../node_modules/cw-board/src/', import.meta.url);
 const {I8086Machine} = await import(new URL('i8086-machine.js', L).href);
 const {Z80Machine} = await import(new URL('z80-machine.js', L).href);
 const {M6502Machine} = await import(new URL('m6502-machine.js', L).href);

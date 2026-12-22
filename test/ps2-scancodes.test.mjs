@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {ps2Set2Bytes, PS2_KEY_BY_CODE, createPs2BoardKeyIn} from '../overlay/scratch-gui/src/lib/bw-machines/ps2-scancodes.js';
-import {SCAN_CODES, SCAN_CODES_E0} from 'bw-board/ps2.js';
+import {SCAN_CODES, SCAN_CODES_E0} from 'cw-board/ps2.js';
 
 test('browser key codes map to PS/2 Set 2 make and break frames', () => {
     assert.deepEqual(ps2Set2Bytes('KeyA'), [SCAN_CODES.a]);

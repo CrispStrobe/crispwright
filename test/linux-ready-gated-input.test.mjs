@@ -3,11 +3,11 @@
 // The browser gate went red about 1 run in 10 with "uname -a never answered":
 // the command reached a machine that was still booting, where the 8250 driver's
 // port start-up clears the 16550A receive FIFO, and was silently dropped. The
-// Linux lesson now HOLDS console input until bw-board reports the shell ready
+// Linux lesson now HOLDS console input until cw-board reports the shell ready
 // (lib/bw-debug/ready-gated-input.js, wired in debug-runner's
 // attachRiscV32Linux) and flushes it the first frame the prompt is up.
 //
-// Measured against bw-board's real linux adapter + DebugTarget + debug session,
+// Measured against cw-board's real linux adapter + DebugTarget + debug session,
 // with a stand-in kernel that boots SLOWLY (a counted spin), then clears its
 // receive FIFO exactly as the 8250 start-up does, then prints the prompt and
 // echoes. Input is typed before the first instruction runs. Deterministic: no
@@ -16,8 +16,8 @@
 
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {createDebugTarget, createDebugSession} from 'bw-board';
-import {assembleRiscv} from 'bw-board/riscv-asm.js';
+import {createDebugTarget, createDebugSession} from 'cw-board';
+import {assembleRiscv} from 'cw-board/riscv-asm.js';
 import {createLinuxConsole} from '../overlay/scratch-gui/src/lib/bw-debug/linux-console.js';
 import {createReadyGatedInput, READY_GATED_INPUT_LIMIT}
     from '../overlay/scratch-gui/src/lib/bw-debug/ready-gated-input.js';
@@ -26,7 +26,7 @@ const RAM = 0x80000000;
 
 /** A kernel that takes `spin` loop iterations to "boot", clears its RX FIFO
  *  (FCR = 0x07: enable + clear RX + clear TX, the 8250 start-up), then prints
- *  the markers bw-board's boot progress reads, then echoes the UART. */
+ *  the markers cw-board's boot progress reads, then echoes the UART. */
 function slowKernel (spin) {
     const asm = assembleRiscv(`
         .text

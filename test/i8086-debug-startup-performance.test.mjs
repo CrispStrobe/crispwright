@@ -22,7 +22,7 @@ function assertDosStartup (source) {
     const attach = scopeAfter(source, 'async function attachI8086(');
     const dosBranch = attach.indexOf('if (isDosProgram)');
     const dosReturn = attach.indexOf('return session;', dosBranch);
-    const barrelImport = attach.indexOf("'bw-board'");
+    const barrelImport = attach.indexOf("'cw-board'");
 
     assert.ok(dosBranch >= 0 && dosReturn > dosBranch, 'DOS branch boundaries moved');
     assert.ok(barrelImport > dosReturn,
@@ -31,7 +31,7 @@ function assertDosStartup (source) {
     const dosStartup = attach.slice(dosBranch, dosReturn);
     assert.match(dosStartup, /Promise\.all\(\[/,
         'the independent session and DOS-bench chunks should load in parallel');
-    assert.match(dosStartup, /'bw-board\/debug-session\.js'/,
+    assert.match(dosStartup, /'cw-board\/debug-session\.js'/,
         'DOS startup needs the small session module directly');
     assert.match(dosStartup, /'\.\/i8086-dos-bench\.js'/,
         'DOS startup still needs its service-layer bench');
@@ -40,7 +40,7 @@ function assertDosStartup (source) {
         'publish progress before a cold chunk fetch begins');
 }
 
-test('the assembled DOS path does not eagerly load the bw-board barrel', () => {
+test('the assembled DOS path does not eagerly load the cw-board barrel', () => {
     for (const source of sources) assertDosStartup(source);
 });
 
@@ -62,7 +62,7 @@ test('the shared Code editor and DOS runner defer STM32 source support to the fi
 test('the DOS startup gate rejects eager imports, serial fetches and absent progress', () => {
     const source = sources[0];
     const mutations = [
-        ["'bw-board/debug-session.js'", "'bw-board'"],
+        ["'cw-board/debug-session.js'", "'cw-board'"],
         ['Promise.all([', 'loadSerially(['],
         ["setStatus('attaching'", "setStatus('idle'"]
     ];
@@ -71,27 +71,27 @@ test('the DOS startup gate rejects eager imports, serial fetches and absent prog
         assert.ok(attach.includes(before), `mutation applies: ${before}`);
         assert.throws(() => assertDosStartup(source.replace(attach, attach.replace(before, after))));
     }
-    const broken = attach.replace("'bw-board/debug-session.js'", "'missing-session'");
+    const broken = attach.replace("'cw-board/debug-session.js'", "'missing-session'");
     assert.throws(() => assertDosStartup(source.replace(attach, broken) +
-        "\nasync function otherTarget() { await import('bw-board/debug-session.js'); }"),
+        "\nasync function otherTarget() { await import('cw-board/debug-session.js'); }"),
         undefined, 'a following target cannot supply the DOS session dependency');
 });
 
 test('the DOS bench keeps its direct dependencies in the dedicated chunk', () => {
     for (const source of benchSources) {
         assert.equal((source.match(/webpackChunkName: "bw-debug-i8086"/g) || []).length, 3);
-        assert.doesNotMatch(source, /webpackChunkName: "bw-board"/,
+        assert.doesNotMatch(source, /webpackChunkName: "cw-board"/,
             'a generic chunk label can pull the broad board registry back into DOS startup');
     }
 });
 
-test('the target picker loads metadata without the bw-board barrel', () => {
+test('the target picker loads metadata without the cw-board barrel', () => {
     for (const source of panelSources) {
         assert.match(source,
-            /webpackChunkName: "bw-debug-target-kinds" \*\/ 'bw-board\/target-kinds\.js'/,
+            /webpackChunkName: "bw-debug-target-kinds" \*\/ 'cw-board\/target-kinds\.js'/,
             'picker metadata should have its own dependency-free chunk');
         assert.doesNotMatch(source,
-            /webpackChunkName: "bw-board" \*\/ 'bw-board'/,
+            /webpackChunkName: "cw-board" \*\/ 'cw-board'/,
             'opening the picker must not request the broad board barrel');
     }
 });

@@ -18,7 +18,7 @@ const program = picoListing({id: 'piano', language: 'en'}, [
 
 async function firmwarePort () {
     const [{createRp2040jsAdapter}, {picoFlash}, uf2, lock] = await Promise.all([
-        import('bw-board/rp2040js-adapter.js'), import('../overlay/scratch-gui/src/lib/bw-basic/live-pico.js'), readFile(process.env.PICOBB_UF2),
+        import('cw-board/rp2040js-adapter.js'), import('../overlay/scratch-gui/src/lib/bw-basic/live-pico.js'), readFile(process.env.PICOBB_UF2),
         readFile(new URL('../scripts/picobb/picobb.lock.json', import.meta.url), 'utf8').then(JSON.parse)
     ]);
     assert.equal(createHash('sha256').update(uf2).digest('hex'), lock.firmware.flash.sha256);

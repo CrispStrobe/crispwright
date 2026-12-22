@@ -32,8 +32,8 @@ test('the fingerprints fire on what mathjs 13 actually ships, ESM and minified',
 });
 
 test('...and not on a licence note that names the family, or on other LGPL code', () => {
-    const own = readFileSync(path.join(packageSourceRoot('bw-board'), 'sparse.js'), 'utf8');
-    assert.match(own, /CSparse/, 'bw-board sparse.js no longer names CSparse; pick another negative control');
+    const own = readFileSync(path.join(packageSourceRoot('cw-board'), 'sparse.js'), 'utf8');
+    assert.match(own, /CSparse/, 'cw-board sparse.js no longer names CSparse; pick another negative control');
     assert.deepEqual(contentOffences(own), []);
     assert.deepEqual(contentOffences('// SPDX-License-Identifier: LGPL-2.1-only\nexport const bios = 1;'), []);
     for (const ok of ['lodash', 'sparse-bitfield', 'mathjax', 'klaw', 'fastq']) assert.ok(!FAMILY_PACKAGE.test(ok), ok);
@@ -59,7 +59,7 @@ test('no lockfile resolves a package of the family', () => {
 });
 
 test('no shipped JavaScript source carries the family\'s fingerprints', () => {
-    const roots = [packageSourceRoot('bw-board'), packageSourceRoot('cw-circuit-ui'),
+    const roots = [packageSourceRoot('cw-board'), packageSourceRoot('cw-circuit-ui'),
         path.join(REPO, 'overlay/scratch-gui/src'), path.join(REPO, 'overlay/scratch-vm/src')];
     let files = 0;
     const hits = [];

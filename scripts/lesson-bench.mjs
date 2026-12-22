@@ -5,7 +5,7 @@
  * whether the bench it names can produce that observation is to solve the
  * circuit and look. This module loads a shipped circuit through the SAME path
  * the app uses — `cw-circuit-ui`'s `Circuit.fromJSON` over a fully-registered
- * `bw-board` engine — so node voltages, branch currents and LED brightness come
+ * `cw-board` engine — so node voltages, branch currents and LED brightness come
  * from the engine the browser runs, not from a second model written to agree.
  *
  * Two things about it are deliberate, because both were nearly got wrong:
@@ -25,14 +25,14 @@ import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..');
 const cui = path.join(root, 'node_modules/cw-circuit-ui/src');
-const bwb = path.join(root, 'node_modules/bw-board/src');
+const bwb = path.join(root, 'node_modules/cw-board/src');
 export const EXAMPLES = path.join(root, 'overlay/scratch-gui/examples');
 
 /**
  * Instrument check, run before the first solve.
  *
  * Everything this harness reads must live inside THIS worktree. `/tmp/lego` and
- * `/tmp/bw-board` are symlinks to the live checkouts (created 2026-08-22), so a
+ * `/tmp/cw-board` are symlinks to the live checkouts (created 2026-08-22), so a
  * harness that resolved a sibling by relative path — or ran from a worktree
  * under /tmp — would silently measure a tree another session is editing. That
  * has produced two false readings on this project already. Cheaper to assert

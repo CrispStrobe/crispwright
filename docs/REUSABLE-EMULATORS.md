@@ -1,7 +1,7 @@
 # Reusable emulator packages
 
 Keep the existing suppliers as the source of truth. Start with versioned
-packages and documented entry points in bw-board and cw-circuit-ui. Give a
+packages and documented entry points in cw-board and cw-circuit-ui. Give a
 module its own repository when it has an independent release cycle, a useful
 consumer outside CrispWright, and a dependency graph that stands on its own.
 CrispWright should consume the same released artifact as those consumers.
@@ -15,7 +15,7 @@ The Media Lab supplies versioned media manifests and source provenance.
 | 2 | Instruction-stepped Z80 core, Z80 bench, CP/M and Spectrum machine support | Core API and CLI, then a CP/M serial profile and Spectrum screen/input profile. Keep the optional floooh/chips cycle backend separately declared. |
 | 3 | Functional 8086/8088, experimental 286 and 386 AT machines, and the 386 worker session | Headless PC runner with media slots, keyboard, screen capture, terminal I/O and disk export. Add a standalone PC player over the same worker API. Report coverage per CPU and profile. |
 | 4 | CARDIAC, MCS-48/8049 with Kosmos CP1, and TMS1600 with Busch Microtronic | Small standalone trainers. Provide program loading and stepping in the CLI and the corresponding card tray, keypad or display in an embeddable player. Keep optional firmware packages separate. |
-| 5 | Circuit engines and device models in bw-board, with board authoring in cw-circuit-ui | CLI for circuit validation, simulation and signal capture, plus an embeddable editor. Start with shared VIA, ACIA, UART, video and timer devices. Keep circuit-owned clocks and buses in the wired API. |
+| 5 | Circuit engines and device models in cw-board, with board authoring in cw-circuit-ui | CLI for circuit validation, simulation and signal capture, plus an embeddable editor. Start with shared VIA, ACIA, UART, video and timer devices. Keep circuit-owned clocks and buses in the wired API. |
 | 6 | RV32 core and machine, UART, interrupts, timer and virtual block device | Deterministic execution API and serial CLI using a bare-metal fixture. Add a Linux serial/disk profile once its separate guest-image contract passes. |
 | Later | Game Boy and Game Boy Color candidate | Qualify DMG first and CGB second using the [Game Boy integration roadmap](../notes/game-boy-integration.md). |
 | Later | AVR, 8051/STC, RP2040, ESP8266 and LabWired adapters | Publish a stable adapter contract over the existing suppliers. Record each supplied engine and firmware license. Take NES and Amiga through their own supplier qualification before advertising reusable targets. |
@@ -198,7 +198,7 @@ Its two timing pairs disagreed on whether the candidate saved CPU under a
 changing host load. Use the same probe for the quiet-host follow-up.
 [FreeDOS comparison and probe](https://github.com/CrispStrobe/cw-board/commit/944c79aa77ec86a511d0fb0c19c7f8730ff332ba)
 
-The first EMBED-3 CLI runs the functional 386 Worker from a bw-board checkout.
+The first EMBED-3 CLI runs the functional 386 Worker from a cw-board checkout.
 It accepts local BIOS, floppy and ATA media, schedules raw keyboard and COM1
 input, streams serial output, and saves the display, floppy and final state.
 The Bochs legacy BIOS booted an authored floppy in the VGA profile and emitted
@@ -219,7 +219,7 @@ Version 0.2 adds a static 386 player to the installed package. It uses
 the functional Worker for local BIOS and disk boot, CGA/VGA display,
 keyboard input, serial output and floppy export. CrispWright opens the same player
 from **Machines → 386 PC player**. Integration and GUI builds stage its
-digest-verified files from the exact bw-board revision. Once staged, the
+digest-verified files from the exact cw-board revision. Once staged, the
 player loads its Worker and locally selected media without a network request.
 The windowless WebKit probe exercised the staged player in the rendered
 Machines dialog using a fixture machine store and a timer for display

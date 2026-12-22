@@ -3,11 +3,11 @@ import {requestExampleHandoff} from '../overlay/scratch-gui/src/lib/example-benc
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFile} from 'node:fs/promises';
-import {parseUF2, FLASH_BASE} from 'bw-board/uf2.js';
+import {parseUF2, FLASH_BASE} from 'cw-board/uf2.js';
 import {codeExampleStage, crispLibCircuitExamples} from '../overlay/scratch-gui/src/lib/code-example-stage.js';
 import {codeExampleSurfaces, groupCodeExamples} from '../overlay/scratch-gui/src/lib/code-example-library.js';
 import {circuitGalleryExample, resolveExampleBench} from '../overlay/scratch-gui/src/lib/example-bench.js';
-import {parseIntelHex} from 'bw-board/intel-hex.js';
+import {parseIntelHex} from 'cw-board/intel-hex.js';
 import {circuitExamplesWithArtwork} from '../overlay/scratch-gui/src/lib/gallery-artwork.js';
 import {crispLibExampleGallery, resolveCrispLibGalleryChoice} from '../overlay/scratch-gui/src/lib/crisplib-example-gallery.js';
 import {scopeAfter} from './helpers/js-scope.mjs';

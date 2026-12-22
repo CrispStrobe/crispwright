@@ -11,7 +11,7 @@
  *      simulated at.
  *
  *   2. THE ENGINES. Real sketch images, compiled by the service and kept in
- *      test/fixtures/arduino-sketch-images.json, run on the PINNED bw-board
+ *      test/fixtures/arduino-sketch-images.json, run on the PINNED cw-board
  *      exactly as attachAvr8js runs a firmware image: createDebugTarget(kind,
  *      {hex, symbols: null, clockHz}). The Uno must print what its C++ says
  *      over the USART; the ATtinys have no USART, so their LED must blink at
@@ -24,7 +24,7 @@
  *      symbols and a project with no pins reach the AVR attach without
  *      throwing.
  *
- * The Mega was held out of the route until bw-board #41 fixed its data space;
+ * The Mega was held out of the route until cw-board #41 fixed its data space;
  * it now runs the same C++ sketch the Uno does.
  */
 import test from 'node:test';
@@ -157,7 +157,7 @@ test('the starters: Serial sketches only where there is a USART', () => {
 
 // ------------------------------------------------------------- the engines
 
-const BW_BOARD = packageSourceRoot('bw-board');
+const BW_BOARD = packageSourceRoot('cw-board');
 const bw = await import(pathToFileURL(path.join(BW_BOARD, 'index.js')).href);
 (await import(pathToFileURL(path.join(BW_BOARD, 'register-all.js')).href)).registerAllDevices();
 
@@ -212,7 +212,7 @@ for (const [id, portB, ledBit] of [['attiny85', 0x38, 1], ['attiny88', 0x25, 5]]
 }
 
 test('a Mega sketch prints over Serial on the atmega2560 engine', async () => {
-    // Held as a GAP until bw-board #41: the pinned engine ended the 2560's
+    // Held as a GAP until cw-board #41: the pinned engine ended the 2560's
     // data space below RAMEND, so this image reset-looped and printed
     // nothing. The pin that fixed it is the one this test runs on.
     const b = route.sketchBoardFor('arduino-mega');
@@ -398,7 +398,7 @@ test('the Arduboy asks for no symbols (its 28 KB is tight, and the console has n
 });
 
 test('the EEPROM starter completes: a write finishes and the count prints', async () => {
-    // Before bw-board e8b927b the engine had no EEPROM peripheral: EEPE never
+    // Before cw-board e8b927b the engine had no EEPROM peripheral: EEPE never
     // cleared, EEPROM.write() waited forever and this printed nothing at all.
     const fx = fixtures['arduino-uno-eeprom'];
     assert.equal(fx.source, arduinoSketchExamplesFor('arduino-uno').find(e => e.id === 'ino-eeprom').source,

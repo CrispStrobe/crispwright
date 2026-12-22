@@ -2,7 +2,7 @@
 /**
  * Real-browser CP1 component gate, with explicit test dependency and engine roots.
  * It uses only original synthetic firmware and never reads a historical ROM.
- * Run: node scripts/verify-cp1-panel-browser.mjs --deps ../cw-circuit-ui/node_modules --board ../bw-board --executable /usr/bin/chromium
+ * Run: node scripts/verify-cp1-panel-browser.mjs --deps ../cw-circuit-ui/node_modules --board ../cw-board --executable /usr/bin/chromium
  * This gate must report failure if the environment cannot launch a browser.
  */
 import assert from 'node:assert/strict';
@@ -12,7 +12,7 @@ import {fileURLToPath} from 'node:url';
 import {cp1BrowserFixture} from './lib/cp1-browser-fixture.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const option=flag=>{const i=process.argv.indexOf(flag);return i<0?null:process.argv[i+1];};
-if(!option('--deps')||!option('--board'))throw Error('Pass explicit --deps <node_modules> and --board <bw-board checkout> paths.');
+if(!option('--deps')||!option('--board'))throw Error('Pass explicit --deps <node_modules> and --board <cw-board checkout> paths.');
 const deps=path.resolve(root,option('--deps'));
 const compilerDeps=path.resolve(root,option('--compiler-deps')||option('--deps'));
 const board=path.resolve(root,option('--board'));

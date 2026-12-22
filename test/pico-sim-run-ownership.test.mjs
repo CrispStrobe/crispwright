@@ -62,8 +62,8 @@ function fixture (options = {}) {
         return adapter;
     };
     const modules = {
-        'bw-board': {BoardImpl: Board, inferNetlist: () => ({parts: [], nets: []})},
-        'bw-board/rp2040js-adapter': {createRp2040jsAdapter: createAdapter},
+        'cw-board': {BoardImpl: Board, inferNetlist: () => ({parts: [], nets: []})},
+        'cw-board/rp2040js-adapter': {createRp2040jsAdapter: createAdapter},
         './bw-debug/resolve-netlist.js': {resolveNetlist: async () => {
             if (options.netlistGate) await options.netlistGate;
             return {parts: [], nets: []};

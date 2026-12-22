@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: BSD-3-Clause
-import {BoardImpl} from 'bw-board/board.js';
-import {registerAllDevices} from 'bw-board/register-all.js';
-import {inferNetlist, checkWiring} from 'bw-board/infer-netlist.js';
-import {getDevice} from 'bw-board/devices.js';
-import {resolvePortableGpioController} from 'bw-board/portable-gpio.js';
+import {BoardImpl} from 'cw-board/board.js';
+import {registerAllDevices} from 'cw-board/register-all.js';
+import {inferNetlist, checkWiring} from 'cw-board/infer-netlist.js';
+import {getDevice} from 'cw-board/devices.js';
+import {resolvePortableGpioController} from 'cw-board/portable-gpio.js';
 import {setEngine} from 'cw-circuit-ui/engine.js';
 import {Circuit} from 'cw-circuit-ui/model/circuit.js';
 import {compileCircuitProgram} from '../../overlay/scratch-gui/src/lib/bw-lang/compile-circuit-program.js';

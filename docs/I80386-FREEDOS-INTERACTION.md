@@ -4,13 +4,13 @@ The optional interaction mode extends `scripts/verify-i80386-freedos-real-browse
 
 ## Reproduce
 
-Use a bw-board checkout matching the application's dependency and an already built Lite app. FreeDOS media stays outside the repository. Obtain FreeDOS 1.4 from the [official release directory](https://download.freedos.org/1.4/): `FD14-FloppyEdition.zip`, member `120m/x86BOOT.img`. The expected archive SHA-256 is `45b1fa7c52dd996c3bfa5e352ffcd410781b952a6ad629f15a4c9ec4bbaefc5a`; the 1,228,800-byte floppy SHA-256 is `03df6088be016e57a6c44275f5bb9ab0244db71de1360957fd76ba83243b6a77`. Review the exact distribution's component terms before redistributing media; this probe does not bundle it.
+Use a cw-board checkout matching the application's dependency and an already built Lite app. FreeDOS media stays outside the repository. Obtain FreeDOS 1.4 from the [official release directory](https://download.freedos.org/1.4/): `FD14-FloppyEdition.zip`, member `120m/x86BOOT.img`. The expected archive SHA-256 is `45b1fa7c52dd996c3bfa5e352ffcd410781b952a6ad629f15a4c9ec4bbaefc5a`; the 1,228,800-byte floppy SHA-256 is `03df6088be016e57a6c44275f5bb9ab0244db71de1360957fd76ba83243b6a77`. Review the exact distribution's component terms before redistributing media; this probe does not bundle it.
 
 From the Lite repository root, with the board checkout alongside it:
 
 ```sh
 mkdir -p media evidence
-node scripts/prepare-i80386-freedos-interaction.mjs ../bw-board media/type1-hdd.img
+node scripts/prepare-i80386-freedos-interaction.mjs ../cw-board media/type1-hdd.img
 FREEDOS_IMAGE=media/x86BOOT-1200.img \
 FREEDOS_HDD=media/type1-hdd.img \
 FREEDOS_GUI_BUILD=packages/scratch-gui/build \

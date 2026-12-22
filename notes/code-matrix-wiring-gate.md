@@ -22,7 +22,7 @@ This section holds what the lane's PLAN.md tasks need beyond that.
   `controls` job fails on the same `i80386-hdd-gui` guard projections). Both wait
   for #2806 (`fix/workflow-byte-tests-6b54697`): once it merges, merge main into
   each and merge them when green.
-- brickwright #2781 (`feat/wired-386dx-machines`): pins bw-board `fd543317` and
+- brickwright #2781 (`feat/wired-386dx-machines`): pins cw-board `fd543317` and
   cw-circuit-ui `dc30669e`. The converter session's #2803 has pins that descend
   from these, so #2781 merges first. Once the workflow byte-test repair lands on
   main, merge main into #2781 before merging it.
@@ -31,10 +31,10 @@ This section holds what the lane's PLAN.md tasks need beyond that.
   - `lab-one-transistor-radio`: earphone current 0.48 mA, expected 0.745 mA;
   - `lab-noise-hiss`;
   - the "8 ohm" wording, which the claim checker reads as a resistor.
-  Suspected cause: bw-board #887 takes speaker and earphone samples only from
-  accepted transient steps. Fix that in bw-board, bump #308's bw-board pin, then
+  Suspected cause: cw-board #887 takes speaker and earphone samples only from
+  accepted transient steps. Fix that in cw-board, bump #308's cw-board pin, then
   merge #308.
-  The open fix is bw-board #889, "Seed a transducer's tone tracker from the
+  The open fix is cw-board #889, "Seed a transducer's tone tracker from the
   coil's DC operating point".
 
 ### Workflow byte tests
@@ -110,7 +110,7 @@ the whole handoff; the history behind it is in `lanes/2026-12-09-wiring-gate.md`
   Main has no required status checks, so `gh pr merge --auto` merged #2637 at once,
   before CI on its final head. That head (cb3d756ed) merged main in; its CI is main's
   push CI on 10b14e92c.
-- Pins: bw-board a4e8d567, cw-circuit-ui afc665ee (from the #2609 base), sb3-creator
+- Pins: cw-board a4e8d567, cw-circuit-ui afc665ee (from the #2609 base), sb3-creator
   f7c50205 = sb3-creator main after merging its stack #300 -> #302 -> #301 (identical tree
   to the green fa7ec87f; the 47 stale ESP8266 MCU seats are gone).
 - CI at fe9bc54c1: everything green except the CrispBASIC workflow's production job,

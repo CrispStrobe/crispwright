@@ -128,7 +128,7 @@ export async function runNativeBenchmark (assets, {signal, onProgress} = {}) {
     await verifyBytes(program, catalog[project].files[imageName], imageName);
     cancelled(signal);
     const {ExperimentalI80386ATMachine, PCAT80386_EXPERIMENTAL} =
-        await import(/* webpackChunkName: "bw-board-i80386" */ 'bw-board/experimental/i80386-at-machine.js');
+        await import(/* webpackChunkName: "bw-board-i80386" */ 'cw-board/experimental/i80386-at-machine.js');
     cancelled(signal);
     const identity = {backend: 'ExperimentalI80386ATMachine', mediaCommit: assets.mediaCommit,
         imageSha256: catalog[project].files[imageName].sha256};
@@ -141,7 +141,7 @@ export async function runNativeBenchmark (assets, {signal, onProgress} = {}) {
         return {...identity, ...await runRawBenchmark({manifest, program, machine, serial, signal, onProgress})};
     }
     const {createDos8086, trapRegion} =
-        await import(/* webpackChunkName: "bw-native-benchmark-dos" */ 'bw-board/i8086-dos.js');
+        await import(/* webpackChunkName: "bw-native-benchmark-dos" */ 'cw-board/i8086-dos.js');
     cancelled(signal);
     const machine = new ExperimentalI80386ATMachine({...PCAT80386_EXPERIMENTAL,
         regions: [...PCAT80386_EXPERIMENTAL.regions, trapRegion()]});

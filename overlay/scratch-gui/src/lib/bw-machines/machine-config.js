@@ -14,7 +14,7 @@
  *  carry the choice so nobody tries to boot FreeDOS on a wired breadboard. */
 export const EXECUTION_MODES = Object.freeze(['functional', 'wired', 'auto']);
 
-/** Target kinds a config may name. Mirrors bw-board's media/target registry
+/** Target kinds a config may name. Mirrors cw-board's media/target registry
  *  (machine-media.js `SLOTS`, debug-runner `selectDebugTargetKind`). Kept as a
  *  data list, not a hardcoded switch, so a new kind is one entry. */
 export const MACHINE_KINDS = Object.freeze([
@@ -27,7 +27,7 @@ export const MACHINE_KINDS = Object.freeze([
     // plus an initramfs (`initrd` slot) — debug-runner's attachRiscV32Linux.
     'riscv32',
     // The RP2040 (Cortex-M0+). Its media-lab bundle is a pico-sdk `.uf2` in a
-    // `flash` slot (PicoBB — BBC BASIC for the Pico) — booted via bw-board's
+    // `flash` slot (PicoBB — BBC BASIC for the Pico) — booted via cw-board's
     // runRp2040Bundle path in debug-runner's attachRp2040jsBundle, with the
     // UART0 console on the debug panel's serial terminal.
     'rp2040js'
@@ -111,7 +111,7 @@ export const INPUT_WIDGET_TYPES = Object.freeze(['keyboard', 'keypad']);
 /** Coerce one panel-widget declaration to canonical shape. A widget names a
  *  `simplevga` (or other display) face the manifest wants placed, and — when
  *  `source: 'video'` — bound to the machine's framebuffer. `config`/`layout`
- *  pass through verbatim to bw-board's `addWidget(name, type, config, layout)`. */
+ *  pass through verbatim to cw-board's `addWidget(name, type, config, layout)`. */
 function normalizeWidget(w) {
     if (!isObj(w)) return null;
     const name = isStr(w.name) ? w.name : null;
@@ -204,7 +204,7 @@ export function normalizeMachineConfig(cfg) {
         quirks: Array.isArray(c.quirks) ? [...c.quirks] : [],
         // `machineConfig` is the manifest's own machine preset: a STRING name
         // ('PCXT8086') the boot path resolves, or an inline `{regions, chips}`
-        // (the Eater 6502 case). Carried verbatim — it is bw-board's language,
+        // (the Eater 6502 case). Carried verbatim — it is cw-board's language,
         // not ours to rewrite (design §2: "One schema, shared by GUI and CLI").
         machineConfig: c.machineConfig != null ? c.machineConfig : null,
         // Panel widgets the manifest declares (design §4.2 "manifests must
@@ -229,7 +229,7 @@ export function normalizeMachineConfig(cfg) {
  * Per-mode boot essentials (design §8 step 1):
  *   - functional / auto: a known `machine`, a `cpu.variant`, and at least one
  *     bootable `slot` with a url. For an **i80386** additionally a BIOS source
- *     (a `bios` field or a `bios` slot) — bw-board marks the 386 `bios` slot
+ *     (a `bios` field or a `bios` slot) — cw-board marks the 386 `bios` slot
  *     `required: true` because no 386 BIOS is vendored (freedoom manifest note:
  *     "user-supplied AT+VGA BIOS ROMs"). Non-x86 and i8086 machines are NOT
  *     required to carry a BIOS: the i8086 boot path fetches the XT BIOS itself

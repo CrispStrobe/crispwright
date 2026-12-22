@@ -16,7 +16,7 @@ import {mkdir, mkdtemp, readFile, writeFile} from 'node:fs/promises';
 import {dirname, extname, join, normalize, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright';
-import {buildFont} from '../node_modules/bw-board/src/i8086-cga.js';
+import {buildFont} from '../node_modules/cw-board/src/i8086-cga.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const probePath = fileURLToPath(import.meta.url);
@@ -69,7 +69,7 @@ const keyScans = [];
 const report = {schema:'brickwright-lite.i80386-doom-real-browser.v1',passed:false,
     buildCommit:null,buildIndexSha256:sha256(await readFile(join(build,'index.html'))),
     probeSha256:sha256(await readFile(probePath)),
-    boardPin:JSON.parse(await readFile(join(root,'vendor-pins.json'),'utf8'))['bw-board'],
+    boardPin:JSON.parse(await readFile(join(root,'vendor-pins.json'),'utf8'))['cw-board'],
     mediaSha256,maxMs,output,errors,milestones,keyScans,inputs:[],graphics:[],
     textCaptures:[],commandEchoVerified:false,completion:null};
 const capture = async label => {
@@ -180,7 +180,7 @@ const guestState = async () => page.evaluate(async () => {
     }
     const rows = [];
     if (v?.width === 720 && v?.height === 400 && v.rgba && window.__doomProbe.font) {
-        // Decode the exact public-domain glyphs used by bw-board's 9x16 text
+        // Decode the exact public-domain glyphs used by cw-board's 9x16 text
         // renderer from the guest video frame. The 9th column is always blank
         // for ASCII and supplies a per-cell background-color sample.
         const font = window.__doomProbe.font;

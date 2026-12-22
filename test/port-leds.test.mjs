@@ -46,7 +46,7 @@ test('the hex read-out shows undriven bits as dashes, not zeros', () => {
 test('state is asked per render, never captured', () => {
     // Port state changes every instruction. A snapshot passed as a prop would
     // draw a photograph -- the same mistake as putting `value` in a
-    // capability, which the bw-board test pins from the other side.
+    // capability, which the cw-board test pins from the other side.
     assert.match(leds, /outputsFn\}\)/, 'the component takes a FUNCTION');
     assert.match(leds, /typeof outputsFn === 'function' \? outputsFn\(\) : null/);
     assert.match(runner, /runner\.outputs = \(\) => target\.outputs\(\)/,

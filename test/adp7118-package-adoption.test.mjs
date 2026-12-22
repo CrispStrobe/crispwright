@@ -6,7 +6,7 @@ import {spawnSync} from 'node:child_process';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {loadCircuitModel} from '../scripts/lib/polarity-oracle.mjs';
-import {REFUSED} from '../overlay/scratch-gui/src/lib/bw-parts/profiles.js';
+import {REFUSED} from '../overlay/scratch-gui/src/lib/cw-parts/profiles.js';
 
 const root = path.resolve(import.meta.dirname, '..');
 const fixture = JSON.parse(readFileSync(
@@ -92,7 +92,7 @@ test('installed Lite packages CLI measures every startup sample and the independ
         assert.equal(receipt.invocation.BW_BOARD, null);
         // The CLI reports its own development declaration separately from the
         // observed installed engine; a consumer pin bump does not rewrite CUI.
-        assert.equal(receipt.engine.declaredPackageSpec, cuiPackage.devDependencies['bw-board']);
+        assert.equal(receipt.engine.declaredPackageSpec, cuiPackage.devDependencies['cw-board']);
         assert.deepEqual(receipt.report, report);
     } finally {rmSync(dir, {recursive: true, force: true});}
 });

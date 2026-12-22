@@ -78,10 +78,10 @@ test('MUTATION: the version-1 diode lesson is flagged — a static bench cannot 
     const one = blocking.find(f => f.evidence.demand === 'alternating-source');
     // The distinction that matters is NOT "is the bench static?" — and this
     // number has now moved in both directions, which is the point. Admitting the
-    // LED operating point (bw-board 157caed0 — an LED is solved on the diode's
+    // LED operating point (cw-board 157caed0 — an LED is solved on the diode's
     // junction terms instead of refused by kind) and making vcc a turnable
     // supply (ebf77e9e) took 42-diode-rectifier from ONE distinct DC state to
-    // THREE across its control extremes. bw-board 0a3b3bd9 then took the supply
+    // THREE across its control extremes. cw-board 0a3b3bd9 then took the supply
     // back out of getControls — a rail sets the operating point, it is not a
     // stimulus the learner turns — and with no controllable part left on this
     // bench the count returns to ONE.

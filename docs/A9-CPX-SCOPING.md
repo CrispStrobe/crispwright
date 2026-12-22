@@ -1,7 +1,7 @@
 # A9 scoping — Circuit Playground Express device world, then translator
 
 Read-only research, 2026-10-13. Heads read: Lite origin/main `28c1f26f`, sb3-creator origin/main `c47b9680`
-(Lite vendors `504abe93`, vendor-pins.json:4), bw-board origin/master `4db35f1c` (Lite pins `7254f240`),
+(Lite vendors `504abe93`, vendor-pins.json:4), cw-board origin/master `4db35f1c` (Lite pins `7254f240`),
 cw-circuit-ui `5f336b24` (= Lite's pin, package.json:149), labwired-core origin/main `709eb97f`.
 **[R]** = read/measured here; **[I]** = inference, not verified.
 
@@ -47,7 +47,7 @@ cw-circuit-ui `5f336b24` (= Lite's pin, package.json:149), labwired-core origin/
   (`core: micropython`), ev3, arcade/pybadge/pybadge-lc/samd51 (`core: samd51`; pybadge declares `neopixels: 5,
   accelerometer: 'lis3dh'`, :20842); unknown DEVICE is refused (:4444). B3's test therefore passes CPX declarations
   directly (Lite test/makecode-board-seated-inference.test.mjs:16-18, 39-42).
-- [R] Board part (B3, OPEN-TASKS:58): bw-board `circuit_playground_express` = 14 pads a0–a7, 3v3×2, gnd×3, vout, pads
+- [R] Board part (B3, OPEN-TASKS:58): cw-board `circuit_playground_express` = 14 pads a0–a7, 3v3×2, gnd×3, vout, pads
   only — "Onboard NeoPixels, buttons, slide switch and sensors belong to the board, not to pads" (board-kinds.js:363-372,
   399). cw-circuit-ui: seated inference `makeCodeBoardFor` with aliases cpx/adafruit (infer-seated.js:41-45), face = the
   pxt-adafruit sim SVG as a static image (BoardCanvas.jsx:721-740, board-geometry.js:74) — no live NeoPixel/button state.
@@ -59,7 +59,7 @@ cw-circuit-ui `5f336b24` (= Lite's pin, package.json:149), labwired-core origin/
   ASF4** (base-licences.js:77-79, ASF4 licence :47) — never run in Lite, only downloaded.
 
 ## Q4 — device world: have vs missing
-| CPX feature | Dialect/VM today | Circuit (bw-board/cw-circuit-ui) | Missing |
+| CPX feature | Dialect/VM today | Circuit (cw-board/cw-circuit-ui) | Missing |
 |---|---|---|---|
 | 10-pixel ring | `devices` words `set neopixel I to R G B on STRIP` (sb3-creator.js:6842, Lite overlay `devices` ext); Arcade VM `neopixels[]` state + pane (arcade/index.js:840, arcade-device-pane.jsx:97,187) | `neopixel` part w/ `control('neopixel')` (display.js:38-70) | CPX words (setAll, setPixelColor, brightness, graph); a live ring on the CPX face or pane; animations |
 | Buttons A/B, slide switch | micro:bit+ button words; Arcade buttons state | `button`, `switch`, `slide_switch` | CPX state + face controls |
@@ -79,7 +79,7 @@ cw-circuit-ui `5f336b24` (= Lite's pin, package.json:149), labwired-core origin/
   RAM, PORT ✅, SERCOM **USART only**, NVIC, SysTick, declarative PM/SYSCTRL/GCLK/WDT/NVMCTRL. Not modelled (doc :92-96):
   SERCOM SPI/I²C, EIC, USB, TCC0–2, TC3–5, ADC, DAC, AC, I²S, DMAC, EVSYS, RTC. Tier "sim-validated, no silicon diff".
   No CPX board/system yaml exists.
-- [R] UF2→ELF exists: bw-board src/uf2-to-elf.js (generic; entry = reset vector of first segment; RP2040 special-cased),
+- [R] UF2→ELF exists: cw-board src/uf2-to-elf.js (generic; entry = reset vector of first segment; RP2040 special-cased),
   used by labwired-adapter.js:171-177 for firmware-only runs.
 - [I] CODAL-CPX needs at least I²C (LIS3DH), ADC (light/temp/mic level), DAC/TC (speaker), EIC (buttons), a TC-based
   system timer, USB (HF2 enabled in pxt.json yotta config), and timing-exact GPIO for the bit-banged NeoPixels on PB23.
@@ -126,7 +126,7 @@ setThreshold`; network: IR and cable send/receive; `keyboard`, `mouse`, `gamepad
 ## Risks / unknowns
 - Version gap: 1.6.8 served vs the live editor (tag v10.10.10 exists) — newer projects may use APIs not in 1.6.8 [unknown].
 - Event semantics: MakeCode handlers become polled scripts (micro:bit precedent) — edge/timing differences must be named.
-- Five repos move (sb3-creator, extensions, cw-circuit-ui if the face goes live, Lite; bw-board only if new parts) —
+- Five repos move (sb3-creator, extensions, cw-circuit-ui if the face goes live, Lite; cw-board only if new parts) —
   Lite pin bump ripples ~8 surfaces (memory: lite-pin-bump-ripple-surfaces).
 - The CPX MakeCode sim pane already runs CPX faithfully; the device world must not regress it (keep both paths).
 - LabWired route: large peripheral gap + ASF4 licence; nothing measured.

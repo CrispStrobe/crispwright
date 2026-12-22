@@ -117,7 +117,7 @@ export async function verifyOwnedConsoleBundleSource({root, executable, qualific
         assert(patch.trim(), 'experimental qualification retains its nonempty sync patch');
         assert.deepEqual(qualification.changedPaths, git(['diff', '--name-only', 'HEAD', '--']).trim().split('\n'));
     }
-    for (const name of ['bw-board', 'cw-circuit-ui']) {
+    for (const name of ['cw-board', 'cw-circuit-ui']) {
         assert.equal(pins[name], committedPins[name], `${name} retains its committed pin`);
         assert.equal(qualification.npmPins[name], pins[name], `${name} matches the manifest`);
     }

@@ -2,8 +2,8 @@ import {describe, test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {EventEmitter} from 'node:events';
-import {ControllerPanel} from 'bw-board/controller.js';
-import {bindPanelToBoard} from 'bw-board/controller-binding.js';
+import {ControllerPanel} from 'cw-board/controller.js';
+import {bindPanelToBoard} from 'cw-board/controller-binding.js';
 import {clearControllerPanel} from '../overlay/scratch-gui/src/lib/controller-inputs.js';
 import {scopeAfter} from './helpers/js-scope.mjs';
 import {useProduction} from './helpers/controller-gui-effect.mjs';
@@ -186,8 +186,8 @@ describe('mounted project consumers obey replacement outcomes', () => {
 test('hidden Circuit replacement preserves the saved supply and live model identity',async()=>{
  const {Circuit}=await import('cw-circuit-ui/model/circuit.js');
  const {setEngine}=await import('cw-circuit-ui/engine.js');
- const {BoardImpl}=await import('bw-board/board.js');
- const {inferNetlist,checkWiring}=await import('bw-board/infer-netlist.js');
+ const {BoardImpl}=await import('cw-board/board.js');
+ const {inferNetlist,checkWiring}=await import('cw-board/infer-netlist.js');
  setEngine({BoardImpl,inferNetlist,checkWiring});
  const body=/this\._applyToLiveCircuit = \(data, parsedCircuit\) => \{([\s\S]*?)\n        \};/.exec(circuit);
  assert.ok(body,'test executes the actual hidden host replacement');

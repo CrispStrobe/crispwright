@@ -2,7 +2,7 @@
 // browser and read back the program it produced — the enabling primitive behind
 // "Pascal via ACK" / "GW-BASIC" in the code tab.
 //
-// It rests entirely on capabilities the pinned bw-board already has: the DOS
+// It rests entirely on capabilities the pinned cw-board already has: the DOS
 // service bench loads MZ .EXE and .COM (i8086-dos.js `loadExe`/`loadCom` — the
 // heap is even sized for LINK/MASM), and its INT 21h implements real file I/O
 // (create/open/read/write) against a `Map<name, Uint8Array>` disk. So a compiler

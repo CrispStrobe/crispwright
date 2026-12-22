@@ -58,7 +58,7 @@ async function buildRoutes (source, {mutateCrlf = false, mutateProject = null} =
     const {compileC8086} = await import(new URL('bw-asm/assemble-route.js', L).href);
     const seams = {compileC: nodeCompileC};
     if (mutateCrlf) {
-        const {assemble} = await importPackageSource('bw-board/i8086-asm.js');
+        const {assemble} = await importPackageSource('cw-board/i8086-asm.js');
         seams.assembleLocal = async assembly => {
             const crlf = [
                 '    mov dl, 0Dh', '    mov ah, 02h', '    int 21h',
@@ -209,7 +209,7 @@ test('a numeric-print call with helper injection removed fails by unresolved sym
         const body = compiled.asm
             .replace(/^\s*bits\s+16\s*$/im, '')
             .replace(/^\s*extern\s+_bw_outb\s*$/im, '');
-        const {assemble} = await importPackageSource('bw-board/i8086-asm.js');
+        const {assemble} = await importPackageSource('cw-board/i8086-asm.js');
         assert.throws(() => assemble([
             'bits 16',
             'org 100h',

@@ -4,7 +4,7 @@
 // WHAT WAS OPEN. test/i8086-bios-provenance.test.mjs checks the committed
 // i8086-bios.bin against its manifest (sha256, size, the pin has not moved) and
 // re-verifies the ancestry claim against real history — but ONLY when
-// BW_BOARD_DIR names a bw-board checkout, which CI does not have, because the
+// BW_BOARD_DIR names a cw-board checkout, which CI does not have, because the
 // ROM's source `rom/bios.asm` was not vendored. So the one check that matters
 // most — "this binary is what our assembler makes from this source" — never ran
 // where it counts. A binary asserted only against a hash of ITSELF, and against
@@ -44,11 +44,11 @@ const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..');
 const ROM = join(repo, 'overlay/scratch-gui/static/roms/i8086-bios.bin');
 const SOURCE = join(repo, 'overlay/scratch-gui/static/roms/i8086-bios.asm');
-const ASSEMBLER = join(repo, 'node_modules/bw-board/src/i8086-asm.js');
+const ASSEMBLER = join(repo, 'node_modules/cw-board/src/i8086-asm.js');
 const MANIFEST = join(repo, 'overlay/scratch-gui/static/roms/i8086-bios.provenance.json');
 
-const REL_SOURCE = 'overlay/scratch-gui/static/roms/i8086-bios.asm  (bw-board rom/bios.asm)';
-const REL_ASSEMBLER = 'node_modules/bw-board/src/i8086-asm.js';
+const REL_SOURCE = 'overlay/scratch-gui/static/roms/i8086-bios.asm  (cw-board rom/bios.asm)';
+const REL_ASSEMBLER = 'node_modules/cw-board/src/i8086-asm.js';
 
 const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
 
@@ -57,11 +57,11 @@ test('the ROM source is vendored and the manifest re-derives its sha256', () => 
     // a source hash must FAIL, not read as "nothing to re-derive".
     assert.ok(existsSync(SOURCE),
         `${SOURCE} is missing. The 8086 BIOS source must be vendored beside the ROM so this `
-        + 'gate can rebuild it offline. Run: node scripts/sync-i8086-bios.mjs --dir <bw-board> --record');
+        + 'gate can rebuild it offline. Run: node scripts/sync-i8086-bios.mjs --dir <cw-board> --record');
     const m = JSON.parse(readFileSync(MANIFEST, 'utf8'));
     assert.ok(m.source && typeof m.source.sha256 === 'string',
         'the manifest has no source.sha256. It was written before the source was vendored; '
-        + 're-run scripts/sync-i8086-bios.mjs --dir <bw-board> --record.');
+        + 're-run scripts/sync-i8086-bios.mjs --dir <cw-board> --record.');
     assert.match(m.source.sha256, /^[0-9a-f]{64}$/, 'manifest source.sha256 is not a sha256');
     // Re-derive from the bytes on disk — never compare the manifest with itself.
     const onDisk = sha256(readFileSync(SOURCE));
@@ -73,7 +73,7 @@ test('the ROM source is vendored and the manifest re-derives its sha256', () => 
         + 'If this was a deliberate re-vendor, re-run scripts/sync-i8086-bios.mjs --record so the '
         + 'ROM and both hashes move together. If it was not, the source was edited in place — '
         + 'which the ROM does not reflect.');
-    // Vendored terms travel with the file (DoD): bw-board is MIT, like the assembler.
+    // Vendored terms travel with the file (DoD): cw-board is MIT, like the assembler.
     assert.equal(m.source.license, 'MIT', 'the vendored source licence in the manifest is not MIT');
 });
 
@@ -88,7 +88,7 @@ test('the vendored assembler matches the manifest (so a mismatch names the assem
         + `    manifest: ${m.assembler.sha256}\n`
         + 'A new assembler can turn the same source into different bytes, so the shipped ROM is '
         + 'no longer known to be this tree\'s output. Re-run scripts/sync-i8086-bios.mjs --dir '
-        + '<bw-board> to see whether the output actually moved.');
+        + '<cw-board> to see whether the output actually moved.');
 });
 
 test('the committed ROM is exactly what lite\'s assembler makes from the vendored source', async () => {
@@ -116,7 +116,7 @@ test('the committed ROM is exactly what lite\'s assembler makes from the vendore
             + 'This is a PARTIAL re-vendor: one of the two inputs above moved and the ROM was not '
             + 'rebuilt (or the ROM was replaced without either). The two inputs are named so you '
             + 'do not go looking in the .bin, which is the file that is correct until proven wrong. '
-            + 'Rebuild with scripts/sync-i8086-bios.mjs --dir <bw-board> --write, or restore whichever '
+            + 'Rebuild with scripts/sync-i8086-bios.mjs --dir <cw-board> --write, or restore whichever '
             + 'input regressed.');
     }
 });

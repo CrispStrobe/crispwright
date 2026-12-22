@@ -37,7 +37,7 @@ The CPU runs the ROM; the CP1 machine maps the 8155 bus and pins; the circuit so
 
 Follow Lite's existing `test/b8-one-board-per-run.test.mjs` ownership contract. Do not implement a second CP1 interpreter in the panel.
 
-## 2. Device models in bw-board
+## 2. Device models in cw-board
 
 ### Reference selection
 
@@ -54,7 +54,7 @@ Sources:
 - https://github.com/asig/kosmos-cp1
 - https://github.com/lambdamikel/kosmos-cp1-emulator
 
-Prefer independently authored JavaScript matching bw-board's existing small-core style. WASM extraction is possible but incurs framework/dependency work. A compact CP1-specific oracle does not establish complete generic 8049 or 8155 support.
+Prefer independently authored JavaScript matching cw-board's existing small-core style. WASM extraction is possible but incurs framework/dependency work. A compact CP1-specific oracle does not establish complete generic 8049 or 8155 support.
 
 ### CPU scope
 
@@ -184,7 +184,7 @@ Checkpoints include CPU internal state, both 8155s, timer/interrupt phase, time,
 
 | Owner | Changes |
 |---|---|
-| bw-board | CPU, 8155, machine, adapter/debug, registration, snapshots |
+| cw-board | CPU, 8155, machine, adapter/debug, registration, snapshots |
 | cw-circuit-ui | Parts/terminals/art, schematic, extraction, circuit views |
 | sb3-creator | Language tooling where appropriate, examples, curriculum assets |
 | brickwright-lite | Target routing, Code/Widgets, Machine Manager, persistence, lessons |

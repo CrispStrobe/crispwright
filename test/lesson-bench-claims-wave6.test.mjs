@@ -4,7 +4,7 @@ import {packageSourceRoot} from './helpers/package-source.mjs';
  *
  * Wave 6 goes back to circuits, so it goes back to Wave 1's instrument: the
  * example is SOLVED through `scripts/lesson-bench.mjs` — `cw-circuit-ui`'s
- * `Circuit.fromJSON` over a fully-registered `bw-board` — and every number
+ * `Circuit.fromJSON` over a fully-registered `cw-board` — and every number
  * below comes out of that. What is new is that half this wave's checkpoints
  * name the FREQUENCY-domain instruments, so this gate also drives the app's own
  * sweep (`model/sweep-runner.js` `runBode`, the same call `SweepPanel` makes)
@@ -34,7 +34,7 @@ import {balancedFrom} from './helpers/js-scope.mjs';
 const REPO = path.resolve(import.meta.dirname, '..');
 const GUI = path.join(REPO, 'overlay/scratch-gui/src');
 const CUI = packageSourceRoot('cw-circuit-ui');
-const BWB = packageSourceRoot('bw-board');
+const BWB = packageSourceRoot('cw-board');
 const WAVE = JSON.parse(readFileSync(
     path.join(GUI, 'components/gui/lesson-waves/signals-6.json'), 'utf8'));
 
@@ -125,8 +125,8 @@ test('signals-rc-response: from 0.5 tau on, the bench is textbook to four decima
 });
 
 // The OPEN DEFECT sentinel that stood here — "the t = 0 sample reads the supply,
-// not zero" — fired on 2026-08-29 at the bw-board `4ae89b5` vendor bump and was
-// retired per its own instruction. bw-board `f87adcc` makes the FIRST solve
+// not zero" — fired on 2026-08-29 at the cw-board `4ae89b5` vendor bump and was
+// retired per its own instruction. cw-board `f87adcc` makes the FIRST solve
 // honour the stored capacitor state instead of treating every capacitor as an
 // open circuit, so the reading at t = 0 is the one the lesson predicts.
 test('the t = 0 reading is zero, and the engine agrees with itself about it', async () => {
@@ -147,7 +147,7 @@ test('the scope record is chosen, and a full RC step now fits in one', async () 
     // The engine ALWAYS took `sampleRateHz` and `depth`; `ScopePanel` passed
     // neither, so every capture in the app was the default 100 kHz x 8192 =
     // 81.92 ms against a 1 s time constant. D4 records the owner as
-    // "bw-board + cw-circuit-ui" and that was wrong: every read inside the
+    // "cw-board + cw-circuit-ui" and that was wrong: every read inside the
     // engine uses ch.intervalNs and ch.depth rather than a constant, so the
     // repair is one repo (cw-circuit-ui `29f6da6`).
     const {board} = await load('43-rc-timing');
@@ -651,12 +651,12 @@ test('signals-loading: the divider error the lesson teaches is measured, decade 
 // The OPEN DEFECT sentinel that stood here — "the follower has no output limit
 // and the probe has no input impedance" — fired on 2026-08-29 at the vendor
 // bump. It was written as ONE test over two defects on the assumption they
-// would heal separately; both halves healed in the same wave (bw-board `18555e7`
+// would heal separately; both halves healed in the same wave (cw-board `18555e7`
 // for the output limit, cw-circuit-ui `3f1d194` for the meter), so it retires
 // whole rather than splitting. What replaces it is the measurement the lesson
 // asks the learner to make.
 test('signals-loading: both regimes the lesson names are now measurable', async () => {
-    // 1. The follower's output limit. `iShort` defaults to 40 mA (bw-board
+    // 1. The follower's output limit. `iShort` defaults to 40 mA (cw-board
     //    spec-updates/opamp-output-limit.md), so the buffered output holds 2.5 V
     //    while the load asks for less than that and current-limits below it.
     const at = async ohms => {
@@ -747,7 +747,7 @@ test('OPEN DEFECT: the noise lesson has no noise — the simulated sensor is bit
 // an FFT would need are an envelope" — fired on 2026-08-29 at the vendor bump
 // and was retired per its own instruction. BOTH of its halves healed:
 // cw-circuit-ui `7696656` added the spectrum view (model/fft.js + the panel's
-// second tap) and bw-board `9441e4f`+`2169d9b` added `capture: 'sample'`, the
+// second tap) and cw-board `9441e4f`+`2169d9b` added `capture: 'sample'`, the
 // true sample series a transform consumes. The envelope is still the DEFAULT,
 // deliberately — it is what keeps a narrow pulse visible at a coarse timebase —
 // so the fix is a second tap, not a change of storage, and the test says so.

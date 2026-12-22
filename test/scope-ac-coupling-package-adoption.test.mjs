@@ -42,7 +42,7 @@ function coupledRows(text) {
 function recordReceipt(t, input, mode, captured) {
     const pins = JSON.parse(readFileSync(path.join(root, 'vendor-pins.json'), 'utf8'));
     t.diagnostic('PACKAGED_SCOPE_AC_RECEIPT ' + JSON.stringify({schemaVersion: 1,
-        sourcePins: {'bw-board': pins['bw-board'], 'cw-circuit-ui': pins['cw-circuit-ui']},
+        sourcePins: {'cw-board': pins['cw-board'], 'cw-circuit-ui': pins['cw-circuit-ui']},
         inputSha256: createHash('sha256').update(readFileSync(input)).digest('hex'),
         mode, clockOrigin: 'first-retained-sample', units: {time: 's', voltage: 'V'},
         descriptor: captured.report.scope[0].coupling.descriptor,

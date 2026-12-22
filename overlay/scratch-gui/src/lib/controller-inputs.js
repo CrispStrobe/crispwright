@@ -1,5 +1,5 @@
-import {WIDGET_TYPES} from 'bw-board/controller.js';
-import {bindPanelToBoard} from 'bw-board/controller-binding.js';
+import {WIDGET_TYPES} from 'cw-board/controller.js';
+import {bindPanelToBoard} from 'cw-board/controller-binding.js';
 import {subscribeProjectStop} from './project-stop.js';
 
 /** Physical button inputs share ownership, so releasing a mouse does not release

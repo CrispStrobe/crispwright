@@ -398,7 +398,7 @@ test('capture metadata rejects absent/NaN time, shifted meter windows, wrong qua
 
 test('receipt reader requires exact installed runtime paths, input/CSV hashes, clock and original report', () => {
     const c = select('lm741-follower'), {capture} = typedFixture(c);
-    const observed = {engine: {root: '/test/installed/bw-board', sha256: 'a'.repeat(64)},
+    const observed = {engine: {root: '/test/installed/cw-board', sha256: 'a'.repeat(64)},
         cli: {root: '/test/installed/cw-circuit-ui', sha256: 'b'.repeat(64)}, csvSha256: 'c'.repeat(64),
         csvBytes: 100, report: capture.report};
     const receipt = {schemaVersion: 1, kind: 'bwc-measurement-receipt', exitCode: 0,
@@ -408,7 +408,7 @@ test('receipt reader requires exact installed runtime paths, input/CSV hashes, c
         clock: {startNs: '0', durationNs: '20000', intervalNs: '500'}, acquisition: 'watch',
         csv: {sha256: observed.csvSha256, bytes: 100}, importedCircuitSha256: 'd'.repeat(64), report: capture.report};
     assert.equal(verifyCaptureIdentity(receipt, c, observed), true);
-    for (const change of [r => { r.engine.observed.root = '/test/shadow/bw-board'; },
+    for (const change of [r => { r.engine.observed.root = '/test/shadow/cw-board'; },
         r => { r.engine.selection = 'BW_BOARD override'; }, r => { r.input.sha256 = '0'.repeat(64); },
         r => { r.csv.bytes++; }, r => { r.clock.startNs = '500'; }, r => { r.report.meters[0].reading.siValue = 9; }]) {
         const wrong = structuredClone(receipt); change(wrong);

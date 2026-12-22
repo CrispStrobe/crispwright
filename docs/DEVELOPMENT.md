@@ -447,7 +447,7 @@ firmware runtime.
 | Shared circuit gallery files and expected behavior | [Circuit example authoring](CIRCUIT-EXAMPLE-AUTHORING.md) |
 | Built-in Scratch VM extensions | `overlay/scratch-vm/` |
 | Device transport and native app packaging | `apps/tauri/` |
-| Shared emulator and board behavior | [bw-board](https://github.com/CrispStrobe/cw-board) |
+| Shared emulator and board behavior | [cw-board](https://github.com/CrispStrobe/cw-board) |
 | Shared circuit editor, solvers, and instrument tools | [cw-circuit-ui](https://github.com/CrispStrobe/cw-circuit-ui) |
 | Blocks and text conversion | [sb3-creator](https://github.com/CrispStrobe/sb3-creator) |
 | Compiler and runtime behavior | [ACK](https://github.com/CrispStrobe/ack), [Cowgol](https://github.com/CrispStrobe/cowgol), or [CrispBASIC](https://github.com/CrispStrobe/crispbasic) |

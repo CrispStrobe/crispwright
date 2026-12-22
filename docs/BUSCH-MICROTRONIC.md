@@ -1,7 +1,7 @@
 # Busch Microtronic 2090 in Circuits
 
 The first integration adds a runnable Microtronic component to the Circuits
-palette. Its execution and electrical state belong to `bw-board`; its panel,
+palette. Its execution and electrical state belong to `cw-board`; its panel,
 terminals and artwork belong to `cw-circuit-ui`. CrispWright consumes both
 through its normal exact package pins.
 

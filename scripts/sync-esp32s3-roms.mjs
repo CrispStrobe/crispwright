@@ -12,7 +12,7 @@ import {fetchRetry} from './lib-pin.mjs';
 import {readEsp32S3RomResponse} from '../overlay/scratch-gui/src/lib/bw-debug/esp32s3-firmware.js';
 
 const guiRequire = createRequire(new URL('../packages/scratch-gui/package.json', import.meta.url));
-const firmwareBoot = pathToFileURL(guiRequire.resolve('bw-board/labwired-firmware-boot.js'));
+const firmwareBoot = pathToFileURL(guiRequire.resolve('cw-board/labwired-firmware-boot.js'));
 const {ESP32S3_FLASH_BOOT_ROMS, ESP32S3_FLASH_BOOT_ROM_SOURCE} = await import(firmwareBoot);
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');

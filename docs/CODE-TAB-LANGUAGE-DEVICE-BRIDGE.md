@@ -29,7 +29,7 @@ small, deliberate integration and one surface decision.
    reaches the host"). fe (C functions) and partcl (Tcl commands) have the
    equivalent extension point.
 
-2. **The DOS bench already exposes port I/O.** `bw-board`'s i8086 machine fires
+2. **The DOS bench already exposes port I/O.** `cw-board`'s i8086 machine fires
    `machine.hooks.onPortAccess({dir: 'out'|'in', port, value})` on every `OUT`
    and `IN` (`src/i8086-machine.js`). An 8086 `OUT dx, al` emitted by a host
    syscall is observable by the embedder — the lite DOS runner — which can map a
@@ -43,7 +43,7 @@ surface (Widgets pane) shows it.** No new emulator, no recompile of the VM core
 plumbing.
 
 ```
- blocks            generateForth           forth.exe (driving build)        bw-board i8086            lite
+ blocks            generateForth           forth.exe (driving build)        cw-board i8086            lite
  ┌──────────┐      ┌─────────────┐         ┌──────────────────────┐        ┌───────────────┐        ┌──────────────┐
  │ set pin 3│ ───► │ 3 1 pin!    │ ──PROG─►│ zf_host_sys USER+4:  │ ──OUT─► │ onPortAccess  │ ─────► │ device model │
  │  to on   │      │             │         │   OUT (0xBW0+pin), v │        │ {out,port,val}│        │  → Widgets   │

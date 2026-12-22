@@ -106,7 +106,7 @@ const KNOWN_MISSING_OPCODES = new Map([
     // examples for the eleven devices_oled*/devices_tft* opcodes that no
     // extension copy defined at all. Those eleven were blocked on
     // board.setDeviceControl, which was called in two files and defined in
-    // none until bw-board 0f1f29e; the extension now defines them (37 -> 48
+    // none until cw-board 0f1f29e; the extension now defines them (37 -> 48
     // blocks) and every entry stopped reproducing, so every entry is gone.
     //
     // A ratchet only shrinks. An entry that no longer reproduces is an
@@ -352,7 +352,7 @@ test('every board member a bundled extension guards on exists on the board', () 
     //
     // It also exists because this repo SHIPPED that hole and nothing noticed.
     // At lite 3e87340f5 twelve `devices` actuators guarded on setDeviceControl
-    // and no board defined it; 6f8d11c5c (vendor bw-board 0f1f29ec) landed the
+    // and no board defined it; 6f8d11c5c (vendor cw-board 0f1f29ec) landed the
     // method. Measured by byte count, not grep: 0 mentions before, 1 after.
     //
     // Read the bytes, never grep. That same commit also introduced a literal NUL
@@ -362,7 +362,7 @@ test('every board member a bundled extension guards on exists on the board', () 
     // false-negative in one commit — it would now pass forever whatever the code
     // said. `file board.js` reports "data"; `grep -a` works; bytes always work.
     //
-    // The board is bw-board's BoardImpl, not the Circuit wrapper — CircuitDesigner
+    // The board is cw-board's BoardImpl, not the Circuit wrapper — CircuitDesigner
     // hands `circuit.board` to onBoardReady — so both files are searched.
     const guards = guardedBoardMembers();
     const board = boardMemberNames();
@@ -405,7 +405,7 @@ test('every device kind the devices extension can drive accepts a control verb',
     // registered kinds instead would be wrong, not merely noisy: 185 of the 193
     // registered kinds are passive parts (gates, resistors, ICs) that no verb
     // addresses, and they correctly have no handler.
-    const bwb = packageSourceRoot('bw-board');
+    const bwb = packageSourceRoot('cw-board');
     (await import(path.join(bwb, 'register-all.js'))).registerAllDevices();
     const {getDevice, hasDevice, registeredKinds} = await import(path.join(bwb, 'devices.js'));
 
@@ -454,7 +454,7 @@ test('every device kind the devices extension can drive accepts a control verb',
     // dc_motor and gearmotor came off this list on 2026-10-13 (task B14), and
     // dc_motor_encoder never joined it when the devices extension's MOTOR_KINDS
     // grew to name it: the board itself carries `speed` and `direction` for
-    // these three, before any control() hook (bw-board setDeviceControl ->
+    // these three, before any control() hook (cw-board setDeviceControl ->
     // _motorSpeed/_motorDirection: a PWM on the driving pin, or the L293D
     // truth table; B7, extended to all three in B14). That they move is held
     // by test/b7-actuators-reach-the-circuit.test.mjs (dc_motor) and

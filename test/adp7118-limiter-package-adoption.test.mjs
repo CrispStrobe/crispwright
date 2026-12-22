@@ -99,12 +99,12 @@ test('limiter adoption selects the exact pinned installed package rather than a 
     assert.deepEqual(findings(), [], 'The dependency lock follows the reviewed package pins');
 });
 
-// bw-board ROUND 3 (a685b22): the default profile (interactive-v2) scales its
+// cw-board ROUND 3 (a685b22): the default profile (interactive-v2) scales its
 // step-doubling estimate by the Richardson factor 1/(2^p - 1), so its steps
 // spend the stated tolerance instead of a third of it. The interactive
 // overload sample tolerance 1e-4 -> 2e-4 (measured 1.45e-4 near 3.4 V, where the
 // profile's own local scale is 1e-6 + 1e-4*3.4 = 3.4e-4) and inrush 5e-6 -> 2e-5
-// (measured 1.4e-5 at 4.27 V), as in bw-board's own adp7118 test. The
+// (measured 1.4e-5 at 4.27 V), as in cw-board's own adp7118 test. The
 // precision-v1 rows keep their recorded tolerances.
 for(const [R,C,sampleTolerance,meanTolerance,precision,inputR=4] of [
     [10,2.2e-6,2e-4,3e-5,false],[500,22e-6,2e-5,1e-5,false],
@@ -163,9 +163,9 @@ for(const [R,C,sampleTolerance,meanTolerance,precision,inputR=4] of [
             // observed installed engine. Its unchanged peer permits the host's
             // newer pinned Board; a declaration is not installed-byte identity.
             const cuiPackage=JSON.parse(readFileSync(path.join(root,'node_modules/cw-circuit-ui/package.json'),'utf8'));
-            assert.equal(receipt.engine.declaredPackageSpec,cuiPackage.devDependencies['bw-board']);
+            assert.equal(receipt.engine.declaredPackageSpec,cuiPackage.devDependencies['cw-board']);
             const {runtimeReceipt}=await import(path.join(root,'node_modules/cw-circuit-ui/src/model/measurement-receipt.js'));
-            assert.deepEqual(receipt.engine.observed,runtimeReceipt(path.join(root,'node_modules/bw-board')));
+            assert.deepEqual(receipt.engine.observed,runtimeReceipt(path.join(root,'node_modules/cw-board')));
             assert.deepEqual(receipt.report,report);
             const verified=spawnSync(process.execPath,[path.join(root,'node_modules/cw-circuit-ui/bin/bwc.mjs'),
                 'verify-receipt',receiptPath,'--input',input,'--csv',csv,'--json'],
@@ -233,7 +233,7 @@ test('installed precision stream has real late aggregate refusal and rejects an 
         const cli=path.join(root,'node_modules/cw-circuit-ui/bin/bwc.mjs');
         for(const [name,rate,preload,reason] of [
             ['actual-aggregate-cap','90kHz',null,/whole-advance work budget exceeded/],
-            ['ordinary-bypass','100kHz',`import {BoardImpl} from ${JSON.stringify(pathToFileURL(path.join(root,'node_modules/bw-board/src/board.js')).href)};
+            ['ordinary-bypass','100kHz',`import {BoardImpl} from ${JSON.stringify(pathToFileURL(path.join(root,'node_modules/cw-board/src/board.js')).href)};
                 BoardImpl.prototype.advanceToBoundedStream=function(t,limits,options){
                     for(let time=options.stepNs;time<=t;time+=options.stepNs){this.advanceTo(time);options.onStep({timeNs:time});}};`,/whole-advance receipt/],
         ]){
@@ -259,7 +259,7 @@ test('installed precision stream has real late aggregate refusal and rejects an 
 });
 
 test('installed Circuit uses coherent accepted-step currents and preserves partitioned limiter trajectories',async t=>{
-    const {BoardImpl}=await import(path.join(root,'node_modules/bw-board/src/board.js'));
+    const {BoardImpl}=await import(path.join(root,'node_modules/cw-board/src/board.js'));
     const original=BoardImpl.prototype._updateDevices;
     try{
         for(const [R,C] of [[10,2.2e-6],[500,22e-6]]){
@@ -311,10 +311,10 @@ test('installed Circuit stored-state prebias refuses before becoming an availabl
 });
 
 test('a zero-sum stale VIN mutation fails accepted installed-consumer observations and restores the package',async()=>{
-    const sourcePath=path.join(root,'node_modules/bw-board/src/devices/power.js');
+    const sourcePath=path.join(root,'node_modules/cw-board/src/devices/power.js');
     const originalSource=readFileSync(sourcePath,'utf8');
     const {registerPowerDevices}=await import(sourcePath);
-    const {BoardImpl}=await import(path.join(root,'node_modules/bw-board/src/board.js'));
+    const {BoardImpl}=await import(path.join(root,'node_modules/cw-board/src/board.js'));
     const dispatcher=BoardImpl.prototype._updateDevices;
     const patches=[["['vin_7', -amps - iq]","['vin_7', -state._inputAmps]"],
         ["['gnd', iq]","['gnd', state._inputAmps - amps]"],

@@ -4957,7 +4957,7 @@ candidates, preserving their original history:
   `f97f3606a5cfcfd0ad7dc02e548736f6ab29dcd6`: sprite placement in the tile painter,
   including its PR793/794 parents. All seven enabled hosted checks succeeded.
 - [PR797](https://github.com/CrispStrobe/crispwright/pull/797),
-  `2a0f1e657163e25bf6ed1512fa6fb0ebe6a26b79`: exact bw-board package adoption
+  `2a0f1e657163e25bf6ed1512fa6fb0ebe6a26b79`: exact cw-board package adoption
   `9c8777d5` and derived pins/receipts/lockfiles. Build and heavy browser passed;
   light failed saved-painted-level execution after reopening.
 - [PR800](https://github.com/CrispStrobe/crispwright/pull/800),

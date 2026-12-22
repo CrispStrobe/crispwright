@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
-// The 6502 facts a source stepper needs, read from bw-board's 6502 debug
+// The 6502 facts a source stepper needs, read from cw-board's 6502 debug
 // target (the Eater breadboard computer).
 //
 // JSR (20) pushes the address of its own last byte (two bytes) and the 8-bit

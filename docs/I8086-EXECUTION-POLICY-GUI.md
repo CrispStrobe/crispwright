@@ -2,7 +2,7 @@
 
 This P3 candidate starts at Lite `411828a304dd84759cd4c1fb82444e72944ffbdc`.
 It is independent of the paused copy-based engine adoption. It requires the
-coordinated npm dependency migration to supply `bw-board/execution-policy`;
+coordinated npm dependency migration to supply `cw-board/execution-policy`;
 there is no local package substitute, vendor edit or pin movement in this lane.
 
 The static app catalog admits only the existing JavaScript DOS-services and

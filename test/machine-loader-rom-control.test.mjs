@@ -13,7 +13,7 @@ import {
 import {selectRightPaneView} from '../scripts/lib/right-pane-view.mjs';
 
 const fixture = JSON.parse(readFileSync(path.join(REPO, 'test/fixtures/reseat/e4-reseated-8086.json'), 'utf8'));
-const {extract8086Machine} = await importPackageSource('bw-board/i8086-extract.js');
+const {extract8086Machine} = await importPackageSource('cw-board/i8086-extract.js');
 
 test('the uploaded fixture is a complete extractable 8086 machine', () => {
     const result = extract8086Machine(fixture);

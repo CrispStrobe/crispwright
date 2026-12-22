@@ -800,15 +800,15 @@ class CircuitTab extends React.Component {
      * runtime.machineBus for the `machine` and `z80` extensions: the CPU-less
      * Stage machine of a DEVICE EATER6502 / Z80 program (lib/stage-machine-bus.js,
      * owner decision in notes/stage-machine-bus-design.md). Installed once the
-     * program is a machine program; the classes come from the bw-board chunk the
+     * program is a machine program; the classes come from the cw-board chunk the
      * designer already loads. The Debug pane holds the bus while a booted ROM runs.
      */
     _ensureStageMachineBus () {
         const runtime = this.props.vm && this.props.vm.runtime;
         if (!runtime || runtime.machineBus || this._stageBusLoading || !stageMachineCore(runtime.stc)) return;
         this._stageBusLoading = Promise.all([
-            import(/* webpackChunkName: "bw-board" */ 'bw-board/m6502-machine.js'),
-            import(/* webpackChunkName: "bw-board" */ 'bw-board/z80-machine.js')
+            import(/* webpackChunkName: "cw-board" */ 'cw-board/m6502-machine.js'),
+            import(/* webpackChunkName: "cw-board" */ 'cw-board/z80-machine.js')
         ]).then(([m6502, z80]) => {
             if (this._stageBusDisposed) return;
             installStageMachineBus(runtime, {
@@ -1474,10 +1474,10 @@ class CircuitTab extends React.Component {
         if (this.state.Designer) return;
         try {
             const [engine, m6502, z80, i8086, wired386DXBoard] = await Promise.all([
-                import(/* webpackChunkName: "bw-board" */ 'bw-board'),
-                import(/* webpackChunkName: "bw-board" */ 'bw-board/m6502-extract.js'),
-                import(/* webpackChunkName: "bw-board" */ 'bw-board/z80-extract.js'),
-                import(/* webpackChunkName: "bw-board" */ 'bw-board/i8086-extract.js'),
+                import(/* webpackChunkName: "cw-board" */ 'cw-board'),
+                import(/* webpackChunkName: "cw-board" */ 'cw-board/m6502-extract.js'),
+                import(/* webpackChunkName: "cw-board" */ 'cw-board/z80-extract.js'),
+                import(/* webpackChunkName: "cw-board" */ 'cw-board/i8086-extract.js'),
                 loadWired386DXBoardModule()
             ]);
             const extract6502Machine = m6502.extract6502Machine;

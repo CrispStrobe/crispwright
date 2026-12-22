@@ -5,7 +5,7 @@
  * For each program × device: parse → referee trace (the reference
  * interpreter on a virtual clock) → generateC → compile on the HOSTED
  * service → run the artifact under the device's pure-JS emulator
- * (avr8js / rp2040js via the vendored bw-board adapters) with a
+ * (avr8js / rp2040js via the vendored cw-board adapters) with a
  * recording board stub → normalize to the canonical trace → compare.
  *
  * The recorder is the normalization layer: physical pin levels become
@@ -34,9 +34,9 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import SB3Creator from '../packages/scratch-gui/src/lib/sb3-creator.js';
 import { interpretTrace, compareTraces } from '../packages/scratch-gui/src/lib/trace-oracle.js';
-import { createAvr8jsAdapter } from '../packages/scratch-gui/node_modules/bw-board/src/avr8js-adapter.js';
-import { createRp2040jsAdapter } from '../packages/scratch-gui/node_modules/bw-board/src/rp2040js-adapter.js';
-import { parseIntelHex } from '../packages/scratch-gui/node_modules/bw-board/src/intel-hex.js';
+import { createAvr8jsAdapter } from '../packages/scratch-gui/node_modules/cw-board/src/avr8js-adapter.js';
+import { createRp2040jsAdapter } from '../packages/scratch-gui/node_modules/cw-board/src/rp2040js-adapter.js';
+import { parseIntelHex } from '../packages/scratch-gui/node_modules/cw-board/src/intel-hex.js';
 
 const COMPILER = process.env.COMPILER_URL || 'https://stc-compiler.vercel.app';
 

@@ -1,7 +1,7 @@
 /**
  * Task B13 of docs/OPEN-TASKS-2026-09-29.md -- the bench temperature.
  *
- * bw-board solves the chips' on-die sensors and every temperature-dependent
+ * cw-board solves the chips' on-die sensors and every temperature-dependent
  * part against board.temperatureC, and board.setTemperature(c) moves it. Until
  * B13 nothing in the app called it: `chip temperature` read 25 C on every board
  * whatever the learner did. The Circuit tab now carries a bench-temperature
@@ -15,7 +15,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import {BoardImpl} from 'bw-board';
+import {BoardImpl} from 'cw-board';
 
 import {
     BENCH_DEFAULT_C, BENCH_MAX_C, BENCH_MIN_C, applyBenchTemperature, clampBenchTemperature,
@@ -135,7 +135,7 @@ test('ATtiny88: the chip reads the bench the control set, and a line typed durin
     const bytes = Buffer.from(fixture.image, 'base64');
     const padded = Buffer.alloc(bytes.length + (bytes.length & 1));
     bytes.copy(padded);
-    const {createAvr8jsAdapter} = await import(pathToFileURL(path.join(ROOT, 'node_modules/bw-board/src/avr8js-adapter.js')));
+    const {createAvr8jsAdapter} = await import(pathToFileURL(path.join(ROOT, 'node_modules/cw-board/src/avr8js-adapter.js')));
     // The board surface the adapter reads, with BoardImpl's setTemperature contract.
     const board = {
         temperatureC: 25, tNs: 0n,

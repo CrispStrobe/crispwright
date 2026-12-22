@@ -5,7 +5,7 @@ import {readFile, writeFile} from 'node:fs/promises';
 import {join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {promisify} from 'node:util';
-import {hexToSegments, S110_APP_BASE} from 'bw-board/hex-app-region.js';
+import {hexToSegments, S110_APP_BASE} from 'cw-board/hex-app-region.js';
 import {basicSitesFromDecodedLines} from '../basic-firmware-lines.mjs';
 
 const exec = promisify(execFile);

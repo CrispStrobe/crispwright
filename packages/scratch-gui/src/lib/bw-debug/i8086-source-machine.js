@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
-// The 8086 facts a source stepper needs, read from bw-board's 8086 debug
+// The 8086 facts a source stepper needs, read from cw-board's 8086 debug
 // target (the DOS bench). `regs().pc` is the linear address (CS << 4) + IP and
 // code breakpoints take linear addresses, so source maps here are linear too:
 // a .COM's map is built at its segment offsets and relocated by the segment

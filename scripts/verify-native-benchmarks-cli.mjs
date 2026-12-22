@@ -76,5 +76,5 @@ async function verifyBenchmark (id, check) {
 
 const routes = new Map(Object.entries(cases).map(([id, check]) => [id, () => verifyBenchmark(id, check)]));
 process.exitCode = await reportMachineRoutes(routes, {
-    script: 'scripts/verify-native-benchmarks-cli.mjs', argv: process.argv.slice(2), boardPin: pins['bw-board']
+    script: 'scripts/verify-native-benchmarks-cli.mjs', argv: process.argv.slice(2), boardPin: pins['cw-board']
 });

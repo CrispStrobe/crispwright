@@ -12,7 +12,7 @@ import {codeDocumentEditorClass, codeEditorMethod} from './helpers/code-document
 import {machinePseudocodeProfileFor, nativeBenchBlocksDevice} from '../overlay/scratch-gui/src/lib/machine-pseudocode.js';
 import {addCodeProjection} from '../overlay/scratch-gui/src/lib/code-source-document.js';
 import {planCircuitMachineSwitch, sketchBoardCircuit} from '../overlay/scratch-gui/src/lib/circuit-machine-switch.js';
-import {ControllerPanel} from 'bw-board/controller.js';
+import {ControllerPanel} from 'cw-board/controller.js';
 import {CARDIAC_WORKSPACE_KEY, createCardiacWorkspace} from '../overlay/scratch-gui/src/lib/cardiac-project.js';
 import {clearControllerPanel, installControllerLayout, serializeControllerPanel} from '../overlay/scratch-gui/src/lib/controller-inputs.js';
 import {readPseudocodeImporterSource} from '../scripts/lib/pseudocode-importer-source.mjs';
@@ -64,7 +64,7 @@ const signatures = [
 const methods = signatures.map(signature => codeEditorMethod(source, signature)).join('\n')
     .replace("import('../../lib/dwarf-line-sites.js')", 'loadRiscvLineSites()')
     .replace("import('../../lib/bw-debug/riscv-source-machine.js')", 'loadRiscvDebugMachine()')
-    .replace("import(/* webpackChunkName: \"bw-debug-i8086\" */ 'bw-board/dos-fat-inject.js')", 'loadDosInjector()');
+    .replace("import(/* webpackChunkName: \"bw-debug-i8086\" */ 'cw-board/dos-fat-inject.js')", 'loadDosInjector()');
 const sketch = '#include <Arduboy2.h>\nArduboy2 console;\nvoid setup() {}\nvoid loop() {}\n';
 const c = 'int main(void) { return 0; }\n';
 

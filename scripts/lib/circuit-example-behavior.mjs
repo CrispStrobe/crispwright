@@ -124,8 +124,8 @@ async function startProgram ({device, program}, circuit, examples, observeVM) {
 async function checkCrtc80 (bench, circuit, examples) {
     const [{flatWire}, {extract6502Machine}, {createM6502Adapter}] = await Promise.all([
         import('cw-circuit-ui/model/wire-endpoints.js'),
-        import('bw-board/m6502-extract.js'),
-        import('bw-board/m6502-adapter.js')
+        import('cw-board/m6502-extract.js'),
+        import('cw-board/m6502-adapter.js')
     ]);
     const config = extract6502Machine({parts: circuit.parts, wires: circuit.wires.map(flatWire)});
     if (!config.ok) throw new Error(config.reasons.join(', '));

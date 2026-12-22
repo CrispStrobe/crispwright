@@ -1,10 +1,10 @@
 /**
  * wouldAcceptInput — the recorder's admission dry run.
  *
- * It exists so the bw-board debug bridges can ASK "may this input happen?" BEFORE
+ * It exists so the cw-board debug bridges can ASK "may this input happen?" BEFORE
  * applying it, and get an answer that mutates nothing: a refused input then never
  * reaches the machine and never seeds the dedup map. Today NOTHING calls it — the
- * bridges that will are vendored from bw-board and land on a later pin, and the
+ * bridges that will are vendored from cw-board and land on a later pin, and the
  * provider (this recorder, lite's own) ships first. So this file is what makes it
  * not dead code: it drives every refusal condition and the accept case, proves the
  * dry run leaves the recorder untouched, and proves it and appendInput refuse the

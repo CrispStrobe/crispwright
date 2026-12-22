@@ -1,7 +1,7 @@
 /**
  * A learner who writes `delay_loop:` reads `delay_loop` in the disassembly, not `jmp 0106h`.
  *
- * The assembler's `symbols` and the disassembler's `labels` were joined upstream (bw-board
+ * The assembler's `symbols` and the disassembler's `labels` were joined upstream (cw-board
  * `labelsFromAssembly` + `target.setSymbols`); what Lite owns is carrying the symbol table
  * from the ASM tab's `requestAssembly` to the DOS bench the program runs in. This drives that
  * whole route with no seam: the production assembler, the production bench, the target's own

@@ -163,7 +163,7 @@ test('the vendored demo ROMs carry provenance naming their upstream and bytes', 
     }
     // And the pin the ROMs were taken at is the pin the engine is at, or the
     // demos were built for a machine this repo does not ship.
-    const pin = JSON.parse(readFileSync(join(repo, 'vendor-pins.json'), 'utf8'))['bw-board'];
+    const pin = JSON.parse(readFileSync(join(repo, 'vendor-pins.json'), 'utf8'))['cw-board'];
     assert.equal(manifest.pinAtBuild, pin,
         'the demo ROMs were vendored at a different sha than the engine — one of the two moved alone');
 });

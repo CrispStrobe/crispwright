@@ -154,7 +154,7 @@ For remaining candidates, review the exact source and every included dependency 
 - MikeOS disk input and cold reopen are verified in the Media Lab CLI. The
   verifier can emit JSON and identifies skipped checks explicitly. [MikeOS verification](https://github.com/CrispStrobe/brickwright-media-lab/pull/132) [JSON verifier](https://github.com/CrispStrobe/brickwright-media-lab/pull/133)
 - The Cowgol BBC Tube candidate fetches the supplier's compiler disk and
-  verifies each archive member. The native Tube and bw-board candidate both
+  verifies each archive member. The native Tube and cw-board candidate both
   reproduced the 2,440-byte Mandelbrot result. An installed CrispWright
   launch route remains open. [Media Lab package](https://github.com/CrispStrobe/brickwright-media-lab/pull/134) [Cowgol BBC core integration](https://github.com/CrispStrobe/cowgol/pull/103)
 - CrispWright's compiler intake adds offline Cowgol EM22 to the CP/M routes,

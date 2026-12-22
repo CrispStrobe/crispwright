@@ -33,8 +33,8 @@ export const ARDUINO_SKETCH_BOARDS = Object.freeze({
     'arduino-nano': {target: 'arduino-nano', kind: 'avr8js', clockHz: 16000000},
     atmega328p: {target: 'atmega328p', kind: 'avr8js', clockHz: 16000000},
     atmega168p: {target: 'atmega168p', kind: 'avr8js', clockHz: 16000000},
-    // The Mega joined once the pinned bw-board put the ATmega2560's stack
-    // inside its data space (bw-board #41: SRAM is 0x200-0x21FF, above the
+    // The Mega joined once the pinned cw-board put the ATmega2560's stack
+    // inside its data space (cw-board #41: SRAM is 0x200-0x21FF, above the
     // extended I/O; before that every compiled Mega program reset-looped at
     // its first RET).
     'arduino-mega': {target: 'arduino-mega', kind: 'atmega2560', clockHz: 16000000},

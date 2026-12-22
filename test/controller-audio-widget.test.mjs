@@ -8,7 +8,7 @@ import {readFileSync} from 'node:fs';
 import {readFile, unlink, writeFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
-import {ControllerPanel} from 'bw-board/controller.js';
+import {ControllerPanel} from 'cw-board/controller.js';
 import {controllerFixture} from './helpers/controller-gui-effect.mjs';
 
 const gui = '../overlay/scratch-gui/src/';

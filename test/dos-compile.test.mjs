@@ -2,7 +2,7 @@
 // read back the file it wrote — the mechanism a "Pascal via ACK" / "GW-BASIC"
 // code-tab route stands on. Runs against the REAL bench + INT 21h file I/O (no
 // stubs), so it proves the capability, not a mock of it. No pin bump: the pinned
-// bw-board already loads MZ .EXE/.COM and serves INT 21h file calls.
+// cw-board already loads MZ .EXE/.COM and serves INT 21h file calls.
 
 import {test} from 'node:test';
 import assert from 'node:assert/strict';

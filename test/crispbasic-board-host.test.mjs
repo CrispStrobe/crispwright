@@ -1,8 +1,8 @@
 // Real electrical solver and run ownership qualification for the GUI adapter.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {BoardImpl} from 'bw-board/board.js';
-import {registerBoardKinds} from 'bw-board/devices/board-kinds.js';
+import {BoardImpl} from 'cw-board/board.js';
+import {registerBoardKinds} from 'cw-board/devices/board-kinds.js';
 import {SimulationError} from '../packages/crisp-basic/src/simulation-host.mjs';
 import {createCrispBasicBoardHost, resolveCrispBasicPinMap} from '../overlay/scratch-gui/src/lib/crispbasic-board-host.js';
 

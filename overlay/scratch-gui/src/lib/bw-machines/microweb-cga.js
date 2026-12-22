@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
-import {FUNSCII} from 'bw-board/funscii-font.js';
+import {FUNSCII} from 'cw-board/funscii-font.js';
 
 const firstGlyph = 32;
 const glyphCount = 256 - firstGlyph;

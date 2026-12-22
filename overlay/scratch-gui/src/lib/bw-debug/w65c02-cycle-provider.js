@@ -6,7 +6,7 @@
 // remembers. It sits beside `conditional-cycle-provider.js`, its own dependency,
 // and beside the factory that would otherwise reach for it.
 //
-// IT USED TO LIVE IN lib/bw-board/, A VENDORED ROOT, and carried a generated
+// IT USED TO LIVE IN lib/cw-board/, A VENDORED ROOT, and carried a generated
 // marker saying so. The marker outlived the move: it was still claiming this
 // file lives inside a vendored root and is declared in a manifest that no longer
 // mentions it, and the orphan scan could not see the lie because that scan walks

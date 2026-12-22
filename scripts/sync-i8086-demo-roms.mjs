@@ -25,14 +25,14 @@
  * site — a grep for literal paths cannot find a template, so the by-name check
  * was answering a different question than the loader asks.
  *
- *   node scripts/sync-i8086-demo-roms.mjs --dir <bw-board>            # compare
- *   node scripts/sync-i8086-demo-roms.mjs --dir <bw-board> --write    # vendor + record
+ *   node scripts/sync-i8086-demo-roms.mjs --dir <cw-board>            # compare
+ *   node scripts/sync-i8086-demo-roms.mjs --dir <cw-board> --write    # vendor + record
  */
 
 // WHAT THIS SHIPS, for THIRD-PARTY-NOTICES.md: test/notices-drift.test.mjs reads this
 // declaration (strict JSON) from every sync script that places an artifact under static/,
 // and fails by name when the notices do not carry the name, licence and holder.
-export const NOTICE = {"name":"bw-board ROMs","licence":"MIT","holder":"CrispStrobe"};
+export const NOTICE = {"name":"cw-board ROMs","licence":"MIT","holder":"CrispStrobe"};
 import { readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { execFile } from 'node:child_process';
@@ -61,12 +61,12 @@ const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
 const dir = arg('--dir');
 const write = process.argv.includes('--write');
 if (!dir) {
-    console.error('usage: node scripts/sync-i8086-demo-roms.mjs --dir <bw-board> [--write]');
+    console.error('usage: node scripts/sync-i8086-demo-roms.mjs --dir <cw-board> [--write]');
     process.exit(2);
 }
 
-const pin = JSON.parse(await readFile(path.join(repo, 'vendor-pins.json'), 'utf8'))['bw-board'];
-if (!pin) { console.error('no bw-board pin recorded'); process.exit(2); }
+const pin = JSON.parse(await readFile(path.join(repo, 'vendor-pins.json'), 'utf8'))['cw-board'];
+if (!pin) { console.error('no cw-board pin recorded'); process.exit(2); }
 
 // AT THE PIN, NOT AT THE CHECKOUT'S HEAD. The vendored engine is the pin's, so
 // a demo ROM taken from a newer head would be paired with a machine that never
@@ -103,14 +103,14 @@ for (const name of DEMOS) {
 
 if (write) {
     await writeFile(MANIFEST, `${JSON.stringify({
-        note: 'Pre-built 8086 demo ROMs vendored from bw-board. See scripts/sync-i8086-demo-roms.mjs.',
+        note: 'Pre-built 8086 demo ROMs vendored from cw-board. See scripts/sync-i8086-demo-roms.mjs.',
         pinAtBuild: pin,
         roms: rows,
     }, null, 2)}\n`);
     console.log(`\nManifest written: ${path.relative(repo, MANIFEST)} (${rows.length} ROMs at ${pin.slice(0, 9)})`);
 } else if (differ) {
-    console.error(`\n${differ} demo ROM(s) differ from bw-board@${pin.slice(0, 9)}. --write to vendor them.`);
+    console.error(`\n${differ} demo ROM(s) differ from cw-board@${pin.slice(0, 9)}. --write to vendor them.`);
     process.exit(1);
 } else {
-    console.log(`\nall ${rows.length} demo ROMs match bw-board@${pin.slice(0, 9)}.`);
+    console.log(`\nall ${rows.length} demo ROMs match cw-board@${pin.slice(0, 9)}.`);
 }

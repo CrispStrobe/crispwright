@@ -200,7 +200,7 @@ test('Tiny BASIC file operations wait for the guest and cancel when their termin
         }
     };
     const factory = source.replace(/^import .*;$/m, '').replace('export async function', 'async function')
-        .replace(/await import\(\/\*[^]*?\*\/ 'bw-board\/kim1-machine\.js'\)/, 'engine');
+        .replace(/await import\(\/\*[^]*?\*\/ 'cw-board\/kim1-machine\.js'\)/, 'engine');
     const create = Function('engine', 'setTimeout', 'clearTimeout', 'kim1T', `${factory}\nreturn createKim1Tty;`)(
         engine, callback => { scheduler.add(callback); return callback; }, callback => scheduler.delete(callback), kim1T
     );

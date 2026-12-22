@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
-import { BoardImpl } from 'bw-board/board.js';
+import { BoardImpl } from 'cw-board/board.js';
 import { createSweepRun, netlistOf } from 'cw-circuit-ui/model/sweep-protocol.js';
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -74,7 +74,7 @@ describe('the vendored analytical AC contract reaches the UI', () => {
     assert.match(panel, /data-testid="bw-sweep-method-what"/,
       'the method is named but not explained \u2014 "slower" was the old, wrong summary ' +
       'of a difference that is about linearisation, not speed');
-    // Per-point honesty, not one banner: bw-board reports outOfLinear PER POINT
+    // Per-point honesty, not one banner: cw-board reports outOfLinear PER POINT
     // (spec-updates/ac-operating-region.md), and collapsing that is how a plausible
     // wrong Bode plot gets made.
     assert.match(panel, /regionSummary\(r\)/);

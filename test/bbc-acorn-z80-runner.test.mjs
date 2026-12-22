@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import {BbcZ80Runner} from 'bw-board/bbc-z80-runner.js';
+import {BbcZ80Runner} from 'cw-board/bbc-z80-runner.js';
 import {BbcAcornZ80Runner, bbcNegativeInkey} from '../overlay/scratch-gui/src/lib/bbc-acorn-z80-runner.js';
 
 const read = name => readFileSync(new URL(`../${name}`, import.meta.url));

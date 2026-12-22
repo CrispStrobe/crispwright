@@ -29,7 +29,7 @@ a later batch separately.
    different consumers and need not all advance together.
 5. In Lite, use the delivery shape the package architecture defines:
 
-   - For `bw-board` and `cw-circuit-ui`, update `vendor-pins.json` once and derive
+   - For `cw-board` and `cw-circuit-ui`, update `vendor-pins.json` once and derive
      the npm git-SHA specifications and lockfile from it. There is no Lite source
      mirror to sync or fork to preserve. Regenerate every census, report, package
      notice, ROM provenance stamp, and tracked integration output affected by the

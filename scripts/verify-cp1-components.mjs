@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * CP1 component proof with an explicit dependency registry.
- * Example: node scripts/verify-cp1-components.mjs --deps ../cw-circuit-ui/node_modules --board ../bw-board
+ * Example: node scripts/verify-cp1-components.mjs --deps ../cw-circuit-ui/node_modules --board ../cw-board
  * Optional --compiler-deps supplies Vite/Oxc from another explicit registry;
  * React and its server renderer always come from --deps.
  * Uses the real React server renderer and original 8049/8155 machine. Lifecycle
@@ -17,7 +17,7 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const option=(flag,fallback)=>{const index=process.argv.indexOf(flag);return index<0?fallback:process.argv[index+1];};
 const depsArgument=option('--deps');
 const boardArgument=option('--board');
-if(!depsArgument||!boardArgument)throw Error('Pass explicit --deps <node_modules> and --board <bw-board checkout> paths.');
+if(!depsArgument||!boardArgument)throw Error('Pass explicit --deps <node_modules> and --board <cw-board checkout> paths.');
 const deps=path.resolve(root,depsArgument);
 const compilerDeps=path.resolve(root,option('--compiler-deps',depsArgument));
 const board=path.resolve(root,boardArgument);

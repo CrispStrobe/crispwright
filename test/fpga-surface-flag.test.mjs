@@ -459,7 +459,7 @@ test('gui.jsx flips to a tab when asked by bw-activate-tab, using the tab list i
 // ── the synthesised design is visible in the Widgets view too ──
 //
 // The FPGA tab drives the placed board's LEDs, but the Controller/Widgets view
-// is a right-pane dock the tab cannot reach, and this build's bw-board pin has
+// is a right-pane dock the tab cannot reach, and this build's cw-board pin has
 // no path from a board pin into a widget. So the tab broadcasts its output pins
 // and their levels, and gui.jsx (which owns the panel) mirrors them as indicator
 // widgets — the design's LEDs show in the Widgets view, not only on the board.

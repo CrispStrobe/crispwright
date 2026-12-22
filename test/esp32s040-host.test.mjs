@@ -261,7 +261,7 @@ function runnerLifecycle ({pauseAt, firmware = {name: 'test.bin', bytes: Uint8Ar
         setPower() {}
     }
     const importForTest = async name => {
-        if (name === 'bw-board') {
+        if (name === 'cw-board') {
             await gate('board-import');
             return {BoardImpl: Board,
                 createDebugTarget: async (_kind, options) => {
@@ -290,7 +290,7 @@ function runnerLifecycle ({pauseAt, firmware = {name: 'test.bin', bytes: Uint8Ar
             await gate('engine-import');
             return {loadLabwired: async () => {await gate('wasm-load'); return {};}};
         }
-        if (name === 'bw-board/labwired-firmware-boot.js') {
+        if (name === 'cw-board/labwired-firmware-boot.js') {
             await gate(++bootImports === 1 ? 'validator-import' : 'boot-import');
             return {ESP32S3_FLASH_BOOT_KIND: 'esp32s3-merged-flash',
                 validateEsp32S3MergedFlash: bytes => assert.equal(bytes[0], 0xe9)};

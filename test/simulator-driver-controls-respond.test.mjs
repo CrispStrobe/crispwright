@@ -46,11 +46,11 @@ import {importPackageSource, packageSourceFile, packageSourceRoot} from './helpe
  * first written).
  *
  * WHICH ENGINE THIS TESTS.
- * The one lite VENDORS (`overlay/scratch-gui/src/lib/{cw-circuit-ui,bw-board}`)
+ * The one lite VENDORS (`overlay/scratch-gui/src/lib/{cw-circuit-ui,cw-board}`)
  * plus the owned overlay compiler, which together are what the browser runs. It
  * needs no sibling checkout and therefore cannot skip in CI — which matters
  * here more than usual, because the upstream twin of this gate cannot run on a
- * box whose bw-board checkout has no `avr8js`.
+ * box whose cw-board checkout has no `avr8js`.
  *
  * RATCHET: `EXPECTED_DEAD` may only shrink.
  */
@@ -98,11 +98,11 @@ let _circuitMod = null;
 async function boot () {
     if (_circuitMod) return _circuitMod;
     const {setEngine} = await importPackageSource('cw-circuit-ui/engine.js');
-    const {BoardImpl} = await importPackageSource('bw-board/board.js');
-    const {inferNetlist, checkWiring} = await importPackageSource('bw-board/infer-netlist.js');
-    const {hasDevice, getDevice} = await importPackageSource('bw-board/devices.js');
-    (await importPackageSource('bw-board/register-all.js')).registerAllDevices();
-    const {runDcSweep, runAcSweep, logSpace} = await importPackageSource('bw-board/sweep.js');
+    const {BoardImpl} = await importPackageSource('cw-board/board.js');
+    const {inferNetlist, checkWiring} = await importPackageSource('cw-board/infer-netlist.js');
+    const {hasDevice, getDevice} = await importPackageSource('cw-board/devices.js');
+    (await importPackageSource('cw-board/register-all.js')).registerAllDevices();
+    const {runDcSweep, runAcSweep, logSpace} = await importPackageSource('cw-board/sweep.js');
     setEngine({BoardImpl, inferNetlist, checkWiring, hasDevice, getDevice,
         runDcSweep, runAcSweep, logSpace});
     const {registerSidecar} = await importPackageSource('cw-circuit-ui/model/parts-registry.js');
@@ -254,7 +254,7 @@ function shippedRail () {
 test('the driver arms a quasi pin at its own rail, not at zero', () => {
     assert.equal(shippedRail(), 'm === "quasi"',
         'the third argument to setPin is the pull\'s RAIL. input-pullup and input-pulldown ' +
-        'carry their own rail in bw-board/pin-model.js and ignore it; quasi does not — a quasi ' +
+        'carry their own rail in cw-board/pin-model.js and ignore it; quasi does not — a quasi ' +
         'pin idles HIGH, and arming it low clamps the net to ~0 V so no button on it can move ' +
         'the reading again. Arming with a flat `false` left 22 of 67 wired controls dead.');
 });

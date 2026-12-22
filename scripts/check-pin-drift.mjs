@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Nightly freshness NOTICE: warn when a sha-pinned npm upstream (bw-board,
+// Nightly freshness NOTICE: warn when a sha-pinned npm upstream (cw-board,
 // cw-circuit-ui) has drifted behind its master. Nothing here fails — bumping a
 // pin is a deliberate, tested act (scripts/pin-packages.mjs) — but a pin that
 // silently lags is exactly how cw-circuit-ui's regenerated sidecar index
@@ -13,7 +13,7 @@ import {dirname, join} from 'node:path';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pins = JSON.parse(readFileSync(join(root, 'vendor-pins.json'), 'utf8'));
-const REPOS = {'bw-board': 'CrispStrobe/cw-board', 'cw-circuit-ui': 'CrispStrobe/cw-circuit-ui'};
+const REPOS = {'cw-board': 'CrispStrobe/cw-board', 'cw-circuit-ui': 'CrispStrobe/cw-circuit-ui'};
 const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
 const headers = {accept: 'application/vnd.github+json', 'user-agent': 'brickwright-pin-drift',
     ...(token ? {authorization: `Bearer ${token}`} : {})};

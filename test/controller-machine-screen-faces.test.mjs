@@ -10,7 +10,7 @@ import {readFileSync} from 'node:fs';
 import {readFile, unlink, writeFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
-import {ControllerPanel} from 'bw-board/controller.js';
+import {ControllerPanel} from 'cw-board/controller.js';
 import {addScreenFace, isAceKimFace, isSerialFace, MACHINE_SCREEN_FACES, machineScreenAspect, machineScreenFace,
     machineScreenFaceLabel, placeClear, placeMachineScreen, SCREEN_WIDGET_HEIGHT}
     from '../overlay/scratch-gui/src/lib/controller-machine-faces.js';

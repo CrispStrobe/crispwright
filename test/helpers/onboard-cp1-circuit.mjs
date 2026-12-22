@@ -1,6 +1,6 @@
-import {extractCp1Machine} from 'bw-board/cp1-extract.js';
-import {CP1_TERMINALS} from 'bw-board/devices/cp1.js';
-import {getDevice} from 'bw-board/devices.js';
+import {extractCp1Machine} from 'cw-board/cp1-extract.js';
+import {CP1_TERMINALS} from 'cw-board/devices/cp1.js';
+import {getDevice} from 'cw-board/devices.js';
 import {CP1_MNEMONICS, parseCp1Program} from '../../overlay/scratch-gui/src/lib/cp1-program.js';
 
 /**

@@ -77,8 +77,8 @@ test('the installed packages are the pinned Board/CUI pair carrying the domain',
     const lock = JSON.parse(readFileSync(path.join(root, 'package-lock.json'), 'utf8'));
     // The packages keep their bw-* names; their repositories are cw-* since the
     // CrispWright rename (#2863, #2872).
-    const repoFor = {'bw-board': 'cw-board', 'cw-circuit-ui': 'cw-circuit-ui'};
-    for (const name of ['bw-board', 'cw-circuit-ui']) {
+    const repoFor = {'cw-board': 'cw-board', 'cw-circuit-ui': 'cw-circuit-ui'};
+    for (const name of ['cw-board', 'cw-circuit-ui']) {
         assert.match(pins[name], /^[0-9a-f]{40}$/, `${name}: exact current pin`);
         assert.equal(manifest.devDependencies[name], `github:CrispStrobe/${repoFor[name]}#${pins[name]}`);
         assert.equal(lock.packages[`node_modules/${name}`].resolved,

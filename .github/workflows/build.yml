@@ -336,10 +336,10 @@ jobs:
   # SUPERSEDED MAIN COMMITS RUN CHEAP. Measured 2026-09-29: main took 100 commits
   # in 24 h, each run is 6 jobs, and one run is ~36 min of job time (browser
   # light 12, build 11, browser heavy 9, fpga 3, corpus 1). That is ~60 job-hours
-  # a day for main alone on a pool shared with bw-board and cw-circuit-ui, and on
+  # a day for main alone on a pool shared with cw-board and cw-circuit-ui, and on
   # 2026-09-28 it produced 78 queued runs against ONE executing — every PR in the
-  # repo starved, and bw-board's CI with it, which in turn reddened lite through
-  # verify-bw-board-ci. Per-commit full verdicts are not merely expensive at this
+  # repo starved, and cw-board's CI with it, which in turn reddened lite through
+  # verify-cw-board-ci. Per-commit full verdicts are not merely expensive at this
   # rate, they cannot be served.
   #
   # This guard never cancels active work. The workflow now coalesces pending
@@ -398,10 +398,10 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with: { node-version: 22 }
       - name: Require green upstream evidence for the pinned 8086 engine
-        # Authenticated: verify-bw-board-ci.mjs reads GH_TOKEN. Without it every runner
+        # Authenticated: verify-cw-board-ci.mjs reads GH_TOKEN. Without it every runner
         # shares GitHub's anonymous per-IP limit and this step dies with HTTP 403 on a
         # busy night (2026-09-06, twice in one hour), which paints a rate limit and a red
-        # bw-board the same colour.
+        # cw-board the same colour.
         env:
           GH_TOKEN: ${{ github.token }}
         run: npm run verify:bwboard-ci
@@ -669,7 +669,7 @@ jobs:
           fi
           echo "vendor-pins.json history: $(git rev-list --count HEAD -- vendor-pins.json) commits"
           mkdir -p "$RUNNER_TEMP/vendor-history"
-          for pair in bw-board:cw-board sb3-creator:sb3-creator cw-circuit-ui:cw-circuit-ui crispbasic:crispbasic; do
+          for pair in cw-board:cw-board sb3-creator:sb3-creator cw-circuit-ui:cw-circuit-ui crispbasic:crispbasic; do
             repo="${pair%%:*}"
             gh_repo="${pair#*:}"
             git clone --quiet --bare --filter=blob:none "https://github.com/CrispStrobe/$gh_repo.git" "$RUNNER_TEMP/vendor-history/$repo.git"
@@ -679,8 +679,8 @@ jobs:
           echo "CRISPBASIC_DIR=$RUNNER_TEMP/vendor-history/crispbasic.git" >> "$GITHUB_ENV"
 
       # THE PIN-READER TESTS HAVE NEVER RUN IN CI, and that is how a stale
-      # inventory shipped. Four tests need a bw-board tree AT THE PIN --
-      # bw-board-census, vendor-identity, and the two i8086-bios provenance
+      # inventory shipped. Four tests need a cw-board tree AT THE PIN --
+      # cw-board-census, vendor-identity, and the two i8086-bios provenance
       # gates -- and each of them skips BY NAME when BW_BOARD_DIR is unset. The
       # skips were honest and nobody was reading them, so vendor-identity's
       # convergence inventory went stale through a pin bump and was still
@@ -693,22 +693,22 @@ jobs:
       # Blobless and AT THE PIN SHA, following the emu8051-stc precedent above:
       # a clone pinned to an exact sha is the pinned class, and --filter=blob:none
       # fetches only the objects the checkout needs.
-      - name: Fetch the pinned bw-board tree for the pin-reader tests
+      - name: Fetch the pinned cw-board tree for the pin-reader tests
         id: bwboard_tree
         if: ${{ !cancelled() && steps.overlays.outcome == 'success' }}
         run: |
           set -o pipefail
-          PIN=$(node -e "const p=require('./vendor-pins.json')['bw-board']; if(!/^[0-9a-f]{40}$/.test(p || '')) process.exit(1); console.log(p)")
+          PIN=$(node -e "const p=require('./vendor-pins.json')['cw-board']; if(!/^[0-9a-f]{40}$/.test(p || '')) process.exit(1); console.log(p)")
           git clone --filter=blob:none --no-checkout \
-            https://github.com/CrispStrobe/cw-board.git /tmp/bw-board
-          git -C /tmp/bw-board checkout -q "$PIN"
+            https://github.com/CrispStrobe/cw-board.git /tmp/cw-board
+          git -C /tmp/cw-board checkout -q "$PIN"
           # The tree must BE the pin, not merely near it -- a checkout that
           # silently landed elsewhere would make every reader below assert
           # against the wrong tree and still look green.
-          GOT=$(git -C /tmp/bw-board rev-parse HEAD)
-          [ "$GOT" = "$PIN" ] || { echo "::error::bw-board tree is at $GOT, pin is $PIN"; exit 1; }
-          echo "BW_BOARD_DIR=/tmp/bw-board" >> "$GITHUB_ENV"
-          echo "bw-board at the pin ${PIN:0:9}"
+          GOT=$(git -C /tmp/cw-board rev-parse HEAD)
+          [ "$GOT" = "$PIN" ] || { echo "::error::cw-board tree is at $GOT, pin is $PIN"; exit 1; }
+          echo "BW_BOARD_DIR=/tmp/cw-board" >> "$GITHUB_ENV"
+          echo "cw-board at the pin ${PIN:0:9}"
 
       - name: Verify pinned installed package bytes and upstream notices
         id: package_provenance
@@ -720,7 +720,7 @@ jobs:
           git -C /tmp/cw-circuit-ui checkout --detach -q "$UI_PIN"
           [ "$(git -C /tmp/cw-circuit-ui rev-parse HEAD)" = "$UI_PIN" ]
           node scripts/pin-packages.mjs --verify-installed \
-            --source bw-board=/tmp/bw-board --source cw-circuit-ui=/tmp/cw-circuit-ui \
+            --source cw-board=/tmp/cw-board --source cw-circuit-ui=/tmp/cw-circuit-ui \
             --installed-root node_modules --installed-root packages/scratch-gui/node_modules
           node scripts/package-upstream-notices.mjs --check
 
@@ -1016,10 +1016,10 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with: { node-version: 24 }
       - name: Require green upstream evidence for the pinned 8086 engine
-        # Authenticated: verify-bw-board-ci.mjs reads GH_TOKEN. Without it every runner
+        # Authenticated: verify-cw-board-ci.mjs reads GH_TOKEN. Without it every runner
         # shares GitHub's anonymous per-IP limit and this step dies with HTTP 403 on a
         # busy night (2026-09-06, twice in one hour), which paints a rate limit and a red
-        # bw-board the same colour.
+        # cw-board the same colour.
         env:
           GH_TOKEN: ${{ github.token }}
         run: npm run verify:bwboard-ci
@@ -1287,7 +1287,7 @@ jobs:
           fi
           echo "vendor-pins.json history: $(git rev-list --count HEAD -- vendor-pins.json) commits"
           mkdir -p "$RUNNER_TEMP/vendor-history"
-          for pair in bw-board:cw-board sb3-creator:sb3-creator cw-circuit-ui:cw-circuit-ui crispbasic:crispbasic; do
+          for pair in cw-board:cw-board sb3-creator:sb3-creator cw-circuit-ui:cw-circuit-ui crispbasic:crispbasic; do
             repo="${pair%%:*}"
             gh_repo="${pair#*:}"
             git clone --quiet --bare --filter=blob:none "https://github.com/CrispStrobe/$gh_repo.git" "$RUNNER_TEMP/vendor-history/$repo.git"
@@ -1297,8 +1297,8 @@ jobs:
           echo "CRISPBASIC_DIR=$RUNNER_TEMP/vendor-history/crispbasic.git" >> "$GITHUB_ENV"
 
       # THE PIN-READER TESTS HAVE NEVER RUN IN CI, and that is how a stale
-      # inventory shipped. Four tests need a bw-board tree AT THE PIN --
-      # bw-board-census, vendor-identity, and the two i8086-bios provenance
+      # inventory shipped. Four tests need a cw-board tree AT THE PIN --
+      # cw-board-census, vendor-identity, and the two i8086-bios provenance
       # gates -- and each of them skips BY NAME when BW_BOARD_DIR is unset. The
       # skips were honest and nobody was reading them, so vendor-identity's
       # convergence inventory went stale through a pin bump and was still
@@ -1311,22 +1311,22 @@ jobs:
       # Blobless and AT THE PIN SHA, following the emu8051-stc precedent above:
       # a clone pinned to an exact sha is the pinned class, and --filter=blob:none
       # fetches only the objects the checkout needs.
-      - name: Fetch the pinned bw-board tree for the pin-reader tests
+      - name: Fetch the pinned cw-board tree for the pin-reader tests
         id: bwboard_tree
         if: ${{ !cancelled() && steps.overlays.outcome == 'success' }}
         run: |
           set -o pipefail
-          PIN=$(node -e "const p=require('./vendor-pins.json')['bw-board']; if(!/^[0-9a-f]{40}$/.test(p || '')) process.exit(1); console.log(p)")
+          PIN=$(node -e "const p=require('./vendor-pins.json')['cw-board']; if(!/^[0-9a-f]{40}$/.test(p || '')) process.exit(1); console.log(p)")
           git clone --filter=blob:none --no-checkout \
-            https://github.com/CrispStrobe/cw-board.git /tmp/bw-board
-          git -C /tmp/bw-board checkout -q "$PIN"
+            https://github.com/CrispStrobe/cw-board.git /tmp/cw-board
+          git -C /tmp/cw-board checkout -q "$PIN"
           # The tree must BE the pin, not merely near it -- a checkout that
           # silently landed elsewhere would make every reader below assert
           # against the wrong tree and still look green.
-          GOT=$(git -C /tmp/bw-board rev-parse HEAD)
-          [ "$GOT" = "$PIN" ] || { echo "::error::bw-board tree is at $GOT, pin is $PIN"; exit 1; }
-          echo "BW_BOARD_DIR=/tmp/bw-board" >> "$GITHUB_ENV"
-          echo "bw-board at the pin ${PIN:0:9}"
+          GOT=$(git -C /tmp/cw-board rev-parse HEAD)
+          [ "$GOT" = "$PIN" ] || { echo "::error::cw-board tree is at $GOT, pin is $PIN"; exit 1; }
+          echo "BW_BOARD_DIR=/tmp/cw-board" >> "$GITHUB_ENV"
+          echo "cw-board at the pin ${PIN:0:9}"
 
       - name: Verify pinned installed package bytes and upstream notices
         id: package_provenance
@@ -1338,7 +1338,7 @@ jobs:
           git -C /tmp/cw-circuit-ui checkout --detach -q "$UI_PIN"
           [ "$(git -C /tmp/cw-circuit-ui rev-parse HEAD)" = "$UI_PIN" ]
           node scripts/pin-packages.mjs --verify-installed \
-            --source bw-board=/tmp/bw-board --source cw-circuit-ui=/tmp/cw-circuit-ui \
+            --source cw-board=/tmp/cw-board --source cw-circuit-ui=/tmp/cw-circuit-ui \
             --installed-root node_modules --installed-root packages/scratch-gui/node_modules
           node scripts/package-upstream-notices.mjs --check
 
@@ -1845,10 +1845,10 @@ jobs:
         with: { node-version: 22 }
       - name: Require green upstream evidence for the pinned 8086 engine
         id: bw_browser_audit_0003
-        # Authenticated: verify-bw-board-ci.mjs reads GH_TOKEN. Without it every runner
+        # Authenticated: verify-cw-board-ci.mjs reads GH_TOKEN. Without it every runner
         # shares GitHub's anonymous per-IP limit and this step dies with HTTP 403 on a
         # busy night (2026-09-06, twice in one hour), which paints a rate limit and a red
-        # bw-board the same colour.
+        # cw-board the same colour.
         env:
           GH_TOKEN: ${{ github.token }}
         run: npm run verify:bwboard-ci
@@ -1895,7 +1895,7 @@ jobs:
         if: ${{ !cancelled() && steps.overlays_browser.outcome == 'success' }}
         run: |
           set -euo pipefail
-          for PAIR in bw-board:cw-board cw-circuit-ui:cw-circuit-ui; do
+          for PAIR in cw-board:cw-board cw-circuit-ui:cw-circuit-ui; do
             PACKAGE="${PAIR%%:*}"
             REPO="${PAIR#*:}"
             PACKAGE_PIN=$(node -e "const p=require('./vendor-pins.json')[process.argv[1]]; if(!/^[0-9a-f]{40}$/.test(p || '')) process.exit(1); console.log(p)" "$PACKAGE")
@@ -1904,7 +1904,7 @@ jobs:
             [ "$(git -C "/tmp/$PACKAGE" rev-parse HEAD)" = "$PACKAGE_PIN" ]
           done
           node scripts/pin-packages.mjs --verify-installed \
-            --source bw-board=/tmp/bw-board --source cw-circuit-ui=/tmp/cw-circuit-ui \
+            --source cw-board=/tmp/cw-board --source cw-circuit-ui=/tmp/cw-circuit-ui \
             --installed-root node_modules --installed-root packages/scratch-gui/node_modules
           node scripts/package-upstream-notices.mjs --check
       # The Pico simulator firmware (650 KB, sha256-pinned, never committed) is
@@ -3637,7 +3637,7 @@ jobs:
       # checks failed and the other four passed.
       #
       # Only a browser can say the BUNDLE ships the injection, and the gate is
-      # careful about WHICH warning it reads: bw-board's own checkCurrentBudget
+      # careful about WHICH warning it reads: cw-board's own checkCurrentBudget
       # surfaces a generic "Up to N mA at maximum ratings" ceiling through the
       # board's render state either way, so the gate keys on rule 8's own
       # sentence ("Total circuit current is …") — the warning that names the
@@ -4153,7 +4153,7 @@ jobs:
         timeout-minutes: 8  # PROVISIONAL — 0 reading(s), fewer than 5; derived once 5 green runs exist (gen-gate-budgets.mjs)
         if: ${{ !cancelled() && steps.serve.outcome == 'success' && matrix.shard == 'heavy' }}
         run: |
-          node node_modules/bw-board/scripts/fetch-esp32s3-firmware-fixtures.mjs --out artifacts/esp32s3/m1-inputs
+          node node_modules/cw-board/scripts/fetch-esp32s3-firmware-fixtures.mjs --out artifacts/esp32s3/m1-inputs
           PROOF_URL=http://localhost:8617/ node scripts/verify-esp32s3-firmware-browser.mjs
       - name: Retain ESP32-S3 firmware browser evidence
         id: esp32s3_firmware_evidence
@@ -4169,7 +4169,7 @@ jobs:
         timeout-minutes: 8  # PROVISIONAL — 0 reading(s), fewer than 5; derived once 5 green runs exist (gen-gate-budgets.mjs)
         if: ${{ !cancelled() && steps.serve.outcome == 'success' && matrix.shard == 'heavy' }}
         run: |
-          node node_modules/bw-board/scripts/fetch-esp32s040-fixtures.mjs --out artifacts/esp32s040/inputs
+          node node_modules/cw-board/scripts/fetch-esp32s040-fixtures.mjs --out artifacts/esp32s040/inputs
           PROOF_URL=http://localhost:8617/ node scripts/verify-esp32s040-firmware-browser.mjs
       - name: Retain S040 placed-face browser evidence
         id: esp32s040_firmware_evidence
@@ -5325,10 +5325,10 @@ jobs:
           sha256sum packages/scratch-gui/package.json packages/scratch-gui/package-lock.json \
             packages/scratch-gui/node_modules/scratch-vm/src/index.js \
             packages/scratch-gui/node_modules/cw-circuit-ui/package.json
-          # CUI a9aa985bce787725c9a6170aba08beaedbfe5b83, package blob 07957d09f8258b6680bac73773dbc5959da4464f.
+          # CUI e69385887e6821aa20da4f3e194cd5e10d6d47c6, package blob 286fdc9ebad84cf2c85ad6d30d97e2e022863b28.
           printf '%s  %s\n' \
-            '814d2a96184f7b490905f25317197ec0dcea8128e234efcf3fe3f173f799300a' packages/scratch-gui/node_modules/bw-board/src/i8086.js \
-            '4632e633a38c1049187abfe632f64dea119a2b163eebd0f711dbbda8baeb1ab8' packages/scratch-gui/node_modules/cw-circuit-ui/package.json | sha256sum --check
+            '814d2a96184f7b490905f25317197ec0dcea8128e234efcf3fe3f173f799300a' packages/scratch-gui/node_modules/cw-board/src/i8086.js \
+            'f691f2a47f543db639347168b9629e7e94da4d52473a5a1a59a53dca978416ac' packages/scratch-gui/node_modules/cw-circuit-ui/package.json | sha256sum --check
       - name: Apply the scratch-vm overlay
         run: node scripts/apply-vm-overlay.mjs
       - name: Actual production IDE numeric/settings/source-loop authoring

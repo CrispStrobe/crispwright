@@ -33,7 +33,7 @@ test('boot payload accepts shared lazy engine bytes but rejects eager, absent an
             'cw-circuit-ui': 'part-art context map',
             '37071.hash': 'Check the address decode wiring on the breadboard. Bus-Extraktor fehlgeschlagen:  Could not recognise this file',
             'bw-circuit-panels': 'bw-circuit-panel-header',
-            'bw-board': 'entry', 'guided-lessons': 'optional', '8933.hash': marker,
+            'cw-board': 'entry', 'guided-lessons': 'optional', '8933.hash': marker,
             // The arena's 3D view: its own chunk, three in a shared lazy chunk, and the arena pane's chunk without either.
             'bw-arena-3d': 'bw-spike-arena-3d-canvas', '1380.hash': three, 'bw-spike-simulator': 'the 2D arena pane',
             // The Sim Lab: its own chunk (the view's canvas id), Jolt in its own (shared) lazy chunk,
@@ -80,9 +80,9 @@ test('boot payload accepts shared lazy engine bytes but rejects eager, absent an
         put('index.html', '<script src="gui.js"></script><link rel="preload" as="script" href="chunks/8933.hash.js">');
         assert.equal(run().status, 1, 'shared payload preload links also refuse');
         put('index.html', '<script src="gui.js"></script>');
-        rmSync(join(build, 'chunks/bw-board.js'));
+        rmSync(join(build, 'chunks/cw-board.js'));
         assert.equal(run().status, 1, 'the named entry chunk is still required');
-        put('chunks/bw-board.js', 'entry');
+        put('chunks/cw-board.js', 'entry');
         assert.equal(run().status, 0, 'restored');
         // three.js belongs to the 3D view, not to the arena pane that offers it.
         put('chunks/bw-spike-simulator.js', `the 2D arena pane ${three}`);

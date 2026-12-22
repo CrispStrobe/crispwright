@@ -97,14 +97,14 @@ covers these routes as of 6 December 2026
 Remaining gaps, in the order they will be taken
 ([survey](../lanes/2026-12-06-source-debug-gaps.md)):
 
-1. **Hosted endpoints.** The bw-board pin includes #851 and #852 (Resume
+1. **Hosted endpoints.** The cw-board pin includes #851 and #852 (Resume
    from a breakpoint on RISC-V, ESP8266 and Z80) since `df2b2d7`.
    stc-compiler #34 (line tables for RV32, ARM, Z80/CP/M and cc65) is merged
    and deployed (2026-12-07). The AVR, micro:bit, Calliope and RV32 compile
    endpoints are not configured in the hosted app, so those routes are
    qualified in CI but not yet reachable by users.
 2. **6502, rest**: Eater C is built (cc65 `-g`/`ld65 --dbgfile`, stc-compiler
-   #34; Resume and Step from a breakpoint via bw-board #853, in the pin). The wired Eater
+   #34; Resume and Step from a breakpoint via cw-board #853, in the pin). The wired Eater
    board carries the same map. Remaining: Cowgol native backends (they drop
    `LINE`; ACK's `hol0` reader is the model) and KIM-1 BASIC,
    which also needs a debugger surface instead of its standalone terminal.

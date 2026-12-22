@@ -2,7 +2,7 @@
 
 This adoption adds selected guest programs and teaching tools to CrispWright's
 existing emulator, board and debugger. The shared emulator and electrical
-behavior are maintained in `emu8051-stc` and `bw-board`; CrispWright consumes
+behavior are maintained in `emu8051-stc` and `cw-board`; CrispWright consumes
 their exact revisions.
 
 ## What was adopted from the six references
@@ -112,7 +112,7 @@ BW8051_REQUIRE_EMULATOR=1 node --test \
   test/bw8051-1-firmware.test.mjs test/bw8051-1-circuits.test.mjs
 ```
 
-`scripts/sync-bw8051-firmware.mjs --source /path/to/bw-board` copies committed
+`scripts/sync-bw8051-firmware.mjs --source /path/to/cw-board` copies committed
 files only from the revision in `vendor-pins.json`; `--check` verifies the
 packaged hashes and matching board revision. The emulator sync independently
 checks the JavaScript and WASM SHA-256 values recorded by its build.

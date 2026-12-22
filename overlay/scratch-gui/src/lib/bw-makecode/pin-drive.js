@@ -7,7 +7,7 @@
  *
  * A DIGITAL write is a level, as it always was. An ANALOG write is a PWM, and
  * it goes to `board.setPwm`: the board switches the pin itself at real edge
- * times (bw-board spec-updates/set-pwm.md), so an LED on the pin shows the
+ * times (cw-board spec-updates/set-pwm.md), so an LED on the pin shows the
  * duty-cycle average, a motor turns at the duty's speed. Before that method
  * existed this bridge drove the pin on/off at half scale (`value >= 512`):
  * `analog write pin P0 to 256` lit an LED 0 mA, and 768 lit it fully.
@@ -23,7 +23,7 @@
  * pin's value at 0 for a servo write, so before the host reported the angle a
  * servo pin was a 0 % PWM and the servo got no pulse (measured task B5).
  *
- * A board without setPwm (a bw-board pin before it) keeps the old half-scale
+ * A board without setPwm (a cw-board pin before it) keeps the old half-scale
  * drive rather than dropping the write.
  */
 

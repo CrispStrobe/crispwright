@@ -354,7 +354,7 @@ A typical SPIKE driving base compiles to ~5 bodies and ~6 constraints.
 ### D7. Code placement and format of record
 
 - Sim/editor code: `overlay/scratch-gui/src/lib/bw-sim/` (sibling of
-  `bw-board/`, `cw-circuit-ui/`). Kept in-overlay; spin out to a pinned repo
+  `cw-board/`, `cw-circuit-ui/`). Kept in-overlay; spin out to a pinned repo
   later only if it stabilizes (the `cw-circuit-ui` path).
 - Virtual hub: `overlay/scratch-gui/src/lib/virtual-hub/`.
 - The model's format of record is **LDraw MPD text**, stored as a project

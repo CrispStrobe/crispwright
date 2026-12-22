@@ -5,7 +5,7 @@ import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {mount} from '@cp1-react-root';
 import JSZip from 'jszip';
 import {BoardImpl, inferNetlist, checkWiring, registerAllDevices, getDevice,
-    extractCp1Machine} from 'bw-board';
+    extractCp1Machine} from 'cw-board';
 import '@cp1-cui-sidecars';
 import {setEngine} from '@cp1-cui-engine';
 import {CircuitDesigner} from '@cp1-circuit-designer';

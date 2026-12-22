@@ -5,7 +5,7 @@ export const WIRED_386DX_LESSON = 'i80386dx-memory';
 export const WIRED_386DX_COM1_LESSON = 'i80386dx-com1';
 
 export const loadWired386DXBoardModule = () => import(
-    /* webpackChunkName: "bw-board" */ 'bw-board/experimental/i80386dx-memory-board.js');
+    /* webpackChunkName: "cw-board" */ 'cw-board/experimental/i80386dx-memory-board.js');
 const loadWired386DXEditorModule = () => import(
     /* webpackChunkName: "cw-circuit-ui" */ 'cw-circuit-ui/model/i80386dx-wired-lesson.js');
 

@@ -43,7 +43,7 @@ const {directories: FORBIDDEN_DIRS, filenames: FORBIDDEN_FILES} =
  * the magic "RSC\x05" at byte 0x38 (Documentation/riscv/boot-image-header);
  * a newc initramfs starts "070701" (or "070702" with checksums). The lesson's
  * post-boot SNAPSHOT (the machine at the shell prompt, holding kernel and
- * BusyBox memory) starts "BWRV32S1" (bw-board src/riscv32-snapshot.js) — and is
+ * BusyBox memory) starts "BWRV32S1" (cw-board src/riscv32-snapshot.js) — and is
  * shipped gzip'd, so a gzip stream is opened far enough to read that magic.
  */
 const SNAPSHOT_MAGIC = 'BWRV32S1';
@@ -119,7 +119,7 @@ if (offences.length) {
     console.error('so these files violate Brickwright\'s bundled-payload policy.');
     if (offences.some(o => /sparse-solver/.test(o))) {
         console.error('The LGPL sparse-solver family (KLU, CSparse, mathjs\'s sparse module) must not be');
-        console.error('used, ported or bundled — bw-board ROADMAP §"Backends and licence policy".');
+        console.error('used, ported or bundled — cw-board ROADMAP §"Backends and licence policy".');
         console.error('Find what imports it (the bundle\'s source map names the module) and remove it.');
     }
     if (offences.some(o => !/sparse-solver/.test(o))) {

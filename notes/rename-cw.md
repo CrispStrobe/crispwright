@@ -110,12 +110,18 @@ published URLs or store identity. `KEPT` in `scripts/rename-cw.mjs` masks them.
   both lockfiles (lockfile-only), `vendor-pins.json`, `vendor-pin-fingerprints.json`,
   build.yml's fingerprint check, `PACKAGES`, imports, `node_modules/` paths, CI
   `steps.*.outputs.cw-circuit-ui`, the upstream notice file `cw-circuit-ui.MPL-2.0.txt`.
-- **B, second part (waits for cw-circuit-ui#300):** the `bw-board` key. cw-circuit-ui
-  imports the engine as `bw-board` (peer and dev dependency, 219 import sites), and npm
-  auto-installs peers: renaming crispwright's key first would install a second engine, which
-  `verifySingleEngineResolution` refuses. cw-circuit-ui#300 renames its dependency to
-  `cw-board`; once it is merged, move the pin to its merge commit and rename both sides of
-  `bw-board` in one PR. In-repo `bw-board`/`bw-parts` paths move with it.
+- **B, second part (after cw-circuit-ui#300, merged at `e69385887e`):** cw-circuit-ui pinned to
+  `e69385887e` (its engine dependency is now `cw-board`) and crispwright's key `bw-board` →
+  `cw-board` in the same move (rule B3): both `package.json` files and lockfiles (lockfile-only),
+  `vendor-pins.json`, `vendor-pin-fingerprints.json`, build.yml's fingerprint check, imports,
+  `node_modules/` paths, CI outputs, notices. Rule B4 moved the in-repo paths named after the
+  packages: `scripts/gen-cw-board-census.mjs`, `scripts/verify-cw-board-ci.mjs`,
+  `docs/generated/cw-board-census.json`, `docs/cw-board-rp2040-bootrom-flash-funcs.patch`,
+  `overlay/scratch-gui/src/components/cw-board-strip/`, `overlay/scratch-gui/src/lib/cw-parts/`,
+  and the census, CI-evidence and parts-conformance tests. Kept: `bw-boards` (module prefix),
+  `bw-board-ready` and similar event names (phase D), the `--bw-board-dir` flag, `BW_BOARD*`
+  environment variables, the npm script `verify:bwboard-ci`, and `packages/crisp-basic`'s own
+  `pins.json` key and catalog provenance (vendored from crispbasic, renamed upstream).
 - **D:** product name in UI strings and code identifiers.
 
 Kept by phases B/C, beside the list above:

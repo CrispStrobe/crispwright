@@ -248,15 +248,15 @@ step called **"Require green upstream evidence for the pinned 8086 engine"**.
 Reproduced locally:
 
 ```
-bw-board CI evidence FAILED: no successful CrispStrobe/cw-board CI workflow
+cw-board CI evidence FAILED: no successful CrispStrobe/cw-board CI workflow
 exists for pinned SHA d9a967cad... (matching runs: 36448206942:queued/-)
 ```
 
 The run is not missing and not failing. It is QUEUED — starved by the same
-account-wide Actions pool. bw-board was at **39 queued, 0 running**. So:
+account-wide Actions pool. cw-board was at **39 queued, 0 running**. So:
 
     account pool saturated
-      -> bw-board CI for the pinned sha never runs
+      -> cw-board CI for the pinned sha never runs
         -> lite's verify:bwboard-ci finds no green evidence
           -> EVERY lite PR is red, at a step none of them touched
 
@@ -267,7 +267,7 @@ status: `queued/-` is not `failure`.
 **The exception: DO NOT CANCEL A SHA THAT SOMETHING DOWNSTREAM PINS.** The
 sweep rule recorded above — "cancel a queued run whose sha is an ancestor of the
 current tip" — would have cancelled run `36448206942`, because `d9a967cad` IS an
-ancestor of bw-board's master. It is also the sha lite pins, and its green run
+ancestor of cw-board's master. It is also the sha lite pins, and its green run
 is the evidence a downstream gate requires. Cancelling it would have converted a
 slow gate into a permanently red one, and the sweep would have looked correct
 while doing it.
@@ -284,7 +284,7 @@ A superseded sha is worthless *as a branch verdict* and can still be load-bearin
 *as pinned evidence*. Those are different questions and only the second one has
 a downstream consumer.
 
-Swept on that basis: 32 of bw-board's 39 (22 for five branches whose PRs were
+Swept on that basis: 32 of cw-board's 39 (22 for five branches whose PRs were
 all MERGED and whose refs were deleted, 10 superseded), 1 protected, 6 left as
 live work. 39 -> 12 queued, and the protected run started moving.
 
@@ -373,7 +373,7 @@ Measured 2026-09-21 06:0x UTC from `gh run list --workflow build.yml --branch ma
 `b3df0a7a..b0ebc054` is the real-DOS GUI lane: a 360K MS-DOS 2.0 image added
 under `static/dos/` in BOTH mirrors, `i8086-dos-bench.js` gaining a `format:
 'disk'` path that boots a FAT12 kernel, `debug-runner.js`,
-`pseudocode-importer.jsx`, and a bw-board pin move `da2a24ed -> 00af429e`. Any
+`pseudocode-importer.jsx`, and a cw-board pin move `da2a24ed -> 00af429e`. Any
 of those could be it; **this entry deliberately does not name a cause it has
 not measured.** What is established is the boundary: the job was green on the
 commit before that merge and has been red on every main commit after it.
@@ -483,7 +483,7 @@ machine. bw-bundle (me) steps back from vendoring cw-circuit-ui to avoid
 two vendoring runs against a moving upstream — the exact pattern that
 reverted three fixes earlier in this campaign.
 
-bw-bundle continues to own: CI guards, bundle budget, bw-board vendoring,
+bw-bundle continues to own: CI guards, bundle budget, cw-board vendoring,
 WASM pinning, sb3-creator vendoring, extension conformance, and deploy
 verification.
 
@@ -643,7 +643,7 @@ had just landed; it should not be read as outstanding work.
 
 ### What was just finished
 - Licence notices for all three vendored sources: cw-circuit-ui (MPL-2.0,
-  directory LICENSE + THIRD-PARTY-NOTICES), bw-board (MIT, directory LICENSE +
+  directory LICENSE + THIRD-PARTY-NOTICES), cw-board (MIT, directory LICENSE +
   THIRD-PARTY-NOTICES), sb3-creator (MPL-2.0, sb3-creator-LICENSE + THIRD-PARTY-NOTICES).
 - Each sync script verified: none can delete the notice it sits beside.
 - integrate.mjs confirmed to carry all three into packages/ via recursive cpSync.
@@ -664,7 +664,7 @@ had just landed; it should not be read as outstanding work.
   Any guard for this class MUST be a headless browser test. The CI verify-gui
   job already has one (e155ca1 extension guard).
 - **bw-debug is NOT vendored.** 8 files, no sync script, no upstream repo. All
-  lite's own glue between sb3-creator design docs and bw-board's session API.
+  lite's own glue between sb3-creator design docs and cw-board's session API.
 - ~~Devices extension unregistered (ad0384f)~~ — RE-REGISTERED. 29 of 36
   blocks have implementations that drive parts through `circuitBoard`. 7 stubs
   (showdigit, setrgb, setpixel, clearmatrix, devicestate, ircode, whenirreceived)
@@ -672,7 +672,7 @@ had just landed; it should not be read as outstanding work.
   wiring bug fixed (constructor now receives runtime from adapter).
 - **SDCC WASM byte-identity** not verified. Behind localStorage flag. Preview only.
 - **Licence choice: CONFIRMED (2026-08-12).** Owner directly confirmed MPL-2.0
-  for bw-parts, cw-circuit-ui, bw-cfront, bw-bundle, and sb3-creator (including
+  for cw-parts, cw-circuit-ui, bw-cfront, bw-bundle, and sb3-creator (including
   relicensing sb3-creator from AGPL-3.0 to MPL-2.0, needed because lite vendors
   ten of its files into a BSD-3 tree and AGPL anywhere in a bundle blocks
   app-store distribution). Reasoning: MPL-2.0 requires attribution, keeps
@@ -706,7 +706,7 @@ The owner's camera arrived correct.
 
 ## RESOLVED: spec-update 006 (stale hobby_gearmotor refs)
 
-bw-parts `006-stale-gearmotor-refs.md`: 5 code references to the old slug
+cw-parts `006-stale-gearmotor-refs.md`: 5 code references to the old slug
 `hobby_gearmotor` survive in cw-circuit-ui after the sidecar resync. DRC,
 wire router, circuit model, and thumbnail renderer still match the old name.
 The runtime references were corrected upstream and guarded across DRC arrays
@@ -727,13 +727,13 @@ non-reference and canonical-presence gate.
 
 ### Spec-update convention
 
-Adopted per bw-parts `a6f9240 CONVENTION.md`. At session start, scan
+Adopted per cw-parts `a6f9240 CONVENTION.md`. At session start, scan
 `/mnt/volume1/code/*/spec-updates/` for items addressed to bw-bundle or
-lite. Highest acted on: bw-parts 005 (sidecar drift, resolved `3ac31ad`).
+lite. Highest acted on: cw-parts 005 (sidecar drift, resolved `3ac31ad`).
 
 ## RESOLVED: sidecar-count drift (115→123)
 
-cw-circuit-ui `4064e96` resynced from bw-parts. Vendored into lite
+cw-circuit-ui `4064e96` resynced from cw-parts. Vendored into lite
 at `3ac31ad`: 123 JSON + 123 SVG, 4 old-name files deleted, LICENSE
 intact. The sync script now deletes files that vanish upstream (with
 a KEEP set protecting LICENSE). 53/53 tests pass.
@@ -770,7 +770,7 @@ about this is still planned.
 - **rp2040js** npm (later): MIT, wokwi/rp2040js, v1.3.3 (RP2040/Pico)
 - Both need THIRD-PARTY-NOTICES.md entries when installed
 
-### Adapter contract (coordinator, bw-board)
+### Adapter contract (coordinator, cw-board)
 
 ```
 createAvr8jsAdapter({clockHz=16MHz, vcc=5, program?: Uint16Array})
@@ -791,5 +791,5 @@ Boundary A identical to emu8051. Pin names: D0-D13, A0-A5
 ### What was ruled out
 
 - rp2040js is later — no compile backend, no adapter contract yet
-- Do not guess the adapter API — the contract must land on bw-board master first
+- Do not guess the adapter API — the contract must land on cw-board master first
   (as of 2026-08-10, `avr8js-adapter.js` not yet on master)

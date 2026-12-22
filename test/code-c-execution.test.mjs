@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {fileURLToPath} from 'node:url';
-import {createDebugSession, createDebugTarget} from 'bw-board';
+import {createDebugSession, createDebugTarget} from 'cw-board';
 import {loadCircuitModel} from '../scripts/lib/polarity-oracle.mjs';
 import {hardwareCodeExamples} from '../overlay/scratch-gui/src/lib/code-example-hardware.js';
 import {showDebuggerOnStage} from '../overlay/scratch-gui/src/lib/bw-debug/show-debugger-on-stage.js';

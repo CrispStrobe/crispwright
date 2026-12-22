@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // Each map pairs the authored Uno pin IDs with the logical GPIO IDs in
-// bw-board's portable profile. The same map rewrites the calls and the wires.
+// cw-board's portable profile. The same map rewrites the calls and the wires.
 const identity = [2, 4, 5, 9, 10, 11, 12, 13, 18, 19];
 const positions = ids => Object.fromEntries(identity.map((pin, index) => [pin, ids[index]]));
 const arduinoPad = pin => pin < 14 ? `d${pin}` : `a${pin - 14}`;

@@ -38,7 +38,7 @@ test('each recorded fingerprint is keyed by the commit vendor-pins.json currentl
     for (const name of Object.keys(record).filter(k => !k.startsWith('_'))) {
         assert.equal(record[name].commit, pins[name], `vendor-pin-fingerprints.json ${name} is at ${record[name].commit} but vendor-pins.json pins ${pins[name]}. ${HOW}`);
     }
-    assert.ok(record['cw-circuit-ui'] && record['bw-board'], 'both packages the Arcade build fingerprints are recorded');
+    assert.ok(record['cw-circuit-ui'] && record['cw-board'], 'both packages the Arcade build fingerprints are recorded');
 });
 
 test('build.yml names the pinned cw-circuit-ui commit and package blob in the fingerprint comment', () => {

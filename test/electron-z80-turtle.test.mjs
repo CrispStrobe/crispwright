@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import test from 'node:test';
-import {VduDecoder} from 'bw-board/vdu-decoder.js';
+import {VduDecoder} from 'cw-board/vdu-decoder.js';
 import {LiveBbcZ80Runner} from '../overlay/scratch-gui/src/lib/bw-basic/live-bbc-z80.js';
 import {liveListing} from '../scripts/lib/electron-z80.mjs';
 

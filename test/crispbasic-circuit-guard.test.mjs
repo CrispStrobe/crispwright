@@ -1,6 +1,6 @@
 // Dependency-free tests of the real session/host guard and disposal code.
 // Only this two-pin fixture's controller map is injected. Registered profiles,
-// real bw-board/Circuit snapshots and undo behavior are qualified separately.
+// real cw-board/Circuit snapshots and undo behavior are qualified separately.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -8,7 +8,7 @@ import {EventEmitter, getEventListeners} from 'node:events';
 
 const read = name => readFileSync(new URL(`../overlay/scratch-gui/src/lib/${name}.js`, import.meta.url), 'utf8');
 const hostSource = read('crispbasic-board-host')
-    .replace("import {resolvePortableGpioController} from 'bw-board/portable-gpio.js';", '')
+    .replace("import {resolvePortableGpioController} from 'cw-board/portable-gpio.js';", '')
     .replace("import {transferI2c} from './circuit-i2c.js';", '')
     .replace("import {transferSpi} from './circuit-spi.js';", '')
     .replaceAll('export function ', 'function ').replaceAll('export const ', 'const ');

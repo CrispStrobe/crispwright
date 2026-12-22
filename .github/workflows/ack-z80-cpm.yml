@@ -44,9 +44,9 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
-      # bw-board (the Z80 machine the layer runs on) is a normal dependency; the
-      # layer imports `bw-board/z80-machine.js`, so the prove step below needs it.
-      - name: Install source-test dependencies (brings bw-board)
+      # cw-board (the Z80 machine the layer runs on) is a normal dependency; the
+      # layer imports `cw-board/z80-machine.js`, so the prove step below needs it.
+      - name: Install source-test dependencies (brings cw-board)
         run: npm ci --ignore-scripts --no-audit --no-fund
 
       - name: Install ACK build dependencies

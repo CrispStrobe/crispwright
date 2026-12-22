@@ -3,9 +3,9 @@
  * pads — or it drives nothing.
  *
  * makecode-sim-pane.jsx drivePins/sampleInputs pass the host page's pin names
- * straight to runtime.circuitBoard.setPin/readPin, and bw-board resolves those
+ * straight to runtime.circuitBoard.setPin/readPin, and cw-board resolves those
  * by the placed board part's TERMINAL name. The Calliope mini and Circuit
- * Playground Express parts (cw-circuit-ui #44, bw-board #44) name their pads
+ * Playground Express parts (cw-circuit-ui #44, cw-board #44) name their pads
  * p0-p3 / 3v / gnd and a0-a7 / 3v3 / gnd / vout. So every GPIO pad of each part
  * must be a name the host page can send.
  *
@@ -41,7 +41,7 @@ function hostSimPinNames () {
     return sb.simPinNames;
 }
 
-/** A part's GPIO pads: its terminals less the power pads bw-board stamps. */
+/** A part's GPIO pads: its terminals less the power pads cw-board stamps. */
 const POWER = /^(3v|3v3(_\d+)?|5v|vout|vin|gnd\d*)$/;
 function gpioPads (kind) {
     const part = JSON.parse(fs.readFileSync(path.join(PARTS, `${kind}.json`), 'utf8'));

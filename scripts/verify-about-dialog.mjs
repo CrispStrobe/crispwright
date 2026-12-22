@@ -29,7 +29,7 @@ const EXPECTED_ENTRIES = [
     'scratch-vm',                 // Editor platform
     'scratch-blocks',             // Editor platform
     'sb3-creator',                // CrispWright modules
-    'bw-board',                   // CrispWright modules
+    'cw-board',                   // CrispWright modules
     'wokwi-elements',             // CrispWright modules
     'React',                      // Key runtime deps
     'Skulpt',                     // Key runtime deps

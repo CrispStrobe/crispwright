@@ -63,7 +63,7 @@ test('no ghost pins remain in STC12-specific vendored source', async () => {
 
     const dirs = [
         'node_modules/cw-circuit-ui/src',
-        'node_modules/bw-board/src'
+        'node_modules/cw-board/src'
     ];
 
     for (const dir of dirs) {

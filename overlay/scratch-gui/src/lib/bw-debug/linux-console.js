@@ -2,7 +2,7 @@
  * The Linux lesson's serial terminal, host side: keys in, bytes out.
  *
  * ONE MODULE FOR BOTH HALVES, and the same one in the browser and in Node:
- * debug-runner's attachRiscV32Linux builds it around bw-board's linux debug
+ * debug-runner's attachRiscV32Linux builds it around cw-board's linux debug
  * target, and test/linux-terminal.test.mjs builds it around the same target
  * booting the real Linux 6.1 — so what the test proves (Ctrl-C interrupts
  * `sleep`, an arrow recalls history, a 4 KB paste arrives whole) is proved of

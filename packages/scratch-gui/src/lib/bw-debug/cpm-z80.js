@@ -1,15 +1,15 @@
 /**
  * CP/M-80 BDOS service layer for a bare Z80 machine — the Z80/CP/M twin of
- * `bw-board/src/i8086-dos.js`.
+ * `cw-board/src/i8086-dos.js`.
  *
- * WHY THIS EXISTS. bw-board's Z80 machine is HARDWARE: 64K of RAM and (on the
+ * WHY THIS EXISTS. cw-board's Z80 machine is HARDWARE: 64K of RAM and (on the
  * CP/M preset) a serial ACIA, and nothing that answers a `CALL 5`. A real
  * CP/M `.COM` calls the BDOS through address 0x0005 for every character it
  * prints and every file it touches; with no BDOS behind that vector it loads,
  * jumps to 0x0100, and immediately executes open bus. This module is the BDOS
  * — a service layer emulated behind a trap, exactly as i8086-dos.js emulates
  * INT 21h behind a trap page — so a Z80 CP/M program runs with no CP/M image
- * on disk and no pin bump: it wraps the pinned bw-board Z80 machine.
+ * on disk and no pin bump: it wraps the pinned cw-board Z80 machine.
  *
  * THE TRAP, mirrored from i8086-dos.js. Page zero is laid out the way CP/M
  * lays it out: 0x0000 = `JP` warm-boot (here a HALT the layer also reads as
@@ -38,7 +38,7 @@
 
 /** BDOS entry / trap address. Also the value written at 0x0006-7, so a program
  *  that reads it as "first byte the transient program may NOT use" sees the top
- *  of the TPA. Matches bw-board z80-adapter.js's interactive CP/M console. */
+ *  of the TPA. Matches cw-board z80-adapter.js's interactive CP/M console. */
 export const BDOS = 0xfe00;
 /** Where a `.COM` loads: the CP/M Transient Program Area base. */
 export const TPA = 0x0100;
@@ -120,7 +120,7 @@ const JR_SELF = [0x18, 0xfe];
 const MAX_STDOUT = 1 << 20;
 
 /**
- * @param {object} machine a bw-board Z80Machine (flat `mem`, `cpu`, `step()`)
+ * @param {object} machine a cw-board Z80Machine (flat `mem`, `cpu`, `step()`)
  * @param {{files?: Map<string,Uint8Array>, keys?: number[],
  *          onChar?: (ch: string) => void, blockOnKey?: boolean}} [io]
  * @returns {object} the serviceable CP/M layer

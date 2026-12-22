@@ -2,9 +2,9 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import pins from '../vendor-pins.json' with {type: 'json'};
-import {applyMedia, createDebugTarget} from 'bw-board';
-import {PCXT8086, PCXT8086_FIRMWARE} from 'bw-board/i8086-machine.js';
-import {installFloppyDriveType} from 'bw-board/machine-media-i8086.js';
+import {applyMedia, createDebugTarget} from 'cw-board';
+import {PCXT8086, PCXT8086_FIRMWARE} from 'cw-board/i8086-machine.js';
+import {installFloppyDriveType} from 'cw-board/machine-media-i8086.js';
 import nativeArtifacts from '../overlay/scratch-gui/src/lib/bw-machines/guest-downloads.json' with {type: 'json'};
 import {downloadFreedosFloppy} from '../overlay/scratch-gui/src/lib/bw-machines/freedos-guest.js';
 import {activateConfig, defaultImageFetcher, sha256Hex} from '../overlay/scratch-gui/src/lib/bw-machines/activate.js';
@@ -983,5 +983,5 @@ if (!process.env.BW_LOGO53_ARCHIVE) {
     missing.set('logo53', 'Set BW_LOGO53_ARCHIVE to the original Berkeley Logo blogo.exe.');
 }
 process.exitCode = await reportMachineRoutes(guests, {
-    script: 'scripts/verify-dos-guests.mjs', argv: process.argv.slice(2), boardPin: pins['bw-board'], missing
+    script: 'scripts/verify-dos-guests.mjs', argv: process.argv.slice(2), boardPin: pins['cw-board'], missing
 });

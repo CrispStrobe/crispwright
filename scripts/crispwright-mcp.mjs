@@ -30,14 +30,14 @@ import {
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 
 /**
- * Optional local `bw-board/spice-sim` engine loader (zero network access).
- * Falls back cleanly to `null` when running against an older pinned `bw-board`
- * or when `bw-board` is not installed in the root workspace.
+ * Optional local `cw-board/spice-sim` engine loader (zero network access).
+ * Falls back cleanly to `null` when running against an older pinned `cw-board`
+ * or when `cw-board` is not installed in the root workspace.
  */
 async function loadLocalSpiceEngine () {
     const candidates = [
-        'bw-board/spice-sim',
-        join(ROOT, 'packages/scratch-gui/node_modules/bw-board/src/spice-sim.js')
+        'cw-board/spice-sim',
+        join(ROOT, 'packages/scratch-gui/node_modules/cw-board/src/spice-sim.js')
     ];
     for (const spec of candidates) {
         try {
@@ -102,7 +102,7 @@ const TOOLS = Object.freeze([
     },
     {
         name: 'spice_simulate',
-        description: 'Run local SPICE3 simulation (.op, .dc, .tran, .ac) via bw-board/spice-sim when available.',
+        description: 'Run local SPICE3 simulation (.op, .dc, .tran, .ac) via cw-board/spice-sim when available.',
         inputSchema: {
             type: 'object',
             properties: {
@@ -554,7 +554,7 @@ function looksLikeSpiceElement (tokens) {
 
 /**
  * Built-in offline SPICE3 syntax, ground-reference, floating-node, and
- * voltage-source/inductor DC-loop validator used when `bw-board/spice-sim` is
+ * voltage-source/inductor DC-loop validator used when `cw-board/spice-sim` is
  * unavailable.
  */
 export function validateSpiceFallback (netlist) {
@@ -901,7 +901,7 @@ function callTool (name, args = {}, opts = {}) {
             const res = spiceEngine.validateSpiceNetlist(args.netlist);
             return {
                 valid: Boolean(res.valid),
-                engine: 'bw-board/spice-sim',
+                engine: 'cw-board/spice-sim',
                 diagnostics: normalizeSpiceDiagnostics(res.diagnostics)
             };
         }
@@ -917,7 +917,7 @@ function callTool (name, args = {}, opts = {}) {
             return {
                 ok: false,
                 reason: 'SPICE_ENGINE_UPGRADE_REQUIRED',
-                message: 'Local SPICE simulation requires bw-board/spice-sim (not available in the currently pinned bw-board).',
+                message: 'Local SPICE simulation requires cw-board/spice-sim (not available in the currently pinned cw-board).',
                 validation: validateSpiceFallback(args.netlist)
             };
         }
@@ -936,7 +936,7 @@ function callTool (name, args = {}, opts = {}) {
             const res = await spiceEngine.simulateSpice(args.netlist, signal ? {...simOptions, signal} : simOptions);
             return {
                 ok: true,
-                engine: 'bw-board/spice-sim',
+                engine: 'cw-board/spice-sim',
                 op: res.op ?? null,
                 dc: res.dc ?? null,
                 tran: truncateTranResult(res.tran ?? null, simOptions.maxPoints),
@@ -968,7 +968,7 @@ function callTool (name, args = {}, opts = {}) {
             return {
                 ok: false,
                 reason: 'SPICE_ENGINE_UPGRADE_REQUIRED',
-                message: 'Local SPICE .measure evaluation requires bw-board/spice-sim (not available in the currently pinned bw-board).',
+                message: 'Local SPICE .measure evaluation requires cw-board/spice-sim (not available in the currently pinned cw-board).',
                 requestedMeasures
             };
         }
@@ -987,7 +987,7 @@ function callTool (name, args = {}, opts = {}) {
             const res = await spiceEngine.simulateSpice(combinedNetlist, {});
             return {
                 ok: true,
-                engine: 'bw-board/spice-sim',
+                engine: 'cw-board/spice-sim',
                 requestedMeasures,
                 measures: res.measures ?? {}
             };

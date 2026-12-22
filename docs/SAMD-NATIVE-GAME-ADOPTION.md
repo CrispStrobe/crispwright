@@ -17,7 +17,7 @@ controls and three actual producer game samples. All nine published assets
 match the admitted originals; the fresh SAMD audit joined 565 source-fixture
 files and independently decoded 51 frames. These are producer results.
 
-[bw-board PR723](https://github.com/CrispStrobe/cw-board/pull/723) merged at
+[cw-board PR723](https://github.com/CrispStrobe/cw-board/pull/723) merged at
 `cda9d13b3e5b4a3e40854f45e04d110ab2a57ef3`, with build PIN, generated catalog
 and fixture engine identities aligned.
 [Run 41374193811](https://github.com/CrispStrobe/cw-board/actions/runs/41374193811)

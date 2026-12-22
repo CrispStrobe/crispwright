@@ -82,7 +82,7 @@ const synth = (files) => {
     for (const [rel, text] of Object.entries(files)) { mkdirSync(path.dirname(path.join(root, rel)), {recursive: true}); writeFileSync(path.join(root, rel), text); }
     return root;
 };
-const N = '## bw-board — MIT\nCopyright (c) Owner\n\n## labwired-core (WebAssembly) -- MIT\nAndrii Shylenko\n';
+const N = '## cw-board — MIT\nCopyright (c) Owner\n\n## labwired-core (WebAssembly) -- MIT\nAndrii Shylenko\n';
 
 test('a vendored file with a third-party VENDORED header, and the same header from the owner\'s own repo', () => {
     const root = synth({
@@ -107,7 +107,7 @@ test('a .wasm directory no heading names; a ROM with neither manifest nor notice
         'overlay/scratch-gui/src/lib/mystery-wasm/thing.wasm': 'x',
         'overlay/scratch-gui/static/roms/orphan.bin': 'x',
         'overlay/scratch-gui/static/roms/own.bin': 'x',
-        'overlay/scratch-gui/static/roms/own.provenance.json': JSON.stringify({rom: 'own.bin', source: {repo: 'bw-board'}})
+        'overlay/scratch-gui/static/roms/own.provenance.json': JSON.stringify({rom: 'own.bin', source: {repo: 'cw-board'}})
     });
     const f = judge({notices: N, owner: 'Owner', items: [...wasmToolchains(root), ...roms(root)]});
     assert.deepEqual(f.sort(), [
@@ -134,8 +134,8 @@ test('the NOTICE literal is read by brace matching, so a brace inside a string d
     assert.equal(noticeLiteral('no declaration'), null);
 });
 
-test('sectionFor matches a name only as a word: "lit" is not "split", "board" is not "bw-board", a trailing hyphen is allowed', () => {
-    const doc = '## split — MIT\n\n## bw-board — MIT\n\n## labwired-core (WebAssembly) -- MIT\nbody\n';
+test('sectionFor matches a name only as a word: "lit" is not "split", "board" is not "cw-board", a trailing hyphen is allowed', () => {
+    const doc = '## split — MIT\n\n## cw-board — MIT\n\n## labwired-core (WebAssembly) -- MIT\nbody\n';
     assert.equal(sectionFor(doc, 'lit'), null);
     assert.equal(sectionFor(doc, 'board'), null);
     assert.match(sectionFor(doc, 'labwired'), /^## labwired-core/);

@@ -1,7 +1,7 @@
 /**
  * Choosing where synthesis runs.
  *
- * The rules are borrowed from bw-board's execution-policy on purpose, and the
+ * The rules are borrowed from cw-board's execution-policy on purpose, and the
  * tests are about the refusals rather than the happy path — a selector that
  * picks correctly but falls back silently is the one that produces bug reports
  * nobody can reproduce.

@@ -10,10 +10,10 @@ review time, 1 resolved upstream mid-review, none of them in a lesson.**
 > **As of 2026-08-29 one of the four is still open** (the directional ohmmeter).
 > `char_lcd_i2c`'s missing control handler closed on 2026-08-24, `43-rc-timing`'s
 > unrepeatable step on 2026-08-25, and the LM358's unreachable gain on 2026-08-29
-> at the bw-board `4ae89b5` vendor bump.
+> at the cw-board `4ae89b5` vendor bump.
 
 > **Every finding here is dated to a sha, and one of them expired in the hours it
-> took to write this.** `6f8d11c5c` (bw-board bump: sparse solver and
+> took to write this.** `6f8d11c5c` (cw-board bump: sparse solver and
 > `setDeviceControl`) and `802fc1050` (eleven OLED/TFT opcodes) landed while the
 > review was in flight and fixed one of the instrument defects outright. A
 > measurement without a sha is a rumour by the time it reaches a second person —
@@ -26,7 +26,7 @@ is no for a reason that has nothing to do with the lesson.
 
 Every number below came out of the engine the browser runs, via
 `scripts/lesson-bench.mjs` over lite's own vendored `cw-circuit-ui` +
-`bw-board`. `test/lesson-bench-claims-wave2.test.mjs` re-derives all of it on
+`cw-board`. `test/lesson-bench-claims-wave2.test.mjs` re-derives all of it on
 every run, and is mutation-proven: changing the ammeter's shunt from 10 Ω to
 22 Ω makes it red, and so does reverting the function generator's `freq` key to
 `frequency`.
@@ -39,7 +39,7 @@ every run, and is mutation-proven: changing the ammeter's shunt from 10 Ω to
 | measurement-voltage | 73-voltmeter | 1→**2** | defect at `3e87340f5`, **resolved upstream** by `802fc1050`; copy restored |
 | measurement-current-burden | 74-ammeter | 1→2→**3** | defect, **FIXED 2026-08-24** — `char_lcd_i2c` gained the `control()` handler it was the only display kind to lack; copy restored |
 | measurement-resistance | 22-series-parallel | 1→**2** | **defect** — the parallel-resistor formula has nothing to apply to |
-| measurement-range-error | 76-multimeter | 1→2→**3** | defect, **FIXED 2026-08-29** — the amps gain is exactly 46.4545 now (bw-board `999eb66`+`187694f`); copy restored, with the top-of-travel saturation taught instead |
+| measurement-range-error | 76-multimeter | 1→2→**3** | defect, **FIXED 2026-08-29** — the amps gain is exactly 46.4545 now (cw-board `999eb66`+`187694f`); copy restored, with the top-of-travel saturation taught instead |
 | measurement-function-generator | 49-function-generator-sine | 1 | achievable (was not, before the `freq` fix) |
 | measurement-scope-probes-scale | 50-rc-scope | 1 | achievable, with one caveat below |
 | measurement-scope-timebase | 49-function-generator-sine | 1→**2** | minor — named three windows the scope does not offer |
@@ -127,7 +127,7 @@ comparison. `measurement-current-burden` had the learner measure the shunt
 voltage and work the current back out of it — the better exercise anyway — and
 named the real reason its screen was blank rather than the one since fixed.
 
-**Then fixed at the source, 2026-08-24** (bw-board `6df60a5`, vendored here).
+**Then fixed at the source, 2026-08-24** (cw-board `6df60a5`, vendored here).
 `char_lcd_i2c` now has a `control()` handler that writes the same `display` rows
 and `cursor` the I2C decode writes, so the bus path stays authoritative for
 MCU-driven benches and the two cannot disagree. Re-measured through
@@ -218,7 +218,7 @@ Confirmed working, and worth recording because the lesson claims it: the
 ohmmeter returns `requires-power-off` while powered rather than inventing a
 value.
 
-> **Re-measured 2026-11-24** (bw-board `489ca7c6`; LEDs exponential by default
+> **Re-measured 2026-11-24** (cw-board `489ca7c6`; LEDs exponential by default
 > since `74d42338`): one LED alone reads 1663.8 Ω, the whole network 1803.0 Ω
 > (1981.8 Ω on the piecewise junction). Both numbers are set by the diode model
 > at the ohmmeter's test current, not by the resistors. The `measure` hint now
@@ -226,10 +226,10 @@ value.
 
 ### 3. measurement-range-error taught a gain the bench did not deliver — FIXED 2026-08-29
 
-> **FIXED.** bw-board `999eb66` ("D18: the LM358 halts on the input error, not on
+> **FIXED.** cw-board `999eb66` ("D18: the LM358 halts on the input error, not on
 > its own output step") and its follow-up `187694f` replaced the damped
 > integrator's own output-step halt with a secant solve on the *input* error.
-> Re-measured 2026-08-29 against the vendored engine at bw-board
+> Re-measured 2026-08-29 against the vendored engine at cw-board
 > `4ae89b5`:
 >
 > ```
@@ -252,7 +252,7 @@ value.
 > "report the disagreement rather than the datasheet number" — described a
 > defect that no longer exists, so it is version 3.
 >
-> **Re-measured 2026-11-24** (bw-board `489ca7c6`). `1d74deb1` (2026-11-23) made
+> **Re-measured 2026-11-24** (cw-board `489ca7c6`). `1d74deb1` (2026-11-23) made
 > the LM358 a finite-gain macromodel: 100 dB open-loop gain and 50 Ω output, per
 > the TI datasheet. The stage now realises the finite-gain formula
 > A0 / (1 + Rout/(Rf+Rg) + A0·β) = 46.4330 at every load below full travel
@@ -261,7 +261,7 @@ value.
 > gain 35.683. The `test` hint names both the resistors' ×46.4545 and the
 > realised ×46.433 and says why they differ — a better point than "exact".
 >
-> **Re-measured with bw-board `d21d6d8b`.** The LM358 now models input bias
+> **Re-measured with cw-board `d21d6d8b`.** The LM358 now models input bias
 > current. The feedback resistors turn the inverting input's 42.5 nA bias
 > into an approximately −4.25 mV output offset. The small-signal gain is
 > still about 46.433, measured as the change in output divided by the change
@@ -286,7 +286,7 @@ load 100%   I   4.90  A   Vshunt 98.04 mV   Vout   3.50  V   gain 35.67
 documented: 1 + 100000/2200 = 46.45
 ```
 
-The cause is in `bw-board/devices/analog-amps.js`, and the model documents its
+The cause is in `cw-board/devices/analog-amps.js`, and the model documents its
 own mechanism honestly enough to diagnose from: the op-amp is a *damped
 integrator* whose output moves `G_STEP × (v+ − v−)` per settle round and which
 **stops when that step falls below 1 mV**. That leaves up to
@@ -307,7 +307,7 @@ Two consequences worth writing down:
   records the observed display as `067` for a current that measures 99.96 mA. The
   `067` is the bench being wrong, not the doc being stale. *(2026-08-29: with the
   gain fixed, `067` became stale as well — sb3-creator's `76-multimeter/EXPECTED.md`
-  line 32 now reads `097`, derived in bw-board `5803e0f`.)*
+  line 32 now reads `097`, derived in cw-board `5803e0f`.)*
 - The model's source comment says "a follower (β = 1) lands within millivolts in
   ten rounds, resistor-gain stages faster". That is backwards. A gain stage has
   *small* β, so it converges *slower*: here β = 2.2k/102.2k = 0.0215, the
@@ -515,6 +515,6 @@ remaining open one is meant to fail the day the ohmmeter stops being directional
 Four already have. The OLED pair fired within hours of being written, which is
 the only reason this document is right; the `char_lcd_i2c` sentinel fired on
 2026-08-24 when the handler landed; and the LM358 sentinel fired on 2026-08-29
-at the bw-board `4ae89b5` vendor bump. All four were retired per their own
+at the cw-board `4ae89b5` vendor bump. All four were retired per their own
 instructions; the repairs are held by `test/wave-open-defects.test.mjs` here and
-by bw-board's gate of the same name.
+by cw-board's gate of the same name.

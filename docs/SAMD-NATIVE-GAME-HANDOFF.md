@@ -23,7 +23,7 @@ admitted originals; the fresh SAMD audit joined 565 source-fixture files and
 | Web/Node WASM | 29,165,165 | `41c31ae388ce4389794eb9c6ee1f602bf361d792928dfabf2a1ef917d0796264` |
 | SAMD profile | 17,838 | `37d146fbb2c590fa2655a2a4630025049ed824867544aa967a412926ba218b0a` |
 
-[bw-board PR723](https://github.com/CrispStrobe/cw-board/pull/723) merged at
+[cw-board PR723](https://github.com/CrispStrobe/cw-board/pull/723) merged at
 `cda9d13b3e5b4a3e40854f45e04d110ab2a57ef3`, tree
 `043d1da0232bbc9c78195b2fe85c24d89e22c181`. Its build PIN, generated catalog
 and fixture engines use the same Core release.

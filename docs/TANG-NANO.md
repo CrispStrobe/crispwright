@@ -9,8 +9,8 @@ left the architecture open.
 | phase | state |
 |---|---|
 | **TN0** board part + 3.3 V DRC | **landed** — `cw-circuit-ui` PR #24, in lite via the pin move |
-| **TN1** `gate-level` semantics | **landed** — `bw-board` PR #6, in lite via the pin move |
-| pins moved into lite | **landed** — lite PR #112 (`bw-board` 76877a2, `cw-circuit-ui` 1c8e827) |
+| **TN1** `gate-level` semantics | **landed** — `cw-board` PR #6, in lite via the pin move |
+| pins moved into lite | **landed** — lite PR #112 (`cw-board` 76877a2, `cw-circuit-ui` 1c8e827) |
 | **TN2** HDL surface behind `BW_ENABLE_FPGA` | **landed** — lite PR #113 |
 | **TN2b** the pin bridge | **landed** — lite PR #114 (merged 2026-09-15, `1b49723e9`; status corrected 2026-09-25) |
 | inert-rail DRC rule (a TN0 follow-up) | **in review** — `cw-circuit-ui` PR #25 |
@@ -69,7 +69,7 @@ what it was distinguishing.
 | 7 | functional tier | **Renode** (MIT), bundled in the Tauri app |
 | 8 | web simulation | hosted Renode -> trace -> replay in `bw-debug` |
 | 9 | first SoC | **VexRiscv**, the LiteX default |
-| 10 | RISC-V debug | delegate to Renode; no new `bw-board` adapter |
+| 10 | RISC-V debug | delegate to Renode; no new `cw-board` adapter |
 | 11 | device identity | board id `tangnano20k` + a separate SoC field |
 | 12 | HDL entry point | its own surface, **not** the Code tab |
 | 13 | Verilator | **dev-side oracle only**; not a shipped dependency |
@@ -229,7 +229,7 @@ not "probably fine". Three buckets, and they are not equal:
 A complete home computer needs its ROMs, and they are copyrighted: C64
 KERNAL/BASIC/CHARGEN (Cloanto claims them), Acorn/BBC ROMs their own situation.
 **Never bundled** — user-supplied or licensed only. The practice already exists
-here (`bw-board/roms/`, BIOS provenance recorded by sha256), so this is a known
+here (`cw-board/roms/`, BIOS provenance recorded by sha256), so this is a known
 shape rather than a new problem. It does mean "C64 on the Tang Nano" can never
 be one click.
 
@@ -263,7 +263,7 @@ be measured before anything is promised:**
 
 ## 3. The tier model
 
-The unifying concept is the one the 8086 work already uses. `bw-board`'s
+The unifying concept is the one the 8086 work already uses. `cw-board`'s
 `execution-policy.js` freezes:
 
     MACHINE_SEMANTICS = ['dos-services', 'functional-hardware', 'wired-digital']
@@ -280,7 +280,7 @@ The FPGA adds one semantics value and reuses the rest:
 | semantics | what it models | implementation here |
 |---|---|---|
 | `functional-hardware` | instructions through software interfaces | Renode (Tauri); hosted + replay (web) |
-| `wired-digital` | bus phases, contention, chip selects, READY | existing `bw-board` machines |
+| `wired-digital` | bus phases, contention, chip selects, READY | existing `cw-board` machines |
 | **`gate-level`** *(new)* | logic gates and nets, below bus protocol | digitaljs over a Yosys netlist |
 
 `gate-level` is a new value rather than a stretch of `wired-digital`, because
@@ -288,7 +288,7 @@ The FPGA adds one semantics value and reuses the rest:
 Blurring it would damage a definition the 8086 path depends on.
 
 **This is a cross-repo change, not an edit.** `MACHINE_SEMANTICS` is a frozen
-constant in `bw-board`, an npm-pinned package here, so it lands upstream first
+constant in `cw-board`, an npm-pinned package here, so it lands upstream first
 and arrives through the pin-move chain and its sync gates
 (`test/pin-move-chain.test.mjs`). It cannot be validated locally until the pin
 moves. **Longest-lead item in the plan — start it first.**
@@ -317,7 +317,7 @@ The loop closes:
       `-- yosys + nextpnr + apicula --------------------------> bitstream -----> real board
 
 **One description produces both the simulation and the silicon**, so they cannot
-drift. That is why this route was chosen over hand-composing existing `bw-board`
+drift. That is why this route was chosen over hand-composing existing `cw-board`
 cores into something merely *called* a Tang Nano.
 
 ### 4.1 What VexRiscv costs, accepted knowingly
@@ -330,7 +330,7 @@ deliberately. It is not a gap to be discovered later and repaired in a hurry.
 
 Debugging delegates to Renode, traces replaying through the existing `bw-debug`
 recording/inspection/replay layer — so no RISC-V core, disassembler or
-`bw-board` adapter has to be written. Debug capability is bounded by what Renode
+`cw-board` adapter has to be written. Debug capability is bounded by what Renode
 exposes and what the trace format carries.
 
 ## 5. Why the heavy tier is hosted
@@ -511,20 +511,20 @@ this document suggests**, and a fresh session will not find it unaided:
 
 | what | where | state |
 |---|---|---|
-| `bw-board` (TN1) | `<owned checkout>` | clean, `CrispStrobe/cw-board` |
+| `cw-board` (TN1) | `<owned checkout>` | clean, `CrispStrobe/cw-board` |
 | `cw-circuit-ui` (TN0) | `wt-pin-cw-circuit-ui`, `wt-cui-standard-parts` | clean; the latter on `lane/standard-parts-sidecars` |
 | Renode source | `renode-spike-prime` (v1.16.1), `wt-renode-current-gate` (v1.17.0) | upstream trees |
 | Renode integration | ~40 `wt-renode-*` worktrees | in-flight LEGO/SPIKE work |
 | Renode as oracle | `LANES.md`, STM32 path lane, STM32 lane Phase 3 | **scoped, UNCLAIMED** |
 
 Both TN0 and TN1 are **upstream changes plus a pin move**, not local edits —
-`cw-circuit-ui` and `bw-board` are pinned packages here. Plan each as a lane in
+`cw-circuit-ui` and `cw-board` are pinned packages here. Plan each as a lane in
 its own repo, with the pin move as the delivery step into lite.
 
 **Blocking everything:** `LANES.md` and `vendor-pins.json` carry conflict
 markers with no `MERGE_HEAD` — stale leftover state, not an active merge.
 Nothing can be claimed until that is resolved, and resolving `vendor-pins.json`
-means deciding which `bw-board`/`cw-circuit-ui` shas are correct. Owner call.
+means deciding which `cw-board`/`cw-circuit-ui` shas are correct. Owner call.
 
 ## 8. Implementation plan — TN0 to TN6, two routes from TN5
 
@@ -566,8 +566,8 @@ them failing. **Register the DRC test explicitly.**
 wires a 5 V sensor into this board destroys it. Same class as the README's
 "unsafe GPIO voltage".
 
-### TN1 — `gate-level` semantics, upstream in `bw-board`
-**Where.** `bw-board`, **upstream**. A clean checkout is already on this box at
+### TN1 — `gate-level` semantics, upstream in `cw-board`
+**Where.** `cw-board`, **upstream**. A clean checkout is already on this box at
 `<owned checkout>` (`github.com/CrispStrobe/cw-board`) — no
 clone needed.
 **Deliver.** A fourth `MACHINE_SEMANTICS` value and its policy/refusal path,
@@ -590,7 +590,7 @@ digitaljs by name, licence and holder.
 ### TN2b — The pin bridge into the circuit engine
 **Deliver.** Top-level ports of a synthesised netlist exposed as pins the **MNA
 circuit engine** can drive and read, so an FPGA design lights an LED on the
-virtual breadboard beside it. The seam exists in `bw-board` — `pin-model.js`,
+virtual breadboard beside it. The seam exists in `cw-board` — `pin-model.js`,
 `pin-functions.js`, `infer-netlist.js` — but nothing today connects a Yosys
 netlist's ports to circuit nodes.
 **Accept.** A design with one input and one output drives a real part on the
@@ -1094,7 +1094,7 @@ design drives** and works OUT OF THE BOX (it shows the Circuit tab, which mounts
 the designer and publishes the live handle); a synthesised design's LEDs mirror
 into the Controller/**Widgets** view (a free-running clock makes them watchable
 there); and a first-run guide walks the whole journey and points to all three
-visual views. The board-native pin→widget path (bw-board #12) lands with the
+visual views. The board-native pin→widget path (cw-board #12) lands with the
 d4cb508 pin move.
 
 ## 8a. Decision 6 had a dependency problem — found, and resolved by taking a different subpath

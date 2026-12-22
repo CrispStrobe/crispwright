@@ -48,7 +48,7 @@ test('installed KCL CLI rejects three native-current mutants without touching pa
     t.after(() => rmSync(dir, {recursive: true, force: true}));
     const file = path.join(dir, 'divider.cir');
     writeFileSync(file, 'authored consumer mutation control\nV1 in 0 6\nR1 in out 1k\nR2 out 0 2k\n.op\n.end\n');
-    const engine = import.meta.resolve('bw-board/board.js');
+    const engine = import.meta.resolve('cw-board/board.js');
     for (const [name, mutation, exit, status] of [
         ['reversed-source', "for(const [t,i] of p.branchCurrents.get('V1')) p.branchCurrents.get('V1').set(t,-i);", 1, 'fail'],
         ['missing-source-terminal', "p.branchCurrents.get('V1').delete('pos');", 2, 'refused'],
@@ -136,7 +136,7 @@ const groundedNmos = source => [
 ].join('\n');
 
 const pointPreload = mutation => {
-    const engine = import.meta.resolve('bw-board/board.js');
+    const engine = import.meta.resolve('cw-board/board.js');
     return ['--import', `data:text/javascript,${encodeURIComponent(`
         import {BoardImpl} from ${JSON.stringify(engine)};
         const original=BoardImpl.prototype.operatingPoint;

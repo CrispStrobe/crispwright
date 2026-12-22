@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
-import {electronAddress, electronSpan} from '../../../../packages/crisp-basic/src/assembler/bw-board/electron.js';
+import {electronAddress, electronSpan} from '../../../../packages/crisp-basic/src/assembler/cw-board/electron.js';
 
 // The supplier owns the address calculation, including mode 3/6 blank lines
 // and display start wrap. Zoom follows a video write until a pixel is selected.

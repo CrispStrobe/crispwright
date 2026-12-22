@@ -8,7 +8,7 @@ import {readFileSync} from 'node:fs';
 import {readFile, unlink, writeFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
-import {ControllerPanel} from 'bw-board/controller.js';
+import {ControllerPanel} from 'cw-board/controller.js';
 import {serializeControllerPanel} from '../overlay/scratch-gui/src/lib/controller-inputs.js';
 import {addChip8Face, isMicrobitSimFace, addScreenFace, CODE_SCREEN_FACE, isAceKimFaceVisible, isCardiacFace, isChip8Face,
     isChip8FaceVisible, isCp1Face, isKim1FaceVisible, isMicrotronicFace, isMicrotronicFaceBound, isScreenFace,

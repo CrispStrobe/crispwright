@@ -17,7 +17,7 @@ not substitutes for checks of the current continuation.
 
 | Repository | Exact adopted commit | Continuation |
 | --- | --- | --- |
-| bw-board | `1fa4734c18c7e037ff220e508ad33da5273d999f` | Qualified CP1 observer, bounded command steps, teaching breakpoints, events and external-ROM acceptance |
+| cw-board | `1fa4734c18c7e037ff220e508ad33da5273d999f` | Qualified CP1 observer, bounded command steps, teaching breakpoints, events and external-ROM acceptance |
 | cw-circuit-ui | `dd1c007c4c5f2333f2acc905530703144f043ebf` | Live switch controls and correct CP1 fit/hit bounds |
 | sb3-creator | `fdadba6743839763fcb8bb2fad64063937e16a7e` | CP5 example, electrical and monitor observations, four CP1 examples |
 
@@ -175,7 +175,7 @@ No physical-hardware claim follows from simulated voltage/current measurements.
 ### Reproducible focused commands
 
 Use sibling checkouts at the exact pins above and the repository's normal pinned
-dependency/integrate procedure. From `bw-board`:
+dependency/integrate procedure. From `cw-board`:
 
 ```sh
 node --test test/mcs48.test.mjs test/mcs48-disasm.test.mjs test/i8155.test.mjs test/cp1-machine.test.mjs test/cp1-debug.test.mjs test/cp1-semantics.test.mjs test/cp1-circuit.test.mjs
@@ -188,8 +188,8 @@ semantics. From `sb3-creator`:
 
 ```sh
 node --test test/cp1-program.test.mjs
-node scripts/verify-cp1-cp5.mjs --board ../bw-board --circuit-ui ../cw-circuit-ui
-node scripts/verify-cp1-cp5-monitor.mjs --board ../bw-board --circuit-ui ../cw-circuit-ui --rom /path/to/monitor.bin
+node scripts/verify-cp1-cp5.mjs --board ../cw-board --circuit-ui ../cw-circuit-ui
+node scripts/verify-cp1-cp5-monitor.mjs --board ../cw-board --circuit-ui ../cw-circuit-ui --rom /path/to/monitor.bin
 ```
 
 From `cw-circuit-ui`:
@@ -204,9 +204,9 @@ From `brickwright-lite`:
 ```sh
 SB3_CREATOR_DIR=../sb3-creator node --test --import ./scripts/lib/register-gui-scope.mjs test/cp1-*.test.mjs test/pinned-packages.test.mjs test/sb3-creator-vendor-identity.test.mjs test/lesson-defect-detector.test.mjs test/workflow-trigger-coverage.test.mjs
 node --test --import ./scripts/lib/register-gui-scope.mjs test/project-bundle-*.test.mjs test/b8-one-board-per-run.test.mjs
-node scripts/verify-cp1-components.mjs --deps ../cw-circuit-ui/node_modules --board ../bw-board
-node scripts/verify-cp1-components.mjs --deps packages/scratch-gui/node_modules --compiler-deps ../cw-circuit-ui/node_modules --board packages/scratch-gui/node_modules/bw-board
-node scripts/pin-packages.mjs --verify-installed --source bw-board=../bw-board --source cw-circuit-ui=../cw-circuit-ui --installed-root node_modules --installed-root packages/scratch-gui/node_modules
+node scripts/verify-cp1-components.mjs --deps ../cw-circuit-ui/node_modules --board ../cw-board
+node scripts/verify-cp1-components.mjs --deps packages/scratch-gui/node_modules --compiler-deps ../cw-circuit-ui/node_modules --board packages/scratch-gui/node_modules/cw-board
+node scripts/pin-packages.mjs --verify-installed --source cw-board=../cw-board --source cw-circuit-ui=../cw-circuit-ui --installed-root node_modules --installed-root packages/scratch-gui/node_modules
 node scripts/package-upstream-notices.mjs --check
 node scripts/sync-sb3creator.mjs --dir ../sb3-creator --check --allow-stale
 node scripts/sync-examples.mjs --dir ../sb3-creator --check

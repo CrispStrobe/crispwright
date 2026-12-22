@@ -30,9 +30,9 @@ test('CircuitTab keeps broad circuit imports behind the guarded load boundary', 
     const beforeClass = source.slice(0, source.indexOf('class CircuitTab'));
     for (const specifier of [
         `cw-circuit-ui/model/drc.js`,
-        `bw-board/m6502-extract.js`,
-        `bw-board/z80-extract.js`,
-        `bw-board/i8086-extract.js`
+        `cw-board/m6502-extract.js`,
+        `cw-board/z80-extract.js`,
+        `cw-board/i8086-extract.js`
     ]) {
         assert.ok(!beforeClass.includes(specifier), `${specifier} returned to the initial import graph`);
     }
@@ -43,10 +43,10 @@ test('CircuitTab keeps broad circuit imports behind the guarded load boundary', 
     assert.ok(load.indexOf('shouldLoadCircuitDesigner(') < load.indexOf('this.loading = pending'),
         'an incidental call made before the new dock commits must not acquire the designer load slot');
     for (const specifier of [
-        `bw-board`,
-        `bw-board/m6502-extract.js`,
-        `bw-board/z80-extract.js`,
-        `bw-board/i8086-extract.js`,
+        `cw-board`,
+        `cw-board/m6502-extract.js`,
+        `cw-board/z80-extract.js`,
+        `cw-board/i8086-extract.js`,
         `cw-circuit-ui`
     ]) {
         // Containment, not co-presence: the specifier must sit INSIDE a dynamic

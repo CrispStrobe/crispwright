@@ -161,7 +161,7 @@ test('a micro:bit block lights a real LED through the real solver', async () => 
     // calls the right method and nothing else. This builds the circuit a
     // learner would draw — micro:bit P0, 220R, red LED, ground — hands it
     // to the actual MNA solver, and drives it from the BLOCK.
-    const B = 'bw-board';
+    const B = 'cw-board';
     const {BoardImpl} = await importPackageSource(`${B}/index.js`);
     const {registerAllDevices} = await importPackageSource(`${B}/register-all.js`);
     registerAllDevices();
@@ -211,8 +211,8 @@ test("the micro:bit's own GND pad closes the loop at 3.3 V (task A1)", async () 
     // on the designer's 5 V board. The kind reaches the engine the way
     // cw-circuit-ui's engineKindFor sends it: a registered device model keeps
     // its identity, anything else collapses to the generic `mcu`. Measured on
-    // bw-board d9a967ca (no `microbit` model): 0.000 mA, every node at 5 V.
-    const B = 'bw-board';
+    // cw-board d9a967ca (no `microbit` model): 0.000 mA, every node at 5 V.
+    const B = 'cw-board';
     const {BoardImpl} = await importPackageSource(`${B}/index.js`);
     const {registerAllDevices} = await importPackageSource(`${B}/register-all.js`);
     const {getDevice} = await importPackageSource(`${B}/devices.js`);

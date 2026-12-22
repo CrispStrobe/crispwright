@@ -7,7 +7,7 @@ import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const WASM_JS = path.join(ROOT, 'overlay/scratch-gui/src/lib/emu8051/emu8051.js');
-const DEBUG_JS = path.join(ROOT, 'node_modules/bw-board/src/emu8051-debug.js');
+const DEBUG_JS = path.join(ROOT, 'node_modules/cw-board/src/emu8051-debug.js');
 const have = existsSync(WASM_JS) && existsSync(DEBUG_JS);
 
 const CLOCK_HZ = 11059200;
@@ -48,7 +48,7 @@ function digest(value) {
 
 // Until task B11 the vendored build had no complete-state ABI and the target
 // declined checkpoints. The shipping native pin exports the UART receive FIFO
-// and hidden Timer0 state, and the shipping bw-board pin accepts that layout.
+// and hidden Timer0 state, and the shipping cw-board pin accepts that layout.
 // The target offers checkpoints: a snapshot must restore the exact visible
 // state and continuation, and a malformed one must still be refused untouched.
 test('8051 offers checkpoints for the vendored build and keeps no generic snapshot alias', {skip: have ? false : 'the vendored emu8051 WASM is not present'}, async () => {

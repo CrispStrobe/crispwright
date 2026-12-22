@@ -21,7 +21,7 @@
  */
 
 // ---------------------------------------------------------------------------
-// Wire-format constants (`esp-soc/src/ble/bridge.rs` & `bw-board/esp32-bt-air`)
+// Wire-format constants (`esp-soc/src/ble/bridge.rs` & `cw-board/esp32-bt-air`)
 // ---------------------------------------------------------------------------
 
 /** Outbound (`controller -> host`) binary frame tags from `esp32sim_bt_take`. */

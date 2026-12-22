@@ -180,7 +180,7 @@ test('a bundle that is not a makeExt wrapper is Lite-only, not silently skipped'
 });
 
 test('a bundle vendored from another repository is pinned there, not here', () => {
-    // controller comes from the bw-board package rather than
+    // controller comes from the cw-board package rather than
     // CrispStrobe/extensions. Its pin must be the sha vendor-pins.json already
     // records for that package — two records of one fact that can disagree is
     // exactly the shape this whole gate exists to prevent.

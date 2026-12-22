@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // Node qualification fixture: load the same saved Circuit that a user opens.
 import {readFileSync} from 'node:fs';
-import {BoardImpl} from 'bw-board/board.js';
-import {inferNetlist, checkWiring} from 'bw-board/infer-netlist.js';
-import {getDevice} from 'bw-board/devices.js';
-import {registerAllDevices} from 'bw-board/register-all.js';
+import {BoardImpl} from 'cw-board/board.js';
+import {inferNetlist, checkWiring} from 'cw-board/infer-netlist.js';
+import {getDevice} from 'cw-board/devices.js';
+import {registerAllDevices} from 'cw-board/register-all.js';
 import {Circuit} from 'cw-circuit-ui/model/circuit.js';
 import {setEngine} from 'cw-circuit-ui/engine.js';
 

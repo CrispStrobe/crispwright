@@ -36,10 +36,10 @@ async function createI80386DosMachine (opts, diskBoot) {
     if (opts.executionSignal?.aborted) throw new Error('386 DOS attachment was cancelled');
     const [{ExperimentalI80386ATMachine}, {createDos8086, DOSBOX8086_XT},
         {createI80386DebugTarget}, {renderMode, likelyMode}] = await Promise.all([
-        import(/* webpackChunkName: "bw-debug-i80386-dos" */ 'bw-board/experimental/i80386-at-machine.js'),
-        import(/* webpackChunkName: "bw-debug-i80386-dos" */ 'bw-board/i8086-dos.js'),
-        import(/* webpackChunkName: "bw-debug-i80386-dos" */ 'bw-board/i80386-debug.js'),
-        import(/* webpackChunkName: "bw-debug-i80386-dos" */ 'bw-board/i8086-cga.js')
+        import(/* webpackChunkName: "bw-debug-i80386-dos" */ 'cw-board/experimental/i80386-at-machine.js'),
+        import(/* webpackChunkName: "bw-debug-i80386-dos" */ 'cw-board/i8086-dos.js'),
+        import(/* webpackChunkName: "bw-debug-i80386-dos" */ 'cw-board/i80386-debug.js'),
+        import(/* webpackChunkName: "bw-debug-i80386-dos" */ 'cw-board/i8086-cga.js')
     ]);
     if (opts.executionSignal?.aborted) throw new Error('386 DOS attachment was cancelled');
     const machine = new ExperimentalI80386ATMachine({

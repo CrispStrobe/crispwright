@@ -5,7 +5,7 @@ import {chromium} from 'playwright';
 import {openCodeDebugger, selectCodeLanguage} from './lib-code-actions.mjs';
 import {isSpectrumBasicCompileResponse} from './lib/spectrum-basic-response.mjs';
 import {clickGreenFlag} from './lib/right-pane-view.mjs';
-import {FUNSCII} from 'bw-board/funscii-font.js';
+import {FUNSCII} from 'cw-board/funscii-font.js';
 
 const url = process.argv[2];
 assert.ok(url, 'Pass the assembled Brickwright URL.');

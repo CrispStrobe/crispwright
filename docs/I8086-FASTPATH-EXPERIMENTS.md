@@ -162,7 +162,7 @@ Ownership correction (2026-09-08): “tracking” above initially meant only the
 overlay copy. That was incomplete: the already-tracked package
 `i8086-machine.js` imports `i8086-ram-words.js`, while a clean checkout had no
 tracked package-side helper and depended on `integrate.mjs` creating it. The
-helper already exists byte-for-byte at the recorded bw-board pin (`4c6ab1a`),
+helper already exists byte-for-byte at the recorded cw-board pin (`4c6ab1a`),
 so it is ordinary upstream-owned vendored source, not a lite-authored
 exception. Both overlay and package copies are now tracked; a focused ownership
 gate rejects a missing pair, mismatched bytes, or a future `liteAuthored` claim.

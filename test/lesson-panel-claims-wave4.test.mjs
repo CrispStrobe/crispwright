@@ -11,7 +11,7 @@ import {importPackageSource} from './helpers/package-source.mjs';
  *
  * Every number below is produced the way the browser produces it:
  *
- *   - the panel is the real `ControllerPanel` from `lib/bw-board`, restored from
+ *   - the panel is the real `ControllerPanel` from `lib/cw-board`, restored from
  *     the example's own `controller.json` the way `pseudocode-importer.jsx`
  *     restores it, and wired to the VM by the real `bindPanelToVariables` —
  *     which `gui.jsx` mounts once per VM, independent of play/edit mode and of
@@ -21,7 +21,7 @@ import {importPackageSource} from './helpers/package-source.mjs';
  *     `test/helpers/bw-vm.mjs`) or, where a virtual clock is needed, by lite's
  *     own trace referee (`lib/trace-oracle.js`);
  *   - the circuit is solved by `scripts/lesson-bench.mjs`, i.e. `cw-circuit-ui`
- *     over a fully-registered `bw-board`.
+ *     over a fully-registered `cw-board`.
  *
  * Nothing here is arithmetic done on the side and reported as a measurement.
  *
@@ -76,8 +76,8 @@ test('instrument: Wave 4 still has the eight lessons this gate measures', () => 
 const SB3Creator = (await import(path.join(SOURCE, 'src/lib/sb3-creator.js'))).default;
 const VM = (await importGuiDependency('scratch-vm/src/index.js')).default;
 const {interpretTrace} = await import(path.join(SOURCE, 'src/lib/trace-oracle.js'));
-const {ControllerPanel} = await importPackageSource('bw-board/controller.js');
-const {bindPanelToVariables} = await importPackageSource('bw-board/controller-binding.js');
+const {ControllerPanel} = await importPackageSource('cw-board/controller.js');
+const {bindPanelToVariables} = await importPackageSource('cw-board/controller-binding.js');
 
 /**
  * Load an example's program into the real VM and wire its shipped controller

@@ -297,7 +297,7 @@ test('the CLI builds both bundled CP/M targets with remote toolchains denied', a
     t.after(() => rm(directory, {recursive: true, force: true}));
     const input = join(directory, 'example.cow');
     await writeFile(input, 'include "cowgol.coh";\ninclude "brickwright.coh";\nbw_print_number(42 as int32);\n');
-    const {Z80Machine, CPM64K} = await import('bw-board/z80-machine.js');
+    const {Z80Machine, CPM64K} = await import('cw-board/z80-machine.js');
     const {createCpm80} = await import('../overlay/scratch-gui/src/lib/bw-debug/cpm-z80.js');
     for (const target of ['z80-cpm', 'i8080-cpm']) {
         const output = join(directory, target + '.com');

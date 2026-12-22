@@ -30,7 +30,7 @@ test('BASE-01 manifest covers TTL-01, MUSIC-01 and Z80-01 with every required ma
 });
 
 test('BASE-01 fixtures name the installed pinned revisions', () => {
-  for (const repo of ['bw-board', 'cw-circuit-ui', 'sb3-creator']) {
+  for (const repo of ['cw-board', 'cw-circuit-ui', 'sb3-creator']) {
     assert.equal(manifest.revisions[repo], pins[repo], `${repo} revision recorded matches vendor-pins.json`);
     assert.match(manifest.revisions[repo], /^[0-9a-f]{40}$/);
   }

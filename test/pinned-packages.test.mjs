@@ -1,5 +1,5 @@
 /**
- * bw-board and cw-circuit-ui are npm PACKAGES pinned by sha, and the sha lives
+ * cw-board and cw-circuit-ui are npm PACKAGES pinned by sha, and the sha lives
  * in ONE place: vendor-pins.json. Four other files must carry the same value —
  * root package.json (devDependencies, for tests and scripts), root
  * package-lock.json (what `npm ci` actually installs), and the integrated
@@ -24,7 +24,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const pins = JSON.parse(readFileSync(path.join(ROOT, 'vendor-pins.json'), 'utf8'));
 
 test('vendor-pins.json pins both packages with 40-hex shas (the population is real)', () => {
-    assert.deepEqual([...PACKAGES].sort(), ['bw-board', 'cw-circuit-ui']);
+    assert.deepEqual([...PACKAGES].sort(), ['cw-board', 'cw-circuit-ui']);
     for (const name of PACKAGES) assert.match(pins[name] ?? '', /^[0-9a-f]{40}$/, name);
     // sb3-creator is still copied in, not a package: it must NOT be in this set.
     assert.ok(pins['sb3-creator'] && !PACKAGES.includes('sb3-creator'));
@@ -60,11 +60,11 @@ test('--check fails on a stale integrated GUI lockfile, not only the root one (#
         const guiPkgFile = path.join(tmp, 'gui-package.json');
         const guiLockFile = path.join(tmp, 'gui-package-lock.json');
         const a = 'a'.repeat(40), b = 'b'.repeat(40), old = 'd'.repeat(40);
-        writeFileSync(pinsFile, JSON.stringify({'bw-board': a, 'cw-circuit-ui': b}));
-        const spec = {'bw-board': specFor('bw-board', a), 'cw-circuit-ui': specFor('cw-circuit-ui', b)};
+        writeFileSync(pinsFile, JSON.stringify({'cw-board': a, 'cw-circuit-ui': b}));
+        const spec = {'cw-board': specFor('cw-board', a), 'cw-circuit-ui': specFor('cw-circuit-ui', b)};
         const lockFor = (shaCui, rootCui = spec['cw-circuit-ui']) => ({packages: {
             '': {dependencies: {...spec, 'cw-circuit-ui': rootCui}, devDependencies: spec},
-            'node_modules/bw-board': {resolved: `git+ssh://git@github.com/CrispStrobe/cw-board.git#${a}`},
+            'node_modules/cw-board': {resolved: `git+ssh://git@github.com/CrispStrobe/cw-board.git#${a}`},
             'node_modules/cw-circuit-ui': {resolved: `git+ssh://git@github.com/CrispStrobe/cw-circuit-ui.git#${shaCui}`}
         }});
         writeFileSync(pkgFile, JSON.stringify({devDependencies: spec}));
@@ -77,8 +77,8 @@ test('--check fails on a stale integrated GUI lockfile, not only the root one (#
         assert.match(findings(opts).join('\n'), /packages\/scratch-gui\/package-lock\.json node_modules\/cw-circuit-ui/);
         writeFileSync(guiLockFile, JSON.stringify(lockFor(b, specFor('cw-circuit-ui', old))));
         assert.match(findings(opts).join('\n'), /packages\/scratch-gui\/package-lock\.json root dependencies\.cw-circuit-ui/);
-        writeFileSync(guiPkgFile, JSON.stringify({dependencies: {...spec, 'bw-board': specFor('bw-board', old)}}));
-        assert.match(findings(opts).join('\n'), /packages\/scratch-gui\/package\.json dependencies\.bw-board/);
+        writeFileSync(guiPkgFile, JSON.stringify({dependencies: {...spec, 'cw-board': specFor('cw-board', old)}}));
+        assert.match(findings(opts).join('\n'), /packages\/scratch-gui\/package\.json dependencies\.cw-board/);
         rmSync(guiLockFile);
         assert.match(findings(opts).join('\n'), /packages\/scratch-gui\/package-lock\.json is missing/);
     } finally { rmSync(tmp, {recursive: true, force: true}); }
@@ -94,11 +94,11 @@ test('the derivation is checkable: a planted disagreement is named, in each file
         const pkgFile = path.join(tmp, 'package.json');
         const lockFile = path.join(tmp, 'package-lock.json');
         const a = 'a'.repeat(40), b = 'b'.repeat(40);
-        writeFileSync(pinsFile, JSON.stringify({'bw-board': a, 'cw-circuit-ui': b, 'sb3-creator': 'c'.repeat(40)}));
-        const good = {devDependencies: {'bw-board': specFor('bw-board', a), 'cw-circuit-ui': specFor('cw-circuit-ui', b)}};
+        writeFileSync(pinsFile, JSON.stringify({'cw-board': a, 'cw-circuit-ui': b, 'sb3-creator': 'c'.repeat(40)}));
+        const good = {devDependencies: {'cw-board': specFor('cw-board', a), 'cw-circuit-ui': specFor('cw-circuit-ui', b)}};
         const goodLock = {packages: {
             '': good,
-            'node_modules/bw-board': {resolved: `git+ssh://git@github.com/CrispStrobe/cw-board.git#${a}`},
+            'node_modules/cw-board': {resolved: `git+ssh://git@github.com/CrispStrobe/cw-board.git#${a}`},
             'node_modules/cw-circuit-ui': {resolved: `git+ssh://git@github.com/CrispStrobe/cw-circuit-ui.git#${b}`}
         }};
         writeFileSync(pkgFile, JSON.stringify(good)); writeFileSync(lockFile, JSON.stringify(goodLock));
@@ -110,22 +110,22 @@ test('the derivation is checkable: a planted disagreement is named, in each file
             `git+ssh://git@github.com/CrispStrobe/cw-board.git#${a}suffix`,
             `https://evil.example/${a}`
         ]) {
-            writeFileSync(lockFile, JSON.stringify({packages: {...goodLock.packages, 'node_modules/bw-board': {resolved}}}));
-            assert.match(findings({pinsFile, pkgFile, lockFile}).join('\n'), /node_modules\/bw-board/);
+            writeFileSync(lockFile, JSON.stringify({packages: {...goodLock.packages, 'node_modules/cw-board': {resolved}}}));
+            assert.match(findings({pinsFile, pkgFile, lockFile}).join('\n'), /node_modules\/cw-board/);
         }
         writeFileSync(lockFile, JSON.stringify({packages: {...goodLock.packages, '': {devDependencies: {}}}}));
         assert.match(findings({pinsFile, pkgFile, lockFile}).join('\n'), /root devDependencies/);
         writeFileSync(lockFile, JSON.stringify(goodLock));
         // package.json behind the pin
-        writeFileSync(pkgFile, JSON.stringify({devDependencies: {...good.devDependencies, 'bw-board': specFor('bw-board', b)}}));
-        assert.match(findings({pinsFile, pkgFile, lockFile}).join('\n'), /package\.json devDependencies\.bw-board/);
+        writeFileSync(pkgFile, JSON.stringify({devDependencies: {...good.devDependencies, 'cw-board': specFor('cw-board', b)}}));
+        assert.match(findings({pinsFile, pkgFile, lockFile}).join('\n'), /package\.json devDependencies\.cw-board/);
         writeFileSync(pkgFile, JSON.stringify(good));
         // lockfile behind the pin
         writeFileSync(lockFile, JSON.stringify({packages: {...goodLock.packages, 'node_modules/cw-circuit-ui': {resolved: `x#${a}`}}}));
         assert.match(findings({pinsFile, pkgFile, lockFile}).join('\n'), /package-lock\.json node_modules\/cw-circuit-ui/);
         // a pin that is not a sha refuses rather than deriving garbage
-        writeFileSync(pinsFile, JSON.stringify({'bw-board': 'master', 'cw-circuit-ui': b}));
-        assert.throws(() => findings({pinsFile, pkgFile, lockFile}), /bw-board must be a 40-hex sha/);
+        writeFileSync(pinsFile, JSON.stringify({'cw-board': 'master', 'cw-circuit-ui': b}));
+        assert.throws(() => findings({pinsFile, pkgFile, lockFile}), /cw-board must be a 40-hex sha/);
     } finally {
         rmSync(tmp, {recursive: true, force: true});
     }
@@ -135,10 +135,10 @@ test('--set is explicit authority and changes only the requested package pin', a
     const temp = mkdtempSync(path.join(tmpdir(), 'explicit-package-pin-'));
     try {
         const pinsFile = path.join(temp, 'pins.json');
-        const before = {'bw-board': 'a'.repeat(40), 'cw-circuit-ui': 'b'.repeat(40)};
+        const before = {'cw-board': 'a'.repeat(40), 'cw-circuit-ui': 'b'.repeat(40)};
         writeFileSync(pinsFile, JSON.stringify(before));
-        await setPackagePin('bw-board', 'c'.repeat(40), {pinsFile, log: () => {}});
-        assert.deepEqual(JSON.parse(readFileSync(pinsFile)), {...before, 'bw-board': 'c'.repeat(40)});
+        await setPackagePin('cw-board', 'c'.repeat(40), {pinsFile, log: () => {}});
+        assert.deepEqual(JSON.parse(readFileSync(pinsFile)), {...before, 'cw-board': 'c'.repeat(40)});
         await assert.rejects(setPackagePin('unknown', 'd'.repeat(40), {pinsFile}), /invalid explicit/);
     } finally { rmSync(temp, {recursive: true, force: true}); }
 });
@@ -146,7 +146,7 @@ test('--set is explicit authority and changes only the requested package pin', a
 test('read-only flags reject --set before touching repository pins', () => {
     const before = readFileSync(path.join(ROOT, 'vendor-pins.json'));
     for (const flag of ['--check', '--verify-installed']) {
-        const result = spawnSync(process.execPath, ['scripts/pin-packages.mjs', flag, '--set', `bw-board=${'e'.repeat(40)}`], {cwd: ROOT, encoding: 'utf8'});
+        const result = spawnSync(process.execPath, ['scripts/pin-packages.mjs', flag, '--set', `cw-board=${'e'.repeat(40)}`], {cwd: ROOT, encoding: 'utf8'});
         assert.equal(result.status, 1);
         assert.match(result.stderr, /cannot be combined with read-only/);
         assert.deepEqual(readFileSync(path.join(ROOT, 'vendor-pins.json')), before);

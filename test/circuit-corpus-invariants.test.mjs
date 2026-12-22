@@ -5,7 +5,7 @@ import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..');
 const cui = path.join(root, 'node_modules/cw-circuit-ui/src');
-const bwb = path.join(root, 'node_modules/bw-board/src');
+const bwb = path.join(root, 'node_modules/cw-board/src');
 const examples = path.join(root, 'overlay/scratch-gui/examples');
 const structuralKinds = new Set(['breadboard', 'vcc', 'gnd']);
 const mcuKinds = new Set(['mcu', 'stc_mcu', 'stc15_mcu', 'arduino_uno', 'arduino_nano',

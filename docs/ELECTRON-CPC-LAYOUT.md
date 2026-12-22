@@ -129,7 +129,7 @@ and the same input tracking. These counts do not measure physical hardware.
 
 ### Earlier console comparison
 
-A controlled English `8`, `Q` comparison reached the Weirs preset and the final prompt with the old and new listings. The diagnostic used the pinned bw-board BBCZ80 CP/M runner and the bundled BBCBASIC.COM. It intercepted calls to the BOOT entry points at `&AF00`, `&AF10` and `&AF40` to read, write or clear a separate 16 KiB byte array. The runner supplied one key at a time on input exhaustion. The measurements include entering the numbered program.
+A controlled English `8`, `Q` comparison reached the Weirs preset and the final prompt with the old and new listings. The diagnostic used the pinned cw-board BBCZ80 CP/M runner and the bundled BBCBASIC.COM. It intercepted calls to the BOOT entry points at `&AF00`, `&AF10` and `&AF40` to read, write or clear a separate 16 KiB byte array. The runner supplied one key at a time on input exhaustion. The measurements include entering the numbered program.
 
 | Console metric | Earlier | Current |
 | --- | ---: | ---: |

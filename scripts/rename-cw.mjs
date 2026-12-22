@@ -138,6 +138,23 @@ export const RULES = [
         files: () => true,
         pattern: /(?<![\w])bw-circuit-ui(?![\w])/g,
         replace: 'cw-circuit-ui'
+    },
+    {
+        id: 'B3-package-cw-board',
+        phase: 'B',
+        what: 'the engine package key bw-board: imports, node_modules paths, pins, CI outputs, notices',
+        files: () => true,
+        // Not a longer name: bw-boards (module prefix), bw-board-ready (event), --bw-board-dir (flag).
+        pattern: /(?<![\w])bw-board(?![\w-])/g,
+        replace: 'cw-board'
+    },
+    {
+        id: 'B4-moved-paths',
+        phase: 'B',
+        what: 'in-repo files and directories named after bw-board and bw-parts (moved with git mv)',
+        files: () => true,
+        pattern: /(?<![\w])bw-(board-census|board-ci|board-strip|board-rp2040-bootrom-flash-funcs|parts-conformance|parts)(?![\w])/g,
+        replace: 'cw-$1'
     }
 ];
 
@@ -167,9 +184,7 @@ export const KEPT = [
 
 /** Classes scheduled for later phases (see notes/rename-cw.md). */
 export const DEFERRED = [
-    {id: 'B-package-bw-board', phase: 'B', pattern: /bw-board/gi},
-    {id: 'B-bw-parts', phase: 'B', pattern: /bw-parts/gi},
-    {id: 'B-bridges', phase: 'B', pattern: /brickwright-bridges/gi},
+    {id: 'D-bw-board-identifier', phase: 'D', pattern: /bw-board/gi},
     {id: 'D-identifier', phase: 'D', pattern: /brick-?wright/gi}
 ];
 

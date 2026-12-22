@@ -1,10 +1,10 @@
 /**
  * Task B14 of docs/OPEN-TASKS-2026-09-29.md: B1/B5/B7's two small leftovers,
- * held against what Lite ships (node_modules/bw-board at vendor-pins.json, the
+ * held against what Lite ships (node_modules/cw-board at vendor-pins.json, the
  * bundled devices/stc12 extensions, the vendored sb3-creator, emu8051 and the
  * GPL SDCC toolchain CI fetches).
  *
- * WHAT WAS MEASURED at the previous pins (bw-board 9c8777d5, extensions
+ * WHAT WAS MEASURED at the previous pins (cw-board 9c8777d5, extensions
  * 6bda206e, sb3-creator b2195604):
  *  1. gearmotor and dc_motor_encoder clamped omega at 0: driven backwards
  *     through an L293D both sat at 0 (the encoder never moved), and the
@@ -29,7 +29,7 @@ import {compileWithToolchain} from '../overlay/scratch-gui/src/lib/sdcc-wasm/com
 import SB3Creator from '../overlay/scratch-gui/src/lib/sb3-creator.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const BWB = path.join(ROOT, 'node_modules/bw-board/src');
+const BWB = path.join(ROOT, 'node_modules/cw-board/src');
 const {BoardImpl} = await import(path.join(BWB, 'board.js'));
 (await import(path.join(BWB, 'register-all.js'))).registerAllDevices();
 

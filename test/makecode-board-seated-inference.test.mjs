@@ -12,7 +12,7 @@
  * This drives the whole chain the Circuit tab runs: the program text through
  * Lite's own dialect (sb3-creator) to its `stc` declarations, those through the
  * installed designer's inference, and the result through the installed
- * bw-board — whose micro:bit model is Lite's pin (bw-board #137), so the
+ * cw-board — whose micro:bit model is Lite's pin (cw-board #137), so the
  * micro:bit case is measured here rather than skipped as it is upstream. The
  * Lite dialect has no Circuit Playground device (a CPX program is a MakeCode
  * `adafruit` project), so its declarations are given directly.
@@ -53,7 +53,7 @@ for (const [kind, stc, pad] of CASES) {
         assert.ok(board, `no ${kind} part; placed ${c.parts.map(p => p.kind).join(', ')}`);
         assert.ok(!c.parts.some(p => p.kind === 'mcu'), 'fell through to the generic mcu');
         const enginePart = c.board.parts.find(p => p.id === board.id);
-        assert.equal(enginePart && enginePart.kind, kind, `${kind} reached bw-board as another kind`);
+        assert.equal(enginePart && enginePart.kind, kind, `${kind} reached cw-board as another kind`);
 
         const led = c.parts.find(p => p.kind === 'led');
         const r = c.parts.find(p => p.kind === 'resistor');

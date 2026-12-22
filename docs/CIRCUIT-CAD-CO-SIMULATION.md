@@ -129,7 +129,7 @@ coupled run. Existing independent CAD program and Robot Lab controls remain
 available when circuit connections are disabled.
 
 The reusable physical APIs live upstream in `brickwright-cad`; electrical shaft,
-servo and distance ports live in `bw-board`. The host binding, project persistence
+servo and distance ports live in `cw-board`. The host binding, project persistence
 and VM coordination live in Lite. No Board/electronics dependency enters CAD.
 
 Local validation commands:

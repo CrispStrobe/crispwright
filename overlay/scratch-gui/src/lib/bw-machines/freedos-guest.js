@@ -121,7 +121,7 @@ export async function createFreedosGuest (floppy, {title, machine = 'i80386',
 
     const geometry = {cylinders: 306, heads: 4, sectors: 17};
     const [{buildFat16}, hardDiskFiles] = await Promise.all([
-        import('bw-board/experimental/i80386-fat16.js'), readHardDiskFiles(signal)
+        import('cw-board/experimental/i80386-fat16.js'), readHardDiskFiles(signal)
     ]);
     signal?.throwIfAborted();
     const files83 = hardDiskFiles.map(({name, bytes: fileBytes}) => {

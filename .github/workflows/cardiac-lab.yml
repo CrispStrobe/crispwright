@@ -120,8 +120,8 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: CrispStrobe/cw-board
-          ref: ${{ steps.vendor_pins.outputs.bw-board }}
-          path: .cardiac-ci/bw-board
+          ref: ${{ steps.vendor_pins.outputs.cw-board }}
+          path: .cardiac-ci/cw-board
           persist-credentials: false
       - name: Install locked root inputs
         run: npm ci --ignore-scripts --no-audit --no-fund
@@ -155,7 +155,7 @@ jobs:
         run: >-
           node scripts/verify-cardiac-lab-browser.mjs
           --deps .cardiac-ci/cw-circuit-ui/node_modules
-          --board .cardiac-ci/bw-board --circuit .cardiac-ci/cw-circuit-ui
+          --board .cardiac-ci/cw-board --circuit .cardiac-ci/cw-circuit-ui
           --out test-results/cardiac-browser/react18
       - name: Shared CARDIAC lab with GUI React 16
         if: ${{ !cancelled() }}
@@ -164,7 +164,7 @@ jobs:
           node scripts/verify-cardiac-lab-browser.mjs
           --deps packages/scratch-gui/node_modules
           --compiler-deps .cardiac-ci/cw-circuit-ui/node_modules
-          --board .cardiac-ci/bw-board --circuit .cardiac-ci/cw-circuit-ui
+          --board .cardiac-ci/cw-board --circuit .cardiac-ci/cw-circuit-ui
           --out test-results/cardiac-browser/react16
       - name: Preserve browser observations and failure evidence
         if: always()

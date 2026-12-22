@@ -8,7 +8,7 @@ import {readBerkeleyLogoCode, logoStarter} from '../overlay/scratch-gui/src/lib/
 import {resolveGuestDownloads} from '../overlay/scratch-gui/src/lib/bw-machines/guest-downloads.js';
 
 const board = process.env.BW_BOARD_DIR;
-assert.ok(board, 'Set BW_BOARD_DIR to the bw-board checkout.');
+assert.ok(board, 'Set BW_BOARD_DIR to the cw-board checkout.');
 const {runI8086FloppyBundle} = await import(pathToFileURL(join(board, 'src/machine-media-i8086.js')));
 const [floppy] = await resolveGuestDownloads('berkeley-logo-dos', [], {web: true});
 const side = 45;
