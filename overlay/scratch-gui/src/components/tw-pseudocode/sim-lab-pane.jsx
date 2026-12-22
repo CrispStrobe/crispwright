@@ -47,6 +47,8 @@ import {teachingMeasurementPreset} from '../../lib/bw-sim/measurements/teaching-
 import SimLabStats from './sim-lab-stats.jsx';
 import SimLabChallenges from './sim-lab-challenges.jsx';
 import SimLabChallengeMats from './sim-lab-challenge-mats.jsx';
+import {DEFAULT_CHALLENGE_MAT_ID} from '../../lib/robot-mats-ui-state.js';
+import {challengeMatFloorLoaded, createMatTelemetryRun, matTelemetryDue, outlineCentre, recordMatTelemetry} from '../../lib/robot-mat-telemetry.js';
 import SimLabInstructions from './sim-lab-instructions.jsx';
 import SimLabExamples from './sim-lab-examples.jsx';
 import SimLabLesson from './sim-lab-lesson.jsx';
@@ -447,13 +449,14 @@ class SimLabPane extends React.Component {
             // Simulate: sensor rays, the Readings panel, slow motion, and the replay position (null: live)
             measurementsOpen: false, showMeasurements: false, measurementTick: 0, showSensors: false, readings: false, showStats: false, timeScale: 1, replayAt: null, replayFrames: 0, readingsTick: 0,
             examplesOpen: false, examplesLesson: false, lessonKey: null, challengesOpen: false, challenge: null, challengeResult: null, challengeBest: readBest(),
-            // Nothing fills matTelemetrySamples yet: the 3D floor does not load the challenge
-            // mats (PLAN ROBOT-MATS), so the mat score stays at Ready until it does.
-            matComparisonOverlay: null, matTelemetrySamples: [],
+            // Challenge Mats: the selected mat, and the samples sampleMatTelemetry records while a run
+            // plays on its floor (lib/robot-mat-telemetry.js), with their live score.
+            matChallengeId: DEFAULT_CHALLENGE_MAT_ID, matComparisonOverlay: null, matTelemetrySamples: [], matTelemetryProgress: null,
             paneWidth: 0, menu: null, drawer: false, paletteDragging: false, infoOpen: false, route: 'scratch',
             paletteOpen: true, paletteShare: null, propsShare: null, propsDocked: true,
             hidden: [], editGroup: null, pick: null, measurement: null, placeColor: null, propsOpen: false, shortcuts: false,
             hold: null, announce: '', cameraGestures: getCameraPreferences(), coach: null};
+        this.matTelemetry = createMatTelemetryRun(DEFAULT_CHALLENGE_MAT_ID);
         this.root = React.createRef();
         this.viewWrap = React.createRef();
         this.box = React.createRef();
@@ -2626,6 +2629,7 @@ class SimLabPane extends React.Component {
         }
         if (!current()) return;
         if (this.challengeRun && this.state.status === 'running') this.judgeChallenge();
+        if (current() && this.matTelemetry && this.state.status === 'running') this.sampleMatTelemetry();
         if (current()) this.renderScene();
     }
 
@@ -3491,6 +3495,45 @@ class SimLabPane extends React.Component {
         return fillText(this.text.challengeMeasure[challenge.measure], {v: this.decimal(v)});
     }
 
+    // ---- Challenge Mats: live telemetry on the 1200×800 mm mat plane (lib/robot-mat-telemetry.js) ----
+
+    /** The Challenge Mats selector chose another mat: its samples start empty. */
+    selectMatChallenge (matId) {
+        if (this.disposed || matId === this.state.matChallengeId) return;
+        this.matTelemetry = createMatTelemetryRun(matId);
+        this.setState({matChallengeId: matId, matTelemetrySamples: [], matTelemetryProgress: null});
+    }
+
+    /** Puts the model on the selected challenge mat's world floor (at its start pose); the run starts empty. */
+    loadMatFloor (floor) {
+        if (this.disposed || !floor) return Promise.resolve(false);
+        this.matTelemetry = createMatTelemetryRun(this.state.matChallengeId);
+        this.setState({matTelemetrySamples: [], matTelemetryProgress: null});
+        return this.setMat(floor === 'plain' ? null : floor);
+    }
+
+    /**
+     * One telemetry sample per MAT_SAMPLE_MS of SIMULATED time while a run plays on the selected
+     * mat's floor: the robot's outline centre mapped into the mat plane. A rebuilt scene or a
+     * Reset (time running back) starts a new run, which is what Save Run A / Compare work across.
+     */
+    sampleMatTelemetry () {
+        const {session, api} = this;
+        const run = this.matTelemetry;
+        const {matChallengeId: matId, mat, replayAt} = this.state;
+        if (this.disposed || !run || !session || !api || session.failed || replayAt != null ||
+            run.matId !== matId || !challengeMatFloorLoaded(matId, mat)) return;
+        const timeMs = session.time;
+        if (!matTelemetryDue(run, session, timeMs)) return;
+        const centre = outlineCentre(api.parts().flatMap(p => api.partOutline(p.id)));
+        if (!centre || this.matTelemetry !== run || this.session !== session) return;
+        const next = this.matTelemetry = recordMatTelemetry(run, {owner: session, timeMs, x: centre[0], z: centre[1]});
+        if (next.samples !== run.samples) {
+            this.setState(() => this.matTelemetry === next ?
+                {matTelemetrySamples: next.samples, matTelemetryProgress: next.progress} : null);
+        }
+    }
+
     renderChallenges () {
         const T = this.text;
         const mats = new Map(this.lib.MATS.map(m => [m.id, m.title[this.locale] || m.title.en]));
@@ -3507,7 +3550,12 @@ class SimLabPane extends React.Component {
                 onStart={id => this.startChallenge(id)} onClose={() => this.closeChallenges()}>
                 <SimLabChallengeMats
                     locale={this.locale}
+                    initialMatId={this.state.matChallengeId}
                     samples={this.state.matTelemetrySamples}
+                    progress={this.state.matTelemetryProgress}
+                    worldMat={this.state.mat}
+                    onMatSelect={matId => this.selectMatChallenge(matId)}
+                    onLoadFloor={floor => this.loadMatFloor(floor)}
                     onComparisonChange={overlay => this.setState({matComparisonOverlay: overlay})}
                 />
             </SimLabChallenges>
