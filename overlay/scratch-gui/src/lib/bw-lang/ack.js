@@ -37,6 +37,11 @@ const stcPlatform = (device, label, flashBytes, languages) => ({
     device, label, format: 'ihx', execution: '8051 firmware', flashBytes, languages
 });
 
+// Route names that are words rather than product names, with their German. `label` is the
+// English one every consumer already reads; `labelDe` is what ackProfileLabel(route, 'de')
+// shows in the Code tab's run menu. Product and machine names (CP/M, Z80, FreeDOS) stay as they are.
+const routeName = (en, de) => ({label: en, labelDe: de});
+
 export const ACK_PLATFORMS = Object.freeze({
     cpm: {device: 'z80', cpu: 'i8080', abi: 'cpm', label: 'CP/M (8080)', format: 'com', execution: 'Native .COM'},
     msdos86: {device: 'i8086', cpu: 'i8086', abi: 'dos', label: 'DOS 8086', format: 'com', execution: 'Native .COM'},
@@ -51,14 +56,14 @@ export const ACK_PLATFORMS = Object.freeze({
         languages: ACK_SOURCE_LANGUAGES[`ack-${platform}`]?.targets.includes(platform) ?
             [...ackWasmLanguagesByTarget[platform], 'em'] : ackWasmLanguagesByTarget[platform]
     }])),
-    emvm: {device: null, label: 'EMVM console', format: 'out', maxBytes: EMVM_MAX_IMAGE_BYTES,
+    emvm: {device: null, ...routeName('EMVM console', 'EMVM-Konsole'), format: 'out', maxBytes: EMVM_MAX_IMAGE_BYTES,
         execution: 'EMVM · 16-bit integer bytecode console', languages: ['c', 'pascal', 'modula2', 'basic']},
-    linux68k: {device: null, linuxCpu: 68040, label: 'Linux 68K console', format: 'elf', compilerSuffix: 'exe',
+    linux68k: {device: null, linuxCpu: 68040, ...routeName('Linux 68K console', 'Linux-68K-Konsole'), format: 'elf', compilerSuffix: 'exe',
         maxBytes: 1024 * 1024, execution: 'Musashi · Linux ELF console'},
     linux68000: {device: null, linuxCpu: 68000, label: 'Linux Motorola 68000 console', format: 'elf', compilerSuffix: 'exe',
         maxBytes: 1024 * 1024, execution: 'Musashi · Linux ELF console', languages: ['c', 'pascal', 'modula2']},
     msdos386: {device: 'i80386', label: 'FreeDOS 386 (DPMI)', format: 'exe', execution: 'DPMI .EXE', guest: true},
-    pc86: {device: 'i8086', label: 'PC/XT boot floppy', format: 'img', execution: 'Bootable floppy'},
+    pc86: {device: 'i8086', ...routeName('PC/XT boot floppy', 'PC/XT-Startdiskette'), format: 'img', execution: 'Bootable floppy'},
     pdpv7: {device: PDP11_DEVICE, label: PDP11_LABEL, format: 'out', maxBytes: PDP11_PROGRAM_MAX_BYTES,
         languages: ['c', 'pascal', 'modula2', 'basic'], execution: 'Open SIMH · RL02 guest console', requiresMachine: true},
     mcs51: {device: ACK_8052_DEVICE, label: ACK_8052_LABEL, format: 'ihx',
@@ -137,8 +142,8 @@ const ackRoutesFor = (lang, device = null) => {
                 label: cpm.label, maxBytes: 0xe400 - 0x0100});
         }
         for (const artifact of ackArtifactExportRoutes(lang)) {
-            const {device: bootDevice, label} = ACK_PLATFORMS[artifact.platform];
-            routes.push({...artifact, bootDevice, exportOnly: false, label});
+            const {device: bootDevice, label, labelDe} = ACK_PLATFORMS[artifact.platform];
+            routes.push({...artifact, bootDevice, exportOnly: false, label, ...(labelDe ? {labelDe} : {})});
         }
     }
     return routes;

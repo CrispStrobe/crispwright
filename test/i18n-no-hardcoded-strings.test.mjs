@@ -161,9 +161,8 @@ const PROPER_NOUN_LABELS = {
     // ACK's source-language name and its target labels, in the forms the other
     // compiler modules already admit ('Z80 bench ROM', 'RISC-V console'). The
     // Fortran DOS386 qualifier is prose and is translated in ack.js instead.
-    'lib/bw-lang/ack.js': new Set(['ACK BASIC', 'Algol 68S', 'CP/M (8080)', 'Z80 bench ROM', 'Z80 bench ROM (Z80)', 'EMVM console',
-        'Linux 68K console', 'Linux Motorola 68000 console', 'Eater 65C02 VIA console', 'FreeDOS 386 (DPMI)',
-        'PC/XT boot floppy']),
+    'lib/bw-lang/ack.js': new Set(['ACK BASIC', 'Algol 68S', 'CP/M (8080)', 'Z80 bench ROM', 'Z80 bench ROM (Z80)',
+        'Linux Motorola 68000 console', 'Eater 65C02 VIA console', 'FreeDOS 386 (DPMI)']),
     'lib/bw-lang/cowgol-compile.js': new Set(['Z80 bench', 'RISC-V console', 'Ben Eater 6502',
         'Arduino Uno', 'ATmega328P', 'Arduino Nano', 'ATmega168P']),
     'lib/bw-matrix/compiler-routes.js': new Set(['Pascal-P5 1.4', 'Pascual → C', 'Cowgol EM22', 'CrispBASIC', 'CrispBASIC → C89', 'CrispBASIC → C99',
@@ -178,7 +177,7 @@ const PROPER_NOUN_LABELS = {
         'ESP32 DevKit', 'ESP32-C3 DevKitM-1', 'ESP32-S3 DevKitC-1', 'RP2040 SRAM', 'WASI console',
         'WASI with Brickwright I/O', 'Linux x86', 'Linux ARMv7-A Thumb-2', 'Linux PowerPC', 'Linux m68k',
         'PDP-11 UNIX V7', 'BBC MOS / Tube 65C02', 'BBC MOS / Tube compact', 'BBC MOS / Tube NMOS 6502',
-        'FUZIX 6303', 'BK DX-DOS', 'Atari TOS', 'Amiga CP/M-68K', 'PC/XT boot floppy',
+        'FUZIX 6303', 'BK DX-DOS', 'Atari TOS', 'Amiga CP/M-68K',
         'Calliope mini 1.x', 'Expanded KIM-1', 'ZX Spectrum 48K / 128K'
     ]),
     // The CrispLib gallery's language switch: 'Pseudocode' is the editor's own

@@ -1904,6 +1904,7 @@ ${pseudo}`;
                 slotId: out.slotId, profile: out.profile, format: out.format,
                 ...wired6502,
                 ...(out.target === 'i8086' ? {i8086Assembly: true} : {}),
+                ...(out.target === 'i8086' && out.symbols ? {i8086Symbols: out.symbols} : {}),
                 ...(chips.length ? {chips} : {})};
             if (blinkCircuit && ['eater6502', 'z80'].includes(out.target)) {
                 const {board, config} = asmBlink;
@@ -5237,7 +5238,7 @@ ${document.code}` : document.code;
         const source = this.activeCode();
         if (!source.trim() || this.basicGenerationPlaceholder(source)) return;
         const format = route.device ? ackArtifactFormat(route) : 'em';
-        const label = crispBasicConsoleLabel(target);
+        const label = crispBasicConsoleLabel(target, this.props.locale);
         const codeRoute = this._codeRunRoute;
         const vm = this.props.vm;
         const controller = new AbortController();

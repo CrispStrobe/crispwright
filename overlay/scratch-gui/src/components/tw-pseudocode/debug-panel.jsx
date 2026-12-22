@@ -484,6 +484,7 @@ class DebugPanel extends React.Component {
         const {linuxSnapshot} = e.detail || {};
         const {nativeBlocks, machinePreset, i80386Media, machineConfig6502, machineConfig8086} = e.detail || {};
         const {i8086Assembly, i8086Bios, i80386HddGeometry} = e.detail || {};
+        const {i8086Symbols} = e.detail || {};
         const {dosArgs, dosFiles, dosVariant, x86Variant, spectrum, dosFastStart, cpmLaunch, cpmFiles, picoWakeOnPrompt, picoBasicConsole, picoBasicCommands, picoFlashStorage} = e.detail || {};
         if (!bytes && !riscvImage) return;
         if (!ownsLaunch()) return cancelLaunch();
@@ -577,6 +578,7 @@ class DebugPanel extends React.Component {
             wired8086Board,
             wired8086CircuitCurrent,
             i8086Assembly,
+            i8086Symbols,
             asmBlink: e.detail?.asmBlink,
             codeRoute: e.detail?.codeRoute || null,
             keepCircuitView: Boolean(e.detail?.keepCircuitView || e.detail?.wiredZ80Board),
@@ -913,6 +915,7 @@ class DebugPanel extends React.Component {
             slotId: slotId || 'rom', bytes: rom,
             profile: profile || null,
             i8086Assembly: e.detail?.i8086Assembly === true,
+            ...(e.detail?.i8086Symbols ? {i8086Symbols: e.detail.i8086Symbols} : {}),
             // The chips the program's own declarations require. Carried with
             // the image because they are a property of the PROGRAM, not of
             // the board the user happened to draw.

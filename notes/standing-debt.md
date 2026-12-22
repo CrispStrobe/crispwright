@@ -319,7 +319,7 @@ wired: `bw-lang/cowgol-compile.js` and `cowgol-wasm/worker.js` import `runtime.j
 files are in the ALLOWED list of `test/no-dead-overlay-modules.test.mjs` with this section as
 their owner.
 
-### 4.13 Code route labels are English in German too — OPEN (2026-12-04)
+### 4.13 Code route labels are English in German too — FIXED 2026-12-22 (the text below is the original diagnosis)
 
 The ACK and CrispBASIC route labels "EMVM console", "Linux 68K console" and "PC/XT boot floppy"
 (`lib/bw-lang/ack.js`, `lib/crispbasic-compiler.js`) are admitted as names in
