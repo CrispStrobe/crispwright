@@ -1360,7 +1360,8 @@ test('Arcade wall callbacks guard placement and velocity changes for another spr
     ].join('\n');
     const c = lowerArcadeProbe(source + '\n' + extra, 'other-wall-sprite.ts');
     assert.match(c, /game_place_on_tile\(game_require_other_wall_sprite\(/);
-    assert.match(c, /game_velocity_precise\(game_require_other_wall_sprite\(/);
+    assert.match(c, /game_capture_sprite\(game_require_other_wall_sprite\(/);
+    assert.match(c, /game_velocity_precise\(game_resolve_sprite\(velocity_target,/);
     assert.throws(() => lowerArcadeProbe(source + '\n' + extra.replace('marker, at', 'original, at')),
         /Move sprites outside the synchronous wall callback/);
     const wait = 'scene.onOverlapTile(SpriteKind.Projectile, brick, (actor, at) => { pause(1) })';
