@@ -3236,6 +3236,83 @@ Pinned offline PXT built each new native smoke pass.
 
 Production commit tested at `655086157008b6f026f3ac9f4acbdcd770adef50`.
 
+### Image text, wall velocity, waiting status registrations and numeric values
+
+- Native `Image.print` supports the pinned default, font5 and font8 fonts,
+  clipping, line breaks and transparent backgrounds. The unchanged
+  Inventory extension lowers successfully, and its selection and redraw
+  matched four pinned MakeCode frames when loaded with a small harness.
+  Conditional fonts combined with effectful arguments remain guarded.
+- A synchronous wall callback can set another sprite's horizontal or
+  vertical velocity, including a fractional velocity. A runtime guard
+  rejects aliases to the active collision sprite. Things to Do When You’re
+  Bored passes the unchanged startup smoke schedule.
+- Waiting status-zero registrations select their callback when the write
+  begins. Two different kinds and concurrent writers matched pinned
+  MakeCode. A separate shared-clock replay matched live poses on both
+  sides of both 100 ms deadlines. Nested writes and the original vaisseau
+  attached-sprite method remain open.
+- Scalar division, including `/=`, preserves fractional values across
+  local bindings, calls and numeric lists. The replay verifies operand
+  order, zero divisors and the saved value across a side-effectful divisor.
+- Scalar `as any` assertions preserve the underlying numeric, Boolean or
+  string value. Calls are evaluated once in source order.
+
+290 integrated tests passed. 50 exact RGB and sprite-pose
+samples matched across the integrated focused replays. The corpus audit
+rechecked 1,199 original archives with zero hash mismatches.
+Native smoke passes went from 513 to 516, with
+0 prior passes lost and
+0 prior frame-hash sets changed.
+
+Pinned offline PXT built each new native smoke pass.
+
+- `Jullyaneq/abc`
+- `microsoft/arcade-tutorial-extensions`
+- `issue4th/things-to-do-when-your-bored`
+
+Production commit tested at `8efcdfa0a0fc9b6216508490c1c5f17850841b8c`.
+
+### Tempo-driven audio, scalar text and original Crossy Road gameplay
+
+- Inline tone playables accept bounded runtime pitch and duration,
+  including `music.beat` after tempo changes. The replay compares
+  argument order, exact pinned note frequencies and durations, overlapping
+  playback and the loop stop. The original dance game advances to a
+  blocking melody inside a synchronous wall callback.
+- Direct Sprite tile-location access supplies integer coordinates for
+  ordinary scalar assignment. Retained general tile locations keep
+  fractional coordinates. The focused replay checks small tiles and both
+  direct access forms.
+- Numeric `toString()` uses the pinned decimal format. Literal string
+  `replaceAll()` matches PXT's UTF-16 split-and-join behavior. More-math
+  lowers completely as an extension without a runnable entry. An authored
+  harness matched four pinned frames using the unchanged library's
+  scientificNotation, lengthOf and slope exports.
+- Status-attached Sprite destruction matches the method's missing-receiver
+  error and the free function's no-op. A pending status callback can
+  reassert zero on the same live, still-zeroed bar. Refill and replacement
+  remain guarded. The original vaisseau advances to its fractional Health
+  update.
+- The unchanged Things to Do When You’re Bored archive matched 120 Crossy
+  Road frames, including five traffic wall callbacks, plus 180 Geometry
+  Dash approach and handoff frames. Crossy Road uses asset `myTile7`,
+  JRES key `myTiles.tile9` at (7,3).
+
+290 integrated tests passed. 341 exact RGB and sprite-pose
+samples matched across the focused and original-project replays. The corpus
+audit rechecked 1,199 original archives with zero hash
+mismatches. Native smoke passes went from 516 to 518, with
+0 prior passes lost and
+0 prior frame-hash sets changed.
+
+Pinned offline PXT built each new native smoke pass.
+
+- `ItsYUGAMES/test`
+- `oliver12943/game`
+
+Production commit tested at `c65b7280429cd20bb009e43a7f147501746377ed`.
+
 ### Next Linux Arcade capabilities
 
 - **Hero Run after the first level transition.** Preserve the exact
@@ -3265,14 +3342,25 @@ Production commit tested at `655086157008b6f026f3ac9f4acbdcd770adef50`.
   Compare shots and sprite poses through expiry in pinned MakeCode. Verify
   the observed lifespan and attachment behavior before extending stale
   sprite member reads.
-- **Inventory item labels.** Start at inventory.ts:402:13 in the unchanged
-  Inventory snapshot. Qualify `Image.print` with the conditional
-  `image.font5` and `image.font8` arguments, horizontal clipping, palette
-  index zero, and separate destination Images. Preserve the UTF-16 length
-  used by the preceding right-alignment calculation. Compare exact label
-  pixels against pinned PXT, then run original item selection and redraw.
-  Cursor Menu still needs boxed String fields, callable state and code
-  before super.
+- **Inventory image text evaluation.** Preserve the original extension's
+  startup, item selection and redraw harness and both pinned font sizes.
+  Add a differential fixture with a font condition and side-effectful
+  receiver, text, position and color arguments. Record the observed PXT
+  order and exact pixels before removing the guarded refusal. Check
+  implicit and explicit fonts separately. Cursor Menu still needs boxed
+  String fields, callable state and code before super.
+- **More-math extension coverage.** Preserve decimal `toString()`,
+  chained literal replacement, the original source hash and the four-frame
+  harness using scientificNotation, lengthOf and slope. Expand the harness
+  to additional exported routines and exceptional inputs before widening
+  either numeric or string formatting. Preserve the radix rejection and
+  the literal replacement bounds.
+- **Blocking music in wall callbacks.** Start in original
+  IagoMar/dancce_game main.ts:166:5. Compare the order of projectile
+  destruction, life decrement, melody launch, other fibers and resumption
+  after the melody in pinned PXT. Test the final life transition and
+  stopped audio. Preserve the tempo-driven tone and original wall callback
+  replays before enabling a resumable wall route.
 - **Missing strings in SDK comparisons and direct display arguments.**
   Preserve string-coercion behavior inside concatenation and templates.
   Compare direct missing receivers and arguments for `String.compare`,
@@ -3291,31 +3379,28 @@ Production commit tested at `655086157008b6f026f3ac9f4acbdcd770adef50`.
   Player handles for controller input, state updates and Sprite writes.
   Include modal-local captures and a post-pop callback. Verify SDK owner,
   lifetime and frame output before admitting each operation.
-- **Status callback timing and lifecycle.** Preserve the status-zero
-  replay at the 100, 140 and 180 ms checkpoints, including the concurrent
-  writers and threshold-before-caller order. Compare the two remaining
-  transition samples on a common clock, then exercise distinct fibers
-  writing the same bar, modal cover and restoration, and a destroyed or
-  replaced bar while the first writer waits. Drive the unchanged hyper
-  spaceship archive through its Health-zero callback, one-second wait and
-  game over. Keep multiple suspending registrations and nested, synchronous
-  contact or frame writes guarded until their ordering is demonstrated.
+- **Fractional status values and lifecycle.** Start at the original
+  `valgolei/vaisseau` main.ts:792:22 Health update. Compare fractional
+  values and maxima, absolute and percentage crossings, smooth display
+  versus stored value, and reentrant writes against pinned PXT. Preserve
+  the two-kind and shared-clock replays, same-bar zero reassertion, and
+  missing/refilled/rebound receivers. Drive original vaisseau and
+  hyper spaceship through the zero-handler path after native admission.
 - **GPA calculator branch coverage.** Preserve the original calculator's
   A and A-plus-pass results and matching final splash. Add two distinct
   numeric grades and a long grade-entry session. Compare class count,
   divisor changes, final GPA and final splash pixels. Include one cleared
   or re-entered grade before submission and verify keyboard behavior and
   dialog restoration against pinned PXT.
-- **Tile lookup consumers and wall callbacks.** Preserve the native
-  `tiles.tileImageAtLocation`, `tiles.getTileImage` and `tiles.getTileAt`
-  replay, including blank and out-of-bounds cells, saved location versus
-  current tilemap, and retained image values. Start the unchanged Things to
-  Do When You’re Bored archive at its synchronous wall callback velocity
-  write. Compare before and after the wall contact, nested collision order,
-  and the first motion step after resumption against pinned PXT. Test mutable
-  oversized replacement art and tileset retention independently before
-  widening image lookup. Delivery's `tiles.locationOfPoint` requires a
-  dependency or source migration that establishes its PXT behavior.
+- **Crossy Road crossing and active wall sprites.** Preserve the 120
+  exact Crossy Road frames from the level1 asset `myTile7`,
+  JRES key `myTiles.tile9` at (7,3), and 180 exact Geometry Dash approach
+  and handoff frames. Extend the original Crossy Road schedule to move
+  the player through traffic, trigger a player collision, retry and reach
+  the goal. Compare exact frames, car generation and player state.
+  Qualify compound writes and active-sprite wall motion separately
+  against nested collision and resumed-step ordering. Mutable oversized
+  tile replacement and tileset retention remain separate gaps.
 - **Arcade Hades beyond the smoke timetable.** Preserve the original
   archive smoke run and the 32-frame authored wall replay. Drive the
   original game through a horizontal bounce, a vertical bounce and a

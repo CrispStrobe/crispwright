@@ -18,7 +18,8 @@ static struct status_event {
     void (*callback)(unsigned);
     int kind, comparison;
     int32_t threshold;
-    bool percentage, waiting;
+    bool percentage;
+    unsigned waiting_handler;
 } status_events[ARCADE_MAX_STATUS_EVENTS];
 static unsigned status_event_count;
 
@@ -286,12 +287,12 @@ int32_t game_status_value(unsigned slot, bool maximum) {
 }
 
 static void register_status(int32_t kind, int comparison, bool percentage, int32_t threshold,
-        void (*callback)(unsigned), bool waiting) {
+        void (*callback)(unsigned), unsigned waiting_handler) {
     if (comparison == ARCADE_STATUS_ZERO) {
         for (unsigned index = 0; index < status_event_count; index++) {
             if (status_events[index].kind == kind && status_events[index].comparison == comparison) {
                 status_events[index].callback = callback;
-                status_events[index].waiting = waiting;
+                status_events[index].waiting_handler = waiting_handler;
                 return;
             }
         }
@@ -300,15 +301,15 @@ static void register_status(int32_t kind, int comparison, bool percentage, int32
         SDL_SetError("Too many Arcade status bar registrations");
         fail("Register Arcade status bar event");
     }
-    status_events[status_event_count++] = (struct status_event){callback, kind, comparison, threshold, percentage, waiting};
+    status_events[status_event_count++] = (struct status_event){callback, kind, comparison, threshold, percentage, waiting_handler};
 }
 
 void game_register_status(int32_t kind, int comparison, bool percentage, int32_t threshold, void (*callback)(unsigned)) {
-    register_status(kind, comparison, percentage, threshold, callback, false);
+    register_status(kind, comparison, percentage, threshold, callback, 0);
 }
 
-void game_register_waiting_status_zero(int32_t kind) {
-    register_status(kind, ARCADE_STATUS_ZERO, false, 0, NULL, true);
+void game_register_waiting_status_zero(int32_t kind, unsigned handler) {
+    register_status(kind, ARCADE_STATUS_ZERO, false, 0, NULL, handler);
 }
 
 static bool status_condition(const struct status_event *event, int32_t value, int32_t maximum) {
@@ -343,7 +344,7 @@ static bool update_status_value(struct status_bar *bar) {
     return previous != bar->display;
 }
 
-bool game_begin_status_write(struct arcade_status_write *write, unsigned slot, bool maximum, int32_t value, int adjustment) {
+unsigned game_begin_status_write(struct arcade_status_write *write, unsigned slot, bool maximum, int32_t value, int adjustment) {
     struct status_bar *bar = require_status(slot);
     const int32_t prior = maximum ? bar->maximum : bar->value;
     if (adjustment) value = arcade_checked_number((int64_t)prior + (int64_t)value * adjustment, __FILE__, __LINE__);
@@ -364,14 +365,14 @@ bool game_begin_status_write(struct arcade_status_write *write, unsigned slot, b
     bar->maximum = new_maximum;
     if (new_value <= 0 && !bar->zeroed && !(bar->flags & ARCADE_STATUS_IGNORE_EVENTS)) {
         bar->zeroed = true;
-        if (zero && zero->waiting) {
+        if (zero && zero->waiting_handler) {
             write->waiting = true;
             bar->waiting_writes++;
-            return true;
+            return zero->waiting_handler;
         }
         if (zero) zero->callback(slot);
     } else if (new_value > 0) bar->zeroed = false;
-    return false;
+    return 0;
 }
 
 void game_finish_status_write(struct arcade_status_write *write) {
@@ -395,6 +396,17 @@ void game_write_status(unsigned slot, bool maximum, int32_t value, int adjustmen
         fail("Write Arcade status bar");
     }
     game_finish_status_write(&write);
+}
+
+void game_reassert_status_zero(unsigned slot, struct arcade_sprite_ref writer, const char *source, int line) {
+    const struct status_bar *bar = require_status(slot);
+    // PXT sets its zero latch before calling the handler. Reasserting zero
+    // remains synchronous only until the bar is refilled or replaced.
+    if (slot != writer.slot || bar->generation != writer.generation || !bar->zeroed) {
+        SDL_SetError("%s:%d: A nested Arcade status write can only reassert zero on the current zeroed bar", source, line);
+        fail("Write Arcade status bar");
+    }
+    game_write_status(slot, false, 0, 0);
 }
 
 static void update_status_bars(void) {

@@ -106,6 +106,45 @@ static void refresh_image_sprites(const struct owned_image *image) {
     }
 }
 
+void game_print_image(const struct arcade_image *image, struct arcade_text_value text, int32_t x, int32_t y,
+        double color, int32_t height, const char *source, int line) {
+    struct owned_image *target = writable_image(image, source, line);
+    const int32_t length = game_text_length(text, source, line);
+    if (!height) {
+        height = 8;
+        for (int32_t index = 0; index < length; index++) {
+            if (text.data[index] > 0x2000) {
+                height = 12;
+                break;
+            }
+        }
+    }
+    const int width = height == 12 ? 12 : HUD_CHARACTER_WIDTH;
+    const unsigned char ink = (unsigned char)((color && !isnan(color) ? game_to_int32(color) : 1) & 15);
+    int64_t column = x, row = y;
+    for (int32_t index = 0; index < length; index++) {
+        const char16_t glyph = text.data[index];
+        if (glyph == '\n') {
+            row += height + 2;
+            column = x;
+        }
+        if (glyph < 32) continue;
+        for (int dx = 0; dx < width; dx++) {
+            const int64_t px = column + dx;
+            if (px < 0 || px >= image->width) continue;
+            const unsigned bits = arcade_text_column(glyph, height, dx);
+            for (int dy = 0; dy < height; dy++) {
+                const int64_t py = row + dy;
+                if ((bits & (1u << dy)) && py >= 0 && py < image->height) {
+                    target->pixels[py * image->width + px] = ink;
+                }
+            }
+        }
+        column += width;
+    }
+    refresh_image_sprites(target);
+}
+
 void game_fill_image(const struct arcade_image *image, int32_t color, const char *source, int line) {
     struct owned_image *item = writable_image(image, source, line);
     memset(item->pixels, palette_color(color, source, line), (size_t)image->width * image->height);

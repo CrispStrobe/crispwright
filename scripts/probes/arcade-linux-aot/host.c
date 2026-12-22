@@ -3176,6 +3176,7 @@ struct arcade_music_voice {
     bool loop;
     double gain;
     struct arcade_audio_span tone;
+    struct arcade_music_stop_point tone_stop;
     struct arcade_score tone_score;
 };
 
@@ -3273,6 +3274,10 @@ static void play_score(const struct arcade_score *score, bool loop, bool shared,
         slot->tone = score->spans[0];
         slot->tone_score = *score;
         slot->tone_score.spans = &slot->tone;
+        if (score->stop_count) {
+            slot->tone_stop = score->stop_points[0];
+            slot->tone_score.stop_points = &slot->tone_stop;
+        }
         slot->score = &slot->tone_score;
     }
     music_starts++;
@@ -3280,6 +3285,24 @@ static void play_score(const struct arcade_score *score, bool loop, bool shared,
 
 void game_play_score(const struct arcade_score *score, bool loop, bool shared, int volume, void (*resume)(void)) {
     play_score(score, loop, shared, volume, (struct arcade_music_waiter){.resume = resume}, false);
+}
+
+static void play_tone_playable(int32_t pitch, int32_t duration, bool loop,
+        struct arcade_music_waiter waiter, const char *source, int line) {
+    if (pitch < 1 || pitch > 20000 || duration < 1 || duration > 2000) {
+        SDL_SetError("%s:%d: Use a tone from 1 to 20000 Hz lasting 1 to 2000 milliseconds", source, line);
+        fail("Play Arcade tone");
+    }
+    const uint32_t samples = (uint32_t)duration * (AUDIO_RATE / 1000);
+    const struct arcade_audio_span span = {0, samples, 3, pitch, pitch, 1, 1, 0};
+    const struct arcade_music_stop_point stop = {samples, samples};
+    const struct arcade_score score = {samples, samples, 1, &span, 1, &stop, false};
+    play_score(&score, loop, false, 255, waiter, true);
+}
+
+void game_play_tone_playable(int32_t pitch, int32_t duration, bool loop, void (*resume)(void),
+        const char *source, int line) {
+    play_tone_playable(pitch, duration, loop, (struct arcade_music_waiter){.resume = resume}, source, line);
 }
 
 void game_stop_music(void) {
@@ -4777,6 +4800,28 @@ int32_t game_text_length(struct arcade_text_value value, const char *source, int
     int32_t length = 0;
     while (value.data[length]) length++;
     return length;
+}
+
+struct arcade_text_value game_text_replace_all(struct arcade_text_value value, struct arcade_text_value needle,
+    struct arcade_text_value replacement, const char *source, int line) {
+    const int32_t length = game_text_length(value, source, line);
+    const int32_t needle_length = game_text_length(needle, source, line);
+    game_text_length(replacement, source, line);
+    struct arcade_text_value result = {0};
+    struct arcade_dialog_buffer buffer = {result.data, 0, sizeof(result.data) / sizeof(result.data[0])};
+    if (!needle_length) game_dialog_append_text(&buffer, replacement.data, source, line);
+    for (int32_t index = 0; index < length;) {
+        if (needle_length && needle_length <= length - index &&
+                !memcmp(value.data + index, needle.data, (size_t)needle_length * sizeof(char16_t))) {
+            game_dialog_append_text(&buffer, replacement.data, source, line);
+            index += needle_length;
+        } else {
+            const char16_t unit[] = {value.data[index++], 0};
+            game_dialog_append_text(&buffer, unit, source, line);
+            if (!needle_length) game_dialog_append_text(&buffer, replacement.data, source, line);
+        }
+    }
+    return result;
 }
 
 struct arcade_text_value game_text_char_at(struct arcade_text_value value, double index, const char *source, int line) {
@@ -6475,6 +6520,14 @@ void game_play_score_fiber(const struct arcade_score *score, bool shared, int vo
     fiber->step = step;
     suspend_tile_handler(fiber, false);
     play_score(score, false, shared, volume, (struct arcade_music_waiter){.fiber = fiber, .under_dialog = under_dialog}, false);
+}
+
+void game_play_tone_playable_fiber(int32_t pitch, int32_t duration, struct arcade_fiber *fiber,
+        unsigned step, bool under_dialog, const char *source, int line) {
+    fiber->step = step;
+    suspend_tile_handler(fiber, false);
+    play_tone_playable(pitch, duration, false,
+        (struct arcade_music_waiter){.fiber = fiber, .under_dialog = under_dialog}, source, line);
 }
 
 static void run_resumed_fiber(struct arcade_fiber *fiber) {

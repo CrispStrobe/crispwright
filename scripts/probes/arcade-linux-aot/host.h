@@ -320,6 +320,7 @@ void game_status_padding(unsigned slot, int32_t offset, int32_t padding);
 void game_status_flag(unsigned slot, unsigned flag, bool enabled);
 int32_t game_status_value(unsigned slot, bool maximum);
 void game_write_status(unsigned slot, bool maximum, int32_t value, int adjustment);
+void game_reassert_status_zero(unsigned slot, struct arcade_sprite_ref writer, const char *source, int line);
 enum arcade_key_event { ARCADE_KEY_PRESSED, ARCADE_KEY_RELEASED, ARCADE_KEY_REPEAT };
 void game_enable_browser_key(unsigned key);
 bool game_browser_key_pressed(unsigned key);
@@ -335,9 +336,9 @@ struct arcade_status_write {
     bool maximum, waiting;
     void (*crossings[ARCADE_MAX_STATUS_EVENTS])(unsigned);
 };
-bool game_begin_status_write(struct arcade_status_write *write, unsigned slot, bool maximum, int32_t value, int adjustment);
+unsigned game_begin_status_write(struct arcade_status_write *write, unsigned slot, bool maximum, int32_t value, int adjustment);
 void game_finish_status_write(struct arcade_status_write *write);
-void game_register_waiting_status_zero(int32_t kind);
+void game_register_waiting_status_zero(int32_t kind, unsigned handler);
 void game_register_status(int32_t kind, int comparison, bool percentage, int32_t threshold, void (*callback)(unsigned));
 enum arcade_coordinate {
     ARCADE_COORD_X, ARCADE_COORD_Y, ARCADE_COORD_LEFT, ARCADE_COORD_RIGHT,
@@ -417,6 +418,8 @@ struct arcade_score {
     bool melody;
 };
 void game_play_score(const struct arcade_score *score, bool loop, bool shared, int volume, void (*resume)(void));
+void game_play_tone_playable(int32_t pitch, int32_t duration, bool loop, void (*resume)(void),
+    const char *source, int line);
 void game_set_music_volume(int32_t value);
 int32_t game_music_volume(void);
 void game_stop_music(void);
@@ -451,7 +454,11 @@ struct arcade_text_value game_sprite_data_read_string(struct arcade_sprite_ref s
     const char *source, int line);
 void game_sprite_data_write_string(struct arcade_sprite_ref sprite, int key, struct arcade_text_value value,
     const char *source, int line);
+void game_print_image(const struct arcade_image *image, struct arcade_text_value text, int32_t x, int32_t y,
+    double color, int32_t height, const char *source, int line);
 int32_t game_text_length(struct arcade_text_value value, const char *source, int line);
+struct arcade_text_value game_text_replace_all(struct arcade_text_value value, struct arcade_text_value needle,
+    struct arcade_text_value replacement, const char *source, int line);
 struct arcade_text_value game_text_char_at(struct arcade_text_value value, double index, const char *source, int line);
 int32_t game_text_char_code_at(struct arcade_text_value value, double index, const char *source, int line);
 int32_t game_text_compare(struct arcade_text_value left, struct arcade_text_value right);
@@ -510,6 +517,8 @@ bool game_button_event_continue(struct arcade_button_queue *queue);
 struct arcade_fiber;
 void game_play_score_fiber(const struct arcade_score *score, bool shared, int volume,
     struct arcade_fiber *fiber, unsigned step, bool under_dialog);
+void game_play_tone_playable_fiber(int32_t pitch, int32_t duration, struct arcade_fiber *fiber,
+    unsigned step, bool under_dialog, const char *source, int line);
 void game_start_startup_script(void (*run)(struct arcade_fiber *), void *locals, void (*resume)(void),
     bool continue_under_dialog);
 void game_start_frame_script(void (*run)(struct arcade_fiber *), void *locals);
