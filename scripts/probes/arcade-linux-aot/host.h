@@ -174,7 +174,7 @@ void game_place_on_tile(unsigned slot, struct arcade_tile_location location);
 void game_place_on_tile_from_wall(int slot, struct arcade_tile_location location, const char *source, int line);
 void game_camera_at(int32_t x, int32_t y);
 void game_camera_follow(int slot);
-void game_camera_shake(int32_t amplitude, int32_t duration);
+void game_camera_shake(double amplitude, double duration);
 enum arcade_camera_property {
     ARCADE_CAMERA_X, ARCADE_CAMERA_Y, ARCADE_CAMERA_LEFT, ARCADE_CAMERA_RIGHT, ARCADE_CAMERA_TOP,
     ARCADE_CAMERA_BOTTOM, ARCADE_CAMERA_DRAW_LEFT, ARCADE_CAMERA_DRAW_TOP
@@ -198,7 +198,6 @@ void game_scroll_direction(enum arcade_scroll_direction direction, int32_t layer
 void game_scroll_layer_image(int32_t layer, const struct arcade_image *image, const char *source, int line);
 void game_scroll_layer_z(int32_t layer, int32_t z, const char *source, int line);
 double game_scroll_offset(int32_t layer, bool horizontal, const char *source, int line);
-void game_set_background_number(int32_t color, const char *source, int line);
 void game_backdrop(int width, int height, const unsigned char *pixels);
 void game_bind_backdrop(const struct arcade_image *image, const char *source, int line);
 const struct arcade_image *game_background_image(const char *source, int line);
@@ -223,7 +222,7 @@ struct arcade_sprite_ref game_spawn_sprite(int width, int height, const unsigned
 struct arcade_sprite_ref game_spawn_projectile(int width, int height, const unsigned char *pixels,
     int32_t kind, double vx, double vy, int from, const char *source, int line);
 
-enum { ARCADE_MAX_SPRITE_IMAGE = 200 };
+enum { ARCADE_MAX_SPRITE_IMAGE = 512 };
 void game_sprite(unsigned slot, int width, int height, const unsigned char *pixels, int32_t kind);
 void game_projectile(unsigned slot, int width, int height, const unsigned char *pixels,
         int32_t kind, double vx, double vy, int from);
@@ -263,11 +262,11 @@ void game_z(unsigned slot, int32_t z);
 void game_flag(unsigned slot, enum arcade_sprite_flag flag, bool enabled);
 void game_image(unsigned slot, int width, int height, const unsigned char *pixels);
 enum { ARCADE_LEGACY_ANIMATION_LIMIT = 32, ARCADE_LEGACY_FRAME_LIMIT = 32 };
-unsigned game_create_action_animation(int32_t action, int32_t interval, const char *source, int line);
+unsigned game_create_action_animation(int32_t action, double interval, const char *source, int line);
 void game_add_action_frame(unsigned id, const struct arcade_image *frame, const char *source, int line);
 void game_attach_action_animation(struct arcade_sprite_ref sprite, unsigned id, const char *source, int line);
 void game_set_sprite_action(struct arcade_sprite_ref sprite, int32_t action, const char *source, int line);
-void game_set_action_interval(unsigned id, int32_t interval, const char *source, int line);
+void game_set_action_interval(unsigned id, double interval, const char *source, int line);
 int32_t game_action_animation_value(unsigned id, bool interval, const char *source, int line);
 const struct arcade_image *game_action_animation_frame(unsigned id, const char *source, int line);
 
