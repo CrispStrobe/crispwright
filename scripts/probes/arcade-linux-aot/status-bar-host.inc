@@ -4,7 +4,8 @@
 struct status_bar {
     uint64_t generation, last_update;
     struct arcade_sprite_ref anchor;
-    int32_t value, maximum, offset, padding;
+    int32_t offset, padding;
+    double value, maximum;
     double display;
     const char *label;
     unsigned char *pixels;
@@ -17,7 +18,7 @@ static struct status_bar status_bars[MAX_SPRITES];
 static struct status_event {
     void (*callback)(unsigned);
     int kind, comparison;
-    int32_t threshold;
+    double threshold;
     bool percentage;
     unsigned waiting_handler;
 } status_events[ARCADE_MAX_STATUS_EVENTS];
@@ -47,7 +48,7 @@ static void status_rect(unsigned char *pixels, int width, int height,
     for (int row = top; row < bottom; row++) memset(pixels + row * width + left, (int)ink, (size_t)(right - left));
 }
 
-static int status_fill_extent(int size, double value, int32_t maximum) {
+static int status_fill_extent(int size, double value, double maximum) {
     if (!size) return 0;
     const double ratio = value / maximum;
     if (isnan(ratio) || ratio <= 0) return 0;
@@ -280,13 +281,13 @@ void game_status_flag(unsigned slot, unsigned flag, bool enabled) {
     redraw_status(slot);
 }
 
-int32_t game_status_value(unsigned slot, bool maximum) {
+double game_status_value(unsigned slot, bool maximum) {
     struct status_bar *bar = require_status(slot);
     if (bar->waiting_writes) redraw_status(slot);
     return maximum ? bar->maximum : bar->value;
 }
 
-static void register_status(int32_t kind, int comparison, bool percentage, int32_t threshold,
+static void register_status(int32_t kind, int comparison, bool percentage, double threshold,
         void (*callback)(unsigned), unsigned waiting_handler) {
     if (comparison == ARCADE_STATUS_ZERO) {
         for (unsigned index = 0; index < status_event_count; index++) {
@@ -304,7 +305,7 @@ static void register_status(int32_t kind, int comparison, bool percentage, int32
     status_events[status_event_count++] = (struct status_event){callback, kind, comparison, threshold, percentage, waiting_handler};
 }
 
-void game_register_status(int32_t kind, int comparison, bool percentage, int32_t threshold, void (*callback)(unsigned)) {
+void game_register_status(int32_t kind, int comparison, bool percentage, double threshold, void (*callback)(unsigned)) {
     register_status(kind, comparison, percentage, threshold, callback, 0);
 }
 
@@ -312,8 +313,8 @@ void game_register_waiting_status_zero(int32_t kind, unsigned handler) {
     register_status(kind, ARCADE_STATUS_ZERO, false, 0, NULL, handler);
 }
 
-static bool status_condition(const struct status_event *event, int32_t value, int32_t maximum) {
-    const double subject = event->percentage ? ((double)value / maximum) * 100 : value;
+static bool status_condition(const struct status_event *event, double value, double maximum) {
+    const double subject = event->percentage ? (value / maximum) * 100 : value;
     switch (event->comparison) {
     case ARCADE_STATUS_EQ: return subject == event->threshold;
     case ARCADE_STATUS_NEQ: return subject != event->threshold;
@@ -328,14 +329,14 @@ static bool status_condition(const struct status_event *event, int32_t value, in
 static bool update_status_value(struct status_bar *bar) {
     const double previous = bar->display;
     if (bar->flags & ARCADE_STATUS_CLAMP) {
-        const int32_t value = bar->value < 0 ? 0 : bar->value;
+        const double value = bar->value < 0 ? 0 : bar->value;
         bar->value = value > bar->maximum ? bar->maximum : value;
         bar->display = fmin(fmax(bar->display, 0), bar->maximum);
     }
     if (frame_millis - bar->last_update >= 100 && bar->display != bar->value) {
         const int extent = (bar->width > bar->height ? bar->width : bar->height) - bar->border * 2;
         if (extent > 0 && bar->maximum > 0) {
-            const double step = (double)bar->maximum / extent;
+            const double step = bar->maximum / extent;
             bar->display = bar->display < bar->value ? fmin(bar->display + step, bar->value) :
                 fmax(bar->display - step, bar->value);
             bar->last_update = frame_millis;
@@ -344,11 +345,11 @@ static bool update_status_value(struct status_bar *bar) {
     return previous != bar->display;
 }
 
-unsigned game_begin_status_write(struct arcade_status_write *write, unsigned slot, bool maximum, int32_t value, int adjustment) {
+unsigned game_begin_status_write(struct arcade_status_write *write, unsigned slot, bool maximum, double value, int adjustment) {
     struct status_bar *bar = require_status(slot);
-    const int32_t prior = maximum ? bar->maximum : bar->value;
-    if (adjustment) value = arcade_checked_number((int64_t)prior + (int64_t)value * adjustment, __FILE__, __LINE__);
-    const int32_t new_value = maximum ? bar->value : value, new_maximum = maximum ? value : bar->maximum;
+    const double prior = maximum ? bar->maximum : bar->value;
+    if (adjustment) value = prior + value * adjustment;
+    const double new_value = maximum ? bar->value : value, new_maximum = maximum ? value : bar->maximum;
     const struct status_event *zero = NULL;
     *write = (struct arcade_status_write){.receiver = {slot, bar->generation}, .value = value, .maximum = maximum};
     if (!(bar->flags & ARCADE_STATUS_IGNORE_EVENTS)) {
@@ -389,7 +390,7 @@ void game_finish_status_write(struct arcade_status_write *write) {
     redraw_status(ref.slot);
 }
 
-void game_write_status(unsigned slot, bool maximum, int32_t value, int adjustment) {
+void game_write_status(unsigned slot, bool maximum, double value, int adjustment) {
     struct arcade_status_write write;
     if (game_begin_status_write(&write, slot, maximum, value, adjustment)) {
         SDL_SetError("A waiting Arcade status callback needs a resumable writer");

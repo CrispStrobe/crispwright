@@ -2236,7 +2236,9 @@ game_continue_after_tile_move(${resume});`));
         if (ts.isIdentifier(node)) return scope.get(node.text)?.type === 'real';
         if (values.isUpdate(node)) return ts.isIdentifier(node.operand) && scope.get(node.operand.text)?.type === 'real';
         if (ts.isPropertyAccessExpression(node)) {
-            return isMathPi(node, scope) || preciseTileAxis(node, scope) || realSpriteMember(spriteMember(node, scope)?.member);
+            const target = spriteMember(node, scope);
+            return isMathPi(node, scope) || preciseTileAxis(node, scope) || realSpriteMember(target?.member) ||
+                (target?.status && ['value', 'max'].includes(target.member));
         }
         if (motionMath(node, scope) || realProcedureCall(node, scope) || isScrollOffsetCall(node, scope)) return true;
         if (ts.isConditionalExpression(node)) {
@@ -2279,7 +2281,9 @@ game_continue_after_tile_move(${resume});`));
         if (ts.isIdentifier(node)) return scope.get(node.text)?.type === 'real';
         if (values.isUpdate(node)) return ts.isIdentifier(node.operand) && scope.get(node.operand.text)?.type === 'real';
         if (ts.isPropertyAccessExpression(node)) {
-            return isMathPi(node, scope) || preciseTileAxis(node, scope) || realSpriteMember(spriteMember(node, scope)?.member);
+            const target = spriteMember(node, scope);
+            return isMathPi(node, scope) || preciseTileAxis(node, scope) || realSpriteMember(target?.member) ||
+                (target?.status && ['value', 'max'].includes(target.member));
         }
         if (ts.isPrefixUnaryExpression(node) && node.operator === ts.SyntaxKind.MinusToken) {
             return readsMotionValue(node.operand, scope);
@@ -2334,7 +2338,8 @@ game_continue_after_tile_move(${resume});`));
             if (preciseTileAxis(node, scope)) {
                 return `game_tile_location_axis(${tileLocation(node.expression, scope)}, ${node.name.text === 'column'}, __FILE__, __LINE__)`;
             }
-            const {slot, member} = spriteMember(node, scope);
+            const {slot, member, status} = spriteMember(node, scope);
+            if (status && ['value', 'max'].includes(member)) return `game_status_value(${slot}, ${member === 'max'})`;
             if (MOTION_RATES.has(member)) return `game_sprite_motion_rate(${slot}, ${member.endsWith('x')}, ${member.startsWith('f')})`;
             if (SCALE_PROPERTIES.has(member)) return `game_sprite_scale(${slot}, ${SCALE_PROPERTIES.get(member)})`;
             if (member === 'width' || member === 'height') return `game_sprite_scaled_size(${slot}, ${member === 'width'})`;
@@ -2649,7 +2654,7 @@ game_continue_after_tile_move(${resume});`));
                 return {type: IMAGE_REFERENCE, code: `game_sprite_image(${target.slot}, ${JSON.stringify(filename)}, ${line})`};
             }
             if (target?.status && ['value', 'max'].includes(target.member)) {
-                return {type: 'number', code: `game_status_value(${target.slot}, ${target.member === 'max'})`};
+                return {type: 'real', code: `game_status_value(${target.slot}, ${target.member === 'max'})`};
             }
             const edge = EDGES.get(target?.member);
             if (edge) return {type: 'number', code: `game_sprite_edge(${target.slot}, ${edge}, __FILE__, __LINE__)`};
@@ -3114,7 +3119,9 @@ if (game_has_ended()) goto arcade_script_end;`;
         }
         if (target.status && ['value', 'max'].includes(target.member)) {
             if (!ASSIGN_MODE.has(operator)) refuse(operation, 'Assign or increment a status bar value with =, += or -=.');
-            const operands = `${target.slot}, ${target.member === 'max'}, ${integerExpression(operation.right, scope)}, ${ASSIGN_MODE.get(operator)}`;
+            const rhs = coordinateOperand(operation.right, scope) ? coordinateExpression(operation.right, scope) :
+                integerExpression(operation.right, scope);
+            const operands = `${target.slot}, ${target.member === 'max'}, ${rhs}, ${ASSIGN_MODE.get(operator)}`;
             if (waitingStatusZero.length && !startup) {
                 const receiver = operation.left.expression;
                 const knownKind = isStatusLookup(receiver) ? statusKinds.get(name(receiver.arguments[0])) :
@@ -4885,7 +4892,7 @@ if (game_has_ended()) goto arcade_script_end;`;
                     refuse(args[2], 'Use Percentage or Fixed status bar comparison.');
                 }
                 percentage = type.endsWith('.Percentage');
-                threshold = integerExpression(args[3], globals);
+                threshold = coordinateExpression(args[3], globals);
             }
             const kind = integerExpression(args[0], globals);
             if (waiting) start.push(located(statement, `game_register_waiting_status_zero(${kind}, ${waiting});`));
