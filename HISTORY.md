@@ -7,7 +7,7 @@ and `LANES.md`.
 
 ## 2026-12-22
 
-- Plan hygiene (PR to be linked): moved to HISTORY after checking *Done when* against main:
+- Plan hygiene ([#2953](https://github.com/CrispStrobe/crispwright/pull/2953)): moved to HISTORY after checking *Done when* against main:
   - HIL-PTY-GDB, host PTY/TCP UART bridge and GDB RSP server for STM32/RV32/AVR: [#2902](https://github.com/CrispStrobe/crispwright/pull/2902) (`500ab12566`); `test/hil-pty-gdb.test.mjs` 7/7 pass.
   - PART-WIZARD, custom part wizard, `.sb3` round-trip and `validate_custom_part`: [#2897](https://github.com/CrispStrobe/crispwright/pull/2897) (`5119804bcf`); `test/custom-part-wizard.test.mjs` 7/7 pass. Breadboard simulation of a wizard part stays open in PLAN.
   - CAD-ENCLOSURE-STL, board-aware watertight enclosure STL and `export_enclosure_stl`: [#2895](https://github.com/CrispStrobe/crispwright/pull/2895) (`149d187c93`); `test/cad-enclosure-stl.test.mjs` 7/7 pass.
