@@ -320,6 +320,7 @@ void game_status_padding(unsigned slot, int32_t offset, int32_t padding);
 void game_status_flag(unsigned slot, unsigned flag, bool enabled);
 int32_t game_status_value(unsigned slot, bool maximum);
 void game_write_status(unsigned slot, bool maximum, int32_t value, int adjustment);
+void game_reassert_status_zero(unsigned slot, struct arcade_sprite_ref writer, const char *source, int line);
 enum arcade_key_event { ARCADE_KEY_PRESSED, ARCADE_KEY_RELEASED, ARCADE_KEY_REPEAT };
 void game_enable_browser_key(unsigned key);
 bool game_browser_key_pressed(unsigned key);

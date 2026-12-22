@@ -398,6 +398,17 @@ void game_write_status(unsigned slot, bool maximum, int32_t value, int adjustmen
     game_finish_status_write(&write);
 }
 
+void game_reassert_status_zero(unsigned slot, struct arcade_sprite_ref writer, const char *source, int line) {
+    const struct status_bar *bar = require_status(slot);
+    // PXT sets its zero latch before calling the handler. Reasserting zero
+    // remains synchronous only until the bar is refilled or replaced.
+    if (slot != writer.slot || bar->generation != writer.generation || !bar->zeroed) {
+        SDL_SetError("%s:%d: A nested Arcade status write can only reassert zero on the current zeroed bar", source, line);
+        fail("Write Arcade status bar");
+    }
+    game_write_status(slot, false, 0, 0);
+}
+
 static void update_status_bars(void) {
     // Update newest first, matching the package's backward managed-sprite iteration.
     struct arcade_sprite_ref ordered[MAX_SPRITES];

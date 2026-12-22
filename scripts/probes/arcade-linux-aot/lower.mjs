@@ -595,7 +595,7 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
         ASSIGN_MODE.has(node.operatorToken.kind) && ts.isPropertyAccessExpression(node.left) &&
         ['value', 'max'].includes(node.left.name.text);
     let statusWriteCount = 0;
-    let inWaitingStatusZero = false;
+    let activeWaitingStatusZero = null;
     const procedureEffect = new Map();
     const activeProcedures = new Set();
     const hasValueReturn = node => !ts.isFunctionLike(node) &&
@@ -3039,7 +3039,7 @@ game_continue_after_tile_move(${resume});`));
         const slot = namedSprite(other, 'Expected a named Arcade sprite to test for overlap.', false, scope);
         return {type: 'boolean', code: `game_overlaps(${target.slot}, ${slot})`};
     }
-    function waitingStatusBody (callback, fiber, reference, index) {
+    function waitingStatusBody (callback, fiber, reference, kind, index) {
         const id = callback.parameters[0]?.name;
         if (!id || !ts.isIdentifier(id) || sprites.has(id.text) || globals.has(id.text)) {
             refuse(callback, 'Give the Arcade status-zero callback one unique status bar parameter.');
@@ -3055,7 +3055,7 @@ game_continue_after_tile_move(${resume});`));
         statusCallbackNames = new Set([id.text]);
         inSpriteCallback = true;
         inDeferredOverlap = false;
-        inWaitingStatusZero = true;
+        activeWaitingStatusZero = {reference, kind};
         procedureReturn = {type: null, exit: `goto ${end};`};
         intervalActivation = null;
         let effects;
@@ -3068,7 +3068,7 @@ game_continue_after_tile_move(${resume});`));
             inDeferredOverlap = callerOverlap;
             procedureReturn = callerReturn;
             intervalActivation = callerActivation;
-            inWaitingStatusZero = false;
+            activeWaitingStatusZero = null;
             if (!parameterAlreadyReserved) reserved.delete(id.text);
         }
         if (effects.some(line => line.includes(`goto ${end};`))) effects.push(`${end}:;`);
@@ -3076,14 +3076,14 @@ game_continue_after_tile_move(${resume});`));
     }
 
     function waitingStatusWrite (operation, fiber, operands, candidates) {
-        if (inWaitingStatusZero) refuse(operation, 'Keep status writes outside the suspending Arcade status-zero callback.');
         if (!fiber || fiber.frame || contact) refuse(operation, 'Write a status bar with a suspending zero callback from a resumable script.');
         const field = 'arcade_status_write_' + statusWriteCount++;
         const write = {symbol: field};
         persistFiberValue(fiber, write, 'struct arcade_status_write');
         (fiber.spriteFields ||= []).push(field + '.receiver');
-        const handlers = candidates.map(({callback}) => {
-            const effects = waitingStatusBody(callback, fiber, write.symbol + '.receiver', statusWriteCount++);
+        const handlers = candidates.map(({statement, callback}) => {
+            const kind = statusKinds.get(name(statement.expression.arguments[0]));
+            const effects = waitingStatusBody(callback, fiber, write.symbol + '.receiver', kind, statusWriteCount++);
             return `case ${waitingStatusIds.get(callback)}: ${effects} break;`;
         });
         return `switch (game_begin_status_write(&${write.symbol}, ${operands})) {
@@ -3124,6 +3124,16 @@ if (game_has_ended()) goto arcade_script_end;`;
                     return !knownKind || !registeredKind || knownKind === registeredKind;
                 });
                 if (!positive && candidates.length) {
+                    if (activeWaitingStatusZero) {
+                        const zero = target.member === 'value' && operator === ts.SyntaxKind.EqualsToken &&
+                            ts.isNumericLiteral(operation.right) && Number(operation.right.text) === 0;
+                        const sameKind = knownKind && knownKind === activeWaitingStatusZero.kind &&
+                            [...statusBindingKinds.values()].filter(kind => kind === knownKind).length === 1;
+                        if (!zero || !(sameKind || statusCallbackNames.has(target.key))) {
+                            refuse(operation, 'Keep status writes outside the suspending Arcade status-zero callback.');
+                        }
+                        return `game_reassert_status_zero(${target.slot}, ${activeWaitingStatusZero.reference}, __FILE__, __LINE__);`;
+                    }
                     return waitingStatusWrite(operation, fiber, operands, candidates);
                 }
             }
