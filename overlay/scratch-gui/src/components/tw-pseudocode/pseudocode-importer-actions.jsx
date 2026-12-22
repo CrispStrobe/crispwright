@@ -1966,8 +1966,11 @@ ${pseudo}`;
 
     async prepareBlinkCircuit (machine, isCurrent, checkCircuit, signal) {
         const beforeInstall = checkCircuit || this.captureBlinkCircuitDrawing();
-        // machine.circuit names a packed example circuit (lib/example-files.js).
-        const response = await fetchExampleFile(machine.circuit, {signal});
+        // An examples/ circuit is packed per folder (lib/example-files.js); the other
+        // benches (static/code-examples/asm-blink/...) are ordinary files.
+        const response = machine.circuit.startsWith('examples/') ?
+            await fetchExampleFile(machine.circuit, {signal}) :
+            await fetch(new URL(machine.circuit, document.baseURI), {signal});
         if (!response.ok) throw new Error(`Circuit HTTP ${response.status}`);
         const data = await response.json();
         if (!isCurrent()) return null;

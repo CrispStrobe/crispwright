@@ -84,7 +84,9 @@ test('the build packs example circuits and the app reads them only through the h
     for (const source of sources) assert.match(source, /fetchExampleFile\(/);
     const all = sources.join('\n');
     assert.doesNotMatch(all, /fetch\(`examples\/\$\{(?:circuitPath|stash\.benchPath)\}`/);
-    assert.doesNotMatch(all, /fetch\(new URL\(machine\.circuit/);
+    // Blink benches outside examples/ (static/code-examples/asm-blink/*.json) are plain files;
+    // routing them through the pack helper fetched examples/static/... (CI: STC15W408AS).
+    assert.match(all, /machine\.circuit\.startsWith\('examples\/'\) \?\s*await fetchExampleFile\(machine\.circuit/);
 });
 
 test('no app source fetches an example circuit, bench or fixture by its own file name', () => {
