@@ -4,6 +4,7 @@
 // a member through lib/example-files.js. Both halves are exercised here.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {CIRCUIT_PACK, packedCircuitMember, fetchExampleFile, forgetCircuitPacks}
@@ -77,10 +78,21 @@ test('the build packs example circuits and the app reads them only through the h
     const sources = [
         'components/tw-pseudocode/circuit-tab.jsx',
         'components/tw-pseudocode/pseudocode-importer-actions.jsx',
-        'lib/bw-debug/resolve-netlist.js'
+        'lib/bw-debug/resolve-netlist.js',
+        'lib/example-bench.js',
+        'lib/crisplib-basic-firmware.js'
     ].map(rel => readFileSync(`${root}overlay/scratch-gui/src/${rel}`, 'utf8'));
     for (const source of sources) assert.match(source, /fetchExampleFile\(/);
     const all = sources.join('\n');
     assert.doesNotMatch(all, /fetch\(`examples\/\$\{(?:circuitPath|stash\.benchPath)\}`/);
     assert.doesNotMatch(all, /fetch\(new URL\(machine\.circuit/);
+});
+
+test('no app source fetches an example circuit, bench or fixture by its own file name', () => {
+    // fetchExampleBench and the CrispLib firmware export once did (CI: stm32f030 "Circuit HTTP 404").
+    const files = execFileSync('git', ['ls-files', 'overlay/scratch-gui/src'], {cwd: root, encoding: 'utf8'})
+        .split('\n').filter(file => /\.(?:js|jsx|mjs)$/.test(file) && !file.endsWith('lib/example-files.js'));
+    const direct = /\b(?:fetch|fetcher|fetchAsset|fetchImpl|load)\(\s*`examples\/\$\{[^}`]*(?:circuit|bench|fixture)[^}`]*\}/i;
+    const offenders = files.filter(file => direct.test(readFileSync(`${root}${file}`, 'utf8')));
+    assert.deepEqual(offenders, []);
 });

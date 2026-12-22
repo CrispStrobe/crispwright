@@ -35,7 +35,7 @@ try {
         openingExample = id;
         try {
             const loaded = page.waitForResponse(response =>
-                response.ok() && new URL(response.url()).pathname.endsWith(`/examples/${id}/circuit.json`));
+                response.ok() && new URL(response.url()).pathname.endsWith(`/examples/${id}/circuits.json`));
             await item.click();
             // The shell can confirm in its own dialog or via browser confirm.
             // The dialog event above accepts the latter without a DOM button.
