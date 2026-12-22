@@ -3160,9 +3160,9 @@ if (game_has_ended()) goto arcade_script_end;`;
             if (!ASSIGN_MODE.has(operator)) refuse(operation, 'Use =, += or -= to change this Arcade sprite velocity.');
             if (contact?.kind === 'wall') {
                 if (operator !== ts.SyntaxKind.EqualsToken) {
-                    refuse(operation, 'Use a direct velocity assignment to another sprite in a synchronous wall callback.');
+                    refuse(operation, 'Use a direct velocity assignment in a synchronous wall callback.');
                 }
-                const slot = wallMotionSlot(target.slot, operation, true);
+                const slot = target.slot === contact.spriteSlot ? target.slot : wallMotionSlot(target.slot, operation, true);
                 const amount = coordinateExpression(operation.right, scope);
                 return body([`const struct arcade_sprite_ref velocity_target = game_capture_sprite(${slot});`,
                     `const double velocity_amount = ${amount};`,

@@ -1219,13 +1219,15 @@ test('Arcade velocity lowers integer setters and reads for an admitted scene', a
         /velocity-game\.ts:\d+:\d+ Expected an Arcade number value/);
 });
 
-test('Arcade velocity and wall contact coexist without reentrant velocity changes', async () => {
+test('Arcade wall callbacks lower direct writes to the collision sprite velocity', async () => {
     const source = await readFile(new URL('../scripts/probes/arcade-linux-aot/velocity-walls-game.ts', import.meta.url), 'utf8');
     const result = lowerArcadeProbe(source, 'velocity-walls-game.ts');
     assert.match(result, /game_set_velocity\(0, 160, 70\)/);
     assert.match(result, /game_set_wall\(game_tile_location\(5, 3\), false\)/);
     assert.match(result, /game_sprite_coordinate\(0, ARCADE_COORD_VX\)/);
-    assert.throws(() => lowerArcadeProbe(source.replace('verticalHit = true', 'target.vx = 0'), 'velocity-walls-game.ts'),
+    const active = lowerArcadeProbe(source.replace('verticalHit = true', 'target.vx = 0'), 'velocity-walls-game.ts');
+    assert.match(active, /const struct arcade_sprite_ref velocity_target = game_capture_sprite\(wall_slot\);/);
+    assert.throws(() => lowerArcadeProbe(source.replace('verticalHit = true', 'target.setVelocity(0, 0)'), 'velocity-walls-game.ts'),
         /velocity-walls-game\.ts:\d+:\d+ Change sprite velocity outside the synchronous wall callback/);
     assert.match(lowerArcadeProbe(source.replace('collected = true', 'target.setVelocity(1, 0)'), 'velocity-walls-game.ts'),
         /game_set_velocity\(tile_slot, 1, 0\)/);
