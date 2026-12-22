@@ -216,8 +216,6 @@ Rules for this file (read before editing):
 
 ## Academy and guided lessons — [notes](notes/academy.md)
 
-- Validate every lesson the UI loads in one global test (UI loads 102, test covers 79).
-  *Done when:* one test covers the full current count.
 - Translation review and learner field testing for waves 1–7.
   *Done when:* the ledger's Translation and Field test columns read done for every wave.
 - Milestone 2 acceptance: add a test that every starter journey has at least one lesson, and show `test/guided-lesson-session.test.mjs` (per-version progress and Reset) passing in a green hosted unit run.
@@ -265,8 +263,6 @@ Rules for this file (read before editing):
   *Done when:* receipts are recorded and a wrong hash fails closed.
 - Tang Nano 20K: identify the USB-JTAG bridge; TN3 refuses GPL cores by name.
   *Done when:* the bridge is in docs/TANG-NANO.md and the refusal is tested.
-- Join the 8086 assembler's `symbols` to the disassembler's `labels`, so a learner's `delay_loop:` shows by name rather than as an address.
-  *Done when:* a test assembles a labelled program and the disassembly shows the label.
 - 74-series example wave: blocked on Milestone 0's review-debt rule (Wave 7 still open) and the bw-board gate-delay enablers.
   *Done when:* the gates are clear and the wave is authored, or the owner drops it.
 
@@ -278,8 +274,6 @@ Rules for this file (read before editing):
   *Done when:* it returns `{ok, nqc, reasons}` with refusal tests for the limits.
 - Wire the Robot Lab virtual transports into `sim-lab-pane.jsx`.
   *Done when:* the six files leave KNOWN_DEAD in `test/no-dead-overlay-modules.test.mjs`.
-- Localize the Code route labels (§4.13).
-  *Done when:* German shows translations and the three entries leave the i18n exemption sets.
 - Schematic electrical-equivalence gate (§6).
   *Done when:* schematic connectivity is compared with the solved netlist across the corpus.
 - Give the unowned vendored leaves of §4.3/§4.4 and the Sim Lab leftovers an owner or decision.

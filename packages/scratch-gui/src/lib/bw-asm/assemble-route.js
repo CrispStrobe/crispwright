@@ -959,7 +959,11 @@ export async function requestAssembly ({source, device, dialect = 'auto', signal
             // synthesised segment override) is recorded rather than silent,
             // so the tab can show it.
             warnings: (out.warnings || []).map(w => (w.line ? `L${w.line}: ` : '') + w.message),
-            listing: null
+            listing: null,
+            // The assembler's own symbol table (name -> {kind, value, seg}). It travels
+            // with the image so the debugger can show `delay_loop` where it would
+            // otherwise show an address; i8086-dos-bench.js joins it to the disassembler.
+            symbols: out.symbols instanceof Map && out.symbols.size ? out.symbols : null
         };
     }
 

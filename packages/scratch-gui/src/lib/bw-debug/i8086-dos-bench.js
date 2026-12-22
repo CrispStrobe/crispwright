@@ -81,7 +81,7 @@ async function createI8086DosBenchSelected (opts) {
         import(/* webpackChunkName: "bw-debug-i8086" */ 'bw-board/i8086-debug.js')
     ]);
     const {createDos8086, DOSBOX8086_XT} = dosMod;
-    const {createI8086DebugTarget} = dbgMod;
+    const {createI8086DebugTarget, labelsFromAssembly} = dbgMod;
 
     // The XT variant, not the bare one: it adds an 8255, an 8254 and the PC
     // speaker and nothing else. Twenty-four programs in the corpus poke port
@@ -202,6 +202,18 @@ async function createI8086DosBenchSelected (opts) {
         // draws a plausible picture of the wrong memory.
         videoModeLog: () => dos.videoModeLog()
     });
+
+    // THE JOIN: the assembler's `symbols` become the disassembler's `labels`.
+    // The assembler's addresses are relative to the program's own load segment,
+    // so the map is rebuilt for where DOS actually put it: a .COM runs in its
+    // PSP segment (CS at load), an .EXE's image sits one paragraph-block (10h)
+    // above its PSP, and DS still names the PSP in both. A map without symbols
+    // leaves the disassembly as plain addresses, which is the old behaviour.
+    if (opts.symbols && typeof labelsFromAssembly === 'function') {
+        const psp = machine.cpu.ds & 0xffff;
+        const loadSeg = format === 'exe' ? (psp + 0x10) & 0xffff : machine.cpu.cs & 0xffff;
+        target.setSymbols(labelsFromAssembly({symbols: opts.symbols}, {loadSeg}));
+    }
 
     return {
         machine, dos, target,
