@@ -7,6 +7,7 @@ and `LANES.md`.
 
 ## 2026-12-22
 
+- CI guard tests (PR_LINK): the Arcade official build's package fingerprint and its commit comment are held to the `vendor-pins.json` pin by `test/ci-pin-fingerprints.test.mjs` (record in `vendor-pin-fingerprints.json`), and `pin:packages --check` now also fails on a stale `packages/scratch-gui` manifest or lockfile. A declared list of the 280 browser gate steps (`test/fixtures/browser-gate-steps.json`) fails by name when `build.yml` loses one. The Pages deploy guard counts only a `success` deployment as published, closing the failed-newest-deploy residual (`test/pages-deploy-ordering.test.mjs`).
 - Main green: Build 50962648955 on 0cb84bce95 completed with 57 jobs passed and none failed, the first complete green main Build since 77d78cfc5. Main reds round 5 (#2931): Arcade export reads menu-shadow buttons; 27 cw-board parts catalogued; nRF24 bench seated; schematic ports; Stage-bus teardown order; then the regressions merged meanwhile (#2894 test panels, #2902 HIL GDB readiness race, #2919 Lab Tools labels, #2928/#2932/#2937 Arcade gates, #2935 duplicate Pascal CP/M lessons), the MCP budget timer, the Arcade build's cw-circuit-ui fingerprint, and a 40-minute unit shard limit.
 
 ## 2026-12-21

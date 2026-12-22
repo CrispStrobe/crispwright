@@ -51,6 +51,39 @@ test('the integrated GUI manifest and lockfile carry the same package pins', {
     }
 });
 
+test('--check fails on a stale integrated GUI lockfile, not only the root one (#2929)', () => {
+    const tmp = mkdtempSync(path.join(tmpdir(), 'pin-packages-gui-'));
+    try {
+        const pinsFile = path.join(tmp, 'vendor-pins.json');
+        const pkgFile = path.join(tmp, 'package.json');
+        const lockFile = path.join(tmp, 'package-lock.json');
+        const guiPkgFile = path.join(tmp, 'gui-package.json');
+        const guiLockFile = path.join(tmp, 'gui-package-lock.json');
+        const a = 'a'.repeat(40), b = 'b'.repeat(40), old = 'd'.repeat(40);
+        writeFileSync(pinsFile, JSON.stringify({'bw-board': a, 'bw-circuit-ui': b}));
+        const spec = {'bw-board': specFor('bw-board', a), 'bw-circuit-ui': specFor('bw-circuit-ui', b)};
+        const lockFor = (shaCui, rootCui = spec['bw-circuit-ui']) => ({packages: {
+            '': {dependencies: {...spec, 'bw-circuit-ui': rootCui}, devDependencies: spec},
+            'node_modules/bw-board': {resolved: `git+ssh://git@github.com/CrispStrobe/cw-board.git#${a}`},
+            'node_modules/bw-circuit-ui': {resolved: `git+ssh://git@github.com/CrispStrobe/cw-circuit-ui.git#${shaCui}`}
+        }});
+        writeFileSync(pkgFile, JSON.stringify({devDependencies: spec}));
+        writeFileSync(lockFile, JSON.stringify(lockFor(b)));
+        writeFileSync(guiPkgFile, JSON.stringify({dependencies: spec}));
+        const opts = {pinsFile, pkgFile, lockFile, guiPkgFile, guiLockFile};
+        writeFileSync(guiLockFile, JSON.stringify(lockFor(b)));
+        assert.deepEqual(findings(opts), []);
+        writeFileSync(guiLockFile, JSON.stringify(lockFor(old)));   // root lockfile current, GUI lockfile behind
+        assert.match(findings(opts).join('\n'), /packages\/scratch-gui\/package-lock\.json node_modules\/bw-circuit-ui/);
+        writeFileSync(guiLockFile, JSON.stringify(lockFor(b, specFor('bw-circuit-ui', old))));
+        assert.match(findings(opts).join('\n'), /packages\/scratch-gui\/package-lock\.json root dependencies\.bw-circuit-ui/);
+        writeFileSync(guiPkgFile, JSON.stringify({dependencies: {...spec, 'bw-board': specFor('bw-board', old)}}));
+        assert.match(findings(opts).join('\n'), /packages\/scratch-gui\/package\.json dependencies\.bw-board/);
+        rmSync(guiLockFile);
+        assert.match(findings(opts).join('\n'), /packages\/scratch-gui\/package-lock\.json is missing/);
+    } finally { rmSync(tmp, {recursive: true, force: true}); }
+});
+
 // Installed proof belongs to --verify-installed, which compares actual bytes
 // with npm's packed payload from the pinned Git object, not lock metadata.
 
