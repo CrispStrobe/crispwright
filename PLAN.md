@@ -23,8 +23,10 @@ Rules for this file (read before editing):
 
 - Handoff T4–T8 (docs/HANDOFF-2026-12-11-MAIN-GREEN.md): P21 blocking again, new circuit not inheriting the previous clock, device reset audit, census drift, Robot Lab speed wait.
   *Done when:* each meets its definition of done in the handoff doc.
-- Get Vercel production onto current main: it serves 6e8f065c (2026-11-14) because every deploy run died in its ancestry check on a depth-200 checkout; `deploy-daily.yml` now fetches the full commit graph first ([notes](lanes/2026-12-19-main-red-followup.md)).
+- Get Vercel production onto current main: it serves 6e8f065c (2026-11-14). The ancestry check now sees full history (#2946); the next blocker was Vercel's 15,000-file cap (15,656 files): `EXPECTED.md` leaves the build (-839) and the deploy job counts files before publishing.
   *Done when:* a `Vercel production deploy` run publishes, and `brickwright-version.json` reports a December main commit.
+- Owner decides how the site stays under Vercel's 15,000 files with room to grow (about 14,820 after `EXPECTED.md` left): pack each example's per-board circuit variants (~1,500 files) into one file, ship the LDraw parts library (1,747) as an archive, or another split.
+  *Done when:* the decision is recorded and the built site has at least 2,000 files of headroom.
 - `verify-microbit-flash` fails intermittently on CI's Linux runner only: the editor holds just `DEVICE MICROBIT` after the fixture is typed (a late device-switch commit). Passed 2/2 locally against the failing run's own build.
   *Done when:* the gate waits on the device switch's own completion, and 5 consecutive light3 runs pass.
 - Stop PRs merging past the unit tests: a PR that changes files the unit shards read cannot merge until its `ci:build` checks are green (2026-12-21: #2894, #2919 and #2928 merged on source checks alone and left 8 unit failures on main).

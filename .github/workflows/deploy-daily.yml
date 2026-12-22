@@ -146,6 +146,9 @@ jobs:
           echo "::group::building validated main $local_sha (production serves $live_sha)"
           vercel build --prod --token="$VERCEL_TOKEN"
           echo "::endgroup::"
+          # Vercel refuses a deployment of more than 15,000 files, after the build has
+          # already run. Fail here instead, naming where the files are.
+          node scripts/check-vercel-file-budget.mjs .vercel/output/static
           # Re-read production right before publishing: the concurrency group
           # serialises our own runs, but a manual publish could still land.
           now_live=$(curl -fsS --max-time 15 "https://brickwright.vercel.app/brickwright-version.json?probe=$GITHUB_RUN_ID-2" \

@@ -575,6 +575,9 @@ const buildConfig = baseConfig.clone()
                 // Code and Circuit use the same gallery metadata.
                 from: 'examples',
                 to: 'examples',
+                // EXPECTED.md is a test input (lesson asserts read from the source tree), never
+                // fetched by the app; its 839 copies pushed the site past Vercel's 15,000-file cap.
+                globOptions: {ignore: ['**/EXPECTED.md']},
                 transform: addExampleTargets,
                 noErrorOnMissing: true
             },
