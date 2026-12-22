@@ -2239,7 +2239,7 @@ static void dispatch_wall_hits(unsigned slot, int32_t column, int32_t row, int32
 }
 
 static enum axis_wall_response collide_axis(unsigned slot, const struct arcade_tilemap *map, struct wall_bounds ink,
-        bool horizontal, bool forward, int64_t other_delta) {
+        bool horizontal, bool forward, int64_t other_delta, int32_t entering_speed) {
     struct arcade_sprite *sprite = &sprites[slot];
     const int64_t x = sprite->x_fp - sprite_half_width(sprite), y = sprite->y_fp - sprite_half_height(sprite);
     const int near = horizontal ? ink.left : ink.top, far = horizontal ? ink.right : ink.bottom;
@@ -2276,6 +2276,13 @@ static enum axis_wall_response collide_axis(unsigned slot, const struct arcade_t
     if (sprite->flags & ARCADE_DESTROY_ON_WALL) game_destroy(slot);
     if (!blocks_on_wall(sprite)) return WALL_NONE;
     int32_t *speed = horizontal ? &sprite->vx_fp : &sprite->vy_fp;
+    // The callback owns its velocity write. If it still points into the
+    // wall, drop the remaining motion on this axis for the current frame.
+    if (*speed != entering_speed) {
+        const int64_t before = floor_divide(entering_speed, SUBPIXELS);
+        const int64_t after = floor_divide(*speed, SUBPIXELS);
+        return (before < 0) == (after < 0) && (before > 0) == (after > 0) ? WALL_STOP : WALL_NONE;
+    }
     if (sprite->flags & ARCADE_BOUNCE_ON_WALL) {
         if (forward ? *speed > 0 : *speed < 0) {
             *speed = -*speed;
@@ -2400,8 +2407,9 @@ static struct motion_wall_response move_sprite_on_chain(unsigned slot, int64_t x
     if (sprite->clipping && !is_on_wall(sprite, map)) sprite->clipping = false;
     if (blocks_on_wall(sprite)) {
         const struct wall_bounds ink = ink_bounds(sprite);
-        if (dx) walls.x = collide_axis(slot, map, ink, true, dx > 0, dy);
-        if (dy && blocks_on_wall(sprite)) walls.y = collide_axis(slot, map, ink, false, dy > 0, 0);
+        const int32_t entering_vx = sprite->vx_fp, entering_vy = sprite->vy_fp;
+        if (dx) walls.x = collide_axis(slot, map, ink, true, dx > 0, dy, entering_vx);
+        if (dy && blocks_on_wall(sprite)) walls.y = collide_axis(slot, map, ink, false, dy > 0, 0, entering_vy);
     }
     observe_tile_overlap(slot, map);
     return walls;

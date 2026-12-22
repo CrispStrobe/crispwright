@@ -3160,7 +3160,7 @@ if (game_has_ended()) goto arcade_script_end;`;
             if (!ASSIGN_MODE.has(operator)) refuse(operation, 'Use =, += or -= to change this Arcade sprite velocity.');
             if (contact?.kind === 'wall') {
                 if (operator !== ts.SyntaxKind.EqualsToken) {
-                    refuse(operation, 'Use a direct velocity assignment to another sprite in a synchronous wall callback.');
+                    refuse(operation, 'Use a direct velocity assignment in a synchronous wall callback.');
                 }
                 const slot = wallMotionSlot(target.slot, operation, true);
                 const amount = coordinateExpression(operation.right, scope);
@@ -3333,9 +3333,9 @@ if (game_has_ended()) goto arcade_script_end;`;
     };
     function wallMotionSlot (slot, operation, velocity = false) {
         if (contact?.kind !== 'wall') return slot;
+        if (velocity && slot === contact.spriteSlot) return slot;
         if (slot === contact.spriteSlot || (!velocity && tileWaits)) {
-            refuse(operation, velocity ? 'Change sprite velocity outside the synchronous wall callback.' :
-                'Move sprites outside the synchronous wall callback.');
+            refuse(operation, 'Move sprites outside the synchronous wall callback.');
         }
         // Aliases and nested wall callbacks may reach an active collision sprite.
         return `game_require_other_wall_sprite(${slot}, __FILE__, __LINE__)`;
@@ -3687,10 +3687,6 @@ if (game_has_ended()) goto arcade_script_end;`;
         const args = call(form, form.arguments.length);
         const [text, x, y, color, font] = args;
         const image = member.expression;
-        if (font && ts.isConditionalExpression(unwrapHandler(font)) &&
-                [image, ...args].some(node => hasEvaluationEffect(node) || drawsRandom(node))) {
-            refuse(font, 'Calculate the Arcade font condition and effectful Image.print arguments before the call.');
-        }
         if (!usesMutableImageAssets && !mutableBackdrop(image) && constantImage(image, scope)) {
             refuse(image, 'Clone the read-only Arcade image before changing its pixels.');
         }
@@ -3702,8 +3698,21 @@ if (game_has_ended()) goto arcade_script_end;`;
             {type: 'real', code: color ? coordinateExpression(color, scope) : '1'},
             {type: 'number', code: font ? imagePrintFont(font, scope) : '0'}
         ];
-        return sequence([image, ...args], operands, ordered =>
-            `game_print_image(${ordered.join(', ')}, __FILE__, __LINE__)`) + ';';
+        // PXT first evaluates conditional operands in source order. The
+        // receiver and other operands then observe those completed choices.
+        const nodes = [image, text, x, y, color, font];
+        const choices = [];
+        const argumentsInOrder = operands.map((operand, index) => {
+            const node = nodes[index];
+            if (!node || !ts.isConditionalExpression(unwrapHandler(node))) return operand;
+            const slot = temporary(operand.type);
+            choices.push(`(${slot} = (${operand.code}))`);
+            nodes[index] = undefined;
+            return {...operand, code: slot};
+        });
+        const invoke = sequence(nodes, argumentsInOrder, ordered =>
+            `game_print_image(${ordered.join(', ')}, __FILE__, __LINE__)`);
+        return choices.length ? `(${[...choices, invoke].join(', ')});` : invoke + ';';
     }
 
     const visualCall = (form, scope) => {
@@ -4361,6 +4370,13 @@ if (game_has_ended()) goto arcade_script_end;`;
         }
         if (target?.member === 'setVelocity') {
             const slot = wallMotionSlot(target.slot, form, true);
+            if (contact?.kind === 'wall') {
+                const [x, y] = call(form, 2);
+                return body([`const struct arcade_sprite_ref velocity_target = game_capture_sprite(${slot});`,
+                    `const double velocity_x = ${coordinateExpression(x, scope)};`,
+                    `const double velocity_y = ${coordinateExpression(y, scope)};`,
+                    `game_velocity_precise(${resolveSprite('velocity_target')}, velocity_x, velocity_y);`]);
+            }
             return coordinateCall(form, scope, args => `game_set_velocity(${slot}, ${args.join(', ')})`,
                 args => `game_velocity_precise(${slot}, ${args.join(', ')})`) + ';';
         }

@@ -3242,7 +3242,6 @@ Production commit tested at `655086157008b6f026f3ac9f4acbdcd770adef50`.
   clipping, line breaks and transparent backgrounds. The unchanged
   Inventory extension lowers successfully, and its selection and redraw
   matched four pinned MakeCode frames when loaded with a small harness.
-  Conditional fonts combined with effectful arguments remain guarded.
 - A synchronous wall callback can set another sprite's horizontal or
   vertical velocity, including a fractional velocity. A runtime guard
   rejects aliases to the active collision sprite. Things to Do When You’re
@@ -3353,6 +3352,39 @@ The integrated suite passed 291 tests. Five replay scripts checked 477 exact RGB
 
 Tested source `c368e623ec00357c9d4253f2c64ca82771f91f9d`.
 
+### Image argument order, wall velocity and ending cadence
+
+- `Image.print` evaluates direct conditional arguments in source order
+  before the remaining receiver and arguments, as pinned MakeCode does.
+  The replay covers nested font choices and a conditional position
+  followed by a conditional font. It also checks the fixed and implicit
+  font paths with side-effectful arguments.
+- Wall callbacks can set the active collision sprite's velocity by
+  assigning either axis or calling `setVelocity`. Both arguments are
+  evaluated once in order. The callback value takes precedence over
+  the default collision response. Aliased position changes and blocking
+  music on a tile-wall hit still need dedicated handling.
+- Tile-triggered win effects now follow the pinned frame cadence.
+  The Crossy Road completion variant adds one goal at tile (11,8) in
+  level12 without changing the archive. It reaches the win at 5,090 ms
+  and matches 395 frames through the win panel. The unchanged Crossy
+  Road and Geometry Dash replays retain 440 frame hashes.
+- The authored harness exercises all eight exports from the unchanged
+  More Math extension, including fractional and zero-divisor results.
+  Decimal string output and the radix rejection remain covered.
+- The original Vaisseau replay now covers one-health mode, energy
+  exhaustion, ship and bar removal at zero, and eventual loss. Title
+  exit and zero are 40 ms earlier in native. Both runtimes take exactly
+  4,000 ms from title exit to zero.
+
+The audit verified all 1,199 archived input hashes. Native smoke passed
+for 521 projects, with no prior pass lost and 0 prior smoke
+frame-hash sets changed. Pinned offline PXT built each new native pass.
+
+- `ekenes/walrus-penny-collector`
+
+Production source tested at `4ab0dac4515c45a32159cfe2b4bc6ffb98761ea8`.
+
 ### Next Linux Arcade capabilities
 
 - **Hero Run after the first level transition.** Preserve the exact
@@ -3382,19 +3414,10 @@ Tested source `c368e623ec00357c9d4253f2c64ca82771f91f9d`.
   Compare shots and sprite poses through expiry in pinned MakeCode. Verify
   the observed lifespan and attachment behavior before extending stale
   sprite member reads.
-- **Inventory image text evaluation.** Preserve the original extension's
-  startup, item selection and redraw harness and both pinned font sizes.
-  Add a differential fixture with a font condition and side-effectful
-  receiver, text, position and color arguments. Record the observed PXT
-  order and exact pixels before removing the guarded refusal. Check
-  implicit and explicit fonts separately. Cursor Menu still needs boxed
-  String fields, callable state and code before super.
-- **More-math extension coverage.** Preserve decimal `toString()`,
-  chained literal replacement, the original source hash and the four-frame
-  harness using scientificNotation, lengthOf and slope. Expand the harness
-  to additional exported routines and exceptional inputs before widening
-  either numeric or string formatting. Preserve the radix rejection and
-  the literal replacement bounds.
+- **Cursor Menu boxed values.** Use the original Cursor Menu archive.
+  Qualify boxed String fields before widening class storage. Compare
+  callable state, expressions before super, menu redraw, cursor movement,
+  and selection after a scene transition against pinned MakeCode.
 - **Blocking music on tile-wall hits.** Preserve the mapless replay and
   use the mapped fixture in `verify-wall-melody.mjs` as the reference for
   continuation. Retain the hit sprite's generation, the active axis and
@@ -3413,26 +3436,25 @@ Tested source `c368e623ec00357c9d4253f2c64ca82771f91f9d`.
   Player handles for controller input, state updates and Sprite writes.
   Include modal-local captures and a post-pop callback. Verify SDK owner,
   lifetime and frame output before admitting each operation.
-- **Original status-bar game lifecycles.** Drive unchanged
-  `valgolei/vaisseau` and `valgolei/hyper-spaceship` through their
-  zero-handler paths. Compare sprite attachment, health, callback order,
-  rebound or destruction, and captured frames against pinned PXT.
-  Preserve the fractional-value, two-kind and shared-clock replays and
-  the same-bar zero reassertion cases.
+- **Original status-bar lifecycle timing.** Use the unchanged Vaisseau
+  replay to isolate the 40 ms title-exit offset and the loss transition.
+  Keep the matching 4,000 ms from title exit to zero, the removal of the
+  ship and three bars, and the five aligned pose and damage-color samples.
+  Drive unchanged `valgolei/hyper-spaceship` through its zero handler
+  separately and compare attachment, callback order, and rendered frames.
 - **GPA calculator branch coverage.** Preserve the original calculator's
   A and A-plus-pass results and matching final splash. Add two distinct
   numeric grades and a long grade-entry session. Compare class count,
   divisor changes, final GPA and final splash pixels. Include one cleared
   or re-entered grade before submission and verify keyboard behavior and
   dialog restoration against pinned PXT.
-- **Crossy Road completion and active wall sprites.** Retain both
-  archive's 260-frame traffic replay and the 180-frame Geometry Dash
-  comparison. Build a separate completion fixture with the missing goal
-  asset (`myTiles.tile6`, display name `myTile4`) in the level12 tileset.
-  Compare goal contact, final win state, and last frames against PXT.
-  Qualify compound writes and active-sprite wall motion separately
-  against nested collision and resumed-step ordering. Mutable oversized
-  tile replacement and tileset retention remain separate gaps.
+- **Compound wall writes and active-sprite position.** Preserve direct
+  velocity assignments and `setVelocity` during both axes of a wall hit,
+  the checked guard for aliased active sprites, the unchanged traffic
+  replay and the separate Crossy Road completion fixture. Compare
+  compound writes and active position changes against nested collision
+  and resumed-step ordering. Mutable oversized tile replacement and
+  tileset retention remain separate gaps.
 - **Arcade Hades beyond the smoke timetable.** Preserve the original
   archive smoke run and the 32-frame authored wall replay. Drive the
   original game through a horizontal bounce, a vertical bounce and a

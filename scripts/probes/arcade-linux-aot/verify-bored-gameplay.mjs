@@ -8,27 +8,59 @@ import {recordOriginal} from '../../lib/arcade-differential/pxt-side.mjs';
 import {buildArcadeProbe} from './build.mjs';
 import {readArcadeProbeInput, verifyArcadeProbeCompanions} from './project.mjs';
 
-const [archive, destination] = process.argv.slice(2);
-assert.ok(archive && destination && process.argv.length === 4,
-    'Usage: node verify-bored-gameplay.mjs <archived files.json> <output-directory>');
+const [archive, destination, mode, ...extra] = process.argv.slice(2);
+assert.ok(archive && destination && !extra.length && (mode === undefined || mode === '--completion'),
+    'Usage: node verify-bored-gameplay.mjs <archived files.json> <output-directory> [--completion]');
 const digest = value => createHash('sha256').update(value).digest('hex');
 const bytes = await readFile(archive);
 const sourceHash = digest(bytes);
 assert.equal(sourceHash, 'c50d24256e3362d614014f81520db2195e6787db964003eb64a772189b63d8fa',
     'Use the unchanged Things to Do When You’re Bored archive');
 const original = JSON.parse(bytes);
-const files = await readArcadeProbeInput('pxt.json', path => original[relative('.', path)]);
-await verifyArcadeProbeCompanions('pxt.json', files);
 const assets = JSON.parse(original['tilemap.g.jres']);
 const goalTile = 'myTiles.tile6';
 assert.equal(assets.tile6.displayName, 'myTile4');
 assert.ok(!assets.level12.tileset.includes(goalTile),
     'The original Crossy Road level has no instance of the win-trigger tile');
 
+// Add one goal beyond the first lane. Keep code, walls, and the original archive intact.
+const goal = {column: 11, row: 8};
+function withCrossyGoal () {
+    const level = assets.level12;
+    const hex = Buffer.from(level.data, 'base64').toString('ascii');
+    const data = Buffer.from(hex, 'hex');
+    const width = data.readUInt16LE(1);
+    const index = 5 + goal.row * width + goal.column;
+    assert.equal(data[index], level.tileset.indexOf('sprites.castle.tileGrass1'));
+    data[index] = level.tileset.length;
+    const patchedHex = data.toString('hex');
+    const dimensionsAndTiles = (4 + width * data.readUInt16LE(3)) * 2;
+    const generatedHex = hex.slice(2, 2 + dimensionsAndTiles);
+    const patchedGeneratedHex = patchedHex.slice(2, 2 + dimensionsAndTiles);
+    assert.ok(original['tilemap.g.ts'].includes('hex`' + generatedHex + '`'));
+    const oldTiles = '[' + level.tileset.join(',') + ']';
+    assert.ok(original['tilemap.g.ts'].includes(oldTiles));
+    const tileset = [...level.tileset, goalTile];
+    const patchedLevel = {...level, tileset, data: Buffer.from(patchedHex, 'ascii').toString('base64')};
+    return {...original,
+        'tilemap.g.ts': original['tilemap.g.ts'].replace('hex`' + generatedHex + '`', 'hex`' + patchedGeneratedHex + '`')
+            .replace(oldTiles, '[' + tileset.join(',') + ']'),
+        'tilemap.g.jres': JSON.stringify({...assets, level12: patchedLevel})
+    };
+}
+const project = mode ? withCrossyGoal() : original;
+const files = await readArcadeProbeInput('pxt.json', path => project[relative('.', path)]);
+await verifyArcadeProbeCompanions('pxt.json', files);
+
 const output = resolve(destination);
 await mkdir(output);
 const built = await buildArcadeProbe(files['main.ts'], join(output, 'build'), 'bored.ts', files);
-const routes = [
+const routes = mode ? [
+    {name: 'crossy-road-completion', size: 395, keys: {
+        3: '+right', 23: '-right', 25: '+b', 27: '-b',
+        120: '+right', 158: '+down', 171: '-down', 270: '-right'
+    }}
+] : [
     // The JRES key myTiles.tile9 at (7,3) has displayName myTile7, the Crossy Road trigger.
     {name: 'crossy-road', size: 260, keys: {
         3: '+right', 23: '-right', 25: '+b', 27: '-b',
@@ -60,7 +92,7 @@ for (const {name, size, keys} of routes) {
     }));
     let pinned;
     await recordOriginal(files['main.ts'], [{name, edgesAt: index => edges.has(index) ? [edges.get(index)] : []}],
-        {fps: 100, seconds: size / 50, files: original}, (_name, result) => { pinned = result; });
+        {fps: 100, seconds: size / 50, files: project}, (_name, result) => { pinned = result; });
     assert.equal(pinned.status, 'ok', JSON.stringify(pinned).slice(0, 1000));
 
     const frames = [];
@@ -73,7 +105,8 @@ for (const {name, size, keys} of routes) {
         const expected = Buffer.from(pix.replace(/[0-9a-f]/g, color => palette[parseInt(color, 16)]), 'hex');
         const actual = await readFile(join(directory, 'frame-' + frame.frame + '.rgb'));
         const positions = sprites => sprites.map(({x, y}) => [x, y]);
-        assert.deepEqual(positions(frame.sprites), positions(sample.sprites), name + ' poses at ' + frame.ms + ' ms');
+        if (frame.gameOver) assert.equal(sample.sprites.length, 0, 'PXT leaves its gameplay sprites at the end');
+        else assert.deepEqual(positions(frame.sprites), positions(sample.sprites), name + ' poses at ' + frame.ms + ' ms');
         assert.equal(digest(actual), digest(expected), name + ' RGB at ' + frame.ms + ' ms');
         const current = new Set(frame.sprites.map(sprite => sprite.slot + ':' + sprite.generation));
         const newlyCreated = frame.sprites.filter(sprite => !prior.has(sprite.slot + ':' + sprite.generation));
@@ -109,6 +142,13 @@ for (const {name, size, keys} of routes) {
             retry: {ms: trace[244].ms, position: [player(244).x, player(244).y]},
             goalTileAbsent: goalTile
         };
+    } else if (mode) {
+        const firstEnding = trace.findIndex(frame => frame.gameOver);
+        const firstWin = trace.findIndex(frame => frame.win === true);
+        assert.equal(trace[firstEnding]?.ms, 5090, 'The retry reaches the goal tile');
+        assert.equal(firstWin, firstEnding);
+        assert.equal(trace.at(-1).win, true);
+        crossing = {goal: {...goal, tile: goalTile}, endingAt: trace[firstEnding].ms, winAt: trace[firstWin].ms};
     } else {
         const widths = trace.map(frame => frame.sprites[0]?.width);
         assert.ok(widths.includes(7) && widths.includes(6), 'The tile transition replaces the avatar with the spider');
