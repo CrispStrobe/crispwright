@@ -1534,6 +1534,14 @@ game_continue_after_tile_move(${resume});`));
     };
     const spriteResultCall = node => node && ts.isCallExpression(node) &&
         functions.get(procedureId(node))?.resultType === SPRITE_REFERENCE;
+    function statusAnchorRef (node, scope) {
+        if (!ts.isCallExpression(node) || node.questionDotToken || !ts.isPropertyAccessExpression(node.expression) ||
+                node.expression.questionDotToken || node.expression.name.text !== 'spriteAttachedTo') return null;
+        const status = spriteMember(node.expression, scope);
+        if (!status?.status) return null;
+        call(node, 0);
+        return `game_status_anchor(${status.slot})`;
+    }
     const managedSpriteRef = (node, scope) => {
         if (spriteResultCall(node)) {
             const procedure = functions.get(procedureId(node));
@@ -1541,14 +1549,8 @@ game_continue_after_tile_move(${resume});`));
             return invokeProcedure(node, procedure, nodes, args);
         }
         if (isPlayerSpriteLookup(node)) return playerSprite(node, scope);
-        if (ts.isCallExpression(node) && !node.questionDotToken && ts.isPropertyAccessExpression(node.expression) &&
-                node.expression.name.text === 'spriteAttachedTo') {
-            const status = spriteMember(node.expression, scope);
-            if (status?.status) {
-                call(node, 0);
-                return `game_status_anchor(${status.slot})`;
-            }
-        }
+        const anchor = statusAnchorRef(node, scope);
+        if (anchor) return anchor;
         if (node.kind === ts.SyntaxKind.NullKeyword) return 'ARCADE_NULL_SPRITE';
         const local = listItem(node, scope, SPRITE_REFERENCE)?.code ?? localSpriteRef(node, scope);
         if (local) return local;
@@ -4371,6 +4373,14 @@ if (game_has_ended()) goto arcade_script_end;`;
             const [kind, duration] = call(form, Math.max(1, Math.min(2, form.arguments.length)));
             return orderedIntegers([duration], scope,
                 args => `game_start_effect(${effectKind(kind)}, ${target.slot}, ${args[0]}, 0, false)`, [0]) + ';';
+        }
+        if (!form.questionDotToken && ts.isPropertyAccessExpression(form.expression) && !form.expression.questionDotToken &&
+                form.expression.name.text === 'destroy' && !form.arguments.length) {
+            const anchor = statusAnchorRef(unwrapHandler(form.expression.expression), scope);
+            if (anchor) {
+                call(form, 0);
+                return `game_destroy_ref(${anchor}, false, __FILE__, __LINE__);`;
+            }
         }
         if (target?.member === 'destroy') {
             const [kind, duration] = call(form, Math.min(2, form.arguments.length));
