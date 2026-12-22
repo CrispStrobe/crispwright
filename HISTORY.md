@@ -7,6 +7,7 @@ and `LANES.md`.
 
 ## 2026-12-22
 
+- ROBOT-MATS (#2954): the Robot Lab Challenge Mats panel scores runs live. `lib/robot-mat-telemetry.js` maps the world floor into the mat's 1200×800 mm plane and records `{t, x, y, headingDeg, speed, error}` per 100 ms of simulated time while a run plays on the selected mat's floor (`line-follower-oval` on the world `line-oval`). The panel can put the robot on that floor; Save Run A then Compare overlays both runs in the Time Plot. `test/robot-mat-telemetry.test.mjs` drives the pane's frame through it. Slalom and cargo still have no world floor (notes/standing-debt.md §4.14).
 - Main green: Build 50962648955 on 0cb84bce95 completed with 57 jobs passed and none failed, the first complete green main Build since 77d78cfc5. Main reds round 5 (#2931): Arcade export reads menu-shadow buttons; 27 cw-board parts catalogued; nRF24 bench seated; schematic ports; Stage-bus teardown order; then the regressions merged meanwhile (#2894 test panels, #2902 HIL GDB readiness race, #2919 Lab Tools labels, #2928/#2932/#2937 Arcade gates, #2935 duplicate Pascal CP/M lessons), the MCP budget timer, the Arcade build's cw-circuit-ui fingerprint, and a 40-minute unit shard limit.
 
 ## 2026-12-21
