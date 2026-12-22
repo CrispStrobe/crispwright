@@ -48,6 +48,9 @@ export const EXCLUDED = [
     /^test\/rename-cw\.test\.mjs$/,
     /^notes\/rename-cw\.md$/,
     // vendored, built and legal texts
+    // overlay examples are synced from sb3-creator (scripts/sync-examples.mjs, vendor-freshness):
+    // renaming them here makes them stale; the rename belongs upstream in sb3-creator
+    /^(overlay|packages)\/scratch-gui\/examples\//,
     /^packages\/crisp-basic\//, // CrispStrobe/crispbasic at the pin, blob-identical (crispbasic-vendor-identity)
     /^docs\/app-store-metadata\.md$/, // store listing text: the app's store name is an owner decision
     /^(overlay|packages)\/scratch-gui\/static\//,

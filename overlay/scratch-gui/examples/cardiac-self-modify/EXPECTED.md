@@ -1,6 +1,6 @@
 # Expected CARDIAC observation
 
-Original CrispWright example: cardiac-self-modify.
+Original Brickwright example: cardiac-self-modify.
 
 - Input values: (none)
 - Output values, in order: 11, 22, 33

@@ -1,6 +1,6 @@
 # Expected CARDIAC observation
 
-Original CrispWright example: cardiac-countdown.
+Original Brickwright example: cardiac-countdown.
 
 - Input values: 3
 - Output values, in order: 3, 2, 1, 0

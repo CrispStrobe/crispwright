@@ -108,3 +108,10 @@ published URLs or store identity. `KEPT` in `scripts/rename-cw.mjs` masks them.
 
 Each phase moves its class from `DEFERRED` to `RULES` and adds the phase to
 `APPLIED`, so `--check` enforces it from then on.
+
+## Synced examples (added 2026-12-22)
+
+`overlay/scratch-gui/examples/` is a copy of sb3-creator's examples kept current by
+`scripts/sync-examples.mjs` and checked by the vendor-freshness workflow. Phase A first
+rewrote 28 of its Markdown files and vendor-freshness reported them stale, so the tree is now
+in EXCLUDED. Its rename happens upstream in sb3-creator and arrives with the next sync.
