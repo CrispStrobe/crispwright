@@ -4,6 +4,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
+import {execFileSync} from 'node:child_process';
+import {readFileSync, existsSync} from 'node:fs';
 import {APPLIED, EXCLUDED, KEPT, RULES, isExcluded, rewrite, run} from '../scripts/rename-cw.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -58,4 +60,34 @@ test('rename-cw never rewrites historical records, vendored trees or data', () =
     }
     for (const file of ['README.md', 'PLAN.md', 'docs/EXAMPLE.md', 'notes/circuits.md']) assert.ok(!isExcluded(file), file);
     assert.ok(EXCLUDED.length && KEPT.length && RULES.length);
+});
+
+// --check judges text the rename may touch; the build judges what code imports. They must
+// agree: no tracked source may import a package by a key this tree no longer installs, even
+// where the rename is excluded (sealed or synced bytes). #2960 first slipped past local proof
+// that way: a hash-approved file kept importing the old engine key and webpack could not resolve it.
+test('no tracked source imports a renamed package key; the current keys resolve from both install roots', () => {
+    const OLD = ['bw', 'board'].join('-') + '|' + ['bw', 'circuit', 'ui'].join('-');
+    const importOf = new RegExp(`(?:\\bfrom\\s*|\\bimport\\s*\\(\\s*(?:/\\*[^*]*\\*/\\s*)?|\\bimport\\s+|\\brequire(?:\\.resolve)?\\(\\s*)['"\`](${OLD})(?:/[^'"\`]*)?['"\`]`, 'g');
+    // gate-shapes-allow: lists this checkout's tracked files, the same git the rename script reads.
+    const files = execFileSync('git', ['ls-files', '-z', '--', '*.js', '*.jsx', '*.mjs', '*.cjs'], {cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 28})
+        .split('\0').filter(Boolean)
+        .filter(file => !/^(lanes|docs\/receipts|docs\/validation|docs\/evidence|test\/fixtures\/(?!cardiac-lab|cp1-panel))\//.test(file))
+        .filter(file => !['scripts/rename-cw.mjs', 'test/rename-cw.test.mjs'].includes(file));
+    const offenders = [];
+    for (const file of files) {
+        let text;
+        try { text = readFileSync(path.join(ROOT, file), 'utf8'); } catch { continue; }
+        for (const m of text.matchAll(importOf)) offenders.push(`${file}:${text.slice(0, m.index).split('\n').length}: ${m[0]}`);
+    }
+    assert.deepEqual(offenders, [], 'these import a package key that is no longer installed');
+    for (const root of ['', 'packages/scratch-gui/']) {
+        if (!existsSync(path.join(ROOT, root, 'node_modules'))) continue;
+        for (const name of ['cw-board', 'cw-circuit-ui']) {
+            assert.ok(existsSync(path.join(ROOT, root, 'node_modules', name, 'package.json')), `${root}node_modules/${name} is installed`);
+        }
+        for (const name of OLD.split('|')) {
+            assert.ok(!existsSync(path.join(ROOT, root, 'node_modules', name)), `${root}node_modules/${name} is not a second engine copy`);
+        }
+    }
 });

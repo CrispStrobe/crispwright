@@ -42,7 +42,7 @@ function fetcher (body) {
 }
 
 test('the release is pinned for every emulator base the sync serves', () => {
-    assert.match(EMU_BASES_RELEASE, /^https:\/\/github\.com\/CrispStrobe\/brickwright-lite\/releases\/download\/makecode-emu-bases-\d+\/$/);
+    assert.match(EMU_BASES_RELEASE, /^https:\/\/github\.com\/CrispStrobe\/crispwright\/releases\/download\/makecode-emu-bases-\d+\/$/);
     assert.ok(Object.keys(MICROBIT_EMU_BASES).length >= 2);
 });
 

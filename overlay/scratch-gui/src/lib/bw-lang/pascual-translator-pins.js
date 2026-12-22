@@ -3,11 +3,11 @@
 // The Code tab refuses a translator package whose bytes differ from these pins.
 export const PASCUAL_TRANSLATOR_PINS = Object.freeze({
     "supplier": {
-        "repository": "https://github.com/CrispStrobe/crispwright",
-        "pullRequest": "https://github.com/CrispStrobe/crispwright/pull/2361",
+        "repository": "https://github.com/CrispStrobe/brickwright",
+        "pullRequest": "https://github.com/CrispStrobe/brickwright/pull/2361",
         "branch": "work/pascual-browser-c-compiler",
         "revision": "3a126866351d0035ee51f6cbe455eb422f1dcfa9",
-        "workflowRun": "https://github.com/CrispStrobe/crispwright/actions/runs/47529122676",
+        "workflowRun": "https://github.com/CrispStrobe/brickwright/actions/runs/47529122676",
         "artifact": "pascual-browser-translator",
         "reference": "services/pascal-variants/pascual/translator-reference.json"
     },

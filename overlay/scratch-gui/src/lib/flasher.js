@@ -612,7 +612,7 @@ export const flashMicrobit = flashMicroPython;
 // is the initial SP, word 1 the reset handler) -- exactly what the compile
 // service emits for target stm32f030, format bin.
 //
-// Byte-for-byte twin of cw-board's src/stm32-isp.js (mock-ROM-tested) and
+// Byte-for-byte twin of bw-board's src/stm32-isp.js (mock-ROM-tested) and
 // stc's Rust stm32bsl; the three keep identical frame rules so a capture
 // from any of them reads the same.
 

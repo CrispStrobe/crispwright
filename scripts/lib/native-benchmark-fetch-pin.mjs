@@ -8,8 +8,10 @@ export const NATIVE_BENCHMARK_ROOT = 'overlay/scratch-gui/src/lib/bw-native-benc
 // Reviewed together: the consumer rehashes cache/network bytes before cache,
 // notices or return, and rehashes executable bytes before loading native code.
 // A change to that ordering must be reviewed, not silently reclassified.
+// RENAME-CW (reviewed): index.js changed only its two engine import specifiers,
+// from the old engine key to cw-board/..., when the package key was renamed; the ordering is unchanged.
 export const APPROVED_BENCHMARK_FILES = Object.freeze({
-    'index.js': '9e757d7e82527721a214373c0774ac717d8507f2078d217a9af10ac76188add4',
+    'index.js': '5c5fbca7f271651233cb443eb3fdaeee6cc71b54d9e9788c4b689f852b2501af',
     'provenance.json': 'a8edcd3e46823eab98de85614e6251923a95aa71a03d68723ca368b0e56c8c95',
     'catalog.json': 'c39788c934ffcfb89e9878a942ca8ffe39254a276f62355ec2a5ed876c70c093'
 });

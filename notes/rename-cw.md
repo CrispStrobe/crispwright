@@ -131,6 +131,20 @@ published URLs or store identity. `KEPT` in `scripts/rename-cw.mjs` masks them.
   (`i80386-hdd-gui-actual.yml`, four steps) still passes `node_modules/bw-board` to its owned-HDD
   step; it is a retired, label-gated qualification, and re-running it after the rename needs one
   more reviewed reverse hunk in `test/fixtures/i80386-repository-identity-review.json`'s chain.
+  After the first `ci:full` round (2026-12-23):
+  - `bw-native-benchmarks/index.js` is part of the GUI bundle, so it must import `cw-board`. Its
+    two import specifiers changed and the approved hash in
+    `scripts/lib/native-benchmark-fetch-pin.mjs` moved with a reviewed note (that hash is the
+    review gate for this file); the directory is no longer excluded.
+  - `overlay/scratch-gui/examples/*/check-extract.mjs` is synced from sb3-creator and still
+    imports the old key; `test/retro-6502-workbench.test.mjs` runs it through `BW_BOARD_DIR`
+    and runs the bare specifier once sb3-creator renames it (an sb3-creator change, then a sync).
+  - Excluded as vendored or generated: `src/lib/flasher.js` (stc-compiler at its pin) and
+    `src/lib/bw-lang/pascual-translator-pins.js` (generated against its lock).
+  - The MakeCode emu-bases release URL now names `crispwright`: the bytes are pinned by sha256
+    and GitHub redirects release downloads after a rename; the test follows.
+  - `test/rename-cw.test.mjs` also fails if any tracked JS source imports a key this tree no
+    longer installs, excluded or not, and if an old key is installed beside the new one.
 - **D:** product name in UI strings and code identifiers.
 
 Kept by phases B/C, beside the list above:

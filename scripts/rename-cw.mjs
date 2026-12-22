@@ -67,9 +67,14 @@ export const EXCLUDED = [
     // vendored crispbasic catalog, fixture fetch lines, identity forms of the bw-board key):
     // edited by hand where the rename reaches them
     /^test\/(arcade-numeric-provenance|arcade-official-authoring-provenance|crispbasic-board-target-identity|fetch-pinning|package-provenance)\.test\.mjs$/,
-    // hash-approved sources: the native benchmark proof (scripts/lib/native-benchmark-fetch-pin.mjs)
-    // and the x86 HDD workflow (test/fixtures/i80386-repository-identity-review.json)
-    /^(overlay|packages)\/scratch-gui\/src\/lib\/bw-native-benchmarks\//,
+    // vendored or generated: flasher.js is stc-compiler's file at its pin (scripts/sync-flasher.mjs,
+    // flasher-source-provenance); pascual-translator-pins.js is generated against its lock
+    // (scripts/package-pascual-translator.mjs)
+    /^(overlay|packages)\/scratch-gui\/src\/lib\/flasher\.js$/,
+    /^(overlay|packages)\/scratch-gui\/src\/lib\/bw-lang\/pascual-translator-pins\.js$/,
+    // hash-approved: the x86 HDD workflow (test/fixtures/i80386-repository-identity-review.json).
+    // (The native benchmark proof is renamed; its approved hash moved with a reviewed note in
+    // scripts/lib/native-benchmark-fetch-pin.mjs.)
     /^\.github\/workflows\/i80386-hdd-gui-actual\.yml$/,
     // byte-held by test/i80386-hdd-gui-actual.test.mjs (internal V8 tag isolation); comments only
     /^\.github\/workflows\/(ack-z80-cpm|basic-oracle|makecode-arcade-bases|pascal-ack-image|target-performance)\.yml$/,
