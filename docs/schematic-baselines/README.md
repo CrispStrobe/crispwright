@@ -98,3 +98,10 @@ ground. Motor speed keeps pot → gp26 and gp25 → R_motor_pwm → Q_motor_pwm,
 and its flyback diode stacked on the collector. The Z80 bench is re-routed with the same
 connections: ROM, RAM, glue and I/O chips in one column, the CPU to the right, and the
 LEDs, DIP switch and pull-downs on the left. The LED chaser is byte-identical.
+
+Regenerated 2026-12-22 at the cw-circuit-ui `e69385887e` pin (schematic stages 11c–11i, #294–#298).
+Rendered as PNG and checked by eye. Blink, motor speed and the LED chaser are byte-identical.
+On the Z80 bench the pull-downs pd0 and pd1 now sit beside the pins they hold low (stage 11d),
+c5 stands upright under the reset node (11c), and the paired address pins a2, a7 and a11–a14 are
+drawn as wires between RAM and the CPU instead of labels (11i). The connections are unchanged.
+Those address wires add a few crossings at the top right; the readability lane is upstream.
