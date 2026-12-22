@@ -90,3 +90,11 @@ chaser the Pico moves below the shift register and the outputs are sorted by
 side (qd/qf/qh left, qb/qc/qe/qg right); the wiring is unchanged: gp15 → srclk,
 gp14 → rclk, gp25 → ser, qa → r1, and each qX to its own resistor and LED. The
 Z80 bench is byte-identical.
+
+Regenerated 2026-12-22 at the cw-circuit-ui `0492367d` pin (#2943 moved the pin without
+regenerating these, so `schematic-visual-baselines` failed on main). Rendered as PNG and
+checked by eye. Blink now hangs the LED chain below gp25: pico1 gp25 → R_led1 → led1 →
+ground. Motor speed keeps pot → gp26 and gp25 → R_motor_pwm → Q_motor_pwm, with the motor
+and its flyback diode stacked on the collector. The Z80 bench is re-routed with the same
+connections: ROM, RAM, glue and I/O chips in one column, the CPU to the right, and the
+LEDs, DIP switch and pull-downs on the left. The LED chaser is byte-identical.
