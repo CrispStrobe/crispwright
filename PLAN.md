@@ -16,8 +16,6 @@ Rules for this file (read before editing):
 
 - Work the 27 failing full-matrix rows (337 cases; largest: 153 SPIKE `.ldr` models, Electron gallery on other profiles). Heavy runs on Colab CPU, stopped afterwards.
   *Done when:* each row is fixed or carries a written decision.
-- Get main's Build (permissive base) to a completed green run (none since 77d78cfc5; two flaky waits in `scripts/lib/sim-lab-measurement-experiments-gate.mjs`).
-  *Done when:* one push run on main completes green.
 - Owner decides: `i80386-hdd-gui-actual` and `i80386-freedos-interaction-fixture` Linux-only; Tauri audit vs cargo lock; media for PDP-11 V7, G-Pascal, CPC 6128, pico-usb; steam-train hiss flicker.
   *Done when:* the owner has decided each, recorded in the notes.
 
@@ -25,9 +23,10 @@ Rules for this file (read before editing):
 
 - Handoff T4–T8 (docs/HANDOFF-2026-12-11-MAIN-GREEN.md): P21 blocking again, new circuit not inheriting the previous clock, device reset audit, census drift, Robot Lab speed wait.
   *Done when:* each meets its definition of done in the handoff doc.
-- Fix main's reds left after #2887 and the 2026-12-19 merges (Build 50534446247: rename leftovers, cw-board's MPL relicence, unwired modules, the Arcade differential's posted-error stop, EV3 Wi-Fi Tauri ACL).
-  Owned by branch `fix/main-red-5` ([claim](lanes/2026-12-19-main-red-followup.md)): round 5 fixes Build 50660735496 (Arcade menu-shadow buttons, 27 uncatalogued cw-board parts, the unseated nRF24 bench, schematic baselines, the Stage-bus teardown order). Left: confirm main's next full Build, and the micro:bit flash gate that fails only on CI's Linux runner.
-  *Done when:* main's Build and deploy complete green, or each remaining red has a written owner decision.
+- Get Vercel production onto current main: it serves 6e8f065c (2026-11-14) because every deploy run died in its ancestry check on a depth-200 checkout; `deploy-daily.yml` now fetches the full commit graph first ([notes](lanes/2026-12-19-main-red-followup.md)).
+  *Done when:* a `Vercel production deploy` run publishes, and `brickwright-version.json` reports a December main commit.
+- `verify-microbit-flash` fails intermittently on CI's Linux runner only: the editor holds just `DEVICE MICROBIT` after the fixture is typed (a late device-switch commit). Passed 2/2 locally against the failing run's own build.
+  *Done when:* the gate waits on the device switch's own completion, and 5 consecutive light3 runs pass.
 - Stop PRs merging past the unit tests: a PR that changes files the unit shards read cannot merge until its `ci:build` checks are green (2026-12-21: #2894, #2919 and #2928 merged on source checks alone and left 8 unit failures on main).
   *Done when:* a check on PRs fails while such a PR lacks a green `ci:build` run, proven on one PR with and one without the label.
 - Tie the Arcade official build's cw-circuit-ui `package.json` fingerprint in `build.yml` to the pin: it stayed at 44d7315b through two pin moves and failed the job (fixed by hand in #2931 and #2929).
