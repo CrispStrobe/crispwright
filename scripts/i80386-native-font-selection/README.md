@@ -1,6 +1,6 @@
 # Bounded native font selection source candidate
 
-The v1 metadata label is consumed: [run40107222402](https://github.com/CrispStrobe/crispwright/actions/runs/40107222402)
+The v1 metadata label is consumed: [run40107222402](https://github.com/CrispStrobe/brickwright-lite/actions/runs/40107222402)
 failed during its first service observation, before tool, font or native-process
 observation. Its unchanged default failed-reader mode grants no native or guest
 approval. The old workflow job is now disabled. Historical sections below describe
