@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
-import {isAnyAssertion} from './lower-values.mjs';
+import {isAnyAssertion, isToStringCall} from './lower-values.mjs';
 
 export const MOTION_MATH = new Map([
     ['Math.abs', {functionName: 'fabs', arity: 1, alwaysReal: false}],
@@ -201,7 +201,12 @@ export function motionValueDeclarations (ts, file, coordinates, arithmetic, proc
             visited.delete(declaration);
             return text;
         }
-        return ts.isCallExpression(node) && calledDefinition(node)?.type?.kind === ts.SyntaxKind.StringKeyword;
+        if (!ts.isCallExpression(node)) return false;
+        const callee = calledDefinition(node);
+        if (callee) return callee.type?.kind === ts.SyntaxKind.StringKeyword;
+        return isToStringCall(ts, node) ||
+            ts.isPropertyAccessExpression(node.expression) && node.expression.name.text === 'replaceAll' &&
+            readsText(node.expression.expression, visited);
     }
 
     function readsMotion (node) {

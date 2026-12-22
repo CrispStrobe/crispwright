@@ -2,7 +2,7 @@
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
-import {arcadeValues, BACKGROUND_WORKER, BOOLEAN_LIST, BUFFER_LIST, BUFFER_REFERENCE, IMAGE_LIST, IMAGE_REFERENCE, isAnyAssertion, listSearchFunction, NULLABLE_INTEGER, OPTIONAL_BOOLEAN, LIST_ELEMENTS, NUMBER_LIST, REAL_LIST, PALETTE_REFERENCE, SCENE_KIND_INDEX, SPRITE_LIST, SPRITE_REFERENCE, TEXT_LIST, LEGACY_TILE_LIST, LEGACY_TILE_LOCATION, TILE_LOCATION, TILE_LOCATION_LIST, TILEMAP_DATA} from './lower-values.mjs';
+import {arcadeValues, BACKGROUND_WORKER, BOOLEAN_LIST, BUFFER_LIST, BUFFER_REFERENCE, IMAGE_LIST, IMAGE_REFERENCE, isAnyAssertion, isToStringCall, listSearchFunction, NULLABLE_INTEGER, OPTIONAL_BOOLEAN, LIST_ELEMENTS, NUMBER_LIST, REAL_LIST, PALETTE_REFERENCE, SCENE_KIND_INDEX, SPRITE_LIST, SPRITE_REFERENCE, TEXT_LIST, LEGACY_TILE_LIST, LEGACY_TILE_LOCATION, TILE_LOCATION, TILE_LOCATION_LIST, TILEMAP_DATA} from './lower-values.mjs';
 import {arcadeMusic} from './lower-music.mjs';
 import {decodePackedArcadeImage} from '../../../overlay/scratch-gui/src/lib/bw-makecode/arcade-assets.js';
 import {VENDORED_EXTENSIONS} from '../../../overlay/scratch-gui/src/lib/bw-makecode/extensions-vendored.js';
@@ -2672,10 +2672,24 @@ game_continue_after_tile_move(${resume});`));
         if (!ts.isCallExpression(form)) return null;
         const api = name(form.expression);
         const member = form.expression;
+        if (isToStringCall(ts, form) && !functions.has(procedureId(form))) {
+            call(form, 0);
+            return {type: 'text',
+                code: `game_text_number(${coordinateExpression(member.expression, scope)}, __FILE__, __LINE__)`};
+        }
         if (isCharacterCodeCall(form, scope)) {
             const [value] = call(form, 1);
             return {type: 'text',
                 code: `game_text_from_char_code(${coordinateExpression(value, scope)}, __FILE__, __LINE__)`};
+        }
+        if (ts.isPropertyAccessExpression(member) && member.name.text === 'replaceAll' &&
+            isDialogString(member.expression, scope)) {
+            if (member.questionDotToken) refuse(member, 'Replace text in an Arcade string directly.');
+            const nodes = [member.expression, ...call(form, 2)];
+            const args = nodes.map(node => ({type: 'text',
+                code: values.requireType(node, values.expression(node, scope, 'text'), 'text')}));
+            return {type: 'text', code: sequence(nodes, args, ([text, needle, replacement]) =>
+                `game_text_replace_all(${text}, ${needle}, ${replacement}, __FILE__, __LINE__)`)};
         }
         if (ts.isPropertyAccessExpression(member) && ['charAt', 'charCodeAt'].includes(member.name.text) &&
             isDialogString(member.expression, scope)) {
@@ -5632,9 +5646,10 @@ if (game_has_ended()) goto arcade_script_end;`;
     function isDialogString (node, scope) {
         if (ts.isParenthesizedExpression(node) || isAnyAssertion(ts, node)) return isDialogString(node.expression, scope);
         return ts.isStringLiteralLike(node) || ts.isTemplateExpression(node) || isCharacterCodeCall(node, scope) ||
+            (isToStringCall(ts, node) && !functions.has(procedureId(node))) ||
             (ts.isIdentifier(node) && scope.get(node.text)?.type === 'text' || namespaceBinding(node, scope)?.type === 'text') ||
             ts.isCallExpression(node) && (functions.get(procedureId(node))?.resultType === 'text' ||
-                ts.isPropertyAccessExpression(node.expression) && node.expression.name.text === 'charAt' &&
+                ts.isPropertyAccessExpression(node.expression) && ['charAt', 'replaceAll'].includes(node.expression.name.text) &&
                 isDialogString(node.expression.expression, scope)) ||
             listItemSource(node, scope)?.list.type === TEXT_LIST || isDialogConcatenation(node, scope);
     }

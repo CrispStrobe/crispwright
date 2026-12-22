@@ -49,6 +49,11 @@ export function isAnyAssertion (ts, node) {
     return (ts.isAsExpression(node) || ts.isTypeAssertionExpression(node)) && node.type.kind === ts.SyntaxKind.AnyKeyword;
 }
 
+export function isToStringCall (ts, node) {
+    return ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) &&
+        !node.expression.questionDotToken && node.expression.name.text === 'toString';
+}
+
 export const BACKGROUND_WORKER = 'background callback';
 const TYPES = {[SCENE_KIND_INDEX]: 'struct arcade_scene_kind_index', number: 'int32_t', wide: 'int64_t', real: 'double', boolean: 'bool', [OPTIONAL_BOOLEAN]: 'int32_t', [NULLABLE_INTEGER]: 'int64_t', text: 'struct arcade_text_value',
     [IMAGE_REFERENCE]: 'const struct arcade_image *', [BUFFER_REFERENCE]: 'struct arcade_list *', [PALETTE_REFERENCE]: 'struct arcade_list *',
@@ -502,12 +507,14 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
                 const target = node.expression;
                 if (ts.isPropertyAccessExpression(target)) {
                     const receiver = infer(target.expression);
+                    if (isToStringCall(ts, node) && !node.questionDotToken && !node.arguments.length &&
+                        (receiver === 'number' || receiver === 'real')) return 'text';
                     if (receiver === IMAGE_REFERENCE) {
                         if (target.name.text === 'getPixel') return 'number';
                         if (target.name.text === 'clone') return IMAGE_REFERENCE;
                     }
                     if (receiver === 'text' && !target.questionDotToken && !node.questionDotToken) {
-                        if (target.name.text === 'charAt') return 'text';
+                        if (['charAt', 'replaceAll'].includes(target.name.text)) return 'text';
                         if (['charCodeAt', 'compare'].includes(target.name.text)) return 'number';
                     }
                     if (target.name.text === 'shift' || target.name.text === '_pickRandom') {

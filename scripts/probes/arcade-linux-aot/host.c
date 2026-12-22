@@ -4802,6 +4802,28 @@ int32_t game_text_length(struct arcade_text_value value, const char *source, int
     return length;
 }
 
+struct arcade_text_value game_text_replace_all(struct arcade_text_value value, struct arcade_text_value needle,
+    struct arcade_text_value replacement, const char *source, int line) {
+    const int32_t length = game_text_length(value, source, line);
+    const int32_t needle_length = game_text_length(needle, source, line);
+    game_text_length(replacement, source, line);
+    struct arcade_text_value result = {0};
+    struct arcade_dialog_buffer buffer = {result.data, 0, sizeof(result.data) / sizeof(result.data[0])};
+    if (!needle_length) game_dialog_append_text(&buffer, replacement.data, source, line);
+    for (int32_t index = 0; index < length;) {
+        if (needle_length && needle_length <= length - index &&
+                !memcmp(value.data + index, needle.data, (size_t)needle_length * sizeof(char16_t))) {
+            game_dialog_append_text(&buffer, replacement.data, source, line);
+            index += needle_length;
+        } else {
+            const char16_t unit[] = {value.data[index++], 0};
+            game_dialog_append_text(&buffer, unit, source, line);
+            if (!needle_length) game_dialog_append_text(&buffer, replacement.data, source, line);
+        }
+    }
+    return result;
+}
+
 struct arcade_text_value game_text_char_at(struct arcade_text_value value, double index, const char *source, int line) {
     const int32_t length = game_text_length(value, source, line);
     const double position = isnan(index) ? 0 : trunc(index);

@@ -456,6 +456,8 @@ void game_sprite_data_write_string(struct arcade_sprite_ref sprite, int key, str
 void game_print_image(const struct arcade_image *image, struct arcade_text_value text, int32_t x, int32_t y,
     double color, int32_t height, const char *source, int line);
 int32_t game_text_length(struct arcade_text_value value, const char *source, int line);
+struct arcade_text_value game_text_replace_all(struct arcade_text_value value, struct arcade_text_value needle,
+    struct arcade_text_value replacement, const char *source, int line);
 struct arcade_text_value game_text_char_at(struct arcade_text_value value, double index, const char *source, int line);
 int32_t game_text_char_code_at(struct arcade_text_value value, double index, const char *source, int line);
 int32_t game_text_compare(struct arcade_text_value left, struct arcade_text_value right);
