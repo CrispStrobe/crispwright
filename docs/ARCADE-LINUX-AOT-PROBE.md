@@ -3313,6 +3313,35 @@ Pinned offline PXT built each new native smoke pass.
 
 Production commit tested at `c65b7280429cd20bb009e43a7f147501746377ed`.
 
+### Missing text, fractional status and Crossy Road collisions
+
+- The native string comparison route preserves MakeCode's UTF-16 order for
+  two strings and its numeric comparisons with a null operand. Undefined
+  does not order against a string or another undefined value. A missing
+  receiver of `String.compare` fails with its source location. The existing
+  strict and loose equality routes retain distinct behavior.
+- `game.splash` renders a missing title as `null` or `undefined` and omits a
+  missing subtitle. The verifier checks 14 exact frames and sprite poses
+  and both missing-receiver failures against pinned PXT.
+- Status bars retain fractional current values, maxima, and thresholds
+  through clamping, smoothing, callbacks and zero reassertion. The original
+  `valgolei/vaisseau` also uses an inner sprite-list loop that shadows an
+  outer binding. The native loop now gives its iteration variable its own
+  scope and retains the containing binding.
+- A wall registration with a blocking body can compile in a project that
+  cannot install a tilemap. MakeCode keeps the callback inert in that
+  case. The unchanged `IagoMar/dancce_game` uses that route and passes native
+  smoke. The mapped PXT timeline records when physics and the life-zero
+  transition resume after the melody. The mapped native route still
+  needs a suspension and resumption implementation.
+- The unchanged Things to Do When You’re Bored archive now matches the
+  approach across two Crossy Road traffic lanes, collision with a car,
+  reset to the start, and a retry. The final replay covers 260 exact
+  Crossy Road frames and retains the original 180 Geometry Dash frames.
+  Its level12 tileset lacks the unique asset used by the
+  win trigger. A playable completion fixture therefore needs an explicit
+  project variant with that asset added.
+
 ### Next Linux Arcade capabilities
 
 - **Hero Run after the first level transition.** Preserve the exact
@@ -3355,19 +3384,13 @@ Production commit tested at `c65b7280429cd20bb009e43a7f147501746377ed`.
   to additional exported routines and exceptional inputs before widening
   either numeric or string formatting. Preserve the radix rejection and
   the literal replacement bounds.
-- **Blocking music in wall callbacks.** Start in original
-  IagoMar/dancce_game main.ts:166:5. Compare the order of projectile
-  destruction, life decrement, melody launch, other fibers and resumption
-  after the melody in pinned PXT. Test the final life transition and
-  stopped audio. Preserve the tempo-driven tone and original wall callback
-  replays before enabling a resumable wall route.
-- **Missing strings in SDK comparisons and direct display arguments.**
-  Preserve string-coercion behavior inside concatenation and templates.
-  Compare direct missing receivers and arguments for `String.compare`,
-  ordered string comparisons, and direct title and subtitle arguments
-  against pinned PXT. Assert the observed result or failure before
-  widening admission, and retain the existing null/undefined distinction
-  under strict equality.
+- **Blocking music on tile-wall hits.** Preserve the mapless replay and
+  use the mapped fixture in `verify-wall-melody.mjs` as the reference for
+  continuation. Retain the hit sprite's generation, the active axis and
+  the remaining handlers across suspension. Compare the stopped scene
+  physics, independently running fibers, final life transition, and first
+  resumed frame. Enable this route after native matches the mapped PXT
+  timeline and the nonblocking wall replays.
 - **Sprite absence in SDK API calls.** Preserve strict and loose equality,
   the original clear and recreate sequence, and comparisons before and
   after destroying and replacing a sprite. Compare aliasing through
@@ -3379,25 +3402,23 @@ Production commit tested at `c65b7280429cd20bb009e43a7f147501746377ed`.
   Player handles for controller input, state updates and Sprite writes.
   Include modal-local captures and a post-pop callback. Verify SDK owner,
   lifetime and frame output before admitting each operation.
-- **Fractional status values and lifecycle.** Start at the original
-  `valgolei/vaisseau` main.ts:792:22 Health update. Compare fractional
-  values and maxima, absolute and percentage crossings, smooth display
-  versus stored value, and reentrant writes against pinned PXT. Preserve
-  the two-kind and shared-clock replays, same-bar zero reassertion, and
-  missing/refilled/rebound receivers. Drive original vaisseau and
-  hyper spaceship through the zero-handler path after native admission.
+- **Original status-bar game lifecycles.** Drive unchanged
+  `valgolei/vaisseau` and `valgolei/hyper-spaceship` through their
+  zero-handler paths. Compare sprite attachment, health, callback order,
+  rebound or destruction, and captured frames against pinned PXT.
+  Preserve the fractional-value, two-kind and shared-clock replays and
+  the same-bar zero reassertion cases.
 - **GPA calculator branch coverage.** Preserve the original calculator's
   A and A-plus-pass results and matching final splash. Add two distinct
   numeric grades and a long grade-entry session. Compare class count,
   divisor changes, final GPA and final splash pixels. Include one cleared
   or re-entered grade before submission and verify keyboard behavior and
   dialog restoration against pinned PXT.
-- **Crossy Road crossing and active wall sprites.** Preserve the 120
-  exact Crossy Road frames from the level1 asset `myTile7`,
-  JRES key `myTiles.tile9` at (7,3), and 180 exact Geometry Dash approach
-  and handoff frames. Extend the original Crossy Road schedule to move
-  the player through traffic, trigger a player collision, retry and reach
-  the goal. Compare exact frames, car generation and player state.
+- **Crossy Road completion and active wall sprites.** Retain both
+  archive's 260-frame traffic replay and the 180-frame Geometry Dash
+  comparison. Build a separate completion fixture with the missing goal
+  asset (`myTiles.tile6`, display name `myTile4`) in the level12 tileset.
+  Compare goal contact, final win state, and last frames against PXT.
   Qualify compound writes and active-sprite wall motion separately
   against nested collision and resumed-step ordering. Mutable oversized
   tile replacement and tileset retention remain separate gaps.
