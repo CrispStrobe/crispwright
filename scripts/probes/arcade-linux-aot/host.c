@@ -2239,7 +2239,7 @@ static void dispatch_wall_hits(unsigned slot, int32_t column, int32_t row, int32
 }
 
 static enum axis_wall_response collide_axis(unsigned slot, const struct arcade_tilemap *map, struct wall_bounds ink,
-        bool horizontal, bool forward, int64_t other_delta) {
+        bool horizontal, bool forward, int64_t other_delta, int32_t entering_speed) {
     struct arcade_sprite *sprite = &sprites[slot];
     const int64_t x = sprite->x_fp - sprite_half_width(sprite), y = sprite->y_fp - sprite_half_height(sprite);
     const int near = horizontal ? ink.left : ink.top, far = horizontal ? ink.right : ink.bottom;
@@ -2276,6 +2276,13 @@ static enum axis_wall_response collide_axis(unsigned slot, const struct arcade_t
     if (sprite->flags & ARCADE_DESTROY_ON_WALL) game_destroy(slot);
     if (!blocks_on_wall(sprite)) return WALL_NONE;
     int32_t *speed = horizontal ? &sprite->vx_fp : &sprite->vy_fp;
+    // The callback owns its velocity write. If it still points into the
+    // wall, drop the remaining motion on this axis for the current frame.
+    if (*speed != entering_speed) {
+        const int64_t before = floor_divide(entering_speed, SUBPIXELS);
+        const int64_t after = floor_divide(*speed, SUBPIXELS);
+        return (before < 0) == (after < 0) && (before > 0) == (after > 0) ? WALL_STOP : WALL_NONE;
+    }
     if (sprite->flags & ARCADE_BOUNCE_ON_WALL) {
         if (forward ? *speed > 0 : *speed < 0) {
             *speed = -*speed;
@@ -2400,8 +2407,9 @@ static struct motion_wall_response move_sprite_on_chain(unsigned slot, int64_t x
     if (sprite->clipping && !is_on_wall(sprite, map)) sprite->clipping = false;
     if (blocks_on_wall(sprite)) {
         const struct wall_bounds ink = ink_bounds(sprite);
-        if (dx) walls.x = collide_axis(slot, map, ink, true, dx > 0, dy);
-        if (dy && blocks_on_wall(sprite)) walls.y = collide_axis(slot, map, ink, false, dy > 0, 0);
+        const int32_t entering_vx = sprite->vx_fp, entering_vy = sprite->vy_fp;
+        if (dx) walls.x = collide_axis(slot, map, ink, true, dx > 0, dy, entering_vx);
+        if (dy && blocks_on_wall(sprite)) walls.y = collide_axis(slot, map, ink, false, dy > 0, 0, entering_vy);
     }
     observe_tile_overlap(slot, map);
     return walls;
@@ -4792,11 +4800,16 @@ void game_dialog_append_text(struct arcade_dialog_buffer *buffer, const char16_t
     buffer->data[buffer->length] = 0;
 }
 
-int32_t game_text_length(struct arcade_text_value value, const char *source, int line) {
-    if (value.kind != ARCADE_TEXT_STRING) {
-        fprintf(stderr, "%s:%d: Expected an Arcade string receiver.\n", source, line);
+static void require_text_receiver(enum arcade_text_kind kind, const char *source, int line) {
+    if (kind != ARCADE_TEXT_STRING) {
+        fprintf(stderr, "%s:%d: Expected an Arcade string receiver. Received %s.\n",
+            source, line, kind == ARCADE_TEXT_NULL ? "null" : "undefined");
         exit(EXIT_FAILURE);
     }
+}
+
+int32_t game_text_length(struct arcade_text_value value, const char *source, int line) {
+    require_text_receiver(value.kind, source, line);
     int32_t length = 0;
     while (value.data[length]) length++;
     return length;
@@ -4837,14 +4850,79 @@ int32_t game_text_char_code_at(struct arcade_text_value value, double index, con
     return index >= 0 && index < length ? value.data[(int32_t)index] : 0;
 }
 
-int32_t game_text_compare(struct arcade_text_value left, struct arcade_text_value right) {
-    size_t index = 0;
-    while (left.data[index] && left.data[index] == right.data[index]) index++;
-    return (left.data[index] > right.data[index]) - (left.data[index] < right.data[index]);
+static int32_t compare_text_units(const char16_t *left, const char16_t *right) {
+    while (*left && *left == *right) {
+        left++;
+        right++;
+    }
+    return (*left > *right) - (*left < *right);
+}
+
+static bool text_numeric_space(char16_t unit) {
+    return (unit >= 0x09 && unit <= 0x0d) || (unit >= 0x2000 && unit <= 0x200a) ||
+        unit == 0x20 || unit == 0xa0 || unit == 0x1680 || unit == 0x2028 ||
+        unit == 0x2029 || unit == 0x202f || unit == 0x205f || unit == 0x3000 || unit == 0xfeff;
+}
+
+// The only numeric comparison of a UTF-16 string here is against null,
+// which coerces to zero. A valid nonzero base-prefixed integer is positive.
+static double text_number_for_ordering(const struct arcade_text_value *value) {
+    const char16_t *start = value->data;
+    const char16_t *end = start;
+    while (*end) end++;
+    while (start < end && text_numeric_space(*start)) start++;
+    while (end > start && text_numeric_space(end[-1])) end--;
+    if (start == end) return 0;
+    if (end - start > 2 && start[0] == u'0') {
+        const char16_t prefix = start[1] | 0x20;
+        const int base = prefix == u'x' ? 16 : prefix == u'o' ? 8 : prefix == u'b' ? 2 : 0;
+        if (base) {
+            static const char digits[] = "0123456789abcdef";
+            bool positive = false;
+            for (const char16_t *p = start + 2; p < end; p++) {
+                const char *digit = *p < 0x80 ? memchr(digits, *p | 0x20, (size_t)base) : NULL;
+                if (!digit) return NAN;
+                positive |= digit != digits;
+            }
+            return positive ? 1 : 0;
+        }
+    }
+
+    char number[sizeof(value->data) / sizeof(value->data[0])];
+    const size_t length = (size_t)(end - start);
+    for (size_t i = 0; i < length; i++) {
+        if (start[i] > 0x7f) return NAN;
+        number[i] = (char)start[i];
+    }
+    number[length] = 0;
+    if (!strcmp(number, "Infinity") || !strcmp(number, "+Infinity")) return INFINITY;
+    if (!strcmp(number, "-Infinity")) return -INFINITY;
+    if (strspn(number, "0123456789+-.eE") != length) return NAN;
+    char *parsed_end;
+    const double result = strtod(number, &parsed_end);
+    return parsed_end == number + length ? result : NAN;
+}
+
+double game_text_ordering(struct arcade_text_value left, struct arcade_text_value right) {
+    if (left.kind == ARCADE_TEXT_STRING && right.kind == ARCADE_TEXT_STRING) {
+        return compare_text_units(left.data, right.data);
+    }
+    if (left.kind == ARCADE_TEXT_UNDEFINED || right.kind == ARCADE_TEXT_UNDEFINED) return NAN;
+    if (left.kind == ARCADE_TEXT_STRING) return text_number_for_ordering(&left);
+    if (right.kind == ARCADE_TEXT_STRING) return -text_number_for_ordering(&right);
+    return 0;
+}
+
+int32_t game_text_compare(struct arcade_text_value left, struct arcade_text_value right,
+    const char *source, int line) {
+    require_text_receiver(left.kind, source, line);
+    if (right.kind == ARCADE_TEXT_STRING) return compare_text_units(left.data, right.data);
+    return game_text_ordering(left, right) < 0 ? -1 : 1;
 }
 
 bool game_text_equal(struct arcade_text_value left, struct arcade_text_value right) {
-    return left.kind == right.kind && game_text_compare(left, right) == 0;
+    return left.kind == right.kind &&
+        (left.kind != ARCADE_TEXT_STRING || compare_text_units(left.data, right.data) == 0);
 }
 
 bool game_text_equal_loose(struct arcade_text_value left, struct arcade_text_value right) {

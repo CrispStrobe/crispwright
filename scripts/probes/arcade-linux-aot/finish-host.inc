@@ -250,14 +250,15 @@ static void slash_ending_frame(void) {
 
 static void draw_ending(SDL_Renderer *renderer) {
     const uint64_t elapsed = clock_millis - finish_opened_at;
-    // The replacement scene presents its first effect step before its first draw.
-    const uint64_t effect_clock = clock_millis + FRAME_PERIOD_MS;
+    // The replacement scene steps before its first draw. A tile callback
+    // arrives during a frame and leaves its captured background on screen.
+    const uint64_t effect_clock = clock_millis + (finish_in_tile_callback ? 0 : FRAME_PERIOD_MS);
     bool refresh = !ending_background;
     const enum arcade_effect effect = finish_effects[finish_win];
     // Tile callbacks replace the scene during a frame. That frame still
     // displays the captured background. Subsequent frames present the
     // image worker's steps on its cadence from the scene transition.
-    const uint64_t image_elapsed = finish_in_tile_callback ? elapsed : effect_clock - finish_opened_at;
+    const uint64_t image_elapsed = effect_clock - finish_opened_at;
     if (ending_image_effect(effect) && (!finish_in_tile_callback || elapsed >= FRAME_PERIOD_MS)) {
         const unsigned interval = effect == ARCADE_EFFECT_DISSOLVE ? 100 : ENDING_IMAGE_INTERVAL_MS;
         while (ending_image_steps < ENDING_IMAGE_STEPS && image_elapsed >= ending_image_steps * interval) {

@@ -318,8 +318,8 @@ void game_status_label(unsigned slot, const char *label, int32_t ink);
 void game_status_direction(unsigned slot, enum arcade_edge direction);
 void game_status_padding(unsigned slot, int32_t offset, int32_t padding);
 void game_status_flag(unsigned slot, unsigned flag, bool enabled);
-int32_t game_status_value(unsigned slot, bool maximum);
-void game_write_status(unsigned slot, bool maximum, int32_t value, int adjustment);
+double game_status_value(unsigned slot, bool maximum);
+void game_write_status(unsigned slot, bool maximum, double value, int adjustment);
 void game_reassert_status_zero(unsigned slot, struct arcade_sprite_ref writer, const char *source, int line);
 enum arcade_key_event { ARCADE_KEY_PRESSED, ARCADE_KEY_RELEASED, ARCADE_KEY_REPEAT };
 void game_enable_browser_key(unsigned key);
@@ -331,15 +331,15 @@ void game_register_browser_key(unsigned key, enum arcade_key_event event, bool a
 enum { ARCADE_MAX_STATUS_EVENTS = 32 };
 struct arcade_status_write {
     struct arcade_sprite_ref receiver;
-    int32_t value;
+    double value;
     unsigned count;
     bool maximum, waiting;
     void (*crossings[ARCADE_MAX_STATUS_EVENTS])(unsigned);
 };
-unsigned game_begin_status_write(struct arcade_status_write *write, unsigned slot, bool maximum, int32_t value, int adjustment);
+unsigned game_begin_status_write(struct arcade_status_write *write, unsigned slot, bool maximum, double value, int adjustment);
 void game_finish_status_write(struct arcade_status_write *write);
 void game_register_waiting_status_zero(int32_t kind, unsigned handler);
-void game_register_status(int32_t kind, int comparison, bool percentage, int32_t threshold, void (*callback)(unsigned));
+void game_register_status(int32_t kind, int comparison, bool percentage, double threshold, void (*callback)(unsigned));
 enum arcade_coordinate {
     ARCADE_COORD_X, ARCADE_COORD_Y, ARCADE_COORD_LEFT, ARCADE_COORD_RIGHT,
     ARCADE_COORD_TOP, ARCADE_COORD_BOTTOM, ARCADE_COORD_VX, ARCADE_COORD_VY
@@ -461,7 +461,9 @@ struct arcade_text_value game_text_replace_all(struct arcade_text_value value, s
     struct arcade_text_value replacement, const char *source, int line);
 struct arcade_text_value game_text_char_at(struct arcade_text_value value, double index, const char *source, int line);
 int32_t game_text_char_code_at(struct arcade_text_value value, double index, const char *source, int line);
-int32_t game_text_compare(struct arcade_text_value left, struct arcade_text_value right);
+double game_text_ordering(struct arcade_text_value left, struct arcade_text_value right);
+int32_t game_text_compare(struct arcade_text_value left, struct arcade_text_value right,
+    const char *source, int line);
 bool game_text_equal(struct arcade_text_value left, struct arcade_text_value right);
 bool game_text_equal_loose(struct arcade_text_value left, struct arcade_text_value right);
 struct arcade_text_value game_text_from_char_code(double value, const char *source, int line);
