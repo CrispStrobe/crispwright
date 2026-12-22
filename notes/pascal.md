@@ -24,8 +24,12 @@ sections below when PLAN.md and ROADMAP.md were restructured.
   *Done when:* assembled editor runs two edited Pascal-M programs after cold boot with media prerequisites checked, and `ci:browser` jobs for #2323 and the ACK provider PR are green.
 - Complete remaining Pascal workbench tasks BW-PAS-04 (source stepping; STC12 UART lesson), BW-PAS-05 (per-artifact export) and BW-PAS-06 (examples and capability matrix).
   *Done when:* each task's stated "Done when" in the Pascal workbench notes is met and recorded with receipts; `npm run gen:matrix:check` passes. BW-PAS-01 was verified done on 2026-12-19 (see HISTORY.md).
-- Verify merge state and deployed pin of the 5 December Pascal PRs (#2318, #2322, #2323, #2325, #2330, #2332, #2341, #2342, #2344, #2349–#2352, #2359–#2361, #2363, #2366).
-  *Done when:* each PR is recorded as merged or closed with its landing commit, and the deployed app pin is noted.
+- Merge state of the 5 December Pascal PRs, checked 2026-12-22 with `gh` (every closed head is an ancestor of main):
+  - merged: #2359 (`131dcbb612`), #2360 (`8bd0c9ffe9`), #2361 (`bc279e20ac`), #2363 (`2ed9db925f`), plus #2335 (`8e3cace66b`) and #2250 (`ce5705c320`).
+  - closed, folded into #2363: #2318, #2322, #2323, #2332, #2342, #2349, #2352.
+  - closed, folded into #2335: #2325. Folded into #2361 (via #2351): #2341, #2351.
+  - closed, folded into the integration batch #2250: #2330, #2344, #2350, #2366.
+  The deployed pin of each was not separately checked; it follows main's deploy (see the Main green lane).
 
 <!-- moved verbatim from PLAN.md on 2026-12-15 -->
 ## Pascal variants in the Code tab
