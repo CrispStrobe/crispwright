@@ -4921,7 +4921,7 @@ if (game_has_ended()) goto arcade_script_end;`;
             const callback = args.at(-1);
             if (!syncCallback(callback)) refuse(callback, 'Expected a synchronous, parameterless Arcade HUD callback.');
             const symbol = 'arcade_info_event_' + infoEvents.length;
-            infoEvents.push({callback, symbol});
+            infoEvents.push({callback, symbol, scoreEvent});
             const prefix = player ? `game_player_on_score(${player}, ` : 'game_info_on_score(';
             const registration = scoreEvent ? prefix + integerExpression(args[0], globals) :
                 player ? `game_player_on_life_zero(${player}` : 'game_info_on_end(' + (api === 'info.onCountdownEnd');
@@ -6987,8 +6987,29 @@ arcade_resume_${step}:;`);
     };
     const keyboardHandlers = keyboardEvents.map(({callback, symbol}) => 'static ' +
         functionCode(symbol, dispatch(statements(callback.body, new Map(globals), true))));
-    const hudHandlers = infoEvents.map(({callback, symbol}) => 'static ' +
-        functionCode(symbol, dispatch(statements(callback.body, new Map(globals), true))));
+    let hudHandlersWait = false;
+    const hudHandlers = infoEvents.flatMap(({callback, symbol, scoreEvent}) => {
+        const block = callback.body;
+        // Score events run inside the score write. The other HUD events run inside the frame.
+        if (scoreEvent || !containsOperation(block, node => isPause(node) || isEntryPrompt(node) || isDialog(node) ||
+            isColorFadeWait(node) || blocksOnMusic(node) || nestedProcedureWait(node) || statusMayWait(node))) {
+            return ['static ' + functionCode(symbol, dispatch(statements(block, new Map(globals), true)))];
+        }
+        if (tileWaits && containsOperation(block, maySuspendOnMotion)) {
+            refuse(callback, 'Move sprites with waiting tile callbacks outside a waiting Arcade HUD callback.');
+        }
+        const fiber = {fields: [], steps: 0, musicUnderDialog: false};
+        const effects = statements(block, new Map(globals), true, false, false, fiber);
+        const locals = `${symbol}_state`, withLocals = fiber.fields.length > 0;
+        hudHandlersWait = true;
+        return [...fiberStep(fiber, symbol, effects), 'static ' + functionCode(symbol, [
+            ...(withLocals ? [
+                `static struct ${symbol}_locals ${locals};`,
+                `${locals} = (struct ${symbol}_locals){0};`
+            ] : []),
+            `game_start_hud_script(${symbol}_step, ${withLocals ? '&' + locals : 'NULL'});`
+        ])];
+    });
     const compiledPointerHandlers = pointerHandlers.map(({callback, symbol}) => {
         const scope = new Map(globals);
         const parameters = callback.parameters.map(parameter => values.parameter(parameter, scope, 'number', globals));
@@ -7303,6 +7324,7 @@ arcade_resume_${step}:;`);
     const handlerTypes = [...values.handlerTypes].map(([type, arity]) =>
         `typedef void (*${type})(${handlerParameters(arity)});`);
     const declarations = ['#include "host.h"\n#include "values.h"', ...handlerTypes, `const char arcade_score_id[65] = "${scoreId}";`,
+        `const bool arcade_hud_handlers_wait = ${hudHandlersWait};`,
         ...(glyphs ? [glyphs] : []), ...mapDefinitions.filter(map => map.used).flatMap(map => map.declarations),
         ...[...worldmapLists.values()].map(({symbol}) => `static struct arcade_worldmap_list ${symbol};`),
         ...worldmapInitializers, ...[...emittedImages.values()].flatMap(image => image.declarations),

@@ -2011,6 +2011,31 @@ test('Arcade lowers life, visibility and zero callbacks for each numbered player
     assert.throws(() => lowerArcadeProbe('info.player2.setLifeBy(4)'), /outside this probe/);
 });
 
+test('Arcade life-zero and countdown callbacks that wait run in the frame script', () => {
+    const waits = {
+        pause: 'pause(100)',
+        splash: 'game.splash("Out")',
+        text: 'game.showLongText("Out", DialogLayout.Bottom)',
+        ask: 'let again = game.ask("Again?")\nif (again) info.setScore(1)',
+        music: 'music.playTone(262, 200)',
+        procedure: 'recover()'
+    };
+    const recover = 'function recover() { pause(50) }\n';
+    for (const [name, body] of Object.entries(waits)) {
+        for (const event of ['info.onLifeZero', 'info.player2.onLifeZero', 'info.onCountdownEnd']) {
+            const c = lowerArcadeProbe(`${recover}${event}(() => {\n${body}\ninfo.setLife(3)\n})`);
+            assert.match(c, /game_start_hud_script\(arcade_info_event_0_step, /, `${event} ${name}`);
+            assert.match(c, /const bool arcade_hud_handlers_wait = true;/, `${event} ${name}`);
+        }
+    }
+    const immediate = lowerArcadeProbe('info.onLifeZero(() => { info.setLife(3) })');
+    assert.doesNotMatch(immediate, /game_start_hud_script/);
+    assert.match(immediate, /const bool arcade_hud_handlers_wait = false;/);
+    // A score handler runs inside the score write, so its wait is still refused.
+    assert.throws(() => lowerArcadeProbe('info.onScore(1, () => { pause(100) })'),
+        /Pause is supported in startup, controller, background and overlap scripts/);
+});
+
 test('Arcade countdown callbacks stop lowering after an unconditional game over', () => {
     const source = `
         info.onCountdownEnd(function () {

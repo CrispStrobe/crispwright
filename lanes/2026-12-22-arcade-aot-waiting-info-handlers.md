@@ -1,7 +1,7 @@
 # Native Arcade: life-zero and countdown handlers that wait, 2026-12-22
 
 Claude (MakeCode completeness session) claims one MC-AUDIT/MC-LOWER batch on
-`feat/arcade-aot-info-wait`, from base `845908dd`. **Status: CLAIMED**
+`feat/arcade-aot-info-wait`, from base `845908dd`. **Status: DONE**
 
 **What changes** `info.onLifeZero`, `info.playerN.onLifeZero` and
 `info.onCountdownEnd` handlers may wait: `pause`, `game.splash`,
@@ -28,3 +28,10 @@ resumed frame. The Crossy Road, Geometry Dash, wall velocity, image argument,
 Vaisseau and More Math regressions pass. The full native corpus is compared with
 the 521/1,199 baseline, every new pass compiles with pinned PXT, and the PR gets
 one hosted qualification set.
+
+**Result** 528/1,199 native smoke passes, up from 521, with no pass lost and no
+prior frame hash changed. Six of the nine projects pass, as does
+`andygeers/psalm-27-stronghold`. `wannesdr/food-fight`,
+`juliahooper/final-project` and `crazyboy1243/block-craft` stop at later
+blockers. `verify-waiting-info-handlers.mjs` matches 529 PXT frames in 11 cases,
+and 292 focused unit tests pass.

@@ -352,6 +352,15 @@ static struct arcade_hud {
     unsigned score_count, score_depth;
 } hud = {.colors = {3, 1, 3}};
 
+// A HUD handler runs inside the scene's sprite pass. While it waits, PXT keeps
+// the half-drawn screen private and displays the last finished frame.
+static struct hud_wait {
+    uint64_t origin;
+    unsigned next_player;
+    bool dispatching, active, hidden, clock_frozen;
+    uint32_t screen[WIDTH * HEIGHT], displayed[WIDTH * HEIGHT];
+} hud_wait;
+
 static void fail(const char *action) {
     fprintf(stderr, "%s: %s\n", action, SDL_GetError());
     exit(EXIT_FAILURE);
@@ -532,9 +541,11 @@ void game_info_heart(const struct arcade_image *heart) {
     hud.heart = heart;
 }
 
+static uint64_t hud_clock(void);
+
 int64_t game_info_countdown_ms(void) {
     init_hud();
-    return hud.timer_active && hud.deadline ? hud.deadline - (int64_t)clock_millis : 0;
+    return hud.timer_active && hud.deadline ? hud.deadline - (int64_t)hud_clock() : 0;
 }
 
 void game_info_timer(int64_t milliseconds, bool relative) {
@@ -544,7 +555,7 @@ void game_info_timer(int64_t milliseconds, bool relative) {
         SDL_SetError("Arcade countdown must fit in signed 32-bit milliseconds");
         fail("Set Arcade countdown");
     }
-    hud.deadline = (int64_t)clock_millis + duration;
+    hud.deadline = (int64_t)hud_clock() + duration;
     hud.timer_active = true;
     hud.visible[ARCADE_INFO_COUNTDOWN] = true;
 }
@@ -4445,7 +4456,7 @@ struct arcade_dialog {
     char number_text[11];
     char16_t prompt_text[MAX_PROMPT_TEXT + 1];
     uint64_t prompt_changed_at, number_confirm_poll;
-    unsigned page, cursor_tick, ink, drawn_page, drawn_cursor_tick;
+    unsigned page, cursor_tick, cursor_shift_tick, ink, drawn_page, drawn_cursor_tick;
     bool advance_latched, back_latched;
     uint64_t opened_at, splash_updated_at, poll_origin, frame_at;
     unsigned splash_hold_ms;
@@ -4468,6 +4479,11 @@ static unsigned dialog_parent_count, dialog_waiter_count;
 static uint64_t last_dialog_poll, dialog_continuation_at;
 static const struct arcade_image *dialog_frame, *dialog_cursor;
 static unsigned dialog_ink = 15;
+
+// Scene time advances once per frame, so it stands still during a HUD wait.
+static uint64_t hud_clock(void) {
+    return hud_wait.clock_frozen && !dialog.active ? hud_wait.origin : clock_millis;
+}
 
 static bool dialog_busy(void) {
     return dialog.active || dialog_waiter_count;
@@ -4749,6 +4765,7 @@ static void finish_game(bool win, unsigned winner_override) {
     finish_win = win;
     finish_opened_at = clock_millis;
     finish_in_tile_callback = tile_chain->inside_callback;
+    if (hud_wait.hidden) memcpy(last_frame, hud_wait.screen, sizeof(last_frame));
     snapshot_results(win, winner_override);
     begin_ending_effect(finish_effects[win]);
     memset(music_voices, 0, sizeof(music_voices));
@@ -5113,6 +5130,9 @@ static void open_dialog(const char16_t *text, const char16_t *subtitle, enum arc
         .active = true, .ink = splash ? 1u : dialog_ink, .opened_at = clock_millis,
         .advance_latched = true, .back_latched = true,
         .poll_origin = dialog_poll_origin(),
+        // PXT shifts the cursor on its 21st repeat. Input handlers open dialogs
+        // ahead of the native frame, while HUD handlers can open them on it.
+        .cursor_shift_tick = (hud_wait.dispatching || hud_wait.active) && !phase ? 21 : 20,
         .splash_updated_at = clock_millis, .splash_hold_ms = 2000, .frame_at = clock_millis
     };
     color_scene_origins[current_dialog_depth()] = clock_millis;
@@ -6083,7 +6103,7 @@ static void draw_dialog_overlay(SDL_Renderer *renderer, struct arcade_dialog *ov
         overlay->drawn_cursor_tick = overlay->cursor_tick;
         overlay->cursor_tick = (overlay->cursor_tick + 1) % 40;
     }
-    const int cursor_x = area.left + area.width + unit + (overlay->drawn_cursor_tick >= 20) - overlay->cursor->width;
+    const int cursor_x = area.left + area.width + unit + (overlay->drawn_cursor_tick >= overlay->cursor_shift_tick) - overlay->cursor->width;
     const int cursor_y = area.top + unit + area.height - overlay->cursor->height;
     dialog_pixels(overlay->cursor, pixels, bounds, cursor_x, cursor_y, true);
     draw_image(renderer, bounds.w, bounds.h, pixels,
@@ -6112,17 +6132,39 @@ static void end_arcade_run(void) {
     if (audio) SDL_ClearQueuedAudio(audio);
 }
 
-static void dispatch_life_zero(SDL_Renderer *renderer) {
+static void dispatch_life_zero(SDL_Renderer *renderer, unsigned first) {
     if (dialog.active || hud.game_over) return;
     const bool multiplayer = hud.multiplayer;
     const unsigned players = multiplayer ? ARCADE_PLAYERS : 1;
-    for (unsigned index = 0; index < players && !hud.game_over && !dialog.active; index++) {
+    for (unsigned index = first; index < players && !hud.game_over && !dialog.active; index++) {
         struct arcade_player_hud *status = &hud.players[index];
         if (status->life_state != ARCADE_LIFE_ACTIVE || status->life > 0) continue;
         status->life_state = ARCADE_LIFE_EXPIRED;
         if (status->life_zero || !multiplayer) {
             remember_frame(renderer);
+            hud_wait.next_player = index + 1;
             if (status->life_zero) status->life_zero();
+            else finish_after_hud_loss();
+            if (hud_wait.active) return;
+        }
+    }
+}
+
+enum { HUD_HANDLERS_DONE = ARCADE_PLAYERS + 1 };
+static void run_hud_events(SDL_Renderer *renderer, unsigned first_player) {
+    // Only a complete frame can suspend its sprite pass.
+    const bool dispatching = !arcade_hud_handlers_wait || hud_wait.dispatching;
+    if (dispatching) dispatch_life_zero(renderer, first_player);
+    if (hud_wait.active) return;
+    if (hud.timer_active && hud.visible[ARCADE_INFO_COUNTDOWN]) {
+        const uint64_t display_time = hud.game_over ? frame_millis : hud_clock();
+        const int64_t remaining = hud.deadline - (int64_t)display_time;
+        draw_countdown(renderer, remaining > 0 ? (int32_t)remaining : 0);
+        if (dispatching && !dialog.active && !hud.game_over && remaining <= 0) {
+            remember_frame(renderer);
+            hud.timer_active = false;
+            hud_wait.next_player = HUD_HANDLERS_DONE;
+            if (hud.countdown_end) hud.countdown_end();
             else finish_after_hud_loss();
         }
     }
@@ -6134,18 +6176,7 @@ static void draw_hud(SDL_Renderer *renderer) {
         if (hud.players[0].score_set && hud.visible[ARCADE_INFO_SCORE]) draw_score(renderer);
         if (hud.players[0].life_state == ARCADE_LIFE_ACTIVE && hud.visible[ARCADE_INFO_LIFE]) draw_lives(renderer);
     }
-    dispatch_life_zero(renderer);
-    if (hud.timer_active && hud.visible[ARCADE_INFO_COUNTDOWN]) {
-        const uint64_t display_time = hud.game_over ? frame_millis : clock_millis;
-        const int64_t remaining = hud.deadline - (int64_t)display_time;
-        draw_countdown(renderer, remaining > 0 ? (int32_t)remaining : 0);
-        if (!dialog.active && !hud.game_over && remaining <= 0) {
-            remember_frame(renderer);
-            hud.timer_active = false;
-            if (hud.countdown_end) hud.countdown_end();
-            else finish_after_hud_loss();
-        }
-    }
+    run_hud_events(renderer, 0);
 }
 
 #include "particle-host.inc"
@@ -6268,7 +6299,88 @@ void game_render_print(void *target, const char16_t *text, int32_t x, int32_t y,
     }
 }
 
+enum render_kind { RENDER_SPRITE, RENDER_PARTICLE, RENDER_CALLBACK, RENDER_SCROLL };
+struct render_entry {unsigned slot; int32_t z; uint64_t generation; enum render_kind kind;};
+static struct render_pass {
+    struct render_entry items[MAX_SPRITES + MAX_EFFECT_SOURCES + MAX_RENDER_CALLBACKS + ARCADE_SCROLL_LAYERS];
+    unsigned count, next;
+    uint64_t generation, delta;
+    bool draw_map, draw_info;
+} render_pass;
+
+static bool render_entry_exists(const struct render_entry *entry) {
+    if (entry->kind == RENDER_SPRITE) {
+        return sprites[entry->slot].alive && sprites[entry->slot].generation == entry->generation;
+    }
+    if (entry->kind == RENDER_PARTICLE) return effect_sources[entry->slot].generation == entry->generation;
+    return true;
+}
+
+static void draw_render_entries(SDL_Renderer *renderer) {
+    struct render_pass *pass = &render_pass;
+    for (; pass->next < pass->count; pass->next++) {
+        const struct render_entry entry = pass->items[pass->next];
+        if (pass->draw_map && (entry.z > TILEMAP_Z ||
+            (entry.z == TILEMAP_Z && entry.generation > tilemap_generation))) {
+            draw_tilemap(renderer);
+            pass->draw_map = false;
+        }
+        if (pass->draw_info && (entry.z > HUD_Z || (entry.z == HUD_Z && entry.generation > hud.generation))) {
+            pass->draw_info = false;
+            draw_hud(renderer);
+            if (hud_wait.active) return;
+        }
+        if (entry.kind == RENDER_SCROLL) {
+            draw_scroll_layer(renderer, &scroll_layers[entry.slot]);
+            continue;
+        }
+        if (entry.kind == RENDER_CALLBACK) {
+            const struct render_callback callback = render_callbacks[entry.slot];
+            callback.run(renderer, callback.locals);
+            continue;
+        }
+        if (!render_entry_exists(&entry)) continue;
+        if (entry.kind == RENDER_PARTICLE) {
+            draw_effect(renderer, &effect_sources[entry.slot]);
+            continue;
+        }
+        struct arcade_sprite *sprite = &sprites[entry.slot];
+        if (sprite->flags & ARCADE_INVISIBLE) continue;
+        draw_sprite(renderer, sprite, camera.rendered_x, camera.rendered_y, pass->delta);
+    }
+    if (pass->draw_map) draw_tilemap(renderer);
+    pass->draw_map = false;
+    if (pass->draw_info) {
+        pass->draw_info = false;
+        draw_hud(renderer);
+    }
+}
+
+// PXT walks its live sprite array. After a HUD wait, removals before the HUD
+// shift that array and sprites created by the handler extend it unsorted.
+static void resume_render_entries(SDL_Renderer *renderer) {
+    struct render_pass *pass = &render_pass;
+    unsigned removed = 0, count = 0;
+    for (unsigned index = 0; index < pass->count; index++) {
+        const struct render_entry entry = pass->items[index];
+        if (index < pass->next) removed += !render_entry_exists(&entry);
+        else if (render_entry_exists(&entry)) pass->items[count++] = entry;
+    }
+    for (unsigned index = 0; index < draw_count; index++) {
+        const unsigned slot = creation_order[index];
+        const struct arcade_sprite *sprite = &sprites[slot];
+        if (sprite->dialog_depth || !sprite->alive || sprite->generation <= pass->generation) continue;
+        pass->items[count++] = (struct render_entry){slot, sprite->z, sprite->generation, RENDER_SPRITE};
+    }
+    pass->count = count;
+    pass->next = removed < count ? removed : count;
+    draw_render_entries(renderer);
+}
+
 static void draw(SDL_Renderer *renderer, uint64_t delta) {
+    // Scene rendering is not reentrant. Dialogs over a waiting HUD handler
+    // draw on the unfinished screen instead of repainting the scene.
+    if (hud_wait.active) return;
     expire_legacy_speech_for_draw(0);
     // Dialog scenes are see-through. They own their background values,
     // but presentation keeps the original scene visible underneath.
@@ -6280,31 +6392,29 @@ static void draw(SDL_Renderer *renderer, uint64_t delta) {
         draw_parallax(renderer, &root_background.layers[index]);
     }
 
-    // Keep creation order intact for contact checks. Sort the visible subset by depth.
-    enum render_kind { RENDER_SPRITE, RENDER_PARTICLE, RENDER_CALLBACK, RENDER_SCROLL };
-    struct render_entry {unsigned slot; int32_t z; uint64_t generation; enum render_kind kind;};
-    struct render_entry items[MAX_SPRITES + MAX_EFFECT_SOURCES + MAX_RENDER_CALLBACKS + ARCADE_SCROLL_LAYERS];
-    unsigned visible = 0;
+    // Keep creation order intact for contact checks. Sort the scene's entries by depth.
+    struct render_entry *items = render_pass.items;
+    unsigned count = 0;
     for (unsigned index = 0; index < draw_count; index++) {
         const unsigned slot = creation_order[index];
         const struct arcade_sprite *sprite = &sprites[slot];
-        if (sprite->dialog_depth || (sprite->flags & ARCADE_INVISIBLE)) continue;
-        items[visible++] = (struct render_entry){slot, sprite->z, sprite->generation, RENDER_SPRITE};
+        if (sprite->dialog_depth) continue;
+        items[count++] = (struct render_entry){slot, sprite->z, sprite->generation, RENDER_SPRITE};
     }
     for (unsigned index = 0; index < MAX_EFFECT_SOURCES; index++) {
         const struct effect_source *source = &effect_sources[index];
         if (!source->particles) continue;
-        items[visible++] = (struct render_entry){index, effect_definitions[source->kind].z, source->generation, RENDER_PARTICLE};
+        items[count++] = (struct render_entry){index, effect_definitions[source->kind].z, source->generation, RENDER_PARTICLE};
     }
     for (unsigned index = 0; index < render_callback_count; index++) {
         const struct render_callback callback = render_callbacks[index];
-        items[visible++] = (struct render_entry){index, callback.z, callback.generation, RENDER_CALLBACK};
+        items[count++] = (struct render_entry){index, callback.z, callback.generation, RENDER_CALLBACK};
     }
     for (unsigned index = 0; index < ARCADE_SCROLL_LAYERS; index++) {
         const struct arcade_scroll_layer *layer = &scroll_layers[index];
-        if (layer->generation) items[visible++] = (struct render_entry){index, layer->z, layer->generation, RENDER_SCROLL};
+        if (layer->generation) items[count++] = (struct render_entry){index, layer->z, layer->generation, RENDER_SCROLL};
     }
-    for (unsigned index = 1; index < visible; index++) {
+    for (unsigned index = 1; index < count; index++) {
         const struct render_entry entry = items[index];
         unsigned position = index;
         while (position && (items[position - 1].z > entry.z ||
@@ -6314,41 +6424,29 @@ static void draw(SDL_Renderer *renderer, uint64_t delta) {
         }
         items[position] = entry;
     }
-    bool draw_map = tilemap != NULL;
+    render_pass.count = count;
+    render_pass.next = 0;
+    render_pass.generation = sprite_generation;
+    render_pass.delta = delta;
+    render_pass.draw_map = tilemap != NULL;
     // The modal scene shows the previous scene's backdrop and sprites.
     // The scene-local info renderer draws only while its scene is active.
-    bool draw_info = hud.generation != 0 && !dialog.active;
-    for (unsigned index = 0; index < visible; index++) {
-        const struct render_entry entry = items[index];
-        if (draw_map && (entry.z > TILEMAP_Z ||
-            (entry.z == TILEMAP_Z && entry.generation > tilemap_generation))) {
-            draw_tilemap(renderer);
-            draw_map = false;
-        }
-        if (draw_info && (entry.z > HUD_Z || (entry.z == HUD_Z && entry.generation > hud.generation))) {
-            draw_hud(renderer);
-            draw_info = false;
-        }
-        if (entry.kind == RENDER_SCROLL) {
-            draw_scroll_layer(renderer, &scroll_layers[entry.slot]);
-            continue;
-        }
-        if (entry.kind == RENDER_CALLBACK) {
-            const struct render_callback callback = render_callbacks[entry.slot];
-            callback.run(renderer, callback.locals);
-            continue;
-        }
-        if (entry.kind == RENDER_PARTICLE) {
-            struct effect_source *source = &effect_sources[entry.slot];
-            if (source->generation == entry.generation) draw_effect(renderer, source);
-            continue;
-        }
-        struct arcade_sprite *sprite = &sprites[entry.slot];
-        if (!sprite->alive || sprite->generation != entry.generation) continue;
-        draw_sprite(renderer, sprite, camera.rendered_x, camera.rendered_y, delta);
+    render_pass.draw_info = hud.generation != 0 && !dialog.active;
+    draw_render_entries(renderer);
+}
+
+static void reveal_hud_screen(void) {
+    if (!hud_wait.hidden) return;
+    if (SDL_UpdateTexture(canvas, NULL, hud_wait.screen, WIDTH * sizeof(*hud_wait.screen)) < 0) {
+        fail("Resume Arcade HUD frame");
     }
-    if (draw_map) draw_tilemap(renderer);
-    if (draw_info) draw_hud(renderer);
+    hud_wait.hidden = false;
+}
+
+static void read_hud_screen(SDL_Renderer *renderer, uint32_t *pixels) {
+    if (SDL_RenderReadPixels(renderer, NULL, SDL_PIXELFORMAT_ARGB8888, pixels, WIDTH * sizeof(*pixels)) < 0) {
+        fail("Capture Arcade HUD frame");
+    }
 }
 
 uint64_t game_runtime_ms(void) {
@@ -6428,6 +6526,7 @@ static uint64_t advance_dialog_frame(void) {
 
 static void draw_dialog_frame(SDL_Renderer *renderer, unsigned page, uint64_t delta) {
     const unsigned depth = current_dialog_depth();
+    reveal_hud_screen();
     update_camera(&dialog.camera);
     destroy_offscreen_sprites(depth, dialog.camera.draw_x, dialog.camera.draw_y);
     update_legacy_speech(depth, &dialog.camera, delta);
@@ -6610,7 +6709,14 @@ void game_play_tone_playable_fiber(int32_t pitch, int32_t duration, struct arcad
 
 static void run_resumed_fiber(struct arcade_fiber *fiber) {
     fiber->run(fiber);
-    if (fiber == &frame_script && !frame_script.run && dialog.active) {
+    if (fiber == &frame_script && !frame_script.run && dialog.active && hud_wait.active) {
+        // The old worker leaves its frame while another dialog owns the screen.
+        const uint64_t opened_at = dialog_parent_count ? dialog_parents[0].opened_at : dialog.opened_at;
+        if (hud.timer_active) hud.deadline += (int64_t)(opened_at - hud_wait.origin);
+        hud_wait.active = hud_wait.hidden = hud_wait.clock_frozen = false;
+        frame_callbacks_pending = false;
+        physics.restored = false;
+    } else if (fiber == &frame_script && !frame_script.run && dialog.active) {
         // A later pop can restart the already-finished parent worker directly.
         frame_callbacks_pending = false;
         physics.restored = false;
@@ -6847,6 +6953,15 @@ void game_start_frame_script(void (*run)(struct arcade_fiber *), void *locals) {
     if (hud.game_over) return;
     frame_script = (struct arcade_fiber){.run = run, .locals = locals};
     run(&frame_script);
+}
+
+void game_start_hud_script(void (*run)(struct arcade_fiber *), void *locals) {
+    if (hud.game_over) return;
+    game_start_frame_script(run, locals);
+    if (hud.game_over || !frame_script.run) return;
+    hud_wait.active = true;
+    if (!hud_wait.clock_frozen) hud_wait.origin = clock_millis;
+    hud_wait.clock_frozen = true;
 }
 
 void game_start_tile_script(void (*run)(struct arcade_fiber *), const void *locals, size_t size) {
@@ -7283,17 +7398,60 @@ static void finish_frame_state(uint64_t delta) {
     update_status_bars();
 }
 
-static void finish_frame(SDL_Renderer *renderer, uint64_t millis, uint64_t delta) {
-    if (physics.restored) {
-        // The restored EventContext polls until the old worker has left
-        // its frame callbacks before starting a fresh frame worker.
-        const uint64_t elapsed = millis - physics.restart_poll_origin;
-        physics.restart_at = millis + CONDITION_POLL_MS - elapsed % CONDITION_POLL_MS;
-        physics.restored = false;
+static void restart_restored_worker(uint64_t millis) {
+    if (!physics.restored) return;
+    // The restored EventContext polls until the old worker has left
+    // its frame callbacks before starting a fresh frame worker.
+    const uint64_t elapsed = millis - physics.restart_poll_origin;
+    physics.restart_at = millis + CONDITION_POLL_MS - elapsed % CONDITION_POLL_MS;
+    physics.restored = false;
+}
+
+static void suspend_hud_frame(SDL_Renderer *renderer) {
+    frame_callbacks_pending = true;
+    if (dialog.active) {
+        const uint64_t modal_delta = advance_dialog_frame();
+        draw_dialog_frame(renderer, dialog.page, modal_delta);
+        return;
     }
+    read_hud_screen(renderer, hud_wait.screen);
+    if (SDL_UpdateTexture(canvas, NULL, hud_wait.displayed, WIDTH * sizeof(*hud_wait.displayed)) < 0) {
+        fail("Suspend Arcade HUD frame");
+    }
+    hud_wait.hidden = true;
+}
+
+static void resume_hud_frame(SDL_Renderer *renderer, uint64_t millis) {
+    if (hud_wait.hidden) reveal_hud_screen();
+    else read_hud_screen(renderer, hud_wait.displayed);
+    hud_wait.active = false;
+    frame_callbacks_pending = false;
+    if (physics.restored) frame_millis = millis;
+    if (hud_wait.next_player != HUD_HANDLERS_DONE) {
+        hud_wait.dispatching = true;
+        run_hud_events(renderer, hud_wait.next_player);
+        hud_wait.dispatching = false;
+    }
+    const bool finished_during_draw = hud.game_over;
+    if (!hud_wait.active && !hud.game_over) {
+        resume_render_entries(renderer);
+        restart_restored_worker(millis);
+        // Without a scene change, the next frame's delta covers the wait.
+        if (!physics.restart_at) hud_wait.clock_frozen = false;
+    }
+    if (fiber_order) tick_fibers(millis, true, false);
+    if (!finished_during_draw && hud.game_over) remember_frame(renderer);
+    if (hud_wait.active && !hud.game_over) suspend_hud_frame(renderer);
+}
+
+static void finish_frame(SDL_Renderer *renderer, uint64_t millis, uint64_t delta) {
     if (hud.game_over) return;
     finish_frame_state(delta);
+    if (arcade_hud_handlers_wait) memcpy(hud_wait.displayed, last_frame, sizeof(last_frame));
+    hud_wait.dispatching = true;
     draw(renderer, delta);
+    hud_wait.dispatching = false;
+    if (!hud_wait.active) restart_restored_worker(millis);
     const bool finished_during_draw = hud.game_over;
     // PXT queues overlap effects after the frame. The next draw presents them.
     if (!hud.game_over) dispatch_overlaps();
@@ -7304,6 +7462,7 @@ static void finish_frame(SDL_Renderer *renderer, uint64_t millis, uint64_t delta
     // this frame's shading. A finish during the draw may already have captured
     // the screen at an earlier HUD phase.
     if (!finished_during_draw && hud.game_over) remember_frame(renderer);
+    if (hud_wait.active && !hud.game_over) suspend_hud_frame(renderer);
 }
 
 static void resume_tile_handler(struct arcade_fiber *fiber) {
@@ -7457,6 +7616,11 @@ static void update(SDL_Renderer *renderer, uint64_t millis) {
         // The restored scene renders immediately with zero scene-time delta.
     }
     if (hud.game_over) return;
+    if (hud_wait.active && dialog_busy()) {
+        // The last dialog image stays up until the HUD handler resumes.
+        frame_millis = millis;
+        return;
+    }
     if (tile_chain->suspended || (frame_callbacks_pending && dialog_busy())) {
         frame_millis = millis;
         if (tile_chain->suspended && !tile_chain->waiting_for_dialog) return;
@@ -7473,19 +7637,32 @@ static void update(SDL_Renderer *renderer, uint64_t millis) {
             if (fiber_order) tick_fibers(millis, true, false);
             return;
         }
-        frame_callbacks_pending = false;
-        if (physics.restored) frame_millis = millis;
-        finish_frame(renderer, millis, physics.delta);
-        return;
+        if (hud_wait.active) {
+            resume_hud_frame(renderer, millis);
+            if (hud_wait.active || hud.game_over || dialog_busy() || physics.restart_at) return;
+            // An overlong PXT frame yields for one millisecond before the next.
+            if (hud.timer_active) hud.deadline--;
+            remember_frame(renderer);
+        } else {
+            frame_callbacks_pending = false;
+            if (physics.restored) frame_millis = millis;
+            finish_frame(renderer, millis, physics.delta);
+            return;
+        }
     }
     if (!root_frame_in_progress() && physics.restart_at) {
         frame_millis = millis;
         if (millis < physics.restart_at) {
-            draw(renderer, 0);
+            // The frame that waited in its HUD stays up until the new worker starts.
+            if (!hud_wait.clock_frozen) draw(renderer, 0);
             return;
         }
         // The registered EventContext begins with a zero-delta frame.
         physics.restart_at = 0;
+        if (hud_wait.clock_frozen) {
+            if (hud.timer_active) hud.deadline += (int64_t)(millis - hud_wait.origin);
+            hud_wait.clock_frozen = false;
+        }
     }
     if (!root_frame_in_progress()) {
         const uint64_t delta = millis - frame_millis;
@@ -7681,7 +7858,7 @@ static void close_dialog(void) {
             physics.restart_poll_origin = dialog.poll_origin;
         }
         // Only the outer dialog owns the countdown and particle suspension.
-        if (hud.timer_active) hud.deadline += (int64_t)(clock_millis - dialog.opened_at);
+        if (hud.timer_active && !hud_wait.clock_frozen) hud.deadline += (int64_t)(clock_millis - dialog.opened_at);
         dialog.active = false;
         // The restored EventContext renders on the modal worker's frame phase.
         // Particle motion uses that wall clock, independently of scene physics.
@@ -8550,6 +8727,7 @@ int main(int argc, char **argv) {
             || SDL_SetRenderTarget(renderer, canvas) < 0) fail("Create Arcade framebuffer");
     color(renderer, 15);
     if (SDL_RenderClear(renderer) < 0) fail("Clear Arcade framebuffer");
+    remember_frame(renderer);
     SDL_AudioSpec format = {.freq = AUDIO_RATE, .format = AUDIO_S16SYS, .channels = 1, .samples = 512};
     audio = SDL_OpenAudioDevice(NULL, 0, &format, NULL, 0);
     if (!audio) fail("Open SDL audio");
