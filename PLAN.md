@@ -102,7 +102,7 @@ Rules for this file (read before editing):
 
 ## MakeCode Arcade packaged execution — [runbook](notes/makecode-linux-audit.md), [native app roadmap](docs/NATIVE-APP-COMPILATION-ROADMAP.md)
 
-- MC-PACKAGE: qualify one newly admitted route through Brickwright's native export and Linux package entry points on each claimed architecture.
+- MC-PACKAGE: qualify one newly admitted route through CrispWright's native export and Linux package entry points on each claimed architecture.
   *Done when:* the packaged artifact launches headlessly, accepts input, renders the expected frames and exits, with the artifact and receipt tied to the tested commit.
 
 ## 386 machines — [notes](notes/386-machines.md), [wired tasks](docs/BREADBOARD-ROADMAP.md#bb-pc)
