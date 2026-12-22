@@ -176,6 +176,7 @@ case "$2" in
 esac
 `;
         writeFileSync(join(dir, 'gh'), stub, {mode: 0o755});
+        // gate-shapes-allow: runs the step's own bash loop, as the workflow's `shell: bash` does.
         const out = execFileSync('bash', ['-c', `set -euo pipefail\n${loop}\necho "RESULT=$published"`], {
             env: {...process.env, PATH: `${dir}:${process.env.PATH}`, GITHUB_SHA: 'ours'}, encoding: 'utf8'
         });

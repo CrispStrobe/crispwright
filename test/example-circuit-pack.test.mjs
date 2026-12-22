@@ -4,8 +4,7 @@
 // a member through lib/example-files.js. Both halves are exercised here.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {execFileSync} from 'node:child_process';
-import {readFileSync} from 'node:fs';
+import {readdirSync, readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {CIRCUIT_PACK, packedCircuitMember, fetchExampleFile, forgetCircuitPacks}
     from '../overlay/scratch-gui/src/lib/example-files.js';
@@ -90,8 +89,10 @@ test('the build packs example circuits and the app reads them only through the h
 
 test('no app source fetches an example circuit, bench or fixture by its own file name', () => {
     // fetchExampleBench and the CrispLib firmware export once did (CI: stm32f030 "Circuit HTTP 404").
-    const files = execFileSync('git', ['ls-files', 'overlay/scratch-gui/src'], {cwd: root, encoding: 'utf8'})
-        .split('\n').filter(file => /\.(?:js|jsx|mjs)$/.test(file) && !file.endsWith('lib/example-files.js'));
+    const files = readdirSync(`${root}overlay/scratch-gui/src`, {recursive: true})
+        .map(file => `overlay/scratch-gui/src/${file}`)
+        .filter(file => /\.(?:js|jsx|mjs)$/.test(file) && !file.endsWith('lib/example-files.js'));
+    assert.ok(files.length > 500, `walked only ${files.length} app sources`);
     const direct = /\b(?:fetch|fetcher|fetchAsset|fetchImpl|load)\(\s*`examples\/\$\{[^}`]*(?:circuit|bench|fixture)[^}`]*\}/i;
     const offenders = files.filter(file => direct.test(readFileSync(`${root}${file}`, 'utf8')));
     assert.deepEqual(offenders, []);

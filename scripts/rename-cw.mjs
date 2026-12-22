@@ -208,6 +208,7 @@ export function run({root = ROOT, mode = 'apply', log = console.log} = {}) {
     let excludedResidue = 0;
     for (const file of files) {
         const text = readText(root, file);
+        // gate-shapes-allow: null is a binary file, which has no prose to rename.
         if (text === null) continue;
         if (isExcluded(file)) {
             if (mode === 'report') excludedResidue += (text.match(RESIDUE) || []).length;
