@@ -45,7 +45,10 @@ const UI_TEXT = Object.freeze({
         deltaTime: 'ΔTime',
         rmsVs: 'RMS A vs B',
         overlayLabel: 'Run B (Current)',
-        noRunA: 'Record or run once, then click Save Run A.'
+        noRunA: 'Record or run once, then click Save Run A.',
+        loadFloor: 'Put the robot on this mat',
+        floorLoaded: 'The robot is on this mat: Run scores it live.',
+        noFloor: 'This mat has no 3D floor yet: preview only, no live score.'
     }),
     de: Object.freeze({
         title: 'Aufgabenmatten',
@@ -72,7 +75,10 @@ const UI_TEXT = Object.freeze({
         deltaTime: 'ΔZeit',
         rmsVs: 'RMS A vs. B',
         overlayLabel: 'Lauf B (Aktuell)',
-        noRunA: 'Erst fahren, dann „Lauf A speichern“ wählen.'
+        noRunA: 'Erst fahren, dann „Lauf A speichern“ wählen.',
+        loadFloor: 'Roboter auf diese Matte setzen',
+        floorLoaded: 'Der Roboter steht auf dieser Matte: Start wertet live.',
+        noFloor: 'Diese Matte hat noch keinen 3D-Boden: nur Vorschau, keine Live-Wertung.'
     })
 });
 
