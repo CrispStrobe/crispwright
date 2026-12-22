@@ -1,8 +1,8 @@
 # LEGO MINDSTORMS `.lms` projects
 
-Brickwright can open a MINDSTORMS Robot Inventor `.lms` file from **File →
+CrispWright can open a MINDSTORMS Robot Inventor `.lms` file from **File →
 Load from your computer**. An `.lms` file is a ZIP containing `manifest.json`,
-`scratch.sb3`, and optionally `icon.svg`. Brickwright opens the embedded Scratch
+`scratch.sb3`, and optionally `icon.svg`. CrispWright opens the embedded Scratch
 project and retains the LEGO manifest and icon. For a project opened this way,
 **File → Save as LEGO MINDSTORMS (.lms)** writes the current project back into
 the wrapper, preserving any additional archive entries. An unedited import
@@ -19,7 +19,7 @@ brickwright mindstorms export project.sb3 --template 'Projekt 33.lms' --out revi
 ```
 
 Keep the source `.lms` file as the export template: it carries LEGO-only
-project settings, remote widgets, animations, and artwork. Brickwright does
+project settings, remote widgets, animations, and artwork. CrispWright does
 not execute LEGO `flipper` blocks or translate Brickwright-only blocks into
 MINDSTORMS blocks. The USB pseudocode runner is a separate route for live
 hub control.

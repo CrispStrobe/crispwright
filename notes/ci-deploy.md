@@ -240,7 +240,7 @@ module by module, over half of the vendor chunk was three things no first paint 
 **What moved, and where the seam is:**
 
 - `overlay/scratch-vm/src/extension-support/extension-manager.js`: the registry is now
-  two maps. `builtinExtensions` (synchronous: pen, makeymakey, and every Brickwright hardware
+  two maps. `builtinExtensions` (synchronous: pen, makeymakey, and every CrispWright hardware
   extension the lessons reach for first) and `lazyBuiltinExtensions` (one `import()` per
   extension, each its own chunk). `loadExtensionURL` — the promise the extension library and
   the project loader already await — resolves lazy ids through `_loadLazyBuiltinExtension`,

@@ -1,9 +1,9 @@
 # Add or repair a Circuit gallery example
 
 The shared Circuit gallery is authored in `sb3-creator/examples/` and
-packaged in Brickwright under `overlay/scratch-gui/examples/`. Make the source
-change in sb3-creator, then bring the reviewed revision into Brickwright.
-For a change to the editor's loading behavior, work in Brickwright. For a
+packaged in CrispWright under `overlay/scratch-gui/examples/`. Make the source
+change in sb3-creator, then bring the reviewed revision into CrispWright.
+For a change to the editor's loading behavior, work in CrispWright. For a
 change to a shared part or electrical model, follow the
 [repository ownership guide](DEVELOPMENT.md#find-the-right-repository).
 
@@ -49,7 +49,7 @@ agreement.
 ## Adopt the source revision
 
 After review, use a clean sb3-creator checkout at the exact revision to be
-shipped. Run from the Brickwright checkout root.
+shipped. Run from the CrispWright checkout root.
 
 ```sh
 npm run sync:examples -- --dir /path/to/sb3-creator --pin

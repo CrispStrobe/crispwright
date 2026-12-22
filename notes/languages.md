@@ -66,7 +66,7 @@ The matrix and older boot notes contain historical states. Reconcile actual
 callers and current pins before changing a capability: Pico reset and several
 PXT/native paths are already implemented. The existing
 [Code/Pico ownership claim](../lanes/2026-11-27-code-document-pico-ownership.md)
-and [integration PR #1855](https://github.com/CrispStrobe/brickwright/pull/1855)
+and [integration PR #1855](https://github.com/CrispStrobe/crispwright/pull/1855)
 remain with their owners; their unmerged candidate is not main acceptance.
 
 ### Delivery sequence

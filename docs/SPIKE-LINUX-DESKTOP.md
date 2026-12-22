@@ -6,7 +6,7 @@ and actual tester availability, start with the
 This document describes the builder and its finite Linux acceptance boundary;
 it does not authorize a new build or establish production-runtime distribution.
 
-The offline builder assembles a Linux x64 `.deb` from a built Brickwright GUI,
+The offline builder assembles a Linux x64 `.deb` from a built CrispWright GUI,
 a separately supplied Renode distribution and the closed MicroPython support
 profile. Optional source-built guest and full NuttX profiles can be included.
 It does not download firmware, bundle external user images, upload artifacts,

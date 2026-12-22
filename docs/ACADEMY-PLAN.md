@@ -1,4 +1,4 @@
-# Brickwright Academy — programming curriculum and learning infrastructure
+# CrispWright Academy — programming curriculum and learning infrastructure
 
 For learner steps and progress recovery, see the [Academy Python walkthrough](LESSON-WORKFLOWS.md#start-the-academy-python-trial).
 
@@ -77,7 +77,7 @@ for external hardware, accounts, AI or server-side grading. It should be
 usable as an independent course, searchable reference, practice environment
 and library of runnable, editable examples. After the foundation, offer
 optional applied game, electronics, robot and MicroPython paths that use
-Brickwright's real simulation/device capabilities. Preserve the existing
+CrispWright's real simulation/device capabilities. Preserve the existing
 engineering lessons and offer cross-representation transitions when fidelity
 is established. Later JavaScript, C, BASIC, Pascal, Forth, Tcl, Lisp,
 assembly, hardware and computer-architecture courses must be able to reuse
@@ -140,7 +140,7 @@ generated packages independently.
 One educational engine, many declarative course packs. Keep content,
 curriculum ordering, activity presentation, assessment, execution, persistence,
 and license/provenance separate. The learning UI must be able to reference
-an ordinary Brickwright project, a console program, a simulator experiment
+an ordinary CrispWright project, a console program, a simulator experiment
 or an external manual observation. A language-specific adapter is only
 responsible for execution, diagnostics and capability-specific grading, not
 navigation, Markdown, licensing or storage.

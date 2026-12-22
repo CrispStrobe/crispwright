@@ -27,7 +27,7 @@ node --import ./scripts/lib/register-gui-scope.mjs --test test/gpascal-code.test
 node --import ./scripts/lib/register-gui-scope.mjs scripts/verify-gpascal-modules.mjs
 ```
 
-To exercise the rendered editor, serve the assembled Brickwright frontend and run
+To exercise the rendered editor, serve the assembled CrispWright frontend and run
 
 ```sh
 node --import ./scripts/lib/register-gui-scope.mjs scripts/verify-code-gpascal.mjs http://127.0.0.1:8617/

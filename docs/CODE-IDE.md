@@ -263,7 +263,7 @@ is a useful interaction reference for nearby Run/Debug/Stop/Step actions,
 search, procedure navigation and variable inspection. Its
 [native debugger](https://github.com/rtrussell/BBCSDL/blob/master/lib/sdldebug.bbc)
 uses BBC BASIC-specific tracing, native access and temporary-file communication.
-Brickwright implements its own browser-compatible adapter boundary. The pinned
+CrispWright implements its own browser-compatible adapter boundary. The pinned
 CrispBASIC [native](../packages/crisp-basic/src/capabilities.mjs) and
 [WASM](../packages/crisp-basic/src/wasm-capabilities.mjs) capability records
 currently report source pause, step, breakpoints, variables and call stacks as

@@ -1,4 +1,4 @@
-# Brickwright plan
+# CrispWright plan
 
 Rules for this file (read before editing):
 
@@ -41,17 +41,17 @@ Rules for this file (read before editing):
 - EMBED-0: inventory file provenance, supplier ownership and media terms; define versioned CPU and machine APIs.
   *Done when:* the inventory and API boundaries are recorded in docs/REUSABLE-EMULATORS.md.
 - EMBED-1/2: a reusable 6502/65C02 package, then Z80 with CP/M and Spectrum profiles separate from the CPU.
-  *Done when:* an external CLI and one Brickwright consumer pass against the same artifact.
+  *Done when:* an external CLI and one CrispWright consumer pass against the same artifact.
 - EMBED-3/4: standalone x86 PC runner on the shared worker; then CARDIAC, CP1, Microtronic, circuit simulation, RV32.
   *Done when:* each package meets its release criteria in docs/REUSABLE-EMULATORS.md, after the license audit.
 - EMBED-5: versioned ESM/TypeScript API, CLI and browser worker; W65C02 and NMOS 6502 first, then Z80.
-  *Done when:* an external consumer and Brickwright use the same release and pass the same fixture.
+  *Done when:* an external consumer and CrispWright use the same release and pass the same fixture.
 - EMBED-6/7: standalone Node/V8 and Deno binaries on macOS, Linux, Windows; then measure Bun and QuickJS on the same fixtures.
   *Done when:* the runtime choice is backed by guest parity, size, startup, throughput and clean-target runs.
 - EMBED-8: Porffor native AOT of the unchanged 6502 and Z80 cores.
   *Done when:* the generated C is reproducible and matches the reference CPU and bus traces on every advertised target.
 - EMBED-9: embeddable browser player and Tauri installers; other desktop architectures and mobile separately.
-  *Done when:* one session API drives standalone and Brickwright surfaces and each installer passes signed clean-machine checks.
+  *Done when:* one session API drives standalone and CrispWright surfaces and each installer passes signed clean-machine checks.
 - EMBED-10: repeat x86 timing comparisons on a quiet host and add TOPBENCH and Whetstone before changing the default runtime.
   *Done when:* repeated FreeDOS, TOPBENCH and Whetstone runs agree on guest outcomes with valid baseline and candidate comparisons.
 
@@ -140,7 +140,7 @@ Rules for this file (read before editing):
 - P4 · Complete the remaining processor, lab and graphics tasks and compare wired logic with exported HDL.
   *Done when:* each named design passes its own reference and fault tests, and FPGA-03–05 record synthesis, trace parity and hardware results separately.
 
-- Retrocomputer/console breadboards · RB-P0–P5 · deliver the [strict permissive profile and machine tasks](docs/BREADBOARD-ROADMAP.md#retrocomputer-and-console-breadboards) across Brickwright, bw-board, bw-circuit-ui and bw-parts. Prioritize Spectrum, CPC and C64; then MSX1/SG-1000, VIC-20, NES, Atari 2600, Master System, Game Boy/Color, Apple II and Amiga as their dependencies qualify.
+- Retrocomputer/console breadboards · RB-P0–P5 · deliver the [strict permissive profile and machine tasks](docs/BREADBOARD-ROADMAP.md#retrocomputer-and-console-breadboards) across CrispWright, bw-board, bw-circuit-ui and bw-parts. Prioritize Spectrum, CPC and C64; then MSX1/SG-1000, VIC-20, NES, Atari 2600, Master System, Game Boy/Color, Apple II and Amiga as their dependencies qualify.
   *Done when:* each machine meets its own original-ROM, wiring/fault, debugger and delivery DoD, and the RB-LIC gates establish the full required permissive dependency/asset/tool chain, including remediation of current MPL packages. Track independently qualified simulation and hardware claims.
 
 ## Circuits, instruments and CrispLib peripherals — [notes](notes/circuits.md)
@@ -300,5 +300,5 @@ Rules for this file (read before editing):
   *Done when:* tiered verification produces deterministic JSON/HTML reports and the live-vs-batch gate passes across reference RC/RLC/nonlinear fixtures.
 - **MODEL-PROVENANCE-CMP:** model provenance badges and a side-by-side model comparator in the part picker.
   *Done when:* the part picker displays provenance badges and renders live overlaid comparison curves for at least 2 candidate transistors/op-amps.
-- **RENAME-CW (remaining gap):** the GitHub repositories are renamed (`crispwright`, `cw-board`, `cw-circuit-ui`, `crispwright-bridges`), but the source still imports `bw-board` and `bw-circuit-ui` (about 1,800 tracked files), `package.json` is named `brickwright`, and CI paths use the old names.
-  *Done when:* `git grep -l "bw-board\|bw-circuit-ui\|brickwright-bridges"` finds only HISTORY.md and notes, package names and `vendor-pins.json` use `cw-*`, and the unit and CI gates stay green.
+- **RENAME-CW — finish the `Brickwright` → `CrispWright`, `bw-*` → `cw-*` sweep (phases B–D):** [notes/rename-cw.md](notes/rename-cw.md) classifies what is left and lists the kept persisted and external identifiers; `scripts/rename-cw.mjs` applies each phase. B: repo URLs/slugs in code, tests and workflows (with seal reverse-hunks), package key `bw-board` → `cw-board`, root package `crispwright` (lockfile-only), in-repo `bw-board`/`bw-parts` paths. C: after cw-circuit-ui#299 merges, pin move and key `bw-circuit-ui` → `cw-circuit-ui`. D: UI strings and code identifiers.
+  *Done when:* each phase is in `APPLIED` in `scripts/rename-cw.mjs`, `node scripts/rename-cw.mjs --check` passes, `pin:packages --check` and the mirrors check pass, and `--report` shows only `kept:*` classes and excluded paths.

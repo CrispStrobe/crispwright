@@ -36,7 +36,7 @@ Numbers in each supplier column share its task prefix. The parts repository
 supplies geometry and pin identities. The engine supplies
 behavior and diagnostics. The editor owns placement, instruments and generators.
 Author shared gallery examples in [sb3-creator](https://github.com/CrispStrobe/sb3-creator/tree/main/examples)
-and [sync them](CIRCUIT-EXAMPLE-AUTHORING.md) to Brickwright. Keep the ROM,
+and [sync them](CIRCUIT-EXAMPLE-AUTHORING.md) to CrispWright. Keep the ROM,
 lesson, source profile, project state and installed-app checks together here
 or in the referenced example source, according to their existing ownership.
 
@@ -282,7 +282,7 @@ Supplier plans for this lane:
   own editable circuit kits, placement, instrumentation and interactions.
 - [bw-parts tasks RB-PART](https://github.com/CrispStrobe/cw-parts/blob/main/docs/BREADBOARD-ROADMAP.md)
   own package geometry, pin identities, breakout/module contracts and part origins.
-- Brickwright owns profile selection, Code/Machines/Controller/Debugger
+- CrispWright owns profile selection, Code/Machines/Controller/Debugger
   integration, licensing closure, curriculum and end-to-end release evidence.
   Coordinate reusable changes with [chips](https://github.com/CrispStrobe/chips),
   compiler and firmware suppliers through their existing repositories. Adopt
@@ -320,7 +320,7 @@ with permission for every file.
   permissive grants covering required files and contributors or qualified
   replacements before a strict integrated release. Separately audit
   [bw-board](https://github.com/CrispStrobe/cw-board/blob/master/THIRD-PARTY.md)
-  including test fixtures and the whole Brickwright dependency closure.
+  including test fixtures and the whole CrispWright dependency closure.
 - [chips NOTICE](../overlay/scratch-gui/static/chips/NOTICE) credits the
   Pepto VIC-II palette without explicit license terms and a tedplay-derived
   SID implementation under the Unlicense. Review the exact pin, all

@@ -2,9 +2,9 @@
 
 For editor steps and export formats, see [Artwork and sound workflows](ARTWORK-WORKFLOWS.md).
 
-Brickwright projects remain ordinary `.sb3` archives. `project.json` names the
-SVG/PNG costume assets that Scratch, TurboWarp, and older Brickwright read and
-render. Brickwright also stores editable source in
+CrispWright projects remain ordinary `.sb3` archives. `project.json` names the
+SVG/PNG costume assets that Scratch, TurboWarp, and older CrispWright read and
+render. CrispWright also stores editable source in
 `brickwright/artwork/v1.json`. This stable ZIP entry has versioned payloads
 and documents; it never replaces
 or changes the Scratch assets. An older reader can ignore it.
@@ -100,7 +100,7 @@ selection transforms and masks remain ahead.
 
 - Save and load paths in the browser and native project importer read/write the
   source entry. They leave `project.json` and the Scratch costume assets intact.
-  The browser save writes artwork and other Brickwright state in one ZIP pass.
+  The browser save writes artwork and other CrispWright state in one ZIP pass.
 - Existing costumes acquire a one-layer source document. Vector edits store an
   editable SVG layer. The palette pixel editor stores dimensions, scale and
   individual palette indices; on reopen it reads those pixels from the source.
@@ -180,17 +180,17 @@ selection transforms and masks remain ahead.
 
 The source schema is versioned. Changes to its meaning require a new version
 and migration; broadening the editor must not make older `.sb3` projects
-unreadable or silently discard source data from a newer Brickwright.
+unreadable or silently discard source data from a newer CrispWright.
 
 ## MakeCode Arcade pixel-art parity
 
 The target is the [MakeCode asset-editor shortcut contract](https://github.com/Microsoft/pxt/blob/master/docs/asset-editor-shortcuts.md)
 and its [image, palette and sprite-sheet model](https://arcade.makecode.com/developer/images),
-in addition to Brickwright's editable layers and `.sb3` compatibility. Track
+in addition to CrispWright's editable layers and `.sb3` compatibility. Track
 these as separate capabilities so a familiar-looking toolbar does not conceal
 missing data or export behavior.
 
-| Capability | Brickwright status | Next work |
+| Capability | CrispWright status | Next work |
 | --- | --- | --- |
 | Pen, eraser, fill, line, rectangle, circle, eyedropper, marquee, pan | Available, including brush sizes 1–8, filled shapes, marquee copy/cut/paste, and keyboard tool shortcuts | Test selection and toolbar interaction on iPad |
 | Flip and quarter-turn, with selection scope | Available, with touch buttons, undo, and arrow-key selection moves | Test on iPad |
@@ -203,7 +203,7 @@ missing data or export behavior.
 Custom palettes have a version 2 document unless the costume also has
 animation frames, in which case it uses version 3. The ZIP entry path stays
 stable, while its payload version follows the newest document present.
-Older Brickwright treats the payload as future data and preserves it when the
+Older CrispWright treats the payload as future data and preserves it when the
 rendered costumes are unchanged. Animation frames use version 3 documents; the
 active frame is repeated in `layers` for the Scratch render, and all frames
 remain in `animation.frames`.

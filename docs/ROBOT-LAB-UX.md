@@ -429,7 +429,7 @@ The starting values from §6 were kept: every gate reading lies well inside them
 
 ## 14. Studio mouse, coach marks, Ctrl-glide (2026-10-20)
 
-- **Mouse buttons** (the shortcut sheet, kept on this device): *Brickwright* (left or middle drag turns
+- **Mouse buttons** (the shortcut sheet, kept on this device): *CrispWright* (left or middle drag turns
   the view, right drag slides it) or *like Studio and LDD* (right drag turns it about the point under
   the pointer, middle drag slides it), in Build and Simulate (`view/camera-nav.js` `MOUSE_PRESETS`).
   In both, a right click without a drag puts down the part in hand (it was described here before

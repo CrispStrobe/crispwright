@@ -248,7 +248,7 @@ step called **"Require green upstream evidence for the pinned 8086 engine"**.
 Reproduced locally:
 
 ```
-bw-board CI evidence FAILED: no successful CrispStrobe/bw-board CI workflow
+bw-board CI evidence FAILED: no successful CrispStrobe/cw-board CI workflow
 exists for pinned SHA d9a967cad... (matching runs: 36448206942:queued/-)
 ```
 

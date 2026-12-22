@@ -1,10 +1,10 @@
 # micro:bit Firmware Provenance
 
 Reproducibility audit and build provenance for the two MicroPython→WASM
-firmwares that Brickwright vendors under
+firmwares that CrispWright vendors under
 `overlay/scratch-gui/static/microbit-sim/`.
 
-## What Brickwright ships
+## What CrispWright ships
 
 | Path | Variant | Size | Purpose |
 |------|---------|------|---------|

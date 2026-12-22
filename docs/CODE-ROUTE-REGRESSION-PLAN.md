@@ -21,7 +21,7 @@ and identify which broader checks still need fixtures or assertions.
 
 ## Intake and builds
 
-- [ ] Fetch Brickwright, bw-board, bw-circuit-ui, ACK, CrispBASIC and Cowgol main branches and PR heads before each batch. Record the exact Brickwright tree, vendor pins, PR heads checked and any outstanding checks in the build receipt. Reconcile already-merged work and qualified open PRs before opening a parallel fix. Merge only the exact green heads. Keep overlapping hosted jobs to a minimum.
+- [ ] Fetch CrispWright, bw-board, bw-circuit-ui, ACK, CrispBASIC and Cowgol main branches and PR heads before each batch. Record the exact CrispWright tree, vendor pins, PR heads checked and any outstanding checks in the build receipt. Reconcile already-merged work and qualified open PRs before opening a parallel fix. Merge only the exact green heads. Keep overlapping hosted jobs to a minimum.
 - [ ] Serve the clean production web build with the same packaged assets and policy configuration used by the tests. Give the owner its URL, full filesystem path and revision. Keep a previous build available until the replacement passes the reproduction tests.
 
 ## Editor, Profiles and choice routing

@@ -77,7 +77,7 @@ node --test test/ack-source-profile-execution.test.mjs
 
 The real execution check uses the packaged ACK compiler and CP/M runner, with
 fixed expected output and exit status. At the initial checkpoint,
-Brickwright's base was `b8d667138e3381ffa1c5b095a7c3bdbbd52d18e1`, its
+CrispWright's base was `b8d667138e3381ffa1c5b095a7c3bdbbd52d18e1`, its
 CrispBASIC source pin was `73ba4b79b676aa1285d38446b62cadff8c2d8be7`, and the
 packaged ACK supplier was `68e4084addf1bed99f559ac32c9795af71c4927a`:
 

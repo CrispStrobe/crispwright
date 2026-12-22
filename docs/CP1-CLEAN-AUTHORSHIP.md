@@ -1,6 +1,6 @@
 # CP1 editor, examples and teaching content: authorship record
 
-Authored 2026-11-24 for Brickwright. The parser, project schema, panel, key-owner
+Authored 2026-11-24 for CrispWright. The parser, project schema, panel, key-owner
 helper, three CP1 example programs and eight bilingual lessons were written
 independently for this implementation.
 
@@ -9,7 +9,7 @@ task and the separately authored hardware module's interface contract. The
 hardware work reported the primary-schematic display order and separator
 wiring; this view consumes those raw segment masks without numeric decoding.
 
-Repository conventions consulted were Brickwright's controller panel, Arduboy
+Repository conventions consulted were CrispWright's controller panel, Arduboy
 pane, localization and download helpers, gallery index/fixture structure,
 ordinary button/resistor/LED/ground connector contracts, project tests and the
 existing lesson JSON format. These informed integration and styling only.

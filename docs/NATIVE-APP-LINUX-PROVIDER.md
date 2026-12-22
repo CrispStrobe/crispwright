@@ -4,7 +4,7 @@
 application from an explicitly selected authored Arcade document. It compiles
 the user program to C and a native ELF, packages it, and binds the result to the
 common [source and build contracts](NATIVE-APP-CONTRACT.md). The recipient runs
-the ELF with the system SDL2 runtime; Brickwright, Node.js, TypeScript, Python
+the ELF with the system SDL2 runtime; CrispWright, Node.js, TypeScript, Python
 and a compiler are not runtime requirements.
 
 This is the first bounded NA-10 provider. It admits the existing
@@ -129,7 +129,7 @@ preserved as UTF-8. The packaged source preserves those bytes, and generated C r
 node bin/bwlite.mjs app snapshot saved-arcade.sb3 --kind authored --out source.json
 ```
 
-This input uses the current version 2 Brickwright project bundle and selects
+This input uses the current version 2 CrispWright project bundle and selects
 its versioned `state.code` document. The document must select its authored
 JavaScript view, target Arcade and satisfy the same options and compiler
 admission as the standalone JSON input. Its text, revision and complete
@@ -257,7 +257,7 @@ specific program path. The desktop entry launches the absolute path directly.
 The command does not run the application. The JSON response records the
 launcher path and SHA-256, the executable path and the original receipt digest.
 The launcher is local to this installation and is not part of the relocatable
-archive or its build receipt. Only launcher generation needs Brickwright;
+archive or its build receipt. Only launcher generation needs CrispWright;
 opening the entry later needs the executable and its system libraries.
 
 Use a dotted application id such as `org.example.arcade` with letter-led

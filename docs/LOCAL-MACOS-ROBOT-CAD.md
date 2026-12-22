@@ -8,7 +8,7 @@ isolated worktree; do not mutate another agent's dependency tree or Cargo target
 ## Compact CAD workspace
 
 CAD uses the shared tabs and one modeling/program toolbar. Entering CAD compacts
-Brickwright’s upper menu without changing the saved preference; leaving CAD
+CrispWright’s upper menu without changing the saved preference; leaving CAD
 restores that preference. Use the tab-row ellipsis to show the shared menu when
 needed. CAD New/Open/Save/Import/Export and Model library are in its File menu;
 the embedded editor does not add another File button. Standalone CAD retains its
@@ -20,7 +20,7 @@ and motor-to-joint connections. Opening it does not reduce canvas height. Use
 **Edit program** or **Open circuit** to switch to the relevant editor. Gear,
 servo, mounting and measurement details stay collapsed until needed. **Physics
 preview** is available in the drawer for manual assembly checks. The drawer
-follows Brickwright’s light/dark setting and closes with its X or Escape.
+follows CrispWright’s light/dark setting and closes with its X or Escape.
 
 The updated local bundle is `~/Applications/Brickwright Robots UX Test.app`.
 Save and close the earlier `Brickwright Robots Test.app` before opening it:
@@ -83,7 +83,7 @@ For local ad-hoc signing, use signing identity `-`; this does not select an Appl
 private key or create a store-distribution artifact. Explicit final signing uses
 `codesign --force --deep --sign - --keychain "$HOME/Library/Keychains/brickwright-build.keychain-db" /path/to/Test.app`.
 For certificate-based signing/export, select the identity from that same
-Brickwright keychain and pass it explicitly. Never fall back to the login keychain.
+CrispWright keychain and pass it explicitly. Never fall back to the login keychain.
 Store profiles, certificates, credentials and provisioning data outside commits.
 
 Verify with `codesign --verify --deep --strict`, install the test app under the

@@ -258,7 +258,7 @@ five languages. The refreshed hosted package passed 20 motor and LCD
 tests that ran the editable examples and the device-page quick starts.
 
 The compiled CrispBASIC examples use literal text. Editable Code Editor
-examples use Brickwright's hosted CrispBASIC report functions.
+examples use CrispWright's hosted CrispBASIC report functions.
 
 ## Editable CrispBASIC firmware projects
 
@@ -352,7 +352,7 @@ program's successful red-channel result and released bus.
 
 The December 12 browser replay used local bw-board `1732efc66d`,
 bw-circuit-ui `723da73243`, and the CrispBASIC CLI `13dd4f8c`.
-Brickwright now pins Circuit UI `cc1ff08`, which includes the 20×4 LCD face.
+CrispWright now pins Circuit UI `cc1ff08`, which includes the 20×4 LCD face.
 
 On December 13, the refreshed export bundle was built offline with
 CrispBASIC `f7c66b1a`, AVR GCC 7.3.0 and Arm GNU 13.2.1. The actual
@@ -383,7 +383,7 @@ projects' results on their restored circuits. The editor and archive suite
 passed 233 checks, including invalid saved recipes, project replacement,
 and a saved recipe that no longer matches an available choice.
 
-Run the production browser probe against a loopback-only Brickwright
+Run the production browser probe against a loopback-only CrispWright
 build with the target source and local CrispBASIC executable.
 
 ```sh
@@ -394,7 +394,7 @@ node scripts/verify-crisplib-basic-editor-roundtrip.mjs APP_URL STM32_TCS34725.b
 
 ## Initial wired Circuit qualification
 
-Qualified on 6 December 2026 using Brickwright's installed bw-board
+Qualified on 6 December 2026 using CrispWright's installed bw-board
 `b63701e58f47b949503a0779eb8453bab3262c91` and bw-circuit-ui
 `72173f36ccf9fbae62be026fe92834c2a6f8cb69`. Chromium used real browser workers
 and a loopback-only asset server. The harness uses the production compiler
@@ -422,7 +422,7 @@ power-up and clear delays, and propagation of a failed LCD transfer.
 
 ## Reproduction and artifacts
 
-Run these commands from Brickwright after installing its root and
+Run these commands from CrispWright after installing its root and
 CrispBASIC package dependencies and making the pinned Emscripten 3.1.64
 compiler available. The test uses an existing Chromium. Set
 `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` when using a shared browser installation.
@@ -499,7 +499,7 @@ uses the datasheet frame. [Microchip DS20001295E, Figure 6-1](https://ww1.microc
 
 ## Third five-library batch
 
-Brickwright uses bw-board `3fd7c9a918099c248bb7dd34a08b33c097ec34c4`.
+CrispWright uses bw-board `3fd7c9a918099c248bb7dd34a08b33c097ec34c4`.
 The BMP280 simulator exposes a valid calibration table and inverts the
 compensation equations to model the chosen environmental readings. The
 BH1750 emits the datasheet's raw lux scaling and observes the ADDR strap.
@@ -545,7 +545,7 @@ intervals were within 1 ms of 200, 220 and 80 ms. CrispBASIC Uno measured
 | Pico UF2, ACK Pascal | ACK `636de9afac3689172ef79fd16a5e4926894201e6`, native Thumb plus the CrispLib RP2040 C89 adapter, GP9/GP4/GP5 | `26492b5f91192d1f4c0a4e156c16df7d982eb96bdb835420d5c4027666f783e9` |
 | Pico SRAM binary, Cowgol | Cowgol `c69bbcdffc776fb4924b1376be0db63954630ae0`, GNU Arm GCC 16.1.0, 12 MHz, GP9/GP4/GP5 | `e76b06870cb8f10b1198049e44185008a0c0892ff19b4d883d01d0d19858f6c0` |
 | Eater 65C02 ROM, Cowgol | Same Cowgol revision, ca65/ld65 2.18 and 64tass 1.60.3243 produced byte-identical ROMs, 1 MHz, W65C22 at $6000 with PB2/PB1/PB0 | `1ef20e5ac2e098582f77a310ea8a2c1463277c79da476c1c94b0a83795df0688` |
-| Uno Intel HEX, CrispBASIC | Brickwright vendor pin `67ebae21a1a1a8ed0cd62f4a71de6ccc9e2fc58a`, AVR GCC 14.4.0, ATmega328P at 16 MHz, D9/D4/D5 | `159b0dcf6e49524c80c98f283d152b594d8b7b7396c85dc1ebd87651da7bb26e` |
+| Uno Intel HEX, CrispBASIC | CrispWright vendor pin `67ebae21a1a1a8ed0cd62f4a71de6ccc9e2fc58a`, AVR GCC 14.4.0, ATmega328P at 16 MHz, D9/D4/D5 | `159b0dcf6e49524c80c98f283d152b594d8b7b7396c85dc1ebd87651da7bb26e` |
 | Uno Intel HEX, Cowgol | Same Cowgol revision, AVR GCC 14.4.0, ATmega328P at 16 MHz, D9/D4/D5 | `5726e0b85642d1938059978640b930052a60a31b06d444a6462235b94136bbbb` |
 
 The Eater active intervals measured 201.61, 221.60 and 81.63 ms, within
@@ -1860,7 +1860,7 @@ node scripts/verify-crisplib-stm32-gallery.mjs http://127.0.0.1:8618/ --pico --l
 ### Native micro:bit V2 gallery replay
 
 Local Chromium 153.0.8010.12 opened and ran 25 Circuit cards, five
-per row in the table. The GUI source was Brickwright
+per row in the table. The GUI source was CrispWright
 [`94f2dc3c`](https://github.com/CrispStrobe/crispwright/commit/94f2dc3c)
 with the pinned LabWired `71be0f25`, Board `8318abe` and Circuit UI
 `cc1ff08`. The built GUI was served on loopback and requests outside that
@@ -1888,7 +1888,7 @@ node scripts/verify-crisplib-microbit-v2-gallery.mjs APP_URL --spi-sensors
 ```
 
 All 25 cards passed again with LabWired `2edfa4d6` in the same
-Brickwright `94f2dc3c` GUI bundle and its installed Board `8318abe`
+CrispWright `94f2dc3c` GUI bundle and its installed Board `8318abe`
 and Circuit UI `cc1ff08`. The standalone wired replays of the shipped
 HEX images also passed all 35 mixed-bus scenarios and all 30 I²C
 snapshot scenarios with the new engine and the same Board revision.
@@ -1920,7 +1920,7 @@ all 35 wired replay cases with the fix.
 [Solver change and regression test](https://github.com/CrispStrobe/cw-board/commit/8318abe9663bd3fe2fafe81316e7f2903fd6a40b) ·
 [SDA recovery supplier CI](https://github.com/CrispStrobe/cw-board/actions/runs/49034505654)
 
-All 35 wired replays passed again after Brickwright pinned LabWired
+All 35 wired replays passed again after CrispWright pinned LabWired
 `71be0f2583c7952ff47daaf300cb8e8c0dd78abe`. The current Circuit UI
 pin combines the SPI breakout drawing with the Instruments selection
 fix. The packaged Circuit UI and Board bytes and their gallery contracts

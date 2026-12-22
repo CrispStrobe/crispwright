@@ -926,7 +926,7 @@ assertion and its resource-inspection hold remain preserved.
 The new exact elapsed-wait control uses `control.millis()` and retains assertions
 0/20/40. Scene-frame ordering requires its own callback-priority proof. This
 changes the authored test's API choice; it changes neither original PXT code nor
-Brickwright's runtime clocks. See the
+CrispWright's runtime clocks. See the
 [clock contract](ARCADE-REFERENCE-CLOCK-BOOTSTRAP.md).
 
 ## Remaining authoring and compatibility work

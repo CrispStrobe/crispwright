@@ -2,7 +2,7 @@
 
 The example audit reads the Code menu, its two source banks and the Circuit catalogue from this checkout. The Code menu contains 62 examples. It includes 52 Arcade candidates and 10 explicitly targeted 8051 or 8086 programs. The source banks contain another 15 archived games outside the menu.
 
-The Circuit catalogue contains 807 rows. Of those, 79 publish no program, 537 publish a comment-only description, 179 declare a dedicated device, and 11 provide Controller- or circuit-dependent programs without a dedicated device. `pybadge01-hello` is the remaining structural candidate. It uses Brickwright Controller variables, so any successful Arcade compilation still needs a display and input behavior check. These 68 structural candidates are the export census.
+The Circuit catalogue contains 807 rows. Of those, 79 publish no program, 537 publish a comment-only description, 179 declare a dedicated device, and 11 provide Controller- or circuit-dependent programs without a dedicated device. `pybadge01-hello` is the remaining structural candidate. It uses CrispWright Controller variables, so any successful Arcade compilation still needs a display and input behavior check. These 68 structural candidates are the export census.
 
 ## First complete pass
 
@@ -14,7 +14,7 @@ All 68 structural candidates were attempted in one fixed checkout with Scratch m
 | Legacy source | 15 | 15 | 0 |
 | Circuit catalogue | 1 | 0 | 1 |
 
-The Complete Game rerun compiled and displayed a frame after the Scratch answer value was implemented. The PyBadge rerun compiled and displayed a frame after the exporter reserved the SDK's `screen` identifier. Across the first pass and these reruns, each of the 68 candidates compiled and reached the simulator. The PyBadge frame contains one color. Its display and buttons still depend on the Brickwright Controller bindings. The Looks demo also compiled and booted with its new thought bubble and sprite scaling. [Gameplay and Complete Game](receipts/2026-11-27-code-arcade-gameplay.json) · [PyBadge and Looks](receipts/2026-11-27-code-arcade-pybadge-looks.json)
+The Complete Game rerun compiled and displayed a frame after the Scratch answer value was implemented. The PyBadge rerun compiled and displayed a frame after the exporter reserved the SDK's `screen` identifier. Across the first pass and these reruns, each of the 68 candidates compiled and reached the simulator. The PyBadge frame contains one color. Its display and buttons still depend on the CrispWright Controller bindings. The Looks demo also compiled and booted with its new thought bubble and sprite scaling. [Gameplay and Complete Game](receipts/2026-11-27-code-arcade-gameplay.json) · [PyBadge and Looks](receipts/2026-11-27-code-arcade-pybadge-looks.json)
 
 ## Rechecks after translation repairs
 

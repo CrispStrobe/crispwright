@@ -4,7 +4,7 @@ Status: native gallery export/import, validated rich-source companion transport,
 persistent hidden artwork libraries and uniform-animation authoring are
 implemented. The finite live-original-Assets editor journey now passes: native
 project import, unedited PNG save with exact rich source/UUIDs, actual asset
-edits, download and Brickwright return with visible edited playback. See the
+edits, download and CrispWright return with visible edited playback. See the
 [latest original-editor boundary](#original-makecode-assets-editor-and-native-project-files)
 and [GUI closure ledger](CONVERSION-CAPABILITIES-AND-GUI-GAPS.md#u04--animation-binding).
 Earlier sections preserve chronological qualification boundaries; later
@@ -68,7 +68,7 @@ journey passes six workflows with zero page errors and zero invalid playback
 frames after readiness. The downloaded HEX contains a native gallery named
 `Run`, three exact3×2 frames in the edited order and100ms timing, with both
 asset files listed in `pxt.json`. Original PXT compiles those downloaded files
-without network attempts; all19,200 same-frame screen pixels match Brickwright.
+without network attempts; all19,200 same-frame screen pixels match CrispWright.
 File reimport and repeated controller stop/restart pass. This is native asset
 transport and playback evidence, not original Assets editor or rich-source
 reconstruction evidence.
@@ -145,11 +145,11 @@ factory cache or interval reporter exists. Native references use
 [asset template declarations](https://github.com/microsoft/pxt-arcade/blob/2d7d59b5226e8a1a1e05e8042dd9f5248ed68fea/libs/game/assetTemplates.ts)
 provide the animation block identity separately from generated declarations.
 
-A Brickwright exporter must cache each native factory result once to preserve
+A CrispWright exporter must cache each native factory result once to preserve
 its own shared frame-array identity. Include `images.g.jres` and `images.g.ts`
 in `pxt.json.files`, not only generated inline image literals. Asset display
 names must satisfy original MakeCode rules, with explicit mapping/diagnostics
-if a richer Brickwright display name needs adjustment. Avoid duplicate native
+if a richer CrispWright display name needs adjustment. Avoid duplicate native
 names and generated variable collisions.
 
 ## Remaining implementation sequence
@@ -182,7 +182,7 @@ names and generated variable collisions.
    image-array code and are not yet installed into an editable GUI library.
 4. **Original GUI:** open the exported project in actual MakeCode Assets, locate
    the animation, edit name/frame order/pixels/timing, save/download and reimport
-   in Brickwright. Verify native asset-backed blocks and test whether the
+   in CrispWright. Verify native asset-backed blocks and test whether the
    original editor retains the companion file. Compiler inclusion alone does
    not establish that retention.
 5. **Cross-surface regression:** verify Code↔Blocks, SB3 save/reopen, Pixel source,
@@ -212,7 +212,7 @@ renew identities appropriately. The current Code artwork retention does not
 preserve such a role or visibility; implement that before introducing carriers.
 
 Native factory references create fresh arrays and images per lookup, while the
-existing Brickwright frame-resource reporter returns a shared cached array.
+existing CrispWright frame-resource reporter returns a shared cached array.
 Live imported resource bindings therefore need a fresh-copy access operation
 with correct mutation/alias semantics; replacing every native lookup with the
 cached reporter is incorrect. Pixel publication and versioned persistence now preserve native single-frame
@@ -322,8 +322,8 @@ reversible host-runtime calls; standalone generated renderer playback is unquali
 Original Arcade export uses `assets.animation` factory calls for fresh lookups
 and cached arrays for shared lookups. Actual original-PXT tests verify literal
 and computed IDs, isolated image/array mutations, unchanged shared identity,
-missing-resource results and helper-name collisions. Complete Brickwright →
-Arcade → Brickwright → Arcade permutations attach the imported artwork through
+missing-resource results and helper-name collisions. Complete CrispWright →
+Arcade → CrispWright → Arcade permutations attach the imported artwork through
 the normal creator API and preserve all observed pixel values and identities.
 A failed first permutation harness omitted that artwork step; its exact output
 is retained. This does not establish an editable imported asset library.
@@ -411,7 +411,7 @@ Remaining work before enabling native imports:
 4. Complete the library's editor affordances, including clear naming/navigation,
    protection against accidentally showing it or authoring gameplay scripts on
    it, and actual rename/delete/Undo/duplicate journeys.
-5. Qualify original MakeCode Assets edits/download, automatic Brickwright import,
+5. Qualify original MakeCode Assets edits/download, automatic CrispWright import,
    Pixel editing and controller playback, then return export/reimport.
 
 The predecessor's hosted build at documentation head `07d9265b7` stopped on an
@@ -644,7 +644,7 @@ This corrects two observed integration defects: the live Arcade editor rejected
 our previous uncompressed source-only HEX, and its downloaded PNG contains a
 compressed project envelope rather than the bare file map our reader expected.
 Self-import of the old HEX did not establish acceptance by the original editor.
-The legacy `to-hex --source` API remains for Brickwright readers; use
+The legacy `to-hex --source` API remains for CrispWright readers; use
 `to-project` for editor exchange. Original-editor reopening of source embedded
 in compiled firmware remains a separate unqualified path.
 
@@ -652,16 +652,16 @@ The opt-in `scripts/verify-makecode-assets-roundtrip.mjs` imports a genuine GUI
 export through the original editor's Import File controls, opens both animations
 in Assets, saves an unedited PNG, changes the used animation through actual
 name/timing/fill controls, downloads again and imports that PNG through
-Brickwright Code and To Blocks. The unedited return preserves both exact rich
+CrispWright Code and To Blocks. The unedited return preserves both exact rich
 source documents and UUIDs. A native edit invalidates only its stale companion:
 import generates a new UUID and source document for that animation and retains
 the untouched animation exactly. Its changed first frame appears in the running
-Brickwright stage. Stale companion diagnostics remain visible.
+CrispWright stage. Stale companion diagnostics remain visible.
 
 Asset timing metadata is preserved as250ms. The existing game's exported
 numeric playback argument remains100ms: changing native asset metadata does
 not rewrite that independent code argument. This qualification does not claim
-that MakeCode's Assets editor preserves Brickwright layers on modified art;
+that MakeCode's Assets editor preserves CrispWright layers on modified art;
 modified art is reconstructed from its native flattened frames. Arbitrary
 projects, custom palettes, firmware reimport and the93 partial corpus cases
 remain open. The live editor test is opt-in because it depends on the external

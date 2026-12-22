@@ -306,7 +306,7 @@ MakeCode path already in the tree. **It is not, and the distinction is the whole
 cost.** `overlay/scratch-gui/src/lib/bw-makecode/` is an **importer**: `ts-import.js`
 + `embedded-source.js` recover a MakeCode project's `main.ts` (Static
 TypeScript) from a `.hex`/`.uf2`/`.png` and translate that limited subset into
-BrickWright pseudocode, which the rest of the app already runs. It is a one-way
+CrispWright pseudocode, which the rest of the app already runs. It is a one-way
 *reader* of MakeCode output; nothing in it invokes a compiler.
 
 Producing a micro:bit binary from TypeScript is the reverse direction and a

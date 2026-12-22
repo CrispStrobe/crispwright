@@ -3,7 +3,7 @@
 The Linux package command compiles a listing in the
 [admitted Arcade TypeScript subset](ARCADE-LINUX-AOT-PROBE.md) and returns a
 `.tar.gz` containing an x86-64 ELF application. The recipient can extract it
-and run `./arcade-probe`. Brickwright, Node.js, TypeScript, Python and a C
+and run `./arcade-probe`. CrispWright, Node.js, TypeScript, Python and a C
 compiler are build tools, not application runtime requirements.
 
 This is the experimental package slice of
@@ -54,7 +54,7 @@ needed to execute the result.
 | `source/game.ts` | The exact supplied listing |
 | `generated/game.c` | The generated C corresponding to that listing |
 | `runtime/host.c`, `runtime/host.h`, `runtime/values.h` | Exact linked host implementation and value helper sources |
-| `LICENSE` | Brickwright runtime license; the user's listing retains its own licensing |
+| `LICENSE` | CrispWright runtime license; the user's listing retains its own licensing |
 | `README.md` | Controls, runtime prerequisites and the package's experimental boundary |
 | `manifest.json` | Versioned source, compiler, host, artifact, dependency and payload records |
 

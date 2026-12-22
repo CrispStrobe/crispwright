@@ -29,7 +29,7 @@ GPIO/debug state, while MicroPython compilation and source symbols remain open.
 Current boundary (2026-08-27): MakeCode micro:bit and Arcade artefacts import;
 micro:bit runs through the MicroPython simulator; translated Arcade games run
 through the Scratch renderer and console. PyBadge wiring and controls are
-modeled. Generating a new UF2 from a modified BrickWright game is still open,
+modeled. Generating a new UF2 from a modified CrispWright game is still open,
 as is a generic SAMD51 instruction emulator. The UI must not label either as
 compiled hardware support until those paths exist.
 
@@ -214,7 +214,7 @@ same size:
 
 - **Accepting the syntax** — the Arduino boards in `STC_PARTS`, and a `PIN`
   regex that takes `D13`/`A0` beside `P1.0`. Small, and it is what makes
-  sketch → pseudocode → *blocks* work, which is the actual BrickWright use
+  sketch → pseudocode → *blocks* work, which is the actual CrispWright use
   case.
 - **Generating Arduino C from a project** — `generateC()` is 8051 all the way
   down. This is the fifth target the roadmap already names, and it should

@@ -25,7 +25,7 @@ sections below when PLAN.md and ROADMAP.md were restructured.
   *Done when:* original positive and negative fixtures pass for banking/reset/ROM disable, text and glyphs, PS/2 and IRQ enable/ack, with no regression in existing Z80 machines.
 - SHEN-2: author original bootstrap, monitor and BIOS and add 8-bit CF/ATA so licensed CP/M 2.2 cold-boots from emulated storage.
   *Done when:* reproducible owned firmware cold-boots CP/M; DIR/TYPE/SAVE/COM and read/write/reopen persistence pass; absent/invalid media errors explicit; no host BDOS shortcut used.
-- SHEN-3: integrate the qualified bw-board pin into Brickwright Machine Manager, Widgets, Code/ASM/COM loader and bank-aware debugger with EN/DE examples.
+- SHEN-3: integrate the qualified bw-board pin into CrispWright Machine Manager, Widgets, Code/ASM/COM loader and bank-aware debugger with EN/DE examples.
   *Done when:* exact pin adopted; screen, input, run/step/reset, disk and snapshot boundaries work; EN/DE examples have browser, native and offline receipts.
 - SHEN-4: add bw-board device contracts and bw-circuit-ui rendering for an independently drawn educational Z80ALL circuit and lesson.
   *Done when:* execution derives from wiring; disconnect/rewire of meaningful nets changes behavior or refuses explicitly; functional versus electrical/timing fidelity labelled separately.
@@ -66,9 +66,9 @@ prerequisite to independently implementing the documented interfaces.
 
 Deliver **functional first, Circuits second**, sharing one authoritative
 machine, not a second GUI emulator. Engine ownership is in
-[bw-board PLAN](https://github.com/CrispStrobe/bw-board/blob/master/PLAN.md);
+[bw-board PLAN](https://github.com/CrispStrobe/cw-board/blob/master/PLAN.md);
 circuit editing/rendering belongs to bw-circuit-ui, application integration to
-Brickwright. Land qualified upstream behavior first and adopt reviewed exact
+CrispWright. Land qualified upstream behavior first and adopt reviewed exact
 package SHAs through the established pin/lock/provenance gates. Do not change
 the existing Z80/CP/M or lesson behavior to accommodate a new profile.
 
@@ -125,7 +125,7 @@ separately in [the Spectrum media lane](../lanes/2026-12-06-spectrum-picker-tape
 **Planned, implementation unclaimed.** Owner scope: independently implement
 Z80ALL functionality first and an educational circuit where feasible; no exact
 reproduction or redistribution of original assets. See [PLAN](retro-machines.md#bill-shen-standalone-retrocomputers--independent-implementation--2026-11-29)
-and the [engine roadmap](https://github.com/CrispStrobe/bw-board/blob/master/ROADMAP.md).
+and the [engine roadmap](https://github.com/CrispStrobe/cw-board/blob/master/ROADMAP.md).
 Use [Rev3 public interface documentation](https://github.com/Plasmode/Z80ALL/blob/main/Z80ALL_rev3/Memory_and_IO_Map.md)
 as factual reference, not a license to import code/designs. Do not promote an
 unverified map, original firmware or disk image to a shipped artifact.
@@ -135,7 +135,7 @@ unverified map, original firmware or disk image to a shipped artifact.
 | SHEN-0 | Revision-specific behavior/provenance contract | Original implementation only; record source links, exact revisions, interface facts, ambiguities (especially fixed upper bank/reset alias) and model limits; no upstream asset intake. Resolve ambiguous behavior with independent tests or explicit refusal. |
 | SHEN-1 | Functional Z80ALL-compatible engine in bw-board | Native Z80 I/O reaches 16-bit video addresses; bank switches/reset/ROM disable, text and mutable glyphs, PS/2 register semantics and IRQ enable/ack tested with original positive and negative fixtures; no regression to existing Z80 machines. |
 | SHEN-2 | Original firmware + 8-bit CF/ATA + real CP/M | Cold boot through emulated storage, reproducible owned bootstrap/BIOS, licensed CP/M with provenance, DIR/TYPE/SAVE/COM and read/write/reopen persistence; absent/invalid media and errors explicit; no host BDOS shortcut represented as board execution. |
-| SHEN-3 | Brickwright Machine Manager / Widgets / Code / ASM | Exact qualified bw-board pin, real screen and input, run/step/reset, bank-aware debugger, disk and snapshot boundaries; original EN/DE examples, browser/native and offline receipts; no unsupported feature silently advertised. |
+| SHEN-3 | CrispWright Machine Manager / Widgets / Code / ASM | Exact qualified bw-board pin, real screen and input, run/step/reset, bank-aware debugger, disk and snapshot boundaries; original EN/DE examples, browser/native and offline receipts; no unsupported feature silently advertised. |
 | SHEN-4 | Circuits and reusable parts | bw-board device contracts and bw-circuit-ui rendering/extraction, then independent circuit example and lesson; wiring-derived execution, real changes on disconnected/rewired selects, meaningful refusal; functional and electrical/timing fidelity stated separately. |
 | SHEN-5 | Optional Z80ALL expansion | Separate serial/KIORC/RCBus device qualifications; investigate 512 KiB Z80ALL variant and separately licensed RomWBW compatibility without assuming ZRC512 equivalence. |
 | SHEN-6a | 65ALL-compatible | Standalone W65C02, its own memory-mapped CPLD/CF/VGA/PS/2 contract and independently authored reset/bootstrap/monitor; existing 6502 core and shared devices where compatible; prove native program, boot and circuit scope independently. |

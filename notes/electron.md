@@ -40,8 +40,8 @@ sections below when PLAN.md and ROADMAP.md were restructured.
 <!-- moved verbatim from PLAN.md on 2026-12-15 -->
 ## Shared Examples library and Electron projects · 11 December 2026
 
-[Integration PR #2668](https://github.com/CrispStrobe/brickwright/pull/2668)
-combines the two runtime branches for the [gallery roadmap in #2667](https://github.com/CrispStrobe/brickwright/pull/2667).
+[Integration PR #2668](https://github.com/CrispStrobe/crispwright/pull/2668)
+combines the two runtime branches for the [gallery roadmap in #2667](https://github.com/CrispStrobe/crispwright/pull/2667).
 Keep the original stacks and review the combined head before merging.
 
 | Work | Implemented in the integration branch | Still open |

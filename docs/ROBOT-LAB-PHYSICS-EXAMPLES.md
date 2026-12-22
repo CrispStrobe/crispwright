@@ -14,7 +14,7 @@ The compact model dropdown remains available in Simulate.
 | Chain transmission | 59 | 1 | A 42-link chain links 16- and 24-tooth sprockets. Three input turns produce two output turns, in the same direction, then return home. |
 | Flywheel differential | 56 | 2 | Brake one output to observe the other turning at twice the carrier speed; release and drive both outputs. Six large wheels provide measurable rotational inertia. |
 
-These are original Brickwright models under BSD-3-Clause. Pieces are physical part instances after
+These are original CrispWright models under BSD-3-Clause. Pieces are physical part instances after
 flattening the model, including pins, axles and individual chain links; motors and hubs count as
 pieces. Motor counts are separately compiled actuator counts. The existing 85-piece excavator is
 also included by the larger-model filter.

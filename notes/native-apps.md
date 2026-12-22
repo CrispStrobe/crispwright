@@ -97,7 +97,7 @@ desktop menu presentation and other OS/CPU cells remain open under NA-05/10.
 **14 December continuation.** The Linux executable, shared receipts and
 desktop launcher have been rechecked, and the production editor now meets
 its unchanged startup budget. Electron lesson rendering and offline project
-replay also pass the supplementary browser check. [Integration PR #2759](https://github.com/CrispStrobe/brickwright/pull/2759)
+replay also pass the supplementary browser check. [Integration PR #2759](https://github.com/CrispStrobe/crispwright/pull/2759)
 remains unmerged: five CrispLib breadboard fixtures (including a keypad that
 needs an upstream connector/footprint), remaining external-ROM/compiled-matrix
 execution references and the zero-test Electron CPC census still block landing.

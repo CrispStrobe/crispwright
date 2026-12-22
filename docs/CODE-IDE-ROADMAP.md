@@ -244,7 +244,7 @@ profile offers **Build Wasm and run** and two Wasm download formats. The compile
 WASI program draws in Controller through BBCSDL on an isolated preview and
 through the VDU canvas on an ordinary preview. **Build Wasm and run on Arduino
 Uno circuit** requires isolation and a drawing with one Arduino Uno. It drives
-the simulated circuit through the Brickwright I/O ABI. Use
+the simulated circuit through the CrispWright I/O ABI. Use
 `scripts/verify-code-crispbasic-wasm-builder.mjs ISOLATED_URL ORDINARY_URL COMPILE_URL`
 to check actual pixels, artifact reuse, both downloads, the missing-circuit
 message and a wired LED transition.
@@ -302,7 +302,7 @@ Physical-board execution remains unqualified.
    Stop and machine switching detach the producer without leaving a stale
    widget or dropping serial from the next run.
 2. **Drive the PyBadge display from its firmware.** Extend the CrispBASIC SDK
-   host and Brickwright's
+   host and CrispWright's
    [SAMD profile](../overlay/scratch-gui/src/lib/bw-debug/samd-software-profile.js).
    Start with clear, pixel, line and filled rectangle primitives backed by
    display-controller writes. Verify the PyBadge wiring and crop against the
