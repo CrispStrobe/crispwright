@@ -260,7 +260,7 @@ struct arcade_camera {
     int64_t followed_x, followed_y;
     int follow;
     uint64_t shake_start;
-    int32_t shake_amplitude, shake_duration;
+    double shake_amplitude, shake_duration;
 };
 static struct arcade_camera camera = {.follow = -1};
 static struct arcade_camera *current_camera(void);
@@ -653,20 +653,26 @@ bool game_percent_chance(double percentage) {
     return game_randint(0, 99) < percentage;
 }
 
+// PXT truncates each offset to a signed 32-bit integer with >> 0.
+static int32_t shake_offset(double amplitude) {
+    const uint32_t bits = (uint32_t)(int64_t)fmod(arcade_random() * amplitude, 4294967296.0);
+    return bits <= INT32_MAX ? (int32_t)bits : (int32_t)((int64_t)bits - 4294967296);
+}
+
 static void update_camera(struct arcade_camera *state) {
     update_camera_follow(state);
     state->draw_x = state->x;
     state->draw_y = state->y;
     if (!state->shake_duration) return;
     const uint64_t elapsed = clock_millis - state->shake_start;
-    if (elapsed >= (uint64_t)state->shake_duration) {
+    if ((double)elapsed >= state->shake_duration) {
         state->shake_duration = 0;
         return;
     }
-    const double progress = (double)elapsed / state->shake_duration;
+    const double progress = elapsed / state->shake_duration;
     const double amplitude = state->shake_amplitude * (progress >= 0.75 ? 1 - progress : 1);
-    state->draw_x += (int32_t)(arcade_random() * amplitude);
-    state->draw_y += (int32_t)(arcade_random() * amplitude);
+    state->draw_x += shake_offset(amplitude);
+    state->draw_y += shake_offset(amplitude);
 }
 
 int64_t game_camera_stored_property(enum arcade_camera_property property) {
@@ -693,7 +699,7 @@ int64_t game_camera_property(enum arcade_camera_property property) {
     return game_camera_stored_property(property);
 }
 
-void game_camera_shake(int32_t amplitude, int32_t duration) {
+void game_camera_shake(double amplitude, double duration) {
     struct arcade_camera *state = current_camera();
     state->shake_start = input_arrival_millis != UINT64_MAX ? input_arrival_millis : clock_millis;
     state->shake_amplitude = amplitude;
@@ -4457,6 +4463,7 @@ struct arcade_dialog {
     char16_t prompt_text[MAX_PROMPT_TEXT + 1];
     uint64_t prompt_changed_at, number_confirm_poll;
     unsigned page, cursor_tick, cursor_shift_tick, ink, drawn_page, drawn_cursor_tick;
+    bool cursor_shifted;
     bool advance_latched, back_latched;
     uint64_t opened_at, splash_updated_at, poll_origin, frame_at;
     unsigned splash_hold_ms;
@@ -4557,14 +4564,6 @@ void game_background(int color) {
 
 int32_t game_background_color(void) {
     return current_background()->color;
-}
-
-void game_set_background_number(int32_t value, const char *source, int line) {
-    if (value < 0 || value > 15) {
-        fprintf(stderr, "%s:%d: Arcade background color must be between 0 and 15.\n", source, line);
-        exit(EXIT_FAILURE);
-    }
-    game_background(value);
 }
 
 void game_backdrop(int width, int height, const unsigned char *pixels) {
@@ -5206,15 +5205,17 @@ static SDL_Rect dialog_bounds(const struct arcade_dialog *overlay) {
 
 struct dialog_area {
     SDL_Rect bounds;
-    int unit, left, top, width, height;
+    int unit, inset, left, top, width, height;
 };
 
 static struct dialog_area dialog_text_area(const struct arcade_dialog *overlay) {
     const SDL_Rect bounds = dialog_bounds(overlay);
     const int unit = overlay->frame->width / 3;
     const int left = (bounds.w % unit) / 2, top = (bounds.h % unit) / 2;
-    return (struct dialog_area){bounds, unit, left, top,
-        bounds.w - 2 * (left + unit) - 2, bounds.h - 2 * (top + unit) - 1};
+    // Text starts at most twelve pixels inside the border of a larger frame.
+    const int inset = unit < 12 ? unit : 12;
+    return (struct dialog_area){bounds, unit, inset, left, top,
+        bounds.w - 2 * (left + inset) - 2, bounds.h - 2 * (top + inset) - 1};
 }
 
 struct dialog_line {const char16_t *text; size_t length;};
@@ -5225,7 +5226,8 @@ static size_t dialog_length(const char16_t *text) {
     return (size_t)(end - text);
 }
 
-enum { DIALOG_LINES = HEIGHT / (HUD_CHARACTER_HEIGHT + 1) + 1 };
+// A page always keeps the rows beside the cursor, which can be taller than the screen.
+enum { DIALOG_LINES = ARCADE_MAX_SPRITE_IMAGE / (HUD_CHARACTER_HEIGHT + 1) + 1 };
 
 struct dialog_font {
     int width, height;
@@ -5516,14 +5518,15 @@ static struct dialog_line dialog_line(const char16_t *start, size_t length) {
 static unsigned dialog_page(const struct arcade_dialog *overlay, struct dialog_area area, unsigned wanted, struct dialog_line lines[DIALOG_LINES], bool *next) {
     const struct dialog_font font = dialog_font_for(overlay->text);
     const int row_height = font.height + 1;
-    const int columns = area.width / font.width;
-    const int cursor_columns = (columns * font.width - overlay->cursor->width) / font.width;
-    const int rows = area.height / row_height;
+    const int columns = (int)floor_divide(area.width, font.width);
+    const int cursor_columns = (int)floor_divide(columns * font.width - overlay->cursor->width, font.width);
     const int cursor_rows = (overlay->cursor->height + row_height - 1) / row_height;
+    // The cursor always keeps its rows, even when the border leaves less space.
+    const int rows = area.height / row_height > cursor_rows ? area.height / row_height : cursor_rows;
     const char16_t *start = overlay->text, *last_break = start;
     unsigned page = 0, count = 0;
     *next = false;
-    if (rows < 1 || cursor_columns < 1) return 0;
+    if (rows < 1) return 0;
     int limit = rows > cursor_rows ? columns : cursor_columns;
     for (const char16_t *p = start; *p; p++) {
         if (*p == '\n' || (*p == '\\' && p[1] == 'n')) {
@@ -6057,6 +6060,48 @@ static void draw_sprite(SDL_Renderer *renderer, struct arcade_sprite *sprite, in
 
 #include "number-prompt-host.inc"
 
+static void draw_dialog_part(const struct arcade_dialog *overlay, struct dialog_area area,
+        unsigned char *pixels, int part_x, int part_y, int column, int row) {
+    const int left = area.left + column * area.unit, top = area.top + row * area.unit;
+    for (int y = 0; y < area.unit; y++) {
+        if (top + y < 0 || top + y >= area.bounds.h) continue;
+        for (int x = 0; x < area.unit; x++) {
+            if (left + x < 0 || left + x >= area.bounds.w) continue;
+            pixels[(top + y) * area.bounds.w + left + x] = (unsigned char)arcade_image_pixel(
+                overlay->frame, part_x * area.unit + x, part_y * area.unit + y);
+        }
+    }
+}
+
+static void clear_dialog_interior(const struct arcade_dialog *overlay, struct dialog_area area, unsigned char *pixels) {
+    const int columns = area.bounds.w / area.unit, rows = area.bounds.h / area.unit;
+    for (int column = 1; column < columns - 1; column++) {
+        for (int row = 1; row < rows - 1; row++) draw_dialog_part(overlay, area, pixels, 1, 1, column, row);
+    }
+}
+
+// A frame larger than the dialog can leave one row or none. PXT still draws the
+// top part, then the bottom part, and clips both to the dialog.
+static void draw_dialog_border(const struct arcade_dialog *overlay, struct dialog_area area, unsigned char *pixels) {
+    const int columns = area.bounds.w / area.unit, rows = area.bounds.h / area.unit;
+    for (int column = 0; column < columns; column++) {
+        const int part = !column ? 0 : column == columns - 1 ? 2 : 1;
+        draw_dialog_part(overlay, area, pixels, part, 0, column, 0);
+        draw_dialog_part(overlay, area, pixels, part, 2, column, rows - 1);
+    }
+    for (int row = 1; row < rows - 1; row++) {
+        draw_dialog_part(overlay, area, pixels, 0, 1, 0, row);
+        draw_dialog_part(overlay, area, pixels, 2, 1, columns - 1, row);
+    }
+}
+
+static void draw_dialog_cursor(const struct arcade_dialog *overlay, struct dialog_area area,
+        unsigned char *pixels, bool shifted) {
+    dialog_pixels(overlay->cursor, pixels, area.bounds,
+        area.left + area.width + area.unit + shifted - overlay->cursor->width,
+        area.top + area.unit + area.height - overlay->cursor->height, true);
+}
+
 static void draw_dialog_overlay(SDL_Renderer *renderer, struct arcade_dialog *overlay, unsigned page, bool advance) {
     if (overlay->number_prompt) {
         draw_number_prompt(renderer, overlay);
@@ -6072,30 +6117,31 @@ static void draw_dialog_overlay(SDL_Renderer *renderer, struct arcade_dialog *ov
     }
     const struct dialog_area area = dialog_text_area(overlay);
     const SDL_Rect bounds = area.bounds;
-    const int unit = area.unit, columns = bounds.w / unit, rows = bounds.h / unit;
+    const int unit = area.unit;
     unsigned char pixels[WIDTH * HEIGHT] = {0};
-    for (int row = 0; row < rows * unit; row++) {
-        const int tile_y = row < unit ? 0 : row >= (rows - 1) * unit ? 2 : 1;
-        const int art_y = tile_y * unit + row % unit;
-        for (int col = 0; col < columns * unit; col++) {
-            const int tile_x = col < unit ? 0 : col >= (columns - 1) * unit ? 2 : 1;
-            const int art_x = tile_x * unit + col % unit;
-            pixels[(row + area.top) * bounds.w + col + area.left] =
-                (unsigned char)arcade_image_pixel(overlay->frame, art_x, art_y);
-        }
-    }
+    draw_dialog_border(overlay, area, pixels);
+    clear_dialog_interior(overlay, area, pixels);
     if (overlay->splash) {
         draw_splash_text(overlay, pixels, bounds, unit, advance);
     } else {
-        struct dialog_line lines[DIALOG_LINES];
-        bool next;
-        const unsigned count = dialog_page(overlay, area, page, lines, &next);
         const struct dialog_font font = dialog_font_for(overlay->text);
         const int row_height = font.height + 1;
-        const int x = 1 + area.left + unit + area.width % font.width / 2;
-        const int y = 1 + bounds.h / 2 - (int)(count * row_height) / 2;
-        for (unsigned row = 0; row < count; row++) {
-            dialog_glyphs(pixels, bounds, lines[row], x, y + (int)row * row_height, overlay->ink, 0, font);
+        const int spare = area.width - (int)floor_divide(area.width, font.width) * font.width;
+        const int x = 1 + area.left + area.inset + spare / 2;
+        // PXT keeps one image for the whole dialog. A narrow border is painted
+        // only once, so text and cursors that reach it stay there.
+        for (unsigned shown = 0; shown <= page; shown++) {
+            struct dialog_line lines[DIALOG_LINES];
+            bool next;
+            const unsigned count = dialog_page(overlay, area, shown, lines, &next);
+            const int y = 1 + bounds.h / 2 - (int)(count * row_height) / 2;
+            draw_dialog_cursor(overlay, area, pixels, false);
+            if (overlay->cursor_shifted) draw_dialog_cursor(overlay, area, pixels, true);
+            clear_dialog_interior(overlay, area, pixels);
+            if (unit > area.inset) draw_dialog_border(overlay, area, pixels);
+            for (unsigned row = 0; row < count; row++) {
+                dialog_glyphs(pixels, bounds, lines[row], x, y + (int)row * row_height, overlay->ink, 0, font);
+            }
         }
     }
     if (advance) {
@@ -6103,9 +6149,9 @@ static void draw_dialog_overlay(SDL_Renderer *renderer, struct arcade_dialog *ov
         overlay->drawn_cursor_tick = overlay->cursor_tick;
         overlay->cursor_tick = (overlay->cursor_tick + 1) % 40;
     }
-    const int cursor_x = area.left + area.width + unit + (overlay->drawn_cursor_tick >= overlay->cursor_shift_tick) - overlay->cursor->width;
-    const int cursor_y = area.top + unit + area.height - overlay->cursor->height;
-    dialog_pixels(overlay->cursor, pixels, bounds, cursor_x, cursor_y, true);
+    const bool shifted = overlay->drawn_cursor_tick >= overlay->cursor_shift_tick;
+    draw_dialog_cursor(overlay, area, pixels, shifted);
+    overlay->cursor_shifted |= shifted;
     draw_image(renderer, bounds.w, bounds.h, pixels,
         bounds.x - overlay->camera.draw_x, bounds.y - overlay->camera.draw_y, true);
 }
@@ -6384,7 +6430,7 @@ static void draw(SDL_Renderer *renderer, uint64_t delta) {
     expire_legacy_speech_for_draw(0);
     // Dialog scenes are see-through. They own their background values,
     // but presentation keeps the original scene visible underneath.
-    color(renderer, (unsigned)root_background.color);
+    color(renderer, (unsigned)root_background.color & 15);
     if (SDL_RenderClear(renderer) < 0) fail("Clear Arcade screen");
     const struct arcade_image *backdrop = &root_background.backdrop;
     if (backdrop->pixels) draw_image(renderer, backdrop->width, backdrop->height, backdrop->pixels, 0, 0, true);

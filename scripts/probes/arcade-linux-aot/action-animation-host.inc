@@ -4,7 +4,8 @@ static struct action_animation {
     const struct arcade_image *frames[ARCADE_LEGACY_FRAME_LIMIT];
     struct arcade_sprite_ref attached[MAX_SPRITES];
     uint64_t last_time;
-    int32_t action, interval;
+    int32_t action;
+    double interval;
     int index;
     unsigned count, attached_count, depth;
     bool registered;
@@ -21,7 +22,7 @@ static struct action_animation *action_animation(unsigned id, const char *source
     return &action_animations[id];
 }
 
-unsigned game_create_action_animation(int32_t action, int32_t interval, const char *source, int line) {
+unsigned game_create_action_animation(int32_t action, double interval, const char *source, int line) {
     if (action_animation_count == ARCADE_LEGACY_ANIMATION_LIMIT) {
         SDL_SetError("%s:%d: Arcade session exceeds %u action animation instances",
             source, line, ARCADE_LEGACY_ANIMATION_LIMIT);
@@ -79,13 +80,18 @@ void game_set_sprite_action(struct arcade_sprite_ref sprite, int32_t action, con
     }
 }
 
-void game_set_action_interval(unsigned id, int32_t interval, const char *source, int line) {
+void game_set_action_interval(unsigned id, double interval, const char *source, int line) {
     action_animation(id, source, line)->interval = interval;
 }
 
 int32_t game_action_animation_value(unsigned id, bool interval, const char *source, int line) {
     const struct action_animation *animation = action_animation(id, source, line);
-    return interval ? animation->interval : animation->action;
+    if (!interval) return animation->action;
+    if (fabs(animation->interval) > INT32_MAX) {
+        SDL_SetError("%s:%d: Arcade animation interval exceeds 32 bits", source, line);
+        fail("Read Arcade action animation");
+    }
+    return (int32_t)animation->interval;
 }
 
 const struct arcade_image *game_action_animation_frame(unsigned id, const char *source, int line) {
@@ -98,7 +104,7 @@ static void update_action_animations(unsigned depth) {
         struct action_animation *animation = &action_animations[id];
         if (!animation->registered || animation->depth != depth) continue;
         if (animation->count &&
-                (animation->interval <= 0 || clock_millis - animation->last_time >= (uint64_t)animation->interval)) {
+                (double)(clock_millis - animation->last_time) >= animation->interval) {
             animation->index = (animation->index + 1) % (int)animation->count;
             animation->last_time = clock_millis;
         }

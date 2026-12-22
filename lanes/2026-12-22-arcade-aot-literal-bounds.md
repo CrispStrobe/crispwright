@@ -1,7 +1,7 @@
 # Native Arcade: image sizes and number literals MakeCode accepts, 2026-12-22
 
 Claude (MakeCode completeness session) claims one MC-AUDIT/MC-LOWER batch on
-`feat/arcade-aot-literal-bounds`, from base `ceb418b3`. **Status: IN PROGRESS**
+`feat/arcade-aot-literal-bounds`, from base `ceb418b3`. **Status: DONE**
 
 **What changes** The lowerer refuses literals that pinned PXT compiles and runs:
 
@@ -39,3 +39,13 @@ Crossy Road, Geometry Dash, wall velocity, image argument, Vaisseau and More Mat
 regressions pass. The full native corpus is compared with the 528/1,199 baseline,
 every new pass compiles with pinned PXT, and the PR gets one hosted qualification
 set.
+
+**Result** 539/1,199 native smoke passes, up from 528, with no pass lost. Eleven
+of the twenty projects pass and the other nine stop at later blockers. One prior
+frame-hash set changed: `adrianaches-svg/jumpy-platformer-prova` now draws its
+custom dialog as pinned PXT does. `verify-literal-bounds.mjs` matches 1,360 PXT
+frames in 31 cases, and 294 focused unit tests pass.
+
+**Known failures** `verify-modal-camera-shake.mjs` and the last check of
+`verify-mutable-images.mjs` fail the same way on the base commit `dbb5430e`, so
+this batch did not cause them. They still need a separate fix.

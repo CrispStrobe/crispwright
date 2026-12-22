@@ -58,6 +58,9 @@ function sampler (reject) {
     return {note, finish};
 }
 
+// A sixteenth note lasts floor(15000 / tempo) milliseconds.
+const MAX_TEMPO = 15000;
+
 function clamp (n, low, high) {
     return Math.max(low, Math.min(high, n));
 }
@@ -120,7 +123,7 @@ function melodyScore (text, reject) {
             if (oct) octave = +oct;
             if (duration) beat = clamp(+duration, 1, 16);
             if (speed) tempo = +speed;
-            if (!tempo || tempo > 500) reject('Use a melody tempo from 1 through 500 BPM.');
+            if (!tempo || tempo > MAX_TEMPO) reject(`Use a melody tempo from 1 through ${MAX_TEMPO} BPM.`);
             const accidental = early || late;
             hz = key.toLowerCase() === 'r' ? 0 :
                 pitch(PITCH[key.toLowerCase()] + (accidental === '#' ? 1 : accidental ? -1 : 0) + 12 * (octave - 1), reject);
@@ -241,7 +244,7 @@ export function arcadeMusic (ts, {name, call, integer, orderedIntegers, refuse},
         if (api === 'music.stringPlayable') {
             const [notes, speed] = call(node, 2);
             if (!ts.isStringLiteralLike(notes)) refuse(notes, 'Use literal Arcade editor melody notes.');
-            return {melody: true, score: () => melodyScore(formatEditorMelody(notes.text, integer(speed, 1, 500), reject), reject)};
+            return {melody: true, score: () => melodyScore(formatEditorMelody(notes.text, integer(speed, 1, MAX_TEMPO), reject), reject)};
         }
         if (api === 'music.tonePlayable') {
             const [pitchNode, length] = call(node, 2);
@@ -323,7 +326,7 @@ export function arcadeMusic (ts, {name, call, integer, orderedIntegers, refuse},
             if (inspectMode) return 'once';
             const [notes, speed] = call(form, 2);
             if (!ts.isStringLiteralLike(notes)) refuse(notes, 'Use literal Arcade editor melody notes.');
-            return {mode: 'once', volume: 255, melody: true, score: () => melodyScore(formatEditorMelody(notes.text, integer(speed, 1, 500),
+            return {mode: 'once', volume: 255, melody: true, score: () => melodyScore(formatEditorMelody(notes.text, integer(speed, 1, MAX_TEMPO),
                 message => refuse(notes, message)), message => refuse(notes, message))};
         }
         const direct = /^music\.([A-Za-z]+)\.(play|loop|playUntilDone)$/.exec(api);

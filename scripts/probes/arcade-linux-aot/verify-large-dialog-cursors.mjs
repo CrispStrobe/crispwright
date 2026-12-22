@@ -18,9 +18,9 @@ const fixture = (layout, width, height, message) => {
         '})'
     ].join('\n');
 };
-for (const [width, height] of [[65, 16], [16, 65]]) {
+for (const [width, height] of [[513, 16], [16, 513]]) {
     assert.throws(() => lowerArcadeProbe(fixture('Center', width, height, 'Too large'), 'oversized-dialog.ts'),
-        /Expected a rectangular Arcade image up to 64 × 64 pixels/);
+        /Expected a rectangular Arcade image up to 512 × 512 pixels/);
 }
 const input = {3: '+a', 5: '-a', 29: '+a', 31: '-a', 40: '+a', 42: '-a'};
 const bottom = await replay('large-bottom-dialog-cursor', fixture('Bottom', 34, 32,
