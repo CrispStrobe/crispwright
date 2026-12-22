@@ -113,6 +113,13 @@ jobs:
           live_sha=$(curl -fsS --max-time 15 "https://brickwright.vercel.app/brickwright-version.json?probe=$GITHUB_RUN_ID" \
             | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const c=JSON.parse(s).commit||"";if(!/^[a-f0-9]{40}$/.test(c))process.exit(1);console.log(c)})')
           git fetch --quiet --depth=200 origin main
+          # The ancestry checks below need main's whole commit graph: production can serve a
+          # commit older than that window (it sat on a November build for five weeks, and every
+          # run died in the check with git's 128), and in a shallow clone --is-ancestor answers
+          # "no" even when both commits are present. Commits only, no trees or blobs: ~3 s.
+          if [ "$(git rev-parse --is-shallow-repository)" = true ]; then
+            git fetch --quiet --filter=tree:0 --unshallow origin main
+          fi
           target_sha=""
           # Read the window once: piping rev-list into `grep -q` under pipefail
           # fails nondeterministically (grep exits on the match, rev-list gets
