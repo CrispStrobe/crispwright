@@ -3606,6 +3606,45 @@ if (game_has_ended()) goto arcade_script_end;`;
         return '(struct arcade_palette_value){ {' + colors.join(', ') + '}, ' + colors.length + ' }';
     }
 
+    function imagePrintFont (node, scope) {
+        node = unwrapHandler(node);
+        if (ts.isConditionalExpression(node)) {
+            const condition = booleanCondition(node.condition, scope);
+            return `((${condition}) ? ${imagePrintFont(node.whenTrue, scope)} : ${imagePrintFont(node.whenFalse, scope)})`;
+        }
+        const size = new Map([['image.font5', 5], ['image.font8', 8]]).get(name(node));
+        if (size && !scope.has('image') && !namespaceBinding(node, scope)) return String(size);
+        if (node.kind === ts.SyntaxKind.NullKeyword || values.undefinedValue(node, scope)) return '0';
+        refuse(node, 'Use an Arcade SDK font, or a conditional choice of SDK fonts, for Image.print.');
+    }
+
+    function imagePrint (form, scope) {
+        const member = form.expression;
+        if (member.questionDotToken || form.arguments.length < 3 || form.arguments.length > 5) {
+            refuse(form, 'Use Image.print(text, x, y, optional color, optional SDK font).');
+        }
+        const args = call(form, form.arguments.length);
+        const [text, x, y, color, font] = args;
+        const image = member.expression;
+        if (font && ts.isConditionalExpression(unwrapHandler(font)) &&
+                [image, ...args].some(node => hasEvaluationEffect(node) || drawsRandom(node))) {
+            refuse(font, 'Calculate the Arcade font condition and effectful Image.print arguments before the call.');
+        }
+        if (!usesMutableImageAssets && !mutableBackdrop(image) && constantImage(image, scope)) {
+            refuse(image, 'Clone the read-only Arcade image before changing its pixels.');
+        }
+        const operands = [
+            {type: IMAGE_REFERENCE, code: values.requireType(image, values.expression(image, scope), IMAGE_REFERENCE)},
+            {type: 'text', code: values.requireType(text, values.expression(text, scope, 'text'), 'text')},
+            {type: 'number', code: shimInteger(x, scope)},
+            {type: 'number', code: shimInteger(y, scope)},
+            {type: 'real', code: color ? coordinateExpression(color, scope) : '1'},
+            {type: 'number', code: font ? imagePrintFont(font, scope) : '0'}
+        ];
+        return sequence([image, ...args], operands, ordered =>
+            `game_print_image(${ordered.join(', ')}, __FILE__, __LINE__)`) + ';';
+    }
+
     const visualCall = (form, scope) => {
         const data = spriteDataCall(form, scope, false);
         if (data) return data;
@@ -3673,6 +3712,7 @@ if (game_has_ended()) goto arcade_script_end;`;
         if (updateList) return updateList;
         const member = form.expression;
         if (ts.isPropertyAccessExpression(member) && hasImageValue(member.expression, scope)) {
+            if (member.name.text === 'print') return imagePrint(form, scope);
             if (['getRows', 'setRows'].includes(member.name.text)) {
                 if (member.questionDotToken) refuse(member, 'Access an Arcade image directly.');
                 const [column, buffer] = call(form, 2);
