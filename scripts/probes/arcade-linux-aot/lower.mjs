@@ -3096,8 +3096,17 @@ if (game_has_ended()) goto arcade_script_end;`;
             return `game_z(${target.slot}, ${integerExpression(operation.right, scope)});`;
         }
         if (target.member === 'vx' || target.member === 'vy') {
-            if (contact?.kind === 'wall') refuse(operation, 'Change sprite velocity outside the synchronous wall callback.');
             if (!ASSIGN_MODE.has(operator)) refuse(operation, 'Use =, += or -= to change this Arcade sprite velocity.');
+            if (contact?.kind === 'wall') {
+                if (operator !== ts.SyntaxKind.EqualsToken) {
+                    refuse(operation, 'Use a direct velocity assignment to another sprite in a synchronous wall callback.');
+                }
+                const slot = wallMotionSlot(target.slot, operation, true);
+                const amount = coordinateExpression(operation.right, scope);
+                return body([`const struct arcade_sprite_ref velocity_target = game_capture_sprite(${slot});`,
+                    `const double velocity_amount = ${amount};`,
+                    `game_write_coordinate(${resolveSprite('velocity_target')}, ARCADE_COORD_${target.member.toUpperCase()}, velocity_amount, 0);`]);
+            }
             if (operator === ts.SyntaxKind.EqualsToken && !coordinateOperand(operation.right, scope)) {
                 return `game_set_velocity_axis(${target.slot}, ${target.member === 'vx'}, ${integerExpression(operation.right, scope)});`;
             }
