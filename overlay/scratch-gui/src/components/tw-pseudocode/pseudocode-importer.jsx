@@ -26,6 +26,7 @@ import {firmwareLineDebugInfo, sdccSourceDebugInfo, sdccDataSymbols, sdccLocalSy
 import {codeIdeOwnsRoute, codeIdeSessionFor} from '../../lib/code-ide-session.js';
 import {codeIdeRouteSummary} from '../../lib/code-ide-routes.js';
 import {editBasicLineNumbers} from '../../lib/basic-line-numbers.js';
+import {basicDialectChecked, basicDialectRefusal, bbcOnlyFeature} from '../../lib/basic-dialect-check.js';
 import {Icon, Popup, toolStyles} from './sim-lab-toolbar.jsx';
 import ScrollRow from './toolbar-scroll-row.jsx';
 import {codeExportMenuScopes, toolbarActionApplies} from '../../lib/code-toolbar-actions.js';
@@ -80,7 +81,7 @@ import {stcRunFor} from '../../lib/bw-asm/stc-image.js';
 import {STC_FIRMWARE_EXAMPLES, STC_FIRMWARE_ASSET_ROOT} from '../../lib/bw-asm/stc-firmware-examples.js';
 import {asmRouteFor, asmTargetForDevice, ASM_DIALECTS, RISCV_CC_ENDPOINT} from '../../lib/bw-asm/assemble-route.js';
 import {
-    summarize as matrixSummary, explain as matrixExplain, DEVICE_GROUPS
+    summarize as matrixSummary, explain as matrixExplain, DEVICE_GROUPS, CPC6128_DEVICE
 } from '../../lib/bw-matrix/capabilities.js';
 import {basic6502Cpu} from '../../lib/basic-6502-profiles.js';
 import {liveActivities} from '../../lib/bw-basic/live-electron-activities.js';
@@ -7919,6 +7920,7 @@ class PseudocodeImporter extends React.Component {
             return;
         }
         if (this.state.basicGenerationFailed || this.basicGenerationPlaceholder(code)) return;
+        if (this.refuseBasicDialect(selection, code)) return;
         if (selection.inlineCpu) return this.commandBasic6502('continue');
         if (profile === 'basic-ii') return this.runElectronBasic(code);
         if (isRetroProfile(profile)) return this.runRetroMachine(profile, code);
@@ -8847,6 +8849,25 @@ class PseudocodeImporter extends React.Component {
     };
 
     /** A validated position belongs to the source revision visible on arrival. */
+    /**
+     * BBC BASIC typed into a Microsoft, Commodore or Locomotive interpreter stops
+     * at its first PROC or REPEAT with a bare syntax error. Refuse it before the
+     * run, naming the line, the construct and the profiles that run it (on the
+     * CPC its own CrispBASIC CPC, elsewhere the Stage interpreters and Z80 bench).
+     */
+    refuseBasicDialect (selection, code) {
+        if (!basicDialectChecked(selection?.dialect) || !bbcOnlyFeature(code)) return false;
+        const runners = (selection.device === CPC6128_DEVICE ? ['crispbasic-cpc'] : ['crispbasic', 'crispbasic-sdl', 'bbc'])
+            .map(id => this.basicProfileLabel(id, id === 'crispbasic-cpc' ? CPC6128_DEVICE : null));
+        const refusal = basicDialectRefusal(code, {dialect: selection.dialect, label: this.basicProfileLabel(selection.id),
+            runners, german: pickLocale(this.props.locale) === 'de'});
+        if (!refusal) return false;
+        this.setState({status: '', output: null, basicRawOutput: '', basicIsBbc: false,
+            basicDiagnostic: {line: refusal.line, message: refusal.message}});
+        this.setHighlightedLine(refusal.line);
+        return true;
+    }
+
     setHighlightedLine (n) {
         this.setState({ideHighlightedLine: n, ideHighlightIdentity: this.ideEditorIdentity()});
     }

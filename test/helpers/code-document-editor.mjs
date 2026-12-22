@@ -40,6 +40,8 @@ import {esp8266BasicRunAvailable, ESP8266_BASIC_PROFILE} from '../../overlay/scr
 import {CALLIOPE_BASIC_PROFILE} from '../../overlay/scratch-gui/src/lib/bw-debug/calliope-basic-firmware.js';
 import {MICROBIT_BASIC_SOURCE_PROFILE, MICROBIT_V2_LABWIRED_BOARD} from '../../overlay/scratch-gui/src/lib/bw-debug/microbit-basic-firmware.js';
 import {editBasicLineNumbers} from '../../overlay/scratch-gui/src/lib/basic-line-numbers.js';
+import {basicDialectChecked, basicDialectRefusal, bbcOnlyFeature} from '../../overlay/scratch-gui/src/lib/basic-dialect-check.js';
+import {CPC6128_DEVICE} from '../../overlay/scratch-gui/src/lib/bw-matrix/capabilities.js';
 import {M68K_SERIAL_MACHINE} from '../../overlay/scratch-gui/src/lib/bw-machines/m68k-terminal.js';
 import {LOGO_BERKELEY_PROFILE, logoEmAvailable, logoEmProfile, logoEmTargetFor}
     from '../../overlay/scratch-gui/src/lib/logo-compact-compiler.js';
@@ -123,7 +125,9 @@ const adapterSignatures = [
     'standaloneBasicProfile (lang = this.state.lang) {',
     // BASIC generation options and the generation-error banner (CrispBASIC lane).
     'basicGenerationOptions (state = this.state) {',
-    'basicGenerationPlaceholder (text) {'
+    'basicGenerationPlaceholder (text) {',
+    // The BBC-BASIC-on-another-dialect refusal runBasic applies before any run (#2639 re-land).
+    'refuseBasicDialect (selection, code) {'
 ];
 
 export const codeDocumentLabels = Object.fromEntries(documentApi.CODE_DOCUMENT_LANGUAGES.map(lang => [lang, lang]));
@@ -167,6 +171,7 @@ export const codeDocumentEditorClass = (source, methods, bindings = {}) => {
         M68K_SERIAL_MACHINE, isSpectrumDevice,
         // Logo's in-app EM profiles choose whether Logo runs on the DOS guest.
         LOGO_BERKELEY_PROFILE, logoEmAvailable, logoEmProfile, logoEmTargetFor,
+        basicDialectChecked, basicDialectRefusal, bbcOnlyFeature, CPC6128_DEVICE,
         TWO_WAY: twoWay ? new Function(`return ${twoWay[1]};`)() : new Set(), ...bindings};
     const adapters = adapterSignatures.map(signature => codeEditorMethod(source, signature)).join('\n');
     // A Function-compiled fixture has no importer module location. Resolve only
