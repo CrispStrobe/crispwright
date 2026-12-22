@@ -52,4 +52,14 @@ const samples = [0, 1, 2, 3, 4, 5, 7, 9, 10, 11];
 const result = await replay('status-zero-wait', source, 12, {2: '+a', 3: '-a', 4: '+b', 5: '-b'}, samples, files);
 const nested = source.replace('    pause(100)', '    right.value = 0\n    pause(100)');
 assert.throws(() => lowerArcadeProbe(nested, 'main.ts', {...files, 'main.ts': nested}), /Keep status writes outside/);
-await writeFile(join(output, 'receipt.json'), JSON.stringify(result, null, 2) + '\n');
+const multi = source.replace('const right = statusbars.create(12, 4, StatusBarKind.Health)',
+    'const right = statusbars.create(12, 4, StatusBarKind.Energy)') + `
+statusbars.onZero(StatusBarKind.Energy, status => {
+    advance(status.spriteAttachedTo(), 1)
+    pause(100)
+    advance(status.spriteAttachedTo(), 31)
+})
+`;
+const multiResult = await replay('status-zero-independent-kinds', multi, 12,
+    {2: '+a', 3: '-a', 4: '+b', 5: '-b'}, samples, {...files, 'main.ts': multi});
+await writeFile(join(output, 'receipt.json'), JSON.stringify({result, multiResult}, null, 2) + '\n');

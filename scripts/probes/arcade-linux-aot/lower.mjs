@@ -590,7 +590,7 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
         return callback && ts.isFunctionLike(callback) && callback.body &&
             containsOperation(callback.body, isPause) ? [{statement, callback}] : [];
     });
-    if (waitingStatusZero.length > 1) refuse(waitingStatusZero[1].callback, 'Use one suspending Arcade status-zero callback.');
+    const waitingStatusIds = new Map(waitingStatusZero.map(({callback}, index) => [callback, index + 1]));
     const statusMayWait = node => waitingStatusZero.length > 0 && ts.isBinaryExpression(node) &&
         ASSIGN_MODE.has(node.operatorToken.kind) && ts.isPropertyAccessExpression(node.left) &&
         ['value', 'max'].includes(node.left.name.text);
@@ -3011,19 +3011,11 @@ game_continue_after_tile_move(${resume});`));
         const slot = namedSprite(other, 'Expected a named Arcade sprite to test for overlap.', false, scope);
         return {type: 'boolean', code: `game_overlaps(${target.slot}, ${slot})`};
     }
-    function waitingStatusWrite (operation, fiber, operands) {
-        if (inWaitingStatusZero) refuse(operation, 'Keep status writes outside the suspending Arcade status-zero callback.');
-        if (!fiber || fiber.frame || contact) refuse(operation, 'Write a status bar with a suspending zero callback from a resumable script.');
-        const callback = waitingStatusZero[0].callback;
+    function waitingStatusBody (callback, fiber, reference, index) {
         const id = callback.parameters[0]?.name;
         if (!id || !ts.isIdentifier(id) || sprites.has(id.text) || globals.has(id.text)) {
             refuse(callback, 'Give the Arcade status-zero callback one unique status bar parameter.');
         }
-        const index = statusWriteCount++;
-        const write = {symbol: 'arcade_status_write_' + index};
-        persistFiberValue(fiber, write, 'struct arcade_status_write');
-        (fiber.spriteFields ||= []).push('arcade_status_write_' + index + '.receiver');
-        const reference = write.symbol + '.receiver';
         const actor = `game_resolve_contact_sprite(${reference}, __FILE__, __LINE__)`;
         const callerSprites = callbackSprites, callerStatus = statusCallbackNames;
         const callerCallback = inSpriteCallback, callerOverlap = inDeferredOverlap;
@@ -3052,7 +3044,25 @@ game_continue_after_tile_move(${resume});`));
             if (!parameterAlreadyReserved) reserved.delete(id.text);
         }
         if (effects.some(line => line.includes(`goto ${end};`))) effects.push(`${end}:;`);
-        return `if (game_begin_status_write(&${write.symbol}, ${operands})) ${body(effects)}
+        return body(effects);
+    }
+
+    function waitingStatusWrite (operation, fiber, operands, candidates) {
+        if (inWaitingStatusZero) refuse(operation, 'Keep status writes outside the suspending Arcade status-zero callback.');
+        if (!fiber || fiber.frame || contact) refuse(operation, 'Write a status bar with a suspending zero callback from a resumable script.');
+        const field = 'arcade_status_write_' + statusWriteCount++;
+        const write = {symbol: field};
+        persistFiberValue(fiber, write, 'struct arcade_status_write');
+        (fiber.spriteFields ||= []).push(field + '.receiver');
+        const handlers = candidates.map(({callback}) => {
+            const effects = waitingStatusBody(callback, fiber, write.symbol + '.receiver', statusWriteCount++);
+            return `case ${waitingStatusIds.get(callback)}: ${effects} break;`;
+        });
+        return `switch (game_begin_status_write(&${write.symbol}, ${operands})) {
+case 0: break;
+${handlers.join('\n')}
+default: fprintf(stderr, "The Arcade status-zero writer cannot run this callback.\\n"); exit(EXIT_FAILURE);
+}
 game_finish_status_write(&${write.symbol});
 if (game_has_ended()) goto arcade_script_end;`;
     }
@@ -3079,11 +3089,14 @@ if (game_has_ended()) goto arcade_script_end;`;
                 const knownKind = isStatusLookup(receiver) ? statusKinds.get(name(receiver.arguments[0])) :
                     target.key && !scope.has(target.key) && !callbackSprites.has(target.key) ?
                         statusBindingKinds.get(target.key) : undefined;
-                const registeredKind = statusKinds.get(name(waitingStatusZero[0].statement.expression.arguments[0]));
                 const positive = target.member === 'value' && operator === ts.SyntaxKind.EqualsToken &&
                     ts.isNumericLiteral(operation.right) && Number(operation.right.text) > 0;
-                if (!positive && (!knownKind || !registeredKind || knownKind === registeredKind)) {
-                    return waitingStatusWrite(operation, fiber, operands);
+                const candidates = waitingStatusZero.filter(({statement}) => {
+                    const registeredKind = statusKinds.get(name(statement.expression.arguments[0]));
+                    return !knownKind || !registeredKind || knownKind === registeredKind;
+                });
+                if (!positive && candidates.length) {
+                    return waitingStatusWrite(operation, fiber, operands, candidates);
                 }
             }
             return `game_write_status(${operands});`;
@@ -4811,7 +4824,7 @@ if (game_has_ended()) goto arcade_script_end;`;
             const callback = args.at(-1);
             if (!syncCallback(callback, 1)) refuse(callback, 'Use a synchronous status bar callback with one parameter.');
             const symbol = 'arcade_status_event_' + statusEvents.length;
-            const waiting = callback === waitingStatusZero[0]?.callback;
+            const waiting = waitingStatusIds.get(callback);
             statusEvents.push({callback, symbol, waiting});
             let comparison = 'ZERO', percentage = false, threshold = 0;
             if (!zero) {
@@ -4826,7 +4839,7 @@ if (game_has_ended()) goto arcade_script_end;`;
                 threshold = integerExpression(args[3], globals);
             }
             const kind = integerExpression(args[0], globals);
-            if (waiting) start.push(located(statement, `game_register_waiting_status_zero(${kind});`));
+            if (waiting) start.push(located(statement, `game_register_waiting_status_zero(${kind}, ${waiting});`));
             else start.push(located(statement, `game_register_status(${kind}, ARCADE_STATUS_${comparison}, ${percentage}, ${threshold}, ${symbol});`));
         } else if (/^info\.(?:player[1-4]\.)?on(?:Score|LifeZero)$/.test(api) ||
                 api === 'info.onCountdownEnd') {

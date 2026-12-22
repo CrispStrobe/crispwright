@@ -335,9 +335,9 @@ struct arcade_status_write {
     bool maximum, waiting;
     void (*crossings[ARCADE_MAX_STATUS_EVENTS])(unsigned);
 };
-bool game_begin_status_write(struct arcade_status_write *write, unsigned slot, bool maximum, int32_t value, int adjustment);
+unsigned game_begin_status_write(struct arcade_status_write *write, unsigned slot, bool maximum, int32_t value, int adjustment);
 void game_finish_status_write(struct arcade_status_write *write);
-void game_register_waiting_status_zero(int32_t kind);
+void game_register_waiting_status_zero(int32_t kind, unsigned handler);
 void game_register_status(int32_t kind, int comparison, bool percentage, int32_t threshold, void (*callback)(unsigned));
 enum arcade_coordinate {
     ARCADE_COORD_X, ARCADE_COORD_Y, ARCADE_COORD_LEFT, ARCADE_COORD_RIGHT,
