@@ -8,6 +8,8 @@ import {ARCADE_TILEMAPS_SPEC} from './project.mjs';
 const {output, replay} = await createGameplayReplay('verify-tile-coordinate-helpers.mjs');
 const source = `
 scene.setBackgroundColor(8)
+let frontColumn = 0
+let frontRow = 0
 let actor = sprites.create(img\`2\`, SpriteKind.Player)
 actor.setPosition(7, 5)
 if (tiles.screenCoordinateToTile(16) == 1) {
@@ -24,7 +26,9 @@ controller.A.onEvent(ControllerButtonEvent.Pressed, () => {
         . . . .
     \`], TileScale.Four))
     let cell = tiles.locationOfSprite(actor)
-    if (cell.column == 1 && cell.row == 1 && tiles.screenCoordinateToTile(7.75) == 1) {
+    frontColumn = actor.tilemapLocation().column + 1
+    frontRow = tiles.locationOfSprite(actor).row
+    if (frontColumn == 2 && frontRow == 1 && cell.column == 1 && cell.row == 1 && tiles.screenCoordinateToTile(7.75) == 1) {
         scene.setBackgroundColor(6)
     }
 })

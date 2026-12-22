@@ -226,7 +226,7 @@ function songScore (hex, reject) {
     return synth.finish(millis(totalTicks));
 }
 
-export function arcadeMusic (ts, {name, call, integer, refuse}, projectFiles) {
+export function arcadeMusic (ts, {name, call, integer, orderedIntegers, refuse}, projectFiles) {
     const declarations = [];
     const presetSymbols = new Map();
     function preset (node, id) {
@@ -305,7 +305,19 @@ export function arcadeMusic (ts, {name, call, integer, refuse}, projectFiles) {
             const [item, modeNode] = call(form, 2);
             const mode = MODES.get(name(modeNode).replace(/^music\.PlaybackMode\./, ''));
             if (!mode) refuse(modeNode, 'Use an Arcade PlaybackMode member.');
-            return inspectMode ? mode : {...score(item), mode};
+            if (inspectMode) return mode;
+            if (ts.isCallExpression(item) && name(item.expression) === 'music.tonePlayable') {
+                const tone = call(item, 2);
+                const literals = tone.map(node => ts.isNumericLiteral(node) ||
+                    ts.isPrefixUnaryExpression(node) && node.operator === ts.SyntaxKind.MinusToken &&
+                    ts.isNumericLiteral(node.operand));
+                if (!literals.every(Boolean)) {
+                    if (literals[0]) integer(tone[0], 1, 20000);
+                    if (literals[1]) integer(tone[1], 1, 2000);
+                    return {mode, tone};
+                }
+            }
+            return {...score(item), mode};
         }
         if (api === 'music.playMelody') {
             if (inspectMode) return 'once';
@@ -349,11 +361,16 @@ export function arcadeMusic (ts, {name, call, integer, refuse}, projectFiles) {
         return ['wawawawaa', 'powerUp'].map((id, win) =>
             'game_set_default_finish_score(' + win + ', &' + declare(form, preset(form, id), false) + ');');
     }
-    function emit (form, resume, fiberStep, underDialog) {
+    function emit (form, scope, resume, fiberStep, underDialog) {
         const recipe = playback(form);
         if (!recipe) return null;
         if (recipe.mode === 'once' && !resume && !fiberStep) {
             refuse(form, 'Use blocking Arcade music in startup, controller or background scripts.');
+        }
+        if (recipe.tone) {
+            return orderedIntegers(recipe.tone, scope, ([pitch, duration]) => fiberStep ?
+                `game_play_tone_playable_fiber(${pitch}, ${duration}, fiber, ${fiberStep}, ${underDialog}, __FILE__, __LINE__)` :
+                `game_play_tone_playable(${pitch}, ${duration}, ${recipe.mode === 'loop'}, ${resume || 'NULL'}, __FILE__, __LINE__)`) + ';';
         }
         const symbol = declare(form, recipe, recipe.mode === 'loop');
         if (fiberStep) return `game_play_score_fiber(&${symbol}, ${Boolean(recipe.preset)}, ${recipe.volume ?? '-1'}, fiber, ${fiberStep}, ${underDialog});`;

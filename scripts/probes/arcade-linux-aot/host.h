@@ -417,6 +417,8 @@ struct arcade_score {
     bool melody;
 };
 void game_play_score(const struct arcade_score *score, bool loop, bool shared, int volume, void (*resume)(void));
+void game_play_tone_playable(int32_t pitch, int32_t duration, bool loop, void (*resume)(void),
+    const char *source, int line);
 void game_set_music_volume(int32_t value);
 int32_t game_music_volume(void);
 void game_stop_music(void);
@@ -512,6 +514,8 @@ bool game_button_event_continue(struct arcade_button_queue *queue);
 struct arcade_fiber;
 void game_play_score_fiber(const struct arcade_score *score, bool shared, int volume,
     struct arcade_fiber *fiber, unsigned step, bool under_dialog);
+void game_play_tone_playable_fiber(int32_t pitch, int32_t duration, struct arcade_fiber *fiber,
+    unsigned step, bool under_dialog, const char *source, int line);
 void game_start_startup_script(void (*run)(struct arcade_fiber *), void *locals, void (*resume)(void),
     bool continue_under_dialog);
 void game_start_frame_script(void (*run)(struct arcade_fiber *), void *locals);

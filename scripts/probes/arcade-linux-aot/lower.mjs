@@ -483,7 +483,7 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
     const orderedIntegers = (nodes, scope, emit, defaults = []) => sequence(nodes, nodes.map((node, index) => ({
         type: 'number', code: node ? integerExpression(node, scope) : defaults[index]
     })), emit);
-    const music = arcadeMusic(ts, {name, call, integer, refuse}, projectFiles);
+    const music = arcadeMusic(ts, {name, call, integer, orderedIntegers, refuse}, projectFiles);
     const isLegacyTone = node => ts.isCallExpression(node) && name(node.expression) === 'music.playTone';
     const isMusicRest = node => ts.isCallExpression(node) && name(node.expression) === 'music.rest';
     const blocksOnMusic = node => ts.isCallExpression(node) &&
@@ -2206,9 +2206,18 @@ game_continue_after_tile_move(${resume});`));
         }
         return emitAnimation(node.elements.map(image => imageReference(image, MAX_ANIMATION_FRAME)));
     };
+    function isSpriteTileLocation (node, scope) {
+        const form = unwrapHandler(node);
+        if (!ts.isCallExpression(form) || form.questionDotToken || form.typeArguments) return false;
+        const api = name(form.expression);
+        return (api === 'tiles.locationOfSprite' && !scope.has('tiles') && !functions.has(api)) ||
+            spriteMember(form.expression, scope)?.member === 'tilemapLocation';
+    }
+
     function preciseTileAxis (node, scope) {
         return !node.questionDotToken && ['column', 'row'].includes(node.name.text) &&
-            name(node.expression) !== contact?.name && isLocation(node.expression, scope);
+            name(node.expression) !== contact?.name && isLocation(node.expression, scope) &&
+            !isSpriteTileLocation(node.expression, scope);
     }
 
     function isRealListRead (node, scope) {
@@ -2588,8 +2597,11 @@ game_continue_after_tile_move(${resume});`));
                 }
                 const axis = field === 'column' || field === 'row';
                 const accessor = axis ? 'game_tile_location_axis' : 'game_tile_location_pixel';
-                return {type: axis ? 'real' : 'number', code:
-                    `${accessor}(${tileLocation(form.expression, scope)}, ${field === 'column' || field === 'x'}, __FILE__, __LINE__)`};
+                const code = `${accessor}(${tileLocation(form.expression, scope)}, ${field === 'column' || field === 'x'}, __FILE__, __LINE__)`;
+                if (axis && isSpriteTileLocation(form.expression, scope)) {
+                    return {type: 'number', code: `game_to_int32(${code})`};
+                }
+                return {type: axis ? 'real' : 'number', code};
             }
             const screenProperty = name(form);
             const controllerConnected = /^controller\.player([1-4])\.connected$/.exec(screenProperty);
@@ -3866,7 +3878,7 @@ if (game_has_ended()) goto arcade_script_end;`;
             call(form, 0);
             return 'game_stop_music();';
         }
-        const played = music.emit(form);
+        const played = music.emit(form, scope);
         if (played) return played;
         if ((api === 'control.reset' || api === 'game.reset') &&
             ts.isPropertyAccessExpression(member) && !member.questionDotToken &&
@@ -4741,7 +4753,7 @@ if (game_has_ended()) goto arcade_script_end;`;
             const begin = preparesSong ? `game_after_frame_then(${resume});` :
                 isPauseUntil(form) ? startupConditionWait(form, resume, globals) : suspensionCall(form, resume, globals);
             start.push(located(statement, begin));
-            startupWaits.push({resume, next: start.length, beginScore: preparesSong ? located(statement, music.emit(form)) : null});
+            startupWaits.push({resume, next: start.length, beginScore: preparesSong ? located(statement, music.emit(form, globals)) : null});
         } else if (isBackgroundRegistration(api)) {
             start.push(located(statement, registerBackground(form, globals)));
         } else if (api.startsWith('browserEvents.') && !globals.has('browserEvents') &&
@@ -5358,7 +5370,7 @@ if (game_has_ended()) goto arcade_script_end;`;
             return 'game_color_wait_then(' + resume + ');';
         }
         if (isPause(form)) return `game_pause_then(${pauseMillis(form, scope)}, ${resume});`;
-        return isDialog(form) ? dialogCall(form, resume, scope) : music.emit(form, resume);
+        return isDialog(form) ? dialogCall(form, resume, scope) : music.emit(form, scope, resume);
     }
 
     function isColorFadeWait (node, scope) {
@@ -6431,7 +6443,7 @@ arcade_resume_${step}:;`);
                     } else if (isLegacyTone(operation)) {
                         playback = orderedIntegers(call(operation, 2), scope, args =>
                             `game_fiber_play_tone(fiber, ${args.join(', ')}, ${step}, __FILE__, __LINE__);`);
-                    } else playback = music.emit(operation, null, step, Boolean(fiber.musicUnderDialog));
+                    } else playback = music.emit(operation, scope, null, step, Boolean(fiber.musicUnderDialog));
                     return located(statement, `${playback} goto arcade_fiber_return;
 arcade_resume_${step}:;`);
                 }
