@@ -151,18 +151,33 @@ Rules for this file (read before editing):
 
 ## Circuits, instruments and CrispLib peripherals — [notes](notes/circuits.md)
 
-- Publish the micro:bit V2 Circuit gallery on the qualified LabWired pin; open all five mixed-bus cards on a combined release deployment.
-  *Done when:* each card shows `BUS OK` and drives MAX7219 and SSD1306 on the served revision.
-- Make the package record board, compiler, CrispLib and image revisions; reconcile open Circuit PRs (ACK #324, CrispLogo #88) in dependency order.
-  *Done when:* the inventory lists the four revisions and `vendor-pins.json` resolves to published commits.
-- Finish hosted gallery qualification: ESP32-S3 flash and S040 replays with provenance manifest; rerun the LLVM navigation job (run 49083618738 failed).
-  *Done when:* both replays pass with recorded hashes and the job succeeds.
-- Qualify the next CrispLib driver batch (environmental sensor, buffered SSD1306, timed actuator) in five languages; make the three skipped STC cases run.
-  *Done when:* recorded in docs/CRISPLIB-CIRCUIT-QUALIFICATION.md and the STC cases pass instead of skipping.
-- Older campaign residue: the causes of the four failed gates in Build 40869128682 (from the retained originals), the profiling-build initial-JavaScript byte guard, and reconciliation notes on the closed PRs #1515, #1516, #1517 and #1538.
-  *Done when:* docs/CIRCUIT-INSTRUMENT-REGRESSION.md names a cause per failed gate (or the owner closes them as superseded by green Build 41735633603), a hosted run shows the byte guard failing on growth, and each closed PR names its landing.
-- Owner chooses the next circuit priority from the candidates in the notes.
-  *Done when:* the decision is recorded and a lane claim is opened.
+### CIR-RELEASE · ENG integration and release checks
+
+- Reconcile [ENG PR #2924](https://github.com/CrispStrobe/crispwright/pull/2924) with current main and the supplier pins from #2943. Check unit shards 4 and 8 and distinguish the robotdraw dependency-install failure from browser assertions in [Build 50977930804](https://github.com/CrispStrobe/crispwright/actions/runs/50977930804).
+  *Done when:* one tested candidate preserves STM32G030 GPIO, the wired 8085/CDP1802/MC6809 paths, MCP23017 I²C settle and the reviewed schematic pin routes. Run focused tests before one combined build, then require green release checks on the exact merge revision.
+- Record the app, board, Circuit UI, compiler, CrispLib and per-image revisions in the package inventory. Qualify against the landed ACK AVR and CrispLogo MCS-51 suppliers.
+  *Done when:* each pin resolves to a published commit, installed bytes match the inventory, and each archived test receipt identifies the build it exercised.
+
+### CIR-GALLERY · Installed examples and host ownership
+
+- Publish DS1307, MCP23017, DS1621, ADXL345 and SHT3x from #2924 for Uno R3, classic Nano, Pico, Pico 2, micro:bit V2, STM32F030 and STM32G030. Check the same grouped device cards in Circuit and Code.
+  *Done when:* all 175 selections load the matching schematic and image in the served build. Verify editable source from Code, native Run and serial results, and Stop followed by a fresh run on each execution engine.
+- Check older pending hosted lessons, starting with micro:bit V2 GPIO and mixed-bus cards, Z80/CP/M I²C workbenches, the paired MAX7219 routes, and the ENG radio examples. Reuse any exact served-build receipts.
+  *Done when:* all five languages per qualified board can open their matching assets. Verify packet delivery and a wiring fault for nRF24, all eight rendered MAX7219 rows and both panels where paired, and `BUS OK` plus visible MAX7219 and SSD1306 output on the micro:bit mixed-bus lessons.
+- Review gallery discoverability and visible output across the remaining CrispLib cards. Exercise schematic previews, chip and language selection, source handoff, the project-info button, controller or device readout, and live LED or motor output where the lesson uses it.
+  *Done when:* each advertised route either runs through its normal editor entry or reports a specific missing capability. Every card has usable artwork, instructions and an observable result. Verify supported **To Blocks** and **From Blocks** actions and add unsupported conversion routes as scoped work only where a round trip can be authored and tested.
+
+### CIR-NEXT · Native ports and named examples
+
+- Take the next batch from the [CrispLib open lanes](https://github.com/CrispStrobe/CrispLib/blob/main/PLAN.md#circuit-peripherals-for-the-five-language-consumers). Start with extended I²C on STC89C52RC, Z80/CP/M and W65C22, then pick the next device from measured provider gaps. Reproduce the three skipped STC cases from the existing batch.
+  *Done when:* each admitted board and device has five language programs, a matching wired circuit, observable success and fault behavior, and a linked API page and exact simulator receipt. Each skipped STC case passes or has a named compiler, provider or simulator blocker.
+
+### CIR-TOOLS · Hosted lab and outstanding browser checks
+
+- Run ESP32-S3 flash and S040 hosted replays with the provenance manifest, and repeat the LLVM navigation check from failed run 49083618738.
+  *Done when:* both replays pass with exact asset hashes and the navigation check passes on the same hosted candidate.
+- Resolve the four remaining findings from Build 40869128682, the initial-JavaScript size guard and the landing records for #1515, #1516, #1517 and #1538.
+  *Done when:* [the regression log](docs/CIRCUIT-INSTRUMENT-REGRESSION.md) names the cause or superseding proof for each failed gate, a hosted mutation proves the size guard catches growth, and each closed PR has its landing recorded.
 
 ## Pascal variants — [notes](notes/pascal.md)
 
