@@ -124,8 +124,6 @@ Rules for this file (read before editing):
 
 ## Retro machines: CPC, C64, Spectrum, Bill Shen — [notes](notes/retro-machines.md)
 
-- Re-land or drop the retro follow-ups closed unmerged: #2647 (re-vendored CPC/C64 ROMs by script and more; closed 12-12) and #2639 (Electron starter BASIC programs; closed 12-11). Neither head is on main.
-  *Done when:* each change is on main through a new PR, or recorded in notes/retro-machines.md as dropped with a reason.
 - Finish CPC 6128/C64 tasks T-B3 to T-H2 in docs/RETRO-MACHINES.md, and Spectrum TZX/snapshot intake.
   *Done when:* each meets its definition of done there and in lanes/2026-12-06-spectrum-picker-tape-snapshot.md.
 - SHEN-0/1: Z80ALL provenance contract, then a bw-board engine (banking, video RAM, PS/2, VBlank IRQ).

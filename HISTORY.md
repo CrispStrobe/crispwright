@@ -7,6 +7,7 @@ and `LANES.md`.
 
 ## 2026-12-22
 
+- #2639 re-land or drop (#2956): re-measured crispbasic #142's starters on current main. Re-landed only the dialect guard: Run on a Microsoft, Commodore, Locomotive or CrispBASIC Compact profile (6502, the three 8086 profiles, GW-BASIC, c64-basic, compact-c64, cpcbasic, compact-cpc, cpc6128-basic) now names the first BBC-only construct, its line and the profiles that run it, instead of `?SN ERROR` / `Syntax error` at `PROCmain` (19/19 starters refused on every guarded profile; 0 of the 121 shipped examples for those profiles refused). The Z80 text host, CPC numbering/pacing, compiler-refusal wrapper, SDL pop-up window and sweep harness were dropped as superseded (per-profile Electron editions, the Acorn Z80 runner, crispbasic#149, docs/ELECTRON-PROFILES.md). #2647 needed nothing: its head is an ancestor of main through #2687. Decisions: notes/retro-machines.md.
 - Main green: Build 50962648955 on 0cb84bce95 completed with 57 jobs passed and none failed, the first complete green main Build since 77d78cfc5. Main reds round 5 (#2931): Arcade export reads menu-shadow buttons; 27 cw-board parts catalogued; nRF24 bench seated; schematic ports; Stage-bus teardown order; then the regressions merged meanwhile (#2894 test panels, #2902 HIL GDB readiness race, #2919 Lab Tools labels, #2928/#2932/#2937 Arcade gates, #2935 duplicate Pascal CP/M lessons), the MCP budget timer, the Arcade build's cw-circuit-ui fingerprint, and a 40-minute unit shard limit.
 
 ## 2026-12-21

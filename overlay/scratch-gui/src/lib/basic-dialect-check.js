@@ -66,10 +66,11 @@ export function bbcOnlyFeature (source) {
 }
 
 // Microsoft (6502, 8086, GW-BASIC, uBASIC), Commodore and Locomotive BASIC
-// (CPCBasic, CrispBASIC Compact CPC, the CPC's own ROM) have none of the
-// constructs above. OpenSE BASIC has PROC and LOCAL of its own, and the
-// remaining dialects are BBC BASIC or checked by their own compiler.
-const CHECKED_DIALECTS = new Set(['ms', 'cbm', 'locomotive']);
+// (CPCBasic, CrispBASIC Compact CPC, the CPC's own ROM) and CrispBASIC Compact
+// on the C64 (a Locomotive/Microsoft-style subset) have none of the constructs
+// above. OpenSE BASIC has PROC and LOCAL of its own, and the remaining dialects
+// are BBC BASIC or checked by their own compiler.
+const CHECKED_DIALECTS = new Set(['ms', 'cbm', 'locomotive', 'compact']);
 
 /** Whether a profile's dialect is guarded against BBC BASIC source. */
 export const basicDialectChecked = dialect => CHECKED_DIALECTS.has(dialect);

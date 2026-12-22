@@ -23,18 +23,18 @@ const starters = async () => {
     return Promise.all(programs.map(async ({id, file}) => ({id, source: await readFile(new URL(file, starterDir), 'utf8')})));
 };
 
-test('every Electron Starter listing is refused on Microsoft, Commodore and Locomotive dialects', async () => {
+test('every Electron Starter listing is refused on Microsoft, Commodore, Locomotive and Compact dialects', async () => {
     const programs = await starters();
     assert.equal(programs.length, 19);
     for (const {id, source} of programs) {
-        for (const dialect of ['ms', 'cbm', 'locomotive']) {
+        for (const dialect of ['ms', 'cbm', 'locomotive', 'compact']) {
             const refusal = basicDialectRefusal(source, {dialect, label: 'Test BASIC', runners: ['A', 'B', 'C']});
             assert.ok(refusal, `${id} on ${dialect}`);
             assert.equal(refusal.feature, 'PROC call', id);
             assert.match(refusal.message, new RegExp(`^Line ${refusal.line} uses PROC call, which is BBC BASIC\\. Test BASIC `));
             assert.match(refusal.message, /Run this program with A, B or C\.$/);
         }
-        for (const dialect of ['bbc', 'sinclair', 'compact', 'tiny-basic', undefined]) {
+        for (const dialect of ['bbc', 'sinclair', 'tiny-basic', 'elks', undefined]) {
             assert.equal(basicDialectRefusal(source, {dialect, label: 'x'}), null, `${id} on ${dialect}`);
         }
     }

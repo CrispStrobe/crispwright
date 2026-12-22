@@ -12,8 +12,8 @@ sections below when PLAN.md and ROADMAP.md were restructured.
 
 - T-B1: land #2647 (with #2641 and #2638) on main.
   *Done when:* all three are merged into main with green CI (verify whether done).
-- T-B2: rebase or close #2639.
-  *Done when:* #2639 is rebased and merged, or closed with a reason.
+- T-B2 (done 2026-12-22, #2956): #2639 re-measured on current main and decided per piece; see
+  [#2639 re-land decision](#2639-re-land-decision-2026-12-22) below.
 - Complete remaining CPC 6128/C64 tasks T-B3 to T-H2 in docs/RETRO-MACHINES.md.
   *Done when:* each task meets its definition of done in docs/RETRO-MACHINES.md.
 - Spectrum TZX and snapshot intake (lanes/2026-12-06-spectrum-picker-tape-snapshot.md).
@@ -155,3 +155,57 @@ disk images, fonts or artwork are admitted by this plan; no automated fetch or
 redistribution. Local user-supplied media is optional and non-bundled.
 No feature, asset, release or implementation lane is qualified by this
 documentation decision.
+
+## #2639 re-land decision (2026-12-22)
+
+#2639 ("run the Electron starter BASIC programs across Code profiles", closed unmerged
+2026-12-11, single commit `ebab643633`, ~2,100 commits behind) swept crispbasic #142's 18
+starters across the BBC-dialect profiles and patched each run path. Since then main gained
+per-profile Electron Starter editions (`code-example-electron.js`: full listings for
+`crispbasic`/`crispbasic-sdl`, Compact Wasm, an adapted Z80 edition, CPC 6128 editions with
+BOOT and bank 4, PicoBB, BASIC II tapes) and its own cross-profile probe
+(`scripts/probe-electron-profiles.mjs`, results in [ELECTRON-PROFILES.md](../docs/ELECTRON-PROFILES.md)).
+Re-measured on main `fbaf142478` with Node only (machine load 20-90, no browser run):
+
+| profile | #2639 before (12-09) | main today | after #2956 |
+|---|---|---|---|
+| `crispbasic` (in app) | 11/18 run, 7 stop at SOUND | 36 standalone journeys + 36 INTRO visits (ELECTRON-PROFILES.md) | unchanged |
+| `crispbasic-sdl`, isolated host | 18/18 | 36 actions + 36 CHAIN visits; Compact Wasm 38 editions | unchanged |
+| `crispbasic-sdl`, non-isolated host | restricted fallback | same fallback to the in-app interpreter (runs the full editions) | unchanged |
+| `bbc` (Z80 bench) | 0/18, `Sorry at line 8` (MODE) | 38 Code journeys with the adapted Z80 edition on `BbcAcornZ80Runner` | unchanged |
+| `crispbasic-cpc` | 0/18, "Every line needs a line number" | 38 CPC gallery editions pass; the full listing typed in still fails (RGB `COLOUR`, memory) | unchanged |
+| `ms` (6502 BASIC) | `?SN ERROR` | 19/19 `?SN ERROR` (measured: `BasicMachineRunner`, basic.rom) | 19/19 refused at line 4, `PROC call`, naming CrispBASIC (in app), CrispBASIC · SDL, BBC BASIC (Z80) |
+| `c64-basic`, `cpcbasic`, `compact-cpc`, `compact-c64`, `cpc6128-basic` | `?SN ERROR` / syntax error | syntax error at `2 PROCmain` (ELECTRON-PROFILES.md) | all five refused by name (CPC profiles point at CrispBASIC CPC, C64 ones at the Stage interpreters and Z80 bench) |
+| compiled CrispBASIC targets | raw `file:line:col: interactive graphics require …` | supplier text now names `INKEY$`, why, and the WASM targets (crispbasic#149) | unchanged |
+
+False positives: 0 of the 121 shipped examples for the ten guarded profiles are refused (mostly the 12 retro lessons per profile, plus CPCBasic samples)
+(`test/basic-dialect-check.test.mjs`). Probe: `~/code/local/ci-logs/bw-basic-sweep-probe.mjs`.
+
+Per piece:
+
+- **Dialect guard** (`basic-dialect-check.js`, importer): **re-landed** in #2956, adapted:
+  also guards CrispBASIC Compact (dialect `compact`, a Locomotive/Microsoft-style subset);
+  `PROCname` counts only when `DEF PROCname` exists and keywords followed by `=` are
+  variables (so `PROCESS=1` is not refused); suggestions are device-aware; the check runs
+  once in `runBasic` (`refuseBasicDialect`) before any machine starts.
+- **BBC BASIC (Z80) text host** (`bbc-z80-text-host.js`, "Keys for the program" field):
+  **superseded** by `bbc-acorn-z80-runner.js` (the Acorn build turns MODE/GCOL/PLOT/SOUND into
+  MOS calls; its header cites the same "Sorry at line 8") plus Direct keys and the adapted
+  Z80 editions. Dropped.
+- **CrispBASIC CPC numbering and 10-frame pacing** (`retro-chips.js`): **superseded** by the
+  CPC gallery editions (#2668), which load through the host block instead of typing.
+  Numbering a pasted full listing would only move the stop to RGB `COLOUR`/memory errors,
+  and the 5x slower typing would cost every CPC run. Dropped.
+- **Compiler-refusal wrapper** (`explainCompileRefusal`): **superseded** by crispbasic#149;
+  the vendored compiler's own message already names the construct and the reason. Dropped.
+- **SDL pop-up window** (`sdlWindowMount`, COOP on `viewer.html`, viewer start hint):
+  **dropped**. On a non-isolated host the starters now run through the in-app fallback, the
+  Compact Wasm and Electron learner sessions are bound to the in-app mount, and
+  docs/CRISPBASIC-SDL.md settles isolation as a deployment header. A pop-up path would also
+  need a new browser gate. Reopen only as an owner decision to support non-isolated hosts
+  with full SDL.
+- **Sweep harness and doc** (`scripts/basic-example-sweep*.mjs`,
+  `verify-basic-example-sweep-browser.mjs`, `docs/BASIC-EXAMPLE-SWEEP.md`): **superseded** by
+  `scripts/probe-electron-profiles.mjs` and docs/ELECTRON-PROFILES.md, which measure each
+  edition on its own profile. Dropped.
+
