@@ -386,6 +386,19 @@ void game_list_push(struct arcade_list *list, struct arcade_list_item value,
     store_list_item(list, append_list_item(list, source, line), value);
 }
 
+void game_list_reverse_numbers(struct arcade_list *list, const char *source, int line) {
+    if (!list || !is_numeric_list(list) || list_is_read_only(list)) {
+        SDL_SetError("%s:%d: Reverse an initialized, mutable Arcade number list", source, line);
+        fail("Update Arcade list");
+    }
+    for (size_t left = 0; left < list->length / 2; left++) {
+        const size_t right = list->length - 1 - left;
+        const struct arcade_list_item saved = load_list_item(list, left);
+        store_list_item(list, left, load_list_item(list, right));
+        store_list_item(list, right, saved);
+    }
+}
+
 static size_t open_list_item(struct arcade_list *list, int32_t index, const char *source, int line) {
     const size_t end = append_list_item(list, source, line);
     const int64_t effective = index < 0 ? (int64_t)end + index : index;
