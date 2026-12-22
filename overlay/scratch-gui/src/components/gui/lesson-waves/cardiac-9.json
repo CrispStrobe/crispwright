@@ -18,7 +18,6 @@
         "debugging"
       ],
       "depth": "discover",
-      "ageGuidance": "11+",
       "minutes": 15,
       "environment": "simulation",
       "languages": [],
@@ -100,7 +99,6 @@
         "debugging"
       ],
       "depth": "foundation",
-      "ageGuidance": "11+",
       "minutes": 18,
       "environment": "simulation",
       "languages": [],
@@ -184,7 +182,6 @@
         "debugging"
       ],
       "depth": "foundation",
-      "ageGuidance": "11+",
       "minutes": 20,
       "environment": "simulation",
       "languages": [],
@@ -270,7 +267,6 @@
         "circuits"
       ],
       "depth": "practitioner",
-      "ageGuidance": "11+",
       "minutes": 25,
       "environment": "simulation",
       "languages": [],
@@ -354,7 +350,6 @@
         "debugging"
       ],
       "depth": "practitioner",
-      "ageGuidance": "11+",
       "minutes": 25,
       "environment": "simulation",
       "languages": [],
@@ -438,7 +433,6 @@
         "debugging"
       ],
       "depth": "advanced",
-      "ageGuidance": "11+",
       "minutes": 25,
       "environment": "simulation",
       "languages": [],

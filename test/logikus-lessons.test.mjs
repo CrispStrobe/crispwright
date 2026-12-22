@@ -26,7 +26,7 @@ test('Logikus lessons open real presets and contain complete bilingual learning 
         assert.equal(lesson.exampleId, undefined, 'the bench does not depend on a vendored example');
         assert.deepEqual(lesson.languages, [], 'contact programs do not promise generic code conversion');
         assert.ok(lesson.domains.includes('circuits'));
-        assert.ok(lesson.depth && lesson.environment && lesson.ageGuidance && lesson.minutes > 0);
+        assert.ok(lesson.depth && lesson.environment && lesson.minutes > 0);
         assert.ok(lesson.checkpoints.length >= 3, `${lesson.id} goes beyond opening the bench`);
         assert.equal(new Set(lesson.checkpoints.map(checkpoint => checkpoint.id)).size,
             lesson.checkpoints.length);

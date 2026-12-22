@@ -865,10 +865,14 @@ struct arcade_tile_location game_neighbor_tile(struct arcade_tile_location locat
     return game_tile_location(column + dx, location.row + dy);
 }
 
+int32_t game_screen_coordinate_tile(int32_t pixel) {
+    return (int32_t)floor_divide(pixel, current_tile_size);
+}
+
 struct arcade_tile_location game_sprite_tile(unsigned slot) {
     const struct arcade_sprite *sprite = &sprites[slot];
-    return game_tile_location((int32_t)floor_divide(sprite->x_fp / SUBPIXELS, current_tile_size),
-        (int32_t)floor_divide(sprite->y_fp / SUBPIXELS, current_tile_size));
+    return game_tile_location(game_screen_coordinate_tile(sprite->x_fp / SUBPIXELS),
+        game_screen_coordinate_tile(sprite->y_fp / SUBPIXELS));
 }
 
 static bool jumps_across_wall_steps(int64_t dx, int64_t dy);
@@ -2113,13 +2117,27 @@ bool game_sprite_tile_kind_at(unsigned slot, int dx, int dy, const struct arcade
     return true;
 }
 
+static unsigned location_tile_index(const struct arcade_tilemap *map, struct arcade_tile_location location) {
+    // The pinned backing buffer tests bounds before coercing its coordinates to int32.
+    return location_outside_tilemap(map, location) ? 0 :
+        map_tile_index(map, game_to_int32(location.column), game_to_int32(location.row));
+}
+
+const struct arcade_image *game_tile_image_at(struct arcade_tile_location location, const char *source, int line) {
+    if (!location.valid) return &arcade_null_image;
+    if (!tilemap) {
+        fprintf(stderr, "%s:%d: Read an Arcade tile image without active map data.\n", source, line);
+        exit(EXIT_FAILURE);
+    }
+    // A Location retains its coordinates. getImage uses the scene's current tilemap.
+    return map_tile_art(tilemap, location_tile_index(tilemap, location));
+}
+
 bool game_tile_equals(struct arcade_tile_location location, const struct arcade_image *image) {
     if (!location.valid || !tilemap) return false;
     const int index = tile_image_index(tilemap, image);
     if (index < 0) return false;
-    // The location's bounds are checked before the backing tile buffer truncates its indices.
-    const unsigned cell = location_outside_tilemap(tilemap, location) ? 0 :
-        map_tile_index(tilemap, game_to_int32(location.column), game_to_int32(location.row));
+    const unsigned cell = location_tile_index(tilemap, location);
     return cell == (unsigned)index;
 }
 
@@ -2736,6 +2754,16 @@ static struct multiplayer_binding {
 struct arcade_sprite_ref game_mp_player_sprite(unsigned player) {
     return player ? multiplayer_bindings[current_dialog_depth()][player - 1].sprite :
         (struct arcade_sprite_ref){0};
+}
+
+void game_require_root_player_scene(const char *source, int line) {
+    if (!current_dialog_depth()) return;
+    SDL_SetError("%s:%d: Capture the stored Arcade player in the root scene.", source, line);
+    fail("Store Arcade player");
+}
+
+struct arcade_sprite_ref game_mp_root_player_sprite(unsigned player) {
+    return player ? multiplayer_bindings[0][player - 1].sprite : (struct arcade_sprite_ref){0};
 }
 
 int32_t game_mp_player_property(unsigned player, bool index) {
@@ -3602,15 +3630,17 @@ static void color(SDL_Renderer *renderer, unsigned index) {
 
 static void draw_image(SDL_Renderer *renderer, int width, int height, const unsigned char *pixels,
         int64_t left, int64_t top, bool transparent) {
-    for (int row = 0; row < height; row++) {
-        const int64_t y = top + row;
-        if (y < 0 || y >= HEIGHT) continue;
-        for (int column = 0; column < width; column++) {
+    if (left <= -width || top <= -height || left >= WIDTH || top >= HEIGHT) return;
+    const int first_row = top < 0 ? (int)-top : 0;
+    const int first_column = left < 0 ? (int)-left : 0;
+    const int end_row = height < HEIGHT - top ? height : (int)(HEIGHT - top);
+    const int end_column = width < WIDTH - left ? width : (int)(WIDTH - left);
+    for (int row = first_row; row < end_row; row++) {
+        for (int column = first_column; column < end_column; column++) {
             const unsigned ink = pixels[row * width + column];
-            const int64_t x = left + column;
-            if ((ink || !transparent) && x >= 0 && x < WIDTH) {
+            if (ink || !transparent) {
                 color(renderer, ink);
-                if (SDL_RenderDrawPoint(renderer, (int)x, (int)y) < 0) fail("Draw Arcade image");
+                if (SDL_RenderDrawPoint(renderer, (int)(left + column), (int)(top + row)) < 0) fail("Draw Arcade image");
             }
         }
     }
@@ -4739,6 +4769,29 @@ void game_dialog_append_text(struct arcade_dialog_buffer *buffer, const char16_t
     buffer->data[buffer->length] = 0;
 }
 
+int32_t game_text_length(struct arcade_text_value value, const char *source, int line) {
+    if (value.kind != ARCADE_TEXT_STRING) {
+        fprintf(stderr, "%s:%d: Expected an Arcade string receiver.\n", source, line);
+        exit(EXIT_FAILURE);
+    }
+    int32_t length = 0;
+    while (value.data[length]) length++;
+    return length;
+}
+
+struct arcade_text_value game_text_char_at(struct arcade_text_value value, double index, const char *source, int line) {
+    const int32_t length = game_text_length(value, source, line);
+    const double position = isnan(index) ? 0 : trunc(index);
+    const char16_t unit = position >= 0 && position < length ? value.data[(int32_t)position] : 0;
+    return (struct arcade_text_value){.data = {unit, 0}};
+}
+
+int32_t game_text_char_code_at(struct arcade_text_value value, double index, const char *source, int line) {
+    const int32_t length = game_text_length(value, source, line);
+    // PXT checks the original number against the length before truncating.
+    return index >= 0 && index < length ? value.data[(int32_t)index] : 0;
+}
+
 int32_t game_text_compare(struct arcade_text_value left, struct arcade_text_value right) {
     size_t index = 0;
     while (left.data[index] && left.data[index] == right.data[index]) index++;
@@ -4746,7 +4799,22 @@ int32_t game_text_compare(struct arcade_text_value left, struct arcade_text_valu
 }
 
 bool game_text_equal(struct arcade_text_value left, struct arcade_text_value right) {
-    return game_text_compare(left, right) == 0;
+    return left.kind == right.kind && game_text_compare(left, right) == 0;
+}
+
+bool game_text_equal_loose(struct arcade_text_value left, struct arcade_text_value right) {
+    return (left.kind != ARCADE_TEXT_STRING && right.kind != ARCADE_TEXT_STRING) || game_text_equal(left, right);
+}
+
+static const char16_t *text_for_concatenation(const struct arcade_text_value *value) {
+    if (value->kind == ARCADE_TEXT_NULL) return u"null";
+    if (value->kind == ARCADE_TEXT_UNDEFINED) return u"undefined";
+    return value->data;
+}
+
+void game_dialog_append_text_value(struct arcade_dialog_buffer *buffer, struct arcade_text_value value,
+    const char *source, int line) {
+    game_dialog_append_text(buffer, text_for_concatenation(&value), source, line);
 }
 
 struct arcade_text_value game_text_from_char_code(double value, const char *source, int line) {
@@ -4764,8 +4832,8 @@ struct arcade_text_value game_text_join(struct arcade_text_value left, struct ar
     const char *source, int line) {
     struct arcade_text_value result = {0};
     struct arcade_dialog_buffer buffer = {result.data, 0, sizeof(result.data) / sizeof(result.data[0])};
-    game_dialog_append_text(&buffer, left.data, source, line);
-    game_dialog_append_text(&buffer, right.data, source, line);
+    game_dialog_append_text(&buffer, text_for_concatenation(&left), source, line);
+    game_dialog_append_text(&buffer, text_for_concatenation(&right), source, line);
     return result;
 }
 
@@ -8086,10 +8154,15 @@ static bool queue_probe_window_input(SDL_Window *window, const char *command, si
     return true;
 }
 
-static void queue_probe_key(SDL_Keycode key, bool down) {
+static void queue_probe_key_with_modifiers(SDL_Keycode key, bool down, Uint16 modifiers) {
     SDL_Event edge = {.type = down ? SDL_KEYDOWN : SDL_KEYUP};
     edge.key.keysym.sym = key;
+    edge.key.keysym.mod = modifiers;
     if (SDL_PushEvent(&edge) != 1) fail("Queue probe key edge");
+}
+
+static void queue_probe_key(SDL_Keycode key, bool down) {
+    queue_probe_key_with_modifiers(key, down, KMOD_NONE);
 }
 
 static void disconnect_probe_gamepad(unsigned index) {
@@ -8423,13 +8496,17 @@ int main(int argc, char **argv) {
                     const char *key_name = command + 4;
                     const size_t key_length = width - 4;
                     SDL_Keycode key = SDLK_UNKNOWN;
-                    if (key_length == 1 && strchr("abcdefghijklmnopqrstuvwxyz0123456789.-", key_name[0])) key = (SDL_Keycode)key_name[0];
+                    Uint16 modifiers = KMOD_NONE;
+                    if (key_length == 1 && key_name[0] >= 'A' && key_name[0] <= 'Z') {
+                        key = (SDL_Keycode)(key_name[0] + ('a' - 'A'));
+                        modifiers = KMOD_SHIFT;
+                    } else if (key_length == 1 && strchr("abcdefghijklmnopqrstuvwxyz0123456789.-", key_name[0])) key = (SDL_Keycode)key_name[0];
                     else if (key_length == 5 && strncmp(key_name, "enter", 5) == 0) key = SDLK_RETURN;
                     else if (key_length == 9 && strncmp(key_name, "backspace", 9) == 0) key = SDLK_BACKSPACE;
                     else if (key_length == 6 && strncmp(key_name, "escape", 6) == 0) key = SDLK_ESCAPE;
                     if (key == SDLK_UNKNOWN) fail("Read Arcade prompt test key");
-                    queue_probe_key(key, true);
-                    queue_probe_key(key, false);
+                    queue_probe_key_with_modifiers(key, true, modifiers);
+                    queue_probe_key_with_modifiers(key, false, modifiers);
                 } else if (pad && width == 10 && strncmp(command, "disconnect", width) == 0) {
                     disconnect_probe_gamepad(player);
                 } else if (pad && width == 7 && strncmp(command, "connect", width) == 0) {

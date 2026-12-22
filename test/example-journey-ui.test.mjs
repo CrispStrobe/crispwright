@@ -363,7 +363,10 @@ test('nothing an edited file uses went missing when code moved between files', (
             // runs, so a module path is empty by the time the matcher sees it.
             // Requiring one character made every import invisible and reported
             // four correctly-imported names as missing.
-            (src.match(/^import\s+[\s\S]*?from\s+['"][^'"]*['"]/gm) || [])
+            // `export {X} from` re-exports count too: the name is bound by the module it names
+            // (cw-circuit-ui's intro-doc re-exports LEVEL_MAX from its levels model).
+            [...(src.match(/^import\s+[\s\S]*?from\s+['"][^'"]*['"]/gm) || []),
+                ...(src.match(/^export\s*\{[^}]*\}\s*from\s+['"][^'"]*['"]/gm) || [])]
                 .flatMap(line => line.match(/\b[A-Z][A-Z0-9_]{3,}\b/g) || []));
         for (const name of used) {
             const defined = new RegExp(`(export )?(const|let|function|class)\\s+${name}\\b`).test(src);

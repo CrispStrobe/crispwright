@@ -176,9 +176,9 @@ const KNOWN_DEAD = new Map([
     // coordinator became reachable through sim-lab.js and the pane controls.
     // esp32sim-bridge.js removed from KNOWN_DEAD: the Circuit Lab Tools drawer's
     // ESP32 tab drives it through circuit-next-wave-controller.js (#2919).
-    ['lib/webserial-flasher-protocols.js', {roadmap: '4.14',
-        reason: 'ESP32 SLIP and AVR STK500v1 framers, tested by mcp-and-webserial; the Web Serial ' +
-            'flash route of PLAN WEBSERIAL-UNIFIED is its caller and has not landed.'}],
+    // lib/webserial-flasher-protocols.js removed from KNOWN_DEAD:
+    // esp32-bridge-presets.js imports its ESP32 SLIP framers and is wired into
+    // circuit-next-wave-controller.js / circuit-next-wave-drawer.jsx.
     // robot-challenge-mats.js removed from KNOWN_DEAD: the Robot Lab challenge
     // list imports it through sim-lab-challenge-mats.jsx (#2918).
 

@@ -435,10 +435,8 @@ test('vendored SPIKE compiler emits a canonical executable round-trip artifact',
     // -> 739a4de7 (2026-12-20): add the three-op-amp harmonic oscillator example (#325); src/ is unchanged. SPIKE unchanged.
     // -> 435d2659: use CrispLib for AVR nRF24 exports. SPIKE is unchanged.
     // -> e10f5f4b (2026-12-20): bump engine pins for the board-level CompactFlash device (#326); src/ is unchanged. SPIKE unchanged.
-    // -> fc1e34be: share the radio driver with Mega 2560 and Pico. SPIKE is unchanged.
-    // -> c0e5fc5d: sync the qualified ELF lesson ROM. SPIKE is unchanged.
-    // -> fb571894: use the shared nRF24 driver on STM32F030. SPIKE is unchanged.
-    // -> 328657b5: add STM32G030 and ATtiny88 radio C export. SPIKE is unchanged.
+    // -> a16bee80 (2026-12-21): levels replace ages (#327); main reds (#328: AVR ADC enable restored, strict nRF24 PART
+    // wiring); src/ adds the wired nRF24 C exports for Mega/Pico/STM32/ATtiny88 (bw_rf_*). SPIKE unchanged.
     // Keep the exact supplier identity gate and every SPIKE artifact assertion below.
     assert.equal(JSON.parse(readFileSync(new URL('../vendor-pins.json', import.meta.url)))['sb3-creator'],
         'a16bee80fcfeb96387b79119f62f693c2c659d2e');

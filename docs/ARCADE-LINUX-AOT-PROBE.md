@@ -3135,6 +3135,107 @@ Rebased onto e6733b8e108f828f7f768c22b549530f4187ab64. The merged tree matched t
 - Pinned offline PXT built each new native smoke pass.
   - `jingmiao99/happy-pig-xd-yaaa`
 
+### Linux Arcade class results, modal Player reads, and motion writes
+
+- Arcade class methods preserve nominal array results and infer numeric
+  getter returns. The focused replays verify alias mutation, independent
+  owners and mixed-type refusals. The unchanged Inventory archive reaches
+  the string parameter default at inventory.ts:69:71.
+- Root-owned stored players can supply Sprite and property reads while
+  a modal covers their scene. A background continuation reads the root
+  Sprite under cover and a restored callback moves it. Local modal
+  captures and scene-sensitive state operations retain diagnostic refusals.
+- Acceleration and friction support compound addition and subtraction.
+  The native write keeps the original receiver and rate across RHS effects.
+- Procedures infer a numeric return from typed list lengths, including
+  the guarded read-only text array parameter. The original task archive
+  advances to a dynamic exponent.
+- Plain sprites.destroy accepts Sprite results such as status.spriteAttachedTo().
+  The replay covers both live and empty attachments. The original hyper
+  spaceship archive advances to a pause inside its status-zero callback.
+
+- All 291 combined source checks passed. The audit verified 1,199
+  archived projects and recorded 508 native smoke passes,
+  including 2 new. It lost 0 prior
+  passes and changed 0 prior frame hash sets.
+- Pinned offline PXT built each new native smoke pass.
+  - `minango/action-game`
+  - `spaceballtwo/agame`
+
+### Native string defaults, numeric expressions and tile coordinates
+
+- Native exponentiation evaluates dynamic operands in order. `Math.idiv`
+  converts each operand to int32 before division. Numeric values retain
+  their fractional part when concatenated into text.
+- Class calls preserve the distinction between omitted, null, undefined
+  and empty strings, including comparisons and text interpolation in
+  dialogs. Default expressions are validated at a call that omits an
+  argument. A call that supplies the class-reference array can compile
+  with its SDK-valid declaration intact. The original Inventory snapshot
+  advances to text length in right-aligned printing.
+- Tile lookups support `tiles.locationOfSprite` and
+  `tiles.screenCoordinateToTile`. The PXT comparison covers the standard
+  and small tile sizes and signed fractional input. The original Things to
+  Do When You’re Bored snapshot advances to tile-image lookup.
+- The independent status-bar oracle confirms that two concurrent zero
+  callbacks each resume before their threshold and caller. The native
+  diagnostic remains intentional until the write can suspend correctly.
+
+291 integrated tests passed. 49 exact RGB and sprite-pose
+samples matched across five pinned MakeCode replays. The corpus audit
+rechecked 1,199 original archives with zero hash mismatches.
+Native smoke passes went from 508 to 508, with
+0 prior passes lost and
+0 prior frame-hash sets changed.
+
+Production commit tested at `0cc1ea171ca96ea48f2975ab4e31f307936d6c1f`.
+
+### Native viewport backdrops, string indexing, tile images and status waits
+
+- Static `scene.setBackgroundImage` accepts rectangular images up to
+  512 × 512 pixels. Rendering clips before walking the pixel buffer.
+  The replay covers a 400 × 200 image, transparent pixels, camera movement,
+  and replacement with a small image.
+- String length and indexing count UTF-16 code units. The differential
+  checks surrogate halves, out-of-range values and operand order, and both
+  runtimes reject missing receivers. Inventory now reaches its image text
+  print call.
+- `tiles.tileImageAtLocation`, `tiles.getTileImage` and `tiles.getTileAt`
+  resolve against the active map at lookup time. Retained image values,
+  blank and out-of-bounds tiles, and missing locations match the pinned
+  replay. Things to Do When You’re Bored advances to a velocity write in
+  a synchronous wall callback.
+- The lowerer infers a local empty numeric list from numeric writes, and
+  `reverse()` mutates numeric lists in place. The replay covers an empty
+  typed list, loop population, aliasing and fractional elements. The
+  original GPA calculator runs unchanged. Uppercase prompt input now
+  runs through the SDL keyboard path in the headless verifier. The
+  one-A and A-plus-pass cases both produce 4.00 and match the pinned
+  simulator's final splash pixels.
+- A supported suspending status-zero callback runs in the writing fiber.
+  Two independent writers can wait, resume and finish in order. Other
+  status crossings and the caller continuation follow the zero callback.
+  The unchanged hyper spaceship now lowers. The replay matches the
+  sampled states before and after each resume and leaves two clock-offset
+  boundary samples open.
+
+291 integrated tests passed. 28 exact RGB and sprite-pose
+samples matched across five pinned MakeCode replays. The corpus audit
+rechecked 1,199 original archives with zero hash mismatches.
+Native smoke passes went from 508 to 513, with
+0 prior passes lost and
+0 prior frame-hash sets changed.
+
+Pinned offline PXT built each new native smoke pass.
+
+- `bndouglas/bellabriangame`
+- `WrenMCarter/create-performance-task`
+- `Chiara-Anna/sadfdjfsa`
+- `RCamp101/lab-24`
+- `valgolei/hyper-spaceship`
+
+Production commit tested at `655086157008b6f026f3ac9f4acbdcd770adef50`.
+
 ### Next Linux Arcade capabilities
 
 - **Hero Run after the first level transition.** Preserve the exact
@@ -3164,28 +3265,57 @@ Rebased onto e6733b8e108f828f7f768c22b549530f4187ab64. The merged tree matched t
   Compare shots and sprite poses through expiry in pinned MakeCode. Verify
   the observed lifespan and attachment behavior before extending stale
   sprite member reads.
-- **Inventory item arrays, labels, and Cursor Menu fields.** Preserve
-  the private helper, Sprite accessor, constructor aliasing, string
-  results, and Image identity replays. In Inventory begin with the
-  unannotated Item[] result of Toolbar.get_items at inventory.ts:214:20.
-  Verify aliasing through the returned array, independent Toolbar instances
-  and refusal for unrelated item types. Continue to item label rendering
-  with its real font and omitted Boolean argument. Cursor Menu still
-  needs boxed String fields, callable state and code before super.
-  Re-audit both unchanged archives.
+- **Inventory item labels.** Start at inventory.ts:402:13 in the unchanged
+  Inventory snapshot. Qualify `Image.print` with the conditional
+  `image.font5` and `image.font8` arguments, horizontal clipping, palette
+  index zero, and separate destination Images. Preserve the UTF-16 length
+  used by the preceding right-alignment calculation. Compare exact label
+  pixels against pinned PXT, then run original item selection and redraw.
+  Cursor Menu still needs boxed String fields, callable state and code
+  before super.
+- **Missing strings in SDK comparisons and direct display arguments.**
+  Preserve string-coercion behavior inside concatenation and templates.
+  Compare direct missing receivers and arguments for `String.compare`,
+  ordered string comparisons, and direct title and subtitle arguments
+  against pinned PXT. Assert the observed result or failure before
+  widening admission, and retain the existing null/undefined distinction
+  under strict equality.
 - **Sprite absence in SDK API calls.** Preserve strict and loose equality,
   the original clear and recreate sequence, and comparisons before and
   after destroying and replacing a sprite. Compare aliasing through
   procedure results and nullable SDK arguments against pinned PXT before
   widening admission. Include no attached status Sprite and an unbound
   multiplayer slot, and distinguish missing from expired references.
-- **Stored multiplayer player ownership across scenes.** Preserve the
-  Sprite identity getter, setter, movement, state and stored Player
-  replays. Compare a retained Player across opening and closing a modal,
-  with parent and modal bindings and independently scheduled callbacks.
-  Verify which scene owns Sprite, score, life and controller operations
-  before admitting cross-scene access. Include a stored missing Player
-  and a replacement Sprite assigned inside the modal.
+- **Scene-sensitive multiplayer operations.** Preserve the root Sprite
+  and property reads under modal cover. Compare retained parent and modal
+  Player handles for controller input, state updates and Sprite writes.
+  Include modal-local captures and a post-pop callback. Verify SDK owner,
+  lifetime and frame output before admitting each operation.
+- **Status callback timing and lifecycle.** Preserve the status-zero
+  replay at the 100, 140 and 180 ms checkpoints, including the concurrent
+  writers and threshold-before-caller order. Compare the two remaining
+  transition samples on a common clock, then exercise distinct fibers
+  writing the same bar, modal cover and restoration, and a destroyed or
+  replaced bar while the first writer waits. Drive the unchanged hyper
+  spaceship archive through its Health-zero callback, one-second wait and
+  game over. Keep multiple suspending registrations and nested, synchronous
+  contact or frame writes guarded until their ordering is demonstrated.
+- **GPA calculator branch coverage.** Preserve the original calculator's
+  A and A-plus-pass results and matching final splash. Add two distinct
+  numeric grades and a long grade-entry session. Compare class count,
+  divisor changes, final GPA and final splash pixels. Include one cleared
+  or re-entered grade before submission and verify keyboard behavior and
+  dialog restoration against pinned PXT.
+- **Tile lookup consumers and wall callbacks.** Preserve the native
+  `tiles.tileImageAtLocation`, `tiles.getTileImage` and `tiles.getTileAt`
+  replay, including blank and out-of-bounds cells, saved location versus
+  current tilemap, and retained image values. Start the unchanged Things to
+  Do When You’re Bored archive at its synchronous wall callback velocity
+  write. Compare before and after the wall contact, nested collision order,
+  and the first motion step after resumption against pinned PXT. Test mutable
+  oversized replacement art and tileset retention independently before
+  widening image lookup. Delivery's `tiles.locationOfPoint` requires a
+  dependency or source migration that establishes its PXT behavior.
 - **Arcade Hades beyond the smoke timetable.** Preserve the original
   archive smoke run and the 32-frame authored wall replay. Drive the
   original game through a horizontal bounce, a vertical bounce and a

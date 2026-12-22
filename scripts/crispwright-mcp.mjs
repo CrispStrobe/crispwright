@@ -346,6 +346,9 @@ function withTimeoutBudget (promise, budget, toolName) {
                 hint: `Tool "${toolName}" exceeded --timeout limit (${budget.timeoutMs} ms). Narrow the simulation window, increase step size, or raise --timeout.`
             });
         }, budget.timeoutMs);
+        // Not unref'd: a caller awaits this race, and the tool's own work may hold nothing
+        // open (an unref'd engine timer), so the event loop would exit before either settles.
+        // The timer is cleared as soon as the work settles, so it never outlives the call.
     });
     return Promise.race([promise, timeoutPromise]).finally(() => clearTimeout(timer));
 }

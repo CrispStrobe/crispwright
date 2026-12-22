@@ -210,14 +210,14 @@ test('Arcade text parameters and trailing literal defaults retain their types an
     show("hi", 2, false)`;
     const c = lowerArcadeProbe(source);
     assert.match(c, /arcade_procedure_0\(struct arcade_text_value value_\d+, int32_t value_\d+, bool value_\d+\)/);
-    assert.match(c, /arcade_procedure_0\(\(struct arcade_text_value\)\{u"hi"\}, 3, true\)/);
-    assert.match(c, /arcade_procedure_0\(\(struct arcade_text_value\)\{u"hi"\}, 2, false\)/);
+    assert.match(c, /arcade_procedure_0\(\(struct arcade_text_value\)\{\.data = u"hi"\}, 3, true\)/);
+    assert.match(c, /arcade_procedure_0\(\(struct arcade_text_value\)\{\.data = u"hi"\}, 2, false\)/);
     assert.throws(() => lowerArcadeProbe(source.replace('show("hi")', 'show()')),
         /Expected an Arcade call with 1 to 3 arguments/);
     assert.throws(() => lowerArcadeProbe(source.replace('show("hi")', 'show(1)')),
         /Expected an Arcade text value/);
     assert.throws(() => lowerArcadeProbe(source.replace('= 3', '= 1 + 2')),
-        /Use a number or boolean literal or a null Image for an Arcade parameter default/);
+        /Use a number or boolean literal or a null string or Image for an Arcade parameter default/);
 });
 
 test('Arcade defaults accept negative numeric literals and preserve the signed minimum', () => {
@@ -231,7 +231,7 @@ test('Arcade defaults accept negative numeric literals and preserve the signed m
     assert.match(code, /arcade_procedure_0\(-1\)/);
     assert.match(code, /arcade_procedure_1\(INT32_MIN\)/);
     assert.throws(() => lowerArcadeProbe(source.replace('value = -1', 'value: number = -(1 + 1)')),
-        /Use a number or boolean literal or a null Image for an Arcade parameter default/);
+        /Use a number or boolean literal or a null string or Image for an Arcade parameter default/);
 });
 
 test('namespaced Arcade procedures use lexical helpers, typed Sprite references and exported enum members', () => {
@@ -910,12 +910,12 @@ for (const [label, before, after, diagnostic] of [
     });
 }
 
-test('backdrops accept 160-pixel squares with runtime clipping', () => {
+test('backdrops accept static images up to 512 pixels per axis with runtime clipping', () => {
     const backdrop = (w, h) => 'scene.setBackgroundImage(img`\n' + Array(h).fill('2'.repeat(w)).join('\n') + '\n`)\n';
     assert.match(lowerArcadeProbe(backdrop(160, 120) + source), /game_backdrop\(160, 120, pixels\);/);
     assert.match(lowerArcadeProbe(backdrop(160, 160) + source), /game_backdrop\(160, 160, pixels\);/);
-    assert.throws(() => lowerArcadeProbe(backdrop(161, 120) + source), /up to 160 × 160/);
-    assert.throws(() => lowerArcadeProbe(backdrop(160, 161) + source), /up to 160 × 160/);
+    assert.throws(() => lowerArcadeProbe(backdrop(513, 120) + source), /up to 512 × 512/);
+    assert.throws(() => lowerArcadeProbe(backdrop(160, 513) + source), /up to 512 × 512/);
 });
 
 const cameraSource = await readFile(new URL('../scripts/probes/arcade-linux-aot/camera-game.ts', import.meta.url), 'utf8');
@@ -1282,8 +1282,10 @@ test('Arcade acceleration and friction lower guarded fixed-point reads and write
     assert.match(result, /game_set_motion_rate\(0, false, false,/);
     assert.match(result, /game_set_motion_rate\(1, false, true, 25000\)/);
     assert.match(result, /game_sprite_motion_rate\(0, false, true\)/);
-    assert.throws(() => lowerArcadeProbe(source.replace('falling.ax = 73', 'falling.ax += 73'), 'acceleration-game.ts'),
-        /acceleration-game\.ts:\d+:\d+ Assign Arcade sprite acceleration or friction with =/);
+    const compound = lowerArcadeProbe(source.replace('falling.ax = 73', 'falling.ax += 73'), 'acceleration-game.ts');
+    assert.match(compound, /game_sprite_motion_rate\(motion_target\.slot, true, false\);/);
+    assert.throws(() => lowerArcadeProbe(source.replace('falling.ax = 73', 'falling.ax *= 73'), 'acceleration-game.ts'),
+        /acceleration-game\.ts:\d+:\d+ Use =, \+= or -= to change Arcade sprite acceleration or friction/);
     assert.match(lowerArcadeProbe(source.replace('falling.ax = 73', 'falling.ax = 0.1'), 'acceleration-game.ts'),
         /game_set_motion_rate\(0, true, false, 0\.1\)/);
 });

@@ -41,7 +41,9 @@ const PROGRAMS = {
     'pxt-settings-blocks': {target: 'arcade', main: 'blockSettings.writeNumber("score", 1)\n', namespace: 'blockSettings'},
     'arcade-sprite-data': {target: 'arcade', main: 'sprites.setDataNumber(mySprite, "n", 1)\n', namespace: 'sprites'},
     'arcade-timers': {target: 'arcade', main: 'timer.after(500, function () {\n})\n', namespace: 'timer'},
-    'tilemaps': {target: 'arcade', main: 'let near = overworld.tilesInRange(tiles.getTilemap(), 0, 0, 1)\n', namespace: 'overworld'}
+    'tilemaps': {target: 'arcade', main: 'let near = overworld.tilesInRange(tiles.getTilemap(), 0, 0, 1)\n', namespace: 'overworld'},
+    // pxt-color augments Arcade's core `color` namespace, so the namespace alone never selects it.
+    'Color Fading': {target: 'arcade', main: 'color.startFade(color.originalPalette, color.GrayScale, 500)\n', namespace: 'color'}
 };
 
 test('every vendored extension has a derived alias and a program here', () => {

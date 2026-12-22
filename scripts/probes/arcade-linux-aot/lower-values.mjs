@@ -184,6 +184,10 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
             const empty = emptyImage(node, scope);
             if (empty) return {type: IMAGE_REFERENCE, code: empty};
         }
+        if (expectedType === 'text') {
+            if (node.kind === kinds.NullKeyword) return {type: 'text', code: '(struct arcade_text_value){.kind = ARCADE_TEXT_NULL}'};
+            if (undefinedValue(node, scope)) return {type: 'text', code: '(struct arcade_text_value){.kind = ARCADE_TEXT_UNDEFINED}'};
+        }
         if (expectedType === BUFFER_REFERENCE && undefinedValue(node, scope)) {
             return {type: BUFFER_REFERENCE, code: 'NULL'};
         }
@@ -326,8 +330,11 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
                 return {type: IMAGE_REFERENCE,
                     code: `((${saved} = (${leftImage})), arcade_image_present(${saved}) ? (${present}) : (${empty}))`};
             }
-            const left = expression(node.left, scope);
-            const right = expression(node.right, scope);
+            const leftEmpty = equality.has(op) && emptyImage(node.left, scope);
+            const rightEmpty = equality.has(op) && emptyImage(node.right, scope);
+            const rightValue = leftEmpty && !rightEmpty ? expression(node.right, scope) : null;
+            const left = expression(node.left, scope, rightValue?.type === 'text' ? 'text' : undefined);
+            const right = rightValue ?? expression(node.right, scope, rightEmpty && left.type === 'text' ? 'text' : undefined);
             if (op === kinds.BarBarToken && [left.type, right.type].every(type => type === 'number' || type === 'real')) {
                 const type = left.type === 'real' || right.type === 'real' ? 'real' : 'number';
                 return numericFallback(requireType(node.left, left, type), requireType(node.right, right, type), type);
@@ -374,8 +381,12 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
                     return {type: 'boolean', code: equality.get(op) === '==' ? `!${present}` : present};
                 }
                 if (left.type === SCENE_KIND_INDEX) refuse(node, 'Test an entry in the Arcade scene sprite kind index.');
-                if (left.type === 'text') return {type: 'boolean', code: orderedPair(([a, b]) =>
-                    `${equality.get(op) === '!=' ? '!' : ''}game_text_equal(${a}, ${b})`)};
+                if (left.type === 'text') {
+                    const strict = op === kinds.EqualsEqualsEqualsToken || op === kinds.ExclamationEqualsEqualsToken;
+                    const equal = strict ? 'game_text_equal' : 'game_text_equal_loose';
+                    return {type: 'boolean', code: orderedPair(([a, b]) =>
+                        `${equality.get(op) === '!=' ? '!' : ''}${equal}(${a}, ${b})`)};
+                }
                 if (left.type === BUFFER_REFERENCE) refuse(node, 'Compare Arcade Buffer bytes instead of Buffer identity.');
                 if (left.type === SPRITE_REFERENCE) {
                     const strict = op === kinds.EqualsEqualsEqualsToken || op === kinds.ExclamationEqualsEqualsToken;
@@ -393,7 +404,7 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
         refuse(node, 'Expected a supported integer or Boolean expression.');
     }
 
-    function inferResult (definition, callType, imageSource, realSource) {
+    function inferResult (definition, callType, imageSource, realSource, parameterType) {
         const empty = Symbol('empty image branch');
         const emptyList = Symbol('empty list branch');
         function combine (left, right) {
@@ -418,7 +429,7 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
             else if (node.type?.kind === kinds.BooleanKeyword) type = 'boolean';
             else if (node.type?.kind === kinds.NumberKeyword || numericEnums.has(annotation)) type = 'number';
             else if (node.type?.kind === kinds.StringKeyword) type = 'text';
-            else if (node.type) type = listType(node.type);
+            else if (node.type) type = listType(node.type) ?? (ts.isParameter(node) ? parameterType(node) : null);
             else if (node.initializer) type = infer(node.initializer);
             else if (ts.isVariableDeclaration(node) && (node.parent.flags & ts.NodeFlags.Let) &&
                 ts.isBlock(node.parent.parent.parent)) type = 'number';
@@ -469,7 +480,8 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
                 const field = node.name.text;
                 if ((receiver === IMAGE_REFERENCE || receiver === TILEMAP_DATA) && ['width', 'height'].includes(field)) return 'number';
                 if (receiver === TILEMAP_DATA && field === 'scale') return 'number';
-                if (receiver === BUFFER_REFERENCE && field === 'length') return 'number';
+                if (field === 'length' && !node.questionDotToken &&
+                    (receiver === 'text' || receiver === BUFFER_REFERENCE || LIST_ELEMENTS.has(receiver))) return 'number';
             }
             if (ts.isElementAccessExpression(node) && !node.questionDotToken) {
                 const receiver = infer(node.expression);
@@ -482,6 +494,10 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
                     if (receiver === IMAGE_REFERENCE) {
                         if (target.name.text === 'getPixel') return 'number';
                         if (target.name.text === 'clone') return IMAGE_REFERENCE;
+                    }
+                    if (receiver === 'text' && !target.questionDotToken && !node.questionDotToken) {
+                        if (target.name.text === 'charAt') return 'text';
+                        if (['charCodeAt', 'compare'].includes(target.name.text)) return 'number';
                     }
                     if (target.name.text === 'shift' || target.name.text === '_pickRandom') {
                         return LIST_ELEMENTS.get(receiver)?.type ?? null;

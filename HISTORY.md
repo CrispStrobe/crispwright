@@ -5,7 +5,13 @@ moves here from [PLAN.md](PLAN.md) in the same commit that deletes it there; lan
 detail stays in `notes/`. Detailed commit, CI and ownership evidence remains in Git
 and `LANES.md`.
 
+## 2026-12-21
+
+- Levels, not ages (#2929, with sb3-creator#327 and cw-circuit-ui#281): one five-step scale (1 Discover/Einstieg … 5 Research/Forschung) replaces ages. Lessons drop `ageGuidance`, trails take a level range from their stations, and the gallery filter, stars and trail reader cover 1–5 (`76-multimeter` opens). Pins: sb3-creator a16bee80, cw-board 262f76e7, cw-circuit-ui 729df05d; schematic baselines re-reviewed for readability stages 7a/7b.
+
 ## 2026-12-20
+
+- MAX7219 "show image": cw-board#944 (9780596b) gives the model a `control()` hook for `image` (rows into digits[], display on, intensity from the brightest digit); the pin bump takes `max7219` off KNOWN_NO_CONTROL in `example-vm-execution` (#2929).
 
 - The STM32G030 and ATtiny88 gallery stage covers 31 editable
   CrispLib benches. The [qualification guide](docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#use-the-stm32g030-or-attiny88-in-editable-examples)

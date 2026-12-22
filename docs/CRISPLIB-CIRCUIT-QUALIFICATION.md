@@ -281,8 +281,8 @@ requires network access. Set NRF24_DEVICE to a board ID to replay one
 board.
 
 ~~~sh
-STC_COMPILER_DIR=/path/to/stc-compiler node scripts/verify-nrf24-c-export.mjs
-node scripts/verify-nrf24-c-export.mjs --hosted
+STC_COMPILER_DIR=/path/to/stc-compiler node scripts/replay-crisplib-nrf24-c-export.mjs
+node scripts/replay-crisplib-nrf24-c-export.mjs --hosted
 ~~~
 
 ## Use the STM32G030 or ATtiny88 in editable examples

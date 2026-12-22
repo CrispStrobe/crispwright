@@ -3,7 +3,7 @@
   "title": {"en": "Computers from wires upward", "de": "Computer von den Leitungen aufwärts"},
   "lessons": [
     {
-      "id": "machines-logic-levels", "version": 3, "exampleId": "06-active-low-high", "loadMode": "program-and-circuit", "wave": "machines-7", "topic": "logic-levels", "domains": ["computer-architecture", "circuits", "code", "instruments"], "depth": "foundation", "ageGuidance": "12+", "minutes": 22, "environment": "simulation", "languages": ["blocks", "pseudocode", "c"], "prerequisites": ["electricity-button", "debug-pins-signals"],
+      "id": "machines-logic-levels", "version": 3, "exampleId": "06-active-low-high", "loadMode": "program-and-circuit", "wave": "machines-7", "topic": "logic-levels", "domains": ["computer-architecture", "circuits", "code", "instruments"], "depth": "foundation", "minutes": 22, "environment": "simulation", "languages": ["blocks", "pseudocode", "c"], "prerequisites": ["electricity-button", "debug-pins-signals"],
       "copy": {"en": {"title": "A low voltage can mean true", "objective": "Measure logic voltages and distinguish electrical level, Boolean meaning, and active-low naming."}, "de": {"title": "Eine niedrige Spannung kann wahr bedeuten", "objective": "Miss Logikspannungen und unterscheide elektrischen Pegel, Boolesche Bedeutung und Active-Low-Benennung."}},
       "variants": {"blocks": {"en": "A pressed reporter may already hide active-low inversion; compare it with the raw pin.", "de": "Ein Gedrückt-Reporter kann Active-Low bereits umkehren; vergleiche ihn mit dem Rohpin."}, "pseudocode": {"en": "Name raw level and asserted meaning separately, for example RESETB=0 means reset asserted.", "de": "Benenne Rohpegel und aktive Bedeutung getrennt, etwa RESETB=0 bedeutet Reset aktiv."}, "c": {"en": "Bit tests, masks, and ! inversion must preserve the electrical polarity and register width.", "de": "Bittests, Masken und !-Invertierung müssen elektrische Polarität und Registerbreite bewahren."}},
       "checkpoints": [
@@ -12,7 +12,7 @@
       ]
     },
     {
-      "id": "machines-gates-registers", "version": 3, "exampleId": "20-shift-register-binary", "loadMode": "program-and-circuit", "wave": "machines-7", "topic": "gates-registers", "domains": ["computer-architecture", "circuits", "code"], "depth": "foundation", "ageGuidance": "13+", "minutes": 28, "environment": "simulation", "languages": ["blocks", "pseudocode", "c"], "prerequisites": ["machines-logic-levels", "languages-protocols"],
+      "id": "machines-gates-registers", "version": 3, "exampleId": "20-shift-register-binary", "loadMode": "program-and-circuit", "wave": "machines-7", "topic": "gates-registers", "domains": ["computer-architecture", "circuits", "code"], "depth": "foundation", "minutes": 28, "environment": "simulation", "languages": ["blocks", "pseudocode", "c"], "prerequisites": ["machines-logic-levels", "languages-protocols"],
       "copy": {"en": {"title": "Combinational gates decide; registers remember", "objective": "Distinguish Boolean transformation from clocked storage and trace one byte through a shift register."}, "de": {"title": "Gatter entscheiden; Register erinnern", "objective": "Unterscheide Boolesche Verknüpfung von getaktetem Speicher und verfolge ein Byte durch ein Schieberegister."}},
       "variants": {"blocks": {"en": "Output and shift blocks describe operations; the external register retains bits between block executions.", "de": "Ausgabe- und Schiebeblöcke beschreiben Operationen; das externe Register hält Bits dazwischen."}, "pseudocode": {"en": "Separate NEXT_BIT combinational logic, CLOCK storage transition, and LATCH visible output.", "de": "Trenne NÄCHSTES_BIT-Logik, TAKT-Speicherübergang und LATCH-Ausgabe."}, "c": {"en": "Bit masks compute values while clock/latch writes cause physical state transitions.", "de": "Bitmasken berechnen Werte; Takt-/Latch-Schreibzugriffe verursachen reale Zustandsübergänge."}},
       "checkpoints": [
@@ -21,7 +21,7 @@
       ]
     },
     {
-      "id": "machines-clocks", "version": 4, "exampleId": "ttl-clock-module", "loadMode": "circuit-only", "wave": "machines-7", "topic": "clocks", "domains": ["computer-architecture", "circuits", "signals", "instruments"], "depth": "practitioner", "ageGuidance": "14+", "minutes": 32, "environment": "simulation", "languages": [], "prerequisites": ["machines-gates-registers", "measurement-scope-trigger"],
+      "id": "machines-clocks", "version": 4, "exampleId": "ttl-clock-module", "loadMode": "circuit-only", "wave": "machines-7", "topic": "clocks", "domains": ["computer-architecture", "circuits", "signals", "instruments"], "depth": "practitioner", "minutes": 32, "environment": "simulation", "languages": [], "prerequisites": ["machines-gates-registers", "measurement-scope-trigger"],
       "copy": {"en": {"title": "A clock defines when state may change", "objective": "Measure clock period, duty cycle, edges, and reset/step behavior and relate them to synchronous state transitions."}, "de": {"title": "Ein Takt bestimmt, wann Zustand wechseln darf", "objective": "Miss Periode, Tastgrad, Flanken und Reset-/Schrittverhalten und ordne sie synchronen Übergängen zu."}},
       "checkpoints": [
         {"id": "predict", "copy": {"en": {"action": "Predict ten rising/falling edge times, duty cycle, and which edge advances downstream state in run and single-step modes.", "explain": "Clock frequency alone omits polarity, pulse width, phase, and edge qualification.", "hint": "Draw reset and enable alongside the clock.", "manual": "I predicted the complete clock contract"}, "de": {"action": "Sage zehn steigende/fallende Flanken, Tastgrad und zustandswirksame Flanke in Lauf- und Einzelschrittmodus voraus.", "explain": "Frequenz allein lässt Polarität, Pulsbreite, Phase und Flankenfreigabe weg.", "hint": "Zeichne Reset und Enable neben dem Takt.", "manual": "Ich habe den vollständigen Taktvertrag vorhergesagt"}}},
@@ -29,7 +29,7 @@
       ]
     },
     {
-      "id": "machines-buses", "version": 2, "exampleId": "eater6502-bench", "loadMode": "circuit-only", "wave": "machines-7", "topic": "buses", "domains": ["computer-architecture", "circuits", "debugging"], "depth": "practitioner", "ageGuidance": "15+", "minutes": 35, "environment": "simulation", "languages": ["asm"], "prerequisites": ["machines-clocks", "machine-6502-contention"],
+      "id": "machines-buses", "version": 2, "exampleId": "eater6502-bench", "loadMode": "circuit-only", "wave": "machines-7", "topic": "buses", "domains": ["computer-architecture", "circuits", "debugging"], "depth": "practitioner", "minutes": 35, "environment": "simulation", "languages": ["asm"], "prerequisites": ["machines-clocks", "machine-6502-contention"],
       "copy": {"en": {"title": "Many wires form one transaction", "objective": "Decode address, data, read/write, and chip-select signals into a complete 6502 bus cycle."}, "de": {"title": "Viele Leitungen bilden eine Transaktion", "objective": "Dekodiere Adresse, Daten, Lesen/Schreiben und Chip-Select zu einem vollständigen 6502-Buszyklus."}},
       "variants": {"asm": {"en": "Use the instruction and effective address to predict cycles, while treating actual pin signals as the interface truth.", "de": "Nutze Instruktion und effektive Adresse zur Zyklusvorhersage; tatsächliche Pins sind die Schnittstellenwahrheit."}},
       "checkpoints": [
@@ -38,7 +38,7 @@
       ]
     },
     {
-      "id": "machines-memory-maps", "version": 1, "exampleId": "eater6502-full-build", "loadMode": "circuit-only", "wave": "machines-7", "topic": "memory-maps", "domains": ["computer-architecture", "debugging", "circuits"], "depth": "practitioner", "ageGuidance": "15+", "minutes": 38, "environment": "simulation", "languages": ["asm"], "prerequisites": ["machines-buses"],
+      "id": "machines-memory-maps", "version": 1, "exampleId": "eater6502-full-build", "loadMode": "circuit-only", "wave": "machines-7", "topic": "memory-maps", "domains": ["computer-architecture", "debugging", "circuits"], "depth": "practitioner", "minutes": 38, "environment": "simulation", "languages": ["asm"], "prerequisites": ["machines-buses"],
       "copy": {"en": {"title": "An address chooses more than memory", "objective": "Build a memory map from address decoding and verify RAM, ROM, and I/O ranges with observed cycles."}, "de": {"title": "Eine Adresse wählt mehr als Speicher", "objective": "Erstelle aus Adressdekodierung einen Speicherplan und prüfe RAM-, ROM- und E/A-Bereiche mit Buszyklen."}},
       "variants": {"asm": {"en": "A load/store operand names an address; the hardware map decides whether it reaches RAM, ROM, or a device register.", "de": "Ein Lade-/Speicheroperand nennt eine Adresse; die Hardwaremap entscheidet über RAM, ROM oder Geräteregister."}},
       "checkpoints": [
@@ -47,7 +47,7 @@
       ]
     },
     {
-      "id": "machines-address-decode", "version": 1, "exampleId": "eater6502-bench", "loadMode": "circuit-only", "wave": "machines-7", "topic": "address-decoding", "domains": ["computer-architecture", "circuits", "debugging"], "depth": "advanced", "ageGuidance": "16+", "minutes": 42, "environment": "simulation", "languages": ["asm"], "prerequisites": ["machines-memory-maps"],
+      "id": "machines-address-decode", "version": 1, "exampleId": "eater6502-bench", "loadMode": "circuit-only", "wave": "machines-7", "topic": "address-decoding", "domains": ["computer-architecture", "circuits", "debugging"], "depth": "advanced", "minutes": 42, "environment": "simulation", "languages": ["asm"], "prerequisites": ["machines-memory-maps"],
       "copy": {"en": {"title": "Which Boolean equation selects this chip?", "objective": "Derive, simplify, and test chip-select equations while detecting overlap and incomplete decode."}, "de": {"title": "Welche Boolesche Gleichung wählt diesen Chip?", "objective": "Leite Chip-Select-Gleichungen her, vereinfache und teste sie auf Überlappung und unvollständige Dekodierung."}},
       "variants": {"asm": {"en": "Software address intent does not repair decode hardware; use ASM accesses only as controlled test vectors.", "de": "Softwareabsicht repariert keine Dekodierhardware; nutze ASM-Zugriffe nur als kontrollierte Testvektoren."}},
       "checkpoints": [
@@ -56,7 +56,7 @@
       ]
     },
     {
-      "id": "machines-6502-execution", "version": 3, "exampleId": "eater6502-blink", "loadMode": "circuit-only", "wave": "machines-7", "topic": "6502-z80-execution", "domains": ["computer-architecture", "debugging", "code"], "depth": "advanced", "ageGuidance": "16+", "minutes": 45, "environment": "simulation", "languages": ["asm"], "prerequisites": ["machines-address-decode", "debug-call-stack"],
+      "id": "machines-6502-execution", "version": 3, "exampleId": "eater6502-blink", "loadMode": "circuit-only", "wave": "machines-7", "topic": "6502-z80-execution", "domains": ["computer-architecture", "debugging", "code"], "depth": "advanced", "minutes": 45, "environment": "simulation", "languages": ["asm"], "prerequisites": ["machines-address-decode", "debug-call-stack"],
       "copy": {"en": {"title": "How does one instruction become bus cycles?", "objective": "Trace fetch, operand, effective address, execution, and write-back for 6502 instructions and compare the same questions on Z80."}, "de": {"title": "Wie wird eine Instruktion zu Buszyklen?", "objective": "Verfolge Fetch, Operand, effektive Adresse, Ausführung und Rückschreiben beim 6502 und vergleiche dieselben Fragen am Z80."}},
       "variants": {"asm": {"en": "Assembly is one abstraction above cycles: addressing mode and CPU architecture determine the hidden transactions.", "de": "Assembler liegt eine Ebene über Zyklen: Adressierungsart und CPU bestimmen die verborgenen Transaktionen."}},
       "checkpoints": [
@@ -65,7 +65,7 @@
       ]
     },
     {
-      "id": "machines-source-asm", "version": 3, "exampleId": "eater6502-vdp-hello", "loadMode": "circuit-only", "wave": "machines-7", "topic": "source-asm-correspondence", "domains": ["computer-architecture", "representations", "debugging", "code"], "depth": "advanced", "ageGuidance": "university+", "minutes": 48, "environment": "simulation", "languages": ["pseudocode", "c", "basic", "asm"], "prerequisites": ["machines-6502-execution", "languages-procedures"],
+      "id": "machines-source-asm", "version": 3, "exampleId": "eater6502-vdp-hello", "loadMode": "circuit-only", "wave": "machines-7", "topic": "source-asm-correspondence", "domains": ["computer-architecture", "representations", "debugging", "code"], "depth": "advanced", "minutes": 48, "environment": "simulation", "languages": ["pseudocode", "c", "basic", "asm"], "prerequisites": ["machines-6502-execution", "languages-procedures"],
       "copy": {"en": {"title": "Which machine work did the source hide?", "objective": "Map one source construct to generated ASM, calls, data layout, and bus-visible effects without claiming one-to-one correspondence."}, "de": {"title": "Welche Maschinenarbeit hat der Quelltext versteckt?", "objective": "Ordne ein Quellkonstrukt generiertem ASM, Aufrufen, Datenlayout und Buswirkungen zu, ohne Eins-zu-eins zu behaupten."}},
       "variants": {"pseudocode": {"en": "Use the semantic operation as the anchor, not line numbers that generation may reorder.", "de": "Nutze die semantische Operation als Anker, nicht umordnungsfähige Zeilennummern."}, "c": {"en": "Generated C exposes types and runtime calls but is not guaranteed editable round-trip source.", "de": "Generiertes C zeigt Typen und Laufzeitaufrufe, ist aber keine garantierte Round-Trip-Quelle."}, "basic": {"en": "BASIC runtime and line semantics may expand one statement into parsing and library work.", "de": "BASIC-Laufzeit und Zeilensemantik können eine Anweisung in Parser- und Bibliotheksarbeit erweitern."}, "asm": {"en": "ASM exposes instructions, not every electrical cycle; symbols and source maps retain higher-level identity.", "de": "ASM zeigt Instruktionen, nicht jeden elektrischen Zyklus; Symbole und Sourcemaps bewahren höhere Identität."}},
       "checkpoints": [
@@ -74,7 +74,7 @@
       ]
     },
     {
-      "id": "machines-contention", "version": 2, "exampleId": "eater6502-contention-bug", "loadMode": "circuit-only", "wave": "machines-7", "topic": "bus-contention", "domains": ["computer-architecture", "circuits", "debugging", "safety"], "depth": "advanced", "ageGuidance": "advanced+", "minutes": 42, "environment": "simulation", "languages": ["asm"], "prerequisites": ["machines-address-decode", "machines-6502-execution", "machine-6502-contention"],
+      "id": "machines-contention", "version": 2, "exampleId": "eater6502-contention-bug", "loadMode": "circuit-only", "wave": "machines-7", "topic": "bus-contention", "domains": ["computer-architecture", "circuits", "debugging", "safety"], "depth": "advanced", "minutes": 42, "environment": "simulation", "languages": ["asm"], "prerequisites": ["machines-address-decode", "machines-6502-execution", "machine-6502-contention"],
       "copy": {"en": {"title": "Why are two devices driving the bus?", "objective": "Locate a contention cycle, derive the overlapping selects, and verify a correction without hiding the electrical fault."}, "de": {"title": "Warum treiben zwei Geräte den Bus?", "objective": "Finde einen Contention-Zyklus, leite überlappende Selects her und prüfe eine Korrektur, ohne den elektrischen Fehler zu verstecken."}},
       "variants": {"asm": {"en": "The instruction supplies a reproducible address cycle; decode equations, not ASM intent, decide which outputs drive.", "de": "Die Instruktion liefert einen reproduzierbaren Adresszyklus; Dekodiergleichungen entscheiden die Treiber."}},
       "checkpoints": [
@@ -83,7 +83,7 @@
       ]
     },
     {
-      "id": "machines-interrupts-performance", "version": 3, "exampleId": "eater6502-bench", "loadMode": "circuit-only", "wave": "machines-7", "topic": "interrupts-performance-timing", "domains": ["computer-architecture", "debugging", "signals", "code"], "depth": "research", "ageGuidance": "university+", "minutes": 60, "environment": "simulation", "languages": ["c", "asm"], "prerequisites": ["machines-source-asm", "machines-contention", "debug-timing-bugs"],
+      "id": "machines-interrupts-performance", "version": 3, "exampleId": "eater6502-bench", "loadMode": "circuit-only", "wave": "machines-7", "topic": "interrupts-performance-timing", "domains": ["computer-architecture", "debugging", "signals", "code"], "depth": "research", "minutes": 60, "environment": "simulation", "languages": ["c", "asm"], "prerequisites": ["machines-source-asm", "machines-contention", "debug-timing-bugs"],
       "copy": {"en": {"title": "What does an interrupt cost?", "objective": "Measure interrupt latency, service time, jitter, nesting assumptions, and foreground impact under controlled load."}, "de": {"title": "Was kostet ein Interrupt?", "objective": "Miss Interruptlatenz, Bedienzeit, Jitter, Verschachtelungsannahmen und Vordergrundwirkung unter kontrollierter Last."}},
       "variants": {"c": {"en": "Compiler prologue, volatile/shared-state rules, and optimization contribute hidden cost and correctness constraints.", "de": "Compiler-Prolog, volatile-/Zustandsregeln und Optimierung tragen verborgene Kosten und Korrektheitsgrenzen bei."}, "asm": {"en": "Instruction trace exposes entry, saved context, handler, restore, and return, while pin traces expose external latency.", "de": "Instruktionsspur zeigt Eintritt, Kontext, Handler, Rücksicherung und Rückkehr; Pinspuren zeigen externe Latenz."}},
       "checkpoints": [

@@ -1023,7 +1023,6 @@ class CircuitTab extends React.Component {
     }
 
     componentWillUnmount () {
-        this._stageBusDisposed = true;
         this._codeExampleBench = null;
         this._stopWatchingRf?.();
         this.galleryArtworkRequest = null;
@@ -1032,6 +1031,8 @@ class CircuitTab extends React.Component {
         // A coupled clock owner can retire its board during stop. Release held
         // inputs while their original runner is still alive.
         this.releaseEsp32S040Input();
+        // The Stage machine bus holds no runner; dispose it after the release above.
+        this._stageBusDisposed = true;
         const stageBus = this.props.vm?.runtime?.machineBus;
         if (stageBus && typeof stageBus.dispose === 'function') stageBus.dispose();
         this._coupledOwner?.stop?.();

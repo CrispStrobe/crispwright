@@ -251,7 +251,9 @@ export const REFUSED = Object.freeze({
         'i8251', 'i8253', 'i8254', 'i8255', 'i8259', 'i8284', 'm6532', 'mc6850',
         'ns16c550', 'w65c22', 'w65c51', 'ay8912', 'tms9918', 'mc6845', 'simplevga_card',
         'ps2', 'ps2mouse', 'um245r', 'um66t', 'kd9561', 'isd1820',
-        'adc0809', 'dac0832', 'mc6821', 'ne2000', 'z80_ctc'
+        // Machine-bus chips on the classic trainers and the 386 machines: the
+        // 6821 PIA, Z80 CTC, bus ADC/DAC, CompactFlash in 8-bit mode and NE2000.
+        'mc6821', 'z80_ctc', 'adc0809', 'dac0832', 'compactflash8', 'ne2000'
     ],
     passive: [
         'battery', 'battery_9v', 'battery_aa', 'battery_coin', 'solar_cell',
@@ -272,6 +274,9 @@ export const REFUSED = Object.freeze({
         // set by the circuit, like ntc/ldr/inductor/diode above.
         'ptc_sensor', 'humidity_comb', 'induction_loop', 'coil_pendulum',
         'dipole', 'ceramic_filter', 'spark_gap',
+        // The analog water-level probe: a resistive wetness transducer read at
+        // the ADC, as humidity_comb is.
+        'water_level_probe',
         // Sources a learner builds rather than codes: fruit cells, a
         // thermocouple's EMF, an electrolysis cell (profiled as solar_cell /
         // ntc are — read at a pin or the ADC through the generic path).
@@ -329,10 +334,11 @@ export const REFUSED = Object.freeze({
         // modeled, no Code-tab verbs yet.
         'mcp23017', 'sht30', 'sht31', 'sht35', 'sht3x',
         // ST7735R is a modeled SPI display; the Code TFT emitter targets ILI9341.
-        'st7735r', 'pcd8544',
-        'adxl345', 'ds1307', 'ds1621', 'mcp23s17', 'mfrc522', 'qmi8658c', 'w5500',
-        // CompactFlash has an ATA register interface on the guest's data bus.
-        'compactflash8'
+        'st7735r',
+        // Modeled I2C/SPI parts from later cw-board pins, no Code-tab verbs yet:
+        // accelerometer/IMU, RTC, thermometer, SPI GPIO expander, RFID reader,
+        // Nokia LCD and the Ethernet controller.
+        'adxl345', 'qmi8658c', 'ds1307', 'ds1621', 'mcp23s17', 'mfrc522', 'pcd8544', 'w5500'
     ]
 });
 

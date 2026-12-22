@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2020 Joey Wunderlich
 // Port of the pinned pxt-status-bar layout, events and transitions.
-enum { MAX_STATUS_EVENTS = 32 };
 struct status_bar {
     uint64_t generation, last_update;
     struct arcade_sprite_ref anchor;
@@ -11,6 +10,7 @@ struct status_bar {
     unsigned char *pixels;
     int width, height, kind, direction, border;
     unsigned fill, background, drain, border_ink, label_ink, flags;
+    unsigned waiting_writes;
     bool zeroed;
 };
 static struct status_bar status_bars[MAX_SPRITES];
@@ -18,8 +18,8 @@ static struct status_event {
     void (*callback)(unsigned);
     int kind, comparison;
     int32_t threshold;
-    bool percentage;
-} status_events[MAX_STATUS_EVENTS];
+    bool percentage, waiting;
+} status_events[ARCADE_MAX_STATUS_EVENTS];
 static unsigned status_event_count;
 
 static int status_dimension(int value, int limit) {
@@ -200,7 +200,9 @@ void game_attach_status(unsigned slot, int target, bool has_padding, int32_t pad
 }
 
 struct arcade_sprite_ref game_status_anchor(unsigned slot) {
-    return require_status(slot)->anchor;
+    struct status_bar *bar = require_status(slot);
+    if (bar->waiting_writes) redraw_status(slot);
+    return bar->anchor;
 }
 
 struct arcade_sprite_ref game_find_status(int32_t kind, unsigned anchor) {
@@ -278,25 +280,35 @@ void game_status_flag(unsigned slot, unsigned flag, bool enabled) {
 }
 
 int32_t game_status_value(unsigned slot, bool maximum) {
-    const struct status_bar *bar = require_status(slot);
+    struct status_bar *bar = require_status(slot);
+    if (bar->waiting_writes) redraw_status(slot);
     return maximum ? bar->maximum : bar->value;
 }
 
-void game_register_status(int32_t kind, int comparison, bool percentage, int32_t threshold,
-        void (*callback)(unsigned)) {
+static void register_status(int32_t kind, int comparison, bool percentage, int32_t threshold,
+        void (*callback)(unsigned), bool waiting) {
     if (comparison == ARCADE_STATUS_ZERO) {
         for (unsigned index = 0; index < status_event_count; index++) {
             if (status_events[index].kind == kind && status_events[index].comparison == comparison) {
                 status_events[index].callback = callback;
+                status_events[index].waiting = waiting;
                 return;
             }
         }
     }
-    if (status_event_count == MAX_STATUS_EVENTS) {
+    if (status_event_count == ARCADE_MAX_STATUS_EVENTS) {
         SDL_SetError("Too many Arcade status bar registrations");
         fail("Register Arcade status bar event");
     }
-    status_events[status_event_count++] = (struct status_event){callback, kind, comparison, threshold, percentage};
+    status_events[status_event_count++] = (struct status_event){callback, kind, comparison, threshold, percentage, waiting};
+}
+
+void game_register_status(int32_t kind, int comparison, bool percentage, int32_t threshold, void (*callback)(unsigned)) {
+    register_status(kind, comparison, percentage, threshold, callback, false);
+}
+
+void game_register_waiting_status_zero(int32_t kind) {
+    register_status(kind, ARCADE_STATUS_ZERO, false, 0, NULL, true);
 }
 
 static bool status_condition(const struct status_event *event, int32_t value, int32_t maximum) {
@@ -331,22 +343,20 @@ static bool update_status_value(struct status_bar *bar) {
     return previous != bar->display;
 }
 
-void game_write_status(unsigned slot, bool maximum, int32_t value, int adjustment) {
+bool game_begin_status_write(struct arcade_status_write *write, unsigned slot, bool maximum, int32_t value, int adjustment) {
     struct status_bar *bar = require_status(slot);
-    const struct arcade_sprite_ref ref = {slot, bar->generation};
     const int32_t prior = maximum ? bar->maximum : bar->value;
     if (adjustment) value = arcade_checked_number((int64_t)prior + (int64_t)value * adjustment, __FILE__, __LINE__);
     const int32_t new_value = maximum ? bar->value : value, new_maximum = maximum ? value : bar->maximum;
-    void (*zero)(unsigned) = NULL;
-    void (*crossings[MAX_STATUS_EVENTS])(unsigned);
-    unsigned count = 0;
+    const struct status_event *zero = NULL;
+    *write = (struct arcade_status_write){.receiver = {slot, bar->generation}, .value = value, .maximum = maximum};
     if (!(bar->flags & ARCADE_STATUS_IGNORE_EVENTS)) {
         for (unsigned index = 0; index < status_event_count; index++) {
             const struct status_event *event = &status_events[index];
             if (event->kind != bar->kind) continue;
-            if (event->comparison == ARCADE_STATUS_ZERO) zero = event->callback;
+            if (event->comparison == ARCADE_STATUS_ZERO) zero = event;
             else if (status_condition(event, new_value, new_maximum) && !status_condition(event, bar->value, bar->maximum)) {
-                crossings[count++] = event->callback;
+                write->crossings[write->count++] = event->callback;
             }
         }
     }
@@ -354,13 +364,37 @@ void game_write_status(unsigned slot, bool maximum, int32_t value, int adjustmen
     bar->maximum = new_maximum;
     if (new_value <= 0 && !bar->zeroed && !(bar->flags & ARCADE_STATUS_IGNORE_EVENTS)) {
         bar->zeroed = true;
-        if (zero) zero(slot);
+        if (zero && zero->waiting) {
+            write->waiting = true;
+            bar->waiting_writes++;
+            return true;
+        }
+        if (zero) zero->callback(slot);
     } else if (new_value > 0) bar->zeroed = false;
-    for (unsigned index = 0; index < count && live_sprite_ref(ref) && !game_has_ended(); index++) crossings[index](slot);
+    return false;
+}
+
+void game_finish_status_write(struct arcade_status_write *write) {
+    const struct arcade_sprite_ref ref = write->receiver;
+    for (unsigned index = 0; index < write->count && live_sprite_ref(ref) && !game_has_ended(); index++) {
+        write->crossings[index](ref.slot);
+    }
+    write->receiver = (struct arcade_sprite_ref){0};
     if (!live_sprite_ref(ref)) return;
-    if (!maximum && !(bar->flags & ARCADE_STATUS_SMOOTH)) bar->display = value;
+    struct status_bar *bar = &status_bars[ref.slot];
+    if (write->waiting) bar->waiting_writes--;
+    if (!write->maximum && !(bar->flags & ARCADE_STATUS_SMOOTH)) bar->display = write->value;
     update_status_value(bar);
-    redraw_status(slot);
+    redraw_status(ref.slot);
+}
+
+void game_write_status(unsigned slot, bool maximum, int32_t value, int adjustment) {
+    struct arcade_status_write write;
+    if (game_begin_status_write(&write, slot, maximum, value, adjustment)) {
+        SDL_SetError("A waiting Arcade status callback needs a resumable writer");
+        fail("Write Arcade status bar");
+    }
+    game_finish_status_write(&write);
 }
 
 static void update_status_bars(void) {
