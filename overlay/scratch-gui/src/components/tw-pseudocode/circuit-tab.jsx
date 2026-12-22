@@ -1,4 +1,5 @@
 import {releaseCircuitProgramPins} from '../../lib/circuit-program-pins.js';
+import {fetchExampleFile} from '../../lib/example-files.js';
 import {installStageMachineBus, stageMachineCore} from '../../lib/stage-machine-bus.js';
 import {startKim1ExpansionTape} from '../../lib/bw-machines/kim1-expansion-tape.js';
 import {createMachineLaunchControl} from '../../lib/bw-machines/machine-launch-control.js';
@@ -2942,7 +2943,7 @@ class CircuitTab extends React.Component {
                 if (resolved.error) throw new Error(resolved.error);
                 circuitPath = resolved.path || path;
             }
-            const res = await fetch(`examples/${circuitPath}`, {signal: opts?.signal});
+            const res = await fetchExampleFile(circuitPath, {signal: opts?.signal});
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             let data = await res.json();
             // The VM cannot cancel an import already in progress. Let it finish

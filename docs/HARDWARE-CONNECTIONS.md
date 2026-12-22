@@ -33,7 +33,7 @@ availability note if a choice is disabled.
 1. Turn on the hub and confirm the extension uses the intended connection
    route. If a browser lacks the direct Bluetooth capability the extension
    needs, use a supported host or the installed app.
-2. In Brickwright, set **Settings → Workspace → Debug diagnostics** to
+2. In CrispWright, set **Settings → Workspace → Debug diagnostics** to
    **On**. Open **Settings → Connection diagnostics…** and choose
    **Run Bluetooth self-test**.
 3. Check **local Bluetooth service** for reachability and **ping** for a

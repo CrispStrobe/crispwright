@@ -23,7 +23,8 @@ try {
         let attempted;
         const held = new Promise(resolve => { release = resolve; });
         const requested = new Promise(resolve => { attempted = resolve; });
-        await page.route('**/03-night-light/circuit.stc12c5a60s2.json', async route => {
+        // The bench is a member of the example's circuit pack (src/lib/example-files.js).
+        await page.route('**/03-night-light/circuits.json', async route => {
             attempted();
             await held;
             if (fail) await route.fulfill({status: 404, body: 'missing'});
@@ -31,7 +32,7 @@ try {
         });
         await page.getByTestId('bw-code-examples-trigger').click();
         const quick = page.getByTestId('bw-code-examples-picker');
-        const benchRequest = page.waitForRequest('**/03-night-light/circuit.stc12c5a60s2.json');
+        const benchRequest = page.waitForRequest('**/03-night-light/circuits.json');
         await quick.locator('[data-catalog=ready]').waitFor();
         await quick.getByRole('button', {name: 'Automatic night light', exact: true}).click();
         const confirm = page.getByRole('button', {name: 'OK', exact: true});

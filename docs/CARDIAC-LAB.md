@@ -6,10 +6,10 @@ debugger share one machine. A circuit attachment uses the machine already in
 the selected CARDIAC part.
 
 The historical Bell Laboratories CARDIAC was a cardboard teaching computer
-operated by a person. Brickwright models its instruction-level behavior. The
+operated by a person. CrispWright models its instruction-level behavior. The
 electrical terminals, simulation rate and circuit adapter are modern additions;
 they are not historical CARDIAC hardware specifications. The implementation
-uses the explicitly named **Brickwright CARDIAC v1** contract below.
+uses the explicitly named **CrispWright CARDIAC v1** contract below.
 
 ## Start with Code and Controller
 
@@ -88,7 +88,7 @@ instruction dialect.
 
 ## Connect a circuit
 
-In Circuits, place **CARDIAC + Brickwright I/O adapter** from Boards, or open
+In Circuits, place **CARDIAC + CrispWright I/O adapter** from Boards, or open
 the **A transparent night-light** gallery example. The compact instrument panel
 offers Run, Pause, Step, Restart, starter images and **Open CARDIAC lab**.
 Opening the full lab selects this part's existing Board machine; it does not
@@ -174,7 +174,7 @@ draft and clears its active selection.
 
 ## Six examples and six bilingual lessons
 
-The programs and English/German introductions are original Brickwright material.
+The programs and English/German introductions are original CrispWright material.
 Their canonical sources come from `sb3-creator`; they are not converted generic
 pseudocode examples.
 
@@ -269,7 +269,7 @@ The new core, adapter, assembler, UI, connector SVG, examples and lesson copy
 were independently authored. No comparator emulator/assembler code, historical
 manual pages, cardboard artwork, ROM, HDL or historical sample listing is
 bundled by the CARDIAC addition. New engine and Circuit UI JavaScript sources
-carry MIT SPDX headers; the assembler and Brickwright additions carry
+carry MIT SPDX headers; the assembler and CrispWright additions carry
 BSD-3-Clause headers. Existing unrelated licenses, notices and asset records
 are retained. Circuit UI has a pre-existing metadata inconsistency: its
 [`LICENSE`](https://github.com/CrispStrobe/cw-circuit-ui/blob/42aaddc8aaa93b4f584b2e9d81303b2673fdb9a5/LICENSE)
@@ -284,7 +284,7 @@ repository-wide MIT license claim.
 
 The 2026-11-26 implementation is a review candidate on
 `feat/cardiac-lab-20261126`. The supplier changes are published as draft pull
-requests. Brickwright owns the Code/Controller host, shared-runner integration,
+requests. CrispWright owns the Code/Controller host, shared-runner integration,
 project persistence and lesson registration; the supplier boundaries below own
 their reusable implementation.
 
@@ -309,7 +309,7 @@ Its focused provenance check rejects a different loaded tree or a dirty
 development link. A successful local check does not establish hosted CI or a
 deployed build.
 
-These candidates were built on current upstream bases. Advancing Brickwright's
+These candidates were built on current upstream bases. Advancing CrispWright's
 older pins therefore also adopts work that predates CARDIAC:
 
 | Supplier | Existing root pin → upstream base | Baseline delta, before CARDIAC |
@@ -453,7 +453,7 @@ Board [CI run 45793266751](https://github.com/CrispStrobe/cw-board/actions/runs/
 for the draft PR's `ci:full` tier completed successfully with `vectors`,
 `corpus`, `vectors186` and `vectors-full` green. Its `test` job was skipped by
 the existing pull-request tier policy. This is useful hosted evidence, but it
-does not satisfy Brickwright's full upstream gate.
+does not satisfy CrispWright's full upstream gate.
 
 [`scripts/verify-bw-board-ci.mjs`](../scripts/verify-bw-board-ci.mjs) requires
 `test`, `vectors`, `corpus` and `vectors186`, including their required steps,
@@ -468,7 +468,7 @@ remain pending approval.
 
 Use Node 22, the committed lockfiles, and separate checkouts at the supplier
 revisions above. The commands below assume the three upstream directories are
-siblings of this Brickwright checkout. Install each checkout's normal locked
+siblings of this CrispWright checkout. Install each checkout's normal locked
 dependencies before its checks.
 
 Core and assembler/example execution:
@@ -494,7 +494,7 @@ npx playwright install --with-deps chromium
 npm run verify:cardiac:browser
 ```
 
-From the Brickwright root, run all CARDIAC source, portable-workspace, routing,
+From the CrispWright root, run all CARDIAC source, portable-workspace, routing,
 live/source correspondence and lesson/gallery checks:
 
 ```sh
@@ -524,7 +524,7 @@ node scripts/verify-cardiac-lab-browser.mjs \
 
 For the GUI's React runtime, install `packages/scratch-gui` with its committed
 lock using `npm ci --ignore-scripts --legacy-peer-deps --no-audit --no-fund`,
-then run from the Brickwright root:
+then run from the CrispWright root:
 
 ```sh
 node scripts/verify-cardiac-lab-browser.mjs \

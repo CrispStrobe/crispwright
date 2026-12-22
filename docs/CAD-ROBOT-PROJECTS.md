@@ -4,7 +4,7 @@ Open **CAD → Examples** and choose a robot. The main robot cards in
 **Shapes → Robots** open the same complete projects; manufacturing parts and
 fit coupons remain ordinary insertable shapes. CAD is enabled in Settings.
 
-Each choice uses Brickwright’s shared SB3 loader and restores the assembly,
+Each choice uses CrispWright’s shared SB3 loader and restores the assembly,
 editable green-flag Blocks, pseudocode source, Arduino Uno circuit, motor-driver
 wiring, CAD actuator bindings, and live Widgets together. Confirm replacement
 only after saving your current project. Cancelling preserves it. Loading does
@@ -391,7 +391,7 @@ target remains open.
 ### Upstream Jolt 5.7.0 integration
 
 The native fork's `brickwright/main` integrates upstream v5.7.0, uses
-upstream's gear torque correction, and retains Brickwright's gear and
+upstream's gear torque correction, and retains CrispWright's gear and
 rack meshes, rotor and rope work, internal-edge pairs, and compound
 sweep optimizations. The fork's `master` mirrors upstream.
 [Native integration](https://github.com/CrispStrobe/JoltPhysics/commit/783255b0c2fcb54e877a21d3abf5680009b26a57)
@@ -728,7 +728,7 @@ Type checking and the controller, worker, and base tests passed.
 The replay test timed out at five seconds under Mac load and passed
 when rerun with a 60-second timeout. All 25 cases passed across these
 runs. The [test SDK](https://github.com/CrispStrobe/CrispCAD/commit/4fc87ad)
-was built from Brickwright's pinned CAD source and this change.
+was built from CrispWright's pinned CAD source and this change.
 
 The change is on [CrispCAD main](https://github.com/CrispStrobe/CrispCAD/commit/80cf22542844e4ecc95acd97bdd961469fb80daf).
 The full editor passed Atlas Run, Stop, Reset, and three repeat Runs.
@@ -885,7 +885,7 @@ Type checking and 13 focused tests passed. The same Scout hinge-clearance
 assertion failed on the previous and updated source with bundled Jolt.
 A complete local SDK built from CrispCAD `942c163` matched all 841
 file digests in its manifest. Scout and Atlas passed Run, motion, Stop,
-and Reset in the full Brickwright editor with its bundled Jolt engine.
+and Reset in the full CrispWright editor with its bundled Jolt engine.
 The release pin remains `7760321`, and full-viewport 1× remains open.
 
 ### Contact material lookups
@@ -911,7 +911,7 @@ The paired timings show no consistent throughput gain.
 In the complete editor, Atlas sustained 1.001× in both versions over
 three simulated seconds. The updated Scout sustained 1.001× over six
 seconds and passed repeat Run. These local checks covered one-click Run,
-physical motion, Stop and Reset with the Jolt 5.7 SIMD module. Brickwright's
+physical motion, Stop and Reset with the Jolt 5.7 SIMD module. CrispWright's
 current release uses CAD SDK `0953e18`. Release-wide sustained 1× remains
 open.
 
@@ -940,7 +940,7 @@ to 149 ms in the reverse order. Scout moved from 295 to 318 ms and from
 Both robots passed Run, motion, Stop, Reset and repeat Run in the full
 editor with the locally bundled Jolt 5.7 SIMD module. Three-second
 sustained samples were 0.994× for Atlas and 1.005× for Scout. This
-change reduces startup work. Brickwright's release still uses CAD SDK
+change reduces startup work. CrispWright's release still uses CAD SDK
 `0953e18`, and release-wide sustained 1× remains open.
 
 ### Circuit rail lookup during CAD co-simulation
@@ -971,7 +971,7 @@ Atlas and Scout passed Run, motion, Stop, Reset and repeat Run in the
 full editor using Jolt 5.7 SIMD and the local Board change. The live
 checks confirmed both circuits used the new path. Sustained ratios in
 these unpaired samples were 0.683× for Atlas and 1.004× for Scout.
-Brickwright's release still pins Board commit `099c186` and the
+CrispWright's release still pins Board commit `099c186` and the
 production 1× target remains open.
 
 ### Circuit solver checkpoint and result allocation
@@ -1002,7 +1002,7 @@ in the baseline. The corresponding candidate samples totalled 18 and
 transient startup and diagnostic output.
 
 Scout passed Run, motion, Stop, Reset, and repeat Run in the candidate
-preview. Its three-second sample sustained 1.000×. Brickwright's release
+preview. Its three-second sample sustained 1.000×. CrispWright's release
 pins Board `9ff1fff3`, and the production 1× target remains open.
 
 ### Reuse grounded circuit topology between solves
@@ -1178,7 +1178,7 @@ fixture now uses actual Boolean children, so it exercises provenance
 pruning while the evaluated root mesh is reused.
 [CrispCAD source](https://github.com/CrispStrobe/CrispCAD/commit/ace475947df1c3b6a5df251431367cabeaeb66ff) · [Fixture](https://github.com/CrispStrobe/CrispCAD/commit/a39fa4ba52da5feb5abcd64cfb3a639b6855f8eb)
 
-The browser work used a local CAD SDK worker overlay. Brickwright retains
+The browser work used a local CAD SDK worker overlay. CrispWright retains
 its production SDK pin, and its sustained 1× production target remains open.
 
 ### Overlap collision checks on cold Run
@@ -1214,7 +1214,7 @@ repeat Run, and Close. The authored scene matched its pre-run state.
 
 The paired coupled runs produced identical sampled motion and electrical
 readings over 600 ticks for each robot, followed by three exact restart
-frames per run. These tests cover cold-start latency. Brickwright's
+frames per run. These tests cover cold-start latency. CrispWright's
 production pin is still `0953e188`, and the sustained 1× production
 target remains open.
 
@@ -1248,7 +1248,7 @@ Paired coupled runs matched sampled motion and electrical values over
 verified all 842 manifest entries. In Chrome the embedded CAD editor
 loaded the packaged helper and Jolt assets and passed Atlas Run, joint
 motion, Pause, Reset, repeat Run, and Close without changing the scene.
-The Brickwright production SDK integration and sustained 1× production
+The CrispWright production SDK integration and sustained 1× production
 qualification remain open.
 
 ### Load Jolt during collision preparation
@@ -1277,7 +1277,7 @@ values over 600 ticks, with three matching warm restarts per run.
 The rebuilt SDK verified all 842 asset hashes. Its packaged engine
 passed Atlas Run, joint motion, Pause, Reset, repeat Run and Close in
 the embedded CAD editor without changing the authored scene.
-Brickwright SDK integration and sustained 1× production qualification
+CrispWright SDK integration and sustained 1× production qualification
 remain open.
 
 ### Reuse qualified Jolt shapes on repeat Run
@@ -1313,7 +1313,7 @@ compound, and mutated collision bytes are still rejected.
 Type checking and eleven focused tests passed in the first run. The
 knurl collision test exceeded its 30-second deadline on the shared
 Mac and passed on an isolated retry with a longer test deadline.
-Brickwright SDK integration and the sustained 1× production target
+CrispWright SDK integration and the sustained 1× production target
 remain open.
 
 ### Retain the validated physics document on repeat Run
@@ -1343,7 +1343,7 @@ matched exactly. Type checking and twelve focused tests passed,
 including Fix base toggling and stale document handling.
 
 The embedded CAD editor passed Atlas Run, movement, Pause, Reset,
-repeat Run and Close using the local SDK worker overlay. Brickwright
+repeat Run and Close using the local SDK worker overlay. CrispWright
 SDK integration and sustained 1× production qualification remain
 open.
 [CrispCAD source](https://github.com/CrispStrobe/CrispCAD/commit/b6228bc4162c8f5b15e0d241c4a08acd2762628c)
@@ -1380,7 +1380,7 @@ torque test timed out in the first run. On an isolated run with a longer
 deadline it reported one separated pair where its assertion expects
 two. Repeating the case with the preceding world implementation and
 the same packaged scalar engine reproduced the one-pair result.
-Brickwright SDK integration and sustained 1× production qualification
+CrispWright SDK integration and sustained 1× production qualification
 remain open.
 [CrispCAD source](https://github.com/CrispStrobe/CrispCAD/commit/a31b4b85725774dba64852dec9e2c4664cbb184c)
 
@@ -1411,7 +1411,7 @@ Both robots produced identical sampled motion and circuit readings for
 600 warm ticks, with matching restart frames after an unsupported scene
 was refused. In the embedded editor, Atlas passed Run, joint motion,
 Pause, Reset, repeat Run and Close with a local SDK worker overlay.
-Brickwright SDK integration and sustained 1× production qualification
+CrispWright SDK integration and sustained 1× production qualification
 remain open.
 
 ### Sample shared hinge poses once per substep boundary
@@ -1434,7 +1434,7 @@ verified 12 native position reads and 12 rotation reads across two
 substeps, down from 16 each for separate per-hinge pose reads. The
 known scalar Rover torque assertion was excluded from the focused run.
 A local embedded-SDK worker overlay passed Atlas Run, joint motion,
-Pause, Reset, repeat Run and Close. The published Brickwright SDK
+Pause, Reset, repeat Run and Close. The published CrispWright SDK
 remains pinned to `0953e188`. Sustained 1× production qualification
 remains open.
 [CrispCAD source](https://github.com/CrispStrobe/CrispCAD/commit/c3f45ff1916f5de80937392af9c31cea336af780)
@@ -1463,7 +1463,7 @@ Joint measurement and whole-run timing varied. All 30 focused tests
 passed with the worker doubles updated for the current startup protocol
 and real message cloning semantics. Editor type checking passed.
 Atlas passed Run, joint motion, Pause, Reset, repeat Run and Close in
-the local embedded SDK with the new worker. The latest Brickwright SDK
+the local embedded SDK with the new worker. The latest CrispWright SDK
 pin is `f0136b8`, which includes the previous hinge optimizations.
 The worker changes in this entry are upstream in CrispCAD.
 [CrispCAD source](https://github.com/CrispStrobe/CrispCAD/commit/f9be35cc74c7dff40e57e2460693ce4c5d1e7c01)
@@ -1474,7 +1474,7 @@ the engine. The MacBook was under heavy, varying load. The bundled
 engine averaged 0.22× for Atlas and 0.25× for Scout. The local Jolt
 5.7 SIMD candidate (SHA-256 prefix `5f25671f`) averaged 0.70× and 0.997×.
 Its three consecutive Scout windows ran at 0.995×, 0.987× and 1.009×.
-The comparison excludes the full Brickwright viewport and uses
+The comparison excludes the full CrispWright viewport and uses
 sequential runs. Sustained 1× production qualification remains open.
 
 ### Reuse native Jolt impulse configuration
@@ -1506,7 +1506,7 @@ The material-contact test passed with a 30-second limit after hitting
 its original five-second deadline. The known scalar Rover torque
 assertion was excluded. Atlas passed Run, joint motion, Pause, Reset,
 repeat Run and Close with a local worker overlay and the bundled
-engine. Brickwright still pins SDK `f0136b8`.
+engine. CrispWright still pins SDK `f0136b8`.
 [CrispCAD source](https://github.com/CrispStrobe/CrispCAD/commit/fe6a9fc790cf7a8cbf3cee443c0c3241f67b84a1)
 
 ### Reuse validated mass and inertia on repeat Run
@@ -1538,7 +1538,7 @@ covered reuse across Fix base changes, recalculation after a bounds
 change and rejection after source mesh bytes changed. The known scalar
 Rover torque assertion was excluded. Atlas passed Run, joint motion,
 Pause, Reset, repeat Run and Close in the local embedded editor with
-the new worker and packaged engine. Brickwright still pins SDK
+the new worker and packaged engine. CrispWright still pins SDK
 `f0136b8`.
 [CrispCAD source](https://github.com/CrispStrobe/CrispCAD/commit/9e92c7786c40d0757b94065777c3f2b32a2d5fd3)
 
@@ -1561,14 +1561,14 @@ Paired MacBook Chrome runs used the same Board bundle and local Jolt
 All sampled poses, joint outputs and circuit readings matched, as did
 warm restart frames. The optimized worker averaged 0.69–0.73× for
 Atlas and 1.01–1.03× for Scout over these short runs. The worker
-measurements exclude the Brickwright viewport. Sustained 1×
+measurements exclude the CrispWright viewport. Sustained 1×
 qualification for the shipping application remains open.
 
 All 37 focused tests passed, including a welded-body read-count test,
 independent pose arrays, compact replies and preview metadata. Atlas
 passed Run, joint motion, Pause, Reset, repeat Run and Close in the
 local embedded editor with the new worker and bundled engine.
-Brickwright still pins SDK `f0136b8`.
+CrispWright still pins SDK `f0136b8`.
 [CrispCAD source](https://github.com/CrispStrobe/CrispCAD/commit/4aad300e33b1a775e6869122a7482a8b03f75ef4)
 
 ### Reduce allocations in the Circuit solver
@@ -1590,11 +1590,11 @@ in the first order and 443 → 439 ms in the reverse order. Scout spent
 247 → 243 ms and 256 → 243 ms. Both robot traces matched at all 100
 sample points across 600 steps. Solve counts stayed at 18,930 for Atlas
 and 12,618 for Scout. These browser runs did not include the full
-Brickwright viewport.
+CrispWright viewport.
 
 All 61 focused tests passed, including H-bridge motion, GPIO, current
 conservation, reference rails, Newton budget and Microtronic scheduling.
-Brickwright currently pins Board `cc18f3c8` and CAD SDK `f0136b8`.
+CrispWright currently pins Board `cc18f3c8` and CAD SDK `f0136b8`.
 Sustained 1× qualification for the shipping application remains open.
 [Board source](https://github.com/CrispStrobe/cw-board/commit/34306ce3fa8facd370c8859ddae4bc85abe4c84a)
 
@@ -1625,7 +1625,7 @@ circuit readings across 600 substeps matched in both orders. Geometry
 type checking and 48 focused tests passed, including repair of an
 imported seam and rejection of an open mesh. Atlas passed Run, joint
 motion, Pause, Reset, repeat Run and Close in the local embedded editor
-with the new workers. The published Brickwright SDK pin is `f0136b8`.
+with the new workers. The published CrispWright SDK pin is `f0136b8`.
 Sustained 1× production qualification remains open.
 [CrispCAD source](https://github.com/CrispStrobe/CrispCAD/commit/4a5a4e20486b7728e1aa168397a49896ccb38a05)
 
@@ -1658,7 +1658,7 @@ The physics TypeScript build and 50 focused tests passed, including
 identical SHA-256 addresses when native hashing is available or fails.
 Atlas passed Run, joint motion, Pause, Reset, repeat Run and Close in
 the local embedded editor with the new workers and the bundled engine.
-The current Brickwright SDK pin is `f2a596a`, which includes the earlier
+The current CrispWright SDK pin is `f2a596a`, which includes the earlier
 closed-hull seam optimization. Sustained 1× production qualification
 remains open.
 [CrispCAD source](https://github.com/CrispStrobe/CrispCAD/commit/aa1f536b820451e5e8115d8b02a78f2eb854a551)
@@ -1690,7 +1690,7 @@ A separate live Chrome run coupled the real Circuit engine and physics
 worker to the optimized viewport. Both robots drew 100 full frames over
 600 substeps, moved their chassis and cables, and restored the exact
 authored scene after parking. The TypeScript build and all eight focused
-tests passed. Brickwright pins SDK `f2a596a`.
+tests passed. CrispWright pins SDK `f2a596a`.
 Sustained 1× in the shipping application remains open.
 [CrispCAD source](https://github.com/CrispStrobe/CrispCAD/commit/995e81d43a6f80eb272da042daf51ad848f2721a)
 
@@ -1717,7 +1717,7 @@ scenes after parking. The TypeScript build and six focused unit tests
 passed. The focused Chrome viewport check also verified zero DOM updates
 with a stationary camera and successful Top, wheel and projection changes.
 The standalone Playwright suite timed out during page navigation under
-high system load. Brickwright pins SDK `f2a596a`. Sustained 1× production
+high system load. CrispWright pins SDK `f2a596a`. Sustained 1× production
 qualification remains open.
 [CrispCAD source](https://github.com/CrispStrobe/CrispCAD/commit/37068339a078016fe1a4b8e54155442a82338ec8)
 
@@ -1742,7 +1742,7 @@ parked. A separate browser check reset a moved box and used the mouse to
 select and drag it, committing the new position in one edit. The editor
 TypeScript build and six camera and transform-selection unit cases passed.
 The three wiring tests passed on retry with a longer per-test timeout.
-Brickwright pins SDK `f2a596a`. Sustained 1× in production remains open.
+CrispWright pins SDK `f2a596a`. Sustained 1× in production remains open.
 [CrispCAD source](https://github.com/CrispStrobe/CrispCAD/commit/e8463d8d5230d92436fb42a58a4783055f1b6ccd)
 
 ### Reuse authored cable anchors during simulation
@@ -1769,11 +1769,11 @@ time fell in both orders. Scout timings varied between orders.
 Both robots finished 600 live Circuit–CAD substeps in Chrome, displayed
 100 frames with moving cables, and restored their authored scenes after
 parking. The editor TypeScript build and the focused regression for
-authored anchor invalidation passed. Brickwright pins SDK `f2a596a`.
+authored anchor invalidation passed. CrispWright pins SDK `f2a596a`.
 Sustained 1× in production remains open.
 [CrispCAD source](https://github.com/CrispStrobe/CrispCAD/commit/38e3eabbd1201825a923e04ea3fbc1c2d17b3e24)
 
-### Package the viewport and collision optimizations for Brickwright
+### Package the viewport and collision optimizations for CrispWright
 
 The SDK refresh from `f2a596a` to `38e3eab` includes the collision-buffer
 validation, viewport pose and cable reuse, stationary camera readouts,
@@ -1785,7 +1785,7 @@ immutable model provenance URLs matched the previous pin. The scalar and
 SIMD Jolt modules matched after normalizing their generated worker import
 names. The exact kernel and Jolt versions are unchanged.
 
-Chrome ran Atlas and Scout with both SDKs in the same existing Brickwright
+Chrome ran Atlas and Scout with both SDKs in the same existing CrispWright
 host build (`e47f2dc`). All four runs passed project selection, one-click
 Run, moving joints, visible wiring, Stop, Reset and repeat Run. The fresh
 build was the SDK. The host was reused.
@@ -1815,7 +1815,7 @@ for affected hinge pairs before changing the body. A focused test checks
 both a multi-substep call and a separate call after it.
 
 Paired Chrome worker runs used the same bundled Jolt SIMD bytecode and
-the Atlas and Scout CAD documents from Brickwright's current projects.
+the Atlas and Scout CAD documents from CrispWright's current projects.
 Each run advanced 600 Circuit–CAD substeps. All sampled joint, body and
 electrical results matched in both orders. Initial and warm restart
 frames also matched.
@@ -1832,7 +1832,7 @@ The physics TypeScript build passed. Of 27 focused tests, 26 passed
 in the first run. The Rover startup-torque case hit its 60-second
 deadline twice and passed in an isolated rerun with a 180-second
 deadline. The checked-in deadline is 60 seconds.
-Brickwright pins SDK `5d40e25`, which precedes this change.
+CrispWright pins SDK `5d40e25`, which precedes this change.
 [CrispCAD source](https://github.com/CrispStrobe/CrispCAD/commit/a9214b26c62ff3de915e21d3237f24920817b192)
 
 ### Reuse native Jolt ray queries
@@ -1857,7 +1857,7 @@ initial frame, and an invalid ray left simulation time unchanged.
 The timing runs excluded allocation counters. This measurement covers
 sensor sampling, including ray endpoint calculation and native casts.
 Physics type checking and all 18 actuator and worker telemetry tests
-passed. Brickwright pins SDK `5d40e25`. Sustained 1× in the production app
+passed. CrispWright pins SDK `5d40e25`. Sustained 1× in the production app
 remains open.
 [CrispCAD source](https://github.com/CrispStrobe/CrispCAD/commit/11a68ae843f637cef31716723dae6fd3ef0eb375)
 
@@ -1880,7 +1880,7 @@ unchanged, and restarting restored the initial poses.
 | Validation and sampling, reverse order | 53.8 ms | 53.6 ms |
 
 The timings exclude allocation and pose counters. Physics type checking
-and all 18 actuator and worker telemetry tests passed. Brickwright pins
+and all 18 actuator and worker telemetry tests passed. CrispWright pins
 SDK `68666ce`, which precedes the two native sensor optimizations.
 Sustained 1× in the production app remains open.
 [CrispCAD source](https://github.com/CrispStrobe/CrispCAD/commit/156bf088187b3fe6226b7b57d4074d8a526c239d)
@@ -1906,7 +1906,7 @@ restarting restored the initial poses.
 | Validation and sampling, reverse order | 76.9 ms | 64.6 ms |
 
 The timing runs excluded transform counters. Physics type checking
-and all 18 actuator and worker telemetry tests passed. Brickwright
+and all 18 actuator and worker telemetry tests passed. CrispWright
 pins SDK `68666ce`. Sustained 1× in the production app remains open.
 [CrispCAD source](https://github.com/CrispStrobe/CrispCAD/commit/e1fcb4142864ef175268413d5b3632cd518a490e)
 
@@ -1929,7 +1929,7 @@ in both run orders.
 | Scout TT rover | 1,200 | 11.8 → 7.7 ms | 7.2 → 4.9 ms |
 
 Physics type checking and all 21 actuator, telemetry and gear-train
-tests passed. Overall worker timing varied under Mac load. Brickwright
+tests passed. Overall worker timing varied under Mac load. CrispWright
 pins SDK `68666ce`. Sustained 1× in the production app remains open.
 [CrispCAD source](https://github.com/CrispStrobe/CrispCAD/commit/6db059f5f4b5ccdf773cfa0b5211e1b9f16730f9)
 
@@ -1952,7 +1952,7 @@ Physics type checking and all 21 actuator, telemetry and gear-train
 tests passed across two runs. The Rover startup-torque case passed
 on an isolated retry after the initial deadline expired.
 
-### Package the native simulation optimizations for Brickwright
+### Package the native simulation optimizations for CrispWright
 
 The browser SDK from CrispCAD `64de0a5` includes native ray-query reuse,
 shared sensor poses and coordinates, indexed hinge and slider bindings,
@@ -1965,7 +1965,7 @@ updated.
 All 24 pin and fetch tests passed. The packaged exact worker loaded
 its WASM on demand and measured a 10 × 20 × 30 mm box at 6,000 mm³
 and 2,200 mm². Scout passed project selection, Run, motion, Stop, Reset
-and repeat Run in Chrome with the existing Brickwright host build
+and repeat Run in Chrome with the existing CrispWright host build
 `22a9fdd` and the current robot project.
 
 Atlas missed its +15° fork target with both the current pin `68666ce`
@@ -1977,7 +1977,7 @@ and sustained 1× production performance remain open.
 
 ### Stabilize the Atlas forklift with a lower electronics tray
 
-The Atlas factory and Brickwright example use 8 mm tray posts in place
+The Atlas factory and CrispWright example use 8 mm tray posts in place
 of 28.3 mm posts. The controller and supply move down while the tray
 stays seated on the chassis. The 16 mm trial held the fork angle but
 finished the three-second worker run at 25.8 mm of lift. The 8 mm trial
@@ -1988,7 +1988,7 @@ and controls. Worker throughput rose from 0.088× to 0.247× in the first
 order and from 0.278× to 0.725× in reverse order. Test-machine load varied
 between orders.
 
-In the Chrome Brickwright host with SDK `64de0a5`, the updated example
+In the Chrome CrispWright host with SDK `64de0a5`, the updated example
 passed one-click Run, motion, Stop, Reset and repeat Run. At 6.065 simulated
 seconds the fork held 14.91° against the +15° target, the lift was at
 45.65 mm, and both drive wheels had turned. The run sustained 0.331× on
@@ -2017,8 +2017,8 @@ baseline, and changing gravity changed the motion in both versions.
 The 23 controller and worker tests passed, including project replacement
 and fixed-mate changes.
 
-The Brickwright SDK pins CrispCAD `ae107ae`. All 842 manifest hashes and
-nine pin tests passed. In the existing Brickwright Chrome host, Atlas
+The CrispWright SDK pins CrispCAD `ae107ae`. All 842 manifest hashes and
+nine pin tests passed. In the existing CrispWright Chrome host, Atlas
 completed Run, Stop, Reset and repeat Run. After a gravity edit, it
 reused the same worker and restarted in 313 ms. The six-second run
 sustained 0.223× under the test machine's load. Sustained 1× playback
@@ -2046,15 +2046,15 @@ traces before and after the change. The two models moved in opposite
 directions on timing under shared machine load, so this pair does
 not establish a speedup on bw.10.
 
-A separate full Brickwright Chrome comparison used the stabilized
+A separate full CrispWright Chrome comparison used the stabilized
 Atlas assembly and the preceding SDK. Jolt 5.7 reached 0.531× against
 0.207× with the packaged engine in that comparison. At about six
 simulated seconds its lift had reached 28.36 mm against 45.59 mm with
 bw.10, below the 30 mm lift check. The package-matrix build was
-stopped after that result, and Brickwright keeps bw.10. The sustained
+stopped after that result, and CrispWright keeps bw.10. The sustained
 1× Atlas viewport target remains open.
 
-Brickwright vendors SDK `77d5036`. All 842 manifest hashes and nine
+CrispWright vendors SDK `77d5036`. All 842 manifest hashes and nine
 SDK pin tests passed. With the packaged engine, Atlas passed Run,
 Stop, Reset, repeat Run, and a restart after a gravity edit in Chrome.
 It sustained 0.215× and reached 45.59 mm of lift and 14.83° of tilt
@@ -2081,7 +2081,7 @@ remains open. All 23 actuator and fixed-assembly tests passed on the
 final implementation. The Atlas lift test passed on an isolated retry
 after the first run exceeded the test deadline.
 
-Brickwright vendors SDK `34e2d18`. All 842 manifest hashes and nine
+CrispWright vendors SDK `34e2d18`. All 842 manifest hashes and nine
 pin tests passed. The live Atlas example passed Run, Stop, Reset,
 repeat Run, and warm restart after a gravity edit using the packaged
 engine.
@@ -2100,7 +2100,7 @@ electrical readings and warm restart frames. Atlas improved from
 0.405× to 1.210× and Scout from 0.424× to 1.717× in that harness.
 Atlas's mean mechanical round trip fell from 10.83 ms to 2.78 ms.
 
-The existing Brickwright Chrome host, using the same SDK and Atlas
+The existing CrispWright Chrome host, using the same SDK and Atlas
 project, sustained 0.300× with bw.10 and 0.802× with the candidate
 in separate runs. The candidate reached 45.65 mm of lift and 14.91°
 of tilt after 6.065 simulated seconds. Both engines passed one-click
@@ -2125,8 +2125,8 @@ Model Library qualification reports. All 25 targeted Robot Lab tests
 and 12 floor-contact and resting-creep tests passed. Atlas's sustained
 1× editor target remains open.
 
-CrispCAD and Brickwright now pin the same bw.11 archive. The bundled
-SDK `b67ab77` passed the live checks in the existing Brickwright
+CrispCAD and CrispWright now pin the same bw.11 archive. The bundled
+SDK `b67ab77` passed the live checks in the existing CrispWright
 Chrome host `22a9fdd` with no engine override. Both runs loaded the
 packaged SIMD module. Atlas sustained 0.900×, reached 45.65 mm
 of lift and 14.98° of tilt at 6.10 simulated seconds, and passed
@@ -2161,7 +2161,7 @@ All 24 focused tests passed across the initial run and isolated
 retry. The loose-object and ground-contact test needed more than
 its default five-second deadline on the shared machine.
 
-The production SDK `7b736aa` was tested in the existing Brickwright
+The production SDK `7b736aa` was tested in the existing CrispWright
 Chrome host `22a9fdd`. Both examples loaded the bundled bw.11 SIMD
 module and moved after one Run click. Atlas reached 45.70 mm of lift
 and 14.74° of tilt at 6.36 simulated seconds. Stop, Reset, repeat Run,
@@ -2191,7 +2191,7 @@ AVR feedback, cancellation, and the regression check for redundant
 shaft reads. The new regression check failed against the previous
 implementation.
 
-The existing Brickwright browser bundle with the updated session module
+The existing CrispWright browser bundle with the updated session module
 served locally passed one-click Run, Stop, Reset, and repeat Run on
 both projects. Atlas also reused its worker after a gravity edit and
 reached 45.65 mm of lift and 14.98° of tilt. Sustained playback on the
@@ -2226,19 +2226,19 @@ attachment-body test passed on an isolated retry after its first run
 exceeded the deadline. The refreshed CrispCAD source also passed 31
 exact STEP import and edge-reference tests.
 
-Brickwright pins SDK `afb2984`. Vite wrote the bundle before the
+CrispWright pins SDK `afb2984`. Vite wrote the bundle before the
 process was killed during its gzip size report. The packager then
 validated the emitted SDK, all 842 files matched their manifest
 hashes, and all nine pin tests passed. Chrome loaded the packaged
 exact kernel and measured the test box at 6,000 mm³ and 2,200 mm².
-With the packaged bw.11 SIMD engine in the existing Brickwright
+With the packaged bw.11 SIMD engine in the existing CrispWright
 browser host, Atlas and Scout passed one-click Run, Stop, Reset,
 and repeat Run. Atlas also reused its worker after a gravity edit.
 Sustained playback measured 0.570× for Atlas and 0.848× for Scout.
 
 ### Limit Circuit–CAD progress notifications
 
-Brickwright keeps a coherent status snapshot for every completed
+CrispWright keeps a coherent status snapshot for every completed
 program batch and publishes progress at most once per 100 ms.
 The first completed batch and lifecycle updates are published
 immediately. The expanded panel consumes that cadence directly.
@@ -2251,7 +2251,7 @@ readings matched exactly, and both runs passed Run, Stop, Reset,
 repeat Run, and a restart after a gravity edit. Sustained playback
 measured 0.637× and 0.590× under changing load. Scout passed Run,
 Stop, Reset, and repeat Run at 0.682× with the change. These checks
-served the updated modules in the existing Brickwright GUI bundle.
+served the updated modules in the existing CrispWright GUI bundle.
 Sustained 1× playback remains open.
 
 All 46 focused tests passed. The new bridge regression verifies
@@ -2275,14 +2275,14 @@ after a gravity edit. Scout also passed the lifecycle checks and
 produced zero hidden-panel mutations. Atlas measured 0.814× with
 the previous SDK and 0.681× with the new one. Scout measured 1.003×
 with the new SDK. Sustained 1× across the full workload remains open.
-The live tests used the existing Brickwright browser host and the
+The live tests used the existing CrispWright browser host and the
 respective packaged SDKs.
 
-All 49 focused CrispCAD tests passed. The Brickwright SB3 check passed
+All 49 focused CrispCAD tests passed. The CrispWright SB3 check passed
 for CAD document versions 41–46, the exact kernel loaded and measured
 the smoke-test box in Chromium, and all 842 SDK file hashes and nine
 pin tests passed. The SDK build skips gzip size reporting and completed
-without the previous reporting-stage failure. Brickwright pins
+without the previous reporting-stage failure. CrispWright pins
 `babd27a`.
 
 ### Reuse the CAD worker watchdog
@@ -2297,7 +2297,7 @@ reject as before.
 
 Across 600 simulated worker replies, the unit probe counted two timer
 allocations including startup and one cancellation before disposal.
-In the existing Brickwright GUI host with shared Chromium, Atlas
+In the existing CrispWright GUI host with shared Chromium, Atlas
 allocated 1,360 worker timers with SDK `babd27a` and two with `059c08a`
 over roughly six simulated seconds. Both runs passed one-click Run,
 Stop, Reset, repeat Run, and the gravity-edit restart. The new SDK
@@ -2307,9 +2307,9 @@ traffic and show real-time playback on this Mac in this run.
 
 All 52 focused tests passed, including overlapping deadlines, worker
 disposal, telemetry, and the incoming hole-driven fastening suite.
-The real Brickwright SB3 write and load path preserved CAD document
+The real CrispWright SB3 write and load path preserved CAD document
 versions 41–47, including the byte representation of a version 47
-standard counterbored hole. Brickwright pins SDK `059c08a`.
+standard counterbored hole. CrispWright pins SDK `059c08a`.
 All 842 SDK file hashes and nine pin tests passed.
 
 ### Upload only new motion trail vertices
@@ -2320,7 +2320,7 @@ oldest sample at the 2,000-sample cap rebuilds the buffer. Scenes without
 tracers skip the trace pose map and repeated viewport invalidation.
 [CrispCAD source](https://github.com/CrispStrobe/CrispCAD/commit/8b784d7db79faefa6dd0cfc84afaf59d568f4add)
 
-In the existing Brickwright GUI host with shared Chromium, Atlas
+In the existing CrispWright GUI host with shared Chromium, Atlas
 ran with a chassis tracer for 12.065 simulated seconds in both
 versions. Captured trace-buffer uploads fell from 18,336,000 bytes
 with SDK `059c08a` to 9,288 bytes with `8b784d7`. All 380 shared
@@ -2331,9 +2331,9 @@ robots passed Run, Stop, Reset, and repeat Run. Atlas also passed
 the restart after a gravity edit.
 
 All 37 focused CrispCAD tests passed, including trace append and
-replay, manufacturing, and the editor menu. Brickwright pins SDK
+replay, manufacturing, and the editor menu. CrispWright pins SDK
 `8b784d7`. All 843 SDK file hashes and nine pin tests passed.
-The real Brickwright SB3 path passed for CAD document versions 41–47.
+The real CrispWright SB3 path passed for CAD document versions 41–47.
 
 ### Reuse trail slots after the sample cap
 
@@ -2350,12 +2350,12 @@ vertices and positioned the marker at the same newest point. Replay
 seeks and repeated wraps passed the focused tests. All 19 tests
 in the focused suite passed.
 
-With the packaged SDK in the existing Brickwright GUI host, Atlas
+With the packaged SDK in the existing CrispWright GUI host, Atlas
 with a tracer and Scout passed Run, Stop, Reset, and repeat Run.
 Atlas also passed a restart after a gravity edit. At 12.065
 simulated seconds its full CAD frame and circuit readings matched
 SDK `8b784d7` exactly. All 375 shared trail samples matched.
 The shared Mac measured 0.536× for Atlas and 0.811× for Scout.
 The 1× target remains open across the tested workloads.
-Brickwright pins SDK `811bc99`. All 843 file hashes and nine pin
+CrispWright pins SDK `811bc99`. All 843 file hashes and nine pin
 tests passed.

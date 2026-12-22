@@ -11,7 +11,7 @@ before document startup. Preserve that initial-clock assertion. The retained
 original PXT runtime uses a zero profiler offset as an inactive sentinel:
 starting its profiler at performance zero and then stopping it throws
 `bad time now`. This is a reference-harness failure; it does not establish a
-failure in the corresponding Brickwright game.
+failure in the corresponding CrispWright game.
 
 ## Owned change
 

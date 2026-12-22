@@ -1,6 +1,6 @@
 # Arcade SDK dialog objects
 
-Brickwright supports a bounded object bridge to the selected MakeCode Arcade SDK's `game.BaseDialog` and `game.SplashDialog`. The native adapter invokes the existing generated MIT SDK dialog bodies; it does not replace a custom dialog helper with a modal or remove its source.
+CrispWright supports a bounded object bridge to the selected MakeCode Arcade SDK's `game.BaseDialog` and `game.SplashDialog`. The native adapter invokes the existing generated MIT SDK dialog bodies; it does not replace a custom dialog helper with a modal or remove its source.
 
 ## Authoring surface
 

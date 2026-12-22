@@ -156,7 +156,7 @@ The offline Cowgol CP/M pack is pinned to fork revision
 `939b90d340ecc2e3f29662457124f70c87f45a6e`. All 37 vendored payload files
 match the previous pack byte for byte. The supplier's default package now
 contains only the owned compiler and assembler tools. Native Amiga CP/M images
-still need a Brickwright machine and execution check before they can appear as
+still need a CrispWright machine and execution check before they can appear as
 a runnable profile.
 [Supplier CP/M build](https://github.com/CrispStrobe/cowgol/actions/runs/47008111771) ·
 [Amiga CP/M image producer](https://github.com/CrispStrobe/cowgol/pull/48)
@@ -166,7 +166,7 @@ structure and PRIVATE binding fixes, native BASIC line breakpoints, and
 physical source line diagnostics across continued expressions, and runtime
 error identity and DATA array lifecycle fixes.
 The restricted interpreter's nine build files match the qualified artifact
-byte for byte. Brickwright verifies its 40 interpreter assets and 11 C99
+byte for byte. CrispWright verifies its 40 interpreter assets and 11 C99
 compiler assets independently.
 [CrispBASIC debugger and release integration](https://github.com/CrispStrobe/crispbasic/pull/63) ·
 [BASIC line breakpoints](https://github.com/CrispStrobe/crispbasic/pull/64) ·
@@ -176,7 +176,7 @@ compiler assets independently.
 ### Cowgol source-to-Wasm
 
 Cowgol source can now run or download as a WASI console command or a
-Brickwright canvas application on Scratch stage. Both profiles use the
+CrispWright canvas application on Scratch stage. Both profiles use the
 existing Controller display and Wasm worker. The canvas profile supports
 canvas and turtle imports in Controller. It reports when a program asks
 for a Circuit or timing callback.
@@ -196,7 +196,7 @@ In a local compiler-service checkout, set `COWGOL_WASM_SOURCE` to that
 clean Cowgol checkout and start the service with
 `python3 -m uvicorn cowgol_wasm_service:app --host 127.0.0.1 --port 18790`.
 Set `COWGOL_WASM_EMCC` if the SDK compiler
-is outside PATH. Build Brickwright with
+is outside PATH. Build CrispWright with
 `BW_COWGOL_APPLICATION_ENDPOINT=http://127.0.0.1:18790/compile` to retain
 the normal board compiler routes while adding the two application profiles.
 A deployment serving all Cowgol targets from one endpoint can instead
@@ -325,7 +325,7 @@ formats erased storage on the first file command and preserves a nonblank
 partition that it cannot mount.
 A simulated rerun preserves that partition. Project files and project history
 carry the filesystem data, keyed to the exact firmware and partition layout.
-Reopen the project or restore its autosave after restarting Brickwright.
+Reopen the project or restore its autosave after restarting CrispWright.
 
 The browser test uses a scripted serial adapter. The host protocol proof drives
 the three pinned UF2s in the RP2040 emulator. Physical UART and native desktop
@@ -1094,7 +1094,7 @@ generator produced them); the ESP8266 C cell and its lowered paths are
 shipped and the picker compiles it. The ESP8266 ASM cell stays open: the
 ASM tab has no LX106 assembler route.
 
-**L1. ASM reader with named refusals.** Owner: lego-ac. **v1 LANDED 2026-09-05** (`ea305f40f`) (`lib/bw-asm/asm-8086-to-pseudocode.js`, `test/asm-8086-to-pseudocode.test.mjs`): the emitter's own shapes for the 8086 — the DX:AX stack-machine expression stream, the three comparison templates, and/or/not, set/change/say/print/wait/wait until/repeat/repeat until/if/if-else/forever/stop — read back and re-lower to byte-identical assembly over a five-program corpus; hand-written assembly (every fixture in `examples-i8086.js`) refused as foreign, the scheduler form refused with its script count, pins/ports/displays/tone/PWM/keypad/broadcast/say-for-secs refused by feature name; census (after the scheduler form and the pin family landed on the same branch) 29 lifted / 1 refused / 10 unprobed of 40 anchors, and the lifted set may only grow. Pins and ports read back with declarations synthesised from their use; ACTIVE LOW is not recoverable from the bytes and is warned about (the bytes are identical either way); an INPUT nothing reads is a named refusal because the 8255 control word could not be re-derived. The scheduler form reads back one WHEN per task. The ASM tab's To blocks is wired for the 8086 in source mode. Four mutations proven red. Not yet: keypad, displays, tone, PWM, broadcast, say-for-secs. **Re-scoped:** the 8051 half of L1 is not needed — the only 8051 assembly Brickwright produces is a compiler listing of C that the C tab already reads back; hand-written 8051 assembly is foreign by the same rule as hand-written 8086 assembly.
+**L1. ASM reader with named refusals.** Owner: lego-ac. **v1 LANDED 2026-09-05** (`ea305f40f`) (`lib/bw-asm/asm-8086-to-pseudocode.js`, `test/asm-8086-to-pseudocode.test.mjs`): the emitter's own shapes for the 8086 — the DX:AX stack-machine expression stream, the three comparison templates, and/or/not, set/change/say/print/wait/wait until/repeat/repeat until/if/if-else/forever/stop — read back and re-lower to byte-identical assembly over a five-program corpus; hand-written assembly (every fixture in `examples-i8086.js`) refused as foreign, the scheduler form refused with its script count, pins/ports/displays/tone/PWM/keypad/broadcast/say-for-secs refused by feature name; census (after the scheduler form and the pin family landed on the same branch) 29 lifted / 1 refused / 10 unprobed of 40 anchors, and the lifted set may only grow. Pins and ports read back with declarations synthesised from their use; ACTIVE LOW is not recoverable from the bytes and is warned about (the bytes are identical either way); an INPUT nothing reads is a named refusal because the 8255 control word could not be re-derived. The scheduler form reads back one WHEN per task. The ASM tab's To blocks is wired for the 8086 in source mode. Four mutations proven red. Not yet: keypad, displays, tone, PWM, broadcast, say-for-secs. **Re-scoped:** the 8051 half of L1 is not needed — the only 8051 assembly CrispWright produces is a compiler listing of C that the C tab already reads back; hand-written 8051 assembly is foreign by the same rule as hand-written 8086 assembly.
 Lifting, not decompilation: recognise (a) the shapes our own lowering emits
 (8086 from `pseudocode-8086.js`, 8051 from SDCC listings of `generateC`
 output) and (b) straight-line and single-loop hand-written programs per ISA.

@@ -1,6 +1,6 @@
 # External simulator oracles
 
-Brickwright uses external simulators only as optional, black-box test oracles.
+CrispWright uses external simulators only as optional, black-box test oracles.
 They are not dependencies of the app, are not imported by the GUI, and their
 source is not copied into this repository.
 
@@ -12,7 +12,7 @@ An oracle adapter converts a simulator's output to rows of:
 
 `scripts/oracle-trace.mjs` normalizes rows and compares observable edges. The
 adapter may run a separately installed executable, but it must not link that
-executable into Brickwright or make the shipped app depend on it.
+executable into CrispWright or make the shipped app depend on it.
 
 For AVR, `scripts/oracle-simavr.mjs` runs a separately installed `simavr`, reads
 its VCD output, and maps explicitly named signals to board pins. It does not
@@ -23,13 +23,13 @@ The STC oracle uses the project-specific [`CrispStrobe/ucsim-stc`](https://githu
 fork, not generic upstream ucsim. Its `stc12_trace` output is parsed with
 `parseUcsimTrace`; rows such as `72518 PIN 1.5 PP L` are converted to a `P1.5`
 low edge at 72,518 ns. The fork is GPL and remains a CI/local-only oracle,
-never a Brickwright runtime dependency. Its companion `emu8051-stc` MIT
+never a CrispWright runtime dependency. Its companion `emu8051-stc` MIT
 `emu_trace` binary is used for instruction, debugger-control, timing, and
 peripheral differential checks.
 
 ## AVR CPU cross-checks
 
-Brickwright's shipped AVR execution path is the MIT `avr8js` adapter. The
+CrispWright's shipped AVR execution path is the MIT `avr8js` adapter. The
 following MIT projects are optional developer-side references, not runtime
 dependencies:
 

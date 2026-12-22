@@ -14,7 +14,7 @@ your ROMs. For a [project edition](ELECTRON-PROJECTS.md), use
 [Transfer work](ELECTRON-TRANSFER.md) in a modern profile to exchange
 the separate data tape.
 
-This experiment uses [Brickwright's ASCII listings](../scripts/probe-electron-profiles.mjs)
+This experiment uses [CrispWright's ASCII listings](../scripts/probe-electron-profiles.mjs)
 generated from CrispBASIC revision `986aa687`, including the packed SOLVER.
 It boots a 32 KiB Electron in ElkJS with the stock Electron OS and BASIC II.
 It uses no historical cassette. The results concern the project's own programs.
@@ -278,7 +278,7 @@ of INTRO. Each of the 18 activities returns through the next copy. A
 two-file visitor tape supports the same return after a manual tape swap.
 
 The [catalogue](../scripts/lib/electron-basic-ii-intro.mjs) retains the
-numbers used in Brickwright. Only activities with both languages appear.
+numbers used in CrispWright. Only activities with both languages appear.
 A file name begins with E or D and uses at most nine more letters. This
 keeps both languages distinguishable within the ten-character tape limit.
 Standalone listings keep their original exit to the BASIC prompt. In the
@@ -459,4 +459,4 @@ node --test test/electron-memory.test.mjs test/electron-gomoku.test.mjs test/ele
 
 The original sweep used a standalone V8 host. The Node 24.22.3 command
 above subsequently reproduced the complete 38-edition sweep from
-Brickwright revision `6137cd30` with the pinned emulator and ROMs.
+CrispWright revision `6137cd30` with the pinned emulator and ROMs.

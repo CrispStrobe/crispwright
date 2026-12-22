@@ -16,7 +16,7 @@ change `q%=150` to `q%=123` on line 31 of the single program.
    Use **Esc** or **Shift+Tab** to give the keyboard back to the browser.
    **Stop** cancels execution, any pending visit download and scheduled sound.
 4. Choose **Forget ROMs** when finished. A reload also clears the ROMs.
-   Brickwright keeps them in this editor's memory. Project saves and UEF
+   CrispWright keeps them in this editor's memory. Project saves and UEF
    exports contain no firmware. **Export UEF** works without loading any ROMs.
 
 The supported pair is identified by the following checksums. Use images

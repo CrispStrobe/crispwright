@@ -18,15 +18,22 @@ import {readPseudocodeImporterSource} from '../../scripts/lib/pseudocode-importe
 import {crispBasicFirmwareProfiles, crispBasicFirmwareProfilesForCircuit, exportCrispBasicCircuit,
     crispBasicZ80MachineConfig, readCrispBasicFirmwareResult} from
     '../../overlay/scratch-gui/src/lib/crisplib-basic-firmware.js';
+import {forgetCircuitPacks} from '../../overlay/scratch-gui/src/lib/example-files.js';
 
 const overlay = new URL('../../overlay/scratch-gui/', import.meta.url);
+// Example circuits ship packed per folder (lib/example-files.js): a fixture named
+// circuit*.json is requested as its folder's circuits.json, keyed by file name.
+const servedFixture = (profile, text, url) => url.pathname.endsWith('/circuits.json') ?
+    JSON.stringify({[profile.fixture.split('/').pop()]: JSON.parse(text)}) : text;
+test.beforeEach(forgetCircuitPacks);
 
 test('each CrispLib firmware export preserves BASIC and includes its matching board and build inputs', async () => {
     const source = '10 REM User edit\n20 PRINT FNCircuitMotorCoast(1)\n';
     for (const profile of crispBasicFirmwareProfiles) {
         const fixture = new URL(`native-examples/${profile.fixture}`, overlay);
-        const fetchAsset = async url => new Response(await readFile(url.pathname.startsWith('/examples/') ?
-            fixture : new URL(url.pathname.slice(1), overlay)));
+        const fetchAsset = async url => new Response(url.pathname.startsWith('/examples/') ?
+            servedFixture(profile, await readFile(fixture, 'utf8'), url) :
+            await readFile(new URL(url.pathname.slice(1), overlay)));
         const result = await exportCrispBasicCircuit({source, profileId: profile.id,
             baseURL: 'https://brickwright.test/', fetchAsset});
         const zip = await JSZip.loadAsync(result.bytes, {checkCRC32: true});
@@ -66,7 +73,8 @@ test('all rebuilt firmware profiles match their source and exact authored circui
         assert.ok(crispBasicFirmwareProfilesForCircuit(circuit).includes(profile), profile.id);
         const archive = await exportCrispBasicCircuit({source, profileId: profile.id, authoredCircuit: circuit,
             baseURL: 'https://brickwright.test/', fetchAsset: async url =>
-                new Response(url.pathname.startsWith('/examples/') ? JSON.stringify(circuit) : JSON.stringify(sdk))});
+                new Response(url.pathname.startsWith('/examples/') ?
+                    servedFixture(profile, JSON.stringify(circuit), url) : JSON.stringify(sdk))});
         const zip = await JSZip.loadAsync(archive.bytes, {checkCRC32: true});
         assert.deepEqual(JSON.parse(await zip.file('circuit.json').async('text')), circuit);
         const extension = profile.extension === 'rom' ? 'bin' : profile.extension;

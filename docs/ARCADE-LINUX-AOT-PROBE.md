@@ -21,7 +21,7 @@ execution and playback through speakers remain open.
 
 ## Reproduce
 
-From an integrated Brickwright checkout with the pinned MakeCode assets,
+From an integrated CrispWright checkout with the pinned MakeCode assets,
 Node, a shared Chromium, a Linux C compiler, binutils and SDL2 development
 headers:
 
@@ -340,7 +340,7 @@ dependency work continues in the Tilemaps section below.
 
 #### Tilemaps v1.12.0
 
-Brickwright vendors Microsoft's `pxt-tilemaps` from commit
+CrispWright vendors Microsoft's `pxt-tilemaps` from commit
 `cbf18fad3ff0542b4d2c43eaf4b4b743f3e50fff` for offline MakeCode
 compilation and simulator comparisons. The Linux probe accepts the
 explicit `"tilemaps": "github:microsoft/pxt-tilemaps#v1.12.0"` dependency.
@@ -3581,7 +3581,7 @@ The upstream bundle also contains `hw---vm/sdlmain.cpp`, the VM loader and
 scheduler in `core---vm`, and the separate Raspberry Pi Linux target. These
 are pinned source inputs. An explicit compile using `hw---vm` reported
 `NO_BASE_HEX` for that package set. The current evidence covers the
-browser simulator, SAMD51 firmware build and Brickwright's native SDL
+browser simulator, SAMD51 firmware build and CrispWright's native SDL
 probe. The upstream desktop VM remains a separate compatibility path.
 
 ## Arcade music

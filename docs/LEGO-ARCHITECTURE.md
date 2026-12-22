@@ -87,9 +87,9 @@ because they explain the design and the measured boundaries.
 |---|---|---|---|
 | SPIKE Prime / Robot Inventor | **PARTIAL:** 30 of the pinned 84-opcode compiler surface are bidirectional; 21 host controls and 4 hats are deliberately classified; 29 learner operations remain. The shipped consolidated extension has 101 opcodes, so refreshing that pinned census is itself open work. | **PARTIAL:** shared six-port state, motor/display outputs, editable sensor/IMU/battery inputs, BLE and classic adapters, panel, and extension E2E tests exist under `lib/virtual-hub/`. Deterministic motor/encoder dynamics and the shared 2D/3D arena support browser Scratch/native and supported SPIKE3 Python conversion. Configured desktop routes observe ARM guest, full NuttX/embedded Python, or supplied upstream MicroPython execution; API breadth and physical calibration remain bounded. | Python is editable through the existing `.py` mode; no SPIKE-API completion or lint. |
 | EV3 stock firmware | **PARTIAL (2026-09-29, task B4):** `DEVICE EV3` maps 48 of the pinned 74 `ev3comprehensive` opcodes both ways (sb3-creator `ev3Dialect.js`, one table read by parser and decompiler); the other 26 are classified (host-control 10, transport-control 14, core-duplicate 2). MakeCode EV3 programs import into it (`lib/bw-makecode/ev3-translate.js`, census section in `docs/generated/MAKECODE-CENSUS.md`). | **OPEN:** no virtual EV3 transport, state or world model — so the importer is proven by round trip + pxt-ev3 recompile, not by a side-by-side run. | LMS bytecode is intentionally not a hand-editable format. |
-| EV3 on ev3dev | **OPEN:** on-brick transpilation exists, but no BrickWright forward/reverse block map. | **OPEN.** | Python is editable; no ev3dev2 API awareness. |
-| NXT | **OPEN:** extension/transpiler exists; no BrickWright map. | **OPEN.** | NXC has no first-class language mode. |
-| Boost / WeDo 2.0 / Powered Up | **OPEN:** extensions/transpilers exist; no BrickWright maps. | **OPEN:** no shared LPF2 virtual transport/state despite their common protocol family. | Their generated deliverables have no hub-aware mode. |
+| EV3 on ev3dev | **OPEN:** on-brick transpilation exists, but no CrispWright forward/reverse block map. | **OPEN.** | Python is editable; no ev3dev2 API awareness. |
+| NXT | **OPEN:** extension/transpiler exists; no CrispWright map. | **OPEN.** | NXC has no first-class language mode. |
+| Boost / WeDo 2.0 / Powered Up | **OPEN:** extensions/transpilers exist; no CrispWright maps. | **OPEN:** no shared LPF2 virtual transport/state despite their common protocol family. | Their generated deliverables have no hub-aware mode. |
 | RCX | **DEFERRED BY DESIGN:** direct extension → NQC is the useful route; a sprite-wide pseudocode map is not currently justified. | **BLOCKED FOR A DEFAULT:** emulation needs user-supplied proprietary ROM/firmware. | **DONE:** NQC is available in the Code tab. |
 
 ---
@@ -133,7 +133,7 @@ says which of their opcodes became which.
 
 **The remaining islands.** Outside that measured slice, two authoring worlds still do not meet:
 
-- `.bw` (BrickWright dialect) transpiles to `c | micropython | python | sb3` via
+- `.bw` (CrispWright dialect) transpiles to `c | micropython | python | sb3` via
   `bw` in the separate `sb3-creator` repository, or via `brickwright convert` in
   this repository (see the [CLI guide](CLI.md)). Only the canonical SPIKE slice
   produces measured hub blocks.

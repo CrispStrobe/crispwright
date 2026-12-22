@@ -115,6 +115,21 @@ async function openToMicropythonBar (present) {
     if (deviceReady !== true) throw new Error('micro:bit device selection never released the language row');
     const cm = page.locator('.cm-content:visible, textarea:visible').first();
     await waitFor(() => cm.isVisible().catch(() => false), v => v === true, 60000);
+    // The device switch commits its own starter ("DEVICE MICROBIT" and a blank line), and on
+    // CI's Linux runner that commit could land AFTER the fixture below was typed, leaving the
+    // editor holding only the starter. Wait for the starter itself, unchanged across two reads
+    // half a second apart, so the switch has finished writing before this test writes.
+    let settled = '';
+    const starterSettled = await waitFor(async () => {
+        const before = await cm.innerText().catch(() => '');
+        await page.waitForTimeout(500);
+        const after = await cm.innerText().catch(() => '');
+        settled = after;
+        return /DEVICE MICROBIT/.test(after) && before === after;
+    }, v => v === true, 60000);
+    if (starterSettled !== true) {
+        throw new Error(`the micro:bit starter never settled in the editor; it holds ${JSON.stringify(settled.slice(0, 200))}`);
+    }
     await cm.click();
     await page.keyboard.press(process.platform === 'darwin' ? 'Meta+a' : 'Control+a');
     await page.keyboard.press('Delete');

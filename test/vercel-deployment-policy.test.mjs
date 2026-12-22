@@ -33,6 +33,8 @@ test('the actual publication shell selects validated history and refuses product
         fs.mkdirSync(join(seed, 'scripts'));
         fs.writeFileSync(join(seed, 'scripts/verify-vercel-main-checks.mjs'),
             'process.exit(process.env.BW_TEST_VALIDATED.split(",").includes(process.argv[2]) ? 0 : 1);\n');
+        // The file budget has its own test (vercel-file-budget); here the fixture build is tiny.
+        fs.writeFileSync(join(seed, 'scripts/check-vercel-file-budget.mjs'), 'process.exit(0);\n');
         fs.writeFileSync(join(seed, 'scripts/verify-vercel-live-version.mjs'),
             'import fs from "node:fs"; process.exit(fs.readFileSync(process.env.BW_TEST_LIVE,"utf8").trim() === process.argv[2] ? 0 : 1);\n');
         const commits = [];

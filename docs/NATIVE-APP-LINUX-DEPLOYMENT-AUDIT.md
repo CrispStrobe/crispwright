@@ -38,7 +38,7 @@ Save a policy such as this as `linux-policy.json`:
 ```
 
 The ceiling and library directories above are an example, not a qualified
-Brickwright deployment baseline. Set them to the intended recipient's
+CrispWright deployment baseline. Set them to the intended recipient's
 requirements and layout. `glibcMax` limits the GLIBC requirement derived from
 any inspected object in the complete closure, including the selected system
 libraries and the explicit minimum for a recognized ABI marker. A newer

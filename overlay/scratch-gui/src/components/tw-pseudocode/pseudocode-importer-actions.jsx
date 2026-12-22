@@ -6,6 +6,7 @@
  * method that calls the one below with the component as `this`; it loads this
  * chunk on the first action, and prefetches it once the tab has painted.
  */
+import {fetchExampleFile} from '../../lib/example-files.js';
 import {diagnosticErrorFields, recordDiagnostic} from '../../lib/bw-diagnostic-log.js';
 import {remoteMachineImagesAllowed, remoteToolchainsAllowed} from '../../lib/distribution-policy.js';
 import {showDebuggerOnStage} from '../../lib/bw-debug/show-debugger-on-stage.js';
@@ -1903,6 +1904,7 @@ ${pseudo}`;
                 slotId: out.slotId, profile: out.profile, format: out.format,
                 ...wired6502,
                 ...(out.target === 'i8086' ? {i8086Assembly: true} : {}),
+                ...(out.target === 'i8086' && out.symbols ? {i8086Symbols: out.symbols} : {}),
                 ...(chips.length ? {chips} : {})};
             if (blinkCircuit && ['eater6502', 'z80'].includes(out.target)) {
                 const {board, config} = asmBlink;
@@ -1964,7 +1966,11 @@ ${pseudo}`;
 
     async prepareBlinkCircuit (machine, isCurrent, checkCircuit, signal) {
         const beforeInstall = checkCircuit || this.captureBlinkCircuitDrawing();
-        const response = await fetch(new URL(machine.circuit, document.baseURI), {signal});
+        // An examples/ circuit is packed per folder (lib/example-files.js); the other
+        // benches (static/code-examples/asm-blink/...) are ordinary files.
+        const response = machine.circuit.startsWith('examples/') ?
+            await fetchExampleFile(machine.circuit, {signal}) :
+            await fetch(new URL(machine.circuit, document.baseURI), {signal});
         if (!response.ok) throw new Error(`Circuit HTTP ${response.status}`);
         const data = await response.json();
         if (!isCurrent()) return null;
@@ -5235,7 +5241,7 @@ ${document.code}` : document.code;
         const source = this.activeCode();
         if (!source.trim() || this.basicGenerationPlaceholder(source)) return;
         const format = route.device ? ackArtifactFormat(route) : 'em';
-        const label = crispBasicConsoleLabel(target);
+        const label = crispBasicConsoleLabel(target, this.props.locale);
         const codeRoute = this._codeRunRoute;
         const vm = this.props.vm;
         const controller = new AbortController();
@@ -7247,9 +7253,11 @@ ${document.code}` : document.code;
                 if (!isCurrent()) return;
             }
             if (example.circuitPath) {
-                const path = example.circuitPath.startsWith('examples/') ? example.circuitPath :
-                    `static/code-examples/${example.circuitPath}`;
-                const response = await fetch(path, {signal: request.controller.signal});
+                const fromExamples = example.circuitPath.startsWith('examples/');
+                const path = fromExamples ? example.circuitPath : `static/code-examples/${example.circuitPath}`;
+                // Example circuits ship packed per folder (lib/example-files.js).
+                const response = fromExamples ? await fetchExampleFile(path, {signal: request.controller.signal}) :
+                    await fetch(path, {signal: request.controller.signal});
                 if (!isCurrent()) return;
                 if (!response.ok) throw new Error(`Circuit HTTP ${response.status}`);
                 let data = await response.json();

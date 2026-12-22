@@ -17,12 +17,12 @@ Retain existing functional emulation checkpoints and other profile policies.
 See [NES/Amiga native compilation and emulation](NES-AMIGA-ROADMAP.md) for the new open NROM and A500 OCS machine, clean firmware, compiler/runtime, debugger and Controller tasks. Preserve this CPC/C64 checkpoint and all its media provenance rules. New core suppliers are candidates only (TetaNES, vAmiga Core/Moira); no GPL frontend or proprietary firmware/media in the normal payload. Original assembly and C fixtures, actual machine traces, exact pins and independent desktop/browser/hardware qualification precede the new Code/Controller profiles.
 
 Checkpoint of 11 December 2026. This file is the handoff for the retro-machine lane. A new
-agent should be able to continue from this file alone. It covers Brickwright and the
+agent should be able to continue from this file alone. It covers CrispWright and the
 CrispStrobe repositories that feed it.
 
 ## 1. What exists
 
-Brickwright simulates an **Amstrad CPC 6128** and a **Commodore 64** in the browser, on the
+CrispWright simulates an **Amstrad CPC 6128** and a **Commodore 64** in the browser, on the
 Wasm build of our chips fork. Both machines run **open ROMs**, so nothing proprietary ships.
 The original Amstrad and Commodore ROMs can only be supplied by the user at runtime, and are
 opt-in.
@@ -34,7 +34,7 @@ opt-in.
 | C64 BASIC, KERNAL and 1541 drive ROM | [CrispStrobe/Pascuals-BASIC](https://github.com/CrispStrobe/Pascuals-BASIC) (public, MIT, clean-room fork) and [CrispStrobe/Pascual_DOS-1541](https://github.com/CrispStrobe/Pascual_DOS-1541) | main after #6: conformance 84/84 on the widened harness, `run_all.sh` 317 OK, `test_bw_fixes` 45/45. Upstream issues #1, #2, #4 and #5 are fixed in our fork. Draft #7 adds more entry points (see T-P1). |
 | CrispBASIC CPC (BBC BASIC for the CPC, ROM slots 0+1) | [CrispStrobe/crispbasic](https://github.com/CrispStrobe/crispbasic) `rom/cpc` (public) | BBC MOS layer, BBC graphics coordinates, ESC tap fix, KL ROM WALK. `rom/cpc` tests 26/26. Host request block at &AE90. |
 | CrispBASIC Compact (portable C89 BASIC) | crispbasic `compact/` | CPC (`cpc-fw`: three ROMs in slots 0–2, on the open firmware) and C64 (llvm-mos by default, cc65 as fallback). Locomotive file keywords; MEMORY with write guard. Suites: host 47/47, run-z80 162/162, fw-keywords 104/104, C64 29/29 + 45/45. |
-| Brickwright integration | this repository | **In flight**: PR #2647 contains #2641 (Controller screen faces) and #2638 (machines under devices) and is being brought up to date with main (see T-B1). Today's main still has the older ROMs and no faces. |
+| CrispWright integration | this repository | **In flight**: PR #2647 contains #2641 (Controller screen faces) and #2638 (machines under devices) and is being brought up to date with main (see T-B1). Today's main still has the older ROMs and no faces. |
 | Private corpora and test data | CrispStrobe/{locomotive-basic,c64-basic,asm6502,asmz80,bbcbasic}-corpus, cpu-test-corpus, retro-hw-test-corpus (all private) | Real programs and third-party test suites. Never copy their content into a public repository. |
 
 How it fits together:
@@ -45,13 +45,13 @@ How it fits together:
 ## 2. Rules that apply to every task
 
 - **Worktrees:** work in your own git worktree, or a fresh clone in a scratch directory. Never edit another session's checkout.
-- **Brickwright dependencies:** run `node scripts/worktree-deps.mjs link` and never `npm install`. Use one shared Chromium (`PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`) and never download browsers. Keep `overlay/` and `packages/` twins identical.
+- **CrispWright dependencies:** run `node scripts/worktree-deps.mjs link` and never `npm install`. Use one shared Chromium (`PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`) and never download browsers. Keep `overlay/` and `packages/` twins identical.
 - **Machine load:** run heavy commands with `nice -n 19` and at most two heavy jobs at once. Keep at least 15 GB of disk free, and delete clones when done.
 - **Tooling:** use `python` (miniconda 3.11) for scripts. CrispBASIC CPC's ROM build needs Python 3.12 or newer (`/opt/homebrew/bin/python3.12`).
 - **Clean room:** the public ROM repositories (open-cpc-firmware, Pascuals-BASIC, Pascual_DOS-1541) are clean-room. Implement from published documentation and black-box behaviour only. Never copy or paraphrase Amstrad or Commodore ROM disassembly.
 - **Real ROMs:** used only from `~/.cache/real-roms`, outside any repository, and never committed.
 - **Repository scope:** no issues, PRs or comments outside CrispStrobe, and nothing upstream.
-- **Merging:** merge after local verification with `gh pr merge --admin`. Do not wait on GitHub CI for the small repositories. In Brickwright, PR CI is on demand ([CI-ON-DEMAND](CI-ON-DEMAND.md)).
+- **Merging:** merge after local verification with `gh pr merge --admin`. Do not wait on GitHub CI for the small repositories. In CrispWright, PR CI is on demand ([CI-ON-DEMAND](CI-ON-DEMAND.md)).
 - **Commits:** end commit messages with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`, and PR bodies with `🤖 Generated with [Claude Code](https://claude.com/claude-code)`.
 
 ### Test environment
@@ -72,14 +72,14 @@ Most suites need these variables:
 | crispbasic | `sh rom/cpc/build.sh && node --test rom/cpc/test/*.test.mjs` (26/26); `npm run test:compact` (47/47); `npm run test:compact-c64` (29/29 + 45/45); `sh compact/tests/run-z80.sh` and `compact/tests/fw-keywords.mjs` on `cpc-fw-asm` (slow: SDCC builds take hours under load) |
 | Pascuals-BASIC | `sh build.sh` must reproduce `bin/` byte for byte; `tests/run_all.sh` (needs py65 in a venv; 317 OK); `node tests/test_bw_fixes.mjs` (45/45) |
 | chips | `web/build.sh && node web/test.mjs` (18/18) `&& node web/test-rom-slots.mjs`; conformance via `tests/conformance/run.mjs` with `CPU_TEST_CORPUS` |
-| Brickwright | `node --test test/retro-chips.test.mjs test/controller-screen-faces.test.mjs` plus the focused suites named in the PR. The browser check is `scripts/verify-controller-screen-faces.mjs` on a production build. |
+| CrispWright | `node --test test/retro-chips.test.mjs test/controller-screen-faces.test.mjs` plus the focused suites named in the PR. The browser check is `scripts/verify-controller-screen-faces.mjs` on a production build. |
 
 ## 3. Tasks
 
 Each task has an owner field: an empty field means unclaimed. Before you start, claim the task
 with a lane file in `lanes/`, as described in LANES.md.
 
-### Brickwright
+### CrispWright
 
 - **T-B1: land the retro-machine stack (#2647, which contains #2641 and #2638).**
   Current state:
@@ -262,7 +262,7 @@ Each draft is unverified on its final head. Finish its verification, then merge 
   pack, so hardware scrolling fits in the lower ROM.
 - **Compact `MEMORY`** below the program area is accepted. Writes into Compact's own area
   (POKE, CALL, binary LOAD) give "Memory full".
-- **In Brickwright**, CPC and C64 profiles belong to their simulated devices, never under the
+- **In CrispWright**, CPC and C64 profiles belong to their simulated devices, never under the
   Scratch stage. Each machine draws in a Controller face.
 - **Compact C64** builds with llvm-mos; cc65 is the fallback. **Compact Z80** stays on SDCC 4.5.
 - **The chips fork's** default branch is `bw-web`; `master` mirrors upstream.

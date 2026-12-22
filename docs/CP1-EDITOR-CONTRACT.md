@@ -3,7 +3,7 @@
 The CP1 panel displays the machine owned by the debugger, including its hardware
 display and teaching state. Source assembly comes from the independently
 authored `sb3-creator/src/utils/cp1Program.js`, synced to `lib/cp1-program.js`.
-**Use Brickwright monitor** reads the bundled independent image on request and
+**Use CrispWright monitor** reads the bundled independent image on request and
 verifies its digest before installing it in the paused session. Local 2048-byte
 monitor import is also available. Projects save the digest reference and source. The shipped image has SHA-1
 `5bc9835367f89df4be8d1258760b779d1ef4b41f`. Rebuild it with
@@ -127,7 +127,7 @@ checkpoints use manual completion for conceptual reasoning and observations;
 opening a panel, loading cells or clicking an input is not claimed to prove a
 correct display or output waveform. Timing copy separates requested delay from
 measured period and permits an explicit unavailable measurement when no suitable
-trace exists. Use the bundled Brickwright monitor or select a compatible local image.
+trace exists. Use the bundled CrispWright monitor or select a compatible local image.
 
 The command-debugging lesson has one automatic checkpoint. `bw-cp1-command`
 must report an actually completed cell-0 `AKO 42` with accumulator `00.042`.

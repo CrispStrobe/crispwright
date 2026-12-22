@@ -1,4 +1,4 @@
-# Capture a Brickwright diagnostic log
+# Capture a CrispWright diagnostic log
 
 Use the **Debug log** when an action fails to load, select a machine or
 profile, or start a run. It records app events and their outcomes while
@@ -31,7 +31,7 @@ names. Failed resource loads record the element type.
 
 ## Include the context needed to reproduce it
 
-- Record your app version from **Settings → About Brickwright…** and whether
+- Record your app version from **Settings → About CrispWright…** and whether
   you used the web editor or an installed app.
 - Include the example title or ID, machine, language, Run profile, and the
   exact action you took. For a machine switch, include both machines.

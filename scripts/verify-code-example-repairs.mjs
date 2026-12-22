@@ -191,9 +191,11 @@ const cases = {
             await load(page, title);
             await checkHeaderWires(page, 'mega1', pins);
             await page.evaluate(async exampleId => {
-                const response = await fetch(`examples/${exampleId}/circuit-flat.json`);
+                // Example circuits ship packed per folder (src/lib/example-files.js).
+                const response = await fetch(`examples/${exampleId}/circuits.json`);
                 if (!response.ok) throw new Error(`Flat circuit could not load: ${response.status}`);
-                const data = await response.json();
+                const data = (await response.json())['circuit-flat.json'];
+                if (!data) throw new Error('Flat circuit is not in the example pack');
                 await new Promise((resolve, reject) => {
                     const timer = setTimeout(() => reject(new Error('Flat circuit did not mount')), 10000);
                     window.dispatchEvent(new CustomEvent('bw-load-firmware-circuit', {detail: {

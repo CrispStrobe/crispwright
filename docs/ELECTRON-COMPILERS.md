@@ -5,7 +5,7 @@ have INTRO and 18 standalone activities. The [original compiler survey](#origina
 measures the unadapted programs separately. Their disk-based `CHAIN`
 still requires a native host.
 
-## Play a compiled edition in Brickwright
+## Play a compiled edition in CrispWright
 
 1. Open **Code → BAS → Examples → Examples library**. Choose **All
    machines**, filter by **BASIC** and search for **Electron INTRO**.
@@ -129,7 +129,7 @@ BBCBASIC.COM and are outside this measurement.
 | Native C99 console and 18 other C99 targets | 0/36 each | 0/2 each | No C emitted |
 | 17 compact C89 targets | 0/36 each | 0/2 each | No C emitted |
 
-The compiler pinned by [Brickwright](../crispbasic-compiler.lock.json) at
+The compiler pinned by [CrispWright](../crispbasic-compiler.lock.json) at
 `986aa687` lists 38 targets. Testing native with and without
 `allowNativeGraphics` yields 39 configurations and 1,482 compilation attempts
 across the 38 listings. GCC 14.2 on Linux x64 and Emscripten 3.1.64 linked
@@ -152,7 +152,7 @@ sound commands, with no measurement of speaker output or frame timing.
 | Each WASM route, 36 modules | 119,333 | 462,288 | 10,846,435 |
 
 The two WASM builds were byte-identical for **36 of 36** matching editions.
-These programs import no Brickwright GPIO services. One module per language
+These programs import no CrispWright GPIO services. One module per language
 and activity would suffice for both hosts with this build. File size excludes
 the host and renderer. The WASM builds use the standard 16 MiB linear
 memory with a 1 MiB stack reservation. This gives no estimate of peak RAM
@@ -160,7 +160,7 @@ use on an Electron or a microcontroller.
 
 ## Reproduce the measurements
 
-Run from the Brickwright root. The default probe runs the real BASIC-to-C
+Run from the CrispWright root. The default probe runs the real BASIC-to-C
 front end without a C toolchain. JSON includes each listing's emitted C
 size or its first diagnostic with the line and column in the slim source.
 
@@ -205,6 +205,6 @@ node scripts/probe-electron-compilers.mjs --run wasm32-brickwright --activity pi
   memory measurement is possible. The first diagnostic is
   `unsupported-graphics-target` at GET$ in BYE and TURTLE, and at INKEY$ in
   the other 16 activities. INTRO reports `unsupported-chain`. The CP/M
-  `cpmz80` compact compiler and Brickwright's live BBC BASIC Z80 interpreter
+  `cpmz80` compact compiler and CrispWright's live BBC BASIC Z80 interpreter
   are separate routes. Smaller listings alone cannot add an interactive
   input, sound and display interface to the compiler's byte console.

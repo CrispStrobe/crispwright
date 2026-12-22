@@ -1,6 +1,6 @@
 # Typed array search export
 
-BrickWright array queries can search for a value outside the collection's element
+CrispWright array queries can search for a value outside the collection's element
 type. The selected Arcade SDK rejects that needle statically for a typed array,
 even though its runtime searches by strict identity and returns no match.
 
@@ -28,7 +28,7 @@ conditional ordering.
 
 The heterogeneous source fixture itself is not selected-SDK source-valid. Its
 valid oracle uses explicit erased needle views; export supplies those views
-for the BrickWright authoring contract. This does not admit arbitrary source
+for the CrispWright authoring contract. This does not admit arbitrary source
 typing or widen collection declarations to `any[]`.
 
 Selected-SDK `indexOf` does not find NaN. The separately named Arrays `contains`

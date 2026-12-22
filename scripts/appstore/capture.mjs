@@ -103,12 +103,14 @@ const PREPARE = {
         // The designer re-renders on a fresh circuitData prop, and the
         // documented way to push one is this event — not mutating window.__circuit.
         const pushed = await page.evaluate(async () => {
-            const res = await fetch('examples/01-blink/circuit.pico.json');
+            const res = await fetch('examples/01-blink/circuits.json');
             if (!res.ok) return false;
-            window.dispatchEvent(new CustomEvent('bw-load-circuit-data', {detail: {data: await res.json()}}));
+            const data = (await res.json())['circuit.pico.json'];
+            if (!data) return false;
+            window.dispatchEvent(new CustomEvent('bw-load-circuit-data', {detail: {data}}));
             return true;
         });
-        if (!pushed) return 'examples/01-blink/circuit.pico.json did not load';
+        if (!pushed) return 'examples/01-blink/circuits.json (circuit.pico.json) did not load';
         // A designer with no parts is the blank-page failure this guards, and
         // it is also the readiness condition — no separate settle needed.
         await until(page,

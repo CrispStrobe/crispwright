@@ -18,7 +18,7 @@ WHEN green flag clicked:
 ```
 
 **build CAD model [name]** is a C-block. Running it (green flag, or a click)
-does not execute its body. It compiles the body into a Brickwright CAD code object
+does not execute its body. It compiles the body into a CrispWright CAD code object
 named after the model, one per colour (`name`, then `name (#rrggbb)`). Running it
 again updates those objects as one undo step. Parameter overrides made in CAD are
 kept, and colour parts the model no longer has are removed. The CAD Editor opens
@@ -50,8 +50,8 @@ lazily when needed.
   model parameter with the variable's current value. When its stage monitor is a
   slider, the slider range is included.
 
-The model is compiled by Brickwright CAD's block compiler (`compileBlocksToCadScript`
-in the pinned SDK; see Brickwright CAD `docs/CAD-BLOCKS.md`). Variables become named
+The model is compiled by CrispWright CAD's block compiler (`compileBlocksToCadScript`
+in the pinned SDK; see CrispWright CAD `docs/CAD-BLOCKS.md`). Variables become named
 formulas and loop accumulators become closed formulas. Anything that cannot be
 expressed that way is reported on the block concerned instead of being guessed.
 `runtime.cadShapes.exportModel(blockId, target, name, 'cadcode' | 'openscad' | 'jscad')`

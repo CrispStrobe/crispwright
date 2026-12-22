@@ -14,8 +14,7 @@ sections below when PLAN.md and ROADMAP.md were restructured.
   *Done when:* upstream extension calls `runtime.rcxDownload`, the pin moves into Lite, and a test drives blocks through the hook.
 - Implement `generateNQC(project)` in sb3-creator with refusal by name for NQC limits, then decide `TWO_WAY` only after `nqcToPseudocode` exists.
   *Done when:* `generateNQC` returns `{ok, nqc, reasons}` with refusal tests for 32 variables, 10 tasks and nested/recursive subs.
-- Wire Robot Lab virtual transports (`lib/bw-sim/transports/`) into `sim-lab-pane.jsx` after the open Robot Lab PRs land, and remove them from KNOWN_DEAD.
-  *Done when:* the pane offers scene bricks on these routes during a Lab connect and the six files leave KNOWN_DEAD in `test/no-dead-overlay-modules.test.mjs`.
+- Robot Lab virtual transports: wired into the pane by #1274 (`ab8403e718`, 2026-10-23); KNOWN_DEAD in `test/no-dead-overlay-modules.test.mjs` is now empty. Done.
 - Localize Code route labels "EMVM console", "Linux 68K console", "PC/XT boot floppy" via a route-id to `{en, de}` lookup in the Code tab run menu.
   *Done when:* German run menu shows translated labels and the three entries leave the exemption sets in `test/i18n-no-hardcoded-strings.test.mjs`.
 - Add the electrical-equivalence schematic gate: assert each rendered schematic is the same circuit the simulator solves (ROADMAP §6 "next gate").
@@ -320,7 +319,7 @@ wired: `bw-lang/cowgol-compile.js` and `cowgol-wasm/worker.js` import `runtime.j
 files are in the ALLOWED list of `test/no-dead-overlay-modules.test.mjs` with this section as
 their owner.
 
-### 4.13 Code route labels are English in German too — OPEN (2026-12-04)
+### 4.13 Code route labels are English in German too — FIXED 2026-12-22 (the text below is the original diagnosis)
 
 The ACK and CrispBASIC route labels "EMVM console", "Linux 68K console" and "PC/XT boot floppy"
 (`lib/bw-lang/ack.js`, `lib/crispbasic-compiler.js`) are admitted as names in
@@ -342,10 +341,15 @@ Circuit Lab Tools drawer's ESP32 tab calls it, so it left KNOWN_DEAD (the Wi-Fi 
 (`test/mcp-and-webserial.test.mjs`); its consumer is the flash route of PLAN's WEBSERIAL-UNIFIED
 task. `lib/robot-challenge-mats.js` (ab90ab637 / #2896) holds the challenge mats, their scoring
 and SVG rendering (`test/robot-challenge-mats.test.mjs`); since #2918 the Robot Lab challenge list
-offers a mat selector, preview and Run A/B controls, so it left KNOWN_DEAD. Those controls get no
-data yet: the mats live in their own 1200×800 plane, the 3D floor does not load them, and the pane
-never fills `matTelemetrySamples`, so the score stays at Ready and Save Run A stays disabled.
-PLAN's ROBOT-MATS owns that. Only the Web Serial framers are still in KNOWN_DEAD (`test/no-dead-overlay-modules.test.mjs`), with this section as
+offers a mat selector, preview and Run A/B controls, so it left KNOWN_DEAD. Since ROBOT-MATS
+(2026-12-22) the pane feeds them: `lib/robot-mat-telemetry.js` maps the world floor into the mat's
+1200×800 mm plane and records one `{t, x, y, headingDeg, speed, error}` sample per 100 ms of
+simulated time while a run plays on the selected mat's floor ("Put the robot on this mat" loads it
+through `setMat`); `test/robot-mat-telemetry.test.mjs` drives the pane's frame through a scored lap,
+Save Run A and Compare. Only `line-follower-oval` has a world floor (`line-oval`, the same oval at
+1 mm = 1 mm). `obstacle-slalom` and `mission-cargo` map to no floor and say so in the panel: they
+need painted world floors with their obstacles as bodies, which also means new `MATS` entries and
+world challenges for them (`test/bw-sim-challenges.test.mjs` requires one per mat). Only the Web Serial framers are still in KNOWN_DEAD (`test/no-dead-overlay-modules.test.mjs`), with this section as
 their owner. Each entry leaves in the commit that gives its module a caller.
 
 ### 5.1 The stc12 extension lite ships is missing 8 opcodes the emitter emits — FIXED

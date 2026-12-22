@@ -41,7 +41,7 @@ Aufrufe über INTRO und die Offline-Seite laufen ohne gespeicherten Lernstand.
    details and choose **Save UEF**. Keep the resulting **score.uef**.
    INTRO also lists saved work across activities.
 3. In the same gallery, select **PIANO → Acorn Electron → BASIC II →
-   Project tape** in English or German. To stay in Brickwright, choose
+   Project tape** in English or German. To stay in CrispWright, choose
    **Load OS + BASIC II…**, select both ROMs and choose **Mount data…**
    to open **score.uef**. Run the program, click the screen, press **!**,
    **L**, Space and **P**. Add a note, press **!** and **S**, then download

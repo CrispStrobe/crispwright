@@ -6,6 +6,7 @@ import {setImmediate as nextTurn} from 'node:timers/promises';
 import {createMachineLaunchControl} from '../overlay/scratch-gui/src/lib/bw-machines/machine-launch-control.js';
 import {circuitGalleryExample, isAtmega328pCircuitFirmware, normalizeDeviceId} from '../overlay/scratch-gui/src/lib/example-bench.js';
 import {balancedFrom} from './helpers/js-scope.mjs';
+import {exampleFilesVia} from './helpers/example-files-via.mjs';
 
 const source = readFileSync(new URL('../overlay/scratch-gui/src/components/tw-pseudocode/circuit-tab.jsx', import.meta.url), 'utf8');
 const cancelled = {ok: false, cancelled: true};
@@ -29,8 +30,9 @@ methods.push(source.slice(readyStart, readyBody) + balancedFrom(source, readyBod
 function fixture (options = {}) {
     const events = [];
     const window = {dispatchEvent: event => events.push(event)};
-    const host = new Function('window', 'fetch', 'confirmAsync', 'navigator', 'circuitGalleryExample', 'isAtmega328pCircuitFirmware', 'normalizeDeviceId',
-        'createMachineLaunchControl', `return new class {${methods.join('\n')}};`)(window, options.fetch || responses, options.confirm || (() => true),
+    const hostFetch = options.fetch || responses;
+    const host = new Function('window', 'fetch', 'fetchExampleFile', 'confirmAsync', 'navigator', 'circuitGalleryExample', 'isAtmega328pCircuitFirmware', 'normalizeDeviceId',
+        'createMachineLaunchControl', `return new class {${methods.join('\n')}};`)(window, hostFetch, exampleFilesVia(hostFetch), options.confirm || (() => true),
         {language: 'en'}, circuitGalleryExample, isAtmega328pCircuitFirmware, normalizeDeviceId, createMachineLaunchControl);
     host.state = {};
     host.load = options.load || (async () => {});

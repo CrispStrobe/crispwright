@@ -85,7 +85,7 @@ checked. This is not a complete production-browser or hosted-service proof.
 
 The standalone repository's `scripts/verify-compiler-boards.mjs` independently
 executes four BASIC fixtures through BBCSDL, compiles each to firmware, and checks
-two cold boots in Brickwright's pinned AVR and RP2040 simulators. See its
+two cold boots in CrispWright's pinned AVR and RP2040 simulators. See its
 `COMPILING-BOARDS.md` for the source pins, commands, timing tolerance, observed
 trace results and qualification limits.
 
@@ -98,12 +98,12 @@ the separately staged five compiler files retain size and SHA-256 checks.
 The ordinary sync path is `npm run sync:crispbasic -- --dir <checkout> --pin`.
 Its exact-copy check is `npm run sync:crispbasic -- --dir <checkout> --check`.
 
-The six tests requiring Brickwright's real board and Circuit models now live
+The six tests requiring CrispWright's real board and Circuit models now live
 in `test/crispbasic-integration/` and run through
 `npm run test:crispbasic-integration`. Their assertions are preserved from the
 prepared extraction; only package/import paths moved. Upstream owns the
 standalone CPU-emulation workflow. The compiler asset/editor job remains
-in Brickwright's runtime workflow.
+in CrispWright's runtime workflow.
 
 The [fresh receipt](receipts/crispbasic-reconciliation-20261128.json) records
 **48 focused and package-identity checks, 47 complete supplier-history checks,
@@ -118,9 +118,9 @@ procedures, source round trips and the saved motor Circuit.
 This local qualification does not claim production-browser or hosted-service
 execution. Current-head hosted build/unit/production gates remain separate.
 
-## Current Brickwright generator and CAD test route
+## Current CrispWright generator and CAD test route
 
-Brickwright consumes the shared `sb3-creator` generator at immutable revision
+CrispWright consumes the shared `sb3-creator` generator at immutable revision
 `256ae33cf5cfc9e378adf2963e2d7b4de2561efe`. Both tracked generator mirrors and
 the complete gallery are checked against that supplier. This includes the
 qualified 8255 raw-pin write repair and does not change the separately pinned
@@ -144,13 +144,13 @@ paths and supplier updates belong here.
 
 Compile [handled-graphics.bas](../test/fixtures/crispbasic/handled-graphics.bas)
 with the candidate CrispBASIC compiler and the pinned Emscripten SDK. Build it
-for both `wasm32-wasi` and `wasm32-brickwright`. On the Brickwright target, add
+for both `wasm32-wasi` and `wasm32-brickwright`. On the CrispWright target, add
 `230 IF POINT(160,84)<>5 THEN CLG` before the final `END` and renumber that
 `END` to 240 to exercise the synchronous graphics import.
 
 Pass the resulting file to `scripts/verify-code-compiled-wasm.mjs` with
 `--handled-error <file>` after its usual loop, finite and Cowgol fixtures.
-Run the WASI file with the non-isolated `vdu` host and the Brickwright file
+Run the WASI file with the non-isolated `vdu` host and the CrispWright file
 with the isolated SDL host. The fixture draws magenta only when the handler
 observes both the expected error number and the source line. The probe checks
 that pixel in Controller and requires exit status zero.

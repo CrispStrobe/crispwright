@@ -22,10 +22,6 @@ sections below when PLAN.md and ROADMAP.md were restructured.
   *Done when:* decision recorded in notes.
 - Owner decides whether to fan the remaining browser gates into a wider matrix beyond the two heavy/light shards (runner-minutes vs ~4 min critical path).
   *Done when:* decision recorded in notes (verify whether superseded by the 2026-09-06 two-shard browser job).
-- Close the deploy-guard residual: a failed newest `deploy-pages` step after an older run stood down leaves the site one commit behind until next push/`deploy-daily`.
-  *Done when:* guard checks deployment success status, not mere record existence, with a test in `test/pages-deploy-ordering.test.mjs`, or owner records acceptance of the residual.
-- Detect gates deleted from the `browser` job body, which `workflow-gates.mjs`, `browser-gate-shards.test.mjs` and `audit-job-steps.mjs --shard` cannot see today.
-  *Done when:* a declared gate list or census fails by name when a browser gate step disappears from `build.yml`, mutation-proven.
 - Audit remaining cross-repo gates for the skip-reads-as-pass shape (ROADMAP §5.1a general fix) and record per gate whether it checks out siblings, vendors a snapshot, or fails.
   *Done when:* each cross-repo gate listed in notes with its chosen option (a/b/c) and none silently skips in CI.
 
@@ -164,12 +160,16 @@ unique `github.run_id`; the latter can no longer replace one another while waiti
 `test/vendor-freshness-concurrency.test.mjs` pins all three event classes and the PR-only
 cancellation rule.
 
-**Residual, stated rather than discovered later.** The guard treats a deployment RECORD as
-published, and a record exists for a deploy job that started and was then cancelled. The site can
-therefore sit one commit behind if the newest deploy job's `deploy-pages` step itself FAILS after
-an older run has already stood down for it. It cannot happen through cancellation — a job is only
-cancelled when a newer one enters the group, and the newest always deploys — and the next push or
-`deploy-daily` corrects it.
+**Residual closed 2026-12-22.** The guard used to treat a deployment RECORD as published, so a failed
+newest `deploy-pages` could leave the site a commit behind after an older run stood down for it. It now
+walks the records newest-first (own sha excluded) and takes the first whose newest status is `success`
+(`test/pages-deploy-ordering.test.mjs` runs the selection loop against a stubbed `gh`).
+
+**Declared guards (2026-12-22).** `vendor-pin-fingerprints.json` records the Arcade build's package
+fingerprints keyed by pin commit; `test/ci-pin-fingerprints.test.mjs` fails while it or `build.yml` lags
+`vendor-pins.json`. `pin:packages --check` also covers `packages/scratch-gui`'s manifest and lockfile.
+`test/fixtures/browser-gate-steps.json` declares every browser gate step; `test/browser-gate-declared.test.mjs`
+fails by name when one is removed or an undeclared one is added.
 
 ### 2.2 Service-worker failure-mode tests — BUILT 2026-08-30 (`scripts/verify-service-worker.mjs`)
 Four scenarios in a real Chromium, against `overlay/scratch-gui/sw.js` read off disk and served
@@ -240,7 +240,7 @@ module by module, over half of the vendor chunk was three things no first paint 
 **What moved, and where the seam is:**
 
 - `overlay/scratch-vm/src/extension-support/extension-manager.js`: the registry is now
-  two maps. `builtinExtensions` (synchronous: pen, makeymakey, and every Brickwright hardware
+  two maps. `builtinExtensions` (synchronous: pen, makeymakey, and every CrispWright hardware
   extension the lessons reach for first) and `lazyBuiltinExtensions` (one `import()` per
   extension, each its own chunk). `loadExtensionURL` — the promise the extension library and
   the project loader already await — resolves lazy ids through `_loadLazyBuiltinExtension`,

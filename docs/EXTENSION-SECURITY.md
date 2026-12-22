@@ -63,7 +63,7 @@ never extended to, purely because they happen later.
 - `gallery-pins.json` ships with the app and names an immutable upstream commit
   plus the SHA-256 of both reviewed repository source and exact served bytes
   for all 120 current entries. A gallery change therefore requires a reviewed
-  BrickWright update; this explicitly chooses release-bound trust over a
+  CrispWright update; this explicitly chooses release-bound trust over a
   mutable or unsigned runtime index.
 - Only canonical, exact URLs in that map skip the warning. Query strings,
   fragments, sibling paths and new entries take the arbitrary-URL confirmation
@@ -86,7 +86,7 @@ never extended to, purely because they happen later.
 
 **Status: implemented 2026-08-28.** `BLESession.swift` already built
 `allowedServices` from the discover request's filters ∪ `optionalServices` and
-refused anything else before the blocklist. BrickWright's Rust Scratch-Link
+refused anything else before the blocklist. CrispWright's Rust Scratch-Link
 server now matches it.
 
 This is the whitelist, and it is the one that scales: the blocklist can only

@@ -1,4 +1,4 @@
-# Building Brickwright machines that survive integration
+# Building CrispWright machines that survive integration
 
 A reusable brief for model-building agents, including agents with Python/CAD tools but no browser, Node installation or full app checkout.
 

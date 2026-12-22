@@ -175,9 +175,12 @@ try {
     // synthetic board. Its Pico bench used to contain a forest of redundant
     // supply drops, overlapping generated bodies, and no flyback diode.
     const motorBench = await page.evaluate(async () => {
-        const response = await fetch('examples/10-motor-speed/circuit.pico.json');
+        // Example circuits ship packed per folder (src/lib/example-files.js).
+        const response = await fetch('examples/10-motor-speed/circuits.json');
         if (!response.ok) throw new Error(`motor bench HTTP ${response.status}`);
-        return response.json();
+        const bench = (await response.json())['circuit.pico.json'];
+        if (!bench) throw new Error('motor bench: circuit.pico.json is not in the pack');
+        return bench;
     });
     const generatedPower = motorBench.wires.filter(wire => wire.genPower);
     check('Motor speed Pico bench has one supply and one ground feed',

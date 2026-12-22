@@ -1,4 +1,4 @@
-# CAD motor programs in Brickwright
+# CAD motor programs in CrispWright
 
 For model editing, physics preview, and file interchange, see
 [CAD workflows](CAD-WORKFLOWS.md). To build models from blocks, see

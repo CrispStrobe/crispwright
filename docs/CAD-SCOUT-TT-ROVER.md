@@ -1,6 +1,6 @@
-# Scout TT rover in Brickwright Lite
+# Scout TT rover in CrispWright Lite
 
-The [Scout TT kit in Brickwright CAD](https://github.com/CrispStrobe/brickwright-cad/tree/feat/printable-robot-20261115/examples/scout-tt-rover)
+The [Scout TT kit in CrispWright CAD](https://github.com/CrispStrobe/brickwright-cad/tree/feat/printable-robot-20261115/examples/scout-tt-rover)
 provides the editable robot model and build guide. Its Lite demonstration is
 `lite/tt-rover.sb3`, containing the assembled model, both motor drives, a
 ready-to-run block program and redistribution notices. The kit is stored with
@@ -9,7 +9,7 @@ create the demonstration locally using the command below.
 
 ## Run the example
 
-1. Use a Brickwright Lite build containing the CAD Editor and the shared SDK
+1. Use a CrispWright Lite build containing the CAD Editor and the shared SDK
    supporting the Scout TT model's mobile base.
 2. Choose **Settings → Workspace → CAD Editor** and enable it. This is a device
    preference; opening the example does not change it.
@@ -31,7 +31,7 @@ application stops pending control.
 
 For a separate CAD import, use `tt-rover.bcad` beside the SB3. The PLA print
 parts, fit gauge, bill of materials and assembly guide belong to the
-[Scout TT print kit in Brickwright CAD](https://github.com/CrispStrobe/brickwright-cad/tree/feat/printable-robot-20261115/examples/scout-tt-rover).
+[Scout TT print kit in CrispWright CAD](https://github.com/CrispStrobe/brickwright-cad/tree/feat/printable-robot-20261115/examples/scout-tt-rover).
 
 ## What the demo establishes
 

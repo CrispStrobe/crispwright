@@ -10,10 +10,11 @@ were moved here verbatim from the old PLAN.md and ROADMAP.md (ROADMAP.md was rem
 The fuller wording of the tasks that PLAN.md condenses, as extracted from the
 sections below when PLAN.md and ROADMAP.md were restructured.
 
-- T-B1: land #2647 (with #2641 and #2638) on main.
-  *Done when:* all three are merged into main with green CI (verify whether done).
-- T-B2: rebase or close #2639.
-  *Done when:* #2639 is rebased and merged, or closed with a reason.
+- T-B1 (checked 2026-12-22): #2638 and #2641 merged 2026-12-12 (`0b74e89f2a`, `b48ff8f9e0`). #2647 was closed
+  with the comment that every commit is an ancestor of main through the integration PR #2687
+  (`913a5bd682`); `gh api compare` confirms. Done.
+- T-B2 (done 2026-12-22, #2956): #2639 re-measured on current main and decided per piece; see
+  [#2639 re-land decision](#2639-re-land-decision-2026-12-22) below.
 - Complete remaining CPC 6128/C64 tasks T-B3 to T-H2 in docs/RETRO-MACHINES.md.
   *Done when:* each task meets its definition of done in docs/RETRO-MACHINES.md.
 - Spectrum TZX and snapshot intake (lanes/2026-12-06-spectrum-picker-tape-snapshot.md).
@@ -24,7 +25,7 @@ sections below when PLAN.md and ROADMAP.md were restructured.
   *Done when:* original positive and negative fixtures pass for banking/reset/ROM disable, text and glyphs, PS/2 and IRQ enable/ack, with no regression in existing Z80 machines.
 - SHEN-2: author original bootstrap, monitor and BIOS and add 8-bit CF/ATA so licensed CP/M 2.2 cold-boots from emulated storage.
   *Done when:* reproducible owned firmware cold-boots CP/M; DIR/TYPE/SAVE/COM and read/write/reopen persistence pass; absent/invalid media errors explicit; no host BDOS shortcut used.
-- SHEN-3: integrate the qualified bw-board pin into Brickwright Machine Manager, Widgets, Code/ASM/COM loader and bank-aware debugger with EN/DE examples.
+- SHEN-3: integrate the qualified bw-board pin into CrispWright Machine Manager, Widgets, Code/ASM/COM loader and bank-aware debugger with EN/DE examples.
   *Done when:* exact pin adopted; screen, input, run/step/reset, disk and snapshot boundaries work; EN/DE examples have browser, native and offline receipts.
 - SHEN-4: add bw-board device contracts and bw-circuit-ui rendering for an independently drawn educational Z80ALL circuit and lesson.
   *Done when:* execution derives from wiring; disconnect/rewire of meaningful nets changes behavior or refuses explicitly; functional versus electrical/timing fidelity labelled separately.
@@ -65,9 +66,9 @@ prerequisite to independently implementing the documented interfaces.
 
 Deliver **functional first, Circuits second**, sharing one authoritative
 machine, not a second GUI emulator. Engine ownership is in
-[bw-board PLAN](https://github.com/CrispStrobe/bw-board/blob/master/PLAN.md);
+[bw-board PLAN](https://github.com/CrispStrobe/cw-board/blob/master/PLAN.md);
 circuit editing/rendering belongs to bw-circuit-ui, application integration to
-Brickwright. Land qualified upstream behavior first and adopt reviewed exact
+CrispWright. Land qualified upstream behavior first and adopt reviewed exact
 package SHAs through the established pin/lock/provenance gates. Do not change
 the existing Z80/CP/M or lesson behavior to accommodate a new profile.
 
@@ -124,7 +125,7 @@ separately in [the Spectrum media lane](../lanes/2026-12-06-spectrum-picker-tape
 **Planned, implementation unclaimed.** Owner scope: independently implement
 Z80ALL functionality first and an educational circuit where feasible; no exact
 reproduction or redistribution of original assets. See [PLAN](retro-machines.md#bill-shen-standalone-retrocomputers--independent-implementation--2026-11-29)
-and the [engine roadmap](https://github.com/CrispStrobe/bw-board/blob/master/ROADMAP.md).
+and the [engine roadmap](https://github.com/CrispStrobe/cw-board/blob/master/ROADMAP.md).
 Use [Rev3 public interface documentation](https://github.com/Plasmode/Z80ALL/blob/main/Z80ALL_rev3/Memory_and_IO_Map.md)
 as factual reference, not a license to import code/designs. Do not promote an
 unverified map, original firmware or disk image to a shipped artifact.
@@ -134,7 +135,7 @@ unverified map, original firmware or disk image to a shipped artifact.
 | SHEN-0 | Revision-specific behavior/provenance contract | Original implementation only; record source links, exact revisions, interface facts, ambiguities (especially fixed upper bank/reset alias) and model limits; no upstream asset intake. Resolve ambiguous behavior with independent tests or explicit refusal. |
 | SHEN-1 | Functional Z80ALL-compatible engine in bw-board | Native Z80 I/O reaches 16-bit video addresses; bank switches/reset/ROM disable, text and mutable glyphs, PS/2 register semantics and IRQ enable/ack tested with original positive and negative fixtures; no regression to existing Z80 machines. |
 | SHEN-2 | Original firmware + 8-bit CF/ATA + real CP/M | Cold boot through emulated storage, reproducible owned bootstrap/BIOS, licensed CP/M with provenance, DIR/TYPE/SAVE/COM and read/write/reopen persistence; absent/invalid media and errors explicit; no host BDOS shortcut represented as board execution. |
-| SHEN-3 | Brickwright Machine Manager / Widgets / Code / ASM | Exact qualified bw-board pin, real screen and input, run/step/reset, bank-aware debugger, disk and snapshot boundaries; original EN/DE examples, browser/native and offline receipts; no unsupported feature silently advertised. |
+| SHEN-3 | CrispWright Machine Manager / Widgets / Code / ASM | Exact qualified bw-board pin, real screen and input, run/step/reset, bank-aware debugger, disk and snapshot boundaries; original EN/DE examples, browser/native and offline receipts; no unsupported feature silently advertised. |
 | SHEN-4 | Circuits and reusable parts | bw-board device contracts and bw-circuit-ui rendering/extraction, then independent circuit example and lesson; wiring-derived execution, real changes on disconnected/rewired selects, meaningful refusal; functional and electrical/timing fidelity stated separately. |
 | SHEN-5 | Optional Z80ALL expansion | Separate serial/KIORC/RCBus device qualifications; investigate 512 KiB Z80ALL variant and separately licensed RomWBW compatibility without assuming ZRC512 equivalence. |
 | SHEN-6a | 65ALL-compatible | Standalone W65C02, its own memory-mapped CPLD/CF/VGA/PS/2 contract and independently authored reset/bootstrap/monitor; existing 6502 core and shared devices where compatible; prove native program, boot and circuit scope independently. |
@@ -155,3 +156,57 @@ disk images, fonts or artwork are admitted by this plan; no automated fetch or
 redistribution. Local user-supplied media is optional and non-bundled.
 No feature, asset, release or implementation lane is qualified by this
 documentation decision.
+
+## #2639 re-land decision (2026-12-22)
+
+#2639 ("run the Electron starter BASIC programs across Code profiles", closed unmerged
+2026-12-11, single commit `ebab643633`, ~2,100 commits behind) swept crispbasic #142's 18
+starters across the BBC-dialect profiles and patched each run path. Since then main gained
+per-profile Electron Starter editions (`code-example-electron.js`: full listings for
+`crispbasic`/`crispbasic-sdl`, Compact Wasm, an adapted Z80 edition, CPC 6128 editions with
+BOOT and bank 4, PicoBB, BASIC II tapes) and its own cross-profile probe
+(`scripts/probe-electron-profiles.mjs`, results in [ELECTRON-PROFILES.md](../docs/ELECTRON-PROFILES.md)).
+Re-measured on main `fbaf142478` with Node only (machine load 20-90, no browser run):
+
+| profile | #2639 before (12-09) | main today | after #2956 |
+|---|---|---|---|
+| `crispbasic` (in app) | 11/18 run, 7 stop at SOUND | 36 standalone journeys + 36 INTRO visits (ELECTRON-PROFILES.md) | unchanged |
+| `crispbasic-sdl`, isolated host | 18/18 | 36 actions + 36 CHAIN visits; Compact Wasm 38 editions | unchanged |
+| `crispbasic-sdl`, non-isolated host | restricted fallback | same fallback to the in-app interpreter (runs the full editions) | unchanged |
+| `bbc` (Z80 bench) | 0/18, `Sorry at line 8` (MODE) | 38 Code journeys with the adapted Z80 edition on `BbcAcornZ80Runner` | unchanged |
+| `crispbasic-cpc` | 0/18, "Every line needs a line number" | 38 CPC gallery editions pass; the full listing typed in still fails (RGB `COLOUR`, memory) | unchanged |
+| `ms` (6502 BASIC) | `?SN ERROR` | 19/19 `?SN ERROR` (measured: `BasicMachineRunner`, basic.rom) | 19/19 refused at line 4, `PROC call`, naming CrispBASIC (in app), CrispBASIC · SDL, BBC BASIC (Z80) |
+| `c64-basic`, `cpcbasic`, `compact-cpc`, `compact-c64`, `cpc6128-basic` | `?SN ERROR` / syntax error | syntax error at `2 PROCmain` (ELECTRON-PROFILES.md) | all five refused by name (CPC profiles point at CrispBASIC CPC, C64 ones at the Stage interpreters and Z80 bench) |
+| compiled CrispBASIC targets | raw `file:line:col: interactive graphics require …` | supplier text now names `INKEY$`, why, and the WASM targets (crispbasic#149) | unchanged |
+
+False positives: 0 of the 121 shipped examples for the ten guarded profiles are refused (mostly the 12 retro lessons per profile, plus CPCBasic samples)
+(`test/basic-dialect-check.test.mjs`). Probe: `~/code/local/ci-logs/bw-basic-sweep-probe.mjs`.
+
+Per piece:
+
+- **Dialect guard** (`basic-dialect-check.js`, importer): **re-landed** in #2956, adapted:
+  also guards CrispBASIC Compact (dialect `compact`, a Locomotive/Microsoft-style subset);
+  `PROCname` counts only when `DEF PROCname` exists and keywords followed by `=` are
+  variables (so `PROCESS=1` is not refused); suggestions are device-aware; the check runs
+  once in `runBasic` (`refuseBasicDialect`) before any machine starts.
+- **BBC BASIC (Z80) text host** (`bbc-z80-text-host.js`, "Keys for the program" field):
+  **superseded** by `bbc-acorn-z80-runner.js` (the Acorn build turns MODE/GCOL/PLOT/SOUND into
+  MOS calls; its header cites the same "Sorry at line 8") plus Direct keys and the adapted
+  Z80 editions. Dropped.
+- **CrispBASIC CPC numbering and 10-frame pacing** (`retro-chips.js`): **superseded** by the
+  CPC gallery editions (#2668), which load through the host block instead of typing.
+  Numbering a pasted full listing would only move the stop to RGB `COLOUR`/memory errors,
+  and the 5x slower typing would cost every CPC run. Dropped.
+- **Compiler-refusal wrapper** (`explainCompileRefusal`): **superseded** by crispbasic#149;
+  the vendored compiler's own message already names the construct and the reason. Dropped.
+- **SDL pop-up window** (`sdlWindowMount`, COOP on `viewer.html`, viewer start hint):
+  **dropped**. On a non-isolated host the starters now run through the in-app fallback, the
+  Compact Wasm and Electron learner sessions are bound to the in-app mount, and
+  docs/CRISPBASIC-SDL.md settles isolation as a deployment header. A pop-up path would also
+  need a new browser gate. Reopen only as an owner decision to support non-isolated hosts
+  with full SDL.
+- **Sweep harness and doc** (`scripts/basic-example-sweep*.mjs`,
+  `verify-basic-example-sweep-browser.mjs`, `docs/BASIC-EXAMPLE-SWEEP.md`): **superseded** by
+  `scripts/probe-electron-profiles.mjs` and docs/ELECTRON-PROFILES.md, which measure each
+  edition on its own profile. Dropped.
+

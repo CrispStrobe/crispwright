@@ -4228,6 +4228,9 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
                 // program's IRQ0-wired timer replaces the preset's plain one
                 // rather than sitting beside it at the same port.
                 chips: bootMedia.chips || undefined,
+                // The assembler's names for the program's addresses, so the
+                // disassembly reads `jmp delay_loop` rather than `jmp 002Bh`.
+                symbols: bootMedia.i8086Symbols || undefined,
                 // INT 21h's character output, line-buffered into the same
                 // console the serial machines use. The CGA text page is the
                 // primary surface (video() reads it), but a program whose

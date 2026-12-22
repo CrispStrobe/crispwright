@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import {normalizeDeviceId} from './example-bench.js';
+import {fetchExampleFile} from './example-files.js';
 
 const maxResultBytes = 8 * 1024 * 1024;
 
@@ -278,8 +279,15 @@ export async function exportCrispBasicCircuit ({source, profileId, fetchAsset = 
         if (!response.ok) throw new Error(`The app could not load ${path} (${response.status}).`);
         return response.json();
     };
+    // The fixture is an example circuit, which ships packed per folder (lib/example-files.js).
+    const loadFixture = async () => {
+        const response = await fetchExampleFile(profile.fixture, {signal},
+            (url, init) => fetchAsset(new URL(url, base), init));
+        if (!response.ok) throw new Error(`The app could not load examples/${profile.fixture} (${response.status}).`);
+        return response.json();
+    };
     const [sdk, circuit, {default: JSZip}] = await Promise.all([
-        load('static/ack-circuit/basic-firmware.json'), load(`examples/${profile.fixture}`), import('jszip')
+        load('static/ack-circuit/basic-firmware.json'), loadFixture(), import('jszip')
     ]);
     signal?.throwIfAborted();
     const [builder, tools] = builders[profile.builder || profile.group];

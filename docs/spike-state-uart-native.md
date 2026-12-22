@@ -13,7 +13,7 @@ The request/reply contract module was authored by a fresh no-history agent using
 only the functional contract and synthetic fixtures. Restrictions were
 instruction-based; complete transcript and actual tool calls are retained and
 audited privately. Coordinator integration inspected retained interfaces and
-has a separate scope. New code is BSD-3-Clause, Brickwright contributors.
+has a separate scope. New code is BSD-3-Clause, CrispWright contributors.
 Parsed serde_json::Value cannot detect duplicate source JSON keys; strict
 validation applies to the decoded object's final keys and values.
 

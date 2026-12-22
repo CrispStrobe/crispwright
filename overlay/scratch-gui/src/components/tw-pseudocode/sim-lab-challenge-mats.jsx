@@ -17,6 +17,7 @@ import {
     setPlotChannel,
     buildRobotMatsViewModel
 } from '../../lib/robot-mats-ui-state.js';
+import {challengeMatFloor, challengeMatFloorLoaded} from '../../lib/robot-mat-telemetry.js';
 
 const BADGE_STYLE = {
     completed: {background: '#dcfce7', color: '#166534', border: '1px solid #86efac'},
@@ -95,6 +96,28 @@ class SimLabChallengeMats extends React.Component {
         this.setState(prev => ({ui: setPlotChannel(prev.ui, channel)}));
     }
 
+    /** Whether the 3D world is on this mat's floor, and the control that puts it there. */
+    renderFloor (T, matId, buttonStyle) {
+        const floor = challengeMatFloor(matId);
+        const note = {margin: '0 0 6px', fontSize: 10, color: '#64748b'};
+        if (floor === null) return <p data-testid="bw-sim-lab-mat-floor" data-floor="none" style={note}>{T.noFloor}</p>;
+        if (challengeMatFloorLoaded(matId, this.props.worldMat)) {
+            return <p data-testid="bw-sim-lab-mat-floor" data-floor="loaded" style={note}>{T.floorLoaded}</p>;
+        }
+        return (
+            <button
+                type="button"
+                data-testid="bw-sim-lab-mat-floor"
+                data-floor="available"
+                disabled={!this.props.onLoadFloor}
+                onClick={() => this.props.onLoadFloor && this.props.onLoadFloor(floor)}
+                style={{...buttonStyle, display: 'block', marginBottom: 6}}
+            >
+                {T.loadFloor}
+            </button>
+        );
+    }
+
     render () {
         const vm = this.currentViewModel();
         const {text: T, selectedMat, hud, comparisonPayload} = vm;
@@ -169,6 +192,8 @@ class SimLabChallengeMats extends React.Component {
                 >
                     {selectedMat.description}
                 </p>
+
+                {this.renderFloor(T, selectedMat.id, btnSecondary)}
 
                 <img
                     data-testid="bw-sim-lab-mat-preview"
@@ -323,6 +348,8 @@ SimLabChallengeMats.propTypes = {
     initialMatId: PropTypes.string,
     samples: PropTypes.arrayOf(PropTypes.object),
     progress: PropTypes.object,
+    worldMat: PropTypes.string,
+    onLoadFloor: PropTypes.func,
     onMatSelect: PropTypes.func,
     onComparisonChange: PropTypes.func
 };
@@ -332,6 +359,8 @@ SimLabChallengeMats.defaultProps = {
     initialMatId: undefined,
     samples: [],
     progress: null,
+    worldMat: null,
+    onLoadFloor: null,
     onMatSelect: null,
     onComparisonChange: null
 };

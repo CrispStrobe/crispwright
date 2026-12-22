@@ -2,7 +2,7 @@
 
 This is a feasibility study, not a macOS SPIKE delivery. Nothing here is signed with
 a distribution identity, notarized, submitted to the Mac App Store, or installed by
-the Brickwright app. It answers one question with hosted evidence: can the SPIKE
+the CrispWright app. It answers one question with hosted evidence: can the SPIKE
 Renode runtime, with this project's own source-built NuttX guest, run inside the
 macOS App Sandbox in the shape the Tauri app would use?
 

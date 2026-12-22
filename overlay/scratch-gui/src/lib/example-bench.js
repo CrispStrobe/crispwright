@@ -1,4 +1,5 @@
 import {recordDiagnostic} from './bw-diagnostic-log.js';
+import {fetchExampleFile} from './example-files.js';
 import {resolveCodeTarget} from './code-source-document-record.js';
 
 export const normalizeDeviceId = id => String(id || '').trim().toLowerCase().replace(/_/g, '-');
@@ -68,8 +69,9 @@ export const resolveExampleBench = (example, targetDevice, authoredDevice, overr
     };
 };
 
-export async function fetchExampleBench(path, {signal, fetcher = fetch} = {}) {
-    const response = await fetcher(`examples/${path}`, {signal});
+export async function fetchExampleBench(path, {signal, fetcher = globalThis.fetch} = {}) {
+    // Example circuits ship packed per folder (lib/example-files.js).
+    const response = await fetchExampleFile(path, {signal}, fetcher);
     if (!response.ok) throw new Error(`Circuit HTTP ${response.status}`);
     const data = await response.json();
     if (!Array.isArray(data?.parts) || !(Array.isArray(data.wires) || Array.isArray(data.nets))) {

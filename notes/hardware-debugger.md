@@ -585,7 +585,7 @@ whole retro tier, and an OPL produces samples, so §E6.8.11 scopes it as an
 engine-wide second audio contract rather than as a sound card. The two that touch this repo rather than the engine:
 `i8086-asm.js` already builds a `symbols` Map and `i8086-disasm.js` already
 accepts a `labels` Map, and **nothing joins them** — so a learner who wrote
-`delay_loop:` reads `jmp 002Bh` (§E6.8.2, the cheapest item on the list); and
+`delay_loop:` reads `jmp 002Bh` (§E6.8.2, the cheapest item on the list; joined upstream in cw-board and wired into Lite's DOS bench 2026-12-22); and
 `I8086Machine.saveState()` exists but the UI does not offer it (§E6.8.7).
 Owner-requested and landing last: **cycle-level execution as a machine config**
 (§E6.8.4) — the 8086 is the one CPU here whose cycle-step button is dark, and

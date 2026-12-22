@@ -12,6 +12,7 @@ import {
 } from '../scripts/lib/pseudocode-importer-source.mjs';
 import {forbiddenDosModuleReason} from '../scripts/lib/webpack-ownership.mjs';
 import {scopeAfter} from './helpers/js-scope.mjs';
+import {circuitPackOf} from './helpers/example-files-via.mjs';
 
 const parse = text => parseModule(text, {sourceType: 'module', plugins: ['jsx']});
 const {importer, actions} = readImporterSources();
@@ -87,7 +88,9 @@ test('the wired catalog callback resolves targets with its own actions-module im
     const assets = new URL('../overlay/scratch-gui/', import.meta.url);
     const example = JSON.parse(readFileSync(new URL('examples/index.json', assets), 'utf8'))
         .find(entry => entry.id === '03-night-light');
+    const {forgetCircuitPacks} = await import('../overlay/scratch-gui/src/lib/example-files.js');
     for (const [selection, target, led] of [['STM32F030', 'stm32f030', 'PA0'], ['UNO', 'arduino-uno', 'D13']]) {
+        forgetCircuitPacks();
         const fetched = [], handoffs = [], titles = [], revealed = [];
         const host = {dispatchEvent (event) {
             assert.equal(event.type, 'bw-example-bench');
@@ -98,6 +101,8 @@ test('the wired catalog callback resolves targets with its own actions-module im
         const loadCatalogExample = factory({window: host, pickLocale: () => 'en', setProjectTitle: title => ({title}),
             fetch: async path => {
                 fetched.push(path);
+                const pack = /^examples\/([^/]+)\/circuits\.json$/.exec(path);
+                if (pack) return Response.json(circuitPackOf(new URL('examples/', assets), pack[1]));
                 return new Response(readFileSync(new URL(path, assets)), {status: 200});
             }});
         const request = {controller: new AbortController()};
@@ -120,7 +125,7 @@ test('the wired catalog callback resolves targets with its own actions-module im
         };
         assert.equal(await loadCatalogExample.call(editor, example, selection, {request}), true, editor.state.status);
         const benchPath = `03-night-light/circuit.${target}.json`;
-        assert.deepEqual(fetched, ['examples/03-night-light/program.bw', `examples/${benchPath}`]);
+        assert.deepEqual(fetched, ['examples/03-night-light/program.bw', 'examples/03-night-light/circuits.json']);
         assert.match(editor.state.source, new RegExp(`^DEVICE ${target.toUpperCase()}\\n`));
         assert.match(editor.state.source, new RegExp(`PIN led1 = ${led} OUTPUT`));
         assert.equal(handoffs.length, 1);

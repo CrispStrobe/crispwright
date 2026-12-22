@@ -100,12 +100,12 @@ existing latch/buffer parts for LEDs and switches. That is enough to teach the
 architecture and exercise the machine/debugger contracts without pretending
 that a famous computer's custom chipset has been emulated.
 
-[bw-board #818](https://github.com/CrispStrobe/bw-board/pull/818) adds a
+[bw-board #818](https://github.com/CrispStrobe/cw-board/pull/818) adds a
 minimal Musashi 68000 machine at `66ca0fd8a217c2499059b3cc9de525199f8c5f01`.
 It has 64 KiB of ROM at address zero, 1 MiB of RAM at `0x100000`, and
 serial status and data registers at `0xf00000` and `0xf00002`. A ROM probe
-using Brickwright's packaged Musashi Wasm verified reset vectors and UART
-output across two resets. Brickwright's 68000 serial bench is available
+using CrispWright's packaged Musashi Wasm verified reset vectors and UART
+output across two resets. CrispWright's 68000 serial bench is available
 from the machine picker and Manage machines. The bundled serial echo demo
 and user-provided raw ROMs run in a worker. Controller supplies the UART
 terminal, reset, and return to the existing Code draft. The live browser
@@ -220,7 +220,7 @@ Status: **in progress — product copy and bilingual store metadata complete**
 Apply one accurate product story everywhere: in-app welcome and About surfaces,
 README, App Store/TestFlight metadata, website copy, screenshots, empty states, and
 release notes. Explain the relationship to Scratch components precisely without
-describing Brickwright Lite as a TurboWarp fork.
+describing CrispWright Lite as a TurboWarp fork.
 
 Acceptance criteria:
 
@@ -239,7 +239,7 @@ Follow-on: [source/projection ownership and concrete Python reader defects](../d
 with exact-or-refused conversion and source-mapped diagnostics. The new game
 export backend must preserve admitted source semantics through a validated model.
 
-Make the relationship among Blocks, Brickwright Code, Python, and JavaScript visible
+Make the relationship among Blocks, CrispWright Code, Python, and JavaScript visible
 and honest. Show the corresponding construct when switching, distinguish editable
 source from generated previews, and surface unsupported or lossy constructs before
 conversion.
@@ -333,7 +333,7 @@ Follow-on: [versioned authored source and projections](../docs/CODE-RUNTIME-AND-
 including runtime/dialect, dependencies, target, revisions and conversion reports.
 Generated exports also retain source/asset provenance and backend versions.
 
-Define and enforce a versioned Brickwright project contract containing all authored
+Define and enforce a versioned CrispWright project contract containing all authored
 representations, circuit/controller data, device choice, assets, and migration
 metadata. Add autosave, crash recovery, recent projects, and a readable compatibility
 report for old or newer files.

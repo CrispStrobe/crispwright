@@ -49,7 +49,7 @@ One commit touches: `scripts/sync-sb3creator.mjs`, the pins, `LIVE_X86_SB3` in
 `test/pin-move-chain.test.mjs` and `test/lego-spike-roundtrip.test.mjs`, and
 deletes every speaker entry in `test/seated-part-matches-declared-name.test.mjs`
 (that test fails when its counts drop, so the entries must go in the same
-commit). Brickwright's bw-circuit-ui pin must be at `fa996cfb` or later (the
+commit). CrispWright's bw-circuit-ui pin must be at `fa996cfb` or later (the
 keep-seats device fix, bw-circuit-ui #241).
 
 ### Full matrix: 27 failing rows

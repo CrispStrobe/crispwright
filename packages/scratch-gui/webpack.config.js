@@ -218,6 +218,46 @@ class AnonymousPartArtChunksPlugin {
     }
 }
 
+/**
+ * Fold every examples/<id>/circuit*.json into examples/<id>/circuits.json, keyed by file
+ * name. Vercel refuses deployments of more than 15,000 files and 3,125 of the site's
+ * files were per-board circuit variants (owner decision 2026-12-22: pack them). The app
+ * reads members through src/lib/example-files.js. Runs after the examples copy.
+ */
+const CIRCUIT_MEMBER = /^examples\/([^/]+)\/(circuit[^/]*\.json)$/;
+class ExampleCircuitPackPlugin {
+    apply (compiler) {
+        compiler.hooks.thisCompilation.tap('ExampleCircuitPack', compilation => {
+            compilation.hooks.processAssets.tap({
+                name: 'ExampleCircuitPack',
+                stage: webpack.Compilation.PROCESS_ASSETS_STAGE_PRE_PROCESS
+            }, assets => {
+                const packs = new Map();
+                for (const name of Object.keys(assets)) {
+                    const match = CIRCUIT_MEMBER.exec(name);
+                    if (!match || match[2] === 'circuits.json') continue;
+                    const text = assets[name].source().toString();
+                    let value;
+                    try {
+                        value = JSON.parse(text);
+                    } catch (error) {
+                        compilation.errors.push(new webpack.WebpackError(`${name}: not JSON (${error.message})`));
+                        continue;
+                    }
+                    if (!packs.has(match[1])) packs.set(match[1], {});
+                    packs.get(match[1])[match[2]] = value;
+                    compilation.deleteAsset(name);
+                }
+                for (const [dir, members] of packs) {
+                    const sorted = Object.fromEntries(Object.keys(members).sort().map(key => [key, members[key]]));
+                    compilation.emitAsset(`examples/${dir}/circuits.json`,
+                        new webpack.sources.RawSource(JSON.stringify(sorted)));
+                }
+            });
+        });
+    }
+}
+
 /** Emit generated build identity without pretending in-memory bytes are a CopyPlugin path. */
 class BuildManifestPlugin {
     apply (compiler) {
@@ -535,6 +575,7 @@ const buildConfig = baseConfig.clone()
         template: 'src/playground/index.ejs',
         title: 'Brickwright'
     }))
+    .addPlugin(new ExampleCircuitPackPlugin())
     .addPlugin(new CopyWebpackPlugin({
         patterns: [
             {
@@ -575,6 +616,9 @@ const buildConfig = baseConfig.clone()
                 // Code and Circuit use the same gallery metadata.
                 from: 'examples',
                 to: 'examples',
+                // EXPECTED.md is a test input (lesson asserts read from the source tree), never
+                // fetched by the app; its 839 copies pushed the site past Vercel's 15,000-file cap.
+                globOptions: {ignore: ['**/EXPECTED.md']},
                 transform: addExampleTargets,
                 noErrorOnMissing: true
             },
