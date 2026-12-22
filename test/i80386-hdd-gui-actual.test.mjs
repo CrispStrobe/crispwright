@@ -578,8 +578,8 @@ def fixture_v5():
     native_files={'/usr/bin/fc-match':ROW(b'font-tool'),'/usr/lib/libfontconfig-selected.so':ROW(b'font-library'),
       FIXTURE_CHECKOUT+'/gui-inputs/native-font/fonts/selected.ttf':ROW(b'font'),FIXTURE_CHECKOUT+'/gui-inputs/native-font/NOTICE':ROW(b'notice')}
     request['runtime']['files'].update(native_files)
-    request['installedFiles']['node_modules/cw-circuit-ui/package.json']=ROW(b'current-cui-package')
-    request['installedFiles']['node_modules/cw-circuit-ui/src/current.js']=ROW(b'current-cui-source')
+    request['installedFiles']['node_modules/bw-circuit-ui/package.json']=ROW(b'current-cui-package')
+    request['installedFiles']['node_modules/bw-circuit-ui/src/current.js']=ROW(b'current-cui-source')
     for stage in ('before','after'):files['installed.'+stage+'.json']=E(request['installedFiles'])
     native_runtime={'files':{path:{'bytes':row['byteLength'],'sha256':row['sha256']} for path,row in native_files.items() if path in ('/usr/bin/fc-match','/usr/lib/libfontconfig-selected.so')},'aliases':{},'directoryAliases':{}}
     source={'head':'e'*40,'tree':'f'*40,'files':{path:{'sha256':H(('native-source:'+path).encode())} for path in r.NATIVE_FONT_SOURCE}}
@@ -1026,7 +1026,7 @@ class Originals(unittest.TestCase):
         if typed:template.update(schema='bw.gui-hdd.inventory-template.v3',emptyPythonSources=self.empty_selection())
         if finite:
             template.update(schema='bw.gui-hdd.inventory-template.v'+str(finite_version),emptyPythonSources=self.empty_selection(),files=sorted(template['files']),libraries=['/usr/lib/libselected.so'],scope=finite_scope_fixture(finite_version))
-            request['installedFiles']['node_modules/cw-circuit-ui/package.json']=ROW(b'cui')
+            request['installedFiles']['node_modules/bw-circuit-ui/package.json']=ROW(b'cui')
         if finite and finite_version in (7,8,9,10):
             template['dependencyPins']=copy.deepcopy(c.FINITE_V7_PINS)
             request['source']['files']['vendor-pins.json']=ROW(E(c.FINITE_V7_PINS))
@@ -1460,7 +1460,7 @@ class Originals(unittest.TestCase):
               'GITHUB_ACTOR':'CrispStrobe','GITHUB_RUN_ID':'200','GITHUB_RUN_ATTEMPT':'1','GITHUB_JOB':'actual',
               'BW_EXPECTED_HEAD':'a'*40,'GH_TOKEN':'manufactured-not-a-credential'}
             def regular(path,cap):
-                if str(path)==str(checkout/'vendor-pins.json'):return E({'bw-board':c.BOARD,'cw-circuit-ui':c.HISTORICAL_CUI,'sb3-creator':c.SB3})
+                if str(path)==str(checkout/'vendor-pins.json'):return E({'bw-board':c.BOARD,'bw-circuit-ui':c.HISTORICAL_CUI,'sb3-creator':c.SB3})
                 return original_regular(path,cap)
             def check_file(path,row):
                 name=str(path).removeprefix(str(checkout)+'/')
@@ -1632,7 +1632,7 @@ class Originals(unittest.TestCase):
               'GITHUB_ACTOR':'CrispStrobe','GITHUB_RUN_ID':'200','GITHUB_RUN_ATTEMPT':'1','GITHUB_JOB':'actual',
               'BW_EXPECTED_HEAD':'a'*40,'GH_TOKEN':'manufactured-not-a-credential'}
             def regular(path,cap):
-                if str(path)==str(checkout/'vendor-pins.json'):return E({'bw-board':c.BOARD,'cw-circuit-ui':c.HISTORICAL_CUI,'sb3-creator':c.SB3})
+                if str(path)==str(checkout/'vendor-pins.json'):return E({'bw-board':c.BOARD,'bw-circuit-ui':c.HISTORICAL_CUI,'sb3-creator':c.SB3})
                 return original_regular(path,cap)
             def check_file(path,row):
                 name=str(path).removeprefix(str(checkout)+'/')
@@ -1734,7 +1734,7 @@ class Originals(unittest.TestCase):
                 def api(self,*args):raise AssertionError('preflight must not acquire metadata/frontend')
                 def run(self,*args):raise AssertionError('preflight must not generate or execute a guest')
             def regular(path,cap):
-                if pathlib.Path(path).name=='vendor-pins.json':return E({'bw-board':c.BOARD,'cw-circuit-ui':c.HISTORICAL_CUI,'sb3-creator':c.SB3})
+                if pathlib.Path(path).name=='vendor-pins.json':return E({'bw-board':c.BOARD,'bw-circuit-ui':c.HISTORICAL_CUI,'sb3-creator':c.SB3})
                 return original_regular(path,cap)
             def inventory(path):
                 prefix=str(path).removeprefix(str(checkout)+'/')+'/'
@@ -2178,7 +2178,7 @@ class Originals(unittest.TestCase):
         for index in range(12056):
             h=hashlib.sha256(str(index).encode()).hexdigest()[:40]
             tree['tree'].append({'path':'manufactured/'+h+'/'+str(index),'mode':'100644','type':'blob','sha':h,'size':index+1,
-              'url':'https://api.github.com/repos/CrispStrobe/crispwright/git/blobs/'+h})
+              'url':'https://api.github.com/repos/CrispStrobe/brickwright-lite/git/blobs/'+h})
         raw=E(tree);self.assertTrue(3330000<len(raw)<3400000);self.assertEqual(len(tree['tree']),12057)
         proof['tree']=dict(ROW(raw),base64=base64.b64encode(raw).decode());unpacked=E(proof)
         self.assertGreater(len(unpacked),r.JSON_CAP)
@@ -3182,7 +3182,7 @@ class Originals(unittest.TestCase):
                 (checkout/'event.json').write_bytes(E(event));env={'GITHUB_EVENT_PATH':str(checkout/'event.json'),'GITHUB_WORKSPACE':str(checkout),'GITHUB_REPOSITORY':c.REPOSITORY,'GITHUB_EVENT_NAME':'pull_request','GITHUB_ACTOR':'CrispStrobe','GITHUB_RUN_ATTEMPT':'1','GITHUB_RUN_ID':'200','GITHUB_JOB':'actual','BW_EXPECTED_HEAD':'a'*40}
                 original_regular=c.regular
                 def regular(path,cap):
-                    if str(path)==str(checkout/'vendor-pins.json'):return E({'bw-board':c.BOARD,'cw-circuit-ui':c.HISTORICAL_CUI,'sb3-creator':c.SB3})
+                    if str(path)==str(checkout/'vendor-pins.json'):return E({'bw-board':c.BOARD,'bw-circuit-ui':c.HISTORICAL_CUI,'sb3-creator':c.SB3})
                     return original_regular(path,cap)
                 def inventory(path,*args):
                     prefix=str(path).removeprefix(str(checkout)+'/');order.append('installed:'+prefix)
@@ -3201,7 +3201,7 @@ class Originals(unittest.TestCase):
                     def __init__(self,root_,output,env_):self.env=env_;self.output=output
                     def git(self,args):return (('a'*40 if args[1]=='HEAD' else 'b'*40)+'\n').encode() if args[0]=='rev-parse' else ('source:'+args[-1].split(':',1)[1]).encode()
                 def stage(request_,expected_,root_,host,output,preflight):
-                    order.append('font-stage');self.assertIn('runtime',order);self.assertIn('installed:node_modules/cw-circuit-ui',order)
+                    order.append('font-stage');self.assertIn('runtime',order);self.assertIn('installed:node_modules/bw-circuit-ui',order)
                     self.assertTrue(all('source:'+path in order for path in c.SOURCE));return checkout/'gui-inputs/native-font'
                 with patch.object(c,'regular',side_effect=regular),patch.object(c,'inventory',side_effect=inventory),patch.object(c,'check_file',side_effect=check_file),patch.object(c,'observe_python_startup',return_value=(b'manufactured startup',{})),patch.object(c,'observe_runtime',side_effect=runtime),patch.object(c,'prepare_native_font',side_effect=stage):
                     status=c.execute(raw,pin,checkout,checkout/'gui-setup/preflight',env,factory=Fake,preflight=True)
@@ -3258,7 +3258,7 @@ class Originals(unittest.TestCase):
         value,raw,expected,events=self.finite_inventory_fixture()
         self.assertEqual(value['schema'],'bw.gui-hdd.inventory-original.v4',value.get('firstFailure'))
         result=r.verify_inventory_original(E(value),raw,expected);self.assertEqual(result['schema'],'bw.gui-hdd.inventory-reader.v4')
-        self.assertIn(('installed','/checkout/node_modules/cw-circuit-ui'),events)
+        self.assertIn(('installed','/checkout/node_modules/bw-circuit-ui'),events)
         for key in ('fontSelectionProved','browserFontSelectionProved','guestApproved'):self.assertIs(value[key],False)
         self.assertFalse(value['scope']['globalFontDiscovery']);self.assertFalse(result['actualRequestSupported'])
         self.assertEqual(sum(event[0]=='git' for event in events),2+len(c.SOURCE))
@@ -3365,7 +3365,7 @@ class Originals(unittest.TestCase):
         value,raw,expected,_=self.finite_inventory_fixture()
         for cut in ('cui','guard-source','guard-setup','guest','scope','event'):
             changed=copy.deepcopy(value)
-            if cut=='cui':del changed['installedFiles']['node_modules/cw-circuit-ui/package.json']
+            if cut=='cui':del changed['installedFiles']['node_modules/bw-circuit-ui/package.json']
             elif cut.startswith('guard-'):
                 guard=D(base64.b64decode(changed['guardAdmission']['base64']))
                 if cut=='guard-source':guard['source']['tree']='f'*40
@@ -3422,7 +3422,7 @@ class Originals(unittest.TestCase):
         value['schema']='bw.gui-hdd.inventory-original.v6';value['templateSha256']=H(raw)
         value['event']=dict(ROW(event_raw),base64=base64.b64encode(event_raw).decode())
         value['platform']['GITHUB_JOB']='finite-inventory-six'
-        value['installedFiles']['node_modules/cw-circuit-ui/src/index.js']=ROW(b'actual index')
+        value['installedFiles']['node_modules/bw-circuit-ui/src/index.js']=ROW(b'actual index')
         guard=D(base64.b64decode(value['guardAdmission']['base64']))
         guard.update(schema='bw.gui-hdd.finite-inventory-guard.v6',templateSha256=H(raw),eventSha256=H(event_raw))
         guard['platform']['GITHUB_JOB']='finite-inventory-six'
@@ -3440,7 +3440,7 @@ class Originals(unittest.TestCase):
         source=copy.deepcopy(value['source']);source['files']['vendor-pins.json']=vendor_row
         value['source']=source;expected['source']=source
         for name in tuple(value['installedFiles']):
-            if name.startswith('node_modules/cw-circuit-ui/'):
+            if name.startswith('node_modules/bw-circuit-ui/'):
                 value['installedFiles'][name]=ROW(('synthetic-408:'+name).encode())
         for name,(size,sha256) in c.FINITE_V7_CUI_WITNESSES.items():
             value['installedFiles'][name]={'byteLength':size,'sha256':sha256}
@@ -3495,9 +3495,9 @@ class Originals(unittest.TestCase):
         old,old_raw,old_expected=self.finite_v7_packet()
         old6,raw6,expected6=self.finite_v6_packet()
         current,raw,expected=self.finite_v8_packet()
-        pins={'bw-board':'2'*40,'cw-circuit-ui':'3'*40,'sb3-creator':'5'*40}
+        pins={'bw-board':'2'*40,'bw-circuit-ui':'3'*40,'sb3-creator':'5'*40}
         witnesses={name:(size+1,'4'*64) for name,(size,digest_) in c.FINITE_V8_CUI_WITNESSES.items()}
-        with patch.object(c,'CURRENT_SB3',pins['sb3-creator']),patch.object(r,'CURRENT_SB3',pins['sb3-creator']),patch.object(c,'CURRENT_BOARD',pins['bw-board']),patch.object(c,'CUI',pins['cw-circuit-ui']),patch.object(r,'CURRENT_BOARD',pins['bw-board']),patch.object(r,'CUI_V8',pins['cw-circuit-ui']),patch.object(c,'FINITE_V8_PINS',pins),patch.object(r,'FINITE_V8_PINS',pins),patch.object(c,'FINITE_V8_CUI_WITNESSES',witnesses),patch.object(r,'FINITE_V8_CUI_WITNESSES',witnesses):
+        with patch.object(c,'CURRENT_SB3',pins['sb3-creator']),patch.object(r,'CURRENT_SB3',pins['sb3-creator']),patch.object(c,'CURRENT_BOARD',pins['bw-board']),patch.object(c,'CUI',pins['bw-circuit-ui']),patch.object(r,'CURRENT_BOARD',pins['bw-board']),patch.object(r,'CUI_V8',pins['bw-circuit-ui']),patch.object(c,'FINITE_V8_PINS',pins),patch.object(r,'FINITE_V8_PINS',pins),patch.object(c,'FINITE_V8_CUI_WITNESSES',witnesses),patch.object(r,'FINITE_V8_CUI_WITNESSES',witnesses):
             for module in (c,r):module.finite_v6_template(raw6,H(raw6))
             self.assertEqual(r.verify_inventory_original(E(old6),raw6,expected6)['schema'],'bw.gui-hdd.inventory-reader.v6')
             # Real historical parser/guard/reader continue accepting old identities.
@@ -3654,9 +3654,9 @@ class Originals(unittest.TestCase):
         oldpins=copy.deepcopy(c.FINITE_V8_PINS);oldwitness=copy.deepcopy(c.FINITE_V8_CUI_WITNESSES)
         self.assertIsNot(c.FINITE_V8_CUI_WITNESSES,c.FINITE_V9_CUI_WITNESSES)
         self.assertIsNot(r.FINITE_V8_CUI_WITNESSES,r.FINITE_V9_CUI_WITNESSES)
-        pins={'bw-board':'2'*40,'cw-circuit-ui':'3'*40,'sb3-creator':'5'*40}
+        pins={'bw-board':'2'*40,'bw-circuit-ui':'3'*40,'sb3-creator':'5'*40}
         witnesses={name:(size+1,'4'*64) for name,(size,digest_) in c.FINITE_V9_CUI_WITNESSES.items()}
-        with patch.object(c,'CURRENT_BOARD',pins['bw-board']),patch.object(r,'CURRENT_BOARD',pins['bw-board']),patch.object(c,'CUI',pins['cw-circuit-ui']),patch.object(r,'CUI_V8',pins['cw-circuit-ui']),patch.object(c,'CURRENT_SB3',pins['sb3-creator']),patch.object(r,'CURRENT_SB3',pins['sb3-creator']),patch.object(c,'FINITE_V9_PINS',pins),patch.object(r,'FINITE_V9_PINS',pins),patch.object(c,'FINITE_V9_CUI_WITNESSES',witnesses),patch.object(r,'FINITE_V9_CUI_WITNESSES',witnesses):
+        with patch.object(c,'CURRENT_BOARD',pins['bw-board']),patch.object(r,'CURRENT_BOARD',pins['bw-board']),patch.object(c,'CUI',pins['bw-circuit-ui']),patch.object(r,'CUI_V8',pins['bw-circuit-ui']),patch.object(c,'CURRENT_SB3',pins['sb3-creator']),patch.object(r,'CURRENT_SB3',pins['sb3-creator']),patch.object(c,'FINITE_V9_PINS',pins),patch.object(r,'FINITE_V9_PINS',pins),patch.object(c,'FINITE_V9_CUI_WITNESSES',witnesses),patch.object(r,'FINITE_V9_CUI_WITNESSES',witnesses):
             for module in (c,r):
                 self.assertEqual(module.FINITE_V8_PINS,oldpins);self.assertEqual(module.FINITE_V8_CUI_WITNESSES,oldwitness)
                 module.finite_v8_template(oldraw,H(oldraw))
@@ -3836,8 +3836,8 @@ class Originals(unittest.TestCase):
             value=c.inventory_observation(raw,pin,pathlib.Path('/checkout'),env,'/out/a.json')
         self.assertEqual(value['schema'],'bw.gui-hdd.inventory-original.v9',value.get('firstFailure'))
         self.assertEqual(scan.call_count,4)
-        self.assertNotIn('node_modules/cw-circuit-ui/src/current.js',value['installedFiles'])
-        self.assertEqual(value['installedFiles']['node_modules/cw-circuit-ui/src/index.js'],selected['node_modules/cw-circuit-ui/src/index.js'])
+        self.assertNotIn('node_modules/bw-circuit-ui/src/current.js',value['installedFiles'])
+        self.assertEqual(value['installedFiles']['node_modules/bw-circuit-ui/src/index.js'],selected['node_modules/bw-circuit-ui/src/index.js'])
         expected={'schema':'bw.gui-hdd.inventory-admission.v9','source':value['source'],
           'template':ROW(raw),'original':ROW(E(value)),'runId':90,'workflowSha':'d'*40,
           'bootstrapSource':copy.deepcopy(c.BOOTSTRAP_SOURCE),'dependencyPins':copy.deepcopy(c.FINITE_V9_PINS),
@@ -3862,8 +3862,8 @@ class Originals(unittest.TestCase):
                 guard['vendorPinsOriginal']['sha256']='0'*64
                 guard_raw=E(guard);changed['guardAdmission']=dict(ROW(guard_raw),base64=base64.b64encode(guard_raw).decode())
             elif cut=='vendor-source':admission['source']['files']['vendor-pins.json']['sha256']='0'*64
-            elif cut=='wrong-408':admission['dependencyPins']['cw-circuit-ui']=c.HISTORICAL_CUI
-            elif cut=='missing-index':del changed['installedFiles']['node_modules/cw-circuit-ui/src/index.js']
+            elif cut=='wrong-408':admission['dependencyPins']['bw-circuit-ui']=c.HISTORICAL_CUI
+            elif cut=='missing-index':del changed['installedFiles']['node_modules/bw-circuit-ui/src/index.js']
             else:changed['platform']['GITHUB_JOB']='finite-inventory-six'
             admission['original']=ROW(E(changed))
             with self.subTest(cut=cut),self.assertRaises(ValueError):r.verify_inventory_original_v9(E(changed),raw,admission)
@@ -3931,9 +3931,9 @@ class Originals(unittest.TestCase):
         value,raw,expected=self.finite_v7_packet()
         for cut in ('old-91','missing-index','empty-index','wrong-vendor-source','wrong-run','wrong-workflow','wrong-variable','false-guest'):
             changed=copy.deepcopy(value);selected=copy.deepcopy(expected)
-            if cut=='old-91':selected['dependencyPins']['cw-circuit-ui']=c.HISTORICAL_CUI
-            elif cut=='missing-index':del changed['installedFiles']['node_modules/cw-circuit-ui/src/index.js']
-            elif cut=='empty-index':changed['installedFiles']['node_modules/cw-circuit-ui/src/index.js']=ROW(b'')
+            if cut=='old-91':selected['dependencyPins']['bw-circuit-ui']=c.HISTORICAL_CUI
+            elif cut=='missing-index':del changed['installedFiles']['node_modules/bw-circuit-ui/src/index.js']
+            elif cut=='empty-index':changed['installedFiles']['node_modules/bw-circuit-ui/src/index.js']=ROW(b'')
             elif cut=='wrong-vendor-source':selected['source']['files']['vendor-pins.json']['sha256']='0'*64
             elif cut=='wrong-run':selected['runId']+=1
             elif cut=='wrong-workflow':selected['workflowSha']='0'*40
@@ -3953,13 +3953,13 @@ class Originals(unittest.TestCase):
             path=sorted(c.FINITE_V7_CUI_WITNESSES)[0]
             if cut=='complete-old':
                 for name in changed['installedFiles']:
-                    if name.startswith('node_modules/cw-circuit-ui/'):
+                    if name.startswith('node_modules/bw-circuit-ui/'):
                         changed['installedFiles'][name]=ROW(('synthetic-old:'+name).encode())
             elif cut in ('one-old','coherent-repin'):
                 changed['installedFiles'][path]=ROW(('synthetic-old:'+path).encode())
                 if cut=='coherent-repin':
-                    selected['dependencyPins']['cw-circuit-ui']=c.HISTORICAL_CUI
-                    changed['dependencyPins']['cw-circuit-ui']=c.HISTORICAL_CUI
+                    selected['dependencyPins']['bw-circuit-ui']=c.HISTORICAL_CUI
+                    changed['dependencyPins']['bw-circuit-ui']=c.HISTORICAL_CUI
             elif cut=='one-missing':del changed['installedFiles'][path]
             else:changed['installedFiles'][path+'-alias']=changed['installedFiles'].pop(path)
             selected['original']=ROW(E(changed))
@@ -3988,8 +3988,8 @@ class Originals(unittest.TestCase):
             value=c.inventory_observation(raw,pin,pathlib.Path('/checkout'),env,'/out/a.json')
         self.assertEqual(value['schema'],'bw.gui-hdd.inventory-original.v7',value.get('firstFailure'))
         self.assertEqual(scan.call_count,4)
-        self.assertNotIn('node_modules/cw-circuit-ui/src/current.js',value['installedFiles'])
-        self.assertEqual(value['installedFiles']['node_modules/cw-circuit-ui/src/index.js'],selected['node_modules/cw-circuit-ui/src/index.js'])
+        self.assertNotIn('node_modules/bw-circuit-ui/src/current.js',value['installedFiles'])
+        self.assertEqual(value['installedFiles']['node_modules/bw-circuit-ui/src/index.js'],selected['node_modules/bw-circuit-ui/src/index.js'])
         expected={'schema':'bw.gui-hdd.inventory-admission.v7','source':value['source'],
           'template':ROW(raw),'original':ROW(E(value)),'runId':90,'workflowSha':'d'*40,
           'dependencyPins':copy.deepcopy(c.FINITE_V7_PINS),
@@ -4003,8 +4003,8 @@ class Originals(unittest.TestCase):
                 guard['vendorPinsOriginal']['sha256']='0'*64
                 guard_raw=E(guard);changed['guardAdmission']=dict(ROW(guard_raw),base64=base64.b64encode(guard_raw).decode())
             elif cut=='vendor-source':admission['source']['files']['vendor-pins.json']['sha256']='0'*64
-            elif cut=='wrong-408':admission['dependencyPins']['cw-circuit-ui']=c.HISTORICAL_CUI
-            elif cut=='missing-index':del changed['installedFiles']['node_modules/cw-circuit-ui/src/index.js']
+            elif cut=='wrong-408':admission['dependencyPins']['bw-circuit-ui']=c.HISTORICAL_CUI
+            elif cut=='missing-index':del changed['installedFiles']['node_modules/bw-circuit-ui/src/index.js']
             else:changed['platform']['GITHUB_JOB']='finite-inventory-six'
             admission['original']=ROW(E(changed))
             with self.subTest(cut=cut),self.assertRaises(ValueError):r.verify_inventory_original(E(changed),raw,admission)
@@ -4025,8 +4025,8 @@ class Originals(unittest.TestCase):
             value=c.inventory_observation(raw,pin,pathlib.Path('/checkout'),env,'/out/a.json')
         self.assertEqual(value['schema'],'bw.gui-hdd.inventory-original.v8',value.get('firstFailure'))
         self.assertEqual(scan.call_count,4)
-        self.assertNotIn('node_modules/cw-circuit-ui/src/current.js',value['installedFiles'])
-        self.assertEqual(value['installedFiles']['node_modules/cw-circuit-ui/src/index.js'],selected['node_modules/cw-circuit-ui/src/index.js'])
+        self.assertNotIn('node_modules/bw-circuit-ui/src/current.js',value['installedFiles'])
+        self.assertEqual(value['installedFiles']['node_modules/bw-circuit-ui/src/index.js'],selected['node_modules/bw-circuit-ui/src/index.js'])
         expected={'schema':'bw.gui-hdd.inventory-admission.v8','source':value['source'],
           'template':ROW(raw),'original':ROW(E(value)),'runId':90,'workflowSha':'d'*40,
           'bootstrapSource':copy.deepcopy(c.BOOTSTRAP_SOURCE),'dependencyPins':copy.deepcopy(c.FINITE_V8_PINS),
@@ -4051,8 +4051,8 @@ class Originals(unittest.TestCase):
                 guard['vendorPinsOriginal']['sha256']='0'*64
                 guard_raw=E(guard);changed['guardAdmission']=dict(ROW(guard_raw),base64=base64.b64encode(guard_raw).decode())
             elif cut=='vendor-source':admission['source']['files']['vendor-pins.json']['sha256']='0'*64
-            elif cut=='wrong-408':admission['dependencyPins']['cw-circuit-ui']=c.HISTORICAL_CUI
-            elif cut=='missing-index':del changed['installedFiles']['node_modules/cw-circuit-ui/src/index.js']
+            elif cut=='wrong-408':admission['dependencyPins']['bw-circuit-ui']=c.HISTORICAL_CUI
+            elif cut=='missing-index':del changed['installedFiles']['node_modules/bw-circuit-ui/src/index.js']
             else:changed['platform']['GITHUB_JOB']='finite-inventory-six'
             admission['original']=ROW(E(changed))
             with self.subTest(cut=cut),self.assertRaises(ValueError):r.verify_inventory_original(E(changed),raw,admission)
@@ -4068,8 +4068,8 @@ class Originals(unittest.TestCase):
             for name in tiny_witnesses:
                 path=checkout/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(b'synthetic-408')
             witness=checkout/sorted(tiny_witnesses)[0]
-            index=checkout/'node_modules/cw-circuit-ui/src/index.js'
-            self.assertFalse((checkout/'node_modules/cw-circuit-ui/src/current.js').exists())
+            index=checkout/'node_modules/bw-circuit-ui/src/index.js'
+            self.assertFalse((checkout/'node_modules/bw-circuit-ui/src/current.js').exists())
             for state in ('present','missing','empty','stale-witness'):
                 if state=='missing':index.unlink()
                 elif state=='empty':index.write_bytes(b'')
@@ -4097,10 +4097,10 @@ class Originals(unittest.TestCase):
                         selected['original' if state=='present' else 'failure']=ROW(E(value))
                         if state=='present':
                             self.assertEqual(value['schema'],'bw.gui-hdd.inventory-original.v7',value.get('firstFailure'))
-                            self.assertEqual(value['installedFiles']['node_modules/cw-circuit-ui/src/index.js'],ROW(b'synthetic-408'))
+                            self.assertEqual(value['installedFiles']['node_modules/bw-circuit-ui/src/index.js'],ROW(b'synthetic-408'))
                             self.assertEqual(r.verify_inventory_original(E(value),raw,selected)['schema'],'bw.gui-hdd.inventory-reader.v7')
                         else:
-                            self.assertEqual(value['installedProgress']['path'],str(witness.relative_to(checkout)) if state=='stale-witness' else 'node_modules/cw-circuit-ui/src/index.js')
+                            self.assertEqual(value['installedProgress']['path'],str(witness.relative_to(checkout)) if state=='stale-witness' else 'node_modules/bw-circuit-ui/src/index.js')
                             self.assertFalse(value['qualified']);self.assertFalse(value['guestApproved'])
                             if state=='stale-witness':
                                 self.assertEqual(value['installedProgress']['file']['sha256'],H(b'old-91'))
@@ -4118,8 +4118,8 @@ class Originals(unittest.TestCase):
             self.assertFalse(D(output.getvalue().encode())['qualified'])
         for cut in ('missing-index','empty-index','wrong-variable','wrong-label','old-job'):
             changed=copy.deepcopy(value);selected=copy.deepcopy(expected)
-            if cut=='missing-index':del changed['installedFiles']['node_modules/cw-circuit-ui/src/index.js']
-            elif cut=='empty-index':changed['installedFiles']['node_modules/cw-circuit-ui/src/index.js']=ROW(b'')
+            if cut=='missing-index':del changed['installedFiles']['node_modules/bw-circuit-ui/src/index.js']
+            elif cut=='empty-index':changed['installedFiles']['node_modules/bw-circuit-ui/src/index.js']=ROW(b'')
             elif cut=='wrong-variable':selected['repositoryVariables']['BW_FINITE_INVENTORY_V6_SHA256']='0'*64
             elif cut=='wrong-label':
                 event=D(base64.b64decode(changed['event']['base64']));event['label']['name']='x86-hdd-gui-finite-inventory-v5'
@@ -4193,8 +4193,8 @@ class Originals(unittest.TestCase):
             value=c.inventory_observation(raw,pin,pathlib.Path('/checkout'),env,'/out/a.json')
         self.assertEqual(value['schema'],'bw.gui-hdd.inventory-original.v6',value.get('firstFailure'))
         self.assertEqual(scan.call_count,4)
-        self.assertEqual(value['installedFiles']['node_modules/cw-circuit-ui/src/index.js'],ROW(b'critical'))
-        self.assertNotIn('node_modules/cw-circuit-ui/src/current.js',value['installedFiles'])
+        self.assertEqual(value['installedFiles']['node_modules/bw-circuit-ui/src/index.js'],ROW(b'critical'))
+        self.assertNotIn('node_modules/bw-circuit-ui/src/current.js',value['installedFiles'])
         expected={'schema':'bw.gui-hdd.inventory-admission.v6','source':D(self.files['source.before.json']),
           'template':ROW(raw),'original':ROW(E(value)),'runId':90,'workflowSha':'d'*40,
           'repositoryVariables':{'BW_FINITE_INVENTORY_V6_SHA256':pin,
@@ -4210,8 +4210,8 @@ class Originals(unittest.TestCase):
                 path=checkout/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(b'critical')
             zero=checkout/'node_modules/bw-board/docs/receipts/empty.stdout'
             zero.parent.mkdir(parents=True,exist_ok=True);zero.write_bytes(b'')
-            self.assertFalse((checkout/'node_modules/cw-circuit-ui/src/current.js').exists())
-            index=checkout/'node_modules/cw-circuit-ui/src/index.js'
+            self.assertFalse((checkout/'node_modules/bw-circuit-ui/src/current.js').exists())
+            index=checkout/'node_modules/bw-circuit-ui/src/index.js'
             for state in ('present','missing','empty'):
                 if state=='missing':index.unlink()
                 elif state=='empty':index.write_bytes(b'')
@@ -4235,33 +4235,33 @@ class Originals(unittest.TestCase):
                 selected['original' if state=='present' else 'failure']=ROW(E(value))
                 if state=='present':
                     self.assertEqual(value['schema'],'bw.gui-hdd.inventory-original.v6',value.get('firstFailure'))
-                    self.assertEqual(value['installedFiles']['node_modules/cw-circuit-ui/src/index.js'],ROW(b'critical'))
-                    self.assertNotIn('node_modules/cw-circuit-ui/src/current.js',value['installedFiles'])
+                    self.assertEqual(value['installedFiles']['node_modules/bw-circuit-ui/src/index.js'],ROW(b'critical'))
+                    self.assertNotIn('node_modules/bw-circuit-ui/src/current.js',value['installedFiles'])
                     self.assertEqual(r.verify_inventory_original(E(value),raw,selected)['schema'],'bw.gui-hdd.inventory-reader.v6')
                 else:
-                    self.assertEqual(value['installedProgress']['path'],'node_modules/cw-circuit-ui/src/index.js')
+                    self.assertEqual(value['installedProgress']['path'],'node_modules/bw-circuit-ui/src/index.js')
                     self.assertFalse(value['qualified']);self.assertFalse(value['guestApproved'])
                     self.assertEqual(r.verify_inventory_failure(E(value),raw,selected)['schema'],'bw.gui-hdd.inventory-failure-reader.v6')
             index.write_bytes(b'critical')
             old_basis={'installedProgress':{'package':None,'path':None,'entryStat':None,'file':None,
               'completedPrefixes':[],'completedRows':0,'totalBytes':0}}
             with self.assertRaisesRegex(ValueError,'missing source-fixed installed package/module role'):
-                c.installed_inventory_v5(checkout/'node_modules/cw-circuit-ui','node_modules/cw-circuit-ui',
+                c.installed_inventory_v5(checkout/'node_modules/bw-circuit-ui','node_modules/bw-circuit-ui',
                     old_basis,checkout,c.INSTALLED_V5_CRITICAL)
-            self.assertEqual(old_basis['installedProgress']['path'],'node_modules/cw-circuit-ui/src/current.js')
+            self.assertEqual(old_basis['installedProgress']['path'],'node_modules/bw-circuit-ui/src/current.js')
     def test_finite_v6_global_cap_refusal_keeps_admissible_partial_progress(self):
         with tempfile.TemporaryDirectory(dir=root.parent) as temporary:
             checkout=pathlib.Path(temporary)
-            path=checkout/'node_modules/cw-circuit-ui/package.json'
+            path=checkout/'node_modules/bw-circuit-ui/package.json'
             path.parent.mkdir(parents=True);path.write_bytes(b'x')
             for dimension in ('rows','bytes'):
                 progress={'package':None,'path':None,'entryStat':None,'file':None,
                   'completedPrefixes':['node_modules/bw-board'],'completedRows':16384 if dimension=='rows' else 1,
                   'totalBytes':1 if dimension=='rows' else 4*c.BUILD_CAP}
                 with self.subTest(dimension=dimension),self.assertRaisesRegex(ValueError,'finite v6 aggregate'):
-                    c.installed_inventory_v5(path.parent,'node_modules/cw-circuit-ui',
+                    c.installed_inventory_v5(path.parent,'node_modules/bw-circuit-ui',
                       {'installedProgress':progress},checkout,c.INSTALLED_V6_CRITICAL)
-                self.assertEqual(progress['path'],'node_modules/cw-circuit-ui/package.json')
+                self.assertEqual(progress['path'],'node_modules/bw-circuit-ui/package.json')
                 self.assertEqual(progress['completedRows'],16384 if dimension=='rows' else 1)
                 self.assertEqual(progress['totalBytes'],1 if dimension=='rows' else 4*c.BUILD_CAP)
                 r.installed_progress_v5(progress)
@@ -4277,7 +4277,7 @@ class Originals(unittest.TestCase):
                 path=checkout/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(b'critical')
             receipt=checkout/'node_modules/bw-board/docs/receipts/zero.stdout'
             receipt.parent.mkdir(parents=True,exist_ok=True);receipt.write_bytes(b'')
-            failed=checkout/'node_modules/cw-circuit-ui/src/current.js';failed.write_bytes(b'')
+            failed=checkout/'node_modules/bw-circuit-ui/src/current.js';failed.write_bytes(b'')
             genuine=c.installed_inventory_v5
             def installed(selected_root,prefix,failure,checkout_root):
                 self.assertEqual(selected_root,checkout_root/prefix)
@@ -4290,7 +4290,7 @@ class Originals(unittest.TestCase):
                     value=c.inventory_observation(raw,pin,pathlib.Path('/checkout'),env,'/out/a.json')
         self.assertEqual(value['schema'],'bw.gui-hdd.inventory-failure.v5')
         self.assertEqual(value['firstFailure']['phase'],'inventory-installed',value['firstFailure'])
-        self.assertEqual(value['firstFailure']['path'],'node_modules/cw-circuit-ui/src/current.js')
+        self.assertEqual(value['firstFailure']['path'],'node_modules/bw-circuit-ui/src/current.js')
         self.assertEqual(value['installedProgress']['completedPrefixes'],['node_modules/bw-board'])
         expected={'schema':'bw.gui-hdd.inventory-failure-expectation.v5','source':D(self.files['source.before.json']),
           'template':ROW(raw),'failure':ROW(E(value)),'runId':90,'workflowSha':'d'*40}
@@ -4325,7 +4325,7 @@ class Originals(unittest.TestCase):
             if cut=='critical-zero':changed['installedFiles']['node_modules/bw-board/src/index.js']=ROW(b'')
             elif cut=='outside-zero':changed['installedFiles']['other/empty']=ROW(b'')
             elif cut=='wrong-empty-sha':changed['installedFiles']['node_modules/bw-board/docs/receipts/zero.stdout']['sha256']='0'*64
-            elif cut=='missing-cui':del changed['installedFiles']['node_modules/cw-circuit-ui/package.json']
+            elif cut=='missing-cui':del changed['installedFiles']['node_modules/bw-circuit-ui/package.json']
             elif cut=='job':changed['platform']['GITHUB_JOB']='finite-inventory-v4'
             else:changed['scope']['installedEmptyRegularScoped']=False
             selected=copy.deepcopy(expected);selected['original']=ROW(E(changed))
@@ -4742,8 +4742,8 @@ class Originals(unittest.TestCase):
         request=c.parse_request(raw,H(raw))
         for cut in ('historical-cui','missing-cui','extra-pin'):
             changed=copy.deepcopy(request)
-            if cut=='historical-cui':changed['dependencyPins']['cw-circuit-ui']=c.HISTORICAL_CUI
-            elif cut=='missing-cui':del changed['dependencyPins']['cw-circuit-ui']
+            if cut=='historical-cui':changed['dependencyPins']['bw-circuit-ui']=c.HISTORICAL_CUI
+            elif cut=='missing-cui':del changed['dependencyPins']['bw-circuit-ui']
             else:changed['dependencyPins']['unreviewed']='0'*40
             changed_raw=E(changed)
             with self.subTest(cut=cut),self.assertRaisesRegex(ValueError,'current V8 dependency pins'):
@@ -4846,7 +4846,7 @@ class Originals(unittest.TestCase):
                 if str(path)==str(checkout/'gui-setup'/role):return files[role]
             name=str(path)
             if name=='/mock/event.json':return files['event.original.json']
-            if name==str(checkout/'vendor-pins.json'):return E({'bw-board':c.CURRENT_BOARD,'cw-circuit-ui':c.CUI,'sb3-creator':c.SB3})
+            if name==str(checkout/'vendor-pins.json'):return E({'bw-board':c.CURRENT_BOARD,'bw-circuit-ui':c.CUI,'sb3-creator':c.SB3})
             if name.endswith('/brickwright-build.json'):return E({'commit':request['build']['checkoutHead'][:7]})
             if '/originals/'+c.SCENARIOS[0]+'/' in name or '/originals/'+c.SCENARIOS[1]+'/' in name:
                 return actual_regular(path,cap)
@@ -4942,19 +4942,19 @@ class Originals(unittest.TestCase):
             self.assertTrue(verdict['pass'])
             old_pin='91d8434a79d373cef2837c137ab356356f1a3b44'
             external_drift=copy.deepcopy(selected)
-            external_drift['dependencyPins']['cw-circuit-ui']=old_pin
+            external_drift['dependencyPins']['bw-circuit-ui']=old_pin
             with self.assertRaisesRegex(ValueError,'external current V8 dependency pins'):
                 r.audit(originals,external_drift)
             result_drift={name:raw for name,raw in produced.items() if name!='inventory.json'}
             result=D(result_drift['result.json'])
-            result['dependencyPins']['cw-circuit-ui']=old_pin
+            result['dependencyPins']['bw-circuit-ui']=old_pin
             result_drift['result.json']=E(result)
             result_zip=packet(result_drift)
             with self.assertRaisesRegex(ValueError,'retained V8 result dependency pins'):
                 r.audit(r.archive_originals(result_zip),bind_artifact(result_zip,selected))
             raw_vendor={name:raw for name,raw in produced.items() if name!='inventory.json'}
             vendor_role='git-'+str(2+sorted(r.SOURCE).index('vendor-pins.json'))+'.original.json'
-            vendor_envelope=D(raw_vendor[vendor_role]);vendor=E({'bw-board':c.CURRENT_BOARD,'cw-circuit-ui':old_pin,'sb3-creator':c.SB3})
+            vendor_envelope=D(raw_vendor[vendor_role]);vendor=E({'bw-board':c.CURRENT_BOARD,'bw-circuit-ui':old_pin,'sb3-creator':c.SB3})
             vendor_envelope['members']['stdout']={'byteLength':len(vendor),'sha256':H(vendor),
                                                   'base64':base64.b64encode(vendor).decode('ascii')}
             child=D(base64.b64decode(vendor_envelope['members']['process.json']['base64'],validate=True))
@@ -5256,7 +5256,7 @@ class Originals(unittest.TestCase):
         def regular(path,cap):
             name=str(path)
             if name=='/mock/event.json':return files['event.original.json']
-            if name=='/checkout/vendor-pins.json':return E({'bw-board':c.BOARD,'cw-circuit-ui':c.HISTORICAL_CUI,'sb3-creator':c.SB3})
+            if name=='/checkout/vendor-pins.json':return E({'bw-board':c.BOARD,'bw-circuit-ui':c.HISTORICAL_CUI,'sb3-creator':c.SB3})
             if name.endswith('/brickwright-build.json'):return E({'commit':request['build']['checkoutHead'][:7]})
             raise AssertionError('unexpected raw host read '+name)
         def check_file(path,row):
@@ -5366,8 +5366,8 @@ class Originals(unittest.TestCase):
             if cut=='old-reference':changed['inventoryAdmission']['schema']='bw.gui-hdd.actual-finite-inventory-reference.v2'
             elif cut=='old-metadata':changed['inventoryAdmission']['metadataAdmission']['schema']='bw.gui-hdd.inventory-admission.v5'
             else:
-                del changed['installedFiles']['node_modules/cw-circuit-ui/src/index.js']
-                changed['installedFiles']['node_modules/cw-circuit-ui/src/current.js']=ROW(b'old-only')
+                del changed['installedFiles']['node_modules/bw-circuit-ui/src/index.js']
+                changed['installedFiles']['node_modules/bw-circuit-ui/src/current.js']=ROW(b'old-only')
             raw=E(changed)
             with self.subTest(cut=cut):
                 for parser in (c.parse_request,r.parse_request):
@@ -5434,8 +5434,8 @@ class Originals(unittest.TestCase):
             # All reader predicates remain live after reconstruction. Rewrapping a
             # semantically false request cannot gain a verdict through the new route.
             changed=copy.deepcopy(files);request=D(changed['request.original.json'])
-            del request['installedFiles']['node_modules/cw-circuit-ui/src/index.js']
-            request['installedFiles']['node_modules/cw-circuit-ui/src/current.js']=ROW(b'old-only')
+            del request['installedFiles']['node_modules/bw-circuit-ui/src/index.js']
+            request['installedFiles']['node_modules/bw-circuit-ui/src/current.js']=ROW(b'old-only')
             changed['request.original.json']=E(request)
             chosen=copy.deepcopy(selected);chosen['requestSha256']=H(changed['request.original.json'])
             bad_artifact=packet(changed);chosen['artifactBytes']=len(bad_artifact);chosen['artifactSha256']=H(bad_artifact)
@@ -5535,9 +5535,9 @@ class Originals(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError,'complete checkout tree'):module.parse_request(raw,H(raw))
     def test_current_v5_installed_cui_before_after_and_missing_census(self):
         for stage in ('before','after'):
-            files,expected=fixture_v5();value=D(files['installed.'+stage+'.json']);value['node_modules/cw-circuit-ui/src/current.js']['sha256']='0'*64;files['installed.'+stage+'.json']=E(value)
+            files,expected=fixture_v5();value=D(files['installed.'+stage+'.json']);value['node_modules/bw-circuit-ui/src/current.js']['sha256']='0'*64;files['installed.'+stage+'.json']=E(value)
             with self.assertRaisesRegex(ValueError,'installed graph original'):r.audit(files,expected)
-        files,expected=fixture_v5();request=D(files['request.original.json']);del request['installedFiles']['node_modules/cw-circuit-ui/package.json'];raw=E(request)
+        files,expected=fixture_v5();request=D(files['request.original.json']);del request['installedFiles']['node_modules/bw-circuit-ui/package.json'];raw=E(request)
         for module in (c,r):
             with self.assertRaisesRegex(ValueError,'Circuit UI inventory'):module.parse_request(raw,H(raw))
 
@@ -6883,7 +6883,7 @@ test('bridge delivery job uses exact owned event with pinned bounded source guar
 });
 
 // Canonical declarations are selected by their actual dependency sections.
-const guiCuiSelection = (dependency='cw-circuit-ui') => {
+const guiCuiSelection = (dependency='bw-circuit-ui') => {
     const json = path => JSON.parse(fs.readFileSync(root+path,'utf8'));
     const rootPackage=json('package.json'), guiPackage=json('packages/scratch-gui/package.json');
     const rootLock=json('package-lock.json'), guiLock=json('packages/scratch-gui/package-lock.json');
@@ -6892,7 +6892,7 @@ const guiCuiSelection = (dependency='cw-circuit-ui') => {
         rootLock.packages['node_modules/'+dependency].resolved,guiLock.packages['node_modules/'+dependency].resolved,
         json('vendor-pins.json')[dependency]];
 };
-const assertGuiCuiSelection = (consumer, selected, dependency='cw-circuit-ui') => {
+const assertGuiCuiSelection = (consumer, selected, dependency='bw-circuit-ui') => {
     const repo=dependency.replace(/^bw-/,'cw-');
     assert.match(consumer,/^[0-9a-f]{40}$/);
     assert.deepEqual(selected,[...Array(4).fill('github:CrispStrobe/'+repo+'#'+consumer),

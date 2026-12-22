@@ -57,6 +57,16 @@ export const EXCLUDED = [
     /^scripts\/lib\/(reference-qualified-circuits|instrument-regression-cases)\.mjs$/,
     /^scripts\/read-reference-qualified-instruments\.py$/,
     /^(scripts|test)\/reference-qualified-instrument-study(\.test)?\.mjs$/, // keyed by the sealed SOURCES
+    // historical-evidence machinery: frozen readers, reviewed inverse hunks and the pin-move
+    // chain bind historical bytes and historical package keys (bw-circuit-ui) by design
+    /^test\/helpers\/reviewed-/,
+    /^test\/pin-move-chain\.test\.mjs$/,
+    /^test\/(i80386-hdd-gui-actual|x86-v10-cui-witness-pin)\.test\.mjs$/,
+    /^scripts\/(run-i80386-hdd-gui-actual|read-i80386-hdd-gui-originals)\.py$/,
+    // tests whose old names are the subject under test (former URLs that must be refused, the
+    // vendored crispbasic catalog, fixture fetch lines, identity forms of the bw-board key):
+    // edited by hand where the rename reaches them
+    /^test\/(arcade-numeric-provenance|arcade-official-authoring-provenance|crispbasic-board-target-identity|fetch-pinning|package-provenance)\.test\.mjs$/,
     // sealed study: the README is one of the source files its workflow binds (run.py SOURCE)
     /^scripts\/i80386-native-font-selection\//,
     /^packages\/crisp-basic\//, // CrispStrobe/crispbasic at the pin, blob-identical (crispbasic-vendor-identity)
@@ -179,7 +189,13 @@ export const SB3_CREATOR_SYNCED = (() => {
     }
 })();
 
-export const isExcluded = file => SB3_CREATOR_SYNCED.has(file) || EXCLUDED.some(re => re.test(file));
+/** Extension bundles vendored byte-for-byte from CrispStrobe/extensions (bundled-extensions-match-upstream). */
+const {MAP: UPSTREAM_BUNDLES} = await import('./spike/bundled-upstream.mjs');
+export const EXTENSIONS_VENDORED = new Set(Object.keys(UPSTREAM_BUNDLES)
+    .map(id => `overlay/scratch-vm/src/extensions/crispstrobe/${id}/index.js`));
+
+export const isExcluded = file => SB3_CREATOR_SYNCED.has(file) || EXTENSIONS_VENDORED.has(file) ||
+    EXCLUDED.some(re => re.test(file));
 
 function trackedFiles(root) {
     return execFileSync('git', ['ls-files', '-z'], {cwd: root, maxBuffer: 1 << 28, encoding: 'utf8'})

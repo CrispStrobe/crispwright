@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 // repository slugs from CrispStrobe/bw-* to CrispStrobe/cw-*.
 // Reverse only the exact reviewed repo-slug hunks before older workflow and
 // HDD source seals run; any unrelated byte survives and remains rejected.
-const targetPerfBefore = '          gh release download labwired-wasm-fa992f35 --repo CrispStrobe/cw-board \\\n';
+const targetPerfBefore = '          gh release download labwired-wasm-fa992f35 --repo CrispStrobe/bw-board \\\n';
 const targetPerfAfter = '          gh release download labwired-wasm-fa992f35 --repo CrispStrobe/cw-board \\\n';
 
 export const workflowBeforeCwRepoSlugs = (name, source) => {
@@ -17,14 +17,14 @@ export const workflowBeforeCwRepoSlugs = (name, source) => {
 
 const hddFile = 'test/i80386-hdd-gui-actual.test.mjs';
 const hddBefore = [
-    "const assertGuiCuiSelection = (consumer, selected, dependency='cw-circuit-ui') => {",
+    "const assertGuiCuiSelection = (consumer, selected, dependency='bw-circuit-ui') => {",
     '    assert.match(consumer,/^[0-9a-f]{40}$/);',
     "    assert.deepEqual(selected,[...Array(4).fill('github:CrispStrobe/'+dependency+'#'+consumer),",
     "        ...Array(2).fill('git+ssh://git@github.com/CrispStrobe/'+dependency+'.git#'+consumer),consumer]);",
     '};',
 ].join('\n');
 const hddAfter = [
-    "const assertGuiCuiSelection = (consumer, selected, dependency='cw-circuit-ui') => {",
+    "const assertGuiCuiSelection = (consumer, selected, dependency='bw-circuit-ui') => {",
     "    const repo=dependency.replace(/^bw-/,'cw-');",
     '    assert.match(consumer,/^[0-9a-f]{40}$/);',
     "    assert.deepEqual(selected,[...Array(4).fill('github:CrispStrobe/'+repo+'#'+consumer),",
@@ -32,9 +32,16 @@ const hddAfter = [
     '};',
 ].join('\n');
 
+// RENAME-CW phase C renamed the circuit designer's package key bw-circuit-ui -> cw-circuit-ui.
+// The live-declaration control now selects the current key; this one exact line is inverted.
+const hddKeyBefore = "    for(const dependency of ['bw-board','bw-circuit-ui']){\n";
+const hddKeyAfter = "    for(const dependency of ['bw-board','cw-circuit-ui']){\n";
+
 export const hddBeforeCwRepoSlugsControl = (file, source) => {
     if (file !== hddFile) return source;
     assert.equal(source.split(hddAfter).length, 2, 'one exact reviewed cw-* repo-slug selection control');
     assert.equal(source.includes(hddBefore), false, 'no duplicate historical bw-* repo-slug selection control');
-    return source.replace(hddAfter, hddBefore);
+    assert.equal(source.split(hddKeyAfter).length, 2, 'one exact reviewed cw-circuit-ui key selection');
+    assert.equal(source.includes(hddKeyBefore), false, 'no duplicate historical bw-circuit-ui key selection');
+    return source.replace(hddAfter, hddBefore).replace(hddKeyAfter, hddKeyBefore);
 };

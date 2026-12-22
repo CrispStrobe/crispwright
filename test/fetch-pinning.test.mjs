@@ -396,7 +396,7 @@ const CENSUS = [
     },
     {
         file: 'test/fixtures/model-files/axis-plotter-source/README.txt', kind: 'git',
-        text: 'git clone https://github.com/CrispStrobe/crispwright.git brickwright-lite',
+        text: 'git clone https://github.com/CrispStrobe/brickwright-lite.git brickwright-lite',
         class: 'shell-pin',
         why: 'Historical source-package reproduction instructions, never executed by the app or its build. The next command checks out the full reference commit df32b7ff33595406ce7356d249ec61baec1fecf6 before using any sources; SHA_CONSTANTS checks that checkout remains a full SHA.'
     },
@@ -1487,7 +1487,7 @@ describe('fetch pinning: every fetch that decides what ships names an immutable 
         assert.deepEqual(waived.map((r) => `${r.file} :: ${r.text.slice(0, 60)}`).sort(), [
             '.github/workflows/build.yml :: git clone --bare --filter=blob:none https://github.com/Crisp',
             '.github/workflows/build.yml :: git clone --quiet --bare --filter=blob:none "https://github.',
-            'overlay/scratch-gui/src/lib/offline-assets.js :: github.com/CrispStrobe/crispwright/releases/download/li',
+            'overlay/scratch-gui/src/lib/offline-assets.js :: github.com/CrispStrobe/crispwright/releases/download/library',
             'scripts/fetch-spike-runtime.mjs :: github.com/${repo}/releases/download/${tag}/${name}'
         ], 'the set of fetch sites that cannot be sha-addressed changed. That is either a '
          + 'new hole or a closed one — say which in docs/FETCH-PINNING.md.');

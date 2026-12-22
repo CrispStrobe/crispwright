@@ -53,8 +53,8 @@ test('the official numeric GUI verifier admits the exact current repository run 
 test('the official verifier rejects former, foreign and lookalike repository run URLs', async t => {
     const {receipt, check} = await fixture(t);
     for (const url of [
-        `https://github.com/CrispStrobe/crispwright/actions/runs/${runId}`,
-        `https://github.com/CrispStrobe/crispwright/actions/runs/${runId}`,
+        `https://github.com/CrispStrobe/brickwright-lite/actions/runs/${runId}`,
+        `https://github.com/CrispStrobe/brickwright/actions/runs/${runId}`,
         `https://github.com/another-owner/crispwright/actions/runs/${runId}`,
         `https://github.com/CrispStrobe/another-repository/actions/runs/${runId}`,
         `https://example.invalid/CrispStrobe/crispwright/actions/runs/${runId}`,

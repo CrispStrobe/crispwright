@@ -17,7 +17,7 @@ const source = readFileSync(require.resolve('bw-board/portable-gpio.js'));
 
 test('the pinned standalone catalog matches the installed GPIO inventory byte for byte', () => {
     assert.equal(catalog.schemaVersion, 1);
-    assert.equal(catalog.provenance.repository, 'CrispStrobe/cw-board');
+    assert.equal(catalog.provenance.repository, 'CrispStrobe/bw-board');
     assert.equal(catalog.provenance.commit, catalogPin);
     assert.equal(catalog.provenance.path, 'src/portable-gpio.js');
     assert.ok(lock.packages['node_modules/bw-board'].resolved.endsWith('#' + boardPin));

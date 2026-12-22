@@ -1084,24 +1084,24 @@ set it distributes them under their MIT option:
 
 <!-- END GENERATED RUST CRATE LIST -->
 
-## bw-circuit-ui — MPL-2.0
+## cw-circuit-ui — MPL-2.0
 
-**Installed location:** `node_modules/bw-circuit-ui/` (root tooling) and
-`packages/scratch-gui/node_modules/bw-circuit-ui/` (application).
+**Installed location:** `node_modules/cw-circuit-ui/` (root tooling) and
+`packages/scratch-gui/node_modules/cw-circuit-ui/` (application).
 
-The application imports the pinned Git package **bw-circuit-ui** (circuit designer
+The application imports the pinned Git package **cw-circuit-ui** (circuit designer
 UI: board canvas, schematic view, part models, interaction handlers, and wokwi
 element wrappers), licensed under **MPL-2.0** (Mozilla Public License 2.0).
 
 - **Licence:** MPL-2.0
 - **Copyright:** (c) CrispStrobe
-- **Upstream:** https://github.com/CrispStrobe/bw-circuit-ui
+- **Upstream:** https://github.com/CrispStrobe/cw-circuit-ui
 - **Source availability:** `static/licenses/bw-packages.sources.json` in the built
   application records the full pinned commit, public source tree and source
   archive URLs. The tracked source manifest lives in
   `overlay/scratch-gui/static/licenses/bw-packages.sources.json`.
 
-`static/licenses/bw-circuit-ui.MPL-2.0.txt` preserves upstream's actual `LICENSE`
+`static/licenses/cw-circuit-ui.MPL-2.0.txt` preserves upstream's actual `LICENSE`
 bytes. Package metadata at the current pin incorrectly says MIT; that metadata
 does not replace the MPL-2.0 license file. The attribution is retained here
 because the standard MPL text contains no project copyright line.
@@ -1109,7 +1109,7 @@ because the standard MPL text contains no project copyright line.
 ### Licence boundary
 
 MPL-2.0 is a file-level copyleft licence. Each file under
-the installed `bw-circuit-ui` package remains licensed under MPL-2.0
+the installed `cw-circuit-ui` package remains licensed under MPL-2.0
 within this BSD-3-Clause project. MPL-2.0 §3.3 ("Larger Work") explicitly
 permits distributing MPL-licensed files alongside files under a different
 licence — which is how this bundle is structured.
@@ -1121,11 +1121,11 @@ their respective licenses.
 
 ### Format knowledge, not code
 
-bw-circuit-ui's importers and exporters read and write file formats nobody in
+cw-circuit-ui's importers and exporters read and write file formats nobody in
 this project designed (KiCad, EasyEDA, SPICE, LTspice ASC). Its source cites
 `THIRD-PARTY.md` for where those facts came from — e.g.
 `src/importers/kicad-common.js`: "see THIRD-PARTY.md. The code is ours." That
-file ships inside the installed package (`node_modules/bw-circuit-ui/THIRD-PARTY.md`);
+file ships inside the installed package (`node_modules/cw-circuit-ui/THIRD-PARTY.md`);
 its format-knowledge table is reproduced here so the pointer resolves from this
 repository too. Facts about a format are not copyrightable and no third-party
 implementation was copied; GPL/LGPL/AGPL projects named below were read for
@@ -1677,7 +1677,7 @@ image, which is the point of having two.
 **wokwi-elements** (MIT License, https://github.com/wokwi/wokwi-elements)
 provides the web-component renderings of electronic parts (LED, resistor,
 buzzer, etc.) used in the circuit designer. The elements are imported as
-`@wokwi/elements` via `bw-circuit-ui/src/wokwi-wrappers/` in the installed package.
+`@wokwi/elements` via `cw-circuit-ui/src/wokwi-wrappers/` in the installed package.
 
 - **Licence:** MIT — Copyright (c) 2020-2025 Uri Shaked
 - **Source:** https://github.com/wokwi/wokwi-elements

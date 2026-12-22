@@ -126,6 +126,21 @@ Kept by phases B/C, beside the list above:
   those `SOURCES`. Their checkout paths such as `admitted-sources/bw-circuit-ui` are only
   directory names.
 - Historical pin records keyed `bw-circuit-ui` inside sealed or dated evidence.
+- Historical-evidence machinery, excluded from the script and edited by hand only where a
+  current pin or key reaches it: `test/pin-move-chain.test.mjs` (reads the current
+  `cw-circuit-ui` key as the same repo as every former `bw-circuit-ui` pin,
+  `PIN_KEY_ALIASES`), `test/helpers/reviewed-*.mjs`, the frozen x86 HDD producer and reader
+  (`scripts/run-i80386-hdd-gui-actual.py`, `scripts/read-i80386-hdd-gui-originals.py`) with
+  `test/i80386-hdd-gui-actual.test.mjs`, and `test/x86-v10-cui-witness-pin.test.mjs`.
+- Tests whose old names are what they test: the Arcade provenance tests (former repository
+  URLs must be refused), `fetch-pinning` (fixture fetch lines), `package-provenance`
+  (identity forms of the still-current `bw-board` key) and `crispbasic-board-target-identity`
+  (the vendored crispbasic catalog).
+- Files vendored from elsewhere, read from their sync definitions: the sb3-creator copies
+  listed in `scripts/sync-sb3creator.mjs` and the extension bundles mapped in
+  `scripts/spike/bundled-upstream.mjs`. Their rename happens upstream.
+- `THIRD-PARTY-NOTICES.md`: only the cw-circuit-ui section follows the key (heading,
+  installed paths, upstream URL, notice file); the rest of the file is unchanged.
 
 Each phase moves its class from `DEFERRED` to `RULES` and adds the phase to
 `APPLIED`, so `--check` enforces it from then on.

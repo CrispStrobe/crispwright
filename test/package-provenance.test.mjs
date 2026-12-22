@@ -7,9 +7,9 @@ import path from 'node:path';
 import {githubIdentityMatches, verifyInstalledPackage, verifySingleEngineResolution} from '../scripts/package-provenance.mjs';
 
 test('Git identity accepts only exact supported host/owner/package/commit forms', () => {
-    const sha = 'a'.repeat(40), url = `git+ssh://git@github.com/CrispStrobe/cw-board.git#${sha}`;
+    const sha = 'a'.repeat(40), url = `git+ssh://git@github.com/CrispStrobe/bw-board.git#${sha}`;
     assert.equal(githubIdentityMatches(url, 'CrispStrobe', 'bw-board', sha), true);
-    const checkoutOrigin = 'https://github.com/CrispStrobe/cw-board';
+    const checkoutOrigin = 'https://github.com/CrispStrobe/bw-board';
     assert.equal(githubIdentityMatches(checkoutOrigin, 'CrispStrobe', 'bw-board'), true);
     assert.equal(githubIdentityMatches(`${checkoutOrigin}#${sha}`, 'CrispStrobe', 'bw-board', sha), true);
     for (const bad of [`${checkoutOrigin}/`, `${checkoutOrigin}.evil`, `${checkoutOrigin}-fork`,
@@ -60,7 +60,7 @@ test('offline pinned pack rejects modified installed source even when metadata s
         // oracle. This fixture creates its own isolated repository; no ambient
         // checkout supplies expected bytes. gate-shapes-allow
         const git = args => execFileSync('git', ['-C', repoDir, ...args], {encoding: 'utf8'}).trim();
-        git(['init', '-q']); git(['remote', 'add', 'origin', 'https://github.com/CrispStrobe/cw-board.git']);
+        git(['init', '-q']); git(['remote', 'add', 'origin', 'https://github.com/CrispStrobe/bw-board.git']);
         writeFileSync(path.join(repoDir, 'package.json'), JSON.stringify({name: 'bw-board', version: '0.0.1', files: ['src'], scripts: {prepack: 'exit 77', prepare: 'exit 78'}}) + '\n');
         mkdirSync(path.join(repoDir, 'src'));
         writeFileSync(path.join(repoDir, 'src', 'index.js'), 'export const actual = 1;\n');
@@ -74,7 +74,7 @@ test('offline pinned pack rejects modified installed source even when metadata s
         writeFileSync(path.join(repoDir, 'src', 'index.js'), 'dirty checkout ignored\n');
         const result = verifyInstalledPackage(options);
         assert.equal(result.files, 2); assert.ok(Object.isFrozen(result));
-        git(['remote', 'set-url', 'origin', 'https://github.com/CrispStrobe/cw-board']);
+        git(['remote', 'set-url', 'origin', 'https://github.com/CrispStrobe/bw-board']);
         assert.equal(verifyInstalledPackage(options).files, 2,
             'Actions checkout origin without .git still checks the pinned pack bytes');
         writeFileSync(path.join(installedDir, 'src', 'index.js'), 'export const actual = 2;\n');
@@ -88,7 +88,7 @@ test('offline pinned pack rejects modified installed source even when metadata s
         assert.throws(() => verifyInstalledPackage(options), /missing src\/index.js/);
         symlinkSync(path.join(repoDir, 'src', 'index.js'), path.join(installedDir, 'src', 'index.js'));
         assert.throws(() => verifyInstalledPackage(options), /unsupported package symlink/);
-        for (const origin of ['https://evil.example/CrispStrobe/cw-board.git', 'https://github.com/CrispStrobe/cw-circuit-ui.git']) {
+        for (const origin of ['https://evil.example/CrispStrobe/bw-board.git', 'https://github.com/CrispStrobe/cw-circuit-ui.git']) {
             git(['remote', 'set-url', 'origin', origin]);
             assert.throws(() => verifyInstalledPackage(options), /source origin does not match/);
         }
