@@ -5,8 +5,13 @@ moves here from [PLAN.md](PLAN.md) in the same commit that deletes it there; lan
 detail stays in `notes/`. Detailed commit, CI and ownership evidence remains in Git
 and `LANES.md`.
 
+## 2026-12-21
+
+- Levels, not ages (#2929, with sb3-creator#327 and cw-circuit-ui#281): one five-step scale (1 Discover/Einstieg … 5 Research/Forschung) replaces ages. Lessons drop `ageGuidance`, trails take a level range from their stations, and the gallery filter, stars and trail reader cover 1–5 (`76-multimeter` opens). Pins: sb3-creator a16bee80, cw-board 262f76e7, cw-circuit-ui 729df05d; schematic baselines re-reviewed for readability stages 7a/7b.
+
 ## 2026-12-20
 
+- MAX7219 "show image": cw-board#944 (9780596b) gives the model a `control()` hook for `image` (rows into digits[], display on, intensity from the brightest digit); the pin bump takes `max7219` off KNOWN_NO_CONTROL in `example-vm-execution` (#2929).
 - CI: the 386 GUI HDD workflow's `controls` job ran on every push of every PR; it now runs only when a file it reads changes (20-entry PR path scope, `test/i80386-hdd-pr-scope.test.mjs` keeps each entry matching; `test/helpers/reviewed-pr-path-scope.mjs` inverts the hunk first so the reviewed historical digests stay binding).
 - Main reds, round 4 (#2921): the circuit stop contract allows #2894's Stage machine-bus hold; the About gate expects CrispWright; the toolbar gates' overflow fixed in cw-circuit-ui#277 (pinned by #2927); the AOT reset probe's host `tar` marked as intended for gate-shapes; the micro:bit gate names what the editor holds when it fails.
 - Device menu arguments keep their dropdown: since #2883 sb3-creator writes a declared part name (`lcd`, a radio, a sensor) into a reporter-accepting device menu as a text primitive. `normalizeMenuArgs` in `lib/extension-menu-args.js`, which every compiled and loaded project passes through, now turns that primitive into the `devices_menu_<menu>` shadow with the same value; `test/extension-menu-args.test.mjs` 11/11 with the corpus unchanged (branch `fix/main-red-4`).

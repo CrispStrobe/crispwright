@@ -86,15 +86,17 @@ async function verify () {
                     fail(`Unexpected intro panel content: ${text.slice(0, 200)}`);
                 }
 
-                // Check for level/age badges
+                // A level badge, and no age badge: examples carry one five-step level
+                // scale instead of ages (owner decision 2026-12-20, #2929).
                 const levelBadge = introPanel.getByText(/^(Level|Stufe):/);
                 const ageBadge = introPanel.getByText(/^(Age|Alter):/);
                 await levelBadge.waitFor({state: 'visible', timeout: 5000})
                     .then(() => pass('Level badge present'))
                     .catch(() => fail('Level badge missing'));
-                await ageBadge.waitFor({state: 'visible', timeout: 5000})
-                    .then(() => pass('Age badge present'))
-                    .catch(() => fail('Age badge missing'));
+                // Checked after the level badge has rendered, so the panel is complete.
+                const ageBadges = await ageBadge.count();
+                if (ageBadges === 0) pass('No age badge');
+                else fail(`Age badge still shown (${ageBadges}); examples use levels, not ages`);
             } else {
                 fail('Intro panel not found after clicking toggle');
             }

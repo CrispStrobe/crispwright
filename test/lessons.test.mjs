@@ -80,6 +80,21 @@ test('guided lesson catalog is localized, connected, and declarative', async () 
     }
 });
 
+test('lessons state a level, not an age', async () => {
+    // Owner decision 2026-12-20: one five-step scale (Discover, Foundation, Practitioner,
+    // Advanced, Research), the same as the example gallery's difficulty 1..5. An age says
+    // nothing a level does not, and misleads the nine-year-old and the forty-year-old alike.
+    const {lessons} = await readLessons();
+    const LEVELS = ['discover', 'foundation', 'practitioner', 'advanced', 'research'];
+    for (const lesson of lessons) {
+        assert.ok(LEVELS.includes(lesson.depth), `${lesson.id}: depth ${lesson.depth} is not one of the five levels`);
+        assert.equal(lesson.ageGuidance, undefined, `${lesson.id} still carries an age`);
+    }
+    const ui = await readFile(new URL('../overlay/scratch-gui/src/components/gui/guided-lessons.jsx', import.meta.url), 'utf8');
+    assert.deepEqual([...ui.matchAll(/^    (\w+): \{en: '/gm)].map(m => m[1]), LEVELS, 'the filter offers the five levels in order');
+    assert.doesNotMatch(ui, /ageGuidance/);
+});
+
 test('catalog covers the promised domains, depths, and code representations', async () => {
     const {lessons} = await readLessons();
     const domains = new Set(lessons.flatMap(lesson => lesson.domains));

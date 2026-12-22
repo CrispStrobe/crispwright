@@ -185,7 +185,8 @@ test('vendored devices.js & sb3-creator resolve I2C OLED (I2C 0x3C) and SPI radi
     assert.equal(allBlocks.find(b => b && b.opcode === 'devices_oledprint').inputs.DISPLAY[1][1], 'screen');
     assert.equal(allBlocks.find(b => b && b.opcode === 'devices_rfchannel').inputs.RADIO[1][1], 'link');
 
-    assert.throws(() => creator.generateC(), /Radio C export requires a named NRF24L01 PART: link/);
+    // A radio bound only by `SPI CS=` is refused by name; a fully wired NRF24L01 PART exports.
+    assert.throws(() => creator.generateC(), /requires a named NRF24L01 PART: link/);
     const wired = new SB3Creator();
     wired.parse(program.replace('    part link = radio on SPI CS=D10\n', '')
         .replace('WHEN flag clicked:', 'PART link = NRF24L01 CE D9 CSN D10 SCK D13 MOSI D11 MISO D12 IRQ D2\nWHEN flag clicked:'));

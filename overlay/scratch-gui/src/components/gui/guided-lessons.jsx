@@ -83,12 +83,15 @@ const UI = {
         benchReady: 'Aufbau bereit — hake diesen Schritt ab, wenn du die Messung hast.'}
 };
 
+// The five levels, in order (cw-circuit-ui model/levels.js uses the same scale for the
+// example gallery: difficulty 1..5). Levels, not ages: a nine-year-old may be ready
+// for Advanced and an adult new to electronics starts at Discover (2026-12-20).
 const DEPTH_LABELS = {
-    discover: 'Einstieg',
-    foundation: 'Grundlagen',
-    practitioner: 'Anwendung',
-    advanced: 'Fortgeschritten',
-    research: 'Forschung'
+    discover: {en: 'Discover', de: 'Einstieg'},
+    foundation: {en: 'Foundation', de: 'Grundlagen'},
+    practitioner: {en: 'Practitioner', de: 'Anwendung'},
+    advanced: {en: 'Advanced', de: 'Fortgeschritten'},
+    research: {en: 'Research', de: 'Forschung'}
 };
 
 const language = locale => (/^de/i.test(locale || '') ? 'de' : 'en');
@@ -164,7 +167,7 @@ const ARMING_EVENTS = new Set(['circuit-ready']);
 const GuidedLessons = ({initialEvent, lessonId, locale, onClose, onSelectLesson, onOpenAcademy}) => {
     const lang = language(locale);
     const text = UI[lang];
-    const depthLabel = depth => (lang === 'de' ? DEPTH_LABELS[depth] || depth : depth);
+    const depthLabel = depth => (DEPTH_LABELS[depth] ? DEPTH_LABELS[depth][lang] : depth);
     const lesson = catalog.lessons.find(item => item.id === lessonId) || null;
     const [completed, setCompleted] = React.useState(() => (lesson ? loadProgress(lesson) : {}));
     const [step, setStep] = React.useState(0);
@@ -437,7 +440,7 @@ const GuidedLessons = ({initialEvent, lessonId, locale, onClose, onSelectLesson,
                             >
                                 <span className={styles.lessonTitle}>{copy.title}</span>
                                 <span className={styles.lessonMeta}>
-                                    {`${depthLabel(item.depth)} · ${item.ageGuidance} · ${item.minutes} min`}
+                                    {`${depthLabel(item.depth)} · ${item.minutes} min`}
                                 </span>
                                 {item.topic ? (
                                     <span className={styles.lessonTopic}>{item.topic.replace(/-/g, ' ')}</span>
@@ -502,7 +505,7 @@ const GuidedLessons = ({initialEvent, lessonId, locale, onClose, onSelectLesson,
             </header>
             <div className={styles.lessonBody}>
                 <div className={styles.badges}>
-                    <span>{depthLabel(lesson.depth)}</span><span>{lesson.ageGuidance}</span><span>{`${lesson.minutes} min`}</span>
+                    <span>{depthLabel(lesson.depth)}</span><span>{`${lesson.minutes} min`}</span>
                 </div>
                 <h2>{copy.title}</h2>
                 <div className={styles.objective}><strong>{`${text.objective}: `}</strong>{copy.objective}</div>

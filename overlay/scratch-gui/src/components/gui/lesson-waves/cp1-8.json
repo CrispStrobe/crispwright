@@ -18,7 +18,6 @@
         "debugging"
       ],
       "depth": "foundation",
-      "ageGuidance": "11+",
       "minutes": 18,
       "environment": "simulation",
       "languages": [],
@@ -83,7 +82,6 @@
         "debugging"
       ],
       "depth": "foundation",
-      "ageGuidance": "11+",
       "minutes": 20,
       "environment": "simulation",
       "languages": [],
@@ -150,7 +148,6 @@
         "debugging"
       ],
       "depth": "foundation",
-      "ageGuidance": "11+",
       "minutes": 20,
       "environment": "simulation",
       "languages": [],
@@ -217,7 +214,6 @@
         "debugging"
       ],
       "depth": "foundation",
-      "ageGuidance": "11+",
       "minutes": 24,
       "environment": "simulation",
       "languages": [],
@@ -284,7 +280,6 @@
         "debugging"
       ],
       "depth": "foundation",
-      "ageGuidance": "11+",
       "minutes": 25,
       "environment": "simulation",
       "languages": [],
@@ -352,7 +347,6 @@
         "debugging"
       ],
       "depth": "practitioner",
-      "ageGuidance": "11+",
       "minutes": 24,
       "environment": "simulation",
       "languages": [],
@@ -419,7 +413,6 @@
         "debugging"
       ],
       "depth": "practitioner",
-      "ageGuidance": "11+",
       "minutes": 22,
       "environment": "simulation",
       "languages": [],
@@ -486,7 +479,6 @@
         "debugging"
       ],
       "depth": "practitioner",
-      "ageGuidance": "11+",
       "minutes": 25,
       "environment": "simulation",
       "languages": [],
@@ -553,8 +545,7 @@
         "code",
         "debugging"
       ],
-      "depth": "intermediate",
-      "ageGuidance": "11+",
+      "depth": "practitioner",
       "minutes": 25,
       "environment": "simulation",
       "languages": [],
@@ -633,8 +624,7 @@
         "code",
         "debugging"
       ],
-      "depth": "intermediate",
-      "ageGuidance": "11+",
+      "depth": "practitioner",
       "minutes": 25,
       "environment": "simulation",
       "languages": [],

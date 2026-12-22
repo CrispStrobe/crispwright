@@ -25,25 +25,85 @@ import {
 } from './arcadeDialect.js';
 import { cpxWordFor, cpxWordsOf } from './cpxDialect.js';
 
-const BW_RADIO_C = `
-/* NRF24L01 PARTs. Link this export with CrispLib c/core/nrf24.c (-I include). */
-#include <crisp/nrf24.h>
+const BW_RADIO_AVR = `
 #include <util/delay_basic.h>
 
-struct bw_rf_pin { volatile uint8_t *port, *input; uint8_t mask; };
-struct bw_rf_wiring { struct bw_rf_pin ce, csn, sck, mosi, miso; };
-struct bw_rf_device { struct crisp_nrf24_radio radio; int status; };
+typedef struct { volatile uint8_t *port, *input; uint8_t mask; } bw_rf_pin;
 
-static void bw_rf_set(struct bw_rf_pin pin, int high)
+static void bw_rf_set(bw_rf_pin pin, int high)
 {
     if (high) *pin.port |= pin.mask;
     else *pin.port &= (uint8_t)~pin.mask;
+}
+
+static int bw_rf_get(bw_rf_pin pin)
+{
+    return !!(*pin.input & pin.mask);
 }
 
 static void bw_rf_wait_us(long us)
 {
     while (us-- > 0) _delay_loop_2((F_CPU + 3999999UL) / 4000000UL);
 }
+`;
+
+const BW_RADIO_PICO = `
+typedef uint32_t bw_rf_pin;
+
+static void bw_rf_set(bw_rf_pin pin, int high)
+{
+    if (high) BW_SIO_GPIO_OUT_SET = pin;
+    else BW_SIO_GPIO_OUT_CLR = pin;
+}
+
+static int bw_rf_get(bw_rf_pin pin)
+{
+    return !!(BW_SIO_GPIO_IN & pin);
+}
+
+static void bw_rf_wait_us(long us)
+{
+    uint32_t start = BW_TIMER_TIMELR;
+    while ((uint32_t)(BW_TIMER_TIMELR - start) < (uint32_t)us) { }
+}
+`;
+
+const BW_RADIO_STM32 = `
+typedef uint32_t bw_rf_pin;
+
+static void bw_rf_set(bw_rf_pin pin, int high)
+{
+    if (high) bw_pin_set(pin);
+    else bw_pin_clr(pin);
+}
+
+static int bw_rf_get(bw_rf_pin pin)
+{
+    return bw_pin_get(pin);
+}
+
+#ifndef TIM3_CNT
+#define TIM3_CNT BW_MMIO(0x40000424u)
+#endif
+
+static void bw_rf_wait_us(long us)
+{
+    /* TIM3 shares the scheduler's 1 MHz counter and wraps at 1000. */
+    uint32_t previous = TIM3_CNT;
+    while (us > 0) {
+        uint32_t current = TIM3_CNT;
+        us -= (long)(current >= previous ? current - previous : current + 1000u - previous);
+        previous = current;
+    }
+}
+`;
+
+const BW_RADIO_C = `
+/* NRF24L01 PARTs. Link this export with CrispLib c/core/nrf24.c (-I include). */
+#include <crisp/nrf24.h>
+
+struct bw_rf_wiring { bw_rf_pin ce, csn, sck, mosi, miso; };
+struct bw_rf_device { struct crisp_nrf24_radio radio; int status; };
 
 static void bw_rf_delay(void *context, int us)
 {
@@ -70,7 +130,7 @@ static int bw_rf_transfer(void *context, const unsigned char *tx, unsigned char 
             bw_rf_wait_us(1);
             bw_rf_set(p->sck, 1);
             bw_rf_wait_us(1);
-            received = (uint8_t)((received << 1) | !!(*p->miso.input & p->miso.mask));
+            received = (uint8_t)((received << 1) | bw_rf_get(p->miso));
             bw_rf_set(p->sck, 0);
         }
         if (rx) rx[i] = received;
@@ -13647,21 +13707,34 @@ class SB3Creator {
         const arg = input && input[1];
         const part = Array.isArray(arg) && arg[0] === 10 && this.stcPart(arg[1]);
         if (!part || part.type !== 'nrf24l01')
-            throw new Error('Radio C export requires a named NRF24L01 PART: ' + this.dPartName(input));
-        if (!['arduino-uno', 'arduino-nano'].includes(this._cRadioTarget))
-            throw new Error('Radio C export supports Arduino Uno and classic Nano. Selected: ' + this._cRadioTarget);
+            throw new Error('Radio C export requires a named NRF24L01 PART: ' + this.dPartName(input)
+                + ' (declare its wiring, e.g. PART ' + this.dPartName(input)
+                + ' = NRF24L01 CE D9 CSN D10 SCK D13 MOSI D11 MISO D12; "radio on SPI CS=..." names only the chip select)');
+        if (!['arduino-uno', 'arduino-nano', 'arduino-mega', 'pico', 'stm32f030', 'stm32g030', 'attiny88'].includes(this._cRadioTarget))
+            throw new Error('Radio C export supports Arduino Uno, classic Nano, Mega 2560, Pico, STM32F030, STM32G030, and ATtiny88. Selected: ' + this._cRadioTarget);
         this._cRadioParts.set(part.name, part);
         return '&bw_rf_' + part.name;
     }
 
     cRadioDrivers() {
         if (!this._cRadioParts.size) return [];
-        const out = [BW_RADIO_C];
+        const avr = this._core === 'avr';
+        const bus = avr ? BW_RADIO_AVR : this._cStm32 ? BW_RADIO_STM32 : BW_RADIO_PICO;
+        const out = [bus, BW_RADIO_C];
         for (const part of this._cRadioParts.values()) {
             const pins = ['ce', 'csn', 'sck', 'mosi', 'miso'].map(role => {
-                const hw = this.avrHw(part[role]);
+                const hw = avr ? this.avrHw(part[role]) : this.armHw(part[role]);
                 if (!hw) throw new Error('Radio requires a digital pin for ' + part.name + '.' + role);
-                return `{ &PORT${hw.reg}, &PIN${hw.reg}, (1 << ${hw.bit}) }`;
+                if (this._cUses.print && this._cSoftSerial &&
+                    [this._cSoftSerial.tx, this._cSoftSerial.rx].includes(part[role].where.toUpperCase())) {
+                    throw new Error('Radio pin ' + part[role].where + ' is reserved for software serial when the program prints.');
+                }
+                if (avr) return `{ &PORT${hw.reg}, &PIN${hw.reg}, (1 << ${hw.bit}) }`;
+                if (!this._cStm32) return `(1UL << ${hw.gpio})`;
+                if (this._cUses.print && (hw.gpio === 9 || hw.gpio === 10)) {
+                    throw new Error('Radio pin ' + part[role].where + ' is reserved for USART1 when the program prints.');
+                }
+                return `${hw.gpio}u`;
             });
             out.push(`static const struct bw_rf_wiring bw_rf_pins_${part.name} = {`,
                 '    ' + pins.join(',\n    '), '};',
@@ -22386,13 +22459,6 @@ class SB3Creator {
                     out.push(`    DIDR0 |= (1 << ${hw.bit});     /* ${p.name}: digital buffer off on ADC${hw.bit} */`);
                 }
             }
-            if (this._cRadioParts.size) {
-                // All SPI chip selects are now high, including radios sharing SCK.
-                out.push('    bw_rf_wait_us(100000L);  /* radio power-on reset */');
-                for (const name of this._cRadioParts.keys()) {
-                    out.push(`    bw_rf_init(&bw_rf_${name}, &bw_rf_pins_${name});`);
-                }
-            }
             if (this._cUses.adc) {
                 out.push('    ADCSRA = (1 << ADEN) | (1 << ADPS2) | (1 << ADPS1) | (1 << ADPS0);  /* on, /128 */');
             }
@@ -23128,6 +23194,13 @@ class SB3Creator {
                     '    oled_cmd(0x8D); oled_cmd(0x14);    /* charge pump enable */',
                     '    oled_cmd(0xAF);                    /* display on */',
                     '    bw_oled_clear(0);                  /* zero GDDRAM */');
+            }
+        }
+        if (this._cRadioParts.size) {
+            // All SPI chip selects are now high, including radios sharing SCK.
+            out.push('    bw_rf_wait_us(100000L);  /* radio power-on reset */');
+            for (const name of this._cRadioParts.keys()) {
+                out.push(`    bw_rf_init(&bw_rf_${name}, &bw_rf_pins_${name});`);
             }
         }
         // A script that runs off its end has FINISHED, and stays finished, as
