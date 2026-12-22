@@ -399,7 +399,7 @@ test('capture metadata rejects absent/NaN time, shifted meter windows, wrong qua
 test('receipt reader requires exact installed runtime paths, input/CSV hashes, clock and original report', () => {
     const c = select('lm741-follower'), {capture} = typedFixture(c);
     const observed = {engine: {root: '/test/installed/bw-board', sha256: 'a'.repeat(64)},
-        cli: {root: '/test/installed/bw-circuit-ui', sha256: 'b'.repeat(64)}, csvSha256: 'c'.repeat(64),
+        cli: {root: '/test/installed/cw-circuit-ui', sha256: 'b'.repeat(64)}, csvSha256: 'c'.repeat(64),
         csvBytes: 100, report: capture.report};
     const receipt = {schemaVersion: 1, kind: 'bwc-measurement-receipt', exitCode: 0,
         input: {sha256: c.input.sha256, bytes: Buffer.byteLength(c.input.text)},

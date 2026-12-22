@@ -237,7 +237,7 @@ try {
         await mark('circuit-open-request');
         await page.getByRole('tab', {name: /Circuit/}).click({force: true});
         // With the 8086 screen in the Controller pane, the first Circuit render
-        // is the designer's board (bw-circuit-ui loads only after this click), not
+        // is the designer's board (cw-circuit-ui loads only after this click), not
         // the debugger. Its canvas stays mounted while the bench runs.
         await page.locator('[data-designer-main] [data-canvas-svg]').first().waitFor({state: 'visible', timeout: 30000}); // gate-shapes-allow: synchronization before the measured two-frame paint boundary below; the designer canvas is persistent and the steady window re-checks the running target
         // The click promise ends after the event handler, not after React's

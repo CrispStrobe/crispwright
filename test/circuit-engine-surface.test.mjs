@@ -1,8 +1,8 @@
 /**
- * The setEngine injection surface: everything bw-circuit-ui reads must be
+ * The setEngine injection surface: everything cw-circuit-ui reads must be
  * something circuit-tab.jsx actually hands it.
  *
- * bw-circuit-ui is engine-agnostic by construction — it holds no reference to
+ * cw-circuit-ui is engine-agnostic by construction — it holds no reference to
  * bw-board and reads every engine capability off the object the host injects
  * with `setEngine`. Each capability has a fallback for the host that does not
  * supply it, which is what makes the whole class of defect INVISIBLE: an
@@ -23,7 +23,7 @@
  *
  * Every one of those was found by a human noticing a product behaving quietly.
  * This test is the machine that notices instead: it reads the surface
- * bw-circuit-ui CONSUMES straight out of its own source and requires
+ * cw-circuit-ui CONSUMES straight out of its own source and requires
  * circuit-tab's `setEngine` call to cover it, so the next capability someone
  * adds to the library cannot ship unwired.
  *
@@ -35,7 +35,7 @@
  * ratings") whatever the host injected — measured on production before the fix,
  * once per part, 25 times on the 25-part bench below, with no consumer
  * breakdown and no suggested fix. So current summing was never wholly absent.
- * What the omission crippled is bw-circuit-ui's rule 8 specifically: the
+ * What the omission crippled is cw-circuit-ui's rule 8 specifically: the
  * warning that states a TOTAL rather than a ceiling, names the largest
  * consumers, and offers a way out. The assertions below read rule 8's own
  * output and nothing else, because a check that cannot tell the two apart
@@ -47,12 +47,12 @@ import {readFileSync, readdirSync, statSync} from 'node:fs';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..');
-const cui = path.join(root, 'node_modules/bw-circuit-ui/src');
+const cui = path.join(root, 'node_modules/cw-circuit-ui/src');
 const bwb = path.join(root, 'node_modules/bw-board/src');
 const circuitTab = path.join(root, 'overlay/scratch-gui/src/components/tw-pseudocode/circuit-tab.jsx');
 
 /**
- * Capabilities bw-circuit-ui reads that lite deliberately does not inject.
+ * Capabilities cw-circuit-ui reads that lite deliberately does not inject.
  * Each needs a REASON, and the reason must be that the fallback is honest —
  * it refuses in words or degrades visibly — not merely that it does not throw.
  */
@@ -164,7 +164,7 @@ test('engine read scanner separates receipt fields and literal labels from actua
     }
 });
 
-/** Every root `engine.X` / `eng.X` property bw-circuit-ui reads off getEngine(). */
+/** Every root `engine.X` / `eng.X` property cw-circuit-ui reads off getEngine(). */
 function consumedKeys () {
     const files = [];
     (function walk (dir) {
@@ -212,7 +212,7 @@ test('actual injection omissions still fail the repaired scanner by name', () =>
     }
 });
 
-test('circuit-tab injects every engine capability bw-circuit-ui reads', () => {
+test('circuit-tab injects every engine capability cw-circuit-ui reads', () => {
     const injected = injectedKeys();
     const consumed = consumedKeys();
     // The scanner must actually find things, or "everything is injected" is
@@ -224,7 +224,7 @@ test('circuit-tab injects every engine capability bw-circuit-ui reads', () => {
 
     const missing = missingCapabilities(injected, consumed);
     assert.deepEqual(missing, [],
-        'bw-circuit-ui reads engine capabilities circuit-tab.jsx never injects. Each of '
+        'cw-circuit-ui reads engine capabilities circuit-tab.jsx never injects. Each of '
         + 'these silently takes a fallback in the DEPLOYED app while isolated tests that '
         + 'inject them stay green. Wire them, or add them to ALLOWED_ABSENT with the '
         + 'reason the fallback is honest:\n  ' + missing.join('\n  '));

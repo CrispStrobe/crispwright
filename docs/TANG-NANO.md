@@ -8,12 +8,12 @@ left the architecture open.
 
 | phase | state |
 |---|---|
-| **TN0** board part + 3.3 V DRC | **landed** — `bw-circuit-ui` PR #24, in lite via the pin move |
+| **TN0** board part + 3.3 V DRC | **landed** — `cw-circuit-ui` PR #24, in lite via the pin move |
 | **TN1** `gate-level` semantics | **landed** — `bw-board` PR #6, in lite via the pin move |
-| pins moved into lite | **landed** — lite PR #112 (`bw-board` 76877a2, `bw-circuit-ui` 1c8e827) |
+| pins moved into lite | **landed** — lite PR #112 (`bw-board` 76877a2, `cw-circuit-ui` 1c8e827) |
 | **TN2** HDL surface behind `BW_ENABLE_FPGA` | **landed** — lite PR #113 |
 | **TN2b** the pin bridge | **landed** — lite PR #114 (merged 2026-09-15, `1b49723e9`; status corrected 2026-09-25) |
-| inert-rail DRC rule (a TN0 follow-up) | **in review** — `bw-circuit-ui` PR #25 |
+| inert-rail DRC rule (a TN0 follow-up) | **in review** — `cw-circuit-ui` PR #25 |
 | **TN3** client half | **landed** — lite PRs #124, #125 |
 | **TN3** service | **runs on a real host** — hardened container, differential proven; TLS/DNS pending — [`CrispStrobe/bw-synth`](https://github.com/CrispStrobe/bw-synth), §5.2 |
 | **TN6a** capability gate | **landed** — lite PR #127 |
@@ -512,19 +512,19 @@ this document suggests**, and a fresh session will not find it unaided:
 | what | where | state |
 |---|---|---|
 | `bw-board` (TN1) | `<owned checkout>` | clean, `CrispStrobe/cw-board` |
-| `bw-circuit-ui` (TN0) | `wt-pin-bw-circuit-ui`, `wt-cui-standard-parts` | clean; the latter on `lane/standard-parts-sidecars` |
+| `cw-circuit-ui` (TN0) | `wt-pin-cw-circuit-ui`, `wt-cui-standard-parts` | clean; the latter on `lane/standard-parts-sidecars` |
 | Renode source | `renode-spike-prime` (v1.16.1), `wt-renode-current-gate` (v1.17.0) | upstream trees |
 | Renode integration | ~40 `wt-renode-*` worktrees | in-flight LEGO/SPIKE work |
 | Renode as oracle | `LANES.md`, STM32 path lane, STM32 lane Phase 3 | **scoped, UNCLAIMED** |
 
 Both TN0 and TN1 are **upstream changes plus a pin move**, not local edits —
-`bw-circuit-ui` and `bw-board` are pinned packages here. Plan each as a lane in
+`cw-circuit-ui` and `bw-board` are pinned packages here. Plan each as a lane in
 its own repo, with the pin move as the delivery step into lite.
 
 **Blocking everything:** `LANES.md` and `vendor-pins.json` carry conflict
 markers with no `MERGE_HEAD` — stale leftover state, not an active merge.
 Nothing can be claimed until that is resolved, and resolving `vendor-pins.json`
-means deciding which `bw-board`/`bw-circuit-ui` shas are correct. Owner call.
+means deciding which `bw-board`/`cw-circuit-ui` shas are correct. Owner call.
 
 ## 8. Implementation plan — TN0 to TN6, two routes from TN5
 
@@ -532,9 +532,9 @@ Each phase is independently reviewable and names its own acceptance. Phases are
 ordered by dependency, not by appeal.
 
 ### TN0 — Board part and the 3.3 V rule
-**Where.** `bw-circuit-ui`, **upstream** — `parts-data/` lives in the pinned
+**Where.** `cw-circuit-ui`, **upstream** — `parts-data/` lives in the pinned
 package, so this is a lane there plus a pin move here, not a local edit.
-Worktrees on this box: `wt-pin-bw-circuit-ui`, and `wt-cui-standard-parts`
+Worktrees on this box: `wt-pin-cw-circuit-ui`, and `wt-cui-standard-parts`
 (already on `lane/standard-parts-sidecars`, the parts-shaped lane).
 
 **Deliver.** `parts-data/tang_nano_20k.json` + `.svg` following
@@ -895,7 +895,7 @@ and the Tang Nano is a placed part whose pins ARE driveable terminals
 a throwaway recorder (`{setPin: (...a) => ops.push(a)}`) instead of a real
 circuit, because it has nothing else to hand it.
 
-**The seam that is missing is upstream, in `bw-circuit-ui`.** The live `Circuit`
+**The seam that is missing is upstream, in `cw-circuit-ui`.** The live `Circuit`
 (the one with `setPin`) lives inside the lazily-mounted `CircuitDesigner`, and
 lite reaches it only through the `bw-circuit-file` window-message channel — which
 carries file load/save and `m.toJSON()` snapshots, NOT a live "drive these
@@ -904,13 +904,13 @@ no `setPin`/`externalDrive`/drive-message export in the vendored tree). So the F
 tab has the values and the bindings and the code to apply them, and no handle to
 the real circuit to apply them TO.
 
-**What unblocks it, precisely.** bw-circuit-ui needs to expose one of:
+**What unblocks it, precisely.** cw-circuit-ui needs to expose one of:
   1. the live `Circuit`'s `setPin` (or the `Circuit` itself) on a known handle —
      e.g. `window.__bwCircuit` published by `CircuitDesigner` while mounted, the
      same shape `pico-sim-run.js` uses for `window.__bwPicoSim`; or
   2. a `bw-circuit-drive` message: `{terminal, mode, driveHigh}` that
      `CircuitDesigner` applies to its `Circuit` and repaints.
-Either is small in bw-circuit-ui and turns the lite side into three lines: on a
+Either is small in cw-circuit-ui and turns the lite side into three lines: on a
 settled sim, `applyPortValues(theExposedCircuit, bindings, sim.values)`. It is an
 upstream lane (its repo, its owner), with lite as the ready consumer — the same
 posture as the TN0/TN1 pin work.
@@ -922,12 +922,12 @@ move: `GateLevelSim` settles once, and nothing toggles `clk`. A "Run" control th
 pulses the clock input and re-settles on a timer — `setInput(clk, 0)` → settle →
 `setInput(clk, 1)` → settle, repeatedly — makes counters advance and their LEDs
 animate. That is self-contained in `sim.js` + the tab and does not wait on
-bw-circuit-ui; it just has no VISIBLE effect until #1 gives the values somewhere
+cw-circuit-ui; it just has no VISIBLE effect until #1 gives the values somewhere
 to go, so the two are best done together.
 
 ## 7.6 #1 and #2 landed — and feeding the sim a REAL netlist found the next wall
 
-Both shipped. The upstream seam (#1) is live: `bw-circuit-ui` at the pinned
+Both shipped. The upstream seam (#1) is live: `cw-circuit-ui` at the pinned
 `6997596` publishes `window.__bwCircuit = {setPin, advanceBy, advanceTo}` from
 `CircuitDesigner`'s mount effect (I made that upstream change), and the pin bump
 that activates it merged as #158. The consumer half was already in the tab.
@@ -947,7 +947,7 @@ that tension is inherent, not a bug.
 driveHigh)` (upstream) ← `useCircuit` ← `circuit.setPin`, and `applyPortValues`
 calls `setPin(b.terminal, mode, value)` with that exact shape; the deps are
 `useCallback`-stable, so the handle publishes once on mount. `fpga-gate-level-sim`'s
-"THE LOOP" already proves `applyPortValues` lights a real `bw-circuit-ui` board.
+"THE LOOP" already proves `applyPortValues` lights a real `cw-circuit-ui` board.
 
 **What only a REAL netlist could show — and it is a wall.** Every test and the
 §7.4 staging drive used hand-written GENERIC netlists or only *downloaded* the
@@ -1037,7 +1037,7 @@ Measured in the browser: present on the Circuit tab, `false` on the FPGA tab. So
 `Circuit` model from `circuit-tab.jsx`'s `onCircuitReady` (also on
 `vm.runtime.circuitModel`), which OUTLIVES the designer and survives the tab
 switch. The drive now prefers it; `window.__bwCircuit` is a fallback only. (§7.5's
-search for a handle looked at the vendored `bw-circuit-ui` tree and missed lite's
+search for a handle looked at the vendored `cw-circuit-ui` tree and missed lite's
 own `onCircuitReady` — which is why the redundant upstream handle was added at
 all.)
 
@@ -1197,7 +1197,7 @@ exactly why nobody suspects the bench. Wiring the return leg to the board's
 ground pin is the obvious first move, so the trap sits on the most likely first
 circuit anyone builds with this part.
 
-A `board-rail-not-simulated` **warning** now names it (bw-circuit-ui PR #25) —
+A `board-rail-not-simulated` **warning** now names it (cw-circuit-ui PR #25) —
 warning and not danger, because the bench is wrong and the circuit is not, and
 firing only when something is actually wired to the pin. **The real fix is an
 engine device for the board so its rails carry current like the hardware does.**
@@ -1205,7 +1205,7 @@ That is unbuilt and worth doing.
 
 ### The engine's current sign convention changed under us
 
-The pin move adopted bw-circuit-ui `4aea457`, *"Align CUI raw currents with
+The pin move adopted cw-circuit-ui `4aea457`, *"Align CUI raw currents with
 positive-OUT contract"*: raw current is signed **positive OUT of the probed
 terminal**, so a forward LED current, which ENTERS the anode, reads negative.
 Four lite benches encoded the old convention and were the stale party; their

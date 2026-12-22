@@ -14,7 +14,7 @@ const run6502 = async (bench, circuit, examples, config) => {
     if (bench.rom) {
         rom = await readFile(join(examples, bench.rom));
     } else {
-        const {find6502LcdWiring, make6502LcdHelloRom} = await import('bw-circuit-ui/model/m6502-lcd-preset.js');
+        const {find6502LcdWiring, make6502LcdHelloRom} = await import('cw-circuit-ui/model/m6502-lcd-preset.js');
         const lcd = find6502LcdWiring(circuit.parts, circuit.wires, config.chips);
         if (lcd?.bits !== 4) throw new Error('The LCD lesson requires a four-bit VIA connection.');
         rom = make6502LcdHelloRom(lcd.at);
@@ -26,7 +26,7 @@ const run6502 = async (bench, circuit, examples, config) => {
 
 export async function check6502Bench (bench, circuit, examples) {
     const [{flatWire}, {extract6502Machine}] = await Promise.all([
-        import('bw-circuit-ui/model/wire-endpoints.js'),
+        import('cw-circuit-ui/model/wire-endpoints.js'),
         import('bw-board/m6502-extract.js')
     ]);
     const wires = circuit.wires.map(flatWire);
@@ -162,7 +162,7 @@ export function checkWiredTrainer (bench, circuit) {
 
 export async function checkZ80Bench (bench, circuit, examples) {
     const [{flatWire}, {extractZ80Machine}, {createZ80Adapter}] = await Promise.all([
-        import('bw-circuit-ui/model/wire-endpoints.js'),
+        import('cw-circuit-ui/model/wire-endpoints.js'),
         import('bw-board/z80-extract.js'),
         import('bw-board/z80-adapter.js')
     ]);
@@ -224,7 +224,7 @@ export async function checkZ80Bench (bench, circuit, examples) {
 
 export async function checkApple1PiaTerminal (bench, circuit, examples) {
     const [{flatWire}, {extract6502Machine}, {createM6502Adapter}] = await Promise.all([
-        import('bw-circuit-ui/model/wire-endpoints.js'),
+        import('cw-circuit-ui/model/wire-endpoints.js'),
         import('bw-board/m6502-extract.js'),
         import('bw-board/m6502-adapter.js')
     ]);
@@ -277,7 +277,7 @@ export async function checkApple1PiaTerminal (bench, circuit, examples) {
 
 export async function checkM6809Trainer (bench, circuit, examples) {
     const [{flatWire}, {extractM6809Machine}, {createM6809Adapter}] = await Promise.all([
-        import('bw-circuit-ui/model/wire-endpoints.js'),
+        import('cw-circuit-ui/model/wire-endpoints.js'),
         import('bw-board/classic-cpu-extract.js'),
         import('bw-board/m6809-adapter.js')
     ]);
@@ -326,7 +326,7 @@ export async function checkM6809Trainer (bench, circuit, examples) {
 
 export async function checkI8085Trainer (bench, circuit, examples) {
     const [{flatWire}, {extractI8085Machine}, {createI8085Adapter}] = await Promise.all([
-        import('bw-circuit-ui/model/wire-endpoints.js'),
+        import('cw-circuit-ui/model/wire-endpoints.js'),
         import('bw-board/classic-cpu-extract.js'),
         import('bw-board/i8085-adapter.js')
     ]);
@@ -369,7 +369,7 @@ export async function checkI8085Trainer (bench, circuit, examples) {
 // LED latch.
 export async function checkZ80TimerSoundStorage (bench, circuit, examples) {
     const [{flatWire}, {extractZ80Machine}, {createZ80Adapter}] = await Promise.all([
-        import('bw-circuit-ui/model/wire-endpoints.js'),
+        import('cw-circuit-ui/model/wire-endpoints.js'),
         import('bw-board/z80-extract.js'),
         import('bw-board/z80-adapter.js')
     ]);
@@ -441,7 +441,7 @@ export async function checkZ80TimerSoundStorage (bench, circuit, examples) {
 // saved-image reopen in a fresh adapter and missing-card refusal.
 export async function checkZ80CompactFlashStorage (bench, circuit, examples) {
     const [{flatWire}, {extractZ80Machine}, {createZ80Adapter}] = await Promise.all([
-        import('bw-circuit-ui/model/wire-endpoints.js'),
+        import('cw-circuit-ui/model/wire-endpoints.js'),
         import('bw-board/z80-extract.js'),
         import('bw-board/z80-adapter.js')
     ]);
@@ -546,7 +546,7 @@ export async function checkZ80CompactFlashStorage (bench, circuit, examples) {
 // 0100h, read back through PPI1 port A and shown on eight LEDs.
 export async function checkI8086EepromProgrammer (bench, circuit, examples) {
     const [{flatWire}, {extract8086Machine}, {createI8086Adapter}] = await Promise.all([
-        import('bw-circuit-ui/model/wire-endpoints.js'),
+        import('cw-circuit-ui/model/wire-endpoints.js'),
         import('bw-board/i8086-extract.js'),
         import('bw-board/i8086-adapter.js')
     ]);
@@ -611,7 +611,7 @@ export async function checkI8086EepromProgrammer (bench, circuit, examples) {
 
 export async function checkCdp1802Elf (bench, circuit, examples) {
     const [{flatWire}, {extractCdp1802Machine}, {createCdp1802Adapter}] = await Promise.all([
-        import('bw-circuit-ui/model/wire-endpoints.js'),
+        import('cw-circuit-ui/model/wire-endpoints.js'),
         import('bw-board/classic-cpu-extract.js'),
         import('bw-board/cdp1802-adapter.js')
     ]);
@@ -652,7 +652,7 @@ export async function checkCdp1802Elf (bench, circuit, examples) {
 
 export async function checkI8086Ne2000Ping (bench, circuit, examples) {
     const [{flatWire}, {extract8086Machine}, {createI8086Adapter}] = await Promise.all([
-        import('bw-circuit-ui/model/wire-endpoints.js'),
+        import('cw-circuit-ui/model/wire-endpoints.js'),
         import('bw-board/i8086-extract.js'),
         import('bw-board/i8086-adapter.js')
     ]);
@@ -720,7 +720,7 @@ export async function checkI8086Ne2000Ping (bench, circuit, examples) {
 
 export async function checkI8086SamplingCard (bench, circuit, examples) {
     const [{flatWire}, {extract8086Machine}, {createI8086Adapter}] = await Promise.all([
-        import('bw-circuit-ui/model/wire-endpoints.js'),
+        import('cw-circuit-ui/model/wire-endpoints.js'),
         import('bw-board/i8086-extract.js'),
         import('bw-board/i8086-adapter.js')
     ]);
@@ -774,7 +774,7 @@ export async function checkI8086SamplingCard (bench, circuit, examples) {
 
 export async function checkRc2014Cards (bench, circuit, examples) {
     const [{flatWire}, {extractZ80Machine}, {createZ80Adapter}] = await Promise.all([
-        import('bw-circuit-ui/model/wire-endpoints.js'),
+        import('cw-circuit-ui/model/wire-endpoints.js'),
         import('bw-board/z80-extract.js'),
         import('bw-board/z80-adapter.js')
     ]);
@@ -822,7 +822,7 @@ export async function checkRc2014Cards (bench, circuit, examples) {
 
 export async function check8086Blink (bench, circuit, examples) {
     const [{flatWire}, {extract8086Machine}, {createI8086Adapter}] = await Promise.all([
-        import('bw-circuit-ui/model/wire-endpoints.js'),
+        import('cw-circuit-ui/model/wire-endpoints.js'),
         import('bw-board/i8086-extract.js'),
         import('bw-board/i8086-adapter.js')
     ]);
@@ -848,7 +848,7 @@ export async function check8086Blink (bench, circuit, examples) {
 // its ISR without perturbing the foreground loop or the LED mirror.
 export async function check8086ControlCard (bench, circuit, examples) {
     const [{flatWire}, {extract8086Machine}, {createI8086Adapter}] = await Promise.all([
-        import('bw-circuit-ui/model/wire-endpoints.js'),
+        import('cw-circuit-ui/model/wire-endpoints.js'),
         import('bw-board/i8086-extract.js'),
         import('bw-board/i8086-adapter.js')
     ]);

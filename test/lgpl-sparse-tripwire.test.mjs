@@ -59,7 +59,7 @@ test('no lockfile resolves a package of the family', () => {
 });
 
 test('no shipped JavaScript source carries the family\'s fingerprints', () => {
-    const roots = [packageSourceRoot('bw-board'), packageSourceRoot('bw-circuit-ui'),
+    const roots = [packageSourceRoot('bw-board'), packageSourceRoot('cw-circuit-ui'),
         path.join(REPO, 'overlay/scratch-gui/src'), path.join(REPO, 'overlay/scratch-vm/src')];
     let files = 0;
     const hits = [];

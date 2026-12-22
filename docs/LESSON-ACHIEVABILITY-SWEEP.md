@@ -161,7 +161,7 @@ treated it as an edit would fire on every pointermove. The new producer strictly
 subsumes the old one, since declarations derive from the same parts and wires.
 
 Two things about the shape of it are worth keeping. The fix went **upstream**
-into `bw-circuit-ui` rather than into the vendored copy, which is what this entry
+into `cw-circuit-ui` rather than into the vendored copy, which is what this entry
 warned about — a local edit would have been reverted by the next
 `npm run sync:circuitui`. And the DETECTOR moved with it: it now compares the
 same `circuitSignature` the designer compares, imported rather than re-derived,

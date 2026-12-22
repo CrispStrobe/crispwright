@@ -152,7 +152,7 @@ async function readSource (rel) {
 // IMPORTED FROM scripts/lib/vendor-rewrites.mjs, NOT DEFINED HERE. The table used
 // to live in this file — and this file does its work at import time, so no test
 // could read it. That is exactly why sb3-creator had no judge-test while
-// bw-board and bw-circuit-ui did: a gate cannot check a transformation it has no
+// bw-board and cw-circuit-ui did: a gate cannot check a transformation it has no
 // way to apply. vendor-identity.test.mjs carried the note "sb3-creator already
 // has a CI pin-proof though no judge-test consumes it yet" for months because of
 // where these six lines sat.

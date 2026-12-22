@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {resolve} from 'node:path';
 export function vendorPinOutputs(pins) {
-    const names = ['bw-circuit-ui', 'bw-board', 'sb3-creator'];
+    const names = ['cw-circuit-ui', 'bw-board', 'sb3-creator'];
     return names.map(name => {
         const sha = pins[name];
         if (typeof sha !== 'string' || !/^[0-9a-f]{40}$/.test(sha)) {

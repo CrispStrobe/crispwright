@@ -177,7 +177,7 @@ test('a MULTI-package spec names pins its parts actually have, and joins them up
         const seen = new Map();   // net -> how many packages touch it
         for (const [n, c] of spec.chips.entries()) {
             const side = JSON.parse(readFileSync(
-                new URL(`../node_modules/bw-circuit-ui/src/parts-data/${c.chip}.json`, import.meta.url), 'utf8'));
+                new URL(`../node_modules/cw-circuit-ui/src/parts-data/${c.chip}.json`, import.meta.url), 'utf8'));
             const terminals = new Set(side.terminals.map(t => t.name.toLowerCase()));
             for (const pin of [...Object.keys(c.nets || {}), ...(c.tieHigh || []), ...(c.tieLow || [])]) {
                 assert.ok(terminals.has(pin), `${spec.id} U${n + 1}: ${c.chip} has no pin "${pin}"`);
@@ -205,7 +205,7 @@ test('a single-part spec names pins the part actually has', () => {
     // wires to nothing and the board silently reads dark.
     for (const spec of Object.values(IC_CIRCUITS).filter(s => s.chip)) {
         const side = JSON.parse(readFileSync(
-            new URL(`../node_modules/bw-circuit-ui/src/parts-data/${spec.chip}.json`, import.meta.url), 'utf8'));
+            new URL(`../node_modules/cw-circuit-ui/src/parts-data/${spec.chip}.json`, import.meta.url), 'utf8'));
         const terminals = new Set(side.terminals.map(t => t.name.toLowerCase()));
         // A spec may name its nets for the CHALLENGE (d, clk, q) and map them
         // onto the part's pins (1d, 1clk, 1q) — resolve through that map, and

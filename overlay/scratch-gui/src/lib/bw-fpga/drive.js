@@ -43,7 +43,7 @@ function bitFor (binding, values) {
 /**
  * Apply port values to a circuit through bound terminals.
  *
- * @param {{setPin: Function}} circuit  a bw-circuit-ui Circuit (or anything
+ * @param {{setPin: Function}} circuit  a cw-circuit-ui Circuit (or anything
  *   exposing setPin(terminal, mode, driveHigh))
  * @param {Array} bindings  from bridge()/bindPorts()
  * @param {Object} values   {portOrBase: boolean|number|array|string}

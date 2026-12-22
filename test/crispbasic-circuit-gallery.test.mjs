@@ -9,8 +9,8 @@ import {getDevice} from 'bw-board/devices.js';
 import {inferNetlist, checkWiring} from 'bw-board/infer-netlist.js';
 import {registerAllDevices} from 'bw-board/register-all.js';
 import {resolvePortableGpioController} from 'bw-board/portable-gpio.js';
-import {setEngine} from 'bw-circuit-ui/engine.js';
-import {Circuit} from 'bw-circuit-ui/model/circuit.js';
+import {setEngine} from 'cw-circuit-ui/engine.js';
+import {Circuit} from 'cw-circuit-ui/model/circuit.js';
 import {CIRCUIT_BASIC_DEVICES, CRISPBASIC_CIRCUIT_PROFILE, basicProfileFor, codeLanguageRoutes}
     from '../overlay/scratch-gui/src/lib/bw-matrix/code-languages.js';
 import {codeExampleStage} from '../overlay/scratch-gui/src/lib/code-example-stage.js';

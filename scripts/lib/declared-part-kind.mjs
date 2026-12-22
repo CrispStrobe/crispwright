@@ -1,7 +1,7 @@
 /**
  * What kind of part does a pin's DECLARED NAME assert?
  *
- * The seating generator (bw-circuit-ui `model/infer-seated.js`) chooses a part
+ * The seating generator (cw-circuit-ui `model/infer-seated.js`) chooses a part
  * from the pin's DIRECTION alone — analog becomes a potentiometer, input a
  * button, output an LED — and uses the declared name only as a label. So
  * `PIN ldr = P1.3 ANALOG` is drawn as a potentiometer, and the picture
@@ -23,7 +23,7 @@
  */
 
 // Synonyms only — never a kind that already exists under its own name.
-// `speaker` left this table when bw-circuit-ui 7f98562f gained a real
+// `speaker` left this table when cw-circuit-ui 7f98562f gained a real
 // `speaker` footprint (with bw-board's voice-coil speaker model): rule 1 now
 // derives it, so the entry was dead, and `spk` names that part, not a buzzer.
 export const NAME_SYNONYMS = {

@@ -56,7 +56,7 @@ const MUTATIONS = [
     {
         name: 'a NEW mutable fetch appears in a script nobody declared',
         file: 'scripts/integrate.mjs',
-        edit: (s) => `${s}\n// eslint-disable-next-line no-unused-vars\nconst SNEAK = '${raw('CrispStrobe/bw-board/master/src/index.js')}';\n`,
+        edit: (s) => `${s}\n// eslint-disable-next-line no-unused-vars\nconst SNEAK = '${raw('CrispStrobe/cw-board/master/src/index.js')}';\n`,
         expect: 'UNDECLARED FETCH SITE'
     },
     {

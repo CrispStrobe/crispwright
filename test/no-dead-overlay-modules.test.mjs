@@ -129,15 +129,15 @@ const KNOWN_DEAD = new Map([
     // we wrote, deletion is a tool we actually have. git remembers it.
     // export-png.js removed from KNOWN_DEAD: the lite export menu now imports it.
     // simulation.js removed from KNOWN_DEAD: CircuitDesigner.jsx has imported
-    // demoPinScriptApplies from it since the bw-circuit-ui c276c0d bump. The
+    // demoPinScriptApplies from it since the cw-circuit-ui c276c0d bump. The
     // entry's reason -- lite drives the board through bw-board, not through
-    // bw-circuit-ui's simulation shim -- is still true of the SHIM, and the module
+    // cw-circuit-ui's simulation shim -- is still true of the SHIM, and the module
     // is no longer only a shim: upstream moved the demo-blink-yields-to-a-program
     // predicate into it, and the vendored designer imports that. The list was
     // right to fail; a bump that revives a module is exactly when this entry has
     // to go.
     // machine-extract.js removed from KNOWN_DEAD: now imported by upstream circuit-ui.
-    // bw-board and bw-circuit-ui entries left this list on 2026-09-12: both are npm
+    // bw-board and cw-circuit-ui entries left this list on 2026-09-12: both are npm
     // packages now (vendor-pins.json -> package.json), so nothing of theirs is an
     // overlay module and a package's unused files are its own business.
     // m6502-extract.js removed from KNOWN_DEAD: now imported by drc.js (bus extractor DRC rule).

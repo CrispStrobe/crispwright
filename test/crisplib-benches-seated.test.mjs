@@ -6,7 +6,7 @@ import {loadCircuitModel} from '../scripts/lib/polarity-oracle.mjs';
 import {crispLibCircuitAvailability, reseatCrispLibCircuit} from '../overlay/scratch-gui/src/lib/code-example-crisplib-board.js';
 import {peripheralFixtures} from '../overlay/scratch-gui/src/lib/code-example-crisplib-bench.js';
 
-// The CrispLib benches are seated with bw-circuit-ui's scripts/seat-examples.mjs
+// The CrispLib benches are seated with cw-circuit-ui's scripts/seat-examples.mjs
 // (with the 3V3-fed Pico fix, the 74HCT sidecar fallback and the BH1750 module): parts sit on breadboards
 // and take power from the rails. The authored versions drew every supply
 // connection from one VCC and one GND symbol, a fan of up to 36 wires.

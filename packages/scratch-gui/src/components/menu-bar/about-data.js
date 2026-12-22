@@ -485,10 +485,10 @@ const ABOUT_GROUPS = [
                 role: 'Netlist inference, MNA solver, device drivers, emulator adapters'
             },
             {
-                name: 'bw-circuit-ui (circuit designer)',
+                name: 'cw-circuit-ui (circuit designer)',
                 url: 'https://github.com/CrispStrobe/cw-circuit-ui',
                 license: 'MPL-2.0',
-                licenseUrl: 'static/licenses/bw-circuit-ui.MPL-2.0.txt',
+                licenseUrl: 'static/licenses/cw-circuit-ui.MPL-2.0.txt',
                 role: 'Board canvas, schematic view, part models, wokwi element wrappers'
             },
             {

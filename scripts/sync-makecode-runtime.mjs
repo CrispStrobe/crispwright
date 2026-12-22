@@ -285,7 +285,7 @@ export const ARCADE_BASES = {
  * only when its sha256 is the pin. Absent, the emulator's compile is refused
  * (NO_BASE_HEX) — the official bases are never substituted.
  */
-export const EMU_BASES_RELEASE = 'https://github.com/CrispStrobe/brickwright-lite/releases/download/makecode-emu-bases-1/';
+export const EMU_BASES_RELEASE = 'https://github.com/CrispStrobe/crispwright/releases/download/makecode-emu-bases-1/';
 export const EMU_BASES_DIR = path.join(ROOT, 'artifacts', 'makecode', 'emu-bases');
 export const MICROBIT_EMU_BASES = {
     'v2-radio': {sha: '137d8c972fe969dae4c15a314658e85c8910206d5f45c741c535ee616e3961a1',

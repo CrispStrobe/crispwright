@@ -6,8 +6,8 @@ import {inferNetlist, checkWiring} from 'bw-board/infer-netlist.js';
 import {createRp2040jsAdapter} from 'bw-board/rp2040js-adapter.js';
 import {parseUF2, FLASH_BASE} from 'bw-board/uf2.js';
 import {getDevice} from 'bw-board/devices.js';
-import {setEngine} from 'bw-circuit-ui/engine.js';
-import {Circuit} from 'bw-circuit-ui/model/circuit.js';
+import {setEngine} from 'cw-circuit-ui/engine.js';
+import {Circuit} from 'cw-circuit-ui/model/circuit.js';
 import {labwiredReplayFactory} from './crisplib-labwired-replay.mjs';
 
 function picoReplayFactory(bytes) {

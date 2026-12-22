@@ -7,7 +7,7 @@ const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 // This belongs to the pre-integration source suite: inspect the pinned root
 // package. Installed-package provenance separately verifies the GUI copy after
 // its install, without making source tests depend on that later build step.
-const ROOTS = ['node_modules/bw-circuit-ui/src'];
+const ROOTS = ['node_modules/cw-circuit-ui/src'];
 const OLD = 'hobby_gearmotor';
 
 const walk = dir => readdirSync(dir, {withFileTypes: true}).flatMap(entry => {

@@ -8,7 +8,7 @@ import {execSync} from 'node:child_process';
 import {quote, parseForwardPins, refreshForwardPackages, verifyForwardBuild, selectForwardOutputs, forwardMirror,
     verifyGuiPackageMetadata} from '../scripts/lib/vendor-forward-packages.mjs';
 
-const config = {root: '/app', clones: {'bw-board': '/clones/engine', 'bw-circuit-ui': '/clones/ui'}};
+const config = {root: '/app', clones: {'bw-board': '/clones/engine', 'cw-circuit-ui': '/clones/ui'}};
 const record = fail => {
     const calls = [];
     const run = (cmd, options) => {
@@ -58,7 +58,7 @@ test('package forward installs GUI after integrate, restores all overlays, prove
     const proofs = commands.filter(cmd => cmd.includes('--verify-installed'));
     assert.equal(proofs.length, 2);
     assert.match(proofs[1], /--source 'bw-board=\/clones\/engine'/);
-    assert.match(proofs[1], /--source 'bw-circuit-ui=\/clones\/ui'/);
+    assert.match(proofs[1], /--source 'cw-circuit-ui=\/clones\/ui'/);
     assert.match(proofs[1], /--installed-root '\/app\/node_modules'/);
     assert.match(proofs[1], /--installed-root '\/app\/packages\/scratch-gui\/node_modules'/);
     assert.ok(commands.indexOf(proofs[1]) < at('package-upstream-notices'));
@@ -115,8 +115,8 @@ test('GUI metadata proof refuses wrong pin, origin and nested manifest state', t
     const root = mkdtempSync(path.join(tmpdir(), 'forward-gui-metadata-'));
     t.after(() => rmSync(root, {recursive: true, force: true}));
     mkdirSync(path.join(root, 'packages/scratch-gui'), {recursive: true});
-    const pins = {'bw-board': 'a'.repeat(40), 'bw-circuit-ui': 'b'.repeat(40)};
-    const repoFor = {'bw-board': 'cw-board', 'bw-circuit-ui': 'cw-circuit-ui'};
+    const pins = {'bw-board': 'a'.repeat(40), 'cw-circuit-ui': 'b'.repeat(40)};
+    const repoFor = {'bw-board': 'cw-board', 'cw-circuit-ui': 'cw-circuit-ui'};
     const dependencies = Object.fromEntries(Object.entries(pins).map(([name, sha]) => [name, `github:CrispStrobe/${repoFor[name]}#${sha}`]));
     const lock = {packages: {'': {dependencies}, ...Object.fromEntries(Object.entries(dependencies)
         .map(([name, spec]) => [`node_modules/${name}`, {resolved: spec}]))}};
@@ -127,7 +127,7 @@ test('GUI metadata proof refuses wrong pin, origin and nested manifest state', t
     write(lockPath, lock);
     assert.doesNotThrow(() => verifyGuiPackageMetadata(root));
     for (const entry of [{resolved: `https://evil.example/${pins['bw-board']}`},
-        {resolved: dependencies['bw-board'], link: true}, {resolved: `github:CrispStrobe/cw-board#${pins['bw-circuit-ui']}`}]) {
+        {resolved: dependencies['bw-board'], link: true}, {resolved: `github:CrispStrobe/cw-board#${pins['cw-circuit-ui']}`}]) {
         write(lockPath, {packages: {...lock.packages, 'node_modules/bw-board': entry}});
         assert.throws(() => verifyGuiPackageMetadata(root), /GUI package manifest\/lock/);
     }

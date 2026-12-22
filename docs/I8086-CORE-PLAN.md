@@ -678,7 +678,7 @@ Both look identical through a debugger and only one is an assembler bug.
 ## State at the end of 2026-09-04
 
 **The tier is consolidated on three remotes**: bw-parts `main`, bw-board
-`master`, bw-circuit-ui `master`. Four sessions worked it; the merges were
+`master`, cw-circuit-ui `master`. Four sessions worked it; the merges were
 textually clean and the semantic problems were all found by checks rather than
 by reading.
 

@@ -8,8 +8,8 @@ import {inferNetlist, checkWiring} from 'bw-board/infer-netlist.js';
 import {getDevice} from 'bw-board/devices.js';
 import {createM6502Adapter} from 'bw-board/m6502-adapter.js';
 import {EATER6502, GPASCAL} from 'bw-board/m6502-machine.js';
-import {setEngine} from 'bw-circuit-ui/engine.js';
-import {Circuit} from 'bw-circuit-ui/model/circuit.js';
+import {setEngine} from 'cw-circuit-ui/engine.js';
+import {Circuit} from 'cw-circuit-ui/model/circuit.js';
 import {clockFrames} from './lib/crisplib-i2c-trace.mjs';
 
 const [profile, path, ...requestedCases] = process.argv.slice(2);

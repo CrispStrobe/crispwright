@@ -54,7 +54,7 @@ if (mode === 'committed-pin') {
     assert.notEqual(committedPins['sb3-creator'], supplierCommit, 'experimental mode requires an isolated supplier bump');
 }
 assert.equal(pins['bw-board'], committedPins['bw-board']);
-assert.equal(pins['bw-circuit-ui'], committedPins['bw-circuit-ui']);
+assert.equal(pins['cw-circuit-ui'], committedPins['cw-circuit-ui']);
 
 const sourceFiles = await recordOwnedConsoleSources({root, supplier});
 
@@ -86,7 +86,7 @@ const manifest = {
             candidateCommit: supplierCommit, qualification: 'Candidate integration only; supplier release qualification remains independent.'},
     sync: {method: 'Official sync-sb3creator.mjs and sync-examples.mjs --dir with explicit --pin, followed by integrate.mjs',
         force: false, allowStale: false, compilerByteIdentity: true, compilerMirrorsIdentical: true},
-    npmPins: {'bw-board': pins['bw-board'], 'bw-circuit-ui': pins['bw-circuit-ui']},
+    npmPins: {'bw-board': pins['bw-board'], 'cw-circuit-ui': pins['cw-circuit-ui']},
     trackedPatchSha256: sha(patch),
     changedPaths: patch ? git(root, ['diff', '--name-only', 'HEAD', '--']).trim().split('\n') : [],
     sourceFiles,

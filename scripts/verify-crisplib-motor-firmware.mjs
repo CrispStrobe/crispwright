@@ -6,9 +6,9 @@ import {BoardImpl} from 'bw-board/board.js';
 import {registerAllDevices} from 'bw-board/register-all.js';
 import {inferNetlist, checkWiring} from 'bw-board/infer-netlist.js';
 import {getDevice} from 'bw-board/devices.js';
-import {setEngine} from 'bw-circuit-ui/engine.js';
-import {Circuit} from 'bw-circuit-ui/model/circuit.js';
-import {extractMachine} from 'bw-circuit-ui/model/machine-extract.js';
+import {setEngine} from 'cw-circuit-ui/engine.js';
+import {Circuit} from 'cw-circuit-ui/model/circuit.js';
+import {extractMachine} from 'cw-circuit-ui/model/machine-extract.js';
 
 const [platform, firmwarePath, z80Consumer] = process.argv.slice(2);
 assert.ok(['pico', 'pico-sram', 'arduino-uno', 'z80-latch', 'z80-gallery', 'eater6502'].includes(platform) && firmwarePath,

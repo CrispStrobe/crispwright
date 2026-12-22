@@ -300,7 +300,7 @@ and the package lockfiles remain the build authority:
 | --- | --- | --- | --- |
 | `bw-board` | `0f6b38a8d6d3b15861ee7b35eda45e5db45035f2` | [PR 777](https://github.com/CrispStrobe/cw-board/pull/777) | Machine, Board adapter and debug target. |
 | `sb3-creator` | `fd5ea63fc4bda8696fbe6c672b4f11c1c8171d12` | [PR 243](https://github.com/CrispStrobe/sb3-creator/pull/243) | Assembler, decks, examples and gallery metadata. |
-| `bw-circuit-ui` | `42aaddc8aaa93b4f584b2e9d81303b2673fdb9a5` | [PR 182](https://github.com/CrispStrobe/cw-circuit-ui/pull/182) | Original circuit part, compact controls and host notifications. |
+| `cw-circuit-ui` | `42aaddc8aaa93b4f584b2e9d81303b2673fdb9a5` | [PR 182](https://github.com/CrispStrobe/cw-circuit-ui/pull/182) | Original circuit part, compact controls and host notifications. |
 
 The Circuit UI's actual npm-installed Board package was compared with the
 identified clean source runtime. Its runtime SHA-256 is
@@ -479,14 +479,14 @@ node --test test/cardiac-machine.test.mjs test/cardiac-circuit.test.mjs test/car
 cd ../sb3-creator
 node --test test/cardiac-program.test.mjs
 node scripts/verify-cardiac-examples.mjs --board ../bw-board
-BW_BOARD=../bw-board BW_CIRCUIT_UI=../bw-circuit-ui \
+BW_BOARD=../bw-board BW_CIRCUIT_UI=../cw-circuit-ui \
   node --test --test-name-pattern='CARDIAC|the engine loads' test/circuit-params-are-read.test.mjs
 ```
 
 Circuit UI, including its real installed-engine provenance:
 
 ```sh
-cd ../bw-circuit-ui
+cd ../cw-circuit-ui
 npm ci --ignore-scripts --no-audit --no-fund
 npm run verify:board-provenance
 npm run verify:cardiac
@@ -506,7 +506,7 @@ locations, then run the separate full GUI production build:
 
 ```sh
 node scripts/pin-packages.mjs --verify-installed \
-  --source bw-board=../bw-board --source bw-circuit-ui=../bw-circuit-ui \
+  --source bw-board=../bw-board --source cw-circuit-ui=../cw-circuit-ui \
   --installed-root node_modules \
   --installed-root packages/scratch-gui/node_modules
 npm run build:gui
@@ -517,8 +517,8 @@ CircuitDesigner and Board modules in an authored browser shell:
 
 ```sh
 node scripts/verify-cardiac-lab-browser.mjs \
-  --deps ../bw-circuit-ui/node_modules \
-  --board ../bw-board --circuit ../bw-circuit-ui \
+  --deps ../cw-circuit-ui/node_modules \
+  --board ../bw-board --circuit ../cw-circuit-ui \
   --out test-results/cardiac-browser/react18
 ```
 
@@ -529,8 +529,8 @@ then run from the CrispWright root:
 ```sh
 node scripts/verify-cardiac-lab-browser.mjs \
   --deps packages/scratch-gui/node_modules \
-  --compiler-deps ../bw-circuit-ui/node_modules \
-  --board ../bw-board --circuit ../bw-circuit-ui \
+  --compiler-deps ../cw-circuit-ui/node_modules \
+  --board ../bw-board --circuit ../cw-circuit-ui \
   --out test-results/cardiac-browser/react16
 ```
 

@@ -25,7 +25,7 @@ reading the learner is told to take trustworthy** — and three times the answer
 is no for a reason that has nothing to do with the lesson.
 
 Every number below came out of the engine the browser runs, via
-`scripts/lesson-bench.mjs` over lite's own vendored `bw-circuit-ui` +
+`scripts/lesson-bench.mjs` over lite's own vendored `cw-circuit-ui` +
 `bw-board`. `test/lesson-bench-claims-wave2.test.mjs` re-derives all of it on
 every run, and is mutation-proven: changing the ammeter's shunt from 10 Ω to
 22 Ω makes it red, and so does reverting the function generator's `freq` key to
@@ -364,7 +364,7 @@ makes the capacitor read 0 V in the first DC operating point — and `43-rc-timi
 is the bench Wave 6 uses to demonstrate the engine reading the **supply** there
 (its D23 sentinel, still open, and `signals-rc-response`'s hint both rest on it).
 The obvious part would have stopped a live defect reproducing on the only bench
-that shows it, while repairing nothing. That is the failure `bw-circuit-ui`'s
+that shows it, while repairing nothing. That is the failure `cw-circuit-ui`'s
 Class H already recorded once, where a fix relocated a defect past its own gate.
 
 **Version 3**, EN and DE, and the first restoration of the hint had to be

@@ -11,7 +11,7 @@ if (process.env.BW_PACKAGE_ROOT) process.stderr.write(`[bw gate] upstream packag
 export function createPackageSourceResolver (packageRoot) {
     return specifier => {
         const name = specifier.split('/')[0];
-        if (!['bw-board', 'bw-circuit-ui'].includes(name)) throw new Error(`Not an upstream source package: ${specifier}`);
+        if (!['bw-board', 'cw-circuit-ui'].includes(name)) throw new Error(`Not an upstream source package: ${specifier}`);
         const manifest = path.join(packageRoot, 'node_modules', name, 'package.json');
         if (!existsSync(manifest)) throw new Error(`Missing root-installed upstream package: ${manifest}`);
         // Package self-resolution honors its exports without searching a sibling/GUI registry.

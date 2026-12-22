@@ -9,7 +9,7 @@
  * method, and the MakeCode bridge drove `value >= 512`. bw-board's `setPwm`
  * (spec-updates/set-pwm.md) now switches the pin itself.
  *
- * WHAT THIS HOLDS, at the pinned bw-board and bw-circuit-ui:
+ * WHAT THIS HOLDS, at the pinned bw-board and cw-circuit-ui:
  *  1. The MakeCode bridge (lib/bw-makecode/pin-drive.js, used by
  *     makecode-sim-pane.jsx) turns `analog write pin P0 to 256` into a 25 %
  *     LED on a real micro:bit board part, where the old rule read 0 mA.

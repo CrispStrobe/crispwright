@@ -12,15 +12,16 @@ const run = (...args) => spawnSync(process.execPath, [cli, ...args], {
     cwd: tmpdir(), encoding: 'utf8'
 });
 
-test('Brickwright installs the primary command and keeps the legacy alias', () => {
+test('CrispWright installs the primary command and keeps the legacy aliases', () => {
     const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
     const lock = JSON.parse(readFileSync(join(root, 'package-lock.json'), 'utf8'));
-    assert.equal(pkg.name, 'brickwright');
+    assert.equal(pkg.name, 'crispwright');
     assert.equal(lock.name, pkg.name);
     assert.equal(lock.packages[''].name, pkg.name);
     assert.deepEqual(lock.packages[''].bin, pkg.bin);
-    assert.equal(resolve(root, pkg.bin.brickwright), cli);
-    assert.equal(pkg.bin.bwlite, pkg.bin.brickwright);
+    assert.equal(resolve(root, pkg.bin.crispwright), cli);
+    assert.equal(pkg.bin.brickwright, pkg.bin.crispwright);
+    assert.equal(pkg.bin.bwlite, pkg.bin.crispwright);
     for (const [arguments_, usage] of [
         [['--help'], /^Brickwright CLI\n/],
         [['ack', '--help'], /brickwright ack em-build/],

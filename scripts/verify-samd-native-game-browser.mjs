@@ -73,7 +73,7 @@ export function extractSamdArchive (archive,mode,destination) {
 function gitBytes (commit,name) {need(/^[0-9a-f]{40}$/.test(commit),'full source object');return execFileSync('/usr/bin/git',['show',`${commit}:${name}`],{cwd:root,maxBuffer:32*1024*1024});}
 function acquireObject (commit) {
     need(/^[0-9a-f]{40}$/.test(commit),'full source object');
-    try {execFileSync('/usr/bin/git',['cat-file','-e',commit+'^{commit}'],{cwd:root,stdio:'ignore'});}catch {execFileSync('/usr/bin/git',['fetch','--no-tags','https://github.com/CrispStrobe/brickwright-lite.git',commit],{cwd:root,stdio:'inherit'});}
+    try {execFileSync('/usr/bin/git',['cat-file','-e',commit+'^{commit}'],{cwd:root,stdio:'ignore'});}catch {execFileSync('/usr/bin/git',['fetch','--no-tags','https://github.com/CrispStrobe/crispwright.git',commit],{cwd:root,stdio:'inherit'});}
 }
 export function verifyNativeReceipt ({receipt,consumer,checkout,frontendRun,frontendArtifact,inventory,binarySha256,producer}) {
     need(receipt.schema===1&&receipt.consumer===consumer&&receipt.ciCheckout===checkout&&receipt.run===frontendRun&&receipt.artifact.id===frontendArtifact.id&&receipt.artifact.digest===frontendArtifact.digest&&receipt.binarySha256===binarySha256,'complete consumer/frontend/native identity join');
@@ -108,10 +108,10 @@ export async function admitSamdOfficialInputs ({consumer,frontendRun,nativeRun,p
     const frontend=intake('frontend','CrispStrobe/brickwright-lite',frontendRun,'.github/workflows/build.yml',['push','pull_request'],consumer,'build','github-pages');
     const nativeMetadata=JSON.parse(api('CrispStrobe/brickwright-lite',`actions/runs/${nativeRun}`));
     const native=intake('native','CrispStrobe/brickwright-lite',nativeRun,'.github/workflows/native-installed-qualification.yml',['workflow_dispatch'],nativeMetadata.head_sha,'executable','native-installed-executable');
-    const supplier=intake('supplier','CrispStrobe/bw-board',producerRun,'.github/workflows/labwired-wasm.yml',['workflow_dispatch'],producerHead,'samd-game','samd-production-wasm-game');
+    const supplier=intake('supplier','CrispStrobe/cw-board',producerRun,'.github/workflows/labwired-wasm.yml',['workflow_dispatch'],producerHead,'samd-game','samd-production-wasm-game');
     const log=api('CrispStrobe/brickwright-lite',`actions/jobs/${frontend.job.id}/logs`);writeFileSync(join(out,'frontend-original-job.log'),log,{flag:'wx'});const checkout=checkoutFromOfficialLog(log.toString());
     // All metadata has been admitted before the first archive acquisition.
-    for(const [label,repo,data,mode] of [['frontend','CrispStrobe/brickwright-lite',frontend,'frontend'],['native','CrispStrobe/brickwright-lite',native,'native'],['fixture','CrispStrobe/bw-board',supplier,'fixture']]) {
+    for(const [label,repo,data,mode] of [['frontend','CrispStrobe/brickwright-lite',frontend,'frontend'],['native','CrispStrobe/brickwright-lite',native,'native'],['fixture','CrispStrobe/cw-board',supplier,'fixture']]) {
         const archive=join(out,label+'-original.zip');
         const fd=(await import('node:fs')).openSync(archive,'wx');
         try {execFileSync('/usr/bin/gh',['api','--allow-escape-sequences',`repos/${repo}/actions/artifacts/${data.artifact.id}/zip`],{stdio:['ignore',fd,'pipe'],maxBuffer:1024*1024});}finally{(await import('node:fs')).closeSync(fd);}

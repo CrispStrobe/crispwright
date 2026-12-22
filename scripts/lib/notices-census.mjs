@@ -80,7 +80,7 @@ export const licenceId = text => {
 // text is prose, and the holder came back as
 // "doctrines of fair use, fair dealing, or other".
 //
-// Found 2026-09-11, the day bw-circuit-ui's vendored LICENSE stopped being a
+// Found 2026-09-11, the day cw-circuit-ui's vendored LICENSE stopped being a
 // five-line pointer and became the licence upstream actually ships. The bug was
 // always there; nothing had ever handed this function a real licence body.
 //
@@ -164,7 +164,7 @@ export const vendoredTrees = (root, owner) => {
             out.push({kind: 'vendored-tree', name, licence: licenceId(text), holder: holderOf(text), evidence, pinned: true});
             continue;
         }
-        // A pinned upstream taken as an npm PACKAGE (bw-board, bw-circuit-ui since
+        // A pinned upstream taken as an npm PACKAGE (bw-board, cw-circuit-ui since
         // 2026-09-12) ships its LICENSE inside node_modules, not under lib/.
         const pkgLicence = path.join(root, 'node_modules', name, 'LICENSE');
         if (existsSync(pkgLicence)) {
@@ -273,7 +273,7 @@ export const judge = ({notices, owner, items}) => {
             continue;
         }
         if (it.kind === 'rom') {
-            const ownRepo = it.repo && (owner ? new RegExp(escapeRe(owner), 'i').test(it.repo) || ['bw-board', 'sb3-creator', 'bw-circuit-ui'].includes(it.repo) : false);
+            const ownRepo = it.repo && (owner ? new RegExp(escapeRe(owner), 'i').test(it.repo) || ['bw-board', 'sb3-creator', 'cw-circuit-ui'].includes(it.repo) : false);
             if (ownRepo) continue; // own code: a manifest naming the owner's repo
             if (!notices.includes(it.name)) findings.push(`${it.evidence}: shipped ROM with ${it.manifest ? `a manifest naming ${it.repo}` : 'no provenance manifest'} and no notice naming the file`);
             continue;

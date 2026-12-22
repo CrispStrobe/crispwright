@@ -467,19 +467,19 @@ a run that gets far enough to pass fifteen steps can still die without a verdict
 Anyone reading a `cancelled` as "someone chose to stop it" is reading it wrong.
 
 
-## ~~Example crash~~ — RESOLVED (bw-circuit-ui 2567fa6)
+## ~~Example crash~~ — RESOLVED (cw-circuit-ui 2567fa6)
 
 Root cause: Sim on a circuit with no MCU crashed the app. Fixed by the
-owner in `8f26f20` (vendoring bw-circuit-ui 2567fa6). Not browser-specific,
+owner in `8f26f20` (vendoring cw-circuit-ui 2567fa6). Not browser-specific,
 not an interaction artefact — the trigger was pressing Sim on a pure
 circuit, which Playwright never enters. My inability to reproduce was
 correct; the missing piece was the trigger.
 
 ## Vendoring responsibility
 
-**The owner now drives bw-circuit-ui vendoring into lite directly.** Five
-owner commits (`a0e2381`–`b6d8720`) vendor bw-circuit-ui from their own
-machine. bw-bundle (me) steps back from vendoring bw-circuit-ui to avoid
+**The owner now drives cw-circuit-ui vendoring into lite directly.** Five
+owner commits (`a0e2381`–`b6d8720`) vendor cw-circuit-ui from their own
+machine. bw-bundle (me) steps back from vendoring cw-circuit-ui to avoid
 two vendoring runs against a moving upstream — the exact pattern that
 reverted three fixes earlier in this campaign.
 
@@ -642,7 +642,7 @@ had just landed; it should not be read as outstanding work.
 
 
 ### What was just finished
-- Licence notices for all three vendored sources: bw-circuit-ui (MPL-2.0,
+- Licence notices for all three vendored sources: cw-circuit-ui (MPL-2.0,
   directory LICENSE + THIRD-PARTY-NOTICES), bw-board (MIT, directory LICENSE +
   THIRD-PARTY-NOTICES), sb3-creator (MPL-2.0, sb3-creator-LICENSE + THIRD-PARTY-NOTICES).
 - Each sync script verified: none can delete the notice it sits beside.
@@ -672,7 +672,7 @@ had just landed; it should not be read as outstanding work.
   wiring bug fixed (constructor now receives runtime from adapter).
 - **SDCC WASM byte-identity** not verified. Behind localStorage flag. Preview only.
 - **Licence choice: CONFIRMED (2026-08-12).** Owner directly confirmed MPL-2.0
-  for bw-parts, bw-circuit-ui, bw-cfront, bw-bundle, and sb3-creator (including
+  for bw-parts, cw-circuit-ui, bw-cfront, bw-bundle, and sb3-creator (including
   relicensing sb3-creator from AGPL-3.0 to MPL-2.0, needed because lite vendors
   ten of its files into a BSD-3 tree and AGPL anywhere in a bundle blocks
   app-store distribution). Reasoning: MPL-2.0 requires attribution, keeps
@@ -707,11 +707,11 @@ The owner's camera arrived correct.
 ## RESOLVED: spec-update 006 (stale hobby_gearmotor refs)
 
 bw-parts `006-stale-gearmotor-refs.md`: 5 code references to the old slug
-`hobby_gearmotor` survive in bw-circuit-ui after the sidecar resync. DRC,
+`hobby_gearmotor` survive in cw-circuit-ui after the sidecar resync. DRC,
 wire router, circuit model, and thumbnail renderer still match the old name.
 The runtime references were corrected upstream and guarded across DRC arrays
 and Sets, the wire router, circuit model and thumbnail renderer by five
-one-at-a-time mutations. Promoted bw-circuit-ui `9cb48df02f0cc54e057598ce76e097bfc6906329`
+one-at-a-time mutations. Promoted cw-circuit-ui `9cb48df02f0cc54e057598ce76e097bfc6906329`
 also pins its reviewed example corpus to sb3-creator
 `1d7e6c69247eecf5d28343799ce3971599073e1b`; its 32 schematic baselines were
 atomically restamped after the six retired 46-port-overcurrent variants were
@@ -733,7 +733,7 @@ lite. Highest acted on: bw-parts 005 (sidecar drift, resolved `3ac31ad`).
 
 ## RESOLVED: sidecar-count drift (115→123)
 
-bw-circuit-ui `4064e96` resynced from bw-parts. Vendored into lite
+cw-circuit-ui `4064e96` resynced from bw-parts. Vendored into lite
 at `3ac31ad`: 123 JSON + 123 SVG, 4 old-name files deleted, LICENSE
 intact. The sync script now deletes files that vanish upstream (with
 a KEEP set protecting LICENSE). 53/53 tests pass.
@@ -748,7 +748,7 @@ Headless verification (Playwright, 3 cases, deployed site at `c2c1e62`):
 Root cause: `fromJSON` did not resolve terminal aliases against each part's
 real terminal list. Wire endpoints referencing legacy names never matched,
 `_syncNetlist` produced 0 nets, schematic drew 0 wires. Fixed in
-bw-circuit-ui `92c6450`. Cases 1 and 2 were unaffected — their circuits
+cw-circuit-ui `92c6450`. Cases 1 and 2 were unaffected — their circuits
 already resolved. Screenshots: `/tmp/schematic-{1,2,3}-*.png`.
 
 ## ~~PLANNED~~ — DONE (re-tested 2026-09-29): avr8js emulator integration

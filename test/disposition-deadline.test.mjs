@@ -114,7 +114,7 @@ test.describe('a disposition has a deadline', () => {
         // report a clean bill of health for a ledger nobody looked at.
         assert.ok(ledgers.length >= 1,
             `only ${ledgers.length} VENDOR-DIVERGENCE-*.md found in docs/ — sb3-creator is `
-            + 'still vendored by copy and has a ledger (bw-board and bw-circuit-ui are npm '
+            + 'still vendored by copy and has a ledger (bw-board and cw-circuit-ui are npm '
             + 'packages since 2026-09-12 and have none); a scan over zero is a scan over a '
             + 'population somebody handed it');
         // THE THIRD FLOOR TO RETIRE ITSELF AT ZERO, and the pattern is worth naming

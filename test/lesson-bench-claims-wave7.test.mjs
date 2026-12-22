@@ -4,7 +4,7 @@ import {packageSourceRoot} from './helpers/package-source.mjs';
  *
  * Wave 7's benches are whole computers, so this gate drives the surfaces the
  * app drives: `scripts/lesson-bench.mjs` for the analogue benches (the same
- * `bw-circuit-ui` over `bw-board` the browser runs), `extract6502Machine` /
+ * `cw-circuit-ui` over `bw-board` the browser runs), `extract6502Machine` /
  * `extractZ80Machine` for the bus extract behind the designer's "Build
  * Machine" button, `m6502-debug` for what the debugger can report, and lite's
  * own trace referee for the two MCU programs.
@@ -32,7 +32,7 @@ import {balancedFrom, scopeAfter} from './helpers/js-scope.mjs';
 
 const REPO = path.resolve(import.meta.dirname, '..');
 const GUI = path.join(REPO, 'overlay/scratch-gui/src');
-const CUI = packageSourceRoot('bw-circuit-ui');
+const CUI = packageSourceRoot('cw-circuit-ui');
 const BWB = packageSourceRoot('bw-board');
 const WAVE = JSON.parse(readFileSync(
     path.join(GUI, 'components/gui/lesson-waves/machines-7.json'), 'utf8'));

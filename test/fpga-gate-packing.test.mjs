@@ -11,8 +11,8 @@ import {boot} from '../scripts/lesson-bench.mjs';
 import {buildLogicIcCircuit, IC_CIRCUITS} from '../overlay/scratch-gui/src/lib/bw-fpga/logic-ic-circuit.js';
 import {icGatePins, gatesPerPackage, gateToLogicIc, LOGIC_IC_GATES} from '../overlay/scratch-gui/src/lib/bw-fpga/logic-ic.js';
 // Direct path, not the bare specifier: the package's export map rewrites
-// bw-circuit-ui/src/* to src/src/*. lesson-bench.mjs reaches it the same way.
-import {generateBom, bomToCsv} from '../node_modules/bw-circuit-ui/src/model/bom.js';
+// cw-circuit-ui/src/* to src/src/*. lesson-bench.mjs reaches it the same way.
+import {generateBom, bomToCsv} from '../node_modules/cw-circuit-ui/src/model/bom.js';
 import {STRINGS} from '../overlay/scratch-gui/src/lib/bw-fpga/l10n.js';
 import {gradeRealisedCircuit, gradeMessageRealised} from '../overlay/scratch-gui/src/lib/bw-fpga/grader.js';
 import {challengeById} from '../overlay/scratch-gui/src/lib/bw-fpga/challenges.js';
@@ -27,7 +27,7 @@ test('every gate slot lands on pins the part actually has', () => {
     for (const type of LOGIC_IC_GATES) {
         const spec = gateToLogicIc(type);
         const side = JSON.parse(readFileSync(
-            new URL(`../node_modules/bw-circuit-ui/src/parts-data/${spec.chip}.json`, import.meta.url), 'utf8'));
+            new URL(`../node_modules/cw-circuit-ui/src/parts-data/${spec.chip}.json`, import.meta.url), 'utf8'));
         const terminals = new Set(side.terminals.map(t => t.name.toLowerCase()));
         for (let slot = 1; slot <= gatesPerPackage(type); slot++) {
             const pins = icGatePins(type, slot);
@@ -48,7 +48,7 @@ test('the quad/hex counts match what the sidecars model', () => {
     for (const type of LOGIC_IC_GATES) {
         const spec = gateToLogicIc(type);
         const side = JSON.parse(readFileSync(
-            new URL(`../node_modules/bw-circuit-ui/src/parts-data/${spec.chip}.json`, import.meta.url), 'utf8'));
+            new URL(`../node_modules/cw-circuit-ui/src/parts-data/${spec.chip}.json`, import.meta.url), 'utf8'));
         const slots = new Set();
         for (const t of side.terminals) {
             const m = /^(\d)y$/i.exec(t.name);
@@ -120,7 +120,7 @@ test('the CSV export is real CSV a supplier could take', () => {
     const lines = csv.split('\n');
     // The first three columns are the contract — what this panel promises and
     // what a reader copying the block expects. The exporter is free to add more
-    // to the right (bw-circuit-ui grew sourcing columns between pins
+    // to the right (cw-circuit-ui grew sourcing columns between pins
     // ea94554dc and 75e3058bd), and pinning the WHOLE header here made that a
     // failure in lite for a change that broke nothing. Assert the prefix, then
     // assert the property that actually makes it real CSV: every row has the
@@ -149,7 +149,7 @@ test('the parts list panel offers that CSV', () => {
     // The Circuit tab's panels live in circuit-panels.jsx (drawn) and circuit-panels-model.js (decided).
     const tab = readFileSync(new URL('../overlay/scratch-gui/src/components/tw-pseudocode/circuit-panels.jsx', import.meta.url), 'utf8');
     const model = readFileSync(new URL('../overlay/scratch-gui/src/lib/circuit-panels-model.js', import.meta.url), 'utf8');
-    const vendor = readFileSync(new URL('../node_modules/bw-circuit-ui/src/components/BomPanel.jsx', import.meta.url), 'utf8');
+    const vendor = readFileSync(new URL('../node_modules/cw-circuit-ui/src/components/BomPanel.jsx', import.meta.url), 'utf8');
     // One CSV control per list: the vendor panel's own export when the build has that panel...
     assert.match(vendor, /bomToCsv\(bom\)/, 'the vendor panel exports with the vendor exporter');
     assert.match(vendor, /'bom\.csv'/, 'as a bom.csv file');

@@ -3,7 +3,7 @@
   "description": "BASE-01 mapping: example, program/program generator, model, reset state, measured result, changed-wire failure and stale-ROM/unsupported-mode guard for TTL-01, MUSIC-01 and Z80-01.",
   "revisions": {
     "bw-board": "0df852bcbe3d6c08fc71de9c1e2e18c308758f4e",
-    "bw-circuit-ui": "0492367d19f8cdf25ebd3db21e953c1845fb28e6",
+    "cw-circuit-ui": "a9aa985bce787725c9a6170aba08beaedbfe5b83",
     "sb3-creator": "a16bee80fcfeb96387b79119f62f693c2c659d2e"
   },
   "fixtures": [
@@ -12,13 +12,13 @@
       "example": "pc115-the-stack",
       "program": {
         "kind": "generated-logic-circuit",
-        "generator": "bw-circuit-ui/scripts/gen-logic-examples.mjs",
+        "generator": "cw-circuit-ui/scripts/gen-logic-examples.mjs",
         "source": "c14-the-stack",
         "romSha256": null
       },
       "model": {
         "machine": "seated 74LS193 + 74LS189 logic bench",
-        "engine": "bw-circuit-ui BoardImpl / bw-parts footprints",
+        "engine": "cw-circuit-ui BoardImpl / bw-parts footprints",
         "clock": "event-stepped switches with 25 ms settle",
         "observations": "LED brightness and 7-seg/stack pointer nibbles"
       },
@@ -41,7 +41,7 @@
         ],
         "finalStackPointer": 0,
         "wrap": "16 pushes wraps the four-bit pointer to 0",
-        "evidence": "bw-circuit-ui/test/logic-examples.test.js"
+        "evidence": "cw-circuit-ui/test/logic-examples.test.js"
       },
       "changedWire": {
         "change": "break one 74LS193 count clock / count strobe",

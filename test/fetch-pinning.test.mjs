@@ -165,7 +165,7 @@ const TEXT_EXT = new Set(['.js', '.mjs', '.cjs', '.jsx', '.ts', '.tsx', '.json',
  * FOR THIS WALK THAT NAMED SET IS CURRENTLY EMPTY, and the reason is worth
  * recording rather than discovering later: the three NUL-bearing source files
  * in this repo all live under `node_modules/bw-board/src/` and
- * `.../bw-circuit-ui/`, which VENDORED already excludes before the NUL guard
+ * `.../cw-circuit-ui/`, which VENDORED already excludes before the NUL guard
  * is reached. So this walk skips 93 binaries and no source. If a NUL ever
  * appears in a file this walk was meant to read, the line names it.
  */
@@ -396,7 +396,7 @@ const CENSUS = [
     },
     {
         file: 'test/fixtures/model-files/axis-plotter-source/README.txt', kind: 'git',
-        text: 'git clone https://github.com/CrispStrobe/brickwright-lite.git brickwright-lite',
+        text: 'git clone https://github.com/CrispStrobe/crispwright.git brickwright-lite',
         class: 'shell-pin',
         why: 'Historical source-package reproduction instructions, never executed by the app or its build. The next command checks out the full reference commit df32b7ff33595406ce7356d249ec61baec1fecf6 before using any sources; SHA_CONSTANTS checks that checkout remains a full SHA.'
     },
@@ -479,7 +479,7 @@ const CENSUS = [
         class: 'source-link',
         why: 'License provenance URL at the immutable tutorial source commit; receipt only, not an executable fetch.'
     },
-    ...['bw-board', 'bw-circuit-ui'].map(name => {
+    ...['bw-board', 'cw-circuit-ui'].map(name => {
         const repo = name === 'bw-board' ? 'cw-board' : 'cw-circuit-ui';
         return {
             file: 'overlay/scratch-gui/static/licenses/bw-packages.sources.json',
@@ -501,7 +501,7 @@ const CENSUS = [
     },
     {
         file: '.github/workflows/build.yml', kind: 'git',
-        text: 'git clone --filter=blob:none --no-checkout https://github.com/CrispStrobe/cw-circuit-ui.git /tmp/bw-circuit-ui',
+        text: 'git clone --filter=blob:none --no-checkout https://github.com/CrispStrobe/cw-circuit-ui.git /tmp/cw-circuit-ui',
         class: 'shell-pin',
         why: 'Provenance source is checked out to the validated 40-hex UI_PIN, HEAD equality is asserted, then installed package bytes are compared against the pinned Git archive.'
     },
@@ -622,7 +622,7 @@ const CENSUS = [
         class: 'waived',
         why: 'GRAPH, not content — the same class as the emu8051-stc clone above. '
            + 'test/pin-move-chain.test.mjs (plan T9) asks whether a 40-hex string in '
-           + 'the tree is a commit of bw-board, sb3-creator or bw-circuit-ui other '
+           + 'the tree is a commit of bw-board, sb3-creator or cw-circuit-ui other '
            + 'than the current pin; the three bare blobless clones exist only to '
            + 'hold the commit graphs that answer it. Nothing fetched here is written '
            + 'into the tree or the build: a stale clone can only make the gate know '
@@ -632,7 +632,7 @@ const CENSUS = [
     {
         file: 'overlay/scratch-gui/src/lib/offline-assets.js',
         kind: 'release',
-        text: 'github.com/CrispStrobe/brickwright-lite/releases/download/library-pack-v1/brickwright-library.zip',
+        text: 'github.com/CrispStrobe/crispwright/releases/download/library-pack-v1/brickwright-library.zip',
         class: 'waived',
         why: 'OPEN, and listed rather than fixed. A release TAG is movable and a '
            + 'release ASSET can be deleted and re-uploaded under the same name, so '
@@ -742,7 +742,7 @@ const CENSUS = [
     {
         file: 'scripts/sync-makecode-runtime.mjs',
         kind: 'release',
-        text: 'github.com/CrispStrobe/brickwright-lite/releases/download/makecode-emu-bases-1/',
+        text: 'github.com/CrispStrobe/crispwright/releases/download/makecode-emu-bases-1/',
         class: 'content-hash',
         why: 'The micro:bit V2 EMULATOR bases (Bluetooth-free CODAL builds, task A8), published as '
            + 'release assets by the build workflow\'s own bytes. The tag is movable, so it is not what '
@@ -1487,7 +1487,7 @@ describe('fetch pinning: every fetch that decides what ships names an immutable 
         assert.deepEqual(waived.map((r) => `${r.file} :: ${r.text.slice(0, 60)}`).sort(), [
             '.github/workflows/build.yml :: git clone --bare --filter=blob:none https://github.com/Crisp',
             '.github/workflows/build.yml :: git clone --quiet --bare --filter=blob:none "https://github.',
-            'overlay/scratch-gui/src/lib/offline-assets.js :: github.com/CrispStrobe/brickwright-lite/releases/download/li',
+            'overlay/scratch-gui/src/lib/offline-assets.js :: github.com/CrispStrobe/crispwright/releases/download/li',
             'scripts/fetch-spike-runtime.mjs :: github.com/${repo}/releases/download/${tag}/${name}'
         ], 'the set of fetch sites that cannot be sha-addressed changed. That is either a '
          + 'new hole or a closed one — say which in docs/FETCH-PINNING.md.');
@@ -1524,7 +1524,7 @@ describe('fetch pinning: every fetch that decides what ships names an immutable 
         const names = Object.keys(pins);
         assert.ok(names.length >= 3,
             `vendor-pins.json names only ${names.length} upstreams; expected at least 3 `
-            + '(bw-circuit-ui, bw-board, sb3-creator).');
+            + '(cw-circuit-ui, bw-board, sb3-creator).');
         // The offline unit input is still tied to the canonical vendor pin and
         // receipt. Removing its old network fetch must not leave a second,
         // independently drifting supplier identity in the shipped admission CLI.

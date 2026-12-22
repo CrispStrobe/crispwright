@@ -252,7 +252,7 @@ test('MUTATION: a decimal point must not end a sentence', async () => {
 // bench could raise it, and `starter-circuit-path/change`,
 // `signals-resonance/sweep` and `machines-contention/repair` were each
 // discovered independently by Waves 1, 6 and 7. The CircuitDesigner change the
-// entry asked for landed (bw-circuit-ui `a4aa9ec`, an `onCircuitEdit` callback
+// entry asked for landed (cw-circuit-ui `a4aa9ec`, an `onCircuitEdit` callback
 // fired from a structural signature of the circuit), the detector now checks
 // that signature instead, and all three heal.
 const KNOWN_UNACHIEVABLE = new Set([]);

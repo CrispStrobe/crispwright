@@ -104,7 +104,7 @@ test('Eater 6502 C on a wired 65C02 circuit: the runner binds the map and stops 
         import('node:module'), import('bw-board/board.js'), import('bw-board/infer-netlist.js'),
         import('bw-board/devices.js'), import('bw-board/register-all.js'), import('bw-board/m6502-extract.js'),
         import('../overlay/scratch-gui/src/lib/bw-debug/debug-runner.js')]);
-    const cui = new URL('file://' + createRequire(import.meta.url).resolve('bw-circuit-ui'));
+    const cui = new URL('file://' + createRequire(import.meta.url).resolve('cw-circuit-ui'));
     const [{Circuit}, {setEngine}, {flatWire}] = await Promise.all([import(new URL('./model/circuit.js', cui)),
         import(new URL('./engine.js', cui)), import(new URL('./model/wire-endpoints.js', cui))]);
     registerAllDevices();

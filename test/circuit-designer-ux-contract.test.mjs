@@ -31,7 +31,7 @@ function* nodes (node) {
     if (node.type) yield node;
     for (const child of Object.values(node)) yield* nodes(child);
 }
-const {t: designerText} = await import(new URL('../node_modules/bw-circuit-ui/src/i18n/strings.js', import.meta.url));
+const {t: designerText} = await import(new URL('../node_modules/cw-circuit-ui/src/i18n/strings.js', import.meta.url));
 
 test('a gallery error is visible and dismissible while the Circuit Designer is open', () => {
     const source = read('overlay/scratch-gui/src/components/tw-pseudocode/circuit-tab.jsx');
@@ -58,7 +58,7 @@ test('a gallery error is visible and dismissible while the Circuit Designer is o
 });
 
 test('Circuit Designer has a view toggle (realistic / schematic) and a mode attribute', () => {
-    const source = read('node_modules/bw-circuit-ui/src/components/CircuitDesigner.jsx');
+    const source = read('node_modules/cw-circuit-ui/src/components/CircuitDesigner.jsx');
     assert.match(source, /data-circuit-view-toggle/);
     assert.match(source, /data-sim-mode/);
     assert.match(source, /Realistic view/);
@@ -67,7 +67,7 @@ test('Circuit Designer has a view toggle (realistic / schematic) and a mode attr
 
 test('the production circuit host injects the device model accessor the designer consumes', () => {
     const host = read('overlay/scratch-gui/src/components/tw-pseudocode/circuit-tab.jsx');
-    const contract = read('node_modules/bw-circuit-ui/src/engine.js');
+    const contract = read('node_modules/cw-circuit-ui/src/engine.js');
     assert.match(contract, /_engine\.getDevice/,
         'the vendored designer no longer consumes getDevice; update this host-contract gate');
     assert.match(host, /const getCircuitDevice = kind => kind === 'stc_mcu' \? null : engine\.getDevice\(kind\)/,
@@ -77,7 +77,7 @@ test('the production circuit host injects the device model accessor the designer
 });
 
 test('part editor uses focused, native numeric controls', () => {
-    const editor = read('node_modules/bw-circuit-ui/src/components/InlineEditor.jsx');
+    const editor = read('node_modules/cw-circuit-ui/src/components/InlineEditor.jsx');
     assert.match(editor, /data-inline-editor/);
     assert.match(editor, /firstInput\.current\?\.focus/);
     assert.match(editor, /type=\{typeof v === 'number' \? 'number' : 'text'\}/);
@@ -85,13 +85,13 @@ test('part editor uses focused, native numeric controls', () => {
 });
 
 test('light circuit theme does not override toggle paint', () => {
-    const theme = read('node_modules/bw-circuit-ui/src/components/circuit-theme.css');
+    const theme = read('node_modules/cw-circuit-ui/src/components/circuit-theme.css');
     assert.doesNotMatch(theme, /data-bw-circuit-theme="light"\]\s*button\)[\s\S]*background:\s*#ffffff\s*!important/);
     assert.match(theme, /Buttons own their active\/inactive colors inline/);
 });
 
 test('Circuit Designer side selectors expose toggle and divider', () => {
-    const designer = read('node_modules/bw-circuit-ui/src/components/CircuitDesigner.jsx');
+    const designer = read('node_modules/cw-circuit-ui/src/components/CircuitDesigner.jsx');
     assert.match(designer, /data-selectors-toggle/);
     assert.match(designer, /data-selectors-panel/);
     assert.match(designer, /data-selector-divider/);
@@ -103,11 +103,11 @@ test('Circuit Designer side selectors expose toggle and divider', () => {
     const examplesName = examplesImport.specifiers.find(specifier => specifier.imported?.name === 'ExamplesBrowser').local.name;
     assert.ok([...nodes(ast)].some(node => node.type === 'JSXOpeningElement' && node.name.name === examplesName),
         'the designer must mount its imported examples selector');
-    assert.match(read('node_modules/bw-circuit-ui/src/components/ExamplesBrowser.jsx'), /data-examples-selector/);
+    assert.match(read('node_modules/cw-circuit-ui/src/components/ExamplesBrowser.jsx'), /data-examples-selector/);
 });
 
 test('Circuit Designer keeps simulation and debugger controls in the instruments column', () => {
-    const source = read('node_modules/bw-circuit-ui/src/components/CircuitDesigner.jsx');
+    const source = read('node_modules/cw-circuit-ui/src/components/CircuitDesigner.jsx');
     assert.match(source, /data-instruments-column/);
     assert.match(source, /data-instruments-scroll/);
     assert.match(source, /data-instruments-scroll[^\n]*overflowY: 'auto'/);
@@ -147,8 +147,8 @@ test('Circuit Designer keeps simulation and debugger controls in the instruments
 });
 
 test('oscilloscope exposes real scale, edge trigger, and time-cursor controls', () => {
-    const scope = read('node_modules/bw-circuit-ui/src/components/ScopePanel.jsx');
-    const tools = read('node_modules/bw-circuit-ui/src/model/scope-tools.js');
+    const scope = read('node_modules/cw-circuit-ui/src/components/ScopePanel.jsx');
+    const tools = read('node_modules/cw-circuit-ui/src/model/scope-tools.js');
     assert.match(scope, /voltsPerDiv/);
     assert.match(scope, /triggerMode/);
     assert.match(scope, /triggerLevel/);
@@ -324,7 +324,7 @@ test('an explicit Circuit Stop consumes its VM notification without a second pin
 
 test('SIM starts the same MCU program path as Green Flag', () => {
     const tab = read('overlay/scratch-gui/src/components/tw-pseudocode/circuit-tab.jsx');
-    const designer = read('node_modules/bw-circuit-ui/src/components/CircuitDesigner.jsx');
+    const designer = read('node_modules/cw-circuit-ui/src/components/CircuitDesigner.jsx');
     const ast = parseSource(tab);
     const callbacks = [...nodes(ast)].filter(node => node.type === 'JSXAttribute' &&
         node.name.name === 'onSimulationStart');

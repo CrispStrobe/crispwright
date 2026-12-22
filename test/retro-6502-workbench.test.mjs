@@ -32,7 +32,7 @@ import {isConsoleMonitor, sendConsoleLine} from '../overlay/scratch-gui/src/lib/
 import {addCardiacFace, hasCardiacFace, addSerialFace, isSerialFace} from '../overlay/scratch-gui/src/lib/controller-machine-faces.js';
 
 const require = createRequire(import.meta.url);
-const cui = new URL('file://' + require.resolve('bw-circuit-ui'));
+const cui = new URL('file://' + require.resolve('cw-circuit-ui'));
 const {Circuit} = await import(new URL('./model/circuit.js', cui));
 const {setEngine} = await import(new URL('./engine.js', cui));
 const {flatWire} = await import(new URL('./model/wire-endpoints.js', cui));

@@ -19,8 +19,8 @@ import {createDebugTarget} from 'bw-board/debug-target-factory.js';
 import {labwiredFirmwareImage} from '../overlay/scratch-gui/src/lib/bw-debug/labwired-firmware.js';
 import {createStm32F0Adapter, createStm32G0Adapter} from 'bw-board/stm32-adapter.js';
 import {parseUF2, FLASH_BASE} from 'bw-board/uf2.js';
-import {setEngine} from 'bw-circuit-ui/engine.js';
-import {Circuit} from 'bw-circuit-ui/model/circuit.js';
+import {setEngine} from 'cw-circuit-ui/engine.js';
+import {Circuit} from 'cw-circuit-ui/model/circuit.js';
 
 const [profile, path, ...options] = process.argv.slice(2);
 const scenario = options.find(option => !option.startsWith('--')) ?? 'gpio-peripherals';

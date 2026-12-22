@@ -4,12 +4,12 @@ import {BoardImpl} from 'bw-board/board.js';
 import {inferNetlist, checkWiring} from 'bw-board/infer-netlist.js';
 import {getDevice} from 'bw-board/devices.js';
 import {registerAllDevices} from 'bw-board/register-all.js';
-import {setEngine} from 'bw-circuit-ui/engine.js';
-import {Circuit} from 'bw-circuit-ui/model/circuit.js';
-import {importCircuit} from 'bw-circuit-ui/importers/index.js';
-import {createMeterState, readMeter} from 'bw-circuit-ui/model/multimeter.js';
-import {resolveEndpointNet} from 'bw-circuit-ui/model/instrument-report.js';
-import {readScopeCapture} from 'bw-circuit-ui/model/scope-tools.js';
+import {setEngine} from 'cw-circuit-ui/engine.js';
+import {Circuit} from 'cw-circuit-ui/model/circuit.js';
+import {importCircuit} from 'cw-circuit-ui/importers/index.js';
+import {createMeterState, readMeter} from 'cw-circuit-ui/model/multimeter.js';
+import {resolveEndpointNet} from 'cw-circuit-ui/model/instrument-report.js';
+import {readScopeCapture} from 'cw-circuit-ui/model/scope-tools.js';
 
 registerAllDevices();
 setEngine({BoardImpl, inferNetlist, checkWiring, getDevice});

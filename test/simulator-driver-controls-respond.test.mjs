@@ -46,7 +46,7 @@ import {importPackageSource, packageSourceFile, packageSourceRoot} from './helpe
  * first written).
  *
  * WHICH ENGINE THIS TESTS.
- * The one lite VENDORS (`overlay/scratch-gui/src/lib/{bw-circuit-ui,bw-board}`)
+ * The one lite VENDORS (`overlay/scratch-gui/src/lib/{cw-circuit-ui,bw-board}`)
  * plus the owned overlay compiler, which together are what the browser runs. It
  * needs no sibling checkout and therefore cannot skip in CI — which matters
  * here more than usual, because the upstream twin of this gate cannot run on a
@@ -97,7 +97,7 @@ const overlayCompiler = readFileSync(path.join(OV, 'sb3-creator.js'));
 let _circuitMod = null;
 async function boot () {
     if (_circuitMod) return _circuitMod;
-    const {setEngine} = await importPackageSource('bw-circuit-ui/engine.js');
+    const {setEngine} = await importPackageSource('cw-circuit-ui/engine.js');
     const {BoardImpl} = await importPackageSource('bw-board/board.js');
     const {inferNetlist, checkWiring} = await importPackageSource('bw-board/infer-netlist.js');
     const {hasDevice, getDevice} = await importPackageSource('bw-board/devices.js');
@@ -105,13 +105,13 @@ async function boot () {
     const {runDcSweep, runAcSweep, logSpace} = await importPackageSource('bw-board/sweep.js');
     setEngine({BoardImpl, inferNetlist, checkWiring, hasDevice, getDevice,
         runDcSweep, runAcSweep, logSpace});
-    const {registerSidecar} = await importPackageSource('bw-circuit-ui/model/parts-registry.js');
-    for (const name of readdirSync(path.join(packageSourceRoot('bw-circuit-ui'), 'parts-data'))) {
+    const {registerSidecar} = await importPackageSource('cw-circuit-ui/model/parts-registry.js');
+    for (const name of readdirSync(path.join(packageSourceRoot('cw-circuit-ui'), 'parts-data'))) {
         if (!name.endsWith('.json')) continue;
-        const sidecar = JSON.parse(readFileSync(packageSourceFile(`bw-circuit-ui/parts-data/${name}`), 'utf8'));
+        const sidecar = JSON.parse(readFileSync(packageSourceFile(`cw-circuit-ui/parts-data/${name}`), 'utf8'));
         if (sidecar.kind) registerSidecar(sidecar);
     }
-    _circuitMod = await importPackageSource('bw-circuit-ui/model/circuit.js');
+    _circuitMod = await importPackageSource('cw-circuit-ui/model/circuit.js');
     return _circuitMod;
 }
 

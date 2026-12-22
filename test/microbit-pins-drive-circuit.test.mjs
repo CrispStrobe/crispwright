@@ -198,7 +198,7 @@ test('a micro:bit block lights a real LED through the real solver', async () => 
 
     // And the current is right, which is the part a wiring bug cannot fake:
     // 3.3 V across 220R and a red LED's ~2.2 V forward drop is about 5 mA.
-    // Positive-OUT contract (bw-circuit-ui 4aea457): forward LED current ENTERS
+    // Positive-OUT contract (cw-circuit-ui 4aea457): forward LED current ENTERS
     // the anode, so the raw branch current is negative and the forward
     // magnitude is its explicit negative. Magnitude unchanged at ~6.1 mA.
     const mA = -board.branchCurrent('d1', 'anode') * 1000;
@@ -209,7 +209,7 @@ test("the micro:bit's own GND pad closes the loop at 3.3 V (task A1)", async () 
     // The circuit exactly as a learner draws it in the Circuit tab: P0, 220R,
     // red LED, back to the micro:bit's OWN gnd pad — no separate ground part —
     // on the designer's 5 V board. The kind reaches the engine the way
-    // bw-circuit-ui's engineKindFor sends it: a registered device model keeps
+    // cw-circuit-ui's engineKindFor sends it: a registered device model keeps
     // its identity, anything else collapses to the generic `mcu`. Measured on
     // bw-board d9a967ca (no `microbit` model): 0.000 mA, every node at 5 V.
     const B = 'bw-board';

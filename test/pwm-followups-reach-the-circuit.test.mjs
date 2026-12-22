@@ -1,6 +1,6 @@
 /**
  * The PWM follow-ups B1 named reach the circuit (task B5,
- * docs/OPEN-TASKS-2026-09-29.md), at the pinned bw-board and bw-circuit-ui and
+ * docs/OPEN-TASKS-2026-09-29.md), at the pinned bw-board and cw-circuit-ui and
  * through the bundled extensions exactly as the app loads them.
  *
  *  1. micro:bit+ `set pin P0 analog N %` dims an LED to N % of full-on. It used
@@ -40,8 +40,8 @@ const BWB = path.join(ROOT, 'node_modules/bw-board/src');
 const {BoardImpl} = await import(path.join(BWB, 'board.js'));
 (await import(path.join(BWB, 'register-all.js'))).registerAllDevices();
 const {Circuit} = await loadCircuitModel(ROOT);
-const {createMeterState, readMeter} = await import(path.join(ROOT, 'node_modules/bw-circuit-ui/src/model/multimeter.js'));
-const {getMeterReading} = await import(path.join(ROOT, 'node_modules/bw-circuit-ui/src/model/meter-reading.js'));
+const {createMeterState, readMeter} = await import(path.join(ROOT, 'node_modules/cw-circuit-ui/src/model/multimeter.js'));
+const {getMeterReading} = await import(path.join(ROOT, 'node_modules/cw-circuit-ui/src/model/meter-reading.js'));
 
 const MS = 1_000_000n;
 const {driveMakeCodeOutput} = await import(path.join(ROOT, 'overlay/scratch-gui/src/lib/bw-makecode/pin-drive.js'));

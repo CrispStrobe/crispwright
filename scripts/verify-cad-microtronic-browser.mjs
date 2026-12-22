@@ -52,7 +52,7 @@ try {
     const panel = page.locator('[data-microtronic-panel="microtronic"]:visible');
     await panel.getByRole('button', {name: 'Run', exact: true}).click();
     // A loaded example starts with the designer's instruments column closed
-    // (bw-circuit-ui CircuitDesigner, owner ruling 2026-12-08); the switch
+    // (cw-circuit-ui CircuitDesigner, owner ruling 2026-12-08); the switch
     // controls live in that column, so open it with its toggle as a user would.
     const designer = page.locator('.bw-circuit-designer:visible').last();
     const expand = designer.getByRole('button', {name: 'Expand instruments panel'});

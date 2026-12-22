@@ -83,7 +83,7 @@ test('the actual default workspace manifest cannot be reinitialized and compiler
         await assert.rejects(operation('sb3-creator',newSha,{explicit:true,log:quiet}),/workspace vendor-pins.json is missing/);
         await assert.rejects(readFile(helper.PINS_FILE),{code:'ENOENT'});
     }
-    const original={'bw-circuit-ui':'c'.repeat(40),'bw-board':'d'.repeat(40),'stc-compiler-flasher':'e'.repeat(40),'arrays-values':'f'.repeat(40),'sb3-creator':oldSha};
+    const original={'cw-circuit-ui':'c'.repeat(40),'bw-board':'d'.repeat(40),'stc-compiler-flasher':'e'.repeat(40),'arrays-values':'f'.repeat(40),'sb3-creator':oldSha};
     await writeFile(helper.PINS_FILE,JSON.stringify(original));
     await helper.recordPin('sb3-creator',newSha,{explicit:true,log:quiet});
     assert.deepEqual(JSON.parse(await readFile(helper.PINS_FILE,'utf8')),{...original,'sb3-creator':newSha});

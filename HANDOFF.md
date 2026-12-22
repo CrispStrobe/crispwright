@@ -69,7 +69,7 @@ The August record below is historical, not the current task queue.
 - Retro-bench extractors wired to DRC (contention/open vectors as warnings)
 
 ### Upstream reconciliation (54fda1b)
-- Carried all lite patches upstream to bw-circuit-ui (fd19b43)
+- Carried all lite patches upstream to cw-circuit-ui (fd19b43)
 - Zero divergence between lite and upstream; sync guard passes
 - setExtractors() injection pattern for cross-repo integration
 
@@ -89,7 +89,7 @@ The August record below is historical, not the current task queue.
 - Playwright verified: "What you see" section visible, badges present
 
 ### Vendor re-sync (d1e53aa)
-- sb3-creator@6ab5fbe3, bw-board@c8a13781, bw-circuit-ui@9dfa08c3
+- sb3-creator@6ab5fbe3, bw-board@c8a13781, cw-circuit-ui@9dfa08c3
 - 130 intro.md + intro.de.md files synced from audit lanes
 - eater6502-vdp-hello example now present
 - mc6845 CRT controller added to KNOWN_DEAD

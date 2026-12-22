@@ -38,14 +38,14 @@ test('each recorded fingerprint is keyed by the commit vendor-pins.json currentl
     for (const name of Object.keys(record).filter(k => !k.startsWith('_'))) {
         assert.equal(record[name].commit, pins[name], `vendor-pin-fingerprints.json ${name} is at ${record[name].commit} but vendor-pins.json pins ${pins[name]}. ${HOW}`);
     }
-    assert.ok(record['bw-circuit-ui'] && record['bw-board'], 'both packages the Arcade build fingerprints are recorded');
+    assert.ok(record['cw-circuit-ui'] && record['bw-board'], 'both packages the Arcade build fingerprints are recorded');
 });
 
-test('build.yml names the pinned bw-circuit-ui commit and package blob in the fingerprint comment', () => {
+test('build.yml names the pinned cw-circuit-ui commit and package blob in the fingerprint comment', () => {
     const m = /# CUI ([0-9a-f]{40}), package blob ([0-9a-f]{40})\./.exec(body);
     assert.ok(m, 'the `# CUI <sha>, package blob <sha>.` comment is missing from the arcade-numeric-authoring job');
-    assert.equal(m[1], pins['bw-circuit-ui'], `build.yml comment names CUI ${m[1]} but vendor-pins.json pins ${pins['bw-circuit-ui']}. ${HOW}`);
-    assert.equal(m[2], record['bw-circuit-ui'].files['package.json'].gitBlob, 'build.yml comment package blob differs from the record. ' + HOW);
+    assert.equal(m[1], pins['cw-circuit-ui'], `build.yml comment names CUI ${m[1]} but vendor-pins.json pins ${pins['cw-circuit-ui']}. ${HOW}`);
+    assert.equal(m[2], record['cw-circuit-ui'].files['package.json'].gitBlob, 'build.yml comment package blob differs from the record. ' + HOW);
 });
 
 test('build.yml sha256-checks exactly the recorded fingerprints', () => {

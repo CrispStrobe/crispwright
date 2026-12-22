@@ -177,7 +177,7 @@ try {
     // parts-data/index.js — unlike node tests, which read the parts-data
     // directory and so cannot see a stale index. It is the one check that
     // catches, where it actually bites, a Tang that registered as a 2-terminal
-    // ['a','b'] stub (bw-circuit-ui's index dropping tang_nano_20k): every wire
+    // ['a','b'] stub (cw-circuit-ui's index dropping tang_nano_20k): every wire
     // to a header pin is then silently dropped and the board is dead. Uses the
     // DEFAULT LED demo (pins 15–18), so it needs no synthesis and is
     // deterministic.

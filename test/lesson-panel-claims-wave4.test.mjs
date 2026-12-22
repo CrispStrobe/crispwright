@@ -20,7 +20,7 @@ import {importPackageSource} from './helpers/package-source.mjs';
  *     REAL scratch-vm `src` tree the browser bundle builds from (see
  *     `test/helpers/bw-vm.mjs`) or, where a virtual clock is needed, by lite's
  *     own trace referee (`lib/trace-oracle.js`);
- *   - the circuit is solved by `scripts/lesson-bench.mjs`, i.e. `bw-circuit-ui`
+ *   - the circuit is solved by `scripts/lesson-bench.mjs`, i.e. `cw-circuit-ui`
  *     over a fully-registered `bw-board`.
  *
  * Nothing here is arithmetic done on the side and reported as a measurement.

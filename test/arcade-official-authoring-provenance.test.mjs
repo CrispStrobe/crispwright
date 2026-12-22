@@ -50,8 +50,8 @@ for (const name of drivers) {
 
     test(name + ': rejects a different repository, host or run identity', () => {
         const invalid = [
-            'https://github.com/CrispStrobe/brickwright-lite/actions/runs/' + observedRun,
-            'https://github.com/CrispStrobe/brickwright/actions/runs/' + observedRun,
+            'https://github.com/CrispStrobe/crispwright/actions/runs/' + observedRun,
+            'https://github.com/CrispStrobe/crispwright/actions/runs/' + observedRun,
             'https://github.com/another-owner/crispwright/actions/runs/' + observedRun,
             'https://github.com/CrispStrobe/another-repository/actions/runs/' + observedRun,
             'https://example.invalid/CrispStrobe/crispwright/actions/runs/' + observedRun,

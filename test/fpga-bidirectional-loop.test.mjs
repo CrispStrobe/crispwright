@@ -21,7 +21,7 @@ import {bridge} from '../overlay/scratch-gui/src/lib/bw-fpga/port-bridge.js';
 import {applyPortValues, readBoardInputs} from '../overlay/scratch-gui/src/lib/bw-fpga/drive.js';
 
 const require = createRequire(import.meta.url);
-const PART = require('bw-circuit-ui/parts-data/tang_nano_20k.json');
+const PART = require('cw-circuit-ui/parts-data/tang_nano_20k.json');
 const {Circuit} = await boot();
 const MS = 1_000_000n;
 

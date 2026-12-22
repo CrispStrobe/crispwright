@@ -19,7 +19,7 @@ import {
 
 const REPO = path.resolve(import.meta.dirname, '..');
 const ENV = {nodeMajor: 22, npmMajor: 10, platform: 'linux', arch: 'x64'};
-const PIN = {'bw-board': 'a'.repeat(40), 'bw-circuit-ui': 'b'.repeat(40)};
+const PIN = {'bw-board': 'a'.repeat(40), 'cw-circuit-ui': 'b'.repeat(40)};
 const gitRes = (name, sha) => `git+ssh://git@github.com/CrispStrobe/${name}.git#${sha}`;
 
 function lockFor (deps, pins) {
@@ -100,11 +100,11 @@ test('the key moves with every input byte and the Node major, not with derived b
         // rewrites its lock entry: derived data, so the key must not move with it...
         const gl = path.join(wt, 'packages/scratch-gui/package-lock.json');
         const lock = JSON.parse(readFileSync(gl, 'utf8'));
-        lock.packages['node_modules/bw-circuit-ui'].resolved = gitRes('bw-circuit-ui', 'd'.repeat(40));
+        lock.packages['node_modules/cw-circuit-ui'].resolved = gitRes('cw-circuit-ui', 'd'.repeat(40));
         writeFileSync(gl, JSON.stringify(lock));
         assert.equal(computeKey(wt, ENV).key, k0, 'gui bw-* lock entry is derived from vendor-pins.json');
         // ...while the pin itself does move it.
-        writeFileSync(path.join(wt, 'vendor-pins.json'), JSON.stringify({...PIN, 'bw-circuit-ui': 'd'.repeat(40)}));
+        writeFileSync(path.join(wt, 'vendor-pins.json'), JSON.stringify({...PIN, 'cw-circuit-ui': 'd'.repeat(40)}));
         assert.notEqual(computeKey(wt, ENV).key, k0, 'vendor-pins.json is keyed');
     } finally { done(); }
 });

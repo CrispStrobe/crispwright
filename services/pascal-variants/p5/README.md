@@ -19,7 +19,7 @@ node --import ./scripts/lib/register-gui-scope.mjs scripts/verify-code-pascal-p5
 
 ### Assembled editor results, 5 December 2026
 
-The production webpack build of [`6891ea35`](https://github.com/CrispStrobe/brickwright/commit/6891ea3593e6c949bc9233bfa4b12c38d7130508) passed the emitted-package byte check and the full editor test above on Linux x86-64 with Node 24.22.3, Playwright 1.62.1 and Chromium 158.0.8127.0.
+The production webpack build of [`6891ea35`](https://github.com/CrispStrobe/crispwright/commit/6891ea3593e6c949bc9233bfa4b12c38d7130508) passed the emitted-package byte check and the full editor test above on Linux x86-64 with Node 24.22.3, Playwright 1.62.1 and Chromium 158.0.8127.0.
 
 | Action in the rendered editor | Observed Controller or browser result |
 | --- | --- |
@@ -29,11 +29,11 @@ The production webpack build of [`6891ea35`](https://github.com/CrispStrobe/bric
 | Run and edit the CrispLib CRC-16 example offline | The original input printed `10673`. Changing its last digit to `8` printed `14736`. |
 | Save through File and reopen in a fresh browser context | The archived and reopened source, P5 Stage profile and standalone provider matched. The reopened program printed `14736`. After disconnecting that context, both inputs again printed `10673` and `14736`. |
 
-The test observed zero compiler-service POSTs. The P5 Code, session, source-document and project-bundle tests also passed all 42 checks. The [toolchain replay](https://github.com/CrispStrobe/brickwright/blob/1bebfd37f5642aab47276eaf3c634b9ad7c17b5a/services/pascal-variants/p5/README.md#local-replay-of-the-staged-package-5-december-2026) records the separate native and Wasm archive comparison.
+The test observed zero compiler-service POSTs. The P5 Code, session, source-document and project-bundle tests also passed all 42 checks. The [toolchain replay](https://github.com/CrispStrobe/crispwright/blob/1bebfd37f5642aab47276eaf3c634b9ad7c17b5a/services/pascal-variants/p5/README.md#local-replay-of-the-staged-package-5-december-2026) records the separate native and Wasm archive comparison.
 
 ## Rebuild on Linux x86-64
 
-Start in the Brickwright checkout with Git, GitHub CLI and Python 3. The native SDK is available in the [ACK supplier run](https://github.com/CrispStrobe/ack/actions/runs/47364995067/artifacts/15860094022). Its Actions artifact has finite retention. The [Pascal-P5 replay workflow](../../../.github/workflows/pascal-p5.yml) also rebuilds the needed EM44 tools from the exact ACK commit and runs the supplier's packaging script.
+Start in the CrispWright checkout with Git, GitHub CLI and Python 3. The native SDK is available in the [ACK supplier run](https://github.com/CrispStrobe/ack/actions/runs/47364995067/artifacts/15860094022). Its Actions artifact has finite retention. The [Pascal-P5 replay workflow](../../../.github/workflows/pascal-p5.yml) also rebuilds the needed EM44 tools from the exact ACK commit and runs the supplier's packaging script.
 
 ```sh
 p5="$PWD/services/pascal-variants/p5"
@@ -64,7 +64,7 @@ The archive locks the native ACK invocation without an optimization switch. An a
 
 ### Firefox startup experiment, 5 December 2026
 
-[Brickwright #2363](https://github.com/CrispStrobe/brickwright/pull/2363) adds an optional `--paged-definedness` build of P5 1.4. The interpreter first zeroes 1,024 bytes and then copies that packed Pascal array into the remaining 2,048 pages. Each page tracks 8,192 successive P-machine byte addresses. The final page includes the original inclusive bitmap limit and 1,023 bytes of padding. The P-machine still exposes 16,777,216 program and data bytes. The compiler image, ACK release and normal 30-second phase limit retain their existing identities.
+[CrispWright #2363](https://github.com/CrispStrobe/crispwright/pull/2363) adds an optional `--paged-definedness` build of P5 1.4. The interpreter first zeroes 1,024 bytes and then copies that packed Pascal array into the remaining 2,048 pages. Each page tracks 8,192 successive P-machine byte addresses. The final page includes the original inclusive bitmap limit and 1,023 bytes of padding. The P-machine still exposes 16,777,216 program and data bytes. The compiler image, ACK release and normal 30-second phase limit retain their existing identities.
 
 | Check | Observed on Linux x86-64 |
 | --- | --- |
@@ -101,7 +101,7 @@ Firefox 153.0 passed the full Code-tab and File-menu replay on Linux x86-64 with
 
 The qualification checkout paired the 57,765-byte candidate P5 archive with the **complete local [ACK #177 SDK](https://github.com/CrispStrobe/ack/pull/177)** at `eda50e2a5193153ba7ba59f1ef3ab9798e5ee55c`. Its 13,658,428-byte ZIP had SHA-256 `eeefcf0bd60bedbff2bd66fe860c6aafd55c24c59dd2d0e8f405686580b29e3b`; its clean manifest digest was `02e670679daed770a9eff40efb1547c49a9c5332a311413a128e7d3ea3133500`. The worker used the candidate receipt above and this SDK's independent live-stdout lock.
 
-A fresh build used [the versioned P5 webpack configuration](https://github.com/CrispStrobe/brickwright/blob/53b0016245d29b9363f793df187dbb6961888eb3/overlay/scratch-gui/webpack.config.js) with its production `./src/playground/index.jsx` entry and minification disabled. Webpack compiled the package ID `2c75933ebb9bbb6f6ff0d96c2559c94645f4a45107ef0d6411fc6d6da2c430e3` into `chunks/pseudocode-importer.js`. The emitted directory passed the full inventory and hash check. For replay in a qualification checkout, use the candidate image, receipt, ZIP and ACK hashes above as the staging pins, run `stage.py --p5-zip … --ack-zip …` before webpack, and verify the emitted `build/static/pascal-p5` with `stage.py --check --emitted`.
+A fresh build used [the versioned P5 webpack configuration](https://github.com/CrispStrobe/crispwright/blob/53b0016245d29b9363f793df187dbb6961888eb3/overlay/scratch-gui/webpack.config.js) with its production `./src/playground/index.jsx` entry and minification disabled. Webpack compiled the package ID `2c75933ebb9bbb6f6ff0d96c2559c94645f4a45107ef0d6411fc6d6da2c430e3` into `chunks/pseudocode-importer.js`. The emitted directory passed the full inventory and hash check. For replay in a qualification checkout, use the candidate image, receipt, ZIP and ACK hashes above as the staging pins, run `stage.py --p5-zip … --ack-zip …` before webpack, and verify the emitted `build/static/pascal-p5` with `stage.py --check --emitted`.
 
 On this Linux runner, plain headless Firefox displayed Scratch's WebGL support screen with both the shipping and candidate builds. A headed Firefox process on Xvfb with Mesa llvmpipe created a WebGL 1.0 context. The test used the `--build` rendered verifier with `BW_BROWSER_ENGINE=firefox` and `P5_EXPECT_LIVE_STDOUT=burst`. All program execution deadlines and assertions were the same as the existing Code-tab test.
 
@@ -197,7 +197,7 @@ The editor integration adds separate checks for the toolbar, green flag, Stop an
 
 ### Local replay of the staged package, 5 December 2026
 
-On Linux x86-64 at Brickwright `c5ab3e276673a3dd2cf96f874de5ff9983777778`, Python 3.12.16 built the P5 tools twice from the pinned sources, once with the native ACK SDK and once with the released ACK Wasm compiler under Node 24.22.3. Both builds reproduced the image and receipt hashes above. `cmp` found the two 57,693-byte archives identical (SHA-256 `ae1ace5b6e7244d1be4661a0f503f0d721bf2fc4337e870bc52abc63e45654d9`). The staging test restored a fresh destination from the cached archives with network calls disabled and verified an intact destination with the cache removed.
+On Linux x86-64 at CrispWright `c5ab3e276673a3dd2cf96f874de5ff9983777778`, Python 3.12.16 built the P5 tools twice from the pinned sources, once with the native ACK SDK and once with the released ACK Wasm compiler under Node 24.22.3. Both builds reproduced the image and receipt hashes above. `cmp` found the two 57,693-byte archives identical (SHA-256 `ae1ace5b6e7244d1be4661a0f503f0d721bf2fc4337e870bc52abc63e45654d9`). The staging test restored a fresh destination from the cached archives with network calls disabled and verified an intact destination with the cache removed.
 
 The native fixture and CrispLib reports matched their checked-in references byte for byte. After the fixture server closed, Chromium 158.0.8127.0 used the staged package in 25 fresh ACK workers. The arithmetic edit produced `42` then `48`. The checksum edit produced `10673` then `14736`, and all seven CRC vectors matched the native output and P-code hash. The same run covered compile and runtime diagnostics, Stop and a fresh run after cancellation. [Native fixture report](native-reference.json) · [CrispLib vector report](https://github.com/CrispStrobe/CrispLib/blob/f30fe40cd8fca6df50cfcb9686a9cd73defdafab/reports/2026-12-05/pascal-p5-crc.json)
 
@@ -269,14 +269,14 @@ are still available. Use that assertion with an independently staged candidate b
 pin advances when an ACK release containing the observer has qualified archive, manifest and runtime
 hashes. Recheck both the P5 bootstrap and the staged Code journey on the proposed pin.
 
-The [consumer implementation](https://github.com/CrispStrobe/brickwright/commit/82208ca42c9864f9a8c5ae78334f8c407258c624) passed all 47 focused Code, session, framing, source-document and project-bundle tests. On Linux x86-64, its assembled editor replay used the normal webpack entry point in production mode
+The [consumer implementation](https://github.com/CrispStrobe/crispwright/commit/82208ca42c9864f9a8c5ae78334f8c407258c624) passed all 47 focused Code, session, framing, source-document and project-bundle tests. On Linux x86-64, its assembled editor replay used the normal webpack entry point in production mode
 with minification disabled, Chromium 151.0.7922.34, the candidate JS modules listed above, and the
 same published interpreter and P5 images. With the warmed editor disconnected, Controller displayed
 `ready` while Stop was visible. Button Stop and a dialect switch both closed the active worker.
 Subsequent edited runs printed `42` and `48`. The checksum produced `10673`, then `14736`,
 then `14736` again after a fresh File-menu reopen. The browser observed zero compiler-service POSTs.
 
-The [historical qualification instructions](https://github.com/CrispStrobe/brickwright/blob/92ba47af09758426f6f06e9fe35f7e4c6a552dcc/services/pascal-variants/p5/README.md#controller-output-during-execution)
+The [historical qualification instructions](https://github.com/CrispStrobe/crispwright/blob/92ba47af09758426f6f06e9fe35f7e4c6a552dcc/services/pascal-variants/p5/README.md#controller-output-during-execution)
 reproduce that three-module experiment on its original checkout. For a newly
 staged complete package, serve the emitted application and use the assembled
 verifier with the expected stdout capability.
@@ -303,7 +303,7 @@ diagnostics, output-limit recovery, both checksum inputs and File-menu
 reopen in a fresh browser context. Use `P5_EXPECT_LIVE_STDOUT=1` for the
 earlier single-line observer and `0` for a completion-only host.
 
-On 5 December 2026, the [tracked verifier](https://github.com/CrispStrobe/brickwright/commit/16a7e5475ee48a17216ad10676478ea919e6a048)
+On 5 December 2026, the [tracked verifier](https://github.com/CrispStrobe/crispwright/commit/16a7e5475ee48a17216ad10676478ea919e6a048)
 passed the complete offline journey with Playwright 1.62.1 and
 Chromium 158.0.8127.0 using the locally built ACK `0b0cedb2` polling
 interpreter. The seven staged ACK files matched the candidate manifest
@@ -317,7 +317,7 @@ P5 package uses the release identities in the Stage package section.
 
 ### Replay a deployment with a warmed Code tab
 
-Prepare two production Brickwright builds with different P5 packages. The
+Prepare two production CrispWright builds with different P5 packages. The
 older build may also use the original flat asset paths. Keep both directories. The [deployment verifier](../../../scripts/verify-code-pascal-p5-upgrade.mjs)
 serves them successively at the same local origin. It checks that an already
 open editor can run its original package offline and online after the new
@@ -375,7 +375,7 @@ GDK_BACKEND=x11 LIBGL_ALWAYS_SOFTWARE=1 BW_BROWSER_ENGINE=firefox BW_BROWSER_HEA
 
 For a separately staged live-output candidate, set `P5_EXPECT_LIVE_STDOUT=burst` to require all 30 lines while Stop is visible. `PLAYWRIGHT_FIREFOX_EXECUTABLE_PATH` may select an existing matching Playwright Firefox build. The reference API and the rendered editor are separate replays: only the latter requires Scratch's WebGL surface.
 
-On 5 December 2026 the committed headed option passed the full rendered replay in Firefox 153.0 against [the startup-optimized P5 candidate and complete ACK #177 SDK](https://github.com/CrispStrobe/brickwright/blob/5b53262479b82a57e29b73f09d58f3e5059a3f6b/services/pascal-variants/p5/README.md#rendered-firefox-code-tab-with-the-candidate-ack-host). This run used an authenticated loopback X11 display with GLX and confirmed WebGL 1.0 on Mesa llvmpipe. The origin refused new connections during each disconnected phase. Controller showed all 30 numbered lines and `ready` before Stop; the fresh `.sb3` import restored `14736`, and the verifier observed zero compiler-service POSTs.
+On 5 December 2026 the committed headed option passed the full rendered replay in Firefox 153.0 against [the startup-optimized P5 candidate and complete ACK #177 SDK](https://github.com/CrispStrobe/crispwright/blob/5b53262479b82a57e29b73f09d58f3e5059a3f6b/services/pascal-variants/p5/README.md#rendered-firefox-code-tab-with-the-candidate-ack-host). This run used an authenticated loopback X11 display with GLX and confirmed WebGL 1.0 on Mesa llvmpipe. The origin refused new connections during each disconnected phase. Controller showed all 30 numbered lines and `ready` before Stop; the fresh `.sb3` import restored `14736`, and the verifier observed zero compiler-service POSTs.
 
 On 5 December 2026 the full rendered test passed in Linux WebKit 26.5 (Playwright 1.62.1, headless WPE, browser build 2336) with the published `734ac299` ACK host. The assembled editor used the versioned P5 package `f4fbcc78e6ced718c724039a7cb79fe632a88419c8670493785d8d22daacb0b2`. The warm-up printed `36`. With the origin closed, Controller printed `42`, then `48` after a source edit. An undeclared identifier pointed to `main.pas:3`, an excessive writer reached the 65,536-character output limit, and a new program ran successfully after each error. Both Stop and switching to ACK closed the active interpreter worker. The original and edited CRC examples printed `10673` and `14736`.
 

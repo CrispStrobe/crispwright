@@ -9,10 +9,10 @@ import {BoardImpl} from 'bw-board/board.js';
 import {getDevice} from 'bw-board/devices.js';
 import {registerAllDevices} from 'bw-board/register-all.js';
 import {inferNetlist, checkWiring} from 'bw-board/infer-netlist.js';
-import {setEngine} from 'bw-circuit-ui/engine.js';
-import {Circuit} from 'bw-circuit-ui/model/circuit.js';
-import {registerSidecar} from 'bw-circuit-ui/model/parts-registry.js';
-import {classifyRunPins} from 'bw-circuit-ui/model/simulation.js';
+import {setEngine} from 'cw-circuit-ui/engine.js';
+import {Circuit} from 'cw-circuit-ui/model/circuit.js';
+import {registerSidecar} from 'cw-circuit-ui/model/parts-registry.js';
+import {classifyRunPins} from 'cw-circuit-ui/model/simulation.js';
 import {isMicrotronicFaceBound} from '../overlay/scratch-gui/src/lib/controller-machine-faces.js';
 import {planCircuitMachineSwitch} from '../overlay/scratch-gui/src/lib/circuit-machine-switch.js';
 
@@ -29,7 +29,7 @@ test('installed Board and Circuits packages agree on the Microtronic connector',
     const device = getDevice(kind);
     assert.ok(device, 'the pinned engine must register the Microtronic');
     assert.deepEqual(device.terminals, terminals);
-    const sidecarPath = require.resolve(`bw-circuit-ui/parts-data/${kind}.json`);
+    const sidecarPath = require.resolve(`cw-circuit-ui/parts-data/${kind}.json`);
     const sidecar = JSON.parse(readFileSync(sidecarPath, 'utf8'));
     assert.deepEqual(sidecar.terminals.map(terminal => terminal.name), terminals);
     registerSidecar(sidecar);

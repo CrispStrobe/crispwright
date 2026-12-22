@@ -154,7 +154,7 @@ An example can pass this gate and still drive nothing, so a Tier 2.2 that
 executes the actuator surface is the natural next gate.
 
 bw-bundle reported `b.setDeviceControl(...)` as called in the devices extension
-and defined nowhere across bw-board, bw-circuit-ui, sb3-creator and lite's
+and defined nowhere across bw-board, cw-circuit-ui, sb3-creator and lite's
 overlay — which would have made `lcdprint`, `lcdcursor`, `lcdclear`,
 `setneopixel`, `setservo`, `setmotor` and `setdirection` truthiness-guarded
 no-ops behind `if (b && b.setDeviceControl)`. **That was true when reported and

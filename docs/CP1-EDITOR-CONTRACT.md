@@ -156,12 +156,12 @@ The additional component gate uses an explicitly supplied test dependency
 registry and the independently authored engine checkout:
 
 ```sh
-node scripts/verify-cp1-components.mjs --deps ../bw-circuit-ui/node_modules --board ../bw-board
-node scripts/verify-cp1-components.mjs --deps packages/scratch-gui/node_modules --compiler-deps ../bw-circuit-ui/node_modules --board packages/scratch-gui/node_modules/bw-board
-node scripts/verify-cp1-panel-browser.mjs --deps ../bw-circuit-ui/node_modules --board ../bw-board
-node scripts/verify-cp1-runner-browser.mjs --deps ../bw-circuit-ui/node_modules --board ../bw-board --circuit ../bw-circuit-ui
-node scripts/verify-cp1-runner-browser.mjs --deps packages/scratch-gui/node_modules --compiler-deps ../bw-circuit-ui/node_modules --board ../bw-board --circuit ../bw-circuit-ui
-node scripts/verify-cp1-cp5-browser.mjs --deps packages/scratch-gui/node_modules --compiler-deps ../bw-circuit-ui/node_modules --board ../bw-board --circuit ../bw-circuit-ui --example overlay/scratch-gui/examples/cp1-cp5-binary/circuit.json
+node scripts/verify-cp1-components.mjs --deps ../cw-circuit-ui/node_modules --board ../bw-board
+node scripts/verify-cp1-components.mjs --deps packages/scratch-gui/node_modules --compiler-deps ../cw-circuit-ui/node_modules --board packages/scratch-gui/node_modules/bw-board
+node scripts/verify-cp1-panel-browser.mjs --deps ../cw-circuit-ui/node_modules --board ../bw-board
+node scripts/verify-cp1-runner-browser.mjs --deps ../cw-circuit-ui/node_modules --board ../bw-board --circuit ../cw-circuit-ui
+node scripts/verify-cp1-runner-browser.mjs --deps packages/scratch-gui/node_modules --compiler-deps ../cw-circuit-ui/node_modules --board ../bw-board --circuit ../cw-circuit-ui
+node scripts/verify-cp1-cp5-browser.mjs --deps packages/scratch-gui/node_modules --compiler-deps ../cw-circuit-ui/node_modules --board ../bw-board --circuit ../cw-circuit-ui --example overlay/scratch-gui/examples/cp1-cp5-binary/circuit.json
 ```
 
 The optional `--compiler-deps` flag selects the Vite/Oxc/Playwright registry and

@@ -1022,7 +1022,7 @@ test('census: no shipped source uses the value of prompt() except the reviewed l
         `${GUI_MODULES}/scratch-vm/src/virtual-machine.js`]) {
         assert.ok(files.includes(must), `the census does not reach ${must}`);
     }
-    for (const must of ['scratch-blocks', 'skulpt', 'bw-circuit-ui', 'react']) {
+    for (const must of ['scratch-blocks', 'skulpt', 'cw-circuit-ui', 'react']) {
         assert.ok(deps.includes(must), `the census does not reach the dependency ${must}`);
     }
     assert.ok(!files.includes('packages/scratch-gui/src/containers/monitor.jsx'),

@@ -2,7 +2,7 @@
 /**
  * Real-browser CP1 component gate, with explicit test dependency and engine roots.
  * It uses only original synthetic firmware and never reads a historical ROM.
- * Run: node scripts/verify-cp1-panel-browser.mjs --deps ../bw-circuit-ui/node_modules --board ../bw-board --executable /usr/bin/chromium
+ * Run: node scripts/verify-cp1-panel-browser.mjs --deps ../cw-circuit-ui/node_modules --board ../bw-board --executable /usr/bin/chromium
  * This gate must report failure if the environment cannot launch a browser.
  */
 import assert from 'node:assert/strict';

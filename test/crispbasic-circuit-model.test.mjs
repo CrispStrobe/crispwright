@@ -7,8 +7,8 @@ import {BoardImpl} from 'bw-board/board.js';
 import {inferNetlist, checkWiring} from 'bw-board/infer-netlist.js';
 import {getDevice} from 'bw-board/devices.js';
 import {registerBoardKinds} from 'bw-board/devices/board-kinds.js';
-import {Circuit} from 'bw-circuit-ui/model/circuit.js';
-import {setEngine} from 'bw-circuit-ui/engine.js';
+import {Circuit} from 'cw-circuit-ui/model/circuit.js';
+import {setEngine} from 'cw-circuit-ui/engine.js';
 import {SimulationError} from '../packages/crisp-basic/src/simulation-host.mjs';
 import {createCrispBasicCircuitSession} from '../overlay/scratch-gui/src/lib/crispbasic-circuit-session.js';
 

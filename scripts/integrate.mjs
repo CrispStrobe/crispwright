@@ -118,12 +118,12 @@ pkg.dependencies['jolt-physics'] = JOLT_PHYSICS_URL;
 // dependencies rather than copied in: vendor-pins.json stays the single authority for the
 // sha (the same file every pin gate reads), and the package.json spec is DERIVED from it
 // here, so a pin bump is one edit and the installed tree is the pinned tree by construction.
-// Preserve each package's actual LICENSE/notices (bw-circuit-ui's LICENSE is
-// MPL-2.0 despite its current package.json MIT label). bw-circuit-ui declares
+// Preserve each package's actual LICENSE/notices (cw-circuit-ui's LICENSE is
+// MPL-2.0 despite its current package.json MIT label). cw-circuit-ui declares
 // bw-board as a peer, so one engine copy serves both.
-const REPO_FOR = {'bw-board': 'cw-board', 'bw-circuit-ui': 'cw-circuit-ui'};
+const REPO_FOR = {'bw-board': 'cw-board', 'cw-circuit-ui': 'cw-circuit-ui'};
 const pins = JSON.parse(readFileSync(path.join(ROOT, 'vendor-pins.json'), 'utf8'));
-for (const name of ['bw-board', 'bw-circuit-ui']) {
+for (const name of ['bw-board', 'cw-circuit-ui']) {
     const sha = pins[name];
     if (!/^[0-9a-f]{40}$/.test(sha || '')) throw new Error(`vendor-pins.json: ${name} must be a 40-hex sha, got ${JSON.stringify(sha)}`);
     pkg.dependencies[name] = `github:CrispStrobe/${REPO_FOR[name] || name}#${sha}`;
@@ -163,6 +163,6 @@ pkg.dependencies['@codemirror/search'] = pkg.dependencies['@codemirror/search'] 
 pkg.dependencies['@codemirror/lint'] = pkg.dependencies['@codemirror/lint'] || '^6.9.7';           // MIT
 pkg.dependencies['@codemirror/theme-one-dark'] = pkg.dependencies['@codemirror/theme-one-dark'] || '^6.1.2'; // MIT
 writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + '\n');
-console.log('  ensured deps (skulpt, jszip, lit + wokwi elements, codemirror, digitaljs + yosys2digitaljs, bw-board + bw-circuit-ui at vendor-pins.json) + avr8js at the bw-board fork commit, rp2040js@1.3.3, scratch-vm@4.8.115, scratch-paint@2.2.518');
+console.log('  ensured deps (skulpt, jszip, lit + wokwi elements, codemirror, digitaljs + yosys2digitaljs, bw-board + cw-circuit-ui at vendor-pins.json) + avr8js at the bw-board fork commit, rp2040js@1.3.3, scratch-vm@4.8.115, scratch-paint@2.2.518');
 
 console.log('Integration applied. `cd packages/scratch-gui && npm install --ignore-scripts && npm run build`.');

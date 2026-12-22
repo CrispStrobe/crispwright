@@ -14,7 +14,7 @@ This is the durable backlog for the retro machines, circuit examples, and workbe
 
 | ID | Request and acceptance |
 | --- | --- |
-| REL-01 | Locate CrispWright, bw-board, bw-parts, bw-circuit-ui, sb3-creator, media-lab, firmware-private, and the clean-room records. Work from current remotes in isolated worktrees. Leave other sessions' worktrees alone. |
+| REL-01 | Locate CrispWright, bw-board, bw-parts, cw-circuit-ui, sb3-creator, media-lab, firmware-private, and the clean-room records. Work from current remotes in isolated worktrees. Leave other sessions' worktrees alone. |
 | REL-02 | Preserve the CrispWright and Brickwright Legacy rename, repository links, and references in Markdown and workflows. Verify the Vercel assignments for brickwright.vercel.app and brickwright-legacy.vercel.app and track GitHub Pages separately. Compare the deployed commit with the verified source. |
 | REL-03 | Before each batch, fetch the latest GitHub default branches and current PR heads for the affected repositories. Bring relevant commits, PRs, and branches into the isolated integration checkout before editing so work already underway is visible. In particular check the Logikus, Microtronic, CARDIAC, and CAD changes. Record the tested revisions of each supplier before merging and verify the remote main or master result. The current integration is in [draft PR 1853](https://github.com/CrispStrobe/crispwright/pull/1853). |
 | REL-04 | Build, sign, launch, and test the macOS app locally. Include CAD and FPGA in the build, keep their visibility configurable under Workspace, and verify the exact build shown in About. Give the native Editors menu a plain Circuit label. Route the native About command to the usual About and Licenses dialog. |

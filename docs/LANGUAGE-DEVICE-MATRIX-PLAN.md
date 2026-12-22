@@ -85,7 +85,7 @@ BW_VERIFY_PSEUDOCODE_Z80_HOSTED=1 BW_VERIFY_PSEUDOCODE_RISCV_HOSTED=1 \
 ```
 
 The ATmega328P PDIP-28 and ESP8266 GPIO interface come from
-[bw-circuit-ui #192](https://github.com/CrispStrobe/cw-circuit-ui/pull/192).
+[cw-circuit-ui #192](https://github.com/CrispStrobe/cw-circuit-ui/pull/192).
 Each new Pseudocode lesson runs through the Scratch VM and the circuit
 solver with expected LED transitions. When opening a pin lesson in the
 app, require the correct chip, rail voltage, and visible Circuit Designer
@@ -1279,8 +1279,8 @@ whether the part already WAS what the name said. Agreement is not a
 contradiction; the rule now checks derivation before synonyms.
 
 **Both halves are owned upstream, so the fix cannot land here.**
-`model/infer-seated.js` is in bw-circuit-ui's vendor manifest (670 entries) and
-the benches are synced from sb3-creator. `sync-bw-circuit-ui.mjs` refuses to
+`model/infer-seated.js` is in cw-circuit-ui's vendor manifest (670 entries) and
+the benches are synced from sb3-creator. `sync-cw-circuit-ui.mjs` refuses to
 sync when a vendored file carries local edits and says why — those patches
 belong upstream first — and `sync-examples.mjs --check` exits non-zero on drift.
 Editing either here would redden the vendor gates or re-stage the 930000d
@@ -1303,7 +1303,7 @@ silently and the number cannot rot back. Both mutations fired live against real
 benches, not only in-test.
 
 **The upstream fix is written and pushed (2026-09-07).**
-`bw-circuit-ui@909c9b3` on `lane/declared-part-kind`: `src/model/declared-part-kind.js`
+`cw-circuit-ui@909c9b3` on `lane/declared-part-kind`: `src/model/declared-part-kind.js`
 carries the same derivation, and `infer-seated.js` consults it before the
 direction-only branch. Only two-terminal resistive sensors (ldr, ntc,
 photodiode) and the buzzer are wired from a name — a motor or relay coil needs
@@ -1487,7 +1487,7 @@ gate (`verify-example-selector.mjs`) selects i8086 in the device picker — it i
 real `DEVICES`/`DEVICE_GROUP` entry, so it is offered — opens the catalog it
 serves, clicks `i8086-blink`, and proves it loads the 8086 program and runs on the
 live runtime. The PALETTE half (an i8086/i8255 entry for hand-placement) is a
-SEPARATE change: `PartPalette.jsx` is VENDORED from bw-circuit-ui, so those two
+SEPARATE change: `PartPalette.jsx` is VENDORED from cw-circuit-ui, so those two
 `Chips`-section entries go UPSTREAM there (the part data and the capabilities
 device already exist upstream; only the palette list omits them) and ride a later
 pin bump — not a lite fork. Follow-on P7b: 8086 examples WITH widgets (a VGA one

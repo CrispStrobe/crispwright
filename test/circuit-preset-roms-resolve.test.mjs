@@ -28,11 +28,11 @@ import {parseExpressionAt} from 'acorn';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const DESIGNER = packageSourceFile('bw-circuit-ui/components/CircuitDesigner.jsx');
+const DESIGNER = packageSourceFile('cw-circuit-ui/components/CircuitDesigner.jsx');
 const GUI = join(repo, 'overlay', 'scratch-gui');
 const ROMS = join(GUI, 'static', 'roms');
 const source = readFileSync(DESIGNER, 'utf8');
-const {make6502LcdHelloRom} = await importPackageSource('bw-circuit-ui/model/m6502-lcd-preset.js');
+const {make6502LcdHelloRom} = await importPackageSource('cw-circuit-ui/model/m6502-lcd-preset.js');
 
 /** Parse the actual expression so nested fields and conditional ROM names stay visible. */
 function presets(src = source) {

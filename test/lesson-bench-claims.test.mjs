@@ -178,7 +178,7 @@ test('electricity-series-parallel: the supply carries all THREE branches, not ju
     const series = milliamps(board, 'r1', 'b');
     const p1 = milliamps(board, 'r3', 'b');
     const p2 = milliamps(board, 'r4', 'b');
-    // Raw current is signed positive OUT of the probed terminal (bw-circuit-ui
+    // Raw current is signed positive OUT of the probed terminal (cw-circuit-ui
     // 4aea457, "Align CUI raw currents with positive-OUT contract", checked
     // against the ngspice oracle). OUT of the supply terminal IS the current
     // the rail delivers, so this no longer negates. The magnitude is unchanged.
@@ -437,7 +437,7 @@ test('starter-circuit-path: the edits its checkpoint asks for now reach the less
     // producer had to exist.
     const {Circuit} = await boot();
     const root = path.resolve(import.meta.dirname, '..');
-    const cui = path.join(root, 'node_modules/bw-circuit-ui/src');
+    const cui = path.join(root, 'node_modules/cw-circuit-ui/src');
     const {circuitToDeclarations} = await import(path.join(cui, 'model/declarations.js'));
     const {circuitSignature} = await import(path.join(cui, 'model/circuit-signature.js'));
     const raw = JSON.parse(readFileSync(path.join(EXAMPLES, circuitPathFor('47-battery-led')), 'utf8'));
@@ -485,6 +485,6 @@ test('instrument-voltage-divider: the midpoint is exactly what the formula predi
     // the meter part is filtered out of the engine netlist before the solve.
     const {getMeterReading} = await import(path.join(
         path.resolve(import.meta.dirname, '..'),
-        'node_modules/bw-circuit-ui/src/model/meter-reading.js'));
+        'node_modules/cw-circuit-ui/src/model/meter-reading.js'));
     assert.equal(typeof getMeterReading, 'function');
 });

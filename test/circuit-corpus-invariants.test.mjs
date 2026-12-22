@@ -4,7 +4,7 @@ import {existsSync, readFileSync, readdirSync} from 'node:fs';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..');
-const cui = path.join(root, 'node_modules/bw-circuit-ui/src');
+const cui = path.join(root, 'node_modules/cw-circuit-ui/src');
 const bwb = path.join(root, 'node_modules/bw-board/src');
 const examples = path.join(root, 'overlay/scratch-gui/examples');
 const structuralKinds = new Set(['breadboard', 'vcc', 'gnd']);

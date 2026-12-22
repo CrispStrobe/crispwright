@@ -185,7 +185,7 @@ Checkpoints include CPU internal state, both 8155s, timer/interrupt phase, time,
 | Owner | Changes |
 |---|---|
 | bw-board | CPU, 8155, machine, adapter/debug, registration, snapshots |
-| bw-circuit-ui | Parts/terminals/art, schematic, extraction, circuit views |
+| cw-circuit-ui | Parts/terminals/art, schematic, extraction, circuit views |
 | sb3-creator | Language tooling where appropriate, examples, curriculum assets |
 | brickwright-lite | Target routing, Code/Widgets, Machine Manager, persistence, lessons |
 

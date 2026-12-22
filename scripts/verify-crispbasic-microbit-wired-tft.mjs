@@ -8,8 +8,8 @@ import {registerAllDevices} from 'bw-board/register-all.js';
 import {inferNetlist, checkWiring} from 'bw-board/infer-netlist.js';
 import {getDevice} from 'bw-board/devices.js';
 import {createDebugTarget} from 'bw-board/debug-target-factory.js';
-import {Circuit} from 'bw-circuit-ui/model/circuit.js';
-import {setEngine} from 'bw-circuit-ui/engine.js';
+import {Circuit} from 'cw-circuit-ui/model/circuit.js';
+import {setEngine} from 'cw-circuit-ui/engine.js';
 import {labwiredFirmwareImage} from '../overlay/scratch-gui/src/lib/bw-debug/labwired-firmware.js';
 import {MICROBIT_TFT_PINS} from '../overlay/scratch-gui/src/lib/bw-debug/microbit-tft-board.js';
 

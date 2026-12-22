@@ -7,7 +7,7 @@ defects open — five in an example, three in an instrument, none in a lesson.**
 
 Wave 7's benches are whole computers, so this review drives the surfaces the app
 drives: `scripts/lesson-bench.mjs` for the analogue benches (the same
-`bw-circuit-ui` over `bw-board` the browser runs), `extract6502Machine` and
+`cw-circuit-ui` over `bw-board` the browser runs), `extract6502Machine` and
 `extractZ80Machine` for the bus extract behind the designer's **Build Machine**
 button, `m6502-debug` for what the machine debugger can report, and lite's own
 trace referee for the two MCU programs.
@@ -429,7 +429,7 @@ and this document to update.
 
 **Two fired on 2026-08-24** and were retired per their own instructions: the
 shift register's data line (the example was repaired upstream) and
-`circuit-changed` (fixed in bw-circuit-ui). Both were replaced by positive
+`circuit-changed` (fixed in cw-circuit-ui). Both were replaced by positive
 assertions, and the shift-register one carries the six-form probe above, so the
 compiler defect that survives cannot quietly change shape again.
 

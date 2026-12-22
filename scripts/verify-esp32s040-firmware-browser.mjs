@@ -56,7 +56,7 @@ function check (name, ok, detail) {
 async function sourceIdentity () {
     const pins = JSON.parse(await readFile(join(root, 'vendor-pins.json'), 'utf8'));
     const lock = JSON.parse(await readFile(join(root, 'package-lock.json'), 'utf8'));
-    for (const name of ['bw-board', 'bw-circuit-ui']) {
+    for (const name of ['bw-board', 'cw-circuit-ui']) {
         const resolved = lock.packages?.[`node_modules/${name}`]?.resolved;
         check(`exact ${name} supplier pin is recorded by the install`,
             /^[0-9a-f]{40}$/.test(pins[name]) && resolved?.endsWith(`#${pins[name]}`), resolved);

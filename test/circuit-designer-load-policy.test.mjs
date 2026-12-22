@@ -29,7 +29,7 @@ test('CircuitTab keeps broad circuit imports behind the guarded load boundary', 
     const source = tabSource();
     const beforeClass = source.slice(0, source.indexOf('class CircuitTab'));
     for (const specifier of [
-        `bw-circuit-ui/model/drc.js`,
+        `cw-circuit-ui/model/drc.js`,
         `bw-board/m6502-extract.js`,
         `bw-board/z80-extract.js`,
         `bw-board/i8086-extract.js`
@@ -47,7 +47,7 @@ test('CircuitTab keeps broad circuit imports behind the guarded load boundary', 
         `bw-board/m6502-extract.js`,
         `bw-board/z80-extract.js`,
         `bw-board/i8086-extract.js`,
-        `bw-circuit-ui`
+        `cw-circuit-ui`
     ]) {
         // Containment, not co-presence: the specifier must sit INSIDE a dynamic
         // import with a chunk name, not merely somewhere in the same slice as one.

@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {hddBeforeRepositoryIdentityControl} from './reviewed-repository-identity.mjs';
 import {workflowBeforeDraftGuard} from './reviewed-draft-guard.mjs';
+import {studyBeforeRepositoryIdentity} from './reviewed-study-repository-identity.mjs';
 
 // Exact policy from the reviewed workflow/ref cancellation change. A projection
 // changes only this block; historical hashes still bind every other byte.
@@ -29,6 +30,7 @@ export const assertReviewedConcurrency = (text, {labels = false, profile, automa
 };
 export const studyBeforeConcurrencyPolicy = (file, text) => {
     if (file !== '.github/workflows/reference-qualified-instruments.yml') return text;
+    text = studyBeforeRepositoryIdentity(file, text);
     try { assertReviewedConcurrency(text); } catch (cause) {
         throw new Error('sealed completed-study source changed: exact reviewed scheduler policy required', {cause});
     }

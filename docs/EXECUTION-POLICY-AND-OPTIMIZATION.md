@@ -7,7 +7,7 @@ Application companion to bw-board's execution-policy plan at `5804fff` and
 `5ecd6125b685e52819b1064871750ed41f7f16d0`. No deployment is implied.
 
 **P1 PAUSED/SUPERSEDED — 2026-09-12.** The coordinated owner-authorized npm
-dependency migration replaces copied bw-board/bw-circuit-ui roots and their
+dependency migration replaces copied bw-board/cw-circuit-ui roots and their
 sync/identity gates. The separate `feat/execution-policy-adoption` branch
 preserves the bounded old-mechanism experiment only; do not land its vendor pin,
 copies or sync repair over that migration. This GUI branch contains none of those

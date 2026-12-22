@@ -3,15 +3,15 @@
  *
  * U1-4, measured 2026-09-07. The owner reported that 03-night-light seats a
  * potentiometer where the program declares an LDR. The cause is upstream, in
- * bw-circuit-ui's `model/infer-seated.js`: it chooses a part from the pin's
+ * cw-circuit-ui's `model/infer-seated.js`: it chooses a part from the pin's
  * DIRECTION alone (analog -> potentiometer, input -> button, output -> LED)
  * and uses the declared name only as a label.
  *
  * WHY THIS GATE LIVES HERE AND THE FIX DOES NOT. Both things the fix would
  * touch are VENDORED into this repo and owned upstream:
- *   - `model/infer-seated.js` is in bw-circuit-ui's vendor manifest.
+ *   - `model/infer-seated.js` is in cw-circuit-ui's vendor manifest.
  *   - the per-example `circuit.<device>.json` benches are synced from sb3-creator.
- * `sync-bw-circuit-ui.mjs` refuses to sync when a vendored file carries local
+ * `sync-cw-circuit-ui.mjs` refuses to sync when a vendored file carries local
  * edits, and says why: those patches belong upstream first. Editing either
  * here would either redden the vendor gates or set up the 930000d incident
  * again, where a later sync discarded weeks of lite-local work. So lite's
@@ -26,7 +26,7 @@ import {bankOf, contradiction, declaredPartKind} from '../scripts/lib/declared-p
 
 const EXAMPLES = 'overlay/scratch-gui/examples';
 const kinds = new Set([...readFileSync(
-    'node_modules/bw-circuit-ui/src/model/footprints.js', 'utf8')
+    'node_modules/cw-circuit-ui/src/model/footprints.js', 'utf8')
     .matchAll(/^ {2}([a-z_0-9]+)\s*:\s*\{/gm)].map(m => m[1]));
 
 /**
@@ -78,7 +78,7 @@ test('a declared name asserts a kind only when it really names one', () => {
     // DERIVED: the name IS a kind.
     assert.equal(declaredPartKind('ldr', kinds), 'ldr');
     assert.equal(declaredPartKind('buzzer', kinds), 'buzzer');
-    // `speaker` is a footprint kind now (bw-circuit-ui 7f98562f), so it is
+    // `speaker` is a footprint kind now (cw-circuit-ui 7f98562f), so it is
     // DERIVED, no longer a synonym for `buzzer`.
     assert.equal(declaredPartKind('speaker', kinds), 'speaker');
     // SYNONYM: a word learners write for a kind.

@@ -118,7 +118,7 @@ for(const [R,C,sampleTolerance,meanTolerance,precision,inputR=4] of [
         try{
             const input=path.join(dir,'input.json'),csv=path.join(dir,'scope.csv'),receiptPath=path.join(dir,'receipt.json');
             writeFileSync(input,JSON.stringify(limiterFixture(R,C,inputR)));
-            const result=spawnSync(process.execPath,[path.join(root,'node_modules/bw-circuit-ui/bin/bwc.mjs'),
+            const result=spawnSync(process.execPath,[path.join(root,'node_modules/cw-circuit-ui/bin/bwc.mjs'),
                 'measure',input,'--scope','u1.vout_1,gnd.gnd','--meter','voltage:u1.vout_1,gnd.gnd',
                 '--duration','1200us','--rate','100kHz','--csv',csv,'--receipt',receiptPath,'--json',
                 ...(precision?['--profile','precision-v1','--initial','zero-state']:[])],
@@ -162,12 +162,12 @@ for(const [R,C,sampleTolerance,meanTolerance,precision,inputR=4] of [
             // CUI records its own development declaration separately from the
             // observed installed engine. Its unchanged peer permits the host's
             // newer pinned Board; a declaration is not installed-byte identity.
-            const cuiPackage=JSON.parse(readFileSync(path.join(root,'node_modules/bw-circuit-ui/package.json'),'utf8'));
+            const cuiPackage=JSON.parse(readFileSync(path.join(root,'node_modules/cw-circuit-ui/package.json'),'utf8'));
             assert.equal(receipt.engine.declaredPackageSpec,cuiPackage.devDependencies['bw-board']);
-            const {runtimeReceipt}=await import(path.join(root,'node_modules/bw-circuit-ui/src/model/measurement-receipt.js'));
+            const {runtimeReceipt}=await import(path.join(root,'node_modules/cw-circuit-ui/src/model/measurement-receipt.js'));
             assert.deepEqual(receipt.engine.observed,runtimeReceipt(path.join(root,'node_modules/bw-board')));
             assert.deepEqual(receipt.report,report);
-            const verified=spawnSync(process.execPath,[path.join(root,'node_modules/bw-circuit-ui/bin/bwc.mjs'),
+            const verified=spawnSync(process.execPath,[path.join(root,'node_modules/cw-circuit-ui/bin/bwc.mjs'),
                 'verify-receipt',receiptPath,'--input',input,'--csv',csv,'--json'],
             {encoding:'utf8',env,timeout:30000});
             assert.equal(verified.error,undefined);assert.equal(verified.status,0,verified.stderr);
@@ -185,7 +185,7 @@ for(const [R,C] of [[10,2.2e-6],[500,22e-6]]){
         const env={...process.env};delete env.BW_BOARD;
         try{
             const input=path.join(dir,'input.json');writeFileSync(input,JSON.stringify(limiterFixture(R,C)));
-            const expected=oracle(R,C),cli=path.join(root,'node_modules/bw-circuit-ui/bin/bwc.mjs');
+            const expected=oracle(R,C),cli=path.join(root,'node_modules/cw-circuit-ui/bin/bwc.mjs');
             for(const [rate,step] of [['100kHz',10000n],['45kHz',22222n]]){
                 const receiptPath=path.join(dir,`${rate}.json`);
                 const result=spawnSync(process.execPath,[cli,'measure',input,'--watch',
@@ -230,7 +230,7 @@ test('installed precision stream has real late aggregate refusal and rejects an 
     const env={...process.env};delete env.BW_BOARD;
     try{
         const input=path.join(dir,'input.json');writeFileSync(input,JSON.stringify(limiterFixture()));
-        const cli=path.join(root,'node_modules/bw-circuit-ui/bin/bwc.mjs');
+        const cli=path.join(root,'node_modules/cw-circuit-ui/bin/bwc.mjs');
         for(const [name,rate,preload,reason] of [
             ['actual-aggregate-cap','90kHz',null,/whole-advance work budget exceeded/],
             ['ordinary-bypass','100kHz',`import {BoardImpl} from ${JSON.stringify(pathToFileURL(path.join(root,'node_modules/bw-board/src/board.js')).href)};
@@ -287,8 +287,8 @@ test('installed Circuit uses coherent accepted-step currents and preserves parti
 });
 
 test('installed consumer source-control refusal invalidates prior scope and meter readings',async()=>{
-    const {createMeterState,readMeter}=await import(path.join(root,'node_modules/bw-circuit-ui/src/model/multimeter.js'));
-    const {readScopeCapture}=await import(path.join(root,'node_modules/bw-circuit-ui/src/model/scope-tools.js'));
+    const {createMeterState,readMeter}=await import(path.join(root,'node_modules/cw-circuit-ui/src/model/multimeter.js'));
+    const {readScopeCapture}=await import(path.join(root,'node_modules/cw-circuit-ui/src/model/scope-tools.js'));
     for(const id of ['vin','ven']){
         const c=await installedCircuit(500,22e-6),board=c.board,
             out=endpointNet(board,'u1','vout_1'),gnd=endpointNet(board,'gnd','gnd');

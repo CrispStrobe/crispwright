@@ -351,7 +351,7 @@ checked all four visible rows and the sensor test checked the native
 program's successful red-channel result and released bus.
 
 The December 12 browser replay used local bw-board `1732efc66d`,
-bw-circuit-ui `723da73243`, and the CrispBASIC CLI `13dd4f8c`.
+cw-circuit-ui `723da73243`, and the CrispBASIC CLI `13dd4f8c`.
 CrispWright now pins Circuit UI `cc1ff08`, which includes the 20×4 LCD face.
 
 On December 13, the refreshed export bundle was built offline with
@@ -365,7 +365,7 @@ bytes. Wired bw-board `8318abe` replayed these images.
 | STM32F030 HD44780 20×4 | Both boots displayed the four expected rows in 235 I²C transactions. A rejected first character reported an error and released the bus. | `64b635f08e4d18e028e8276c751027b2e41723d46d8efb0b19f8fed92b9ce230` |
 
 The updated picker passed five offline Chromium replays with bw-board
-`95d102ff` and bw-circuit-ui `fca18919`. The two Uno edits drove the L293D
+`95d102ff` and cw-circuit-ui `fca18919`. The two Uno edits drove the L293D
 forward for 200.050 ms and 320.051 ms. The reopened project drove it for
 320.051 ms again. Chromium rejected both a malformed result and an image
 built from the old draft, and Stop cancelled a deliberately delayed
@@ -395,7 +395,7 @@ node scripts/verify-crisplib-basic-editor-roundtrip.mjs APP_URL STM32_TCS34725.b
 ## Initial wired Circuit qualification
 
 Qualified on 6 December 2026 using CrispWright's installed bw-board
-`b63701e58f47b949503a0779eb8453bab3262c91` and bw-circuit-ui
+`b63701e58f47b949503a0779eb8453bab3262c91` and cw-circuit-ui
 `72173f36ccf9fbae62be026fe92834c2a6f8cb69`. Chromium used real browser workers
 and a loopback-only asset server. The harness uses the production compiler
 modules, run adapters, Circuit clock-owner handler, and netlist solver.
@@ -852,7 +852,7 @@ identical cold boots per ROM and one replay per fault scenario. On a
 stalled Timer 1 flag during PWM, the LED turns off and firmware reports
 the fault. On a stalled flag during forward drive, the firmware
 coasts and reports the fault. The model pins were bw-board `fda9f5d1`
-and bw-circuit-ui `c6bebfa7`. Physical-board testing is deferred.
+and cw-circuit-ui `c6bebfa7`. Physical-board testing is deferred.
 [CrispLib wiring, bindings, and builds](https://github.com/CrispStrobe/CrispLib/blob/main/docs/w65c22-gpio-motor.md)
 
 | Consumer | Board map | 25% PWM high time | Forward, reverse, brake at EN1 | ROM SHA-256 |
@@ -881,7 +881,7 @@ The 1 MHz W65C02 replays use the PCF8574 and HD44780 Circuit bench
 with the DS3231, MCP4725 and two AT24C02s connected to the same 5 V
 bus. The VIA's PB6 and PB7 drive low or release to external pull-ups.
 The [replay](../scripts/verify-crisplib-via-i2c.mjs) uses bw-board
-`d3143a8a` and bw-circuit-ui `c6bebfa7`.
+`d3143a8a` and cw-circuit-ui `c6bebfa7`.
 [CrispLib wiring, APIs, and build commands](https://github.com/CrispStrobe/CrispLib/blob/main/docs/w65c22-i2c.md)
 
 Each ROM passed two cold boots and four bus-fault scenarios. The
@@ -912,7 +912,7 @@ The five 32 KiB ROMs run at 1 MHz through the
 [3.3 V W65C22 sensor fixture](../overlay/scratch-gui/static/code-examples/crisplib-via-sensor-snapshots-bench.json).
 PB6 is SCL and PB7 is SDA, with a 4.7 kΩ pull-up per line.
 The [replay](../scripts/verify-crisplib-via-sensors.mjs) used bw-board
-`d3143a8a` and bw-circuit-ui `c6bebfa7`.
+`d3143a8a` and cw-circuit-ui `c6bebfa7`.
 [Wiring, APIs, source, and ROM builds](https://github.com/CrispStrobe/CrispLib/blob/main/docs/i2c-sensor-snapshots.md#native-w65c22-sensor-roms)
 
 Each consumer completed two identical cold boots with 31 address
@@ -948,7 +948,7 @@ All five native ROMs run at 1 MHz on a W65C22. The MAX7219 matrix and
 MCP3008 ADC share PB0 clock and PB1 data out. PB2 and PB3 select the
 matrix and ADC respectively, and PB4 reads ADC data. The BH1750,
 AS5600, and SSD1306 share the open-drain I²C bus on PB6 and PB7.
-The replay used bw-board `d3143a8a` and bw-circuit-ui `c6bebfa7`.
+The replay used bw-board `d3143a8a` and cw-circuit-ui `c6bebfa7`.
 [Circuit gallery and ROMs](../overlay/scratch-gui/native-examples/crisplib-via-spi-sensors) ·
 [Wiring, language examples, source, and build](https://github.com/CrispStrobe/CrispLib/blob/main/docs/w65c22-spi-sensors.md)
 
@@ -1076,7 +1076,7 @@ node scripts/verify-crisplib-stc89-gallery.mjs http://127.0.0.1:8621/
 The same 16 MHz firmware runs on the Arduino Uno R3 and classic Nano
 board models. The fixture uses 5 V for MAX7219, MCP3008 and its reference,
 and 3.3 V pull-ups for the I²C devices. The tests use bw-board
-`9b1c1a10` and bw-circuit-ui `fa1266`.
+`9b1c1a10` and cw-circuit-ui `fa1266`.
 [Uno fixture](../overlay/scratch-gui/native-examples/crisplib-avr-spi-sensors/uno.json) ·
 [Nano fixture](../overlay/scratch-gui/native-examples/crisplib-avr-spi-sensors/nano.json) ·
 [Wiring, language examples, source, and build](https://github.com/CrispStrobe/CrispLib/blob/a333537/docs/atmega328p-spi-sensors.md)
@@ -1135,7 +1135,7 @@ bus with 4.7 kΩ pull-ups to 5 V.
 | Cowgol | 9,138 B | 1,281 B | `e1696c91e60113ad88ffbd82b72c062bfff246c3e029efa6da7a5e5d55b1d97a` |
 | ACK Pascal | 25,898 B | 166 B | `be38d043c869cf1109e1815811b61d9aab9e62247b53ab54cdb988628efae2db` |
 
-The replay uses bw-board `9b1c1a10` and bw-circuit-ui `fa1266`.
+The replay uses bw-board `9b1c1a10` and cw-circuit-ui `fa1266`.
 ACK uses the compact EM22/AVR fixture startup from ACK `133377403`.
 The Pascal runtime reads LCD string literals from AVR flash. The other
 three images use AVR GCC 9.5.0. All images target 16 MHz.
@@ -1180,7 +1180,7 @@ the sample cache. Chromium opened all five cards on both chips,
 loaded the schematics, and showed the UART success message in the
 Controller pane.
 
-The replay used bw-board `9b1c1a10` and bw-circuit-ui `ced511b`. The two
+The replay used bw-board `9b1c1a10` and cw-circuit-ui `ced511b`. The two
 ACK images use compiler and startup revision `133377403` and the
 instruction-paced GPIO branch of the shared I²C driver. The other
 three use timer-paced GPIO.
@@ -1259,7 +1259,7 @@ and idle input levels. Chromium proved the artwork, loaded image and
 wired board, and `SENSOR OK` on all five cards. The existing micro:bit
 button/LED and motor wired regressions also passed.
 
-The release uses bw-board `bc368196`, bw-circuit-ui `ced511b`, and the
+The release uses bw-board `bc368196`, cw-circuit-ui `ced511b`, and the
 LabWired TIMER correction at `8a05187`. The published WebAssembly SHA-256
 is `5db9d422b6b0896c5d87164e4fdb9bd3c4e54f8ebe5ef922147d8c48147589fe`.
 [Deterministic LabWired release](https://github.com/CrispStrobe/cw-board/releases/tag/labwired-wasm-8a051879) ·
@@ -2452,7 +2452,7 @@ node --test --test-name-pattern='drives two MAX7219|exercises max7219 through' s
 
 The five gallery images use CrispLib `d1c840e` with the following
 compiler revisions and Intel HEX hashes. The Code examples and the native
-gallery were tested using bw-board `85696a9f` and bw-circuit-ui `a8e641fc`.
+gallery were tested using bw-board `85696a9f` and cw-circuit-ui `a8e641fc`.
 The release pin `32e0b1a2` adds two 386 console test corrections.
 The board runtime, ROMs, and WASM are identical to the rendering test pin.
 

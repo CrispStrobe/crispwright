@@ -1,6 +1,6 @@
 # Staged native MicroPython UART transport
 
-The new transport uses BSD-3-Clause, copyright 2026 CrispWright contributors.
+The new transport uses BSD-3-Clause, copyright 2026 Brickwright contributors.
 It is compiled for desktop builds and tested with synthetic loopback sockets.
 It has no registered native command, runtime consumer or firmware chooser.
 

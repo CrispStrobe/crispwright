@@ -5,7 +5,7 @@
  * tests for it (fpga-demo-board.test.mjs) assert addPart/addWire were CALLED,
  * which passes just as happily when the Tang has no header terminals and every
  * wire is silently dropped — the exact defect that shipped when tang_nano_20k
- * was missing from bw-circuit-ui's generated sidecar index and addPart returned
+ * was missing from cw-circuit-ui's generated sidecar index and addPart returned
  * a 2-terminal ['a','b'] stub. This test builds the board on a live Circuit and
  * asserts the loop actually conducts: closing the input switch drives the FPGA
  * INPUT pin high (read path), and driving an OUTPUT pin lights its LED (write
@@ -65,15 +65,15 @@ import {createRequire} from 'node:module';
 import {readFileSync} from 'node:fs';
 const require = createRequire(import.meta.url);
 
-test('the pinned bw-circuit-ui registers tang_nano_20k in its generated sidecar index', () => {
+test('the pinned cw-circuit-ui registers tang_nano_20k in its generated sidecar index', () => {
     // The browser bundle reads sidecars ONLY from parts-data/index.js. Node tests
     // (boot() above) read the directory, so they cannot see a stale index — this
     // reads the pinned vendor's generated index as text and asserts the Tang is
-    // registered, so a pin bumped back to a stale-index bw-circuit-ui is caught.
-    const idxPath = require.resolve('bw-circuit-ui/parts-data/index.js');
+    // registered, so a pin bumped back to a stale-index cw-circuit-ui is caught.
+    const idxPath = require.resolve('cw-circuit-ui/parts-data/index.js');
     const idx = readFileSync(idxPath, 'utf8');
     assert.match(idx, /tang_nano_20k\.json/,
-        'the pinned bw-circuit-ui must register tang_nano_20k in parts-data/index.js '
+        'the pinned cw-circuit-ui must register tang_nano_20k in parts-data/index.js '
         + '(the browser sidecar source) — otherwise the Tang loses its header pins in '
         + 'the bundle and the FPGA demo board is silently disconnected');
 });

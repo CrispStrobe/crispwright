@@ -1,9 +1,10 @@
 {
-    "name": "brickwright",
+    "name": "crispwright",
     "private": true,
-    "description": "Brickwright visual computing workbench: circuits, emulated machines, blocks⇄code⇄Python/JS and extensions for LEGO® hubs. Component licenses are recorded in THIRD-PARTY-NOTICES.md.",
+    "description": "CrispWright visual computing workbench: circuits, emulated machines, blocks⇄code⇄Python/JS and extensions for LEGO® hubs. Component licenses are recorded in THIRD-PARTY-NOTICES.md.",
     "license": "BSD-3-Clause",
     "bin": {
+        "crispwright": "bin/bwlite.mjs",
         "brickwright": "bin/bwlite.mjs",
         "bwlite": "bin/bwlite.mjs"
     },
@@ -176,7 +177,7 @@
         "@xterm/xterm": "6.0.0",
         "acorn": "8.14.0",
         "bw-board": "github:CrispStrobe/cw-board#0df852bcbe3d6c08fc71de9c1e2e18c308758f4e",
-        "bw-circuit-ui": "github:CrispStrobe/cw-circuit-ui#0492367d19f8cdf25ebd3db21e953c1845fb28e6",
+        "cw-circuit-ui": "github:CrispStrobe/cw-circuit-ui#a9aa985bce787725c9a6170aba08beaedbfe5b83",
         "digitaljs": "^0.14.2",
         "jszip": "3.10.1",
         "playwright": "^1.62.1",

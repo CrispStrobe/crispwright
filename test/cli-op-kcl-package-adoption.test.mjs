@@ -7,7 +7,7 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..');
-const cli = path.join(root, 'node_modules/bw-circuit-ui/bin/bwc.mjs');
+const cli = path.join(root, 'node_modules/cw-circuit-ui/bin/bwc.mjs');
 const env = {...process.env}; delete env.BW_BOARD;
 const run = (file, prefix = []) => spawnSync(process.execPath,
     [...prefix, cli, 'op', file, '--kcl', '--json'],
@@ -15,8 +15,8 @@ const run = (file, prefix = []) => spawnSync(process.execPath,
 
 test('static KCL adoption uses the reviewed engine and UI pins', () => {
     assert.deepEqual(findings(), [], 'The dependency lock follows the reviewed package pins');
-    assert.equal(JSON.parse(readFileSync(path.join(root, 'node_modules/bw-circuit-ui/package.json'))).name,
-        'bw-circuit-ui');
+    assert.equal(JSON.parse(readFileSync(path.join(root, 'node_modules/cw-circuit-ui/package.json'))).name,
+        'cw-circuit-ui');
 });
 
 test('installed KCL CLI exposes complete signed observations for positive, negative and zero controls', t => {

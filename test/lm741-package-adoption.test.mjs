@@ -17,10 +17,10 @@ test('the exact installed packages expose and solve the physical LM741', async (
     assert.deepEqual(findings(), [], 'The dependency lock follows the reviewed package pins');
 
     const sidecar = JSON.parse(readFileSync(
-        path.join(root, 'node_modules/bw-circuit-ui/src/parts-data/lm741.json'), 'utf8'));
+        path.join(root, 'node_modules/cw-circuit-ui/src/parts-data/lm741.json'), 'utf8'));
     assert.equal(sidecar.kind, 'lm741');
     assert.deepEqual(sidecar.terminals.map(pin => pin.name), terminals);
-    // bw-circuit-ui 04f8ce8 (#155, breadboard-pitch DIPs) seats the package pin-1 corner on
+    // cw-circuit-ui 04f8ce8 (#155, breadboard-pitch DIPs) seats the package pin-1 corner on
     // the other breadboard row (datasheet top view): the leads' rows flip.
     assert.deepEqual(sidecar.footprint.leads.out, {dRow: 0, dCol: 2});
     assert.deepEqual(sidecar.footprint.leads.vpos, {dRow: 0, dCol: 1});
@@ -48,7 +48,7 @@ test('the production browser gate requires the LM741 face, pins and live solve',
 test('installed LM741 refuses unmodelled rail current while real zero and signed currents remain valid', async () => {
     const {Circuit} = await loadCircuitModel(root);
     const {readMeter, createMeterState} = await import(path.join(root,
-        'node_modules/bw-circuit-ui/src/model/multimeter.js'));
+        'node_modules/cw-circuit-ui/src/model/multimeter.js'));
     const circuit = Circuit.fromJSON(structuredClone(fixture));
     circuit.setPower(true);
     circuit.board.advanceTo(10_000n);
@@ -106,7 +106,7 @@ function followerReference(sign, phaseNs, timeNs) {
 test('installed LM741 CLI qualifies six signed phase captures, finite watch and whole-capture work', t => {
     const dir = mkdtempSync(path.join(tmpdir(), 'lite-lm741-cli-'));
     t.after(() => rmSync(dir, {recursive: true, force: true}));
-    const cliRoot = realpathSync(path.join(root, 'node_modules/bw-circuit-ui'));
+    const cliRoot = realpathSync(path.join(root, 'node_modules/cw-circuit-ui'));
     const engineRoot = realpathSync(path.join(root, 'node_modules/bw-board'));
     const cli = path.join(cliRoot, 'bin/bwc.mjs');
     const env = {...process.env}; delete env.BW_BOARD;

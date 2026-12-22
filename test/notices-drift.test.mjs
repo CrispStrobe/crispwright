@@ -151,9 +151,9 @@ test('holderOf reads a copyright LINE, and finds none in a licence that has none
     //
     //     "doctrines of fair use, fair dealing, or other"
     //
-    // and the notices gate reported bw-circuit-ui as missing its holder. The bug
+    // and the notices gate reported cw-circuit-ui as missing its holder. The bug
     // had always been there; nothing had ever handed this function a real licence
-    // until the vendored bw-circuit-ui LICENSE stopped being a five-line pointer.
+    // until the vendored cw-circuit-ui LICENSE stopped being a five-line pointer.
     //
     // Anchored to the start of a line now, so this asserts BOTH directions: a real
     // notice is still read, and prose that merely mentions copyright is not.

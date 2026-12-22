@@ -32,7 +32,7 @@ This historical shortlist started from `main` at `1a48f9212`; it is not the
 current execution order or ownership table. Completed and rejected work is
 recorded in `HISTORY.md`; `LANES.md` is the live ownership authority. In
 particular, the former 14-file `bw-board` convergence priority is complete by a
-change of architecture: `bw-board` and `bw-circuit-ui` are direct npm
+change of architecture: `bw-board` and `cw-circuit-ui` are direct npm
 dependencies pinned to exact Git SHAs. They have no tracked Lite source trees to
 converge. `sb3-creator` is the sole remaining vendored tree, with its mapped
 rewrite and dual-tracked mirrors still judged at its exact pin. The measured
@@ -48,7 +48,7 @@ under review; see `docs/UPSTREAM-WIP.md`.
 
 | Order | Bounded track | Ownership and acceptance boundary |
 |---|---|---|
-| 1 | Complete the consolidated circuit package refresh | **Owned by bwcx in `LANES.md`.** It carries the already-selected `bw-circuit-ui` and `bw-board` ranges through package pins/specs/locks, derived evidence, the 80286 capability/census and lesson/corpus consequences, and one hosted Build on a frozen final head. Other lanes must not duplicate that adoption or edit either package boundary. |
+| 1 | Complete the consolidated circuit package refresh | **Owned by bwcx in `LANES.md`.** It carries the already-selected `cw-circuit-ui` and `bw-board` ranges through package pins/specs/locks, derived evidence, the 80286 capability/census and lesson/corpus consequences, and one hosted Build on a frozen final head. Other lanes must not duplicate that adoption or edit either package boundary. |
 | 2 | Consolidate the active FPGA development without widening its delivery claim | **Unknown-state correctness and RAM canvas integration are separately owned in `LANES.md`.** Preserve the compiled HDL surface, tested hosted/local synthesis paths, hierarchy ports, localization, and the current schematic renderer while that lane reconciles the open work and the package refresh crosses beneath it. The deployable build now includes the lazily loaded FPGA code, with the tab default-off until a user enables **Settings ▸ Workspace ▸ FPGA lab**; an off build can still omit the surface. Re-test the integrated surface on the eventual package candidate rather than replacing its implementation or starting another pin move. |
 | 3 | Advance the next real-hardware FPGA boundary only from measured facts | The Tang Nano board part and `gate-level` semantics are already present through Lite's shipped package pins; the package refresh adopts later work without establishing that foundation. The read-only USB-identification step is separately owned in `LANES.md`: it can classify descriptors from a granted device, but descriptors alone cannot establish which bridge or board revision is physically present. A flashing lane requires descriptor capture from the real board, independent board-revision evidence, and hardware transport proof. Keep service availability, feature-default policy, and a release claim separate from a successful synthesis/download demonstration. |
 
@@ -374,7 +374,7 @@ Deepen the circuit engine to measurement-grade and open the format surface both 
 Fully-scoped items: `../../bw-board/ROADMAP.md` (E0–E4: correctness fixes, sparse
 solver with factorization reuse, adaptive transient, exponential junctions, true
 small-signal AC, model depth, scheduled digital events — mna.js items gated on the
-spec-updates filed there) and `../../bw-circuit-ui/ROADMAP.md` (X0–X2: export-path
+spec-updates filed there) and `../../cw-circuit-ui/ROADMAP.md` (X0–X2: export-path
 defect fixes, document export, SPICE-netlist import, breadboard-format and
 applet-text interchange, LaTeX schematic export, FFT / tolerance / parameter-stepping
 instruments in workers). Lite-side integration items: `ROADMAP.md` §3.5.

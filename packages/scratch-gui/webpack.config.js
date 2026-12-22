@@ -197,7 +197,7 @@ class GalleryArtworkIndexesPlugin {
 }
 
 /**
- * bw-circuit-ui loads each part kind's art lazily with
+ * cw-circuit-ui loads each part kind's art lazily with
  * `import(/* webpackChunkName: "part-art-[request]" *\/ ...)` (part-art-loader.js, pin 7f98562f):
  * ~220 named chunks, and webpack's chunk-filename runtime in the FIRST LOAD carries an
  * id->name entry for every named chunk (~9 KiB for these). Unnamed, they fall back to
@@ -758,11 +758,11 @@ cfgs.forEach(c => {
     if (babelRule) {
         const origExclude = babelRule.exclude || [];
         // The base rule (scratch-webpack-configuration) excludes node_modules EXCEPT paths
-        // containing "scratch". bw-board and bw-circuit-ui are our own upstream repos taken
+        // containing "scratch". bw-board and cw-circuit-ui are our own upstream repos taken
         // as git-sha packages (vendor-pins.json -> integrate.mjs -> package.json), and
-        // bw-circuit-ui is JSX: without this `not:` term the designer does not parse at
+        // cw-circuit-ui is JSX: without this `not:` term the designer does not parse at
         // all, and the engine ships without preset-env. Same treatment as scratch-*.
-        const OWN_PACKAGES = /node_modules[\\/](bw-board|bw-circuit-ui)[\\/]/;
+        const OWN_PACKAGES = /node_modules[\\/](bw-board|cw-circuit-ui)[\\/]/;
         babelRule.exclude = [
             ...origExclude.map(e => (e && Array.isArray(e.and) && Array.isArray(e.not))
                 ? {...e, not: [...e.not, OWN_PACKAGES]}

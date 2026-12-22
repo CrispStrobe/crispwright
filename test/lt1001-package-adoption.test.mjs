@@ -15,19 +15,19 @@ test('the exact installed packages expose and solve the physical LT1001', async 
     const guiRoot = path.join(root, 'packages/scratch-gui');
     const manifest = JSON.parse(readFileSync(path.join(guiRoot, 'package.json'), 'utf8'));
     const lock = JSON.parse(readFileSync(path.join(guiRoot, 'package-lock.json'), 'utf8'));
-    for (const name of ['bw-board', 'bw-circuit-ui']) {
+    for (const name of ['bw-board', 'cw-circuit-ui']) {
         assert.match(pins[name], /^[0-9a-f]{40}$/);
         // The packages keep their names; their repos were renamed (bw-* → cw-*).
-        const repo = {'bw-board': 'cw-board', 'bw-circuit-ui': 'cw-circuit-ui'}[name];
+        const repo = {'bw-board': 'cw-board', 'cw-circuit-ui': 'cw-circuit-ui'}[name];
         assert.equal(manifest.dependencies[name], `github:CrispStrobe/${repo}#${pins[name]}`);
         assert.equal(new URL(lock.packages[`node_modules/${name}`].resolved).hash, `#${pins[name]}`);
     }
 
     const sidecar = JSON.parse(readFileSync(
-        path.join(root, 'node_modules/bw-circuit-ui/src/parts-data/lt1001.json'), 'utf8'));
+        path.join(root, 'node_modules/cw-circuit-ui/src/parts-data/lt1001.json'), 'utf8'));
     assert.equal(sidecar.kind, 'lt1001');
     assert.deepEqual(sidecar.terminals.map(pin => pin.name), terminals);
-    // bw-circuit-ui 04f8ce8 (#155, breadboard-pitch DIPs) seats the package pin-1 corner on
+    // cw-circuit-ui 04f8ce8 (#155, breadboard-pitch DIPs) seats the package pin-1 corner on
     // the other breadboard row (datasheet top view): the leads' rows flip.
     assert.deepEqual(sidecar.footprint.leads.out, {dRow: 0, dCol: 2});
     assert.deepEqual(sidecar.footprint.leads.vpos, {dRow: 0, dCol: 1});

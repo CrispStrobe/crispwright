@@ -6,8 +6,8 @@
  *
  * Step 1 (this script, `kinds`): list every part kind used by
  * overlay/scratch-gui/examples/<example>/circuit*.json.
- * Step 2 (CI): bw-circuit-ui's own census (scripts/census-part-faces.mjs, at
- * the pinned bw-circuit-ui commit) draws those kinds in the real canvas and
+ * Step 2 (CI): cw-circuit-ui's own census (scripts/census-part-faces.mjs, at
+ * the pinned cw-circuit-ui commit) draws those kinds in the real canvas and
  * writes which face drew each (`generic`, `chips` in its --json).
  * Step 3 (this script, `report`): join the two and list the generic kinds by
  * how many examples use them. A report for choosing the next dedicated
@@ -42,7 +42,7 @@ if (mode === 'kinds') {
 } else if (mode === 'report') {
     const census = JSON.parse(readFileSync(arg('--census'), 'utf8'));
     if (!Array.isArray(census.generic)) {
-        console.error('census JSON has no `generic` list: the pinned bw-circuit-ui predates B22');
+        console.error('census JSON has no `generic` list: the pinned cw-circuit-ui predates B22');
         process.exit(2);
     }
     const rank = list => list.filter(k => uses.has(k)).map(k => [k, [...uses.get(k)].sort()]).sort((a, b) => b[1].length - a[1].length);

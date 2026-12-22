@@ -1703,7 +1703,7 @@ ${pseudo}`;
     },
 
     async blinkCircuitConfig (family, model) {
-        const {extractMachine} = await import('bw-circuit-ui/model/machine-extract.js');
+        const {extractMachine} = await import('cw-circuit-ui/model/machine-extract.js');
         if (family === '6502') {
             const {extract6502Machine} = await import('bw-board/m6502-extract.js');
             const result = extractMachine(model, {extract6502Machine});

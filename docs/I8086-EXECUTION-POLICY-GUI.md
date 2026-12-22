@@ -102,7 +102,7 @@ the bounded controller/real DOS tests are not a claim that those UI paths passed
 ## Migration handoff diagnostic — 2026-09-12 09:43 UTC
 
 Read-only remote pins: Lite `main` remained
-`411828a304dd84759cd4c1fb82444e72944ffbdc`; bw-circuit-ui `master` remained
+`411828a304dd84759cd4c1fb82444e72944ffbdc`; cw-circuit-ui `master` remained
 `a5fcd9394f4184537f8eeaad2c3d211a0e00abe7`.
 The npm migration tree was still uncommitted at that Lite base, with engine
 `d7436dc782dd1c499f0fb29ae5cfaa8ab78ec2d6` and circuit UI

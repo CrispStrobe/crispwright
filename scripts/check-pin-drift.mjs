@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Nightly freshness NOTICE: warn when a sha-pinned npm upstream (bw-board,
-// bw-circuit-ui) has drifted behind its master. Nothing here fails — bumping a
+// cw-circuit-ui) has drifted behind its master. Nothing here fails — bumping a
 // pin is a deliberate, tested act (scripts/pin-packages.mjs) — but a pin that
-// silently lags is exactly how bw-circuit-ui's regenerated sidecar index
+// silently lags is exactly how cw-circuit-ui's regenerated sidecar index
 // (registering tang_nano_20k) sat on master while Lite's FPGA demo board stayed
 // electrically dead. vendor-freshness owns the copied sb3-creator transform and
 // build.yml verifies the pinned payloads; neither notices a pin falling behind.
@@ -13,7 +13,7 @@ import {dirname, join} from 'node:path';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pins = JSON.parse(readFileSync(join(root, 'vendor-pins.json'), 'utf8'));
-const REPOS = {'bw-board': 'CrispStrobe/cw-board', 'bw-circuit-ui': 'CrispStrobe/cw-circuit-ui'};
+const REPOS = {'bw-board': 'CrispStrobe/cw-board', 'cw-circuit-ui': 'CrispStrobe/cw-circuit-ui'};
 const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
 const headers = {accept: 'application/vnd.github+json', 'user-agent': 'brickwright-pin-drift',
     ...(token ? {authorization: `Bearer ${token}`} : {})};

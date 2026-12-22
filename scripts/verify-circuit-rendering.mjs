@@ -63,7 +63,7 @@ try {
         }, parts.map(({id, kind}) => ({id, kind})));
     };
 
-    // Build mode is unpowered and SIM is the power switch (bw-circuit-ui,
+    // Build mode is unpowered and SIM is the power switch (cw-circuit-ui,
     // owner 2026-12-08). A solver proof reads a powered board, so switch the
     // loaded fixture to SIM through the designer's own mode toggle first.
     const simulate = async () => {

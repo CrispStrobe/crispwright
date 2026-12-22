@@ -258,7 +258,7 @@ for (const file of roots.flatMap(r => walk(path.join(root, r)))) {
     };
     for (const m of text.matchAll(/['"`](\/mnt\/[^'"`\n]*|(?:\.\.\/){2,}[^'"`\n]*)['"`]/g)) {
         const target = m[1];
-        if (!/(?:bw-board|bw-circuit-ui|sb3-creator|bw-parts|extensions|stc-compiler)\b/.test(target)) continue;
+        if (!/(?:bw-board|cw-circuit-ui|sb3-creator|bw-parts|extensions|stc-compiler)\b/.test(target)) continue;
         const absolute = target.startsWith('/');
         if (!absolute && !readsIt(m.index)) continue;   // a needle, not a path
         note(file, lineOf(text, m.index), 'AMBIENT-BINDING',

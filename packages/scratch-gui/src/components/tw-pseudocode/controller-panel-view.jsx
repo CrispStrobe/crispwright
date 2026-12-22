@@ -6,7 +6,7 @@ import {clearControllerPanel, createWidgetButtonInputs, releaseMomentaryControls
 import EditorHelp from '../gui/editor-help.jsx';
 import MachineConsole from './machine-console.jsx';
 import {createRgbaFramePainter, isRgbaFrame} from '../../lib/rgba-frame.js';
-import 'bw-circuit-ui/components/kim1-panel.css';
+import 'cw-circuit-ui/components/kim1-panel.css';
 import MachineScreenHeader from './machine-screen-header.jsx';
 import Chip8Face from './chip8-face.jsx';
 import {chip8Title} from '../../lib/bw-machines/chip8.js';
@@ -23,7 +23,7 @@ import SpikePortMonitor from './spike-port-monitor.jsx';
 import {CONSOLE_6502_CHANGED, isConsoleMonitor, sendConsoleLine} from '../../lib/bw-debug/console-6502.js';
 import {codeDebugSlotRef} from '../../lib/bw-debug/debug-view.js';
 
-const AceKimFace = React.lazy(() => import(/* webpackChunkName: "bw-ace-kim-face" */ 'bw-circuit-ui/components/AceKimPanel.jsx')
+const AceKimFace = React.lazy(() => import(/* webpackChunkName: "bw-ace-kim-face" */ 'cw-circuit-ui/components/AceKimPanel.jsx')
     .then(module => ({default: module.AceKimFace})));
 const MicrotronicSurface = React.lazy(() => import(/* webpackChunkName: "bw-microtronic-surface" */ './microtronic-surface.jsx'));
 const Kim1Surface = React.lazy(() => import(/* webpackChunkName: "bw-kim1-surface" */ './kim1-surface.jsx'));

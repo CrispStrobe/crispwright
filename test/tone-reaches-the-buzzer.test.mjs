@@ -5,7 +5,7 @@
  * two-tone buzzer example as broken and asked, twice, for the buzzer's output to
  * be visible and audible. The audio path was already complete end to end — the
  * emitter emits `_board().setTone(pin, hz)`, the designer reads `buzzerTone()`
- * every frame, and `bw-circuit-ui/audio/buzzer-audio.js` feeds a real
+ * every frame, and `cw-circuit-ui/audio/buzzer-audio.js` feeds a real
  * oscillator. What was missing was the middle: no board implemented `setTone`,
  * so the call landed nowhere and a correct program was SILENT WITH NO ERROR.
  *

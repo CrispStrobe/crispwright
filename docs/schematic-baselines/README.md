@@ -17,7 +17,7 @@ Reviewed on 2026-08-21:
 - `z80-pd-bench-circuit.svg` — retro-machine stress case; packages remain
   separated and bounded, with labelled buses at a readable fit scale.
 
-Regenerated 2026-08-24, after vendoring bw-circuit-ui `a5fbe12` ("Five nets
+Regenerated 2026-08-24, after vendoring cw-circuit-ui `a5fbe12` ("Five nets
 drawn as one wire, and an MCU drawn with no power"). Three of the four moved;
 `z80-pd-bench` did not. What changed, and why it is an improvement rather than a
 drift:
@@ -30,7 +30,7 @@ drift:
   the sheet.
 
 The evidence that this is intended rather than incidental is that the same
-upstream commit reviewed and regenerated bw-circuit-ui's OWN baselines for the
+upstream commit reviewed and regenerated cw-circuit-ui's OWN baselines for the
 same reason; these are the downstream half of that review, not a fresh
 judgement made here.
 
@@ -56,7 +56,7 @@ The blink and LED-chaser baselines remain byte-identical.
 
 ## 2026-12-19 review
 
-Regenerated after cw-circuit-ui (formerly bw-circuit-ui) `65306b70` ("keep
+Regenerated after cw-circuit-ui (formerly cw-circuit-ui) `65306b70` ("keep
 schematic names clear of chip bodies"), installed at the `07d76354` pin. The
 generic IC box used to print its instance name at y=-24, inside the top of any
 box taller than 48 px; the renderer now lifts it to at least 6 px above the

@@ -4,7 +4,7 @@
  * A lesson checkpoint asks a learner to OBSERVE something. The only way to know
  * whether the bench it names can produce that observation is to solve the
  * circuit and look. This module loads a shipped circuit through the SAME path
- * the app uses — `bw-circuit-ui`'s `Circuit.fromJSON` over a fully-registered
+ * the app uses — `cw-circuit-ui`'s `Circuit.fromJSON` over a fully-registered
  * `bw-board` engine — so node voltages, branch currents and LED brightness come
  * from the engine the browser runs, not from a second model written to agree.
  *
@@ -24,7 +24,7 @@ import {readFileSync, readdirSync, existsSync, realpathSync} from 'node:fs';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..');
-const cui = path.join(root, 'node_modules/bw-circuit-ui/src');
+const cui = path.join(root, 'node_modules/cw-circuit-ui/src');
 const bwb = path.join(root, 'node_modules/bw-board/src');
 export const EXAMPLES = path.join(root, 'overlay/scratch-gui/examples');
 

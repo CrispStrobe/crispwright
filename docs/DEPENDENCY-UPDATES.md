@@ -8,7 +8,7 @@ were outside the original fix.
 
 | What is being updated | How CrispWright consumes it |
 | --- | --- |
-| `bw-board` or `bw-circuit-ui` | npm installs the package at an exact Git commit in both the root and GUI |
+| `bw-board` or `cw-circuit-ui` | npm installs the package at an exact Git commit in both the root and GUI |
 | `sb3-creator` | Sync the compiler and shared gallery from the same commit, then review the overlay and its mirrors |
 | An ACK, Cowgol, or CrispBASIC compiler bundle | Use that bundle's staging and verification workflow for the exact release input |
 
@@ -26,7 +26,7 @@ npm run integrate
 (cd packages/scratch-gui && npm install --ignore-scripts --legacy-peer-deps --no-audit --no-fund)
 ```
 
-For a circuit package update, use `bw-circuit-ui` and its commit in the
+For a circuit package update, use `cw-circuit-ui` and its commit in the
 first command. The pin command updates the root manifest and lockfile.
 Integration derives the GUI manifest. The GUI install refreshes that
 directory's lockfile and packages. Review both lockfiles for the expected
@@ -42,7 +42,7 @@ trusted local Git repositories containing those objects:
 ```sh
 node scripts/pin-packages.mjs --verify-installed \
   --source bw-board=/path/to/bw-board \
-  --source bw-circuit-ui=/path/to/bw-circuit-ui \
+  --source cw-circuit-ui=/path/to/cw-circuit-ui \
   --installed-root node_modules \
   --installed-root packages/scratch-gui/node_modules
 npm run gen:package-notices

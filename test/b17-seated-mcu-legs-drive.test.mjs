@@ -6,14 +6,14 @@
  * kind is the MCU surface (`mcu`, or a device that follows pin states -- the
  * STC benches, AVR, Pico, STM32 and the machine chips). Each file is loaded as
  * CircuitDesigner.handleLoad loads it (Circuit.fromJSON, then the file's nets
- * or _syncNetlist), through bw-circuit-ui and bw-board as the app injects them.
+ * or _syncNetlist), through cw-circuit-ui and bw-board as the app injects them.
  *
  * The 16 A2 benches (79-82, one file per chip) store the seated 8051 as
  * `"terminals": []`, and bw-board drives only declared terminals. Up to
- * bw-circuit-ui 5f336b24 fromJSON kept that list, so all 160 wired port legs
+ * cw-circuit-ui 5f336b24 fromJSON kept that list, so all 160 wired port legs
  * on them stood in their strips with nothing able to drive them (driven high
  * or low, each net read 0 V), and 624 seated MCUs had undeclared legs. Since
- * bw-circuit-ui #83 (9a1f06e5) fromJSON makes every seated leg a terminal.
+ * cw-circuit-ui #83 (9a1f06e5) fromJSON makes every seated leg a terminal.
  *
  * Two checks per seated MCU, each failing with file, part, kind and legs:
  *   1. every seated leg is a terminal of the engine's part;

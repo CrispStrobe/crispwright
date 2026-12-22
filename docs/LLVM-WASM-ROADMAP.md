@@ -110,7 +110,7 @@ CrispWright owns the application integration and its browser checks.
 | **CrispLib — existing** | Existing C89 API, bindings and known-answer vectors; qualify selected compiler/ABI combinations upstream. |
 | **crispbasic / CrispLogo — existing** | Generated-C semantics, runtime requirements and source maps. Fix exporter assumptions in their owning repositories. |
 | **bw-board — existing** | Machine loaders, CPU execution and debug hooks. Change it only for a demonstrated missing capability, then adopt its exact pin. |
-| **sb3-creator / bw-circuit-ui — existing** | Their existing generated-source and UI ownership remains in place. Follow the [vendoring regime](VENDORING-REGIME.md). |
+| **sb3-creator / cw-circuit-ui — existing** | Their existing generated-source and UI ownership remains in place. Follow the [vendoring regime](VENDORING-REGIME.md). |
 | **stc-compiler / existing hosted routes** | Optional later consumers of the same recipes. No service is required for the first offline browser route. |
 
 ACK, Cowgol and the existing compact compilers remain available. Native 8086,

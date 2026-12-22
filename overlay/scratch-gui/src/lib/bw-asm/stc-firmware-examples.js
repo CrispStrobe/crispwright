@@ -1,4 +1,4 @@
-import {computeLeadMap, FOOTPRINTS} from 'bw-circuit-ui/model/footprints.js';
+import {computeLeadMap, FOOTPRINTS} from 'cw-circuit-ui/model/footprints.js';
 import {stcAssemblyFirmware} from './stc-image.js';
 
 // The picker and replacement prompt share the same bilingual metadata.

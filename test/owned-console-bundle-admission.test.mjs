@@ -79,7 +79,7 @@ async function fixture(t, {experimental = false} = {}) {
     await put(root, 'package.json', '{"type":"module"}\n');
     await put(root, '.gitignore', 'packages/\n');
     const pins = {'sb3-creator': experimental ? oldSupplier : supplierCommit,
-        'bw-board': 'a'.repeat(40), 'bw-circuit-ui': 'b'.repeat(40)};
+        'bw-board': 'a'.repeat(40), 'cw-circuit-ui': 'b'.repeat(40)};
     await put(root, 'vendor-pins.json', JSON.stringify(pins) + '\n');
     for (const prefix of ['overlay', 'packages']) {
         await put(root, `${prefix}/scratch-gui/src/lib/fixture-compiler.js`, compiler(experimental ? 1 : 2));

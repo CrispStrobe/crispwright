@@ -32,10 +32,10 @@ test('the in-app About screen exposes LGPL and MPL obligations without a network
         const about = text(`${root}/src/components/menu-bar/bw-about.jsx`);
         const data = text(`${root}/src/components/menu-bar/about-data.js`);
         assert.match(about, /free-386-firmware\.LGPL-2\.1\.txt/);
-        assert.match(about, /bw-circuit-ui\.MPL-2\.0\.txt/);
+        assert.match(about, /cw-circuit-ui\.MPL-2\.0\.txt/);
         assert.match(about, /nqc\.MPL-2\.0\.txt/);
         assert.match(data, /free-386-firmware\.sources\.json/);
-        assert.match(data, /bw-circuit-ui\.MPL-2\.0\.txt/);
+        assert.match(data, /cw-circuit-ui\.MPL-2\.0\.txt/);
         assert.match(data, /jverne\/nqc\/tree\/21c24ec1e520c736ce78e33e4c0dafca887fc2b7/);
     }
     const tauri = JSON.parse(text('apps/tauri/src-tauri/tauri.conf.json'));

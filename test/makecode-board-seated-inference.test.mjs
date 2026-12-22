@@ -3,7 +3,7 @@
  * board in the circuit, the program's pins on the board's pads — and so does a
  * micro:bit program.
  *
- * Before bw-circuit-ui's `makeCodeBoardFor` (infer-seated.js), the designer's
+ * Before cw-circuit-ui's `makeCodeBoardFor` (infer-seated.js), the designer's
  * seated inference knew the Arduino/Pico/PyBadge boards only: `DEVICE
  * CALLIOPEMINI` / `DEVICE MICROBIT` with `PIN led = P0 OUTPUT` built the
  * generic 8051 `mcu` DIP instead, its pins named `Pundefined.undefined`, so
@@ -23,7 +23,7 @@ import path from 'node:path';
 import {boot} from '../scripts/lesson-bench.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
-const CUI = path.join(ROOT, 'node_modules/bw-circuit-ui/src');
+const CUI = path.join(ROOT, 'node_modules/cw-circuit-ui/src');
 const {Circuit} = await boot();
 const {buildSeatedFromDeclarations} = await import(path.join(CUI, 'model/infer-seated.js'));
 const {default: SB3Creator} = await import('../overlay/scratch-gui/src/lib/sb3-creator.js');

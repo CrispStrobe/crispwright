@@ -52,7 +52,7 @@ sections below when PLAN.md and ROADMAP.md were restructured.
 <!-- moved verbatim from PLAN.md on 2026-12-15 -->
 ## Circuit peripherals for CrispLib consumers
 
-Use the [CrispLib peripheral roadmap](https://github.com/CrispStrobe/CrispLib/blob/main/PLAN.md#circuit-peripherals-for-the-five-language-consumers) for the part inventory, driver order and provider acceptance. CrispWright owns authored circuit selection and persistence, runtime admission, clock/pin ownership, Controller and instrument readouts, and offline package adoption. The Circuit canvas uses bw-circuit-ui for part placement and terminal mapping and bw-board for the circuit and device state. Keep the driver's view of wires identical across the editor, instrument and runner.
+Use the [CrispLib peripheral roadmap](https://github.com/CrispStrobe/CrispLib/blob/main/PLAN.md#circuit-peripherals-for-the-five-language-consumers) for the part inventory, driver order and provider acceptance. CrispWright owns authored circuit selection and persistence, runtime admission, clock/pin ownership, Controller and instrument readouts, and offline package adoption. The Circuit canvas uses cw-circuit-ui for part placement and terminal mapping and bw-board for the circuit and device state. Keep the driver's view of wires identical across the editor, instrument and runner.
 
 ### Native named CrispBASIC calls
 
@@ -117,7 +117,7 @@ adopting their revisions in CrispWright. Run the affected checks locally
 and group release changes into one hosted build.
 
 The earlier browser round trip used bw-board `1732efc66d`,
-bw-circuit-ui `723da73243`, and the CrispBASIC CLI `13dd4f8c`.
+cw-circuit-ui `723da73243`, and the CrispBASIC CLI `13dd4f8c`.
 The refreshed package includes the current export inputs, and Circuit UI
 `cc1ff08` supplies the STM32 LCD2004 face. Offline Uno and STM32F030
 exports rebuilt and replayed on the pinned simulator.
@@ -166,7 +166,7 @@ receipts. [Hosted build](https://github.com/CrispStrobe/crispwright/actions/runs
 
 ### Baseline and integration order
 
-- Use the installed package and engine revisions as the replay baseline. The 25-card micro:bit V2 replay used CrispWright `94f2dc3c`, bw-board `8318abe`, bw-circuit-ui `cc1ff08`, CrispBASIC `f7c66b1a`, and LabWired `71be0f25`. Check [the current app pins](../vendor-pins.json) and [the engine synchronizer](../scripts/sync-labwired-wasm.mjs) before each new round. Qualify new supplier revisions in isolation against the same wired fixtures.
+- Use the installed package and engine revisions as the replay baseline. The 25-card micro:bit V2 replay used CrispWright `94f2dc3c`, bw-board `8318abe`, cw-circuit-ui `cc1ff08`, CrispBASIC `f7c66b1a`, and LabWired `71be0f25`. Check [the current app pins](../vendor-pins.json) and [the engine synchronizer](../scripts/sync-labwired-wasm.mjs) before each new round. Qualify new supplier revisions in isolation against the same wired fixtures.
 - Check active review work against current main before implementing a change. The earlier CrispBASIC compiler [#2320](https://github.com/CrispStrobe/crispwright/pull/2320), compact Logo [#2436](https://github.com/CrispStrobe/crispwright/pull/2436), and compact STC [#2284](https://github.com/CrispStrobe/crispwright/pull/2284) candidates are closed. Cowgol integration [#2441](https://github.com/CrispStrobe/crispwright/pull/2441) and CrispLib’s packed BCD [#27](https://github.com/CrispStrobe/CrispLib/pull/27) merged. CrispWright graphics recovery [#2731](https://github.com/CrispStrobe/crispwright/pull/2731) and guest media verification [#2732](https://github.com/CrispStrobe/crispwright/pull/2732) also merged. The parallel PyBadge and micro:bit graphics lessons [#2733](https://github.com/CrispStrobe/crispwright/pull/2733) and machine media preflight [#2734](https://github.com/CrispStrobe/crispwright/pull/2734) merged. [ACK AVR #324](https://github.com/CrispStrobe/ack/pull/324) and [CrispLogo MCS-51 #88](https://github.com/CrispStrobe/CrispLogo/pull/88) remain draft supplier changes. Record the merged supplier and installed artifact hashes for features that use them.
 - Use the existing [CrispBASIC board host](../overlay/scratch-gui/src/lib/crispbasic-board-host.js) and [Circuit session](../overlay/scratch-gui/src/lib/crispbasic-circuit-session.js) for the first GPIO lesson. The portable GPIO profiles resolve one controller and explicit logical pads. The host currently admits digital output, input and toggle, with solved electrical readback and explicit whole-millisecond simulation time. ADC, PWM, interrupts and microsecond capture need additional qualified capabilities. Start with Uno LED plus button and publish trace, circuit source, program source and an unavailable-pin fixture.
 - For ACK BASIC, ACK Pascal and Cowgol, use the existing EM22/EM44 console and provider-link machinery as the execution baseline. Prototype a single explicit EM-to-Circuit binding using the same clock/session and no guest access outside admitted pins. Keep console profiles available as console profiles. Prove worker stop and a missing-host diagnostic before enabling the binding for a second frontend. For CrispLogo, use a qualified interpreter/compiler adapter or the compact EM route once its runtime ships and demonstrates the same contract. Keep compiled firmware and host-driven execution separately selectable.

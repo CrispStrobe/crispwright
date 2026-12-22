@@ -7,7 +7,7 @@
  * capability report) and the fourth was found by CI, not by any checklist.
  * Keeping a checklist is keeping a second list. This test derives the set:
  * no tracked file may carry a full 40-hex sha of a bw-board, sb3-creator or
- * bw-circuit-ui commit other than the CURRENT pins in vendor-pins.json.
+ * cw-circuit-ui commit other than the CURRENT pins in vendor-pins.json.
  *
  * Two sources of "a sha of theirs", each with its own reach:
  *   1. PREVIOUS PIN VALUES, from `git log -p -- vendor-pins.json` — every sha
@@ -81,6 +81,7 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import vm from 'node:vm';
 import {hddBeforeFixtureControl, hddBeforeConcurrencyControl, hddHistoricalHashBody, studyBeforeConcurrencyPolicy} from './helpers/reviewed-concurrency-projections.mjs';
+import {studyBeforeRepositoryIdentity} from './helpers/reviewed-study-repository-identity.mjs';
 import {hddBeforeRepositoryIdentityControl, hddWorkflowBeforeRepositoryIdentity} from './helpers/reviewed-repository-identity.mjs';
 import {workflowBeforeDraftGuard} from './helpers/reviewed-draft-guard.mjs';
 import {hddBeforeCrispBasicNoticeControl} from './helpers/reviewed-basic-oracle-notice.mjs';
@@ -92,10 +93,10 @@ const PINS = path.join(ROOT, 'vendor-pins.json');
 // test/crispbasic-vendor-identity.test.mjs). Like the other three it is a
 // GLOBAL pin: no tracked file outside the exempt roles may carry a crispbasic
 // commit other than the current pin.
-const REPOS = ['bw-board', 'sb3-creator', 'bw-circuit-ui', 'crispbasic'];
+const REPOS = ['bw-board', 'sb3-creator', 'cw-circuit-ui', 'crispbasic'];
 const SCOPED_PINS = ['stc-compiler-flasher', 'devices', 'machine-bus', 'stc12', 'arrays-values', 'microbitplus', 'circuitplayground', 'wedo2unified', 'spikeprime',
     'ev3comprehensive', 'legoboostunified', 'legonxt', 'legopoweredup'];
-const ENV_DIR = {'bw-board': 'BW_BOARD_DIR', 'sb3-creator': 'SB3_CREATOR_DIR', 'bw-circuit-ui': 'BW_CIRCUIT_UI_DIR', crispbasic: 'CRISPBASIC_DIR'};
+const ENV_DIR = {'bw-board': 'BW_BOARD_DIR', 'sb3-creator': 'SB3_CREATOR_DIR', 'cw-circuit-ui': 'BW_CIRCUIT_UI_DIR', crispbasic: 'CRISPBASIC_DIR'};
 // The floor below which a "history" is not one. crispbasic was extracted with
 // its history (37 commits on 2026-11-28), so 100 would refuse a real clone;
 // 30 still refuses a depth-1 or single-commit stand-in.
@@ -150,7 +151,7 @@ const HISTORICAL_X86_CUI_V5_V7 = '91d8434a79d373cef2837c137ab356356f1a3b44';
 const HISTORICAL_X86_V8_CUI = '1bc233c9297e03abb9b7eb603e045b4e92b0bb40';
 const CURRENT_X86_CUI = 'a5860b9cf6cb0e7f652130ce987d51dc42651b8b';
 // CURRENT_X86_CUI retains the F9 epoch meaning; only these F10 values are live.
-const LIVE_X86_CUI = '0492367d19f8cdf25ebd3db21e953c1845fb28e6';
+const LIVE_X86_CUI = 'a9aa985bce787725c9a6170aba08beaedbfe5b83';
 // The CUI the consumed, whole-file-sealed F10 controllers were shipped at. Like
 // HISTORICAL_X86_F10_SB3, it stays in their exact F10 map field after the live
 // pin moves on (to LIVE_X86_CUI); no other position may carry it.
@@ -167,10 +168,10 @@ const HISTORICAL_X86_SB3 = '1cbaeed325f5a890e43b78a4211acae8f801f2d2';
 const LIVE_X86_SB3 = 'a16bee80fcfeb96387b79119f62f693c2c659d2e';
 // Consumed F10 controllers remain whole-file sealed at this shipped epoch.
 const HISTORICAL_X86_F10_SB3 = '8e53c1621a1b9eeb42e0565f987c4c47ab598961';
-const HISTORICAL_X86_FINITE_V7_PINS = "FINITE_V7_PINS = {'bw-board':'" + HISTORICAL_X86_CURRENT_BOARD + "','bw-circuit-ui':'" + HISTORICAL_X86_V8_CUI + "','sb3-creator':'" + HISTORICAL_X86_SB3 + "'}";
-const HISTORICAL_X86_FINITE_V8_PINS = "FINITE_V8_PINS = {'bw-board':'" + HISTORICAL_X86_CURRENT_BOARD + "','bw-circuit-ui':'" + HISTORICAL_X86_V8_CUI + "','sb3-creator':'" + HISTORICAL_X86_SB3 + "'}";
-const CURRENT_X86_FINITE_V9_PRODUCER = "FINITE_V9_PINS = {'bw-board':CURRENT_BOARD,'bw-circuit-ui':CUI,'sb3-creator':CURRENT_SB3}";
-const CURRENT_X86_FINITE_V9_READER = "FINITE_V9_PINS = {'bw-board':CURRENT_BOARD,'bw-circuit-ui':CUI_V8,'sb3-creator':CURRENT_SB3}";
+const HISTORICAL_X86_FINITE_V7_PINS = "FINITE_V7_PINS = {'bw-board':'" + HISTORICAL_X86_CURRENT_BOARD + "','cw-circuit-ui':'" + HISTORICAL_X86_V8_CUI + "','sb3-creator':'" + HISTORICAL_X86_SB3 + "'}";
+const HISTORICAL_X86_FINITE_V8_PINS = "FINITE_V8_PINS = {'bw-board':'" + HISTORICAL_X86_CURRENT_BOARD + "','cw-circuit-ui':'" + HISTORICAL_X86_V8_CUI + "','sb3-creator':'" + HISTORICAL_X86_SB3 + "'}";
+const CURRENT_X86_FINITE_V9_PRODUCER = "FINITE_V9_PINS = {'bw-board':CURRENT_BOARD,'cw-circuit-ui':CUI,'sb3-creator':CURRENT_SB3}";
+const CURRENT_X86_FINITE_V9_READER = "FINITE_V9_PINS = {'bw-board':CURRENT_BOARD,'cw-circuit-ui':CUI_V8,'sb3-creator':CURRENT_SB3}";
 // Reviewed arming-preparation F10/Actual-V9 bodies; actual admission is separate. Historical
 // F7/F8/F9 meanings remain fixed; only named positions are admitted below.
 // These profiles follow independent protocol/role review and connected controls,
@@ -213,7 +214,7 @@ export const currentPins = () => JSON.parse(readFileSync(PINS, 'utf8'));
  * trailing-newline fix — makes git print a `-` line for EVERY pin, including the
  * ones whose value is unchanged. Measured 2026-09-11: `scripts/lib-pin.mjs`
  * wrote the file with `JSON.stringify(pins, null, 1)` where the file uses indent
- * 2, so one bw-board bump reformatted all three lines and put bw-circuit-ui's
+ * 2, so one bw-board bump reformatted all three lines and put cw-circuit-ui's
  * and sb3-creator's CURRENT shas into this map as "previous pins".
  *
  * What that costs downstream is silent and wrong in both directions: the
@@ -378,7 +379,7 @@ export const roleOf = file => {
     if (['test/fixtures/model-files/crossglide-source/SOURCES.txt', 'test/fixtures/model-files/resonance-lab-source/SOURCES.txt', 'test/helpers/resonance/original-inputs.json'].includes(file)) return 'receipt';
     if (/^docs\/.*\.md$/.test(file)) return 'docs-prose';
     // An example's prose cites where its circuit was generated and
-    // bench-verified, e.g. "verified in bw-circuit-ui at revision <sha>". That
+    // bench-verified, e.g. "verified in cw-circuit-ui at revision <sha>". That
     // is narrative about a commit, which is exactly why docs/**.md is exempt;
     // the only difference is which directory the prose lives in. Moving the sha
     // on a pin bump would claim a verification nobody performed.
@@ -465,7 +466,7 @@ const historicalFunction = (tokens, name, indent, text) => {
 const historicalCuiSpansForProfile = (file, text, known, profiles) => {
     const pin = HISTORICAL_X86_CUI_V5_V7;
     if (!known.current.has(CURRENT_X86_CUI) || known.current.has(pin) ||
-        known.previous.get(pin)?.repo !== 'bw-circuit-ui') return [];
+        known.previous.get(pin)?.repo !== 'cw-circuit-ui') return [];
     const quoted = `'${pin}'`;
     if (file === 'test/pin-move-chain.test.mjs') {
         const line = `const HISTORICAL_X86_CUI_V5_V7 = ${quoted};`;
@@ -500,9 +501,9 @@ const historicalCuiSpansForProfile = (file, text, known, profiles) => {
             tokens.some(t => t.kind === 'string' && t.text.includes('HISTORICAL_CUI'))) return [];
         const range = historicalFunction(tokens, 'execute', 0, text);
         const legacyFallback = "(request['dependencyPins'] if request['schema']=='bw.gui-hdd.actual-request.v8' else\n" +
-            "              {'bw-board': BOARD, 'bw-circuit-ui': HISTORICAL_CUI, 'sb3-creator': SB3})";
+            "              {'bw-board': BOARD, 'cw-circuit-ui': HISTORICAL_CUI, 'sb3-creator': SB3})";
         const sameJobFallback = "(request['dependencyPins'] if request['schema'] in ('bw.gui-hdd.actual-request.v8','bw.gui-hdd.actual-request.v9') else\n" +
-            "              {'bw-board': BOARD, 'bw-circuit-ui': HISTORICAL_CUI, 'sb3-creator': SB3})";
+            "              {'bw-board': BOARD, 'cw-circuit-ui': HISTORICAL_CUI, 'sb3-creator': SB3})";
         const candidates = [legacyFallback, sameJobFallback].filter(value => text.includes(value));
         if (candidates.length !== 1) return [];
         const fallback = candidates[0], where = text.indexOf(fallback);
@@ -532,9 +533,9 @@ const historicalCuiSpansForProfile = (file, text, known, profiles) => {
         names.length !== 4 || names.some(t => t.start < range.start || t.start >= range.end) ||
         historicalLine(python, names[0]) !== `            old_pin=${quoted}` ||
         tokens.some(t => t.kind === 'string' && t.text.includes('old_pin'))) return [];
-    const uses = ["external_drift['dependencyPins']['bw-circuit-ui']=old_pin",
-        "result['dependencyPins']['bw-circuit-ui']=old_pin",
-        "vendor_envelope=D(raw_vendor[vendor_role]);vendor=E({'bw-board':c.CURRENT_BOARD,'bw-circuit-ui':old_pin,'sb3-creator':c.SB3})"];
+    const uses = ["external_drift['dependencyPins']['cw-circuit-ui']=old_pin",
+        "result['dependencyPins']['cw-circuit-ui']=old_pin",
+        "vendor_envelope=D(raw_vendor[vendor_role]);vendor=E({'bw-board':c.CURRENT_BOARD,'cw-circuit-ui':old_pin,'sb3-creator':c.SB3})"];
     if (names.slice(1).some((t, i) => historicalLine(python, t) !== '            ' + uses[i])) return [];
     return [start + names[0].start + `old_pin='`.length];
 };
@@ -597,7 +598,7 @@ export const historicalBoardSpans = (file, text, known) =>
 const historicalV8CuiSpansForProfile = (file, text, known, profiles) => {
     const pin = HISTORICAL_X86_V8_CUI;
     if (!known.current.has(CURRENT_X86_CUI) || known.current.has(pin) ||
-        known.previous.get(pin)?.repo !== 'bw-circuit-ui') return [];
+        known.previous.get(pin)?.repo !== 'cw-circuit-ui') return [];
     const quoted = `'${pin}'`;
     if (file === 'test/pin-move-chain.test.mjs') {
         const line = `const HISTORICAL_X86_V8_CUI = ${quoted};`;
@@ -627,8 +628,8 @@ const historicalV8CuiSpansForProfile = (file, text, known, profiles) => {
         found.push(declared[0]);
     }
     if (text.split(quoted).length - 1 !== 2) return [];
-    const inner = `'bw-circuit-ui':${quoted}`;
-    return found.slice(1, 3).map(t => t.start + historicalLine(text, t).indexOf(inner) + "'bw-circuit-ui':'".length);
+    const inner = `'cw-circuit-ui':${quoted}`;
+    return found.slice(1, 3).map(t => t.start + historicalLine(text, t).indexOf(inner) + "'cw-circuit-ui':'".length);
 };
 
 export const historicalV8CuiSpans = (file, text, known) =>
@@ -639,7 +640,7 @@ export const historicalV8CuiSpans = (file, text, known) =>
 // context ONLY to obtain positions. judgeFile still scans every other token
 // using the ORIGINAL live current/previous sets. No caller supplies profiles.
 const F10_REVIEWED_MAP = "FINITE_V10_PINS = {'bw-board':'" + LIVE_X86_BOARD +
-    "','bw-circuit-ui':'" + HISTORICAL_X86_F10_CUI + "','sb3-creator':'" + HISTORICAL_X86_F10_SB3 + "'}";
+    "','cw-circuit-ui':'" + HISTORICAL_X86_F10_CUI + "','sb3-creator':'" + HISTORICAL_X86_F10_SB3 + "'}";
 // The live pin may advance while the whole-file-sealed F10 controller remains
 // a consumed reference. Only its exact F10 map field gains a historical role;
 // the four earlier SB3 roles and all source-body guards remain unchanged.
@@ -653,13 +654,13 @@ const historicalV10SpansForProfile = (file, text, known, profiles) => {
         known.previous.get(LIVE_X86_BOARD)?.repo === 'bw-board';
     if (!known.current.has(LIVE_X86_CUI) || (!known.current.has(LIVE_X86_BOARD) && !boardMoved) ||
         known.current.has(CURRENT_X86_CUI) || known.current.has(HISTORICAL_X86_CURRENT_BOARD) ||
-        known.previous.get(CURRENT_X86_CUI)?.repo !== 'bw-circuit-ui' ||
+        known.previous.get(CURRENT_X86_CUI)?.repo !== 'cw-circuit-ui' ||
         known.previous.get(HISTORICAL_X86_CURRENT_BOARD)?.repo !== 'bw-board') return [];
     const moved = sb3Moved(known);
     const f10Moved = known.current.has(LIVE_X86_SB3) &&
         known.previous.get(HISTORICAL_X86_F10_SB3)?.repo === 'sb3-creator';
     const f10CuiMoved = known.current.has(LIVE_X86_CUI) && !known.current.has(HISTORICAL_X86_F10_CUI) &&
-        known.previous.get(HISTORICAL_X86_F10_CUI)?.repo === 'bw-circuit-ui';
+        known.previous.get(HISTORICAL_X86_F10_CUI)?.repo === 'cw-circuit-ui';
     const legacy = {...known, current: new Set([...known.current, LIVE_X86_BOARD, CURRENT_X86_CUI, HISTORICAL_X86_CURRENT_BOARD,
         ...(moved ? [HISTORICAL_X86_SB3] : [])])};
     const policy = file === 'test/pin-move-chain.test.mjs';
@@ -787,7 +788,7 @@ const portablePackagePinSpans = (file, text, known) => {
 };
 
 const sealedStudyBody = (file, text) => file === '.github/workflows/reference-qualified-instruments.yml' ?
-    studyBeforeReviewedConcurrency(text) : text;
+    studyBeforeReviewedConcurrency(studyBeforeRepositoryIdentity(file, text)) : text;
 
 /**
  * Judge one file's text. Pure; the mutation tests plant shas through it.
@@ -975,13 +976,13 @@ const historicalRoleFixtures = () => {
         HISTORICAL_X86_FINITE_V8_PINS + "\n" +
         CURRENT_X86_FINITE_V9_PRODUCER + "\n" +
         "def execute(request):\n    pins = (request['dependencyPins'] if request['schema']=='bw.gui-hdd.actual-request.v8' else\n" +
-        "              {'bw-board': BOARD, 'bw-circuit-ui': HISTORICAL_CUI, 'sb3-creator': SB3})\n";
+        "              {'bw-board': BOARD, 'cw-circuit-ui': HISTORICAL_CUI, 'sb3-creator': SB3})\n";
     const method = 'test_actual_v8_real_originals_seal_and_bounded_git_envelopes';
     const python = `class Originals(unittest.TestCase):\n    def ${method}(self):\n        try:\n` +
         `            old_pin='${pin}'\n` +
-        "            external_drift['dependencyPins']['bw-circuit-ui']=old_pin\n" +
-        "            result['dependencyPins']['bw-circuit-ui']=old_pin\n" +
-        "            vendor_envelope=D(raw_vendor[vendor_role]);vendor=E({'bw-board':c.CURRENT_BOARD,'bw-circuit-ui':old_pin,'sb3-creator':c.SB3})\n        finally: pass\n";
+        "            external_drift['dependencyPins']['cw-circuit-ui']=old_pin\n" +
+        "            result['dependencyPins']['cw-circuit-ui']=old_pin\n" +
+        "            vendor_envelope=D(raw_vendor[vendor_role]);vendor=E({'bw-board':c.CURRENT_BOARD,'cw-circuit-ui':old_pin,'sb3-creator':c.SB3})\n        finally: pass\n";
     const control = 'const controls = String.raw`\n' + python + '\n`;\n';
     const producerPath = 'scripts/run-i80386-hdd-gui-actual.py', controlPath = 'test/i80386-hdd-gui-actual.test.mjs';
     const profile = text => ({bytes: Buffer.byteLength(text), sha256: createHash('sha256').update(text).digest('hex')});
@@ -989,7 +990,7 @@ const historicalRoleFixtures = () => {
         profiles: {[producerPath]: profile(producer), [controlPath]: profile(control)}};
 };
 const historicalTestKnown = () => ({current: new Set([CURRENT_X86_CUI]),
-    previous: new Map([[HISTORICAL_X86_CUI_V5_V7, {repo: 'bw-circuit-ui', replacedIn: 'fixture', on: 'fixture'}]]),
+    previous: new Map([[HISTORICAL_X86_CUI_V5_V7, {repo: 'cw-circuit-ui', replacedIn: 'fixture', on: 'fixture'}]]),
     history: new Map()});
 const historicalFixtureSpans = f => (file, text, known) =>
     historicalCuiSpansForProfile(file, text, known, f.profiles);
@@ -1011,7 +1012,7 @@ test('portable package pins are accepted only in the package source fields', () 
 "${sha}"
 `, sample).length, 1);
         assert.equal(judgeFile('scripts/other-package.mjs', text, sample).length, 1);
-        const foreign = {...sample, history: new Map([[sha, 'bw-circuit-ui']])};
+        const foreign = {...sample, history: new Map([[sha, 'cw-circuit-ui']])};
         assert.equal(judgeFile(file, text, foreign).length, 1);
     }
 });
@@ -1038,7 +1039,7 @@ test('supplier source comparisons preserve exact evidence without admitting arbi
             assert.throws(() => judgeFile(file, changed, sourceKnown),
                 sealMismatch, 'a new source in any field cannot inherit the reviewed role');
         }
-        const wrongSupplier = {...sourceKnown, history: new Map(shas.map(sha => [sha, 'bw-circuit-ui']))};
+        const wrongSupplier = {...sourceKnown, history: new Map(shas.map(sha => [sha, 'cw-circuit-ui']))};
         assert.throws(() => judgeFile(file, text, wrongSupplier), /wrong repository/);
     }
 });
@@ -1069,14 +1070,14 @@ test('a rejected CrispBasic sync source does not exempt the receipt installed-pi
 test('three exact historical CUI occurrences are previous-pin roles, not code-file exemptions', () => {
     const f = historicalRoleFixtures(), k = historicalTestKnown();
     const recognize = historicalFixtureSpans(f), judge = historicalJudgeWith(recognize);
-    assert.equal(previous.get(f.pin)?.repo, 'bw-circuit-ui', 'the actual historical identity was shipped');
+    assert.equal(previous.get(f.pin)?.repo, 'cw-circuit-ui', 'the actual historical identity was shipped');
     assert.ok(!current.has(f.pin), 'historical identity is not a current pin');
     for (const [file, text] of [[f.producerPath, f.producer], [f.controlPath, f.control],
         [f.policyPath, readFileSync(path.join(ROOT, f.policyPath), 'utf8')]]) {
         assert.equal(roleOf(file), 'code');
         assert.equal(recognize(file, text, k).length, 1, file);
         assert.equal(judge(file, text, k).length, 0, file);
-        const unshipped = {current: k.current, previous: new Map(), history: new Map([[f.pin, 'bw-circuit-ui']])};
+        const unshipped = {current: k.current, previous: new Map(), history: new Map([[f.pin, 'cw-circuit-ui']])};
         assert.equal(recognize(file, text, unshipped).length, 0, 'never-shipped is not admitted');
         assert.ok(judge(file, text, unshipped).length > 0);
     }
@@ -1096,7 +1097,7 @@ test('historical CUI syntax/context cannot be borrowed, duplicated, quoted or re
         f.producer + declaration + '\n',
         f.producer.replace(declaration, declaration + '; CUI=HISTORICAL_CUI'),
         f.producer + 'CURRENT_CUI = HISTORICAL_CUI\n',
-        f.producer + 'FINITE_V7_PINS = {"bw-circuit-ui": HISTORICAL_CUI}\n',
+        f.producer + 'FINITE_V7_PINS = {"cw-circuit-ui": HISTORICAL_CUI}\n',
         f.producer.replace("=='bw.gui-hdd.actual-request.v8'", "=='bw.gui-hdd.actual-request.v7'"),
         f.producer.replace(declaration, '# ' + declaration),
         f.producer.replace(declaration, '"""\n' + declaration + '\n"""'),
@@ -1112,7 +1113,7 @@ test('historical CUI syntax/context cannot be borrowed, duplicated, quoted or re
         f.control.replace('            old_pin=', '        old_pin='),
         f.control.replace(`old_pin='${f.pin}'`, `old_pin='${f.pin}'; current=old_pin`),
         f.control.replace('        finally:', '            duplicate=old_pin\n        finally:'),
-        f.control.replace("result['dependencyPins']['bw-circuit-ui']=old_pin", 'CURRENT_CUI=old_pin'),
+        f.control.replace("result['dependencyPins']['cw-circuit-ui']=old_pin", 'CURRENT_CUI=old_pin'),
         f.control.replace('const controls', 'const other'),
         '/*\n' + f.control + '\n*/',
         f.control.replace(`            old_pin='${f.pin}'`, `            """old_pin='${f.pin}'"""`),
@@ -1124,7 +1125,7 @@ test('historical CUI syntax/context cannot be borrowed, duplicated, quoted or re
     assert.ok(judgeFile('test/another.test.mjs', f.control, k).length > 0);
     const otherPastPin = 'e'.repeat(40);
     const anotherPrevious = {...k, previous: new Map([...k.previous,
-        [otherPastPin, {repo: 'bw-circuit-ui', replacedIn: 'other', on: 'other'}]])};
+        [otherPastPin, {repo: 'cw-circuit-ui', replacedIn: 'other', on: 'other'}]])};
     for (const [file, text] of [[f.producerPath, f.producer], [f.controlPath, f.control]]) {
         const changed = text.replace(f.pin, otherPastPin);
         assert.equal(recognize(file, changed, anotherPrevious).length, 0);
@@ -1163,7 +1164,7 @@ test('current input tokens remain red beside historical roles and expose broad-e
         f.producer + '\nCUI = ' + dynamic + '\n',
         f.producer + "\nglobals()['CUI'] = " + dynamic + '\n',
         f.producer + "\nglobals().update({'CUI': " + dynamic + '})\n',
-        f.producer + "\nFINITE_V7_PINS['bw-circuit-ui'] = " + dynamic + '\n',
+        f.producer + "\nFINITE_V7_PINS['cw-circuit-ui'] = " + dynamic + '\n',
     ];
     for (const text of aliases) {
         assert.equal(historicalFixtureSpans(f)(f.producerPath, text, k).length, 0);
@@ -1302,15 +1303,15 @@ test('historical F7 and F8 maps stay literal while current F9 uses exact symbols
             CURRENT_X86_FINITE_V9_PRODUCER, 'F9 alone routes through current symbols');
         const changes = [
             [fixed7, fixed7.replace("'bw-board':'" + HISTORICAL_X86_CURRENT_BOARD + "'", "'bw-board':CURRENT_BOARD")],
-            [fixed7, fixed7.replace("'bw-circuit-ui':'" + HISTORICAL_X86_V8_CUI + "'", "'bw-circuit-ui':CUI")],
+            [fixed7, fixed7.replace("'cw-circuit-ui':'" + HISTORICAL_X86_V8_CUI + "'", "'cw-circuit-ui':CUI")],
             [fixed7, fixed7.replace("'sb3-creator':'" + HISTORICAL_X86_SB3 + "'", "'sb3-creator':CURRENT_SB3")],
             [fixed8, fixed8.replace("'bw-board':'" + HISTORICAL_X86_CURRENT_BOARD + "'", "'bw-board':CURRENT_BOARD")],
-            [fixed8, fixed8.replace("'bw-circuit-ui':'" + HISTORICAL_X86_V8_CUI + "'", "'bw-circuit-ui':CUI")],
+            [fixed8, fixed8.replace("'cw-circuit-ui':'" + HISTORICAL_X86_V8_CUI + "'", "'cw-circuit-ui':CUI")],
             [fixed8, fixed8.replace("'sb3-creator':'" + HISTORICAL_X86_SB3 + "'", "'sb3-creator':CURRENT_SB3")],
             [fixed8, current9.replace('FINITE_V9_PINS', 'FINITE_V8_PINS')],
             [current9, current9.replace("'bw-board':CURRENT_BOARD", "'bw-board':BOARD")],
-            [current9, current9.replace("'bw-circuit-ui':" + (file === board.readerPath ? 'CUI_V8' : 'CUI'),
-                "'bw-circuit-ui':HISTORICAL_CUI")],
+            [current9, current9.replace("'cw-circuit-ui':" + (file === board.readerPath ? 'CUI_V8' : 'CUI'),
+                "'cw-circuit-ui':HISTORICAL_CUI")],
             [current9, current9.replace("'sb3-creator':CURRENT_SB3", "'sb3-creator':SB3")],
             [current9, fixed8.replace('FINITE_V8_PINS', 'FINITE_V9_PINS')],
             [`CURRENT_SB3 = '${HISTORICAL_X86_SB3}'`, 'CURRENT_SB3 = SB3'],
@@ -1343,12 +1344,12 @@ const historicalV8Fixtures = () => {
 const coherent = (file, body) => ({[file]: {bytes: Buffer.byteLength(body),
     sha256: createHash('sha256').update(body).digest('hex')}});
 const historicalV8Known = () => ({current: new Set([CURRENT_X86_CUI]),
-    previous: new Map([[HISTORICAL_X86_V8_CUI, {repo: 'bw-circuit-ui', replacedIn: 'fixture', on: 'fixture'}]]),
+    previous: new Map([[HISTORICAL_X86_V8_CUI, {repo: 'cw-circuit-ui', replacedIn: 'fixture', on: 'fixture'}]]),
     history: new Map()});
 
 test('the previous F7/F8 CUI pin is admitted only in the exact literal F7/F8 maps', () => {
     const f = historicalV8Fixtures(), k = historicalV8Known();
-    assert.equal(previous.get(HISTORICAL_X86_V8_CUI)?.repo, 'bw-circuit-ui', 'the F7/F8 CUI was actually shipped');
+    assert.equal(previous.get(HISTORICAL_X86_V8_CUI)?.repo, 'cw-circuit-ui', 'the F7/F8 CUI was actually shipped');
     assert.ok(current.has(LIVE_X86_CUI) && !current.has(HISTORICAL_X86_V8_CUI), 'CUI moved past the F7/F8 pin');
     for (const [file, text] of [[f.producerPath, f.producer], [f.readerPath, f.reader]]) {
         const recognize = (fl, t, kn) => historicalV8CuiSpansForProfile(fl, t, kn, coherent(file, text));
@@ -1357,7 +1358,7 @@ test('the previous F7/F8 CUI pin is admitted only in the exact literal F7/F8 map
         assert.equal(recognize(file, text, k).length, 2, file);
         assert.equal(judge(file, text, k).length, 0, file);
         assert.equal(noRoles(file, text, k).length, 2, 'both literals are red without the role');
-        const unshipped = {current: k.current, previous: new Map(), history: new Map([[HISTORICAL_X86_V8_CUI, 'bw-circuit-ui']])};
+        const unshipped = {current: k.current, previous: new Map(), history: new Map([[HISTORICAL_X86_V8_CUI, 'cw-circuit-ui']])};
         assert.equal(recognize(file, text, unshipped).length, 0, 'never-shipped is not admitted');
         const stillCurrent = {current: new Set([HISTORICAL_X86_V8_CUI]), previous: new Map(), history: new Map()};
         assert.equal(recognize(file, text, stillCurrent).length, 0, 'no role while it is the current pin');
@@ -1368,9 +1369,9 @@ test('the previous F7/F8 CUI pin is admitted only in the exact literal F7/F8 map
         for (const changed of [
             text + `EXTRA = '${HISTORICAL_X86_V8_CUI}'\n`,
             text.replace(`${decl} = '${CURRENT_X86_CUI}'`, `${decl} = '${HISTORICAL_X86_V8_CUI}'`),
-            text.replace(v9, v9.replace(`'bw-circuit-ui':${decl}`, `'bw-circuit-ui':'${HISTORICAL_X86_V8_CUI}'`)),
+            text.replace(v9, v9.replace(`'cw-circuit-ui':${decl}`, `'cw-circuit-ui':'${HISTORICAL_X86_V8_CUI}'`)),
             text.replace(HISTORICAL_X86_FINITE_V8_PINS, HISTORICAL_X86_FINITE_V8_PINS.replace('FINITE_V8_PINS', 'FINITE_V9_PINS')),
-            text + "globals()['CUI'] = FINITE_V8_PINS['bw-circuit-ui']\n",
+            text + "globals()['CUI'] = FINITE_V8_PINS['cw-circuit-ui']\n",
             text.replace(HISTORICAL_X86_FINITE_V7_PINS, '    ' + HISTORICAL_X86_FINITE_V7_PINS),
         ]) {
             assert.notEqual(changed, text);
@@ -1492,7 +1493,7 @@ test('repository identity source inverse retains sealed stages and rejects hunk 
 test('completed study scheduler projection rejects policy drift and retains unrelated bytes', () => {
     const file = '.github/workflows/reference-qualified-instruments.yml';
     const text = readFileSync(path.join(ROOT, file), 'utf8');
-    const original = studyBeforeReviewedConcurrency(text);
+    const original = studyBeforeReviewedConcurrency(studyBeforeRepositoryIdentity(file, text));
     assert.equal(createHash('sha256').update(original).digest('hex'), SEALED_STUDY_FILES[file]);
     for (const mutation of [
         text.replace(REVIEWED_STUDY_CONCURRENCY, ''),
@@ -1506,12 +1507,15 @@ test('completed study scheduler projection rejects policy drift and retains unre
         text.replace('  contents: read', '  contents: write'),
         text.replace('timeout-minutes: 75', 'timeout-minutes: 76'),
         text.replace('if: github.repository', 'if: true || github.repository'),
+        text.replace("github.repository_id == '1291854269' &&", "github.repository_id == '1291854270' &&"),
+        text.replace('r.repository?.id!==1291854269||', 'r.repository?.id!==1291854269&&false||'),
+        text.replace("    if: github.repository_id == '1291854269'\n", "    if: github.repository == 'CrispStrobe/brickwright-lite'\n"),
         text + '# unrelated drift\n',
     ]) {
         assert.notEqual(mutation, text);
         assert.throws(() => judgeFile(file, mutation, known), /sealed completed-study source changed/);
     }
-    assert.equal(studyBeforeReviewedConcurrency(text + '# unrelated drift\n'), original + '# unrelated drift\n');
+    assert.equal(studyBeforeReviewedConcurrency(studyBeforeRepositoryIdentity(file, text + '# unrelated drift\n')), original + '# unrelated drift\n');
 });
 
 test('reviewed current bodies preserve the four original historical source positions', () => {
@@ -1521,8 +1525,8 @@ test('reviewed current bodies preserve the four original historical source posit
         'test/i80386-hdd-gui-actual.test.mjs',
     ];
     const knownRoles = {current: new Set([CURRENT_X86_CUI, HISTORICAL_X86_CURRENT_BOARD]),
-        previous: new Map([[HISTORICAL_X86_CUI_V5_V7, {repo: 'bw-circuit-ui'}],
-            [HISTORICAL_X86_V8_CUI, {repo: 'bw-circuit-ui'}],
+        previous: new Map([[HISTORICAL_X86_CUI_V5_V7, {repo: 'cw-circuit-ui'}],
+            [HISTORICAL_X86_V8_CUI, {repo: 'cw-circuit-ui'}],
             [HISTORICAL_X86_BOARD, {repo: 'bw-board'}]]), history: new Map()};
     let admittedV8 = 0;
     let admitted = 0;
@@ -1994,13 +1998,13 @@ test('F10 keeps every consumed supplier position historical and every new input 
     const source = `BOARD = '${HISTORICAL_X86_BOARD}'\n` + f.producer + F10_REVIEWED_MAP + '\n';
     const file = f.producerPath;
     const k = {current: new Set([LIVE_X86_CUI, LIVE_X86_BOARD, LIVE_X86_SB3]),
-        previous: new Map([[HISTORICAL_X86_F10_SB3, {repo:'sb3-creator'}],[CURRENT_X86_CUI, {repo:'bw-circuit-ui'}],
-            [HISTORICAL_X86_F10_CUI, {repo:'bw-circuit-ui'}],
+        previous: new Map([[HISTORICAL_X86_F10_SB3, {repo:'sb3-creator'}],[CURRENT_X86_CUI, {repo:'cw-circuit-ui'}],
+            [HISTORICAL_X86_F10_CUI, {repo:'cw-circuit-ui'}],
             [HISTORICAL_X86_SB3, {repo:'sb3-creator'}],
             [HISTORICAL_X86_CURRENT_BOARD, {repo:'bw-board'}],
             [HISTORICAL_X86_BOARD, {repo:'bw-board'}],
-            [HISTORICAL_X86_CUI_V5_V7, {repo:'bw-circuit-ui'}],
-            [HISTORICAL_X86_V8_CUI, {repo:'bw-circuit-ui'}]]), history:new Map()};
+            [HISTORICAL_X86_CUI_V5_V7, {repo:'cw-circuit-ui'}],
+            [HISTORICAL_X86_V8_CUI, {repo:'cw-circuit-ui'}]]), history:new Map()};
     const profile = text => ({[file]:{bytes:Buffer.byteLength(text),sha256:createHash('sha256').update(text).digest('hex')}});
     const recognize = (path, text, known) => historicalV10SpansForProfile(path, text, known, profile(source));
     const judge = historicalJudgeWith(() => [], () => [], () => [], recognize);
@@ -2025,7 +2029,7 @@ test('F10 keeps every consumed supplier position historical and every new input 
         assert.ok(judge(file, changed, k).length > 0);
     }
     assert.equal(recognize('scripts/another.py', source, k).length, 0);
-    const unshipped = {...k, previous:new Map(k.previous),history:new Map([[CURRENT_X86_CUI,'bw-circuit-ui']])};
+    const unshipped = {...k, previous:new Map(k.previous),history:new Map([[CURRENT_X86_CUI,'cw-circuit-ui']])};
     unshipped.previous.delete(CURRENT_X86_CUI);
     assert.equal(recognize(file, source, unshipped).length, 0);
     const indirect = source + "setattr(sys.modules[__name__], 'FINITE_V10_PINS', FINITE_V9_PINS)\n";

@@ -453,7 +453,7 @@ of this display-oriented functional slice.
 The private repo contains 314 project-example directories. Every Lite
 worktree on this VPS has exactly the same directory-name set as remote main,
 and none has modified or untracked example files. The other apparent corpus is
-the 49 JSON circuits in `bw-circuit-ui/gallery`; Lite already consumes that
+the 49 JSON circuits in `cw-circuit-ui/gallery`; Lite already consumes that
 gallery at pinned commit `1510d38`, and its gallery is byte-unchanged through
 current upstream `6d6a464`. Copying those JSON files into Scratch project
 examples would duplicate a different format, not integrate missing circuits.

@@ -10,7 +10,7 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..');
-const cli = path.join(root, 'node_modules/bw-circuit-ui/bin/bwc.mjs');
+const cli = path.join(root, 'node_modules/cw-circuit-ui/bin/bwc.mjs');
 const tau = 5e-6;
 const env = {...process.env};
 for (const key of ['BW_BOARD', 'NODE_PATH', 'NODE_OPTIONS']) delete env[key];
@@ -42,7 +42,7 @@ function coupledRows(text) {
 function recordReceipt(t, input, mode, captured) {
     const pins = JSON.parse(readFileSync(path.join(root, 'vendor-pins.json'), 'utf8'));
     t.diagnostic('PACKAGED_SCOPE_AC_RECEIPT ' + JSON.stringify({schemaVersion: 1,
-        sourcePins: {'bw-board': pins['bw-board'], 'bw-circuit-ui': pins['bw-circuit-ui']},
+        sourcePins: {'bw-board': pins['bw-board'], 'cw-circuit-ui': pins['cw-circuit-ui']},
         inputSha256: createHash('sha256').update(readFileSync(input)).digest('hex'),
         mode, clockOrigin: 'first-retained-sample', units: {time: 's', voltage: 'V'},
         descriptor: captured.report.scope[0].coupling.descriptor,
@@ -140,7 +140,7 @@ test('installed invalid coupling options refuse by name before producing CSV', t
 
 test('actual installed-source mutants are killed by the same decay and refusal assertions', t => {
     const {dir, input} = fixture(t);
-    const actual = path.join(root, 'node_modules/bw-circuit-ui');
+    const actual = path.join(root, 'node_modules/cw-circuit-ui');
     const copied = path.join(dir, 'mutant-ui');
     // Only the private fixture is writable. Dependencies resolve read-only to
     // the actual install; no real node_modules file or shared store is edited.

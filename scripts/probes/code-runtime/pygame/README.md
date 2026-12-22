@@ -1,6 +1,6 @@
 # Deterministic pygame backend and packaging probe
 
-This is an original hand-authored fixture, not generated Brickwright output.
+This is an original hand-authored fixture, not generated CrispWright output.
 It tests asset loading, scripted sprite movement, rectangle collision, scoring,
 state restart, and equality of all 24 rendered frame hashes between source and
 a PyInstaller one-directory bundle. It uses dummy SDL video and audio drivers.
@@ -33,8 +33,8 @@ Only these small source files and that reviewed record belong in the repository.
 `build`, `dist`, generated assets, or the raw local results. A reviewed result
 summary can be copied into the runtime evaluation document separately.
 
-The probe does not qualify the Brickwright transpiler, Arcade semantics,
+The probe does not qualify the CrispWright transpiler, Arcade semantics,
 interactive GUI, real audio, devices, other OSes, older glibc, mobile, signing,
 or a complete distribution-license inventory. Build hashes are observations,
 not a claim of reproducible binary builds. The packaged game is LGPL-dependent
-through pygame-ce; it is not part of Brickwright's default application runtime.
+through pygame-ce; it is not part of CrispWright's default application runtime.

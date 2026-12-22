@@ -84,9 +84,9 @@ app chunk, which is the thing `webpackIgnore` exists to prevent.
 **Blocked on:** nothing. Closed by design; the entry stays because the *scanner* cannot see the
 caller, not because the caller is missing.
 
-### 4.3 bw-circuit-ui is vendored wholesale, demo entry included
+### 4.3 cw-circuit-ui is vendored wholesale, demo entry included
 
-`sync-bw-circuit-ui.mjs` copies upstream's `src` tree rather than cherry-picking, which is
+`sync-cw-circuit-ui.mjs` copies upstream's `src` tree rather than cherry-picking, which is
 deliberate: a cherry-picked vendor is how a partial tree shipped mixed builds. Four files arrive
 that lite does not use.
 
@@ -95,7 +95,7 @@ that lite does not use.
 | `main.jsx` | nothing — it is upstream's standalone demo entry point, and lite has its own | never. It is not a feature; it is another app's `index.js` |
 | `demo-netlist.js` | nothing — the fixture the demo above loads | same |
 | `export-png.js` | a "save schematic as PNG" affordance in `SchematicPanel.jsx`, plus a decision about where the file goes on iOS/Android (the share sheet, not a download) | product decision. The SVG path already exists via `render-schematic.mjs`; PNG is a convenience nobody has asked for |
-| `simulation.js` | nothing, and it should stay unwired: lite drives the board through **bw-board**, and "one board, one truth" is the law most regressions have violated. Wiring bw-circuit-ui's own simulation shim would create a second engine | nothing. Wiring it would be the bug |
+| `simulation.js` | nothing, and it should stay unwired: lite drives the board through **bw-board**, and "one board, one truth" is the law most regressions have violated. Wiring cw-circuit-ui's own simulation shim would create a second engine | nothing. Wiring it would be the bug |
 
 Three of the four are permanently correct as exclusions. `export-png.js` is the only one with a
 plausible future, and it has no date because nobody has asked for it — which is now written down
@@ -129,7 +129,7 @@ was not.
 
 ### 4.5 Attribution wart
 
-The `project-data.js` rotation-centre fix was swept into `333fae8` ("vendor bw-circuit-ui") by a
+The `project-data.js` rotation-centre fix was swept into `333fae8` ("vendor cw-circuit-ui") by a
 concurrent `git add -A`. Content is correct and verified; only the attribution is wrong. Not worth
 rewriting under another active session. Recorded so the commit log's oddity has an explanation.
 

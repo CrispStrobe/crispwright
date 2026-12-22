@@ -37,11 +37,11 @@ import {CONSOLE_6502_CHANGED, isConsoleMonitor, sendConsoleLine} from '../../lib
 
 // VDP screen — lazy-loaded, only renders when the runner has video output.
 const PortLeds = React.lazy(() =>
-    import(/* webpackChunkName: "bw-debug-faces" */ 'bw-circuit-ui/components/PortLeds.jsx')
+    import(/* webpackChunkName: "bw-debug-faces" */ 'cw-circuit-ui/components/PortLeds.jsx')
         .then(m => ({default: m.PortLeds}))
 );
 const SwitchPanel = React.lazy(() =>
-    import(/* webpackChunkName: "bw-debug-faces" */ 'bw-circuit-ui/components/SwitchPanel.jsx')
+    import(/* webpackChunkName: "bw-debug-faces" */ 'cw-circuit-ui/components/SwitchPanel.jsx')
         .then(m => ({default: m.SwitchPanel}))
 );
 /**

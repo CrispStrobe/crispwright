@@ -80,7 +80,7 @@ import { join } from 'node:path';
 /**
  * SB3-CREATOR: THE ONE UPSTREAM STILL COPIED IN.
  *
- * bw-board and bw-circuit-ui are npm packages pinned by sha (vendor-pins.json
+ * bw-board and cw-circuit-ui are npm packages pinned by sha (vendor-pins.json
  * -> package.json), so nothing of theirs is rewritten any more; the deep-import
  * rewrite that used to live here went with the copies on 2026-09-12.
  * sb3-creator is still vendored, and not by identity: fourteen named files are

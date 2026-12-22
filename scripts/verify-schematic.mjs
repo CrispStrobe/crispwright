@@ -14,7 +14,7 @@
  *   - Wire net count, segment count, junction count
  *   - Wire segments that pass through a symbol's interior (shrunk by 6px to exclude endpoints)
  *
- * Three cases, matching the CLOSE-OUT claims in bw-circuit-ui and lite BLOCKED.md:
+ * Three cases, matching the CLOSE-OUT claims in cw-circuit-ui and lite BLOCKED.md:
  *   1. 01-blink     — simple two-part circuit (basics category)
  *   2. 02-dimmer    — mid-range with potentiometer (analog category)
  *   3. 08-led-chaser-595 — 20-symbol shift-register circuit (digital category)

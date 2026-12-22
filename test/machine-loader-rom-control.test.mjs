@@ -31,12 +31,12 @@ test('the uploaded fixture is a complete extractable 8086 machine', () => {
 
 test('the real File menu route and timerdemo dispatch seam remain connected', () => {
     const menu = readFileSync(path.join(SOURCE, 'src/components/menu-bar/menu-bar.jsx'), 'utf8');
-    const designer = readFileSync(packageSourceFile('bw-circuit-ui/components/CircuitDesigner.jsx'), 'utf8');
+    const designer = readFileSync(packageSourceFile('cw-circuit-ui/components/CircuitDesigner.jsx'), 'utf8');
     const panel = readFileSync(path.join(SOURCE, 'src/components/tw-pseudocode/debug-panel.jsx'), 'utf8');
 
     assert.match(menu, /CustomEvent\('bw-circuit-file', \{detail: \{action: 'load'\}\}\)/,
         'File > Open circuit no longer emits the load action used by the gate');
-    // bw-circuit-ui 8e66977 (pinned via 9eda735d): the menu load goes through handleFileLoad, which is
+    // cw-circuit-ui 8e66977 (pinned via 9eda735d): the menu load goes through handleFileLoad, which is
     // handleLoad plus the host's onCircuitFileLoaded notification.
     assert.match(designer, /action === 'load'[\s\S]*?input\.type = 'file'[\s\S]*?handleFileLoad\(JSON\.parse/,
         'Circuit Designer no longer turns the menu action into a JSON circuit load');

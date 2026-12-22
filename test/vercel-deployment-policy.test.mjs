@@ -156,7 +156,7 @@ test('content-hashed bundles are immutable; everything that can change by name i
         '/chunks/paint-editor.27b9d41482fe552a7c45.js', '/static/assets/icon.3f2a9c1b.svg']) {
         assert.ok(matches(hashed), `${hashed} should be cached immutably`);
     }
-    for (const mutable of ['/', '/index.html', '/sw.js', '/chunks/bw-circuit-ui.js',
+    for (const mutable of ['/', '/index.html', '/sw.js', '/chunks/cw-circuit-ui.js',
         '/chunks/ext-music.js', '/examples/index.json', '/static/emu8051.wasm']) {
         assert.ok(!matches(mutable), `${mutable} changes under its own name and must revalidate`);
     }

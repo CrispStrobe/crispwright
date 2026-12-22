@@ -100,13 +100,13 @@ function assertFaceChunks (source) {
     // Video now goes through bwMirrorMachineVideo's controller widget. Only
     // these two circuit faces are loaded directly by the debugger panel.
     const faces = [...source.matchAll(
-        /import\(\/\* webpackChunkName: "([^"]+)" \*\/ 'bw-circuit-ui\/components\/([^']+)'\)/g
+        /import\(\/\* webpackChunkName: "([^"]+)" \*\/ 'cw-circuit-ui\/components\/([^']+)'\)/g
     )].map(([, chunk, module]) => ({chunk, module}));
     assert.deepEqual(faces, [
         {chunk: 'bw-debug-faces', module: 'PortLeds.jsx'},
         {chunk: 'bw-debug-faces', module: 'SwitchPanel.jsx'}
     ], 'each debugger face should keep its focused lazy chunk');
-    assert.doesNotMatch(source, /webpackChunkName: "bw-circuit-ui"/,
+    assert.doesNotMatch(source, /webpackChunkName: "cw-circuit-ui"/,
         'a shared chunk label would pull the full designer into DOS startup');
 }
 
@@ -117,8 +117,8 @@ test('debugger faces do not merge back into the full circuit designer chunk', ()
 test('the face chunk gate rejects missing or broadly grouped imports', () => {
     const source = panelSources[0];
     for (const [before, after] of [
-        ['webpackChunkName: "bw-debug-faces"', 'webpackChunkName: "bw-circuit-ui"'],
-        ['bw-circuit-ui/components/PortLeds.jsx', 'bw-circuit-ui/components/Other.jsx']
+        ['webpackChunkName: "bw-debug-faces"', 'webpackChunkName: "cw-circuit-ui"'],
+        ['cw-circuit-ui/components/PortLeds.jsx', 'cw-circuit-ui/components/Other.jsx']
     ]) {
         assert.ok(source.includes(before), `mutation applies: ${before}`);
         assert.throws(() => assertFaceChunks(source.replace(before, after)));

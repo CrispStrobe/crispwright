@@ -24,12 +24,12 @@
  * all" into a caught defect rather than a silent omission.
  *
  * WHICH ENGINE THIS TESTS.
- * The one lite VENDORS (overlay/scratch-gui/src/lib/{bw-circuit-ui,bw-board}),
+ * The one lite VENDORS (overlay/scratch-gui/src/lib/{cw-circuit-ui,bw-board}),
  * which is the engine lite ships to users, so a defect here is a defect users
  * get. It needs no sibling checkout and therefore cannot skip in CI. The cost,
  * flagged by bw-audit from the stc12 conformance gap: a vendored-against-
  * vendored comparison cannot see the vendored copy going stale. That is not
- * this gate's job — provenance lives in vendor-pins.json (bw-circuit-ui pinned
+ * this gate's job — provenance lives in vendor-pins.json (cw-circuit-ui pinned
  * at 8e666ca) and is gated by test/vendor-manifest-contract.test.mjs. Said out
  * loud so "runs unconditionally" is not mistaken for "compares against
  * upstream".
@@ -46,7 +46,7 @@ import {parseCp1Program} from '../overlay/scratch-gui/src/lib/cp1-program.js';
 import {isOnboardCp1Circuit} from './helpers/onboard-cp1-circuit.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
-const cui = path.join(root, 'node_modules/bw-circuit-ui/src');
+const cui = path.join(root, 'node_modules/cw-circuit-ui/src');
 const bwb = path.join(root, 'node_modules/bw-board/src');
 const EXAMPLES = path.join(root, 'overlay/scratch-gui/examples');
 

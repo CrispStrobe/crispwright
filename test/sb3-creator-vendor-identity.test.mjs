@@ -1,7 +1,7 @@
 /**
  * THE THIRD VENDORED UPSTREAM FINALLY HAS A JUDGE.
  *
- * `vendor-identity.test.mjs` holds bw-board and bw-circuit-ui to byte equality
+ * `vendor-identity.test.mjs` holds bw-board and cw-circuit-ui to byte equality
  * with upstream at the pin. It has never held sb3-creator to anything, and said
  * so in its own comment:
  *

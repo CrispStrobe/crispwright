@@ -9,7 +9,7 @@ and integration; it performs no writes and fails on stale or missing assets.
 The bounded generated files in each directory are:
 
 - `bw-board.MPL-2.0.txt`: upstream engine Mozilla Public License 2.0 text.
-- `bw-circuit-ui.MPL-2.0.txt`: upstream UI Mozilla Public License 2.0 text.
+- `cw-circuit-ui.MPL-2.0.txt`: upstream UI Mozilla Public License 2.0 text.
 - `bw-packages.sources.json`: full pinned commits, license byte SHA-256 hashes,
   and expected public GitHub source tree, archive, and LICENSE URLs.
 

@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import {explainGitFailure} from './helpers/git-absence.mjs';
 
 const REAL = `Command failed: git -C /home/runner/work/brickwright-lite/brickwright-lite log -p --format=COMMIT %H %ad --date=short -- vendor-pins.json
-fatal: unable to access 'https://github.com/CrispStrobe/brickwright-lite/': server certificate verification failed. CAfile: none CRLfile: none
+fatal: unable to access 'https://github.com/CrispStrobe/crispwright/': server certificate verification failed. CAfile: none CRLfile: none
 fatal: could not fetch 98f9b86e360254dabadaa778cdbfbba93872a5d6 from promisor remote`;
 
 test('THE REAL FAILURE is recognised as an absence', () => {

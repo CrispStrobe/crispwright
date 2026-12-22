@@ -4,7 +4,7 @@
  * The gallery's 79-a2-sampler (keypad + the A2's 8-digit display, one bench
  * per chip) runs here as the designer runs it: the program compiled to C by
  * the vendored sb3-creator, built by SDCC, executed by emu8051 on the
- * example's own circuit.<chip>.json loaded through bw-circuit-ui's Circuit
+ * example's own circuit.<chip>.json loaded through cw-circuit-ui's Circuit
  * model -- and what the display SHOWS is read from bw-board's sevenseg8 state,
  * the bytes the canvas draws.
  *

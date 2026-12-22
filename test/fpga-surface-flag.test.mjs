@@ -152,7 +152,7 @@ test('every import in the flagged surface resolves', () => {
             if (!existsSync(resolve(dir, spec))) missing.push(spec);
             continue;
         }
-        if (spec === 'react' || spec === 'react-redux' || spec === 'bw-circuit-ui/parts-data/tang_nano_20k.json') continue;
+        if (spec === 'react' || spec === 'react-redux' || spec === 'cw-circuit-ui/parts-data/tang_nano_20k.json') continue;
         // A bare specifier must resolve as a package (the board JSON does).
         try {
             createRequire(import.meta.url).resolve(spec);
@@ -689,7 +689,7 @@ test('a placed node can be inspected (params) and right-clicked (delete/duplicat
     assert.match(insp, /export function NodeInspector/, 'a native-control inspector');
     assert.match(insp, /export function NodeContextMenu/, 'a duplicate/delete menu');
     assert.match(insp, /dataWidth.*addrWidth|addrWidth/, 'RAM geometry is editable');
-    assert.doesNotMatch(insp, /from 'bw-circuit-ui/, 'ported for the gate domain — no board-package import coupling');
+    assert.doesNotMatch(insp, /from 'cw-circuit-ui/, 'ported for the gate domain — no board-package import coupling');
 });
 
 // ── live simulation: Run mode colours wires and shows values ──

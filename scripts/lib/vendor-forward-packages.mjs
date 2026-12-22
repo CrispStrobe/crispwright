@@ -10,7 +10,7 @@ export function parseForwardPins (args) {
         if (args[i] === '--no-commit') continue;
         if (args[i] !== '--at') throw new Error(`unknown forward argument ${args[i]}`);
         const [name, sha, extra] = String(args[++i] || '').split('=');
-        if (!['bw-board', 'bw-circuit-ui', 'sb3-creator'].includes(name)) throw new Error(`--at: unknown upstream ${name}`);
+        if (!['bw-board', 'cw-circuit-ui', 'sb3-creator'].includes(name)) throw new Error(`--at: unknown upstream ${name}`);
         if (extra !== undefined || !/^[0-9a-f]{40}$/.test(sha || '')) throw new Error(`--at ${name}: expected a full 40-hex sha`);
         if (pinned[name] && pinned[name] !== sha) throw new Error(`conflicting --at selections for ${name}`);
         pinned[name] = sha;
@@ -20,7 +20,7 @@ export function parseForwardPins (args) {
 
 /** Ordered transaction boundary; run throws, so later stages never mask failure. */
 export function refreshForwardPackages (run, {root, clones, verifyGuiMetadata = verifyGuiPackageMetadata}) {
-    const sources = ['bw-board', 'bw-circuit-ui'].map(name =>
+    const sources = ['bw-board', 'cw-circuit-ui'].map(name =>
         `--source ${quote(`${name}=${clones[name]}`)}`).join(' ');
     const verify = roots => run(`node scripts/pin-packages.mjs --verify-installed ${sources} ` +
         roots.map(dir => `--installed-root ${quote(dir)}`).join(' '));
@@ -59,14 +59,14 @@ export function refreshForwardPackages (run, {root, clones, verifyGuiMetadata = 
     run('node scripts/gen-language-device-matrix.mjs');
 }
 
-const REPO_FOR = Object.freeze({'bw-board': 'cw-board', 'bw-circuit-ui': 'cw-circuit-ui'});
+const REPO_FOR = Object.freeze({'bw-board': 'cw-board', 'cw-circuit-ui': 'cw-circuit-ui'});
 
 export function verifyGuiPackageMetadata (root) {
     const read = file => JSON.parse(readFileSync(path.join(root, file), 'utf8'));
     const pins = read('vendor-pins.json');
     const manifest = read('packages/scratch-gui/package.json');
     const lock = read('packages/scratch-gui/package-lock.json');
-    for (const name of ['bw-board', 'bw-circuit-ui']) {
+    for (const name of ['bw-board', 'cw-circuit-ui']) {
         const sha = pins[name];
         const repo = REPO_FOR[name] || name;
         if (!/^[0-9a-f]{40}$/.test(sha || '')) throw new Error(`invalid package pin ${name}`);
@@ -99,7 +99,7 @@ const ARTIFACTS = [
     ...['i8086-bios.bin', 'i8086-bios.asm', 'i8086-bios.provenance.json', 'i8086-demos.provenance.json',
         ...['blink', 'cga-gfx', 'desk', 'ega', 'hercules', 'keyboard', 'vga'].map(name => `i8086-${name}-demo.bin`)]
         .map(name => `static/roms/${name}`),
-    ...['bw-board.MPL-2.0.txt', 'bw-circuit-ui.MPL-2.0.txt', 'bw-packages.sources.json']
+    ...['bw-board.MPL-2.0.txt', 'cw-circuit-ui.MPL-2.0.txt', 'bw-packages.sources.json']
         .map(name => `static/licenses/${name}`)
 ];
 export const FORWARD_OUTPUTS = Object.freeze([

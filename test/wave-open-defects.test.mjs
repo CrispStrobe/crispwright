@@ -47,7 +47,7 @@ test('the open-defect table exists and every row carries an owner and a count', 
         .split('\n')
         .filter(l => /^\| \*\*D\d+\*\* \|/.test(l));
     assert.ok(rows.length >= 30, `only ${rows.length} defect rows — the table lost content`);
-    const owners = new Set(['lite', 'bw-board', 'bw-circuit-ui', 'sb3-creator']);
+    const owners = new Set(['lite', 'bw-board', 'cw-circuit-ui', 'sb3-creator']);
     for (const row of rows) {
         const cells = row.split('|').map(c => c.trim());
         const [, id, , owner, lessons] = cells;
@@ -85,7 +85,7 @@ test('the open-defect table exists and every row carries an owner and a count', 
     // how a table starts lying.
     const closedIds = new Set(closed.map(r => r.split('|')[1].trim().replace(/\*/g, '')));
     for (const line of text.split('\n')) {
-        if (!/^\| (bw-board|lite|bw-circuit-ui|sb3-creator) \|/.test(line)) continue;
+        if (!/^\| (bw-board|lite|cw-circuit-ui|sb3-creator) \|/.test(line)) continue;
         const cells = line.split('|').map(c => c.trim());
         const claimed = cells[4].match(/D\d+/g) || [];
         for (const id of claimed) {

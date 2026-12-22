@@ -45,13 +45,13 @@ Two counting rules, so the numbers are comparable:
 | --- | --- | --- | --- | --- | --- |
 | **D1** | 28 checkpoints observe `circuit-ready`, which fires once when the example loads — so they tick themselves before the learner measures anything | lite (`guided-lessons.jsx`) | **28** | 1, 2, 6, 7 | **FIXED** — arming semantics |
 | **D2** | **RE-WORDED 2026-08-31 — the row's premise was right and its arithmetic was not.** It said "all ten Wave 5 lessons declare `environment: "simulation"`", which reads as though that field selects the affected set. Measured at tip: **68 of 70** lessons declare it, so it selects almost everything and discriminates nothing. The set that actually could not start offline is the one whose bench needs a compiler — 41 lessons name an example with an MCU program, 25 of those on a non-8051 part. Wave 5's ten split **five 8051 / four AVR / one RP2040**, which is the real shape of the row | lite (`bw-debug/debug-runner.js`) | **12** | 5, 3, 7 | **FIXED 2026-08-31 in two halves, and the halves are different repairs.** The 8051 half is a compiler that runs in the browser (four WASM stages; see PLAN.md). The other half is D7's answer, not a smaller network call: the lesson benches whose compiler CANNOT run in a browser now SHIP their image. 13 images, 154 KB of payload plus a 9 KB manifest, one per (example, target, format), keyed on the generated C and used without the network; the panel says in words that the image is prebuilt, when it was built and with which compiler, and that an edit makes it stop applying. **The honest residue, named rather than hidden:** a program the learner has EDITED on an AVR or ARM bench is a program nobody has compiled, so it still needs the hosted service and still refuses honestly without one. That is the boundary of what a shipped image can do, and it is the reason the sentence in the panel ends where it does |
-| **D3** | The Bode sweep reports no numbers: `drawBode` writes four strings on a 260×140 canvas (two dB extremes, ±180°), no frequency axis, no per-point value, no export | bw-circuit-ui | **4** | 6 | **FIXED** — axis, table and CSV |
-| **D4** | The scope record is fixed at 100 kHz × 8192 = 81.92 ms; both numbers are hard-coded in `addScopeChannel` and `ScopePanel` passes neither | bw-circuit-ui (**not** bw-board — see below) | **4** | 6, 7 | **FIXED** — a record-length control |
+| **D3** | The Bode sweep reports no numbers: `drawBode` writes four strings on a 260×140 canvas (two dB extremes, ±180°), no frequency axis, no per-point value, no export | cw-circuit-ui | **4** | 6 | **FIXED** — axis, table and CSV |
+| **D4** | The scope record is fixed at 100 kHz × 8192 = 81.92 ms; both numbers are hard-coded in `addScopeChannel` and `ScopePanel` passes neither | cw-circuit-ui (**not** bw-board — see below) | **4** | 6, 7 | **FIXED** — a record-length control |
 | **D5** | Four faceplate layouts ship no `"mode": "play"`, and `ControllerPanel` defaults to `edit` where every input control renders `disabled`; the panel's own `toJSON`/`fromJSON` drop `mode` entirely, so even a corrected file is lost on the first save | sb3-creator (examples) + bw-board (`controller.js`) + lite (`gui.jsx`) | **3** | 4 | **FIXED** — three repos |
-| **D6** | `bw-circuit-changed` is dispatched only when the derived **pin declarations** change, so on an MCU-less bench no wiring edit can raise it | bw-circuit-ui (`CircuitDesigner`) + lite (`circuit-tab.jsx`) | **3** | 1, 6, 7 | **FIXED** — `onCircuitEdit` |
+| **D6** | `bw-circuit-changed` is dispatched only when the derived **pin declarations** change, so on an MCU-less bench no wiring edit can raise it | cw-circuit-ui (`CircuitDesigner`) + lite (`circuit-tab.jsx`) | **3** | 1, 6, 7 | **FIXED** — `onCircuitEdit` |
 | **D7** | Three machine benches boot with an empty ROM: no example ships an image, `sb3-creator` has no assembler, and the runner skips the build for machine targets | sb3-creator (examples) | **3** | 7 | **FIXED** — an assembler and three shipped ROMs |
 | **D8** | `pc52-inductor-filter` is an RLC used as an RL bench; the L/R law holds for its first ~300 µs and then the 100 µF takes over | sb3-creator (example) | **3** | 1, 6 | **FIXED** — a new RL bench |
-| **D9** | A Bode point costs 10/f seconds of simulated time (`settleCycles` 6 + `measureCycles` 4) and `SweepPanel` ran the sweep synchronously | bw-circuit-ui | **2** | 6 | **FIXED** — chunked/worker session, progress and cancellation |
+| **D9** | A Bode point costs 10/f seconds of simulated time (`settleCycles` 6 + `measureCycles` 4) and `SweepPanel` ran the sweep synchronously | cw-circuit-ui | **2** | 6 | **FIXED** — chunked/worker session, progress and cancellation |
 | **D10** | `pc50-two-stage-rc` corners at 0.159 Hz, so the decade below the corner its own lesson asks for costs 629 s of simulation per point | sb3-creator (example) | **2** | 6 | **FIXED** — 100 µF → 100 nF |
 | **D11** | `43-rc-timing` has no controls at all, so the charging step it measures happens once and cannot be repeated | sb3-creator (example) | **2** | 2, 6 | **FIXED** — a discharge switch |
 | **D13** | `board.resistance(a, b)` is directional — B is the reference and ground symbols are deliberately switched out of that solve, so a real path reads as open when probed the other way | bw-board (`mna.js`) — **by design** | **2** | 2 | open — not a bug |
@@ -63,17 +63,17 @@ Two counting rules, so the numbers are comparable:
 | **D18** | The LM358 model is a damped integrator that halts once its per-round output step falls below 1 mV, leaving up to 0.667 mV of input error unamplified — realised gain 31–39 against a documented ×46.45, and it depends on the input | bw-board (`devices/analog-amps.js`) | **1** | 2 | **FIXED 2026-08-29** — a secant on the input error |
 | **D19** | `branchCurrent()` returns a device model's own quantity on a device-model terminal instead of the solved branch current, and a flat zero for `switch`, `button` and `dc_motor` — the ammeter reads 43.0 mA on a collector carrying 5.8 mA | bw-board | **1** | 1 | **FIXED** — extraction agrees with the stamp |
 | **D20** | The op-amp has no output limit: the follower holds 2.5000 V into 1 Ω (2.5 A) without drooping | bw-board (`devices/analog-ics.js`) | **1** | 6 | **FIXED 2026-08-29** — `rout` + a 40 mA `iShort`, GATED |
-| **D21** | `model/circuit.js` filters `p.kind !== 'meter'` out of the netlist before the solve, so a probe draws exactly zero current and cannot load anything | bw-circuit-ui | **1** | 6 | **FIXED 2026-08-29** — the meter is a 10 MΩ resistor in the netlist |
+| **D21** | `model/circuit.js` filters `p.kind !== 'meter'` out of the netlist before the solve, so a probe draws exactly zero current and cannot load anything | cw-circuit-ui | **1** | 6 | **FIXED 2026-08-29** — the meter is a 10 MΩ resistor in the netlist |
 | **D22** | The simulated potentiometer is bit-exact: twelve reads of a still knob give ADC count 380 every time, standard deviation exactly 0 | bw-board | **1** | 6 | open — **design filed** 2026-08-29 (bw-board `3e58fd7`, `spec-updates/seeded-measurement-noise.md`), deliberately not implemented until a consumer exists |
-| **D23** | The first solve of a fresh board is a DC operating point, in which a capacitor is an open circuit — so the meter reads 5.0000 V on a capacitor the engine's own `getCapVoltage` holds at 0 | bw-board / bw-circuit-ui | **1** | 6 | **FIXED 2026-08-29** — the first solve honours stored cap state |
-| **D24** | There is no FFT anywhere in the circuit UI, and the scope's ring buffer stores an interleaved (min, max) envelope rather than a sample series | bw-circuit-ui + bw-board | **1** | 6 | **FIXED 2026-08-29** — a spectrum view over a second, sample-series tap |
+| **D23** | The first solve of a fresh board is a DC operating point, in which a capacitor is an open circuit — so the meter reads 5.0000 V on a capacitor the engine's own `getCapVoltage` holds at 0 | bw-board / cw-circuit-ui | **1** | 6 | **FIXED 2026-08-29** — the first solve honours stored cap state |
+| **D24** | There is no FFT anywhere in the circuit UI, and the scope's ring buffer stores an interleaved (min, max) envelope rather than a sample series | cw-circuit-ui + bw-board | **1** | 6 | **FIXED 2026-08-29** — a spectrum view over a second, sample-series tap |
 | **D25** | **RE-WORDED 2026-08-29 — the row named the wrong engine.** It said the 6502 target needed a cycle step. Measured: `W65C02.step()` fetches an opcode and runs `_exec` to completion, returning the instruction's cycle count; `Z80Machine.step()`, avr8js and rp2040js are the same shape. None has sub-instruction state, so a cycle step on any of them could only be an instruction step with a different label — the D5 lie. The one core that CAN is emu8051, whose `tick()` advances a single oscillator clock | emu8051-stc, then bw-board + lite (`bw-debug`) | **1** | 7 | **FIXED 2026-08-29** — a real cycle step on emu8051 (3 cycle steps vs 2 instruction steps across the same two instructions), feature-detected; the other four refuse by name with the architectural reason. The circuit-side 50 ms button is unchanged and `machines-buses` keeps its adjudicated sentinel |
 | **D26** | **RE-WORDED 2026-08-29 — the row was wrong.** It said the PREFIX bitop form does not compose with a comparison and the INFIX form does not work bare (complementary holes), and located the fault in "the compiler or the referee". Isolated: **the referee's own truth test was inverted** (`num("true")` is 0), which masked a FOUR-WAY backend disagreement on a bare value in condition position — and the referee was one of the four, so every earlier measurement of this defect was taken through it. `20-shift-register-binary` shifted a constant zero because of that, not because of a bitop hole | sb3-creator (referee, then all four backends) | **1** | 7 | **FIXED 2026-08-29** — one `boolishTruthTest` on all four backends, the prefix spelling REFUSED by name; the remaining half, `not <cond>` in VALUE position, **CLOSED 2026-10-06 by task D7** (sb3-creator #54): every condition form in a value position is kept as text with one warning, and `cToPseudocode` emits the branch form |
 | **D27** | `ttl-clock-module`'s step button is electrically isolated (its net carries only `r3.a`, and `r3` goes to ground), and the board has no downstream state at all | sb3-creator (example) | **1** | 7 | **FIXED 2026-08-29** — a D flip-flop as a divide-by-two on the button's own edge |
 | **D28** | There is no frames-or-locals view in the debug UI; `Step Out` is real, a call stack is not | lite (`bw-debug` UI) | **1** | 5 | **FIXED 2026-08-29** — and the row's second half is now a FEATURE, not a gap. On the C target there is no call stack to show (a cooperative scheduler is not a stack machine), so the Position pane leads with that refusal in words and then shows what does exist: each task's state, deadline, symbol-table ADDRESS and block. 6502/Z80 get a real return-address stack walk, labelled as candidates because nothing on those machines marks one apart from a pushed register |
 | **D29** | **RE-WORDED 2026-08-29 — the row was false, exactly as PLAN.md warned.** It said the pinned emu8051 WASM does not export `_emu_dbg_set_bp_write`. Instantiated, the pinned binary exported it all along; the claim came from a comment inside `emu8051-debug.js`, and this row, a test comment and a lesson hint were all written around it. The REAL defects were two: the halt reported no address or value at all (`struct dbg_halt_reason` carried cause/pc/bp_id/t_ns and reached JS only as an unreadable pointer), and lite's own `circuit-tab.jsx` never put `addWatchpoint` into `debugState`, so the vendored field could not render whatever the emulator supported | emu8051-stc + bw-board + lite (`circuit-tab.jsx`) | **1** | 5 | **FIXED 2026-08-29** — nine halt-reason exports, the breakpoint NAMED rather than matched by PC, `cause: 'watchpoint'` carrying space/addr/value/prev, and the consumer wired. Two real bugs found on the way: `dbg_reset` did not re-seed watch shadows (an SFR watchpoint fired on the reset's own rewrite) and `set_bp_write` accepted any space (armed and dead) |
 | **D30** | `microbitplus` blocks are deliberate VM no-ops and the extension declares no `showStatusButton`, so no connection indicator is drawn | lite (`overlay/scratch-vm`) | **1** | 4 | open — see PLAN.md |
-| **D31** | The scope's V/div is a single global setting, so two channels of very different amplitude cannot be scaled independently | bw-circuit-ui (`ScopePanel`) | **1** | 2 | **FIXED 2026-08-29** — per-channel V/div and centre |
+| **D31** | The scope's V/div is a single global setting, so two channels of very different amplitude cannot be scaled independently | cw-circuit-ui (`ScopePanel`) | **1** | 2 | **FIXED 2026-08-29** — per-channel V/div and centre |
 | **D32** | `arduino-03-calibration` has no filter, so its lesson's "estimate filter delay" has nothing to check against | sb3-creator (example) | **1** | 4 | **FIXED 2026-08-29** — a 4-tap boxcar, as variables and not a list |
 | **D37** | `machines-interrupts-performance` asks what an interrupt costs on a bench that cannot raise one: neither Z80 example wires an interrupt source. **CORRECTED 2026-08-25 by measurement** — an earlier draft of this row said the interrupt pins were unconnected. They are not: in all 7 CPU benches `/IRQ` and `/NMI` are tied to VCC, i.e. held inactive, which is correct idle wiring. The real statement is that **no interrupt-capable device OUTPUT drives any CPU interrupt input anywhere in the corpus** — no `mc6850.irqb`, no `w65c22.irqb`, no `tms9918.int`. **And the simulator does not need one:** both `M6502Machine` and `Z80Machine` poll every chip's `irqAsserted` directly, so the drawn tie is schematic. Measured on `eater6502-blink`'s own extracted machine: arming VIA T1 free-running with IER and `CLI` takes **440 interrupts in 1,806,166 cycles**, against 4095 cycles per T1 period. The interrupt machinery works; what is missing is that **no example PROGRAM uses it**, so the lesson has nothing to step through. That makes this the same shape as D7 — ship an interrupt-driven image and re-point the lesson — not the emitter/wiring job first assumed | sb3-creator (examples) + sb3-creator (emitter) | **1** | 7 | **FIXED** — `eater6502-bench` ships an interrupt program; the lesson moved to it |
 | **D38** | **FOUND AND FIXED 2026-08-31.** On the AVR path `generateC` emitted the millisecond ISR and `bw_ms`, while the scheduler called an omitted `bw_now()`. Five named programs originally failed to link. The producer now promotes the scheduler's own clock dependency before helper emission (`sb3-creator` `9e7f2f0`); a mutation makes both focused contracts and all five reproducers red. A committed sequential census forces device/debug C and links **80/80** tracked AVR examples with real avr-gcc across ATmega328P/2560/168P and ATtiny88 (`5d6d83c`). Lite pins `5d6d83c`, ships `arduino-02-blink-without-delay` as image 14/14 with zero refusals (`4d4c66f9b`), and production-proves the exact `debug-timing-bugs` bench offline: provenance, scheduler state at SRAM `0x100`, advancing program time, same-pin edit miss, one blocked hosted fallback, 20/20 and zero page errors (`068c5bafc`). The general edited-AVR/ARM hosted boundary remains explicit | sb3-creator + lite | **1** | 5 | **FIXED** — upstream dependency contract, exact native census, shipped image, node execution and watched production browser proof |
@@ -130,9 +130,9 @@ oracles in the same commit), D23 (the first solve honours stored capacitor
 state) and D22's *design* landed in bw-board `999eb66`+`187694f`+`18555e7`+
 `f87adcc`+`3e58fd7`; D21 (a placed meter is a real 10 MΩ in the netlist), D31
 (per-channel V/div) and D24 (a spectrum view over a second, sample-series scope
-tap) in bw-circuit-ui `3f1d194`+`7696656` with bw-board `9441e4f`+`2169d9b`
+tap) in cw-circuit-ui `3f1d194`+`7696656` with bw-board `9441e4f`+`2169d9b`
 supplying `capture: 'sample'`. Lite vendored all of it at bw-board `4ae89b5` /
-bw-circuit-ui `60fd117` and re-measured every number before restoring the
+cw-circuit-ui `60fd117` and re-measured every number before restoring the
 lesson copy — the measurements are in `docs/LESSON-REVIEW-WAVE-2.md` §3 and
 `docs/LESSON-REVIEW-WAVE-6.md` §1, §6 and §8.
 
@@ -191,7 +191,7 @@ ELSE: set v to 1`.
 **D24 closed further than "partially".** The expectation carried into this pass
 was that the FFT and the sample capture would exist upstream while lite still
 had wiring to do. Measured, there is none: lite's ScopePanel *is* the vendored
-`bw-circuit-ui` panel, the spectrum view opens its own `capture: 'sample'`
+`cw-circuit-ui` panel, the spectrum view opens its own `capture: 'sample'`
 channels, and `test/lesson-bench-claims-wave6.test.mjs` drives the whole path
 from the bench through `model/fft.js`. The only thing that did not change is
 that the drawing ring is still a min/max envelope — and that is a design
@@ -235,8 +235,8 @@ capacitor. Both stay on `pc52` and both are correct about the bench they name.
 Only `signals-rl-response` was being taught on the wrong one; it is version 3 and
 points at `pc89-rl-step`.
 
-**D4 was closed on 2026-08-25** (bw-circuit-ui `29f6da6`), and **this row's owner
-column was wrong.** It read "bw-board + bw-circuit-ui". `addScopeChannel` has
+**D4 was closed on 2026-08-25** (cw-circuit-ui `29f6da6`), and **this row's owner
+column was wrong.** It read "bw-board + cw-circuit-ui". `addScopeChannel` has
 always accepted `sampleRateHz` and `depth`, and every read inside the engine uses
 `ch.intervalNs` and `ch.depth` rather than a constant — so passing a rate through
 has always changed the record length. Measured on `43-rc-timing` through the real
@@ -272,7 +272,7 @@ have dropped two defects that still reproduce (D24); keeping it whole would have
 asserted one that no longer does. It is two tests now, with the boundary written
 into both.
 
-**D3 was closed on 2026-08-25** (bw-circuit-ui `2c66851`), and it was the
+**D3 was closed on 2026-08-25** (cw-circuit-ui `2c66851`), and it was the
 cheapest of the three big instrument gaps because the engine never had a
 problem: `runBode` always returned every `{f, magDb, phaseDeg}` it measured and
 `drawBode` discarded all of them. The panel now keeps the rows, labels the
@@ -340,7 +340,7 @@ affected and nothing else.
 | --- | --- | --- | --- |
 | bw-board | D9·D13·D17·D18·D19·D20·D22·D23·D33·D34 | 12 | D17, D18, D19, D20, D23, D33, D34 |
 | lite | D1·D2·D14·D15·D16·D25·D28·D29·D30·D39 | 46 | D1, D2, D5, D14, D15, D16, D25, D28, D29, D33, D39 |
-| bw-circuit-ui | D3·D4·D6·D9·D21·D24·D31 | 15 | D3, D4, D6, D21, D24, D31 |
+| cw-circuit-ui | D3·D4·D6·D9·D21·D24·D31 | 15 | D3, D4, D6, D21, D24, D31 |
 | sb3-creator | D5·D7·D8·D10·D11·D12·D26·D27·D32·D35·D36·D38 | 19 | D5, D7, D8, D10, D11, D26, D27, D32, D35, D36, D38 |
 
 Rows appear under every owner that must change, so the columns oversum: D6,
@@ -1087,7 +1087,7 @@ repeatable, and `--no-commit`. So the narrow advance is one command:
     node scripts/vendor-forward.mjs \
       --at bw-board=a57747648291d4a3cf24bfdf97369eeb92e9d9e7 \
       --at sb3-creator=85fcf9ffc7087e65bfed2b631ed381df3da187ff \
-      --at bw-circuit-ui=9b3abdb07401700c669471c4aca18c54bc9cdc16
+      --at cw-circuit-ui=9b3abdb07401700c669471c4aca18c54bc9cdc16
 
 bw-board moves 4 commits over 3 vendored files (`board.js`, `emu8051-debug.js`, `index.js` — the
 readMem fix plus two pin-aliasing commits, which is what the three browser gates are for);
@@ -1143,7 +1143,7 @@ A gate that goes red for a true reason is not a gate to silence. Recorded becaus
 move — make the board green again — would have reinstated the defect this document opens with.
 
 The rule, learned the expensive way: **before fixing a file under `lib/bw-board/`,
-`lib/bw-circuit-ui/` or any `sb3-creator-*.js`, check whether it is vendored.** `scripts/sync-*.mjs`
+`lib/cw-circuit-ui/` or any `sb3-creator-*.js`, check whether it is vendored.** `scripts/sync-*.mjs`
 name every file they own. Fixing it here is not a shortcut to fixing it there; it is a fix that
 will be deleted by the next person doing their job correctly.
 

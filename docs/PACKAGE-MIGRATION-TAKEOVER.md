@@ -35,7 +35,7 @@ screen session was notified not to resume conflicting writes without coordinatio
 ## Initial facts
 
 Snapshot dependencies: bw-board `d7436dc782dd1c499f0fb29ae5cfaa8ab78ec2d6`,
-bw-circuit-ui `657e0217fa14fe345ad2781ae87d7f1e9b1e42fe`; sb3-creator remains
+cw-circuit-ui `657e0217fa14fe345ad2781ae87d7f1e9b1e42fe`; sb3-creator remains
 copied and pinned separately. Engine policy implementation is on the reviewed
 engine feature branch, not the snapshot's engine pin. Circuit UI PR20 has a
 33/34 interaction result, with only live-sweep dragging failing; cause still

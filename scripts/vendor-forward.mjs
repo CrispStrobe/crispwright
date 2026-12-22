@@ -48,8 +48,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const sh = (cmd, opts = {}) => execSync(cmd, { stdio: 'inherit', cwd: ROOT, ...opts });
 const out = (cmd, opts = {}) => execSync(cmd, { cwd: ROOT, ...opts }).toString().trim();
 
-const UPSTREAMS = ['bw-circuit-ui', 'bw-board', 'sb3-creator'];
-const REPO_FOR = {'bw-board': 'cw-board', 'bw-circuit-ui': 'cw-circuit-ui'};
+const UPSTREAMS = ['cw-circuit-ui', 'bw-board', 'sb3-creator'];
+const REPO_FOR = {'bw-board': 'cw-board', 'cw-circuit-ui': 'cw-circuit-ui'};
 const FULL_SHA = /^[0-9a-f]{40}$/;
 
 // --at <repo>=<sha>, repeatable.
@@ -95,7 +95,7 @@ try {
         // BIOS provenance and sb3 three-way bases need real ancestry. Fetch
         // only the already resolved object, not a new branch tip. Refuse a
         // divergent/missing old source before any application pin moves.
-        if (repo !== 'bw-circuit-ui') {
+        if (repo !== 'cw-circuit-ui') {
             if (out(`git -C ${quote(dir)} rev-parse --is-shallow-repository`) === 'true') {
                 sh(`git -C ${quote(dir)} fetch -q --unshallow --no-tags origin ${want}`);
             }
@@ -114,9 +114,9 @@ try {
 
     // All syncs from the SAME clone set.
     // --pin: this tool exists to move the pins; a bare sync refuses to (lib-pin.mjs).
-    // bw-circuit-ui and bw-board are packages: record the pins, then let
+    // cw-circuit-ui and bw-board are packages: record the pins, then let
     // pin-packages.mjs derive the package.json specs and reinstall.
-    for (const repo of ['bw-circuit-ui', 'bw-board']) {
+    for (const repo of ['cw-circuit-ui', 'bw-board']) {
         sh(`node scripts/pin-packages.mjs --set ${repo}=${shas[repo]} --pin`);
     }
     sh(`node scripts/sync-sb3creator.mjs --dir ${quote(clones['sb3-creator'])} --pin`);

@@ -12,7 +12,7 @@ For actual installed payload verification, run:
 ```sh
 node scripts/pin-packages.mjs --verify-installed \
   --source bw-board=/trusted/local/bw-board \
-  --source bw-circuit-ui=/trusted/local/bw-circuit-ui \
+  --source cw-circuit-ui=/trusted/local/cw-circuit-ui \
   --installed-root node_modules \
   --installed-root packages/scratch-gui/node_modules
 ```

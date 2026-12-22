@@ -9,7 +9,7 @@ actually do that?** Two of the first three lessons ever put to this question fai
 `electricity-capacitor` asked for discharge observations from a charge-only bench).
 Both were revised to content version 2 before this pass began.
 
-Every number below came out of the engine the browser runs — `bw-circuit-ui`'s
+Every number below came out of the engine the browser runs — `cw-circuit-ui`'s
 `Circuit.fromJSON` over a fully-registered `bw-board` — via `scripts/lesson-bench.mjs`.
 None of it is arithmetic done on the side and reported as a measurement.
 `test/lesson-bench-claims.test.mjs` re-derives all of it on every run, so a verdict
@@ -171,7 +171,7 @@ intent is right; the app should emit `bw-circuit-changed` when the circuit chang
 only when the derived pin declarations do.
 
 Not fixed here because the fix belongs in `CircuitDesigner`, which is vendored from
-`bw-circuit-ui` and would be reverted by the next `npm run sync:circuitui`. Pinned by
+`cw-circuit-ui` and would be reverted by the next `npm run sync:circuitui`. Pinned by
 `test/lesson-bench-claims.test.mjs`, which fails when the behaviour changes so this
 document gets updated with it.
 

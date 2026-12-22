@@ -72,11 +72,11 @@ if (args.editor === 'robots') {
     const require = createRequire(import.meta.url);
     let packageRoot = args['circuit-ui'];
     if (!packageRoot) {
-        try { packageRoot = resolve(dirname(require.resolve('bw-circuit-ui')), '..'); }
-        catch { packageRoot = join(root, 'packages/scratch-gui/node_modules/bw-circuit-ui'); }
+        try { packageRoot = resolve(dirname(require.resolve('cw-circuit-ui')), '..'); }
+        catch { packageRoot = join(root, 'packages/scratch-gui/node_modules/cw-circuit-ui'); }
     }
     const circuit = await createCircuitArtwork(resolve(packageRoot), fingerprint);
-    prepare = source => ({dependencies: new Map([['bw-circuit-ui', circuit.digest]]), render: () => circuit.render(source)});
+    prepare = source => ({dependencies: new Map([['cw-circuit-ui', circuit.digest]]), render: () => circuit.render(source)});
 }
 const unique = new Map();
 for (const candidate of candidates) {

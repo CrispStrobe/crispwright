@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * CP1 component proof with an explicit dependency registry.
- * Example: node scripts/verify-cp1-components.mjs --deps ../bw-circuit-ui/node_modules --board ../bw-board
+ * Example: node scripts/verify-cp1-components.mjs --deps ../cw-circuit-ui/node_modules --board ../bw-board
  * Optional --compiler-deps supplies Vite/Oxc from another explicit registry;
  * React and its server renderer always come from --deps.
  * Uses the real React server renderer and original 8049/8155 machine. Lifecycle

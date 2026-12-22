@@ -205,7 +205,7 @@ export function crispBasicFirmwareProfilesForCircuit(circuit) {
 
 export async function crispBasicZ80MachineConfig(profile, circuit) {
     const [{extractMachine}, {extractZ80Machine}, {CPM64K}] = await Promise.all([
-        import('bw-circuit-ui/model/machine-extract.js'), import('bw-board/z80-extract.js'),
+        import('cw-circuit-ui/model/machine-extract.js'), import('bw-board/z80-extract.js'),
         import('bw-board/z80-machine.js')
     ]);
     const result = extractMachine(circuit, {extractZ80Machine});

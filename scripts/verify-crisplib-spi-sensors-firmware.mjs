@@ -16,11 +16,11 @@ import {createStm32F0Adapter, createStm32G0Adapter} from 'bw-board/stm32-adapter
 import {createZ80Adapter} from 'bw-board/z80-adapter.js';
 import {CPM64K} from 'bw-board/z80-machine.js';
 import {extractZ80Machine} from 'bw-board/z80-extract.js';
-import {extractMachine} from 'bw-circuit-ui/model/machine-extract.js';
+import {extractMachine} from 'cw-circuit-ui/model/machine-extract.js';
 import {createRp2040jsAdapter} from 'bw-board/rp2040js-adapter.js';
 import {parseUF2} from 'bw-board/uf2.js';
-import {setEngine} from 'bw-circuit-ui/engine.js';
-import {Circuit} from 'bw-circuit-ui/model/circuit.js';
+import {setEngine} from 'cw-circuit-ui/engine.js';
+import {Circuit} from 'cw-circuit-ui/model/circuit.js';
 import {clockFrames} from './lib/crisplib-i2c-trace.mjs';
 import {createDebugTarget} from 'bw-board/debug-target-factory.js';
 import {labwiredFirmwareImage} from '../overlay/scratch-gui/src/lib/bw-debug/labwired-firmware.js';

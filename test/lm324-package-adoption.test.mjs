@@ -21,14 +21,14 @@ test('the pinned packages expose a truthful LM324 face and four live channels', 
     assert.deepEqual(findings(), [], 'The dependency lock follows the reviewed package pins');
 
     const sidecar = JSON.parse(readFileSync(
-        path.join(root, 'node_modules/bw-circuit-ui/src/parts-data/lm324.json'), 'utf8'));
+        path.join(root, 'node_modules/cw-circuit-ui/src/parts-data/lm324.json'), 'utf8'));
     assert.equal(sidecar.kind, 'lm324');
     assert.equal(sidecar.terminals.length, 14);
     assert.deepEqual(sidecar.terminals.map(pin => pin.name), [
         '1_out', '1_neg', '1_pos', 'vcc', '2_pos', '2_neg', '2_out',
         '3_out', '3_neg', '3_pos', 'gnd', '4_pos', '4_neg', '4_out'
     ]);
-    // bw-circuit-ui 04f8ce8 (#155, breadboard-pitch DIPs) seats the package pin-1 corner on
+    // cw-circuit-ui 04f8ce8 (#155, breadboard-pitch DIPs) seats the package pin-1 corner on
     // the other breadboard row (datasheet top view): the leads' rows flip.
     assert.deepEqual(sidecar.footprint.leads['1_out'], {dRow: 5, dCol: 0});
     assert.deepEqual(sidecar.footprint.leads['4_out'], {dRow: 0, dCol: 0});

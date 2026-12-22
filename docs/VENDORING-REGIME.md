@@ -24,7 +24,7 @@ reintroduce a mirror or manual source-propagation round trip.
 > ## THE POPULATION CHANGED ON 2026-09-12 — read this before the rest
 >
 > **Two of the three upstreams stopped being vendored.** `bw-board` and
-> `bw-circuit-ui` are now npm dependencies pinned by git sha
+> `cw-circuit-ui` are now npm dependencies pinned by git sha
 > (`packages/scratch-gui/package.json`, `github:CrispStrobe/<repo>#<sha>`); their
 > `overlay/`/`packages/` roots, their sync scripts, and the four gates that
 > judged them — `vendor-identity`, `vendor-residue-ratchet`, `divergence-ratchet`,
@@ -79,7 +79,7 @@ for a second person to repeat or manually shuttle the implementation.
 |---|---|---|
 | `sb3-creator` | **vendored** — synced into `overlay/`, mirrored into `packages/` | the pipeline below |
 | `bw-board` | **npm git-sha dependency** | `vendor-pins.json` -> `package.json` + `packages/scratch-gui/package.json` + the lockfile, derivation asserted by `test/pinned-packages.test.mjs` |
-| `bw-circuit-ui` | **npm git-sha dependency** | same |
+| `cw-circuit-ui` | **npm git-sha dependency** | same |
 | `stc-compiler-flasher` | **path-scoped generated copy** — `docs/flash.js` becomes the two byte-identical `flasher.js` mirrors | `scripts/sync-flasher.mjs` binds remote and `--dir` input to the recorded stc-compiler commit; `test/flasher-source-provenance.test.mjs` fixes source/body/mirror identity |
 
 The pipeline, for the one tree that still has one:
@@ -113,7 +113,7 @@ cannot sync lite backwards.
 
 ## What a pin move strands — the checklist, measured 2026-09-15
 
-Moving `bw-board` and `bw-circuit-ui` took THREE red CI rounds, and not one of
+Moving `bw-board` and `cw-circuit-ui` took THREE red CI rounds, and not one of
 them was the pin itself. Every failure was a generated artefact still naming the
 old sha. They are listed here because the set is discoverable up front and was
 instead found one round at a time.
@@ -161,7 +161,7 @@ Four things that cost time and are not obvious:
 
 ### And a pin move is not scoped to the change that motivated it
 
-That move adopted **58 bw-board commits and 113 bw-circuit-ui commits**; three
+That move adopted **58 bw-board commits and 113 cw-circuit-ui commits**; three
 were the ones being delivered. One of the others changed the engine's current
 sign convention (`4aea457`, positive-OUT), and four lite benches encoded the old
 one. Those assertions moved to the contract with **no expected magnitude
@@ -176,7 +176,7 @@ git -C <upstream> log --oneline <old-pin>..<new-pin>
 
 ## What stops a divergence appearing
 
-**For `bw-board` and `bw-circuit-ui` the answer is now structural: there is no
+**For `bw-board` and `cw-circuit-ui` the answer is now structural: there is no
 vendored file to edit.** An edit to `node_modules/` is not tracked, does not
 survive an install, and cannot reach a build that installs from the lockfile. The
 gate is the pin derivation, not a comparison.
@@ -312,7 +312,7 @@ forgiven. It would have ended the day one entry was added. **The ledger file is
 gone.**
 
 **The trees stopped being vendored (2026-09-12), a STRUCTURE.** There is no local
-copy of `bw-board` or `bw-circuit-ui` to edit, so the class of defect has no
+copy of `bw-board` or `cw-circuit-ui` to edit, so the class of defect has no
 site. **This is the only one of the three that is still standing, and it protects
 exactly the two upstreams that left.**
 

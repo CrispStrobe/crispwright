@@ -7,7 +7,7 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..');
-const cli = path.join(root, 'node_modules/bw-circuit-ui/bin/bwc.mjs');
+const cli = path.join(root, 'node_modules/cw-circuit-ui/bin/bwc.mjs');
 const flags = ['--adc-bits', '2', '--adc-low', '0', '--adc-high', '3'];
 const env = {...process.env};
 delete env.BW_BOARD;
@@ -17,7 +17,7 @@ const run = args => spawnSync(process.execPath, [cli, ...args],
 test('installed ideal ADC helper has the selected supplier and exact threshold/zero authority', async () => {
     assert.deepEqual(findings(), [], 'The dependency lock follows the reviewed package pins');
     const {createScopeDigitizer} = await import(path.join(root,
-        'node_modules/bw-circuit-ui/src/model/scope-digitizer.js'));
+        'node_modules/cw-circuit-ui/src/model/scope-digitizer.js'));
     const model = createScopeDigitizer({bits: 2, lowVolts: 0, highVolts: 3});
     for (const [input, code, volts, clipping] of [[0, 0, 0, 'none'],
         [0.49, 0, 0, 'none'], [1.5, 2, 2, 'none'], [-0.01, 0, 0, 'below'],

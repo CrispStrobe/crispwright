@@ -1,7 +1,7 @@
 import React from 'react';
 import {connect} from 'react-redux';
 import {Icon, Popup, toolStyles} from './sim-lab-toolbar.jsx';
-import TANG_NANO_20K from 'bw-circuit-ui/parts-data/tang_nano_20k.json';
+import TANG_NANO_20K from 'cw-circuit-ui/parts-data/tang_nano_20k.json';
 import {parseCst, emitCst} from '../../lib/bw-fpga/cst.js';
 import {bridge, constraintsFromBindings} from '../../lib/bw-fpga/port-bridge.js';
 import {applyPortValues, readBoardInputs} from '../../lib/bw-fpga/drive.js';

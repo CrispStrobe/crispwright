@@ -29,7 +29,7 @@ bench capability.
 | debug-watches | 05-counter | 1→**2** | **defect** — the watch surface it implies is gated off on this target |
 | debug-conditional-breakpoints | 05-counter | 1 | achievable, and unusually well matched to the tool |
 | debug-call-stack | 13-sos-morse | 1→**2** | **defect** — no frames or locals view exists |
-| debug-task-scheduling | nano03-two-tasks | 1→**2** | defect FIXED 2026-08-23 — panel binds `task.task` and prints `until` (bw-circuit-ui be95ab2, vendored 90161eb5) |
+| debug-task-scheduling | nano03-two-tasks | 1→**2** | defect FIXED 2026-08-23 — panel binds `task.task` and prints `until` (cw-circuit-ui be95ab2, vendored 90161eb5) |
 | debug-pins-signals | avr05-button-led | 1 | achievable |
 | debug-serial-trace | avr04-serial-pot | 1 | achievable |
 | debug-timing-bugs | arduino-02-blink-without-delay | 1 | achievable |
@@ -96,7 +96,7 @@ not waiting for anything — reporting `until` there would invite a front end to
 render a deadline that means nothing". Somebody thought carefully about when the
 deadline is meaningful. The front end then never rendered it at all.
 
-**RESOLVED 2026-08-23.** bw-circuit-ui fixed the panel upstream (be95ab2:
+**RESOLVED 2026-08-23.** cw-circuit-ui fixed the panel upstream (be95ab2:
 binds `{task.task}`, renders `until`, drops the never-emitted `label`), and the
 fix reached lite with the 90161eb5 vendor. The holding-pattern tests went red on
 that vendor exactly as designed and were deleted in the same commit; the

@@ -184,8 +184,8 @@ describe('mounted project consumers obey replacement outcomes', () => {
 });
 
 test('hidden Circuit replacement preserves the saved supply and live model identity',async()=>{
- const {Circuit}=await import('bw-circuit-ui/model/circuit.js');
- const {setEngine}=await import('bw-circuit-ui/engine.js');
+ const {Circuit}=await import('cw-circuit-ui/model/circuit.js');
+ const {setEngine}=await import('cw-circuit-ui/engine.js');
  const {BoardImpl}=await import('bw-board/board.js');
  const {inferNetlist,checkWiring}=await import('bw-board/infer-netlist.js');
  setEngine({BoardImpl,inferNetlist,checkWiring});

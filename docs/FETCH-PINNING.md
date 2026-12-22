@@ -47,7 +47,7 @@ syntactic location that turns an external name into bytes, in the files lite aut
 — all 48 tags, plus 7 of the 9 census sites. **After: 1.** The remaining one is stated in §4
 with the reason it could not be closed here.
 
-Vendored trees (`packages/`, `overlay/scratch-gui/src/lib/{bw-board,bw-circuit-ui,emu8051,…}`,
+Vendored trees (`packages/`, `overlay/scratch-gui/src/lib/{bw-board,cw-circuit-ui,emu8051,…}`,
 the examples gallery — including the 13 already-sha-pinned extension URLs the sb3-creator
 provenance branch fixed) are **outside** the denominator: their provenance is `vendor-pins.json`'s
 job, and counting their contents would double-count the pin. `.md` files are outside it too —
@@ -95,7 +95,7 @@ It now compares the overlay against **the sha lite pins**, fetched sha-addressed
 to what it actually checks: *the vendored overlay matches the commit it PINS*. A difference is
 now an integrity failure about lite, not news about upstream. Freshness-vs-HEAD is a different
 question and it already has its own workflow (`vendor-freshness.yml`, nightly). Verified against
-the live tree before landing: `bw-circuit-ui` and `bw-board` both match their pins.
+the live tree before landing: `cw-circuit-ui` and `bw-board` both match their pins.
 
 ---
 
@@ -154,7 +154,7 @@ is the md5 of the content.
 Two rows in the census are `waived` for a reason that is the opposite of the library pack's:
 they fetch NO content that ships. The emu8051-stc bare blobless clone in build.yml exists to
 answer whether the WASM pin is a descendant of the crash-fix floor, and the three bare blobless
-clones of bw-board, sb3-creator and bw-circuit-ui (added with plan T9, `test/pin-move-chain
+clones of bw-board, sb3-creator and cw-circuit-ui (added with plan T9, `test/pin-move-chain
 .test.mjs`) exist to answer whether a 40-hex string in the tree is a commit of theirs other than
 the current pin. Both endpoints of every such question are full shas already; the clone holds
 the graph that relates them. A stale clone can only make the gate know less — a brand-new

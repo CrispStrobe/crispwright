@@ -1,4 +1,4 @@
-// Shared workflow census, maintained in CrispStrobe/bw-circuit-ui.
+// Shared workflow census, maintained in CrispStrobe/cw-circuit-ui.
 // MIT. Keep consumer copies byte-identical when adopting changes.
 import {readdirSync, readFileSync} from 'node:fs';
 import {join, relative, posix} from 'node:path';

@@ -107,7 +107,7 @@ test('the Circuit tab applies the setting wherever a board appears, and hands th
     }
     assert.match(handler, /for \(const board of boards\) applyBenchTemperature\(board, c\);/);
     assert.match(handler, /saveBenchTemperature\(c\)/);
-    // The control is bw-circuit-ui's (BenchTemperature.jsx, in the designer's
+    // The control is cw-circuit-ui's (BenchTemperature.jsx, in the designer's
     // "More circuit controls" menu): in this tab's panel strip it overflowed the
     // designer's 150 px navigation slot and covered the view switcher.
     assert.doesNotMatch(method(TAB, 'renderPanelStrip ()'), /bench/i, 'not in the panel strip');

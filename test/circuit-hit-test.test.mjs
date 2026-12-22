@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createHitTest, partBounds } from 'bw-circuit-ui/interaction/hittest.js';
-import { computeLeadMap, FOOTPRINTS } from 'bw-circuit-ui/model/footprints.js';
-import { seatGeometry } from 'bw-circuit-ui/interaction/seat-geometry.js';
-import { BreadboardModel } from 'bw-circuit-ui/model/breadboard.js';
-import { DIP_PIN_PITCH, DIP_ROW_OFFSET } from 'bw-circuit-ui/model/dip-geometry.js';
+import { createHitTest, partBounds } from 'cw-circuit-ui/interaction/hittest.js';
+import { computeLeadMap, FOOTPRINTS } from 'cw-circuit-ui/model/footprints.js';
+import { seatGeometry } from 'cw-circuit-ui/interaction/seat-geometry.js';
+import { BreadboardModel } from 'cw-circuit-ui/model/breadboard.js';
+import { DIP_PIN_PITCH, DIP_ROW_OFFSET } from 'cw-circuit-ui/model/dip-geometry.js';
 
 test('STC12 renderer uses the breadboard raster', () => {
   assert.equal(DIP_PIN_PITCH, 14);
@@ -48,7 +48,7 @@ test('STC12 footprint uses the breadboard-pitch DIP geometry', () => {
 });
 
 test('STC12 DIP leads land on adjacent breadboard rows and the same strips as cables', {
-  skip: FOOTPRINTS.mcu ? false : 'FOOTPRINTS.mcu removed in bw-circuit-ui sync — DIP seating moved to sidecar data'
+  skip: FOOTPRINTS.mcu ? false : 'FOOTPRINTS.mcu removed in cw-circuit-ui sync — DIP seating moved to sidecar data'
 }, () => {
   // Physical orientation (upstream f6779f5): pin 1 (P1.0) sits BOTTOM-left
   // like the real DIP-40, so the ref terminal is VCC (pin 40, top-left).

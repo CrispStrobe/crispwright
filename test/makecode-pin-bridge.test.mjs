@@ -5,7 +5,7 @@
  * makecode-sim-pane.jsx drivePins/sampleInputs pass the host page's pin names
  * straight to runtime.circuitBoard.setPin/readPin, and bw-board resolves those
  * by the placed board part's TERMINAL name. The Calliope mini and Circuit
- * Playground Express parts (bw-circuit-ui #44, bw-board #44) name their pads
+ * Playground Express parts (cw-circuit-ui #44, bw-board #44) name their pads
  * p0-p3 / 3v / gnd and a0-a7 / 3v3 / gnd / vout. So every GPIO pad of each part
  * must be a name the host page can send.
  *
@@ -28,7 +28,7 @@ import {fileURLToPath} from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const HOST = fs.readFileSync(path.join(ROOT, 'scripts/makecode/host.html'), 'utf8');
 const STATIC = path.join(ROOT, 'packages/scratch-gui/static/makecode');
-const PARTS = path.join(ROOT, 'node_modules/bw-circuit-ui/src/parts-data');
+const PARTS = path.join(ROOT, 'node_modules/cw-circuit-ui/src/parts-data');
 
 /** simPinNames, exactly as host.html defines it. */
 function hostSimPinNames () {
@@ -64,7 +64,7 @@ function cpxConfigId (key) {
     return 100 + CPLAY_KEYS.indexOf(key);
 }
 
-test('the new parts name the pads the bridge must reach (bw-circuit-ui at the pin)', () => {
+test('the new parts name the pads the bridge must reach (cw-circuit-ui at the pin)', () => {
     assert.deepEqual(gpioPads('calliopemini'), ['p0', 'p1', 'p2', 'p3']);
     assert.deepEqual(gpioPads('circuit_playground_express'), ['a0', 'a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7']);
 });

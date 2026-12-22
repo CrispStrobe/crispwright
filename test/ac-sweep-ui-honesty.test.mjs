@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 import { BoardImpl } from 'bw-board/board.js';
-import { createSweepRun, netlistOf } from 'bw-circuit-ui/model/sweep-protocol.js';
+import { createSweepRun, netlistOf } from 'cw-circuit-ui/model/sweep-protocol.js';
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 
@@ -44,7 +44,7 @@ describe('the vendored analytical AC contract reaches the UI', () => {
   });
 
   it('the panel names the region, names BOTH methods, and exports which one ran', () => {
-    // Re-aimed 2026-08-30 at bw-circuit-ui d3eb4d2 (X2.1). The old assertion looked
+    // Re-aimed 2026-08-30 at cw-circuit-ui d3eb4d2 (X2.1). The old assertion looked
     // for `bw-sweep-scope-method`, and that id existed because the control WAS one
     // checkbox reading "measure like a scope would (slower)" — it named one side,
     // left the default unlabelled, and called the difference SPEED. They are two
@@ -58,8 +58,8 @@ describe('the vendored analytical AC contract reaches the UI', () => {
     // are deliberately AIMED AT THE NEW TRUTH rather than merely renamed: a
     // one-sided control passing under a two-sided name would be the same defect
     // wearing this gate's own id.
-    const panel = readFileSync(path.join(root, 'node_modules/bw-circuit-ui/src/components/SweepPanel.jsx'), 'utf8');
-    const readout = readFileSync(path.join(root, 'node_modules/bw-circuit-ui/src/model/sweep-readout.js'), 'utf8');
+    const panel = readFileSync(path.join(root, 'node_modules/cw-circuit-ui/src/components/SweepPanel.jsx'), 'utf8');
+    const readout = readFileSync(path.join(root, 'node_modules/cw-circuit-ui/src/model/sweep-readout.js'), 'utf8');
     assert.match(panel, /data-testid="bw-sweep-region-warning"/);
     // The scope method keeps a STABLE identity through the data-driven METHODS
     // array -- `data-testid={m.testid}` -- so the id survived the redesign even

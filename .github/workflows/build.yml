@@ -336,7 +336,7 @@ jobs:
   # SUPERSEDED MAIN COMMITS RUN CHEAP. Measured 2026-09-29: main took 100 commits
   # in 24 h, each run is 6 jobs, and one run is ~36 min of job time (browser
   # light 12, build 11, browser heavy 9, fpga 3, corpus 1). That is ~60 job-hours
-  # a day for main alone on a pool shared with bw-board and bw-circuit-ui, and on
+  # a day for main alone on a pool shared with bw-board and cw-circuit-ui, and on
   # 2026-09-28 it produced 78 queued runs against ONE executing — every PR in the
   # repo starved, and bw-board's CI with it, which in turn reddened lite through
   # verify-bw-board-ci. Per-commit full verdicts are not merely expensive at this
@@ -669,7 +669,7 @@ jobs:
           fi
           echo "vendor-pins.json history: $(git rev-list --count HEAD -- vendor-pins.json) commits"
           mkdir -p "$RUNNER_TEMP/vendor-history"
-          for pair in bw-board:cw-board sb3-creator:sb3-creator bw-circuit-ui:cw-circuit-ui crispbasic:crispbasic; do
+          for pair in bw-board:cw-board sb3-creator:sb3-creator cw-circuit-ui:cw-circuit-ui crispbasic:crispbasic; do
             repo="${pair%%:*}"
             gh_repo="${pair#*:}"
             git clone --quiet --bare --filter=blob:none "https://github.com/CrispStrobe/$gh_repo.git" "$RUNNER_TEMP/vendor-history/$repo.git"
@@ -715,12 +715,12 @@ jobs:
         if: ${{ !cancelled() && steps.overlays.outcome == 'success' && steps.bwboard_tree.outcome == 'success' }}
         run: |
           set -euo pipefail
-          UI_PIN=$(node -e "const p=require('./vendor-pins.json')['bw-circuit-ui']; if(!/^[0-9a-f]{40}$/.test(p || '')) process.exit(1); console.log(p)")
-          git clone --filter=blob:none --no-checkout https://github.com/CrispStrobe/cw-circuit-ui.git /tmp/bw-circuit-ui
-          git -C /tmp/bw-circuit-ui checkout --detach -q "$UI_PIN"
-          [ "$(git -C /tmp/bw-circuit-ui rev-parse HEAD)" = "$UI_PIN" ]
+          UI_PIN=$(node -e "const p=require('./vendor-pins.json')['cw-circuit-ui']; if(!/^[0-9a-f]{40}$/.test(p || '')) process.exit(1); console.log(p)")
+          git clone --filter=blob:none --no-checkout https://github.com/CrispStrobe/cw-circuit-ui.git /tmp/cw-circuit-ui
+          git -C /tmp/cw-circuit-ui checkout --detach -q "$UI_PIN"
+          [ "$(git -C /tmp/cw-circuit-ui rev-parse HEAD)" = "$UI_PIN" ]
           node scripts/pin-packages.mjs --verify-installed \
-            --source bw-board=/tmp/bw-board --source bw-circuit-ui=/tmp/bw-circuit-ui \
+            --source bw-board=/tmp/bw-board --source cw-circuit-ui=/tmp/cw-circuit-ui \
             --installed-root node_modules --installed-root packages/scratch-gui/node_modules
           node scripts/package-upstream-notices.mjs --check
 
@@ -1287,7 +1287,7 @@ jobs:
           fi
           echo "vendor-pins.json history: $(git rev-list --count HEAD -- vendor-pins.json) commits"
           mkdir -p "$RUNNER_TEMP/vendor-history"
-          for pair in bw-board:cw-board sb3-creator:sb3-creator bw-circuit-ui:cw-circuit-ui crispbasic:crispbasic; do
+          for pair in bw-board:cw-board sb3-creator:sb3-creator cw-circuit-ui:cw-circuit-ui crispbasic:crispbasic; do
             repo="${pair%%:*}"
             gh_repo="${pair#*:}"
             git clone --quiet --bare --filter=blob:none "https://github.com/CrispStrobe/$gh_repo.git" "$RUNNER_TEMP/vendor-history/$repo.git"
@@ -1333,12 +1333,12 @@ jobs:
         if: ${{ !cancelled() && steps.overlays.outcome == 'success' && steps.bwboard_tree.outcome == 'success' }}
         run: |
           set -euo pipefail
-          UI_PIN=$(node -e "const p=require('./vendor-pins.json')['bw-circuit-ui']; if(!/^[0-9a-f]{40}$/.test(p || '')) process.exit(1); console.log(p)")
-          git clone --filter=blob:none --no-checkout https://github.com/CrispStrobe/cw-circuit-ui.git /tmp/bw-circuit-ui
-          git -C /tmp/bw-circuit-ui checkout --detach -q "$UI_PIN"
-          [ "$(git -C /tmp/bw-circuit-ui rev-parse HEAD)" = "$UI_PIN" ]
+          UI_PIN=$(node -e "const p=require('./vendor-pins.json')['cw-circuit-ui']; if(!/^[0-9a-f]{40}$/.test(p || '')) process.exit(1); console.log(p)")
+          git clone --filter=blob:none --no-checkout https://github.com/CrispStrobe/cw-circuit-ui.git /tmp/cw-circuit-ui
+          git -C /tmp/cw-circuit-ui checkout --detach -q "$UI_PIN"
+          [ "$(git -C /tmp/cw-circuit-ui rev-parse HEAD)" = "$UI_PIN" ]
           node scripts/pin-packages.mjs --verify-installed \
-            --source bw-board=/tmp/bw-board --source bw-circuit-ui=/tmp/bw-circuit-ui \
+            --source bw-board=/tmp/bw-board --source cw-circuit-ui=/tmp/cw-circuit-ui \
             --installed-root node_modules --installed-root packages/scratch-gui/node_modules
           node scripts/package-upstream-notices.mjs --check
 
@@ -1895,7 +1895,7 @@ jobs:
         if: ${{ !cancelled() && steps.overlays_browser.outcome == 'success' }}
         run: |
           set -euo pipefail
-          for PAIR in bw-board:cw-board bw-circuit-ui:cw-circuit-ui; do
+          for PAIR in bw-board:cw-board cw-circuit-ui:cw-circuit-ui; do
             PACKAGE="${PAIR%%:*}"
             REPO="${PAIR#*:}"
             PACKAGE_PIN=$(node -e "const p=require('./vendor-pins.json')[process.argv[1]]; if(!/^[0-9a-f]{40}$/.test(p || '')) process.exit(1); console.log(p)" "$PACKAGE")
@@ -1904,7 +1904,7 @@ jobs:
             [ "$(git -C "/tmp/$PACKAGE" rev-parse HEAD)" = "$PACKAGE_PIN" ]
           done
           node scripts/pin-packages.mjs --verify-installed \
-            --source bw-board=/tmp/bw-board --source bw-circuit-ui=/tmp/bw-circuit-ui \
+            --source bw-board=/tmp/bw-board --source cw-circuit-ui=/tmp/cw-circuit-ui \
             --installed-root node_modules --installed-root packages/scratch-gui/node_modules
           node scripts/package-upstream-notices.mjs --check
       # The Pico simulator firmware (650 KB, sha256-pinned, never committed) is
@@ -5220,7 +5220,7 @@ jobs:
           path: artifacts/fpga-builder/*
           if-no-files-found: warn
       # Two fingers on the gate canvas. The circuit designer's pinch was
-      # written and never attached (bw-circuit-ui #50); this canvas is React
+      # written and never attached (cw-circuit-ui #50); this canvas is React
       # Flow, whose zoomOnPinch defaults to true, so it is BELIEVED to work.
       # Believed is not measured, and the integration can break what the
       # library provides — a touch-action on an ancestor, a preventDefault on
@@ -5324,11 +5324,11 @@ jobs:
           git diff --exit-code -- packages/scratch-gui/package.json packages/scratch-gui/package-lock.json
           sha256sum packages/scratch-gui/package.json packages/scratch-gui/package-lock.json \
             packages/scratch-gui/node_modules/scratch-vm/src/index.js \
-            packages/scratch-gui/node_modules/bw-circuit-ui/package.json
-          # CUI 0492367d19f8cdf25ebd3db21e953c1845fb28e6, package blob 2b5f7aa553aa45f60453dfdc4c0b9ab9bc1cfdbf.
+            packages/scratch-gui/node_modules/cw-circuit-ui/package.json
+          # CUI a9aa985bce787725c9a6170aba08beaedbfe5b83, package blob 07957d09f8258b6680bac73773dbc5959da4464f.
           printf '%s  %s\n' \
             '814d2a96184f7b490905f25317197ec0dcea8128e234efcf3fe3f173f799300a' packages/scratch-gui/node_modules/bw-board/src/i8086.js \
-            '0041bed213ff3d09ca4ba70496ed41e557e6d5c8e73126c8f319a6bb040f365a' packages/scratch-gui/node_modules/bw-circuit-ui/package.json | sha256sum --check
+            '4632e633a38c1049187abfe632f64dea119a2b163eebd0f711dbbda8baeb1ab8' packages/scratch-gui/node_modules/cw-circuit-ui/package.json | sha256sum --check
       - name: Apply the scratch-vm overlay
         run: node scripts/apply-vm-overlay.mjs
       - name: Actual production IDE numeric/settings/source-loop authoring

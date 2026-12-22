@@ -145,7 +145,7 @@ export async function listTree (repo, sha) {
 }
 
 /**
- * `CrispStrobe/bw-board`, `master` → a 40-hex sha.
+ * `CrispStrobe/cw-board`, `master` → a 40-hex sha.
  *
  * A ref that is ALREADY a full sha is returned untouched and unfetched: it is
  * immutable by construction and the network cannot make it more so. An
@@ -257,7 +257,7 @@ export async function recordPin (name, sha, {pinsFile = PINS_FILE, log = console
     // then shows three changed lines where one pin moved, and
     // `parsePreviousPins` (test/pin-move-chain.test.mjs) reads `-` lines out of
     // that diff to learn which shas are FORMER pins. Measured 2026-09-11: a
-    // single bw-board bump put bw-circuit-ui's and sb3-creator's CURRENT shas
+    // single bw-board bump put cw-circuit-ui's and sb3-creator's CURRENT shas
     // into the previous-pin map, because their lines had "changed" too.
     //
     // Nothing said so. The staleness scan then treats a current pin as a former

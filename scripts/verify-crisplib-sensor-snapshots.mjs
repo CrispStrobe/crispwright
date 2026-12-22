@@ -15,9 +15,9 @@ import {EATER6502, GPASCAL} from 'bw-board/m6502-machine.js';
 import {createZ80Adapter} from 'bw-board/z80-adapter.js';
 import {CPM64K} from 'bw-board/z80-machine.js';
 import {extractZ80Machine} from 'bw-board/z80-extract.js';
-import {extractMachine} from 'bw-circuit-ui/model/machine-extract.js';
-import {setEngine} from 'bw-circuit-ui/engine.js';
-import {Circuit} from 'bw-circuit-ui/model/circuit.js';
+import {extractMachine} from 'cw-circuit-ui/model/machine-extract.js';
+import {setEngine} from 'cw-circuit-ui/engine.js';
+import {Circuit} from 'cw-circuit-ui/model/circuit.js';
 import {clockFrames} from './lib/crisplib-i2c-trace.mjs';
 import {labwiredFirmwareImage} from '../overlay/scratch-gui/src/lib/bw-debug/labwired-firmware.js';
 

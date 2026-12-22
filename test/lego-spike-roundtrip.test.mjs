@@ -83,7 +83,7 @@ test('vendored SPIKE compiler emits a canonical executable round-trip artifact',
     // and the artifact below was re-run at the new pin rather than carried over.
     // The rest of the range is example data and gate repairs.
     // -> 830002ca on 2026-09-21: sb3-creator's CI siblings move to the engine
-    // THIS APP ALREADY SHIPS — bw-board 1,409 commits forward, bw-circuit-ui 337
+    // THIS APP ALREADY SHIPS — bw-board 1,409 commits forward, cw-circuit-ui 337
     // — and 37 numbers across its gallery are re-derived because an LED is now
     // solved on its junction instead of clamped at a knee. MEASURED, not
     // inferred: `git diff --name-only 8e1f4d11 830002ca -- src/` is EMPTY, so
@@ -352,12 +352,12 @@ test('vendored SPIKE compiler emits a canonical executable round-trip artifact',
     // `git diff e1e126ae e248ce71 -- src/` is empty, so the SPIKE emitter is unchanged. Re-run every assertion.
     // -> fc0e1c94 (2026-11-23): pot-knob layout fixes in four lab benches (#190); `src/` unchanged again.
     // -> 01e1280 (2026-11-23): five radio lab examples, every lab bench re-laid out and re-measured (#191); `src/` unchanged again.
-    // -> 539a3d9 (2026-11-23): bw-circuit-ui df78c46 provenance re-stamp and the lab-meissner-am re-layout (#192); `src/` unchanged again.
-    // -> cafdfb1 (2026-11-24): 38 round-4 lab benches (fields, transducers, optics, rf) and sibling pins bw-board 20c29a7 / bw-circuit-ui 6ea2239 (#193); `src/` unchanged again.
-    // -> c048a55 (2026-11-24): RF benches read robustly, lab-shortwave-regen withdrawn, sibling pins bw-board 5c83e54 / bw-circuit-ui 089ee40 (#195); `src/` unchanged again.
-    // -> de3c53c (2026-11-24): sibling pins bw-board 489ca7c / bw-circuit-ui 7f98562 (#196); `src/` unchanged again.
-    // -> 2dace04 (2026-11-24): RF gaps (lab-shortwave-regen restored, broadcast pickup, MOSFET regen, metal detector at 96 kHz), the DIP/module reseat (#198) and sibling pins bw-board 7e0bf8c / bw-circuit-ui cb8dbb7 (#199); `src/` unchanged again.
-    // -> 318a9ad (2026-11-24): flat-twin partition verdicts re-derived (#200) and the bw-circuit-ui pin 4c57f3a (#201); `src/` unchanged again.
+    // -> 539a3d9 (2026-11-23): cw-circuit-ui df78c46 provenance re-stamp and the lab-meissner-am re-layout (#192); `src/` unchanged again.
+    // -> cafdfb1 (2026-11-24): 38 round-4 lab benches (fields, transducers, optics, rf) and sibling pins bw-board 20c29a7 / cw-circuit-ui 6ea2239 (#193); `src/` unchanged again.
+    // -> c048a55 (2026-11-24): RF benches read robustly, lab-shortwave-regen withdrawn, sibling pins bw-board 5c83e54 / cw-circuit-ui 089ee40 (#195); `src/` unchanged again.
+    // -> de3c53c (2026-11-24): sibling pins bw-board 489ca7c / cw-circuit-ui 7f98562 (#196); `src/` unchanged again.
+    // -> 2dace04 (2026-11-24): RF gaps (lab-shortwave-regen restored, broadcast pickup, MOSFET regen, metal detector at 96 kHz), the DIP/module reseat (#198) and sibling pins bw-board 7e0bf8c / cw-circuit-ui cb8dbb7 (#199); `src/` unchanged again.
+    // -> 318a9ad (2026-11-24): flat-twin partition verdicts re-derived (#200) and the cw-circuit-ui pin 4c57f3a (#201); `src/` unchanged again.
     // -> 73f9490 (2026-11-24): independent CP1 assembler and teaching examples;
     // the SPIKE artifact assertions below are re-run at this exact supplier pin.
     // -> fdadba67 (2026-11-25): CP5 example and registration; the SPIKE

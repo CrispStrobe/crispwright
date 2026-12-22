@@ -29,7 +29,7 @@ export const LIBRARY_PACK = 'library';
 // single ~40 MB zip, so a user grabs it in one request instead of ~1300. Hosted
 // as a Release asset — we redistribute only this vetted, attributed subset.
 const LIBRARY_PACK_URL =
-    'https://github.com/CrispStrobe/brickwright-lite/releases/download/library-pack-v1/brickwright-library.zip';
+    'https://github.com/CrispStrobe/crispwright/releases/download/library-pack-v1/brickwright-library.zip';
 
 // Trademarked Scratch characters — excluded from the offline set (not CC
 // licensed; see PLAN.md §25). Kept in lockstep with build-library-pack.mjs so
