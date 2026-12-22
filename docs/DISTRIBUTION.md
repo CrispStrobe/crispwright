@@ -69,7 +69,7 @@ This was established by re-runnable checks, not by trust:
 | bundled vs every copyleft-flagged third-party extension | **0 shared of 424** |
 | gallery images / dev server / site code vendored | **none** |
 
-### How this differs from mainline Brickwright and from TurboWarp
+### How this differs from mainline CrispWright and from TurboWarp
 
 CrispWright freezes a BSD-licensed Scratch stack (so upstream security and
 compatibility fixes must be ported deliberately) and does **not** use

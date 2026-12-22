@@ -12,7 +12,7 @@ forward secrecy) is redesigned; that would need a new review.
 
 ## 1. What it does
 
-Two Brickwright apps (desktop or phone) on the same local network exchange requests over TCP.
+Two CrispWright apps (desktop or phone) on the same local network exchange requests over TCP.
 
 - **Share side.** Settings → *Peer sessions…* → *Start sharing* makes the app listen on TCP
   **20113** and shows a link `bwpeer://<private IPv4>:20113/<43-char base64url secret>`
@@ -196,6 +196,6 @@ BW_ENABLE_PEERS=1 bash scripts/vercel-build.sh          # web half
 cargo tauri build --features peers                       # app half (both, or neither)
 ```
 
-For iOS add to `Info.ios.plist`: `NSLocalNetworkUsageDescription` = "Brickwright connects to a
-paired Brickwright app on this network only while you share." Each device asks before every
+For iOS add to `Info.ios.plist`: `NSLocalNetworkUsageDescription` = "CrispWright connects to a
+paired CrispWright app on this network only while you share." Each device asks before every
 photo or project transfer and once for remote control; *Stop sharing* revokes every link.

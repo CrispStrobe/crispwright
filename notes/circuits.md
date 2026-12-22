@@ -25,8 +25,8 @@ sections below when PLAN.md and ROADMAP.md were restructured.
 - Make the installed package record board, compiler, CrispLib and image revisions; align gallery and per-device docs with the completed native cells.
   *Done when:* package inventory lists those four revisions per image, and gallery cells match per-device documentation one-to-one; remaining five-language native cells listed as open.
 - Reconcile open Circuit PRs (incl. ACK #324, CrispLogo #88) with current main, rerun qualification on merge candidates, and merge to main in dependency order.
-  *Done when:* superseded duplicates closed, merged revisions recorded, and Brickwright app/compiler/provider/firmware pins in vendor-pins.json resolve to published commits matching the package inventory.
-- From a clean checkout of the published Brickwright revision, follow every CrispLib README Circuit peripheral link and redo the offline firmware round trip plus five-language hosted regressions.
+  *Done when:* superseded duplicates closed, merged revisions recorded, and CrispWright app/compiler/provider/firmware pins in vendor-pins.json resolve to published commits matching the package inventory.
+- From a clean checkout of the published CrispWright revision, follow every CrispLib README Circuit peripheral link and redo the offline firmware round trip plus five-language hosted regressions.
   *Done when:* each link's APIs/coverage/examples/build guide match published sources, round trip and regressions pass, and merged revisions plus results are recorded.
 - Finish hosted Circuit gallery qualification: repeat ESP32-S3 flash and S040 display/touch replays with hosted provenance manifest and pinned Chromium; rerun LLVM navigation job with a working asset transfer.
   *Done when:* both firmware replays pass in the combined release run with recorded hashes, and the published LLVM navigation job succeeds (previously failed run 49083618738).
@@ -52,7 +52,7 @@ sections below when PLAN.md and ROADMAP.md were restructured.
 <!-- moved verbatim from PLAN.md on 2026-12-15 -->
 ## Circuit peripherals for CrispLib consumers
 
-Use the [CrispLib peripheral roadmap](https://github.com/CrispStrobe/CrispLib/blob/main/PLAN.md#circuit-peripherals-for-the-five-language-consumers) for the part inventory, driver order and provider acceptance. Brickwright owns authored circuit selection and persistence, runtime admission, clock/pin ownership, Controller and instrument readouts, and offline package adoption. The Circuit canvas uses bw-circuit-ui for part placement and terminal mapping and bw-board for the circuit and device state. Keep the driver's view of wires identical across the editor, instrument and runner.
+Use the [CrispLib peripheral roadmap](https://github.com/CrispStrobe/CrispLib/blob/main/PLAN.md#circuit-peripherals-for-the-five-language-consumers) for the part inventory, driver order and provider acceptance. CrispWright owns authored circuit selection and persistence, runtime admission, clock/pin ownership, Controller and instrument readouts, and offline package adoption. The Circuit canvas uses bw-circuit-ui for part placement and terminal mapping and bw-board for the circuit and device state. Keep the driver's view of wires identical across the editor, instrument and runner.
 
 ### Native named CrispBASIC calls
 
@@ -79,7 +79,7 @@ the new native profiles as their supplier builds qualify. [CrispLib device docum
 #### Load rebuilt firmware back onto the authored circuit
 
 **Scope.** Extend the existing CrispBASIC firmware project export so a
-locally rebuilt image can return to the same Brickwright project and
+locally rebuilt image can return to the same CrispWright project and
 wired board. Reuse the current board adapters and native image loaders.
 Keep the local toolchain as the build route for this milestone.
 
@@ -113,7 +113,7 @@ and its exact board route have passed their supplier replay.
 
 **Scope.** Reconcile pending Circuit work with the current main branches and
 resolve conflicts in the open CrispLib PRs. Publish supplier changes before
-adopting their revisions in Brickwright. Run the affected checks locally
+adopting their revisions in CrispWright. Run the affected checks locally
 and group release changes into one hosted build.
 
 The earlier browser round trip used bw-board `1732efc66d`,
@@ -126,14 +126,14 @@ exports rebuilt and replayed on the pinned simulator.
 **Definition of done**
 
 - [ ] Review the relevant open PRs and reconcile them with current main. Preserve concurrent changes, remove superseded duplicate work from the review set, and rerun qualification on the actual merge candidates.
-- [ ] Merge the qualified changes to GitHub remote main in dependency order. Verify Brickwright's app, compiler, provider, and firmware pins resolve to the published commits and that the package inventory agrees with those versions.
-- [ ] Open the public CrispLib README on main and follow every Circuit peripheral link. Check that the device APIs, coverage, examples, and build guide match the published sources. From a clean checkout of the published Brickwright revision, verify the packaged gallery and redo the offline firmware round trip and the five-language hosted regressions. Record the merged revisions and results.
+- [ ] Merge the qualified changes to GitHub remote main in dependency order. Verify CrispWright's app, compiler, provider, and firmware pins resolve to the published commits and that the package inventory agrees with those versions.
+- [ ] Open the public CrispLib README on main and follow every Circuit peripheral link. Check that the device APIs, coverage, examples, and build guide match the published sources. From a clean checkout of the published CrispWright revision, verify the packaged gallery and redo the offline firmware round trip and the five-language hosted regressions. Record the merged revisions and results.
 
 #### Finish hosted Circuit gallery qualification
 
 **Scope.** The previous hosted build reached the browser gates and reported
 failures. The wired micro:bit V2 mixed-bus examples have separate simulator
-receipts. [Hosted build](https://github.com/CrispStrobe/brickwright/actions/runs/49027466263) ·
+receipts. [Hosted build](https://github.com/CrispStrobe/crispwright/actions/runs/49027466263) ·
 [Wired replay and firmware hashes](../docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#native-microbit-v2-spi-and-i²c-peripherals)
 
 **Definition of done**
@@ -152,7 +152,7 @@ receipts. [Hosted build](https://github.com/CrispStrobe/brickwright/actions/runs
 - [ ] Rerun the published LLVM navigation job with a successful asset transfer.
   The published navigation check passed a local Chromium replay.
   [Local LLVM result](../docs/LLVM-WASM-ROADMAP.md#published-navigation-replay) ·
-  [GitHub download failure](https://github.com/CrispStrobe/brickwright/actions/runs/49083618738)
+  [GitHub download failure](https://github.com/CrispStrobe/crispwright/actions/runs/49083618738)
 - [x] Open and run all 25 native micro:bit V2 Circuit cards on the current
   pinned engine in local Chromium. [Gallery replay and simulator results](../docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#native-microbit-v2-gallery-replay)
 - [x] Replay the editable Circuit gallery and Code library in local Chromium.
@@ -166,8 +166,8 @@ receipts. [Hosted build](https://github.com/CrispStrobe/brickwright/actions/runs
 
 ### Baseline and integration order
 
-- Use the installed package and engine revisions as the replay baseline. The 25-card micro:bit V2 replay used Brickwright `94f2dc3c`, bw-board `8318abe`, bw-circuit-ui `cc1ff08`, CrispBASIC `f7c66b1a`, and LabWired `71be0f25`. Check [the current app pins](../vendor-pins.json) and [the engine synchronizer](../scripts/sync-labwired-wasm.mjs) before each new round. Qualify new supplier revisions in isolation against the same wired fixtures.
-- Check active review work against current main before implementing a change. The earlier CrispBASIC compiler [#2320](https://github.com/CrispStrobe/brickwright/pull/2320), compact Logo [#2436](https://github.com/CrispStrobe/brickwright/pull/2436), and compact STC [#2284](https://github.com/CrispStrobe/brickwright/pull/2284) candidates are closed. Cowgol integration [#2441](https://github.com/CrispStrobe/brickwright/pull/2441) and CrispLib’s packed BCD [#27](https://github.com/CrispStrobe/CrispLib/pull/27) merged. Brickwright graphics recovery [#2731](https://github.com/CrispStrobe/brickwright/pull/2731) and guest media verification [#2732](https://github.com/CrispStrobe/brickwright/pull/2732) also merged. The parallel PyBadge and micro:bit graphics lessons [#2733](https://github.com/CrispStrobe/brickwright/pull/2733) and machine media preflight [#2734](https://github.com/CrispStrobe/brickwright/pull/2734) merged. [ACK AVR #324](https://github.com/CrispStrobe/ack/pull/324) and [CrispLogo MCS-51 #88](https://github.com/CrispStrobe/CrispLogo/pull/88) remain draft supplier changes. Record the merged supplier and installed artifact hashes for features that use them.
+- Use the installed package and engine revisions as the replay baseline. The 25-card micro:bit V2 replay used CrispWright `94f2dc3c`, bw-board `8318abe`, bw-circuit-ui `cc1ff08`, CrispBASIC `f7c66b1a`, and LabWired `71be0f25`. Check [the current app pins](../vendor-pins.json) and [the engine synchronizer](../scripts/sync-labwired-wasm.mjs) before each new round. Qualify new supplier revisions in isolation against the same wired fixtures.
+- Check active review work against current main before implementing a change. The earlier CrispBASIC compiler [#2320](https://github.com/CrispStrobe/crispwright/pull/2320), compact Logo [#2436](https://github.com/CrispStrobe/crispwright/pull/2436), and compact STC [#2284](https://github.com/CrispStrobe/crispwright/pull/2284) candidates are closed. Cowgol integration [#2441](https://github.com/CrispStrobe/crispwright/pull/2441) and CrispLib’s packed BCD [#27](https://github.com/CrispStrobe/CrispLib/pull/27) merged. CrispWright graphics recovery [#2731](https://github.com/CrispStrobe/crispwright/pull/2731) and guest media verification [#2732](https://github.com/CrispStrobe/crispwright/pull/2732) also merged. The parallel PyBadge and micro:bit graphics lessons [#2733](https://github.com/CrispStrobe/crispwright/pull/2733) and machine media preflight [#2734](https://github.com/CrispStrobe/crispwright/pull/2734) merged. [ACK AVR #324](https://github.com/CrispStrobe/ack/pull/324) and [CrispLogo MCS-51 #88](https://github.com/CrispStrobe/CrispLogo/pull/88) remain draft supplier changes. Record the merged supplier and installed artifact hashes for features that use them.
 - Use the existing [CrispBASIC board host](../overlay/scratch-gui/src/lib/crispbasic-board-host.js) and [Circuit session](../overlay/scratch-gui/src/lib/crispbasic-circuit-session.js) for the first GPIO lesson. The portable GPIO profiles resolve one controller and explicit logical pads. The host currently admits digital output, input and toggle, with solved electrical readback and explicit whole-millisecond simulation time. ADC, PWM, interrupts and microsecond capture need additional qualified capabilities. Start with Uno LED plus button and publish trace, circuit source, program source and an unavailable-pin fixture.
 - For ACK BASIC, ACK Pascal and Cowgol, use the existing EM22/EM44 console and provider-link machinery as the execution baseline. Prototype a single explicit EM-to-Circuit binding using the same clock/session and no guest access outside admitted pins. Keep console profiles available as console profiles. Prove worker stop and a missing-host diagnostic before enabling the binding for a second frontend. For CrispLogo, use a qualified interpreter/compiler adapter or the compact EM route once its runtime ships and demonstrates the same contract. Keep compiled firmware and host-driven execution separately selectable.
 - Expand Circuit parts one device at a time. First extend the existing catalog/engine contracts with the variant's netlist and wiring case, then use an existing example or publish a minimal editable fixture. Require the device's observable state in Controller or instruments to respond to the executed program. Add a sidebar entry only where it improves discoverability and wire placement is proven. Coordinate terminal art updates with bw-parts.
@@ -217,9 +217,9 @@ requirements.
 | CPU/firmware | Use one real AVR or RP2040 artifact after host GPIO. Reuse avr8js or rp2040js and the matching adapter to cross the MCU pad boundary. Compare the same physical netlist and outputs. Cover each required TWI/SPI/ADC/timer function of the selected adapter with an explicit test. STC via emu8051, STM32 via LabWired, and retro via VIA/PPI or port I/O are separate route qualifications. |
 | Editor and offline packages | In shared Chromium, open a saved circuit, compile/run edited source on the selected Circuit profile, compare measured transitions and device readout, Stop and reopen offline. Test disconnected and incompatible cases, edit while running, power-off and simulator/debugger handoff. Verify package and compiler identities, notices, build receipts and toolchain diagnostics. |
 
-Use the same golden input/output, allowable timing and failure cases in the CrispLib fake transport, the pin-driven circuit test, the installed Code test and the first physical-board replay. A successful console print is a linker/runtime witness. Device qualification also needs observable circuit activity. Use the existing [board host tests](../test/crispbasic-board-host.test.mjs), [Circuit session tests](../test/crispbasic-circuit-session.test.mjs), [ACK worker replay](../test/ack-em-console-worker.test.mjs), and the upstream [palette](https://github.com/CrispStrobe/bw-circuit-ui/blob/72173f3/test/palette-engine-coverage.test.js) and [terminal contract](https://github.com/CrispStrobe/bw-circuit-ui/blob/72173f3/test/catalog-engine-contract.test.js) tests as baselines.
+Use the same golden input/output, allowable timing and failure cases in the CrispLib fake transport, the pin-driven circuit test, the installed Code test and the first physical-board replay. A successful console print is a linker/runtime witness. Device qualification also needs observable circuit activity. Use the existing [board host tests](../test/crispbasic-board-host.test.mjs), [Circuit session tests](../test/crispbasic-circuit-session.test.mjs), [ACK worker replay](../test/ack-em-console-worker.test.mjs), and the upstream [palette](https://github.com/CrispStrobe/cw-circuit-ui/blob/72173f3/test/palette-engine-coverage.test.js) and [terminal contract](https://github.com/CrispStrobe/cw-circuit-ui/blob/72173f3/test/catalog-engine-contract.test.js) tests as baselines.
 
-The Dec 6 baseline replay on the installed pin passed 18 palette/terminal checks, 154 headless engine checks and 111 Brickwright board-host, session, guard and ACK worker checks. The headless selection skipped three STC firmware cases that require an emu8051 build and prebuilt HEX input. Supply those inputs when qualifying STC. Browser replay and physical-board comparison are milestones for the first driver slice.
+The Dec 6 baseline replay on the installed pin passed 18 palette/terminal checks, 154 headless engine checks and 111 CrispWright board-host, session, guard and ACK worker checks. The headless selection skipped three STC firmware cases that require an emu8051 build and prebuilt HEX input. Supply those inputs when qualifying STC. Browser replay and physical-board comparison are milestones for the first driver slice.
 
 <!-- moved verbatim from PLAN.md on 2026-12-15 -->
 ## Current status — 2026-11-05
@@ -233,10 +233,10 @@ Status: active execution plan
 Started: 2026-08-21  
 Product promise: **Build circuits. Program machines. See how they work.**
 
-Brickwright is a native, open-source visual computing workbench. It combines
+CrispWright is a native, open-source visual computing workbench. It combines
 block programming, editable structured code, circuit design and simulation,
 debugging, and direct control of supported LEGO hubs. It is not a TurboWarp fork.
-It uses upstream Scratch components where they are useful, alongside Brickwright's
+It uses upstream Scratch components where they are useful, alongside CrispWright's
 own editor, code model, circuit engine, device runtimes, and native shell.
 
 This document turns the product review into an ordered implementation plan.
@@ -255,7 +255,7 @@ among 32 inputs. All four earlier disagreements remain noncomparable; no model
 repair was inferred from them. Historical supplier identities never advance.
 
 Scope PR128 and its unmerged negative PR129 establish the injected re-render
-mechanism. Combined [Lite PR1536](https://github.com/CrispStrobe/brickwright/pull/1536)
+mechanism. Combined [Lite PR1536](https://github.com/CrispStrobe/crispwright/pull/1536)
 preserves the frozen `93aba754` longer-capture, LM741 and provenance ancestry
 previously gathered in the now-closed, unmerged PR1538. Board remains `8785e468`;
 the current adoption targets qualified CUI PR131 landing `4b65f154`. Consumer
@@ -314,8 +314,8 @@ state; its live synthesis path remains byte-identical. Actual hosted acceptance
 is still required. The preceding `09a4f407` run set was superseded before any
 child started; cancellation followed explicit zero-running-child verification.
 
-Fresh fast [Build40869114327](https://github.com/CrispStrobe/brickwright/actions/runs/40869114327)
-and necessary full [Build40869128682](https://github.com/CrispStrobe/brickwright/actions/runs/40869128682)
+Fresh fast [Build40869114327](https://github.com/CrispStrobe/crispwright/actions/runs/40869114327)
+and necessary full [Build40869128682](https://github.com/CrispStrobe/crispwright/actions/runs/40869128682)
 are pending on that exact source. The earlier manual run `40856189963` was
 cancelled before application execution after its unsupported consumer context
 was identified; it is not qualification. The prior fast head `d32860b8` had one
@@ -330,16 +330,16 @@ keeps exact actions, evidence boundaries and remaining limits.
 ## Current imported-circuit and model-accuracy sequence — 2026-10-25
 
 The separately authorized five-item sequence has reached its bounded consumer
-acceptance endpoint through [PR1413](https://github.com/CrispStrobe/brickwright/pull/1413),
+acceptance endpoint through [PR1413](https://github.com/CrispStrobe/crispwright/pull/1413),
 merged as `b26ae0aedde4e53a254b0bc48c83b156be7cb026`. Its
 [campaign record](../lanes/2026-10-25-imported-circuit-instrument-campaign.md)
 keeps the remaining limits and earlier failures explicit.
 Shared model/importer/instrument work belongs only in the operator-owned
-`CrispStrobe/bw-board` and `CrispStrobe/bw-circuit-ui` repositories, followed by
+`CrispStrobe/cw-board` and `CrispStrobe/cw-circuit-ui` repositories, followed by
 qualified Lite package adoption. No third-party original is patched.
 
 1. **Current-consumer baseline: accepted.**
-   [Run40172711900](https://github.com/CrispStrobe/brickwright/actions/runs/40172711900)
+   [Run40172711900](https://github.com/CrispStrobe/crispwright/actions/runs/40172711900)
    qualifies consumer `4c416bcfe1a219faaec371ac638f607628f347a7`, Board
    `761153ff92d521c01107ee7b32922ba7adc10ee2` and CUI
    `91d8434a79d373cef2837c137ab356356f1a3b44`. Independent original-only readers
@@ -407,7 +407,7 @@ This is the historically completed sequence; current work is the 2026-10-25
 sequence above. Historical receipts retain their original package identities.
 
 The ordered acceptance contract is the upstream
-[circuit/instrument campaign](https://github.com/CrispStrobe/bw-circuit-ui/blob/master/docs/CIRCUIT-INSTRUMENT-NEXT.md).
+[circuit/instrument campaign](https://github.com/CrispStrobe/cw-circuit-ui/blob/master/docs/CIRCUIT-INSTRUMENT-NEXT.md).
 `lanes/` controls current ownership; the older priority tables below are dated
 history, not reservations or evidence that their work is still pending.
 
@@ -419,12 +419,12 @@ history, not reservations or evidence that their work is still pending.
    `1db1bb9ee565338672c7acfefec4cf94b27196e1`. Its qualified CLI and built-GUI
    checks do not prove a newer signed or installed release. PR1011's release
    ownership claim is merged, not a delivery receipt. The read-only
-   [audit 40048235422](https://github.com/CrispStrobe/brickwright/actions/runs/40048235422)
+   [audit 40048235422](https://github.com/CrispStrobe/crispwright/actions/runs/40048235422)
    independently verified existing v0.1.26 on iOS and macOS in both TestFlight
    groups, with matching bilingual notes and approved reviews. No write or new
    upload was required. The earlier metadata-wait failure remains preserved.
 3. **Fixed installed-consumer regression: complete.**
-   [Run 40057471489](https://github.com/CrispStrobe/brickwright/actions/runs/40057471489)
+   [Run 40057471489](https://github.com/CrispStrobe/crispwright/actions/runs/40057471489)
    executed all 312 authored parameter cases across 12 topologies: 264 ngspice
    and 48 explicitly nominal analytic comparisons. Independent original readers
    agreed on all cases and 87,488 numerical checks; no failed, refused,
@@ -435,11 +435,11 @@ history, not reservations or evidence that their work is still pending.
    demonstrated, so no model patch or tolerance change is justified. This does
    not close unrelated model/oracle work or establish physical-device accuracy.
 5. **Bounded scope-display adoption and consumer proof: complete.**
-   CUI [PR117](https://github.com/CrispStrobe/bw-circuit-ui/pull/117) passed all
+   CUI [PR117](https://github.com/CrispStrobe/cw-circuit-ui/pull/117) passed all
    three checks and 71/71 actual browser scenarios. Lite
-   [PR1334](https://github.com/CrispStrobe/brickwright/pull/1334) adopts
+   [PR1334](https://github.com/CrispStrobe/crispwright/pull/1334) adopts
    `420f3e15bd0064119416386853bd35713347c252`. The new consumer passed the
-   separate [312-case campaign](https://github.com/CrispStrobe/brickwright/actions/runs/40077158320),
+   separate [312-case campaign](https://github.com/CrispStrobe/crispwright/actions/runs/40077158320),
    with 87,488 independent numerical checks and all 240 waveform CSVs
    byte-identical to the preceding campaign. The exact built GUI passed actual
    metadata, warning/clear, prefix/wrap and HOLD/resume checks; both raw CSV
@@ -538,8 +538,8 @@ state; its live synthesis path remains byte-identical. Actual hosted acceptance
 is still required. The preceding `09a4f407` run set was superseded before any
 child started; cancellation followed explicit zero-running-child verification.
 
-Fresh fast [Build40869114327](https://github.com/CrispStrobe/brickwright/actions/runs/40869114327)
-and necessary full [Build40869128682](https://github.com/CrispStrobe/brickwright/actions/runs/40869128682)
+Fresh fast [Build40869114327](https://github.com/CrispStrobe/crispwright/actions/runs/40869114327)
+and necessary full [Build40869128682](https://github.com/CrispStrobe/crispwright/actions/runs/40869128682)
 are pending on that exact source. The earlier manual run `40856189963` was
 cancelled before application execution after its unsupported consumer context
 was identified; it is not qualification. The prior fast head `d32860b8` had one
@@ -573,7 +573,7 @@ signal observations from missing supply-current physics; Board PR704 replaces
 false zero measurements with named refusal. CUI PR122 supplies opt-in ideal
 ADC reconstruction over actual voltage point captures, with 83 browser checks.
 Both suppliers are adopted by the [joint Lite lane](../lanes/2026-10-25-meter-adc-package-adoption.md).
-[Build40264899201](https://github.com/CrispStrobe/brickwright/actions/runs/40264899201)
+[Build40264899201](https://github.com/CrispStrobe/crispwright/actions/runs/40264899201)
 and all enabled exact-head checks passed with six source-declared skips.
 Original-log readback accepted 10 new browser checks, six preserved checks and
 three unit checks. The actual checkout and reviewed source trees match.
@@ -630,28 +630,28 @@ authority to start duplicate work:
 ## Current circuit/instrument sequence — 2026-10-15
 
 Follow the [current plan](circuits.md#current-circuitinstrument-campaign--2026-10-15)
-and upstream [acceptance contract](https://github.com/CrispStrobe/bw-circuit-ui/blob/master/docs/CIRCUIT-INSTRUMENT-NEXT.md):
+and upstream [acceptance contract](https://github.com/CrispStrobe/cw-circuit-ui/blob/master/docs/CIRCUIT-INSTRUMENT-NEXT.md):
 qualified LM741 source → installed-consumer adoption and TestFlight release →
 stratified measurement regression → demonstrated causal repairs → bounded
 instrument-realism proof. As reconciled on 2026-10-24, upstream qualification
 and consumer adoption PR965 are complete. Existing v0.1.26 TestFlight delivery
 is now independently verified by read-only
-[audit 40048235422](https://github.com/CrispStrobe/brickwright/actions/runs/40048235422):
+[audit 40048235422](https://github.com/CrispStrobe/crispwright/actions/runs/40048235422):
 iOS/macOS, both groups, matching bilingual notes and approved reviews. No new
 upload or metadata write was needed. The original failed metadata wait remains
 preserved; it did not describe the current Apple state.
 
 The [CLI instrument result](../docs/CIRCUIT-INSTRUMENT-REGRESSION.md) now records
-[run 40057471489](https://github.com/CrispStrobe/brickwright/actions/runs/40057471489):
+[run 40057471489](https://github.com/CrispStrobe/crispwright/actions/runs/40057471489):
 312/312 comparable passes, independently recomputed across 87,488 checks;
 264 ngspice and 48 nominal analytic cases, with zero refusals or missing cases.
 There is no demonstrated numerical cause to patch in this fixed matrix.
 The bounded scope acquisition/overrange/aliasing disclosure is implemented in
-upstream [PR117](https://github.com/CrispStrobe/bw-circuit-ui/pull/117), qualified
+upstream [PR117](https://github.com/CrispStrobe/cw-circuit-ui/pull/117), qualified
 by all three checks and 71/71 actual browser scenarios. Lite's exact-pin
-adoption [PR1334](https://github.com/CrispStrobe/brickwright/pull/1334)
+adoption [PR1334](https://github.com/CrispStrobe/crispwright/pull/1334)
 completes the fifth item. Its new-consumer
-[campaign 40077158320](https://github.com/CrispStrobe/brickwright/actions/runs/40077158320)
+[campaign 40077158320](https://github.com/CrispStrobe/crispwright/actions/runs/40077158320)
 passed 312/312 and 87,488 independent checks; all 240 waveform CSVs equal the
 preceding campaign byte-for-byte. The independently audited actual built GUI
 passed capture metadata, prefix/wrap, viewport warning/clear and HOLD/resume

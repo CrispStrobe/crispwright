@@ -1,4 +1,4 @@
-# Choose and verify a Brickwright test run
+# Choose and verify a CrispWright test run
 
 Use the Node version from [`.nvmrc`](../.nvmrc). Start in the repository root.
 The [development guide](DEVELOPMENT.md) explains how to prepare root

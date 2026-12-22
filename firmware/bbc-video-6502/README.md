@@ -14,7 +14,7 @@ In Machines, open **6502 → BBC-style video on 6502**. Click the Controller scr
 
 The scanout uses the BBC Micro's packed colour planes and interleaves eight raster lines within each byte column. The Controller presents the active image at 4:3. The 25-row layouts omit the historical blank rasters between text rows. [Acorn BBC Microcomputer Service Manual, §3.3](https://acorn.huininga.nl/pub/unsorted/manuals/BBC%20Microcomputer%20Service%20Manual-HTML/BBCServiceManual.html)
 
-The lesson uses a virtual 2 MHz 65C02 with 32 KiB of RAM. Brickwright's mode register at `$8000` accepts 0–6 and blanks on any other value. At `$8001`, the high nibble selects a logical colour and bits 0–2 enable red, green and blue. The keyboard FIFO is readable at `$9004`. The framebuffer refreshes at 50 Hz. MOS, teletext, palette flashing and cycle-level video timing are outside this lesson's model.
+The lesson uses a virtual 2 MHz 65C02 with 32 KiB of RAM. CrispWright's mode register at `$8000` accepts 0–6 and blanks on any other value. At `$8001`, the high nibble selects a logical colour and bits 0–2 enable red, green and blue. The keyboard FIFO is readable at `$9004`. The framebuffer refreshes at 50 Hz. MOS, teletext, palette flashing and cycle-level video timing are outside this lesson's model.
 
 Rebuild the BSD-3-Clause ROM from the repository root with ca65 and ld65.
 

@@ -7,7 +7,7 @@ were moved here verbatim from the old PLAN.md and ROADMAP.md (ROADMAP.md was rem
 
 ## Wired lesson checkpoint on 16 December 2026
 
-[Brickwright #2781](https://github.com/CrispStrobe/brickwright/pull/2781)
+[CrispWright #2781](https://github.com/CrispStrobe/crispwright/pull/2781)
 merged the memory, POST and COM1 lessons. The earlier extracts below
 describe the pre-merge state. Continue with the [wired PC tasks](../docs/BREADBOARD-ROADMAP.md#bb-pc)
 and [W386 milestones](../docs/TARGET-EMULATOR-PERFORMANCE.md#wired-386dx-breadboard).
@@ -35,7 +35,7 @@ The [wired 386DX milestones](../docs/TARGET-EMULATOR-PERFORMANCE.md#wired-386dx-
 track W386-00 through W386-14. The supplier lessons now execute the
 owned reset ROM, exercise four SRAM lanes and POST, and echo serial
 input through a wired COM1 UART. Hosted acceptance passed on the
-Brickwright candidate with the exact supplier pins. The combined app PR
+CrispWright candidate with the exact supplier pins. The combined app PR
 remains open.
 
 Next, wire PIC and PIT register accesses and timer output, then qualify
@@ -62,7 +62,7 @@ experiment. ao486 is a separate RTL-based 486 investigation.
 ## 386 machines
 
 - [ ] **Wired 386DX lessons.** The SRAM/POST and byte-level COM1 suppliers
-  have landed and Brickwright's hosted browser acceptance passed. Land
+  have landed and CrispWright's hosted browser acceptance passed. Land
   the app integration, then wire PIC, PIT and ISA. DOS, protected
   mode, and parity between clock-stepped and accelerated execution
   remain open. [Wired 386DX roadmap](../docs/TARGET-EMULATOR-PERFORMANCE.md#wired-386dx-breadboard)

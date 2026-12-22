@@ -70,7 +70,7 @@ other references and a missing argument never do (original: they do not throw).
 `setImage(undefined)` on a real Sprite is a no-op in the original and stays one.
 Each opcode is in the primitive-owner role table so the engine loan reaches it.
 
-An uncaught exception ends exactly one original fiber. Brickwright now matches:
+An uncaught exception ends exactly one original fiber. CrispWright now matches:
 
 | context | original fiber | after the fault |
 | --- | --- | --- |
@@ -93,7 +93,7 @@ and `equals` (as receiver) on a null or undefined Image. A null Image or Sprite 
 * A life-zero or countdown-end callback runs inside the HUD renderable, so a fault ends the scene's frame fiber exactly like a
   faulting `onPaint`.
 * A hat-based (legacy) overlap handler reports a dead fiber: its pair stays marked overlapping.
-* An extension frame callback (host) that throws is left alone: such errors are Brickwright refusals, not PXT exceptions, and ending the
+* An extension frame callback (host) that throws is left alone: such errors are CrispWright refusals, not PXT exceptions, and ending the
   frame loop for them changed refusal behaviour.
 * The 200 ms fallback screen refresh clears its flag at each tick before a frame at the same instant updates it, so a frame fault at
   a tick instant is refreshed two ticks later.
@@ -104,7 +104,7 @@ Still open: `destroy` (its synchronous destroyed-callbacks step nested threads i
 ## The cooperative yield
 
 pxtsim counts compiled steps and, every 100, asks whether 20 ms have passed since the last yield or since any fiber resumed from a wait
-over 3 ms. If so the running fiber sleeps 5 ms. Brickwright stamps every program-clock timer wake (over 3 ms) and, on the 34th source step
+over 3 ms. If so the running fiber sleeps 5 ms. CrispWright stamps every program-clock timer wake (over 3 ms) and, on the 34th source step
 of a fiber (about 100 compiled steps), puts the fiber to sleep for 5 ms when 20 ms have passed. With a live frame loop that never
 happens; a button handler started after the frame loop died reaches its first `pause` 5 ms late. `game.ask` pushes an event context:
 the scene's frame worker is unregistered while the prompt is open and a new worker waits on the condition-poll queue when it pops.

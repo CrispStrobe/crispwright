@@ -1,7 +1,7 @@
-# Brickwright model measurement service
+# CrispWright model measurement service
 
 Vercel provides a bearer-authenticated REST facade. A dedicated GitHub Actions
-worker checks out an immutable Brickwright runtime, executes model/program data
+worker checks out an immutable CrispWright runtime, executes model/program data
 in an unprivileged, read-only, network-disabled container and retains an encrypted
 result for one day. Agents never receive a GitHub credential or choose worker
 code, repository, branch or executable scripts. GitHub Pages can host a static

@@ -4,14 +4,14 @@ Status: **planning inventory / no imported assets admitted**, 2026-11-29.
 Companion to [Academy plan](ACADEMY-PLAN.md) and [Python curriculum](PYTHON-CURRICULUM.md).
 The owner's curriculum requirement is commercial reuse, modification and
 redistribution without NC, ND or copyleft terms. This is a stricter
-educational-content intake policy than some existing Brickwright component/
+educational-content intake policy than some existing CrispWright component/
 model policies. This survey records candidates, rights evidence links, scope
 and editorial assessments; it is not legal clearance of individual assets,
 nor a complete census of all Python OER.
 
 ## 1. Policy
 
-Separate original Brickwright application code (BSD-3-Clause per
+Separate original CrispWright application code (BSD-3-Clause per
 [LICENSE](../LICENSE)) from course prose, illustrations, tasks, examples,
 starter files, tests, solutions, notebooks, datasets, media and imported
 software. Proposed new original lesson text/tasks/illustrations: CC BY 4.0
@@ -104,7 +104,7 @@ and selected license; no false "original" status for paraphrased adaptations.
 A component derived from multiple inputs has a list of precise source
 locators and applicable terms. Record source hash and adapted output hash,
 transformation/modification summary, locale/translation provenance,
-upstream and Brickwright attribution and licenses, reviewer and approval.
+upstream and CrispWright attribution and licenses, reviewer and approval.
 Example lesson with original CC BY explanation, CC0 Whirlwind worked
 example, MIT Exercism task and original BSD tests: four distinct provenance
 records, not one course-wide license. Separately identify prompts, starter
@@ -134,7 +134,7 @@ evidence cannot be reproduced.
 
 ## 3. Required attribution surfaces
 
-The following is Brickwright's distribution policy. Legal requirements
+The following is CrispWright's distribution policy. Legal requirements
 depend on the selected license, component, medium and applicable
 source-specific terms. [CC BY 4.0 §3(a)(2)](https://creativecommons.org/licenses/by/4.0/legalcode.en#s3a)
 allows attribution in a reasonable manner for the context, including a
@@ -161,7 +161,7 @@ locator and modification; resolve in actual record):
 # SPDX-License-Identifier: MIT
 # Derived from Exercism Python Track; original copyright (c) 2021 Exercism.
 # Source: <exact upstream file and pinned revision>
-# Modified by Brickwright contributors: <description>.
+# Modified by CrispWright contributors: <description>.
 # See accompanying full MIT license notice.
 ```
 For a standalone copy/download without the accompanying license file,
@@ -278,7 +278,7 @@ but this does not establish that every page/asset has that grant.
 Retain original evidence and resolve any issue with publisher/rights
 review before publishing. The integrated OpenStax Python Code Runner is
 Wiley proprietary; logos and trademarks are not granted. Reimplement
-executable activities using Brickwright's own runtime rather than copying
+executable activities using CrispWright's own runtime rather than copying
 runner/media. If original edition admission fails, use Delft/UCSD and
 original material instead; no dependence on OpenStax for release.
 
@@ -332,7 +332,7 @@ Prioritize:
    evaluate alternate solutions and tests.
 5. Practical software design: UCSD/cusy; scientific applications:
    Linge/Langtangen, Sundnes and Scientific Python Lectures.
-6. Original Brickwright programs, circuits, robots, games and
+6. Original CrispWright programs, circuits, robots, games and
    cross-language comparisons to bridge from abstract syntax to visible
    behavior, with exact capability and licensing evidence.
 

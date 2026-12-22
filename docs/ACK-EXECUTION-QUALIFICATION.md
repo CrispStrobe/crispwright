@@ -1,13 +1,13 @@
-# ACK execution in Brickwright
+# ACK execution in CrispWright
 
-Brickwright ships [ACK Wasm revision `23e920745`](https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-23e920745b21230ddbe432dd23f657b57e748837).
+CrispWright ships [ACK Wasm revision `23e920745`](https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-23e920745b21230ddbe432dd23f657b57e748837).
 Its archive SHA-256 is `3a5d9566986c2f08414b92c21ac60dbf3c98f3f76f230fce075f405f9934d02c`.
-Brickwright verifies the archive, package inventory and both Pascal provider
+CrispWright verifies the archive, package inventory and both Pascal provider
 receipts during intake. The package adds the Linux 68000 console target. It also carries ACK's EM
 source-stop fixes (em_int line stops, CrispStrobe/ack#174, #180), which Code's
 source debugger for the EM22/EM44 routes uses.
 
-Brickwright checks loop rotation, word wraparound, byte locals, volatile
+CrispWright checks loop rotation, word wraparound, byte locals, volatile
 stores, and long shifts on the generic 8052 and STC15 at both optimization
 levels. It also checks signed division on DOS and PC/XT at both levels.
 
@@ -32,7 +32,7 @@ SHA-256 matches the independently reassembled loader from ACK #128.
 
 ## Runnable profiles
 
-| ACK target | Brickwright execution | Qualified languages |
+| ACK target | CrispWright execution | Qualified languages |
 | --- | --- | --- |
 | `cpm` | CP/M console on the Z80 bench | C, Pascal, Modula-2, ACK BASIC, Fortran, Occam |
 | `msdos86` | 8086 DOS services | C, Pascal, Modula-2, ACK BASIC, Fortran, Occam |
@@ -63,7 +63,7 @@ gallery offers a greeting and a sum-of-squares program for both CP/M and
 DOS 8086. Their offline builds are exercised at optimization levels 0 and 1.
 
 Occam also has twelve lessons on **FreeDOS 386 (DPMI)**. Each lesson ran
-under Brickwright's FreeDOS and CWSDPMI loader with exact console output.
+under CrispWright's FreeDOS and CWSDPMI loader with exact console output.
 The **FreeDOS 386 (integer and text)** Fortran profile has twelve lessons
 that produce exact output with the released stack loader from
 [ACK #128](https://github.com/CrispStrobe/ack/pull/128). A separate Fortran
@@ -71,9 +71,9 @@ that produce exact output with the released stack loader from
 The in-app and selected-machine Run entries now stop with an x87 diagnostic
 when an ACK guest first attempts floating-point execution.
 The same loader allows all twelve Algol 68S lessons to exit, but only three
-match expected output. The rectangle lesson prints `ZZ` in Brickwright and
+match expected output. The rectangle lesson prints `ZZ` in CrispWright and
 `42` in DOSBox 0.74-2 with the same executable and CWSDPMI build. That lesson
-executes 199 x87 instructions at 26 sites. The Brickwright 386 model has no
+executes 199 x87 instructions at 26 sites. The CrispWright 386 model has no
 coprocessor and treats those instructions as a decode with no arithmetic or
 writeback. Algol 68S FreeDOS profiles remain disabled pending x87 support.
 [bw-board #829](https://github.com/CrispStrobe/cw-board/pull/829) adds an
@@ -144,7 +144,7 @@ In **Code → Scratch Stage**, the **Download** menu also offers ELF files
 for **Linux i386**, **Linux MIPS**, and **Linux PowerPC**. All seven ACK
 source languages in the Linux 68K row can build these files at optimization
 levels 0 and 1. Run the downloaded file on its matching Linux target.
-Brickwright checks the architecture, byte order, and executable entry point
+CrispWright checks the architecture, byte order, and executable entry point
 before saving the file.
 
 PC/XT images are padded to the bench's 360 KiB floppy geometry. DOS 386
@@ -154,7 +154,7 @@ media. The 386 DOS service bench alone cannot run these DPMI executables.
 In Code, choose **PDP-11 UNIX V7** and open **Print 42 on UNIX V7**.
 Use **Load UNIX V7 disk** to select the original `unix_v7_rl.dsk` extracted
 from the [UNIX V7 RL02 kit](https://simh.trailing-edge.com/kits/uv7swre.zip),
-then press **Run**. Brickwright checks the 10 MiB disk hash and stages the
+then press **Run**. CrispWright checks the 10 MiB disk hash and stages the
 program on a disposable copy. Controller shows output when the program exits. **Stop** cancels the
 boot or execution, and **Download** saves `ack-pdpv7.out` without loading
 the disk. The guest worker has a two-minute deadline.
@@ -184,12 +184,12 @@ The hosted compiler can still produce artifacts for some of the excluded pairs.
 
 ## Other packaged targets
 
-| ACK targets | Requirement for a Brickwright Run profile |
+| ACK targets | Requirement for a CrispWright Run profile |
 | --- | --- |
-| `linux386`, `linuxmips`, `linuxppc` | ELF download is available. Running in Brickwright requires a matching guest and loader for each CPU/ABI. |
-| `minix68k` | A 68K MINIX guest. Brickwright's existing PC MINIX disks use x86. |
+| `linux386`, `linuxmips`, `linuxppc` | ELF download is available. Running in CrispWright requires a matching guest and loader for each CPU/ABI. |
+| `minix68k` | A 68K MINIX guest. CrispWright's existing PC MINIX disks use x86. |
 | `osx386`, `osxppc` | A compatible Darwin guest for each architecture. |
-| `rpi` | A VideoCore IV runner. Brickwright's Raspberry Pi Pico engine simulates RP2040. |
+| `rpi` | A VideoCore IV runner. CrispWright's Raspberry Pi Pico engine simulates RP2040. |
 
 ### Linux 68000 console
 
@@ -197,7 +197,7 @@ The native ACK compiler from [#198 at `9defcfc`](https://github.com/CrispStrobe/
 compiled eight C fixtures plus Pascal and Modula-2 greetings from
 `tests/m68k4/` with and without `-O`. On 6 December 2026, all 20
 `-mlinux68000` ELFs exited zero with the expected console output and empty
-stderr in Brickwright's Musashi worker in Chromium 151.0.7922.34. The same
+stderr in CrispWright's Musashi worker in Chromium 151.0.7922.34. The same
 files passed under QEMU 8.2.2 with `qemu-m68k -cpu m68000`. The latter
 checks the binaries against the original 68000 instruction set.
 
@@ -213,7 +213,7 @@ use the separately qualified Linux m68k profile.
 The shipped Wasm files match the Musashi fork's
 [distribution manifest](https://github.com/CrispStrobe/Musashi/blob/295d79520f0b3cf00c7b16092b22528c1dc4b13a/dist/web/manifest.json).
 The manifest identifies source commit `3434b29b120820b7e953ba71a66b505e4055455e`,
-which is now in the fork's default `main` branch. Brickwright verifies the
+which is now in the fork's default `main` branch. CrispWright verifies the
 bundled files against those hashes.
 
 ## EM44 compiler and runner qualification
@@ -231,8 +231,8 @@ against exact output checks. Its browser test also exercises both Run
 controls, Stop on a running interpreter, and recovery with a new program.
 
 Cowgol revision `6b3572c5aad95b3b40b75408f25034a8e2a463f2` generated a
-readable EM44 module on Linux x86-64. Brickwright's bundled ACK package
-linked it as an EM44 image and a static Linux i386 ELF. The Brickwright
+readable EM44 module on Linux x86-64. CrispWright's bundled ACK package
+linked it as an EM44 image and a static Linux i386 ELF. The CrispWright
 interpreter and a Linux host both printed `Cowgol EM44: 42` and exited
 successfully. ACK's subsequent qualified build produced the same EM44
 image and console bytes from that input.
@@ -240,7 +240,7 @@ image and console bytes from that input.
 To repeat the Cowgol handoff, build the host EM compiler stages described
 in [Cowgol's ACK backend guide](https://github.com/CrispStrobe/cowgol/blob/6b3572c5aad95b3b40b75408f25034a8e2a463f2/doc/ack-em-backend.md)
 and save an EM module with `python3 scripts/build-em.py -o program.e program.cow`.
-From Brickwright, use:
+From CrispWright, use:
 
 ```sh
 node bin/bwlite.mjs ack em-build program.e -o program.out
@@ -266,7 +266,7 @@ brickwright ack em-build program.e --model em44 --target linux386 --out program.
 
 Cowgol [PR #66](https://github.com/CrispStrobe/cowgol/pull/66) added a
 16-bit EM backend. At `4737f60d9bdb94f4f327dc59a61d391e324a98e4`,
-its native host stages compile Cowgol to EM22. Brickwright's bundled ACK
+its native host stages compile Cowgol to EM22. CrispWright's bundled ACK
 package links the resulting module to an EM22 interpreter image, an
 8080 CP/M `.COM`, or a PC/XT floppy. The CLI qualification pins Cowgol
 `db9e57d7bc63f854984c665a0c4f1853e5c4b6a0` and runs its separate arithmetic
@@ -352,7 +352,7 @@ the green flag, Stop, Download, navigation, and error recovery.
 The Code tab's Download menu also offers a 360 KiB PC/XT floppy
 from Cowgol EM22 and an i386 ELF from Cowgol EM44 when the matching
 ACK package capability is present. Both compile the active Cowgol draft
-offline. The floppy boots in Brickwright's 8086 disk loader. The ELF
+offline. The floppy boots in CrispWright's 8086 disk loader. The ELF
 is a download for an i386 Linux runtime.
 
 Select **Cowgol · PC/XT boot floppy** on Scratch stage to compile and boot
@@ -365,11 +365,11 @@ into an 8086 DOS program and run it in the Controller's DOS Console.
 **.COM · DOS 8086 (Cowgol EM22)** downloads `program.com`. This profile
 uses the packaged Cowgol EM22 stages and the ACK package's external EM22
 DOS linker. Its 22 console lessons share the EM22 examples and exercise
-output and normal guest exit in Brickwright's 8086 bench.
+output and normal guest exit in CrispWright's 8086 bench.
 
 ## Stage a released compiler package
 
-ACK's **Brickwright ACK Wasm package** workflow builds the compiler with its
+ACK's **CrispWright ACK Wasm package** workflow builds the compiler with its
 pinned SDK. It verifies four CP/M source languages offline and checks recursive
 C firmware on all five 8051 targets at both optimization levels. It also checks
 that MINIX68K programs using `execn` and `execnl` link at both levels.
@@ -386,7 +386,7 @@ node scripts/package-ack-wasm.mjs --check
 Staging checks the receipt, source revision, archive inventory, and each
 file's SHA-256 before replacing the packaged compiler and its generated
 profile registry. Before staging, you can qualify an extracted candidate
-against Brickwright's shipped profiles and machine loaders. To qualify
+against CrispWright's shipped profiles and machine loaders. To qualify
 Code routes and gallery examples for newly available targets, stage the
 release first, then run the gallery tests using the bundled package.
 
@@ -494,7 +494,7 @@ source. Errors at run time use the same form, for example `editor.lgo:4:7:
 numeric word outside compact range -32767..32767`. Output printed before
 the error stays visible, and Code highlights the reported line.
 
-The compiler is CrispLogo's WebAssembly `logoc` package. Brickwright pins
+The compiler is CrispLogo's WebAssembly `logoc` package. CrispWright pins
 its archive in `crisplogo-compiler.lock.json` and stages it unchanged in
 `static/crisplogo-compiler/`:
 
@@ -542,7 +542,7 @@ executed readable and compact EM22 modules in both the full interpreter and
 CP/M, and matched native ACK’s output bytes at both optimization settings.
 
 `Run linked EM image…` in the Code file menu opens a finished EM22, EM24
-or EM44 load image and runs it in Controller. Brickwright reads the model from
+or EM44 load image and runs it in Controller. CrispWright reads the model from
 the image header and shows the guest exit status in Code. The open source and
 selected machine remain available, and Stop cancels a pending read or run.
 
@@ -561,7 +561,7 @@ choice and example scope.
 
 The candidate [ACK Wasm package](https://github.com/CrispStrobe/ack/pull/210)
 matched native bytes under Node and Chromium for twelve cases across both
-optimization levels and all three frontends. Brickwright's gallery test covers
+optimization levels and all three frontends. CrispWright's gallery test covers
 the thirty-six lessons through its pinned board adapter. Release availability
 follows the bundled compiler manifest.
 
@@ -573,9 +573,9 @@ time, so the native preflight allowed up to eight seconds for Modula-2.
 ## Open compiled artifacts in Code
 
 Use **Run DOS .COM…**, **Run CP/M .COM…**, or **Boot PC/XT .IMG…** in the Code
-file menu to open artifacts from the compiler downloads or the Brickwright CLI.
+file menu to open artifacts from the compiler downloads or the CrispWright CLI.
 Choose the target used to build a `.COM` program. The PC/XT action accepts
-360 KiB boot images. Brickwright opens the guest in Controller and keeps the
+360 KiB boot images. CrispWright opens the guest in Controller and keeps the
 authored source in the editor.
 
 ## Run linked EM from the CLI
@@ -616,7 +616,7 @@ python3 scripts/build-native.py -j2 bin/cowfe-for-em22-with-ncgen \
   bin/cowbe-for-em22-with-ncgen bin/cowlink-for-em22-with-ncgen bin/cowwrap-with-ncgen
 ```
 
-From Brickwright, pass the checkout to the CLI. Brickwright uses Cowgol’s host
+From CrispWright, pass the checkout to the CLI. CrispWright uses Cowgol’s host
 stages to compile the source and its bundled ACK Wasm package to link the image.
 
 ```sh
@@ -632,7 +632,7 @@ open the generated `.e` in the Code tab.
 `--target pc86` uses the same Cowgol EM22 stages to build a PC/XT floppy for
 the 8086 disk loader.
 
-Brickwright’s Cowgol integration tests check the upstream integer suite’s
+CrispWright’s Cowgol integration tests check the upstream integer suite’s
 1,074 output lines on EM22, CP/M, DOS 8086, and the PC/XT, with optimization
 enabled and disabled. This covers signed division and remainder at the 16-bit
 boundary as well as shifts, comparisons, and casts at all six integer types.
@@ -676,7 +676,7 @@ the `alice-pascal` FreeDOS media entry on the 386 Machines/Controller route. Its
 Artistic-1.0 package and guest media policy belong to the
 [machine library](../overlay/scratch-gui/src/lib/bw-machines/library-media.js).
 
-Intake on 5 December 2026 used Brickwright `9be69617f8b3` with the packaged
+Intake on 5 December 2026 used CrispWright `9be69617f8b3` with the packaged
 ACK revision `d4a11b4828d5`. [#2250](https://github.com/CrispStrobe/crispwright/pull/2250)
 (Code IDE), [#2281](https://github.com/CrispStrobe/crispwright/pull/2281)
 (compiler package intake) and [#2284](https://github.com/CrispStrobe/crispwright/pull/2284)
@@ -692,7 +692,7 @@ this lesson accepts two or more ASCII characters. The library also handles empty
 buffers and individual bytes through its block and byte entry points.
 
 The source in the editor includes the two original Pascal routines and their MIT
-notice. Brickwright compiles the entire document locally with its installed ACK
+notice. CrispWright compiles the entire document locally with its installed ACK
 package (`d4a11b4828d5b6a0f500d9d63bfef38641b0eb4f`, optimization level 1).
 The example selects `standalone-pascal` and `bw-ack-in-app-em44-run`. Its linked
 image runs in the full EM interpreter with four-byte words and pointers.

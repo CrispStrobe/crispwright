@@ -1,7 +1,7 @@
 # Logikus Lab
 
 **The wires are the program.** Logikus Lab brings a mechanical contact computer
-into Brickwright: set inputs, follow connections, change the wiring, and find
+into CrispWright: set inputs, follow connections, change the wiring, and find
 the exact input that makes an edited circuit disagree with its goal.
 
 Open **Widgets → Logikus Lab**. For guided experiments, open **Lessons**, search
@@ -57,7 +57,7 @@ separate banks lets one input participate in several conditions without
 electrically joining their intermediate nodes.
 
 The original terminal groups each offered three electrically equivalent wire
-sockets. Brickwright represents each such group as one named node. `Q` is the
+sockets. CrispWright represents each such group as one named node. `Q` is the
 source; `L0` through `L9` are independent lamp inputs; `Ta` and `Tb` are the
 momentary button's terminals. The UI retains the ten switches, five banks per
 switch and ten lamps, while simplifying the socket representation.
@@ -74,7 +74,7 @@ supplies the sequence of switch changes, and the wires retain the chosen
 logic. Switch positions persist until moved; that physical state is distinct
 from a clocked register, CPU memory or an automatic sequencer. Lauff's modern
 guide explains the same contact behavior and offers a separate rule-based
-Excel representation; Brickwright evaluates the actual patch connections.
+Excel representation; CrispWright evaluates the actual patch connections.
 
 Sources: [original workbooks and information](https://www.logikus.info/),
 [volume 1 download](https://www.logikus.info/downloads/handbuch-1.zip),
@@ -115,7 +115,7 @@ examples in the later Lauff guide contain arithmetic errors; the implemented
 truth conditions and lesson arithmetic use independently checked values.
 
 The presets, interface, explanations and tests are newly written for
-Brickwright. They are inspired by Logikus's contact model and teaching ideas.
+CrispWright. They are inspired by Logikus's contact model and teaching ideas.
 The application does not bundle original workbook scans or copy the original
 simulator's source code.
 
@@ -264,7 +264,7 @@ and controller participation in the browser. **Export** writes
 `brickwright-logikus.json`; **Import** validates this format before replacing
 the design. Importing a design does not silently install controller widgets.
 
-The same state travels in a Brickwright **`.sb3` project**, in the optional
+The same state travels in a CrispWright **`.sb3` project**, in the optional
 `logikus` section of `brickwright/state.json`. The normal `controller` section
 carries widget arrangement and bindings. Loading a project with no Logikus
 section clears the preceding project's Logikus state. A malformed Logikus
@@ -298,10 +298,10 @@ original socket triplets to nodes and does not enforce the physical limit of
 three sockets per terminal group. It has no automatic clock, built-in
 sequencer, flip-flop or CPU. The river program has no transition validator,
 and the railway program has no route memory or train movement model.
-The new bridge operates Brickwright Widgets; it does not automatically bind
+The new bridge operates CrispWright Widgets; it does not automatically bind
 the contact graph to the analog circuit solver, GPIO or physical hardware.
 
-The original books suggest useful next projects that fit Brickwright:
+The original books suggest useful next projects that fit CrispWright:
 
 - **Traffic controller:** start with the manually selected traffic/pedestrian
   phases in volume 2, pages 23–26. A future sequencer can add explicit stored

@@ -43,7 +43,7 @@ for released byte identities and the preserved evidence boundary.
 
 ## CrispBASIC on PyBadge
 
-Brickwright's PyBadge BASIC profile exports C99 for the pinned PlatformIO
+CrispWright's PyBadge BASIC profile exports C99 for the pinned PlatformIO
 `adafruit_pybadge_m4` SDK target. The SDK console uses USB CDC. The exact
 LabWired debugger accepts addressed firmware, but its USB model does not
 provide this console transport.

@@ -33,7 +33,7 @@ To enable full SDL on a deployment, the app document needs
 `Cross-Origin-Opener-Policy: same-origin` and
 `Cross-Origin-Embedder-Policy: require-corp`. The SDL viewer document at
 `/static/crispbasic-sdl/viewer.html` needs the matching embedder policy.
-Brickwright's Vercel configuration sets the viewer header. The rest of the
+CrispWright's Vercel configuration sets the viewer header. The rest of the
 app can run under its existing deployment policy.
 
 The bundled interpreter and notices are pinned by the original supplier build

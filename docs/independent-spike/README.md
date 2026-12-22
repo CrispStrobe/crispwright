@@ -1,6 +1,6 @@
 # Independent virtual SPIKE simulator
 
-Scratch blocks, Brickwright `DEVICE SPIKE` programs and supported LEGO SPIKE App 3
+Scratch blocks, CrispWright `DEVICE SPIKE` programs and supported LEGO SPIKE App 3
 Python imports run through the same virtual hub and arena. Open a SPIKE program
 in the Code tab, choose **SPIKE arena**, and press **Start**. LEGO Python has its
 own **Run on SPIKE 3 (Python)** action, which imports supported calls into blocks.

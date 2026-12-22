@@ -10,7 +10,7 @@ updates.
 
 This is a four-to-six-hour recovery progression for the local SDCC WebAssembly
 compiler and the production debugger path it gates.  A green unit test is not
-the finish line: the shipped browser must compile Brickwright's generated C
+the finish line: the shipped browser must compile CrispWright's generated C
 without contacting the hosted compiler, attach the real emulator, and expose
 the debugger evidence promised by the lesson.
 
@@ -46,7 +46,7 @@ of the defect.
 - Upload one candidate before acceptance tests so a failed gate remains
   diagnosable without rebuilding.
 
-Definition of done: the exact Brickwright idle shape produces assembly; the
+Definition of done: the exact CrispWright idle shape produces assembly; the
 ordinary sample corpus completes all four stages; native and WASM Intel HEX
 payloads are byte-identical; the comparison gate is mutation-proven; the
 artifact and build provenance are retained by the successful upstream run.

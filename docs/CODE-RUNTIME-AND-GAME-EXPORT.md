@@ -35,7 +35,7 @@ Neither closes the complete R1/R2/J1 milestones.
 3. Reuse the useful ideas in Simon Willison's pwasm without assuming that pwasm
    itself is a browser Python loader.
 4. Develop a separately qualified export path from supported MakeCode Arcade,
-   Scratch and Brickwright pseudocode projects to editable Python + pygame,
+   Scratch and CrispWright pseudocode projects to editable Python + pygame,
    followed by optional standalone packaging.
 5. Qualify JavaScript as a common browser/WebView execution and web-game export
    target, with an owned worker lifecycle, shared simulator/game semantics,
@@ -208,7 +208,7 @@ successfully can remain intentionally nonconvertible to blocks.
 
 Preserve editor selection, scroll and undo history appropriately. Display the
 runtime and Run target, diagnostics at the relevant lines, and useful completion
-for the supported Brickwright APIs. Give changed source an honest generated-view
+for the supported CrispWright APIs. Give changed source an honest generated-view
 indicator. Keep implementation/package details out of normal learner flows.
 
 ### 4.2 One execution service
@@ -306,7 +306,7 @@ Decision gates:
 ### 6.1 Feasible end state and the right compiler boundary
 
 Offer an editable export directory containing Python source, a small versioned
-Brickwright game runtime, assets, an asset/source manifest, pinned dependency
+CrispWright game runtime, assets, an asset/source manifest, pinned dependency
 requirements, notices and reproducible run/build instructions. A learner can run
 the exported project with CPython + pygame and later package it for a supported
 desktop OS. The exported source is independently editable; arbitrary subsequent
@@ -667,7 +667,7 @@ inspection snapshot; it cannot qualify the successor checkpoint below.
 
 #### 8.2.1 Boolean values and default-worker loading qualification
 
-The original candidates were published as [Brickwright draft #1855](https://github.com/CrispStrobe/crispwright/pull/1855)
+The original candidates were published as [CrispWright draft #1855](https://github.com/CrispStrobe/crispwright/pull/1855)
 at `b875bc6b824b11eb82a6e2dd852f934bda2224a3` and
 [supplier draft #246](https://github.com/CrispStrobe/sb3-creator/pull/246)
 at `c7584fd0f4cbb26e0742d45bfc10a04c47f77ebd`. Their complete Git trees matched
@@ -766,7 +766,7 @@ execution and export track. It does not qualify a new runner, renderer, exporter
 PWA or native game package.
 
 JavaScript is the first common web-game target to develop: the browser or native
-shell already supplies its JavaScript engine, and Brickwright already has a JS
+shell already supplies its JavaScript engine, and CrispWright already has a JS
 generator and JS-based simulation/rendering components. This avoids adding a
 second language runtime to a basic web export. The remaining work is execution
 ownership, source semantics, a real game runtime, assets and target packaging.
@@ -898,7 +898,7 @@ Qualify two clearly named artifacts if both are offered:
    backend with differential behavior gates, not simply the current `.js`
    download embedded in an HTML page.
 
-Within Brickwright, both JS and Python adapters must operate on the existing
+Within CrispWright, both JS and Python adapters must operate on the existing
 stage/circuit/device state and simulation clock. A standalone game has its own
 owned game state by design, initialized from its exported manifest; do not
 silently duplicate the live editor's world during preview. Keep renderer and

@@ -70,7 +70,7 @@ Gap rankings count affected projects separately from diagnostic occurrences.
 - **Stages:** `translated` (no named gap, no Code-to-Blocks warning), `partial` (at least
   one named gap or warning), `parse-failed`, and `pxt-compile-failed` (with `--compile`).
 - **`pxt-compile-failed`:** the pinned PXT compiler rejects the source itself. That is not
-  counted as a Brickwright gap. Many corpus entries are documentation snippets that need an
+  counted as a CrispWright gap. Many corpus entries are documentation snippets that need an
   extra package or earlier lesson code.
 - **`--execute`:** steps 24 frames after the green flag in a headless Scratch VM. The run
   includes the importer's artwork (`uploads`), exactly as the importer GUI applies it.
@@ -85,7 +85,7 @@ Gap rankings count affected projects separately from diagnostic occurrences.
 
 `conversion-roundtrips.mjs` and `report-roundtrips.mjs` share one definition
 (`scripts/lib/roundtrip-status.mjs`). `loss` means a measured difference (missing target,
-opcode, asset, extension or artwork). The hop through a plain-text Brickwright file cannot
+opcode, asset, extension or artwork). The hop through a plain-text CrispWright file cannot
 carry binary artwork; a path that hits that limit but has no differences and no unsupported
 element is reported as `preserved-structure, binary assets not compared` (column "binary
 not compared" in the summary), not as `loss`. It is a limit of the measurement: artwork

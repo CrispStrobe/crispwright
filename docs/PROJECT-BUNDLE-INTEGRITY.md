@@ -101,7 +101,7 @@ runs adversarial rollback/migration tests, performs the live journey, reconciles
   are proved by eye and not only by assertion.
 
 - **What the CP6 artifact showed that the gate had passed.** `vanilla-cleared.png` from the earlier run
-  showed empty Code, no widgets and no chip — beside a banner reading "This project's Brickwright data
+  showed empty Code, no widgets and no chip — beside a banner reading "This project's CrispWright data
   could not be read ... what you had is still here." Every word was true when the invalid sidecar one
   step earlier raised it, and false by the time it was photographed over a project whose surfaces had
   just been cleared. Each refusal alert's `clearList` retires the other two, so a second bad file

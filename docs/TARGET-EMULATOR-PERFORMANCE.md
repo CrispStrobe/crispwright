@@ -41,7 +41,7 @@ are visible to a lesson.
 
 ## Functional 386 performance
 
-Improve Brickwright's functional 386 on its existing browser and desktop
+Improve CrispWright's functional 386 on its existing browser and desktop
 runtime. Use QEMU as an external reference for guest behavior and throughput.
 Keep the functional CPU work separate from the circuit-bound bus model.
 
@@ -60,9 +60,9 @@ RTx requires a separate hardware baseline.
 | Whetstone | 144,128,436 | 24.02 | 50.54 | 0.48× |
 
 On the same VPS, the original 375-byte Sieve binary ran in a median 2.54 s
-in Brickwright and produced its final serial line in a median 0.118 s under
+in CrispWright and produced its final serial line in a median 0.118 s under
 QEMU 8.2.2 TCG with its 486 CPU model. Each median used five runs after an
-excluded warmup. Brickwright timed entry through halt, and QEMU timed a
+excluded warmup. CrispWright timed entry through halt, and QEMU timed a
 bootstrap serial marker immediately before entry through the expected output.
 The comparison covers this bare integer workload on a shared host. DOS boot,
 UI latency and physical 386 timing require their own measurements.
@@ -134,7 +134,7 @@ excluded warmup per configuration.
 | Tiny386 optimized dispatch (`USE_FAST=y`) | 15.8 ms | 14.4–17.8 ms |
 | Tiny386 predecoded (`USE_FAST=pd`) | 13.4 ms | 12.4–14.7 ms |
 
-The host was busy and the sets were run sequentially. Brickwright's timer
+The host was busy and the sets were run sequentially. CrispWright's timer
 ended at halt and Tiny386's stopped after the batch that emitted the final
 serial line. These figures show the scale of the integer-core gap. They
 qualify neither a physical 386 clock rate nor complete PC throughput,
@@ -243,7 +243,7 @@ clicked Run in the production bundle, then reopened the document with
 ROM D0 disconnected and checked the visible fault.
 [Circuit Editor PR](https://github.com/CrispStrobe/cw-circuit-ui/pull/232)
 
-Brickwright merged **Intel386 DX memory and POST** and
+CrispWright merged **Intel386 DX memory and POST** and
 **Intel386 DX COM1 echo** under **80386 → Wired circuit** on 16 December 2026.
 The [breadboard roadmap](BREADBOARD-ROADMAP.md#bb-pc) tracks the next wired exercises.
 The functional 386 AT BIOS keeps its separate launch. Both wired lessons load the
@@ -303,7 +303,7 @@ and [upstream 386 performance work](https://github.com/CrispStrobe/cw-board/blob
 
 | Target | Shipped execution path | Measured RTx / status | LabWired | avr8js | Renode |
 |---|---|---:|---|---|---|
-| Arduboy / ATmega32U4 | avr8js, including the real Brickwright adapter | **3.93x** | no 32U4 model | **yes** | no AVR CPU |
+| Arduboy / ATmega32U4 | avr8js, including the real CrispWright adapter | **3.93x** | no 32U4 model | **yes** | no AVR CPU |
 | Blinkenrocket / ATtiny88 | avr8js, including board callbacks | **7.09x** | no ATtiny88 model | **yes** | no AVR CPU |
 | Arduino Uno | avr8js; optional LabWired comparison | **3.38x** adapter | yes, ATmega328P | **yes** | no AVR CPU |
 | micro:bit v2 | MicroPython WASM for `.py`; MakeCode source is translated; ELF/HEX/UF2 can use the exact-board debugger | **3.32x optimized post-boot smoke median**; native active matrix/button guest **2.376x median, 2.272x minimum**. Predecessor main motion **0.890x / 0.887x FAILED**. Landed discovery/pull-mask candidate controlled EPYC 7763 medians **1.037x / 1.023x PASS**, versus predecessor **0.880x / 0.883x**; exact successor-main `ede33fb4` motion **1.290x median / 1.261x minimum PASS**, all five samples above 1x on EPYC 9V74. Proper ADC scan guest qualified/landed; countdown landed `8736e1ff`; historical isolated A/B **+7.79%**. Qualified combined GPIO candidate motion **1.396x / 1.369x**, controlled A/B **+8.396746%**, all ten candidate windows >=1x, all 40 RTx and strict relative-cost gates pass; fresh EPYC 7763 rebase motion **1.116x / 1.051x**, all five >=1x, fresh A/B PASS. GPIO PR137 landed `5fb3d7d4`, final-head native **1.127x / 1.117x** and full Core CI/A/B PASS; exact post-merge main measurement pending. Historical Nordic issue not declared closed here. Historical shared VPS under load **0.337x**, variable; browser active-I/O qualification pending | **yes, exact nRF52833 CPU/flash/GPIO/UART path**; native matrix/buttons, bounded analog routing, real ARM ADC scan and selected motion qualified upstream, not app-shipped; timed microphone/audio/browser qualification pending | no | no exact target |
@@ -356,7 +356,7 @@ ten operations (start, registers, memory, breakpoint set/clear, step, run,
 pause, state, reset and close) completed in 29.91 seconds. That first real
 package run exposed and fixed the cold-start timeout, Renode path-token, initial
 GDB stop-frame, asynchronous stop-frame and Cortex-M xPSR assumptions in
-Brickwright Lite PR 497. The independent hosted reproduction is isolated in
+CrispWright Lite PR 497. The independent hosted reproduction is isolated in
 [run 36472620755](https://github.com/CrispStrobe/crispwright/actions/runs/36472620755);
 it was still waiting for GitHub runner capacity when this checkpoint was
 recorded, rather than being treated as a passing receipt.
@@ -459,7 +459,7 @@ current upstream `6d6a464`. Copying those JSON files into Scratch project
 examples would duplicate a different format, not integrate missing circuits.
 
 The remaining `.hex` files found outside those repos are FPGA/toolchain test
-firmware under `apicula/examples`; they are not Brickwright circuits. There
+firmware under `apicula/examples`; they are not CrispWright circuits. There
 was therefore no orphan circuit to import from this VPS.
 
 ## Ordered target checkpoints
@@ -472,11 +472,11 @@ rows must not be marked complete while an earlier row remains open.
 | ID | State | Checkpoint | Definition of done | Evidence |
 |---|---|---|---|---|
 | CP01 | DONE | Reconcile the target ledger | Every currently claimed target has an exact engine, workload and non-idle result; stale EV3 VPS and F412-proxy claims are removed. | Renode [run 36437429134](https://github.com/CrispStrobe/renode-spike-prime/actions/runs/36437429134), docs `7a5d4173`; LabWired `bdffe947` |
-| CP02 | DONE | Enforce ordered evidence | A repository test rejects fewer than ten checkpoints, malformed IDs/states, completion without immutable evidence, and any completed row after the first open row. | Brickwright Lite [PR 472](https://github.com/CrispStrobe/crispwright/pull/472) |
+| CP02 | DONE | Enforce ordered evidence | A repository test rejects fewer than ten checkpoints, malformed IDs/states, completion without immutable evidence, and any completed row after the first open row. | CrispWright Lite [PR 472](https://github.com/CrispStrobe/crispwright/pull/472) |
 | CP03 | DONE | Qualify exact SPIKE Prime RTx | The STM32F413VG platform runs a source-built public firmware workload; five non-idle passes report exact instruction deltas, median/minimum RTx, UART/brick-state proof, and median plus minimum are at least 1.0x. | Renode [PR 7](https://github.com/CrispStrobe/renode-spike-prime/pull/7), [run 36440006278](https://github.com/CrispStrobe/renode-spike-prime/actions/runs/36440006278), merge `06d86c51` |
-| CP04 | DONE | Supervise Renode as an optional native backend | The desktop Tauri host owns a build-pinned Renode executable without a shell, reserves a random loopback port and token, enforces time/output limits, and always kills the process tree through the shared reset, project-close and app-exit teardown path. The raw supervisor is deliberately not exposed as a Tauri command; CP05 attaches the isolated semantic broker and debugger adapter. | Brickwright Lite [PR 476](https://github.com/CrispStrobe/crispwright/pull/476), merge `1fc5a602`; 112 Rust library tests passed locally |
-| CP05 | DONE | Connect SPIKE Prime to Lite | The debugger can load the public simulation firmware, run/pause/reset/step, inspect registers and memory, set a breakpoint, and receive bounded `brick-state/v1` updates through CP04. | Brickwright Lite [PR 487](https://github.com/CrispStrobe/crispwright/pull/487), [PR 488](https://github.com/CrispStrobe/crispwright/pull/488), [PR 493](https://github.com/CrispStrobe/crispwright/pull/493), [PR 497](https://github.com/CrispStrobe/crispwright/pull/497), merge `46380dba`; exact packaged test 1/1 locally |
-| CP06 | DONE | Connect EV3 to Lite | The same debugger contract operates the source-built EV3 smoke image through Renode/GDB, including UART and AINTC IRQ evidence, without private recovery firmware. | Brickwright Lite [PR 504](https://github.com/CrispStrobe/crispwright/pull/504), merge `cb2e03ee`; exact packaged test 1/1 locally |
+| CP04 | DONE | Supervise Renode as an optional native backend | The desktop Tauri host owns a build-pinned Renode executable without a shell, reserves a random loopback port and token, enforces time/output limits, and always kills the process tree through the shared reset, project-close and app-exit teardown path. The raw supervisor is deliberately not exposed as a Tauri command; CP05 attaches the isolated semantic broker and debugger adapter. | CrispWright Lite [PR 476](https://github.com/CrispStrobe/crispwright/pull/476), merge `1fc5a602`; 112 Rust library tests passed locally |
+| CP05 | DONE | Connect SPIKE Prime to Lite | The debugger can load the public simulation firmware, run/pause/reset/step, inspect registers and memory, set a breakpoint, and receive bounded `brick-state/v1` updates through CP04. | CrispWright Lite [PR 487](https://github.com/CrispStrobe/crispwright/pull/487), [PR 488](https://github.com/CrispStrobe/crispwright/pull/488), [PR 493](https://github.com/CrispStrobe/crispwright/pull/493), [PR 497](https://github.com/CrispStrobe/crispwright/pull/497), merge `46380dba`; exact packaged test 1/1 locally |
+| CP06 | DONE | Connect EV3 to Lite | The same debugger contract operates the source-built EV3 smoke image through Renode/GDB, including UART and AINTC IRQ evidence, without private recovery firmware. | CrispWright Lite [PR 504](https://github.com/CrispStrobe/crispwright/pull/504), merge `cb2e03ee`; exact packaged test 1/1 locally |
 | CP07 | DONE | Model DA8xx Timer64 | Exact documented register behavior and IRQ routing are covered by unit tests and exercised by a source-built ARM926 payload. | Infrastructure [PR 3](https://github.com/CrispStrobe/renode-infrastructure-spike-prime/pull/3), merge `7feaab14`; Renode [PR 8](https://github.com/CrispStrobe/renode-spike-prime/pull/8), merge `bbaf76d4`; 5/5 model tests and executable IRQ proof passed locally |
 | CP08 | DONE | Model EV3 boot clocks and pinmux | PSC, PLL and pinmux behavior required by the public DA850/EV3 boot path is modeled with mutation-sensitive tests. | Infrastructure [PR 4](https://github.com/CrispStrobe/renode-infrastructure-spike-prime/pull/4), merge `ad68f7601`; Renode [PR 9](https://github.com/CrispStrobe/renode-spike-prime/pull/9), merge `07a1bd6d`; 14/14 model tests, full Release build and exact executable UART proof passed locally |
 | CP09 | DONE | Model AM1808 EDMA | The required EDMA channels, completion/error interrupts and memory transfers pass peripheral and executable payload tests. | Infrastructure [PR 5](https://github.com/CrispStrobe/renode-infrastructure-spike-prime/pull/5), merge `ecf4d0ac`; Renode [PR 10](https://github.com/CrispStrobe/renode-spike-prime/pull/10), merge `546300f7`; 13/13 model tests, exact-pin full Release build and both executable IRQ paths passed locally |

@@ -452,7 +452,7 @@ The reconciliation replays the pinned generator's assembly using the original
 18 compiled Wasm images; the 16 shared images are identical in both parent SDKs.
 A clean Emscripten rebuild and browser replay are still required for qualification.
 Use the LLVM installation from Emscripten SDK 4.0.23 for an identical build.
-Run the following from the Brickwright checkout with `CRISPLIB` set to
+Run the following from the CrispWright checkout with `CRISPLIB` set to
 the pinned source directory and `WASM_CC` set to that SDK's Clang executable.
 
 ```sh

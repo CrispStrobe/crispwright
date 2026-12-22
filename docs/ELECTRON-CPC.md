@@ -1,6 +1,6 @@
 # Electron Starter on the open CPC 6128
 
-## Play in Brickwright
+## Play in CrispWright
 
 In **Code → BAS → Examples**, open **Examples library**, choose **All machines**
 and search for `electron cpc`. Expand an activity and choose **EN** or

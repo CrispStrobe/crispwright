@@ -3,7 +3,7 @@
 Our shared components are actively developed in our own upstream repositories:
 `CrispStrobe/cw-board`, `CrispStrobe/cw-circuit-ui`, and `CrispStrobe/sb3-creator`.
 Publish reusable engine, renderer and generator fixes there first. Keep
-application preferences and packaging adaptations in Brickwright Lite.
+application preferences and packaging adaptations in CrispWright Lite.
 
 A pin is the version this consumer has reviewed and adopted, not a promise to
 follow the newest commit. Agents do not need to update it after every upstream

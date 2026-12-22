@@ -2,7 +2,7 @@
 
 The service compiles CrispBASIC source into a Cortex-M0 image for the Calliope mini 1.x LabWired model. It links the nRF51 UART, timer, and ring-pad GPIO host and checks the flash bounds and reset vector before returning Intel HEX.
 
-Run it from a Brickwright checkout with dependencies installed and ARM GNU GCC, binutils, and newlib-nano on PATH. Set `BW_CALLIOPE_COMPILER_ENTRY` to `src/compiler/index.mjs` from the reviewed CrispBASIC revision that supports `calliope-mini-v1`. The process checks for the target during startup.
+Run it from a CrispWright checkout with dependencies installed and ARM GNU GCC, binutils, and newlib-nano on PATH. Set `BW_CALLIOPE_COMPILER_ENTRY` to `src/compiler/index.mjs` from the reviewed CrispBASIC revision that supports `calliope-mini-v1`. The process checks for the target during startup.
 
 ```sh
 BW_CALLIOPE_COMPILER_ENTRY=/path/to/crispbasic/src/compiler/index.mjs \
@@ -18,7 +18,7 @@ also needs bundled LabWired assets and permission to use remote toolchains.
 The profile's C99 source export uses the pinned browser compiler and can run
 without a compiler endpoint.
 
-Set the endpoint in the Brickwright repository's Actions variables for the
+Set the endpoint in the CrispWright repository's Actions variables for the
 shared editor, desktop release and mobile bundle workflows. For Vercel, set
 the same name in the intended environment and rebuild. Use the complete HTTPS
 URL of the deployed compiler route in distributed builds. The URL is embedded

@@ -1,6 +1,6 @@
 # Comparing all nineteen Electron Starter entries
 
-| Question | Archived English cassette | Brickwright BASIC II, English and German |
+| Question | Archived English cassette | CrispWright BASIC II, English and German |
 | --- | --- | --- |
 | Does a typing error require a retry? | The two KEYBOARD trials show different feedback, then the same next prompt after Space. | The missed target stays until corrected. A later first-try success reduces its review count. |
 | Does the score survive a new board? | DODGEMS redraws between 249 and 250. The rival covers equal distances in less time on boards 5 and 6 than on board 1. | Clearing each ring board adds 140 including the completion point. The eight-board run reaches 1,120 on board 9. |
@@ -17,7 +17,7 @@ analysis of those records. The historical program was not rerun for this
 report. The linked supplier reports are the source of screen readings.
 
 For the three detailed sessions in the table below, we separately ran
-the [standalone Brickwright listings](../examples/electron-basic-ii/)
+the [standalone CrispWright listings](../examples/electron-basic-ii/)
 on 11 December in the pinned 32 KiB ElkJS machine with the Electron OS and
 BASIC II. The probe enters each listing at the prompt, sends keys at MOS
 input calls, checks the new VDU output after each action and requires a
@@ -34,7 +34,7 @@ with their own layouts, rules and timing.
 
 The gap is sampled at input calls. A nested calculation can require more
 space. The probe does not measure physical key timing or compare pixels
-between the two implementations. The German results cover Brickwright's
+between the two implementations. The German results cover CrispWright's
 translations only.
 
 ## KEYBOARD — correction and later review
@@ -47,7 +47,7 @@ The first full display hashes agree. The feedback hashes differ. The final
 hashes agree again at R. This does not establish what scores the program
 retained internally.
 
-In Brickwright choose **5**. The pinned runs requested P. Type **W**, then
+In CrispWright choose **5**. The pinned runs requested P. Type **W**, then
 **Space**. The message identifies W and P, and P returns. Type **P**,
 **Space**, **G**. The probe reads the actual target on each screen and
 checks the two search times against the running mean. Scripted times are
@@ -71,7 +71,7 @@ before a six-callback Space pulse. The paired displays differ at 361,
 372 and 412. Only the pulse trial ends in a collision by 412.
 These trials leave the general collision and pursuit algorithms open.
 
-In Brickwright press **T** for rings. For each symbol below press a speed,
+In CrispWright press **T** for rings. For each symbol below press a speed,
 the turn and **J**. Lower-case symbols use speed **4**, capitals **5**.
 K keeps the lane, I turns inward and O outward. For example, the first
 three choices are **5 K J**, **4 I J**, **4 O J**.
@@ -102,7 +102,7 @@ those latter groups agree. A complete frame can vary within a score band.
 On the separate tenth approach, safe landings at x = 330 added 10, 20,
 30 or 40. The same displayed grade leaves the award undetermined.
 
-In Brickwright begin with **M**, then press **F** three times. The tank
+In CrispWright begin with **M**, then press **F** three times. The tank
 starts at 100, then shows 90, 80 and 70. The lab offers 30 units each
 time and retains 0, 10, 20 and 30. Press **2** to land safely outside
 the delivery goal and **1** to return. Use **Up** four times to reach
@@ -147,13 +147,13 @@ After two 45-degree turns and a move in SOLVER, another 2.5 advances two
 cells. A later loop crosses a wall. A visible difference after rejected
 input says nothing by itself about the turtle's position.
 
-* In [Brickwright TURTLE](../test/electron-drawing.test.mjs), type
+* In [CrispWright TURTLE](../test/electron-drawing.test.mjs), type
   `GRID`, `PAINT X`, then `FOR I=1 TO 4:PROCFORWARD(I):NEXT`. The
   four lengths add to ten. The cursor reaches (1,11) and keeps the mark X.
   A single undo can recover the initial position. FREE and GRID keep
   separate histories. The named recipe and rollback checks run after exit
   at the BASIC prompt.
-* [Brickwright SOLVER](../test/electron-solver.test.mjs) starts with
+* [CrispWright SOLVER](../test/electron-solver.test.mjs) starts with
   collision checks. Press **N X T W H** for a search step, stop, walk,
   blocked move and hint. **T 4 Return**, then `R 90:F 9:L 90:F 6:L 90:F 7`
   reaches the exit in 22 steps. The test compares the eleven map distances
@@ -170,7 +170,7 @@ none before movement and exactly x = 304–311 and 316–319 after movement.
 A second row with the same sample count fails the test. This says little
 about the full extent of the fill because the cursor covers some pixels.
 
-In Brickwright, **F** selects a horizontal fill and **G** previews a
+In CrispWright, **F** selects a horizontal fill and **G** previews a
 connected fill. The [drawing test](../test/electron-drawing.test.mjs)
 probes two adjacent scan lines after exit. It also constructs a mirrored
 triangle by typing **R R R + + 1 T K K K Return**. Use **8 N N 2 G Return**
@@ -188,7 +188,7 @@ paced run left 46 extra callbacks between taps. The supplier saw an
 18-note stave and a fresh stave on tap 19. Counting keys alone would
 misidentify the screen contents. Neither run establishes the sound heard.
 
-In [Brickwright Studio](../scripts/probe-electron-basic-ii.mjs), **A S**
+In [CrispWright Studio](../scripts/probe-electron-basic-ii.mjs), **A S**
 records two notes and **P** replays them. The bilingual probe observes
 pitches 53, 61, 53 and 61 at the MOS sound service, then **3 A S** completes
 the ear exercise. This checks requested sounds independently of notation.
@@ -203,7 +203,7 @@ Both show 1–0. The sixth displays differ, remain stable for another 500
 callbacks in each run, and still differ after the rematch key. A common
 outcome does not imply a common final frame.
 
-In [Brickwright Fivefold](../test/electron-gomoku.test.mjs), try **T D W
+In [CrispWright Fivefold](../test/electron-gomoku.test.mjs), try **T D W
 Space** to win at K10. In a separate route the test wins on the top edge,
 takes the move back and enters a fork exercise. The hint and reply
 identify two threats and the computer's block. A separate model compares
@@ -215,9 +215,9 @@ do not reconstruct the archive's move policy.
 The [lesson and firing records](../packages/crisp-basic/validation/electron-starter-lab-20261210/README.md#teaching-dialogues)
 and [studio records](../packages/crisp-basic/validation/electron-starter-studio-20261210/README.md#what-the-new-runs-showed)
 supply the following screen readings. The right column uses the
-[documented Brickwright probes](ELECTRON-MEMORY.md).
+[documented CrispWright probes](ELECTRON-MEMORY.md).
 
-| Activity | English cassette observation | Brickwright BASIC II check |
+| Activity | English cassette observation | CrispWright BASIC II check |
 | --- | --- | --- |
 | GREETER | Four distinct screens. FINE, KIM and HI taught a greeting. SAD and KIM recalled it. | Ada and ada share a page. A new rule wins a prediction. |
 | RIVERGAME | Four distinct screens follow the opening and C, B, F with Return. The display includes procedure calls. | H suggests the chicken. F leaves danger. U reverses the mistake. C 0 F C G 0 C solves in seven crossings. |
@@ -237,7 +237,7 @@ For example, the third KEYBOARD screen matches the opening target of the
 later error trial. The third PATTERNS screen matches the fifth checkpoint
 after entering 34. Only the separate local replay runs the historical driver.
 
-| Additional entry | Archived English observation | What to try in Brickwright |
+| Additional entry | Archived English observation | What to try in CrispWright |
 | --- | --- | --- |
 | BIORHYTHMS | Three distinct displays after entering the start, reference and Space. The report reads 2,952 days. | Enter the six fields below, plot the waves and inspect one period. |
 | MESSAGE | Two different displays. The guide describes turning the cassette over without rewinding. | Press Space to list the five demonstrations on side B. Press B to turn back. |

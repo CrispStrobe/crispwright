@@ -1,4 +1,4 @@
-# Brickwright workbench requests
+# CrispWright workbench requests
 
 This is the durable backlog for the retro machines, circuit examples, and workbench UI. Keep each item here when work moves between agents, repositories, or builds. Mark an item verified with the commit and the exact test or observed workflow. A working boot, a rendered widget, and a passing program each provide different evidence.
 
@@ -14,8 +14,8 @@ This is the durable backlog for the retro machines, circuit examples, and workbe
 
 | ID | Request and acceptance |
 | --- | --- |
-| REL-01 | Locate Brickwright, bw-board, bw-parts, bw-circuit-ui, sb3-creator, media-lab, firmware-private, and the clean-room records. Work from current remotes in isolated worktrees. Leave other sessions' worktrees alone. |
-| REL-02 | Preserve the Brickwright and Brickwright Legacy rename, repository links, and references in Markdown and workflows. Verify the Vercel assignments for brickwright.vercel.app and brickwright-legacy.vercel.app and track GitHub Pages separately. Compare the deployed commit with the verified source. |
+| REL-01 | Locate CrispWright, bw-board, bw-parts, bw-circuit-ui, sb3-creator, media-lab, firmware-private, and the clean-room records. Work from current remotes in isolated worktrees. Leave other sessions' worktrees alone. |
+| REL-02 | Preserve the CrispWright and Brickwright Legacy rename, repository links, and references in Markdown and workflows. Verify the Vercel assignments for brickwright.vercel.app and brickwright-legacy.vercel.app and track GitHub Pages separately. Compare the deployed commit with the verified source. |
 | REL-03 | Before each batch, fetch the latest GitHub default branches and current PR heads for the affected repositories. Bring relevant commits, PRs, and branches into the isolated integration checkout before editing so work already underway is visible. In particular check the Logikus, Microtronic, CARDIAC, and CAD changes. Record the tested revisions of each supplier before merging and verify the remote main or master result. The current integration is in [draft PR 1853](https://github.com/CrispStrobe/crispwright/pull/1853). |
 | REL-04 | Build, sign, launch, and test the macOS app locally. Include CAD and FPGA in the build, keep their visibility configurable under Workspace, and verify the exact build shown in About. Give the native Editors menu a plain Circuit label. Route the native About command to the usual About and Licenses dialog. |
 | REL-05 | Recheck desktop hangs, reloads, and high memory use, including the earlier CoreAudio report and the Controller and VDP test apps. Keep machine teardown, audio teardown, and the circuit/device reseat paths under test. Record whether a source audit, a runtime test, or both catch each failure. |
@@ -25,7 +25,7 @@ This is the durable backlog for the retro machines, circuit examples, and workbe
 | ID | Request and acceptance |
 | --- | --- |
 | CP-01 | Preserve the clean-room separation for the 2,048-byte CP1 8049 monitor. One author develops the observable contract from documentation and black-box observations. An independent author receives only that contract. Compare original and new monitors with keypad, display, teaching instructions, errors, memory, ports, and authorized historical programs. Record authoring and oracle evidence, timing deviations, and build reproducibility. |
-| CP-02 | Complete CP2 cassette, CP3 expansion, and CP4/CP5 circuit and connector behaviors. Treat cassette compatibility as its own milestone. Default to Brickwright firmware, support user-imported monitors, and use a firmware-specific semantic debugger profile derived from each build. Check expansion I/O through actual circuit wires. |
+| CP-02 | Complete CP2 cassette, CP3 expansion, and CP4/CP5 circuit and connector behaviors. Treat cassette compatibility as its own milestone. Default to CrispWright firmware, support user-imported monitors, and use a firmware-specific semantic debugger profile derived from each build. Check expansion I/O through actual circuit wires. |
 | CP-03 | Keep original manuals and program listings out of shipped assets unless redistribution is verified. Create original shippable CP1 programs for tasks covered by sections 1.16–1.77 and 2.1–2.25, track one row per task, and add original examples beyond the manual. Check each lesson through the new monitor. [Kosmos CP1 manual index](https://www.rigert.com/ee-wiki/index.php?title=Kosmos_CP1) |
 | CP-04 | Make CP selectable as an Intel 8049 machine in Code, offer its dialect under + only when inactive, and consider a CP Blocks extension. Load examples into the normal Code editor, Circuit, Controller, and appropriate debugger. Keep the keypad and seven-segment display as one Controller widget, avoid duplicate faces, align the segments, and keep explanations behind working help icons. |
 | MICRO-01 | Integrate the latest Busch Microtronic work and verify the TMS1600 core and independent monitor using a clean-room contract and an oracle. Compare with the authorized Busch-2090 and Microtronic emulator references. Keep source in Code, the keypad and displays in Controller, circuit wiring in Circuit, and low-level controls in Debugger. [Busch-2090](https://github.com/lambdamikel/Busch-2090) · [Microtronic emulator](https://github.com/lambdamikel/microtronic-emulator) |
@@ -244,7 +244,7 @@ machine-change cleanup, and rejection of a micro:bit V2 compiler response.
 [nRF51 definitions](https://github.com/calliope-mini/mbed-classic/blob/4542494d839390a46197d60e34ce656ecdfef36b/targets/hal/TARGET_NORDIC/TARGET_MCU_NRF51822/TARGET_NRF51_CALLIOPE/PinNames.h)
 
 When a compiler is configured for micro:bit V2, the download menu also builds
-flashable Intel HEX with the pinned `nordicnrf52@10.9.0` SDK. Brickwright checks record lengths,
+flashable Intel HEX with the pinned `nordicnrf52@10.9.0` SDK. CrispWright checks record lengths,
 checksums, flash bounds and the nRF52833 reset vector before saving it. The
 browser gate builds two different listings and checks both downloads.
 With LabWired bundled, Code Run and the green flag boot that same HEX on the
@@ -265,7 +265,7 @@ The Code profile registry keeps the in-app interpreter on Scratch stage.
 Selecting it from another machine requires switching to the in-app target.
 An explicitly connected circuit may use the Circuit host profile.
 
-| Boards | Current Brickwright path | Next execution gate |
+| Boards | Current CrispWright path | Next execution gate |
 | --- | --- | --- |
 | Pico, micro:bit V2, PyBadge M4, RISC-V, Spectrum 48K/128K, Uno and ATmega328P | Board-specific profiles with their configured simulator or firmware toolchain. PicoBB sends BASIC to its installed firmware. | Preserve those routes through editor switches and exercise their matching stop and output paths. |
 | Classic Nano and Mega 2560 | Board-specific C99 source export and a configured BASIC compiler service. GCC 14.2.0 built all 12 examples per board within application flash and SRAM budgets. In the assembled editor, Code Run and the green flag both booted edited BASIC on the matching AVR model, printed `4.25` in the Controller serial widget, and removed the session on Stop. | Deploy a compiler endpoint for release builds that offer simulator Run. See [compiler configuration and live test](../services/pybadge-crispbasic/README.md#avr-basic-simulators). |
@@ -304,7 +304,7 @@ flash and 28,276 bytes of static RAM. The build was for physical hardware and
 has no board-run receipt. SDK terms restrict use to ESP8266 hardware.
 [Espressif SDK license](https://github.com/espressif/ESP8266_NONOS_SDK/blob/master/License)
 
-The simulator proof uses Brickwright's pinned
+The simulator proof uses CrispWright's pinned
 [esp8266js runtime](https://github.com/CrispStrobe/esp8266js/tree/a241f9555b4666baed200efd7a2b42fd598648af/firmware).
 The linker keeps startup and interrupts in instruction RAM and maps the
 C library's code into flash. It checks the permitted link inputs and
@@ -337,7 +337,7 @@ for an interrupt.
 
 **Board adapter.** The bw-board adapter advances idle time to whole CPU cycles.
 Its regression tests cover sub-cycle budgets, timer delivery, and the timed
-GPIO2 blink. Brickwright pins `d36b771665b017472bdbb240e86e4f9ead5fdd41` and keeps
+GPIO2 blink. CrispWright pins `d36b771665b017472bdbb240e86e4f9ead5fdd41` and keeps
 its per-frame wall-time budget. A Chromium preview built with this pin passed
 Code Run, the green flag, a 191-byte UART echo, Stop, recovery after a rejected
 compile, and switching from BASIC to C.
@@ -473,12 +473,12 @@ The combined JSON ledger and individual raw receipts are in `artifacts/circuit-f
 
 - The Code and Circuit Arcade audit enumerated 68 candidates. All reached the pinned Arcade simulator across the first pass and the two compiler-fix reruns. Six named gameplay checks cover actual input, state or rendering. Each example's unsupported operations and adaptations remain in its receipt. Full gameplay parity and PyBadge's Controller bindings remain open. [Arcade audit](ARCADE-CODE-EXAMPLE-AUDIT.md)
 
-- The next production candidate incorporates Brickwright main `99fb44979` with the qualified bw.11 CAD and Robot Lab engine, plus the scoped JavaScript task changes from PR #1855 at `b875bc6b8`. The locally installed Jolt tarball matches the lockfile SHA-512. All 115 Code execution and editor-ownership controls passed. The hosted examples-gallery check and the existing 386 workflow source-control check still failed on the inspected PR head. [CAD and Robot Lab change](https://github.com/CrispStrobe/crispwright/commit/99fb44979fc2e98e6db75cdee60fbc15c9871d08) · [JavaScript candidate](https://github.com/CrispStrobe/crispwright/pull/1855) · [Gallery check](https://github.com/CrispStrobe/crispwright/actions/runs/45965021137/job/140391536708) · [386 workflow controls](https://github.com/CrispStrobe/crispwright/actions/runs/45965021191/job/140391536745)
+- The next production candidate incorporates CrispWright main `99fb44979` with the qualified bw.11 CAD and Robot Lab engine, plus the scoped JavaScript task changes from PR #1855 at `b875bc6b8`. The locally installed Jolt tarball matches the lockfile SHA-512. All 115 Code execution and editor-ownership controls passed. The hosted examples-gallery check and the existing 386 workflow source-control check still failed on the inspected PR head. [CAD and Robot Lab change](https://github.com/CrispStrobe/crispwright/commit/99fb44979fc2e98e6db75cdee60fbc15c9871d08) · [JavaScript candidate](https://github.com/CrispStrobe/crispwright/pull/1855) · [Gallery check](https://github.com/CrispStrobe/crispwright/actions/runs/45965021137/job/140391536708) · [386 workflow controls](https://github.com/CrispStrobe/crispwright/actions/runs/45965021191/job/140391536745)
 - Chromium and WebKit downloaded the actual Rift Rally `.mkcd` from Code and ran both independent paddles from those bytes. The 8086 production-browser proof passed local assembly, CGA pixels, typed input, 8255 output, early benchmark cancellation and target reconstruction. [Arcade export check](../scripts/verify-code-arcade-run.mjs) · [8086 check](../scripts/verify-i8086-browser.mjs)
 
 - The production review includes the current heads of PRs #1837 and #1846–#1852. PR #1855's scoped worker changes were applied to the integration branch. PR #1833 needs its STC15 firmware delivery and teaching lessons reconciled with the newer board pin and Code ownership changes. Its current head fails hosted build and unit checks. PR #1800 remains a disabled MakeCode experiment with its full importer and guest qualification outstanding. [STC15 adoption](https://github.com/CrispStrobe/crispwright/pull/1833) · [MakeCode experiment](https://github.com/CrispStrobe/crispwright/pull/1800)
 - The combined branch's hosted gallery check reported 188 stale files compared with its recorded `sb3-creator` pin. Several are locally repaired circuit and lesson files. Reconcile those fixes with the supplier tree before regenerating the vendor snapshot. [Combined gallery check](https://github.com/CrispStrobe/crispwright/actions/runs/45966221050/job/140395408882)
-- The latest combined end-to-end job found missing passing CI evidence for the old `bw-board` pin `7dde2ff0`. The pin now uses qualified master merge `d21d6d8b`, which contains the old revision and the final STC15, native callback, and circuit-model updates. `npm run verify:bwboard-ci` passed for this exact commit, including the required vectors and program corpus. The 8051 teaching integration in Brickwright PR #1833 remains a separate app change. [Old combined check](https://github.com/CrispStrobe/crispwright/actions/runs/45971808906/job/140413806655) · [Passing board CI](https://github.com/CrispStrobe/cw-board/actions/runs/45948852701)
+- The latest combined end-to-end job found missing passing CI evidence for the old `bw-board` pin `7dde2ff0`. The pin now uses qualified master merge `d21d6d8b`, which contains the old revision and the final STC15, native callback, and circuit-model updates. `npm run verify:bwboard-ci` passed for this exact commit, including the required vectors and program corpus. The 8051 teaching integration in CrispWright PR #1833 remains a separate app change. [Old combined check](https://github.com/CrispStrobe/crispwright/actions/runs/45971808906/job/140413806655) · [Passing board CI](https://github.com/CrispStrobe/cw-board/actions/runs/45948852701)
 - Against the qualified board pin, 75 of 75 focused tests passed, including the shipped 6502 LCD and both video paths, the Microtronic wired I/O lesson, and 8086 video, input, and checkpoints. The Chromium CARDIAC and CP1 fixtures passed 10 and six live checks respectively. The root qualification install now pins the same xterm version as the GUI. The CP1 runner checks the built fixture so dependency optimization cannot delay the exercise during navigation. [Focused 6502 cases](../test/retro-6502-workbench.test.mjs) · [CARDIAC fixture](../scripts/verify-cardiac-lab-browser.mjs) · [CP1 fixture](../scripts/verify-cp1-runner-browser.mjs)
 - The production integration also brings in `main` at `d1e76cc60` for the latest native CAD actuator playback and PR #1855 at `adfe53db0` for versioned Code documents. These document changes validate authored source identity and reject stale saves at the project-bundle boundary. [CAD update](https://github.com/CrispStrobe/crispwright/commit/d1e76cc60) · [Code update](https://github.com/CrispStrobe/crispwright/commit/adfe53db0)
 
@@ -520,7 +520,7 @@ The combined JSON ledger and individual raw receipts are in `artifacts/circuit-f
 - Stefan’s BASIC supports LittleFS save, catalog, reload, and simulated
   reruns. The firmware initializes erased flash and keeps a nonblank
   unmountable partition intact until an explicit format.
-- A saved Brickwright project and its history carry the simulated Pico flash
+- A saved CrispWright project and its history carry the simulated Pico flash
   filesystem for PicoBB, Stefan’s BASIC and PiccoloBASIC. Restoring a
   project gives each interpreter its saved disk when the matching firmware
   boots.

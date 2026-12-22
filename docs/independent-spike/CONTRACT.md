@@ -1,5 +1,5 @@
 # Functional contract — independent SPIKE backend
-Coordinator-authored API specification; observations.json contains synthetic black-box motor measurements. No implementation/source algorithms supplied. Newly authored work BSD-3-Clause, copyright 2026 Brickwright contributors.
+Coordinator-authored API specification; observations.json contains synthetic black-box motor measurements. No implementation/source algorithms supplied. Newly authored work BSD-3-Clause, copyright 2026 CrispWright contributors.
 
 Implement only in this directory: backend.js and backend.test.mjs. No dependencies, imports of project code, web, network or oracle runtime access. Node builtins for your own tests allowed. You have no inherited history. Filesystem/network restrictions are instruction-based because kernel namespace isolation is denied. Do not inspect any path outside this directory, other than executing the installed node/python/shell tools. Keep all reads, writes and tests within this directory. Do not read agent sessions or other logs. Coordinator integrates afterward.
 

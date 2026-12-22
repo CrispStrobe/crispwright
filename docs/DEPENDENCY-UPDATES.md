@@ -1,4 +1,4 @@
-# Update a Brickwright dependency
+# Update a CrispWright dependency
 
 Start with the change in its owning repository. Use a reviewed upstream
 commit and compare it with the current pin in
@@ -6,7 +6,7 @@ commit and compare it with the current pin in
 so you can spot changes to interfaces, examples, or generated files that
 were outside the original fix.
 
-| What is being updated | How Brickwright consumes it |
+| What is being updated | How CrispWright consumes it |
 | --- | --- |
 | `bw-board` or `bw-circuit-ui` | npm installs the package at an exact Git commit in both the root and GUI |
 | `sb3-creator` | Sync the compiler and shared gallery from the same commit, then review the overlay and its mirrors |
@@ -17,7 +17,7 @@ For compiler bundles, see the [compiler qualification reference](ACK-EXECUTION-Q
 
 ## Move a board or circuit package pin
 
-From the Brickwright root, use Node.js 22. Set `BW_BOARD_SHA` to the reviewed
+From the CrispWright root, use Node.js 22. Set `BW_BOARD_SHA` to the reviewed
 40-character commit for a board update, then run:
 
 ```sh

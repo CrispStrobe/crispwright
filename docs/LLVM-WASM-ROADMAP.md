@@ -18,7 +18,7 @@ existing compiler releases or their qualification scope.
 
 ## Current scope
 
-Brickwright pins [CrispLLVM v0.4.0](https://github.com/CrispStrobe/CrispLLVM/releases/tag/v0.4.0)
+CrispWright pins [CrispLLVM v0.4.0](https://github.com/CrispStrobe/CrispLLVM/releases/tag/v0.4.0)
 with adapter 0.7.0. See the [compiler walkthroughs](COMPILER-WORKFLOWS.md#compile-c-in-the-browser-with-clang)
 for the offline C, WASI C++20, and RV32 workflows, and the
 [Code guide](CODE-IDE.md#c-with-crispllvm) for STM32 debugging.
@@ -101,12 +101,12 @@ reproducible compiler builds, the Worker API, runtime packages and release
 evidence. Its [plan](https://github.com/CrispStrobe/CrispLLVM/blob/main/PLAN.md)
 tracks active supplier tasks and its [history](https://github.com/CrispStrobe/CrispLLVM/blob/main/HISTORY.md)
 records completed work. This document defines the shared acceptance criteria.
-Brickwright owns the application integration and its browser checks.
+CrispWright owns the application integration and its browser checks.
 
 | Repository | Responsibility |
 | --- | --- |
 | **CrispLLVM** | Source/toolchain pins, small patches, native build tools, WASM-hosted Clang/LLD, generic worker interface, target packages, manifests, tests and releases. Keep compiler sources in a build cache, not vendored into this repository. |
-| **Brickwright — existing** | Package installation, Code routes, diagnostics, project persistence and actual editor-to-runner journeys. Consume immutable supplier artifacts. |
+| **CrispWright — existing** | Package installation, Code routes, diagnostics, project persistence and actual editor-to-runner journeys. Consume immutable supplier artifacts. |
 | **CrispLib — existing** | Existing C89 API, bindings and known-answer vectors; qualify selected compiler/ABI combinations upstream. |
 | **crispbasic / CrispLogo — existing** | Generated-C semantics, runtime requirements and source maps. Fix exporter assumptions in their owning repositories. |
 | **bw-board — existing** | Machine loaders, CPU execution and debug hooks. Change it only for a demonstrated missing capability, then adopt its exact pin. |
@@ -171,13 +171,13 @@ do not assume LLVM backends are browser-loadable plugins.
 ## Delivery order
 
 **LLVM-00 → LLVM-01 → LLVM-02 → LLVM-03 → LLVM-04** covers the source
-build, Worker, offline package and first Brickwright route. LLVM-05 extends
+build, Worker, offline package and first CrispWright route. LLVM-05 extends
 that chain to native output on RV32. The ARM, AVR, generated-C, MOS, Z80
 and Xtensa profiles have independent checks. LLVM-12–14 cover runtime
 support, language services and debugging.
 
 Status of each task is tracked by its owner: CrispLLVM `PLAN.md` for supplier
-work, this repository's plans for LLVM-04 and the Brickwright halves of later
+work, this repository's plans for LLVM-04 and the CrispWright halves of later
 tasks. Each needs a scoped branch/PR in its owning
 repository. Claim implementation ownership under that repository's current
 rules when work begins; this planning document claims no implementation lane.
@@ -258,9 +258,9 @@ download time and engine caches, and report JS/engine overhead where measurable.
 If the pack misses a budget, profile or split it and record a justified decision
 before product admission. Larger C++ projects need a separate benchmark class.
 
-### LLVM-04 — Integrate the first route into Brickwright
+### LLVM-04 — Integrate the first route into CrispWright
 
-**P0 · Brickwright · depends on LLVM-03.** Extend the existing
+**P0 · CrispWright · depends on LLVM-03.** Extend the existing
 [package inventory](../overlay/scratch-gui/src/lib/runtime-package-inventory.json)
 and installation/cache machinery with a bounded generalization from its
 SDCC-specific schema. Add LLVM to the existing
@@ -285,7 +285,7 @@ do not claim a finished multi-file workspace from the supplier fixture alone.
 
 ### LLVM-05 — Prove native cross-compilation on the existing RV32 console
 
-**P1 · CrispLLVM + Brickwright; bw-board only if needed · depends on LLVM-04.**
+**P1 · CrispLLVM + CrispWright; bw-board only if needed · depends on LLVM-04.**
 Add the RISC-V backend and one precise RV32 ISA/ABI profile matching the current
 console runner. Package permitted startup, linker layout and required builtins;
 do not infer ESP32-C3/C6 board support from this console result.
@@ -299,7 +299,7 @@ Record flash/image bytes, static RAM and measured stack use where available.
 
 ### LLVM-06 — Qualify one ARM board
 
-**P1 · CrispLLVM + Brickwright · depends on LLVM-05's common image contract.**
+**P1 · CrispLLVM + CrispWright · depends on LLVM-05's common image contract.**
 Start with the existing STM32F103 Cortex-M3 route. Pin its CPU/Thumb/float ABI,
 memory map, vector table, reset code and compiler builtins. Additional ARM
 boards, including Pico, micro:bit and PyBadge, are separate follow-up profiles.
@@ -312,7 +312,7 @@ separate capability; an emulator result cannot mark it complete.
 
 ### LLVM-07 — Qualify AVR without assuming linker/runtime completeness
 
-**P1 · CrispLLVM + Brickwright · depends on LLVM-05's common image contract.**
+**P1 · CrispLLVM + CrispWright · depends on LLVM-05's common image contract.**
 Start with integer freestanding C for ATmega328P/Uno. Exercise the selected
 LLD revision against actual AVR relocations and runtime helpers before choosing
 it. A required non-permitted production linker/runtime is a blocked gate, not
@@ -330,7 +330,7 @@ does not qualify LLVM as a drop-in backend for that generated-C profile.
 
 ### LLVM-08 — Admit CrispLib and generated-C consumers independently
 
-**P1 · owning suppliers + Brickwright · depends on LLVM-04; native profiles also
+**P1 · owning suppliers + CrispWright · depends on LLVM-04; native profiles also
 depend on their target milestone.** Use three independently mergeable slices:
 
 - **LLVM-08a, CrispLib:** compile the existing C89 bindings and selected common
@@ -361,7 +361,7 @@ or LLVM IR generator is implicit here.
 
 ### LLVM-09 — Add the optional MOS pack
 
-**P1 expansion · CrispLLVM + Brickwright · depends on LLVM-05.** The
+**P1 expansion · CrispLLVM + CrispWright · depends on LLVM-05.** The
 [separate browser pack](https://github.com/CrispStrobe/CrispLLVM/releases/tag/mos-v0.1.0)
 targets the existing Eater W65C02 simulator. The SDK libraries use the matching
 native compiler to keep their bitcode and LTO archives compatible with the
@@ -381,7 +381,7 @@ limited opcode/CPU support does not establish it
 
 ### LLVM-10 — Add the optional Z80 pack, then CP/M
 
-**P1 expansion · CrispLLVM + Brickwright · depends on LLVM-05.** Use the
+**P1 expansion · CrispLLVM + CrispWright · depends on LLVM-05.** Use the
 integrated LLVM-Z80 assembler, ELF linker, object conversion and permitted
 builtins. Start with Z80 C and the existing bench's explicit memory/I/O map;
 do not require SDCC or Z88DK tools in the shipped package.
@@ -400,7 +400,7 @@ unless a named ADL consumer requires it.
 
 ### LLVM-11 — Add one Xtensa chip through Espressif LLVM
 
-**P2 · CrispLLVM + Brickwright · depends on LLVM-05.** Choose ESP32 first, pin
+**P2 · CrispLLVM + CrispWright · depends on LLVM-05.** Choose ESP32 first, pin
 the vendor compiler/linker revision and qualify its specific ABI. Keep this
 pack separate from upstream LLVM while its patch requirements differ.
 
@@ -441,7 +441,7 @@ block native app delivery through installed or CI build providers.
 
 ### LLVM-13 — Add C/C++ language intelligence separately
 
-**P2 · CrispLLVM + Brickwright IDE-03 · depends on LLVM-04.**
+**P2 · CrispLLVM + CrispWright IDE-03 · depends on LLVM-04.**
 The [Clang provider](../overlay/scratch-gui/src/lib/code-language-services/crispllvm-c.js)
 uses the installed compiler through the [existing language-service API](CODE-IDE-ROADMAP.md#ide-03--completion-and-navigation).
 After a general release includes symbol queries, repeat the editor checks
@@ -454,7 +454,7 @@ Keep its payload lazy and measure its memory separately from compilation.
 
 ### LLVM-14 — Bind debug information to real machine sessions
 
-**P2 · CrispLLVM + bw-board + Brickwright IDE-05/06 · depends on a qualified
+**P2 · CrispLLVM + bw-board + CrispWright IDE-05/06 · depends on a qualified
 native target.** Emit supported DWARF/map data and adapt it to the existing
 source/image and debug-session contracts. Start with one target at `-O0`.
 
@@ -474,7 +474,7 @@ machine evidence that passed. Distinguish backend present, object generated,
 image linked, simulator execution, hardware execution and debugger support.
 Unexecuted stages remain unqualified. Two clean builds and package verification
 guard releases; supplier CI covers changed compiler/target surfaces, while
-Brickwright qualifies the exact adopted archive and its user journey.
+CrispWright qualifies the exact adopted archive and its user journey.
 
 Ship only reviewed permissive components under the project's existing policy.
 LLVM uses Apache-2.0 with LLVM exceptions, but SDKs and sysroots have per-component

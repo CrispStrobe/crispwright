@@ -112,10 +112,10 @@ editor with documentation.
 
 Retain the useful interaction idea from Scratch's legacy Cards—small guidance beside
 the live workspace, previous/next navigation, and a Tutorials library—but do not use
-its deck schema as Brickwright's curriculum format. Legacy decks are JSX containing
+its deck schema as CrispWright's curriculum format. Legacy decks are JSX containing
 static image or hosted-video steps. They have no stable content format, prerequisites,
 learner model, language variants, live success checks, progress versioning, circuit or
-instrument state, hardware state, or offline guarantee. Brickwright lessons use
+instrument state, hardware state, or offline guarantee. CrispWright lessons use
 versioned JSON and can be adapted into a legacy Card renderer later; Scratch decks can
 likewise be imported as `presentation`-only lessons through an adapter.
 
@@ -129,7 +129,7 @@ Lessons are organized on independent axes rather than equating age with difficul
 - **Depth:** discover, foundation, practitioner, advanced, research. “Discover” uses
   concrete language and pictures suitable for roughly age 9+, while “research” may
   expect calculus, signal theory, data sheets, and experimental uncertainty.
-- **Representation:** Blocks, Brickwright Code, Python, JavaScript, C, BASIC, and ASM.
+- **Representation:** Blocks, CrispWright Code, Python, JavaScript, C, BASIC, and ASM.
   A lesson names a canonical semantic task and supplies only the variants it can teach
   honestly. Generated previews are not described as independently editable source.
 - **Environment:** simulation, optional hardware, or hardware required. A simulation
@@ -174,7 +174,7 @@ assessment: every step remains manually confirmable.
 The first implementation proves the architecture with curated lessons spanning:
 
 - a battery–resistor–LED closed-path lesson for discover/foundation learners;
-- Blink represented in Blocks, Brickwright Code, Python, JavaScript, and C;
+- Blink represented in Blocks, CrispWright Code, Python, JavaScript, and C;
 - voltage-divider and RC oscilloscope instrument lessons;
 - a controller-widget binding lesson;
 - a breakpoint/step/watch debugger lesson;
@@ -208,12 +208,12 @@ not translations or language variants counted as extra lessons.
    Technical and learner field review remains before editorial finalization.
 3. **One idea, several languages (12 semantic tasks):** sequence, events, loops,
    conditions, variables, procedures, concurrency, state machines, arrays/data,
-   messages, pins/peripherals, and protocols. Blocks and Brickwright Code lead;
+   messages, pins/peripherals, and protocols. Blocks and CrispWright Code lead;
    Python/JavaScript/C variants explain runtime and conversion differences. BASIC
    and ASM enter where their machine model makes the concept clearer.
    **Implementation status:** all twelve bilingual engineering drafts are in the
    catalog. They compare semantic and runtime contracts rather than surface syntax,
-   cover Blocks, Brickwright Code, Python, JavaScript, C, and targeted ASM, and use
+   cover Blocks, CrispWright Code, Python, JavaScript, C, and targeted ASM, and use
    shipped projects to test boundaries, timing, state, data, hardware mapping, and
    interface waveforms. Technical, translation, and learner field review remains.
 4. **Interactive systems (8 lessons):** extension discovery, sensor capability,
@@ -334,7 +334,7 @@ is admitted just by appearing in the inventory.
 Use the [example gallery guide](../docs/EXAMPLE-SURFACES.md) to reproduce an
 example's normal entry point when checking a stale pane, incomplete bench,
 or undocumented setup step. Use the [repository transition plan](../docs/REPOSITORY-RENAME.md)
-for the Brickwright and Brickwright Legacy cutover.
+for the CrispWright and Brickwright Legacy cutover.
 
 ## Verification of 19 December 2026
 

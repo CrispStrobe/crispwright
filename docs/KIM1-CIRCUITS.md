@@ -1,4 +1,4 @@
-# KIM-1 in Brickwright Circuits
+# KIM-1 in CrispWright Circuits
 
 ## Expansions in Circuits
 
@@ -22,7 +22,7 @@ The [KIM expansion demos](https://github.com/CrispStrobe/brickwright-media-lab/t
 provide original paper tapes, a RAM map and a sector image. The
 [CP/M-65 pack](https://github.com/CrispStrobe/brickwright-media-lab/tree/main/projects/kim1-cpm65)
 includes verified download commands for SPI, Corsham, and K-1013 boot
-media. Select **Use Brickwright ROM** and **TTY**, enable expanded RAM,
+media. Select **Use CrispWright ROM** and **TTY**, enable expanded RAM,
 mount the matching disk and import its tape. Send `0200 G` in the TTY
 terminal to reach the CP/M prompt.
 
@@ -64,14 +64,14 @@ cc65 installed.
 node packages/crisp-basic/bin/crispbasic.mjs compile program.bas --target kim1 -o program.hex
 ```
 
-In the KIM-1 trainer, select **Use Brickwright ROM** and **TTY**, then load
+In the KIM-1 trainer, select **Use CrispWright ROM** and **TTY**, then load
 `program.hex` using the trainer’s program importer. Intel HEX uses expanded
 RAM at `$2000`. Send `2000 G` in the monitor terminal. Program output appears
 in the TTY before control returns to the monitor prompt.
 
 ## Implementation and scope
 
-The engine belongs to **bw-board**; the panel, palette, connector and controls belong to **bw-circuit-ui**. Brickwright consumes exact supplier revisions from `vendor-pins.json`. There is no app-local duplicate of the emulator.
+The engine belongs to **bw-board**; the panel, palette, connector and controls belong to **bw-circuit-ui**. CrispWright consumes exact supplier revisions from `vendor-pins.json`. There is no app-local duplicate of the emulator.
 
 The CPU implements the 151 documented NMOS 6502 opcodes and their architectural cycle counts, including decimal arithmetic, indirect-JMP page wrapping, read-modify-write behavior and the JSR operand/stack overlap case. The CPU reuses this project's original MIT W65C02 instruction plumbing with a separate NMOS profile. The monitor, memory map, 6530-style ports/timers and demonstrations are independently written.
 
@@ -80,7 +80,7 @@ banks. To open a paper tape, choose **Open…** and **Load program** in **Code �
 bytes. Paper tape (.pap and .ptp) and Intel HEX can enable expansion RAM.
 Circuit saves preserve the accepted program and its expansion map.
 
-For hardware mode, open **Firmware and TTY** and choose **Use Brickwright ROM**.
+For hardware mode, open **Firmware and TTY** and choose **Use CrispWright ROM**.
 The independent 2 KiB monitor drives the keypad and display through the 6530
 at the simulated 1 MHz clock. It provides a 300-baud terminal and its own
 paper-tape load and dump commands. Use the keypad to select a program entry
@@ -115,9 +115,9 @@ References: [MOS manuals](https://bitsavers.trailing-edge.com/components/mosTech
 
 The NMOS CPU passed 1,510,000 generated reference cases: 10,000 for each documented opcode, checking registers, memory, cycle totals and every ordered bus transaction. Asynchronous interrupt races and electrical waveforms need separate qualification. The source-bound receipt and reproducible harness live in the engine repository.
 
-The circuit UI has focused engine/connector/persistence tests and a real Chromium interaction gate. `scripts/verify-kim1-circuits-browser.mjs` exercises the KIM-1 through the built Brickwright application and its example gallery. A passing upstream designer harness alone is not a claim that the full app was built or tested; the actual run results remain the authority.
+The circuit UI has focused engine/connector/persistence tests and a real Chromium interaction gate. `scripts/verify-kim1-circuits-browser.mjs` exercises the KIM-1 through the built CrispWright application and its example gallery. A passing upstream designer harness alone is not a claim that the full app was built or tested; the actual run results remain the authority.
 
-## Brickwright ROM qualification
+## CrispWright ROM qualification
 
 The replacement passed the original-ROM comparison for keypad entry, GO, ST,
 SST, TTY input and the serial paper-tape loader. It also passed checksum
@@ -128,7 +128,7 @@ a fixed 300-baud TTY profile.
 
 ## Baseline qualification
 
-The tested implementation is Brickwright `1512f923b42d64ab13dfdba969ef02fc1591bc8d`, with **bw-board** `e834b270cd21ca90be4407610566cdd75750168d` and **bw-circuit-ui** `a76feb3000e30902537ef986c8c4c76cecf8e407`. The final evidence/documentation commit does not change that implementation.
+The tested implementation is CrispWright `1512f923b42d64ab13dfdba969ef02fc1591bc8d`, with **bw-board** `e834b270cd21ca90be4407610566cdd75750168d` and **bw-circuit-ui** `a76feb3000e30902537ef986c8c4c76cecf8e407`. The final evidence/documentation commit does not change that implementation.
 
 | Check | Actual result | Evidence |
 | --- | --- | --- |
@@ -136,8 +136,8 @@ The tested implementation is Brickwright `1512f923b42d64ab13dfdba969ef02fc1591bc
 | Focused engine and electrical-circuit tests | 26 passed, 0 failed, 0 skipped | [Supplier receipt](receipts/2026-11-25-kim1-ui.json) |
 | UI integration tests | 10 passed, 0 failed, 0 skipped | [Supplier receipt](receipts/2026-11-25-kim1-ui.json) |
 | Actual CircuitDesigner Chromium interaction | All 11 groups passed | [Upstream run](https://github.com/CrispStrobe/cw-circuit-ui/actions/runs/45706138128) |
-| Brickwright source suite | 179 passed, 0 failed, 0 skipped | [App job](https://github.com/CrispStrobe/crispwright/actions/runs/45709736264/job/139540746767) |
-| Built Brickwright application in Chromium | All 5 groups passed | [App receipt](receipts/2026-11-25-kim1-app.json), [app job](https://github.com/CrispStrobe/crispwright/actions/runs/45709736264/job/139540746767) |
+| CrispWright source suite | 179 passed, 0 failed, 0 skipped | [App job](https://github.com/CrispStrobe/crispwright/actions/runs/45709736264/job/139540746767) |
+| Built CrispWright application in Chromium | All 5 groups passed | [App receipt](receipts/2026-11-25-kim1-app.json), [app job](https://github.com/CrispStrobe/crispwright/actions/runs/45709736264/job/139540746767) |
 
 The CPU oracle checks registers, final RAM and instruction cycle totals for 10,000 generated cases per documented opcode. It does not grade every bus transaction or asynchronous interrupt timing.
 

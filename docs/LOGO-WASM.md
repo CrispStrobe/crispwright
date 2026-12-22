@@ -4,7 +4,7 @@
 
 The initial supplier CL03 runtime is qualified in Linux Chromium and merged in
 [pico-logo #5](https://github.com/CrispStrobe/pico-logo/pull/5). This first CL04
-slice admits that exact package into Brickwright's static assets. It preserves
+slice admits that exact package into CrispWright's static assets. It preserves
 the supplier modules, WASM, original square and eight notice files unchanged.
 It does not register a new Code profile. The existing Logo choice still follows
 its independently owned Berkeley DOS guest route.
@@ -69,7 +69,7 @@ the loader and WASM against the original build receipt.
 The default PR source suite includes the package tests. Their WASM checks
 execute the original compiled module from the relocated package; they are
 distinct from the supplier's real-browser acceptance and the pending
-Brickwright Code/Controller journey.
+CrispWright Code/Controller journey.
 
 ## Runtime contract for the next Code adapter
 
@@ -111,6 +111,6 @@ before changing registry, importer, toolbar or persistence files.
 
 The supplier browser result covers Chromium 151.0.7922.34 on hosted Linux,
 using the package's CSP and a local HTTP server with no external requests.
-It does not establish Brickwright's CSP and routes, Firefox/Safari/WebViews,
+It does not establish CrispWright's CSP and routes, Firefox/Safari/WebViews,
 `file://` loading, installed PWA caching, Tauri or physical-device execution.
 Those claims require their own consumer results.

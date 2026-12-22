@@ -1,6 +1,6 @@
 # Character animation source versions
 
-BrickWright's default character-animation host uses MakeCode's `v0.1.0` API.
+CrispWright's default character-animation host uses MakeCode's `v0.1.0` API.
 The older `v0.0.2` source has a separate host and version selection. Its immutable
 source is [Microsoft commit a8df7de6](https://github.com/microsoft/arcade-character-animations/tree/a8df7de6f7073b553976b9e47fbfadebcdc4f0ec),
 retained with its MIT notice in

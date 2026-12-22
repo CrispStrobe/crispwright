@@ -64,7 +64,7 @@ prevents a source requirement such as `fetch-import` from becoming authority.
 - [x] Bind a non-user-controlled worker identity to the verified pin at
   allocation. Preserve registration, `getInfo`, opcode calls, async replies,
   errors, locale and teardown through central dispatch.
-- [x] Keep bundled BrickWright extensions on their existing internal path;
+- [x] Keep bundled CrispWright extensions on their existing internal path;
   migrate the zero-capability compatible cohort first and publish measured
   migrated/deferred counts rather than claiming all-gallery isolation early.
 

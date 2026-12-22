@@ -1,4 +1,4 @@
-# Brickwright plan
+# CrispWright plan
 
 Rules for this file (read before editing):
 
@@ -45,17 +45,17 @@ Rules for this file (read before editing):
 - EMBED-0: inventory file provenance, supplier ownership and media terms; define versioned CPU and machine APIs.
   *Done when:* the inventory and API boundaries are recorded in docs/REUSABLE-EMULATORS.md.
 - EMBED-1/2: a reusable 6502/65C02 package, then Z80 with CP/M and Spectrum profiles separate from the CPU.
-  *Done when:* an external CLI and one Brickwright consumer pass against the same artifact.
+  *Done when:* an external CLI and one CrispWright consumer pass against the same artifact.
 - EMBED-3/4: standalone x86 PC runner on the shared worker; then CARDIAC, CP1, Microtronic, circuit simulation, RV32.
   *Done when:* each package meets its release criteria in docs/REUSABLE-EMULATORS.md, after the license audit.
 - EMBED-5: versioned ESM/TypeScript API, CLI and browser worker; W65C02 and NMOS 6502 first, then Z80.
-  *Done when:* an external consumer and Brickwright use the same release and pass the same fixture.
+  *Done when:* an external consumer and CrispWright use the same release and pass the same fixture.
 - EMBED-6/7: standalone Node/V8 and Deno binaries on macOS, Linux, Windows; then measure Bun and QuickJS on the same fixtures.
   *Done when:* the runtime choice is backed by guest parity, size, startup, throughput and clean-target runs.
 - EMBED-8: Porffor native AOT of the unchanged 6502 and Z80 cores.
   *Done when:* the generated C is reproducible and matches the reference CPU and bus traces on every advertised target.
 - EMBED-9: embeddable browser player and Tauri installers; other desktop architectures and mobile separately.
-  *Done when:* one session API drives standalone and Brickwright surfaces and each installer passes signed clean-machine checks.
+  *Done when:* one session API drives standalone and CrispWright surfaces and each installer passes signed clean-machine checks.
 - EMBED-10: repeat x86 timing comparisons on a quiet host and add TOPBENCH and Whetstone before changing the default runtime.
   *Done when:* repeated FreeDOS, TOPBENCH and Whetstone runs agree on guest outcomes with valid baseline and candidate comparisons.
 
@@ -146,7 +146,7 @@ Rules for this file (read before editing):
 - P4 · Complete the remaining processor, lab and graphics tasks and compare wired logic with exported HDL.
   *Done when:* each named design passes its own reference and fault tests, and FPGA-03–05 record synthesis, trace parity and hardware results separately.
 
-- Retrocomputer/console breadboards · RB-P0–P5 · deliver the [strict permissive profile and machine tasks](docs/BREADBOARD-ROADMAP.md#retrocomputer-and-console-breadboards) across Brickwright, bw-board, bw-circuit-ui and bw-parts. Prioritize Spectrum, CPC and C64; then MSX1/SG-1000, VIC-20, NES, Atari 2600, Master System, Game Boy/Color, Apple II and Amiga as their dependencies qualify.
+- Retrocomputer/console breadboards · RB-P0–P5 · deliver the [strict permissive profile and machine tasks](docs/BREADBOARD-ROADMAP.md#retrocomputer-and-console-breadboards) across CrispWright, bw-board, bw-circuit-ui and bw-parts. Prioritize Spectrum, CPC and C64; then MSX1/SG-1000, VIC-20, NES, Atari 2600, Master System, Game Boy/Color, Apple II and Amiga as their dependencies qualify.
   *Done when:* each machine meets its own original-ROM, wiring/fault, debugger and delivery DoD, and the RB-LIC gates establish the full required permissive dependency/asset/tool chain, including remediation of current MPL packages. Track independently qualified simulation and hardware claims.
 
 ## Circuits, instruments and CrispLib peripherals — [notes](notes/circuits.md)

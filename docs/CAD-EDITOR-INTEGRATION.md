@@ -1,6 +1,6 @@
 # Optional CAD Editor
 
-The CAD tab is a host for Brickwright CAD's existing editor and core. There is
+The CAD tab is a host for CrispWright CAD's existing editor and core. There is
 no second CAD implementation in Lite. Build the SDK in the CAD repository and
 pin its browser bundle, worker, WASM and notices here:
 
@@ -19,7 +19,7 @@ commit and SHA-256 of every file. The SDK uses the same `mountCadEditor`,
 `createCadSession`, document validation, geometry worker, shape library,
 precision controls and selection arithmetic as standalone CAD. Host callbacks
 provide file import/export, autosave and the global Undo/Redo surface. Native
-exports use Brickwright's existing Files/share integration.
+exports use CrispWright's existing Files/share integration.
 
 The app asks for `sdk.js` and `cad-assets/manifold.wasm` with the SDK's commit in the address (`?v=<commit>`, set at build time
 by `PinnedCadSdkPlugin`). Their names stay the same across updates and the service worker answers them from its cache first, so
@@ -106,7 +106,7 @@ The simulation, renderer and model catalogue stay in the shared CAD SDK; host
 changes provide visibility, SB3 persistence and program commands rather than a
 forked editor. Pin the complete SDK directory, including its lazy catalogue
 chunks, workers, WASM and notices. A pin update does not replace an installed
-Brickwright binary; that application must be rebuilt to ship the new bundle.
+CrispWright binary; that application must be rebuilt to ship the new bundle.
 
 ## Shared fixes upstreamed on 15 November 2026
 
@@ -176,7 +176,7 @@ Over the previous pin (`75c519f9`), this brings:
 - **Small UX & agent improvements (P33)** (MCP `--tool-groups` / `CAD_MCP_TOOL_GROUPS` filtering, actionable localized `fix` hints on every MCP error, and automatic undo when a move breaks a working exact feature);
 - **UX fixes & 7 performance rounds**: fixes click-hold-drag-release snap-back and drag/resize flickering in the viewport, moves the imported-mesh bar into the Properties panel; adds bounded per-body mesh/repair LRU caches, O(N) sticky-regex code lexer + compile cache, read-only document validation, in-place rigid viewport mesh transforms, and 12× faster direct typed-array creased normals and crease edges;
 - **LDraw concentric wheel/gear ring gap fill & fast multi-rim closing (P4b)**, **IGES 5.3 conic/spline/408 coverage (P6)**, **revision diff & sweep gaps (P5)**, and **`.lyl` round roofs/pyramids/text (P4)**;
-- Updated the 6 BrickWright CAD browser gate scripts (`verify-cad-{command-palette,mirror,pattern,dwg,dxf-region,outline-constraints}-browser.mjs`) for P39 non-modal `region` tool panels (`Apply`/`Cancel`), `'Import DXF, DWG or SVG outline'`, and the improved conflicting-constraint diagnostic message.
+- Updated the 6 CrispWright CAD browser gate scripts (`verify-cad-{command-palette,mirror,pattern,dwg,dxf-region,outline-constraints}-browser.mjs`) for P39 non-modal `region` tool panels (`Apply`/`Cancel`), `'Import DXF, DWG or SVG outline'`, and the improved conflicting-constraint diagnostic message.
 
 ## Exact kernel 0.1.18, freeform slice 2, STEP defeaturing, P21 picks & face plane picker (17 December 2026)
 
@@ -185,7 +185,7 @@ Over the previous pin (`01f3c7cf`), this brings:
 - **`@crispcad/exact-kernel@0.1.18`** (`removeFillets` / `removeFaces`, `smlibwasm` unchanged) wired into STEP-to-features (P36b) to defeature 3-corner fillet patches and curved-edge rolling-ball/torus fillets back to parametric `exact-feature` fillets;
 - **Freeform modelling slice 2 (P12d)**: *From selection*, *Reach* soft-selection slider, *Curvature* per-vertex colour map, and *Show cage* toggle;
 - **Parameter sweep exact hole checks (P34)** and **agent asking follow-ups (P21)** (`pick: 'points' | 'sketch'` and CAD Script `variants`);
-- **Face plane picker in BrickWright's Send-to-CAD dialog (P14)** (`overlay/scratch-gui/src/components/gui/costume-precision.jsx`): when the CAD editor is mounted, the *Sketch plane* picker offers the tapped flat face (`editor.sketchFaceTarget()`) and flat faces of the selected body (`editor.sketchFaces()`) alongside `XY`, `XZ`, `YZ`.
+- **Face plane picker in CrispWright's Send-to-CAD dialog (P14)** (`overlay/scratch-gui/src/components/gui/costume-precision.jsx`): when the CAD editor is mounted, the *Sketch plane* picker offers the tapped flat face (`editor.sketchFaceTarget()`) and flat faces of the selected body (`editor.sketchFaces()`) alongside `XY`, `XZ`, `YZ`.
 
 ## Modelling tools in the view, sheet metal, checked exact results; licences, LDraw, stable face names (15 December 2026)
 
@@ -481,7 +481,7 @@ follow this SDK.
 Lite pins CrispCAD SDK `422e5675f180ddb9febd34af2fe7114bd567092b` (previously
 `3336b7a`), CrispCAD main. Over `3336b7a` it brings:
 
-- **Assemblies, document version 51** (CrispCAD `9307d42`, BrickWright proof
+- **Assemblies, document version 51** (CrispCAD `9307d42`, CrispWright proof
   `b14f359`): linked instances (`instance` nodes that place another copy of a
   part and follow its edits; Unlink makes an independent copy), mates
   (coincident, concentric, distance) between stable face names, solved in the
@@ -512,7 +512,7 @@ manufacturing…**. No host code changed for this sync.
 
 Until this sync the vendored editor refused documents of versions 51 and 52.
 CrispCAD's `npm run verify:brickwright` round-trips one document of each
-version from 41 to 52 through the real BrickWright writer and loader: version 51
+version from 41 to 52 through the real CrispWright writer and loader: version 51
 two linked instances of one part with a coincident and a concentric mate
 (measured exactly like their part, following an edit of the part, the mates
 still satisfied), version 52 two datums and two tolerance frames on exact faces
@@ -552,7 +552,7 @@ passes `--expect-absent`.
 ## Assemblies, split, materials and drawing export: document versions 48 to 50 and kernel 0.1.11 (28 November 2026)
 
 Lite pins CrispCAD SDK `3336b7aa70a8dceec4c1f82f6861fe8e1c2be896` (previously
-`811bc99`): CrispCAD main `4b6421a` plus the BrickWright round-trip proof for
+`811bc99`): CrispCAD main `4b6421a` plus the CrispWright round-trip proof for
 document versions 48 to 50 (`3336b7a`). Over `811bc99` it brings:
 
 - **Exact drawing follow-ups, document version 48** (CrispCAD `e4477f4`):
@@ -578,7 +578,7 @@ document versions 48 to 50 (`3336b7a`). Over `811bc99` it brings:
   Configurations…, Check mechanism…, Insert planetary gear set), Export drawing,
   Materials and mass…, Inspect surface blends…, STEP evidence… and Split body….
 
-Host side in BrickWright:
+Host side in CrispWright:
 
 - The CAD tab's File menu picks the new sections up from `editor.menuItems()`
   with no new code: **Assemblies** is a new File submenu; **Drawings and
@@ -594,10 +594,10 @@ Host side in BrickWright:
   item (moved up to fit) instead of being clipped by the scrolling list
   (`menu.jsx`).
 
-BrickWright's SB3 bundle keeps `brickwright/cad.json` byte for byte at every
+CrispWright's SB3 bundle keeps `brickwright/cad.json` byte for byte at every
 version; until this sync the vendored editor refused documents of versions 48 to
 50. CrispCAD's `npm run verify:brickwright` now round-trips one document of each
-version from 41 to 50 through the real BrickWright writer and loader: version 48
+version from 41 to 50 through the real CrispWright writer and loader: version 48
 an exact assembly sheet with automatic dimensions, version 49 both sides of a
 split block (5400 + 3600 mm³ in Manifold and in the exact kernel), version 50
 nested groups, an exploded view inside a group with a sheet drawn in it, two
@@ -636,7 +636,7 @@ and save at their versions; a version 46 document opens and saves at 46; a
 150-hole rim fillet is refused with the tablet-limits message before the kernel
 runs. The `BW_ENABLE_CAD=0` build passes `--expect-absent`.
 
-## The CAD editor's menu in BrickWright's File menu (27 November 2026)
+## The CAD editor's menu in CrispWright's File menu (27 November 2026)
 
 Lite pins CrispCAD SDK `811bc9977e3558bf2c1df712b450817fb9160716` (vendored for
 the motion-trail work, see CAD-ROBOT-PROJECTS.md), which contains everything
@@ -648,7 +648,7 @@ menus, not only from the CAD terminal (CrispCAD convergence Phase 7.1):
   (`editor-menu.ts`: command, label, section, availability, whether it loads the
   exact kernel); `editor.menuItems()` returns it translated with each item's
   enabled state, and the host runs `editor.executeCommand(item.command)`.
-  `cad-tab.jsx` only maps it onto BrickWright's menus; a command CrispCAD adds to
+  `cad-tab.jsx` only maps it onto CrispWright's menus; a command CrispCAD adds to
   the definition appears here with the next pin.
 - **File menu** (at the left of the CAD tab's bar with the compact chrome, in the
   menu bar otherwise): after the existing CAD items, **Import STEP as exact
@@ -714,7 +714,7 @@ tests fail the same way without this change.
 
 Lite pins CrispCAD SDK `02287df59bdb8ba7f3685a9241dd6b299276b1c3` (previously
 `afb2984b`, the robot-wiring pin; the last section here described `68666ce`).
-`02287df` is CrispCAD main `80d8666` plus the BrickWright round-trip proof for
+`02287df` is CrispCAD main `80d8666` plus the CrispWright round-trip proof for
 document versions 44 to 46. Over `68666ce` the exact-modeling side brings:
 
 - **Exact kernel 0.1.10** (CrispCAD `083a85f`, release `exact-kernel-v0.1.10`,
@@ -747,10 +747,10 @@ document versions 44 to 46. Over `68666ce` the exact-modeling side brings:
   2 s). **Journal export** writes parametric profiles and Booleans of portable
   bodies as CAD Script (`7264e9a`).
 
-BrickWright's SB3 bundle keeps `brickwright/cad.json` byte for byte at every
+CrispWright's SB3 bundle keeps `brickwright/cad.json` byte for byte at every
 version; until this sync the vendored editor refused version 46 documents.
 CrispCAD's `npm run verify:brickwright` now round-trips one document of each
-version from 41 to 46 through the real BrickWright writer and loader (`02287df`).
+version from 41 to 46 through the real CrispWright writer and loader (`02287df`).
 The 22 robot projects were regenerated from this pin with
 `npm run gen:cad-robots`: they are byte-identical to the committed ones, so
 `static/cad-robots` is unchanged, and `npm run gen:cad-robots:check` passes.
@@ -774,7 +774,7 @@ in the dialog's edge drawing chamfer it to exactly 5880 mm³ with two stable
 edge references, and after a reload Manifold displays it with no request under
 `assets/exact/`. A version 46 paired-loft document opens (6000 mm³), edits and
 saves at version 46. The `BW_ENABLE_CAD=0` build passes `--expect-absent`.
-Picking edges in the 3D view itself was not driven in BrickWright (the dialog's
+Picking edges in the 3D view itself was not driven in CrispWright (the dialog's
 button is present); CrispCAD's `exact-edge-pick-viewport` spec covers it.
 
 ## Exact kernel 0.1.7 and faster shape thumbnails (26 November 2026)

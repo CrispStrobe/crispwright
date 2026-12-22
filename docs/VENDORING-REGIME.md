@@ -1,6 +1,6 @@
 # The vendoring regime
 
-This reference records Brickwright's package ownership rules and the
+This reference records CrispWright's package ownership rules and the
 history behind them. For the commands used to move and verify a pin,
 see [Dependency updates](DEPENDENCY-UPDATES.md).
 

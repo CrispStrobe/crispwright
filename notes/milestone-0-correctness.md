@@ -131,7 +131,7 @@ covers 7 of the index's 26 fields against the world and NAMES the other 19 with 
 that holds each, so a 27th field fails until somebody decides which it is.
 
 Class E was not in the brief. It was found while sweeping for the others and it is the
-same shape: Brickwright `/` is real division and the C emitter's `/` truncates, so five
+same shape: CrispWright `/` is real division and the C emitter's `/` truncates, so five
 examples were **correct under VM execution and dead on hardware** — which is precisely
 the gap the VM-execution gate cannot see, because in the VM they work.
 

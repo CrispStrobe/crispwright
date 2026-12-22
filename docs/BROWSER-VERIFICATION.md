@@ -1,6 +1,6 @@
 # Browser verification
 
-BrickWright Lite has two complementary browser checks:
+CrispWright Lite has two complementary browser checks:
 
 - `verify-gui` drives Chromium against the deployed site. CI runs it.
 - `npm run probe:layout -- --report` drives Firefox against a local production
