@@ -753,6 +753,9 @@ game_continue_after_tile_move(${resume});`));
             node.name.text === 'image' && name(node.expression) !== 'assets';
     }
     const usesColorCodedTilemap = projectDependencies?.['color-coded-tilemap'] === '*';
+    const changesTilemap = containsOperation(file, node => ts.isCallExpression(node) &&
+        ['tiles.setCurrentTilemap', 'tiles.setTilemap', 'tiles.loadMap'].includes(name(node.expression)));
+    const mayInstallTilemap = changesTilemap || usesColorCodedTilemap;
     // A standalone editor listing has no package manifest. Its browser input
     // calls bind directly to the same pinned built-in operations as project builds.
     const usesBrowserEvents = !projectFiles?.['pxt.json'] || projectDependencies?.['browser-events'] === '*';
@@ -4912,7 +4915,11 @@ if (game_has_ended()) goto arcade_script_end;`;
             if (!syncCallback(callback, 2)) {
                 refuse(callback, 'Expected a synchronous wall callback with sprite and location parameters.');
             }
-            addContact(wallHits, 'wall_hit', spriteKind(kind), callback, statement);
+            const kindValue = spriteKind(kind);
+            // Wall callbacks belong to tilemap collisions. A screen edge by
+            // itself cannot dispatch one, even for a projectile that bounces.
+            if (!mayInstallTilemap && containsOperation(callback.body, blocksOnMusic)) continue;
+            addContact(wallHits, 'wall_hit', kindValue, callback, statement);
         } else if (api === 'scene.onOverlapTile') {
             if (tileOverlaps.length === maxTileOverlapHandlers) refuse(form, `Use up to ${maxTileOverlapHandlers} tile overlap registrations.`);
             const [kind, image, callback] = call(form, 3);
@@ -6609,8 +6616,6 @@ arcade_resume_${step}:;`);
             ...effects, ...end
         ], procedure.parameters, procedure.resultType, procedure.paints);
     });
-    const changesTilemap = containsOperation(file, node => ts.isCallExpression(node) &&
-        ['tiles.setCurrentTilemap', 'tiles.setTilemap', 'tiles.loadMap'].includes(name(node.expression)));
 
     const modalCompatibleCalls = new Set([
         'music.tonePlayable', 'music.melodyPlayable', 'music.createSong', 'music.createSoundEffect',
