@@ -27,7 +27,8 @@ export function extractCrispBasicEditorMethods(sourceText) {
         ['    closePicoBasicHardware = error => {', '    async sendPicoBasicToHardware (profile) {'],
         ['    invalidateArcadeReport () {', '    beginArcadeReport () {'],
         ['    ideEditorIdentity () {', '    captureCodeIdeEditor = '],
-        ['    setHighlightedLine (n) {', '    /** Toggle maximize:']
+        // runBasic refuses BBC BASIC on another dialect first (#2639 re-land).
+        ['    refuseBasicDialect (selection, code) {', '    /** Toggle maximize:']
     ].map(([start, end]) => extract(sourceText, start, end)).join('\n');
 }
 
@@ -111,6 +112,8 @@ import {ACK_SOURCE_LANGUAGES} from '/test-gui/lib/bw-lang/ack.js';
 import {recordDiagnostic, diagnosticErrorFields} from '/test-gui/lib/bw-diagnostic-log.js';
 import {CodeProblemsSession, captureCodeProblemContext, sameCodeProblemContext} from '/test-gui/lib/code-problems.js';
 import {isRetroProfile} from '/test-gui/lib/retro-chips.js';
+import {basicDialectChecked, basicDialectRefusal, bbcOnlyFeature} from '/test-gui/lib/basic-dialect-check.js';
+import {CPC6128_DEVICE} from '/test-gui/lib/bw-matrix/capabilities.js';
 import {Icon} from '/test/toolbar/sim-lab-toolbar.js';
 import ElectronFiles from '/test-gui/components/tw-pseudocode/electron-files.js';
 import VduTerminal from '/terminal.js';
