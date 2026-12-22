@@ -363,7 +363,7 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
             }
             if (ordered.has(op) && left.type === 'text' && right.type === 'text') {
                 return {type: 'boolean', code: orderedPair(([a, b]) =>
-                    `(game_text_compare(${a}, ${b}) ${ordered.get(op)} 0)`)};
+                    `(game_text_ordering(${a}, ${b}) ${ordered.get(op)} 0)`)};
             }
             if (arithmetic.has(op) || ordered.has(op)) {
                 requireType(node.left, left, 'number');

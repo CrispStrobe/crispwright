@@ -2712,7 +2712,7 @@ game_continue_after_tile_move(${resume});`));
             const args = nodes.map(node => ({type: 'text',
                 code: values.requireType(node, values.expression(node, scope, 'text'), 'text')}));
             return {type: 'number', code: sequence(nodes, args, ([left, right]) =>
-                `game_text_compare(${left}, ${right})`)};
+                `game_text_compare(${left}, ${right}, __FILE__, __LINE__)`)};
         }
         if (api === 'spriteutils.isDestroyed' && usesSpriteUtil && !scope.has('spriteutils') && !functions.has(api)) {
             const [target] = call(form, 1);
@@ -5708,7 +5708,7 @@ if (game_has_ended()) goto arcade_script_end;`;
         return code;
     }
 
-    function dialogArgument (node, scope, label, multiline, limit, optional = false, encode = dialogLiteral) {
+    function dialogArgument (node, scope, label, multiline, limit, optional = false, encode = dialogLiteral, inspectTitle = false) {
         if (ts.isStringLiteralLike(node)) return {code: encode(node, node.text, multiline, limit)};
         const data = `dialog_${label}`, buffer = data + '_buffer';
         const setup = [`char16_t ${data}[${limit + 1}] = {0};`,
@@ -5754,7 +5754,7 @@ if (game_has_ended()) goto arcade_script_end;`;
             if (boolean) appendText(`((${scalar}) ? u"true" : u"false")`);
             else setup.push(`game_dialog_append_number(&${buffer}, ${scalar}, __FILE__, __LINE__);`);
         }
-        append(node, optional);
+        append(node, optional, inspectTitle);
         return {code, setup: setup.join(' ')};
     }
 
@@ -5803,9 +5803,10 @@ if (game_has_ended()) goto arcade_script_end;`;
     function dialogCall (form, resume, scope) {
         const splash = name(form.expression) === 'game.splash';
         const [first, second] = call(form, splash && form.arguments.length === 1 ? 1 : 2);
-        const text = dialogArgument(first, scope, 'title', !splash, splash ? 160 : 2048);
+        const text = dialogArgument(first, scope, 'title', !splash, splash ? 160 : 2048, false, dialogLiteral, splash);
         let option;
-        if (splash) option = second ? dialogArgument(second, scope, 'subtitle', false, 160, true) : {code: 'NULL'};
+        if (splash) option = second && !values.emptyImage(second, scope) ?
+            dialogArgument(second, scope, 'subtitle', false, 160, true) : {code: 'NULL'};
         else {
             const layout = dialogLayouts.find(value => name(second) === 'DialogLayout.' + value);
             if (!layout) refuse(second, 'Use an Arcade DialogLayout member.');

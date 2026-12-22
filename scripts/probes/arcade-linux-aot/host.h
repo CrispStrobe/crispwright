@@ -461,7 +461,9 @@ struct arcade_text_value game_text_replace_all(struct arcade_text_value value, s
     struct arcade_text_value replacement, const char *source, int line);
 struct arcade_text_value game_text_char_at(struct arcade_text_value value, double index, const char *source, int line);
 int32_t game_text_char_code_at(struct arcade_text_value value, double index, const char *source, int line);
-int32_t game_text_compare(struct arcade_text_value left, struct arcade_text_value right);
+double game_text_ordering(struct arcade_text_value left, struct arcade_text_value right);
+int32_t game_text_compare(struct arcade_text_value left, struct arcade_text_value right,
+    const char *source, int line);
 bool game_text_equal(struct arcade_text_value left, struct arcade_text_value right);
 bool game_text_equal_loose(struct arcade_text_value left, struct arcade_text_value right);
 struct arcade_text_value game_text_from_char_code(double value, const char *source, int line);
