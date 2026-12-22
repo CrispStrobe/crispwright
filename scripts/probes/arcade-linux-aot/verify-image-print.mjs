@@ -39,11 +39,40 @@ controller.B.onEvent(ControllerButtonEvent.Pressed, () => {
 `;
 assert.throws(() => lowerArcadeProbe(source.replace('image.font5 : image.font8', '5 : image.font8')),
     /conditional choice of SDK fonts/);
-assert.throws(() => lowerArcadeProbe(source.replace('nextNumber(), image.font5',
-    'nextNumber(), counter == 4 ? image.font5 : image.font8')), /effectful Image.print arguments/);
-
 const {output, replay} = await createGameplayReplay(import.meta.url);
 const result = await replay('mutable-image-print', source, 13,
     {3: '+a', 5: '-a', 8: '+b', 10: '-b'}, [0, 3, 5, 8, 12]);
 assert.equal(new Set(result.frames.map(frame => frame.sha256)).size, 3);
-await writeFile(join(output, 'receipt.json'), JSON.stringify(result, null, 2) + '\n');
+const evaluation = await replay('image-font-argument-order', `
+scene.setBackgroundColor(8)
+let order = 0
+let art = image.create(80, 56)
+art.fill(2)
+let marker = sprites.create(art, SpriteKind.Player)
+marker.setPosition(80, 60)
+function target(): Image { order = order * 10 + 1; return art }
+function label(): string { order = order * 10 + 2; return "TEST" }
+function x(): number { order = order * 10 + 3; return 3 }
+function y(): number { order = order * 10 + 4; return 5 }
+function color(): number { order = order * 10 + 5; return 7 }
+function small(): boolean { order = order * 10 + 6; return true }
+function choice(): boolean { order = order * 10 + 7; return false }
+function unselected(): boolean { order = 0; return true }
+controller.A.onEvent(ControllerButtonEvent.Pressed, () => {
+    target().print(label(), x(), y(), color(),
+        (small() ? (choice() ? image.font8 : image.font5) : (unselected() ? image.font5 : image.font8)))
+    if (order === 6712345) scene.setBackgroundColor(7)
+})
+controller.B.onEvent(ControllerButtonEvent.Pressed, () => {
+    order = 0
+    target().print(label(), x() + 28, y(), color(), image.font8)
+    if (order === 12345) scene.setBackgroundColor(9)
+})
+controller.left.onEvent(ControllerButtonEvent.Pressed, () => {
+    order = 0
+    target().print(label(), x(), y() + 25)
+    if (order === 1234) scene.setBackgroundColor(5)
+})
+`, 17, {3: '+a', 5: '-a', 8: '+b', 10: '-b', 12: '+left', 14: '-left'}, [0, 3, 5, 8, 12, 16]);
+assert.equal(new Set(evaluation.frames.map(frame => frame.sha256)).size, 4);
+await writeFile(join(output, 'receipt.json'), JSON.stringify({result, evaluation}, null, 2) + '\n');

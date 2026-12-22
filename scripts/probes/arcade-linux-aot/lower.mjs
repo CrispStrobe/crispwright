@@ -3687,10 +3687,6 @@ if (game_has_ended()) goto arcade_script_end;`;
         const args = call(form, form.arguments.length);
         const [text, x, y, color, font] = args;
         const image = member.expression;
-        if (font && ts.isConditionalExpression(unwrapHandler(font)) &&
-                [image, ...args].some(node => hasEvaluationEffect(node) || drawsRandom(node))) {
-            refuse(font, 'Calculate the Arcade font condition and effectful Image.print arguments before the call.');
-        }
         if (!usesMutableImageAssets && !mutableBackdrop(image) && constantImage(image, scope)) {
             refuse(image, 'Clone the read-only Arcade image before changing its pixels.');
         }
@@ -3702,8 +3698,15 @@ if (game_has_ended()) goto arcade_script_end;`;
             {type: 'real', code: color ? coordinateExpression(color, scope) : '1'},
             {type: 'number', code: font ? imagePrintFont(font, scope) : '0'}
         ];
-        return sequence([image, ...args], operands, ordered =>
-            `game_print_image(${ordered.join(', ')}, __FILE__, __LINE__)`) + ';';
+        const print = ordered => `game_print_image(${ordered.join(', ')}, __FILE__, __LINE__)`;
+        if (font && ts.isConditionalExpression(unwrapHandler(font))) {
+            // PXT evaluates the conditional argument before the remaining Image.print operands.
+            const fontValue = temporary('number');
+            const invoke = sequence([image, ...args.slice(0, -1)], operands.slice(0, -1),
+                ordered => print([...ordered, fontValue]));
+            return `((${fontValue} = (${operands.at(-1).code})), ${invoke});`;
+        }
+        return sequence([image, ...args], operands, print) + ';';
     }
 
     const visualCall = (form, scope) => {
