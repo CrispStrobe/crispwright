@@ -3385,6 +3385,47 @@ frame-hash sets changed. Pinned offline PXT built each new native pass.
 
 Production source tested at `4ab0dac4515c45a32159cfe2b4bc6ffb98761ea8`.
 
+### Waiting life-zero and countdown handlers
+
+- `info.onLifeZero`, `info.playerN.onLifeZero` and `info.onCountdownEnd`
+  callbacks can call `pause`, blocking music, `game.splash`,
+  `game.showLongText`, `game.ask` and procedures that wait.
+- Pinned MakeCode runs these callbacks while it draws the HUD. During a
+  `pause`, the last finished frame stays on screen, scene physics and the
+  countdown stand still, and independent scripts and button handlers
+  continue. A dialog draws over the unfinished frame.
+- After the wait, any later players and the countdown get their turn. The
+  sprites above the HUD are then drawn and the frame is shown. The next frame
+  covers the elapsed time.
+- `info.onScore` callbacks that wait are still refused. They suspend the
+  script that changed the score. Sprite movement that waits on a tile
+  callback is also refused inside a waiting HUD callback.
+- MakeCode first shows `game.ask` on its next 200 ms screen flush. The
+  native host shows it at once. The confirmation replay skips those frames.
+
+`verify-waiting-info-handlers.mjs` compares 529 full RGB frames in 11 cases
+with pinned offline PXT. `BW_ARCADE_HUD_WAIT_CASE` selects one case.
+
+The audit verified all 1,199 archived input hashes. Native smoke passed
+for 528 projects, with no prior pass lost and 0 prior smoke
+frame-hash sets changed. Pinned offline PXT built each new native pass.
+
+- `Seif2008/space-game`
+- `DainialPadraig/cardiotachometer`
+- `khushilad/jassi_bday`
+- `andygeers/psalm-27-stronghold`
+- `BenMarcelSaar/toon-strae-version-16-`
+- `githubberx/Arcade-game`
+- `BayneIsCoder/fart-holding-simulator`
+
+Three more projects moved to a later blocker.
+
+- `wannesdr/food-fight` now builds and stops at run time. Its B handler
+  animates `mySprite` while the startup melody still blocks, before the
+  sprite exists. Pinned PXT also faults on that input order.
+- `juliahooper/final-project` needs `info.setLife(info.score() / 10)`.
+- `crazyboy1243/block-craft` needs `game.ask` as a `game.splash` argument.
+
 ### Next Linux Arcade capabilities
 
 - **Hero Run after the first level transition.** Preserve the exact
@@ -3833,6 +3874,8 @@ preserve millisecond precision. Passing `info.countdown()` directly to
 `setScore` or `setLife` truncates toward zero. For general integer
 expressions, use `Math.floor`, `Math.ceil` or `Math.round` on fractional
 countdown reads.
+Life-zero and countdown callbacks can also wait, as described in
+[waiting life-zero and countdown handlers](#waiting-life-zero-and-countdown-handlers).
 Starting a new countdown from `info.onCountdownEnd` preserves the new
 deadline. The renderer uses the pinned seconds, hundredths and minutes
 layouts and the pinned final-seconds color alternation.
@@ -3928,8 +3971,8 @@ read starts that player at three lives. In multiplayer, reaching zero
 clears the live value and fires the player's callback once. The HUD
 continues to show zero while `hasLife()` returns false. Call `setLife()`
 to revive the player. When several players reach zero in one frame,
-callbacks run in player order. Register synchronous life-zero handlers at
-startup. Hiding a life count leaves its callback active. An unhandled multiplayer elimination leaves the match running.
+callbacks run in player order. A handler that waits delays the players
+after it. Register life-zero handlers at startup. Hiding a life count leaves its callback active. An unhandled multiplayer elimination leaves the match running.
 Player 1 retains the single-player automatic loss when the game uses
 the single-player HUD.
 
