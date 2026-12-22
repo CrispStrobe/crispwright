@@ -36,7 +36,17 @@ test('rename-cw rules rewrite the old names and keep the kept identifiers', () =
         '`window.__brickwrightStore`, scripts/lib/brickwright-repository.mjs, Brickwright-Monitor, wasm32-brickwright.'
     ].join('\n'));
     assert.equal(rewrite('docs/EXAMPLE.md', text).hits.length, 0, 'idempotent');
-    assert.equal(rewrite('scripts/example.mjs', input).hits.length, 0, 'code files are a later phase');
+    const code = rewrite('scripts/example.mjs', input).text;
+    assert.match(code, /github\.com\/CrispStrobe\/crispwright\/pull\/12/, 'phase B: repository URLs in code');
+    assert.match(code, /CrispStrobe\/cw-board, designer CrispStrobe\/cw-circuit-ui, bridges CrispStrobe\/crispwright-bridges/);
+    assert.match(code, /Brickwright's editor/, 'UI strings and identifiers are phase D');
+    assert.equal(rewrite('overlay/x.js', "import {setEngine} from 'bw-circuit-ui/engine.js'; // bw-board stays").text,
+        "import {setEngine} from 'cw-circuit-ui/engine.js'; // bw-board stays", 'phase C: the circuit designer key');
+    for (const kept of ['// Copyright (c) 2026 Brickwright contributors', 'BSD-3-Clause, copyright 2026 Brickwright\ncontributors.',
+        "const slug = 'CrispStrobe/brickwright-lite';"]) {
+        assert.equal(rewrite('docs/EXAMPLE.md', kept).text, kept, kept);
+        assert.equal(rewrite('scripts/example.mjs', kept).text, kept, kept);
+    }
 });
 
 test('rename-cw never rewrites historical records, vendored trees or data', () => {

@@ -83,28 +83,49 @@ published URLs or store identity. `KEPT` in `scripts/rename-cw.mjs` masks them.
   into exported data).
 - Store listing text `docs/app-store-metadata.md`.
 
-## Owner decisions
+## Owner decisions (2026-12-22, delegated to the coordinator)
 
-1. The App Store / Play listing name (`docs/app-store-metadata.md`) and the
-   app's display name.
-2. Copyright holder lines "Brickwright contributors" in `LICENSE`,
-   `licenses/` and source headers.
-3. A Vercel project / domain `crispwright.vercel.app`. Until it exists, every
-   production URL stays `brickwright.vercel.app`.
-4. CI artifact and required-check names.
-5. `reference-qualified-instruments.yml` still gates on
-   `github.repository == 'CrispStrobe/brickwright-lite'`, which is false since
-   the rename; it is a sealed study workflow, so it is left alone here.
+1. In-app display name: "CrispWright", in phase D.
+2. Store listings (`docs/app-store-metadata.md`): change at the next release, not here.
+3. "Brickwright contributors" copyright lines: kept.
+4. No `crispwright.vercel.app` for now; every production URL stays `brickwright.vercel.app`.
+5. CI artifact and job names: kept.
+6. `reference-qualified-instruments.yml` gated on
+   `github.repository == 'CrispStrobe/brickwright-lite'` (false since the rename): fixed in
+   phase B by the repository ID, with reviewed reverse hunks
+   (`test/helpers/reviewed-study-repository-identity.mjs`), because the workflow is a sealed
+   completed study (`SEALED_STUDY_FILES` in `test/pin-move-chain.test.mjs`).
 
 ## Phases
 
-- **A (this PR):** script, test, notes; Markdown prose and links.
-- **B:** repo URLs/slugs in code, tests and workflows (with seal reverse-hunks);
-  package key `bw-board` → `cw-board` and root package `crispwright`
-  (lockfile-only, `npm_config_package_lock_only=true`, then
-  `node scripts/worktree-deps.mjs link`); in-repo `bw-board`/`bw-parts` paths.
-- **C:** after cw-circuit-ui#299: pin move, key `bw-circuit-ui` → `cw-circuit-ui`.
+- **A (#2957, in carrier #2948):** script, test, notes; Markdown prose and links in `docs/`,
+  `notes/` and the root.
+- **B, first part (with C):** rules A1–A3 also cover the READMEs under `services/`, `apps/`,
+  `tools/`, `scripts/`, `firmware/`, `examples/`, `curriculum/`, `overlay/`, `packages/`;
+  B1/B2 rewrite this repository's old GitHub URLs and the sibling repo slugs in code, tests
+  and workflows; the root package is `crispwright` (CLI `crispwright`, with `brickwright` and
+  `bwlite` kept as aliases); the study identity gate above.
+- **C (with B):** `bw-circuit-ui` pinned to cw-circuit-ui `a9aa985bce` (#299, the package
+  rename) and its dependency key renamed to `cw-circuit-ui` everywhere: `package.json`,
+  both lockfiles (lockfile-only), `vendor-pins.json`, `vendor-pin-fingerprints.json`,
+  build.yml's fingerprint check, `PACKAGES`, imports, `node_modules/` paths, CI
+  `steps.*.outputs.cw-circuit-ui`, the upstream notice file `cw-circuit-ui.MPL-2.0.txt`.
+- **B, second part (waits for cw-circuit-ui#300):** the `bw-board` key. cw-circuit-ui
+  imports the engine as `bw-board` (peer and dev dependency, 219 import sites), and npm
+  auto-installs peers: renaming crispwright's key first would install a second engine, which
+  `verifySingleEngineResolution` refuses. cw-circuit-ui#300 renames its dependency to
+  `cw-board`; once it is merged, move the pin to its merge commit and rename both sides of
+  `bw-board` in one PR. In-repo `bw-board`/`bw-parts` paths move with it.
 - **D:** product name in UI strings and code identifiers.
+
+Kept by phases B/C, beside the list above:
+- Sealed completed studies are excluded from the script: `reference-qualified-instruments.yml`,
+  `circuit-instrument-regression.yml`, `scripts/lib/reference-qualified-circuits.mjs`
+  (its `SOURCES` keep the key `bw-circuit-ui`), `scripts/lib/instrument-regression-cases.mjs`,
+  `scripts/read-reference-qualified-instruments.py`, and the study script and test keyed by
+  those `SOURCES`. Their checkout paths such as `admitted-sources/bw-circuit-ui` are only
+  directory names.
+- Historical pin records keyed `bw-circuit-ui` inside sealed or dated evidence.
 
 Each phase moves its class from `DEFERRED` to `RULES` and adds the phase to
 `APPLIED`, so `--check` enforces it from then on.
