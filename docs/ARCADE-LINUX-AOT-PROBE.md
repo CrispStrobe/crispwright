@@ -4876,6 +4876,33 @@ Four more projects moved to a later blocker.
 - `crazyboy1243/block-craft` pauses in an unsupported callback.
 - `GoldManeitor/proyecto-taller-profe` removes an item from an Image list.
 
+### Namespace startup and list method audit
+
+The audit verified all 1,199 archived input hashes. Native smoke passed
+for 562 projects. No prior pass was lost and all 558 prior frame-hash sets
+matched. Pinned offline PXT built each new native pass.
+
+- `j-tech2011/stpaddddddy`
+- `GoldManeitor/proyecto-taller-profe`
+- `cle-spec/weather-extension`
+- `ecarter-kvhs/impossible-game---js-only`
+
+Fifteen more projects moved to a later blocker.
+
+- `pelikhan/arcade-webcam` and `NeverStopTheCoder/toggle` use a callback
+  operation outside the value subset.
+- `pelikhan/arcade-browser` and `SzucsKar/treasurehunter` need an unsupported
+  explicit type.
+- `NeverStopTheCoder/level-extension` captures an unsupported type.
+- `MrDGuy/robot`, `NeverStopTheCoder/array-stats`, `Viha123/sprite-visibility`,
+  `lbayerl/pxt-ludwig-assets` and `NeverStopTheCoder/enchating-table-extension`
+  use unsupported expressions.
+- `NeverStopTheCoder/buttons` passes an unnamed Sprite to a procedure.
+- `AbnormalMatrix/chip-8-emulator` calls `game.pushScene`.
+- `ruby168/ruby` places a newly created sprite.
+- `Yumberries/rpg_V2` calls `Image.equals`.
+- `kojima/pxt-2d-action-pack` declares an unsupported namespace member.
+
 ## Packed image literals and procedure parameters
 
 `image.ofBuffer(hex…)` accepts literal packed Arcade artwork. The Linux
