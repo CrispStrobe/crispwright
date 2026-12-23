@@ -218,6 +218,13 @@ const MAX_ANIMATION_FRAME = MAX_SPRITE_IMAGE;
 const OLDER_PALETTE = new Map(Object.entries({'#': 1, T: 2, t: 3, N: 4, n: 5, G: 6, g: 7, R: 10, P: 11, p: 12, O: 13, Y: 14, W: 15}));
 const MAX_ACTION_ANIMATIONS = 32;
 
+const IMAGE_COPIES = new Map([
+    ['clone', image => `game_clone_image(${image}`],
+    ['doubled', image => `game_double_image(${image}, true, true`],
+    ['doubledX', image => `game_double_image(${image}, true, false`],
+    ['doubledY', image => `game_double_image(${image}, false, true`]
+]);
+
 const SPRITE_FLAGS = new Map([
     ['SpriteFlag.Invisible', 'ARCADE_INVISIBLE'],
     ['SpriteFlag.GhostThroughSprites', 'ARCADE_GHOST_THROUGH_SPRITES'],
@@ -228,7 +235,8 @@ const SPRITE_FLAGS = new Map([
     ['SpriteFlag.StayInScreen', 'ARCADE_STAY_IN_SCREEN'],
     ['SpriteFlag.BounceOnWall', 'ARCADE_BOUNCE_ON_WALL'],
     ['SpriteFlag.DestroyOnWall', 'ARCADE_DESTROY_ON_WALL'],
-    ['SpriteFlag.AutoDestroy', 'ARCADE_AUTO_DESTROY']
+    ['SpriteFlag.AutoDestroy', 'ARCADE_AUTO_DESTROY'],
+    ['SpriteFlag.ShowPhysics', 'ARCADE_SHOW_PHYSICS']
 ]);
 
 const LAYER_ALIGNMENTS = new Map([
@@ -236,6 +244,83 @@ const LAYER_ALIGNMENTS = new Map([
     ['BackgroundAlignment.Top', 'ARCADE_ALIGN_TOP'], ['BackgroundAlignment.Bottom', 'ARCADE_ALIGN_BOTTOM'],
     ['BackgroundAlignment.Center', 'ARCADE_ALIGN_CENTER']
 ]);
+
+// Apply source edits and map each later position back to where it was written.
+function editedSource (file, edits) {
+    if (!edits.length) return null;
+    edits.sort((left, right) => left.start - right.start);
+    let source = '', offset = 0;
+    for (const edit of edits) {
+        source += file.text.slice(offset, edit.start);
+        edit.output = source.length;
+        source += edit.text;
+        offset = edit.end;
+    }
+    source += file.text.slice(offset);
+    return {source, originalOffset: position => {
+        const edit = edits.findLast(entry => entry.output <= position);
+        if (!edit) return position;
+        const past = position - edit.output - edit.text.length;
+        return past < 0 ? edit.start : edit.end + past;
+    }};
+}
+
+// Give a let or const that hides an outer project name its own name, because
+// the lowering keeps one meaning per name in each nested scope.
+function renameShadowedLocals (file) {
+    const edits = [], authored = new Map();
+    let count = 0;
+    const localName = id => {
+        let renamed;
+        do renamed = `${id}_local${++count}`; while (file.text.includes(renamed));
+        authored.set(renamed, id);
+        return renamed;
+    };
+    const locals = node => {
+        const names = new Map();
+        const declare = (id, renames) => {
+            if (id && ts.isIdentifier(id)) names.set(id.text, renames);
+        };
+        const list = declarations => declarations?.declarations?.forEach(({name}) =>
+            declare(name, Boolean(declarations.flags & ts.NodeFlags.BlockScoped)));
+        const statements = node.statements ?? node.clauses?.flatMap(clause => [...clause.statements]) ?? [];
+        for (const statement of statements) {
+            if (ts.isVariableStatement(statement)) list(statement.declarationList);
+            else if (ts.isFunctionDeclaration(statement)) declare(statement.name, false);
+        }
+        if (ts.isIterationStatement(node, false) && node.initializer && ts.isVariableDeclarationList(node.initializer)) {
+            list(node.initializer);
+        }
+        node.parameters?.forEach(({name}) => declare(name, false));
+        return names;
+    };
+    const visit = (node, scope) => {
+        if (ts.isIdentifier(node)) {
+            const renamed = scope.get(node.text);
+            const {parent} = node;
+            if (!renamed || parent.name === node && !ts.isVariableDeclaration(parent) && !ts.isShorthandPropertyAssignment(parent) ||
+                ts.isTypeReferenceNode(parent) || ts.isQualifiedName(parent)) return;
+            const text = ts.isShorthandPropertyAssignment(parent) ? `${node.text}: ${renamed}` : renamed;
+            edits.push({start: node.getStart(file), end: node.end, text});
+            return;
+        }
+        const names = ts.isBlock(node) || ts.isCaseBlock(node) || ts.isModuleBlock(node) || ts.isSourceFile(node) ||
+            ts.isIterationStatement(node, false) || ts.isFunctionLike(node) ? locals(node) : null;
+        if (names?.size) {
+            const projectLevel = ts.isModuleBlock(node) || ts.isSourceFile(node);
+            scope = new Map(scope);
+            for (const [id, renames] of names) {
+                scope.set(id, renames && !projectLevel && scope.has(id) ? localName(id) : null);
+            }
+        }
+        ts.forEachChild(node, child => visit(child, scope));
+    };
+    visit(file, new Map());
+    const renamed = editedSource(file, edits);
+    // A diagnostic names the binding as its author wrote it.
+    return renamed && {...renamed, authoredText: text =>
+        text.replace(/\w+_local\d+/g, id => authored.get(id) ?? id)};
+}
 
 // Give a function passed by name the callback form that the event lowering reads.
 function wrapNamedHandlers (file) {
@@ -264,22 +349,7 @@ function wrapNamedHandlers (file) {
             text: `function (${names}) { ${handler.text}(${names}) }`});
     };
     visit(file);
-    if (!edits.length) return null;
-    edits.sort((left, right) => left.start - right.start);
-    let source = '', offset = 0;
-    for (const edit of edits) {
-        source += file.text.slice(offset, edit.start);
-        edit.output = source.length;
-        source += edit.text;
-        offset = edit.end;
-    }
-    source += file.text.slice(offset);
-    return {source, originalOffset: position => {
-        const edit = edits.findLast(entry => entry.output <= position);
-        if (!edit) return position;
-        const past = position - edit.output - edit.text.length;
-        return past < 0 ? edit.start : edit.end + past;
-    }};
+    return editedSource(file, edits);
 }
 
 // Pinned PXT leaves a declaration that nothing uses out of a build, unless its
@@ -370,9 +440,10 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
     }
     let file = ts.createSourceFile(filename, combined, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
     const originalFile = file;
-    let normalizedClasses, wrappedHandlers;
+    let normalizedClasses, renamedLocals, wrappedHandlers;
     const sourceLocation = position => {
         position = wrappedHandlers?.originalOffset(position) ?? position;
+        position = renamedLocals?.originalOffset(position) ?? position;
         position = normalizedClasses?.originalOffset(position) ?? position;
         const {line, character} = originalFile.getLineAndCharacterOfPosition(position);
         const segment = segments.findLast(entry => entry.firstLine <= line);
@@ -383,7 +454,9 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
         const {filename, line, column} = sourceLocation(position);
         return `${filename}:${line}:${column}`;
     };
-    const refuse = (node, message) => { throw new Error(`${at(node.getStart(file))} ${message}`); };
+    const refuse = (node, message) => {
+        throw new Error(`${at(node.getStart(file))} ${renamedLocals?.authoredText(message) ?? message}`);
+    };
     if (file.parseDiagnostics.length) {
         throw new Error(file.parseDiagnostics.map(diagnostic =>
             `${at(diagnostic.start)} ${ts.flattenDiagnosticMessageText(diagnostic.messageText, ' ')}`).join('\n'));
@@ -417,6 +490,10 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
             const diagnostic = file.parseDiagnostics[0];
             throw new Error(`${at(diagnostic.start)} ${ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n')}`);
         }
+    }
+    renamedLocals = renameShadowedLocals(file);
+    if (renamedLocals) {
+        file = ts.createSourceFile(filename, renamedLocals.source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
     }
     wrappedHandlers = wrapNamedHandlers(file);
     if (wrappedHandlers) {
@@ -549,7 +626,7 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
         (ts.isCallExpression(node) && (functions.get(procedureId(node))?.resultType ||
             ['image.create', 'scene.getTile', 'scene.getTilesByType', 'scene.backgroundImage'].includes(name(node.expression)) ||
             BUFFER_CONSTRUCTORS.has(name(node.expression)) || SCROLL_OFFSETS.has(name(node.expression)) ||
-            ts.isPropertyAccessExpression(node.expression) && ['clone', 'blit', 'shift', 'pop', 'removeAt', 'slice', '_pickRandom', 'filter'].includes(node.expression.name.text))) ||
+            ts.isPropertyAccessExpression(node.expression) && ['clone', 'doubled', 'doubledX', 'doubledY', 'blit', 'shift', 'pop', 'removeAt', 'slice', '_pickRandom', 'filter'].includes(node.expression.name.text))) ||
         Boolean(ts.forEachChild(node, child => hasEvaluationEffect(child) || undefined));
     const temporary = type => {
         const slot = 'arcade_argument_' + sequenceSlots.length;
@@ -587,7 +664,8 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
     const values = arcadeValues(ts, file, refuse, reserved, arcadeExpression, sequence, temporary, numericEnums,
         namespaceBinding, (node, scope) => hasImageValue(node, scope), node => realLists.has(node) ? REAL_LIST :
             inferredNumberLists.has(node) ? NUMBER_LIST : motionValues.has(node) ? 'real' : null,
-        (node, scope) => coordinateOperand(node, scope) ? coordinateExpression(node, scope) : null, spriteIdentity);
+        (node, scope) => coordinateOperand(node, scope) ? coordinateExpression(node, scope) : null, spriteIdentity,
+        (node, scope) => spriteDataCondition(node, scope));
     const playerVisibility = (node, scope) => {
         if (!ts.isBinaryExpression(node)) return null;
         const match = /^info\.player([1-4])\.(showPlayer|showScore|showLife)$/.exec(name(node.left));
@@ -1739,6 +1817,13 @@ game_continue_after_tile_move(${resume});`));
         }
         return null;
     }
+    // A second top-level name starts with the object that the first one holds now.
+    function startupSpriteAlias (node) {
+        const source = node && unwrapHandler(node);
+        if (!source || !ts.isIdentifier(source)) return null;
+        if (pendingSprites.has(source.text)) return 'ARCADE_NULL_SPRITE';
+        return sprites.has(source.text) ? spriteArgument(source, globals) : null;
+    }
     const declareSprite = (statement, key, initializer, mutable, requiresReference) => {
         // Extra names use the existing spawned pool and generation checks.
         const managed = requiresReference || fixedSpriteSlots >= fixedSpriteCapacity;
@@ -1750,9 +1835,10 @@ game_continue_after_tile_move(${resume});`));
         }
         // Initializer arguments still resolve the previous values and bindings.
         const absent = absentSprite(initializer, globals);
-        const create = absent ? `${actor.slot} = ${absent};` :
-            isPlayerSpriteLookup(initializer) ? `${actor.slot} = ${playerSprite(initializer, globals)};` :
-                initializer && createSprite(initializer, actor, globals);
+        const reference = absent ?? startupSpriteAlias(initializer) ??
+            (isPlayerSpriteLookup(initializer) ? playerSprite(initializer, globals) : null);
+        const create = reference ? `${actor.slot} = ${reference};` :
+            initializer && createSprite(initializer, actor, globals);
         sprites.set(key, actor);
         if (create) start.push(located(statement, create));
     };
@@ -2541,7 +2627,7 @@ game_continue_after_tile_move(${resume});`));
                 TILE_IMAGE_CALLS.has(name(member)) && !scope.has('tiles') && !functions.has(name(member)) ||
                 (name(member) === 'scene.backgroundImage' && !scope.has('scene') && !functions.has('scene.backgroundImage')) ||
                 functions.get(procedureId(node))?.resultType === IMAGE_REFERENCE ||
-                ts.isPropertyAccessExpression(member) && member.name.text === 'clone' && hasImageValue(member.expression, scope) ||
+                ts.isPropertyAccessExpression(member) && IMAGE_COPIES.has(member.name.text) && hasImageValue(member.expression, scope) ||
                 actionAnimationMember(member, scope) !== undefined && member.name.text === 'getImage';
         }
         if (ts.isConditionalExpression(node)) return hasImageValue(node.whenTrue, scope) || hasImageValue(node.whenFalse, scope);
@@ -2778,6 +2864,51 @@ game_continue_after_tile_move(${resume});`));
     const requiredTilemap = map => map.startsWith('&') ? map : `game_require_tilemap(${map}, __FILE__, __LINE__)`;
 
     const spriteDataKeys = new Map();
+    function spriteDataKey (node) {
+        if (!ts.isStringLiteralLike(node) || (node.text && (node.text in Object.prototype || node.text.length > 64))) {
+            refuse(node, 'Use an Arcade Sprite Data key literal of at most 64 characters outside the object prototype.');
+        }
+        if (!node.text) return -1;
+        if (!spriteDataKeys.has(node.text)) {
+            const capacity = Number(hostHeader.match(/^#define ARCADE_SPRITE_DATA_KEYS (\d+)$/m)[1]);
+            if (spriteDataKeys.size === capacity) refuse(node, `Use at most ${capacity} distinct Arcade Sprite Data keys.`);
+            spriteDataKeys.set(node.text, spriteDataKeys.size);
+        }
+        return spriteDataKeys.get(node.text);
+    }
+    const spriteDataOwner = (node, scope) => ts.isPropertyAccessExpression(node) && !node.questionDotToken &&
+        node.name.text === 'data' ? spriteIdentity(node.expression, scope) : null;
+    function spriteDataItem (node, scope) {
+        if (!ts.isElementAccessExpression(node) || node.questionDotToken) return null;
+        const owner = spriteDataOwner(node.expression, scope);
+        if (!owner) return null;
+        // The extension ignores an empty key, but a plain object stores it.
+        if (ts.isStringLiteralLike(node.argumentExpression) && !node.argumentExpression.text) {
+            refuse(node.argumentExpression, 'Name each Arcade sprite data item.');
+        }
+        return {owner: `game_required_sprite(${owner}, __FILE__, __LINE__)`, key: spriteDataKey(node.argumentExpression)};
+    }
+    // Every sprite has a data object. An item that was never set is false.
+    function spriteDataCondition (node, scope) {
+        const item = spriteDataItem(node, scope);
+        if (item) return `(game_sprite_data_read(${item.owner}, ${item.key}, true, __FILE__, __LINE__) != 0)`;
+        const owner = spriteDataOwner(node, scope);
+        return owner && `(game_required_sprite(${owner}, __FILE__, __LINE__).generation != 0)`;
+    }
+    function assignSpriteData (operation, scope) {
+        if (!ts.isBinaryExpression(operation)) return null;
+        const item = spriteDataItem(operation.left, scope);
+        if (!item) return null;
+        if (operation.operatorToken.kind !== ts.SyntaxKind.EqualsToken) refuse(operation, 'Assign Arcade sprite data with =.');
+        const value = values.expression(operation.right, scope);
+        if (!['boolean', 'number', 'text'].includes(value.type)) {
+            refuse(operation.right, 'Store an integer, Boolean or text in Arcade sprite data.');
+        }
+        return sequence([operation.left, operation.right], [{type: SPRITE_REFERENCE, code: item.owner}, value], ([owner, data]) =>
+            value.type === 'text' ? `game_sprite_data_write_string(${owner}, ${item.key}, ${data}, __FILE__, __LINE__)` :
+                `game_sprite_data_write(${owner}, ${item.key}, ${data}, ${value.type === 'boolean' ?
+                    'ARCADE_DATA_BOOLEAN' : 'ARCADE_DATA_NUMBER'}, __FILE__, __LINE__)`) + ';';
+    }
     function spriteDataCall (form, scope, read) {
         const api = name(form.expression);
         const operation = (/^sprites\.(readDataNumber|readDataBoolean|readDataString|setDataNumber|setDataBoolean|setDataString|changeDataNumberBy)$/).exec(api)?.[1];
@@ -2786,15 +2917,7 @@ game_continue_after_tile_move(${resume});`));
             refuse(form, 'Enable the pinned Arcade Sprite Data extension.');
         }
         const [sprite, key, value] = call(form, read ? 2 : 3);
-        if (!ts.isStringLiteralLike(key) || (key.text && (key.text in Object.prototype || key.text.length > 64))) {
-            refuse(key, 'Use an Arcade Sprite Data key literal of at most 64 characters outside the object prototype.');
-        }
-        if (key.text && !spriteDataKeys.has(key.text)) {
-            const capacity = Number(hostHeader.match(/^#define ARCADE_SPRITE_DATA_KEYS (\d+)$/m)[1]);
-            if (spriteDataKeys.size === capacity) refuse(key, `Use at most ${capacity} distinct Arcade Sprite Data keys.`);
-            spriteDataKeys.set(key.text, spriteDataKeys.size);
-        }
-        const index = key.text ? spriteDataKeys.get(key.text) : -1;
+        const index = spriteDataKey(key);
         const ref = {type: SPRITE_REFERENCE, code: spriteArgument(sprite, scope)};
         if (operation === 'readDataString') return {type: 'text',
             code: `game_sprite_data_read_string(${ref.code}, ${index}, __FILE__, __LINE__)`};
@@ -3181,10 +3304,10 @@ game_continue_after_tile_move(${resume});`));
         }
         if (ts.isPropertyAccessExpression(member) && hasImageValue(member.expression, scope)) {
             if (member.questionDotToken) refuse(member, 'Access an Arcade image directly.');
-            if (member.name.text === 'clone') {
+            if (IMAGE_COPIES.has(member.name.text)) {
                 call(form, 0);
                 const image = values.requireType(member.expression, values.expression(member.expression, scope), IMAGE_REFERENCE);
-                return {type: IMAGE_REFERENCE, code: `game_clone_image(${image}, __FILE__, __LINE__)`};
+                return {type: IMAGE_REFERENCE, code: `${IMAGE_COPIES.get(member.name.text)(image)}, __FILE__, __LINE__)`};
             }
             if (member.name.text === 'blit') {
                 const args = call(form, 11);
@@ -4334,6 +4457,11 @@ if (game_has_ended()) goto arcade_script_end;`;
             return sequence(args, args.map(node => ({type: 'real', code: coordinateExpression(node, scope)})),
                 ordered => 'game_browser_key_repeat_default(' + ordered.join(', ') + ')') + ';';
         }
+        if (api === 'controller.setRepeatDefault' && !scope.has('controller') && !functions.has(api)) {
+            const args = call(form, 2);
+            return sequence(args, args.map(node => ({type: 'real', code: coordinateExpression(node, scope)})),
+                ordered => `game_button_repeat_default(${ordered.join(', ')})`) + ';';
+        }
         if ((api === 'game.onPaint' || api === 'game.onShade') && !scope.has('game') && !functions.has(api)) {
             const [callback] = call(form, 1);
             if ((form.parent.parent !== file && !intervalActivation) || !syncCallback(callback)) {
@@ -4531,14 +4659,14 @@ if (game_has_ended()) goto arcade_script_end;`;
         }
         if (api === 'tiles.placeOnRandomTile') {
             const [sprite, image] = call(form, 2);
-            const slot = wallMotionSlot(sprite.kind === ts.SyntaxKind.NullKeyword ? -1 : createdSpriteSlot(sprite, scope) ??
-                namedSprite(sprite, 'Expected a named Arcade sprite or null to place on a tile.', true, scope), form);
+            const slot = wallMotionSlot(createdSpriteSlot(sprite, scope) ??
+                nullableSpriteSlot(sprite, 'Expected a named Arcade sprite or null to place on a tile.', scope), form);
             return `game_place_on_random_tile(${slot}, ${imageReference(image, 32, scope)});`;
         }
         if (api === 'tiles.placeOnTile') {
             const [sprite, location] = call(form, 2);
-            const slot = sprite.kind === ts.SyntaxKind.NullKeyword ? -1 : createdSpriteSlot(sprite, scope) ??
-                namedSprite(sprite, 'Expected a named Arcade sprite or null to place on a tile.', true, scope);
+            const slot = createdSpriteSlot(sprite, scope) ??
+                nullableSpriteSlot(sprite, 'Expected a named Arcade sprite or null to place on a tile.', scope);
             const cell = tileLocation(location, scope);
             if (contact?.kind === 'wall' && tileWaits && slot !== contact.spriteSlot) {
                 return sequence([sprite, location], [{type: 'number', code: slot}, {type: TILE_LOCATION, code: cell}],
@@ -5029,7 +5157,7 @@ if (game_has_ended()) goto arcade_script_end;`;
             startupScript(statement);
             return;
         }
-        const update = assignActionAnimation(form, globals) ?? listAssignment(form, globals) ?? assignWorldmapList(form) ?? assignHandler(form, globals) ?? assignNamespaceSprite(form, globals) ?? values.assignNamespace(form, globals) ?? values.update(form, globals);
+        const update = assignActionAnimation(form, globals) ?? listAssignment(form, globals) ?? assignWorldmapList(form) ?? assignHandler(form, globals) ?? assignNamespaceSprite(form, globals) ?? assignSpriteData(form, globals) ?? values.assignNamespace(form, globals) ?? values.update(form, globals);
         if (update) {
             start.push(located(statement, update));
             return;
@@ -5423,7 +5551,8 @@ if (game_has_ended()) goto arcade_script_end;`;
                 continue;
             }
             const playerLookup = isPlayerSpriteLookup(initializer);
-            const initializesSprite = playerLookup || isSpriteInitializer(initializer);
+            const spriteAlias = Boolean(startupSpriteAlias(initializer));
+            const initializesSprite = playerLookup || spriteAlias || isSpriteInitializer(initializer);
             const type = declaration.type && name(declaration.type);
             const nullSprite = ['Sprite', 'StatusBarSprite', 'TextSprite'].includes(type) &&
                 (!initializer || absentSprite(initializer, globals));
@@ -5446,7 +5575,7 @@ if (game_has_ended()) goto arcade_script_end;`;
             const sprite = declaration.name.text;
             if (reserved.has(sprite) || globals.has(sprite)) refuse(declaration, 'Declare a unique sprite name.');
             reserved.add(sprite);
-            const managed = playerLookup || managedSpriteNames.has(sprite) || (nullSprite && !startupSpriteWrites.has(sprite));
+            const managed = playerLookup || spriteAlias || managedSpriteNames.has(sprite) || (nullSprite && !startupSpriteWrites.has(sprite));
             if (nullSprite && !managed) pendingSprites.add(sprite);
             else declareSprite(statement, sprite, initializer, mutable, managed);
             continue;
@@ -6357,8 +6486,17 @@ if (game_has_ended()) goto arcade_script_end;`;
                 append(part.right, false, true);
                 return;
             }
+            const sprite = stringify ? spriteIdentity(part, scope) : null;
+            if (sprite) {
+                setup.push(`game_dialog_append_sprite(&${buffer}, ${sprite}, __FILE__, __LINE__);`);
+                return;
+            }
             const value = coordinateOperand(part, scope) ?
                 {type: 'real', code: coordinateExpression(part, scope)} : values.expression(part, scope, stringify ? 'text' : undefined);
+            if (stringify && value.type === TILE_LOCATION) {
+                appendText(`((${value.code}).valid ? u"[object Object]" : u"null")`);
+                return;
+            }
             if (value.type === 'text') {
                 if (stringify) {
                     setup.push(`game_dialog_append_text_value(&${buffer}, ${value.code}, __FILE__, __LINE__);`);
@@ -7095,7 +7233,7 @@ if (game_has_ended()) goto arcade_script_end;`;
             const speechProcedure = speechPromptProcedure(operation);
             if (speechProcedure) return located(statement, speechAfterPrompts(operation, speechProcedure, scope, fiber));
             const update = keyboardRepeatAssignment(operation, scope) ??
-                assignActionAnimation(operation, scope) ?? listAssignment(operation, scope) ?? assignWorldmapList(operation) ?? assignHandler(operation, scope) ?? assignNamespaceSprite(operation, scope) ?? values.assignNamespace(operation, scope) ?? values.update(operation, scope);
+                assignActionAnimation(operation, scope) ?? listAssignment(operation, scope) ?? assignWorldmapList(operation) ?? assignHandler(operation, scope) ?? assignNamespaceSprite(operation, scope) ?? assignSpriteData(operation, scope) ?? values.assignNamespace(operation, scope) ?? values.update(operation, scope);
             if (update) return located(statement, update);
             if (ts.isBinaryExpression(operation)) {
                 const visibility = playerVisibility(operation, scope);

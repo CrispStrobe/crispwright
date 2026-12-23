@@ -174,6 +174,7 @@ void game_start_effect(enum arcade_effect kind, unsigned slot, int32_t duration,
         .motion_random = effect_seed, .kind = kind, .enabled = true, .screen = screen,
         .timed = duration != 0, .relative = !screen && (sprites[slot].flags & ARCADE_RELATIVE_TO_CAMERA)
     };
+    take_scene_id();
     refresh_effect_anchor(available);
     if (kind == ARCADE_EFFECT_ASHES || kind == ARCADE_EFFECT_DISINTEGRATE) {
         const bool remove = kind == ARCADE_EFFECT_DISINTEGRATE;

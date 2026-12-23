@@ -62,6 +62,18 @@ const struct arcade_image *game_clone_image(const struct arcade_image *image, co
     return &copy->image;
 }
 
+const struct arcade_image *game_double_image(const struct arcade_image *image, bool wide, bool tall,
+        const char *source, int line) {
+    image = arcade_checked_image(image, ARCADE_MAX_SPRITE_IMAGE, ARCADE_MAX_SPRITE_IMAGE, source, line);
+    struct owned_image *copy = allocate_image(image->width << wide, image->height << tall, source, line);
+    for (int row = 0; row < copy->image.height; row++) {
+        for (int column = 0; column < copy->image.width; column++) {
+            copy->pixels[row * copy->image.width + column] = image->pixels[(row >> tall) * image->width + (column >> wide)];
+        }
+    }
+    return &copy->image;
+}
+
 const struct arcade_image *game_sprite_image(unsigned slot, const char *source, int line) {
     if (slot >= MAX_SPRITES || !sprites[slot].alive) {
         SDL_SetError("%s:%d: Arcade sprite image belongs to an expired binding", source, line);

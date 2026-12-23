@@ -49,7 +49,8 @@ enum arcade_sprite_flag {
     ARCADE_STAY_IN_SCREEN = 1u << 5,
     ARCADE_BOUNCE_ON_WALL = 1u << 6,
     ARCADE_AUTO_DESTROY = 1u << 7,
-    ARCADE_DESTROY_ON_WALL = 1u << 8
+    ARCADE_DESTROY_ON_WALL = 1u << 8,
+    ARCADE_SHOW_PHYSICS = 1u << 9
 };
 
 enum arcade_alignment {
@@ -62,6 +63,7 @@ struct arcade_image {
 };
 
 const struct arcade_image *game_create_image(int32_t width, int32_t height, const char *source, int line);
+const struct arcade_image *game_double_image(const struct arcade_image *image, bool wide, bool tall, const char *source, int line);
 const struct arcade_image *game_clone_image(const struct arcade_image *image, const char *source, int line);
 void game_fill_image(const struct arcade_image *image, int32_t color, const char *source, int line);
 const struct arcade_image *game_sprite_image(unsigned slot, const char *source, int line);
@@ -219,6 +221,7 @@ struct arcade_sprite_ref game_capture_sprite(unsigned slot);
 bool game_same_sprite(struct arcade_sprite_ref first, struct arcade_sprite_ref second, bool strict);
 unsigned game_resolve_sprite(struct arcade_sprite_ref ref, const char *source, int line);
 unsigned game_resolve_contact_sprite(struct arcade_sprite_ref ref, const char *source, int line);
+struct arcade_sprite_ref game_required_sprite(struct arcade_sprite_ref ref, const char *source, int line);
 int game_optional_sprite(struct arcade_sprite_ref ref);
 void game_destroy_ref(struct arcade_sprite_ref ref, bool allow_null, const char *source, int line);
 struct arcade_sprite_ref game_spawn_sdk_sprite(int width, int height, const unsigned char *pixels,
@@ -330,6 +333,7 @@ void game_reassert_status_zero(unsigned slot, struct arcade_sprite_ref writer, c
 enum arcade_key_event { ARCADE_KEY_PRESSED, ARCADE_KEY_RELEASED, ARCADE_KEY_REPEAT };
 void game_enable_browser_key(unsigned key);
 bool game_browser_key_pressed(unsigned key);
+void game_button_repeat_default(double delay, double interval);
 void game_browser_key_repeat_default(double delay, double interval);
 void game_browser_key_repeat_setting(unsigned key, bool delay, bool use_default, double value);
 void game_remove_browser_key_listener(unsigned key, enum arcade_key_event event, void (*callback)(void));
@@ -487,6 +491,7 @@ struct arcade_dialog_buffer {
 void game_dialog_append_text(struct arcade_dialog_buffer *buffer, const char16_t *value, const char *source, int line);
 void game_dialog_append_text_value(struct arcade_dialog_buffer *buffer, struct arcade_text_value value,
     const char *source, int line);
+void game_dialog_append_sprite(struct arcade_dialog_buffer *buffer, struct arcade_sprite_ref ref, const char *source, int line);
 void game_dialog_append_number(struct arcade_dialog_buffer *buffer, double value, const char *source, int line);
 struct arcade_dialog_glyph {
     uint32_t key;

@@ -188,8 +188,7 @@ for (const [label, before, after, diagnostic] of [
     ['out-of-range literal', 'const step = 8', 'const step = 2147483648', /signed 32-bit integer literal/],
     ['wrong argument type', 'moveBy(1, false)', 'moveBy(1, 0)', /Expected an Arcade boolean value/],
     ['mutated const', 'moves += 1', 'step += 1', /“step” is a const value/],
-    ['mixed comparison', 'moves === 0', 'moves === true', /Expected an Arcade number value/],
-    ['shadowed global', 'let distance = multiplier * step', 'let moves = multiplier * step', /“moves” is already in scope/]
+    ['mixed comparison', 'moves === 0', 'moves === true', /Expected an Arcade number value/]
 ]) {
     test(`the value profile refuses ${label} at an authored position`, () => {
         assert.ok(valuesSource.includes(before));
@@ -3518,7 +3517,7 @@ scene.setBackgroundImage(make(original))
     assert.throws(() => lowerArcadeProbe(source), /Use an Image binding name other than “img”/);
 });
 
-test('Arcade nested scalar declarations keep an independent binding and refuse temporal or capture ambiguity', () => {
+test('Arcade nested scalar declarations keep an independent binding, also in callbacks, and refuse earlier uses', () => {
     const source = [
         'function colors() {',
         '    let color = 4',
@@ -3530,12 +3529,11 @@ test('Arcade nested scalar declarations keep an independent binding and refuse t
     const c = lowerArcadeProbe(source, 'shadows.ts');
     assert.match(c, /int32_t (value_\d+) = 4;[\s\S]+int32_t (value_\d+) = 7;[\s\S]+game_background\(\2\)[\s\S]+return \1;/);
     assert.throws(() => lowerArcadeProbe(source.replace('const color = 7', 'const color = color')),
-        /Use the shadowed Arcade local after its declaration/);
+        /game\.ts:3:36 Arcade value “color” is outside this scope/);
     assert.throws(() => lowerArcadeProbe(source.replace('const color = 7;', 'scene.setBackgroundColor(color); const color = 7;')),
-        /Use the shadowed Arcade local after its declaration/);
-    assert.throws(() => lowerArcadeProbe(source.replace('scene.setBackgroundColor(color) }',
-        'control.runInParallel(() => { scene.setBackgroundColor(color) }) }')),
-        /Keep a shadowed Arcade local outside nested callback captures/);
+        /game\.ts:3:47 Arcade value “color” is outside this scope/);
+    assert.match(lowerArcadeProbe(source.replace('scene.setBackgroundColor(color) }',
+        'control.runInParallel(() => { scene.setBackgroundColor(color) }) }')), /field_0 = 7;[\s\S]+game_background\(capture->field_0\)[\s\S]+game_background\(arcade_procedure_0/);
 });
 
 test('Arcade local declaration groups keep per-binding initialization and undefined state', () => {
@@ -3755,4 +3753,32 @@ test('Arcade creates sprite kinds inline and maps numbers with Math.map', () => 
         'game.onUpdate(() => { hero.x = Math.map(hero.y, 0, 120, 160, 0) })');
     assert.match(c, /static int32_t arcade_next_sprite_kind = 1003;/);
     assert.match(c, /arcade_real_map\(/);
+});
+
+test('Arcade projects can reuse a top-level name for a local sprite', () => {
+    const c = lowerArcadeProbe([
+        'let hero = sprites.create(img`2`, SpriteKind.Player)',
+        'controller.A.onEvent(ControllerButtonEvent.Pressed, function () {',
+        '    let hero = sprites.create(img`7`, SpriteKind.Food)',
+        '    hero.x = 5',
+        '})',
+        'game.onUpdate(function () { hero.x += 1 })'
+    ].join('\n'));
+    assert.match(c, /arcade_start/);
+    assert.throws(() => lowerArcadeProbe('let speed = 2\nfunction go () {\n    let speed = "fast"\n    speed += speed.nothing\n}\ngo()', 'names.ts'),
+        error => /^names\.ts:4:\d+ /.test(error.message) && !error.message.includes('_local'));
+});
+
+test('Arcade sprites take aliases, physics text, named data and doubled images', () => {
+    const hero = 'let hero = sprites.create(img`2`, SpriteKind.Player)\n';
+    assert.match(lowerArcadeProbe(hero + 'hero.setFlag(SpriteFlag.ShowPhysics, true)'), /ARCADE_SHOW_PHYSICS/);
+    assert.match(lowerArcadeProbe(hero + 'let copy = hero\ncopy.x += 4\ncopy = null'), /arcade_start/);
+    assert.match(lowerArcadeProbe(hero + 'hero.data["hit"] = true\nif (!hero.data["hit"]) hero.x = 4'),
+        /game_sprite_data_write\([\s\S]+game_sprite_data_read\(/);
+    assert.match(lowerArcadeProbe(hero + 'hero.setImage(hero.image.doubledX())'), /game_double_image\([^;]+, true, false,/);
+    assert.match(lowerArcadeProbe(hero + 'hero.sayText("me " + hero)'), /game_dialog_append_sprite\(/);
+    assert.match(lowerArcadeProbe('controller.setRepeatDefault(100, 20)'), /game_button_repeat_default\(/);
+    assert.throws(() => lowerArcadeProbe(hero + 'hero.data[""] = 1'), /Name each Arcade sprite data item/);
+    assert.throws(() => lowerArcadeProbe(hero + 'hero.data["hit"] += 1'), /Assign Arcade sprite data with =/);
+    assert.throws(() => lowerArcadeProbe(hero + 'hero.data["hit"] = hero.image'), /Store an integer, Boolean or text/);
 });
