@@ -92,7 +92,7 @@ sprites.onOverlap(SpriteKind.Player, SpriteKind.Food, touch)
 scene.onOverlapTile(SpriteKind.Player, sprites.castle.tilePath5, land)
 controller.A.onEvent(ControllerButtonEvent.Pressed, step)
 `],
-    ['timer-captures', `${room}${actor}${tile(`    timer.after(130, function () {
+    ['timer-captures', `${room}${actor}${tile(`    timer.after(140, function () {
         sprite.y += 1
         tiles.setTileAt(location, sprites.builtin.brick)
     })`)}`, {}, {Timers: 'github:microsoft/arcade-timers#v1.1.0'}],
