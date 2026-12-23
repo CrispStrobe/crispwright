@@ -21,17 +21,17 @@ export const MAT_MAX_SAMPLES = 3000;
 /**
  * The world floor (lib/bw-sim/world/mats.js createMat id) each challenge mat is driven on.
  *
- * Only a world floor with the SAME geometry as the challenge mat belongs here: the world
- * 'line-oval' is the challenge oval (straights ±0.3 m, radius 0.25 m, start on the top
- * straight heading +x) at 1 mm = 1 mm, which test/robot-mat-telemetry.test.mjs measures.
- * 'obstacle-slalom' and 'mission-cargo' have no world floor yet (their zones, gates and
- * obstacles exist only in the 2D plane), so they map to null and record nothing rather
- * than scoring a robot on a floor that does not show what it is scored against.
+ * Only a world floor with the SAME geometry as the challenge mat belongs here, at 1 mm = 1 mm
+ * (test/robot-mat-telemetry.test.mjs measures each): the world 'line-oval' is the challenge oval
+ * (straights ±0.3 m, radius 0.25 m, start on the top straight heading +x); 'obstacle-slalom' and
+ * 'mission-cargo' (world/mats.js) paint the challenge mat's gates and zones and stand its obstacles
+ * as static bodies at the same plane positions. A mat mapped to null records nothing rather than
+ * scoring a robot on a floor that does not show what it is scored against.
  */
 export const CHALLENGE_MAT_FLOORS = Object.freeze({
     'line-follower-oval': 'line-oval',
-    'obstacle-slalom': null,
-    'mission-cargo': null
+    'obstacle-slalom': 'obstacle-slalom',
+    'mission-cargo': 'mission-cargo'
 });
 
 /** The world floor id a challenge mat runs on, or null when it has none. */

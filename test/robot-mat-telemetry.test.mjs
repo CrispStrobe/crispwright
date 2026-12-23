@@ -11,6 +11,7 @@ import {createMat, ovalCentreAt} from '../overlay/scratch-gui/src/lib/bw-sim/wor
 import {getChallengeMat, computeOffTrackDistance, scoreRecordedRun, CHALLENGE_MAT_IDS} from '../overlay/scratch-gui/src/lib/robot-challenge-mats.js';
 import * as telemetry from '../overlay/scratch-gui/src/lib/robot-mat-telemetry.js';
 import * as uiState from '../overlay/scratch-gui/src/lib/robot-mats-ui-state.js';
+import {createChallengeRun} from '../overlay/scratch-gui/src/lib/bw-sim/world/challenges.js';
 import * as history from '../overlay/scratch-gui/src/lib/bw-sim/measurements/history.js';
 
 const {
@@ -38,11 +39,15 @@ test('every challenge mat names a world floor or none, and the oval floor IS the
         const {width, height} = getChallengeMat(id).dimensions;
         assert.deepEqual(world.sizeM.map(m => Math.round(m * 1000)), [width, height], `${id}: floor size`);
     }
-    assert.equal(challengeMatFloor('obstacle-slalom'), null);
+    assert.equal(challengeMatFloor('obstacle-slalom'), 'obstacle-slalom');
+    assert.equal(challengeMatFloor('mission-cargo'), 'mission-cargo');
     assert.equal(challengeMatFloor('nope'), null);
     assert.equal(challengeMatFloorLoaded(OVAL, 'line-oval'), true);
     assert.equal(challengeMatFloorLoaded(OVAL, null), false, 'null is the plain floor');
     assert.equal(challengeMatFloorLoaded('mission-cargo', null), false);
+    assert.equal(challengeMatFloorLoaded('mission-cargo', 'mission-cargo'), true);
+    assert.equal(challengeMatFloorLoaded('mission-cargo', 'obstacle-slalom'), false);
+    for (const id of CHALLENGE_MAT_IDS) assert.notEqual(challengeMatFloor(id), null, `${id} has a world floor`);
 
     // The world centre line lands on the challenge track, start pose on the start/finish gate.
     let worst = 0;
@@ -150,6 +155,15 @@ const scriptedPane = () => {
         while (pane.session.time < untilMs) { pane.frame(now); now += 1000 / 60; }
         pane.state.status = 'paused';
     };
+    /** Plays an arbitrary scripted pose: pose(timeMs) -> [x, z] world metres. */
+    pane.playPose = (poseAt, untilMs) => {
+        pose = poseAt;
+        pane.state.status = 'running';
+        let now = 1000;
+        pane.last = null;
+        while (pane.session.time < untilMs) { pane.frame(now); now += 1000 / 60; }
+        pane.state.status = 'paused';
+    };
     pane.reset = () => { pane.session.time = 0; };
     return pane;
 };
@@ -243,17 +257,89 @@ test('pane: a scripted run on line-follower-oval scores live, then Save Run A an
     assert.ok(payload.overlayPoints.filter(p => Number.isFinite(p.value)).length > 10);
     assert.ok(payload.summary.deltaScore > 0 && payload.summary.deltaTimeMs < 0, JSON.stringify(payload.summary));
 
-    // Another mat without a 3D floor: samples clear, nothing records, the panel says why.
+    // Another mat: samples clear and, until its own floor is loaded, nothing records.
     panel.handleSelectMat('obstacle-slalom');
     assert.equal(pane.state.matChallengeId, 'obstacle-slalom');
     assert.deepEqual(pane.state.matTelemetrySamples, []);
     pane.reset();
     pane.play(13000, 1000);
-    assert.deepEqual(pane.state.matTelemetrySamples, []);
+    assert.deepEqual(pane.state.matTelemetrySamples, [], 'the oval floor is not the slalom floor');
     html = panel.html();
-    assert.equal(attr(html, 'bw-sim-lab-mat-floor', 'data-floor'), 'none');
+    assert.equal(attr(html, 'bw-sim-lab-mat-floor', 'data-floor'), 'available');
     assert.equal(attr(html, 'bw-sim-lab-mat-badge', 'data-status'), 'ready');
 });
+
+// ---- the slalom and cargo floors: a scripted run along each mat's reference route scores live ----
+/** A pose that follows the mat's reference path (plane mm) in `durMs`, at constant speed, as world metres. */
+const routePose = (matId, durMs) => {
+    const route = getChallengeMat(matId).referencePath.map(([x, y]) => [(x - 600) / 1000, (400 - y) / 1000]);
+    const lengths = route.slice(1).map((p, i) => Math.hypot(p[0] - route[i][0], p[1] - route[i][1]));
+    const total = lengths.reduce((a, b) => a + b, 0);
+    return timeMs => {
+        let s = total * Math.min(timeMs, durMs) / durMs;
+        for (let i = 0; i < lengths.length; i++) {
+            if (s <= lengths[i] || i === lengths.length - 1) {
+                const f = lengths[i] ? Math.min(1, s / lengths[i]) : 0;
+                return [route[i][0] + f * (route[i + 1][0] - route[i][0]), route[i][1] + f * (route[i + 1][1] - route[i][1])];
+            }
+            s -= lengths[i];
+        }
+        return route[route.length - 1];
+    };
+};
+
+for (const [matId, durMs, challengeId] of [['obstacle-slalom', 16000, 'slalom-run'], ['mission-cargo', 22000, 'cargo-run']]) {
+    test(`pane: a scripted run on ${matId} scores live on its own world floor and finishes the world challenge`, async () => {
+        const pane = scriptedPane();
+        const {panel} = panelFor(pane);
+        panel.handleSelectMat(matId);
+        assert.equal(pane.state.matChallengeId, matId);
+        let html = panel.html();
+        assert.equal(attr(html, 'bw-sim-lab-mat-floor', 'data-floor'), 'available');
+
+        // Wrong floor (plain): nothing records, however long the robot drives.
+        pane.playPose(routePose(matId, durMs), 2000);
+        assert.equal(pane.state.matTelemetrySamples.length, 0);
+
+        // The floor is the world mat of the same id; it loads through setMat like the oval's.
+        assert.equal(await pane.loadMatFloor(challengeMatFloor(matId)), true);
+        assert.deepEqual(pane.setMats, [matId]);
+        assert.equal(attr(panel.html(), 'bw-sim-lab-mat-floor', 'data-floor'), 'loaded');
+
+        pane.playPose(routePose(matId, durMs), durMs / 2);
+        html = panel.html();
+        assert.equal(attr(html, 'bw-sim-lab-mat-badge', 'data-status'), 'running');
+        const live = scoreOf(html);
+        assert.ok(live > 0, `live score ${live}`);
+        assert.equal(live, pane.state.matTelemetryProgress.score);
+        assert.equal(pane.state.matTelemetrySamples.length, Math.floor(durMs / 2 / MAT_SAMPLE_MS) + 1, 'one sample per 100 simulated ms');
+
+        pane.playPose(routePose(matId, durMs), durMs + 300);
+        html = panel.html();
+        assert.equal(attr(html, 'bw-sim-lab-mat-badge', 'data-status'), 'completed');
+        const done = scoreOf(html);
+        assert.ok(done > live && done >= 700, `finished score ${done}`);
+        assert.equal(pane.state.matTelemetryProgress.collisions, 0, 'the route is clear of the obstacles');
+
+        // The same script on a fresh pane (same frames) yields the same samples and score: simulated time only.
+        const again = scriptedPane();
+        panelFor(again).panel.handleSelectMat(matId);
+        again.playPose(routePose(matId, durMs), 2000);
+        await again.loadMatFloor(challengeMatFloor(matId));
+        again.playPose(routePose(matId, durMs), durMs / 2);
+        again.playPose(routePose(matId, durMs), durMs + 300);
+        assert.deepEqual(again.state.matTelemetrySamples, pane.state.matTelemetrySamples);
+        assert.equal(again.state.matTelemetryProgress.score, done);
+
+        // And the world challenge on that mat sees the robot arrive.
+        const run = createChallengeRun(challengeId);
+        assert.equal(run.challenge.mat, matId);
+        const route = routePose(matId, durMs);
+        let out = run.result;
+        for (let t = 0; t <= durMs + 300 && out.status === 'running'; t += 100) out = run.step({tS: t / 1000, points: outlineAt(route(t)), touching: {}});
+        assert.equal(out.status, 'done', JSON.stringify(out));
+    });
+}
 
 test('pane: replay and a paused scene record nothing; the panel and pane are wired as tested', () => {
     const pane = scriptedPane();

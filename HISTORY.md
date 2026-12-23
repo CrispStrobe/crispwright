@@ -7,6 +7,7 @@ and `LANES.md`.
 
 ## 2026-12-23
 
+- ROBOT-MATS floors: the slalom and cargo challenge mats have world floors, `obstacle-slalom` and `mission-cargo` in `world/mats.js`: gates and zones painted where the 1200 × 800 mm mat draws them (1 mm = 1 mm), the pylons, barriers and cargo divider as static boxes (a round pylon is the box of the same area), one world challenge each (`slalom-run`, `cargo-run`) and both linked in `robot-mat-telemetry.js`. `test/robot-mat-telemetry.test.mjs` drives the pane's frame along each mat's reference route to a nonzero live score and a finished run; `test/bw-sim-robot-floors.test.mjs` checks the geometry against the challenge mats. Only the geometry is tested, with no Jolt, so no test yet drives a robot into the slalom's barriers. PR_LINK
 - Vercel production current again: run 51227746498 published validated main 2e45c87b41 (the #2948 merge) after five weeks on 6e8f065c. The deploy built 12,608 files (2,392 under the 15,000 cap, from packing example circuits per folder, #2948) and needed three more fixes along the way: one archive upload instead of 12,600 single files, which the free plan's 5,000-a-day limit had refused ([#2967](https://github.com/CrispStrobe/crispwright/pull/2967)); a fallback for a crashing unshallow ([#2971](https://github.com/CrispStrobe/crispwright/pull/2971)); and ancestry checks asked of GitHub's compare API instead of a full-history fetch, which crashed git 2.56 on the runner ([#2973](https://github.com/CrispStrobe/crispwright/pull/2973)).
 
 ## 2026-12-22

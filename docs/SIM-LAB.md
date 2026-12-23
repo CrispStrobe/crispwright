@@ -270,6 +270,8 @@ If no SPIKE program is loaded when you press Run, the pane shows: *“No SPIKE p
 
 - **Maze** (`maze`, 1.2 × 1.2 m) — a 4 × 4 grid of 0.3 m cells with 2 cm grey walls standing on the grid lines at -0.6 + 0.3 k; the goal cell (3,0) has a green floor (colour id 6), the other cells are white. The robot starts at the start cell's centre (-0.45, -0.45) heading +z, ready for a wall-follower. The walls are the mat's obstacles, so the distance sensor sees them.
 
+- **Obstacle Slalom** (`obstacle-slalom`, 1.2 × 0.8 m) and **Cargo Mission** (`mission-cargo`, 1.2 × 0.8 m) — the Robot Lab challenge mats as 3D floors, 1 mm = 1 mm with the 2D plane (world x = (px − 600) / 1000 m, z = (400 − py) / 1000 m). The slalom paints four blue gate rings (72 mm radius) and a green goal zone, with two red pylons and two black barriers as static boxes (a round pylon is the square of the same area); the robot starts at (-0.49, 0) heading +x. The cargo mat paints a yellow pickup zone, a blue and a green delivery pad and a red parking bay, with the cargo divider as a static box; the robot starts at (-0.47, -0.26) heading +x. Each has a world challenge (`slalom-run`, `cargo-run`) and the Challenge Mats panel scores a run on it live.
+
 
 Choosing the line-oval mat puts the robot on the line, the wall mat puts its drive axle 0.68 m before the wall face, the maze mat puts it at the start cell's centre heading into the maze; the other mats start at (0,0) heading 0.
 
