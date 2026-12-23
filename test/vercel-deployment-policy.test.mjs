@@ -125,6 +125,8 @@ test('every Vercel production run publishes the newest validated main, never an 
     // --is-ancestor answers "no" even when both commits are present.
     const unshallow = workflow.indexOf('git fetch --quiet --filter=tree:0 --unshallow origin main');
     assert.ok(unshallow > 0, 'the deploy must fetch the full commit graph before its ancestry checks');
+    assert.match(workflow, /git fetch --quiet --filter=tree:0 --unshallow origin main \|\|\s*\n\s*git fetch --quiet --unshallow origin main/,
+        'a crashed filtered unshallow must fall back to a plain one');
     assert.ok(unshallow < workflow.indexOf('git merge-base --is-ancestor'),
         'the full commit graph must be fetched before the first ancestry check');
     assert.match(workflow, /if git merge-base --is-ancestor "\$now_live" "\$local_sha" && \[ "\$now_live" != "\$local_sha" \]; then\s*\n\s*vercel deploy --prebuilt --archive=tgz --prod/,

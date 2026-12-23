@@ -118,7 +118,10 @@ jobs:
           # run died in the check with git's 128), and in a shallow clone --is-ancestor answers
           # "no" even when both commits are present. Commits only, no trees or blobs: ~3 s.
           if [ "$(git rev-parse --is-shallow-repository)" = true ]; then
-            git fetch --quiet --filter=tree:0 --unshallow origin main
+            # git 2.56 can abort a filtered unshallow (pack-objects BUG, signal 6, run
+            # 51222780524); fall back to a plain one rather than lose the deploy.
+            git fetch --quiet --filter=tree:0 --unshallow origin main ||
+              git fetch --quiet --unshallow origin main
           fi
           target_sha=""
           # Read the window once: piping rev-list into `grep -q` under pipefail
