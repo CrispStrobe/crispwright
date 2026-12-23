@@ -50,7 +50,10 @@ const checks = async (page, {shotsDir}) => {
     const panel = page.getByTestId('bw-sim-lab-challenges-panel');
     await panel.waitFor();
     const listed = await panel.locator('li').evaluateAll(lis => lis.map(li => li.dataset.testid));
-    assert.equal(listed.length, 6, `one challenge per mat but Warehouse: ${listed}`);
+    // Eight since the slalom and cargo mats got world floors and challenges (2026-12-23).
+    assert.equal(listed.length, 8, `one challenge per mat but Warehouse: ${listed}`);
+    for (const id of ['slalom-run', 'cargo-run'])
+        assert.ok(listed.includes(`bw-sim-lab-challenge-${id}`), `the ${id} challenge is listed: ${listed}`);
     await page.getByTestId('bw-sim-lab-challenge-start-wall-stop').click();
     await ready(page, 'wall');
     assert.match(await page.getByTestId('bw-sim-lab-challenge-status').textContent(), /without touching it.*Press Run/);
