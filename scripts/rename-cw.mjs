@@ -98,7 +98,59 @@ const HOSTS = '(?:https?:\\/\\/)?(?:www\\.)?(?:github\\.com|api\\.github\\.com\\
 const isMarkdown = file => /\.md$/i.test(file);
 
 /** Phases whose rules are applied (and enforced by --check). */
-export const APPLIED = ['A', 'B', 'C'];
+export const APPLIED = ['A', 'B', 'C', 'D'];
+
+/**
+ * Phase D: page globals, hooks and functions renamed with every caller. Not listed, and kept:
+ * native-broker globals (their host script is a packaged, hash-checked asset), Tauri commands
+ * and events, the text-to-speech extension ID (saved in projects), message IDs (translations
+ * are keyed by them), names generated into user projects, the vendored crispbasic and CAD SDK
+ * APIs and the error code BRICKWRIGHT_STATE_COMMIT_FAILED. notes/rename-cw.md lists them.
+ */
+export const D2_IDENTIFIERS = [
+    '__brickwrightStore', '__brickwrightChooseVirtualBluetooth', '__brickwrightVirtualSpike',
+    '__brickwrightVirtualSpikeClassicClaim', '__brickwrightVirtualClassic', '__brickwrightVirtualShim',
+    '__brickwrightVirtualSerial', '__brickwrightVirtualScratchLinkBle', '__brickwrightVirtualHttp',
+    '__brickwrightVirtualBridge', '__brickwrightDiagnostics', '__brickwrightCapabilityDiagnostics',
+    '__brickwrightCapabilityPanel', '__brickwrightToolchainPanel', '__brickwrightPeers', '__brickwrightShim',
+    '__brickwrightCameraCapture', '__brickwrightArtifactExportInstalled',
+    '__BRICKWRIGHT_DEPTH__', '__BRICKWRIGHT_SCRATCHLINK_ORIGINAL__',
+    'attachBrickwrightState', 'extractBrickwrightState', 'inspectBrickwrightState', 'applyBrickwrightInspection',
+    'commitBrickwrightInspection', 'rollbackBrickwrightInspection', 'failBrickwrightCommit',
+    'translateForBrickwright', 'recordBrickwright', 'snapshotBrickwright', 'BrickwrightBuildManifest',
+    'BrickwrightSharePicker', 'BRICKWRIGHT_NUS'
+];
+
+/**
+ * Otherwise excluded files that phase D reaches, and which of its rules apply there:
+ * hand-written lesson text shown in the app (JSON, so excluded as data), and two browser-proof
+ * fixture runners that import the project-bundle API.
+ */
+const D_ONLY = [
+    {files: /^(overlay|packages)\/scratch-gui\/src\/components\/gui\/(lesson-waves\/[\w-]+|lessons)\.json$/, rules: ['D1']},
+    {files: /^test\/fixtures\/(cardiac-lab|cp1-panel)\/runner\.jsx$/, rules: ['D2']}
+];
+
+/** Files no phase-D rule touches: their bytes are approved by hash. */
+const D_SKIP = [
+    /^(overlay|packages)\/scratch-gui\/src\/lib\/bw-native-benchmarks\// // native-benchmark-fetch-pin
+];
+
+/**
+ * Files where the product name is data that is read back, so D1 leaves them alone:
+ * - patch markers that apply-vm-overlay and the text-bubble patch look for in installed node_modules;
+ * - the LDraw model convention ("0 Author: Brickwright" marks our own models: sim-session.js
+ *   OWN_FILE, the shipped static/sim-lab models and every saved .ldr/.mpd/.io);
+ * - lesson text that shipped ROMs and recorded probe results print back.
+ */
+const D1_SKIP = [
+    /^scripts\/apply-vm-overlay\.mjs$/,
+    /^scripts\/lib\/render-text-bubble-patch\.mjs$/,
+    /^(overlay|packages)\/scratch-gui\/src\/lib\/bw-sim\/(model\/ldraw-model|model\/model-file|sim-session|editor\/editor-parity|measurements\/model-context)\.js$/,
+    /^test\/bw-sim-model-file\.test\.mjs$/,
+    /^scripts\/lib\/circuit-display-lessons\.mjs$/,
+    /^scripts\/probes\//
+];
 
 export const RULES = [
     {
@@ -166,6 +218,44 @@ export const RULES = [
         files: () => true,
         pattern: /(?<![\w])bw-(board-census|board-ci|board-strip|board-rp2040-bootrom-flash-funcs|parts-conformance|parts)(?![\w])/g,
         replace: 'cw-$1'
+    },
+    {
+        id: 'D1-display-name',
+        phase: 'D',
+        what: 'the product name as a word in UI strings (en and de), messages and comments outside Markdown and workflows',
+        files: file => !isMarkdown(file) && !/^\.github\/workflows\//.test(file) && !D_SKIP.some(re => re.test(file)) &&
+            !D1_SKIP.some(re => re.test(file)) && !D_ONLY.some(({files, rules}) => files.test(file) && !rules.includes('D1')),
+        // Not part of a path, identifier, file or host name; a German compound ("Brickwright-Projekt")
+        // and the genitive ("Brickwrights") are the name too. "Brickwright Legacy" and "Brickwright CAD"
+        // are other products (KEPT).
+        pattern: /(?<![\w/.\-@#$\\])Brick[Ww]right(s?)(?![\w/@]|\\(?![n'])|-(?![A-Z][a-zäöü]|>)|\.\w| Legacy| CAD\b)/g,
+        replace: 'CrispWright$1'
+    },
+    {
+        id: 'D2-identifier',
+        phase: 'D',
+        what: 'code identifiers and page globals named after the product (both sides in one commit)',
+        files: file => !D_SKIP.some(re => re.test(file)) &&
+            !D_ONLY.some(({files, rules}) => files.test(file) && !rules.includes('D2')),
+        pattern: new RegExp(`(?<![\\w$])(${D2_IDENTIFIERS.slice().sort((a, b) => b.length - a.length).join('|')})(?![\\w$])`, 'g'),
+        replace: name => name.replace('brickwright', 'crispwright').replace('Brickwright', 'Crispwright')
+            .replace('BRICKWRIGHT', 'CRISPWRIGHT')
+    },
+    {
+        id: 'D3-board-event',
+        phase: 'D',
+        what: 'window events named after the engine package (bw-board-ready, bw-board-source)',
+        files: file => !D_SKIP.some(re => re.test(file)) && !D_ONLY.some(({files}) => files.test(file)),
+        pattern: /(?<![\w-])bw-board-(ready|source)(?![\w-])/g,
+        replace: 'cw-board-$1'
+    },
+    {
+        id: 'D4-message-regex',
+        phase: 'D',
+        what: 'regular expressions in browser proofs and tests that look for a renamed UI message',
+        files: file => /^(scripts|test)\//.test(file),
+        pattern: /(?<=\/(?:Generated by |))Brickwright(?=\/\.test|-Monitor verwenden\/| project state(?: v\d+)? was not applied| Academy source export\/)/g,
+        replace: () => 'CrispWright'
     }
 ];
 
@@ -192,14 +282,58 @@ export const KEPT = [
     // packages/crisp-basic's own source directory (vendored from crispbasic, renamed upstream)
     {id: 'crispbasic-assembler-dir', pattern: /assembler\/bw-board\b/g},
     {id: 'legacy-product', pattern: /Brick[Ww]right Legacy/g},
-    {id: 'license-holder', pattern: /(?:[Cc]opyright (?:\(c\) )?\d{4}(?:-\d{4})?,?\s+)?Brick[Ww]right\s+contributors|[Cc]opyright (?:\(c\) )?\d{4}(?:-\d{4})?,?\s+Brick[Ww]right/g}
+    {id: 'license-holder', pattern: /(?:[Cc]opyright (?:\(c\) )?\d{4}(?:-\d{4})?,?\s+)?Brick[Ww]right\s+contributors|[Cc]opyright (?:\(c\) )?\d{4}(?:-\d{4})?,?\s+Brick[Ww]right/g},
+    // Phase D (notes/rename-cw.md, "Kept by phase D"):
+    // the build manifest's product field, read by native qualification, store compliance and held receipts
+    {id: 'build-manifest-product', pattern: /\bproduct\b[^\n]{0,30}?['"]Brickwright['"]/g},
+    // the Arcade AOT build's SDL preference directory (where players' scores already live)
+    {id: 'user-data-dir', pattern: /['"]Brickwright['"],\s*['"]Arcade['"]/g},
+    {id: 'cad-product', pattern: /Brick[Ww]right CAD\b/g},
+    {id: 'http-header', pattern: /X-Brickwright-Token/g},
+    {id: 'native-broker-globals', pattern: /__brickwright(?:InstallBrokerHost|Broker\w+)|__BRICKWRIGHT_SANDBOX_WORKER__/g},
+    {id: 'tauri-ipc', pattern: /brickwright[-_](?:camera-input|share_file|diagnostics|tauri(?:_lib)?)\b/g},
+    {id: 'extension-id', pattern: /brickwrightTTS\w*|brickwright_tts\b/g},
+    {id: 'project-program-names', pattern: /brickwrightFlagPending|__brickwright_start_from_flag/g},
+    {id: 'message-ids', pattern: /gui\.\w+\.\w*[Bb]rick[Ww]right\w*|\b(?:aboutBrickwright|reloadBrickwright|brickwrightLessons)\b/g},
+    {id: 'vendored-api', pattern: /\b(?:useBrickwrightRom|toBrickwrightPart|assertBrickwright\w*|BRICKWRIGHT_(?:REPOSITORY_ID|SLUG))\b/g},
+    {id: 'error-code', pattern: /\bBRICKWRIGHT_STATE_COMMIT_FAILED\b/g},
+    // LDraw files: "0 Author: Brickwright" marks our own models (sim-session.js OWN_FILE)
+    {id: 'ldraw-author', pattern: /Author: (?:\(\?:)?Brickwright/g},
+    // the Renode plugin class compiled into the pinned Renode build
+    {id: 'renode-plugin', pattern: /\bBrickwrightProgramUart\b/g},
+    // text printed by code this tree does not rewrite: the BASIC header sb3-creator emits (and reads
+    // back, sb3-creator-basic.js) and the banner of the vendored Tali Forth ROM
+    {id: 'vendored-output', pattern: /REM generated by Brickwright|BrickWright Tali Forth/g}
 ];
 
-/** Classes scheduled for later phases (see notes/rename-cw.md). */
-export const DEFERRED = [
-    {id: 'D-bw-board-identifier', phase: 'D', pattern: /bw-board/gi},
-    {id: 'D-identifier', phase: 'D', pattern: /brick-?wright/gi}
+/**
+ * Residue left on purpose after phase D, counted by --report but never used to mask a rule:
+ * these are broad, and masking with them would hide a regression of an applied rule.
+ */
+export const RESIDUAL = [
+    // file, directory, package, binary, artifact, chunk, schema and format names, and report
+    // fields: lowercase brickwright is never the display name (saved-data paths among them)
+    {id: 'lowercase-names', pattern: /brick-?wright/g},
+    // all-caps program text that shipped ROMs and lessons print ("HELLO, BRICKWRIGHT!"), C include
+    // guards and license file names
+    {id: 'uppercase-text', pattern: /BRICKWRIGHT/g},
+    // the bw-* module prefix (bw-boards), chunk names (bw-board-i80386), the --bw-board-dir flag,
+    // ASCII diagrams and the census wording
+    {id: 'bw-board-names', pattern: /bw-board/g},
+    // file names: Brickwright.app/.ipa (earlier builds, in release logs and a test fixture), LICENSE.Brickwright,
+    // licenses/*-Brickwright-BSD-3-Clause.txt
+    {id: 'capitalized-file-names', pattern: /[\w.-]*Brick[Ww]right(?:\.[a-z]\w*|-BSD[\w.-]*)|[\w-]+[.-]Brick[Ww]right[\w.-]*/g}
 ];
+
+/** Capitalized product names in files D1 does not rewrite, by reason. */
+const RESIDUAL_FILES = [
+    {id: 'ci-workflow-names', test: file => /^\.github\/workflows\//.test(file)},
+    {id: 'markdown-code-and-names', test: isMarkdown},
+    {id: 'read-back-text', test: file => D1_SKIP.some(re => re.test(file)) || D_SKIP.some(re => re.test(file))}
+];
+
+/** Classes scheduled for later phases (see notes/rename-cw.md). Phase D was the last. */
+export const DEFERRED = [];
 
 const RESIDUE = /brick-?wright|bw-board|bw-circuit-ui|bw-parts/gi;
 
@@ -223,7 +357,13 @@ export const EXTENSIONS_VENDORED = new Set(Object.keys(UPSTREAM_BUNDLES)
     .map(id => `overlay/scratch-vm/src/extensions/crispstrobe/${id}/index.js`));
 
 export const isExcluded = file => SB3_CREATOR_SYNCED.has(file) || EXTENSIONS_VENDORED.has(file) ||
-    EXCLUDED.some(re => re.test(file));
+    EXCLUDED.some(re => re.test(file)) && !D_ONLY.some(({files}) => files.test(file));
+
+/** A D_ONLY file is rewritten by its phase-D rules only. */
+const ruleApplies = (rule, file) => {
+    const only = D_ONLY.find(({files}) => files.test(file));
+    return only ? only.rules.some(id => rule.id.startsWith(`${id}-`)) && rule.files(file) : rule.files(file);
+};
 
 function trackedFiles(root) {
     return execFileSync('git', ['ls-files', '-z'], {cwd: root, maxBuffer: 1 << 28, encoding: 'utf8'})
@@ -252,7 +392,7 @@ export function rewrite(file, text) {
     const hits = [];
     let out = text;
     for (const rule of activeRules()) {
-        if (!rule.files(file)) continue;
+        if (!ruleApplies(rule, file)) continue;
         rule.pattern.lastIndex = 0;
         const kept = keptSpans(out);
         out = out.replace(rule.pattern, (...args) => {
@@ -269,11 +409,11 @@ export function rewrite(file, text) {
     return {text: out, hits};
 }
 
-/** Count residue occurrences by KEPT / DEFERRED class. */
-export function classify(text) {
+/** Count residue occurrences by KEPT / RESIDUAL / DEFERRED class. */
+export function classify(text, file = '') {
     const counts = {};
     let masked = text;
-    for (const keep of KEPT) {
+    for (const keep of [...KEPT, ...RESIDUAL]) {
         keep.pattern.lastIndex = 0;
         masked = masked.replace(keep.pattern, m => {
             if (RESIDUE.test(m)) counts[`kept:${keep.id}`] = (counts[`kept:${keep.id}`] || 0) + 1;
@@ -282,11 +422,13 @@ export function classify(text) {
         });
     }
     for (const match of masked.matchAll(RESIDUE)) {
-        const cls = DEFERRED.find(d => {
+        const test = d => {
             d.pattern.lastIndex = 0;
             return d.pattern.test(match[0]);
-        });
-        const key = cls ? `deferred:${cls.id}` : 'unclassified';
+        };
+        const residual = RESIDUAL_FILES.find(r => r.test(file));
+        const cls = residual ? null : DEFERRED.find(test);
+        const key = residual ? `kept:${residual.id}` : cls ? `deferred:${cls.id}` : 'unclassified';
         counts[key] = (counts[key] || 0) + 1;
     }
     return counts;
@@ -311,7 +453,7 @@ export function run({root = ROOT, mode = 'apply', log = console.log} = {}) {
             if (mode === 'apply') writeFileSync(path.join(root, file), next);
         }
         if (mode === 'report') {
-            for (const [key, n] of Object.entries(classify(next))) totals[key] = (totals[key] || 0) + n;
+            for (const [key, n] of Object.entries(classify(next, file))) totals[key] = (totals[key] || 0) + n;
         }
     }
     if (mode === 'check') {

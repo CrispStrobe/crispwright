@@ -316,5 +316,3 @@ Rules for this file (read before editing):
   *Done when:* tiered verification produces deterministic JSON/HTML reports and the live-vs-batch gate passes across reference RC/RLC/nonlinear fixtures.
 - **MODEL-PROVENANCE-CMP:** model provenance badges and a side-by-side model comparator in the part picker.
   *Done when:* the part picker displays provenance badges and renders live overlaid comparison curves for at least 2 candidate transistors/op-amps.
-- **RENAME-CW — finish the `Brickwright` → `CrispWright` sweep (phase D):** [notes/rename-cw.md](notes/rename-cw.md) classifies what is left and lists the kept identifiers. D: in-app display name "CrispWright", UI strings and code identifiers (`__brickwrightStore`, `attachBrickwrightState`, `bw-board-ready` and similar, both sides of each native-shell/test-harness global in one commit).
-  *Done when:* phase D is in `APPLIED` in `scripts/rename-cw.mjs`, `node scripts/rename-cw.mjs --check` passes, and `--report` shows only `kept:*` classes and excluded paths.
