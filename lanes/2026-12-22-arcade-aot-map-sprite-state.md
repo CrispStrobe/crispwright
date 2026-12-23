@@ -11,8 +11,13 @@ compiles and runs:
 - `tiles.TileMapData` variables that start as `null` or are reassigned.
 - `let sprite: Sprite = null` (or without an initializer) inside a handler or
   procedure, and `Sprite` and `Image` state inside a namespace.
+- Tilemaps above 16,384 cells, up to the existing 256 tiles per axis. The cell cap
+  stops six unchanged projects: `allegrabosio/dungeon1`,
+  `Luciano0921/dungeon-proyect`, `Luciano0921/dungeon-proyect-reloaded`,
+  `j-tech2011/stpaddddddy`, `j-tech2011/red-dead-redemption-iid` and
+  `chujiamo/realmap-space`.
 
-Eleven unchanged corpus projects stop there: `jeremy-hunt/multi-platformer`,
+Eleven unchanged corpus projects stop at the declarations: `jeremy-hunt/multi-platformer`,
 `bman-prog/akanoid-project`, `DaneMaldonado/arkanoid`,
 `tohohogis/speed-run-makecode`, `chujiamo/realmap-space`, `King-Yakin/Game`,
 `jimenadg09-prog/videoxogo-game-ja_catalinajimena`, `Lumosity51/god-of-war`,
