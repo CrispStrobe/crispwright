@@ -1,7 +1,7 @@
 # Native Arcade: number and text conditions, fractional variables and small value gaps, 2026-12-23
 
 Claude (MakeCode completeness session) claims one MC-AUDIT/MC-LOWER batch on
-`feat/arcade-aot-value-conversions`, from base `039e0893`. **Status: IN PROGRESS**
+`feat/arcade-aot-value-conversions`, from base `039e0893`. **Status: DONE**
 
 **What changes** The lowerer refuses value uses that pinned PXT compiles and runs:
 
@@ -42,3 +42,21 @@ diagnostic where the form stays refused. The Crossy Road, Geometry Dash, wall
 velocity, image argument, Vaisseau and More Math regressions pass. The full
 native corpus is compared with the previous batch, every new pass compiles with
 pinned PXT, and the PR gets one hosted qualification set.
+
+**Result** 575/1,199 native smoke passes, up from 562, with no pass lost and all
+562 prior frame-hash sets unchanged. Thirteen projects newly pass and ten reach a
+later blocker. `ivawzh/rgb-stop` still stops where it did.
+`verify-value-conversions.mjs` matches pinned PXT in fourteen cases and checks
+three exact refusals.
+
+- The batch goes past the listed forms: `Math.random`, `console.logValue`,
+  `controller.dx` and `dy`, scaled sprite sizes, and comparing a list item with a
+  fraction, which also repairs `verify-real-number-lists.mjs`.
+- The projects use a bare `return` in event handlers, not in procedures that
+  return a value as the claim says. In a button handler it used to skip restoring
+  the loop budget and left a pointer to an expired stack variable. That is fixed.
+- Still refused: a reassigned `let` image inside a literal animation frame list,
+  and `return null` from a number procedure.
+- `verify-text-procedures.mjs` fails on this batch and on its base alike. The
+  lowerer crashes when a waiting procedure is called with a default argument
+  omitted. The waiting handler batch fixes it.
