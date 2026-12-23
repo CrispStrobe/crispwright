@@ -42,5 +42,5 @@ test('Arcade Sprite list forEach has its own return and evaluates the list once'
     assert.match(c, /const int32_t arcade_each_length_\d+ = game_list_length/);
     assert.match(c, /goto (arcade_each_return_\d+);[\s\S]*?\1:;/);
     assert.throws(() => lowerArcadeProbe(script.replace('value.y = 25', 'sprites.create(img`7`, SpriteKind.Food)')),
-        /Use push or shift to update an Arcade list/);
+        /Use a supported method to update an Arcade list/);
 });

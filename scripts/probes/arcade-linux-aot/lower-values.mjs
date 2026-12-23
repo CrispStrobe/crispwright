@@ -536,10 +536,11 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
                         if (['charAt', 'replaceAll'].includes(target.name.text)) return 'text';
                         if (['charCodeAt', 'compare'].includes(target.name.text)) return 'number';
                     }
-                    if (target.name.text === 'shift' || target.name.text === '_pickRandom') {
+                    if (['shift', 'pop', '_pickRandom'].includes(target.name.text)) {
                         return LIST_ELEMENTS.get(receiver)?.type ?? null;
                     }
                     if (receiver === SPRITE_LIST && target.name.text === 'filter') return SPRITE_LIST;
+                    if (LIST_ELEMENTS.has(receiver) && target.name.text === 'slice') return receiver;
                     if (listSearchFunction(receiver) && target.name.text === 'indexOf') return 'number';
                 }
                 return callType(node);
@@ -697,7 +698,8 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
             statement.modifiers?.some(modifier => modifier.kind !== kinds.ExportKeyword)) {
             refuse(statement, 'Declare one Arcade namespace number or boolean using let or const.');
         }
-        if (packedImage || node.type?.getText(file) === 'Image') {
+        if (packedImage || node.type?.getText(file) === 'Image' ||
+            !node.type && node.initializer && hasImageValue(node.initializer, scope)) {
             if (!node.initializer && !mutable) refuse(node, 'Initialize an Arcade Image constant.');
             const reference = node.initializer ? requireType(node.initializer, expression(node.initializer, scope, IMAGE_REFERENCE),
                 IMAGE_REFERENCE) : 'NULL';
@@ -730,7 +732,13 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
             return {name: node.name.text, symbol, type, mutable, initializer: `${symbol} = ${code};`,
                 inertInitializer: uninitialized || literal};
         }
-        if (type !== 'number' && type !== 'boolean') refuse(node, 'Use a number or boolean for Arcade namespace state.');
+        if (type === 'text') {
+            const code = uninitialized ? '(struct arcade_text_value){.kind = ARCADE_TEXT_UNDEFINED}' :
+                requireType(node.initializer, initial, type);
+            return {name: node.name.text, symbol, type, mutable, initializer: `${symbol} = ${code};`,
+                inertInitializer: uninitialized || ts.isStringLiteralLike(node.initializer)};
+        }
+        if (type !== 'number' && type !== 'boolean') refuse(node, 'Use a number, boolean, string, Image or typed list for Arcade namespace state.');
         const value = {name: node.name.text, symbol, type, mutable, state: true};
         const initializer = initial ? writeBinding(value, requireType(node.initializer, initial, type)) :
             node.initializer ? `${symbol}.defined = false;` : null;

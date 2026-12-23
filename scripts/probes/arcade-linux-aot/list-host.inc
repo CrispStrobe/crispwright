@@ -400,17 +400,40 @@ void game_list_push(struct arcade_list *list, struct arcade_list_item value,
     store_list_item(list, append_list_item(list, source, line), value);
 }
 
-void game_list_reverse_numbers(struct arcade_list *list, const char *source, int line) {
-    if (!list || !is_numeric_list(list) || list_is_read_only(list)) {
-        SDL_SetError("%s:%d: Reverse an initialized, mutable Arcade number list", source, line);
-        fail("Update Arcade list");
-    }
+static void require_mutable_list(const struct arcade_list *list, const char *source, int line) {
+    if (list && !list_is_read_only(list)) return;
+    SDL_SetError("%s:%d: Update an initialized, mutable Arcade list", source, line);
+    fail("Update Arcade list");
+}
+
+void game_list_reverse(struct arcade_list *list, const char *source, int line) {
+    require_mutable_list(list, source, line);
+    const size_t width = list_item_size(list);
+    unsigned char *items = list->items;
     for (size_t left = 0; left < list->length / 2; left++) {
-        const size_t right = list->length - 1 - left;
-        const struct arcade_list_item saved = load_list_item(list, left);
-        store_list_item(list, left, load_list_item(list, right));
-        store_list_item(list, right, saved);
+        unsigned char *first = items + left * width, *last = items + (list->length - 1 - left) * width;
+        for (size_t byte = 0; byte < width; byte++) {
+            const unsigned char saved = first[byte];
+            first[byte] = last[byte];
+            last[byte] = saved;
+        }
     }
+}
+
+struct arcade_list *game_list_slice(const struct arcade_list *list, int32_t start, int32_t end,
+        const char *source, int line) {
+    if (!list) {
+        SDL_SetError("%s:%d: Slice an initialized Arcade list", source, line);
+        fail("Read Arcade list");
+    }
+    const int64_t length = (int64_t)list->length;
+    int64_t first = start < 0 ? length + start : start;
+    int64_t limit = end < 0 ? length + end : end;
+    if (first < 0) first = 0;
+    if (limit > length) limit = length;
+    const size_t count = limit > first ? (size_t)(limit - first) : 0;
+    const void *items = count ? (const unsigned char *)list->items + (size_t)first * list_item_size(list) : NULL;
+    return game_create_list(list->kind, count, items, source, line);
 }
 
 static size_t open_list_item(struct arcade_list *list, int32_t index, const char *source, int line) {
@@ -451,6 +474,27 @@ struct arcade_list_item game_list_shift(struct arcade_list *list, bool allow_emp
     return first;
 }
 
+struct arcade_list_item game_list_pop(struct arcade_list *list, bool allow_empty, const char *source, int line) {
+    require_mutable_list(list, source, line);
+    if (allow_empty && !list->length) return (struct arcade_list_item){0};
+    const int32_t last = (int32_t)list->length - 1;
+    require_list_index(list, last, source, line);
+    const struct arcade_list_item item = load_list_item(list, (size_t)last);
+    list->length--;
+    return item;
+}
+
+void game_list_splice(struct arcade_list *list, int32_t start, int32_t count, const char *source, int line) {
+    require_mutable_list(list, source, line);
+    if (start < 0 || (size_t)start >= list->length || count <= 0) return;
+    const size_t available = list->length - (size_t)start;
+    const size_t removed = (size_t)count < available ? (size_t)count : available;
+    const size_t width = list_item_size(list);
+    unsigned char *item = (unsigned char *)list->items + (size_t)start * width;
+    memmove(item, item + removed * width, (available - removed) * width);
+    list->length -= removed;
+}
+
 struct arcade_text_value game_list_text_at(const struct arcade_list *list, int32_t index,
         const char *source, int line) {
     require_list_index(list, index, source, line);
@@ -469,6 +513,13 @@ struct arcade_text_value game_list_text_shift(struct arcade_list *list, bool all
     const struct arcade_text_value first = game_list_text_at(list, 0, source, line);
     erase_list_item(list, 0);
     return first;
+}
+
+struct arcade_text_value game_list_text_pop(struct arcade_list *list, const char *source, int line) {
+    require_mutable_list(list, source, line);
+    if (!list->length) return (struct arcade_text_value){.kind = ARCADE_TEXT_UNDEFINED};
+    list->length--;
+    return ((const struct arcade_text_value *)list->items)[list->length];
 }
 
 void game_list_text_set(struct arcade_list *list, int32_t index, struct arcade_text_value value,

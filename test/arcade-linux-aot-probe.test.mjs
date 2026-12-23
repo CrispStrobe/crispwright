@@ -1159,7 +1159,7 @@ test('named Arcade images resolve in tilemaps, edits, sprites and backdrops', as
     assert.throws(() => lowerArcadeProbe(source.replace('myTiles.closedGate]', 'myTiles.missing]'), 'named-images-game.ts'),
         /named-images-game\.ts:\d+:\d+ Unknown Arcade image asset “myTiles.missing”/);
     assert.throws(() => lowerArcadeProbe(source.replace('export const empty', 'const empty'), 'named-images-game.ts'),
-        /named-images-game\.ts:\d+:5 Declare each namespace member as an exported const/);
+        /named-images-game\.ts:\d+:\d+ Use a private Arcade namespace image by its own name/);
     assert.throws(() => lowerArcadeProbe(source.replace('sprites.create(heroImage', 'sprites.create(myTiles.wide')
         .replace('namespace myTiles {', `namespace myTiles {\n    export const wide = img\`${'2'.repeat(513)}\``),
     'named-images-game.ts'), /named-images-game\.ts:\d+:\d+ Expected a rectangular Arcade image up to 512 × 512/);
@@ -3599,4 +3599,62 @@ test('Arcade Sprite variables take procedure results, list items and nested crea
     assert.throws(() => lowerArcadeProbe(source.replace('sprites.create(img`7`, SpriteKind.Food)]',
         'sprites.createProjectileFromSprite(img`7`, hero, 5, 5)]'), 'sprite-values.ts'),
     /Assign this Arcade sprite to a variable/);
+});
+
+test('Arcade namespace bodies run their startup statements in file order', () => {
+    const c = lowerArcadeProbe([
+        'let hero = sprites.create(img`3`, SpriteKind.Player)',
+        'namespace setup {',
+        '    let label = "ready"',
+        '    let speed = 2',
+        '    speed = 7',
+        '    if (speed > 3) { hero.x = speed }',
+        '    export function show () { hero.sayText(label) }',
+        '}',
+        'setup.show()'
+    ].join('\n'), 'namespace-startup.ts');
+    assert.match(c, /static struct arcade_text_value \w+/);
+    const main = c.slice(c.lastIndexOf('int main('));
+    assert.ok(main.length > 0);
+    assert.throws(() => lowerArcadeProbe('namespace setup { type Size = number }', 'namespace-type.ts'),
+        /Use procedures, numeric enums, values or startup statements in an Arcade namespace/);
+    assert.throws(() => lowerArcadeProbe('namespace art { const tile = img`3` }\nlet hero = sprites.create(art.tile)',
+        'namespace-private-image.ts'), /Use a private Arcade namespace image by its own name inside its namespace/);
+});
+
+test('Arcade list methods lower to checked host operations', () => {
+    const c = lowerArcadeProbe([
+        'let list = [1, 2, 3]',
+        'let words = ["a", "b"]',
+        'let last = 0',
+        'let word = ""',
+        'last = list.pop()',
+        'word = words.pop()',
+        'list.pop()',
+        'list.reverse()',
+        'list.splice(0, 1)',
+        'const part = list.slice(1)',
+        'part.forEach(function (value, index) {',
+        '    if (value == 2) { return }',
+        '    last += value * index',
+        '})'
+    ].join('\n'), 'list-methods.ts');
+    assert.match(c, /game_list_pop\([^;]+, false, __FILE__, __LINE__\)/);
+    assert.match(c, /\(void\)game_list_pop\([^;]+, true, __FILE__, __LINE__\);/);
+    assert.match(c, /game_list_text_pop\(/);
+    assert.match(c, /game_list_reverse\(/);
+    assert.match(c, /game_list_splice\(/);
+    assert.match(c, /game_list_slice\([^;]+INT32_MAX/);
+    assert.match(c, /goto (arcade_each_return_\d+);[\s\S]*?\1:;/);
+    assert.throws(() => lowerArcadeProbe('let list = [1, 2]\nlist.sort()', 'list-sort.ts'),
+        /Use a supported method to update an Arcade list/);
+    assert.throws(() => lowerArcadeProbe('let list = [1, 2]\nlist.forEach(function (value) { pause(100) })',
+        'list-wait.ts'), /Pause is supported in startup, controller, background and overlap scripts/);
+});
+
+test('Arcade infers an unannotated number list and its fractional items', () => {
+    const c = lowerArcadeProbe('let list = [1, 2.5]\nlet total = 0\nlist.forEach(function (value) { total += value })',
+        'number-literals.ts');
+    assert.match(c, /const double arcade_each_item_\d+|double arcade_each_item_\d+/);
+    assert.match(lowerArcadeProbe('let list = [1, -2]\nlist.push(3)', 'integer-literals.ts'), /ARCADE_LIST_NUMBER/);
 });
