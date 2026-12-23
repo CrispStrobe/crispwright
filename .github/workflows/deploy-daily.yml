@@ -113,16 +113,16 @@ jobs:
           live_sha=$(curl -fsS --max-time 15 "https://brickwright.vercel.app/brickwright-version.json?probe=$GITHUB_RUN_ID" \
             | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const c=JSON.parse(s).commit||"";if(!/^[a-f0-9]{40}$/.test(c))process.exit(1);console.log(c)})')
           git fetch --quiet --depth=200 origin main
-          # The ancestry checks below need main's whole commit graph: production can serve a
-          # commit older than that window (it sat on a November build for five weeks, and every
-          # run died in the check with git's 128), and in a shallow clone --is-ancestor answers
-          # "no" even when both commits are present. Commits only, no trees or blobs: ~3 s.
-          if [ "$(git rev-parse --is-shallow-repository)" = true ]; then
-            # git 2.56 can abort a filtered unshallow (pack-objects BUG, signal 6, run
-            # 51222780524); fall back to a plain one rather than lose the deploy.
-            git fetch --quiet --filter=tree:0 --unshallow origin main ||
-              git fetch --quiet --unshallow origin main
-          fi
+          # Ancestry is asked of GitHub, not of this clone. Production can serve a commit
+          # older than the depth-200 window (a November build sat there for five weeks), a
+          # shallow --is-ancestor answers "no" even when both commits are present, and fetching
+          # the full graph crashed git 2.56 (pack-objects BUG, runs 51222780524, 51225491638).
+          # The compare API says "ahead" or "identical" exactly when $1 is an ancestor of $2.
+          is_ancestor() {
+            local status
+            status=$(gh api "repos/$GITHUB_REPOSITORY/compare/$1...$2" --jq .status) || return 2
+            [ "$status" = ahead ] || [ "$status" = identical ]
+          }
           target_sha=""
           # Read the window once: piping rev-list into `grep -q` under pipefail
           # fails nondeterministically (grep exits on the match, rev-list gets
@@ -133,7 +133,7 @@ jobs:
             if node scripts/verify-vercel-main-checks.mjs "$candidate" > /dev/null 2>&1; then target_sha=$candidate; break; fi
           done
           if [ -z "$target_sha" ]; then
-            if git merge-base --is-ancestor "$live_sha" FETCH_HEAD 2>/dev/null && \
+            if is_ancestor "$live_sha" "$(git rev-parse FETCH_HEAD)" && \
                grep -qx "$live_sha" <<< "$recent_main"; then
               echo "::notice::production already serves $live_sha, the newest validated main commit; nothing newer to publish"
               exit 0
@@ -142,7 +142,7 @@ jobs:
             exit 1
           fi
           # Monotonic: what production serves must be an ancestor of what we publish.
-          git merge-base --is-ancestor "$live_sha" "$target_sha"
+          is_ancestor "$live_sha" "$target_sha"
           git checkout --quiet --force "$target_sha"
           local_sha=$(git rev-parse HEAD)
           node scripts/verify-vercel-main-checks.mjs "$local_sha"
@@ -158,7 +158,7 @@ jobs:
             | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s).commit||""))')
           # One tgz instead of ~12,600 single uploads: the free plan refuses more than
           # 5,000 uploads a day ("api-upload-free"), which stopped run 51213232353.
-          if git merge-base --is-ancestor "$now_live" "$local_sha" && [ "$now_live" != "$local_sha" ]; then
+          if is_ancestor "$now_live" "$local_sha" && [ "$now_live" != "$local_sha" ]; then
             vercel deploy --prebuilt --archive=tgz --prod --token="$VERCEL_TOKEN"
             node scripts/verify-vercel-live-version.mjs "$local_sha"
             echo "::notice::published validated main $local_sha to the production domains"
