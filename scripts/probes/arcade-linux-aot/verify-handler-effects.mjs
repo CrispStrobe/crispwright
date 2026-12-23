@@ -35,7 +35,7 @@ const cases = [
 }
 sprites.onDestroyed(SpriteKind.Food, function (sprite) { hero.y += 1 })
 ${tile('    sprites.destroyAllSpritesOfKind(SpriteKind.Food)')}`],
-    ['tile-scales', `${room}${actor}${tile('    sprite.scale = 3')}`],
+    ['tile-scales', `${room}${actor}${marker}${tile('    marker.scale += 0.3')}`],
     ['wall-edits-tile', `${room}${actor}${marker}${wall(`    tiles.setTileAt(location, sprites.castle.tilePath5)
     marker.x += 3`)}${tile('    marker.y += 1')}`],
     ['wall-opens', `${room}${actor}${wall(`    tiles.setWallAt(location, false)
@@ -95,12 +95,11 @@ controller.A.onEvent(ControllerButtonEvent.Pressed, step)
     ['timer-captures', `${room}${actor}${tile(`    timer.after(130, function () {
         sprite.y += 1
         tiles.setTileAt(location, sprites.builtin.brick)
-    })`)}`, {}, {timer: 'github:microsoft/arcade-timers'}],
+    })`)}`, {}, {Timers: 'github:microsoft/arcade-timers#v1.1.0'}],
     ['inline-kind', `${actor}const other = sprites.create(img\`5 5 5\`, SpriteKind.create())
 other.setPosition(70, 40)
 const third = sprites.create(img\`7 7 7\`, SpriteKind.create())
 third.setPosition(90, 40)
-sprites.onOverlap(SpriteKind.Player, other.kind(), function (sprite, otherSprite) { otherSprite.y += 10 })
 game.onUpdate(function () { third.y = 40 + (third.kind() - other.kind()) * 10 })
 `],
     ['math-map', `${actor}hero.scale = 2
@@ -125,11 +124,18 @@ effects.forEach((effect, i) => curves.forEach((curve, j) => sounds.push([
 sounds.push(['sound-low', sound('Sine', 'Warble', 'Linear', 200, 0, 255, 20, 200)]);
 sounds.push(['sound-short', sound('Triangle', 'Vibrato', 'Curve', 900, 300, 200, 50, 12)]);
 sounds.push(['sound-one-step', sound('Triangle', 'Vibrato', 'Curve', 900, 300, 200, 50, 8)]);
+// The frame handler moves the sprite, so both sides show the resumed script on the same frame.
 for (const [name, effect] of sounds) {
     cases.push([name, `const hero = sprites.create(img\`2 2 2\`, SpriteKind.Player)
 let jump = ${effect}
-${pressed('A', `    music.play(jump, music.PlaybackMode.UntilDone)
-    hero.x += 10`)}`, {3: '+a', 5: '-a'}]);
+let moves = 0
+${pressed('A', name === 'sound-one-step' ? `    moves = 1
+    music.play(jump, music.PlaybackMode.UntilDone)` : `    music.play(jump, music.PlaybackMode.UntilDone)
+    moves = 1`)}
+game.onUpdate(function () {
+    hero.x += 10 * moves
+    moves = 0
+})`, {3: '+a', 5: '-a'}]);
 }
 
 function pxtInstructions (musicTrace) {

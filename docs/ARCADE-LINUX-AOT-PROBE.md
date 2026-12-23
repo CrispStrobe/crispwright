@@ -3612,8 +3612,11 @@ The Linux probe can play fixed MakeCode melodies by name, editor melody
 strings, literal tones, and packed version-zero Arcade songs. Packed songs
 can come from a `hex` literal or a declared JRES `assets.song` resource.
 The renderer mixes melodic chords and drum steps, including gain and
-pitch envelopes. Literal sound sweeps support linear, curved and
-logarithmic interpolation with `SoundExpressionEffect.None`.
+pitch envelopes. Sound sweeps support linear, curved and logarithmic
+interpolation with no effect, `Vibrato`, `Tremolo` or `Warble`. A sound
+effect can be kept in a variable. `Tremolo` together with
+`music.setVolume` and `music.randomizeSound` stay unsupported. Native
+does not apply the simulator's half gain to waves 11 through 15.
 
 `music.play` accepts `InBackground`, `LoopingInBackground`, and
 `UntilDone`. A blocking call can appear directly at startup or in a
@@ -4411,8 +4414,9 @@ of 500 pixels per second per axis and caps elapsed physics time at 100 ms.
 
 Velocity can cross an open tilemap or stop at a wall. Wall contact stops
 the blocked axis and lets the other axis continue. The wall callback can
-inspect the incoming velocity. Change velocity from a frame, input or
-deferred sprite overlap callback.
+inspect the incoming velocity. It can also change velocity, position, tiles
+and the current tilemap. See the handler effects audit for the forms that
+stay refused.
 
 The [fixture](../scripts/probes/arcade-linux-aot/velocity-game.ts) reads and
 reverses horizontal speed, changes both axes, then stops the sprite. Its late

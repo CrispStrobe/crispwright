@@ -302,13 +302,15 @@ export function arcadeMusic (ts, {name, call, integer, orderedIntegers, refuse, 
                 const width = Math.floor(duration / (count - 1));
                 const points = Array.from({length: count}, (_, i) => i * width);
                 const value = index => {
-                    const p = index / (simple ? 1 : count);
+                    // PXT truncates each value, so these follow its order of operations.
+                    const time = index * (duration / (simple ? 1 : count));
                     const side = index % 2 ? 1 : -1;
-                    const bend = kind === 'Curve' ? Math.sin(p * Math.PI / 2) :
-                        kind === 'Logarithmic' ? Math.log10(1 + 9 * p) : p;
-                    const hz = Math.max(0, low + (high - low) * bend + side * SOUND_EFFECTS.get(modulation));
+                    const pitch = kind === 'Curve' ? low + (high - low) * Math.sin(time / duration * (Math.PI / 2)) :
+                        kind === 'Logarithmic' ? low + Math.log(1 + 9 * (time / duration)) / Math.log(10) * (high - low) :
+                            low + time * (high - low) / duration;
+                    const hz = Math.max(0, pitch + side * SOUND_EFFECTS.get(modulation));
                     // PXT writes the volume at launch out of 1024. Playback applies the volume out of 255.
-                    const level = initial + (final - initial) * p;
+                    const level = initial + time * (final - initial) / duration;
                     if (!fixedVolume()) return [Math.trunc(hz), level / 1024];
                     const volume = level / 255 * DEFAULT_VOLUME + (tremolo ? side * 500 : 0);
                     return [Math.trunc(hz), Math.trunc(clamp(volume, 0, 1023)) / 1024 * 255 / DEFAULT_VOLUME];

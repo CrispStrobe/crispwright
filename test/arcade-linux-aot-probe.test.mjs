@@ -1065,6 +1065,16 @@ for (const [label, before, after, diagnostic] of [
     });
 }
 
+test('a tile handler scales other sprites but refuses to dispatch itself again', () => {
+    const source = body => 'const other = sprites.create(img`2`, SpriteKind.Food)\n' +
+        `scene.onOverlapTile(SpriteKind.Player, sprites.castle.tilePath5, function (sprite, location) { ${body} })`;
+    assert.match(lowerArcadeProbe(source('other.scale = 3'), 'scale.ts'), /game_write_sprite_scale/);
+    for (const body of ['sprite.scale = 3', 'sprite.setScale(2, ScaleAnchor.Middle)']) {
+        assert.throws(() => lowerArcadeProbe(source(body), 'scale.ts'),
+            /^Error: scale\.ts:2:\d+ Scale the overlapping Arcade sprite outside its tile callback/);
+    }
+});
+
 test('blocking wall music is elided only when the project cannot install a tilemap', () => {
     const source = `
 scene.onHitWall(SpriteKind.Projectile, (projectile, location) => {

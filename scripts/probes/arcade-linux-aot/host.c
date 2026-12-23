@@ -1513,6 +1513,19 @@ static int sprite_scale_factor(double factor, const char *source, int line) {
     return factor > 0 ? (int)(factor * SUBPIXELS) : 0;
 }
 
+// PXT places a sprite by converting its left or top edge to Fx8.
+static int64_t recentered(double center_fp, int extent_fp) {
+    return (int64_t)(center_fp - extent_fp / 2.0) + extent_fp / 2;
+}
+
+// Each PXT scale setter keeps the old center by writing y and then x again.
+static void set_sprite_scale_axis(struct arcade_sprite *sprite, bool horizontal, int factor) {
+    if (horizontal) sprite->scale_x = factor;
+    else sprite->scale_y = factor;
+    sprite->y_fp = recentered((double)sprite->y_fp, sprite_extent_fp(sprite, false));
+    sprite->x_fp = recentered((double)sprite->x_fp, sprite_extent_fp(sprite, true));
+}
+
 void game_write_sprite_scale(unsigned slot, enum arcade_scale_operation operation, double value,
         unsigned axes, unsigned anchor, bool proportional, const char *source, int line) {
     if (slot >= MAX_SPRITES || !sprites[slot].alive) {
@@ -1523,7 +1536,7 @@ void game_write_sprite_scale(unsigned slot, enum arcade_scale_operation operatio
     const bool horizontal = axes & 2, vertical = axes & 1;
     const bool pixels = operation == ARCADE_SCALE_TO_PIXELS || operation == ARCADE_SCALE_BY_PIXELS;
     const bool relative = operation == ARCADE_SCALE_BY || operation == ARCADE_SCALE_BY_PIXELS;
-    const int half_width = sprite_half_width(sprite), half_height = sprite_half_height(sprite);
+    const int old_width = sprite_extent_fp(sprite, true), old_height = sprite_extent_fp(sprite, false);
     const double current_x = sprite->scale_x / (double)SUBPIXELS;
     const double current_y = sprite->scale_y / (double)SUBPIXELS;
     const double x = pixels && horizontal ?
@@ -1532,17 +1545,25 @@ void game_write_sprite_scale(unsigned slot, enum arcade_scale_operation operatio
     const double y = pixels && vertical ?
         (value + (relative ? game_sprite_scaled_size(slot, false) : 0.0)) / sprite->source_height :
         value + (relative ? current_y : 0.0);
-    if (horizontal) sprite->scale_x = sprite_scale_factor(x, source, line);
-    if (vertical) sprite->scale_y = sprite_scale_factor(y, source, line);
-    if (proportional && horizontal != vertical) {
-        if (horizontal) sprite->scale_y = sprite_scale_factor(current_y * x / current_x, source, line);
-        else sprite->scale_x = sprite_scale_factor(current_x * y / current_y, source, line);
+    if (horizontal) {
+        set_sprite_scale_axis(sprite, true, sprite_scale_factor(x, source, line));
+        if (proportional && !vertical) {
+            set_sprite_scale_axis(sprite, false, sprite_scale_factor(current_y * (x / current_x), source, line));
+        }
+    }
+    if (vertical) {
+        set_sprite_scale_axis(sprite, false, sprite_scale_factor(y, source, line));
+        if (proportional && !horizontal) {
+            set_sprite_scale_axis(sprite, true, sprite_scale_factor(current_x * (y / current_y), source, line));
+        }
     }
     rebuild_sprite_image(sprite, source, line);
-    const int dx = sprite_half_width(sprite) - half_width;
-    const int dy = sprite_half_height(sprite) - half_height;
-    sprite->x_fp += ((anchor & 2) != 0 ? dx : 0) - ((anchor & 4) != 0 ? dx : 0);
-    sprite->y_fp += ((anchor & 1) != 0 ? dy : 0) - ((anchor & 8) != 0 ? dy : 0);
+    const int width = sprite_extent_fp(sprite, true), height = sprite_extent_fp(sprite, false);
+    const double dx = (width - old_width) / 2.0, dy = (height - old_height) / 2.0;
+    if (anchor & 2) sprite->x_fp = recentered(sprite->x_fp + dx, width);
+    if (anchor & 4) sprite->x_fp = recentered(sprite->x_fp - dx, width);
+    if (anchor & 1) sprite->y_fp = recentered(sprite->y_fp + dy, height);
+    if (anchor & 8) sprite->y_fp = recentered(sprite->y_fp - dy, height);
 }
 
 void game_set_lifespan(unsigned slot, int32_t remaining) {
@@ -2817,12 +2838,12 @@ void game_write_coordinate(unsigned slot, enum arcade_coordinate coordinate, dou
         return;
     }
     const bool horizontal = coordinate == ARCADE_COORD_X || coordinate == ARCADE_COORD_LEFT || coordinate == ARCADE_COORD_RIGHT;
-    const int size = horizontal ? sprite->width : sprite->height;
-    if (coordinate == ARCADE_COORD_X || coordinate == ARCADE_COORD_Y) value -= size / 2.0;
-    else if (coordinate == ARCADE_COORD_RIGHT || coordinate == ARCADE_COORD_BOTTOM) value -= size;
+    const int extent = sprite_extent_fp(sprite, horizontal);
+    if (coordinate == ARCADE_COORD_X || coordinate == ARCADE_COORD_Y) value -= extent / (2.0 * SUBPIXELS);
+    else if (coordinate == ARCADE_COORD_RIGHT || coordinate == ARCADE_COORD_BOTTOM) value -= extent / (double)SUBPIXELS;
     // Property setters convert the destination edge, rather than a delta.
     const int64_t edge = isfinite(value) ? precise_fixed(value) : 0;
-    const int64_t center = edge + size * HALF_PIXEL;
+    const int64_t center = edge + extent / 2;
     move_sprite(slot, horizontal ? center : sprite->x_fp, horizontal ? sprite->y_fp : center);
 }
 
@@ -8944,9 +8965,10 @@ static void probe_frame(SDL_Renderer *renderer, const char *directory, unsigned 
         const unsigned slot = creation_order[index];
         const struct arcade_sprite *sprite = &sprites[slot];
         if (sprite->dialog_depth) continue;
-        printf("%s{\"slot\":%u,\"generation\":%" PRIu64 ",\"x\":%.8f,\"y\":%.8f,\"width\":%d,\"height\":%d,\"z\":%d,"
+        printf("%s{\"slot\":%u,\"generation\":%" PRIu64 ",\"x\":%.9f,\"y\":%.9f,\"width\":%d,\"height\":%d,\"z\":%d,"
             "\"visible\":%s,\"ghost\":%s,\"relative\":%s}", first_sprite ? "" : ",", slot, sprite->generation,
-            sprite->x_fp / (double)SUBPIXELS, sprite->y_fp / (double)SUBPIXELS, sprite->width, sprite->height, sprite->z, sprite->flags & ARCADE_INVISIBLE ? "false" : "true",
+            (sprite->x_fp + sprite_extent_fp(sprite, true) % 2 / 2.0) / SUBPIXELS,
+            (sprite->y_fp + sprite_extent_fp(sprite, false) % 2 / 2.0) / SUBPIXELS, sprite->width, sprite->height, sprite->z, sprite->flags & ARCADE_INVISIBLE ? "false" : "true",
             sprite->flags & ARCADE_GHOST_THROUGH_SPRITES ? "true" : "false",
             sprite->flags & ARCADE_RELATIVE_TO_CAMERA ? "true" : "false");
         first_sprite = false;

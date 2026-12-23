@@ -3432,6 +3432,13 @@ game_finish_status_write(&${write.symbol});
 if (game_has_ended()) goto arcade_script_end;`;
     }
 
+    // PXT checks tiles again after a scale change, so this handler would call itself until the stack overflows.
+    const refuseRecursiveScale = (form, slot) => {
+        if (contact?.kind === 'tile overlap' && String(slot) === String(contact.spriteSlot)) {
+            refuse(form, 'Scale the overlapping Arcade sprite outside its tile callback.');
+        }
+    };
+
     const setSpriteProperty = (operation, scope, fiber = null, startup = false) => {
         if (!ts.isBinaryExpression(operation)) return null;
         const target = spriteMember(operation.left, scope);
@@ -3441,6 +3448,7 @@ if (game_has_ended()) goto arcade_script_end;`;
             if (target.status || !ASSIGN_MODE.has(operator) || contact?.kind === 'wall') {
                 refuse(operation, 'Set an Arcade sprite scale with =, += or -= outside wall callbacks.');
             }
+            refuseRecursiveScale(operation, target.slot);
             const mode = operator === ts.SyntaxKind.EqualsToken ? 'ARCADE_SCALE_TO' : 'ARCADE_SCALE_BY';
             const amount = coordinateExpression(operation.right, scope);
             const factor = operator === ts.SyntaxKind.MinusEqualsToken ? `-(${amount})` : amount;
@@ -3838,6 +3846,7 @@ if (game_has_ended()) goto arcade_script_end;`;
         if (axes === undefined) refuse(direction, 'Use an Arcade ScaleDirection value.');
         if (pivot === undefined) refuse(anchor, 'Use an Arcade ScaleAnchor value.');
         const slot = target?.slot ?? namedSprite(sprite, 'Scale a named Arcade Sprite.', false, scope);
+        refuseRecursiveScale(form, slot);
         const amount = coordinateExpression(value, scope);
         const operands = [
             {type: 'number', code: slot},
