@@ -282,6 +282,71 @@ function wrapNamedHandlers (file) {
     }};
 }
 
+// Pinned PXT leaves a declaration that nothing uses out of a build, unless its
+// initializer has an effect. Find uses by name, so that any mention in live code
+// keeps a declaration. A library without startup code has no uses to start from
+// and stays whole.
+function unusedDeclarations (file) {
+    const roots = [], declarations = [];
+    const constant = node => !node || ts.isLiteralExpression(node) || [ts.SyntaxKind.TrueKeyword,
+        ts.SyntaxKind.FalseKeyword, ts.SyntaxKind.NullKeyword].includes(node.kind) ||
+        ts.isPrefixUnaryExpression(node) && ts.isNumericLiteral(node.operand) ||
+        ts.isArrayLiteralExpression(node) && node.elements.every(constant);
+    const isStatic = member => Boolean(ts.getCombinedModifierFlags(member) & ts.ModifierFlags.Static);
+    const removable = statement => ts.isFunctionDeclaration(statement) || ts.isInterfaceDeclaration(statement) ||
+        ts.isTypeAliasDeclaration(statement) ||
+        ts.isEnumDeclaration(statement) && statement.members.every(member => constant(member.initializer)) ||
+        ts.isClassDeclaration(statement) && statement.members.every(member =>
+            !ts.isPropertyDeclaration(member) || !isStatic(member) || constant(member.initializer));
+    const collect = statements => {
+        for (const statement of statements) {
+            if (ts.isModuleDeclaration(statement)) {
+                let {body} = statement;
+                while (body && ts.isModuleDeclaration(body)) ({body} = body);
+                if (body?.statements) collect(body.statements);
+            } else if (statement.name && removable(statement)) {
+                declarations.push({node: statement, names: [statement.name.text]});
+            } else if (ts.isVariableStatement(statement) && statement.declarationList.declarations.every(declaration =>
+                ts.isIdentifier(declaration.name) && constant(declaration.initializer))) {
+                declarations.push({node: statement,
+                    names: statement.declarationList.declarations.map(declaration => declaration.name.text)});
+            } else {
+                roots.push(statement);
+            }
+        }
+    };
+    collect(file.statements);
+    if (!roots.some(statement => ts.isExpressionStatement(statement) || ts.isIfStatement(statement) ||
+        ts.isIterationStatement(statement, false) || ts.isBlock(statement) || ts.isSwitchStatement(statement))) return [];
+    const mentioned = new Set(['toString']);
+    let unused = declarations;
+    const mention = node => {
+        if (ts.isIdentifier(node) || ts.isStringLiteralLike(node)) mentioned.add(node.text);
+        ts.forEachChild(node, child => {
+            if (ts.isClassDeclaration(node) && ts.isMethodDeclaration(child) && ts.isIdentifier(child.name)) {
+                unused.push({node: child, names: [child.name.text]});
+            } else {
+                mention(child);
+            }
+        });
+    };
+    roots.forEach(mention);
+    for (let changed = true; changed;) {
+        changed = false;
+        const candidates = unused;
+        unused = [];
+        for (const candidate of candidates) {
+            if (candidate.names.some(id => mentioned.has(id))) {
+                changed = true;
+                mention(candidate.node);
+            } else {
+                unused.push(candidate);
+            }
+        }
+    }
+    return unused.map(({node}) => node).sort((left, right) => left.pos - right.pos);
+}
+
 export function lowerArcadeProbe (source, filename = 'game.ts', projectFiles = null) {
     return lowerArcadeProbeResult(source, filename, projectFiles).code;
 }
@@ -322,6 +387,17 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
     if (file.parseDiagnostics.length) {
         throw new Error(file.parseDiagnostics.map(diagnostic =>
             `${at(diagnostic.start)} ${ts.flattenDiagnosticMessageText(diagnostic.messageText, ' ')}`).join('\n'));
+    }
+    const unused = unusedDeclarations(file);
+    if (unused.length) {
+        // Spaces keep every later position equal to its authored one.
+        let live = '', offset = 0;
+        for (const declaration of unused) {
+            const start = declaration.getStart(file);
+            live += combined.slice(offset, start) + combined.slice(start, declaration.end).replace(/[^\n]/g, ' ');
+            offset = declaration.end;
+        }
+        file = ts.createSourceFile(filename, live + combined.slice(offset), ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
     }
     const projectConfig = projectFiles?.['pxt.json'] ? JSON.parse(projectFiles['pxt.json']) : null;
     const projectDependencies = projectConfig?.dependencies ?? null;

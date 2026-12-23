@@ -189,7 +189,6 @@ for (const [label, before, after, diagnostic] of [
     ['wrong argument type', 'moveBy(1, false)', 'moveBy(1, 0)', /Expected an Arcade boolean value/],
     ['mutated const', 'moves += 1', 'step += 1', /“step” is a const value/],
     ['mixed comparison', 'moves === 0', 'moves === true', /Expected an Arcade number value/],
-    ['procedural recursion', 'let distance = multiplier * step', 'moveBy(multiplier, alongY)', /Arcade procedures cannot call themselves directly or through another procedure/],
     ['shadowed global', 'let distance = multiplier * step', 'let moves = multiplier * step', /“moves” is already in scope/]
 ]) {
     test(`the value profile refuses ${label} at an authored position`, () => {
@@ -252,8 +251,8 @@ Motion.move(player, Motion.Axis.X)
     assert.match(c, /arcade_procedure_1\(game_capture_sprite\(0\), 0\);/);
     assert.throws(() => lowerArcadeProbe(source.replace('Motion.move(player', 'Motion.privateMove(player')),
         /Call a private Arcade procedure only inside its namespace/);
-    assert.throws(() => lowerArcadeProbe(source.replace('privateMove(actor, axis)', 'move(actor, axis)')),
-        /Arcade procedures cannot call themselves directly or through another procedure/);
+    assert.match(lowerArcadeProbe(source.replace('privateMove(actor, axis)', 'move(actor, axis)')),
+        /static void arcade_procedure_\d+_nested\(/);
     assert.throws(() => lowerArcadeProbe(source.replace('Motion.move(player', 'Motion.move(42')),
         /Pass a named Arcade Sprite to this procedure/);
 });
@@ -625,6 +624,7 @@ namespace Counter {
         return next
     }
 }
+Counter.get()
 `;
     assert.throws(() => lowerArcadeProbe(otherDeclaration), /Arcade value “next” is outside this scope/);
 });
@@ -731,7 +731,32 @@ test('Arcade scalar procedures reject invalid result paths, unsupported types an
     for (const [source, expected] of cases) assert.throws(() => lowerArcadeProbe(source, 'invalid-result.ts'), expected);
 });
 
-test('nested Arcade procedures emit callees before callers and reject an indirect cycle', () => {
+test('declarations that a runnable Arcade program never uses are left out', () => {
+    const unused = `interface Quiet { count: number }
+enum Silent { A, B }
+let spare: any = null
+let rows: number[] = [1, -2]
+function dead(value: Quiet) { return alsoDead(value) }
+function alsoDead(value: any) { return control.unsupported(value) }
+class Idle<T> { static limit = 4; value: T }
+namespace Extra { export function unsupported() { scene.createRenderable(1, null) } }
+`;
+    const live = `class Point { x: number; constructor() { this.x = 3 } never(): any { return spare } }
+let point = new Point()
+function step() { scene.setBackgroundColor(point.x) }
+step()
+`;
+    const c = lowerArcadeProbe(unused + live, 'unused.ts');
+    assert.match(c, /#line 12 "unused\.ts"/);
+    assert.throws(() => lowerArcadeProbe(unused, 'library.ts'), /^Error: library\.ts:7:1 /);
+    // Any mention, a call that runs in an initializer and a statement all keep a declaration.
+    assert.throws(() => lowerArcadeProbe(unused + live + 'dead(null)\n', 'used.ts'), /^Error: used\.ts:/);
+    assert.throws(() => lowerArcadeProbe('let made: any = randint(1, 2)\n' + live, 'effect.ts'), /^Error: effect\.ts:1:/);
+    assert.throws(() => lowerArcadeProbe('class Table { static size: any = randint(1, 2) }\n' + live, 'static.ts'),
+        /^Error: static\.ts:1:/);
+});
+
+test('nested Arcade procedures emit callees before callers and count the depth of a cycle', () => {
     const source = `
 let total = 0
 function parent(amount: number) { child(amount + 2) }
@@ -742,7 +767,10 @@ parent(5)
     assert.ok(c.indexOf('void arcade_procedure_1(') < c.indexOf('void arcade_procedure_0('));
     assert.match(c, /arcade_procedure_1\([\s\S]*?game_has_ended\(\)\) goto arcade_script_end/);
     const cycle = source.replace('total += amount', 'parent(amount)');
-    assert.throws(() => lowerArcadeProbe(cycle, 'nested.ts'), /nested\.ts:4:\d+ Arcade procedures cannot call themselves/);
+    const recursive = lowerArcadeProbe(cycle, 'nested.ts');
+    for (const id of [0, 1]) assert.match(recursive, new RegExp(`static void arcade_procedure_${id}_nested\\(`));
+    assert.match(recursive, /arcade_check_call_depth\(/);
+    assert.doesNotMatch(c, /_nested\(|arcade_check_call_depth\(/);
 });
 
 const timedSource = await readFile(new URL('../scripts/probes/arcade-linux-aot/timed-game.ts', import.meta.url), 'utf8');
@@ -1085,6 +1113,7 @@ scene.setBackgroundColor(8)
 `;
     assert.doesNotMatch(lowerArcadeProbe(source), /game_register_wall_hit/);
     const installMap = `function later() { tiles.setCurrentTilemap(${oneTile}) }
+controller.B.onEvent(ControllerButtonEvent.Pressed, () => { later() })
 `;
     assert.throws(() => lowerArcadeProbe(installMap + source), /Use blocking Arcade music/);
     const manifest = {name: 'late-map', dependencies: {device: '*'}, files: ['main.ts', 'terrain.ts']};
@@ -3127,8 +3156,6 @@ install(60)
     assert.match(computed, /arcade_procedure_1\(value_\d+\).*\(2\).*\/.*, 1,/);
     assert.equal(computed.match(/arcade_procedure_1\(/g).length, 1);
     assert.match(c, /game_register_interval\(value_\d+, 2,/);
-    assert.throws(() => lowerArcadeProbe(source.replace('period(delay) / 2', 'install(delay)'), 'period-cycle.ts'),
-        /period-cycle\.ts:5:\d+ Arcade procedures cannot call themselves/);
 });
 
 test('Arcade sprite image values infer Image results and sequence mutating receivers', () => {
@@ -3625,8 +3652,8 @@ test('Arcade Sprite variables take procedure results, list items and nested crea
         assert.match(lowerArcadeProbe(source.replace('picked = pick(1)', call), 'sprite-values.ts'),
             /arcade_wall_hit_0\([\s\S]*?arcade_procedure_\d+\(/);
     }
-    assert.throws(() => lowerArcadeProbe(source.replace('return null', 'return pick(index)'), 'sprite-values.ts'),
-        /cannot call themselves/);
+    assert.match(lowerArcadeProbe(source.replace('function pick(index: number) {', 'function pick(index: number): Sprite {')
+        .replace('return null', 'return pick(index)'), 'sprite-values.ts'), /arcade_procedure_\d+_nested\(/);
     assert.throws(() => lowerArcadeProbe(source.replace('sprites.create(img`7`, SpriteKind.Food)]',
         'sprites.createProjectileFromSprite(img`7`, hero, 5, 5)]'), 'sprite-values.ts'),
     /Assign this Arcade sprite to a variable/);
