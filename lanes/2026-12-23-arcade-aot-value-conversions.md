@@ -1,0 +1,44 @@
+# Native Arcade: number and text conditions, fractional variables and small value gaps, 2026-12-23
+
+Claude (MakeCode completeness session) claims one MC-AUDIT/MC-LOWER batch on
+`feat/arcade-aot-value-conversions`, from base `039e0893`. **Status: IN PROGRESS**
+
+**What changes** The lowerer refuses value uses that pinned PXT compiles and runs:
+
+- a number or string used as a condition, such as `if (moving)` or `!(attacking)`
+- a variable that starts as an integer and later receives a fraction
+- a bare `return` in a procedure that also returns a value
+- an Image held in a `let` variable
+- `controller.moveSprite` speeds computed at run time
+- `Image.equals`, `string.charAt`, comparing two tile locations, lists of enum
+  members, `console.log`, and a new Sprite passed straight to a placement or
+  overlap call
+
+These unchanged corpus projects stop there, and pinned PXT builds each of them:
+`BroccoliSurprise/spillmaker-2025-gi-gass-tutorial`,
+`AeriaVelocity/a-sword-hell-game`, `ticopi87/esoosa`,
+`Discordbot301/nothing-2-verison-2`, `cpagan4/microman-testcristina`,
+`Devon-Grder/arkanoid-project`, `alex-kulcsar/jubilant-couscous`,
+`billybobpm/deliverypt2`, `ChihHsiangChien/Mario_arcade_game`,
+`JamesPBurke/sinistar_arcade`, `Yu-Hayate/Yu-hayates_Mouse`,
+`Soon-pyt/Jogoecogrupomelhor`, `cjarro-uky/supermartinbro`,
+`bman-prog/akanoid-project`, `CaptainChicky/Microsoft-MakeCode-Archive`,
+`tohohogis/speed-run-makecode`, `Yumberries/rpg_V2`,
+`jasonc1025-333/26-1616-0740-elecfreak_retro_controller-textgrahics_multipage`,
+`juliahooper/final-project`, `ivawzh/rgb-stop`, `AustinMara/DuckGame`,
+`awdriggs/gp2-01-demo`, `ruby168/ruby` and
+`Devon-Grder/thanksgiving-game-project`. Some may stop at a later blocker.
+
+**Owned paths** `scripts/probes/arcade-linux-aot/` (the lowerer modules, `host.c`,
+`host.h`, their includes and new focused verifiers), the matching Arcade AOT
+tests under `test/`, `docs/ARCADE-LINUX-AOT-PROBE.md`,
+`notes/makecode-linux-audit.md`, and the MakeCode lanes in `PLAN.md`.
+
+**Out of scope** Recursion, class fields and methods, `any` and object values,
+MC-WALL, MC-GAME, package support, the corpus and the PXT pin.
+
+**Qualification** A pinned offline PXT differential covers each form, or an exact
+diagnostic where the form stays refused. The Crossy Road, Geometry Dash, wall
+velocity, image argument, Vaisseau and More Math regressions pass. The full
+native corpus is compared with the previous batch, every new pass compiles with
+pinned PXT, and the PR gets one hosted qualification set.
