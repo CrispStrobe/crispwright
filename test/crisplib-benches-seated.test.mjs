@@ -91,7 +91,7 @@ test('every CrispLib bench is a seated breadboard build', () => {
         assert.deepEqual(floating, [], `${name} leaves parts off the breadboard`);
         assert.ok((data.holeWires || []).some(jumper => /^[tb][+-]\d+$/.test(jumper.b) || /^[tb][+-]\d+$/.test(jumper.a)),
             `${name} feeds parts from the rails`);
-        // Brickwright's own bench transforms read wire.from.part / wire.to.part.
+        // CrispWright's own bench transforms read wire.from.part / wire.to.part.
         for (const wire of data.wires) {
             for (const end of [wire.from, wire.to]) assert.equal(typeof end, 'object', `${name}: ${JSON.stringify(wire)}`);
         }

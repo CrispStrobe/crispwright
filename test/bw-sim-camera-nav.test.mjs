@@ -85,7 +85,7 @@ test('OrbitControls: left and middle orbit, right pans, the wheel zooms toward t
     // The Studio / LDD mouse: right drag orbits, middle drag pans; Build's own orbit gesture moves to the right button.
     assert.deepEqual(configureOrbitControls({}, MOUSE, 'studio').mouseButtons, {LEFT: MOUSE.ROTATE, MIDDLE: MOUSE.PAN, RIGHT: MOUSE.ROTATE});
     assert.deepEqual([orbitButtonOf('brickwright'), orbitButtonOf('studio')], [1, 2]);
-    assert.deepEqual(configureOrbitControls({}, MOUSE, 'nonsense').mouseButtons, controls.mouseButtons, 'an unknown preset is the Brickwright one');
+    assert.deepEqual(configureOrbitControls({}, MOUSE, 'nonsense').mouseButtons, controls.mouseButtons, 'an unknown preset is the CrispWright one');
 });
 
 test('the browser camera proof sends the default orbit and pan buttons for each mode', () => {

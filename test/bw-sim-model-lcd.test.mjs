@@ -75,7 +75,7 @@ test('a LeoCAD project opens as LDraw: parts, poses, colours and steps as worked
         assert.equal(opened.name, 'tower.ldr');
         const lines = opened.text.split(/\r?\n/);
         assert.equal(lines[0], '0 Test project');
-        assert.ok(lines.includes('0 Author: A. Builder'), 'the project\'s author, not Brickwright: a model from elsewhere');
+        assert.ok(lines.includes('0 Author: A. Builder'), 'the project\'s author, not CrispWright: a model from elsewhere');
         const parts = lines.filter(l => l.startsWith('1 '));
         // LDraw = (25·x, −25·z, 25·y); black is LeoCAD's colour 9, red 0.
         assert.deepEqual(parts, [

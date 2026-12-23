@@ -18,7 +18,7 @@ const nativeInvoke = () => {
     const tauri = typeof window !== 'undefined' && window.__TAURI__;
     return tauri && tauri.core && typeof tauri.core.invoke === 'function' ? tauri.core.invoke : null;
 };
-const guiStore = () => (typeof window !== 'undefined' && window.__brickwrightStore) || null;
+const guiStore = () => (typeof window !== 'undefined' && window.__crispwrightStore) || null;
 const REPLACE_WARNING = 'Replace the current project? Unsaved changes will be lost.';
 const PROJECT_EXTENSION = /\.(?:sb[23]?|lms)$/i;
 
@@ -224,7 +224,7 @@ export const saveNativeProject = async (filename, content, mode, guard) => {
     });
     if (result.conflict) {
         if (guard?.isCurrent() === false) return {saved: false};
-        await nativeMessage(`"${result.name}" was changed outside Brickwright since you opened it. ` +
+        await nativeMessage(`"${result.name}" was changed outside CrispWright since you opened it. ` +
             'Choose where to save your version as a separate file, so both are kept.');
         if (guard?.isCurrent() === false) return {saved: false};
         result = await invoke('save_project_document', {
@@ -246,8 +246,8 @@ export default function initTauriBridge () {
     // One export route for extension-generated photos/scan archives and future
     // code/firmware artifacts. In a browser downloadBlob downloads; in Tauri it
     // uses Save As or the mobile OS share sheet.
-    if (typeof window !== 'undefined' && !window.__brickwrightArtifactExportInstalled) {
-        window.__brickwrightArtifactExportInstalled = true;
+    if (typeof window !== 'undefined' && !window.__crispwrightArtifactExportInstalled) {
+        window.__crispwrightArtifactExportInstalled = true;
         window.addEventListener('bw-export-artifact', event => {
             const {filename, blob} = event.detail || {};
             if (filename && blob instanceof Blob) downloadBlob(filename, blob);
@@ -256,7 +256,7 @@ export default function initTauriBridge () {
             const {dataUrl, name = 'camera photo', dataFormat = 'jpg'} = event.detail || {};
             if (!dataUrl) return;
             try {
-                const vm = window.__brickwrightStore.getState().scratchGui.vm;
+                const vm = window.__crispwrightStore.getState().scratchGui.vm;
                 const targetId = vm.editingTarget && vm.editingTarget.id;
                 const match = /^data:[^;,]+;base64,(.*)$/.exec(dataUrl);
                 if (!match) throw new Error('camera photo is not a base64 data URL');
@@ -311,7 +311,7 @@ export default function initTauriBridge () {
                 this.running = false;
             }
         };
-        window.__BRICKWRIGHT_DEPTH__ = depth;
+        window.__CRISPWRIGHT_DEPTH__ = depth;
         depth.refresh();
     }
 

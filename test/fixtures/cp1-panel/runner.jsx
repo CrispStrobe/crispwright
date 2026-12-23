@@ -12,7 +12,7 @@ import {CircuitDesigner} from '@cp1-circuit-designer';
 import Cp1Host from '@cp1-host';
 import {Cp1Surfaces} from '@cp1-surfaces';
 import {createDebugRunner} from '@cp1-runner';
-import {attachBrickwrightState} from '@cp1-project-bundle';
+import {attachCrispwrightState} from '@cp1-project-bundle';
 import loadProjectFile from '@cp1-project-load';
 import {circuit} from './synthetic-circuit.mjs';
 
@@ -96,7 +96,7 @@ function App () {
             const zip = new JSZip();
             zip.file('project.json', JSON.stringify(scratchProject));
             const base = await zip.generateAsync({type: 'blob'});
-            const saved = await attachBrickwrightState(base);
+            const saved = await attachCrispwrightState(base);
             const url = URL.createObjectURL(saved);
             const link = document.createElement('a');
             link.download = 'cp1-browser-proof.sb3'; link.href = url;

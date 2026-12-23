@@ -1,5 +1,5 @@
 /**
- * Run a shipped BrickWright program in the REAL Scratch VM, headless.
+ * Run a shipped CrispWright program in the REAL Scratch VM, headless.
  *
  * The path mirrors what the Code tab does when you press "⇦ To blocks" and then
  * the green flag: SB3Creator.parse -> generateSB3 -> vm.loadProject ->

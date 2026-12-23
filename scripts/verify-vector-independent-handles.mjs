@@ -11,12 +11,12 @@ const url = process.env.PROOF_URL || 'http://127.0.0.1:8620/';
 const saved = path.join(mkdtempSync(path.join(tmpdir(), 'bw-handles-')), 'handles.sb3');
 const canvas = page => page.locator('canvas[resize="true"]:visible');
 const curve = page => page.evaluate(() => {
-    const costume = window.__brickwrightStore.getState().scratchGui.vm.editingTarget.getCostumes()[0];
+    const costume = window.__crispwrightStore.getState().scratchGui.vm.editingTarget.getCostumes()[0];
     const svg = new TextDecoder().decode(costume.asset.data);
     return [...new DOMParser().parseFromString(svg, 'image/svg+xml').querySelectorAll('path')].at(-1)?.getAttribute('d');
 });
 const handleState = page => page.evaluate(() => {
-    const selected = window.__brickwrightStore.getState().scratchPaint.selectedItems[0];
+    const selected = window.__crispwrightStore.getState().scratchPaint.selectedItems[0];
     const segment = selected?.segments?.find(item => item.selected && item.handleIn.length && item.handleOut.length);
     if (!segment) return null;
     const view = selected.project.view;

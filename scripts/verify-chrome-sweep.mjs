@@ -264,7 +264,7 @@ try {
     check(Buffer.concat(chunks).equals(Buffer.from(importedSource)),
         'Code File open/save preserves the exact source bytes, comments and Unicode');
     const vmHasConversionProbe = () => {
-        const vm = window.__brickwrightStore.getState().scratchGui.vm;
+        const vm = window.__crispwrightStore.getState().scratchGui.vm;
         return vm.runtime.targets.some(target => Object.values(target.blocks._blocks).some(block => {
             if (block.opcode !== 'looks_say') return false;
             const input = block.inputs.MESSAGE;
@@ -338,13 +338,13 @@ try {
         await search.waitFor({state: 'visible'});
         await abby.waitFor({state: 'visible'});
         check(await search.inputValue() === '', 'closing and reopening the library resets its search state');
-        const beforeTargets = await page.evaluate(() => window.__brickwrightStore.getState().scratchGui.vm.runtime
+        const beforeTargets = await page.evaluate(() => window.__crispwrightStore.getState().scratchGui.vm.runtime
             .targets.filter(target => !target.isStage).map(target => target.id));
         await search.fill('Abby');
         await abby.click();
         await library.waitFor({state: 'hidden'});
         await page.waitForFunction(before => {
-            const added = window.__brickwrightStore.getState().scratchGui.vm.runtime.targets
+            const added = window.__crispwrightStore.getState().scratchGui.vm.runtime.targets
                 .filter(target => !target.isStage && !before.includes(target.id));
             return added.length === 1 && /^Abby/.test(added[0].getName()) && added[0].getCostumes().length > 0;
         }, beforeTargets);

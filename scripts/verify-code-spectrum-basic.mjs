@@ -8,7 +8,7 @@ import {clickGreenFlag} from './lib/right-pane-view.mjs';
 import {FUNSCII} from 'cw-board/funscii-font.js';
 
 const url = process.argv[2];
-assert.ok(url, 'Pass the assembled Brickwright URL.');
+assert.ok(url, 'Pass the assembled CrispWright URL.');
 const browser = await chromium.launch({
     executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,
     headless: process.env.BW_BROWSER_HEADED !== '1',

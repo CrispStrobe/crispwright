@@ -31,7 +31,7 @@ const readDiagnostics = async page => {
 };
 
 const runOpcode = async (page, url, opcode) => page.evaluate(async ({extensionURL, opcodeName}) => {
-    const vm = window.__brickwrightStore.getState().scratchGui.vm;
+    const vm = window.__crispwrightStore.getState().scratchGui.vm;
     await vm.extensionManager.loadExtensionURL(extensionURL);
     const primitive = vm.runtime._primitives[`capabilityprobe_${opcodeName}`];
     if (typeof primitive !== 'function') throw new Error(`missing capability probe opcode ${opcodeName}`);
@@ -68,7 +68,7 @@ try {
     const ready = async () => {
         await page.goto(proofURL, {waitUntil: 'domcontentloaded', timeout: 60000});
         await page.waitForFunction(() => {
-            const store = window.__brickwrightStore;
+            const store = window.__crispwrightStore;
             const vm = store && store.getState && store.getState().scratchGui.vm;
             return Boolean(vm && vm.extensionManager);
         }, {timeout: 20000});
@@ -83,7 +83,7 @@ try {
     // legitimately clears the session, so `refused` is 0 there and the panel was right to say so.
     const diagnosticsBefore = await readDiagnostics(page);
     await page.reload({waitUntil: 'domcontentloaded', timeout: 60000});
-    await page.waitForFunction(() => Boolean(window.__brickwrightStore?.getState?.().scratchGui.vm?.extensionManager),
+    await page.waitForFunction(() => Boolean(window.__crispwrightStore?.getState?.().scratchGui.vm?.extensionManager),
         {timeout: 20000});
     const reloaded = await runOpcode(page, declaredURL, 'allowed');
     // AFTER the reload: the session is fresh, so the refusal must be GONE. A panel that still

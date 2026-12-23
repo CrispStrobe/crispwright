@@ -17,7 +17,7 @@ try {
         const deadline = Date.now() + 20000;
         let vm = null;
         while (Date.now() < deadline) {
-            const store = window.__brickwrightStore;
+            const store = window.__crispwrightStore;
             vm = store && store.getState && store.getState().scratchGui.vm;
             if (vm && vm.extensionManager) break;
             await new Promise(resolve => setTimeout(resolve, 100));

@@ -1,5 +1,5 @@
 /**
- * The BrickWright pseudocode <-> LEGO Powered Up / BOOST / WeDo 2.0 / NXT block map: the `pup …`,
+ * The CrispWright pseudocode <-> LEGO Powered Up / BOOST / WeDo 2.0 / NXT block map: the `pup …`,
  * `boost …`, `wedo …` and `nxt …` words (docs/ROBOT-LAB-HUBS-PLAN.md P3, item "DEVICE words").
  *
  * Each word is one block of a bundled LEGO extension, UNCHANGED (scratch-vm

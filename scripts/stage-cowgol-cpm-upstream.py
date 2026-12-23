@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: BSD-3-Clause
-"""Prepare the Brickwright CP/M payload from a verified Cowgol supplier ZIP."""
+"""Prepare the CrispWright CP/M payload from a verified Cowgol supplier ZIP."""
 import argparse
 import base64
 import hashlib

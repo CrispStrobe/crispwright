@@ -4,7 +4,7 @@ import {chromium} from 'playwright';
 import {typeIntoEditor} from './lib/type-into-editor.mjs';
 
 const url = process.argv[2];
-assert.ok(url, 'Pass the assembled Brickwright URL');
+assert.ok(url, 'Pass the assembled CrispWright URL');
 const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
 try {
     const page = await browser.newPage({locale: 'en-US', viewport: {width: 1400, height: 950}, serviceWorkers: 'block'});
@@ -32,7 +32,7 @@ try {
     await capture.check();
     await dialog.getByRole('button', {name: 'Close'}).click();
     await page.getByRole('tab', {name: 'Code', exact: true}).click();
-    await page.waitForFunction(() => window.__brickwrightStore.getState().scratchGui.vm.runtime.cadCircuitSimulation);
+    await page.waitForFunction(() => window.__crispwrightStore.getState().scratchGui.vm.runtime.cadCircuitSimulation);
     const source = 'WHEN flag clicked:\n  say "Private draft" for 0.2 seconds\n';
     await typeIntoEditor(page, source);
     await page.getByRole('button', {name: 'Run on Scratch stage', exact: true}).click();

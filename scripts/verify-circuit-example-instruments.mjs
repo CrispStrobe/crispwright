@@ -4,7 +4,7 @@ import {chromium} from 'playwright';
 import {findCircuitGalleryExample} from './lib/circuit-gallery-example.mjs';
 
 const [url] = process.argv.slice(2);
-assert.ok(url, 'Pass the URL of the built Brickwright app.');
+assert.ok(url, 'Pass the URL of the built CrispWright app.');
 
 const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
 try {

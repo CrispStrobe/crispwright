@@ -2,7 +2,7 @@
  * packages/crisp-basic/ IS CrispStrobe/crispbasic AT THE PIN.
  *
  * CrispBASIC's upstream home is its own repository (extracted with history on
- * 2026-11-28). Brickwright vendors the whole package unmodified, so the claim
+ * 2026-11-28). CrispWright vendors the whole package unmodified, so the claim
  * is the strongest one available: every vendored file is the upstream blob at
  * vendor-pins.json's `crispbasic` commit, same mode, and no file exists on one
  * side only. The vendored set and the comparison live in

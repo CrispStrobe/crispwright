@@ -35,7 +35,7 @@ try {
     await dialog.getByText(/limit 0\.4 mm/).waitFor();
     assert.equal(requests.length, 1, 'a second check reuses the loaded analysis');
     assert.equal(await page.evaluate(() => window.__bwCad.editor.session.state.revision), revision);
-    console.log('PASS Brickwright File menu runs on-demand printability checks without changing project history');
+    console.log('PASS CrispWright File menu runs on-demand printability checks without changing project history');
 } finally {
     await browser.close();
 }

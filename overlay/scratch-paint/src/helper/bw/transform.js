@@ -4,7 +4,7 @@ import {getSelectedRootItems} from '../selection';
 import {CENTER} from '../view';
 
 /**
- * Brickwright: precise numeric transforms for the current selection.
+ * CrispWright: precise numeric transforms for the current selection.
  *
  * paper.js bakes every transform into an item's matrix, so an item carries no angle and no
  * "unrotated size" that could be read back. Everything here is therefore derived from the

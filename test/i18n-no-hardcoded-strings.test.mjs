@@ -59,7 +59,7 @@ const literalAttributes = text => {
 };
 
 /** Brand names are the same in every language and are not translated. */
-const BRANDS = new Set(['Scratch', 'BrickWright', 'Arduboy', 'CHIP-8']);
+const BRANDS = new Set(['Scratch', 'CrispWright', 'Arduboy', 'CHIP-8']);
 
 test('attribute inventory distinguishes rendered literals from selector text and translated expressions', () => {
     const source = `const s = '[aria-label="Stop program"]'; const obj = {title: 'Ignored object'};
@@ -175,7 +175,7 @@ const PROPER_NOUN_LABELS = {
         'Arduino Mega', 'ATmega168P', 'RISC-V console', 'NodeMCU ESP8266', 'Adafruit PyBadge',
         'CP/M (8080)', 'CP/M (Z80)', 'Ben Eater 6502', 'STC89C52RC', 'STM32F103 Blue Pill',
         'ESP32 DevKit', 'ESP32-C3 DevKitM-1', 'ESP32-S3 DevKitC-1', 'RP2040 SRAM', 'WASI console',
-        'WASI with Brickwright I/O', 'Linux x86', 'Linux ARMv7-A Thumb-2', 'Linux PowerPC', 'Linux m68k',
+        'WASI with CrispWright I/O', 'Linux x86', 'Linux ARMv7-A Thumb-2', 'Linux PowerPC', 'Linux m68k',
         'PDP-11 UNIX V7', 'BBC MOS / Tube 65C02', 'BBC MOS / Tube compact', 'BBC MOS / Tube NMOS 6502',
         'FUZIX 6303', 'BK DX-DOS', 'Atari TOS', 'Amiga CP/M-68K',
         'Calliope mini 1.x', 'Expanded KIM-1', 'ZX Spectrum 48K / 128K'

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** Verify the policy identity carried by a compiled Brickwright frontend. */
+/** Verify the policy identity carried by a compiled CrispWright frontend. */
 import {readFile, readdir} from 'node:fs/promises';
 import path from 'node:path';
 

@@ -339,7 +339,7 @@ export async function compileCowgol (code, target, {fetcher = globalThis.fetch, 
     if (!useLocal && !hosted) throw new Error(isCowgolEmTarget(target) ?
         `The offline Cowgol ${target.toUpperCase()} compiler is unavailable.` : 'Hosted Cowgol compilation is unavailable in this build.');
     if (typeof code !== 'string' || !code.trim()) throw new Error('Write a Cowgol program first.');
-    // Earlier Brickwright examples opened with brickwright.coh alone. Supply
+    // Earlier CrispWright examples opened with brickwright.coh alone. Supply
     // the standard prelude on that line so saved drafts retain diagnostic line numbers.
     if (!/^[ \t]*include[ \t]+"cowgol\.coh"[ \t]*;/m.test(code)) {
         code = code.replace(/^([ \t]*)(include[ \t]+"brickwright\.coh"[ \t]*;)/m,

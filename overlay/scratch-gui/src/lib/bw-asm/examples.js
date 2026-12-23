@@ -248,7 +248,7 @@ delay:
  * RV32IM examples for the RISC-V console, assembled by the LOCAL rv32 assembler
  * (cw-board/riscv-asm.js). They speak to the console through the machine's
  * Linux-style ECALL ABI — a7=64 write(fd, buf, len), a7=93 exit(code) — and each
- * has been run on the emulated core. Original to Brickwright (no upstream).
+ * has been run on the emulated core. Original to CrispWright (no upstream).
  */
 const RISCV = [
     {

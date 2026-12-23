@@ -22,13 +22,13 @@ const url = process.env.PROOF_URL || 'http://127.0.0.1:8620/';
 const saved = path.join(mkdtempSync(path.join(tmpdir(), 'bw-vector-path-')), 'path.sb3');
 
 const lastPath = page => page.evaluate(() => {
-    const costume = window.__brickwrightStore.getState().scratchGui.vm.editingTarget.getCostumes()[0];
+    const costume = window.__crispwrightStore.getState().scratchGui.vm.editingTarget.getCostumes()[0];
     const svg = new TextDecoder().decode(costume.asset.data);
     const paths = [...new DOMParser().parseFromString(svg, 'image/svg+xml').querySelectorAll('path')];
     return paths.at(-1)?.getAttribute('d');
 });
 const pathCount = page => page.evaluate(() => {
-    const costume = window.__brickwrightStore.getState().scratchGui.vm.editingTarget.getCostumes()[0];
+    const costume = window.__crispwrightStore.getState().scratchGui.vm.editingTarget.getCostumes()[0];
     const svg = new TextDecoder().decode(costume.asset.data);
     return new DOMParser().parseFromString(svg, 'image/svg+xml').querySelectorAll('path').length;
 });

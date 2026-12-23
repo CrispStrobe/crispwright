@@ -46,12 +46,12 @@ const paint = async (colour, x, y) => {
 };
 const savePixels = async () => {
     const before = await page.evaluate(() => {
-        const vm = window.__brickwrightStore.getState().scratchGui.vm;
+        const vm = window.__crispwrightStore.getState().scratchGui.vm;
         return vm.editingTarget.sprite.costumes[0].asset.assetId;
     });
     await page.getByTestId('bw-pixel-save').click();
     await page.waitForFunction(prior => {
-        const vm = window.__brickwrightStore.getState().scratchGui.vm;
+        const vm = window.__crispwrightStore.getState().scratchGui.vm;
         return vm.editingTarget.sprite.costumes[0].asset.assetId !== prior;
     }, before);
 };
@@ -81,10 +81,10 @@ const artworkShape = snapshot => snapshot.project.targets.map(target => ({
         .map(key => [key, costume[key]])))
 }));
 const apply = async () => {
-    const prior = await page.evaluate(() => window.__brickwrightStore.getState().scratchGui.vm.editingTarget.id);
+    const prior = await page.evaluate(() => window.__crispwrightStore.getState().scratchGui.vm.editingTarget.id);
     await clickToBlocks(page);
     await page.waitForFunction(id => {
-        const vm = window.__brickwrightStore.getState().scratchGui.vm;
+        const vm = window.__crispwrightStore.getState().scratchGui.vm;
         return vm.editingTarget?.id !== id;
     }, prior, {timeout: 30000});
     await (await openCodeInfo(page)).getByTestId('bw-code-status').filter({hasText: /Blocks loaded/}).waitFor();
@@ -128,7 +128,7 @@ try {
     const pane = page.locator('[data-right-pane-toggle]');
     if (await pane.getAttribute('aria-pressed') !== 'true') await pane.click();
     await page.locator('[class*="green-flag_green-flag"]').first().click();
-    await page.waitForFunction(() => window.__brickwrightStore.getState().scratchGui.vm.runtime.targets
+    await page.waitForFunction(() => window.__crispwrightStore.getState().scratchGui.vm.runtime.targets
         .flatMap(target => Object.values(target.variables)).some(variable => variable.name === 'handoff' && Number(variable.value) === 17));
     const after = await archive('after');
     assert.deepEqual(artworkShape(after), artworkShape(before), 'all sprite/backdrop descriptors remain exact');
@@ -169,7 +169,7 @@ try {
 } catch (error) {
     report.status = 'failed'; report.failure = error.stack || String(error);
     report.runtime = await page.evaluate(() => {
-        const state = window.__brickwrightStore?.getState()?.scratchGui;
+        const state = window.__crispwrightStore?.getState()?.scratchGui;
         const runtime = state?.vm?.runtime;
         return {device: runtime?.bwDeviceId, stcDevice: runtime?.stc?.device,
             stepping: Boolean(runtime?._steppingInterval), status: state?.vmStatus,

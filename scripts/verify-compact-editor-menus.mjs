@@ -4,7 +4,7 @@ import {chromium, webkit} from 'playwright';
 import {typeIntoEditor} from './lib/type-into-editor.mjs';
 
 const url = process.argv[2];
-assert.ok(url, 'Pass the URL of a built Brickwright app.');
+assert.ok(url, 'Pass the URL of a built CrispWright app.');
 const engine = process.env.BW_BROWSER_ENGINE === 'webkit' ? webkit : chromium;
 const browser = await engine.launch({
     ...(engine === chromium && process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH ?

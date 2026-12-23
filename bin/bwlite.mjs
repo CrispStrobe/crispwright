@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Brickwright terminal entry point. The SPIKE commands use the same USB runner
+// CrispWright terminal entry point. The SPIKE commands use the same USB runner
 // as the Code tab's Mac bridge; compile uses the app's SB3Creator engine.
 import {spawnSync} from 'node:child_process';
 import {existsSync} from 'node:fs';
@@ -14,7 +14,7 @@ import {validateCrispBasicPseudocode, crispBasicModeError}
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const guiRequire = createRequire(resolve(root, 'packages/scratch-gui/package.json'));
 const args = process.argv.slice(2);
-const help = `Brickwright CLI
+const help = `CrispWright CLI
 
   brickwright check PROGRAM.bw
   brickwright devices [PROGRAM.bw]

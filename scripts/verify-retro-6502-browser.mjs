@@ -5,7 +5,7 @@ import {selectRightPaneView} from './lib/right-pane-view.mjs';
 import {findCircuitGalleryExample} from './lib/circuit-gallery-example.mjs';
 
 const base = process.argv[2];
-assert.ok(base, 'Pass the URL of the assembled Brickwright frontend.');
+assert.ok(base, 'Pass the URL of the assembled CrispWright frontend.');
 const browser = await chromium.launch({
     headless: true,
     ...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH ?

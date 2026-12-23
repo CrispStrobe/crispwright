@@ -82,11 +82,11 @@ async function spike3Python () {
     }, spike3Program);
     try {
         await pane.goto(url, {waitUntil: 'domcontentloaded', timeout: 60000});
-        await pane.waitForFunction(() => Boolean(window.__brickwrightVirtualSpike?.hubState), null, {timeout: 30000});
+        await pane.waitForFunction(() => Boolean(window.__crispwrightVirtualSpike?.hubState), null, {timeout: 30000});
         await pane.evaluate(mm => {
-            window.__brickwrightVirtualSpike.setPort('A', 'motor');
-            window.__brickwrightVirtualSpike.setPort('D', 'distance', {distance: mm});
-            window.__brickwrightVirtualSpike.setPort('E', 'force', {force: 0, pressed: false});
+            window.__crispwrightVirtualSpike.setPort('A', 'motor');
+            window.__crispwrightVirtualSpike.setPort('D', 'distance', {distance: mm});
+            window.__crispwrightVirtualSpike.setPort('E', 'force', {force: 0, pressed: false});
         }, SPIKE3_DISTANCE_MM);
         await pane.getByRole('tab', {name: 'Code', exact: true}).click();
         const runLine = spike3Program.split('\n').find(line => line.includes('motor.run('));
@@ -97,10 +97,10 @@ async function spike3Python () {
         await pane.getByTestId('bw-code-primary-run-options').selectOption('bw-spike3-run');
         await pane.getByTestId('bw-spike3-run').click();
         try {
-            await pane.waitForFunction(() => window.__brickwrightVirtualSpike.snapshot().motors[0].speed === 50,
+            await pane.waitForFunction(() => window.__crispwrightVirtualSpike.snapshot().motors[0].speed === 50,
                 null, {timeout: 45000});
         } catch (error) {
-            const hub = await pane.evaluate(() => window.__brickwrightVirtualSpike.snapshot());
+            const hub = await pane.evaluate(() => window.__crispwrightVirtualSpike.snapshot());
             const log = await pane.locator('[data-testid="bw-spike3-console"]').textContent().catch(() => 'no console');
             await pane.screenshot({path: resolve(artifacts, 'spike3-motor-failure.png'), fullPage: true});
             throw new Error(`port-A motor never ran at 50 %: motors ${JSON.stringify(hub.motors)}, console ${log}`,
@@ -119,7 +119,7 @@ async function spike3Python () {
         await pane.screenshot({path: resolve(artifacts, 'spike3-python-running.png'), fullPage: true});
         await pane.locator('[data-testid="bw-spike3-stop"]').click();
         await pane.waitForFunction(() => {
-            const vm = window.__brickwrightStore?.getState?.()?.scratchGui?.vm;
+            const vm = window.__crispwrightStore?.getState?.()?.scratchGui?.vm;
             return !document.querySelector('[data-testid="bw-spike3-stop"]') && vm && vm.runtime.threads.length === 0;
         }, null, {timeout: 30000});
         console.log('  ok: Stop ended the SPIKE 3 program');
@@ -162,7 +162,7 @@ async function arenaPane () {
     }, arenaStarter);
     try {
         await pane.goto(url, {waitUntil: 'domcontentloaded', timeout: 60000});
-        await pane.waitForFunction(() => Boolean(window.__brickwrightVirtualSpike?.hubState), null, {timeout: 30000});
+        await pane.waitForFunction(() => Boolean(window.__crispwrightVirtualSpike?.hubState), null, {timeout: 30000});
         await pane.getByRole('tab', {name: 'Code', exact: true}).click();
         await pane.waitForFunction(() => (document.querySelector('.cm-content')?.textContent || '').includes('display text'),
             null, {timeout: 30000});
@@ -182,7 +182,7 @@ async function arenaPane () {
         await pane.waitForFunction(line => (document.querySelector('.cm-content')?.textContent || '').includes(line),
             sensorLine, {timeout: 30000});
         await pane.waitForFunction(() => {
-            const vm = window.__brickwrightStore?.getState?.()?.scratchGui?.vm;
+            const vm = window.__crispwrightStore?.getState?.()?.scratchGui?.vm;
             const opcodes = new Set((vm?.runtime?.targets || []).flatMap(target =>
                 Object.values(target.blocks?._blocks || {}).map(block => block.opcode)));
             return opcodes.has('spikeprime_isColor') && opcodes.has('spikeprime_steer') &&
@@ -204,7 +204,7 @@ async function arenaPane () {
                 const vm = p && p.vm;
                 const rt = vm && vm.runtime;
                 if (rt && rt._lastStepDoneThreads !== doneToken) { doneToken = rt._lastStepDoneThreads; doneChanges++; }
-                const hub = window.__brickwrightVirtualSpike && window.__brickwrightVirtualSpike.hubState;
+                const hub = window.__crispwrightVirtualSpike && window.__crispwrightVirtualSpike.hubState;
                 const c = p && p.clock;
                 trace.push({
                     t: Math.round(performance.now() - t0),
@@ -246,7 +246,7 @@ async function arenaPane () {
             const state = await pane.evaluate(() => ({
                 verdict: window.__bwSpikeArena?.verdict, pose: window.__bwSpikeArena?.snapshot?.pose,
                 message: document.querySelector('[data-testid="bw-spike-arena-message"]')?.textContent,
-                hub: window.__brickwrightVirtualSpike?.snapshot?.()?.motors
+                hub: window.__crispwrightVirtualSpike?.snapshot?.()?.motors
             }));
             await pane.screenshot({path: resolve(artifacts, 'spike-arena-failure.png'), fullPage: true});
             await dumpTrace('never decided');
@@ -330,7 +330,7 @@ async function arenaPane () {
         await pane.waitForFunction(line => (document.querySelector('.cm-content')?.textContent || '').includes(line),
             unitLine, {timeout: 30000});
         await pane.waitForFunction(() => {
-            const vm = window.__brickwrightStore?.getState?.()?.scratchGui?.vm;
+            const vm = window.__crispwrightStore?.getState?.()?.scratchGui?.vm;
             const opcodes = new Set((vm?.runtime?.targets || []).flatMap(target =>
                 Object.values(target.blocks?._blocks || {}).map(block => block.opcode)));
             return opcodes.has('spikeprime_getAngle') && opcodes.has('spikeprime_resetYaw') && !opcodes.has('spikeprime_isColor');
@@ -382,7 +382,7 @@ page.on('pageerror', error => pageErrors.push(error.message));
 page.on('dialog', dialog => dialog.accept());
 
 const opcodes = async () => page.evaluate(() => {
-    const vm = window.__brickwrightStore?.getState?.()?.scratchGui?.vm;
+    const vm = window.__crispwrightStore?.getState?.()?.scratchGui?.vm;
     return [...new Set((vm?.runtime?.targets || []).flatMap(target =>
         Object.values(target.blocks?._blocks || {}).map(block => block.opcode)))].sort();
 });
@@ -405,7 +405,7 @@ try {
     const chooser = await chooserPromise;
     await chooser.setFiles(fixture);
     await page.waitForFunction(required => {
-        const vm = window.__brickwrightStore?.getState?.()?.scratchGui?.vm;
+        const vm = window.__crispwrightStore?.getState?.()?.scratchGui?.vm;
         const found = new Set((vm?.runtime?.targets || []).flatMap(target =>
             Object.values(target.blocks?._blocks || {}).map(block => block.opcode)));
         return required.every(opcode => found.has(opcode));
@@ -455,7 +455,7 @@ try {
     // It lives in the Code help popover and the editor's operation status.
     await waitForBlocksLoaded(page, {timeout: 30000});
     await page.waitForFunction(required => {
-        const vm = window.__brickwrightStore?.getState?.()?.scratchGui?.vm;
+        const vm = window.__crispwrightStore?.getState?.()?.scratchGui?.vm;
         const found = new Set((vm?.runtime?.targets || []).flatMap(target =>
             Object.values(target.blocks?._blocks || {}).map(block => block.opcode)));
         return required.every(opcode => found.has(opcode));

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: BSD-3-Clause
 /**
- * Full Brickwright browser acceptance for the Busch Microtronic in Circuits.
+ * Full CrispWright browser acceptance for the Busch Microtronic in Circuits.
  *
  * Usage:
  *   PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium \
@@ -118,12 +118,12 @@ try {
         localStorage.setItem('bw-starter-v1-complete', '1');
         localStorage.setItem('bw-right-pane-hidden', '0');
     });
-    console.log(`Opening full Brickwright host: ${targetURL}`);
+    console.log(`Opening full CrispWright host: ${targetURL}`);
     await page.goto(targetURL, {waitUntil: 'commit', timeout: 120000});
     const circuitTab = page.getByRole('tab', {name: 'Circuit', exact: true});
     await circuitTab.waitFor({state: 'visible', timeout: 120000});
     assert.ok(await page.getByRole('tab', {name: 'Code', exact: true}).count(),
-        'This gate requires the full Brickwright host, not a standalone CircuitDesigner harness');
+        'This gate requires the full CrispWright host, not a standalone CircuitDesigner harness');
     await circuitTab.click();
     const designer = page.locator('.bw-circuit-designer:visible').last();
     await designer.waitFor({state: 'visible', timeout: 120000});
@@ -169,7 +169,7 @@ try {
     await typeIntoEditor(page, '00: 1A0\n01: FE0\n02: F00', {within: code});
     await codeAction('run');
     await waitForProgram(firstId, {output: 10, pc: 2, running: false});
-    // The front panel redraws on bw-board-ready and a 100 ms interval, so the LEDs follow the
+    // The front panel redraws on cw-board-ready and a 100 ms interval, so the LEDs follow the
     // engine's output a frame later: wait for them rather than read once (heavy, run 48525393734).
     for (const bit of ['OUT2', 'OUT4']) {
         await panel.locator(`[data-microtronic-bit="${bit}"][data-high="true"]`).waitFor({timeout: 5000});
@@ -350,7 +350,7 @@ try {
     const result = {
         status: 'passed', targetURL, browser: browser.version(), executablePath,
         fullApplicationBuild: true,
-        scope: 'Installed Brickwright Circuit tab; real palette, learner program, switch/LED nets, shared clock and File menu',
+        scope: 'Installed CrispWright Circuit tab; real palette, learner program, switch/LED nets, shared clock and File menu',
         checks, pageErrors, failedRequests
     };
     await writeFile(path.join(output, 'result.json'), JSON.stringify(result, null, 2) + '\n');

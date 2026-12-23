@@ -156,7 +156,7 @@ const stockRadio = (scan, overrides = {}, isCurrent = () => true) => {
     const vm = {
         runtime,
         getPeripheralIsConnected: () => false,
-        scanForPeripheral: () => scan(runtime, () => host.__brickwrightChooseVirtualBluetooth([{hubState: hub}])),
+        scanForPeripheral: () => scan(runtime, () => host.__crispwrightChooseVirtualBluetooth([{hubState: hub}])),
         connectPeripheral () {},
         ...overrides
     };

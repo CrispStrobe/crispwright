@@ -119,7 +119,7 @@ classroom can do. So **Settings › Connection diagnostics…** opens an in-app 
   permission and power state, followed by a discovery probe on the selected Scratch Link carrier,
 - **Copy**, with a select-the-text fallback for when WKWebView refuses the clipboard.
 
-Also reachable as `#ble-debug` in the URL and as `window.__brickwrightDiagnostics.open()`.
+Also reachable as `#ble-debug` in the URL and as `window.__crispwrightDiagnostics.open()`.
 The discovery probe reports the carrier that opened and, for the Swift plugin,
 the Scratch Link protocol version. It reflects advertisement updates and
 removals through scan completion or the probe deadline. The self-test closes

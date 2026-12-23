@@ -1,7 +1,7 @@
 import log from '../log/log';
 
 /**
- * Brickwright: the grid and the two kinds of snapping.
+ * CrispWright: the grid and the two kinds of snapping.
  *
  * `size` is in COSTUME (SVG) units, like every other number the designer shows.
  */

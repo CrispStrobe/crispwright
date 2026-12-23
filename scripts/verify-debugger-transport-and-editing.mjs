@@ -4,7 +4,7 @@ import {chromium} from 'playwright';
 import {openCodeDebugger} from './lib-code-actions.mjs';
 
 const url = process.argv[2];
-assert.ok(url, 'Pass the assembled Brickwright URL.');
+assert.ok(url, 'Pass the assembled CrispWright URL.');
 const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
 try {
     const page = await browser.newPage({locale: 'en-US', viewport: {width: 1440, height: 900}, serviceWorkers: 'block'});

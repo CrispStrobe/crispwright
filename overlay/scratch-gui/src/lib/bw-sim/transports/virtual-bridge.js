@@ -278,7 +278,7 @@ export const installVirtualBridge = ({host = typeof window === 'undefined' ? glo
             Wrapped.prototype = Before.prototype;
             Object.setPrototypeOf(Wrapped, Before);
         }
-        for (const [key, value] of Object.entries({CONNECTING: 0, OPEN: 1, CLOSING: 2, CLOSED: 3, __brickwrightVirtualBridge: true})) {
+        for (const [key, value] of Object.entries({CONNECTING: 0, OPEN: 1, CLOSING: 2, CLOSED: 3, __crispwrightVirtualBridge: true})) {
             Object.defineProperty(Wrapped, key, {value, configurable: true, writable: true, enumerable: true});
         }
         return Wrapped;

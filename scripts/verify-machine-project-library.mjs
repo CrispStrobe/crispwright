@@ -5,7 +5,7 @@ import {chromium} from 'playwright';
 import {libraryCircuitPrograms} from '../overlay/scratch-gui/src/lib/bw-machines/library-circuits.js';
 
 const url = process.argv[2];
-assert.ok(url, 'Pass the URL of the assembled Brickwright frontend');
+assert.ok(url, 'Pass the URL of the assembled CrispWright frontend');
 const index = JSON.parse(await readFile(new URL('../overlay/scratch-gui/examples/index.json', import.meta.url)));
 const projects = libraryCircuitPrograms(index);
 const browser = await chromium.launch({headless: true, executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});

@@ -3,7 +3,7 @@ import {vduLatin1} from './crispbasic-runner.js';
 import {createCowgolControllerCanvas} from './cowgol-controller-canvas.js';
 
 const createWorker = () => new Worker(new URL('static/crispbasic-sdl/wasi-display-worker.mjs', document.baseURI),
-    {type: 'module', name: 'Brickwright Wasm application'});
+    {type: 'module', name: 'CrispWright Wasm application'});
 
 const invalidOutput = 'The Wasm application worker returned invalid output.';
 const outputBytes = bytes => {

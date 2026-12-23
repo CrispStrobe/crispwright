@@ -40,7 +40,7 @@ for (const kind of ['zx48', 'zx128']) {
         const {vm, circuitBoard, advances, pinWrites} = circuitFixture();
         const {win, pump} = frameHost(t);
         let publications = 0;
-        win.addEventListener('bw-board-ready', () => publications++);
+        win.addEventListener('cw-board-ready', () => publications++);
         const runner = createDebugRunner({
             vm, targetKind: 'z80', bootMedia: {name: kind,
                 spectrum: {kind, entries: kind === 'zx128' ? {rom0: rom, rom1: rom} : {rom}}}

@@ -165,7 +165,7 @@ export function registerVirtualHub () {
     const registration = registerVirtualSpikePrime({hubState: hub});
     globalThis.navigator.bluetooth = undefined;
     installWebBluetooth();
-    globalThis.__brickwrightChooseVirtualBluetooth = candidates => candidates[0];
+    globalThis.__crispwrightChooseVirtualBluetooth = candidates => candidates[0];
     return {hub, registration};
 }
 

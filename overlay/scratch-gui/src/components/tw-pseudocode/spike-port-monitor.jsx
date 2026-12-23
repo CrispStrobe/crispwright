@@ -8,7 +8,7 @@ const SpikePortMonitor = ({vm, locale}) => {
     const [expanded, setExpanded] = React.useState(false);
     const [loaded, setLoaded] = React.useState(() => isSpikeExtensionLoaded(vm));
     React.useEffect(() => {
-        const virtual = window.__brickwrightVirtualSpike?.hubState;
+        const virtual = window.__crispwrightVirtualSpike?.hubState;
         let previous = '';
         const refresh = () => {
             const nextLoaded = isSpikeExtensionLoaded(vm);

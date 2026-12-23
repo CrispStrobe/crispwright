@@ -11,7 +11,7 @@
  * the costume's id CHANGED across a round trip that altered nothing — which is
  * how the mismatch first became visible at all.
  *
- * CAUSE, and it is not a load bug: `0d58e52be` ("Use the Brickwright robot
+ * CAUSE, and it is not a load bug: `0d58e52be` ("Use the CrispWright robot
  * everywhere: favicon, menu-bar logo, default sprite") replaced the default
  * sprite's artwork by overwriting both costume files in place, keeping the
  * original upstream cat filenames and the ids in project-data.js. Both files

@@ -302,8 +302,6 @@ Rules for this file (read before editing):
   *Done when:* an unmodified ESP32 bridge firmware boots in Wasm, advertises over `air.js`, and exchanges packets with a virtual hub offline.
 - **PART-WIZARD (remaining gap):** the wizard, `.sb3` round-trip and `validate_custom_part` tool exist; no test places a wizard part on a breadboard and simulates it.
   *Done when:* a test loads a user-authored part from a saved `.sb3`, seats it on a breadboard and simulates it cleanly.
-- **ROBOT-MATS floors:** the slalom and cargo challenge mats have no 3D world floor, so they show "no 3D floor yet" and score nothing (notes/standing-debt.md §4.14).
-  *Done when:* each has a world floor with its obstacles and a world challenge, and a scripted run on it shows a nonzero live score.
 - **SPICE-PARITY-UI-MCP:** wire `cw-board`'s SPICE3 parity wave into Circuit Lab (deck import, Bode/transient, `.measure`) and the MCP `spice_*` tools.
   *Done when:* vendor `.subckt`/`.lib` decks import and simulate offline in Circuit Lab and MCP with `ngspice`-verified parity across the 100-circuit benchmark suite.
 - **AGENT-COEDIT-LINT:** live agent presence and Activity log for MCP/control-API edits, file-locking for concurrent headless runs, and a `check_drawing` schematic linter.
@@ -316,5 +314,3 @@ Rules for this file (read before editing):
   *Done when:* tiered verification produces deterministic JSON/HTML reports and the live-vs-batch gate passes across reference RC/RLC/nonlinear fixtures.
 - **MODEL-PROVENANCE-CMP:** model provenance badges and a side-by-side model comparator in the part picker.
   *Done when:* the part picker displays provenance badges and renders live overlaid comparison curves for at least 2 candidate transistors/op-amps.
-- **RENAME-CW — finish the `Brickwright` → `CrispWright` sweep (phase D):** [notes/rename-cw.md](notes/rename-cw.md) classifies what is left and lists the kept identifiers. D: in-app display name "CrispWright", UI strings and code identifiers (`__brickwrightStore`, `attachBrickwrightState`, `bw-board-ready` and similar, both sides of each native-shell/test-harness global in one commit).
-  *Done when:* phase D is in `APPLIED` in `scripts/rename-cw.mjs`, `node scripts/rename-cw.mjs --check` passes, and `--report` shows only `kept:*` classes and excluded paths.

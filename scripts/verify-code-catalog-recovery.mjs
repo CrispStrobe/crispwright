@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 
 const url = process.argv[2];
-assert.ok(url, 'Pass the assembled Brickwright URL.');
+assert.ok(url, 'Pass the assembled CrispWright URL.');
 const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
 const errors = [];
 

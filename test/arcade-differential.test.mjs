@@ -1,6 +1,6 @@
 // The behavioural-differential harness (scripts/arcade-differential.mjs): alignment and
 // classification on synthetic recordings, the process watchdog, and an end-to-end run of
-// tiny authored fixtures through the real original simulator and the real Brickwright VM.
+// tiny authored fixtures through the real original simulator and the real CrispWright VM.
 // Imports no GUI-scope package in-process (the sides run in child processes).
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -43,7 +43,7 @@ test('palette order is irrelevant: frames compare by resolved colour', () => {
 });
 
 test('a pure timing offset is its own class and reports the offset', () => {
-    // The same sequence of states; Brickwright reaches each of them 3 samples later.
+    // The same sequence of states; CrispWright reaches each of them 3 samples later.
     const state = k => ({sprites: [sprite(10 + Math.floor(k / 6) * 5)], score: Math.floor(k / 6)});
     const a = recording(30, state), b = recording(30, k => state(Math.max(0, k - 3)));
     const result = compareRecordings(a, b);
@@ -175,7 +175,7 @@ test('library generator seeds get one fixed value, independent of platform draws
     assert.equal(b.count, 1);
 });
 
-test('a difference while the Brickwright text prompt is up is attributed to the prompt, and diverging random draws are located', () => {
+test('a difference while the CrispWright text prompt is up is attributed to the prompt, and diverging random draws are located', () => {
     const a = recording(4, k => ({draws: k < 2 ? 3 : 5}));
     const b = recording(4, k => ({draws: k < 2 ? 3 : 7, textPrompt: true, pix: withPixel(80, 60)}));
     const result = compareRecordings(a, b);
@@ -233,7 +233,7 @@ test('descendants finds a live grandchild and nothing under an unused pid', asyn
     } finally { parent.kill('SIGKILL'); }
 });
 
-// ---- end to end: original simulator vs Brickwright ------------------------------------------
+// ---- end to end: original simulator vs CrispWright ------------------------------------------
 
 const FIXTURE = `let mover = sprites.create(img\`
     . 2 2 .
@@ -248,7 +248,7 @@ controller.moveSprite(mover)
 `;
 const e2e = {seconds: 2, fps: 30, seed: 7, entropy: 'sequence', scripts: ['idle', 'arrows'], timeoutMs: {original: 120000, brickwright: 60000}, entropyProbe: false};
 
-test('end to end: a tiny Arcade program behaves identically in the original simulator and Brickwright', {timeout: 240000}, async () => {
+test('end to end: a tiny Arcade program behaves identically in the original simulator and CrispWright', {timeout: 240000}, async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bw-diff-e2e-'));
     try {
         const result = await analyzeProgram(FIXTURE, {...e2e, workDir: dir});
@@ -260,7 +260,7 @@ test('end to end: a tiny Arcade program behaves identically in the original simu
 test('end to end: a planted difference is detected and located', {timeout: 240000}, async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bw-diff-e2e-'));
     try {
-        // Brickwright is handed a program whose sprite is faster and whose score differs.
+        // CrispWright is handed a program whose sprite is faster and whose score differs.
         const twin = FIXTURE.replace('mover.vx = 20', 'mover.vx = 60').replace('setScore(3)', 'setScore(4)');
         const result = await analyzeProgram(FIXTURE, {...e2e, scripts: ['idle'], workDir: dir, brickwrightSource: twin});
         const idle = result.scripts.idle;
@@ -277,7 +277,7 @@ test('end to end: a planted difference is detected and located', {timeout: 24000
     } finally { fs.rmSync(dir, {recursive: true, force: true}); }
 });
 
-test('end to end: a Brickwright program that never finishes a step is a timeout, and the run continues', {timeout: 240000}, async () => {
+test('end to end: a CrispWright program that never finishes a step is a timeout, and the run continues', {timeout: 240000}, async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bw-diff-e2e-'));
     try {
         const hang = 'while (true) { }\n';

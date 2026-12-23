@@ -4,7 +4,7 @@ import {chromium} from 'playwright';
 import {typeIntoEditor} from './lib/type-into-editor.mjs';
 
 const url = process.argv[2];
-assert.ok(url, 'Pass the URL of the assembled Brickwright frontend');
+assert.ok(url, 'Pass the URL of the assembled CrispWright frontend');
 const browser = await chromium.launch({headless: true, executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
 const page = await browser.newPage({viewport: {width: 1600, height: 960}, locale: 'en-US', serviceWorkers: 'block'});
 const errors = [];
@@ -59,7 +59,7 @@ try {
             pane: [...document.querySelectorAll('[data-bw-stage-dock]')].map(el => el.getAttribute('data-bw-stage-dock')),
             cardiac: [...document.querySelectorAll('[data-cardiac-host], [data-cardiac-editor], [data-cardiac-controller]')].map(el =>
                 [el.getClientRects().length, el.dataset.cardiacStatus, el.innerText.slice(0, 600)]),
-            runtime: window.__brickwrightStore?.getState()?.scratchGui.vm.runtime.bwDeviceCore
+            runtime: window.__crispwrightStore?.getState()?.scratchGui.vm.runtime.bwDeviceCore
         })));
         throw error;
     }

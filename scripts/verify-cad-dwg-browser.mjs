@@ -96,7 +96,7 @@ try{
  if(!await edit.isVisible())await restored.getByRole('button',{name:'Properties',exact:true}).tap();
  await edit.tap();
  assert.match(await restored.getByLabel('Outline points X, Y (mm)',{exact:true}).inputValue(),/50\.8, 25\.4/);
- console.log('PASS DWG import, binary export and reimport, layer selection, inch scale, editable geometry and Brickwright SB3 save and reopen');
+ console.log('PASS DWG import, binary export and reimport, layer selection, inch scale, editable geometry and CrispWright SB3 save and reopen');
 }finally{
  await browser.close();
  await rm(dir,{recursive:true,force:true});

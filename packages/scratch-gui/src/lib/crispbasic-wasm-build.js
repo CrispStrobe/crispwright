@@ -6,7 +6,7 @@ export const CRISPBASIC_WASM_TARGETS = ['wasm32-wasi', 'wasm32-brickwright'];
 
 // Run routes for a built artifact. WASI runs in Controller Widgets (full SDL
 // when the page is cross-origin isolated, the WASI display otherwise). The
-// Brickwright I/O ABI drives a loaded Arduino Uno circuit and needs isolation
+// CrispWright I/O ABI drives a loaded Arduino Uno circuit and needs isolation
 // for its synchronous pin replies.
 const RUN_LABELS = {
     en: {run: 'Build Wasm and run', circuit: 'Build Wasm and run on Arduino Uno circuit'},
@@ -28,7 +28,7 @@ export const CRISPBASIC_WASM_RUNS = Object.freeze([
 ]);
 export const CRISPBASIC_WASM_EXPORTS = Object.freeze(CRISPBASIC_WASM_TARGETS.map(target => ({
     target, id: 'bw-crispbasic-build-' + target, kind: 'build', runnable: false,
-    label: target === 'wasm32-wasi' ? 'Wasm · WASI' : 'Wasm · Brickwright I/O',
+    label: target === 'wasm32-wasi' ? 'Wasm · WASI' : 'Wasm · CrispWright I/O',
     execution: 'Download the compiled Wasm program',
     requirement: 'Configured CrispBASIC Wasm compiler and toolchain access'
 })));
@@ -89,7 +89,7 @@ async function readBounded (response, limit) {
 }
 
 // Import modules a CrispBASIC artifact may declare: WASI for the console
-// target, plus the typed GPIO ABI for Brickwright I/O.
+// target, plus the typed GPIO ABI for CrispWright I/O.
 const ALLOWED_IMPORTS = {
     'wasm32-wasi': new Set(['wasi_snapshot_preview1']),
     'wasm32-brickwright': new Set(['wasi_snapshot_preview1', 'crispbasic'])
@@ -122,7 +122,7 @@ const validate = async (bytes, target, assembler, debug) => {
         assembler ? !electronImport(item, debug) : !ALLOWED_IMPORTS[target].has(item.module) && !graphicsRequest(item));
     if (foreign) {
         throw new Error(target === 'wasm32-wasi' && foreign.module === 'crispbasic' ?
-            'The compiler returned a Brickwright GPIO module for the WASI target.' :
+            'The compiler returned a CrispWright GPIO module for the WASI target.' :
             `The Wasm artifact imports an unsupported module: ${foreign.module}.`);
     }
     if (!WebAssembly.Module.exports(module).some(item => item.name === '_start' && item.kind === 'function')) {

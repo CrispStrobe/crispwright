@@ -169,7 +169,7 @@ const closeAlertWithId = function (alertId) {
  * @return {object} - an object to be passed to the reducer.
  */
 /**
- * Brickwright: show a standard alert that carries a MESSAGE.
+ * CrispWright: show a standard alert that carries a MESSAGE.
  *
  * The reducer has always honoured `action.data.message` (it is how extension
  * alerts name the extension), but no action creator passed one, so every

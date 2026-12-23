@@ -445,7 +445,7 @@ class ExtensionManager {
             extensionURL = galleryURL;
         }
 
-        // Brickwright: a BARE ID that is not a builtin is a missing implementation,
+        // CrispWright: a BARE ID that is not a builtin is a missing implementation,
         // not a URL. Treating it as one spawned a sandbox worker whose
         // importScripts('<id>') 404'd as a page error on every project load
         // (id 'devices', example 53, 2026-08-10). Warn once, loudly, and skip —

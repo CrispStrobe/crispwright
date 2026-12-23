@@ -94,7 +94,7 @@ class CameraCapture {
         this._unwatchDevices = null;
         // Peer sessions (task E11) take a requested photo through this instance; only in a
         // BW_ENABLE_PEERS=1 build (a DefinePlugin literal, `=== true` keeps node off).
-        if (process.env.BW_ENABLE_PEERS === true && runtime) runtime.__brickwrightCameraCapture = this;
+        if (process.env.BW_ENABLE_PEERS === true && runtime) runtime.__crispwrightCameraCapture = this;
         if (runtime && typeof runtime.on === 'function') {
             const subscribe = runtime.on.bind(runtime);
             subscribe(Runtime.PROJECT_STOP_ALL, () => this.stopCamera());
@@ -365,7 +365,7 @@ class CameraCapture {
     }
 
     async saveFrame () {
-        const depthAdapter = typeof globalThis !== 'undefined' && globalThis.__BRICKWRIGHT_DEPTH__;
+        const depthAdapter = typeof globalThis !== 'undefined' && globalThis.__CRISPWRIGHT_DEPTH__;
         let photo = this._lastPhoto;
         let depthMetadata = {};
         if (depthAdapter && depthAdapter.available && depthAdapter.running) {
@@ -500,16 +500,16 @@ class CameraCapture {
     }
 
     depthAvailable () {
-        const adapter = typeof globalThis !== 'undefined' && globalThis.__BRICKWRIGHT_DEPTH__;
+        const adapter = typeof globalThis !== 'undefined' && globalThis.__CRISPWRIGHT_DEPTH__;
         return Boolean(adapter && adapter.available);
     }
     depthStatus () {
-        const adapter = typeof globalThis !== 'undefined' && globalThis.__BRICKWRIGHT_DEPTH__;
+        const adapter = typeof globalThis !== 'undefined' && globalThis.__CRISPWRIGHT_DEPTH__;
         return adapter && adapter.available ? String(adapter.label || 'depth available') : 'RGB only';
     }
 
     async startDepthCamera () {
-        const adapter = typeof globalThis !== 'undefined' && globalThis.__BRICKWRIGHT_DEPTH__;
+        const adapter = typeof globalThis !== 'undefined' && globalThis.__CRISPWRIGHT_DEPTH__;
         if (!adapter || !adapter.available) {
             this._status = 'depth camera unavailable; RGB only';
             return;
@@ -524,7 +524,7 @@ class CameraCapture {
     }
 
     async stopDepthCamera () {
-        const adapter = typeof globalThis !== 'undefined' && globalThis.__BRICKWRIGHT_DEPTH__;
+        const adapter = typeof globalThis !== 'undefined' && globalThis.__CRISPWRIGHT_DEPTH__;
         if (adapter && adapter.running) await adapter.stop().catch(() => {});
         this._status = 'depth camera stopped';
     }
@@ -565,7 +565,7 @@ class CameraCapture {
         this._ownsCamera = false;
         if (this._unwatchDevices) this._unwatchDevices();
         this._unwatchDevices = null;
-        const adapter = typeof globalThis !== 'undefined' && globalThis.__BRICKWRIGHT_DEPTH__;
+        const adapter = typeof globalThis !== 'undefined' && globalThis.__CRISPWRIGHT_DEPTH__;
         if (adapter && adapter.running) adapter.stop().catch(() => {});
         this._status = 'off';
     }

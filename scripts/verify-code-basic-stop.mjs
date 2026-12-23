@@ -5,7 +5,7 @@ import {selectCodeLanguage} from './lib-code-actions.mjs';
 import {typeIntoEditor} from './lib/type-into-editor.mjs';
 
 const url = process.argv[2];
-assert.ok(url, 'Pass a built Brickwright URL.');
+assert.ok(url, 'Pass a built CrispWright URL.');
 const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
 const profiles = [
     {device: 'eater6502', profile: 'ms', rom: 'basic.rom'},

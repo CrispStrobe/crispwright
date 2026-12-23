@@ -31,7 +31,7 @@ try {
     await (await chooser).setFiles({name: 'precision-plate.svg', mimeType: 'image/svg+xml', buffer: Buffer.from(
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" width="480" height="360"/>')});
     await page.waitForFunction(() => {
-        const vm = window.__brickwrightStore?.getState().scratchGui.vm;
+        const vm = window.__crispwrightStore?.getState().scratchGui.vm;
         return vm?.editingTarget.getCostumes()[vm.editingTarget.currentCostume]?.name === 'precision-plate';
     });
     await page.getByTestId('bw-settings-menu-trigger').click();

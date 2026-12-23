@@ -7,7 +7,7 @@ import polygonIcon from './polygon.svg';
 import starIcon from './star.svg';
 
 /**
- * Brickwright: the toolbar buttons for the parametric shape tools.
+ * CrispWright: the toolbar buttons for the parametric shape tools.
  *
  * These go through react-intl like the stock tool buttons do (ToolSelectComponent formats the
  * descriptor itself for both the tooltip and the alt text). scratch-l10n has no translations for

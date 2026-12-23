@@ -8,7 +8,7 @@ import {llvmProfile} from '../overlay/scratch-gui/src/lib/llvm-wasm/llvm-route.j
 import {BASIC_LLVM_PROFILE} from '../overlay/scratch-gui/src/lib/llvm-wasm/llvm-basic.js';
 
 const url = process.argv[2];
-assert.ok(url, 'Pass the URL of a packaged Brickwright build');
+assert.ok(url, 'Pass the URL of a packaged CrispWright build');
 const pack = llvmPackRecord();
 assert.ok(pack?.targets.includes('wasm32-wasi-console'), 'The build must pin the WASI console pack');
 const wasi = llvmProfile('wasm32-wasi-console');

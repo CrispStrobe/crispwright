@@ -259,7 +259,7 @@ export async function runLabHubProgram (source, {modelText: text, mat = null, tr
             try { if (vm) { vm.stopAll(); vm.quit(); } } catch { /* noop */ }
         }
         try { if (unregister) unregister(); } catch (error) { if (useLabRouting) cleanupErrors.push(error); }
-        globalThis.__brickwrightChooseVirtualBluetooth = undefined;
+        globalThis.__crispwrightChooseVirtualBluetooth = undefined;
         globalThis.WebSocket = savedWebSocket;
         if (restoreFetch) {
             try { await restoreFetch(); } catch (error) { cleanupErrors.push(error); }
@@ -346,7 +346,7 @@ export async function runStockHubExtension (extensionId, {modelText: text, mat =
     } finally {
         try { if (vm) { vm.stopAll(); vm.quit(); } } catch { /* noop */ }
         try { if (unregister) unregister(); } catch { /* noop */ }
-        globalThis.__brickwrightChooseVirtualBluetooth = undefined;
+        globalThis.__crispwrightChooseVirtualBluetooth = undefined;
         globalThis.WebSocket = savedWebSocket;
         clock.uninstall();
     }

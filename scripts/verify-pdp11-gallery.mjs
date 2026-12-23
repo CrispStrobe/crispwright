@@ -11,7 +11,7 @@ import {Pdp11NodeWorker} from './lib/pdp11-node-worker.mjs';
 
 const expected = new Map([
     ['check-v7-console', ['UNIX V7 42']],
-    ['greeting', ['Hello, Brickwright!']],
+    ['greeting', ['Hello, CrispWright!']],
     ['count-up', ['1', '2', '3', '4', '5']],
     ['count-down', ['5', '4', '3', '2', '1', 'Go!']],
     ['choose-message', ['Level complete']],

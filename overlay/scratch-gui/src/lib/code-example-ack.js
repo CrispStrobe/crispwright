@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import {ackActionPrefix, ackInAppRoutes, ackUsesPackagedCompiler} from './bw-lang/ack.js';
 
-// Every listed target has run both lessons on its Brickwright CPU or guest adapter.
+// Every listed target has run both lessons on its CrispWright CPU or guest adapter.
 export const qualifiedPlatforms = new Set(['cpm', 'msdos86', 'z80bench', 'linux68k', 'msdos386', 'pc86', 'stc12', 'stc15']);
 
 const lessons = [

@@ -221,7 +221,7 @@ class PaintEditor extends React.Component {
                 this.props.changeMode(Modes.BIT_OVAL);
                 break;
             case Modes.ROUNDED_RECT:
-                // Brickwright: no rounded-rect primitive in bitmap mode; the plain rectangle is
+                // CrispWright: no rounded-rect primitive in bitmap mode; the plain rectangle is
                 // the nearest thing, and lands the user on a tool that draws the same kind of
                 // shape. Without this the switch falls to `default`, which logs an error and
                 // silently hands them the brush.
@@ -232,7 +232,7 @@ class PaintEditor extends React.Component {
             case Modes.POLYGON:
                 /* falls through */
             case Modes.STAR:
-                // Brickwright: bitmap mode has no polygon or star primitive at all, so the brush
+                // CrispWright: bitmap mode has no polygon or star primitive at all, so the brush
                 // genuinely is the best available landing spot — but say so deliberately rather
                 // than arriving there via an error path.
                 this.props.changeMode(Modes.BIT_BRUSH);

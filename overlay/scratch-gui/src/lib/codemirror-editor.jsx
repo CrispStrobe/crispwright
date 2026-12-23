@@ -1,5 +1,5 @@
 /**
- * CodeMirror 6 React wrapper for BrickWright's Code tab.
+ * CodeMirror 6 React wrapper for CrispWright's Code tab.
  *
  * Lazy-loaded via React.lazy() in pseudocode-importer.jsx so blocks-only
  * users never download the ~200 KB CM chunk.

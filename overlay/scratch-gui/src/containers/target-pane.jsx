@@ -140,7 +140,7 @@ class TargetPane extends React.Component {
         }
     }
     handleSurpriseSpriteClick () {
-        // Brickwright: the sprite manifest is a lazy chunk shared with the library modal.
+        // CrispWright: the sprite manifest is a lazy chunk shared with the library modal.
         import(/* webpackChunkName: "asset-library-index" */ '../lib/libraries/sprites.json').then(mod => {
             const surpriseSprites = mod.default.filter(sprite =>
                 (sprite.tags.indexOf('letters') === -1) && (sprite.tags.indexOf('numbers') === -1)

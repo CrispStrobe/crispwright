@@ -91,7 +91,7 @@ class StageSelector extends React.Component {
     handleSurpriseBackdrop (e) {
         e.stopPropagation(); // Prevent click from falling through to selecting stage.
         // @todo should this not add a backdrop you already have?
-        // Brickwright: the manifest is a lazy chunk shared with the library modals.
+        // CrispWright: the manifest is a lazy chunk shared with the library modals.
         import(/* webpackChunkName: "asset-library-index" */ '../lib/libraries/backdrops.json').then(mod => {
             const content = mod.default;
             const item = content[Math.floor(Math.random() * content.length)];

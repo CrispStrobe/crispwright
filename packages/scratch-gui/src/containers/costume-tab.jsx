@@ -231,7 +231,7 @@ class CostumeTab extends React.Component {
         this.handleNewCostume(emptyCostume(name), false, target.id);
     }
     handleSurpriseCostume () {
-        // Brickwright: the manifests are a lazy chunk shared with the library modals.
+        // CrispWright: the manifests are a lazy chunk shared with the library modals.
         import(/* webpackChunkName: "asset-library-index" */ '../lib/libraries/costumes.json').then(mod => {
             const content = mod.default;
             const item = content[Math.floor(Math.random() * content.length)];

@@ -5,12 +5,12 @@
   },
   {
     "id": "gui.menuBar.gettingStarted",
-    "description": "Open the Brickwright starter journey chooser",
+    "description": "Open the CrispWright starter journey chooser",
     "defaultMessage": "Getting started…"
   },
   {
     "id": "gui.menuBar.lessons",
-    "description": "Open the Brickwright guided lessons library",
+    "description": "Open the CrispWright guided lessons library",
     "defaultMessage": "Lessons…"
   },
   {

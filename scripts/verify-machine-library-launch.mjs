@@ -4,7 +4,7 @@ import {chromium} from 'playwright';
 import {checkCpmVdpController} from './lib/check-cpm-vdp-controller.mjs';
 
 const base = process.argv[2];
-assert.ok(base, 'Pass the URL of the assembled Brickwright frontend.');
+assert.ok(base, 'Pass the URL of the assembled CrispWright frontend.');
 const browser = await chromium.launch({headless: true,
     executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
 try {
@@ -68,7 +68,7 @@ try {
         await german.getByText('Preferences', {exact: true}).click();
         const language = german.locator('select:visible').filter({has: german.locator('option[value="de"]')});
         await language.selectOption('de');
-        await german.waitForFunction(() => window.__brickwrightStore?.getState().locales?.locale === 'de');
+        await german.waitForFunction(() => window.__crispwrightStore?.getState().locales?.locale === 'de');
         await german.evaluate(() => window.dispatchEvent(new CustomEvent('bw-open-machine-manager')));
         const dialog = german.getByTestId('bw-machine-manager');
         const machine = dialog.getByRole('combobox', {name: 'Zielsystem'});

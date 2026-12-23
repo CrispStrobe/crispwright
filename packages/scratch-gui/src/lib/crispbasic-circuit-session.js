@@ -209,7 +209,7 @@ export async function createCrispBasicCircuitSession ({runtime, eventTarget = gl
         guardModelMutations();
         signal.addEventListener('abort', abort, {once: true});
         board.onChange?.(boardChanged);
-        watch('bw-board-ready', () => { if (!valid()) invalidate('The active Circuit was replaced; BASIC stopped'); });
+        watch('cw-board-ready', () => { if (!valid()) invalidate('The active Circuit was replaced; BASIC stopped'); });
         watch('bw-circuit-changed', () => invalidate('The Circuit changed; BASIC stopped'));
         watch('bw-project-bundle-loaded', event => {
             if (!['future', 'invalid', 'storage-failed'].includes(event.detail?.outcome)) {

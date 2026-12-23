@@ -80,7 +80,7 @@ try {
         const part = window.__circuit?.getPart('microtronic');
         return state?.output === 10 && !state.running && part?.params.program.includes('00: 1A0');
     });
-    console.log('PASS Brickwright’s gallery loads the front panel, physical I/O, and editable learner program');
+    console.log('PASS CrispWright’s gallery loads the front panel, physical I/O, and editable learner program');
 } finally {
     await browser.close();
 }

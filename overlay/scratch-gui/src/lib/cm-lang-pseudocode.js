@@ -1,5 +1,5 @@
 /**
- * Minimal CodeMirror 6 language mode for BrickWright pseudocode.
+ * Minimal CodeMirror 6 language mode for CrispWright pseudocode.
  * StreamLanguage — no Lezer grammar needed for keyword + string + comment highlighting.
  */
 import {LanguageSupport, StreamLanguage, indentService} from '@codemirror/language';

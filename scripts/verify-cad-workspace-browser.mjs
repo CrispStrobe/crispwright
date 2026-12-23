@@ -88,7 +88,7 @@ try {
     await page.waitForFunction(()=>__bwCad.editor.session.state.document.id==='robot-tt-rover');
     await page.getByTestId('bw-cad-robot-controls').waitFor();
     assert.ok(await page.evaluate(()=>{
-        const runtime=window.__brickwrightStore.getState().scratchGui.vm.runtime;
+        const runtime=window.__crispwrightStore.getState().scratchGui.vm.runtime;
         return runtime.controllerPanel.getWidgets().length>=2&&runtime.targets.some(target=>
             Object.values(target.blocks?._blocks||{}).some(block=>block.opcode==='event_whenflagclicked'))&&
             JSON.parse(localStorage.getItem('bw-circuit-autosave')||'null')?.parts.some(part=>part.id==='uno');

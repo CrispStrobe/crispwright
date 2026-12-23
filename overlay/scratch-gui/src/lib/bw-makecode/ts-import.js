@@ -1,5 +1,5 @@
 /**
- * MakeCode TypeScript → BrickWright pseudocode.
+ * MakeCode TypeScript → CrispWright pseudocode.
  *
  * WHERE THIS SITS
  * ---------------

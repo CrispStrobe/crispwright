@@ -1,5 +1,5 @@
 /**
- * The BrickWright pseudocode <-> Robot Lab block map: the `lab …` words.
+ * The CrispWright pseudocode <-> Robot Lab block map: the `lab …` words.
  *
  * Each word is one block of the `robotlab` extension (scratch-vm
  * extensions/crispstrobe/robotlab), and each block is one method of the Robot

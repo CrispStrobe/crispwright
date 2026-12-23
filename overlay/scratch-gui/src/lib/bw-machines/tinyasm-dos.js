@@ -11,7 +11,7 @@ export const tinyasmDownloadUrl = 'https://www.ibiblio.org/pub/micro/pc-stuff/fr
 export const tinyasmLicenseUrl = 'https://github.com/nanochess/tinyasm/blob/84232d5845a677aa6924b51ee9123c16954cf7d4/LICENSE';
 
 export const tinyasmSample = [
-    '; Original Brickwright example. DOS function 09h prints the string at DS:DX.',
+    '; Original CrispWright example. DOS function 09h prints the string at DS:DX.',
     'org 0x100',
     'mov dx, message',
     'mov ah, 0x09',

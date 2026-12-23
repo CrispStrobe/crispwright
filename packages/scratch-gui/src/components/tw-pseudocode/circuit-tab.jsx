@@ -514,7 +514,7 @@ class CircuitTab extends React.Component {
                 rt.circuitBoard = model.board;
                 if (typeof window !== 'undefined') {
                     window.__board = model.board;
-                    window.dispatchEvent(new CustomEvent('bw-board-ready'));
+                    window.dispatchEvent(new CustomEvent('cw-board-ready'));
                 }
                 return true;
             } catch (e) {
@@ -742,7 +742,7 @@ class CircuitTab extends React.Component {
                     runtime.circuitBoard = parsed.board;
                     window.__circuit = parsed;
                     window.__board = parsed.board;
-                    window.dispatchEvent(new CustomEvent('bw-board-ready'));
+                    window.dispatchEvent(new CustomEvent('cw-board-ready'));
                 }
                 this._markReactUpdate('host:circuit-data');
                 const circuitData = {...data, fileOnly: true, catalogProgramDevice: normalizeDeviceId(device),
@@ -1652,7 +1652,7 @@ class CircuitTab extends React.Component {
                 runtime.circuitBoard = parsed.board;
                 window.__circuit = parsed;
                 window.__board = parsed.board;
-                window.dispatchEvent(new CustomEvent('bw-board-ready'));
+                window.dispatchEvent(new CustomEvent('cw-board-ready'));
             }
             checkCurrent();
             const model = runtime.circuitModel;
@@ -1690,7 +1690,7 @@ class CircuitTab extends React.Component {
                 if (runtime.circuitBoard !== board) {
                     runtime.circuitBoard = board;
                     window.__board = board;
-                    window.dispatchEvent(new CustomEvent('bw-board-ready'));
+                    window.dispatchEvent(new CustomEvent('cw-board-ready'));
                     checkCurrent();
                 }
             }
@@ -2429,7 +2429,7 @@ class CircuitTab extends React.Component {
         }
         const runtime = this.props.vm?.runtime;
         if (runtime) runtime.circuitBoard = board;
-        window.dispatchEvent(new CustomEvent('bw-board-ready'));
+        window.dispatchEvent(new CustomEvent('cw-board-ready'));
         const ownsBoard = () => isCurrent() && this.props.vm?.runtime === runtime &&
             (!runtime || runtime.circuitBoard === board);
         if (!ownsBoard()) return cancel();
@@ -2725,7 +2725,7 @@ class CircuitTab extends React.Component {
             let timer;
             const cleanup = () => {
                 clearTimeout(timer);
-                window.removeEventListener('bw-board-ready', ready);
+                window.removeEventListener('cw-board-ready', ready);
                 signal?.removeEventListener('abort', cancel);
             };
             const cancel = () => {
@@ -2739,7 +2739,7 @@ class CircuitTab extends React.Component {
                 if (this.state.circuitData !== circuitData || part === previousPart || part?.params?.program !== tape.program ||
                     !board?.getDeviceState?.(partId)) return;
                 clearTimeout(timer);
-                window.removeEventListener('bw-board-ready', ready);
+                window.removeEventListener('cw-board-ready', ready);
                 // Run after the Designer has attached its simulation clock to this board.
                 timer = setTimeout(() => {
                     if (!ownsLaunch()) return cancel();
@@ -2762,7 +2762,7 @@ class CircuitTab extends React.Component {
                 cleanup();
                 reject(new Error('The KIM-1 circuit did not become ready.'));
             }, 15000);
-            window.addEventListener('bw-board-ready', ready);
+            window.addEventListener('cw-board-ready', ready);
             signal?.addEventListener('abort', cancel, {once: true});
             this.setState(nextState);
         });
@@ -2779,7 +2779,7 @@ class CircuitTab extends React.Component {
                 if (settled) return;
                 settled = true;
                 clearTimeout(timeout);
-                window.removeEventListener('bw-board-ready', onBoardReady);
+                window.removeEventListener('cw-board-ready', onBoardReady);
                 signal?.removeEventListener('abort', cancel);
                 if (this._cancelMicrotronicExample === cancel) this._cancelMicrotronicExample = null;
                 if (error) reject(error);
@@ -2805,7 +2805,7 @@ class CircuitTab extends React.Component {
             const timeout = setTimeout(() => isCurrent() ?
                 finish(false, new Error('The Microtronic circuit did not become ready.')) : cancel(), 15000);
             this._cancelMicrotronicExample = cancel;
-            window.addEventListener('bw-board-ready', onBoardReady);
+            window.addEventListener('cw-board-ready', onBoardReady);
             signal?.addEventListener('abort', cancel, {once: true});
             this.setState(nextState, ready);
         });
@@ -3774,7 +3774,7 @@ class CircuitTab extends React.Component {
                             // The Widgets tab resolves this board through an
                             // epoch — announce it, since the circuit-ready
                             // event fires before the board exists.
-                            window.dispatchEvent(new CustomEvent('bw-board-ready'));
+                            window.dispatchEvent(new CustomEvent('cw-board-ready'));
                             const program = this._pendingExampleProgram;
                             if (program?.data === this.state.circuitData && program.previousBoard !== board) {
                                 this._pendingExampleProgram = null;

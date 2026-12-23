@@ -85,7 +85,7 @@ try{
  await restored.waitForFunction(id=>window.__bwCad?.editor.session.state.document.id===id,saved.id);
  const reopened=await restored.evaluate(id=>window.__bwCad.editor.session.state.document.sketches[id].profile,id);
  assert.deepEqual(reopened,profile);
- console.log('PASS Brickwright touch trim line, retained arc and SB3 round trip');
+ console.log('PASS CrispWright touch trim line, retained arc and SB3 round trip');
 }finally{
  await browser.close();
  await rm(dir,{recursive:true,force:true});

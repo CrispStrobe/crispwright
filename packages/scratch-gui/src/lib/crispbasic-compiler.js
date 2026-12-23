@@ -41,7 +41,7 @@ export const crispBasicSourceTargets = Object.freeze([
     {id: 'esp32-s3', label: 'ESP32-S3 DevKitC-1', devices: []},
     {id: 'rp2040-sram', label: 'RP2040 SRAM', devices: []},
     {id: 'wasm32-wasi', label: 'WASI console', devices: []},
-    {id: 'wasm32-brickwright', label: 'WASI with Brickwright I/O', devices: []},
+    {id: 'wasm32-brickwright', label: 'WASI with CrispWright I/O', devices: []},
     {id: 'lx386', label: 'Linux x86', devices: []},
     {id: 'lxthumb2', label: 'Linux ARMv7-A Thumb-2', devices: []},
     {id: 'lxppc', label: 'Linux PowerPC', devices: []},

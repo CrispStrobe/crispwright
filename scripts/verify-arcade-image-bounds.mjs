@@ -47,10 +47,10 @@ WHEN flag clicked:
     page.on('pageerror', error => errors.push(error.message));
     await page.addInitScript(() => localStorage.setItem('bw-starter-v1-complete', '1'));
     await page.goto(`http://127.0.0.1:${server.address().port}/`, {waitUntil: 'domcontentloaded'});
-    await page.waitForFunction(() => !!window.__brickwrightStore?.getState()?.scratchGui?.vm,
+    await page.waitForFunction(() => !!window.__crispwrightStore?.getState()?.scratchGui?.vm,
         null, {timeout: 30000});
     const result = await page.evaluate(async bytes => {
-        const vm = window.__brickwrightStore.getState().scratchGui.vm;
+        const vm = window.__crispwrightStore.getState().scratchGui.vm;
         await vm.loadProject(Uint8Array.from(bytes));
         vm.start();
         vm.greenFlag();

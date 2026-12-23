@@ -25,7 +25,7 @@ const showSurfaceFor = id => {
 import LibraryComponent from '../components/library/library.jsx';
 import extensionIcon from '../components/action-menu/icon--sprite.svg';
 
-// Brickwright: the CrispStrobe extension gallery. Its entries are loaded UNSANDBOXED, in-process,
+// CrispWright: the CrispStrobe extension gallery. Its entries are loaded UNSANDBOXED, in-process,
 // by the VM's clean-room loader (extension-manager.loadExtensionURL -> crispstrobe adapter). This
 // container merges the gallery (fetched once at open) after our bundled built-ins. Only this host
 // is trusted by the VM allow-list, so only these entries actually run in-process.
@@ -34,7 +34,7 @@ const GALLERY_INDEX = `${GALLERY_BASE}generated-metadata/extensions-v0.json`;
 
 let cachedGallery = null;
 
-// Brickwright: our own extensions get proper wide poster art (hosted under static/);
+// CrispWright: our own extensions get proper wide poster art (hosted under static/);
 // the whole LEGO family shares one poster. The inset badge keeps the extension's
 // OWN icon (ext.image) when it has one, falling back to a poster crop otherwise.
 // Returns {iconURL, insetIconURL} or null.

@@ -15,7 +15,7 @@
 //     fileio.rs); Chromium browsers can use a folder picked with the File
 //     System Access API. Folder failures never stop the browser copy.
 
-import {attachBrickwrightState} from './bw-project-bundle.js';
+import {attachCrispwrightState} from './bw-project-bundle.js';
 import {writeArtworkToZip} from './bw-artwork-bundle.js';
 import {subscribeUndoState} from './global-undo.js';
 import {runProjectOperation} from './bw-project-operation.js';
@@ -391,7 +391,7 @@ const saveSnapshot = async (reason, preserveId) => {
             const project = vm.runtime?.getTargetForStage?.();
             const revision = dirtyRevision;
             let blob = await vm.saveProjectSb3();
-            blob = await attachBrickwrightState(blob, {project,
+            blob = await attachCrispwrightState(blob, {project,
                 mutateZip: zip => writeArtworkToZip(zip, vm)});
             return {blob, title: projectTitle(store), revision};
         });

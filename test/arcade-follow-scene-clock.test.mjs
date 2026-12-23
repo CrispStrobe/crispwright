@@ -44,7 +44,7 @@ test('follow ramps after a pushed scene on the scene clock, as in PXT', async ()
         vm.greenFlag(); await stepFrames(vm, 1, 0);
         for (let t = 20; t <= 1000 && values().done !== true; t += 20) await clock.advanceTo(t);
         const actual = values();
-        assert.equal(actual.done, true, 'the Brickwright program reached its first follow step');
+        assert.equal(actual.done, true, 'the CrispWright program reached its first follow step');
         assert.equal(actual.firstVx, actual.firstVy, 'first step is clamped on both axes, not a full-speed jump');
         assert.ok(Math.abs(actual.firstVx - original.firstVx) < 2, `ramp matches the original (${actual.firstVx} vs ${original.firstVx})`);
         assert.deepEqual(run.errors, []);

@@ -91,7 +91,7 @@ try{
  assert.equal(geometry.profile.kind,'outline');
  assert.ok(geometry.volume>0);
  assert.equal(geometry.height,4);
- console.log('PASS Brickwright touch open path trim, body-free SB3 round trip, closure and extrusion');
+ console.log('PASS CrispWright touch open path trim, body-free SB3 round trip, closure and extrusion');
 }finally{
  await browser.close();
  await rm(dir,{recursive:true,force:true});

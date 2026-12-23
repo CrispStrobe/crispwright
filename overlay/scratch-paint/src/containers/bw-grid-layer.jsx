@@ -5,7 +5,7 @@ import {connect} from 'react-redux';
 import {clearGrid, drawGrid, setGridSettings} from '../helper/bw/grid';
 
 /**
- * Brickwright: keeps the drawn grid in step with the grid settings, and keeps helper/bw/grid.js's
+ * CrispWright: keeps the drawn grid in step with the grid settings, and keeps helper/bw/grid.js's
  * module-level copy of those settings in step with redux so the drawing tools can consult them
  * without every tool container having to carry them (see the note in helper/bw/grid.js).
  *

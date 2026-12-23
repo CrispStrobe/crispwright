@@ -7,7 +7,7 @@
 //! names a path. Pruning selects matching project names with a recognized autosave timestamp.
 //!
 //! iPhone and iPad have no folder picker; "choosing" there turns on a fixed folder, the
-//! app's Documents/Autosave, which the Files app shows under On My iPad › Brickwright
+//! app's Documents/Autosave, which the Files app shows under On My iPad › CrispWright
 //! (`UIFileSharingEnabled` in Info.ios.plist).
 
 use std::io::Write;
@@ -123,7 +123,7 @@ fn display(path: &Path) -> String {
 
 #[cfg(target_os = "ios")]
 fn display(_path: &Path) -> String {
-    "Files › Brickwright › Autosave".into()
+    "Files › CrispWright › Autosave".into()
 }
 
 /// The chosen folder, for display; None when there is none (or it disappeared).

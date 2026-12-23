@@ -113,7 +113,7 @@ try{
  });
  assert.deepEqual(sketch.profile.bulges,[0,-Math.tan(Math.PI/8),0]);
  assert.deepEqual(saved.roots,[]);
- console.log('PASS Brickwright touch tilted DXF path model-space and layer filtering, import, export, reimport and SB3 layer style and width retention');
+ console.log('PASS CrispWright touch tilted DXF path model-space and layer filtering, import, export, reimport and SB3 layer style and width retention');
 }finally{
  await browser.close();
  await rm(dir,{recursive:true,force:true});

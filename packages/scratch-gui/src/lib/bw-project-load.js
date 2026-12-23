@@ -1,9 +1,9 @@
 import {
-    inspectBrickwrightState,
-    applyBrickwrightInspection,
-    commitBrickwrightInspection,
-    failBrickwrightCommit,
-    rollbackBrickwrightInspection
+    inspectCrispwrightState,
+    applyCrispwrightInspection,
+    commitCrispwrightInspection,
+    failCrispwrightCommit,
+    rollbackCrispwrightInspection
 } from './bw-project-bundle.js';
 import {restorePicoFlashProject} from './bw-machines/pico-basic-flash.js';
 import {inspectArtwork, applyArtwork} from './bw-artwork-bundle.js';
@@ -18,7 +18,7 @@ const announce = detail => {
 
 /**
  * Load a project file's bytes into the editor: the Scratch project into the VM, and the
- * Brickwright state that rides in the same archive (Circuit / Code / Widgets tabs, editable
+ * CrispWright state that rides in the same archive (Circuit / Code / Widgets tabs, editable
  * artwork, a LEGO MINDSTORMS .lms wrapper) into the rest of the GUI.
  *
  * One sequence for every way a file arrives (the web file input, the native Open dialog,
@@ -41,20 +41,20 @@ const loadProjectFile = async (vm, input, filename, options) => {
             rawFile = lms.scratch;
         }
         const artwork = await inspectArtwork(rawFile);
-        const inspection = await inspectBrickwrightState(rawFile);
+        const inspection = await inspectCrispwrightState(rawFile);
         if (inspection.outcome === 'invalid' || inspection.outcome === 'future') {
             announce(inspection);
             const reason = inspection.reason || inspection.report?.action;
-            throw new Error(`Brickwright project state ${inspection.outcome}: ${reason}`);
+            throw new Error(`CrispWright project state ${inspection.outcome}: ${reason}`);
         }
         options?.beforeCommit?.();
-        const bundle = applyBrickwrightInspection(inspection);
+        const bundle = applyCrispwrightInspection(inspection);
         if (bundle.outcome === 'storage-failed') {
-            throw new Error(`Brickwright project state storage failed: ${bundle.reason}`);
+            throw new Error(`CrispWright project state storage failed: ${bundle.reason}`);
         }
         const loading = options?.loadScratch ? options.loadScratch(rawFile) : vm.loadProject(rawFile);
         await loading.catch(error => {
-            const rollback = rollbackBrickwrightInspection(bundle);
+            const rollback = rollbackCrispwrightInspection(bundle);
             if (!rollback.rolledBack) {
                 error.message += `; auxiliary rollback failed: ${rollback.reason}`;
             }
@@ -68,9 +68,9 @@ const loadProjectFile = async (vm, input, filename, options) => {
             applyArtwork(artwork, vm);
             if (lms) setActiveLms(lms);
             else clearActiveLms();
-            const committed = commitBrickwrightInspection(bundle);
+            const committed = commitCrispwrightInspection(bundle);
             if (committed.outcome === 'storage-failed') {
-                const error = new Error(`Brickwright project state commit failed after the Scratch project loaded: ${committed.reason}`);
+                const error = new Error(`CrispWright project state commit failed after the Scratch project loaded: ${committed.reason}`);
                 error.code = 'BRICKWRIGHT_STATE_COMMIT_FAILED';
                 error.storageRolledBack = committed.rolledBack;
                 if (committed.rollbackReason) error.storageRollbackReason = committed.rollbackReason;
@@ -79,7 +79,7 @@ const loadProjectFile = async (vm, input, filename, options) => {
         } catch (error) {
             // Scratch has accepted the new archive. Keep the original failure
             // and refuse saving until a later load commits all of its state.
-            failBrickwrightCommit(error);
+            failCrispwrightCommit(error);
             error.vmAccepted = true;
             throw error;
         }

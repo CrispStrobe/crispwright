@@ -60,8 +60,8 @@ test('real attach/extract is deterministic and preserves all typed project surfa
     try {
         const base = await baseArchive();
         const fixed = () => new Date('2026-09-01T00:00:00.000Z');
-        const first = await module.attachBrickwrightState(new Blob([base]), {now: fixed});
-        const second = await module.attachBrickwrightState(new Blob([base]), {now: fixed});
+        const first = await module.attachCrispwrightState(new Blob([base]), {now: fixed});
+        const second = await module.attachCrispwrightState(new Blob([base]), {now: fixed});
         const firstZip = await JSZip.loadAsync(await first.arrayBuffer());
         const secondZip = await JSZip.loadAsync(await second.arrayBuffer());
         const firstText = await firstZip.file(module.BUNDLE_PATH).async('text');
@@ -78,7 +78,7 @@ test('real attach/extract is deterministic and preserves all typed project surfa
 
         global.localStorage = storage({'bw-theme': 'dark'});
         const bytes = Buffer.from(await first.arrayBuffer());
-        const result = await module.extractBrickwrightState(
+        const result = await module.extractCrispwrightState(
             bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
         assert.equal(result.outcome, 'loaded');
         assert.deepEqual(global.localStorage.dump(), {...expectedRaw, 'bw-theme': 'dark'});

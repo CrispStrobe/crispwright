@@ -13,7 +13,7 @@ const compilerUrl = process.argv[3];
 const runMatrix = process.argv.includes('--run-matrix');
 const runInput = process.argv.includes('--run-input');
 const runFirmware = runMatrix || runInput || process.argv.includes('--run-firmware');
-assert.ok(url, 'Pass the assembled Brickwright URL.');
+assert.ok(url, 'Pass the assembled CrispWright URL.');
 const browser = await chromium.launch({
     executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,
     headless: process.env.BW_BROWSER_HEADED !== '1'

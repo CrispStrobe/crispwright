@@ -34,7 +34,7 @@ export default combineReducers({
     bwBitmapSelection: bwBitmapSelectionReducer,
     bwIndependentHandles: bwIndependentHandlesReducer,
     brushMode: brushModeReducer,
-    // Brickwright additions: the properties rail, the grid and snapping, and the parametric
+    // CrispWright additions: the properties rail, the grid and snapping, and the parametric
     // shape tools.
     bwGrid: bwGridReducer,
     bwPanel: bwPanelReducer,

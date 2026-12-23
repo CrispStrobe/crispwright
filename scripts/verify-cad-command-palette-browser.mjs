@@ -49,7 +49,7 @@ try{
  assert.equal(await dialog.getByRole('option').nth(1).getAttribute('aria-selected'),'true');
  await page.keyboard.press('Enter');
  await dialog.waitFor({state:'hidden'});
- console.log('PASS Brickwright command palette touch and keyboard dispatch with selection-aware results');
+ console.log('PASS CrispWright command palette touch and keyboard dispatch with selection-aware results');
 }finally{
  await browser.close();
 }

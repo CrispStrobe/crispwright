@@ -100,7 +100,7 @@ try{
  const reopened=await restored.evaluate(id=>window.__bwCad.editor.session.state.document.sketches[id].profile,id);
  assert.deepEqual(reopened.points[1],[x,y]);
  assert.equal(reopened.bulges[1],.2);
- console.log('PASS Brickwright touch tangent snap, retained adjacent arc and SB3 round trip');
+ console.log('PASS CrispWright touch tangent snap, retained adjacent arc and SB3 round trip');
 }finally{
  await browser.close();
  await rm(dir,{recursive:true,force:true});

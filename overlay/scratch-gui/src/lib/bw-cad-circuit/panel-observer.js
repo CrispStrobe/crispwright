@@ -50,7 +50,7 @@ export function observeCircuitCadPanel ({
         publishStatus(runtime.cadCircuitSimulation?.state(), true);
     };
     const progress = event => publishStatus(event.detail);
-    const readyEvents = [CAD_READY_EVENT, 'bw-board-ready', CONNECTIONS_EVENT, 'bw-project-bundle-loaded'];
+    const readyEvents = [CAD_READY_EVENT, 'cw-board-ready', CONNECTIONS_EVENT, 'bw-project-bundle-loaded'];
     events.addEventListener(STATUS_EVENT, progress);
     for (const name of readyEvents) events.addEventListener(name, loaded);
     const refresh = expanded ? schedule(updateCatalog, 1000) : null;

@@ -345,7 +345,7 @@ async function checkDos386Programs (t, fixtures) {
     }
 }
 
-test('ACK DPMI executables print and return to the FreeDOS prompt on the Brickwright 386', freedosTest,
+test('ACK DPMI executables print and return to the FreeDOS prompt on the CrispWright 386', freedosTest,
     t => checkDos386Programs(t, dos386Programs));
 test('ACK DOS386 stack relocation returns Fortran and Algol programs to FreeDOS', freedosTest,
     t => checkDos386Programs(t, stackRelocationPrograms));

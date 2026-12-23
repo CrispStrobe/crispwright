@@ -209,14 +209,14 @@ test('a SPIKE Classic claim applies only to its own host and can be registered a
         const first = new host.WebSocket(spikeUrl);
         assert.ok(first instanceof VirtualSpikeClassicSocket);
         first.close();
-        host.__brickwrightVirtualSpikeClassicClaim();
+        host.__crispwrightVirtualSpikeClassicClaim();
         assert.ok(new host.WebSocket(spikeUrl) instanceof NativeSocket);
         install(hub, {host});
         const again = new host.WebSocket(spikeUrl);
         assert.ok(again instanceof VirtualSpikeClassicSocket);
         again.close();
     } finally {
-        host.__brickwrightVirtualSpikeClassicClaim?.();
+        host.__crispwrightVirtualSpikeClassicClaim?.();
     }
 });
 

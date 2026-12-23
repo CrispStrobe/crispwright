@@ -4,7 +4,7 @@ import {chromium} from 'playwright';
 import {selectCodeLanguage} from './lib-code-actions.mjs';
 
 const url = process.argv[2];
-assert.ok(url, 'Pass the URL of the assembled Brickwright frontend');
+assert.ok(url, 'Pass the URL of the assembled CrispWright frontend');
 const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
 const page = await browser.newPage({locale: 'en-US', viewport: {width: 1650, height: 1050}, serviceWorkers: 'block'});
 page.setDefaultTimeout(30000);
@@ -23,7 +23,7 @@ try {
     await selectMachine('cardiac');
     await page.locator('[data-cardiac-widget-slot]').waitFor();
     await page.evaluate(() => {
-        const panel = window.__brickwrightStore.getState().scratchGui.vm.runtime.controllerPanel;
+        const panel = window.__crispwrightStore.getState().scratchGui.vm.runtime.controllerPanel;
         panel.addWidget('User control', 'button', {toggle: true}, {x: 400, y: 30});
     });
     await selectMachine('attiny88');
@@ -32,7 +32,7 @@ try {
     // the panel model but is not shown outside CARDIAC (controller-panel-view
     // render filter, isCardiacFace; its slot is detached above).
     assert.deepEqual(await page.evaluate(() =>
-        window.__brickwrightStore.getState().scratchGui.vm.runtime.controllerPanel.getWidgets()
+        window.__crispwrightStore.getState().scratchGui.vm.runtime.controllerPanel.getWidgets()
             .filter(widget => !(widget.type === 'machine' && widget.config?.face === 'cardiac'))
             .map(widget => widget.name)), ['User control']);
 

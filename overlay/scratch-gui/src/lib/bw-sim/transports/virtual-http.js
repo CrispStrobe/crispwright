@@ -147,7 +147,7 @@ export const installVirtualFetch = ({host = typeof window === 'undefined' ? glob
                 incoming.signal.removeEventListener('abort', onInputAbort);
             }
         };
-        wrapped.__brickwrightVirtualHttp = true;
+        wrapped.__crispwrightVirtualHttp = true;
         return wrapped;
     });
 };

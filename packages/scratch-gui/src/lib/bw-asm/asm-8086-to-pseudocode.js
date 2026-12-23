@@ -1,5 +1,5 @@
 /**
- * 8086 assembly → Brickwright pseudocode: the reader the ASM tab never had.
+ * 8086 assembly → CrispWright pseudocode: the reader the ASM tab never had.
  *
  * This is LIFTING, not decompilation. It recognises exactly the shapes
  * `pseudocode-8086.js` emits — every statement begins at one of that
@@ -16,7 +16,7 @@
  *     emitter's other anchors): named when met. Pins and ports ARE lifted,
  *     with declarations synthesised from their use; ACTIVE LOW is not
  *     recoverable from the bytes and is warned about, not guessed.
- *   - hand-written assembly with no anchors: reported as "no Brickwright
+ *   - hand-written assembly with no anchors: reported as "no CrispWright
  *     anchors found", because lifting a stranger's loop is decompilation and
  *     this file does not pretend to do it.
  *
@@ -625,7 +625,7 @@ class Lifter {
         const anchored = this.toks.some(t => t.kind === 'note') &&
             this.toks.some(t => t.kind === 'label' && t.name === 'BW_MAIN');
         if (!anchored) {
-            throw new LiftError('no Brickwright anchors found: this reader lifts programs the ▶ button lowered, ' +
+            throw new LiftError('no CrispWright anchors found: this reader lifts programs the ▶ button lowered, ' +
                 'not hand-written assembly', {kind: 'foreign'});
         }
         const scheduler = this.toks.some(t => t.kind === 'ins' && t.op === 'CALL' && t.args[0] === 'BW_SCHINIT');

@@ -20,7 +20,7 @@ const createPage = async () => {
 const page = await createPage();
 let activePage = page;
 const changeArtwork = (height,index=0,options={},target=page) => target.evaluate(({height,index,reordered,duplicate}) => {
-    const vm = window.__brickwrightStore.getState().scratchGui.vm;
+    const vm = window.__crispwrightStore.getState().scratchGui.vm;
     const other = reordered ? `<path id="${duplicate ? 'panel' : 'other'}" d="M46 0H54V12H46Z"/>` : '';
     vm.updateSvg(index,`<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60">${other}<path id="panel" d="M0 0H40V${height}H0Z"/></svg>`,0,0);
     return vm.editingTarget.getCostumes()[index].assetId;
@@ -72,14 +72,14 @@ try {
 
     await page.getByRole('tab',{name:'Costumes',exact:true}).click();
     await page.evaluate(() => {
-        const vm = window.__brickwrightStore.getState().scratchGui.vm;
+        const vm = window.__crispwrightStore.getState().scratchGui.vm;
         vm.renameCostume(0,'Linked source');
         vm.reorderCostume(vm.editingTarget.id,0,1);
     });
     const updatedAsset = await changeArtwork(30,1,{reordered:true});
     await page.getByText('Linked source',{exact:true}).filter({visible:true}).first().click();
     await page.waitForFunction(() => {
-        const vm = window.__brickwrightStore.getState().scratchGui.vm;
+        const vm = window.__crispwrightStore.getState().scratchGui.vm;
         return vm.editingTarget.getCostumes()[vm.editingTarget.currentCostume]?.name === 'Linked source';
     });
     assert.deepEqual(await model(page),before);
@@ -135,7 +135,7 @@ try {
     await reopened.locator('body > input[type="file"][accept*=".sb3"]').setInputFiles({
         name:'costume-sketch-refresh.sb3',mimeType:'application/x.scratch.sb3',buffer:saved
     });
-    await reopened.waitForFunction(assetId => window.__brickwrightStore?.getState().scratchGui.vm.runtime.targets
+    await reopened.waitForFunction(assetId => window.__crispwrightStore?.getState().scratchGui.vm.runtime.targets
         .some(target => target.sprite.costumes.some(costume => costume.assetId === assetId)),updatedAsset);
     await reopened.getByRole('tab',{name:'CAD',exact:true}).click();
     await reopened.waitForFunction(id => Boolean(window.__bwCad?.editor.session.state.document.sketches?.[id]),before.sketch.id);
@@ -146,7 +146,7 @@ try {
     await reopened.getByRole('tab',{name:'Costumes',exact:true}).click();
     await reopened.getByText('Linked source',{exact:true}).filter({visible:true}).first().click();
     await reopened.waitForFunction(() => {
-        const vm = window.__brickwrightStore.getState().scratchGui.vm;
+        const vm = window.__crispwrightStore.getState().scratchGui.vm;
         return vm.editingTarget.getCostumes()[vm.editingTarget.currentCostume]?.name === 'Linked source';
     });
     await reopened.getByTestId('bw-costume-precision').click();

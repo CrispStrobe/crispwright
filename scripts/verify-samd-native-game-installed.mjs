@@ -45,7 +45,7 @@ try {
         const handles=await call('GET',`/session/${session}/window/handles`);
         for(const handle of handles) {
             await call('POST',`/session/${session}/window`,{handle});
-            const identity=await call('POST',`/session/${session}/execute/sync`,{script:'return {native:typeof window.__TAURI_INTERNALS__?.invoke === "function",vm:!!window.__brickwrightStore?.getState()?.scratchGui?.vm?.runtime,href:String(location.href)};',args:[]});
+            const identity=await call('POST',`/session/${session}/execute/sync`,{script:'return {native:typeof window.__TAURI_INTERNALS__?.invoke === "function",vm:!!window.__crispwrightStore?.getState()?.scratchGui?.vm?.runtime,href:String(location.href)};',args:[]});
             if(identity.native&&identity.vm&&!identity.href.includes('capability-broker.html')) {editor=handle;break;}
         }
         if(!editor)await pause(500);

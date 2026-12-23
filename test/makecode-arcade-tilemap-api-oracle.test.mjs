@@ -7,7 +7,7 @@ import {runPxtArcade} from './helpers/pxt-arcade-runtime.mjs';
 import {QUERY_SOURCE, QUERY_KEYS, DATA_SOURCE, DATA_KEYS, EDGE_SOURCE, EDGE_KEYS, EVENTS_SOURCE, EVENTS_KEYS, PHYSICS_SOURCE, PHYSICS_KEYS} from './fixtures/arcade-tilemap-api.mjs';
 
 // The pinned PXT Arcade simulator is the oracle: every tiles.* / Location query
-// in the fixture must read the same in Brickwright.
+// in the fixture must read the same in CrispWright.
 
 // Only the Arcade extension's random draws are pinned, so the VM's own id
 // generation keeps working.

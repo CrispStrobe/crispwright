@@ -4,7 +4,7 @@ import {chromium} from 'playwright';
 import {selectCodeLanguage} from './lib-code-actions.mjs';
 
 const url = process.argv[2];
-assert.ok(url, 'Pass the assembled Brickwright URL');
+assert.ok(url, 'Pass the assembled CrispWright URL');
 const origin = new URL(url).origin;
 const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
 const routes = [
@@ -41,7 +41,7 @@ try {
         assert.equal(await page.getByTestId('bw-code-primary-run-options').inputValue(), action);
         if (!output) {
             await page.evaluate(expected => {
-                const {vm} = window.__brickwrightStore.getState().scratchGui;
+                const {vm} = window.__crispwrightStore.getState().scratchGui;
                 vm.runtime.on('SAY', (target, type, text) => {
                     if (text === expected) window.__gallerySpeech = {isStage: target.isStage, type};
                 });

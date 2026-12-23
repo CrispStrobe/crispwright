@@ -676,13 +676,13 @@ test('the modal: German strings, phone width, one question at a time', async () 
     Simulate.keyDown(second.querySelector('input'), {key: 'Enter'});
     assert.equal(await next, '');
     // The locale follows the editor's store, else the browser.
-    win.__brickwrightStore = {getState: () => ({locales: {locale: 'de'}})};
+    win.__crispwrightStore = {getState: () => ({locales: {locale: 'de'}})};
     try {
         assert.equal(modal.promptLocale(), 'de');
-        win.__brickwrightStore = {getState: () => ({locales: {locale: 'fr'}})};
+        win.__crispwrightStore = {getState: () => ({locales: {locale: 'fr'}})};
         assert.equal(modal.promptLocale(), 'en', 'an untranslated locale falls back to English');
     } finally {
-        delete win.__brickwrightStore;
+        delete win.__crispwrightStore;
     }
 });
 

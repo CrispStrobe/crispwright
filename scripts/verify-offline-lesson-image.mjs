@@ -199,7 +199,7 @@ const main = async () => {
     // project title lands before its targets do.
     const stage = await waitFor(
         () => page.evaluate(() => {
-            const state = window.__brickwrightStore?.getState();
+            const state = window.__crispwrightStore?.getState();
             const vm = state?.scratchGui?.vm;
             const targets = vm?.runtime?.targets || [];
             const found = targets.find(t => t && t.isStage);

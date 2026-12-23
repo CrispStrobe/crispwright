@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // Exercise the installed supplier packages together, through the same engine
-// injection and circuit serialization boundary used by Brickwright's Circuits.
+// injection and circuit serialization boundary used by CrispWright's Circuits.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';

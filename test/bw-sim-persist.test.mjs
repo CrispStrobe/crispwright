@@ -2,11 +2,11 @@
 // Copyright (c) 2026 Brickwright contributors
 //
 // C8 (GUI half): the Sim Lab model rides in the project file as the `simLab`
-// section of the Brickwright bundle (lib/bw-project-bundle.js), mirrored to
+// section of the CrispWright bundle (lib/bw-project-bundle.js), mirrored to
 // one localStorage key, exactly as the circuit and the arena sandbox do.
 //
-// Checked through the REAL bundle writer and reader (attachBrickwrightState /
-// extractBrickwrightState over a real .sb3 zip), not a re-implementation:
+// Checked through the REAL bundle writer and reader (attachCrispwrightState /
+// extractCrispwrightState over a real .sb3 zip), not a re-implementation:
 //   - a model saved with the project comes back, and serialize → save → load
 //     → parse → serialize is byte-identical (plan C8 DoD);
 //   - no model → no section; opening a project without one clears a stale model;
@@ -73,7 +73,7 @@ const withBrowser = async (initial, fn) => {
 
 /** Save with what `initial` holds in storage; return the sidecar document and the file's bytes. */
 const save = async initial => withBrowser(initial, async () => {
-    const blob = await bundle.attachBrickwrightState(new Blob([await baseArchive()]),
+    const blob = await bundle.attachCrispwrightState(new Blob([await baseArchive()]),
         {now: () => new Date('2026-10-17T00:00:00.000Z')});
     const bytes = Buffer.from(await blob.arrayBuffer());
     const zip = await JSZip.loadAsync(bytes);
@@ -83,7 +83,7 @@ const save = async initial => withBrowser(initial, async () => {
 
 /** Open `bytes` into a browser whose storage holds `initial`; return the outcome and the storage after. */
 const open = async (bytes, initial = {}) => withBrowser(initial, async () => {
-    const result = await bundle.extractBrickwrightState(toArrayBuffer(bytes));
+    const result = await bundle.extractCrispwrightState(toArrayBuffer(bytes));
     return {result, after: global.localStorage.dump()};
 });
 

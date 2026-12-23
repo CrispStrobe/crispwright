@@ -2304,7 +2304,7 @@ class PseudocodeImporter extends React.Component {
         window.addEventListener('bw-cp1-code-notice', this.onCp1CodeNotice);
         window.addEventListener('bw-kim1-selection', this.selectKim1);
         window.addEventListener('bw-microtronic-selected', this.selectMicrotronic);
-        window.addEventListener('bw-board-ready', this.updateMicrotronicPart);
+        window.addEventListener('cw-board-ready', this.updateMicrotronicPart);
         this.updateMicrotronicPart();
         window.addEventListener('bw-cardiac-selected', this.selectCardiac);
         window.addEventListener('bw-machine-extracted', this.onCardiacMachineSelection);
@@ -2507,7 +2507,7 @@ class PseudocodeImporter extends React.Component {
             const refusal = () => {
                 const version = event.detail.version ? ` v${event.detail.version}` : '';
                 const reason = event.detail.reason || event.detail.report?.action || outcome;
-                return `Brickwright project state${version} was not applied: ${reason}`;
+                return `CrispWright project state${version} was not applied: ${reason}`;
             };
             if (refused) {
                 // A rejected sidecar must preserve the live document, including
@@ -4251,7 +4251,7 @@ class PseudocodeImporter extends React.Component {
         window.removeEventListener('bw-cp1-code-notice', this.onCp1CodeNotice);
         window.removeEventListener('bw-kim1-selection', this.selectKim1);
         window.removeEventListener('bw-microtronic-selected', this.selectMicrotronic);
-        window.removeEventListener('bw-board-ready', this.updateMicrotronicPart);
+        window.removeEventListener('cw-board-ready', this.updateMicrotronicPart);
         window.removeEventListener('bw-cardiac-selected', this.selectCardiac);
         window.removeEventListener('bw-machine-extracted', this.onCardiacMachineSelection);
         window.removeEventListener('bw-cardiac-detached', this.detachCardiac);
@@ -6092,8 +6092,8 @@ class PseudocodeImporter extends React.Component {
             }}>
                 <strong>{title}</strong>
                 <span>{de ?
-                    'Brickwright liefert keine Amstrad-ROMs. Wähle die 16-KiB-ROMs deines CPC 6128. Sie bleiben nur in diesem Browser.' :
-                    'Brickwright ships no Amstrad ROMs. Choose the 16 KiB ROMs of your CPC 6128. They stay in this browser only.'}</span>
+                    'CrispWright liefert keine Amstrad-ROMs. Wähle die 16-KiB-ROMs deines CPC 6128. Sie bleiben nur in diesem Browser.' :
+                    'CrispWright ships no Amstrad ROMs. Choose the 16 KiB ROMs of your CPC 6128. They stay in this browser only.'}</span>
                 <small>{de ?
                     'Die CPC-ROMs sind urheberrechtlich geschützt (Amstrad plc; BASIC: Locomotive Software).' :
                     'The CPC ROMs are copyrighted (Amstrad plc; BASIC: Locomotive Software).'}</small>
@@ -9433,10 +9433,10 @@ class PseudocodeImporter extends React.Component {
         const notes = {
             crispbasic: local('CrispBASIC on Pico uses the PicoBB BBC BASIC firmware. Programs that call PROCpinMode, PROCdigitalWrite, PROCdigitalToggle, FNdigitalRead, PROCdelay or FNmillis load the portable library at lines 65280 and up. Pins are GPIO numbers GP2-GP22 and GP25-GP28; GP0/GP1 are the console UART. Errors inside the library report its line number.',
                 'CrispBASIC auf dem Pico: Das unveränderte PicoBB führt dein Programm mit der portablen Bibliothek PROCpinMode, PROCdigitalWrite, PROCdigitalToggle, FNdigitalRead, PROCdelay und FNmillis aus, die danach eingegeben wird (ab Zeile 65280). Pins sind GPIO-Nummern GP2-GP22 und GP25-GP28; GP0/GP1 sind die Konsolen-UART. Fehler in der Bibliothek nennen deren Zeilennummer.'),
-            piccolo: local('Use unnumbered source, lowercase keywords and labels. SAVE, LOAD and FILES use LittleFS. Files are included when you save the Brickwright project.',
-                'Quelltext ohne Zeilennummern, kleingeschriebene Schlüsselwörter und Sprungmarken verwenden. SAVE, LOAD und FILES verwenden LittleFS. Dateien werden mit dem Brickwright-Projekt gespeichert.'),
-            stefan: local('Use line numbers for jumps and answer INPUT in Controller. SAVE, CATALOG and LOAD use LittleFS. Files survive reruns and are included when you save the Brickwright project.',
-                'Für Sprünge Zeilennummern verwenden und INPUT im Controller beantworten. SAVE, CATALOG und LOAD verwenden LittleFS. Dateien bleiben bei Neustarts erhalten und werden mit dem Brickwright-Projekt gespeichert.')
+            piccolo: local('Use unnumbered source, lowercase keywords and labels. SAVE, LOAD and FILES use LittleFS. Files are included when you save the CrispWright project.',
+                'Quelltext ohne Zeilennummern, kleingeschriebene Schlüsselwörter und Sprungmarken verwenden. SAVE, LOAD und FILES verwenden LittleFS. Dateien werden mit dem CrispWright-Projekt gespeichert.'),
+            stefan: local('Use line numbers for jumps and answer INPUT in Controller. SAVE, CATALOG and LOAD use LittleFS. Files survive reruns and are included when you save the CrispWright project.',
+                'Für Sprünge Zeilennummern verwenden und INPUT im Controller beantworten. SAVE, CATALOG und LOAD verwenden LittleFS. Dateien bleiben bei Neustarts erhalten und werden mit dem CrispWright-Projekt gespeichert.')
         };
         const basicProfile = lang === 'basic' && this.selectedBasicProfile();
         const sqlSetup = lang === 'sql' && (this.selectedSqlProfile() === 'sqlite-in-app' ? local(
@@ -9459,18 +9459,18 @@ class PseudocodeImporter extends React.Component {
             'BASIC kompilieren erzeugt C99 für das gewählte Board und behält den BASIC-Quelltext. Nicht unterstützte Anweisungen werden mit Quellzeilen abgelehnt. Das erzeugte C benötigt die dokumentierte Toolchain; ein Build belegt keine Simulator- oder Hardwarefunktion.'
         ) : isRetroProfile(standalone?.id) ? local(
             standalone.id === 'compact-c64' ?
-                'Use numbered lines (up to 80 characters). Run boots a Commodore 64 on open ROMs, loads CrispBASIC Compact, Brickwright\'s own clean-room BASIC, and runs your program in it. Keywords work in either case. CLS, MODE, INK, BORDER, PEN, PAPER, LOCATE, PLOT, DRAW, MOVE, SOUND, ENV and ENT take CPC-style arguments (PLOT/DRAW on a 320x200 bitmap, shown after RUN until a key); TIME, INKEY$, PEEK and POKE are available; RUN/STOP breaks.' :
+                'Use numbered lines (up to 80 characters). Run boots a Commodore 64 on open ROMs, loads CrispBASIC Compact, CrispWright\'s own clean-room BASIC, and runs your program in it. Keywords work in either case. CLS, MODE, INK, BORDER, PEN, PAPER, LOCATE, PLOT, DRAW, MOVE, SOUND, ENV and ENT take CPC-style arguments (PLOT/DRAW on a 320x200 bitmap, shown after RUN until a key); TIME, INKEY$, PEEK and POKE are available; RUN/STOP breaks.' :
             standalone.id === 'compact-cpc' ?
-                'Use numbered lines. Run boots an Amstrad CPC 6128 on open ROMs only: Open CPC firmware and CrispBASIC Compact, Brickwright\'s own clean-room BASIC. CLS, MODE (0, 1, 2), INK, BORDER, PEN, PAPER, LOCATE, PLOT, DRAW, MOVE, SOUND, ENV and ENT take Locomotive-style arguments; TIME and INKEY$ are available; ESC breaks.' :
+                'Use numbered lines. Run boots an Amstrad CPC 6128 on open ROMs only: Open CPC firmware and CrispBASIC Compact, CrispWright\'s own clean-room BASIC. CLS, MODE (0, 1, 2), INK, BORDER, PEN, PAPER, LOCATE, PLOT, DRAW, MOVE, SOUND, ENV and ENT take Locomotive-style arguments; TIME and INKEY$ are available; ESC breaks.' :
             standalone.id === 'crispbasic-cpc' ?
                 'Use numbered lines with upper-case keywords (BBC BASIC style). Run boots an Amstrad CPC 6128 on open ROMs only: Open CPC firmware and CrispBASIC CPC, built from R.T. Russell\'s BBCZ80. MODE, VDU, MOVE, DRAW, PLOT, GCOL, SOUND, ENVELOPE and WAIT work as on a BBC Micro (graphics in BBC units: 1280 x 1024 on the whole screen, origin bottom left); SAVE, LOAD and *CAT keep programs in this browser; [ ... ] assembles Z80 code inline; ESC breaks.' :
             RETRO_PROFILES[standalone.id].machine === 'c64' ?
                 'Use numbered Commodore BASIC lines. Run boots a C64 on open ROMs (Pascual\'s BASIC and KERNAL, MIT), types the program in and runs it. Click the screen to type; Esc is RUN/STOP.' :
                 'Use numbered Locomotive BASIC lines of up to 64 characters. Run boots a CPC 6128 on ROMs you load once in this browser, types the program in and runs it. Click the screen to type.',
             standalone.id === 'compact-c64' ?
-                'Zeilennummern (bis 80 Zeichen). Ausführen startet einen Commodore 64 mit offenen ROMs, lädt CrispBASIC Compact, Brickwrights eigenes Clean-Room-BASIC, und führt dein Programm darin aus. Schlüsselwörter in beliebiger Schreibweise. CLS, MODE, INK, BORDER, PEN, PAPER, LOCATE, PLOT, DRAW, MOVE, SOUND, ENV und ENT nehmen CPC-Argumente (PLOT/DRAW auf einer 320x200-Grafik, nach RUN sichtbar bis zu einem Tastendruck); TIME, INKEY$, PEEK und POKE sind verfügbar; RUN/STOP bricht ab.' :
+                'Zeilennummern (bis 80 Zeichen). Ausführen startet einen Commodore 64 mit offenen ROMs, lädt CrispBASIC Compact, CrispWrights eigenes Clean-Room-BASIC, und führt dein Programm darin aus. Schlüsselwörter in beliebiger Schreibweise. CLS, MODE, INK, BORDER, PEN, PAPER, LOCATE, PLOT, DRAW, MOVE, SOUND, ENV und ENT nehmen CPC-Argumente (PLOT/DRAW auf einer 320x200-Grafik, nach RUN sichtbar bis zu einem Tastendruck); TIME, INKEY$, PEEK und POKE sind verfügbar; RUN/STOP bricht ab.' :
             standalone.id === 'compact-cpc' ?
-                'Zeilennummern. Ausführen startet einen Amstrad CPC 6128 nur mit offenen ROMs: Open CPC firmware und CrispBASIC Compact, Brickwrights eigenes Clean-Room-BASIC. CLS, MODE, INK, BORDER, PEN, PAPER, LOCATE, PLOT, DRAW, MOVE, SOUND, ENV und ENT nehmen Locomotive-Argumente (MODE 0, 1, 2); TIME und INKEY$ sind verfügbar; ESC bricht ab.' :
+                'Zeilennummern. Ausführen startet einen Amstrad CPC 6128 nur mit offenen ROMs: Open CPC firmware und CrispBASIC Compact, CrispWrights eigenes Clean-Room-BASIC. CLS, MODE, INK, BORDER, PEN, PAPER, LOCATE, PLOT, DRAW, MOVE, SOUND, ENV und ENT nehmen Locomotive-Argumente (MODE 0, 1, 2); TIME und INKEY$ sind verfügbar; ESC bricht ab.' :
             standalone.id === 'crispbasic-cpc' ?
                 'Zeilennummern und großgeschriebene Schlüsselwörter (BBC-BASIC-Stil). Ausführen startet einen Amstrad CPC 6128 nur mit offenen ROMs: Open CPC firmware und CrispBASIC CPC, gebaut aus R.T. Russells BBCZ80. MODE, VDU, MOVE, DRAW, PLOT, GCOL, SOUND, ENVELOPE und WAIT arbeiten wie auf einem BBC Micro (Grafik in BBC-Einheiten: 1280 x 1024 auf dem ganzen Bildschirm, Ursprung unten links); SAVE, LOAD und *CAT speichern Programme in diesem Browser; [ ... ] assembliert Z80-Code direkt im Programm; ESC bricht ab.' :
             RETRO_PROFILES[standalone.id].machine === 'c64' ?

@@ -63,10 +63,10 @@ try {
     report.pageScripts = await page.locator('script[src]').evaluateAll(nodes => nodes.map(node => node.getAttribute('src')));
     if (process.env.BW_EXPECT_GUI_BUNDLE) assert.ok(report.pageScripts.some(src => src.endsWith(process.env.BW_EXPECT_GUI_BUNDLE)),
         'browser must load the qualified production GUI bundle');
-    await page.waitForFunction(() => Boolean(window.__brickwrightStore?.getState()?.scratchGui?.vm),
+    await page.waitForFunction(() => Boolean(window.__crispwrightStore?.getState()?.scratchGui?.vm),
         null, {timeout: 60000});
     await page.evaluate(() => {
-        const runtime = window.__brickwrightStore.getState().scratchGui.vm.runtime;
+        const runtime = window.__crispwrightStore.getState().scratchGui.vm.runtime;
         const ownDescriptor=Object.getOwnPropertyDescriptor,own=Object.hasOwn,define=Object.defineProperty;
         const summaryFields=['rootIndex','rootLabel','keyKind','key','symbolPosition','comparison','changedField',
             'actualType','savedType','actualFlag','savedFlag'];
@@ -102,19 +102,19 @@ try {
     await page.getByTestId('bw-device-select').selectOption('arcade');
     // Retargeting applies its existing buffer asynchronously before publishing
     // the selected device; wait for completion before authoring the new game.
-    await page.waitForFunction(() => window.__brickwrightStore.getState().scratchGui.vm.runtime.bwDeviceId === 'arcade',
+    await page.waitForFunction(() => window.__crispwrightStore.getState().scratchGui.vm.runtime.bwDeviceId === 'arcade',
         null, {timeout: 30000});
     await editor.fill(imported.code);
     const apply = async () => {
         await page.getByRole('button', {name: '⇦ To blocks', exact: true}).click();
-        await page.waitForFunction(() => window.__brickwrightStore.getState().scratchGui.vm.runtime.targets
+        await page.waitForFunction(() => window.__crispwrightStore.getState().scratchGui.vm.runtime.targets
             .some(target => Object.values(target.blocks._blocks).some(block =>
                 block.opcode === 'arcade_setSpriteProperty' &&
                 ['rotation', 'rotationDegrees'].includes(block.fields?.PROPERTY?.value))),
         null, {timeout: 30000});
         await waitForBlocksLoaded(page, {timeout: 30000});
         await page.waitForFunction(() => {
-            const vm = window.__brickwrightStore.getState().scratchGui.vm;
+            const vm = window.__crispwrightStore.getState().scratchGui.vm;
             return vm.extensionManager.isExtensionLoaded('arcade') &&
                 typeof vm.runtime._primitives.arcade_createImage === 'function' &&
                 typeof vm.runtime._primitives.arcade_setSpriteProperty === 'function';
@@ -130,12 +130,12 @@ try {
     const flag = page.locator('[class*="green-flag_green-flag"]').first();
     const stop = page.locator('[class*="stop-all_stop-all"]').first();
     const waitPhase = phase => page.waitForFunction(expected => {
-        const runtime = window.__brickwrightStore.getState().scratchGui.vm.runtime;
+        const runtime = window.__crispwrightStore.getState().scratchGui.vm.runtime;
         return runtime.targets.flatMap(target => Object.values(target.variables)).some(variable =>
             variable.name.replace(/^(?:Game_)+/, '') === 'phase' && variable.value === expected);
     }, phase, {timeout: 30000});
     const observe = () => page.evaluate(palette => {
-        const runtime = window.__brickwrightStore.getState().scratchGui.vm.runtime;
+        const runtime = window.__crispwrightStore.getState().scratchGui.vm.runtime;
         const variables = Object.fromEntries(runtime.targets.flatMap(target => Object.values(target.variables))
             .map(variable => [variable.name.replace(/^(?:Game_)+/, ''), variable.value]));
         const world = runtime.bwArcadeDeviceState;
@@ -177,7 +177,7 @@ try {
     const sample = async (label, phase, data, angle, huge = false) => {
         await waitPhase(phase);
         await page.waitForFunction(expected => {
-            const runtime = window.__brickwrightStore.getState().scratchGui.vm.runtime;
+            const runtime = window.__crispwrightStore.getState().scratchGui.vm.runtime;
             const vars = Object.fromEntries(runtime.targets.flatMap(t => Object.values(t.variables))
                 .map(v => [v.name.replace(/^(?:Game_)+/, ''), v.value]));
             return runtime.bwArcadeDeviceState?.sprites?.[vars.actor]?.data === expected;
@@ -185,7 +185,7 @@ try {
         // VM assignments finish before the browser decodes the new SVG. Wait
         // for the actual renderer resource, including slow/shared CI hosts.
         await page.waitForFunction(() => {
-            const runtime = window.__brickwrightStore.getState().scratchGui.vm.runtime;
+            const runtime = window.__crispwrightStore.getState().scratchGui.vm.runtime;
             const vars = Object.fromEntries(runtime.targets.flatMap(t => Object.values(t.variables))
                 .map(v => [v.name.replace(/^(?:Game_)+/, ''), v.value]));
             const target = runtime.bwArcadeDeviceState?.spriteTargets?.[vars.actor];
@@ -292,33 +292,33 @@ let discardedReady=true`;
         name: 'discarded-projectiles.mkcd', mimeType: 'application/json', buffer: Buffer.from(project)});
     await waitForArcadeImport(page, /Imported the Arcade game.*discarded-projectiles/);
     assert.doesNotMatch(await editor.evaluate(element => element.cmTile.root.view.state.doc.toString()), /# unsupported/i);
-    const oldStage = await page.evaluate(() => window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage().id);
+    const oldStage = await page.evaluate(() => window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage().id);
     await page.getByRole('button', {name: '⇦ To blocks', exact: true}).click();
     await page.waitForFunction(id => {
-        const stage = window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage();
+        const stage = window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage();
         return stage && stage.id !== id;
     }, oldStage);
     await waitForBlocksLoaded(page);
     await page.getByRole('tab', {name: 'Blocks', exact: true}).click();
     await flag.click();
-    const count = n => page.waitForFunction(expected => window.__brickwrightStore.getState().scratchGui.vm.runtime.targets
+    const count = n => page.waitForFunction(expected => window.__crispwrightStore.getState().scratchGui.vm.runtime.targets
         .flatMap(t => Object.values(t.variables)).some(v => v.name === 'created' && v.value === expected), n);
     await count(3);
     // Creation callbacks run before the suspended caller continues. Observe the
     // authored setup completion after its B handler registration, then count
     // live sprites and consumers; the callback counter alone is not that barrier.
-    await page.waitForFunction(() => window.__brickwrightStore.getState().scratchGui.vm.runtime.targets
+    await page.waitForFunction(() => window.__crispwrightStore.getState().scratchGui.vm.runtime.targets
         .flatMap(target => Object.values(target.variables)).some(variable =>
             variable.name.replace(/^(?:Game_)+/, '') === 'discardedReady' && variable.value === true));
     const initialCreation = await page.evaluate(() => {
-        const runtime = window.__brickwrightStore.getState().scratchGui.vm.runtime;
+        const runtime = window.__crispwrightStore.getState().scratchGui.vm.runtime;
         return {count: Object.values(runtime.bwArcadeDeviceState.sprites).filter(s => s.id).length,
             consumers: runtime.targets.flatMap(t => Object.values(t.blocks._blocks)).filter(b => b.opcode === 'arcade_spawnProjectile').length};
     });
     assert.equal(initialCreation.count, 4);assert.equal(initialCreation.consumers, 4);
     await page.getByTestId('bw-arcade-b').click();await count(4);
     await page.waitForFunction(() => {
-        const runtime = window.__brickwrightStore.getState().scratchGui.vm.runtime;
+        const runtime = window.__crispwrightStore.getState().scratchGui.vm.runtime;
         runtime.renderer.draw();const canvas = runtime.renderer.canvas, copy = document.createElement('canvas');
         copy.width = canvas.width;copy.height = canvas.height;const ctx = copy.getContext('2d');ctx.drawImage(canvas, 0, 0);
         const rgba = ctx.getImageData(Math.floor(canvas.width / 2), Math.floor(canvas.height / 2), 1, 1).data;
@@ -346,9 +346,9 @@ let discardedReady=true`;
         name: 'destroy-kind.mkcd', mimeType: 'application/json', buffer: Buffer.from(destructionProject)});
     await waitForArcadeImport(page, /Imported the Arcade game.*destroy-kind/);
     assert.doesNotMatch(await editor.evaluate(element => element.cmTile.root.view.state.doc.toString()), /# unsupported/i);
-    const beforeDestructionStage = await page.evaluate(() => window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage().id);
+    const beforeDestructionStage = await page.evaluate(() => window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage().id);
     await page.getByRole('button', {name: '⇦ To blocks', exact: true}).click();
-    await page.waitForFunction(id => window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage()?.id && window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage().id !== id,
+    await page.waitForFunction(id => window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage()?.id && window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage().id !== id,
         beforeDestructionStage);
     await waitForBlocksLoaded(page);
     await page.getByRole('tab', {name: 'Blocks', exact: true}).click();
@@ -359,7 +359,7 @@ let discardedReady=true`;
         .filter({has: page.getByText(assignedBinding[2], {exact: true})});
     await assignedSelector.waitFor({state: 'visible'});
     await assignedSelector.click();
-    await page.waitForFunction(name => window.__brickwrightStore.getState().scratchGui.vm.editingTarget.getName() === name,
+    await page.waitForFunction(name => window.__crispwrightStore.getState().scratchGui.vm.editingTarget.getName() === name,
         assignedBinding[2]);
     await page.locator('[role="tab"]', {hasText: /Costume|Kost/}).first().click();
     if (!(await page.getByTestId('bw-pixel-canvas').isVisible())) await page.getByTestId('bw-pixel-toggle').click();
@@ -372,14 +372,14 @@ let discardedReady=true`;
     assert.ok(assignedBox);
     await page.mouse.click(assignedBox.x + assignedBox.width / 6, assignedBox.y + assignedBox.height / 4);
     assert.notEqual(await assignedCanvas.evaluate(canvas => canvas.toDataURL()), beforePaint, 'visible Pixel edit changes the assigned literal');
-    const beforeAssignedAsset = await page.evaluate(() => window.__brickwrightStore.getState().scratchGui.vm.editingTarget.sprite.costumes[0].asset.assetId);
+    const beforeAssignedAsset = await page.evaluate(() => window.__crispwrightStore.getState().scratchGui.vm.editingTarget.sprite.costumes[0].asset.assetId);
     await page.getByTestId('bw-pixel-save').click();
-    await page.waitForFunction(asset => window.__brickwrightStore.getState().scratchGui.vm.editingTarget.sprite.costumes[0].asset.assetId !== asset,
+    await page.waitForFunction(asset => window.__crispwrightStore.getState().scratchGui.vm.editingTarget.sprite.costumes[0].asset.assetId !== asset,
         beforeAssignedAsset);
-    const editedAssignedAsset = await page.evaluate(() => window.__brickwrightStore.getState().scratchGui.vm.editingTarget.sprite.costumes[0].asset.assetId);
+    const editedAssignedAsset = await page.evaluate(() => window.__crispwrightStore.getState().scratchGui.vm.editingTarget.sprite.costumes[0].asset.assetId);
     await page.getByRole('tab', {name: 'Blocks', exact: true}).click();
     await page.getByTitle('Game Console', {exact: true}).click();
-    const waitAssignedPixels = () => page.waitForFunction(() => Object.values(window.__brickwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState.sprites)
+    const waitAssignedPixels = () => page.waitForFunction(() => Object.values(window.__crispwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState.sprites)
         .some(sprite => sprite.id && sprite.image?.width === 3 && sprite.image?.height === 2 &&
             Array.from(sprite.image.pixels).join(',') === '9,7,7,7,7,7'));
     await flag.click();
@@ -398,7 +398,7 @@ let discardedReady=true`;
     const assignedPath = path.join(path.dirname(out), 'arcade-assigned-image-edit.sb3');
     await assignedDownload.saveAs(assignedPath);
     const assignedBytes = await fs.readFile(assignedPath);
-    const beforeAssignedReloadStage = await page.evaluate(() => window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage().id);
+    const beforeAssignedReloadStage = await page.evaluate(() => window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage().id);
     await page.getByText('File', {exact: true}).click();
     const assignedChooser = page.waitForEvent('filechooser');
     await page.getByText('Load from your computer', {exact: true}).click();
@@ -411,9 +411,9 @@ let discardedReady=true`;
     };
     page.once('dialog', confirmAssignedReload);
     await (await assignedChooser).setFiles(assignedPath);
-    await page.waitForFunction(({name, asset, stage}) => window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage()?.id &&
-        window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage().id !== stage &&
-        window.__brickwrightStore.getState().scratchGui.vm.runtime.targets.some(target => target.isOriginal && target.getName() === name && target.sprite.costumes[0]?.asset.assetId === asset),
+    await page.waitForFunction(({name, asset, stage}) => window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage()?.id &&
+        window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage().id !== stage &&
+        window.__crispwrightStore.getState().scratchGui.vm.runtime.targets.some(target => target.isOriginal && target.getName() === name && target.sprite.costumes[0]?.asset.assetId === asset),
     {name: assignedBinding[2], asset: editedAssignedAsset, stage: beforeAssignedReloadStage});
     page.off('dialog', confirmAssignedReload);
     if (report.assignedReloadDialog) assert.equal(report.assignedReloadDialog.type, 'confirm');
@@ -432,7 +432,7 @@ let discardedReady=true`;
     const assignedExportPath = path.join(path.dirname(out), 'arcade-assigned-image-edit.mkcd');
     await assignedExport.saveAs(assignedExportPath);
     const assignedExportBytes = await fs.readFile(assignedExportPath);
-    const beforeAssignedImportStage = await page.evaluate(() => window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage().id);
+    const beforeAssignedImportStage = await page.evaluate(() => window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage().id);
     await page.getByTestId('bw-open-file').locator('input[type=file]').setInputFiles({
         name: 'arcade-assigned-image-edit.mkcd', mimeType: 'application/octet-stream', buffer: assignedExportBytes});
     await waitForArcadeImport(page, /Imported the Arcade game.*arcade-assigned-image-edit/);
@@ -442,7 +442,7 @@ let discardedReady=true`;
     assert.ok(assignedReimportBinding, 'edited export retains fresh Image source binding');
     await page.getByRole('button', {name: '⇦ To blocks', exact: true}).click();
     await page.waitForFunction(id => {
-        const stage = window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage();
+        const stage = window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage();
         return Boolean(stage && stage.id !== id);
     }, beforeAssignedImportStage);
     await waitForBlocksLoaded(page);
@@ -453,7 +453,7 @@ let discardedReady=true`;
         freshEvaluationOnRestart: true, savedProjectReload: true, exportedFileReimport: true, savedBytes: assignedBytes.length, exportedBytes: assignedExportBytes.length};
     const destructionState = async (live, destroyed) => {
         await page.waitForFunction(({live, destroyed}) => {
-            const runtime = window.__brickwrightStore.getState().scratchGui.vm.runtime;
+            const runtime = window.__crispwrightStore.getState().scratchGui.vm.runtime;
             return Object.values(runtime.bwArcadeDeviceState.sprites).filter(s => s.id).length === live &&
                 runtime.targets.flatMap(t => Object.values(t.variables)).some(v => v.name === 'destroyed' && v.value === destroyed);
         }, {live, destroyed});
@@ -468,17 +468,17 @@ let discardedReady=true`;
     // program must not replay uploads addressed to templates it no longer has.
     await stop.click();
     await page.getByRole('tab', {name: 'Code', exact: true}).click();
-    const snapshotArt = () => page.evaluate(() => window.__brickwrightStore.getState().scratchGui.vm.runtime.targets
+    const snapshotArt = () => page.evaluate(() => window.__crispwrightStore.getState().scratchGui.vm.runtime.targets
         .filter(t => t.isOriginal).map(t => ({name: t.getName(), costumes: t.sprite.costumes.map(c =>
             ({assetId: c.asset.assetId, bytes: Array.from(c.asset.data)}))})));
     const beforeRepeat = await snapshotArt();
     assert.equal(beforeRepeat.find(target => target.name === assignedReimportBinding[2])?.costumes.length, 1,
         'reimported literal retains its actual editable source carrier');
     const applyArtworkCode = async () => {
-        const priorStage = await page.evaluate(() => window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage().id);
+        const priorStage = await page.evaluate(() => window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage().id);
         await page.getByRole('button', {name: '⇦ To blocks', exact: true}).click();
         await page.waitForFunction(id => {
-            const stage = window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage();
+            const stage = window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage();
             return stage && stage.id !== id;
         }, priorStage);
         await waitForBlocksLoaded(page);
@@ -489,7 +489,7 @@ let discardedReady=true`;
     await applyArtworkCode();
     await page.getByRole('tab', {name: 'Blocks', exact: true}).click();
     await flag.click();
-    await page.waitForFunction(() => window.__brickwrightStore.getState().scratchGui.vm.runtime.targets
+    await page.waitForFunction(() => window.__crispwrightStore.getState().scratchGui.vm.runtime.targets
         .flatMap(t => Object.values(t.variables)).some(v => v.name === 'freshValue' && Number(v.value) === 37));
     report.codeArtworkOwnership = {editedAssignedLiteralCarrier: true, repeatExactCostumeBytes: true, freshPastedProgramLoadsWithoutStaleUploadWarnings: true};
     await stop.click();
@@ -503,7 +503,7 @@ let discardedReady=true`;
     await page.getByRole('tab', {name: 'Blocks', exact: true}).click();
     await flag.click();
     const waitMultifile = expected => page.waitForFunction(expected => {
-        const runtime = window.__brickwrightStore.getState().scratchGui.vm.runtime;
+        const runtime = window.__crispwrightStore.getState().scratchGui.vm.runtime;
         const values = Object.fromEntries(runtime.targets.flatMap(t => Object.values(t.variables))
             .map(v => [v.name.replace(/^(?:Game_)+/, ''), v.value]));
         return Object.entries(expected).every(([name, value]) => values[name] === value);
@@ -512,7 +512,7 @@ let discardedReady=true`;
     await waitMultifile(initialMultifile);
     await page.getByTestId('bw-arcade-b').click();
     await waitMultifile({callbackValue: 43});
-    await page.waitForFunction(() => Object.values(window.__brickwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState.sprites)
+    await page.waitForFunction(() => Object.values(window.__crispwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState.sprites)
         .some(sprite => sprite.id && sprite.x === 43));
     report.multifileSource = {nativeFileImport: true, codeToBlocks: true, initial: initialMultifile,
         controllerValue: 43, controllerMovesSprite: true, unlistedSourceIgnored: true};
@@ -550,7 +550,7 @@ let discardedReady=true`;
     await waitMultifile({trace: 123, total: 12, recursive: 20, chosen: 12, buttonResult: 0});
     await page.getByTestId('bw-arcade-b').click();
     await waitMultifile({buttonResult: 50});
-    await page.waitForFunction(() => Object.values(window.__brickwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState.sprites)
+    await page.waitForFunction(() => Object.values(window.__crispwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState.sprites)
         .some(sprite => sprite.id && sprite.x === 27));
     report.staticCallbackHelpers = {nativeFileImport: true, codeToBlocks: true, trace: 123, total: 12,
         recursive: 20, chosen: 12, controllerResult: 50, spriteX: 27};
@@ -570,7 +570,7 @@ let discardedReady=true`;
     await waitMultifile({observed: 192, observedScore: 7});
     await page.getByTestId('bw-arcade-b').click();
     await waitMultifile({observed: 197, observedScore: 9});
-    await page.waitForFunction(() => Object.values(window.__brickwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState.sprites)
+    await page.waitForFunction(() => Object.values(window.__crispwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState.sprites)
         .some(sprite => sprite.id && sprite.x === 36));
     report.namespaceAugmentation = {nativeFileImport: true, codeToBlocks: true,
         initialObserved: 192, initialScore: 7, controllerObserved: 197, controllerScore: 9, spriteX: 36};
@@ -590,7 +590,7 @@ let discardedReady=true`;
     await waitMultifile({calls: 1, pixel: 5, observedX: 41, length: 2, membership: 40});
     await page.getByTestId('bw-arcade-b').click();
     await waitMultifile({observedX: 45});
-    await page.waitForFunction(() => Object.values(window.__brickwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState.sprites)
+    await page.waitForFunction(() => Object.values(window.__crispwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState.sprites)
         .some(sprite => sprite.id && sprite.x === 45));
     report.arrayPickRandom = {nativeFileImport: true, codeToBlocks: true, calls: 1, pixel: 5,
         nestedArrayLength: 2, membershipChecks: 40, initialSpriteX: 41, controllerSpriteX: 45};
@@ -609,12 +609,12 @@ let discardedReady=true`;
     await flag.click();
     await waitMultifile({count: 4, number: 3, index: 1, fourth: 4, copied: 4, restored: true});
     const playerBefore = await page.evaluate(() => {
-        const vars=window.__brickwrightStore.getState().scratchGui.vm.runtime.targets.flatMap(t=>Object.values(t.variables));
+        const vars=window.__crispwrightStore.getState().scratchGui.vm.runtime.targets.flatMap(t=>Object.values(t.variables));
         return vars.find(v=>v.name.replace(/^Game_/,'')==='observedX').value;
     });
     await page.getByTestId('bw-arcade-b').click();
     await waitMultifile({observedX: playerBefore + 5});
-    await page.waitForFunction(x => Object.values(window.__brickwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState.sprites)
+    await page.waitForFunction(x => Object.values(window.__crispwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState.sprites)
         .some(sprite => sprite.id && sprite.x === x), playerBefore + 5);
     report.multiplayerPlayers = {nativeFileImport: true, codeToBlocks: true, count: 4,
         number: 3, index: 1, copiedArrayLength: 4, initialSpriteX: playerBefore, controllerSpriteX: playerBefore + 5,
@@ -633,27 +633,27 @@ let discardedReady=true`;
     await page.getByRole('tab', {name: 'Blocks', exact: true}).click();
     await flag.click();
     const playerSelect = page.getByTestId('bw-arcade-player');
-    const movementState = () => page.evaluate(() => Object.values(window.__brickwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState.sprites)
+    const movementState = () => page.evaluate(() => Object.values(window.__crispwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState.sprites)
         .map(sprite => ({x: sprite.x, vx: sprite.vx})));
-    await page.waitForFunction(() => Object.values(window.__brickwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState.sprites).length === 3);
+    await page.waitForFunction(() => Object.values(window.__crispwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState.sprites).length === 3);
     await playerSelect.selectOption('2');
     const right = page.getByTestId('bw-arcade-right');
     const holdRight = async () => {await right.hover();await page.mouse.down();};
-    const waitMoving = index => page.waitForFunction(index => Object.values(window.__brickwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState.sprites)[index].vx === 60,index);
+    const waitMoving = index => page.waitForFunction(index => Object.values(window.__crispwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState.sprites)[index].vx === 60,index);
     await holdRight();await waitMoving(1);
     const separate = await movementState();assert.equal(separate[0].vx,0);assert.equal(separate[2].vx,0);
     // Changing controller releases buttons held on the previous controller.
     await playerSelect.selectOption('1');await page.mouse.up();
-    await page.waitForFunction(() => Object.values(window.__brickwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState.sprites)[1].vx === 0);
+    await page.waitForFunction(() => Object.values(window.__crispwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState.sprites)[1].vx === 0);
     await page.getByTestId('bw-arcade-b').click();
     await page.waitForFunction(() => {
-        const state=window.__brickwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState;
+        const state=window.__crispwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState;
         return state.controlledSprites[2][0].sprite === Object.values(state.sprites)[2];
     });
     await playerSelect.selectOption('2');await holdRight();await waitMoving(2);
     const rebound = await movementState();assert.equal(rebound[0].vx,0);assert.equal(rebound[1].vx,0);
     await page.mouse.up();
-    await page.waitForFunction(() => Object.values(window.__brickwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState.sprites)[2].vx === 0);
+    await page.waitForFunction(() => Object.values(window.__crispwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState.sprites)[2].vx === 0);
     report.multiplayerMovement = {nativeFileImport: true, codeToBlocks: true, selectedPlayer: 2,
         independentSpeed: 60, otherPlayersStationary: true, releasedOnSelectionChange: true,
         reboundToReplacement: true, releasedOnPointerUp: true};
@@ -670,21 +670,21 @@ let discardedReady=true`;
     assert.doesNotMatch(await editor.evaluate(element=>element.cmTile.root.view.state.doc.toString()),/# unsupported/i);
     await applyArtworkCode();
     await page.getByRole('tab',{name:'Blocks',exact:true}).click();await flag.click();
-    await page.waitForFunction(()=>Object.values(window.__brickwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState.sprites).length===4);
+    await page.waitForFunction(()=>Object.values(window.__crispwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState.sprites).length===4);
     const directSpeeds=[30,100,60,80];
     for(let index=0;index<4;index++){
         await playerSelect.selectOption(String(index+1));await holdRight();
-        await page.waitForFunction(({index,speed})=>Object.values(window.__brickwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState.sprites)[index].vx===speed,{index,speed:directSpeeds[index]});
+        await page.waitForFunction(({index,speed})=>Object.values(window.__crispwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState.sprites)[index].vx===speed,{index,speed:directSpeeds[index]});
         const moving=await movementState();
         for(let other=0;other<4;other++)if(other!==index)assert.equal(moving[other].vx,0);
         await page.mouse.up();
-        await page.waitForFunction(index=>Object.values(window.__brickwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState.sprites)[index].vx===0,index);
+        await page.waitForFunction(index=>Object.values(window.__crispwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState.sprites)[index].vx===0,index);
     }
     await playerSelect.selectOption('2');await holdRight();
-    await page.waitForFunction(()=>Object.values(window.__brickwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState.sprites)[1].vx===100);
+    await page.waitForFunction(()=>Object.values(window.__crispwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState.sprites)[1].vx===100);
     // A physical player-one keyboard button detaches player two while it moves.
     await page.keyboard.down('z');
-    await page.waitForFunction(()=>window.__brickwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState.controlledSprites[2].length===0);
+    await page.waitForFunction(()=>window.__crispwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState.controlledSprites[2].length===0);
     await page.keyboard.up('z');
     await page.mouse.up();await playerSelect.selectOption('1');
     assert.equal((await movementState())[1].vx,100);
@@ -702,7 +702,7 @@ let discardedReady=true`;
     await applyArtworkCode();await page.getByRole('tab',{name:'Blocks',exact:true}).click();await flag.click();
     await waitMultifile({calls:1,sample:-3});
     await page.getByTestId('bw-arcade-a').click();await waitMultifile({calls:2,sample:-3});
-    const truncatedSprite=await page.evaluate(()=>Object.values(window.__brickwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState.sprites)[0]);
+    const truncatedSprite=await page.evaluate(()=>Object.values(window.__crispwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState.sprites)[0]);
     assert.equal(truncatedSprite.x,35);assert.equal(truncatedSprite.y,40);
     report.numberTruncation={nativeFileImport:true,codeToBlocks:true,buttonTrigger:true,negativeResult:-3,
         argumentCalls:2,spriteX:35,spriteY:40};
@@ -733,18 +733,18 @@ let discardedReady=true`;
     await waitMultifile({shakeReady:true,shakes:0,cameraX:80,cameraY:60});
     await page.getByTestId('bw-arcade-a').click();await waitMultifile({shakes:1});
     await page.waitForFunction(()=>{
-        const camera=window.__brickwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState.camera;
+        const camera=window.__crispwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState.camera;
         return camera.shakeStartTime!==undefined && (camera.drawOffsetX!==camera.offsetX || camera.drawOffsetY!==camera.offsetY);
     });
     const shaken=await page.evaluate(()=>{
-        const state=window.__brickwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState;
+        const state=window.__crispwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState;
         return {camera:{...state.camera},sprites:Object.values(state.sprites).map(sprite=>({x:sprite.x,y:sprite.y}))};
     });
     assert.equal(shaken.camera.offsetX,0);assert.equal(shaken.camera.offsetY,0);
     assert.deepEqual(shaken.sprites,[{x:60,y:60},{x:10,y:10}]);
     await page.screenshot({path:out.replace(/\.json$/,'')+'-camera-shake.png'});
     await page.waitForFunction(()=>{
-        const camera=window.__brickwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState.camera;
+        const camera=window.__crispwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState.camera;
         return camera.shakeStartTime===undefined && camera.drawOffsetX===0 && camera.drawOffsetY===0;
     });
     report.cameraShake={nativeFileImport:true,codeToBlocks:true,buttonTrigger:true,
@@ -760,14 +760,14 @@ let discardedReady=true`;
     await applyArtworkCode();await page.getByRole('tab',{name:'Blocks',exact:true}).click();await flag.click();
     await waitMultifile({followReady:true,stopped:false});
     await page.waitForFunction(()=>{
-        const sprites=Object.values(window.__brickwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState.sprites);
+        const sprites=Object.values(window.__crispwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState.sprites);
         return sprites[1].x>40 && sprites[1].y>30 && sprites[1].vx>0;
     });
     await page.getByTestId('bw-arcade-a').click();
-    await page.waitForFunction(()=>Object.values(window.__brickwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState.sprites)[0].y===30);
+    await page.waitForFunction(()=>Object.values(window.__crispwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState.sprites)[0].y===30);
     await page.getByTestId('bw-arcade-b').click();await waitMultifile({stopped:true});
     const followState=await page.evaluate(()=>{
-        const state=window.__brickwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState;
+        const state=window.__crispwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState;
         const enemy=Object.values(state.sprites)[1];return {vx:enemy.vx,vy:enemy.vy,bindings:state.followingSprites.length};
     });
     assert.deepEqual(followState,{vx:0,vy:0,bindings:0});
@@ -785,7 +785,7 @@ let discardedReady=true`;
     await applyArtworkCode();await page.getByRole('tab',{name:'Blocks',exact:true}).click();await flag.click();
     await waitMultifile({layerReady:true,layerPhase:0});
     const waitLayerPixel=rgb=>page.waitForFunction(expected=>{
-        const runtime=window.__brickwrightStore.getState().scratchGui.vm.runtime;
+        const runtime=window.__crispwrightStore.getState().scratchGui.vm.runtime;
         runtime.renderer.draw();const canvas=runtime.renderer.canvas,copy=document.createElement('canvas');
         copy.width=canvas.width;copy.height=canvas.height;const context=copy.getContext('2d');context.drawImage(canvas,0,0);
         const pixel=context.getImageData(Math.floor(canvas.width/2),Math.floor(canvas.height/2),1,1).data;
@@ -808,7 +808,7 @@ let discardedReady=true`;
     await applyArtworkCode();await page.getByRole('tab',{name:'Blocks',exact:true}).click();await flag.click();
     await waitMultifile({signReady:true,calls:1,sample:-1});
     await page.getByTestId('bw-arcade-a').click();await waitMultifile({calls:2,sample:-1});
-    await page.waitForFunction(()=>Object.values(window.__brickwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState.sprites)[0].x===76);
+    await page.waitForFunction(()=>Object.values(window.__crispwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState.sprites)[0].x===76);
     report.numericSign={nativeFileImport:true,codeToBlocks:true,sample:-1,argumentCalls:2,controllerSpriteX:76};
     await page.screenshot({path:out.replace(/\.json$/,'')+'-numeric-sign.png'});
     await stop.click();await page.getByRole('tab',{name:'Code',exact:true}).click();
@@ -822,7 +822,7 @@ let discardedReady=true`;
     await applyArtworkCode();await page.getByRole('tab',{name:'Blocks',exact:true}).click();await flag.click();
     await waitMultifile({scrollReady:true,scrollPhase:0,initialPixel:2});
     const waitScrollPixels=pixels=>page.waitForFunction(expected=>{
-        const state=window.__brickwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState;
+        const state=window.__crispwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState;
         const actual=Object.values(state.sprites)[0]?.image?.pixels;
         return actual && expected.every((pixel,index)=>actual[index]===pixel);
     },pixels);
@@ -830,7 +830,7 @@ let discardedReady=true`;
     await page.getByTestId('bw-arcade-a').click();await waitMultifile({scrollPhase:1});await waitScrollPixels([0,2,0,0,0,5,0,0,0]);
     await page.getByTestId('bw-arcade-b').click();await waitMultifile({scrollPhase:2});await waitScrollPixels([0,0,5,0,0,0,0,0,0]);
     await page.waitForFunction(()=>{
-        const runtime=window.__brickwrightStore.getState().scratchGui.vm.runtime;
+        const runtime=window.__crispwrightStore.getState().scratchGui.vm.runtime;
         const actor=Object.values(runtime.bwArcadeDeviceState.sprites)[0];runtime.renderer.draw();
         const canvas=runtime.renderer.canvas,copy=document.createElement('canvas');copy.width=canvas.width;copy.height=canvas.height;
         const context=copy.getContext('2d');context.drawImage(canvas,0,0);
@@ -854,7 +854,7 @@ let discardedReady=true`;
     await page.getByTestId('bw-arcade-a').click();await waitMultifile({copyPhase:1});await waitScrollPixels([0,7,0,7,0,7]);
     await page.getByTestId('bw-arcade-b').click();await waitMultifile({copyPhase:2});await waitScrollPixels([0,7,0,7,0,7]);
     await page.waitForFunction(()=>{
-        const runtime=window.__brickwrightStore.getState().scratchGui.vm.runtime;
+        const runtime=window.__crispwrightStore.getState().scratchGui.vm.runtime;
         const actor=Object.values(runtime.bwArcadeDeviceState.sprites)[0];runtime.renderer.draw();
         const canvas=runtime.renderer.canvas,copy=document.createElement('canvas');copy.width=canvas.width;copy.height=canvas.height;
         const context=copy.getContext('2d');context.drawImage(canvas,0,0);
@@ -863,7 +863,7 @@ let discardedReady=true`;
         return rgba[0]===120 && rgba[1]===220 && rgba[2]===82;
     });
     await page.waitForFunction(()=>{
-        const state=window.__brickwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState;
+        const state=window.__crispwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState;
         const actor=Object.values(state.sprites)[0],frame=state.sceneFrame;
         if(!actor || !frame)return false;
         const left=Math.floor(actor.x-actor.width/2),top=Math.floor(actor.y-actor.height/2);
@@ -929,16 +929,16 @@ let discardedReady=true`;
     await applyArtworkCode();await page.getByRole('tab',{name:'Blocks',exact:true}).click();await flag.click();
     await waitMultifile({initialIndex:2,aliasIndex:1,replacementCenter:12,childUndefined:true,restoredWall:true,restoredIndex:2});
     const legacyPixels=()=>page.evaluate(()=>{
-        const map=window.__brickwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState.tilemap;
+        const map=window.__crispwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState.tilemap;
         return {tileSize:map.tileSize,exact:map.image?.pixels[0],padded:map.image?.pixels[4]};
     });
-    await page.waitForFunction(()=>window.__brickwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState.tilemap?.image?.pixels[0]===7);
+    await page.waitForFunction(()=>window.__crispwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState.tilemap?.image?.pixels[0]===7);
     assert.deepEqual(await legacyPixels(),{tileSize:4,exact:7,padded:5});
     await page.getByTestId('bw-arcade-a').click();
-    await page.waitForFunction(()=>window.__brickwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState.tilemap?.image?.pixels[0]===8);
+    await page.waitForFunction(()=>window.__crispwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState.tilemap?.image?.pixels[0]===8);
     assert.deepEqual(await legacyPixels(),{tileSize:4,exact:8,padded:5});
     await page.waitForFunction(()=>{
-        const frame=window.__brickwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState.sceneFrame;
+        const frame=window.__crispwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState.sceneFrame;
         return frame?.pixels[0]===8 && frame.coverage.includes('tilemap') && !frame.remaining.includes('tilemap');
     });
     const legacySprites=await movementState();assert.equal(legacySprites[0].x,3);
@@ -957,7 +957,7 @@ let discardedReady=true`;
     await waitMultifile({count:4,fourthX:20,fourthY:4,fresh:true,freshElement:true,childPixel:6,
         originalRetainedIndex:4,restoredIndex:4,rescaledX:10,disabledX:20,placementBefore:10});
     await page.getByTestId('bw-arcade-a').click();
-    await page.waitForFunction(()=>window.__brickwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState.tilemap?.indices[2]===9);
+    await page.waitForFunction(()=>window.__crispwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState.tilemap?.indices[2]===9);
     const legacyValueSprites=await movementState();assert.equal(legacyValueSprites[0].x,11);
     report.legacyTileValues={nativeFileImport:true,codeToBlocks:true,columnFirstList:true,freshIdentity:true,
         retainedMapAcrossScenes:true,crossScaleMutation:6,controllerIndex:9,spriteX:11};
@@ -973,7 +973,7 @@ let discardedReady=true`;
     await applyArtworkCode();await page.getByRole('tab',{name:'Blocks',exact:true}).click();await flag.click();
     await waitMultifile({count:12,hitDuring:2,hitAfterEdit:2,childHits:1,parentBeforeController:0,returned:true});
     await page.getByTestId('bw-arcade-a').click();await waitMultifile({count:25,parentSceneHits:1});
-    const collisionValues=await page.evaluate(()=>Object.fromEntries(window.__brickwrightStore.getState().scratchGui.vm.runtime.targets.flatMap(t=>Object.values(t.variables)).map(v=>[v.name.replace(/^Game_/,''),v.value])));
+    const collisionValues=await page.evaluate(()=>Object.fromEntries(window.__crispwrightStore.getState().scratchGui.vm.runtime.targets.flatMap(t=>Object.values(t.variables)).map(v=>[v.name.replace(/^Game_/,''),v.value])));
     assert.equal(collisionValues.order,'ABCABC');assert.equal(collisionValues.firstFilter,'ABF');assert.equal(collisionValues.secondFilter,'ABFABLF');
     report.legacyTileCollisions={nativeFileImport:true,codeToBlocks:true,order:collisionValues.order,
         count:collisionValues.count,hitIndex:collisionValues.hitDuring,afterMapEdit:collisionValues.hitAfterEdit,
@@ -996,17 +996,17 @@ let paletteReady=true`;
     await page.getByTestId('bw-open-file').locator('input[type=file]').setInputFiles({
         name: 'template-palette.mkcd', mimeType: 'application/json', buffer: Buffer.from(templatePaletteProject)});
     await waitForArcadeImport(page, /Imported the Arcade game.*template-palette/);
-    const oldPaletteStage = await page.evaluate(() => window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage().id);
+    const oldPaletteStage = await page.evaluate(() => window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage().id);
     await page.getByRole('button', {name: '⇦ To blocks', exact: true}).click();
-    await page.waitForFunction(id => window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage()?.id && window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage().id !== id, oldPaletteStage);
+    await page.waitForFunction(id => window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage()?.id && window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage().id !== id, oldPaletteStage);
     await waitForBlocksLoaded(page);
     await page.getByRole('tab', {name: 'Blocks', exact: true}).click();
     await flag.click();
-    await page.waitForFunction(() => window.__brickwrightStore.getState().scratchGui.vm.runtime.targets
+    await page.waitForFunction(() => window.__crispwrightStore.getState().scratchGui.vm.runtime.targets
         .flatMap(target => Object.values(target.variables)).some(variable => variable.name.replace(/^(?:Game_)+/, '') === 'paletteReady' && variable.value === true));
     await page.getByTestId('bw-arcade-a').click();
     await page.waitForFunction(() => {
-        const runtime = window.__brickwrightStore.getState().scratchGui.vm.runtime;
+        const runtime = window.__crispwrightStore.getState().scratchGui.vm.runtime;
         runtime.renderer.draw();const canvas = runtime.renderer.canvas, copy = document.createElement('canvas');
         copy.width = canvas.width;copy.height = canvas.height;const ctx = copy.getContext('2d');ctx.drawImage(canvas, 0, 0);
         const rgba = ctx.getImageData(Math.floor(canvas.width / 2), Math.floor(canvas.height / 2), 1, 1).data;
@@ -1014,7 +1014,7 @@ let paletteReady=true`;
     });
     await page.getByTestId('bw-arcade-b').click();
     await page.waitForFunction(() => {
-        const runtime = window.__brickwrightStore.getState().scratchGui.vm.runtime;
+        const runtime = window.__crispwrightStore.getState().scratchGui.vm.runtime;
         const sprites = Object.values(runtime.bwArcadeDeviceState.sprites);
         return sprites.length === 2 && sprites.every(sprite => sprite.image?.pixels.length === 9 &&
             Array.from(sprite.image.pixels).every(color => color === 1));
@@ -1030,15 +1030,15 @@ let paletteReady=true`;
         {target:'arcade',name:'Boolean question'});
     await page.getByTestId('bw-open-file').locator('input[type=file]').setInputFiles({name:'boolean-question.mkcd',mimeType:'application/json',buffer:Buffer.from(questionProject)});
     await waitForArcadeImport(page, /Imported the Arcade game.*boolean-question/);
-    const oldQuestionStage = await page.evaluate(() => window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage().id);
+    const oldQuestionStage = await page.evaluate(() => window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage().id);
     await page.getByRole('button',{name:'⇦ To blocks',exact:true}).click();
-    await page.waitForFunction(id => window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage()?.id && window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage().id !== id, oldQuestionStage);
+    await page.waitForFunction(id => window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage()?.id && window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage().id !== id, oldQuestionStage);
     await waitForBlocksLoaded(page);
     await page.getByRole('tab',{name:'Blocks',exact:true}).click();
     for (const [choice,branch] of [['yes',1],['no',2]]) {
         await flag.click();const button = page.getByTestId(`bw-arcade-question-${choice}`);await button.waitFor({state:'visible'});
         await button.click();
-        await page.waitForFunction(expected => window.__brickwrightStore.getState().scratchGui.vm.runtime.targets
+        await page.waitForFunction(expected => window.__crispwrightStore.getState().scratchGui.vm.runtime.targets
             .flatMap(target => Object.values(target.variables)).some(variable => variable.name.replace(/^(?:Game_)+/,'')==='branch' && variable.value===expected), branch);
         assert.equal(await page.locator('[data-testid="bw-arcade-question-yes"]').count(), 0);
         await stop.click();
@@ -1055,15 +1055,15 @@ let paletteReady=true`;
     if (page) {
         report.failureUrl = page.url();
         report.failureRuntime = await page.evaluate(() => {
-            const runtime = window.__brickwrightStore?.getState()?.scratchGui?.vm?.runtime;
+            const runtime = window.__crispwrightStore?.getState()?.scratchGui?.vm?.runtime;
             return {variables: runtime?.targets.flatMap(t => Object.values(t.variables))
                 .map(v => ({name: v.name, value: v.value})),
                 sprites: Object.entries(runtime?.bwArcadeDeviceState?.sprites || {})
                     .map(([id, s]) => ({id, data: s.data, rotation: s.rotation, width: s.width, height: s.height})),
                 observation: window.__bwRotationObservation, device: runtime?.bwDeviceId,
-                loadedExtensions: Array.from(window.__brickwrightStore?.getState()?.scratchGui?.vm?.extensionManager?._loadedExtensions?.keys() || []),
-                pendingExtensions: Array.from(window.__brickwrightStore?.getState()?.scratchGui?.vm?.extensionManager?._pendingBuiltinLoads?.keys() || []),
-                stepping: Boolean(runtime?._steppingInterval), vmStatus: window.__brickwrightStore?.getState()?.scratchGui?.vmStatus,
+                loadedExtensions: Array.from(window.__crispwrightStore?.getState()?.scratchGui?.vm?.extensionManager?._loadedExtensions?.keys() || []),
+                pendingExtensions: Array.from(window.__crispwrightStore?.getState()?.scratchGui?.vm?.extensionManager?._pendingBuiltinLoads?.keys() || []),
+                stepping: Boolean(runtime?._steppingInterval), vmStatus: window.__crispwrightStore?.getState()?.scratchGui?.vmStatus,
                 threads: runtime?.threads.map(t => ({status: t.status, stack: t.stack})),
                 primitives: ['arcade_createImage', 'arcade_setSpriteProperty', 'arcade_createImageSprite']
                     .map(op => [op, typeof runtime?._primitives?.[op]]),

@@ -254,7 +254,7 @@ const PaintEditorComponent = props => {
                     <RectMode
                         onUpdateImage={props.onUpdateImage}
                     />
-                    {/* Brickwright: upstream ships every part of this tool except a working
+                    {/* CrispWright: upstream ships every part of this tool except a working
                         body and this button — see helper/tools/rounded-rect-tool.js. */}
                     <RoundedRectMode
                         onUpdateImage={props.onUpdateImage}
@@ -347,7 +347,7 @@ const PaintEditorComponent = props => {
                 </ScrollableCanvas>
             </div>
 
-            {/* Brickwright: the properties rail (numeric transform, align/distribute, shape
+            {/* CrispWright: the properties rail (numeric transform, align/distribute, shape
                 parameters). Vector only — none of it has a meaning for a raster costume. */}
             {props.canvas !== null && isVector(props.format) ? [
                 // Renders nothing; it keeps the grid drawn on paper's guide layer in step with

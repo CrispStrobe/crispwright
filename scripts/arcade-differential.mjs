@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Behavioural differential: run each MakeCode Arcade program in the original
- * MakeCode simulator and in Brickwright under identical deterministic
+ * MakeCode simulator and in CrispWright under identical deterministic
  * conditions (seeded randomness, paused fake clock, one sample grid, one input
  * script) and report where behaviour differs.
  *
@@ -53,7 +53,7 @@ for (let i = 0; i < args.length; i++) {
     else inputs.push(a);
 }
 if (!inputs.length) { console.error('usage: arcade-differential.mjs [options] file-or-directory ...'); process.exit(2); }
-// Original ~ browser launch + real-time-free stepping; Brickwright should be fast, so a hang is obvious.
+// Original ~ browser launch + real-time-free stepping; CrispWright should be fast, so a hang is obvious.
 const perScript = opt.seconds * opt.fps;
 opt.timeoutMs ??= null;
 const timeoutMs = {original: opt.timeoutMs ?? 60000 + perScript * 40 * opt.scripts.length, brickwright: opt.timeoutMs ?? 30000 + perScript * 15 * opt.scripts.length};

@@ -5,7 +5,7 @@
  * ----------------------
  * The LEGO extensions (Boost, WeDo 2.0, Powered Up, SPIKE BLE) default to a
  * connection type called "ble", which is `navigator.bluetooth.requestDevice`.
- * No webview Brickwright ships on has Web Bluetooth: WKWebView (iOS, macOS) has
+ * No webview CrispWright ships on has Web Bluetooth: WKWebView (iOS, macOS) has
  * never implemented it, WebKitGTK does not, and WebView2 keeps it behind a flag.
  * So the default path threw `undefined is not an object` inside the extension's
  * own try/catch, which logged to a console nobody can see on a phone — and the
@@ -49,7 +49,7 @@ const SERVICE_NAMES = {
     battery_service: 0x180f,
     cycling_speed_and_cadence: 0x1816,
     environmental_sensing: 0x181a,
-    // Brickwright alias for the vendor-specific Nordic UART service.
+    // CrispWright alias for the vendor-specific Nordic UART service.
     nordic_uart: '6e400001-b5a3-f393-e0a9-e50e24dcca9e'
 };
 
@@ -184,7 +184,7 @@ const EN = {
 
 const currentLocale = () => {
     try {
-        const l = window.__brickwrightStore.getState().locales.locale;
+        const l = window.__crispwrightStore.getState().locales.locale;
         if (l) return String(l);
     } catch (e) { /* store not mounted yet — fall through */ }
     try {
@@ -1188,7 +1188,7 @@ const findDevice = async ({filters, exclusionFilters, optionalServices, acceptAl
     // 15-second scan time to start and deliver its terminal notification.
     const discoveryDeadline = setTimeout(() => picker.complete(),
         DISCOVERY_WINDOW_MS + (stock ? 0 : NATIVE_DISCOVERY_GRACE_MS));
-    // Stock Scratch Link leaves scanId out. Brickwright echoes it so a late
+    // Stock Scratch Link leaves scanId out. CrispWright echoes it so a late
     // notification from a cancelled scan cannot reach the replacement chooser.
     const forThisScan = params => params?.scanId === undefined || params.scanId === scanId;
     const offDiscover = session.on('didDiscoverPeripheral', params => {
@@ -1352,7 +1352,7 @@ export default function installNativeWebBluetooth () {
         return 'unavailable (browser without Web Bluetooth)';
     }
     const shim = {
-        __brickwrightShim: true,
+        __crispwrightShim: true,
         requestDevice,
         getAvailability,
         // The native service holds permissions only for the open session.

@@ -11,8 +11,8 @@ import * as workspaceModule from '../overlay/scratch-gui/src/lib/logikus/workspa
 import * as presets from '../overlay/scratch-gui/src/lib/logikus/presets.js';
 import * as bridgeModule from '../overlay/scratch-gui/src/lib/logikus/controller-bridge.js';
 import * as controllerInputs from '../overlay/scratch-gui/src/lib/controller-inputs.js';
-import {attachBrickwrightState, inspectBrickwrightState, applyBrickwrightInspection,
-    rollbackBrickwrightInspection, BUNDLE_PATH, BUNDLE_FORMAT, BUNDLE_VERSION} from
+import {attachCrispwrightState, inspectCrispwrightState, applyCrispwrightInspection,
+    rollbackCrispwrightInspection, BUNDLE_PATH, BUNDLE_FORMAT, BUNDLE_VERSION} from
     '../overlay/scratch-gui/src/lib/bw-project-bundle.js';
 
 const gui = createRequire(process.env.BW_INTEGRATED_ROOT ?
@@ -115,10 +115,10 @@ async function fixture (initial = fromPreset(), {parentFirst = false} = {}) {
             bridge.install(next); bridge.dispose();
         }
         const zip = await zipFor(next ? {logikus: next, controller: freshPanel.toJSON()} : undefined);
-        const inspected = await inspectBrickwrightState(await zip.generateAsync({type: 'arraybuffer'}));
+        const inspected = await inspectCrispwrightState(await zip.generateAsync({type: 'arraybuffer'}));
         let applied;
         await flush(() => {
-            applied = applyBrickwrightInspection(inspected);
+            applied = applyCrispwrightInspection(inspected);
             window.dispatchEvent(new CustomEvent('bw-project-bundle-loaded', {detail: applied}));
         });
         return applied;
@@ -130,7 +130,7 @@ async function fixture (initial = fromPreset(), {parentFirst = false} = {}) {
             let saved;
             await flush(async () => {
                 const base = await (await zipFor()).generateAsync({type: 'blob'});
-                saved = await attachBrickwrightState(base);
+                saved = await attachCrispwrightState(base);
             });
             return JSON.parse(await (await JSZip.loadAsync(await saved.arrayBuffer())).file(BUNDLE_PATH).async('text'));
         },
@@ -234,10 +234,10 @@ test('storage failure still exports the current in-memory circuit and rollback r
         const storage = {get length () { return store.size; }, key: index => [...store.keys()][index],
             getItem: key => store.get(key) ?? null, setItem: (key, value) => store.set(key, value), removeItem: key => store.delete(key)};
         const generation = workspaceModule.getWorkspaceGeneration();
-        const applied = applyBrickwrightInspection({outcome: 'legacy', state: {}}, storage);
+        const applied = applyCrispwrightInspection({outcome: 'legacy', state: {}}, storage);
         assert.equal(workspaceModule.getLiveWorkspace(), undefined);
         assert.equal(workspaceModule.getWorkspaceGeneration(), generation + 1);
-        assert.equal(rollbackBrickwrightInspection(applied, storage).rolledBack, true);
+        assert.equal(rollbackCrispwrightInspection(applied, storage).rolledBack, true);
         assert.deepEqual(workspaceModule.getLiveWorkspace(), live);
         assert.equal(workspaceModule.getWorkspaceGeneration(), generation);
     } finally { await f.close(); }

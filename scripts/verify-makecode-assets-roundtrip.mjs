@@ -98,11 +98,11 @@ try {
         await bw.getByRole('tab', {name: 'Code', exact: true}).click();
         await bw.getByTestId('bw-open-file').locator('input[type=file]').setInputFiles(edited.file);
         await waitForArcadeImport(bw, /Imported the Arcade game.*original-assets-edited-download/);
-        const stage = await bw.evaluate(() => window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage().id);
+        const stage = await bw.evaluate(() => window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage().id);
         await bw.getByRole('button', {name: /To blocks/}).first().click();
-        await bw.waitForFunction(id => window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage()?.id && window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage().id !== id, stage);
+        await bw.waitForFunction(id => window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage()?.id && window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage().id !== id, stage);
         await waitForBlocksLoaded(bw);
-        const installed = await bw.evaluate(() => [...window.__brickwrightStore.getState().scratchGui.vm.runtime.bwArcadeAnimationResources.values()]
+        const installed = await bw.evaluate(() => [...window.__crispwrightStore.getState().scratchGui.vm.runtime.bwArcadeAnimationResources.values()]
             .map(row => ({id: row.id, name: row.name, interval: row.frames[0].durationMs, pixels: Array.from(row.frames[0].pixels)})));
         const returned = installed.find(row => row.name === 'Native Edited');assert.ok(returned);
         assert.equal(returned.interval, 250);assert.deepEqual(returned.pixels, [7, 7, 7, 7, 7, 7]);
@@ -113,7 +113,7 @@ try {
             const samples = [], start = performance.now();
             while (performance.now() - start < 2000) {
                 await new Promise(resolve => requestAnimationFrame(resolve));
-                const runtime = window.__brickwrightStore.getState().scratchGui.vm.runtime;
+                const runtime = window.__crispwrightStore.getState().scratchGui.vm.runtime;
                 runtime.renderer.draw();
                 const canvas = runtime.renderer.canvas, copy = document.createElement('canvas');copy.width = canvas.width;copy.height = canvas.height;
                 const ctx = copy.getContext('2d');ctx.drawImage(canvas, 0, 0);
@@ -127,7 +127,7 @@ try {
         report.brickwrightPlayback = {installed, visibleSequence: transitions};
         await bw.screenshot({path: path.join(directory, 'brickwright-returned-game.png')});
         assert.deepEqual(report.brickwrightPageErrors, []);
-        report.journeys.push('Actual Brickwright PNG file import, To Blocks and visible stage playback retain the native changes');
+        report.journeys.push('Actual CrispWright PNG file import, To Blocks and visible stage playback retain the native changes');
     }
     assert.ok(!report.timedOut);report.status = 'passed';
 } catch (error) {

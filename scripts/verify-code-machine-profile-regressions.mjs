@@ -6,7 +6,7 @@ import {clickPauseUnlessPaused} from './lib/debug-browser-controls.mjs';
 import {typeIntoEditor} from './lib/type-into-editor.mjs';
 
 const [url] = process.argv.slice(2);
-assert.ok(url, 'Pass the assembled Brickwright URL.');
+assert.ok(url, 'Pass the assembled CrispWright URL.');
 const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
 const compilerUrl = 'https://stc-compiler.vercel.app/compile';
 const errors = [];
@@ -157,7 +157,7 @@ try {
     await tiny.getByTestId('bw-run-arduino-sketch').click();
     // A visual sketch example runs live on its Circuit board (9009fdab3); the
     // debugger dock stays off and the board owns the run.
-    await tiny.waitForFunction(() => Boolean(window.__brickwrightStore?.getState().scratchGui.vm.runtime.bwRunBoard));
+    await tiny.waitForFunction(() => Boolean(window.__crispwrightStore?.getState().scratchGui.vm.runtime.bwRunBoard));
     await tiny.getByText('LIVE — emulator driving pins', {exact: false}).first().waitFor();
     await tiny.close();
     console.log(`ATtiny85 C exposes ${tinyCount} scoped examples and runs Blink an LED on PB0 from a fresh workspace.`);

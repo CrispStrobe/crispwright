@@ -11,7 +11,7 @@ import {arcadeToPseudocode} from '../overlay/scratch-gui/src/lib/bw-makecode/arc
 import {FRICTION_CONTROLLER_SOURCE} from '../test/fixtures/arcade-friction.mjs';
 // Let the game run N Arcade frames (about 33 ms each): a wait on the VM's own
 // clock, not a wall-clock sleep, so a slow runner cannot cut it short.
-const settleFrames=(page,n)=>page.evaluate(n=>new Promise((done,fail)=>{const rt=window.__brickwrightStore.getState().scratchGui.vm.runtime;let c=0;const stop=setTimeout(()=>{rt.removeListener('ARCADE_FRAME',f);fail(new Error('no Arcade frames'));},10000);const f=()=>{if(++c>=n){clearTimeout(stop);rt.removeListener('ARCADE_FRAME',f);requestAnimationFrame(()=>done());}};rt.on('ARCADE_FRAME',f);}),n);
+const settleFrames=(page,n)=>page.evaluate(n=>new Promise((done,fail)=>{const rt=window.__crispwrightStore.getState().scratchGui.vm.runtime;let c=0;const stop=setTimeout(()=>{rt.removeListener('ARCADE_FRAME',f);fail(new Error('no Arcade frames'));},10000);const f=()=>{if(++c>=n){clearTimeout(stop);rt.removeListener('ARCADE_FRAME',f);requestAnimationFrame(()=>done());}};rt.on('ARCADE_FRAME',f);}),n);
 
 const source=FRICTION_CONTROLLER_SOURCE;
 const imported=arcadeToPseudocode(source);assert.deepEqual(imported.unsupported,[]);
@@ -30,17 +30,17 @@ try{
     page.on('pageerror',e=>errors.push(e.message));
     await page.addInitScript(()=>{localStorage.setItem('bw-starter-v1-complete','1');localStorage.setItem('bw-right-pane-hidden','0');});
     await page.goto(`http://127.0.0.1:${server.address().port}/`,{waitUntil:'domcontentloaded',timeout:90000});
-    await page.waitForFunction(()=>!!window.__brickwrightStore?.getState()?.scratchGui?.vm,null,{timeout:60000});
+    await page.waitForFunction(()=>!!window.__crispwrightStore?.getState()?.scratchGui?.vm,null,{timeout:60000});
     await page.getByRole('tab',{name:'Code',exact:true}).click();
     const editor=page.locator('[data-testid="bw-code-editor"] .cm-content');
     await editor.waitFor({state:'visible',timeout:30000});await editor.fill(imported.code);
     await page.getByRole('button',{name:'⇦ To blocks',exact:true}).click();
     await page.waitForFunction(()=>{
-        const vm=window.__brickwrightStore.getState().scratchGui.vm;
+        const vm=window.__crispwrightStore.getState().scratchGui.vm;
         return vm.runtime.targets.some(t=>Object.values(t.blocks._blocks).some(b=>b.opcode==='arcade_setSpriteProperty' && ['fx','fy'].includes(b.fields?.PROPERTY?.value)));
     },null,{timeout:30000});
     await page.evaluate(()=>{
-        const vm=window.__brickwrightStore.getState().scratchGui.vm;
+        const vm=window.__crispwrightStore.getState().scratchGui.vm;
         vm.runtime.on('BLOCKS_ERROR',m=>{window.__bwTerrainErrors??=[];window.__bwTerrainErrors.push(String(m));});
         vm.runtime.bwDeviceId='arcade';vm.start();
         localStorage.setItem('bw-debug-dock','arcade');window.dispatchEvent(new CustomEvent('bw-settings-change',{detail:{key:'bw-debug-dock',value:'arcade'}}));
@@ -49,15 +49,15 @@ try{
     await page.locator('[class*="green-flag_green-flag"]').first().click();
     await page.getByTestId('bw-arcade-a').waitFor({state:'visible',timeout:30000});
     const state=()=>page.evaluate(()=>{
-        const vm=window.__brickwrightStore.getState().scratchGui.vm;
+        const vm=window.__crispwrightStore.getState().scratchGui.vm;
         const v=Object.fromEntries(vm.runtime.targets.flatMap(t=>Object.values(t.variables)).map(v=>[v.name.replace(/^Game_/,''),v.value]));
         const world=vm.runtime.bwArcadeDeviceState;
         const h=world?.sprites[v.horizontal],vertical=world?.sprites[v.vertical];
         return {horizontalX:h?.x,horizontalVx:h?.vx,fx:h?.fx,verticalY:vertical?.y,verticalVy:vertical?.vy,fy:vertical?.fy,horizontalDone:v.horizontalDone,verticalDone:v.verticalDone,horizontalLaunches:v.horizontalLaunches,verticalLaunches:v.verticalLaunches,errors:window.__bwTerrainErrors||[]};
     });
-    const waitValue=(name,value)=>page.waitForFunction(({name,value})=>window.__brickwrightStore.getState().scratchGui.vm.runtime.targets.flatMap(t=>Object.values(t.variables)).some(v=>v.name.replace(/^Game_/,'')===name && v.value===value),{name,value},{timeout:30000});
+    const waitValue=(name,value)=>page.waitForFunction(({name,value})=>window.__crispwrightStore.getState().scratchGui.vm.runtime.targets.flatMap(t=>Object.values(t.variables)).some(v=>v.name.replace(/^Game_/,'')===name && v.value===value),{name,value},{timeout:30000});
     const pixels=()=>page.evaluate(palette=>{
-        const renderer=window.__brickwrightStore.getState().scratchGui.vm.runtime.renderer;renderer.draw();
+        const renderer=window.__crispwrightStore.getState().scratchGui.vm.runtime.renderer;renderer.draw();
         const canvas=renderer.canvas,copy=document.createElement('canvas');copy.width=canvas.width;copy.height=canvas.height;
         const ctx=copy.getContext('2d');ctx.drawImage(canvas,0,0);const data=ctx.getImageData(0,0,copy.width,copy.height).data;
         return Object.fromEntries([['horizontal',5],['vertical',9]].map(([name,color])=>{

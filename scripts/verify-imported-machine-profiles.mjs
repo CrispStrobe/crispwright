@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
 
 const url = process.argv[2];
-assert.ok(url, 'Pass the URL of the assembled Brickwright frontend');
+assert.ok(url, 'Pass the URL of the assembled CrispWright frontend');
 const gpascal = await readFile(new URL('../node_modules/cw-board/vendor/gpascal/gpascal.bin', import.meta.url));
 // Independent fixture: color cell 0, then keep sampling ULA keyboard row 0.
 const keyboardRom = Uint8Array.of(0x3e, 0x6a, 0x32, 0x00, 0x58, 0x3e, 0xfe, 0xdb, 0xfe,

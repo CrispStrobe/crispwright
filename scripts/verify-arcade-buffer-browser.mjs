@@ -22,17 +22,17 @@ try {
   page.on('pageerror',e=>report.pageErrors.push(e.message));page.on('dialog',d=>d.accept());
   await page.addInitScript(()=>{localStorage.setItem('bw-starter-v1-complete','1');localStorage.setItem('bw-right-pane-hidden','0');localStorage.setItem('bw-debug-dock','arcade');});
   await page.goto(process.env.PROOF_URL||'http://127.0.0.1:8617/',{waitUntil:'domcontentloaded',timeout:60000});
-  await page.waitForFunction(()=>window.__brickwrightStore?.getState()?.scratchGui?.vm);
-  await page.evaluate(()=>{window.__bwBufferErrors=[];window.__brickwrightStore.getState().scratchGui.vm.runtime.on('BLOCKS_ERROR',message=>window.__bwBufferErrors.push(String(message)));});
+  await page.waitForFunction(()=>window.__crispwrightStore?.getState()?.scratchGui?.vm);
+  await page.evaluate(()=>{window.__bwBufferErrors=[];window.__crispwrightStore.getState().scratchGui.vm.runtime.on('BLOCKS_ERROR',message=>window.__bwBufferErrors.push(String(message)));});
   const editor=page.getByTestId('bw-code-editor').locator('.cm-content');
   const codeTab=()=>page.getByRole('tab',{name:'Code',exact:true}).click();
   const blocksTab=async()=>{await page.getByRole('tab',{name:'Blocks',exact:true}).click();await editor.waitFor({state:'hidden'});await page.waitForFunction(()=>window.Blockly?.getMainWorkspace()?.getAllBlocks(false).some(b=>b.type==='arcade_bufferGetNumber'));};
   const apply=async()=>{
-    const before=await page.evaluate(()=>window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage().id);
+    const before=await page.evaluate(()=>window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage().id);
     await page.getByRole('button',{name:'⇦ To blocks',exact:true}).click();
-    await page.waitForFunction(before=>window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage()?.id!==before,before);
+    await page.waitForFunction(before=>window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage()?.id!==before,before);
     await waitForBlocksLoaded(page);
-    await page.waitForFunction(()=>typeof window.__brickwrightStore.getState().scratchGui.vm.runtime._primitives.arcade_bufferSetNumber==='function');
+    await page.waitForFunction(()=>typeof window.__crispwrightStore.getState().scratchGui.vm.runtime._primitives.arcade_bufferSetNumber==='function');
     await blocksTab();
   };
   await codeTab();await editor.waitFor({state:'visible'});
@@ -90,12 +90,12 @@ try {
   report.journey.push('visible Code → To blocks → native 16-format dropdown and numeric shadow edits');
   const flag=()=>page.locator('[class*="green-flag_green-flag"]').first();
   const observe=()=>page.evaluate(()=>{
-    const vm=window.__brickwrightStore.getState().scratchGui.vm;
+    const vm=window.__crispwrightStore.getState().scratchGui.vm;
     const v=Object.fromEntries(vm.runtime.targets.flatMap(t=>Object.values(t.variables)).map(v=>[v.name.replace(/^Game_/,''),v.value]));
     return {hex:v.hex,copyHex:v.copyHex,currentNumber:v.currentNumber,phase:Number(v.phase),errors:window.__bwBufferErrors};
   });
   const wait=expected=>page.waitForFunction(expected=>{
-    const values=Object.fromEntries(window.__brickwrightStore.getState().scratchGui.vm.runtime.targets.flatMap(t=>Object.values(t.variables)).map(v=>[v.name.replace(/^Game_/,''),v.value]));
+    const values=Object.fromEntries(window.__crispwrightStore.getState().scratchGui.vm.runtime.targets.flatMap(t=>Object.values(t.variables)).map(v=>[v.name.replace(/^Game_/,''),v.value]));
     return Object.entries(expected).every(([name,value])=>typeof value==='number'?Number(values[name])===value:values[name]===value);
   },expected);
   const cycle=async label=>{
@@ -146,7 +146,7 @@ try {
 } catch(error){
   report.status='failed';report.error=String(error?.stack||error);
   if(page)report.failureState=await page.evaluate(()=>{
-    const vm=window.__brickwrightStore?.getState()?.scratchGui?.vm;
+    const vm=window.__crispwrightStore?.getState()?.scratchGui?.vm;
     const values=Object.fromEntries((vm?.runtime.targets || []).flatMap(t=>Object.values(t.variables)).map(v=>[v.name.replace(/^Game_/,''),v.value]));
     return {hex:values.hex,copyHex:values.copyHex,currentNumber:values.currentNumber,phase:values.phase,errors:window.__bwBufferErrors || []};
   }).catch(error=>({observationError:String(error)}));

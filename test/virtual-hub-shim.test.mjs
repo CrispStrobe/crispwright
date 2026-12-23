@@ -30,10 +30,10 @@ beforeEach(() => {
     clearVirtualPeripheralsForTest();
     delegated = null;
     Object.defineProperty(navigator, 'bluetooth', {value: real, configurable: true});
-    delete globalThis.__brickwrightChooseVirtualBluetooth;
+    delete globalThis.__crispwrightChooseVirtualBluetooth;
 });
 
-afterEach(() => delete globalThis.__brickwrightChooseVirtualBluetooth);
+afterEach(() => delete globalThis.__crispwrightChooseVirtualBluetooth);
 
 test('an empty registry delegates byte-for-byte to the existing implementation', async () => {
     install();
@@ -62,7 +62,7 @@ test('discovers, connects, writes and receives a notification', async () => {
         onWrite: (uuid, bytes, withResponse) => writes.push({uuid, bytes: [...bytes], withResponse}),
         setNotificationSink: value => { sink = value; }
     }));
-    globalThis.__brickwrightChooseVirtualBluetooth = candidates => candidates[0];
+    globalThis.__crispwrightChooseVirtualBluetooth = candidates => candidates[0];
     install();
 
     const device = await navigator.bluetooth.requestDevice({
@@ -104,7 +104,7 @@ test('nonmatching virtual devices still delegate to real Bluetooth', async () =>
 test('virtual-only requests never invoke physical Bluetooth for missing, unsupported or cancelled selections', async () => {
     const chooser = () => null;
     chooser.virtualOnly = true;
-    globalThis.__brickwrightChooseVirtualBluetooth = chooser;
+    globalThis.__crispwrightChooseVirtualBluetooth = chooser;
     install();
     await assert.rejects(navigator.bluetooth.requestDevice({acceptAllDevices: true}), {name: 'NotFoundError'});
     await assert.rejects(navigator.bluetooth.requestDevice({filters: [{manufacturerData: []}]}), {name: 'NotFoundError'});
@@ -122,7 +122,7 @@ const options = {filters: [{services: [SERVICE]}]};
 const chooseFirst = candidates => candidates[0];
 async function offer (peripheral) {
     registerVirtualPeripheral(() => peripheral);
-    globalThis.__brickwrightChooseVirtualBluetooth = chooseFirst;
+    globalThis.__crispwrightChooseVirtualBluetooth = chooseFirst;
     install();
     return navigator.bluetooth.requestDevice(options);
 }
@@ -283,7 +283,7 @@ test('re-registering the same factory does not revive an offer from before remov
     let disposed = 0;
     const factory = () => virtual({dispose () { disposed++; }});
     const unregister = registerVirtualPeripheral(factory);
-    globalThis.__brickwrightChooseVirtualBluetooth = candidates => gate.promise.then(() => candidates[0]);
+    globalThis.__crispwrightChooseVirtualBluetooth = candidates => gate.promise.then(() => candidates[0]);
     install();
     const stale = assert.rejects(navigator.bluetooth.requestDevice(options), {name: 'NotFoundError'});
     unregister();
@@ -305,10 +305,10 @@ test('a selected device cannot connect after its virtual provider has stopped of
 test('a replaced virtual chooser does not send its cancelled selection to the physical chooser', async () => {
     const gate = Promise.withResolvers();
     registerVirtualPeripheral(() => virtual());
-    globalThis.__brickwrightChooseVirtualBluetooth = () => gate.promise;
+    globalThis.__crispwrightChooseVirtualBluetooth = () => gate.promise;
     install();
     const stale = assert.rejects(navigator.bluetooth.requestDevice(options), {name: 'NotFoundError'});
-    globalThis.__brickwrightChooseVirtualBluetooth = Object.assign(candidates => candidates[0], {virtualOnly: true});
+    globalThis.__crispwrightChooseVirtualBluetooth = Object.assign(candidates => candidates[0], {virtualOnly: true});
     gate.resolve(null);
     await stale;
     assert.equal(delegated, null);
@@ -330,7 +330,7 @@ test('Robot Lab offers both hubs of the same type and retires a selection from t
         type: {advertisedName: `Hub ${id}`, systemType: 0x40}});
     let hubs = [make(1), make(2)];
     const unregister = registerRobotLabBlePeripherals(() => hubs);
-    globalThis.__brickwrightChooseVirtualBluetooth = entries => {
+    globalThis.__crispwrightChooseVirtualBluetooth = entries => {
         assert.deepEqual(entries.map(entry => entry.hubState), hubs);
         return entries[1];
     };

@@ -128,7 +128,7 @@ try{
   await page.getByRole('tab',{name:'CAD',exact:true}).click();
   await page.waitForFunction(()=>window.__bwCad?.editor);
   // The CAD bridges install from their own lazy chunk after first paint (lib/bw-cad-host.js).
-  await page.waitForFunction(()=>window.__bwCadProgramApi&&window.__brickwrightStore?.getState().scratchGui.vm.runtime.cadCircuitSimulation);
+  await page.waitForFunction(()=>window.__bwCadProgramApi&&window.__crispwrightStore?.getState().scratchGui.vm.runtime.cadCircuitSimulation);
   const cad=page.getByTestId('bw-cad-tab');
   // The File menu lists the CAD editor's own menu (CrispCAD editor-menu.ts via editor.menuItems()):
   // STEP as exact bodies and STEP export at the top, exact modeling and drawings as submenus.

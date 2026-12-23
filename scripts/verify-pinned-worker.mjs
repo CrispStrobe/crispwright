@@ -26,13 +26,13 @@ try {
     await page.addInitScript(() => localStorage.setItem('bw-starter-v1-complete', '1'));
     await page.goto(proofURL, {waitUntil: 'domcontentloaded', timeout: 60000});
     await page.waitForFunction(() => {
-        const store = window.__brickwrightStore;
+        const store = window.__crispwrightStore;
         const vm = store && store.getState && store.getState().scratchGui.vm;
         return Boolean(vm && vm.extensionManager);
     }, {timeout: 20000});
 
     const result = await page.evaluate(async ({url, stranger}) => {
-        const vm = window.__brickwrightStore.getState().scratchGui.vm;
+        const vm = window.__crispwrightStore.getState().scratchGui.vm;
         await vm.extensionManager.loadExtensionURL(url);
         const primitive = vm.runtime._primitives.claytonhtmlencode_encode;
         if (typeof primitive !== 'function') throw new Error('promoted pin did not register its opcode');

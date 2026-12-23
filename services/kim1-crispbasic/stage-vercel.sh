@@ -41,4 +41,4 @@ mv "$output/services/kim1-crispbasic/vercel/"{api,package.json,vercel.json} "$ou
 rmdir "$output/services/kim1-crispbasic/vercel"
 printf '%s\n' "$revision" > "$output/brickwright-revision.txt"
 printf '%s  cc65_2.19-1_amd64.deb\n' "$cc65_sha" > "$prefix/UPSTREAM.sha256"
-printf 'Staged Brickwright %s and cc65 2.19-1 in %s\n' "$revision" "$output"
+printf 'Staged CrispWright %s and cc65 2.19-1 in %s\n' "$revision" "$output"

@@ -9,7 +9,7 @@ const formatMessage = require('format-message');
 // A "build CAD model" C-block holds a model: shape blocks, the transform/group/hole
 // C-blocks below, and ordinary Scratch repeat/if/variables/operators. Running it
 // does NOT execute its body. It hands its own block id to `runtime.cadShapes`
-// (gui lib/bw-cad-blocks.js), which compiles the body to a parametric Brickwright
+// (gui lib/bw-cad-blocks.js), which compiles the body to a parametric CrispWright
 // CAD code body (docs/CAD-BLOCKS-LITE.md). The other blocks do nothing when run on
 // their own. Their words are lib/cadShapesDialect.js, one table for blocks and
 // pseudocode; the input defaults are Brickwright CAD's BLOCK_SHAPES (a test

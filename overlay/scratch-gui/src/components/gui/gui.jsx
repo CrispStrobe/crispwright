@@ -173,7 +173,7 @@ const recordStarterEvent = (type, journeyId) => {
 };
 
 // Tab order of the <TabList> in GUIComponent: 0-2 are upstream's (blocks,
-// costumes, sounds), 3 and 4 are Brickwright's Code and Circuit tabs. The panels
+// costumes, sounds), 3 and 4 are CrispWright's Code and Circuit tabs. The panels
 // are force-rendered, so a panel's own idea of "visible" has to come from here.
 const CODE_TAB_INDEX = 3;
 const CIRCUIT_TAB_INDEX = 4;
@@ -1312,10 +1312,10 @@ const GUIComponent = props => {
         // The board is published in onBoardReady, a separate (later)
         // callback than the circuit publish above — listen to both so the
         // memo re-runs when the board actually exists.
-        window.addEventListener('bw-board-ready', onReady);
+        window.addEventListener('cw-board-ready', onReady);
         return () => {
             window.removeEventListener('bw-circuit-ready', onReady);
-            window.removeEventListener('bw-board-ready', onReady);
+            window.removeEventListener('cw-board-ready', onReady);
         };
     }, []);
     const board = React.useMemo(
@@ -1996,14 +1996,14 @@ const GUIComponent = props => {
                                         title={intl.formatMessage({id: 'gui.gui.circuitTab', defaultMessage: 'Circuit'})}
                                         aria-label={intl.formatMessage({id: 'gui.gui.circuitTab', defaultMessage: 'Circuit'})}>
                                         <span aria-hidden="true" data-bw-tab-icon="">🔌</span>
-                                        <span data-bw-tab-label=""><FormattedMessage defaultMessage="Circuit" description="Brickwright circuit designer tab" id="gui.gui.circuitTab" /></span>
+                                        <span data-bw-tab-label=""><FormattedMessage defaultMessage="Circuit" description="CrispWright circuit designer tab" id="gui.gui.circuitTab" /></span>
                                     </Tab>
                                     {showFpga ? (
                                         <Tab className={tabClassNames.tab}
                                             title={intl.formatMessage({id: 'gui.gui.fpgaTab', defaultMessage: 'FPGA'})}
                                             aria-label={intl.formatMessage({id: 'gui.gui.fpgaTab', defaultMessage: 'FPGA'})}>
                                             <span aria-hidden="true" data-bw-tab-icon="">⬢</span>
-                                            <span data-bw-tab-label=""><FormattedMessage defaultMessage="FPGA" description="Brickwright FPGA/HDL surface tab" id="gui.gui.fpgaTab" /></span>
+                                            <span data-bw-tab-label=""><FormattedMessage defaultMessage="FPGA" description="CrispWright FPGA/HDL surface tab" id="gui.gui.fpgaTab" /></span>
                                         </Tab>
                                     ) : null}
                                     <Tab className={tabClassNames.tab}
@@ -2012,7 +2012,7 @@ const GUIComponent = props => {
                                         <svg aria-hidden="true" data-bw-tab-icon="" viewBox="0 0 24 24" focusable="false">
                                             <path d="M7 8h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2zM12 4v4M9.5 12.5h.01M14.5 12.5h.01M3 12v3M21 12v3M8 21h8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
                                         </svg>
-                                        <span data-bw-tab-label=""><FormattedMessage defaultMessage="Robots" description="Brickwright Robot Lab (3D brick model and physics) tab" id="gui.gui.robotLabTab" /></span>
+                                        <span data-bw-tab-label=""><FormattedMessage defaultMessage="Robots" description="CrispWright Robot Lab (3D brick model and physics) tab" id="gui.gui.robotLabTab" /></span>
                                     </Tab>
                                     {showCad ? <Tab className={tabClassNames.tab}
                                         title={intl.formatMessage({id: 'gui.gui.cadTab', defaultMessage: 'CAD'})}

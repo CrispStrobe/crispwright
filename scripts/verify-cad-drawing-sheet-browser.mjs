@@ -339,7 +339,7 @@ try{
  await dialog(restored).getByLabel('Preview page').selectOption('1');
  await preview(restored).getByText('Rear bracket',{exact:true}).waitFor();
  await preview(restored).getByText(assemblyBlock.number,{exact:true}).waitFor();
- console.log('PASS drawing title blocks, straight and curved model-edge dimensions, multi-jog assembly sections, parts lists, worker-backed assembly and linked sketch drawing sheets in Brickwright: touch controls, live parameters, linked offset sections, aligned and curved dimensions, single and numbered vector PDFs, and SB3 save and reopen');
+ console.log('PASS drawing title blocks, straight and curved model-edge dimensions, multi-jog assembly sections, parts lists, worker-backed assembly and linked sketch drawing sheets in CrispWright: touch controls, live parameters, linked offset sections, aligned and curved dimensions, single and numbered vector PDFs, and SB3 save and reopen');
 }finally{
  await browser.close();
  await rm(dir,{recursive:true,force:true});

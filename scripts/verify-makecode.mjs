@@ -390,7 +390,7 @@ try {
         await closeCodeActions(page);
         await page.getByRole('button', {name: /To blocks|Zu Blöcken/i}).first().click();
         const loaded = await waitFor(() => page.evaluate(() => {
-            const vm = window.__brickwrightStore?.getState().scratchGui.vm;
+            const vm = window.__crispwrightStore?.getState().scratchGui.vm;
             const stage = vm?.runtime.getTargetForStage();
             return {device: vm?.runtime.bwDeviceId, ops: Object.values(stage?.blocks?._blocks || {}).map(b => b.opcode)};
         }), value => value.device === 'cpx' && value.ops.includes('circuitplayground_whengesture'), 30000);
@@ -403,7 +403,7 @@ try {
             elements.map(element => element.getAttribute('fill')));
         const all = (pixels, color) => pixels.length === 10 && pixels.every(p => p === color);
         const nativeState = () => page.evaluate(() => {
-            const vm = window.__brickwrightStore?.getState().scratchGui.vm;
+            const vm = window.__crispwrightStore?.getState().scratchGui.vm;
             const rt = vm?.runtime;
             return {device: rt?.bwDeviceId, stcDevice: rt?.stc?.device,
                 dock: localStorage.getItem('bw-debug-dock'),
@@ -425,7 +425,7 @@ try {
         await page.locator('[data-testid="bw-cpx-gesture-shake"]').click();
         const green = await waitFor(ring, pixels => all(pixels, 'rgb(0, 255, 0)'), 30000);
         check('actual CPX pane shake executes the expression-bodied callback and renders ten green pixels', all(green, 'rgb(0, 255, 0)'));
-        await page.evaluate(() => window.__brickwrightStore.getState().scratchGui.vm.stopAll());
+        await page.evaluate(() => window.__crispwrightStore.getState().scratchGui.vm.stopAll());
         await page.locator('[title="Scratch Stage"], [title="Scratch-Bühne"]').first().click();
         await page.locator('[role="tab"]', {hasText: 'Code'}).first().click();
     }
@@ -561,7 +561,7 @@ try {
         await closeCodeActions(page);
         await page.getByRole('button', {name: /To blocks|Zu Blöcken/i}).first().click({force: true}).catch(() => {});
         const built = await waitFor(() => page.evaluate(() => {
-            const vm = window.__brickwrightStore && window.__brickwrightStore.getState().scratchGui.vm;
+            const vm = window.__crispwrightStore && window.__crispwrightStore.getState().scratchGui.vm;
             return vm ? vm.runtime.targets.filter(t => !t.isStage).map(t => t.getName()) : [];
         }).catch(() => []), names => names.includes('mySprite'), 30000);
         check('⇦ To blocks builds the imported Arcade sprites',
@@ -572,7 +572,7 @@ try {
         // name selected nothing, and the editor showed whichever sprite To blocks
         // auto-selected (the first with scripts: now Game, which has no art).
         const selected = await page.evaluate(() => {
-            const vm = window.__brickwrightStore && window.__brickwrightStore.getState().scratchGui.vm;
+            const vm = window.__crispwrightStore && window.__crispwrightStore.getState().scratchGui.vm;
             const target = vm && vm.runtime.targets.find(t => t.getName && t.getName() === 'mySprite');
             if (!target) return null;
             vm.setEditingTarget(target.id);
@@ -581,7 +581,7 @@ try {
         check('the imported Arcade sprite\'s template can be selected for editing', selected === 'mySprite', String(selected));
         // Its costume carries the art's name, not the creator's default costume1.
         const costumeNames = await page.evaluate(() => {
-            const vm = window.__brickwrightStore && window.__brickwrightStore.getState().scratchGui.vm;
+            const vm = window.__crispwrightStore && window.__crispwrightStore.getState().scratchGui.vm;
             return vm && vm.editingTarget ? vm.editingTarget.getCostumes().map(c => c.name) : [];
         }).catch(() => []);
         check('the imported art\'s costume is named after it', costumeNames[0] === 'mySprite', costumeNames.join(', '));
@@ -639,7 +639,7 @@ try {
     // the export writes a .mkcd (JSON) without compiling.
     {
         const vmRecord = () => page.evaluate(() => {
-            const vm = window.__brickwrightStore && window.__brickwrightStore.getState().scratchGui.vm;
+            const vm = window.__crispwrightStore && window.__crispwrightStore.getState().scratchGui.vm;
             const r = vm && vm.runtime.bwMakeCode;
             return r ? {target: r.target, fingerprint: r.fingerprint, main: r.files && r.files['main.ts']} : null;
         }).catch(() => null);
@@ -664,7 +664,7 @@ try {
             JSON.stringify(imported && {target: imported.target, fingerprint: imported.fingerprint}));
         // Save and reopen through the real .sb3 (zip) path; the record must come back from the file.
         const reopened = await page.evaluate(async () => {
-            const vm = window.__brickwrightStore && window.__brickwrightStore.getState().scratchGui.vm;
+            const vm = window.__crispwrightStore && window.__crispwrightStore.getState().scratchGui.vm;
             if (!vm) return null;
             const sb3 = await (await vm.saveProjectSb3()).arrayBuffer();
             vm.runtime.bwMakeCode = null;
@@ -682,7 +682,7 @@ try {
         // Edit the program: delete one script's top block. The original stays for reference,
         // but no longer describes the program, so the export must come from the blocks.
         const edited = await page.evaluate(() => {
-            const vm = window.__brickwrightStore && window.__brickwrightStore.getState().scratchGui.vm;
+            const vm = window.__crispwrightStore && window.__crispwrightStore.getState().scratchGui.vm;
             const target = vm && vm.runtime.targets.find(t => !t.isStage &&
                 Object.values(t.blocks._blocks).some(b => b.topLevel && !b.shadow));
             if (!target) return null;

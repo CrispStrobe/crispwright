@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: BSD-3-Clause
 # Copyright (c) 2026 Brickwright contributors
-# Read-only check of an installed Brickwright Linux package layout (files, modes,
+# Read-only check of an installed CrispWright Linux package layout (files, modes,
 # ownership, notices). Run inside the installed system, for example:
 #   docker run --rm --network none -v "$PWD/scripts:/check:ro" --entrypoint bash IMAGE /check/verify-spike-linux-installed-layout.sh
 # Prints only check names and PASS/FAIL; never prints file contents. Exit 0 only if all pass.

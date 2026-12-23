@@ -17,9 +17,9 @@ import downloadBlob from '../../lib/download-blob.js';
 const COPY = {
     en: {
         title: 'Kosmos CP1', base: '128 cells', expanded: '256 cells · CP3', expansion: 'CP3 expansion (256 cells)',
-        importRom: 'Import monitor ROM', useIndependentRom: 'Use Brickwright monitor',
-        noRom: 'The bundled Brickwright monitor starts on Run.',
-        independentRomError: 'The bundled Brickwright monitor is missing or damaged.',
+        importRom: 'Import monitor ROM', useIndependentRom: 'Use CrispWright monitor',
+        noRom: 'The bundled CrispWright monitor starts on Run.',
+        independentRomError: 'The bundled CrispWright monitor is missing or damaged.',
         romLocal: 'The project keeps a ROM reference. Select the same monitor again when reopening.',
         run: 'Run CPU', pause: 'Pause CPU', step: 'CPU step', reset: 'Reset CPU',
         running: 'CPU running', paused: 'CPU paused',
@@ -65,9 +65,9 @@ const COPY = {
     },
     de: {
         title: 'Kosmos CP1', base: '128 Zellen', expanded: '256 Zellen · CP3', expansion: 'CP3-Erweiterung (256 Zellen)',
-        importRom: 'Monitor-ROM importieren', useIndependentRom: 'Brickwright-Monitor verwenden',
-        noRom: 'Beim Start wird der eingebaute Brickwright-Monitor verwendet.',
-        independentRomError: 'Der mitgelieferte Brickwright-Monitor fehlt oder ist beschädigt.',
+        importRom: 'Monitor-ROM importieren', useIndependentRom: 'CrispWright-Monitor verwenden',
+        noRom: 'Beim Start wird der eingebaute CrispWright-Monitor verwendet.',
+        independentRomError: 'Der mitgelieferte CrispWright-Monitor fehlt oder ist beschädigt.',
         romLocal: 'Das Projekt speichert eine ROM-Referenz. Wähle beim erneuten Öffnen denselben Monitor.',
         run: 'CPU ausführen', pause: 'CPU pausieren', step: 'CPU-Schritt', reset: 'CPU zurücksetzen',
         running: 'CPU läuft', paused: 'CPU pausiert',

@@ -121,7 +121,7 @@ try {
     const sprites = [...gameSource.matchAll(/^\s*SPRITE\s+([^\s:]+)/gm)].map(match => match[1]);
     assert.ok(sprites.length, 'the selected game source declares sprites');
     await page.waitForFunction(names => {
-        const targets = window.__brickwrightStore?.getState().scratchGui.vm?.runtime?.targets || [];
+        const targets = window.__crispwrightStore?.getState().scratchGui.vm?.runtime?.targets || [];
         return names.every(name => targets.some(target => target.getName() === name && target.blocks.getScripts().length));
     }, sprites);
     console.log(`Code kept the examples chunk cold, surfaced all ${Object.keys(games).length} games and loaded Skyline Swoop into editable source and the VM.`);
@@ -245,7 +245,7 @@ try {
             await selectDevice(target);
             await page.waitForFunction(id => {
                 const code = document.querySelector('.cm-content')?.textContent || '';
-                const runtime = window.__brickwrightStore?.getState().scratchGui.vm?.runtime;
+                const runtime = window.__crispwrightStore?.getState().scratchGui.vm?.runtime;
                 return code.includes(`DEVICE ${id.toUpperCase()}`) && runtime?.bwDeviceId === id &&
                     runtime?.stc?.device?.toLowerCase() === id;
             }, target);
@@ -259,7 +259,7 @@ try {
         await loadExample('i8086-blink');
         await page.waitForFunction(() => {
             const code = document.querySelector('.cm-content')?.textContent || '';
-            const runtime = window.__brickwrightStore?.getState().scratchGui.vm?.runtime;
+            const runtime = window.__crispwrightStore?.getState().scratchGui.vm?.runtime;
             return /DEVICE\s+i8086/i.test(code) && /P2\.0/.test(code) && /WHEN flag clicked/i.test(code) &&
                 runtime?.bwDeviceId === 'i8086' && runtime?.stc?.device?.toLowerCase() === 'i8086';
         });

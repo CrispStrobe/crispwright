@@ -1,7 +1,7 @@
 import {getSelectedRootItems} from '../selection';
 
 /**
- * Brickwright: per-object transparency.
+ * CrispWright: per-object transparency.
  *
  * Scratch's paint editor can only make a COLOUR translucent, through the alpha channel of the
  * fill or stroke picker. That cannot fade a whole object — a shape with both a fill and a stroke

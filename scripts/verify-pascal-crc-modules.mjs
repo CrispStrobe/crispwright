@@ -98,20 +98,20 @@ try {
     const original = await execute(page);
     const edited = await execute(page, original.saved, true);
     const archive = await page.evaluate(async ({saved, fixtureBytes}) => {
-        const {attachBrickwrightState} = await import('/src/lib/bw-project-bundle.js');
+        const {attachCrispwrightState} = await import('/src/lib/bw-project-bundle.js');
         const {CODE_AUTOSAVE_KEY} = await import('/src/lib/hard-reload.js');
         localStorage.setItem(CODE_AUTOSAVE_KEY, saved);
-        const sb3 = await attachBrickwrightState(new Blob([new Uint8Array(fixtureBytes)]));
+        const sb3 = await attachCrispwrightState(new Blob([new Uint8Array(fixtureBytes)]));
         return Array.from(new Uint8Array(await sb3.arrayBuffer()));
     }, {saved: edited.saved, fixtureBytes: Array.from(fixture)});
     await page.close();
 
     const reopened = await openPage();
     const loaded = await reopened.evaluate(async bytes => {
-        const {extractBrickwrightState} = await import('/src/lib/bw-project-bundle.js');
+        const {extractCrispwrightState} = await import('/src/lib/bw-project-bundle.js');
         const {CODE_AUTOSAVE_KEY} = await import('/src/lib/hard-reload.js');
         const previous = localStorage.getItem(CODE_AUTOSAVE_KEY);
-        const {outcome} = await extractBrickwrightState(new Uint8Array(bytes).buffer);
+        const {outcome} = await extractCrispwrightState(new Uint8Array(bytes).buffer);
         return {previous, outcome, saved: localStorage.getItem(CODE_AUTOSAVE_KEY)};
     }, archive);
     assert.equal(loaded.previous, null);

@@ -100,11 +100,11 @@ test('the 2,054-part stress model round-trips through every format, and through 
     try {
         const base = new JSZip();
         base.file('project.json', JSON.stringify({targets: [{isStage: true, name: 'Stage', blocks: {}, costumes: [], sounds: []}], meta: {semver: '3.0.0'}}));
-        const blob = await bundle.attachBrickwrightState(new Blob([await base.generateAsync({type: 'nodebuffer'})]),
+        const blob = await bundle.attachCrispwrightState(new Blob([await base.generateAsync({type: 'nodebuffer'})]),
             {now: () => new Date('2026-10-18T00:00:00.000Z')});
         const sb3 = new Uint8Array(await blob.arrayBuffer());
         values.clear();
-        const result = await bundle.extractBrickwrightState(sb3.buffer);
+        const result = await bundle.extractCrispwrightState(sb3.buffer);
         assert.equal(result.outcome, 'loaded');
         const back = readSimLabStorage(values.get('bw-sim-lab-model-v1'));
         assert.equal(back.record.ldraw, ldraw, 'the .sb3 carries the text byte for byte');

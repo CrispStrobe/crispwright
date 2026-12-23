@@ -10,7 +10,7 @@ import {CircuitDesigner} from '@cardiac-circuit-designer';
 import CardiacHost from '@cardiac-host';
 import {CardiacSurfaces} from '@cardiac-surfaces';
 import {createDebugRunner} from '@cardiac-runner';
-import {attachBrickwrightState} from '@cardiac-project-bundle';
+import {attachCrispwrightState} from '@cardiac-project-bundle';
 import loadProjectFile from '@cardiac-project-load';
 import circuit from '@cardiac-circuit-example';
 
@@ -71,7 +71,7 @@ function App () {
         try {
             current.current?.pause();
             const zip = new JSZip(); zip.file('project.json', JSON.stringify(scratchProject));
-            const saved = await attachBrickwrightState(await zip.generateAsync({type: 'blob'}));
+            const saved = await attachCrispwrightState(await zip.generateAsync({type: 'blob'}));
             const url = URL.createObjectURL(saved), link = document.createElement('a');
             link.download = 'cardiac-browser-proof.sb3'; link.href = url; link.click();
             setTimeout(() => URL.revokeObjectURL(url), 1000); setNotice('Saved CARDIAC project');

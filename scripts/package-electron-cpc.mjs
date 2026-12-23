@@ -55,7 +55,7 @@ export async function cpcPage (root = process.env.CPC_RUNTIME_ROOT) {
         roms: {...roms, os: base64(roms.os), basic: base64(roms.basic),
             upper: roms.upper.map(({slot, bytes}) => ({slot, bytes: base64(bytes)}))},
         notices: [
-            'Brickwright • https://github.com/CrispStrobe/crispwright\n' + license,
+            'CrispWright • https://github.com/CrispStrobe/crispwright\n' + license,
             'CrispBASIC CPC and Electron Starter • https://github.com/CrispStrobe/crispbasic\n' + crispLicense,
             ...notices.map((notice, i) => basename(assets[i + 3]) + '\n' + notice.toString('utf8'))
         ].join('\n\n')

@@ -185,11 +185,11 @@ for (const name of ['LICENSE', 'THIRD-PARTY-NOTICES.md', 'docs/generated/spike-l
 }
 await mkdir(join(packageRoot, 'usr/share/applications'), {recursive: true});
 await writeFile(join(packageRoot, 'usr/share/applications/brickwright.desktop'),
-    '[Desktop Entry]\nType=Application\nName=Brickwright\nExec=brickwright-tauri\nTerminal=false\nCategories=Education;\n');
+    '[Desktop Entry]\nType=Application\nName=CrispWright\nExec=brickwright-tauri\nTerminal=false\nCategories=Education;\n');
 await mkdir(join(packageRoot, 'DEBIAN'));
 const cargo = await readFile(join(repo, 'apps/tauri/src-tauri/Cargo.toml'), 'utf8');
 const version = /^version = "([0-9]+\.[0-9]+\.[0-9]+)"$/m.exec(cargo)?.[1];if (!version) throw new Error('Invalid app package version');
-await writeFile(join(packageRoot, 'DEBIAN/control'), `Package: brickwright\nVersion: ${version}\nArchitecture: amd64\nMaintainer: Brickwright contributors\nDepends: libgtk-3-0, libwebkit2gtk-4.1-0, libstdc++6, zlib1g\nDescription: Brickwright local SPIKE simulation desktop\n`);
+await writeFile(join(packageRoot, 'DEBIAN/control'), `Package: brickwright\nVersion: ${version}\nArchitecture: amd64\nMaintainer: Brickwright contributors\nDepends: libgtk-3-0, libwebkit2gtk-4.1-0, libstdc++6, zlib1g\nDescription: CrispWright local SPIKE simulation desktop\n`);
 await normalizePackageModes(packageRoot, resourceName);
 const deb = join(output, `brickwright_${version}_amd64.deb`);
 execFileSync('dpkg-deb', ['--build', '--root-owner-group', '--threads-max=2', packageRoot, deb], {stdio: 'inherit'});

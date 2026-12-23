@@ -189,7 +189,7 @@ test('CLI distinguishes authored empty branches from named warnings for untransl
     } finally { fs.rmSync(dir, {recursive: true, force: true}); }
 });
 
-test('compiled audit separates PXT compile failures from Brickwright gaps',
+test('compiled audit separates PXT compile failures from CrispWright gaps',
     {skip: hasRuntime('arcade') ? false : 'MakeCode runtime not synced (npm run sync:makecode) — pxt compiler absent'}, () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bw-compat-invalid-source-'));
     try {

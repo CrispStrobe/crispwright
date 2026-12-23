@@ -6,7 +6,7 @@
 // accessible name, toggles as pressed buttons or switches, and, when the pane is
 // narrow, a "More" menu holding whatever does not fit, with full names.
 //
-// Icons are drawn as inline SVG strokes, the way the app's other Brickwright surfaces
+// Icons are drawn as inline SVG strokes, the way the app's other CrispWright surfaces
 // draw theirs (the Code tab's icon in gui.jsx, the Lab's own compact toolbar before
 // this): no icon font, no new dependency, the same picture on every school device.
 //

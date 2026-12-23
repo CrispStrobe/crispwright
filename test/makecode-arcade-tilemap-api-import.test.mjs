@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {arcadeToPseudocode} from '../overlay/scratch-gui/src/lib/bw-makecode/arcade-translate.js';
 
 // Every tiles / Location / TileMapData / sprite-tile API of the pinned PXT
-// tilemap library, one authored call per row, and the Brickwright word it reads as.
+// tilemap library, one authored call per row, and the CrispWright word it reads as.
 const MAP = 'let map = tiles.createTilemap(hex`0100010000`, img`\n.\n`, [img`0`], TileScale.Eight)\n';
 const BASE = 'let hero = sprites.create(img`1`, SpriteKind.Player)\nlet loc = tiles.getTileLocation(1, 1)\nlet t1 = img`2`\n' + MAP;
 

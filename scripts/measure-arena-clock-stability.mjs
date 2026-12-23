@@ -40,7 +40,7 @@ const runAt = async rate => {
     }, starter);
     try {
         await pane.goto(url, {waitUntil: 'domcontentloaded', timeout: 120000});
-        await pane.waitForFunction(() => Boolean(window.__brickwrightVirtualSpike?.hubState), null, {timeout: 120000});
+        await pane.waitForFunction(() => Boolean(window.__crispwrightVirtualSpike?.hubState), null, {timeout: 120000});
         await pane.getByRole('tab', {name: 'Code', exact: true}).click();
         await openSpikeArena(pane);
         await pane.locator('[data-testid="bw-spike-arena-pane"]').waitFor({timeout: 120000});
@@ -59,7 +59,7 @@ const runAt = async rate => {
         // really the measurement of an empty program. The gate itself waits on the
         // same opcodes; so must this, or it is not running the mission at all.
         await pane.waitForFunction(() => {
-            const vm = window.__brickwrightStore?.getState?.()?.scratchGui?.vm;
+            const vm = window.__crispwrightStore?.getState?.()?.scratchGui?.vm;
             const opcodes = new Set((vm?.runtime?.targets || []).flatMap(target =>
                 Object.values(target.blocks?._blocks || {}).map(block => block.opcode)));
             return opcodes.has('spikeprime_isColor') && opcodes.has('spikeprime_steer') &&

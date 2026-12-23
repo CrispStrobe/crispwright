@@ -29,12 +29,12 @@ describe('mounted project consumers obey replacement outcomes', () => {
     });
 
     test('the project loader preflights compatibility and can roll back before reporting success', () => {
-        const inspectAt = loader.indexOf('inspectBrickwrightState(rawFile)');
+        const inspectAt = loader.indexOf('inspectCrispwrightState(rawFile)');
         const loadAt = loader.indexOf('vm.loadProject(rawFile)');
         assert.ok(inspectAt >= 0 && inspectAt < loadAt,
             'sidecar compatibility must be known before Scratch mutates its VM');
         assert.match(loader, /outcome === 'invalid'.*outcome === 'future'/s);
-        assert.match(loader, /rollbackBrickwrightInspection\(bundle\)/,
+        assert.match(loader, /rollbackCrispwrightInspection\(bundle\)/,
             'a VM rejection must restore the auxiliary project snapshot');
     });
 
@@ -209,5 +209,5 @@ test('hidden Circuit replacement preserves the saved supply and live model ident
  load({vcc:4.5,parts:[],wires:[]});assert.equal(model.vcc,4.5);assert.equal(model.board.vcc,4.5);
  load({parts:[],wires:[]});assert.equal(model.vcc,5);assert.equal(model.board.vcc,5);
  assert.equal(host.props.vm.runtime.circuitBoard,model.board);
- assert.deepEqual(announcements,Array(5).fill('bw-board-ready'));
+ assert.deepEqual(announcements,Array(5).fill('cw-board-ready'));
 });

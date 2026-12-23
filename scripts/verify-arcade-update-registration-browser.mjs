@@ -16,25 +16,25 @@ try{
  await page.goto(process.env.BW_BASE_URL || 'http://127.0.0.1:8620/',{waitUntil:'domcontentloaded',timeout:90000});
  report.pageScripts=await page.locator('script[src]').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('src')));
  if(process.env.BW_EXPECT_GUI_BUNDLE)assert.ok(report.pageScripts.some(s=>s.endsWith(process.env.BW_EXPECT_GUI_BUNDLE)));
- await page.waitForFunction(()=>Boolean(window.__brickwrightStore?.getState()?.scratchGui?.vm),null,{timeout:60000});
- await page.evaluate(()=>{const r=window.__brickwrightStore.getState().scratchGui.vm.runtime;window.__bwCallbackErrors=[];r.on('BLOCKS_ERROR',e=>window.__bwCallbackErrors.push(String(e)));});
+ await page.waitForFunction(()=>Boolean(window.__crispwrightStore?.getState()?.scratchGui?.vm),null,{timeout:60000});
+ await page.evaluate(()=>{const r=window.__crispwrightStore.getState().scratchGui.vm.runtime;window.__bwCallbackErrors=[];r.on('BLOCKS_ERROR',e=>window.__bwCallbackErrors.push(String(e)));});
  await page.getByRole('tab',{name:'Code',exact:true}).click();
  const editor=page.locator('[data-testid="bw-code-editor"] .cm-content');await editor.waitFor({state:'visible'});
  await page.getByTestId('bw-device-select').selectOption('arcade');
- await page.waitForFunction(()=>window.__brickwrightStore.getState().scratchGui.vm.runtime.bwDeviceId==='arcade');
+ await page.waitForFunction(()=>window.__crispwrightStore.getState().scratchGui.vm.runtime.bwDeviceId==='arcade');
  const project=makeCodeProjectFile({'main.ts':UPDATE_REGISTRATION_SOURCE,'pxt.json':JSON.stringify({name:'Update registration',dependencies:{device:'*','color-coded-tilemap':'*'},files:['main.ts']})},{target:'arcade',name:'Update registration'});
  await page.getByTestId('bw-open-file').locator('input[type=file]').setInputFiles({name:'update-registration.mkcd',mimeType:'application/json',buffer:Buffer.from(project)});
  await waitForArcadeImport(page, /Imported the Arcade game.*update-registration/);
  await page.getByRole('button',{name:'⇦ To blocks',exact:true}).click();
  await waitForBlocksLoaded(page, {timeout: 30000});
- await page.waitForFunction(()=>window.__brickwrightStore.getState().scratchGui.vm.extensionManager.isExtensionLoaded('arcade'));
+ await page.waitForFunction(()=>window.__crispwrightStore.getState().scratchGui.vm.extensionManager.isExtensionLoaded('arcade'));
  await page.getByRole('tab',{name:'Blocks',exact:true}).click();await editor.waitFor({state:'hidden'});
  await page.getByTitle('Game Console',{exact:true}).click();
  await page.locator('[class*="green-flag_green-flag"]').first().click();
  for(const runs of [1,2]){
   if(runs===2)await page.getByTestId('bw-arcade-a').click();
-  await page.waitForFunction(n=>window.__brickwrightStore.getState().scratchGui.vm.runtime.targets.flatMap(t=>Object.values(t.variables)).some(v=>v.name.replace(/^Game_/,'')==='runs' && v.value===n),runs,{timeout:30000});
-  const values=await page.evaluate(()=>Object.fromEntries(window.__brickwrightStore.getState().scratchGui.vm.runtime.targets.flatMap(t=>Object.values(t.variables)).map(v=>[v.name.replace(/^Game_/,'') ,v.value])));
+  await page.waitForFunction(n=>window.__crispwrightStore.getState().scratchGui.vm.runtime.targets.flatMap(t=>Object.values(t.variables)).some(v=>v.name.replace(/^Game_/,'')==='runs' && v.value===n),runs,{timeout:30000});
+  const values=await page.evaluate(()=>Object.fromEntries(window.__crispwrightStore.getState().scratchGui.vm.runtime.targets.flatMap(t=>Object.values(t.variables)).map(v=>[v.name.replace(/^Game_/,'') ,v.value])));
   report.samples.push({runs,sum:values.sum,order:values.order,completedIntervals:values.completedIntervals});
   assert.equal(values.sum,runs===1?25:54);assert.equal(values.order,runs===1?'IAaB':'IAaBAaB');
  }

@@ -35,7 +35,7 @@ import {validateCodeDocumentRecord} from './code-source-document-record.js';
  * reader. Backwards compatibility is not a promise we maintain, it is a property
  * of the container:
  *
- *   - vanilla Scratch and older Brickwright open our files as ordinary projects
+ *   - vanilla Scratch and older CrispWright open our files as ordinary projects
  *   - we open theirs, find no bundle, and treat that as "legacy, no circuit"
  *
  * A second format would double the load paths and give a user two files to keep
@@ -270,7 +270,7 @@ const replaceProjectState = (storage, next) => {
 };
 
 /** Inspect the archive and normalize its sidecar without mutating browser state. */
-const inspectBrickwrightState = async buffer => {
+const inspectCrispwrightState = async buffer => {
     try {
         const JSZip = await loadJSZip();
         const zip = await JSZip.loadAsync(buffer);
@@ -297,7 +297,7 @@ const inspectBrickwrightState = async buffer => {
 };
 
 /** Apply one already-inspected compatible sidecar and retain rollback material. */
-const applyBrickwrightInspection = (inspection, storage = localStorage) => {
+const applyCrispwrightInspection = (inspection, storage = localStorage) => {
     if (inspection.outcome !== 'loaded' && inspection.outcome !== 'legacy') return inspection;
     const previousPreserved = preservedBundle;
     const previousProjectCommitFailure = projectCommitFailure;
@@ -342,7 +342,7 @@ const applyBrickwrightInspection = (inspection, storage = localStorage) => {
 
 // Call only once the VM has accepted the replacement; its old project cannot
 // be recovered merely by restoring the tab storage preimage.
-const failBrickwrightCommit = error => {
+const failCrispwrightCommit = error => {
     projectCommitFailure = String(error?.message || error || 'project restoration failed');
 };
 
@@ -352,7 +352,7 @@ const failBrickwrightCommit = error => {
  * Do not apply the inspection again: that would replace the original rollback
  * preimage, advance generations and clear live CAD/Logikus state a second time.
  */
-const commitBrickwrightInspection = (applied, storage) => {
+const commitCrispwrightInspection = (applied, storage) => {
     let result;
     try {
         result = !applied || !['loaded', 'legacy'].includes(applied.outcome) || !isRecord(applied.acceptedState) ?
@@ -364,14 +364,14 @@ const commitBrickwrightInspection = (applied, storage) => {
         result = {outcome: 'storage-failed', keys: 0, rolledBack: false, reason: error.message};
     }
     if (result.outcome === 'loaded') projectCommitFailure = null;
-    else failBrickwrightCommit(result.reason);
+    else failCrispwrightCommit(result.reason);
     // A commit has no new load rollback preimage. The initial applied result
     // remains the authority for rollback if the VM rejects the project.
     return result.outcome === 'loaded' ? {outcome: 'loaded', keys: result.keys} : result;
 };
 
 /** Restore auxiliary state when the Scratch half fails after a successful apply. */
-const rollbackBrickwrightInspection = (applied, storage = localStorage) => {
+const rollbackCrispwrightInspection = (applied, storage = localStorage) => {
     if (!applied || !isRecord(applied.previous)) {
         return {outcome: 'storage-failed', rolledBack: false, reason: 'rollback snapshot missing'};
     }
@@ -426,7 +426,7 @@ const loadJSZip = async () => {
 };
 
 /**
- * Add the Brickwright bundle to a freshly serialized .sb3 blob.
+ * Add the CrispWright bundle to a freshly serialized .sb3 blob.
  *
  * Returns the ORIGINAL blob unchanged if there is nothing to add or if the
  * repack fails — saving the Scratch half is strictly better than saving
@@ -438,7 +438,7 @@ const loadJSZip = async () => {
  * @param {object} options - injectable clock for deterministic archive tests
  * @returns {Promise<Blob>} the blob to hand to the download
  */
-const attachBrickwrightState = async (blob, {now = () => new Date(), mutateZip = null, project = null} = {}) => {
+const attachCrispwrightState = async (blob, {now = () => new Date(), mutateZip = null, project = null} = {}) => {
     // Fail before collection and outside the repack fallback: neither a mixed
     // bundle nor a Scratch-only archive may look like a successful save.
     assertProjectStateCommitted();
@@ -517,14 +517,14 @@ const attachBrickwrightState = async (blob, {now = () => new Date(), mutateZip =
 };
 
 /**
- * Restore the Brickwright bundle from a loaded .sb3.
+ * Restore the CrispWright bundle from a loaded .sb3.
  *
  * @param {ArrayBuffer} buffer - the raw file the user opened
  * @returns {Promise<object>} named load outcome and what was restored
  */
-const extractBrickwrightState = async buffer => {
+const extractCrispwrightState = async buffer => {
     try {
-        const inspection = await inspectBrickwrightState(buffer);
+        const inspection = await inspectCrispwrightState(buffer);
         if (inspection.outcome === 'future') {
             preservedBundle = {outcome: 'future', text: inspection.passthroughText, cadText: inspection.cadText};
             return inspection;
@@ -533,7 +533,7 @@ const extractBrickwrightState = async buffer => {
             preservedBundle = null;
             return inspection;
         }
-        return applyBrickwrightInspection(inspection);
+        return applyCrispwrightInspection(inspection);
     } catch (e) {
         // eslint-disable-next-line no-console
         console.warn('[brickwright] could not read tab state from the project', e);
@@ -542,7 +542,7 @@ const extractBrickwrightState = async buffer => {
 };
 
 export {
-    attachBrickwrightState, extractBrickwrightState, inspectBrickwrightState,
-    applyBrickwrightInspection, commitBrickwrightInspection, failBrickwrightCommit, rollbackBrickwrightInspection, parseBundleDocument, replaceProjectState,
+    attachCrispwrightState, extractCrispwrightState, inspectCrispwrightState,
+    applyCrispwrightInspection, commitCrispwrightInspection, failCrispwrightCommit, rollbackCrispwrightInspection, parseBundleDocument, replaceProjectState,
     encodeProjectState, decodeProjectState, isContentKey, BUNDLE_PATH, BUNDLE_FORMAT, BUNDLE_VERSION
 };

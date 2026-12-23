@@ -29,7 +29,7 @@ await mkdir(dist, {recursive: true});
 await writeFile(join(dist, 'index.html'), `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>Code language services qualification</title>
 <style>html,body{height:100%;margin:0;font:14px system-ui}h1{font-size:15px;margin:12px}#app{height:calc(100vh - 60px);display:flex;flex-direction:column;padding:0 12px 12px;box-sizing:border-box}</style>
-</head><body><h1>Brickwright Code: packaged language services</h1><main id="app"></main><script src="/main.js"></script></body></html>`);
+</head><body><h1>CrispWright Code: packaged language services</h1><main id="app"></main><script src="/main.js"></script></body></html>`);
 const build = await new Promise((resolveBuild, rejectBuild) => {
     const compiler = webpack({
         mode: 'development', context: root,

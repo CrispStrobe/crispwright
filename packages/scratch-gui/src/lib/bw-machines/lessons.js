@@ -165,10 +165,10 @@ const TABLE = {
         'cpm.source': 'Project',
         'bbcVideo.title': 'BBC-style video on 6502',
         'bbcVideo.summary': 'Focus the Controller display and press 0–6 to change modes. The 6502 draws both the text and the colour bars into screen RAM.',
-        'bbcVideo.licence': 'Original Brickwright demonstration ROM (BSD-3-Clause).',
+        'bbcVideo.licence': 'Original CrispWright demonstration ROM (BSD-3-Clause).',
         'z80echo.title': 'Z80 ACIA Echo',
         'z80echo.summary': 'Type a line in Controller. The ROM returns each byte through the MC6850 at ports $80 and $81.',
-        'z80echo.licence': 'Original Brickwright demonstration ROM (BSD-3-Clause).',
+        'z80echo.licence': 'Original CrispWright demonstration ROM (BSD-3-Clause).',
         'msbasic.title': 'Microsoft BASIC on 6502',
         'msbasic.summary': 'Run BASIC on the virtual 6502 or open the Ben Eater breadboard with the same ROM. ' +
             'At the OK prompt, try PRINT 2+2 in Controller’s ACIA terminal.',
@@ -213,10 +213,10 @@ const TABLE = {
         'cpm.source': 'Projekt',
         'bbcVideo.title': 'BBC-artige Bildausgabe auf dem 6502',
         'bbcVideo.summary': 'Die Controller-Anzeige anklicken und mit 0–6 den Modus wechseln. Der 6502 zeichnet Text und Farbbalken direkt in den Bildspeicher.',
-        'bbcVideo.licence': 'Brickwright-Demo-ROM (BSD-3-Clause).',
+        'bbcVideo.licence': 'CrispWright-Demo-ROM (BSD-3-Clause).',
         'z80echo.title': 'Z80-ACIA-Echo',
         'z80echo.summary': 'Gib im Controller eine Zeile ein. Das ROM sendet jedes Byte über den MC6850 an den Ports $80 und $81 zurück.',
-        'z80echo.licence': 'Brickwright-Demo-ROM (BSD-3-Clause).',
+        'z80echo.licence': 'CrispWright-Demo-ROM (BSD-3-Clause).',
         'msbasic.title': 'Microsoft BASIC auf 6502',
         'msbasic.summary': 'Starte BASIC auf dem virtuellen 6502 oder öffne das Ben-Eater-Steckbrett mit demselben ROM. ' +
             'Gib nach der OK-Meldung PRINT 2+2 im ACIA-Terminal des Controllers ein.',
@@ -465,7 +465,7 @@ export function lessonMachines (locale) {
             tags: ['lesson', 'video'],
             widgets: [{name: 'BBC-style display', type: 'simplevga', source: 'video',
                 config: {width: 640, height: 256, displayAspect: 4 / 3}}],
-            provenance: {source: 'Brickwright', license: 'BSD-3-Clause'}
+            provenance: {source: 'CrispWright', license: 'BSD-3-Clause'}
         }),
         summary: t('bbcVideo.summary'),
         licence: t('bbcVideo.licence'),

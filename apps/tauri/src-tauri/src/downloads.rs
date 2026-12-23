@@ -53,7 +53,7 @@ pub async fn download_pack(
         .map_err(|e| e.to_string())?;
 
     let client = reqwest::Client::builder()
-        .user_agent("Brickwright")
+        .user_agent("CrispWright")
         .build()
         .map_err(|e| e.to_string())?;
 
@@ -114,7 +114,7 @@ pub async fn download_pack_zip(app: AppHandle, pack: String, url: String) -> Res
         .map_err(|e| e.to_string())?;
 
     let client = reqwest::Client::builder()
-        .user_agent("Brickwright")
+        .user_agent("CrispWright")
         .build()
         .map_err(|e| e.to_string())?;
     let resp = client

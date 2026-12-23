@@ -1235,7 +1235,7 @@ const pseudocodeImporterActions = {
     },
 
     // Export the exact source recovered from an imported MakeCode artefact.
-    // This is deliberately not labelled as a BrickWright->UF2 compiler: edits
+    // This is deliberately not labelled as a CrispWright->UF2 compiler: edits
     // made after translation are not reverse-translated into these files.
     async exportMakeCodeSource () {
         const project = this._makeCodeProject;
@@ -1254,7 +1254,7 @@ const pseudocodeImporterActions = {
             Object.entries(project.files).forEach(([name, source]) => zip.file(name, source));
             zip.file('BRICKWRIGHT-IMPORT.txt',
                 `Recovered ${project.target} source from an imported MakeCode artefact.\n` +
-                'These are the original files, not a reverse translation of later BrickWright edits.\n' +
+                'These are the original files, not a reverse translation of later CrispWright edits.\n' +
                 (edited ?
                     'The program has been changed since it was imported, so these files no longer describe it.\n' : '') +
                 'Open the folder with the MakeCode Asset Explorer/PXT toolchain and compile for your exact board.\n');
@@ -5490,7 +5490,7 @@ ${document.code}` : document.code;
             this.stopCrispBasic();
         };
         const circuitEvents = circuit && typeof window !== 'undefined' ?
-            ['bw-circuit-changed', 'bw-board-ready', 'bw-project-bundle-loaded', 'bw-settings-change',
+            ['bw-circuit-changed', 'cw-board-ready', 'bw-project-bundle-loaded', 'bw-settings-change',
                 'bw-stop-all', 'bw-power-off', 'bw-green-flag',
                 ...(circuit.cad ? ['bw-cad-circuit-bindings-changed', 'bw-cad-toggle', 'bw-cad-simulation-interrupt'] : [])] : [];
         for (const name of circuitEvents) window.addEventListener(name, pendingCircuitChange);
@@ -5659,7 +5659,7 @@ ${document.code}` : document.code;
     },
 
     /**
-     * Run a Brickwright I/O CrispBASIC artifact against the loaded Arduino Uno
+     * Run a CrispWright I/O CrispBASIC artifact against the loaded Arduino Uno
      * circuit: the worker's pin calls reach the circuit solver through the
      * shared CrispBASIC circuit session, and output shows in Controller.
      */

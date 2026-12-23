@@ -18,7 +18,7 @@
 //   even) — every 10 ms; every tick samples the H-bridge drive (−10000…10000)
 //   and the braking flag into the quantum's average (TakeDriveAverage).
 //
-//   FIRMWARE: a re-implementation, with attribution, of Brickwright's NuttX
+//   FIRMWARE: a re-implementation, with attribution, of CrispWright's NuttX
 //   hub program (CrispStrobe/brickwright-spike-prime-fw @ 68735cd + #56,
 //   apps/hubprogram, BSD-3-Clause, Copyright (c) 2026 Brickwright
 //   contributors): motor.c `bw_motor_step` (reference ramp 2000/4000 °/s²,

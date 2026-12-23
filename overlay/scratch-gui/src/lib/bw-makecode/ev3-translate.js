@@ -1,5 +1,5 @@
 /**
- * MakeCode for LEGO MINDSTORMS EV3 (pxt-ev3) -> BrickWright pseudocode,
+ * MakeCode for LEGO MINDSTORMS EV3 (pxt-ev3) -> CrispWright pseudocode,
  * `DEVICE EV3`, whose words are the `ev3comprehensive` blocks.
  *
  * THE TARGET. The EV3 words are sb3-creator's ev3Dialect.js table: one word

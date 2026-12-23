@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the Brickwright EM22 console from ACK's pinned interpreter recipes."""
+"""Build the CrispWright EM22 console from ACK's pinned interpreter recipes."""
 import argparse
 import hashlib
 import json

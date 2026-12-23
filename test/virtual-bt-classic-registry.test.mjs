@@ -126,7 +126,7 @@ test('the WebSocket wrapper: nothing registered falls through to the real socket
     unregister();
     assert.equal(new host.WebSocket(URL).native, true);
     assert.equal(new host.WebSocket(legacy).native, true);
-    host.__brickwrightVirtualSpikeClassicClaim();
+    host.__crispwrightVirtualSpikeClassicClaim();
 });
 
 test('a late reply or close callback from a replaced Classic session cannot affect the new brick', async () => {
@@ -328,7 +328,7 @@ test('an explicit EV3 route stays virtual and offers its brick before the global
     state.setSimulationEnabled(true);
     state.setFirmwareTarget('legacy-v2');
     installSpike(state, {host});
-    t.after(host.__brickwrightVirtualSpikeClassicClaim);
+    t.after(host.__crispwrightVirtualSpikeClassicClaim);
     registerVirtualClassicPeripheral(echo('ev3', 'EV3').peripheral);
     registerVirtualClassicPeripheral(echo('nxt', 'NXT').peripheral);
     await withClassicPeripheral(host, 'ev3', async () => {
@@ -353,7 +353,7 @@ test('a Classic connection does not wrap WebSocket again around the BLE wrapper'
     class NativeSocket {}
     const host = {WebSocket: NativeSocket};
     installSpike(new HubState(), {host}); // at boot
-    t.after(host.__brickwrightVirtualSpikeClassicClaim);
+    t.after(host.__crispwrightVirtualSpikeClassicClaim);
     installBle(host); // when the Robot Lab loads
     const installed = host.WebSocket;
     for (let i = 0; i < 2; i++) {

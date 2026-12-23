@@ -19,7 +19,7 @@ import {
 import BwObjectsPanelComponent from '../components/bw-objects-panel/bw-objects-panel.jsx';
 
 /**
- * Brickwright: the objects tree.
+ * CrispWright: the objects tree.
  *
  * Like the transform panel, the list is read out of paper on every render rather than mirrored
  * into redux — paper owns the z-order, and a mirror would drift. `selectedItems` is the re-render

@@ -27,12 +27,12 @@ try {
         const button = action(name);
         assert.equal(await button.getAttribute('title'), name);
     }
-    const artworkCount = () => page.evaluate(() => window.__brickwrightStore.getState().scratchGui.vm.editingTarget.getCostumes().length);
+    const artworkCount = () => page.evaluate(() => window.__crispwrightStore.getState().scratchGui.vm.editingTarget.getCostumes().length);
     const before = await artworkCount();
     await action('New Costume').click();
-    await page.waitForFunction(count => window.__brickwrightStore.getState().scratchGui.vm.editingTarget.getCostumes().length === count, before + 1);
+    await page.waitForFunction(count => window.__crispwrightStore.getState().scratchGui.vm.editingTarget.getCostumes().length === count, before + 1);
     await page.evaluate(() => {
-        const vm = window.__brickwrightStore.getState().scratchGui.vm;
+        const vm = window.__crispwrightStore.getState().scratchGui.vm;
         vm.updateSvg(vm.editingTarget.currentCostume,
             '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20"><rect x="0" y="0" width="40" height="20"/></svg>', 0, 0);
     });
@@ -41,14 +41,14 @@ try {
     await dialog.getByRole('button', {name: 'Add editable sketch', exact: true}).waitFor();
     await dialog.getByRole('button', {name: 'Close', exact: true}).click();
     await dialog.waitFor({state: 'hidden'});
-    const stageId = await page.evaluate(() => window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage().id);
+    const stageId = await page.evaluate(() => window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage().id);
     await page.getByTestId('bw-image-target').selectOption(stageId);
     const newBackdrop = action('New Backdrop');
     await newBackdrop.waitFor();
     const backdrops = await artworkCount();
     await newBackdrop.click();
     await page.waitForFunction(count => {
-        const stage = window.__brickwrightStore.getState().scratchGui.vm.editingTarget;
+        const stage = window.__crispwrightStore.getState().scratchGui.vm.editingTarget;
         return stage.isStage && stage.getCostumes().length === count;
     }, backdrops + 1);
     await page.setViewportSize({width: 2050, height: 850});

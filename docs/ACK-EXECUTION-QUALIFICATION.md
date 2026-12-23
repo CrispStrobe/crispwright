@@ -704,8 +704,8 @@ Chromium 151.0.7922.34 loaded the gallery record, Code document model,
 `compileAck`, and `runAckExternalEm` from a local origin with external HTTP
 blocked. Both linked images were 3,601 bytes. Each execution returned status 0
 and empty stderr. The browser attached the edited Code document to an SB3 using
-`attachBrickwrightState`. A fresh browser context with empty storage loaded those
-archive bytes through `extractBrickwrightState`, recovered the selected provider
+`attachCrispwrightState`. A fresh browser context with empty storage loaded those
+archive bytes through `extractCrispwrightState`, recovered the selected provider
 and profile, and compiled the same second image.
 
 | ASCII input | Controller text | SHA-256 of editor source (2,912 bytes) | SHA-256 of linked EM44 image |

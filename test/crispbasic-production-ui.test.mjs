@@ -211,7 +211,7 @@ async function runCadSequence(text = cadMethod, {
     }};
     const gui = {vm: {runtime: {circuitBoard: {parts: []}, circuitModel: {}}}};
     const window = {__circuit: {}, __board: gui.vm.runtime.circuitBoard,
-        __brickwrightStore: {getState: () => ({scratchGui: gui})},
+        __crispwrightStore: {getState: () => ({scratchGui: gui})},
         __bwCad: {editor: {session: {state: {document: {id: 'robot-tt-rover'}, revision: 2},
             serialize: () => 'unchanged CAD document'}, whenIdle: async () => {}}}};
     let uploaded = false, blocksSelected = false;

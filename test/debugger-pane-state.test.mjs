@@ -509,7 +509,7 @@ test('a wired gallery ROM waits for the matching circuit and sees its board befo
     host.handleWiredBootReady(old, {}, {ok: true});
     assert.equal(snapshots.length, 0);
     host.handleWiredBootReady(selected, board, {ok: true});
-    assert.deepEqual(snapshots.map(item => item.type), ['bw-board-ready', 'bw-machine-media-load']);
+    assert.deepEqual(snapshots.map(item => item.type), ['cw-board-ready', 'bw-machine-media-load']);
     assert.equal(snapshots[1].board, board);
     assert.equal(snapshots[1].media, media);
     host.handleWiredBootReady(selected, board, {ok: true});

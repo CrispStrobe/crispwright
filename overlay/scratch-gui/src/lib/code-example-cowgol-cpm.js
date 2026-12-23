@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
-// Each lesson uses the common Brickwright console on the Z80 and 8080 CP/M
+// Each lesson uses the common CrispWright console on the Z80 and 8080 CP/M
 // toolchains. The gallery can offer the same source under either profile.
 export const cowgolCpmLessons = [
     ['temperature', 'Convert Celsius to Fahrenheit', 'Celsius in Fahrenheit umrechnen', `

@@ -346,10 +346,13 @@ offers a mat selector, preview and Run A/B controls, so it left KNOWN_DEAD. Sinc
 1200×800 mm plane and records one `{t, x, y, headingDeg, speed, error}` sample per 100 ms of
 simulated time while a run plays on the selected mat's floor ("Put the robot on this mat" loads it
 through `setMat`); `test/robot-mat-telemetry.test.mjs` drives the pane's frame through a scored lap,
-Save Run A and Compare. Only `line-follower-oval` has a world floor (`line-oval`, the same oval at
-1 mm = 1 mm). `obstacle-slalom` and `mission-cargo` map to no floor and say so in the panel: they
-need painted world floors with their obstacles as bodies, which also means new `MATS` entries and
-world challenges for them (`test/bw-sim-challenges.test.mjs` requires one per mat). Only the Web Serial framers are still in KNOWN_DEAD (`test/no-dead-overlay-modules.test.mjs`), with this section as
+Save Run A and Compare. All three challenge mats now have a world floor (`line-oval`, `obstacle-slalom`, `mission-cargo`,
+same 1200 × 800 mm plane at 1 mm = 1 mm) with their gates and zones painted and their obstacles as static
+boxes (the world has boxes only: a round pylon is the square of the same area), and a world challenge each
+(`oval-lap`, `slalom-run`, `cargo-run`); `test/robot-mat-telemetry.test.mjs` scores a scripted run on each and
+`test/bw-sim-robot-floors.test.mjs` checks the geometry against the challenge mats. Not yet: the cargo is not a
+physical load (the pickup counts when the robot's centre enters the zone), and no test drives the Jolt robot into the
+slalom's barriers. Only the Web Serial framers are still in KNOWN_DEAD (`test/no-dead-overlay-modules.test.mjs`), with this section as
 their owner. Each entry leaves in the commit that gives its module a caller.
 
 ### 5.1 The stc12 extension lite ships is missing 8 opcodes the emitter emits — FIXED

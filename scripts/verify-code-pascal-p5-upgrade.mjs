@@ -8,7 +8,7 @@ import {selectCodeLanguage} from './lib-code-actions.mjs';
 import {typeIntoEditor} from './lib/type-into-editor.mjs';
 
 const builds = process.argv.slice(2).map(dir => path.resolve(dir));
-assert.equal(builds.length, 2, 'Pass the previous and next assembled Brickwright build directories.');
+assert.equal(builds.length, 2, 'Pass the previous and next assembled CrispWright build directories.');
 const ids = await Promise.all(builds.map(async (dir, index) => {
     const entries = await readdir(path.join(dir, 'static/pascal-p5'));
     if (index === 0 && entries.includes('worker.mjs')) return '';

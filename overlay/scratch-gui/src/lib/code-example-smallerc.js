@@ -77,7 +77,7 @@ const lessons = [
 export default lessons.map(([id, en, de, declarations, body]) => ({
     id: `c-smallerc-i8086-${id}`, title: {en, de}, language: 'c', machine: 'i8086',
     kind: 'simulator', routes: ['smallerc'], runProfile: 'bw-run-c-8086',
-    source: `/* Brickwright’s 8086 DOS route supplies these output and timing functions. */
+    source: `/* CrispWright’s 8086 DOS route supplies these output and timing functions. */
 ${declarations}
 
 int main(void) {

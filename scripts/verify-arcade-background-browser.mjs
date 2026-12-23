@@ -31,7 +31,7 @@ page.on('console',message=>{if(['error','warning'].includes(message.type()))repo
 const editor=()=>page.getByTestId('bw-code-editor').locator('.cm-content');
 const readCode=()=>editor().evaluate(element=>element.cmTile.root.view.state.doc.toString());
 const stageState=()=>page.evaluate(()=>{
-    const stage=window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage();
+    const stage=window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage();
     const costume=stage.getCostumes()[stage.currentCostume];
     return {id:stage.id,name:costume.name,assetId:costume.asset.assetId,format:costume.asset.dataFormat,bitmapResolution:costume.bitmapResolution,currentCostume:stage.currentCostume};
 });
@@ -62,7 +62,7 @@ const savePixels=async()=>{
     const prior=await stageState();
     await page.getByTestId('bw-pixel-save').click();
     await page.waitForFunction(id=>{
-        const stage=window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage();
+        const stage=window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage();
         return stage.getCostumes()[stage.currentCostume].asset.assetId!==id;
     },prior.assetId);
 };
@@ -133,7 +133,7 @@ try {
     await page.goto(base,{waitUntil:'domcontentloaded',timeout:90000});
     await openCode();
     await page.getByTestId('bw-device-select').selectOption('arcade');
-    await page.waitForFunction(()=>window.__brickwrightStore.getState().scratchGui.vm.runtime.bwDeviceId==='arcade');
+    await page.waitForFunction(()=>window.__crispwrightStore.getState().scratchGui.vm.runtime.bwDeviceId==='arcade');
     await page.getByRole('button',{name:/To blocks/}).first().waitFor({state:'visible'});
     await openStagePixels();
     await panel('more');
@@ -141,7 +141,7 @@ try {
     await page.getByTestId('bw-costume-import-pixel').click();
     await (await svgChooser).setFiles({name:'uniform-background.svg',mimeType:'image/svg+xml',buffer:Buffer.from(UNMARKED_BACKGROUND_SVG)});
     await page.waitForFunction(()=>{
-        const stage=window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage();
+        const stage=window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage();
         return stage.getCostumes()[stage.currentCostume]?.name.includes('uniform-background');
     });
     await page.getByTestId('bw-pixel-canvas').waitFor({state:'visible'});
@@ -161,7 +161,7 @@ try {
     assert.deepEqual(await canvasCorners(),expectedColours(BACKGROUND_CORNERS.map(([x,y])=>[x,y,2])));
     await savePixels();
     const uniformSvg=await page.evaluate(()=>{
-        const stage=window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage();
+        const stage=window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage();
         return stage.getCostumes()[stage.currentCostume].asset.decodeText();
     });
     const uniform=svgToPixels(uniformSvg);assert.equal(uniform.width,160);assert.equal(uniform.height,120);assert.equal(uniform.scale,3);
@@ -172,7 +172,7 @@ try {
     await page.getByTestId('bw-costume-import-pixel').click();
     await (await chooser).setFiles({name:'arcade-background.png',mimeType:'image/png',buffer:backgroundPng(ARCADE_PALETTE)});
     await page.waitForFunction(()=>{
-        const stage=window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage();
+        const stage=window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage();
         return stage.getCostumes()[stage.currentCostume]?.name.includes('arcade-background');
     });
     await page.getByTestId('bw-pixel-canvas').waitFor({state:'visible'});
@@ -217,7 +217,7 @@ try {
     const prior=(await stageState()).id;
     await page.getByRole('button',{name:/To blocks/}).first().click();
     await page.waitForFunction(id=>{
-        const vm=window.__brickwrightStore.getState().scratchGui.vm;
+        const vm=window.__crispwrightStore.getState().scratchGui.vm;
         const button=document.querySelector('button[title^="Compile this"]');
         return vm.runtime.getTargetForStage()?.id!==id&&button&&!button.disabled;
     },prior,{timeout:30000});
@@ -227,14 +227,14 @@ try {
     await page.getByTitle('Game Console',{exact:true}).click();
     await page.locator('[class*="green-flag_green-flag"]:visible').first().click();
     await page.waitForFunction(name=>{
-        const vm=window.__brickwrightStore.getState().scratchGui.vm;
+        const vm=window.__crispwrightStore.getState().scratchGui.vm;
         const stage=vm.runtime.getTargetForStage();
         return stage.getCostumes()[stage.currentCostume].name===name&&
             vm.runtime.targets.some(target=>!target.isStage&&target.getName()==='Game'&&!target.visible)&&
             vm.runtime.renderer._allDrawables[stage.drawableID]?.skin?._svgImageLoaded;
     },backdrop);
     const nativePixels=await page.evaluate(palette=>{
-        const renderer=window.__brickwrightStore.getState().scratchGui.vm.runtime.renderer;
+        const renderer=window.__crispwrightStore.getState().scratchGui.vm.runtime.renderer;
         renderer.draw();
         const canvas=document.createElement('canvas');canvas.width=renderer.canvas.width;canvas.height=renderer.canvas.height;
         const context=canvas.getContext('2d');context.drawImage(renderer.canvas,0,0);
@@ -249,7 +249,7 @@ try {
     },ARCADE_PALETTE);
     report.bwliteRuntime={pixels:nativePixels,corners:AUTHORED_CORNERS.map(([x,y])=>nativePixels[y*160+x]),
         boundary:'Actual Scratch Stage playback; transparent Stage matte is compared separately from native Arcade scene composition.'};
-    assert.deepEqual(report.bwliteRuntime.corners,AUTHORED_CORNERS.map(([, ,colour])=>colour),'actual Brickwright playback shows authored corner pixels');
+    assert.deepEqual(report.bwliteRuntime.corners,AUTHORED_CORNERS.map(([, ,colour])=>colour),'actual CrispWright playback shows authored corner pixels');
     report.journey.push('actual green-flag playback renders the authored full-screen Stage backdrop');
     const after=await archive('code-blocks');sameArtwork(after,before);
     report.journey.push('actual Code apply and return to Blocks retain full-screen background layers and bytes');
@@ -257,7 +257,7 @@ try {
     await page.getByText('Load from your computer',{exact:true}).click();
     const oldStageId=(await stageState()).id;
     await page.locator('body > input[type="file"][accept*=".sb3"]').setInputFiles(after.file);
-    await page.waitForFunction(id=>window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage()?.id!==id,oldStageId);
+    await page.waitForFunction(id=>window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage()?.id!==id,oldStageId);
     await openStagePixels();await panel('more');
     assert.equal(await page.getByTestId('bw-pixel-w').inputValue(),'160');
     assert.equal(await page.getByTestId('bw-pixel-h').inputValue(),'120');
@@ -277,7 +277,7 @@ try {
     const compiled=await compile('arcade',embedded.files);assert.equal(compiled.success,true,JSON.stringify(compiled.diagnostics));
     const original=await runArcadeSim(compiled.outfiles['binary.js'],{ms:1000});assert.equal(original.error,null);
     const screen=original.screen();assert.equal(screen.length,19200);
-    assert.deepEqual(Array.from(screen),nativePixels,'all19200pixels of actual downloaded export match actual Brickwright playback, including transparent Stage composition');
+    assert.deepEqual(Array.from(screen),nativePixels,'all19200pixels of actual downloaded export match actual CrispWright playback, including transparent Stage composition');
     report.originalPxt={compiled:true,pixelsCompared:screen.length,screenSha256:crypto.createHash('sha256').update(screen).digest('hex'),compilerNetworkAttempts:compiled.netAttempts};
     report.bwliteRuntime.originalDifferences=nativePixels.reduce((n,colour,index)=>n+Number(colour!==screen[index]),0);
     assert.equal(report.bwliteRuntime.originalDifferences,0);

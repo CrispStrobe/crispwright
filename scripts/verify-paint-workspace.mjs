@@ -12,7 +12,7 @@ const url = process.env.PROOF_URL || 'http://127.0.0.1:8620/';
 const savedProject = path.join(mkdtempSync(path.join(tmpdir(), 'bw-paint-')), 'opacity.sb3');
 
 const alphaCount = page => page.evaluate(async () => {
-    const costume = window.__brickwrightStore.getState().scratchGui.vm.editingTarget.getCostumes()[0];
+    const costume = window.__crispwrightStore.getState().scratchGui.vm.editingTarget.getCostumes()[0];
     const image = new Image();
     image.src = costume.asset.encodeDataURI();
     await image.decode();
@@ -154,11 +154,11 @@ try {
         'bitmap brush presets have a visible touch-sized control');
         await preset.selectOption('light');
         assert.deepEqual(await page.evaluate(() => {
-            const state = window.__brickwrightStore.getState().scratchPaint;
+            const state = window.__crispwrightStore.getState().scratchPaint;
             return [state.bitBrushSize, state.bitBrushOpacity];
         }), [24, 35], 'the light preset sets both brush size and opacity');
         await page.getByTestId('bw-bitmap-brush-opacity').fill('60');
-        assert.equal(await page.evaluate(() => window.__brickwrightStore.getState().scratchPaint.bitBrushOpacity), 60,
+        assert.equal(await page.evaluate(() => window.__crispwrightStore.getState().scratchPaint.bitBrushOpacity), 60,
             'bitmap brush opacity must be reachable at iPad widths');
         assert.deepEqual(errors, []);
         await page.close();
@@ -170,13 +170,13 @@ try {
     await paint.getByTestId('bw-paint-workspace').waitFor();
     const navigationCanvas = paint.locator('canvas[resize="true"]:visible');
     const matrix = () => paint.evaluate(() => {
-        const view = window.__brickwrightStore.getState().scratchPaint.viewBounds;
+        const view = window.__crispwrightStore.getState().scratchPaint.viewBounds;
         return {tx: view.tx, ty: view.ty};
     });
     const panAndCheck = async (format, dx, dy) => {
         await paint.getByAltText('Zoom In').click();
         const before = await matrix();
-        const asset = await paint.evaluate(() => window.__brickwrightStore.getState().scratchGui.vm
+        const asset = await paint.evaluate(() => window.__crispwrightStore.getState().scratchGui.vm
             .editingTarget.getCostumes()[0].asset.encodeDataURI());
         const box = await navigationCanvas.boundingBox();
         const start = {x: box.x + box.width * .45, y: box.y + box.height * .45};
@@ -192,7 +192,7 @@ try {
         const after = await matrix();
         assert.ok(Math.abs(after.tx - before.tx) > 5 || Math.abs(after.ty - before.ty) > 5,
             `Space-drag pans the ${format} costume`);
-        assert.equal(await paint.evaluate(() => window.__brickwrightStore.getState().scratchGui.vm
+        assert.equal(await paint.evaluate(() => window.__crispwrightStore.getState().scratchGui.vm
             .editingTarget.getCostumes()[0].asset.encodeDataURI()), asset,
         `panning with the ${format} tool does not edit the costume`);
         if (format === 'bitmap brush') {
@@ -207,7 +207,7 @@ try {
     await paint.locator('[class*="paint-editor_mode-selector"] [role="button"][title="Brush"]').click();
     await paint.getByTestId('bw-bitmap-brush-preset').selectOption('fine');
     assert.deepEqual(await paint.evaluate(() => {
-        const state = window.__brickwrightStore.getState().scratchPaint;
+        const state = window.__crispwrightStore.getState().scratchPaint;
         return [state.bitBrushSize, state.bitBrushOpacity];
     }), [2, 100]);
     await paint.getByTestId('bw-bitmap-brush-preset').selectOption('light');
@@ -215,11 +215,11 @@ try {
     await paint.getByTestId('bw-bitmap-brush-opacity').fill('50');
     assert.equal(await paint.getByTestId('bw-bitmap-brush-preset').inputValue(), 'custom',
         'manual adjustment remains available after choosing a preset');
-    await paint.evaluate(() => window.__brickwrightStore.dispatch({
+    await paint.evaluate(() => window.__crispwrightStore.dispatch({
         type: 'scratch-paint/fill-style/CHANGE_FILL_COLOR', color: '#ff0000'
     }));
     const beforeOpacity = await alphaCount(paint);
-    const beforeAsset = await paint.evaluate(() => window.__brickwrightStore.getState().scratchGui.vm
+    const beforeAsset = await paint.evaluate(() => window.__crispwrightStore.getState().scratchGui.vm
         .editingTarget.getCostumes()[0].asset.encodeDataURI());
     const bitmapCanvas = await paint.locator('canvas[resize="true"]:visible').boundingBox();
     await paint.mouse.move(bitmapCanvas.x + bitmapCanvas.width * 0.38,
@@ -228,10 +228,10 @@ try {
     await paint.mouse.move(bitmapCanvas.x + bitmapCanvas.width * 0.48,
         bitmapCanvas.y + bitmapCanvas.height * 0.17, {steps: 20});
     await paint.mouse.up();
-    await paint.waitForFunction(previous => window.__brickwrightStore.getState().scratchGui.vm
+    await paint.waitForFunction(previous => window.__crispwrightStore.getState().scratchGui.vm
         .editingTarget.getCostumes()[0].asset.encodeDataURI() !== previous, beforeAsset);
     const strokeAlpha = await paint.evaluate(async () => {
-        const costume = window.__brickwrightStore.getState().scratchGui.vm.editingTarget.getCostumes()[0];
+        const costume = window.__crispwrightStore.getState().scratchGui.vm.editingTarget.getCostumes()[0];
         const image = new Image();
         image.src = costume.asset.encodeDataURI();
         await image.decode();
@@ -257,7 +257,7 @@ try {
     const paintedOpacity = await alphaCount(paint);
     assert.ok(paintedOpacity >= beforeOpacity + 50,
         'a single 50% bitmap brush dab must leave semitransparent PNG pixels');
-    await paint.evaluate(() => window.__brickwrightStore.dispatch({
+    await paint.evaluate(() => window.__crispwrightStore.dispatch({
         type: 'scratch-paint/fill-style/CHANGE_FILL_COLOR', color: '#0000ff'
     }));
     const sampler = paint.getByTestId('bw-bitmap-sample-color');
@@ -268,7 +268,7 @@ try {
     await paint.locator('[class*="color-picker-wrapper"]').waitFor();
     await paint.mouse.click(bitmapCanvas.x + bitmapCanvas.width * 0.38,
         bitmapCanvas.y + bitmapCanvas.height * 0.17);
-    await paint.waitForFunction(() => window.__brickwrightStore.getState().scratchPaint.color.fillColor.primary === '#ff0000');
+    await paint.waitForFunction(() => window.__crispwrightStore.getState().scratchPaint.color.fillColor.primary === '#ff0000');
     assert.equal(await sampler.getAttribute('aria-pressed'), 'false', 'sampling returns to the brush');
     await paint.getByText('File', {exact: true}).click();
     const download = paint.waitForEvent('download');
@@ -290,7 +290,7 @@ try {
     // Exercise the real tools and read the VM's actual exported SVG. This reader
     // imports neither Paper nor the shape producer, and applies serialized SVG transforms.
     const exportedPaths = () => paint.evaluate(() => {
-        const target = window.__brickwrightStore.getState().scratchGui.vm.editingTarget;
+        const target = window.__crispwrightStore.getState().scratchGui.vm.editingTarget;
         const costume = target.getCostumes()[target.currentCostume];
         const holder = document.createElement('div');
         holder.style.cssText = 'position:absolute;left:0;top:0;visibility:hidden;pointer-events:none';
@@ -307,10 +307,10 @@ try {
     for (const star of [false, true]) {
         for (const count of star ? [5] : [3, 5, 6]) {
             for (const [width, height] of [[140, 60], [60, 140]]) {
-                const previousCount = await paint.evaluate(() => window.__brickwrightStore.getState().scratchGui.vm.editingTarget.getCostumes().length);
+                const previousCount = await paint.evaluate(() => window.__crispwrightStore.getState().scratchGui.vm.editingTarget.getCostumes().length);
                 await paint.getByTestId('bw-file-menu-trigger').click();
                 await paint.getByRole('menuitem', {name: 'Paint', exact: true}).click();
-                await paint.waitForFunction(previous => window.__brickwrightStore.getState().scratchGui.vm.editingTarget.getCostumes().length === previous + 1, previousCount);
+                await paint.waitForFunction(previous => window.__crispwrightStore.getState().scratchGui.vm.editingTarget.getCostumes().length === previous + 1, previousCount);
                 await paint.getByTestId('bw-paint-workspace').waitFor();
                 await paint.locator(`[class*="paint-editor_mode-selector"] [role="button"][title="${star ? 'Star' : 'Polygon'}"]`).click();
                 const showProperties = paint.getByRole('button', {name: 'Show properties', exact: true});
@@ -319,7 +319,7 @@ try {
                 await sides.fill(String(count));
                 await sides.press('Enter');
                 const original = await paint.evaluate(() => {
-                    const target = window.__brickwrightStore.getState().scratchGui.vm.editingTarget;
+                    const target = window.__crispwrightStore.getState().scratchGui.vm.editingTarget;
                     return target.getCostumes()[target.currentCostume].asset.assetId;
                 });
                 const canvas = await paint.locator('canvas[resize="true"]:visible').boundingBox();
@@ -329,7 +329,7 @@ try {
                 await paint.mouse.move(x + width, y + height, {steps: 8});
                 await paint.mouse.up();
                 await paint.waitForFunction(before => {
-                    const target = window.__brickwrightStore.getState().scratchGui.vm.editingTarget;
+                    const target = window.__crispwrightStore.getState().scratchGui.vm.editingTarget;
                     return target.getCostumes()[target.currentCostume].asset.assetId !== before;
                 }, original);
                 const paths = await exportedPaths();

@@ -186,7 +186,7 @@ test('supported Apple depth capture stores synchronized RGB-D and unsupported ho
     assert.equal(extension.depthStatus(), 'RGB only');
 
     const calls = [];
-    globalThis.__BRICKWRIGHT_DEPTH__ = {
+    globalThis.__CRISPWRIGHT_DEPTH__ = {
         available: true,
         running: false,
         label: 'Apple LiDAR scene depth',
@@ -214,7 +214,7 @@ test('supported Apple depth capture stores synchronized RGB-D and unsupported ho
         assert.deepEqual(extension._store.lastFrame.metadata.calibration.intrinsics,
             [1, 0, 0, 0, 1, 0, 0, 0, 1]);
     } finally {
-        delete globalThis.__BRICKWRIGHT_DEPTH__;
+        delete globalThis.__CRISPWRIGHT_DEPTH__;
     }
 });
 

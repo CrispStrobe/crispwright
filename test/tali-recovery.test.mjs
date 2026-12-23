@@ -180,7 +180,7 @@ test('the wired Tali worksheet follows the extracted board and stops on a circui
     const editor = Object.assign(new CircuitTab(), fixture);
     editor._wiredExample.isCurrent = () => ownership.current;
     editor.handleWiredBootReady(editor.state.circuitData, fixture.board, callback);
-    assert.deepEqual(events.map(event => event.type), ['bw-board-ready', 'bw-machine-media-load']);
+    assert.deepEqual(events.map(event => event.type), ['cw-board-ready', 'bw-machine-media-load']);
     const media = events[1].detail;
     assert.equal(media.wired6502Board, fixture.board);
     assert.equal(media.machineConfig6502.pacedConsole, 'acia');

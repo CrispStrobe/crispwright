@@ -4,7 +4,7 @@ import {chromium} from 'playwright';
 import {selectCodeLanguage} from './lib-code-actions.mjs';
 
 const [url, ...requested] = process.argv.slice(2);
-assert.ok(url, 'Pass the assembled Brickwright URL with hosted Cowgol enabled.');
+assert.ok(url, 'Pass the assembled CrispWright URL with hosted Cowgol enabled.');
 const machines = new Map([
     ['i8086', 'dos'], ['i80386', 'dos'], ['riscv32', 'riscv32'], ['eater6502', 'eater6502'],
     ['arduino-uno', 'atmega328p'], ['atmega328p', 'atmega328p'],

@@ -17,7 +17,7 @@
 import {
     Esp32SimBridge,
     DEFAULT_ESP32SIM_WASM_URL,
-    BRICKWRIGHT_NUS,
+    CRISPWRIGHT_NUS,
     BT_RX_TAG,
     LE_HANDLE_MIN,
     BREDR_HANDLE_MIN,
@@ -914,7 +914,7 @@ export class Esp32BridgeSimHarness {
             rssi: -45,
             adv: advBytes,
             scanResponse: rspBytes,
-            serviceUuid: BRICKWRIGHT_NUS.SERVICE_UUID
+            serviceUuid: CRISPWRIGHT_NUS.SERVICE_UUID
         };
         this.bridge.advertising = true;
         this.airPackets.push({direction: 'tx', space: 'ble:adv', toAddr: null, pkt});

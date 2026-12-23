@@ -56,7 +56,7 @@ export function divergenceFrames(orig, bw, scriptResult) {
 
 /**
  * Analyze one program source. Returns {class, scripts:{name:{...}}, timings}.
- * `opts.brickwrightSource` runs a different program on the Brickwright side (tests use it to plant a known divergence).
+ * `opts.brickwrightSource` runs a different program on the CrispWright side (tests use it to plant a known divergence).
  * `opts`: seconds, fps, seed, entropy, scripts, timeoutMs {original, brickwright}, workDir, keepFrames.
  */
 export async function analyzeProgram(source, opts) {

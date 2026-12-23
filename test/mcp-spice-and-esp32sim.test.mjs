@@ -16,7 +16,7 @@ import {
     LE_HANDLE_MIN,
     L2CAP_CID_ATT,
     MOULD_KING_COMPANY_ID,
-    BRICKWRIGHT_NUS,
+    CRISPWRIGHT_NUS,
     encodeMouldKingAdv,
     decodeMouldKingAdv,
     parseBtAddr,
@@ -460,7 +460,7 @@ test('Esp32SimBridge bridges BLE Adv 0xFFF0 Mould King, BLE GATT NUS, Classic BT
         deliver: pkt => receivedAdv.push(pkt)
     });
 
-    // Virtual Brickwright NUS peripheral on ble:gatt
+    // Virtual CrispWright NUS peripheral on ble:gatt
     const nusAddr = 'B0:01:02:03:04:05';
     const nusPeer = airBus.joinAir('ble:gatt:test', {
         addr: () => nusAddr,
@@ -583,7 +583,7 @@ test('Esp32SimBridge bridges BLE Adv 0xFFF0 Mould King, BLE GATT NUS, Classic BT
     assert.equal(decodedMk.channels.B, -1);
 
     // Verify BLE GATT NUS peer received connect + ATT PDU
-    assert.equal(BRICKWRIGHT_NUS.SERVICE_UUID, '6e400001-b5a3-f393-e0a9-e50e24dcca9e');
+    assert.equal(CRISPWRIGHT_NUS.SERVICE_UUID, '6e400001-b5a3-f393-e0a9-e50e24dcca9e');
     assert.equal(receivedGatt.length, 2);
     assert.equal(receivedGatt[0].type, 'gatt-connect');
     assert.deepEqual(receivedGatt[1].pdu, nusWritePdu);

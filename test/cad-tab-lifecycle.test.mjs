@@ -10,7 +10,7 @@ import * as editorOverflow from '../overlay/scratch-gui/src/components/tw-pseudo
 import * as cameraPreferences from '../overlay/scratch-gui/src/lib/bw-camera-preferences.js';
 import * as project from '../overlay/scratch-gui/src/lib/bw-cad-project.js';
 import * as sdk from '../overlay/scratch-gui/static/cad-sdk/sdk.js';
-import {attachBrickwrightState, inspectBrickwrightState, applyBrickwrightInspection,
+import {attachCrispwrightState, inspectCrispwrightState, applyCrispwrightInspection,
     BUNDLE_PATH, BUNDLE_FORMAT, BUNDLE_VERSION} from '../overlay/scratch-gui/src/lib/bw-project-bundle.js';
 
 const gui = createRequire(process.env.BW_INTEGRATED_ROOT ?
@@ -101,15 +101,15 @@ async function fixture ({text = documentText('First project'), loadSDK} = {}) {
             zip.file('project.json', '{"targets":[]}');
             if (cad !== null) zip.file(project.CAD_PROJECT_PATH, cad);
             if (!legacy) zip.file(BUNDLE_PATH, JSON.stringify({format: BUNDLE_FORMAT, version: BUNDLE_VERSION, state: {}}));
-            const inspection = await inspectBrickwrightState(await zip.generateAsync({type: 'arraybuffer'}));
+            const inspection = await inspectCrispwrightState(await zip.generateAsync({type: 'arraybuffer'}));
             await flush(() => {
-                const applied = applyBrickwrightInspection(inspection);
+                const applied = applyCrispwrightInspection(inspection);
                 window.dispatchEvent(new CustomEvent('bw-project-bundle-loaded', {detail: applied}));
             });
         },
         async savedCad () {
             const zip = new JSZip(); zip.file('project.json', '{"targets":[]}');
-            const saved = await attachBrickwrightState(await zip.generateAsync({type: 'blob'}));
+            const saved = await attachCrispwrightState(await zip.generateAsync({type: 'blob'}));
             return (await JSZip.loadAsync(await saved.arrayBuffer())).file(project.CAD_PROJECT_PATH)?.async('text');
         },
         async close () {

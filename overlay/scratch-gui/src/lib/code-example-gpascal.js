@@ -4,7 +4,7 @@ import {GPASCAL_ACTION} from './bw-machines/gpascal.js';
 const lessons = [
     ['greeting', 'A first message', 'Eine erste Nachricht', `
 begin
-  writeln("Hello, Brickwright!")
+  writeln("Hello, CrispWright!")
 end.`],
     ['rectangle-area', 'Area of a rectangle', 'Fläche eines Rechtecks', `
 begin

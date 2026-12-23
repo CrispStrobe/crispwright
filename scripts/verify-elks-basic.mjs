@@ -7,7 +7,7 @@ import {typeIntoEditor} from './lib/type-into-editor.mjs';
 import {readDosFloppyFiles} from '../overlay/scratch-gui/src/lib/bw-machines/kim1-xkim-fat.js';
 
 const [url] = process.argv.slice(2);
-assert.ok(url, 'Pass the URL of the built Brickwright GUI.');
+assert.ok(url, 'Pass the URL of the built CrispWright GUI.');
 const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
 try {
     const page = await browser.newPage({viewport: {width: 1500, height: 990}, locale: 'en-US', serviceWorkers: 'block'});

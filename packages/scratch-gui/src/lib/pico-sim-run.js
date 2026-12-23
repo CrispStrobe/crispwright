@@ -113,7 +113,7 @@ async function startPicoSimRunOwned ({image, vm, stc, py, live = false, onStatus
         // It owns neither the successor's canvas binding nor its observation.
         if (board && vm && vm.runtime && vm.runtime.bwRunBoard === board) {
             delete vm.runtime.bwRunBoard;
-            if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('bw-board-ready'));
+            if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('cw-board-ready'));
         }
         if (observation && typeof window !== 'undefined' && window.__bwPicoSim === observation) {
             try {
@@ -231,7 +231,7 @@ async function startPicoSimRunOwned ({image, vm, stc, py, live = false, onStatus
         // Publish only after the complete initial controller/USB epoch exists. A
         // constructor failure must not leave a dead run board on the canvas.
         if (vm && vm.runtime) vm.runtime.bwRunBoard = board;
-        if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('bw-board-ready'));
+        if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('cw-board-ready'));
         requireActive();
 
         // Read-only observability for the browser gate — it reads this to localize a

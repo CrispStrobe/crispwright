@@ -40,7 +40,7 @@ const fresh = async () => {
 };
 const readMaps = () => page.evaluate(() => {
     const maps = [];
-    for (const target of window.__brickwrightStore.getState().scratchGui.vm.runtime.targets) {
+    for (const target of window.__crispwrightStore.getState().scratchGui.vm.runtime.targets) {
         if (!target.isOriginal) continue;
         const blocks = target.blocks._blocks;
         for (const block of Object.values(blocks)) if (block.opcode === 'arcade_setTilemap') {
@@ -55,7 +55,7 @@ const importFile = async file => {
     await page.getByTestId('bw-open-file').locator('input[type=file]').setInputFiles(file);
     await waitForArcadeImport(page, /Imported the Arcade game/, {timeout: 60000});
     await page.getByRole('button', {name: /To blocks|Zu Blöcken/i}).first().click();
-    await page.waitForFunction(() => window.__brickwrightStore?.getState().scratchGui.vm.runtime.targets.reduce((count, target) => count +
+    await page.waitForFunction(() => window.__crispwrightStore?.getState().scratchGui.vm.runtime.targets.reduce((count, target) => count +
         (target.isOriginal ? Object.values(target.blocks._blocks).filter(block => block.opcode === 'arcade_setTilemap').length : 0), 0) === 2, null, {timeout: 60000});
 };
 const painter = async () => {
@@ -93,7 +93,7 @@ try {
     await page.getByText('File', {exact: true}).first().click();
     await page.getByText('Load from your computer', {exact: true}).click();
     await page.locator('body > input[type="file"][accept*=".sb3"]').setInputFiles(sb3);
-    await page.waitForFunction(() => window.__brickwrightStore?.getState().scratchGui.vm.runtime.targets.reduce((count, target) => count +
+    await page.waitForFunction(() => window.__crispwrightStore?.getState().scratchGui.vm.runtime.targets.reduce((count, target) => count +
         (target.isOriginal ? Object.values(target.blocks._blocks).filter(block => block.opcode === 'arcade_setTilemap').length : 0), 0) === 2, null, {timeout: 60000});
     const reopened = await readMaps();
     check('File reload keeps shared IDs, labels and edited pixels', reopened.length === 2 && reopened.every(map => editedTile(map.images[1])));

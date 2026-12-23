@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Stream a small, explicit Brickwright SPIKE pseudocode subset over USB.
+"""Stream a small, explicit CrispWright SPIKE pseudocode subset over USB.
 
 The hub must run LEGO MINDSTORMS MicroPython (tested with 3.2.36). This uses
-the same hub.port motor calls as the legacy Brickwright extension, one REPL
+the same hub.port motor calls as the legacy CrispWright extension, one REPL
 command at a time. It does not upload a program or alter firmware.
 """
 
@@ -102,7 +102,7 @@ class Repl:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("program", nargs="?", help="Brickwright SPIKE pseudocode file")
+    parser.add_argument("program", nargs="?", help="CrispWright SPIKE pseudocode file")
     parser.add_argument("--port", help="USB serial port; autodetected when omitted")
     parser.add_argument("--probe", action="store_true", help="show attached devices and sensor readings")
     args = parser.parse_args()

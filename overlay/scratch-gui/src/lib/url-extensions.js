@@ -1,4 +1,4 @@
-// Brickwright: load extensions named in the URL on startup, e.g.
+// CrispWright: load extensions named in the URL on startup, e.g.
 //   ?extension=https://host/ext.mjs
 // Repeatable (?extension=a&extension=b) or comma-separated. Mirrors Xcratch's
 // ?extension= and TurboWarp's URL loading, reusing the extension manager.
@@ -24,7 +24,7 @@ const collectUrls = () => {
 
 const getVm = () => {
     try {
-        return window.__brickwrightStore.getState().scratchGui.vm;
+        return window.__crispwrightStore.getState().scratchGui.vm;
     } catch (e) {
         return null;
     }

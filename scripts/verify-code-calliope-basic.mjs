@@ -7,7 +7,7 @@ import {CALLIOPE_BASIC_PROFILE, CALLIOPE_BASIC_RUN_ACTION, CALLIOPE_BASIC_TARGET
     from '../overlay/scratch-gui/src/lib/bw-debug/calliope-basic-firmware.js';
 
 const [url, compiler] = process.argv.slice(2);
-assert.ok(url && compiler, 'Pass the assembled Brickwright URL and Calliope compiler endpoint.');
+assert.ok(url && compiler, 'Pass the assembled CrispWright URL and Calliope compiler endpoint.');
 const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
 const page = await browser.newPage({viewport: {width: 1600, height: 980}, locale: 'en-US', serviceWorkers: 'block'});
 try {

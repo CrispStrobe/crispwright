@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Serve the USB-connected MINDSTORMS hub to Brickwright on the local network."""
+"""Serve the USB-connected MINDSTORMS hub to CrispWright on the local network."""
 
 import argparse
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -97,16 +97,16 @@ def main():
                 self._headers(400)
                 self.wfile.write(json.dumps({"error": str(exc)}).encode())
 
-    print(f"Brickwright SPIKE USB bridge listening on {args.listen}:{args.tcp_port}", flush=True)
+    print(f"CrispWright SPIKE USB bridge listening on {args.listen}:{args.tcp_port}", flush=True)
     hostname = socket.gethostname()
     if "." not in hostname:
         hostname += ".local"
     print(f"Mac bridge URL: http://{hostname}:{args.tcp_port}", flush=True)
-    print(f"Enter this token in Brickwright: {token}", flush=True)
+    print(f"Enter this token in CrispWright: {token}", flush=True)
     try:
         HTTPServer((args.listen, args.tcp_port), Handler).serve_forever()
     except KeyboardInterrupt:
-        print("Brickwright SPIKE USB bridge stopped", flush=True)
+        print("CrispWright SPIKE USB bridge stopped", flush=True)
 
 
 if __name__ == "__main__":

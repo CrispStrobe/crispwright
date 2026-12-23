@@ -16,9 +16,9 @@ fn build(app:&tauri::AppHandle,s:Snapshot)->tauri::Result<()> {
     let menu=Menu::new(app)?;
     #[cfg(target_os = "macos")]
     {
-        let about = MenuItem::with_id(app, "app:about", "About Brickwright", true, None::<&str>)?;
-        let reload = MenuItem::with_id(app, "app:reload", "Hard Reload Brickwright", true, None::<&str>)?;
-        let application = SubmenuBuilder::new(app, "Brickwright")
+        let about = MenuItem::with_id(app, "app:about", "About CrispWright", true, None::<&str>)?;
+        let reload = MenuItem::with_id(app, "app:reload", "Hard Reload CrispWright", true, None::<&str>)?;
+        let application = SubmenuBuilder::new(app, "CrispWright")
             .item(&about)
             .item(&reload)
             .separator()

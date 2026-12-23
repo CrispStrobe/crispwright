@@ -99,7 +99,7 @@ import aboutIcon from './icon--about.svg';
 import fileIcon from './icon--file.svg';
 import editIcon from './icon--edit.svg';
 
-import scratchLogo from './brick-robot.svg'; // Brickwright: robot mascot in place of the Scratch logo
+import scratchLogo from './brick-robot.svg'; // CrispWright: robot mascot in place of the Scratch logo
 import ninetiesLogo from './nineties_logo.svg';
 import catLogo from './cat_logo.svg';
 import prehistoricLogo from './prehistoric-logo.svg';
@@ -208,7 +208,7 @@ class MenuBar extends React.Component {
             'handleGlobalUndo',
             'handleGlobalRedo'
         ]);
-        // Local UI state for the Brickwright offline-library dialog (native app
+        // Local UI state for the CrispWright offline-library dialog (native app
         // only). Kept out of Redux — it's app-specific and self-contained.
         this.state = {
             offlineLibraryOpen: false,
@@ -641,7 +641,7 @@ class MenuBar extends React.Component {
                                 onClick={this.props.onClickLogo}
                             />
                         </div>
-                        {/* Brickwright: the running build's commit, and the About box behind it.
+                        {/* CrispWright: the running build's commit, and the About box behind it.
                             A page that cannot say which version it is makes every bug report
                             ambiguous — stale tab, undeployed fix and real regression all look
                             identical from the outside. */}
@@ -688,7 +688,7 @@ class MenuBar extends React.Component {
                                         }}>
                                             <FormattedMessage
                                                 defaultMessage="CrispWright lessons…"
-                                                description="Open the interactive Brickwright lessons library"
+                                                description="Open the interactive CrispWright lessons library"
                                                 id="gui.menuBar.brickwrightLessons"
                                             />
                                         </MenuItem>

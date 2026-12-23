@@ -96,7 +96,7 @@ try {
         await page.goto(url, {waitUntil: 'domcontentloaded', timeout: 90000});
         stage = 'await-target';
         await page.waitForFunction(() => Boolean(
-            window.__brickwrightStore?.getState()?.scratchGui?.targets?.editingTarget
+            window.__crispwrightStore?.getState()?.scratchGui?.targets?.editingTarget
         ), null, {timeout: 60000});
         stage = 'bind-tab';
         const tab = page.locator('[role="tab"]:visible').filter({hasText: /^Code$/});
@@ -220,7 +220,7 @@ const prepareCandidatePage = async (storage = {}) => {
         const bind = async () => {
             await page.goto(url, {waitUntil: 'domcontentloaded', timeout: 90000});
             await page.waitForFunction(() => Boolean(
-                window.__brickwrightStore?.getState()?.scratchGui?.targets?.editingTarget
+                window.__crispwrightStore?.getState()?.scratchGui?.targets?.editingTarget
             ), null, {timeout: 60000});
             const tab = page.locator('[role="tab"]:visible').filter({hasText: /^Code$/});
             await tab.waitFor({timeout: 30000});
@@ -333,7 +333,7 @@ if (!eagerBaseline) {
                 }, marker);
             } else if (kind === 'circuit') {
                 await page.evaluate(code => {
-                    const vm = window.__brickwrightStore.getState().scratchGui.vm;
+                    const vm = window.__crispwrightStore.getState().scratchGui.vm;
                     vm.runtime.bwPseudocodeSource = code;
                     vm.runtime.emit('PROJECT_CHANGED');
                 }, marker);

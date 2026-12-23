@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import JSZip from 'jszip';
-import {encodeProjectState, decodeProjectState, attachBrickwrightState, extractBrickwrightState,
+import {encodeProjectState, decodeProjectState, attachCrispwrightState, extractCrispwrightState,
     BUNDLE_PATH, replaceProjectState} from '../overlay/scratch-gui/src/lib/bw-project-bundle.js';
 
 const draft = () => ({format: 'brickwright.cp1-workspace', version: 1,
@@ -46,13 +46,13 @@ test('real sb3 archive carries the draft without changing Scratch project.json o
     try {
         const zip = new JSZip(); zip.file('project.json', JSON.stringify(project));
         const base = await zip.generateAsync({type: 'nodebuffer'});
-        const saved = await attachBrickwrightState(new Blob([base]));
+        const saved = await attachCrispwrightState(new Blob([base]));
         const opened = await JSZip.loadAsync(await saved.arrayBuffer());
         assert.deepEqual(JSON.parse(await opened.file('project.json').async('text')), project);
         const bundle = JSON.parse(await opened.file(BUNDLE_PATH).async('text'));
         assert.deepEqual(bundle.state.cp1, workspace);
         globalThis.localStorage = storage({'bw-theme': 'dark'});
-        const result = await extractBrickwrightState(await saved.arrayBuffer());
+        const result = await extractCrispwrightState(await saved.arrayBuffer());
         assert.equal(result.outcome, 'loaded');
         assert.deepEqual(JSON.parse(globalThis.localStorage.getItem('bw-cp1-workspace')), workspace);
         assert.equal(globalThis.localStorage.getItem('bw-theme'), 'dark');

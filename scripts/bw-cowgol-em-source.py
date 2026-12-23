@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: BSD-3-Clause
-"""Use Cowgol's native EM source driver and Brickwright's bundled ACK linker."""
+"""Use Cowgol's native EM source driver and CrispWright's bundled ACK linker."""
 
 import json
 from pathlib import Path

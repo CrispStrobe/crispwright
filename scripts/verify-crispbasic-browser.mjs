@@ -105,7 +105,7 @@ before(async () => {
     dynamic.set('/vendor/react-dom.js', await readFile(resolve(dirname(rootRequire.resolve('react-dom/package.json')), 'umd/react-dom.production.min.js')));
     dynamic.set('/vendor/vdu-decoder.js', await readFile(rootRequire.resolve('cw-board/vdu-decoder.js')));
     const html = `<!doctype html><meta charset="utf-8"><base href="/workbench/">
-<title>Brickwright CrispBASIC integration verification</title>
+<title>CrispWright CrispBASIC integration verification</title>
 <script src="/vendor/react.js"></script><script src="/vendor/react-dom.js"></script>
 <script type="importmap">{"imports":{"react":"/test/react.js","react-dom":"/test/react-dom.js","react-dom/client":"/test/react-dom-client.js","cw-board/vdu-decoder.js":"/vendor/vdu-decoder.js","cw-board/":"/vendor/cw-board/"}}</script>
 <main id="editor"></main><script type="module">
@@ -519,7 +519,7 @@ test('replacing the active board cancels its BASIC run without changing the repl
         replacement.setPin('d13', 'pushpull', true);
         window.replacementBoard = replacement;
         circuitFixture.runtime.circuitBoard = replacement;
-        window.dispatchEvent(new CustomEvent('bw-board-ready', {detail: {board: replacement}}));
+        window.dispatchEvent(new CustomEvent('cw-board-ready', {detail: {board: replacement}}));
     });
     await page.waitForFunction(() => !crispBasicEditor.state.running);
     const result = await page.evaluate(() => ({

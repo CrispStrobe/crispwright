@@ -236,7 +236,7 @@ const builders = {
 };
 
 function sdkFiles(sdk, group, builder) {
-    const incomplete = 'The installed CrispLib firmware package is incomplete. Rebuild Brickwright with the matching Circuit assets.';
+    const incomplete = 'The installed CrispLib firmware package is incomplete. Rebuild CrispWright with the matching Circuit assets.';
     const platform = sdk?.platforms?.[group];
     const maps = [sdk?.common, platform];
     if (sdk?.schemaVersion !== 1 || maps.some(map => !map || typeof map !== 'object' || Array.isArray(map))) {
@@ -313,7 +313,7 @@ CRISPBASIC_PROGRAM=program.bas sh tools/${builder} ${profile.args.join(' ')}
 ${snapshot ? 'node pack-result.mjs\n' : ''}`);
     add('README.md', `# ${profile.label}
 
-This archive contains the CrispBASIC source exported by Brickwright. To change it, edit the Code Editor draft and export it again.
+This archive contains the CrispBASIC source exported by CrispWright. To change it, edit the Code Editor draft and export it again.
 
 You need CrispBASIC with the --crisplib-circuit-api option${snapshot ? ' and Node.js' : ''}. Set CRISPBASIC to an absolute path to the executable if it is outside PATH.
 
@@ -326,7 +326,7 @@ Run this command from the extracted folder.
 The native image is ${imagePath}.${profile.extension === 'elf' ?
         ' The build also writes build/crispbasic.uf2 for the physical Pico 2.' : ''} Keep the wiring and named function pin arguments in sync.
 ${snapshot ? 'Open the original Code Editor project and choose Load rebuilt CrispLib firmware… to load build/crispbasic-result.json. The file carries the board, source and circuit identity. The circuit.json file records the authored wiring.' :
-        'Load the image on the corresponding board using Brickwright’s firmware controls.'}
+        'Load the image on the corresponding board using CrispWright’s firmware controls.'}
 The reference-circuit.json file is the tested schematic for this recipe.
 
 The Code Editor's Run in Circuit action uses the hosted interpreter. This project builds a CPU firmware image with your local toolchain.

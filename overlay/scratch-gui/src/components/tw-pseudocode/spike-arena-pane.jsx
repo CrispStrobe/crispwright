@@ -45,7 +45,7 @@ import {VmStepClock, frameSimMs} from '../../lib/spike-arena/arena-clock.js';
 // end-to-end test (test/spike-arena-starved-vm.test.mjs) runs the same rule.
 const STEP_BUTTON_MS = 100;
 
-const virtualSpike = () => (typeof window !== 'undefined' && window.__brickwrightVirtualSpike) || null;
+const virtualSpike = () => (typeof window !== 'undefined' && window.__crispwrightVirtualSpike) || null;
 
 class SpikeArenaPane extends React.Component {
     constructor (props) {

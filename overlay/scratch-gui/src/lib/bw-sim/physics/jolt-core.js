@@ -15,7 +15,7 @@
 // (box / cylinder local +y / sphere), mass overridden to massKg.
 // Joints: hinge / slider at point/axis (world at t=0), body2:'world' fixed.
 // Gears: contract ratio ω(joint2)=ratio·ω(joint1) as a tooth contact at the pitch
-// point between the two gear bodies (GearMeshConstraint, the Brickwright fork of Jolt).
+// point between the two gear bodies (GearMeshConstraint, the CrispWright fork of Jolt).
 // Collisions (owner decision D2, R3): EVERYTHING collides — robot parts with the
 // world, with loads and with each other — except the body pairs in the
 // mechanism's `noCollide` list (bodies joined by a joint or a coupling, parts
@@ -971,7 +971,7 @@ export const createPhysicsCore = (J, compiled, { stepHz = 120, recordContacts = 
     }
 
     // Gears are tooth contacts between the two GEAR bodies: Jolt's GearMeshConstraint, which the
-    // Brickwright fork of Jolt adds (jolt-physics 1.1.0-bw.2; the fork's BRICKWRIGHT.md,
+    // CrispWright fork of Jolt adds (jolt-physics 1.1.0-bw.2; the fork's BRICKWRIGHT.md,
     // https://github.com/CrispStrobe/JoltPhysics.js/blob/brickwright/gear-mesh/BRICKWRIGHT.md).
     // The mesh is what it physically is: n·(V2(P) − V1(P)) = 0 at the pitch point P along the
     // line of action n, with V_i(P) the velocity of gear i's material point there. The impulse is an

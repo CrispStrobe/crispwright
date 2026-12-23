@@ -2,7 +2,7 @@
  * Protocol reference: microsoft/pxt pxtlib/package.ts saveToJsonAsync and
  * webapp/src/app.tsx importProjectCoreAsync. No compressor or firmware needed.
  */
-export function makeCodeProjectFile (files, {name = 'Brickwright project', target = 'microbit'} = {}) {
+export function makeCodeProjectFile (files, {name = 'CrispWright project', target = 'microbit'} = {}) {
     if (!files || typeof files !== 'object' || Array.isArray(files) ||
         !Object.keys(files).length || !Object.values(files).every(value => typeof value === 'string')) {
         throw new Error('MakeCode project files must be a nonempty map of text files.');

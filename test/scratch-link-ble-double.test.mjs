@@ -75,16 +75,16 @@ test('falls through to the page\'s WebSocket with no peripheral registered, with
     window.WebSocket = RealSocket;
     assert.equal(install(window), 'installed');
     assert.equal(install(window), 'already installed');
-    globalThis.__brickwrightChooseVirtualBluetooth = () => null;
+    globalThis.__crispwrightChooseVirtualBluetooth = () => null;
     assert.equal(new window.WebSocket('ws://127.0.0.1:20111/scratch/ble').real, true, 'no registry entry: real');
     const off = registerVirtualPeripheral(() => fakePeripheral({}));
-    globalThis.__brickwrightChooseVirtualBluetooth = undefined;
+    globalThis.__crispwrightChooseVirtualBluetooth = undefined;
     assert.equal(new window.WebSocket('ws://127.0.0.1:20111/scratch/ble').real, true, 'no chooser: real');
-    globalThis.__brickwrightChooseVirtualBluetooth = c => c[0];
+    globalThis.__crispwrightChooseVirtualBluetooth = c => c[0];
     assert.equal(new window.WebSocket('ws://127.0.0.1:20111/scratch/bt').real, true, 'BT-classic: real');
     assert.ok(new window.WebSocket('ws://127.0.0.1:20111/scratch/ble') instanceof VirtualScratchLinkBleSocket);
     off();
-    globalThis.__brickwrightChooseVirtualBluetooth = undefined;
+    globalThis.__crispwrightChooseVirtualBluetooth = undefined;
 });
 
 test('the JSON-RPC session: discover → didDiscoverPeripheral, connect, startNotifications → characteristicDidChange, write, read', async () => {
@@ -92,7 +92,7 @@ test('the JSON-RPC session: discover → didDiscoverPeripheral, connect, startNo
     const hub = {};
     const p = fakePeripheral(hub);
     registerVirtualPeripheral(() => p);
-    globalThis.__brickwrightChooseVirtualBluetooth = c => c.find(x => x.hubState === hub);
+    globalThis.__crispwrightChooseVirtualBluetooth = c => c.find(x => x.hubState === hub);
     const c = client('ws://127.0.0.1:20111/scratch/ble');
     await c.opened;
     // Stock scratch3_boost's filter: the LWP3 service and manufacturer data 0x0397 with byte 1 = 0x40 (Move Hub).
@@ -121,7 +121,7 @@ test('the JSON-RPC session: discover → didDiscoverPeripheral, connect, startNo
     assert.equal(p.closeTransport, null);
     assert.equal(p.connected, false, 'retiring the peripheral closes its socket');
     assert.equal(closed, true);
-    globalThis.__brickwrightChooseVirtualBluetooth = undefined;
+    globalThis.__crispwrightChooseVirtualBluetooth = undefined;
 });
 
 test('a manufacturerData filter is matched on the advertised bytes under the mask', () => {
@@ -136,35 +136,35 @@ test('a manufacturerData filter is matched on the advertised bytes under the mas
 test('connectVirtualHub chooses by hubState, fails closed on another hub, and puts the previous chooser back', async () => {
     const mine = {};
     const previous = () => null;
-    globalThis.__brickwrightChooseVirtualBluetooth = previous;
+    globalThis.__crispwrightChooseVirtualBluetooth = previous;
     let connected = false;
     let chose = null;
     let owned = null;
     await connectVirtualHub({hubState: mine, connected: () => connected, disconnect: () => {}, wait: () => Promise.resolve(),
         onSelected: candidate => { owned = candidate; },
         connect: () => {
-            const chooser = globalThis.__brickwrightChooseVirtualBluetooth;
+            const chooser = globalThis.__crispwrightChooseVirtualBluetooth;
             assert.equal(chooser.virtualOnly, true);
             chose = chooser([{hubState: {}}, {hubState: mine, id: 'mine'}]);
             connected = true;
         }});
     assert.equal(chose.id, 'mine');
     assert.equal(owned, chose);
-    assert.equal(globalThis.__brickwrightChooseVirtualBluetooth, previous);
+    assert.equal(globalThis.__crispwrightChooseVirtualBluetooth, previous);
     await assert.rejects(connectVirtualHub({hubState: mine, extensionId: 'legopoweredup', connected: () => false, disconnect: () => {},
         wait: () => Promise.resolve(), timeoutMs: 1,
-        connect: () => globalThis.__brickwrightChooseVirtualBluetooth([{hubState: {}}])}), /not among the offered devices/);
+        connect: () => globalThis.__crispwrightChooseVirtualBluetooth([{hubState: {}}])}), /not among the offered devices/);
     await assert.rejects(connectVirtualHub({connected: () => false}), /unavailable/);
-    globalThis.__brickwrightChooseVirtualBluetooth = undefined;
+    globalThis.__crispwrightChooseVirtualBluetooth = undefined;
 });
 
 test('a virtual-only Scratch Link request cannot open a real socket with an empty registry', () => {
     clearVirtualPeripheralsForTest();
-    globalThis.__brickwrightChooseVirtualBluetooth = Object.assign(() => null, {virtualOnly: true});
+    globalThis.__crispwrightChooseVirtualBluetooth = Object.assign(() => null, {virtualOnly: true});
     try {
         assert.ok(new window.WebSocket('ws://127.0.0.1:20111/scratch/ble') instanceof VirtualScratchLinkBleSocket);
     } finally {
-        globalThis.__brickwrightChooseVirtualBluetooth = undefined;
+        globalThis.__crispwrightChooseVirtualBluetooth = undefined;
     }
 });
 
@@ -172,7 +172,7 @@ test('Scratch Link checks service and manufacturer data in the same filter', asy
     clearVirtualPeripheralsForTest();
     const candidate = fakePeripheral({}); // correct LEGO manufacturer data, correct SERVICE
     registerVirtualPeripheral(() => candidate);
-    globalThis.__brickwrightChooseVirtualBluetooth = entries => entries[0];
+    globalThis.__crispwrightChooseVirtualBluetooth = entries => entries[0];
     const c = client('ws://127.0.0.1:20111/scratch/ble');
     try {
         await c.opened;
@@ -184,7 +184,7 @@ test('Scratch Link checks service and manufacturer data in the same filter', asy
         assert.equal(c.inbox.filter(message => message.method === 'didDiscoverPeripheral').length, 0);
     } finally {
         c.ws.close();
-        globalThis.__brickwrightChooseVirtualBluetooth = undefined;
+        globalThis.__crispwrightChooseVirtualBluetooth = undefined;
     }
 });
 
@@ -196,7 +196,7 @@ test('Scratch Link does not treat an absent advertised byte as a zero', () => {
 test('a new Scratch Link discovery retires the previous advertised selection ID', async () => {
     clearVirtualPeripheralsForTest();
     registerVirtualPeripheral(() => fakePeripheral({}));
-    globalThis.__brickwrightChooseVirtualBluetooth = entries => entries[0];
+    globalThis.__crispwrightChooseVirtualBluetooth = entries => entries[0];
     const c = client('ws://127.0.0.1:20111/scratch/ble');
     try {
         await c.opened;
@@ -212,7 +212,7 @@ test('a new Scratch Link discovery retires the previous advertised selection ID'
         assert.equal((await c.call('connect', {peripheralId: next})).error, undefined);
     } finally {
         c.ws.close();
-        globalThis.__brickwrightChooseVirtualBluetooth = undefined;
+        globalThis.__crispwrightChooseVirtualBluetooth = undefined;
     }
 });
 
@@ -221,7 +221,7 @@ test('closing a Scratch Link socket while a chooser is pending prevents a late c
     const peripheral = fakePeripheral({});
     registerVirtualPeripheral(() => peripheral);
     const choosing = Promise.withResolvers(), selected = Promise.withResolvers();
-    globalThis.__brickwrightChooseVirtualBluetooth = entries => {
+    globalThis.__crispwrightChooseVirtualBluetooth = entries => {
         choosing.resolve();
         return selected.promise.then(() => entries[0]);
     };
@@ -240,7 +240,7 @@ test('closing a Scratch Link socket while a chooser is pending prevents a late c
         assert.equal(peripheral.closeTransport, null);
     } finally {
         c.ws.close();
-        globalThis.__brickwrightChooseVirtualBluetooth = undefined;
+        globalThis.__crispwrightChooseVirtualBluetooth = undefined;
     }
 });
 
@@ -248,7 +248,7 @@ test('a queued discovery does not create peripheral offers after its socket clos
     clearVirtualPeripheralsForTest();
     let created = 0;
     registerVirtualPeripheral(() => { created++; return fakePeripheral({}); });
-    globalThis.__brickwrightChooseVirtualBluetooth = entries => entries[0];
+    globalThis.__crispwrightChooseVirtualBluetooth = entries => entries[0];
     const c = client('ws://127.0.0.1:20111/scratch/ble');
     try {
         await c.opened;
@@ -258,7 +258,7 @@ test('a queued discovery does not create peripheral offers after its socket clos
         assert.equal(created, 0);
     } finally {
         c.ws.close();
-        globalThis.__brickwrightChooseVirtualBluetooth = undefined;
+        globalThis.__crispwrightChooseVirtualBluetooth = undefined;
     }
 });
 
@@ -268,7 +268,7 @@ test('Scratch Link stops reads, writes and notifications when its hub leaves the
     const peripheral = fakePeripheral({});
     peripheral.isAvailable = () => inScene;
     registerVirtualPeripheral(() => peripheral);
-    globalThis.__brickwrightChooseVirtualBluetooth = entries => entries[0];
+    globalThis.__crispwrightChooseVirtualBluetooth = entries => entries[0];
     const c = client('ws://127.0.0.1:20111/scratch/ble');
     try {
         await c.opened;
@@ -287,6 +287,6 @@ test('Scratch Link stops reads, writes and notifications when its hub leaves the
         assert.equal(c.inbox.length, initial);
     } finally {
         c.ws.close();
-        globalThis.__brickwrightChooseVirtualBluetooth = undefined;
+        globalThis.__crispwrightChooseVirtualBluetooth = undefined;
     }
 });

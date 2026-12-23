@@ -23,8 +23,8 @@ export const PEER_MARKERS = [
     'peer_enable',
     'peer_reply',
     'bw-open-peer-sessions', // the settings-menu item
-    '__brickwrightPeers', // the editor half's API for the extension
-    '__brickwrightCameraCapture', // the camera hook (cameracapture extension, gated branch)
+    '__crispwrightPeers', // the editor half's API for the extension
+    '__crispwrightCameraCapture', // the camera hook (cameracapture extension, gated branch)
     'peersessions', // the extension id: library entry, lazy loader, dialect words
     'bwpeer://' // the link scheme
 ];

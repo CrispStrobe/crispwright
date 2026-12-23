@@ -42,7 +42,7 @@ class PaperCanvas extends React.Component {
     componentDidMount () {
         paper.setup(this.canvas);
         paper.view.on('resize', this.onViewResize);
-        // Brickwright: paper only learns the canvas changed size from a WINDOW resize (the canvas
+        // CrispWright: paper only learns the canvas changed size from a WINDOW resize (the canvas
         // is rendered with resize="true" and nothing else notifies it). Anything that resizes the
         // canvas WITHIN an unchanged window — opening the properties rail, switching between the
         // small and large stage, dragging a pane divider — therefore left paper drawing and
@@ -80,7 +80,7 @@ class PaperCanvas extends React.Component {
         this.observeCanvasResize();
     }
     /**
-     * Brickwright: re-measure when the canvas ELEMENT changes size, whatever moved it — the
+     * CrispWright: re-measure when the canvas ELEMENT changes size, whatever moved it — the
      * properties rail opening, the small/large stage buttons, a pane divider, browser zoom.
      * paper itself only learns of a WINDOW resize (the canvas is rendered with resize="true"),
      * so every other cause left it drawing and hit-testing against a stale viewport.
@@ -299,7 +299,7 @@ class PaperCanvas extends React.Component {
             }
         }
 
-        // Brickwright: give every rounded <rect> both of its corner radii before paper sees it.
+        // CrispWright: give every rounded <rect> both of its corner radii before paper sees it.
         //
         // SVG says a missing ry defaults to rx and vice versa, so `<rect rx="12">` is a rect with
         // 12x12 corners. paper's importer does not implement that default: it reads ry straight

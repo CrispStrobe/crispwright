@@ -106,7 +106,7 @@ function announceBoardSource(vm, source, exampleId) {
         if (vm && vm.runtime) vm.runtime.bwBoardSource = source;
         if (typeof window !== 'undefined') {
             window.__bwBoardSource = {source, exampleId: exampleId || null};
-            window.dispatchEvent(new CustomEvent('bw-board-source', {detail: window.__bwBoardSource}));
+            window.dispatchEvent(new CustomEvent('cw-board-source', {detail: window.__bwBoardSource}));
         }
     } catch { /* announcement must never break the boot */ }
 }

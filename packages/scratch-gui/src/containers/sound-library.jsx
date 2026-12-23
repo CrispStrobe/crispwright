@@ -53,7 +53,7 @@ class SoundLibrary extends React.PureComponent {
         this.handleStop = null;
     }
     componentDidMount () {
-        // Brickwright: the sound manifest is a lazy chunk shared with the other
+        // CrispWright: the sound manifest is a lazy chunk shared with the other
         // library modals (see lib/offline-assets.js for the numbers).
         this.mounted = true;
         import(/* webpackChunkName: "asset-library-index" */ '../lib/libraries/sounds.json').then(mod => {

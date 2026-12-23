@@ -261,9 +261,9 @@ class ExampleCircuitPackPlugin {
 /** Emit generated build identity without pretending in-memory bytes are a CopyPlugin path. */
 class BuildManifestPlugin {
     apply (compiler) {
-        compiler.hooks.thisCompilation.tap('BrickwrightBuildManifest', compilation => {
+        compiler.hooks.thisCompilation.tap('CrispwrightBuildManifest', compilation => {
             compilation.hooks.processAssets.tap({
-                name: 'BrickwrightBuildManifest',
+                name: 'CrispwrightBuildManifest',
                 stage: webpack.Compilation.PROCESS_ASSETS_STAGE_ADDITIONAL
             }, () => {
                 compilation.emitAsset('brickwright-build.json', new webpack.sources.RawSource(buildManifest));
@@ -348,12 +348,12 @@ const baseConfig = new ScratchWebpackConfigBuilder(
     .addPlugin(new webpack.DefinePlugin({
         'process.env.BW_PASCAL_P5_PATH': JSON.stringify(p5AssetPath),
         'process.env.BW_PASCUAL_TRANSLATOR_PATH': JSON.stringify(pascualTranslatorPath),
-        // Brickwright: stamp the build so a running page can say which commit it is. Without
+        // CrispWright: stamp the build so a running page can say which commit it is. Without
         // this there is no way to tell a stale tab from a deployed regression except by
         // comparing bundle hashes against the repo by hand, which is not something a user can
         // be asked to do — and every bug report is unanswerable until you know the version.
         // CI sets GITHUB_SHA; a local build falls back to asking git; neither is fatal.
-        // Brickwright: the FPGA/HDL surface is OFF unless a build asks for it.
+        // CrispWright: the FPGA/HDL surface is OFF unless a build asks for it.
         // A BUILD-TIME flag, not a runtime toggle, on purpose: webpack
         // dead-code-eliminates the branch, so an off build carries no tab, no
         // chunk and no gate-level dependency at all. First-load payload measured
@@ -573,7 +573,7 @@ const buildConfig = baseConfig.clone()
     .addPlugin(new HtmlWebpackPlugin({
         chunks: ['gui'],
         template: 'src/playground/index.ejs',
-        title: 'Brickwright'
+        title: 'CrispWright'
     }))
     .addPlugin(new ExampleCircuitPackPlugin())
     .addPlugin(new CopyWebpackPlugin({
@@ -607,7 +607,7 @@ const buildConfig = baseConfig.clone()
                 context: 'src/examples'
             },
             {
-                // Brickwright PWA service worker — must sit at the build root so its scope covers
+                // CrispWright PWA service worker — must sit at the build root so its scope covers
                 // the whole app (a file under static/ could only control static/).
                 from: 'sw.js',
                 to: 'sw.js'
@@ -640,7 +640,7 @@ const buildDist = process.env.BUILD_MODE === 'dist';
 const vmSrc = path.resolve(__dirname, 'node_modules/scratch-vm/src/index.js');
 const cfgs = buildDist ? [buildConfig.get(), distConfig.get()] : [buildConfig.get()];
 cfgs.forEach(c => {
-    c.devtool = false; // Brickwright: no source maps -> fits CI RAM
+    c.devtool = false; // CrispWright: no source maps -> fits CI RAM
     // A persistent compile cache for LOCAL builds: every build here was a cold
     // compile at a 2.5 GiB heap (73 s on CI's runner, minutes on a shared box).
     // Off on CI on purpose — a runner's node_modules/.cache is gone next run, so

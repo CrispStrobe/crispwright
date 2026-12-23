@@ -187,17 +187,17 @@ test('Stop settles an unavailable Circuit start and removes its listener and dea
     try {
         for (let attempt = 0; attempt < 3; attempt++) {
             const run = f.start();
-            assert.equal(getEventListeners(window, 'bw-board-ready').length, 1);
+            assert.equal(getEventListeners(window, 'cw-board-ready').length, 1);
             assert.equal(f.deadlines.size, 1);
             f.api.stop(); await nextTurn();
             assert.equal(run.settled, true, 'a stopped start must not wait for Circuit or its timeout');
             assert.equal(run.error, undefined, 'intentional cancellation is not a simulation failure');
             assert.equal(f.api.state().phase, 'idle');
-            assert.equal(getEventListeners(window, 'bw-board-ready').length, 0);
+            assert.equal(getEventListeners(window, 'cw-board-ready').length, 0);
             assert.equal(f.deadlines.size, 0);
         }
         f.runtime.circuitBoard = f.board;
-        window.dispatchEvent(new Event('bw-board-ready')); await nextTurn();
+        window.dispatchEvent(new Event('cw-board-ready')); await nextTurn();
         assert.equal(f.owners.length, 0, 'late readiness does not acquire the circuit after Stop');
         assert.equal(f.flags, 0);
     } finally {f.close();}
@@ -264,12 +264,12 @@ for (const ready of [false, true]) test(`Disposal releases a pending ${ready ? '
         assert.equal(run.settled, true);
         assert.equal(run.error, undefined);
         assert.equal(f.deadlines.size, 0);
-        assert.equal(getEventListeners(window, 'bw-board-ready').length, 0);
+        assert.equal(getEventListeners(window, 'cw-board-ready').length, 0);
         assert.equal(f.runtime.cadCircuitSimulation, undefined);
         assert.equal(f.vm.greenFlag, f.originalFlag);
         f.owners[0]?.ready(); f.owners[0]?.reject(new Error('late owner rejection'));
         f.runtime.circuitBoard = f.board;
-        window.dispatchEvent(new Event('bw-board-ready')); await nextTurn();
+        window.dispatchEvent(new Event('cw-board-ready')); await nextTurn();
         assert.equal(f.flags, 0);
         assert.equal(f.runtime.bwProgramClock, undefined);
     } finally {f.close();}
@@ -309,7 +309,7 @@ for (const ready of [false, true]) test(`Stop inside the ${ready ? 'owner reques
         const run = f.start(); await nextTurn();
         assert.equal(run.settled, true); assert.equal(run.error, undefined);
         assert.equal(f.api.state().phase, 'idle'); assert.equal(f.deadlines.size, 0);
-        assert.equal(getEventListeners(window, 'bw-board-ready').length, 0);
+        assert.equal(getEventListeners(window, 'cw-board-ready').length, 0);
         assert.equal(f.flags, 0); assert.equal(f.runtime.bwProgramClock, undefined);
     } finally {f.close();}
 });
@@ -322,7 +322,7 @@ test('a real Circuit readiness timeout still rejects and removes its listener', 
         assert.match(run.error?.message || '', /Open a wired motor circuit/);
         assert.equal(f.api.state().phase, 'error');
         assert.match(f.api.state().error, /Open a wired motor circuit/);
-        assert.equal(getEventListeners(window, 'bw-board-ready').length, 0);
+        assert.equal(getEventListeners(window, 'cw-board-ready').length, 0);
         assert.equal(f.deadlines.size, 0); assert.equal(f.flags, 0);
     } finally {f.close();}
 });
@@ -441,7 +441,7 @@ test('CAD waits past an empty first board until saved motor parts are hydrated',
         f.runtime.circuitBoard={parts:[]};
         const run=f.start();await nextTurn();
         assert.equal(f.owners.length,0,'an empty designer mount is not the restored motor circuit');
-        f.runtime.circuitBoard=f.board;window.dispatchEvent(new Event('bw-board-ready'));await nextTurn();
+        f.runtime.circuitBoard=f.board;window.dispatchEvent(new Event('cw-board-ready'));await nextTurn();
         assert.equal(f.owners.length,1);f.api.stop();await nextTurn();assert.equal(run.settled,true);assert.equal(run.error,undefined);
         assert.equal(f.api.state().phase,'idle');assert.equal(f.owners.length,1);
     } finally {f.close();}

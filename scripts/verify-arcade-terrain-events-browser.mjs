@@ -10,7 +10,7 @@ import {arcadeToPseudocode} from '../overlay/scratch-gui/src/lib/bw-makecode/arc
 import {TERRAIN_EVENTS_CONTROLLER_SOURCE} from '../test/fixtures/arcade-terrain-events.mjs';
 // Let the game run N Arcade frames (about 33 ms each): a wait on the VM's own
 // clock, not a wall-clock sleep, so a slow runner cannot cut it short.
-const settleFrames=(page,n)=>page.evaluate(n=>new Promise((done,fail)=>{const rt=window.__brickwrightStore.getState().scratchGui.vm.runtime;let c=0;const stop=setTimeout(()=>{rt.removeListener('ARCADE_FRAME',f);fail(new Error('no Arcade frames'));},10000);const f=()=>{if(++c>=n){clearTimeout(stop);rt.removeListener('ARCADE_FRAME',f);requestAnimationFrame(()=>done());}};rt.on('ARCADE_FRAME',f);}),n);
+const settleFrames=(page,n)=>page.evaluate(n=>new Promise((done,fail)=>{const rt=window.__crispwrightStore.getState().scratchGui.vm.runtime;let c=0;const stop=setTimeout(()=>{rt.removeListener('ARCADE_FRAME',f);fail(new Error('no Arcade frames'));},10000);const f=()=>{if(++c>=n){clearTimeout(stop);rt.removeListener('ARCADE_FRAME',f);requestAnimationFrame(()=>done());}};rt.on('ARCADE_FRAME',f);}),n);
 
 const source=TERRAIN_EVENTS_CONTROLLER_SOURCE;
 const imported=arcadeToPseudocode(source);assert.deepEqual(imported.unsupported,[]);
@@ -29,17 +29,17 @@ try{
     page.on('pageerror',e=>errors.push(e.message));
     await page.addInitScript(()=>{localStorage.setItem('bw-starter-v1-complete','1');localStorage.setItem('bw-right-pane-hidden','0');});
     await page.goto(`http://127.0.0.1:${server.address().port}/`,{waitUntil:'domcontentloaded',timeout:90000});
-    await page.waitForFunction(()=>!!window.__brickwrightStore?.getState()?.scratchGui?.vm,null,{timeout:60000});
+    await page.waitForFunction(()=>!!window.__crispwrightStore?.getState()?.scratchGui?.vm,null,{timeout:60000});
     await page.getByRole('tab',{name:'Code',exact:true}).click();
     const editor=page.locator('[data-testid="bw-code-editor"] .cm-content');
     await editor.waitFor({state:'visible',timeout:30000});await editor.fill(imported.code);
     await page.getByRole('button',{name:'⇦ To blocks',exact:true}).click();
     await page.waitForFunction(()=>{
-        const vm=window.__brickwrightStore.getState().scratchGui.vm;
+        const vm=window.__crispwrightStore.getState().scratchGui.vm;
         return vm.runtime.targets.some(t=>Object.values(t.blocks._blocks).some(b=>b.opcode==='arcade_whenRegisteredWall'));
     },null,{timeout:30000});
     await page.evaluate(()=>{
-        const vm=window.__brickwrightStore.getState().scratchGui.vm;
+        const vm=window.__crispwrightStore.getState().scratchGui.vm;
         vm.runtime.on('BLOCKS_ERROR',m=>{window.__bwTerrainErrors??=[];window.__bwTerrainErrors.push(String(m));});
         vm.runtime.bwDeviceId='arcade';vm.start();
         localStorage.setItem('bw-debug-dock','arcade');window.dispatchEvent(new CustomEvent('bw-settings-change',{detail:{key:'bw-debug-dock',value:'arcade'}}));
@@ -48,14 +48,14 @@ try{
     await page.locator('[class*="green-flag_green-flag"]').first().click();
     await page.getByTestId('bw-arcade-a').waitFor({state:'visible',timeout:30000});
     const state=()=>page.evaluate(()=>{
-        const vm=window.__brickwrightStore.getState().scratchGui.vm;
+        const vm=window.__crispwrightStore.getState().scratchGui.vm;
         const v=Object.fromEntries(vm.runtime.targets.flatMap(t=>Object.values(t.variables)).map(v=>[v.name.replace(/^Game_/,''),v.value]));
         const p=vm.runtime._primitives,hero=vm.runtime.bwArcadeDeviceState?.sprites[v.hero];
         return hero?{x:hero.x,wallOrder:v.wallOrder,wallCount:v.wallCount,wallColumn:v.wallColumn,wallRow:v.wallRow,sawContact:v.sawContact,afterPause:v.afterPause,secondSawVelocity:v.secondSawVelocity,tileOrder:v.tileOrder,tileColumn:v.tileColumn,tileRow:v.tileRow,sameLocation:v.sameLocation,pixel:p.arcade_imagePixel({IMAGE:p.arcade_spriteImage({ID:v.hero}),X:0,Y:0}),errors:window.__bwTerrainErrors||[]}:null;
     });
-    await page.waitForFunction(()=>Object.keys(window.__brickwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState?.sprites||{}).length>0,null,{timeout:30000});
+    await page.waitForFunction(()=>Object.keys(window.__crispwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState?.sprites||{}).length>0,null,{timeout:30000});
     const kindBinding=await page.evaluate(()=>{
-        const vm=window.__brickwrightStore.getState().scratchGui.vm;
+        const vm=window.__crispwrightStore.getState().scratchGui.vm;
         const variables=Object.fromEntries(vm.runtime.targets.flatMap(t=>Object.values(t.variables)).map(v=>[v.name.replace(/^Game_/,''),v.value]));
         const hero=vm.runtime.bwArcadeDeviceState.sprites[variables.hero];
         const kind=vm.runtime._primitives.arcade_spriteKindValue({NAME:'Player'});
@@ -66,23 +66,23 @@ try{
     const initial=await state();assert.equal(initial.x,20);
     await page.getByTestId('bw-arcade-right').click();
     await page.waitForFunction(()=>{
-        const vm=window.__brickwrightStore.getState().scratchGui.vm;
+        const vm=window.__crispwrightStore.getState().scratchGui.vm;
         const hero=Object.values(vm.runtime.bwArcadeDeviceState?.sprites||{}).find(s=>s.id && s.kind===window.__bwTerrainPlayerKind);
         const variables=vm.runtime.targets.flatMap(t=>Object.values(t.variables));
         return hero?.x===31 && hero?.vx===0 && variables.some(v=>v.name.replace(/^Game_/,'')==='wallOrder' && v.value==='AB');
     },null,{timeout:30000});
     const blocked=await state();assert.equal(blocked.wallOrder,'AB');assert.equal(blocked.wallCount,1);assert.equal(blocked.wallColumn,4);assert.equal(blocked.wallRow,1);assert.equal(blocked.sawContact,true);assert.equal(blocked.afterPause,true);assert.equal(blocked.secondSawVelocity,true);assert.equal(blocked.tileOrder,'');
     const contact=await page.evaluate(()=>{
-        const vm=window.__brickwrightStore.getState().scratchGui.vm;
+        const vm=window.__crispwrightStore.getState().scratchGui.vm;
         const hero=Object.values(vm.runtime.bwArcadeDeviceState.sprites).find(s=>s.id && s.kind===window.__bwTerrainPlayerKind);
         return vm.runtime._primitives.arcade_isHittingTile({ID:hero.id,DIRECTION:2});
     });assert.equal(contact,true);
     await page.getByTestId('bw-arcade-a').click();
-    await page.waitForFunction(()=>window.__brickwrightStore.getState().scratchGui.vm.runtime.targets.flatMap(t=>Object.values(t.variables)).some(v=>v.name.replace(/^Game_/,'')==='tileOrder' && v.value==='CD'),null,{timeout:30000});
+    await page.waitForFunction(()=>window.__crispwrightStore.getState().scratchGui.vm.runtime.targets.flatMap(t=>Object.values(t.variables)).some(v=>v.name.replace(/^Game_/,'')==='tileOrder' && v.value==='CD'),null,{timeout:30000});
     const overlap=await state();assert.equal(overlap.x,30);assert.equal(overlap.tileOrder,'CD');assert.equal(overlap.tileColumn,3);assert.equal(overlap.tileRow,1);assert.equal(overlap.sameLocation,true);
     await page.getByTestId('bw-arcade-b').click();await settleFrames(page,4);assert.equal((await state()).x,20);
     const rendered=await page.evaluate(palette=>{
-        const renderer=window.__brickwrightStore.getState().scratchGui.vm.runtime.renderer;renderer.draw();
+        const renderer=window.__crispwrightStore.getState().scratchGui.vm.runtime.renderer;renderer.draw();
         const canvas=renderer.canvas,copy=document.createElement('canvas');copy.width=canvas.width;copy.height=canvas.height;
         const ctx=copy.getContext('2d');ctx.drawImage(canvas,0,0);const pixels=ctx.getImageData(0,0,copy.width,copy.height).data;
         const rgb=palette[5].match(/[0-9a-f]{2}/gi).map(v=>parseInt(v,16));let count=0;

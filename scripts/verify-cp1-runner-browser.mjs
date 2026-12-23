@@ -164,14 +164,14 @@ try {
             const asset = '**/static/roms/cp1-independent-monitor.bin';
             await page.route(asset, route => route.fulfill({body: Buffer.alloc(2048)}));
             const debug = page.locator('[data-cp1-panel]');
-            await debug.getByRole('button', {name: 'Use Brickwright monitor', exact: true}).click();
+            await debug.getByRole('button', {name: 'Use CrispWright monitor', exact: true}).click();
             await debug.getByRole('alert').filter({hasText: 'missing or damaged'}).waitFor();
             assert.equal(await page.evaluate(() => window.__cp1Integration.snapshot()), null);
             await page.unroute(asset);
             await page.route(asset, route => route.fulfill({path: builtInPath}));
             await page.evaluate(() => window.__cp1Integration.setShowSurfaces(true));
             const widgets = page.locator('[data-cp1-controller-face]');
-            await widgets.getByRole('button', {name: 'Use Brickwright monitor', exact: true}).click();
+            await widgets.getByRole('button', {name: 'Use CrispWright monitor', exact: true}).click();
             await page.waitForFunction(() => window.__cp1Integration.phase() === 'paused');
             await page.evaluate(() => window.__cp1Integration.setShowSurfaces(false));
             await widgets.waitFor({state: 'detached'});
@@ -236,7 +236,8 @@ try {
                 await page.getByTestId(`codex-station-${fixture.id}`).click();
                 assert.equal((await fetch).status(), 200);
                 const reader = page.getByTestId('codex-reader-modal');
-                await reader.getByText(lang === 'en' ? /Use Brickwright monitor/ : /Brickwright-Monitor verwenden/).waitFor();
+                // The reader shows the sb3-creator example intros, which keep the old name until sb3-creator renames them.
+                await reader.getByText(lang === 'en' ? /Use (?:Brickw|CrispW)right monitor/ : /(?:Brickw|CrispW)right-Monitor verwenden/).waitFor();
                 await reader.getByTestId('codex-open-bench').click();
                 assert.equal(await page.evaluate(() => window.__cp1Integration.galleryPicked), entry.files.cp1);
             }

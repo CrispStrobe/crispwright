@@ -1,4 +1,4 @@
-// Exact program-name delta from Brickwright 9cf06d9b98ba7fd26a55ae870a2f7571250b3c48
+// Exact program-name delta from CrispWright 9cf06d9b98ba7fd26a55ae870a2f7571250b3c48
 // (699 programs, 336 lab programs) to 3f1f9a41d6d986027b41bcec9eb29e55ac1d8331.
 // All original program names remain. Those 29 additions are analog-only benches.
 // Main 5183862e5faccb0a64a8172650a9513db569f53b restored another 13 from the

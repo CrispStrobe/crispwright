@@ -89,7 +89,7 @@ try{
  await restored.getByRole('tab',{name:'CAD',exact:true}).tap();
  await restored.waitForFunction(id=>window.__bwCad?.editor.session.state.document.id===id,saved.id);
  assert.deepEqual(await body(restored),expected);
- console.log('PASS Brickwright touch profile offset, unchanged draft on failure, and SB3 round trip');
+ console.log('PASS CrispWright touch profile offset, unchanged draft on failure, and SB3 round trip');
 }finally{
  await browser.close();
  await rm(dir,{recursive:true,force:true});

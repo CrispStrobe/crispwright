@@ -5,7 +5,7 @@ import {selectCodeLanguage} from './lib-code-actions.mjs';
 import {clickGreenFlag} from './lib/right-pane-view.mjs';
 
 const [url, endpoint] = process.argv.slice(2);
-assert.ok(url && endpoint, 'Pass the Brickwright URL and the micro:bit TFT compiler URL.');
+assert.ok(url && endpoint, 'Pass the CrispWright URL and the micro:bit TFT compiler URL.');
 const browser = await chromium.launch({
     executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,
     headless: true

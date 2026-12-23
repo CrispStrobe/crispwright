@@ -47,7 +47,7 @@ function fixture (options = {}) {
     const calls = [];
     const tickets = new Map();
     const browser = Object.assign(new EventTarget(), {
-        __brickwrightStore: store,
+        __crispwrightStore: store,
         __TAURI__: {core: {invoke: async (method, args) => {
             calls.push([method, args]);
             if (method === 'is_mobile') return options.mobile ? options.mobile() : false;
@@ -272,7 +272,7 @@ function downloader (f, options = {}) {
         'react-redux': {connect: () => component => component},
         '../lib/tauri-bridge': f.bridge,
         '../lib/bw-project-operation': {runProjectOperation},
-        '../lib/bw-project-bundle': {attachBrickwrightState: blob => blob},
+        '../lib/bw-project-bundle': {attachCrispwrightState: blob => blob},
         '../lib/bw-artwork-bundle': {writeArtworkToZip () {}},
         '../lib/mindstorms-lms': {packActiveLms: blob => blob},
         '../lib/download-blob': () => null,
