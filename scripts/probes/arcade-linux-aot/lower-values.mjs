@@ -6,6 +6,7 @@ export const IMAGE_REFERENCE = 'Image';
 export const BUFFER_REFERENCE = 'Buffer';
 export const PALETTE_REFERENCE = 'color.Palette';
 export const TILEMAP_DATA = 'tiles.TileMapData';
+export const TILEMAP_LIST = 'tiles.TileMapData[]';
 export const TILE_LOCATION = 'tile location';
 export const TILE_LOCATION_LIST = 'tiles.Location[]';
 export const LEGACY_TILE_LOCATION = 'color-coded tile location';
@@ -36,6 +37,7 @@ export const LIST_ELEMENTS = new Map([
     [SPRITE_LIST, {type: SPRITE_REFERENCE, field: 'sprite', annotation: 'Sprite'}],
     [LEGACY_TILE_LIST, {type: LEGACY_TILE_LOCATION, field: 'legacy_tile', annotation: 'tiles.Tile', kind: 'LEGACY_TILE'}],
     [IMAGE_LIST, {type: IMAGE_REFERENCE, field: 'image', annotation: 'Image'}],
+    [TILEMAP_LIST, {type: TILEMAP_DATA, field: 'tilemap', annotation: TILEMAP_DATA, kind: 'TILEMAP'}],
     [NUMBER_LIST, {type: 'number', field: 'number', annotation: 'number'}],
     [REAL_LIST, {type: 'real', field: 'real', annotation: 'number'}],
     [NUMBER_LISTS, {type: NUMBER_LIST, field: 'list', annotation: NUMBER_LIST}],
@@ -146,6 +148,7 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
         if ([BOOLEAN_LIST, BOOLEAN_PLANES, BOOLEAN_GENERATIONS].includes(value.type)) return `(${value.code} != NULL)`;
         if (value.optionalBoolean) return value.code;
         if (value.type === IMAGE_REFERENCE) return `arcade_image_present(${value.code})`;
+        if (value.type === TILEMAP_DATA) return `(${value.code} != NULL)`;
         if (value.type === TILE_LOCATION) return `((${value.code}).valid)`;
         if (value.type === LEGACY_TILE_LOCATION) return `((${value.code}).origin != NULL)`;
         if ((allowNumeric || value.numericListItem) && value.type === 'real') return `arcade_real_truthy(${value.code})`;
@@ -203,6 +206,9 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
         if (expectedType === 'text') {
             if (node.kind === kinds.NullKeyword) return {type: 'text', code: '(struct arcade_text_value){.kind = ARCADE_TEXT_NULL}'};
             if (undefinedValue(node, scope)) return {type: 'text', code: '(struct arcade_text_value){.kind = ARCADE_TEXT_UNDEFINED}'};
+        }
+        if (expectedType === TILEMAP_DATA && (node.kind === kinds.NullKeyword || undefinedValue(node, scope))) {
+            return {type: TILEMAP_DATA, code: 'NULL'};
         }
         if (expectedType === BUFFER_REFERENCE && undefinedValue(node, scope)) {
             return {type: BUFFER_REFERENCE, code: 'NULL'};
@@ -349,8 +355,9 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
             const leftEmpty = equality.has(op) && emptyImage(node.left, scope);
             const rightEmpty = equality.has(op) && emptyImage(node.right, scope);
             const rightValue = leftEmpty && !rightEmpty ? expression(node.right, scope) : null;
-            const left = expression(node.left, scope, rightValue?.type === 'text' ? 'text' : undefined);
-            const right = rightValue ?? expression(node.right, scope, rightEmpty && left.type === 'text' ? 'text' : undefined);
+            const nullableType = value => ['text', TILEMAP_DATA].includes(value?.type) ? value.type : undefined;
+            const left = expression(node.left, scope, nullableType(rightValue));
+            const right = rightValue ?? expression(node.right, scope, rightEmpty ? nullableType(left) : undefined);
             if (op === kinds.BarBarToken && [left.type, right.type].every(type => type === 'number' || type === 'real')) {
                 const type = left.type === 'real' || right.type === 'real' ? 'real' : 'number';
                 return numericFallback(requireType(node.left, left, type), requireType(node.right, right, type), type);
@@ -396,6 +403,10 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
                     const present = `(${(left.isNull ? right : left).code}).valid`;
                     return {type: 'boolean', code: equality.get(op) === '==' ? `!${present}` : present};
                 }
+                if (left.type === TILEMAP_DATA &&
+                    [kinds.EqualsEqualsEqualsToken, kinds.ExclamationEqualsEqualsToken].includes(op)) {
+                    refuse(node, 'Compare Arcade TileMapData values with == or !=.');
+                }
                 if (left.type === SCENE_KIND_INDEX) refuse(node, 'Test an entry in the Arcade scene sprite kind index.');
                 if (left.type === 'text') {
                     const strict = op === kinds.EqualsEqualsEqualsToken || op === kinds.ExclamationEqualsEqualsToken;
@@ -429,6 +440,7 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
             if (right === emptyList && LIST_ELEMENTS.has(left)) return left;
             if ((left === 'number' && right === 'real') || (left === 'real' && right === 'number')) return 'real';
             if ((left === empty && right === IMAGE_REFERENCE) || (right === empty && left === IMAGE_REFERENCE)) return IMAGE_REFERENCE;
+            if ((left === empty && right === SPRITE_REFERENCE) || (right === empty && left === SPRITE_REFERENCE)) return SPRITE_REFERENCE;
             return null;
         }
         const inferredBindings = new Map();
@@ -466,6 +478,12 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
                         ts.isIdentifier(item.name) && item.name.text === node.text);
                     if (binding) return bindingType(binding);
                 }
+                if (ts.isForOfStatement(parent) && ts.isVariableDeclarationList(parent.initializer)) {
+                    const [binding] = parent.initializer.declarations;
+                    if (ts.isIdentifier(binding.name) && binding.name.text === node.text) {
+                        return LIST_ELEMENTS.get(infer(parent.expression))?.type ?? null;
+                    }
+                }
                 if (parent === definition) {
                     const parameter = definition.parameters.find(item =>
                         ts.isIdentifier(item.name) && item.name.text === node.text);
@@ -484,6 +502,7 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
             if (node.kind === kinds.NullKeyword) return empty;
             if (ts.isIdentifier(node)) return identifierType(node) ?? (node.text === 'undefined' ? empty : null);
             if (imageSource(node)) return IMAGE_REFERENCE;
+            if (ts.isTaggedTemplateExpression(node) && node.tag.getText(file) === 'tilemap') return TILEMAP_DATA;
             if (ts.isArrayLiteralExpression(node)) {
                 if (!node.elements.length) return emptyList;
                 const element = infer(node.elements[0]);
@@ -625,13 +644,13 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
                 scope.set(value.name, value);
                 return value;
             }
-            if (annotation !== IMAGE_REFERENCE) refuse(node, 'Initialize this Arcade value when declaring it.');
+            if (annotation !== IMAGE_REFERENCE && annotation !== TILEMAP_DATA) refuse(node, 'Initialize this Arcade value when declaring it.');
         }
         const runtimeImage = !annotation && node.initializer && (list.flags & ts.NodeFlags.Let) &&
             hasImageValue(node.initializer, scope);
         const initial = suppliedInitializer ?? (node.initializer ?
             expression(node.initializer, scope, runtimeImage ? IMAGE_REFERENCE : annotation) :
-            {type: IMAGE_REFERENCE, code: 'NULL'});
+            {type: annotation, code: 'NULL'});
         const type = annotation || initial.type;
         if (type === SCENE_KIND_INDEX && (!(list.flags & ts.NodeFlags.Const) || !ts.isBlock(block))) {
             refuse(node, 'Capture the Arcade scene sprite kind index in a local const.');
@@ -686,6 +705,17 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
                 initializer: node.initializer ? `${symbol} = ${reference};` : `(void)${symbol};`,
                 inertInitializer: !node.initializer || Boolean(emptyImage(node.initializer, scope)) ||
                     /^&arcade_tile_\d+$/.test(reference)};
+        }
+        const annotation = node.type?.getText(file);
+        if (annotation === 'Sprite' || annotation === TILEMAP_DATA) {
+            if (!mutable || node.initializer && node.initializer.kind !== kinds.NullKeyword &&
+                !undefinedValue(node.initializer, scope)) {
+                refuse(node, 'Start an Arcade namespace Sprite or TileMapData variable without a value and assign it later.');
+            }
+            const absent = annotation === 'Sprite' ? node.initializer?.kind === kinds.NullKeyword ?
+                'ARCADE_NULL_SPRITE' : '(struct arcade_sprite_ref){0}' : 'NULL';
+            return {name: node.name.text, symbol, type: annotation === 'Sprite' ? SPRITE_REFERENCE : TILEMAP_DATA, mutable,
+                initializer: `${symbol} = ${absent};`, inertInitializer: true};
         }
         const uninitialized = !node.initializer || undefinedValue(node.initializer, scope);
         const explicitList = inferredBindingType(node) ?? listType(node.type);

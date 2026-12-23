@@ -747,9 +747,8 @@ static void begin_legacy_tilemap(void) {
 }
 
 void game_set_legacy_tilemap(const struct arcade_image *image, int32_t size, const char *source, int line) {
-    if (image && ((size_t)image->width * (size_t)image->height > ARCADE_TILEMAP_CELLS ||
-            image->width > 256 || image->height > 256)) {
-        fprintf(stderr, "%s:%d: Use up to 256 color-coded tiles per axis and 16384 cells.\n", source, line);
+    if (image && (image->width > 256 || image->height > 256)) {
+        fprintf(stderr, "%s:%d: Use up to 256 color-coded tiles per axis.\n", source, line);
         exit(EXIT_FAILURE);
     }
     begin_legacy_tilemap();
@@ -809,6 +808,36 @@ void game_set_tilemap(struct arcade_tilemap *map) {
     ensure_tilemap_generation();
     tilemap = map;
     if (map) current_tile_size = map->size;
+}
+
+struct arcade_tilemap *game_copy_tilemap(const struct arcade_tilemap *map, const char *source, int line) {
+    static size_t copied_bytes;
+    const size_t cells = (size_t)map->width * (size_t)map->height;
+    const size_t art = ARCADE_TILE_LIMIT * sizeof(*map->images), bytes = sizeof(*map) + art + 2 * cells;
+    if (bytes > ARCADE_MAX_TILEMAP_COPY_BYTES - copied_bytes) {
+        fprintf(stderr, "%s:%d: Arcade tilemap values exceed the native storage limit.\n", source, line);
+        exit(EXIT_FAILURE);
+    }
+    struct arcade_tilemap *copy = malloc(bytes);
+    if (!copy) {
+        SDL_SetError("%s:%d: out of memory", source, line);
+        fail("Copy Arcade tilemap");
+    }
+    copied_bytes += bytes;
+    *copy = *map;
+    copy->images = (struct arcade_image *)(copy + 1);
+    copy->cells = (unsigned char *)copy->images + art;
+    copy->walls = copy->cells + cells;
+    memcpy(copy->images, map->images, art);
+    memcpy(copy->cells, map->cells, cells);
+    memcpy(copy->walls, map->walls, cells);
+    return copy;
+}
+
+struct arcade_tilemap *game_require_tilemap(struct arcade_tilemap *map, const char *source, int line) {
+    if (map) return map;
+    fprintf(stderr, "%s:%d: Arcade tilemap is null\n", source, line);
+    exit(EXIT_FAILURE);
 }
 
 void game_init_worldmap_list(struct arcade_worldmap_list *list, struct arcade_tilemap *const *maps,
@@ -1148,6 +1177,11 @@ struct arcade_sprite_ref game_spawn_sprite(int width, int height, const unsigned
     const struct arcade_sprite_ref ref = reserve_sprite_slot(source, line);
     game_sprite(ref.slot, width, height, pixels, kind);
     return ref;
+}
+
+struct arcade_sprite_ref game_spawn_sprite_image(const struct arcade_image *art, int32_t kind,
+        const char *source, int line) {
+    return game_spawn_sprite(art->width, art->height, art->pixels, kind, source, line);
 }
 
 struct arcade_sprite_ref game_spawn_sdk_sprite(int width, int height, const unsigned char *pixels,

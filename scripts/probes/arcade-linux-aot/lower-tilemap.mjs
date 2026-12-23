@@ -4,13 +4,12 @@ const TILE_SIZES = new Map([
 ]);
 
 const MAX_TILEMAP_AXIS = 256;
-const MAX_TILEMAP_CELLS = 16384;
+const MAX_TILEMAP_CELLS = MAX_TILEMAP_AXIS * MAX_TILEMAP_AXIS;
 const MAX_TILE_IMAGES = 256;
 
 function checkTilemapSize (width, height, node, refuse) {
-    if (width < 1 || height < 1 || width > MAX_TILEMAP_AXIS || height > MAX_TILEMAP_AXIS ||
-        width * height > MAX_TILEMAP_CELLS) {
-        refuse(node, 'Expected 1 through 256 tiles per axis and at most 16384 cells.');
+    if (width < 1 || height < 1 || width > MAX_TILEMAP_AXIS || height > MAX_TILEMAP_AXIS) {
+        refuse(node, 'Expected 1 through 256 tiles per axis.');
     }
 }
 
@@ -74,11 +73,16 @@ export function lowerProjectTilemap (entry, form, index, lookup, refuse, fresh) 
     if (data.length !== end + Math.ceil(cellCount / 2) && data.length !== end) {
         refuse(form, 'Project tilemap cells and wall mask must match the map dimensions.');
     }
-    const cells = data.subarray(5, end);
-    if (cells.some(tile => tile >= entry.tileset.length)) refuse(form, 'A tile index exceeds the supplied tileset.');
+    if (data.subarray(5, end).some(tile => tile >= entry.tileset.length)) refuse(form, 'A tile index exceeds the supplied tileset.');
+    // PXT generates the size as big-endian hex and reads it as little-endian, so 256 tiles become 1.
+    // Its map then reads consecutive cells, while the wall image keeps the authored width.
+    const columns = width === 256 ? 1 : width, rows = height === 256 ? 1 : height;
+    const cells = data.subarray(5, 5 + columns * rows);
     // JRES packs two row-major wall pixels per byte, low nibble first.
-    const flags = Array.from({length: cellCount}, (_, index) =>
-        ((data[end + (index >> 1)] >> (index % 2 * 4)) & 15) === 2 ? 1 : 0);
+    const flags = Array.from({length: columns * rows}, (_, index) => {
+        const pixel = Math.floor(index / columns) * width + index % columns;
+        return ((data[end + (pixel >> 1)] >> (pixel % 2 * 4)) & 15) === 2 ? 1 : 0;
+    });
     const tiles = entry.tileset.map(id => {
         const image = lookup.tileImage(id);
         if (!image) refuse(form, `Unknown Arcade tileset image “${id}”.`);
@@ -86,7 +90,7 @@ export function lowerProjectTilemap (entry, form, index, lookup, refuse, fresh) 
         return Array.from({length: image.height}, (_, y) =>
             image.pixels.subarray(y * image.width, (y + 1) * image.width));
     });
-    return emitTilemap({width, height, size, cells, flags, tiles}, index, fresh);
+    return emitTilemap({width: columns, height: rows, size, cells, flags, tiles}, index, fresh);
 }
 
 function emitTilemap ({width, height, size, cells, flags, tiles}, index, fresh = false) {

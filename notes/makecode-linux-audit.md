@@ -7,15 +7,13 @@ for the previous decisions and outstanding semantic details.
 
 ## Baseline and inputs
 
-The image size and number literal batch follows `dbb5430e`. In its audit, 539 of
-1,199 original cycle112 Arcade projects passed the Linux native smoke schedule.
-The other results were 292 lowering failures, 154 project or dependency
-failures, 207 empty programs, and seven runtime failures. All project hashes
-matched and no prior pass was lost. One of the 528 prior frame-hash sets changed:
-`adrianaches-svg/jumpy-platformer-prova` now draws its custom dialog as pinned
-PXT does. The 11 new successes built with the pinned offline PXT compiler. The
-previous baseline was 528 at `ceb418b37c50a46de2018d0fe3bea519095315c9`
-(PR #2961).
+The Sprite value batch follows `61364b9b`. In its audit, 551 of 1,199 original
+cycle112 Arcade projects passed the Linux native smoke schedule. The other
+results were 278 lowering failures, 154 project or dependency failures, 207
+empty programs, and nine runtime failures. All project hashes and the 546 prior
+native frame-hash sets matched. The five new successes built with the pinned
+offline PXT compiler. The previous baseline was 546 at
+`61364b9b43021ec48261d62eec61fe512b6eccb6` (PR #2969).
 
 - Corpus input is the staged cycle112 `corpus.jsonl` with its neighboring
   `projects/*/files.json` tree. Use the existing VPS staging tree at
@@ -25,7 +23,7 @@ previous baseline was 528 at `ceb418b37c50a46de2018d0fe3bea519095315c9`
   project paths relative to the manifest and checks the sorted file-map hash
   against each manifest entry.
 - Use `current.json` and `SHA256SUMS` from the last verified run under
-  `/mnt/storage/brickwright-corpora/native-linux-audit/2026-12-22-arcade-literal-bounds`.
+  `/mnt/storage/brickwright-corpora/native-linux-audit/2026-12-23-arcade-sprite-values`.
   If storage is unavailable, wait for the mount or regenerate the baseline at
   the merged commit above in an isolated checkout with the same corpus and pins.
   Record where the baseline came from.
