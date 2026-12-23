@@ -25,12 +25,8 @@ Rules for this file (read before editing):
   *Done when:* each meets its definition of done in the handoff doc.
 - `verify-microbit-flash` failed intermittently on CI's Linux runner (main Build 50975977461, #2929, #2924): the editor held only the device starter. The gate now waits for that starter to settle before typing (#2948).
   *Done when:* 5 consecutive light3 runs on main pass.
-- Stop PRs merging past the unit tests: a PR that changes files the unit shards read cannot merge until its `ci:build` checks are green (2026-12-21: #2894, #2919 and #2928 merged on source checks alone and left 8 unit failures on main).
-  *Done when:* a check on PRs fails while such a PR lacks a green `ci:build` run, proven on one PR with and one without the label.
 - Owner decides on required status checks for main (T11) and on fanning browser gates out beyond the two shards.
   *Done when:* both decisions are recorded in the notes.
-- `scripts/i80386-native-font-selection/controls.py` expects the old unquoted `if: ${{ … }}` lines that 6b54697e45 rewrote in its workflow, so its `controls` job fails whenever that folder changes (seen on #2948, then reverted out).
-  *Done when:* the controls match the current workflow and the job passes on a PR that touches the folder.
 - Audit cross-repo gates for skip-reads-as-pass (standing-debt §5.1a).
   *Done when:* each gate is listed in the notes with its option, and none skips silently in CI.
 

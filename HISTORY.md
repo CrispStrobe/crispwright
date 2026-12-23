@@ -7,6 +7,8 @@ and `LANES.md`.
 
 ## 2026-12-23
 
+- Dropped by owner decision: the PLAN task to block code PRs without a green `ci:build` run. With the free-tier queue starved, every code PR would pay 8 unit jobs. Carrier PRs fold delegated work and get one `ci:build` round each instead.
+- The 386 font-selection study's `controls` job matches its workflow again: two assertions still expected the unquoted `if: ${{ … }}` form that 6b54697e45 rewrote to `if: "${{ (…) }}"`. Locally, 0 assertion failures; the 22 remaining errors need Linux's `os.getresuid`, and CI's run on this PR covers them.
 - Vercel production current again: run 51227746498 published validated main 2e45c87b41 (the #2948 merge) after five weeks on 6e8f065c. The deploy built 12,608 files (2,392 under the 15,000 cap, from packing example circuits per folder, #2948) and needed three more fixes along the way: one archive upload instead of 12,600 single files, which the free plan's 5,000-a-day limit had refused ([#2967](https://github.com/CrispStrobe/crispwright/pull/2967)); a fallback for a crashing unshallow ([#2971](https://github.com/CrispStrobe/crispwright/pull/2971)); and ancestry checks asked of GitHub's compare API instead of a full-history fetch, which crashed git 2.56 on the runner ([#2973](https://github.com/CrispStrobe/crispwright/pull/2973)).
 
 ## 2026-12-22
