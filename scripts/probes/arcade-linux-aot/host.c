@@ -3319,6 +3319,8 @@ static void resume_physics(void) {
     physics.active = false;
 }
 
+#include "random-sound.inc"
+
 enum { MUSIC_VOICES = 8, MELODY_PLAYERS = 5, MUSIC_WAITERS = 32, MUSIC_BLOCK = AUDIO_RATE * FRAME_PERIOD_MS / 1000 };
 
 struct arcade_music_waiter {
@@ -3334,7 +3336,7 @@ struct arcade_music_voice {
     struct arcade_music_waiter waiter;
     bool loop;
     double gain;
-    struct arcade_audio_span tone;
+    struct arcade_audio_span tone[ARCADE_SOUND_STEPS];
     struct arcade_music_stop_point tone_stop;
     struct arcade_score tone_score;
 };
@@ -3398,9 +3400,9 @@ static void wake_music_waiter(struct arcade_music_voice *voice, bool stopped) {
     voice->waiter = (struct arcade_music_waiter){0};
 }
 
-static void play_score(const struct arcade_score *score, bool loop, bool shared, int volume,
+static struct arcade_music_voice *play_score(const struct arcade_score *score, bool loop, bool shared, int volume,
         struct arcade_music_waiter waiter, bool owns_tone) {
-    if (hud.game_over) return;
+    if (hud.game_over) return NULL;
     music_used = true;
     const uint64_t now = clock_millis * (AUDIO_RATE / 1000);
     struct arcade_music_voice *slot = NULL, *latest_melody = NULL;
@@ -3430,9 +3432,9 @@ static void play_score(const struct arcade_score *score, bool loop, bool shared,
     *slot = (struct arcade_music_voice){.score = score, .start = now, .order = ++music_order,
         .waiter = waiter, .loop = loop, .gain = level * (volume < 0 ? level : volume / 255.0)};
     if (owns_tone) {
-        slot->tone = score->spans[0];
+        for (unsigned index = 0; index < score->count; index++) slot->tone[index] = score->spans[index];
         slot->tone_score = *score;
-        slot->tone_score.spans = &slot->tone;
+        slot->tone_score.spans = slot->tone;
         if (score->stop_count) {
             slot->tone_stop = score->stop_points[0];
             slot->tone_score.stop_points = &slot->tone_stop;
@@ -3440,6 +3442,7 @@ static void play_score(const struct arcade_score *score, bool loop, bool shared,
         slot->score = &slot->tone_score;
     }
     music_starts++;
+    return slot;
 }
 
 void game_play_score(const struct arcade_score *score, bool loop, bool shared, int volume, void (*resume)(void)) {
@@ -3462,6 +3465,24 @@ static void play_tone_playable(int32_t pitch, int32_t duration, bool loop,
 void game_play_tone_playable(int32_t pitch, int32_t duration, bool loop, void (*resume)(void),
         const char *source, int line) {
     play_tone_playable(pitch, duration, loop, (struct arcade_music_waiter){.resume = resume}, source, line);
+}
+
+static void play_random_sound(struct arcade_sound_recipe sound, bool loop, struct arcade_music_waiter waiter) {
+    randomize_sound(&sound);
+    struct arcade_audio_span spans[ARCADE_SOUND_STEPS];
+    const unsigned count = sound_spans(&sound, music_volume, spans);
+    const uint32_t samples = (uint32_t)ceil(sound.duration * (AUDIO_RATE / 1000));
+    const struct arcade_score score = {.duration = samples,
+        .end = count ? spans[count - 1].first + spans[count - 1].length : 0, .count = count, .spans = spans};
+    struct arcade_music_voice *voice = play_score(&score, loop, false, 255, waiter, true);
+    // The volume is already part of each span.
+    if (voice) voice->gain = 1;
+}
+
+void game_play_random_sound(unsigned wave, const int32_t values[5], int effect, bool loop, void (*resume)(void)) {
+    play_random_sound((struct arcade_sound_recipe){.wave = wave, .from = values[0], .to = values[1],
+        .start = values[2], .end = values[3], .duration = values[4], .effect = effect}, loop,
+        (struct arcade_music_waiter){.resume = resume});
 }
 
 void game_stop_music(void) {
@@ -6966,6 +6987,15 @@ void game_play_score_fiber(const struct arcade_score *score, bool shared, int vo
     fiber->step = step;
     suspend_tile_handler(fiber, false);
     play_score(score, false, shared, volume, (struct arcade_music_waiter){.fiber = fiber, .under_dialog = under_dialog}, false);
+}
+
+void game_play_random_sound_fiber(unsigned wave, const int32_t values[5], int effect,
+        struct arcade_fiber *fiber, unsigned step, bool under_dialog) {
+    fiber->step = step;
+    suspend_tile_handler(fiber, false);
+    play_random_sound((struct arcade_sound_recipe){.wave = wave, .from = values[0], .to = values[1],
+        .start = values[2], .end = values[3], .duration = values[4], .effect = effect}, false,
+        (struct arcade_music_waiter){.fiber = fiber, .under_dialog = under_dialog});
 }
 
 void game_play_tone_playable_fiber(int32_t pitch, int32_t duration, struct arcade_fiber *fiber,

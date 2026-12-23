@@ -3782,3 +3782,25 @@ test('Arcade sprites take aliases, physics text, named data and doubled images',
     assert.throws(() => lowerArcadeProbe(hero + 'hero.data["hit"] += 1'), /Assign Arcade sprite data with =/);
     assert.throws(() => lowerArcadeProbe(hero + 'hero.data["hit"] = hero.image'), /Store an integer, Boolean or text/);
 });
+
+test('An Arcade game over handler replaces every ending', () => {
+    const hero = 'let hero = sprites.create(img`2`, SpriteKind.Player)\n';
+    const handler = 'game.onGameOver(function (win) {\n    if (!win) hero.x = 4\n    pause(20)\n})\n';
+    const c = lowerArcadeProbe(hero + handler + 'info.setLife(1)\n' +
+        'controller.A.onEvent(ControllerButtonEvent.Pressed, function () {\n    game.over(true, effects.confetti)\n    hero.y += 1\n})');
+    assert.match(c, /arcade_start/);
+    assert.doesNotMatch(c, /game_finish\w*\(/);
+    assert.throws(() => lowerArcadeProbe(hero + 'game.over()\n' + handler, 'end.ts'),
+        /end\.ts:2:1 Register the Arcade game over handler before startup code/);
+    assert.throws(() => lowerArcadeProbe(hero + handler + handler), /Register one Arcade game over handler/);
+    assert.throws(() => lowerArcadeProbe(hero + handler + 'info.player2.setLife(3)'), /single-player game/);
+});
+
+test('Arcade randomizes a sound when it plays', () => {
+    const sound = 'music.createSoundEffect(WaveShape.Noise, 400, 90, 255, 0, 300, SoundExpressionEffect.Tremolo, InterpolationCurve.Curve)';
+    const play = value => `controller.A.onEvent(ControllerButtonEvent.Pressed, function () {\n    music.play(music.randomizeSound(${value}), music.PlaybackMode.UntilDone)\n})`;
+    assert.match(lowerArcadeProbe(play(sound)),
+        /game_play_random_sound_fiber\(18, \(const int32_t\[\]\)\{400, 90, 255, 0, 300\}, 2, fiber,/);
+    assert.match(lowerArcadeProbe(`let hit = ${sound}\n` + play('hit')), /game_play_random_sound_fiber\(18,/);
+    assert.throws(() => lowerArcadeProbe(play('music.melodyPlayable(music.baDing)')), /Randomize an Arcade sound made with/);
+});

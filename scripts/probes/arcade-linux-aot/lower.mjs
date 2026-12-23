@@ -352,6 +352,92 @@ function wrapNamedHandlers (file) {
     return editedSource(file, edits);
 }
 
+const FINISH_CALLS = new Set(['game.over', 'game.gameOver', 'game.gameOverPlayerWin']);
+const STARTUP_WAIT = /^(?:pause|pauseUntil|control\.waitMicros|game\.(?:splash|ask\w*|show\w+)|story\.\w+|music\.play\w*)$/;
+
+// PXT replaces its whole ending with a game over handler: the first call that ends
+// the game runs the handler like a procedure, the program continues, and later
+// calls do nothing. Write that procedure out, so its statements lower as usual.
+function installGameOverHandler (file, refuse) {
+    const apis = new Map(), procedures = new Map();
+    const collect = node => {
+        if (ts.isCallExpression(node)) {
+            const api = node.expression.getText(file);
+            apis.set(api, [...(apis.get(api) ?? []), node]);
+        }
+        if (ts.isFunctionDeclaration(node) && node.name) procedures.set(node.name.text, node);
+        ts.forEachChild(node, collect);
+    };
+    collect(file);
+    const registrations = apis.get('game.onGameOver');
+    if (!registrations) return null;
+    const [registration] = registrations;
+    const position = file.statements.findIndex(statement =>
+        ts.isExpressionStatement(statement) && statement.expression === registration);
+    const handler = registration.arguments[0];
+    if (registrations.length > 1 || position < 0 || registration.arguments.length !== 1 ||
+        !handler || !(ts.isFunctionExpression(handler) || ts.isArrowFunction(handler)) ||
+        !ts.isBlock(handler.body) || handler.parameters.length > 1 ||
+        handler.parameters[0] && !ts.isIdentifier(handler.parameters[0].name)) {
+        refuse(registration, 'Register one Arcade game over handler with a function at the top level.');
+    }
+    for (const player of [2, 3, 4]) {
+        const call = [...apis].find(([api]) => api.startsWith(`info.player${player}.`) || api.startsWith('mp.'));
+        if (call) refuse(call[1][0], 'Use an Arcade game over handler in a single-player game.');
+    }
+    // An ending before the registration would show the usual result screen.
+    const seen = new Set();
+    const checkEarlier = node => {
+        if (ts.isFunctionLike(node)) return;
+        if (ts.isCallExpression(node)) {
+            const api = node.expression.getText(file);
+            if (FINISH_CALLS.has(api) || STARTUP_WAIT.test(api)) {
+                refuse(node, 'Register the Arcade game over handler before startup code that waits or ends the game.');
+            }
+            const procedure = procedures.get(api);
+            if (procedure?.body && !seen.has(api)) {
+                seen.add(api);
+                checkEarlier(procedure.body);
+            }
+        }
+        ts.forEachChild(node, checkEarlier);
+    };
+    file.statements.slice(0, position).forEach(checkEarlier);
+    const unique = base => {
+        while (file.text.includes(base)) base += '_';
+        return base;
+    };
+    const ended = unique('bwGameIsOver'), finish = unique('bwGameOver');
+    const edits = [{start: 0, end: 0, text: `let ${ended} = false; `}];
+    for (const api of FINISH_CALLS) {
+        for (const call of apis.get(api) ?? []) {
+            const [first, second] = call.arguments;
+            if (api === 'game.over' && second && !/^effects\.\w+$/.test(second.getText(file))) {
+                refuse(second, 'Name the ending effect with an effects constant.');
+            }
+            const win = api === 'game.gameOverPlayerWin' ? 'true' : first ? null : 'false';
+            edits.push({start: call.expression.getStart(file), end: call.expression.end, text: finish});
+            if (win) edits.push({start: first?.getStart(file) ?? call.end - 1, end: first?.end ?? call.end - 1, text: win});
+            else if (second) edits.push({start: first.end, end: call.end - 1, text: ''});
+        }
+    }
+    // PXT also ends a game through the handler when lives or time run out.
+    const defaults = ['LifeZero', 'CountdownEnd'].flatMap(event => {
+        const authored = [...(apis.get('info.on' + event) ?? []), ...(apis.get('info.player1.on' + event) ?? [])];
+        const nested = authored.find(call => call.parent.parent !== file);
+        if (nested) refuse(nested, 'Register this Arcade handler at the top level beside a game over handler.');
+        const used = event === 'LifeZero' ? /^info\.(?:player1\.)?(?:setLife|changeLifeBy)$/ :
+            /^info\.(?:startCountdown|changeCountdownBy)$/;
+        return authored.length || ![...apis.keys()].some(api => used.test(api)) ? [] :
+            [`info.on${event}(function () { ${finish}(false) })`];
+    });
+    const win = handler.parameters[0]?.name.text ?? unique('bwGameWon');
+    edits.push({start: registration.getStart(file), end: handler.body.getStart(file) + 1,
+        text: [...defaults, `function ${finish} (${win}: boolean) { if (${ended}) return; ${ended} = true; `].join('; ')});
+    edits.push({start: handler.body.end - 1, end: registration.end, text: '}'});
+    return editedSource(file, edits);
+}
+
 // Pinned PXT leaves a declaration that nothing uses out of a build, unless its
 // initializer has an effect. Find uses by name, so that any mention in live code
 // keeps a declaration. A library without startup code has no uses to start from
@@ -440,9 +526,10 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
     }
     let file = ts.createSourceFile(filename, combined, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
     const originalFile = file;
-    let normalizedClasses, renamedLocals, wrappedHandlers;
+    let normalizedClasses, renamedLocals, gameOverHandler, wrappedHandlers;
     const sourceLocation = position => {
         position = wrappedHandlers?.originalOffset(position) ?? position;
+        position = gameOverHandler?.originalOffset(position) ?? position;
         position = renamedLocals?.originalOffset(position) ?? position;
         position = normalizedClasses?.originalOffset(position) ?? position;
         const {line, character} = originalFile.getLineAndCharacterOfPosition(position);
@@ -494,6 +581,11 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
     renamedLocals = renameShadowedLocals(file);
     if (renamedLocals) {
         file = ts.createSourceFile(filename, renamedLocals.source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+    }
+    const endings = installGameOverHandler(file, refuse);
+    if (endings) {
+        gameOverHandler = endings;
+        file = ts.createSourceFile(filename, endings.source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
     }
     wrappedHandlers = wrapNamedHandlers(file);
     if (wrappedHandlers) {
@@ -730,7 +822,7 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
             if (!initializer || !ts.isCallExpression(initializer) || name(initializer.expression) !== 'music.createSoundEffect' ||
                 declaration.type && !['SoundEffect', 'music.SoundEffect'].includes(name(declaration.type)) ||
                 reads.length !== uses.length - 1 || !reads.every((parent, index) => ts.isCallExpression(parent) &&
-                    name(parent.expression) === 'music.play' && parent.arguments[0] === uses[index + 1])) continue;
+                    ['music.play', 'music.randomizeSound'].includes(name(parent.expression)) && parent.arguments[0] === uses[index + 1])) continue;
             soundVariables.set(id, initializer);
         }
         return soundVariables;

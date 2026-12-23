@@ -146,7 +146,26 @@ tall.setPosition(60, 40)
 let both = sprites.create(small.doubled(), SpriteKind.Food)
 both.setPosition(80, 40)
 ${pressed('A', `    both.setImage(both.image.doubled())
-    small.setPixel(0, 0, 9)`)}${pressed('B', '    let copy = small.doubled()\n    copy.setPixel(1, 1, 7)\n    tall.setImage(copy)')}${drift}`]
+    small.setPixel(0, 0, 9)`)}${pressed('B', '    let copy = small.doubled()\n    copy.setPixel(1, 1, 7)\n    tall.setImage(copy)')}${drift}`],
+    ['game-over-handler', `${hero}game.onGameOver(function (win: boolean) {
+    if (win) hero.y += 9
+    else hero.y += 30
+})
+${pressed('A', '    game.over(true, effects.confetti)\n    hero.x += 20')}${pressed('B', '    game.over()\n    hero.x -= 10')}${drift}`],
+    ['game-over-lives', `${hero}info.setLife(2)
+let y = 20
+game.onGameOver(function (win) {
+    if (!win) y += 9
+    pause(60)
+    y += 20
+})
+${pressed('A', '    info.changeLifeBy(-1)')}${pressed('B', '    info.changeLifeBy(-1)')}game.onUpdate(function () { hero.y = y })
+`],
+    ['game-over-countdown', `${hero}info.startCountdown(0.25)
+game.onGameOver(() => {
+    hero.y += 9
+})
+${pressed('B', '    game.gameOver(true)\n    hero.y += 1')}${drift}`]
 ];
 
 const only = process.env.BW_ARCADE_GAP_CASE;
