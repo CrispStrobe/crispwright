@@ -86,20 +86,29 @@ const hit = Buffer.from([2, 0, 3, 0, 1, 0]);
 const songBytes = Buffer.concat([Buffer.from([0, 120, 0, 1, 4, 1, 2]),
     Buffer.from([0, 0, 28, 0]), instrument, Buffer.from([chord.length, 0]), chord,
     Buffer.from([1, 1, drum.length, 0]), drum, Buffer.from([hit.length, 0]), hit]);
-const songSource = `
+const songSource = bytes => `
 scene.setBackgroundColor(2)
-music.play(music.createSong(hex\`${songBytes.toString('hex')}\`), music.PlaybackMode.InBackground)
+music.play(music.createSong(hex\`${bytes.toString('hex')}\`), music.PlaybackMode.InBackground)
 controller.A.onEvent(ControllerButtonEvent.Pressed, () => {
     music.play(music.tonePlayable(440, 100), music.PlaybackMode.UntilDone)
     scene.setBackgroundColor(7)
 })
 `;
-const song = await replay('song', songSource,
-    [...Array(6).fill('wait=20'), '+a@20', '-a@20', ...Array(20).fill('wait=20')], [0, 4, 7, 10, 15, 25]);
+const songSteps = [...Array(6).fill('wait=20'), '+a@20', '-a@20', ...Array(20).fill('wait=20')];
+const song = await replay('song', songSource(songBytes), songSteps, [0, 4, 7, 10, 15, 25]);
 assert.ok(song.trace[3].music.peak > 0, 'Packed melodic track must be audible');
 assert.ok(song.trace[14].music.peak > 0, 'Packed drum track must be audible');
 assert.equal(song.trace.at(-1).music.completions, 2);
 assert.deepEqual(song.pxt.find(event => event.kind === 'song').bytes, Array.from(songBytes));
+
+// Velocities follow the tracks: half for the chord and full for the drum hit.
+const quietBytes = Buffer.concat([songBytes, Buffer.from([0, 64, 1, 128])]);
+const quiet = await replay('song-velocity', songSource(quietBytes), songSteps, [0, 4, 7, 10, 15, 25]);
+assert.ok(Math.abs(quiet.trace[3].music.peak * 2 - song.trace[3].music.peak) < 3, 'Velocity 64 must halve the chord');
+// The drum sounds over the end of the chord, so only that part gets quieter.
+assert.ok(quiet.trace[14].music.peak < song.trace[14].music.peak);
+assert.ok(quiet.trace[14].music.peak * 2 > song.trace[14].music.peak * 1.2);
+assert.deepEqual(quiet.pxt.find(event => event.kind === 'song').bytes, Array.from(quietBytes));
 const interruptedSource = `
 scene.setBackgroundColor(15)
 controller.A.onEvent(ControllerButtonEvent.Pressed, () => {
@@ -116,5 +125,5 @@ assert.equal(interrupted.trace[3].music.starts, 1);
 assert.ok(interrupted.trace[3].music.peak > 0);
 assert.equal(interrupted.trace[6].music.stops, 1);
 assert.equal(interrupted.trace[6].music.peak, 0);
-await writeFile(join(output, 'receipt.json'), JSON.stringify({melody, song, interrupted, instructions}, null, 2) + '\n');
-console.log(`${melody.comparisons.length + song.comparisons.length + interrupted.comparisons.length} exact PXT visual samples, native SDL PCM, and pinned score instructions passed`);
+await writeFile(join(output, 'receipt.json'), JSON.stringify({melody, song, quiet, interrupted, instructions}, null, 2) + '\n');
+console.log(`${melody.comparisons.length + song.comparisons.length + quiet.comparisons.length + interrupted.comparisons.length} exact PXT visual samples, native SDL PCM, and pinned score instructions passed`);

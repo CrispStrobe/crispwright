@@ -5034,7 +5034,7 @@ if (game_has_ended()) goto arcade_script_end;`;
                 ], args => `game_start_list_image_animation(${args.join(', ')}, __FILE__, __LINE__)`) + ';';
             }
             const {symbol, count} = animationReference(frames);
-            const constant = !interval || ts.isNumericLiteral(unwrapHandler(interval));
+            const constant = !interval || /^-?\d+$/.test(interval.getText());
             const period = !interval ? 500 : constant ? integer(interval, 0, 60000) || 500 :
                 `game_animation_interval(${integerExpression(interval, scope)}, __FILE__, __LINE__)`;
             if (!constant) {

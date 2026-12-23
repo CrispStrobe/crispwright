@@ -1242,7 +1242,7 @@ test('Arcade tile contact dialogs retain sprite, location and scoped locals acro
     const mixed = lowerArcadeProbe(withDialog.replace('game.splash("Coin")',
         'pause(100)\n        pauseUntil(() => award > 0)\n        game.splash("Coin")'), 'tile-waits.ts');
     assert.match(mixed, /game_fiber_pause\(fiber, 100, 1\)/);
-    assert.match(mixed, /game_fiber_wait_until\(fiber, arcade_tile_overlap_0_condition_2, 0, 2\)/);
+    assert.match(mixed, /game_fiber_wait_until\(fiber, arcade_fiber_condition_0, 0, 2\)/);
 });
 
 test('Arcade sends explicit tile moves through the controller fiber with scoped locals', async () => {
@@ -2127,9 +2127,31 @@ test('Arcade life-zero and countdown callbacks that wait run in the frame script
     const immediate = lowerArcadeProbe('info.onLifeZero(() => { info.setLife(3) })');
     assert.doesNotMatch(immediate, /game_start_hud_script/);
     assert.match(immediate, /const bool arcade_hud_handlers_wait = false;/);
-    // A score handler runs inside the score write, so its wait is still refused.
-    assert.throws(() => lowerArcadeProbe('info.onScore(1, () => { pause(100) })'),
-        /Pause is supported in startup, controller, background and overlap scripts/);
+});
+
+test('Arcade score handlers that wait run inside the script that writes the score', () => {
+    const c = lowerArcadeProbe(`info.onScore(3, () => { pause(100)\ninfo.setLife(2) })
+controller.A.onEvent(ControllerButtonEvent.Pressed, () => { info.changeScoreBy(3)\nscene.setBackgroundColor(4) })`);
+    assert.match(c, /arcade_a_fiber_step[\s\S]*?game_fiber_pause\(fiber, 100, \d+\)[\s\S]*?game_background\(4\)/);
+});
+
+test('Arcade waits in arguments run in order before the call', () => {
+    const c = lowerArcadeProbe(`function pick (time: number) { pause(time)\nreturn time }
+function show (first: number, second: number) { pause(5)\nscene.setBackgroundColor(first + second) }
+controller.A.onEvent(ControllerButtonEvent.Pressed, () => { show(pick(20), pick(30)) })`);
+    assert.match(c, /arcade_a_fiber_step/);
+    assert.equal(c.match(/game_fiber_pause\(fiber, /g).length, 3);
+});
+
+test('Arcade waits for the next button press', () => {
+    const c = lowerArcadeProbe('game.waitAnyButton()\nscene.setBackgroundColor(4)');
+    assert.match(c, /arcade_resume_start_0\(void\) \{[\s\S]*?game_background\(4\)[\s\S]*?game_fiber_wait_for_button\(fiber, 1\)/);
+});
+
+test('Arcade page messages and statistics do not reach the game', () => {
+    const c = lowerArcadeProbe("game.stats = true\ncontrol.simmessages.onReceived('a', message => { lost })\nscene.setBackgroundColor(4)".replace('lost', 'info.setScore(1)'));
+    assert.doesNotMatch(c, /game_set_score/);
+    assert.throws(() => lowerArcadeProbe("const name = 'a'\ncontrol.simmessages.send(name, null)", 'page.ts'), /page\.ts:2:/);
 });
 
 test('Arcade countdown callbacks stop lowering after an unconditional game over', () => {
@@ -2156,7 +2178,7 @@ test('Arcade countdown callbacks stop lowering after an unconditional game over'
 });
 
 for (const [source, expected] of [
-    ['game.splash("🌕")', /characters from the pinned Arcade fonts/],
+    ['game.showLongText("🌕", DialogLayout.Bottom)', /characters from the pinned Arcade fonts/],
     ['game.showLongText("Text", 2)', /DialogLayout member/],
     ['game.setDialogFrame(img`12`)', /dialog frame at least three pixels wide/],
     ['game.onUpdate(() => { game.showLongText("Wait", 2) })', /DialogLayout member/],
@@ -2265,7 +2287,7 @@ test('Arcade decodes a declared song asset and lowers stop and volume operations
 });
 
 for (const [source, message] of [
-    ['music.play(music.stringPlayable("C X", 120), music.PlaybackMode.InBackground)', /melody-editor notes/],
+    ['music.play(music.stringPlayable("C X", 120), music.PlaybackMode.InBackground)', /melody notes C through B/],
     ['music.play(music.createSong(hex`00780004080101`), music.PlaybackMode.InBackground)', /Truncated Arcade song track/],
     ['music.play(music.tonePlayable(440, 20), 2)', /PlaybackMode member/],
     ['game.onUpdate(() => { music.playMelody(7, 120) })', /literal Arcade editor melody notes/]
@@ -2449,8 +2471,8 @@ test('Arcade startup waits preserve the authored loop and predicate locals', () 
 `;
     const c = lowerArcadeProbe(source, 'nested-startup-waits.ts');
     assert.match(c, /game_fiber_pause\(fiber, locals->value_\d+, 1\)/);
-    assert.match(c, /static bool arcade_startup_script_0_condition_2\(const struct arcade_fiber \*fiber\)[\s\S]*?return .*locals->value_\d+/);
-    assert.match(c, /game_fiber_wait_until\(fiber, arcade_startup_script_0_condition_2, 90, 2\)/);
+    assert.match(c, /static bool arcade_fiber_condition_0\(const struct arcade_fiber \*fiber\)[\s\S]*?return .*locals->value_\d+/);
+    assert.match(c, /game_fiber_wait_until\(fiber, arcade_fiber_condition_0, 90, 2\)/);
     assert.match(c, /game_fiber_wait_for_dialog\(fiber, 3\)/);
     assert.throws(() => lowerArcadeProbe(source.replace('distance > 10', 'Math.percentChance(50)'), 'nested-startup-waits.ts'),
         /Keep Arcade pauseUntil predicates free of random draws/);
@@ -2841,12 +2863,14 @@ test('Arcade keeps whole number literals beyond 32 bits where the host stores th
 
 test('packed Arcade images diagnose malformed literals at the authored line', () => {
     const packed = hex => lowerArcadeProbe('const art = image.ofBuffer(hex' + '`' +
-        hex + '`' + ')', 'bad-packed.ts');
+        hex + '`' + ')\nsprites.create(art, SpriteKind.Player)', 'bad-packed.ts');
     assert.throws(() => packed('870402000300000071afeeee'), /bad-packed\.ts:1:28 Invalid packed Arcade image/);
     assert.throws(() => packed('870202000300000071afeeee6063eeee'), /Invalid packed Arcade image/);
     assert.throws(() => packed('8704010001000000 1 a00000'), /complete hexadecimal byte pairs/);
     assert.throws(() => packed('8704010001000000${1}'), /hex template without substitutions|Expected a supported integer/);
     assert.throws(() => packed('8704010201000000' + '00000000'.repeat(513)), /up to 512 × 512 pixels/);
+    // PXT only reads the header when the image is used.
+    assert.doesNotThrow(() => lowerArcadeProbe('const art = image.ofBuffer(hex`e4686800000000`)\nscene.setBackgroundColor(3)'));
 });
 
 test('a mutable procedure parameter can shadow a global but cannot duplicate another parameter', () => {
