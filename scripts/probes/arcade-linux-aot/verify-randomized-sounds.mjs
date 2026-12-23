@@ -93,7 +93,7 @@ for (const [sound, source] of cases) {
     assert.equal(launch, 3, `${name} launches`);
     const file = join(output, name, 'sound.c'), program = join(output, name, 'sound');
     await writeFile(file, rows(sound).source);
-    execFileSync('cc', ['-std=c11', '-I', here, file, '-lm', '-o', program]);
+    execFileSync(process.env.BW_ARCADE_PROBE_CC || 'cc', ['-std=c11', '-I', here, file, '-lm', '-o', program]);
     const actual = execFileSync(program, {encoding: 'utf8'}).trim().split('\n').filter(Boolean)
         .map(line => line.split(' ').map(Number));
     assert.deepEqual(actual, expected, `${name} instructions`);
