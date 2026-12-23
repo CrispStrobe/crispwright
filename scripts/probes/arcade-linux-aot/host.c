@@ -6700,6 +6700,7 @@ struct arcade_fiber {
     bool (*condition)(const struct arcade_fiber *);
     void *locals, *callback_locals;
     struct tile_contact_chain *tile_chain;
+    struct input_event_chain *input_chain;
     struct arcade_fiber **pending_timer;
     struct arcade_sprite_ref overlap[2];
     size_t local_size;
@@ -6714,6 +6715,8 @@ struct arcade_fiber {
     struct arcade_button_queue queue;
     bool repeat, after_frame, controller, continue_under_dialog, timer, timed_pause;
     bool color_wait, parallel, timeout_callback;
+    // The last pause was queued before the forever worker's own pause for the same tick.
+    bool before_worker;
 };
 static struct arcade_fiber fibers[MAX_FIBERS], frame_script, startup_script;
 static void mark_callback_images(void);
@@ -6800,7 +6803,7 @@ static struct arcade_fiber *reserve_fiber(void) {
 }
 
 static void schedule_fiber(struct arcade_fiber *fiber, uint64_t due, bool after_frame) {
-    fiber->timed_pause = false;
+    fiber->timed_pause = fiber->before_worker = false;
     fiber->due = due;
     fiber->after_frame = after_frame;
     fiber->order = ++fiber_order;
@@ -7117,6 +7120,85 @@ void game_start_tile_script(void (*run)(struct arcade_fiber *), const void *loca
     run(fiber);
 }
 
+// PXT runs every handler of one browser event in a single fiber. A handler that
+// waits holds the later ones, and further events of the same kind queue behind it.
+enum { INPUT_EVENT_CHAINS = 32, INPUT_CHAIN_CALLBACKS = 64 };
+struct input_event_chain {
+    struct arcade_button_queue queue;
+    struct arcade_fiber *handler;
+    unsigned key, event, button, next, count;
+    bool active, running, pointer, button_handler, listed;
+    void (*callbacks[INPUT_CHAIN_CALLBACKS])(void);
+};
+static struct input_event_chain input_event_chains[INPUT_EVENT_CHAINS];
+static struct input_event_chain *input_chain;
+
+static bool call_input_handler(struct input_event_chain *chain);
+
+static void run_input_chain(struct input_event_chain *chain) {
+    struct input_event_chain *previous = input_chain;
+    input_chain = chain;
+    chain->running = true;
+    for (;;) {
+        while (!hud.game_over && !chain->handler && call_input_handler(chain)) continue;
+        if (chain->handler) break;
+        if (!game_button_event_continue(&chain->queue)) {
+            chain->active = false;
+            break;
+        }
+        chain->next = chain->count = 0;
+        chain->listed = false;
+    }
+    chain->running = false;
+    input_chain = previous;
+}
+
+static void raise_input_event(struct input_event_chain event) {
+    struct input_event_chain *available = NULL;
+    for (unsigned index = 0; index < INPUT_EVENT_CHAINS; index++) {
+        struct input_event_chain *chain = &input_event_chains[index];
+        if (!chain->active) {
+            if (!available) available = chain;
+        } else if (chain->pointer == event.pointer && chain->key == event.key && chain->event == event.event &&
+            chain->button == event.button && chain->button_handler == event.button_handler) {
+            game_button_event_enter(&chain->queue);
+            return;
+        }
+    }
+    if (!available) {
+        SDL_SetError("Arcade reached its limit of waiting browser input events");
+        fail("Run Arcade browser input");
+    }
+    *available = event;
+    available->active = true;
+    game_button_event_enter(&available->queue);
+    run_input_chain(available);
+}
+
+void game_start_input_script(void (*run)(struct arcade_fiber *), const void *locals, size_t size) {
+    if (hud.game_over) return;
+    struct arcade_fiber *fiber = reserve_fiber();
+    *fiber = (struct arcade_fiber){.run = run, .input_chain = input_chain};
+    if (size) {
+        if (!(fiber->locals = malloc(size))) {
+            SDL_OutOfMemory();
+            fail("Start Arcade browser input callback");
+        }
+        memcpy(fiber->locals, locals, size);
+    }
+    input_chain->handler = fiber;
+    run_independent_fiber(fiber);
+}
+
+// PXT starts idle forever handlers from one worker that polls every frame period
+// from its first handler, at any millisecond.
+static uint64_t next_forever_tick(bool include_now) {
+    static uint64_t origin = UINT64_MAX;
+    if (origin == UINT64_MAX) origin = clock_millis;
+    const uint64_t phase = (clock_millis - origin) % FRAME_PERIOD_MS;
+    return phase || !include_now ? clock_millis + FRAME_PERIOD_MS - phase : clock_millis;
+}
+
 static void start_fiber(void (*run)(struct arcade_fiber *), size_t local_size, bool repeat, bool immediate, void *capture) {
     if (hud.game_over) return;
     if (immediate) {
@@ -7138,7 +7220,7 @@ static void start_fiber(void (*run)(struct arcade_fiber *), size_t local_size, b
     if (immediate) {
         game_button_event_enter(&fiber->queue);
         run_independent_fiber(fiber);
-    } else schedule_fiber(fiber, clock_millis, true);
+    } else schedule_fiber(fiber, repeat && arcade_exact_schedule ? next_forever_tick(true) : clock_millis, true);
 }
 
 void game_start_fiber(void (*run)(struct arcade_fiber *), size_t local_size, bool repeat, bool immediate) {
@@ -7354,8 +7436,10 @@ int32_t game_fiber_integer_answer(const struct arcade_fiber *fiber, const char *
 void game_fiber_pause(struct arcade_fiber *fiber, int32_t millis, unsigned step) {
     fiber->step = step;
     suspend_tile_handler(fiber, false);
+    const bool before_worker = millis > FRAME_PERIOD_MS || (millis == FRAME_PERIOD_MS && fiber->before_worker);
     schedule_fiber(fiber, clock_millis + (millis > 0 ? (uint64_t)millis : 1), false);
     fiber->timed_pause = true;
+    fiber->before_worker = before_worker;
 }
 
 void game_fiber_complete(struct arcade_fiber *fiber) {
@@ -7378,6 +7462,13 @@ void game_fiber_complete(struct arcade_fiber *fiber) {
         release_fiber(fiber);
         return;
     }
+    if (fiber->input_chain) {
+        struct input_event_chain *chain = fiber->input_chain;
+        chain->handler = NULL;
+        release_fiber(fiber);
+        if (!chain->running) run_input_chain(chain);
+        return;
+    }
     if (hud.game_over || (!fiber->repeat && (!fiber->controller || !game_button_event_continue(&fiber->queue)))) {
         release_fiber(fiber);
         return;
@@ -7385,7 +7476,10 @@ void game_fiber_complete(struct arcade_fiber *fiber) {
     fiber->step = 0;
     if (fiber->locals) memset(fiber->locals, 0, fiber->local_size);
     if (fiber->controller) fiber->run(fiber);
-    else schedule_fiber(fiber, clock_millis + (fiber->after_frame ? FRAME_PERIOD_MS : 0), true);
+    else if (arcade_exact_schedule) {
+        // A handler that finishes on a tick ahead of the worker starts again on that tick.
+        schedule_fiber(fiber, next_forever_tick(fiber->before_worker), true);
+    } else schedule_fiber(fiber, clock_millis + (fiber->after_frame ? FRAME_PERIOD_MS : 0), true);
 }
 
 void game_pause_then(int32_t millis, void (*resume)(void)) {
@@ -7479,7 +7573,8 @@ static void tick_fibers(uint64_t millis, bool after_frame, bool timeout_poll) {
                 continue;
             }
             // Sequencer promises queued by startup continuations can settle in the same scene frame.
-            const bool ready = fiber->order <= ready_through || (after_frame && fiber->continuation && !fiber->condition);
+            const bool ready = fiber->order <= ready_through || (arcade_exact_schedule && fiber->timed_pause) ||
+                (after_frame && fiber->continuation && !fiber->condition);
             if (fiber->after_frame == after_frame && fiber->order && ready && fiber->due <= millis &&
                 (!next || fiber->due < next->due || (fiber->due == next->due && fiber->order < next->order))) {
                 next = fiber;
@@ -7499,10 +7594,11 @@ static void tick_fibers(uint64_t millis, bool after_frame, bool timeout_poll) {
             next->color_wait = false;
         }
         next->timeout_callback = false;
+        const uint64_t frame_time = clock_millis;
+        if (arcade_exact_schedule) clock_millis = next->due;
         if (next->tile_chain) resume_tile_handler(next);
         else if (next == &frame_script) run_resumed_fiber(next);
         else {
-            const uint64_t frame_time = clock_millis;
             // PXT startup pauses can finish between two draws. Use their
             // scheduled time for promptly serviced continuations so a chain
             // of subframe pauses does not drift by one rounding step each.
@@ -7511,8 +7607,8 @@ static void tick_fibers(uint64_t millis, bool after_frame, bool timeout_poll) {
             }
             next->timed_pause = false;
             run_independent_fiber(next);
-            clock_millis = frame_time;
         }
+        clock_millis = frame_time;
     }
 }
 
@@ -7718,6 +7814,131 @@ static bool resume_dialog_between_frames(SDL_Renderer *renderer) {
     return dialog.active || show_finish || controller || number_confirmed;
 }
 
+static void run_root_frame(SDL_Renderer *renderer, uint64_t millis) {
+    if (!root_frame_in_progress()) {
+        const uint64_t delta = millis - frame_millis;
+        event_millis = delta;
+        scene_millis += delta;
+        if (tilemap) {
+            for (unsigned index = 0; index < draw_count; index++) {
+                struct arcade_sprite *sprite = &sprites[creation_order[index]];
+                if (sprite->clipping && !is_on_wall(sprite, tilemap)) sprite->clipping = false;
+            }
+        }
+        update_controlled_sprites();
+        begin_follow_frame(&root_follow_frame, 0, delta);
+        if (!root_follow_frame.active) {
+            begin_overlap_grid();
+            begin_physics(delta);
+        }
+    }
+    frame_millis = millis;
+    if (root_follow_frame.active) {
+        resume_follow_frame(&root_follow_frame, 0);
+        if (tile_chain->suspended) {
+            if (dialog.active) {
+                const uint64_t modal_delta = advance_dialog_frame();
+                draw_dialog_frame(renderer, dialog.page, modal_delta);
+            }
+            return;
+        }
+        begin_overlap_grid();
+        begin_physics(root_follow_frame.physics_delta);
+    }
+    if (physics.active) resume_physics();
+    const uint64_t delta = physics.delta;
+    if (tile_chain->suspended) {
+        if (dialog.active) {
+            const uint64_t modal_delta = advance_dialog_frame();
+            draw_dialog_frame(renderer, dialog.page, modal_delta);
+        }
+        return;
+    }
+    // Probe inputs can advance the frame without advancing physics time.
+    if (!root_animation_frame.active && !overlap_grid.count && overlap_count) {
+        for (unsigned index = 0; index < draw_count; index++) {
+            const unsigned slot = creation_order[index];
+            insert_overlap_sprite(slot, sprites[slot].x_fp, sprites[slot].y_fp);
+        }
+        observe_overlaps();
+    }
+    update_animations(&root_animation_frame, 0, delta);
+    if (tile_chain->suspended) {
+        if (dialog.active) {
+            const uint64_t modal_delta = advance_dialog_frame();
+            draw_dialog_frame(renderer, dialog.page, modal_delta);
+        }
+        return;
+    }
+    arcade_tick(scene_millis);
+    if (dialog.active || frame_script.run) {
+        frame_callbacks_pending = true;
+        if (dialog.active) {
+            const uint64_t modal_delta = advance_dialog_frame();
+            draw_dialog_frame(renderer, dialog.page, modal_delta);
+        } else if (fiber_order) tick_fibers(millis, true, false);
+        return;
+    }
+    finish_frame(renderer, millis, delta);
+}
+
+// PXT runs the frame callbacks in one worker. A timed pause there resumes at its
+// own millisecond, and the next frame starts at least one millisecond later.
+static uint64_t next_root_frame, root_frame_started_at;
+
+static bool exact_frames(void) {
+    return arcade_exact_schedule && !hud.game_over && !dialog_busy() && !tile_chain->suspended &&
+        !hud_wait.active && !physics.restart_at && !blocked_startup_resume && !root_frame_in_progress();
+}
+
+// The next time the frame worker can continue, or UINT64_MAX while it waits for
+// a sound. Zero asks for the next regular slot.
+static uint64_t next_frame_event(void) {
+    if (!frame_callbacks_pending) return next_root_frame;
+    if (!frame_script.run) return 0;
+    return frame_script.order && frame_script.timed_pause ? frame_script.due : UINT64_MAX;
+}
+
+static bool run_exact_frames(SDL_Renderer *renderer, uint64_t millis) {
+    enum { FRAME_CATCH_UP_MS = 250 };
+    const uint64_t sample_at = clock_millis;
+    const bool covered = dialog.active;
+    bool drawn = false;
+    while (exact_frames()) {
+        uint64_t due = next_frame_event();
+        if (due > millis) break;
+        // A stalled window continues with one long frame instead of replaying each missed one.
+        if (!due || (!frame_callbacks_pending && millis - due > FRAME_CATCH_UP_MS)) due = millis;
+        clock_millis = due;
+        if (due) tick_fibers(due - 1, true, false);
+        tick_fibers(due, false, false);
+        if (!exact_frames()) break;
+        if (frame_callbacks_pending) {
+            if (frame_script.run) continue;
+            frame_callbacks_pending = false;
+            finish_frame(renderer, due, physics.delta);
+        } else {
+            root_frame_started_at = due;
+            run_root_frame(renderer, due);
+        }
+        drawn = true;
+        if (!frame_callbacks_pending) {
+            next_root_frame = root_frame_started_at + FRAME_PERIOD_MS;
+            if (next_root_frame <= due) next_root_frame = due + 1;
+        }
+    }
+    clock_millis = sample_at;
+    if (exact_frames()) tick_fibers(millis, false, false);
+    if (exact_frames()) tick_fibers(millis, true, false);
+    if (!covered && dialog.active) {
+        // A dialog paints as soon as it opens, before the next render slot.
+        const uint64_t delta = advance_dialog_frame();
+        draw_dialog_frame(renderer, dialog.page, delta);
+        drawn = true;
+    }
+    return drawn;
+}
+
 static void update(SDL_Renderer *renderer, uint64_t millis) {
     if (hud.game_over) return;
     tick_music(millis);
@@ -7731,6 +7952,12 @@ static void update(SDL_Renderer *renderer, uint64_t millis) {
     if (frame_music_ready && !dialog_busy() && !root_frame_in_progress() && !hud.game_over) {
         frame_music_ready = false;
         frame_script.run(&frame_script);
+    }
+    if (arcade_exact_schedule) {
+        run_exact_frames(renderer, millis);
+        if (exact_frames()) return;
+        // A dialog or a suspended contact owns the scene until a regular slot.
+        next_root_frame = 0;
     }
     // Timed resumes can affect the next draw. During a frame's music wait,
     // independent scripts still run while the frame retains its state.
@@ -7799,71 +8026,7 @@ static void update(SDL_Renderer *renderer, uint64_t millis) {
             hud_wait.clock_frozen = false;
         }
     }
-    if (!root_frame_in_progress()) {
-        const uint64_t delta = millis - frame_millis;
-        event_millis = delta;
-        scene_millis += delta;
-        if (tilemap) {
-            for (unsigned index = 0; index < draw_count; index++) {
-                struct arcade_sprite *sprite = &sprites[creation_order[index]];
-                if (sprite->clipping && !is_on_wall(sprite, tilemap)) sprite->clipping = false;
-            }
-        }
-        update_controlled_sprites();
-        begin_follow_frame(&root_follow_frame, 0, delta);
-        if (!root_follow_frame.active) {
-            begin_overlap_grid();
-            begin_physics(delta);
-        }
-    }
-    frame_millis = millis;
-    if (root_follow_frame.active) {
-        resume_follow_frame(&root_follow_frame, 0);
-        if (tile_chain->suspended) {
-            if (dialog.active) {
-                const uint64_t modal_delta = advance_dialog_frame();
-                draw_dialog_frame(renderer, dialog.page, modal_delta);
-            }
-            return;
-        }
-        begin_overlap_grid();
-        begin_physics(root_follow_frame.physics_delta);
-    }
-    if (physics.active) resume_physics();
-    const uint64_t delta = physics.delta;
-    if (tile_chain->suspended) {
-        if (dialog.active) {
-            const uint64_t modal_delta = advance_dialog_frame();
-            draw_dialog_frame(renderer, dialog.page, modal_delta);
-        }
-        return;
-    }
-    // Probe inputs can advance the frame without advancing physics time.
-    if (!root_animation_frame.active && !overlap_grid.count && overlap_count) {
-        for (unsigned index = 0; index < draw_count; index++) {
-            const unsigned slot = creation_order[index];
-            insert_overlap_sprite(slot, sprites[slot].x_fp, sprites[slot].y_fp);
-        }
-        observe_overlaps();
-    }
-    update_animations(&root_animation_frame, 0, delta);
-    if (tile_chain->suspended) {
-        if (dialog.active) {
-            const uint64_t modal_delta = advance_dialog_frame();
-            draw_dialog_frame(renderer, dialog.page, modal_delta);
-        }
-        return;
-    }
-    arcade_tick(scene_millis);
-    if (dialog.active || frame_script.run) {
-        frame_callbacks_pending = true;
-        if (dialog.active) {
-            const uint64_t modal_delta = advance_dialog_frame();
-            draw_dialog_frame(renderer, dialog.page, modal_delta);
-        } else if (fiber_order) tick_fibers(millis, true, false);
-        return;
-    }
-    finish_frame(renderer, millis, delta);
+    run_root_frame(renderer, millis);
 }
 
 static const struct controller_button {
@@ -8238,18 +8401,29 @@ void game_remove_browser_key_listener(unsigned key, enum arcade_key_event event,
 
 static void invoke_browser_key(unsigned key, enum arcade_key_event event) {
     if (hud.game_over || dialog_busy()) return;
-    void (*primary)(void) = browser_keys[key].primary[event];
-    if (primary) primary();
-    // PXT replaces the listener array on removal. An in-progress listener
-    // iteration keeps its original array, while the primary runs before it.
-    void (*listeners[BROWSER_KEY_LISTENERS])(void);
-    unsigned count = 0;
-    for (unsigned index = 0; index < browser_key_listener_count; index++) {
-        if (browser_key_listeners[index].key == key && browser_key_listeners[index].event == event) {
-            listeners[count++] = browser_key_listeners[index].callback;
+    raise_input_event((struct input_event_chain){.key = key, .event = event});
+}
+
+static bool call_key_handler(struct input_event_chain *chain) {
+    if (!chain->listed && !chain->next++) {
+        void (*primary)(void) = browser_keys[chain->key].primary[chain->event];
+        if (primary) primary();
+        return true;
+    }
+    if (!chain->listed) {
+        // PXT replaces the listener array on removal. An in-progress listener
+        // iteration keeps its original array, while the primary runs before it.
+        chain->listed = true;
+        chain->next = 0;
+        for (unsigned index = 0; index < browser_key_listener_count; index++) {
+            if (browser_key_listeners[index].key == chain->key && browser_key_listeners[index].event == chain->event) {
+                chain->callbacks[chain->count++] = browser_key_listeners[index].callback;
+            }
         }
     }
-    for (unsigned index = 0; index < count && !hud.game_over && !dialog_busy(); ++index) listeners[index]();
+    if (chain->next == chain->count) return false;
+    chain->callbacks[chain->next++]();
+    return true;
 }
 
 static void emit_browser_key(unsigned key, enum arcade_key_event event) {
@@ -8363,12 +8537,25 @@ void game_pointer_cursor(bool visible) {
     SDL_ShowCursor(visible ? SDL_ENABLE : SDL_DISABLE);
 }
 
-static void emit_pointer_event(enum arcade_pointer_event event, pointer_callback callback) {
+static void emit_pointer_event(enum arcade_pointer_event event, unsigned button, bool button_handler) {
     // The pinned browser event context routes guest callbacks to the active scene.
     // Keep physical pointer state current while the dialog owns the scene.
-    if (!callback || hud.game_over || dialog_busy()) return;
-    if (event == POINTER_WHEEL) callback(pointer_data[2], pointer_data[3], pointer_data[4]);
+    if (!(button_handler ? pointer_button_events[event][button] : pointer_events[event]) ||
+        hud.game_over || dialog_busy()) return;
+    raise_input_event((struct input_event_chain){
+        .pointer = true, .event = event, .button = button, .button_handler = button_handler
+    });
+}
+
+static bool call_input_handler(struct input_event_chain *chain) {
+    if (!chain->pointer) return call_key_handler(chain);
+    if (chain->next++) return false;
+    // Each queued event reads the pointer when its handler starts.
+    const pointer_callback callback = chain->button_handler ? pointer_button_events[chain->event][chain->button] :
+        pointer_events[chain->event];
+    if (chain->event == POINTER_WHEEL) callback(pointer_data[2], pointer_data[3], pointer_data[4]);
     else callback(pointer_data[0], pointer_data[1], 0);
+    return true;
 }
 
 // Pinned Arcade's simulator reports milli-g and enables mouse tilt on the first read.
@@ -8421,8 +8608,8 @@ static void pointer_boundary(bool inside) {
     }
     const enum arcade_pointer_event boundary = inside ? POINTER_OVER : POINTER_OUT;
     const enum arcade_pointer_event crossing = inside ? POINTER_ENTER : POINTER_LEAVE;
-    emit_pointer_event(boundary, pointer_events[boundary]);
-    emit_pointer_event(crossing, pointer_events[crossing]);
+    emit_pointer_event(boundary, 0, false);
+    emit_pointer_event(crossing, 0, false);
 }
 
 static void pointer_position(int32_t x, int32_t y) {
@@ -8441,9 +8628,9 @@ static void pointer_button_edge(unsigned button, bool down) {
     const enum arcade_pointer_event event = down ? POINTER_DOWN : POINTER_UP;
     if (down) pointer_buttons |= mask;
     else pointer_buttons &= ~mask;
-    emit_pointer_event(event, pointer_events[event]);
-    emit_pointer_event(event, pointer_button_events[event][button]);
-    emit_pointer_event(event, pointer_button_events[event][0]);
+    emit_pointer_event(event, 0, false);
+    emit_pointer_event(event, button, true);
+    emit_pointer_event(event, 0, true);
 }
 
 static void lose_input_focus(void) {
@@ -8454,7 +8641,7 @@ static void lose_input_focus(void) {
     pointer_buttons = 0;
     keyboard_buttons = 0;
     clear_browser_keys();
-    if (cancelled) emit_pointer_event(POINTER_CANCEL, pointer_events[POINTER_CANCEL]);
+    if (cancelled) emit_pointer_event(POINTER_CANCEL, 0, false);
     dispatch_input_changes(0, before);
 }
 
@@ -8472,16 +8659,18 @@ static void pointer_wheel(const SDL_MouseWheelEvent *wheel) {
     if (!pointer_wheel_delivered || clock_millis - pointer_wheel_millis >= 50) {
         pointer_wheel_delivered = true;
         pointer_wheel_millis = clock_millis;
-        emit_pointer_event(POINTER_WHEEL, pointer_events[POINTER_WHEEL]);
+        emit_pointer_event(POINTER_WHEEL, 0, false);
     }
 }
 
 static bool dispatch(uint32_t frame_ticks) {
+    const uint64_t frame_time = clock_millis;
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
         const uint32_t age = frame_ticks - event.common.timestamp;
         input_arrival_millis = probe_input ? probe_input_arrival :
-            age < UINT32_MAX / 2 ? clock_millis - smaller64(clock_millis, age) : clock_millis;
+            age < UINT32_MAX / 2 ? frame_time - smaller64(frame_time, age) : frame_time;
+        if (exact_frames() && input_arrival_millis != UINT64_MAX) clock_millis = input_arrival_millis;
         switch (event.type) {
             case SDL_QUIT:
                 return false;
@@ -8489,7 +8678,7 @@ static bool dispatch(uint32_t frame_ticks) {
                 pointer_position(event.motion.x, event.motion.y);
                 if (pointer_inside) {
                     pointer_tilt();
-                    emit_pointer_event(POINTER_MOVE, pointer_events[POINTER_MOVE]);
+                    emit_pointer_event(POINTER_MOVE, 0, false);
                 }
                 break;
             case SDL_MOUSEBUTTONDOWN:
@@ -8554,6 +8743,7 @@ static bool dispatch(uint32_t frame_ticks) {
         }
     }
     input_arrival_millis = UINT64_MAX;
+    clock_millis = frame_time;
     return true;
 }
 
@@ -8669,6 +8859,7 @@ static bool probe_step(SDL_Renderer *renderer, uint64_t millis, bool poll_only) 
         // A timeout can change live sprite state before the next scene draw.
         if (fiber_order) tick_fibers(millis, false, true);
         redrawn = resume_dialog_between_frames(renderer);
+        if (exact_frames() && next_frame_event() && run_exact_frames(renderer, millis)) redrawn = true;
     } else {
         if (!dispatch(0)) fail("Probe window closed");
         update(renderer, millis);
@@ -8821,6 +9012,18 @@ static bool play_frame(SDL_Renderer *renderer, uint64_t start) {
         clock_millis = SDL_GetTicks64() - start;
         if (resume_dialog_between_frames(renderer)) {
             if (!hud.game_over) remember_frame(renderer);
+            present_arcade_frame(renderer);
+        }
+    }
+    while (exact_frames()) {
+        const uint64_t due = next_frame_event();
+        if (!due || due == UINT64_MAX || start + due >= frame_start + FRAME_PERIOD_MS) break;
+        const uint64_t now = SDL_GetTicks64();
+        if (start + due > now) SDL_Delay((Uint32)(start + due - now));
+        clock_millis = SDL_GetTicks64() - start;
+        if (run_exact_frames(renderer, clock_millis)) {
+            if (show_finish) draw_ending(renderer);
+            else if (!hud.game_over) remember_frame(renderer);
             present_arcade_frame(renderer);
         }
     }
