@@ -477,7 +477,7 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
         Boolean(ts.forEachChild(node, child => hasEvaluationEffect(child) || undefined));
     const temporary = type => {
         const slot = 'arcade_argument_' + sequenceSlots.length;
-        sequenceSlots.push({slot, declaration: `static ${values.cType(type)} ${slot};`});
+        sequenceSlots.push({slot, declaration: `${values.cType(type)} ${slot}`});
         return slot;
     };
     const sequence = (nodes, operands, emit) => {
@@ -756,12 +756,11 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
     const hasValueReturn = node => !ts.isFunctionLike(node) &&
         (ts.isReturnStatement(node) && Boolean(node.expression) ||
         Boolean(ts.forEachChild(node, child => hasValueReturn(child) || undefined)));
-    function analyzeProcedure (id, node) {
-        if (activeProcedures.has(id)) refuse(node, 'Arcade procedures cannot call themselves directly or through another procedure.');
-        if (procedureEffect.has(id)) return procedureEffect.get(id);
+    function analyzeProcedure (id) {
+        if (activeProcedures.has(id) || procedureEffect.has(id)) return;
         activeProcedures.add(id);
         const effects = {moves: false, waits: false, pauses: false, returnsValue: hasValueReturn(procedureBodies.get(id)),
-            finishes: false, paints: false, callees: new Set()};
+            finishes: false, paints: false, recursive: false, callees: new Set()};
         function visit (child) {
             if (ts.isFunctionLike(child)) return;
             if (ts.isCallExpression(child)) {
@@ -789,12 +788,7 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
                 const callee = procedureId(child);
                 if (procedureBodies.has(callee)) {
                     effects.callees.add(callee);
-                    const nested = analyzeProcedure(callee, child);
-                    effects.moves ||= nested.moves;
-                    effects.waits ||= nested.waits;
-                    effects.pauses ||= nested.pauses;
-                    effects.finishes ||= nested.finishes;
-                    effects.paints ||= nested.paints;
+                    analyzeProcedure(callee);
                 }
             }
             ts.forEachChild(child, visit);
@@ -803,9 +797,28 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
         activeProcedures.delete(id);
         // Insert after visiting callees so their C definitions precede calls.
         procedureEffect.set(id, effects);
-        return effects;
     }
-    for (const id of procedureBodies.keys()) analyzeProcedure(id, procedureBodies.get(id));
+    for (const id of procedureBodies.keys()) analyzeProcedure(id);
+    function reachableProcedures (id) {
+        const reached = new Set();
+        const visit = caller => {
+            for (const callee of procedureEffect.get(caller).callees) {
+                if (reached.has(callee)) continue;
+                reached.add(callee);
+                visit(callee);
+            }
+        };
+        visit(id);
+        return reached;
+    }
+    // A caller has the effects of every procedure it can reach, including itself through a cycle.
+    for (const [id, effects] of procedureEffect) {
+        for (const callee of reachableProcedures(id)) {
+            const nested = procedureEffect.get(callee);
+            for (const effect of ['moves', 'waits', 'pauses', 'finishes', 'paints']) effects[effect] ||= nested[effect];
+            effects.recursive ||= nested === effects;
+        }
+    }
     const nestedProcedureWait = node => ts.isCallExpression(node) && procedureEffect.get(procedureId(node))?.waits;
     const tileHandlerBodies = new Map();
     for (const statement of programStatements) {
@@ -1746,8 +1759,8 @@ game_continue_after_tile_move(${resume});`));
         const actor = sprites.get(key);
         return actor?.managed && !callbackSprites.has(key) ? `game_optional_sprite(${actor.slot})` : spriteSlot(key);
     };
-    const createsSprite = id => containsOperation(functions.get(id).definition.body, isSpriteInitializer) ||
-        [...procedureEffect.get(id).callees].some(createsSprite);
+    const createsSprite = id => [id, ...reachableProcedures(id)].some(reached =>
+        containsOperation(functions.get(reached).definition.body, isSpriteInitializer));
     const spriteResultCall = node => node && ts.isCallExpression(node) &&
         functions.get(procedureId(node))?.resultType === SPRITE_REFERENCE;
     function statusAnchorRef (node, scope) {
@@ -6051,7 +6064,7 @@ if (game_has_ended()) goto arcade_script_end;`;
         const {nodes, args} = procedureArguments(form, procedure, scope);
         const result = {type: procedure.resultType, symbol: 'arcade_procedure_result_' + procedureCallCount};
         persistFiberValue(fiber, result);
-        const invoke = inlineProcedure(procedure, nodes, args, fiber, result);
+        const invoke = inlineProcedure(procedure, nodes, args, fiber, result, form);
         if (!binding) return invoke;
         const code = values.requireType(form, {type: result.type, code: result.symbol}, binding.type);
         return invoke + '\n' + values.writeBinding(binding, code);
@@ -6684,12 +6697,45 @@ if (game_has_ended()) goto arcade_script_end;`;
         }
     }
 
-    function inlineProcedure (procedure, nodes, args, fiber, result) {
+    // Procedures being inlined, outermost first.
+    const activeInlines = [];
+    const activeInline = (procedure, fiber) =>
+        activeInlines.findLast(entry => entry.procedure === procedure && entry.fiber === fiber);
+
+    // A waiting procedure that calls itself saves the script's locals, starts its inlined
+    // body again, and restores them where the body ends.
+    function repeatInline (form, entry, nodes, args, fiber, result) {
+        const {procedure, site: target, bindings} = entry;
+        if (result || entry.result) refuse(form, 'Use a void Arcade procedure when it waits and calls itself.');
+        if (activeInlines.slice(activeInlines.indexOf(entry)).some(active => intervalOwners.get(active.procedure.definition))) {
+            refuse(form, 'Register captured Arcade callbacks outside a waiting procedure that calls itself.');
+        }
+        const site = procedureCallCount++;
+        entry.sites.push(site);
+        if (!fiber.fields.length) fiber.fields.push('unsigned char reserved;');
+        const repeated = bindings.map((binding, index) => ({...binding, argument: `argument_${site}_${index}`, code: args[index].code}));
+        return body([
+            body([
+                ...repeated.map(({type, argument, code}, index) => located(nodes[index] || procedure.definition.parameters[index],
+                    `const ${values.cType(type)} ${argument} = ${code};`)),
+                located(form, `game_fiber_enter_call(fiber, ${target + 1}, ${site + 1}, sizeof(*locals), __FILE__, __LINE__);`),
+                ...repeated.map(({symbol, argument}) => `${symbol} = ${argument};`)
+            ]),
+            `goto arcade_procedure_entry_${target};`,
+            `arcade_procedure_resume_${site}:;`
+        ]);
+    }
+
+    function inlineProcedure (procedure, nodes, args, fiber, result = null, form = procedure.definition) {
+        const active = fiber && activeInline(procedure, fiber);
+        if (active) return repeatInline(form, active, nodes, args, fiber, result);
         const scope = new Map(procedure.scope);
         const site = procedureCallCount++;
+        const entry = {procedure, site, fiber, result, bindings: [], sites: []};
         const bindings = procedure.parameters.map((parameter, index) => {
             const value = {...parameter, symbol: `${parameter.symbol}_call_${site}`};
             if (fiber) persistFiberValue(fiber, value);
+            entry.bindings.push(value);
             scope.set(value.name, value);
             const declaration = fiber ? '' : values.cType(value.type) + ' ';
             // An omitted argument has no node of its own; its default is in the declaration.
@@ -6699,8 +6745,16 @@ if (game_has_ended()) goto arcade_script_end;`;
         // An inlined procedure keeps its own lexical view of global sprites.
         const shadowed = [...callbackSprites].filter(([key]) => sprites.has(key));
         for (const [key] of shadowed) callbackSprites.delete(key);
+        activeInlines.push(entry);
         const effects = procedureStatements(procedure, scope, fiber, end, result);
+        activeInlines.pop();
         for (const [key, slot] of shadowed) callbackSprites.set(key, slot);
+        if (entry.sites.length) {
+            effects.unshift(`arcade_procedure_entry_${site}:;`);
+            effects.push(`switch (game_fiber_leave_call(fiber, ${site + 1})) ${body([
+                ...entry.sites.map(call => `case ${call + 1}: goto arcade_procedure_resume_${call};`), 'default: break;'
+            ])}`);
+        }
         return body([...bindings, ...effects]);
     }
 
@@ -7053,14 +7107,17 @@ arcade_resume_${step}:;`);
                 if (procedure) {
                     if (procedure.waits && !fiber) refuse(operation, 'Call a suspending Arcade procedure from a supported script.');
                     const {nodes, args} = procedureArguments(operation, procedure, scope);
-                    if (procedure.resultType === SPRITE_REFERENCE && inSpriteCallback && !inDeferredOverlap && !procedure.waits) {
+                    const suspends = procedure.waits || (fiber && procedure.moves);
+                    // The first inlined body has already followed the callback's creation rules.
+                    const repeats = !suspends && activeInline(procedure, fiber);
+                    if (procedure.resultType === SPRITE_REFERENCE && inSpriteCallback && !inDeferredOverlap && !procedure.waits && !repeats) {
                         // Inline a discarded result so its body follows the callback's creation rules.
                         const result = {type: SPRITE_REFERENCE, symbol: 'arcade_discarded_sprite_' + procedureCallCount};
                         const effects = inlineProcedure(procedure, nodes, args, fiber, result);
                         return located(statement, body([`struct arcade_sprite_ref ${result.symbol};`, effects, `(void)${result.symbol};`]));
                     }
-                    if (!procedure.resultType && (procedure.waits || inSpriteCallback || (fiber && procedure.moves))) {
-                        return located(statement, inlineProcedure(procedure, nodes, args, fiber));
+                    if (!procedure.resultType && (suspends || inSpriteCallback) && !repeats) {
+                        return located(statement, inlineProcedure(procedure, nodes, args, fiber, null, operation));
                     }
                     const invocation = invokeProcedure(operation, procedure, nodes, args);
                     return located(statement, invocation + '; if (game_has_ended()) goto arcade_script_end;');
@@ -7175,11 +7232,30 @@ arcade_resume_${step}:;`);
                         type === IMAGE_REFERENCE || usesListStorage(type) ? 'NULL' : '0';
             end.push(`return ${fallback};`);
         }
-        return functionCode(procedure.symbol, [
-            ...procedure.parameters.map(value => `(void)${value.symbol};`),
-            ...effects, ...end
-        ], procedure.parameters, procedure.resultType, procedure.paints);
+        const lines = [...procedure.parameters.map(value => `(void)${value.symbol};`), ...effects, ...end];
+        if (!procedureEffect.get(procedure.id).recursive) {
+            return functionCode(procedure.symbol, lines, procedure.parameters, procedure.resultType, procedure.paints);
+        }
+        // Each nested call needs its own argument temporaries.
+        const used = new Set(lines.join('\n').match(/\barcade_argument_\d+\b/g));
+        for (const entry of sequenceSlots) {
+            if (!used.has(entry.slot)) continue;
+            entry.automatic = true;
+            lines.unshift(`${entry.declaration} = {0};`);
+        }
+        const nested = procedure.symbol + '_nested';
+        const args = [...(procedure.paints ? ['target'] : []), ...procedure.parameters.map(({symbol}) => symbol)].join(', ');
+        const result = procedure.resultType;
+        return [
+            'static ' + functionCode(nested, lines, procedure.parameters, result, procedure.paints),
+            functionCode(procedure.symbol, [
+                located(procedure.definition, 'arcade_check_call_depth(++arcade_call_depth, __FILE__, __LINE__);'),
+                `${result ? `const ${values.cType(result)} result = ` : ''}${nested}(${args});`,
+                'arcade_call_depth--;', ...(result ? ['return result;'] : [])
+            ], procedure.parameters, result, procedure.paints)
+        ].join('\n\n');
     });
+    if (synchronousProcedures.some(({id}) => procedureEffect.get(id).recursive)) procedureSignatures.unshift('static unsigned arcade_call_depth;');
 
     const modalCompatibleCalls = new Set([
         'music.tonePlayable', 'music.melodyPlayable', 'music.createSong', 'music.createSoundEffect',
@@ -7890,10 +7966,10 @@ arcade_resume_${step}:;`);
         overlaps.length || wallHits.length || tileOverlaps.length || statusEvents.length || infoEvents.length || pointerHandlers.length || keyboardEvents.length);
     // A handler may replace its slot. Dispatching another handler could re-enter a
     // procedure while its generated argument temporaries are still live.
+    const handlerDispatchers = new Set([...functions.values()].filter(procedure => procedure.dispatchesHandler));
     for (const id of procedureEffect.keys()) {
         const procedure = functions.get(id);
-        procedure.dispatchesHandler ||= [...procedureEffect.get(id).callees].some(callee =>
-            functions.get(callee).dispatchesHandler);
+        procedure.dispatchesHandler ||= [...reachableProcedures(id)].some(callee => handlerDispatchers.has(functions.get(callee)));
     }
     const rejectNestedHandlerDispatch = procedure => {
         if (procedure.dispatchesHandler) refuse(procedure.definition, 'An Arcade namespace handler cannot dispatch another handler.');
@@ -7940,7 +8016,8 @@ arcade_resume_${step}:;`);
     // Operand inspection can reserve a temporary while deciding how to
     // lower an expression. Declare only the temporaries used by emitted C.
     const referenced = new Set(definitions.match(/\barcade_argument_\d+\b/g));
-    const temporaries = sequenceSlots.filter(({slot}) => referenced.has(slot)).map(({declaration}) => declaration);
+    const temporaries = sequenceSlots.filter(({slot, automatic}) => referenced.has(slot) && !automatic)
+        .map(({declaration}) => `static ${declaration};`);
     const code = [...declarations, ...temporaries, definitions].join('\n\n') + '\n';
     return {code, hasEntryPoint};
 }

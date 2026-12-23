@@ -6748,11 +6748,20 @@ bool game_button_event_continue(struct arcade_button_queue *queue) {
     return false;
 }
 
+// A waiting procedure that calls itself saves its script's locals here until the call returns.
+struct arcade_saved_call {
+    struct arcade_saved_call *next;
+    size_t size;
+    unsigned procedure, site;
+    _Alignas(max_align_t) unsigned char locals[];
+};
+
 struct arcade_fiber {
     void (*run)(struct arcade_fiber *);
     void (*continuation)(void);
     bool (*condition)(const struct arcade_fiber *);
     void *locals, *callback_locals;
+    struct arcade_saved_call *saved_calls;
     struct tile_contact_chain *tile_chain;
     struct input_event_chain *input_chain;
     struct arcade_fiber **pending_timer;
@@ -6799,15 +6808,21 @@ static bool overlap_script_keeps_slot(unsigned slot) {
     return false;
 }
 
-static bool fiber_keeps_sprite(const struct arcade_fiber *fiber, struct arcade_sprite_ref ref) {
-    if (same_sprite(fiber->overlap[0], ref) || same_sprite(fiber->overlap[1], ref)) return true;
+static bool locals_keep_sprite(const struct arcade_fiber *fiber, const unsigned char *locals, struct arcade_sprite_ref ref) {
     // The compiler records offsets of sprite fields in this fiber's local struct.
-    const unsigned char *locals = fiber->locals;
     for (size_t index = 0; index < fiber->sprite_offset_count; index++) {
         const struct arcade_sprite_ref *binding = (const void *)(locals + fiber->sprite_offsets[index]);
         if (same_sprite(*binding, ref)) return true;
     }
     return false;
+}
+
+static bool fiber_keeps_sprite(const struct arcade_fiber *fiber, struct arcade_sprite_ref ref) {
+    if (same_sprite(fiber->overlap[0], ref) || same_sprite(fiber->overlap[1], ref)) return true;
+    for (const struct arcade_saved_call *saved = fiber->saved_calls; saved; saved = saved->next) {
+        if (locals_keep_sprite(fiber, saved->locals, ref)) return true;
+    }
+    return locals_keep_sprite(fiber, fiber->locals, ref);
 }
 
 static bool sprite_is_retained(unsigned slot, bool closing_dialog) {
@@ -6922,7 +6937,16 @@ static void detach_pending_timer(struct arcade_fiber *fiber) {
     fiber->pending_timer = NULL;
 }
 
+static void release_saved_calls(struct arcade_fiber *fiber) {
+    while (fiber->saved_calls) {
+        struct arcade_saved_call *saved = fiber->saved_calls;
+        fiber->saved_calls = saved->next;
+        free(saved);
+    }
+}
+
 static void release_fiber(struct arcade_fiber *fiber) {
+    release_saved_calls(fiber);
     detach_pending_timer(fiber);
     if (fiber->overlap[0].generation) waiting_overlap_scripts--;
     free(fiber->locals);
@@ -7026,14 +7050,20 @@ static void mark_worker_bindings(const void *storage, const size_t *offsets, siz
     }
 }
 
-static void mark_fiber_callbacks(const struct arcade_fiber *fiber) {
-    mark_callback_locals(fiber->callback_locals);
-    mark_worker_bindings(fiber->locals, fiber->worker_offsets, fiber->worker_offset_count);
-    const unsigned char *locals = fiber->locals;
+static void mark_fiber_contexts(const struct arcade_fiber *fiber, const unsigned char *locals) {
+    mark_worker_bindings(locals, fiber->worker_offsets, fiber->worker_offset_count);
     for (size_t field = 0; field < fiber->context_offset_count; field++) {
         void *const *context = (const void *)(locals + fiber->context_offsets[field]);
         mark_callback_locals(*context);
     }
+}
+
+static void mark_fiber_callbacks(const struct arcade_fiber *fiber) {
+    mark_callback_locals(fiber->callback_locals);
+    for (const struct arcade_saved_call *saved = fiber->saved_calls; saved; saved = saved->next) {
+        mark_fiber_contexts(fiber, saved->locals);
+    }
+    mark_fiber_contexts(fiber, fiber->locals);
 }
 
 static void collect_callback_contexts(void) {
@@ -7430,6 +7460,31 @@ void game_track_fiber_sprites(struct arcade_fiber *fiber, const size_t *offsets,
     fiber->sprite_offset_count = count;
 }
 
+void game_fiber_enter_call(struct arcade_fiber *fiber, unsigned procedure, unsigned site, size_t size,
+        const char *source, int line) {
+    unsigned depth = 1;
+    for (const struct arcade_saved_call *saved = fiber->saved_calls; saved; saved = saved->next) depth++;
+    arcade_check_call_depth(depth, source, line);
+    struct arcade_saved_call *saved = malloc(sizeof(*saved) + size);
+    if (!saved) {
+        SDL_OutOfMemory();
+        fail("Save Arcade procedure call");
+    }
+    *saved = (struct arcade_saved_call){.next = fiber->saved_calls, .size = size, .procedure = procedure, .site = site};
+    if (size) memcpy(saved->locals, fiber->locals, size);
+    fiber->saved_calls = saved;
+}
+
+unsigned game_fiber_leave_call(struct arcade_fiber *fiber, unsigned procedure) {
+    struct arcade_saved_call *saved = fiber->saved_calls;
+    if (!saved || saved->procedure != procedure) return 0;
+    const unsigned site = saved->site;
+    if (saved->size) memcpy(fiber->locals, saved->locals, saved->size);
+    fiber->saved_calls = saved->next;
+    free(saved);
+    return site;
+}
+
 unsigned game_fiber_step(const struct arcade_fiber *fiber) {
     return fiber->step;
 }
@@ -7496,6 +7551,7 @@ void game_fiber_pause(struct arcade_fiber *fiber, int32_t millis, unsigned step)
 }
 
 void game_fiber_complete(struct arcade_fiber *fiber) {
+    release_saved_calls(fiber);
     if (fiber == &startup_script) {
         void (*resume)(void) = fiber->continuation;
         const bool wait_for_dialog = dialog_busy() && !fiber->continue_under_dialog;

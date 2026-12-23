@@ -664,6 +664,10 @@ void game_list_text_push(struct arcade_list *list, struct arcade_text_value valu
 void game_track_lists(struct arcade_list *const *const *bindings, size_t count);
 void game_track_fiber_lists(struct arcade_fiber *fiber, const size_t *offsets, size_t count);
 unsigned game_fiber_step(const struct arcade_fiber *fiber);
+void game_fiber_enter_call(struct arcade_fiber *fiber, unsigned procedure, unsigned site, size_t size,
+    const char *source, int line);
+// Restores the caller's locals and returns its call site, or 0 when this procedure was not called by itself.
+unsigned game_fiber_leave_call(struct arcade_fiber *fiber, unsigned procedure);
 bool game_fiber_wait_for_dialog(struct arcade_fiber *fiber, unsigned step);
 void game_dialog_number(const char16_t *message, int32_t length, bool on_screen_keyboard);
 void game_dialog_confirm(const char16_t *title, const char16_t *subtitle);

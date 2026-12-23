@@ -213,6 +213,15 @@ static inline double arcade_real_map(double value, double from_low, double from_
 
 enum { ARCADE_LOOP_LIMIT = 10000, ARCADE_STARTUP_LOOP_LIMIT = 2000000 };
 
+// PXT's simulator allows 100 nested calls.
+enum { ARCADE_CALL_LIMIT = 100 };
+
+static inline void arcade_check_call_depth(unsigned depth, const char *source, int line) {
+    if (depth <= ARCADE_CALL_LIMIT) return;
+    fprintf(stderr, "%s:%d: Arcade procedures are nested more than %d calls deep.\n", source, line, ARCADE_CALL_LIMIT);
+    exit(EXIT_FAILURE);
+}
+
 static inline void arcade_loop_step(unsigned *remaining, bool startup, const char *source, int line) {
     if (!remaining || !*remaining) {
         fprintf(stderr, "%s:%d: %s\n", source, line,

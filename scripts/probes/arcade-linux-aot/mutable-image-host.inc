@@ -540,13 +540,19 @@ static void mark_image_pixels(const unsigned char *pixels) {
     }
 }
 
-static void mark_image_fiber(const struct arcade_fiber *fiber) {
-    const unsigned char *locals = fiber->locals;
+static void mark_image_locals(const struct arcade_fiber *fiber, const unsigned char *locals) {
     if (!locals) return;
     for (size_t index = 0; index < fiber->image_offset_count; index++) {
         const struct arcade_image *const *binding = (const void *)(locals + fiber->image_offsets[index]);
         mark_image(*binding);
     }
+}
+
+static void mark_image_fiber(const struct arcade_fiber *fiber) {
+    for (const struct arcade_saved_call *saved = fiber->saved_calls; saved; saved = saved->next) {
+        mark_image_locals(fiber, saved->locals);
+    }
+    mark_image_locals(fiber, fiber->locals);
 }
 
 static void mark_background_images(const struct arcade_scene_background *background) {
