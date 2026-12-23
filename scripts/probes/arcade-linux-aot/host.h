@@ -92,7 +92,7 @@ void game_fill_image_polygon4(const struct arcade_image *image, const int32_t po
     const char *source, int line);
 void game_track_image_bindings(const struct arcade_image *const *const *bindings, size_t count);
 
-enum { ARCADE_TILE_LIMIT = 256, ARCADE_TILEMAP_CELLS = 16384 };
+enum { ARCADE_TILE_LIMIT = 256, ARCADE_TILEMAP_CELLS = 256 * 256 };
 
 struct arcade_tilemap {
     int width, height, size;

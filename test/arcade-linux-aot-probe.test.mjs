@@ -1010,7 +1010,7 @@ for (const [label, before, after, diagnostic] of [
     ['non-hex data', '0100010000', '010001000g', /hexadecimal tile bytes/],
     ['zero width', '0100010000', '0000010000', /1 through 256 tiles per axis/],
     ['excess map width', '0100010000', '0101010000', /1 through 256 tiles per axis/],
-    ['excess map area', '0100010000', '0001410000', /at most 16384 cells/],
+    ['excess map height', '0100010000', '0100010100', /1 through 256 tiles per axis/],
     ['missing tile bytes', '0100010000', '01000100', /length does not match/],
     ['extra tile bytes', '0100010000', '010001000000', /length does not match/],
     ['missing tile image', '0100010000', '0100010001', /index exceeds the supplied tileset/],
@@ -1029,6 +1029,12 @@ for (const [label, before, after, diagnostic] of [
 test('Arcade tile placement refuses a number used as a tile location', () => {
     assert.throws(() => lowerArcadeProbe(source + '\ntiles.placeOnTile(cursor, 1)', 'tilemap.ts'),
         /tilemap\.ts:\d+:\d+ Expected an Arcade tile location value/);
+});
+
+test('literal tilemaps can use all 65,536 cells', () => {
+    const rows = Array(256).fill('.'.repeat(256)).join('\n');
+    const largest = `tiles.createTilemap(hex\`00010001${'00'.repeat(65536)}\`, img\`${rows}\`, [img\`5\`], TileScale.Eight)`;
+    assert.match(lowerArcadeProbe(`tiles.setCurrentTilemap(${largest})`), /struct arcade_tilemap tilemap_0 = \{256, 256, 8,/);
 });
 
 test('the Arcade probe bounds literal tilemap storage', () => {
@@ -1714,6 +1720,17 @@ test('Arcade project maps use the pinned gallery names and generate fresh inline
         const bytes = Buffer.from(Buffer.from(g.levelA.data, 'base64').toString('utf8'), 'hex');
         g.levelA.data = Buffer.from(bytes.subarray(0, -1).toString('hex')).toString('base64');
     })), /Project tilemap cells and wall mask must match the map dimensions/);
+    const resized = (width, height) => lowerArcadeProbe(source, 'main.ts', updateGallery(g => {
+        const bytes = Buffer.alloc(5 + width * height + Math.ceil(width * height / 2));
+        bytes[0] = 16;
+        bytes.writeUInt16LE(width, 1);
+        bytes.writeUInt16LE(height, 3);
+        g.levelA.data = Buffer.from(bytes.toString('hex')).toString('base64');
+    }));
+    assert.match(resized(255, 255), /tilemap_0 = \{255, 255, 16,/);
+    // PXT reads a generated 256-tile axis as one tile.
+    assert.match(resized(256, 4), /tilemap_0 = \{1, 4, 16,/);
+    assert.match(resized(8, 256), /tilemap_0 = \{8, 1, 16,/);
 });
 
 test('Arcade project animation aliases share frames with independent playback settings', async () => {

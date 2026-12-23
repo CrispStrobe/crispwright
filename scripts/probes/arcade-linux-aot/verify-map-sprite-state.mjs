@@ -30,8 +30,11 @@ addMap('north', 10, 8, (column, row) => row === 0 ? 1 : 0);
 addMap('south', 10, 8, (column, row) => row === 7 ? 2 : 0, (column, row) => row === 7);
 addMap('east', 12, 10, column => column > 7 ? 2 : 0);
 addMap('square', 160, 160, (column, row) => (column + row) % 7 === 0 ? 1 : 0, (column, row) => column === 155 && row === 150);
-addMap('largest', 256, 256, (column, row) => column === 255 || row === 255 ? 2 : column % 5 === 0 ? 1 : 0,
-    (column, row) => row === 255);
+addMap('largest', 255, 255, (column, row) => column === 254 || row === 254 ? 2 : column % 5 === 0 ? 1 : 0,
+    (column, row) => row === 254);
+// PXT reads a generated 256-tile axis as one tile.
+addMap('wide', 256, 6, (column, row) => (column + row) % 3, (column, row) => column === 0 && row === 5);
+addMap('tall', 8, 256, column => column % 3, column => column === 6);
 
 const files = (source, extra = {}) => ({
     'pxt.json': JSON.stringify({name: 'maps', dependencies: {device: '*'},
@@ -146,15 +149,20 @@ scene.cameraFollowSprite(actor)
 tiles.placeOnTile(actor, tiles.getTileLocation(152, 150))
 actor.vx = 90
 ${pressed('A', `    let count = 0
-    for (let value of tiles.getTilesByType(assets.tile\`Closed gate\`)) { count += value.column }
+    for (let value of tiles.getTilesByType(assets.tile\`Closed gate\`)) { if (value.column > 90) { count += 1 } }
     actor.y -= count % 11
     tiles.placeOnTile(actor, tiles.getTilesByType(assets.tile\`Closed gate\`)[3600])`)}${pressed('B', `    tiles.placeOnRandomTile(actor, assets.tile\`Closed gate\`)`)}`],
     ['largest-map', `${actor}tiles.setCurrentTilemap(tilemap\`largest\`)
 scene.cameraFollowSprite(actor)
-tiles.placeOnTile(actor, tiles.getTileLocation(252, 253))
+tiles.placeOnTile(actor, tiles.getTileLocation(251, 252))
 actor.ay = 200
-${pressed('A', `    tiles.setTileAt(tiles.getTileLocation(253, 253), assets.tile\`Open gate\`)
-    actor.vy = -60`)}${pressed('B', '    tiles.placeOnTile(actor, tiles.getTilesByType(assets.tile`Open gate`)[509])')}`]
+${pressed('A', `    tiles.setTileAt(tiles.getTileLocation(252, 252), assets.tile\`Open gate\`)
+    actor.vy = -60 - tiles.getTilesByType(assets.tile\`Empty\`).length % 7`)}${pressed('B', '    tiles.placeOnTile(actor, tiles.getTilesByType(assets.tile`Open gate`)[507])')}`],
+    ['wrapped-map-axes', `${actor}tiles.setCurrentTilemap(tilemap\`wide\`)
+actor.vy = 40
+${pressed('A', `    tiles.setCurrentTilemap(tilemap\`tall\`)
+    actor.setPosition(20, 8)
+    actor.vx = 60`)}${pressed('B', '    actor.x = 8 * tiles.getTilesByType(assets.tile`Closed gate`).length')}`]
 ];
 const only = process.env.BW_ARCADE_MAP_STATE_CASE;
 const proofs = [], failures = [];

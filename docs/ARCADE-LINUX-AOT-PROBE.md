@@ -4277,9 +4277,11 @@ construct a map in the call.
 The hexadecimal buffer begins with little-endian 16-bit width and height,
 then holds one tile index for each cell in row order. The wall-mask image
 matches the map dimensions and uses palette index 2 for solid walls.
-Palette index zero leaves a cell open. Up to eight maps
-can be declared. An inline or project map supports up to 256 tiles on
-either axis, 16,384 cells total, and 256 tile images. The four built-in
+Palette index zero leaves a cell open. An inline, project or color-coded map
+supports up to 256 tiles on either axis. PXT's generated code reads a
+project map axis of exactly 256 tiles as one tile, and the native build
+does the same. Use 255 tiles or fewer in project maps. Inline and project
+maps can use up to 256 tile images. The four built-in
 tile sizes are 4, 8, 16, and 32 pixels.
 Tile images may be smaller than their cells.
 

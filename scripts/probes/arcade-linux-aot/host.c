@@ -747,9 +747,8 @@ static void begin_legacy_tilemap(void) {
 }
 
 void game_set_legacy_tilemap(const struct arcade_image *image, int32_t size, const char *source, int line) {
-    if (image && ((size_t)image->width * (size_t)image->height > ARCADE_TILEMAP_CELLS ||
-            image->width > 256 || image->height > 256)) {
-        fprintf(stderr, "%s:%d: Use up to 256 color-coded tiles per axis and 16384 cells.\n", source, line);
+    if (image && (image->width > 256 || image->height > 256)) {
+        fprintf(stderr, "%s:%d: Use up to 256 color-coded tiles per axis.\n", source, line);
         exit(EXIT_FAILURE);
     }
     begin_legacy_tilemap();
