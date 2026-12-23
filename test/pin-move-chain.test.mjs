@@ -950,7 +950,10 @@ const repoHistory = () => {
     const history = new Map();
     const where = {};
     for (const repo of REPOS) {
-        const dir = process.env[ENV_DIR[repo]] || (process.env.BW_VENDOR_HISTORY_DIR && [`${repo}.git`, repo].map(d => path.join(process.env.BW_VENDOR_HISTORY_DIR, d)).find(existsSync)) || '';
+        // build.yml clones the renamed repos as cw-*.git (RENAME-CW); accept either name.
+        const names = [repo, ...Object.keys(PIN_KEY_ALIASES).filter(k => PIN_KEY_ALIASES[k] === repo)];
+        const dir = process.env[ENV_DIR[repo]] || (process.env.BW_VENDOR_HISTORY_DIR && names.flatMap(n => [`${n}.git`, n])
+            .map(d => path.join(process.env.BW_VENDOR_HISTORY_DIR, d)).find(existsSync)) || '';
         if (!dir) continue;
         const head = git(dir, 'rev-parse', 'HEAD').trim();
         assert.match(head, /^[0-9a-f]{40}$/, `${dir} is set for ${repo} but git could not read a HEAD there`);
