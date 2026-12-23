@@ -33,7 +33,7 @@ import {packageSourceRoot} from './helpers/package-source.mjs';
  *
  *   4. OFFLINE ATTACH, PER FAMILY. With `fetch` cut down to the shipped-image
  *      directory and every other request throwing, an AVR image and an RP2040
- *      image are each loaded, attached to a real bw-board through the real
+ *      image are each loaded, attached to a real cw-board through the real
  *      boundary-A adapters, and RUN — the AVR's LED must actually change state
  *      and the Pico must actually print an ADC reading. A session object that
  *      exists is not a proof; a program that drives the board is.
@@ -68,7 +68,7 @@ import {SOURCE, REPO, importGuiDependency} from './helpers/bw-integrated.mjs';
 const OVERLAY = path.join(REPO, 'overlay/scratch-gui');
 const IMAGES = path.join(OVERLAY, 'static/lesson-images');
 const EXAMPLES = path.join(OVERLAY, 'examples');
-const BW_BOARD = packageSourceRoot('bw-board');
+const BW_BOARD = packageSourceRoot('cw-board');
 
 const sha256 = s => createHash('sha256').update(s, 'utf8').digest('hex');
 const manifest = JSON.parse(readFileSync(path.join(IMAGES, 'manifest.json'), 'utf8'));

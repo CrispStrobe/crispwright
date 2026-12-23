@@ -174,7 +174,7 @@ test('every static/roms file the app and installed Circuit UI can fetch — lite
     let constructedSeen = 0;
     // CircuitDesigner and its preset list now belong to the installed package.
     // Keep that source in the census; deleting copied UI must not delete proof.
-    const uiFiles = walk(packageSourceRoot('bw-circuit-ui'));
+    const uiFiles = walk(packageSourceRoot('cw-circuit-ui'));
     assert.ok(uiFiles.some(file => file.endsWith('/components/CircuitDesigner.jsx')),
         'the installed Machine Loader must participate in the ROM census');
     for (const file of [...walk(overlaySrc), ...uiFiles]) {

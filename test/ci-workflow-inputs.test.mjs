@@ -5,7 +5,7 @@ import {workflowSources, assertCheckoutPins, assertNoRawClones} from '../scripts
 import {vendorPinOutputs} from '../scripts/ci-vendor-pins.mjs';
 
 const workflows = workflowSources(new URL('..', import.meta.url).pathname);
-const names = ['bw-circuit-ui', 'bw-board', 'sb3-creator'];
+const names = ['cw-circuit-ui', 'cw-board', 'sb3-creator'];
 
 test('the isolated corpus job installs pinned root packages before running solver walks', () => {
     const workflow = workflows.get('.github/workflows/build.yml');
@@ -15,10 +15,10 @@ test('the isolated corpus job installs pinned root packages before running solve
     const corpus = next < 0 ? workflow.slice(start) : workflow.slice(start, start + 1 + next);
     const install = corpus.indexOf('npm ci --ignore-scripts --no-audit --no-fund');
     assert.ok(install >= 0 && install < corpus.indexOf('npm run test:corpus'),
-        'a fresh corpus runner needs root bw-board and bw-circuit-ui before any lesson simulation');
+        'a fresh corpus runner needs root cw-board and cw-circuit-ui before any lesson simulation');
 });
 const copiedRepos = ['CrispStrobe/sb3-creator'];
-const siblingRepos = {'bw-board': 'CrispStrobe/cw-board', 'bw-circuit-ui': 'CrispStrobe/cw-circuit-ui'};
+const siblingRepos = {'cw-board': 'CrispStrobe/cw-board', 'cw-circuit-ui': 'CrispStrobe/cw-circuit-ui'};
 const allowedGlobal = site => site.file === '.github/workflows/vendor-freshness.yml'
     && names.some(name => copiedRepos.includes(site.repository) && site.repository === `CrispStrobe/${name}`
         && site.ref === '${{ steps.vendor_pins.outputs.' + name + ' }}');
@@ -26,21 +26,21 @@ const allowedFlasher = site => site.file === '.github/workflows/build.yml'
     && site.repository === 'CrispStrobe/stc-compiler'
     && site.ref === '${{ steps.stc_flasher_pin.outputs.sha }}';
 // The production probe's example census draws example parts with the pinned
-// bw-circuit-ui, through the same validated vendor_pins output.
+// cw-circuit-ui, through the same validated vendor_pins output.
 const allowedProbe = site => site.file === '.github/workflows/production-sw-probe.yml'
     && site.repository === 'CrispStrobe/cw-circuit-ui'
-    && site.ref === '${{ steps.vendor_pins.outputs.bw-circuit-ui }}';
-const cp1Suppliers = ['bw-board', 'bw-circuit-ui'];
+    && site.ref === '${{ steps.vendor_pins.outputs.cw-circuit-ui }}';
+const cp1Suppliers = ['cw-board', 'cw-circuit-ui'];
 const allowedCP1 = site => site.file === '.github/workflows/cp1-qualification.yml'
     && cp1Suppliers.some(name => site.repository === siblingRepos[name]
         && site.ref === `\${{ steps.vendor_pins.outputs.${name} }}`);
 const kim1Suppliers = new Map([
-    ['.github/workflows/kim1-app.yml', ['bw-board', 'bw-circuit-ui']],
-    ['.github/workflows/kim1-prepare.yml', ['bw-board']]
+    ['.github/workflows/kim1-app.yml', ['cw-board', 'cw-circuit-ui']],
+    ['.github/workflows/kim1-prepare.yml', ['cw-board']]
 ]);
 const allowedKIM1 = site => kim1Suppliers.get(site.file)?.some(name =>
     site.repository === siblingRepos[name] && site.ref === `\${{ steps.pins.outputs.${name} }}`);
-const cardiacSuppliers = ['bw-board', 'bw-circuit-ui'];
+const cardiacSuppliers = ['cw-board', 'cw-circuit-ui'];
 const allowedCardiac = site => site.file === '.github/workflows/cardiac-lab.yml'
     && cardiacSuppliers.some(name => site.repository === siblingRepos[name]
         && site.ref === `\${{ steps.vendor_pins.outputs.${name} }}`);
@@ -48,7 +48,7 @@ const allowedCardiac = site => site.file === '.github/workflows/cardiac-lab.yml'
 // through the same validated vendor_pins output as the vendor-freshness job.
 const allowedLlvmConsumer = site => site.file === '.github/workflows/llvm-consumer.yml'
     && site.repository === 'CrispStrobe/cw-board'
-    && site.ref === '${{ steps.vendor_pins.outputs.bw-board }}';
+    && site.ref === '${{ steps.vendor_pins.outputs.cw-board }}';
 // The SPIKE runtime build reads its sources from spike-runtime-pins.json through the
 // key CLI, which refuses anything but full SHAs (test/spike-runtime-release.test.mjs).
 const spikeRuntimeSources = new Map([['CrispStrobe/brickwright-spike-prime-fw', 'firmware'],
@@ -146,7 +146,7 @@ function assertInstalledProvenanceBeforeBuild(source) {
         const step = job.match(new RegExp(`        id: ${id}\\n([\\s\\S]*?)(?=      - name:|$)`))?.[1];
         assert.ok(step, `${name}: missing provenance step`);
         assert.match(step, /node scripts\/pin-packages\.mjs --verify-installed/);
-        assert.match(step, /--source bw-board=\/tmp\/bw-board --source bw-circuit-ui=\/tmp\/bw-circuit-ui/);
+        assert.match(step, /--source cw-board=\/tmp\/cw-board --source cw-circuit-ui=\/tmp\/cw-circuit-ui/);
         assert.match(step, /--installed-root node_modules --installed-root packages\/scratch-gui\/node_modules/);
         assert.match(step, /node scripts\/package-upstream-notices\.mjs --check/);
         const build = job.match(/        id: build_editor(?:_browser)?\n([\s\S]*?)(?=\n\n)/)?.[1];
@@ -161,7 +161,7 @@ function assertInstalledProvenanceBeforeBuild(source) {
     const main = jobs.get('build');
     assert.match(main, /https:\/\/github.com\/CrispStrobe\/cw-board.git/);
     assert.match(main, /https:\/\/github.com\/CrispStrobe\/cw-circuit-ui.git/);
-    assert.match(jobs.get('browser'), /for PAIR in bw-board:cw-board bw-circuit-ui:cw-circuit-ui; do/);
+    assert.match(jobs.get('browser'), /for PAIR in cw-board:cw-board cw-circuit-ui:cw-circuit-ui; do/);
     assert.match(jobs.get('browser'), /https:\/\/github.com\/CrispStrobe\/\$REPO.git/);
 }
 

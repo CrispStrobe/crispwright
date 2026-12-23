@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {compileRiscvC} from 'bw-board/riscv-cc-wasm.js';
+import {compileRiscvC} from 'cw-board/riscv-cc-wasm.js';
 import examples from '../overlay/scratch-gui/src/lib/code-example-board-gaps.js';
 import {codeExampleMachines, matchesCodeExampleScope} from '../overlay/scratch-gui/src/lib/code-example-library.js';
 import {codeLanguageRoutes} from '../overlay/scratch-gui/src/lib/bw-matrix/code-languages.js';
@@ -37,7 +37,7 @@ test('the C via Blocks gallery listing converts to the expected Scratch speech',
 test('the offline shecc gallery listing executes on the RISC-V machine', async () => {
     const example = find('c-shecc-array-sum');
     assert.equal(example.riscvCRoute, 'browser');
-    const {RiscV32Machine} = await importPackageSource('bw-board/riscv32-machine.js');
+    const {RiscV32Machine} = await importPackageSource('cw-board/riscv32-machine.js');
     const {image} = await compileRiscvC(example.source);
     const machine = new RiscV32Machine().loadImage(image);
     machine.run(10_000);
@@ -69,7 +69,7 @@ test('the ACK C gallery listing executes on its Linux 68K, DOS 8086 and Z80 ROM 
                 assert.match(bench.screenText().join('\n'), /ACK execution 42/);
                 return;
             }
-            const {Z80Machine} = await importPackageSource('bw-board/z80-machine.js');
+            const {Z80Machine} = await importPackageSource('cw-board/z80-machine.js');
             const {machineConfig} = ackMachineConfig(route);
             const machine = new Z80Machine(machineConfig);
             const latch = machine.chips[machineConfig.latchConsole];

@@ -5,9 +5,9 @@ import {libraryMedia} from '../overlay/scratch-gui/src/lib/bw-machines/library-m
 import {readLocalSpectrum} from '../overlay/scratch-gui/src/lib/bw-machines/local-spectrum.js';
 import {runMachineConfig} from '../overlay/scratch-gui/src/lib/bw-machines/run-machine.js';
 import {createDebugRunner} from '../overlay/scratch-gui/src/lib/bw-debug/debug-runner.js';
-import {Z80Machine} from 'bw-board/z80-machine.js';
-import {saveSNA128} from 'bw-board/zx-sna.js';
-import {saveZ80} from 'bw-board/zx-z80file.js';
+import {Z80Machine} from 'cw-board/z80-machine.js';
+import {saveSNA128} from 'cw-board/zx-sna.js';
+import {saveZ80} from 'cw-board/zx-z80file.js';
 
 const tape = Uint8Array.of(3, 0, 0xff, 0x42, 0xbd);
 const tapeFile = new File([tape], 'lesson.tap');

@@ -2,9 +2,9 @@
 //
 // The Z80 terminal bench carries a real PS/2 keyboard interface on its I/O
 // map, so the screen face must send Set 2 frames, not PC Set 1 bytes. Key
-// names and scan codes come from bw-board's PS/2 model (one source of truth);
+// names and scan codes come from cw-board's PS/2 model (one source of truth);
 // this module only names which browser key is which key.
-import {SCAN_CODES, SCAN_CODES_E0} from 'bw-board/ps2.js';
+import {SCAN_CODES, SCAN_CODES_E0} from 'cw-board/ps2.js';
 
 export const PS2_KEY_BY_CODE = Object.freeze({
     Escape: 'escape', Digit1: '1', Digit2: '2', Digit3: '3', Digit4: '4',

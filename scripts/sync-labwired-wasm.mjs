@@ -4,7 +4,7 @@
 // STM32-PATH.md Phase 4: the hand-rolled CortexM0Machine is the light tier
 // (M0-class, peripherals capped at what our codegen emits); everything beyond —
 // foreign binaries, F103/F4, RISC-V, Xtensa/ESP32 — goes through labwired. The
-// boundary-A adapter that drives it is bw-board's `labwired-adapter.js`.
+// boundary-A adapter that drives it is cw-board's `labwired-adapter.js`.
 //
 // WHY THIS IS FETCHED AND NOT COMMITTED, UNLIKE emu8051
 // -----------------------------------------------------

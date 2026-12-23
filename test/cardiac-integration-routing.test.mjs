@@ -2,7 +2,7 @@
 // Execute the production routing methods with controlled fetch and React-state
 // scheduling. These checks do not replace the real engine/browser fixture.
 import {test} from 'node:test';
-import {ControllerPanel} from 'bw-board/controller.js';
+import {ControllerPanel} from 'cw-board/controller.js';
 import {addCardiacFace, isCardiacFace, isSerialFace, isChip8Face, isMicrotronicFace, isMicrotronicFaceBound, isKim1FaceVisible, isAceKimFaceVisible, isCp1Face, isChip8FaceVisible, addChip8Face, isMicrobitSimFace,
     CODE_SCREEN_FACE, isScreenFaceVisible} from
     '../overlay/scratch-gui/src/lib/controller-machine-faces.js';

@@ -4,7 +4,7 @@
  *
  * WHY. `turn on LED`, `toggle`, `set LED to 1`, `set LED to 25 percent` and
  * `set BUZ to 440 hz` wrote `runtime._stc12Pins`, a map NOTHING read: not the
- * Circuit tab, not bw-board, not the designer. So a Scratch-VM run of an
+ * Circuit tab, not cw-board, not the designer. So a Scratch-VM run of an
  * 8051/Arduino/Pico project lit nothing on a correctly wired bench, digital
  * writes included — the same defect the micro:bit+ `digitalwrite` had before it
  * was wired to `vm.runtime.circuitBoard`. The intended reader is that board:
@@ -13,7 +13,7 @@
  * designer clocks it (CircuitDesigner: "MCU-backed circuits ... receive the
  * VM's pin writes").
  *
- * WHAT THIS HOLDS, with the REAL bw-board and the bench bw-board infers from
+ * WHAT THIS HOLDS, with the REAL cw-board and the bench cw-board infers from
  * the declarations (the one the Run button builds):
  *  1. an active-low LED on P1.0 lights on `turn on`, goes dark on `turn off`,
  *     and `toggle`/`set to` agree;
@@ -35,9 +35,9 @@ import {importPackageSource} from './helpers/package-source.mjs';
 
 import {loadExtensionClass, stubRuntime} from './helpers/bw-extensions.mjs';
 
-const {BoardImpl} = await importPackageSource('bw-board/board.js');
-(await importPackageSource('bw-board/register-all.js')).registerAllDevices();
-const {inferNetlist} = await importPackageSource('bw-board/infer-netlist.js');
+const {BoardImpl} = await importPackageSource('cw-board/board.js');
+(await importPackageSource('cw-board/register-all.js')).registerAllDevices();
+const {inferNetlist} = await importPackageSource('cw-board/infer-netlist.js');
 
 const MS = 1_000_000n;
 
@@ -98,7 +98,7 @@ test('set LED to N percent dims it to N % of full-on', () => {
         const r = rig(STC());
         r.ext.setpwm({PIN: 'LED', VALUE: pct});
         const ma = run(r, 'LED_LED');
-        // Duty is the fraction HIGH (the C pwm_set and bw-board's setPwm);
+        // Duty is the fraction HIGH (the C pwm_set and cw-board's setPwm);
         // an active-low LED is lit for the LOW part.
         const want = full * (100 - pct) / 100;
         assert.ok(Math.abs(ma - want) <= 0.01 * full,

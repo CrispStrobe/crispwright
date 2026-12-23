@@ -1,6 +1,6 @@
 // The CPU-pipeline instrument (task C4, E8): the real component rendered
-// against a real bw-board RISC-V debug target running a kernel whose timing is
-// derived by hand in bw-board's test/uarch-pipeline.test.mjs (the load-use
+// against a real cw-board RISC-V debug target running a kernel whose timing is
+// derived by hand in cw-board's test/uarch-pipeline.test.mjs (the load-use
 // chain: 7 instructions, 3 load-use bubbles, 14 cycles). What the pane shows
 // must be what the model computed — the diagram row of the stalled addi, the
 // cycle count, the CPI breakdown — and the wiring from panel to runner to
@@ -52,8 +52,8 @@ const LOAD_USE = `
     ebreak`;
 
 async function riscvTarget() {
-    const {createDebugTarget} = await import('bw-board/debug-target-factory.js');
-    const {assembleRiscv} = await import('bw-board/riscv-asm.js');
+    const {createDebugTarget} = await import('cw-board/debug-target-factory.js');
+    const {assembleRiscv} = await import('cw-board/riscv-asm.js');
     const {image} = assembleRiscv(LOAD_USE, {textBase: 0x1000, dataBase: 0x8000});
     const {target} = await createDebugTarget('riscv32', {image});
     return target;

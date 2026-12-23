@@ -299,7 +299,7 @@ so "not editable on purpose" and "nobody wrote an editor" are distinguishable â€
 which is the distinction that let the whole functional half go missing unnoticed.
 
 The coverage is gated rather than trusted: `test/wave-open-defects.test.mjs`
-checks the table against `WIDGET_DEFAULTS` (now exported from bw-board for this
+checks the table against `WIDGET_DEFAULTS` (now exported from cw-board for this
 purpose), so a widget type that grows a config key and no editor fails.
 
 Version 3 asks for the toggle prediction on this console, because the learner can
@@ -527,7 +527,7 @@ trigger it.
 
 Two more holes fell out of the same audit and are closed: `lcd`, `oled` and
 `keypad` were in `WIDGET_TYPES` with no `WIDGET_RENDER_INFO` entry, so a host
-reading `renderInfo[type]` got `undefined` and invented a size. bw-board's gate
+reading `renderInfo[type]` got `undefined` and invented a size. cw-board's gate
 now requires every declared type to have both a default config and a render
 descriptor, and lite's requires every type any shipped layout declares to be one
 the panel has.

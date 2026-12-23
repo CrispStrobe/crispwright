@@ -3,7 +3,7 @@
  * Actual Lite firmware -> placed S040 face -> GT911 -> guest redraw proof.
  *
  * Requires the installed supplier's QUALIFIED release fixture set, fetched by
- * node node_modules/bw-board/scripts/fetch-esp32s040-fixtures.mjs --out <dir>.
+ * node node_modules/cw-board/scripts/fetch-esp32s040-fixtures.mjs --out <dir>.
  * BW_ESP32S040_INPUTS selects that directory; PROOF_URL selects a served build.
  * Both modes require matching local packages/scratch-gui/build bytes; without
  * PROOF_URL that directory is also served here. All missing inputs,
@@ -31,7 +31,7 @@ import {readLabwiredBrowserEngine} from './lib/esp32s3-firmware-identity.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const build = join(root, 'packages/scratch-gui/build');
-const supplier = dirname(fileURLToPath(import.meta.resolve('bw-board/package.json')));
+const supplier = dirname(fileURLToPath(import.meta.resolve('cw-board/package.json')));
 const inputs = resolve(process.env.BW_ESP32S040_INPUTS || join(root, 'artifacts/esp32s040/inputs'));
 const artifacts = resolve(process.env.ESP32S040_BROWSER_ARTIFACTS || join(root, 'artifacts/esp32s040-firmware-browser'));
 const elfTarget = 'board:esp32-4848s040';
@@ -56,7 +56,7 @@ function check (name, ok, detail) {
 async function sourceIdentity () {
     const pins = JSON.parse(await readFile(join(root, 'vendor-pins.json'), 'utf8'));
     const lock = JSON.parse(await readFile(join(root, 'package-lock.json'), 'utf8'));
-    for (const name of ['bw-board', 'bw-circuit-ui']) {
+    for (const name of ['cw-board', 'cw-circuit-ui']) {
         const resolved = lock.packages?.[`node_modules/${name}`]?.resolved;
         check(`exact ${name} supplier pin is recorded by the install`,
             /^[0-9a-f]{40}$/.test(pins[name]) && resolved?.endsWith(`#${pins[name]}`), resolved);

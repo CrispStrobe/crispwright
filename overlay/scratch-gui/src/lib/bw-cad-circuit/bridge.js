@@ -140,8 +140,8 @@ export function installCircuitCadBridge(vm) {
                     publish({phase:'compiling'});
                     const [{createDebugRunner},{createAvr8jsAdapter},{parseIntelHex}]=await Promise.all([
                         import(/* webpackChunkName: "bw-debug-runner" */ '../bw-debug/debug-runner.js'),
-                        import(/* webpackChunkName: "bw-board" */ 'bw-board/avr8js-adapter.js'),
-                        import(/* webpackChunkName: "bw-board" */ 'bw-board/intel-hex.js')]);check();
+                        import(/* webpackChunkName: "cw-board" */ 'cw-board/avr8js-adapter.js'),
+                        import(/* webpackChunkName: "cw-board" */ 'cw-board/intel-hex.js')]);check();
                     const compiler=createDebugRunner({vm});
                     let built;try{built=await compiler.compileForCoSimulation();}finally{compiler.destroy({preserveRuntime:true});}check();
                     firmware=createAvr8jsAdapter({chip:'atmega328p',clockHz:built.f_cpu || 16000000,program:parseIntelHex(built.hex)});

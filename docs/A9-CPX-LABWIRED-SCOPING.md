@@ -68,7 +68,7 @@ samd-peripherals pins as the PyBadge lane, labwired docs/boards/pybadge-native.m
     only mod, sercom_usart, sercom_spi, dmac_byte].
 
 ## 3. Boot path
-- [R] bw-board src/uf2-to-elf.js: generic UF2 → ELF. For non-RP2040 the entry is word 1 of the first segment's table
+- [R] cw-board src/uf2-to-elf.js: generic UF2 → ELF. For non-RP2040 the entry is word 1 of the first segment's table
   (:152-164), which for CPX is the app reset vector at 0x2004. labwired-adapter.js:171-177 uses it for firmware-only runs.
   A UF2 carries no symbols.
 - [R] cp/ld/samd21g18a.ld:8: app `rom` ORIGIN 0x2000. Precedent: atsamd51-pybadge.yaml:34 `reset_vector_offset: 0x4000`.
@@ -86,7 +86,7 @@ samd-peripherals pins as the PyBadge lane, labwired docs/boards/pybadge-native.m
 | C0 | CPX chip/system yaml: offset 0x2000, BInfo + FUSES/serial rows, inert USB/SBMATRIX/DMAC-QOS stubs (S) | Own-built image runs Reset_Handler → `main` (PC at the ELF symbol), no MemoryViolation |
 | C1 | SAMD21 TC3–5 (COUNT16/32, MC0/MC1, INTFLAG, STATUS.SYNCBUSY, READSYNC) + IRQ (M) | TC5 MC0 IRQs at the programmed rate. A `forever { LED toggle; pause 500 }` program toggles PA17 every 500 ms **guest time** |
 | C2 | USB as a correct "detached" device: SWRST/SYNCBUSY clear, no enumeration (S) | `usb.start()` returns, C1 blink still holds 10 s guest time |
-| C3 | Ring: cycle-stamped PB23 OUTSET/OUTCLR edges exported to bw-board's `neopixel` decoder (display.js:38-) or an engine WS2812 decoder (M) | `light.setAll(red)` → 10 pixels 0xFF0000 decoded; a wrong-timing mutant fails |
+| C3 | Ring: cycle-stamped PB23 OUTSET/OUTCLR edges exported to cw-board's `neopixel` decoder (display.js:38-) or an engine WS2812 decoder (M) | `light.setAll(red)` → 10 pixels 0xFF0000 decoded; a wrong-timing mutant fails |
 | C4 | Buttons/slide via PORT IN + pulls (S, mostly board wiring) | `input.buttonA.onEvent(Click)` handler runs after a scripted press; switchRight reads PA15 |
 | C5 | SERCOM I²C master (D21) + LIS3DH I²C component (M–L) | `input.acceleration(X)` returns the injected g. onGesture(Shake) fires on an injected shake |
 | C6 | ADC (single-ended, gain, calibration FUSES) + light/thermistor sources (M) | lightLevel/temperature follow injected pad voltages within the documented curve |

@@ -5,7 +5,7 @@ import {createRequire} from 'node:module';
 import {compileAvrWithLlvm, llvmAvrAvailable, LlvmAvrError, disposeAvrLlvmCompiler, AVR_LLVM_DEVICES}
     from '../overlay/scratch-gui/src/lib/llvm-wasm/llvm-avr.js';
 import {sketchFirmware} from '../overlay/scratch-gui/src/lib/bw-debug/arduino-sketch.js';
-import {parseIntelHex} from '../node_modules/bw-board/src/intel-hex.js';
+import {parseIntelHex} from '../node_modules/cw-board/src/intel-hex.js';
 
 // CrispLLVM fixtures/avr (main.c + calc.c), atmega328p-console profile at -Os, linked
 // with the CrispLLVM AVR runtime (vectors/crt0, USART0 console, 32-bit helpers,

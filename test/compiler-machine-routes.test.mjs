@@ -170,7 +170,7 @@ test('the Z80 bench route boots ACK ROMs and preserves all four languages on the
         'ack-basic': '10 PRINT "BAS OK"\n20 END\n'
     };
     const want = ['C OK', 'PAS OK', 'MOD OK', 'BAS OK'];
-    const boardRoot = packageSourceRoot('bw-board');
+    const boardRoot = packageSourceRoot('cw-board');
     const {createZ80Adapter} = await import(pathToFileURL(join(boardRoot, 'z80-adapter.js')).href);
     for (const [index, [lang, source]] of Object.entries(programs).entries()) {
         await t.test(lang, async () => {

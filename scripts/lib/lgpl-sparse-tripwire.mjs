@@ -1,9 +1,9 @@
 /**
  * The LGPL sparse-solver family must never enter the shipped graph
- * (ROADMAP §3.5 item 4; the ruling is bw-board ROADMAP §"Backends and licence
+ * (ROADMAP §3.5 item 4; the ruling is cw-board ROADMAP §"Backends and licence
  * policy"): KLU, BTF, CSparse/CXSparse and everything derived from them --
  * including the sparse module inside mathjs, which is CSparse ported to
- * JavaScript and tagged LGPL-2.1+ file by file. bw-board's own sparse LU
+ * JavaScript and tagged LGPL-2.1+ file by file. cw-board's own sparse LU
  * (src/sparse.js) is written from permitted sources and says so.
  *
  * Two ways in, two checks:

@@ -14,7 +14,7 @@
  * two are one abstraction at the level a learner sees (one createPicoRepl, one
  * raw-REPL protocol, one transport); the seam that differs is PERSISTENCE. The
  * sim cannot install-and-reboot because machine.reset() does not reboot
- * rp2040js today — a measured bw-board adapter gap, written up as finding N3c-1
+ * rp2040js today — a measured cw-board adapter gap, written up as finding N3c-1
  * in docs/PICO-SIM-RUN-FINDINGS.md (step count + probe). Silicon keeps
  * install-and-reboot; when the emulator models reset the seam collapses.
  *

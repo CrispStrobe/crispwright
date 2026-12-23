@@ -5,7 +5,7 @@
 // hand-off (activate → run-machine → the media-load event carries the kernel as
 // `bytes`, the initramfs as `linuxInitrd` and the post-boot snapshot as
 // `linuxSnapshot`, for debug-runner's attachRiscV32Linux; "Boot from scratch"
-// carries no snapshot). Then bw-board's own half, the one debug-runner drives:
+// carries no snapshot). Then cw-board's own half, the one debug-runner drives:
 // createDebugTarget('riscv32', {linux}) under a debug session, console input in
 // and out. The live boot of the real kernel in a browser is the CP/M + Linux
 // Machine Manager gate (scripts/verify-cpm-system.mjs, build.yml).
@@ -21,9 +21,9 @@ import {validateMachineConfig, MACHINE_KINDS} from '../overlay/scratch-gui/src/l
 import {activateConfig, defaultImageFetcher} from '../overlay/scratch-gui/src/lib/bw-machines/activate.js';
 import {runMachineConfig} from '../overlay/scratch-gui/src/lib/bw-machines/run-machine.js';
 import {t as statusT, STRINGS} from '../overlay/scratch-gui/src/lib/bw-debug/runner-status-l10n.js';
-import {createDebugTarget, createDebugSession} from 'bw-board';
-import {LINUX_BOOT_PHASES} from 'bw-board/riscv32-linux-session.js';
-import {assembleRiscv} from 'bw-board/riscv-asm.js';
+import {createDebugTarget, createDebugSession} from 'cw-board';
+import {LINUX_BOOT_PHASES} from 'cw-board/riscv32-linux-session.js';
+import {assembleRiscv} from 'cw-board/riscv-asm.js';
 
 const sha = b => createHash('sha256').update(b).digest('hex');
 const lesson = (locale = 'en') => lessonMachines(locale).find(row => row.config.id === 'lesson-linux-riscv32');
@@ -49,7 +49,7 @@ test('the lesson is a valid riscv32 machine whose three slots are pinned media-l
     }
     assert.equal(mediaSize(LINUX_DOWNLOAD_BYTES), '9.5 MB');
     assert.equal(mediaSize(LINUX_COLD_DOWNLOAD_BYTES), '7.5 MB');
-    // The snapshot's pin is the one bw-board's linux-riscv workflow re-checks
+    // The snapshot's pin is the one cw-board's linux-riscv workflow re-checks
     // (test/linux-riscv/snapshot-pin.env): the same file, the same commit.
     assert.equal(LINUX_RISCV_MEDIA.snapshot.sha256, '7b82fc38525d36e8a98fb9aa112e804813e7d3a456fcca2ace220129357a272c');
     assert.match(LINUX_RISCV_MEDIA.snapshot.url, /\/07132874ee064fa782f80ccae64af8d75cae65c8\/riscv32-linux\/linux-shell\.snap\.gz$/);
@@ -147,7 +147,7 @@ test('a byte that does not hash to its pin is refused BY SLOT NAME before anythi
     assert.deepEqual(events, [], 'nothing was handed to the boot path');
 });
 
-test('the status line has every Linux boot phase bw-board reports, in EN and DE', () => {
+test('the status line has every Linux boot phase cw-board reports, in EN and DE', () => {
     for (const phase of ['starting', ...LINUX_BOOT_PHASES.map(p => p.id)]) {
         for (const loc of ['en', 'de']) {
             const s = statusT(loc, `linux.phase.${phase}`);
@@ -159,7 +159,7 @@ test('the status line has every Linux boot phase bw-board reports, in EN and DE'
     assert.ok(STRINGS.de['linux.ready']);
 });
 
-test('bw-board\'s linux target under a debug session: boots, reports progress, echoes the console', async () => {
+test('cw-board\'s linux target under a debug session: boots, reports progress, echoes the console', async () => {
     // A stand-in kernel (S-mode, bare): prints what the real boot prints, then
     // echoes the UART — the half debug-runner's attachRiscV32Linux drives.
     const RAM = 0x80000000;

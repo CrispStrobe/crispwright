@@ -11,8 +11,8 @@ import {newMachineConfig} from
     '../overlay/scratch-gui/src/lib/bw-machines/machine-config.js';
 import {runMachineConfig} from '../overlay/scratch-gui/src/lib/bw-machines/run-machine.js';
 import {createDebugRunner} from '../overlay/scratch-gui/src/lib/bw-debug/debug-runner.js';
-import {Z80Machine} from 'bw-board/z80-machine.js';
-import {saveSNA128} from 'bw-board/zx-sna.js';
+import {Z80Machine} from 'cw-board/z80-machine.js';
+import {saveSNA128} from 'cw-board/zx-sna.js';
 
 const root = dirname(fileURLToPath(new URL('../package.json', import.meta.url)));
 const guiRequire = createRequire(join(root, 'packages/scratch-gui/package.json'));

@@ -8,7 +8,7 @@
 // silicon" story the FPGA lab is for.
 //
 // Each 74HC gate chip carries several identical gates; we realise GATE 1. The
-// pin names are bw-circuit-ui's sidecar terminals for the part, lower-cased
+// pin names are cw-circuit-ui's sidecar terminals for the part, lower-cased
 // (`1a`, `1b`, `1y`, plus `vcc`/`gnd`), so buildLogicIcGate can wire straight to
 // them. The engine models these chips digitally (they solve through advanceTo,
 // not the analog operating point), so a driven input really does light the

@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import {createM6502Adapter} from 'bw-board/m6502-adapter.js';
-import {createM6502DebugTarget} from 'bw-board/m6502-debug.js';
-import {Z80Machine} from 'bw-board/z80-machine.js';
-import {createZ80Adapter} from 'bw-board/z80-adapter.js';
-import {createZ80DebugTarget} from 'bw-board/z80-debug.js';
+import {createM6502Adapter} from 'cw-board/m6502-adapter.js';
+import {createM6502DebugTarget} from 'cw-board/m6502-debug.js';
+import {Z80Machine} from 'cw-board/z80-machine.js';
+import {createZ80Adapter} from 'cw-board/z80-adapter.js';
+import {createZ80DebugTarget} from 'cw-board/z80-debug.js';
 import {replayOutcome, canVetoDebugInput}
-    from 'bw-board/debug-replay-contract.js';
+    from 'cw-board/debug-replay-contract.js';
 import {subscribeDebugTargetInputs} from '../overlay/scratch-gui/src/lib/bw-debug/recording-session.js';
 
 const mConfig = {

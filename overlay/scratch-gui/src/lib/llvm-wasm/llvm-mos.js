@@ -25,7 +25,7 @@ export async function mosEaterDetail (built) {
     const rom = checkedRom(built.rom);
     // The SDK linker script fixes RAM, ROM, VIA and ACIA addresses. A circuit
     // left open in the Designer may share the serial address but differ elsewhere.
-    const {EATER6502} = await import('bw-board/m6502-machine.js');
+    const {EATER6502} = await import('cw-board/m6502-machine.js');
     return {target: 'eater6502', profile: 'eater', rom, origin: 0x8000, listing: null, machineConfig6502: EATER6502};
 }
 

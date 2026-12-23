@@ -86,7 +86,7 @@ Who owns the chips when a full example has both a Stage program and a ROM, and
 where the Stage's CPU-less machine comes from.
 
 **Option A: the Stage runs a CPU-less machine; the ROM wins while it runs.**
-The GUI host (circuit tab, which already imports bw-board) publishes a factory on
+The GUI host (circuit tab, which already imports cw-board) publishes a factory on
 the runtime, e.g. `runtime.machineBus`, that builds a CPU-less `M6502Machine` /
 `Z80Machine` from `runtime.stc.machine`, attaches its VDP/CRTC to the designer
 board's `_video` the way `attachBoard` does, ticks its chips on the VM clock, and

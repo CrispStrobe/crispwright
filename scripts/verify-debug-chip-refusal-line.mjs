@@ -210,7 +210,7 @@ try {
     // The gate can only see rendered text, so it pins the number; the unit test
     // carries the assertion that survives a contract move (rendered address ==
     // the collector's row). This number is the VENDORED CONTRACT'S and moves
-    // with the pin: 03h until bw-board 2e7143af7, 63h after, because the DOS
+    // with the pin: 03h until cw-board 2e7143af7, 63h after, because the DOS
     // bench bases its 8255 at 60h and `at` became the bus port rather than the
     // register offset.
     check('the line carries the address, in the space the row declares',

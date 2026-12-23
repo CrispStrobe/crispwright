@@ -5,15 +5,15 @@
 // -----------------------
 // The 8086 BIOS is 64K of committed binary that debug-runner.js fetches at
 // runtime. Nothing in this repo said where it came from. vendor-pins.json
-// pins bw-board to a sha, and the ROM is not a file the sync touches --
-// sync-bw-board.mjs copies `src/` and the ROM's source is `rom/bios.asm` --
+// pins cw-board to a sha, and the ROM is not a file the sync touches --
+// sync-cw-board.mjs copies `src/` and the ROM's source is `rom/bios.asm` --
 // so the pin could move under the ROM, for weeks, and every gate stayed green.
 // The binary is not diffable, so review could not see it either. A 64K opaque
 // blob with no recorded origin is the one artefact in the tree where "it has
 // always been like that" is indistinguishable from "somebody replaced it".
 //
 // Measured 2026-09-06, which is why this exists: the committed ROM assembles
-// from `rom/bios.asm` at bw-board 5584c3f -- the FIRST BIOS commit. Seven
+// from `rom/bios.asm` at cw-board 5584c3f -- the FIRST BIOS commit. Seven
 // further commits to bios.asm have landed since, all of them already inside
 // the pinned sha, including the entire uPD765 floppy stack and CGA graphics
 // modes 4/5/6. Lite ships a BIOS from before the floppy existed. That was not
@@ -22,26 +22,26 @@
 //
 // WHY IT ASSEMBLES WITH LITE'S OWN ASSEMBLER
 // ------------------------------------------
-// There is no external assembler in this chain. bw-board's ROM is built by
+// There is no external assembler in this chain. cw-board's ROM is built by
 // `src/i8086-asm.js`, its own MASM-subset assembler, and lite VENDORS that
-// file at node_modules/bw-board/src/i8086-asm.js -- byte-identical
-// to bw-board at the pin and at master, checked. So this script assembles with
-// lite's copy, not bw-board's.
+// file at node_modules/cw-board/src/i8086-asm.js -- byte-identical
+// to cw-board at the pin and at master, checked. So this script assembles with
+// lite's copy, not cw-board's.
 //
 // That is the stronger invariant and it is the point. The ROM lite ships is
 // then provably the output of the assembler lite ships, from a named source
 // sha. If the vendored assembler is ever re-synced and its output moves, the
 // gate goes red and names the ROM -- which the alternative (shelling out to
-// bw-board's scripts/build-bios.mjs) could never do, because it would be
+// cw-board's scripts/build-bios.mjs) could never do, because it would be
 // asserting a different program's output about our file.
 //
-// It also means the only thing needed from a bw-board checkout is `rom/bios.asm`.
+// It also means the only thing needed from a cw-board checkout is `rom/bios.asm`.
 //
 // USAGE
-//   node scripts/sync-i8086-bios.mjs --dir <bw-board>              # check
-//   node scripts/sync-i8086-bios.mjs --dir <bw-board> --identify   # which sha built the committed ROM
-//   node scripts/sync-i8086-bios.mjs --dir <bw-board> --record     # manifest for the CURRENT rom, no rebuild
-//   node scripts/sync-i8086-bios.mjs --dir <bw-board> --write      # rebuild the ROM and the manifest
+//   node scripts/sync-i8086-bios.mjs --dir <cw-board>              # check
+//   node scripts/sync-i8086-bios.mjs --dir <cw-board> --identify   # which sha built the committed ROM
+//   node scripts/sync-i8086-bios.mjs --dir <cw-board> --record     # manifest for the CURRENT rom, no rebuild
+//   node scripts/sync-i8086-bios.mjs --dir <cw-board> --write      # rebuild the ROM and the manifest
 //
 // --record is the mode that does not change a byte of the ROM. It identifies
 // where the committed binary actually came from, VERIFIES that by assembling
@@ -52,7 +52,7 @@
 // WHAT THIS SHIPS, for THIRD-PARTY-NOTICES.md: test/notices-drift.test.mjs reads this
 // declaration (strict JSON) from every sync script that places an artifact under static/,
 // and fails by name when the notices do not carry the name, licence and holder.
-export const NOTICE = {"name":"bw-board ROMs","licence":"MIT","holder":"CrispStrobe"};
+export const NOTICE = {"name":"cw-board ROMs","licence":"MIT","holder":"CrispStrobe"};
 import {readFileSync, writeFileSync, existsSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
@@ -62,17 +62,17 @@ import {fileURLToPath} from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..');
 
-export const ASSEMBLER = join(repo, 'node_modules/bw-board/src/i8086-asm.js');
+export const ASSEMBLER = join(repo, 'node_modules/cw-board/src/i8086-asm.js');
 export const ROM = join(repo, 'overlay/scratch-gui/static/roms/i8086-bios.bin');
 export const MANIFEST = join(repo, 'overlay/scratch-gui/static/roms/i8086-bios.provenance.json');
 // The ROM's source, vendored as text beside the binary so CI can re-derive the
 // ROM offline (test/i8086-bios-source-provenance.test.mjs) instead of only when
-// a bw-board checkout is present. Its sha256 is recorded in the manifest and
+// a cw-board checkout is present. Its sha256 is recorded in the manifest and
 // `.gitattributes` marks it `-text` so no runner's autocrlf can move that digest.
 export const VENDORED_SOURCE = join(repo, 'overlay/scratch-gui/static/roms/i8086-bios.asm');
 export const PINS = join(repo, 'vendor-pins.json');
 export const SOURCE_IN_BW_BOARD = 'rom/bios.asm';
-// bw-board's LICENSE is MIT ("Copyright (c) 2026 CrispStrobe") — the same
+// cw-board's LICENSE is MIT ("Copyright (c) 2026 CrispStrobe") — the same
 // licence as the assembler already vendored from it, recorded so the vendored
 // source's terms travel with it in the manifest.
 export const SOURCE_LICENSE = 'MIT';
@@ -96,7 +96,7 @@ const git = (dir, args) =>
     execFileSync('git', ['-C', dir, ...args], {encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe']}).trim();
 
 /**
- * Everything assembling cannot check, ported from bw-board's build-bios.mjs
+ * Everything assembling cannot check, ported from cw-board's build-bios.mjs
  * with its reasoning intact.
  *
  * If the image is not exactly 64K, or the bytes at FFF0h are not a far jump
@@ -145,10 +145,10 @@ export function verifyRom (bytes, symbols) {
 export async function assembleBios (source) {
     if (!existsSync(ASSEMBLER)) {
         throw new Refusal(`the assembler is not here: ${ASSEMBLER}\n`
-            + 'This ROM is built by bw-board\'s own MASM-subset assembler, which lite vendors. '
-            + 'Without it there is nothing to build with, and shelling out to bw-board\'s copy '
+            + 'This ROM is built by cw-board\'s own MASM-subset assembler, which lite vendors. '
+            + 'Without it there is nothing to build with, and shelling out to cw-board\'s copy '
             + 'would assert a different program\'s output about our file. Restore the vendored '
-            + 'assembler (scripts/sync-bw-board.mjs) and re-run.');
+            + 'assembler (scripts/sync-cw-board.mjs) and re-run.');
     }
     const {assemble} = await import(`file://${ASSEMBLER}`);
     // 'com', not 'auto': a flat image at a chosen ORG is exactly what a ROM is,
@@ -163,7 +163,7 @@ export async function assembleBios (source) {
     return {bytes: Buffer.from(r.bytes), entry, segment, passes: r.passes, warnings: r.warnings};
 }
 
-/** Read bios.asm out of a bw-board checkout at a given sha (or its worktree). */
+/** Read bios.asm out of a cw-board checkout at a given sha (or its worktree). */
 function readSourceAt (dir, sha) {
     if (sha === null) return readFileSync(join(dir, SOURCE_IN_BW_BOARD), 'utf8');
     return execFileSync('git', ['-C', dir, 'show', `${sha}:${SOURCE_IN_BW_BOARD}`],
@@ -196,7 +196,7 @@ function readSourceAt (dir, sha) {
  * commit that does, which is a finding worth printing rather than an accident of
  * ordering.
  *
- * @param {string} dir bw-board checkout
+ * @param {string} dir cw-board checkout
  * @param {string} want sha256 of the committed ROM
  * @param {object} opts `pin` (sha to measure ancestry against) and `log`
  * @returns {Promise<null|{sha: string, built: object, ancestor: boolean}>}
@@ -206,7 +206,7 @@ export async function identify (dir, want, {pin = null, log = console.log} = {})
         .split('\n').filter(Boolean);
     if (!commits.length) {
         throw new Refusal(`no commit in ${dir} touches ${SOURCE_IN_BW_BOARD}. `
-            + 'Either this is not a bw-board checkout, or it is a shallow clone whose '
+            + 'Either this is not a cw-board checkout, or it is a shallow clone whose '
             + 'history does not reach the ROM source.');
     }
 
@@ -252,11 +252,11 @@ export async function identify (dir, want, {pin = null, log = console.log} = {})
     return null;
 }
 
-const usage = `usage: node scripts/sync-i8086-bios.mjs --dir <bw-board> [--identify|--record|--write]
+const usage = `usage: node scripts/sync-i8086-bios.mjs --dir <cw-board> [--identify|--record|--write]
 
   (no mode)   assemble bios.asm at the checkout's HEAD and compare with the
               committed ROM. Writes nothing. Exit 1 if they differ.
-  --identify  find which bw-board commit's bios.asm reproduces the committed
+  --identify  find which cw-board commit's bios.asm reproduces the committed
               ROM. Writes nothing.
   --record    write the manifest for the CURRENT committed ROM, identifying and
               verifying its source first. Does NOT touch the ROM.
@@ -264,7 +264,7 @@ const usage = `usage: node scripts/sync-i8086-bios.mjs --dir <bw-board> [--ident
 `;
 
 async function main (argv) {
-    // --src is REJECTED, not ignored. sync-bw-board.mjs accepts --src silently,
+    // --src is REJECTED, not ignored. sync-cw-board.mjs accepts --src silently,
     // ignores it, and fetches from the remote instead; a run that looked local
     // was not, and the summary printed a sha rather than a path. That cost a
     // measurement on 2026-09-06. An unknown flag here is an error.
@@ -276,15 +276,15 @@ async function main (argv) {
         else if (a === '--help' || a === '-h') { console.log(usage); return 0; }
         else if (a === '--src') {
             throw new Refusal('--src is not a flag here. You mean --dir. '
-                + '(sync-bw-board.mjs accepts --src and ignores it in silence, which is how a '
+                + '(sync-cw-board.mjs accepts --src and ignores it in silence, which is how a '
                 + 'run that looked local turned out to have gone to the remote. Not repeating that.)');
         } else throw new Refusal(`unknown argument ${a}\n\n${usage}`);
     }
-    if (!dir) throw new Refusal(`--dir <bw-board checkout> is required.\n\n${usage}`);
+    if (!dir) throw new Refusal(`--dir <cw-board checkout> is required.\n\n${usage}`);
     dir = resolve(dir);
     if (!existsSync(join(dir, SOURCE_IN_BW_BOARD))) {
         throw new Refusal(`${join(dir, SOURCE_IN_BW_BOARD)} does not exist. `
-            + `--dir must name a bw-board checkout; ${dir} does not look like one.`);
+            + `--dir must name a cw-board checkout; ${dir} does not look like one.`);
     }
     try { git(dir, ['rev-parse', '--git-dir']); } catch {
         throw new Refusal(`${dir} is not a git checkout, so there is no sha to record. `
@@ -296,14 +296,14 @@ async function main (argv) {
     const committedSha = sha256(committed);
     const assemblerSha = sha256(readFileSync(ASSEMBLER));
     const pins = JSON.parse(readFileSync(PINS, 'utf8'));
-    const pin = pins['bw-board'];
+    const pin = pins['cw-board'];
     const headSha = git(dir, ['rev-parse', 'HEAD']);
 
     console.log('8086 BIOS provenance');
     console.log(`  rom        ${ROM}`);
     console.log(`  sha256     ${committedSha}`);
     console.log(`  assembler  ${ASSEMBLER}`);
-    console.log(`  bw-board   ${dir} @ ${headSha.slice(0, 7)}`);
+    console.log(`  cw-board   ${dir} @ ${headSha.slice(0, 7)}`);
     console.log(`  pin        ${pin.slice(0, 7)} (vendor-pins.json)`);
 
     if (mode === 'check' || mode === 'write') {
@@ -386,7 +386,7 @@ function writeManifest ({sourceSha, sourceText, romSha, bytes, entry, segment, a
     writeFileSync(VENDORED_SOURCE, sourceBuf);
     const sourceSha256 = sha256(sourceBuf);
     // pinAtBuild is the load-bearing field. The gate has no network and no
-    // bw-board checkout, so it cannot re-run the ancestry test; what it CAN do
+    // cw-board checkout, so it cannot re-run the ancestry test; what it CAN do
     // is notice that the pin has moved since this manifest was written, which
     // is the moment the ancestry answer stops being current. Recording the
     // answer without recording what it was an answer ABOUT is how a manifest
@@ -398,12 +398,12 @@ function writeManifest ({sourceSha, sourceText, romSha, bytes, entry, segment, a
         bytes,
         resetVector: `${hex(segment)}:${hex(entry)}`,
         source: {
-            repo: 'bw-board',
+            repo: 'cw-board',
             path: SOURCE_IN_BW_BOARD,
             // The source is vendored as text beside the ROM so CI can re-derive
             // the binary offline. `sha256` is of the vendored bytes on disk and
             // is what test/i8086-bios-source-provenance.test.mjs re-derives; the
-            // git `sha` below is the bw-board commit it came from (not
+            // git `sha` below is the cw-board commit it came from (not
             // re-derivable without a checkout). `license` travels with it.
             vendoredAs: 'i8086-bios.asm',
             license: SOURCE_LICENSE,
@@ -426,7 +426,7 @@ function writeManifest ({sourceSha, sourceText, romSha, bytes, entry, segment, a
             })()
         },
         assembler: {
-            path: 'node_modules/bw-board/src/i8086-asm.js',
+            path: 'node_modules/cw-board/src/i8086-asm.js',
             sha256: assemblerSha
         },
         pinAtBuild: pin,

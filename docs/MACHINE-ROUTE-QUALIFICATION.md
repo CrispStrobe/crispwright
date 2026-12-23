@@ -372,7 +372,7 @@ The reopen workflow compiles on the hard disk, shuts down MINIX with
 ATA snapshot and fresh boot. The shutdown matters because it lets MINIX
 close the filesystem before the emulator stops.
 
-Earlier runs on the pinned image and `bw-board` revision `b63701e5`
+Earlier runs on the pinned image and `cw-board` revision `b63701e5`
 sometimes stalled at `sync` after a successful build. A separate trace saw
 the final two-sector ATA write complete with status `0x50` and no ATA
 error. Headless QEMU also reproduced the stall on the full publisher disk

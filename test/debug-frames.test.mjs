@@ -10,7 +10,7 @@
  * Driven against runner-shaped stubs rather than a live session: the shapes
  * are copied from the real producers (debug-runner's `symbols()`, `state()`,
  * `inspect()`, `readMem()`), and every one of them is pinned by a test in
- * this repo or in bw-board, so a stub that drifts gets caught there.
+ * this repo or in cw-board, so a stub that drifts gets caught there.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';

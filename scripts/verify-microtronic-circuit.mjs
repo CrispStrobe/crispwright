@@ -254,7 +254,7 @@ try {
     const halted = await snapshot('microtronic');
     assert.equal(halted.running, false);
     // HALT ends the circuit run as well and the designer returns to Build
-    // (owner ruling 2026-12-08, bw-circuit-ui #203), so the circuit clock stops.
+    // (owner ruling 2026-12-08, cw-circuit-ui #203), so the circuit clock stops.
     await page.locator('.bw-circuit-designer[data-sim-mode="build"]').first().waitFor();
     await page.waitForTimeout(600);
     const held = await snapshot('microtronic');

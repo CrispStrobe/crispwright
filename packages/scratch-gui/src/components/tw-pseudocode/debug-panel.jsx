@@ -37,11 +37,11 @@ import {CONSOLE_6502_CHANGED, isConsoleMonitor, sendConsoleLine} from '../../lib
 
 // VDP screen — lazy-loaded, only renders when the runner has video output.
 const PortLeds = React.lazy(() =>
-    import(/* webpackChunkName: "bw-debug-faces" */ 'bw-circuit-ui/components/PortLeds.jsx')
+    import(/* webpackChunkName: "bw-debug-faces" */ 'cw-circuit-ui/components/PortLeds.jsx')
         .then(m => ({default: m.PortLeds}))
 );
 const SwitchPanel = React.lazy(() =>
-    import(/* webpackChunkName: "bw-debug-faces" */ 'bw-circuit-ui/components/SwitchPanel.jsx')
+    import(/* webpackChunkName: "bw-debug-faces" */ 'cw-circuit-ui/components/SwitchPanel.jsx')
         .then(m => ({default: m.SwitchPanel}))
 );
 /**
@@ -528,7 +528,7 @@ class DebugPanel extends React.Component {
                 let image = {profile, romAt, bytes, machineConfig8086};
                 if (board && bytes?.[0] === 0x3a) {
                     try {
-                        const {parseIhex} = await import('bw-board/machine-media.js');
+                        const {parseIhex} = await import('cw-board/machine-media.js');
                         const decoded = parseIhex(new TextDecoder().decode(bytes));
                         image = {...image, bytes: decoded.bytes, romAt: decoded.origin};
                     } catch { /* The runner reports malformed Intel HEX in the Debugger. */ }
@@ -1058,12 +1058,12 @@ class DebugPanel extends React.Component {
                 throw error;
             });
         } else syncInitialRun();
-        // The menu comes from bw-board, not from a list duplicated here: it owns
+        // The menu comes from cw-board, not from a list duplicated here: it owns
         // which targets exist and what each one is called.
-        import(/* webpackChunkName: "bw-debug-target-kinds" */ 'bw-board/target-kinds.js')
+        import(/* webpackChunkName: "bw-debug-target-kinds" */ 'cw-board/target-kinds.js')
             .then(async m => {
                 if (!m.getTargetKinds) return;
-                // ...plus the kinds the app can SELECT and bw-board does not
+                // ...plus the kinds the app can SELECT and cw-board does not
                 // yet LIST. A <select> whose value matches no option shows
                 // the first one instead, so an 8086 run would have read
                 // "Simulated (STC12 / 8051)". See lib/bw-debug/target-kinds.js
@@ -1113,7 +1113,7 @@ class DebugPanel extends React.Component {
     ensureLabwiredChips () {
         if (this.state.kind !== 'labwired' || this.state.labwiredChips || this._labwiredChipsLoading) return;
         this._labwiredChipsLoading = true;
-        import(/* webpackChunkName: "labwired-catalog" */ 'bw-board/labwired-catalog.js')
+        import(/* webpackChunkName: "labwired-catalog" */ 'cw-board/labwired-catalog.js')
             .then(m => {
                 const chips = [
                     {value: 'software:samd51-no-asf-simulation', label: 'SAMD51 software simulation (ELF / UF2)'},
@@ -3119,7 +3119,7 @@ class DebugPanel extends React.Component {
 
                 {/* THE HEAVY TIER'S CAVEATS, STATED WHERE THE ENGINE IS PICKED.
                     Both are properties of the engine and both are measured (the
-                    light tier is the control in each case — bw-board
+                    light tier is the control in each case — cw-board
                     LABWIRED-BRIDGE.md §4 and §4c), so they are true before the
                     first Run and must be readable before it, not discovered
                     afterwards from a blink that comes out at half the asked

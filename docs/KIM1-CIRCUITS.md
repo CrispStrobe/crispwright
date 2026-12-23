@@ -71,7 +71,7 @@ in the TTY before control returns to the monitor prompt.
 
 ## Implementation and scope
 
-The engine belongs to **bw-board**; the panel, palette, connector and controls belong to **bw-circuit-ui**. CrispWright consumes exact supplier revisions from `vendor-pins.json`. There is no app-local duplicate of the emulator.
+The engine belongs to **cw-board**; the panel, palette, connector and controls belong to **cw-circuit-ui**. CrispWright consumes exact supplier revisions from `vendor-pins.json`. There is no app-local duplicate of the emulator.
 
 The CPU implements the 151 documented NMOS 6502 opcodes and their architectural cycle counts, including decimal arithmetic, indirect-JMP page wrapping, read-modify-write behavior and the JSR operand/stack overlap case. The CPU reuses this project's original MIT W65C02 instruction plumbing with a separate NMOS profile. The monitor, memory map, 6530-style ports/timers and demonstrations are independently written.
 
@@ -104,7 +104,7 @@ The research-only agent inspected references and sent independently phrased hard
 | maxstrauch/kim-uno | Identified as a distinct SUBLEQ project; no code or assets reused |
 | eduardocasino/kim-1 | License reviewed; NC-covered source/assets excluded |
 | cc65 KIM-1 documentation | Target facts; no runtime/library code imported |
-| Existing bw-board W65C02 core | Reused under its MIT license |
+| Existing cw-board W65C02 core | Reused under its MIT license |
 | SingleStepTests/65x02 | MIT-licensed NMOS test vectors downloaded transiently for verification |
 
 New engine and KIM-specific UI files, demos and connector drawings are original MIT work. Existing app and UI files retain their existing licenses, including the UI repository's MPL-2.0 license. No GPL or NC source or asset was incorporated.
@@ -128,7 +128,7 @@ a fixed 300-baud TTY profile.
 
 ## Baseline qualification
 
-The tested implementation is CrispWright `1512f923b42d64ab13dfdba969ef02fc1591bc8d`, with **bw-board** `e834b270cd21ca90be4407610566cdd75750168d` and **bw-circuit-ui** `a76feb3000e30902537ef986c8c4c76cecf8e407`. The final evidence/documentation commit does not change that implementation.
+The tested implementation is CrispWright `1512f923b42d64ab13dfdba969ef02fc1591bc8d`, with **cw-board** `e834b270cd21ca90be4407610566cdd75750168d` and **cw-circuit-ui** `a76feb3000e30902537ef986c8c4c76cecf8e407`. The final evidence/documentation commit does not change that implementation.
 
 | Check | Actual result | Evidence |
 | --- | --- | --- |
@@ -145,7 +145,7 @@ The upstream designer check covers all 17 contacts at eight rotations/reflection
 
 The full application was actually built and served. `scripts/verify-kim1-circuits-browser.mjs` opened the real example gallery and verified artwork and all 23 keys; PB switches through the running CPU to external PA LEDs; a newly entered program storing 42 at $0300; atomic invalid loading and SST; and keypad edits/RS retention in the serialized circuit. Both screenshots were visually reviewed. The panel screenshot retains the deliberate malformed-load warning from the negative test; subsequent valid operations passed.
 
-The app job verified the installed bw-board and bw-circuit-ui package contents against their exact Git/npm-pack bytes in both root and GUI installations, plus single-engine resolution. This does not claim complete transitive-dependency byte verification. The production build used the existing circuit acceptance profile with CAD and FPGA disabled. Emitted broker proof, license notices, distribution policy and the existing no-GPL-payload/no-LGPL-sparse-solver check passed. The [app receipt](receipts/2026-11-25-kim1-app.json) includes the build manifest, browser version, artifact identity and SHA-256 hashes.
+The app job verified the installed cw-board and cw-circuit-ui package contents against their exact Git/npm-pack bytes in both root and GUI installations, plus single-engine resolution. This does not claim complete transitive-dependency byte verification. The production build used the existing circuit acceptance profile with CAD and FPGA disabled. Emitted broker proof, license notices, distribution policy and the existing no-GPL-payload/no-LGPL-sparse-solver check passed. The [app receipt](receipts/2026-11-25-kim1-app.json) includes the build manifest, browser version, artifact identity and SHA-256 hashes.
 
 ### Remaining upstream qualification blocker
 

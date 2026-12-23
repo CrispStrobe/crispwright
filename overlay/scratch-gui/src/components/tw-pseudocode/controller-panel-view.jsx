@@ -1,12 +1,12 @@
 import React, {useEffect, useRef} from 'react';
-import { ControllerPanel, WIDGET_TYPES, WIDGET_DEFAULTS } from 'bw-board/controller.js';
-import { bindPanelToBoard } from 'bw-board/controller-binding.js';
+import { ControllerPanel, WIDGET_TYPES, WIDGET_DEFAULTS } from 'cw-board/controller.js';
+import { bindPanelToBoard } from 'cw-board/controller-binding.js';
 import {clearControllerPanel, createWidgetButtonInputs, releaseMomentaryControls,
     serializeControllerPanel} from '../../lib/controller-inputs.js';
 import EditorHelp from '../gui/editor-help.jsx';
 import MachineConsole from './machine-console.jsx';
 import {createRgbaFramePainter, isRgbaFrame} from '../../lib/rgba-frame.js';
-import 'bw-circuit-ui/components/kim1-panel.css';
+import 'cw-circuit-ui/components/kim1-panel.css';
 import MachineScreenHeader from './machine-screen-header.jsx';
 import Chip8Face from './chip8-face.jsx';
 import {chip8Title} from '../../lib/bw-machines/chip8.js';
@@ -23,7 +23,7 @@ import SpikePortMonitor from './spike-port-monitor.jsx';
 import {CONSOLE_6502_CHANGED, isConsoleMonitor, sendConsoleLine} from '../../lib/bw-debug/console-6502.js';
 import {codeDebugSlotRef} from '../../lib/bw-debug/debug-view.js';
 
-const AceKimFace = React.lazy(() => import(/* webpackChunkName: "bw-ace-kim-face" */ 'bw-circuit-ui/components/AceKimPanel.jsx')
+const AceKimFace = React.lazy(() => import(/* webpackChunkName: "bw-ace-kim-face" */ 'cw-circuit-ui/components/AceKimPanel.jsx')
     .then(module => ({default: module.AceKimFace})));
 const MicrotronicSurface = React.lazy(() => import(/* webpackChunkName: "bw-microtronic-surface" */ './microtronic-surface.jsx'));
 const Kim1Surface = React.lazy(() => import(/* webpackChunkName: "bw-kim1-surface" */ './kim1-surface.jsx'));
@@ -1682,7 +1682,7 @@ function WidgetCard({ widget, mode, panel, onRemove, onBindPart, hideBindings, b
             {mode === 'edit' && <RemoveWidgetButton name={widget.name} onRemove={onRemove} />}
 
             {/* Hidden by the panel-level hideBindings flag, which lives in
-                bw-board's ControllerPanel because the serialised shape is that
+                cw-board's ControllerPanel because the serialised shape is that
                 project's. It arrived with the pin bump this commit performs; the
                 control was deliberately unwired until then, since a checkbox
                 calling a method the vendored copy did not have would have been a

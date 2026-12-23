@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {createDebugTarget} from 'bw-board';
+import {createDebugTarget} from 'cw-board';
 import createEmu8051 from '../overlay/scratch-gui/src/lib/emu8051/emu8051.js';
 import {DEVICE_GROUPS} from '../overlay/scratch-gui/src/lib/bw-matrix/capabilities.js';
 import {selectDebugTargetKind} from '../overlay/scratch-gui/src/lib/bw-debug/debug-runner.js';

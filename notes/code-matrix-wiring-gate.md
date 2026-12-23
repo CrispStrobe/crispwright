@@ -22,8 +22,8 @@ This section holds what the lane's PLAN.md tasks need beyond that.
   `controls` job fails on the same `i80386-hdd-gui` guard projections). Both wait
   for #2806 (`fix/workflow-byte-tests-6b54697`): once it merges, merge main into
   each and merge them when green.
-- brickwright #2781 (`feat/wired-386dx-machines`): pins bw-board `fd543317` and
-  bw-circuit-ui `dc30669e`. The converter session's #2803 has pins that descend
+- brickwright #2781 (`feat/wired-386dx-machines`): pins cw-board `fd543317` and
+  cw-circuit-ui `dc30669e`. The converter session's #2803 has pins that descend
   from these, so #2781 merges first. Once the workflow byte-test repair lands on
   main, merge main into #2781 before merging it.
 - sb3-creator #308: speakers behind 220 ohm. Red on:
@@ -31,10 +31,10 @@ This section holds what the lane's PLAN.md tasks need beyond that.
   - `lab-one-transistor-radio`: earphone current 0.48 mA, expected 0.745 mA;
   - `lab-noise-hiss`;
   - the "8 ohm" wording, which the claim checker reads as a resistor.
-  Suspected cause: bw-board #887 takes speaker and earphone samples only from
-  accepted transient steps. Fix that in bw-board, bump #308's bw-board pin, then
+  Suspected cause: cw-board #887 takes speaker and earphone samples only from
+  accepted transient steps. Fix that in cw-board, bump #308's cw-board pin, then
   merge #308.
-  The open fix is bw-board #889, "Seed a transducer's tone tracker from the
+  The open fix is cw-board #889, "Seed a transducer's tone tracker from the
   coil's DC operating point".
 
 ### Workflow byte tests
@@ -49,8 +49,8 @@ One commit touches: `scripts/sync-sb3creator.mjs`, the pins, `LIVE_X86_SB3` in
 `test/pin-move-chain.test.mjs` and `test/lego-spike-roundtrip.test.mjs`, and
 deletes every speaker entry in `test/seated-part-matches-declared-name.test.mjs`
 (that test fails when its counts drop, so the entries must go in the same
-commit). CrispWright's bw-circuit-ui pin must be at `fa996cfb` or later (the
-keep-seats device fix, bw-circuit-ui #241).
+commit). CrispWright's cw-circuit-ui pin must be at `fa996cfb` or later (the
+keep-seats device fix, cw-circuit-ui #241).
 
 ### Full matrix: 27 failing rows
 
@@ -85,8 +85,8 @@ sections below when PLAN.md and ROADMAP.md were restructured.
   *Done when:* both pass in `verify-code-example-matrix.mjs`, or each has a written product decision in docs/CODE-ROUTE-REGRESSION-PLAN.md.
 - Add a matrix stimulus that presses the circuit button for the two AVR wired-button lessons (currently `needs-input`).
   *Done when:* AVR assembly reads 14 of 14 in the matrix.
-- Fix the ESP8266 seat bug upstream: bw-circuit-ui seat generator should use `breadboardFootprintForPart`, not `FOOTPRINTS[part.kind]`.
-  *Done when:* a bw-circuit-ui PR makes both agree with a device-parameterised MCU test, and sb3-creator `unseat-unhonoured` is a no-op on regeneration.
+- Fix the ESP8266 seat bug upstream: cw-circuit-ui seat generator should use `breadboardFootprintForPart`, not `FOOTPRINTS[part.kind]`.
+  *Done when:* a cw-circuit-ui PR makes both agree with a device-parameterised MCU test, and sb3-creator `unseat-unhonoured` is a no-op on regeneration.
 - Fix speaker-drawn-as-buzzer upstream: sb3-creator seating rule seats a `speaker` with its series resistor, then regenerate benches.
   *Done when:* counts in test/seated-part-matches-declared-name.test.mjs drop to zero and the entries are deleted.
 - Owner decides whether to install GNU binutils `as`/`ld` on macOS for `i80386-freedos-interaction-fixture` or leave it Linux-only.
@@ -110,7 +110,7 @@ the whole handoff; the history behind it is in `lanes/2026-12-09-wiring-gate.md`
   Main has no required status checks, so `gh pr merge --auto` merged #2637 at once,
   before CI on its final head. That head (cb3d756ed) merged main in; its CI is main's
   push CI on 10b14e92c.
-- Pins: bw-board a4e8d567, bw-circuit-ui afc665ee (from the #2609 base), sb3-creator
+- Pins: cw-board a4e8d567, cw-circuit-ui afc665ee (from the #2609 base), sb3-creator
   f7c50205 = sb3-creator main after merging its stack #300 -> #302 -> #301 (identical tree
   to the green fa7ec87f; the 47 stale ESP8266 MCU seats are gone).
 - CI at fe9bc54c1: everything green except the CrispBASIC workflow's production job,
@@ -164,10 +164,10 @@ while it runs: the atlas-six acceptance records HEAD at start and fails if it mo
    and every new failure is a checklist item there.
 
 5. **Fix the ESP8266 seat bug at its root, upstream.**
-   bw-circuit-ui's seat generator uses `FOOTPRINTS[part.kind]`, so an `mcu` with
+   cw-circuit-ui's seat generator uses `FOOTPRINTS[part.kind]`, so an `mcu` with
    `device: 'esp8266'` got an 8051 seat. sb3-creator now drops unhonoured seats
    (`dropUnhonouredSeats`). The generator should ask `breadboardFootprintForPart` instead.
-   *Done when:* a bw-circuit-ui PR makes the seater and `breadboardFootprintForPart`
+   *Done when:* a cw-circuit-ui PR makes the seater and `breadboardFootprintForPart`
    agree, with a test for a device-parameterised MCU, and sb3-creator's
    `unseat-unhonoured` pass becomes a no-op on regeneration.
 

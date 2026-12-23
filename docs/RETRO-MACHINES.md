@@ -184,7 +184,7 @@ Each draft is unverified on its final head. Finish its verification, then merge 
 |---|---|---|
 | chips #6 | CPC 8255 modes 1 and 2, port C input levels, UM6845R VSYNC | as in T-H1 |
 | chips #7 | C64 TOD alarm edge and prescaler wrap, VIC-II phi1 bus on open I/O | as in T-H1 |
-| bw-board #868 | 80386 SingleStepTests 166 → 19 failures | `test/i80386-*` failures equal master's, incl. `i80386-adapter` and `i80386-debug-memory-read` with node_modules present |
+| cw-board #868 | 80386 SingleStepTests 166 → 19 failures | `test/i80386-*` failures equal master's, incl. `i80386-adapter` and `i80386-debug-memory-read` with node_modules present |
 | Musashi #3 | DIVU zero-divide vector classified; opt-in address errors (about 92% match) | smoke 7/7, 68000 suite without new failures, flag off by default |
 | Pascuals-BASIC #7 | more entry points, I/O ERROR #n, RND seed | T-P1 |
 
@@ -251,7 +251,7 @@ Each draft is unverified on its final head. Finish its verification, then merge 
   listed in `web/build.sh` `local_patches`, `web/NOTICE` and the README tables, and the CPC/C64
   stacks above still pass.
 - **T-H2: other CPU cores.**
-  - bw-board 80386 has 166 SingleStepTests failures (ENTER/PUSHA faults, AAM 0).
+  - cw-board 80386 has 166 SingleStepTests failures (ENTER/PUSHA faults, AAM 0).
   - Musashi has 1 DIVU failure; address errors are optional, behind a flag.
 
   **Done when** they pass, or are listed as accepted deviations in the PRs.

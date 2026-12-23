@@ -8,7 +8,7 @@
  * who types during the boot — or a browser gate that types the instant it sees
  * a prompt from a runner that is not the one it is typing into — loses those
  * bytes, and the symptom is a prompt that never answers, indistinguishable from
- * a hang. So input is HELD until `isReady()` says the shell is up (bw-board's
+ * a hang. So input is HELD until `isReady()` says the shell is up (cw-board's
  * linuxProgress().ready: userspace printed its marker and the prompt ended the
  * stream), and flushed in order once it is.
  *
@@ -26,7 +26,7 @@
  * queue is bounded, and a write that does not fit is refused whole.
  *
  * Framework-free and injectable, so it is tested in Node against the real
- * bw-board machine (a stand-in kernel for the boot race; the real Linux 6.1
+ * cw-board machine (a stand-in kernel for the boot race; the real Linux 6.1
  * for the paste).
  *
  * @module

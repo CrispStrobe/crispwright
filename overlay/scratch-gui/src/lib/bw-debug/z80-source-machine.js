@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
-// The Z80 facts a source stepper needs, read from bw-board's z80 debug target.
+// The Z80 facts a source stepper needs, read from cw-board's z80 debug target.
 //
 // The Z80 pushes the return address (2 bytes) for a call and the stack grows
 // down: CALL nn (CD), the conditional CALL cc,nn (C4/CC/D4/DC/E4/EC/F4/FC) and

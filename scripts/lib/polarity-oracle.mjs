@@ -28,15 +28,15 @@ import {readFileSync, readdirSync} from 'node:fs';
 import path from 'node:path';
 
 /**
- * Wire up bw-circuit-ui exactly as `test/circuit-corpus-invariants.test.mjs`
+ * Wire up cw-circuit-ui exactly as `test/circuit-corpus-invariants.test.mjs`
  * does. Kept in one place so a sweep cannot drift from the gate.
  *
  * @param {string} root repository root
  * @returns {Promise<{Circuit: Function}>} the circuit model, engine injected
  */
 export async function loadCircuitModel (root) {
-    const cui = path.join(root, 'node_modules/bw-circuit-ui/src');
-    const bwb = path.join(root, 'node_modules/bw-board/src');
+    const cui = path.join(root, 'node_modules/cw-circuit-ui/src');
+    const bwb = path.join(root, 'node_modules/cw-board/src');
     const {setEngine} = await import(path.join(cui, 'engine.js'));
     const {BoardImpl} = await import(path.join(bwb, 'board.js'));
     const {inferNetlist, checkWiring} = await import(path.join(bwb, 'infer-netlist.js'));

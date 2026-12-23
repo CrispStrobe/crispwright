@@ -1,5 +1,5 @@
 // Campaign task 5: packaged acceptance of the opt-in nominal 25 C LM741
-// bias/supply domain through Lite's INSTALLED bw-circuit-ui CLI.
+// bias/supply domain through Lite's INSTALLED cw-circuit-ui CLI.
 //
 // Expectations are frozen here from independent nominal equations using the
 // TI SNOSC25D TYPICAL values (Ib 80 nA, Ios 20 nA, Is 1.7 mA, 25 C, +-15 V).
@@ -20,7 +20,7 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..');
-const cuiRoot = path.join(root, 'node_modules/bw-circuit-ui');
+const cuiRoot = path.join(root, 'node_modules/cw-circuit-ui');
 const CLI = path.join(cuiRoot, 'bin/bwc.mjs');
 const DOMAIN = 'ti-snosc25d-typical-25c';
 const IB = 80e-9, IOS = 20e-9, IQ = 1.7e-3, RAIL = 15, DURATION = 20e-6;
@@ -77,8 +77,8 @@ test('the installed packages are the pinned Board/CUI pair carrying the domain',
     const lock = JSON.parse(readFileSync(path.join(root, 'package-lock.json'), 'utf8'));
     // The packages keep their bw-* names; their repositories are cw-* since the
     // CrispWright rename (#2863, #2872).
-    const repoFor = {'bw-board': 'cw-board', 'bw-circuit-ui': 'cw-circuit-ui'};
-    for (const name of ['bw-board', 'bw-circuit-ui']) {
+    const repoFor = {'cw-board': 'cw-board', 'cw-circuit-ui': 'cw-circuit-ui'};
+    for (const name of ['cw-board', 'cw-circuit-ui']) {
         assert.match(pins[name], /^[0-9a-f]{40}$/, `${name}: exact current pin`);
         assert.equal(manifest.devDependencies[name], `github:CrispStrobe/${repoFor[name]}#${pins[name]}`);
         assert.equal(lock.packages[`node_modules/${name}`].resolved,
@@ -191,7 +191,7 @@ test('GUI does not expose the domain: palette default and editors are unchanged 
     assert.ok(grep.status <= 1, grep.stderr);
     const hits = grep.stdout.trim().split('\n').filter(Boolean)
         .map(f => path.relative(root, f));
-    assert.deepEqual(hits, ['node_modules/bw-circuit-ui/src/model/instrument-report.js'],
+    assert.deepEqual(hits, ['node_modules/cw-circuit-ui/src/model/instrument-report.js'],
         'only the CLI precision report admits the domain; no GUI editor authors it');
 });
 

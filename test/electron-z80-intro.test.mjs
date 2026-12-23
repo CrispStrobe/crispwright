@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import test from 'node:test';
-import {VduDecoder} from 'bw-board/vdu-decoder.js';
+import {VduDecoder} from 'cw-board/vdu-decoder.js';
 import {LiveBbcZ80Runner} from '../overlay/scratch-gui/src/lib/bw-basic/live-bbc-z80.js';
 import {enterActivity, nextActivity, menuActivities} from '../overlay/scratch-gui/src/lib/bw-basic/live-electron-activities.js';
 import {createCrispBasicPackage} from '../scripts/package-crispbasic.mjs';

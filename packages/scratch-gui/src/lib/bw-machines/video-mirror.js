@@ -3,12 +3,12 @@
 // Mirror a running machine's `video()` framebuffer into a ControllerPanel
 // display widget (a `simplevga` canvas) — the mechanism behind "watch a
 // machine's VGA output in the Widgets pane." A machine's screen is a widget,
-// exactly as an LED on a wired board is a widget (bw-board controller.js's
+// exactly as an LED on a wired board is a widget (cw-board controller.js's
 // `setVgaFrame` docstring: "Mirror a machine video card frame into a VGA
 // widget"), so the panel is the universal output surface and Debug stays a
 // developer instrument.
 //
-// Both ends of the contract already ship in the pinned bw-board:
+// Both ends of the contract already ship in the pinned cw-board:
 //   - the source: `target.video()` → `{width, height, rgba, frame?, signal?}`
 //     for every CPU (i8086 CGA/VGA, z80 ULA, 6502 videoFrame chip, 386 adapter);
 //   - the sink:   `panel.setVgaFrame(name, frame)` paints a simplevga widget.
@@ -56,7 +56,7 @@ function defaultCancel(handle) {
  * loop; `tick` runs one poll→paint (the unit a Node test drives directly).
  *
  * @param {object} opts
- * @param {object} opts.panel   a bw-board ControllerPanel
+ * @param {object} opts.panel   a cw-board ControllerPanel
  * @param {() => (object|null)} opts.videoFn  the machine's `video()` accessor
  * @param {object} [opts.widget]  the widget declaration (name/type/config/layout)
  * @param {string} [opts.name]    widget name, if `widget` is omitted

@@ -40,7 +40,8 @@ const witnessesOf = text => {
 const formerCuiPins = () => {
     // Git reads this checkout's own pin history. A missing Git or unusable history fails the witness check.
     const log = execFileSync('git', ['-C', root, 'log', '-p', '--format=', '--', 'vendor-pins.json'], {encoding: 'utf8', maxBuffer: 64 << 20}); // gate-shapes-allow
-    return new Set([...log.matchAll(/^-\s*"bw-circuit-ui":\s*"([0-9a-f]{40})"/gm)].map(m => m[1]));
+    // RENAME-CW: the key was bw-circuit-ui before the rename and cw-circuit-ui after it.
+    return new Set([...log.matchAll(/^-\s*"[bc]w-circuit-ui":\s*"([0-9a-f]{40})"/gm)].map(m => m[1]));
 };
 const sealedCui = () => {
     const [producer, reader] = SOURCES.map(file => pinsOf(read(file))['bw-circuit-ui']);
@@ -49,14 +50,14 @@ const sealedCui = () => {
 };
 
 test('V10 Circuit UI pin is the canonical pin, or the pin the sealed V10 consumers were measured at', () => {
-    const canonical = JSON.parse(read('vendor-pins.json'))['bw-circuit-ui'];
+    const canonical = JSON.parse(read('vendor-pins.json'))['cw-circuit-ui'];
     const pin = sealedCui();
     assert.ok(pin === canonical || formerCuiPins().has(pin),
         `V10 Circuit UI pin ${pin} is neither the canonical pin nor one vendor-pins.json ever held`);
 });
 
 test('V10 Circuit UI witnesses equal the installed bytes of the current pin', t => {
-    if (sealedCui() !== JSON.parse(read('vendor-pins.json'))['bw-circuit-ui']) {
+    if (sealedCui() !== JSON.parse(read('vendor-pins.json'))['cw-circuit-ui']) {
         t.skip('the V10 consumers are sealed at an earlier Circuit UI pin; their witnesses describe that install');
         return;
     }

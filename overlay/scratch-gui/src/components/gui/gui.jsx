@@ -125,7 +125,7 @@ import layout, {STAGE_SIZE_MODES} from '../../lib/layout-constants';
 import {resolveStageSize} from '../../lib/screen-utils';
 import {themeMap} from '../../lib/themes';
 
-import { ControllerPanel } from 'bw-board/controller.js';
+import { ControllerPanel } from 'cw-board/controller.js';
 import { createMachineVideoMirror } from '../../lib/bw-machines/video-mirror.js';
 import { createKeyboardSteer } from '../../lib/bw-machines/keyboard-steer.js';
 import { createMachineAudioSpeaker } from '../../lib/bw-machines/audio-speaker.js';
@@ -137,7 +137,7 @@ import {
 // The machine library modal — lazy so it costs nothing until "Manage machines…".
 const MachineManager = React.lazy(() =>
     import(/* webpackChunkName: "bw-machine-manager" */ '../tw-pseudocode/machine-manager.jsx'));
-import { bindPanelToVariables } from 'bw-board/controller-binding.js';
+import { bindPanelToVariables } from 'cw-board/controller-binding.js';
 import EditorErrorBoundary from '../editor-error-boundary/editor-error-boundary.jsx';
 import styles from './gui.css';
 import addExtensionIcon from './icon--extensions.svg';
@@ -902,7 +902,7 @@ const GUIComponent = props => {
     //
     // The FPGA tab drives the placed board's LEDs, but the Widgets view is a
     // right-pane dock the tab cannot reach — and a board pin has no path into a
-    // widget in this build's bw-board pin. So the tab hands us the pin numbers
+    // widget in this build's cw-board pin. So the tab hands us the pin numbers
     // (`bw-fpga-leds`) and their live levels (`bw-fpga-output`), and we own the
     // panel: one indicator widget per pin, updated as the design runs. Then the
     // synthesised LEDs are visible in the Widgets view too, not only on the board.
@@ -985,7 +985,7 @@ const GUIComponent = props => {
 
     // Mirror a running MACHINE's video() framebuffer into the Widgets pane — the
     // same idea as the FPGA mirror above, for a machine's SCREEN. A machine's
-    // screen is a `simplevga` widget (design §4.2; bw-board setVgaFrame:
+    // screen is a `simplevga` widget (design §4.2; cw-board setVgaFrame:
     // "Mirror a machine video card frame into a VGA widget"), so a booted DOS/
     // ELKS/6502-with-video machine renders here, not only in the Debug
     // instrument. A run path opts in by calling `window.bwMirrorMachineVideo(

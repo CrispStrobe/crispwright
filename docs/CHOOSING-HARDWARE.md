@@ -227,7 +227,7 @@ STM32-PATH.md fixes **two tiers permanently**. The light tier is our own
 capped at what the codegen emits. The heavy tier is labwired — a firmware
 simulation engine (Cortex-M, RISC-V, Xtensa) compiled to wasm. Today it
 runs the STM32F030 alongside the light tier, which makes the two directly
-comparable; that is what the round trip in `bw-board/LABWIRED-BRIDGE.md`
+comparable; that is what the round trip in `cw-board/LABWIRED-BRIDGE.md`
 exploits, and it is how both defects below were measured rather than
 guessed.
 

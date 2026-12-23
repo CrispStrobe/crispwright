@@ -1,8 +1,8 @@
 /**
- * Preload for scripts/gen-bw-board-census.mjs: makes bw-board's oracle census a
+ * Preload for scripts/gen-cw-board-census.mjs: makes cw-board's oracle census a
  * CLEAN READ of the pinned tree instead of an inventory of the reading box.
  *
- * bw-board's `scripts/oracle-census.mjs` decides `present` with `existsSync` on
+ * cw-board's `scripts/oracle-census.mjs` decides `present` with `existsSync` on
  * paths that live outside the repository: vector sets under $HOME/code, binaries
  * on $PATH or in /usr/bin, corpora under /mnt/volume1, copies under /tmp, and
  * gitignored build trees inside the checkout. Read on different boxes the same
@@ -13,7 +13,7 @@
  * `via` (including its "tried ..." list).
  *
  * Inputs (environment, set by the generator):
- *   BW_CENSUS_CLEAN_TREE     the bw-board checkout (its realpath is the tree root)
+ *   BW_CENSUS_CLEAN_TREE     the cw-board checkout (its realpath is the tree root)
  *   BW_CENSUS_CLEAN_TRACKED  a JSON file listing `git ls-tree -r --name-only HEAD`
  */
 import fs from 'node:fs';

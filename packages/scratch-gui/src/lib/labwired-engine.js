@@ -16,7 +16,7 @@
  * engine's PRESENCE is a build-time choice, so its availability has to be a
  * runtime question — and the import below is `webpackIgnore`d precisely so that
  * a build without the artifact still succeeds instead of failing to compile. A picker entry for an engine that cannot load is the lie
- * bw-board's debug-target-factory header warns about — the reason 'rp2040js'
+ * cw-board's debug-target-factory header warns about — the reason 'rp2040js'
  * waited for its compile route before appearing in the list.
  *
  * `web`, not `nodejs`. The published artifact carries both glues; the nodejs
@@ -59,7 +59,7 @@ export async function loadLabwired () {
         if (!base) {
             loadLabwired.lastError = 'labwired-wasm is browser-only: the web glue resolves its '
                 + 'module against a document base, and there is none here. Node consumers want '
-                + 'the nodejs glue (see bw-board test/labwired-adapter.test.mjs).';
+                + 'the nodejs glue (see cw-board test/labwired-adapter.test.mjs).';
             return null;
         }
         const glue = new URL('static/labwired/labwired_wasm.js', base).href;

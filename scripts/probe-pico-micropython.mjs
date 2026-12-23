@@ -4,7 +4,7 @@
  * Pi Pico inside rp2040js through this repo's clean-room bootrom, and report
  * exactly where it gets to.
  *
- * WHY IT EXISTS. `node_modules/bw-board/src/rp2040-bootrom.js`
+ * WHY IT EXISTS. `node_modules/cw-board/src/rp2040-bootrom.js`
  * recorded a panic at step ~26,600 with a call chain of raw addresses and no
  * symbols. Every claim in that header was a measurement someone made once by
  * hand, and one of them turned out to be an artefact of how the image was
@@ -163,9 +163,9 @@ export async function createPicoMachine (image, opts = {}) {
             '`npm run vendor && npm run integrate`, then `npm install` in packages/scratch-gui, ' +
             'or point BW_INTEGRATED_ROOT at a tree that has both.');
     }
-    const adapterFile = path.join(INTEGRATED, 'node_modules/bw-board/src/rp2040js-adapter.js');
+    const adapterFile = path.join(INTEGRATED, 'node_modules/cw-board/src/rp2040js-adapter.js');
     if (!fs.existsSync(adapterFile)) {
-        throw new Error(`no bw-board adapter under ${INTEGRATED}; install the prepared GUI dependencies. ` +
+        throw new Error(`no cw-board adapter under ${INTEGRATED}; install the prepared GUI dependencies. ` +
             'The probe does not substitute root packages or retired vendored copies.');
     }
     const { createRp2040jsAdapter } = await import(

@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {createHitTest, partBounds} from 'bw-circuit-ui/interaction/hittest.js';
-import {computeLeadMap, straddleRefRow} from 'bw-circuit-ui/model/footprints.js';
-import {runDrc} from 'bw-circuit-ui/model/drc.js';
+import {createHitTest, partBounds} from 'cw-circuit-ui/interaction/hittest.js';
+import {computeLeadMap, straddleRefRow} from 'cw-circuit-ui/model/footprints.js';
+import {runDrc} from 'cw-circuit-ui/model/drc.js';
 import {scopeAfter} from './helpers/js-scope.mjs';
 
-const ui = 'node_modules/bw-circuit-ui/src';
+const ui = 'node_modules/cw-circuit-ui/src';
 const canvas = readFileSync(`${ui}/components/BoardCanvas.jsx`, 'utf8');
 const breadboard = readFileSync(`${ui}/components/BreadboardView.jsx`, 'utf8');
 const designer = readFileSync(`${ui}/components/CircuitDesigner.jsx`, 'utf8');

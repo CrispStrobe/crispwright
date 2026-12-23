@@ -3,7 +3,7 @@
  * ESP32-S3 merged-flash acceptance through the production Lite controls.
  *
  * Fetch the installed supplier's retained inputs first:
- *   node node_modules/bw-board/scripts/fetch-esp32s3-firmware-fixtures.mjs \
+ *   node node_modules/cw-board/scripts/fetch-esp32s3-firmware-fixtures.mjs \
  *     --out artifacts/esp32s3/m1-inputs
  * Then build the app with its pinned LabWired and ESP32-S3 ROM assets.
  *
@@ -29,8 +29,8 @@ import {mkdir, readFile, writeFile} from 'node:fs/promises';
 import {basename, dirname, extname, join, resolve, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright';
-import {LABWIRED_CATALOG_PIN} from 'bw-board/labwired-catalog.js';
-import {ESP32S3_FLASH_BOOT_ROMS, ESP32S3_FLASH_BOOT_ROM_SOURCE} from 'bw-board/labwired-firmware-boot.js';
+import {LABWIRED_CATALOG_PIN} from 'cw-board/labwired-catalog.js';
+import {ESP32S3_FLASH_BOOT_ROMS, ESP32S3_FLASH_BOOT_ROM_SOURCE} from 'cw-board/labwired-firmware-boot.js';
 import {captureFirmwareBrowserSource, fetchFirmwareBrowserProducer, verifyFirmwareBrowserBuild,
     verifyFirmwareBrowserSourceUnchanged} from './lib/firmware-browser-build.mjs';
 import {admitEsp32S3FirmwareIdentity} from './lib/esp32s3-firmware-identity.mjs';
@@ -39,7 +39,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const build = join(root, 'packages/scratch-gui/build');
 const inputs = resolve(process.env.BW_ESP32S3_INPUTS || join(root, 'artifacts/esp32s3/m1-inputs'));
 const artifacts = resolve(process.env.ESP32S3_BROWSER_ARTIFACTS || join(root, 'artifacts/esp32s3-firmware-browser'));
-const supplier = dirname(fileURLToPath(import.meta.resolve('bw-board/package.json')));
+const supplier = dirname(fileURLToPath(import.meta.resolve('cw-board/package.json')));
 const manifestFile = join(supplier, 'test/fixtures/labwired/esp32s3-flash/manifest.json');
 const explicitTarget = 'firmware:esp32s3-merged-flash';
 const timeout = 90_000;
@@ -93,9 +93,9 @@ async function sourceIdentity () {
     ];
     const pins = JSON.parse(await readFile(join(root, 'vendor-pins.json'), 'utf8'));
     const lock = JSON.parse(await readFile(join(root, 'package-lock.json'), 'utf8'));
-    const resolvedSupplier = lock.packages?.['node_modules/bw-board']?.resolved;
+    const resolvedSupplier = lock.packages?.['node_modules/cw-board']?.resolved;
     check('installed supplier is named by the exact Lite pin',
-        /^[0-9a-f]{40}$/.test(pins['bw-board']) && resolvedSupplier?.endsWith(`#${pins['bw-board']}`), resolvedSupplier);
+        /^[0-9a-f]{40}$/.test(pins['cw-board']) && resolvedSupplier?.endsWith(`#${pins['cw-board']}`), resolvedSupplier);
     return {...await captureFirmwareBrowserSource({root, paths}), pins, resolvedSupplier, supplierPath: supplier};
 }
 

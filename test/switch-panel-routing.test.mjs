@@ -1,6 +1,6 @@
 // THE SWITCH PANEL — the host half of "a widget can change the world".
 //
-// bw-board grew `capabilities().inputs` and `setInput(chip, port, bit, level)`
+// cw-board grew `capabilities().inputs` and `setInput(chip, port, bit, level)`
 // so a machine can be given switch and sensor input. This is the path from a
 // person's click to that call, and the three things it has to get right are
 // the three that were wrong in the analogous paths before:
@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(resolve(repo, p), 'utf8');
-const panel = read('node_modules/bw-circuit-ui/src/components/SwitchPanel.jsx');
+const panel = read('node_modules/cw-circuit-ui/src/components/SwitchPanel.jsx');
 const debugPanel = read('overlay/scratch-gui/src/components/tw-pseudocode/debug-panel.jsx');
 const runner = read('overlay/scratch-gui/src/lib/bw-debug/debug-runner.js');
 
@@ -45,7 +45,7 @@ test('the machine decides, so a refused write does not move the control', () => 
 });
 
 test('no inputs, no panel — at all three layers', () => {
-    // bw-board declares [] for a board with no 8255; the runner must not
+    // cw-board declares [] for a board with no 8255; the runner must not
     // expose setInput; the debug panel must not mount the control. Any one of
     // the three leaking gives a user toggles that do nothing, which is
     // indistinguishable from a program ignoring them.

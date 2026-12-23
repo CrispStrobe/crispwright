@@ -88,7 +88,7 @@ const ABOUT_GROUPS = [
                 name: 'CP/M 2.2',
                 url: 'https://www.cpm.z80.de/',
                 license: 'DRDOS grant',
-                role: 'CCP+BDOS binary (orig. Digital Research); see PROVENANCE in bw-board'
+                role: 'CCP+BDOS binary (orig. Digital Research); see PROVENANCE in cw-board'
             },
             {
                 name: 'Bochs BIOS + LGPL VGABios',
@@ -478,17 +478,17 @@ const ABOUT_GROUPS = [
                 role: 'Blocks-to-code transpiler (C, Python, JS, BASIC, Cowgol)'
             },
             {
-                name: 'bw-board (simulation engine)',
+                name: 'cw-board (simulation engine)',
                 url: 'https://github.com/CrispStrobe/cw-board',
                 license: 'MPL-2.0',
-                licenseUrl: 'static/licenses/bw-board.MPL-2.0.txt',
+                licenseUrl: 'static/licenses/cw-board.MPL-2.0.txt',
                 role: 'Netlist inference, MNA solver, device drivers, emulator adapters'
             },
             {
-                name: 'bw-circuit-ui (circuit designer)',
+                name: 'cw-circuit-ui (circuit designer)',
                 url: 'https://github.com/CrispStrobe/cw-circuit-ui',
                 license: 'MPL-2.0',
-                licenseUrl: 'static/licenses/bw-circuit-ui.MPL-2.0.txt',
+                licenseUrl: 'static/licenses/cw-circuit-ui.MPL-2.0.txt',
                 role: 'Board canvas, schematic view, part models, wokwi element wrappers'
             },
             {

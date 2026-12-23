@@ -4,7 +4,7 @@ import {packageSourceRoot} from './helpers/package-source.mjs';
  *
  * Wave 7's benches are whole computers, so this gate drives the surfaces the
  * app drives: `scripts/lesson-bench.mjs` for the analogue benches (the same
- * `bw-circuit-ui` over `bw-board` the browser runs), `extract6502Machine` /
+ * `cw-circuit-ui` over `cw-board` the browser runs), `extract6502Machine` /
  * `extractZ80Machine` for the bus extract behind the designer's "Build
  * Machine" button, `m6502-debug` for what the debugger can report, and lite's
  * own trace referee for the two MCU programs.
@@ -32,8 +32,8 @@ import {balancedFrom, scopeAfter} from './helpers/js-scope.mjs';
 
 const REPO = path.resolve(import.meta.dirname, '..');
 const GUI = path.join(REPO, 'overlay/scratch-gui/src');
-const CUI = packageSourceRoot('bw-circuit-ui');
-const BWB = packageSourceRoot('bw-board');
+const CUI = packageSourceRoot('cw-circuit-ui');
+const BWB = packageSourceRoot('cw-board');
 const WAVE = JSON.parse(readFileSync(
     path.join(GUI, 'components/gui/lesson-waves/machines-7.json'), 'utf8'));
 
@@ -102,7 +102,7 @@ test('ADJUDICATED (was OPEN DEFECT): the active-high level depends on port mode,
             lowLed: board.ledBrightness('led_low'), highLed: board.ledBrightness('led_high')
         };
     };
-    // RE-DERIVED 2026-11-24 for bw-board 74d42338 (exponential LEDs by
+    // RE-DERIVED 2026-11-24 for cw-board 74d42338 (exponential LEDs by
     // default): an LED on a pin conducts more at a given drive than the
     // piecewise knee let it, so the push-pull pin carries a little more current
     // (brightness 0.1546 -> 0.1587, its drop across the pin 0.0773 -> 0.0794 V),
@@ -319,7 +319,7 @@ test('machines-clocks: the step button clocks state, and the state holds after t
     }
     // 4.4064 V. The flip-flop drives 5 V behind R_OUT = 50 Ω into 220 Ω and a
     // red LED. It read 4.4643 before the 2026-09-13 vf-convention correction,
-    // 4.4286 after it, and 4.4064 since bw-board 74d42338 made LEDs
+    // 4.4286 after it, and 4.4064 since cw-board 74d42338 made LEDs
     // exponential: at 11.87 mA the red LED (vf 1.9 at 20 mA) drops less
     // than its rated vf, so more of the 5 V lands on the resistances. Toggle
     // and hold are unchanged — this is a level, not a behaviour.

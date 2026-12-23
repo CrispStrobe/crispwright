@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import assert from 'node:assert/strict';
-import {BoardImpl, getDevice, registerAllDevices} from 'bw-board';
+import {BoardImpl, getDevice, registerAllDevices} from 'cw-board';
 import {startKim1ExpansionTape} from '../overlay/scratch-gui/src/lib/bw-machines/kim1-expansion-tape.js';
 import {libraryMedia, readKim1LibraryTape} from '../overlay/scratch-gui/src/lib/bw-machines/library-media.js';
 

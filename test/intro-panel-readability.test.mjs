@@ -4,7 +4,7 @@
  * The owner reported the example (i) panel in the menu bar as "too small and
  * does not wrap", and said the same content renders much better from the
  * Examples catalogue. Both already call the SAME `renderMarkdown` from
- * `bw-circuit-ui/intro-doc.jsx`, so the difference was never the rendering —
+ * `cw-circuit-ui/intro-doc.jsx`, so the difference was never the rendering —
  * it was the container: 420 px wide, 12 px type, no wrapping rule, against the
  * catalogue's `min(880px, 94vw)` dialog. The fix is the catalogue's numbers,
  * not a second panel implementation.
@@ -26,7 +26,7 @@ import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const BUTTON = path.join(ROOT, 'overlay/scratch-gui/src/components/menu-bar/example-intro-button.jsx');
-const CATALOGUE = path.join(ROOT, 'node_modules/bw-circuit-ui/src/components/ExamplesBrowser.jsx');
+const CATALOGUE = path.join(ROOT, 'node_modules/cw-circuit-ui/src/components/ExamplesBrowser.jsx');
 const IMPORTER = path.join(ROOT, 'overlay/scratch-gui/src/components/tw-pseudocode/pseudocode-importer.jsx');
 
 test('the menu-bar (i) panel uses the catalogue\'s width and wraps, rather than its own 420px', () => {

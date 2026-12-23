@@ -6,7 +6,7 @@
 // its own. A user sat looking at "Loading chunk 783 failed" while the fix sat
 // three files away doing nothing.
 //
-// bw-board's corollary, written after that: "a check that has never failed has
+// cw-board's corollary, written after that: "a check that has never failed has
 // not been shown to work." This one has now failed on purpose — see the
 // one-shot and non-match cases below.
 //

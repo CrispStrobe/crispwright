@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
-import {createRp2040jsAdapter} from 'bw-board/rp2040js-adapter.js';
-import {parseUF2, FLASH_BASE} from 'bw-board/uf2.js';
+import {createRp2040jsAdapter} from 'cw-board/rp2040js-adapter.js';
+import {parseUF2, FLASH_BASE} from 'cw-board/uf2.js';
 import {PicoTerminal, outputLimit} from './pico-terminal.js';
 
 // The generic UF2 loader grows an image for each block. Parsing the pinned

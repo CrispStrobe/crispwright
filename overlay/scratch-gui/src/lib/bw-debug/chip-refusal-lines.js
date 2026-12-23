@@ -9,7 +9,7 @@
  * module is the reader. It is the whole reason the collector exists.
  *
  * THE ROW CONTRACT IS IMPORTED, NOT RETYPED. `ROW_FIELDS` comes from the
- * vendored `bw-board/chip-ledger.js`, which is bw-board's single
+ * vendored `cw-board/chip-ledger.js`, which is cw-board's single
  * machine-readable copy of the shape its `CHIP-REFUSALS.md` explains. Lite
  * restated that list once, in a gate, and lego-be closed it upstream with the
  * rule worth keeping: a doc is the right place to EXPLAIN a contract and the
@@ -23,7 +23,7 @@
  * Reading `machine.chips.dma1.unmodelled` directly would work today and would
  * quietly stop being the whole story on the next chip.
  */
-import {ROW_FIELDS} from 'bw-board/chip-ledger.js';
+import {ROW_FIELDS} from 'cw-board/chip-ledger.js';
 
 /** Two hex digits for a port or register, four when it does not fit. */
 const addr = (n) => `${n.toString(16).toUpperCase().padStart(n > 0xff ? 4 : 2, '0')}h`;
@@ -32,16 +32,16 @@ const addr = (n) => `${n.toString(16).toUpperCase().padStart(n > 0xff ? 4 : 2, '
  * Where a refusal happened, or null.
  *
  * `at` IS RENDERED WITHOUT NAMING A SPACE, and that is a decision rather than an
- * omission. bw-board's contract says `at` is "a port number or a register
+ * omission. cw-board's contract says `at` is "a port number or a register
  * offset, never a machine-bus address" — and the row carries no field saying
  * WHICH of the two it is. The YM3812 is explicitly a register index while the
  * 8237 is a port, and both arrive here as a bare number. Writing "port" would be
  * wrong for the OPL; keeping a part-to-space table on this side would be a
- * second list that has to agree with bw-board's chips, which is the shape this
+ * second list that has to agree with cw-board's chips, which is the shape this
  * file's own header argues against. So it said `at 08h` and claimed only what
  * the row proved. Raised with lego-be as a contract request.
  *
- * THE ROW GAINED IT (bw-board fad7a3d, `space`: 'port' | 'register') and this
+ * THE ROW GAINED IT (cw-board fad7a3d, `space`: 'port' | 'register') and this
  * is where it landed, as the comment above said it would. The chip declares it
  * where the refusal is WRITTEN -- the writing end knows, the reading end does
  * not -- so nothing here infers anything: an unknown or absent space falls back

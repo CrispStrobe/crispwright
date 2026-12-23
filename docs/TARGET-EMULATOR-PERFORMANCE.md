@@ -6,9 +6,9 @@ SAM SPI has passed final engine CI but remains unmerged. Native display/DMA
 and CP13/CP14 remain open.
 The dated figures below are historical, not new measurements of today's main.
 
-Baseline measured 2026-09-28 from Lite `dec8f2a`, bw-board `7a4b1e1`, and
+Baseline measured 2026-09-28 from Lite `dec8f2a`, cw-board `7a4b1e1`, and
 LabWired `1cf3d3b8`. The exact-board follow-up uses LabWired engine commit
-`cdd2f1fa` (merged as `313252d4`) and bw-board `bdffe947` (the exact target
+`cdd2f1fa` (merged as `313252d4`) and cw-board `bdffe947` (the exact target
 bridge landed at ancestor `47e0cb0b`). RTx means simulated
 seconds per wall second; 1.0x is real time. Functional and throughput evidence
 remain separate.
@@ -47,7 +47,7 @@ Keep the functional CPU work separate from the circuit-bound bus model.
 
 The 2026-12-13 diagnostic ran the three pinned Benchmarks guests on the
 four-vCPU Skylake VPS with Node 24.22.1 and
-bw-board `95d102ff301261c4e9ea559484f46585b528aad5`. It timed the execution
+cw-board `95d102ff301261c4e9ea559484f46585b528aad5`. It timed the execution
 loop after media preparation. The board used a 6 MHz virtual clock and a
 synthetic six-clock charge for completed instructions. The configured RTx
 below divides virtual seconds by execution-loop wall seconds. Physical 386DX
@@ -108,7 +108,7 @@ timer ticks and final PIC state. The pairs used separate baselines.
 
 ### Tiny386 native backend evaluation
 
-Keep bw-board's 386 for circuit-bound machines, reset and bus observability,
+Keep cw-board's 386 for circuit-bound machines, reset and bus observability,
 single stepping and instruction reference tests. Evaluate Tiny386 as a
 selectable backend for functional PC sessions. Its portable predecoded
 interpreter can run without a host-native JIT. Qualify native and browser-WASM
@@ -118,7 +118,7 @@ full-PC reference and QEMU as an external reference.
 
 A CPU-only probe ran the same
 [375-byte Sieve binary](https://github.com/CrispStrobe/brickwright-media-lab/blob/c8dc584d39b69b1ed9f98af69e548d9da3d5b240/projects/x86-benchmarks/native-sieve/SIEVE.BIN)
-on bw-board `95d102ff` with Node 24.22.1 and Tiny386 `157cd702` with GCC
+on cw-board `95d102ff` with Node 24.22.1 and Tiny386 `157cd702` with GCC
 13.3.0 on a shared Skylake VPS. Standard and optimized dispatch used
 `-O3`. The predecoded build used `-O1`, so the probe cannot attribute the
 difference between the Tiny386 builds to predecoding alone. Each engine started in flat 32-bit
@@ -129,7 +129,7 @@ excluded warmup per configuration.
 
 | CPU-only harness | Median | Range |
 |---|---:|---:|
-| bw-board plain JavaScript | 1,756 ms | 1,154–2,613 ms |
+| cw-board plain JavaScript | 1,756 ms | 1,154–2,613 ms |
 | Tiny386 standard interpreter | 56.8 ms | 36.6–85.2 ms |
 | Tiny386 optimized dispatch (`USE_FAST=y`) | 15.8 ms | 14.4–17.8 ms |
 | Tiny386 predecoded (`USE_FAST=pd`) | 13.4 ms | 12.4–14.7 ms |
@@ -178,7 +178,7 @@ particularly optional sound components and firmware, before distribution.
 ### Wired 386DX breadboard
 
 Offer the wired 386DX beside the functional 386 PC in Machines. Start with
-bw-board's 386 instruction engine and reuse the Harris 286 bus/test
+cw-board's 386 instruction engine and reuse the Harris 286 bus/test
 contracts where they apply. The Harris proof already exercises an
 authoritative wired memory path, READY-stalled odd transfers, mixed
 single stepping and disconnected RAM pins. Its qualified memory fixture
@@ -220,7 +220,7 @@ faults. The interface must preserve that ordering.
 |---|---|
 | W386-00 | Map the DeskPro and breadboard references to an original lesson circuit and record the provenance of each reused file. |
 | W386-01–02 | Add the PGA CPU component and non-pipelined bus state machine. Verify reset and the first visible ROM fetch. |
-| W386-03–04 | Connect the bw-board CPU and execute an owned reset ROM that emits a POST byte through the wired decoder. |
+| W386-03–04 | Connect the cw-board CPU and execute an owned reset ROM that emits a POST byte through the wired decoder. |
 | W386-05–07 | Wire four byte-wide SRAM banks, 8/16/32-bit lane selection, READY# waits and BS16# transfers. Exercise latches, buffers and decode logic. Disconnect a data lane and hold READY# inactive in independent negative checks. |
 | W386-08–09 | Add wired UART, PIC, PIT and ISA, followed by interrupt acknowledgement, DMA arbitration, locked transfers and address pipelining. Check ordered traces across bus ownership changes. |
 | W386-10–11 | Boot a redistributable DOS image through actual wired I/O. Run a protected-mode program on the same board. |
@@ -234,7 +234,7 @@ four EEPROMs and fixture blocks for reset, decode, bus control and POST.
 The same owned ROM halts at 135 bus phases and writes POST `0x5A` in
 both digital solvers. Swapping the first two POST data wires produces
 `0x59`. Cutting ROM D0 stops the first fetch at PGA H12.
-[bw-board implementation](https://github.com/CrispStrobe/cw-board/commit/417569fcb5dc3555befa85d7c4271bd300a2d145)
+[cw-board implementation](https://github.com/CrispStrobe/cw-board/commit/417569fcb5dc3555befa85d7c4271bd300a2d145)
 
 The standalone Circuit Editor opens the lesson at
 `/?lesson=386dx`. Run uses the 324 wires in the current document and shows
@@ -344,7 +344,7 @@ and optional real-time pacing; old firmware-runtime throughput is retired.
 The exact Cortex-M receipt is
 [`2026-09-28-labwired-cortex-m-self-branch.json`](receipts/2026-09-28-labwired-cortex-m-self-branch.json).
 It builds the released Node WASM on a Kaggle worker, applies the same
-`recommended_tick_interval()` contract as the bw-board adapter, boots the
+`recommended_tick_interval()` contract as the cw-board adapter, boots the
 public micro:bit v2 and ATSAMD51 smoke ELFs until each prints `OK`, then measures
 their terminal `b .` steady state. It is evidence for post-boot real-time
 capacity, not for the still-unimplemented display, sensor, QSPI, USB or audio
@@ -453,7 +453,7 @@ of this display-oriented functional slice.
 The private repo contains 314 project-example directories. Every Lite
 worktree on this VPS has exactly the same directory-name set as remote main,
 and none has modified or untracked example files. The other apparent corpus is
-the 49 JSON circuits in `bw-circuit-ui/gallery`; Lite already consumes that
+the 49 JSON circuits in `cw-circuit-ui/gallery`; Lite already consumes that
 gallery at pinned commit `1510d38`, and its gallery is byte-unchanged through
 current upstream `6d6a464`. Copying those JSON files into Scratch project
 examples would duplicate a different format, not integrate missing circuits.
@@ -869,7 +869,7 @@ UART sensors on inputs3/4 need
 the PRU software-UART path, and sensor I2C is GPIO-driven; these cannot be
 claimed from the existing NS16550 or EEPROM I2C support alone.
 
-The immutable integration points are bw-board `bdffe947` for the exact
+The immutable integration points are cw-board `bdffe947` for the exact
 LabWired target bridge, Renode `06d86c51` for SPIKE Prime, Renode `1484844e`
 for EV3's active-workload 300-MIPS qualification, Renode `e0e38e7a` and
 Infrastructure `f864d7ce` for the completed CP12 peripheral and observer subset. Public

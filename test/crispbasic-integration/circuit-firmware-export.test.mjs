@@ -7,12 +7,12 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import JSZip from 'jszip';
-import {BoardImpl} from 'bw-board/board.js';
-import {getDevice} from 'bw-board/devices.js';
-import {inferNetlist, checkWiring} from 'bw-board/infer-netlist.js';
-import {registerAllDevices} from 'bw-board/register-all.js';
-import {setEngine} from 'bw-circuit-ui/engine.js';
-import {Circuit} from 'bw-circuit-ui/model/circuit.js';
+import {BoardImpl} from 'cw-board/board.js';
+import {getDevice} from 'cw-board/devices.js';
+import {inferNetlist, checkWiring} from 'cw-board/infer-netlist.js';
+import {registerAllDevices} from 'cw-board/register-all.js';
+import {setEngine} from 'cw-circuit-ui/engine.js';
+import {Circuit} from 'cw-circuit-ui/model/circuit.js';
 import {codeEditorMethod} from '../helpers/code-document-editor.mjs';
 import {readPseudocodeImporterSource} from '../../scripts/lib/pseudocode-importer-source.mjs';
 import {crispBasicFirmwareProfiles, crispBasicFirmwareProfilesForCircuit, exportCrispBasicCircuit,

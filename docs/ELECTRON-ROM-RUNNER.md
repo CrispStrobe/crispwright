@@ -62,7 +62,7 @@ Use [Transfer work](ELECTRON-TRANSFER.md) to move the file into another profile.
 ## Implementation and limits
 
 - The [machine](../overlay/scratch-gui/src/lib/bw-basic/electron-machine.js)
-  uses the pinned MIT bw-board NMOS 6502, 32 KiB of RAM, banked BASIC,
+  uses the pinned MIT cw-board NMOS 6502, 32 KiB of RAM, banked BASIC,
   OS ROM, ULA interrupt latches, palette and screen memory. The ROM handles
   drawing and text. The browser presents modes 0 through 6 from screen RAM.
 - The [session](../overlay/scratch-gui/src/lib/bw-basic/electron-session.js)

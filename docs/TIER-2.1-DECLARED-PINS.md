@@ -79,7 +79,7 @@ the gate reproduces it independently.
 ### E. Not a defect (1)
 
 `pico01-blink:led1@GP25` — the Pico's onboard LED is on the PCB. Confirmed at
-the model level, not just by convention: bw-board's `board.js` synthesises the
+the model level, not just by convention: cw-board's `board.js` synthesises the
 onboard-LED net for a seated `pi_pico` whether or not `gp25` is wired.
 Allowlisted with that reason, separately from the ratchets.
 
@@ -154,13 +154,13 @@ An example can pass this gate and still drive nothing, so a Tier 2.2 that
 executes the actuator surface is the natural next gate.
 
 bw-bundle reported `b.setDeviceControl(...)` as called in the devices extension
-and defined nowhere across bw-board, bw-circuit-ui, sb3-creator and lite's
+and defined nowhere across cw-board, cw-circuit-ui, sb3-creator and lite's
 overlay — which would have made `lcdprint`, `lcdcursor`, `lcdclear`,
 `setneopixel`, `setservo`, `setmotor` and `setdirection` truthiness-guarded
 no-ops behind `if (b && b.setDeviceControl)`. **That was true when reported and
 is now resolved.** Verified at lite `89c20d4d7`, whose
-`6f8d11c5c vendor: advance bw-board to 0f1f29ec` landed it:
-`overlay/scratch-gui/src/lib/bw-board/board.js:1376` defines
+`6f8d11c5c vendor: advance cw-board to 0f1f29ec` landed it:
+`overlay/scratch-gui/src/lib/cw-board/board.js:1376` defines
 `setDeviceControl(partId, verb, value)`, and the call sites in
 `overlay/scratch-vm/src/extensions/crispstrobe/devices/index.js:228-230` now
 find it. So Tier 2.2 would be measuring a live surface rather than a stub.
@@ -190,7 +190,7 @@ was true when made rather than that it was mistaken.
 
 Two rules from it. An absence is the one result a broken search returns by
 default, so confirm it with a second method before publishing. And **any file in
-bw-board using a NUL separator is invisible to plain grep** — a whole class of
+cw-board using a NUL separator is invisible to plain grep** — a whole class of
 false negative for tooling across this project, not one file's quirk.
 
 ## Ratchets may only shrink

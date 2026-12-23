@@ -35,23 +35,23 @@ it.
 | # | Finding | Lesson(s) | Cause fixed by | Text still true? | What I did |
 | --- | --- | --- | --- | --- | --- |
 | D1 | 28 checkpoints tick themselves on `circuit-ready` | 28, across waves 1·2·6·7 | lite, arming semantics in `guided-lessons.jsx` | n/a — no lesson wording accommodated it; the wave docs record it FIXED | re-ran the pin (`lesson-bench-claims`), green |
-| D5 | four faceplates open in edit mode, every control `disabled` | interactive-input-controls, interactive-displays | sb3-creator `65db1dd` + bw-board `controller.js` + lite `gui.jsx` | **no — already restored.** v3 reads "This panel opens in Play, so the controls are live straight away" | confirmed; nothing to restore |
+| D5 | four faceplates open in edit mode, every control `disabled` | interactive-input-controls, interactive-displays | sb3-creator `65db1dd` + cw-board `controller.js` + lite `gui.jsx` | **no — already restored.** v3 reads "This panel opens in Play, so the controls are live straight away" | confirmed; nothing to restore |
 | D14 | inspector edits no functional config | interactive-input-controls | lite `controller-panel-view.jsx` | **no — already restored.** v3 sends the learner to the inspector's Config section | confirmed |
 | D15 | a widget cannot be re-bound from the app | interactive-two-way-binding | lite, same file | **no — already restored.** v3 makes re-binding the action | confirmed |
 | D16 | no simulated micro:bit sensor can be varied | interactive-sensor-capability | lite `microbit-sim-pane.jsx` | **no — already restored.** v3 names all seven sensors and their ranges | confirmed |
-| D6 | `bw-circuit-changed` cannot fire on an MCU-less bench | starter-circuit-path, signals-resonance, machines-contention | bw-circuit-ui `onCircuitEdit` + lite `circuit-tab.jsx` | n/a — the observable, not the copy | pinned in three wave gates, all green |
-| D17 | `char_lcd_i2c` has no `control()` handler | measurement-2's LCD lessons | bw-board `devices/i2c-parts.js` | yes, and the doc says FIXED | gate green |
-| D19 | `branchCurrent()` on a device terminal returns the model's own quantity | electricity-transistor-switch | bw-board | **already restored** — v3 quotes 5.83 mA and 0.43 mA, both pinned | gate green |
+| D6 | `bw-circuit-changed` cannot fire on an MCU-less bench | starter-circuit-path, signals-resonance, machines-contention | cw-circuit-ui `onCircuitEdit` + lite `circuit-tab.jsx` | n/a — the observable, not the copy | pinned in three wave gates, all green |
+| D17 | `char_lcd_i2c` has no `control()` handler | measurement-2's LCD lessons | cw-board `devices/i2c-parts.js` | yes, and the doc says FIXED | gate green |
+| D19 | `branchCurrent()` on a device terminal returns the model's own quantity | electricity-transistor-switch | cw-board | **already restored** — v3 quotes 5.83 mA and 0.43 mA, both pinned | gate green |
 | D26 | the shift register was fed a constant zero | machines-gates-registers | sb3-creator example (prefix → infix bit test) | **already restored** — v3 quotes data 0 → 32 edges | gate green |
-| D33 | `terminal` widget type emptied the panel | none | bw-board + lite | n/a | gate green |
+| D33 | `terminal` widget type emptied the panel | none | cw-board + lite | n/a | gate green |
 | D34 | `dc_motor` inductor companion stamped in parallel | none | expired on re-measurement | n/a | gate green |
-| — | engine motion: bw-board `b5c02b1` (vsource `rInternal`, PNP base junction, FET region extraction), `a301937` (buzzer KCL-visible), `88e96681` | every circuit lesson in waves 1·2·6·7 | landed AFTER every wave's "measured against" sha | **yes — every pinned number still holds** | re-derived: the whole lite suite at `b8afbc5e3` (`eed6fcc73` plus a LANES row — no test input differs), 993 pass / 0 fail / 1 skip. The ledger's shas are refreshed to say so |
+| — | engine motion: cw-board `b5c02b1` (vsource `rInternal`, PNP base junction, FET region extraction), `a301937` (buzzer KCL-visible), `88e96681` | every circuit lesson in waves 1·2·6·7 | landed AFTER every wave's "measured against" sha | **yes — every pinned number still holds** | re-derived: the whole lite suite at `b8afbc5e3` (`eed6fcc73` plus a LANES row — no test input differs), 993 pass / 0 fail / 1 skip. The ledger's shas are refreshed to say so |
 | **NEW** | the simulator driver arms a quasi pin at zero, so no 8051 button can move its own pin | none directly; 12 benches, 3 of them Wave 5's | **this pass** — sb3-creator `553a639`, vendored here | the repair at `0777a17` was half of one | **D35**: fixed upstream, new gate, 43 → 22 → 1 (below) |
 | **NEW** | `arduino-02-digital-input-pullup` declares an active-HIGH input for an `INPUT_PULLUP` bench | none | open | n/a | recorded as **D36**, ratcheted in the new gate so it can only shrink |
 | D10 | the Bode bench corners at 0.159 Hz, where a sweep point costs 629 s of simulated time | signals-bode-sweep, signals-model-measurement | **this pass** — sb3-creator `776a96e` | **no longer true** | bench 100 µF → 100 nF; `signals-model-measurement` → v3, `signals-bode-sweep` → v4 after a parallel session's further correction (below) |
 | D8 | `pc52-inductor-filter` is an RLC used as an RL bench | signals-rl-response (1 of the 3 D8 is counted against — the other two use pc52 as an RLC correctly) | **this pass** — sb3-creator `4512354`, a new `pc89-rl-step` | **no longer true** | the RL law now holds to 0.01 % across the whole response; the conflict that made a parameter fix unsafe is pinned as its own sentinel |
-| D4 | the scope record is fixed at 100 kHz × 8192 = 81.92 ms | signals-rc-response, signals-complex-impedance, signals-aliasing-fft, machines-clocks (all 4) | **this pass** — bw-circuit-ui `29f6da6` | **no longer true** | a record-length control; the ledger's "bw-board + bw-circuit-ui" owner was wrong — the engine always took both parameters |
-| D3 | the Bode sweep plots a curve and reports no numbers | signals-cutoff-phase, signals-model-measurement (2 of the 4 D3 is counted against) | **this pass** — bw-circuit-ui `2c66851` | **no longer true** | frequency axis, a twelve-row table and a full-precision CSV; `signals-cutoff-phase` → v3, `signals-model-measurement` → v4 |
+| D4 | the scope record is fixed at 100 kHz × 8192 = 81.92 ms | signals-rc-response, signals-complex-impedance, signals-aliasing-fft, machines-clocks (all 4) | **this pass** — cw-circuit-ui `29f6da6` | **no longer true** | a record-length control; the ledger's "cw-board + cw-circuit-ui" owner was wrong — the engine always took both parameters |
+| D3 | the Bode sweep plots a curve and reports no numbers | signals-cutoff-phase, signals-model-measurement (2 of the 4 D3 is counted against) | **this pass** — cw-circuit-ui `2c66851` | **no longer true** | frequency axis, a twelve-row table and a full-precision CSV; `signals-cutoff-phase` → v3, `signals-model-measurement` → v4 |
 | D11 | `43-rc-timing` has no control, so its charging step happens once and cannot be repeated | measurement-rc-cursors, signals-rc-response | **this pass** — sb3-creator `ac83352` | **no longer true** | a DISCHARGE switch, not the charge switch PLAN proposed — see below; `measurement-rc-cursors` → v3, `signals-rc-response` → v4 |
 
 ### The checkpoints still carrying a workaround, and why each one stays
@@ -214,7 +214,7 @@ b.setPin(p.pin, _mod(p), false)
 ```
 
 where the third argument is the pull's **rail**, not a drive. `input-pullup` and
-`input-pulldown` carry their own rail in bw-board's `pin-model.js` and ignore
+`input-pulldown` carry their own rail in cw-board's `pin-model.js` and ignore
 it. `quasi` does not: a quasi pin idles HIGH — that IS the 8051 weak pull-up —
 so arming it low clamps the net to ~0 V and no button on it can move the reading
 again.

@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(resolve(repo, p), 'utf8');
-const leds = read('node_modules/bw-circuit-ui/src/components/PortLeds.jsx');
+const leds = read('node_modules/cw-circuit-ui/src/components/PortLeds.jsx');
 const runner = read('overlay/scratch-gui/src/lib/bw-debug/debug-runner.js');
 const panel = read('overlay/scratch-gui/src/components/tw-pseudocode/debug-panel.jsx');
 
@@ -46,7 +46,7 @@ test('the hex read-out shows undriven bits as dashes, not zeros', () => {
 test('state is asked per render, never captured', () => {
     // Port state changes every instruction. A snapshot passed as a prop would
     // draw a photograph -- the same mistake as putting `value` in a
-    // capability, which the bw-board test pins from the other side.
+    // capability, which the cw-board test pins from the other side.
     assert.match(leds, /outputsFn\}\)/, 'the component takes a FUNCTION');
     assert.match(leds, /typeof outputsFn === 'function' \? outputsFn\(\) : null/);
     assert.match(runner, /runner\.outputs = \(\) => target\.outputs\(\)/,

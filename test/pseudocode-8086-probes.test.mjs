@@ -4,7 +4,7 @@
  * `test/pseudocode-8086.test.mjs` drives real programs to a real screen, which
  * is the right shape — but every case in it was chosen by the person who wrote
  * the lowering, so it is evidence about the constructs its author imagined.
- * That is the same limit `bw-board/VERIFICATION.md` records for a corpus, and
+ * That is the same limit `cw-board/VERIFICATION.md` records for a corpus, and
  * a code generator is the worst case of it: the largest input space and the
  * smallest test surface, with no corpus of 525 pseudocode programs to fall
  * back on.

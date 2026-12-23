@@ -104,7 +104,7 @@ for (const device of ['arduino-nano', 'arduino-mega']) {
             await import('../overlay/scratch-gui/src/lib/bw-debug/source-debug-controller.js');
         const {createAvrSourceMachine} = await import('../overlay/scratch-gui/src/lib/bw-debug/avr-source-machine.js');
         const {sketchBoardFor} = await import('../overlay/scratch-gui/src/lib/bw-debug/arduino-sketch.js');
-        const BW_BOARD = packageSourceRoot('bw-board');
+        const BW_BOARD = packageSourceRoot('cw-board');
         const bw = await import(pathToFileURL(join(BW_BOARD, 'index.js')).href);
         (await import(pathToFileURL(join(BW_BOARD, 'register-all.js')).href)).registerAllDevices();
 

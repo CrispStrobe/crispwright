@@ -1,11 +1,11 @@
 /**
  * ESP8266 as a Lite device: DEVICE ESP8266 pseudocode -> C (vendored
  * sb3-creator) -> stc-compiler target `esp8266` (a base64 flash image) ->
- * bw-board's `esp8266` debug kind.
+ * cw-board's `esp8266` debug kind.
  *
  * The hosted compile service does not expose `esp8266` in production yet, so
  * nothing here calls it. The run case boots a checked-in image instead: the
- * bytes of bw-board's test/fixtures/esp8266/blink.bin at bw-board 3b03d226
+ * bytes of cw-board's test/fixtures/esp8266/blink.bin at cw-board 3b03d226
  * (built from the esp8266js fork's own SDK-free firmware/blink.c, MIT; GPIO2
  * toggles every 500 ms and prints "blink", "on", "off"), embedded as base64 so
  * the case never depends on what the installed package ships. It is handed to
@@ -19,7 +19,7 @@ import SB3Creator from '../overlay/scratch-gui/src/lib/sb3-creator.js';
 import {DEVICES, DEVICE_GROUPS, CELLS, deviceById} from '../overlay/scratch-gui/src/lib/bw-matrix/capabilities.js';
 import {selectDebugTargetKind} from '../overlay/scratch-gui/src/lib/bw-debug/debug-runner.js';
 import {compileTargetFor, compileFormatFor} from '../overlay/scratch-gui/src/lib/bw-debug/shipped-images.js';
-import {createDebugTarget, getTargetKinds, BoardImpl, registerAllDevices} from 'bw-board';
+import {createDebugTarget, getTargetKinds, BoardImpl, registerAllDevices} from 'cw-board';
 
 registerAllDevices();
 
@@ -69,7 +69,7 @@ test('DEVICE ESP8266 compiles on target esp8266 as a raw bin and runs on the esp
     assert.equal(selectDebugTargetKind('stm32f030'), 'stm32f0');
     assert.equal(selectDebugTargetKind('pico'), 'rp2040js');
     assert.equal(compileFormatFor('stc12c5a60s2'), 'ihx');
-    assert.ok(getTargetKinds().some(k => k.kind === 'esp8266'), 'bw-board lists the esp8266 kind for the debug picker');
+    assert.ok(getTargetKinds().some(k => k.kind === 'esp8266'), 'cw-board lists the esp8266 kind for the debug picker');
 });
 
 test('DEVICE ESP8266 pseudocode emits C against the esp8266js runtime API', () => {
@@ -85,7 +85,7 @@ test('DEVICE ESP8266 pseudocode emits C against the esp8266js runtime API', () =
     assert.doesNotMatch(code, /^\s*(?:int|void) main\s*\(/m);
 });
 
-test('the ESP8266 flash image boots through bw-board and toggles GPIO2 on the board', async () => {
+test('the ESP8266 flash image boots through cw-board and toggles GPIO2 on the board', async () => {
     const bytes = Buffer.from(BLINK_BASE64, 'base64');
     assert.equal(createHash('sha256').update(bytes).digest('hex'), BLINK_SHA256, 'embedded fixture bytes');
     const board = new BoardImpl(3.3);

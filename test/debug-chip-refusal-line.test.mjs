@@ -27,12 +27,12 @@ import {readFileSync} from 'node:fs';
 import {resolve, dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {I8086Machine, PCXT8086, BREADBOARD8086}
-    from 'bw-board/i8086-machine.js';
-import {assembleRaw} from 'bw-board/i8086-asm.js';
+    from 'cw-board/i8086-machine.js';
+import {assembleRaw} from 'cw-board/i8086-asm.js';
 import {createI8086DosBench} from '../overlay/scratch-gui/src/lib/bw-debug/i8086-dos-bench.js';
 import {chipRefusalLines, chipRefusalLine, formatAnchor, formatCount}
     from '../overlay/scratch-gui/src/lib/bw-debug/chip-refusal-lines.js';
-import {ROW_FIELDS} from 'bw-board/chip-ledger.js';
+import {ROW_FIELDS} from 'cw-board/chip-ledger.js';
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -121,7 +121,7 @@ test('the breadboard bench refuses through its 8255, based at port 0', () => {
         + 'that a mode is unmodelled');
     // 03h HERE IS CORRECT AND STAYS CORRECT: this board bases its 8255 at 0, so
     // the control register IS port 03h. The DOS bench's 63h and this 03h are the
-    // same register on two boards, which is what bw-board 2e7143af7 made
+    // same register on two boards, which is what cw-board 2e7143af7 made
     // expressible — before it, both said 03h and only this one was honest.
     assert.match(lines[0].text, /port 03h/,
         'the control port the mode word arrived on, and now SAID to be a port');
@@ -171,7 +171,7 @@ test('the DOS bench the ASM tab boots has chips, and its 8255 is at 60h', async 
     // correct number badly rendered passes the second.
     //
     // FIRST: the renderer is faithful to the ledger, whatever the ledger says.
-    // True before bw-board 2e7143af7 and after it, so it cannot go stale — which
+    // True before cw-board 2e7143af7 and after it, so it cannot go stale — which
     // the number below can, and did.
     const [row] = m.chipRefusals();
     const hex = (n) => `${n.toString(16).toUpperCase().padStart(2, '0')}h`;
@@ -181,7 +181,7 @@ test('the DOS bench the ASM tab boots has chips, and its 8255 is at 60h', async 
 
     // SECOND: the ledger currently says the right thing FOR THIS BOARD. This
     // number is the vendored contract's and MOVES WHEN THE PIN MOVES — it read
-    // 03h until bw-board 2e7143af7, which made `at` the bus port rather than the
+    // 03h until cw-board 2e7143af7, which made `at` the bus port rather than the
     // register offset, so a chip based at 60h now reports 63h and the same chip
     // on a breadboard based at 0 still reports 03h. Two different true things
     // where before both said 03h and only one board was honest.
@@ -194,7 +194,7 @@ test('the DOS bench the ASM tab boots has chips, and its 8255 is at 60h', async 
     // assertion told the story; the assertion alone would have told a puzzle.
     assert.match(lines[0].text, /port 63h/,
         'the DOS bench bases its 8255 at 60h, so its control register is port 63h. If this reads '
-        + '03h the vendored bw-board pin predates 2e7143af7 and this gate is ahead of it; if it '
+        + '03h the vendored cw-board pin predates 2e7143af7 and this gate is ahead of it; if it '
         + 'reads something else again, the contract moved and both this and the browser gate '
         + 'follow it.');
 });
@@ -271,7 +271,7 @@ test('the panel reaches refusals only through debugChipRefusals', () => {
 });
 
 test('the row shape is the imported contract, not a list retyped here', () => {
-    // ROW_FIELDS is bw-board's single machine-readable copy of the shape its
+    // ROW_FIELDS is cw-board's single machine-readable copy of the shape its
     // CHIP-REFUSALS.md explains. lite restated it once, in a gate, and the fix
     // upstream was to export it — a doc is the right place to EXPLAIN a contract
     // and the wrong place to be its only machine-readable copy. So the assertion
@@ -319,12 +319,12 @@ test('a row with nothing sayable is dropped rather than rendered blank', () => {
 
 test('the anchor names the space it is an address in, both kinds', () => {
     // The contract request this file's header raised, answered upstream at
-    // bw-board fad7a3d and landed here.
+    // cw-board fad7a3d and landed here.
     //
     // "at 08h" was true and weak: an 8237 port and an OPL register both reach
     // this function as a bare integer, so the line could not say which it held
     // without a part-to-space table on this side -- a second list that has to
-    // agree with bw-board's chips, which is the shape this file argues against.
+    // agree with cw-board's chips, which is the shape this file argues against.
     // The chip declares it where the refusal is WRITTEN. The writing end knows;
     // the reading end does not.
     const base = {part: 'p', kind: 'chip', feature: 'f', symptom: 's', count: 1,

@@ -78,7 +78,7 @@ before(async () => {
     server = createCrispBasicBrowserServer({html,
         dynamic: new Map([['/workbench/bench.mjs', main.outputFiles[0].contents],
             ['/workbench/worker.js', worker.outputFiles[0].contents]]),
-        gui: resolve(gui, 'src'), boardSource: dirname(require.resolve('bw-board/board.js')),
+        gui: resolve(gui, 'src'), boardSource: dirname(require.resolve('cw-board/board.js')),
         runtimeAssets: CRISPBASIC_DESTINATION, compilerAssets: resolve(root, 'packages/scratch-gui/static/crispbasic-compiler'),
         assetDirectories: [
             ...['ack-circuit', 'ack-wasm-cpm', 'ack-em22', 'code-examples'].map(directory =>

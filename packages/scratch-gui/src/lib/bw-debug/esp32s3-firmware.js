@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
-// Firmware layout and ROM provenance belong to the pinned bw-board supplier.
+// Firmware layout and ROM provenance belong to the pinned cw-board supplier.
 // This browser boundary verifies the deployed ROM bytes before attachment.
 const need = (ok, message) => { if (!ok) throw new Error(`ESP32-S3: ${message}`); };
 const hex = bytes => Array.from(new Uint8Array(bytes), n => n.toString(16).padStart(2, '0')).join('');
@@ -53,7 +53,7 @@ export async function admitEsp32S3Rom ({bytes, descriptor, name}) {
 export async function loadEsp32S3Roms ({base, fetcher = fetch}) {
     need(typeof base === 'string' && base.length > 0, 'a document base URL is required');
     const {ESP32S3_FLASH_BOOT_ROMS} = await import(
-        /* webpackChunkName: "labwired-firmware-boot" */ 'bw-board/labwired-firmware-boot.js');
+        /* webpackChunkName: "labwired-firmware-boot" */ 'cw-board/labwired-firmware-boot.js');
     const rows = await Promise.all(Object.entries(ESP32S3_FLASH_BOOT_ROMS).map(async ([name, descriptor]) => {
         const url = new URL(`static/esp32s3/${descriptor.filename}`, base).href;
         const response = await fetcher(url);

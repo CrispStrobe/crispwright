@@ -1,7 +1,7 @@
 /**
  * A FILE SYNC NEVER MOVES THE PIN; A PIN MOVES ONLY WITH --pin (plan T9b).
  *
- * 2026-09-07, lego-be: `scripts/sync-bw-board.mjs --only <file> --dir <tip>`
+ * 2026-09-07, lego-be: `scripts/sync-cw-board.mjs --only <file> --dir <tip>`
  * silently rewrote vendor-pins.json to the tip — a stealth pin bump inside a
  * one-file sync commit, caught only by reading `git status` before committing.
  * Every other vendored file was still at the old pin, so the pin then lied
@@ -12,8 +12,8 @@
  * as it knows its source sha) and again inside recordPin as the backstop.
  *
  * The list of syncs is DERIVED — every scripts/sync-*.mjs that calls
- * recordPin — never typed here. (sync-bw-board, which took --only, is gone:
- * bw-board is a package now; its pin moves through scripts/pin-packages.mjs.) The
+ * recordPin — never typed here. (sync-cw-board, which took --only, is gone:
+ * cw-board is a package now; its pin moves through scripts/pin-packages.mjs.) The
  * others are whole-tree syncs, and the rule is the same for them: without
  * --pin, a source at a different sha is a refusal naming old and new.
  *
@@ -47,28 +47,28 @@ const git = (...args) => execFileSync('git', args, {encoding: 'utf8'});
 const tmpPins = pins => { const d = mkdtempSync(path.join(tmpdir(), 'pins-')); const f = path.join(d, 'vendor-pins.json'); writeFileSync(f, JSON.stringify(pins, null, 1) + '\n'); return f; };
 
 test('an unchanged pin is nothing to decide; a moved pin without --pin is a refusal naming old and new; with --pin it moves', async () => {
-    const f = tmpPins({'bw-board': A});
-    assert.deepEqual(await assertPinMoveAllowed('bw-board', A, {pinsFile: f, explicit: false}), {moves: false, old: A});
-    await assert.rejects(assertPinMoveAllowed('bw-board', B, {pinsFile: f, explicit: false, scoped: true}), err => {
+    const f = tmpPins({'cw-board': A});
+    assert.deepEqual(await assertPinMoveAllowed('cw-board', A, {pinsFile: f, explicit: false}), {moves: false, old: A});
+    await assert.rejects(assertPinMoveAllowed('cw-board', B, {pinsFile: f, explicit: false, scoped: true}), err => {
         assert.ok(err instanceof PinMoveRefused);
-        assert.match(err.message, /refusing to move the bw-board pin aaaaaaaaa -> bbbbbbbbb/);
+        assert.match(err.message, /refusing to move the cw-board pin aaaaaaaaa -> bbbbbbbbb/);
         assert.match(err.message, /scoped --only run/);
         assert.match(err.message, /Nothing was written/);
         return true;
     });
-    assert.deepEqual(await assertPinMoveAllowed('bw-board', B, {pinsFile: f, explicit: true}), {moves: true, old: A});
-    assert.equal(JSON.parse(readFileSync(f, 'utf8'))['bw-board'], A, 'assert never writes');
+    assert.deepEqual(await assertPinMoveAllowed('cw-board', B, {pinsFile: f, explicit: true}), {moves: true, old: A});
+    assert.equal(JSON.parse(readFileSync(f, 'utf8'))['cw-board'], A, 'assert never writes');
 });
 
 test('recordPin is the backstop: it refuses the same move, keeps the file byte-identical, and records with --pin', async () => {
-    const f = tmpPins({'bw-board': A, 'sb3-creator': B});
+    const f = tmpPins({'cw-board': A, 'sb3-creator': B});
     const before = readFileSync(f, 'utf8');
-    await assert.rejects(recordPin('bw-board', B, {pinsFile: f, explicit: false, log: () => {}}), /pin was NOT recorded/);
+    await assert.rejects(recordPin('cw-board', B, {pinsFile: f, explicit: false, log: () => {}}), /pin was NOT recorded/);
     assert.equal(readFileSync(f, 'utf8'), before, 'byte-identical after the refusal');
-    await recordPin('bw-board', A, {pinsFile: f, explicit: false, log: () => {}});
+    await recordPin('cw-board', A, {pinsFile: f, explicit: false, log: () => {}});
     assert.equal(readFileSync(f, 'utf8'), before, 'the no-op path still writes nothing new');
-    await recordPin('bw-board', B, {pinsFile: f, explicit: true, log: () => {}});
-    assert.equal(JSON.parse(readFileSync(f, 'utf8'))['bw-board'], B);
+    await recordPin('cw-board', B, {pinsFile: f, explicit: true, log: () => {}});
+    assert.equal(JSON.parse(readFileSync(f, 'utf8'))['cw-board'], B);
 });
 
 // ---- the syncs, derived -----------------------------------------------------

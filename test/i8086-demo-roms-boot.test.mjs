@@ -22,13 +22,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import * as MACHINE from 'bw-board/i8086-machine.js';
+import * as MACHINE from 'cw-board/i8086-machine.js';
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const ROMS = join(repo, 'overlay', 'scratch-gui', 'static', 'roms');
 
 /**
- * Each demo, the board its preset selects, and what its bw-board header says it
+ * Each demo, the board its preset selects, and what its cw-board header says it
  * does. `chips` is the documented part set; `observe` returns a value that must
  * become non-trivial once the demo has run.
  */

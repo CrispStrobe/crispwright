@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createI80386Adapter} from 'bw-board/i80386-adapter.js';
+import {createI80386Adapter} from 'cw-board/i80386-adapter.js';
 import {pcSet1Bytes} from '../overlay/scratch-gui/src/lib/bw-machines/pc-scancodes.js';
 
 // Read the actual guest-facing 8042 port bus. This exercises transport, not a

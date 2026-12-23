@@ -1,7 +1,7 @@
 # Expanded KIM-1 BASIC compiler
 
 The service compiles the vendored CrispBASIC dialect and links it with the
-vendored cc65 recipe for expanded KIM-1. Install cc65 and run from a Brickwright
+vendored cc65 recipe for expanded KIM-1. Install cc65 and run from a CrispWright
 checkout with Node.js 22 or later.
 
 ```sh
@@ -18,7 +18,7 @@ The route expects a JSON POST with `contract: 1` and the BASIC `source`.
 It returns `contract: 1`, `target: "kim1"` and the Intel HEX `hex`.
 The shared service accepts at most one build at a time and cancels work on
 disconnect or deadline. The linker and app validate the image in expanded
-RAM at `$2000–$3BFF`. Brickwright launches the image through its monitor and
+RAM at `$2000–$3BFF`. CrispWright launches the image through its monitor and
 displays the terminal in Controller.
 
 Run the end-to-end editor check against a configured build and a shared
@@ -32,7 +32,7 @@ node scripts/verify-code-kim1-basic.mjs http://127.0.0.1:4198/basic-kim1-run/ ht
 
 The [systemd unit](brickwright-kim1-compiler.service) runs the existing BASIC
 service on loopback. Install Node.js 22 or later and the system `cc65` package.
-From the exact Brickwright commit used for the editor build, stage the service
+From the exact CrispWright commit used for the editor build, stage the service
 and the vendored compiler in a new, empty release directory owned by root.
 
 ```sh
@@ -82,7 +82,7 @@ revision passes the editor check so you can switch back if needed.
 ## Vercel staging
 
 On Linux, use the script below to prepare a new standalone Vercel project
-directory from the checked-out Brickwright commit. It verifies the Ubuntu
+directory from the checked-out CrispWright commit. It verifies the Ubuntu
 amd64 cc65 package by SHA-256, preserves its copyright notice, and includes
 the compiler worker and the KIM-1 linker inputs. Staging uses `curl`,
 `sha256sum`, and `dpkg-deb`.

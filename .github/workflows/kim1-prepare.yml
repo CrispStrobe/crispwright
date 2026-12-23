@@ -27,7 +27,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: CrispStrobe/cw-board
-          ref: ${{ steps.pins.outputs.bw-board }}
+          ref: ${{ steps.pins.outputs.cw-board }}
           path: .kim1-board
           fetch-depth: 0
           persist-credentials: false
@@ -40,14 +40,14 @@ jobs:
           npm install --package-lock-only --ignore-scripts --legacy-peer-deps --no-audit --no-fund
       - name: Regenerate source-bound package evidence
         run: |
-          node scripts/gen-bw-board-census.mjs --dir .kim1-board
+          node scripts/gen-cw-board-census.mjs --dir .kim1-board
           node scripts/gen-language-device-matrix.mjs
           node scripts/gen-i8086-capability-report.mjs
           node scripts/package-upstream-notices.mjs
           node scripts/sync-i8086-bios.mjs --dir .kim1-board --record
           cp overlay/scratch-gui/static/roms/i8086-bios.provenance.json packages/scratch-gui/static/roms/i8086-bios.provenance.json
           node scripts/pin-packages.mjs --check
-          node scripts/gen-bw-board-census.mjs --dir .kim1-board --check
+          node scripts/gen-cw-board-census.mjs --dir .kim1-board --check
           node scripts/package-upstream-notices.mjs --check
       - name: Record reviewable generated changes
         if: always()

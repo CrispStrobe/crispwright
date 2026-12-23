@@ -3,7 +3,7 @@
 // ch. 14 (ULA), §15.4 (ROMs) and app. C (video). The CPU, MOS and language
 // ROM execute separately. The host supplies keyboard input and files at MOS
 // entry points. No expansion, tape waveform, RAM contention or raster effects.
-import {NMOS6502} from 'bw-board/nmos6502.js';
+import {NMOS6502} from 'cw-board/nmos6502.js';
 
 const RAM_END = 0x8000;
 const FIELD = 40000; // Nominal 2 MHz, 50 fields per second.

@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import assert from 'node:assert/strict';
-import {BoardImpl} from 'bw-board/board.js';
-import {registerAllDevices} from 'bw-board/register-all.js';
-import {inferNetlist, checkWiring} from 'bw-board/infer-netlist.js';
-import {createAvr8jsAdapter} from 'bw-board/avr8js-adapter.js';
-import {parseIntelHex} from 'bw-board/intel-hex.js';
-import {getDevice} from 'bw-board/devices.js';
-import {setEngine} from 'bw-circuit-ui/engine.js';
-import {Circuit} from 'bw-circuit-ui/model/circuit.js';
+import {BoardImpl} from 'cw-board/board.js';
+import {registerAllDevices} from 'cw-board/register-all.js';
+import {inferNetlist, checkWiring} from 'cw-board/infer-netlist.js';
+import {createAvr8jsAdapter} from 'cw-board/avr8js-adapter.js';
+import {parseIntelHex} from 'cw-board/intel-hex.js';
+import {getDevice} from 'cw-board/devices.js';
+import {setEngine} from 'cw-circuit-ui/engine.js';
+import {Circuit} from 'cw-circuit-ui/model/circuit.js';
 registerAllDevices();
 setEngine({BoardImpl, inferNetlist, checkWiring, getDevice});
 

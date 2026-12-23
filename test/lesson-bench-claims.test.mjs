@@ -45,7 +45,7 @@ const volts = (board, part, terminal) => {
 };
 const milliamps = (board, part, terminal) => board.branchCurrent(part, terminal) * 1000;
 
-// RE-DERIVED 2026-11-24 for bw-board 74d42338 (round 3, pinned since lite's
+// RE-DERIVED 2026-11-24 for cw-board 74d42338 (round 3, pinned since lite's
 // a685b220 move): diodes and LEDs are EXPONENTIAL (Shockley) by default. An
 // LED's `vf` stays the TOTAL drop at its rated 20 mA (junction + rs, with Is
 // solved to make that exact — mna.js shockleyParams), and below 20 mA the
@@ -65,7 +65,7 @@ test('instrument: the device registry is populated before any board is built', a
     assert.equal(typeof BoardImpl, 'function');
     const {getDevice, registeredKinds} = await import(path.join(
         path.resolve(import.meta.dirname, '..'),
-        'node_modules/bw-board/src/devices.js'));
+        'node_modules/cw-board/src/devices.js'));
     // dc_motor and switch come from registerAllDevices(); with an empty registry
     // pc26-motor-clamp solves to a bench with no motor and reads as "0 V, fine".
     // (`npn` is deliberately NOT checked: it is a BUILTIN element kind stamped
@@ -159,7 +159,7 @@ test('electricity-ohms-law: the hand calculation is ~8.4% low, because a real LE
     // The engine now models the device, a real LED at 3 mA drops well under its
     // 20 mA rating, and the honest gap is 5.6% — the learner's estimate is LOW,
     // which is the thing worth explaining. With the exponential junction
-    // (bw-board 74d42338) the drop at 3 mA is lower still, and the gap is 8.4%:
+    // (cw-board 74d42338) the drop at 3 mA is lower still, and the gap is 8.4%:
     // same sign, same explanation, a bigger number.
     //
     const errorPct = Math.abs(measured - naive) / naive * 100;
@@ -178,7 +178,7 @@ test('electricity-series-parallel: the supply carries all THREE branches, not ju
     const series = milliamps(board, 'r1', 'b');
     const p1 = milliamps(board, 'r3', 'b');
     const p2 = milliamps(board, 'r4', 'b');
-    // Raw current is signed positive OUT of the probed terminal (bw-circuit-ui
+    // Raw current is signed positive OUT of the probed terminal (cw-circuit-ui
     // 4aea457, "Align CUI raw currents with positive-OUT contract", checked
     // against the ngspice oracle). OUT of the supply terminal IS the current
     // the rail delivers, so this no longer negates. The magnitude is unchanged.
@@ -228,7 +228,7 @@ test('electricity-capacitor: charge and discharge are separate paths, and the ta
     board.advanceTo(t += 4000n * MS);
     // The revised lesson's teaching point: it does NOT decay to 0 V.
     //
-    // THERE IS NO KNEE ANY MORE (bw-board 74d42338, exponential LEDs). Under
+    // THERE IS NO KNEE ANY MORE (cw-board 74d42338, exponential LEDs). Under
     // the piecewise model the tail stopped dead at vf − 0.020·rd = 1.8 V
     // (1.7784 measured). A real LED's current falls exponentially with its
     // voltage instead of switching off, so the discharge never stops — it
@@ -293,7 +293,7 @@ test('electricity-diode: reversing the source keeps load polarity and costs two 
     near(neg.load, pos.load, 0.001, 'load current is unchanged, and never reverses');
     // Two drops of the generic silicon diode card (vf 0.7 @ 20 mA, n 1.752,
     // rs 0.568 Ω) at the 7.7 mA load current: 0.637 V each on the exponential
-    // junction (bw-board 74d42338), was 0.692 V on the piecewise knee.
+    // junction (cw-board 74d42338), was 0.692 V on the piecewise knee.
     near(9 - pos.out, 1.2738, 0.01, 'the output is short of the source by exactly two forward drops');
 });
 
@@ -319,7 +319,7 @@ test('electricity-transistor-switch: the switch really switches', async () => {
 test('electricity-transistor-switch: every reading in the load loop agrees', async () => {
     // Was an OPEN DEFECT: `branchCurrent` reported beta*Ib on a saturated
     // collector — 43.0 mA against 5.8 mA in the same series loop — and a flat 0
-    // on a button carrying 0.43 mA. Fixed at the source 2026-08-24 (bw-board):
+    // on a button carrying 0.43 mA. Fixed at the source 2026-08-24 (cw-board):
     // the BJT extraction now uses the same Vce clamp the stamp uses in
     // saturation, and button/switch/dc_motor terminals report their current.
     const raw = JSON.parse(readFileSync(path.join(EXAMPLES, circuitPathFor('38-npn-switch')), 'utf8'));
@@ -437,7 +437,7 @@ test('starter-circuit-path: the edits its checkpoint asks for now reach the less
     // producer had to exist.
     const {Circuit} = await boot();
     const root = path.resolve(import.meta.dirname, '..');
-    const cui = path.join(root, 'node_modules/bw-circuit-ui/src');
+    const cui = path.join(root, 'node_modules/cw-circuit-ui/src');
     const {circuitToDeclarations} = await import(path.join(cui, 'model/declarations.js'));
     const {circuitSignature} = await import(path.join(cui, 'model/circuit-signature.js'));
     const raw = JSON.parse(readFileSync(path.join(EXAMPLES, circuitPathFor('47-battery-led')), 'utf8'));
@@ -485,6 +485,6 @@ test('instrument-voltage-divider: the midpoint is exactly what the formula predi
     // the meter part is filtered out of the engine netlist before the solve.
     const {getMeterReading} = await import(path.join(
         path.resolve(import.meta.dirname, '..'),
-        'node_modules/bw-circuit-ui/src/model/meter-reading.js'));
+        'node_modules/cw-circuit-ui/src/model/meter-reading.js'));
     assert.equal(typeof getMeterReading, 'function');
 });

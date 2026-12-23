@@ -19,11 +19,11 @@ GPIO/debug state, while MicroPython compilation and source symbols remain open.
 | **compiler** | `stc-compiler` | — | STC12 ×2, STC15, STC89, ATmega328P/168P, Arduino Uno/Nano, micro:bit |
 | **AST / dialect** | `stc-compiler/stc_pseudocode.py` | 2.9k lines | same nine, via `TARGETS` |
 | **blocks** | `overlay/scratch-vm/.../crispstrobe/stc12/` | 305 lines | pin menus are already device-neutral; the extension is named for the part |
-| **circuits** | `overlay/.../lib/bw-circuit-ui/` | — | STC/AVR/Pico/micro:bit and many retro boards; PyBadge has a code-drawn Feather/STEMMA connection model |
+| **circuits** | `overlay/.../lib/cw-circuit-ui/` | — | STC/AVR/Pico/micro:bit and many retro boards; PyBadge has a code-drawn Feather/STEMMA connection model |
 | **transpilers** | `overlay/.../lib/sb3-creator-c.js` | — | infers `stc12c5a60s2`, `stc15f2k60s2`, `stc89c52rc` from `#include` |
 | | `overlay/.../lib/sb3-creator-python.js` | — | **STC12 only** |
 | **code ⇄ AST** | `sb3-creator/src/utils/` | 17.7k lines | device C (8051 **and Arduino**), host C, Python, JavaScript |
-| **debugger** | `overlay/.../lib/bw-debug/`, `bw-board/` | — | 8051, ATmega328P, and RP2040 targets with per-device capabilities |
+| **debugger** | `overlay/.../lib/bw-debug/`, `cw-board/` | — | 8051, ATmega328P, and RP2040 targets with per-device capabilities |
 | **game console** | `arcade-device-pane.jsx`, `crispstrobe/arcade` | — | MakeCode Arcade, PyBadge and PyBadge LC: display, eight controls, light, tilt where present, NeoPixels |
 
 Current boundary (2026-08-27): MakeCode micro:bit and Arcade artefacts import;
@@ -150,7 +150,7 @@ than the device picker this document originally proposed.
 
 ### 4. Circuits — a board model per device
 
-`bw-circuit-ui` models one board. It needs a pinout, a package outline and a
+`cw-circuit-ui` models one board. It needs a pinout, a package outline and a
 power story per device, and the part library it already has (74HC595, LEDs,
 buttons, buzzers, capacitors) carries over unchanged — those are components,
 not boards.
@@ -161,7 +161,7 @@ which the current model has no vocabulary for.
 
 ### 5. Debugger — per-device capability boundaries
 
-`bw-board` now has separate targets: `emu8051` for STC, `avr8js` for ATmega328P,
+`cw-board` now has separate targets: `emu8051` for STC, `avr8js` for ATmega328P,
 and `rp2040js` for raw RP2040 images. They share the debug-session contract but
 advertise different capabilities. The RP2040 target supports GPIO feedback,
 instruction stepping, raw XIP code breakpoints, registers, and code/SRAM

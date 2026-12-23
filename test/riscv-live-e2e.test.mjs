@@ -1,7 +1,7 @@
 // Live end-to-end: the DEPLOYED stc-compiler actually compiles C for RISC-V and
 // the image it returns actually boots. This is the whole hosted path with no
 // mocks — lite's own client (lib/bw-debug/riscv-compile.js) POSTs to the live
-// service, and bw-board's RiscV32Machine runs the result — so a deploy that
+// service, and cw-board's RiscV32Machine runs the result — so a deploy that
 // regresses the contract, the target, or the image shape is caught here rather
 // than by a user. Like test/asm-examples.test.mjs it needs the network and
 // SKIPS cleanly (a real node:test skip, not a silent pass) when the service is
@@ -14,7 +14,7 @@ import {compileRiscvC} from '../overlay/scratch-gui/src/lib/bw-debug/riscv-compi
 import riscvBasicExamples from '../overlay/scratch-gui/src/lib/code-example-riscv-basic.js';
 import {CRISPBASIC_RISCV_PROFILE, prepareCrispBasicRiscv} from '../overlay/scratch-gui/src/lib/crispbasic-compiler.js';
 import * as crispBasicCompiler from '../packages/crisp-basic/src/compiler/index.mjs';
-import {RiscV32Machine} from 'bw-board/riscv32-machine.js';
+import {RiscV32Machine} from 'cw-board/riscv32-machine.js';
 
 const ENDPOINT = 'https://stc-compiler.vercel.app';
 

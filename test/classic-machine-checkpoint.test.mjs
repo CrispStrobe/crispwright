@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import {M6502Machine} from 'bw-board/m6502-machine.js';
-import {replayOutcome} from 'bw-board/debug-replay-contract.js';
-import {createM6502Adapter} from 'bw-board/m6502-adapter.js';
-import {createM6502DebugTarget} from 'bw-board/m6502-debug.js';
-import {Z80Machine} from 'bw-board/z80-machine.js';
-import {createZ80DebugTarget} from 'bw-board/z80-debug.js';
+import {M6502Machine} from 'cw-board/m6502-machine.js';
+import {replayOutcome} from 'cw-board/debug-replay-contract.js';
+import {createM6502Adapter} from 'cw-board/m6502-adapter.js';
+import {createM6502DebugTarget} from 'cw-board/m6502-debug.js';
+import {Z80Machine} from 'cw-board/z80-machine.js';
+import {createZ80DebugTarget} from 'cw-board/z80-debug.js';
 import {hashReplayValues} from '../overlay/scratch-gui/src/lib/bw-debug/recorder.js';
 import {createDebugRecorder} from '../overlay/scratch-gui/src/lib/bw-debug/recorder.js';
 import {createDebugEventStream} from '../overlay/scratch-gui/src/lib/bw-debug/event-stream.js';
@@ -22,7 +22,7 @@ import {createInstructionReplayController} from '../overlay/scratch-gui/src/lib/
 // A test that is MORE correct than the code it covers is caught by nothing —
 // it does not fail and it does not lie. Importing the authority is what makes
 // the two the same rule.
-import {logicalTimeDomain} from 'bw-board/instruction-debug-events.js';
+import {logicalTimeDomain} from 'cw-board/instruction-debug-events.js';
 
 
 const m6502Config = (clockHz = 1_000_000, chips = []) => ({
@@ -284,7 +284,7 @@ test('checkpoint snapshots and component restore arguments are defensively owned
 test('checkpoint time must match captured machine cycles and target clock', () => {
     const target = createM6502DebugTarget({machine: new M6502Machine(m6502Config())});
     const checkpoint = target.captureCheckpoint();
-    // BigInt(...) + 1n, not `+ 1`: debugTime() returns a BigInt since bw-board
+    // BigInt(...) + 1n, not `+ 1`: debugTime() returns a BigInt since cw-board
     // c9aafb6 and `BigInt + Number` THROWS rather than producing a wrong number.
     // Written when ticks were Numbers, this line encoded that assumption — the
     // same convergence that made the read and the stamp agree on type made this

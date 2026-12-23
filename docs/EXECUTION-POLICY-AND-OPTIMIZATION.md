@@ -1,13 +1,13 @@
 # Execution policy and optimization
 
-Application companion to bw-board's execution-policy plan at `5804fff` and
+Application companion to cw-board's execution-policy plan at `5804fff` and
 `docs/WIRED-X86-PERFORMANCE-PLAN.md`. This lane starts from Lite
 `411828a304dd84759cd4c1fb82444e72944ffbdc`, whose engine pin is
 `53c3fdbabab232667da98f92db9e3a184f371373`. Its scoped adoption target is
 `5ecd6125b685e52819b1064871750ed41f7f16d0`. No deployment is implied.
 
 **P1 PAUSED/SUPERSEDED — 2026-09-12.** The coordinated owner-authorized npm
-dependency migration replaces copied bw-board/bw-circuit-ui roots and their
+dependency migration replaces copied cw-board/cw-circuit-ui roots and their
 sync/identity gates. The separate `feat/execution-policy-adoption` branch
 preserves the bounded old-mechanism experiment only; do not land its vendor pin,
 copies or sync repair over that migration. This GUI branch contains none of those

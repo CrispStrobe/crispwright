@@ -101,9 +101,9 @@ try {
     const receipt = {schema: 'brickwright.native-benchmark-browser.v1',
         scope: 'focused production bundle of shipped panel with actual native engine; no full-app or performance claim',
         head: nativeBenchmarkSourceHead(process.env.BW_GIT_EXECUTABLE, root),
-        bwBoardCommit: pins['bw-board'], sourceSha256: sha(await readFile(panel)),
+        bwBoardCommit: pins['cw-board'], sourceSha256: sha(await readFile(panel)),
         runtimeSha256: Object.fromEntries(await Promise.all(['experimental/i80386-at-machine.js', 'experimental/i80386.js', 'i8086-dos.js'].map(async name =>
-            [name, sha(await readFile(gui.resolve('bw-board/' + name)))]))),
+            [name, sha(await readFile(gui.resolve('cw-board/' + name)))]))),
         stoppedRetired, stoppedNativeScreenObserved: typeof stopped === 'string', terminalStatus, actualNativeResult: result,
         actualNativeWhetstone: whetstone,
         errors};

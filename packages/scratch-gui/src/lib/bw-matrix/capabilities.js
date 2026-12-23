@@ -44,9 +44,9 @@ export const STATUS = Object.freeze({SHIPPED: 'shipped', OPEN: 'open'});
 
 /**
  * How well a capability is KNOWN, as distinct from whether this table agrees
- * with the code (`evidence`). The vocabulary is bw-board's VERIFICATION.md.
- * `needs` on a fact names the external oracles its tier rests on, BY THEIR bw-board
- * CENSUS ROW ID (docs/generated/bw-board-census.json, T6) so the join is measured; a fact whose
+ * with the code (`evidence`). The vocabulary is cw-board's VERIFICATION.md.
+ * `needs` on a fact names the external oracles its tier rests on, BY THEIR cw-board
+ * CENSUS ROW ID (docs/generated/cw-board-census.json, T6) so the join is measured; a fact whose
  * oracle is absent from CI is "recorded", not "standing" — that derivation
  * belongs to the generated doc, never to a typed column.
  */
@@ -327,12 +327,12 @@ export const DEVICES = Object.freeze([
     // The ESP8266 (Tensilica LX106): C from sb3-creator's DEVICE ESP8266 back
     // end against the blob-free esp8266js runtime API, compiled by the hosted
     // service's esp8266 target (in the pinned snapshot since stc-compiler
-    // e21b64c, plan N13) and run in bw-board's `esp8266` debug kind.
+    // e21b64c, plan N13) and run in cw-board's `esp8266` debug kind.
     dev('esp8266', 'ESP8266', 'ESP8266', 'esp8266', {
         pickerCompile: true,
         pickerEmulator: 'esp8266',
         sim: [eng('esp8266', ['bin'], {
-            note: 'bw-board esp8266 kind over the esp8266js fork; SDK-free firmware only, GPIO and serial'
+            note: 'cw-board esp8266 kind over the esp8266js fork; SDK-free firmware only, GPIO and serial'
         })],
         silicon: []
     }),
@@ -387,15 +387,15 @@ export const DEVICES = Object.freeze([
     dev(CPC6128_DEVICE, 'Amstrad CPC 6128', 'Amstrad CPC', 'cpc6128', {
         programmable: false, pickerCompile: false, sim: [], silicon: []
     }),
-    // The RISC-V RV32IMA console bench (bw-board src/riscv32*.js): a full
+    // The RISC-V RV32IMA console bench (cw-board src/riscv32*.js): a full
     // standard SoC — RV32IMA + M-mode CSRs/interrupts + CLINT + PLIC + NS16550
     // UART — that boots real programs. It ships a clang "Hello" and two real
     // RTOSes, FreeRTOS and RT-Thread Nano, which boot and multitask preemptively
     // in the console (see lib/bw-debug/riscv-programs.js). It is now programmable
-    // from ASSEMBLY in-app: bw-board/riscv-asm.js is a LOCAL RV32IM assembler
+    // from ASSEMBLY in-app: cw-board/riscv-asm.js is a LOCAL RV32IM assembler
     // (assemble-route.js has riscv32 in LOCAL_ASM_TARGETS), so a learner writes
     // assembly and it runs on this core with no network — the same road the 8086
-    // takes. C now compiles IN THE BROWSER TOO: bw-board/riscv-cc-wasm.js runs
+    // takes. C now compiles IN THE BROWSER TOO: cw-board/riscv-cc-wasm.js runs
     // shecc (compiled to wasm) and returns the same loadable image, so
     // `requestRiscvCBuild` builds C → rv32 with NO server (the ▶ Run C on RISC-V
     // button). A hosted service (client lib/bw-debug/riscv-compile.js, reference
@@ -414,7 +414,7 @@ export const DEVICES = Object.freeze([
         pickerCompile: false,
         pickerEmulator: 'riscv32',
         sim: [eng('riscv32', ['elf', 'bin'], {
-            note: 'RV32IMA SoC (CLINT+PLIC+UART); boots clang ELF, real FreeRTOS + RT-Thread, in-browser assembly, and in-browser C (shecc→wasm) (bw-board riscv32*.test.mjs, riscv-cc-wasm.test.mjs)'
+            note: 'RV32IMA SoC (CLINT+PLIC+UART); boots clang ELF, real FreeRTOS + RT-Thread, in-browser assembly, and in-browser C (shecc→wasm) (cw-board riscv32*.test.mjs, riscv-cc-wasm.test.mjs)'
         })],
         silicon: []
     }),
@@ -441,9 +441,9 @@ export const DEVICES = Object.freeze([
         pickerEmulator: 'i8086',
         sim: [eng('i8086', ['com', 'bin'], {
             tier: '2a',
-            // 8086-vectors is standing (bw-board CI grinds all 646,000 per push). elks-image is
+            // 8086-vectors is standing (cw-board CI grinds all 646,000 per push). elks-image is
             // recorded: a third-party OS written against real PC/XT hardware boots on this board
-            // and mounts its root filesystem (bw-board 824d301, 8064729) — independent-source
+            // and mounts its root filesystem (cw-board 824d301, 8064729) — independent-source
             // agreement about the BOARD, not just the CPU — but GPL-2 keeps it out of CI.
             needs: ['8086-vectors', 'elks-image']
         })],
@@ -719,7 +719,7 @@ export const CELLS = Object.freeze({
         javascript: {native: no('licence', `${ESP_SDK} (Espruino's ESP8266 port links it too)`), lowered: [ESP_C]},
         c: {
             native: shipped('bin', 'xtensa-lx106-elf-gcc + bw8266 runtime', 'hosted', {
-                note: 'the image runs in bw-board\'s esp8266 kind (esp8266js fork, SDK-free firmware only)'
+                note: 'the image runs in cw-board\'s esp8266 kind (esp8266js fork, SDK-free firmware only)'
             }),
             lowered: [ESP_C]
         },
@@ -871,14 +871,14 @@ export const CELLS = Object.freeze({
             native: shipped('elf', 'shecc (wasm) in the browser; hosted gcc fallback', 'local', {
                 note: 'shecc (BSD-2-Clause) compiles the C subset it supports, straight to an RV32IM '
                     + 'ELF over the write/exit syscalls this SoC services; the ▶ Run C on RISC-V button, '
-                    + 'bw-board riscv-cc-wasm.test.mjs'
+                    + 'cw-board riscv-cc-wasm.test.mjs'
             }),
             lowered: []
         },
         basic: {native: no('no-port', 'no BASIC interpreter wired for this RV32IMA SoC'), lowered: [viaOpen('c', 'N12')]},
         asm: {
             native: shipped('elf', 'riscv-asm.js (RV32IM, local)', 'local', {
-                note: 'bw-board riscv-asm.test.mjs checks encodings against the ISA layout and runs programs'
+                note: 'cw-board riscv-asm.test.mjs checks encodings against the ISA layout and runs programs'
             }),
             lowered: []
         },
@@ -1024,7 +1024,7 @@ const T = {
         local: 'in the browser',
         hosted: 'hosted compiler',
         tier: 'tier',
-        standing: 'standing in bw-board CI',
+        standing: 'standing in cw-board CI',
         recorded: 'recorded once',
         absent: 'oracle absent',
         reachability: 'service, reachability only',
@@ -1091,9 +1091,9 @@ const labelOf = function (id) {
  * @returns {string} the sentence
  */
 /**
- * How an oracle named in `needs` stands in bw-board's census at the pinned sha
- * (T6/T8): 'standing' — bw-board's CI runs it on every push; 'recorded' —
- * not run by CI, but the input ships in the pinned bw-board tree (the census is a
+ * How an oracle named in `needs` stands in cw-board's census at the pinned sha
+ * (T6/T8): 'standing' — cw-board's CI runs it on every push; 'recorded' —
+ * not run by CI, but the input ships in the pinned cw-board tree (the census is a
  * clean read); 'absent' — an optional input outside that tree, never counted;
  * 'reachability' — a service row, never probed; 'unknown' — no census row (the
  * conformance gate refuses that in CI, so a user should never see it).

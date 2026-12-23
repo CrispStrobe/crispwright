@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
-import {BbcZ80Runner} from 'bw-board/bbc-z80-runner.js';
+import {BbcZ80Runner} from 'cw-board/bbc-z80-runner.js';
 
 import {integerArgs} from './z80-call.js';
 import {checkpoint} from './z80-checkpoint.js';

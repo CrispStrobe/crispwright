@@ -26,7 +26,7 @@ let server, browser, page;
 try {
     const compiled = {...fixture.config, build: {
         outDir: path.join(output, 'compiled'), emptyOutDir: true,
-        dynamicImportVarsOptions: {exclude: [/node_modules[\\/](?!bw-circuit-ui[\\/])/]},
+        dynamicImportVarsOptions: {exclude: [/node_modules[\\/](?!cw-circuit-ui[\\/])/]},
         rollupOptions: {input: path.join(root, 'test/fixtures/cp1-panel/runner.html')}
     }};
     await fixture.build(compiled);

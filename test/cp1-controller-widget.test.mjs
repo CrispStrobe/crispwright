@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {ControllerPanel} from 'bw-board/controller.js';
+import {ControllerPanel} from 'cw-board/controller.js';
 import {addCp1Face, isCp1Face} from '../overlay/scratch-gui/src/lib/controller-machine-faces.js';
 
 test('the CP1 keypad and display are one removable, deduplicated Controller widget', () => {

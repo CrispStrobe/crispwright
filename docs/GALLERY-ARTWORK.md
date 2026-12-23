@@ -14,7 +14,7 @@ node scripts/generate-gallery-artwork.mjs --editor circuits --only 01-blink
 node scripts/generate-gallery-artwork.mjs --editor circuits
 ```
 
-The circuit command uses the installed `bw-circuit-ui` from the root or GUI dependencies. Use `--circuit-ui /path/to/bw-circuit-ui` to point to an installed or checked-out package that matches the app. Use `--out /path/to/preview-folder` to run a dry comparison away from the shipped outputs. Robot generation needs only Node and the vendored LDraw library.
+The circuit command uses the installed `cw-circuit-ui` from the root or GUI dependencies. Use `--circuit-ui /path/to/cw-circuit-ui` to point to an installed or checked-out package that matches the app. Use `--out /path/to/preview-folder` to run a dry comparison away from the shipped outputs. Robot generation needs only Node and the vendored LDraw library.
 
 The manifest at `overlay/scratch-gui/static/thumbnails/gallery-artwork/manifest.json` records the source path, input and renderer fingerprints, output filename and byte size for each generated entry. Robot input fingerprints include the model's transitive LDraw references and color table. Circuit fingerprints include the source circuit and the installed schematic renderer and data. A rerun keeps valid cached images, regenerates changed or missing images and retires replaced image files when they are no longer referenced. A filtered run retains the other entries. A full run refreshes the selected editor's catalogue, while retaining the other editor's manifest entries.
 

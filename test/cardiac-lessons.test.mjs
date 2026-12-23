@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {assembleCardiac, parseCardiacDeck} from '../overlay/scratch-gui/src/lib/cardiac-program.js';
 import {CARDIAC_EXAMPLES} from '../overlay/scratch-gui/src/lib/cardiac-examples.js';
-import {createCardiacMachine, controlCardiacMachine, runCardiacMachine} from 'bw-board/cardiac-machine.js';
+import {createCardiacMachine, controlCardiacMachine, runCardiacMachine} from 'cw-board/cardiac-machine.js';
 
 const read = relative => readFileSync(new URL(relative, import.meta.url), 'utf8');
 const wave = JSON.parse(read('../overlay/scratch-gui/src/components/gui/lesson-waves/cardiac-9.json'));

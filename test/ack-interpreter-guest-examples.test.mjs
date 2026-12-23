@@ -216,7 +216,7 @@ for (const language of [...classic, 'fortran', 'occam']) {
         });
         const {detail} = await runMachineConfig(config, {fetcher, dispatch: () => {}});
         assert.equal(detail.machinePreset, 'freedos-vga');
-        const {createDebugTarget, applyMedia} = await importPackageSource('bw-board/index.js');
+        const {createDebugTarget, applyMedia} = await importPackageSource('cw-board/index.js');
         const result = await createDebugTarget('i80386', {profile: detail.machinePreset, rejectUnsupportedX87: true});
         const {machine} = result.adapter;
         const applied = applyMedia({kind: 'i80386', adapter: result.adapter, machine}, {

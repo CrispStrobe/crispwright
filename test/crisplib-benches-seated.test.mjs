@@ -6,7 +6,7 @@ import {loadCircuitModel} from '../scripts/lib/polarity-oracle.mjs';
 import {crispLibCircuitAvailability, reseatCrispLibCircuit} from '../overlay/scratch-gui/src/lib/code-example-crisplib-board.js';
 import {peripheralFixtures} from '../overlay/scratch-gui/src/lib/code-example-crisplib-bench.js';
 
-// The CrispLib benches are seated with bw-circuit-ui's scripts/seat-examples.mjs
+// The CrispLib benches are seated with cw-circuit-ui's scripts/seat-examples.mjs
 // (with the 3V3-fed Pico fix, the 74HCT sidecar fallback and the BH1750 module): parts sit on breadboards
 // and take power from the rails. The authored versions drew every supply
 // connection from one VCC and one GND symbol, a fan of up to 36 wires.
@@ -133,9 +133,9 @@ test('the CrispLib machine benches in the native gallery seat every peripheral',
         const floating = data.parts.filter(part => !part.seat && !offBoard.includes(part.kind)).map(part => `${part.id} (${part.kind})`);
         assert.deepEqual(floating, [], `${id} leaves parts off the breadboard`);
     }
-    // bw-board's 6502 extractor reads the string wire form; the seated bench keeps it.
+    // cw-board's 6502 extractor reads the string wire form; the seated bench keeps it.
     const {importPackageSource} = await import('./helpers/package-source.mjs');
-    const {extract6502Machine} = await importPackageSource('bw-board/m6502-extract.js');
+    const {extract6502Machine} = await importPackageSource('cw-board/m6502-extract.js');
     const via = JSON.parse(readFileSync(new URL('crisplib-via-spi-sensors/circuit.json', native), 'utf8'));
     const extracted = extract6502Machine(via);
     assert.ok(extracted.ok, extracted.reasons?.join('; '));

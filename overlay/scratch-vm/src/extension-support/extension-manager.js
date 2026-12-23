@@ -106,8 +106,8 @@ const builtinExtensions = {
     // upstream file); classified in scripts/spike/bundled-upstream.mjs.
     bwgpio: () => require('../extensions/crispstrobe/bwgpio'),
     circuit: () => require('../extensions/crispstrobe/circuit'),
-    // Vendored from the bw-board PACKAGE, not from CrispStrobe/extensions —
-    // bw-board ships this extension and Lite had carried a five-block copy of
+    // Vendored from the cw-board PACKAGE, not from CrispStrobe/extensions —
+    // cw-board ships this extension and Lite had carried a five-block copy of
     // its fourteen, so the panel offered lcd, oled, simplevga, keyboard,
     // bargraph and rgb widgets that no block could drive. The path is
     // unchanged because only the bundle's contents moved; see MAP in

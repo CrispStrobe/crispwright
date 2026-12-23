@@ -2,7 +2,7 @@
 
 The CrispBASIC SDL profile can build the active BASIC source into a
 `.wasm` file. The Run menu builds the WASI target and renders it in
-Controller Widgets. The Download menu offers WASI and Brickwright I/O
+Controller Widgets. The Download menu offers WASI and CrispWright I/O
 artifacts. An unchanged WASI program downloads the artifact already built
 for the widget.
 
@@ -18,7 +18,7 @@ BW_CRISPBASIC_WASM_ORIGINS=http://127.0.0.1:18750 PORT=18751 \
 ```
 
 Set `BW_CRISPBASIC_WASM_ENDPOINT=http://127.0.0.1:18751/compile` when
-building the GUI and serve Brickwright from the origin in the service's
+building the GUI and serve CrispWright from the origin in the service's
 allowlist. The build actions appear when the distribution permits remote
 toolchains and has a compiler URL. They send the editor source and
 selected target to that URL. WASI runs with full SDL on an isolated preview and with the VDU canvas on
@@ -32,7 +32,7 @@ time, accepts at most 128 KiB of BASIC, and returns at most 2 MiB of Wasm.
 Build requests carry no application credentials. The caller verifies the
 source hash, artifact hash, and Wasm declarations before using the result.
 
-The Brickwright I/O artifact can contain typed GPIO imports. In an isolated
+The CrispWright I/O artifact can contain typed GPIO imports. In an isolated
 preview, **Build Wasm and run on Arduino Uno circuit** connects that worker
 to a loaded circuit with one Uno and shows its serial output in Controller.
 The service builds the compiled BASIC subset supported by the pinned frontend.

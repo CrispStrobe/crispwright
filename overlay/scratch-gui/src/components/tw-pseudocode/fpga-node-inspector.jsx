@@ -4,7 +4,7 @@ import {GATE_DEFS} from '../../lib/bw-fpga/gate-builder.js';
 
 /**
  * Editing a placed node — a small floating inspector (double-click a node) and a
- * right-click menu (duplicate / delete). Modelled on bw-circuit-ui's InlineEditor
+ * right-click menu (duplicate / delete). Modelled on cw-circuit-ui's InlineEditor
  * and ContextMenu (native numeric controls, the same interaction), but written
  * for the gate domain (bus width, RAM geometry, I/O name) rather than board parts,
  * so it carries no board coupling.

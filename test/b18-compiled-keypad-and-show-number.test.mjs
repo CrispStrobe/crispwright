@@ -1,8 +1,8 @@
 /**
  * Task B18 of docs/OPEN-TASKS-2026-09-29.md: two compiled-C gaps B16 found,
  * held against what Lite ships (the vendored sb3-creator, the GPL SDCC
- * toolchain CI fetches, emu8051, bw-board's sevenseg8 on the gallery's own
- * 79-a2-sampler benches loaded through bw-circuit-ui).
+ * toolchain CI fetches, emu8051, cw-board's sevenseg8 on the gallery's own
+ * 79-a2-sampler benches loaded through cw-circuit-ui).
  *
  * WHAT WAS MEASURED before the fix (Lite 1b47c80dd, sb3-creator c47b9680,
  * stc-compiler bcfe34e2):
@@ -42,7 +42,7 @@ import {compileWithToolchain} from '../overlay/scratch-gui/src/lib/sdcc-wasm/com
 import SB3Creator from '../overlay/scratch-gui/src/lib/sb3-creator.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const BWB = path.join(ROOT, 'node_modules/bw-board/src');
+const BWB = path.join(ROOT, 'node_modules/cw-board/src');
 const {Circuit} = await loadCircuitModel(ROOT);
 const EX = path.join(ROOT, 'overlay/scratch-gui/examples/79-a2-sampler');
 const PROGRAM = fs.readFileSync(path.join(EX, 'program.bw'), 'utf8');

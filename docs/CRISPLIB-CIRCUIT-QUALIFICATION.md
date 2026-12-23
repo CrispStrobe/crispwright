@@ -332,7 +332,7 @@ declared board family. [UF2 format specification](https://github.com/microsoft/u
 The December 12 headless checks passed packing and importing existing
 images for all 16 profiles. Two actual exports using the Uno L293D recipe
 were rebuilt with AVR GCC and imported by the same result reader. Wired
-bw-board replay measured 200.05 ms and 320.05 ms of forward motion for the
+cw-board replay measured 200.05 ms and 320.05 ms of forward motion for the
 two edits. Both replays also checked reverse, brake, coast, and enable
 release after a Timer 1 fault. The same export and import reader rebuilt
 and checked two STM32F030 programs. The LCD displayed `BRICKLAB` on
@@ -350,22 +350,22 @@ STM32F030 LCD and TCS34725 programs used the same route. The LCD test
 checked all four visible rows and the sensor test checked the native
 program's successful red-channel result and released bus.
 
-The December 12 browser replay used local bw-board `1732efc66d`,
-bw-circuit-ui `723da73243`, and the CrispBASIC CLI `13dd4f8c`.
+The December 12 browser replay used local cw-board `1732efc66d`,
+cw-circuit-ui `723da73243`, and the CrispBASIC CLI `13dd4f8c`.
 CrispWright now pins Circuit UI `cc1ff08`, which includes the 20×4 LCD face.
 
 On December 13, the refreshed export bundle was built offline with
 CrispBASIC `f7c66b1a`, AVR GCC 7.3.0 and Arm GNU 13.2.1. The actual
 result files passed the import checks and yielded the original compiled
-bytes. Wired bw-board `8318abe` replayed these images.
+bytes. Wired cw-board `8318abe` replayed these images.
 
 | Exported program | Simulator result | Firmware SHA-256 |
 | --- | --- | --- |
 | Uno L293D | The same HEX passed on Uno and classic Nano. Two boots per board produced forward, reverse, brake, and coast. A Timer 1 fault released EN after 3.64 ms and reported an error. | `6bfdddc6b14df6cf62b53c20e3dffef80aca1dc79867f168ca3fec3df6982dab` |
 | STM32F030 HD44780 20×4 | Both boots displayed the four expected rows in 235 I²C transactions. A rejected first character reported an error and released the bus. | `64b635f08e4d18e028e8276c751027b2e41723d46d8efb0b19f8fed92b9ce230` |
 
-The updated picker passed five offline Chromium replays with bw-board
-`95d102ff` and bw-circuit-ui `fca18919`. The two Uno edits drove the L293D
+The updated picker passed five offline Chromium replays with cw-board
+`95d102ff` and cw-circuit-ui `fca18919`. The two Uno edits drove the L293D
 forward for 200.050 ms and 320.051 ms. The reopened project drove it for
 320.051 ms again. Chromium rejected both a malformed result and an image
 built from the old draft, and Stop cancelled a deliberately delayed
@@ -394,8 +394,8 @@ node scripts/verify-crisplib-basic-editor-roundtrip.mjs APP_URL STM32_TCS34725.b
 
 ## Initial wired Circuit qualification
 
-Qualified on 6 December 2026 using CrispWright's installed bw-board
-`b63701e58f47b949503a0779eb8453bab3262c91` and bw-circuit-ui
+Qualified on 6 December 2026 using CrispWright's installed cw-board
+`b63701e58f47b949503a0779eb8453bab3262c91` and cw-circuit-ui
 `72173f36ccf9fbae62be026fe92834c2a6f8cb69`. Chromium used real browser workers
 and a loopback-only asset server. The harness uses the production compiler
 modules, run adapters, Circuit clock-owner handler, and netlist solver.
@@ -463,7 +463,7 @@ have their own qualification paths.
 
 ## Second five-library batch
 
-This replay uses bw-board `a334bedbeb42a84002e79b01ae1ed0087f1bb1fb`,
+This replay uses cw-board `a334bedbeb42a84002e79b01ae1ed0087f1bb1fb`,
 based on the first-batch engine with the MCP3008 SPI sampling fix.
 The Circuits Editor pin remains `72173f36ccf9fbae62be026fe92834c2a6f8cb69`.
 CrispBASIC runs simulation ABI 4. The four compiled consumers use the
@@ -499,7 +499,7 @@ uses the datasheet frame. [Microchip DS20001295E, Figure 6-1](https://ww1.microc
 
 ## Third five-library batch
 
-CrispWright uses bw-board `3fd7c9a918099c248bb7dd34a08b33c097ec34c4`.
+CrispWright uses cw-board `3fd7c9a918099c248bb7dd34a08b33c097ec34c4`.
 The BMP280 simulator exposes a valid calibration table and inverts the
 compensation equations to model the chosen environmental readings. The
 BH1750 emits the datasheet's raw lux scaling and observes the ADDR strap.
@@ -553,7 +553,7 @@ the 2 ms budget. With the VIA timer flag held low, the exact same ROM
 returned the motor to coast after 11.66 ms and printed `MOTOR ERROR`.
 The Pico SRAM image reached the Cowgol completion mailbox with status 0
 and halted. The Cowgol Uno active intervals measured 200.15, 220.17 and
-80.08 ms. The three Cowgol builds above used bw-board
+80.08 ms. The three Cowgol builds above used cw-board
 `3fd7c9a918099c248bb7dd34a08b33c097ec34c4`.
 
 The Uno CrispBASIC image uses 31,058 bytes of flash and 454 bytes of
@@ -566,7 +566,7 @@ The simulator measurements apply to these firmware images and wiring.
 The **Z80 L293D motor control** cards in Circuit → Examples load native
 CP/M images built from the named CrispLib API examples. The gallery
 schematic extracts two 32 KiB RAM ranges and the `$40` output latch.
-All five images passed two cold boots on bw-board `a70600ff` and ran
+All five images passed two cold boots on cw-board `a70600ff` and ran
 from their gallery cards in Chromium. The replay checked bidirectional
 rotation, enable low before direction inputs changed, brake, final
 coast, and success on the CP/M console.
@@ -594,10 +594,10 @@ node scripts/verify-crisplib-z80-gallery.mjs http://127.0.0.1:8619/ --l293d
 
 ##### Earlier direct-latch qualification
 
-All five native `.COM` images ran at 7.3728 MHz on bw-board
+All five native `.COM` images ran at 7.3728 MHz on cw-board
 `3fd7c9a918099c248bb7dd34a08b33c097ec34c4`. Writes to port `0x40`
 drive the 74HC374 with Q2/Q1/Q0 wired to EN1/IN1/IN2. The replay runs
-the guest CPU and uses bw-board's CP/M BDOS shim for console calls.
+the guest CPU and uses cw-board's CP/M BDOS shim for console calls.
 
 | Consumer | Forward / reverse / brake (ms) | COM bytes | Executed image SHA-256 |
 | --- | --- | ---: | --- |
@@ -650,7 +650,7 @@ held-line cases then resumed the expander write/read and absent-address
 probe when released. The verifier held SCL low for 300 µs during a
 transfer and observed the same three preflight transactions complete.
 The five-language browser Circuit regression passed all 131 checks
-against the corrected bw-board revision.
+against the corrected cw-board revision.
 
 Pico SDK 2.2.0 and GNU Arm GCC 14.2.Rel1 built the CrispBASIC,
 CrispLogo, and Cowgol images. ACK at
@@ -658,7 +658,7 @@ CrispLogo, and Cowgol images. ACK at
 Its Pico regression suite passed 16 checks, including BASIC and Pascal
 console output on rp2040js and LabWired.
 
-The wired replay uses bw-board `bad9b02a3a560d220effa131490831336e85038f`.
+The wired replay uses cw-board `bad9b02a3a560d220effa131490831336e85038f`.
 This revision publishes the first transition from the default GPIO
 pull-down to high impedance when firmware disables the internal pull.
 The external pull-up then establishes the bus idle level before START.
@@ -692,7 +692,7 @@ The I²C trace recorded at least 180 ms before the BH1750 read, raw code
 48,000 for 40,000 lx, five AS5600 repeated STARTs, and three expected
 address NACKs. The simulated displays showed all eight MAX7219 rows
 and the SSD1306 bytes at columns 124–127 of page 2 and column 127 of
-page 7. Both fixtures ran with the same bw-board dependency. The
+page 7. Both fixtures ran with the same cw-board dependency. The
 first Pico fixture was rebuilt with the expanded provider and passed
 all 30 replays again. The browser Circuit regression passed all 131 checks.
 
@@ -723,7 +723,7 @@ in both directions.
 
 The builds used Pico SDK 2.2.0 with GNU Arm GCC 14.2.Rel1 or the
 same pinned ACK revision used for the earlier Pico fixtures. The
-circuit and replay used bw-board `bad9b02a3a560d220effa131490831336e85038f`.
+circuit and replay used cw-board `bad9b02a3a560d220effa131490831336e85038f`.
 The rebuilt earlier Pico I²C example passed all six cases in ACK
 Pascal, and the earlier SPI and sensor example passed all three
 cases in CrispBASIC. All 131 browser Circuit checks passed with the
@@ -759,7 +759,7 @@ Reset releases enable to its external pull-down.
 
 The builds used Pico SDK 2.2.0 with GNU Arm GCC 14.2.Rel1 or the
 pinned ACK Pico toolchain from the earlier fixtures. The replay uses
-bw-board `fda9f5d1589c4e955a6492fd4ee61b624eb68a83`.
+cw-board `fda9f5d1589c4e955a6492fd4ee61b624eb68a83`.
 
 The board regression passed 84 tests. All 136 browser Circuit checks
 passed, including a visible LED on phase and off phase for each of the
@@ -793,7 +793,7 @@ verify that neither frame can publish a sample.
 | Cowgol | 35,840 | `dec42f5d2819181ffa87b7f6e876c430dc4fa514bf4af14f0e35f1339d0bcb38` |
 | ACK Pascal | 94,720 | `5a01b6a6183df4f507e69d53ec5f05fd6bd5a007abff851a0a553ef475d48e6f` |
 
-The replays use bw-board `fda9f5d1589c4e955a6492fd4ee61b624eb68a83`.
+The replays use cw-board `fda9f5d1589c4e955a6492fd4ee61b624eb68a83`.
 The Uno needs the CrispBASIC serial reply window at
 `1bcb6098dfb539820f9d2a2e3ab9875c168f4d7e` for the MPU6050 burst.
 The native builds use Pico SDK 2.2.0 and GNU Arm GCC 14.2.Rel1 or
@@ -813,7 +813,7 @@ The five **65C02 L293D motor control** cards boot 32 KiB ROMs on the
 same 1 MHz W65C02 schematic. W65C22 PB2/PB1/PB0 drive EN1/IN1/IN2.
 The decoded VIA window covers `$6000–$7FFF`, so both firmware layouts
 reach the same chip. All five ran from their gallery cards in Chromium
-and passed two identical cold boots in bw-board `a70600ff`.
+and passed two identical cold boots in cw-board `a70600ff`.
 
 The replay counted 40, 250, 160, 260, and 120 Timer 1 ticks and checked
 motor direction, brake, and Coast. The measured intervals include
@@ -851,8 +851,8 @@ pins only change with EN1 low. The test reports results after two
 identical cold boots per ROM and one replay per fault scenario. On a
 stalled Timer 1 flag during PWM, the LED turns off and firmware reports
 the fault. On a stalled flag during forward drive, the firmware
-coasts and reports the fault. The model pins were bw-board `fda9f5d1`
-and bw-circuit-ui `c6bebfa7`. Physical-board testing is deferred.
+coasts and reports the fault. The model pins were cw-board `fda9f5d1`
+and cw-circuit-ui `c6bebfa7`. Physical-board testing is deferred.
 [CrispLib wiring, bindings, and builds](https://github.com/CrispStrobe/CrispLib/blob/main/docs/w65c22-gpio-motor.md)
 
 | Consumer | Board map | 25% PWM high time | Forward, reverse, brake at EN1 | ROM SHA-256 |
@@ -880,8 +880,8 @@ node scripts/verify-crisplib-via-firmware.mjs gpascal /path/to/ack-basic.rom
 The 1 MHz W65C02 replays use the PCF8574 and HD44780 Circuit bench
 with the DS3231, MCP4725 and two AT24C02s connected to the same 5 V
 bus. The VIA's PB6 and PB7 drive low or release to external pull-ups.
-The [replay](../scripts/verify-crisplib-via-i2c.mjs) uses bw-board
-`d3143a8a` and bw-circuit-ui `c6bebfa7`.
+The [replay](../scripts/verify-crisplib-via-i2c.mjs) uses cw-board
+`d3143a8a` and cw-circuit-ui `c6bebfa7`.
 [CrispLib wiring, APIs, and build commands](https://github.com/CrispStrobe/CrispLib/blob/main/docs/w65c22-i2c.md)
 
 Each ROM passed two cold boots and four bus-fault scenarios. The
@@ -911,8 +911,8 @@ testing is deferred.
 The five 32 KiB ROMs run at 1 MHz through the
 [3.3 V W65C22 sensor fixture](../overlay/scratch-gui/static/code-examples/crisplib-via-sensor-snapshots-bench.json).
 PB6 is SCL and PB7 is SDA, with a 4.7 kΩ pull-up per line.
-The [replay](../scripts/verify-crisplib-via-sensors.mjs) used bw-board
-`d3143a8a` and bw-circuit-ui `c6bebfa7`.
+The [replay](../scripts/verify-crisplib-via-sensors.mjs) used cw-board
+`d3143a8a` and cw-circuit-ui `c6bebfa7`.
 [Wiring, APIs, source, and ROM builds](https://github.com/CrispStrobe/CrispLib/blob/main/docs/i2c-sensor-snapshots.md#native-w65c22-sensor-roms)
 
 Each consumer completed two identical cold boots with 31 address
@@ -948,7 +948,7 @@ All five native ROMs run at 1 MHz on a W65C22. The MAX7219 matrix and
 MCP3008 ADC share PB0 clock and PB1 data out. PB2 and PB3 select the
 matrix and ADC respectively, and PB4 reads ADC data. The BH1750,
 AS5600, and SSD1306 share the open-drain I²C bus on PB6 and PB7.
-The replay used bw-board `d3143a8a` and bw-circuit-ui `c6bebfa7`.
+The replay used cw-board `d3143a8a` and cw-circuit-ui `c6bebfa7`.
 [Circuit gallery and ROMs](../overlay/scratch-gui/native-examples/crisplib-via-spi-sensors) ·
 [Wiring, language examples, source, and build](https://github.com/CrispStrobe/CrispLib/blob/main/docs/w65c22-spi-sensors.md)
 
@@ -1045,8 +1045,8 @@ The headless replays measured 4.305 mA in the LED, verified both sides of
 button debounce, and measured the L293D forward, reverse, and brake
 intervals within 0.06 ms of the requested durations. Reset during forward
 drive returned the bridge to coast. The images use CrispLib `86a7ff9`,
-bw-board `ff6ce353`, and the LabWired WASM build from `fa992f35`.
-The application pins bw-board `9b1c1a10`, which synchronizes the nRF52833
+cw-board `ff6ce353`, and the LabWired WASM build from `fa992f35`.
+The application pins cw-board `9b1c1a10`, which synchronizes the nRF52833
 oracle fixture with the descriptor already used by the browser.
 
 ```sh
@@ -1075,8 +1075,8 @@ node scripts/verify-crisplib-stc89-gallery.mjs http://127.0.0.1:8621/
 
 The same 16 MHz firmware runs on the Arduino Uno R3 and classic Nano
 board models. The fixture uses 5 V for MAX7219, MCP3008 and its reference,
-and 3.3 V pull-ups for the I²C devices. The tests use bw-board
-`9b1c1a10` and bw-circuit-ui `fa1266`.
+and 3.3 V pull-ups for the I²C devices. The tests use cw-board
+`9b1c1a10` and cw-circuit-ui `fa1266`.
 [Uno fixture](../overlay/scratch-gui/native-examples/crisplib-avr-spi-sensors/uno.json) ·
 [Nano fixture](../overlay/scratch-gui/native-examples/crisplib-avr-spi-sensors/nano.json) ·
 [Wiring, language examples, source, and build](https://github.com/CrispStrobe/CrispLib/blob/a333537/docs/atmega328p-spi-sensors.md)
@@ -1135,7 +1135,7 @@ bus with 4.7 kΩ pull-ups to 5 V.
 | Cowgol | 9,138 B | 1,281 B | `e1696c91e60113ad88ffbd82b72c062bfff246c3e029efa6da7a5e5d55b1d97a` |
 | ACK Pascal | 25,898 B | 166 B | `be38d043c869cf1109e1815811b61d9aab9e62247b53ab54cdb988628efae2db` |
 
-The replay uses bw-board `9b1c1a10` and bw-circuit-ui `fa1266`.
+The replay uses cw-board `9b1c1a10` and cw-circuit-ui `fa1266`.
 ACK uses the compact EM22/AVR fixture startup from ACK `133377403`.
 The Pascal runtime reads LCD string literals from AVR flash. The other
 three images use AVR GCC 9.5.0. All images target 16 MHz.
@@ -1180,7 +1180,7 @@ the sample cache. Chromium opened all five cards on both chips,
 loaded the schematics, and showed the UART success message in the
 Controller pane.
 
-The replay used bw-board `9b1c1a10` and bw-circuit-ui `ced511b`. The two
+The replay used cw-board `9b1c1a10` and cw-circuit-ui `ced511b`. The two
 ACK images use compiler and startup revision `133377403` and the
 instruction-paced GPIO branch of the shared I²C driver. The other
 three use timer-paced GPIO.
@@ -1259,11 +1259,11 @@ and idle input levels. Chromium proved the artwork, loaded image and
 wired board, and `SENSOR OK` on all five cards. The existing micro:bit
 button/LED and motor wired regressions also passed.
 
-The release uses bw-board `bc368196`, bw-circuit-ui `ced511b`, and the
+The release uses cw-board `bc368196`, cw-circuit-ui `ced511b`, and the
 LabWired TIMER correction at `8a05187`. The published WebAssembly SHA-256
 is `5db9d422b6b0896c5d87164e4fdb9bd3c4e54f8ebe5ef922147d8c48147589fe`.
 [Deterministic LabWired release](https://github.com/CrispStrobe/cw-board/releases/tag/labwired-wasm-8a051879) ·
-[bw-board release evidence](https://github.com/CrispStrobe/cw-board/actions/runs/49015803146)
+[cw-board release evidence](https://github.com/CrispStrobe/cw-board/actions/runs/49015803146)
 
 [Wired bench](../overlay/scratch-gui/native-examples/crisplib-microbit-v2-sensor-snapshots/circuit.json) ·
 [CrispLib device APIs, sources, and AVR-independent build recipe](https://github.com/CrispStrobe/CrispLib/blob/main/docs/microbit-v2-sensor-snapshots.md)
@@ -2452,7 +2452,7 @@ node --test --test-name-pattern='drives two MAX7219|exercises max7219 through' s
 
 The five gallery images use CrispLib `d1c840e` with the following
 compiler revisions and Intel HEX hashes. The Code examples and the native
-gallery were tested using bw-board `85696a9f` and bw-circuit-ui `a8e641fc`.
+gallery were tested using cw-board `85696a9f` and cw-circuit-ui `a8e641fc`.
 The release pin `32e0b1a2` adds two 386 console test corrections.
 The board runtime, ROMs, and WASM are identical to the rendering test pin.
 
@@ -2488,7 +2488,7 @@ the far panel stays in shutdown. The MAX7219 has no register readback.
 The ten gallery images reproduced byte-for-byte in two builds using CrispLib
 `875d5285`, Pico SDK `a1438dff`, CrispBASIC `73240a94`,
 CrispLogo `c45a2d4`, Cowgol `c73d0ef5`, and ACK `d5360da3`.
-The replays use bw-board `32e0b1a2` and the pinned LabWired `2edfa4d6` WASM.
+The replays use cw-board `32e0b1a2` and the pinned LabWired `2edfa4d6` WASM.
 
 | Language | Pico UF2 SHA-256 | Pico 2 ELF SHA-256 |
 | --- | --- | --- |

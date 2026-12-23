@@ -109,8 +109,8 @@ CrispWright owns the application integration and its browser checks.
 | **CrispWright — existing** | Package installation, Code routes, diagnostics, project persistence and actual editor-to-runner journeys. Consume immutable supplier artifacts. |
 | **CrispLib — existing** | Existing C89 API, bindings and known-answer vectors; qualify selected compiler/ABI combinations upstream. |
 | **crispbasic / CrispLogo — existing** | Generated-C semantics, runtime requirements and source maps. Fix exporter assumptions in their owning repositories. |
-| **bw-board — existing** | Machine loaders, CPU execution and debug hooks. Change it only for a demonstrated missing capability, then adopt its exact pin. |
-| **sb3-creator / bw-circuit-ui — existing** | Their existing generated-source and UI ownership remains in place. Follow the [vendoring regime](VENDORING-REGIME.md). |
+| **cw-board — existing** | Machine loaders, CPU execution and debug hooks. Change it only for a demonstrated missing capability, then adopt its exact pin. |
+| **sb3-creator / cw-circuit-ui — existing** | Their existing generated-source and UI ownership remains in place. Follow the [vendoring regime](VENDORING-REGIME.md). |
 | **stc-compiler / existing hosted routes** | Optional later consumers of the same recipes. No service is required for the first offline browser route. |
 
 ACK, Cowgol and the existing compact compilers remain available. Native 8086,
@@ -285,7 +285,7 @@ do not claim a finished multi-file workspace from the supplier fixture alone.
 
 ### LLVM-05 — Prove native cross-compilation on the existing RV32 console
 
-**P1 · CrispLLVM + CrispWright; bw-board only if needed · depends on LLVM-04.**
+**P1 · CrispLLVM + CrispWright; cw-board only if needed · depends on LLVM-04.**
 Add the RISC-V backend and one precise RV32 ISA/ABI profile matching the current
 console runner. Package permitted startup, linker layout and required builtins;
 do not infer ESP32-C3/C6 board support from this console result.
@@ -454,7 +454,7 @@ Keep its payload lazy and measure its memory separately from compilation.
 
 ### LLVM-14 — Bind debug information to real machine sessions
 
-**P2 · CrispLLVM + bw-board + CrispWright IDE-05/06 · depends on a qualified
+**P2 · CrispLLVM + cw-board + CrispWright IDE-05/06 · depends on a qualified
 native target.** Emit supported DWARF/map data and adapt it to the existing
 source/image and debug-session contracts. Start with one target at `-O0`.
 

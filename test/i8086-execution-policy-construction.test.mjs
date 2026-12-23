@@ -4,7 +4,7 @@ import {i8086Execution} from '../overlay/scratch-gui/src/lib/bw-i8086-execution.
 import {createI8086DosBench} from '../overlay/scratch-gui/src/lib/bw-debug/i8086-dos-bench.js';
 import {setI8086MemoryMode} from '../overlay/scratch-gui/src/lib/bw-i8086-preferences.js';
 let available = false;
-try { await import('bw-board/execution-policy'); available = true; }
+try { await import('cw-board/execution-policy'); available = true; }
 catch (error) { if (error.code !== 'ERR_MODULE_NOT_FOUND') throw error; }
 const needsPackage = {skip: !available && 'Requires migrated package or explicit execution-policy-source-loader.mjs mapping'};
 

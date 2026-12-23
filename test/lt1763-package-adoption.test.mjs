@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import path from 'node:path';
 import {loadCircuitModel} from '../scripts/lib/polarity-oracle.mjs';
-import {REFUSED} from '../overlay/scratch-gui/src/lib/bw-parts/profiles.js';
+import {REFUSED} from '../overlay/scratch-gui/src/lib/cw-parts/profiles.js';
 
 const root = path.resolve(import.meta.dirname, '..');
 const fixture = JSON.parse(readFileSync(
@@ -15,7 +15,7 @@ test('the exact installed packages expose and solve the physical LT1763', async 
     assert.deepEqual(findings(), [], 'The dependency lock follows the reviewed package pins');
 
     const sidecar = JSON.parse(readFileSync(
-        path.join(root, 'node_modules/bw-circuit-ui/src/parts-data/lt1763.json'), 'utf8'));
+        path.join(root, 'node_modules/cw-circuit-ui/src/parts-data/lt1763.json'), 'utf8'));
     assert.equal(sidecar.kind, 'lt1763');
     assert.deepEqual(sidecar.terminals.map(pin => pin.name), terminals);
     assert.equal(Object.hasOwn(sidecar, 'footprint'), false,

@@ -61,7 +61,7 @@ inventory; edited and untracked source files remain detectable.
 
 The genuine CI binaries were then executed with the
 [media-lab harness](https://github.com/CrispStrobe/brickwright-media-lab/pull/46)
-at `5964bb9da7ea2ed2b58a2ceee5233b51654d2970`, bw-board
+at `5964bb9da7ea2ed2b58a2ceee5233b51654d2970`, cw-board
 `7edad380200f800fd42b4fee6c859d1cf908db33` and CrispWright
 `5890b43a1f6be35bc40bc07ff65c8279bed70db2`. The fixtures check arithmetic and
 exact console output, bounded termination, zero exit and unsupported services.
@@ -87,18 +87,18 @@ preserved in media-lab's
 [immutable matrix record](https://github.com/CrispStrobe/brickwright-media-lab/tree/93e39c456323fdc1d0a937b4cd4209cb9ba6280e/projects/ack/results/2026-11-29-matrix).
 
 A [fresh historical-binary receipt](https://github.com/CrispStrobe/brickwright-media-lab/blob/5964bb9da7ea2ed2b58a2ceee5233b51654d2970/projects/ack/results/dos-recheck-2026-11-29.json)
-records strict 8086 XT execution on bw-board `7edad380`: the existing C and
+records strict 8086 XT execution on cw-board `7edad380`: the existing C and
 Modula-2 examples exit 0; Pascal still prints its expected numbers, then an
 `OUTPUT` close diagnostic and **exits 103**. No unsupported DOS calls were
 reported. Keep Pascal cleanup as an open defect; the previous “cosmetic”
 classification is not sufficient acceptance.
 
 A targeted trace of the retained-pin Pascal fixture localizes that failure:
-bw-board's DOS `INT 21h/AH=3Eh` rejects closing standard-output handle `1` with
+cw-board's DOS `INT 21h/AH=3Eh` rejects closing standard-output handle `1` with
 carry set and error `6`. ACK then reports `OUTPUT` close failure and exits 103.
 This is an implemented DOS operation with incorrect standard-handle behavior,
 so an empty unsupported-service list cannot detect it. The next fix belongs in
-bw-board's DOS handle bookkeeping, with exact-artifact and handle-lifetime
+cw-board's DOS handle bookkeeping, with exact-artifact and handle-lifetime
 regressions; see the [owning plan candidate](https://github.com/CrispStrobe/cw-board/pull/792).
 No emulator source change is part of this service slice.
 
@@ -113,7 +113,7 @@ endpoint or marks guest execution verified. See the
 
 ## 2. What already exists
 
-Baseline sources inspected: CrispWright `90ce67c`, media-lab `a42c51d`, bw-board
+Baseline sources inspected: CrispWright `90ce67c`, media-lab `a42c51d`, cw-board
 `7edad380`, stc-compiler `bf9da5c`, plus the default branches of CrispBASIC and
 sb3-creator. These source observations are not a report of the current live
 website, container registry or physical hardware. See the references below.
@@ -343,7 +343,7 @@ are not part of the initial compiler service.
 | [brickwright](https://github.com/CrispStrobe/crispwright) | This plan, service contract, editor routes, capability evidence and source preservation |
 | [ack](https://github.com/CrispStrobe/ack/blob/default/doc/BRICKWRIGHT-PLAN.md) | Upstream tracking, compiler build/smoke helpers and narrowly justified backend/runtime fixes |
 | [brickwright-media-lab](https://github.com/CrispStrobe/brickwright-media-lab/blob/main/projects/ack/PLAN.md) | Reproducible source fixtures, build/run manifests, actual guest receipts and redistributable notices |
-| [bw-board](https://github.com/CrispStrobe/cw-board/blob/master/docs/ACK-LANGUAGE-PLAN.md) | CPU/ABI execution and bounded DOS/CP/M/DPMI evidence; no compiler dependency in the emulator core |
+| [cw-board](https://github.com/CrispStrobe/cw-board/blob/master/docs/ACK-LANGUAGE-PLAN.md) | CPU/ABI execution and bounded DOS/CP/M/DPMI evidence; no compiler dependency in the emulator core |
 | [crispbasic](https://github.com/CrispStrobe/crispbasic/blob/main/ACK-INTEGRATION.md) | BBC BASIC semantics, interpreter and C99 compiler; any future C89 lowering owned upstream |
 | [stc-compiler](https://github.com/CrispStrobe/stc-compiler/blob/main/docs/ACK-LANGUAGE-PLAN.md) | Existing GCC/SDCC/cc65 targets, explicit host APIs; avoid duplicate ACK service ownership |
 | [sb3-creator](https://github.com/CrispStrobe/sb3-creator/blob/main/docs/ACK-LANGUAGE-PLAN.md) | Future qualified language projections/readers and semantic refusal behavior |

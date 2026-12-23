@@ -10,8 +10,8 @@ export async function checkReferenceLesson (bench, circuit, examples) {
         checks.push({check: name, expected, observed, ok: JSON.stringify(observed) === JSON.stringify(expected)});
     }
     if (id === '72-soldered-key') {
-        const {runPcbDrc} = await import('bw-circuit-ui/model/pcb-drc.js');
-        const {importEasyEdaPcb} = await import('bw-circuit-ui/importers/easyeda-pcb.js');
+        const {runPcbDrc} = await import('cw-circuit-ui/model/pcb-drc.js');
+        const {importEasyEdaPcb} = await import('cw-circuit-ui/importers/easyeda-pcb.js');
         const pcb = importEasyEdaPcb(await readFile(join(examples, id, 'board.pcb.json'), 'utf8'));
         check('PCB finds exactly the expected mechanical short',
             ['terminal-short/danger'], runPcbDrc(pcb).map(({rule, severity}) => `${rule}/${severity}`));

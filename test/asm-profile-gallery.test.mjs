@@ -51,7 +51,7 @@ const armExpected = {'add': 7, 'subtract': 6, 'multiply': 12, 'shift': 22, 'mask
     'branch': 5, 'loop': 6, 'memory': 6, 'compare': 10, 'signed-byte': -3, 'subroutine': 42};
 for (const [machine, catalog] of [['pico', 'pico'], ['stm32f030', 'stm32f030'], ['stm32g030', 'stm32f030']]) {
     test(`${machine} ARM gallery assembles and all twelve lessons write their results to SRAM`, {skip: !hosted && 'set BW_VERIFY_ASM_PROFILE_GALLERY=1 to assemble on the hosted toolchain'}, async () => {
-        const {BoardImpl, createDebugTarget} = await importPackageSource('bw-board/index.js');
+        const {BoardImpl, createDebugTarget} = await importPackageSource('cw-board/index.js');
         for (const [lesson, expected] of Object.entries(armExpected)) {
             const out = await assemble(machine, `${catalog}-${lesson}`);
             const run = armRunFor(out.target);
@@ -74,7 +74,7 @@ for (const [machine, catalog] of [['pico', 'pico'], ['stm32f030', 'stm32f030'], 
 }
 
 test('the 6502 ASM gallery links to the eight-LED example bench', async () => {
-    const {extract6502Machine} = await importPackageSource('bw-board/m6502-extract.js');
+    const {extract6502Machine} = await importPackageSource('cw-board/m6502-extract.js');
     const board = JSON.parse(readFileSync(eaterBoard));
     const lessons = examples.filter(example => example.id.startsWith('asm-eater6502-') && example.id !== 'asm-eater6502-blink');
     assert.equal(lessons.length, 11);
@@ -90,8 +90,8 @@ for (const [machine, expectedOutput] of [['eater6502', [18, 3]], ['z80', ['12\n'
         for (const [index, lesson] of ['subroutine', 'bit-count'].entries()) {
             const out = await assemble(machine, `${machine}-${lesson}`);
             if (machine === 'eater6502') {
-                const {createM6502Adapter} = await importPackageSource('bw-board/m6502-adapter.js');
-                const {extract6502Machine} = await importPackageSource('bw-board/m6502-extract.js');
+                const {createM6502Adapter} = await importPackageSource('cw-board/m6502-adapter.js');
+                const {extract6502Machine} = await importPackageSource('cw-board/m6502-extract.js');
                 const {Circuit} = await loadCircuitModel(fileURLToPath(new URL('../', import.meta.url)));
                 const data = JSON.parse(readFileSync(eaterBoard));
                 const {ok, reasons, regions, chips} = extract6502Machine(data);
@@ -109,7 +109,7 @@ for (const [machine, expectedOutput] of [['eater6502', [18, 3]], ['z80', ['12\n'
                         `${lesson}: LED ${bit}`);
                 }
             } else {
-                const {createZ80Adapter} = await importPackageSource('bw-board/z80-adapter.js');
+                const {createZ80Adapter} = await importPackageSource('cw-board/z80-adapter.js');
                 const adapter = createZ80Adapter({rom: out.bytes});
                 let output = '';
                 adapter.onSerial(byte => { output += String.fromCharCode(byte); });
@@ -121,7 +121,7 @@ for (const [machine, expectedOutput] of [['eater6502', [18, 3]], ['z80', ['12\n'
 }
 
 test('RISC-V ASM runs the XOR and descending sum on the local guest', async () => {
-    const {RiscV32Machine} = await importPackageSource('bw-board/riscv32-machine.js');
+    const {RiscV32Machine} = await importPackageSource('cw-board/riscv32-machine.js');
     for (const lesson of ['xor', 'countdown-sum']) {
         const {image, route} = await assemble('riscv32', `riscv32-${lesson}`);
         assert.equal(route, 'local');

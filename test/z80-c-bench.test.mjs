@@ -68,7 +68,7 @@ const SRC = path.join(REPO, 'overlay/scratch-gui/src');
 const EX = path.join(REPO, 'overlay/scratch-gui/examples/z80-pd-bench');
 const fx = JSON.parse(readFileSync(path.join(REPO, 'test/fixtures/matrix-n1-n4-images.json'), 'utf8'))
     .images['z80-pd-bench'];
-const BW = packageSourceRoot('bw-board');
+const BW = packageSourceRoot('cw-board');
 
 test('the fixture is still what the example\'s program emits', async () => {
     const {default: SB3Creator} = await import(pathToFileURL(path.join(SRC, 'lib/sb3-creator.js')).href);

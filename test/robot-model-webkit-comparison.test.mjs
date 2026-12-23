@@ -26,23 +26,23 @@ test('metadata streaming enforces actual bytes and cancels before concatenation'
     let cancelled=false;
     let chunk=0;const body=new ReadableStream({pull(c){if(chunk++===0)c.enqueue(new Uint8Array(3*1024*1024));else if(chunk===2)c.enqueue(new Uint8Array(2*1024*1024));else c.close();},cancel(){cancelled=true;}},{highWaterMark:0});
     const get=boundedComparisonFetch(async()=>new Response(body));
-    const response=await get('https://api.github.com/repos/CrispStrobe/brickwright-lite/actions/runs/39951811631');
+    const response=await get('https://api.github.com/repos/CrispStrobe/crispwright/actions/runs/39951811631');
     await assert.rejects(response.json(),/Actual response bound/);assert.equal(cancelled,true);
 });
 test('oversized declared bytes refuse without reading or buffering the stream',async()=>{
     let pulled=0,cancelled=false;
     const body=new ReadableStream({pull(){pulled++;},cancel(){cancelled=true;}},{highWaterMark:0});
     const get=boundedComparisonFetch(async()=>new Response(body,{headers:{'content-length':String(5*1024*1024)}}));
-    await assert.rejects(get('https://api.github.com/repos/CrispStrobe/brickwright-lite/actions/runs/39951811631'),/Declared response bound/);
+    await assert.rejects(get('https://api.github.com/repos/CrispStrobe/crispwright/actions/runs/39951811631'),/Declared response bound/);
     assert.equal(pulled,0);assert.equal(cancelled,true);
 });
 test('safe real response is read once; requests have a deadline and finite count',async()=>{
     let requests=0;
     const get=boundedComparisonFetch(async(url,options)=>{requests++;assert.ok(options.signal instanceof AbortSignal);return new Response('{"ok":true}');});
-    const response=await get('https://api.github.com/repos/CrispStrobe/brickwright-lite/actions/runs/39951811631');
+    const response=await get('https://api.github.com/repos/CrispStrobe/crispwright/actions/runs/39951811631');
     assert.deepEqual(await response.json(),{ok:true});assert.deepEqual(await response.json(),{ok:true});
-    for(let i=1;i<20;i++)await get('https://api.github.com/repos/CrispStrobe/brickwright-lite/actions/runs/39951811631');
-    await assert.rejects(get('https://api.github.com/repos/CrispStrobe/brickwright-lite/actions/runs/39951811631'),/request count/);assert.equal(requests,20);
+    for(let i=1;i<20;i++)await get('https://api.github.com/repos/CrispStrobe/crispwright/actions/runs/39951811631');
+    await assert.rejects(get('https://api.github.com/repos/CrispStrobe/crispwright/actions/runs/39951811631'),/request count/);assert.equal(requests,20);
 });
 test('unapproved artifact transport and credentials refuse before any request',async()=>{
     let requests=0;const get=boundedComparisonFetch(async()=>{requests++;throw Error('unexpected request');});

@@ -8,7 +8,7 @@ import {examplesForCode, matchesCodeExampleScope, galleryExamplesForCode} from '
 import {ackWasmManifest, loadAckCompiler} from './helpers/ack-wasm-package.mjs';
 import {packageSourceRoot} from './helpers/package-source.mjs';
 
-const {createZ80Adapter} = await import(pathToFileURL(join(packageSourceRoot('bw-board'), 'z80-adapter.js')).href);
+const {createZ80Adapter} = await import(pathToFileURL(join(packageSourceRoot('cw-board'), 'z80-adapter.js')).href);
 const expected = new Map([
     ['greeting', 'Hello, Brickwright!'], ['rectangle-area', '42'],
     ['count-up', '1|2|3|4|5'], ['count-down', '5|4|3|2|1|Go!'], ['choose-message', 'Level complete'],

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
-import {parseTzx} from 'bw-board/zx-tzx.js';
+import {parseTzx} from 'cw-board/zx-tzx.js';
 import {readGuestFileBytes} from './guest-file-bytes.js';
 
 export const SPECTRUM_ROM_BYTES = 16 * 1024;
@@ -63,7 +63,7 @@ export function spectrumMediaSuffix (slot, filename, reference = false) {
 
 export async function validateSpectrumSnapshot (bytes, format, machine, signal) {
     const [{Z80Machine}, {loadSpectrumSnapshot}] = await Promise.all([
-        import('bw-board/z80-machine.js'), import('bw-board/zx-z80file.js')
+        import('cw-board/z80-machine.js'), import('cw-board/zx-z80file.js')
     ]);
     signal?.throwIfAborted();
 

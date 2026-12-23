@@ -135,7 +135,7 @@ const em22CpmRoute = ackRouteFor('ack-em22', null, 'cpm');
 
 async function bootCpm (source) {
     const {createZ80Target} = await import(new URL('z80-target-factory.js',
-        pathToFileURL(packageSourceFile('bw-board/index.js'))));
+        pathToFileURL(packageSourceFile('cw-board/index.js'))));
     const rom = name => readFile(new URL(`../overlay/scratch-gui/static/roms/${name}`, import.meta.url));
     const [image, ccpBdos, bios] = await Promise.all([
         compile(source, em22CpmRoute), rom('cpm22-64k.bin'), rom('cpm-bios.bin')
@@ -216,9 +216,9 @@ test('all EM22 DOS examples run as .COM programs and exit normally', {skip: !em2
 
 test('ACK firmware executes in the exact STC part models', async t => {
     const [{createEmu8051Adapter}, {createEmu8051DebugTarget}, {BoardImpl}] = await Promise.all([
-        importPackageSource('bw-board/emu8051-adapter'),
-        importPackageSource('bw-board/emu8051-debug'),
-        import(new URL('board.js', pathToFileURL(packageSourceFile('bw-board/index.js'))))
+        importPackageSource('cw-board/emu8051-adapter'),
+        importPackageSource('cw-board/emu8051-debug'),
+        import(new URL('board.js', pathToFileURL(packageSourceFile('cw-board/index.js'))))
     ]);
     const {default: emu} = await import('../overlay/scratch-gui/src/lib/emu8051/emu8051.js');
     for (const [part, languages] of Object.entries({
@@ -303,7 +303,7 @@ async function loadDos386GuestAssets () {
 }
 
 async function bootDos386Guest ({config, fetcher}, {bios, vgaRom}, options = {}) {
-    const {createDebugTarget, applyMedia} = await importPackageSource('bw-board/index.js');
+    const {createDebugTarget, applyMedia} = await importPackageSource('cw-board/index.js');
     const {detail} = await runMachineConfig(config, {fetcher, dispatch: () => {}});
     assert.equal(detail.machinePreset, 'freedos-vga');
     const {adapter, target} = await createDebugTarget('i80386', {profile: detail.machinePreset, ...options});

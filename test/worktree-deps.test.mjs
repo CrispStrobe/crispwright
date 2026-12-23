@@ -19,7 +19,7 @@ import {
 
 const REPO = path.resolve(import.meta.dirname, '..');
 const ENV = {nodeMajor: 22, npmMajor: 10, platform: 'linux', arch: 'x64'};
-const PIN = {'bw-board': 'a'.repeat(40), 'bw-circuit-ui': 'b'.repeat(40)};
+const PIN = {'cw-board': 'a'.repeat(40), 'cw-circuit-ui': 'b'.repeat(40)};
 const gitRes = (name, sha) => `git+ssh://git@github.com/CrispStrobe/${name}.git#${sha}`;
 
 function lockFor (deps, pins) {
@@ -100,11 +100,11 @@ test('the key moves with every input byte and the Node major, not with derived b
         // rewrites its lock entry: derived data, so the key must not move with it...
         const gl = path.join(wt, 'packages/scratch-gui/package-lock.json');
         const lock = JSON.parse(readFileSync(gl, 'utf8'));
-        lock.packages['node_modules/bw-circuit-ui'].resolved = gitRes('bw-circuit-ui', 'd'.repeat(40));
+        lock.packages['node_modules/cw-circuit-ui'].resolved = gitRes('cw-circuit-ui', 'd'.repeat(40));
         writeFileSync(gl, JSON.stringify(lock));
         assert.equal(computeKey(wt, ENV).key, k0, 'gui bw-* lock entry is derived from vendor-pins.json');
         // ...while the pin itself does move it.
-        writeFileSync(path.join(wt, 'vendor-pins.json'), JSON.stringify({...PIN, 'bw-circuit-ui': 'd'.repeat(40)}));
+        writeFileSync(path.join(wt, 'vendor-pins.json'), JSON.stringify({...PIN, 'cw-circuit-ui': 'd'.repeat(40)}));
         assert.notEqual(computeKey(wt, ENV).key, k0, 'vendor-pins.json is keyed');
     } finally { done(); }
 });
@@ -229,19 +229,19 @@ test('verify catches a file that is no longer the store\'s inode, and a missing 
 test('a borrowed tree at another pin is refused, whether copied or symlinked', () => {
     const {base, store, done} = setup();
     try {
-        const old = {...PIN, 'bw-board': 'e'.repeat(40)};
+        const old = {...PIN, 'cw-board': 'e'.repeat(40)};
         const donor = makeWorktree(base, 'donor', old);
         for (const t of ['', 'packages/scratch-gui']) fakeInstall(path.join(donor, t));
         const wt = makeWorktree(base, 'wt');
         // the private donor tree itself is consistent
         assert.deepEqual(verify(donor).problems, []);
-        // borrowed by symlink: every tree is at the donor's bw-board
+        // borrowed by symlink: every tree is at the donor's cw-board
         symlinkSync(path.join(donor, 'node_modules'), path.join(wt, 'node_modules'));
         symlinkSync(path.join(donor, 'packages/scratch-gui/node_modules'), path.join(wt, 'packages/scratch-gui/node_modules'));
         const v = verify(wt);
         assert.equal(v.ok, false);
         assert.ok(v.problems.some(x => x.includes('SYMLINK')));
-        assert.ok(v.problems.some(x => x.includes(`bw-board installed at ${'e'.repeat(40)}`)), v.problems.join('\n'));
+        assert.ok(v.problems.some(x => x.includes(`cw-board installed at ${'e'.repeat(40)}`)), v.problems.join('\n'));
         // link refuses to discard it without --replace, and never follows the symlink when replacing
         assert.throws(() => linkFresh(wt, store), /--replace/);
         linkFresh(wt, store, {replace: true});
@@ -255,11 +255,11 @@ test('gc evicts idle, unlinked keys only', () => {
     try {
         const a = makeWorktree(base, 'a');
         const kA = linkFresh(a, store);
-        const b = makeWorktree(base, 'b', {...PIN, 'bw-board': 'f'.repeat(40)});
+        const b = makeWorktree(base, 'b', {...PIN, 'cw-board': 'f'.repeat(40)});
         const kB = linkFresh(b, store);
         removeTree(path.join(b, 'node_modules'));
         removeTree(path.join(b, 'packages/scratch-gui/node_modules'));
-        const c = makeWorktree(base, 'c', {...PIN, 'bw-board': '1'.repeat(40)});
+        const c = makeWorktree(base, 'c', {...PIN, 'cw-board': '1'.repeat(40)});
         const kC = linkFresh(c, store);
         removeTree(path.join(c, 'node_modules'));
         removeTree(path.join(c, 'packages/scratch-gui/node_modules'));

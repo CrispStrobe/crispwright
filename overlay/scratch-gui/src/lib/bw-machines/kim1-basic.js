@@ -47,7 +47,7 @@ export async function createKim1BasicTerminal (hex, locale = 'en') {
     const records = hex.trim().split(/\r?\n/);
     if (records.pop()?.toUpperCase() !== ':00000001FF' ||
         !records.every(line => /^:[0-9a-f]{6}00(?:[0-9a-f]{2})+$/i.test(line))) throw invalid();
-    const {parseKim1Program} = await import(/* webpackChunkName: "bw-kim1-tty" */ 'bw-board/kim1-machine.js');
+    const {parseKim1Program} = await import(/* webpackChunkName: "bw-kim1-tty" */ 'cw-board/kim1-machine.js');
     const {image, start} = parseKim1Program(hex);
     const count = Object.keys(image).length;
     if (start !== 0x2000 || count > 0x1c00 ||

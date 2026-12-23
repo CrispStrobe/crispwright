@@ -1,11 +1,11 @@
 /**
- * docs/generated/bw-board-census.json is the snapshot of bw-board's oracle
- * census at the sha lite pins, written by scripts/gen-bw-board-census.mjs
+ * docs/generated/cw-board-census.json is the snapshot of cw-board's oracle
+ * census at the sha lite pins, written by scripts/gen-cw-board-census.mjs
  * (plan task T6). The matrix's `needs` lists name oracles BY CENSUS ROW ID, so
  * every tier in lib/bw-matrix/capabilities.js rests on a row that says whether
  * the oracle is present, whether CI runs it, and which gates read it.
  *
- * Freshness against a bw-board checkout is checked WHEN BW_BOARD_DIR names one
+ * Freshness against a cw-board checkout is checked WHEN BW_BOARD_DIR names one
  * (at the pinned sha); when it is unset -- as in CI -- the test says so rather
  * than quietly passing. There is deliberately no default path (gate-shapes
  * AMBIENT-BINDING): a unit test that reads whatever is checked out beside the
@@ -17,14 +17,14 @@ import {existsSync, readFileSync, mkdtempSync, writeFileSync, mkdirSync, rmSync}
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 
-import {checkAgainst, output, STABLE_FIELDS, publicSnapshot, requireSnapshotFlag, renderModule, moduleOutput, moduleMirror, runClean} from '../scripts/gen-bw-board-census.mjs';
+import {checkAgainst, output, STABLE_FIELDS, publicSnapshot, requireSnapshotFlag, renderModule, moduleOutput, moduleMirror, runClean} from '../scripts/gen-cw-board-census.mjs';
 import {execFileSync} from 'node:child_process';
 import {CENSUS_ROWS, CENSUS_SHA} from '../overlay/scratch-gui/src/lib/bw-matrix/census-snapshot.js';
 import {explain, oracleStatus} from '../overlay/scratch-gui/src/lib/bw-matrix/capabilities.js';
 import {DEVICES, CELLS} from '../overlay/scratch-gui/src/lib/bw-matrix/capabilities.js';
 
 const doc = JSON.parse(readFileSync(output, 'utf8'));
-const pin = JSON.parse(readFileSync(new URL('../vendor-pins.json', import.meta.url), 'utf8'))['bw-board'];
+const pin = JSON.parse(readFileSync(new URL('../vendor-pins.json', import.meta.url), 'utf8'))['cw-board'];
 const rowById = new Map(doc.rows.map(r => [r.id, r]));
 
 /** Every fact in the table that carries a `needs` list, labelled for messages. */
@@ -43,9 +43,9 @@ const factsWithNeeds = () => {
     return out;
 };
 
-test('the snapshot is bw-board\'s census, schema 1, at the sha lite pins', () => {
+test('the snapshot is cw-board\'s census, schema 1, at the sha lite pins', () => {
     assert.equal(doc.schema, 1, 'census schema version');
-    assert.equal(doc.source.sha, pin, `the snapshot describes bw-board ${String(doc.source.sha).slice(0, 9)} but vendor-pins.json pins ${pin.slice(0, 9)} -- regenerate: npm run gen:census -- --dir <bw-board at the pin>`);
+    assert.equal(doc.source.sha, pin, `the snapshot describes cw-board ${String(doc.source.sha).slice(0, 9)} but vendor-pins.json pins ${pin.slice(0, 9)} -- regenerate: npm run gen:census -- --dir <cw-board at the pin>`);
     assert.ok(doc.rows.length >= 10, `only ${doc.rows.length} census rows parsed; the snapshot is not one to reason over`);
     for (const r of doc.rows) {
         assert.match(r.id, /^[a-z0-9][a-z0-9-]*$/, `row id "${r.id}" is not a plain id`);
@@ -73,7 +73,7 @@ test('every `needs` in the matrix names a census row id, so a tier rests on some
         }
     }
     assert.ok(named >= 5, `only ${named} needs names found in the table; the walk is wrong before anything is concluded`);
-    assert.deepEqual(unknown, [], `needs names with no census row (rename to a row id in docs/generated/bw-board-census.json, or add the oracle to bw-board's census):\n  ${unknown.join('\n  ')}`);
+    assert.deepEqual(unknown, [], `needs names with no census row (rename to a row id in docs/generated/cw-board-census.json, or add the oracle to cw-board's census):\n  ${unknown.join('\n  ')}`);
 });
 
 test('a 2a tier whose oracle CI does not run is recorded or absent, not standing -- and the doc says which', () => {
@@ -96,14 +96,14 @@ test('a 2a tier whose oracle CI does not run is recorded or absent, not standing
     }
 });
 
-test('the snapshot is current against the bw-board checkout, when BW_BOARD_DIR names one', t => {
+test('the snapshot is current against the cw-board checkout, when BW_BOARD_DIR names one', t => {
     const dir = process.env.BW_BOARD_DIR || '';
     if (!dir) {
-        t.diagnostic('BW_BOARD_DIR unset -- freshness NOT verified (point it at a bw-board checkout at the pinned sha to check)');
+        t.diagnostic('BW_BOARD_DIR unset -- freshness NOT verified (point it at a cw-board checkout at the pinned sha to check)');
         return;
     }
-    assert.ok(existsSync(join(dir, 'scripts/oracle-census.mjs')), `BW_BOARD_DIR=${dir} has no scripts/oracle-census.mjs -- not a bw-board checkout`);
-    assert.doesNotThrow(() => checkAgainst(dir), 'bw-board-census.json is stale against the checkout -- run: npm run gen:census -- --dir <bw-board>');
+    assert.ok(existsSync(join(dir, 'scripts/oracle-census.mjs')), `BW_BOARD_DIR=${dir} has no scripts/oracle-census.mjs -- not a cw-board checkout`);
+    assert.doesNotThrow(() => checkAgainst(dir), 'cw-board-census.json is stale against the checkout -- run: npm run gen:census -- --dir <cw-board>');
 });
 
 test('a census script without --snapshot is refused BY NAME, not run into an empty file', () => {
@@ -116,16 +116,16 @@ test('a census script without --snapshot is refused BY NAME, not run into an emp
 
 test('the GUI snapshot module is exactly what the generator renders from the JSON, in overlay and tracked mirror (T8)', () => {
     const want = renderModule(doc);
-    assert.equal(readFileSync(moduleOutput, 'utf8'), want, 'census-snapshot.js is stale against bw-board-census.json — run: npm run gen:census -- --dir <bw-board>');
+    assert.equal(readFileSync(moduleOutput, 'utf8'), want, 'census-snapshot.js is stale against cw-board-census.json — run: npm run gen:census -- --dir <cw-board>');
     assert.equal(readFileSync(moduleMirror, 'utf8'), want, 'the tracked packages/ mirror of census-snapshot.js differs from the overlay');
-    assert.equal(CENSUS_SHA, doc.source.sha, 'the module names the same bw-board sha as the snapshot');
+    assert.equal(CENSUS_SHA, doc.source.sha, 'the module names the same cw-board sha as the snapshot');
     assert.equal(CENSUS_ROWS.length, doc.rows.length, 'the module carries one row per census row');
     for (const r of CENSUS_ROWS) assert.ok(!('via' in r), `${r.id}: the GUI module must not carry the reading box's paths`);
 });
 
 test('explain() shows the tier and each oracle\'s census status, so the GUI and the doc read the same truth (T8)', () => {
     const en = explain('c', 'stc12c5a60s2', 'en');
-    assert.match(en, /tier 2a \(emu8051: standing in bw-board CI\)/, en);
+    assert.match(en, /tier 2a \(emu8051: standing in cw-board CI\)/, en);
     // Presence is a host observation, not a stable property of the source pin.
     // Exercise both explicit input states; never manufacture an installed oracle.
     const elks = CENSUS_ROWS.find(row => row.id === 'elks-image');
@@ -138,7 +138,7 @@ test('explain() shows the tier and each oracle\'s census status, so the GUI and 
             elks.present = present;
             assert.equal(oracleStatus('elks-image'), status);
             const asm = explain('asm', 'i8086', 'en');
-            assert.ok(asm.includes(`simulator: i8086 · tier 2a (8086-vectors: standing in bw-board CI, elks-image: ${label})`), asm);
+            assert.ok(asm.includes(`simulator: i8086 · tier 2a (8086-vectors: standing in cw-board CI, elks-image: ${label})`), asm);
         }
     } finally {
         elks.present = originalPresence;

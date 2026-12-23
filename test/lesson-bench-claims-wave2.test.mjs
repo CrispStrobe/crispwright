@@ -130,10 +130,10 @@ test('measurement-current-burden: 74-ammeter\'s LCD renders what the program pri
     // 6f8d11c5c. What was left was one device model: of the four display kinds
     // this corpus uses, char_lcd_i2c was the ONLY one without a control()
     // handler — and it is the kind 74-ammeter seats. Fixed at the source
-    // 2026-08-24 (bw-board 6df60a5); the lesson is version 3 and asks for the
+    // 2026-08-24 (cw-board 6df60a5); the lesson is version 3 and asks for the
     // display again.
     const {getDevice} = await import(path.join(ROOT,
-        'node_modules/bw-board/src/devices.js'));
+        'node_modules/cw-board/src/devices.js'));
     const {board} = await load('74-ammeter');
     board.advanceTo(50n * MS);
     assert.equal(board.parts.find(p => p.id === 'lcd1').kind, 'char_lcd_i2c');
@@ -165,7 +165,7 @@ test('measurement-resistance: no bare parallel pair is exposed to the probes', a
     board.advanceTo(60n * MS);
     near(board.resistance(netId(board, 'r1', 'a'), netId(board, 'r1', 'b')), 470, 1, 'one resistor alone');
     // Both LED-dominated readings moved with the junction model, not with the
-    // bench: bw-board 74d42338 made LEDs exponential by default, and an
+    // bench: cw-board 74d42338 made LEDs exponential by default, and an
     // ohmmeter's answer across a diode is V/I at its test current. 1806 -> 1664 Ω
     // for one LED, 1982 -> 1803 Ω rail to rail (both -8..-9%, past their bands). Tolerances unchanged; the lesson's measure
     // hint was re-quoted with them.
@@ -356,7 +356,7 @@ test('RESOLVED (was OPEN DEFECT): the discharge switch makes the RC step repeata
     // whose open-at-rest state would read 0 V in the first DC operating point and
     // defeat the benches that show the engine reading the SUPPLY at rest (Wave 6's
     // D23 sentinel, signals-rc-response's hint). vcc is ALSO a control now — a
-    // supply you can turn (bw-board ebf77e9e) — which is orthogonal to this claim:
+    // supply you can turn (cw-board ebf77e9e) — which is orthogonal to this claim:
     // it is the source, not a switch, and the charge-from-rest landmarks below
     // prove the rest state still reads that supply rather than 0 V.
     const controls = circuit.getControls().map(c => (typeof c === 'string' ? {id: c, kind: 'switch'} : c));
@@ -444,7 +444,7 @@ test('OPEN DEFECT: the ohmmeter answers differently depending on which probe is 
     // dominated by the LEDs' low-bias behaviour under the ohmmeter's test
     // current, not by the four 470 ohm resistors. It has followed the junction
     // model every time that moved — 2181.8 before the 2026-09-13 vf-convention
-    // correction (c100c32da), 1981.8 after it, 1803.0 since bw-board 74d42338
+    // correction (c100c32da), 1981.8 after it, 1803.0 since cw-board 74d42338
     // made LEDs exponential
     // (a real model change, -9%, not a refinement the band should absorb). A
     // quantity set by the diode model does not deserve a 0.2% pin; +-40 still

@@ -1,6 +1,6 @@
 # Upstreaming the checkpoint subsystem: what the contract has to say
 
-Measured 2026-09-10 against lite `da05b003c` and bw-board `1f809683e` (the pin).
+Measured 2026-09-10 against lite `da05b003c` and cw-board `1f809683e` (the pin).
 A design note, not a lane. It exists because the obvious plan — upstream the
 diverged files largest first — would upstream a checkpoint *consumer* into a repo
 with no checkpoint *concept*.
@@ -17,7 +17,7 @@ with no checkpoint *concept*.
 dated correction rather than a rewrite: the reasoning is only checkable against
 the tree it was performed on, and silently repainting it would destroy that.
 
-- **The replay half of the cluster went upstream and came back.** bw-board now
+- **The replay half of the cluster went upstream and came back.** cw-board now
   declares the surface in `src/debug-replay-contract.js` and all four targets
   implement BOTH halves; the vendored copies of `emu8051-adapter.js` and
   `i8086-debug.js` have converged on it (Lite `8dd901512`, `6f9b0cc5a`).
@@ -43,7 +43,7 @@ the tree it was performed on, and silently repainting it would destroy that.
 ## Two things to read first: the counts here, and the row that asked for this
 
 **THE LINE COUNTS IN THIS NOTE ARE RAW `diff` COUNTS AND THE REPOSITORY'S ARE NOT.**
-`sync-bw-board.mjs` and `LANES.md` row 380 report a set difference over TRIMMED
+`sync-cw-board.mjs` and `LANES.md` row 380 report a set difference over TRIMMED
 lines, which is order- and whitespace-insensitive. Mine came from
 `diff | grep -c '^>'`. Worked example on `i8086-debug.js`, both measured here:
 
@@ -68,10 +68,10 @@ and a later bump moves it.
 **AND THIS NOTE IS THE ANSWER TO A QUESTION ROW 380 ALREADY ASKED.** Re-derived
 independently by brickwright-lite-0c on 2026-09-10, that row reaches the same place
 by another route: the two purely lite-ahead adapter lines both set
-`machine._unloggedBoardInputs`, `checkpointSupport` appears nowhere in bw-board's
+`machine._unloggedBoardInputs`, `checkpointSupport` appears nowhere in cw-board's
 `src/` at the pin or at the tip, and `machine-checkpoint.js` does not exist there
 at all — "the unit of upstreaming here is the checkpoint subsystem, not five
-adapter lines, and that needs a design conversation with bw-board rather than a
+adapter lines, and that needs a design conversation with cw-board rather than a
 patch." This is that conversation. Two derivations, one answer, neither depending
 on the other.
 
@@ -206,7 +206,7 @@ carried through the factory's dynamic dispatch — more coupling, expressed as l
 The cost is real and stated: upstream acquires a 69-line module it does not
 currently use, and two lite files import it back through the vendored tree. That
 direction is already established — `bw-debug/debug-runner.js` imports
-`../bw-board/resolve-netlist.js` today — so it is normal rather than novel.
+`../cw-board/resolve-netlist.js` today — so it is normal rather than novel.
 
 `conditional-cycle-provider.js` is the stronger half and does not depend on this
 argument: it has exactly one vendored consumer, `w65c02-cycle-provider.js`, which

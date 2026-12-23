@@ -7,7 +7,7 @@
  * no 8086 back end and is not about to grow one — the same reason
  * `bw-asm/assemble-route.js` had to open a local assembler route. So the
  * blocks a learner writes reach an 8086 by being lowered HERE, to the MASM
- * subset `bw-board/i8086-asm.js` already assembles, and handed to the same
+ * subset `cw-board/i8086-asm.js` already assembles, and handed to the same
  * `requestAssembly` the ASM tab uses. No network is involved at any point,
  * which is the whole claim: this button works on a train.
  *

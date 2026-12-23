@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {ControllerPanel} from 'bw-board';
+import {ControllerPanel} from 'cw-board';
 import {aceKimLicenses, aceKimMedia, createLibraryAceKim, readAceKimFirmware} from '../overlay/scratch-gui/src/lib/bw-machines/ace-kim-library.js';
 import {addAceKimFace, isAceKimFace, isAceKimFaceVisible} from '../overlay/scratch-gui/src/lib/controller-machine-faces.js';
 

@@ -5,7 +5,7 @@ import {randomUUID} from 'node:crypto';
 import {readFile, writeFile, unlink} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
-import {ControllerPanel} from 'bw-board/controller.js';
+import {ControllerPanel} from 'cw-board/controller.js';
 import {startChip8Clock} from '../overlay/scratch-gui/src/lib/bw-machines/chip8.js';
 import {addChip8Face, isChip8Face} from '../overlay/scratch-gui/src/lib/controller-machine-faces.js';
 

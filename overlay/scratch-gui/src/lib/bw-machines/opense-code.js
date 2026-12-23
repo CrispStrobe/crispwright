@@ -31,7 +31,7 @@ export async function compileOpenSeBasic (source, signal) {
 const loadKeys = [['l'], ['o'], ['a'], ['d'], ['space'], ['sym', 'p'], ['sym', 'p'], ['enter']];
 
 export async function loadOpenSeTapeAtStartup (machine, signal) {
-    const {zxScreenText} = await import('bw-board/zx-ula.js');
+    const {zxScreenText} = await import('cw-board/zx-ula.js');
     const deadline = machine.tMs + 3000;
     while (!zxScreenText(machine.mem).some(line => line.includes('Nine Tiles Networks Ltd'))) {
         signal?.throwIfAborted();

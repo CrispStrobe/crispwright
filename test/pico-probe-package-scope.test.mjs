@@ -21,6 +21,6 @@ test('Pico probe refuses missing GUI packages without root or copied-source fall
     mkdirSync(path.join(gui, 'node_modules/rp2040js'), {recursive: true});
     result = run();
     assert.equal(result.status, 1);
-    assert.match(result.stderr, /no bw-board adapter under/);
+    assert.match(result.stderr, /no cw-board adapter under/);
     assert.match(result.stderr, /does not substitute root packages/);
 });

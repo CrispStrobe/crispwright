@@ -2,14 +2,14 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {BoardImpl} from 'bw-board/board.js';
-import {registerAllDevices} from 'bw-board/register-all.js';
-import {inferNetlist, checkWiring} from 'bw-board/infer-netlist.js';
-import {getDevice} from 'bw-board/devices.js';
-import {createM6502Adapter} from 'bw-board/m6502-adapter.js';
-import {EATER6502, GPASCAL} from 'bw-board/m6502-machine.js';
-import {setEngine} from 'bw-circuit-ui/engine.js';
-import {Circuit} from 'bw-circuit-ui/model/circuit.js';
+import {BoardImpl} from 'cw-board/board.js';
+import {registerAllDevices} from 'cw-board/register-all.js';
+import {inferNetlist, checkWiring} from 'cw-board/infer-netlist.js';
+import {getDevice} from 'cw-board/devices.js';
+import {createM6502Adapter} from 'cw-board/m6502-adapter.js';
+import {EATER6502, GPASCAL} from 'cw-board/m6502-machine.js';
+import {setEngine} from 'cw-circuit-ui/engine.js';
+import {Circuit} from 'cw-circuit-ui/model/circuit.js';
 
 const [profile, path] = process.argv.slice(2);
 const config = {eater: EATER6502, gpascal: GPASCAL}[profile];

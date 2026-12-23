@@ -6,7 +6,7 @@ import {spawnSync} from 'node:child_process';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {loadCircuitModel} from '../scripts/lib/polarity-oracle.mjs';
-import {REFUSED} from '../overlay/scratch-gui/src/lib/bw-parts/profiles.js';
+import {REFUSED} from '../overlay/scratch-gui/src/lib/cw-parts/profiles.js';
 
 const root = path.resolve(import.meta.dirname, '..');
 const fixture = JSON.parse(readFileSync(
@@ -17,7 +17,7 @@ test('the exact installed packages expose and solve the physical ADP7118', async
     assert.deepEqual(findings(), [], 'The dependency lock follows the reviewed package pins');
 
     const sidecar = JSON.parse(readFileSync(
-        path.join(root, 'node_modules/bw-circuit-ui/src/parts-data/adp7118.json'), 'utf8'));
+        path.join(root, 'node_modules/cw-circuit-ui/src/parts-data/adp7118.json'), 'utf8'));
     assert.equal(sidecar.kind, 'adp7118');
     assert.deepEqual(sidecar.terminals.map(pin => pin.name), terminals);
     assert.equal(Object.hasOwn(sidecar, 'footprint'), false,
@@ -54,7 +54,7 @@ test('installed Lite packages CLI measures every startup sample and the independ
         const input = path.join(dir, 'startup.json'), csv = path.join(dir, 'startup.csv');
         const receiptPath = path.join(dir, 'receipt.json');
         writeFileSync(input, JSON.stringify(startupFixture()));
-        const result = spawnSync(process.execPath, [path.join(root, 'node_modules/bw-circuit-ui/bin/bwc.mjs'),
+        const result = spawnSync(process.execPath, [path.join(root, 'node_modules/cw-circuit-ui/bin/bwc.mjs'),
             'measure', input, '--scope', 'u1.vout_1,gnd.gnd', '--meter', 'voltage:u1.vout_1,gnd.gnd',
             '--duration', '1200us', '--rate', '100kHz', '--csv', csv, '--receipt', receiptPath, '--json'],
         {encoding: 'utf8', env, timeout: 30000});
@@ -87,12 +87,12 @@ test('installed Lite packages CLI measures every startup sample and the independ
         assert.ok(Math.abs(report.meters[0].reading.siValue - mean) < .0001);
         assert.ok(Math.abs(report.meters[0].reading.siValue - report.scope[0].summary.lastVolts) > .5);
         const receipt = JSON.parse(readFileSync(receiptPath, 'utf8'));
-        const cuiPackage = JSON.parse(readFileSync(path.join(root, 'node_modules/bw-circuit-ui/package.json'), 'utf8'));
+        const cuiPackage = JSON.parse(readFileSync(path.join(root, 'node_modules/cw-circuit-ui/package.json'), 'utf8'));
         assert.equal(receipt.engine.selection, 'installed package');
         assert.equal(receipt.invocation.BW_BOARD, null);
         // The CLI reports its own development declaration separately from the
         // observed installed engine; a consumer pin bump does not rewrite CUI.
-        assert.equal(receipt.engine.declaredPackageSpec, cuiPackage.devDependencies['bw-board']);
+        assert.equal(receipt.engine.declaredPackageSpec, cuiPackage.devDependencies['cw-board']);
         assert.deepEqual(receipt.report, report);
     } finally {rmSync(dir, {recursive: true, force: true});}
 });
@@ -104,7 +104,7 @@ test('installed startup refusals suppress CLI publication and invalidate caught 
         for (const [ohms, farads] of [[10, 2.2e-6], [500, 22e-6]]) {
             const input = path.join(dir, 'refused.json'), csv = path.join(dir, 'refused.csv');
             writeFileSync(input, JSON.stringify(startupFixture(ohms, farads)));
-            const result = spawnSync(process.execPath, [path.join(root, 'node_modules/bw-circuit-ui/bin/bwc.mjs'),
+            const result = spawnSync(process.execPath, [path.join(root, 'node_modules/cw-circuit-ui/bin/bwc.mjs'),
                 'measure', input, '--scope', 'u1.vout_1,gnd.gnd', '--duration', '1200us',
                 '--rate', '100kHz', '--csv', csv, '--json'], {encoding: 'utf8', env, timeout: 30000});
             assert.equal(result.status, 2, result.stderr);

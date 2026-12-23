@@ -13,7 +13,7 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..');
-const cli = path.join(root, 'node_modules/bw-circuit-ui/bin/bwc.mjs');
+const cli = path.join(root, 'node_modules/cw-circuit-ui/bin/bwc.mjs');
 const T_END = 5e-3, DT = 1e-6, LEVEL = 0.5, W = 2 * Math.PI * 1e3;
 const TOL = {rawV: 1e-5, triggerS: 1e-8, meterV: 1e-6, meterI: 1e-8};
 

@@ -64,7 +64,7 @@ async function buildRoutes (src, {removeDosWait = false} = {}) {
     const {compileC8086} = await import(new URL('bw-asm/assemble-route.js', L).href);
     const seams = {compileC: nodeCompileC};
     if (removeDosWait) {
-        const {assemble} = await importPackageSource('bw-board/i8086-asm.js');
+        const {assemble} = await importPackageSource('cw-board/i8086-asm.js');
         seams.assembleLocal = async source => assemble(source.replace(
             /    mov ah, 86h\n    int 15h/, '    nop\n    nop'),
         {variant: '80186', setcc: true});

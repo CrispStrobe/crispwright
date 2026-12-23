@@ -15,7 +15,7 @@ import {EXECUTION_MODES, newMachineConfig, validateMachineConfig} from './machin
 
 // ── DOSBox .conf ────────────────────────────────────────────────────────────
 //
-// Reuses the mapping shape bw-board's run-dos.mjs `importDosboxConf` already
+// Reuses the mapping shape cw-board's run-dos.mjs `importDosboxConf` already
 // defines — `{program, preset, variant, cycles, machine}` from the [dosbox]
 // machine key, [cpu] cycles/cputype, and the [autoexec] mount+program — but
 // reads TEXT (run-dos reads a file path; the GUI has the text in hand).

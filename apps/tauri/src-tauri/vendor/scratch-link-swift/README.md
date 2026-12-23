@@ -1,7 +1,7 @@
 # scratch-link (Swift) — vendored, unmodified
 
 The **original** Scratch Link BLE/BT session implementation, vendored so that
-Brickwright can offer it as a connection path on iOS and macOS beside its own.
+CrispWright can offer it as a connection path on iOS and macOS beside its own.
 
 ## Why it is here
 
@@ -33,7 +33,7 @@ whatever you are updating them to.
 `TRADEMARK` is vendored alongside because clause 3 and the trademark file are
 the obligations that come with the code: the Scratch name, logo and characters
 may not be used to endorse or promote a derived product. We vendor the code and
-none of the branding — Brickwright ships its own robot, not the cat.
+none of the branding — CrispWright ships its own robot, not the cat.
 
 ## Modifications
 

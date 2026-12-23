@@ -1,6 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {Kim1Video} from 'bw-circuit-ui/components/Kim1Video.jsx';
-import {Kim1Panel} from 'bw-circuit-ui/components/Kim1Panel.jsx';
+import {Kim1Video} from 'cw-circuit-ui/components/Kim1Video.jsx';
+import {Kim1Panel} from 'cw-circuit-ui/components/Kim1Panel.jsx';
 import {deliverTrainerExample} from '../../lib/trainer-example-input.js';
 
 /** Every KIM-1 view controls the device on the Circuit tab's board. */

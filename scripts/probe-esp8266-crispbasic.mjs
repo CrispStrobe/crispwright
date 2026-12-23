@@ -35,7 +35,7 @@ END
 `;
     const image = new Uint8Array(await buildEsp8266Basic({source, work: buildDir, runtimePath: runtimeDir, compiler,
         heapTest: fileURLToPath(new URL('../test/fixtures/esp8266-crispbasic/heap-contract.c', import.meta.url))}));
-    const {createDebugTarget} = await import(pathToFileURL(join(packageSourceRoot('bw-board'), 'index.js')).href);
+    const {createDebugTarget} = await import(pathToFileURL(join(packageSourceRoot('cw-board'), 'index.js')).href);
     const edges = [];
     let now = 0n;
     const board = {

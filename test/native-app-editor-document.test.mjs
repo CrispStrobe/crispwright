@@ -6,7 +6,7 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import test from 'node:test';
 import JSZip from 'jszip';
-import {ControllerPanel} from 'bw-board/controller.js';
+import {ControllerPanel} from 'cw-board/controller.js';
 import {nativeArcadeEditor, saveNativeArcadeEditorProject, nativeArcadeProjectContext,
     NATIVE_ARCADE_PROJECT_DATE, NATIVE_ARCADE_PROJECT_SVG} from './helpers/native-app-editor-document.mjs';
 import {addCodeProjection, selectCodeDocumentLanguage}

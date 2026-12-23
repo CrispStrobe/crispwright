@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
-import {decodeDisplay} from 'bw-board/display-decode.js';
+import {decodeDisplay} from 'cw-board/display-decode.js';
 
 // Edge-pad numbers match the BBCmicrobitV2 Arduino variant. LabWired uses
 // the corresponding nRF52833 GPIO names for the display control lines.

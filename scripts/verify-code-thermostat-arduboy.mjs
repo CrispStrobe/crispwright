@@ -69,7 +69,7 @@ try {
     await designer.click();
     await page.waitForFunction(() => {
         const board = window.__circuit?.board;
-        // Build is the power switch's off position (bw-circuit-ui, owner 2026-12-08).
+        // Build is the power switch's off position (cw-circuit-ui, owner 2026-12-08).
         return board?.getPinState('PB0')?.mode === 'input' && board.powered === false && board.ledBrightnessNow('LED_heater') === 0;
     });
     assert.equal(await designer.getAttribute('aria-checked'), 'true');

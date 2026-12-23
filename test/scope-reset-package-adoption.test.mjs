@@ -24,7 +24,7 @@ async function bench(sine = false) {
     circuit.setPower(true);
     const board = circuit.board;
     const signal = board.nets.find(n => n.terminals.some(t => t.part === 'V' && t.terminal === 'pos')).id;
-    const {armBoardForRun} = await import(path.join(root, 'node_modules/bw-circuit-ui/src/model/simulation.js'));
+    const {armBoardForRun} = await import(path.join(root, 'node_modules/cw-circuit-ui/src/model/simulation.js'));
     const reset = () => armBoardForRun({board, parts: circuit.parts, wires: circuit.wires,
         setPin: () => assert.fail('passive circuit must not invent MCU pins')});
     return {board, signal, reset};
@@ -82,7 +82,7 @@ test('installed motor fixture completes startup, off and restart with the public
     assert.equal(circuit.netlistError, null);
     circuit.setPower(true);
     const board = circuit.board;
-    const {armBoardForRun} = await import(path.join(root, 'node_modules/bw-circuit-ui/src/model/simulation.js'));
+    const {armBoardForRun} = await import(path.join(root, 'node_modules/cw-circuit-ui/src/model/simulation.js'));
     armBoardForRun({board, parts: circuit.parts, wires: circuit.wires,
         setPin: (...args) => board.setPin(...args)});
     board.setPin('P1.0', 'pushpull', false);

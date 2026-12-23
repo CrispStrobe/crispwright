@@ -197,7 +197,7 @@ class GalleryArtworkIndexesPlugin {
 }
 
 /**
- * bw-circuit-ui loads each part kind's art lazily with
+ * cw-circuit-ui loads each part kind's art lazily with
  * `import(/* webpackChunkName: "part-art-[request]" *\/ ...)` (part-art-loader.js, pin 7f98562f):
  * ~220 named chunks, and webpack's chunk-filename runtime in the FIRST LOAD carries an
  * id->name entry for every named chunk (~9 KiB for these). Unnamed, they fall back to
@@ -305,7 +305,7 @@ const baseConfig = new ScratchWebpackConfigBuilder(
                 // stripped by the NormalModuleReplacementPlugin below. The
                 // prefix has to go first: an unknown SCHEME fails before
                 // resolution ever runs, so a fallback alone cannot catch it.
-                // bw-board's riscv-cc-wasm.js does the same for the RISC-V C
+                // cw-board's riscv-cc-wasm.js does the same for the RISC-V C
                 // compiler: a `fetch` guard picks the browser road (new URL +
                 // fetch of the .wasm) and its dead Node road imports
                 // `node:fs/promises` — parsed, never run — so `fs/promises`
@@ -357,7 +357,7 @@ const baseConfig = new ScratchWebpackConfigBuilder(
         // A BUILD-TIME flag, not a runtime toggle, on purpose: webpack
         // dead-code-eliminates the branch, so an off build carries no tab, no
         // chunk and no gate-level dependency at all. First-load payload measured
-        // 5.53 MB and ratchets against 7 (see bw-board target-kinds.js), which a
+        // 5.53 MB and ratchets against 7 (see cw-board target-kinds.js), which a
         // runtime toggle could not promise. Enabling it by DEFAULT is a separate,
         // later decision that may never be taken -- see docs/TANG-NANO.md.
         'process.env.BW_ENABLE_CAD': JSON.stringify(process.env.BW_ENABLE_CAD === '1'),
@@ -388,7 +388,7 @@ const baseConfig = new ScratchWebpackConfigBuilder(
         'process.env.BW_SYNTHESIS_ENDPOINT': JSON.stringify(process.env.BW_SYNTHESIS_ENDPOINT || null),
         // The hosted RISC-V C-compile endpoint (services/riscv-cc/). Null unless a
         // deployment is configured, which keeps the C route an honest refusal.
-        // RISC-V C compiles IN THE BROWSER (bw-board's riscv-cc-wasm) — no
+        // RISC-V C compiles IN THE BROWSER (cw-board's riscv-cc-wasm) — no
         // endpoint needed. This is only the FALLBACK the C route uses if the
         // in-browser compiler cannot load: stc-compiler's hosted /compile, which
         // riscv-compile.js tolerates. Override with BW_RISCV_CC_ENDPOINT.
@@ -758,11 +758,11 @@ cfgs.forEach(c => {
     if (babelRule) {
         const origExclude = babelRule.exclude || [];
         // The base rule (scratch-webpack-configuration) excludes node_modules EXCEPT paths
-        // containing "scratch". bw-board and bw-circuit-ui are our own upstream repos taken
+        // containing "scratch". cw-board and cw-circuit-ui are our own upstream repos taken
         // as git-sha packages (vendor-pins.json -> integrate.mjs -> package.json), and
-        // bw-circuit-ui is JSX: without this `not:` term the designer does not parse at
+        // cw-circuit-ui is JSX: without this `not:` term the designer does not parse at
         // all, and the engine ships without preset-env. Same treatment as scratch-*.
-        const OWN_PACKAGES = /node_modules[\\/](bw-board|bw-circuit-ui)[\\/]/;
+        const OWN_PACKAGES = /node_modules[\\/](cw-board|cw-circuit-ui)[\\/]/;
         babelRule.exclude = [
             ...origExclude.map(e => (e && Array.isArray(e.and) && Array.isArray(e.not))
                 ? {...e, not: [...e.not, OWN_PACKAGES]}

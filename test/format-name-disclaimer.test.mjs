@@ -2,7 +2,7 @@
  * ROADMAP §3.5 item 3: the Circuit tab's import/export menus name other
  * makers' file formats (nominative use), so the "Not affiliated" disclaimer
  * must name them too -- in README and in both store descriptions. The names
- * are DERIVED from the menus the app renders (bw-circuit-ui's importer list
+ * are DERIVED from the menus the app renders (cw-circuit-ui's importer list
  * and exporter registry), so a format added upstream reds here until the
  * disclaimer names it or it is shown to be generic.
  */
@@ -14,7 +14,7 @@ import {fileURLToPath} from 'node:url';
 import {packageSourceRoot} from './helpers/package-source.mjs';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const UI = packageSourceRoot('bw-circuit-ui');
+const UI = packageSourceRoot('cw-circuit-ui');
 
 // Leading words of menu labels that are nobody's mark: descriptive words, and
 // open formats/languages (SPICE, LaTeX, Gerber).

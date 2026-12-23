@@ -329,8 +329,8 @@ Physical-board execution remains unqualified.
 
 Add an optional **micro:bit V2 + ST7735R TFT** simulator route for
 CrispBASIC. Use the existing nRF52 SPI master and ST7735R display models.
-Start with the micro:bit YAML in `bw-board/src/labwired-catalog.js` and the
-SPI header in `bw-circuit-ui/src/parts-data/microbit_breakout.json`. The
+Start with the micro:bit YAML in `cw-board/src/labwired-catalog.js` and the
+SPI header in `cw-circuit-ui/src/parts-data/microbit_breakout.json`. The
 breakout labels P13 as SCK, P14 as MISO and P15 as MOSI. Define and document
 the CS, D/C and reset connections in the same board contract consumed by
 the firmware build and the example circuit.

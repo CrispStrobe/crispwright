@@ -159,7 +159,7 @@ const designerLang = locale => (String(locale || 'en').slice(0, 2) === 'de' ? 'd
 const WarningsBody = ({drc, ui, locale, onSelect}) => {
     const view = warningsView(locale, drc);
     if (view.kind === 'empty') return <EmptyState view={view} locale={locale} onSelect={onSelect} />;
-    // The vendor panel words each finding for the language (bw-circuit-ui src/i18n/drc-de.js).
+    // The vendor panel words each finding for the language (cw-circuit-ui src/i18n/drc-de.js).
     if (ui && ui.DrcPanel) return <ui.DrcPanel warnings={view.warnings} lang={designerLang(locale)} />;
     // The data is real even when the vendor panel is not in the build; show it plainly.
     return (

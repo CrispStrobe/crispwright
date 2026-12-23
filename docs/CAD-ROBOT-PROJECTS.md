@@ -554,7 +554,7 @@ value.
 
 ### Circuit stamping setup
 
-[bw-board master](https://github.com/CrispStrobe/cw-board/commit/1d8699a81f1864d8708f6bbe516ef8179b07eef3)
+[cw-board master](https://github.com/CrispStrobe/cw-board/commit/1d8699a81f1864d8708f6bbe516ef8179b07eef3)
 now reuses the static solver classifications, resolves each device's
 terminal map once per stamp, and only copies a drive map when an
 explicit rail actually suppresses an opted-in board supply. All 85

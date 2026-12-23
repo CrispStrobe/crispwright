@@ -41,8 +41,8 @@ export const microbitTftWiredRunAvailable = (device, toolchains = remoteToolchai
 
 export async function microbitV2HexToElf (hex) {
     const [{hexToSegments}, {binToElf}] = await Promise.all([
-        import(/* webpackChunkName: "labwired-catalog" */ 'bw-board/hex-app-region.js'),
-        import(/* webpackChunkName: "labwired-catalog" */ 'bw-board/bin-to-elf.js')]);
+        import(/* webpackChunkName: "labwired-catalog" */ 'cw-board/hex-app-region.js'),
+        import(/* webpackChunkName: "labwired-catalog" */ 'cw-board/bin-to-elf.js')]);
     const [first, ...rest] = hexToSegments(hex);
     if (!first || first.addr !== 0 || first.data.length < 8) throw new Error('The image has no micro:bit V2 reset vector.');
     return binToElf(first.data, {loadAddress: 0, extraSegments: rest.map(({addr, data}) => ({address: addr, bytes: data}))});

@@ -15,7 +15,7 @@ import {parseCst} from '../overlay/scratch-gui/src/lib/bw-fpga/cst.js';
 import {bridge} from '../overlay/scratch-gui/src/lib/bw-fpga/port-bridge.js';
 
 const require = createRequire(import.meta.url);
-const TANG = require('bw-circuit-ui/parts-data/tang_nano_20k.json');
+const TANG = require('cw-circuit-ui/parts-data/tang_nano_20k.json');
 
 test('there are a few examples and each has verilog + a matching cst', () => {
     assert.ok(EXAMPLES.length >= 3, 'a blank box wants more than one way in');

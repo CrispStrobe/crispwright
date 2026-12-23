@@ -28,7 +28,7 @@
  * nothing.
  *
  * THE BINDING LINE HAD NO TOGGLE. The flag itself is panel-level and lives in
- * the serialised shape, which belongs to bw-board: it landed there as
+ * the serialised shape, which belongs to cw-board: it landed there as
  * `hideBindings`, with its own round-trip gate written against that panel's
  * history of losing `mode` from toJSON for a year. It arrived here with the pin
  * bump, and the control is wired as of that commit -- until then it was
@@ -46,7 +46,7 @@ import { readFileSync, readdirSync, mkdtempSync, mkdirSync, writeFileSync, rmSyn
 import { join, dirname, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { ControllerPanel } from 'bw-board/controller.js';
+import { ControllerPanel } from 'cw-board/controller.js';
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const VIEW = join(repo, 'overlay', 'scratch-gui', 'src', 'components',
@@ -167,7 +167,7 @@ test('removing a widget that is not there is refused, not silently ignored', () 
 
 test('the view reads the panel flag, and the control can reach the panel', () => {
     // The wiring half. The flag's own behaviour -- default, emit, round trip --
-    // is bw-board's and is gated there; duplicating it here would be a second
+    // is cw-board's and is gated there; duplicating it here would be a second
     // claim about the same fact, going stale on its own schedule.
     const src = readFileSync(VIEW, 'utf8');
     assert.match(src, /hideBindings=\{panel\.hideBindings\}/,

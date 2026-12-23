@@ -227,7 +227,7 @@ for (const [label, image] of [
 
 function initialReplayFixture (pending = {type: 'asm', detail: {}, stoppedAtRunToken: 2}, runToken = 2) {
     const start = panel.indexOf('        const pending = window.__bwPendingMedia;', panel.indexOf('    componentDidMount () {'));
-    const end = panel.indexOf('        // The menu comes from bw-board', start);
+    const end = panel.indexOf('        // The menu comes from cw-board', start);
     const mount = new Function('window', panel.slice(start, end));
     const sync = new Function('prevProps', 'initial',
         scopeAfter(panel, 'syncProjectTokens (prevProps, initial) {').slice(1, -1));

@@ -80,7 +80,7 @@ describe('the labwired attach path', () => {
         const src = readFileSync(RUNNER, 'utf8');
         const attach = scopeAfter(src, 'async function attachLabwiredTarget ');
         const call = scopeAfter(attach, "await createDebugTarget('labwired', {");
-        // THE documented mistake (bw-board LABWIRED-BRIDGE.md §0). Handing the
+        // THE documented mistake (cw-board LABWIRED-BRIDGE.md §0). Handing the
         // factory a header map means two descriptions of one bench with nothing
         // checking they agree, and — because the factory derives all four only
         // when they are ABSENT — it silently skips the derivation, so the

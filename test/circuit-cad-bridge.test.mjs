@@ -2,8 +2,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {EventEmitter} from 'node:events';
-import {BoardImpl} from 'bw-board';
-import {registerDCMotor} from 'bw-board/devices/dc-motor';
+import {BoardImpl} from 'cw-board';
+import {registerDCMotor} from 'cw-board/devices/dc-motor';
 import {installCircuitCadBridge} from '../overlay/scratch-gui/src/lib/bw-cad-circuit/bridge.js';
 registerDCMotor();
 test('Stop cuts power during preparation; an old acquisition cannot change a restarted run',async()=>{

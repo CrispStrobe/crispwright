@@ -1,5 +1,5 @@
-// Static-asset provenance transaction: every vendored bw-board static record is
-// re-admitted (or refused by name, before any write) when the bw-board pin moves.
+// Static-asset provenance transaction: every vendored cw-board static record is
+// re-admitted (or refused by name, before any write) when the cw-board pin moves.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
@@ -18,7 +18,7 @@ const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 function fixture (t) {
     const root = mkdtempSync(path.join(tmpdir(), 'static-provenance-'));
     t.after(() => rmSync(root, {recursive: true, force: true}));
-    writeFileSync(path.join(root, 'vendor-pins.json'), JSON.stringify({'bw-board': OLD}));
+    writeFileSync(path.join(root, 'vendor-pins.json'), JSON.stringify({'cw-board': OLD}));
     const supplier = {[OLD]: new Map(), [NEW]: new Map()};
     for (const rec of STATIC_RECORDS) {
         for (const base of ['overlay/scratch-gui', ...(rec.trackedMirror ? ['packages/scratch-gui'] : [])]) {
@@ -46,7 +46,7 @@ test('real tree: every static record matches the pin, its asset bytes and its tr
     assert.deepEqual(checkStaticProvenance({root: ROOT}), STATIC_RECORDS.map(rec => rec.record));
 });
 
-test('registry covers every overlay static record that declares a bw-board pin', () => {
+test('registry covers every overlay static record that declares a cw-board pin', () => {
     assert.deepEqual(STATIC_RECORDS.map(rec => rec.record).sort(), [
         'static/dos/msdos200-base.provenance.json', 'static/roms/cpm-roms.provenance.json',
         'static/roms/free-386-bios.provenance.json']);
@@ -55,7 +55,7 @@ test('registry covers every overlay static record that declares a bw-board pin',
 test('admission re-admits all records to the new pin, changing only bwBoardPin', t => {
     const {root, readSupplier} = fixture(t);
     const before = STATIC_RECORDS.map(rec => JSON.parse(readFileSync(path.join(root, 'overlay/scratch-gui', rec.record), 'utf8')));
-    writeFileSync(path.join(root, 'vendor-pins.json'), JSON.stringify({'bw-board': NEW}));
+    writeFileSync(path.join(root, 'vendor-pins.json'), JSON.stringify({'cw-board': NEW}));
     assert.throws(() => checkStaticProvenance({root}), /stale.*bwBoardPin/, 'stale control: moved pin, unadmitted records');
     const written = admitStaticProvenance({root, readSupplier});
     assert.equal(written.length, 5, 'three overlay records plus two tracked mirrors');
@@ -70,7 +70,7 @@ test('admission re-admits all records to the new pin, changing only bwBoardPin',
 
 const refuses = (t, mutate, pattern) => {
     const ctx = fixture(t);
-    writeFileSync(path.join(ctx.root, 'vendor-pins.json'), JSON.stringify({'bw-board': NEW}));
+    writeFileSync(path.join(ctx.root, 'vendor-pins.json'), JSON.stringify({'cw-board': NEW}));
     mutate(ctx);
     const read = rel => { try { return readFileSync(path.join(ctx.root, rel), 'utf8'); } catch { return null; } };
     const files = STATIC_RECORDS.flatMap(rec => ['overlay', 'packages'].map(base => `${base}/scratch-gui/${rec.record}`));

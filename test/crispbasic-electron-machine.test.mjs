@@ -102,7 +102,7 @@ test('Screen decodes interleaved colour planes, downward bytes, origin wrap and 
 });
 
 // Seven independent, normalized frame digests from the board reference run.
-// https://github.com/CrispStrobe/bw-board/blob/02f1caed17172e2cb2cd365e937b678ab408aa06/test/fixtures/electron-reference.json
+// https://github.com/CrispStrobe/cw-board/blob/02f1caed17172e2cb2cd365e937b678ab408aa06/test/fixtures/electron-reference.json
 const frameDigests = [
     '656006c84d14173e3b34c1962b046a679bbad772596d3a7b89250d2ef6475676',
     '30ccb6792f81dd0c380c55dae3858c9f027cd0eb23e27ca50d06575bdafee78b',

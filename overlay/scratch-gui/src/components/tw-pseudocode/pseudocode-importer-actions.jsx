@@ -1703,9 +1703,9 @@ ${pseudo}`;
     },
 
     async blinkCircuitConfig (family, model) {
-        const {extractMachine} = await import('bw-circuit-ui/model/machine-extract.js');
+        const {extractMachine} = await import('cw-circuit-ui/model/machine-extract.js');
         if (family === '6502') {
-            const {extract6502Machine} = await import('bw-board/m6502-extract.js');
+            const {extract6502Machine} = await import('cw-board/m6502-extract.js');
             const result = extractMachine(model, {extract6502Machine});
             const resetVector = result.regions?.some(region => region.kind === 'rom' &&
                 region.start === 0x8000 && region.end === 0xffff);
@@ -1713,7 +1713,7 @@ ${pseudo}`;
                 return {clockHz: 1000000, regions: result.regions, chips: result.chips};
             }
         } else {
-            const {extractZ80Machine} = await import('bw-board/z80-extract.js');
+            const {extractZ80Machine} = await import('cw-board/z80-extract.js');
             const result = extractMachine(model, {extractZ80Machine});
             if (result.ok && result.ports?.some(port => port.kind === 'latch' && port.at === 0)) {
                 return {clockHz: 7372800, regions: result.regions, ports: result.ports};
@@ -2243,7 +2243,7 @@ ${pseudo}`;
      * local compiler or no C on this device at all.
      *
      * SmallerC (BSD-2, compiled to WASM) emits NASM `bits 16`;
-     * `bw-board/i8086-asm.js` grew a NASM front end; `requestCBuild` is the
+     * `cw-board/i8086-asm.js` grew a NASM front end; `requestCBuild` is the
      * one place that decides those two are what an `i8086` C build means. The
      * image then travels the SAME `bw-asm-rom-ready` → circuit-tab →
      * debug-panel path that ▶ Assemble & Run and ▶ Run on 8086 use. Nothing
@@ -2616,7 +2616,7 @@ ${pseudo}`;
     /**
      * Compile BASIC and run it on a REAL booted MS-DOS 2.0 kernel (not the fast
      * INT 21h service bench): the same requestBasicBuild produces the .COM, the
-     * browser-safe FAT12 injector (bw-board/dos-fat-inject) drops it as PROG.COM
+     * browser-safe FAT12 injector (cw-board/dos-fat-inject) drops it as PROG.COM
      * onto a copy of the prebuilt MIT MS-DOS 2.0 boot image (a static asset), and
      * the DOS bench boots that disk — the boot sector loads IO.SYS -> MSDOS.SYS
      * -> COMMAND.COM, which runs PROG from AUTOEXEC.BAT. Nothing here touches
@@ -2644,7 +2644,7 @@ ${pseudo}`;
         let disk;
         try {
             const [inj, res] = await Promise.all([
-                import(/* webpackChunkName: "bw-debug-i8086" */ 'bw-board/dos-fat-inject.js'),
+                import(/* webpackChunkName: "bw-debug-i8086" */ 'cw-board/dos-fat-inject.js'),
                 fetch('static/dos/msdos200-base.img', {signal: build.signal}),
             ]);
             if (!build.current()) { build.finish(); return; }
@@ -2678,7 +2678,7 @@ ${pseudo}`;
      * .EXE (media-lab project `ubasic-dos`, shipped here as static/roms/ubasic.exe).
      *
      * The mechanism is dos-compile.js: `runDosToolchain('ubasic', …)` mounts the
-     * user's program as PROG.BAS on the DOS disk, runs UBASIC.EXE on the bw-board
+     * user's program as PROG.BAS on the DOS disk, runs UBASIC.EXE on the cw-board
      * 8086 DOS service bench (INT 21h file I/O), and the interpreter reads PROG.BAS
      * and PRINTS as it runs. Being an interpreter it produces no output FILE, so
      * the screen comes back on the compile stage. The interpreter needs the 80186
@@ -3754,7 +3754,7 @@ ${pseudo}`;
             // someone actually runs with the simulated-board driver, and the bundle is
             // already large enough that everything optional should stay out of the entry.
             const {BoardImpl, inferNetlist} =
-                await import(/* webpackChunkName: "bw-board" */ 'bw-board');
+                await import(/* webpackChunkName: "cw-board" */ 'cw-board');
             const stc = this.currentStc();
             if (!stc || !(stc.pins || []).length) {
                 buf.push('simulated board: the project declares no PINs, so there is nothing to wire.\n');

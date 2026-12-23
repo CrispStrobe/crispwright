@@ -1,9 +1,9 @@
 /**
  * The part-profile registry (plan P1) kept honest against the code.
  *
- * lib/bw-parts/profiles.js is a reviewed table; this is what stops it drifting
- * from bw-board's device registry and the sb3-creator emitter. Four checks:
- *   (1) every bw-board device id has a profile or a named refusal — red by name
+ * lib/cw-parts/profiles.js is a reviewed table; this is what stops it drifting
+ * from cw-board's device registry and the sb3-creator emitter. Four checks:
+ *   (1) every cw-board device id has a profile or a named refusal — red by name
  *       for any that does not, so a new part cannot land uncatalogued.
  *   (2) verbs and the emitter agree both ways: every verb a profile lists exists
  *       in the emitter, and every hardware verb the emitter has is catalogued.
@@ -24,15 +24,15 @@ import {fileURLToPath} from 'node:url';
 import {
     VERBS, VERB_FAMILIES, FAMILY, PROGRAMMABLE, REFUSED, REFUSED_DOCUMENTED,
     SECTIONS, REASON
-} from '../overlay/scratch-gui/src/lib/bw-parts/profiles.js';
-import {registerAllDevices} from 'bw-board/register-all.js';
-import {registeredKinds} from 'bw-board/devices.js';
+} from '../overlay/scratch-gui/src/lib/cw-parts/profiles.js';
+import {registerAllDevices} from 'cw-board/register-all.js';
+import {registeredKinds} from 'cw-board/devices.js';
 import {deriveVerbFamilies, buildPartProfiles, checkPartProfiles, stubbed8051, MACHINE_BUS, usesOf} from '../scripts/gen-part-profiles.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..');
 const EMITTER = join(repo, 'overlay/scratch-gui/src/lib/sb3-creator.js');
-const DEVICES = join(repo, 'node_modules/bw-board/src/devices.js');
+const DEVICES = join(repo, 'node_modules/cw-board/src/devices.js');
 const DOC = join(repo, 'docs/generated/PART-PROFILES.md');
 
 /**
@@ -59,19 +59,19 @@ const profileIds = () => new Set([
     ...Object.values(REFUSED_DOCUMENTED).flat()
 ]);
 
-test('(1) every bw-board device id has a profile or a named refusal', () => {
+test('(1) every cw-board device id has a profile or a named refusal', () => {
     registerAllDevices();
     const bwIds = new Set([...registeredKinds(), ...builtinKinds(), ...SECTIONS.documented]);
     const covered = profileIds();
     const missing = [...bwIds].filter((id) => !covered.has(id)).sort();
     assert.deepEqual(missing, [],
-        'these bw-board part ids have no row in lib/bw-parts/profiles.js — a part that bw-board '
+        'these cw-board part ids have no row in lib/cw-parts/profiles.js — a part that cw-board '
         + 'registers but the registry does not catalogue is exactly the silent gap P1 closes. Add '
         + 'each to PROGRAMMABLE (with its verbs) or to a REFUSED category:\n  ' + missing.join('\n  '));
-    // and no row for an id bw-board does not know
+    // and no row for an id cw-board does not know
     const extra = [...covered].filter((id) => !bwIds.has(id)).sort();
     assert.deepEqual(extra, [],
-        'these ids have a profile row but are not bw-board device kinds (nor builtin/documented):\n  '
+        'these ids have a profile row but are not cw-board device kinds (nor builtin/documented):\n  '
         + extra.join('\n  '));
 });
 

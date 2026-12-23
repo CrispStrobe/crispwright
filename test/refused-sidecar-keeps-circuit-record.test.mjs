@@ -3,7 +3,7 @@
 // version, invalid JSON) must leave the known project state untouched,
 // atomically — in storage, not just in memory. Opening a project switches the
 // active tab, which hides the Circuit tab and runs the host's Designer flush.
-// That flush wrote plain toJSON while bw-circuit-ui's own autosave writes the
+// That flush wrote plain toJSON while cw-circuit-ui's own autosave writes the
 // file-owned record with resolved nets, so the refusal rewrote the circuit
 // record of the SAME unchanged circuit. This replays the real sequence with the
 // real code: refused inspection, the real bundle listener, the real hide flush.
@@ -36,19 +36,19 @@ const memoryStorage = initial => {
     };
 };
 
-// A Designer circuit as bw-circuit-ui exposes it: toJSON() returns a fresh
+// A Designer circuit as cw-circuit-ui exposes it: toJSON() returns a fresh
 // object without nets; resolvedNets is the engine connectivity it appends.
 const designerCircuit = {
     toJSON: () => ({version: 1, parts: [{id: 'mcu1', kind: 'stc12'}, {id: 'led1', kind: 'led'}],
         wires: [{from: 'mcu1.P1.0', to: 'led1.A'}]}),
     resolvedNets: [['mcu1.P1.0', 'led1.A'], ['led1.K', 'gnd']]
 };
-// The record a wire-based project file restores and bw-circuit-ui's load
+// The record a wire-based project file restores and cw-circuit-ui's load
 // writes: the circuit without engine nets. Measured in the browser gate on
 // head 00e6456f: the restored record was 2755 bytes with no nets, and the
 // refusal rewrote it to 5793 bytes WITH resolved nets.
 const restoredRecord = circuit => JSON.stringify(circuit.toJSON());
-// The rule at 00e6456f (and bw-circuit-ui 9d7a9a26's autosave): nets for every
+// The rule at 00e6456f (and cw-circuit-ui 9d7a9a26's autosave): nets for every
 // file-owned circuit. Kept here as the counterexample the new rule must refuse.
 const netsForEveryFile = circuit => JSON.stringify({...circuit.toJSON(), nets: circuit.resolvedNets});
 
@@ -64,7 +64,7 @@ const cases = {
     invalid: '{invalid'
 };
 
-test('host flush writes exactly bw-circuit-ui\'s autosave record', () => {
+test('host flush writes exactly cw-circuit-ui\'s autosave record', () => {
     const wired = {fileLoaded: true, fileNets: false};
     assert.equal(circuitAutosaveRecord(designerCircuit, wired), restoredRecord(designerCircuit));
     assert.notEqual(circuitAutosaveRecord(designerCircuit, wired), netsForEveryFile(designerCircuit));

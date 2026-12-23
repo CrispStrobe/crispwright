@@ -205,8 +205,8 @@ export function crispBasicFirmwareProfilesForCircuit(circuit) {
 
 export async function crispBasicZ80MachineConfig(profile, circuit) {
     const [{extractMachine}, {extractZ80Machine}, {CPM64K}] = await Promise.all([
-        import('bw-circuit-ui/model/machine-extract.js'), import('bw-board/z80-extract.js'),
-        import('bw-board/z80-machine.js')
+        import('cw-circuit-ui/model/machine-extract.js'), import('cw-board/z80-extract.js'),
+        import('cw-board/z80-machine.js')
     ]);
     const result = extractMachine(circuit, {extractZ80Machine});
     if (!result.ok || !result.ports.some(port => port.kind === 'latch' && port.at === 0x40) ||
@@ -390,7 +390,7 @@ export async function readCrispBasicFirmwareResult(file, {source, circuit, loadS
             if (address !== 0 || !(reset & 1) || reset >= image.length || view.getUint32(0, true) !== 0x20020000)
                 throw new Error('The micro:bit V2 vector table or flash range does not match this board.');
         } else {
-            const {parseIntelHex} = await import('bw-board/intel-hex.js');
+            const {parseIntelHex} = await import('cw-board/intel-hex.js');
             parseIntelHex(text, 32256);
         }
         return {profile, device: result.board, text};
@@ -408,7 +408,7 @@ export async function readCrispBasicFirmwareResult(file, {source, circuit, loadS
         const {validatePico2Elf} = await import('./bw-debug/labwired-firmware.js');
         validatePico2Elf(bytes);
     } else if (profile.extension === 'uf2') {
-        const {FLASH_BASE} = await import('bw-board/uf2.js');
+        const {FLASH_BASE} = await import('cw-board/uf2.js');
         if (bytes.length % 512 !== 0 || bytes.length > 4 * 1024 * 1024)
             throw new Error('Invalid Pico UF2 size.');
         const blockCount = bytes.length / 512;

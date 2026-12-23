@@ -22,8 +22,8 @@ import { existsSync } from 'node:fs';
 
 // These are package API tests, not GUI integration: root npm installs supply
 // the engine and its declared avr8js/rp2040js dependencies. Missing packages fail.
-const factoryPath = packageSourceFile('bw-board/debug-target-factory.js');
-const targetKindsPath = packageSourceFile('bw-board/target-kinds.js');
+const factoryPath = packageSourceFile('cw-board/debug-target-factory.js');
+const targetKindsPath = packageSourceFile('cw-board/target-kinds.js');
 
 test('getTargetKinds lists the shipped simulator engines', async () => {
     // Import the picker seam directly. Pulling this assertion through the
@@ -99,7 +99,7 @@ test('avr8js lazy import resolves (the adapter module loads)', async () => {
     // The adapter is lazy-imported inside createAvr8jsTarget. Verify the
     // module itself resolves — a lazy import that fails only for users who
     // need it is the exact failure shape this project keeps catching.
-    const adapterPath = packageSourceFile('bw-board/avr8js-adapter.js');
+    const adapterPath = packageSourceFile('cw-board/avr8js-adapter.js');
     assert.ok(existsSync(adapterPath), 'avr8js-adapter.js missing from installed engine package');
     const mod = await import(adapterPath);
     assert.ok(typeof mod.createAvr8jsAdapter === 'function',
@@ -107,7 +107,7 @@ test('avr8js lazy import resolves (the adapter module loads)', async () => {
 });
 
 test('rp2040js lazy import resolves (the adapter module loads)', async () => {
-    const adapterPath = packageSourceFile('bw-board/rp2040js-adapter.js');
+    const adapterPath = packageSourceFile('cw-board/rp2040js-adapter.js');
     assert.ok(existsSync(adapterPath), 'rp2040js-adapter.js missing from installed engine package');
     const mod = await import(adapterPath);
     assert.ok(typeof mod.createRp2040jsAdapter === 'function',

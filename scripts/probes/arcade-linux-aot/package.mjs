@@ -229,7 +229,7 @@ GLIBC symbol versions are recorded separately from platform qualification.
 
 This experimental compiler accepts a documented bounded Arcade TypeScript
 subset. It is not a general Scratch, TypeScript or Arcade SDK implementation.
-See https://github.com/CrispStrobe/brickwright/blob/main/docs/ARCADE-LINUX-AOT-PROBE.md
+See https://github.com/CrispStrobe/crispwright/blob/main/docs/ARCADE-LINUX-AOT-PROBE.md
 for the current admitted operations. The package builder accepts raw TypeScript
 and Arcade projects authored in TypeScript or Python.
 

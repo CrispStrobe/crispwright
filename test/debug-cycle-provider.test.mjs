@@ -6,7 +6,7 @@ import {pathToFileURL} from 'node:url';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const PROVIDER = path.join(ROOT, 'overlay/scratch-gui/src/lib/bw-debug/cycle-provider.js');
-const DEBUG = path.join(ROOT, 'node_modules/bw-board/src/emu8051-debug.js');
+const DEBUG = path.join(ROOT, 'node_modules/cw-board/src/emu8051-debug.js');
 const WASM_JS = path.join(ROOT, 'overlay/scratch-gui/src/lib/emu8051/emu8051.js');
 const WASM = path.join(ROOT, 'overlay/scratch-gui/src/lib/emu8051/emu8051.wasm');
 
@@ -55,7 +55,7 @@ test('vendored 8051 exposes its native oscillator provider and its limits', asyn
         resumable: true,
         signals: [],
         // The shipping emu8051-stc pin exports the checkpoint ABI, and
-        // the shipping bw-board pin accepts the same complete-state layout.
+        // the shipping cw-board pin accepts the same complete-state layout.
         checkpoint: true
     });
     assert.ok(target.capabilities().steps.includes('cycle'));

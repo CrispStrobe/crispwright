@@ -25,7 +25,7 @@ const packageRequire = createRequire(new URL('../packages/crisp-basic/package.js
 const rootRequire = createRequire(new URL('../package.json', import.meta.url));
 const gui = resolve(root, 'overlay/scratch-gui/src');
 const compilerAssets = resolve(root, 'packages/scratch-gui/static/crispbasic-compiler');
-const boardSource = dirname(rootRequire.resolve('bw-board/board.js'));
+const boardSource = dirname(rootRequire.resolve('cw-board/board.js'));
 let browser, server, origin;
 const dynamic = new Map();
 
@@ -103,11 +103,11 @@ before(async () => {
     dynamic.set('/test/react-dom-client.js', 'export const createRoot = window.ReactDOM.createRoot;');
     dynamic.set('/vendor/react.js', await readFile(resolve(dirname(rootRequire.resolve('react/package.json')), 'umd/react.production.min.js')));
     dynamic.set('/vendor/react-dom.js', await readFile(resolve(dirname(rootRequire.resolve('react-dom/package.json')), 'umd/react-dom.production.min.js')));
-    dynamic.set('/vendor/vdu-decoder.js', await readFile(rootRequire.resolve('bw-board/vdu-decoder.js')));
+    dynamic.set('/vendor/vdu-decoder.js', await readFile(rootRequire.resolve('cw-board/vdu-decoder.js')));
     const html = `<!doctype html><meta charset="utf-8"><base href="/workbench/">
 <title>Brickwright CrispBASIC integration verification</title>
 <script src="/vendor/react.js"></script><script src="/vendor/react-dom.js"></script>
-<script type="importmap">{"imports":{"react":"/test/react.js","react-dom":"/test/react-dom.js","react-dom/client":"/test/react-dom-client.js","bw-board/vdu-decoder.js":"/vendor/vdu-decoder.js","bw-board/":"/vendor/bw-board/"}}</script>
+<script type="importmap">{"imports":{"react":"/test/react.js","react-dom":"/test/react-dom.js","react-dom/client":"/test/react-dom-client.js","cw-board/vdu-decoder.js":"/vendor/vdu-decoder.js","cw-board/":"/vendor/cw-board/"}}</script>
 <main id="editor"></main><script type="module">
 import {mountCrispBasicEditor} from '/editor.js';
 import {createCrispBasicCircuitFixture} from '/test/circuit-fixture.js';

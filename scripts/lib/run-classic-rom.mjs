@@ -68,7 +68,7 @@ export async function runClassicRom(rest, out, err, {readFile = readFileSync} = 
     let adapter;
     let machine;
     if (options.machine === 'i8085') {
-        const {createI8085Adapter} = await import('bw-board/i8085-adapter.js');
+        const {createI8085Adapter} = await import('cw-board/i8085-adapter.js');
         adapter = createI8085Adapter({
             ...config,
             clockHz: config.clockHz || 1_000_000,
@@ -76,7 +76,7 @@ export async function runClassicRom(rest, out, err, {readFile = readFileSync} = 
             romAt: options.romAt ?? 0
         });
     } else if (options.machine === 'cdp1802') {
-        const {createCdp1802Adapter} = await import('bw-board/cdp1802-adapter.js');
+        const {createCdp1802Adapter} = await import('cw-board/cdp1802-adapter.js');
         const romAt = options.romAt ?? 0;
         adapter = createCdp1802Adapter({
             ...config,
@@ -86,8 +86,8 @@ export async function runClassicRom(rest, out, err, {readFile = readFileSync} = 
             entry: options.entry ?? romAt
         });
     } else {
-        const {createM6809Adapter} = await import('bw-board/m6809-adapter.js');
-        const {M6809_TRAINER} = await import('bw-board/m6809-trainer.js');
+        const {createM6809Adapter} = await import('cw-board/m6809-adapter.js');
+        const {M6809_TRAINER} = await import('cw-board/m6809-trainer.js');
         adapter = createM6809Adapter({
             config: Object.keys(config).length ? config : M6809_TRAINER,
             clockHz: config.clockHz || 1_000_000,

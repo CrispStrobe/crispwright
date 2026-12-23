@@ -40,11 +40,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {logicalTimeDomain, REWIND_LABELS}
-    from 'bw-board/instruction-debug-events.js';
+    from 'cw-board/instruction-debug-events.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const APP = path.join(ROOT, 'overlay/scratch-gui/src');
-const BOARD = path.join(ROOT, 'node_modules/bw-board/src');
+const BOARD = path.join(ROOT, 'node_modules/cw-board/src');
 
 const walk = (dir, out = []) => {
     for (const name of fs.readdirSync(dir)) {
@@ -117,7 +117,7 @@ test('no app file OR TEST keeps its own copy of the epoch STRIPPER', () => {
         // the gate that checks it. The vendored module declares the rule; this
         // file carries both spellings as fixture data in the detector case
         // below, and a gate that reports its own examples is a gate nobody keeps.
-        if (file.endsWith(path.join('bw-board', 'instruction-debug-events.js'))) continue;
+        if (file.endsWith(path.join('cw-board', 'instruction-debug-events.js'))) continue;
         if (path.basename(file) === 'epoch-domain-single-authority.test.mjs') continue;
         scanned++;
         fs.readFileSync(file, 'utf8').split('\n').forEach((line, i) => {
@@ -203,7 +203,7 @@ test('a replayed fact from after a restore compares EQUAL to the one recorded be
         "debug-runner.js does not assign the imported authority to `replayClockDomain`. "
         + 'Everything else in this file can be green while the app compares clock domains '
         + 'with its own rule — that is the defect, not a variation of it.');
-    assert.match(runner, /import\s*\{[^}]*logicalTimeDomain[^}]*\}\s*from\s*'bw-board\/instruction-debug-events\.js'/,
+    assert.match(runner, /import\s*\{[^}]*logicalTimeDomain[^}]*\}\s*from\s*'cw-board\/instruction-debug-events\.js'/,
         'debug-runner.js references logicalTimeDomain without importing it from the vendored '
         + 'module that declares it');
 });

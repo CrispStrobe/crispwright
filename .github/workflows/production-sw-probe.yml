@@ -97,9 +97,9 @@ jobs:
 
       # Report, not a gate: which example parts the circuit editor draws with
       # its generic module body (or a chip face), ranked by example count.
-      # The pinned bw-circuit-ui commit, through the same validator the other
+      # The pinned cw-circuit-ui commit, through the same validator the other
       # sibling checkouts use: a missing, short or moving SHA fails here.
-      - name: Pinned bw-circuit-ui commit (validated)
+      - name: Pinned cw-circuit-ui commit (validated)
         if: ${{ !cancelled() && env.CENSUS == 'true' }}
         id: vendor_pins
         run: node scripts/ci-vendor-pins.mjs >> "$GITHUB_OUTPUT"
@@ -107,7 +107,7 @@ jobs:
         if: ${{ !cancelled() && env.CENSUS == 'true' }}
         with:
           repository: CrispStrobe/cw-circuit-ui
-          ref: ${{ steps.vendor_pins.outputs.bw-circuit-ui }}
+          ref: ${{ steps.vendor_pins.outputs.cw-circuit-ui }}
           path: cui
       - name: Draw every example kind in the real canvas and report
         if: ${{ !cancelled() && env.CENSUS == 'true' }}
@@ -115,11 +115,11 @@ jobs:
           kinds=$(node scripts/census-example-faces.mjs kinds)
           (cd cui && npm ci --no-audit --no-fund && npx playwright install chromium \
             && node scripts/census-part-faces.mjs --kinds "$kinds" --json ../example-faces.json) \
-            || echo "::warning::bw-circuit-ui census reported failures (see log); the report still lists faces"
-          # Exit 2: the pinned bw-circuit-ui has no face lists yet (pre-B22). A
+            || echo "::warning::cw-circuit-ui census reported failures (see log); the report still lists faces"
+          # Exit 2: the pinned cw-circuit-ui has no face lists yet (pre-B22). A
           # report, not a gate: say so instead of failing.
           node scripts/census-example-faces.mjs report --census example-faces.json --md example-faces.md \
-            || { rc=$?; [ "$rc" = 2 ] && echo "::notice::example-faces report needs a bw-circuit-ui pin that lists faces (B22)" || exit "$rc"; }
+            || { rc=$?; [ "$rc" = 2 ] && echo "::notice::example-faces report needs a cw-circuit-ui pin that lists faces (B22)" || exit "$rc"; }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: ${{ !cancelled() && env.CENSUS == 'true' }}
         with:

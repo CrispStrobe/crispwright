@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import React, {useEffect, useRef, useState} from 'react';
-import {MicrotronicPanel} from 'bw-circuit-ui/components/MicrotronicPanel.jsx';
+import {MicrotronicPanel} from 'cw-circuit-ui/components/MicrotronicPanel.jsx';
 import {deliverTrainerExample} from '../../lib/trainer-example-input.js';
 
 export default function MicrotronicSurface({vm, partId, variant, locale, Editor, exampleRequest}) {

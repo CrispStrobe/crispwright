@@ -37,7 +37,7 @@
 //
 // @module
 
-import {BbcZ80Runner} from 'bw-board/bbc-z80-runner.js';
+import {BbcZ80Runner} from 'cw-board/bbc-z80-runner.js';
 
 /**
  * Normalise a console transcript so two faithful engines compare EQUAL while a

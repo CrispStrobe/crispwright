@@ -29,7 +29,7 @@ import {join} from 'node:path';
 import {INTEGRATED, importSource} from './helpers/bw-integrated.mjs';
 import {
     buildBootrom, BOOTROM_SIZE, ROM_FUNC
-} from 'bw-board/rp2040-bootrom.js';
+} from 'cw-board/rp2040-bootrom.js';
 
 const canEmulate = existsSync(join(INTEGRATED, 'node_modules', 'rp2040js'));
 const SKIP = canEmulate ? false : 'needs rp2040js from the integrated tree';
@@ -199,7 +199,7 @@ test('reverse32 reverses bit order', {skip: SKIP}, async () => {
  * is the ROM the core reads, through the emulator's own bus.
  */
 test('the adapter installs the ROM where the core reads it', {skip: SKIP}, async () => {
-    const {createRp2040jsAdapter} = await importPackageSource('bw-board/rp2040js-adapter.js');
+    const {createRp2040jsAdapter} = await importPackageSource('cw-board/rp2040js-adapter.js');
     const {rp2040} = createRp2040jsAdapter();
     const rom = buildBootrom();
     const view = new DataView(rom.buffer);

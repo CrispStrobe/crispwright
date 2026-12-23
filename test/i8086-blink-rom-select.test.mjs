@@ -5,7 +5,7 @@ import {importPackageSource} from './helpers/package-source.mjs';
  *
  * The example's circuit is the reseat fixture adapted to the gallery shape. The
  * two memory chips carry DIFFERENT select pins on purpose — the 62256 SRAM's is
- * `csb`, the 28c256 EEPROM's is `ceb` (bw-board's bus-memory model and all three
+ * `csb`, the 28c256 EEPROM's is `ceb` (cw-board's bus-memory model and all three
  * extractors say so) — so a "normalise them to one name" edit points a wire at a
  * pin the silicon does not have. That passes the gallery's terminal check for the
  * wrong reason and leaves the ROM select FLOATING; a single ROM still fetches
@@ -20,8 +20,8 @@ import {readFileSync} from 'node:fs';
 import {REPO} from './helpers/bw-integrated.mjs';
 import {loadCircuitModel} from '../scripts/lib/polarity-oracle.mjs';
 
-const {extract8086Machine} = await importPackageSource('bw-board/i8086-extract.js');
-const {createI8086Adapter} = await importPackageSource('bw-board/i8086-adapter.js');
+const {extract8086Machine} = await importPackageSource('cw-board/i8086-extract.js');
+const {createI8086Adapter} = await importPackageSource('cw-board/i8086-adapter.js');
 const {Circuit} = await loadCircuitModel(REPO);
 const directory = path.join(REPO, 'overlay/scratch-gui/examples/i8086-blink');
 const CIRCUIT = JSON.parse(readFileSync(path.join(directory, 'circuit.json'), 'utf8'));

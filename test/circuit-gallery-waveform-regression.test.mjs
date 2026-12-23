@@ -66,7 +66,7 @@ test('the original Meissner keeps its steady and reversed modes and reports a la
 });
 
 test('the Meissner gallery circuit restarts after correcting its bypass switch', async () => {
-    const {armBoardForRun, createDesignerLiveClock} = await importPackageSource('bw-circuit-ui/model/simulation.js');
+    const {armBoardForRun, createDesignerLiveClock} = await importPackageSource('cw-circuit-ui/model/simulation.js');
     const circuit = loadLesson('lab-meissner-squegg');
     const {board} = circuit;
     const bypass = 'slide_switch_20';

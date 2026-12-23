@@ -1,9 +1,9 @@
 /**
- * The part-profile registry (plan P1) — one entry per bw-board part, saying
+ * The part-profile registry (plan P1) — one entry per cw-board part, saying
  * whether a learner can program it from the Code tab and, if so, with which
  * dialect verbs. It is the P-lane's counterpart to bw-matrix/capabilities.js:
  * a reviewed data table that a conformance test
- * (test/bw-parts-conformance.test.mjs) keeps honest against the code.
+ * (test/cw-parts-conformance.test.mjs) keeps honest against the code.
  *
  * WHAT IS DERIVED VERSUS STORED. The per-verb host-family coverage
  * (VERB_FAMILIES) is the one thing MEASURED from the emitter rather than typed:
@@ -17,18 +17,18 @@
  * branch, and refuses by name everywhere else (see gen-part-profiles.mjs's
  * header for the attribution rule).
  *
- * PART IDs are bw-board device-model `kind` strings (registeredKinds()), plus
+ * PART IDs are cw-board device-model `kind` strings (registeredKinds()), plus
  * the core BUILTIN_KINDS a learner most often places (led, button…), plus the
  * three i2c sensors i2c-sensors.js documents but does not register — recorded
  * as a finding, not hidden. Every id gets either a programmable profile or a
- * category refusal; the gate is red by name for any bw-board id missing here.
+ * category refusal; the gate is red by name for any cw-board id missing here.
  *
  * @module
  */
 
 export const SCHEMA_VERSION = 1;
 
-/** How a part connects. Inferred from bw-board terminals; not a stored field there. */
+/** How a part connects. Inferred from cw-board terminals; not a stored field there. */
 export const BUS = Object.freeze({
     GPIO: 'gpio', I2C: 'i2c', SPI: 'spi', UART: 'uart',
     PARALLEL: 'parallel', ANALOG: 'analog', ONE_WIRE: 'one-wire'
@@ -46,7 +46,7 @@ export const FAMILY = Object.freeze({
     STC8051: '8051', AVR: 'avr', W6502: '6502', Z80: 'z80', ARM: 'arm', I8086: 'i8086'
 });
 
-/** Sections a part id belongs to — how bw-board knows it. */
+/** Sections a part id belongs to — how cw-board knows it. */
 export const SECTION = Object.freeze({
     REGISTERED: 'registered',   // registeredKinds()
     BUILTIN: 'builtin',         // BUILTIN_KINDS (core kinds, no registry model)
@@ -131,7 +131,7 @@ export const LEDGER_JOIN = Object.freeze({
 /**
  * Programmable parts: a learner writes a program that drives them. `verbs` are
  * the dialect verbs that reach the part; families per verb come from
- * VERB_FAMILIES. `bus` is how it connects. Ids are bw-board kinds unless marked
+ * VERB_FAMILIES. `bus` is how it connects. Ids are cw-board kinds unless marked
  * builtin in SECTIONS below.
  */
 export const PROGRAMMABLE = Object.freeze([
@@ -142,7 +142,7 @@ export const PROGRAMMABLE = Object.freeze([
     {id: 'switch', bus: 'gpio', verbs: ['button', 'pin']},
     {id: 'buzzer', bus: 'gpio', verbs: ['tone', 'pin']},
     {id: 'piezo', bus: 'gpio', verbs: ['tone', 'pin']},
-    // The voice-coil transducers (bw-board round 3/4): a pin's square wave
+    // The voice-coil transducers (cw-board round 3/4): a pin's square wave
     // sounds through them exactly as through a buzzer — board.js routes
     // speaker and earphone to the same transducer tone path.
     {id: 'speaker', bus: 'gpio', verbs: ['tone', 'pin']},
@@ -217,7 +217,7 @@ export const PROGRAMMABLE = Object.freeze([
 ]);
 
 /**
- * Not programmable from the Code tab: reason → ids. Every id is a bw-board
+ * Not programmable from the Code tab: reason → ids. Every id is a cw-board
  * device kind (or a builtin/documented — see SECTIONS). Grouped by the closed
  * REASON vocabulary rather than prose.
  */
@@ -226,17 +226,17 @@ export const REFUSED = Object.freeze({
         'arduino_mega', 'arduino_nano', 'arduino_uno', 'attiny85', 'attiny88', 'attiny88_qfn32',
         'eater6502', 'pi_pico', 'stc15_mcu', 'stm32f030', 'w65c02', 'z80',
         'i8086', 'i8088', 'mcu',
-        // The ESP8266 board (bw-board #580): its own DEVICE ESP8266 program runs on it.
+        // The ESP8266 board (cw-board #580): its own DEVICE ESP8266 program runs on it.
         'esp8266',
-        // The ESP32-4848S040 board (bw-board #722): its own firmware runs on it.
+        // The ESP32-4848S040 board (cw-board #722): its own firmware runs on it.
         'esp32_4848s040',
         // Whole-system teaching computers: their instruction listings run
         // in their own machine panels, rather than as emitted peripheral verbs.
         'busch-microtronic', 'kosmos-cp1', 'cardiac', 'kim-1',
-        // The MakeCode boards (bw-board #44): a MakeCode program drives them
+        // The MakeCode boards (cw-board #44): a MakeCode program drives them
         // from the MakeCode pane's runtime bridge, not from the Code tab.
         'calliopemini', 'circuit_playground_express', 'pybadge',
-        // The micro:bit, bare and in a breakout (bw-board, task A1): the same
+        // The micro:bit, bare and in a breakout (cw-board, task A1): the same
         // board-model registration the Calliope got, driven the same way.
         'microbit', 'microbit_breakout',
         // Further boards and CPUs the cw-board pin registers: STM32 Blue Pill and
@@ -261,11 +261,11 @@ export const REFUSED = Object.freeze({
         'lm7809', 'lm7812', 'ld1117v33', 'ams1117_33', 'ams1117_50',
         'vcc', 'gnd', 'resistor', 'capacitor', 'inductor', 'transformer',
         'diode', 'zener', 'potentiometer', 'ntc', 'ldr', 'vsource', 'isource',
-        // The three-pin photoresistor module (bw-board #659): the same LDR
+        // The three-pin photoresistor module (cw-board #659): the same LDR
         // model as `ldr` plus a fixed load resistor, a passive divider driven
         // by its own 0..1 light control — profiled exactly as `ldr` is.
         'light_sensor',
-        // Round 3/4 radio front end (bw-board #740, #743): antenna, earth and
+        // Round 3/4 radio front end (cw-board #740, #743): antenna, earth and
         // the tank/coil parts are passives a circuit tunes, not a program.
         'antenna', 'earth', 'tuning_cap', 'varicap', 'ferrite_coil', 'vhf_coil', 'air_coil',
         // Radio and sensing passives: resistive transducers, coupled windings,

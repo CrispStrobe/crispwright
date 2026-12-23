@@ -146,7 +146,7 @@ if (action === '--check') {
     const [pins, ack, logo] = await Promise.all([
         join(root, 'vendor-pins.json'), join(gui, 'static/ack-wasm-cpm/manifest.json'), join(bundle, 'logo/build.json')
     ].map(async file => JSON.parse(await readFile(file, 'utf8'))));
-    assert.equal(manifest.sources.bwBoard.revision, pins['bw-board'], 'Circuit engine pin');
+    assert.equal(manifest.sources.bwBoard.revision, pins['cw-board'], 'Circuit engine pin');
     assert.equal(manifest.sources.crispbasic.revision, pins.crispbasic, 'CrispBASIC consumer pin');
     assert.equal(manifest.sources.ackCompilerPackage.revision, ack.source.revision, 'ACK compiler package pin');
     assert.equal(manifest.sources.crisplogoCompiler.revision, logo.source.revision, 'CrispLogo compiler pin');

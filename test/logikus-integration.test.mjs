@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import JSZip from 'jszip';
-import {ControllerPanel} from 'bw-board/controller.js';
-import {ControllerExtension} from 'bw-board/controller-extension.js';
+import {ControllerPanel} from 'cw-board/controller.js';
+import {ControllerExtension} from 'cw-board/controller-extension.js';
 import {createWorkspace, validateWorkspace, LOGIKUS_STORAGE_KEY} from
     '../overlay/scratch-gui/src/lib/logikus/workspace.js';
 import {connectLogikusController, logikusWidgetBindings} from '../overlay/scratch-gui/src/lib/logikus/controller-bridge.js';

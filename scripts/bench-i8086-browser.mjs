@@ -237,7 +237,7 @@ try {
         await mark('circuit-open-request');
         await page.getByRole('tab', {name: /Circuit/}).click({force: true});
         // With the 8086 screen in the Controller pane, the first Circuit render
-        // is the designer's board (bw-circuit-ui loads only after this click), not
+        // is the designer's board (cw-circuit-ui loads only after this click), not
         // the debugger. Its canvas stays mounted while the bench runs.
         await page.locator('[data-designer-main] [data-canvas-svg]').first().waitFor({state: 'visible', timeout: 30000}); // gate-shapes-allow: synchronization before the measured two-frame paint boundary below; the designer canvas is persistent and the steady window re-checks the running target
         // The click promise ends after the event handler, not after React's
@@ -330,7 +330,7 @@ try {
         }) : null;
         // The causal window above answers what selection/assembly requested.
         // This cold journey also includes chunks fetched when opening Code;
-        // otherwise an eager bw-board barrel looks "absent" merely because it
+        // otherwise an eager cw-board barrel looks "absent" merely because it
         // finished downloading before the device picker appeared.
         const dosJourneyResources = webpackStats ? auditWebpackResourceWindow(webpackStats, raw.resources, {
             from: 0,

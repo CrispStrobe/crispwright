@@ -9,7 +9,7 @@
  * built or shipped, because smlrcc drives its stages with fork/exec, which
  * WebAssembly has no equivalent of -- the orchestration below IS the driver.
  *
- * The caller that turns this assembly into bytes is `bw-board/i8086-asm.js`,
+ * The caller that turns this assembly into bytes is `cw-board/i8086-asm.js`,
  * and IT READS THIS OUTPUT. This paragraph used to say the opposite -- that
  * the assembler was MASM-dialect and refused `bits 16` on line 1 -- and that
  * was true when it was written and stale within a day: the NASM front end

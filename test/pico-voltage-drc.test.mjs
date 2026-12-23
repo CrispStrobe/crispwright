@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {runDrc} from 'bw-circuit-ui/model/drc.js';
+import {runDrc} from 'cw-circuit-ui/model/drc.js';
 
 function picoCircuit(sourceKind, sourceParams = {}) {
     return {

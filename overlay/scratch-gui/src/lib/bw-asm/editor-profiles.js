@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
-import {parseIntelHex} from 'bw-board/intel-hex.js';
+import {parseIntelHex} from 'cw-board/intel-hex.js';
 import {asmRouteFor, asmTargetForDevice} from './assemble-route.js';
 import {isSpectrumAssemblyTarget} from './spectrum-assembly.js';
 

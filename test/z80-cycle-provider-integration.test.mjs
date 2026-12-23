@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createFlooohZ80CycleProvider, FLOOOH_Z80_PINS, FLOOOH_Z80_STATE_FIELDS}
-  from 'bw-board/floooh-z80-cycle-provider.js';
+  from 'cw-board/floooh-z80-cycle-provider.js';
 import {createZ80CycleDebugTarget}
-  from 'bw-board/z80-cycle-debug.js';
+  from 'cw-board/z80-cycle-debug.js';
 import {createDebugTarget}
-  from 'bw-board/debug-target-factory.js';
+  from 'cw-board/debug-target-factory.js';
 
 const pins = value => Object.fromEntries(FLOOOH_Z80_PINS.map((name, i) => [name, name === 'data' ? value : i]));
 const state = value => Object.fromEntries(FLOOOH_Z80_STATE_FIELDS.map((name, i) =>

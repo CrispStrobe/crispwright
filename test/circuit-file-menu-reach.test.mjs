@@ -1,11 +1,11 @@
 // The File menu's four circuit actions must reach a receiver — including from a
 // cold start, before the Circuit tab has ever been opened.
 //
-// THE CLASS OF BUG THIS HOLDS. bw-circuit-ui 1397493 deleted an import entry that
+// THE CLASS OF BUG THIS HOLDS. cw-circuit-ui 1397493 deleted an import entry that
 // "did nothing, said nothing and logged nothing for its entire life", and two whole
 // menu COMPONENTS that were imported and placed in no tree. Lite has the same shape
 // available to it in a different form: menu-bar.jsx dispatches a `bw-circuit-file`
-// CustomEvent, and the only receiver is bw-circuit-ui's CircuitDesigner, which lite
+// CustomEvent, and the only receiver is cw-circuit-ui's CircuitDesigner, which lite
 // mounts LAZILY — `circuit-tab.jsx` calls `load()` only when the tab is visible or
 // portalled into the stage column. A user who opens the File menu first therefore
 // dispatched into an empty room: four menu items, no listener, no error.
@@ -31,11 +31,11 @@ const {parse} = requireBabel('@babel/parser');
 
 const MENU_BAR = 'overlay/scratch-gui/src/components/menu-bar/menu-bar.jsx';
 const CIRCUIT_TAB = 'overlay/scratch-gui/src/components/tw-pseudocode/circuit-tab.jsx';
-const DESIGNER = 'node_modules/bw-circuit-ui/src/components/CircuitDesigner.jsx';
-const CANVAS = 'node_modules/bw-circuit-ui/src/components/BoardCanvas.jsx';
-const REGISTRY = 'node_modules/bw-circuit-ui/src/model/exporters/registry.js';
-const SCOPE = 'node_modules/bw-circuit-ui/src/components/ScopePanel.jsx';
-const SWEEP = 'node_modules/bw-circuit-ui/src/components/SweepPanel.jsx';
+const DESIGNER = 'node_modules/cw-circuit-ui/src/components/CircuitDesigner.jsx';
+const CANVAS = 'node_modules/cw-circuit-ui/src/components/BoardCanvas.jsx';
+const REGISTRY = 'node_modules/cw-circuit-ui/src/model/exporters/registry.js';
+const SCOPE = 'node_modules/cw-circuit-ui/src/components/ScopePanel.jsx';
+const SWEEP = 'node_modules/cw-circuit-ui/src/components/SweepPanel.jsx';
 const EXPORT_PROOF = 'scripts/verify-circuit-export-completeness.mjs';
 
 const dispatchedActions = src => {
@@ -62,7 +62,7 @@ test('every circuit action the File menu dispatches is one the vendored receiver
     for (const m of designer.matchAll(/action\s*===\s*'([a-z]+)'/g)) handled.add(m[1]);
     for (const action of actions) {
         assert.ok(handled.has(action),
-            `File menu dispatches '${action}' and bw-circuit-ui's CircuitDesigner ` +
+            `File menu dispatches '${action}' and cw-circuit-ui's CircuitDesigner ` +
             `listener has no branch for it — the menu item is a silent no-op`);
     }
 });

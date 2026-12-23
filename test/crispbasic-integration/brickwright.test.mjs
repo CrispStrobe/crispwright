@@ -8,7 +8,7 @@ import SB3Creator from '../../overlay/scratch-gui/src/lib/sb3-creator.js';
 import basicToPseudocode from '../../overlay/scratch-gui/src/lib/sb3-creator-basic.js';
 import {createCrispBasicRunner} from '../../overlay/scratch-gui/src/lib/crispbasic-runner.js';
 import {createCrispBasicBoardHost} from '../../overlay/scratch-gui/src/lib/crispbasic-board-host.js';
-import {VduDecoder} from 'bw-board/vdu-decoder.js';
+import {VduDecoder} from 'cw-board/vdu-decoder.js';
 import {packageCrispBasic} from '../../scripts/package-crispbasic.mjs';
 import {createCrispBasicCircuitFixture} from '../../scripts/lib/crispbasic-circuit-fixture.mjs';
 

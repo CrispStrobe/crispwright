@@ -6,7 +6,7 @@ import test from 'node:test';
 import {cpcCapacityTape} from './helpers/electron-capacity.mjs';
 import {capacityEdit} from './helpers/electron-capacity-edits.mjs';
 import {tapeProjects, tapeExport, tapeImport} from '../overlay/scratch-gui/src/lib/bw-basic/electron-tape.js';
-import {VduDecoder} from 'bw-board/vdu-decoder.js';
+import {VduDecoder} from 'cw-board/vdu-decoder.js';
 import * as api from '../packages/crisp-basic/examples/electron-starter/web/learning.mjs';
 import {createCrispBasicPackage} from '../scripts/package-crispbasic.mjs';
 import {picoCatalogue} from '../scripts/package-electron-pico.mjs';

@@ -3,12 +3,12 @@
 // WHY THIS EXISTS. `overlay/scratch-gui/static/roms/i8086-bios.bin` is fetched
 // by debug-runner.js at runtime and is the difference between an 8086 that
 // boots and one that executes open bus. It is not diffable, so review cannot
-// see a change to it. It is not touched by sync-bw-board.mjs, because that
-// script copies `src/` and the ROM's source is bw-board's `rom/bios.asm`, so
+// see a change to it. It is not touched by sync-cw-board.mjs, because that
+// script copies `src/` and the ROM's source is cw-board's `rom/bios.asm`, so
 // the pin could move under the ROM for weeks with every gate green. Until
 // 2026-09-06 nothing in this repo recorded where the file came from.
 //
-// It came from bw-board 5584c3f, the FIRST BIOS commit, seven bios.asm commits
+// It came from cw-board 5584c3f, the FIRST BIOS commit, seven bios.asm commits
 // before the pinned sha -- which is to say lite ships a BIOS from before the
 // uPD765 floppy stack and the CGA graphics modes existed. That is a real gap
 // and it is NOT what this file asserts against: the ROM being OLDER than the
@@ -36,7 +36,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..');
 const ROM = join(repo, 'overlay/scratch-gui/static/roms/i8086-bios.bin');
 const MANIFEST = join(repo, 'overlay/scratch-gui/static/roms/i8086-bios.provenance.json');
-const ASSEMBLER = join(repo, 'node_modules/bw-board/src/i8086-asm.js');
+const ASSEMBLER = join(repo, 'node_modules/cw-board/src/i8086-asm.js');
 const PINS = join(repo, 'vendor-pins.json');
 
 // The ROM is behind the pin by this many bios.asm commits. It is asserted
@@ -44,7 +44,7 @@ const PINS = join(repo, 'vendor-pins.json');
 // re-running --record after the pin moved: pinAtBuild would be updated, ancestry
 // would still hold, and the gap would have grown with nothing to show for it.
 //
-// Rebuilt at the pin (bw-board d3143a8) on 2026-12-09, which brings in the
+// Rebuilt at the pin (cw-board d3143a8) on 2026-12-09, which brings in the
 // upstream XT BIOS Alt-letter shortcut translation it had been one change behind.
 const BEHIND_PIN_BY = 0;
 
@@ -55,7 +55,7 @@ test('the 8086 BIOS carries a provenance manifest at all', () => {
     assert.ok(existsSync(MANIFEST),
         'overlay/scratch-gui/static/roms/i8086-bios.provenance.json is missing.\n'
         + 'A 64K binary with no recorded origin is the state this gate exists to end. '
-        + 'Write it with: node scripts/sync-i8086-bios.mjs --dir <bw-board> --record');
+        + 'Write it with: node scripts/sync-i8086-bios.mjs --dir <cw-board> --record');
 });
 
 test('the committed ROM is the file the manifest describes', () => {
@@ -78,12 +78,12 @@ test('the committed ROM is the file the manifest describes', () => {
 
 test('the manifest names the assembler that is actually vendored here', () => {
     const m = JSON.parse(readFileSync(MANIFEST, 'utf8'));
-    assert.equal(m.assembler.path, 'node_modules/bw-board/src/i8086-asm.js');
+    assert.equal(m.assembler.path, 'node_modules/cw-board/src/i8086-asm.js');
     assert.equal(sha256(readFileSync(ASSEMBLER)), m.assembler.sha256,
         'the vendored i8086 assembler has changed since the ROM was recorded.\n'
         + 'The ROM is that assembler\'s output. A new assembler may assemble the same source '
         + 'to different bytes, so the shipped binary is no longer known to be what this tree '
-        + 'would produce. Re-run scripts/sync-i8086-bios.mjs --dir <bw-board> to see whether '
+        + 'would produce. Re-run scripts/sync-i8086-bios.mjs --dir <cw-board> to see whether '
         + 'the output actually moved.');
 });
 
@@ -91,20 +91,20 @@ test('the pin has not moved out from under the ROM', () => {
     const m = JSON.parse(readFileSync(MANIFEST, 'utf8'));
     const pins = JSON.parse(readFileSync(PINS, 'utf8'));
     assert.match(m.pinAtBuild, /^[0-9a-f]{40}$/);
-    assert.equal(m.pinAtBuild, pins['bw-board'],
-        'vendor-pins.json now pins bw-board to a different sha than the one this ROM\'s '
+    assert.equal(m.pinAtBuild, pins['cw-board'],
+        'vendor-pins.json now pins cw-board to a different sha than the one this ROM\'s '
         + 'provenance was checked against.\n'
         + 'The manifest\'s `ancestorOfPinAtBuild` was an answer about the OLD pin and says '
         + 'nothing about the new one. This is the exact silence the manifest exists to break: '
         + 'a pin move that leaves a stale binary behind, with every other gate green. '
-        + 'Re-run scripts/sync-i8086-bios.mjs --dir <bw-board> --record, and read the list of '
+        + 'Re-run scripts/sync-i8086-bios.mjs --dir <cw-board> --record, and read the list of '
         + 'bios.asm commits it prints before deciding not to rebuild.');
 });
 
 test('the ROM is not NEWER than the pin, and its staleness is stated out loud', () => {
     const m = JSON.parse(readFileSync(MANIFEST, 'utf8'));
     assert.equal(m.ancestorOfPinAtBuild, true,
-        'the ROM was built from a bw-board commit that is not an ancestor of the pinned sha. '
+        'the ROM was built from a cw-board commit that is not an ancestor of the pinned sha. '
         + 'The shipped binary is ahead of, or off to the side of, what this repo says it '
         + 'vendors -- code nobody reviewed as part of a pin move.');
     assert.equal(m.behindPinBy, BEHIND_PIN_BY,
@@ -115,7 +115,7 @@ test('the ROM is not NEWER than the pin, and its staleness is stated out loud', 
         + 'to 0 in the same commit as the new binary.');
 });
 
-test('the ancestry claim is re-checked live when a bw-board checkout is available', {
+test('the ancestry claim is re-checked live when a cw-board checkout is available', {
     skip: process.env.BW_BOARD_DIR ? false : 'set BW_BOARD_DIR to re-verify against real history'
 }, () => {
     const dir = process.env.BW_BOARD_DIR;

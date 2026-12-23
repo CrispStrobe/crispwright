@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
-// The RV32 facts a source stepper needs, read from bw-board's riscv32 debug
+// The RV32 facts a source stepper needs, read from cw-board's riscv32 debug
 // target, which already owns the machine. Like the Cortex-M machine, every
 // call is a bounded, synchronous request made between frames.
 //

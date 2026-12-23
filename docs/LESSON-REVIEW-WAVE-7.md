@@ -7,7 +7,7 @@ defects open — five in an example, three in an instrument, none in a lesson.**
 
 Wave 7's benches are whole computers, so this review drives the surfaces the app
 drives: `scripts/lesson-bench.mjs` for the analogue benches (the same
-`bw-circuit-ui` over `bw-board` the browser runs), `extract6502Machine` and
+`cw-circuit-ui` over `cw-board` the browser runs), `extract6502Machine` and
 `extractZ80Machine` for the bus extract behind the designer's **Build Machine**
 button, `m6502-debug` for what the machine debugger can report, and lite's own
 trace referee for the two MCU programs.
@@ -130,7 +130,7 @@ gives the quasi-mode reading beside it, and makes the contrast the point —
 same bit, same Boolean meaning, different electrical level, which is the
 lesson's own objective.
 
-> **Re-measured 2026-11-24** (bw-board `489ca7c6`; LEDs exponential since
+> **Re-measured 2026-11-24** (cw-board `489ca7c6`; LEDs exponential since
 > `74d42338`): push-pull 0.0794 / 4.9206 V, both LEDs 0.1587; quasi P1.1 high
 > 1.7251 V, active-high LED 0.0076. The hint's quasi figure moved 1.93 -> 1.73 V
 > (EN/DE); the push-pull figures it quotes (0.08 / 4.92 V) still hold.
@@ -280,7 +280,7 @@ board's button reached nothing.
 > press 3       4.4643 V   press 4  0.0000 V
 > ```
 >
-> **Re-measured 2026-11-24:** Q sets to 4.4064 V (exponential LEDs, bw-board
+> **Re-measured 2026-11-24:** Q sets to 4.4064 V (exponential LEDs, cw-board
 > `74d42338`; sb3-creator `9f50f601` re-derived EXPECTED.md to match). The hint
 > quotes 4.4064 V in both languages and the gate asserts that figure.
 >
@@ -429,7 +429,7 @@ and this document to update.
 
 **Two fired on 2026-08-24** and were retired per their own instructions: the
 shift register's data line (the example was repaired upstream) and
-`circuit-changed` (fixed in bw-circuit-ui). Both were replaced by positive
+`circuit-changed` (fixed in cw-circuit-ui). Both were replaced by positive
 assertions, and the shift-register one carries the six-form probe above, so the
 compiler defect that survives cannot quietly change shape again.
 

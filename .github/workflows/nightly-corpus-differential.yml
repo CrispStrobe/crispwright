@@ -31,7 +31,7 @@ jobs:
       - name: Install source-test dependencies
         run: npm ci --ignore-scripts --no-audit --no-fund
       # The differential spawns scripts/oracle-differential.mjs, which imports the
-      # GUI's bw-board sources (packages/scratch-gui/src/lib/bw-board/…) and their
+      # GUI's cw-board sources (packages/scratch-gui/src/lib/cw-board/…) and their
       # dependencies (avr8js). The first by-hand run (34136651066, 2026-09-07) was
       # red for exactly that — ERR_MODULE_NOT_FOUND avr8js — because this job ran
       # only the root install. The prerequisite chain is the build job's, verbatim:

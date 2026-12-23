@@ -197,7 +197,7 @@ export function buildMinimalXtensaElfFixture ({
 // ---------------------------------------------------------------------------
 
 /**
- * Create an isolated, `bw-board/src/air.js`-compatible shared-medium bus.
+ * Create an isolated, `cw-board/src/air.js`-compatible shared-medium bus.
  * Implements `{ joinAir, leaveAir, airOthers, airFind, airSend, resetAir }`
  * with identical membership & delivery semantics so tests remain 100%
  * deterministic and isolated without cross-test contamination.

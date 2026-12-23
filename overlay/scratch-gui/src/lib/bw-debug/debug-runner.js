@@ -2,7 +2,7 @@
  * The debug runner — everything between "a project" and "a glowing block".
  *
  * Design: `sb3-creator/reference/debugger-ui.md`. This is the host side of it:
- * bw-board owns the target and the session (both framework-free and tested in
+ * cw-board owns the target and the session (both framework-free and tested in
  * Node), and this file owns the four things only a browser can do — route the
  * compiler, instantiate the WASM, drive a frame loop, and light
  * up a block in the editor.
@@ -59,7 +59,7 @@ import {createEngineeringInputRoute} from './engineering-input-route.js';
 import {createPs2BoardKeyIn} from '../bw-machines/ps2-scancodes.js';
 import {cpmFileName} from './cpm-z80.js';
 import {createCpmConsoleInput} from './cpm-console-input.js';
-import { canRecordDebugInput } from 'bw-board/debug-replay-contract.js';
+import { canRecordDebugInput } from 'cw-board/debug-replay-contract.js';
 import { createTrace, IO_SFRS, TIMER_SFRS } from './trace.js';
 import {createDebugFoundation, subscribeDebugTargetEvents} from './debug-foundation.js';
 import {createRecordingSession, subscribeDebugTargetInputs} from './recording-session.js';
@@ -76,7 +76,7 @@ import {createDebugRecorder} from './recorder.js';
 // simulator Run — one copy of the phantom-inferred-bench rejection.
 import {resolveNetlist} from './resolve-netlist.js';
 import {load8051Hex, stcFirmwareConfig} from '../bw-asm/stc-image.js';
-import {logicalTimeDomain} from 'bw-board/instruction-debug-events.js';
+import {logicalTimeDomain} from 'cw-board/instruction-debug-events.js';
 import {createHaltOccurrenceLedger} from './halt-occurrence-ledger.js';
 import {createForkRecordingStore} from './fork-recording-store.js';
 import {createBranchCursor} from './fork-history.js';
@@ -599,7 +599,7 @@ export function toggleTargetWriteWatchpoint ({target, watchBps, space, addr}) {
  * The runner validates only the host-input shape. The target owns its address
  * bounds and its refusal sentence, so a 20-bit engine can receive 0x1f000
  * unchanged. Numeric handles remain the success contract. LabWired conforms
- * from bw-board 676d9e893: installation returns its opaque numeric handle,
+ * from cw-board 676d9e893: installation returns its opaque numeric handle,
  * while a refusal remains an object. Never guess a nonnumeric result was a
  * success or this map cannot make the breakpoint visible and clearable.
  *
@@ -998,7 +998,7 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
     /**
      * What the ATTACHED engine cannot carry, in the user's words.
      *
-     * bw-board's createDebugTarget returns a `refusals` ledger for exactly this:
+     * cw-board's createDebugTarget returns a `refusals` ledger for exactly this:
      * a pad the heavy tier cannot honestly drive is named, with a reason, so the
      * panel can say WHY a knob is dead instead of showing a live-looking control
      * that moves nothing. Dropping the ledger on the floor — which is what this
@@ -1778,7 +1778,7 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
             throw new Error(
                 'Live board debugging needs a serial connection, and this build has no ' +
                 'transport wired up yet. The target itself is implemented and tested ' +
-                '(bw-board serial-debug.js, driven through the real firmware inside the ' +
+                '(cw-board serial-debug.js, driven through the real firmware inside the ' +
                 'emulator) — what is missing is Web Serial port selection in the browser, ' +
                 'which cannot be written blind. Choose "Simulated (emu8051)" for now.'
             );
@@ -1851,7 +1851,7 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
         setStatus('attaching', S('attach.emulator'));
         const [{ createEmu8051DebugTarget, createDebugSession, createEmu8051Adapter,
             BoardImpl, inferNetlist }, createEmu8051] = await Promise.all([
-            import(/* webpackChunkName: "bw-board" */ 'bw-board'),
+            import(/* webpackChunkName: "cw-board" */ 'cw-board'),
             import(/* webpackChunkName: "emu8051" */ '../emu8051/emu8051.js').then((m) => m.default || m)
         ]);
 
@@ -1929,7 +1929,7 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
         // Serial, both ways, as on the AVR (task B11). The 8051 path had
         // neither: a `print` reached no serial monitor, and an `ask ... and
         // wait` could never be answered. The adapter's onSerial/sendSerial are
-        // bw-board #409; the emulator's receive FIFO (emu8051-stc #2) hands a
+        // cw-board #409; the emulator's receive FIFO (emu8051-stc #2) hands a
         // typed line over byte by byte as the program takes it.
         if (typeof adapter.onSerial === 'function') {
             let lineBuf = '';
@@ -2056,7 +2056,7 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
     async function attachAvr8js(built, avrKind = 'avr8js') {
         setStatus('attaching', S('attach.avr'));
         const { createDebugTarget, createDebugSession, BoardImpl, inferNetlist } =
-            await import(/* webpackChunkName: "bw-board" */ 'bw-board');
+            await import(/* webpackChunkName: "cw-board" */ 'cw-board');
 
         // A compiled sketch can run in a project that declares no pins at all
         // (nothing in the C tab writes PIN lines), and inferNetlist reads
@@ -2160,7 +2160,7 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
             runner.sendBlinkenrocket = async (text) => {
                 const {encodeTextMessage, MODEM_RATE} = await import(
                     /* webpackChunkName: "bw-blinkenrocket-modem" */
-                    'bw-board/blinkenrocket-modem.js');
+                    'cw-board/blinkenrocket-modem.js');
                 const samples = encodeTextMessage(String(text), {sync: 200});
                 const start = (Number(board.getTime()) / 1e9) + 0.002;
                 board.setPartParam('modemIn', 'rate', MODEM_RATE);
@@ -2216,7 +2216,7 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
     async function attachRp2040js(built) {
         setStatus('attaching', S('attach.pico'));
         const { createDebugTarget, createDebugSession, BoardImpl, inferNetlist } =
-            await import(/* webpackChunkName: "bw-board" */ 'bw-board');
+            await import(/* webpackChunkName: "cw-board" */ 'cw-board');
 
         // Firmware (a hosted ARM assembly result) can run in a project that
         // declares no pins; inferNetlist and the pin table read stc.pins.
@@ -2262,7 +2262,7 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
         }
 
         // RX into the program (task B11): UART0's receive FIFO, the same
-        // both-shapes contract as the AVR and STM32 paths (bw-board #409).
+        // both-shapes contract as the AVR and STM32 paths (cw-board #409).
         if (picoAdapter && typeof picoAdapter.sendSerial === 'function') {
             runner.sendSerial = guardGuestInput((data) => picoAdapter.sendSerial(typeof data === 'number'
                 ? [data & 0xff]
@@ -2305,7 +2305,7 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
      *  bootFromFlash. The console is UART0; its REPL reaches the serial panel's
      *  terminal, and what the user types reaches it through runner.sendSerial —
      *  the input half attachRp2040js never wired. The firmware is supplied as
-     *  media bytes (never compiled here); bw-board owns the boot primitives. */
+     *  media bytes (never compiled here); cw-board owns the boot primitives. */
     async function attachRp2040jsBundle() {
         setStatus('attaching', S('attach.pico'));
         const image = bootMedia && bootMedia.bytes;
@@ -2319,17 +2319,17 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
             { createRp2040jsDebugTarget },
             { Terminal }
         ] = await Promise.all([
-            import(/* webpackChunkName: "bw-board" */ 'bw-board'),
-            import(/* webpackChunkName: "bw-board" */ 'bw-board/rp2040js-adapter.js'),
-            import(/* webpackChunkName: "bw-board" */ 'bw-board/uf2.js'),
-            import(/* webpackChunkName: "bw-board" */ 'bw-board/rp2040js-debug.js'),
+            import(/* webpackChunkName: "cw-board" */ 'cw-board'),
+            import(/* webpackChunkName: "cw-board" */ 'cw-board/rp2040js-adapter.js'),
+            import(/* webpackChunkName: "cw-board" */ 'cw-board/uf2.js'),
+            import(/* webpackChunkName: "cw-board" */ 'cw-board/rp2040js-debug.js'),
             import(/* webpackChunkName: "bw-xterm" */ '@xterm/xterm')
         ]);
         if (destroyed) return null;
 
         // Flatten the UF2 to a flat flash image (byte 0 at FLASH_BASE). Refuse
         // by name on a bad image rather than booting an empty flash into a NOP
-        // flood (the failure mode bw-board's bootrom note warns about).
+        // flood (the failure mode cw-board's bootrom note warns about).
         let flash;
         try {
             const parsed = parseUF2(image);
@@ -2458,7 +2458,7 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
      *
      *  STM32F030 uses the same raw flash image as attachStm32F0Target. AVR
      *  compiler output is Intel HEX, converted below to little-endian flash
-     *  bytes; the bw-board adapter wraps either architecture in the matching
+     *  bytes; the cw-board adapter wraps either architecture in the matching
      *  ELF container before handing it to LabWired.
      *
      *  Two things this path does that the light one does not:
@@ -2478,7 +2478,7 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
         if (!checkMediaLaunch()) return null;
         const { createDebugTarget, createDebugSession, BoardImpl, inferNetlist,
             STM32F0, LABWIRED_CHIPS, parseIntelHex } =
-            await import(/* webpackChunkName: "bw-board" */ 'bw-board');
+            await import(/* webpackChunkName: "cw-board" */ 'cw-board');
         if (!checkMediaLaunch()) return null;
         const { loadLabwired } = await import(
             /* webpackChunkName: "labwired-probe" */ '../labwired-engine.js');
@@ -2534,10 +2534,10 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
                 + 'ATtiny85/88 stay on avr8js.');
         }
         const chip = chipKind === 'stm32f030' ? STM32F0 : LABWIRED_CHIPS[chipKind];
-        if (!chip) throw new Error(`this bw-board build does not carry the LabWired '${chipKind}' model`);
+        if (!chip) throw new Error(`this cw-board build does not carry the LabWired '${chipKind}' model`);
         if (labwiredBoardVariant !== null && (typeof labwiredBoardVariant !== 'string' ||
             !Object.hasOwn(chip.onBoardVariants ?? {}, labwiredBoardVariant))) {
-            throw new Error(`this bw-board build has no selected '${labwiredBoardVariant}' variant for '${chipKind}'`);
+            throw new Error(`this cw-board build has no selected '${labwiredBoardVariant}' variant for '${chipKind}'`);
         }
         const clockHz = built.f_cpu || built.clockHz || chip.clockHz;
 
@@ -2597,7 +2597,7 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
 
         // The tier's two standing caveats, stated on every attach because both
         // are properties of the ENGINE, not of this bench — see
-        // bw-board/LABWIRED-BRIDGE.md §4 and §4c, each measured against the
+        // cw-board/LABWIRED-BRIDGE.md §4 and §4c, each measured against the
         // light tier as its control.
         engineNotes = [
             // The 2x-clock caveat that used to sit beside this one RETIRED on
@@ -2618,7 +2618,7 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
         const tftPart = chipKind === 'microbit_v2' && wiredBoard && userFirmware?.tftPart;
         if (!tftPart) return finishLabwiredAttach(lwTarget, lwAdapter, program.length, stc?.pins || [], createDebugSession);
         const [{st7735rFrame}, {readMicrobitV2Matrix}] = await Promise.all([
-            import(/* webpackChunkName: "labwired-catalog" */ 'bw-board/devices/st7735r.js'),
+            import(/* webpackChunkName: "labwired-catalog" */ 'cw-board/devices/st7735r.js'),
             import(/* webpackChunkName: "labwired-catalog" */ './microbit-tft-board.js')
         ]);
         if (!checkMediaLaunch()) {
@@ -2642,11 +2642,11 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
      *
      *  No netlist, so no board, no pins and no bench refusals: the Circuit tab
      *  is not told a board is ready, because there is none. The panel offers
-     *  the chip list (bw-board/labwired-catalog.js, the engine's own chip
+     *  the chip list (cw-board/labwired-catalog.js, the engine's own chip
      *  descriptors at the wasm build pin) only on the LabWired engine. */
     async function attachLabwiredFirmwareOnly (built, wasm, createDebugTarget, createDebugSession) {
         const { LABWIRED_CATALOG, LABWIRED_BOARDS } = await import(
-            /* webpackChunkName: "labwired-catalog" */ 'bw-board/labwired-catalog.js');
+            /* webpackChunkName: "labwired-catalog" */ 'cw-board/labwired-catalog.js');
         // `board:<name>` is a labwired BOARD — its chip plus the devices its
         // manifest wires, a display among them; a bare name is just the chip.
         const labBoard = labwiredChip.startsWith('board:')
@@ -2751,7 +2751,7 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
     async function esp32S3BootOptions (isCurrent = () => true) {
         if (!isCurrent()) return null;
         const {ESP32S3_FLASH_BOOT_KIND} = await import(
-            /* webpackChunkName: "labwired-firmware-boot" */ 'bw-board/labwired-firmware-boot.js');
+            /* webpackChunkName: "labwired-firmware-boot" */ 'cw-board/labwired-firmware-boot.js');
         if (!isCurrent()) return null;
         const {loadEsp32S3Roms} = await import(
             /* webpackChunkName: "esp32s3-firmware" */ './esp32s3-firmware.js');
@@ -3041,14 +3041,14 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
     /** STM32F030 — same shape as the Pico attach, three differences: the
      *  program is a raw flash image in BYTES (vectors first — the F0
      *  machine boots it like the silicon), the core clock follows the
-     *  firmware's own RCC setup (bw-board refuses a `clockHz` for STM32
+     *  firmware's own RCC setup (cw-board refuses a `clockHz` for STM32
      *  targets), and the target kind is 'stm32f0'. The debug target
      *  underneath is the SAME rp2040js one, driven through the F0
      *  adapter's facade. */
     async function attachStm32F0Target(built, targetKind) {
         setStatus('attaching', S('attach.stm32'));
         const { createDebugTarget, createDebugSession, BoardImpl, inferNetlist } =
-            await import(/* webpackChunkName: "bw-board" */ 'bw-board');
+            await import(/* webpackChunkName: "cw-board" */ 'cw-board');
 
         // Firmware (a hosted ARM assembly result) can run in a project that
         // declares no pins; inferNetlist and the pin table read stc.pins.
@@ -3138,7 +3138,7 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
         return session;
     }
 
-    /** ESP8266 — bw-board's `esp8266` kind over the esp8266js fork. The
+    /** ESP8266 — cw-board's `esp8266` kind over the esp8266js fork. The
      *  program is the compiler's flash image in BYTES (0xE9 header); the
      *  factory loads the engine lazily, attaches the board and returns a
      *  debug target that runs, pauses, steps and takes code breakpoints.
@@ -3148,7 +3148,7 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
     async function attachEsp8266Target(built) {
         setStatus('attaching', S('attach.esp8266'));
         const { createDebugTarget, createDebugSession, BoardImpl, inferNetlist } =
-            await import(/* webpackChunkName: "bw-board" */ 'bw-board');
+            await import(/* webpackChunkName: "cw-board" */ 'cw-board');
 
         const declared = projectStc(null);
         const stc = {...(declared || {}), pins: (declared && declared.pins) || []};
@@ -3227,7 +3227,7 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
         const executable = ['com', 'exe', 'cpmsys'].includes(media.slot);
         if (!executable && bytes.length > 1 && bytes[0] === 0x3a) { // ':' — Intel HEX text
             const { parseIhex } = await import(
-                /* webpackChunkName: "bw-board" */ 'bw-board/machine-media.js');
+                /* webpackChunkName: "cw-board" */ 'cw-board/machine-media.js');
             const parsed = parseIhex(new TextDecoder().decode(bytes));
             return { bytes: parsed.bytes, origin: parsed.origin };
         }
@@ -3328,7 +3328,7 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
         });
 
         // RX into the machine. Accepts a STRING (a typed line) or a single
-        // BYTE — bw-circuit-ui's SerialConsole calls its sendSerialFn one
+        // BYTE — cw-circuit-ui's SerialConsole calls its sendSerialFn one
         // keycode at a time, and a number reaching the string branch used to
         // send nothing at all (`(5).length` is undefined, the loop never runs,
         // no error). Same producer/consumer shape mismatch this codebase keeps
@@ -3525,7 +3525,7 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
     // ── 6502 machine bench ──────────────────────────────────────────────
     async function attachCardiac() {
         const {createDebugTarget, createDebugSession} =
-            await import(/* webpackChunkName: "bw-board" */ 'bw-board');
+            await import(/* webpackChunkName: "cw-board" */ 'cw-board');
         const selected = machineConfig?.partId ? designerBoard().board : null;
         if (machineConfig?.partId && !selected) throw new Error('The CARDIAC circuit is not ready. Open the circuit and try again.');
         if (selected) board = selected;
@@ -3548,7 +3548,7 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
     async function attachCp1() {
         const media = bootMedia || await loadCp1Monitor();
         const {createDebugTarget, createDebugSession} =
-            await import(/* webpackChunkName: "bw-board" */ 'bw-board');
+            await import(/* webpackChunkName: "cw-board" */ 'cw-board');
         // Every byte is a CPU opcode, including 0x3A. Never sniff raw CP1 ROM as Intel HEX text.
         const bytes = media.bytes;
         if (!(bytes instanceof Uint8Array) || bytes.length !== 2048) {
@@ -3572,7 +3572,7 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
     // session wiring: step/run/breakpoints, memory, serial where present.
     async function attachClassicCpu(kind) {
         const { createDebugTarget, createDebugSession } =
-            await import(/* webpackChunkName: "bw-board" */ 'bw-board');
+            await import(/* webpackChunkName: "cw-board" */ 'cw-board');
         if (!checkMediaLaunch()) return null;
         const declared = bootMedia?.machineConfig || machineConfig || null;
         const targetOpts = {};
@@ -3615,12 +3615,12 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
 
     async function attachEater6502() {
         const { createDebugTarget, createDebugSession } =
-            await import(/* webpackChunkName: "bw-board" */ 'bw-board');
+            await import(/* webpackChunkName: "cw-board" */ 'cw-board');
 
         const targetOpts = {};
         const blink = bootMedia?.asmBlink;
         const ackEater = bootMedia?.machinePreset === 'ack-eater65c02';
-        const declaredMachine = ackEater ? (await import('bw-board/m6502-machine.js')).GPASCAL :
+        const declaredMachine = ackEater ? (await import('cw-board/m6502-machine.js')).GPASCAL :
             bootMedia?.machineConfig6502 || blink?.config;
         let readyMsg;
         if (bootMedia) {
@@ -3682,7 +3682,7 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
         // `w65c02-cycle-provider.js` used to be imported by the vendored
         // `debug-target-factory.js`, which made a vendored file reach out to
         // `../bw-debug/conditional-cycle-provider.js` — the last of three such
-        // reaches. bw-board now takes an optional `providerBoundary`, so the
+        // reaches. cw-board now takes an optional `providerBoundary`, so the
         // factory needs no knowledge of JSMoo and lite supplies the boundary it
         // already owns. Absent this option the factory behaves exactly as before.
         //
@@ -3696,8 +3696,8 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
 
         const basicProfile = (bootMedia?.profile === 'eater' && bootMedia.name === 'basic.rom') ||
             await isBundledMicrosoftBasic(targetOpts.rom);
-        const msBasic = basicProfile ? (await import('bw-board/basic-machine-runner.js')).MS_PROFILE : null;
-        const applySdMedia = bootMedia?.sdImage ? (await import('bw-board/machine-media.js')).applyMedia : null;
+        const msBasic = basicProfile ? (await import('cw-board/basic-machine-runner.js')).MS_PROFILE : null;
+        const applySdMedia = bootMedia?.sdImage ? (await import('cw-board/machine-media.js')).applyMedia : null;
         // Only a hosted cc65 build's source map needs the 6502 source machine.
         const m6502Source = bootMedia?.romDebugInfo && targetOpts.rom
             ? await import('./m6502-source-machine.js') : null;
@@ -3779,7 +3779,7 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
     async function attachZ80() {
         cpmAutoRun = null;
         const { createDebugTarget, createDebugSession } =
-            await import(/* webpackChunkName: "bw-board" */ 'bw-board');
+            await import(/* webpackChunkName: "cw-board" */ 'cw-board');
         if (!checkMediaLaunch()) return null;
 
         const targetOpts = {};
@@ -3787,7 +3787,7 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
         let cpmSystemBytes, cpmDiskSize;
         // A machine whose profile is 'cpm-system' boots the REAL CP/M 2.2 (DRI's
         // CCP+BDOS on our MIT BIOS + a RAM-disk, an A> prompt) rather than the
-        // per-.COM BDOS shim below. The boot lives in bw-board (createCpmSystem
+        // per-.COM BDOS shim below. The boot lives in cw-board (createCpmSystem
         // via the z80 adapter's cpmSystem option); here we just fetch the two
         // redistributable ROMs and stock drive A: with BBC BASIC (+ any program
         // in the com slot).
@@ -3812,12 +3812,12 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
             const [ccpBdos, bios, {SYS_LEN, CPM_DISK_SIZE}] = await Promise.all([
                 fetchRom('static/roms/cpm22-64k.bin'),
                 fetchRom(vdpConsole ? 'static/roms/cpm-bios-vdp.bin' : 'static/roms/cpm-bios.bin'),
-                import('bw-board/cpm-system.js')
+                import('cw-board/cpm-system.js')
             ]);
             cpmSystemBytes = ccpBdos.subarray(0, SYS_LEN);
             cpmDiskSize = CPM_DISK_SIZE;
             if (vdpConsole) {
-                const {CPM64K} = await import('bw-board/z80-machine.js');
+                const {CPM64K} = await import('cw-board/z80-machine.js');
                 targetOpts.config = {...CPM64K,
                     ports: [...CPM64K.ports, {kind: 'vdp', name: 'vdp1', at: 0x98}]};
             }
@@ -3847,7 +3847,7 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
             setStatus('attaching', S('boot.cpmShim', {name: bootMedia.name || S('noun.com')}));
             targetOpts.cpm = { com: (await resolveMediaImage(bootMedia)).bytes };
             if (wiredBoard && (declaredMachine || machineConfig)) {
-                const {CPM64K} = await import('bw-board/z80-machine.js');
+                const {CPM64K} = await import('cw-board/z80-machine.js');
                 targetOpts.config = {...CPM64K, ...(declaredMachine || machineConfig)};
             }
             readyMsg = S('ready.cpmShim', {name: bootMedia.name || S('noun.cpmProgram')});
@@ -3857,7 +3857,7 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
             targetOpts.rom = img.bytes;
             if (img.origin != null) targetOpts.romAt = img.origin;
             if (blink) {
-                const {SEARLE} = await import('bw-board/z80-machine.js');
+                const {SEARLE} = await import('cw-board/z80-machine.js');
                 targetOpts.config = blink.config || {...SEARLE,
                     ports: [...SEARLE.ports, {kind: 'latch', name: 'blink', at: 0}]};
             } else if (declaredMachine) targetOpts.config = declaredMachine;
@@ -3879,8 +3879,8 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
         }
 
         const [spectrumMedia, spectrumSnapshot] = spectrum ? await Promise.all([
-            import('bw-board/machine-media.js'),
-            import('bw-board/zx-z80file.js')
+            import('cw-board/machine-media.js'),
+            import('cw-board/zx-z80file.js')
         ]) : [];
         // Only a hosted SDCC/ACK build's source map needs a Z80 source machine.
         const z80Source = bootMedia?.romDebugInfo ? await Promise.all([
@@ -3913,7 +3913,7 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
         if (targetOpts.config) {
             const ports = targetOpts.config.ports || [];
             if (ports.some((p) => p.kind === 'crtc' && !(p.charset instanceof Uint8Array))) {
-                const {FUNSCII} = await import(/* webpackChunkName: "bw-board" */ 'bw-board/funscii-font.js');
+                const {FUNSCII} = await import(/* webpackChunkName: "cw-board" */ 'cw-board/funscii-font.js');
                 const font = Uint8Array.from(FUNSCII, (byte) => {
                     let reversed = 0;
                     for (let bit = 0; bit < 8; bit++) reversed |= ((byte >> bit) & 1) << (7 - bit);
@@ -4031,7 +4031,7 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
         return session;
     }
 
-    // The RISC-V RV32IMA console bench. bw-board's createDebugTarget('riscv32',
+    // The RISC-V RV32IMA console bench. cw-board's createDebugTarget('riscv32',
     // {image, config}) builds a RiscV32Machine (RV32IMA + CLINT + PLIC + UART);
     // its ecall/UART output reaches the serial console through the adapter, the
     // way the z80 bench's does. There is no in-browser linker/compile route yet,
@@ -4045,7 +4045,7 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
     async function attachRiscV32() {
         const [{ createDebugTarget, createDebugSession }, { riscvProgram, DEFAULT_RISCV_PROGRAM }] =
             await Promise.all([
-                import(/* webpackChunkName: "bw-board" */ 'bw-board'),
+                import(/* webpackChunkName: "cw-board" */ 'cw-board'),
                 import(/* webpackChunkName: "bw-debug-riscv" */ './riscv-programs.js')
             ]);
         // A program the learner assembled IN THE CODE TAB takes priority over the
@@ -4084,7 +4084,7 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
     // kernel Image and bootMedia.linuxInitrd the initramfs, both fetched from
     // brickwright-media-lab and sha256-checked by activateConfig before they
     // got here (a mismatch is refused there, by slot name, and never boots).
-    // bw-board's `linux` option builds the 64 MiB virt-style machine, hands off
+    // cw-board's `linux` option builds the 64 MiB virt-style machine, hands off
     // like firmware, and time-slices each frame: a busy boot runs up to ~10 ms
     // of wall per frame, an idle shell only as long as the kernel has work. The
     // serial console becomes a terminal (backspace, ANSI) and its input line
@@ -4092,11 +4092,11 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
     // the target every frame and written to the status line.
     async function attachRiscV32Linux() {
         const { createDebugTarget, createDebugSession } =
-            await import(/* webpackChunkName: "bw-board" */ 'bw-board');
+            await import(/* webpackChunkName: "cw-board" */ 'cw-board');
         const kernel = bootMedia.bytes;
         if (!(kernel instanceof Uint8Array) || !kernel.length) throw new Error(S('linux.noKernel'));
         const initrd = bootMedia.linuxInitrd || undefined;
-        // THE LESSON'S DEFAULT RUN OPENS AT THE PROMPT: bw-board restores the
+        // THE LESSON'S DEFAULT RUN OPENS AT THE PROMPT: cw-board restores the
         // post-boot snapshot on top of these exact kernel + initramfs bytes
         // (it refuses a snapshot of other media by name, code snapshot-*).
         // A refusal is not the end of the lesson: it boots from scratch and
@@ -4193,14 +4193,14 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
         // local 8086 assembler emits, and what a preset could hand over.
         if (isDosProgram) {
             setStatus('attaching', S('boot.dosBench', {name: bootMedia.name || S('noun.theProgram')}));
-            // Do not import bw-board's barrel for this path. It re-exports the
+            // Do not import cw-board's barrel for this path. It re-exports the
             // circuit solver, device catalogue, controllers and every other
             // CPU family, while a DOS program needs only the session and its
             // deliberately small bench. Load those two independent modules in
             // parallel, after publishing the attaching state so a cold chunk
             // fetch never looks like a dead Run button.
             const [{createDebugSession}, benchModule] = await Promise.all([
-                import(/* webpackChunkName: "bw-debug-i8086" */ 'bw-board/debug-session.js'),
+                import(/* webpackChunkName: "bw-debug-i8086" */ 'cw-board/debug-session.js'),
                 variant === '80386'
                     ? import(/* webpackChunkName: "bw-debug-i80386-dos" */ './i80386-dos-bench.js')
                     : import(/* webpackChunkName: "bw-debug-i8086" */ './i8086-dos-bench.js')
@@ -4315,13 +4315,13 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
         // true. (The quirk: the XT BIOS never sets the floppy DRIVE TYPE in
         // INT 13h AH=08h BL, and ELKS indexes fd_types[BL-1], so BL=0 mis-sizes
         // every sector; supplied as an opt-in onInterrupt hook, no vendored
-        // change, exactly as bw-board's own ELKS scripts do it.)
+        // change, exactly as cw-board's own ELKS scripts do it.)
         let floppyBoot = null;
         const virtualHardware = bootMedia?.i8086Hardware === 'virtual' || (!bootMedia && !machineConfig);
         if (bootMedia && (bootMedia.slot === 'floppy' || bootMedia.profile === 'floppy-os')) {
             setStatus('attaching', S('boot.media', {name: bootMedia.name || S('noun.floppy')}));
             const {PCXT8086, PCXT8086_FIRMWARE} =
-                await import(/* webpackChunkName: "bw-board" */ 'bw-board/i8086-machine.js');
+                await import(/* webpackChunkName: "cw-board" */ 'cw-board/i8086-machine.js');
             const img = await resolveMediaImage(bootMedia);
             let bios = bootMedia.i8086Bios;
             if (bootMedia.machinePreset === 'PCXT8086_FIRMWARE') {
@@ -4345,7 +4345,7 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
         // Hardware machines still use the target factory. Keep its broad
         // registry out of the overwhelmingly common assembled-DOS startup.
         const { createDebugTarget, createDebugSession } =
-            await import(/* webpackChunkName: "bw-board" */ 'bw-board');
+            await import(/* webpackChunkName: "cw-board" */ 'cw-board');
 
         if (floppyBoot) {
             // targetOpts.config/rom/romAt and readyMsg were set above; a floppy
@@ -4404,7 +4404,7 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
             // Machine Loader uses; it gives the same answer here and the right
             // one for the 32K demo ROMs beside it.
             targetOpts.romAt = 0x100000 - targetOpts.rom.length;
-            const {PCXT8086} = await import('bw-board/i8086-machine.js');
+            const {PCXT8086} = await import('cw-board/i8086-machine.js');
             targetOpts.config = PCXT8086;
             // No serial console on this ROM, and saying so is the point: its
             // INT 14h is a stub and the BIOS equipment word reports no COM
@@ -4426,10 +4426,10 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
         readyMsg += ` — ${db.why}`;
 
         // THE MEMORY-MODE PREFERENCE IS RESOLVED HERE, not inside the vendored
-        // adapter. `bw-board/i8086-adapter.js` currently does
+        // adapter. `cw-board/i8086-adapter.js` currently does
         // `withI8086MemoryPreference(opts.config ?? BREADBOARD8086)`, which makes a
         // VENDORED file import `../bw-i8086-preferences.js` -- a reach OUT of the
-        // vendored root, and one of only three in that tree. bw-board is a headless
+        // vendored root, and one of only three in that tree. cw-board is a headless
         // emulator library; a `globalThis.localStorage` read has no business in it,
         // and this is the one of the three that needs NO upstream change at all.
         //
@@ -4443,9 +4443,9 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
         // reads as a board problem.
         //
         // Idempotent, so this is safe while the adapter still applies it too: the
-        // adapter's copy leaves with the next bw-board pin bump. Provider before
+        // adapter's copy leaves with the next cw-board pin bump. Provider before
         // consumer, so there is no moment where the preference is unapplied.
-        const {BREADBOARD8086} = await import('bw-board/i8086-machine.js');
+        const {BREADBOARD8086} = await import('cw-board/i8086-machine.js');
         if (!checkMediaLaunch()) return null;
         targetOpts.config = withI8086MemoryPreference(targetOpts.config ?? BREADBOARD8086);
         if (variant) targetOpts.config = {...targetOpts.config, variant};
@@ -4530,7 +4530,7 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
      * redistributable firmware — the LGPL Bochs legacy BIOS and the LGPL VGABios,
      * vendored as static/roms/free-386-bochs-bios.rom + free-386-vgabios-lgpl.bin
      * — with NO proprietary IBM 5170 ROM anywhere in the path. This mirrors
-     * bw-board's own reproducible qualification
+     * cw-board's own reproducible qualification
      * (scripts/run-i80386-free-bios-freedos.mjs): the same machine config, the
      * same two firmware images at the same load addresses, the same FreeDOS boot
      * media in the µPD765 / ATA16. What differs is only the surface — here
@@ -4564,9 +4564,9 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
         // The 386 core + AT-device catalogue via the barrel's factory, and the
         // machine module directly for the FreeDOS-VGA config the qualification uses.
         const { createDebugTarget, createDebugSession } =
-            await import(/* webpackChunkName: "bw-board-i80386" */ 'bw-board');
+            await import(/* webpackChunkName: "bw-board-i80386" */ 'cw-board');
         const { PCAT80386_EXPERIMENTAL_4M_HDD_FREEDOS_VGA } =
-            await import(/* webpackChunkName: "bw-board-i80386" */ 'bw-board/experimental/i80386-at-machine.js');
+            await import(/* webpackChunkName: "bw-board-i80386" */ 'cw-board/experimental/i80386-at-machine.js');
 
         // Vendored LGPL firmware. The Bochs legacy BIOS is a 64K image whose
         // reset vector is its last sixteen bytes; it is mapped at BOTH F0000h
@@ -4712,7 +4712,7 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
             return new Uint8Array(await response.arrayBuffer());
         };
         const [{createDebugTarget, createDebugSession}, {createPcInputQueue}, bios, vgaRom] = await Promise.all([
-            import(/* webpackChunkName: "bw-board-i80386" */ 'bw-board'),
+            import(/* webpackChunkName: "bw-board-i80386" */ 'cw-board'),
             import('../bw-machines/pc-input-queue.js'),
             getRom('static/roms/free-386-bochs-bios.rom'), getRom('static/roms/free-386-vgabios-lgpl.bin')
         ]);
@@ -4763,10 +4763,10 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
     }
 
     // The named board profile owns the AT/VGA/CMOS map. Keep all four media
-    // slots on bw-board's loader so this browser path matches the board API.
+    // slots on cw-board's loader so this browser path matches the board API.
     async function attachI80386FreedosVgaProfile() {
         const {createDebugTarget, createDebugSession, applyMedia} =
-            await import(/* webpackChunkName: "bw-board-i80386" */ 'bw-board');
+            await import(/* webpackChunkName: "bw-board-i80386" */ 'cw-board');
         const biosUrl = new URL('static/roms/free-386-bochs-bios.rom', document.baseURI).href;
         const vgaUrl = new URL('static/roms/free-386-vgabios-lgpl.bin', document.baseURI).href;
         const fallback = async (url, label) => {
@@ -5082,7 +5082,7 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
             if (labwiredChip === 'firmware:esp32s3-merged-flash' ||
                 labwiredChip === 'firmware:esp32-4848s040-merged-flash') {
                 const {validateEsp32S3MergedFlash, ESP32S3_FLASH_BOOT_KIND} = await import(
-                    /* webpackChunkName: "labwired-firmware-boot" */ 'bw-board/labwired-firmware-boot.js');
+                    /* webpackChunkName: "labwired-firmware-boot" */ 'cw-board/labwired-firmware-boot.js');
                 const bytes = Uint8Array.from(fw.bytes || []);
                 validateEsp32S3MergedFlash(bytes);
                 return {hex: null, image: bytes, symbols: null, c: null,
@@ -5099,13 +5099,13 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
                 const isElf = bytes.length >= 4 && bytes[0] === 0x7f && bytes[1] === 0x45 &&
                     bytes[2] === 0x4c && bytes[3] === 0x46;
                 // UF2 (a Pico's drag-and-drop image): every block names its flash
-                // address, so bw-board converts it without guessing an origin.
+                // address, so cw-board converts it without guessing an origin.
                 const isUf2 = bytes.length >= 8 && bytes[0] === 0x55 && bytes[1] === 0x46 &&
                     bytes[2] === 0x32 && bytes[3] === 0x0a;
                 if (isEsp32S040Target(labwiredChip) && !isElf) {
                     throw new Error('ESP32-4848S040: load an addressed Xtensa .elf, or choose the S040 merged-flash target for a merged .bin; Cortex-M UF2 is not supported');
                 }
-                // A .hex is taken for an S110 board (micro:bit V1 / Calliope): bw-board
+                // A .hex is taken for an S110 board (micro:bit V1 / Calliope): cw-board
                 // keeps only its application window and the engine emulates the
                 // SoftDevice. For any other chip a .hex is refused as before.
                 const hexText = fw.text || (!isElf && !isUf2 && bytes.length && bytes[0] === 0x3a
@@ -5532,7 +5532,7 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
                 i8086ExecutionResult = null;
                 publishBasicSerial(false);
                 releaseRunBoard();
-                // A failed lazy chunk (emu8051, bw-board) inside this try is
+                // A failed lazy chunk (emu8051, cw-board) inside this try is
                 // exactly the caught-import blind spot the page recovery
                 // documents: the rejection is handled here, so the global
                 // unhandledrejection listener never sees it, and the user got
@@ -6089,7 +6089,7 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
         // is the machine config, which is exactly what happened on run
         // 34063599364.
         debugChipRefusals: () => (chipRefusalsOf ? chipRefusalLines(chipRefusalsOf()) : null),
-        // CPU timing models (E8, bw-board riscv32-debug.js): a pipeline, caches
+        // CPU timing models (E8, cw-board riscv32-debug.js): a pipeline, caches
         // and a branch predictor fed by the retired instructions. Only a target
         // that offers them says so; the pane (debug-pipeline.jsx) shows nothing
         // otherwise. Read at render, like the refusals above.

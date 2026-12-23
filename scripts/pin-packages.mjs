@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// The two upstream repos lite takes as PACKAGES — bw-board (the board engine)
-// and bw-circuit-ui (the circuit designer) — are pinned by sha in
+// The two upstream repos lite takes as PACKAGES — cw-board (the board engine)
+// and cw-circuit-ui (the circuit designer) — are pinned by sha in
 // vendor-pins.json, exactly like sb3-creator, and installed by npm from that
 // sha rather than copied in. vendor-pins.json stays the ONE authority: this
 // script derives the package.json specs from it (root devDependencies here;
@@ -20,7 +20,7 @@
 //
 // Why a git-sha spec and not a registry version: the sha IS the review unit —
 // the same 40-hex value the pin-move gates, the CI evidence gate
-// (verify-bw-board-ci.mjs) and the census all key on. A semver range would put
+// (verify-cw-board-ci.mjs) and the census all key on. A semver range would put
 // a second, looser identity beside it.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -29,8 +29,8 @@ import { fileURLToPath } from 'node:url';
 import { recordPin } from './lib-pin.mjs';
 import {githubIdentityMatches, verifyInstalledPackage, verifySingleEngineResolution} from './package-provenance.mjs';
 
-export const PACKAGES = Object.freeze(['bw-board', 'bw-circuit-ui']);
-export const REPO_FOR = Object.freeze({'bw-board': 'cw-board', 'bw-circuit-ui': 'cw-circuit-ui'});
+export const PACKAGES = Object.freeze(['cw-board', 'cw-circuit-ui']);
+export const REPO_FOR = Object.freeze({'cw-board': 'cw-board', 'cw-circuit-ui': 'cw-circuit-ui'});
 export const repoFor = name => REPO_FOR[name] || name;
 export const OWNER = 'CrispStrobe';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');

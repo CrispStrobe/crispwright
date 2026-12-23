@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {readFileSync} from 'node:fs';
-import {EATER6502} from 'bw-board/m6502-machine.js';
+import {EATER6502} from 'cw-board/m6502-machine.js';
 import {balancedFrom, scopeAfter} from './helpers/js-scope.mjs';
 import {compileMosWithLlvm, llvmMosAvailable, mosEaterDetail, mosPackRecord}
     from '../overlay/scratch-gui/src/lib/llvm-wasm/llvm-mos.js';

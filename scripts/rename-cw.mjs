@@ -51,10 +51,33 @@ export const EXCLUDED = [
     // overlay examples are synced from sb3-creator (scripts/sync-examples.mjs, vendor-freshness):
     // renaming them here makes them stale; the rename belongs upstream in sb3-creator
     /^(overlay|packages)\/scratch-gui\/examples\//,
-    // Phase A renames prose that no path-filtered workflow watches. READMEs under these
-    // trees each start their own CI workflow (services, apps, probes ...): they move with
-    // the code in phase B, so the free-tier queue pays for one round, not two.
-    /^(services|apps|tools|scripts|firmware|examples|curriculum|overlay|packages)\//,
+    // sealed completed studies (test/pin-move-chain.test.mjs SEALED_STUDY_FILES): their bytes are
+    // the consumed experiment; any change needs a reviewed reverse hunk, not a rename
+    /^\.github\/workflows\/(reference-qualified-instruments|circuit-instrument-regression)\.yml$/,
+    /^scripts\/lib\/(reference-qualified-circuits|instrument-regression-cases)\.mjs$/,
+    /^scripts\/read-reference-qualified-instruments\.py$/,
+    /^(scripts|test)\/reference-qualified-instrument-study(\.test)?\.mjs$/, // keyed by the sealed SOURCES
+    // historical-evidence machinery: frozen readers, reviewed inverse hunks and the pin-move
+    // chain bind historical bytes and historical package keys (bw-circuit-ui) by design
+    /^test\/helpers\/reviewed-/,
+    /^test\/pin-move-chain\.test\.mjs$/,
+    /^test\/(i80386-hdd-gui-actual|x86-v10-cui-witness-pin)\.test\.mjs$/,
+    /^scripts\/(run-i80386-hdd-gui-actual|read-i80386-hdd-gui-originals)\.py$/,
+    // tests whose old names are the subject under test (former URLs that must be refused, the
+    // vendored crispbasic catalog, fixture fetch lines, identity forms of the bw-board key):
+    // edited by hand where the rename reaches them
+    /^test\/(arcade-numeric-provenance|arcade-official-authoring-provenance|crispbasic-board-target-identity|fetch-pinning|package-provenance)\.test\.mjs$/,
+    // vendored or generated: flasher.js is stc-compiler's file at its pin (scripts/sync-flasher.mjs,
+    // flasher-source-provenance); pascual-translator-pins.js is generated against its lock
+    // (scripts/package-pascual-translator.mjs)
+    /^(overlay|packages)\/scratch-gui\/src\/lib\/flasher\.js$/,
+    /^(overlay|packages)\/scratch-gui\/src\/lib\/bw-lang\/pascual-translator-pins\.js$/,
+    // hash-approved: the x86 HDD workflow (test/fixtures/i80386-repository-identity-review.json).
+    // (The native benchmark proof is renamed; its approved hash moved with a reviewed note in
+    // scripts/lib/native-benchmark-fetch-pin.mjs.)
+    /^\.github\/workflows\/i80386-hdd-gui-actual\.yml$/,
+    // byte-held by test/i80386-hdd-gui-actual.test.mjs (internal V8 tag isolation); comments only
+    /^\.github\/workflows\/(ack-z80-cpm|basic-oracle|makecode-arcade-bases|pascal-ack-image|target-performance)\.yml$/,
     // sealed study: the README is one of the source files its workflow binds (run.py SOURCE)
     /^scripts\/i80386-native-font-selection\//,
     /^packages\/crisp-basic\//, // CrispStrobe/crispbasic at the pin, blob-identical (crispbasic-vendor-identity)
@@ -75,7 +98,7 @@ const HOSTS = '(?:https?:\\/\\/)?(?:www\\.)?(?:github\\.com|api\\.github\\.com\\
 const isMarkdown = file => /\.md$/i.test(file);
 
 /** Phases whose rules are applied (and enforced by --check). */
-export const APPLIED = ['A'];
+export const APPLIED = ['A', 'B', 'C'];
 
 export const RULES = [
     {
@@ -92,12 +115,7 @@ export const RULES = [
         what: 'owner/repo slugs (and URLs) of the renamed sibling repositories, in Markdown',
         files: isMarkdown,
         pattern: new RegExp(`(\\b${OWNER})\\/(bw-board|bw-circuit-ui|bw-parts|brickwright-bridges)(?![\\w-])`, 'g'),
-        replace: (_m, owner, repo) => `${owner}/${{
-            'bw-board': 'cw-board',
-            'bw-circuit-ui': 'cw-circuit-ui',
-            'bw-parts': 'cw-parts',
-            'brickwright-bridges': 'crispwright-bridges'
-        }[repo]}`
+        replace: (_m, owner, repo) => `${owner}/${SIBLINGS[repo]}`
     },
     {
         id: 'A3-prose-name',
@@ -107,8 +125,56 @@ export const RULES = [
         // Not part of a path, identifier, hyphenated name, file name or `code span`.
         pattern: /(?<![\w/.\-@#$\\`])Brick[Ww]right(?![\w\-/\\]|\.[\w]| Legacy)/g,
         replace: 'CrispWright'
+    },
+    {
+        id: 'B1-repo-url',
+        phase: 'B',
+        what: 'A1 outside Markdown: code, tests, workflows',
+        files: file => !isMarkdown(file),
+        pattern: new RegExp(`(${HOSTS}\\/${OWNER})\\/brickwright(?:-lite)?(?![\\w-])`, 'g'),
+        replace: '$1/crispwright'
+    },
+    {
+        id: 'B2-sibling-slug',
+        phase: 'B',
+        what: 'A2 outside Markdown: code, tests, workflows',
+        files: file => !isMarkdown(file),
+        pattern: new RegExp(`(\\b${OWNER})\\/(bw-board|bw-circuit-ui|bw-parts|brickwright-bridges)(?![\\w-])`, 'g'),
+        replace: (_m, owner, repo) => `${owner}/${SIBLINGS[repo]}`
+    },
+    {
+        id: 'C1-package-cw-circuit-ui',
+        phase: 'C',
+        what: 'the circuit designer package key: imports, node_modules paths, pins, CI outputs, notices',
+        files: () => true,
+        pattern: /(?<![\w])bw-circuit-ui(?![\w])/g,
+        replace: 'cw-circuit-ui'
+    },
+    {
+        id: 'B3-package-cw-board',
+        phase: 'B',
+        what: 'the engine package key bw-board: imports, node_modules paths, pins, CI outputs, notices',
+        files: () => true,
+        // Not a longer name: bw-boards (module prefix), bw-board-ready (event), --bw-board-dir (flag).
+        pattern: /(?<![\w])bw-board(?![\w-])/g,
+        replace: 'cw-board'
+    },
+    {
+        id: 'B4-moved-paths',
+        phase: 'B',
+        what: 'in-repo files and directories named after bw-board and bw-parts (moved with git mv)',
+        files: () => true,
+        pattern: /(?<![\w])bw-(board-census|board-ci|board-strip|board-rp2040-bootrom-flash-funcs|parts-conformance|parts)(?![\w])/g,
+        replace: 'cw-$1'
     }
 ];
+
+const SIBLINGS = {
+    'bw-board': 'cw-board',
+    'bw-circuit-ui': 'cw-circuit-ui',
+    'bw-parts': 'cw-parts',
+    'brickwright-bridges': 'crispwright-bridges'
+};
 
 /**
  * Old-name occurrences that intentionally remain. Every span matched here is
@@ -119,26 +185,45 @@ export const KEPT = [
     {id: 'version-json', pattern: /brickwright-version\.json/g},
     {id: 'pages-urls', pattern: /crispstrobe\.github\.io\/[\w/.-]*brickwright[\w-]*/gi},
     {id: 'other-repos', pattern: new RegExp(`${OWNER}\\/brickwright-(?:cad|media-lab|spike-prime-fw|legacy)\\b`, 'g')},
-    {id: 'historical-slugs', pattern: new RegExp(`${OWNER}\\/brickwright(?:-lite)?(?![\\w-])`, 'g')},
+    {id: 'historical-slugs', pattern: new RegExp(`(?<!(?:github\\.com|githubusercontent\\.com|\\/repos)\\/)${OWNER}\\/brickwright(?:-lite)?(?![\\w-])`, 'g')},
     {id: 'persisted-keys', pattern: /brickwright\.(?:trial|[a-z]+)\.[\w.-]*|brickwright[-_](?:state|sync|design)\b/g},
     {id: 'wasm-target', pattern: /wasm32-brickwright/g},
     {id: 'bundle-id', pattern: /com\.crispstrobe\.brickwright[\w.-]*/g},
+    // packages/crisp-basic's own source directory (vendored from crispbasic, renamed upstream)
+    {id: 'crispbasic-assembler-dir', pattern: /assembler\/bw-board\b/g},
     {id: 'legacy-product', pattern: /Brick[Ww]right Legacy/g},
-    {id: 'license-holder', pattern: /Brickwright contributors/g}
+    {id: 'license-holder', pattern: /(?:[Cc]opyright (?:\(c\) )?\d{4}(?:-\d{4})?,?\s+)?Brick[Ww]right\s+contributors|[Cc]opyright (?:\(c\) )?\d{4}(?:-\d{4})?,?\s+Brick[Ww]right/g}
 ];
 
 /** Classes scheduled for later phases (see notes/rename-cw.md). */
 export const DEFERRED = [
-    {id: 'B-package-bw-board', phase: 'B', pattern: /bw-board/gi},
-    {id: 'C-package-bw-circuit-ui', phase: 'C', pattern: /bw-circuit-ui/gi},
-    {id: 'B-bw-parts', phase: 'B', pattern: /bw-parts/gi},
-    {id: 'B-bridges', phase: 'B', pattern: /brickwright-bridges/gi},
+    {id: 'D-bw-board-identifier', phase: 'D', pattern: /bw-board/gi},
     {id: 'D-identifier', phase: 'D', pattern: /brick-?wright/gi}
 ];
 
 const RESIDUE = /brick-?wright|bw-board|bw-circuit-ui|bw-parts/gi;
 
-export const isExcluded = file => EXCLUDED.some(re => re.test(file));
+/**
+ * Files copied from sb3-creator by scripts/sync-sb3creator.mjs (sb3-creator-vendor-identity,
+ * vendor-freshness): their rename happens upstream and arrives with the next sync.
+ */
+export const SB3_CREATOR_SYNCED = (() => {
+    try {
+        const sync = readFileSync(path.join(ROOT, 'scripts/sync-sb3creator.mjs'), 'utf8');
+        return new Set([...sync.matchAll(/path\.join\(lib, '([^']+)'\)/g)]
+            .flatMap(([, name]) => [`overlay/scratch-gui/src/lib/${name}`, `packages/scratch-gui/src/lib/${name}`]));
+    } catch {
+        return new Set();
+    }
+})();
+
+/** Extension bundles vendored byte-for-byte from CrispStrobe/extensions (bundled-extensions-match-upstream). */
+const {MAP: UPSTREAM_BUNDLES} = await import('./spike/bundled-upstream.mjs');
+export const EXTENSIONS_VENDORED = new Set(Object.keys(UPSTREAM_BUNDLES)
+    .map(id => `overlay/scratch-vm/src/extensions/crispstrobe/${id}/index.js`));
+
+export const isExcluded = file => SB3_CREATOR_SYNCED.has(file) || EXTENSIONS_VENDORED.has(file) ||
+    EXCLUDED.some(re => re.test(file));
 
 function trackedFiles(root) {
     return execFileSync('git', ['ls-files', '-z'], {cwd: root, maxBuffer: 1 << 28, encoding: 'utf8'})
@@ -159,6 +244,9 @@ function readText(root, file) {
 
 const activeRules = () => RULES.filter(rule => APPLIED.includes(rule.phase));
 
+const keptSpans = text => KEPT.flatMap(keep => [...text.matchAll(keep.pattern)]
+    .map(m => [m.index, m.index + m[0].length]));
+
 /** Apply the active rules to one text. Returns {text, hits: [{rule, line, match}]}. */
 export function rewrite(file, text) {
     const hits = [];
@@ -166,10 +254,13 @@ export function rewrite(file, text) {
     for (const rule of activeRules()) {
         if (!rule.files(file)) continue;
         rule.pattern.lastIndex = 0;
+        const kept = keptSpans(out);
         out = out.replace(rule.pattern, (...args) => {
             const match = args[0];
             const offset = args[args.length - 2];
             const source = args[args.length - 1];
+            // A KEPT identifier is never rewritten, whichever rule would reach it.
+            if (kept.some(([start, end]) => offset < end && offset + match.length > start)) return match;
             hits.push({rule: rule.id, line: source.slice(0, offset).split('\n').length, match});
             return typeof rule.replace === 'function' ? rule.replace(...args) : match.replace(
                 new RegExp(rule.pattern.source, rule.pattern.flags.replace('g', '')), rule.replace);

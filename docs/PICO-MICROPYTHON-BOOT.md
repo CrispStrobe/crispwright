@@ -236,7 +236,7 @@ open('t.txt','w')   -> OSError: [Errno 19] ENODEV
 `picoRepl.deployMainPy()` writes `main.py` and verifies its size with
 `os.stat`, so it cannot work at all.
 
-**The fix** — `docs/bw-board-rp2040-bootrom-flash-funcs.patch` — adds six
+**The fix** — `docs/cw-board-rp2040-bootrom-flash-funcs.patch` — adds six
 entries to the table: `'IF'`, `'EX'`, `'FC'` and `'CX'` as `bx lr` (on silicon
 they drive the QSPI pads; in an emulator whose flash is a byte array behind
 the XIP window there is nothing to do), and `'RE'`/`'RP'` as a memset and a
@@ -253,10 +253,10 @@ repl.deployMainPy(77-byte main.py) -> 77
 rom_table_lookup misses landing at address 0 -> 0
 ```
 
-**It cannot be committed here.** `overlay/scratch-gui/src/lib/bw-board/`
-is vendored from bw-board and `npm run sync:bwboard:check` fails on
-divergence, so the change has to land in bw-board as `src/rp2040-bootrom.js`
-and come back through the sync. The patch is written against bw-board's paths
+**It cannot be committed here.** `overlay/scratch-gui/src/lib/cw-board/`
+is vendored from cw-board and `npm run sync:bwboard:check` fails on
+divergence, so the change has to land in cw-board as `src/rp2040-bootrom.js`
+and come back through the sync. The patch is written against cw-board's paths
 and `git apply --check` passes there. The patch also rewrites the boot ROM
 header, whose account of the panic is the thing that cost a session.
 

@@ -237,17 +237,17 @@ export async function runCampaign({output, installedRoot, boardSource, cuiSource
     let preflight = null;
     try {
         const pins = JSON.parse(readFileSync(join(repoRoot, 'vendor-pins.json'), 'utf8'));
-        for (const name of ['bw-board', 'bw-circuit-ui']) {
+        for (const name of ['cw-board', 'cw-circuit-ui']) {
             if (pins[name] !== CONTRACT_SOURCES[name]) throw new Error('Manifest source contract moved; re-audit before campaign');
         }
         const {verifyInstalledPackage, verifySingleEngineResolution} = await import('./package-provenance.mjs');
         installedRoot = realpathSync(installedRoot);
-        const proof = [verifyInstalledPackage({repoDir: boardSource, installedDir: join(installedRoot, 'bw-board'),
-            name: 'bw-board', sha: pins['bw-board']}), verifyInstalledPackage({repoDir: cuiSource,
-            installedDir: join(installedRoot, 'bw-circuit-ui'), name: 'bw-circuit-ui', sha: pins['bw-circuit-ui']})];
+        const proof = [verifyInstalledPackage({repoDir: boardSource, installedDir: join(installedRoot, 'cw-board'),
+            name: 'cw-board', sha: pins['cw-board']}), verifyInstalledPackage({repoDir: cuiSource,
+            installedDir: join(installedRoot, 'cw-circuit-ui'), name: 'cw-circuit-ui', sha: pins['cw-circuit-ui']})];
         verifySingleEngineResolution(installedRoot);
-        const engine = fingerprint(join(installedRoot, 'bw-board'));
-        const cli = fingerprint(join(installedRoot, 'bw-circuit-ui'), ['bin/bwc.mjs']);
+        const engine = fingerprint(join(installedRoot, 'cw-board'));
+        const cli = fingerprint(join(installedRoot, 'cw-circuit-ui'), ['bin/bwc.mjs']);
         save(join(output, 'package-proof.json'), json({proof, engine, cli, node: process.version,
             limits: {dependenciesVerified: false, nativePayloadHashCompared: true, hermeticExecution: false}}));
         const oracleVersion = command('ngspice', ['--version'], output, join(output, 'ngspice-version'), 10000);

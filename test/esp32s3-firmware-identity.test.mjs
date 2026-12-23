@@ -5,7 +5,7 @@ import {admitEsp32S3FirmwareIdentity} from '../scripts/lib/esp32s3-firmware-iden
 
 const retainedSource = {repository: 'CrispStrobe/labwired-core', commit: '1'.repeat(40)};
 const currentEngine = {sourceCommit: retainedSource.commit,
-    releaseRepository: 'CrispStrobe/bw-board', releaseTag: 'labwired-wasm-retained-locked'};
+    releaseRepository: 'CrispStrobe/cw-board', releaseTag: 'labwired-wasm-retained-locked'};
 const nextEngine = {...currentEngine, sourceCommit: '2'.repeat(40), releaseTag: 'labwired-wasm-next-locked'};
 const synchronizer = engine => `const PIN = '${engine.sourceCommit}';\n` +
     `const TAG = '${engine.releaseTag}';\nconst REPO = '${engine.releaseRepository}';\n`;

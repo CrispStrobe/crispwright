@@ -19,7 +19,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {balancedFrom, scopeAfter} from './helpers/js-scope.mjs';
-import {ControllerPanel} from 'bw-board/controller.js';
+import {ControllerPanel} from 'cw-board/controller.js';
 import {clearControllerPanel, installControllerLayout} from '../overlay/scratch-gui/src/lib/controller-inputs.js';
 import {circuitGalleryBindings} from './helpers/circuit-gallery-bindings.mjs';
 import {exampleFilesVia} from './helpers/example-files-via.mjs';

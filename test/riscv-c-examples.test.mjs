@@ -2,15 +2,15 @@
 // A `browser` example has to compile in the in-browser shecc subset; a `server`
 // example has to be something that subset REJECTS (otherwise it would not need
 // the hosted full-C compiler, and the label would mislead). We prove both by
-// actually running the source through bw-board's shecc.wasm — the same compiler
+// actually running the source through cw-board's shecc.wasm — the same compiler
 // the browser route uses — so an example that quietly drifts out of (or into)
 // the subset is caught here, not by a confused learner.
 
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {riscvCExamplesFor} from '../overlay/scratch-gui/src/lib/bw-asm/examples.js';
-import {compileRiscvC, RiscvCcError} from 'bw-board/riscv-cc-wasm.js';
-import {createDebugSession, createDebugTarget} from 'bw-board';
+import {compileRiscvC, RiscvCcError} from 'cw-board/riscv-cc-wasm.js';
+import {createDebugSession, createDebugTarget} from 'cw-board';
 import {requestRiscvCBuild} from '../overlay/scratch-gui/src/lib/bw-asm/assemble-route.js';
 import {examplesForCode, matchesCodeExampleScope} from '../overlay/scratch-gui/src/lib/code-example-library.js';
 

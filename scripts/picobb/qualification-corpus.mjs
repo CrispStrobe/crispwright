@@ -9,7 +9,7 @@
 //   tests/picobb-reference.test.mjs  the real WASM interpreter with the
 //                                    deterministic reference host;
 //   ../../../test/crispbasic-picobb-rp2040.test.mjs  unmodified PicoBB
-//                                    firmware on bw-board's rp2040js RP2040.
+//                                    firmware on cw-board's rp2040js RP2040.
 //
 // A transition is a pad configuration the pin enters: `Low`/`High` for an
 // output driving its latch, `Input` for a released input and `InputPullUp`.

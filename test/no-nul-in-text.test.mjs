@@ -7,14 +7,14 @@
  * matches" for lego-be, why git showed UU with no conflict markers, and why a
  * rebase stopped on a file nobody could read. MEASURED, every tracked file:
  * 11,370 files, 1,759 hold a NUL, 1,754 of them binary by format, and FIVE
- * text files — bw-board/board.js (4 NULs) and its packages mirror,
- * bw-circuit-ui importers/easyeda-pro-pcb.js (2) and model/board-lift.js (1),
+ * text files — cw-board/board.js (4 NULs) and its packages mirror,
+ * cw-circuit-ui importers/easyeda-pro-pcb.js (2) and model/board-lift.js (1),
  * and fetch-pinning (1). ONE SPECIES in all five: a literal NUL typed inside a
  * template literal used as a composite Map key where the escape was meant.
  * JavaScript reads the byte as the same character, so nothing ever
  * misbehaved; the cost is entirely to the tools that read source — grep,
  * diff, merge — which call the file binary. Three of the five are
- * byte-identical to their upstream at the pin (bw-board d5850e6, bw-circuit-ui
+ * byte-identical to their upstream at the pin (cw-board d5850e6, cw-circuit-ui
  * a879732) and are upstream findings; the fourth is lego-be's one character.
  *
  * Exempt BY ROLE: binary formats by extension — images, audio, firmware and
@@ -131,8 +131,8 @@ export const isBinaryByRole = file => BINARY_EXT.has((file.match(/\.([^./]+)$/) 
 
 /** Files carrying a NUL that upstream must fix (or lego-be's one character); each expires when its NUL is gone. */
 export const KNOWN = [
-    {file: 'node_modules/bw-circuit-ui/src/importers/easyeda-pro-pcb.js', nuls: 2, pin: 'bw-circuit-ui a8797322', why: 'composite key at line 305; identical to upstream at the pin — fix in bw-circuit-ui, re-vendor'},
-    {file: 'node_modules/bw-circuit-ui/src/model/board-lift.js', nuls: 1, pin: 'bw-circuit-ui a8797322', why: 'composite key at line 106; identical to upstream at the pin — fix in bw-circuit-ui, re-vendor'},
+    {file: 'node_modules/cw-circuit-ui/src/importers/easyeda-pro-pcb.js', nuls: 2, pin: 'cw-circuit-ui a8797322', why: 'composite key at line 305; identical to upstream at the pin — fix in cw-circuit-ui, re-vendor'},
+    {file: 'node_modules/cw-circuit-ui/src/model/board-lift.js', nuls: 1, pin: 'cw-circuit-ui a8797322', why: 'composite key at line 106; identical to upstream at the pin — fix in cw-circuit-ui, re-vendor'},
 ];
 
 /**
@@ -234,7 +234,7 @@ test(`tracked app and installed upstream source text is free of NUL bytes, excep
     for (const f of tracked()) { const p = path.join(ROOT, f); let st; try { st = statSync(p); } catch (e) { unreadable.push(`${f} (${e.code})`); continue; } if (st.isFile() && st.size > 0) files.push({file: f, buf: readFileSync(p)}); }
     const trackedText = files.filter(({file}) => !isBinaryByRole(file)).length;
     const upstreamCounts = {};
-    for (const name of ['bw-board', 'bw-circuit-ui']) {
+    for (const name of ['cw-board', 'cw-circuit-ui']) {
         const upstream = upstreamFiles(name);
         upstreamCounts[name] = upstream.filter(({file}) => !isBinaryByRole(file)).length;
         files.push(...upstream);
@@ -250,8 +250,8 @@ test(`tracked app and installed upstream source text is free of NUL bytes, excep
     // roots. Independent floors prevent package files hiding a collapsed app
     // walk (or the reverse). Measured installed pins 7fbdfa9 / 657e021: 232/678.
     assert.ok(trackedText >= 6385, `only ${trackedText} tracked text files; migration baseline is 6385`);
-    assert.ok(upstreamCounts['bw-board'] >= 232, `engine source walk collapsed: ${upstreamCounts['bw-board']}`);
-    assert.ok(upstreamCounts['bw-circuit-ui'] >= 678, `UI source walk collapsed: ${upstreamCounts['bw-circuit-ui']}`);
+    assert.ok(upstreamCounts['cw-board'] >= 232, `engine source walk collapsed: ${upstreamCounts['cw-board']}`);
+    assert.ok(upstreamCounts['cw-circuit-ui'] >= 678, `UI source walk collapsed: ${upstreamCounts['cw-circuit-ui']}`);
     assert.deepEqual(stale, [], 'KNOWN entries whose NUL is gone — remove them:\n  ' + stale.join('\n  '));
     assert.deepEqual(findings, [], 'literal NUL byte(s) in tracked text:\n  ' + findings.join('\n  '));
 });

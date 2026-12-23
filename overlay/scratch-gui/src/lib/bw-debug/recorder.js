@@ -297,12 +297,12 @@ export function createDebugRecorder ({
         },
 
         // A DRY RUN of appendInput's admission decision, returning a verdict and
-        // MUTATING NOTHING. The bw-board debug bridges call this as the ASK before
+        // MUTATING NOTHING. The cw-board debug bridges call this as the ASK before
         // applying a host input, so a refused input never reaches the machine and
         // never seeds the dedup map -- which is what makes "a refused ASK writes
         // nothing" structural rather than a matter of a throw unwinding before the
         // apply. It lands here first, uncalled, because this recorder is lite's
-        // own and the bridges that will call it are vendored from bw-board: the
+        // own and the bridges that will call it are vendored from cw-board: the
         // provider ships before the consumer, in the repo that owns the provider.
         // The caller is the bridge lane (converge z80-debug/m6502-debug onto the
         // two-hook contract). If this throws, that is a defect in the dry run, not

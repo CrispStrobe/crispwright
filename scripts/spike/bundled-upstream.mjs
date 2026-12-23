@@ -51,7 +51,7 @@ export const UPSTREAM_REPO = 'CrispStrobe/extensions';
  *
  * A bare string is a path in CrispStrobe/extensions at UPSTREAM_COMMIT. An
  * object names another repository and the vendor-pins.json key that pins it —
- * `controller` comes from the bw-board package, which already ships the
+ * `controller` comes from the cw-board package, which already ships the
  * extension and is pinned by sha like every other package.
  */
 export const MAP = {
@@ -109,10 +109,10 @@ export const MAP = {
     // path extension-manager requires, for no gain.
     text2speech: 'extensions/CrispStrobe/brickwright_tts.js',
 
-    // Not CrispStrobe/extensions. bw-board ships this extension and Lite had a
+    // Not CrispStrobe/extensions. cw-board ships this extension and Lite had a
     // five-block copy of its fourteen — the panel offered lcd, oled,
     // simplevga, keyboard, bargraph and rgb widgets that no block could drive.
-    controller: {repo: 'CrispStrobe/cw-board', pin: 'bw-board', path: 'src/controller-extension.js'}
+    controller: {repo: 'CrispStrobe/cw-board', pin: 'cw-board', path: 'src/controller-extension.js'}
 };
 
 /** Where an entry's source is, resolved against the pins. */

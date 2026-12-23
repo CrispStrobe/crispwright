@@ -127,7 +127,7 @@ test('CP1 qualification runs for both committed UI copies, runner, persistence, 
     assert.match(workflow, /--example overlay\/scratch-gui\/examples\/cp1-cp5-binary\/circuit\.json/);
     assert.match(workflow, /--deps packages\/scratch-gui\/node_modules --compiler-deps/);
     assert.match(workflow, /connectorEngine:.*connectorRevision/);
-    assert.match(workflow, /sharedRunnerEngine:.*inputs\.suppliers\['bw-board'\]/);
+    assert.match(workflow, /sharedRunnerEngine:.*inputs\.suppliers\['cw-board'\]/);
     for (const sourceGate of ['cp1-debug-view', 'cp1-lesson-observation', 'cp1-lessons', 'cp1-lesson-defects']) {
         assert.ok(workflow.includes(`test/${sourceGate}.test.mjs`), `${sourceGate} is not qualified`);
     }

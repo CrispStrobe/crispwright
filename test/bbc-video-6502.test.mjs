@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
-import {BbcVideo} from 'bw-board/bbc-video.js';
-import {createM6502Adapter} from 'bw-board/m6502-adapter.js';
+import {BbcVideo} from 'cw-board/bbc-video.js';
+import {createM6502Adapter} from 'cw-board/m6502-adapter.js';
 import {lessonMachines} from '../overlay/scratch-gui/src/lib/bw-machines/lessons.js';
 
 const modes = [

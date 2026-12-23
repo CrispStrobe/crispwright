@@ -5,26 +5,26 @@ import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 import {test} from 'node:test';
 import {fileURLToPath} from 'node:url';
-import {BoardImpl} from 'bw-board/board.js';
-import {inferNetlist, checkWiring} from 'bw-board/infer-netlist.js';
-import {getDevice} from 'bw-board/devices.js';
-import {registerAllDevices} from 'bw-board/register-all.js';
-import {ControllerPanel} from 'bw-board/controller.js';
-import {bindPanelToBoard} from 'bw-board/controller-binding.js';
-import {createDebugTarget} from 'bw-board/debug-target-factory.js';
-import {createM6502Adapter} from 'bw-board/m6502-adapter.js';
-import {extract6502Machine} from 'bw-board/m6502-extract.js';
-import {createI8086Adapter} from 'bw-board/i8086-adapter.js';
-import {extract8086Machine} from 'bw-board/i8086-extract.js';
-import {extractZ80Machine} from 'bw-board/z80-extract.js';
-import {BLINK8086, PCAT80286, PCXT8086} from 'bw-board/i8086-machine.js';
+import {BoardImpl} from 'cw-board/board.js';
+import {inferNetlist, checkWiring} from 'cw-board/infer-netlist.js';
+import {getDevice} from 'cw-board/devices.js';
+import {registerAllDevices} from 'cw-board/register-all.js';
+import {ControllerPanel} from 'cw-board/controller.js';
+import {bindPanelToBoard} from 'cw-board/controller-binding.js';
+import {createDebugTarget} from 'cw-board/debug-target-factory.js';
+import {createM6502Adapter} from 'cw-board/m6502-adapter.js';
+import {extract6502Machine} from 'cw-board/m6502-extract.js';
+import {createI8086Adapter} from 'cw-board/i8086-adapter.js';
+import {extract8086Machine} from 'cw-board/i8086-extract.js';
+import {extractZ80Machine} from 'cw-board/z80-extract.js';
+import {BLINK8086, PCAT80286, PCXT8086} from 'cw-board/i8086-machine.js';
 import {checkZ80Bench} from '../scripts/lib/circuit-retro-lessons.mjs';
 import {warningsBadge, warningsView} from '../overlay/scratch-gui/src/lib/circuit-panels-model.js';
 import {boardAtClockOrigin} from '../overlay/scratch-gui/src/lib/bw-debug/board-clock-origin.js';
 import {createDebugRunner} from '../overlay/scratch-gui/src/lib/bw-debug/debug-runner.js';
 import {createRunnerOwnership} from '../overlay/scratch-gui/src/lib/bw-debug/runner-ownership.js';
 
-import {MS_PROFILE} from 'bw-board/basic-machine-runner.js';
+import {MS_PROFILE} from 'cw-board/basic-machine-runner.js';
 import {createBasicStartup, isBundledMicrosoftBasic, microsoftBasicLine} from '../overlay/scratch-gui/src/lib/bw-debug/basic-startup.js';
 
 import {add6502ControllerDevices} from '../overlay/scratch-gui/src/lib/bw-debug/6502-controller-devices.js';
@@ -32,7 +32,7 @@ import {isConsoleMonitor, sendConsoleLine} from '../overlay/scratch-gui/src/lib/
 import {addCardiacFace, hasCardiacFace, addSerialFace, isSerialFace} from '../overlay/scratch-gui/src/lib/controller-machine-faces.js';
 
 const require = createRequire(import.meta.url);
-const cui = new URL('file://' + require.resolve('bw-circuit-ui'));
+const cui = new URL('file://' + require.resolve('cw-circuit-ui'));
 const {Circuit} = await import(new URL('./model/circuit.js', cui));
 const {setEngine} = await import(new URL('./engine.js', cui));
 const {flatWire} = await import(new URL('./model/wire-endpoints.js', cui));
@@ -428,14 +428,20 @@ test('the shipped Z80 USB-FIFO bench seats its hardware and exercises the LED wa
     assert.equal(result.status, 'pass', JSON.stringify(result.checks));
 });
 
-test('the Z80 USB-FIFO extractor runs from another directory with either bw-board source', () => {
+test('the Z80 USB-FIFO extractor runs from another directory with either cw-board source', t => {
     const cwd = fileURLToPath(examples);
     const command = 'z80-pd-bench/check-extract.mjs';
     const env = {...process.env};
     delete env.BW_BOARD_DIR;
     const run = () => execFileSync(process.execPath, [command], {cwd, env, encoding: 'utf8'});
-    assert.match(run(), /memory map and port 0 — PASS/);
-    env.BW_BOARD_DIR = resolve(require.resolve('bw-board/z80-extract.js'), '../..');
+    // check-extract.mjs is synced from sb3-creator. Its bare engine specifier follows the
+    // RENAME-CW package key there (old engine key -> cw-board) and arrives with the next sync; this
+    // tree installs the engine only as cw-board, so the bare run waits for that specifier.
+    const specifier = /'([bc]w-board)\/z80-extract\.js'/.exec(readFileSync(new URL('z80-pd-bench/check-extract.mjs', examples), 'utf8'))?.[1];
+    assert.ok(specifier, 'the synced extractor names its engine package');
+    if (specifier === 'cw-board') assert.match(run(), /memory map and port 0 — PASS/);
+    else t.diagnostic('bare-specifier run skipped: the synced extractor still imports the old engine key (sb3-creator rename pending)');
+    env.BW_BOARD_DIR = resolve(require.resolve('cw-board/z80-extract.js'), '../..');
     assert.match(run(), /memory map and port 0 — PASS/);
 });
 

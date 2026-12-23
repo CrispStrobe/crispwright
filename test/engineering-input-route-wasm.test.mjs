@@ -11,9 +11,9 @@ if (skip && process.env.BW_REQUIRE_ENGINE_INPUT_PROOF === '1') throw Error(skip)
 let wasm, createLabwiredAdapter, createLabwiredDebugTarget, binToElf, plain;
 if (!skip) {
     const {importPackageSource} = await import('./helpers/package-source.mjs');
-    ({createLabwiredAdapter, plain} = await importPackageSource('bw-board/labwired-adapter.js'));
-    ({createLabwiredDebugTarget} = await importPackageSource('bw-board/labwired-debug.js'));
-    ({binToElf} = await importPackageSource('bw-board/bin-to-elf.js'));
+    ({createLabwiredAdapter, plain} = await importPackageSource('cw-board/labwired-adapter.js'));
+    ({createLabwiredDebugTarget} = await importPackageSource('cw-board/labwired-debug.js'));
+    ({binToElf} = await importPackageSource('cw-board/bin-to-elf.js'));
     wasm = await import('data:text/javascript;base64,' + readFileSync(glue).toString('base64'));
     await wasm.default({module_or_path: readFileSync(bytes)});
 }

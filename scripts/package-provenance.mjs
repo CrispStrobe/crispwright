@@ -20,10 +20,10 @@ export function githubIdentityMatches(value, owner, name, sha) {
 /** Narrow architectural check, not verification of arbitrary dependencies. */
 export function verifySingleEngineResolution(installedRoot) {
     const root = path.resolve(installedRoot);
-    const expected = realpathSync(path.join(root, 'bw-board', 'package.json'));
-    const fromUI = createRequire(realpathSync(path.join(root, 'bw-circuit-ui', 'package.json')));
-    const actual = realpathSync(fromUI.resolve('bw-board/package.json'));
-    if (actual !== expected) throw new Error(`bw-circuit-ui resolves a shadow bw-board: ${actual}; expected sibling ${expected}`);
+    const expected = realpathSync(path.join(root, 'cw-board', 'package.json'));
+    const fromUI = createRequire(realpathSync(path.join(root, 'cw-circuit-ui', 'package.json')));
+    const actual = realpathSync(fromUI.resolve('cw-board/package.json'));
+    if (actual !== expected) throw new Error(`cw-circuit-ui resolves a shadow cw-board: ${actual}; expected sibling ${expected}`);
     return Object.freeze({verified: 'single-engine-resolution', engineManifest: expected});
 }
 

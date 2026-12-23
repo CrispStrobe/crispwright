@@ -3,7 +3,7 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {mount} from '@cardiac-react-root';
 import JSZip from 'jszip';
-import {BoardImpl, inferNetlist, checkWiring, registerAllDevices, getDevice} from 'bw-board';
+import {BoardImpl, inferNetlist, checkWiring, registerAllDevices, getDevice} from 'cw-board';
 import '@cardiac-cui-sidecars';
 import {setEngine} from '@cardiac-cui-engine';
 import {CircuitDesigner} from '@cardiac-circuit-designer';

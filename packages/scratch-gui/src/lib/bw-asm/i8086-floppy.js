@@ -15,12 +15,12 @@
  * — accurate enough for the edge-counting the back end does, and a REAL DOS
  * gives the exact clock when the same disk is booted under one.
  *
- * The assembler (bw-board/i8086-asm.js) builds the boot sector; the bytes are
+ * The assembler (cw-board/i8086-asm.js) builds the boot sector; the bytes are
  * pure, so this module runs in the browser (the download) and in node (tests).
  *
  * @module
  */
-import {assembleRaw} from 'bw-board/i8086-asm.js';
+import {assembleRaw} from 'cw-board/i8086-asm.js';
 
 /** The boot sector runs at 0000:7C00, so it is assembled there — its INT 21h
  *  handler's OFFSET must be the real address the vector at 0000:0084 points to. */

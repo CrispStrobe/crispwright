@@ -1,5 +1,5 @@
 // The vendored FREE 386 firmware is executed here — the browser-side counterpart
-// to bw-board's reproducible ROM-free 386 qualification
+// to cw-board's reproducible ROM-free 386 qualification
 // (scripts/run-i80386-free-bios-freedos.mjs).
 //
 // WHY THIS EXISTS. The fully-free 386 tier is reached in lite's GUI through
@@ -27,26 +27,26 @@
 //
 // NO BOOT MEDIA, BY CONSTRUCTION. With no floppy/hard disk inserted the BIOS
 // POSTs, runs the VGABios, and reaches a deterministic wait (HLT) — it attempts
-// no boot. A full FreeDOS boot to a prompt is bw-board's CLI qualification (it
+// no boot. A full FreeDOS boot to a prompt is cw-board's CLI qualification (it
 // needs the external, GPL-mixed FreeDOS image, not vendored); this gate needs
-// no external input and no bw-board checkout.
+// no external input and no cw-board checkout.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {resolve, dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {createDebugTarget} from 'bw-board';
+import {createDebugTarget} from 'cw-board';
 import {activateConfig} from '../overlay/scratch-gui/src/lib/bw-machines/activate.js';
 import {createDebugRunner} from '../overlay/scratch-gui/src/lib/bw-debug/debug-runner.js';
-import {PCAT80386_EXPERIMENTAL_4M_HDD_FREEDOS_VGA} from 'bw-board/experimental/i80386-at-machine.js';
+import {PCAT80386_EXPERIMENTAL_4M_HDD_FREEDOS_VGA} from 'cw-board/experimental/i80386-at-machine.js';
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const romsDir = join(repo, 'overlay/scratch-gui/static/roms');
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 
 // The pinned identities of the redistributable LGPL firmware — the same two the
-// bw-board free-BIOS receipt binds. If lite ever ships different bytes under
+// cw-board free-BIOS receipt binds. If lite ever ships different bytes under
 // these names, this fails before it ever boots them.
 const BIOS = new Uint8Array(readFileSync(join(romsDir, 'free-386-bochs-bios.rom')));
 const VGA = new Uint8Array(readFileSync(join(romsDir, 'free-386-vgabios-lgpl.bin')));

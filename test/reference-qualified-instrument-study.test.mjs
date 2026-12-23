@@ -316,12 +316,14 @@ test('actual workflow selector cannot turn unrelated labels, dispatches or refs 
     assert.ok(match,'actual study job condition exists');
     const condition=match[1].trim().replace(/\s+/g,' ');
     const selected=new Function('github','return ('+condition+');');
-    const base={repository:'CrispStrobe/brickwright-lite',event_name:'push',ref:'refs/heads/study/reference-qualified-v2'};
+    // RENAME-CW: the study selects its repository by ID (the slug changed; the repository did not).
+    const base={repository:'CrispStrobe/crispwright',repository_id:'1291854269',event_name:'push',ref:'refs/heads/study/reference-qualified-v2'};
     assert.equal(selected(base),true);
     for(const event_name of ['pull_request','workflow_dispatch','workflow_run'])assert.equal(selected({...base,event_name}),false);
     assert.equal(selected({...base,ref:'refs/heads/main'}),false);
     assert.equal(selected({...base,ref:'refs/heads/study/reference-qualified-v1'}),false,'the consumed v1 selection is not reusable');
-    assert.equal(selected({...base,repository:'other/repo'}),false);
+    assert.equal(selected({...base,repository:'other/repo',repository_id:'1291854270'}),false);
+    assert.equal(selected({...base,repository:'CrispStrobe/brickwright-lite',repository_id:'1291854270'}),false,'a former name is not the repository');
     assert.doesNotMatch(text,/x86-hdd|x86-native|workflow_dispatch:/,'no unrelated actual selection');
 });
 test('actual workflow event-admission body refuses duplicate/prior study, changed head/ref and second attempts before work',()=>{
@@ -334,7 +336,7 @@ test('actual workflow event-admission body refuses duplicate/prior study, change
     const imports=body.match(/^import .*?;$/gm);assert.equal(imports?.length,2);
     const fn=new Function('readFileSync','writeFileSync','createManifest','canonical','sha256','SOURCES','process',body.replace(/^import .*?;\n/gm,''));
     const run={id:Number(RUN),run_attempt:1,head_sha:HEAD,head_branch:'study/reference-qualified-v2',event:'push',
-        repository:{full_name:'CrispStrobe/brickwright-lite'},path:'.github/workflows/reference-qualified-instruments.yml'};
+        repository:{full_name:'CrispStrobe/crispwright',id:1291854269},path:'.github/workflows/reference-qualified-instruments.yml'};
     const original={run,selections:{total_count:1,workflow_runs:[run]},ref:{object:{sha:HEAD}}};
     const env={REVIEWED_STUDY_HEAD:HEAD,GITHUB_RUN_ID:RUN,GITHUB_RUN_ATTEMPT:'1',GITHUB_SHA:HEAD,ADMITTED_INTENT:sha256(canonical(manifest))};
     const call=(data,environment)=>{
@@ -351,7 +353,8 @@ test('actual workflow event-admission body refuses duplicate/prior study, change
         data=>{data.run.event='workflow_dispatch';},data=>{data.run.run_attempt=2;},
         data=>{data.selections.workflow_runs.push({...run,id:Number(RUN)+1});data.selections.total_count++;},
         data=>{data.selections.workflow_runs.push(run);data.selections.total_count++;},
-        data=>{data.selections={total_count:0,workflow_runs:[]};}
+        data=>{data.selections={total_count:0,workflow_runs:[]};},
+        data=>{data.run.repository.id=1291854270;}
     ];
     for(const change of mutants){const data=structuredClone(original);change(data);assert.throws(()=>call(data,env),/refused/);}
     assert.throws(()=>call(original,{...env,GITHUB_RUN_ATTEMPT:'2'}),/refused/);

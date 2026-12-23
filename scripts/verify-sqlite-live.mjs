@@ -2,7 +2,7 @@
 // Headless proof using the exact package downloads and 386 media attachment.
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {createDebugTarget, applyMedia} from 'bw-board';
+import {createDebugTarget, applyMedia} from 'cw-board';
 import {resolveGuestDownloads} from '../overlay/scratch-gui/src/lib/bw-machines/guest-downloads.js';
 import {createSqliteMachine, exportSqliteWorksheet, sqliteSandboxWorksheet, sqliteWorksheet} from '../overlay/scratch-gui/src/lib/bw-machines/sqlite-dos.js';
 import {activateConfig} from '../overlay/scratch-gui/src/lib/bw-machines/activate.js';

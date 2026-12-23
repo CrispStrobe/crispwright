@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
-import {createM68kMachine} from 'bw-board';
+import {createM68kMachine} from 'cw-board';
 
 let machine;
 let scheduled = false;

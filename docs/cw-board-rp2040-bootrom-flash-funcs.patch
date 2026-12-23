@@ -1,12 +1,12 @@
 Add the flash-programming ROM functions to the clean-room RP2040 bootrom,
 and correct the header's account of the MicroPython boot.
 
-WHERE THIS BELONGS. `overlay/scratch-gui/src/lib/bw-board/rp2040-bootrom.js`
+WHERE THIS BELONGS. `overlay/scratch-gui/src/lib/cw-board/rp2040-bootrom.js`
 in brickwright-lite is VENDORED: `npm run sync:bwboard` copies it from
-bw-board and `npm run sync:bwboard:check` fails if the two diverge. So the
-change cannot be committed in brickwright-lite; it has to land in bw-board
+cw-board and `npm run sync:bwboard:check` fails if the two diverge. So the
+change cannot be committed in brickwright-lite; it has to land in cw-board
 as `src/rp2040-bootrom.js` and come back through the sync. Paths below are
-bw-board's. Apply with `git apply` from the root of bw-board.
+cw-board's. Apply with `git apply` from the root of cw-board.
 
 WHY. Two findings, both measured with
 `node scripts/probe-pico-micropython.mjs` in brickwright-lite against

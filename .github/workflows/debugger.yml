@@ -150,7 +150,7 @@ jobs:
         # where the GUI dependencies are not installed — they live under
         # packages/scratch-gui, which is exactly what the hook redirects to.
         # This workflow had never once passed; it fires only on paths under
-        # bw-board and friends, and the first push that matched was 2026-09-07.
+        # cw-board and friends, and the first push that matched was 2026-09-07.
         run: |
           node --test --import ./scripts/lib/register-gui-scope.mjs \
             test/debug-*.test.mjs \

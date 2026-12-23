@@ -362,7 +362,7 @@ try {
     const designer = dedicatedDesigner;
     check('Circuit Designer rendered', await designer.count() >= 1);
     // Shrinking the editor moves secondary navigation into the existing overflow menu.
-    // bw-circuit-ui portals that overflow menu to <body>, so the navigation is
+    // cw-circuit-ui portals that overflow menu to <body>, so the navigation is
     // looked up in the designer first and then in its own open overflow popup.
     const moreTrigger = designer.getByRole('button', {name: 'More circuit controls'});
     const overflowMenu = page.locator('[data-toolbar-more-menu]:visible');
@@ -482,7 +482,7 @@ try {
         await page.waitForTimeout(100);
     check('selectors panel reopens from its persistent handle', await designer.locator('[data-selectors-panel]').count() === 1);
     }
-    // Examples are a section of the selector rail (bw-circuit-ui #170): collapsed
+    // Examples are a section of the selector rail (cw-circuit-ui #170): collapsed
     // it is the rail's own Expand row; opened, the browser carries the Collapse
     // control and a draggable divider separates it from Parts.
     const examplesSelector = designer.locator('[data-examples-rail-section]').first();
@@ -545,7 +545,7 @@ try {
         `collapse=${await embedded.getByRole('button', {name: /^Collapse Parts/}).count()} selectors=${await embedded.locator('[data-selectors-panel]').count()} open=${await embedded.getAttribute('data-selectors-open')} designers=${await page.locator('[data-bw-circuit-stage-host] .bw-circuit-designer').count()} schematic=${await embedded.getByRole('radio', {name: 'Schematic view'}).count()}`);
     const collapsedPartsBox = await partsButton.boundingBox();
     const collapsedPartsStyle = await partsButton.evaluate(el => ({position: getComputedStyle(el).position, width: el.getBoundingClientRect().width, height: el.getBoundingClientRect().height}));
-    // Collapsed, Parts is one 30 px row of the selector rail with a small toggle (bw-circuit-ui #170).
+    // Collapsed, Parts is one 30 px row of the selector rail with a small toggle (cw-circuit-ui #170).
     const collapsedPartsRow = await embedded.locator('[data-parts-selector]').evaluate(el => el.getBoundingClientRect().height);
     check('collapsed parts handle is a compact rail row', collapsedPartsStyle.width <= 40 && collapsedPartsStyle.height <= 40 && collapsedPartsRow <= 32,
         JSON.stringify({...collapsedPartsStyle, row: collapsedPartsRow}));
@@ -656,7 +656,7 @@ try {
     check('selected-element actions stay on the grid surface', await embedded.locator('[data-selection-actions]').count() === 0 || await embedded.locator('[data-selection-actions]').evaluate(el => getComputedStyle(el).position === 'absolute' && el.getBoundingClientRect().width > 0));
     const undo = page.getByRole('button', {name: 'Undo'}).last();
     const undoBox = await undo.boundingBox();
-    // A fine pointer gets the joined 31x30 Undo/Redo pair (bw-circuit-ui #170);
+    // A fine pointer gets the joined 31x30 Undo/Redo pair (cw-circuit-ui #170);
     // touch screens raise every button to the touch floor (lib/touch-targets.js).
     check('undo/redo controls are pointer-sized', !!undoBox && undoBox.width >= 30 && undoBox.height >= 30, JSON.stringify(undoBox));
 

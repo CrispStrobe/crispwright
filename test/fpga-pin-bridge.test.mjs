@@ -1,8 +1,8 @@
 /**
  * The pin bridge — TN2b. Every claim has a case that trips it and one that
- * must not, matching the standard the DRC tests in bw-circuit-ui set.
+ * must not, matching the standard the DRC tests in cw-circuit-ui set.
  *
- * The board part is the REAL one, read from the pinned bw-circuit-ui package
+ * The board part is the REAL one, read from the pinned cw-circuit-ui package
  * rather than a fixture, so a pin move that changes the Tang Nano's pinout
  * reddens these tests instead of leaving them agreeing with a stale copy.
  */
@@ -14,7 +14,7 @@ import {bindPorts, bridge, pinIndex, constraintsFromBindings} from '../overlay/s
 import {modelToCst, modelPinMap} from '../overlay/scratch-gui/src/lib/bw-fpga/gate-builder.js';
 
 const require = createRequire(import.meta.url);
-const PART = require('bw-circuit-ui/parts-data/tang_nano_20k.json');
+const PART = require('cw-circuit-ui/parts-data/tang_nano_20k.json');
 
 const codes = list => list.map(x => x.code).sort();
 

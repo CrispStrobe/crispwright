@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 /**
  * CI browser proof: an ESP8266 flash image runs through the Debug panel's
- * firmware hand-off on bw-board's `esp8266` kind (the debug runner's
+ * firmware hand-off on cw-board's `esp8266` kind (the debug runner's
  * attachEsp8266Target), and the page shows its serial output.
  *
  * The hosted compiler does not serve `esp8266` in production yet, so the image
- * is not compiled here: it is bw-board's SDK-free blink fixture
- * (test/fixtures/esp8266/blink.bin at bw-board 3b03d226, from the esp8266js
+ * is not compiled here: it is cw-board's SDK-free blink fixture
+ * (test/fixtures/esp8266/blink.bin at cw-board 3b03d226, from the esp8266js
  * fork's firmware/blink.c, MIT), embedded and sha256-checked, entering through
  * the same `bw-asm-rom-ready` firmware event a built image takes. The firmware
  * prints "blink" once, then "on" / "off" each time it toggles GPIO2, so the
@@ -90,7 +90,7 @@ let page;
 let server;
 let url = process.env.PROOF_URL || process.env.BW_URL;
 try {
-    check('embedded blink image matches the bw-board fixture hash',
+    check('embedded blink image matches the cw-board fixture hash',
         createHash('sha256').update(image).digest('hex') === BLINK_SHA256);
     if (!url) ({server, url} = await serveBuild());
     browser = await chromium.launch({headless: true});

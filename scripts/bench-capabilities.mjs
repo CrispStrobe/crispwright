@@ -185,7 +185,7 @@ export async function benchCapabilities(exampleId, opts = {}) {
         // held on. Switches and buttons stay open (0), so the discharge is the
         // NEXT phase below rather than something that already happened at t=0.
         //
-        // WHY vcc IS NAMED: it became a turnable control (bw-board ebf77e9e —
+        // WHY vcc IS NAMED: it became a turnable control (cw-board ebf77e9e —
         // "make the vcc symbol a supply you can turn"), so it now appears in
         // getControls(). Left in the `: 0` else branch it powered DOWN through the
         // whole charge phase, the capacitor never charged, and 43-rc-timing's

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // GUI-owned electrical adapter. The standalone CrispBASIC package has no
-// dependency on bw-board or on the editor's circuit ownership protocol.
-import {resolvePortableGpioController} from 'bw-board/portable-gpio.js';
+// dependency on cw-board or on the editor's circuit ownership protocol.
+import {resolvePortableGpioController} from 'cw-board/portable-gpio.js';
 import {transferI2c} from './circuit-i2c.js';
 import {transferSpi} from './circuit-spi.js';
 

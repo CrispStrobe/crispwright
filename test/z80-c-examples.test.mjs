@@ -41,7 +41,7 @@ const hosted = process.env.BW_VERIFY_SDCC_Z80_EXAMPLES === '1';
 const requireNativeTools = process.env.BW_REQUIRE_NATIVE_TOOLCHAINS === '1';
 const hasNativeSdcc = ['sdcc', 'makebin'].every(tool => spawnSync(tool, ['--version']).error?.code !== 'ENOENT');
 const benchRoute = ackRouteFor('c', 'z80', 'z80bench');
-const {createZ80Adapter} = await import(pathToFileURL(join(packageSourceRoot('bw-board'), 'z80-adapter.js')).href);
+const {createZ80Adapter} = await import(pathToFileURL(join(packageSourceRoot('cw-board'), 'z80-adapter.js')).href);
 
 function traceLatch (rom, stepLimit, sampleLimit = Infinity) {
     const adapter = createZ80Adapter({config: ackMachineConfig(benchRoute).machineConfig, rom});

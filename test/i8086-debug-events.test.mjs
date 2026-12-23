@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {I8086Machine} from 'bw-board/i8086-machine.js';
-import {createI8086DebugTarget} from 'bw-board/i8086-debug.js';
+import {I8086Machine} from 'cw-board/i8086-machine.js';
+import {createI8086DebugTarget} from 'cw-board/i8086-debug.js';
 import {normalizeDebugEvent} from '../overlay/scratch-gui/src/lib/bw-debug/event-stream.js';
 import {normalizeDebugCapabilities} from '../overlay/scratch-gui/src/lib/bw-debug/debug-capabilities.js';
 
@@ -96,7 +96,7 @@ test('8086 retire snapshots pre-execution bytes and post-boundary architectural 
 
 test('8086 avoids snapshot/disassembly capture when no debug listener is active', () => {
     // REPOINTED at the shared module, whose laziness this now is. The machine-level
-    // `onInstruction` hook this used to drive was reverted upstream (bw-board
+    // `onInstruction` hook this used to drive was reverted upstream (cw-board
     // 722db63) once `i8086-debug.js` adopted `instruction-debug-events.js`: the
     // module brackets `cpu.step` itself, so a second machine-level hook was a
     // producer with no consumer.
@@ -202,7 +202,7 @@ test('8086 preserves pre-existing machine observation hooks', () => {
 
 test('8086 starts a named REWIND domain after restoring an older checkpoint', () => {
     // RENAMED 2026-09-10: the domain was `i8086-cycles-reset-N` until the
-    // vendored copy converged with bw-board. The old name is written here on
+    // vendored copy converged with cw-board. The old name is written here on
     // purpose -- someone debugging a replay that refuses because two logs
     // disagree will grep for the string in the log, and a rename that leaves no
     // trace of its predecessor makes that grep come back empty.

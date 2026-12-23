@@ -41,7 +41,7 @@ export async function buildAvrBasicFirmware (source, device, signal, {lines = fa
         result.hex.length > flashLimitBytes * 3 || !/^:00000001FF$/i.test(result.hex.trim().split(/\r?\n/).at(-1))) {
         throw new Error('The compiler did not return a complete HEX image for the selected AVR board.');
     }
-    const {hexToSegments} = await import(/* webpackChunkName: "labwired-catalog" */ 'bw-board/hex-app-region.js');
+    const {hexToSegments} = await import(/* webpackChunkName: "labwired-catalog" */ 'cw-board/hex-app-region.js');
     const segments = hexToSegments(result.hex);
     if (!segments.length || segments[0].addr !== 0 || segments[0].data.length < 2 ||
         segments.some(({addr, data}) => addr + data.length > flashLimitBytes)) {

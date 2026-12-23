@@ -82,7 +82,7 @@ For a repeatable acquisition, run the installed circuit package's CLI from
 the [prepared CrispWright checkout](DEVELOPMENT.md#source-only-checks).
 
 ```sh
-node node_modules/bw-circuit-ui/bin/bwc.mjs measure \
+node node_modules/cw-circuit-ui/bin/bwc.mjs measure \
   overlay/scratch-gui/examples/50-rc-scope/circuit.json \
   --scope fg1.pos,gnd1.gnd --scope c1.a,gnd1.gnd \
   --duration 80ms --rate 100kHz --csv rc-trace.csv

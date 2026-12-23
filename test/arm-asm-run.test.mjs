@@ -46,7 +46,7 @@ test('Intel HEX becomes one image at the origin; bad input is refused, not guess
     assert.throws(() => arm.imageFromIntelHex(':0400000001020304F2\n', 0x08000000), /below the image origin/);
 });
 
-const BW = packageSourceRoot('bw-board');
+const BW = packageSourceRoot('cw-board');
 const bw = await import(pathToFileURL(path.join(BW, 'index.js')).href);
 (await import(pathToFileURL(path.join(BW, 'register-all.js')).href)).registerAllDevices();
 
@@ -65,7 +65,7 @@ async function edgesOf (fixtureId, target, clockHz) {
     const setPin = board.setPin.bind(board);
     board.setPin = (pin, mode, level) => { edges[pin] = (edges[pin] || 0) + 1; return setPin(pin, mode, level); };
     // STM32 targets take their clock from the firmware's RCC setup and refuse
-    // a `clockHz` (bw-board #600); only rp2040js is still told its clock.
+    // a `clockHz` (cw-board #600); only rp2040js is still told its clock.
     const {target: t, adapter} = await bw.createDebugTarget(run.kind,
         {board, program, symbols: null, ...(clockHz !== undefined ? {clockHz} : {})});
     bw.createDebugSession(t, {onChange: () => {}}).start();

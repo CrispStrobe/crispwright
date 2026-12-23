@@ -5,7 +5,7 @@ import {parse} from '@babel/parser';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import JSZip from 'jszip';
-import {ControllerPanel} from 'bw-board/controller.js';
+import {ControllerPanel} from 'cw-board/controller.js';
 import {serializeControllerPanel} from '../../overlay/scratch-gui/src/lib/controller-inputs.js';
 import {attachBrickwrightState} from '../../overlay/scratch-gui/src/lib/bw-project-bundle.js';
 import {codeDocumentEditorClass, codeDocumentLabels, codeEditorMethod} from './code-document-editor.mjs';

@@ -33,7 +33,7 @@ const ABOUT = read('overlay/scratch-gui/src/components/menu-bar/bw-about.jsx');
 test('package acknowledgements link to complete shipped notices, not deleted source copies', async () => {
     const {default: groups} = await import('../overlay/scratch-gui/src/components/menu-bar/about-data.js');
     const entries = groups.flatMap(group => group.entries);
-    for (const [name, license] of [['bw-board', 'MPL-2.0'], ['bw-circuit-ui', 'MPL-2.0']]) {
+    for (const [name, license] of [['cw-board', 'MPL-2.0'], ['cw-circuit-ui', 'MPL-2.0']]) {
         const entry = entries.find(item => item.name.startsWith(`${name} (`));
         assert.ok(entry, `missing ${name} acknowledgement`);
         assert.equal(entry.license, license);
@@ -211,7 +211,7 @@ const VENDORED = [
         name: 'rp2040js',
         licence: 'MIT',
         holder: 'Uri Shaked',
-        evidence: 'packages/scratch-gui/node_modules/bw-board/src/rp2040js-debug.js',
+        evidence: 'packages/scratch-gui/node_modules/cw-board/src/rp2040js-debug.js',
         inBinary: false,
         text: null,
     },

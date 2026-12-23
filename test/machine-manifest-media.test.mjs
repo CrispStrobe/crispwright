@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {fromMediaManifest, fromManifestRepo} from '../overlay/scratch-gui/src/lib/bw-machines/importers.js';
 import {runMachineConfig} from '../overlay/scratch-gui/src/lib/bw-machines/run-machine.js';
-import {Z80Machine} from 'bw-board/z80-machine.js';
-import {saveZ80} from 'bw-board/zx-z80file.js';
+import {Z80Machine} from 'cw-board/z80-machine.js';
+import {saveZ80} from 'cw-board/zx-z80file.js';
 
 const geometry = {cylinders: 1, heads: 4, sectors: 17};
 const manifest = slots => ({
@@ -116,7 +116,7 @@ test('manifest mounts resolve href aliases through the boot payload', async () =
 });
 
 test('DOS guests on 8088, 80186, 80286 and 80386 can read a mounted manifest companion file', async () => {
-    const {assembleRaw} = await import('bw-board/i8086-asm.js');
+    const {assembleRaw} = await import('cw-board/i8086-asm.js');
     const {createDebugRunner} = await import('../overlay/scratch-gui/src/lib/bw-debug/debug-runner.js');
     const com = assembleRaw(`
         mov dx, offset filename
@@ -307,8 +307,8 @@ test('Spectrum intake: stale PC and Linux companion references are never fetched
 });
 
 test('Spectrum intake: escaped snapshot extensions choose the corresponding snapshot decoder', async () => {
-    const {Z80Machine} = await import('bw-board/z80-machine.js');
-    const {saveZ80} = await import('bw-board/zx-z80file.js');
+    const {Z80Machine} = await import('cw-board/z80-machine.js');
+    const {saveZ80} = await import('cw-board/zx-z80file.js');
     const guest = new Z80Machine({ula: true});
     guest.cpu.pc = 0x8000;
     const rom = new Uint8Array(0x4000);
@@ -333,8 +333,8 @@ test('Spectrum intake: an escaped .TZX URL validates the requested format even i
 });
 
 test('Spectrum intake: a restored Z80 snapshot is handed off only to the Spectrum runner', async () => {
-    const {Z80Machine} = await import('bw-board/z80-machine.js');
-    const {saveZ80} = await import('bw-board/zx-z80file.js');
+    const {Z80Machine} = await import('cw-board/z80-machine.js');
+    const {saveZ80} = await import('cw-board/zx-z80file.js');
     const guest = new Z80Machine({ula: true});
     guest.cpu.pc = 0x8000;
     const saved = saveZ80(guest);

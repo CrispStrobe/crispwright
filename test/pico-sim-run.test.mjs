@@ -9,9 +9,9 @@ import {waitFor} from '../overlay/scratch-gui/src/lib/pico-sim-run.js';
 
 test('Pico runtime loads pinned packages lazily, not removed copied engine paths', async () => {
     const source = await readFile(new URL('../overlay/scratch-gui/src/lib/pico-sim-run.js', import.meta.url), 'utf8');
-    assert.match(source, /await import\(\s*\/\* webpackChunkName: "bw-board" \*\/ 'bw-board'\)/);
-    assert.match(source, /await import\(\s*\/\* webpackChunkName: "bw-board" \*\/ 'bw-board\/rp2040js-adapter'\)/);
-    assert.doesNotMatch(source, /['"]\.\/bw-board\//);
+    assert.match(source, /await import\(\s*\/\* webpackChunkName: "cw-board" \*\/ 'cw-board'\)/);
+    assert.match(source, /await import\(\s*\/\* webpackChunkName: "cw-board" \*\/ 'cw-board\/rp2040js-adapter'\)/);
+    assert.doesNotMatch(source, /['"]\.\/cw-board\//);
     assert.equal(await readFile(new URL('../packages/scratch-gui/src/lib/pico-sim-run.js', import.meta.url), 'utf8'), source);
 });
 

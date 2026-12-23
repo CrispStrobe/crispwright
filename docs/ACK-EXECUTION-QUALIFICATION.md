@@ -76,7 +76,7 @@ match expected output. The rectangle lesson prints `ZZ` in CrispWright and
 executes 199 x87 instructions at 26 sites. The CrispWright 386 model has no
 coprocessor and treats those instructions as a decode with no arithmetic or
 writeback. Algol 68S FreeDOS profiles remain disabled pending x87 support.
-[bw-board #829](https://github.com/CrispStrobe/cw-board/pull/829) adds an
+[cw-board #829](https://github.com/CrispStrobe/cw-board/pull/829) adds an
 opt-in diagnostic that stops both floating-point probes before they can
 produce the corrupt output.
 

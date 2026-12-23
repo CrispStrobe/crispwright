@@ -7,8 +7,8 @@ import {importPackageSource} from './helpers/package-source.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-const {I8086Machine} = await importPackageSource('bw-board/i8086-machine.js');
-const {createI8086DebugTarget} = await importPackageSource('bw-board/i8086-debug.js');
+const {I8086Machine} = await importPackageSource('cw-board/i8086-machine.js');
+const {createI8086DebugTarget} = await importPackageSource('cw-board/i8086-debug.js');
 
 const CALL_PROGRAM = [
     0xb8, 0x34, 0x12,

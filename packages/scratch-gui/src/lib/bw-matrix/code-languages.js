@@ -225,7 +225,7 @@ const basicSourceProfiles = [...sourceTargets]
 
 const browserBasicProfile = Object.freeze({id: 'crispbasic', dialect: 'bbc', browser: true, inApp: true});
 
-// Boards whose controller bw-board's portable GPIO host can drive. On these the
+// Boards whose controller cw-board's portable GPIO host can drive. On these the
 // CrispBASIC interpreter runs against the simulated board and its Circuit
 // through the portable GPIO library. Keep any existing default profile.
 export const CRISPBASIC_CIRCUIT_PROFILE = 'crispbasic-circuit';

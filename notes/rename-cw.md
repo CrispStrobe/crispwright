@@ -83,28 +83,93 @@ published URLs or store identity. `KEPT` in `scripts/rename-cw.mjs` masks them.
   into exported data).
 - Store listing text `docs/app-store-metadata.md`.
 
-## Owner decisions
+## Owner decisions (2026-12-22, delegated to the coordinator)
 
-1. The App Store / Play listing name (`docs/app-store-metadata.md`) and the
-   app's display name.
-2. Copyright holder lines "Brickwright contributors" in `LICENSE`,
-   `licenses/` and source headers.
-3. A Vercel project / domain `crispwright.vercel.app`. Until it exists, every
-   production URL stays `brickwright.vercel.app`.
-4. CI artifact and required-check names.
-5. `reference-qualified-instruments.yml` still gates on
-   `github.repository == 'CrispStrobe/brickwright-lite'`, which is false since
-   the rename; it is a sealed study workflow, so it is left alone here.
+1. In-app display name: "CrispWright", in phase D.
+2. Store listings (`docs/app-store-metadata.md`): change at the next release, not here.
+3. "Brickwright contributors" copyright lines: kept.
+4. No `crispwright.vercel.app` for now; every production URL stays `brickwright.vercel.app`.
+5. CI artifact and job names: kept.
+6. `reference-qualified-instruments.yml` gated on
+   `github.repository == 'CrispStrobe/brickwright-lite'` (false since the rename): fixed in
+   phase B by the repository ID, with reviewed reverse hunks
+   (`test/helpers/reviewed-study-repository-identity.mjs`), because the workflow is a sealed
+   completed study (`SEALED_STUDY_FILES` in `test/pin-move-chain.test.mjs`).
 
 ## Phases
 
-- **A (this PR):** script, test, notes; Markdown prose and links.
-- **B:** repo URLs/slugs in code, tests and workflows (with seal reverse-hunks);
-  package key `bw-board` → `cw-board` and root package `crispwright`
-  (lockfile-only, `npm_config_package_lock_only=true`, then
-  `node scripts/worktree-deps.mjs link`); in-repo `bw-board`/`bw-parts` paths.
-- **C:** after cw-circuit-ui#299: pin move, key `bw-circuit-ui` → `cw-circuit-ui`.
+- **A (#2957, in carrier #2948):** script, test, notes; Markdown prose and links in `docs/`,
+  `notes/` and the root.
+- **B, first part (with C):** rules A1–A3 also cover the READMEs under `services/`, `apps/`,
+  `tools/`, `scripts/`, `firmware/`, `examples/`, `curriculum/`, `overlay/`, `packages/`;
+  B1/B2 rewrite this repository's old GitHub URLs and the sibling repo slugs in code, tests
+  and workflows; the root package is `crispwright` (CLI `crispwright`, with `brickwright` and
+  `bwlite` kept as aliases); the study identity gate above.
+- **C (with B):** `bw-circuit-ui` pinned to cw-circuit-ui `a9aa985bce` (#299, the package
+  rename) and its dependency key renamed to `cw-circuit-ui` everywhere: `package.json`,
+  both lockfiles (lockfile-only), `vendor-pins.json`, `vendor-pin-fingerprints.json`,
+  build.yml's fingerprint check, `PACKAGES`, imports, `node_modules/` paths, CI
+  `steps.*.outputs.cw-circuit-ui`, the upstream notice file `cw-circuit-ui.MPL-2.0.txt`.
+- **B, second part (after cw-circuit-ui#300, merged at `e69385887e`):** cw-circuit-ui pinned to
+  `e69385887e` (its engine dependency is now `cw-board`) and crispwright's key `bw-board` →
+  `cw-board` in the same move (rule B3): both `package.json` files and lockfiles (lockfile-only),
+  `vendor-pins.json`, `vendor-pin-fingerprints.json`, build.yml's fingerprint check, imports,
+  `node_modules/` paths, CI outputs, notices. Rule B4 moved the in-repo paths named after the
+  packages: `scripts/gen-cw-board-census.mjs`, `scripts/verify-cw-board-ci.mjs`,
+  `docs/generated/cw-board-census.json`, `docs/cw-board-rp2040-bootrom-flash-funcs.patch`,
+  `overlay/scratch-gui/src/components/cw-board-strip/`, `overlay/scratch-gui/src/lib/cw-parts/`,
+  and the census, CI-evidence and parts-conformance tests. Kept: `bw-boards` (module prefix),
+  `bw-board-ready` and similar event names (phase D), the `--bw-board-dir` flag, `BW_BOARD*`
+  environment variables, the npm script `verify:bwboard-ci`, and `packages/crisp-basic`'s own
+  `pins.json` key and catalog provenance (vendored from crispbasic, renamed upstream).
+  Also excluded in this step, because their bytes are approved by hash: the native benchmark
+  proof (`overlay/scratch-gui/src/lib/bw-native-benchmarks/`), the x86 HDD workflow and the five
+  workflows the HDD test byte-holds (`ack-z80-cpm`, `basic-oracle`, `makecode-arcade-bases`,
+  `pascal-ack-image`, `target-performance`; only comments named `bw-board` there). Shipped ROM
+  manifests keep the package name they were built from, so the notices census treats both
+  `bw-*` and `cw-*` names as own code. **Open:** the sealed x86 HDD actual workflow
+  (`i80386-hdd-gui-actual.yml`, four steps) still passes `node_modules/bw-board` to its owned-HDD
+  step; it is a retired, label-gated qualification, and re-running it after the rename needs one
+  more reviewed reverse hunk in `test/fixtures/i80386-repository-identity-review.json`'s chain.
+  After the first `ci:full` round (2026-12-23):
+  - `bw-native-benchmarks/index.js` is part of the GUI bundle, so it must import `cw-board`. Its
+    two import specifiers changed and the approved hash in
+    `scripts/lib/native-benchmark-fetch-pin.mjs` moved with a reviewed note (that hash is the
+    review gate for this file); the directory is no longer excluded.
+  - `overlay/scratch-gui/examples/*/check-extract.mjs` is synced from sb3-creator and still
+    imports the old key; `test/retro-6502-workbench.test.mjs` runs it through `BW_BOARD_DIR`
+    and runs the bare specifier once sb3-creator renames it (an sb3-creator change, then a sync).
+  - Excluded as vendored or generated: `src/lib/flasher.js` (stc-compiler at its pin) and
+    `src/lib/bw-lang/pascual-translator-pins.js` (generated against its lock).
+  - The MakeCode emu-bases release URL now names `crispwright`: the bytes are pinned by sha256
+    and GitHub redirects release downloads after a rename; the test follows.
+  - `test/rename-cw.test.mjs` also fails if any tracked JS source imports a key this tree no
+    longer installs, excluded or not, and if an old key is installed beside the new one.
 - **D:** product name in UI strings and code identifiers.
+
+Kept by phases B/C, beside the list above:
+- Sealed completed studies are excluded from the script: `reference-qualified-instruments.yml`,
+  `circuit-instrument-regression.yml`, `scripts/lib/reference-qualified-circuits.mjs`
+  (its `SOURCES` keep the key `bw-circuit-ui`), `scripts/lib/instrument-regression-cases.mjs`,
+  `scripts/read-reference-qualified-instruments.py`, and the study script and test keyed by
+  those `SOURCES`. Their checkout paths such as `admitted-sources/bw-circuit-ui` are only
+  directory names.
+- Historical pin records keyed `bw-circuit-ui` inside sealed or dated evidence.
+- Historical-evidence machinery, excluded from the script and edited by hand only where a
+  current pin or key reaches it: `test/pin-move-chain.test.mjs` (reads the current
+  `cw-circuit-ui` key as the same repo as every former `bw-circuit-ui` pin,
+  `PIN_KEY_ALIASES`), `test/helpers/reviewed-*.mjs`, the frozen x86 HDD producer and reader
+  (`scripts/run-i80386-hdd-gui-actual.py`, `scripts/read-i80386-hdd-gui-originals.py`) with
+  `test/i80386-hdd-gui-actual.test.mjs`, and `test/x86-v10-cui-witness-pin.test.mjs`.
+- Tests whose old names are what they test: the Arcade provenance tests (former repository
+  URLs must be refused), `fetch-pinning` (fixture fetch lines), `package-provenance`
+  (identity forms of the still-current `bw-board` key) and `crispbasic-board-target-identity`
+  (the vendored crispbasic catalog).
+- Files vendored from elsewhere, read from their sync definitions: the sb3-creator copies
+  listed in `scripts/sync-sb3creator.mjs` and the extension bundles mapped in
+  `scripts/spike/bundled-upstream.mjs`. Their rename happens upstream.
+- `THIRD-PARTY-NOTICES.md`: only the cw-circuit-ui section follows the key (heading,
+  installed paths, upstream URL, notice file); the rest of the file is unchanged.
 
 Each phase moves its class from `DEFERRED` to `RULES` and adds the phase to
 `APPLIED`, so `--check` enforces it from then on.

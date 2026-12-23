@@ -6,8 +6,8 @@
  * packages/scratch-gui's (~0.9 GB fresh, 1.4-1.9 GB once builds add caches).
  * On a box with many concurrent worktrees that refills the disk. Borrowing
  * another worktree's node_modules (symlink or `cp -al`) saved the space but
- * silently used whatever that worktree had installed: stale bw-board /
- * bw-circuit-ui pins produced false local reds.
+ * silently used whatever that worktree had installed: stale cw-board /
+ * cw-circuit-ui pins produced false local reds.
  *
  * This helper replaces both with a store keyed on the install's INPUTS:
  *
@@ -561,7 +561,7 @@ function main (argv) {
             const m = readJson(mf);
             const mb = Object.values(m.trees).reduce((a, t) => a + t.bytes, 0) / 1e6;
             console.log(`${name}  ${mb.toFixed(0)} MB  created ${m.createdAt}  ${inUse(path.join(store, name)) ? 'LINKED' : 'unlinked'}  ` +
-                `bw-board ${m.trees.gui.gitDeps['bw-board']?.slice(0, 9)} bw-circuit-ui ${m.trees.gui.gitDeps['bw-circuit-ui']?.slice(0, 9)}`);
+                `cw-board ${m.trees.gui.gitDeps['cw-board']?.slice(0, 9)} cw-circuit-ui ${m.trees.gui.gitDeps['cw-circuit-ui']?.slice(0, 9)}`);
         }
         return 0;
     }

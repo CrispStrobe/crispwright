@@ -11,12 +11,12 @@ surface is in `docs/generated/I8086-CAPABILITY-REPORT.md`.**
 
 | Piece | Where | State |
 |---|---|---|
-| `I8086` core | `overlay/scratch-gui/src/lib/bw-board/i8086.js` | **646,000/646,000 vectors** |
+| `I8086` core | `overlay/scratch-gui/src/lib/cw-board/i8086.js` | **646,000/646,000 vectors** |
 | Disassembler | `i8086-disasm.js` | **646,000/646,000 on TEXT and length** |
 | 8255 PPI · 8259 · 8254 · 8251 | `i8255.js`, `i8259.js`, `i8254.js`, `i8251.js` | INTR + NMI delivered |
 | Machine · adapter · debug target | `i8086-machine.js` + 2 | factory kind `i8086` |
 | Bus extractor | `i8086-extract.js` | a miswired select gives a NAMED refusal |
-| DIP parts | `bw-parts` `41706a7` | 7 packages, **pushed** |
+| DIP parts | `cw-parts` `41706a7` | 7 packages, **pushed** |
 | DOS/BIOS services | `i8086-dos.js` | INT 21h/10h/13h/16h/19h/1Ah/03h/15h/20h |
 | Assembler | `i8086-asm.js` | **525/525 accepted** |
 | emu8086 devices | `i8086-emu8086.js` | clean re-implementation, evidence-cited |
@@ -74,10 +74,10 @@ disassembler 646,000/646,000 on text and length with the three documented
 exclusions, 237 tests green, and 5.17 M instr/sec against a quoted 4.0 — the
 figure above is conservative.
 
-The engine-side findings and the expanded licence tables are in `bw-board`
+The engine-side findings and the expanded licence tables are in `cw-board`
 `ROADMAP.md` §E6. Three of them change what this document promises.
 
-**The headline numbers are maintained by the pinned `bw-board` upstream
+**The headline numbers are maintained by the pinned `cw-board` upstream
 grinders, not recomputed by Lite.** Lite byte-verifies that pin and generates
 `docs/generated/I8086-CAPABILITY-REPORT.md` from its declarations, shipped
 machine inventory and local integration tests. The report states which claims
@@ -98,7 +98,7 @@ make a failure diagnostic rather than merely saying “DOS did not boot.”
 
 **The pin is now evidence, not just provenance.** Lite release and networked
 product builds run `npm run verify:bwboard-ci` before vendoring. For the exact
-`bw-board` SHA in `vendor-pins.json`, it requires one successful upstream CI
+`cw-board` SHA in `vendor-pins.json`, it requires one successful upstream CI
 run whose `test`, `vectors`, `corpus`, and `vectors186` jobs — including their
 named inner proof steps — all completed successfully at that same SHA. The
 current pin, `8bf9fe5cbcd64ac62462ba02b48f79bca978772c`, was accepted from
@@ -210,8 +210,8 @@ Actions, not on the small VPS.
 
 | Order | Roadmap task | Required proof and stop rule |
 |---|---|---|
-| P1 — evaluated, rejected | **Unobserved `I8086Machine.step()` fast path.** Tested as Lite `89a7e5e91` / bw-board `1738e53`; all upstream vectors and corpus passed, but the hosted receipt showed no distribution-level improvement. Desktop and mobile p50/p95 were unchanged, while total `runMs` increased 6.2→7.0 ms and 6.5→7.3 ms across 182 samples—only about 4.4 µs/sample and below the 0.1 ms timer resolution. The change was reverted rather than retaining unproved complexity. | Reconsider only after P3 supplies repeated, CPU-throttled evidence and instruction observation itself is attributed as material. The original semantic tests remain the acceptance criteria. |
-| P2 — evaluated, rejected | **Conditional interrupt arbitration.** Tested as Lite `7c26023d2` / bw-board `151dca6`; all boundary tests and the full upstream matrix passed. The hosted receipt moved aggregate `runMs` to 5.1 ms desktop and 6.2 ms mobile, but p50/p95 were unchanged. Normalized against the accepted baseline that is only about 5.7 µs/sample and 1.3 µs/sample—well below the 0.1 ms timer resolution—so the guard was reverted as unproved. | Reconsider after P3 only if repeated CPU-throttled receipts show the same direction beyond their measured spread. Preserve the NMI, IF/shadow, PIC acknowledge, HLT and simultaneous-boundary test matrix. |
+| P1 — evaluated, rejected | **Unobserved `I8086Machine.step()` fast path.** Tested as Lite `89a7e5e91` / cw-board `1738e53`; all upstream vectors and corpus passed, but the hosted receipt showed no distribution-level improvement. Desktop and mobile p50/p95 were unchanged, while total `runMs` increased 6.2→7.0 ms and 6.5→7.3 ms across 182 samples—only about 4.4 µs/sample and below the 0.1 ms timer resolution. The change was reverted rather than retaining unproved complexity. | Reconsider only after P3 supplies repeated, CPU-throttled evidence and instruction observation itself is attributed as material. The original semantic tests remain the acceptance criteria. |
+| P2 — evaluated, rejected | **Conditional interrupt arbitration.** Tested as Lite `7c26023d2` / cw-board `151dca6`; all boundary tests and the full upstream matrix passed. The hosted receipt moved aggregate `runMs` to 5.1 ms desktop and 6.2 ms mobile, but p50/p95 were unchanged. Normalized against the accepted baseline that is only about 5.7 µs/sample and 1.3 µs/sample—well below the 0.1 ms timer resolution—so the guard was reverted as unproved. | Reconsider after P3 only if repeated CPU-throttled receipts show the same direction beyond their measured spread. Preserve the NMI, IF/shadow, PIC acknowledge, HLT and simultaneous-boundary test matrix. |
 | P3 — complete | **Make performance comparisons statistical.** The CI benchmark requires three fresh-context repetitions for desktop, mobile and an honestly labelled 4× CPU-throttled minimum-device proxy; it retains every raw receipt and reports median, minimum, maximum and range. Resource receipts carry `transferSize`, `encodedBodySize` and `decodedBodySize`, so cached dynamic chunks no longer appear to be zero-sized. Hosted run `33948023807` passed with all nine raw receipts (artifact `i8086-browser-performance`): median speed was 30.36× desktop, 30.37× mobile and 30.35× under 4× throttle; median `runMs` totals were 5.0, 4.9 and 12.9 ms respectively. | The benchmark keeps startup, attach, first render and steady pump as separate windows. A claimed win requires the same direction in both unthrottled viewports and must exceed run-to-run spread; otherwise record it as inconclusive. The 4× profile emulates renderer CPU scarcity, not RAM, core count, network or a named phone. |
 | P4 — complete | **Attribute Circuit-open updates before more React surgery.** Hosted run `33951019292` produced all nine v3 receipts and accounted for 14/15 desktop/mobile `CircuitDesigner` commits (13/14 under 4× throttle). The dominant source was `designer:board-ready` at 11 commits in every profile; runner-state marks overlapped 8. Resize/fit accounted for only 1–2 commits. The probe remains benchmark-only and preserves the normal element hierarchy. | One unknown commit remains visible rather than guessed. The receipt named a dominant source and therefore closes the attribution gate; optimization work must follow that evidence. |
 | P5 — not activated | **Merge the duplicate canvas size observers.** P4 showed resize/fit owns only 1–2 of the 14–15 Circuit-open commits, while `designer:board-ready` owns 11. Merging the observers now would target a minor source and fails this task's dependency gate. | Reconsider only if a later repeated receipt makes resize/fit material. If activated, retain the original initial-measurement, changed-dimension and auto-fit ordering tests and require fewer commits or long-task time. |
@@ -235,7 +235,7 @@ Actions, not on the small VPS.
 | P20 — evaluated, rejected (candidate `c0893500f`; hosted run `34058754836`) | **Demand-load `scratch-sb1-converter` only after ordinary parsing rejects an input.** All 30 package modules were initial and totaled 87,364 source bytes; the candidate preserved the clean parser-rejection boundary. | The named chunk emitted only 43,171 bytes (14,086 gzip), 33,629 below the declared 76,800-byte floor. The hash-bound CI receipt is retained; the production split and temporary workflow hook were reverted without continuing to behavioral gates. Reconsider only if converter ownership grows materially or it can move with another legacy-only closure. |
 
 P6 follow-through isolates the debugger target-picker metadata in
-`bw-board/target-kinds.js` and a dedicated `bw-debug-target-kinds` chunk. The
+`cw-board/target-kinds.js` and a dedicated `bw-debug-target-kinds` chunk. The
 picker no longer imports the full board barrel just to obtain labels, while
 the factory and root exports remain source-compatible. The debugger's LEDs,
 switches and video surface likewise use a focused `bw-debug-faces` chunk.
@@ -315,7 +315,7 @@ DO that we cannot.** Three were read end to end (`mfld-fr/emu86`, **MIT**;
 Six projects were read in the end — the three above plus `morphx666/x8086NetEmu`
 (MIT wrapper over GPL-derived audio), `moesay/Elegant86` (GPL-3.0, ~8
 instructions) and `MicroCoreLabs/Projects` (**no licence at all**). The gaps,
-ordered and costed, are in bw-board `ROADMAP.md` **§E6.8** — nine as
+ordered and costed, are in cw-board `ROADMAP.md` **§E6.8** — nine as
 drafted, of which **two were stale within a day** (the CI vector grader and the
 bootable DOS image both already existed), corrected in place there rather than
 edited out, and six re-verified against `feat/i8086-tier`. The
@@ -334,7 +334,7 @@ The suite is 526 MB and lives out of the tree:
 
 ```bash
 git clone --depth 1 https://github.com/SingleStepTests/8086 ~/code/8086-vectors
-cd ~/code/bw-board && node scripts/grind-i8086.mjs
+cd ~/code/cw-board && node scripts/grind-i8086.mjs
 ```
 
 `about-data.js:176` already lists *"SingleStepTests 65x02 + Z80 — MIT — Per-instruction
@@ -439,7 +439,7 @@ The tier is not one machine and should not be planned as one. Tier A is a
 breadboard computer in the shape this engine already builds; Tier B is a
 service layer with no hardware in it at all; Tier C is a PC/XT. Each is
 independently useful, and only Tier C is expensive. The engine-side items live
-in `bw-board/ROADMAP.md` §E6; this is the product view.
+in `cw-board/ROADMAP.md` §E6; this is the product view.
 
 **Measured before promising anything.** The original Node representative mix
 (register ALU, memory read/write, taken branch, call/ret) ran at 4.0 M
@@ -569,7 +569,7 @@ can ship inside a BSD-3 bundle at all.
 
 ## 6. How the core is vendored into Lite
 
-`i8086.js` lives in `bw-board`, beside `z80.js` and `w65c02.js`, and
+`i8086.js` lives in `cw-board`, beside `z80.js` and `w65c02.js`, and
 `npm run sync:bwboard` pins and copies it into Lite's overlay with the machine,
 adapter, debugger and peripheral modules that consume it. `vendor-pins.json`
 records the exact upstream commit. The generated capability report reads that
@@ -677,8 +677,8 @@ Both look identical through a debugger and only one is an assembler bug.
 
 ## State at the end of 2026-09-04
 
-**The tier is consolidated on three remotes**: bw-parts `main`, bw-board
-`master`, bw-circuit-ui `master`. Four sessions worked it; the merges were
+**The tier is consolidated on three remotes**: cw-parts `main`, cw-board
+`master`, cw-circuit-ui `master`. Four sessions worked it; the merges were
 textually clean and the semantic problems were all found by checks rather than
 by reading.
 
@@ -719,7 +719,7 @@ capability report, rather than a missing editor surface.
 
 ### The lesson that cost the most
 
-`bw-board` master went red on a test that read fixtures from a **git worktree on
+`cw-board` master went red on a test that read fixtures from a **git worktree on
 one machine**. It passed here, it passed for the reviewer, and it could never
 have passed in CI — the review that was meant to catch it was itself the
 instance. See `GATES-THAT-CANNOT-FAIL.md`, section 2026-09-04, and the

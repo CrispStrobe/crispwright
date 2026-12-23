@@ -1,7 +1,7 @@
 /**
  * Task B11: a typed line reaches an 8051 program intact, through exactly what
  * Lite ships -- the vendored emu8051 WASM at the shipping pin, driven by the
- * pinned bw-board's emu8051 adapter -- and the debugger still accepts that
+ * pinned cw-board's emu8051 adapter -- and the debugger still accepts that
  * build's checkpoints.
  *
  * Before B11 three things stood in the way of `ask ... and wait` on the 8051
@@ -29,8 +29,8 @@ import SB3Creator from '../overlay/scratch-gui/src/lib/sb3-creator.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const WASM_JS = path.join(ROOT, 'overlay/scratch-gui/src/lib/emu8051/emu8051.js');
-const ADAPTER = path.join(ROOT, 'node_modules/bw-board/src/emu8051-adapter.js');
-const DEBUG = path.join(ROOT, 'node_modules/bw-board/src/emu8051-debug.js');
+const ADAPTER = path.join(ROOT, 'node_modules/cw-board/src/emu8051-adapter.js');
+const DEBUG = path.join(ROOT, 'node_modules/cw-board/src/emu8051-debug.js');
 const RUNNER = path.join(ROOT, 'overlay/scratch-gui/src/lib/bw-debug/debug-runner.js');
 const GAME = path.join(ROOT, 'overlay/scratch-gui/examples/guess-the-number/program.bw');
 const distUrl = new URL('../overlay/scratch-gui/src/lib/sdcc-wasm/dist/', import.meta.url);
@@ -94,7 +94,7 @@ async function boot(hex = intelHex(ECHO)) {
 
 test('a line typed in one go reaches the 8051 program byte by byte, and comes back', async () => {
     const {adapter} = await boot();
-    assert.equal(typeof adapter.sendSerial, 'function', 'the pinned adapter carries sendSerial (bw-board #409)');
+    assert.equal(typeof adapter.sendSerial, 'function', 'the pinned adapter carries sendSerial (cw-board #409)');
     let out = '';
     assert.equal(adapter.onSerial((byte) => { out += String.fromCharCode(byte); }), true);
     adapter.runNs(2_000_000);

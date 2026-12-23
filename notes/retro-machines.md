@@ -21,13 +21,13 @@ sections below when PLAN.md and ROADMAP.md were restructured.
   *Done when:* the lane's acceptance criteria pass (verify whether done).
 - SHEN-0: write the revision-specific Z80ALL behavior/provenance contract from public interface facts, recording ambiguities (fixed upper bank, reset alias) and model limits.
   *Done when:* contract document lists source links, exact revisions, interface facts and resolved-or-refused ambiguities, with no upstream asset intake.
-- SHEN-1: implement a functional Z80ALL-compatible engine in bw-board (banked 128 KiB SRAM, 16-bit I/O, video RAM with mutable glyphs, PS/2, VBlank IRQ).
+- SHEN-1: implement a functional Z80ALL-compatible engine in cw-board (banked 128 KiB SRAM, 16-bit I/O, video RAM with mutable glyphs, PS/2, VBlank IRQ).
   *Done when:* original positive and negative fixtures pass for banking/reset/ROM disable, text and glyphs, PS/2 and IRQ enable/ack, with no regression in existing Z80 machines.
 - SHEN-2: author original bootstrap, monitor and BIOS and add 8-bit CF/ATA so licensed CP/M 2.2 cold-boots from emulated storage.
   *Done when:* reproducible owned firmware cold-boots CP/M; DIR/TYPE/SAVE/COM and read/write/reopen persistence pass; absent/invalid media errors explicit; no host BDOS shortcut used.
-- SHEN-3: integrate the qualified bw-board pin into CrispWright Machine Manager, Widgets, Code/ASM/COM loader and bank-aware debugger with EN/DE examples.
+- SHEN-3: integrate the qualified cw-board pin into CrispWright Machine Manager, Widgets, Code/ASM/COM loader and bank-aware debugger with EN/DE examples.
   *Done when:* exact pin adopted; screen, input, run/step/reset, disk and snapshot boundaries work; EN/DE examples have browser, native and offline receipts.
-- SHEN-4: add bw-board device contracts and bw-circuit-ui rendering for an independently drawn educational Z80ALL circuit and lesson.
+- SHEN-4: add cw-board device contracts and cw-circuit-ui rendering for an independently drawn educational Z80ALL circuit and lesson.
   *Done when:* execution derives from wiring; disconnect/rewire of meaningful nets changes behavior or refuses explicitly; functional versus electrical/timing fidelity labelled separately.
 - SHEN-5/SHEN-6a–d: qualify Z80ALL expansions and follow-on machines (65ALL, VGA65, VGARC, ZRC512) each under its own revision contract, after claiming separately.
   *Done when:* each machine has its own provenance gate, tests and fidelity label, proven independently of Z80ALL.
@@ -66,8 +66,8 @@ prerequisite to independently implementing the documented interfaces.
 
 Deliver **functional first, Circuits second**, sharing one authoritative
 machine, not a second GUI emulator. Engine ownership is in
-[bw-board PLAN](https://github.com/CrispStrobe/cw-board/blob/master/PLAN.md);
-circuit editing/rendering belongs to bw-circuit-ui, application integration to
+[cw-board PLAN](https://github.com/CrispStrobe/cw-board/blob/master/PLAN.md);
+circuit editing/rendering belongs to cw-circuit-ui, application integration to
 CrispWright. Land qualified upstream behavior first and adopt reviewed exact
 package SHAs through the established pin/lock/provenance gates. Do not change
 the existing Z80/CP/M or lesson behavior to accommodate a new profile.
@@ -133,10 +133,10 @@ unverified map, original firmware or disk image to a shipped artifact.
 | Phase | Scope | Acceptance / evidence |
 | --- | --- | --- |
 | SHEN-0 | Revision-specific behavior/provenance contract | Original implementation only; record source links, exact revisions, interface facts, ambiguities (especially fixed upper bank/reset alias) and model limits; no upstream asset intake. Resolve ambiguous behavior with independent tests or explicit refusal. |
-| SHEN-1 | Functional Z80ALL-compatible engine in bw-board | Native Z80 I/O reaches 16-bit video addresses; bank switches/reset/ROM disable, text and mutable glyphs, PS/2 register semantics and IRQ enable/ack tested with original positive and negative fixtures; no regression to existing Z80 machines. |
+| SHEN-1 | Functional Z80ALL-compatible engine in cw-board | Native Z80 I/O reaches 16-bit video addresses; bank switches/reset/ROM disable, text and mutable glyphs, PS/2 register semantics and IRQ enable/ack tested with original positive and negative fixtures; no regression to existing Z80 machines. |
 | SHEN-2 | Original firmware + 8-bit CF/ATA + real CP/M | Cold boot through emulated storage, reproducible owned bootstrap/BIOS, licensed CP/M with provenance, DIR/TYPE/SAVE/COM and read/write/reopen persistence; absent/invalid media and errors explicit; no host BDOS shortcut represented as board execution. |
-| SHEN-3 | CrispWright Machine Manager / Widgets / Code / ASM | Exact qualified bw-board pin, real screen and input, run/step/reset, bank-aware debugger, disk and snapshot boundaries; original EN/DE examples, browser/native and offline receipts; no unsupported feature silently advertised. |
-| SHEN-4 | Circuits and reusable parts | bw-board device contracts and bw-circuit-ui rendering/extraction, then independent circuit example and lesson; wiring-derived execution, real changes on disconnected/rewired selects, meaningful refusal; functional and electrical/timing fidelity stated separately. |
+| SHEN-3 | CrispWright Machine Manager / Widgets / Code / ASM | Exact qualified cw-board pin, real screen and input, run/step/reset, bank-aware debugger, disk and snapshot boundaries; original EN/DE examples, browser/native and offline receipts; no unsupported feature silently advertised. |
+| SHEN-4 | Circuits and reusable parts | cw-board device contracts and cw-circuit-ui rendering/extraction, then independent circuit example and lesson; wiring-derived execution, real changes on disconnected/rewired selects, meaningful refusal; functional and electrical/timing fidelity stated separately. |
 | SHEN-5 | Optional Z80ALL expansion | Separate serial/KIORC/RCBus device qualifications; investigate 512 KiB Z80ALL variant and separately licensed RomWBW compatibility without assuming ZRC512 equivalence. |
 | SHEN-6a | 65ALL-compatible | Standalone W65C02, its own memory-mapped CPLD/CF/VGA/PS/2 contract and independently authored reset/bootstrap/monitor; existing 6502 core and shared devices where compatible; prove native program, boot and circuit scope independently. |
 | SHEN-6b | VGA65-compatible | Minimal standalone 6502 bitmap/VGA machine; independently implement documented CPU-driven scanout and keyboard timing rather than substitute Z80ALL character VRAM; prove display generation, retrace workload and bounded timing. |

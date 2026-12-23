@@ -1,4 +1,4 @@
-// History list names for the Circuit tab. bw-circuit-ui keeps its undo history
+// History list names for the Circuit tab. cw-circuit-ui keeps its undo history
 // as whole-circuit JSON snapshots without saying what changed, so a step is
 // named by comparing a snapshot with the one before it ("Add resistor",
 // "Remove wire", "Move led"). Loaded with the history coordinator, after the
@@ -59,7 +59,7 @@ export const circuitStepName = (before, after) => {
 };
 
 /**
- * @param {Array<string>} stack bw-circuit-ui History snapshots
+ * @param {Array<string>} stack cw-circuit-ui History snapshots
  * @param {number} cursor index of the current snapshot
  * @returns {{past: Array<string>, future: Array<string>}} oldest first / next redo first
  */

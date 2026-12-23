@@ -18,8 +18,8 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import path from 'node:path';
 import {REPO, importSource} from './helpers/bw-integrated.mjs';
-import {M6502Machine, EATER6502} from 'bw-board/m6502-machine.js';
-import {Z80Machine} from 'bw-board/z80-machine.js';
+import {M6502Machine, EATER6502} from 'cw-board/m6502-machine.js';
+import {Z80Machine} from 'cw-board/z80-machine.js';
 
 const {runProgram} = await import('./helpers/bw-vm.mjs');
 const {installStageMachineBus, createStageMachine, stageMachineConfig} =

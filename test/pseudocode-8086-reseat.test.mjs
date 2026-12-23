@@ -141,7 +141,7 @@ const EXPECTED = {
     // It auto-adds an 8259 at 20h and wires the 8254 to IRQ0, which is the
     // per-program opt-in agreed for the PIC rather than a preset change: a
     // program that does not schedule still gets a bench with no interrupt
-    // controller, and the tripwire in bw-board's i8086-isr-pwm test keeps
+    // controller, and the tripwire in cw-board's i8086-isr-pwm test keeps
     // that honest.
     stc_two_scripts: ['RUNS', 'a preemptive scheduler, with the 8259 and IRQ0 it needs',
         /adds a PREEMPTIVE scheduler/, /BW_CALOK/],
