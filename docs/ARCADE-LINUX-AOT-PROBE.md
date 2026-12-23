@@ -4855,6 +4855,27 @@ Five more projects moved to a later blocker.
 `JEFFKO6909/doom` still stops where it assigns a Sprite returned by its raycast
 package.
 
+### Prompt value audit
+
+The audit verified all 1,199 archived input hashes. Native smoke passed
+for 558 projects. No prior pass was lost and all 551 prior frame-hash sets
+matched. Pinned offline PXT built each new native pass.
+
+- `CataGenovese/conversor_rural_make_arcade_code`
+- `giulia1709/progettovideo`
+- `dig-up/dottor-sunshine`
+- `AS-Developer15/crushed-io`
+- `Lannaap/jogo`
+- `MartinaCosta1/nuovo--martina`
+- `scythemeep/project`
+
+Four more projects moved to a later blocker.
+
+- `Noahscratch493/timer` opens a dialog in a callback that cannot wait.
+- `juliahooper/final-project` compares two tile locations.
+- `crazyboy1243/block-craft` pauses in an unsupported callback.
+- `GoldManeitor/proyecto-taller-profe` removes an item from an Image list.
+
 ## Packed image literals and procedure parameters
 
 `image.ofBuffer(hex…)` accepts literal packed Arcade artwork. The Linux
