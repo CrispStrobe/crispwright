@@ -167,7 +167,7 @@ test('the Arcade probe refuses unsupported operations at the authored location',
     assert.throws(() => lowerArcadeProbe(source.replace('ControllerButtonEvent.Pressed', 'ControllerButtonEvent.Clicked')),
         /game\.ts:11:26 Use a Pressed, Released or Repeated controller event/);
     assert.throws(() => lowerArcadeProbe(source.replace('30, 60', 'true, 60')), /Expected an Arcade number value/);
-    assert.throws(() => lowerArcadeProbe(source.replace('2 5 5 2', '2 5 2')), /Expected a rectangular Arcade image/);
+    assert.throws(() => lowerArcadeProbe(source.replace('2 5 5 2', '2 5 x 2')), /Expected a rectangular Arcade image/);
 });
 
 const valuesSource = await readFile(new URL('../scripts/probes/arcade-linux-aot/values-game.ts', import.meta.url), 'utf8');
@@ -840,7 +840,7 @@ for (const [label, before, after, diagnostic] of [
     ['Boolean overlap used as a number', 'const touching =', 'const touching: number =', /Expected an Arcade number value/],
     ['query used as an effect', 'const touching = player.overlapsWith(obstacle)', 'player.overlapsWith(obstacle)', /outside the value subset/],
     ['undeclared image in a fallback', 'obstacle.setImage(img`', 'obstacle.setImage(other || img`', /Arcade value “other” is outside this scope/],
-    ['image wider than 200 pixels', '9 9 9 9\n        9 9 9 9', '9'.repeat(201), /rectangular Arcade image up to 200 × 200/]
+    ['image wider than 512 pixels', '9 9 9 9\n        9 9 9 9', '9'.repeat(513), /rectangular Arcade image up to 512 × 512/]
 ]) {
     test(`the collision profile refuses ${label} at an authored position`, () => {
         assert.ok(collisionSource.includes(before));
@@ -900,7 +900,7 @@ for (const [label, before, after, diagnostic] of [
     ['unsupported backdrop constructors', 'scene.setBackgroundImage(null)', 'scene.setBackgroundImage(image.unknownFactory())', /literal Arcade img image/],
     ['non-Boolean visibility', 'SpriteFlag.Invisible, hidden', 'SpriteFlag.Invisible, 1', /Expected an Arcade boolean value/],
     ['Boolean z assignment', 'rear.z = layer', 'rear.z = hidden', /Expected an Arcade number value/],
-    ['palette indices above 15', 'scene.setBackgroundColor(12)', 'scene.setBackgroundColor(16)', /Integer must be between 0 and 15/]
+    ['fractional palette indices', 'scene.setBackgroundColor(12)', 'scene.setBackgroundColor(1.5)', /Integer must be between/]
 ]) {
     test(`the composition profile refuses ${label} at an authored position`, () => {
         assert.ok(compositorSource.includes(before));
@@ -1117,8 +1117,8 @@ test('named Arcade images resolve in tilemaps, edits, sprites and backdrops', as
     assert.throws(() => lowerArcadeProbe(source.replace('export const empty', 'const empty'), 'named-images-game.ts'),
         /named-images-game\.ts:\d+:5 Declare each namespace member as an exported const/);
     assert.throws(() => lowerArcadeProbe(source.replace('sprites.create(heroImage', 'sprites.create(myTiles.wide')
-        .replace('namespace myTiles {', `namespace myTiles {\n    export const wide = img\`${'2'.repeat(201)}\``),
-    'named-images-game.ts'), /named-images-game\.ts:\d+:\d+ Expected a rectangular Arcade image up to 200 × 200/);
+        .replace('namespace myTiles {', `namespace myTiles {\n    export const wide = img\`${'2'.repeat(513)}\``),
+    'named-images-game.ts'), /named-images-game\.ts:\d+:\d+ Expected a rectangular Arcade image up to 512 × 512/);
 });
 
 test('Arcade tile overlap binds the watched image and callback location to native tile edits', async () => {
@@ -1416,10 +1416,10 @@ test('Arcade resolves project image factory names in sprite, animation and backd
     assert.throws(() => lowerArcadeProbe(source, 'main.ts', tileOnly), /Unknown Arcade project image “Scout ship”/);
 
     const oversized = source.replace('sprites.create(scout', 'sprites.create(assets.image`wide`');
-    const wide = Buffer.alloc(8 + 201 * 4);
-    wide.set([0x87, 4, 201, 0, 1, 0, 0, 0]);
+    const wide = Buffer.alloc(8 + 513 * 4);
+    wide.set([0x87, 4, 1, 2, 1, 0, 0, 0]);
     const largerGallery = {'images.g.jres': JSON.stringify({...imageGallery, wide: wide.toString('base64')})};
-    assert.throws(() => lowerArcadeProbe(oversized, 'main.ts', largerGallery), /image up to 200 × 200 pixels/);
+    assert.throws(() => lowerArcadeProbe(oversized, 'main.ts', largerGallery), /image up to 512 × 512 pixels/);
 });
 
 test('Arcade project loader requires manifest-scoped local files', async t => {
@@ -1471,7 +1471,7 @@ test('Arcade project loader requires manifest-scoped local files', async t => {
     await writeFile(join(directory, 'docs', 'guide', 'setup.ts'), 'scene.setBackgroundColor(speed)');
     const helpers = await read(['main.ts', 'helpers.ts', 'docs/guide/setup.ts']);
     const ordered = lowerArcadeProbe(helpers['main.ts'], 'main.ts', helpers);
-    assert.match(ordered, /#line 1 "docs\/guide\/setup\.ts"\s+game_set_background_number\([^)]*\);[\s\S]*?#line 1 "main\.ts"\s+game_background\(15\);/);
+    assert.match(ordered, /#line 1 "docs\/guide\/setup\.ts"\s+game_background\([^)]*\);[\s\S]*?#line 1 "main\.ts"\s+game_background\(15\);/);
     await assert.rejects(read(['main.ts', 'pxt_modules/device/source.ts']), /Unsupported Linux Arcade project file/);
     await assert.rejects(read(['main.ts', 'docs/guide/images.g.ts']), /Unsupported Linux Arcade project file/);
     await writeFile(join(directory, 'images.g.ts'), '// generated');
@@ -1701,9 +1701,9 @@ test('Arcade project animation aliases share frames with independent playback se
     assert.throws(() => lowerArcadeProbe(source, 'main.ts', {...files, 'images.g.jres': JSON.stringify(gallery)}),
         /main\.ts:4:\d+ Invalid Arcade project animation “Trail cycle”/);
     gallery['myAnimations.walk'] = encodeAnimationJres({id: 'walk', name: 'Trail cycle', namespace: 'myAnimations',
-        width: 65, height: 1, intervalMs: 180, frames: [{pixels: new Uint8Array(65)}]});
+        width: 513, height: 1, intervalMs: 180, frames: [{pixels: new Uint8Array(513)}]});
     assert.throws(() => lowerArcadeProbe(source, 'main.ts', {...files, 'images.g.jres': JSON.stringify(gallery)}),
-        /Expected Arcade animation frames up to 64 × 64 pixels/);
+        /Expected Arcade animation frames up to 512 × 512 pixels/);
 });
 
 test('Arcade gameplay batch lowers cross-file references, tile navigation, lifespan and camera queries', async () => {
@@ -1741,7 +1741,7 @@ test('sprite and tile queries lower to the Linux host and use live sprite kinds'
         'game_sprite_edge_rounded(3, ARCADE_EDGE_RIGHT', 'game_sprite_z(0)', 'game_sprite_lifespan(0',
         'game_count_sprites(1002)', 'game_destroy_sprites(1002)',
         'game_randint(9, 4)', 'game_randint(1, 1)', 'game_background_color()',
-        'game_set_background_number(value_1', 'game_tile_count(&arcade_tile_0)', 'game_random_tile(&arcade_tile_0)'
+        'game_background(value_1', 'game_tile_count(&arcade_tile_0)', 'game_random_tile(&arcade_tile_0)'
     ]) {
         assert.ok(generated.includes(fragment), fragment);
     }
@@ -2480,7 +2480,7 @@ game.showLongText("Styled", DialogLayout.Bottom)
 `;
     const c = lowerArcadeProbe(source, 'modal-background.ts');
     assert.match(c, /game_start_startup_script\(arcade_startup_script_0_step, NULL, arcade_resume_start_0, true\)/);
-    assert.match(c, /game_set_background_number\([^;]*game_background_color\(\)/);
+    assert.match(c, /game_background\([^;]*game_background_color\(\)/);
     assert.match(c, /game_backdrop\(2, 1,/);
     assert.match(c, /game_parallax\(2, 1,/);
     assert.match(c, /game_set_dialog_text_color\(8\)/);
@@ -2702,6 +2702,27 @@ test('packed Arcade images preserve palette order, ignored padding, and column o
     assert.match(c, /arcade_tile_0_pixels\[\] = \{\s+1, 0,\s+0, 1,\s+(?:0, 0,\s+){5}1, 0,\s+0, 1\s+\}/);
 });
 
+test('Arcade image templates pad short rows, skip blank lines and read older palette characters', () => {
+    const art = rows => lowerArcadeProbe('sprites.create(img`' + rows + '`)', 'rows.ts');
+    assert.match(art('\n 1 2 3\n\n 4\r\n . f\n'), /\{1, 2, 3, 4, 0, 0, 0, 15, 0\}/);
+    assert.match(art('# T t N n G g R P p O Y W'), /\{1, 2, 3, 4, 5, 6, 7, 10, 11, 12, 13, 14, 15\}/);
+    assert.throws(() => art('1 2\n1 z'), /rows\.ts:1:\d+ Expected a rectangular Arcade image/);
+});
+
+test('Arcade keeps whole number literals beyond 32 bits where the host stores them', () => {
+    const lower = line => lowerArcadeProbe(line, 'wide.ts');
+    assert.match(lower('scene.cameraShake(19000000000, 100)'), /19000000000\.0/);
+    assert.match(lower('scene.cameraShake(4, -100000000000)'), /-100000000000\.0/);
+    const animation = 'const walk = animation.createAnimation(1, 100000000000)\n';
+    assert.match(lower(animation), /100000000000\.0/);
+    assert.match(lower(animation + 'walk.setInterval(200000000000)'), /game_set_action_interval\([^;]*200000000000\.0/);
+    assert.match(lower('scene.setBackgroundColor(115)'), /game_background\(115\)/);
+    assert.doesNotThrow(() => lower('music.playMelody("C ", 1000)'));
+    assert.throws(() => lower('music.playMelody("C ", 15001)'), /Integer must be between 1 and 15000/);
+    const target = 'const target = sprites.create(img`2`)\n';
+    assert.match(lower(target + 'target.destroy(effects.fire, 0.1)'), /game_destroy_effect\(0, [^;]*, 1\);/);
+});
+
 test('packed Arcade images diagnose malformed literals at the authored line', () => {
     const packed = hex => lowerArcadeProbe('const art = image.ofBuffer(hex' + '`' +
         hex + '`' + ')', 'bad-packed.ts');
@@ -2709,7 +2730,7 @@ test('packed Arcade images diagnose malformed literals at the authored line', ()
     assert.throws(() => packed('870202000300000071afeeee6063eeee'), /Invalid packed Arcade image/);
     assert.throws(() => packed('8704010001000000 1 a00000'), /complete hexadecimal byte pairs/);
     assert.throws(() => packed('8704010001000000${1}'), /hex template without substitutions|Expected a supported integer/);
-    assert.throws(() => packed('8704c90001000000' + '00000000'.repeat(201)), /up to 200 × 200 pixels/);
+    assert.throws(() => packed('8704010201000000' + '00000000'.repeat(513)), /up to 512 × 512 pixels/);
 });
 
 test('a mutable procedure parameter can shadow a global but cannot duplicate another parameter', () => {
@@ -3223,7 +3244,7 @@ test('Arcade gives typed list iterators a separate lexical binding and tests ind
     const code = lowerArcadeProbe(source, 'list-shadow.ts');
     assert.match(code, /value_2 = game_list_get\(/);
     assert.match(code, /if \(\(\(game_list_get\(value_0, 1, __FILE__, __LINE__\)\.number\) != 0\)\)/);
-    assert.match(code, /game_set_background_number\(value_1, __FILE__, __LINE__\)/);
+    assert.match(code, /game_background\(value_1\)/);
 });
 
 test('Arcade setup shares one retained activation with background and frame callbacks', () => {
@@ -3345,7 +3366,7 @@ test('Arcade nested scalar declarations keep an independent binding and refuse t
         'scene.setBackgroundColor(colors())'
     ].join('\n');
     const c = lowerArcadeProbe(source, 'shadows.ts');
-    assert.match(c, /int32_t (value_\d+) = 4;[\s\S]+int32_t (value_\d+) = 7;[\s\S]+game_set_background_number\(\2,[\s\S]+return \1;/);
+    assert.match(c, /int32_t (value_\d+) = 4;[\s\S]+int32_t (value_\d+) = 7;[\s\S]+game_background\(\2\)[\s\S]+return \1;/);
     assert.throws(() => lowerArcadeProbe(source.replace('const color = 7', 'const color = color')),
         /Use the shadowed Arcade local after its declaration/);
     assert.throws(() => lowerArcadeProbe(source.replace('const color = 7;', 'scene.setBackgroundColor(color); const color = 7;')),

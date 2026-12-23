@@ -1647,7 +1647,7 @@ current object reachable when a scene changes. Recreating a sprite
 after destruction gives the replacement a fresh generation.
 Global names initialized to null use no live sprite slot.
 
-Sprite images can be up to 200 × 200 pixels. The compiler and native
+Sprite images can be up to 512 × 512 pixels. The compiler and native
 host share the image limit. The framebuffer remains 160 × 120, with
 normal sprite clipping and image replacement. Both sprite regressions
 run with `verify-named-sprites.mjs` and compare pixels and positions to
@@ -3903,8 +3903,10 @@ callback is still refused at its source.
 
 `game.setDialogTextColor`, `game.setDialogFrame` and `game.setDialogCursor`
 configure subsequent long text dialogs. Splash uses the pinned splash frame
-and white text, and shares the cursor. Custom frames are square with sides
-divisible by three, up to 36 pixels. Custom cursors are at most 24 × 24.
+and white text, and shares the cursor. Custom frames and cursors can be up
+to 512 pixels per axis, and a frame needs at least three columns. A frame
+larger than its layout is clipped as in PXT, which also keeps earlier text
+and cursor pixels on a border up to 12 pixels wide.
 The default font, art and all six layouts are checked against the pinned
 PXT renderer at the fixture sample points. Splash marquee timing for long
 titles and cursor animation between samples remain unqualified.
@@ -4053,7 +4055,7 @@ registered at startup.
 ### Sprite image animation
 
 `animation.runImageAnimation` accepts a named sprite and a literal array of
-one to 32 inline or named images. Each frame fits within 64 × 64 pixels.
+one to 32 inline or named images. Each frame can be up to 512 × 512 pixels.
 The interval defaults to 500 ms and looping is optional. Image frames advance
 using elapsed scene time before `game.onUpdate`. A one-shot animation stops after its final frame interval and retains
 the image it last displayed. A later image animation replaces the current one.
@@ -4077,7 +4079,7 @@ The [lifetime fixture](../scripts/probes/arcade-linux-aot/lifetime-game.ts)
 uses two named sprites and changes their order through destruction and
 recreation. The host has eight fixed slots and 120 reusable slots shared
 by additional named sprites and runtime spawns. Inline sprite artwork
-can be up to 200 × 200 pixels. Live sprites draw in creation order at
+can be up to 512 × 512 pixels. Live sprites draw in creation order at
 each depth. Zero pixels show what is underneath, and odd image dimensions
 retain Arcade's half-pixel center when the sprite starts at its default
 position.
@@ -4529,7 +4531,7 @@ Use `assets.animation` directly in `animation.runImageAnimation`, or
 assign the template to a top-level `const` and pass that name as the
 frame array. The compiler resolves MakeCode's factory name or display
 name from the project's `*.g.jres` files. Gallery animations can contain
-up to 64 frames, each up to 64 × 64 pixels.
+up to 64 frames, each up to 512 × 512 pixels.
 
 The template supplies the frames. Playback uses the interval in the
 `animation.runImageAnimation` call, with the Arcade default of 500 ms
@@ -4647,7 +4649,7 @@ or an `export const` image inside a named namespace such as `myTiles`.
 Reference the image by name in sprite creation and image changes,
 backgrounds and parallax layers, tilesets, and tile writes and comparisons.
 Size checks use the consuming API's dimensions. Named literal images,
-inline sprite images and project sprite assets can be up to 200 × 200
+inline sprite images and project sprite assets can be up to 512 × 512
 pixels when used by sprites. Backdrops can be up to 160 × 160 pixels
 and parallax layers can be up to 160 × 120 pixels.
 
@@ -4689,6 +4691,63 @@ binding reports an authored diagnostic when read.
 node scripts/probes/arcade-linux-aot/verify-sprite-images.mjs /tmp/arcade-sprite-images
 node scripts/probes/arcade-linux-aot/verify-image-flips-outlines.mjs /tmp/arcade-flips-outlines
 ```
+
+## Image templates and literal limits
+
+`img` templates follow the pinned editor. Blank lines are skipped, short rows
+are padded with transparent pixels, and the older palette characters
+(`# T t N n G g R P p O Y W`) keep their colors. Any other character is
+refused at its source.
+
+`scene.setBackgroundColor` keeps the whole number and draws its low four bits.
+Melody tempos can be up to 15,000 beats per minute, where a sixteenth note
+lasts one millisecond. Action animation intervals accept whole literals beyond
+32 bits. A fractional literal duration in `sprite.destroy` ends on the next
+whole millisecond, which is when the scene clock first passes it.
+
+```sh
+node scripts/probes/arcade-linux-aot/verify-literal-bounds.mjs /tmp/arcade-literal-bounds-proof
+```
+
+The replay compares sprites, animations, dialogs, cursors, backgrounds, camera
+shake, melodies and timed destruction with pinned PXT. Its 31 cases skip the
+samples where a waiting handler resumes or the dialog cursor blinks, because the
+two clocks can be one frame apart there. `BW_ARCADE_LITERAL_CASE` selects cases
+by name prefix.
+
+The audit verified all 1,199 archived input hashes. Native smoke passed
+for 539 projects, with no prior pass lost. Pinned offline PXT built each new
+native pass.
+
+- `thorpej-utel/catman`
+- `ZmeiGorynych/gitas-games`
+- `TrevorMcGarrah/galga-tutorial-python`
+- `mrlilholt/lilholtsavestheday`
+- `minango/kusoge-`
+- `minango/sensou`
+- `Retnuhnerek/circuit-clash`
+- `subforgery/pxt-arcade-menu`
+- `shasso/hasssar-makecode-arcade`
+- `ggoodwin1-droid/look-for-the-button`
+- `infinite-stupidity/meteor-mayhem`
+
+One prior frame-hash set changed. `adrianaches-svg/jumpy-platformer-prova` opens
+a dialog with a 33 × 33 frame and a 32 × 32 cursor. The previous host drew it
+differently from pinned PXT, and the current one matches.
+
+Nine more projects moved to a later blocker.
+
+- `vicstup/randomfall` builds and stops at run time on an acceleration of
+  100,000,000, outside the guarded fixed-point range.
+- `marcus-for-KCHS/snake---copy` builds and stops at run time because its source
+  sets the velocity of a sprite that it never creates.
+- `mrlilholt/capturethememes` and
+  `mrlilholt/lilholtisinvincible-invincibility-explained` use a sprite result
+  inside a collision callback.
+- `giulia1709/progettovideo`, `YoeDiaz90/delivery`, `billybobpm/deliverypt2`,
+  `gongitygongitygong/digital-escape` and
+  `fstrx/codewaffles-ecoexplorer-updated` each stop at a different unsupported
+  form.
 
 ## Packed image literals and procedure parameters
 
@@ -4744,8 +4803,9 @@ Call `scene.cameraShake(amplitude, duration)` with an integer pixel
 amplitude and a duration in milliseconds. The defaults are 4 pixels
 and 500 milliseconds. A new shake replaces the active one. A
 nonpositive amplitude or duration cancels it. The shake applies to
-world sprites, the tilemap and parallax layers. Screen-relative sprites
-stay in place, and physics continues to use the logical camera bounds.
+world sprites, the tilemap and parallax layers. Whole literals beyond 32
+bits are accepted for both arguments. Screen-relative sprites stay in
+place, and physics continues to use the logical camera bounds.
 
 The [fixture](../scripts/probes/arcade-linux-aot/camera-shake-game.ts)
 uses a seeded replay to compare exact offsets and pixels with pinned

@@ -210,7 +210,9 @@ const SPRITE_CREATORS = new Set([
 ]);
 const TEXT_SPRITE_METHODS = new Set(['setText', 'setMaxFontHeight', 'setIcon', 'setOutline', 'setBorder']);
 const MAX_SPRITE_IMAGE = Number(hostHeader.match(/\bARCADE_MAX_SPRITE_IMAGE = (\d+)/)[1]);
-const MAX_ANIMATION_FRAME = 64;
+const MAX_ANIMATION_FRAME = MAX_SPRITE_IMAGE;
+// Pinned img templates also accept the palette characters of older editors.
+const OLDER_PALETTE = new Map(Object.entries({'#': 1, T: 2, t: 3, N: 4, n: 5, G: 6, g: 7, R: 10, P: 11, p: 12, O: 13, Y: 14, W: 15}));
 const MAX_ACTION_ANIMATIONS = 32;
 
 const SPRITE_FLAGS = new Map([
@@ -483,6 +485,16 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
     const orderedIntegers = (nodes, scope, emit, defaults = []) => sequence(nodes, nodes.map((node, index) => ({
         type: 'number', code: node ? integerExpression(node, scope) : defaults[index]
     })), emit);
+    // These host calls store the number whole, so a literal may exceed 32 bits.
+    const wideLiteral = node => {
+        const negative = node && ts.isPrefixUnaryExpression(node) && node.operator === ts.SyntaxKind.MinusToken;
+        const value = negative ? node.operand : node;
+        if (!value || !ts.isNumericLiteral(value)) return null;
+        const number = Number(value.text) * (negative ? -1 : 1);
+        return Number.isSafeInteger(number) && Math.abs(number) > 2147483647 ? {type: 'real', code: number + '.0'} : null;
+    };
+    const wideOperands = (nodes, scope, emit, defaults = []) => sequence(nodes, nodes.map((node, index) =>
+        wideLiteral(node) || {type: 'number', code: node ? integerExpression(node, scope) : defaults[index]}), emit);
     const music = arcadeMusic(ts, {name, call, integer, orderedIntegers, refuse}, projectFiles);
     const isLegacyTone = node => ts.isCallExpression(node) && name(node.expression) === 'music.playTone';
     const isMusicRest = node => ts.isCallExpression(node) && name(node.expression) === 'music.rest';
@@ -1042,10 +1054,17 @@ game_continue_after_tile_move(${resume});`));
                 }
                 rows = indexedRows(asset);
             } else {
-                rows = image.template.text.trim().split(/\r?\n/).map(row => row.replace(/\s/g, ''));
+                // PXT skips blank lines and pads short rows with transparent pixels.
+                rows = image.template.text.split('\n')
+                    .map(row => row.replace(/[ \t\r]/g, '').replace(/[#TtNnGgRPpOYW]/g, key => OLDER_PALETTE.get(key).toString(16)))
+                    .filter(row => row);
+                if (rows.length) {
+                    const longest = Math.max(...rows.map(row => row.length));
+                    rows = rows.map(row => row.padEnd(longest, '.'));
+                }
             }
         }
-        const width = rows[0].length;
+        const width = rows[0]?.length;
         if (!width || width > maxWidth || rows.length > maxHeight ||
             rows.some(row => row.length !== width || !/^[.0-9a-f]+$/i.test(row))) {
             refuse(image, `Expected a rectangular Arcade image up to ${maxWidth} × ${maxHeight} pixels.`);
@@ -2130,7 +2149,11 @@ game_continue_after_tile_move(${resume});`));
     function actionAnimationValue (node, scope) {
         if (!node || node.kind === ts.SyntaxKind.NullKeyword) return nullActionAnimation;
         if (isActionAnimation(node)) {
-            return orderedIntegers(call(node, 2), scope, args =>
+            const [action, interval] = call(node, 2);
+            return sequence([action, interval], [
+                {type: 'number', code: integerExpression(action, scope)},
+                wideLiteral(interval) || {type: 'number', code: integerExpression(interval, scope)}
+            ], args =>
                 'game_create_action_animation(' + args.join(', ') + ', __FILE__, __LINE__)');
         }
         const symbol = actionAnimationBinding(unwrapHandler(node), scope);
@@ -2187,7 +2210,7 @@ game_continue_after_tile_move(${resume});`));
         }
         if (!resource) refuse(node, `Unknown Arcade project animation “${key}”.`);
         if (resource.width > MAX_ANIMATION_FRAME || resource.height > MAX_ANIMATION_FRAME) {
-            refuse(node, 'Expected Arcade animation frames up to 64 × 64 pixels.');
+            refuse(node, `Expected Arcade animation frames up to ${MAX_ANIMATION_FRAME} × ${MAX_ANIMATION_FRAME} pixels.`);
         }
         return resource;
     };
@@ -3343,8 +3366,14 @@ if (game_has_ended()) goto arcade_script_end;`;
 
     const canCreateInCallback = initializer => !inSpriteCallback || inDeferredOverlap ||
         (contact?.kind === 'tile overlap' && name(initializer.expression) === 'sprites.create');
-    const timedDestroy = (slot, kind, duration, scope) => orderedIntegers([duration], scope,
-        args => `game_destroy_effect(${slot}, ${effectKind(kind)}, ${args[0]})`, [0]) + ';';
+    // The host clock advances in whole milliseconds, so a literal fraction
+    // expires on the tick that reaches its next whole number.
+    const timedDestroy = (slot, kind, duration, scope) => {
+        const fraction = duration && ts.isNumericLiteral(duration) && !Number.isInteger(Number(duration.text)) &&
+            Number(duration.text) < 2147483647 ? String(Math.ceil(Number(duration.text))) : null;
+        const operation = args => `game_destroy_effect(${slot}, ${effectKind(kind)}, ${args[0]});`;
+        return fraction ? operation([fraction]) : orderedIntegers([duration], scope, operation, [0]);
+    };
     const statusFlags = new Map([
         ['SmoothTransition', 'SMOOTH'], ['LabelAtEnd', 'LABEL_AT_END'], ['ConstrainAssignedValue', 'CLAMP'],
         ['InvertFillDirection', 'INVERT'], ['HideTargetPreview', 'HIDE_PREVIEW'], ['NoAutoDestroy', 'KEEP'],
@@ -3980,8 +4009,7 @@ if (game_has_ended()) goto arcade_script_end;`;
         if (api === 'game.setDialogFrame' || api === 'game.setDialogCursor') {
             const [image] = call(form, 1);
             const frame = api === 'game.setDialogFrame';
-            const limit = frame ? 36 : 64;
-            const rows = literalImage(image, limit, limit);
+            const rows = literalImage(image, MAX_SPRITE_IMAGE, MAX_SPRITE_IMAGE);
             if (frame && rows[0].length < 3) {
                 refuse(image, 'Use a dialog frame at least three pixels wide.');
             }
@@ -4109,7 +4137,7 @@ if (game_has_ended()) goto arcade_script_end;`;
             if (member.questionDotToken) refuse(member, 'Update a named Arcade action animation directly.');
             const [argument] = call(form, 1);
             if (member.name.text === 'setInterval') {
-                return `game_set_action_interval(${actionAnimation}, ${integerExpression(argument, scope)}, __FILE__, __LINE__);`;
+                return `game_set_action_interval(${actionAnimation}, ${wideLiteral(argument)?.code ?? integerExpression(argument, scope)}, __FILE__, __LINE__);`;
             }
             return `game_add_action_frame(${actionAnimation}, ${imageReference(argument, MAX_ANIMATION_FRAME, scope)}, __FILE__, __LINE__);`;
         }
@@ -4288,9 +4316,9 @@ if (game_has_ended()) goto arcade_script_end;`;
         if (api === 'scene.setBackgroundColor') {
             const [color] = call(form, 1);
             if (ts.isNumericLiteral(color) || (ts.isPrefixUnaryExpression(color) && ts.isNumericLiteral(color.operand))) {
-                return `game_background(${integer(color, 0, 15)});`;
+                return `game_background(${integer(color, -2147483648, 2147483647)});`;
             }
-            return `game_set_background_number(${integerExpression(color, scope)}, __FILE__, __LINE__);`;
+            return `game_background(${integerExpression(color, scope)});`;
         }
         if (api === 'scene.setBackgroundImage') {
             const [image] = call(form, 1);
@@ -4308,7 +4336,7 @@ if (game_has_ended()) goto arcade_script_end;`;
         if (api === 'scene.cameraShake') {
             if (form.arguments.length > 2) refuse(form, 'Expected optional Arcade camera shake amplitude and duration.');
             const [amplitude, duration] = call(form, form.arguments.length);
-            return orderedIntegers([amplitude, duration], scope,
+            return wideOperands([amplitude, duration], scope,
                 args => `game_camera_shake(${args.join(', ')})`, [4, 500]) + ';';
         }
         if (api === 'scene.cameraFollowSprite') {
