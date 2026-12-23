@@ -11,6 +11,9 @@ const loadWired386DXEditorModule = () => import(
 
 export const wired386DXEchoROM = board => Reflect.get(board, 'createI80386DXCOM1EchoROM');
 
+// Runs breadboarded and changed circuits. Older engine pins lack it.
+export const wired386DXCircuitBoard = board => Reflect.get(board, 'createI80386DXCircuitBoard');
+
 export const hasWired386DXCOM1 = (board, editor) =>
     typeof wired386DXEchoROM(board) === 'function' && typeof Reflect.get(editor, 'WIRED_386DX_COM1') === 'string';
 
