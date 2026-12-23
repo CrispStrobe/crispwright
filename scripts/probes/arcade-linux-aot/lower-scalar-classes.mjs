@@ -974,11 +974,13 @@ export function lowerScalarClasses (ts, input, refuse) {
                 refuse(node, 'Initialize an Arcade class array with a literal or an alias of the same element class.');
             }
             const declared = node.type && classType(node.type);
-            if (declared && ((node.initializer && !assignable(classValue(node.initializer), declared)) ||
+            if (declared && ((node.initializer && !(ts.isVariableDeclaration(node) && isNull(node.initializer)) && !assignable(classValue(node.initializer), declared)) ||
                     (!node.initializer && ts.isVariableDeclaration(node) && iterationClass(node) !== declared))) {
                 refuse(node, 'Initialize an Arcade class reference with an instance of its declared class.');
             }
         }
+        if (ts.isVariableDeclaration(node.parent) && node.parent.initializer === node && isNull(node) &&
+                node.parent.type && classType(node.parent.type)) return [emit(nullSlot)];
         if (ts.isReturnStatement(node)) {
             for (let block = node.parent; block; block = block.parent) {
                 if (!ts.isFunctionLike(block)) continue;
