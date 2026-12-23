@@ -11,7 +11,8 @@ const workflow = fs.readFileSync('.github/workflows/deploy-daily.yml', 'utf8');
 test('the actual publication shell selects validated history and refuses production races', () => {
     // Run the authored workflow step against real Git history. Only the external
     // validation verdict, live HTTP endpoint and Vercel service are fixture doubles;
-    // candidate ordering, checkout, both ancestry checks and shell failures are real.
+    // candidate ordering, checkout, both ancestry checks and shell failures are real; the
+    // compare API stub answers from that same history.
     const marker = '- name: Build and publish the newest validated main';
     const body = workflow.slice(workflow.indexOf(marker)).split('        run: |\n')[1];
     assert.ok(body, 'the publication step is present');
@@ -50,6 +51,17 @@ test('the actual publication shell selects validated history and refuses product
 const fs = require('node:fs');
 console.log(JSON.stringify({commit: fs.readFileSync(process.env.BW_TEST_LIVE, 'utf8').trim()}));
 `, {mode: 0o755});
+        // GitHub's compare API, answered from the same real history: ahead/identical/behind/
+        // diverged, and a failure (as the API's 404) for a commit the repository lacks.
+        fs.writeFileSync(join(bin, 'gh'), `#!/usr/bin/env node
+const cp = require('node:child_process');
+const m = /compare\\/([^.]+)\\.\\.\\.(\\S+)$/.exec(process.argv[3] || '');
+if (process.argv[2] !== 'api' || !m) process.exit(1);
+const [, base, head] = m;
+const anc = (a, b) => { try { cp.execFileSync('/usr/bin/git', ['merge-base', '--is-ancestor', a, b], {stdio: 'ignore'}); return true; }
+    catch (e) { if (e.status === 1) return false; process.exit(1); } };
+console.log(base === head ? 'identical' : anc(base, head) ? 'ahead' : anc(head, base) ? 'behind' : 'diverged');
+`, {mode: 0o755});
         fs.writeFileSync(join(bin, 'vercel'), `#!/usr/bin/env node
 const fs = require('node:fs'), cp = require('node:child_process');
 const sha = cp.execFileSync('/usr/bin/git', ['rev-parse', 'HEAD'], {encoding:'utf8'}).trim();
@@ -61,7 +73,7 @@ if (process.argv[2] === 'deploy') fs.writeFileSync(process.env.BW_TEST_LIVE, sha
         const cases = [
             {name: 'pending tip', live: old, eligible: green, publish: green, status: 0},
             {name: 'already current', live: green, eligible: green, publish: null, status: 0},
-            {name: 'unknown production lineage', live: 'f'.repeat(40), eligible: green, publish: null, status: 128},
+            {name: 'unknown production lineage', live: 'f'.repeat(40), eligible: green, publish: null, status: 2},
             {name: 'newer production during build', live: old, eligible: green, move: tip, publish: null, status: 1},
             {name: 'ancestor production during build', live: old, eligible: tip, move: green, publish: tip, status: 0},
             {name: 'malformed production identity', live: 'bad', eligible: tip, publish: null, status: 1},
@@ -74,7 +86,7 @@ if (process.argv[2] === 'deploy') fs.writeFileSync(process.env.BW_TEST_LIVE, sha
             git(root, 'clone', '-q', origin, checkout);
             fs.writeFileSync(live, scenario.live); fs.writeFileSync(calls, '');
             const run = spawnSync('/bin/bash', ['-c', shell], {cwd: checkout, encoding: 'utf8', timeout: 10000,
-                env: {...process.env, PATH: `${bin}:/usr/bin:/bin`, GITHUB_RUN_ID: 'fixture', VERCEL_TOKEN: 'fixture',
+                env: {...process.env, PATH: `${bin}:/usr/bin:/bin`, GITHUB_RUN_ID: 'fixture', VERCEL_TOKEN: 'fixture', GITHUB_REPOSITORY: 'fixture/repo',
                     BW_TEST_LIVE: live, BW_TEST_CALLS: calls, BW_TEST_VALIDATED: scenario.eligible,
                     BW_TEST_MOVE_TO: scenario.move || ''}});
             assert.equal(run.status, scenario.status, `${scenario.name}: ${run.stderr}\n${run.stdout}`);
@@ -119,17 +131,18 @@ test('every Vercel production run publishes the newest validated main, never an 
     assert.match(workflow, /git rev-list --first-parent --max-count=\d+ FETCH_HEAD/);
     // Production must never move backwards: what it serves must be an ancestor
     // of the target, checked before the build and again right before publishing.
-    assert.match(workflow, /git merge-base --is-ancestor "\$live_sha" "\$target_sha"/);
-    // Ancestry is judged on main's whole commit graph. In the depth-200 checkout a November
-    // production commit was missing (git exit 128 on every run for five weeks), and a shallow
-    // --is-ancestor answers "no" even when both commits are present.
-    const unshallow = workflow.indexOf('git fetch --quiet --filter=tree:0 --unshallow origin main');
-    assert.ok(unshallow > 0, 'the deploy must fetch the full commit graph before its ancestry checks');
-    assert.match(workflow, /git fetch --quiet --filter=tree:0 --unshallow origin main \|\|\s*\n\s*git fetch --quiet --unshallow origin main/,
-        'a crashed filtered unshallow must fall back to a plain one');
-    assert.ok(unshallow < workflow.indexOf('git merge-base --is-ancestor'),
-        'the full commit graph must be fetched before the first ancestry check');
-    assert.match(workflow, /if git merge-base --is-ancestor "\$now_live" "\$local_sha" && \[ "\$now_live" != "\$local_sha" \]; then\s*\n\s*vercel deploy --prebuilt --archive=tgz --prod/,
+    assert.match(workflow, /\n\s*is_ancestor "\$live_sha" "\$target_sha"\s*\n/);
+    // Ancestry is judged by GitHub's compare API, not the depth-200 clone: a November
+    // production commit was missing from that window (git exit 128 for five weeks), a shallow
+    // --is-ancestor answers "no" even when both commits are present, and fetching the full
+    // graph crashed git 2.56 on the runner.
+    assert.match(workflow, /is_ancestor\(\) \{[\s\S]*?gh api "repos\/\$GITHUB_REPOSITORY\/compare\/\$1\.\.\.\$2" --jq \.status\) \|\| return 2[\s\S]*?\[ "\$status" = ahead \] \|\| \[ "\$status" = identical \]/,
+        'is_ancestor must accept exactly ahead and identical, and fail closed when the API call fails');
+    assert.doesNotMatch(workflow, /git merge-base --is-ancestor|--unshallow/,
+        'no ancestry check may depend on the shallow clone again');
+    assert.ok(workflow.indexOf('is_ancestor() {') < workflow.indexOf('is_ancestor "'),
+        'the helper must be defined before its first use');
+    assert.match(workflow, /if is_ancestor "\$now_live" "\$local_sha" && \[ "\$now_live" != "\$local_sha" \]; then\s*\n\s*vercel deploy --prebuilt --archive=tgz --prod/,
         'the production publish must be guarded by the post-build ancestry comparison');
     // Green means published or already current: a run that cannot validate any
     // recent main commit, or loses the race, fails.
