@@ -41,6 +41,7 @@ export function motionValueDeclarations (ts, file, coordinates, arithmetic, proc
     const numericLists = new Set(), realLists = new Set();
     const listWrites = [], listAliases = [];
     const emptyLocalLists = new Set(), inferredNumberLists = new Set();
+    const literalLists = [], listItems = [];
     const classFields = new Map();
     const namespaceVariable = node => ts.isVariableStatement(node.parent.parent) &&
         ts.isModuleBlock(node.parent.parent.parent);
@@ -82,6 +83,15 @@ export function motionValueDeclarations (ts, file, coordinates, arithmetic, proc
         }
     }
 
+    // A slice keeps the element type of its receiver.
+    function copiedList (node) {
+        while (ts.isParenthesizedExpression(node) || ts.isCallExpression(node) && !node.questionDotToken &&
+            ts.isPropertyAccessExpression(node.expression) && node.expression.name.text === 'slice') {
+            node = ts.isParenthesizedExpression(node) ? node.expression : node.expression.expression;
+        }
+        return node;
+    }
+
     function listBinding (node) {
         if (ts.isIdentifier(node)) return binding(node);
         if (ts.isPropertyAccessExpression(node) && !node.questionDotToken &&
@@ -116,9 +126,13 @@ export function motionValueDeclarations (ts, file, coordinates, arithmetic, proc
                     for (const element of node.initializer.elements) listWrites.push([node, element]);
                 }
             }
+            if (!node.type && ts.isArrayLiteralExpression(node.initializer) && node.initializer.elements.length) {
+                literalLists.push(node);
+            }
             if (!node.type || numericLists.has(node)) {
-                if (ts.isIdentifier(node.initializer)) {
-                    const alias = binding(node.initializer);
+                const copied = copiedList(node.initializer);
+                if (ts.isIdentifier(copied)) {
+                    const alias = binding(copied);
                     if (alias) listAliases.push([node, alias]);
                 }
             }
@@ -130,8 +144,8 @@ export function motionValueDeclarations (ts, file, coordinates, arithmetic, proc
                 const target = binding(node.left);
                 if (target && ts.isArrayLiteralExpression(node.right)) {
                     for (const element of node.right.elements) listWrites.push([target, element]);
-                } else if (target && ts.isIdentifier(node.right)) {
-                    const alias = binding(node.right);
+                } else if (target && ts.isIdentifier(copiedList(node.right))) {
+                    const alias = binding(copiedList(node.right));
                     if (alias) listAliases.push([target, alias]);
                 }
             }
@@ -140,6 +154,11 @@ export function motionValueDeclarations (ts, file, coordinates, arithmetic, proc
             !node.expression.questionDotToken && node.expression.name.text === 'push' &&
             node.arguments.length === 1) {
             listWrites.push([listBinding(node.expression.expression), node.arguments[0]]);
+        }
+        if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) &&
+            node.expression.name.text === 'forEach' && node.arguments.length === 1 &&
+            ts.isFunctionLike(node.arguments[0]) && node.arguments[0].parameters.length) {
+            listItems.push([node.arguments[0].parameters[0], listBinding(copiedList(node.expression.expression))]);
         }
         if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) &&
             (!node.type || node.type.kind === ts.SyntaxKind.NumberKeyword) &&
@@ -178,6 +197,13 @@ export function motionValueDeclarations (ts, file, coordinates, arithmetic, proc
         return ts.isNumericLiteral(source);
     }
 
+    for (const node of literalLists) {
+        const {elements} = node.initializer;
+        if (!elements.every(numericListSeed)) continue;
+        inferredNumberLists.add(node);
+        numericLists.add(node);
+        for (const element of elements) listWrites.push([node, element]);
+    }
     for (const [target, value] of listWrites) {
         if (emptyLocalLists.has(target) && numericListSeed(value)) {
             inferredNumberLists.add(target);
@@ -212,11 +238,11 @@ export function motionValueDeclarations (ts, file, coordinates, arithmetic, proc
     function readsMotion (node) {
         if (ts.isIdentifier(node)) return motion.has(binding(node));
         if (ts.isElementAccessExpression(node) && !node.questionDotToken) {
-            return realLists.has(listBinding(node.expression));
+            return realLists.has(listBinding(copiedList(node.expression)));
         }
         if (ts.isCallExpression(node) && !node.questionDotToken && ts.isPropertyAccessExpression(node.expression) &&
-            !node.expression.questionDotToken && ['shift', '_pickRandom'].includes(node.expression.name.text) &&
-            realLists.has(listBinding(node.expression.expression))) return true;
+            !node.expression.questionDotToken && ['shift', 'pop', '_pickRandom'].includes(node.expression.name.text) &&
+            realLists.has(listBinding(copiedList(node.expression.expression)))) return true;
         if (ts.isNumericLiteral(node)) {
             const value = Number(node.text);
             return Number.isFinite(value) && !Number.isInteger(value);
@@ -270,6 +296,9 @@ export function motionValueDeclarations (ts, file, coordinates, arithmetic, proc
         }
         for (const [target, source] of listWrites) {
             if (numericLists.has(target) && readsMotion(source)) realLists.add(target);
+        }
+        for (const [parameter, list] of listItems) {
+            if (realLists.has(list)) motion.add(parameter);
         }
         for (const [declaration, source, division] of writes) {
             if ((declarations.has(declaration) || numericResults.has(declaration)) &&

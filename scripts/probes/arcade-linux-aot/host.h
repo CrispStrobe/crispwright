@@ -631,7 +631,12 @@ struct arcade_list_item game_list_pick_random(const struct arcade_list *list, bo
 void game_list_set(struct arcade_list *list, int32_t index, struct arcade_list_item value,
     const char *source, int line);
 void game_list_push(struct arcade_list *list, struct arcade_list_item value, const char *source, int line);
-void game_list_reverse_numbers(struct arcade_list *list, const char *source, int line);
+void game_list_reverse(struct arcade_list *list, const char *source, int line);
+struct arcade_list *game_list_slice(const struct arcade_list *list, int32_t start, int32_t end,
+    const char *source, int line);
+void game_list_splice(struct arcade_list *list, int32_t start, int32_t count, const char *source, int line);
+struct arcade_list_item game_list_pop(struct arcade_list *list, bool allow_empty, const char *source, int line);
+struct arcade_text_value game_list_text_pop(struct arcade_list *list, const char *source, int line);
 void game_list_insert_at(struct arcade_list *list, int32_t index, struct arcade_list_item value,
     const char *source, int line);
 struct arcade_list_item game_list_remove_at(struct arcade_list *list, int32_t index, const char *source, int line);

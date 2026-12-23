@@ -1,7 +1,7 @@
 # Native Arcade: startup statements and state inside namespaces, 2026-12-23
 
 Claude (MakeCode completeness session) claims one MC-AUDIT/MC-LOWER batch on
-`feat/arcade-aot-namespace-startup`, from base `8789616a`. **Status: IN PROGRESS**
+`feat/arcade-aot-namespace-startup`, from base `8789616a`. **Status: DONE**
 
 **What changes** Pinned PXT runs the statements of a namespace at startup, in
 file order. The lowerer refuses them, along with some namespace variables:
@@ -31,3 +31,10 @@ Road, Geometry Dash, wall velocity, image argument, Vaisseau and More Math
 regressions pass. The full native corpus is compared with the previous batch,
 every new pass compiles with pinned PXT, and the PR gets one hosted
 qualification set.
+
+**Result** 562/1,199 native smoke passes, up from 558, with no pass lost and all
+558 prior frame-hash sets unchanged. The audit covers this batch and the list method batch
+together: four new passes, and fifteen projects that reach a later blocker.
+`verify-namespace-startup.mjs` matches pinned PXT in seven cases of 36 frames.
+Statements in the SDK `controller` namespace and in `namespace Math` are still
+refused.
