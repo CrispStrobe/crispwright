@@ -18,6 +18,14 @@ Claude (MakeCode completeness session) claims one MC-AUDIT/MC-LOWER batch on
   out of the build, but the lowerer refuses the whole program when it contains
   something unsupported. A library with no startup code is still lowered in full.
 
+- `game.onGameOver`, `controller.setRepeatDefault`, `music.randomizeSound`,
+  `setBounceOnWall`, `SpriteFlag.ShowPhysics` and `image.doubled()`
+- a local sprite with the name of a top-level one, and a sprite used before the
+  statement that declares it
+- a sprite or tile location in `console.log` text
+- `list.length = 0` as a value, a comparison as a statement, and `indexOf` on a
+  sprite list
+
 These unchanged corpus projects stop there, and pinned PXT builds each of them.
 Some may stop at a later blocker.
 
@@ -45,6 +53,13 @@ Some may stop at a later blocker.
   `Chemthunder/coil`, `davidtitherley/gravityandjump`,
   `RotomReploid/hey-now-here-is-my-song`, `alex-kulcsar/jubilant-couscous`,
   and four of the projects above
+- Operations and names: `SarahSidAhmed/space-alien`,
+  `MiaomiaoWang0129/mini-mazegame-miaomiao`, `calavia-org/feed-the-panda`,
+  `yandod/singularity`, `VascoTheBuddy69/pong`, `mpot05/cookie-clicker-mkc`,
+  `bluekiwidev/basic-coin-game`, `gothicghub/StatusBarTestForCodeUsage`,
+  `niky19/celsius-to-farenheit`, `25183791/A2dogfetchmania`, `zach-s-app/wooo`,
+  `fireninjaro/the-pigeon`, `Gokuei12/YOUCANCOPY`, `catguy92/platformer`,
+  `catguy92/dino-run`
 
 **Owned paths** `scripts/probes/arcade-linux-aot/` (the lowerer modules, `host.c`,
 `host.h`, their includes and new focused verifiers), the matching Arcade AOT
