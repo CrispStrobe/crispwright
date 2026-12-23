@@ -13,7 +13,8 @@
 
 struct arcade_list;
 
-void game_register_render_callback(void (*run)(void *, void *), bool shade, void *locals);
+enum { ARCADE_PAINT_Z = -20, ARCADE_SHADE_Z = 80 };
+void game_register_render_callback(void (*run)(void *, void *), int32_t z, void *locals);
 void game_install_project_palette(const uint32_t colors[16]);
 void game_color_set(int32_t index, int32_t rgb, int32_t duration);
 void game_color_reset(void);
@@ -31,6 +32,8 @@ void game_color_fade(struct arcade_palette_value from, struct arcade_palette_val
 void game_color_fade_current(struct arcade_palette_value to, int32_t duration);
 void game_palette_set_buffer(const struct arcade_list *buffer, const char *source, int line);
 void game_render_fill(void *target, int32_t x, int32_t y, int32_t width, int32_t height, int32_t ink);
+void game_render_line(void *target, int32_t x0, int32_t y0, int32_t x1, int32_t y1, int32_t ink);
+void game_render_rect(void *target, int32_t x, int32_t y, int32_t width, int32_t height, int32_t ink);
 void game_map_screen_rect(void *target, int32_t x, int32_t y, int32_t width, int32_t height,
     const struct arcade_list *buffer, const char *source, int line);
 void game_render_print(void *target, const char16_t *text, int32_t x, int32_t y, int32_t ink);
@@ -264,6 +267,7 @@ void game_particle_control(enum arcade_particle_action action);
 void game_destroy_effect(unsigned slot, enum arcade_effect kind, int32_t duration);
 void game_destroy_sprites_effect(int32_t kind, enum arcade_effect effect, int32_t duration);
 void game_destroy(unsigned slot);
+void game_on_sprite_destroyed(unsigned slot, void (*callback)(unsigned));
 unsigned game_count_sprites(int32_t kind);
 void game_destroy_sprites(int32_t kind);
 int32_t game_sprite_z(unsigned slot);
@@ -280,6 +284,7 @@ void game_set_action_interval(unsigned id, double interval, const char *source, 
 int32_t game_action_animation_value(unsigned id, bool interval, const char *source, int line);
 const struct arcade_image *game_action_animation_frame(unsigned id, const char *source, int line);
 
+unsigned game_animation_interval(int32_t interval, const char *source, int line);
 void game_start_ref_image_animation(struct arcade_sprite_ref ref, const struct arcade_image *const *frames,
     unsigned count, unsigned interval, bool loop, const char *source, int line);
 void game_start_list_image_animation(struct arcade_sprite_ref ref, struct arcade_list *frames, int32_t interval,
