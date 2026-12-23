@@ -3518,3 +3518,36 @@ controller.menu.onEvent(ControllerButtonEvent.Repeated, () => { info.setScore(9)
     assert.match(c, /\.released = \{\[ARCADE_BUTTON_MENU\] = arcade_menu_released\}/);
     assert.match(c, /\.repeated = \{\[ARCADE_BUTTON_MENU\] = arcade_menu_repeated\}/);
 });
+
+test('Arcade Sprite variables take procedure results, list items and nested creations', () => {
+    const source = [
+        'let hero = sprites.create(img`2`, SpriteKind.Player)',
+        'let group = [hero, sprites.create(img`7`, SpriteKind.Food)]',
+        'let picked: Sprite = null',
+        'function pick(index: number) {',
+        '    for (let value of group) { if (value != hero) { return value } }',
+        '    return null',
+        '}',
+        'function make() { return sprites.create(img`5`, SpriteKind.Food) }',
+        'picked = group[1]',
+        'picked = group.removeAt(0)',
+        'picked = make()',
+        'scene.onHitWall(SpriteKind.Player, function (sprite, location) {',
+        '    picked = pick(1)',
+        '})'
+    ].join('\n');
+    const c = lowerArcadeProbe(source, 'sprite-values.ts');
+    assert.match(c, /game_spawn_sprite_image\(/);
+    assert.match(c, /arcade_sprite_binding_\d+ = game_list_get\([^;]+\)\.sprite;/);
+    assert.match(c, /arcade_sprite_binding_\d+ = game_list_remove_at\([^;]+\)\.sprite;/);
+    assert.match(c, /arcade_sprite_binding_\d+ = arcade_procedure_\d+\(/);
+    assert.throws(() => lowerArcadeProbe(source.replace('picked = pick(1)', 'picked = make()'), 'sprite-values.ts'),
+        /creates no sprite in a synchronous collision callback/);
+    assert.throws(() => lowerArcadeProbe(source.replace('picked = pick(1)', 'make()'), 'sprite-values.ts'),
+        /sprite creation is outside the callback subset/);
+    assert.throws(() => lowerArcadeProbe(source.replace('return null', 'return pick(index)'), 'sprite-values.ts'),
+        /cannot call themselves/);
+    assert.throws(() => lowerArcadeProbe(source.replace('sprites.create(img`7`, SpriteKind.Food)]',
+        'sprites.createProjectileFromSprite(img`7`, hero, 5, 5)]'), 'sprite-values.ts'),
+    /Assign this Arcade sprite to a variable/);
+});

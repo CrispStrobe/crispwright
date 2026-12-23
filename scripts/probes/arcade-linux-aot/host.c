@@ -1179,6 +1179,11 @@ struct arcade_sprite_ref game_spawn_sprite(int width, int height, const unsigned
     return ref;
 }
 
+struct arcade_sprite_ref game_spawn_sprite_image(const struct arcade_image *art, int32_t kind,
+        const char *source, int line) {
+    return game_spawn_sprite(art->width, art->height, art->pixels, kind, source, line);
+}
+
 struct arcade_sprite_ref game_spawn_sdk_sprite(int width, int height, const unsigned char *pixels,
         const char *source, int line) {
     const struct arcade_sprite_ref ref = reserve_sprite_slot(source, line);
