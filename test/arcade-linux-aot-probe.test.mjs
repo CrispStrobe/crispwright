@@ -2873,6 +2873,22 @@ test('packed Arcade images diagnose malformed literals at the authored line', ()
     assert.doesNotThrow(() => lowerArcadeProbe('const art = image.ofBuffer(hex`e4686800000000`)\nscene.setBackgroundColor(3)'));
 });
 
+test('a class method that paints is refused outside a paint callback', () => {
+    const source = `class Light {
+    x: number
+    constructor(x: number) { this.x = x }
+    shade(camera: number) {
+        const left = this.x - camera
+        for (let row = 0; row < 4; row++) screen.fillRect(left, row, 5, 1, 2)
+    }
+}
+const first = new Light(20)
+game.onShade(() => { first.shade(10) })`;
+    assert.match(lowerArcadeProbe(source), /game_render_fill/);
+    assert.throws(() => lowerArcadeProbe(source + '\nfirst.shade(0)'),
+        /:11:1 Call this Arcade paint helper only from game\.onPaint or game\.onShade/);
+});
+
 test('a translated Python class of numbers lowers as an enum', () => {
     const numbered = use => `class Turn {
     static LEFT: number

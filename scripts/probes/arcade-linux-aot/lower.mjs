@@ -1159,6 +1159,8 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
         operation => functions.get(procedureId(operation)), motionCalls, Boolean(normalizedClasses));
     const paintMethods = new Set(['screen.fill', 'screen.fillRect', 'screen.mapRect', 'screen.print', 'screen.drawRect', 'screen.drawLine']);
     let emittingPaintHelper = false;
+    // scene.createRenderable passes the screen to its handler under the author's name.
+    let paintTarget = null;
     const isStartupStatement = statement => ts.isExpressionStatement(statement) || ts.isIfStatement(statement) ||
         ts.isSwitchStatement(statement) || isLoop(statement);
     const programStatements = file.statements.flatMap(statement =>
@@ -8446,8 +8448,6 @@ arcade_resume_${step}:;`);
     }
     const frameCode = generatedFrame();
     const lifecycleDeclarations = spriteEvents.map(({symbol}) => `static void ${symbol}(unsigned);`);
-    // scene.createRenderable passes the screen to its handler under the author's name.
-    let paintTarget = null;
     function renderStatement (node, scope) {
         const readOnly = expression => {
             if (containsOperation(expression, child => ts.isCallExpression(child) &&

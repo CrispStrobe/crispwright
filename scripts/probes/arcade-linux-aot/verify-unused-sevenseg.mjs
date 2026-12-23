@@ -28,7 +28,7 @@ await assert.rejects(read(project('1.0.0')), /Unsupported dependencies: "sevense
 await read(files);
 assert.throws(() => lowerArcadeProbe(source + '\nsevenseg.createCounter()', 'main.ts', files),
     /only when its API is unused/);
-assert.throws(() => lowerArcadeProbe(source, 'main.ts', {...files, 'helper.ts': 'let counter: DigitCounter = null'}),
+assert.throws(() => lowerArcadeProbe(source, 'main.ts', {...files, 'helper.ts': 'let counter: DigitCounter = null\ncounter = null'}),
     /helper.ts:1:\d+ .*only when its API is unused/);
 
 const {output, replay} = await createGameplayReplay(import.meta.url);

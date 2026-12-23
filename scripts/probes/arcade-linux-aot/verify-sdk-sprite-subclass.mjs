@@ -44,7 +44,7 @@ controller.B.onEvent(ControllerButtonEvent.Pressed, () => {
     if (destroyed == 1 && sprites.allOfKind(SpriteKind.Food).length == 1) scene.setBackgroundColor(4);
 });
 `;
-assert.throws(() => lowerArcadeProbe(source.replace('advance()', '__draw()'), 'override.ts'),
+assert.throws(() => lowerArcadeProbe(source.replaceAll('advance()', '__draw()'), 'override.ts'),
     /Use distinct members without overriding Arcade SDK Sprite behavior/);
 assert.throws(() => lowerArcadeProbe(source.replace('super(art);', 'this.step = 3; super(art);'), 'super-order.ts'),
     /Start the Arcade SDK Sprite constructor with super\(image\)/);
