@@ -5,6 +5,10 @@ moves here from [PLAN.md](PLAN.md) in the same commit that deletes it there; lan
 detail stays in `notes/`. Detailed commit, CI and ownership evidence remains in Git
 and `LANES.md`.
 
+## 2026-12-23
+
+- Vercel production current again: run 51227746498 published validated main 2e45c87b41 (the #2948 merge) after five weeks on 6e8f065c. The deploy built 12,608 files (2,392 under the 15,000 cap, from packing example circuits per folder, #2948) and needed three more fixes along the way: one archive upload instead of 12,600 single files, which the free plan's 5,000-a-day limit had refused ([#2967](https://github.com/CrispStrobe/crispwright/pull/2967)); a fallback for a crashing unshallow ([#2971](https://github.com/CrispStrobe/crispwright/pull/2971)); and ancestry checks asked of GitHub's compare API instead of a full-history fetch, which crashed git 2.56 on the runner ([#2973](https://github.com/CrispStrobe/crispwright/pull/2973)).
+
 ## 2026-12-22
 
 - RENAME-CW phases B (first part) and C (branch `chore/rename-cw-bc`, with cw-circuit-ui#299 and #300): cw-circuit-ui pinned to `a9aa985bce` and its dependency key renamed `bw-circuit-ui` → `cw-circuit-ui` (both lockfiles lockfile-only, vendor pins, fingerprints, notices); root package `crispwright` with the `crispwright` CLI (`brickwright`, `bwlite` kept); this repo's old GitHub URLs and the sibling slugs rewritten in code, tests and workflows; READMEs under the code trees renamed; the reference-qualified study gates on the repository ID (reviewed reverse hunks keep its seal). After cw-circuit-ui#300 (merged `e69385887e`) the pin moved again and the `bw-board` key became `cw-board`, with the in-repo `bw-board`/`bw-parts` paths moved; see [notes/rename-cw.md](notes/rename-cw.md).
