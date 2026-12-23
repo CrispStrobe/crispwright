@@ -1905,7 +1905,7 @@ export function exportToMakeCode (project, opts = {}) {
         'main.blocks': '',
         'pxt.json': `${JSON.stringify({
             name,
-            description: 'Exported from CrispWright',
+            description: 'Exported from BrickWright',
             // MakeCode's own new-project set (its blocksprj template). It is also
             // the set pxt-microbit ships a precompiled firmware base for, so the
             // same files build a real .hex here (pxt-runtime.js) with no cloud.
@@ -1913,7 +1913,7 @@ export function exportToMakeCode (project, opts = {}) {
             files: ['main.ts', 'main.blocks', 'pxt.json'],
             preferredEditor: 'tsprj'
         }, null, 4)}\n`,
-        'README.md': `# ${name}\n\nExported from CrispWright.\n`
+        'README.md': `# ${name}\n\nExported from BrickWright.\n`
     };
     return {
         hex: makeCodeSourceHex(files, {name, target: opts.target || 'microbit'}),

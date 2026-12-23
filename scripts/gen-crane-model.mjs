@@ -51,7 +51,7 @@ const X = [1, 0, 0];
 const Y = [0, 1, 0];
 
 const lines = [];
-const head = ['0 Crane (CrispWright Robot Lab reference model)', '0 Name: crane.ldr', '0 Author: Brickwright', '0 !LDRAW_ORG Unofficial_Model',
+const head = ['0 Crane (Brickwright Robot Lab reference model)', '0 Name: crane.ldr', '0 Author: Brickwright', '0 !LDRAW_ORG Unofficial_Model',
     '0 // A slewing crane on a SPIKE Prime hub: motor A turns the turntable (8 teeth into 28), motor B luffs the boom',
     '0 // with a small linear actuator. Motor C winds a rope over the tip guide. scripts/gen-crane-model.mjs writes this file.'];
 /** Place a part: R given as images of local x, y, z (columns). */

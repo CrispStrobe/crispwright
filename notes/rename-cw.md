@@ -254,3 +254,18 @@ re-run all three and `node scripts/worktree-deps.mjs link` (it re-integrates the
 Also unchanged by phase D: `docs/app-store-metadata.md` (next release), "Brickwright contributors",
 the Apple bundle ID (`productName` and the window title in `tauri.conf.json` already say CrispWright),
 `brickwright.vercel.app`, and the native benchmark proof (`D_SKIP`, approved by hash).
+
+### Kept after phase D's CI round (2026-12-23)
+
+The CI round for #2982 found three strings whose bytes other evidence pins:
+
+- `Exported from BrickWright` in exported MakeCode `pxt.json` files. The Arcade export
+  qualification `makecode-sdk-image-default-admission` and the two current-export fixtures pin
+  the file's sha256. KEPT `export-description`.
+- `(Brickwright Robot Lab reference model)`, the title line of the generated LDraw models. The
+  generators must reproduce the shipped `.ldr` files byte for byte. KEPT `ldraw-model-title`.
+- The STC 8051 teaching examples (`bw-asm/examples-stc8051.js`). Each source's sha256 is pinned
+  by its rebuilt image, so the file is EXCLUDED.
+
+Two browser gates now accept either name for text that comes from upstream: the KIM-1 ROM button
+(cw-circuit-ui) and the CP1 example intros (sb3-creator).

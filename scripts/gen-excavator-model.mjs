@@ -33,7 +33,7 @@ const uvAdd = (a, b, s = 1) => [a[0] + s * b[0], a[1] + s * b[1]];
 const X = [1, 0, 0];
 
 const lines = [];
-const head = ['0 Excavator (CrispWright Robot Lab reference model)', '0 Name: excavator.ldr', '0 Author: Brickwright', '0 !LDRAW_ORG Unofficial_Model'];
+const head = ['0 Excavator (Brickwright Robot Lab reference model)', '0 Name: excavator.ldr', '0 Author: Brickwright', '0 !LDRAW_ORG Unofficial_Model'];
 /** Place a part: R given as images of local x, y, z (columns). */
 const place = (id, part, color, pos, ex, ey, ez, port = null) => {
     if (!ez) ez = cross(ex, ey);

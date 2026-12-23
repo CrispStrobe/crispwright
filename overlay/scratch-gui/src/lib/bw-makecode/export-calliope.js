@@ -56,12 +56,12 @@ export function exportToMakeCodeCalliope (project, opts = {}) {
         'main.blocks': '',
         'pxt.json': `${JSON.stringify({
             name,
-            description: 'Exported from CrispWright',
+            description: 'Exported from BrickWright',
             dependencies: {core: '*', radio: '*'},
             files: ['main.ts', 'main.blocks', 'pxt.json'],
             preferredEditor: 'tsprj'
         }, null, 4)}\n`,
-        'README.md': `# ${name}\n\nExported from CrispWright.\n`
+        'README.md': `# ${name}\n\nExported from BrickWright.\n`
     };
     return {
         ts,

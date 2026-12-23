@@ -43,7 +43,7 @@ const KX = 60;
 
 const r5 = x => (Math.abs(x) < 1e-9 ? 0 : +x.toFixed(5));
 const lines = [];
-const head = ['0 Differential car (CrispWright Robot Lab reference model)', '0 Name: differential-car.ldr', '0 Author: Brickwright',
+const head = ['0 Differential car (Brickwright Robot Lab reference model)', '0 Name: differential-car.ldr', '0 Author: Brickwright',
     '0 !LDRAW_ORG Unofficial_Model',
     '0 // Rear-wheel drive through a differential (motor A) and rack-and-pinion front steering (motor B).',
     '0 // scripts/gen-differential-car-model.mjs writes this file.'];

@@ -80,6 +80,8 @@ export const EXCLUDED = [
     /^\.github\/workflows\/(ack-z80-cpm|basic-oracle|makecode-arcade-bases|pascal-ack-image|target-performance)\.yml$/,
     // sealed study: the README is one of the source files its workflow binds (run.py SOURCE)
     /^scripts\/i80386-native-font-selection\//,
+    // STC 8051 teaching examples: each source's sha256 is pinned by its rebuilt image
+    /^overlay\/scratch-gui\/src\/lib\/bw-asm\/examples-stc8051\.js$/,
     /^packages\/crisp-basic\//, // CrispStrobe/crispbasic at the pin, blob-identical (crispbasic-vendor-identity)
     /^docs\/app-store-metadata\.md$/, // store listing text: the app's store name is an owner decision
     /^(overlay|packages)\/scratch-gui\/static\//,
@@ -297,6 +299,11 @@ export const KEPT = [
     {id: 'message-ids', pattern: /gui\.\w+\.\w*[Bb]rick[Ww]right\w*|\b(?:aboutBrickwright|reloadBrickwright|brickwrightLessons)\b/g},
     {id: 'vendored-api', pattern: /\b(?:useBrickwrightRom|toBrickwrightPart|assertBrickwright\w*|BRICKWRIGHT_(?:REPOSITORY_ID|SLUG))\b/g},
     {id: 'error-code', pattern: /\bBRICKWRIGHT_STATE_COMMIT_FAILED\b/g},
+    // exported MakeCode projects' pxt.json description: its bytes are pinned by Arcade
+    // export qualifications (makecode-sdk-image-default-admission and its current-export fixtures)
+    {id: 'export-description', pattern: /Exported from Brick[Ww]right\.?/g},
+    // generated LDraw model titles must reproduce the shipped .ldr files byte for byte
+    {id: 'ldraw-model-title', pattern: /\(Brick[Ww]right Robot Lab reference model\)/g},
     // LDraw files: "0 Author: Brickwright" marks our own models (sim-session.js OWN_FILE)
     {id: 'ldraw-author', pattern: /Author: (?:\(\?:)?Brickwright/g},
     // the Renode plugin class compiled into the pinned Renode build
