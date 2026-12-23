@@ -2,7 +2,9 @@
 import assert from 'node:assert/strict';
 import {readFile, writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
+import {hostDirectory} from './build.mjs';
 import {createGameplayReplay} from './gameplay-replay.mjs';
+import {readArcadeProbeProject} from './project.mjs';
 
 const {output, replay} = await createGameplayReplay('verify-score-waits.mjs', {captureMusic: true});
 const taps = {3: '+a', 5: '-a', 13: '+b', 15: '-b', 28: '+a', 30: '-a'};
@@ -16,6 +18,47 @@ game.onUpdate(function () { marker.x = 20 + step * 7 })
 const pressed = (button, body) => `controller.${button}.onEvent(ControllerButtonEvent.Pressed, function () {\n${body}\n})\n`;
 const frames = `[img\`2 2 2\n2 . 2\`, img\`7 7 7\n7 . 7\`, img\`9 9 9\n9 . 9\`]`;
 const hero = `const hero = sprites.create(img\`2 2 2\n2 2 2\`, SpriteKind.Player)\nhero.setPosition(20, 30)\n`;
+
+const gallery = await readFile(join(hostDirectory, 'project-tilemaps', 'tilemap.g.jres'), 'utf8');
+const mapSource = `tiles.setCurrentTilemap(assets.tilemap\`levelA\`)
+${marker}${pressed('A', '    tiles.setCurrentTilemap(assets.tilemap`levelB`)\n    step += 1')}`;
+const mapFiles = {
+    'pxt.json': JSON.stringify({name: 'tagged-map', dependencies: {device: '*'}, files: ['tilemap.g.jres', 'main.ts']}),
+    'tilemap.g.jres': gallery, 'main.ts': mapSource
+};
+// PXT turns the numbered class into static fields that a generated method fills.
+const python = {
+    'pxt.json': JSON.stringify({name: 'numbered-class', dependencies: {device: '*'}, files: ['main.py'], preferredEditor: 'pyprj'}),
+    'main.py': `class Direction:
+    LEFT = -1
+    STILL = 0
+    RIGHT = 4
+
+heading = Direction.STILL
+hero = sprites.create(img("""
+    2 2 2
+    2 2 2
+"""), SpriteKind.player)
+
+def turn_right():
+    global heading
+    heading = Direction.RIGHT if heading == Direction.LEFT else Direction.LEFT
+
+def turn_left():
+    global heading
+    heading = Direction.STILL
+
+def move():
+    if heading != Direction.STILL:
+        hero.x += heading
+
+controller.A.on_event(ControllerButtonEvent.PRESSED, turn_right)
+controller.B.on_event(ControllerButtonEvent.PRESSED, turn_left)
+game.on_update(move)
+`
+};
+const translated = await readArcadeProbeProject('pxt.json', path => python[path]);
+assert.match(translated['main.ts'], /static LEFT: number[\s\S]*Direction\.__initDirection\(\)/);
 
 const cases = [
     ['score-pause', `${marker}info.onScore(3, function () { step += 1\npause(110)\nstep += 2 })
@@ -132,6 +175,8 @@ marker.y += 10`, {3: '+a', 5: '-a', 13: '+b', 15: '-b', 24: '+right', 26: '-righ
 ${marker}${pressed('A', '    step += 1')}`],
     ['melody-octaves', `${marker}${pressed('A', "    music.play(music.stringPlayable('C5 E5 C6 - A3 B', 500), music.PlaybackMode.UntilDone)\n    step += 1")}`,
         {3: '+a', 5: '-a'}],
+    ['tagged-map', mapSource, taps, null, mapFiles],
+    ['python-numbered-class', translated['main.ts'], taps, null, translated, python],
 ];
 
 const sounded = musicTrace => musicTrace.filter(event => event.kind === 'instructions').flatMap(({bytes}) => {
@@ -143,10 +188,10 @@ const sounded = musicTrace => musicTrace.filter(event => event.kind === 'instruc
 
 const only = process.env.BW_ARCADE_SCORE_WAIT_CASE;
 const proofs = [], failures = [];
-for (const [name, source, events = taps, sampled = null] of cases) {
+for (const [name, source, events = taps, sampled = null, ...project] of cases) {
     if (only && !only.split(',').includes(name)) continue;
     try {
-        const {musicTrace, trace: _trace, ...proof} = await replay(name, source, 45, events, sampled);
+        const {musicTrace, trace: _trace, ...proof} = await replay(name, source, 45, events, sampled, ...project);
         if (name.startsWith('melody-')) {
             const c = await readFile(join(output, name, 'game.c'), 'utf8');
             const [, table] = /arcade_audio_span \w+_spans\[\] = \{\n([\s\S]*?)\n\};/.exec(c);

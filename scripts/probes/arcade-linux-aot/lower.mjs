@@ -266,6 +266,49 @@ function editedSource (file, edits) {
     }};
 }
 
+// PXT translates a Python class of numbers into static fields that one method
+// fills, with an accessor for each instance. Without instances it is an enum.
+function restoreNumericClasses (file) {
+    const edits = [];
+    for (const [index, statement] of file.statements.entries()) {
+        const next = file.statements[index + 1];
+        if (!ts.isClassDeclaration(statement) || !statement.name || statement.heritageClauses) continue;
+        const name = statement.name.text, fill = '__init' + name;
+        const isStatic = member => member.modifiers?.some(entry => entry.kind === ts.SyntaxKind.StaticKeyword);
+        const fields = statement.members.filter(member => ts.isPropertyDeclaration(member) && isStatic(member));
+        const method = statement.members.find(member => ts.isMethodDeclaration(member) && member.name.getText(file) === fill);
+        if (!method?.body || !next || next.getText(file).replace(/;$/, '') !== `${name}.${fill}()`) continue;
+        const names = new Set(fields.map(field => field.name.getText(file)));
+        const generated = member => member === method || fields.includes(member) ||
+            /^(?:___\w+?(?:_is_set)?|\w+)$/.test(member.name?.getText(file) ?? '') && !isStatic(member) &&
+            (ts.isPropertyDeclaration(member) ? member.name.getText(file).startsWith('___') :
+                ts.isAccessor(member) && names.has(member.name.getText(file)));
+        if (!names.size || !statement.members.every(generated)) continue;
+        const entries = method.body.statements.map(entry => new RegExp(`^${name}\\.(\\w+) = (-?\\d+);?$`).exec(entry.getText(file)));
+        if (entries.length !== names.size || !entries.every(entry => entry && names.delete(entry[1]))) continue;
+        let numeric = true;
+        const visit = node => {
+            if (node === statement || node === next) return;
+            if (ts.isIdentifier(node) && node.text === name) {
+                const access = node.parent;
+                numeric &&= ts.isPropertyAccessExpression(access) && access.expression === node &&
+                    entries.some(entry => entry[1] === access.name.text) &&
+                    !(ts.isBinaryExpression(access.parent) && access.parent.left === access &&
+                        access.parent.operatorToken.kind >= ts.SyntaxKind.FirstAssignment &&
+                        access.parent.operatorToken.kind <= ts.SyntaxKind.LastAssignment) &&
+                    !ts.isPrefixUnaryExpression(access.parent) && !ts.isPostfixUnaryExpression(access.parent);
+            }
+            ts.forEachChild(node, visit);
+        };
+        visit(file);
+        if (!numeric) continue;
+        const start = statement.getStart(file);
+        const body = `enum ${name} { ${entries.map(([, key, value]) => `${key} = ${value}`).join(', ')} }`;
+        edits.push({start, end: next.end, text: body + file.text.slice(start, next.end).replace(/[^\n]/g, '')});
+    }
+    return editedSource(file, edits);
+}
+
 // Give a let or const that hides an outer project name its own name, because
 // the lowering keeps one meaning per name in each nested scope.
 function renameShadowedLocals (file) {
@@ -687,7 +730,7 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
     }
     let file = ts.createSourceFile(filename, combined, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
     const originalFile = file;
-    let normalizedClasses, renamedLocals, liftedArguments, scoreHandlers, gameOverHandler, wrappedHandlers;
+    let numericClasses, normalizedClasses, renamedLocals, liftedArguments, scoreHandlers, gameOverHandler, wrappedHandlers;
     const sourceLocation = position => {
         position = wrappedHandlers?.originalOffset(position) ?? position;
         position = gameOverHandler?.originalOffset(position) ?? position;
@@ -695,6 +738,7 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
         position = liftedArguments?.originalOffset(position) ?? position;
         position = renamedLocals?.originalOffset(position) ?? position;
         position = normalizedClasses?.originalOffset(position) ?? position;
+        position = numericClasses?.originalOffset(position) ?? position;
         const {line, character} = originalFile.getLineAndCharacterOfPosition(position);
         const segment = segments.findLast(entry => entry.firstLine <= line);
         return segment.authoredLocation?.(position - segment.firstOffset) ??
@@ -734,6 +778,10 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
             ts.forEachChild(node, checkSevenseg);
         };
         checkSevenseg(file);
+    }
+    numericClasses = restoreNumericClasses(file);
+    if (numericClasses) {
+        file = ts.createSourceFile(filename, numericClasses.source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
     }
     normalizedClasses = lowerScalarClasses(ts, file, refuse);
     if (normalizedClasses) {
@@ -1435,7 +1483,7 @@ game_continue_after_tile_move(${resume});`));
     const isEmptyImageTemplate = node => ts.isTaggedTemplateExpression(node) && name(node.tag) === 'img' &&
         ts.isNoSubstitutionTemplateLiteral(node.template) && !node.template.text.trim();
     const isProjectAnimation = node => node && ts.isTaggedTemplateExpression(node) && name(node.tag) === 'assets.animation';
-    const isProjectMap = node => node && ts.isTaggedTemplateExpression(node) && name(node.tag) === 'tilemap';
+    const isProjectMap = node => node && ts.isTaggedTemplateExpression(node) && ['tilemap', 'assets.tilemap'].includes(name(node.tag));
     const assetLookup = node => {
         try {
             return projectAssets ||= arcadeProjectAssetLookup(projectFiles);

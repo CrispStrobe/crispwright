@@ -2873,6 +2873,36 @@ test('packed Arcade images diagnose malformed literals at the authored line', ()
     assert.doesNotThrow(() => lowerArcadeProbe('const art = image.ofBuffer(hex`e4686800000000`)\nscene.setBackgroundColor(3)'));
 });
 
+test('a translated Python class of numbers lowers as an enum', () => {
+    const numbered = use => `class Turn {
+    static LEFT: number
+    private ___LEFT_is_set: boolean
+    private ___LEFT: number
+    get LEFT(): number {
+        return this.___LEFT_is_set ? this.___LEFT : Turn.LEFT
+    }
+    set LEFT(value: number) {
+        this.___LEFT_is_set = true
+        this.___LEFT = value
+    }
+
+    public static __initTurn() {
+        Turn.LEFT = -1
+    }
+
+}
+
+Turn.__initTurn()
+let turn = Turn.LEFT
+${use}`;
+    const c = lowerArcadeProbe(numbered('scene.setBackgroundColor(turn + 4)'), 'main.ts');
+    assert.match(c, /#line 20 "main\.ts"/);
+    // An instance or a changed member needs a real class.
+    for (const use of ['Turn.LEFT = 3', 'let instance = new Turn()\nscene.setBackgroundColor(instance.LEFT)', 'Turn.LEFT++']) {
+        assert.throws(() => lowerArcadeProbe(numbered(use), 'main.ts'), /^Error: main\.ts:\d+:\d+ /);
+    }
+});
+
 test('a mutable procedure parameter can shadow a global but cannot duplicate another parameter', () => {
     const source = [
         'let speed = 3',
