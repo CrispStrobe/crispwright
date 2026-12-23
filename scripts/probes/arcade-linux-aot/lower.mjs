@@ -107,7 +107,7 @@ ${entries.join(',\n')}
 };`;
 }
 
-const PAUSE_CALLS = new Set(['pause', 'basic.pause', 'loops.pause']);
+const PAUSE_CALLS = new Set(['pause', 'basic.pause', 'loops.pause', 'game.waitAnyButton']);
 const FOREVER_CALLS = new Set(['forever', 'basic.forever', 'game.forever']);
 const BUTTONS = new Map(
     [...['left', 'right', 'A', 'up', 'down', 'B'].map(button => ['controller.' + button, button.toLowerCase()]),
@@ -292,14 +292,17 @@ function renameShadowedLocals (file) {
         if (ts.isIterationStatement(node, false) && node.initializer && ts.isVariableDeclarationList(node.initializer)) {
             list(node.initializer);
         }
-        node.parameters?.forEach(({name}) => declare(name, false));
+        // A namespace procedure is declared before the project values that its parameters may repeat.
+        const inNamespace = ts.isFunctionDeclaration(node) && ts.isModuleBlock(node.parent);
+        node.parameters?.forEach(({name}) => declare(name, inNamespace));
         return names;
     };
     const visit = (node, scope) => {
         if (ts.isIdentifier(node)) {
             const renamed = scope.get(node.text);
             const {parent} = node;
-            if (!renamed || parent.name === node && !ts.isVariableDeclaration(parent) && !ts.isShorthandPropertyAssignment(parent) ||
+            if (!renamed || parent.name === node && !ts.isVariableDeclaration(parent) && !ts.isParameter(parent) &&
+                !ts.isShorthandPropertyAssignment(parent) ||
                 ts.isTypeReferenceNode(parent) || ts.isQualifiedName(parent)) return;
             const text = ts.isShorthandPropertyAssignment(parent) ? `${node.text}: ${renamed}` : renamed;
             edits.push({start: node.getStart(file), end: node.end, text});
@@ -354,9 +357,64 @@ function wrapNamedHandlers (file) {
 }
 
 const FINISH_CALLS = new Set(['game.over', 'game.gameOver', 'game.gameOverPlayerWin']);
-const STARTUP_WAIT = /^(?:pause|pauseUntil|control\.waitMicros|game\.(?:splash|ask\w*|show\w+)|story\.\w+|music\.play\w*)$/;
+const STARTUP_WAIT = /^(?:pause|pauseUntil|control\.waitMicros|game\.(?:splash|ask\w*|show\w+|waitAnyButton)|story\.\w+|music\.play\w*)$/;
 
-const SCORE_WAIT = /^(?:pause|pauseUntil|control\.waitMicros|game\.(?:splash|ask\w*|show\w+)|story\.\w+|music\.(?:playMelody|playTone|rest)|.+\.playUntilDone)$/;
+const SCORE_WAIT = /^(?:pause|pauseUntil|control\.waitMicros|game\.(?:splash|ask\w*|show\w+|waitAnyButton)|story\.\w+|music\.(?:playMelody|playTone|rest)|.+\.playUntilDone)$/;
+
+// Whether a piece of source can suspend, looking through calls to the project's procedures.
+function waitingSource (file, procedures) {
+    const waits = (node, seen = new Set()) => {
+        if (ts.isCallExpression(node)) {
+            const api = node.expression.getText(file);
+            if (SCORE_WAIT.test(api) || api === 'music.play' &&
+                node.arguments[1]?.getText(file) === 'music.PlaybackMode.UntilDone') return true;
+            const body = procedures.get(api)?.body;
+            if (body && !seen.has(api) && waits(body, seen.add(api))) return true;
+        }
+        return Boolean(ts.forEachChild(node, child => waits(child, seen) || undefined));
+    };
+    return waits;
+}
+
+// Give the waiting arguments of a procedure call their own statements, in the same order:
+// menu(choice(), size(), hero) becomes { const a = choice(); const b = size(); menu(a, b, hero) }.
+function liftWaitingArguments (file) {
+    const procedures = new Map(), edits = [];
+    for (const statement of file.statements) {
+        if (ts.isFunctionDeclaration(statement) && statement.name && statement.body) procedures.set(statement.name.text, statement);
+    }
+    const waits = waitingSource(file, procedures);
+    const constant = node => ts.isNumericLiteral(node) || ts.isStringLiteralLike(node) ||
+        [ts.SyntaxKind.TrueKeyword, ts.SyntaxKind.FalseKeyword, ts.SyntaxKind.NullKeyword].includes(node.kind);
+    let count = 0;
+    const visit = node => {
+        ts.forEachChild(node, visit);
+        if (!ts.isExpressionStatement(node) || !ts.isCallExpression(node.expression)) return;
+        const {expression, arguments: args} = node.expression;
+        if (!ts.isIdentifier(expression) || !procedures.has(expression.text)) return;
+        const lifted = args.map(argument => ts.isCallExpression(argument) && ts.isIdentifier(argument.expression) &&
+            procedures.has(argument.expression.text) && waits(argument));
+        const last = lifted.lastIndexOf(true);
+        if (last < 0 || args.slice(0, last).some((argument, index) => !lifted[index] && !constant(argument))) return;
+        const names = args.map((_, index) => {
+            if (!lifted[index]) return null;
+            let id;
+            do id = 'bwArgument' + ++count; while (file.text.includes(id));
+            return id;
+        });
+        const start = node.getStart(file);
+        // The names are unique, so a statement list needs no block around them.
+        const listed = ts.isSourceFile(node.parent) || ts.isBlock(node.parent) || ts.isModuleBlock(node.parent);
+        edits.push({start, end: start, text: (listed ? '' : '{ ') + args.flatMap((argument, index) =>
+            lifted[index] ? [`const ${names[index]} = ${argument.getText(file).replace(/\s*\n\s*/g, ' ')}; `] : []).join('')});
+        args.forEach((argument, index) => {
+            if (lifted[index]) edits.push({start: argument.getStart(file), end: argument.end, text: names[index]});
+        });
+        if (!listed) edits.push({start: node.end, end: node.end, text: ' }'});
+    };
+    visit(file);
+    return editedSource(file, edits);
+}
 
 // PXT runs a score handler inside the call that sets the score. Give a project whose
 // handlers wait its own score setter, so those handlers lower as waiting procedures.
@@ -375,16 +433,7 @@ function installWaitingScoreHandlers (file) {
     };
     collect(file);
     if (!registrations.length || otherPlayers || writes.some(({arguments: args}) => args.length !== 1)) return null;
-    const waits = (node, seen) => {
-        if (ts.isCallExpression(node)) {
-            const api = node.expression.getText(file);
-            if (SCORE_WAIT.test(api) || api === 'music.play' &&
-                node.arguments[1]?.getText(file) === 'music.PlaybackMode.UntilDone') return true;
-            const body = procedures.get(api)?.body;
-            if (body && !seen.has(api) && waits(body, seen.add(api))) return true;
-        }
-        return Boolean(ts.forEachChild(node, child => waits(child, seen) || undefined));
-    };
+    const waits = waitingSource(file, procedures);
     const handlers = [];
     let waiting = false;
     for (const registration of registrations) {
@@ -395,7 +444,7 @@ function installWaitingScoreHandlers (file) {
             ts.isBlock(handler.body) && !handler.parameters.length;
         const named = ts.isIdentifier(handler) && procedures.get(handler.text);
         if (!Number.isFinite(value) || !inline && !(named?.parent === file && !named.parameters.length)) return null;
-        waiting ||= waits(inline ? handler.body : named, new Set());
+        waiting ||= waits(inline ? handler.body : named);
         handlers.push({registration, handler, inline, value});
     }
     if (!waiting) return null;
@@ -638,11 +687,12 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
     }
     let file = ts.createSourceFile(filename, combined, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
     const originalFile = file;
-    let normalizedClasses, renamedLocals, scoreHandlers, gameOverHandler, wrappedHandlers;
+    let normalizedClasses, renamedLocals, liftedArguments, scoreHandlers, gameOverHandler, wrappedHandlers;
     const sourceLocation = position => {
         position = wrappedHandlers?.originalOffset(position) ?? position;
         position = gameOverHandler?.originalOffset(position) ?? position;
         position = scoreHandlers?.originalOffset(position) ?? position;
+        position = liftedArguments?.originalOffset(position) ?? position;
         position = renamedLocals?.originalOffset(position) ?? position;
         position = normalizedClasses?.originalOffset(position) ?? position;
         const {line, character} = originalFile.getLineAndCharacterOfPosition(position);
@@ -697,6 +747,10 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
     if (renamedLocals) {
         file = ts.createSourceFile(filename, renamedLocals.source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
     }
+    liftedArguments = liftWaitingArguments(file);
+    if (liftedArguments) {
+        file = ts.createSourceFile(filename, liftedArguments.source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+    }
     scoreHandlers = installWaitingScoreHandlers(file);
     if (scoreHandlers) {
         file = ts.createSourceFile(filename, scoreHandlers.source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
@@ -742,10 +796,12 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
     const dialogLayouts = ['Bottom', 'Left', 'Right', 'Top', 'Center', 'Full'];
     const dialogCodes = new Set();
     const dialogLiteral = (node, text, multiline, limit) => {
-        if (text.length > limit || !/^[\x20-\x7e\u00a0-\ud7ff\ue000-\ufffd\n]*$/.test(text) ||
-            (!multiline && text.includes('\n'))) {
+        if (text.length > limit || !/^[\x20-\x7e\u00a0-\ufffd\n]*$/.test(text) ||
+            (multiline ? /[\ud800-\udfff]/.test(text) : text.includes('\n'))) {
             refuse(node, 'Use bounded dialog text with characters from the pinned Arcade fonts.');
         }
+        // The wide font has no glyph for either half of a character outside the basic plane, so PXT draws two blanks.
+        text = text.replace(/[\ud800-\udfff]/g, '\u3000');
         for (const char of text) {
             if (char === '\n') continue;
             const code = char.charCodeAt(0);
@@ -887,6 +943,10 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
         return field === 'showLife' ? `game_player_show_life(${player}, ${visible});` :
             `game_player_show(${player}, ${field === 'showPlayer'}, ${visible});`;
     };
+    // The statistics that this setting shows go to the simulator page, never to the Arcade screen.
+    const statsSetting = (node, scope) => ts.isBinaryExpression(node) && name(node.left) === 'game.stats' &&
+        node.operatorToken.kind === ts.SyntaxKind.EqualsToken && !scope.has('game') ?
+        `(void)${booleanValue(node.right, scope)};` : null;
     const isFinishCall = node => ts.isCallExpression(node) &&
         ['game.gameOver', 'game.over', 'game.gameOverPlayerWin', 'mp.gameOverPlayerWin'].includes(name(node.expression));
     const hasFinishCall = node => isFinishCall(node) ||
@@ -1542,6 +1602,20 @@ game_continue_after_tile_move(${resume});`));
     collectFrameRegistrations(file);
     const indexedRows = ({width, height, pixels}) => Array.from({length: height}, (_, y) =>
         Array.from(pixels.subarray(y * width, (y + 1) * width), pixel => pixel.toString(16)).join(''));
+    const packedImage = image => {
+        const [hex] = call(image, 1);
+        if (!ts.isTaggedTemplateExpression(hex) || name(hex.tag) !== 'hex' ||
+            !ts.isNoSubstitutionTemplateLiteral(hex.template)) {
+            refuse(hex, 'Use a hex template without substitutions for a constant Arcade image buffer.');
+        }
+        const source = hex.template.text;
+        const pairs = source.match(/[0-9a-f]{2}/gi) || [];
+        if (!pairs.length || /[^\s.]/.test(source.replace(/[0-9a-f]{2}/gi, '')) ||
+            (/^e[14]/i.test(pairs[0]) && !/^[0-9a-f]+$/i.test(source))) {
+            refuse(hex, 'Use complete hexadecimal byte pairs for the Arcade image buffer and a contiguous legacy buffer.');
+        }
+        return decodePackedArcadeImage(Buffer.from(pairs.join(''), 'hex'));
+    };
     const literalImage = (image, maxWidth, maxHeight) => {
         const assetName = imageAssetName(image);
         const namespace = ts.isIdentifier(image) && namespaceOf(image);
@@ -1554,19 +1628,8 @@ game_continue_after_tile_move(${resume});`));
         if (!rows) {
             if (assetName) refuse(image, `Unknown Arcade image asset “${assetName}”.`);
             if (isPackedImage(image)) {
-                const [hex] = call(image, 1);
-                if (!ts.isTaggedTemplateExpression(hex) || name(hex.tag) !== 'hex' ||
-                    !ts.isNoSubstitutionTemplateLiteral(hex.template)) {
-                    refuse(hex, 'Use a hex template without substitutions for a constant Arcade image buffer.');
-                }
-                const source = hex.template.text;
-                const pairs = source.match(/[0-9a-f]{2}/gi) || [];
-                if (!pairs.length || /[^\s.]/.test(source.replace(/[0-9a-f]{2}/gi, '')) ||
-                    (/^e[14]/i.test(pairs[0]) && !/^[0-9a-f]+$/i.test(source))) {
-                    refuse(hex, 'Use complete hexadecimal byte pairs for the Arcade image buffer and a contiguous legacy buffer.');
-                }
-                const asset = decodePackedArcadeImage(Buffer.from(pairs.join(''), 'hex'));
-                if (!asset) refuse(hex, 'Invalid packed Arcade image header, dimensions or payload length.');
+                const asset = packedImage(image);
+                if (!asset) refuse(image.arguments[0], 'Invalid packed Arcade image header, dimensions or payload length.');
                 if (asset.width > maxWidth || asset.height > maxHeight) {
                     refuse(image, `Expected a rectangular Arcade image up to ${maxWidth} × ${maxHeight} pixels.`);
                 }
@@ -1667,6 +1730,12 @@ game_continue_after_tile_move(${resume});`));
             }
             return false;
         });
+        // The simulator reads a buffer whose size does not match its header as null. That is harmless while nothing uses it.
+        if (isPackedImage(declaration.initializer) && !packedImage(declaration.initializer) &&
+            !containsOperation(file, node => ts.isIdentifier(node) && node !== declaration.name && node.text === declaration.name.text)) {
+            reserved.add(key);
+            return;
+        }
         imageAssets.set(key, literalImage(declaration.initializer, MAX_SPRITE_IMAGE, MAX_SPRITE_IMAGE));
         if (!namespace) reserved.add(key);
     };
@@ -4739,6 +4808,15 @@ if (game_has_ended()) goto arcade_script_end;`;
         }
         const played = music.emit(form, scope);
         if (played) return played;
+        if (/^control\.simmessages\.(?:send|onReceived)$/.test(api) && !scope.has('control') && !functions.has(api)) {
+            // The page hosting PXT's simulator exchanges these messages. A native program has no such page.
+            const [channel, message] = call(form, 2);
+            if (!ts.isStringLiteralLike(channel)) refuse(channel, 'Name a simulator message channel with a text literal.');
+            if (api.endsWith('.onReceived') ? !ts.isFunctionLike(unwrapHandler(message)) : message.kind !== ts.SyntaxKind.NullKeyword) {
+                refuse(message, 'Send null to a simulator message channel, or receive from it with an inline handler.');
+            }
+            return '(void)0;';
+        }
         if ((api === 'control.reset' || api === 'game.reset') &&
             ts.isPropertyAccessExpression(member) && !member.questionDotToken &&
             !scope.has(name(member.expression)) && !functions.has(api)) {
@@ -5398,7 +5476,7 @@ if (game_has_ended()) goto arcade_script_end;`;
             start.push(located(statement, update));
             return;
         }
-        const visibility = playerVisibility(form, globals);
+        const visibility = playerVisibility(form, globals) ?? statsSetting(form, globals);
         if (visibility) {
             start.push(located(statement, visibility));
             return;
@@ -5460,7 +5538,7 @@ if (game_has_ended()) goto arcade_script_end;`;
             }
             start.push(located(statement, 'game_register_browser_key(' + [keyboardKey, kind,
                 keyboardMethod === 'addEventListener', symbol].join(', ') + ');'));
-        } else if (startupProcedure(form) || blocksOnMusic(form)) {
+        } else if (startupProcedure(form) || blocksOnMusic(form) || api === 'game.waitAnyButton') {
             startupScript(statement);
         } else if (preparesSong || isPauseUntil(form) || suspends(form)) {
             const resume = 'arcade_resume_start_' + startupWaits.length;
@@ -7476,7 +7554,7 @@ if (game_has_ended()) goto arcade_script_end;`;
                 assignActionAnimation(operation, scope) ?? listAssignment(operation, scope) ?? assignWorldmapList(operation) ?? assignHandler(operation, scope) ?? assignNamespaceSprite(operation, scope) ?? assignSpriteData(operation, scope) ?? values.assignNamespace(operation, scope) ?? values.update(operation, scope);
             if (update) return located(statement, update);
             if (ts.isBinaryExpression(operation)) {
-                const visibility = playerVisibility(operation, scope);
+                const visibility = playerVisibility(operation, scope) ?? statsSetting(operation, scope);
                 if (visibility) return located(statement, visibility);
                 const property = setSpriteProperty(operation, scope, fiber);
                 if (property) return located(statement, explicitMove(operation, property, fiber));
@@ -7513,6 +7591,10 @@ if (game_has_ended()) goto arcade_script_end;`;
             if (ts.isCallExpression(operation)) {
                 if (isPause(operation)) {
                     if (!fiber) refuse(operation, 'Pause is supported in startup, controller, background and overlap scripts.');
+                    if (name(operation.expression) === 'game.waitAnyButton') {
+                        call(operation, 0);
+                        return located(statement, waitCheckpoint('', fiber, 'game_fiber_wait_for_button'));
+                    }
                     const step = ++fiber.steps;
                     return located(statement, `game_fiber_pause(fiber, ${pauseMillis(operation, scope)}, ${step}); goto arcade_fiber_return;
 arcade_resume_${step}:;`);
@@ -8387,9 +8469,19 @@ arcade_resume_${step}:;`);
             installCapturedBindings(scope, capture, 'capture');
         }
         paintTarget = callback.parameters.length ? name(callback.parameters[0].name) : null;
-        const render = renderStatement(callback.body, scope);
+        const usesLocals = containsOperation(callback.body, node => ts.isVariableStatement(node) || isLoop(node));
+        let render;
+        emittingPaintHelper = usesLocals;
+        try {
+            if (usesLocals) {
+                const effects = callbackStatements(callback.body, scope);
+                render = body([...effects, ...cleanup(effects)]);
+            } else render = renderStatement(callback.body, scope);
+        } finally {
+            emittingPaintHelper = false;
+        }
         paintTarget = null;
-        const usesHelper = containsOperation(callback.body, node =>
+        const usesHelper = usesLocals || containsOperation(callback.body, node =>
             ts.isCallExpression(node) && functions.get(procedureId(node))?.paints);
         if (usesHelper) return `static void ${symbol}(void *target, void *captured) ${body([
             ...setup, ...beginLoopBudget(), render, restoreLoopBudget

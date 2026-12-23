@@ -698,6 +698,7 @@ void game_fiber_play_tone(struct arcade_fiber *fiber, int32_t hz, int32_t millis
 void game_fiber_complete(struct arcade_fiber *fiber);
 void game_color_wait_then(void (*resume)(void));
 bool game_fiber_wait_for_color(struct arcade_fiber *fiber, unsigned step);
+bool game_fiber_wait_for_button(struct arcade_fiber *fiber, unsigned step);
 void game_pause_then(int32_t millis, void (*resume)(void));
 void game_after_frame_then(void (*resume)(void));
 void game_wait_until(bool (*condition)(const struct arcade_fiber *), int32_t timeout, void (*resume)(void));

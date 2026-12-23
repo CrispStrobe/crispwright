@@ -6875,7 +6875,7 @@ struct arcade_fiber {
     unsigned step;
     struct arcade_button_queue queue;
     bool repeat, after_frame, controller, continue_under_dialog, timer, timed_pause;
-    bool color_wait, parallel, timeout_callback;
+    bool color_wait, button_wait, parallel, timeout_callback;
     // The last pause was queued before the forever worker's own pause for the same tick.
     bool before_worker;
 };
@@ -7743,6 +7743,26 @@ bool game_fiber_wait_for_color(struct arcade_fiber *fiber, unsigned step) {
     return true;
 }
 
+// The script resumes on the next press of any button, not on one already held.
+bool game_fiber_wait_for_button(struct arcade_fiber *fiber, unsigned step) {
+    fiber->step = step;
+    suspend_tile_handler(fiber, false);
+    schedule_fiber(fiber, UINT64_MAX, false);
+    fiber->button_wait = true;
+    return true;
+}
+
+static void resume_button_waiters(void) {
+    for (unsigned index = 0; index < MAX_FIBERS + 2; ++index) {
+        struct arcade_fiber *fiber = index < MAX_FIBERS ? &fibers[index] :
+            index == MAX_FIBERS ? &startup_script : &frame_script;
+        if (!fiber->order || !fiber->button_wait) continue;
+        fiber->button_wait = false;
+        schedule_fiber(fiber, clock_millis, false);
+        fiber->timed_pause = true;
+    }
+}
+
 void game_after_frame_then(void (*resume)(void)) {
     struct arcade_fiber *fiber = reserve_fiber();
     *fiber = (struct arcade_fiber){.continuation = resume};
@@ -8437,6 +8457,7 @@ static void dispatch_input_changes(unsigned index, unsigned before) {
         if (!(changes & bit)) continue;
         const bool down = (after & bit) != 0;
         button_repeats[index][button] = (struct button_repeat){0};
+        if (down) resume_button_waiters();
         if (hud.game_over) {
             if (down && show_finish && clock_millis - finish_opened_at >= ENDING_INPUT_MS) restart_requested = true;
             continue;
