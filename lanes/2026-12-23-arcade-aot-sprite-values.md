@@ -1,7 +1,7 @@
 # Native Arcade: Sprite values from procedures and lists, 2026-12-23
 
 Claude (MakeCode completeness session) claims one MC-AUDIT/MC-LOWER batch on
-`feat/arcade-aot-sprite-values`, from base `008ef101`. **Status: IN PROGRESS**
+`feat/arcade-aot-sprite-values`, from base `008ef101`. **Status: DONE**
 
 **What changes** The lowerer refuses Sprite expressions that pinned PXT compiles
 and runs:
@@ -31,3 +31,11 @@ Road, Geometry Dash, wall velocity, image argument, Vaisseau and More Math
 regressions pass. The full native corpus is compared with the previous batch,
 every new pass compiles with pinned PXT, and the PR gets one hosted
 qualification set.
+
+**Result** 551/1,199 native smoke passes, up from 546, with no pass lost and all
+546 prior frame-hash sets unchanged. Five projects are new passes and five more
+reach a later blocker. The batch also accepts a nested `sprites.create` as an
+argument, `push` value or return value, and `removeAt` on Sprite lists.
+`verify-sprite-values.mjs` matches 324 PXT frames in nine cases.
+`verify-modal-projectiles.mjs` differs from PXT at frame 24, with the same pixels
+before and after this batch.

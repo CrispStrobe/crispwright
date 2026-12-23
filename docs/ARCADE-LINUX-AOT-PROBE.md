@@ -4809,6 +4809,30 @@ Nine more projects moved to a later blocker.
   `bman-prog/akanoid-project` and `tohohogis/speed-run-makecode` each stop at a
   different unsupported form.
 
+### Sprite value audit
+
+The audit verified all 1,199 archived input hashes. Native smoke passed
+for 551 projects. No prior pass was lost and all 546 prior frame-hash sets
+matched. Pinned offline PXT built each new native pass.
+
+- `willamstowers-code/jjs`
+- `mrlilholt/capturethememes`
+- `mrlilholt/lilholtisinvincible-invincibility-explained`
+- `kcockrell2028-maker/spacerace`
+- `jtsus2019/final-project-lucas-juan-`
+
+Five more projects moved to a later blocker.
+
+- `MrDGuy/robot` runs statements inside a namespace.
+- `Devon-Grder/arkanoid-project` adds a fraction to an integer variable.
+- `C64HexCoder/space-invaders_MakeCode` plays a sound with an unsupported effect.
+- `Luciano0921/dungeon-proyect-reloaded` replaces a Sprite binding from a
+  collision callback.
+- `AustinMara/DuckGame` calls `console.logValue`.
+
+`JEFFKO6909/doom` still stops where it assigns a Sprite returned by its raycast
+package.
+
 ## Packed image literals and procedure parameters
 
 `image.ofBuffer(hex…)` accepts literal packed Arcade artwork. The Linux
