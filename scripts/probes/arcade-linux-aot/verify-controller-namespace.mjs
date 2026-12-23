@@ -29,14 +29,16 @@ const project = {
     'main.ts': source,
     'helpers.ts': helpers
 };
-const lower = extra => lowerArcadeProbe(source, 'main.ts', {...project, 'helpers.ts': helpers + extra});
+const lower = (extra, use = '') => lowerArcadeProbe(source + use, 'main.ts', {...project, 'helpers.ts': helpers + extra});
 for (const name of ['moveSprite', 'configureRepeatEventDefaults', 'left', 'onGesture']) {
-    assert.throws(() => lower(`namespace controller { export function ${name}() {} }`),
+    assert.throws(() => lower(`namespace controller { export function ${name}() {} }`, `controller.${name}()`),
         /Extend Arcade controller with procedures or enums that do not replace SDK members/);
 }
+assert.throws(() => lower('namespace controller { export function left() {} }'),
+    /helpers\.ts:\d+:\d+ Cannot redeclare block-scoped variable 'left'/);
 assert.throws(() => lower('namespace controller { export enum Speeds { Other } }'),
     /Declare a unique numeric Arcade enum/);
-assert.throws(() => lower('namespace controller { export let acceleration = 0 }'),
+assert.throws(() => lower('namespace controller { export let acceleration = 0 }', 'controller.acceleration = 1'),
     /Extend Arcade controller with procedures or enums that do not replace SDK members/);
 const {output, replay} = await createGameplayReplay(import.meta.url);
 const result = await replay('controller-namespace-extension', source, 37,

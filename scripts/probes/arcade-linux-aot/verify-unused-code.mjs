@@ -47,9 +47,10 @@ const effects = `class Table { static size = randint(98709, 98709) }
 let kept = randint(98710, 98710)
 `;
 const pins = [98701, 98702, 98703, 98704, 98705, 98706, 98707, 98708];
+const compileSource = source => compile('arcade', {'main.ts': source,
+    'pxt.json': JSON.stringify({name: 'unused', dependencies: {device: '*'}, files: ['main.ts']})});
 const build = async source => {
-    const result = await compile('arcade', {'main.ts': source,
-        'pxt.json': JSON.stringify({name: 'unused', dependencies: {device: '*'}, files: ['main.ts']})});
+    const result = await compileSource(source);
     assert.equal(result.success, true, JSON.stringify(result.diagnostics));
     return result.outfiles['binary.js'];
 };
@@ -63,6 +64,21 @@ const retained = await build(effects + live);
 for (const pin of [98709, 98710]) assert.ok(retained.includes(String(pin)), `Pinned PXT left out ${pin}.`);
 assert.ok(lowerArcadeProbe('let kept = randint(98710, 98710)\n' + live, 'kept.ts').includes('98710'));
 proofs.push({name: 'markers', omitted: pins, retained: [98709, 98710]});
+
+// Both compilers still check the names in unused code.
+const unknown = [];
+for (const [code, message] of [
+    ['function lost() { missing.ay = 3 }', /Cannot find name 'missing'/],
+    ['function lost(value: Missing) {}', /Cannot find name 'Missing'/],
+    ['function lost() { game.missing() }', /Property 'missing' does not exist/],
+    ['function lost() {}\nfunction lost() {}', /Duplicate function implementation/],
+    ['namespace controller { export function moveSprite() {} }', /Cannot redeclare block-scoped variable 'moveSprite'/]
+]) {
+    assert.equal((await compileSource(live + code)).success, false, `Pinned PXT compiled ${code}`);
+    assert.throws(() => lowerArcadeProbe(live + code, 'lost.ts'), message);
+    unknown.push(code);
+}
+proofs.push({name: 'names', refused: unknown});
 
 proofs.push(await replay('unused-code', unused + live, 36, taps, null));
 proofs.push(await replay('unused-code-after', live + unused, 36, taps, null));

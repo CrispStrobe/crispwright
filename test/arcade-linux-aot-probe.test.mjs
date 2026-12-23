@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
+import {existsSync} from 'node:fs';
 import {mkdir, mkdtemp, readFile, rm, symlink, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -736,7 +737,7 @@ enum Silent { A, B }
 let spare: any = null
 let rows: number[] = [1, -2]
 function dead(value: Quiet) { return alsoDead(value) }
-function alsoDead(value: any) { return control.unsupported(value) }
+function alsoDead(value: any) { return control.dmesgValue(value) }
 class Idle<T> { static limit = 4; value: T }
 namespace Extra { export function unsupported() { scene.createRenderable(1, null) } }
 `;
@@ -745,13 +746,14 @@ let point = new Point()
 function step() { scene.setBackgroundColor(point.x) }
 step()
 `;
+    const spare = 'let spare: any = null\n';
     const c = lowerArcadeProbe(unused + live, 'unused.ts');
     assert.match(c, /#line 12 "unused\.ts"/);
     assert.throws(() => lowerArcadeProbe(unused, 'library.ts'), /^Error: library\.ts:7:1 /);
     // Any mention, a call that runs in an initializer and a statement all keep a declaration.
     assert.throws(() => lowerArcadeProbe(unused + live + 'dead(null)\n', 'used.ts'), /^Error: used\.ts:/);
-    assert.throws(() => lowerArcadeProbe('let made: any = randint(1, 2)\n' + live, 'effect.ts'), /^Error: effect\.ts:1:/);
-    assert.throws(() => lowerArcadeProbe('class Table { static size: any = randint(1, 2) }\n' + live, 'static.ts'),
+    assert.throws(() => lowerArcadeProbe('let made: any = randint(1, 2)\n' + live + spare, 'effect.ts'), /^Error: effect\.ts:1:/);
+    assert.throws(() => lowerArcadeProbe('class Table { static size: any = randint(1, 2) }\n' + live + spare, 'static.ts'),
         /^Error: static\.ts:1:/);
 });
 
@@ -3803,4 +3805,20 @@ test('Arcade randomizes a sound when it plays', () => {
         /game_play_random_sound_fiber\(18, \(const int32_t\[\]\)\{400, 90, 255, 0, 300\}, 2, fiber,/);
     assert.match(lowerArcadeProbe(`let hit = ${sound}\n` + play('hit')), /game_play_random_sound_fiber\(18,/);
     assert.throws(() => lowerArcadeProbe(play('music.melodyPlayable(music.baDing)')), /Randomize an Arcade sound made with/);
+});
+
+test('Arcade checks names in code it leaves out', () => {
+    const live = 'scene.setBackgroundColor(3)\n';
+    const lower = code => lowerArcadeProbe(live + code, 'main.ts');
+    assert.match(lower('function idle(actor: Sprite) {\n    let speed = 2\n    actor.vx = speed + Math.abs(game.runtime())\n}'), /arcade_start/);
+    assert.throws(() => lower('function idle() { lost.ay = 3 }'), /^Error: main\.ts:2:19 Cannot find name 'lost'/);
+    assert.throws(() => lower('function idle() { game.lost() }'), /main\.ts:2:24 Property 'lost' does not exist/);
+    assert.throws(() => lower('namespace controller { export function moveSprite() {} }'), /Cannot redeclare block-scoped variable/);
+});
+
+const arcadeTarget = new URL('../packages/scratch-gui/static/makecode/arcade/target.json', import.meta.url);
+test('The Arcade SDK names come from the pinned target', {skip: !existsSync(arcadeTarget)}, async () => {
+    const {arcadeSdkNames} = await import('../scripts/probes/arcade-linux-aot/update-sdk-names.mjs');
+    const saved = await readFile(new URL('../scripts/probes/arcade-linux-aot/sdk-names.json', import.meta.url), 'utf8');
+    assert.deepEqual(JSON.parse(saved), JSON.parse(JSON.stringify(await arcadeSdkNames())));
 });

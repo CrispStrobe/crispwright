@@ -23,6 +23,7 @@ const fixedColorPalettes = new Map([...colorFadingSource.matchAll(
 const hostHeader = readFileSync(new URL('./host.h', import.meta.url), 'utf8');
 const maxTileOverlapHandlers = Number(hostHeader.match(/^#define ARCADE_MAX_TILE_OVERLAP_HANDLERS (\d+)$/m)[1]);
 const maxWorldMaps = Number(hostHeader.match(/^#define ARCADE_MAX_WORLD_MAPS (\d+)$/m)[1]);
+const sdkDeclarations = JSON.parse(readFileSync(new URL('./sdk-names.json', import.meta.url), 'utf8'));
 const fixedSpriteCapacity = Number(hostHeader.match(/\bARCADE_NAMED_SPRITES = (\d+)/)[1]);
 
 // The pinned sevenseg SDK module only constructs segment tables at import time.
@@ -442,6 +443,10 @@ function installGameOverHandler (file, refuse) {
 // initializer has an effect. Find uses by name, so that any mention in live code
 // keeps a declaration. A library without startup code has no uses to start from
 // and stays whole.
+// TypeScript's codes for unknown names, unknown namespaces and members, and duplicate declarations.
+const UNUSED_NAME_ERRORS = new Set([2300, 2304, 2393, 2451, 2503, 2552, 2694, 2724]);
+const EXTENSION_NAMES = ['statusbars', 'StatusBarKind', 'StatusBarFlag', 'StatusBarSprite', 'textsprite', 'TextSprite', 'timer'];
+
 function unusedDeclarations (file) {
     const roots = [], declarations = [];
     const constant = node => !node || ts.isLiteralExpression(node) || [ts.SyntaxKind.TrueKeyword,
@@ -503,6 +508,43 @@ function unusedDeclarations (file) {
     return unused.map(({node}) => node).sort((left, right) => left.pos - right.pos);
 }
 
+// Pinned PXT leaves unused code out of the build but still checks it. Find a name
+// there that is unknown or declared twice. Types are not checked.
+function unusedNameError (file, unused, dependencies) {
+    const packages = new Set();
+    const include = id => {
+        if (packages.has(id) || !Object.hasOwn(sdkDeclarations, id)) return;
+        packages.add(id);
+        sdkDeclarations[id].dependencies.forEach(include);
+    };
+    ['device', ...Object.keys(dependencies ?? {})].forEach(include);
+    let declarations = [...packages].map(id => sdkDeclarations[id].declarations).join('\n');
+    if (Object.keys(dependencies ?? {}).some(id => !packages.has(id))) {
+        for (const id of EXTENSION_NAMES) declarations += ` declare let ${id}: any; declare interface ${id} {}`;
+    }
+    const sources = new Map([['sdk.d.ts', declarations], ['project.ts', file.text]].map(([id, text]) =>
+        [id, ts.createSourceFile(id, text, ts.ScriptTarget.Latest, true)]));
+    const program = ts.createProgram([...sources.keys()], {noLib: true, noResolve: true, types: []}, {
+        getSourceFile: id => sources.get(id),
+        getDefaultLibFileName: () => 'lib.d.ts',
+        writeFile: () => {},
+        getCurrentDirectory: () => '',
+        getCanonicalFileName: id => id,
+        useCaseSensitiveFileNames: () => true,
+        getNewLine: () => '\n',
+        fileExists: id => sources.has(id),
+        readFile: id => sources.get(id)?.text
+    });
+    // The generated SDK classes list no static members.
+    const unknownMember = ({code, messageText}) => {
+        const match = code === 2339 && ts.flattenDiagnosticMessageText(messageText, ' ').match(/on type 'typeof (\w+)'/);
+        return match && !declarations.includes(`class ${match[1]} {}`);
+    };
+    return program.getSemanticDiagnostics(sources.get('project.ts')).find(diagnostic =>
+        (UNUSED_NAME_ERRORS.has(diagnostic.code) || unknownMember(diagnostic)) &&
+        unused.some(node => diagnostic.start >= node.pos && diagnostic.start < node.end));
+}
+
 export function lowerArcadeProbe (source, filename = 'game.ts', projectFiles = null) {
     return lowerArcadeProbeResult(source, filename, projectFiles).code;
 }
@@ -548,8 +590,12 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
         throw new Error(file.parseDiagnostics.map(diagnostic =>
             `${at(diagnostic.start)} ${ts.flattenDiagnosticMessageText(diagnostic.messageText, ' ')}`).join('\n'));
     }
+    const projectConfig = projectFiles?.['pxt.json'] ? JSON.parse(projectFiles['pxt.json']) : null;
+    const projectDependencies = projectConfig?.dependencies ?? null;
     const unused = unusedDeclarations(file);
     if (unused.length) {
+        const error = unusedNameError(file, unused, projectDependencies);
+        if (error) throw new Error(`${at(error.start)} ${ts.flattenDiagnosticMessageText(error.messageText, ' ')}`);
         // Spaces keep every later position equal to its authored one.
         let live = '', offset = 0;
         for (const declaration of unused) {
@@ -559,8 +605,6 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
         }
         file = ts.createSourceFile(filename, live + combined.slice(offset), ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
     }
-    const projectConfig = projectFiles?.['pxt.json'] ? JSON.parse(projectFiles['pxt.json']) : null;
-    const projectDependencies = projectConfig?.dependencies ?? null;
     if (projectDependencies?.sevenseg === '*') {
         const checkSevenseg = node => {
             if (ts.isIdentifier(node) && SEVENSEG_SDK_IDENTIFIERS.has(node.text)) {
