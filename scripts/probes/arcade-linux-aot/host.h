@@ -494,6 +494,7 @@ void game_dialog_splash(const char16_t *title, const char16_t *subtitle, void (*
 void game_dialog_text(const char16_t *text, enum arcade_dialog_layout layout, void (*resume)(void));
 
 void game_info_set(enum arcade_info_field field, int32_t amount, bool relative);
+void game_info_set_real(enum arcade_info_field field, unsigned player, double amount, bool relative);
 void game_info_on_score(int32_t threshold, void (*callback)(void));
 int32_t game_player_score(unsigned player);
 bool game_player_has_score(unsigned player);

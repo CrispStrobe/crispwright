@@ -489,6 +489,15 @@ void game_info_set(enum arcade_info_field field, int32_t amount, bool relative) 
     else game_set_player_life(1, amount, relative);
 }
 
+// MakeCode adds a fractional change before it truncates the total.
+void game_info_set_real(enum arcade_info_field field, unsigned player, double amount, bool relative) {
+    const bool score = field == ARCADE_INFO_SCORE;
+    const double before = !relative ? 0 : score ? game_player_score(player) : game_player_life(player);
+    const int32_t total = game_to_int32(before + amount);
+    if (score) game_set_player_score(player, total, false);
+    else game_set_player_life(player, total, false);
+}
+
 void game_player_on_score(unsigned player, int32_t threshold, void (*callback)(void)) {
     player_hud(player);
     for (unsigned index = 0; index < hud.score_count; index++) {

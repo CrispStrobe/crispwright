@@ -1682,6 +1682,28 @@ order, and stores each result in the current continuation across waits.
 An observed startup presentation offset in PXT limits the confirmation
 frame comparisons to samples after the first screen flush.
 
+A prompt can also be part of a larger expression in a declaration,
+assignment, `if` condition or call argument, such as
+`if (!game.ask("Leave?"))`, `game.askForNumber("Size", 2) * 10` or
+`game.splash(game.askForString("Name"))`. The compiler asks each prompt
+first and keeps its answer in the continuation. An `else if` prompt
+opens only when its condition is reached. The compiler refuses a prompt
+that follows another value in the same expression, or sits on the right
+of `&&` or `||`, because the wait would change the order of evaluation.
+Store the answer in a variable there, and in a loop condition. An integer
+expression stops with a source location if the player enters a decimal.
+
+`info.setScore`, `info.changeScoreBy`, `info.setLife` and
+`info.changeLifeBy` accept fractional amounts. As in PXT, the total is
+truncated after the change is added, so changing three lives by
+-0.000006 leaves two.
+
+`verify-prompt-values.mjs` compares ten programs with pinned PXT in 453
+frames. PXT presents a confirmation on its next 200 ms flush and closes
+an answered prompt on a separate poll, so those frames are left out. In
+them, and in every other frame, each nested prompt draws the same native
+pixels as the program that stores its answer first.
+
 The unchanged `J-Han69/adventure-Nickle` source advances past its two
 prompts to the unannotated image array at line 598.
 
