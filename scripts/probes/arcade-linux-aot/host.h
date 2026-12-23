@@ -161,6 +161,7 @@ double game_tile_location_axis(struct arcade_tile_location location, bool column
 int32_t game_tile_location_pixel(struct arcade_tile_location location, bool horizontal, const char *source, int line);
 int32_t game_tile_location_edge(struct arcade_tile_location location, bool horizontal, bool far_edge,
         const char *source, int line);
+bool game_any_tile_location(struct arcade_tile_location left, struct arcade_tile_location right);
 struct arcade_tile_location game_neighbor_tile(struct arcade_tile_location location, int dx, int dy,
         const char *source, int line);
 int32_t game_screen_coordinate_tile(int32_t pixel);
@@ -189,7 +190,9 @@ void game_parallax(int width, int height, const unsigned char *pixels, int32_t d
     enum arcade_alignment alignment);
 int32_t game_screen_dimension(bool horizontal);
 int32_t game_randint(int32_t first, int32_t second);
+double game_random(void);
 double game_random_range(double first, double second);
+bool game_images_equal(const struct arcade_image *image, const struct arcade_image *other);
 void game_background(int color);
 int32_t game_background_color(void);
 enum arcade_scroll_operation { ARCADE_SCROLL_SPEED, ARCADE_SCROLL_MULTIPLIERS, ARCADE_SCROLL_OFFSET };
@@ -393,8 +396,9 @@ void game_set_motion_rate(unsigned slot, bool horizontal, bool friction, double 
 double game_sprite_motion_rate(unsigned slot, bool horizontal, bool friction);
 int32_t game_sprite_velocity(unsigned slot, bool horizontal, const char *source, int line);
 int32_t game_sprite_velocity_rounded(unsigned slot, bool horizontal, enum arcade_rounding rounding);
-void game_control_sprite(unsigned slot, int32_t x, int32_t y);
-void game_control_player_sprite(unsigned player, unsigned slot, int32_t x, int32_t y);
+void game_control_sprite(unsigned slot, double x, double y);
+void game_control_player_sprite(unsigned player, unsigned slot, double x, double y);
+double game_controller_step(unsigned player, bool horizontal, double step);
 void game_stop_player_control(unsigned player, unsigned slot);
 void game_mp_bind_sprite(unsigned player, struct arcade_sprite_ref sprite);
 struct arcade_sprite_ref game_mp_player_sprite(unsigned player);
@@ -402,7 +406,7 @@ void game_require_root_player_scene(const char *source, int line);
 struct arcade_sprite_ref game_mp_root_player_sprite(unsigned player);
 int32_t game_mp_player_property(unsigned player, bool index);
 unsigned game_mp_player_for_sprite(struct arcade_sprite_ref sprite);
-void game_mp_move_with_buttons(unsigned player, int32_t x, int32_t y);
+void game_mp_move_with_buttons(unsigned player, double x, double y);
 void game_stop_control(unsigned slot);
 void game_move(unsigned slot, int64_t dx, int64_t dy);
 enum { ARCADE_AUDIO_RATE = 48000 };
@@ -467,12 +471,14 @@ int32_t game_text_char_code_at(struct arcade_text_value value, double index, con
 double game_text_ordering(struct arcade_text_value left, struct arcade_text_value right);
 int32_t game_text_compare(struct arcade_text_value left, struct arcade_text_value right,
     const char *source, int line);
+bool game_text_truthy(struct arcade_text_value value);
 bool game_text_equal(struct arcade_text_value left, struct arcade_text_value right);
 bool game_text_equal_loose(struct arcade_text_value left, struct arcade_text_value right);
 struct arcade_text_value game_text_from_char_code(double value, const char *source, int line);
 struct arcade_text_value game_text_join(struct arcade_text_value left, struct arcade_text_value right,
     const char *source, int line);
 void game_console_log(const char16_t *value);
+void game_console_log_value(const char16_t *name, const char16_t *value);
 struct arcade_text_value game_text_number(double value, const char *source, int line);
 struct arcade_dialog_buffer {
     char16_t *data;

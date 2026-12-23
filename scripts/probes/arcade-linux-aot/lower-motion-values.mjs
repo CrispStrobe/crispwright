@@ -11,13 +11,20 @@ export const MOTION_MATH = new Map([
     ['Math.roundWithPrecision', {functionName: 'game_round_with_precision', arity: 2, alwaysReal: true}],
     ['Math.sin', {functionName: 'sin', arity: 1, alwaysReal: true}],
     ['Math.cos', {functionName: 'cos', arity: 1, alwaysReal: true}],
-    ['Math.atan2', {functionName: 'atan2', arity: 2, alwaysReal: true}]
+    ['Math.atan2', {functionName: 'atan2', arity: 2, alwaysReal: true}],
+    ['Math.random', {functionName: 'game_random', arity: 0, alwaysReal: true}]
 ]);
 
 export const RANDOM_RANGE_MATH = new Map(
     ['randint', 'Math.randomRange'].map(api => [api,
         {functionName: 'game_random_range', arity: 2}])
 );
+
+// Button movement scaled by the last frame's duration; the step defaults to 100.
+export const CONTROLLER_MATH = new Map([0, 1, 2, 3, 4].flatMap(player => ['dx', 'dy'].map(axis => [
+    `controller${player ? '.player' + player : ''}.${axis}`,
+    {functionName: 'game_controller_step', arity: 1, alwaysReal: true, optional: true, prefix: `${player || 1}, ${axis === 'dx'}, `}
+])));
 
 export const DARTS_MATH = new Map([
     ['darts.degreeToRadian', {functionName: 'arcade_degrees_to_radians', arity: 1, alwaysReal: true}],
@@ -42,10 +49,25 @@ export function motionValueDeclarations (ts, file, coordinates, arithmetic, proc
     const listWrites = [], listAliases = [];
     const emptyLocalLists = new Set(), inferredNumberLists = new Set();
     const literalLists = [], listItems = [];
+    const enumNames = new Set(file.statements.filter(ts.isEnumDeclaration).map(node => node.name.text));
     const classFields = new Map();
     const namespaceVariable = node => ts.isVariableStatement(node.parent.parent) &&
         ts.isModuleBlock(node.parent.parent.parent);
     const scopeBindings = new WeakMap();
+    const exportedVariables = new Map();
+    for (const statement of file.statements) {
+        if (!ts.isModuleDeclaration(statement) || !ts.isIdentifier(statement.name) ||
+            !statement.body || !ts.isModuleBlock(statement.body)) continue;
+        for (const member of statement.body.statements) {
+            if (!ts.isVariableStatement(member) ||
+                !member.modifiers?.some(modifier => modifier.kind === ts.SyntaxKind.ExportKeyword)) continue;
+            for (const declaration of member.declarationList.declarations) {
+                if (ts.isIdentifier(declaration.name)) {
+                    exportedVariables.set(statement.name.text + '.' + declaration.name.text, declaration);
+                }
+            }
+        }
+    }
 
     function binding (identifier) {
         for (let scope = identifier.parent; scope; scope = scope.parent) {
@@ -55,14 +77,38 @@ export function motionValueDeclarations (ts, file, coordinates, arithmetic, proc
                 if (ts.isForStatement(scope) && scope.initializer && ts.isVariableDeclarationList(scope.initializer)) {
                     variables.push(...scope.initializer.declarations);
                 }
+                if (ts.isForOfStatement(scope) && ts.isVariableDeclarationList(scope.initializer)) {
+                    variables.push(...scope.initializer.declarations);
+                }
                 const bindings = [...(scope.parameters ?? []), ...variables];
                 scopeBindings.set(scope, new Map(bindings.filter(node => ts.isIdentifier(node.name))
                     .map(node => [node.name.text, node])));
             }
             const declaration = scopeBindings.get(scope).get(identifier.text);
             if (declaration) return declaration;
+            if (ts.isModuleBlock(scope) && ts.isIdentifier(scope.parent.name)) {
+                const exported = exportedVariables.get(scope.parent.name.text + '.' + identifier.text);
+                if (exported) return exported;
+            }
         }
         return null;
+    }
+
+    function variable (node) {
+        while (ts.isParenthesizedExpression(node)) node = node.expression;
+        if (ts.isIdentifier(node)) return binding(node);
+        if (ts.isPropertyAccessExpression(node) && !node.questionDotToken &&
+            ts.isIdentifier(node.expression) && !binding(node.expression)) {
+            return exportedVariables.get(node.expression.text + '.' + node.name.text) ?? null;
+        }
+        return null;
+    }
+
+    // A stored Location keeps its fractional column and row.
+    function storedLocation (node) {
+        const declaration = ts.isIdentifier(node) && binding(node);
+        return declaration && (ts.isVariableDeclaration(declaration) || ts.isParameter(declaration) &&
+            ts.isFunctionDeclaration(declaration.parent) && declaration.type?.getText(file) === 'tiles.Location');
     }
 
     if (loweredClasses) {
@@ -162,14 +208,13 @@ export function motionValueDeclarations (ts, file, coordinates, arithmetic, proc
         }
         if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) &&
             (!node.type || node.type.kind === ts.SyntaxKind.NumberKeyword) &&
-            !namespaceVariable(node) && (node.initializer || ts.isBlock(node.parent.parent.parent))) {
+            (node.initializer || ts.isBlock(node.parent.parent.parent) || node.type && namespaceVariable(node))) {
             declarations.add(node);
             if (!node.initializer) return;
             writes.push([node, node.initializer]);
-        } else if (ts.isBinaryExpression(node) && ts.isIdentifier(node.left) &&
+        } else if (ts.isBinaryExpression(node) && variable(node.left) &&
             node.operatorToken.kind >= ts.SyntaxKind.FirstAssignment && node.operatorToken.kind <= ts.SyntaxKind.LastAssignment) {
-            const target = binding(node.left);
-            if (target) writes.push([target, node.right, node.operatorToken.kind === ts.SyntaxKind.SlashEqualsToken]);
+            writes.push([variable(node.left), node.right, node.operatorToken.kind === ts.SyntaxKind.SlashEqualsToken]);
         } else if (ts.isReturnStatement(node) && node.expression && numericResults.has(owner)) {
             writes.push([owner, node.expression]);
         } else if (ts.isCallExpression(node)) {
@@ -194,6 +239,9 @@ export function motionValueDeclarations (ts, file, coordinates, arithmetic, proc
             while (ts.isParenthesizedExpression(source)) source = source.expression;
         }
         if (ts.isPrefixUnaryExpression(source) && source.operator === ts.SyntaxKind.MinusToken) source = source.operand;
+        if (ts.isPropertyAccessExpression(source) && !source.questionDotToken && ts.isIdentifier(source.expression)) {
+            return enumNames.has(source.expression.text) && !binding(source.expression);
+        }
         return ts.isNumericLiteral(source);
     }
 
@@ -249,7 +297,8 @@ export function motionValueDeclarations (ts, file, coordinates, arithmetic, proc
         }
         if (ts.isParenthesizedExpression(node) || isAnyAssertion(ts, node)) return readsMotion(node.expression);
         if (ts.isPropertyAccessExpression(node) && !node.questionDotToken) {
-            return coordinates.has(node.name.text) || (node.name.text === 'PI' &&
+            return coordinates.has(node.name.text) || motion.has(variable(node)) ||
+                ['column', 'row'].includes(node.name.text) && storedLocation(node.expression) || (node.name.text === 'PI' &&
                 ts.isIdentifier(node.expression) && node.expression.text === 'Math' && !binding(node.expression));
         }
         if (ts.isPrefixUnaryExpression(node) &&
@@ -274,7 +323,7 @@ export function motionValueDeclarations (ts, file, coordinates, arithmetic, proc
         const callee = calledDefinition(node);
         if (callee) return motion.has(callee);
         const math = mathCalls.get(node.expression.getText(file));
-        return math && node.arguments.length === math.arity &&
+        return math && (node.arguments.length === math.arity || math.optional && !node.arguments.length) &&
             (math.alwaysReal || node.arguments.some(argument => readsMotion(argument)));
     }
 
