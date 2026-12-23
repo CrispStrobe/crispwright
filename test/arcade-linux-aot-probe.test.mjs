@@ -3221,8 +3221,57 @@ test('Arcade resumes numeric prompt assignments inside a retry loop', () => {
     assert.match(code, /game_dialog_number\(u"How many", 1, true\)/);
     assert.match(code, /game_fiber_wait_for_dialog\(fiber, 1\)[^}]*arcade_resume_1:[^}]*game_fiber_integer_answer/);
     assert.match(code, /game_start_startup_script\(/);
-    assert.throws(() => lowerArcadeProbe('let answer = 1 + game.askForNumber("Count")', 'numeric-prompt.ts'),
+    assert.throws(() => lowerArcadeProbe('while (game.askForNumber("Count") < 3) { }', 'numeric-prompt.ts'),
         /Use an Arcade number prompt directly/);
+});
+
+test('Arcade asks nested prompts before the rest of their expression', () => {
+    const marker = 'let marker = sprites.create(img`2`, SpriteKind.Player)\n';
+    const lower = source => lowerArcadeProbe(marker + source, 'nested-prompt.ts');
+    const declared = lower('const size = game.askForNumber("Size", 2) * 2.5 + 1\nmarker.x = size');
+    assert.match(declared, /game_dialog_number\(u"Size", 2, false\)/);
+    assert.match(declared, /int32_t arcade_prompt_answer_0;/);
+    assert.match(declared, /locals->arcade_prompt_answer_0 = game_fiber_integer_answer\(/);
+    assert.match(declared, /game_start_startup_script\(/);
+    const handler = lower([
+        'let column = 0',
+        'controller.A.onEvent(ControllerButtonEvent.Pressed, function () {',
+        '    if (marker.x > 90) {',
+        '        marker.x = 0',
+        '    } else if (!game.ask("Leave?")) {',
+        '        column = game.askForNumber("Column", 2) + 10',
+        '        marker.x = column',
+        '    }',
+        '})'
+    ].join('\n'));
+    assert.match(handler, /bool arcade_prompt_answer_0;/);
+    assert.match(handler, /else[^]*game_dialog_confirm\(u"Leave\\\?", NULL\)[^]*!\(*locals->arcade_prompt_answer_0/);
+    assert.match(lower('game.splash(game.askForString("Name", 3))'),
+        /game_dialog_string\([^]*append_text_value\([^]*locals->arcade_prompt_answer_0[^]*game_dialog_splash\(/);
+    const rejected = [
+        ['if (marker.x > 3 && game.ask("Go?")) { }', /before a conditional expression/],
+        ['marker.x = game.askForNumber("Column") + 10', /before reading other values in this expression/],
+        ['let turns = 0\nturns = marker.x + game.askForNumber("Turns")', /before reading other values in this expression/],
+        ['do { marker.x += 1 } while (game.ask("Again?"))', /Use an Arcade confirmation directly/],
+        ['sprites.onCreated(SpriteKind.Food, function (food) { if (game.ask("Keep?")) { food.x = 3 } })',
+            /from a script that can suspend/]
+    ];
+    for (const [source, message] of rejected) assert.throws(() => lower(source), message, source);
+});
+
+test('Arcade information setters add fractions before truncating the total', () => {
+    const code = lowerArcadeProbe([
+        'let ratio = 0',
+        'ratio = 7 / 4',
+        'info.setLife(3)',
+        'info.setScore(ratio)',
+        'info.changeScoreBy(ratio)',
+        'info.changeLifeBy(-0.5)'
+    ].join('\n'), 'fractional-info.ts');
+    assert.match(code, /game_info_set_real\(ARCADE_INFO_SCORE, 1, [^;]*, false\)/);
+    assert.match(code, /game_info_set_real\(ARCADE_INFO_SCORE, 1, [^;]*, true\)/);
+    assert.match(code, /game_info_set_real\(ARCADE_INFO_LIFE, 1, [^;]*, true\)/);
+    assert.match(code, /game_info_set\(ARCADE_INFO_LIFE, 3, false\)/);
 });
 
 test('Arcade resumes confirmation and string prompts with the typed result', () => {

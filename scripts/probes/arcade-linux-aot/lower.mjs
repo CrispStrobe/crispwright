@@ -399,7 +399,8 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
     const actionAnimations = new Map();
     const emittedAnimations = new Map();
     const functions = new Map();
-    const reserved = new Set(['ControllerDimension', 'scene', 'sprites', 'controller', 'music', 'game', 'img', 'assets', 'hex', 'tiles', 'tilemap', 'animation', 'Math', 'TileScale', 'TileDirection', 'screen', 'info', 'SpriteKind', 'SpriteFlag', 'CameraProperty', 'CollisionDirection', 'randint', 'ControllerButtonEvent', 'BackgroundAlignment', 'statusbars', 'StatusBarKind', 'StatusBarFlag', 'StatusBarSprite', 'mp', 'MultiplayerState', 'textsprite']);
+    const sdkNames = new Set(['ControllerDimension', 'scene', 'sprites', 'controller', 'music', 'game', 'img', 'assets', 'hex', 'tiles', 'tilemap', 'animation', 'Math', 'TileScale', 'TileDirection', 'screen', 'info', 'SpriteKind', 'SpriteFlag', 'CameraProperty', 'CollisionDirection', 'randint', 'ControllerButtonEvent', 'BackgroundAlignment', 'statusbars', 'StatusBarKind', 'StatusBarFlag', 'StatusBarSprite', 'mp', 'MultiplayerState', 'textsprite']);
+    const reserved = new Set(sdkNames);
     const sequenceSlots = [];
     const randomness = new WeakMap();
     const drawsRandom = node => {
@@ -411,6 +412,8 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
         return randomness.get(node);
     };
     const coordinateCalls = new WeakSet();
+    const promptAnswers = new WeakMap();
+    let promptCount = 0;
     const hasEvaluationEffect = node => coordinateCalls.has(node) || values.isUpdate(node) ||
         isSpriteImageMember(node) || isSpriteInitializer(node) ||
         (ts.isCallExpression(node) && (functions.get(procedureId(node))?.resultType ||
@@ -477,7 +480,7 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
     const located = (node, statement) => {
         const location = sourceLocation(node.getStart(file));
         // These effects can synchronously invoke a user callback that ends the game.
-        const terminal = authoredFinish && /(?:^|[\s(])(?:game_info_set|game_set_player_score|game_write_status|game_(?:create_text_sprite|spawn_text_sprite|spawn_sprite(?:_image)?|spawn_projectile|sprite|destroy(?:_ref|_effect)?|projectile(?:_from)?))\(/.test(statement) ?
+        const terminal = authoredFinish && /(?:^|[\s(])(?:game_info_set(?:_real)?|game_set_player_score|game_write_status|game_(?:create_text_sprite|spawn_text_sprite|spawn_sprite(?:_image)?|spawn_projectile|sprite|destroy(?:_ref|_effect)?|projectile(?:_from)?))\(/.test(statement) ?
             ' if (game_has_ended()) goto arcade_script_end;' : '';
         return `#line ${location.line} ${JSON.stringify(location.filename)}\n${statement}${terminal}`;
     };
@@ -688,7 +691,8 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
     const startupWait = node => waitsInTileHandler(node) || nestedProcedureWait(node) || statusMayWait(node);
     const startupMaySuspend = file.statements.some(statement => {
         if (ts.isVariableStatement(statement)) {
-            return statement.declarationList.declarations.some(({initializer}) => initializer && waitingValueCall(initializer));
+            return statement.declarationList.declarations.some(({initializer}) =>
+                initializer && (waitingValueCall(initializer) || findPrompt(initializer)));
         }
         if (usesStartupControl(statement)) {
             return containsOperation(statement, node => startupWait(node) ||
@@ -696,18 +700,18 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
         }
         if (!ts.isExpressionStatement(statement)) return false;
         const form = statement.expression;
-        return Boolean(statusMayWait(form) || waitingValueAssignment(form) || waitingValueCall(form) || speechPromptProcedure(form)) ||
+        return Boolean(statusMayWait(form) || waitingValueAssignment(form) || waitingValueCall(form) || findPrompt(form)) ||
             (afterTileRegistration(statement) && startupMotion(form)) || (ts.isCallExpression(form) &&
             (music.preparesBackgroundSong(form) || startupWait(form)));
     });
-    const startupScript = (statement, binding = null) => {
+    const startupScript = (statement, binding = null, answers = null) => {
         const index = startupWaits.length;
         const resume = 'arcade_resume_start_' + index;
         const symbol = 'arcade_startup_script_' + index;
         start.push(located(statement, `${symbol}_start();`));
         const scope = new Map(globals);
         if (binding) scope.delete(binding.name);
-        startupWaits.push({resume, next: start.length, script: {symbol, statement, scope, binding}});
+        startupWaits.push({resume, next: start.length, script: {symbol, statement, scope, binding, answers}});
     };
     const startupMove = (statement, form, code) => {
         if (isStartupMove(statement, form)) {
@@ -2484,6 +2488,8 @@ game_continue_after_tile_move(${resume});`));
     }
 
     function arcadeExpression (form, scope, expectedType) {
+        const answer = promptAnswers.get(form);
+        if (answer) return {type: answer.type, code: answer.symbol};
         if (ts.isCallExpression(form)) {
             const data = spriteDataCall(form, scope, true);
             if (data) return data;
@@ -4349,6 +4355,9 @@ if (game_has_ended()) goto arcade_script_end;`;
         if (infoWrite) {
             const [amount] = call(form, 1);
             const [field, relative] = infoWrite;
+            if (coordinateOperand(amount, scope)) {
+                return `game_info_set_real(ARCADE_INFO_${field}, ${playerInfo?.[1] ?? 1}, ${coordinateExpression(amount, scope)}, ${relative});`;
+            }
             const value = !relative && bareCountdown(amount) ? 'game_info_countdown(ARCADE_TRUNC, __FILE__, __LINE__)' :
                 integerExpression(amount, scope);
             if (playerInfo) return `game_set_player_${field.toLowerCase()}(${playerInfo[1]}, ${value}, ${relative});`;
@@ -4802,6 +4811,12 @@ if (game_has_ended()) goto arcade_script_end;`;
             const nullSprite = ['Sprite', 'StatusBarSprite', 'TextSprite'].includes(type) &&
                 (!initializer || absentSprite(initializer, globals));
             if (!initializesSprite && !nullSprite) {
+                const prompts = nestedPrompts(promptRoot(statement));
+                if (prompts.length) {
+                    const answers = prompts.map(prompt => promptAnswer(prompt));
+                    startupScript(statement, values.declaration(statement, globals), answers);
+                    continue;
+                }
                 const value = values.declaration(statement, globals);
                 start.push(located(statement, `${value.symbol} = ${value.initializer};`));
                 continue;
@@ -4828,7 +4843,7 @@ if (game_has_ended()) goto arcade_script_end;`;
             continue;
         }
         const form = expression(statement);
-        if (waitingValueAssignment(form) || waitingValueCall(form) || speechPromptProcedure(form)) {
+        if (waitingValueAssignment(form) || waitingValueCall(form) || findPrompt(form)) {
             startupScript(statement);
             continue;
         }
@@ -5605,6 +5620,87 @@ if (game_has_ended()) goto arcade_script_end;`;
         return ts.isCallExpression(node) && ['game.askForNumber', 'game.askForString', 'game.ask'].includes(name(node.expression));
     }
 
+    // List prompts nested in one expression. Each is asked before the rest of the
+    // expression runs, so nothing that PXT evaluates earlier may depend on the wait.
+    function nestedPrompts (root) {
+        const prompts = [];
+        let observed = false;
+        function branch (node) {
+            const prompt = findPrompt(node);
+            if (prompt) refuse(prompt, 'Ask for an Arcade answer before a conditional expression.');
+            observed = true;
+        }
+        function visit (node) {
+            if (isEntryPrompt(node)) {
+                if (observed) refuse(node, 'Ask for an Arcade answer before reading other values in this expression.');
+                prompts.push(node);
+                return;
+            }
+            if (ts.isFunctionLike(node)) return;
+            if (ts.isConditionalExpression(node)) {
+                visit(node.condition);
+                branch(node.whenTrue);
+                branch(node.whenFalse);
+                return;
+            }
+            if (ts.isBinaryExpression(node)) {
+                const operator = node.operatorToken.kind;
+                if (operator !== ts.SyntaxKind.EqualsToken || !ts.isIdentifier(node.left)) visit(node.left);
+                if ([ts.SyntaxKind.AmpersandAmpersandToken, ts.SyntaxKind.BarBarToken].includes(operator)) branch(node.right);
+                else visit(node.right);
+                return;
+            }
+            if (ts.isCallExpression(node)) {
+                const callee = name(node.expression);
+                if (callee !== 'convertToText' && !sdkNames.has(callee.split('.')[0]) &&
+                    !functions.has(procedureId(node))) visit(node.expression);
+                node.arguments.forEach(visit);
+                observed = true;
+                return;
+            }
+            if (ts.isIdentifier(node)) observed = true;
+            ts.forEachChild(node, visit);
+        }
+        if (root && findPrompt(root)) visit(root);
+        return prompts;
+    }
+
+    function findPrompt (node) {
+        if (isEntryPrompt(node)) return node;
+        return ts.isFunctionLike(node) ? null : ts.forEachChild(node, findPrompt) ?? null;
+    }
+
+    function promptRoot (statement) {
+        if (ts.isIfStatement(statement)) return statement.expression;
+        if (ts.isExpressionStatement(statement)) {
+            const {expression: form} = statement;
+            return waitingValueCall(form) || waitingValueAssignment(form) || speechPromptProcedure(form) ? null : form;
+        }
+        if (!ts.isVariableStatement(statement) || statement.declarationList.declarations.length !== 1) return null;
+        const [{initializer}] = statement.declarationList.declarations;
+        return initializer && !waitingValueCall(initializer) ? initializer : null;
+    }
+
+    // The answer is a continuation field, so its value survives a later prompt.
+    function promptAnswer (prompt) {
+        const answer = {type: promptInitializer(prompt).type, symbol: 'arcade_prompt_answer_' + promptCount++};
+        const field = `${storageType(answer)} ${answer.symbol};`;
+        answer.symbol = 'locals->' + answer.symbol;
+        promptAnswers.set(prompt, answer);
+        return {prompt, answer, field};
+    }
+
+    function askNestedPrompts (statement, scope, fiber, answers = null) {
+        const pending = answers || nestedPrompts(promptRoot(statement)).map(prompt => {
+            if (!fiber) refuse(prompt, 'Ask for an Arcade answer from a script that can suspend.');
+            return promptAnswer(prompt);
+        });
+        return pending.map(({prompt, answer, field}) => {
+            fiber.fields.push(field);
+            return located(prompt, entryPromptEffect(prompt, scope, fiber, answer)) + '\n';
+        }).join('');
+    }
+
     function promptCall (node) {
         if (!node) return null;
         while (ts.isParenthesizedExpression(node)) node = node.expression;
@@ -5786,7 +5882,7 @@ if (game_has_ended()) goto arcade_script_end;`;
     function isDialogString (node, scope) {
         if (ts.isParenthesizedExpression(node) || isAnyAssertion(ts, node)) return isDialogString(node.expression, scope);
         return ts.isStringLiteralLike(node) || ts.isTemplateExpression(node) || isCharacterCodeCall(node, scope) ||
-            (isToStringCall(ts, node) && !functions.has(procedureId(node))) ||
+            (isToStringCall(ts, node) && !functions.has(procedureId(node))) || promptAnswers.get(node)?.type === 'text' ||
             (ts.isIdentifier(node) && scope.get(node.text)?.type === 'text' || namespaceBinding(node, scope)?.type === 'text') ||
             ts.isCallExpression(node) && (functions.get(procedureId(node))?.resultType === 'text' ||
                 ts.isPropertyAccessExpression(node.expression) && ['charAt', 'replaceAll'].includes(node.expression.name.text) &&
@@ -6468,7 +6564,7 @@ if (game_has_ended()) goto arcade_script_end;`;
         const finish = block.statements.findIndex(statement =>
             ts.isExpressionStatement(statement) && isFinishCall(statement.expression));
         const reachable = finish < 0 ? block.statements : block.statements.slice(0, finish + 1);
-        return reachable.map((statement, index) => {
+        const lower = (statement, index) => {
             if (ts.isVariableStatement(statement)) {
                 if (statement.modifiers) refuse(statement, 'Declare local Arcade values with let or const.');
                 return statement.declarationList.declarations.map(node => localDeclaration(node, statement, scope, fiber)).join('\n');
@@ -6636,7 +6732,8 @@ arcade_resume_${step}:;`);
                 }
             }
             refuse(operation, 'A callback can move the sprite and end with one literal tone. This Arcade operation is outside the value subset.');
-        });
+        };
+        return reachable.map((statement, index) => askNestedPrompts(statement, scope, fiber) + lower(statement, index));
     }
 
     function switchStatement (statement, scope, callback, inLoop, fiber) {
@@ -7196,11 +7293,12 @@ arcade_resume_${step}:;`);
             ...start.slice(next, startupWaits[index + 1]?.next)
         ], true))];
         if (script) {
-            const {symbol, statement, scope, binding} = script;
+            const {symbol, statement, scope, binding, answers} = script;
             const continueUnderDialog = startupContinuationSafety.get(statement);
             const fiber = {fields: [], steps: 0, startup: true, symbol, predicates: [],
                 musicUnderDialog: canResumeMusicUnderDialog([statement])};
-            const effects = binding ? [located(statement, waitingValueEffect(
+            const effects = answers ? [askNestedPrompts(statement, scope, fiber, answers) +
+                located(statement, `${binding.symbol} = ${binding.initializer};`)] : binding ? [located(statement, waitingValueEffect(
                 waitingValueCall(statement.declarationList.declarations[0].initializer), scope, fiber, binding))] :
                 statements({statements: [statement]}, scope, true, false, false, fiber);
             const locals = `${symbol}_locals`;
