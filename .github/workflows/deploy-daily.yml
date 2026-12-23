@@ -153,8 +153,10 @@ jobs:
           # serialises our own runs, but a manual publish could still land.
           now_live=$(curl -fsS --max-time 15 "https://brickwright.vercel.app/brickwright-version.json?probe=$GITHUB_RUN_ID-2" \
             | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s).commit||""))')
+          # One tgz instead of ~12,600 single uploads: the free plan refuses more than
+          # 5,000 uploads a day ("api-upload-free"), which stopped run 51213232353.
           if git merge-base --is-ancestor "$now_live" "$local_sha" && [ "$now_live" != "$local_sha" ]; then
-            vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"
+            vercel deploy --prebuilt --archive=tgz --prod --token="$VERCEL_TOKEN"
             node scripts/verify-vercel-live-version.mjs "$local_sha"
             echo "::notice::published validated main $local_sha to the production domains"
             exit 0

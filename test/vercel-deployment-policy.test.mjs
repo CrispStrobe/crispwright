@@ -112,7 +112,7 @@ test('Vercel production deploy is validated main plus manual and nightly at 02:0
 test('every Vercel production run publishes the newest validated main, never an older tree', () => {
     assert.match(workflow, /^\s{10}ref: main\s*$/m);
     assert.match(workflow, /vercel build --prod/);
-    assert.match(workflow, /vercel deploy --prebuilt --prod/);
+    assert.match(workflow, /vercel deploy --prebuilt --archive=tgz --prod/);
     assert.doesNotMatch(workflow, /git rev-list[^\n]*\|\s*grep -q/,
         'grep -q closes the pipe early, so under pipefail the check fails nondeterministically (SIGPIPE)');
     // Candidates come only from main's own first-parent history, newest first.
@@ -127,7 +127,7 @@ test('every Vercel production run publishes the newest validated main, never an 
     assert.ok(unshallow > 0, 'the deploy must fetch the full commit graph before its ancestry checks');
     assert.ok(unshallow < workflow.indexOf('git merge-base --is-ancestor'),
         'the full commit graph must be fetched before the first ancestry check');
-    assert.match(workflow, /if git merge-base --is-ancestor "\$now_live" "\$local_sha" && \[ "\$now_live" != "\$local_sha" \]; then\s*\n\s*vercel deploy --prebuilt --prod/,
+    assert.match(workflow, /if git merge-base --is-ancestor "\$now_live" "\$local_sha" && \[ "\$now_live" != "\$local_sha" \]; then\s*\n\s*vercel deploy --prebuilt --archive=tgz --prod/,
         'the production publish must be guarded by the post-build ancestry comparison');
     // Green means published or already current: a run that cannot validate any
     // recent main commit, or loses the race, fails.
@@ -137,7 +137,7 @@ test('every Vercel production run publishes the newest validated main, never an 
         'a run that never publishes must fail, so that green means published');
     // The adjacency check above pins THE guarded publish; it cannot see a
     // SECOND one. The publish site must stay unique.
-    assert.equal((workflow.match(/vercel deploy --prebuilt --prod/g) || []).length, 1,
+    assert.equal((workflow.match(/vercel deploy --prebuilt --archive=tgz --prod/g) || []).length, 1,
         'more than one production publish site — the guard above covers only the first');
     for (const secret of ['VERCEL_TOKEN', 'VERCEL_ORG_ID', 'VERCEL_PROJECT_ID']) {
         assert.match(workflow, new RegExp(`secrets\\.${secret}`));

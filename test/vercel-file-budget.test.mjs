@@ -43,7 +43,7 @@ test('the deploy job checks the budget after building and before publishing', ()
     const workflow = readFileSync(join(root, '.github/workflows/deploy-daily.yml'), 'utf8');
     const build = workflow.indexOf('vercel build --prod');
     const check = workflow.indexOf('node scripts/check-vercel-file-budget.mjs .vercel/output/static');
-    const publish = workflow.indexOf('vercel deploy --prebuilt --prod');
+    const publish = workflow.indexOf('vercel deploy --prebuilt --archive=tgz --prod');
     assert.ok(build > 0 && check > build && publish > check, 'build, then budget, then publish');
 });
 
