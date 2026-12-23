@@ -21,6 +21,9 @@ const PRESETS = new Map(Object.entries({
 const PITCH = {c: 1, d: 3, e: 5, f: 6, g: 8, a: 10, b: 12};
 const MODES = new Map([['UntilDone', 'once'], ['InBackground', 'background'], ['LoopingInBackground', 'loop']]);
 const WAVE_SHAPES = new Map([['Sine', 3], ['Sawtooth', 2], ['Triangle', 1], ['Square', 15], ['Noise', 18]]);
+// Frequency shift of the alternating steps. Tremolo shifts the volume instead.
+const SOUND_EFFECTS = new Map([['None', 0], ['Tremolo', 0], ['Vibrato', 100], ['Warble', 1000]]);
+const DEFAULT_VOLUME = 128;
 const MAX_DURATION = 120000;
 const MAX_SPANS = 24000;
 
@@ -45,7 +48,7 @@ function sampler (reject) {
             if (length && (gain || endGain)) spans.push([
                 Math.round((start + from) * 48), length, waveform, low, high, gain, endGain, phase
             ]);
-            phase = (phase + (low + high) * (to - from) / 2000) % 1;
+            phase = (phase + (low + high) * (to - from) / 2000) % (waveform >= 16 ? 64 : 1);
             if (spans.length > MAX_SPANS) reject('The Arcade sound exceeds the native synthesizer event limit.');
         }
     }
@@ -229,7 +232,7 @@ function songScore (hex, reject) {
     return synth.finish(millis(totalTicks));
 }
 
-export function arcadeMusic (ts, {name, call, integer, orderedIntegers, refuse}, projectFiles) {
+export function arcadeMusic (ts, {name, call, integer, orderedIntegers, refuse, storedSound, fixedVolume}, projectFiles) {
     const declarations = [];
     const presetSymbols = new Map();
     function preset (node, id) {
@@ -237,6 +240,7 @@ export function arcadeMusic (ts, {name, call, integer, orderedIntegers, refuse},
         return {preset: id, melody: true, score: () => melodyScore(PRESETS.get(id), message => refuse(node, message))};
     }
     function score (node) {
+        node = storedSound(node) || node;
         if (!ts.isCallExpression(node)) refuse(node, 'Use an inline Arcade sound playable.');
         const api = name(node.expression);
         const reject = message => refuse(node, message);
@@ -279,21 +283,35 @@ export function arcadeMusic (ts, {name, call, integer, orderedIntegers, refuse},
             const [shape, from, to, start, end, ms, effect, curve] = call(node, 8);
             const wave = WAVE_SHAPES.get(name(shape).replace(/^WaveShape\./, ''));
             const kind = name(curve).replace(/^InterpolationCurve\./, '');
-            if (!wave || !['Linear', 'Curve', 'Logarithmic'].includes(kind) || name(effect) !== 'SoundExpressionEffect.None') {
-                refuse(node, 'Use a supported Arcade waveform and interpolation curve with SoundExpressionEffect.None.');
+            const modulation = name(effect).replace(/^SoundExpressionEffect\./, '');
+            if (!wave || !['Linear', 'Curve', 'Logarithmic'].includes(kind) || !SOUND_EFFECTS.has(modulation)) {
+                refuse(node, 'Use a supported Arcade waveform, interpolation curve and SoundExpressionEffect.');
+            }
+            const tremolo = modulation === 'Tremolo';
+            if (tremolo && !fixedVolume()) {
+                refuse(effect, 'Use SoundExpressionEffect.Tremolo without changing the Arcade music volume.');
             }
             const low = integer(from, 0, 20000), high = integer(to, 0, 20000);
             const initial = integer(start, 0, 255), final = integer(end, 0, 255), duration = integer(ms, 5, 60000);
             return {volume: 255, score: () => {
                 const synth = sampler(reject);
-                const count = kind === 'Linear' ? 2 : Math.max(2, Math.min(20, Math.floor(duration / 5)));
+                const simple = kind === 'Linear' && modulation === 'None';
+                const count = simple ? 2 : Math.min(20, Math.floor(duration / 5));
+                // A single step holds no interval, so PXT queues no sound.
+                if (count < 2) return synth.finish(duration);
                 const width = Math.floor(duration / (count - 1));
                 const points = Array.from({length: count}, (_, i) => i * width);
                 const value = index => {
-                    const p = index / (kind === 'Linear' ? 1 : count);
+                    const p = index / (simple ? 1 : count);
+                    const side = index % 2 ? 1 : -1;
                     const bend = kind === 'Curve' ? Math.sin(p * Math.PI / 2) :
                         kind === 'Logarithmic' ? Math.log10(1 + 9 * p) : p;
-                    return [low + (high - low) * bend, (initial + (final - initial) * p) / 255];
+                    const hz = Math.max(0, low + (high - low) * bend + side * SOUND_EFFECTS.get(modulation));
+                    // PXT writes the volume at launch out of 1024. Playback applies the volume out of 255.
+                    const level = initial + (final - initial) * p;
+                    if (!fixedVolume()) return [Math.trunc(hz), level / 1024];
+                    const volume = level / 255 * DEFAULT_VOLUME + (tremolo ? side * 500 : 0);
+                    return [Math.trunc(hz), Math.trunc(clamp(volume, 0, 1023)) / 1024 * 255 / DEFAULT_VOLUME];
                 };
                 const at = time => value(Math.round(time / width));
                 synth.note(0, width * (count - 1), wave, points, at);
@@ -385,5 +403,5 @@ export function arcadeMusic (ts, {name, call, integer, orderedIntegers, refuse},
         return ts.isCallExpression(item) && name(item.expression) === 'music.createSong' && playback(form, true) !== 'once';
     }
 
-    return {declarations, emit, finishScore, finishDefaults, preparesBackgroundSong, waits: form => playback(form, true) === 'once'};
+    return {declarations, emit, check: score, finishScore, finishDefaults, preparesBackgroundSong, waits: form => playback(form, true) === 'once'};
 }

@@ -568,7 +568,7 @@ void game_track_fiber_workers(struct arcade_fiber *fiber, const size_t *offsets,
 void game_track_fiber_contexts(struct arcade_fiber *fiber, const size_t *offsets, size_t count);
 void game_schedule_timeout(void (*run)(struct arcade_fiber *), size_t local_size, double delay,
     void *captures, size_t capture_size, const struct arcade_callback_roots *roots);
-void game_schedule_captured_background(void (*run)(struct arcade_fiber *), size_t size,
+void game_schedule_captured_timer(void (*run)(struct arcade_fiber *), size_t size, int32_t delay,
     void *captures, size_t capture_size, const struct arcade_callback_roots *roots);
 struct arcade_timer_key;
 struct arcade_timer_key *game_timer_key(struct arcade_text_value text);
