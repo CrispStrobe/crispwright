@@ -152,7 +152,8 @@ try {
     await page.waitForFunction(() => window.__board?.getDeviceState('kim1')?.roms === null);
     checks.push('A session-mounted ROM drives the display through the 6530');
 
-    await tools.getByRole('button', {name: 'Use CrispWright ROM', exact: true}).click();
+    // cw-circuit-ui draws this button; accept its old and new product name until it renames.
+    await tools.getByRole('button', {name: /^Use (?:Brickw|CrispW)right ROM$/}).click();
     await page.waitForFunction(() => window.__board?.getDeviceState('kim1')?.romSource === 'brickwright');
     await page.waitForFunction(() =>
         document.querySelector('[data-kim1-panel="kim1"] [data-kim1-display]')?.getAttribute('data-kim1-display') === '000000');

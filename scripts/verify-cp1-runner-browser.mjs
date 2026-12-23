@@ -236,7 +236,8 @@ try {
                 await page.getByTestId(`codex-station-${fixture.id}`).click();
                 assert.equal((await fetch).status(), 200);
                 const reader = page.getByTestId('codex-reader-modal');
-                await reader.getByText(lang === 'en' ? /Use CrispWright monitor/ : /CrispWright-Monitor verwenden/).waitFor();
+                // The reader shows the sb3-creator example intros, which keep the old name until sb3-creator renames them.
+                await reader.getByText(lang === 'en' ? /Use (?:Brickw|CrispW)right monitor/ : /(?:Brickw|CrispW)right-Monitor verwenden/).waitFor();
                 await reader.getByTestId('codex-open-bench').click();
                 assert.equal(await page.evaluate(() => window.__cp1Integration.galleryPicked), entry.files.cp1);
             }
