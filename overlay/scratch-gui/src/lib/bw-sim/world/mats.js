@@ -26,7 +26,9 @@ export const MATS = [
     {id: 'wall', title: {en: 'Wall', de: 'Wand'}},
     {id: 'sumo', title: {en: 'Sumo ring', de: 'Sumo-Ring'}},
     {id: 'maze', title: {en: 'Maze', de: 'Labyrinth'}},
-    {id: 'warehouse', title: {en: 'Warehouse', de: 'Lager'}}
+    {id: 'warehouse', title: {en: 'Warehouse', de: 'Lager'}},
+    {id: 'obstacle-slalom', title: {en: 'Obstacle Slalom', de: 'Hindernis-Slalom'}},
+    {id: 'mission-cargo', title: {en: 'Cargo Mission', de: 'Fracht-Mission'}}
 ];
 
 // Plain mat: white 1.2x0.8 (same as line-oval, but could be any, we choose 1.2x0.8 to match line-oval)
@@ -357,8 +359,112 @@ const warehouse = {
     paint: plain.paint
 };
 
+// ROBOT-MATS floors: the Robot Lab challenge mats 'obstacle-slalom' and 'mission-cargo'
+// (lib/robot-challenge-mats.js, a 1200 x 800 mm plane, origin top-left, y down) as world floors.
+// Plane (px, py) mm is world (x, z) m by x = (px - 600) / 1000, z = (400 - py) / 1000, the map
+// robot-mat-telemetry.js worldToMatPlane inverts. The zones and gates are PAINTED on the floor
+// (the two planes are the same size, 1 mm = 1 mm); the obstacles are static boxes, the `wall` mat's
+// format. The world has only box bodies, so a round pylon of radius r is a square of the same area
+// (side r * sqrt(pi)), standing where the pylon's centre is.
+const planeToWorld = (px, py) => [Math.round((px - 600)) / 1000, Math.round(400 - py) / 1000];
+const planeRect = ({x, y, width, height}) => {
+    const [x0, z1] = planeToWorld(x, y), [x1, z0] = planeToWorld(x + width, y + height);
+    return {x0, x1, z0, z1};
+};
+const inRect = (r, x, z) => x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1;
+const WHITE = {color: 10, reflection: 100, rgb: [1024, 1024, 1024]};
+const paintColor = id => ({color: id, reflection: COLORS[id].reflection, rgb: COLORS[id].rgb.slice()});
+
+// Paint a mat's colorAt into imageData (pixels centred on the origin), as every mat above does.
+const paintFloor = (mat, imageData, pxPerM) => {
+    for (let y = 0; y < imageData.height; y++) {
+        for (let x = 0; x < imageData.width; x++) {
+            const c = mat.colorAt((x - imageData.width / 2 + 0.5) / pxPerM, (y - imageData.height / 2 + 0.5) / pxPerM);
+            const idx = (y * imageData.width + x) * 4;
+            imageData.data[idx] = Math.round(c.rgb[0] / 4);
+            imageData.data[idx + 1] = Math.round(c.rgb[1] / 4);
+            imageData.data[idx + 2] = Math.round(c.rgb[2] / 4);
+            imageData.data[idx + 3] = 255;
+        }
+    }
+};
+
+const OBSTACLE_HEIGHT = 0.12;
+const round3 = v => Math.round(v * 1000) / 1000;
+const pylonBox = (id, cx, cy, r) => {
+    const side = round3(2 * r / 1000 * Math.sqrt(Math.PI) / 2);
+    const [x, z] = planeToWorld(cx, cy);
+    return {id, shape: 'box', size: [side, OBSTACLE_HEIGHT, side], position: [x, 0, z], color: 9};
+};
+const barrierBox = (id, rect, color) => {
+    const [x, z] = planeToWorld(rect.x + rect.width / 2, rect.y + rect.height / 2);
+    return {id, shape: 'box', size: [rect.width / 1000, OBSTACLE_HEIGHT, rect.height / 1000], position: [x, 0, z], color};
+};
+
+// Obstacle Slalom. Start (110, 400) heading +x; four gates (painted blue rings of the gates'
+// 72 mm radius), a green goal zone; two pylons (red) and two barriers (black).
+export const SLALOM = Object.freeze({
+    start: Object.freeze({x: -0.49, z: 0, heading: 0}),
+    gates: Object.freeze([[340, 500], [555, 270], [740, 510], [900, 270]].map(([px, py]) => Object.freeze({centre: Object.freeze(planeToWorld(px, py)), radius: 0.072}))),
+    goal: Object.freeze(planeRect({x: 1030, y: 310, width: 130, height: 180})),
+    ringWidth: 0.008
+});
+const slalomObstacles = [
+    pylonBox('pylon-a', 340, 290, 48),
+    barrierBox('barrier-b', {x: 510, y: 430, width: 90, height: 110}, 0),
+    pylonBox('pylon-c', 740, 270, 52),
+    barrierBox('barrier-d', {x: 860, y: 460, width: 85, height: 95}, 0)
+];
+
+const obstacleSlalom = {
+    id: 'obstacle-slalom',
+    sizeM: [1.2, 0.8],
+    startPose: {...SLALOM.start},
+    obstacles: slalomObstacles,
+    colorAt(x, z) {
+        const [w, d] = this.sizeM;
+        if (Math.abs(x) > w / 2 || Math.abs(z) > d / 2) return WHITE;
+        if (inRect(SLALOM.goal, x, z)) return paintColor(6);
+        for (const g of SLALOM.gates) {
+            const r = Math.hypot(x - g.centre[0], z - g.centre[1]);
+            if (r <= g.radius && r >= g.radius - SLALOM.ringWidth) return paintColor(3);
+        }
+        return WHITE;
+    },
+    paint(imageData, pxPerM) { paintFloor(this, imageData, pxPerM); }
+};
+
+// Cargo Mission. Start (130, 660) heading +x; a yellow pickup zone, two delivery pads (blue, green),
+// a red parking bay, and the cargo divider (a black block) between the pickup and the second pad.
+export const CARGO = Object.freeze({
+    start: Object.freeze({x: -0.47, z: -0.26, heading: 0}),
+    zones: Object.freeze({
+        pickup: Object.freeze(planeRect({x: 140, y: 130, width: 180, height: 150})),
+        'delivery-a': Object.freeze(planeRect({x: 540, y: 130, width: 170, height: 150})),
+        'delivery-b': Object.freeze(planeRect({x: 900, y: 200, width: 170, height: 160})),
+        parking: Object.freeze(planeRect({x: 880, y: 560, width: 200, height: 150}))
+    })
+});
+const CARGO_ZONE_COLOR = {pickup: 7, 'delivery-a': 3, 'delivery-b': 6, parking: 9};
+
+const missionCargo = {
+    id: 'mission-cargo',
+    sizeM: [1.2, 0.8],
+    startPose: {...CARGO.start},
+    obstacles: [barrierBox('crate-divider', {x: 560, y: 420, width: 130, height: 90}, 0)],
+    colorAt(x, z) {
+        const [w, d] = this.sizeM;
+        if (Math.abs(x) > w / 2 || Math.abs(z) > d / 2) return WHITE;
+        for (const [id, rect] of Object.entries(CARGO.zones)) {
+            if (inRect(rect, x, z)) return paintColor(CARGO_ZONE_COLOR[id]);
+        }
+        return WHITE;
+    },
+    paint(imageData, pxPerM) { paintFloor(this, imageData, pxPerM); }
+};
+
 export const createMat = id => {
-    const mats = {plain, 'line-oval': lineOval, 'colour-zones': colourZones, wall, sumo, maze, warehouse};
+    const mats = {plain, 'line-oval': lineOval, 'colour-zones': colourZones, wall, sumo, maze, warehouse, 'obstacle-slalom': obstacleSlalom, 'mission-cargo': missionCargo};
     if (!Object.hasOwn(mats, id)) throw new Error(`unknown mat '${id}'`);
     const mat = mats[id];
     return {

@@ -153,13 +153,15 @@ const TEXT = {
         challengeStars: '{n} of 3 stars', challengeBest: 'Best: {n} of 3 stars, {text}',
         challengeMeasure: {time: '{v} s', gap: '{v} cm to the wall', overshoot: '{v} cm past the edge', shape: '{v} % off a square'},
         challengeWhy: {offTrack: 'The robot left the line.', touched: 'The robot touched the wall.',
-            leftRing: 'The robot left the ring.', timeUp: 'Time is up.'},
+            leftRing: 'The robot left the ring.', hitObstacle: 'The robot touched an obstacle.', timeUp: 'Time is up.'},
         challenges: {
             'oval-lap': {title: 'One lap', goal: 'Follow the line once around the oval.'},
             'wall-stop': {title: 'Stop at the wall', goal: 'Drive at the wall and stop close to it without touching it.'},
             'sumo-stay': {title: 'Stay in the ring', goal: 'Keep the robot inside the ring for 30 seconds.'},
             'maze-goal': {title: 'Through the maze', goal: 'Find the way to the green square.'},
             'zones-tour': {title: 'Four corners', goal: 'Drive into all four coloured corners, in any order.'},
+            'slalom-run': {title: 'Slalom', goal: 'Drive through the four gates in order and stop in the green goal zone without touching an obstacle.'},
+            'cargo-run': {title: 'Cargo run', goal: 'Visit the yellow pickup zone, then both delivery pads, then park in the red bay, without touching the divider.'},
             'draw-square': {title: 'Draw a square', goal: 'Mark a part "Draws on the floor" and drive a square: the squarer, the more stars.'}
         },
         kinds: {distance: 'Distance', color: 'Colour', force: 'Force', touch: 'Touch', light: 'Light', rotation: 'Rotation', tilt: 'Tilt', motion: 'Motion'},
@@ -288,13 +290,15 @@ const TEXT = {
         challengeStars: '{n} von 3 Sternen', challengeBest: 'Bestes: {n} von 3 Sternen, {text}',
         challengeMeasure: {time: '{v} s', gap: '{v} cm bis zur Wand', overshoot: '{v} cm über den Rand', shape: '{v} % neben einem Quadrat'},
         challengeWhy: {offTrack: 'Der Roboter hat die Linie verlassen.', touched: 'Der Roboter hat die Wand berührt.',
-            leftRing: 'Der Roboter hat den Ring verlassen.', timeUp: 'Die Zeit ist um.'},
+            leftRing: 'Der Roboter hat den Ring verlassen.', hitObstacle: 'Der Roboter hat ein Hindernis berührt.', timeUp: 'Die Zeit ist um.'},
         challenges: {
             'oval-lap': {title: 'Eine Runde', goal: 'Folge der Linie einmal um das Oval.'},
             'wall-stop': {title: 'Halt an der Wand', goal: 'Fahre auf die Wand zu und halte dicht davor, ohne sie zu berühren.'},
             'sumo-stay': {title: 'Im Ring bleiben', goal: 'Halte den Roboter 30 Sekunden lang im Ring.'},
             'maze-goal': {title: 'Durchs Labyrinth', goal: 'Finde den Weg zum grünen Feld.'},
             'zones-tour': {title: 'Vier Ecken', goal: 'Fahre in alle vier farbigen Ecken, in beliebiger Reihenfolge.'},
+            'slalom-run': {title: 'Slalom', goal: 'Fahre der Reihe nach durch die vier Tore und halte in der grünen Zielzone, ohne ein Hindernis zu berühren.'},
+            'cargo-run': {title: 'Frachtfahrt', goal: 'Fahre in die gelbe Abholzone, dann zu beiden Ablagefeldern und parke in der roten Bucht, ohne die Trennwand zu berühren.'},
             'draw-square': {title: 'Zeichne ein Quadrat', goal: 'Markiere ein Teil „Malt auf den Boden“ und fahre ein Quadrat: Je quadratischer, desto mehr Sterne.'}
         },
         kinds: {distance: 'Abstand', color: 'Farbe', force: 'Kraft', touch: 'Berührung', light: 'Licht', rotation: 'Drehung', tilt: 'Neigung', motion: 'Bewegung'},

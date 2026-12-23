@@ -12,7 +12,7 @@
 // metres). The pane (sim-lab-pane.jsx) feeds a judge 10 times a
 // simulated second through the Robot Lab API (partOutline, touching). Stars are for how well, never for how: a time, a gap, a margin.
 
-import {LINE_OVAL, MAZE, SUMO, WALL, distanceToOvalCentre} from './mats.js';
+import {CARGO, LINE_OVAL, MAZE, SLALOM, SUMO, WALL, distanceToOvalCentre} from './mats.js';
 
 /** How a challenge's stars are earned: [threshold for 3, threshold for 2], lower is better. */
 const starsFor = (value, [three, two]) => (value <= three ? 3 : value <= two ? 2 : 1);
@@ -156,6 +156,46 @@ export const CHALLENGES = Object.freeze([
         }
     },
     {
+        // Weave through the slalom's four gates in order (the robot's centre within a gate's painted ring),
+        // then stop in the green goal zone, without touching a pylon or a barrier: touching one fails the run.
+        id: 'slalom-run', mat: 'obstacle-slalom', timeLimitS: 90, stars: [25, 45], measure: 'time',
+        judge: () => {
+            let next = 0;
+            return obs => {
+                if (Object.values(obs.touching || {}).some(Boolean)) return {status: 'failed', why: 'hitObstacle'};
+                const [x, z] = centreOf(obs.points);
+                const gate = SLALOM.gates[next];
+                if (gate && Math.hypot(x - gate.centre[0], z - gate.centre[1]) <= gate.radius) next++;
+                const g = SLALOM.goal;
+                if (next === SLALOM.gates.length && x >= g.x0 && x <= g.x1 && z >= g.z0 && z <= g.z1) return {status: 'done', value: obs.tS};
+                return {status: 'running', progress: next / (SLALOM.gates.length + 1)};
+            };
+        }
+    },
+    {
+        // Run the cargo mission: the pickup zone first, then both delivery pads (either order), then the
+        // parking bay, without touching the cargo divider. The robot's centre inside a zone counts.
+        id: 'cargo-run', mat: 'mission-cargo', timeLimitS: 150, stars: [35, 70], measure: 'time',
+        judge: () => {
+            const inside = (id, x, z) => {
+                const r = CARGO.zones[id];
+                return x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1;
+            };
+            let pickedUp = false;
+            const delivered = new Set();
+            return obs => {
+                if (obs.touching?.['crate-divider']) return {status: 'failed', why: 'hitObstacle'};
+                const [x, z] = centreOf(obs.points);
+                if (inside('pickup', x, z)) pickedUp = true;
+                if (pickedUp) {
+                    for (const pad of ['delivery-a', 'delivery-b']) if (inside(pad, x, z)) delivered.add(pad);
+                    if (delivered.size === 2 && inside('parking', x, z)) return {status: 'done', value: obs.tS};
+                }
+                return {status: 'running', progress: ((pickedUp ? 1 : 0) + delivered.size) / 4};
+            };
+        }
+    },
+    {
         // Draw a square with a pen (a part marked "Draws on the floor"), then stop: done once the robot has
         // stood still for STILL_S and its longest stroke goes at least MIN_LENGTH_M and comes back near its
         // start (judged at rest: a pen behind the wheels loops at each corner, and a loop can pass the start
@@ -226,7 +266,7 @@ export const challengesFor = mat => CHALLENGES.filter(c => c.mat === mat);
 /**
  * A run of one challenge: step(obs) after each sample returns
  * {status: 'running'|'done'|'failed', progress (0..1), timeS, stars (done), value (done: what
- * the stars measure), why (failed: 'offTrack'|'touched'|'leftRing'|'timeUp')}. Once done or
+ * the stars measure), why (failed: 'offTrack'|'touched'|'leftRing'|'hitObstacle'|'timeUp')}. Once done or
  * failed, the result stays.
  * @param {string} id a CHALLENGES id
  */
