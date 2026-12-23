@@ -759,8 +759,7 @@ for (const [label, before, after, diagnostic] of [
     ['Boolean period', '200, function', 'true, function', /Expected an Arcade number value/],
     ['async callback', '200, function', '200, async function', /synchronous, parameterless periodic callback/],
     ['parameterized callback', '200, function ()', '200, function (count)', /synchronous, parameterless periodic callback/],
-    ['expression-bodied callback', '400, () => {\n    cursor.y += -pulses\n}', '400, () => movePulse()', /synchronous, parameterless periodic callback/],
-    ['wait inside periodic callback', '    cursor.y += -pulses', '    pause(100)', /Pause is supported in startup, controller, background and overlap scripts/]
+    ['expression-bodied callback', '400, () => {\n    cursor.y += -pulses\n}', '400, () => movePulse()', /synchronous, parameterless periodic callback/]
 ]) {
     test(`the timing profile refuses ${label} at an authored position`, () => {
         assert.ok(timedSource.includes(before));
@@ -868,7 +867,7 @@ test('Arcade overlap pauses keep both callback sprites across the timer', () => 
 for (const [label, before, after, diagnostic] of [
     ['an undeclared custom kind', 'SpriteKind.Enemy, SpriteKind.Player', 'SpriteKind.Custom, SpriteKind.Player', /declared Arcade sprite kind/],
     ['too many registrations', 'let hits = 0', 'sprites.onOverlap(SpriteKind.Enemy, SpriteKind.Player, (one, two) => {})\n'.repeat(32) + 'let hits = 0', /up to 32 sprite overlap registrations/],
-    ['a missing parameter', 'target: Sprite, player: Sprite', 'target: Sprite', /two named sprite parameters/],
+    ['an extra parameter', 'target: Sprite, player: Sprite', 'target: Sprite, player: Sprite, more: Sprite', /two named sprite parameters/],
     ['duplicate parameter names', 'target: Sprite, player: Sprite', 'target: Sprite, target: Sprite', /unique sprite name/],
     ['a parameter named after a builtin', 'target: Sprite, player: Sprite', 'sprites: Sprite, player: Sprite', /unique sprite name/],
     ['asynchronous callback syntax', 'function (target:', 'async function (target:', /synchronous overlap callback/],
@@ -1055,7 +1054,7 @@ test('Arcade wall masks and synchronous location fields lower into the native mo
 
 for (const [label, before, after, diagnostic] of [
     ['too many registrations', 'let hits = 0', 'scene.onHitWall(SpriteKind.Player, (one, two) => {})\n'.repeat(16) + 'let hits = 0', /up to 16 wall hit registrations/],
-    ['a missing location parameter', 'target: Sprite, location: tiles.Location', 'target: Sprite', /sprite and location parameters/],
+    ['an extra parameter', 'location: tiles.Location', 'location: tiles.Location, more: number', /sprite and location parameters/],
     ['an unsupported location member', 'location.column === 4', 'location.address === 4', /Use column or row/],
     ['movement inside the synchronous handler', '    hits += 1', '    target.x += 1', /Move sprites outside the synchronous wall callback/],
 ]) {
@@ -2306,9 +2305,28 @@ test('Arcade lowers cooperative loop waits and per-invocation locals into a resu
     assert.match(c, /arcade_background_0_start\(true, false\)/);
 });
 
-test('Arcade guards frame callbacks from cooperative suspension at the authored line', () => {
-    assert.throws(() => lowerArcadeProbe('game.onUpdate(() => { pause(20) })', 'fiber.ts'),
-        /fiber\.ts:1:23 Pause is supported in startup, controller, background and overlap scripts/);
+test('Arcade frame callbacks that wait hold their frame and use the exact schedule', () => {
+    const plain = lowerArcadeProbe('let n = 0\ngame.onUpdate(() => { n += 1 })');
+    assert.match(plain, /const bool arcade_exact_schedule = 0|const bool arcade_exact_schedule = false/);
+    for (const source of [
+        'game.onUpdate(() => { pause(20) })',
+        'game.onUpdateInterval(200, () => { pause(20) })',
+        'function wait() { pause(20) }\ngame.onUpdate(() => { wait() })'
+    ]) assert.match(lowerArcadeProbe(source, 'fiber.ts'), /const bool arcade_exact_schedule = true/, source);
+});
+
+test('Arcade contact callbacks may name fewer parameters than the event provides', () => {
+    const contact = parameters => `sprites.onOverlap(SpriteKind.Player, SpriteKind.Food, function (${parameters}) { info.changeScoreBy(1) })`;
+    for (const parameters of ['', 'one: Sprite', 'one: Sprite, other: Sprite'])
+        assert.doesNotThrow(() => lowerArcadeProbe(contact(parameters)), parameters);
+});
+
+test('Arcade procedures that wait accept an omitted default argument', () => {
+    assert.doesNotThrow(() => lowerArcadeProbe(`function prompt(message: string, ink = 7) {
+    game.splash(message)
+    scene.setBackgroundColor(ink)
+}
+prompt("Ready")`));
 });
 
 test('Arcade resumes authored frame effects in order after tile or direct dialogs', async () => {
@@ -2323,8 +2341,8 @@ test('Arcade resumes authored frame effects in order after tile or direct dialog
     assert.match(result, /game_fiber_wait_for_dialog\(fiber, 2\)/);
     assert.match(result, /game_fiber_wait_for_tile\(fiber, 3\)/);
     assert.match(result, /game_start_frame_script\(arcade_frame_step, &locals\)/);
-    assert.throws(() => lowerArcadeProbe(moving.replace('game.splash("Frame paused")', 'pause(20)'), 'frame-dialog.ts'),
-        /Pause is supported in startup, controller, background and overlap scripts/);
+    assert.match(lowerArcadeProbe(moving.replace('game.splash("Frame paused")', 'pause(20)'), 'frame-dialog.ts'),
+        /const bool arcade_exact_schedule = true/);
 });
 
 test('Arcade splits startup after a move with source-ordered tile registrations', async () => {

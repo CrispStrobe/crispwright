@@ -4935,6 +4935,42 @@ Ten more projects moved to a later blocker.
 - `Soon-pyt/Jogoecogrupomelhor` plays melody notes outside the supported range.
 - `alex-kulcsar/jubilant-couscous` uses an expression outside the value subset.
 
+### Waiting handler audit
+
+`pause` in a `game.onUpdate` or `game.onUpdateInterval` handler holds the whole
+frame loop, as in PXT, while controller and background scripts continue. The next
+frame starts 20 ms after the last one started, or 1 ms after a longer one ends.
+Browser-events handlers and `statusbars.onZero` handlers may also wait. Events
+for the same key or button queue behind a waiting handler. Overlap, tile overlap
+and wall handlers may name fewer parameters than the event provides.
+
+Programs with such waits also restart `forever` handlers as PXT does. One worker
+polls every 20 ms from the first `forever`. A handler whose last pause was queued
+before the worker's restarts on the tick where it finishes, otherwise on the next.
+The Vaisseau game over now comes 3,040 ms after its health reaches zero, as in
+PXT. It was 20 ms late before, and `verify-vaisseau-lifecycle.mjs` had expected
+that delay.
+
+The audit verified all 1,199 archived input hashes. Native smoke passed
+for 586 projects. No prior pass was lost and all 575 prior frame-hash sets
+matched. Pinned offline PXT built each new native pass.
+
+- `adamwolf/makecode-arcade-bouncing-dvd`
+- `otajisan/kusoge`
+- `cpagan4/microman-testcristina`
+- `mrklingon/spacestation`
+- `zabrodsk/cs`
+- `notme-makerofpoop/fnf`
+- `Bandit8238/Zeralyth`
+- `vicstup/tank-game-take-2---copy`
+- `chowa18-star/flappybird`
+- `kcoster14-tech/nothing`
+- `JamesPBurke/sinistar_arcade`
+
+`Devon-Grder/arkanoid-project` now lowers and stops at run time. It reads
+`image` and `kind()` from sprites it has already destroyed. PXT keeps the object
+readable. The native host reports an expired reference.
+
 ## Packed image literals and procedure parameters
 
 `image.ofBuffer(hex…)` accepts literal packed Arcade artwork. The Linux

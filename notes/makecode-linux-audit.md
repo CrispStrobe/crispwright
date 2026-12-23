@@ -7,13 +7,13 @@ for the previous decisions and outstanding semantic details.
 
 ## Baseline and inputs
 
-The value conversion batch follows `543fe584`. In its audit, 575 of 1,199
-original cycle112 Arcade projects passed the Linux native smoke schedule. The
-other results were 254 lowering failures, 154 project or dependency failures, 207
-empty programs, and nine runtime failures. All project hashes and the 562 prior
-native frame-hash sets matched. The thirteen new successes built with the pinned
-offline PXT compiler. The previous baseline was 562 at
-`543fe58428564a6de1bc420542db9b88bd2913f6` (PR #2977).
+The waiting handler batch follows `a79e91d5`. In its audit, 586 of 1,199 original
+cycle112 Arcade projects passed the Linux native smoke schedule. The other
+results were 242 lowering failures, 154 project or dependency failures, 207 empty
+programs, and ten runtime failures. All project hashes and the 575 prior native
+frame-hash sets matched. The eleven new successes built with the pinned offline
+PXT compiler. The previous baseline was 575 at
+`a79e91d5142bbf8d947ea0fb7b75c71a149ffff3` (PR #2978).
 
 - Corpus input is the staged cycle112 `corpus.jsonl` with its neighboring
   `projects/*/files.json` tree. Use the existing VPS staging tree at
@@ -23,7 +23,7 @@ offline PXT compiler. The previous baseline was 562 at
   project paths relative to the manifest and checks the sorted file-map hash
   against each manifest entry.
 - Use `current.json` and `SHA256SUMS` from the last verified run under
-  `/mnt/storage/brickwright-corpora/native-linux-audit/2026-12-23-arcade-value-conversions`.
+  `/mnt/storage/brickwright-corpora/native-linux-audit/2026-12-23-arcade-waiting-handlers`.
   If storage is unavailable, wait for the mount or regenerate the baseline at
   the merged commit above in an isolated checkout with the same corpus and pins.
   Record where the baseline came from.

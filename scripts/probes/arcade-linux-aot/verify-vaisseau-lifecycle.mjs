@@ -110,8 +110,8 @@ for (const offset of [0, 20, 40, 60, 120]) {
 }
 const nativeEnd = native.find(frame => frame.gameOver).ms;
 const referenceEnd = reference.find(sample => sample.globals.__isOver).t;
-assert.equal(nativeEnd - nativeZero, 3060);
-assert.ok([3040, 3060].includes(referenceEnd - referenceZero));
+assert.equal(referenceEnd - referenceZero, 3040);
+assert.equal(nativeEnd - nativeZero, referenceEnd - referenceZero);
 assert.equal(native.find(frame => frame.win !== undefined).win, false);
 assert.equal(referenceAt(referenceEnd).score, 0);
 assert.ok(nativeAt(9300 + 10).gameOver);

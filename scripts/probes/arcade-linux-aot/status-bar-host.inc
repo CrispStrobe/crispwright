@@ -138,7 +138,7 @@ void game_create_status(unsigned slot, int32_t width, int32_t height, int32_t ki
         ARCADE_GHOST_THROUGH_WALLS | ARCADE_RELATIVE_TO_CAMERA;
     const bool energy = kind == 2, magic = kind == 3;
     status_bars[slot] = (struct status_bar){
-        .generation = sprites[slot].generation, .last_update = frame_millis, .value = 100, .maximum = 100,
+        .generation = sprites[slot].generation, .last_update = scene_millis, .value = 100, .maximum = 100,
         .display = 100, .kind = kind, .direction = -1, .width = w, .height = h,
         .fill = energy ? 5 : magic ? 8 : 7, .background = energy || magic ? 11 : 2,
         .drain = energy ? 4 : magic ? 9 : 3, .label_ink = 1,
@@ -333,13 +333,14 @@ static bool update_status_value(struct status_bar *bar) {
         bar->value = value > bar->maximum ? bar->maximum : value;
         bar->display = fmin(fmax(bar->display, 0), bar->maximum);
     }
-    if (frame_millis - bar->last_update >= 100 && bar->display != bar->value) {
+    // The package throttles on scene time, which stops while a dialog is open.
+    if (scene_millis - bar->last_update >= 100 && bar->display != bar->value) {
         const int extent = (bar->width > bar->height ? bar->width : bar->height) - bar->border * 2;
         if (extent > 0 && bar->maximum > 0) {
             const double step = bar->maximum / extent;
             bar->display = bar->display < bar->value ? fmin(bar->display + step, bar->value) :
                 fmax(bar->display - step, bar->value);
-            bar->last_update = frame_millis;
+            bar->last_update = scene_millis;
         }
     }
     return previous != bar->display;
