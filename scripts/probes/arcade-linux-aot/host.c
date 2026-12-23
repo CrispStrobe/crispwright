@@ -811,6 +811,36 @@ void game_set_tilemap(struct arcade_tilemap *map) {
     if (map) current_tile_size = map->size;
 }
 
+struct arcade_tilemap *game_copy_tilemap(const struct arcade_tilemap *map, const char *source, int line) {
+    static size_t copied_bytes;
+    const size_t cells = (size_t)map->width * (size_t)map->height;
+    const size_t art = ARCADE_TILE_LIMIT * sizeof(*map->images), bytes = sizeof(*map) + art + 2 * cells;
+    if (bytes > ARCADE_MAX_TILEMAP_COPY_BYTES - copied_bytes) {
+        fprintf(stderr, "%s:%d: Arcade tilemap values exceed the native storage limit.\n", source, line);
+        exit(EXIT_FAILURE);
+    }
+    struct arcade_tilemap *copy = malloc(bytes);
+    if (!copy) {
+        SDL_SetError("%s:%d: out of memory", source, line);
+        fail("Copy Arcade tilemap");
+    }
+    copied_bytes += bytes;
+    *copy = *map;
+    copy->images = (struct arcade_image *)(copy + 1);
+    copy->cells = (unsigned char *)copy->images + art;
+    copy->walls = copy->cells + cells;
+    memcpy(copy->images, map->images, art);
+    memcpy(copy->cells, map->cells, cells);
+    memcpy(copy->walls, map->walls, cells);
+    return copy;
+}
+
+struct arcade_tilemap *game_require_tilemap(struct arcade_tilemap *map, const char *source, int line) {
+    if (map) return map;
+    fprintf(stderr, "%s:%d: Arcade tilemap is null\n", source, line);
+    exit(EXIT_FAILURE);
+}
+
 void game_init_worldmap_list(struct arcade_worldmap_list *list, struct arcade_tilemap *const *maps,
         size_t count, const char *source, int line) {
     if (list->count || count > ARCADE_MAX_WORLD_MAPS) {

@@ -2,7 +2,7 @@
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
-import {arcadeValues, BACKGROUND_WORKER, BOOLEAN_LIST, BUFFER_LIST, BUFFER_REFERENCE, IMAGE_LIST, IMAGE_REFERENCE, isAnyAssertion, isToStringCall, listSearchFunction, NULLABLE_INTEGER, OPTIONAL_BOOLEAN, LIST_ELEMENTS, NUMBER_LIST, REAL_LIST, PALETTE_REFERENCE, SCENE_KIND_INDEX, SPRITE_LIST, SPRITE_REFERENCE, TEXT_LIST, LEGACY_TILE_LIST, LEGACY_TILE_LOCATION, TILE_LOCATION, TILE_LOCATION_LIST, TILEMAP_DATA} from './lower-values.mjs';
+import {arcadeValues, BACKGROUND_WORKER, BOOLEAN_LIST, BUFFER_LIST, BUFFER_REFERENCE, IMAGE_LIST, IMAGE_REFERENCE, isAnyAssertion, isToStringCall, listSearchFunction, NULLABLE_INTEGER, OPTIONAL_BOOLEAN, LIST_ELEMENTS, NUMBER_LIST, REAL_LIST, PALETTE_REFERENCE, SCENE_KIND_INDEX, SPRITE_LIST, SPRITE_REFERENCE, TEXT_LIST, LEGACY_TILE_LIST, LEGACY_TILE_LOCATION, TILE_LOCATION, TILE_LOCATION_LIST, TILEMAP_DATA, TILEMAP_LIST} from './lower-values.mjs';
 import {arcadeMusic} from './lower-music.mjs';
 import {decodePackedArcadeImage} from '../../../overlay/scratch-gui/src/lib/bw-makecode/arcade-assets.js';
 import {VENDORED_EXTENSIONS} from '../../../overlay/scratch-gui/src/lib/bw-makecode/extensions-vendored.js';
@@ -1378,7 +1378,7 @@ game_continue_after_tile_move(${resume});`));
     }
 
     const localSpriteRef = (node, scope) => {
-        const local = ts.isIdentifier(node) && scope.get(node.text);
+        const local = namespaceBinding(node, scope) ?? (ts.isIdentifier(node) && scope.get(node.text));
         return local?.type === SPRITE_REFERENCE ? local.symbol : local?.ref;
     };
     const resolveSprite = ref => `game_resolve_sprite(${ref}, __FILE__, __LINE__)`;
@@ -1523,6 +1523,19 @@ game_continue_after_tile_move(${resume});`));
         }
         return createSprite(operation.right, actor, scope);
     };
+    function assignNamespaceSprite (operation, scope) {
+        if (!ts.isBinaryExpression(operation)) return null;
+        const binding = namespaceBinding(operation.left, scope);
+        if (binding?.type !== SPRITE_REFERENCE) return null;
+        if (operation.operatorToken.kind !== ts.SyntaxKind.EqualsToken) refuse(operation, 'Assign sprites and null using =.');
+        return assignSpriteReference(binding.symbol, operation.right, scope);
+    }
+    function assignSpriteReference (symbol, node, scope) {
+        const right = unwrapHandler(node);
+        if (!isSpriteInitializer(right)) return `${symbol} = ${absentSprite(right, scope) ?? spriteArgument(right, scope)};`;
+        if (inSpriteCallback && !canCreateInCallback(right)) refuse(right, 'This sprite creation is outside the callback subset.');
+        return createSprite(right, {managed: true, slot: symbol}, scope);
+    }
     const declareSpriteKinds = (namespace, status = false) => {
         const owner = status ? 'StatusBarKind' : 'SpriteKind';
         const kinds = status ? statusKinds : spriteKinds;
@@ -1652,6 +1665,8 @@ game_continue_after_tile_move(${resume});`));
             node.elements.every(item => hasImageValue(item, scope))) return listLiteral(node, scope, IMAGE_LIST);
         if (ts.isArrayLiteralExpression(node) && node.elements.length &&
             node.elements.every(item => bufferOperand(item, scope))) return listLiteral(node, scope, BUFFER_LIST);
+        if (ts.isArrayLiteralExpression(node) && node.elements.length &&
+            node.elements.every(item => tilemapDataValue(item, scope))) return listLiteral(node, scope, TILEMAP_LIST);
         const binding = namespaceBinding(node, scope) ?? (ts.isIdentifier(node) && scope.get(node.text));
         if (binding && LIST_ELEMENTS.has(binding.type)) return {type: binding.type, code: binding.symbol};
         if (isLegacyTileSelection(node, scope)) {
@@ -1767,6 +1782,7 @@ game_continue_after_tile_move(${resume});`));
         const parameters = `${receiver}, ${offset}, __FILE__, __LINE__`;
         if (listType === IMAGE_LIST) return `game_list_image_at(${parameters})`;
         if (listType === TEXT_LIST) return `game_list_text_at(${parameters})`;
+        if (listType === TILEMAP_LIST) return `game_list_tilemap_at(${parameters})`;
         return `game_list_get(${parameters}).${field}`;
     }
 
@@ -2033,6 +2049,8 @@ game_continue_after_tile_move(${resume});`));
 
     function spriteIdentity (node, scope) {
         if (ts.isParenthesizedExpression(node)) return spriteIdentity(node.expression, scope);
+        const state = namespaceBinding(node, scope);
+        if (state) return state.type === SPRITE_REFERENCE ? state.symbol : null;
         if (!ts.isIdentifier(node) && !ts.isElementAccessExpression(node) && !isPlayerSpriteLookup(node)) return null;
         const binding = ts.isIdentifier(node) ? scope.get(node.text) : null;
         if (binding) {
@@ -2073,6 +2091,8 @@ game_continue_after_tile_move(${resume});`));
         };
         const item = listItem(node.expression, scope, SPRITE_REFERENCE)?.code;
         if (item) return {slot: resolveSprite(item), member, status: false, local: true};
+        const state = namespaceBinding(node.expression, scope);
+        if (state?.type === SPRITE_REFERENCE) return {slot: resolveSprite(state.symbol), member, status: false, local: true};
         if (!ts.isIdentifier(node.expression)) return null;
         const key = node.expression.text;
         const local = scope.get(key);
@@ -2392,14 +2412,17 @@ game_continue_after_tile_move(${resume});`));
 
     function tilemapDataValue (node, scope) {
         node = unwrapHandler(node);
-        if (!ts.isIdentifier(node)) return null;
-        const binding = scope.get(node.text);
+        const binding = namespaceBinding(node, scope) ?? (ts.isIdentifier(node) ? scope.get(node.text) : null);
         if (binding) return binding.type === TILEMAP_DATA ? binding.symbol : null;
-        const map = tilemaps.get(node.text);
-        if (!map) return null;
-        map.used = true;
-        return `&${map.symbol}`;
+        const map = ts.isIdentifier(node) ? tilemaps.get(node.text) : null;
+        if (map) {
+            map.used = true;
+            return `&${map.symbol}`;
+        }
+        if (isTilemapLiteral(node)) return copyTilemap(node);
+        return listItem(node, scope, TILEMAP_DATA)?.code ?? null;
     }
+    const requiredTilemap = map => map.startsWith('&') ? map : `game_require_tilemap(${map}, __FILE__, __LINE__)`;
 
     const spriteDataKeys = new Map();
     function spriteDataCall (form, scope, read) {
@@ -2485,15 +2508,15 @@ game_continue_after_tile_move(${resume});`));
         if (ts.isIdentifier(form)) {
             const animation = expectedType === 'boolean' && actionAnimationBinding(form, scope);
             if (animation) return {type: 'boolean', code: '(' + animation + ' != ' + nullActionAnimation + ')'};
-            const map = tilemapDataValue(form, scope);
-            if (map) return {type: TILEMAP_DATA, code: map};
         }
+        const tilemapData = tilemapDataValue(form, scope);
+        if (tilemapData) return {type: TILEMAP_DATA, code: tilemapData};
         if (ts.isPropertyAccessExpression(form) && !form.questionDotToken) {
             const map = tilemapDataValue(form.expression, scope);
             if (map) {
                 const {text: field} = form.name;
-                if (field === 'width' || field === 'height') return {type: 'number', code: `(${map})->${field}`};
-                if (field === 'scale') return {type: 'number', code: `game_tilemap_data_scale(${map})`};
+                if (field === 'width' || field === 'height') return {type: 'number', code: `(${requiredTilemap(map)})->${field}`};
+                if (field === 'scale') return {type: 'number', code: `game_tilemap_data_scale(${requiredTilemap(map)})`};
                 refuse(form, 'Read width, height or scale from an Arcade TileMapData value.');
             }
         }
@@ -3250,6 +3273,20 @@ if (game_has_ended()) goto arcade_script_end;`;
         mapDefinitions.push(map);
         return map;
     };
+    // A literal used as a value makes a new map each time it runs. The definition stays unmodified.
+    const isTilemapLiteral = node => isProjectMap(node) ||
+        (ts.isCallExpression(node) && name(node.expression) === 'tiles.createTilemap');
+    const tilemapTemplates = new Map();
+    function copyTilemap (form) {
+        const lookup = isProjectMap(form) ? assetLookup(form) : null;
+        const key = lookup && ts.isNoSubstitutionTemplateLiteral(form.template) ? form.template.text.trim() : form;
+        if (!tilemapTemplates.has(lookup)) tilemapTemplates.set(lookup, new Map());
+        const templates = tilemapTemplates.get(lookup);
+        if (!templates.has(key)) templates.set(key, createTilemap(form));
+        const map = templates.get(key);
+        map.used = true;
+        return `game_copy_tilemap(&${map.symbol}, __FILE__, __LINE__)`;
+    }
     function requireArcadeTilemaps (form) {
         if (!arcadeTilemaps) refuse(form, 'Declare the pinned Tilemaps v1.12.0 dependency in pxt.json.');
     }
@@ -4070,9 +4107,14 @@ if (game_has_ended()) goto arcade_script_end;`;
                 if (contact) refuse(map, 'Clear the tilemap outside a tile-overlap callback.');
                 return 'game_set_tilemap(0);';
             }
-            const reference = ts.isIdentifier(map) ? tilemaps.get(map.text) : createTilemap(map, true);
-            if (!reference) refuse(map, 'Expected a declared Arcade tilemap.');
-            return activateTilemap(reference);
+            if (isTilemapLiteral(map)) return activateTilemap(createTilemap(map, true));
+            const named = ts.isIdentifier(map) && !scope.has(map.text) && !namespaceBinding(map, scope) && tilemaps.get(map.text);
+            if (named) return activateTilemap(named);
+            const data = tilemapDataValue(map, scope) ?? (ts.isCallExpression(map) || ts.isConditionalExpression(map) ?
+                values.requireType(map, values.expression(map, scope, TILEMAP_DATA), TILEMAP_DATA) : null);
+            if (!data) refuse(map, 'Expected a declared Arcade tilemap.');
+            // The overlap pass still reads the active map after its callback returns.
+            return `game_set_tilemap(${contact ? requiredTilemap(data) : data});`;
         }
         if (api === 'tiles.loadMap') {
             requireArcadeTilemaps(form);
@@ -4481,9 +4523,10 @@ if (game_has_ended()) goto arcade_script_end;`;
             reserved.add(qualified);
         } else privateMembers.set(value.name, value);
         if (value.type === IMAGE_REFERENCE) namespaceImageRoots.push(symbol);
+        if (value.type === SPRITE_REFERENCE) spriteBindingRoots.push(`&${symbol}`);
         if (LIST_ELEMENTS.has(value.type)) namespaceListRoots.push(symbol);
         if (values.handlerArity(value.type)) handlerSlots.push(value);
-        else namespaceStates.push(value.type === IMAGE_REFERENCE || LIST_ELEMENTS.has(value.type) ? `static ${values.cType(value.type)} ${symbol};` :
+        else namespaceStates.push([IMAGE_REFERENCE, SPRITE_REFERENCE, TILEMAP_DATA].includes(value.type) || LIST_ELEMENTS.has(value.type) ? `static ${values.cType(value.type)} ${symbol};` :
             `static struct arcade_scalar_state ${symbol};`);
         if (value.initializer) {
             start.push(located(member, value.initializer));
@@ -4717,8 +4760,8 @@ if (game_has_ended()) goto arcade_script_end;`;
                 continue;
             }
             const initializesWorldmap = isWorldmap(initializer);
-            if (initializesWorldmap || isProjectMap(initializer) ||
-                (initializer && ts.isCallExpression(initializer) && name(initializer.expression) === 'tiles.createTilemap')) {
+            const mutableTilemap = Boolean(statement.declarationList.flags & ts.NodeFlags.Let);
+            if (initializesWorldmap || (initializer && isTilemapLiteral(initializer) && !mutableTilemap)) {
                 if (statement.modifiers || !(statement.declarationList.flags & ts.NodeFlags.Const) ||
                     statement.declarationList.declarations.length !== 1 || !ts.isIdentifier(declaration.name) ||
                     (declaration.type && name(declaration.type) !== (initializesWorldmap ? 'tiles.WorldMap' : 'tiles.TileMapData')) ||
@@ -4767,7 +4810,7 @@ if (game_has_ended()) goto arcade_script_end;`;
             startupScript(statement);
             continue;
         }
-        const update = assignActionAnimation(form, globals) ?? listAssignment(form, globals) ?? assignWorldmapList(form) ?? assignHandler(form, globals) ?? values.assignNamespace(form, globals) ?? values.update(form, globals);
+        const update = assignActionAnimation(form, globals) ?? listAssignment(form, globals) ?? assignWorldmapList(form) ?? assignHandler(form, globals) ?? assignNamespaceSprite(form, globals) ?? values.assignNamespace(form, globals) ?? values.update(form, globals);
         if (update) {
             start.push(located(statement, update));
             continue;
@@ -6331,7 +6374,7 @@ if (game_has_ended()) goto arcade_script_end;`;
             refuse(bar.initializer, 'Use a supported Arcade Sprite list operation on the local sprites value.');
         }
         const returnsSprite = spriteResultCall(bar.initializer);
-        const pendingSprite = procedureReturn?.type === SPRITE_REFERENCE && bar.type && name(bar.type) === 'Sprite' &&
+        const pendingSprite = bar.type && name(bar.type) === 'Sprite' &&
             (!bar.initializer || bar.initializer.kind === ts.SyntaxKind.NullKeyword);
         if (returnsSprite || pendingSprite) {
             if (!ts.isIdentifier(bar.name) || scope.has(bar.name.text) || reserved.has(bar.name.text) ||
@@ -6472,7 +6515,7 @@ if (game_has_ended()) goto arcade_script_end;`;
             const speechProcedure = speechPromptProcedure(operation);
             if (speechProcedure) return located(statement, speechAfterPrompts(operation, speechProcedure, scope, fiber));
             const update = keyboardRepeatAssignment(operation, scope) ??
-                assignActionAnimation(operation, scope) ?? listAssignment(operation, scope) ?? assignWorldmapList(operation) ?? assignHandler(operation, scope) ?? values.assignNamespace(operation, scope) ?? values.update(operation, scope);
+                assignActionAnimation(operation, scope) ?? listAssignment(operation, scope) ?? assignWorldmapList(operation) ?? assignHandler(operation, scope) ?? assignNamespaceSprite(operation, scope) ?? values.assignNamespace(operation, scope) ?? values.update(operation, scope);
             if (update) return located(statement, update);
             if (ts.isBinaryExpression(operation)) {
                 const visibility = playerVisibility(operation, scope);

@@ -968,6 +968,44 @@ test('Arcade tilemaps lower named and inline maps, tile placement, and removal',
     assert.doesNotMatch(lowerArcadeProbe(`const unused = ${oneTile}\n`+source), /struct arcade_tilemap tilemap_0/);
 });
 
+test('Arcade tilemap lists, nullable tilemaps and scoped sprites lower to retained references', () => {
+    const lower = body => lowerArcadeProbe(body, 'state.ts');
+    const list = lower(`let maps: tiles.TileMapData[] = []
+let next: tiles.TileMapData = null
+maps = [${oneTile}, ${oneTile}]
+maps.push(next)
+controller.A.onEvent(ControllerButtonEvent.Pressed, () => {
+    next = maps[1]
+    if (next != null && next) { tiles.setCurrentTilemap(next) }
+    tiles.setCurrentTilemap(maps._pickRandom())
+    scene.setBackgroundColor(next.width)
+})`);
+    assert.match(list, /game_copy_tilemap\(&tilemap_0, __FILE__, __LINE__\)/);
+    assert.match(list, /game_list_tilemap_at\(/);
+    assert.match(list, /game_require_tilemap\(value_\d+, __FILE__, __LINE__\)\)->width/);
+    assert.match(lower(`let maps = [${oneTile}]\ntiles.setCurrentTilemap(maps[0])`), /game_set_tilemap\(game_list_tilemap_at\(/);
+    assert.throws(() => lower('let map: tiles.TileMapData = null\nif (map === null) { game.reset() }'),
+        /state\.ts:2:\d+ Compare Arcade TileMapData values with == or !=/);
+    assert.throws(() => lower(`let maps = [${oneTile}]\nmaps.push(4)`), /Expected an Arcade tiles\.TileMapData value/);
+
+    const scoped = lower(`namespace panel {
+    let badge: Sprite = null
+    export function show () {
+        if (!badge) { badge = sprites.create(img\`3\`) }
+        badge.x += 4
+    }
+}
+controller.A.onEvent(ControllerButtonEvent.Pressed, () => {
+    let made: Sprite = null
+    made = sprites.create(img\`2\`)
+    made.x = 5
+    panel.show()
+})`);
+    assert.match(scoped, /static struct arcade_sprite_ref \w+;/);
+    assert.throws(() => lower(`namespace panel { export let badge: Sprite = sprites.create(img\`3\`) }`),
+        /variable without a value and assign it later/);
+});
+
 for (const [label, before, after, diagnostic] of [
     ['non-hex data', '0100010000', '010001000g', /hexadecimal tile bytes/],
     ['zero width', '0100010000', '0000010000', /1 through 256 tiles per axis/],

@@ -340,6 +340,12 @@ const struct arcade_image *game_list_image_at(const struct arcade_list *list, in
     return index >= 0 && (size_t)index < list->length ? load_list_item(list, (size_t)index).image : NULL;
 }
 
+struct arcade_tilemap *game_list_tilemap_at(const struct arcade_list *list, int32_t index,
+        const char *source, int line) {
+    if (!list) require_list_index(list, index, source, line);
+    return index >= 0 && (size_t)index < list->length ? load_list_item(list, (size_t)index).tilemap : NULL;
+}
+
 static int32_t list_random_index(const struct arcade_list *list, bool allow_empty, const char *source, int line) {
     if (allow_empty && list && !list->length) {
         // The pinned array helper evaluates randomRange(0, length - 1) before indexing.
