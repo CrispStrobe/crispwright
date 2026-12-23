@@ -4272,15 +4272,33 @@ parallax offset.
 
 The [tilemap fixture](../scripts/probes/arcade-linux-aot/tilemap-game.ts)
 uses `tiles.setCurrentTilemap` with literal `tiles.createTilemap` data.
-Declare reusable maps with `const` or construct a map in the call.
+Declare reusable maps with `const` or `let`, keep them in a list, or
+construct a map in the call.
 The hexadecimal buffer begins with little-endian 16-bit width and height,
 then holds one tile index for each cell in row order. The wall-mask image
 matches the map dimensions and uses palette index 2 for solid walls.
-Palette index zero leaves a cell open. Up to eight maps
-can be declared. An inline or project map supports up to 256 tiles on
-either axis, 16,384 cells total, and 256 tile images. The four built-in
+Palette index zero leaves a cell open. An inline, project or color-coded map
+supports up to 256 tiles on either axis. PXT's generated code reads a
+project map axis of exactly 256 tiles as one tile, and the native build
+does the same. Use 255 tiles or fewer in project maps. Inline and project
+maps can use up to 256 tile images. The four built-in
 tile sizes are 4, 8, 16, and 32 pixels.
 Tile images may be smaller than their cells.
+
+`tiles.TileMapData` variables can start as `null`, be reassigned and be
+compared with `==` or `!=`. `tiles.TileMapData[]` lists can be typed or
+inferred from `tilemap` templates, and support indexing, `length`, `push`,
+`shift` and `_pickRandom`. Each evaluation of a template makes a separate map,
+as in PXT, so tile edits stay with that value. Selecting a null map clears the
+scene. Reading `width`, `height` or `scale` from one stops with a
+source-located diagnostic. Retained map values share a 64 MB limit.
+
+A `Sprite` variable can start as `null`, or without a value, in a handler, a
+procedure or a namespace.
+
+```sh
+node scripts/probes/arcade-linux-aot/verify-map-sprite-state.mjs /tmp/arcade-map-sprite-state
+```
 
 The dedicated replay exercises reassignment, projectile expiry, overlapping
 spawned sprites, controller registration, a 128-column JRES map with tile
@@ -4748,6 +4766,31 @@ Nine more projects moved to a later blocker.
   `gongitygongitygong/digital-escape` and
   `fstrx/codewaffles-ecoexplorer-updated` each stop at a different unsupported
   form.
+
+### Tilemap list and Sprite variable audit
+
+The audit verified all 1,199 archived input hashes. Native smoke passed
+for 546 projects. No prior pass was lost and all 539 prior frame-hash sets
+matched. Pinned offline PXT built each new native pass.
+
+- `King-Yakin/Game`
+- `jeremy-hunt/multi-platformer`
+- `DaneMaldonado/arkanoid`
+- `allegrabosio/dungeon1`
+- `Luciano0921/dungeon-proyect`
+- `j-tech2011/red-dead-redemption-iid`
+- `chujiamo/realmap-space`
+
+Nine more projects moved to a later blocker.
+
+- `jimenadg09-prog/videoxogo-game-ja_catalinajimena` and
+  `Lumosity51/god-of-war` build and stop at run time because they read a Sprite
+  that is still null. The pinned SDK source also throws there.
+- `NeverStopTheCoder/toggle`, `NeverStopTheCoder/buttons` and
+  `NeverStopTheCoder/enchating-table-extension` run statements inside a namespace.
+- `j-tech2011/stpaddddddy`, `Luciano0921/dungeon-proyect-reloaded`,
+  `bman-prog/akanoid-project` and `tohohogis/speed-run-makecode` each stop at a
+  different unsupported form.
 
 ## Packed image literals and procedure parameters
 

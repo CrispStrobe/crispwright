@@ -3,7 +3,8 @@
 enum {
     MAX_LISTS = 4096, MAX_LIST_ITEMS = 4096,
     MAX_NUMERIC_LIST_ITEMS = 2 * 1024 * 1024,
-    MAX_NUMERIC_LIST_BYTES = 64 * 1024 * 1024, MAX_TEXT_LIST_BYTES = 64 * 1024 * 1024
+    MAX_NUMERIC_LIST_BYTES = 64 * 1024 * 1024, MAX_TEXT_LIST_BYTES = 64 * 1024 * 1024,
+    MAX_TILE_LIST_BYTES = 256 * 1024 * 1024
 };
 
 struct arcade_list {
@@ -23,12 +24,16 @@ static void seal_list(struct arcade_list *list) {
 }
 
 static struct arcade_list *lists;
-static size_t list_count, numeric_list_bytes, text_list_bytes;
+static size_t list_count, numeric_list_bytes, text_list_bytes, tile_list_bytes;
 static struct arcade_list *const *const *global_lists;
 static size_t global_list_count;
 
 static bool is_numeric_list(const struct arcade_list *list) {
     return list->kind == ARCADE_LIST_NUMBER || list->kind == ARCADE_LIST_REAL;
+}
+
+static bool is_tile_list(const struct arcade_list *list) {
+    return list->kind == ARCADE_LIST_LOCATION || list->kind == ARCADE_LIST_LEGACY_TILE;
 }
 
 static size_t list_item_size(const struct arcade_list *list) {
@@ -74,19 +79,22 @@ static void store_list_item(struct arcade_list *list, size_t index, struct arcad
 static void reserve_list_items(struct arcade_list *list, size_t needed, const char *source, int line) {
     if (needed <= list->capacity) return;
     const bool numeric = is_numeric_list(list);
-    size_t limit = numeric ? MAX_NUMERIC_LIST_ITEMS : MAX_LIST_ITEMS;
+    const bool tiles = is_tile_list(list);
+    // A tile query can match every cell of the largest map.
+    size_t limit = numeric ? MAX_NUMERIC_LIST_ITEMS : tiles ? ARCADE_TILEMAP_CELLS : MAX_LIST_ITEMS;
     if (needed > limit) {
         SDL_SetError("%s:%d: Arcade list exceeds %zu entries", source, line, limit);
         fail("Grow Arcade list");
     }
     const size_t width = list_item_size(list);
     const bool text = list->kind == ARCADE_LIST_TEXT;
-    size_t *tracked = numeric ? &numeric_list_bytes : text ? &text_list_bytes : NULL;
+    size_t *tracked = numeric ? &numeric_list_bytes : text ? &text_list_bytes : tiles ? &tile_list_bytes : NULL;
     if (tracked) {
-        const unsigned byte_limit = numeric ? MAX_NUMERIC_LIST_BYTES : MAX_TEXT_LIST_BYTES;
+        const unsigned byte_limit = numeric ? MAX_NUMERIC_LIST_BYTES : text ? MAX_TEXT_LIST_BYTES : MAX_TILE_LIST_BYTES;
         const size_t available = list->capacity + (byte_limit - *tracked) / width;
         if (needed > available) {
-            SDL_SetError("%s:%d: Arcade %s lists exceed %u bytes", source, line, numeric ? "numeric" : "text", byte_limit);
+            SDL_SetError("%s:%d: Arcade %s lists exceed %u bytes", source, line,
+                numeric ? "numeric" : text ? "text" : "tile", byte_limit);
             fail("Grow Arcade list");
         }
         if (limit > available) limit = available;
@@ -340,6 +348,12 @@ const struct arcade_image *game_list_image_at(const struct arcade_list *list, in
     return index >= 0 && (size_t)index < list->length ? load_list_item(list, (size_t)index).image : NULL;
 }
 
+struct arcade_tilemap *game_list_tilemap_at(const struct arcade_list *list, int32_t index,
+        const char *source, int line) {
+    if (!list) require_list_index(list, index, source, line);
+    return index >= 0 && (size_t)index < list->length ? load_list_item(list, (size_t)index).tilemap : NULL;
+}
+
 static int32_t list_random_index(const struct arcade_list *list, bool allow_empty, const char *source, int line) {
     if (allow_empty && list && !list->length) {
         // The pinned array helper evaluates randomRange(0, length - 1) before indexing.
@@ -515,6 +529,7 @@ static void release_list(struct arcade_list **link) {
     struct arcade_list *list = *link;
     *link = list->next;
     if (is_numeric_list(list)) numeric_list_bytes -= list->capacity * list_item_size(list);
+    if (is_tile_list(list)) tile_list_bytes -= list->capacity * list_item_size(list);
     if (list->kind == ARCADE_LIST_TEXT) text_list_bytes -= list->capacity * sizeof(struct arcade_text_value);
     free(list->items);
     free(list);

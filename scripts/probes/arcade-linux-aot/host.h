@@ -9,6 +9,7 @@
 
 #define ARCADE_MAX_TILE_OVERLAP_HANDLERS 64
 #define ARCADE_MAX_WORLD_MAPS 32
+#define ARCADE_MAX_TILEMAP_COPY_BYTES ((size_t)64 * 1024 * 1024)
 
 struct arcade_list;
 
@@ -91,7 +92,7 @@ void game_fill_image_polygon4(const struct arcade_image *image, const int32_t po
     const char *source, int line);
 void game_track_image_bindings(const struct arcade_image *const *const *bindings, size_t count);
 
-enum { ARCADE_TILE_LIMIT = 256, ARCADE_TILEMAP_CELLS = 16384 };
+enum { ARCADE_TILE_LIMIT = 256, ARCADE_TILEMAP_CELLS = 256 * 256 };
 
 struct arcade_tilemap {
     int width, height, size;
@@ -116,6 +117,8 @@ void game_register_wall_hit(int32_t kind, arcade_location_callback callback);
 void game_register_legacy_wall_hit(int32_t kind, int32_t color, arcade_location_callback callback);
 int game_require_other_wall_sprite(int slot, const char *source, int line);
 void game_set_tilemap(struct arcade_tilemap *map);
+struct arcade_tilemap *game_copy_tilemap(const struct arcade_tilemap *map, const char *source, int line);
+struct arcade_tilemap *game_require_tilemap(struct arcade_tilemap *map, const char *source, int line);
 void game_set_legacy_tilemap(const struct arcade_image *image, int32_t size, const char *source, int line);
 void game_define_legacy_tile(int32_t index, const struct arcade_image *image, bool wall);
 void game_place_on_legacy_color(int32_t slot, int32_t index);
@@ -578,9 +581,11 @@ struct arcade_list_item {
     double real;
     uint8_t boolean_cell;
     struct arcade_list *list;
+    struct arcade_tilemap *tilemap;
 };
 enum arcade_list_kind { ARCADE_LIST_NUMBER, ARCADE_LIST_SPRITE, ARCADE_LIST_IMAGE, ARCADE_LIST_ROWS, ARCADE_LIST_BYTES,
-    ARCADE_LIST_BOOLEAN, ARCADE_LIST_BOOLEAN_ROWS, ARCADE_LIST_LEGACY_TILE, ARCADE_LIST_TEXT, ARCADE_LIST_REAL, ARCADE_LIST_LOCATION };
+    ARCADE_LIST_BOOLEAN, ARCADE_LIST_BOOLEAN_ROWS, ARCADE_LIST_LEGACY_TILE, ARCADE_LIST_TEXT, ARCADE_LIST_REAL, ARCADE_LIST_LOCATION,
+    ARCADE_LIST_TILEMAP };
 /* Sparse Boolean lists preserve holes separately from a stored false value. */
 enum arcade_boolean_cell { ARCADE_BOOLEAN_MISSING, ARCADE_BOOLEAN_FALSE, ARCADE_BOOLEAN_TRUE };
 /* Numeric lists use int32_t or double. Buffers and Boolean lists use bytes. Other lists use arcade_list_item. */
@@ -617,6 +622,8 @@ int32_t game_list_text_index_of(const struct arcade_list *list, struct arcade_te
                                 const char *source, int line);
 double game_list_number_for_ordering(const struct arcade_list *list, int32_t index, const char *source, int line);
 const struct arcade_image *game_list_image_at(const struct arcade_list *list, int32_t index,
+    const char *source, int line);
+struct arcade_tilemap *game_list_tilemap_at(const struct arcade_list *list, int32_t index,
     const char *source, int line);
 struct arcade_list_item game_list_pick_random(const struct arcade_list *list, bool allow_empty, const char *source, int line);
 void game_list_set(struct arcade_list *list, int32_t index, struct arcade_list_item value,
