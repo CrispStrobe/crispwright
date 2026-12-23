@@ -5,7 +5,7 @@ import {openCodeActions} from './lib-code-actions.mjs';
 import {typeIntoEditor} from './lib/type-into-editor.mjs';
 
 const url = process.argv[2];
-assert.ok(url, 'Pass the URL of the assembled Brickwright frontend');
+assert.ok(url, 'Pass the URL of the assembled CrispWright frontend');
 const browser = process.env.BW_BROWSER_ENGINE === 'webkit' ?
     await webkit.launch() : await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
 const app = async ({hideRightPane = true} = {}) => {
@@ -28,7 +28,7 @@ try {
     const codeMenu = arduboy.getByTestId('bw-code-actions-menu');
     await codeMenu.getByRole('button', {name: /To blocks$/i}).click();
     await arduboy.waitForFunction(() => {
-        const runtime = window.__brickwrightStore?.getState().scratchGui.vm.runtime;
+        const runtime = window.__crispwrightStore?.getState().scratchGui.vm.runtime;
         return runtime?.stc?.device === 'arduboy' &&
             Object.values(runtime.getTargetForStage()?.blocks?._blocks || {}).some(block => block.opcode === 'data_setvariableto');
     });

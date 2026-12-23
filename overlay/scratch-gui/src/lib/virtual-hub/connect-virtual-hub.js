@@ -46,13 +46,13 @@ export async function connectVirtualHub ({host = globalThis, extensionId = 'the 
             () => connectVirtualBtClassic({vm, extensionId, peripheralId, timeoutMs, wait}));
     }
     if (!hubState) throw new Error(`The virtual hub for ${extensionId} is unavailable.`);
-    const previous = host.__brickwrightChooseVirtualBluetooth;
+    const previous = host.__crispwrightChooseVirtualBluetooth;
     const superseded = virtualChoosers.get(previous);
     if (superseded) superseded.retired = true;
     const lease = {previous, retired: false};
     let selected = false;
     const assertCurrent = () => {
-        if (lease.retired || host.__brickwrightChooseVirtualBluetooth !== chooser) {
+        if (lease.retired || host.__crispwrightChooseVirtualBluetooth !== chooser) {
             throw new DOMException('The virtual hub connection was superseded.', 'AbortError');
         }
     };
@@ -67,7 +67,7 @@ export async function connectVirtualHub ({host = globalThis, extensionId = 'the 
     chooser.virtualOnly = true;
     chooser.offers = peripheral => peripheral.hubState === hubState;
     virtualChoosers.set(chooser, lease);
-    host.__brickwrightChooseVirtualBluetooth = chooser;
+    host.__crispwrightChooseVirtualBluetooth = chooser;
     try {
         if (connected()) {
             await disconnect();
@@ -84,10 +84,10 @@ export async function connectVirtualHub ({host = globalThis, extensionId = 'the 
         if (!selected || !connected()) throw new Error(`No connection from ${extensionId} to its virtual hub.`);
     } finally {
         lease.retired = true;
-        if (host.__brickwrightChooseVirtualBluetooth === chooser) {
+        if (host.__crispwrightChooseVirtualBluetooth === chooser) {
             let restore = previous;
             while (virtualChoosers.get(restore)?.retired) restore = virtualChoosers.get(restore).previous;
-            host.__brickwrightChooseVirtualBluetooth = restore;
+            host.__crispwrightChooseVirtualBluetooth = restore;
         }
     }
 }

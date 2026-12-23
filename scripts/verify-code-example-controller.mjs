@@ -7,7 +7,7 @@ import {openCodeActions, selectCodeLanguage} from './lib-code-actions.mjs';
 import pybadgeLessons from '../overlay/scratch-gui/src/lib/code-example-pybadge-basic.js';
 
 const url = process.argv[2];
-assert.ok(url, 'Pass the assembled Brickwright URL');
+assert.ok(url, 'Pass the assembled CrispWright URL');
 const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
 try {
     const page = await browser.newPage({viewport: {width: 1200, height: 900}, locale: 'en-US', serviceWorkers: 'block'});
@@ -56,7 +56,7 @@ try {
     await run.click();
     await dock.getByTestId('bw-ctl-button-next').waitFor();
     await page.waitForFunction(() => {
-        const stage = window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage();
+        const stage = window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage();
         return Object.values(stage.variables).some(variable => variable.name === 'screen' && Number(variable.value) > 0);
     });
     await showCircuit();
@@ -71,7 +71,7 @@ try {
     assert.equal(await page.getByTestId('bw-device-select').inputValue(), 'arcade');
     assert.equal(await dock.getByTestId('bw-ctl-button-next').isVisible(), false);
     await page.waitForFunction(() => {
-        const panel = window.__brickwrightStore.getState().scratchGui.vm.runtime.controllerPanel;
+        const panel = window.__crispwrightStore.getState().scratchGui.vm.runtime.controllerPanel;
         return panel && !panel.getWidget('next');
     });
     assert.equal(await page.getByTestId('bw-code-animation-insert-menu').count(), 0);
@@ -97,7 +97,7 @@ try {
     const settings = arcade.getByTestId('bw-arcade-settings');
     await settings.click();
     await light.fill('27');
-    await page.waitForFunction(() => window.__brickwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState.light === 27);
+    await page.waitForFunction(() => window.__crispwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState.light === 27);
     await arcade.getByRole('slider', {name: 'Tilt X'}).waitFor();
     await arcade.getByRole('slider', {name: 'Tilt Y'}).waitFor();
     await settings.click();
@@ -121,7 +121,7 @@ try {
         if (screen.width < bounds.width * 0.85) throw new Error('Arcade display should use the available width');
     });
     await page.evaluate(() => {
-        const runtime = window.__brickwrightStore.getState().scratchGui.vm.runtime;
+        const runtime = window.__crispwrightStore.getState().scratchGui.vm.runtime;
         runtime.once('PROJECT_START', () => { window.__bwArcadeWidgetRan = true; });
     });
     await arcade.getByTestId('bw-arcade-run').click();
@@ -190,7 +190,7 @@ try {
     await page.getByTestId('bw-pixel-animation-name').fill('Controller test timeline');
     await page.getByTestId('bw-pixel-publish-animation').click();
     await page.waitForFunction(() => [
-        ...window.__brickwrightStore.getState().scratchGui.vm.runtime.bwArcadeAnimationResources?.values() || []
+        ...window.__crispwrightStore.getState().scratchGui.vm.runtime.bwArcadeAnimationResources?.values() || []
     ].some(resource => resource.name === 'Controller test timeline'));
     await page.getByRole('tab', {name: 'Code', exact: true}).click();
     await page.getByTestId('bw-code-animation-insert-menu').click();
@@ -227,7 +227,7 @@ try {
         await arcade.waitFor();
         await run.click();
         await page.waitForFunction(expected => {
-            const runtime = window.__brickwrightStore.getState().scratchGui.vm.runtime;
+            const runtime = window.__crispwrightStore.getState().scratchGui.vm.runtime;
             return runtime.bwDeviceId === expected && new Set(runtime.bwArcadeDeviceState?.sceneFrame?.pixels).size > 1;
         }, machine);
         await arcade.waitFor();

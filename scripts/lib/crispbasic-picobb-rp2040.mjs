@@ -7,7 +7,7 @@
 // emulator clock, the time origin is the CPU's own read of the RP2040 TIMER
 // (TIMERAWL) that the library performs when a run first uses it, electrical
 // effects are read from cw-board's circuit solver, and program output is the
-// UART0 transcript. The program is entered exactly as Brickwright's Pico
+// UART0 transcript. The program is entered exactly as CrispWright's Pico
 // route types it: one line per PicoBB prompt, then RUN.
 import {picoBasicProfileCommands} from '../../overlay/scratch-gui/src/lib/bw-machines/pico-basic-source.js';
 import {parseUF2, FLASH_BASE} from 'cw-board/uf2.js';

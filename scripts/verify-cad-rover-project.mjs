@@ -7,7 +7,7 @@ import {resolve} from 'node:path';
 import JSZip from 'jszip';
 import {CAD_ROVER_PROGRAM} from './create-cad-rover-project.mjs';
 import {parseCadRoverDocument, assertCadRoverProgram} from './lib/cad-rover-contract.mjs';
-import {inspectBrickwrightState} from '../overlay/scratch-gui/src/lib/bw-project-bundle.js';
+import {inspectCrispwrightState} from '../overlay/scratch-gui/src/lib/bw-project-bundle.js';
 
 const input = process.argv[2];
 if (!input) throw new Error('Usage: node --import ./scripts/lib/register-gui-scope.mjs scripts/verify-cad-rover-project.mjs <example-directory>');
@@ -34,5 +34,5 @@ assert.equal(await archive.file('brickwright/tt-rover-program.txt').async('text'
 for (const name of files.filter(name => name.endsWith('LICENSE.txt') || name.endsWith('CLAUSE.txt'))) {
     assert.equal(await archive.file(`brickwright/licenses/${name}`).async('text'), await readFile(resolve(base, name), 'utf8'));
 }
-assert.notEqual((await inspectBrickwrightState(bytes)).outcome, 'invalid');
+assert.notEqual((await inspectCrispwrightState(bytes)).outcome, 'invalid');
 console.log(`PASS complete Scout TT project: exact CAD bytes, free-base A/B drive contract, executable program, notices and ${files.length} hashes; independently validated with SDK ${sdk.commit}`);

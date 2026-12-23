@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 export async function waitForArcadeStageFrame(page, expected, {timeout = 10000} = {}) {
     assert.equal(expected.length, 160 * 120, 'Original screen must contain the full Arcade frame');
     const frame = await page.waitForFunction(expected => {
-        const renderer = window.__brickwrightStore?.getState()?.scratchGui?.vm?.runtime?.renderer;
+        const renderer = window.__crispwrightStore?.getState()?.scratchGui?.vm?.runtime?.renderer;
         if (!renderer?.canvas?.width || !renderer.canvas.height) return false;
         const canvas = document.createElement('canvas');
         canvas.width = renderer.canvas.width; canvas.height = renderer.canvas.height;

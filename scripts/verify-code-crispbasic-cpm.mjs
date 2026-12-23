@@ -5,7 +5,7 @@ import {selectCodeLanguage} from './lib-code-actions.mjs';
 import {typeIntoEditor} from './lib/type-into-editor.mjs';
 
 const url = process.argv[2];
-assert.ok(url, 'Pass a Brickwright URL with the packaged CrispBASIC and ACK compilers');
+assert.ok(url, 'Pass a CrispWright URL with the packaged CrispBASIC and ACK compilers');
 const browser = await chromium.launch({headless: true, executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
 try {
     const page = await browser.newPage({viewport: {width: 1650, height: 1050}, locale: 'en-US', serviceWorkers: 'block'});

@@ -38,7 +38,7 @@ const server = createServer(async (request, response) => {
     const path = new URL(request.url, 'http://127.0.0.1').pathname;
     const send = (type, data) => response.writeHead(200, {'Content-Type': type, 'Cache-Control': 'no-store'}).end(data);
     try {
-        if (path === '/') return send('text/html', '<!doctype html><title>Brickwright MOS</title><link rel="icon" href="data:,"><script type="importmap">{"imports":{"cw-board/":"/board/"}}</script>');
+        if (path === '/') return send('text/html', '<!doctype html><title>CrispWright MOS</title><link rel="icon" href="data:,"><script type="importmap">{"imports":{"cw-board/":"/board/"}}</script>');
         if (path === '/shell.js') {
             // Cache only the previously imported editor and machine modules.
             // An offline compile must retrieve the adapter and tools from IndexedDB.

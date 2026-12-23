@@ -1,7 +1,7 @@
 // Scratch reuses one BlockUtility. A synchronous nested thread must restore
 // that shared utility before its caller's remaining cached operations run.
 export function patchNestedExecuteContext(source) {
-    const marker = '// Brickwright: restore the shared utility after synchronous nested execution.';
+    const marker = '// CrispWright: restore the shared utility after synchronous nested execution.';
     if (source.includes(marker)) return source;
     const anchor = 'module.exports = execute;';
     if (source.split(anchor).length !== 2) throw new Error('execute.js nested context export anchor missing or ambiguous');

@@ -15,7 +15,7 @@
 // so a slow machine runs the whole program slower (the status line shows the
 // real-time factor) instead of letting the program's `wait`s outrun the world.
 //
-// The model is saved with the project (C8) the way every other Brickwright
+// The model is saved with the project (C8) the way every other CrispWright
 // surface is (lib/bw-project-bundle.js): one localStorage key, carried as the
 // bundle's `simLab` section. On `bw-project-bundle-collect` the pane writes
 // the model it shows; on mount and on `bw-project-bundle-loaded` it opens the
@@ -1680,7 +1680,7 @@ class SimLabPane extends React.Component {
         const current = () => !this.disposed && this.modelSaveRequest === request && this.props?.vm === vm &&
             this.editor === editor && this.session === session && this.loadToken === loadToken;
         const name = isStorableName(this.state.modelFile) ? this.state.modelFile : 'my-model.ldr';
-        // The model's own author line (an imported model's stays: Brickwright would make it one of ours).
+        // The model's own author line (an imported model's stays: CrispWright would make it one of ours).
         const author = model.attribution?.author ||
             /^[ \t]*0[ \t]+Author:[ \t]*([^\r\n]+)$/im.exec(this.opened?.text || '')?.[1]?.trim();
         try {

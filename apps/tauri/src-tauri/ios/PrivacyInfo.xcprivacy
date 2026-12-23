@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
   <!-- Privacy manifest, required by Apple since iOS 17 for apps that touch a
-       "Required Reason API". Brickwright itself does not call these, but
+       "Required Reason API". CrispWright itself does not call these, but
        Tauri's core plugins do (preferences, the offline asset cache, download
        packs), and the requirement covers the whole binary. Missing or
        incomplete = upload rejection at validation time.

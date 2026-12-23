@@ -302,7 +302,7 @@ for (const [label, kind, boardKey, paired] of [
         assert.deepEqual(events, [], 'an earlier circuit cannot deliver the queued ROM');
         ready(data, board);
         assert.equal(host.props.vm.runtime.circuitBoard, board);
-        assert.deepEqual(events.map(event => event.type), ['bw-board-ready', 'bw-machine-media-load']);
+        assert.deepEqual(events.map(event => event.type), ['cw-board-ready', 'bw-machine-media-load']);
         assert.equal(events[1].detail, media);
         assert.equal(media[boardKey], board);
         assert.equal(media.startPaused, !paired);
@@ -318,7 +318,7 @@ for (const [label, replace] of [
 ]) {
     test(`board-ready listeners that replace ${label} cancel the queued ROM and source attachment`, () => {
         const {events, host, ready} = wiredGalleryHost((event, owner) => {
-            if (event.type === 'bw-board-ready') replace(owner);
+            if (event.type === 'cw-board-ready') replace(owner);
         });
         const data = host.state.circuitData = {};
         const cancelled = [];
@@ -327,7 +327,7 @@ for (const [label, replace] of [
         const media = {kind: 'eater6502', bootCompletion: {cancel: () => cancelled.push('ROM')}};
         host._wiredExample = {data, media, attachment, isCurrent: () => true};
         ready(data, {});
-        assert.deepEqual(events.map(event => event.type), ['bw-board-ready']);
+        assert.deepEqual(events.map(event => event.type), ['cw-board-ready']);
         assert.deepEqual(cancelled, ['source', 'ROM']);
     });
 }

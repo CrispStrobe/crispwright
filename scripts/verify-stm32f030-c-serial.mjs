@@ -6,7 +6,7 @@ import {chromium} from 'playwright';
 import {selectCodeLanguage} from './lib-code-actions.mjs';
 
 const [url] = process.argv.slice(2);
-assert.ok(url, 'Pass the assembled Brickwright URL.');
+assert.ok(url, 'Pass the assembled CrispWright URL.');
 const endpoint = 'https://stc-compiler.vercel.app/compile';
 const {images} = JSON.parse(readFileSync(new URL('../test/fixtures/stm32f030-c-starters.json', import.meta.url)));
 const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});

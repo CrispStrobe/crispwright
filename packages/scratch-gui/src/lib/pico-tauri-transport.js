@@ -1,4 +1,4 @@
-// Brickwright: the Tauri half of Pico deploy. picoRepl (sb3-creator's
+// CrispWright: the Tauri half of Pico deploy. picoRepl (sb3-creator's
 // transport-agnostic MicroPython raw-REPL codec) speaks {write, read, close};
 // on the web that transport is WebSerial, here it is four invoke() commands
 // backed by the Rust serialport crate — which is what makes deploy work on

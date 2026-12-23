@@ -75,7 +75,7 @@ test('missing primitive or block identity throws instead of empty-passing', () =
 test('serialized browser observer is self-contained and restores the real primitive', () => {
     const vm = setup(args => {vm.runtime.bwArcadeDeviceState.tilemap = args.map;});
     const original = vm.runtime._primitives.arcade_setTilemap;
-    const browser = {__brickwrightStore: {getState: () => ({scratchGui: {vm}})}};
+    const browser = {__crispwrightStore: {getState: () => ({scratchGui: {vm}})}};
     runInNewContext('(' + observeTilemapInstallations.toString() +
         ')({blockId:"saved",expose:true})', browser);
     try {
@@ -88,7 +88,7 @@ test('serialized browser observer is self-contained and restores the real primit
 test('two serialized observers under named globals each keep only their own block (C8)', () => {
     const vm = setup(args => {vm.runtime.bwArcadeDeviceState.tilemap = args.map;});
     const original = vm.runtime._primitives.arcade_setTilemap;
-    const browser = {__brickwrightStore: {getState: () => ({scratchGui: {vm}})}};
+    const browser = {__crispwrightStore: {getState: () => ({scratchGui: {vm}})}};
     const source = '(' + observeTilemapInstallations.toString() + ')';
     runInNewContext(source + '({blockId:"saved",expose:true})', browser);
     runInNewContext(source + '({blockId:"first",expose:"__bwFirstLevelInstallationProof"})', browser);

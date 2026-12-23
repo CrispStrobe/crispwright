@@ -70,7 +70,7 @@ const anchor = () => {
 
 const localeOf = () => {
     try {
-        return window.__brickwrightStore.getState().locales.locale;
+        return window.__crispwrightStore.getState().locales.locale;
     } catch (e) {
         return 'en';
     }

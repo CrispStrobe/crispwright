@@ -54,7 +54,7 @@ function workbench() {
 test('first gallery open waits for the replacement board and hands off exactly once', async () => {
     const {window, circuit, code, runtime, partId, oldPart, install, selections} = workbench();
     const result = circuit.load(partId, {circuitData: {parts: [oldPart]}}, () => true);
-    window.dispatchEvent(new Event('bw-board-ready'));
+    window.dispatchEvent(new Event('cw-board-ready'));
     await Promise.resolve();
     assert.equal(selections.length, 0, 'a previous board can still contain the same part ID');
     const replacement = {...oldPart};
@@ -62,7 +62,7 @@ test('first gallery open waits for the replacement board and hands off exactly o
     install(replacement);
     const replacementModel = runtime.circuitModel;
     runtime.circuitModel = previousModel;
-    window.dispatchEvent(new Event('bw-board-ready'));
+    window.dispatchEvent(new Event('cw-board-ready'));
     runtime.circuitModel = replacementModel;
     assert.equal(await result, true);
     circuit.ready();
@@ -82,7 +82,7 @@ test('superseded loads and parked selections cannot activate a new machine', asy
     const replacement = {...oldPart};
     install(replacement);
     circuit.ready();
-    window.dispatchEvent(new Event('bw-board-ready'));
+    window.dispatchEvent(new Event('cw-board-ready'));
     assert.equal(await result, false);
     assert.equal(selections.length, 0);
 
@@ -108,7 +108,7 @@ test('aborting the launch releases a pending Microtronic board before its ready 
     assert.equal(await result, false);
     install({...oldPart});
     circuit.ready();
-    window.dispatchEvent(new Event('bw-board-ready'));
+    window.dispatchEvent(new Event('cw-board-ready'));
     await Promise.resolve();
     assert.deepEqual(selections, []);
     assert.equal(runtime.bwMicrotronicSelection, undefined);

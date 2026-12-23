@@ -336,7 +336,7 @@ const main = async () => {
     //     and no cycle step, i.e. exactly the two defects under test.
     //  2. Loading the 05-counter example and reading the Blocks tab. The blocks
     //     canvas was empty and the tab said "Costumes" — a SPRITE was selected.
-    //     BrickWright programs live on the STAGE; the program was there all
+    //     CrispWright programs live on the STAGE; the program was there all
     //     along, in a workspace nobody was looking at.
     //  3. Typing an unindented program with no circuit. The debugger refuses:
     //     "needs a program and a chip to drive". A program alone is not a
@@ -398,7 +398,7 @@ const main = async () => {
     // one; a store that never populates still fails, and says which half.
     const selectedStage = await waitFor(
         () => page.evaluate(() => {
-            const state = window.__brickwrightStore?.getState();
+            const state = window.__crispwrightStore?.getState();
             const vm = state?.scratchGui?.vm;
             const targets = vm?.runtime?.targets || [];
             const stage = targets.find(target => target && target.isStage);

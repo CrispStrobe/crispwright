@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Install Brickwright's app icons into the generated mobile projects.
+ * Install CrispWright's app icons into the generated mobile projects.
  *
  * THE DEFECT
  * ----------

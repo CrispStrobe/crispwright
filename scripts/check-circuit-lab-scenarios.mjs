@@ -1,5 +1,5 @@
 // Run sb3-creator's authored scenario tests against the engine and Circuit
-// model used by Brickwright. Prove that each test opens the gallery's file
+// model used by CrispWright. Prove that each test opens the gallery's file
 // before treating a supplier result as evidence for the shipped lesson.
 import {spawn} from 'node:child_process';
 import {readFile} from 'node:fs/promises';

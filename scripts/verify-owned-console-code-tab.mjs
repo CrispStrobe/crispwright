@@ -4,7 +4,7 @@
 /**
  * Rendered Code-tab acceptance for the owned console JavaScript contract.
  *
- * Run against an actual built Brickwright editor, for example:
+ * Run against an actual built CrispWright editor, for example:
  *   PROOF_URL=http://localhost:8617/ node scripts/verify-owned-console-code-tab.mjs
  *
  * BW_BROWSER selects a Chromium executable. BW_BROWSER_RUNTIME_ROOT may point
@@ -226,19 +226,19 @@ const screenshot = async name => {
     report.screenshots.push(path.basename(file));
 };
 const vmGraph = () => page.evaluate(() => {
-    const vm = window.__brickwrightStore.getState().scratchGui.vm;
+    const vm = window.__crispwrightStore.getState().scratchGui.vm;
     const project = JSON.parse(vm.toJSON());
     return project.targets.map(target => ({isStage: target.isStage, name: target.name,
         blocks: target.blocks, variables: target.variables, lists: target.lists,
         broadcasts: target.broadcasts, comments: target.comments}));
 });
 const fileOpen = async file => {
-    const previousTarget = await page.evaluate(() => window.__brickwrightStore.getState().scratchGui.vm.editingTarget?.id);
+    const previousTarget = await page.evaluate(() => window.__crispwrightStore.getState().scratchGui.vm.editingTarget?.id);
     await page.getByText('File', {exact: true}).click();
     await page.getByText('Load from your computer', {exact: true}).click();
     await page.locator('body > input[type="file"][accept*=".sb3"]').setInputFiles(file);
     await page.waitForFunction(previous => {
-        const target = window.__brickwrightStore.getState().scratchGui.vm.editingTarget;
+        const target = window.__crispwrightStore.getState().scratchGui.vm.editingTarget;
         return target && target.id !== previous;
     }, previousTarget, {timeout: 30000});
 };
@@ -252,7 +252,7 @@ const fileSave = async name => {
     const bytes = await fs.readFile(file);
     const zip = await JSZip.loadAsync(bytes);
     const bundleEntry = zip.file('brickwright/state.json');
-    assert(bundleEntry, 'actual File Save includes the Brickwright project bundle');
+    assert(bundleEntry, 'actual File Save includes the CrispWright project bundle');
     const bundle = JSON.parse(await bundleEntry.async('text'));
     return {file, sha256: sha256(bytes), bundle};
 };
@@ -422,7 +422,7 @@ try {
         }
         await fs.writeFile(fixtureArchive, await zip.generateAsync({type: 'nodebuffer', compression: 'DEFLATE'}));
         await fileOpen(fixtureArchive);
-        await page.waitForFunction(() => window.__brickwrightStore.getState().scratchGui.vm.runtime.targets
+        await page.waitForFunction(() => window.__crispwrightStore.getState().scratchGui.vm.runtime.targets
             .some(target => target.getName() === 'BooleanConsole'), null, {timeout: 30000});
         await openCode();
         await chooseOwned();

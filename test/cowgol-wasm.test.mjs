@@ -602,7 +602,7 @@ end sub;
 check(0x8000 as int16, 1);
 `;
     const module = await compileCowgol(source, 'em22', {local, fetcher: network});
-    // Like a real 8086, Brickwright's bench raises the divide error for the
+    // Like a real 8086, CrispWright's bench raises the divide error for the
     // minimum signed quotient and resumes after IDIV. Require the guards in
     // the emitted EM so the artifact never reaches IDIV for a divisor of one.
     const em = new TextDecoder().decode(module.bytes);

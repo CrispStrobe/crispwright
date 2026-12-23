@@ -3,7 +3,7 @@ import paper from '@scratch/paper';
 import {getAllSelectableRootItems, setItemSelection, clearSelection} from '../selection';
 
 /**
- * Brickwright: the model behind the objects tree.
+ * CrispWright: the model behind the objects tree.
  *
  * Upstream's only notion of stacking is four bring-forward/send-back buttons, which means you can
  * only reason about z-order by clicking and looking. This exposes the layer's children as a list

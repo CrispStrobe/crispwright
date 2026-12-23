@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: BSD-3-Clause
 // Copyright (c) 2026 CrispStrobe
-export const NOTICE = {"name":"Brickwright authored material parts","licence":"BSD-3-Clause","holder":"CrispStrobe"};
+export const NOTICE = {"name":"CrispWright authored material parts","licence":"BSD-3-Clause","holder":"CrispStrobe"};
 import {readFileSync,readdirSync} from 'node:fs';import {createHash} from 'node:crypto';import {fileURLToPath} from 'node:url';import {join,dirname} from 'node:path';
 import {OWNED_PART_FILES} from '../overlay/scratch-gui/src/lib/bw-sim/ldraw/owned-parts.js';
 const ROOT=join(dirname(fileURLToPath(import.meta.url)),'..');

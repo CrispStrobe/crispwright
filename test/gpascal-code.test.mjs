@@ -37,7 +37,7 @@ function board () {
 
 test('the 6502 Breadboard G-Pascal gallery has twelve distinct, executable lessons', async t => {
     const expected = {
-        greeting: 'Hello, Brickwright!',
+        greeting: 'Hello, CrispWright!',
         'rectangle-area': '42',
         'count-up': '1\n2\n3\n4\n5',
         'count-down': '5\n4\n3\n2\n1\nGo!',

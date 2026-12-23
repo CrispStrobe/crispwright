@@ -40,7 +40,7 @@ const defaultProject = translator => {
     }, {
         // ONE asset, named by the md5 of its own bytes, for both costumes.
         //
-        // It used to be two: the artwork was swapped for the Brickwright robot
+        // It used to be two: the artwork was swapped for the CrispWright robot
         // in 0d58e52be but kept upstream's filenames, so the app registered
         // robot bytes under `bcf454ac…` and `0fb9be3e…` — which are Scratch's
         // Cat-a and Cat-b, still referenced by name in libraries/costumes.json

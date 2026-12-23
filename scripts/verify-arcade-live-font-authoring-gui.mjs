@@ -65,14 +65,14 @@ const fresh = async () => {
     artifacts.attach(tab);
     await tab.addInitScript(() => { localStorage.clear(); sessionStorage.clear(); localStorage.setItem('bw-starter-v1-complete', '1'); localStorage.setItem('bw-right-pane-hidden', '0'); });
     await tab.goto(base, {waitUntil: 'domcontentloaded', timeout: 90000});
-    await tab.waitForFunction(() => !!window.__brickwrightStore?.getState()?.scratchGui?.vm, null, {timeout: 60000});
-    await tab.evaluate(() => { window.__bwFontErrors = []; window.__brickwrightStore.getState().scratchGui.vm.runtime.on('BLOCKS_ERROR', error => window.__bwFontErrors.push(String(error))); });
+    await tab.waitForFunction(() => !!window.__crispwrightStore?.getState()?.scratchGui?.vm, null, {timeout: 60000});
+    await tab.evaluate(() => { window.__bwFontErrors = []; window.__crispwrightStore.getState().scratchGui.vm.runtime.on('BLOCKS_ERROR', error => window.__bwFontErrors.push(String(error))); });
     return tab;
 };
 const apply = async () => {
-    const prior = await page.evaluate(() => window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage()?.id);
+    const prior = await page.evaluate(() => window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage()?.id);
     await page.getByRole('button', {name: /To blocks/}).first().click();
-    await page.waitForFunction(id => { const next = window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage()?.id; return Boolean(next && next !== id); }, prior);
+    await page.waitForFunction(id => { const next = window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage()?.id; return Boolean(next && next !== id); }, prior);
     await waitForBlocksLoaded(page);
     await page.getByRole('tab', {name: 'Blocks', exact: true}).click();
     await page.waitForFunction(() => window.Blockly?.getMainWorkspace()?.getAllBlocks(false).some(block => block.type === 'arcade_fontMetric'));
@@ -120,12 +120,12 @@ const editMenu = async (spec, choice, required) => {
     report.journeys.push({action: 'visible dropdown edit', opcode: spec.opcode, choice, labels});
 };
 const observe = () => page.evaluate(() => {
-    const vm = window.__brickwrightStore.getState().scratchGui.vm;
+    const vm = window.__crispwrightStore.getState().scratchGui.vm;
     const variables = Object.fromEntries(vm.runtime.targets.filter(t => t.isOriginal).flatMap(t => Object.values(t.variables)).map(v => [v.name.replace(/^(?:Game_)+/, ''), v.value]));
     return {variables, errors: window.__bwFontErrors};
 });
 const waitSample = sample => page.waitForFunction(sample => {
-    const variables = Object.fromEntries(window.__brickwrightStore.getState().scratchGui.vm.runtime.targets.filter(t => t.isOriginal).flatMap(t => Object.values(t.variables)).map(v => [v.name.replace(/^(?:Game_)+/, ''), v.value]));
+    const variables = Object.fromEntries(window.__crispwrightStore.getState().scratchGui.vm.runtime.targets.filter(t => t.isOriginal).flatMap(t => Object.values(t.variables)).map(v => [v.name.replace(/^(?:Game_)+/, ''), v.value]));
     return Object.entries(sample).every(([key, value]) => variables[key] === value);
 }, sample);
 const compareFrame = async original => {
@@ -152,7 +152,7 @@ try{
     // Retargeting loads a new project asynchronously. Wait for its visible
     // completion before opening a file owned by that new stage.
     await waitForBlocksLoaded(page, {timeout: 60000});
-    await page.waitForFunction(() => window.__brickwrightStore?.getState()?.scratchGui?.vm?.runtime?.bwDeviceId === 'arcade' && document.querySelector('[data-testid="bw-open-file"] input[type=file]')?.disabled === false);
+    await page.waitForFunction(() => window.__crispwrightStore?.getState()?.scratchGui?.vm?.runtime?.bwDeviceId === 'arcade' && document.querySelector('[data-testid="bw-open-file"] input[type=file]')?.disabled === false);
     await openFile(fixture); await apply();
  const schema=await page.evaluate(()=>window.Blockly.getMainWorkspace().getAllBlocks(false).filter(b=>b.type==='arcade_fontMetric').map(b=>({id:b.id,FONT:b.getFieldValue('FONT'),PROPERTY:b.getFieldValue('PROPERTY'),fontInput:!!b.getInput('FONT')?.connection,propertyInput:!!b.getInput('PROPERTY')?.connection})));
  assert.equal(schema.length,6);for(const item of schema){assert.equal(item.fontInput,false);assert.equal(item.propertyInput,false);}report.fieldSchema=schema;
@@ -165,7 +165,7 @@ try{
  const code=await readCode();report.codeFromBlocks=code;const needle='set h5 to (arcade font "font8" metric "charWidth")';assert.equal(code.split(needle).length,2);
  const edited=code.replace(needle,'set h5 to (arcade font "font8" metric "charHeight")');await editor().click();await page.keyboard.press('Control+a');await page.keyboard.insertText(edited);assert.equal(await readCode(),edited);report.editedCode=edited;await apply();await cycle('visible-Code-to-Blocks','code',fontAuthoringFiles('code'));
  await page.getByText('File',{exact:true}).first().click();const[download]=await Promise.all([page.waitForEvent('download'),page.getByText('Save to your computer',{exact:true}).click()]);const archive=path.join(out,'font-authoring.sb3');await download.saveAs(archive);const bytes=await readFile(archive),zip=await JSZip.loadAsync(bytes);assert.ok(zip.file('project.json'));report.sb3={sha256:digest(bytes),bytes:bytes.length};
- await artifacts.drain();await page.context().close();page=await fresh();await page.getByText('File',{exact:true}).first().click();const chooser=page.waitForEvent('filechooser');await page.getByText('Load from your computer',{exact:true}).click();await(await chooser).setFiles(archive);await page.waitForFunction(()=>typeof window.__brickwrightStore.getState().scratchGui.vm.runtime._primitives.arcade_fontMetric==='function');await cycle('fresh-SB3-reopen','code',fontAuthoringFiles('code'));
+ await artifacts.drain();await page.context().close();page=await fresh();await page.getByText('File',{exact:true}).first().click();const chooser=page.waitForEvent('filechooser');await page.getByText('Load from your computer',{exact:true}).click();await(await chooser).setFiles(archive);await page.waitForFunction(()=>typeof window.__crispwrightStore.getState().scratchGui.vm.runtime._primitives.arcade_fontMetric==='function');await cycle('fresh-SB3-reopen','code',fontAuthoringFiles('code'));
  await codeTab();await page.getByRole('button',{name:/From blocks/}).first().click();await page.waitForFunction(()=>document.querySelector('[data-testid="bw-code-editor"] .cm-content')?.cmTile.root.view.state.doc.toString().includes('set h5 to (arcade font "font8" metric "charHeight")'));
  await openCodeActions(page);const[exported]=await Promise.all([page.waitForEvent('download'),page.getByTestId('bw-makecode-arcade-export').click()]);const exportedPath=path.join(out,'font-authoring-export.mkcd');await exported.saveAs(exportedPath);const exportedBytes=await readFile(exportedPath),embedded=await readMakeCodeProjectText(exportedBytes.toString('utf8'),'mkcd');report.export={sha256:digest(exportedBytes),bytes:exportedBytes.length};await original(embedded.files,'code');await openFile(exportedPath);await apply();await cycle('actual-export-reimport','code',embedded.files);
  await artifacts.drain();assert.deepEqual(report.bundleFailures||[],[]);assert.ok(report.bundleObservations.length);assert.deepEqual(report.pageErrors,[]);await page.screenshot({path:path.join(out,'font-authoring.png')});report.status='passed';

@@ -46,7 +46,7 @@ try {
     } finally {
         terminal.dispose();
     }
-    console.log('The staged Vercel handler compiled with its bundled cc65 and ran in Brickwright’s KIM-1 terminal.');
+    console.log('The staged Vercel handler compiled with its bundled cc65 and ran in CrispWright’s KIM-1 terminal.');
 } finally {
     await new Promise(resolveClose => server.close(resolveClose));
 }

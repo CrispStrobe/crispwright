@@ -40,7 +40,7 @@ pub async fn download_machine_media(artifact_id: String) -> Result<tauri::ipc::R
         .get(&artifact_id)
         .ok_or_else(|| format!("Unknown machine media: {artifact_id}"))?;
     let client = reqwest::Client::builder()
-        .user_agent("Brickwright")
+        .user_agent("CrispWright")
         .timeout(Duration::from_secs(120))
         .redirect(reqwest::redirect::Policy::custom(|attempt| {
             // The only cross-host redirect required by the pinned catalog is

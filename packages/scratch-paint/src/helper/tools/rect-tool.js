@@ -95,7 +95,7 @@ class RectTool extends paper.Tool {
             this.rect.remove();
         }
 
-        // Brickwright: snap the two drag corners to the grid, so everything downstream — the
+        // CrispWright: snap the two drag corners to the grid, so everything downstream — the
         // square constraint, the alt/shift positioning — is computed from the snapped values
         // and the finished shape lands on grid lines rather than merely starting on one.
         const downPoint = snapPointToGrid(event.downPoint);

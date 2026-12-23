@@ -1,5 +1,5 @@
 /**
- * The other direction: a BrickWright project → a file MakeCode opens.
+ * The other direction: a CrispWright project → a file MakeCode opens.
  *
  * Two halves, and the second is the surprising one.
  *
@@ -10,7 +10,7 @@
  * other is a round trip that quietly loses a block.
  *
  * **Legacy source HEX.** This module retains the historical uncompressed
- * source-only container for Brickwright readers and callers. A successful
+ * source-only container for CrispWright readers and callers. A successful
  * self-roundtrip does not establish original MakeCode editor acceptance:
  * the live Arcade editor rejected this container during qualification.
  * GUI downloads and the to-project CLI use project-file.js to write native
@@ -1837,7 +1837,7 @@ const hexRecord = (addr, type, bytes) => {
 export function makeCodeSourceHex (files, opts = {}) {
     const text = JSON.stringify(files);
     const meta = JSON.stringify({
-        name: opts.name || 'BrickWright project',
+        name: opts.name || 'CrispWright project',
         eURL: opts.editorUrl || 'https://makecode.microbit.org/',
         eVER: opts.editorVersion || '0.0.0',
         pxtTarget: opts.target || 'microbit'
@@ -1905,7 +1905,7 @@ export function exportToMakeCode (project, opts = {}) {
         'main.blocks': '',
         'pxt.json': `${JSON.stringify({
             name,
-            description: 'Exported from BrickWright',
+            description: 'Exported from CrispWright',
             // MakeCode's own new-project set (its blocksprj template). It is also
             // the set pxt-microbit ships a precompiled firmware base for, so the
             // same files build a real .hex here (pxt-runtime.js) with no cloud.
@@ -1913,7 +1913,7 @@ export function exportToMakeCode (project, opts = {}) {
             files: ['main.ts', 'main.blocks', 'pxt.json'],
             preferredEditor: 'tsprj'
         }, null, 4)}\n`,
-        'README.md': `# ${name}\n\nExported from BrickWright.\n`
+        'README.md': `# ${name}\n\nExported from CrispWright.\n`
     };
     return {
         hex: makeCodeSourceHex(files, {name, target: opts.target || 'microbit'}),

@@ -323,13 +323,13 @@
           "copy": {
             "en": {
               "action": "Select Circuit adapter, then assemble and load a fresh run with no queued cards. Turn the light-level potentiometer, sample it once with the adapter control, and follow that one card through the decision to the LED. Pause, change the input and distinguish a new queued sample from a newly executed output.",
-              "explain": "This is a modern Brickwright adapter, not historical CARDIAC GPIO. It converts the circuit input over 0–5 V into 0–999 and latches its output high only for the word 001. The potentiometer stands in for a light-level signal.",
+              "explain": "This is a modern CrispWright adapter, not historical CARDIAC GPIO. It converts the circuit input over 0–5 V into 0–999 and latches its output high only for the word 001. The potentiometer stands in for a light-level signal.",
               "hint": "Read the actual sampled card instead of guessing from knob position. An input change or queued card does not itself change the output latch. Check the emitted word, latch and solved LED branch separately; simulation instruction speed is not a historical electrical clock.",
               "manual": "I traced a sampled circuit input to an executed output and the LED"
             },
             "de": {
               "action": "Wähle Schaltungsadapter und lade mit Assemblieren & laden einen neuen Lauf ohne wartende Karten. Drehe das Helligkeitspotentiometer, taste es einmal über den Adapter ab und verfolge diese Karte bis zur Entscheidung und LED. Pausiere, ändere die Eingabe und unterscheide eine neue Karte von einer neu ausgeführten Ausgabe.",
-              "explain": "Dies ist ein moderner Brickwright-Adapter und kein historisches CARDIAC-GPIO. Er wandelt 0–5 V am Schaltungseingang in 0–999 um und hält seinen Ausgang nur für das Wort 001 auf High. Das Potentiometer ersetzt ein Helligkeitssignal.",
+              "explain": "Dies ist ein moderner CrispWright-Adapter und kein historisches CARDIAC-GPIO. Er wandelt 0–5 V am Schaltungseingang in 0–999 um und hält seinen Ausgang nur für das Wort 001 auf High. Das Potentiometer ersetzt ein Helligkeitssignal.",
               "hint": "Lies die tatsächlich abgetastete Karte, statt aus der Knopfstellung zu raten. Eine Eingabeänderung oder neue Karte verändert den Ausgangslatch nicht von selbst. Prüfe Ausgabewort, Latch und berechneten LED-Zweig getrennt; das Simulationstempo ist kein historischer elektrischer Takt.",
               "manual": "Ich habe eine abgetastete Schaltungseingabe bis zur ausgeführten Ausgabe und LED verfolgt"
             }

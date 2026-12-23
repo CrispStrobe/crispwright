@@ -7636,7 +7636,7 @@ SPRITE Caller:
 // Keep each authored Space handler for desktop play and clone only its first
 // (title/start) script behind a delayed green-flag broadcast. This is done in
 // the exported pseudocode rather than in the GUI or VM, so downloaded projects
-// remain self-contained and behave the same outside BrickWright.
+// remain self-contained and behave the same outside CrispWright.
 const addRightPaneGreenFlagStart = source => {
     if (source.includes('__brickwright_start_from_flag') || !source.includes('  WHEN space key pressed:')) {
         return source;

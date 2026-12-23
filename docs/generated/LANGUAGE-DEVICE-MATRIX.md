@@ -219,7 +219,7 @@ question from whether the row agrees with the code.
 | Build Wasm and run with Arcade controls | Scratch stage / In-app | Compile WASI and run with the SDL D-pad and A/B controls in Controller | Configured CrispBASIC Wasm compiler, toolchain access and isolated preview |
 | Build Wasm and run on Arduino Uno circuit | Scratch stage / In-app | Run the compiled program against the Arduino Uno circuit | Configured CrispBASIC Wasm compiler, isolated preview and a circuit with one Arduino Uno |
 | Wasm · WASI | Scratch stage / In-app | Download the compiled Wasm program | Configured CrispBASIC Wasm compiler and toolchain access |
-| Wasm · Brickwright I/O | Scratch stage / In-app | Download the compiled Wasm program | Configured CrispBASIC Wasm compiler and toolchain access |
+| Wasm · CrispWright I/O | Scratch stage / In-app | Download the compiled Wasm program | Configured CrispBASIC Wasm compiler and toolchain access |
 | CrispBASIC | Raspberry Pi Pico | PicoBB firmware and portable BASIC library | PicoBB machine image |
 | CrispBASIC · EM44 (Controller) | None / In-app | Compile and run from BASIC | Packaged CrispBASIC and ACK Wasm compilers |
 | CrispBASIC · EM22 (Controller) | None / In-app | Compile and run from BASIC | Packaged CrispBASIC and ACK Wasm compilers |
@@ -251,7 +251,7 @@ question from whether the row agrees with the code.
 | CrispBASIC → C99 | ESP32-S3 DevKitC-1 | Generate C for a native build | Built-in source compiler · crispbasic compile --target esp32-s3 |
 | CrispBASIC → C99 | RP2040 SRAM | Generate C for a native build | Built-in source compiler · crispbasic compile --target rp2040-sram |
 | CrispBASIC → C99 | WASI console | Generate C for a native build | Built-in source compiler · crispbasic compile --target wasm32-wasi |
-| CrispBASIC → C99 | WASI with Brickwright I/O | Generate C for a native build | Built-in source compiler · crispbasic compile --target wasm32-brickwright |
+| CrispBASIC → C99 | WASI with CrispWright I/O | Generate C for a native build | Built-in source compiler · crispbasic compile --target wasm32-brickwright |
 | CrispBASIC → C99 | Linux x86 | Generate C for a native build | Built-in source compiler · crispbasic compile --target lx386 |
 | CrispBASIC → C99 | Linux ARMv7-A Thumb-2 | Generate C for a native build | Built-in source compiler · crispbasic compile --target lxthumb2 |
 | CrispBASIC → C99 | Linux PowerPC | Generate C for a native build | Built-in source compiler · crispbasic compile --target lxppc |

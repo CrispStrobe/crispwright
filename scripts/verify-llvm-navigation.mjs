@@ -19,7 +19,7 @@ const server = createServer(async (req, res) => {
     const send = (type, bytes) => res.writeHead(200, {'Content-Type': type, 'Cache-Control': 'no-store'}).end(bytes);
     try {
         const path = new URL(req.url, 'http://127.0.0.1').pathname;
-        if (path === '/') return send('text/html', '<title>Brickwright navigation</title><link rel="icon" href="data:,">');
+        if (path === '/') return send('text/html', '<title>CrispWright navigation</title><link rel="icon" href="data:,">');
         if (path === '/app/runtime-package-inventory.mjs') {
             return send('text/javascript', renderInventoryModule(JSON.stringify({packages: [record]})));
         }

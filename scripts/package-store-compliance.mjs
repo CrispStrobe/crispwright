@@ -73,7 +73,7 @@ export function packageStoreCompliance ({buildDir, artifacts = [], outDir, root 
 
 function assertReceipt (receipt) {
     if (receipt?.schema !== 2 || receipt.product !== 'Brickwright') {
-        throw new Error('brickwright-build.json is not a Brickwright schema-2 receipt');
+        throw new Error('brickwright-build.json is not a CrispWright schema-2 receipt');
     }
     const policy = receipt.distributionPolicy;
     for (const key of ['remoteExtensions', 'executableToolchains', 'machineImages']) {

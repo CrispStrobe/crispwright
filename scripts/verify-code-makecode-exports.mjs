@@ -8,7 +8,7 @@ import {openCodeActions} from './lib-code-actions.mjs';
 import {typeIntoEditor} from './lib/type-into-editor.mjs';
 
 const url = process.argv[2];
-assert.ok(url, 'Pass the assembled Brickwright URL');
+assert.ok(url, 'Pass the assembled CrispWright URL');
 const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
 const context = await browser.newContext({viewport: {width: 1560, height: 960}, locale: 'en-US', serviceWorkers: 'block'});
 await context.addInitScript(() => localStorage.setItem('bw-starter-v1-complete', '1'));
@@ -60,7 +60,7 @@ try {
     await openCodeActions(stage);
     await stage.getByTestId('bw-code-actions-menu').getByRole('button', {name: /To blocks$/}).click();
     await stage.waitForFunction(value => {
-        const vm = window.__brickwrightStore?.getState().scratchGui.vm;
+        const vm = window.__crispwrightStore?.getState().scratchGui.vm;
         return vm?.runtime.getTargetForStage()?.blocks.toXML(1)?.includes(value);
     }, marker);
     const arcade = parsed(await download(stage, 'bw-makecode-arcade-export'));
@@ -96,7 +96,7 @@ try {
     assert.deepEqual(await readInputReceipt(unapplied), originalInput);
 
     await stage.evaluate(async () => {
-        const {vm} = window.__brickwrightStore.getState().scratchGui;
+        const {vm} = window.__crispwrightStore.getState().scratchGui;
         vm.setEditingTarget(vm.runtime.getTargetForStage().id);
         vm.updateSvg(0, '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="32">' +
             '<rect width="48" height="32" fill="#4a86d9"/></svg>', 24, 16);
@@ -104,7 +104,7 @@ try {
     const assetEdit = await readInputReceipt(await JSZip.loadAsync(await download(stage, 'bw-game-export-web')));
     assert.notDeepEqual(assetEdit.entries, originalInput.entries);
     await stage.evaluate(async () => {
-        const {vm} = window.__brickwrightStore.getState().scratchGui;
+        const {vm} = window.__crispwrightStore.getState().scratchGui;
         const saved = await vm.saveProjectSb3();
         await vm.loadProject(await saved.arrayBuffer());
     });
@@ -115,7 +115,7 @@ try {
     const directCode = 'STAGE:\n  WHEN flag clicked:\n    say "Direct authored code"\n    play sound "Pop"\n';
     await typeIntoEditor(stage, directCode);
     const blocksBefore = await stage.evaluate(() => {
-        const {vm} = window.__brickwrightStore.getState().scratchGui;
+        const {vm} = window.__crispwrightStore.getState().scratchGui;
         return vm.runtime.getTargetForStage().blocks.toXML(1);
     });
     let directReceipt;
@@ -133,7 +133,7 @@ try {
         directReceipt = receipt;
     }
     assert.equal(await stage.evaluate(() => {
-        const {vm} = window.__brickwrightStore.getState().scratchGui;
+        const {vm} = window.__crispwrightStore.getState().scratchGui;
         return vm.runtime.getTargetForStage().blocks.toXML(1);
     }), blocksBefore);
 

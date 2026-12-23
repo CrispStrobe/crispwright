@@ -5,7 +5,7 @@
 // Library PRNG seeds (`seeds`: Math.FastRandom constructors) all receive one fixed value derived from
 // the seed. They must not share the platform stream, whose position depends on each side's unrelated
 // bookkeeping (the simulator board vs hundreds of Scratch id draws), and the libraries construct their
-// generators in a different order (PXT at start-up in file order, Brickwright lazily). A single value
+// generators in a different order (PXT at start-up in file order, CrispWright lazily). A single value
 // is order-independent, so each effect's generator starts from the same state on both sides.
 export const PRNG_SOURCE = `((seed, constant, skip, seeds) => {
     const stream = start => { let s = start >>> 0; return () => { if (constant) return 0.5; s = (s + 0x6D2B79F5) >>> 0; let t = s;

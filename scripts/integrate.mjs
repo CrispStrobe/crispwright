@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Apply the Brickwright delta onto the vendored (BSD/Apache) Scratch stack.
+// Apply the CrispWright delta onto the vendored (BSD/Apache) Scratch stack.
 //
 // We are FROZEN on pinned versions (see vendor.mjs), so the pristine base never shifts under
 // us. That means we can OWN our modified files outright instead of re-deriving edits with fragile

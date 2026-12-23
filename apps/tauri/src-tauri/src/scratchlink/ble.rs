@@ -4,7 +4,7 @@
 //! Web → native requests:  discover / connect / write / read / startNotifications / ping
 //! Native → web notifications: didDiscoverPeripheral / characteristicDidChange
 //!
-//! Brickwright advertises adapter state and extensions through `getStatus`.
+//! CrispWright advertises adapter state and extensions through `getStatus`.
 //! Its `disconnect` RPC releases GATT while preserving the discovery session.
 //! The Web Bluetooth shim uses the characteristic metadata in our
 //! `getServices` reply when it is available.
@@ -709,7 +709,7 @@ async fn handle(
     // to ask and get "unknown method" back.
     //
     // `getVersion` reports the NETWORK PROTOCOL version, not ours: 1.2 is what
-    // the upstream Session declares, and answering with a Brickwright version
+    // the upstream Session declares, and answering with a CrispWright version
     // here would be a different number wearing the same key.
     if method == "getVersion" {
         return Ok(json!({ "protocol": "1.2" }));

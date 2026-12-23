@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 
 const source = readFileSync(new URL('../overlay/scratch-gui/src/lib/bw-cad-robot-projects.js', import.meta.url), 'utf8')
     .replace(/^import .*;\n/gm, '').replace(/\bexport /g, '');
-const bind = new Function('CAD_ROBOT_EXAMPLES', 'loadProjectFile', 'inspectBrickwrightState',
+const bind = new Function('CAD_ROBOT_EXAMPLES', 'loadProjectFile', 'inspectCrispwrightState',
     'nativeMessage', 'setProjectTitle', 'window', 'document', 'CustomEvent', 'fetch',
     source + ';return openCadRobotProject;');
 

@@ -1,4 +1,4 @@
-//! Peer sessions: opt-in LAN sharing between two Brickwright apps (task E11).
+//! Peer sessions: opt-in LAN sharing between two CrispWright apps (task E11).
 //!
 //! COMPILED ONLY WITH THE `peers` CARGO FEATURE, which is not a default feature: a default
 //! build has no listener, no peer command and no peer capability. The security review is

@@ -56,7 +56,7 @@ const output = new Map([
     ['rvc-floats', '1 3 5 7 9\nsqrt(2) = 1.41421, pi = 3.14159'],
     ['rvc-hello', 'Hello from C on RISC-V!\nsum(1..10) = 55'],
     ['rvc-fib', [0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89].map((n, i) => `fib(${i}) = ${n}`).join('\n')],
-    ['c-riscv32-greeting', 'Hello, Brickwright!'],
+    ['c-riscv32-greeting', 'Hello, CrispWright!'],
     ['c-riscv32-rectangle-area', '42'],
     ['c-riscv32-count-up', '1\n2\n3\n4\n5'],
     ['c-riscv32-count-down', '5\n4\n3\n2\n1\nGo!'],

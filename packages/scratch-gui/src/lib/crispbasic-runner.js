@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
-// Brickwright owns this adapter; the interpreter package has no GUI dependency.
+// CrispWright owns this adapter; the interpreter package has no GUI dependency.
 import {VduDecoder} from 'cw-board/vdu-decoder.js';
 import {createCrispBasicCircuitSession} from './crispbasic-circuit-session.js';
 import {withCrispBasicCircuitLibraries} from './crisplib-basic-library.js';

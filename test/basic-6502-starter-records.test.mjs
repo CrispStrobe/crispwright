@@ -95,7 +95,7 @@ test('BYE editor remembers Latin-1 data and undo while keeping the separate visi
     assert.equal(undo.stop.variables['byeOldInk%'], 3);
 });
 
-test('WASI and Brickwright change a saved maze and restore it in the source worker', {
+test('WASI and CrispWright change a saved maze and restore it in the source worker', {
     skip: !process.env.WASI_SDK_PATH && !process.env.WASI_CC && !process.env.EMCC, timeout: 120000
 }, async () => {
     const first = await compiled('solver-en-expanded', '8CD Q', 'wasm32-wasi');

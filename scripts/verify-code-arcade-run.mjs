@@ -8,7 +8,7 @@ import {openCodeActions, openCodeInfo} from './lib-code-actions.mjs';
 import {typeIntoEditor} from './lib/type-into-editor.mjs';
 
 const base = process.argv[2];
-assert.ok(base, 'Pass the URL of a Brickwright build with the MakeCode Arcade runtime');
+assert.ok(base, 'Pass the URL of a CrispWright build with the MakeCode Arcade runtime');
 const engine = process.env.BW_ARCADE_ENGINE === 'webkit' ? webkit : chromium;
 const browser = await engine.launch({headless: true,
     executablePath: engine === chromium ? process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH : undefined});
@@ -42,7 +42,7 @@ async function run(visibilityBlocks) {
         // Check the authored program reached the actual project before
         // exporting. A simulator running the default project could also draw.
         await page.waitForFunction(showHide => {
-            const vm = window.__brickwrightStore?.getState().scratchGui.vm;
+            const vm = window.__crispwrightStore?.getState().scratchGui.vm;
             const xml = vm?.runtime.getTargetForStage()?.blocks.toXML(1) || '';
             return xml.includes('Hello world') && (!showHide ||
                 (xml.includes('data_showvariable') && xml.includes('data_hidevariable')));
@@ -100,7 +100,7 @@ async function runRiftRallyExport () {
         const examples = page.getByTestId('bw-code-examples-picker');
         await examples.getByTestId('bw-catalog-item').filter({hasText: 'Rift Rally'}).click();
         await page.waitForFunction(() => {
-            const targets = window.__brickwrightStore?.getState().scratchGui.vm.runtime.targets || [];
+            const targets = window.__crispwrightStore?.getState().scratchGui.vm.runtime.targets || [];
             return targets.some(target => target.sprite?.name === 'LeftWall') &&
                 targets.some(target => target.sprite?.name === 'RightWall');
         });

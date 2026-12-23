@@ -12,7 +12,7 @@ const workflow = readFileSync(path.join(ROOT, '.github/workflows/tauri.yml'), 'u
 test('the confirm proof launches the real Tauri binary and runs in the editor WebView', () => {
     assert.match(proof, /tauri-driver/);
     assert.match(proof, /application: path\.resolve\(binary\)/);
-    assert.match(proof, /__brickwrightStore\.getState\(\)\.scratchGui\.vm/);
+    assert.match(proof, /__crispwrightStore\.getState\(\)\.scratchGui\.vm/);
     assert.match(proof, /attempt < 240 && !editor/);
     assert.match(proof, /\{script: 120000\}/);
     // It answers the dialog by replacing __TAURI__.core with a pass-through copy, never by

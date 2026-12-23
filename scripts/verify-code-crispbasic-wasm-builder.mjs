@@ -7,7 +7,7 @@ import {captureControllerVdu, waitForControllerVdu} from './lib/controller-vdu-o
 import {typeIntoEditor} from './lib/type-into-editor.mjs';
 
 const [isolatedURL, ordinaryURL, endpoint] = process.argv.slice(2);
-assert.ok(isolatedURL && ordinaryURL && endpoint, 'Pass isolated and ordinary Brickwright URLs and the compiler URL.');
+assert.ok(isolatedURL && ordinaryURL && endpoint, 'Pass isolated and ordinary CrispWright URLs and the compiler URL.');
 
 const listing = [
     'MODE 8', 'VDU 19,1,16,255,0,0', 'VDU 19,2,16,0,255,0',
@@ -121,7 +121,7 @@ try {
                 }}));
             }), fixture);
             await page.evaluate(() => {
-                const board = window.__brickwrightStore.getState().scratchGui.vm.runtime.circuitBoard;
+                const board = window.__crispwrightStore.getState().scratchGui.vm.runtime.circuitBoard;
                 window.__compiledBasicCircuit = {board, samples: []};
                 board.onChange(() => {
                     window.__compiledBasicCircuit.samples.push(board.ledBrightnessNow('LED_led1') > 0.02);
@@ -135,11 +135,11 @@ try {
             const lamp = await page.evaluate(() => {
                 const {board, samples} = window.__compiledBasicCircuit;
                 return samples.includes(true) && samples.lastIndexOf(false) > samples.indexOf(true) &&
-                    window.__brickwrightStore.getState().scratchGui.vm.runtime.circuitBoard === board;
+                    window.__crispwrightStore.getState().scratchGui.vm.runtime.circuitBoard === board;
             });
             assert.ok(lamp, 'The original Circuit LED should turn on and then off.');
             assert.equal(requests.length, 3);
-            console.log('Compiled Brickwright I/O switched the loaded Arduino Uno LED and printed in Controller.');
+            console.log('Compiled CrispWright I/O switched the loaded Arduino Uno LED and printed in Controller.');
         }
         await page.close();
     }

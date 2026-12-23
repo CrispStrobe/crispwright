@@ -55,7 +55,7 @@ try {
     await panel.getByRole('button', {name: 'Step', exact: true}).click();
     await page.waitForFunction(() => window.__board?.getDeviceState('microtronic')?.output === 10);
     assert.equal(await page.evaluate(() => window.__circuit.getPart('microtronic').params.executionMode), 'tms1600');
-    console.log('PASS native TMS1600 ROM from the Brickwright gallery, wired I/O, and .MIC entry and stepping');
+    console.log('PASS native TMS1600 ROM from the CrispWright gallery, wired I/O, and .MIC entry and stepping');
 } finally {
     await browser.close();
 }

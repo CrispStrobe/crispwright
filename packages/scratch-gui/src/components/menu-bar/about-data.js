@@ -1,5 +1,5 @@
 /**
- * Brickwright About dialog — structured acknowledgement data.
+ * CrispWright About dialog — structured acknowledgement data.
  *
  * Each group is {title, titleDe, entries[]}.
  * Each entry is {name, url, license, licenseUrl?, role, note?}.
@@ -465,7 +465,7 @@ const ABOUT_GROUPS = [
         ]
     },
 
-    // ── BrickWright own modules ─────────────────────────────────
+    // ── CrispWright own modules ─────────────────────────────────
     {
         title: 'CrispWright modules',
         titleDe: 'CrispWright-Module',

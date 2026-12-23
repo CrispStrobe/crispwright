@@ -71,7 +71,7 @@ test('peer pseudocode compiles to the built-in blocks and decompiles without los
 test('peer block selection uses a paired name without putting the secret in a project', () => {
     const calls = [];
     const oldWindow = globalThis.window;
-    globalThis.window = {__brickwrightPeers: {
+    globalThis.window = {__crispwrightPeers: {
         selected: () => 'Phone',
         select: name => calls.push(['select', name]),
         pixelColor: (x, y) => `#${x}${y}`,
@@ -92,7 +92,7 @@ test('peer block selection uses a paired name without putting the secret in a pr
 test('peer control blocks send variable, broadcast, and sprite actions to the paired session', async () => {
     const calls = [];
     const oldWindow = globalThis.window;
-    globalThis.window = {__brickwrightPeers: {
+    globalThis.window = {__crispwrightPeers: {
         broadcast: message => calls.push(['broadcast', message]),
         setVariable: (name, value) => calls.push(['setVariable', name, value]),
         getVariable: async name => name === 'speed' ? 55 : 0,
@@ -167,7 +167,7 @@ test('named peer commands round-trip and route concurrently without changing sel
 
     const calls = [];
     const oldWindow = globalThis.window;
-    globalThis.window = {__brickwrightPeers: {
+    globalThis.window = {__crispwrightPeers: {
         selected: () => 'Phone',
         has: name => name === 'Robot',
         broadcast: async (message, name) => calls.push(['broadcast', message, name]),

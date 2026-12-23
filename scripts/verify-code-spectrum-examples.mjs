@@ -4,7 +4,7 @@ import {chromium} from 'playwright';
 import {selectCodeLanguage} from './lib-code-actions.mjs';
 
 const url = process.argv[2];
-assert.ok(url, 'Pass the assembled Brickwright URL.');
+assert.ok(url, 'Pass the assembled CrispWright URL.');
 const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
 try {
     for (const machine of ['zx48', 'zx128']) {
@@ -54,14 +54,14 @@ try {
                     const boundary = document.querySelector('[data-pseudocode-importer-load-error]');
                     if (boundary) return {boundary: boundary.textContent};
                     const editor = document.querySelector('[data-testid="bw-code-editor"] .cm-content');
-                    const title = window.__brickwrightStore?.getState().scratchGui.projectTitle;
+                    const title = window.__crispwrightStore?.getState().scratchGui.projectTitle;
                     return title === expectedTitle && editor?.textContent.includes(expectedSource) && {loaded: true};
                 }, {expectedTitle: title, expectedSource: source});
                 const outcome = await result.jsonValue();
                 assert.ok(outcome.loaded, outcome.boundary);
             } catch (error) {
                 const state = await page.evaluate(() => ({
-                    title: window.__brickwrightStore?.getState().scratchGui.projectTitle,
+                    title: window.__crispwrightStore?.getState().scratchGui.projectTitle,
                     language: document.querySelector('[data-code-language-tab][aria-pressed="true"]')?.dataset.codeLanguageTab,
                     editor: document.querySelector('[data-testid="bw-code-editor"] .cm-content')?.textContent.slice(0, 500),
                     fallback: document.querySelector('[data-testid="bw-code-editor"] textarea')?.value.slice(0, 500),

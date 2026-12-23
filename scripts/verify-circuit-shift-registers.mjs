@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 
 const url = process.argv[2];
-assert.ok(url, 'Pass the URL of the assembled Brickwright frontend');
+assert.ok(url, 'Pass the URL of the assembled CrispWright frontend');
 const browser = await chromium.launch({headless: true, executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
 const examples = [
     {id: '08-led-chaser-595', title: '8-LED chaser with shift register', device: 'pico',
@@ -41,7 +41,7 @@ try {
             }
             await bench;
             await page.waitForFunction(target =>
-                window.__brickwrightStore?.getState().scratchGui.vm.runtime.bwDeviceId === target, device);
+                window.__crispwrightStore?.getState().scratchGui.vm.runtime.bwDeviceId === target, device);
             await page.getByRole('tab', {name: 'Circuit', exact: true}).click();
             const leds = Array.from({length: 8}, (_, bit) => ledId(bit));
             await page.evaluate(leds => {

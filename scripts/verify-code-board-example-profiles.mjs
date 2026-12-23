@@ -9,7 +9,7 @@ import stage from '../overlay/scratch-gui/src/lib/code-example-stage.js';
 import z80C from '../overlay/scratch-gui/src/lib/code-example-z80-c.js';
 
 const url = process.argv[2];
-assert.ok(url, 'Pass the assembled Brickwright URL');
+assert.ok(url, 'Pass the assembled CrispWright URL');
 const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
 const expectLessons = async (catalog, lessons) => {
     assert.ok(lessons.length > 0, 'The fixture names the profile’s authored lessons');
@@ -100,7 +100,7 @@ try {
     const run = page.getByTestId('bw-ack-run');
     assert.match(await run.getAttribute('aria-label'), /ACK \(in-app WASM\).*CP\/M/);
     await run.click();
-    await page.locator('[data-bw-stage-dock=controller]').getByText('Hello, Brickwright!', {exact: true}).first().waitFor();
+    await page.locator('[data-bw-stage-dock=controller]').getByText('Hello, CrispWright!', {exact: true}).first().waitFor();
     const help = (await openCodeInfo(page)).getByTestId('bw-language-profile-help');
     await help.getByText('What is a language profile?', {exact: true}).click();
     await help.getByText(/ACK C uses ANSI C/).waitFor();

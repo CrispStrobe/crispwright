@@ -7,7 +7,7 @@ import {selectCodeLanguage} from './lib-code-actions.mjs';
 import {typeIntoEditor} from './lib/type-into-editor.mjs';
 
 const url = process.argv[2];
-assert.ok(url, 'Pass the assembled Brickwright URL');
+assert.ok(url, 'Pass the assembled CrispWright URL');
 const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
 try {
     const page = await browser.newPage({viewport: {width: 1400, height: 1000}, locale: 'en-US', serviceWorkers: 'block'});
@@ -121,10 +121,10 @@ try {
     await codeTab.click();
     await scratch.getByTestId('bw-code-editor').waitFor();
     if (process.env.BW_VERIFY_STAGE_WITH_CAD === '1') {
-        await scratch.waitForFunction(() => window.__brickwrightStore.getState().scratchGui.vm.runtime.cadCircuitSimulation);
+        await scratch.waitForFunction(() => window.__crispwrightStore.getState().scratchGui.vm.runtime.cadCircuitSimulation);
     }
     await scratch.evaluate(async () => {
-        const vm = window.__brickwrightStore.getState().scratchGui.vm;
+        const vm = window.__crispwrightStore.getState().scratchGui.vm;
         const project = JSON.parse(vm.toJSON());
         project.targets = project.targets.filter(target => target.isStage);
         project.targets[0].blocks = {};

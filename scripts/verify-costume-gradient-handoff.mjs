@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
 
 const [url, originalArrow] = process.argv.slice(2);
-if (!url) throw new Error('Pass the Brickwright build URL and optionally the Arrow1 SVG path.');
+if (!url) throw new Error('Pass the CrispWright build URL and optionally the Arrow1 SVG path.');
 const svg = body => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 40">${body}</svg>`;
 const paint = '<defs><linearGradient id="arrow.paint"><stop offset="0" stop-color="pink"/>' +
     '<stop offset="1" stop-color="purple"/></linearGradient></defs>';
@@ -26,7 +26,7 @@ try {
     const artwork = handoff.getByRole('img', {name: 'Original artwork', exact: true});
     const open = () => page.getByTestId('bw-costume-precision').click();
     const putArtwork = source => page.evaluate(source => {
-        const vm = window.__brickwrightStore.getState().scratchGui.vm;
+        const vm = window.__crispwrightStore.getState().scratchGui.vm;
         vm.updateSvg(vm.editingTarget.currentCostume, source, 0, 0);
     }, source);
     await open();

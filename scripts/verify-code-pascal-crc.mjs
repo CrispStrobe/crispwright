@@ -101,7 +101,7 @@ export async function verifyPascalCrc (browser, url, {c89 = false} = {}) {
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
     const url = process.argv[2];
-    assert.ok(url, 'Pass the URL of the assembled Brickwright frontend.');
+    assert.ok(url, 'Pass the URL of the assembled CrispWright frontend.');
     const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
     try {
         await verifyPascalCrc(browser, url);

@@ -1,4 +1,4 @@
-// Brickwright's "CrispBASIC (PicoBB)" route: profile, typed listing and the
+// CrispWright's "CrispBASIC (PicoBB)" route: profile, typed listing and the
 // mirrored library module. Execution on the emulated chip is qualified by
 // test/crispbasic-picobb-rp2040.test.mjs.
 import test from 'node:test';

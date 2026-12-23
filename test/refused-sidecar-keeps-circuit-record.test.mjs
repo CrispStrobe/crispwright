@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
-// Task I5. Opening a project whose Brickwright sidecar is refused (future
+// Task I5. Opening a project whose CrispWright sidecar is refused (future
 // version, invalid JSON) must leave the known project state untouched,
 // atomically — in storage, not just in memory. Opening a project switches the
 // active tab, which hides the Circuit tab and runs the host's Designer flush.
@@ -11,7 +11,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import JSZip from 'jszip';
-import {extractBrickwrightState} from '../overlay/scratch-gui/src/lib/bw-project-bundle.js';
+import {extractCrispwrightState} from '../overlay/scratch-gui/src/lib/bw-project-bundle.js';
 import {circuitAutosaveRecord, readCircuitOwner, getCircuitProjectGeneration} from '../overlay/scratch-gui/src/lib/circuit-autosave-record.js';
 
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
@@ -92,7 +92,7 @@ for (const [outcome, sidecar] of Object.entries(cases)) {
         const previousStorage = globalThis.localStorage;
         globalThis.localStorage = storage;
         try {
-            const result = await extractBrickwrightState(await sb3With(sidecar));
+            const result = await extractCrispwrightState(await sb3With(sidecar));
             assert.equal(result.outcome, outcome);
             assert.deepEqual(storage.dump(), before, 'the bundle layer applies nothing');
 

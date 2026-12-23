@@ -14,7 +14,7 @@ const waitFor = (read, tries = 150) => new Promise((resolve, reject) => {
     const check = n => {
         const value = read();
         if (value) return resolve(value);
-        if (n <= 0) return reject(new Error('Brickwright editor did not start'));
+        if (n <= 0) return reject(new Error('CrispWright editor did not start'));
         return setTimeout(() => check(n - 1), 200);
     };
     check(tries);
@@ -106,9 +106,9 @@ const installShortcuts = () => {
 
 // After a session that ended with unsaved changes: offer its last autosave.
 const RECOVERY_TEXT = {
-    en: {title: 'Brickwright closed with unsaved changes', body: 'Reopen “{title}” as autosaved at {time}?',
+    en: {title: 'CrispWright closed with unsaved changes', body: 'Reopen “{title}” as autosaved at {time}?',
         opening: 'Reopening…', copy: 'Save autosave copy…', open: 'Reopen', later: 'Not now', failed: 'Could not reopen it: {error}'},
-    de: {title: 'Brickwright wurde mit ungespeicherten Änderungen beendet', body: '„{title}“ wie um {time} automatisch gespeichert wieder öffnen?',
+    de: {title: 'CrispWright wurde mit ungespeicherten Änderungen beendet', body: '„{title}“ wie um {time} automatisch gespeichert wieder öffnen?',
         opening: 'Wird geöffnet…', copy: 'Autosave-Kopie speichern…', open: 'Wieder öffnen', later: 'Nicht jetzt', failed: 'Konnte nicht geöffnet werden: {error}'}
 };
 const offerRecovery = async store => {
@@ -172,7 +172,7 @@ export default async function initProjectSafety () {
     window.addEventListener('bw-open-history-panel', event => {
         openPanel((event.detail && event.detail.view) || 'history').catch(error => note('History', describe(error)));
     });
-    const store = await waitFor(() => window.__brickwrightStore);
+    const store = await waitFor(() => window.__crispwrightStore);
     const vm = await waitFor(() => store.getState().scratchGui.vm);
     instrumentProjectHistory(vm);
     startAutosave(vm, store);

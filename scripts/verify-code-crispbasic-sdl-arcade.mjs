@@ -7,7 +7,7 @@ import {captureControllerVdu, waitForControllerVdu} from './lib/controller-vdu-o
 const arguments_ = process.argv.slice(2);
 const compiled = arguments_.includes('--compiled');
 const [url, ordinaryUrl] = arguments_.filter(argument => argument !== '--compiled');
-assert.ok(url, 'Pass an isolated Brickwright preview URL.');
+assert.ok(url, 'Pass an isolated CrispWright preview URL.');
 const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH, headless: true});
 const interpreterAction = 'bw-basic-run-sdl-arcade';
 const arcadeAction = compiled ? 'bw-crispbasic-wasm-arcade' : interpreterAction;

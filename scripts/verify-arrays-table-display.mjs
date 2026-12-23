@@ -49,7 +49,7 @@ try {
     });
     await page.goto(url, {waitUntil: 'domcontentloaded', timeout: 60000});
     await page.waitForFunction(() => {
-        const vm = window.__brickwrightStore?.getState?.()?.scratchGui?.vm;
+        const vm = window.__crispwrightStore?.getState?.()?.scratchGui?.vm;
         if (!vm?.runtime) return false;
         window.__vm = vm;
         return true;

@@ -224,7 +224,7 @@ for (const cause of ['bw-circuit-changed', 'bw-power-off', 'bw-stop-all', 'bw-gr
         if (cause.startsWith('PROJECT_')) f.runtime.emit(cause);
         else if (cause === 'netlist') f.board.setNetlist(f.board.parts, f.board.getNets());
         else if (cause === 'reset') f.board.reset();
-        else if (cause === 'replacement') { f.runtime.circuitBoard = makeBoard(); f.emit('bw-board-ready'); }
+        else if (cause === 'replacement') { f.runtime.circuitBoard = makeBoard(); f.emit('cw-board-ready'); }
         else f.emit(cause);
         assert.equal(started.invalidations.length, 1);
         assert.equal(host.state, 'disposed');

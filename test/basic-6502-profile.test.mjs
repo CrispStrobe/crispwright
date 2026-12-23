@@ -750,7 +750,7 @@ test('Stop during a compiled build aborts it and preserves a newer draft and sta
 
 const backends = process.env.BW_ELECTRON_MATRIX === '1' ? ['source', 'wasm32-wasi', 'wasm32-brickwright'] : ['source'];
 for (const backend of backends) test(backend + ' · a paused, edited PIANO survives the project archive, explicit restore, rewind and a new key', async t => {
-    const {attachBrickwrightState, extractBrickwrightState} = await import('../overlay/scratch-gui/src/lib/bw-project-bundle.js');
+    const {attachCrispwrightState, extractCrispwrightState} = await import('../overlay/scratch-gui/src/lib/bw-project-bundle.js');
     const storage = new Map();
     const old = {localStorage: global.localStorage, window: global.window, CustomEvent: global.CustomEvent};
     t.after(() => Object.assign(global, old));
@@ -799,9 +799,9 @@ for (const backend of backends) test(backend + ' · a paused, edited PIANO survi
     editor.stopBasic6502();
     const base = new JSZip();
     base.file('project.json', JSON.stringify({targets: [], meta: {semver: '3.0.0'}}));
-    const file = await attachBrickwrightState(new Blob([await base.generateAsync({type: 'uint8array'})]));
+    const file = await attachCrispwrightState(new Blob([await base.generateAsync({type: 'uint8array'})]));
     storage.clear();
-    assert.equal((await extractBrickwrightState(await file.arrayBuffer())).outcome, 'loaded');
+    assert.equal((await extractCrispwrightState(await file.arrayBuffer())).outcome, 'loaded');
     const saved = readCodeDocument(JSON.parse(storage.get('bw-code-autosave')));
     const restored = reopened.codeDocumentState(saved);
     reopened.setState({...restored, ...reopened.restoreStandaloneBasic(restored, saved)});
@@ -845,7 +845,7 @@ for (const backend of backends) test(backend + ' · a paused, edited PIANO survi
 });
 
 test('all 19 Expanded activities share a saved project across languages without recording private input', async t => {
-    const {attachBrickwrightState, extractBrickwrightState} = await import('../overlay/scratch-gui/src/lib/bw-project-bundle.js');
+    const {attachCrispwrightState, extractCrispwrightState} = await import('../overlay/scratch-gui/src/lib/bw-project-bundle.js');
     const storage = new Map();
     const old = {localStorage: global.localStorage, window: global.window, CustomEvent: global.CustomEvent};
     t.after(() => Object.assign(global, old));
@@ -912,9 +912,9 @@ test('all 19 Expanded activities share a saved project across languages without 
         editor.state, 'basic', null).savedStarter, null);
     const base = new JSZip();
     base.file('project.json', JSON.stringify({targets: [], meta: {semver: '3.0.0'}}));
-    const file = await attachBrickwrightState(new Blob([await base.generateAsync({type: 'uint8array'})]));
+    const file = await attachCrispwrightState(new Blob([await base.generateAsync({type: 'uint8array'})]));
     storage.clear();
-    assert.equal((await extractBrickwrightState(await file.arrayBuffer())).outcome, 'loaded');
+    assert.equal((await extractCrispwrightState(await file.arrayBuffer())).outcome, 'loaded');
     const doc = readCodeDocument(JSON.parse(storage.get('bw-code-autosave')));
     assert.equal(doc.electronCheckpoint, undefined);
     assert.deepEqual(doc.electronStarter.state, work.state);

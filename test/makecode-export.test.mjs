@@ -1,5 +1,5 @@
 /**
- * The export direction: a BrickWright project → a file MakeCode opens.
+ * The export direction: a CrispWright project → a file MakeCode opens.
  *
  * The claim being tested is a round trip, not a string: take the shipped
  * micro:bit examples, export each to MakeCode TypeScript, import it back

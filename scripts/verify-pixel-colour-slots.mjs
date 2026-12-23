@@ -85,8 +85,8 @@ try {
     assert.equal(await (await pixelControl(page, 'bw-pixel-colour-1')).evaluate(node => getComputedStyle(node).backgroundColor), 'rgb(18, 52, 86)');
     await page.getByTestId('bw-project-palette-apply').click();
     await page.getByTestId('bw-project-palette').getByRole('status').waitFor();
-    await page.waitForFunction(() => window.__brickwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState?.palette[1] === '#123456');
-    const commands = await page.evaluate(() => window.__brickwrightStore.getState().scratchGui.vm.runtime.targets
+    await page.waitForFunction(() => window.__crispwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState?.palette[1] === '#123456');
+    const commands = await page.evaluate(() => window.__crispwrightStore.getState().scratchGui.vm.runtime.targets
         .filter(target => target.isOriginal).flatMap(target => Object.values(target.blocks._blocks))
         .filter(block => block.opcode === 'arcade_setPalette').length);
     assert.equal(commands, 1, 'graphics controls persist a normal startup palette block');
@@ -96,7 +96,7 @@ try {
     await page.getByRole('tab', {name: 'Blocks', exact: true}).click();
     await setStageVisible(true);
     await page.locator('[class*="green-flag_green-flag"]').first().click();
-    await page.waitForFunction(() => window.__brickwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState?.palette[1] === '#123456');
+    await page.waitForFunction(() => window.__crispwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState?.palette[1] === '#123456');
     assert.deepEqual(errors, []);
     console.log('pixel colour slots: touch changes, reload, swap and invalid-value fallback passed');
 } finally {

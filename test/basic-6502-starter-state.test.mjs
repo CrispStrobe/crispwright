@@ -125,7 +125,7 @@ test('project records stay outside the compiled text, preserve legacy listings a
     assert.equal(edited.starterData, undefined);
 });
 
-test('real WASI and Brickwright modules exchange menu choices, clock and visits with the gallery', {
+test('real WASI and CrispWright modules exchange menu choices, clock and visits with the gallery', {
     skip: !process.env.WASI_SDK_PATH && !process.env.WASI_CC && !process.env.EMCC,
     timeout: 120000
 }, async () => {

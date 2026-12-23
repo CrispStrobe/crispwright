@@ -84,13 +84,13 @@ await page.addInitScript(()=>{localStorage.setItem('bw-starter-v1-complete','1')
   const times=window.__proofRunTimes;
   if(times?.clicked==null&&times&&event.composedPath().some(node=>node?.dataset?.testid==='bw-cad-run'))times.clicked=performance.now();
  },true);
- for(const [event,key] of [['bw-circuit-ensure-ready','circuitRequested'],['bw-circuit-clock-owner','circuitOwnership'],['bw-board-ready','boardReady']]){
+ for(const [event,key] of [['bw-circuit-ensure-ready','circuitRequested'],['bw-circuit-clock-owner','circuitOwnership'],['cw-board-ready','boardReady']]){
   window.addEventListener(event,e=>{const times=window.__proofRunTimes;if(times?.clicked!=null&&times[key]==null&&(key!=='circuitOwnership'||e.detail?.board))times[key]=performance.now();});
  }
- window.addEventListener('bw-board-ready',()=>{
+ window.addEventListener('cw-board-ready',()=>{
   const times=window.__proofRunTimes;
   if(times?.clicked==null)return;
-  const runtime=window.__brickwrightStore?.getState().scratchGui.vm?.runtime;
+  const runtime=window.__crispwrightStore?.getState().scratchGui.vm?.runtime;
   const ids=(runtime?.circuitBoard?.parts||[]).map(part=>part.id).join(',');
   const history=times.boardHistory||=[];
   if(history.at(-1)?.ids!==ids)history.push({ids,elapsedMs:performance.now()-times.clicked});
@@ -175,7 +175,7 @@ if(process.env.PROOF_PHASES==='1')await page.addInitScript(legacyShafts=>{
 },process.env.PROOF_LEGACY_SHAFTS==='1');
 const wait=fn=>page.waitForFunction(fn,null,{timeout:180000,polling:100});const out=process.env.PROOF_OUT||'artifacts/cad-robot-projects';await mkdir(out,{recursive:true});
 try{
- await page.goto(proofURL,{waitUntil:'commit'});await wait(()=>window.__brickwrightStore?.getState().scratchGui.vm?.runtime?.cadCircuitSimulation);await page.getByRole('tab',{name:'CAD',exact:true}).click();await wait(()=>window.__bwCad?.editor);console.log('GUI CAD ready');
+ await page.goto(proofURL,{waitUntil:'commit'});await wait(()=>window.__crispwrightStore?.getState().scratchGui.vm?.runtime?.cadCircuitSimulation);await page.getByRole('tab',{name:'CAD',exact:true}).click();await wait(()=>window.__bwCad?.editor);console.log('GUI CAD ready');
  const cad=page.getByTestId('bw-cad-tab');
  for(const [i,item]of CAD_ROBOT_EXAMPLES.entries()){
   if(process.argv.includes('--ipad')&&!process.env.ONLY_ROBOT&&i>0)break;
@@ -200,7 +200,7 @@ try{
   }
   await choice.click();console.log('Project choice returned',item.id);await page.waitForFunction(id=>window.__bwCad?.editor.session.state.document.id===id,item.id,{timeout:180000});await page.getByTestId('bw-cad-robot-controls').waitFor();console.log('Waiting for CAD geometry',item.id);await page.evaluate(()=>Promise.race([window.__bwCad.editor.whenIdle(),new Promise((_,reject)=>setTimeout(()=>reject(new Error('CAD geometry did not finish within 120 seconds')),120000))]));console.log('Geometry ready',item.id);
   const wireCount=Number(await page.locator('canvas[data-wire-count]').getAttribute('data-wire-count'));if(process.env.PROOF_WIRING==='1'){assert.ok(wireCount>0,`Missing visible harnesses for ${item.id}`);console.log('Visible harnesses',item.id,wireCount);}
-  const state=await page.evaluate(()=>{const rt=window.__brickwrightStore.getState().scratchGui.vm.runtime;return{id:window.__bwCad.editor.session.state.document.id,widgets:rt.controllerPanel.getWidgets().map(w=>({name:w.name,value:w.state.value,min:w.config.min,max:w.config.max})),code:JSON.parse(localStorage.getItem('bw-code-autosave')),circuit:JSON.parse(localStorage.getItem('bw-circuit-autosave')),connections:JSON.parse(localStorage.getItem('bw-cad-circuit-bindings')||'null'),blocks:rt.targets.flatMap(t=>Object.values(t.blocks?._blocks||{})).map(b=>b.opcode)};});
+  const state=await page.evaluate(()=>{const rt=window.__crispwrightStore.getState().scratchGui.vm.runtime;return{id:window.__bwCad.editor.session.state.document.id,widgets:rt.controllerPanel.getWidgets().map(w=>({name:w.name,value:w.state.value,min:w.config.min,max:w.config.max})),code:JSON.parse(localStorage.getItem('bw-code-autosave')),circuit:JSON.parse(localStorage.getItem('bw-circuit-autosave')),connections:JSON.parse(localStorage.getItem('bw-cad-circuit-bindings')||'null'),blocks:rt.targets.flatMap(t=>Object.values(t.blocks?._blocks||{})).map(b=>b.opcode)};});
   assert.equal(state.id,item.id);assert.equal(state.connections.cadDocumentId,item.id);assert.ok(state.widgets.length>=2);assert.ok(state.code.code.includes('widget value'));assert.ok(state.blocks.includes('controller_controllerValue'));assert.ok(state.blocks.includes('event_whenflagclicked'));assert.ok(state.circuit.parts.some(p=>p.id==='uno'));
   const hardware=await page.evaluate(()=>{const d=window.__bwCad.editor.session.state.document;return{controller:d.nodes['electronics-controller']?.physics?.sourcePreset,clockHz:d.nodes['electronics-controller']?.physics?.parameters?.clockHz,drivers:d.roots.filter(id=>id.startsWith('electronics-driver-')).length,regulator:!!d.nodes['electronics-regulator'],servoBus:!!d.nodes['electronics-servo-bus'],power:!!d.nodes['electronics-power']||['visual-power-source','visual-aa-holder-830'].includes(d.nodes['battery-envelope']?.physics?.sourcePreset)};});
   if(process.env.PROOF_ELECTRONICS==='1'){
@@ -212,7 +212,7 @@ try{
    await page.evaluate(()=>{const d=structuredClone(window.__bwCad.editor.session.state.document);for(const id of Object.keys(d.nodes))if(id.startsWith('electronics-'))delete d.nodes[id];d.roots=d.roots.filter(id=>d.nodes[id]);d.joints=d.joints.filter(j=>d.nodes[j.bodyA]&&d.nodes[j.bodyB]);const used=new Set(Object.values(d.nodes).flatMap(n=>n.provenance||[]));d.provenance.records=d.provenance.records.filter(r=>used.has(r.id));delete d.modelSource;window.__bwCad.editor.session.load(d);});
    await page.evaluate(()=>window.__bwCad.editor.whenIdle());
    if(!await page.getByTestId('add-robot-electronics').isVisible())await cad.getByRole('button',{name:'Properties',exact:true}).click();
-   const sibling=()=>page.evaluate(()=>{const rt=window.__brickwrightStore.getState().scratchGui.vm.runtime;return{code:JSON.parse(localStorage.getItem('bw-code-autosave')),circuit:rt.circuitModel.toJSON(),connections:JSON.parse(localStorage.getItem('bw-cad-circuit-bindings')),widgets:rt.controllerPanel.getWidgets().map(w=>({name:w.name,config:w.config,value:w.state.value})),blocks:rt.targets.map(t=>t.blocks?._blocks||{})};});
+   const sibling=()=>page.evaluate(()=>{const rt=window.__crispwrightStore.getState().scratchGui.vm.runtime;return{code:JSON.parse(localStorage.getItem('bw-code-autosave')),circuit:rt.circuitModel.toJSON(),connections:JSON.parse(localStorage.getItem('bw-cad-circuit-bindings')),widgets:rt.controllerPanel.getWidgets().map(w=>({name:w.name,config:w.config,value:w.state.value})),blocks:rt.targets.map(t=>t.blocks?._blocks||{})};});
    const beforeSiblings=await sibling(),beforeCad=await page.evaluate(()=>window.__bwCad.editor.session.serialize());
    await page.getByTestId('add-robot-electronics').click();await page.waitForFunction(()=>!!window.__bwCad.editor.session.state.document.nodes['electronics-controller']);await page.evaluate(()=>window.__bwCad.editor.whenIdle());assert.deepEqual(await sibling(),beforeSiblings,'hardware upgrade preserves Code, Circuit, Widgets, Blocks and bindings');
    await cad.getByRole('button',{name:'Undo',exact:true}).click();await page.evaluate(()=>window.__bwCad.editor.whenIdle());assert.equal(await page.evaluate(()=>window.__bwCad.editor.session.serialize()),beforeCad);assert.deepEqual(await sibling(),beforeSiblings);
@@ -222,17 +222,17 @@ try{
   // Operated, not default: a signed widget is driven harder in the direction of the project's own preset.
   // Presets start inside travel (5389b9b17), but not every joint starts mid-travel: Hermes' hoist-b
   // (limits [-16, 0]) starts at its upper stop and its preset -25 lowers it, so a blanket +60 held it on the stop.
-  if(process.env.PROOF_DEFAULT!=='1')for(const widget of state.widgets){const value=widget.min<0?(widget.value<0?-60:60):Math.min(widget.max,105);await page.getByTestId(`bw-cad-control-${widget.name}`).evaluate((input,value)=>{Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,String(value));input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));},value);assert.equal(await page.evaluate(name=>window.__brickwrightStore.getState().scratchGui.vm.runtime.controllerPanel.getValue(name),widget.name),value);}
+  if(process.env.PROOF_DEFAULT!=='1')for(const widget of state.widgets){const value=widget.min<0?(widget.value<0?-60:60):Math.min(widget.max,105);await page.getByTestId(`bw-cad-control-${widget.name}`).evaluate((input,value)=>{Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,String(value));input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));},value);assert.equal(await page.evaluate(name=>window.__crispwrightStore.getState().scratchGui.vm.runtime.controllerPanel.getValue(name),widget.name),value);}
   if(process.env.PROOF_PRIME_CIRCUIT==='1'){
    await page.getByRole('tab',{name:'Circuit',exact:true}).click();
-   await wait(()=>window.__brickwrightStore.getState().scratchGui.vm.runtime.circuitBoard?.parts.some(p=>p.id==='uno'));
+   await wait(()=>window.__crispwrightStore.getState().scratchGui.vm.runtime.circuitBoard?.parts.some(p=>p.id==='uno'));
    await page.getByRole('tab',{name:'CAD',exact:true}).click();
    if(!await page.getByTestId('bw-cad-robot-controls').isVisible())await page.getByRole('button',{name:'Robot controls',exact:true}).click();
   }
   await writeFile(`${out}/loaded-${item.id}.json`,JSON.stringify({id:item.id,widgets:state.widgets,blocks:true,code:true,circuit:true,connections:state.connections},null,2));
   if(process.env.PROOF_LOAD_ONLY==='1'){console.log('PASS full project load',item.id);continue;}
   if(process.env.PROOF_CONTROLS_CLOSED==='1')await page.getByTestId('bw-cad-circuit-panel').getByRole('button',{name:'Close program settings'}).click();
-  console.log('Widgets ready',item.id,process.env.PROOF_DEFAULT==='1'?'untouched defaults':'operated');const source=await page.evaluate(()=>{window.__proofSamples=[];const sim=window.__bwCad.editor.simulation,api=window.__brickwrightStore.getState().scratchGui.vm.runtime.cadSimulation;
+  console.log('Widgets ready',item.id,process.env.PROOF_DEFAULT==='1'?'untouched defaults':'operated');const source=await page.evaluate(()=>{window.__proofSamples=[];const sim=window.__bwCad.editor.simulation,api=window.__crispwrightStore.getState().scratchGui.vm.runtime.cadSimulation;
  const {angles,linearPositions}=sim.snapshot();
  window.__proofRunTimes={requested:performance.now(),running:null,initial:{angles,linearPositions},frameGaps:[]};
  if(!api.__proofTiming){
@@ -259,8 +259,8 @@ try{
    const cdp=await page.context().newCDPSession(page);await cdp.send('Profiler.enable');await cdp.send('Profiler.start');
    setTimeout(async()=>{try{const {profile}=await cdp.send('Profiler.stop');await writeFile(`${out}/cpu-${item.id}.json`,JSON.stringify(profile));console.log('CPU profile captured',item.id);}catch(error){console.log('Profiler:',error.message);}},15000);
   }
-await wait(()=>{const s=window.__brickwrightStore.getState().scratchGui.vm.runtime.cadCircuitSimulation.state();return s.phase==='error'||s.time>window.__robotProofSeconds;});
-  const after=await page.evaluate(()=>({state:window.__brickwrightStore.getState().scratchGui.vm.runtime.cadCircuitSimulation.state(),frame:window.__bwCad.editor.simulation.snapshot(),source:window.__bwCad.editor.session.serialize(),draws:{...window.__proofDraws},runTimes:{...window.__proofRunTimes,finished:performance.now()},boardParts:window.__brickwrightStore.getState().scratchGui.vm.runtime.circuitBoard?.parts.map(p=>({id:p.id,kind:p.kind}))??[]}));const {clicked,firstMotion,acquireExternalClockStart,acquireExternalClockEnd,frameGaps,...marks}=after.runTimes;
+await wait(()=>{const s=window.__crispwrightStore.getState().scratchGui.vm.runtime.cadCircuitSimulation.state();return s.phase==='error'||s.time>window.__robotProofSeconds;});
+  const after=await page.evaluate(()=>({state:window.__crispwrightStore.getState().scratchGui.vm.runtime.cadCircuitSimulation.state(),frame:window.__bwCad.editor.simulation.snapshot(),source:window.__bwCad.editor.session.serialize(),draws:{...window.__proofDraws},runTimes:{...window.__proofRunTimes,finished:performance.now()},boardParts:window.__crispwrightStore.getState().scratchGui.vm.runtime.circuitBoard?.parts.map(p=>({id:p.id,kind:p.kind}))??[]}));const {clicked,firstMotion,acquireExternalClockStart,acquireExternalClockEnd,frameGaps,...marks}=after.runTimes;
   const sorted=frameGaps.sort((a,b)=>a-b);after.browserTiming={clickedToMotionMs:clicked!=null&&firstMotion!=null?firstMotion-clicked:null,mechanicalPreparationMs:acquireExternalClockStart!=null&&acquireExternalClockEnd!=null?acquireExternalClockEnd-acquireExternalClockStart:null,frameP95Ms:sorted[Math.floor(sorted.length*.95)]??null,frameMaxMs:sorted.at(-1)??null,marks};
   delete after.runTimes.frameGaps;
   after.wallSeconds=(performance.now()-runStarted)/1000;after.averageRealTimeFactor=after.frame.time/after.wallSeconds;after.preparationSeconds=after.runTimes.running==null?null:(after.runTimes.running-after.runTimes.requested)/1000;after.runningRealTimeFactor=after.runTimes.running==null?null:after.frame.time/((after.runTimes.finished-after.runTimes.running)/1000);await writeFile(`${out}/debug-${item.id}.json`,JSON.stringify({state:after.state,frame:after.frame,draws:after.draws,wallSeconds:after.wallSeconds,averageRealTimeFactor:after.averageRealTimeFactor,preparationSeconds:after.preparationSeconds,runningRealTimeFactor:after.runningRealTimeFactor,browserTiming:after.browserTiming,boardParts:after.boardParts},null,2));assert.equal(after.state.phase,'running',after.state.error);assert.equal(after.source,source);if(process.env.PROOF_DRAW_BUDGET==='1')assert.ok(after.draws.duplicate<=5,`simulation must coalesce rendering, got ${after.draws.duplicate} duplicate scene draws`);
@@ -293,17 +293,17 @@ await wait(()=>{const s=window.__brickwrightStore.getState().scratchGui.vm.runti
    }
    await page.evaluate(()=>{window.__proofSamples=[];});
    await page.getByTestId('bw-cad-run').click();await page.getByTestId('bw-cad-robot-controls').waitFor();
-   await wait(()=>{const s=window.__brickwrightStore.getState().scratchGui.vm.runtime.cadCircuitSimulation.state();return s.phase==='error'||s.time>.5;});
-   assert.equal(await page.evaluate(()=>window.__brickwrightStore.getState().scratchGui.vm.runtime.cadCircuitSimulation.state().phase),'running');
+   await wait(()=>{const s=window.__crispwrightStore.getState().scratchGui.vm.runtime.cadCircuitSimulation.state();return s.phase==='error'||s.time>.5;});
+   assert.equal(await page.evaluate(()=>window.__crispwrightStore.getState().scratchGui.vm.runtime.cadCircuitSimulation.state().phase),'running');
    if(item.id==='robot-quasar-press'&&process.env.PROOF_DEFAULT==='1'){
-    await wait(()=>{const s=window.__brickwrightStore.getState().scratchGui.vm.runtime.cadCircuitSimulation.state();return s.phase==='error'||s.time>15;});
+    await wait(()=>{const s=window.__crispwrightStore.getState().scratchGui.vm.runtime.cadCircuitSimulation.state();return s.phase==='error'||s.time>15;});
     const again=await page.evaluate(()=>({frame:window.__bwCad.editor.simulation.snapshot(),samples:window.__proofSamples}));
     const cycle=checkQuasarCycle(again.frame,again.samples);
     await writeFile(`${out}/quasar-repeat-${repeat+1}.json`,JSON.stringify({cycle,...again}));
    }
    await page.getByTestId('bw-cad-robot-controls').getByRole('button',{name:'Center controls'}).click();
-   await wait(()=>{const s=window.__brickwrightStore.getState().scratchGui.vm.runtime.cadCircuitSimulation.state();return s.phase==='error'||s.time>1.5;});
-   assert.equal(await page.evaluate(()=>window.__brickwrightStore.getState().scratchGui.vm.runtime.cadCircuitSimulation.state().phase),'running');
+   await wait(()=>{const s=window.__crispwrightStore.getState().scratchGui.vm.runtime.cadCircuitSimulation.state();return s.phase==='error'||s.time>1.5;});
+   assert.equal(await page.evaluate(()=>window.__crispwrightStore.getState().scratchGui.vm.runtime.cadCircuitSimulation.state().phase),'running');
    await page.getByTestId('bw-cad-robot-controls').waitFor();
    await page.getByRole('button',{name:'Stop program',exact:true}).click();
    if(probe)await assertSelectAndDrag(page,probe);
@@ -330,4 +330,4 @@ await wait(()=>{const s=window.__brickwrightStore.getState().scratchGui.vm.runti
   after.heartbeat=await page.evaluate(()=>{clearInterval(window.__proofHeartbeatTimer);return window.__proofHeartbeat;});delete after.source;await writeFile(`${out}/passed-${item.id}${process.argv.includes('--ipad')?'-ipad':''}.json`,JSON.stringify({id:item.id,widgets:state.widgets,after},null,2));results.push({id:item.id,widgets:state.widgets,code:true,blocks:true,circuit:true,wireCount,hardware,after});await writeFile(`${out}/result${process.argv.includes('--ipad')?'-ipad':''}.json`,JSON.stringify({results,errors},null,2));console.log('PASS',item.name,'complete project; Widgets -> Circuit -> moving CAD joints; Stop/Reset');
  }
  assert.deepEqual(errors,[]);
-}catch(error){console.log(await page.evaluate(()=>({alerts:[...document.querySelectorAll('[role="alert"]')].map(n=>n.textContent),status:window.__brickwrightStore?.getState()?.scratchGui.vm.runtime.cadCircuitSimulation.state()})).catch(()=>null));await page.screenshot({path:`${out}/failure.png`}).catch(()=>{});throw error;}finally{await browser.close();}
+}catch(error){console.log(await page.evaluate(()=>({alerts:[...document.querySelectorAll('[role="alert"]')].map(n=>n.textContent),status:window.__crispwrightStore?.getState()?.scratchGui.vm.runtime.cadCircuitSimulation.state()})).catch(()=>null));await page.screenshot({path:`${out}/failure.png`}).catch(()=>{});throw error;}finally{await browser.close();}

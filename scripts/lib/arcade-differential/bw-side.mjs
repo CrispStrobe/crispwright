@@ -1,4 +1,4 @@
-// Brickwright side: the program as the importer translates it, run in the real
+// CrispWright side: the program as the importer translates it, run in the real
 // Scratch VM with the Arcade extension on an injected discrete clock (the same
 // "timed" authority the source-timer fixtures use), observed on the same
 // sample grid and driven by the same input script as the original.
@@ -35,7 +35,7 @@ export function imageKey(image) {
 }
 
 /** Read-only snapshot of the Arcade extension's scene, in the shape the original side reports. */
-export function snapshotBrickwright(vm, globalsOf = []) {
+export function snapshotCrispwright(vm, globalsOf = []) {
     const state = vm.runtime.bwArcadeDeviceState || {};
     const out = {dead: false, draws: globalThis.__bwDraw ? globalThis.__bwDraw.count : null, sprites: [], globals: {}};
     const frame = state.sceneFrame?.pixels;
@@ -68,7 +68,7 @@ export function snapshotBrickwright(vm, globalsOf = []) {
     return out;
 }
 
-export function translateForBrickwright(source, name = 'differential') {
+export function translateForCrispwright(source, name = 'differential') {
     const files = {'main.ts': source, 'pxt.json': JSON.stringify({name, dependencies: {device: '*'}, files: ['main.ts']})};
     const imported = importProjectFiles(files, {name, target: 'arcade'});
     return {code: imported.code, costumes: imported.costumes || [], unsupported: imported.unsupported || [], warnings: imported.warnings || []};
@@ -93,9 +93,9 @@ async function settle(vm) {
 }
 
 /** Run `source` and return {status, samples, translation}. Guest errors are data. */
-export async function recordBrickwright(source, {schedule, seconds, fps = 30, seed = 1, entropy = 'sequence', globalsOf = [], translated = null}) {
+export async function recordCrispwright(source, {schedule, seconds, fps = 30, seed = 1, entropy = 'sequence', globalsOf = [], translated = null}) {
     let translation;
-    try { translation = translated || translateForBrickwright(source); }
+    try { translation = translated || translateForCrispwright(source); }
     catch (e) { return {status: 'import-error', error: String(e?.message || e).slice(0, 500), samples: []}; }
     const originalRandom = Math.random;
     let run;
@@ -127,7 +127,7 @@ export async function recordBrickwright(source, {schedule, seconds, fps = 30, se
             await settle(vm);
             const hard = run.errors.findIndex((_, i) => !exceptions.reported(vm.runtime, run.errorEvents[i]?.message));
             if (hard >= 0) { error = run.errors[hard]; }
-            samples.push({k, t: times[k], ...snapshotBrickwright(vm, globalsOf)});
+            samples.push({k, t: times[k], ...snapshotCrispwright(vm, globalsOf)});
             if (error) break;
         }
         return {status: error ? 'error' : 'ok', error, ...packSamples(samples), unsupported: translation.unsupported, errors: run.errors.slice(0, 5),

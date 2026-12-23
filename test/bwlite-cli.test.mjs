@@ -23,7 +23,7 @@ test('CrispWright installs the primary command and keeps the legacy aliases', ()
     assert.equal(pkg.bin.brickwright, pkg.bin.crispwright);
     assert.equal(pkg.bin.bwlite, pkg.bin.crispwright);
     for (const [arguments_, usage] of [
-        [['--help'], /^Brickwright CLI\n/],
+        [['--help'], /^CrispWright CLI\n/],
         [['ack', '--help'], /brickwright ack em-build/],
         [['cowgol', '--help'], /brickwright cowgol em-build/],
         [['circuit', '--help'], /brickwright circuit test/]

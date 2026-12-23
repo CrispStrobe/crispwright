@@ -1,5 +1,5 @@
 //! Mobile/desktop transport for the Mac's USB bridge. Native HTTP avoids
-//! WebView mixed-content restrictions when Brickwright runs on an iPad.
+//! WebView mixed-content restrictions when CrispWright runs on an iPad.
 
 use std::time::Duration;
 

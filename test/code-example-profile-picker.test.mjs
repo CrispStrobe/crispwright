@@ -56,7 +56,7 @@ test('Pico BASIC profiles keep separate source variants without duplicating the 
 
 test('all twelve Scratch-stage C examples compile through packaged ACK and execute in CP/M', async t => {
     const expected = {
-        greeting: ['Hello, Brickwright!'],
+        greeting: ['Hello, CrispWright!'],
         'rectangle-area': ['42'],
         'count-up': ['1', '2', '3', '4', '5'],
         'count-down': ['5', '4', '3', '2', '1', 'Go!'],

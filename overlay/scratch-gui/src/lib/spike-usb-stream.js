@@ -1,5 +1,5 @@
 // LEGO MINDSTORMS MicroPython over USB, using the same hub.port calls as the
-// Brickwright SPIKE extension. The Code tab owns the user gesture and display.
+// CrispWright SPIKE extension. The Code tab owns the user gesture and display.
 const MOTOR_TYPES = new Set([38, 65, 75, 76]);
 export const SPIKE_USB_NAMES = {
     37: 'BOOST color/distance sensor', 38: 'BOOST interactive motor',

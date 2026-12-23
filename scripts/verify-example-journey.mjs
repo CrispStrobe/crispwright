@@ -145,7 +145,7 @@ try {
     check('the night-light example is published in the gallery', !!found);
 
     const titleNow = () => page.evaluate(() =>
-        window.__brickwrightStore?.getState?.()?.scratchGui?.projectTitle ?? null);
+        window.__crispwrightStore?.getState?.()?.scratchGui?.projectTitle ?? null);
     const titleBeforeLoad = await titleNow();
     const loaded = await page.evaluate(async () => {
         const tab = window.__bwUiCircuitTab;
@@ -196,7 +196,7 @@ try {
     await titleField.waitFor({state: 'visible', timeout: 20000});
     await titleField.fill('My own project name');
     await titleField.press('Enter');
-    await page.waitForFunction(() => window.__brickwrightStore?.getState?.()
+    await page.waitForFunction(() => window.__crispwrightStore?.getState?.()
         ?.scratchGui?.projectTitle === 'My own project name', null, {timeout: 20000});
     const introAfterRename = await page.getByTestId('bw-example-intro')
         .getAttribute('data-example-id');

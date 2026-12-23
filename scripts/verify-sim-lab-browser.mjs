@@ -32,7 +32,7 @@ import {phaseBridgeInteractions,phaseBridgeGermanLessons} from './lib/sim-lab-ph
 //      hub body has moved forward and the drive motors' encoders have turned;
 //   3. with WebGL forced off the pane says so and the simulation still runs;
 //   4. the model saved with the project comes back (C8): "Save to your computer"
-//      writes the built model's LDraw text into the .sb3's Brickwright bundle,
+//      writes the built model's LDraw text into the .sb3's CrispWright bundle,
 //      and loading that file restores it byte for byte, both into a Sim Lab
 //      opened afterwards and into one that is already open;
 //   5. the Build mode works like a CAD editor, driven by real mouse moves, drags
@@ -492,7 +492,7 @@ try {
             console.log('DEBUG', JSON.stringify(await page.evaluate(() => {
                 const h = window.__bwSimLab._pane.hub;
                 return {connected: h.data.connected, sim: h.data.simulationEnabled, motors: h.data.motors.slice(0, 2), last: h.data.lastCommand,
-                    pair: h.movementPair, owner: h.clockOwner, sameHub: h === window.__brickwrightVirtualSpike?.hubState, time: window.__bwSimLab._pane.session.time,
+                    pair: h.movementPair, owner: h.clockOwner, sameHub: h === window.__crispwrightVirtualSpike?.hubState, time: window.__bwSimLab._pane.session.time,
                     status: window.__bwSimLab.status, code: document.querySelector('[data-testid="bw-code-editor"]')?.dataset.codeOperationStatus};
             })));
         }

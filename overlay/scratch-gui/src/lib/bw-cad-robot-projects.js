@@ -3,7 +3,7 @@ import {setProjectTitle} from '../reducers/project-title';
 import {nativeMessage} from './native-dialog';
 import {CAD_ROBOT_EXAMPLES} from './bw-cad-robot-catalog.js';
 import loadProjectFile from './bw-project-load.js';
-import {inspectBrickwrightState} from './bw-project-bundle.js';
+import {inspectCrispwrightState} from './bw-project-bundle.js';
 
 export const ROBOT_PROJECT_OPENED = 'bw-cad-robot-project-opened';
 
@@ -26,7 +26,7 @@ export async function openCadRobotProject (vm, id, locale = 'en', {signal, isCur
             'Roboterprojekt konnte nicht geladen werden.' : 'Robot project could not be loaded.');
         const bytes = await response.arrayBuffer();
         if (!current()) return false;
-        const inspection = await inspectBrickwrightState(bytes);
+        const inspection = await inspectCrispwrightState(bytes);
         if (!current()) return false;
         if (inspection.outcome !== 'loaded' || JSON.parse(inspection.cadText || 'null')?.id !== id ||
             !inspection.state?.['bw-ctl-widgets'] || !inspection.state?.['bw-circuit-autosave']) {
@@ -42,7 +42,7 @@ export async function openCadRobotProject (vm, id, locale = 'en', {signal, isCur
         if (!committing && !current()) return false;
         throw error;
     }
-    window.__brickwrightStore?.dispatch(setProjectTitle(item.name));
+    window.__crispwrightStore?.dispatch(setProjectTitle(item.name));
     window.dispatchEvent(new CustomEvent(ROBOT_PROJECT_OPENED, {detail: {id, name: item.name}}));
     return true;
 }

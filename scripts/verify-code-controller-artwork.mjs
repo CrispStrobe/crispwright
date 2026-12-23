@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 
 const [url] = process.argv.slice(2);
-assert.ok(url, 'Pass the assembled Brickwright URL.');
+assert.ok(url, 'Pass the assembled CrispWright URL.');
 const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
 const errors = [];
 const open = async () => {
@@ -55,7 +55,7 @@ try {
     await loadExample('Pocket Calculator');
     await controller.locator('[data-code-operation-status*="Unavailable test display"]').waitFor();
     const names = await controller.evaluate(() => {
-        const runtime = window.__brickwrightStore.getState().scratchGui.vm.runtime;
+        const runtime = window.__crispwrightStore.getState().scratchGui.vm.runtime;
         return {live: runtime.controllerPanel.getWidgetNames(), serialized: runtime.stc.controller.widgets.map(w => w.name),
             mode: runtime.controllerPanel.mode};
     });
@@ -65,13 +65,13 @@ try {
     assert.ok(!names.live.includes('Unavailable test display'));
     await controller.locator('[data-bw-stage-dock=controller]').waitFor();
     await controller.evaluate(() => {
-        const panel = window.__brickwrightStore.getState().scratchGui.vm.runtime.controllerPanel;
+        const panel = window.__crispwrightStore.getState().scratchGui.vm.runtime.controllerPanel;
         panel.addWidget('My scope', 'simplevga');
     });
     await loadExample('Automatic night light');
     await controller.waitForFunction(() => window.__bwExampleBench?.exampleId === '03-night-light');
     const remaining = await controller.evaluate(() => {
-        const panel = window.__brickwrightStore.getState().scratchGui.vm.runtime.controllerPanel;
+        const panel = window.__crispwrightStore.getState().scratchGui.vm.runtime.controllerPanel;
         return {names: panel.getWidgetNames(), mode: panel.mode};
     });
     assert.deepEqual(remaining, {names: ['My scope'], mode: 'play'});

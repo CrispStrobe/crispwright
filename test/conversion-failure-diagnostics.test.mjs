@@ -115,7 +115,7 @@ const cleanExportFixture = (key = '__reactFiber$sourceControl') => {
         _arcadeReportRequest: null, _arcadeReportRevision: 7, _unmounted: false,
         setState: forbidden, exportArcade: forbidden, arcadeFromStage: forbidden};
     const fiber = {stateNode: instance, return: null}, element = {[key]: fiber, parentElement: null};
-    const window = {__brickwrightStore: {getState: () => ({scratchGui: {vm}})}};
+    const window = {__crispwrightStore: {getState: () => ({scratchGui: {vm}})}};
     const observation = {schema: 'arcade-clean-export-observation-v1', origin: 'owned-json-export',
         captureStatus: 'COMPLETE', inputJson: '{"targets":[]}', resultJson: '{"unsupported":["receiver"]}',
         inputUtf8Bytes: 14, resultUtf8Bytes: 28, totalUtf8Bytes: 42, limitUtf8Bytes: 8388608};

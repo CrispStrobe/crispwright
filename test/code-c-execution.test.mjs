@@ -62,7 +62,7 @@ const fixture = ({source, device = null, remote = true, compile = () => assert.f
 
 const stageSource = '/* @bw-program */\nstatic void s0_when_flag_clicked(void)\n{\n scratch_say(bw_str("42"));\n}\n';
 
-test('Brickwright stage C starts the Scratch flag only when the checked conversion was applied and still owns the project', async () => {
+test('CrispWright stage C starts the Scratch flag only when the checked conversion was applied and still owns the project', async () => {
     for (const [current, expected] of [[true, 1], [false, 0]]) {
         const f = fixture({source: stageSource, remote: false, compile: async options => {
             assert.deepEqual(options, {strict: true, scratchExample: true});
@@ -81,12 +81,12 @@ test('Brickwright stage C starts the Scratch flag only when the checked conversi
 test('handwritten C stdio converts literal output and rejects partial conversions', () => {
     const source = String.raw`#include <stdio.h>
 int main(void) {
-    printf("%s\n", "Hello, Brickwright!");
+    printf("%s\n", "Hello, CrispWright!");
     return 0;
 }`;
-    assert.equal(readStdioC(source).pseudocode, 'SPRITE Main:\n  WHEN flag clicked:\n    say "Hello, Brickwright!"\n');
+    assert.equal(readStdioC(source).pseudocode, 'SPRITE Main:\n  WHEN flag clicked:\n    say "Hello, CrispWright!"\n');
     assert.match(readStdioC(source.replace('return 0;', 'puts("another line"); return 0;')).pseudocode,
-        /Hello, Brickwright!\\nanother line/);
+        /Hello, CrispWright!\\nanother line/);
     assert.equal(readStdioC(source.replace('return 0;', 'unrecognised(); return 0;')), null);
     assert.equal(readStdioC(source.replace('%s', '%f')), null);
     assert.equal(readStdioC(source.replace('%s', '%%s')), null);

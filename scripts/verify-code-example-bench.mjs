@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 const [url] = process.argv.slice(2);
-assert.ok(url, 'Pass the assembled Brickwright URL.');
+assert.ok(url, 'Pass the assembled CrispWright URL.');
 const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
 const errors = [];
 try {
@@ -51,7 +51,7 @@ try {
         } else {
             await page.waitForFunction(() => window.__bwExampleBench?.exampleId === '03-night-light');
             const board = await page.evaluate(() => {
-                const runtime = window.__brickwrightStore.getState().scratchGui.vm.runtime;
+                const runtime = window.__crispwrightStore.getState().scratchGui.vm.runtime;
                 return {ready: runtime.circuitModel?.board === runtime.circuitBoard,
                     kinds: runtime.circuitModel?.parts.map(p => p.kind),
                     netlistError: runtime.circuitModel?.netlistError};

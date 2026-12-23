@@ -5,7 +5,7 @@ import {openCodeActions, openCodeInfo} from './lib-code-actions.mjs';
 import {typeIntoEditor} from './lib/type-into-editor.mjs';
 
 const url = process.argv[2];
-assert.ok(url, 'Pass the URL of the assembled Brickwright frontend');
+assert.ok(url, 'Pass the URL of the assembled CrispWright frontend');
 const browser = process.env.BW_BROWSER_ENGINE === 'webkit' ?
     await webkit.launch() : await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
 const page = await browser.newPage({viewport: {width: 1800, height: 1000}, locale: 'en-US', serviceWorkers: 'block'});
@@ -42,7 +42,7 @@ const action = async name => {
     await page.getByTestId('bw-code-actions-menu').getByRole('button', {name}).click();
 };
 const runtimeState = () => page.evaluate(() => {
-    const runtime = window.__brickwrightStore.getState().scratchGui.vm.runtime;
+    const runtime = window.__crispwrightStore.getState().scratchGui.vm.runtime;
     return {
         stage: runtime.getTargetForStage()?.id,
         device: runtime.stc?.device,
@@ -53,7 +53,7 @@ const apply = async () => {
     const before = (await runtimeState()).stage;
     await action(/To blocks$/i);
     await page.waitForFunction(previous => {
-        const stage = window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage();
+        const stage = window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage();
         return stage && stage.id !== previous;
     }, before);
     await page.waitForFunction(() =>
@@ -68,9 +68,9 @@ const assertBlocks = async () => {
     for (const block of blocks.filter(b => b.opcode.startsWith('data_'))) {
         if (block.fields.VARIABLE) assert.equal(block.fields.VARIABLE.value, 'total');
     }
-    await page.evaluate(() => window.__brickwrightStore.getState().scratchGui.vm.greenFlag());
+    await page.evaluate(() => window.__crispwrightStore.getState().scratchGui.vm.greenFlag());
     await page.waitForFunction(() => {
-        const runtime = window.__brickwrightStore.getState().scratchGui.vm.runtime;
+        const runtime = window.__crispwrightStore.getState().scratchGui.vm.runtime;
         return runtime.targets.some(target =>
             Object.values(target.variables).some(variable => variable.name === 'total' && variable.value === 42));
     });

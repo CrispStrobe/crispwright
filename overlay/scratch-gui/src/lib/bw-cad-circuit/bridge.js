@@ -53,14 +53,14 @@ async function circuitReady(runtime, signal, config) {
         let settled = false;
         const finish = (callback, value) => {
             if (settled) return;
-            settled = true; clearTimeout(timer); window.removeEventListener('bw-board-ready', check);
+            settled = true; clearTimeout(timer); window.removeEventListener('cw-board-ready', check);
             signal.removeEventListener('abort', abort); callback(value);
         };
         const check = () => {if (ready()) finish(resolve, runtime.circuitBoard);};
         const abort = () => finish(reject, stoppedError());
         const timer = setTimeout(() => finish(reject, new Error('Open a wired motor circuit in the Circuit tab first')), 30000);
         signal.addEventListener('abort', abort, {once: true});
-        window.addEventListener('bw-board-ready', check);
+        window.addEventListener('cw-board-ready', check);
         window.dispatchEvent(new CustomEvent('bw-circuit-ensure-ready'));check();
     });
 }

@@ -238,14 +238,14 @@ const SettingsMenu = ({intl, canChangeLanguage, canChangeTheme, isRtl, onRequest
                     <MenuItem onClick={openGettingStarted}>
                         <FormattedMessage
                             defaultMessage="Getting started…"
-                            description="Open the Brickwright starter journey chooser"
+                            description="Open the CrispWright starter journey chooser"
                             id="gui.menuBar.gettingStarted"
                         />
                     </MenuItem>
                     <MenuItem onClick={openLessons}>
                         <FormattedMessage
                             defaultMessage="Lessons…"
-                            description="Open the Brickwright guided lessons library"
+                            description="Open the CrispWright guided lessons library"
                             id="gui.menuBar.lessons"
                         />
                     </MenuItem>

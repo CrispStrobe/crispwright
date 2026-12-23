@@ -34,8 +34,8 @@ export async function stageCompatibility(site, {repository, repositoryId}) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="refresh" content="0; url=/brickwright-privacy.html">
-<title>Brickwright Privacy Policy</title>
-<p><a href="/brickwright-privacy.html">Open the Brickwright privacy policy</a></p>
+<title>CrispWright Privacy Policy</title>
+<p><a href="/brickwright-privacy.html">Open the CrispWright privacy policy</a></p>
 </html>
 `);
     // Publish the marker after all compatibility routes were created.

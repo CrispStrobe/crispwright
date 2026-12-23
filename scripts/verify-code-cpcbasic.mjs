@@ -7,7 +7,7 @@ import {openCodeAfterProjectLoad} from './lib-code-actions.mjs';
 import examples from '../overlay/scratch-gui/src/lib/code-example-stage.js';
 
 const url = process.argv[2];
-assert.ok(url, 'Pass the URL of a Brickwright production build');
+assert.ok(url, 'Pass the URL of a CrispWright production build');
 const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
 try {
     const page = await browser.newPage({viewport: {width: 1650, height: 1050}, locale: 'en-US', serviceWorkers: 'block'});

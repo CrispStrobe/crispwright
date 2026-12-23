@@ -180,12 +180,12 @@ test('a malformed artwork source does not replace the usable Scratch rendering',
         await zip.file(costume.md5ext).async('text'));
 });
 
-test('one ZIP pass carries both Brickwright state and artwork source', async () => {
+test('one ZIP pass carries both CrispWright state and artwork source', async () => {
     const {vm, blob, svg, id} = await fixture();
     const code = JSON.stringify({lang: 'pseudocode', code: 'say hello'});
     global.localStorage = {length: 1, key: () => 'bw-code-autosave', getItem: key => key === 'bw-code-autosave' ? code : null};
     try {
-        const saved = await projectBundle.attachBrickwrightState(blob, {
+        const saved = await projectBundle.attachCrispwrightState(blob, {
             mutateZip: zip => artwork.writeArtworkToZip(zip, vm)
         });
         const zip = await JSZip.loadAsync(await saved.arrayBuffer());

@@ -118,8 +118,8 @@ const defaultSources = () => ({
         typeof window.__TAURI__.core.invoke === 'function') ?
         window.__TAURI__.core.invoke : null,
     workerDiagnostics: (typeof window !== 'undefined' &&
-        typeof window.__brickwrightCapabilityDiagnostics === 'function') ?
-        window.__brickwrightCapabilityDiagnostics : null
+        typeof window.__crispwrightCapabilityDiagnostics === 'function') ?
+        window.__crispwrightCapabilityDiagnostics : null
 });
 
 const el = (tag, style, text) => {
@@ -182,5 +182,5 @@ export const openPanel = () => {
 export default function initCapabilityDiagnostics () {
     if (typeof window === 'undefined') return;
     window.addEventListener('bw-open-capability-diagnostics', openPanel);
-    window.__brickwrightCapabilityPanel = {open: openPanel, close: closePanel, collect, asText};
+    window.__crispwrightCapabilityPanel = {open: openPanel, close: closePanel, collect, asText};
 }

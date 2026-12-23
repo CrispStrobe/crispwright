@@ -296,7 +296,7 @@ async function play(browser, entry, {input, anchor}, {stop, slot = '1', context,
         console.log(entry.source, await status(), JSON.stringify(observed));
     } catch (error) {
         if (built) console.error('Editor state', await page.evaluate(() => ({
-            project: window.__brickwrightStore?.getState()?.scratchGui?.projectState?.loadingState,
+            project: window.__crispwrightStore?.getState()?.scratchGui?.projectState?.loadingState,
             tab: document.querySelector('[role="tab"][aria-selected="true"]')?.getAttribute('aria-label'),
             compact: document.body.classList.contains('bw-compact-chrome'),
             row: Boolean(document.querySelector('[data-testid="bw-lang-row"]')),

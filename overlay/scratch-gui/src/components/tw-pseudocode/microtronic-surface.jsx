@@ -8,10 +8,10 @@ export default function MicrotronicSurface({vm, partId, variant, locale, Editor,
     const codeRoot = useRef(null);
     useEffect(() => {
         const sync = () => redraw(value => value + 1);
-        window.addEventListener('bw-board-ready', sync);
+        window.addEventListener('cw-board-ready', sync);
         const timer = variant === 'front' ? setInterval(sync, 100) : null;
         return () => {
-            window.removeEventListener('bw-board-ready', sync);
+            window.removeEventListener('cw-board-ready', sync);
             if (timer !== null) clearInterval(timer);
         };
     }, [vm, partId, variant]);

@@ -81,7 +81,7 @@ const waitFor = async (read, ok, timeoutMs, stepMs = 400) => {
 
 // The placements in the script after the first level block: [{sprite, column, row}].
 const readPlacements = (page, mapBlockId) => page.evaluate(id => {
-    const vm = window.__brickwrightStore.getState().scratchGui.vm;
+    const vm = window.__crispwrightStore.getState().scratchGui.vm;
     for (const target of vm.runtime.targets) {
         const blocks = target.blocks._blocks;
         if (!blocks[id]) continue;
@@ -125,7 +125,7 @@ try {
     await page.getByRole('button', {name: /To blocks|Zu Blöcken/i}).first().click({force: true});
 
     const readLevel = () => page.evaluate(() => {
-        const vm = window.__brickwrightStore?.getState().scratchGui.vm;
+        const vm = window.__crispwrightStore?.getState().scratchGui.vm;
         for (const target of vm?.runtime.targets || []) {
             if (!target.isOriginal) continue;
             const blocks = target.blocks._blocks;
@@ -204,7 +204,7 @@ try {
     // leave that sprite on the tile. (Reading the variable after the fact, or any
     // sprite with a matching x, proves nothing: the variable has moved on by then.)
     await page.evaluate(() => {
-        const runtime = window.__brickwrightStore.getState().scratchGui.vm.runtime;
+        const runtime = window.__crispwrightStore.getState().scratchGui.vm.runtime;
         const original = runtime._primitives.arcade_placeOnTile;
         window.__bwPlaceCalls = [];
         runtime._primitives.arcade_placeOnTile = function (args, ...rest) {
@@ -218,14 +218,14 @@ try {
             return result;
         };
     });
-    await page.evaluate(() => window.__brickwrightStore.getState().scratchGui.vm.greenFlag());
+    await page.evaluate(() => window.__crispwrightStore.getState().scratchGui.vm.greenFlag());
     const centreX = (column + 0.5) * data.tileSize;
     const firstCall = await waitFor(() => page.evaluate(() => window.__bwPlaceCalls[0] || null), value => value && value.done, 30000, 100);
     console.log('     placements executed so far (first six):', JSON.stringify(await page.evaluate(() => window.__bwPlaceCalls.slice(0, 6))));
     check('the game executes the saved placement on a live sprite', Boolean(firstCall) && firstCall.liveBefore, JSON.stringify(firstCall));
     check('that sprite is left on the placed tile', Boolean(firstCall) && firstCall.x !== null && Math.abs(firstCall.x - centreX) <= 0.5,
         `centre x ${centreX}; ${chosen} x ${firstCall && firstCall.x}`);
-    await page.evaluate(() => window.__brickwrightStore.getState().scratchGui.vm.stopAll());
+    await page.evaluate(() => window.__crispwrightStore.getState().scratchGui.vm.stopAll());
     const dialog = page.locator('[role="dialog"][aria-label^="Arcade"]');
     for (let i = 0; i < 10 && await dialog.count(); i++) {
         const text = await dialog.innerText().catch(() => '');

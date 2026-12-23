@@ -26,7 +26,7 @@ const mediaTypes = {'.html': 'text/html', '.js': 'text/javascript', '.mjs': 'tex
 let browser, server;
 try {
     let url = process.argv[2];
-    assert.ok(url, 'Pass --built or a Brickwright URL.');
+    assert.ok(url, 'Pass --built or a CrispWright URL.');
     if (url === '--built') {
         const build = resolve('packages/scratch-gui/build');
         server = createServer(async (request, response) => {

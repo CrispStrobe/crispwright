@@ -5198,7 +5198,7 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
             runBoardPublication = {runner, board};
             runBoardOwners.set(runtime, runBoardPublication);
             runtime.bwRunBoard = board;
-            if (changed && typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('bw-board-ready'));
+            if (changed && typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('cw-board-ready'));
         }
         return checkMediaLaunch() && !runBoardUnavailable();
     }
@@ -5212,7 +5212,7 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
         runBoardPublication = null;
         delete runtime.bwRunBoard;
         releaseAvrFirmwarePins?.();
-        if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('bw-board-ready'));
+        if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('cw-board-ready'));
     }
 
     function readDebugVariables() {
@@ -5243,7 +5243,7 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
         } else {
             return;
         }
-        if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('bw-board-ready'));
+        if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('cw-board-ready'));
     }
 
     function ownsAtaSnapshotSession() {

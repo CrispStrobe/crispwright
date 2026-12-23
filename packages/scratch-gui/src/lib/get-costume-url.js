@@ -22,7 +22,7 @@ const getCostumeUrl = (function () {
         if (asset.assetType === storage.AssetType.ImageVector) {
             const svgString = asset.decodeText();
             if (svgString.match(HAS_FONT_REGEXP)) {
-                // Brickwright: the faces are a lazy chunk. Until it lands, hand
+                // CrispWright: the faces are a lazy chunk. Until it lands, hand
                 // back the plain SVG and DO NOT cache it, so the next render —
                 // there is always one — inlines the real @font-face.
                 if (!getFonts.isLoaded()) {

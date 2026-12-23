@@ -418,7 +418,7 @@ test('an actual accepted-VM commit failure cannot restore retired Code or save a
     context.after(() => {
         f.localStorage.setItem = setItem;
         // Reset the real module's failure latch without replacing its policy.
-        projectBundle.commitBrickwrightInspection({outcome: 'loaded', acceptedState: {}}, f.localStorage);
+        projectBundle.commitCrispwrightInspection({outcome: 'loaded', acceptedState: {}}, f.localStorage);
         for (const [key, descriptor] of Object.entries(previousGlobals)) {
             if (descriptor) Object.defineProperty(globalThis, key, descriptor);
             else delete globalThis[key];
@@ -466,7 +466,7 @@ test('an actual accepted-VM commit failure cannot restore retired Code or save a
     assert.equal(f.storage.get('bw-code-autosave'), accepted);
     await f.editor.exportAcademyRecovery();
     assert.equal(JSON.parse(f.downloads.at(-1).text).drafts[activity.id].source, draft);
-    await assert.rejects(projectBundle.attachBrickwrightState(new Blob()), error =>
+    await assert.rejects(projectBundle.attachCrispwrightState(new Blob()), error =>
         error.code === 'BRICKWRIGHT_STATE_COMMIT_FAILED', 'the existing failed-commit save refusal remains intact');
 });
 
@@ -522,7 +522,7 @@ test('a blocked save preserves source and exports recovery with independently re
     assert.ok(f.downloads.at(-1).text.startsWith('print("not lost")\n'));
     assert.match(f.downloads.at(-1).text, /BSD-3-Clause|Redistribution and use/);
     await f.editor.saveCodeFile();
-    assert.match(f.downloads.at(-1).text, /Brickwright Academy source export/,
+    assert.match(f.downloads.at(-1).text, /CrispWright Academy source export/,
         'the ordinary Code File/Save route retains the same independent notices');
     await f.editor.exportAcademyRecovery();
     const recovery = JSON.parse(f.downloads.at(-1).text);

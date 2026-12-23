@@ -22,7 +22,7 @@ import initUrlExtensions from '../lib/url-extensions.js';
 import {applyStoredChrome} from '../components/gui/chrome-toggle.jsx';
 
 const onClickLogo = () => {
-    /* Brickwright: no redirect to scratch.mit.edu */
+    /* CrispWright: no redirect to scratch.mit.edu */
 };
 
 const handleTelemetryModalCancel = () => {
@@ -66,7 +66,7 @@ export default appTarget => {
     // With no registered emulator this forwards requestDevice unchanged.
     const virtualSpikeState = new VirtualSpikeHubState();
     const virtualSpikeBle = registerVirtualSpikePrime({hubState: virtualSpikeState});
-    window.__brickwrightVirtualSpike = {
+    window.__crispwrightVirtualSpike = {
         enable: value => virtualSpikeState.setSimulationEnabled(value !== false),
         setPort: (...args) => virtualSpikeState.setPort(...args),
         setBattery: value => virtualSpikeState.setBattery(value),

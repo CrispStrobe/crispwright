@@ -161,7 +161,7 @@ try {
     }, EXAMPLE);
     check(`the gallery loads ${EXAMPLE}`, loaded && loaded.ok !== false, (loaded && loaded.error) || '');
     await page.waitForFunction(() => {
-        const vm = window.__brickwrightStore?.getState?.()?.scratchGui?.vm;
+        const vm = window.__crispwrightStore?.getState?.()?.scratchGui?.vm;
         return !!(vm && vm.runtime.circuitBoard && vm.runtime.stc && (vm.runtime.stc.pins || []).length
             && vm.runtime.targets.some(t => Object.values(t.blocks._blocks).some(b => b.opcode === 'event_whenflagclicked')));
     }, null, {timeout: 60000});
@@ -186,7 +186,7 @@ try {
             return null;
         };
         window.__b8Watch = () => {
-            const vm = window.__brickwrightStore.getState().scratchGui.vm;
+            const vm = window.__crispwrightStore.getState().scratchGui.vm;
             const watch = {frames: 0, swaps: [], stop: false};
             const t0 = performance.now();
             const frame = () => {
@@ -208,7 +208,7 @@ try {
         // The extension's record of what the program wrote is the program's
         // side of the comparison; cleared so this run's write is this run's.
         const startNs = await page.evaluate(() => {
-            const vm = window.__brickwrightStore.getState().scratchGui.vm;
+            const vm = window.__crispwrightStore.getState().scratchGui.vm;
             vm.runtime._stc12Pins = Object.create(null);
             return String(vm.runtime.circuitBoard.timeNs);
         });
@@ -217,10 +217,10 @@ try {
         await page.evaluate(() => {
             window.__b8Current = window.__b8Watch();
             document.querySelector('[class*="green-flag"]').click();
-            window.__brickwrightStore.getState().scratchGui.vm.runtime._step();
+            window.__crispwrightStore.getState().scratchGui.vm.runtime._step();
         });
         const wrote = await page.waitForFunction(() => {
-            const vm = window.__brickwrightStore.getState().scratchGui.vm;
+            const vm = window.__crispwrightStore.getState().scratchGui.vm;
             return vm.runtime._stc12Pins && vm.runtime._stc12Pins.led === 0
                 ? String(vm.runtime.circuitBoard.timeNs) : false;
         }, null, {timeout: 30000}).then(h => h.jsonValue()).catch(() => null);
@@ -229,11 +229,11 @@ try {
         if (wrote !== null) {
             const t0 = Date.now();
             ran = await page.waitForFunction(ns => {
-                const b = window.__brickwrightStore.getState().scratchGui.vm.runtime.circuitBoard;
+                const b = window.__crispwrightStore.getState().scratchGui.vm.runtime.circuitBoard;
                 return b.timeNs >= BigInt(ns);
             }, String(BigInt(wrote) + BigInt(ADVANCE_NS)), {timeout: 30000}).then(() => true).catch(() => false);
             reading = await page.evaluate(({pin, led}) => {
-                const vm = window.__brickwrightStore.getState().scratchGui.vm;
+                const vm = window.__crispwrightStore.getState().scratchGui.vm;
                 const tab = window.__bwUiCircuitTab;
                 const b = vm.runtime.circuitBoard;
                 const shown = tab.state.board || b;
@@ -262,7 +262,7 @@ try {
         }
         if (stopAfter) {
             await page.evaluate(() => document.querySelector('[class*="stop-all"]').click());
-            await page.waitForFunction(() => !window.__brickwrightStore.getState().scratchGui.vmStatus.running,
+            await page.waitForFunction(() => !window.__crispwrightStore.getState().scratchGui.vmStatus.running,
                 null, {timeout: 15000});
         }
         return {label, startNs, wrote, ran, reading, viaFlagWhileRunning};

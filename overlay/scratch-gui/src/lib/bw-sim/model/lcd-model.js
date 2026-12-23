@@ -216,7 +216,7 @@ const clean = s => String(s || '').replace(/[\r\n]+/g, ' ').trim();
 
 /**
  * A LeoCAD project as LDraw text (a model from elsewhere: its author is the project's, never
- * Brickwright's, so the Robot Lab plugs its motors and sensors in for it as for any other).
+ * CrispWright's, so the Robot Lab plugs its motors and sensors in for it as for any other).
  * @param {Uint8Array} bytes
  * @param {{name?: string}} [options] name: the file's name (the model's `0 Name:`)
  * @returns {{text: string, refusals: object[]}} refusals: warnings for hidden pieces left out and

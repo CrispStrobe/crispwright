@@ -9,7 +9,7 @@ import {decodeTextPixels, fixedTextGlyphs} from './lib/i80386-vga-text.mjs';
 
 const [url, boot] = process.argv.slice(2);
 const auto = boot === '--download';
-assert.ok(url && boot, 'Pass the Brickwright URL and the FreeDOS 1.4 Floppy Edition ZIP or 120m/x86BOOT.img.');
+assert.ok(url && boot, 'Pass the CrispWright URL and the FreeDOS 1.4 Floppy Edition ZIP or 120m/x86BOOT.img.');
 const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
 const page = await browser.newPage({viewport: {width: 1480, height: 1000}, locale: 'en-US', serviceWorkers: 'block'});
 page.setDefaultTimeout(60000);

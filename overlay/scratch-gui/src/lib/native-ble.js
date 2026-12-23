@@ -1,12 +1,12 @@
 /**
  * The native BLE transport, as seen from the web side.
  *
- * The Brickwright app runs a Scratch-Link-compatible WebSocket server in-process
+ * The CrispWright app runs a Scratch-Link-compatible WebSocket server in-process
  * (`apps/tauri/src-tauri/src/scratchlink/`), which is how the stock Scratch
  * hardware extensions already reach real hubs inside the app: scratch-vm's
  * `io/ble.js` dials `ws://127.0.0.1:20111/scratch/ble` without knowing it is
  * talking to us. The Web Bluetooth shim and diagnostics panel use this client
- * with Brickwright's native extensions for adapter status, discovery, and
+ * with CrispWright's native extensions for adapter status, discovery, and
  * GATT connections.
  *
  * One session for the whole app, because there is one radio and the native side
@@ -158,7 +158,7 @@ class BleSession {
                 if (this._opening !== opening) return;
                 const error = new DOMException(
                     'the built-in Bluetooth service did not answer. ' +
-                    'It runs inside the Brickwright app — this will not work in a web browser.',
+                    'It runs inside the CrispWright app — this will not work in a web browser.',
                     'NetworkError'
                 );
                 this._retireSocket(ws, 1006, {closeTransport: true, error});

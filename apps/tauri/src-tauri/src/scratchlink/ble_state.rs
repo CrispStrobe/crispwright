@@ -57,21 +57,21 @@ fn power_state() -> &'static str {
 fn advice(auth: &str, power: &str) -> Option<&'static str> {
     match (auth, power) {
         ("denied", _) => Some(
-            "Bluetooth permission is denied for Brickwright. \
-             Turn it on in Settings › Privacy & Security › Bluetooth › Brickwright.",
+            "Bluetooth permission is denied for CrispWright. \
+             Turn it on in Settings › Privacy & Security › Bluetooth › CrispWright.",
         ),
         ("restricted", _) => Some(
             "Bluetooth is restricted on this device (Screen Time / MDM), \
-             so Brickwright cannot use it.",
+             so CrispWright cannot use it.",
         ),
         (_, "poweredOff") => Some("Bluetooth is switched off. Turn it on in Settings › Bluetooth."),
         (_, "unauthorized") => Some(
-            "The system has not authorised Brickwright to use Bluetooth. \
+            "The system has not authorised CrispWright to use Bluetooth. \
              Check Settings › Privacy & Security › Bluetooth.",
         ),
         (_, "unsupported") => Some("This device has no Bluetooth Low Energy radio."),
         ("notDetermined", _) => Some(
-            "Brickwright has not asked for Bluetooth permission yet — \
+            "CrispWright has not asked for Bluetooth permission yet — \
              the prompt appears the first time you connect to a hub.",
         ),
         _ => None,

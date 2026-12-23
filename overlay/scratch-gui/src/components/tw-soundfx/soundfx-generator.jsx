@@ -6,7 +6,7 @@ import {soundUpload} from '../../lib/file-uploader.js';
 import {SynthParams, AudioSynthesizer, audioBufferToWav} from '../../lib/crispfxr-core.js';
 
 /**
- * Brickwright Sound FX generator — an 8-bit sfxr-style synth (vendored from
+ * CrispWright Sound FX generator — an 8-bit sfxr-style synth (vendored from
  * CrispStrobe/CrispFXR-web) in a modal. Pick a preset, tweak, preview, and
  * "Add to sprite" bakes the rendered WAV onto the editing target as a real
  * Scratch sound.

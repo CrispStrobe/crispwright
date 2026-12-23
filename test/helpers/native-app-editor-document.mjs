@@ -7,7 +7,7 @@ import {createHash} from 'node:crypto';
 import JSZip from 'jszip';
 import {ControllerPanel} from 'cw-board/controller.js';
 import {serializeControllerPanel} from '../../overlay/scratch-gui/src/lib/controller-inputs.js';
-import {attachBrickwrightState} from '../../overlay/scratch-gui/src/lib/bw-project-bundle.js';
+import {attachCrispwrightState} from '../../overlay/scratch-gui/src/lib/bw-project-bundle.js';
 import {codeDocumentEditorClass, codeDocumentLabels, codeEditorMethod} from './code-document-editor.mjs';
 import {readPseudocodeImporterSource} from '../../scripts/lib/pseudocode-importer-source.mjs';
 
@@ -147,7 +147,7 @@ export async function saveNativeArcadeEditorProject ({editor, localStorage}, {
         const zip = new JSZip().file('project.json', JSON.stringify(context.project));
         for (const [name, bytes] of Object.entries(context.files)) zip.file(name, bytes);
         const base = await zip.generateAsync({type: 'nodebuffer', compression: 'DEFLATE'});
-        const saved = await attachBrickwrightState(new Blob([base]), {
+        const saved = await attachCrispwrightState(new Blob([base]), {
             now: () => new Date(NATIVE_ARCADE_PROJECT_DATE),
             mutateZip: archive => {
                 // Normalize only transport timestamps. Every source, media and

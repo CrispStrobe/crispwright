@@ -6,7 +6,7 @@ import {Axes} from './align';
 import {getBounds} from './transform';
 
 /**
- * Brickwright: mirror the selection.
+ * CrispWright: mirror the selection.
  *
  * Flipping in place already exists upstream (the flip buttons in mode-tools). What is missing is
  * mirroring a COPY, which is how symmetric artwork actually gets built: draw half a face, mirror

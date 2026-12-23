@@ -108,7 +108,7 @@ try{
  await restored.getByRole('tab',{name:'CAD',exact:true}).tap();
  await restored.waitForFunction(id=>window.__bwCad?.editor.session.state.document.id===id,saved.id);
  assert.deepEqual(await body(restored),expected);
- console.log('PASS Brickwright touch linear and circular patterns, live source edits, and SB3 save and reopen');
+ console.log('PASS CrispWright touch linear and circular patterns, live source edits, and SB3 save and reopen');
 }finally{
  await browser.close();
  await rm(dir,{recursive:true,force:true});

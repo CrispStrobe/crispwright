@@ -360,7 +360,7 @@ export const measurementInteractions = async (page, {shotsDir}) => {
     const savedBytes = await readFile(savedPath);
     const savedZip = await JSZip.loadAsync(savedBytes, {checkCRC32: true});
     const sidecar = savedZip.file('brickwright/state.json');
-    assert.ok(sidecar, 'the exported project includes its actual Brickwright sidecar');
+    assert.ok(sidecar, 'the exported project includes its actual CrispWright sidecar');
     const sidecarText = await sidecar.async('text');
     assert.ok(Buffer.byteLength(sidecarText) <= 2 * 1024 * 1024, 'bounded saved project metadata');
     const savedBundle = JSON.parse(sidecarText);

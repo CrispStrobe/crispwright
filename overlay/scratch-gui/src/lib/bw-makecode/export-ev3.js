@@ -427,7 +427,7 @@ export function exportToMakeCodeEv3 (project, opts = {}) {
             'main.blocks': '',
             'pxt.json': `${JSON.stringify({
                 name,
-                description: 'Exported from BrickWright',
+                description: 'Exported from CrispWright',
                 dependencies: {ev3: '*'},
                 files: ['main.ts', 'main.blocks', 'pxt.json'],
                 preferredEditor: 'tsprj'

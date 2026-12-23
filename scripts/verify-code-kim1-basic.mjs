@@ -7,7 +7,7 @@ import {selectCodeLanguage} from './lib-code-actions.mjs';
 import {typeIntoEditor} from './lib/type-into-editor.mjs';
 
 const [url, compiler] = process.argv.slice(2);
-assert.ok(url, 'Pass the assembled Brickwright URL.');
+assert.ok(url, 'Pass the assembled CrispWright URL.');
 const browser = await chromium.launch({
     executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,
     ...(process.platform === 'linux' ? {args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']} : {})
@@ -24,7 +24,7 @@ try {
     page.on('dialog', dialog => dialog.accept());
     await page.addInitScript(() => localStorage.setItem('bw-starter-v1-complete', '1'));
     const documentResponse = await page.goto(url, {waitUntil: 'domcontentloaded'});
-    assert.ok(documentResponse?.ok(), `Brickwright editor returned HTTP ${documentResponse?.status()} at ${url}`);
+    assert.ok(documentResponse?.ok(), `CrispWright editor returned HTTP ${documentResponse?.status()} at ${url}`);
     await page.getByRole('tab', {name: 'Code', exact: true}).click();
     await selectCodeLanguage(page, '📺 BAS');
     const machine = page.getByTestId('bw-device-select');

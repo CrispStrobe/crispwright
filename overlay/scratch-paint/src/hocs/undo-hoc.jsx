@@ -13,7 +13,7 @@ import {undo, redo} from '../reducers/undo';
 
 import Formats, {isBitmap} from '../lib/format';
 
-// Brickwright: the GUI's menu-bar Undo / Redo / History (scratch-gui
+// CrispWright: the GUI's menu-bar Undo / Redo / History (scratch-gui
 // lib/global-undo.js) publishes itself on globalThis because scratch-paint is
 // a separate package. Without the GUI the editor works as before.
 const globalUndo = () => (typeof globalThis !== 'undefined' && globalThis.__bwGlobalUndo) || null;

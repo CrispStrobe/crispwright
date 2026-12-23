@@ -4,7 +4,7 @@ import {chromium} from 'playwright';
 import {decodeTextPixels, fixedTextGlyphs} from './lib/i80386-vga-text.mjs';
 
 const [url, selection] = process.argv.slice(2);
-assert.ok(url && (!selection || ['xt', 'at'].includes(selection)), 'Pass the Brickwright URL and optionally xt or at.');
+assert.ok(url && (!selection || ['xt', 'at'].includes(selection)), 'Pass the CrispWright URL and optionally xt or at.');
 const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
 const glyphs = JSON.stringify(fixedTextGlyphs());
 const screenText = `(() => {

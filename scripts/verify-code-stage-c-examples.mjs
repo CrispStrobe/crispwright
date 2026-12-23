@@ -5,7 +5,7 @@ import {stageCExamples} from '../overlay/scratch-gui/src/lib/code-example-stage-
 import {selectCodeLanguage} from './lib-code-actions.mjs';
 
 const url = process.argv[2];
-assert.ok(url, 'Pass the assembled Brickwright URL.');
+assert.ok(url, 'Pass the assembled CrispWright URL.');
 const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
 try {
     const page = await browser.newPage({viewport: {width: 1600, height: 980}, locale: 'en-US', serviceWorkers: 'block'});
@@ -20,10 +20,10 @@ try {
     await page.goto(url, {waitUntil: 'domcontentloaded'});
     await page.getByRole('tab', {name: 'Code', exact: true}).click();
     await selectCodeLanguage(page, '🔧 C');
-    await page.waitForFunction(() => window.__brickwrightStore?.getState().scratchGui.vm?.runtime);
+    await page.waitForFunction(() => window.__crispwrightStore?.getState().scratchGui.vm?.runtime);
     await page.evaluate(() => {
         window.bwTestStageMessages = [];
-        const {runtime} = window.__brickwrightStore.getState().scratchGui.vm;
+        const {runtime} = window.__crispwrightStore.getState().scratchGui.vm;
         runtime.on('SAY', (_target, kind, message) => {
             if (kind === 'say' && message !== '') window.bwTestStageMessages.push(String(message));
         });

@@ -102,7 +102,7 @@ export const environmentReport = () => {
         'native app (Tauri)': !!w.__TAURI__,
         'Web Bluetooth': typeof n.bluetooth === 'undefined' ?
             'absent' :
-            (n.bluetooth.__brickwrightShim ? 'Brickwright native shim' : 'browser built-in'),
+            (n.bluetooth.__crispwrightShim ? 'CrispWright native shim' : 'browser built-in'),
         'Web Serial': typeof n.serial === 'undefined' ? 'absent' : 'present',
         'secure context': typeof w.isSecureContext === 'boolean' ? String(w.isSecureContext) : '(unknown)',
         'origin': w.location ? w.location.origin : '(unknown)',
@@ -118,7 +118,7 @@ const asText = (head = reportLines(environmentReport()).join('\n')) => {
             .slice(11, 23);
         return `${ts} [${e.level}] ${e.tag}: ${e.text}`;
     }).join('\n');
-    return `Brickwright connection log\n==========================\n${head}\n\n${body}\n`;
+    return `CrispWright connection log\n==========================\n${head}\n\n${body}\n`;
 };
 
 /* ------------------------------------------------------------------ panel */
@@ -408,7 +408,7 @@ export default function initBleDiagnostics () {
     if (String(window.location.hash).indexOf('ble-debug') !== -1) {
         window.addEventListener('load', openPanel);
     }
-    window.__brickwrightDiagnostics = {
+    window.__crispwrightDiagnostics = {
         open: openPanel,
         close: closePanel,
         log: bleLog,

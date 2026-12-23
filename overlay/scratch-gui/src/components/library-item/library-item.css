@@ -80,7 +80,7 @@
 }
 
 .library-item-image {
-    /* Brickwright: fill the card and preserve aspect ratio so extension posters (built-in icons
+    /* CrispWright: fill the card and preserve aspect ratio so extension posters (built-in icons
        and the fetched gallery images, whose intrinsic sizes vary wildly) all render consistently
        instead of tiny/huge. `contain` never crops. */
     width: 100%;
@@ -123,7 +123,7 @@
     width: 100%;
 }
 
-/* Brickwright: icon-only extensions (bundled built-ins + fetched gallery) ship a small square
+/* CrispWright: icon-only extensions (bundled built-ins + fetched gallery) ship a small square
    icon rather than a wide poster illustration. Center it at a consistent, generous size on a
    light banner so it reads as intentional instead of a tiny icon stretched across the card. */
 .featured-image-container-icon-only {

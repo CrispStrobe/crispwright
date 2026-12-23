@@ -33,20 +33,20 @@ try {
             .getByRole('button', {name: /^Open model \+ program:/}).click();
         await gallery.waitFor({state: 'hidden'});
         await page.waitForFunction(({id, previousScripts}) => {
-            const vm = window.__brickwrightStore?.getState()?.scratchGui?.vm;
+            const vm = window.__crispwrightStore?.getState()?.scratchGui?.vm;
             return window.__bwSimLab._pane.state.shipped === `${id}.ldr` &&
                 document.querySelector('[data-testid="bw-code-editor"]')?.dataset.codeOperationStatus?.includes('Blocks loaded.') &&
                 vm?.runtime.targets.some(t => t.blocks.getScripts().some(script => !previousScripts.includes(script))) &&
                 window.__bwSimLab._pane.spikeLoaded();
         }, {id, previousScripts}, {timeout: 30000});
         const loaded = await page.evaluate(() => {
-            const vm = window.__brickwrightStore.getState().scratchGui.vm;
+            const vm = window.__crispwrightStore.getState().scratchGui.vm;
             return {opcodes: vm.runtime.targets.flatMap(t => Object.values(t.blocks._blocks).map(b => b.opcode)),
                 status: window.__bwSimLab.status};
         });
         assert.ok(loaded.opcodes.some(opcode => /motor/i.test(opcode)), 'actual motor blocks are installed');
         assert.equal(loaded.status, 'ready', 'loading does not start the machine');
-        previousScripts = await page.evaluate(() => window.__brickwrightStore.getState().scratchGui.vm.runtime.targets.flatMap(t => t.blocks.getScripts()));
+        previousScripts = await page.evaluate(() => window.__crispwrightStore.getState().scratchGui.vm.runtime.targets.flatMap(t => t.blocks.getScripts()));
         console.log(`PASS ${id}: model + program selection creates runnable SPIKE blocks without visiting Code (${loaded.opcodes.length} blocks)`);
     }
     assert.deepEqual(errors, []);
@@ -56,7 +56,7 @@ try {
     console.log(await page.evaluate(() => ({status: document.querySelector('[data-testid="bw-code-editor"]')?.dataset.codeOperationStatus,
         code: document.querySelector('.cm-content')?.textContent?.slice(0, 300),
         importerError: document.querySelector('[data-pseudocode-importer-load-error]')?.textContent,
-        scripts: window.__brickwrightStore?.getState()?.scratchGui?.vm?.runtime?.targets.map(t => t.blocks.getScripts()),
+        scripts: window.__crispwrightStore?.getState()?.scratchGui?.vm?.runtime?.targets.map(t => t.blocks.getScripts()),
         errors: document.querySelector('[data-testid="bw-sim-lab-message"]')?.textContent})));
     console.log(errors);
     await page.screenshot({path: 'artifacts/atlas-switchback/robot-auto-blocks-failure.png'});

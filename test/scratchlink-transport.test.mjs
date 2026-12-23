@@ -91,7 +91,7 @@ describe('a choice that cannot run here', () => {
         define('window', {__TAURI__: {core: {Channel: class {}}}});
         assert.equal(originalTransportAvailable(), false);
         assert.equal(getTransport(), 'auto');
-        window.__BRICKWRIGHT_SCRATCHLINK_ORIGINAL__ = true;
+        window.__CRISPWRIGHT_SCRATCHLINK_ORIGINAL__ = true;
         assert.equal(originalTransportAvailable(), true);
         assert.equal(getTransport(), 'original');
         delete window.__TAURI__.core.Channel;
@@ -111,7 +111,7 @@ describe('a choice that cannot run here', () => {
         assert.deepEqual(capability.permissions, commands.map(command =>
             `scratchlink-original:allow-${command.replace('_', '-')}`));
         for (const command of commands) assert.ok(build.includes(`"${command}"`));
-        assert.match(registration, /#\[cfg\(target_os = "ios"\)\]\n\s*let builder = builder\.js_init_script\("window\.__BRICKWRIGHT_SCRATCHLINK_ORIGINAL__/);
+        assert.match(registration, /#\[cfg\(target_os = "ios"\)\]\n\s*let builder = builder\.js_init_script\("window\.__CRISPWRIGHT_SCRATCHLINK_ORIGINAL__/);
     });
 
     test('the native channel is not offered outside the app', () => {

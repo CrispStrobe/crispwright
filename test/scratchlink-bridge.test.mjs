@@ -71,7 +71,7 @@ afterEach(async () => {
     for (const socket of sockets.splice(0)) socket.close();
     await flush();
     window.__TAURI__ = defaultTauri;
-    delete window.__BRICKWRIGHT_SCRATCHLINK_ORIGINAL__;
+    delete window.__CRISPWRIGHT_SCRATCHLINK_ORIGINAL__;
     if (WrappedSocket) window.WebSocket = WrappedSocket;
 });
 
@@ -445,7 +445,7 @@ describe('the iOS Swift transport', () => {
     });
 
     test('the iOS Swift preference opens BLE without trying a WebSocket', async () => {
-        window.__BRICKWRIGHT_SCRATCHLINK_ORIGINAL__ = true;
+        window.__CRISPWRIGHT_SCRATCHLINK_ORIGINAL__ = true;
         window.__TAURI__ = {...defaultTauri, core: {...defaultTauri.core, Channel: class {}}};
         store.set('bw-scratchlink-transport', 'original');
         const socket = openSocket(LINK);
@@ -457,7 +457,7 @@ describe('the iOS Swift transport', () => {
     });
 
     test('a saved iOS Swift preference still opens Classic through Rust', async () => {
-        window.__BRICKWRIGHT_SCRATCHLINK_ORIGINAL__ = true;
+        window.__CRISPWRIGHT_SCRATCHLINK_ORIGINAL__ = true;
         window.__TAURI__ = {...defaultTauri, core: {...defaultTauri.core, Channel: class {}}};
         store.set('bw-scratchlink-transport', 'original');
         const socket = openSocket('ws://127.0.0.1:20111/scratch/bt');

@@ -3,7 +3,7 @@
  *
  * This module deliberately knows nothing about simavr, uCsim, PICSimLab, or
  * Velxio internals. External runners convert their output into the small row
- * shape accepted here; Brickwright compares only the observable pin trace.
+ * shape accepted here; CrispWright compares only the observable pin trace.
  * It is test tooling, never imported by the shipped GUI.
  */
 

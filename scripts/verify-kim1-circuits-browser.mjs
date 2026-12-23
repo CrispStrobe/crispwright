@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
-// Qualify the KIM-1 through the built Brickwright app, not a substitute panel.
+// Qualify the KIM-1 through the built CrispWright app, not a substitute panel.
 import assert from 'node:assert/strict';
 import {mkdir, writeFile} from 'node:fs/promises';
 import path from 'node:path';
@@ -57,7 +57,7 @@ try {
     await panel.waitFor();
     await page.locator('[data-canvas] [data-part-id="kim1"][data-art-loaded="true"]').waitFor();
     assert.equal(await panel.locator('[data-kim1-key]').count(), 23);
-    checks.push('The source-bound Brickwright build opens the KIM-1 gallery lesson, artwork and all 23 front-panel keys');
+    checks.push('The source-bound CrispWright build opens the KIM-1 gallery lesson, artwork and all 23 front-panel keys');
 
     await panel.locator('[data-kim1-key="GO"]').click();
     await page.locator('[data-switch-control="input0"]:visible').click();
@@ -152,18 +152,18 @@ try {
     await page.waitForFunction(() => window.__board?.getDeviceState('kim1')?.roms === null);
     checks.push('A session-mounted ROM drives the display through the 6530');
 
-    await tools.getByRole('button', {name: 'Use Brickwright ROM', exact: true}).click();
+    await tools.getByRole('button', {name: 'Use CrispWright ROM', exact: true}).click();
     await page.waitForFunction(() => window.__board?.getDeviceState('kim1')?.romSource === 'brickwright');
     await page.waitForFunction(() =>
         document.querySelector('[data-kim1-panel="kim1"] [data-kim1-display]')?.getAttribute('data-kim1-display') === '000000');
     await tools.getByRole('button', {name: 'Use keypad monitor', exact: true}).click();
     await page.waitForFunction(() => window.__board?.getDeviceState('kim1')?.roms === null);
-    checks.push('The bundled Brickwright ROM boots and drives the six display digits');
+    checks.push('The bundled CrispWright ROM boots and drives the six display digits');
 
     await panel.scrollIntoViewIfNeeded();
     await page.screenshot({path: path.join(output, 'kim1-brickwright-panel.png'), fullPage: true});
     assert.deepEqual(pageErrors, []);
-    const result = {status: 'passed', application: 'Brickwright', fullApplicationBuild: true,
+    const result = {status: 'passed', application: 'CrispWright', fullApplicationBuild: true,
         sourceCommit, packageCommits, buildManifest, browser: browser.version(), checks};
     await writeFile(path.join(output, 'result.json'), JSON.stringify(result, null, 2) + '\n');
     console.log(JSON.stringify(result));

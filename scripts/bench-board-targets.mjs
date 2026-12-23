@@ -3,7 +3,7 @@
  * Target-level simulator benchmark.
  *
  * Unlike cw-board's core dispatch benchmark, this measures the adapter that
- * Brickwright actually drives for AVR boards.
+ * CrispWright actually drives for AVR boards.
  * When LABWIRED_WASM and LABWIRED_CORE are set it also measures the exact
  * LabWired nRF52833 and ATSAMD51 descriptors from the pinned engine source.
  *

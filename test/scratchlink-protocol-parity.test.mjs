@@ -48,7 +48,7 @@ test('our BLE session answers every method the official one does', () => {
 
 test('getVersion reports the protocol version, not ours', () => {
     // Upstream's Session declares NetworkProtocolVersion = "1.2" and returns it
-    // under "protocol". Answering with the Brickwright version would be a
+    // under "protocol". Answering with the CrispWright version would be a
     // different number under the same key — the kind of wrong that reads right.
     assert.match(BLE, /"getVersion"[\s\S]{0,240}"protocol":\s*"1\.2"/,
         'getVersion must report the NETWORK PROTOCOL version 1.2');

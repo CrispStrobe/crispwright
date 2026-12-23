@@ -1,5 +1,5 @@
 /**
- * MakeCode micro:bit TypeScript → BrickWright pseudocode.
+ * MakeCode micro:bit TypeScript → CrispWright pseudocode.
  *
  * The translation table is the work; the parser next door
  * (ts-import.js) is only what makes the table applicable to nested code.

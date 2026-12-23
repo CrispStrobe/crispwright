@@ -1,7 +1,7 @@
 import React from 'react';
 import EditorErrorBoundary from '../components/editor-error-boundary/editor-error-boundary.jsx';
 
-// Brickwright: an editor tab (Blocks, Costumes, Sounds) that throws shows a
+// CrispWright: an editor tab (Blocks, Costumes, Sounds) that throws shows a
 // recoverable notice in its own place instead of the full-screen crash page,
 // which replaced the whole app and lost unsaved work. The app-level
 // ErrorBoundary (containers/error-boundary.jsx) still guards the shell.

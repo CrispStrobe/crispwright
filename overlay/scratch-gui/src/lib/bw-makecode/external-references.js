@@ -4,7 +4,7 @@ import {ARCADE_NAMESPACE_MEMBERS} from './arcade-namespace-members.js';
 /**
  * Names a program uses whose source is not part of it: a user namespace or an
  * asset gallery that lived in a file we were not given. PXT would refuse to
- * compile such a name; Brickwright keeps it BY NAME (a qualified path) so
+ * compile such a name; CrispWright keeps it BY NAME (a qualified path) so
  * export writes the same TypeScript back, and runs it as an inert stand-in
  * (a call is a no-op that reports 0, a value reads 0, an image is a 1x1
  * transparent picture, a callback never fires).

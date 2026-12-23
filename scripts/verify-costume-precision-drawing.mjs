@@ -20,24 +20,24 @@ await page.addInitScript(() => {
 const summary = page.getByText('Precision drawing',{exact:true});
 const workspace = page.getByTestId('bw-paint-workspace');
 const selectedBounds = () => page.evaluate(() => {
-    const items = window.__brickwrightStore.getState().scratchPaint.selectedItems;
+    const items = window.__crispwrightStore.getState().scratchPaint.selectedItems;
     const bounds = items[0]?.bounds;
     return {count:items.length,kind:items[0]?.className,box:bounds && [bounds.x,bounds.y,bounds.width,bounds.height]};
 });
 const selectedStroke = () => page.evaluate(() => {
-    const shape = window.__brickwrightStore.getState().scratchPaint.selectedItems[0];
+    const shape = window.__crispwrightStore.getState().scratchPaint.selectedItems[0];
     return {closed:shape.closed,stroke:shape.strokeWidth,cap:shape.strokeCap,
         points:shape.segments.map(segment => [segment.point.x,segment.point.y]),hasCurves:shape.hasHandles()};
 });
 const artwork = () => page.evaluate(() => {
-    const vm = window.__brickwrightStore.getState().scratchGui.vm;
+    const vm = window.__crispwrightStore.getState().scratchGui.vm;
     const costume = vm.editingTarget.getCostumes()[vm.editingTarget.currentCostume];
     const svg = new DOMParser().parseFromString(costume.asset.decodeText(),'image/svg+xml');
     return {assetId:costume.assetId,circles:Array.from(svg.querySelectorAll('circle'),item => Number(item.getAttribute('r'))),
         paths:svg.querySelectorAll('path').length};
 });
 const waitForCircles = count => page.waitForFunction(expected => {
-    const vm = window.__brickwrightStore.getState().scratchGui.vm;
+    const vm = window.__crispwrightStore.getState().scratchGui.vm;
     const costume = vm.editingTarget.getCostumes()[vm.editingTarget.currentCostume];
     return new DOMParser().parseFromString(costume.asset.decodeText(),'image/svg+xml')
         .querySelectorAll('circle').length === expected;
@@ -63,7 +63,7 @@ try {
     await (await chooser).setFiles({name:'precision-fixture.svg',mimeType:'image/svg+xml',buffer:Buffer.from(
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" width="480" height="360"/>')});
     await page.waitForFunction(() => {
-        const vm = window.__brickwrightStore?.getState().scratchGui.vm;
+        const vm = window.__crispwrightStore?.getState().scratchGui.vm;
         return vm?.editingTarget.getCostumes()[vm.editingTarget.currentCostume]?.name === 'precision-fixture';
     });
     await togglePrecision('1');
@@ -206,7 +206,7 @@ try {
     await restored.getByRole('tab',{name:'Costumes',exact:true}).click();
     await restored.getByTestId('bw-paint-workspace').waitFor();
     await restored.waitForFunction(assetId => {
-        const vm = window.__brickwrightStore?.getState().scratchGui.vm;
+        const vm = window.__crispwrightStore?.getState().scratchGui.vm;
         return vm?.editingTarget.getCostumes().some(costume => costume.assetId === assetId);
     },authored.assetId);
     await restored.getByRole('tab',{name:'CAD',exact:true}).click();

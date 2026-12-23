@@ -337,7 +337,7 @@ async function applyOptionalGates (row, imported, preCompile = null, observed = 
         }
     }
     // A source rejected by the pinned PXT compiler cannot be counted as a
-    // Brickwright translation gap in this audit. A bare .ts file may lack
+    // CrispWright translation gap in this audit. A bare .ts file may lack
     // its original extension manifest, so keep the diagnostics and use a
     // neutral stage name instead of declaring the original app invalid.
     if (row.compile?.status === 'fail' && row.compile.diagnostics?.length &&

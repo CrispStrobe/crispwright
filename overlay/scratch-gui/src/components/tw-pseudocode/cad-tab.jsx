@@ -149,7 +149,7 @@ const CadTab = ({vm, isVisible, docked, locale, theme, onEditProgram, onOpenCirc
                 const menu=typeof mounted.menuItems==='function'?mounted.menuItems():[];
                 const fromMenu=(command,extra={})=>{const item=menu.find(entry=>entry.command===command);return item?{['cad-'+command]:{label:item.title,location:'file',enabled:item.enabled,run:()=>{mounted.executeCommand(command).catch(fail);},...extra}}:{};};
                 const menuSection=(section,location,skip)=>Object.assign({},...menu.filter(item=>item.section===section&&!skip.has(item.command)).map(item=>fromMenu(item.command,{location,submenu:item.sectionTitle})));
-                // Already listed below by BrickWright (with its own ids) or owned by BrickWright (Undo).
+                // Already listed below by CrispWright (with its own ids) or owned by CrispWright (Undo).
                 const listed=new Set(['new','open','save','import','export','printability','model-library','robot-projects','undo','redo','cut','copy','paste','duplicate','delete','select-all','deselect','shapes','sketch','sketch-path','code','parameters','model-source','select','move','rotate','scale','union','subtract','intersect','fit','home','top','front','right','objects','properties']);
                 return {
                     cadNew:action(label('New CAD design…','Neues CAD-Modell…'),'new'),

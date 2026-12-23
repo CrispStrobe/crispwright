@@ -10,7 +10,7 @@ import NudgeTool from '../selection-tools/nudge-tool';
 /**
  * Tool for drawing rounded rectangles.
  *
- * Brickwright: upstream scratch-paint ships the whole scaffolding for this tool — the mode, the
+ * CrispWright: upstream scratch-paint ships the whole scaffolding for this tool — the mode, the
  * container, the component, the icon and the i18n message — but the tool body is a stub that
  * only logs "not yet implemented", and paint-editor.jsx never renders the button. This is the
  * real implementation, modelled on rect-tool.js so the two behave identically apart from the

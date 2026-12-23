@@ -87,7 +87,7 @@ try {
         assert.deepEqual(await page.evaluate(() => window.__cardiacIntegration.snapshot().output), [-7]);
         checks.push('An empty reader waits at the unexecuted INP without a fake zero; an explicit negative card resumes correctly and pause freezes Board time');
 
-        // These are the actual events sent by Brickwright's global run controls.
+        // These are the actual events sent by CrispWright's global run controls.
         const counting = 'ORG 01\nCLA value\nagain: ADD one\nSTO value\nJMP again\nORG 80\nvalue: DAT 0\none: DAT 1\nENTRY 01\n';
         await code.getByTestId('cardiac-source').fill(counting);
         await controller.getByTestId('cardiac-input-deck').fill('');

@@ -1,4 +1,4 @@
-# Desktop build for a Brickwright Pascual source export.
+# Desktop build for a CrispWright Pascual source export.
 CC = clang
 APP_FLAGS = -std=gnu11 -O2 -iquote runtime
 RUNTIME = $(wildcard runtime/*.c)

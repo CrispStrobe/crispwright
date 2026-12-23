@@ -5,7 +5,7 @@ import {ART_BOARD_BOUNDS} from '../view';
 import {getBounds} from './transform';
 
 /**
- * Brickwright: align and distribute the selected items.
+ * CrispWright: align and distribute the selected items.
  *
  * Everything works on the axis-aligned bounding box of each root item, which is what the user
  * sees as the object's extent, and matches how every other vector editor defines these ops.

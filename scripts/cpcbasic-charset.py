@@ -481,13 +481,13 @@ assert all(g is not None for g in glyph), [i for i, g in enumerate(glyph) if g i
 rows = ['\t[' + ', '.join(f'0x{b:02x}' for b in g) + f'], // 0x{c:02x} {source[c]}' for c, g in enumerate(glyph)]
 open(out, 'w').write('''// cpcCharset.js
 //
-// Brickwright replacement for CPCBasic's character table. The code layout
+// CrispWright replacement for CPCBasic's character table. The code layout
 // follows the CPC (0-31 control pictures, 32-126 ASCII, 128-143 quadrants,
 // 144-159 line joints, 160-191 Latin-1 and Greek, 192-255 graphics and
 // symbols). No glyph is taken from Amstrad ROMs. ASCII and Latin-1 are
 // Spleen 5x8 by Frederic Cambus (BSD-2-Clause, see LICENSE-Spleen),
 // widened to 8x8; every other glyph is drawn by
-// scripts/cpcbasic-charset.py in the Brickwright repository.
+// scripts/cpcbasic-charset.py in the CrispWright repository.
 // Generated; do not edit by hand.
 
 "use strict";

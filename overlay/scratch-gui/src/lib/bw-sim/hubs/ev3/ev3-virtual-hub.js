@@ -711,7 +711,7 @@ export class Ev3VirtualHub {
     }
 
     versions () {
-        return {os: 'Brickwright Robot Lab', hardware: 'V0.60', firmware: 'BW-LAB 1.0', build: 'robotlab', osBuild: 'robotlab'};
+        return {os: 'CrispWright Robot Lab', hardware: 'V0.60', firmware: 'BW-LAB 1.0', build: 'robotlab', osBuild: 'robotlab'};
     }
 
     // ---- files and programs (docs/EV3-RBF-VM.md) ---------------------------------------------------------

@@ -65,7 +65,7 @@ const scoutWithWidgets = async () => {
     return zip.generateAsync({type: 'arraybuffer'});
 };
 
-function fixture (t, candidate = source, {commit = bundle.commitBrickwrightInspection} = {}) {
+function fixture (t, candidate = source, {commit = bundle.commitCrispwrightInspection} = {}) {
     const storage = storageFixture();
     const previousStorage = globalThis.localStorage;
     globalThis.localStorage = storage;
@@ -74,10 +74,10 @@ function fixture (t, candidate = source, {commit = bundle.commitBrickwrightInspe
     const model = new Circuit(5);
     model.addPart('resistor', {ohms: 1000}, 0, 0);
     storage.setItem(circuitKey, JSON.stringify(model.toJSON()));
-    const initial = bundle.applyBrickwrightInspection(bundle.parseBundleDocument(JSON.stringify({
+    const initial = bundle.applyCrispwrightInspection(bundle.parseBundleDocument(JSON.stringify({
         format: 'brickwright-state', version: 2, state: {circuit: model.toJSON()}
     })), storage);
-    assert.equal(bundle.commitBrickwrightInspection(initial, storage).outcome, 'loaded');
+    assert.equal(bundle.commitCrispwrightInspection(initial, storage).outcome, 'loaded');
     const runtime = {circuitModel: model, circuitBoard: model.board, targets: []};
     const vm = {runtime, loadProject: async input => { await f.onVmLoad(input); }};
     const host = {props: {vm, isVisible: false}, _boxRef: {current: null}, _designerShown: true,
@@ -115,7 +115,7 @@ function fixture (t, candidate = source, {commit = bundle.commitBrickwrightInspe
         scopeAfter(candidate, 'this._onBundleCollect = () => {').slice(1, -1));
     browser.addEventListener('bw-project-bundle-collect', () =>
         collect.call(host, storage, serializeControllerPanel, autosave.getCircuitProjectGeneration));
-    const dependencies = {...bundle, commitBrickwrightInspection: commit,
+    const dependencies = {...bundle, commitCrispwrightInspection: commit,
         inspectArtwork, applyArtwork, restorePicoFlashProject, runProjectOperation,
         unpackLms, setActiveLms, clearActiveLms, window: browser, CustomEvent};
     const load = new Function(...Object.keys(dependencies),
@@ -178,7 +178,7 @@ for (const [label, virtual] of [['saved circuit', false], ['legacy project', tru
         f.host._galleryExampleRequest = {};
         panel._suspendedCp1Media = {};
         f.host._wiredExample = {attachment: {cancel: () => order.push('cancel queued circuit')}};
-        f.browser.addEventListener('bw-board-ready', () => order.push(runner.destroyed ? 'new board' : 'old runner retained'));
+        f.browser.addEventListener('cw-board-ready', () => order.push(runner.destroyed ? 'new board' : 'old runner retained'));
         f.onVmLoad = async () => {
             assert.equal(f.browser.__bwPendingMedia.detail, media);
             assert.equal(runner.destroyed, undefined, 'the previous debugger survives VM preflight');
@@ -792,7 +792,7 @@ test('a storage failure which rolls back does not retire the current Circuit', a
         }
         originalSet(key, value);
     };
-    const result = bundle.applyBrickwrightInspection(await bundle.inspectBrickwrightState(scout), f.storage);
+    const result = bundle.applyCrispwrightInspection(await bundle.inspectCrispwrightState(scout), f.storage);
     assert.equal(result.outcome, 'storage-failed');
     assert.equal(result.rolledBack, true);
     assert.deepEqual(f.storage.dump(), before);
@@ -928,7 +928,7 @@ test('VM rejection after the supplier timer fires restores the original project 
 
 test('final commit preserves session-CAD fallback and live sidecar generations', async t => {
     const f = fixture(t);
-    const inspection = await bundle.inspectBrickwrightState(scout);
+    const inspection = await bundle.inspectCrispwrightState(scout);
     const expectedCad = inspection.state[CAD_STORAGE_KEY];
     assert.equal(typeof expectedCad, 'string');
     const originalSet = f.storage.setItem;
@@ -1005,20 +1005,20 @@ test('a successful recommit retains the original rollback preimage and ownership
     const f = fixture(t);
     const before = f.storage.dump();
     const generation = autosave.getCircuitProjectGeneration();
-    const applied = bundle.applyBrickwrightInspection(await bundle.inspectBrickwrightState(scout), f.storage);
+    const applied = bundle.applyCrispwrightInspection(await bundle.inspectCrispwrightState(scout), f.storage);
     const originalPrevious = applied.previous;
     const accepted = {...applied.acceptedState};
     const appliedGeneration = autosave.getCircuitProjectGeneration();
     assert.equal(Object.isFrozen(applied.acceptedState), true);
     f.storage.setItem(circuitKey, before[circuitKey]);
-    const committed = bundle.commitBrickwrightInspection(applied, f.storage);
+    const committed = bundle.commitCrispwrightInspection(applied, f.storage);
     assert.equal(committed.outcome, 'loaded');
     assert.equal(Object.hasOwn(committed, 'previous'), false, 'commit must not create a replacement load rollback preimage');
     assert.equal(applied.previous, originalPrevious);
     assert.deepEqual(applied.acceptedState, accepted);
     assert.equal(autosave.getCircuitProjectGeneration(), appliedGeneration);
     assert.equal(applied.previousCircuitGeneration, generation);
-    assert.equal(bundle.rollbackBrickwrightInspection(applied, f.storage).rolledBack, true);
+    assert.equal(bundle.rollbackCrispwrightInspection(applied, f.storage).rolledBack, true);
     assert.deepEqual(f.storage.dump(), before);
     assert.equal(autosave.getCircuitProjectGeneration(), generation);
 });

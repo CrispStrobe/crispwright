@@ -4,7 +4,7 @@ import {chromium} from 'playwright';
 import {findCircuitGalleryExample} from './lib/circuit-gallery-example.mjs';
 
 const [url] = process.argv.slice(2);
-assert.ok(url, 'Pass the assembled Brickwright URL.');
+assert.ok(url, 'Pass the assembled CrispWright URL.');
 const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
 const errors = [];
 
@@ -33,10 +33,10 @@ try {
         assert.ok(box.width <= slot.width + 1 && box.height <= slot.height + 1, `${name} fits its slot`);
         assert.ok(Math.abs(box.width - box.height) <= 1, `${name} stays round`);
     }
-    await gallery.waitForFunction(() => window.__brickwrightStore.getState().scratchGui.vm.runtime
+    await gallery.waitForFunction(() => window.__crispwrightStore.getState().scratchGui.vm.runtime
         .circuitBoard?.getDeviceState('oled1')?.fb);
     const readDisplay = expectedDigit => {
-        const runtime = window.__brickwrightStore.getState().scratchGui.vm.runtime;
+        const runtime = window.__crispwrightStore.getState().scratchGui.vm.runtime;
         const board = runtime.bwRunBoard || runtime.circuitBoard;
         const oled = board?.getDeviceState('oled1');
         const mirror = runtime.controllerPanel.getWidget('screen')?.state.fb;
@@ -52,14 +52,14 @@ try {
         await gallery.mouse.down();
         try {
             await gallery.waitForFunction(({variable, value}) => {
-                const stage = window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage();
+                const stage = window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage();
                 return Number(stage?.lookupVariableByNameAndType(variable, '')?.value) === value;
             }, {variable, value});
         } finally {
             await gallery.mouse.up();
         }
         await gallery.waitForFunction(() => {
-            const stage = window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage();
+            const stage = window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage();
             return Number(stage?.lookupVariableByNameAndType('held', '')?.value) === 0;
         });
     };
@@ -67,7 +67,7 @@ try {
     await tap('keyAdd', 'op', 1);
     await tap('key2', 'entry', 2);
     await tap('keyExe', 'acc', 3);
-    await gallery.waitForFunction(() => Number(window.__brickwrightStore.getState().scratchGui.vm.runtime
+    await gallery.waitForFunction(() => Number(window.__crispwrightStore.getState().scratchGui.vm.runtime
         .getTargetForStage().lookupVariableByNameAndType('entry', '')?.value) === 3);
     await gallery.waitForFunction(readDisplay, [0, 34, 99, 73, 73, 127, 54, 0]);
     await tap('keyAC', 'entry', 0);

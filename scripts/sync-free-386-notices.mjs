@@ -20,7 +20,7 @@ export function syncFree386Notices({rootDir = ROOT, boardDir, check = false} = {
     const licence = execFileSync('git', ['show', `${pin}:roms/free-at-bios/LICENSE`], {cwd: boardDir});
     const sources = Buffer.from(JSON.stringify({
         schemaVersion: 1,
-        notice: 'Complete corresponding source for the unmodified LGPL firmware binaries shipped by Brickwright.',
+        notice: 'Complete corresponding source for the unmodified LGPL firmware binaries shipped by CrispWright.',
         firmware: [
             {
                 artifact: 'static/roms/free-386-bochs-bios.rom',

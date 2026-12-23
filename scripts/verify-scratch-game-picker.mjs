@@ -5,7 +5,7 @@ import {loadAllCatalogRows} from './lib-code-actions.mjs';
 import games from '../overlay/scratch-gui/src/lib/sb3-creator-game-examples.js';
 
 const url = process.argv[2];
-assert.ok(url, 'Pass the assembled Brickwright URL');
+assert.ok(url, 'Pass the assembled CrispWright URL');
 const runCases = [
     ['Code Run', page => page.getByRole('button', {name: 'Run on Scratch stage', exact: true})],
     ['green flag', page => page.locator('[class*="green-flag_green-flag"]:visible').first()]
@@ -29,7 +29,7 @@ try {
         assert.deepEqual(missing, [], 'Every curated Scratch game belongs in the unfiltered quick picker');
         if (label === 'green flag') {
             await page.evaluate(() => {
-                const vm = window.__brickwrightStore.getState().scratchGui.vm;
+                const vm = window.__crispwrightStore.getState().scratchGui.vm;
                 const loadProject = vm.loadProject;
                 vm.loadProject = async function (...args) {
                     vm.loadProject = loadProject;
@@ -48,7 +48,7 @@ try {
         await run(page).click();
         if (label === 'green flag') await page.evaluate(() => window.releaseExampleLoad());
         await page.waitForFunction(() => {
-            const runtime = window.__brickwrightStore?.getState().scratchGui.vm.runtime;
+            const runtime = window.__crispwrightStore?.getState().scratchGui.vm.runtime;
             const started = runtime?.getTargetForStage()?.lookupVariableByNameAndType('started', '')?.value;
             return Number(started) === 1 &&
                 runtime.targets.some(target => target.getName() === 'Caller' && target.blocks.getScripts().length > 0);

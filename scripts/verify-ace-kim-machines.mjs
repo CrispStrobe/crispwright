@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 
 const url = process.argv[2];
-assert.ok(url, 'Pass the assembled Brickwright frontend URL.');
+assert.ok(url, 'Pass the assembled CrispWright frontend URL.');
 const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
 const page = await browser.newPage({viewport: {width: 1600, height: 1000}, locale: 'en-US', serviceWorkers: 'block'});
 page.setDefaultTimeout(35000);

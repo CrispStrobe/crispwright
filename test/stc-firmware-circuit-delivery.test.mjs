@@ -322,7 +322,7 @@ test('actual circuit loader waits for the designer and render commit before ackn
     await loading;
     assert.equal(acknowledged, 1);
     assert.deepEqual(errors, []);
-    assert.deepEqual(h.window.events.map(event => event.type), ['bw-board-ready']);
+    assert.deepEqual(h.window.events.map(event => event.type), ['cw-board-ready']);
 });
 
 test('actual circuit loader preserves a mounted model identity and publishes its replacement board', async () => {
@@ -361,7 +361,7 @@ test('a validated firmware circuit retires the old debugger and queued benches b
     });
     await h.host.loadFirmwareCircuit({data: bench(), onError: error => assert.fail(error.message)});
     assert.deepEqual(cancelled, ['gallery', 'firmware']);
-    assert.deepEqual(h.window.events.map(event => event.type), ['bw-circuit-replaced', 'bw-board-ready']);
+    assert.deepEqual(h.window.events.map(event => event.type), ['bw-circuit-replaced', 'cw-board-ready']);
     assert.equal(h.window.__bwPendingMedia, undefined);
     assert.equal(h.window.__bwMachineExtracted, undefined);
     assert.equal(h.host._codeExampleBench, null);
@@ -407,7 +407,7 @@ test('only the current firmware circuit is acknowledged when render commits over
 
 test('opening a file during board publication prevents stale firmware from reaching the debugger', async () => {
     const h = circuitHost();
-    h.window.listeners.set('bw-board-ready', () => h.host.handleCircuitFileLoaded());
+    h.window.listeners.set('cw-board-ready', () => h.host.handleCircuitFileLoaded());
     const errors = [];
     await h.host.loadFirmwareCircuit({data: bench(),
         onLoaded: () => assert.fail('obsolete firmware was acknowledged'), onError: error => errors.push(error)});
@@ -662,7 +662,7 @@ test('actual importer delivers firmware only after compile and the real circuit 
     circuit.commit();
     await running;
     assert.deepEqual(h.window.events.map(event => event.type), [
-        'bw-load-firmware-circuit', 'bw-board-ready', 'bw-settings-change', 'bw-asm-rom-ready'
+        'bw-load-firmware-circuit', 'cw-board-ready', 'bw-settings-change', 'bw-asm-rom-ready'
     ]);
     const delivery = h.window.events.at(-1).detail;
     assert.equal(delivery.firmware.text, hex);

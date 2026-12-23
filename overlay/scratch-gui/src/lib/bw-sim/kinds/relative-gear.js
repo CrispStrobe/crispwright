@@ -19,7 +19,7 @@
 //   joint1, joint2          the gears' own hinges (for views); parts the two gears
 //
 // Physics (physics/jolt-core.js): the same tooth contact as every mesh — a Jolt
-// GearMeshConstraint (the Brickwright fork of Jolt) between the two gear bodies at the
+// GearMeshConstraint (the CrispWright fork of Jolt) between the two gear bodies at the
 // pitch point, with ratio and axes as above. In a planet carrier both gears' hinges turn
 // in F, and they are handed to the mesh: F carries the tooth reaction and the coupling is
 // exact however F moves. In a chain (a gear on an axle turning, coaxially, in F) the gear's

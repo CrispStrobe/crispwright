@@ -2,7 +2,7 @@
 // Sync packages/crisp-basic/ from a local CrispStrobe/crispbasic checkout.
 //
 // CrispBASIC's upstream home is https://github.com/CrispStrobe/crispbasic,
-// extracted with its history from this directory on 2026-11-28. Brickwright
+// extracted with its history from this directory on 2026-11-28. CrispWright
 // takes the whole package, unmodified: packages/crisp-basic/<path> is upstream
 // <path> at the pin in vendor-pins.json, except the upstream repository-only
 // paths (.github/, tools/; see scripts/lib/crispbasic-vendor.mjs).

@@ -4,7 +4,7 @@ import {chromium} from 'playwright';
 import {libraryLicenseUrl, libraryMedia} from '../overlay/scratch-gui/src/lib/bw-machines/library-media.js';
 
 const [url] = process.argv.slice(2);
-assert.ok(url, 'Pass the URL of a built Brickwright app.');
+assert.ok(url, 'Pass the URL of a built CrispWright app.');
 const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
 const page = await browser.newPage({viewport: {width: 1600, height: 1000}, locale: 'en-US', serviceWorkers: 'block'});
 page.setDefaultTimeout(90000);

@@ -6,7 +6,7 @@ import {setFontsLoaded} from '../reducers/fonts-loaded';
 
 /* Higher Order Component to provide behavior for loading fonts.
  *
- * Brickwright: upstream gathered the seven render fonts' document.fonts
+ * CrispWright: upstream gathered the seven render fonts' document.fonts
  * promises here and `vm-manager-hoc` refused to load a project until they
  * settled, because a costume rasterised before its @font-face existed was
  * wrong. The faces are now a lazy chunk fetched by the places that actually

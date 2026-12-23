@@ -1,5 +1,5 @@
 /**
- * Additive in-memory Web Bluetooth devices for Brickwright's virtual lab.
+ * Additive in-memory Web Bluetooth devices for CrispWright's virtual lab.
  *
  * Real Web Bluetooth (or the native-app shim) remains the default delegate.
  * With an empty registry every call is forwarded with the original options and
@@ -351,10 +351,10 @@ export const discardVirtualOffers = (offers, keep = null) => {
 };
 
 /**
- * Which virtual peripheral to use: the host's chooser (`__brickwrightChooseVirtualBluetooth`,
+ * Which virtual peripheral to use: the host's chooser (`__crispwrightChooseVirtualBluetooth`,
  * connectVirtualHub's), else the only one when no real radio exists, else ask.
  */
-export const chooseVirtual = async (candidates, hasReal, chooser = globalThis.__brickwrightChooseVirtualBluetooth) => {
+export const chooseVirtual = async (candidates, hasReal, chooser = globalThis.__crispwrightChooseVirtualBluetooth) => {
     if (typeof chooser === 'function') return chooser(candidates, hasReal);
     if (!hasReal) return candidates[0];
     // Awaited: in the desktop/iOS app `confirm` cannot block (lib/native-dialog.js), and its
@@ -381,18 +381,18 @@ export {factories as virtualFactories, matches as matchesVirtual};
 export default function installVirtualWebBluetooth () {
     if (typeof navigator === 'undefined') return 'unavailable';
     const current = navigator.bluetooth;
-    if (current && current.__brickwrightVirtualShim) return 'already installed';
+    if (current && current.__crispwrightVirtualShim) return 'already installed';
     const realRequest = current && typeof current.requestDevice === 'function' ?
         current.requestDevice.bind(current) : null;
 
     const shim = Object.create(current || null);
     Object.defineProperties(shim, {
-        __brickwrightVirtualShim: {value: true},
+        __crispwrightVirtualShim: {value: true},
         requestDevice: {
             value: async options => {
-                const chooser = globalThis.__brickwrightChooseVirtualBluetooth;
+                const chooser = globalThis.__crispwrightChooseVirtualBluetooth;
                 const delegate = () => {
-                    if (globalThis.__brickwrightChooseVirtualBluetooth !== chooser) throw unavailable();
+                    if (globalThis.__crispwrightChooseVirtualBluetooth !== chooser) throw unavailable();
                     if (realRequest && chooser?.virtualOnly !== true) return realRequest(options);
                     throw new DOMException('No Bluetooth device was selected.', 'NotFoundError');
                 };
@@ -403,7 +403,7 @@ export default function installVirtualWebBluetooth () {
                 let keep;
                 try {
                     const chosen = await chooseVirtual(offers.map(offer => offer.peripheral), Boolean(realRequest), chooser);
-                    if (globalThis.__brickwrightChooseVirtualBluetooth !== chooser) throw unavailable();
+                    if (globalThis.__crispwrightChooseVirtualBluetooth !== chooser) throw unavailable();
                     const selected = offers.find(offer => offer.peripheral === chosen);
                     if (!selected) return delegate();
                     if (!selected.isCurrent()) throw unavailable();

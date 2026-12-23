@@ -53,7 +53,7 @@ try {
     await codeInfo.getByText('Blocks loaded.', {exact: true}).waitFor({state: 'visible'});
     await page.getByTestId('bw-code-info').click();
     await page.waitForFunction(() => {
-        const runtime = window.__brickwrightStore?.getState()?.scratchGui?.vm?.runtime;
+        const runtime = window.__crispwrightStore?.getState()?.scratchGui?.vm?.runtime;
         return runtime?.stc?.device === 'cpx' && runtime.targets.some(target =>
             Object.values(target.blocks?._blocks || {}).some(block => block.opcode === 'circuitplayground_whenbutton'));
     });
@@ -61,7 +61,7 @@ try {
     await page.getByRole('tab', {name: /Circuit/i}).first().click();
     await page.locator('[class*="green-flag"]').first().click();
     await page.waitForFunction(() => {
-        const state = window.__brickwrightStore.getState().scratchGui.vm.runtime.bwCpxState;
+        const state = window.__crispwrightStore.getState().scratchGui.vm.runtime.bwCpxState;
         return state?.shown.length === 10 && state.shown.every(rgb => rgb === 0xff0000);
     });
     report.steps.push('actual VM program emits ten full-brightness red pixels');
@@ -104,7 +104,7 @@ try {
     const slide = face.locator('[data-cpx-switch]');
     const expectSwitch = async (right, fill) => {
         await page.waitForFunction(expected =>
-            window.__brickwrightStore.getState().scratchGui.vm.runtime.bwCpxState?.switchRight === expected,
+            window.__crispwrightStore.getState().scratchGui.vm.runtime.bwCpxState?.switchRight === expected,
         right);
         assert.equal(await slide.getAttribute('data-cpx-switch'), right ? 'right' : 'left');
         assert.equal(await slide.getAttribute('aria-pressed'), String(right));
@@ -124,7 +124,7 @@ try {
     await expectSwitch(true, 'rgb(255, 255, 255)');
     report.steps.push('keyboard slide switch fires the native right hat; both views turn white');
     const declarations = await page.evaluate(() => {
-        const runtime = window.__brickwrightStore.getState().scratchGui.vm.runtime;
+        const runtime = window.__crispwrightStore.getState().scratchGui.vm.runtime;
         return {device: runtime.stc?.device, source: runtime.stc?.pinsSource,
             buttons: runtime.bwCpxState?.buttons};
     });
@@ -174,7 +174,7 @@ try {
     ]);
     await chooser.setFiles({name: 'circuit.json', mimeType: 'application/json', buffer: circuitBytes});
     await page.waitForFunction(() => {
-        const stc = window.__brickwrightStore?.getState()?.scratchGui?.vm?.runtime?.stc;
+        const stc = window.__crispwrightStore?.getState()?.scratchGui?.vm?.runtime?.stc;
         return stc?.device === 'cpx' && stc.pinsSource === 'derived';
     });
     report.steps.push('actual saved CPX circuit imports into a fresh project and derives DEVICE CPX');
@@ -188,7 +188,7 @@ try {
 } catch (error) {
     report.status = 'failed'; report.error = String(error);
     report.observed = await page?.evaluate(() => {
-        const runtime = window.__brickwrightStore?.getState()?.scratchGui?.vm?.runtime;
+        const runtime = window.__crispwrightStore?.getState()?.scratchGui?.vm?.runtime;
         return {device: runtime?.stc?.device, shown: runtime?.bwCpxState?.shown,
             parts: window.__circuit?.parts?.map(part => ({id: part.id, kind: part.kind})),
             visibleFaces: [...document.querySelectorAll('[data-board-face]')].filter(face =>

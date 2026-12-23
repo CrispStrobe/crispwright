@@ -90,10 +90,10 @@ const AppStateHOC = function (WrappedComponent, localesOnly) {
                 }
                 return this.store.getState()[key];
             };
-            // Brickwright: expose the store so the native (Tauri) file-open bridge
+            // CrispWright: expose the store so the native (Tauri) file-open bridge
             // can reach the VM. scratch-gui doesn't set window.vm/ReduxStore itself.
             if (typeof window !== 'undefined') {
-                window.__brickwrightStore = this.store;
+                window.__crispwrightStore = this.store;
             }
         }
         componentDidUpdate (prevProps) {

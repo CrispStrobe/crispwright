@@ -1,4 +1,4 @@
-// Brickwright offline asset library (Tauri native app, Option B — see PLAN.md
+// CrispWright offline asset library (Tauri native app, Option B — see PLAN.md
 // §25). We host and bundle NOTHING: this enumerates the md5exts of the bundled
 // library manifests and asks the Rust downloads-manager to fetch them from
 // Scratch's own CDN to the user's device, where the local asset server

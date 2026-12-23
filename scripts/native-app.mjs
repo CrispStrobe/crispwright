@@ -11,7 +11,7 @@ import {createApplicationDescriptor, validateApplicationDescriptor, validateBuil
     from '../overlay/scratch-gui/src/lib/bw-app/contract.js';
 import {inspectApplicationArtifact} from '../overlay/scratch-gui/src/lib/bw-app/artifact.js';
 
-const HELP = `Brickwright application contracts and builds
+const HELP = `CrispWright application contracts and builds
 
   brickwright app snapshot PROJECT.sb3|PROJECT.json --kind blocks [--assets DIRECTORY] [--out SOURCE.json]
   brickwright app snapshot CODE-DOCUMENT.json --kind authored [--assets DIRECTORY] [--out SOURCE.json]

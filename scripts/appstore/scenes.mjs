@@ -10,7 +10,7 @@
  * THE RULE FOR "INTERESTING": every scene must show the app DOING something
  * only this app does. A blank editor is a screenshot of Scratch; a breadboard
  * wired to a running 6502, a CP/M prompt that actually booted, and a gate-level
- * circuit being simulated are screenshots of Brickwright. So each scene here
+ * circuit being simulated are screenshots of CrispWright. So each scene here
  * carries the interaction a person would perform before the view is worth
  * looking at, and `settle` is how long the thing takes to become true.
  *

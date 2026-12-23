@@ -121,8 +121,8 @@ class PeerSessions {
     }
 
     api () {
-        const api = typeof window !== 'undefined' && window.__brickwrightPeers;
-        if (!api) throw new Error('Peer Sessions requires the Brickwright native app');
+        const api = typeof window !== 'undefined' && window.__crispwrightPeers;
+        if (!api) throw new Error('Peer Sessions requires the CrispWright native app');
         return api;
     }
     connected () { return Boolean(this.api()?.selected()); }

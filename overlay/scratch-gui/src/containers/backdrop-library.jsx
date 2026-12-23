@@ -19,7 +19,7 @@ const messages = defineMessages({
 class BackdropLibrary extends React.Component {
     constructor (props) {
         super(props);
-        // Brickwright: the manifest (see lib/offline-assets.js for the numbers)
+        // CrispWright: the manifest (see lib/offline-assets.js for the numbers)
         // is fetched when the modal opens instead of shipping in the entry bundle.
         this.state = {content: []};
         bindAll(this, [

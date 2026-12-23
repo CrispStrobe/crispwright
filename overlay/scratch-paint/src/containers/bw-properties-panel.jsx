@@ -47,7 +47,7 @@ const SHAPE_PARAM_ACTIONS = {
 };
 
 /**
- * Brickwright: the designer's properties rail — numeric transform, align and distribute, boolean
+ * CrispWright: the designer's properties rail — numeric transform, align and distribute, boolean
  * combine, mirroring, and the parameters of the parametric shape tools.
  *
  * Geometry is read straight out of paper on every render rather than mirrored into redux, because

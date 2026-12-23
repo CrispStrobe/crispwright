@@ -6,7 +6,7 @@ import {closeCodeActions, openCodeActions, selectCodeLanguage} from './lib-code-
 import spectrumCExamples from '../overlay/scratch-gui/src/lib/code-example-spectrum-c.js';
 
 const url = process.argv[2];
-assert.ok(url, 'Pass the assembled Brickwright URL');
+assert.ok(url, 'Pass the assembled CrispWright URL');
 const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
 try {
     const page = await browser.newPage({viewport: {width: 1600, height: 1000}, locale: 'en-US', serviceWorkers: 'block'});
@@ -55,7 +55,7 @@ try {
     assert.equal(await profile.inputValue(), 'bw-ack-in-app-cpm-run');
     await page.getByTestId('bw-code-editor').locator('.cm-content').getByText('#include <stdio.h>').waitFor();
     await page.getByTestId('bw-ack-in-app-cpm-run').click();
-    await page.getByText('Hello, Brickwright!', {exact: true}).first().waitFor();
+    await page.getByText('Hello, CrispWright!', {exact: true}).first().waitFor();
     assert.deepEqual(compileRequests, []);
 
     await profile.selectOption('bw-run-direct-c');
@@ -103,7 +103,7 @@ try {
         await page.getByTestId(action).click();
         await page.waitForFunction(machineId => window.__exampleBoot?.target === machineId &&
             window.__exampleBoot.bytes > 0, target);
-        await page.getByText('Hello, Brickwright!', {exact: false}).filter({visible: true}).last().waitFor();
+        await page.getByText('Hello, CrispWright!', {exact: false}).filter({visible: true}).last().waitFor();
     };
     await runSimulatorExample('i8086', 'bw-run-c-8086');
     await profile.selectOption('__all_profiles__');

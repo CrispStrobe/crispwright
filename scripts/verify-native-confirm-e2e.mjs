@@ -106,10 +106,10 @@ try {
             const identity = await call('POST', `/session/${session}/execute/sync`, {
                 script: `return {href:String(location.href), title:String(document.title),
                     tauri:typeof (globalThis.__TAURI_INTERNALS__||{}).invoke,
-                    vm:!!(globalThis.__brickwrightStore && globalThis.__brickwrightStore.getState &&
-                        globalThis.__brickwrightStore.getState().scratchGui &&
-                        globalThis.__brickwrightStore.getState().scratchGui.vm &&
-                        globalThis.__brickwrightStore.getState().scratchGui.vm.extensionManager)};`, args: []
+                    vm:!!(globalThis.__crispwrightStore && globalThis.__crispwrightStore.getState &&
+                        globalThis.__crispwrightStore.getState().scratchGui &&
+                        globalThis.__crispwrightStore.getState().scratchGui.vm &&
+                        globalThis.__crispwrightStore.getState().scratchGui.vm.extensionManager)};`, args: []
             });
             const value = identity.body?.value || {};
             observed.pages.push({handle, href: value.href, title: value.title,
@@ -142,11 +142,11 @@ try {
             throw new Error(`timed out after ${ms}ms waiting for ${label}`);
         };
         (async () => {
-            const store = globalThis.__brickwrightStore;
+            const store = globalThis.__crispwrightStore;
             const vm = store.getState().scratchGui.vm;
             out.stage = 'mechanism';
             let raw;
-            try { raw = window.confirm('Brickwright E6 probe: the dialog plugin\'s confirm'); } catch (error) { raw = {threw: String(error)}; }
+            try { raw = window.confirm('CrispWright E6 probe: the dialog plugin\'s confirm'); } catch (error) { raw = {threw: String(error)}; }
             out.rawType = raw === null ? 'null' : typeof raw;
             out.rawThenable = !!(raw && typeof raw.then === 'function');
             if (out.rawThenable) {

@@ -146,7 +146,7 @@ for (const language of ['python', 'javascript']) {
         assert.equal(stage.length, 12);
         for (const {id, source} of stage) {
             const name = id.replace(new RegExp(`^${language}-(stage-)?`), '');
-            const expected = {...expectedNumericOutput, greeting: 'Hello, Brickwright!',
+            const expected = {...expectedNumericOutput, greeting: 'Hello, CrispWright!',
                 'count-down': '5 4 3 2 1 Go!', 'choose-message': 'Level complete'};
             assert.equal(normalize(await runWorker(runtime, source)), expected[name], id);
         }
@@ -162,7 +162,7 @@ for (const language of ['python', 'javascript']) {
 test('all twelve i8086 pseudocode examples produce their outputs in the DOS 8086 bench', async () => {
     const examples = machineExamples('i8086', 'pseudocode');
     assert.equal(examples.length, 12);
-    const expected = {...expectedNumericOutput, greeting: 'Hello, Brickwright!',
+    const expected = {...expectedNumericOutput, greeting: 'Hello, CrispWright!',
         'count-down': '5 4 3 2 1 Go!', 'choose-message': 'Level complete'};
     for (const {id, source} of examples) {
         const creator = new SB3Creator();

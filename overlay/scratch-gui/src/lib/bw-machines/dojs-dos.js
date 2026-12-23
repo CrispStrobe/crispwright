@@ -12,7 +12,7 @@ const release = {
 export const dojsDownload = 'https://github.com/SuperIlu/DOjS/releases/download/v1.140/dojs-1.14.0.zip';
 export const dojsLicense = 'https://github.com/SuperIlu/DOjS/blob/1f67c1a3c907c8136301138f5992b0b44e1d8574/LICENSE';
 export const dojsSample = [
-    '// Original Brickwright DOjS sketch. Press Space to move and save the square.',
+    '// Original CrispWright DOjS sketch. Press Space to move and save the square.',
     'var squareX = 32;',
     'var save = false;',
     '',

@@ -8,7 +8,7 @@ import {typeIntoEditor} from './lib/type-into-editor.mjs';
 import {clickGreenFlag} from './lib/right-pane-view.mjs';
 
 const [url, ...requested] = process.argv.slice(2);
-assert.ok(url, 'Pass the assembled Brickwright URL.');
+assert.ok(url, 'Pass the assembled CrispWright URL.');
 const code = page => page.getByTestId('bw-code-editor').locator('.cm-content');
 const dock = (page, name) => page.locator(`[data-bw-stage-dock=${name}]:visible`);
 const chooseMachine = (page, machine) => selectCodeMachine(page, machine, {allowOtherMachines: true});
@@ -108,7 +108,7 @@ const cases = {
         await dock(page, 'controller').waitFor({state: 'hidden'});
         await page.getByTestId('bw-code-primary-run').click();
         await page.waitForFunction(() => {
-            const runtime = window.__brickwrightStore?.getState().scratchGui.vm.runtime;
+            const runtime = window.__crispwrightStore?.getState().scratchGui.vm.runtime;
             return runtime?.targets.some(target => target.getCustomState('Scratch.looks')?.text === '42');
         });
     },
@@ -129,7 +129,7 @@ const cases = {
                     const led = Boolean(boardFace.led13);
                     if (led && !wasLit) litTransitions++;
                     wasLit = led;
-                    const runBoard = window.__brickwrightStore?.getState().scratchGui.vm.runtime.bwRunBoard;
+                    const runBoard = window.__crispwrightStore?.getState().scratchGui.vm.runtime.bwRunBoard;
                     const external = checkExternal && runBoard?.ledBrightnessNow('output-led') > 0.02;
                     seen.add(Number(led) + 2 * Number(external));
                     if ((litTransitions >= 2 && seen.has(0) && (!checkExternal || seen.has(2) || seen.has(3))) ||
@@ -146,14 +146,14 @@ const cases = {
         await load(page, 'Send a two-pulse heartbeat');
         await face.waitFor();
         await sim.click();
-        await page.waitForFunction(() => Boolean(window.__brickwrightStore?.getState().scratchGui.vm.runtime.bwRunBoard));
+        await page.waitForFunction(() => Boolean(window.__crispwrightStore?.getState().scratchGui.vm.runtime.bwRunBoard));
         await observe(false);
         await stop.click();
         await page.waitForFunction(() => document.querySelector('wokwi-arduino-uno')?.led13 === false);
         await load(page, 'A class: two blinkers, no delay()');
         await face.waitFor();
         await page.getByTestId('bw-run-arduino-sketch').filter({visible: true}).first().click();
-        await page.waitForFunction(() => Boolean(window.__brickwrightStore?.getState().scratchGui.vm.runtime.bwRunBoard));
+        await page.waitForFunction(() => Boolean(window.__crispwrightStore?.getState().scratchGui.vm.runtime.bwRunBoard));
         await observe(true);
     },
     async mega (page) {
@@ -230,14 +230,14 @@ const cases = {
         const sim = page.getByRole('radio', {name: 'Sim mode'}).filter({visible: true});
         await sim.click();
         await page.waitForFunction(() => {
-            const runtime = window.__brickwrightStore?.getState().scratchGui.vm.runtime;
+            const runtime = window.__crispwrightStore?.getState().scratchGui.vm.runtime;
             return runtime?.circuitBoard?.ledBrightnessNow('LED_led1') > 0.02;
         });
         assert.equal(await page.getByText(/0 part\(s\) found/).count(), 0);
         const stop = page.getByRole('img', {name: 'Stop', exact: true});
         await stop.click();
         await page.waitForFunction(() => {
-            const runtime = window.__brickwrightStore?.getState().scratchGui.vm.runtime;
+            const runtime = window.__crispwrightStore?.getState().scratchGui.vm.runtime;
             return runtime?.circuitBoard?.ledBrightnessNow('LED_led1') < 0.02;
         });
         await page.evaluate(() => window.dispatchEvent(new CustomEvent('bw-settings-change', {
@@ -290,7 +290,7 @@ const cases = {
         await page.waitForFunction(() => window.__circuit?.board?.getLeds().includes('LED_led1'));
         await page.getByTestId('bw-run-arduino-sketch').filter({visible: true}).first().click();
         await page.waitForFunction(() => {
-            const runtime = window.__brickwrightStore?.getState().scratchGui.vm.runtime;
+            const runtime = window.__crispwrightStore?.getState().scratchGui.vm.runtime;
             return runtime.bwRunBoard?.ledBrightnessNow('LED_led1') > 0.02;
         });
         await circuit(page).waitFor();
@@ -330,7 +330,7 @@ const cases = {
             await circuit(page).waitFor();
             await page.getByTestId('bw-run-pseudocode-eater6502').filter({visible: true}).first().click();
             const lit = await page.evaluate(async () => {
-                const state = window.__brickwrightStore.getState().scratchGui.vm.runtime;
+                const state = window.__crispwrightStore.getState().scratchGui.vm.runtime;
                 const masks = new Set();
                 await new Promise(resolve => {
                     const timer = setInterval(() => {
@@ -571,7 +571,7 @@ try {
             failures++;
             console.error(`FAIL ${name}`, error.stack, errors, await page.getByTestId('bw-code-editor')
                 .getAttribute('data-code-operation-status', {timeout: 1000}).catch(() => null), await page.evaluate(() => {
-                    const state = window.__brickwrightStore?.getState()?.scratchGui?.vm?.runtime;
+                    const state = window.__crispwrightStore?.getState()?.scratchGui?.vm?.runtime;
                     return {
                         dock: [...document.querySelectorAll('[data-bw-stage-dock]')].map(node => node.getAttribute('data-bw-stage-dock')),
                         terminal: document.querySelector('[data-testid=bw-serial-console]')?.textContent?.slice(-250),

@@ -5,7 +5,7 @@ import {selectCodeLanguage} from './lib-code-actions.mjs';
 import {clickGreenFlag} from './lib/right-pane-view.mjs';
 
 const url = process.argv[2];
-assert.ok(url, 'Pass the assembled Brickwright URL.');
+assert.ok(url, 'Pass the assembled CrispWright URL.');
 const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
 try {
     for (const {machine, title, action} of [

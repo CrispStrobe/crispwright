@@ -5,7 +5,7 @@
  * BRIGHTNESS: each cell cycles four levels on click (off -> dim -> mid
  * -> full), rendered as increasing whiteness. The value is a 64-char
  * string of digits '0'..'3', row-major, row 0 top / column 0 left —
- * exactly the BrickWright IMAGE literal (docs/A2-BOARD-SUPPORT.md), so
+ * exactly the CrispWright IMAGE literal (docs/A2-BOARD-SUPPORT.md), so
  * what the learner paints is what `show image` blits into the frame
  * buffer the Timer-0 ISR scans.
  *

@@ -3,7 +3,7 @@
  * Costume artwork survives Save to your computer -> Load from your computer,
  * in BOTH paint modes, without taking the app down.
  *
- * WHY THIS GATE EXISTS. The project-bundle gates prove the four Brickwright
+ * WHY THIS GATE EXISTS. The project-bundle gates prove the four CrispWright
  * surfaces (blocks, code, circuit, widgets) round-trip. Nothing proved the
  * COSTUMES did, and costumes are the one payload a learner edits by hand in a
  * separate editor with its own asset pipeline — vector via paper.js, bitmap via
@@ -84,7 +84,7 @@ const open = async () => {
     });
     await page.goto(url, {waitUntil: 'domcontentloaded', timeout: 90000});
     await page.waitForFunction(() => {
-        const vm = window.__brickwrightStore?.getState?.()?.scratchGui?.vm;
+        const vm = window.__crispwrightStore?.getState?.()?.scratchGui?.vm;
         if (!vm?.runtime) return false;
         window.__vm = vm;
         return true;
@@ -129,7 +129,7 @@ const openCostumesTab = async page => {
             for (const entry of probe?.observer?.takeRecords?.() || []) {
                 probe.longTasks.push({at: entry.startTime, ms: entry.duration});
             }
-            const paint = window.__brickwrightStore?.getState?.()?.scratchPaint;
+            const paint = window.__crispwrightStore?.getState?.()?.scratchPaint;
             const bounds = paint?.viewBounds;
             let matrixBacked = false;
             try {
@@ -193,7 +193,7 @@ try {
     // ── author artwork in both paint modes ──────────────────────────────
     let page = await open();
     const absentBeforeCostume = await page.evaluate(() =>
-        !Object.prototype.hasOwnProperty.call(window.__brickwrightStore.getState(), 'scratchPaint'));
+        !Object.prototype.hasOwnProperty.call(window.__crispwrightStore.getState(), 'scratchPaint'));
     record('paint state is absent before the Costume editor is requested', absentBeforeCostume);
     const paintPerformance = await openCostumesTab(page);
     const longestPaintTask = Math.max(0, ...paintPerformance.activationLongTasks.map(task => task.ms));
@@ -267,7 +267,7 @@ try {
         const wandBox = await bitmapCanvas.boundingBox();
         await page.mouse.click(wandBox.x + wandBox.width * 0.5, wandBox.y + wandBox.height * 0.5);
         const selectionEvidence = () => page.evaluate(() => {
-            const state = window.__brickwrightStore.getState().scratchPaint;
+            const state = window.__crispwrightStore.getState().scratchPaint;
             const selected = state.selectedItems[0];
             const pixels = selected?.canvas?.getContext('2d')?.getImageData(0, 0,
                 selected.canvas.width, selected.canvas.height).data;
@@ -372,7 +372,7 @@ try {
         });
         await gifPage.goto(url, {waitUntil: 'domcontentloaded', timeout: 15000});
         await gifPage.waitForFunction(() => {
-            const vm = window.__brickwrightStore?.getState?.()?.scratchGui?.vm;
+            const vm = window.__crispwrightStore?.getState?.()?.scratchGui?.vm;
             if (!vm?.runtime) return false;
             window.__vm = vm; return true;
         }, null, {timeout: 15000});
@@ -400,7 +400,7 @@ try {
         // Passive state subscription records actual importer start/close, not a
         // timer guess or input.value reset. No dispatch or decoder is replaced.
         await gifPage.evaluate(() => {
-            const store = window.__brickwrightStore;
+            const store = window.__crispwrightStore;
             const evidence = window.__bwGifNativeUpload = {attempts: [], current: null};
             const observe = () => {
                 if (!evidence.current) return;
@@ -525,7 +525,7 @@ try {
                     const evidence = window.__bwGifNativeUpload;
                     evidence.unsubscribe();
                     return {attempts: evidence.attempts,
-                        importing: window.__brickwrightStore.getState().scratchGui.alerts.alertsList
+                        importing: window.__crispwrightStore.getState().scratchGui.alerts.alertsList
                             .some(alert => alert.alertId === 'importingAsset')};
                 });
             });

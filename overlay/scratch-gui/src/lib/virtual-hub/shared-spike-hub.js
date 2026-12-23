@@ -3,7 +3,7 @@
 //
 // The ONE virtual SPIKE hub state the SPIKE arena (right pane) and the Robot Lab
 // (its own editor tab) share: the app's (render-gui.jsx publishes it as
-// window.__brickwrightVirtualSpike.hubState, the one the Bluetooth emulator talks
+// window.__crispwrightVirtualSpike.hubState, the one the Bluetooth emulator talks
 // to), else one made here once per page. Two surfaces asking separately must get
 // the same object, or a program connected through one would drive a hub the other
 // never sees.
@@ -17,7 +17,7 @@ let fallback = null;
 
 /** @returns {VirtualSpikeHubState} the page's shared virtual SPIKE hub state */
 export const sharedSpikeHubState = () => {
-    const app = typeof window !== 'undefined' && window.__brickwrightVirtualSpike && window.__brickwrightVirtualSpike.hubState;
+    const app = typeof window !== 'undefined' && window.__crispwrightVirtualSpike && window.__crispwrightVirtualSpike.hubState;
     if (app) return app;
     if (!fallback) fallback = new VirtualSpikeHubState();
     return fallback;

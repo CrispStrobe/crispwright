@@ -1,5 +1,5 @@
 /**
- * Brickwright: open/closed state of the designer's right-hand properties rail.
+ * CrispWright: open/closed state of the designer's right-hand properties rail.
  */
 
 const TOGGLE_PANEL = 'scratch-paint/bw-panel/TOGGLE_PANEL';

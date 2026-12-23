@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
-// Headless check of the publisher-pinned Logo program on Brickwright's XT BIOS.
+// Headless check of the publisher-pinned Logo program on CrispWright's XT BIOS.
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';

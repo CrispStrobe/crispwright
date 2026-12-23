@@ -6,7 +6,7 @@ import {projectTitleInitialState, setProjectTitle} from '../reducers/project-tit
 import {setProjectUnchanged} from '../reducers/project-changed';
 import {showStandardAlertWithMessage} from '../reducers/alerts';
 import downloadBlob from '../lib/download-blob';
-import {attachBrickwrightState} from '../lib/bw-project-bundle';
+import {attachCrispwrightState} from '../lib/bw-project-bundle';
 import {writeArtworkToZip} from '../lib/bw-artwork-bundle';
 import {packActiveLms} from '../lib/mindstorms-lms';
 import {captureNativeSave, saveNativeProject} from '../lib/tauri-bridge';
@@ -44,7 +44,7 @@ class SB3Downloader extends React.Component {
             if (guard?.isCurrent() === false) return null;
             const project = vm?.runtime?.getTargetForStage?.();
             const scratch = await saveProjectSb3();
-            const content = await attachBrickwrightState(scratch, {
+            const content = await attachCrispwrightState(scratch, {
                 project, mutateZip: zip => writeArtworkToZip(zip, vm)
             });
             return format === 'lms' ?

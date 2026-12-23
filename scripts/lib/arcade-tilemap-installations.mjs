@@ -2,7 +2,7 @@
  * Self-contained so Playwright can serialize this function into the real VM.
  */
 export function observeTilemapInstallations({vm, blockId, expose = false}) {
-    vm ||= globalThis.__brickwrightStore?.getState().scratchGui.vm;
+    vm ||= globalThis.__crispwrightStore?.getState().scratchGui.vm;
     const runtime = vm?.runtime;
     const primitives = runtime?._primitives;
     const opcode = 'arcade_setTilemap';

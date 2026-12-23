@@ -9,7 +9,7 @@ import {webcrypto} from 'node:crypto';
 import JSZip from 'jszip';
 import loadProjectFile from '../overlay/scratch-gui/src/lib/bw-project-load.js';
 import {runProjectOperation} from '../overlay/scratch-gui/src/lib/bw-project-operation.js';
-import {applyBrickwrightInspection, parseBundleDocument} from '../overlay/scratch-gui/src/lib/bw-project-bundle.js';
+import {applyCrispwrightInspection, parseBundleDocument} from '../overlay/scratch-gui/src/lib/bw-project-bundle.js';
 import * as bundle from '../overlay/scratch-gui/src/lib/bw-project-bundle.js';
 import {inspectArtwork, applyArtwork} from '../overlay/scratch-gui/src/lib/bw-artwork-bundle.js';
 import {restorePicoFlashProject} from '../overlay/scratch-gui/src/lib/bw-machines/pico-basic-flash.js';
@@ -146,8 +146,8 @@ async function fixture(t, {uncleanAt} = {}) {
             f.current = JSON.parse(await zip.file('project.json').async('text'));
             installTargets();
         }};
-    const initial = applyBrickwrightInspection(parseBundleDocument(JSON.stringify(sidecar('old'))), storage);
-    assert.equal(bundle.commitBrickwrightInspection(initial, storage).outcome, 'loaded');
+    const initial = applyCrispwrightInspection(parseBundleDocument(JSON.stringify(sidecar('old'))), storage);
+    assert.equal(bundle.commitCrispwrightInspection(initial, storage).outcome, 'loaded');
     autosave.startAutosave(f.vm, {getState: () => ({scratchGui: state}), subscribe: fn => subscribers.push(fn)});
     f.setChanged = changed => { state.projectChanged = changed; subscribers.forEach(fn => fn()); };
     f.load = async (bytes, title = 'new') => {
@@ -400,7 +400,7 @@ test('a final sidecar commit failure blocks queued autosave, retains dirty work 
 
     const refuseSave = async () => {
         let mutated = false;
-        await assert.rejects(bundle.attachBrickwrightState(new Blob(['not a ZIP']), {
+        await assert.rejects(bundle.attachCrispwrightState(new Blob(['not a ZIP']), {
             mutateZip: () => { mutated = true; }
         }), error => error.code === 'BRICKWRIGHT_STATE_COMMIT_FAILED');
         assert.equal(mutated, false, 'the archive fallback must not turn refusal into a Scratch-only save');
@@ -467,7 +467,7 @@ for (const access of ['key method', 'global getter']) {
             Object.defineProperty(globalThis, 'localStorage', originalStorage);
         }
         assert.equal(f.current.targets[0].variables.marker[1], 'new');
-        await assert.rejects(bundle.attachBrickwrightState(new Blob()), error =>
+        await assert.rejects(bundle.attachCrispwrightState(new Blob()), error =>
             error.code === 'BRICKWRIGHT_STATE_COMMIT_FAILED');
         f.holdLoad = null;
         await f.load(await archive('recovered'), 'recovered');
@@ -520,7 +520,7 @@ for (const step of ['restorePicoFlashProject', 'applyArtwork', 'clearActiveLms',
         assert.equal(announcements, 0);
         assert.equal(collections, 0);
         assert.deepEqual(f.disk.records(), [], 'post-VM restoration failure must never persist a mixed archive');
-        await assert.rejects(bundle.attachBrickwrightState(new Blob()), error =>
+        await assert.rejects(bundle.attachCrispwrightState(new Blob()), error =>
             error.code === 'BRICKWRIGHT_STATE_COMMIT_FAILED');
         f.holdLoad = null;
         await f.load(await archive('recovered'), 'recovered');

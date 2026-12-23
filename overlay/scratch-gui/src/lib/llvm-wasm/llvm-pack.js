@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // The CrispLLVM compiler pack (LLVM-04): an optional user download, never bundled.
 //
-// Brickwright ships none of CrispLLVM's code. The inventory pins the SHA-256 of a
+// CrispWright ships none of CrispLLVM's code. The inventory pins the SHA-256 of a
 // CrispLLVM release manifest; the manifest pins every member, including the
 // single-file adapter crispllvm-adapter.js. This module checks that chain and
 // imports the adapter from a Blob URL of the verified bytes, preferring the

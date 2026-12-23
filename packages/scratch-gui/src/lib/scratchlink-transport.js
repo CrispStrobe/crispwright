@@ -25,7 +25,7 @@ const KEY = 'bw-scratchlink-transport';
  * The transport chooser's own words. This module builds its panel directly
  * (see openPanel below), so these render to a person and are translated.
  *
- * `WebSocket`, `Scratch Link`, `Brickwright`, `Apple` and the ws:// address are
+ * `WebSocket`, `Scratch Link`, `CrispWright`, `Apple` and the ws:// address are
  * names and stay as they are in every language.
  */
 const L10N = Object.freeze({
@@ -33,7 +33,7 @@ const L10N = Object.freeze({
         autoLabel: 'Automatic (recommended)',
         autoDetail: 'Try the in-app service first, fall back to the native channel if it does not answer.',
         socketLabel: 'In-app service (WebSocket)',
-        socketDetail: 'Talk to Brickwright’s built-in Scratch Link over ws://127.0.0.1:20111. The only carrier in a web browser, where it reaches a desktop Scratch Link.',
+        socketDetail: 'Talk to CrispWright’s built-in Scratch Link over ws://127.0.0.1:20111. The only carrier in a web browser, where it reaches a desktop Scratch Link.',
         nativeLabel: 'Native channel (no socket)',
         nativeDetail: 'Carry the same messages through the app itself, opening no socket at all. For webviews that refuse one.',
         originalLabel: 'Original Scratch Link (iPhone and iPad)',
@@ -50,7 +50,7 @@ const L10N = Object.freeze({
         autoLabel: 'Automatisch (empfohlen)',
         autoDetail: 'Zuerst den In-App-Dienst versuchen und auf den nativen Kanal zurückfallen, wenn er nicht antwortet.',
         socketLabel: 'In-App-Dienst (WebSocket)',
-        socketDetail: 'Mit Brickwrights eingebautem Scratch Link über ws://127.0.0.1:20111 sprechen. In einem Webbrowser der einzige Weg, und dort erreicht er ein Scratch Link auf dem Rechner.',
+        socketDetail: 'Mit CrispWrights eingebautem Scratch Link über ws://127.0.0.1:20111 sprechen. In einem Webbrowser der einzige Weg, und dort erreicht er ein Scratch Link auf dem Rechner.',
         nativeLabel: 'Nativer Kanal (ohne Socket)',
         nativeDetail: 'Dieselben Nachrichten durch die App selbst tragen, ganz ohne Socket. Für Webviews, die keinen zulassen.',
         originalLabel: 'Original Scratch Link (iPhone und iPad)',
@@ -109,7 +109,7 @@ export const isNativeApp = () =>
 
 /** The iOS plugin sets the marker before the webview loads. */
 export const originalTransportAvailable = () => isNativeApp() &&
-    window.__BRICKWRIGHT_SCRATCHLINK_ORIGINAL__ === true &&
+    window.__CRISPWRIGHT_SCRATCHLINK_ORIGINAL__ === true &&
     typeof window.__TAURI__.core?.Channel === 'function';
 
 /**

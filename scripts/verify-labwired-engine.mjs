@@ -156,7 +156,7 @@ try {
     // The VM is not a global: it lives in the redux store, and the gates that
     // need it lift it onto window themselves. Same handle as the others use.
     await page.waitForFunction(() => {
-        const st = window.__brickwrightStore;
+        const st = window.__crispwrightStore;
         const vm = st && st.getState && st.getState().scratchGui && st.getState().scratchGui.vm;
         if (vm && vm.runtime) { window.__vm = vm; return true; }
         return false;

@@ -310,5 +310,5 @@ export const openPanel = () => {
 export default function initToolchainManager () {
     if (typeof window === 'undefined') return;
     window.addEventListener('bw-open-toolchain-manager', openPanel);
-    window.__brickwrightToolchainPanel = {open: openPanel, close: closePanel};
+    window.__crispwrightToolchainPanel = {open: openPanel, close: closePanel};
 }

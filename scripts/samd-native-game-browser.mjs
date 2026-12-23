@@ -17,7 +17,7 @@ export async function runSamdNativeGame (packet) {
         need(response.ok,`shipped engine asset unavailable: ${name}`);
         return new Uint8Array(await response.arrayBuffer());
     };
-    need(window.__brickwrightStore?.getState()?.scratchGui?.vm?.runtime,'actual editor VM must be ready');
+    need(window.__crispwrightStore?.getState()?.scratchGui?.vm?.runtime,'actual editor VM must be ready');
     need(typeof packet.engineSource === 'string' && /^[0-9a-f]{40}$/.test(packet.engineSource),'immutable source required');
     const profileBytes = await fetchBytes('samd-no-asf-profile.json');
     const glueBytes = await fetchBytes('labwired_wasm.js');

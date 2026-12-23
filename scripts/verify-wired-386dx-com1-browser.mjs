@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 
 const url = process.argv[2];
-assert.ok(url, 'Pass the URL of the built Brickwright application.');
+assert.ok(url, 'Pass the URL of the built CrispWright application.');
 const browser = await chromium.launch({
     headless: true,
     ...(process.platform === 'linux' ? {args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']} : {}),

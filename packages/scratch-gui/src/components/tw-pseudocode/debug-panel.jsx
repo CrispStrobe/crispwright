@@ -977,7 +977,7 @@ class DebugPanel extends React.Component {
         // inferred). An inferred LED-per-pin board must announce itself in
         // red instead of impersonating the example's circuit.
         this._onBoardSource = (e) => this.setState({boardSource: (e.detail && e.detail.source) || null});
-        window.addEventListener('bw-board-source', this._onBoardSource);
+        window.addEventListener('cw-board-source', this._onBoardSource);
         if (window.__bwBoardSource) this.setState({boardSource: window.__bwBoardSource.source});
         // The machine-bench pipeline: Build Machine → config; Machine
         // Loader / ASM tab → image; both meet in _onMediaLoad's reboot.
@@ -1495,7 +1495,7 @@ class DebugPanel extends React.Component {
         window.removeEventListener('bw-cardiac-detached', this._onCardiacDetached);
         window.removeEventListener('bw-cardiac-run', this._onCardiacRun);
         window.removeEventListener('bw-cardiac-pause', this._onCardiacPause);
-        if (this._onBoardSource) window.removeEventListener('bw-board-source', this._onBoardSource);
+        if (this._onBoardSource) window.removeEventListener('cw-board-source', this._onBoardSource);
         window.removeEventListener('bw-code-run-route-change', this._onCodeRunRouteChange);
         window.removeEventListener('bw-run-project-in-debugger', this.onRunProjectInDebugger);
         window.removeEventListener('bw-machine-media-load', this._onMediaLoad);

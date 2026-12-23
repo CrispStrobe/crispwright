@@ -23,8 +23,8 @@ let indicator = null;
 
 const native = () => window.__TAURI__ && window.__TAURI__.core;
 const invoke = (name, args) => native().invoke(name, args);
-const vm = () => window.__brickwrightStore?.getState()?.scratchGui?.vm;
-const title = () => window.__brickwrightStore?.getState()?.scratchGui?.projectTitle || 'CrispWright project';
+const vm = () => window.__crispwrightStore?.getState()?.scratchGui?.vm;
+const title = () => window.__crispwrightStore?.getState()?.scratchGui?.projectTitle || 'CrispWright project';
 const alertError = error => {
     const message = String(error?.message || error);
     if (statusLine) statusLine.textContent = message;
@@ -151,7 +151,7 @@ const serializeProject = async () => {
     const current = vm();
     if (!current) throw new Error('Project is not ready');
     const project = current.runtime?.getTargetForStage?.();
-    const blob = await attachBrickwrightState(await current.saveProjectSb3(), {project});
+    const blob = await attachCrispwrightState(await current.saveProjectSb3(), {project});
     if (blob.size > MAX_PROJECT_BYTES) throw new Error('Project exceeds the 12 MB peer transfer limit');
     const bytes = new Uint8Array(await blob.arrayBuffer());
     return {name: title().slice(0, 100), sb3: bytesToBase64(bytes)};
@@ -193,8 +193,8 @@ const receiveProject = async payload => {
     if (bytes.length > MAX_PROJECT_BYTES) throw new Error('Shared project is too large');
     // The one loader every project file goes through (preflight, rollback, every tab).
     await loadProjectFile(vm(), bytes.buffer, 'peer.sb3');
-    window.__brickwrightStore?.dispatch(setProjectTitle(payload.name.slice(0, 100)));
-    window.__brickwrightStore?.dispatch(setProjectChanged());
+    window.__crispwrightStore?.dispatch(setProjectTitle(payload.name.slice(0, 100)));
+    window.__crispwrightStore?.dispatch(setProjectChanged());
     // A received project is a new unsaved document. Saving it must never
     // overwrite the file that was previously open on this device.
     await invoke('clear_project_document');
@@ -300,7 +300,7 @@ const localPhoto = async payload => {
     if (!manager.isExtensionLoaded('cameracapture')) {
         await manager.loadExtensionURL('cameracapture');
     }
-    const camera = current.runtime.__brickwrightCameraCapture;
+    const camera = current.runtime.__crispwrightCameraCapture;
     if (!camera) throw new Error('Camera Capture is unavailable');
     setStatus('Paired peer is requesting a camera photo…');
     showIndicator('Peer using camera');
@@ -523,7 +523,7 @@ const openPanel = () => {
 /** Install the native peer UI and request handler in the main webview. */
 export default function initPeerSessions () {
     if (!native() || !window.__TAURI__.event?.listen) return;
-    window.__brickwrightPeers = {
+    window.__crispwrightPeers = {
         names: () => Array.from(peers.keys()),
         has: name => peers.has(String(name)),
         selected: () => selected,

@@ -6,8 +6,8 @@
 //                     dist/web as committed there (or rebuilt with --rebuild-chips)
 //   static/cpc-open/  Open CPC firmware (CrispStrobe/open-cpc-firmware), CrispBASIC CPC ROMs 0/1
 //                     and CrispBASIC Compact CPC ROMs slot0/1/2 (CrispStrobe/crispbasic)
-//   static/c64-open/  Pascual's BASIC + KERNAL (CrispStrobe/Pascuals-BASIC, the Brickwright fork),
-//                     CrispBASIC Compact C64 (llvm-mos), and Brickwright's own chargen (unchanged)
+//   static/c64-open/  Pascual's BASIC + KERNAL (CrispStrobe/Pascuals-BASIC, the CrispWright fork),
+//                     CrispBASIC Compact C64 (llvm-mos), and CrispWright's own chargen (unchanged)
 //
 // Everything is built from a clean clone at the given ref; the manifests record the commit, the
 // build command, the licence and the sha256 of every shipped file. Both twins (overlay/ and
@@ -189,7 +189,7 @@ function vendorC64 () {
     const files = {
         'kernal.bin': path.join(pa.dir, 'bin/kernal_c64.bin'),
         'basic.bin': path.join(pa.dir, 'bin/basic_c64.bin'),
-        'chargen.bin': path.join(here, 'chargen.bin'),     // Brickwright's own (scripts/c64-chargen.py)
+        'chargen.bin': path.join(here, 'chargen.bin'),     // CrispWright's own (scripts/c64-chargen.py)
         'compact-c64.prg': path.join(cb.dir, 'compact/build/c64/cbasic.prg'),
         'LICENSE-Pascuals-BASIC': path.join(pa.dir, 'LICENSE'),
         'NOTICE-Pascuals-BASIC': path.join(pa.dir, 'NOTICE'),
@@ -201,7 +201,7 @@ function vendorC64 () {
     ship('c64-open', files, {
         name: 'c64-open',
         description: "Commodore 64 system ROMs with no Commodore code: Pascual's BASIC (Microsoft 6502 BASIC, MIT) " +
-            'and its independently written KERNAL (MIT) from the Brickwright fork, plus a Brickwright character ROM.',
+            'and its independently written KERNAL (MIT) from the CrispWright fork, plus a CrispWright character ROM.',
         vendored_by: 'scripts/vendor-retro-machines.mjs',
         'kernal.bin': {source: pa.url, commit: pa.commit, path: 'bin/kernal_c64.bin', license: 'MIT',
             upstream: 'https://github.com/Pascual-Candel-Palazon/Pascuals-BASIC (changes listed in NOTICE-Pascuals-BASIC)'},

@@ -391,7 +391,7 @@ const socketWithBridgeFallback = (NativeWebSocket, url, kind, protocols) => {
     return facade;
 };
 
-// The Web Bluetooth shim uses Brickwright's adapter and GATT extensions.
+// The Web Bluetooth shim uses CrispWright's adapter and GATT extensions.
 export const openNativeBleSocket = url => {
     const Socket = typeof WebSocket === 'function' ? WebSocket : window.WebSocket;
     return Socket.__bwOpenNativeBle?.(url) ?? new Socket(url);

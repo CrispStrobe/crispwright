@@ -239,7 +239,7 @@ export const createVirtualSerial = ({peripherals = availableClassicPeripherals, 
         return offeredPorts.filter(port => port?.isCurrent());
     };
     return {
-        __brickwrightVirtualSerial: true,
+        __crispwrightVirtualSerial: true,
         async getPorts () {
             return (await offered()).filter(port => granted || authorised.has(port));
         },
@@ -279,7 +279,7 @@ export const installVirtualSerial = ({host = typeof navigator === 'undefined' ? 
         const owners = [];
         const current = () => owners.at(-1)?.serial;
         const facade = {
-            __brickwrightVirtualSerial: true,
+            __crispwrightVirtualSerial: true,
             getPorts (...args) { return current()?.getPorts?.(...args) || Promise.resolve([]); },
             requestPort (...args) {
                 const serial = current();

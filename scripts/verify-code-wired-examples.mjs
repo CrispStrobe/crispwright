@@ -5,14 +5,14 @@ import {selectCodeLanguage} from './lib-code-actions.mjs';
 import eater6502Examples from '../overlay/scratch-gui/src/lib/code-example-eater6502-c.js';
 
 function designerOwnsProgramBoard(expectedDevice) {
-    const runtime = window.__brickwrightStore?.getState()?.scratchGui?.vm?.runtime;
+    const runtime = window.__crispwrightStore?.getState()?.scratchGui?.vm?.runtime;
     const board = window.__circuit?.board;
     return Boolean(board && runtime?.circuitBoard === board &&
         String(runtime.stc?.device).toLowerCase() === expectedDevice);
 }
 
 const url = process.argv[2];
-assert.ok(url, 'Pass the assembled Brickwright URL.');
+assert.ok(url, 'Pass the assembled CrispWright URL.');
 const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
 try {
     for (const {machine, language, title, source, part, compiler, expectLight} of [
@@ -87,7 +87,7 @@ try {
         // The example sets its title after compiling the wired source. The
         // editor text and Circuit Designer can both appear before that step.
         await page.waitForFunction(expected =>
-            window.__brickwrightStore?.getState().scratchGui.projectTitle === expected, title);
+            window.__crispwrightStore?.getState().scratchGui.projectTitle === expected, title);
         await designer.waitFor();
         await page.waitForFunction(({id, expectedDevice}) => {
             const board = window.__circuit?.board;
@@ -115,7 +115,7 @@ try {
                 // Designer model that may be ahead of its onBoardReady effect
                 await page.waitForFunction(designerOwnsProgramBoard, machine);
                 await page.evaluate(() => {
-                    const runtime = window.__brickwrightStore.getState().scratchGui.vm.runtime;
+                    const runtime = window.__crispwrightStore.getState().scratchGui.vm.runtime;
                     const events = window.__bwWiredRunEvents = [];
                     for (const event of ['PROJECT_LOADED', 'PROJECT_STOP_ALL', 'PROJECT_START',
                         'PROJECT_RUN_START', 'PROJECT_RUN_STOP']) {
@@ -133,7 +133,7 @@ try {
             } catch (error) {
                 const state = await page.evaluate(() => {
                     const board = window.__circuit?.board;
-                    const runtime = window.__brickwrightStore?.getState()?.scratchGui?.vm?.runtime;
+                    const runtime = window.__crispwrightStore?.getState()?.scratchGui?.vm?.runtime;
                     return {
                         leds: board?.getLeds().map(id => [id, board.ledBrightnessNow(id)]),
                         activeBoardIsDesigner: Boolean(board && window.__activeBoard === board),
@@ -143,7 +143,7 @@ try {
                         designerPinStates: board?.getPinStates(),
                         vmPinStates: runtime?.circuitBoard?.getPinStates(),
                         vmEvents: window.__bwWiredRunEvents,
-                        projectTitle: window.__brickwrightStore?.getState().scratchGui.projectTitle,
+                        projectTitle: window.__crispwrightStore?.getState().scratchGui.projectTitle,
                         runPhase: [...document.querySelectorAll('[data-debug-phase]')].map(panel => panel.dataset.debugPhase),
                         codeOperation: document.querySelector('[data-testid="bw-code-editor"]')?.dataset.codeOperationStatus
                     };

@@ -4,7 +4,7 @@ import {getSelectedRootItems} from '../selection';
 import {sortItemsByZIndex} from '../math';
 
 /**
- * Brickwright: boolean path operations on the selection.
+ * CrispWright: boolean path operations on the selection.
  *
  * paper.js implements all five natively on PathItem; the work here is everything around them —
  * deciding which selected object is the base, keeping the result's place in the z-order, and

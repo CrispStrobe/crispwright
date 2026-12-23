@@ -126,7 +126,7 @@ test('browser conversion reader requires the say block’s actual connected text
     const blocks = {};
     const vm = {runtime: {targets: [{blocks: {_blocks: blocks, getBlock: id => blocks[id]}}]}};
     const probe = method(script, '    const vmHasConversionProbe = () =>', '', {
-        window: {__brickwrightStore: {getState: () => ({scratchGui: {vm}})}}
+        window: {__crispwrightStore: {getState: () => ({scratchGui: {vm}})}}
     });
     assert.equal(probe(), false);
     blocks.unrelated = {opcode: 'text', fields: {TEXT: {value: 'menu_conversion_probe'}}};

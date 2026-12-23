@@ -250,7 +250,7 @@ export async function verifyBrowser ({frontend,fixture,out}) {
         page=await browser.newPage({viewport:{width:1400,height:900}});
         await page.addInitScript(()=>{localStorage.clear();sessionStorage.clear();localStorage.setItem('bw-starter-v1-complete','1');});
         await page.goto(`http://127.0.0.1:${server.address().port}/`,{waitUntil:'domcontentloaded',timeout:60000});
-        await page.waitForFunction(()=>!!window.__brickwrightStore?.getState()?.scratchGui?.vm?.runtime,{},{timeout:120000});
+        await page.waitForFunction(()=>!!window.__crispwrightStore?.getState()?.scratchGui?.vm?.runtime,{},{timeout:120000});
         finishMemory=startSamdProcessMemory(process.pid,'Node observer and descendants, including Chromium and sampler overhead');
         const result=await page.evaluate(runSamdNativeGame,packet);result.process_memory=finishMemory();finishMemory=undefined;saveSamdResult(out,result,false);
         await page.screenshot({path:join(out,'actual-browser.png')});

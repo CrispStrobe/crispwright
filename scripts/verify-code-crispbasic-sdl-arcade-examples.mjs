@@ -14,7 +14,7 @@ const catalog = [
 ];
 const lessons = lessonId ? catalog.filter(lesson => lesson.id === lessonId) : catalog;
 assert.ok(lessons.length, 'Pass a valid Arcade lesson ID.');
-assert.ok(url, 'Pass an isolated Brickwright preview URL.');
+assert.ok(url, 'Pass an isolated CrispWright preview URL.');
 const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH, headless: true});
 try {
     const page = await browser.newPage({locale: 'en-US', viewport: {width: 1600, height: 980}, serviceWorkers: 'block'});

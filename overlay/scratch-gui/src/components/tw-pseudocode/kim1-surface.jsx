@@ -9,10 +9,10 @@ export default function Kim1Surface({vm, partId, variant, locale, Editor, exampl
     const codeRoot = useRef(null);
     useEffect(() => {
         const sync = () => redraw(value => value + 1);
-        window.addEventListener('bw-board-ready', sync);
+        window.addEventListener('cw-board-ready', sync);
         const timer = variant === 'code' ? null : setInterval(sync, 100);
         return () => {
-            window.removeEventListener('bw-board-ready', sync);
+            window.removeEventListener('cw-board-ready', sync);
             if (timer !== null) clearInterval(timer);
         };
     }, [variant, vm, partId]);

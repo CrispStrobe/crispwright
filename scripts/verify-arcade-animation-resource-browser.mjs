@@ -53,7 +53,7 @@ const pixels=async(targetLabel)=>{
     }
 };
 const resource=()=>page.evaluate(()=>{
-    const rows=[...(window.__brickwrightStore.getState().scratchGui.vm.runtime.bwArcadeAnimationResources?.values()||[])];
+    const rows=[...(window.__crispwrightStore.getState().scratchGui.vm.runtime.bwArcadeAnimationResources?.values()||[])];
     return rows.map(row=>({...row,frames:row.frames.map(frame=>({...frame,pixels:Array.from(frame.pixels)}))}));
 });
 // Target IDs belong to a VM load; resource UUIDs and authored ownership labels persist.
@@ -83,16 +83,16 @@ const snapshot=async (label,{bundleVersion=5,documentVersion=4,frameCount=3}={})
     return {file,document:record.document,assetHash:crypto.createHash('sha256').update(render).digest('hex')};
 };
 const apply=async()=>{
-    const prior=await page.evaluate(()=>window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage().id);
+    const prior=await page.evaluate(()=>window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage().id);
     await clickToBlocks(page);
     await page.waitForFunction(id=>{
-        const vm=window.__brickwrightStore.getState().scratchGui.vm;
+        const vm=window.__crispwrightStore.getState().scratchGui.vm;
         const button=document.querySelector('button[title^="Compile this"]');
         return vm.runtime.getTargetForStage()?.id!==id&&button&&!button.disabled;
     },prior);
     await waitForBlocksLoaded(page);
     await page.waitForFunction(()=>{
-        const vm=window.__brickwrightStore.getState().scratchGui.vm;
+        const vm=window.__crispwrightStore.getState().scratchGui.vm;
         return vm.extensionManager.isExtensionLoaded('arcade')&&typeof vm.runtime._primitives.arcade_runImageAnimation==='function';
     });
     await page.getByRole('tab',{name:'Blocks',exact:true}).click();
@@ -108,7 +108,7 @@ const observePlayback=async(label,expected,ms=1100)=>{
         const rows=[],start=performance.now();
         while(performance.now()-start<ms){
             await new Promise(resolve=>requestAnimationFrame(resolve));
-            const runtime=window.__brickwrightStore.getState().scratchGui.vm.runtime;
+            const runtime=window.__crispwrightStore.getState().scratchGui.vm.runtime;
             const variables=runtime.targets.flatMap(target=>Object.values(target.variables));
             const actor=variables.find(variable=>variable.name==='actor'||variable.name.endsWith('_actor'))?.value;
             const sprite=runtime.bwArcadeDeviceState?.sprites?.[actor];
@@ -135,7 +135,7 @@ const observePlayback=async(label,expected,ms=1100)=>{
 };
 const flag=()=>page.locator('[class*="green-flag_green-flag"]').first();
 const stop=()=>page.locator('[class*="stop-all_stop-all"]').first();
-const phase=expected=>page.waitForFunction(value=>window.__brickwrightStore.getState().scratchGui.vm.runtime.targets
+const phase=expected=>page.waitForFunction(value=>window.__crispwrightStore.getState().scratchGui.vm.runtime.targets
     .flatMap(target=>Object.values(target.variables)).some(variable=>(variable.name==='phase'||variable.name.endsWith('_phase'))&&Number(variable.value)===value),expected);
 try{
     await page.addInitScript(()=>{localStorage.clear();sessionStorage.clear();localStorage.setItem('bw-starter-v1-complete','1');});
@@ -145,7 +145,7 @@ try{
         'browser must load the expected qualified production GUI bundle');
 
     await openCode();await page.getByTestId('bw-device-select').selectOption('arcade');
-    await page.waitForFunction(()=>window.__brickwrightStore.getState().scratchGui.vm.runtime.bwDeviceId==='arcade');
+    await page.waitForFunction(()=>window.__crispwrightStore.getState().scratchGui.vm.runtime.bwDeviceId==='arcade');
     await pixels();await panel('more');
     await page.getByTestId('bw-pixel-w').fill('3');await page.getByTestId('bw-pixel-h').fill('2');
     await panel('layers');await page.getByTestId('bw-pixel-add-layer').click();
@@ -157,17 +157,17 @@ try{
         assert.equal(await input.getAttribute('min'),'1');assert.equal(await input.getAttribute('max'),'65535');
         await input.fill(String(duration));await page.getByTestId('bw-pixel-publish-animation').click();
         await page.waitForFunction(ms=>{
-            const rows=[...(window.__brickwrightStore.getState().scratchGui.vm.runtime.bwArcadeAnimationResources?.values()||[])];
+            const rows=[...(window.__crispwrightStore.getState().scratchGui.vm.runtime.bwArcadeAnimationResources?.values()||[])];
             return rows.length===1&&rows[0].frames.length===1&&rows[0].frames[0].durationMs===ms;
         },duration);
         const single=(await resource())[0];
         if(singleId)assert.equal(single.id,singleId);else singleId=single.id;
         const saved=await snapshot(`single-${duration}`,{bundleVersion:6,documentVersion:5,frameCount:1});
         assert.equal(saved.document.animation.frames[0].durationMs,duration);
-        const previous=await page.evaluate(()=>window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage().id);
+        const previous=await page.evaluate(()=>window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage().id);
         await page.getByText('File',{exact:true}).first().click();const load=page.waitForEvent('filechooser');
         await page.getByText('Load from your computer',{exact:true}).click();await (await load).setFiles(saved.file);
-        await page.waitForFunction(id=>window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage()?.id!==id,previous);
+        await page.waitForFunction(id=>window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage()?.id!==id,previous);
         await pixels();await panel('frames');
         assert.equal(await page.getByTestId('bw-pixel-frame-duration').inputValue(),String(duration));
         assert.deepEqual(persistentResource((await resource())[0]),persistentResource(single));
@@ -175,7 +175,7 @@ try{
     report.nativeEditorBounds={singleResourceId:singleId,intervalEndpoints:[1,65535],sb3Reopened:true};
     report.journey.push('actual Pixel publishes one frame at both native duration endpoints and SB3 reopen preserves timing and UUID');
     await page.getByTestId('bw-pixel-remove-animation').click();
-    await page.waitForFunction(()=>window.__brickwrightStore.getState().scratchGui.vm.runtime.bwArcadeAnimationResources?.size===0);
+    await page.waitForFunction(()=>window.__crispwrightStore.getState().scratchGui.vm.runtime.bwArcadeAnimationResources?.size===0);
     for(const [index,colour] of [2,5,9].entries()){
         if(index){await panel('frames');await page.getByTestId('bw-pixel-add-frame').click();}
         await paintFrame(colour);await panel('frames');
@@ -184,7 +184,7 @@ try{
     }
     await page.getByTestId('bw-pixel-animation-name').fill('Walk');
     await page.getByTestId('bw-pixel-publish-animation').click();
-    await page.waitForFunction(()=>window.__brickwrightStore.getState().scratchGui.vm.runtime.bwArcadeAnimationResources?.size===1);
+    await page.waitForFunction(()=>window.__crispwrightStore.getState().scratchGui.vm.runtime.bwArcadeAnimationResources?.size===1);
     const published=(await resource())[0];assert.equal(published.name,'Walk');assert.deepEqual(published.palette,ARCADE_PALETTE);
     assert.deepEqual(published.frames.map(frame=>frame.pixels),[2,5,9].map(colour=>Array(6).fill(colour)));
     assert.ok(published.frames.every(frame=>frame.durationMs===100));report.resourceId=published.id;
@@ -196,10 +196,10 @@ try{
     assert.match(await page.getByTestId('bw-pixel-animation-error').innerText(),/equal durations/);
     assert.deepEqual((await resource())[0],published,'failed publication preserves prior registry');
     await page.getByTestId('bw-pixel-frame-duration').fill('100');await page.getByTestId('bw-pixel-publish-animation').click();
-    const prior=await page.evaluate(()=>window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage().id);
+    const prior=await page.evaluate(()=>window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage().id);
     await page.getByText('File',{exact:true}).first().click();const chooser=page.waitForEvent('filechooser');
     await page.getByText('Load from your computer',{exact:true}).click();await (await chooser).setFiles(authored.file);
-    await page.waitForFunction(id=>window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage()?.id!==id,prior);
+    await page.waitForFunction(id=>window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage()?.id!==id,prior);
     await pixels();await panel('frames');
     assert.equal(await page.getByTestId('bw-pixel-animation-name').inputValue(),'Walk');
     const reopened=await snapshot('reopened');assert.deepEqual(reopened.document,authored.document);assert.equal(reopened.assetHash,authored.assetHash);
@@ -209,8 +209,8 @@ try{
         await openCode();await page.getByTestId('bw-device-select').selectOption('arcade');
         await page.getByRole('tab',{name:'Blocks',exact:true}).click();
         await page.getByTitle('Add Extension',{exact:true}).click();await page.getByText('Arcade',{exact:true}).click();
-        await page.waitForFunction(()=>window.__brickwrightStore.getState().scratchGui.vm.extensionManager.isExtensionLoaded('arcade'));
-        await page.evaluate(()=>window.__brickwrightStore.getState().scratchGui.vm.runtime.bwButtonCallbacks.ARCADE_PALETTE_animation()); // the asset readers are hidden "show more" blocks
+        await page.waitForFunction(()=>window.__crispwrightStore.getState().scratchGui.vm.extensionManager.isExtensionLoaded('arcade'));
+        await page.evaluate(()=>window.__crispwrightStore.getState().scratchGui.vm.runtime.bwButtonCallbacks.ARCADE_PALETTE_animation()); // the asset readers are hidden "show more" blocks
         for(const opcode of ['arcade_animationAssetFrames','arcade_animationAssetFreshFrames','arcade_animationAssetInterval']){
             let fieldRect=null;
             for(let attempt=0;attempt<24;attempt++){
@@ -263,7 +263,7 @@ try{
             },opcode);
             await page.mouse.click(selected.x,selected.y);
             await page.getByRole('menuitemcheckbox',{name:'Walk',exact:true}).click();
-            await page.waitForFunction(({id,uuid})=>window.__brickwrightStore.getState().scratchGui.vm.runtime.targets.some(target=>
+            await page.waitForFunction(({id,uuid})=>window.__crispwrightStore.getState().scratchGui.vm.runtime.targets.some(target=>
                 target.blocks._blocks[id]?.fields?.animationAssets?.value===uuid),{id:selected.id,uuid:published.id});
         }
         report.journey.push('Add Extension → Arcade exposes reachable native shared/fresh-frame and interval pickers with published name and UUID');
@@ -304,7 +304,7 @@ try{
         assert.equal(dropdown.value,published.id);assert.ok(dropdown.x>0&&dropdown.y>0&&dropdown.y<1100);
         await page.mouse.click(dropdown.x,dropdown.y);
         await page.getByRole('menuitemcheckbox',{name:'Walk',exact:true}).click();
-        await page.waitForFunction(({id,uuid})=>window.__brickwrightStore.getState().scratchGui.vm.runtime.targets.some(target=>
+        await page.waitForFunction(({id,uuid})=>window.__crispwrightStore.getState().scratchGui.vm.runtime.targets.some(target=>
             target.blocks._blocks[id]?.fields?.animationAssets?.value===uuid),{id:dropdown.id,uuid:published.id});
         report.journey.push('actual Code picker inserts typed frames/interval; real Blocks dropdown displays name and stores UUID');
         const roundtrip=await snapshot('code-blocks');assert.deepEqual(roundtrip.document,authored.document);assert.equal(roundtrip.assetHash,authored.assetHash);
@@ -314,7 +314,7 @@ try{
         await page.getByTestId('bw-arcade-b').click();await phase(2);
         const stopped=await page.evaluate(async()=>{
             const rows=[];for(let index=0;index<12;index++){await new Promise(resolve=>requestAnimationFrame(resolve));
-                const runtime=window.__brickwrightStore.getState().scratchGui.vm.runtime;
+                const runtime=window.__crispwrightStore.getState().scratchGui.vm.runtime;
                 const actor=runtime.targets.flatMap(target=>Object.values(target.variables)).find(v=>v.name==='actor'||v.name.endsWith('_actor'))?.value;
                 rows.push(Array.from(runtime.bwArcadeDeviceState.sprites[actor].image.pixels));}
             return rows;
@@ -323,7 +323,7 @@ try{
         await stop().click();await flag().click();await phase(1);await observePlayback('green-flag-restart',[2,5,9]);await stop().click();
         report.journey.push('actual controller B stops, A restarts, Stop/green flag resets; authored pixels and visible colours cycle in order');
         const freshState=await page.evaluate(()=>{
-            const variables=window.__brickwrightStore.getState().scratchGui.vm.runtime.targets.flatMap(target=>Object.values(target.variables));
+            const variables=window.__crispwrightStore.getState().scratchGui.vm.runtime.targets.flatMap(target=>Object.values(target.variables));
             return Object.fromEntries(['freshPixel','sharedPixel','freshSame'].map(name=>[name,variables.find(variable=>variable.name===name)?.value]));
         });
         assert.deepEqual(freshState,{freshPixel:2,sharedPixel:2,freshSame:false});
@@ -334,12 +334,12 @@ try{
         await pixels('Backdrops');await panel('frames');await page.getByTestId('bw-pixel-frame-2').click();
         await page.getByRole('button',{name:'Earlier frame',exact:true}).click();
         await page.getByTestId('bw-pixel-animation-name').fill('Run');await page.getByTestId('bw-pixel-publish-animation').click();
-        await page.waitForFunction(uuid=>window.__brickwrightStore.getState().scratchGui.vm.runtime.bwArcadeAnimationResources?.get(uuid)?.name==='Run',published.id);
+        await page.waitForFunction(uuid=>window.__crispwrightStore.getState().scratchGui.vm.runtime.bwArcadeAnimationResources?.get(uuid)?.name==='Run',published.id);
         const reordered=(await resource())[0];assert.equal(reordered.id,published.id);assert.deepEqual(reordered.frames.map(frame=>frame.pixels[0]),[2,9,5]);
         await page.getByRole('tab',{name:'Blocks',exact:true}).click();await page.getByTestId('bw-pixel-canvas').waitFor({state:'hidden'});
         await flag().click();await phase(1);await observePlayback('renamed-reordered',[2,9,5]);await stop().click();
         const nativeScreen=await page.evaluate(palette=>{
-            const renderer=window.__brickwrightStore.getState().scratchGui.vm.runtime.renderer;renderer.draw();
+            const renderer=window.__crispwrightStore.getState().scratchGui.vm.runtime.renderer;renderer.draw();
             const canvas=document.createElement('canvas');canvas.width=renderer.canvas.width;canvas.height=renderer.canvas.height;
             const context=canvas.getContext('2d');context.drawImage(renderer.canvas,0,0);
             const rgba=context.getImageData(0,0,canvas.width,canvas.height).data;
@@ -354,7 +354,7 @@ try{
         const expectedNative=Array.from({length:19200},(_,index)=>{
             const x=index%160,y=Math.floor(index/160);return x>=68&&x<92&&y>=52&&y<68?nativeColour:1;
         });
-        assert.deepEqual(nativeScreen,expectedNative,'all19200actual Brickwright pixels match authored footprint');
+        assert.deepEqual(nativeScreen,expectedNative,'all19200actual CrispWright pixels match authored footprint');
         report.nativeScreen={colour:nativeColour,pixelsCompared:nativeScreen.length};
         const renamedSource=await snapshot('renamed-reordered');report.journey.push('Pixel rename/reorder preserves UUID and updates bound playback without rewriting code');
         await openCode();const actions=page.getByTestId('bw-code-actions');await openCodeMenu(page);
@@ -391,17 +391,17 @@ try{
             if(sample.screen()[60*160+80]===nativeColour){matchingScreen=Array.from(sample.screen());break;}
         }
         assert.ok(matchingScreen,'original simulation reaches the same authored frame');
-        assert.deepEqual(matchingScreen,nativeScreen,'all19200actual Brickwright and original PXT pixels agree at the same frame');
+        assert.deepEqual(matchingScreen,nativeScreen,'all19200actual CrispWright and original PXT pixels agree at the same frame');
         report.originalPxt={compiled:true,sequence:originalSequence,pixelsCompared:screen.length,actualNativePixelsCompared:matchingScreen.length,compilerNetworkAttempts:compiled.netAttempts};
         await openCodeMenu(page);
-        const priorIds=await page.evaluate(()=>window.__brickwrightStore.getState().scratchGui.vm.runtime.targets.map(target=>target.id));
+        const priorIds=await page.evaluate(()=>window.__crispwrightStore.getState().scratchGui.vm.runtime.targets.map(target=>target.id));
         const priorCode=await editor().innerText(),priorResources=await resource();
         const malformed=Buffer.from(makeCodeSourceHex({...embedded.files,[ANIMATION_COMPANION_PATH]:'{broken'},
             {name:'invalid-animation-source',target:'arcade'}));
         await page.getByTestId('bw-open-file').locator('input[type=file]').setInputFiles({
             name:'invalid-animation-source.hex',mimeType:'application/octet-stream',buffer:malformed});
         await waitForArcadeImport(page,/^Could not read invalid-animation-source\.hex: MakeCode dependency translation: Animation companion JSON is malformed$/,{timeout:15000});
-        assert.deepEqual(await page.evaluate(()=>window.__brickwrightStore.getState().scratchGui.vm.runtime.targets.map(target=>target.id)),priorIds);
+        assert.deepEqual(await page.evaluate(()=>window.__crispwrightStore.getState().scratchGui.vm.runtime.targets.map(target=>target.id)),priorIds);
         assert.equal(await editor().innerText(),priorCode);assert.deepEqual(await resource(),priorResources);
         report.journey.push('malformed companion file import names the error and preserves the loaded VM, Code and published resources');
         await page.getByTestId('bw-open-file').locator('input[type=file]').setInputFiles({name:'animation-export.mkcd',mimeType:'application/octet-stream',buffer:bytes});
@@ -410,7 +410,7 @@ try{
         assert.ok((await editor().innerText()).includes(`arcade animation fresh frames resource "${published.id}"`));
         await apply();
         const automaticLibrary=await page.evaluate(()=>{
-            const vm=window.__brickwrightStore.getState().scratchGui.vm;
+            const vm=window.__crispwrightStore.getState().scratchGui.vm;
             const target=vm.runtime.targets.find(t=>t.bwAssetLibrary);
             return target&&{name:target.getName(),visible:target.visible,role:target.bwAssetLibrary,
                 scripts:target.blocks.getScripts().length,costumes:target.sprite.costumes.length};
@@ -423,7 +423,7 @@ try{
         await page.getByTestId('bw-arcade-b').click();await phase(2);
         const importedStopped=await page.evaluate(async()=>{
             const rows=[];for(let index=0;index<12;index++){await new Promise(resolve=>requestAnimationFrame(resolve));
-                const runtime=window.__brickwrightStore.getState().scratchGui.vm.runtime;
+                const runtime=window.__crispwrightStore.getState().scratchGui.vm.runtime;
                 const actor=runtime.targets.flatMap(target=>Object.values(target.variables)).find(v=>v.name==='actor'||v.name.endsWith('_actor'))?.value;
                 rows.push(Array.from(runtime.bwArcadeDeviceState.sprites[actor].image.pixels));}
             return rows;
@@ -436,10 +436,10 @@ try{
         await page.getByTestId('bw-pixel-publish-animation').click();
         await flag().click();await phase(1);await observePlayback('automatic-library-pixel-edit',[4,9,5]);await stop().click();
         const autoSaved=await snapshot('automatic-library-edited',{bundleVersion:7});
-        const autoStage=await page.evaluate(()=>window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage().id);
+        const autoStage=await page.evaluate(()=>window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage().id);
         await page.getByText('File',{exact:true}).first().click();const autoChooser=page.waitForEvent('filechooser');
         await page.getByText('Load from your computer',{exact:true}).click();await(await autoChooser).setFiles(autoSaved.file);
-        await page.waitForFunction(id=>window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage()?.id!==id,autoStage);
+        await page.waitForFunction(id=>window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage()?.id!==id,autoStage);
         await openCode();await page.getByRole('button',{name:/From blocks/}).first().click();
         await waitForProjectRead(page);
         assert.doesNotMatch(await editor().innerText(),/^SPRITE Arcade artwork/m);
@@ -447,18 +447,18 @@ try{
         report.nativeImport.pixelEdited=true;report.nativeImport.sb3Reopened=true;report.nativeImport.codeBlocksRetained=true;
         report.journey.push('automatic native import preserves companion UUID, installs a hidden library and survives Pixel edit/save/reopen/Code/Blocks/controller playback');
         for(const duration of [1,65535]){
-            const oldStage=await page.evaluate(()=>window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage().id);
+            const oldStage=await page.evaluate(()=>window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage().id);
             await page.getByText('File',{exact:true}).first().click();const chooser=page.waitForEvent('filechooser');
             await page.getByText('Load from your computer',{exact:true}).click();
             await (await chooser).setFiles(path.join(path.dirname(out),`animation-single-${duration}.sb3`));
-            await page.waitForFunction(id=>window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage()?.id!==id,oldStage);
+            await page.waitForFunction(id=>window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage()?.id!==id,oldStage);
             await openCode();await page.getByRole('button',{name:/From blocks/}).first().click();
             await waitForProjectRead(page);
             const baseline=await editor().evaluate(element=>element.cmTile.root.view.state.doc.toString());
             await editor().fill(`DEVICE ARCADE\nGLOBAL nativeActor\nGLOBAL nativeFrames\nGLOBAL nativeInterval\n${baseline.replace(/^DEVICE[^\n]*\n?/m,'').trimEnd()}\nSPRITE NativeEndpoint:\nWHEN flag clicked:\n  hide\n  arcade set background color to 1\n  set nativeActor to arcade create image (arcade new image width 3 height 2) template "" kind "Player"\n  arcade set position of nativeActor x 80 y 60\n  arcade set scale of nativeActor to 8 anchor 0\n  set nativeFrames to arcade animation frames resource "${singleId}"\n  set nativeInterval to arcade animation interval resource "${singleId}"\n  arcade animate sprite nativeActor frames nativeFrames interval nativeInterval loop (1 = 1)\n`);
             await apply();await flag().click();
             await page.waitForFunction(({duration,palette})=>{
-                const runtime=window.__brickwrightStore.getState().scratchGui.vm.runtime;
+                const runtime=window.__crispwrightStore.getState().scratchGui.vm.runtime;
                 const variables=runtime.targets.flatMap(target=>Object.values(target.variables));
                 const actor=variables.find(variable=>variable.name==='nativeActor')?.value;
                 const interval=variables.find(variable=>variable.name==='nativeInterval')?.value;
@@ -498,10 +498,10 @@ try{
         const libraryFile=path.join(path.dirname(out),'animation-library-fixture.sb3');
         await fs.writeFile(libraryFile,await libraryZip.generateAsync({type:'nodebuffer'}));
         const loadLibrary=async file=>{
-            const old=await page.evaluate(()=>window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage().id);
+            const old=await page.evaluate(()=>window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage().id);
             await page.getByText('File',{exact:true}).first().click();const chosen=page.waitForEvent('filechooser');
             await page.getByText('Load from your computer',{exact:true}).click();await(await chosen).setFiles(file);
-            await page.waitForFunction(id=>window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage()?.id!==id,old);
+            await page.waitForFunction(id=>window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage()?.id!==id,old);
         };
         await loadLibrary(libraryFile);await pixels(libraryName);await panel('frames');
         assert.equal(await page.getByTestId('bw-pixel-animation-name').inputValue(),'Walk');
@@ -509,7 +509,7 @@ try{
         await page.getByTestId('bw-pixel-frames-toggle').click();
         await page.getByTestId('bw-pixel-frame-duration').waitFor({state:'hidden'});
         await paintFrame(4);await panel('frames');await page.getByTestId('bw-pixel-publish-animation').click();
-        await page.waitForFunction(id=>window.__brickwrightStore.getState().scratchGui.vm.runtime.bwArcadeAnimationResources?.get(id)?.frames[0].pixels[0]===4,published.id);
+        await page.waitForFunction(id=>window.__crispwrightStore.getState().scratchGui.vm.runtime.bwArcadeAnimationResources?.get(id)?.frames[0].pixels[0]===4,published.id);
         const editedLibrary=await snapshot('library-edited',{bundleVersion:7});
         await loadLibrary(editedLibrary.file);
         await openCode();await page.getByRole('button',{name:/From blocks/}).first().click();
@@ -518,7 +518,7 @@ try{
         assert.ok(!libraryCode.includes(`SPRITE ${libraryName}:`),'resource library has no program declaration');
         await apply();await flag().click();await phase(1);await observePlayback('library-source-edited',[4,5,9]);await stop().click();
         const libraryState=await page.evaluate(name=>{
-            const runtime=window.__brickwrightStore.getState().scratchGui.vm.runtime;
+            const runtime=window.__crispwrightStore.getState().scratchGui.vm.runtime;
             const library=runtime.targets.find(target=>target.getName()===name);
             const vars=runtime.targets.flatMap(target=>Object.values(target.variables));
             return {role:library?.bwAssetLibrary,visible:library?.visible,
@@ -563,7 +563,7 @@ try{
         const nameInput=info.getByPlaceholder('Name',{exact:true});
         assert.equal(await nameInput.isDisabled(),false);
         await nameInput.fill('Robot artwork');await nameInput.press('Enter');
-        await page.waitForFunction(()=>window.__brickwrightStore.getState().scratchGui.vm.editingTarget.getName()==='Robot artwork');
+        await page.waitForFunction(()=>window.__crispwrightStore.getState().scratchGui.vm.editingTarget.getName()==='Robot artwork');
         assert.equal((await resource())[0].id,published.id);
         const renamedLibrary=await snapshot('library-renamed',{bundleVersion:7});
         assert.deepEqual(renamedLibrary.document,retainedLibrary.document);
@@ -578,9 +578,9 @@ try{
         const tile=page.locator('[class*="sprite-selector-item_sprite-selector-item"]').filter({has:page.getByText('Robot artwork',{exact:true})});
         await tile.click({button:'right'});
         await page.locator('.react-contextmenu--visible').getByText('duplicate',{exact:true}).click();
-        await page.waitForFunction(()=>window.__brickwrightStore.getState().scratchGui.vm.runtime.targets.filter(t=>t.bwAssetLibrary).length===2);
+        await page.waitForFunction(()=>window.__crispwrightStore.getState().scratchGui.vm.runtime.targets.filter(t=>t.bwAssetLibrary).length===2);
         const lifecycle=await page.evaluate(()=>{
-            const vm=window.__brickwrightStore.getState().scratchGui.vm;
+            const vm=window.__crispwrightStore.getState().scratchGui.vm;
             return vm.runtime.targets.filter(t=>t.bwAssetLibrary).map(t=>({name:t.getName(),visible:t.visible,
                 scripts:t.blocks.getScripts().length,role:t.bwAssetLibrary}));
         });
@@ -611,19 +611,19 @@ try{
         assert.deepEqual(duplicateMenu.options,options);
         await page.mouse.click(duplicateMenu.x,duplicateMenu.y);
         await page.getByRole('menuitemcheckbox',{name:options.find(row=>row.value===copyId).text,exact:true}).click();
-        await page.waitForFunction(({id,uuid})=>window.__brickwrightStore.getState().scratchGui.vm.runtime.targets.some(target=>target.blocks._blocks[id]?.fields?.animationAssets?.value===uuid),{id:duplicateMenu.id,uuid:copyId});
+        await page.waitForFunction(({id,uuid})=>window.__crispwrightStore.getState().scratchGui.vm.runtime.targets.some(target=>target.blocks._blocks[id]?.fields?.animationAssets?.value===uuid),{id:duplicateMenu.id,uuid:copyId});
         await page.mouse.click(duplicateMenu.x,duplicateMenu.y);
         await page.getByRole('menuitemcheckbox',{name:options.find(row=>row.value===published.id).text,exact:true}).click();
-        await page.waitForFunction(({id,uuid})=>window.__brickwrightStore.getState().scratchGui.vm.runtime.targets.some(target=>target.blocks._blocks[id]?.fields?.animationAssets?.value===uuid),{id:duplicateMenu.id,uuid:published.id});
+        await page.waitForFunction(({id,uuid})=>window.__crispwrightStore.getState().scratchGui.vm.runtime.targets.some(target=>target.blocks._blocks[id]?.fields?.animationAssets?.value===uuid),{id:duplicateMenu.id,uuid:published.id});
         report.duplicatePicker={options,codeInsertedCopyUuid:true,blocksSelectedCopyUuid:true,originalBindingRestored:true};
         report.journey.push('duplicate Code and Blocks labels identify artwork owners and both real controls select the copy UUID');
         await pixels('Robot artwork');await tile.getByRole('button',{name:'Delete',exact:true}).click();
         await page.getByRole('dialog',{name:'Confirm Asset Deletion'}).getByRole('button',{name:'yes',exact:true}).click();
-        await page.waitForFunction(()=>window.__brickwrightStore.getState().scratchGui.vm.runtime.targets.filter(t=>t.bwAssetLibrary).length===1);
+        await page.waitForFunction(()=>window.__crispwrightStore.getState().scratchGui.vm.runtime.targets.filter(t=>t.bwAssetLibrary).length===1);
         assert.deepEqual((await resource()).map(row=>row.id),[copyId]);
         await page.getByText('Edit',{exact:true}).first().click();
         await page.getByText('Restore Sprite',{exact:true}).click();
-        await page.waitForFunction(()=>window.__brickwrightStore.getState().scratchGui.vm.runtime.targets.filter(t=>t.bwAssetLibrary).length===2);
+        await page.waitForFunction(()=>window.__crispwrightStore.getState().scratchGui.vm.runtime.targets.filter(t=>t.bwAssetLibrary).length===2);
         assert.deepEqual((await resource()).map(row=>row.id).sort(),[published.id,copyId].sort());
         await page.getByText('File',{exact:true}).first().click();const lifeDownload=page.waitForEvent('download');
         await page.getByText('Save to your computer',{exact:true}).click();
@@ -632,10 +632,10 @@ try{
         const lifeSource=JSON.parse(await lifeZip.file('brickwright/artwork/v1.json').async('text'));
         assert.equal(lifeSource.libraries.length,2);
         assert.deepEqual(lifeSource.costumes.filter(r=>r.document.animation?.resource).map(r=>r.document.animation.resource.id).sort(),[published.id,copyId].sort());
-        const lifeStage=await page.evaluate(()=>window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage().id);
+        const lifeStage=await page.evaluate(()=>window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage().id);
         await page.getByText('File',{exact:true}).first().click();const lifeChooser=page.waitForEvent('filechooser');
         await page.getByText('Load from your computer',{exact:true}).click();await(await lifeChooser).setFiles(lifeFile);
-        await page.waitForFunction(id=>window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage()?.id!==id,lifeStage);
+        await page.waitForFunction(id=>window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage()?.id!==id,lifeStage);
         await flag().click();await phase(1);await observePlayback('library-lifecycle-reopened',[4,5,9]);await stop().click();
         report.librarySafeguards={artworkGroup:true,renamePreservesSource:true,visibilityDisabled:true,
             blocksUnavailable:true,soundsUnavailable:true,duplicateRenewsIdentity:true,deleteAndUndoRestoresIdentity:true,
@@ -689,23 +689,23 @@ try{
         const wideCanvas=page.getByTestId('bw-pixel-canvas');const wideBox=await wideCanvas.boundingBox();assert.ok(wideBox);
         await wideCanvas.click({position:{x:wideBox.width*160.5/161,y:wideBox.height*120.5/121}});
         await page.getByTestId('bw-pixel-save').click();
-        await page.waitForFunction(()=>[...window.__brickwrightStore.getState().scratchGui.vm.runtime.bwArcadeAnimationResources.values()][0]?.frames[0].pixels[161*121-1]===9);
+        await page.waitForFunction(()=>[...window.__crispwrightStore.getState().scratchGui.vm.runtime.bwArcadeAnimationResources.values()][0]?.frames[0].pixels[161*121-1]===9);
         const wideEdited=(await resource())[0];assert.equal(wideEdited.id,wideBefore.id);
         const expectedWide=wideFrames.map(frame=>[...frame.pixels]);expectedWide[0][161*121-1]=9;
         assert.deepEqual(wideEdited.frames.map(frame=>frame.pixels),expectedWide);
         await flag().click();
         await page.waitForFunction(()=>{
-            const runtime=window.__brickwrightStore.getState().scratchGui.vm.runtime;
+            const runtime=window.__crispwrightStore.getState().scratchGui.vm.runtime;
             return Object.values(runtime.bwArcadeDeviceState?.sprites||{}).some(sprite=>sprite.image?.width===161&&sprite.image?.height===121);
         });await stop().click();
         await page.getByText('File',{exact:true}).first().click();const wideDownload=page.waitForEvent('download');
         await page.getByText('Save to your computer',{exact:true}).click();
         const wideSaved=path.join(path.dirname(out),'wide-animation-edited.sb3');await(await wideDownload).saveAs(wideSaved);
         const wideZip=await JSZip.loadAsync(await fs.readFile(wideSaved));assert.equal(JSON.parse(await wideZip.file('brickwright/artwork/v1.json').async('text')).version,8);
-        const wideStage=await page.evaluate(()=>window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage().id);
+        const wideStage=await page.evaluate(()=>window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage().id);
         await page.getByText('File',{exact:true}).first().click();const wideLoad=page.waitForEvent('filechooser');
         await page.getByText('Load from your computer',{exact:true}).click();await(await wideLoad).setFiles(wideSaved);
-        await page.waitForFunction(id=>window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage()?.id!==id,wideStage);
+        await page.waitForFunction(id=>window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage()?.id!==id,wideStage);
         const wideReopened=(await resource())[0];assert.equal(wideReopened.id,wideEdited.id);assert.deepEqual(wideReopened.frames.map(frame=>frame.pixels),expectedWide);
         await openCode();await openCodeMenu(page);
         const wideExport=page.waitForEvent('download');await page.getByTestId('bw-makecode-arcade-export').click();
@@ -730,7 +730,7 @@ try{
     report.body=await page.locator('body').innerText().then(text=>text.slice(-12000)).catch(()=>null);
     report.resources=await resource().catch(()=>null);
     report.runtimeDiagnostics=await page.evaluate(()=>{
-        const runtime=window.__brickwrightStore.getState().scratchGui.vm.runtime;
+        const runtime=window.__crispwrightStore.getState().scratchGui.vm.runtime;
         const variables=runtime.targets.flatMap(target=>Object.values(target.variables)).map(variable=>({name:variable.name,value:variable.value}));
         const canvas=runtime.renderer.canvas,copy=document.createElement('canvas');copy.width=canvas.width;copy.height=canvas.height;
         const context=copy.getContext('2d');context.drawImage(canvas,0,0);

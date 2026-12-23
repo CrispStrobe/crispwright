@@ -10,7 +10,7 @@ import {typeIntoEditor} from './lib/type-into-editor.mjs';
 
 const [url, mediaDir, ...filter] = process.argv.slice(2);
 const galleryHandoff = mediaDir === '--gallery-handoff';
-assert.ok(url, 'Pass a Brickwright preview URL, then optionally a FreeDOS/CWSDPMI media directory or --gallery-handoff');
+assert.ok(url, 'Pass a CrispWright preview URL, then optionally a FreeDOS/CWSDPMI media directory or --gallery-handoff');
 const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
 const targetFilter = new Set((process.env.BW_ACK_VERIFY_TARGETS || '').split(',').map(id => id.trim()).filter(Boolean));
 const catalogMode = process.env.BW_ACK_VERIFY_CATALOG === '1';
@@ -40,7 +40,7 @@ function catalogExample(language, platform, device, runProfile) {
         ['-check-8052-uart', '8052 UART 42'],
         ['-uart-42', '42'],
         ['-retro-console-greeting', 'HELLO'],
-        ['-greeting', 'Hello, Brickwright!'],
+        ['-greeting', 'Hello, CrispWright!'],
         ['-console', `${platform.toUpperCase()} 42`]
     ];
     for (const [suffix, expected] of samples) {
@@ -132,7 +132,7 @@ const verify = async ([language, label]) => {
                 const marker = exampleCase?.expected || `ACK ${route.platform} ${device ? 'machine' : 'app'}`;
                 // A compact Pascal part loads its greeting lesson from the gallery.
                 const galleryPascal = !exampleCase && compactPascal;
-                const text = galleryPascal ? 'Hello, Brickwright!' : marker;
+                const text = galleryPascal ? 'Hello, CrispWright!' : marker;
                 const code = exampleCase?.example.source || (compact && language === 'c' ? compactC(text) : source[language](text));
                 if (galleryPascal) {
                     const profile = page.getByTestId('bw-pascal-profile');
@@ -143,7 +143,7 @@ const verify = async ([language, label]) => {
                     await gallery.getByTestId('bw-catalog-search').fill(lessonId);
                     await gallery.getByTitle(lessonId, {exact: true}).click();
                     await page.waitForFunction(() => document.querySelector('.cm-content')?.textContent
-                        .includes("writeln('Hello, Brickwright!')"));
+                        .includes("writeln('Hello, CrispWright!')"));
                     assert.equal(await machine.inputValue(), device);
                     assert.equal(await profile.inputValue(), testId);
                     const priorGreeting = page.getByTestId('bw-serial-console').filter({hasText: text});
@@ -248,7 +248,7 @@ async function verifyGalleryHandoff () {
         await page.goto(url, {waitUntil: 'domcontentloaded'});
         await page.getByRole('tab', {name: 'Code', exact: true}).click();
         for (const [language, lessonId, title, expected] of [
-            ['c', 'greeting', 'A first message', 'Hello, Brickwright!'],
+            ['c', 'greeting', 'A first message', 'Hello, CrispWright!'],
             ['pascal', 'rectangle-area', 'Area of a rectangle', '42'],
             ['modula2', 'count-up', 'Count from one to five', '1\n2\n3\n4\n5']
         ]) {

@@ -16,13 +16,13 @@ import {LLVM_PROFILES} from './llvm-wasm/llvm-route.js';
 const lessons = [
     {
         id: 'greeting', title: {en: 'A first message', de: 'Eine erste Nachricht'},
-        python: 'print("Hello, Brickwright!")',
-        javascript: 'console.log("Hello, Brickwright!");',
+        python: 'print("Hello, CrispWright!")',
+        javascript: 'console.log("Hello, CrispWright!");',
         basic: 'PRINT "HELLO, BRICKWRIGHT!"',
         basic8086: '10 PRINT 101\n20 END',
-        c: 'bw_print("Hello, Brickwright!");',
-        pseudocode: 'say "Hello, Brickwright!" for 2 seconds',
-        dos: 'print "Hello, Brickwright!"'
+        c: 'bw_print("Hello, CrispWright!");',
+        pseudocode: 'say "Hello, CrispWright!" for 2 seconds',
+        dos: 'print "Hello, CrispWright!"'
     },
     {
         id: 'rectangle-area', title: {en: 'Area of a rectangle', de: 'Fläche eines Rechtecks'},

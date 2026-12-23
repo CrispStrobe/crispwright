@@ -1,7 +1,7 @@
 @import "../../css/colors.css";
 @import "../../css/units.css";
 
-/* Brickwright: the objects tree, hosted in the properties rail. */
+/* CrispWright: the objects tree, hosted in the properties rail. */
 
 .panel {
     display: flex;

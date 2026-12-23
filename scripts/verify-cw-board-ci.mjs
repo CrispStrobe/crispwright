@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Verify that Brickwright's exact vendored cw-board commit has green upstream evidence.
+ * Verify that CrispWright's exact vendored cw-board commit has green upstream evidence.
  *
  * This deliberately reads GitHub's run record instead of re-running the large
  * vector and program corpora. It belongs in networked CI/release builds, not in

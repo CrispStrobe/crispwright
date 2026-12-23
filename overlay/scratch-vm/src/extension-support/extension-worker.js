@@ -7,7 +7,7 @@ const Cast = require('../util/cast');
 const dispatch = require('../dispatch/worker-dispatch');
 
 // Network fetch/import is part of the documented sandbox contract, but WebSocket would let
-// downloaded code dial Brickwright's native Scratch-Link service on 127.0.0.1:20111 (or a legacy
+// downloaded code dial CrispWright's native Scratch-Link service on 127.0.0.1:20111 (or a legacy
 // desktop Scratch Link on 20110) and regain Bluetooth without the dispatch broker. There is no
 // caller identity on that socket, so remove the constructor at its actual prototype owner before
 // importing remote code. Patching only `global.WebSocket` would be bypassable through the global's

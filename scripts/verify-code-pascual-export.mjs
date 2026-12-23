@@ -27,7 +27,7 @@ import {nodeWorkerOptions} from '../test/helpers/pascual-node-worker.mjs';
 
 const {values, positionals} = parseArgs({allowPositionals: true, options: {results: {type: 'string'},
     cc: {type: 'string', default: 'clang'}, make: {type: 'string', default: 'make'}}});
-assert.equal(positionals.length, 1, 'Pass the assembled Brickwright build directory.');
+assert.equal(positionals.length, 1, 'Pass the assembled CrispWright build directory.');
 assert.ok(values.results, 'Pass --results DIR');
 const site = path.resolve(positionals[0]);
 const root = fileURLToPath(new URL('../', import.meta.url));

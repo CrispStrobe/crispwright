@@ -5,7 +5,7 @@ import {openCodeActions} from './lib-code-actions.mjs';
 import {typeIntoEditor} from './lib/type-into-editor.mjs';
 
 const url = process.argv[2];
-assert.ok(url, 'Pass the URL of the assembled Brickwright frontend');
+assert.ok(url, 'Pass the URL of the assembled CrispWright frontend');
 const engine = process.env.BW_BROWSER_ENGINE === 'webkit' ? webkit : chromium;
 const browser = await engine.launch(engine === chromium ?
     {executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH} : {});

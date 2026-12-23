@@ -17,5 +17,5 @@ accepts --emcc. Original Pascal source and includes are under source/.
 Pascual and its runtime are by Jacobo Tarrío, licensed under Apache-2.0
 (runtime/LICENSE). runtime/number.c uses fixed-width decimal accumulators for
 wasm32. Emscripten and C runtime notices are in notices/. An optional crisplib/
-directory contains the MIT-licensed checksum. Brickwright's exporter and
+directory contains the MIT-licensed checksum. CrispWright's exporter and
 application host are covered by LICENSE.Brickwright.

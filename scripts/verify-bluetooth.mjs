@@ -92,11 +92,11 @@ await page.addInitScript(() => {
 });
 
 await page.goto(url, {waitUntil: 'domcontentloaded'});
-await page.waitForFunction(() => !!window.__brickwrightDiagnostics, null, {timeout: 60000});
+await page.waitForFunction(() => !!window.__crispwrightDiagnostics, null, {timeout: 60000});
 
-const env = await page.evaluate(() => window.__brickwrightDiagnostics.environment());
+const env = await page.evaluate(() => window.__crispwrightDiagnostics.environment());
 check('the shim replaced the missing Web Bluetooth',
-    env['Web Bluetooth'] === 'Brickwright native shim', JSON.stringify(env['Web Bluetooth']));
+    env['Web Bluetooth'] === 'CrispWright native shim', JSON.stringify(env['Web Bluetooth']));
 check('requestDevice is callable',
     await page.evaluate(() => typeof navigator.bluetooth.requestDevice === 'function'));
 
@@ -123,7 +123,7 @@ if (await settingsButton.count() > 0) {
 }
 check('Settings → Connection diagnostics opens the panel', openedFromMenu);
 if (openedFromMenu) {
-    await page.evaluate(() => window.__brickwrightDiagnostics.close());
+    await page.evaluate(() => window.__crispwrightDiagnostics.close());
 }
 
 // The panel is the whole answer to "we need more debug info". It has to open,
@@ -133,9 +133,9 @@ const panelText = await page.evaluate(() => (document.body.innerText || ''));
 check('the diagnostics panel opens from the app event',
     panelText.includes('Connection diagnostics'));
 check('the panel shows the environment report',
-    panelText.includes('native app (Tauri)') && panelText.includes('Brickwright native shim'));
+    panelText.includes('native app (Tauri)') && panelText.includes('CrispWright native shim'));
 check('the panel captured startup logging',
-    await page.evaluate(() => window.__brickwrightDiagnostics.entries().length > 0));
+    await page.evaluate(() => window.__crispwrightDiagnostics.entries().length > 0));
 
 const closeBox = await page.evaluate(() => {
     // The diagnostics panel's own Close, not another (hidden) Close in the app.
@@ -161,7 +161,7 @@ check('Close dismisses the panel',
 // With no native service listening, the self-test must SAY so rather than hang
 // or report a bare failure — that message is what a bug report will contain.
 const report = await page.evaluate(async () => {
-    window.__brickwrightDiagnostics.open();
+    window.__crispwrightDiagnostics.open();
     const button = [...document.querySelectorAll('button')].find(b => b.textContent === 'Run Bluetooth self-test');
     button.click();
     // Wait for the REPORT, not for the word "self-test" — the button is

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: BSD-3-Clause
 // Stage the standalone repository's browser-safe compiler without duplicating
-// its source into Brickwright's interpreter extraction/mirror history.
+// its source into CrispWright's interpreter extraction/mirror history.
 import {createHash} from 'node:crypto';
 import {execFile} from 'node:child_process';
 import {mkdir, mkdtemp, readFile, readdir, rename, rm, writeFile} from 'node:fs/promises';

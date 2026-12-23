@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
-// Pass the URL of a packaged Brickwright build. This installs the two pinned
+// Pass the URL of a packaged CrispWright build. This installs the two pinned
 // packs in a temporary Chromium profile and boots the pinned MikeOS floppy.
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
@@ -8,7 +8,7 @@ import {waitForControllerOutput} from './lib/right-pane-view.mjs';
 import {examplesForCode} from '../overlay/scratch-gui/src/lib/code-example-library.js';
 
 const url = process.argv[2];
-assert.ok(url, 'Pass a packaged Brickwright URL.');
+assert.ok(url, 'Pass a packaged CrispWright URL.');
 const results = {
     'tile-floor': 42, 'after-shopping': 33, 'share-equally': 12, 'square-border': 36,
     'distance-walk': 39, 'average-three': 24, 'largest-reading': 54, 'running-total': 15,

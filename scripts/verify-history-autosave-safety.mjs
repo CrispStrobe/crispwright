@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 
 const url = process.argv[2];
-if (!url) throw new Error('Supply the local Brickwright build URL.');
+if (!url) throw new Error('Supply the local CrispWright build URL.');
 const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
 try {
     const page = await browser.newPage({viewport: {width: 1440, height: 900}});
@@ -35,13 +35,13 @@ try {
     await byId('bw-autosave-choose-folder').click();
     await page.waitForFunction(() => document.querySelector('[data-testid="bw-history-panel"]').getAttribute('aria-busy') === 'false');
     assert.equal(await panel.getByRole('status').count(), 0, 'dismissing the folder picker is silent');
-    await page.waitForFunction(() => window.__brickwrightStore?.getState().scratchGui.vm.editingTarget &&
-        !window.__brickwrightStore.getState().scratchGui.vm.editingTarget.isStage);
+    await page.waitForFunction(() => window.__crispwrightStore?.getState().scratchGui.vm.editingTarget &&
+        !window.__crispwrightStore.getState().scratchGui.vm.editingTarget.isStage);
     const rename = name => page.evaluate(value => {
-        const vm = window.__brickwrightStore.getState().scratchGui.vm;
+        const vm = window.__crispwrightStore.getState().scratchGui.vm;
         vm.renameSprite(vm.editingTarget.id, value);
     }, name);
-    const names = () => page.evaluate(() => window.__brickwrightStore.getState().scratchGui.vm.runtime.targets.map(t => t.getName()));
+    const names = () => page.evaluate(() => window.__crispwrightStore.getState().scratchGui.vm.runtime.targets.map(t => t.getName()));
     const versions = byId('bw-autosave-versions');
     await rename('Saved sprite');
     await byId('bw-autosave-save-now').click();

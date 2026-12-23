@@ -116,7 +116,7 @@ if (offences.length) {
     console.error(`Registered optional-only payload or known prohibited signature in the build output at ${build}:`);
     for (const line of offences) console.error(`  ${line}`);
     console.error('\nThis build directory is bundled into the .app by tauri.conf.json,');
-    console.error('so these files violate Brickwright\'s bundled-payload policy.');
+    console.error('so these files violate CrispWright\'s bundled-payload policy.');
     if (offences.some(o => /sparse-solver/.test(o))) {
         console.error('The LGPL sparse-solver family (KLU, CSparse, mathjs\'s sparse module) must not be');
         console.error('used, ported or bundled — cw-board ROADMAP §"Backends and licence policy".');

@@ -1,4 +1,4 @@
-//! Brickwright native app (Tauri 2) — shared entry point for desktop and mobile.
+//! CrispWright native app (Tauri 2) — shared entry point for desktop and mobile.
 
 // Pure JSON validators are also used by the shared policy core on mobile.
 mod arena_inputs;
@@ -119,9 +119,9 @@ pub fn run_with_context(context: tauri::Context<tauri::Wry>) {
             .dialog()
             .message(concat!(
                 "The editor's WebKit process stopped. Reload the editor to continue. ",
-                "If an autosave is available, Brickwright will offer to restore it."
+                "If an autosave is available, CrispWright will offer to restore it."
             ))
-            .title("Brickwright editor stopped")
+            .title("CrispWright editor stopped")
             .kind(MessageDialogKind::Warning)
             .buttons(MessageDialogButtons::OkCancelCustom("Reload editor".into(), "Dismiss".into()))
             .show(move |reload| {
@@ -347,7 +347,7 @@ pub fn run_with_context(context: tauri::Context<tauri::Wry>) {
             Ok(())
         })
         .build(context)
-        .expect("error while building the Brickwright application")
+        .expect("error while building the CrispWright application")
         // Handle files opened via association / share "open with" (macOS/iOS
         // deliver these as an Opened run event with file:// URLs; the variant
         // doesn't exist on Linux/Windows, where deep links cover it instead).

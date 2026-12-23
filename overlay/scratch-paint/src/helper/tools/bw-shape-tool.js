@@ -7,7 +7,7 @@ import BoundingBoxTool from '../selection-tools/bounding-box-tool';
 import NudgeTool from '../selection-tools/nudge-tool';
 
 /**
- * Brickwright: drag-a-box tool for parametric shapes (polygon, star).
+ * CrispWright: drag-a-box tool for parametric shapes (polygon, star).
  *
  * Structurally this is rect-tool.js — same bounding-box handoff, same modifier keys, same tiny-
  * shape guard — with the one rectangle-specific line replaced by a `buildPath` callback. The

@@ -2,7 +2,7 @@ import PropTypes from 'prop-types';
 import React from 'react';
 
 /**
- * Brickwright: icons for the properties rail, as inline SVG rather than imported .svg files.
+ * CrispWright: icons for the properties rail, as inline SVG rather than imported .svg files.
  *
  * They are drawn in `currentColor` so a single CSS rule can grey them out when a button is
  * disabled — which matters here, because most of these buttons only apply to a selection of a

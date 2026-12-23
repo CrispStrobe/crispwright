@@ -52,17 +52,17 @@ await page.addInitScript(() => localStorage.setItem('bw-starter-v1-complete', '1
 
 try {
     await page.goto(`${url}${url.includes('?') ? '&' : '?'}locale=de`, {waitUntil: 'domcontentloaded'});
-    await page.waitForFunction(() => window.__brickwrightStore?.getState()?.scratchGui?.vm, null, {timeout: 60000});
+    await page.waitForFunction(() => window.__crispwrightStore?.getState()?.scratchGui?.vm, null, {timeout: 60000});
     const add = page.locator('button[title="Erweiterung hinzufügen"], button[title="Add Extension"]').first();
     await add.click({timeout: 30000});
     await page.getByText('LEGO SPIKE Prime / Robot Inventor', {exact: true}).click({timeout: 30000});
     try {
         await page.waitForFunction(() => {
-            const vm = window.__brickwrightStore?.getState()?.scratchGui?.vm;
+            const vm = window.__crispwrightStore?.getState()?.scratchGui?.vm;
             return vm?.runtime?._blockInfo?.some(category => category.id === 'spikeprime');
         }, null, {timeout: 60000});
     } catch (error) {
-        const ids = await page.evaluate(() => window.__brickwrightStore?.getState()?.scratchGui?.vm?.runtime?._blockInfo
+        const ids = await page.evaluate(() => window.__crispwrightStore?.getState()?.scratchGui?.vm?.runtime?._blockInfo
             ?.map(category => category.id));
         throw new Error(`${error.message}; loaded categories=${JSON.stringify(ids)}; ${failures.join(' | ')}`);
     }

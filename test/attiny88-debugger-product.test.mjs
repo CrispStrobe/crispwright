@@ -2,7 +2,7 @@
  * Product boundary for the Blinkenrocket-class ATtiny88 debugger.
  *
  * Upstream unit tests prove individual chip peripherals. This drives the
- * exact pinned package and the exact firmware route Brickwright ships, through
+ * exact pinned package and the exact firmware route CrispWright ships, through
  * the public factory and DebugTarget surface the panel consumes. It prevents a
  * future generic-AVR fallback from looking healthy while using a 328P map.
  */

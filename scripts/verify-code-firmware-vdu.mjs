@@ -5,7 +5,7 @@ import {selectCodeLanguage} from './lib-code-actions.mjs';
 import {typeIntoEditor} from './lib/type-into-editor.mjs';
 
 const [url, ...options] = process.argv.slice(2);
-assert.ok(url, 'Pass a configured Brickwright preview URL.');
+assert.ok(url, 'Pass a configured CrispWright preview URL.');
 const boards = options.filter(option => !option.startsWith('--'));
 const sdl = options.includes('--sdl');
 const recoverSdl = options.includes('--recover-sdl');

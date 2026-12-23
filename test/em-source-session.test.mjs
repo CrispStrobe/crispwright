@@ -158,7 +158,7 @@ test('a second command while one runs is refused, and a disposed session ignores
 });
 
 // The program TRACE was measured on, compiled with line stops (ack -mem44 -NL)
-// by the ACK package Brickwright ships, and run on that package's EM runner.
+// by the ACK package CrispWright ships, and run on that package's EM runner.
 // ACK_EM_PACKAGE / ACK_EM_LINES_IMAGE still select another package or image.
 const TRACED_PROGRAM = `#include <stdio.h>
 

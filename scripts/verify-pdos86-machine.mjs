@@ -6,7 +6,7 @@ import {decodeTextPixels, fixedTextGlyphs} from './lib/i80386-vga-text.mjs';
 const [url, floppy, profile = 'xt'] = process.argv.slice(2);
 const at = profile === 'at';
 const auto = floppy === '--download';
-assert.ok(url && floppy && ['xt', 'at'].includes(profile), 'Pass the Brickwright URL, original flop360.img or --download, and optionally at.');
+assert.ok(url && floppy && ['xt', 'at'].includes(profile), 'Pass the CrispWright URL, original flop360.img or --download, and optionally at.');
 const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
 const page = await browser.newPage({viewport: {width: 1480, height: 1000}, locale: 'en-US', serviceWorkers: 'block'});
 page.setDefaultTimeout(60000);

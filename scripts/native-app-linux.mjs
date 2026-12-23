@@ -262,7 +262,7 @@ const readme = `# Experimental authored Arcade application
 Run ./arcade-app/arcade-probe on Linux x86-64 with the system SDL2 runtime.
 application.tar.gz is the same verified relocatable application payload. It can
 be extracted separately; retain this directory's JSON records when sharing the
-source revision and build evidence. Brickwright and development tools are not
+source revision and build evidence. CrispWright and development tools are not
 needed to run the ELF. After relocating this directory, you can generate a
 desktop entry with brickwright app desktop APP-DIRECTORY --out DIRECTORY.
 It points directly to this installed location; regenerate it after moving.

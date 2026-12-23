@@ -10,7 +10,7 @@ import {compiled, run} from '../helpers/electron-starter.mjs';
 const emcc = fileURLToPath(new URL('../../packages/crisp-basic/.build/emsdk/upstream/emscripten/emcc', import.meta.url));
 const local = process.env.WASI_SDK_PATH || process.env.WASI_CC || process.env.EMCC;
 
-test('Starter data crosses the real source, WASI and Brickwright workers', {
+test('Starter data crosses the real source, WASI and CrispWright workers', {
     skip: !local && !existsSync(emcc), timeout: 240000
 }, async t => {
     if (!local) {

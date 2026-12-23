@@ -66,7 +66,7 @@ const browserDownload = (filename, blob, isCurrent) => {
     }
 };
 
-// Brickwright: under Tauri, route "downloads" (project .sb3 export, sprite/costume/
+// CrispWright: under Tauri, route "downloads" (project .sb3 export, sprite/costume/
 // sound exports) through a native Save dialog instead of a browser download. Falls
 // back to the normal browser download everywhere else.
 export default (filename, blob, {allowBrowserShare = true, isCurrent = () => true} = {}) => {

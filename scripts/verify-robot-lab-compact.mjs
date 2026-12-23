@@ -44,7 +44,7 @@ try {
         }, null, {timeout: 90000});
         const title = await page.evaluate(() => {
             const p = window.__bwSimLab._pane;
-            return {actual: window.__brickwrightStore.getState().scratchGui.projectTitle,
+            return {actual: window.__crispwrightStore.getState().scratchGui.projectTitle,
                 expected: p.shippedModel().title[p.locale] || p.shippedModel().title.en};
         });
         assert.equal(title.actual, title.expected, 'example selection names the project');
@@ -125,7 +125,7 @@ try {
         await gallery.waitFor({state: 'hidden'});
         await page.waitForFunction(() => window.__bwSimLab._pane.state.shipped === 'clutch-bench.ldr' &&
             window.__bwSimLab.status === 'ready', null, {timeout: 60000});
-        assert.match(await page.evaluate(() => window.__brickwrightStore.getState().scratchGui.projectTitle), /clutch|Kupplung/i);
+        assert.match(await page.evaluate(() => window.__crispwrightStore.getState().scratchGui.projectTitle), /clutch|Kupplung/i);
         await page.screenshot({path: `${shots}/${locale}-example-selected.png`});
         await page.close();
     }
