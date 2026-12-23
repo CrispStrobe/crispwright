@@ -1,7 +1,7 @@
 # Native Arcade: tilemap lists and Sprite variables in any scope, 2026-12-22
 
 Claude (MakeCode completeness session) claims one MC-AUDIT/MC-LOWER batch on
-`feat/arcade-aot-map-sprite-state`, from base `2e45c87b`. **Status: IN PROGRESS**
+`feat/arcade-aot-map-sprite-state`, from base `2e45c87b`. **Status: DONE**
 
 **What changes** The lowerer refuses variable declarations that pinned PXT
 compiles and runs:
@@ -38,3 +38,8 @@ and its null behavior. The Crossy Road, Geometry Dash, wall velocity, image
 argument, Vaisseau and More Math regressions pass. The full native corpus is
 compared with the 539/1,199 baseline, every new pass compiles with pinned PXT,
 and the PR gets one hosted qualification set.
+
+**Result** 546/1,199 native smoke passes, up from 539, with no pass lost and all
+539 prior frame-hash sets unchanged. Seven projects are new passes and nine more
+reach a later blocker. `verify-map-sprite-state.mjs` matches 396 PXT frames in 11
+cases.

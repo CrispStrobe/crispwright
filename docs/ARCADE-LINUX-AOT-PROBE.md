@@ -4767,6 +4767,31 @@ Nine more projects moved to a later blocker.
   `fstrx/codewaffles-ecoexplorer-updated` each stop at a different unsupported
   form.
 
+### Tilemap list and Sprite variable audit
+
+The audit verified all 1,199 archived input hashes. Native smoke passed
+for 546 projects. No prior pass was lost and all 539 prior frame-hash sets
+matched. Pinned offline PXT built each new native pass.
+
+- `King-Yakin/Game`
+- `jeremy-hunt/multi-platformer`
+- `DaneMaldonado/arkanoid`
+- `allegrabosio/dungeon1`
+- `Luciano0921/dungeon-proyect`
+- `j-tech2011/red-dead-redemption-iid`
+- `chujiamo/realmap-space`
+
+Nine more projects moved to a later blocker.
+
+- `jimenadg09-prog/videoxogo-game-ja_catalinajimena` and
+  `Lumosity51/god-of-war` build and stop at run time because they read a Sprite
+  that is still null. The pinned SDK source also throws there.
+- `NeverStopTheCoder/toggle`, `NeverStopTheCoder/buttons` and
+  `NeverStopTheCoder/enchating-table-extension` run statements inside a namespace.
+- `j-tech2011/stpaddddddy`, `Luciano0921/dungeon-proyect-reloaded`,
+  `bman-prog/akanoid-project` and `tohohogis/speed-run-makecode` each stop at a
+  different unsupported form.
+
 ## Packed image literals and procedure parameters
 
 `image.ofBuffer(hex…)` accepts literal packed Arcade artwork. The Linux
