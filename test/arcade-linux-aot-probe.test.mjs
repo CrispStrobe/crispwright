@@ -186,7 +186,6 @@ test('integer and Boolean state, scoped values and typed procedures lower with a
 
 for (const [label, before, after, diagnostic] of [
     ['out-of-range literal', 'const step = 8', 'const step = 2147483648', /signed 32-bit integer literal/],
-    ['number used as Boolean', 'if (alongY) {', 'if (distance) {', /Expected an Arcade boolean value/],
     ['wrong argument type', 'moveBy(1, false)', 'moveBy(1, 0)', /Expected an Arcade boolean value/],
     ['mutated const', 'moves += 1', 'step += 1', /“step” is a const value/],
     ['mixed comparison', 'moves === 0', 'moves === true', /Expected an Arcade number value/],
@@ -1154,8 +1153,9 @@ test('named Arcade images resolve in tilemaps, edits, sprites and backdrops', as
     assert.match(result, /game_sprite\(0, 4, 4, pixels, \d+\)/);
     assert.match(result, /game_image\(1, 2, 2, pixels\)/);
     assert.match(result, /game_set_tile\(game_tile_location\(value_\d+, 1\), &arcade_tile_\d+\)/);
-    assert.throws(() => lowerArcadeProbe(source.replace('const heroImage', 'let heroImage'), 'named-images-game.ts'),
-        /named-images-game\.ts:\d+:1 Declare each Arcade image as a const literal/);
+    const withoutScoreId = code => code.replace(/arcade_score_id\[65\] = "\w+"/, '');
+    assert.equal(withoutScoreId(lowerArcadeProbe(source.replace('const heroImage', 'let heroImage'), 'named-images-game.ts')),
+        withoutScoreId(result));
     assert.throws(() => lowerArcadeProbe(source.replace('myTiles.closedGate]', 'myTiles.missing]'), 'named-images-game.ts'),
         /named-images-game\.ts:\d+:\d+ Unknown Arcade image asset “myTiles.missing”/);
     assert.throws(() => lowerArcadeProbe(source.replace('export const empty', 'const empty'), 'named-images-game.ts'),
@@ -1426,7 +1426,7 @@ test('Arcade tile locations can be copied, captured, passed and compared with nu
     assert.throws(() => lowerArcadeProbe(source.replace('target = firstCell', 'target = 42'), filename),
         /stored-tile-locations-game\.ts:\d+:\d+ Expected an Arcade tile location value/);
     assert.throws(() => lowerArcadeProbe(source.replace('saved === null', 'saved === firstCell'), filename),
-        /stored-tile-locations-game\.ts:\d+:\d+ Compare Arcade tile locations only with null/);
+        /stored-tile-locations-game\.ts:\d+:\d+ Compare an Arcade tile location with null, or a new location with == or !=/);
 });
 
 test('Arcade camera shake lowers defaults, overrides and cancellation', async () => {
@@ -1826,10 +1826,11 @@ test('Arcade loops lower to C control flow with one shared event budget', () => 
     assert.match(c, /arcade_min\(8, arcade_max\(0,/);
     assert.match(c, /arcade_idiv\(INT32_MIN, -1\)/);
     assert.match(c, /\? \(4\) : \(15\)/);
+    assert.match(lowerArcadeProbe(loopSource.replace('while (count > 0) {', 'while (count) {'), 'loops.ts'),
+        /while \(\(\(?value_\d+\)? != 0\)\)/);
 });
 
 for (const [before, after, diagnostic] of [
-    ['while (count > 0) {', 'while (count) {', /Expected an Arcade boolean value/],
     ['player.x += collected', 'player.x += inner', /“inner” is outside this scope/],
     ['player.x += collected', 'continue', /inside an Arcade loop/],
     ['collected += count', '++player.x', /named integer value/],

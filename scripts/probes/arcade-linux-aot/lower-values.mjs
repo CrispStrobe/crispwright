@@ -135,15 +135,23 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
         return undefinedValue(node, scope) ? 'NULL' : null;
     }
 
-    function condition (node, scope, allowNumeric = false) {
-        if (ts.isParenthesizedExpression(node)) return condition(node.expression, scope, allowNumeric);
+    // Any scalar can be tested. A Boolean argument or result still has to be a Boolean.
+    function condition (node, scope, strict = false) {
+        if (ts.isParenthesizedExpression(node)) return condition(node.expression, scope, strict);
         if (ts.isBinaryExpression(node)) {
             const op = logical.get(node.operatorToken.kind);
-            if (op) return `((${condition(node.left, scope, true)}) ${op} (${condition(node.right, scope, true)}))`;
+            if (op) return `((${condition(node.left, scope)}) ${op} (${condition(node.right, scope)}))`;
         }
         const sprite = spriteIdentity(node, scope);
         // A destroyed sprite is still an object until its reference is cleared.
         if (sprite) return `((${sprite}).generation != 0)`;
+        const binding = namespaceBinding(node, scope) ?? (ts.isIdentifier(node) ? scope.get(node.text) : null);
+        if (binding?.state && (!strict || binding.type === 'boolean')) {
+            const stored = binding.symbol + '.value';
+            return `(${binding.symbol}.defined && ${binding.type === 'real' ? `arcade_real_truthy(${stored})` : `${stored} != 0`})`;
+        }
+        const real = strict ? null : coordinateValue(node, scope);
+        if (real !== null) return `arcade_real_truthy(${real})`;
         const value = expression(node, scope, 'boolean');
         if ([BOOLEAN_LIST, BOOLEAN_PLANES, BOOLEAN_GENERATIONS].includes(value.type)) return `(${value.code} != NULL)`;
         if (value.optionalBoolean) return value.code;
@@ -151,8 +159,9 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
         if (value.type === TILEMAP_DATA) return `(${value.code} != NULL)`;
         if (value.type === TILE_LOCATION) return `((${value.code}).valid)`;
         if (value.type === LEGACY_TILE_LOCATION) return `((${value.code}).origin != NULL)`;
-        if ((allowNumeric || value.numericListItem) && value.type === 'real') return `arcade_real_truthy(${value.code})`;
-        if (value.numericListItem || (allowNumeric && value.type === 'number')) return `((${value.code}) != 0)`;
+        if ((!strict || value.numericListItem) && value.type === 'real') return `arcade_real_truthy(${value.code})`;
+        if ((!strict || value.numericListItem) && value.type === 'number') return `((${value.code}) != 0)`;
+        if (!strict && value.type === 'text') return `game_text_truthy(${value.code})`;
         return requireType(node, value, 'boolean');
     }
 
@@ -362,6 +371,13 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
                 const type = left.type === 'real' || right.type === 'real' ? 'real' : 'number';
                 return numericFallback(requireType(node.left, left, type), requireType(node.right, right, type), type);
             }
+            // The operand itself is the result, so a short circuit keeps its value.
+            if (logical.has(op) && left.type === right.type && (left.type === 'text' || left.type === 'number')) {
+                const saved = temporary(left.type);
+                const truthy = left.type === 'text' ? `game_text_truthy(${saved})` : `${saved} != 0`;
+                const [yes, no] = op === kinds.BarBarToken ? [saved, right.code] : [right.code, saved];
+                return {type: left.type, code: `((${saved} = (${left.code})), (${truthy}) ? (${yes}) : (${no}))`};
+            }
             const orderedPair = emit => sequence([node.left, node.right], [left, right], emit);
             if (op === kinds.PercentToken) {
                 requireType(node.left, left, 'number');
@@ -399,7 +415,15 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
                 }
                 requireType(node.right, right, left.type);
                 if (left.type === TILE_LOCATION) {
-                    if (!left.isNull && !right.isNull) refuse(node, 'Compare Arcade tile locations only with null.');
+                    if (!left.isNull && !right.isNull) {
+                        // A new Location equals no other object, so only two absent locations match.
+                        if (!(left.newLocation || right.newLocation) ||
+                            [kinds.EqualsEqualsEqualsToken, kinds.ExclamationEqualsEqualsToken].includes(op)) {
+                            refuse(node, 'Compare an Arcade tile location with null, or a new location with == or !=.');
+                        }
+                        return {type: 'boolean', code: orderedPair(([a, b]) =>
+                            `(${equality.get(op) === '!=' ? '' : '!'}game_any_tile_location(${a}, ${b}))`)};
+                    }
                     const present = `(${(left.isNull ? right : left).code}).valid`;
                     return {type: 'boolean', code: equality.get(op) === '==' ? `!${present}` : present};
                 }
@@ -554,7 +578,8 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
                 if (ordered.has(op) || equality.has(op)) return 'boolean';
                 if (logical.has(op)) {
                     const type = combine(infer(node.left), infer(node.right));
-                    if (type === IMAGE_REFERENCE || op === kinds.BarBarToken && (type === 'number' || type === 'real')) return type;
+                    if (type === IMAGE_REFERENCE || type === 'text' || type === 'number' ||
+                        op === kinds.BarBarToken && type === 'real') return type;
                     return 'boolean';
                 }
                 if (op === kinds.PlusToken) {
@@ -738,11 +763,11 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
             return {name: node.name.text, symbol, type, mutable, initializer: `${symbol} = ${code};`,
                 inertInitializer: uninitialized || ts.isStringLiteralLike(node.initializer)};
         }
-        if (type !== 'number' && type !== 'boolean') refuse(node, 'Use a number, boolean, string, Image or typed list for Arcade namespace state.');
+        if (!['number', 'real', 'boolean'].includes(type)) refuse(node, 'Use a number, boolean, string, Image or typed list for Arcade namespace state.');
         const value = {name: node.name.text, symbol, type, mutable, state: true};
         const initializer = initial ? writeBinding(value, requireType(node.initializer, initial, type)) :
             node.initializer ? `${symbol}.defined = false;` : null;
-        const inertInitializer = !initial || /^(?:-?\d+|INT32_MIN|true|false)$/.test(initial.code);
+        const inertInitializer = !initial || /^(?:-?\d+(?:\.\d+)?|INT32_MIN|true|false)$/.test(initial.code);
         return {...value, initializer, inertInitializer};
     }
 

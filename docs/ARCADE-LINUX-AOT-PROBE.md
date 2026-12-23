@@ -4903,6 +4903,38 @@ Fifteen more projects moved to a later blocker.
 - `Yumberries/rpg_V2` calls `Image.equals`.
 - `kojima/pxt-2d-action-pack` declares an unsupported namespace member.
 
+### Value conversion audit
+
+The audit verified all 1,199 archived input hashes. Native smoke passed
+for 575 projects. No prior pass was lost and all 562 prior frame-hash sets
+matched. Pinned offline PXT built each new native pass.
+
+- `CaptainChicky/Microsoft-MakeCode-Archive`
+- `Discordbot301/nothing-2-verison-2`
+- `awdriggs/gp2-01-demo`
+- `jasonc1025-333/26-1616-0740-elecfreak_retro_controller-textgrahics_multipage`
+- `cjarro-uky/supermartinbro`
+- `Devon-Grder/thanksgiving-game-project`
+- `tohohogis/speed-run-makecode`
+- `ruby168/ruby`
+- `juliahooper/final-project`
+- `AeriaVelocity/a-sword-hell-game`
+- `ticopi87/esoosa`
+- `AustinMara/DuckGame`
+- `ChihHsiangChien/Mario_arcade_game`
+
+Ten more projects moved to a later blocker.
+
+- `JamesPBurke/sinistar_arcade`, `Devon-Grder/arkanoid-project` and
+  `cpagan4/microman-testcristina` pause in an unsupported callback.
+- `Yumberries/rpg_V2` and `bman-prog/akanoid-project` destroy a sprite in a
+  synchronous tile callback.
+- `BroccoliSurprise/spillmaker-2025-gi-gass-tutorial` and
+  `billybobpm/deliverypt2` use an unsupported integer or Boolean expression.
+- `Yu-Hayate/Yu-hayates_Mouse` needs an unsupported explicit type.
+- `Soon-pyt/Jogoecogrupomelhor` plays melody notes outside the supported range.
+- `alex-kulcsar/jubilant-couscous` uses an expression outside the value subset.
+
 ## Packed image literals and procedure parameters
 
 `image.ofBuffer(hex…)` accepts literal packed Arcade artwork. The Linux

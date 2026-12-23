@@ -132,7 +132,7 @@ static struct arcade_sprite {
     int64_t x_fp, y_fp;
     int32_t vx_fp, vy_fp, ax_fp, ay_fp, fx_fp, fy_fp;
     struct arcade_sprite_control {
-        int32_t x, y;
+        double x, y;
         bool registered, had_input;
     } controls[ARCADE_PLAYERS];
     const unsigned char *pixels;
@@ -637,6 +637,10 @@ static double arcade_random(void) {
     return random_from_state(&random_state);
 }
 
+double game_random(void) {
+    return arcade_random();
+}
+
 int32_t game_randint(int32_t first, int32_t second) {
     if (first == second) return first;
     const int64_t minimum = smaller64(first, second), maximum = larger64(first, second);
@@ -912,6 +916,10 @@ int32_t game_tile_location_edge(struct arcade_tile_location location, bool horiz
     const int64_t edge = (int64_t)tile_location_origin(location, horizontal, source, line) +
         (far_edge ? current_tile_size : 0);
     return arcade_checked_number(edge, source, line);
+}
+
+bool game_any_tile_location(struct arcade_tile_location left, struct arcade_tile_location right) {
+    return left.valid || right.valid;
 }
 
 struct arcade_tile_location game_neighbor_tile(struct arcade_tile_location location, int dx, int dy,
@@ -1992,6 +2000,10 @@ static bool tile_images_equal(const struct arcade_image *a, const struct arcade_
         memcmp(a->pixels, b->pixels, (size_t)a->width * a->height) == 0;
 }
 
+bool game_images_equal(const struct arcade_image *image, const struct arcade_image *other) {
+    return arcade_image_present(other) && tile_images_equal(image, other);
+}
+
 static int tile_image_index(struct arcade_tilemap *map, const struct arcade_image *image) {
     if (map == &legacy_tilemap) return -1;
     for (int i = 0; i < map->image_count; i++) {
@@ -2790,18 +2802,35 @@ void game_write_coordinate(unsigned slot, enum arcade_coordinate coordinate, dou
     move_sprite(slot, horizontal ? center : sprite->x_fp, horizontal ? sprite->y_fp : center);
 }
 
-void game_control_player_sprite(unsigned player, unsigned slot, int32_t x, int32_t y) {
+// The last frame's duration, as EventContext.deltaTime reports it.
+static uint64_t event_millis;
+
+double game_controller_step(unsigned player, bool horizontal, double step) {
+    const bool back = game_player_button_pressed(player, horizontal ? ARCADE_BUTTON_LEFT : ARCADE_BUTTON_UP);
+    const bool ahead = game_player_button_pressed(player, horizontal ? ARCADE_BUTTON_RIGHT : ARCADE_BUTTON_DOWN);
+    if (back == ahead) return 0;
+    return (back ? -step : step) * (event_millis / 1000.0);
+}
+
+// A speed keeps its fraction for the presence test and is converted when it moves the sprite.
+static double control_speed(double speed) {
+    if (isnan(speed)) return 0;
+    checked_speed(game_to_int32(speed));
+    return speed;
+}
+
+void game_control_player_sprite(unsigned player, unsigned slot, double x, double y) {
     if (slot >= MAX_SPRITES || !sprites[slot].alive) return;
     struct arcade_sprite *sprite = &sprites[slot];
     struct arcade_sprite_control *control = &sprite->controls[player - 1];
-    if (control->x && !x) sprite->vx_fp = 0;
-    if (control->y && !y) sprite->vy_fp = 0;
-    control->x = checked_speed(x);
-    control->y = checked_speed(y);
+    if (control->x && x == 0) sprite->vx_fp = 0;
+    if (control->y && y == 0) sprite->vy_fp = 0;
+    control->x = control_speed(x);
+    control->y = control_speed(y);
     control->registered = true;
 }
 
-void game_control_sprite(unsigned slot, int32_t x, int32_t y) {
+void game_control_sprite(unsigned slot, double x, double y) {
     game_control_player_sprite(1, slot, x, y);
 }
 
@@ -2815,7 +2844,7 @@ void game_stop_control(unsigned slot) {
 
 static struct multiplayer_binding {
     struct arcade_sprite_ref sprite;
-    int32_t x, y;
+    double x, y;
     bool controls;
 } multiplayer_bindings[MAX_DIALOG_DEPTH + 1][ARCADE_PLAYERS];
 
@@ -2857,7 +2886,7 @@ void game_mp_bind_sprite(unsigned player, struct arcade_sprite_ref sprite) {
     }
 }
 
-void game_mp_move_with_buttons(unsigned player, int32_t x, int32_t y) {
+void game_mp_move_with_buttons(unsigned player, double x, double y) {
     if (!player) return;
     struct multiplayer_binding *binding = &multiplayer_bindings[current_dialog_depth()][player - 1];
     binding->controls = true;
@@ -2878,7 +2907,7 @@ static void update_controlled_sprites(void) {
             struct arcade_sprite *sprite = &sprites[creation_order[index]];
             struct arcade_sprite_control *control = &sprite->controls[player - 1];
             if (!control->registered) continue;
-            const int32_t horizontal = control->x, vertical = control->y;
+            const bool horizontal = control->x != 0, vertical = control->y != 0;
             if (control->had_input) {
                 if (horizontal) sprite->vx_fp = 0;
                 if (vertical) sprite->vy_fp = 0;
@@ -2886,8 +2915,8 @@ static void update_controlled_sprites(void) {
             control->had_input = x || y;
             if (control->had_input) {
                 const int scale = horizontal && vertical && x && y ? diagonal : SUBPIXELS;
-                if (horizontal) sprite->vx_fp = x * scale * horizontal;
-                if (vertical) sprite->vy_fp = y * scale * vertical;
+                if (horizontal) sprite->vx_fp = x * scale * game_to_int32(control->x);
+                if (vertical) sprite->vy_fp = y * scale * game_to_int32(control->y);
             }
         }
     }
@@ -4979,6 +5008,10 @@ int32_t game_text_compare(struct arcade_text_value left, struct arcade_text_valu
     return game_text_ordering(left, right) < 0 ? -1 : 1;
 }
 
+bool game_text_truthy(struct arcade_text_value value) {
+    return value.kind == ARCADE_TEXT_STRING && value.data[0] != 0;
+}
+
 bool game_text_equal(struct arcade_text_value left, struct arcade_text_value right) {
     return left.kind == right.kind &&
         (left.kind != ARCADE_TEXT_STRING || compare_text_units(left.data, right.data) == 0);
@@ -5028,6 +5061,19 @@ void game_console_log(const char16_t *value) {
     // Reserve stdout for structured observations when running the probe.
     fprintf(stderr, "%s\n", text);
     SDL_free(text);
+}
+
+void game_console_log_value(const char16_t *name, const char16_t *value) {
+    if (name && *name) {
+        char16_t line[2 * 128 + 3];
+        size_t units = 0;
+        while (*name) line[units++] = *name++;
+        line[units++] = u':';
+        line[units++] = u' ';
+        while (*value) line[units++] = *value++;
+        line[units] = 0;
+        game_console_log(line);
+    } else game_console_log(value);
 }
 
 struct arcade_text_value game_text_number(double value, const char *source, int line) {
@@ -7755,6 +7801,7 @@ static void update(SDL_Renderer *renderer, uint64_t millis) {
     }
     if (!root_frame_in_progress()) {
         const uint64_t delta = millis - frame_millis;
+        event_millis = delta;
         scene_millis += delta;
         if (tilemap) {
             for (unsigned index = 0; index < draw_count; index++) {
