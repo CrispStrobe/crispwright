@@ -6,6 +6,7 @@ export const MOTION_MATH = new Map([
     ['Math.min', {functionName: 'arcade_real_min', arity: 2, alwaysReal: false}],
     ['Math.max', {functionName: 'arcade_real_max', arity: 2, alwaysReal: false}],
     ['Math.constrain', {functionName: 'arcade_real_constrain', arity: 3, alwaysReal: false}],
+    ['Math.map', {functionName: 'arcade_real_map', arity: 5, alwaysReal: true}],
     ['Math.sqrt', {functionName: 'sqrt', arity: 1, alwaysReal: true}],
     ['Math.pow', {functionName: 'arcade_real_pow', arity: 2, alwaysReal: true}],
     ['Math.roundWithPrecision', {functionName: 'game_round_with_precision', arity: 2, alwaysReal: true}],

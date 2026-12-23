@@ -3612,8 +3612,11 @@ The Linux probe can play fixed MakeCode melodies by name, editor melody
 strings, literal tones, and packed version-zero Arcade songs. Packed songs
 can come from a `hex` literal or a declared JRES `assets.song` resource.
 The renderer mixes melodic chords and drum steps, including gain and
-pitch envelopes. Literal sound sweeps support linear, curved and
-logarithmic interpolation with `SoundExpressionEffect.None`.
+pitch envelopes. Sound sweeps support linear, curved and logarithmic
+interpolation with no effect, `Vibrato`, `Tremolo` or `Warble`. A sound
+effect can be kept in a variable. `Tremolo` together with
+`music.setVolume` and `music.randomizeSound` stay unsupported. Native
+does not apply the simulator's half gain to waves 11 through 15.
 
 `music.play` accepts `InBackground`, `LoopingInBackground`, and
 `UntilDone`. A blocking call can appear directly at startup or in a
@@ -4411,8 +4414,9 @@ of 500 pixels per second per axis and caps elapsed physics time at 100 ms.
 
 Velocity can cross an open tilemap or stop at a wall. Wall contact stops
 the blocked axis and lets the other axis continue. The wall callback can
-inspect the incoming velocity. Change velocity from a frame, input or
-deferred sprite overlap callback.
+inspect the incoming velocity. It can also change velocity, position, tiles
+and the current tilemap. See the handler effects audit for the forms that
+stay refused.
 
 The [fixture](../scripts/probes/arcade-linux-aot/velocity-game.ts) reads and
 reverses horizontal speed, changes both axes, then stops the sprite. Its late
@@ -4970,6 +4974,63 @@ matched. Pinned offline PXT built each new native pass.
 `Devon-Grder/arkanoid-project` now lowers and stops at run time. It reads
 `image` and `kind()` from sprites it has already destroyed. PXT keeps the object
 readable. The native host reports an expired reference.
+
+### Handler effects audit
+
+A wall handler can change tiles, walls and the current tilemap, create or destroy
+sprites, move them and change their velocity. The rest of the contact step then
+reads the live map, as in PXT. A tile overlap handler can also destroy all sprites
+of a kind and scale other sprites. Either can assign a new sprite or status bar to
+a global.
+
+A handler, procedure or condition can register overlap and controller handlers.
+Each overlap registration adds a handler. A controller registration replaces the
+earlier one. A declared function can be passed by name. `timer.after` and
+`timer.background` can use the sprite and location of the event around them.
+`SpriteKind.create()` can appear where a kind is expected, and `Math.map` returns
+a fraction.
+
+Sound effects follow PXT's step order and truncation, so each step has the same
+wave, frequencies, length and volumes. They were about four times too loud before,
+and `Noise` played as a square wave. Programs with sound effects therefore produce
+different audio than in earlier audits.
+
+Sprite scales and coordinate writes now keep the half pixel of an odd scaled
+extent and round where PXT does.
+
+The audit verified all 1,199 archived input hashes. Native smoke passed
+for 603 projects. No prior pass was lost and all 586 prior frame-hash sets
+matched. Pinned offline PXT built each new native pass.
+
+- `harshita-priya/wbc-rescue---battle-in-the-bloodstream_v1`
+- `gongitygongitygong/digital-escape`
+- `Mirror83/space-shooter`
+- `JulieKristine/sep1`
+- `BroccoliSurprise/spillmaker-2025-gi-gass-tutorial`
+- `Yumberries/rpg_V2`
+- `angelRJ08/computer_science_project`
+- `bman-prog/akanoid-project`
+- `gustavxmj/mario--rabbits-sparks-of-hope`
+- `notcardi/simple`
+- `C64HexCoder/space-invaders_MakeCode`
+- `Luciano0921/dungeon-proyect-reloaded`
+- `muhammad-roman/motor-dash-arcade`
+- `mrlilholt/bdaydemo-bagelboy`
+- `Oliveira1004/nike-em-busca-de-acabar-com-o-boss`
+- `tsolakidis8/SpaceInvadersRipoff`
+- `mohbad228/aventura-de-oro`
+
+These forms stay refused with an exact diagnostic:
+
+- clearing the tilemap in a contact handler
+- moving a sprite in a wall handler, or creating a projectile in a handler, when a
+  tile handler that could apply to it can wait
+- scaling a sprite in a wall handler, or the overlapping sprite in its own tile
+  handler, where PXT calls the handler again until the stack overflows
+- using a local variable of the outer handler in a nested one
+- waits in `sprites.onDestroyed`, `sprites.onCreated` and `info.onScore` handlers
+- `music.randomizeSound`, and `Tremolo` together with `music.setVolume`
+- more than 32 distinct overlap handlers
 
 ## Packed image literals and procedure parameters
 

@@ -207,6 +207,10 @@ static inline double arcade_real_constrain(double value, double low, double high
     return value < low ? low : value > high ? high : value;
 }
 
+static inline double arcade_real_map(double value, double from_low, double from_high, double to_low, double to_high) {
+    return ((value - from_low) * (to_high - to_low)) / (from_high - from_low) + to_low;
+}
+
 enum { ARCADE_LOOP_LIMIT = 10000, ARCADE_STARTUP_LOOP_LIMIT = 2000000 };
 
 static inline void arcade_loop_step(unsigned *remaining, bool startup, const char *source, int line) {

@@ -1,7 +1,7 @@
 # Native Arcade: event handler effects and sound effect modulation, 2026-12-23
 
 Claude (MakeCode completeness session) claims one MC-AUDIT/MC-LOWER batch on
-`feat/arcade-aot-handler-effects`, from base `0fb373ee`. **Status: IN PROGRESS**
+`feat/arcade-aot-handler-effects`, from base `0fb373ee`. **Status: DONE**
 
 **What changes** The lowerer refuses event handlers and sounds that pinned PXT
 compiles and runs:
@@ -52,3 +52,28 @@ only as frames. The Crossy Road, Geometry Dash, wall velocity, image argument,
 Vaisseau and More Math regressions pass. The full native corpus is compared with
 the previous batch, every new pass compiles with pinned PXT, and the PR gets one
 hosted qualification set.
+
+**Result** 603/1,199 native smoke passes, up from 586, with no pass lost and all
+586 prior frame-hash sets unchanged. Seventeen of the twenty-four listed projects
+newly pass. `verify-handler-effects.mjs` matches pinned PXT in thirty-four cases of
+36 frames.
+
+- Fifteen of those cases compare sound. They compare the synthesizer instructions
+  exactly (wave, frequencies, length and volumes), not the final samples.
+- Still refused: waits in `sprites.onDestroyed`, `sprites.onCreated` and
+  `info.onScore` handlers. PXT runs these inside the statement that raised them, so
+  the calling script has to wait too. This keeps `mrgrindnonstop/bleh---copy`,
+  `crazyboy1243/block-craft`, `jch/monkey-madness--ghouls--ghosts`,
+  `frederkt/flappy` and `Noahscratch493/timer` blocked.
+- `yandod/singularity` still needs `music.randomizeSound`.
+  `gothicghub/StatusBarTestForCodeUsage` now stops at a local sprite that shadows a
+  global one.
+- Beyond the claim: a wall handler can move its own sprite, a tile handler can scale
+  other sprites, `timer.after` can use the event's sprite and location, and
+  `SpriteKind.create()` can be used inline.
+- Sound effects were about four times too loud, and `Noise` played as a square wave.
+  Both now follow PXT, so audio differs from earlier audits.
+- Scale and coordinate writes on fractionally scaled sprites now round as in PXT.
+- `verify-wall-velocity-assignment.mjs` and `verify-sprite-values.mjs` no longer
+  expect refusals that this batch removes.
+- `verify-modal-animations.mjs` still fails as it did before this batch.
