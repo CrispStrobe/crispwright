@@ -1056,7 +1056,7 @@ for (const [label, before, after, diagnostic] of [
     ['too many registrations', 'let hits = 0', 'scene.onHitWall(SpriteKind.Player, (one, two) => {})\n'.repeat(16) + 'let hits = 0', /up to 16 wall hit registrations/],
     ['an extra parameter', 'location: tiles.Location', 'location: tiles.Location, more: number', /sprite and location parameters/],
     ['an unsupported location member', 'location.column === 4', 'location.address === 4', /Use column or row/],
-    ['movement inside the synchronous handler', '    hits += 1', '    target.x += 1', /Move sprites outside the synchronous wall callback/],
+    ['movement while a tile handler can wait', '    hits += 1', '    target.x += 1\n})\nscene.onOverlapTile(SpriteKind.Player, sprites.builtin.brick, () => {\n    pause(1)', /Move sprites outside a wall callback while tile callbacks can wait/],
 ]) {
     test(`the wall profile refuses ${label} at an authored position`, () => {
         assert.ok(wallSource.includes(before));
@@ -1141,8 +1141,8 @@ test('literal Arcade tile edits use matching image bytes and typed, inline locat
         'tile-edit-game.ts'), /tile-edit-game\.ts:\d+:\d+ Expected an Arcade tile location value/);
     assert.throws(() => lowerArcadeProbe(source.replace('tiles.getTileLocation(4, 1), true', 'tiles.getTileLocation(4, 1), 1'),
         'tile-edit-game.ts'), /tile-edit-game\.ts:\d+:\d+ Expected an Arcade boolean value/);
-    assert.throws(() => lowerArcadeProbe(wallSource.replace('hits += 1', 'tiles.setWallAt(location, false)'),
-        'wall-game.ts'), /wall-game\.ts:\d+:\d+ Edit tiles outside the synchronous wall callback/);
+    assert.match(lowerArcadeProbe(wallSource.replace('hits += 1', 'tiles.setWallAt(location, false)'), 'wall-game.ts'),
+        /arcade_wall_hit_0\([\s\S]*?game_set_wall\(/);
 });
 
 test('named Arcade images resolve in tilemaps, edits, sprites and backdrops', async () => {
@@ -1402,16 +1402,17 @@ test('Arcade wall callbacks guard placement and velocity changes for another spr
         '})'
     ].join('\n');
     const c = lowerArcadeProbe(source + '\n' + extra, 'other-wall-sprite.ts');
-    assert.match(c, /game_place_on_tile\(game_require_other_wall_sprite\(/);
-    assert.match(c, /game_capture_sprite\(game_require_other_wall_sprite\(/);
+    assert.match(c, /game_place_on_tile\(/);
+    assert.doesNotMatch(c, /game_require_other_wall_sprite\(/);
     assert.match(c, /game_velocity_precise\(game_resolve_sprite\(velocity_target,/);
-    assert.throws(() => lowerArcadeProbe(source + '\n' + extra.replace('marker, at', 'original, at')),
-        /Move sprites outside the synchronous wall callback/);
+    assert.match(lowerArcadeProbe(source + '\n' + extra.replace('marker, at', 'original, at')), /game_place_on_tile\(/);
     const wait = 'scene.onOverlapTile(SpriteKind.Projectile, brick, (actor, at) => { pause(1) })';
     const withWait = source + '\n' + wait + '\n' + extra;
-    assert.match(lowerArcadeProbe(withWait), /game_place_on_tile_from_wall\(/);
+    const waiting = lowerArcadeProbe(withWait);
+    assert.match(waiting, /game_place_on_tile_from_wall\(/);
+    assert.match(waiting, /game_capture_sprite\(game_require_other_wall_sprite\(/);
     assert.throws(() => lowerArcadeProbe(withWait.replace('marker, at', 'original, at')),
-        /Move sprites outside the synchronous wall callback/);
+        /Move sprites outside a wall callback while tile callbacks can wait/);
 });
 
 test('Arcade tile locations can be copied, captured, passed and compared with null', async () => {
@@ -2165,10 +2166,11 @@ test('Arcade admits the complete byte-indexed inline tileset and rejects one exc
     assert.throws(() => lowerArcadeProbe(source([...images, 'img`0`'])), /1 through 256 literal tile images/);
 });
 
-test('Arcade rejects unqualified creation inside a lifecycle callback', () => {
-    assert.throws(() => lowerArcadeProbe(
-        'sprites.onCreated(SpriteKind.Food, actor => { sprites.create(img`2`, SpriteKind.Player) })'),
-    /This sprite creation is outside the callback subset/);
+test('Arcade creates sprites inside a lifecycle callback', () => {
+    const create = 'sprites.onCreated(SpriteKind.Food, actor => { sprites.createProjectile(img`2`, 1, 1, SpriteKind.Food) })';
+    assert.match(lowerArcadeProbe(create), /arcade_\w+\(unsigned \w+\)[\s\S]*?game_spawn_projectile/);
+    assert.throws(() => lowerArcadeProbe('scene.onOverlapTile(SpriteKind.Food, img`1`, () => { pause(1) })\n' + create),
+        /outside the callback subset|while tile callbacks can wait/);
 });
 
 test('Arcade uses the current binding for controller movement and image animation', () => {
@@ -3609,10 +3611,10 @@ test('Arcade Sprite variables take procedure results, list items and nested crea
     assert.match(c, /arcade_sprite_binding_\d+ = game_list_get\([^;]+\)\.sprite;/);
     assert.match(c, /arcade_sprite_binding_\d+ = game_list_remove_at\([^;]+\)\.sprite;/);
     assert.match(c, /arcade_sprite_binding_\d+ = arcade_procedure_\d+\(/);
-    assert.throws(() => lowerArcadeProbe(source.replace('picked = pick(1)', 'picked = make()'), 'sprite-values.ts'),
-        /creates no sprite in a synchronous collision callback/);
-    assert.throws(() => lowerArcadeProbe(source.replace('picked = pick(1)', 'make()'), 'sprite-values.ts'),
-        /sprite creation is outside the callback subset/);
+    for (const call of ['picked = make()', 'make()']) {
+        assert.match(lowerArcadeProbe(source.replace('picked = pick(1)', call), 'sprite-values.ts'),
+            /arcade_wall_hit_0\([\s\S]*?arcade_procedure_\d+\(/);
+    }
     assert.throws(() => lowerArcadeProbe(source.replace('return null', 'return pick(index)'), 'sprite-values.ts'),
         /cannot call themselves/);
     assert.throws(() => lowerArcadeProbe(source.replace('sprites.create(img`7`, SpriteKind.Food)]',
@@ -3676,4 +3678,44 @@ test('Arcade infers an unannotated number list and its fractional items', () => 
         'number-literals.ts');
     assert.match(c, /const double arcade_each_item_\d+|double arcade_each_item_\d+/);
     assert.match(lowerArcadeProbe('let list = [1, -2]\nlist.push(3)', 'integer-literals.ts'), /ARCADE_LIST_NUMBER/);
+});
+
+test('Arcade handlers can register handlers and take a declared function by name', () => {
+    const source = body => [
+        'let hits = 0',
+        'function touch (sprite: Sprite, other: Sprite) { hits += 1 }',
+        'sprites.onOverlap(SpriteKind.Player, SpriteKind.Food, touch)',
+        'controller.A.onEvent(ControllerButtonEvent.Pressed, function () {',
+        '    const local = 3',
+        '    controller.B.onEvent(ControllerButtonEvent.Pressed, function () { ' + body + ' })',
+        '})'
+    ].join('\n');
+    const c = lowerArcadeProbe(source('hits += 2'), 'nested.ts');
+    assert.match(c, /static unsigned arcade_\w+_active/);
+    assert.match(c, /game_register_overlap\(/);
+    assert.throws(() => lowerArcadeProbe(source('hits += local'), 'nested.ts'),
+        /nested\.ts:6:\d+ Use global state or the callback parameters in a nested Arcade event handler/);
+});
+
+test('Arcade sound effects follow the PXT step count, shifts and volume scale', () => {
+    const source = (shape, effect, ms) => 'let jump = music.createSoundEffect(WaveShape.' + shape + ', 200, 400, 255, 0, ' + ms +
+        ', SoundExpressionEffect.' + effect + ', InterpolationCurve.Linear)\nmusic.play(jump, music.PlaybackMode.InBackground)\n';
+    const spans = text => (/arcade_audio_span \w+_spans\[\] = \{\n([\s\S]*?)\n\};/.exec(lowerArcadeProbe(text))?.[1] || '')
+        .split('\n').filter(Boolean).map(line => line.match(/-?[\d.]+(?:e-?\d+)?/g).map(Number));
+    const plain = spans(source('Sine', 'None', 100));
+    assert.equal(plain.length, 1);
+    assert.deepEqual(plain[0].slice(0, 5), [0, 4800, 3, 200, 400]);
+    assert.ok(Math.abs(plain[0][5] - 255 / 1024) < 1e-6);
+    const warble = spans(source('Noise', 'Warble', 100));
+    assert.equal(warble.length, 19);
+    assert.deepEqual(warble[0].slice(1, 5), [240, 18, 0, 1210]);
+    assert.throws(() => lowerArcadeProbe('music.setVolume(20)\n' + source('Sine', 'Tremolo', 100)),
+        /Use SoundExpressionEffect\.Tremolo without changing the Arcade music volume/);
+});
+
+test('Arcade creates sprite kinds inline and maps numbers with Math.map', () => {
+    const c = lowerArcadeProbe('const hero = sprites.create(img`2`, SpriteKind.create())\n' +
+        'game.onUpdate(() => { hero.x = Math.map(hero.y, 0, 120, 160, 0) })');
+    assert.match(c, /static int32_t arcade_next_sprite_kind = 1003;/);
+    assert.match(c, /arcade_real_map\(/);
 });

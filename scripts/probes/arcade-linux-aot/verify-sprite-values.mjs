@@ -167,18 +167,8 @@ for (const [name, source] of cases) {
 }
 assert.deepEqual(failures, []);
 
-const wall = body => `${actor}let other: Sprite = null
-function make () {
-    return sprites.create(img\`5 5\`, SpriteKind.Food)
-}
-scene.onHitWall(SpriteKind.Player, function (sprite, location) {
-    ${body}
-})
-`;
 const diagnostics = [];
 for (const [name, source, message] of [
-    ['wall-created-result', wall('other = make()'), /creates no sprite in a synchronous collision callback/],
-    ['wall-discarded-result', wall('make()'), /sprite creation is outside the callback subset/],
     ['listed-projectile', `${actor}let shots = [sprites.createProjectileFromSprite(img\`2\`, hero, 5, 5)]\n`,
         /Assign this Arcade sprite to a variable/]
 ]) {
