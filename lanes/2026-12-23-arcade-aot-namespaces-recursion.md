@@ -14,6 +14,9 @@ Claude (MakeCode completeness session) claims one MC-AUDIT/MC-LOWER batch on
 - a class reference that starts as `null`, and an `effects.ParticleEffect`
   parameter
 - members of `game.currentScene()`, and `sprite.data` with a literal key
+- a function or class that a runnable program never uses. Pinned PXT leaves it
+  out of the build, but the lowerer refuses the whole program when it contains
+  something unsupported. A library with no startup code is still lowered in full.
 
 These unchanged corpus projects stop there, and pinned PXT builds each of them.
 Some may stop at a later blocker.
@@ -35,6 +38,13 @@ Some may stop at a later blocker.
   `meltedelement/darts`, `SzucsKar/treasurehunter`,
   `calavia-org/quail-hatching`, `Viha123/sprite-visibility`,
   `billybobpm/deliverypt2`
+- Unused code: `NeverStopTheCoder/toggle`, `NeverStopTheCoder/buttons`,
+  `NeverStopTheCoder/enchating-table-extension`, `jacobcarpenter/pxt-qr-code`,
+  `Sonicblaston62/Sprite-Walls`, `eanders-ms/pxt-contraption`,
+  `Rolypollys123/snake-clicker`, `EugeneRedwing8/arcade-sprite-basics`,
+  `Chemthunder/coil`, `davidtitherley/gravityandjump`,
+  `RotomReploid/hey-now-here-is-my-song`, `alex-kulcsar/jubilant-couscous`,
+  and four of the projects above
 
 **Owned paths** `scripts/probes/arcade-linux-aot/` (the lowerer modules, `host.c`,
 `host.h`, their includes and new focused verifiers), the matching Arcade AOT
