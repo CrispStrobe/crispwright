@@ -222,6 +222,7 @@ struct arcade_sprite_ref game_spawn_sdk_sprite(int width, int height, const unsi
     const char *source, int line);
 struct arcade_sprite_ref game_spawn_sprite(int width, int height, const unsigned char *pixels,
     int32_t kind, const char *source, int line);
+struct arcade_sprite_ref game_spawn_sprite_image(const struct arcade_image *art, int32_t kind, const char *source, int line);
 struct arcade_sprite_ref game_spawn_projectile(int width, int height, const unsigned char *pixels,
     int32_t kind, double vx, double vy, int from, const char *source, int line);
 

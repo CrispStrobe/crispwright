@@ -4052,6 +4052,23 @@ The probe accepts up to eight synchronous, parameterless frame callbacks
 registered at startup.
 
 
+### Sprite values
+
+A `Sprite` variable can take a procedure result, a list item, or the value
+removed by `shift` or `removeAt`. `sprites.create` also works inside a list
+literal, as an argument, as a `push` value and as a return value. Removing
+past the end of a Sprite list gives a missing Sprite, as in PXT. A procedure
+without a result annotation can return a Sprite or `null`.
+
+Assign projectiles and other created Sprites to a variable before using them
+as values. A synchronous collision callback can call a procedure that returns
+an existing Sprite. A result that creates one is refused there with a source
+location.
+
+```sh
+node scripts/probes/arcade-linux-aot/verify-sprite-values.mjs /tmp/arcade-sprite-values
+```
+
 ### Sprite image animation
 
 `animation.runImageAnimation` accepts a named sprite and a literal array of

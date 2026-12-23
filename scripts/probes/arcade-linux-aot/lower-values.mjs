@@ -440,6 +440,7 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
             if (right === emptyList && LIST_ELEMENTS.has(left)) return left;
             if ((left === 'number' && right === 'real') || (left === 'real' && right === 'number')) return 'real';
             if ((left === empty && right === IMAGE_REFERENCE) || (right === empty && left === IMAGE_REFERENCE)) return IMAGE_REFERENCE;
+            if ((left === empty && right === SPRITE_REFERENCE) || (right === empty && left === SPRITE_REFERENCE)) return SPRITE_REFERENCE;
             return null;
         }
         const inferredBindings = new Map();
@@ -476,6 +477,12 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
                     const binding = parent.initializer.declarations.find(item =>
                         ts.isIdentifier(item.name) && item.name.text === node.text);
                     if (binding) return bindingType(binding);
+                }
+                if (ts.isForOfStatement(parent) && ts.isVariableDeclarationList(parent.initializer)) {
+                    const [binding] = parent.initializer.declarations;
+                    if (ts.isIdentifier(binding.name) && binding.name.text === node.text) {
+                        return LIST_ELEMENTS.get(infer(parent.expression))?.type ?? null;
+                    }
                 }
                 if (parent === definition) {
                     const parameter = definition.parameters.find(item =>
