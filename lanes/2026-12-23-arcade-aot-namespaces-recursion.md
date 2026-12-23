@@ -1,7 +1,7 @@
 # Native Arcade: reopened namespaces, recursion and small value gaps, 2026-12-23
 
 Claude (MakeCode completeness session) claims one MC-AUDIT/MC-LOWER batch on
-`feat/arcade-aot-namespaces-recursion`, from base `a68b751d`. **Status: IN PROGRESS**
+`feat/arcade-aot-namespaces-recursion`, from base `a68b751d`. **Status: DONE**
 
 **What changes** The lowerer refuses code that pinned PXT compiles and runs:
 
@@ -79,3 +79,30 @@ with an exact diagnostic. The Crossy Road, Geometry Dash, wall velocity, image
 argument, Vaisseau and More Math regressions pass. The full native corpus is
 compared with the previous batch, every new pass compiles with pinned PXT, and
 the PR gets one hosted qualification set.
+
+**Result** 621/1,199 native smoke passes, up from 603, with no pass lost and all
+603 prior frame-hash sets unchanged. Sixteen of the claimed projects newly pass, and
+so do `Yu-Hayate/Yu-hayates_Mouse` and `issue4th/walkways-2`. Pinned PXT comparisons
+cover recursion (thirteen cases), unused code, twenty-four small forms and randomized
+sounds.
+
+- Done: recursion, unused code, `game.onGameOver`, `controller.setRepeatDefault`,
+  `music.randomizeSound`, `SpriteFlag.ShowPhysics`, `image.doubled()`, sprite data
+  with a literal key, local names that repeat a top-level one, and sprite or location
+  text in dialogs, speech and `console.log`. The `console.log` text is not compared
+  with PXT.
+- Not done: reopened namespaces, lists in a namespace, lists of lists, an unused
+  `any[]` parameter, song constants, `Buffer.create` with `image.setPalette`,
+  `parseInt` on part of a string, class references that start as `null`,
+  `effects.ParticleEffect` parameters, members of `game.currentScene()`,
+  `setBounceOnWall`, `list.length = 0` as a value, a comparison as a statement,
+  `indexOf` on a sprite list, and startup code that uses a sprite above the statement
+  that declares it. All eight reopened
+  namespace projects are libraries, so they would not add a pass.
+- None of the seven recursion projects newly passes. Each stops at another blocker.
+- `calavia-org/feed-the-panda` cannot pass. It calls `setBounceOnWall` on a sprite
+  that does not exist, which also throws in PXT.
+- `davidtitherley/gravityandjump` was claimed by mistake. Pinned PXT rejects an
+  undeclared name in its unused code, and native now does too.
+- The recursion limit is checked in native only. PXT's own overflow was read from its
+  source, not run.

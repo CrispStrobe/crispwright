@@ -23,6 +23,8 @@ const MODES = new Map([['UntilDone', 'once'], ['InBackground', 'background'], ['
 const WAVE_SHAPES = new Map([['Sine', 3], ['Sawtooth', 2], ['Triangle', 1], ['Square', 15], ['Noise', 18]]);
 // Frequency shift of the alternating steps. Tremolo shifts the volume instead.
 const SOUND_EFFECTS = new Map([['None', 0], ['Tremolo', 0], ['Vibrato', 100], ['Warble', 1000]]);
+// The order of the host's effects for a randomized sound.
+const RANDOM_EFFECTS = ['None', 'Vibrato', 'Tremolo', 'Warble'];
 const DEFAULT_VOLUME = 128;
 const MAX_DURATION = 120000;
 const MAX_SPANS = 24000;
@@ -322,6 +324,21 @@ export function arcadeMusic (ts, {name, call, integer, orderedIntegers, refuse, 
         }
         refuse(node, 'Unsupported Arcade music playable.');
     }
+    // music.randomizeSound draws a new sound at each launch, so the host builds it.
+    function randomSound (node) {
+        const [authored] = call(node, 1);
+        const sound = storedSound(authored) || authored;
+        if (!ts.isCallExpression(sound) || name(sound.expression) !== 'music.createSoundEffect') {
+            refuse(authored, 'Randomize an Arcade sound made with music.createSoundEffect.');
+        }
+        const [shape, from, to, start, end, ms, effect] = call(sound, 8);
+        const wave = WAVE_SHAPES.get(name(shape).replace(/^WaveShape\./, ''));
+        const kind = RANDOM_EFFECTS.indexOf(name(effect).replace(/^SoundExpressionEffect\./, ''));
+        if (!wave || kind < 0) refuse(sound, 'Use a supported Arcade waveform and SoundExpressionEffect.');
+        const values = [integer(from, 0, 20000), integer(to, 0, 20000), integer(start, 0, 255), integer(end, 0, 255),
+            integer(ms, 5, 60000)];
+        return `${wave}, (const int32_t[]){${values.join(', ')}}, ${kind}`;
+    }
     function playback (form, inspectMode = false) {
         const api = name(form.expression);
         if (api === 'music.play') {
@@ -339,6 +356,9 @@ export function arcadeMusic (ts, {name, call, integer, orderedIntegers, refuse, 
                     if (literals[1]) integer(tone[1], 1, 2000);
                     return {mode, tone};
                 }
+            }
+            if (ts.isCallExpression(item) && name(item.expression) === 'music.randomizeSound') {
+                return {mode, random: randomSound(item)};
             }
             return {...score(item), mode};
         }
@@ -394,6 +414,10 @@ export function arcadeMusic (ts, {name, call, integer, orderedIntegers, refuse, 
             return orderedIntegers(recipe.tone, scope, ([pitch, duration]) => fiberStep ?
                 `game_play_tone_playable_fiber(${pitch}, ${duration}, fiber, ${fiberStep}, ${underDialog}, __FILE__, __LINE__)` :
                 `game_play_tone_playable(${pitch}, ${duration}, ${recipe.mode === 'loop'}, ${resume || 'NULL'}, __FILE__, __LINE__)`) + ';';
+        }
+        if (recipe.random) {
+            return fiberStep ? `game_play_random_sound_fiber(${recipe.random}, fiber, ${fiberStep}, ${underDialog});` :
+                `game_play_random_sound(${recipe.random}, ${recipe.mode === 'loop'}, ${resume || 'NULL'});`;
         }
         const symbol = declare(form, recipe, recipe.mode === 'loop');
         if (fiberStep) return `game_play_score_fiber(&${symbol}, ${Boolean(recipe.preset)}, ${recipe.volume ?? '-1'}, fiber, ${fiberStep}, ${underDialog});`;

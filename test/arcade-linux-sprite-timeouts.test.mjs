@@ -28,9 +28,11 @@ test('Arcade timeout capture refuses reassigned parameters and other unsupported
         /Capture an unchanged Arcade Sprite parameter/);
 });
 
-test('Arcade Sprite iteration cannot recursively call its enclosing procedure', () => {
-    assert.throws(() => lowerArcadeProbe(source.replace(
+test('Arcade Sprite iteration can call its enclosing procedure with its own locals', () => {
+    const c = lowerArcadeProbe(source.replace(
         'const delay = Math.abs(source.x - item.x) + 60.5',
         'const delay = Math.abs(source.x - item.x) + 60.5; pickup(item)'
-    )), /Arcade procedures cannot call themselves/);
+    ));
+    assert.match(c, /static void arcade_procedure_0_nested\([\s\S]*?\n    struct arcade_sprite_ref arcade_each_item_0 = /);
+    assert.match(c, /arcade_procedure_0\(arcade_each_item_0\);/);
 });

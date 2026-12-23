@@ -44,5 +44,5 @@ for (const unsupported of ['names.push(term)', 'names[0] = term', 'const alias =
 }
 assert.throws(() => lowerArcadeProbe(source.replace('names: any[]) {', 'names: any[]): number {')
     .replace('let index = 0', 'let index = index')),
-    /Use the shadowed Arcade local after its declaration/);
+    /Arcade value “index” is outside this scope/);
 await writeFile(join(output, 'receipt.json'), JSON.stringify(receipt, null, 2) + '\n');

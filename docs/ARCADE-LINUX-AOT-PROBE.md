@@ -2154,8 +2154,8 @@ The full audit covered 1,199 archived projects with verified inputs. Native six-
   companion compiles in pinned PXT and yields an empty native program.
 - Synchronous procedures have typed C forward declarations. Calls inside
   inline sprite iteration participate in effect and recursion checks. This
-  allows the Inventory helper to compile while keeping unbounded recursive
-  paths outside the supported subset.
+  allows the Inventory helper to compile. Recursive calls stop with a
+  diagnostic past 100 nested calls.
 - `tiles.TileMapData` parameters, results, aliases and `width`, `height`,
   and `scale` reads work on active and inactive maps. Numeric procedures can
   return from a sole switch that covers every value in the annotated enum
@@ -3614,8 +3614,8 @@ can come from a `hex` literal or a declared JRES `assets.song` resource.
 The renderer mixes melodic chords and drum steps, including gain and
 pitch envelopes. Sound sweeps support linear, curved and logarithmic
 interpolation with no effect, `Vibrato`, `Tremolo` or `Warble`. A sound
-effect can be kept in a variable. `Tremolo` together with
-`music.setVolume` and `music.randomizeSound` stay unsupported. Native
+effect can be kept in a variable, and `music.randomizeSound` accepts one.
+`Tremolo` together with `music.setVolume` stays unsupported. Native
 does not apply the simulator's half gain to waves 11 through 15.
 
 `music.play` accepts `InBackground`, `LoopingInBackground`, and
@@ -3824,7 +3824,7 @@ subtraction, multiplication and negation. Overflow stops the executable and
 identifies the authored file and line. Comparisons and short-circuit Boolean
 expressions can select a branch. Procedures can call other procedures
 with typed arguments. Forward calls are resolved before emitting the C
-definitions, and recursive cycles produce a diagnostic at the call site.
+definitions. Procedures can call themselves up to 100 calls deep.
 A bare `return` exits the current procedure. A game ending stops the
 entire call chain. For supported script contexts, the caller retains its
 parameters and locals across a nested pause, dialog, or tile movement
@@ -5029,8 +5029,64 @@ These forms stay refused with an exact diagnostic:
   handler, where PXT calls the handler again until the stack overflows
 - using a local variable of the outer handler in a nested one
 - waits in `sprites.onDestroyed`, `sprites.onCreated` and `info.onScore` handlers
-- `music.randomizeSound`, and `Tremolo` together with `music.setVolume`
+- `Tremolo` together with `music.setVolume`
 - more than 32 distinct overlap handlers
+
+### Recursion and unused code audit
+
+A procedure can call itself, directly or through others, with parameters, results
+and waits. Native stops at the authored line when more than 100 such calls are
+nested. PXT reports a stack overflow at a similar depth, but it counts every call
+and native counts only those in a recursive cycle.
+
+A program with startup code leaves out the functions, classes, methods and
+constant globals that it never uses, as PXT does. Unsupported code there no longer
+stops the build. Native still refuses an unknown or repeated name there. PXT also
+checks types in unused code and native does not. The known SDK names are in
+`sdk-names.json`, which `update-sdk-names.mjs` regenerates from the pinned target.
+A library without startup code is still lowered in full.
+
+Programs can also use:
+
+- a local name that is already a top-level one, and a top-level alias of a sprite
+- `game.onGameOver`, `controller.setRepeatDefault` and `SpriteFlag.ShowPhysics`
+- `music.randomizeSound`, with the sound settings written as literals
+- a sprite or tile location in dialog and speech text
+- `sprite.data["key"]`, and `image.doubled()`, `doubledX()` and `doubledY()`
+- `tiles.placeOnTile` and `placeOnRandomTile` before the sprite exists, which do
+  nothing
+
+The audit verified all 1,199 archived input hashes. Native smoke passed
+for 621 projects. No prior pass was lost and all 603 prior frame-hash sets
+matched. Pinned offline PXT built each new native pass.
+
+- `bluekiwidev/basic-coin-game`
+- `Yu-Hayate/Yu-hayates_Mouse`
+- `Rolypollys123/snake-clicker`
+- `zach-s-app/wooo`
+- `mpot05/cookie-clicker-mkc`
+- `yandod/singularity`
+- `fireninjaro/the-pigeon`
+- `MiaomiaoWang0129/mini-mazegame-miaomiao`
+- `cycomachead/makecode`
+- `billybobpm/deliverypt2`
+- `catguy92/platformer`
+- `catguy92/dino-run`
+- `Gokuei12/YOUCANCOPY`
+- `NeverStopTheCoder/enchating-table-extension`
+- `25183791/A2dogfetchmania`
+- `SarahSidAhmed/space-alien`
+- `issue4th/walkways-2`
+- `alex-kulcsar/jubilant-couscous`
+
+These forms stay refused with an exact diagnostic:
+
+- a recursive procedure that both waits and returns a value, or that waits and
+  registers a handler using its local variables
+- more than one `game.onGameOver` handler, one registered inside another function,
+  or one in a multiplayer game
+- startup code that waits or ends the game before `game.onGameOver`
+- a randomized sound kept in a variable
 
 ## Packed image literals and procedure parameters
 

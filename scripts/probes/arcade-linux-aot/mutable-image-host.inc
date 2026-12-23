@@ -62,6 +62,18 @@ const struct arcade_image *game_clone_image(const struct arcade_image *image, co
     return &copy->image;
 }
 
+const struct arcade_image *game_double_image(const struct arcade_image *image, bool wide, bool tall,
+        const char *source, int line) {
+    image = arcade_checked_image(image, ARCADE_MAX_SPRITE_IMAGE, ARCADE_MAX_SPRITE_IMAGE, source, line);
+    struct owned_image *copy = allocate_image(image->width << wide, image->height << tall, source, line);
+    for (int row = 0; row < copy->image.height; row++) {
+        for (int column = 0; column < copy->image.width; column++) {
+            copy->pixels[row * copy->image.width + column] = image->pixels[(row >> tall) * image->width + (column >> wide)];
+        }
+    }
+    return &copy->image;
+}
+
 const struct arcade_image *game_sprite_image(unsigned slot, const char *source, int line) {
     if (slot >= MAX_SPRITES || !sprites[slot].alive) {
         SDL_SetError("%s:%d: Arcade sprite image belongs to an expired binding", source, line);
@@ -540,13 +552,19 @@ static void mark_image_pixels(const unsigned char *pixels) {
     }
 }
 
-static void mark_image_fiber(const struct arcade_fiber *fiber) {
-    const unsigned char *locals = fiber->locals;
+static void mark_image_locals(const struct arcade_fiber *fiber, const unsigned char *locals) {
     if (!locals) return;
     for (size_t index = 0; index < fiber->image_offset_count; index++) {
         const struct arcade_image *const *binding = (const void *)(locals + fiber->image_offsets[index]);
         mark_image(*binding);
     }
+}
+
+static void mark_image_fiber(const struct arcade_fiber *fiber) {
+    for (const struct arcade_saved_call *saved = fiber->saved_calls; saved; saved = saved->next) {
+        mark_image_locals(fiber, saved->locals);
+    }
+    mark_image_locals(fiber, fiber->locals);
 }
 
 static void mark_background_images(const struct arcade_scene_background *background) {

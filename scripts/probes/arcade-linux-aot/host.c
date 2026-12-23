@@ -131,6 +131,7 @@ static struct arcade_sprite {
     // Sprite centers use the pinned Arcade Fx8 coordinate resolution.
     int64_t x_fp, y_fp;
     int32_t vx_fp, vy_fp, ax_fp, ay_fp, fx_fp, fy_fp;
+    uint32_t scene_id;
     struct arcade_sprite_control {
         double x, y;
         bool registered, had_input;
@@ -385,8 +386,17 @@ static int64_t floor_divide(int64_t value, int divisor) {
     return value / divisor - (value < 0 && value % divisor != 0);
 }
 
+// PXT numbers a scene's sprites and its other drawn objects together from zero.
+static uint32_t next_scene_ids[MAX_DIALOG_DEPTH + 1];
+
+static uint32_t take_scene_id(void) {
+    return next_scene_ids[current_dialog_depth()]++;
+}
+
 static void init_hud(void) {
-    if (!hud.generation) hud.generation = ++sprite_generation;
+    if (hud.generation) return;
+    hud.generation = ++sprite_generation;
+    take_scene_id();
 }
 
 static int32_t wrap_int32(int64_t value) {
@@ -741,7 +751,9 @@ int32_t game_tilemap_data_scale(const struct arcade_tilemap *map) {
 }
 
 static void ensure_tilemap_generation(void) {
-    if (!tilemap_generation) tilemap_generation = ++sprite_generation;
+    if (tilemap_generation) return;
+    tilemap_generation = ++sprite_generation;
+    take_scene_id();
 }
 
 static void end_legacy_tilemap(void) {
@@ -1038,6 +1050,7 @@ static void create_sprite(unsigned slot, int width, int height, const unsigned c
         .scale_y = SUBPIXELS,
         .dialog_depth = current_dialog_depth(),
         .generation = ++sprite_generation,
+        .scene_id = take_scene_id(),
         .kind = -1,
         .x_fp = SUBPIXELS * ((WIDTH - width) / 2),
         .y_fp = SUBPIXELS * ((HEIGHT - height) / 2)
@@ -1151,6 +1164,10 @@ void game_sprite_data_write_string(struct arcade_sprite_ref sprite, int key, str
     object->data_present |= bit;
     object->data_string |= bit;
     object->data_boolean &= ~bit;
+}
+
+struct arcade_sprite_ref game_required_sprite(struct arcade_sprite_ref ref, const char *source, int line) {
+    return game_capture_sprite(game_resolve_contact_sprite(ref, source, line));
 }
 
 int game_optional_sprite(struct arcade_sprite_ref ref) {
@@ -3302,6 +3319,8 @@ static void resume_physics(void) {
     physics.active = false;
 }
 
+#include "random-sound.inc"
+
 enum { MUSIC_VOICES = 8, MELODY_PLAYERS = 5, MUSIC_WAITERS = 32, MUSIC_BLOCK = AUDIO_RATE * FRAME_PERIOD_MS / 1000 };
 
 struct arcade_music_waiter {
@@ -3317,7 +3336,7 @@ struct arcade_music_voice {
     struct arcade_music_waiter waiter;
     bool loop;
     double gain;
-    struct arcade_audio_span tone;
+    struct arcade_audio_span tone[ARCADE_SOUND_STEPS];
     struct arcade_music_stop_point tone_stop;
     struct arcade_score tone_score;
 };
@@ -3381,9 +3400,9 @@ static void wake_music_waiter(struct arcade_music_voice *voice, bool stopped) {
     voice->waiter = (struct arcade_music_waiter){0};
 }
 
-static void play_score(const struct arcade_score *score, bool loop, bool shared, int volume,
+static struct arcade_music_voice *play_score(const struct arcade_score *score, bool loop, bool shared, int volume,
         struct arcade_music_waiter waiter, bool owns_tone) {
-    if (hud.game_over) return;
+    if (hud.game_over) return NULL;
     music_used = true;
     const uint64_t now = clock_millis * (AUDIO_RATE / 1000);
     struct arcade_music_voice *slot = NULL, *latest_melody = NULL;
@@ -3413,9 +3432,9 @@ static void play_score(const struct arcade_score *score, bool loop, bool shared,
     *slot = (struct arcade_music_voice){.score = score, .start = now, .order = ++music_order,
         .waiter = waiter, .loop = loop, .gain = level * (volume < 0 ? level : volume / 255.0)};
     if (owns_tone) {
-        slot->tone = score->spans[0];
+        for (unsigned index = 0; index < score->count; index++) slot->tone[index] = score->spans[index];
         slot->tone_score = *score;
-        slot->tone_score.spans = &slot->tone;
+        slot->tone_score.spans = slot->tone;
         if (score->stop_count) {
             slot->tone_stop = score->stop_points[0];
             slot->tone_score.stop_points = &slot->tone_stop;
@@ -3423,6 +3442,7 @@ static void play_score(const struct arcade_score *score, bool loop, bool shared,
         slot->score = &slot->tone_score;
     }
     music_starts++;
+    return slot;
 }
 
 void game_play_score(const struct arcade_score *score, bool loop, bool shared, int volume, void (*resume)(void)) {
@@ -3445,6 +3465,24 @@ static void play_tone_playable(int32_t pitch, int32_t duration, bool loop,
 void game_play_tone_playable(int32_t pitch, int32_t duration, bool loop, void (*resume)(void),
         const char *source, int line) {
     play_tone_playable(pitch, duration, loop, (struct arcade_music_waiter){.resume = resume}, source, line);
+}
+
+static void play_random_sound(struct arcade_sound_recipe sound, bool loop, struct arcade_music_waiter waiter) {
+    randomize_sound(&sound);
+    struct arcade_audio_span spans[ARCADE_SOUND_STEPS];
+    const unsigned count = sound_spans(&sound, music_volume, spans);
+    const uint32_t samples = (uint32_t)ceil(sound.duration * (AUDIO_RATE / 1000));
+    const struct arcade_score score = {.duration = samples,
+        .end = count ? spans[count - 1].first + spans[count - 1].length : 0, .count = count, .spans = spans};
+    struct arcade_music_voice *voice = play_score(&score, loop, false, 255, waiter, true);
+    // The volume is already part of each span.
+    if (voice) voice->gain = 1;
+}
+
+void game_play_random_sound(unsigned wave, const int32_t values[5], int effect, bool loop, void (*resume)(void)) {
+    play_random_sound((struct arcade_sound_recipe){.wave = wave, .from = values[0], .to = values[1],
+        .start = values[2], .end = values[3], .duration = values[4], .effect = effect}, loop,
+        (struct arcade_music_waiter){.resume = resume});
 }
 
 void game_stop_music(void) {
@@ -5106,6 +5144,22 @@ struct arcade_text_value game_text_join(struct arcade_text_value left, struct ar
     return result;
 }
 
+void game_dialog_append_sprite(struct arcade_dialog_buffer *buffer, struct arcade_sprite_ref ref, const char *source, int line) {
+    if (!ref.generation) {
+        game_dialog_append_text(buffer, ref.slot == ARCADE_NULL_SPRITE.slot ? u"null" : u"undefined", source, line);
+        return;
+    }
+    const struct arcade_sprite *sprite = &sprites[game_resolve_contact_sprite(ref, source, line)];
+    const int32_t values[] = {sprite->x_fp, sprite->y_fp, sprite->vx_fp, sprite->vy_fp};
+    static const char16_t *const separators[] = {u"(", u",", u")->(", u","};
+    game_dialog_append_number(buffer, sprite->scene_id, source, line);
+    for (unsigned index = 0; index < 4; index++) {
+        game_dialog_append_text(buffer, separators[index], source, line);
+        game_dialog_append_number(buffer, values[index] / (double)SUBPIXELS, source, line);
+    }
+    game_dialog_append_text(buffer, u")", source, line);
+}
+
 void game_console_log(const char16_t *value) {
     size_t units = 0;
     while (value[units]) units++;
@@ -5277,6 +5331,7 @@ static void open_dialog(const char16_t *text, const char16_t *subtitle, enum arc
         .cursor_shift_tick = (hud_wait.dispatching || hud_wait.active) && !phase ? 21 : 20,
         .splash_updated_at = clock_millis, .splash_hold_ms = 2000, .frame_at = clock_millis
     };
+    next_scene_ids[current_dialog_depth()] = 1;
     color_scene_origins[current_dialog_depth()] = clock_millis;
     rebase_color_waiters(parent_origin, clock_millis);
     struct arcade_dialog_buffer title = {dialog.text, 0, splash ? MAX_DIALOG_TITLE + 1 : MAX_DIALOG_TEXT + 1};
@@ -6192,6 +6247,32 @@ static void draw_sprite_speech(SDL_Renderer *renderer, struct arcade_sprite *spr
     advance_speech_animation(speech, frame, printed, delta);
 }
 
+static void draw_physics_pair(SDL_Renderer *renderer, const char *label, int32_t first_fp, int32_t second_fp,
+        int64_t x, int64_t y) {
+    char text[32];
+    snprintf(text, sizeof(text), "%s%d,%d", label, first_fp / SUBPIXELS, second_fp / SUBPIXELS);
+    color(renderer, 1);
+    for (const char *glyph = text; *glyph; glyph++, x += HUD_CHARACTER_WIDTH) {
+        for (int column = 0; column < HUD_CHARACTER_WIDTH; column++) {
+            const unsigned bits = arcade_text_column((char16_t)*glyph, 5, column);
+            for (int row = 0; row < 5; row++) {
+                if (bits & (1u << row)) SDL_RenderDrawPoint(renderer, (int)(x + column), (int)(y + row));
+            }
+        }
+    }
+}
+
+// The values follow the sprite, one line each, while any part of it is on the screen.
+static void draw_sprite_physics(SDL_Renderer *renderer, const struct arcade_sprite *sprite, int64_t x, int64_t y) {
+    enum { LINE_STEP = 7 };
+    if (x + sprite->width < 0 || y + sprite->height < 0 || x > WIDTH || y > HEIGHT) return;
+    y += sprite->height + 2;
+    draw_physics_pair(renderer, "", sprite->x_fp, sprite->y_fp, x, y);
+    x -= HUD_CHARACTER_WIDTH;
+    if (sprite->vx_fp || sprite->vy_fp) draw_physics_pair(renderer, "v", sprite->vx_fp, sprite->vy_fp, x, y += LINE_STEP);
+    if (sprite->ax_fp || sprite->ay_fp) draw_physics_pair(renderer, "a", sprite->ax_fp, sprite->ay_fp, x, y += LINE_STEP);
+}
+
 static void draw_sprite(SDL_Renderer *renderer, struct arcade_sprite *sprite, int64_t camera_x, int64_t camera_y,
         uint64_t delta) {
     const bool relative = (sprite->flags & ARCADE_RELATIVE_TO_CAMERA) != 0;
@@ -6199,6 +6280,7 @@ static void draw_sprite(SDL_Renderer *renderer, struct arcade_sprite *sprite, in
     const int64_t y = floor_divide(sprite->y_fp - sprite_half_height(sprite), SUBPIXELS) - (relative ? 0 : camera_y);
     draw_sprite_speech(renderer, sprite, x, y, relative ? 0 : camera_x, relative ? 0 : camera_y, delta);
     draw_image(renderer, sprite->width, sprite->height, sprite->pixels, x, y, true);
+    if (sprite->flags & ARCADE_SHOW_PHYSICS) draw_sprite_physics(renderer, sprite, x, y);
 }
 
 #include "number-prompt-host.inc"
@@ -6389,6 +6471,7 @@ void game_register_render_callback(void (*run)(void *, void *), bool shade, void
     render_callbacks[render_callback_count++] = (struct render_callback){
         run, locals, ++sprite_generation, shade ? ON_SHADE_Z : ON_PAINT_Z
     };
+    take_scene_id();
 }
 
 static int32_t clamp_paint_coordinate(int32_t value) {
@@ -6748,11 +6831,20 @@ bool game_button_event_continue(struct arcade_button_queue *queue) {
     return false;
 }
 
+// A waiting procedure that calls itself saves its script's locals here until the call returns.
+struct arcade_saved_call {
+    struct arcade_saved_call *next;
+    size_t size;
+    unsigned procedure, site;
+    _Alignas(max_align_t) unsigned char locals[];
+};
+
 struct arcade_fiber {
     void (*run)(struct arcade_fiber *);
     void (*continuation)(void);
     bool (*condition)(const struct arcade_fiber *);
     void *locals, *callback_locals;
+    struct arcade_saved_call *saved_calls;
     struct tile_contact_chain *tile_chain;
     struct input_event_chain *input_chain;
     struct arcade_fiber **pending_timer;
@@ -6799,15 +6891,21 @@ static bool overlap_script_keeps_slot(unsigned slot) {
     return false;
 }
 
-static bool fiber_keeps_sprite(const struct arcade_fiber *fiber, struct arcade_sprite_ref ref) {
-    if (same_sprite(fiber->overlap[0], ref) || same_sprite(fiber->overlap[1], ref)) return true;
+static bool locals_keep_sprite(const struct arcade_fiber *fiber, const unsigned char *locals, struct arcade_sprite_ref ref) {
     // The compiler records offsets of sprite fields in this fiber's local struct.
-    const unsigned char *locals = fiber->locals;
     for (size_t index = 0; index < fiber->sprite_offset_count; index++) {
         const struct arcade_sprite_ref *binding = (const void *)(locals + fiber->sprite_offsets[index]);
         if (same_sprite(*binding, ref)) return true;
     }
     return false;
+}
+
+static bool fiber_keeps_sprite(const struct arcade_fiber *fiber, struct arcade_sprite_ref ref) {
+    if (same_sprite(fiber->overlap[0], ref) || same_sprite(fiber->overlap[1], ref)) return true;
+    for (const struct arcade_saved_call *saved = fiber->saved_calls; saved; saved = saved->next) {
+        if (locals_keep_sprite(fiber, saved->locals, ref)) return true;
+    }
+    return locals_keep_sprite(fiber, fiber->locals, ref);
 }
 
 static bool sprite_is_retained(unsigned slot, bool closing_dialog) {
@@ -6891,6 +6989,15 @@ void game_play_score_fiber(const struct arcade_score *score, bool shared, int vo
     play_score(score, false, shared, volume, (struct arcade_music_waiter){.fiber = fiber, .under_dialog = under_dialog}, false);
 }
 
+void game_play_random_sound_fiber(unsigned wave, const int32_t values[5], int effect,
+        struct arcade_fiber *fiber, unsigned step, bool under_dialog) {
+    fiber->step = step;
+    suspend_tile_handler(fiber, false);
+    play_random_sound((struct arcade_sound_recipe){.wave = wave, .from = values[0], .to = values[1],
+        .start = values[2], .end = values[3], .duration = values[4], .effect = effect}, false,
+        (struct arcade_music_waiter){.fiber = fiber, .under_dialog = under_dialog});
+}
+
 void game_play_tone_playable_fiber(int32_t pitch, int32_t duration, struct arcade_fiber *fiber,
         unsigned step, bool under_dialog, const char *source, int line) {
     fiber->step = step;
@@ -6922,7 +7029,16 @@ static void detach_pending_timer(struct arcade_fiber *fiber) {
     fiber->pending_timer = NULL;
 }
 
+static void release_saved_calls(struct arcade_fiber *fiber) {
+    while (fiber->saved_calls) {
+        struct arcade_saved_call *saved = fiber->saved_calls;
+        fiber->saved_calls = saved->next;
+        free(saved);
+    }
+}
+
 static void release_fiber(struct arcade_fiber *fiber) {
+    release_saved_calls(fiber);
     detach_pending_timer(fiber);
     if (fiber->overlap[0].generation) waiting_overlap_scripts--;
     free(fiber->locals);
@@ -7026,14 +7142,20 @@ static void mark_worker_bindings(const void *storage, const size_t *offsets, siz
     }
 }
 
-static void mark_fiber_callbacks(const struct arcade_fiber *fiber) {
-    mark_callback_locals(fiber->callback_locals);
-    mark_worker_bindings(fiber->locals, fiber->worker_offsets, fiber->worker_offset_count);
-    const unsigned char *locals = fiber->locals;
+static void mark_fiber_contexts(const struct arcade_fiber *fiber, const unsigned char *locals) {
+    mark_worker_bindings(locals, fiber->worker_offsets, fiber->worker_offset_count);
     for (size_t field = 0; field < fiber->context_offset_count; field++) {
         void *const *context = (const void *)(locals + fiber->context_offsets[field]);
         mark_callback_locals(*context);
     }
+}
+
+static void mark_fiber_callbacks(const struct arcade_fiber *fiber) {
+    mark_callback_locals(fiber->callback_locals);
+    for (const struct arcade_saved_call *saved = fiber->saved_calls; saved; saved = saved->next) {
+        mark_fiber_contexts(fiber, saved->locals);
+    }
+    mark_fiber_contexts(fiber, fiber->locals);
 }
 
 static void collect_callback_contexts(void) {
@@ -7430,6 +7552,31 @@ void game_track_fiber_sprites(struct arcade_fiber *fiber, const size_t *offsets,
     fiber->sprite_offset_count = count;
 }
 
+void game_fiber_enter_call(struct arcade_fiber *fiber, unsigned procedure, unsigned site, size_t size,
+        const char *source, int line) {
+    unsigned depth = 1;
+    for (const struct arcade_saved_call *saved = fiber->saved_calls; saved; saved = saved->next) depth++;
+    arcade_check_call_depth(depth, source, line);
+    struct arcade_saved_call *saved = malloc(sizeof(*saved) + size);
+    if (!saved) {
+        SDL_OutOfMemory();
+        fail("Save Arcade procedure call");
+    }
+    *saved = (struct arcade_saved_call){.next = fiber->saved_calls, .size = size, .procedure = procedure, .site = site};
+    if (size) memcpy(saved->locals, fiber->locals, size);
+    fiber->saved_calls = saved;
+}
+
+unsigned game_fiber_leave_call(struct arcade_fiber *fiber, unsigned procedure) {
+    struct arcade_saved_call *saved = fiber->saved_calls;
+    if (!saved || saved->procedure != procedure) return 0;
+    const unsigned site = saved->site;
+    if (saved->size) memcpy(fiber->locals, saved->locals, saved->size);
+    fiber->saved_calls = saved->next;
+    free(saved);
+    return site;
+}
+
 unsigned game_fiber_step(const struct arcade_fiber *fiber) {
     return fiber->step;
 }
@@ -7496,6 +7643,7 @@ void game_fiber_pause(struct arcade_fiber *fiber, int32_t millis, unsigned step)
 }
 
 void game_fiber_complete(struct arcade_fiber *fiber) {
+    release_saved_calls(fiber);
     if (fiber == &startup_script) {
         void (*resume)(void) = fiber->continuation;
         const bool wait_for_dialog = dialog_busy() && !fiber->continue_under_dialog;
@@ -8099,7 +8247,8 @@ static const struct controller_button {
 };
 static unsigned keyboard_buttons;
 static struct button_repeat {
-    uint64_t elapsed, count;
+    uint64_t elapsed;
+    double count;
 } button_repeats[ARCADE_PLAYERS][ARCADE_BUTTON_COUNT];
 static struct arcade_gamepad {
     SDL_GameController *device;
@@ -8112,8 +8261,14 @@ static unsigned input_mask(unsigned index) {
     return gamepads[index].buttons | gamepads[index].stick | (index == 0 ? keyboard_buttons : 0);
 }
 
+static double button_repeat_delay = 500, button_repeat_interval = 30;
+
+void game_button_repeat_default(double delay, double interval) {
+    button_repeat_delay = delay;
+    button_repeat_interval = interval;
+}
+
 static void dispatch_button_repeats(uint64_t delta) {
-    enum { REPEAT_DELAY_MS = 500, REPEAT_INTERVAL_MS = 30 };
     static const enum arcade_button order[] = {
         ARCADE_BUTTON_LEFT, ARCADE_BUTTON_UP, ARCADE_BUTTON_RIGHT,
         ARCADE_BUTTON_DOWN, ARCADE_BUTTON_A, ARCADE_BUTTON_B, ARCADE_BUTTON_MENU
@@ -8129,9 +8284,11 @@ static void dispatch_button_repeats(uint64_t delta) {
             if ((!callback && !wildcard) || !(held & (1u << button))) continue;
             struct button_repeat *state = &button_repeats[player][button];
             state->elapsed += delta;
-            if (state->elapsed < REPEAT_DELAY_MS) continue;
-            // PXT sends one event when the elapsed-time bucket changes.
-            const uint64_t count = 1 + (state->elapsed - REPEAT_DELAY_MS) / REPEAT_INTERVAL_MS;
+            const double elapsed = (double)state->elapsed;
+            if (elapsed < button_repeat_delay) continue;
+            // PXT sends one event when the elapsed-time bucket changes. Its first
+            // bucket is -1, so a bucket that starts at zero sends nothing.
+            const double count = floor((elapsed - button_repeat_delay - button_repeat_interval) / button_repeat_interval);
             if (count == state->count) continue;
             state->count = count;
             callbacks[occurrences++] = callback;

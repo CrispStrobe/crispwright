@@ -63,7 +63,7 @@ const TYPES = {[SCENE_KIND_INDEX]: 'struct arcade_scene_kind_index', number: 'in
     [TILEMAP_DATA]: 'struct arcade_tilemap *',
     [SPRITE_REFERENCE]: 'struct arcade_sprite_ref', [BACKGROUND_WORKER]: 'struct arcade_worker'};
 
-export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequence, temporary, numericEnums, namespaceBinding, hasImageValue, inferredBindingType, coordinateValue, spriteIdentity) {
+export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequence, temporary, numericEnums, namespaceBinding, hasImageValue, inferredBindingType, coordinateValue, spriteIdentity, spriteDataCondition) {
     const kinds = ts.SyntaxKind;
     const arithmetic = new Map([[kinds.PlusToken, '+'], [kinds.MinusToken, '-'], [kinds.AsteriskToken, '*']]);
     const compound = new Map([[kinds.PlusEqualsToken, '+'], [kinds.MinusEqualsToken, '-'],
@@ -145,6 +145,8 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
         const sprite = spriteIdentity(node, scope);
         // A destroyed sprite is still an object until its reference is cleared.
         if (sprite) return `((${sprite}).generation != 0)`;
+        const data = strict ? null : spriteDataCondition(node, scope);
+        if (data) return data;
         const binding = namespaceBinding(node, scope) ?? (ts.isIdentifier(node) ? scope.get(node.text) : null);
         if (binding?.state && (!strict || binding.type === 'boolean')) {
             const stored = binding.symbol + '.value';
@@ -554,7 +556,7 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
                         (receiver === 'number' || receiver === 'real')) return 'text';
                     if (receiver === IMAGE_REFERENCE) {
                         if (target.name.text === 'getPixel') return 'number';
-                        if (target.name.text === 'clone') return IMAGE_REFERENCE;
+                        if (['clone', 'doubled', 'doubledX', 'doubledY'].includes(target.name.text)) return IMAGE_REFERENCE;
                     }
                     if (receiver === 'text' && !target.questionDotToken && !node.questionDotToken) {
                         if (['charAt', 'replaceAll'].includes(target.name.text)) return 'text';

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
+import {existsSync} from 'node:fs';
 import {mkdir, mkdtemp, readFile, rm, symlink, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -188,9 +189,7 @@ for (const [label, before, after, diagnostic] of [
     ['out-of-range literal', 'const step = 8', 'const step = 2147483648', /signed 32-bit integer literal/],
     ['wrong argument type', 'moveBy(1, false)', 'moveBy(1, 0)', /Expected an Arcade boolean value/],
     ['mutated const', 'moves += 1', 'step += 1', /“step” is a const value/],
-    ['mixed comparison', 'moves === 0', 'moves === true', /Expected an Arcade number value/],
-    ['procedural recursion', 'let distance = multiplier * step', 'moveBy(multiplier, alongY)', /Arcade procedures cannot call themselves directly or through another procedure/],
-    ['shadowed global', 'let distance = multiplier * step', 'let moves = multiplier * step', /“moves” is already in scope/]
+    ['mixed comparison', 'moves === 0', 'moves === true', /Expected an Arcade number value/]
 ]) {
     test(`the value profile refuses ${label} at an authored position`, () => {
         assert.ok(valuesSource.includes(before));
@@ -252,8 +251,8 @@ Motion.move(player, Motion.Axis.X)
     assert.match(c, /arcade_procedure_1\(game_capture_sprite\(0\), 0\);/);
     assert.throws(() => lowerArcadeProbe(source.replace('Motion.move(player', 'Motion.privateMove(player')),
         /Call a private Arcade procedure only inside its namespace/);
-    assert.throws(() => lowerArcadeProbe(source.replace('privateMove(actor, axis)', 'move(actor, axis)')),
-        /Arcade procedures cannot call themselves directly or through another procedure/);
+    assert.match(lowerArcadeProbe(source.replace('privateMove(actor, axis)', 'move(actor, axis)')),
+        /static void arcade_procedure_\d+_nested\(/);
     assert.throws(() => lowerArcadeProbe(source.replace('Motion.move(player', 'Motion.move(42')),
         /Pass a named Arcade Sprite to this procedure/);
 });
@@ -625,6 +624,7 @@ namespace Counter {
         return next
     }
 }
+Counter.get()
 `;
     assert.throws(() => lowerArcadeProbe(otherDeclaration), /Arcade value “next” is outside this scope/);
 });
@@ -731,7 +731,33 @@ test('Arcade scalar procedures reject invalid result paths, unsupported types an
     for (const [source, expected] of cases) assert.throws(() => lowerArcadeProbe(source, 'invalid-result.ts'), expected);
 });
 
-test('nested Arcade procedures emit callees before callers and reject an indirect cycle', () => {
+test('declarations that a runnable Arcade program never uses are left out', () => {
+    const unused = `interface Quiet { count: number }
+enum Silent { A, B }
+let spare: any = null
+let rows: number[] = [1, -2]
+function dead(value: Quiet) { return alsoDead(value) }
+function alsoDead(value: any) { return control.dmesgValue(value) }
+class Idle<T> { static limit = 4; value: T }
+namespace Extra { export function unsupported() { scene.createRenderable(1, null) } }
+`;
+    const live = `class Point { x: number; constructor() { this.x = 3 } never(): any { return spare } }
+let point = new Point()
+function step() { scene.setBackgroundColor(point.x) }
+step()
+`;
+    const spare = 'let spare: any = null\n';
+    const c = lowerArcadeProbe(unused + live, 'unused.ts');
+    assert.match(c, /#line 12 "unused\.ts"/);
+    assert.throws(() => lowerArcadeProbe(unused, 'library.ts'), /^Error: library\.ts:7:1 /);
+    // Any mention, a call that runs in an initializer and a statement all keep a declaration.
+    assert.throws(() => lowerArcadeProbe(unused + live + 'dead(null)\n', 'used.ts'), /^Error: used\.ts:/);
+    assert.throws(() => lowerArcadeProbe('let made: any = randint(1, 2)\n' + live + spare, 'effect.ts'), /^Error: effect\.ts:1:/);
+    assert.throws(() => lowerArcadeProbe('class Table { static size: any = randint(1, 2) }\n' + live + spare, 'static.ts'),
+        /^Error: static\.ts:1:/);
+});
+
+test('nested Arcade procedures emit callees before callers and count the depth of a cycle', () => {
     const source = `
 let total = 0
 function parent(amount: number) { child(amount + 2) }
@@ -742,7 +768,10 @@ parent(5)
     assert.ok(c.indexOf('void arcade_procedure_1(') < c.indexOf('void arcade_procedure_0('));
     assert.match(c, /arcade_procedure_1\([\s\S]*?game_has_ended\(\)\) goto arcade_script_end/);
     const cycle = source.replace('total += amount', 'parent(amount)');
-    assert.throws(() => lowerArcadeProbe(cycle, 'nested.ts'), /nested\.ts:4:\d+ Arcade procedures cannot call themselves/);
+    const recursive = lowerArcadeProbe(cycle, 'nested.ts');
+    for (const id of [0, 1]) assert.match(recursive, new RegExp(`static void arcade_procedure_${id}_nested\\(`));
+    assert.match(recursive, /arcade_check_call_depth\(/);
+    assert.doesNotMatch(c, /_nested\(|arcade_check_call_depth\(/);
 });
 
 const timedSource = await readFile(new URL('../scripts/probes/arcade-linux-aot/timed-game.ts', import.meta.url), 'utf8');
@@ -1085,6 +1114,7 @@ scene.setBackgroundColor(8)
 `;
     assert.doesNotMatch(lowerArcadeProbe(source), /game_register_wall_hit/);
     const installMap = `function later() { tiles.setCurrentTilemap(${oneTile}) }
+controller.B.onEvent(ControllerButtonEvent.Pressed, () => { later() })
 `;
     assert.throws(() => lowerArcadeProbe(installMap + source), /Use blocking Arcade music/);
     const manifest = {name: 'late-map', dependencies: {device: '*'}, files: ['main.ts', 'terrain.ts']};
@@ -3127,8 +3157,6 @@ install(60)
     assert.match(computed, /arcade_procedure_1\(value_\d+\).*\(2\).*\/.*, 1,/);
     assert.equal(computed.match(/arcade_procedure_1\(/g).length, 1);
     assert.match(c, /game_register_interval\(value_\d+, 2,/);
-    assert.throws(() => lowerArcadeProbe(source.replace('period(delay) / 2', 'install(delay)'), 'period-cycle.ts'),
-        /period-cycle\.ts:5:\d+ Arcade procedures cannot call themselves/);
 });
 
 test('Arcade sprite image values infer Image results and sequence mutating receivers', () => {
@@ -3491,7 +3519,7 @@ scene.setBackgroundImage(make(original))
     assert.throws(() => lowerArcadeProbe(source), /Use an Image binding name other than “img”/);
 });
 
-test('Arcade nested scalar declarations keep an independent binding and refuse temporal or capture ambiguity', () => {
+test('Arcade nested scalar declarations keep an independent binding, also in callbacks, and refuse earlier uses', () => {
     const source = [
         'function colors() {',
         '    let color = 4',
@@ -3503,12 +3531,11 @@ test('Arcade nested scalar declarations keep an independent binding and refuse t
     const c = lowerArcadeProbe(source, 'shadows.ts');
     assert.match(c, /int32_t (value_\d+) = 4;[\s\S]+int32_t (value_\d+) = 7;[\s\S]+game_background\(\2\)[\s\S]+return \1;/);
     assert.throws(() => lowerArcadeProbe(source.replace('const color = 7', 'const color = color')),
-        /Use the shadowed Arcade local after its declaration/);
+        /game\.ts:3:36 Arcade value “color” is outside this scope/);
     assert.throws(() => lowerArcadeProbe(source.replace('const color = 7;', 'scene.setBackgroundColor(color); const color = 7;')),
-        /Use the shadowed Arcade local after its declaration/);
-    assert.throws(() => lowerArcadeProbe(source.replace('scene.setBackgroundColor(color) }',
-        'control.runInParallel(() => { scene.setBackgroundColor(color) }) }')),
-        /Keep a shadowed Arcade local outside nested callback captures/);
+        /game\.ts:3:47 Arcade value “color” is outside this scope/);
+    assert.match(lowerArcadeProbe(source.replace('scene.setBackgroundColor(color) }',
+        'control.runInParallel(() => { scene.setBackgroundColor(color) }) }')), /field_0 = 7;[\s\S]+game_background\(capture->field_0\)[\s\S]+game_background\(arcade_procedure_0/);
 });
 
 test('Arcade local declaration groups keep per-binding initialization and undefined state', () => {
@@ -3625,8 +3652,8 @@ test('Arcade Sprite variables take procedure results, list items and nested crea
         assert.match(lowerArcadeProbe(source.replace('picked = pick(1)', call), 'sprite-values.ts'),
             /arcade_wall_hit_0\([\s\S]*?arcade_procedure_\d+\(/);
     }
-    assert.throws(() => lowerArcadeProbe(source.replace('return null', 'return pick(index)'), 'sprite-values.ts'),
-        /cannot call themselves/);
+    assert.match(lowerArcadeProbe(source.replace('function pick(index: number) {', 'function pick(index: number): Sprite {')
+        .replace('return null', 'return pick(index)'), 'sprite-values.ts'), /arcade_procedure_\d+_nested\(/);
     assert.throws(() => lowerArcadeProbe(source.replace('sprites.create(img`7`, SpriteKind.Food)]',
         'sprites.createProjectileFromSprite(img`7`, hero, 5, 5)]'), 'sprite-values.ts'),
     /Assign this Arcade sprite to a variable/);
@@ -3728,4 +3755,70 @@ test('Arcade creates sprite kinds inline and maps numbers with Math.map', () => 
         'game.onUpdate(() => { hero.x = Math.map(hero.y, 0, 120, 160, 0) })');
     assert.match(c, /static int32_t arcade_next_sprite_kind = 1003;/);
     assert.match(c, /arcade_real_map\(/);
+});
+
+test('Arcade projects can reuse a top-level name for a local sprite', () => {
+    const c = lowerArcadeProbe([
+        'let hero = sprites.create(img`2`, SpriteKind.Player)',
+        'controller.A.onEvent(ControllerButtonEvent.Pressed, function () {',
+        '    let hero = sprites.create(img`7`, SpriteKind.Food)',
+        '    hero.x = 5',
+        '})',
+        'game.onUpdate(function () { hero.x += 1 })'
+    ].join('\n'));
+    assert.match(c, /arcade_start/);
+    assert.throws(() => lowerArcadeProbe('let speed = 2\nfunction go () {\n    let speed = "fast"\n    speed += speed.nothing\n}\ngo()', 'names.ts'),
+        error => /^names\.ts:4:\d+ /.test(error.message) && !error.message.includes('_local'));
+});
+
+test('Arcade sprites take aliases, physics text, named data and doubled images', () => {
+    const hero = 'let hero = sprites.create(img`2`, SpriteKind.Player)\n';
+    assert.match(lowerArcadeProbe(hero + 'hero.setFlag(SpriteFlag.ShowPhysics, true)'), /ARCADE_SHOW_PHYSICS/);
+    assert.match(lowerArcadeProbe(hero + 'let copy = hero\ncopy.x += 4\ncopy = null'), /arcade_start/);
+    assert.match(lowerArcadeProbe(hero + 'hero.data["hit"] = true\nif (!hero.data["hit"]) hero.x = 4'),
+        /game_sprite_data_write\([\s\S]+game_sprite_data_read\(/);
+    assert.match(lowerArcadeProbe(hero + 'hero.setImage(hero.image.doubledX())'), /game_double_image\([^;]+, true, false,/);
+    assert.match(lowerArcadeProbe(hero + 'hero.sayText("me " + hero)'), /game_dialog_append_sprite\(/);
+    assert.match(lowerArcadeProbe('controller.setRepeatDefault(100, 20)'), /game_button_repeat_default\(/);
+    assert.throws(() => lowerArcadeProbe(hero + 'hero.data[""] = 1'), /Name each Arcade sprite data item/);
+    assert.throws(() => lowerArcadeProbe(hero + 'hero.data["hit"] += 1'), /Assign Arcade sprite data with =/);
+    assert.throws(() => lowerArcadeProbe(hero + 'hero.data["hit"] = hero.image'), /Store an integer, Boolean or text/);
+});
+
+test('An Arcade game over handler replaces every ending', () => {
+    const hero = 'let hero = sprites.create(img`2`, SpriteKind.Player)\n';
+    const handler = 'game.onGameOver(function (win) {\n    if (!win) hero.x = 4\n    pause(20)\n})\n';
+    const c = lowerArcadeProbe(hero + handler + 'info.setLife(1)\n' +
+        'controller.A.onEvent(ControllerButtonEvent.Pressed, function () {\n    game.over(true, effects.confetti)\n    hero.y += 1\n})');
+    assert.match(c, /arcade_start/);
+    assert.doesNotMatch(c, /game_finish\w*\(/);
+    assert.throws(() => lowerArcadeProbe(hero + 'game.over()\n' + handler, 'end.ts'),
+        /end\.ts:2:1 Register the Arcade game over handler before startup code/);
+    assert.throws(() => lowerArcadeProbe(hero + handler + handler), /Register one Arcade game over handler/);
+    assert.throws(() => lowerArcadeProbe(hero + handler + 'info.player2.setLife(3)'), /single-player game/);
+});
+
+test('Arcade randomizes a sound when it plays', () => {
+    const sound = 'music.createSoundEffect(WaveShape.Noise, 400, 90, 255, 0, 300, SoundExpressionEffect.Tremolo, InterpolationCurve.Curve)';
+    const play = value => `controller.A.onEvent(ControllerButtonEvent.Pressed, function () {\n    music.play(music.randomizeSound(${value}), music.PlaybackMode.UntilDone)\n})`;
+    assert.match(lowerArcadeProbe(play(sound)),
+        /game_play_random_sound_fiber\(18, \(const int32_t\[\]\)\{400, 90, 255, 0, 300\}, 2, fiber,/);
+    assert.match(lowerArcadeProbe(`let hit = ${sound}\n` + play('hit')), /game_play_random_sound_fiber\(18,/);
+    assert.throws(() => lowerArcadeProbe(play('music.melodyPlayable(music.baDing)')), /Randomize an Arcade sound made with/);
+});
+
+test('Arcade checks names in code it leaves out', () => {
+    const live = 'scene.setBackgroundColor(3)\n';
+    const lower = code => lowerArcadeProbe(live + code, 'main.ts');
+    assert.match(lower('function idle(actor: Sprite) {\n    let speed = 2\n    actor.vx = speed + Math.abs(game.runtime())\n}'), /arcade_start/);
+    assert.throws(() => lower('function idle() { lost.ay = 3 }'), /^Error: main\.ts:2:19 Cannot find name 'lost'/);
+    assert.throws(() => lower('function idle() { game.lost() }'), /main\.ts:2:24 Property 'lost' does not exist/);
+    assert.throws(() => lower('namespace controller { export function moveSprite() {} }'), /Cannot redeclare block-scoped variable/);
+});
+
+const arcadeTarget = new URL('../packages/scratch-gui/static/makecode/arcade/target.json', import.meta.url);
+test('The Arcade SDK names come from the pinned target', {skip: !existsSync(arcadeTarget)}, async () => {
+    const {arcadeSdkNames} = await import('../scripts/probes/arcade-linux-aot/update-sdk-names.mjs');
+    const saved = await readFile(new URL('../scripts/probes/arcade-linux-aot/sdk-names.json', import.meta.url), 'utf8');
+    assert.deepEqual(JSON.parse(saved), JSON.parse(JSON.stringify(await arcadeSdkNames())));
 });

@@ -37,7 +37,8 @@ control.runInParallel(function () {
 const mapless = 'scene.setBackgroundColor(8)\n' + scene;
 const detectMap = /Use blocking Arcade music in startup, controller or background scripts/;
 assert.throws(() => lowerArcadeProbe(terrain + scene), detectMap);
-assert.throws(() => lowerArcadeProbe(mapless + '\nfunction terrainLater() {\n' + terrain + '\n}\n'), detectMap);
+assert.throws(() => lowerArcadeProbe(mapless + '\nfunction terrainLater() {\n' + terrain + '\n}\nterrainLater()\n'), detectMap);
+assert.match(lowerArcadeProbe(mapless + '\nfunction terrainLater() {\n' + terrain + '\n}\n'), /arcade_start/);
 assert.doesNotMatch(lowerArcadeProbe(mapless), /game_register_wall_hit/);
 const screenEdge = await replay('mapless-wall-callback', mapless, 83, {}, [0, 3, 5, 10, 15, 25, 45, 59, 67, 74, 81]);
 

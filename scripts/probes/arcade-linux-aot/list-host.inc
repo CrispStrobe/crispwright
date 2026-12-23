@@ -573,6 +573,9 @@ static void mark_lists(const void *storage, const size_t *offsets, size_t count)
 }
 
 static void mark_fiber_lists(const struct arcade_fiber *fiber) {
+    for (const struct arcade_saved_call *saved = fiber->saved_calls; saved; saved = saved->next) {
+        mark_lists(saved->locals, fiber->list_offsets, fiber->list_offset_count);
+    }
     mark_lists(fiber->locals, fiber->list_offsets, fiber->list_offset_count);
 }
 
