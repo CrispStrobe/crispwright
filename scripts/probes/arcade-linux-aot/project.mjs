@@ -350,18 +350,31 @@ async function prepareLegacyGalleries (manifestPath, projectFiles) {
     projectFiles[legacyGallerySources] = sources;
 }
 
-export async function readArcadeProbeInput (manifestPath, readSource) {
-    if (!readSource) {
-        const root = await realpath(dirname(manifestPath));
-        readSource = async path => {
-            const resolved = await realpath(path);
-            const local = relative(root, resolved);
-            if (isAbsolute(local) || local === '..' || local.startsWith('..' + sep)) {
-                throw new Error(`${path}: Project file must stay under its manifest directory.`);
-            }
-            return readFile(resolved, 'utf8');
-        };
+async function projectReader (manifestPath) {
+    const root = await realpath(dirname(manifestPath));
+    return async path => {
+        const resolved = await realpath(path);
+        const local = relative(root, resolved);
+        if (isAbsolute(local) || local === '..' || local.startsWith('..' + sep)) {
+            throw new Error(`${path}: Project file must stay under its manifest directory.`);
+        }
+        return readFile(resolved, 'utf8');
+    };
+}
+
+/** A project's manifest and declared files as written, for pinned PXT to judge. */
+export async function readAuthoredProject (manifestPath) {
+    const readSource = await projectReader(manifestPath);
+    const files = {'pxt.json': await readSource(manifestPath)};
+    const {files: names = [], testFiles = []} = readRecord(files['pxt.json'], manifestPath);
+    for (const name of [...names, ...testFiles]) {
+        files[name] = await readSource(join(dirname(manifestPath), name));
     }
+    return files;
+}
+
+export async function readArcadeProbeInput (manifestPath, readSource) {
+    readSource ??= await projectReader(manifestPath);
     const raw = await readSource(manifestPath);
     const config = readRecord(raw, manifestPath);
     const files = config.files;
@@ -383,7 +396,7 @@ export async function readArcadeProbeInput (manifestPath, readSource) {
     if (unsupportedDependencies.length) {
         const unsupported = unsupportedDependencies.map(([name, version]) =>
             `${JSON.stringify(name)} ${JSON.stringify(version)}`).join(', ');
-        throw Object.assign(new Error(`${manifestPath}: The Linux Arcade probe supports only the pinned bundled dependencies (${[...BUILTIN_DEPENDENCIES].join(', ')}), unused sevenseg imports, pinned pxt-status-bar versions, Arcade Text v1.3.0, Tilemaps v1.12.0, Timers v1.1.0, Background Scroll v0.1.2, Sprite Utils v0.2.0, v0.2.4 or v0.4.1, Sprite Data v0.1.0 or v0.2.1, and Color Fading v0.1.3, v0.2.1 or v0.2.3. Unsupported dependencies: ${unsupported}.`),
+        throw Object.assign(new Error(`${manifestPath}: The Linux Arcade probe supports only the pinned bundled dependencies (${[...BUILTIN_DEPENDENCIES].join(', ')}), unused sevenseg imports, pinned pxt-status-bar versions, Arcade Text v1.3.0, Tilemaps v1.12.0, Timers v1.1.0, Background Scroll v0.1.2, Sprite Utils v0.2.0, v0.2.4 or v0.4.1, Sprite Data v0.1.0 or v0.2.1, Color Fading v0.1.3, v0.2.1 or v0.2.3, and the extensions in extension-lock.json. Unsupported dependencies: ${unsupported}.`),
             {unsupportedDependencies});
     }
     const projectFiles = Object.create(null);

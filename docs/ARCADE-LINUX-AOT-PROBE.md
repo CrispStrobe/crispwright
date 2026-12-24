@@ -87,6 +87,28 @@ For `animation.stopAnimation`, pinned MakeCode allows a null sprite in the
 movement-only mode. The `ImageAnimation` and `All` modes write the sprite's
 action field and fail on null. The native runner matches that distinction.
 
+## Locked extensions
+
+A project can use the GitHub extensions in
+[`extension-lock.json`](../scripts/probes/arcade-linux-aot/extension-lock.json).
+Each entry holds a commit, the licence and a SHA-256 for every file. Builds read
+the sources from `.cache/arcade-extensions` and never use the network. Fill the
+cache once, or lock another extension:
+
+```sh
+node scripts/probes/arcade-linux-aot/update-extensions.mjs --fetch
+node scripts/probes/arcade-linux-aot/update-extensions.mjs github:owner/repo#v1.0.0
+```
+
+`BW_ARCADE_EXTENSION_CACHE` names another cache directory. The sources are
+compiled in PXT's order, each package before the packages that use it. A
+missing or changed file stops the build, and an extension outside the lock is
+refused by name. PXT gets the same files, so both compile the same program.
+
+The repository holds hashes, not the extension sources. `"licence": null` marks
+the 48 extensions whose repository states no licence. A built program contains
+the code of its extensions, so check their licences before passing it on.
+
 ## Corpus qualification
 
 The corpus audit accepts the local documentation manifest and the Cycle 112
@@ -101,6 +123,10 @@ every entry with MakeCode.
 ```sh
 node scripts/probes/arcade-linux-aot/audit-corpus.mjs path/to/corpus.jsonl /tmp/arcade-corpus-report.json --pxt-passing
 ```
+
+A project that direct lowering refuses is built from the program PXT compiles.
+Each of these takes up to a minute. `--jobs=4` builds four at a time and gives
+the same report.
 
 The report represents a bounded smoke run. Gameplay and pixel parity are
 qualified by focused differential fixtures with authored inputs. The
@@ -3606,6 +3632,35 @@ are pinned source inputs. An explicit compile using `hw---vm` reported
 `NO_BASE_HEX` for that package set. The current evidence covers the
 browser simulator, SAMD51 firmware build and CrispWright's native SDL
 probe. The upstream desktop VM remains a separate compatibility path.
+
+### Second backend: the program PXT compiles
+
+Direct lowering needs a rule for every language form and SDK function. The
+last refusals in the corpus are mostly one-offs, so a second backend covers
+them another way. Pinned PXT compiles a project, its extensions and the whole
+SDK into `binary.js`, which uses a small, fixed set of statement forms.
+[`compiled/translate.mjs`](../scripts/probes/arcade-linux-aot/compiled/translate.mjs)
+turns that program into C. It links with a C version of the simulator's
+runtime: fibers, events and the clock (`core.c`), images (`images.c`), sound,
+settings and text prompts (`media.c`), mouse, date and accelerometer
+(`input.c`) and an SDL2 host (`host.c`).
+
+- **It is a fallback.** `build.mjs` and `audit-corpus.mjs` use it only for a
+  project that direct lowering refuses. A project that lowers keeps its
+  generated C and its frames. The build command says when it changes over, and
+  each audit record names its backend and keeps the refusal of the first one.
+- **Nothing is guessed.** A statement form or runtime function without a
+  translation is refused by name.
+- **PXT must accept the project.** Extensions come only from the locked cache.
+- It needs the pinned MakeCode assets and Chromium at build time.
+- The program contains the whole SDK. The generated C is a few megabytes and
+  takes about a minute to compile.
+- Settings and high scores are kept in the SDL preference directory, in a file
+  named after the project's contents.
+
+Known differences: the device serial number is fixed, and a custom sound that
+repeats without end is refused. The accelerometer follows the mouse, as in the
+simulator: 200,000 seeded mouse steps gave the same readings and gestures.
 
 ## Arcade music
 

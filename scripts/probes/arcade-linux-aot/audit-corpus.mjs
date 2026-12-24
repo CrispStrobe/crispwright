@@ -5,17 +5,21 @@ import {mkdtemp, readFile, realpath, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {dirname, join, relative, resolve, sep} from 'node:path';
 import {compileArcadeProbeHost, compileArcadeProbeProgram} from './build.mjs';
+import {buildCompiledProgram, compileCompiledRuntime, hasEntryPoint, translateArcadeProject} from './compiled/build.mjs';
 import {lockedExtensionOptions} from './extensions.mjs';
 import {lowerArcadeProbeResult} from './lower.mjs';
 import {readArcadeProbeInput, verifyArcadeProbeCompanions} from './project.mjs';
 
-const [manifestPath, outputPath, ...flags] = process.argv.slice(2);
+const [manifestPath, outputPath, ...options] = process.argv.slice(2);
+const jobOption = options.find(option => /^--jobs=[1-9]\d?$/.test(option));
+const jobs = Number(jobOption?.slice('--jobs='.length) ?? 1);
+const flags = options.filter(option => option !== jobOption);
 const screen = flags.includes('--screen');
 const pxt = flags.includes('--pxt');
 const pxtPassing = flags.includes('--pxt-passing');
 if (!manifestPath || !outputPath || flags.length !== Number(screen) + Number(pxt) + Number(pxtPassing) ||
     flags.length > 1) {
-    console.error('Usage: node audit-corpus.mjs <manifest.json> <report.json> [--screen|--pxt|--pxt-passing]');
+    console.error('Usage: node audit-corpus.mjs <manifest.json> <report.json> [--screen|--pxt|--pxt-passing] [--jobs=N]');
     process.exit(2);
 }
 const {compile} = (pxt || pxtPassing) ? await import('../../lib/pxt-node.mjs') : {};
@@ -41,50 +45,14 @@ async function readEntry (name) {
     return readFile(path);
 }
 
-async function nativeRun (source, row, archiveFiles, preparedHost) {
-    let files;
-    const manifestName = row.file + '/pxt.json';
-    const name = archiveFiles ? row.file + '/main.ts' : row.file;
-    if (archiveFiles) {
-        const projectRoot = dirname(manifestName);
-        const readSource = path => {
-            const key = relative(projectRoot, path).split(sep).join('/');
-            if (!Object.hasOwn(archiveFiles, key) || typeof archiveFiles[key] !== 'string') {
-                throw new Error(`${path}: Missing declared source in the corpus project.`);
-            }
-            return archiveFiles[key];
-        };
-        try {
-            files = await readArcadeProbeInput(manifestName, readSource);
-            source = files['main.ts'];
-        } catch (error) {
-            if (error.prerequisite === 'CLI_INTEGRATED_GUI_REQUIRED' || error.code === 'NO_RUNTIME') throw error;
-            const {unsupportedDependencies} = error;
-            return {stage: 'project', diagnostic: error.message, ...(unsupportedDependencies && {unsupportedDependencies})};
-        }
-    }
-    let program;
-    try {
-        program = lowerArcadeProbeResult(source, name, files);
-        if (!program.hasEntryPoint) return {stage: 'empty-program'};
-    } catch (error) {
-        return {stage: 'lowering', diagnostic: error.message};
-    }
-    if (screen) return {stage: 'lowered'};
-    if (archiveFiles) {
-        try {
-            await verifyArcadeProbeCompanions(manifestName, files);
-        } catch (error) {
-            // A stale local integration invalidates the run, including earlier results.
-            if (error.prerequisite === 'CLI_INTEGRATED_GUI_REQUIRED' || error.code === 'NO_RUNTIME') throw error;
-            return {stage: 'project', diagnostic: error.message};
-        }
-    }
+const localProblem = error => error.prerequisite === 'CLI_INTEGRATED_GUI_REQUIRED' || error.code === 'NO_RUNTIME';
+
+async function smokeRun (makeBuild) {
     const temporary = await mkdtemp(join(tmpdir(), 'bw-arcade-corpus-'));
     try {
         let build;
         try {
-            build = await compileArcadeProbeProgram(program.code, join(temporary, 'build'), preparedHost);
+            build = await makeBuild(join(temporary, 'build'));
         } catch (error) {
             return {stage: 'compile', diagnostic: error.message};
         }
@@ -106,6 +74,66 @@ async function nativeRun (source, row, archiveFiles, preparedHost) {
     }
 }
 
+async function sourceRun (source, row, archiveFiles, preparedHost) {
+    let files;
+    const manifestName = row.file + '/pxt.json';
+    const name = archiveFiles ? row.file + '/main.ts' : row.file;
+    if (archiveFiles) {
+        const projectRoot = dirname(manifestName);
+        const readSource = path => {
+            const key = relative(projectRoot, path).split(sep).join('/');
+            if (!Object.hasOwn(archiveFiles, key) || typeof archiveFiles[key] !== 'string') {
+                throw new Error(`${path}: Missing declared source in the corpus project.`);
+            }
+            return archiveFiles[key];
+        };
+        try {
+            files = await readArcadeProbeInput(manifestName, readSource);
+            source = files['main.ts'];
+        } catch (error) {
+            if (localProblem(error)) throw error;
+            const {unsupportedDependencies} = error;
+            return {stage: 'project', diagnostic: error.message, ...(unsupportedDependencies && {unsupportedDependencies})};
+        }
+    }
+    let program;
+    try {
+        program = lowerArcadeProbeResult(source, name, files);
+        if (!program.hasEntryPoint) return {stage: 'empty-program'};
+    } catch (error) {
+        return {stage: 'lowering', diagnostic: error.message};
+    }
+    if (screen) return {stage: 'lowered'};
+    if (archiveFiles) {
+        try {
+            await verifyArcadeProbeCompanions(manifestName, files);
+        } catch (error) {
+            // A stale local integration invalidates the run, including earlier results.
+            if (localProblem(error)) throw error;
+            return {stage: 'project', diagnostic: error.message};
+        }
+    }
+    return smokeRun(output => compileArcadeProbeProgram(program.code, output, preparedHost));
+}
+
+/** A project the source lowerer refuses runs from the program pinned PXT compiles for it. */
+async function nativeRun (source, row, archiveFiles, prepared) {
+    const native = await sourceRun(source, row, archiveFiles, prepared?.host);
+    if (screen || !['project', 'lowering'].includes(native.stage)) return native;
+    const refused = {stage: native.stage, diagnostic: native.diagnostic};
+    const files = archiveFiles || {'main.ts': source,
+        'pxt.json': JSON.stringify({name: 'corpus-probe', dependencies: {device: '*'}, files: ['main.ts']})};
+    let program;
+    try {
+        if (!hasEntryPoint(files)) return {stage: 'empty-program', refused};
+        program = await translateArcadeProject(files);
+    } catch (error) {
+        if (localProblem(error)) throw error;
+        return {...native, compiledDiagnostic: error.message};
+    }
+    return {...await smokeRun(output => buildCompiledProgram(program, output, prepared.runtime)), backend: 'compiled', refused};
+}
+
 async function pxtBuild (source, archiveFiles) {
     try {
         const result = await compile('arcade', archiveFiles || {
@@ -121,47 +149,54 @@ async function pxtBuild (source, archiveFiles) {
     }
 }
 
-async function audit (preparedHost) {
-    for (const [index, item] of entries.entries()) {
-        if (index && index % 20 === 0) console.error('Audited ' + index + ' of ' + entries.length + ' Arcade sources');
-        const row = {file: item.file || item.filesPath, source: item.source || item.repo, license: item.license};
-        row.expectedSha256 = item.sourceSha256 || item.sha256 || item.filesSha256;
-        let bytes;
-        try {
-            bytes = await readEntry(row.file);
-        } catch (error) {
-            records.push({...row, native: {stage: 'input', diagnostic: error.message}});
-            continue;
-        }
-        row.sha256 = sha256(bytes);
-        const raw = bytes.toString('utf8');
-        let archiveFiles = null;
-        if (projectRecords) {
-            try {
-                archiveFiles = JSON.parse(raw);
-                if (!archiveFiles || typeof archiveFiles !== 'object' || Array.isArray(archiveFiles) ||
-                    Object.values(archiveFiles).some(text => typeof text !== 'string')) {
-                    throw new Error('Expected a MakeCode project file map.');
-                }
-                const sorted = Object.fromEntries(Object.keys(archiveFiles).sort().map(key => [key, archiveFiles[key]]));
-                row.sha256 = sha256(JSON.stringify(sorted));
-            } catch (error) {
-                records.push({...row, native: {stage: 'input', diagnostic: error.message}});
-                continue;
-            }
-        }
-        const source = archiveFiles ? archiveFiles['main.ts'] : raw;
-        row.native = await nativeRun(source, row, archiveFiles, preparedHost);
-        if (compile && (pxt || row.native.stage === 'smoke-passed')) {
-            row.pxt = await pxtBuild(source, archiveFiles);
-        }
-        records.push(row);
+async function auditEntry (item, prepared) {
+    const row = {file: item.file || item.filesPath, source: item.source || item.repo, license: item.license};
+    row.expectedSha256 = item.sourceSha256 || item.sha256 || item.filesSha256;
+    let bytes;
+    try {
+        bytes = await readEntry(row.file);
+    } catch (error) {
+        return {...row, native: {stage: 'input', diagnostic: error.message}};
     }
+    row.sha256 = sha256(bytes);
+    const raw = bytes.toString('utf8');
+    let archiveFiles = null;
+    if (projectRecords) {
+        try {
+            archiveFiles = JSON.parse(raw);
+            if (!archiveFiles || typeof archiveFiles !== 'object' || Array.isArray(archiveFiles) ||
+                Object.values(archiveFiles).some(text => typeof text !== 'string')) {
+                throw new Error('Expected a MakeCode project file map.');
+            }
+            const sorted = Object.fromEntries(Object.keys(archiveFiles).sort().map(key => [key, archiveFiles[key]]));
+            row.sha256 = sha256(JSON.stringify(sorted));
+        } catch (error) {
+            return {...row, native: {stage: 'input', diagnostic: error.message}};
+        }
+    }
+    const source = archiveFiles ? archiveFiles['main.ts'] : raw;
+    row.native = await nativeRun(source, row, archiveFiles, prepared);
+    if (compile && (pxt || row.native.stage === 'smoke-passed')) {
+        row.pxt = await pxtBuild(source, archiveFiles);
+    }
+    return row;
+}
+
+/** Audit in manifest order. Several jobs share the wait for the C compiler. */
+async function audit (prepared) {
+    let next = 0, done = 0;
+    await Promise.all(Array.from({length: jobs}, async () => {
+        while (next < entries.length) {
+            const index = next++;
+            records[index] = await auditEntry(entries[index], prepared);
+            if (++done % 20 === 0) console.error('Audited ' + done + ' of ' + entries.length + ' Arcade sources');
+        }
+    }));
 }
 
 const scratch = screen ? null : await mkdtemp(join(tmpdir(), 'bw-arcade-corpus-host-'));
 try {
-    await audit(scratch ? compileArcadeProbeHost(join(scratch, 'host.o')) : null);
+    await audit(scratch ? {host: compileArcadeProbeHost(join(scratch, 'host.o')), runtime: compileCompiledRuntime(scratch)} : null);
 } finally {
     if (scratch) await rm(scratch, {recursive: true, force: true});
 }
@@ -187,6 +222,7 @@ const report = {
     count: records.length,
     hashMismatches: records.filter(row => row.sha256 && row.sha256 !== row.expectedSha256).length,
     native: counts('native'),
+    compiledBackendPasses: records.filter(({native}) => native.backend === 'compiled' && native.stage === 'smoke-passed').length,
     unsupportedDependencyCounts,
     ...(compile && {pxt: counts('pxt')}),
     records
