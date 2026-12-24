@@ -23,9 +23,9 @@ export const PXT_SEED_DRAWS = 'FastRandom_constructor';
  * context per schedule. `onResult(name, result)` receives each finished run.
  * Guest errors are data in the result; this never throws for them.
  */
-export async function recordOriginal(source, schedules, {seconds, fps = 30, seed = 1, entropy = 'sequence', files = null, dependencies = {device: '*'}, globalsOf = [], captureMusic = false, stopOnPostedError = true, observeControlReset = false}, onResult) {
+export async function recordOriginal(source, schedules, {seconds, fps = 30, seed = 1, entropy = 'sequence', files = null, dependencies = {device: '*'}, globalsOf = [], captureMusic = false, stopOnPostedError = true, observeControlReset = false, compileOptions = {}}, onResult) {
     const projectFiles = files || {'main.ts': source, 'pxt.json': JSON.stringify({name: 'bw-differential', dependencies, files: ['main.ts']})};
-    const built = await compile('arcade', projectFiles);
+    const built = await compile('arcade', projectFiles, compileOptions);
     if (!built.success) {
         const diagnostics = built.diagnostics.slice(0, 5).map(d => `${d.file}:${d.line + 1}: ${d.message}`);
         for (const schedule of schedules) await onResult(schedule.name, {status: 'compile-error', diagnostics, samples: []});

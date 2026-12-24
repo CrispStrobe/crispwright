@@ -12,8 +12,7 @@ import {projectReferences} from './lower-references.mjs';
 import {lowerRecords} from './lower-records.mjs';
 import {lowerScalarClasses} from './lower-scalar-classes.mjs';
 import {nameInferredTypes} from './lower-types.mjs';
-import {ARCADE_COLOR_SPEC, ARCADE_COLOR_V013_SPEC, ARCADE_TEXT_SPEC, ARCADE_TIMERS_SPEC, arcadeProjectAssetLookup, arcadeProjectSources, isArcadeBackgroundScrollDependency, isArcadeColorDependency, isArcadeSpriteDataDependency, isArcadeSpriteUtilDependency, isArcadeTilemapsDependency, usesLegacyArcadeStatusBar} from './project.mjs';
-import {EXTENSION_DIRECTORY, isArcadeSourceExtension} from './extensions.mjs';
+import {ARCADE_COLOR_SPEC, ARCADE_COLOR_V013_SPEC, ARCADE_TEXT_SPEC, ARCADE_TIMERS_SPEC, arcadeProjectAssetLookup, arcadeProjectSources, isArcadeBackgroundScrollDependency, isArcadeColorDependency, isArcadeHostDependency, isArcadeSpriteDataDependency, isArcadeSpriteUtilDependency, isArcadeTilemapsDependency, usesLegacyArcadeStatusBar} from './project.mjs';
 import {lowerArcadeTilemap, lowerProjectTilemap, paletteIndex} from './lower-tilemap.mjs';
 
 const TILE_IMAGE_CALLS = new Set(['tiles.tileImageAtLocation', 'tiles.getTileImage', 'tiles.getTileAt']);
@@ -919,8 +918,7 @@ function unusedDeclarations (file) {
 
 // Pinned PXT leaves unused code out of the build but still checks it. Find a name
 // there that is unknown or declared twice. Types are not checked.
-// `compiled` names the extensions whose sources are part of the program.
-function unusedNameError (file, unused, dependencies, compiled) {
+function unusedNameError (file, unused, dependencies) {
     const packages = new Set();
     const include = id => {
         if (packages.has(id) || !Object.hasOwn(sdkDeclarations, id)) return;
@@ -929,7 +927,7 @@ function unusedNameError (file, unused, dependencies, compiled) {
     };
     ['device', ...Object.keys(dependencies ?? {})].forEach(include);
     let declarations = [...packages].map(id => sdkDeclarations[id].declarations).join('\n');
-    if (Object.entries(dependencies ?? {}).some(([id, spec]) => !packages.has(id) && !(isArcadeSourceExtension(id, spec) && compiled.has(encodeURIComponent(id))))) {
+    if (Object.entries(dependencies ?? {}).some(([id, spec]) => !packages.has(id) && isArcadeHostDependency(id, spec))) {
         for (const id of EXTENSION_NAMES) declarations += ` declare let ${id}: any; declare interface ${id} {}`;
     }
     const sources = new Map([['sdk.d.ts', declarations], ['project.ts', file.text]].map(([id, text]) =>
@@ -1009,8 +1007,7 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
     const projectDependencies = projectConfig?.dependencies ?? null;
     const unused = unusedDeclarations(file);
     if (unused.length) {
-        const error = unusedNameError(file, unused, projectDependencies, new Set(Object.keys(projectFiles ?? {})
-            .filter(name => name.startsWith(EXTENSION_DIRECTORY)).map(name => name.split('/')[1])));
+        const error = unusedNameError(file, unused, projectDependencies);
         if (error) throw new Error(`${at(error.start)} ${ts.flattenDiagnosticMessageText(error.messageText, ' ')}`);
         // Spaces keep every later position equal to its authored one.
         let live = '', offset = 0;

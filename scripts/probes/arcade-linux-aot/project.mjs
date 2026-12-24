@@ -56,7 +56,7 @@ const statusBarVersion = spec => /^github:jwunderl\/pxt-status-bar#(.+)$/i.exec(
 export const usesLegacyArcadeStatusBar = spec => LEGACY_STATUS_BAR_VERSIONS.has(statusBarVersion(spec));
 const STATUS_BAR_VERSIONS = new Set([...LEGACY_STATUS_BAR_VERSIONS, 'v0.4.1', 'v0.4.2',
     'efcd376357ae7215e65616a11283e03bceaa7fa2', '917b24b4a9b61b581734b2d44cd418f211a55586']);
-const supportedDependency = (name, version) => {
+export const isArcadeHostDependency = (name, version) => {
     if (BUILTIN_DEPENDENCIES.has(name) || name === 'sevenseg') return version === '*';
     if (name === 'Color Fading') return isArcadeColorDependency(version);
     if (name === 'Timers') return version === ARCADE_TIMERS_SPEC;
@@ -376,9 +376,9 @@ export async function readArcadeProbeInput (manifestPath, readSource) {
         throw new Error(`${manifestPath}: Expected an Arcade dependencies object.`);
     }
     const unsupportedDependencies = Object.entries(dependencies)
-        .filter(([name, version]) => !supportedDependency(name, version) &&
+        .filter(([name, version]) => !isArcadeHostDependency(name, version) &&
         !isArcadeIgnoredPackage(name, version) && !isArcadeSourceExtension(name, version));
-    const extensions = unsupportedDependencies.length ? null : resolveArcadeExtensions(dependencies, supportedDependency);
+    const extensions = unsupportedDependencies.length ? null : resolveArcadeExtensions(dependencies, isArcadeHostDependency);
     unsupportedDependencies.push(...extensions?.unsupported ?? []);
     if (unsupportedDependencies.length) {
         const unsupported = unsupportedDependencies.map(([name, version]) =>

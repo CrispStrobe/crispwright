@@ -5,6 +5,7 @@ import {mkdtemp, readFile, realpath, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {dirname, join, relative, resolve, sep} from 'node:path';
 import {compileArcadeProbeHost, compileArcadeProbeProgram} from './build.mjs';
+import {lockedExtensionOptions} from './extensions.mjs';
 import {lowerArcadeProbeResult} from './lower.mjs';
 import {readArcadeProbeInput, verifyArcadeProbeCompanions} from './project.mjs';
 
@@ -110,7 +111,7 @@ async function pxtBuild (source, archiveFiles) {
         const result = await compile('arcade', archiveFiles || {
             'main.ts': source,
             'pxt.json': JSON.stringify({name: 'corpus-probe', dependencies: {device: '*'}, files: ['main.ts']})
-        });
+        }, lockedExtensionOptions);
         return {stage: result.success ? 'compile-passed' : 'compile',
             diagnostics: (result.diagnostics || []).map(({code, fileName, line, column, messageText}) =>
                 ({code, fileName, line, column, messageText}))};

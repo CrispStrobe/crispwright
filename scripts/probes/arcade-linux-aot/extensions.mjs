@@ -57,6 +57,37 @@ function readExtension (name, spec) {
     return Object.fromEntries(Object.keys(entry.files).map(file => [file, readLocked(entry, file)]));
 }
 
+const RESERVED_WORDS = new Set(['abstract', 'any', 'as', 'break', 'case', 'catch', 'class', 'continue', 'const', 'constructor', 'debugger',
+    'declare', 'default', 'delete', 'do', 'else', 'enum', 'export', 'extends', 'false', 'finally', 'for', 'from', 'function', 'get', 'if',
+    'implements', 'import', 'in', 'instanceof', 'interface', 'is', 'let', 'module', 'namespace', 'new', 'null', 'package', 'private',
+    'protected', 'public', 'require', 'global', 'return', 'set', 'static', 'super', 'switch', 'symbol', 'this', 'throw', 'true', 'try',
+    'type', 'typeof', 'var', 'void', 'while', 'with', 'yield', 'async', 'await', 'of', 'Math']);
+const identifier = name => {
+    const text = name.replace(/\s+/g, '_').replace(/[^\p{ID_Continue}$]/gu, '');
+    return /^[\p{ID_Start}$_]/u.test(text) && !RESERVED_WORDS.has(text) ? text : `_${text}`;
+};
+
+// An asset pack runs none of its own code. PXT replaces it with one constant for each resource.
+function assetPackSource (packageFiles, config, namespace) {
+    const names = new Set(), lines = [];
+    for (const file of config.files.filter(name => name.endsWith('.jres'))) {
+        const {'*': defaults = {}, ...entries} = JSON.parse(packageFiles[file]);
+        names.clear();
+        for (const [key, entry] of Object.entries(entries)) {
+            const base = identifier(entry.displayName || (entry.id || key).split('.').at(-1));
+            let name = base;
+            for (let suffix = 2; names.has(name); suffix++) name = base + suffix;
+            names.add(name);
+            const mimeType = entry.mimeType || defaults.mimeType;
+            const value = mimeType === 'image/x-mkcd-f4' ? `image.ofBuffer(hex\`${Buffer.from(typeof entry === 'string' ? entry : entry.data, 'base64').toString('hex')}\`)` :
+                mimeType === 'application/mkcd-song' ? `hex\`${entry.data}\`` : null;
+            // Animations, tilemaps and JSON stay undeclared, so using one is refused by name.
+            if (value) lines.push(`    export const ${name} = ${value};`);
+        }
+    }
+    return `namespace ${namespace} {\n${lines.join('\n')}\n}\n`;
+}
+
 // PXT fills an empty fixed image from the package resource it is named after.
 function fillFixedImages (packageFiles, config, source, filename) {
     if (!/hex``/.test(source)) return source;
@@ -99,7 +130,7 @@ function fillFixedImages (packageFiles, config, source, filename) {
 export function resolveArcadeExtensions (dependencies, isHostDependency) {
     const files = Object.create(null), order = [], hostDependencies = {}, installed = new Map(), unsupported = [], packages = [];
     let palette;
-    const visit = (entries, parent) => {
+    const visit = (entries, parent, scope = []) => {
         for (const [name, spec] of Object.entries(entries ?? {})) {
             if (isArcadeIgnoredPackage(name, spec)) continue;
             if (isHostDependency(name, spec)) {
@@ -122,13 +153,20 @@ export function resolveArcadeExtensions (dependencies, isHostDependency) {
             installed.set(name, identity);
             const packageFiles = readExtension(name, spec);
             const config = JSON.parse(packageFiles['pxt.json']);
-            visit(config.dependencies, name);
             if (config.fileDependencies && Object.keys(config.fileDependencies).length) {
                 throw new Error(`Arcade extension ${name} has conditional files.`);
             }
+            const namespace = [...scope, identifier(name)];
             packages.push({name, files: packageFiles});
+            if (!config.assetPack) visit(config.dependencies, name, namespace);
             // The last package that names a palette sets it for the whole program.
             palette = config.palette ?? palette;
+            if (config.assetPack) {
+                const path = `${EXTENSION_DIRECTORY}${encodeURIComponent(name)}/gallery.ts`;
+                files[path] = assetPackSource(packageFiles, config, namespace.join('.'));
+                order.push(path);
+                continue;
+            }
             for (const file of config.files) {
                 if (!SOURCE.test(file) || file.endsWith('.d.ts')) continue;
                 const path = `${EXTENSION_DIRECTORY}${encodeURIComponent(name)}/${file}`;

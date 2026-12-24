@@ -18,7 +18,7 @@ test('Arcade leaves out a declaration that only shares its name with a used one'
     }
     namespace game2 { export function show () { hero.x = 5 } export function menu () { show() } }
     `;
-    assert.match(lower(`${tools}game2.menu()\n`), /game_set_coordinate_16|= 5/);
+    assert.match(lower(`${tools}game2.menu()\n`), /game_set_axis\(0, true, 5\)/);
     assert.throws(() => lower(`${tools}tools.show(hero)\n`), /forms\.ts:/);
     // The type of the receiver is unknown, so the method could be the one of Menu.
     assert.throws(() => lower(`${tools}let unknown = game2.menu\nunknown.open()\nnew tools.Menu()\n`), /forms\.ts:/);
