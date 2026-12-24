@@ -94,12 +94,10 @@ test('an emitted long token is still a leak: a mutant typing i8086 numbers `long
                 .replace("import JSZip from 'jszip';", `import JSZip from ${JSON.stringify(jszip)};`)
                 .replace(anchor, "return 'long';");
             assert.equal(source.split(anchor).length, 2, 'mutation anchor moved');
-            const dependencies = ['sb3-creator-crispbasic-mode.js', 'sb3-creator-runtime.js', 'sb3-creator-scratchruntime.js',
-                'sb3-creator-chostruntime.js', 'cubeDirections.js', 'ev3Dialect.js', 'arcadeDialect.js', 'cpxDialect.js', 'pinRoleParts.js',
-                'cowgol.js', 'riscvConsole.js'];
-            if (/^import\s+[^\n]*\sfrom\s+['"]\.\/procedureParameterConstraints\.js['"]/m.test(source)) {
-                dependencies.push('procedureParameterConstraints.js');
-            }
+            // Every sibling module the creator imports, read from its own imports so a new
+            // vendored module (nqc.js arrived with sb3-creator #329) cannot break the isolation.
+            const dependencies = [...new Set([...source.matchAll(/^(?:import|\})[^\n]*\sfrom\s+['"]\.\/([^'"/]+\.js)['"]/gm)].map(m => m[1]))];
+            assert.ok(dependencies.includes('sb3-creator-runtime.js'), 'creator import list not found');
             for (const dependency of dependencies) {
                 await symlink(join(libDir, dependency), join(temp, basename(dependency)));
             }

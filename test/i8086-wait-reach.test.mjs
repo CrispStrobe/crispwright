@@ -277,22 +277,10 @@ test('commented-zero mutation cannot put either timer program back into honest r
         assert.doesNotMatch(mutant, /from ['"]jszip['"]/,
             'isolated mutant retained a bare GUI dependency outside test attribution');
         try {
-            const dependencies = [
-                'sb3-creator-crispbasic-mode.js',
-                'cowgol.js',
-                'riscvConsole.js',
-                'sb3-creator-runtime.js',
-                'sb3-creator-scratchruntime.js',
-                'sb3-creator-chostruntime.js',
-                'cubeDirections.js',
-                'ev3Dialect.js',
-                'arcadeDialect.js',
-                'cpxDialect.js',
-                'pinRoleParts.js'
-            ];
-            if (/^import\s+[^\n]*\sfrom\s+['"]\.\/procedureParameterConstraints\.js['"]/m.test(source)) {
-                dependencies.push('procedureParameterConstraints.js');
-            }
+            // Every sibling module the creator imports, read from its own imports so a new
+            // vendored module (nqc.js arrived with sb3-creator #329) cannot break the isolation.
+            const dependencies = [...new Set([...source.matchAll(/^(?:import|\})[^\n]*\sfrom\s+['"]\.\/([^'"/]+\.js)['"]/gm)].map(m => m[1]))];
+            assert.ok(dependencies.includes('sb3-creator-runtime.js'), 'creator import list not found');
             for (const dependency of dependencies) {
                 await symlink(join(sourceDir, dependency), join(temp, basename(dependency)));
             }
