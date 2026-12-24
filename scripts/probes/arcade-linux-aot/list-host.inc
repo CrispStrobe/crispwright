@@ -372,8 +372,11 @@ struct arcade_list_item game_list_pick_random(const struct arcade_list *list, bo
 
 void game_list_set(struct arcade_list *list, int32_t index, struct arcade_list_item value,
         const char *source, int line) {
-    if (sparse_list(list)) {
-        if (index < 0) return;
+    // Writing past the end makes a list longer. The items between are undefined, which only a reference can hold.
+    const bool holds_undefined = list && (list->kind == ARCADE_LIST_IMAGE || list->kind == ARCADE_LIST_SPRITE ||
+        list->kind == ARCADE_LIST_ROWS || list->kind == ARCADE_LIST_TILEMAP);
+    if (sparse_list(list) && index < 0) return;
+    if (sparse_list(list) || (list && index >= 0 && (holds_undefined || (size_t)index == list->length))) {
         const size_t count = (size_t)index + 1;
         if (count > list->length) {
             reserve_list_items(list, count, source, line);
