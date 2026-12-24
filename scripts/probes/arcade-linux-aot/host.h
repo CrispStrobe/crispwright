@@ -31,6 +31,7 @@ void game_color_copy(struct arcade_palette_value palette, int32_t start, int32_t
 void game_color_fade(struct arcade_palette_value from, struct arcade_palette_value to, int32_t duration);
 void game_color_fade_current(struct arcade_palette_value to, int32_t duration);
 void game_palette_set_buffer(const struct arcade_list *buffer, const char *source, int line);
+void *game_screen(void);
 void game_render_fill(void *target, int32_t x, int32_t y, int32_t width, int32_t height, int32_t ink);
 void game_render_line(void *target, int32_t x0, int32_t y0, int32_t x1, int32_t y1, int32_t ink);
 void game_render_rect(void *target, int32_t x, int32_t y, int32_t width, int32_t height, int32_t ink);
@@ -377,6 +378,7 @@ void game_set_sprite_velocity_at_angle(struct arcade_sprite_ref sprite, double a
     const char *source, int line);
 struct arcade_list *game_sprites_within(int32_t kind, double distance, struct arcade_sprite_ref center,
     const char *source, int line);
+bool game_sprite_is_following(struct arcade_sprite_ref sprite);
 void game_follow_sprite(unsigned slot, int target, double speed, double turn_rate);
 void game_sprite_say_legacy(unsigned slot, const char16_t *value, double duration, int32_t foreground, int32_t background);
 void game_sprite_say_text(unsigned slot, const char16_t *value, int32_t duration, int32_t foreground, int32_t background);

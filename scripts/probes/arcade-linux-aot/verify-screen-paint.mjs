@@ -46,7 +46,7 @@ controller.B.onEvent(ControllerButtonEvent.Pressed, () => {
 const painted = await replay('ordered-paint-and-shade-fighting-hud', source, 12,
     {2: '+a', 3: '-a', 7: '+b', 8: '-b'});
 assert.throws(() => lowerArcadeProbe('game.onShade(() => { pause(1) })'), /Use screen.fill/);
-assert.throws(() => lowerArcadeProbe('screen.print("early", 0, 0)'), /inside game.onPaint or game.onShade/);
+assert.match(lowerArcadeProbe('screen.print("early", 0, 0)'), /game_render_print\(game_screen\(\), /);
 assert.throws(() => lowerArcadeProbe('let hp = 42; game.onPaint(() => { screen.print("HP " + hp++, 0, 0) })'),
     /side-effect-free Arcade paint expressions/);
 await writeFile(join(output, 'receipt.json'), JSON.stringify({painted}, null, 2) + '\n');

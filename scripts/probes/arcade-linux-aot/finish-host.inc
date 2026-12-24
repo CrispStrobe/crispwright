@@ -287,4 +287,5 @@ static void draw_ending(SDL_Renderer *renderer) {
         if (source->generation) draw_effect(renderer, source);
     }
     if (elapsed >= ENDING_PANEL_MS) draw_ending_panel(renderer, elapsed);
+    show_screen(renderer);
 }

@@ -6,8 +6,9 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {test} from 'node:test';
+import {parseTileAssetEntries} from '../overlay/scratch-gui/src/lib/bw-makecode/tile-assets.js';
 import {lowerArcadeProbe} from '../scripts/probes/arcade-linux-aot/lower.mjs';
-import {readArcadeProbeProject} from '../scripts/probes/arcade-linux-aot/project.mjs';
+import {arcadeProjectAssetLookup, readArcadeProbeProject} from '../scripts/probes/arcade-linux-aot/project.mjs';
 
 test('Arcade projects honor the active editor when both Python and TypeScript are present', async () => {
     const arcade = {
@@ -113,6 +114,40 @@ test('Arcade 1.2.9 tilemap companions preserve map cells, artwork, code and look
         await assert.rejects(readProject(changed), /Generated companion differs from pinned MakeCode output/, label);
     }
     await assert.rejects(readProject(currentWithoutTileFactory), /Generated companion differs from pinned MakeCode output/);
+});
+
+test('an older Arcade tilemap companion also registers its tiles as images', async () => {
+    const gallery = await readFile(new URL('../scripts/probes/arcade-linux-aot/project-tilemaps/tilemap.g.jres', import.meta.url), 'utf8');
+    const entries = JSON.parse(gallery), tiles = parseTileAssetEntries(gallery);
+    const {key, tile} = tiles.find(item => entries[item.key].displayName && item.tile.pixels.some(Boolean));
+    const label = entries[key].displayName;
+    const config = {name: 'older-tiles', dependencies: {device: '*'}, files: ['main.ts', 'tilemap.g.jres']};
+    const input = {'main.ts': `sprites.create(assets.image\`${label}\`)`, 'tilemap.g.jres': gallery, 'pxt.json': JSON.stringify(config)};
+    const {resolveProjectInputs} = await import('../scripts/lib/pxt-node.mjs');
+    const canonical = (await resolveProjectInputs('arcade', input)).generatedRootFiles['tilemap.g.ts'];
+    const factory = (kind, body) => `helpers._registerFactory("${kind}", function(name: string) {
+    switch(helpers.stringTrim(name)) {
+${body}
+    }
+    return null;
+})
+`;
+    const images = tiles.map(({key: id, tile: {width, pixels}}) => {
+        const names = [...new Set([entries[id].id ?? id, entries[id].displayName].filter(Boolean))];
+        const rows = Array.from({length: pixels.length / width}, (_, row) =>
+            Array.from(pixels.slice(row * width, (row + 1) * width), pixel => pixel ? pixel.toString(16) : '.').join(' '));
+        return `${names.map(name => `case "${name}":`).join('\n')}return img\`\n${rows.join('\n')}\n\`;`;
+    }).join('\n');
+    const older = `namespace myImages {
+${factory('image', images)}${factory('animation', '')}${factory('song', '')}}
+${canonical}`;
+    const files = {...input, 'pxt.json': JSON.stringify({...config, files: [...config.files, 'tilemap.g.ts']})};
+    const read = saved => readArcadeProbeProject('pxt.json', path => path === 'tilemap.g.ts' ? saved : files[path]);
+    assert.deepEqual(arcadeProjectAssetLookup(await read(older)).lookup('image', label), tile);
+    assert.equal(arcadeProjectAssetLookup(await read(canonical)).lookup('image', label) ?? null, null);
+    const changed = older.replace(`case "${label}":`, 'case "Other":');
+    assert.notEqual(changed, older);
+    await assert.rejects(read(changed), /Generated companion differs from pinned MakeCode output/);
 });
 
 test('Arcade tile writes ignore an image-only tile name after evaluating the location', async () => {

@@ -7,12 +7,12 @@ for the previous decisions and outstanding semantic details.
 
 ## Baseline and inputs
 
-The records batch follows `365d7ea8`. In its audit, 654 of 1,199 original
+The screen drawing batch follows `7f3fd8f4`. In its audit, 657 of 1,199 original
 cycle112 Arcade projects passed the Linux native smoke schedule. The other results
-were 174 lowering failures, 154 project or dependency failures, 208 empty programs,
-and 9 runtime failures. All project hashes and all 648 prior native frame-hash sets
-matched. The six new successes built with the pinned offline PXT compiler. The previous
-baseline was 648 at `365d7ea8ae0c43261c0ba68dfb608f64c22ca78b` (PR #2994). All nine
+were 171 lowering failures, 154 project or dependency failures, 208 empty programs,
+and 9 runtime failures. All project hashes and all 654 prior native frame-hash sets
+matched. The three new successes built with the pinned offline PXT compiler. The previous
+baseline was 654 at `7f3fd8f41f161f482c4b1d1bd6c7b32a1057bc53` (PR #2997). All nine
 runtime failures also stop with a null reference in pinned PXT.
 
 Native reports a contact in a frame where no time has passed, one frame before PXT.
@@ -26,7 +26,7 @@ No claim covers this yet.
   project paths relative to the manifest and checks the sorted file-map hash
   against each manifest entry.
 - Use `current.json` and `SHA256SUMS` from the last verified run under
-  `/mnt/storage/brickwright-corpora/native-linux-audit/2026-12-24-arcade-records`.
+  `/mnt/storage/brickwright-corpora/native-linux-audit/2026-12-24-arcade-screen`.
   If storage is unavailable, wait for the mount or regenerate the baseline at
   the merged commit above in an isolated checkout with the same corpus and pins.
   Record where the baseline came from.

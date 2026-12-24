@@ -82,6 +82,7 @@ function readRecord (text, filename) {
 }
 
 const EMPTY_FACTORY = /^helpers\._registerFactory\(\s*"(?:song|json)"\s*,\s*function\s*\(\s*name\s*:\s*string\s*\)\s*\{\s*switch\s*\(\s*helpers\.stringTrim\(name\)\s*\)\s*\{\s*\}\s*return\s+null\s*;\s*\}\s*\)\s*;?$/;
+const EMPTY_IMAGE_FACTORY = new RegExp(EMPTY_FACTORY.source.replace('song|json', 'song|json|animation'));
 const TILE_FACTORY = /^helpers\._registerFactory\(\s*"tile"\s*,/;
 
 function omitGeneratedFactories (source, pattern, namespace) {
@@ -200,9 +201,57 @@ function legacyEmptyTilemaps (source) {
     return {source, names};
 }
 
+// Some PXT versions also registered every project tile as an image, in a first
+// myImages namespace of the tilemap companion. Return those images by name and
+// the remaining companion when each one is a tile of the gallery.
+function legacyTileImages (source, tiles) {
+    const unchanged = {source, images: new Map()};
+    if (!tiles.length || typeof source !== 'string' || !source.includes('namespace myImages')) return unchanged;
+    const file = ts.createSourceFile('tilemap.g.ts', source, ts.ScriptTarget.Latest, true);
+    const [block] = file.statements;
+    if (file.parseDiagnostics.length || !block || !ts.isModuleDeclaration(block) || block.name.getText(file) !== 'myImages' ||
+        !block.body || !ts.isModuleBlock(block.body)) return unchanged;
+    const [factory, ...others] = block.body.statements;
+    if (!factory || !ts.isExpressionStatement(factory) || !ts.isCallExpression(factory.expression) ||
+        !others.every(member => EMPTY_IMAGE_FACTORY.test(member.getText(file)))) return unchanged;
+    const [kind, callback] = factory.expression.arguments;
+    if (factory.expression.expression.getText(file) !== 'helpers._registerFactory' || factory.expression.arguments.length !== 2 ||
+        !ts.isStringLiteral(kind) || kind.text !== 'image' || !ts.isFunctionExpression(callback)) return unchanged;
+    const [branch, last] = callback.body.statements;
+    if (callback.body.statements.length !== 2 || !ts.isSwitchStatement(branch) ||
+        branch.expression.getText(file) !== 'helpers.stringTrim(name)' || last.getText(file) !== 'return null;') return unchanged;
+    const images = new Map(), remaining = [...tiles];
+    let names = [];
+    for (const clause of branch.caseBlock.clauses) {
+        if (!ts.isCaseClause(clause) || !ts.isStringLiteral(clause.expression) || clause.statements.length > 1) return unchanged;
+        names.push(clause.expression.text);
+        const [result] = clause.statements;
+        if (!result) continue;
+        const art = ts.isReturnStatement(result) && result.expression;
+        if (!art || !ts.isTaggedTemplateExpression(art) || art.tag.getText(file) !== 'img' ||
+            !ts.isNoSubstitutionTemplateLiteral(art.template)) return unchanged;
+        const pixels = art.template.text.replace(/\s/g, '').replace(/\./g, '0');
+        const index = remaining.findIndex(({tile, names: expected}) => expected.length === names.length &&
+            expected.every(id => names.includes(id)) &&
+            Array.from(tile.pixels, pixel => pixel.toString(16)).join('') === pixels);
+        if (index < 0) return unchanged;
+        for (const id of names) images.set(id, remaining[index].tile);
+        remaining.splice(index, 1);
+        names = [];
+    }
+    if (names.length || remaining.length) return unchanged;
+    return {source: source.slice(block.end), images};
+}
+
+function galleryTiles (source) {
+    const gallery = JSON.parse(source);
+    return parseTileAssetEntries(source).map(({key, tile}) => ({tile,
+        names: [...new Set([gallery[key].id ?? key, gallery[key].displayName].filter(Boolean))]}));
+}
+
 function matchesGeneratedCompanion (saved, expected, gallery) {
     if (typeof expected !== 'string') return false;
-    const legacy = normalizeLegacyTilemapFactory(saved);
+    const legacy = normalizeLegacyTilemapFactory(legacyTileImages(saved, galleryTiles(JSON.stringify(gallery))).source);
     const normalized = generatedTokens(omitGeneratedFactories(legacyEmptyTilemaps(legacy.source).source, EMPTY_FACTORY));
     const canonical = omitGeneratedFactories(expected, EMPTY_FACTORY);
     if (normalized === generatedTokens(canonical)) return true;
@@ -448,6 +497,7 @@ export function arcadeProjectSources (source, filename, projectFiles) {
 export function arcadeProjectAssetLookup (projectFiles) {
     const galleries = Object.create(null);
     const animationGalleries = [];
+    const tileImages = new Map();
     const mapGalleries = Object.create(null);
     const tilemaps = new Map(), tiles = new Map(), unavailableTilemaps = new Set();
     const order = projectFiles?.['pxt.json'] ? JSON.parse(projectFiles['pxt.json']).files : Object.keys(projectFiles || {});
@@ -460,7 +510,9 @@ export function arcadeProjectAssetLookup (projectFiles) {
         const gallery = readRecord(source, filename);
         const maps = Object.values(gallery).filter(entry => entry?.mimeType === 'application/mkcd-tilemap');
         const companion = projectFiles[filename.replace(/\.jres$/, '.ts')];
-        const legacy = normalizeLegacyTilemapFactory(companion);
+        const older = legacyTileImages(companion, galleryTiles(source));
+        for (const [name, image] of older.images) tileImages.set(name, image);
+        const legacy = normalizeLegacyTilemapFactory(older.source);
         if (maps.length) {
             const {names} = legacyEmptyTilemaps(legacy.source);
             for (const name of names) unavailableTilemaps.add(name);
@@ -514,7 +566,12 @@ export function arcadeProjectAssetLookup (projectFiles) {
             if (!asset && diagnostics.length) throw new Error(diagnostics.join(' '));
             return asset;
         },
-        lookup: (kind, key) => (kind === 'tile' ? tileFactories : images).lookup(kind, key),
+        lookup(kind, key) {
+            if (kind === 'tile') return tileFactories.lookup(kind, key);
+            const image = images.lookup(kind, key), tile = tileImages.get(key);
+            // Which of two factories answers depends on their authored order.
+            return image && tile ? null : image || tile || null;
+        },
         tilemap: key => tilemaps.get(key),
         unavailableTilemap: key => unavailableTilemaps.has(key),
         tileImage: id => tiles.get(id) || (Object.hasOwn(BUILTIN_IMAGES, id) ? decodeMkcdImage(BUILTIN_IMAGES[id]) : null)
