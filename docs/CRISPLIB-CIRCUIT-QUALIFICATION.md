@@ -221,8 +221,8 @@ CRISPLIB_CHECK_API_DOCS=1 node --test \
 
 ### Run the radio example as native firmware
 
-The earlier release branch used bw-board revision `44c39416e3a73b50881053f28bb59ff9338b8358`.
-Brickwright's release verifier accepted the [board CI run](https://github.com/CrispStrobe/cw-board/actions/runs/50661175928)
+The earlier release branch used cw-board revision `44c39416e3a73b50881053f28bb59ff9338b8358`.
+CrispWright's release verifier accepted the [board CI run](https://github.com/CrispStrobe/cw-board/actions/runs/50661175928)
 for that revision, including the board tests, processor vectors, and corpus.
 
 

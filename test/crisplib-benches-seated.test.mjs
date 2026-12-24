@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readdirSync, readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
-import {projectSchematic} from 'bw-circuit-ui/model/schematic-projection.js';
+import {projectSchematic} from 'cw-circuit-ui/model/schematic-projection.js';
 import {loadCircuitModel} from '../scripts/lib/polarity-oracle.mjs';
 import {crispLibCircuitAvailability, reseatCrispLibCircuit} from '../overlay/scratch-gui/src/lib/code-example-crisplib-board.js';
 import {peripheralFixtures} from '../overlay/scratch-gui/src/lib/code-example-crisplib-bench.js';

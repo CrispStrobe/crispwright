@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {loadCircuitModel} from '../scripts/lib/polarity-oracle.mjs';
-import {extractMachine} from 'bw-circuit-ui/model/machine-extract.js';
-import {extractI8085Machine, extractCdp1802Machine, extractM6809Machine} from 'bw-board';
+import {extractMachine} from 'cw-circuit-ui/model/machine-extract.js';
+import {extractI8085Machine, extractCdp1802Machine, extractM6809Machine} from 'cw-board';
 import {createDebugRunner, runnerCompilesProjectBlocks} from
     '../overlay/scratch-gui/src/lib/bw-debug/debug-runner.js';
 
