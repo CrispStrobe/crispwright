@@ -23,3 +23,18 @@ test('Arcade leaves out a declaration that only shares its name with a used one'
     // The type of the receiver is unknown, so the method could be the one of Menu.
     assert.throws(() => lower(`${tools}let unknown = game2.menu\nunknown.open()\nnew tools.Menu()\n`), /forms\.ts:/);
 });
+
+test('Arcade gives nested, dotted and SDK-extending namespaces names of their own', () => {
+    const code = lower(`namespace sprites {
+        function next (value: number): number { return value + 1 }
+        export namespace deep { export function move () { hero.x = next(hero.x) } }
+    }
+    namespace a.b { export enum Bits { One = 1 << 0, Both = One | 1 << 1, Rest = ~Both } }
+    sprites.deep.move()
+    hero.y = a.b.Bits.Rest
+    `);
+    assert.match(code, /-4/);
+    assert.throws(() => lower('namespace sprites { export function create () {} }\nsprites.create()\n'),
+        /names that the SDK does not declare/);
+    assert.throws(() => lower('enum Late { First = Second, Second }\nhero.x = Late.First\n'), /integer constant or an earlier enum member/);
+});

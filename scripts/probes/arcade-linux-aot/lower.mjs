@@ -8,6 +8,7 @@ import {decodePackedArcadeImage} from '../../../overlay/scratch-gui/src/lib/bw-m
 import {VENDORED_EXTENSIONS} from '../../../overlay/scratch-gui/src/lib/bw-makecode/extensions-vendored.js';
 import {CONTROLLER_MATH, DARTS_MATH, MOTION_MATH, RANDOM_RANGE_MATH, SPRITE_UTIL_MATH, motionValueDeclarations} from './lower-motion-values.mjs';
 import {lowerMovementPath} from './lower-movement.mjs';
+import {lowerNamespaces} from './lower-namespaces.mjs';
 import {projectReferences} from './lower-references.mjs';
 import {lowerRecords} from './lower-records.mjs';
 import {lowerScalarClasses} from './lower-scalar-classes.mjs';
@@ -916,9 +917,8 @@ function unusedDeclarations (file) {
     return unused.map(({node}) => node).sort((left, right) => left.pos - right.pos);
 }
 
-// Pinned PXT leaves unused code out of the build but still checks it. Find a name
-// there that is unknown or declared twice. Types are not checked.
-function unusedNameError (file, unused, dependencies) {
+// The names that the SDK packages of a project declare.
+function packageDeclarations (dependencies) {
     const packages = new Set();
     const include = id => {
         if (packages.has(id) || !Object.hasOwn(sdkDeclarations, id)) return;
@@ -930,6 +930,13 @@ function unusedNameError (file, unused, dependencies) {
     if (Object.entries(dependencies ?? {}).some(([id, spec]) => !packages.has(id) && isArcadeHostDependency(id, spec))) {
         for (const id of EXTENSION_NAMES) declarations += ` declare let ${id}: any; declare interface ${id} {}`;
     }
+    return declarations;
+}
+
+// Pinned PXT leaves unused code out of the build but still checks it. Find a name
+// there that is unknown or declared twice. Types are not checked.
+function unusedNameError (file, unused, dependencies) {
+    const declarations = packageDeclarations(dependencies);
     const sources = new Map([['sdk.d.ts', declarations], ['project.ts', file.text]].map(([id, text]) =>
         [id, ts.createSourceFile(id, text, ts.ScriptTarget.Latest, true)]));
     const program = ts.createProgram([...sources.keys()], {noLib: true, noResolve: true, types: []}, {
@@ -952,6 +959,20 @@ function unusedNameError (file, unused, dependencies) {
         (UNUSED_NAME_ERRORS.has(diagnostic.code) || unknownMember(diagnostic)) &&
         unused.some(node => diagnostic.start >= node.pos && diagnostic.start < node.end));
 }
+
+const SDK_NAMES = new Set(['ControllerDimension', 'scene', 'sprites', 'controller', 'music', 'game', 'img', 'assets', 'hex', 'tiles', 'tilemap', 'animation', 'Math', 'TileScale', 'TileDirection', 'screen', 'info', 'SpriteKind', 'SpriteFlag', 'CameraProperty', 'CollisionDirection', 'randint', 'ControllerButtonEvent', 'BackgroundAlignment', 'statusbars', 'StatusBarKind', 'StatusBarFlag', 'StatusBarSprite', 'mp', 'MultiplayerState', 'textsprite']);
+
+const ENUM_OPERATIONS = {
+    '<<': (left, right) => left << right,
+    '>>': (left, right) => left >> right,
+    '>>>': (left, right) => left >>> right,
+    '|': (left, right) => left | right,
+    '&': (left, right) => left & right,
+    '^': (left, right) => left ^ right,
+    '+': (left, right) => left + right,
+    '-': (left, right) => left - right,
+    '*': (left, right) => left * right
+};
 
 export function lowerArcadeProbe (source, filename = 'game.ts', projectFiles = null) {
     return lowerArcadeProbeResult(source, filename, projectFiles).code;
@@ -976,7 +997,7 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
     }
     let file = ts.createSourceFile(filename, combined, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
     const originalFile = file;
-    let numericClasses, records, normalizedClasses, inferredTypes, renamedLocals, liftedArguments, scoreHandlers, gameOverHandler, wrappedHandlers;
+    let flatNamespaces, numericClasses, records, normalizedClasses, inferredTypes, renamedLocals, liftedArguments, scoreHandlers, gameOverHandler, wrappedHandlers;
     const sourceLocation = position => {
         position = wrappedHandlers?.originalOffset(position) ?? position;
         position = gameOverHandler?.originalOffset(position) ?? position;
@@ -987,6 +1008,7 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
         position = normalizedClasses?.originalOffset(position) ?? position;
         position = records?.originalOffset(position) ?? position;
         position = numericClasses?.originalOffset(position) ?? position;
+        position = flatNamespaces?.originalOffset(position) ?? position;
         const {line, character} = originalFile.getLineAndCharacterOfPosition(position);
         const segment = segments.findLast(entry => entry.firstLine <= line);
         return segment.authoredLocation?.(position - segment.firstOffset) ??
@@ -1026,6 +1048,11 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
             ts.forEachChild(node, checkSevenseg);
         };
         checkSevenseg(file);
+    }
+    flatNamespaces = editedSource(file, lowerNamespaces(ts, file, refuse,
+        {declarations: packageDeclarations(projectDependencies), reserved: SDK_NAMES}) ?? []);
+    if (flatNamespaces) {
+        file = ts.createSourceFile(filename, flatNamespaces.source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
     }
     numericClasses = restoreNumericClasses(file);
     if (numericClasses) {
@@ -1181,7 +1208,7 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
     const actionAnimations = new Map();
     const emittedAnimations = new Map();
     const functions = new Map();
-    const sdkNames = new Set(['ControllerDimension', 'scene', 'sprites', 'controller', 'music', 'game', 'img', 'assets', 'hex', 'tiles', 'tilemap', 'animation', 'Math', 'TileScale', 'TileDirection', 'screen', 'info', 'SpriteKind', 'SpriteFlag', 'CameraProperty', 'CollisionDirection', 'randint', 'ControllerButtonEvent', 'BackgroundAlignment', 'statusbars', 'StatusBarKind', 'StatusBarFlag', 'StatusBarSprite', 'mp', 'MultiplayerState', 'textsprite']);
+    const sdkNames = new Set(SDK_NAMES);
     const reserved = new Set(sdkNames);
     const sequenceSlots = [];
     const randomness = new WeakMap();
@@ -2028,6 +2055,25 @@ game_continue_after_tile_move(${resume});`));
         return rows;
     };
     let declaredLegacySpriteKinds = false;
+    // The value of a constant enum initializer, or null.
+    const enumConstant = (node, key) => {
+        if (ts.isParenthesizedExpression(node)) return enumConstant(node.expression, key);
+        if (ts.isNumericLiteral(node)) return Number(node.text);
+        if (ts.isPrefixUnaryExpression(node)) {
+            const value = enumConstant(node.operand, key);
+            return value === null ? null : ({[ts.SyntaxKind.MinusToken]: -value, [ts.SyntaxKind.PlusToken]: value,
+                [ts.SyntaxKind.TildeToken]: ~value})[node.operator] ?? null;
+        }
+        if (ts.isBinaryExpression(node)) {
+            const left = enumConstant(node.left, key), right = enumConstant(node.right, key);
+            const operate = ENUM_OPERATIONS[ts.tokenToString(node.operatorToken.kind)];
+            return left === null || right === null || !operate ? null : operate(left, right);
+        }
+        const mode = /^music\.PlaybackMode\.(\w+)$/.exec(name(node))?.[1];
+        const earlier = ts.isIdentifier(node) ? enumValues.get(key + '.' + node.text) :
+            mode ? PLAYBACK_MODES.get(mode) : enumValues.get(name(node));
+        return earlier === undefined ? null : Number(earlier === 'INT32_MIN' ? -2147483648 : earlier);
+    };
     const declareEnum = (statement, namespace = null) => {
         const key = namespace ? namespace + '.' + statement.name.text : statement.name.text;
         const exported = statement.modifiers?.some(modifier => modifier.kind === ts.SyntaxKind.ExportKeyword);
@@ -2054,15 +2100,11 @@ game_continue_after_tile_move(${resume});`));
             const memberName = key + '.' + member.name.text;
             const init = member.initializer;
             if (init) {
-                const negative = ts.isPrefixUnaryExpression(init) && init.operator === ts.SyntaxKind.MinusToken;
-                const literal = negative ? init.operand : init;
-                const mode = /^music\.PlaybackMode\.(\w+)$/.exec(name(literal))?.[1];
-                const earlier = ts.isIdentifier(literal) ? enumValues.get(key + '.' + literal.text) :
-                    mode ? PLAYBACK_MODES.get(mode) : enumValues.get(name(literal));
-                if (!ts.isNumericLiteral(literal) && earlier === undefined) {
-                    refuse(init, 'Initialize each Arcade enum member with an integer literal or an earlier enum member.');
+                const value = enumConstant(init, key);
+                if (value === null) {
+                    refuse(init, 'Initialize each Arcade enum member with an integer constant or an earlier enum member.');
                 }
-                nextValue = Number(earlier === 'INT32_MIN' ? -2147483648 : earlier ?? literal.text) * (negative ? -1 : 1);
+                nextValue = value;
             }
             if (!Number.isInteger(nextValue) || nextValue < -2147483648 || nextValue > 2147483647 ||
                 enumValues.has(memberName)) refuse(member, 'Use a unique enum member with a signed 32-bit value.');
