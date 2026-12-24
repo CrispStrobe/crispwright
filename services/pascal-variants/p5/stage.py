@@ -9,6 +9,7 @@ from pathlib import Path
 import shutil
 import tempfile
 import time
+from urllib.error import HTTPError
 from urllib.request import urlopen
 from zipfile import ZipFile
 
@@ -24,6 +25,8 @@ ACK_RUNTIME = ("em.mjs", "em-worker.mjs", "em-runtime.mjs", "cpm-runtime.mjs",
                "cpm.mjs", "stage-em-int.mjs", "stage-em-int.wasm")
 P5_NOTICES = ("notices/Pascal-P5.txt", "notices/ACK-Copyright.txt")
 ADAPTERS = ("worker.mjs", "ack-host.lock.json")
+# The same waits as scripts/lib/stage-pinned-browser-assets.mjs, for a host outage.
+RETRY_DELAYS = (1, 4, 12, 30, 60)
 
 
 def unlinked(path):
@@ -55,15 +58,16 @@ def obtain(path, expected, url):
     path.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=path.parent) as tmp:
         download = Path(tmp) / "download"
-        for attempt in range(3):
+        for delay in (*RETRY_DELAYS, None):
             try:
                 with urlopen(url, timeout=60) as response, download.open("wb") as dest:
                     shutil.copyfileobj(response, dest)
                 break
-            except OSError:
-                if attempt == 2:
+            except OSError as error:
+                missing = isinstance(error, HTTPError) and error.code < 500 and error.code not in (408, 429)
+                if missing or delay is None:
                     raise
-                time.sleep(2 ** attempt)
+                time.sleep(delay)
         verify_file(download, expected)
         download.replace(path)
     return path
