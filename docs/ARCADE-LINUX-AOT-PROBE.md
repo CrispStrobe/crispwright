@@ -1756,8 +1756,8 @@ native fixed-point range still report a runtime error.
 
 An initialized `Image[]` returns a missing image at an out-of-range
 index. `setImage` then keeps the current image, and a fallback can
-supply a replacement. Numeric reads, list writes and uninitialized
-list receivers still use the checked path.
+supply a replacement. A write past the end extends the list, as in PXT.
+Numeric reads and uninitialized list receivers still use the checked path.
 
 The unchanged `RandyCHS/arrays-challenge-1-demo` now passes its native
 smoke run and compiles in pinned MakeCode.
@@ -3500,7 +3500,7 @@ Three more projects moved to a later blocker.
   Include modal-local captures and a post-pop callback. Verify SDK owner,
   lifetime and frame output before admitting each operation.
 - **Original status-bar lifecycle timing.** Use the unchanged Vaisseau
-  replay to isolate the 40 ms title-exit offset and the loss transition.
+  replay to keep the title exit at the same time as PXT, and the loss transition.
   Keep the matching 4,000 ms from title exit to zero, the removal of the
   ship and three bars, and the five aligned pose and damage-color samples.
   Drive unchanged `valgolei/hyper-spaceship` through its zero handler
@@ -4163,8 +4163,10 @@ declarations. Creating a sprite without a kind leaves it unclassified.
 Register `sprites.onCreated` and `sprites.onDestroyed` at startup. They run
 synchronously in registration order and receive the participating sprite.
 Creation callbacks run before the constructor returns its binding, so use the
-callback argument to access the new sprite. Nested callbacks share their
-caller's loop budget. `sprites.destroy(sprite)` removes a named sprite and
+callback argument to access the new sprite. A destroyed handler can wait: the
+script that destroyed the sprite continues after all handlers finish. When a
+lifespan or `game.onUpdate` destroys the sprite, the whole frame waits. Nested
+callbacks share their caller's loop budget. `sprites.destroy(sprite)` removes a named sprite and
 `sprites.destroyAllSpritesOfKind(kind)` uses a snapshot of kind membership.
 
 Use `sprites.createProjectileFromSide`, `sprites.createProjectileFromSprite`
@@ -4745,8 +4747,7 @@ When a project uses `sprite.image`, the compiler materializes authored
 artwork in the bounded image heap. Named image bindings retain their
 shared image. Each evaluation of an inline literal or direct gallery
 lookup yields an independent image. Existing runtime Image values
-keep their identity when assigned to a sprite. An expired Sprite
-binding reports an authored diagnostic when read.
+keep their identity when assigned to a sprite.
 
 ```sh
 node scripts/probes/arcade-linux-aot/verify-sprite-images.mjs /tmp/arcade-sprite-images
@@ -5139,6 +5140,59 @@ These forms stay refused with an exact diagnostic:
 - drawing on `screen` outside a paint callback
 - a handler registered repeatedly in a loop that uses that loop's local variables
 - `assets.image` names from a saved companion file in the older image format
+
+### Nested lists and lifecycle waits audit
+
+`sprites.onDestroyed` and `sprite.onDestroyed` handlers can pause, show a dialog or
+play blocking music. A program can still read and change a destroyed sprite while a
+variable, list or callback refers to it.
+
+Programs can also use:
+
+- lists of lists, `filter`, `map`, `some` and `every`, and `++` or `+=` on a list
+  element
+- lists of number tuples. Pinned PXT stops when a program indexes such a tuple
+  directly, but native does not
+- variables whose type comes from a later assignment
+- several declarations in one statement, private enums and sprites in a namespace,
+  and a function called where it is written
+- procedures that wait and return a Boolean, inside an `if`
+- fractional countdowns, `control.millis()`, `control.runInBackground` and player
+  score colors
+- up to 256 tilemaps
+- very large accelerations and frictions, which wrap to 32 bits as in PXT
+
+The audit verified all 1,199 archived input hashes. Native smoke passed
+for 648 projects. No prior pass was lost and 636 of the 637 prior
+frame-hash sets matched. `Luciano0921/dungeon-proyect` changed and now gives the
+same first and last smoke frames as PXT, because a program whose tile handler waits
+runs a frame every 20 ms. Pinned offline PXT built each new native pass.
+
+- `pslib-cz/2020p2web-makecode-project-olirezn019`
+- `calavia-org/penguins`
+- `Noahscratch493/timer`
+- `IanOstrom/arkanoid-clone`
+- `valgolei/plateforme`
+- `jch/monkey-madness--ghouls--ghosts`
+- `crazyboy1243/block-craft`
+- `RotomReploid/hey-now-here-is-my-song`
+- `felixtsu/arcade-reversi`
+- `vicstup/randomfall`
+- `Devon-Grder/arkanoid-project`
+
+`sellorm/xmas_adventure` now builds and stops on a null sprite when a button is
+pressed during its startup pause. Pinned PXT stops there too.
+
+The original Vaisseau now leaves its title and reaches zero health at the same time
+as PXT. It was 40 ms early before.
+
+These differ from PXT or stay refused:
+
+- `sprites.onCreated` handlers that wait
+- object literals with fixed fields, and lists of them
+- paint callbacks that call procedures which change the game
+- native reports a contact in the first frame, one frame before PXT
+- two tiles with the same pixels count as the same tile
 
 ## Packed image literals and procedure parameters
 
