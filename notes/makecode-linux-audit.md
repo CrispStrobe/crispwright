@@ -7,13 +7,13 @@ for the previous decisions and outstanding semantic details.
 
 ## Baseline and inputs
 
-The recursion and unused code batch follows `dd6028b3`. In its audit, 621 of 1,199
-original cycle112 Arcade projects passed the Linux native smoke schedule. The
-other results were 207 lowering failures, 154 project or dependency failures,
-207 empty programs, and 10 runtime failures. All project hashes and the 603
-prior native frame-hash sets matched. The eighteen new successes built with the
-pinned offline PXT compiler. The previous baseline was 603 at
-`dd6028b3fab46f46189c7975c49d603fd21bcd1f` (PR #2985).
+The score waits batch follows `28c6891c`. In its audit, 637 of 1,199 original
+cycle112 Arcade projects passed the Linux native smoke schedule. The other results
+were 191 lowering failures, 154 project or dependency failures, 207 empty programs,
+and 10 runtime failures. All project hashes and the 621 prior native frame-hash sets
+matched. The sixteen new successes built with the pinned offline PXT compiler. The
+previous baseline was 621 at `28c6891c2d8a47c0879f5d78ae6424a8580415aa` (PR #2989).
+Eight of the ten runtime failures also stop with a null reference in pinned PXT.
 
 - Corpus input is the staged cycle112 `corpus.jsonl` with its neighboring
   `projects/*/files.json` tree. Use the existing VPS staging tree at
@@ -23,7 +23,7 @@ pinned offline PXT compiler. The previous baseline was 603 at
   project paths relative to the manifest and checks the sorted file-map hash
   against each manifest entry.
 - Use `current.json` and `SHA256SUMS` from the last verified run under
-  `/mnt/storage/brickwright-corpora/native-linux-audit/2026-12-23-arcade-recursion-gaps`.
+  `/mnt/storage/brickwright-corpora/native-linux-audit/2026-12-23-arcade-score-waits`.
   If storage is unavailable, wait for the mount or regenerate the baseline at
   the merged commit above in an isolated checkout with the same corpus and pins.
   Record where the baseline came from.

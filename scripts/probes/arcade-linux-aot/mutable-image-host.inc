@@ -294,26 +294,25 @@ void game_draw_image_circle(const struct arcade_image *image, int32_t x, int32_t
     refresh_image_sprites(item);
 }
 
-void game_draw_image_line(const struct arcade_image *image, int32_t start_x, int32_t start_y,
+static bool draw_image_line(struct owned_image *item, int32_t start_x, int32_t start_y,
         int32_t end_x, int32_t end_y, int32_t color, const char *source, int line) {
+    const struct arcade_image *image = &item->image;
     int64_t x0 = start_x, y0 = start_y, x1 = end_x, y1 = end_y;
     if (x1 < x0) {
         x0 = end_x; y0 = end_y; x1 = start_x; y1 = start_y;
     }
     const int64_t width = x1 - x0, height = y1 - y0;
-    struct owned_image *item = writable_image(image, source, line);
     if (!height || !width) {
         const int64_t left = x0 < 0 ? 0 : x0;
         const int64_t right = x1 >= image->width ? image->width - 1 : x1;
         const int64_t low_y = y0 < y1 ? y0 : y1, high_y = y0 < y1 ? y1 : y0;
         const int64_t top = low_y < 0 ? 0 : low_y;
         const int64_t bottom = high_y >= image->height ? image->height - 1 : high_y;
-        if (left <= right && top <= bottom &&
+        return left <= right && top <= bottom &&
             fill_image_region(item, (int32_t)left, (int32_t)top, (int32_t)(right - left + 1),
-                (int32_t)(bottom - top + 1), color, source, line)) refresh_image_sprites(item);
-        return;
+                (int32_t)(bottom - top + 1), color, source, line);
     }
-    if (x1 < 0 || x0 >= image->width) return;
+    if (x1 < 0 || x0 >= image->width) return false;
     if (x0 < 0) {
         y0 -= game_to_int32((double)height * x0 / width);
         x0 = 0;
@@ -323,7 +322,7 @@ void game_draw_image_line(const struct arcade_image *image, int32_t start_x, int
         x1 = image->width - 1;
     }
     if (y0 < y1) {
-        if (y0 >= image->height || y1 < 0) return;
+        if (y0 >= image->height || y1 < 0) return false;
         if (y0 < 0) {
             x0 -= game_to_int32((double)width * y0 / height);
             y0 = 0;
@@ -333,7 +332,7 @@ void game_draw_image_line(const struct arcade_image *image, int32_t start_x, int
             y1 = image->height;
         }
     } else {
-        if (y1 >= image->height || y0 < 0) return;
+        if (y1 >= image->height || y0 < 0) return false;
         if (y1 < 0) {
             x1 -= game_to_int32((double)width * y1 / height);
             y1 = 0;
@@ -354,7 +353,7 @@ void game_draw_image_line(const struct arcade_image *image, int32_t start_x, int
     const int64_t major = steep ? y1 - y0 : x1 - x0;
     const int64_t cross = steep ? x1 - x0 : y1 - y0;
     const int64_t limit = steep ? image->height : image->width;
-    if (major < 0 || major > limit) return;
+    if (major < 0 || major > limit) return false;
     const int64_t minor = llabs(cross);
     const int64_t primary_step = steep ? image->width : 1;
     const int64_t secondary_step = (steep ? 1 : image->width) * (cross < 0 ? -1 : 1);
@@ -371,7 +370,13 @@ void game_draw_image_line(const struct arcade_image *image, int32_t start_x, int
         pixel += primary_step;
         error += 2 * minor;
     }
-    refresh_image_sprites(item);
+    return true;
+}
+
+void game_draw_image_line(const struct arcade_image *image, int32_t start_x, int32_t start_y,
+        int32_t end_x, int32_t end_y, int32_t color, const char *source, int line) {
+    struct owned_image *item = writable_image(image, source, line);
+    if (draw_image_line(item, start_x, start_y, end_x, end_y, color, source, line)) refresh_image_sprites(item);
 }
 
 struct polygon_point { int32_t x, y; };
@@ -435,10 +440,9 @@ void game_fill_image_polygon4(const struct arcade_image *image, const int32_t po
     if (changed) refresh_image_sprites(target);
 }
 
-void game_draw_image_rect(const struct arcade_image *image, int32_t x, int32_t y, int32_t width,
+static bool draw_image_rect(struct owned_image *item, int32_t x, int32_t y, int32_t width,
         int32_t height, int32_t color, const char *source, int line) {
-    struct owned_image *item = writable_image(image, source, line);
-    if (!width || !height) return;
+    if (!width || !height) return false;
     // MakeCode's rectangle helper packs and clamps each line endpoint.
     const int x0 = arcade_clamp(-30000, 30000, x);
     const int y0 = arcade_clamp(-30000, 30000, y);
@@ -450,7 +454,47 @@ void game_draw_image_rect(const struct arcade_image *image, int32_t x, int32_t y
     changed |= fill_image_region(item, left, bottom, right - left + 1, 1, color, source, line);
     changed |= fill_image_region(item, left, top, 1, bottom - top + 1, color, source, line);
     changed |= fill_image_region(item, right, top, 1, bottom - top + 1, color, source, line);
-    if (changed) refresh_image_sprites(item);
+    return changed;
+}
+
+void game_draw_image_rect(const struct arcade_image *image, int32_t x, int32_t y, int32_t width,
+        int32_t height, int32_t color, const char *source, int line) {
+    struct owned_image *item = writable_image(image, source, line);
+    if (draw_image_rect(item, x, y, width, height, color, source, line)) refresh_image_sprites(item);
+}
+
+// Paint handlers draw the same shapes as images, then copy the marked pixels to the screen.
+static struct owned_image *paint_shape(void) {
+    static struct owned_image *shape;
+    if (!shape) {
+        shape = calloc(1, sizeof(*shape) + WIDTH * HEIGHT);
+        if (!shape) {
+            SDL_OutOfMemory();
+            fail("Draw Arcade paint shape");
+        }
+        shape->image = (struct arcade_image){WIDTH, HEIGHT, shape->pixels};
+    }
+    memset(shape->pixels, 0, WIDTH * HEIGHT);
+    return shape;
+}
+
+static void show_paint_shape(void *target, const struct owned_image *shape, int32_t ink) {
+    color(target, (unsigned)ink & 15);
+    for (int index = 0; index < WIDTH * HEIGHT; index++) {
+        if (shape->pixels[index] && SDL_RenderDrawPoint(target, index % WIDTH, index / WIDTH) < 0) {
+            fail("Draw Arcade paint shape");
+        }
+    }
+}
+
+void game_render_line(void *target, int32_t x0, int32_t y0, int32_t x1, int32_t y1, int32_t ink) {
+    struct owned_image *shape = paint_shape();
+    if (draw_image_line(shape, x0, y0, x1, y1, 1, __FILE__, __LINE__)) show_paint_shape(target, shape, ink);
+}
+
+void game_render_rect(void *target, int32_t x, int32_t y, int32_t width, int32_t height, int32_t ink) {
+    struct owned_image *shape = paint_shape();
+    if (draw_image_rect(shape, x, y, width, height, 1, __FILE__, __LINE__)) show_paint_shape(target, shape, ink);
 }
 
 void game_draw_image(const struct arcade_image *image, const struct arcade_image *from,

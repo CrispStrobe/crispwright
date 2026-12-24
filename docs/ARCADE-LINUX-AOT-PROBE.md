@@ -3419,9 +3419,9 @@ Production source tested at `4ab0dac4515c45a32159cfe2b4bc6ffb98761ea8`.
 - After the wait, any later players and the countdown get their turn. The
   sprites above the HUD are then drawn and the frame is shown. The next frame
   covers the elapsed time.
-- `info.onScore` callbacks that wait are still refused. They suspend the
-  script that changed the score. Sprite movement that waits on a tile
-  callback is also refused inside a waiting HUD callback.
+- `info.onScore` callbacks that wait suspend the script that changed the score
+  (see [score waits](#score-waits-and-single-gaps-audit)). Sprite movement that
+  waits on a tile callback is still refused inside a waiting HUD callback.
 - MakeCode first shows `game.ask` on its next 200 ms screen flush. The
   native host shows it at once. The confirmation replay skips those frames.
 
@@ -5028,7 +5028,7 @@ These forms stay refused with an exact diagnostic:
 - scaling a sprite in a wall handler, or the overlapping sprite in its own tile
   handler, where PXT calls the handler again until the stack overflows
 - using a local variable of the outer handler in a nested one
-- waits in `sprites.onDestroyed`, `sprites.onCreated` and `info.onScore` handlers
+- waits in `sprites.onDestroyed` and `sprites.onCreated` handlers
 - `Tremolo` together with `music.setVolume`
 - more than 32 distinct overlap handlers
 
@@ -5087,6 +5087,58 @@ These forms stay refused with an exact diagnostic:
   or one in a multiplayer game
 - startup code that waits or ends the game before `game.onGameOver`
 - a randomized sound kept in a variable
+
+### Score waits and single gaps audit
+
+An `info.onScore` handler can pause, show a dialog or play blocking music. The
+script that changed the score waits until the handler returns, as in PXT. Crossed
+thresholds run in registration order, and a second handler for the same threshold
+replaces the first in place.
+
+Programs can also use:
+
+- `pauseUntil` in procedures that a handler calls, `game.waitAnyButton`, and a call
+  that waits as the argument of another call
+- `scene.createRenderable`, and locals, loops and built text in paint callbacks
+- `sprite.onDestroyed` for one sprite
+- class references that start as `null` or are tested as a condition
+- `effects.ParticleEffect` and optional `tiles.Location` parameters
+- an animation interval from any number
+- `assets.tilemap` names, and an invalid packed image that is never used
+- editor melody notes with an octave, and song notes with a velocity
+- an emoji in dialog text, which takes the blank space that PXT leaves
+- `game.stats`, `control.simmessages`, and a namespace parameter with the name of a
+  later global
+- a Python class that only holds numbers
+
+The audit verified all 1,199 archived input hashes. Native smoke passed
+for 637 projects. No prior pass was lost and all 621 prior frame-hash sets
+matched. Pinned offline PXT built each new native pass.
+
+- `Lalithprashu/rally-master`
+- `DeveloperTryingToCodeLikeOtherOfThem/rotating-sprites-positions`
+- `clampert/galga`
+- `Kikketer/arcade-testshare`
+- `firewolfz5/space-project`
+- `llyorshch/jumpy-platformer-base`
+- `SzucsKar/treasurehunter`
+- `EdwardTheLegend/jumpy-platformer`
+- `mrgrindnonstop/bleh---copy`
+- `Soon-pyt/Jogoecogrupomelhor`
+- `JollyGreenFrogs/make_code_playing-around`
+- `JonWoessner/jumpy-platformer`
+- `killercraft-thecoder/confusing`
+- `wangkekekexili/SpaceShooter`
+- `niky19/celsius-to-farenheit`
+- `frederkt/flappy`
+
+These forms stay refused with an exact diagnostic:
+
+- waits in `sprites.onDestroyed`, `sprites.onCreated` and `sprite.onDestroyed`
+  handlers
+- drawing on `screen` outside a paint callback
+- a handler registered repeatedly in a loop that uses that loop's local variables
+- `assets.image` names from a saved companion file in the older image format
 
 ## Packed image literals and procedure parameters
 

@@ -169,6 +169,5 @@ for (const [name, source, frames, events, skipped = []] of cases) {
 }
 assert.deepEqual(failures, []);
 // Score events still run inside the score write.
-assert.throws(() => lowerArcadeProbe('info.onScore(1, () => { pause(100) })\ninfo.setScore(1)', 'main.ts'));
 await writeFile(join(output, 'receipt.json'), JSON.stringify({proofs}, null, 2) + '\n');
 console.log(`${proofs.length} waiting HUD replays matched pinned PXT.`);

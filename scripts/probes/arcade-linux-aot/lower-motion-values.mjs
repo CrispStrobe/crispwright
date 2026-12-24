@@ -112,6 +112,12 @@ export function motionValueDeclarations (ts, file, coordinates, arithmetic, proc
             ts.isFunctionDeclaration(declaration.parent) && declaration.type?.getText(file) === 'tiles.Location');
     }
 
+    // Images and tilemap data share size and scale names with sprites, but keep whole numbers.
+    function wholeSize (node) {
+        const declaration = ts.isIdentifier(node) && binding(node);
+        return ['Image', 'tiles.TileMapData'].includes(declaration?.type?.getText(file));
+    }
+
     if (loweredClasses) {
         for (const statement of file.statements) {
             const namespace = ts.isModuleDeclaration(statement) && ts.isIdentifier(statement.name) &&
@@ -298,7 +304,7 @@ export function motionValueDeclarations (ts, file, coordinates, arithmetic, proc
         }
         if (ts.isParenthesizedExpression(node) || isAnyAssertion(ts, node)) return readsMotion(node.expression);
         if (ts.isPropertyAccessExpression(node) && !node.questionDotToken) {
-            return coordinates.has(node.name.text) || motion.has(variable(node)) ||
+            return coordinates.has(node.name.text) && !wholeSize(node.expression) || motion.has(variable(node)) ||
                 ['column', 'row'].includes(node.name.text) && storedLocation(node.expression) || (node.name.text === 'PI' &&
                 ts.isIdentifier(node.expression) && node.expression.text === 'Math' && !binding(node.expression));
         }

@@ -149,6 +149,7 @@ static struct arcade_sprite {
     uint32_t data_present, data_boolean, data_string;
     struct arcade_text_value *data_text;
     bool has_lifespan, has_action;
+    void (*destroy_handler)(unsigned);
     unsigned flags, obstacles, dialog_depth;
     bool alive, detached, clipping, destroying, destroyed, draw_only;
     // A scene can animate a sprite belonging to a covered scene.
@@ -1021,6 +1022,19 @@ static void dispatch_sprite_event(unsigned slot, const struct lifecycle_handler 
     borrowed_overlap_slots = previous_borrows;
 }
 
+// A sprite's own handler runs before the handlers of its kind.
+static void dispatch_sprite_destroyed(unsigned slot, unsigned depth) {
+    if (sprites[slot].destroy_handler) {
+        const struct lifecycle_handler own = {sprites[slot].kind, sprites[slot].destroy_handler};
+        dispatch_sprite_event(slot, &own, 1);
+    }
+    dispatch_sprite_event(slot, sprite_events[depth].destroyed, sprite_events[depth].destroyed_count);
+}
+
+void game_on_sprite_destroyed(unsigned slot, void (*callback)(unsigned)) {
+    sprites[slot].destroy_handler = callback;
+}
+
 static void remove_kind_membership(struct scene_kinds *scene, unsigned index) {
     scene->count--;
     memmove(scene->entries + index, scene->entries + index + 1,
@@ -1354,8 +1368,7 @@ static void retire_sprite(unsigned slot, bool notify) {
         clear_legacy_speech(sprite);
     }
     if (notify) {
-        const struct lifecycle_handlers *events = &sprite_events[depth];
-        dispatch_sprite_event(slot, events->destroyed, events->destroyed_count);
+        dispatch_sprite_destroyed(slot, depth);
     }
     if (text) {
         free(text->pixels);
@@ -1376,8 +1389,7 @@ static void destroy_sprite_in_scene(unsigned slot) {
             unlink_sprite_memberships(slot);
             if (!sprite->detached) unlink_sprite(slot);
             sprite->detached = sprite->destroyed = true;
-            const struct lifecycle_handlers *events = &sprite_events[depth];
-            dispatch_sprite_event(slot, events->destroyed, events->destroyed_count);
+            dispatch_sprite_destroyed(slot, depth);
         } else {
             retire_sprite(slot, true);
         }
@@ -1389,8 +1401,7 @@ static void destroy_sprite_in_scene(unsigned slot) {
     struct scene_kinds *scene = &sprite_kinds[depth];
     const unsigned member = find_kind_membership(scene, slot, sprite->kind);
     if (member < scene->count) remove_kind_membership(scene, member);
-    const struct lifecycle_handlers *events = &sprite_events[depth];
-    dispatch_sprite_event(slot, events->destroyed, events->destroyed_count);
+    dispatch_sprite_destroyed(slot, depth);
 }
 
 void game_destroy(unsigned slot) {
@@ -1634,13 +1645,17 @@ void game_start_ref_image_animation(struct arcade_sprite_ref ref, const struct a
     start_ref_image_animation(ref, frames, NULL, count, interval, loop, source, line);
 }
 
-void game_start_list_image_animation(struct arcade_sprite_ref ref, struct arcade_list *frames, int32_t interval,
-        bool loop, const char *source, int line) {
+unsigned game_animation_interval(int32_t interval, const char *source, int line) {
     if (interval < 0 || interval > 60000) {
         SDL_SetError("%s:%d: Arcade frame interval must be between 0 and 60000 ms", source, line);
         fail("Animate Arcade sprite");
     }
-    start_ref_image_animation(ref, NULL, frames, 0, interval ? (unsigned)interval : 500, loop, source, line);
+    return interval ? (unsigned)interval : 500;
+}
+
+void game_start_list_image_animation(struct arcade_sprite_ref ref, struct arcade_list *frames, int32_t interval,
+        bool loop, const char *source, int line) {
+    start_ref_image_animation(ref, NULL, frames, 0, game_animation_interval(interval, source, line), loop, source, line);
 }
 
 void game_stop_ref_image_animation(struct arcade_sprite_ref ref, const char *source, int line) {
@@ -6454,7 +6469,7 @@ static void draw_hud(SDL_Renderer *renderer) {
 #include "status-bar-host.inc"
 #include "finish-host.inc"
 
-enum { MAX_RENDER_CALLBACKS = 16, ON_PAINT_Z = -20, ON_SHADE_Z = 80 };
+enum { MAX_RENDER_CALLBACKS = 16 };
 static struct render_callback {
     void (*run)(void *, void *);
     void *locals;
@@ -6463,13 +6478,13 @@ static struct render_callback {
 } render_callbacks[MAX_RENDER_CALLBACKS];
 static unsigned render_callback_count;
 
-void game_register_render_callback(void (*run)(void *, void *), bool shade, void *locals) {
+void game_register_render_callback(void (*run)(void *, void *), int32_t z, void *locals) {
     if (render_callback_count == MAX_RENDER_CALLBACKS) {
         SDL_SetError("Too many Arcade render callbacks");
         fail("Register Arcade render callback");
     }
     render_callbacks[render_callback_count++] = (struct render_callback){
-        run, locals, ++sprite_generation, shade ? ON_SHADE_Z : ON_PAINT_Z
+        run, locals, ++sprite_generation, z
     };
     take_scene_id();
 }
@@ -6860,7 +6875,7 @@ struct arcade_fiber {
     unsigned step;
     struct arcade_button_queue queue;
     bool repeat, after_frame, controller, continue_under_dialog, timer, timed_pause;
-    bool color_wait, parallel, timeout_callback;
+    bool color_wait, button_wait, parallel, timeout_callback;
     // The last pause was queued before the forever worker's own pause for the same tick.
     bool before_worker;
 };
@@ -7728,6 +7743,26 @@ bool game_fiber_wait_for_color(struct arcade_fiber *fiber, unsigned step) {
     return true;
 }
 
+// The script resumes on the next press of any button, not on one already held.
+bool game_fiber_wait_for_button(struct arcade_fiber *fiber, unsigned step) {
+    fiber->step = step;
+    suspend_tile_handler(fiber, false);
+    schedule_fiber(fiber, UINT64_MAX, false);
+    fiber->button_wait = true;
+    return true;
+}
+
+static void resume_button_waiters(void) {
+    for (unsigned index = 0; index < MAX_FIBERS + 2; ++index) {
+        struct arcade_fiber *fiber = index < MAX_FIBERS ? &fibers[index] :
+            index == MAX_FIBERS ? &startup_script : &frame_script;
+        if (!fiber->order || !fiber->button_wait) continue;
+        fiber->button_wait = false;
+        schedule_fiber(fiber, clock_millis, false);
+        fiber->timed_pause = true;
+    }
+}
+
 void game_after_frame_then(void (*resume)(void)) {
     struct arcade_fiber *fiber = reserve_fiber();
     *fiber = (struct arcade_fiber){.continuation = resume};
@@ -8422,6 +8457,7 @@ static void dispatch_input_changes(unsigned index, unsigned before) {
         if (!(changes & bit)) continue;
         const bool down = (after & bit) != 0;
         button_repeats[index][button] = (struct button_repeat){0};
+        if (down) resume_button_waiters();
         if (hud.game_over) {
             if (down && show_finish && clock_millis - finish_opened_at >= ENDING_INPUT_MS) restart_requested = true;
             continue;

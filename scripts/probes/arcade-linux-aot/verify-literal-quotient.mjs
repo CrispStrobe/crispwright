@@ -20,8 +20,8 @@ controller.right.onEvent(ControllerButtonEvent.Pressed, () => {
 `;
 for (const divisor of ['0', 'base']) {
     assert.throws(() => lowerArcadeProbe(
-        'let base = 3\nlet area = (base + 4) / ' + divisor + ' * 5'),
-    /supported integer or Boolean expression/);
+        'let base = 3\nlet area = (base + 4) / ' + divisor + ' * 5\nscene.setBackgroundColor(area)'),
+    /Expected an Arcade number value/);
 }
 const {output, replay} = await createGameplayReplay(import.meta.url, {
     compareSprites (frame, _sample, _name, index) {

@@ -632,9 +632,20 @@ export function lowerScalarClasses (ts, input, refuse) {
         return (ts.isIfStatement(parent) && parent.expression === term) ||
             (ts.isPrefixUnaryExpression(parent) && parent.operator === ts.SyntaxKind.ExclamationToken);
     };
+    // A reference in a condition tests whether it holds an instance.
+    const isReferenceTest = node => {
+        const parent = node.parent;
+        if (ts.isParenthesizedExpression(parent)) return isReferenceTest(parent);
+        if (ts.isIfStatement(parent) || ts.isWhileStatement(parent) || ts.isDoStatement(parent)) return parent.expression === node;
+        if (ts.isConditionalExpression(parent) || ts.isForStatement(parent)) return parent.condition === node;
+        if (ts.isPrefixUnaryExpression(parent)) return parent.operator === ts.SyntaxKind.ExclamationToken;
+        return ts.isBinaryExpression(parent) && isReferenceTest(parent) &&
+            [ts.SyntaxKind.AmpersandAmpersandToken, ts.SyntaxKind.BarBarToken].includes(parent.operatorToken.kind);
+    };
+    const testedReferences = new Set();
     const validUse = (node, cls) => {
         const parent = node.parent;
-        if (staticRefCondition(node)) return true;
+        if (staticRefCondition(node) || isReferenceTest(node)) return true;
         if (ts.isExpressionStatement(parent) && classArrayRemovalType(node)) return true;
         if (ts.isPropertyAccessExpression(parent) && parent.expression === node) return true;
         if (ts.isParenthesizedExpression(parent)) return validUse(parent, cls);
@@ -963,11 +974,13 @@ export function lowerScalarClasses (ts, input, refuse) {
                 refuse(node, 'Initialize an Arcade class array with a literal or an alias of the same element class.');
             }
             const declared = node.type && classType(node.type);
-            if (declared && ((node.initializer && !assignable(classValue(node.initializer), declared)) ||
+            if (declared && ((node.initializer && !(ts.isVariableDeclaration(node) && isNull(node.initializer)) && !assignable(classValue(node.initializer), declared)) ||
                     (!node.initializer && ts.isVariableDeclaration(node) && iterationClass(node) !== declared))) {
                 refuse(node, 'Initialize an Arcade class reference with an instance of its declared class.');
             }
         }
+        if (ts.isVariableDeclaration(node.parent) && node.parent.initializer === node && isNull(node) &&
+                node.parent.type && classType(node.parent.type)) return [emit(nullSlot)];
         if (ts.isReturnStatement(node)) {
             for (let block = node.parent; block; block = block.parent) {
                 if (!ts.isFunctionLike(block)) continue;
@@ -1087,6 +1100,12 @@ export function lowerScalarClasses (ts, input, refuse) {
         const instance = (ts.isIdentifier(node) || ts.isPropertyAccessExpression(node) || ts.isCallExpression(node) ||
             ts.isElementAccessExpression(node) || ts.isConditionalExpression(node)) && !ts.isDeclarationName(node) && classValue(node);
         if (instance && !validUse(node, instance)) refuse(node, 'Keep an Arcade scalar class instance in a typed reference.');
+        if (instance && !staticRefCondition(node) && isReferenceTest(node) && !testedReferences.has(node)) {
+            testedReferences.add(node);
+            const test = join([emit('('), render(node), emit(' != ' + nullSlot + ')')]);
+            testedReferences.delete(node);
+            return test;
+        }
         if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression)) {
             const receiver = node.expression.expression;
             const owner = staticReceiver(receiver);

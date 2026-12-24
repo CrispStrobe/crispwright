@@ -44,7 +44,7 @@ assert.throws(() => lowerArcadeProbe(fixture + '\nconst escaped = Counters.Share
 assert.throws(() => lowerArcadeProbe(fixture + '\nconst escaped = new Counters.Shared()'),
     /private constructor from within that class/);
 assert.throws(() => lowerArcadeProbe(fixture.replace('if (!Shared.instance)', 'if (!this.instance)')),
-    /Keep an Arcade scalar class instance in a typed reference/);
+    /Read a declared class field or getter, or call a method directly/);
 const {output, replay} = await createGameplayReplay(import.meta.url);
 const result = await replay('static-class-singletons', fixture, 13,
     {3: '+a', 5: '-a', 8: '+b', 10: '-b'});

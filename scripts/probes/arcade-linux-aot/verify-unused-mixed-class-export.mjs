@@ -28,7 +28,7 @@ const references = [
     'Choices.choose(choice, false)',
     'const alias = Choices.choose',
     'Choices["choose"](choice, false)',
-    'namespace Choices { export function uses(value: Value) { return choose(value, false) } }'
+    'namespace Choices { export function uses(value: Value) { return choose(value, false) } }\nChoices.uses(choice)'
 ];
 for (const reference of references) {
     assert.throws(() => lowerArcadeProbe(fixture + '\n' + reference), /Keep an Arcade scalar class instance in a typed reference/);
