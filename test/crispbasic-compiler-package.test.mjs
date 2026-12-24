@@ -7,7 +7,7 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import test from 'node:test';
-import {packageCrispBasicCompiler} from '../scripts/package-crispbasic-compiler.mjs';
+import {packageCrispBasicCompiler, passingFetchFailure} from '../scripts/package-crispbasic-compiler.mjs';
 
 async function fixture(t, {gitEnv = process.env} = {}) {
     const directory = await mkdtemp(path.join(tmpdir(), 'crispbasic-compiler-package-'));
@@ -138,4 +138,13 @@ test('the lock must cover each compiler module import before new assets replace 
     f.lock.files['src/compiler/../../out.mjs'] = identity(helper);
     await writeFile(f.options.lockPath, JSON.stringify(f.lock));
     await assert.rejects(packageCrispBasicCompiler(f.options), /unsupported asset path/);
+});
+
+test('only passing server and connection failures are fetched again', () => {
+    for (const message of ["fatal: unable to access 'https://github.com/x.git/': The requested URL returned error: 403",
+        'The requested URL returned error: 503', 'Could not resolve host: github.com', 'fatal: early EOF']) {
+        assert.match(message, passingFetchFailure);
+    }
+    for (const message of ['The requested URL returned error: 404', 'fatal: remote error: upload-pack: not our ref',
+        'spawn git ENOENT']) assert.doesNotMatch(message, passingFetchFailure);
 });
