@@ -430,7 +430,7 @@ service with `BW_COWGOL_COMPILE_ENDPOINT` and the target list with
 
 ## Oracles the tiers rest on (cw-board census at the pinned sha)
 
-Joined from `docs/generated/cw-board-census.json` (cw-board `b6a36500c`, read 2026-12-24).
+Joined from `docs/generated/cw-board-census.json` (cw-board `2bd0f12e1`, read 2026-12-24).
 **standing** = cw-board's CI runs the oracle on every push (the census reports cw-board's gates only — a cell whose
 standing check lives in lite's own CI, like the labwired heavy tier, says so in its row); **recorded** = CI does not run it,
 but the input ships in the pinned cw-board tree; **absent** = an optional input outside that tree (vectors, host tools,

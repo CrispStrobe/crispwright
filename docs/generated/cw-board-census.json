@@ -2,7 +2,7 @@
   "schema": 1,
   "source": {
     "repo": "https://github.com/CrispStrobe/cw-board",
-    "sha": "b6a36500cf5f92f66b0687cd23508f503fc8d792",
+    "sha": "2bd0f12e17e258546ec4b5e9fbee466bf400a0f9",
     "read": "2026-12-24"
   },
   "rows": [
@@ -113,9 +113,26 @@
         "test/harris-native-phase-components.test.mjs",
         "test/harris-native-producer-counters.test.mjs",
         "test/harris-native-phase-schedule.test.mjs",
-        "test/harris-native-phase-end-seam.test.mjs"
+        "test/harris-native-phase-end-seam.test.mjs",
+        "test/i80386dx-com1-cli.test.mjs",
+        "test/i80386dx-native-bus.test.mjs",
+        "test/i80386dx-native-memory-region.test.mjs",
+        "test/i80386dx-native-pit.test.mjs",
+        "test/i80386dx-native-uart.test.mjs"
       ],
       "what": "Locally built owned native wired-kernel prototype. Enables differential checks against our JavaScript net, memory and phase implementations; not an independent CPU oracle or full-board capacity proof."
+    },
+    {
+      "id": "386dx-freedos-floppy",
+      "kind": "fixture",
+      "present": false,
+      "ciAvailable": false,
+      "ci": "no — ordinary CI has no such image; only the FreeDOS check skips, while the other drawn-circuit checks in that file run.",
+      "via": "tried $I80386DX_FREEDOS_IMAGE",
+      "gates": [
+        "test/eng-22-386dx-board.test.mjs"
+      ],
+      "what": "Bootable FreeDOS floppy image whose shell runs on COM1. Enables the breadboarded 386DX comparison with the stock wiring from reset to A:\\> and through VER; not an independent CPU oracle."
     },
     {
       "id": "8086-vectors",
