@@ -10,7 +10,7 @@ import {CONTROLLER_MATH, DARTS_MATH, MOTION_MATH, RANDOM_RANGE_MATH, SPRITE_UTIL
 import {lowerMovementPath} from './lower-movement.mjs';
 import {captureButtonArguments, nameRandomPicks} from './lower-captures.mjs';
 import {lowerRecords} from './lower-records.mjs';
-import {lowerScalarClasses} from './lower-scalar-classes.mjs';
+import {isSdkSpriteMember, lowerScalarClasses} from './lower-scalar-classes.mjs';
 import {nameInferredTypes} from './lower-types.mjs';
 import {ARCADE_COLOR_SPEC, ARCADE_COLOR_V013_SPEC, ARCADE_TEXT_SPEC, ARCADE_TIMERS_SPEC, arcadeProjectAssetLookup, arcadeProjectSources, isArcadeBackgroundScrollDependency, isArcadeColorDependency, isArcadeHostDependency, isArcadeSpriteDataDependency, isArcadeSpriteUtilDependency, isArcadeTilemapsDependency, usesLegacyArcadeStatusBar} from './project.mjs';
 import {lowerArcadeTilemap, lowerProjectTilemap, paletteIndex} from './lower-tilemap.mjs';
@@ -890,7 +890,8 @@ function unusedDeclarations (file) {
     const mention = node => {
         if (ts.isIdentifier(node) || ts.isStringLiteralLike(node)) mentioned.add(node.text);
         ts.forEachChild(node, child => {
-            if (ts.isClassDeclaration(node) && ts.isMethodDeclaration(child) && ts.isIdentifier(child.name)) {
+            if (ts.isClassDeclaration(node) && ts.isMethodDeclaration(child) && ts.isIdentifier(child.name) &&
+                    !(node.heritageClauses && isSdkSpriteMember(child.name.text))) {
                 unused.push({node: child, names: [child.name.text]});
             } else {
                 mention(child);

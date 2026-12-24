@@ -48,9 +48,9 @@ controller.B.onEvent(ControllerButtonEvent.Pressed, function () {
 `;
 
 assert.throws(() => lowerArcadeProbe(source.replace('private items: Item[];', 'private items: Toolbar[];')),
-    /Initialize each Arcade class array field/);
-assert.throws(() => lowerArcadeProbe(source.replace('this.items = items;', 'this.syncPosition(); this.items = items;')),
-    /Initialize each Arcade class array field/);
+    /Keep an Arcade class array in a typed binding or supported array operation/);
+// Reading the list before it is assigned compiles, and stops the program like the original does.
+assert.doesNotThrow(() => lowerArcadeProbe(source.replace('this.items = items;', 'this.syncPosition(); this.items = items;')));
 const edges = {3: '+a', 5: '-a', 8: '+b', 10: '-b', 13: '+a', 15: '-a'};
 const result = await replay('class-array-constructor', source, 19, edges);
 assert.equal(new Set([0, 3, 8, 13].map(frame => result.frames[frame].sha256)).size, 4);

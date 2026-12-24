@@ -65,7 +65,8 @@ export function captureButtonArguments (ts, file, isButton) {
             const stored = 'bwAotButtonArgument' + globals.length, copy = stored + 'Copy';
             globals.push(`let ${stored}: ${type} = ${UNSET.get(type)};\n`);
             stores.push(`${stored} = ${name}; `);
-            copies.push(` const ${copy}: ${type} = ${stored};`);
+            copies.push(type === 'Sprite' ? ` let ${copy}: Sprite = null; ${copy} = ${stored};` :
+                ` const ${copy}: ${type} = ${stored};`);
             for (const use of uses) edits.push({start: use.getStart(file), end: use.end, text: copy});
         }
         const start = node.getStart(file), body = callback.body.getStart(file) + 1;

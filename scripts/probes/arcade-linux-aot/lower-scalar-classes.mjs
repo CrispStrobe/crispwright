@@ -17,6 +17,28 @@ declare namespace sprites {
 }
 `;
 
+const sdkSpriteProperties = new Set(['image', 'x', 'y', 'z', 'width', 'height', 'vx', 'vy', 'lifespan', 'left', 'right', 'top', 'bottom',
+    'ax', 'ay', 'fx', 'fy', 'sx', 'sy', 'scale', 'rotation', 'rotationDegrees']);
+const sdkSpriteMethods = new Set(['setImage', 'setPosition', 'destroy', 'setKind', 'kind', 'setVelocity', 'setFlag', 'setStayInScreen',
+    'setBounceOnWall', 'isHittingTile', 'tileKindAt', 'tilemapLocation', 'overlapsWith', 'setScale', 'changeScale', 'say', 'sayText',
+    'startEffect', 'follow', 'onDestroyed']);
+// Sprite and BaseSprite members that the pinned SDK may invoke directly.
+// Unknown internal hooks are also reserved so a class cannot change host dispatch.
+// Speech text belongs to sayRenderer in Arcade 4.2.1, so a Sprite subclass can declare text.
+const sdkSpriteMembers = new Set([
+    ...sdkSpriteProperties, ...sdkSpriteMethods, 'id', 'flags', 'data', 'left', 'top', 'right', 'bottom',
+    'layer', 'ax', 'ay', 'fx', 'fy', 'sx', 'sy', 'anchor', 'scale', 'rotation', 'rotationDegrees',
+    'drawSprite', 'drawDebug', 'drawSay', 'isHittingTile', 'isOutOfScreen', 'isScaled', 'isStatic',
+    'overlapsWith', 'tileHitFrom', 'tileKindAt', 'tilemapLocation', 'onDestroyed', 'destroyHandler',
+    'setBounceOnWall', 'setFlag', 'setHitbox', 'setScale', 'setScaleCore', 'changeScale', 'setStayInScreen',
+    'setVelocity', 'say', 'sayText', 'sayRenderer', 'sayEndTime', 'follow', 'unfollow',
+    'startEffect', 'calcDimensionalHash', 'clearObstacles', 'registerObstacle', 'resetHitbox',
+    'recalcSize', 'toString'
+]);
+const extendableMembers = new Set(['draw', 'update', 'setDimensions', 'hasCustomDimensions']);
+// The SDK can run a member with one of these names, so a class that extends another keeps it.
+export const isSdkSpriteMember = id => id.startsWith('__') || sdkSpriteMembers.has(id) || extendableMembers.has(id);
+
 // Normalize the closed class subset before ordinary procedure lowering.
 // A reference is a stable index into private compiler-owned field storage.
 export function lowerScalarClasses (ts, input, refuse) {
@@ -81,25 +103,6 @@ export function lowerScalarClasses (ts, input, refuse) {
     const hasOnlyExport = node => !node.modifiers?.some(modifier => modifier.kind !== ts.SyntaxKind.ExportKeyword &&
         modifier.kind !== ts.SyntaxKind.AbstractKeyword);
     const plainName = node => node && ts.isIdentifier(node);
-    const sdkSpriteProperties = new Set(['image', 'x', 'y', 'z', 'width', 'height', 'vx', 'vy', 'lifespan', 'left', 'right', 'top', 'bottom',
-        'ax', 'ay', 'fx', 'fy', 'sx', 'sy', 'scale', 'rotation', 'rotationDegrees']);
-    const sdkSpriteMethods = new Set(['setImage', 'setPosition', 'destroy', 'setKind', 'kind', 'setVelocity', 'setFlag', 'setStayInScreen',
-        'setBounceOnWall', 'isHittingTile', 'tileKindAt', 'tilemapLocation', 'overlapsWith', 'setScale', 'changeScale', 'say', 'sayText',
-        'startEffect', 'follow', 'onDestroyed']);
-    // Sprite and BaseSprite members that the pinned SDK may invoke directly.
-    // Unknown internal hooks are also reserved so a class cannot change host dispatch.
-    // Speech text belongs to sayRenderer in Arcade 4.2.1, so a Sprite subclass can declare text.
-    const sdkSpriteMembers = new Set([
-        ...sdkSpriteProperties, ...sdkSpriteMethods, 'id', 'flags', 'data', 'left', 'top', 'right', 'bottom',
-        'layer', 'ax', 'ay', 'fx', 'fy', 'sx', 'sy', 'anchor', 'scale', 'rotation', 'rotationDegrees',
-        'drawSprite', 'drawDebug', 'drawSay', 'isHittingTile', 'isOutOfScreen', 'isScaled', 'isStatic',
-        'overlapsWith', 'tileHitFrom', 'tileKindAt', 'tilemapLocation', 'onDestroyed', 'destroyHandler',
-        'setBounceOnWall', 'setFlag', 'setHitbox', 'setScale', 'setScaleCore', 'changeScale', 'setStayInScreen',
-        'setVelocity', 'say', 'sayText', 'sayRenderer', 'sayEndTime', 'follow', 'unfollow',
-        'startEffect', 'calcDimensionalHash', 'clearObstacles', 'registerObstacle', 'resetHitbox',
-        'recalcSize', 'toString'
-    ]);
-    const extendableMembers = new Set(['draw', 'update', 'setDimensions', 'hasCustomDimensions']);
     const fieldTypes = new Set(['number', 'boolean', 'string', 'Sprite', 'Image', 'Buffer']);
     const classType = node => node && ts.isTypeReferenceNode(node) &&
         registry.get(checker.getSymbolAtLocation(node.typeName));
@@ -838,7 +841,7 @@ export function lowerScalarClasses (ts, input, refuse) {
     const validUse = (node, cls) => {
         const parent = node.parent;
         if (spriteValues.has(node) || staticRefCondition(node) || isReferenceTest(node)) return true;
-        if (ts.isExpressionStatement(parent) && ts.isCallExpression(node)) return true;
+        if (ts.isExpressionStatement(parent) && (ts.isCallExpression(node) || ts.isNewExpression(node))) return true;
         if (ts.isPropertyAccessExpression(parent) && parent.expression === node) return true;
         if (ts.isParenthesizedExpression(parent)) return validUse(parent, cls);
         if (ts.isArrayLiteralExpression(parent)) return assignable(cls, arrayLiteralType(parent));
@@ -1181,7 +1184,7 @@ export function lowerScalarClasses (ts, input, refuse) {
                 name('init') + '(' + slot + passed + ');\nreturn ' + slot + ';\n}\n'));
         }
         for (const [key, method] of methods) {
-            if (dispatched(cls, key) || !method.body) parts.push(renderDispatch(cls, key, emit, parameters, pub));
+            if (method.body && dispatched(cls, key)) parts.push(renderDispatch(cls, key, emit, parameters, pub));
             if (!method.body) continue;
             parts.push(emit(pub + 'function ' + name('method_' + key) + '(' + slot + ': number' +
                 (method.parameters.length ? ', ' : '')), parameters(method.parameters), emit(')' +
@@ -1319,6 +1322,7 @@ export function lowerScalarClasses (ts, input, refuse) {
                 if (privateConstructor(cls.ctor) && ownerOf(node) !== cls) {
                     refuse(node, 'Construct an Arcade class with a private constructor from within that class.');
                 }
+                if (!node.typeArguments?.length && !validUse(node, cls) && usedAsSprite(node, cls)) return join(spriteOf(node, cls, emit));
                 if (node.typeArguments?.length || !validUse(node, cls)) refuse(node, 'Store or pass an Arcade class instance as a typed reference.');
                 return join([emit(qualified(cls, 'create') + '('),
                     intersperse((node.arguments ?? []).map(render), ', ', origin), emit(')')]);
@@ -1563,7 +1567,9 @@ export function lowerScalarClasses (ts, input, refuse) {
                     refuse(node, 'Call an Arcade private method from its declaring class.');
                 }
                 const key = method.member.name.text;
-                const dynamic = !isSuper && (!method.member.body || dispatched(cls, key));
+                // The pinned compiler stops at a call that resolves to a declaration without a body.
+                if (!method.member.body) refuse(node, `Call Arcade method “${key}” through a class that gives it a body.`);
+                const dynamic = !isSuper && dispatched(cls, key);
                 const target = dynamic && !cls.methods.has(key) ? methodRoot(cls, key).owner : method.owner;
                 return join([emit(qualified(target, (dynamic ? 'dispatch_' : 'method_') + key) + '('), isSuper ? emit(slot) : render(receiver),
                     ...node.arguments.flatMap((argument, index) => (anchorType(method.member.parameters[index]?.type) ?
