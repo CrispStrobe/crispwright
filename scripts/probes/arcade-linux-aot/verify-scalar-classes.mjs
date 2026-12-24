@@ -88,7 +88,7 @@ const textDefaults = await replay('scalar-constructor-and-factory-text-defaults'
 const invalid = [
     ['function greet(message: string = "hello"): void {}\ngreet()', /null string or Image for an Arcade parameter default/],
     ['class Clock extends Timer { value: number = 0 }', /Extend a declared Arcade scalar class/],
-    ['class Clock { value: Buffer = null }', /Expected an Arcade Buffer value/],
+    ['class Clock { value: Buffer = null }\nlet c = new Clock()', /Expected an Arcade Buffer value/],
     ['class Clock { value: number = 0 }\nlet c = new Clock()\nlet n: number = c', /typed reference/],
     ['class Clock { value: number = 0 }\nlet c = new Clock()\nlet id = c + 1', /typed reference/],
     ['class Clock { value: number = 0 }\nlet c: Clock = 3', /declared class/],

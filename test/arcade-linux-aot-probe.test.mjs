@@ -749,7 +749,7 @@ step()
     const spare = 'let spare: any = null\n';
     const c = lowerArcadeProbe(unused + live, 'unused.ts');
     assert.match(c, /#line 12 "unused\.ts"/);
-    assert.throws(() => lowerArcadeProbe(unused, 'library.ts'), /^Error: library\.ts:7:1 /);
+    assert.throws(() => lowerArcadeProbe(unused, 'library.ts'), /^Error: library\.ts:5:47 /);
     // Any mention, a call that runs in an initializer and a statement all keep a declaration.
     assert.throws(() => lowerArcadeProbe(unused + live + 'dead(null)\n', 'used.ts'), /^Error: used\.ts:/);
     assert.throws(() => lowerArcadeProbe('let made: any = randint(1, 2)\n' + live + spare, 'effect.ts'), /^Error: effect\.ts:1:/);
@@ -3594,7 +3594,7 @@ test('Arcade switch flow rejects missing paths or dynamic labels and keeps the f
     assert.equal((duplicate.match(/case 0:/g) || []).length, 1);
     assert.ok(duplicate.indexOf('return 1;') < duplicate.indexOf('return 2;'));
     assert.throws(() => lowerArcadeProbe(result('case value: return 1; default: return 2')),
-        /numeric enum member as an Arcade case/);
+        /numeric enum member or string literal as an Arcade case/);
     assert.throws(() => lowerArcadeProbe('switch (1) { case 1: continue; }'), /continue inside an Arcade loop/);
 });
 

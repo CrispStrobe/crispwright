@@ -68,10 +68,10 @@ assert.throws(() => lowerArcadeProbe(
     'class Derived extends Base { read() { return 7 } }'), /without overriding/);
 assert.throws(() => lowerArcadeProbe(
     'class Base { value: number = 0 }\n' +
-    'class Derived extends Base { constructor() { super(this.value) } }'),
+    'class Derived extends Base { constructor() { super(this.value) } }\nlet derived = new Derived()'),
     /Access an Arcade derived instance after the super call/);
 assert.throws(() => lowerArcadeProbe(
     'class Base { value: number = 0 }\n' +
-    'class Derived extends Base { pace: number = 1; constructor() { let n = 1; super() } }'),
+    'class Derived extends Base { pace: number = 1; constructor() { let n = 1; super() } }\nlet derived = new Derived()'),
     /Start with super when declaring initialized fields/);
 await writeFile(join(output, 'receipt.json'), JSON.stringify(verified, null, 2) + '\n');
