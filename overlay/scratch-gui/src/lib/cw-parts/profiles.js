@@ -274,9 +274,6 @@ export const REFUSED = Object.freeze({
         // set by the circuit, like ntc/ldr/inductor/diode above.
         'ptc_sensor', 'humidity_comb', 'induction_loop', 'coil_pendulum',
         'dipole', 'ceramic_filter', 'spark_gap',
-        // The analog water-level probe: a resistive wetness transducer read at
-        // the ADC, as humidity_comb is.
-        'water_level_probe',
         // Sources a learner builds rather than codes: fruit cells, a
         // thermocouple's EMF, an electrolysis cell (profiled as solar_cell /
         // ntc are — read at a pin or the ADC through the generic path).

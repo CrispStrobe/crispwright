@@ -3499,13 +3499,15 @@ class ArcadeEmitter {
             if(kind==='button'){
                 const button=this.literalInput(b,'BUTTON');
                 if(!['A','B','up','down','left','right'].includes(button)){push(`// ${this.note('Arcade button registration requires a fixed supported button')}`);return;}
+                // The event is a menu shadow in current projects and an inline number in older ones.
+                const eventInput=this.literalInput(b,'EVENT');
+                const event={2049:'Pressed',2048:'Released',2054:'Repeated'}[this.literalNumber(b,'EVENT')??(eventInput===null?NaN:Number(eventInput))];
                 if(b.opcode==='arcade_registerPlayerButtonHandler'){
                     const player=this.literalNumber(b,'PLAYER'),enumButton={A:'A',B:'B',up:'Up',down:'Down',left:'Left',right:'Right'}[button];
                     if(!Number.isInteger(player)||player<1||player>4){push(`// ${this.note('Arcade player button registration requires fixed player 1 through 4')}`);return;}
-                    const event={2049:'Pressed',2048:'Released',2054:'Repeated'}[this.literalNumber(b,'EVENT')];
                     if(!event){push(`// ${this.note('Arcade player button registration requires a fixed supported event')}`);return;}
                     api=`controller.player${player}.onButtonEvent`;args.push(`ControllerButton.${enumButton}`,`ControllerButtonEvent.${event}`);
-                }else{api=`controller.${button}.onEvent`;args.push(this.arrayValue(b,'EVENT'));}
+                }else{api=`controller.${button}.onEvent`;args.push(event?`ControllerButtonEvent.${event}`:this.arrayValue(b,'EVENT'));}
             }
             if(kind==='controlEvent'){api='control.onEvent';args.push(this.arrayValue(b,'SOURCE'),this.arrayValue(b,'VALUE'),body,this.arrayValue(b,'FLAGS'));}
             else args.push(body);

@@ -5,6 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {PORTABLE_GPIO_PROFILES} from 'cw-board/portable-gpio.js';
 
 const source = readFileSync(new URL('../scripts/verify-crispbasic-production.mjs', import.meta.url), 'utf8');
 function section(text, start, end) {
@@ -56,7 +57,7 @@ test('portable production journey opens and closes public Code help around the c
         let helpOpen = false, disclosed = false, scenarioBody;
         const events = [], record = {};
         const labels = ['STM32F030', 'ESP8266', '6502', 'PyBadge', 'STC15',
-            ...Array.from({length: 13}, (_, index) => `Controller ${index}`)];
+            ...Array.from({length: PORTABLE_GPIO_PROFILES.length - 5}, (_, index) => `Controller ${index}`)];
         const page = {
             getByTestId(id) {
                 if (id === 'bw-code-info') return {async click(options) {
@@ -89,9 +90,10 @@ test('portable production journey opens and closes public Code help around the c
                 }};
             }
         };
-        new Function('scenario', 'openCircuit', 'codeTab', 'assert', text + '\n    });')(
+        new Function('scenario', 'openCircuit', 'codeTab', 'assert', 'PORTABLE_GPIO_PROFILES', text + '\n    });')(
             (_name, body) => { scenarioBody = body; },
-            async actual => assert.equal(actual, page), async actual => assert.equal(actual, page), assert);
+            async actual => assert.equal(actual, page), async actual => assert.equal(actual, page), assert,
+            PORTABLE_GPIO_PROFILES);
         await scenarioBody(page, {}, record);
         assert.equal(helpOpen, false, 'Code help must close before the next editor controls');
         assert.deepEqual(record.controllers, labels);
