@@ -1,5 +1,5 @@
-import { c as C } from "./printability-CZsMwFgm.js";
-import "./geometry.worker-B6CuyHQO.js";
+import { c as C } from "./printability-CJ2l-Rkj.js";
+import "./geometry.worker-y2DjmBj9.js";
 function T(t) {
   const e = t.positions, i = t.indices;
   let M = 0;
