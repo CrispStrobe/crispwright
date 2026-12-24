@@ -1614,7 +1614,8 @@ test('pinned Tilemaps uses separate WorldMap bindings and aliases a declared Til
     ].join('\n');
     const read = version => readArcadeProbeProject('pxt.json', key => key === 'pxt.json' ?
         JSON.stringify({files: ['main.ts'], dependencies: {device: '*', tilemaps: version}}) : source);
-    await assert.rejects(read('github:microsoft/pxt-tilemaps#v1.10.0'), /Tilemaps v1\.12\.0/);
+    // extension-lock.json does not hold this version.
+    await assert.rejects(read('github:microsoft/pxt-tilemaps#v1.9.0'), /Tilemaps v1\.12\.0/);
     const files = await read(ARCADE_TILEMAPS_SPEC);
     const lower = code => lowerArcadeProbe(code, 'world-map.ts', {...files, 'main.ts': code});
     const result = lower(source);
