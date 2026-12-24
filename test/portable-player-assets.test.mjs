@@ -68,3 +68,37 @@ test('the 386 installer resolves its player and runtime files from one immutable
     assert.ok(requests.some(url => url.endsWith('/packages/pc-emulator/player/index.html')));
     assert.deepEqual(await readdir(root), []);
 });
+
+test('a busy or dropped source is asked again, and gives up after three retries', async t => {
+    const root = await mkdtemp(join(tmpdir(), 'portable-player-test-'));
+    t.after(() => rm(root, {recursive: true, force: true}));
+    const config = {label: 'Test player', sourceUrl: name => name, files: {'worker.js': sha('content')}};
+    const answers = [() => new Response(null, {status: 429}), () => { throw new TypeError('fetch failed'); },
+        () => new Response(null, {status: 503}), () => new Response('content')];
+    const waits = [];
+    const wait = async ms => { waits.push(ms); };
+    await stagePinnedBrowserAssets(join(root, 'assets'), config, async () => answers.shift()(), wait);
+    assert.equal(await readFile(join(root, 'assets', 'worker.js'), 'utf8'), 'content');
+    assert.equal(waits.length, 3);
+    assert.ok(waits[0] < waits[1] && waits[1] < waits[2]);
+
+    let requests = 0;
+    await assert.rejects(stagePinnedBrowserAssets(join(root, 'busy'), config,
+        async () => { requests++; return new Response(null, {status: 503}); }, wait), /worker\.js: HTTP 503/);
+    assert.equal(requests, 4);
+    assert.deepEqual(await readdir(root), ['assets']);
+});
+
+test('a missing file or a wrong hash is not asked for again', async t => {
+    const root = await mkdtemp(join(tmpdir(), 'portable-player-test-'));
+    t.after(() => rm(root, {recursive: true, force: true}));
+    const config = {label: 'Test player', sourceUrl: name => name, files: {'worker.js': sha('content')}};
+    const wait = async () => assert.fail('no retry expected');
+    for (const [answer, message] of [[() => new Response(null, {status: 404}), /HTTP 404/],
+        [() => new Response('other'), /SHA-256 mismatch/]]) {
+        let requests = 0;
+        await assert.rejects(stagePinnedBrowserAssets(join(root, 'assets'), config,
+            async () => { requests++; return answer(); }, wait), message);
+        assert.equal(requests, 1);
+    }
+});
