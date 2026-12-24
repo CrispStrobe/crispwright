@@ -1,0 +1,602 @@
+{
+  "vcc": 3.3,
+  "parts": [
+    {
+      "id": "bb1",
+      "kind": "breadboard",
+      "params": {},
+      "terminals": [],
+      "x": 470,
+      "y": 330,
+      "rotation": 0
+    },
+    {
+      "id": "VCC",
+      "kind": "vcc",
+      "x": 58,
+      "y": 115,
+      "terminals": [
+        "vcc"
+      ],
+      "params": {}
+    },
+    {
+      "id": "GND",
+      "kind": "gnd",
+      "x": 134,
+      "y": 115,
+      "terminals": [
+        "gnd"
+      ],
+      "params": {}
+    },
+    {
+      "id": "avr",
+      "kind": "arduino_uno",
+      "x": 392,
+      "y": -12,
+      "terminals": [
+        "5v",
+        "gnd",
+        "a4",
+        "a5"
+      ],
+      "params": {}
+    },
+    {
+      "id": "pullScl",
+      "kind": "resistor",
+      "x": 302,
+      "y": 255,
+      "terminals": [
+        "a",
+        "b"
+      ],
+      "params": {
+        "ohms": 4700
+      },
+      "seat": {
+        "boardId": "bb1",
+        "leadMap": {
+          "a": "a20",
+          "b": "a24"
+        }
+      }
+    },
+    {
+      "id": "pullSda",
+      "kind": "resistor",
+      "x": 386,
+      "y": 255,
+      "terminals": [
+        "a",
+        "b"
+      ],
+      "params": {
+        "ohms": 4700
+      },
+      "seat": {
+        "boardId": "bb1",
+        "leadMap": {
+          "a": "a26",
+          "b": "a30"
+        }
+      }
+    },
+    {
+      "id": "unoSupply",
+      "kind": "battery",
+      "x": 638,
+      "y": 255,
+      "terminals": [
+        "pos",
+        "neg"
+      ],
+      "params": {
+        "volts": 5
+      },
+      "seat": {
+        "boardId": "bb1",
+        "leadMap": {
+          "pos": "a44",
+          "neg": "a45"
+        }
+      }
+    },
+    {
+      "id": "mcp23017",
+      "kind": "mcp23017",
+      "x": 64,
+      "y": 349,
+      "terminals": [
+        "vcc",
+        "gnd",
+        "sda",
+        "scl",
+        "a0",
+        "a1",
+        "a2",
+        "reset",
+        "gpa0",
+        "gpa1"
+      ],
+      "params": {},
+      "seat": {
+        "boardId": "bb1",
+        "leadMap": {
+          "gpb0": "f3",
+          "gpb1": "f4",
+          "gpb2": "f5",
+          "gpb3": "f6",
+          "gpb4": "f7",
+          "gpb5": "f8",
+          "gpb6": "f9",
+          "gpb7": "f10",
+          "vcc": "f11",
+          "gnd": "f12",
+          "scl": "f13",
+          "sda": "f14",
+          "a0": "f15",
+          "a1": "e15",
+          "a2": "e14",
+          "reset": "e13",
+          "intb": "e12",
+          "inta": "e11",
+          "gpa0": "e10",
+          "gpa1": "e9",
+          "gpa2": "e8",
+          "gpa3": "e7",
+          "gpa4": "e6",
+          "gpa5": "e5",
+          "gpa6": "e4",
+          "gpa7": "e3"
+        }
+      }
+    },
+    {
+      "id": "portLedResistor",
+      "kind": "resistor",
+      "x": 470,
+      "y": 255,
+      "terminals": [
+        "a",
+        "b"
+      ],
+      "params": {
+        "ohms": 1000
+      },
+      "seat": {
+        "boardId": "bb1",
+        "leadMap": {
+          "a": "a32",
+          "b": "a36"
+        }
+      }
+    },
+    {
+      "id": "portLed",
+      "kind": "led",
+      "x": 708,
+      "y": 255,
+      "terminals": [
+        "anode",
+        "cathode"
+      ],
+      "params": {
+        "color": "green"
+      },
+      "seat": {
+        "boardId": "bb1",
+        "leadMap": {
+          "anode": "a49",
+          "cathode": "a50"
+        }
+      }
+    },
+    {
+      "id": "inputLoad",
+      "kind": "resistor",
+      "x": 554,
+      "y": 255,
+      "terminals": [
+        "a",
+        "b"
+      ],
+      "params": {
+        "ohms": 1000000
+      },
+      "seat": {
+        "boardId": "bb1",
+        "leadMap": {
+          "a": "a38",
+          "b": "a42"
+        }
+      }
+    }
+  ],
+  "wires": [
+    {
+      "id": "w3",
+      "from": {
+        "part": "VCC",
+        "terminal": "vcc"
+      },
+      "to": {
+        "part": "pullScl",
+        "terminal": "a"
+      },
+      "color": "red"
+    },
+    {
+      "id": "w4",
+      "from": {
+        "part": "VCC",
+        "terminal": "vcc"
+      },
+      "to": {
+        "part": "pullSda",
+        "terminal": "a"
+      },
+      "color": "red"
+    },
+    {
+      "id": "uno-a5-pullScl-b",
+      "from": {
+        "part": "avr",
+        "terminal": "a5"
+      },
+      "to": {
+        "part": "pullScl",
+        "terminal": "b"
+      },
+      "color": "blue"
+    },
+    {
+      "id": "uno-a4-pullSda-b",
+      "from": {
+        "part": "avr",
+        "terminal": "a4"
+      },
+      "to": {
+        "part": "pullSda",
+        "terminal": "b"
+      },
+      "color": "green"
+    },
+    {
+      "id": "GND-gnd-uno-gnd",
+      "from": {
+        "part": "GND",
+        "terminal": "gnd"
+      },
+      "to": {
+        "part": "avr",
+        "terminal": "gnd"
+      },
+      "color": "black"
+    },
+    {
+      "id": "unoSupply-pos-uno-5v",
+      "from": {
+        "part": "unoSupply",
+        "terminal": "pos"
+      },
+      "to": {
+        "part": "avr",
+        "terminal": "5v"
+      },
+      "color": "red"
+    },
+    {
+      "id": "unoSupply-neg-GND-gnd",
+      "from": {
+        "part": "unoSupply",
+        "terminal": "neg"
+      },
+      "to": {
+        "part": "GND",
+        "terminal": "gnd"
+      },
+      "color": "black"
+    },
+    {
+      "id": "VCC-vcc-mcp23017-vcc",
+      "from": {
+        "part": "VCC",
+        "terminal": "vcc"
+      },
+      "to": {
+        "part": "mcp23017",
+        "terminal": "vcc"
+      },
+      "color": "red"
+    },
+    {
+      "id": "GND-gnd-mcp23017-gnd",
+      "from": {
+        "part": "GND",
+        "terminal": "gnd"
+      },
+      "to": {
+        "part": "mcp23017",
+        "terminal": "gnd"
+      },
+      "color": "black"
+    },
+    {
+      "id": "uno-a5-mcp23017-scl",
+      "from": {
+        "part": "avr",
+        "terminal": "a5"
+      },
+      "to": {
+        "part": "mcp23017",
+        "terminal": "scl"
+      },
+      "color": "blue"
+    },
+    {
+      "id": "uno-a4-mcp23017-sda",
+      "from": {
+        "part": "avr",
+        "terminal": "a4"
+      },
+      "to": {
+        "part": "mcp23017",
+        "terminal": "sda"
+      },
+      "color": "green"
+    },
+    {
+      "id": "mcp23017-a0",
+      "from": {
+        "part": "GND",
+        "terminal": "gnd"
+      },
+      "to": {
+        "part": "mcp23017",
+        "terminal": "a0"
+      },
+      "color": "black"
+    },
+    {
+      "id": "mcp23017-a1",
+      "from": {
+        "part": "GND",
+        "terminal": "gnd"
+      },
+      "to": {
+        "part": "mcp23017",
+        "terminal": "a1"
+      },
+      "color": "black"
+    },
+    {
+      "id": "mcp23017-a2",
+      "from": {
+        "part": "GND",
+        "terminal": "gnd"
+      },
+      "to": {
+        "part": "mcp23017",
+        "terminal": "a2"
+      },
+      "color": "black"
+    },
+    {
+      "id": "mcp23017-reset",
+      "from": {
+        "part": "VCC",
+        "terminal": "vcc"
+      },
+      "to": {
+        "part": "mcp23017",
+        "terminal": "reset"
+      },
+      "color": "red"
+    },
+    {
+      "id": "port-w1",
+      "from": {
+        "part": "mcp23017",
+        "terminal": "gpa0"
+      },
+      "to": {
+        "part": "portLedResistor",
+        "terminal": "a"
+      }
+    },
+    {
+      "id": "port-w2",
+      "from": {
+        "part": "portLedResistor",
+        "terminal": "b"
+      },
+      "to": {
+        "part": "portLed",
+        "terminal": "anode"
+      }
+    },
+    {
+      "id": "port-w3",
+      "from": {
+        "part": "portLed",
+        "terminal": "cathode"
+      },
+      "to": {
+        "part": "GND",
+        "terminal": "gnd"
+      }
+    },
+    {
+      "id": "port-w4",
+      "from": {
+        "part": "mcp23017",
+        "terminal": "gpa1"
+      },
+      "to": {
+        "part": "inputLoad",
+        "terminal": "a"
+      }
+    },
+    {
+      "id": "port-w5",
+      "from": {
+        "part": "inputLoad",
+        "terminal": "b"
+      },
+      "to": {
+        "part": "GND",
+        "terminal": "gnd"
+      }
+    },
+    {
+      "from": {
+        "part": "VCC",
+        "terminal": "vcc"
+      },
+      "to": {
+        "board": "bb1",
+        "hole": "t+2"
+      },
+      "color": "red",
+      "genPower": true
+    },
+    {
+      "from": {
+        "part": "VCC",
+        "terminal": "vcc"
+      },
+      "to": {
+        "board": "bb1",
+        "hole": "b+2"
+      },
+      "color": "red",
+      "genPower": true
+    },
+    {
+      "from": {
+        "part": "GND",
+        "terminal": "gnd"
+      },
+      "to": {
+        "board": "bb1",
+        "hole": "t-2"
+      },
+      "color": "black",
+      "genPower": true
+    },
+    {
+      "from": {
+        "part": "GND",
+        "terminal": "gnd"
+      },
+      "to": {
+        "board": "bb1",
+        "hole": "b-2"
+      },
+      "color": "black",
+      "genPower": true
+    }
+  ],
+  "holeWires": [
+    {
+      "ref": "bbw:bb1:gen_0",
+      "boardId": "bb1",
+      "a": "b20",
+      "b": "t+20",
+      "color": "red"
+    },
+    {
+      "ref": "bbw:bb1:gen_1",
+      "boardId": "bb1",
+      "a": "b26",
+      "b": "t+26",
+      "color": "red"
+    },
+    {
+      "ref": "bbw:bb1:gen_2",
+      "boardId": "bb1",
+      "a": "b45",
+      "b": "t-45",
+      "color": "black"
+    },
+    {
+      "ref": "bbw:bb1:gen_3",
+      "boardId": "bb1",
+      "a": "g11",
+      "b": "b+11",
+      "color": "red"
+    },
+    {
+      "ref": "bbw:bb1:gen_4",
+      "boardId": "bb1",
+      "a": "g12",
+      "b": "b-12",
+      "color": "black"
+    },
+    {
+      "ref": "bbw:bb1:gen_5",
+      "boardId": "bb1",
+      "a": "g15",
+      "b": "b-15",
+      "color": "black"
+    },
+    {
+      "ref": "bbw:bb1:gen_6",
+      "boardId": "bb1",
+      "a": "a15",
+      "b": "t-15",
+      "color": "black"
+    },
+    {
+      "ref": "bbw:bb1:gen_7",
+      "boardId": "bb1",
+      "a": "a14",
+      "b": "t-14",
+      "color": "black"
+    },
+    {
+      "ref": "bbw:bb1:gen_8",
+      "boardId": "bb1",
+      "a": "a13",
+      "b": "t+13",
+      "color": "red"
+    },
+    {
+      "ref": "bbw:bb1:gen_9",
+      "boardId": "bb1",
+      "a": "a10",
+      "b": "b32",
+      "color": "green"
+    },
+    {
+      "ref": "bbw:bb1:gen_10",
+      "boardId": "bb1",
+      "a": "b36",
+      "b": "b49",
+      "color": "blue"
+    },
+    {
+      "ref": "bbw:bb1:gen_11",
+      "boardId": "bb1",
+      "a": "b50",
+      "b": "t-50",
+      "color": "black"
+    },
+    {
+      "ref": "bbw:bb1:gen_12",
+      "boardId": "bb1",
+      "a": "a9",
+      "b": "b38",
+      "color": "yellow"
+    },
+    {
+      "ref": "bbw:bb1:gen_13",
+      "boardId": "bb1",
+      "a": "b42",
+      "b": "t-42",
+      "color": "black"
+    }
+  ]
+}

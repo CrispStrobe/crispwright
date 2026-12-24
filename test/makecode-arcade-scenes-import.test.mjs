@@ -1,6 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import Creator from '../overlay/scratch-gui/src/lib/sb3-creator-register-art.js';
+import {projectJsonToArcade} from '../overlay/scratch-gui/src/lib/bw-makecode/export-arcade.js';
 import {arcadeToPseudocode} from '../overlay/scratch-gui/src/lib/bw-makecode/arcade-translate.js';
 import {STATIC} from '../scripts/lib/pxt-node.mjs';
 
@@ -92,6 +94,43 @@ test('all button enum selectors retain actual PXT numeric values',()=>{
     for(const number of [2049,2048,2054])assert.ok(result.code.includes(`event (${number})`));
     const bad=arcadeToPseudocode('game.pushScene();controller.A.onEvent(ControllerButtonEvent.Unknown,function(){})');
     assert.ok(bad.unsupported.some(note=>note.includes('ControllerButtonEvent.Unknown')));
+});
+
+test('Arcade exports native controller dropdown shadows and historical inline inputs', () => {
+    const source = [
+        'let hits = 0',
+        'controller.A.onEvent(ControllerButtonEvent.Pressed, function () { hits += 1 })',
+        'controller.player2.onButtonEvent(ControllerButton.Left, ControllerButtonEvent.Released, function () { hits += 1 })'
+    ].join('\n');
+    const imported = arcadeToPseudocode(source);
+    assert.deepEqual(imported.unsupported, []);
+    const creator = new Creator();
+    creator.parse(imported.code);
+
+    const registers = creator.project.targets.flatMap(target => Object.values(target.blocks)
+        .filter(block => ['arcade_registerButtonHandler', 'arcade_registerPlayerButtonHandler'].includes(block.opcode))
+        .map(block => ({block, blocks: target.blocks})));
+    assert.equal(registers.length, 2);
+    for (const {block, blocks} of registers) {
+        assert.equal(blocks[block.inputs.BUTTON[1]].opcode, 'arcade_menu_buttons');
+        assert.equal(blocks[block.inputs.EVENT[1]].opcode, 'arcade_menu_buttonEvents');
+    }
+    const assertExports = () => {
+        const exported = projectJsonToArcade(JSON.stringify(creator.project));
+        assert.deepEqual(exported.unsupported, []);
+        assert.match(exported.ts, /controller\.A\.onEvent\(ControllerButtonEvent\.Pressed/);
+        assert.match(exported.ts, /controller\.player2\.onButtonEvent\(ControllerButton\.Left, ControllerButtonEvent\.Released/);
+    };
+    assertExports();
+
+    for (const {block, blocks} of registers) {
+        for (const [slot, field, type] of [['BUTTON', 'buttons', 10], ['EVENT', 'buttonEvents', 4]]) {
+            const id = block.inputs[slot][1];
+            block.inputs[slot] = [1, [type, blocks[id].fields[field][0]]];
+            delete blocks[id];
+        }
+    }
+    assertExports();
 });
 
 test('named scene procedures and primitive numeric kinds remain valid event inputs',async()=>{

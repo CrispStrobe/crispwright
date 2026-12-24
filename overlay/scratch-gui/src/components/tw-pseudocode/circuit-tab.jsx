@@ -1,3 +1,4 @@
+import ClassicTrainerControls, {hasClassicTrainer} from './classic-trainer-controls.jsx';
 import {releaseCircuitProgramPins} from '../../lib/circuit-program-pins.js';
 import {fetchExampleFile} from '../../lib/example-files.js';
 import {installStageMachineBus, stageMachineCore} from '../../lib/stage-machine-bus.js';
@@ -17,6 +18,7 @@ import PropTypes from 'prop-types';
 import {connect} from 'react-redux';
 import {crispLibExampleGallery, resolveCrispLibGalleryChoice} from '../../lib/crisplib-example-gallery.js';
 import {circuitGalleryExample, fetchExampleBench, isDrawingOnlyExample, isAtmega328pCircuitFirmware, normalizeDeviceId, requestExampleHandoff, resolveExampleBench} from '../../lib/example-bench.js';
+import {classicCpuName} from '../../lib/bw-debug/classic-cpu-media.js';
 import {advanceDebugPhase} from '../../lib/bw-debug/debug-phase-transition.js';
 import {shouldLoadCircuitDesigner} from '../../lib/bw-debug/circuit-designer-load-policy.js';
 import {loadWired386DXBoardModule, wired386DXEchoROM} from '../../lib/bw-machines/wired-386dx.js';
@@ -228,7 +230,7 @@ class CircuitTab extends React.Component {
             if (CIRCUIT_DOCKS.has(d) || DEVICE_DOCKS.has(d)) debugDock = d;
         } catch { /* private mode: defaults */ }
         this.state = {Designer: null, ui: null, panels: null, error: null, reloading: false, stc: null,
-            board: null, debugState: null, rfFailure: null, s040PartIds: [], panel: 'designer', circuit: null, hintDismissed,
+            board: null, classicTrainerBoard: null, debugState: null, rfFailure: null, s040PartIds: [], panel: 'designer', circuit: null, hintDismissed,
             debugHintDismissed, hideStage, debugDock, showInStage, rightPaneHidden,
             examples: null, examplesError: null, curriculum: null,
             circuitData: null, loadingExample: null,
@@ -1836,6 +1838,11 @@ class CircuitTab extends React.Component {
      * fire on the circuit arriving, only on a change to it.
      */
     handleCircuitEdit (detail) {
+        const media = window.__bwPendingMedia?.detail;
+        if (media?.wiredClassicBoard && media.wiredCircuitCurrent?.() === false) {
+            this.retireCircuitDebugger();
+            this.setState({machineBooted: false});
+        }
         if (detail?.parts === 0 && this.state.board && window.__bwMachineExtracted?.kind !== 'cardiac') {
             this.handleProjectStop();
         }
@@ -2372,7 +2379,7 @@ class CircuitTab extends React.Component {
         const coupling = this.props.vm?.runtime?.cadCircuitSimulation;
         if (['preparing', 'compiling', 'running'].includes(coupling?.state().phase)) coupling.stop();
         const extracted = window.__bwMachineExtracted;
-        const clearMachine = ['eater6502', 'z80', 'i8086'].includes(extracted?.kind);
+        const clearMachine = ['eater6502', 'z80', 'i8086'].includes(extracted?.kind) || Boolean(classicCpuName(extracted?.kind));
         const pending = window.__bwPendingMedia;
         const media = pending?.detail;
         // A raw ROM can inherit the circuit's map. A guest with its own
@@ -2383,7 +2390,7 @@ class CircuitTab extends React.Component {
                 (pending.type === 'asm' || media.slotId === 'rom') && !media.profile && !media.spectrum &&
                 !media.machineConfig6502 && !media.machineConfigZ80 && !media.machineConfig8086));
         const retireRunner = Boolean(projectReplaced || this.state.board || usesExtractedMap || media?.wiredZ80Board ||
-            media?.wired6502Board || media?.wired8086Board || media?.wiredRp2040Board ||
+            media?.wired6502Board || media?.wired8086Board || media?.wiredRp2040Board || media?.wiredClassicBoard ||
             media?.firmware?.wiredBoard || media?.wiredExample || media?.asmBlink?.board);
         if (projectReplaced || clearMachine) delete window.__bwMachineExtracted;
         if (retireRunner) {
@@ -2443,7 +2450,13 @@ class CircuitTab extends React.Component {
         }
         if (media.kind === 'eater6502') media.wired6502Board = board;
         if (media.kind === 'i8086') media.wired8086Board = board;
-        if (['i8085', 'cdp1802', 'm6809'].includes(media.kind)) media.machineConfig = result.config;
+        if (classicCpuName(media.kind)) {
+            const parts = board.getParts();
+            const nets = board.getNets();
+            media.machineConfig = result.config;
+            media.wiredClassicBoard = board;
+            media.wiredCircuitCurrent = () => ownsBoard() && board.getParts() === parts && board.getNets() === nets;
+        }
         if (!media.bootCompletion) {
             // The gallery opens the circuit immediately, but the debugger
             // attaches its ROM asynchronously and can still fail.
@@ -3696,6 +3709,8 @@ class CircuitTab extends React.Component {
                     The guidance they carried lives in the Examples/docs, not a persistent banner. */}
                 <div style={{display: 'flex', flex: '1 1 auto', minHeight: 0, gap: 8}}>
                 <div style={{flex: '1 1 auto', minWidth: 0, display: 'flex', flexDirection: 'column'}}>
+                {panel === 'designer' && this.state.classicTrainerBoard && <ClassicTrainerControls
+                    board={this.state.classicTrainerBoard} locale={this.props.locale} />}
                 {panel === 'designer' && examplesError && panels?.ExampleNotice ? (
                     <panels.ExampleNotice message={examplesError} locale={this.props.locale}
                         onDismiss={() => this.setState({examplesError: null})} />
@@ -3747,6 +3762,10 @@ class CircuitTab extends React.Component {
                         // production incidents get measured, not guessed at.
                         window.__board = board;
                         this._designerRfBoard = board;
+                        const classicTrainerBoard = hasClassicTrainer(board) ? board : null;
+                        if (this.state.classicTrainerBoard !== classicTrainerBoard) {
+                            this.setState({classicTrainerBoard});
+                        }
                         this.watchActiveRfBoard();
                         applyBenchTemperature(board, this.state.benchC);
                         // Publish the board so the Code tab's sim runner can use it

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readdirSync, readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
+import {projectSchematic} from 'bw-circuit-ui/model/schematic-projection.js';
 import {loadCircuitModel} from '../scripts/lib/polarity-oracle.mjs';
 import {crispLibCircuitAvailability, reseatCrispLibCircuit} from '../overlay/scratch-gui/src/lib/code-example-crisplib-board.js';
 import {peripheralFixtures} from '../overlay/scratch-gui/src/lib/code-example-crisplib-bench.js';
@@ -119,6 +120,43 @@ test('seated Uno benches still reseat onto every supported machine', () => {
                     const data = reseatCrispLibCircuit(structuredClone(authored), bench, machine);
                     assert.equal(Circuit.fromJSON(data).netlistError, null, label);
                 }
+            }
+        }
+    }
+});
+
+test('the scrolling MAX7219 schematic shows all three signal connections on MCU and matrix pins', () => {
+    const authored = JSON.parse(readFileSync(new URL(peripheralFixtures['max7219-scroll'], dir), 'utf8'));
+    const targets = [
+        {machine: 'pico', pins: ['gp10', 'gp11', 'gp13'], levelShifted: true},
+        {machine: 'stm32g030', pins: ['pa0', 'pa7', 'pa3'], levelShifted: true},
+        {machine: 'attiny88', pins: ['pb2', 'pb3', 'pb5'], levelShifted: false}
+    ];
+    const matrixPins = ['cs', 'din', 'clk'];
+
+    for (const {machine, pins, levelShifted} of targets) {
+        const circuit = Circuit.fromJSON(reseatCrispLibCircuit(structuredClone(authored), 'max7219-scroll', machine));
+        assert.equal(circuit.netlistError, null, machine);
+        const {symbols, wires, netLabels} = projectSchematic(circuit.parts, circuit.resolvedNets);
+        const pinAt = (partId, name) => {
+            const pin = symbols.find(symbol => symbol.id === partId)?.pins.find(candidate => candidate.name === name);
+            assert.ok(pin?.netId, machine + '/' + partId + '/' + name);
+            const hasWire = wires.some(wire => wire.netId === pin.netId &&
+                (wire.segments || wire.stubs).some(segment => segment.some(point => point.x === pin.x && point.y === pin.y)));
+            const hasLabel = netLabels.some(label => label.netId === pin.netId && label.x1 === pin.x && label.y1 === pin.y);
+            assert.ok(hasWire || hasLabel, 'Missing schematic connection at ' + machine + '/' + partId + '/' + name);
+            return pin;
+        };
+
+        for (const [index, name] of matrixPins.entries()) {
+            const controllerPin = pinAt('uno', pins[index]);
+            const matrixPin = pinAt('matrix', name);
+            if (levelShifted) {
+                assert.equal(controllerPin.netId, pinAt('matrixLevel', 'a' + index).netId, machine + '/' + name);
+                assert.equal(matrixPin.netId, pinAt('matrixLevel', 'b' + index).netId, machine + '/' + name);
+                assert.notEqual(controllerPin.netId, matrixPin.netId, machine + '/' + name);
+            } else {
+                assert.equal(controllerPin.netId, matrixPin.netId, machine + '/' + name);
             }
         }
     }

@@ -156,9 +156,11 @@ test('a stale route or replaced owner cannot touch the panel or runner', async (
 // Exercise the real panel's media delivery and runner registration, replacing
 // only its lazy engine import. The small Z80 image avoids unrelated firmware,
 // video and browser UI assets while retaining both route-identity boundaries.
+import {classicCpuName} from '../overlay/scratch-gui/src/lib/bw-debug/classic-cpu-media.js';
+
 const panelSource = readFileSync(new URL(
     '../overlay/scratch-gui/src/components/tw-pseudocode/debug-panel.jsx', import.meta.url), 'utf8');
-const bootFromMedia = new Function(`return async function (e) ${scopeAfter(panelSource, 'async _bootFromMedia (e)')}`)();
+const bootFromMedia = new Function('classicCpuName', `return async function (e) ${scopeAfter(panelSource, 'async _bootFromMedia (e)')}`)(classicCpuName);
 const createRunnerBody = scopeAfter(panelSource, 'async _createRunner (claim)').replace(
     /await import\(\s*\/\* webpackChunkName: "bw-debug" \*\/ '\.\.\/\.\.\/lib\/bw-debug\/debug-runner\.js'\)/,
     'await createRunnerModule()');

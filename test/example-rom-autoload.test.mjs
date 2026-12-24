@@ -272,14 +272,14 @@ function wiredGalleryHost (onDispatch = () => {}) {
     const source = readFileSync(TAB, 'utf8');
     const body = scopeAfter(source, 'handleWiredBootReady = (data, board, result) => {');
     const events = [];
-    const handler = new Function('data', 'board', 'result', 'window', 'CustomEvent', body.slice(1, -1));
+    const handler = new Function('data', 'board', 'result', 'window', 'CustomEvent', 'classicCpuName', body.slice(1, -1));
     const host = {props: {vm: {runtime: {}}}, state: {},
         setState(patch) { Object.assign(this.state, patch); }};
     const window = {dispatchEvent(event) {
         events.push(event);
         onDispatch(event, host);
     }};
-    const ready = (data, board, result = {ok: true}) => handler.call(host, data, board, result, window, CustomEvent);
+    const ready = (data, board, result = {ok: true}) => handler.call(host, data, board, result, window, CustomEvent, circuitGalleryBindings.classicCpuName);
     return {events, host, ready};
 }
 
@@ -310,6 +310,24 @@ for (const [label, kind, boardKey, paired] of [
         else assert.equal(typeof media.bootCompletion.reject, 'function');
     });
 }
+
+test('classic gallery ROMs retain the extracted map, board and wiring', () => {
+    const {events, host, ready} = wiredGalleryHost();
+    const data = host.state.circuitData = {};
+    let nets = [];
+    const parts = [];
+    const board = {getParts: () => parts, getNets: () => nets};
+    const config = {memoryBytes: 256};
+    const media = {kind: 'cdp1802', slotId: 'rom'};
+    host._wiredExample = {data, media};
+    ready(data, board, {ok: true, config});
+    assert.equal(events.at(-1).detail, media);
+    assert.equal(media.machineConfig, config);
+    assert.equal(media.wiredClassicBoard, board);
+    assert.equal(media.wiredCircuitCurrent(), true);
+    nets = [];
+    assert.equal(media.wiredCircuitCurrent(), false);
+});
 
 for (const [label, replace] of [
     ['the board', host => { host.props.vm.runtime.circuitBoard = {}; }],

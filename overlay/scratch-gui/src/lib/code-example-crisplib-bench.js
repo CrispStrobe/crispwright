@@ -38,6 +38,11 @@ export const peripheralFixtures = Object.freeze({
     'seven-segment': 'crisplib-seven-segment-bench.json',
     'keypad-4x4': 'crisplib-keypad-4x4-bench.json',
     tmp36: 'crisplib-tmp36-bench.json',
+    ds1307: 'crisplib-ds1307-bench.json',
+    mcp23017: 'crisplib-mcp23017-bench.json',
+    ds1621: 'crisplib-ds1621-bench.json',
+    adxl345: 'crisplib-adxl345-bench.json',
+    sht3x: 'crisplib-sht3x-bench.json',
     ...i2cSensorFixtures
 });
 
@@ -59,6 +64,16 @@ const sensorChecks = (kind, address, words) => [
 ];
 
 const suites = [
+    {id: 'ds1307', comment: 'Set the clock and read a calendar snapshot',
+        observe: 'The date is 29 February 2024. The year field counts from 2000, and a halt bit of zero means the clock is running.'},
+    {id: 'mcp23017', comment: 'Drive GPA0 and read the pins on port A',
+        observe: 'The LED on GPA0 lights briefly. Bit 1 stays high because GPA1 has a pull-up.'},
+    {id: 'ds1621', comment: 'Read the thermometer after a conversion',
+        observe: 'Divide the signed reading by two for degrees Celsius. The simulated sensor is below zero.'},
+    {id: 'adxl345', comment: 'Read acceleration along three axes',
+        observe: 'Each signed count is approximately 0.0039 g. The three readings share one snapshot.'},
+    {id: 'sht3x', comment: 'Sample the SHT31 temperature and humidity together',
+        observe: 'Divide each reading by 100 for degrees Celsius and percent relative humidity.'},
     {id: 'max7219-chain', comment: 'Draw different pixels on two chained MAX7219 panels',
         observe: 'The near panel receives controller data first. Each row byte is an eight-pixel mask.', checks: [
         setup(circuitOperation('MatrixSelect', []).service, 13, 11, 10, 127),
@@ -281,7 +296,48 @@ const cowgol = {
 // enough time in each phase for the on and off states to be seen.
 const previousReading = Symbol('previous reading');
 
+function extendedI2cSteps (bench, device, verify) {
+    const pins = remapCrispLibArguments(device, 14, [19, 18]);
+    const call = (name, args, expected = 0, label) =>
+        [null, args, expected, label ? 'sample' : 'setup', verify ? undefined : label, name];
+    switch (bench) {
+    case 'ds1307':
+        return [call('Ds1307Select', pins),
+            call('Ds1307SetDateTime', [2024, 2, 29, 12, 30, 0]),
+            call('Ds1307Sample', pins), call('Ds1307Field', [4], 29, 'Day of month'),
+            call('Ds1307Field', [6], 24, 'Year since 2000'),
+            call('Ds1307Halted', [], 0, 'Clock halt bit')];
+    case 'mcp23017': {
+        const port = [...pins, 0x20, 0];
+        return [call('Mcp23017WritePort', [...port, 1]),
+            call('Mcp23017ConfigurePort', [...port, 0xfe, 2]),
+            call('Mcp23017ReadPort', port, 3, 'Port A levels'),
+            ...(verify ? [] : [call('DelayMs', [1000])]),
+            call('Mcp23017WritePort', [...port, 0]),
+            call('Mcp23017ReadPort', port, 2, 'Port A after clearing GPA0')];
+    }
+    case 'ds1621': {
+        const sensor = [...pins, 0x48];
+        return [call('Ds1621Start', sensor), call('DelayMs', [1000]), call('Ds1621Sample', sensor),
+            call('Ds1621HalfDegrees', [], -21, 'Temperature in half degrees C'),
+            call('Ds1621Stop', sensor)];
+    }
+    case 'adxl345': {
+        const sensor = [...pins, 0x53];
+        return [call('Adxl345Begin', sensor), call('DelayMs', [10]), call('Adxl345Sample', sensor),
+            call('Adxl345Axis', [0], 64, 'X counts'), call('Adxl345Axis', [1], -128, 'Y counts'),
+            call('Adxl345Axis', [2], 256, 'Z counts')];
+    }
+    case 'sht3x':
+        return [call('Sht3xSample', [...pins, 0x44]),
+            call('Sht3xCentidegrees', [], -1050, 'Temperature in hundredths of a degree C'),
+            call('Sht3xHundredthsRH', [], 5000, 'Humidity in hundredths of percent')];
+    default: return null;
+    }
+}
+
 const presentationChecks = (bench, checks, verify, repeat, device) => {
+    if (!checks) return extendedI2cSteps(bench, device, verify);
     if (verify) return checks;
     if (bench === 'pwm') return [setup(1, 13, 1),
         repeat ? setup(6, 13, 25, 800, 1) : setup(6, 13, 25, 3200, 3)];
@@ -346,7 +402,8 @@ const presentationChecks = (bench, checks, verify, repeat, device) => {
             namedStep('NrfAvailable', [], 1),
             namedStep('NrfRead', [], 65, 'First byte received'),
             namedStep('NrfRead', [], 67, 'Second byte received'),
-            namedStep('NrfAvailable', [], 0)
+            namedStep('NrfAvailable', [], 0),
+            namedStep('NrfRead', [], -1)
         ];
     }
     if (bench === 'at24c02' && !repeat) {
@@ -562,7 +619,8 @@ const measurementBenches = new Set([
 
 const signedMeasurements = new Set([
     'Tmp36Temperature', 'Ina219ShuntTenthsMv', 'Ina219CurrentMilliamps', 'Ina219PowerMilliwatts',
-    'Bmp280TemperatureTenthsC', 'Mpu6050AccelerationMg', 'Mpu6050GyroTenthsDps', 'Mpu6050TemperatureTenthsC'
+    'Bmp280TemperatureTenthsC', 'Mpu6050AccelerationMg', 'Mpu6050GyroTenthsDps', 'Mpu6050TemperatureTenthsC',
+    'Ds1621HalfDegrees', 'Adxl345Axis', 'Sht3xCentidegrees'
 ]);
 
 function measurementOutput (language, name, label) {

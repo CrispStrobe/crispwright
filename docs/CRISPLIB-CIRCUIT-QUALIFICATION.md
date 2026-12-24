@@ -189,11 +189,26 @@ Open **CrispLib nRF24 packet exchange**. Both radios use one SPI bus with
 separate CSN and CE pins and a 3.3 V supply. The example sends one packet
 with acknowledgment, checks that a mismatched channel gives a retry
 failure, then sends a second packet without requesting acknowledgment.
-The receiver prints 65 and 67. The replay checks that the receiver
-consumes both packets and the circuit releases its pins when the program
-exits. It uses all five languages on eight hosted controller profiles.
-The Circuit API supports one meaningful byte per packet. At width two
-the second byte is zero padding.
+The receiver prints 65 and 67. The example then checks that no packet is
+available and that a read of the empty receiver returns −1. The replay
+also checks that the circuit releases its pins when the program exits.
+It uses all five languages on eight hosted controller profiles. The
+Circuit API carries one application byte per packet. At width two the
+second byte is zero padding.
+
+The included CrispLib C driver rejects a static send wider than the
+configured packet before touching the radio. An empty native C read
+returns zero bytes and leaves the caller's buffer intact. The hosted
+single-byte API converts an empty read to −1.
+
+The bundle at CrispLib revision `2a9d871` passed 40 hosted packet
+replays with the new empty-read check and 40 hosted EEPROM block replays.
+All ten API quick starts ran from the published device pages. The ten
+installed STM32 EEPROM images passed their native simulator replays
+with page boundaries, repeated START, a missing address, and retained
+data after power cycling. The revised nRF24 C fixture also passed on
+the engine's 16-bit-int ATmega328P emulator using its SPI radio mock.
+[Native packet API](https://github.com/CrispStrobe/CrispLib/blob/2a9d871bdb6227c63dc83e15a29aba3a4bd31191/docs/circuit-api/nrf24.md#native-c-packet-buffers)
 
 Replay the two fixtures and their API quick starts.
 
@@ -202,6 +217,176 @@ CRISPLIB_SDK_DIR=/path/to/CrispLib CRISPLIB_CHECK_EEPROM=1 CRISPLIB_CHECK_RADIO=
 CRISPLIB_CHECK_API_DOCS=1 node --test \
   --test-name-pattern 'EEPROM blocks|wired nRF24 radios|runs the (at24c02|nrf24) API quick start' \
   scripts/verify-crisplib-circuit.mjs
+~~~
+
+### Run the radio example as native firmware
+
+The earlier release branch used bw-board revision `44c39416e3a73b50881053f28bb59ff9338b8358`.
+Brickwright's release verifier accepted the [board CI run](https://github.com/CrispStrobe/cw-board/actions/runs/50661175928)
+for that revision, including the board tests, processor vectors, and corpus.
+
+
+Open **CrispLib nRF24 packet exchange** in Circuit or Code. Choose Uno
+R3, classic Nano, Mega 2560, Pico (RP2040), STM32F030, STM32G030, or
+ATtiny88 and select **Pseudocode**. Press **Play** in Circuit or **Run in Circuit** in Code.
+The hosted compiler uses the app's bundled CrispLib driver. The
+firmware runs on the open circuit and the Debugger shows its serial
+output. The lines are `0`, `255`, `104` (the first byte of
+`hello`), `-1` (the empty receive queue), and `RADIO DONE`.
+To edit the same circuit in ACK EM BASIC, CrispBASIC, CrispLogo,
+Cowgol, or ACK Pascal, pick that language on the example card. These
+variants use the Circuit simulator to drive the SPI and control pins.
+
+Each radio has its own CE and CSN pins. The radios share SCK, MOSI, and
+MISO and use pipe 0 address E7:E7:E7:E7:E7. The default channel is 76.
+The example sets both radios to channel 41. The driver sends 32-byte
+static packets, padding short payloads with zero. The packet reporter
+consumes one packet and returns its first byte, or −1 on an empty
+receiver. Opening the receiver's SCK line disables it at startup.
+
+On STM32F030 and STM32G030, the radios share PA3 (SCK), PA7 (MOSI),
+and PA6 (MISO). The receiver uses PA4 (CE) and PA2 (CSN). The
+transmitter uses PA0 (CSN) and connects CE to PB1 on STM32F030 or PA5
+on STM32G030. PA9 and PA10 remain available to USART1.
+
+On ATtiny88, the radios share PB5 (SCK), PB3 (MOSI), and PB4 (MISO).
+The receiver uses PD4 (CE) and PD2 (CSN). The transmitter uses PB1
+(CE) and PB2 (CSN). PD6 and PD7 remain available to the software UART.
+
+All five editable examples passed on STM32F030, STM32G030, and
+ATtiny88 in Chromium. They received bytes 65 and 67 and released the
+radio pins when the program exited. The CrispBASIC runs selected the
+same **Simulated board** profile used by the editor. On STM32G030,
+keep the bench voltage at 3.3 V.
+
+Use **Convert → C** to inspect the generated code. **Run in Circuit**
+also accepts that C in the editor. For a standalone build, link the
+export against the CrispLib SDK. Use an ATmega328P for Uno or Nano
+and an ATmega2560 for Mega. Use an ATtiny88 for the ATtiny88 example.
+The Pico editor build runs from simulator SRAM. On STM32F030 and
+STM32G030, the build uses each target's flash linker script and the
+shared startup assembly from stc-compiler to initialize SRAM.
+
+~~~sh
+avr-gcc -mmcu=atmega328p -std=gnu99 -Os -I "$CRISPLIB_SDK_DIR/include" \
+  radio.c "$CRISPLIB_SDK_DIR/c/core/nrf24.c" -o radio.elf
+avr-objcopy -O ihex -R .eeprom radio.elf radio.hex
+~~~
+
+Both replay commands use the bundled SDK, the editor's linker, and
+the gallery's bench reseating. The local replay uses AVR and Arm GCC.
+Set STC_COMPILER_DIR to an stc-compiler checkout to include STM32F030
+and STM32G030 in the local run. The hosted replay uses the app's compiler and
+requires network access. Set NRF24_DEVICE to a board ID to replay one
+board.
+
+~~~sh
+STC_COMPILER_DIR=/path/to/stc-compiler node scripts/replay-crisplib-nrf24-c-export.mjs
+node scripts/replay-crisplib-nrf24-c-export.mjs --hosted
+~~~
+
+## Use the STM32G030 or ATtiny88 in editable examples
+
+In **Code → Examples**, choose **Circuit**, select **STM32G030** or
+**ATtiny88**, and open the peripheral in your language. Run it with
+**Run in Circuit**. You can also start from the chip and language
+picker in **Circuit → Examples**. Cards with bundled firmware for
+that selection open the firmware in Circuit. Use the Code examples
+when you want to edit the program.
+
+| What to open | What to watch in the simulator |
+| --- | --- |
+| Button and GPIO, LED PWM | The button takes the pulled-up input low. PWM varies the time the LED is lit. |
+| L293D motor, RC servo | The motor runs forward and reverse, coasts and brakes. The servo follows 1 ms and 2 ms pulses. |
+| 74HC595, 74HC165, seven-segment digit | The output register shows two LED patterns, the input register captures byte 165, and the digit shows a hexadecimal A. |
+| TMP36, MCP3008 | The program prints a temperature derived from ADC voltage or a reading from the half-reference ADC input. |
+| DS3231, MCP4725, AT24C02 | The clock crosses into leap day, the DAC changes output voltage, and EEPROM holds the written bytes. |
+| PCF8574, HD44780, SSD1306 | The expander reads the switch while driving an output, the LCD shows CRISP and OK, and the OLED draws the test pattern. |
+
+The editor generates the pin arguments for the selected circuit. On the
+STM32G030, the GPIO interface uses a 3.3 V bench. The motor, servo, and
+5 V I²C fixtures keep a separate peripheral supply. On the ATtiny88,
+VCC and AVCC share the controller's 5 V supply. A 3.3 V peripheral
+fixture keeps its own supply.
+
+| Signals | STM32G030 | ATtiny88 |
+| --- | --- | --- |
+| Button, LED | PA2, PA3 | PD2, PB5 |
+| Motor enable, IN1, IN2 | PA1, PA4, PA5 | PB1, PD4, PD5 |
+| Servo signal | PA1 | PB1 |
+| SPI clock, MOSI, MISO, select on ADC benches | PA3, PA7, PA6, PA0 | PB5, PB3, PB4, PB2 |
+| I²C clock, data | PA1, PA9 | PC5, PC4 |
+
+All 150 wired runs passed across the 15 programs, two boards, and five
+languages. Ten additional runs checked that clicking Stop during LED PWM
+releases the pins and restores the starting power state.
+
+~~~sh
+CRISPLIB_RESEAT=stm32g030,attiny88 node --test \
+  --test-name-pattern '^reseated (stm32g030|attiny88) ' scripts/verify-crisplib-circuit.mjs
+~~~
+
+### Keypad, display and sensor examples
+
+The same chip and language pickers also offer the remaining editable
+peripheral benches. All five languages use the circuit shown for the
+selected chip.
+
+| What to open | What to watch in the simulator |
+| --- | --- |
+| 4×4 keypad | Press a key in Circuit. The program reports the key's character code and the row pins return to input between scans. |
+| MAX7219 matrix, scrolling rows and two-panel chain | The matrix shows an X, lights the rows in order, or draws distinct patterns on the two panels. Watch the wired panels in Circuit. |
+| HD44780 20×4 and SH1106 text | The LCD writes CRISP on the first row and OK at the end of row four. The OLED shows the title and lower-right clipping sample. |
+| BH1750, AS5600, BMP280 | The program prints a light reading, angle from a software zero, or temperature and pressure. |
+| TCS34725, INA219, MPU6050, VEML7700, SGP30 | Inspect color channels, shunt readings, motion, ambient light, and raw gas readings on the sensor bench. |
+| I²C without pull-ups | The diagnostic detects the held bus and releases its pins on exit. |
+
+The keypad uses PA0–PA3 for rows and PA4–PA7 for columns on STM32G030.
+On ATtiny88 it uses PB0–PB3 and PB4–PB7. STM32G030 sends the MAX7219
+clock, data and LOAD signals from PA3, PA7 and PA0 through a level
+shifter to the 5 V panel. ATtiny88 uses PB5, PB3 and PB2. The sensor
+examples use the I²C pin assignments above.
+
+The display replay checks all eight scrolling rows, independent
+contents on both chained panels, the 20×4 LCD's fourth row, and exact
+SH1106 output bytes. The sensor and keypad replays check the expected
+readings and pin release. All 150 cases in this batch passed. A separate
+set of 90 Stop checks covers nine diagnostics on both boards in all five
+languages.
+
+~~~sh
+boards='stm32g030|attiny88'
+peripherals='max7219|bh1750|as5600|bmp280|tcs34725|ina219|mpu6050|veml7700|sgp30|keypad-4x4|bus-held'
+displays='scrolls all eight visible MAX7219 rows|drives two MAX7219 panels from editable source|draws with named display controls for (lcd20|sh1106)'
+CRISPLIB_RESEAT=stm32g030,attiny88 CRISPLIB_CHECK_DISPLAY_CONTROLS=1 \
+  node --test --test-name-pattern "reseated ($boards) .* exercises ($peripherals)$| ($displays) on ($boards)$" \
+  scripts/verify-crisplib-circuit.mjs
+
+CRISPLIB_RESEAT=stm32g030,attiny88 node --test \
+  --test-name-pattern '^reseated (stm32g030|attiny88) .* Stop releases ' scripts/verify-crisplib-circuit.mjs
+~~~
+
+### Replay the MAX7219 after a Circuit package update
+
+The staged package pins include MAX7219 image control and MCU signal
+routing. In the **MAX7219 8×8 matrix: scrolling rows** example, watch the
+lit stripe move through each of the eight rows on the panel. The
+two-panel example writes a different pattern to each display. On Pico
+and STM32G030, the schematic shows the three signals crossing the 74HCT245
+level shifter. On ATtiny88, the three signals go directly to the panel.
+
+The combined board and Circuit UI pins passed 30 Chromium replays of
+the three matrix programs on STM32G030 and ATtiny88 in ACK EM BASIC,
+CrispBASIC, CrispLogo, Cowgol, and ACK Pascal. The same run passed 10 wired
+nRF24 exchanges. The schematic regression checks the clock, data, and
+LOAD connections on those two boards and Pico.
+
+~~~sh
+CRISPLIB_CHECK_DISPLAY_CONTROLS=1 node --test \
+  --test-name-pattern ' (scrolls all eight visible MAX7219 rows|drives two MAX7219 panels from editable source|draws with named display controls for max7219) on (stm32g030|attiny88)$' \
+  scripts/verify-crisplib-circuit.mjs
+
+node --test --test-name-pattern 'scrolling MAX7219 schematic' test/crisplib-benches-seated.test.mjs
 ~~~
 
 ## Named peripheral APIs

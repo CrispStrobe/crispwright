@@ -350,12 +350,7 @@ function withTimeoutBudget (promise, budget, toolName) {
         // open (an unref'd engine timer), so the event loop would exit before either settles.
         // The timer is cleared as soon as the work settles, so it never outlives the call.
     });
-    return Promise.race([
-        promise.finally(() => {
-            if (timer !== null) clearTimeout(timer);
-        }),
-        timeoutPromise
-    ]);
+    return Promise.race([promise, timeoutPromise]).finally(() => clearTimeout(timer));
 }
 
 /**

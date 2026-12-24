@@ -1,0 +1,189 @@
+{
+  "vcc": 3.3,
+  "parts": [
+    {
+      "id": "VCC",
+      "kind": "vcc",
+      "x": 310,
+      "y": 80,
+      "params": {}
+    },
+    {
+      "id": "GND",
+      "kind": "gnd",
+      "x": 310,
+      "y": 350,
+      "params": {}
+    },
+    {
+      "id": "mcu",
+      "kind": "microbit_breakout",
+      "x": 130,
+      "y": 205,
+      "params": {}
+    },
+    {
+      "id": "adxl345",
+      "kind": "adxl345",
+      "x": 465,
+      "y": 205,
+      "params": {
+        "ax": 0.25,
+        "ay": -0.5,
+        "az": 1
+      }
+    },
+    {
+      "id": "pull-scl",
+      "kind": "resistor",
+      "x": 410,
+      "y": 145,
+      "params": {
+        "ohms": 4700
+      }
+    },
+    {
+      "id": "pull-sda",
+      "kind": "resistor",
+      "x": 410,
+      "y": 180,
+      "params": {
+        "ohms": 4700
+      }
+    }
+  ],
+  "wires": [
+    {
+      "id": "VCC.vcc-mcu.3v_l",
+      "from": {
+        "part": "VCC",
+        "terminal": "vcc"
+      },
+      "to": {
+        "part": "mcu",
+        "terminal": "3v_l"
+      }
+    },
+    {
+      "id": "GND.gnd-mcu.gnd_l",
+      "from": {
+        "part": "GND",
+        "terminal": "gnd"
+      },
+      "to": {
+        "part": "mcu",
+        "terminal": "gnd_l"
+      }
+    },
+    {
+      "id": "VCC.vcc-adxl345.vcc",
+      "from": {
+        "part": "VCC",
+        "terminal": "vcc"
+      },
+      "to": {
+        "part": "adxl345",
+        "terminal": "vcc"
+      }
+    },
+    {
+      "id": "GND.gnd-adxl345.gnd",
+      "from": {
+        "part": "GND",
+        "terminal": "gnd"
+      },
+      "to": {
+        "part": "adxl345",
+        "terminal": "gnd"
+      }
+    },
+    {
+      "id": "VCC.vcc-pull-scl.a",
+      "from": {
+        "part": "VCC",
+        "terminal": "vcc"
+      },
+      "to": {
+        "part": "pull-scl",
+        "terminal": "a"
+      }
+    },
+    {
+      "id": "pull-scl.b-adxl345.scl",
+      "from": {
+        "part": "pull-scl",
+        "terminal": "b"
+      },
+      "to": {
+        "part": "adxl345",
+        "terminal": "scl"
+      }
+    },
+    {
+      "id": "mcu.p0-adxl345.scl",
+      "from": {
+        "part": "mcu",
+        "terminal": "p0"
+      },
+      "to": {
+        "part": "adxl345",
+        "terminal": "scl"
+      }
+    },
+    {
+      "id": "VCC.vcc-pull-sda.a",
+      "from": {
+        "part": "VCC",
+        "terminal": "vcc"
+      },
+      "to": {
+        "part": "pull-sda",
+        "terminal": "a"
+      }
+    },
+    {
+      "id": "pull-sda.b-adxl345.sda",
+      "from": {
+        "part": "pull-sda",
+        "terminal": "b"
+      },
+      "to": {
+        "part": "adxl345",
+        "terminal": "sda"
+      }
+    },
+    {
+      "id": "mcu.p1-adxl345.sda",
+      "from": {
+        "part": "mcu",
+        "terminal": "p1"
+      },
+      "to": {
+        "part": "adxl345",
+        "terminal": "sda"
+      }
+    },
+    {
+      "id": "VCC.vcc-adxl345.cs",
+      "from": {
+        "part": "VCC",
+        "terminal": "vcc"
+      },
+      "to": {
+        "part": "adxl345",
+        "terminal": "cs"
+      }
+    },
+    {
+      "id": "GND.gnd-adxl345.sdo",
+      "from": {
+        "part": "GND",
+        "terminal": "gnd"
+      },
+      "to": {
+        "part": "adxl345",
+        "terminal": "sdo"
+      }
+    }
+  ]
+}

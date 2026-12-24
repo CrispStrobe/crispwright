@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
+import {nrf24NativeDevices, nrf24BenchPseudocode} from './crisplib-radio-native.js';
 import {buttonLed, dcMotor, dcMotorPwm} from './code-example-crisplib-gpio.js';
 import {circuitBudgetSource, circuitStopChecks, crispBasicBenchSource, emCircuitBenchSource, peripheralFixtures} from './code-example-crisplib-bench.js';
 import {crispLibCircuitAvailability} from './code-example-crisplib-board.js';
@@ -293,6 +294,11 @@ const crispLibLessons = [
     {id: 'lcd20', title: {en: 'CrispLib HD44780 20×4 display', de: 'CrispLib-HD44780 20×4-Anzeige'}},
     {id: 'hd44780', title: {en: 'CrispLib HD44780 display', de: 'CrispLib-HD44780-Anzeige'}},
     {id: 'ds3231', title: {en: 'CrispLib DS3231 real-time clock', de: 'CrispLib-DS3231-Echtzeituhr'}},
+    {id: 'ds1307', title: {en: 'CrispLib DS1307 real-time clock', de: 'CrispLib-DS1307-Echtzeituhr'}},
+    {id: 'mcp23017', title: {en: 'CrispLib MCP23017 GPIO expander', de: 'CrispLib-MCP23017-Porterweiterung'}},
+    {id: 'ds1621', title: {en: 'CrispLib DS1621 thermometer', de: 'CrispLib-DS1621-Thermometer'}},
+    {id: 'adxl345', title: {en: 'CrispLib ADXL345 accelerometer', de: 'CrispLib-ADXL345-Beschleunigungssensor'}},
+    {id: 'sht3x', title: {en: 'CrispLib SHT31 temperature and humidity', de: 'CrispLib-SHT31-Temperatur und Luftfeuchte'}},
     {id: 'mcp4725', title: {en: 'CrispLib MCP4725 DAC', de: 'CrispLib-MCP4725-DAC'}},
     {id: 'at24c02', title: {en: 'CrispLib AT24C02 EEPROM', de: 'CrispLib-AT24C02-EEPROM'}},
     {id: 'max7219-chain', title: {en: 'CrispLib Two MAX7219 matrices', de: 'CrispLib Zwei MAX7219-Matrizen'}},
@@ -333,7 +339,7 @@ const circuitExample = (lesson, language, bench = lesson.id, repeat = false, pro
         crispLibCircuitBench: bench,
         crispLibCircuitRepeat: repeat,
         crispLibCircuitCustom: Boolean(program),
-        machines: crispLibCircuitAvailability(bench).targets,
+        machines: language === 'pseudocode' ? nrf24NativeDevices : crispLibCircuitAvailability(bench).targets,
         ...(basic ? {profile: CRISPBASIC_CIRCUIT_PROFILE, connectCircuit: true} : {})
     });
 };
@@ -446,6 +452,8 @@ UNTIL FALSE`), null, 'stage', {
         {profile: CRISPBASIC_CIRCUIT_PROFILE, connectCircuit: true})),
     ...crispLibLessons.flatMap(lesson => circuitLanguages.map(language =>
         circuitExample(lesson, language, lesson.bench || lesson.id, ['keypad-4x4', 'max7219-scroll'].includes(lesson.id)))),
+    circuitExample(crispLibLessons.find(lesson => lesson.id === 'nrf24'), 'pseudocode',
+        'nrf24', false, nrf24BenchPseudocode()),
     ...circuitDiagnostics,
     ...circuit.flatMap(example => [
         entry(example, 'pseudocode', example.pseudocode, 'pico', 'circuit'),
@@ -457,7 +465,7 @@ UNTIL FALSE`), null, 'stage', {
 export default codeExampleStage;
 
 const crispLibCircuitLanguages = {basic: 'CrispBASIC', 'ack-basic': 'ACK EM BASIC', logo: 'CrispLogo',
-    cowgol: 'Cowgol', pascal: 'ACK Pascal'};
+    cowgol: 'Cowgol', pascal: 'ACK Pascal', pseudocode: 'Pseudocode'};
 
 export const crispLibCircuitExamples = () => {
     const examples = new Map();
@@ -475,8 +483,13 @@ export const crispLibCircuitExamples = () => {
             },
             variants: []
         });
-        examples.get(id).variants.push({id: variant.id, label: crispLibCircuitLanguages[variant.language],
-            codeExample: variant});
+        const card = examples.get(id);
+        if (variant.language === 'pseudocode') {
+            card.targets = [...new Set([...card.targets, ...variant.machines])];
+            card.devices = [...new Set([...card.devices, ...variant.machines])];
+        }
+        card.variants.push({id: variant.id, label: crispLibCircuitLanguages[variant.language],
+            codeExample: variant, ...(variant.crispLibCircuitBench === 'nrf24' && {availableDevices: variant.machines})});
     }
     return [...examples.values()];
 };

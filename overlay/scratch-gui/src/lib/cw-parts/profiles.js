@@ -208,6 +208,7 @@ export const PROGRAMMABLE = Object.freeze([
     {id: 'force_sensor', bus: 'analog', verbs: ['adc', 'sensor']},
     {id: 'flex_sensor', bus: 'analog', verbs: ['adc', 'sensor']},
     {id: 'soil_moisture', bus: 'analog', verbs: ['adc', 'sensor']},
+    {id: 'water_level_probe', bus: 'analog', verbs: ['adc']},
     {id: 'gas_sensor', bus: 'analog', verbs: ['adc', 'sensor']},
     {id: 'ambient_light', bus: 'analog', verbs: ['adc', 'sensor']},
     {id: 'hall_analog', bus: 'analog', verbs: ['adc', 'sensor']},
@@ -239,12 +240,12 @@ export const REFUSED = Object.freeze({
         // The micro:bit, bare and in a breakout (cw-board, task A1): the same
         // board-model registration the Calliope got, driven the same way.
         'microbit', 'microbit_breakout',
-        // Further boards and CPUs the cw-board pin registers: STM32 Blue Pill and
-        // ESP32/ESP32-C3 dev boards run their own firmware; the CDP1802, 8085 and
-        // 6809 run their own ROMs in the classic-trainer panels.
-        'blue_pill', 'bluepill', 'stm32f103',
-        'esp32', 'esp32_devkit', 'esp32_devkitc', 'esp32c3', 'esp32c3_devkit', 'esp32c3_devkitc',
-        'cdp1802', 'i8085', 'm6809'
+        // STM32 and ESP32 aliases share the same simulated MCU or board.
+        'blue_pill', 'bluepill', 'stm32f103', 'esp32', 'esp32_devkit', 'esp32_devkitc',
+        'esp32c3', 'esp32c3_devkit', 'esp32c3_devkitc',
+        // Bare processors and their assembled training boards boot guest code.
+        'cdp1802', 'cdp1802-elf', 'i8085', 'i8085-bus-trainer', 'i8085-trainer',
+        'm6809', 'm6809-trainer'
     ],
     'dip-surface': [
         'i8251', 'i8253', 'i8254', 'i8255', 'i8259', 'i8284', 'm6532', 'mc6850',
