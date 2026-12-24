@@ -35,7 +35,7 @@ if (args.length === 1 && args[0] === '--fetch') {
         const [owner, project, ...folder] = entry.repo.split('/');
         for (const [name, hash] of Object.entries(entry.files)) {
             const path = extensionFile(entry, name);
-            if (existsSync(path) && sha256(await readFile(path)) === hash) continue;
+            if (existsSync(path) && sha256(await readFile(path)) === hash) continue; // gate-shapes-allow (SILENT-SKIP): the cached file already matches its locked hash.
             const response = await download(RAW_BASE + [owner, project, entry.commit, ...folder, name].map(encodeURI).join('/'));
             const text = response.ok ? await response.text() : null;
             if (text === null || sha256(text) !== hash) throw new Error(`${entry.repo}/${name} does not match extension-lock.json.`);
