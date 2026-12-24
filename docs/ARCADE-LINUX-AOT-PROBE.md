@@ -87,6 +87,28 @@ For `animation.stopAnimation`, pinned MakeCode allows a null sprite in the
 movement-only mode. The `ImageAnimation` and `All` modes write the sprite's
 action field and fail on null. The native runner matches that distinction.
 
+## Locked extensions
+
+A project can use the GitHub extensions in
+[`extension-lock.json`](../scripts/probes/arcade-linux-aot/extension-lock.json).
+Each entry holds a commit, the licence and a SHA-256 for every file. Builds read
+the sources from `.cache/arcade-extensions` and never use the network. Fill the
+cache once, or lock another extension:
+
+```sh
+node scripts/probes/arcade-linux-aot/update-extensions.mjs --fetch
+node scripts/probes/arcade-linux-aot/update-extensions.mjs github:owner/repo#v1.0.0
+```
+
+`BW_ARCADE_EXTENSION_CACHE` names another cache directory. The sources are
+compiled in PXT's order, each package before the packages that use it. A
+missing or changed file stops the build, and an extension outside the lock is
+refused by name. PXT gets the same files, so both compile the same program.
+
+The repository holds hashes, not the extension sources. `"licence": null` marks
+the 48 extensions whose repository states no licence. A built program contains
+the code of its extensions, so check their licences before passing it on.
+
 ## Corpus qualification
 
 The corpus audit accepts the local documentation manifest and the Cycle 112
@@ -101,6 +123,10 @@ every entry with MakeCode.
 ```sh
 node scripts/probes/arcade-linux-aot/audit-corpus.mjs path/to/corpus.jsonl /tmp/arcade-corpus-report.json --pxt-passing
 ```
+
+A project that direct lowering refuses is built from the program PXT compiles.
+Each of these takes up to a minute. `--jobs=4` builds four at a time and gives
+the same report.
 
 The report represents a bounded smoke run. Gameplay and pixel parity are
 qualified by focused differential fixtures with authored inputs. The

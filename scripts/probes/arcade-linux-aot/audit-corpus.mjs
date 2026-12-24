@@ -10,13 +10,16 @@ import {lockedExtensionOptions} from './extensions.mjs';
 import {lowerArcadeProbeResult} from './lower.mjs';
 import {readArcadeProbeInput, verifyArcadeProbeCompanions} from './project.mjs';
 
-const [manifestPath, outputPath, ...flags] = process.argv.slice(2);
+const [manifestPath, outputPath, ...options] = process.argv.slice(2);
+const jobOption = options.find(option => /^--jobs=[1-9]\d?$/.test(option));
+const jobs = Number(jobOption?.slice('--jobs='.length) ?? 1);
+const flags = options.filter(option => option !== jobOption);
 const screen = flags.includes('--screen');
 const pxt = flags.includes('--pxt');
 const pxtPassing = flags.includes('--pxt-passing');
 if (!manifestPath || !outputPath || flags.length !== Number(screen) + Number(pxt) + Number(pxtPassing) ||
     flags.length > 1) {
-    console.error('Usage: node audit-corpus.mjs <manifest.json> <report.json> [--screen|--pxt|--pxt-passing]');
+    console.error('Usage: node audit-corpus.mjs <manifest.json> <report.json> [--screen|--pxt|--pxt-passing] [--jobs=N]');
     process.exit(2);
 }
 const {compile} = (pxt || pxtPassing) ? await import('../../lib/pxt-node.mjs') : {};
@@ -146,42 +149,49 @@ async function pxtBuild (source, archiveFiles) {
     }
 }
 
-async function audit (prepared) {
-    for (const [index, item] of entries.entries()) {
-        if (index && index % 20 === 0) console.error('Audited ' + index + ' of ' + entries.length + ' Arcade sources');
-        const row = {file: item.file || item.filesPath, source: item.source || item.repo, license: item.license};
-        row.expectedSha256 = item.sourceSha256 || item.sha256 || item.filesSha256;
-        let bytes;
-        try {
-            bytes = await readEntry(row.file);
-        } catch (error) {
-            records.push({...row, native: {stage: 'input', diagnostic: error.message}});
-            continue;
-        }
-        row.sha256 = sha256(bytes);
-        const raw = bytes.toString('utf8');
-        let archiveFiles = null;
-        if (projectRecords) {
-            try {
-                archiveFiles = JSON.parse(raw);
-                if (!archiveFiles || typeof archiveFiles !== 'object' || Array.isArray(archiveFiles) ||
-                    Object.values(archiveFiles).some(text => typeof text !== 'string')) {
-                    throw new Error('Expected a MakeCode project file map.');
-                }
-                const sorted = Object.fromEntries(Object.keys(archiveFiles).sort().map(key => [key, archiveFiles[key]]));
-                row.sha256 = sha256(JSON.stringify(sorted));
-            } catch (error) {
-                records.push({...row, native: {stage: 'input', diagnostic: error.message}});
-                continue;
-            }
-        }
-        const source = archiveFiles ? archiveFiles['main.ts'] : raw;
-        row.native = await nativeRun(source, row, archiveFiles, prepared);
-        if (compile && (pxt || row.native.stage === 'smoke-passed')) {
-            row.pxt = await pxtBuild(source, archiveFiles);
-        }
-        records.push(row);
+async function auditEntry (item, prepared) {
+    const row = {file: item.file || item.filesPath, source: item.source || item.repo, license: item.license};
+    row.expectedSha256 = item.sourceSha256 || item.sha256 || item.filesSha256;
+    let bytes;
+    try {
+        bytes = await readEntry(row.file);
+    } catch (error) {
+        return {...row, native: {stage: 'input', diagnostic: error.message}};
     }
+    row.sha256 = sha256(bytes);
+    const raw = bytes.toString('utf8');
+    let archiveFiles = null;
+    if (projectRecords) {
+        try {
+            archiveFiles = JSON.parse(raw);
+            if (!archiveFiles || typeof archiveFiles !== 'object' || Array.isArray(archiveFiles) ||
+                Object.values(archiveFiles).some(text => typeof text !== 'string')) {
+                throw new Error('Expected a MakeCode project file map.');
+            }
+            const sorted = Object.fromEntries(Object.keys(archiveFiles).sort().map(key => [key, archiveFiles[key]]));
+            row.sha256 = sha256(JSON.stringify(sorted));
+        } catch (error) {
+            return {...row, native: {stage: 'input', diagnostic: error.message}};
+        }
+    }
+    const source = archiveFiles ? archiveFiles['main.ts'] : raw;
+    row.native = await nativeRun(source, row, archiveFiles, prepared);
+    if (compile && (pxt || row.native.stage === 'smoke-passed')) {
+        row.pxt = await pxtBuild(source, archiveFiles);
+    }
+    return row;
+}
+
+/** Audit in manifest order. Several jobs share the wait for the C compiler. */
+async function audit (prepared) {
+    let next = 0, done = 0;
+    await Promise.all(Array.from({length: jobs}, async () => {
+        while (next < entries.length) {
+            const index = next++;
+            records[index] = await auditEntry(entries[index], prepared);
+            if (++done % 20 === 0) console.error('Audited ' + done + ' of ' + entries.length + ' Arcade sources');
+        }
+    }));
 }
 
 const scratch = screen ? null : await mkdtemp(join(tmpdir(), 'bw-arcade-corpus-host-'));
