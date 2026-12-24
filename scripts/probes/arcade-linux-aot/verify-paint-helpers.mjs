@@ -52,7 +52,7 @@ game.onShade(function () {
 })
 `;
 
-assert.throws(() => lowerArcadeProbe(source + '\nfirst.shade(0)'), /Call this Arcade paint helper only/);
+assert.match(lowerArcadeProbe(source + '\nfirst.shade(0)'), /\(game_screen\(\), /);
 assert.throws(() => lowerArcadeProbe(source.replace('let width = 8', 'pause(100)\n        let width = 8')),
     /Use a void Arcade paint helper that completes without waiting/);
 assert.throws(() => lowerArcadeProbe(source.replace('width--', 'hero.x = 8')),

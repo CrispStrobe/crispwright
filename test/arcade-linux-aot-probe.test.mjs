@@ -2893,7 +2893,7 @@ test('packed Arcade images diagnose malformed literals at the authored line', ()
     assert.doesNotThrow(() => lowerArcadeProbe('const art = image.ofBuffer(hex`e4686800000000`)\nscene.setBackgroundColor(3)'));
 });
 
-test('a class method that paints is refused outside a paint callback', () => {
+test('a class method that paints also draws outside a paint callback', () => {
     const source = `class Light {
     x: number
     constructor(x: number) { this.x = x }
@@ -2905,8 +2905,46 @@ test('a class method that paints is refused outside a paint callback', () => {
 const first = new Light(20)
 game.onShade(() => { first.shade(10) })`;
     assert.match(lowerArcadeProbe(source), /game_render_fill/);
-    assert.throws(() => lowerArcadeProbe(source + '\nfirst.shade(0)'),
-        /:11:1 Call this Arcade paint helper only from game\.onPaint or game\.onShade/);
+    assert.doesNotMatch(lowerArcadeProbe(source), /game_screen/);
+    assert.match(lowerArcadeProbe(source + '\nfirst.shade(0)'), /\(game_screen\(\), /);
+});
+
+test('Arcade code draws to the screen outside a paint callback', () => {
+    const lower = code => lowerArcadeProbe(code, 'draw.ts');
+    assert.match(lower('screen.fill(3)'), /game_render_fill\(game_screen\(\), 0, 0, 160, 120, 3\);/);
+    assert.match(lower('game.onUpdate(() => { screen.print("x", 1, 2)\n pause(100) })'), /game_render_print\(game_screen\(\), /);
+    // Only a helper that a paint callback reaches keeps the paint limits.
+    const helper = 'function box() { screen.fill(2)\n pause(50) }\n';
+    assert.match(lower(helper + 'box()'), /game_screen\(\)/);
+    assert.throws(() => lower(helper + 'game.onPaint(() => { box() })'), /completes without waiting/);
+    assert.throws(() => lower('screen.print("x", 0, 0, 1, image.font5)'), /^Error: draw\.ts:1:1 Use screen\.fill/);
+    assert.throws(() => lower('screen.fill(2)\ninfo.onCountdownEnd(() => { pause(100) })\ninfo.startCountdown(1)'),
+        /^Error: draw\.ts:1:1 Draw to the Arcade screen inside game\.onPaint or game\.onShade while an info callback waits/);
+});
+
+test('an Arcade function held by a constant lowers as a procedure', () => {
+    const hero = 'let hero = sprites.create(img`3`, SpriteKind.Player)\n';
+    const lower = code => lowerArcadeProbe(hero + code, 'constant.ts');
+    assert.match(lower('const step = (by: number) => { hero.x += by }\nstep(3)'), /arcade_start/);
+    assert.match(lower('const twice = (by: number) => by * 2\nhero.x = twice(4)'), /arcade_start/);
+    assert.match(lower('namespace walk { const by = 2\n export const step = function () { hero.x += by } }\nwalk.step()'), /arcade_start/);
+    // PXT stops when startup code calls the constant before its declaration has run.
+    assert.throws(() => lower('early()\nfunction early() { step(3) }\nconst step = (by: number) => { hero.x += by }'), /constant\.ts:/);
+});
+
+test('a namespace list of plain numbers and a following query lower', () => {
+    const hero = 'let hero = sprites.create(img`3`, SpriteKind.Player)\n';
+    assert.match(lowerArcadeProbe(hero + 'namespace tally { let counts = [0, -2]\n export function bump() { counts[0] = 4\n hero.x = counts[1] } }\ntally.bump()'),
+        /arcade_start/);
+    const query = test => `function free(one: Sprite): boolean {
+    let list = game.currentScene().followingSprites
+    if (${test}) { return true }
+    return false
+}
+if (free(hero)) hero.x = 5`;
+    assert.match(lowerArcadeProbe(hero + query('!list || !list.some(el => el.self == one)')), /!\(?game_sprite_is_following\(/);
+    assert.match(lowerArcadeProbe(hero + query('list && list.some(el => el.self == one)')), /game_sprite_is_following\(/);
+    assert.throws(() => lowerArcadeProbe(hero + query('!list || !list.some(el => el.target == one)')), Error);
 });
 
 test('a translated Python class of numbers lowers as an enum', () => {
