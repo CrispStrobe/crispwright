@@ -68,3 +68,6 @@ packages/scratch-gui/src/lib/sdcc-wasm/dist/
 
 # Private machine-specific Arcade agent handoff (never publish).
 /docs/ARCADE-AGENT-HANDOFF.local.md
+
+# Extension sources for the native Arcade probe; extension-lock.json tracks their commits and hashes.
+/.cache/arcade-extensions/

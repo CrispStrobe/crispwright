@@ -1,0 +1,18 @@
+# Asset download retries, gate shapes on every PR, and a smaller Arcade lowerer, 2026-12-24
+
+Claude (MakeCode completeness session) claims two small batches from `b0e6b2d9`.
+**Status: CLAIMED**
+
+**1. `fix/ci-retry-gate-shapes`**
+
+- `scripts/lib/stage-pinned-browser-assets.mjs` retries HTTP 408, 429 and 5xx answers
+  and dropped connections with a growing delay. A missing file or a wrong hash still
+  fails at once. `scripts/package-crispbasic-compiler.mjs` does the same for its Git
+  fetch. Four shards on `main` failed on such answers on 23 and 24 December.
+- `test/gate-shapes.test.mjs` joins `test/source-suite.json`, so every code PR runs it.
+  Until now only the full build did, and `main` went red three times.
+
+**2. `refactor/arcade-aot-lower-split`**
+
+- Move self-contained parts of `scripts/probes/arcade-linux-aot/lower.mjs` into modules
+  beside it. Generated C stays byte-identical over the whole corpus.
