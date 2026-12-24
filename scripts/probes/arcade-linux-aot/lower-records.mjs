@@ -14,7 +14,7 @@ export function lowerRecords (ts, file, refuse) {
     let candidate = false;
     const look = node => {
         candidate ||= ts.isObjectLiteralExpression(node) || node.kind === K.ReadonlyKeyword ||
-            ts.isPropertyDeclaration(node) && !node.type || ts.isTypeReferenceNode(node);
+            (ts.isPropertyDeclaration(node) || ts.isParameter(node)) && !node.type || ts.isTypeReferenceNode(node);
         if (!candidate) ts.forEachChild(node, look);
     };
     look(file);
@@ -273,6 +273,9 @@ export function lowerRecords (ts, file, refuse) {
                 ts.forEachChild(node, child => child === node.type ? edit(start(child), child.end, 'number') : visit(child));
                 return;
             }
+        }
+        else if (ts.isParameter(node) && ts.isIdentifier(node.name) && !node.type && node.initializer && numericEnum(typeAt(node))) {
+            edit(node.name.end, node.name.end, ': number');
         }
         // The value lowering reads the type of a list of records from its declaration.
         if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && !node.type && node.initializer &&

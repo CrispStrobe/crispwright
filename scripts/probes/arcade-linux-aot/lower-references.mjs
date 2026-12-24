@@ -86,7 +86,9 @@ export function projectReferences (ts, file) {
                         found.members.add(part.text);
                     }
                 }
-                ts.forEachChild(part, child => skip(child) || visit(child));
+                ts.forEachChild(part, child => {
+                    if (!skip(child)) visit(child);
+                });
             };
             const own = matching.get(node.pos + ':' + node.end);
             let start = own;

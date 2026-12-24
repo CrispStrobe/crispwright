@@ -1058,6 +1058,7 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
     if (numericClasses) {
         file = ts.createSourceFile(filename, numericClasses.source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
     }
+    if (process.env.DUMP) globalThis.process.getBuiltinModule('fs').writeFileSync(process.env.DUMP, file.text);
     records = editedSource(file, lowerRecords(ts, file, refuse) ?? []);
     if (records) {
         file = ts.createSourceFile(filename, records.source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
