@@ -4,11 +4,12 @@
 // of the pinned Arcade SDK come from its target bundle. Nothing here uses the network.
 import {createHash} from 'node:crypto';
 import {existsSync, readFileSync} from 'node:fs';
+import {createRequire} from 'node:module';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import ts from 'typescript';
 import {parseGithubSpec, RAW_BASE} from '../../../overlay/scratch-gui/src/lib/bw-makecode/extension-fetch.js';
 
+const ts = createRequire(new URL('../../../packages/scratch-gui/package.json', import.meta.url))('typescript');
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 export const EXTENSION_DIRECTORY = 'pxt_modules/';
 export const extensionCache = () => process.env.BW_ARCADE_EXTENSION_CACHE || join(root, '.cache/arcade-extensions');

@@ -435,6 +435,7 @@ struct arcade_score {
     const struct arcade_music_stop_point *stop_points;
     bool melody;
 };
+void game_play_missing_sound(const char *source, int line);
 void game_play_score(const struct arcade_score *score, bool loop, bool shared, int volume, void (*resume)(void));
 void game_play_tone_playable(int32_t pitch, int32_t duration, bool loop, void (*resume)(void),
     const char *source, int line);
