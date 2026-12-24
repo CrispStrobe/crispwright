@@ -8,6 +8,7 @@ import {decodePackedArcadeImage} from '../../../overlay/scratch-gui/src/lib/bw-m
 import {VENDORED_EXTENSIONS} from '../../../overlay/scratch-gui/src/lib/bw-makecode/extensions-vendored.js';
 import {CONTROLLER_MATH, DARTS_MATH, MOTION_MATH, RANDOM_RANGE_MATH, SPRITE_UTIL_MATH, motionValueDeclarations} from './lower-motion-values.mjs';
 import {lowerMovementPath} from './lower-movement.mjs';
+import {storedPlayableEdits} from './lower-playables.mjs';
 import {lowerRecords} from './lower-records.mjs';
 import {lowerScalarClasses} from './lower-scalar-classes.mjs';
 import {nameInferredTypes} from './lower-types.mjs';
@@ -1028,7 +1029,7 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
     if (numericClasses) {
         file = ts.createSourceFile(filename, numericClasses.source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
     }
-    records = editedSource(file, lowerRecords(ts, file, refuse) ?? []);
+    records = editedSource(file, [...lowerRecords(ts, file, refuse) ?? [], ...storedPlayableEdits(ts, file)]);
     if (records) {
         file = ts.createSourceFile(filename, records.source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
     }

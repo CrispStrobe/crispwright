@@ -389,6 +389,7 @@ export function arcadeMusic (ts, {name, call, integer, orderedIntegers, refuse, 
             if (ts.isCallExpression(item) && name(item.expression) === 'music.randomizeSound') {
                 return {mode, random: randomSound(item)};
             }
+            if (item.kind === ts.SyntaxKind.NullKeyword) return {mode, missing: true};
             return {...score(item), mode};
         }
         if (api === 'music.playMelody') {
@@ -436,6 +437,7 @@ export function arcadeMusic (ts, {name, call, integer, orderedIntegers, refuse, 
     function emit (form, scope, resume, fiberStep, underDialog) {
         const recipe = playback(form);
         if (!recipe) return null;
+        if (recipe.missing) return 'game_play_missing_sound(__FILE__, __LINE__);';
         if (recipe.mode === 'once' && !resume && !fiberStep) {
             refuse(form, 'Use blocking Arcade music in startup, controller or background scripts.');
         }
