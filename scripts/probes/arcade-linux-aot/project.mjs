@@ -350,18 +350,31 @@ async function prepareLegacyGalleries (manifestPath, projectFiles) {
     projectFiles[legacyGallerySources] = sources;
 }
 
-export async function readArcadeProbeInput (manifestPath, readSource) {
-    if (!readSource) {
-        const root = await realpath(dirname(manifestPath));
-        readSource = async path => {
-            const resolved = await realpath(path);
-            const local = relative(root, resolved);
-            if (isAbsolute(local) || local === '..' || local.startsWith('..' + sep)) {
-                throw new Error(`${path}: Project file must stay under its manifest directory.`);
-            }
-            return readFile(resolved, 'utf8');
-        };
+async function projectReader (manifestPath) {
+    const root = await realpath(dirname(manifestPath));
+    return async path => {
+        const resolved = await realpath(path);
+        const local = relative(root, resolved);
+        if (isAbsolute(local) || local === '..' || local.startsWith('..' + sep)) {
+            throw new Error(`${path}: Project file must stay under its manifest directory.`);
+        }
+        return readFile(resolved, 'utf8');
+    };
+}
+
+/** A project's manifest and declared files as written, for pinned PXT to judge. */
+export async function readAuthoredProject (manifestPath) {
+    const readSource = await projectReader(manifestPath);
+    const files = {'pxt.json': await readSource(manifestPath)};
+    const {files: names = [], testFiles = []} = readRecord(files['pxt.json'], manifestPath);
+    for (const name of [...names, ...testFiles]) {
+        files[name] = await readSource(join(dirname(manifestPath), name));
     }
+    return files;
+}
+
+export async function readArcadeProbeInput (manifestPath, readSource) {
+    readSource ??= await projectReader(manifestPath);
     const raw = await readSource(manifestPath);
     const config = readRecord(raw, manifestPath);
     const files = config.files;

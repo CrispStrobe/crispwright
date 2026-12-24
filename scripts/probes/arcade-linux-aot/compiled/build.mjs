@@ -7,7 +7,7 @@ import {join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {promisify} from 'node:util';
 import {compile} from '../../../lib/pxt-node.mjs';
-import {compilerConfig} from '../build.mjs';
+import {compilerConfig} from '../compiler.mjs';
 import {lockedExtensionOptions} from '../extensions.mjs';
 import {translateCompiledProgram} from './translate.mjs';
 
@@ -38,7 +38,8 @@ function runsCode (statements) {
 
 /** Whether a project's own sources start anything. A library alone is not a program. */
 export function hasEntryPoint (files) {
-    const {files: names = []} = JSON.parse(files['pxt.json']);
+    const {files: names = [], preferredEditor} = JSON.parse(files['pxt.json']);
+    if (preferredEditor === 'pyprj') return /^\s*[^\s#]/m.test(files['main.py'] || '');
     return names.some(name => name.endsWith('.ts') && !name.endsWith('.d.ts') && typeof files[name] === 'string' &&
         runsCode(ts.createSourceFile(name, files[name], ts.ScriptTarget.ES5, true).statements));
 }
