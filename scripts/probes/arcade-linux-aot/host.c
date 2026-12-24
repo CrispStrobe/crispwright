@@ -23,7 +23,7 @@
 const struct arcade_image arcade_null_image = {0};
 
 enum { WIDTH = 160, HEIGHT = 120, AUDIO_RATE = ARCADE_AUDIO_RATE, FRAME_PERIOD_MS = 20 };
-enum { CONDITION_POLL_MS = 50, MAX_DIALOG_DEPTH = 8, MAX_DIALOG_WAITERS = 16 };
+enum { CONDITION_POLL_MS = 50, SCREEN_REFRESH_MS = 200, MAX_DIALOG_DEPTH = 8, MAX_DIALOG_WAITERS = 16 };
 
 static const uint32_t palette[] = {
     0x000000, 0xffffff, 0xff2121, 0xff93c4, 0xff8135, 0xfff609, 0x249ca3, 0x78dc52,
@@ -311,7 +311,10 @@ static int current_tile_size = 16;
 static SDL_AudioDeviceID audio;
 static bool probe_input;
 static SDL_Texture *canvas, *ending_background, *palette_output;
-static uint32_t last_frame[WIDTH * HEIGHT];
+static SDL_Renderer *screen_renderer;
+static bool screen_drawn;
+static uint32_t last_frame[WIDTH * HEIGHT], shown_screen[WIDTH * HEIGHT];
+static uint64_t screen_shown_at;
 static uint32_t display_palette[16], project_palette[16], extension_palette[16];
 static bool project_palette_initialized, extension_palette_initialized;
 struct color_fade {
@@ -3302,6 +3305,14 @@ void game_follow_sprite(unsigned slot, int target, double speed, double turn_rat
     scene->entries[index] = (struct sprite_follow){follower, game_capture_sprite((unsigned)target), speed, turn_rate};
 }
 
+bool game_sprite_is_following(struct arcade_sprite_ref sprite) {
+    const struct scene_followers *scene = &followers[current_dialog_depth()];
+    for (unsigned index = 0; index < scene->count; index++) {
+        if (same_sprite(scene->entries[index].follower, sprite)) return true;
+    }
+    return false;
+}
+
 static void begin_follow_frame(struct follow_frame *frame, unsigned depth, uint64_t delta) {
     struct scene_followers *scene = &followers[depth];
     scene->millis += delta;
@@ -5069,6 +5080,9 @@ static void snapshot_results(bool win, unsigned winner_override) {
     }
 }
 
+static void remember_frame(SDL_Renderer *renderer);
+static void show_screen(SDL_Renderer *renderer);
+
 static void finish_game(bool win, unsigned winner_override) {
     if (hud.game_over) return;
     show_finish = true;
@@ -5076,6 +5090,7 @@ static void finish_game(bool win, unsigned winner_override) {
     finish_opened_at = clock_millis;
     finish_in_tile_callback = tile_chain->inside_callback;
     if (hud_wait.hidden) memcpy(last_frame, hud_wait.screen, sizeof(last_frame));
+    else if (screen_drawn) remember_frame(screen_renderer);
     snapshot_results(win, winner_override);
     begin_ending_effect(finish_effects[win]);
     memset(music_voices, 0, sizeof(music_voices));
@@ -6641,6 +6656,42 @@ void game_render_fill(void *target, int32_t x, int32_t y, int32_t width, int32_t
     if (SDL_RenderFillRect(target, &region) < 0) fail("Fill Arcade paint rectangle");
 }
 
+static void read_screen(SDL_Renderer *renderer, uint32_t *pixels) {
+    if (SDL_RenderReadPixels(renderer, NULL, SDL_PIXELFORMAT_ARGB8888, pixels, WIDTH * sizeof(*pixels)) < 0) {
+        fail("Read Arcade screen");
+    }
+}
+
+// The canvas keeps drawing from ordinary code until the next repaint. The
+// display keeps the last shown screen until then.
+void *game_screen(void) {
+    if (!screen_drawn) read_screen(screen_renderer, shown_screen);
+    screen_drawn = true;
+    return screen_renderer;
+}
+
+static void show_screen(SDL_Renderer *renderer) {
+    screen_shown_at = clock_millis;
+    if (screen_drawn) read_screen(renderer, shown_screen);
+}
+
+// PXT shows the screen again when a held frame shows nothing between two
+// ticks of its fallback refresh.
+static bool refresh_held_screen(SDL_Renderer *renderer, uint64_t millis) {
+    const uint64_t tick = millis - millis % SCREEN_REFRESH_MS;
+    if (tick <= screen_shown_at + SCREEN_REFRESH_MS) return false;
+    // The next tick follows a refresh, not a repaint.
+    screen_shown_at = tick - 1;
+    if (!screen_drawn) return false;
+    read_screen(renderer, shown_screen);
+    return true;
+}
+
+static void read_shown_screen(SDL_Renderer *renderer, uint32_t *pixels) {
+    if (screen_drawn) memcpy(pixels, shown_screen, sizeof(shown_screen));
+    else read_screen(renderer, pixels);
+}
+
 // The pinned web simulator clamps both inclusive endpoints independently,
 // including rectangles outside the screen. Keep that behavior for images too.
 static SDL_Rect palette_map_rect(int32_t x, int32_t y, int32_t width, int32_t height,
@@ -6792,6 +6843,7 @@ static void draw_render_entries(SDL_Renderer *renderer) {
         pass->draw_info = false;
         draw_hud(renderer);
     }
+    show_screen(renderer);
 }
 
 // PXT walks its live sprite array. After a HUD wait, removals before the HUD
@@ -7006,6 +7058,7 @@ static void draw_dialog_frame(SDL_Renderer *renderer, unsigned page, uint64_t de
         draw_dialog(renderer, parent, index + 1, parent->drawn_page, false, delta);
     }
     draw_dialog(renderer, &dialog, depth, page, true, delta);
+    show_screen(renderer);
 }
 
 enum { MAX_FIBERS = 64, MAX_QUEUED_CONTROLLER_EVENTS = 6 };
@@ -9423,12 +9476,10 @@ static void queue_probe_pad(unsigned index, SDL_GameControllerButton button, boo
 
 static void present_arcade_frame(SDL_Renderer *renderer) {
     SDL_Texture *output = canvas;
-    if (custom_display_palette) {
+    if (custom_display_palette || screen_drawn) {
         uint32_t pixels[WIDTH * HEIGHT];
-        if (SDL_RenderReadPixels(renderer, NULL, SDL_PIXELFORMAT_ARGB8888, pixels, WIDTH * sizeof(*pixels)) < 0) {
-            fail("Read indexed Arcade frame");
-        }
-        recolor_frame(pixels, display_palette);
+        read_shown_screen(renderer, pixels);
+        if (custom_display_palette) recolor_frame(pixels, display_palette);
         if (!palette_output) {
             palette_output = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, WIDTH, HEIGHT);
             if (!palette_output) fail("Create Arcade palette texture");
@@ -9447,11 +9498,12 @@ static bool probe_step(SDL_Renderer *renderer, uint64_t millis, bool poll_only) 
     if (program_reset_requested) return false;
     if (setjmp(reset_target)) return false;
     clock_millis = millis;
+    const bool refreshed = refresh_held_screen(renderer, millis);
     bool redrawn = true;
     if (poll_only) {
         // A timeout can change live sprite state before the next scene draw.
         if (fiber_order) tick_fibers(millis, false, true);
-        redrawn = resume_dialog_between_frames(renderer);
+        redrawn = resume_dialog_between_frames(renderer) || refreshed;
         if (exact_frames() && next_frame_event() && run_exact_frames(renderer, millis)) redrawn = true;
     } else {
         if (!dispatch(0)) fail("Probe window closed");
@@ -9472,10 +9524,9 @@ static void probe_frame(SDL_Renderer *renderer, const char *directory, unsigned 
         if (shown_custom_palette) memcpy(shown_colors, display_palette, sizeof(shown_colors));
     }
     uint32_t pixels[WIDTH * HEIGHT];
-    if (SDL_RenderReadPixels(renderer, NULL, SDL_PIXELFORMAT_ARGB8888, pixels, WIDTH * sizeof(*pixels)) < 0) {
-        fail("Read Arcade frame");
-    }
+    read_screen(renderer, pixels);
     if (!hud.game_over) memcpy(last_frame, pixels, sizeof(pixels));
+    read_shown_screen(renderer, pixels);
     if (shown_custom_palette) recolor_frame(pixels, shown_colors);
     unsigned char rgb[WIDTH * HEIGHT * 3];
     for (unsigned index = 0; index < WIDTH * HEIGHT; ++index) {
@@ -9589,6 +9640,7 @@ static bool play_frame(SDL_Renderer *renderer, uint64_t start) {
     const uint64_t frame_start = SDL_GetTicks64();
     clock_millis = frame_start - start;
     if (!dispatch((uint32_t)frame_start) || restart_requested) return false;
+    refresh_held_screen(renderer, clock_millis);
     update(renderer, clock_millis);
     if (!hud.game_over && clock_millis) step_color_fade(dialog.active ? clock_millis : clock_millis - 1);
     if (show_finish) draw_ending(renderer);
@@ -9654,6 +9706,7 @@ int main(int argc, char **argv) {
     if (!window) fail("Open SDL window");
     SDL_Renderer *renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_SOFTWARE);
     if (!renderer) fail("Open SDL renderer");
+    screen_renderer = renderer;
     if (SDL_RenderSetLogicalSize(renderer, WIDTH, HEIGHT) < 0) fail("Set Arcade logical size");
     canvas = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_TARGET, WIDTH, HEIGHT);
     if (!canvas || SDL_SetTextureBlendMode(canvas, SDL_BLENDMODE_NONE) < 0

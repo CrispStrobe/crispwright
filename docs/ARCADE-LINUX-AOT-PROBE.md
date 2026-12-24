@@ -2197,8 +2197,7 @@ native pass.
 - `game.onPaint` and `game.onShade` can draw with the active `screen`
   image. Filled rectangles clip to the framebuffer. Normal-font text
   accepts dynamic strings and the default color. The paint replay
-  checks callback order, scene depth, clipping, and refusal of screen
-  writes outside render callbacks. The original fighting-game archive
+  checks callback order, scene depth and clipping. The original fighting-game archive
   fails pinned MakeCode compilation at six calls to absent
   `screen.printString` and `screen.clearScreen` APIs. A temporary copy
   using supported paint and screen APIs compiles and runs the smoke schedule.
@@ -5191,10 +5190,91 @@ as PXT. It was 40 ms early before.
 These differ from PXT or stay refused:
 
 - `sprites.onCreated` handlers that wait
-- object literals with fixed fields, and lists of them
-- paint callbacks that call procedures which change the game
 - native reports a contact in the first frame, one frame before PXT
 - two tiles with the same pixels count as the same tile
+
+### Records and unset class fields audit
+
+An object with a fixed set of fields can be stored in a variable, list, class field
+or procedure argument. Its type can be an interface, a type alias or an inline type,
+or come from the literal. Two types with the same fields can stand for each other.
+
+Programs can also use:
+
+- `readonly` and enum class fields, and class fields that hold lists of numbers,
+  text, sprites or images
+- Sprite, Image, list and class fields that start unset, and class variables that
+  start without a value; a program that reads through one before setting it stops,
+  as it does in PXT
+- a class that is never created, whose constructor is then left out without being
+  checked
+- calls on the class objects that a method or a list element returns
+- lists whose elements are calculated, without a written type
+- `uint8` and the other integer type names, `Math.tan`, and `switch` on text
+- paint callbacks that change a number or Boolean variable, directly or in a
+  procedure, in programs without dialogs
+- calculated sizes in `drawRect` and `fillRect`
+
+The audit verified all 1,199 archived input hashes. Native smoke passed
+for 654 projects. No prior pass was lost and all 648 prior frame-hash sets
+matched. Pinned offline PXT built each new native pass.
+
+- `NeverStopTheCoder/image-letter-extension`
+- `Spageetus/arcade-moving-platforms`
+- `MrRogersOG/bathroom-trainer`
+- `alex-kulcsar/algorithm-demo`
+- `alex-kulcsar/football-launcher-demo`
+- `mooman/snake`
+
+These forms stay refused with an exact diagnostic:
+
+- a record literal that leaves out a field, unless the field is an optional Sprite
+  or Image
+- a record used as text, or where the expected type has other fields
+- `===` or `!==` with null or undefined, in a program with a reference that can be
+  unset
+- a constructor parameter that is only `readonly`, which pinned PXT also refuses
+- fractions in a list of number lists, or in a number field that starts unset
+- objects with a string index, such as `{[key: string]: number}`
+
+### Screen drawing audit
+
+A program can draw to `screen` outside a paint callback: at startup, after a
+`pause`, and in `game.onUpdate`, `forever` and button handlers. Most of this drawing
+is never visible, because the next frame repaints the screen. It shows when:
+
+- a `game.onUpdate` callback draws and then waits. The display keeps the old picture
+  until the next 200 ms refresh, as in PXT.
+- `game.over` runs right after drawing. The drawing becomes the ending background.
+
+Programs can also use:
+
+- a function stored in a constant, such as `const step = (by: number) => { … }`, at
+  the top level or in a namespace
+- a list of plain numbers in a namespace, without a written type
+- a check whether a sprite is following another, written with
+  `game.currentScene().followingSprites` and `some`
+- project tiles read through `assets.image`, when an older MakeCode version saved
+  them as images in `tilemap.g.ts`
+
+The audit verified all 1,199 archived input hashes. Native smoke passed
+for 657 projects. No prior pass was lost and all 654 prior frame-hash sets
+matched. Pinned offline PXT built each new native pass, and each matched
+native on all 159 frames of a longer comparison.
+
+- `Mrsiigma/benjamin-netanyahu`
+- `calavia-org/quail-hatching`
+- `AlexanderEveland-DeWan/capstone-project-for-unit-6-final-project`
+
+These forms stay refused with an exact diagnostic:
+
+- `screen.print` with a font other than the default
+- drawing outside a paint callback in a program with an `info` callback that waits
+- a paint callback that waits, ends the game or returns a value
+- a stored function that startup code can call before its declaration
+- an image or tile name that the project does not contain; pinned PXT reads it
+  as null, and three corpus projects stop at startup for that reason
+- procedures added to an SDK namespace such as `Math` or `sprites`
 
 ## Packed image literals and procedure parameters
 

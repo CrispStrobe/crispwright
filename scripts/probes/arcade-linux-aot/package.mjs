@@ -38,11 +38,13 @@ const endingCompilerPaths = [...new Set([...previousCompilerPaths, ...endingRunt
 const scoreCompilerPaths = [...new Set([...endingCompilerPaths, ...scoreRuntimeFiles])].sort();
 const scalarClassPredecessorPaths = [...new Set([...scoreCompilerPaths, ...runtimeFiles, 'lower-motion-values.mjs'])].sort();
 const inferredTypePredecessorPaths = [...scalarClassPredecessorPaths, 'lower-scalar-classes.mjs'].sort();
-const compilerPaths = [...inferredTypePredecessorPaths, 'lower-types.mjs'].sort();
+const recordPredecessorPaths = [...inferredTypePredecessorPaths, 'lower-types.mjs'].sort();
+const compilerPaths = [...recordPredecessorPaths, 'lower-records.mjs'].sort();
 // These layouts can carry the authored project beside the merged script.
-const projectCompilerPaths = [compilerPaths, inferredTypePredecessorPaths];
+const projectCompilerPaths = [compilerPaths, recordPredecessorPaths, inferredTypePredecessorPaths];
 const packageLayouts = [
     {runtime: runtimeFiles, compiler: compilerPaths},
+    {runtime: runtimeFiles, compiler: recordPredecessorPaths},
     {runtime: runtimeFiles, compiler: inferredTypePredecessorPaths},
     {runtime: runtimeFiles, compiler: scalarClassPredecessorPaths},
     {runtime: scoreRuntimeFiles, compiler: scoreCompilerPaths},

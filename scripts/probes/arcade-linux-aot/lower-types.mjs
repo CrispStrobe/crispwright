@@ -3,7 +3,7 @@
 // infers these types; the value lowering reads them from the declaration.
 
 // The part of the Arcade API whose results reach such a variable.
-const PRELUDE = `
+export const PRELUDE = `
 interface Array<T> {
     length: number; [index: number]: T;
     push(item: T): void; pop(): T; shift(): T; unshift(item: T): number; insertAt(index: number, item: T): void;
@@ -15,6 +15,7 @@ interface Array<T> {
 interface String { length: number; charAt(index: number): string; substr(start: number, length?: number): string; split(by: string): string[]; }
 interface Number { toString(): string; }
 interface Boolean {} interface Function {} interface CallableFunction {} interface NewableFunction {}
+type int8 = number; type uint8 = number; type int16 = number; type uint16 = number; type int32 = number; type uint32 = number;
 interface IArguments {} interface Object {} interface RegExp {} interface TemplateStringsArray {}
 interface Image { width: number; height: number; clone(): Image; getPixel(x: number, y: number): number; __image: void; }
 interface Sprite { x: number; y: number; vx: number; vy: number; ax: number; ay: number; z: number; width: number; height: number;
@@ -48,11 +49,13 @@ export function nameInferredTypes (ts, file) {
     const emptyList = node => ts.isArrayLiteralExpression(node) && !node.elements.length;
     const rows = node => ts.isArrayLiteralExpression(node) && node.elements.length > 0 &&
         node.elements.every(ts.isArrayLiteralExpression);
+    // A list of calculated numbers has no literal that shows its element type.
+    const calculated = node => ts.isArrayLiteralExpression(node) && node.elements.some(ts.isBinaryExpression);
     const candidates = [];
     const collect = node => {
         if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && !node.type &&
             ts.isVariableStatement(node.parent.parent) &&
-            (!node.initializer || emptyList(node.initializer) || rows(node.initializer))) candidates.push(node.name);
+            (!node.initializer || emptyList(node.initializer) || rows(node.initializer) || calculated(node.initializer))) candidates.push(node.name);
         ts.forEachChild(node, collect);
     };
     collect(file);
@@ -117,7 +120,8 @@ export function nameInferredTypes (ts, file) {
                 shift += named.get(id).length + 2;
                 continue;
             }
-            const types = declaration.initializer && rows(declaration.initializer) ? new Set([typeName(declaration.name)]) :
+            const initializer = declaration.initializer;
+            const types = initializer && (rows(initializer) || calculated(initializer)) ? new Set([typeName(declaration.name)]) :
                 writes.get(checker.getSymbolAtLocation(declaration.name)) ?? new Set();
             const [type] = types;
             if (types.size !== 1 || !type) continue;

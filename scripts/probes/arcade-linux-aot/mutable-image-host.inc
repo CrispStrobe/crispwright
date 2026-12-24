@@ -440,14 +440,14 @@ void game_fill_image_polygon4(const struct arcade_image *image, const int32_t po
     if (changed) refresh_image_sprites(target);
 }
 
-static bool draw_image_rect(struct owned_image *item, int32_t x, int32_t y, int32_t width,
-        int32_t height, int32_t color, const char *source, int line) {
+static bool draw_image_rect(struct owned_image *item, double x, double y, double width,
+        double height, int32_t color, const char *source, int line) {
     if (!width || !height) return false;
     // MakeCode's rectangle helper packs and clamps each line endpoint.
-    const int x0 = arcade_clamp(-30000, 30000, x);
-    const int y0 = arcade_clamp(-30000, 30000, y);
-    const int x1 = arcade_clamp(-30000, 30000, game_to_int32((double)x + width - 1));
-    const int y1 = arcade_clamp(-30000, 30000, game_to_int32((double)y + height - 1));
+    const int x0 = arcade_clamp(-30000, 30000, game_to_int32(x));
+    const int y0 = arcade_clamp(-30000, 30000, game_to_int32(y));
+    const int x1 = arcade_clamp(-30000, 30000, game_to_int32(x + (width - 1)));
+    const int y1 = arcade_clamp(-30000, 30000, game_to_int32(y + (height - 1)));
     const int left = x0 < x1 ? x0 : x1, right = x0 < x1 ? x1 : x0;
     const int top = y0 < y1 ? y0 : y1, bottom = y0 < y1 ? y1 : y0;
     bool changed = fill_image_region(item, left, top, right - left + 1, 1, color, source, line);
@@ -457,8 +457,8 @@ static bool draw_image_rect(struct owned_image *item, int32_t x, int32_t y, int3
     return changed;
 }
 
-void game_draw_image_rect(const struct arcade_image *image, int32_t x, int32_t y, int32_t width,
-        int32_t height, int32_t color, const char *source, int line) {
+void game_draw_image_rect(const struct arcade_image *image, double x, double y, double width,
+        double height, int32_t color, const char *source, int line) {
     struct owned_image *item = writable_image(image, source, line);
     if (draw_image_rect(item, x, y, width, height, color, source, line)) refresh_image_sprites(item);
 }

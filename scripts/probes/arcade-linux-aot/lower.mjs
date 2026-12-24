@@ -8,6 +8,7 @@ import {decodePackedArcadeImage} from '../../../overlay/scratch-gui/src/lib/bw-m
 import {VENDORED_EXTENSIONS} from '../../../overlay/scratch-gui/src/lib/bw-makecode/extensions-vendored.js';
 import {CONTROLLER_MATH, DARTS_MATH, MOTION_MATH, RANDOM_RANGE_MATH, SPRITE_UTIL_MATH, motionValueDeclarations} from './lower-motion-values.mjs';
 import {lowerMovementPath} from './lower-movement.mjs';
+import {lowerRecords} from './lower-records.mjs';
 import {lowerScalarClasses} from './lower-scalar-classes.mjs';
 import {nameInferredTypes} from './lower-types.mjs';
 import {ARCADE_COLOR_SPEC, ARCADE_COLOR_V013_SPEC, ARCADE_TEXT_SPEC, ARCADE_TIMERS_SPEC, arcadeProjectAssetLookup, arcadeProjectSources, isArcadeBackgroundScrollDependency, isArcadeColorDependency, isArcadeSpriteDataDependency, isArcadeSpriteUtilDependency, isArcadeTilemapsDependency, usesLegacyArcadeStatusBar} from './project.mjs';
@@ -485,6 +486,112 @@ function splitNamespaceSprites (file) {
     return edits;
 }
 
+// A constant that holds a function is a procedure once its declaration has run. Startup code that
+// could reach it earlier stops in PXT, so such a constant keeps its authored form.
+function nameConstantFunctions (file) {
+    const functions = new Map(), identifiers = [], called = new Set(), edits = [];
+    const visit = node => {
+        if (ts.isFunctionDeclaration(node) && node.name) functions.set(node.name.text, [...functions.get(node.name.text) ?? [], node]);
+        if (ts.isIdentifier(node)) identifiers.push(node);
+        // A call used as a statement drops its result, as a callback does.
+        if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && !ts.isExpressionStatement(node.parent)) {
+            called.add(node.expression.text);
+        }
+        ts.forEachChild(node, visit);
+    };
+    visit(file);
+    const reachedBefore = position => {
+        const reached = new Set(identifiers.filter(id => id.pos < position).map(id => id.text));
+        for (const id of reached) {
+            for (const {pos, end} of functions.get(id) ?? []) {
+                for (const inner of identifiers) if (inner.pos >= pos && inner.end <= end) reached.add(inner.text);
+            }
+        }
+        return reached;
+    };
+    const name = statement => {
+        if (!ts.isVariableStatement(statement) || statement.declarationList.declarations.length !== 1 ||
+            !(statement.declarationList.flags & ts.NodeFlags.Const)) return;
+        const [{name: id, type, initializer: value}] = statement.declarationList.declarations;
+        if (!ts.isIdentifier(id) || type || !value || !ts.isArrowFunction(value) && !ts.isFunctionExpression(value) ||
+            value.name || value.modifiers || value.asteriskToken || value.typeParameters ||
+            file.text[value.parameters.pos - 1] !== '(' || reachedBefore(statement.getStart(file)).has(id.text)) return;
+        const {body} = value;
+        edits.push({start: statement.declarationList.getStart(file), end: value.parameters.pos - 1, text: `function ${id.text} `});
+        if (value.equalsGreaterThanToken) {
+            const arrow = value.equalsGreaterThanToken;
+            edits.push({start: arrow.getStart(file), end: arrow.end, text: ''});
+        }
+        const [open, close] = ts.isBlock(body) ? ['', ''] : [called.has(id.text) ? '{ return ' : '{ ', '; }'];
+        if (open) edits.push({start: body.getStart(file), end: body.getStart(file), text: open});
+        edits.push({start: body.end, end: statement.end, text: close});
+    };
+    for (const statement of file.statements) {
+        name(statement);
+        if (ts.isModuleDeclaration(statement) && statement.body && ts.isModuleBlock(statement.body)) statement.body.statements.forEach(name);
+    }
+    return edits;
+}
+
+// A namespace list written as plain numbers is a number list.
+function nameNamespaceNumberLists (file) {
+    const edits = [];
+    for (const statement of file.statements) {
+        if (!ts.isModuleDeclaration(statement) || !statement.body || !ts.isModuleBlock(statement.body)) continue;
+        for (const member of statement.body.statements) {
+            if (!ts.isVariableStatement(member)) continue;
+            for (const {name: id, type, initializer} of member.declarationList.declarations) {
+                if (ts.isIdentifier(id) && !type && initializer && ts.isArrayLiteralExpression(initializer) &&
+                    initializer.elements.length && initializer.elements.every(item => ts.isNumericLiteral(item) ||
+                        ts.isPrefixUnaryExpression(item) && item.operator === ts.SyntaxKind.MinusToken &&
+                        ts.isNumericLiteral(item.operand))) edits.push({start: id.end, end: id.end, text: ': number[]'});
+            }
+        }
+    }
+    return edits;
+}
+
+// Programs ask the scene which sprites follow another one through its own list:
+// let list = game.currentScene().followingSprites; if (!list || !list.some(el => el.self == sprite)) ...
+const FOLLOWING_QUERY = 'sprites.__isFollowing';
+function nameFollowingQueries (file) {
+    const edits = [];
+    const following = (node, list) => {
+        if (!ts.isCallExpression(node) || node.expression.getText(file) !== list + '.some' || node.arguments.length !== 1) return null;
+        const [test] = node.arguments;
+        if (!ts.isArrowFunction(test) || test.parameters.length !== 1 || !ts.isBinaryExpression(test.body)) return null;
+        const {left, operatorToken, right} = test.body;
+        return [ts.SyntaxKind.EqualsEqualsToken, ts.SyntaxKind.EqualsEqualsEqualsToken].includes(operatorToken.kind) &&
+            left.getText(file) === test.parameters[0].name.getText(file) + '.self' && ts.isIdentifier(right) &&
+            right.text !== test.parameters[0].name.getText(file) ? right : null;
+    };
+    const visit = node => {
+        ts.forEachChild(node, visit);
+        if (!ts.isVariableStatement(node) || !ts.isBlock(node.parent) || node.declarationList.declarations.length !== 1) return;
+        const [{name: id, initializer}] = node.declarationList.declarations;
+        const next = node.parent.statements[node.parent.statements.indexOf(node) + 1];
+        if (!ts.isIdentifier(id) || initializer?.getText(file) !== 'game.currentScene().followingSprites' ||
+            !next || !ts.isIfStatement(next) || !ts.isBinaryExpression(next.expression)) return;
+        const {left, operatorToken, right} = next.expression;
+        const denied = operatorToken.kind === ts.SyntaxKind.BarBarToken;
+        if (!denied && operatorToken.kind !== ts.SyntaxKind.AmpersandAmpersandToken ||
+            left.getText(file) !== (denied ? '!' : '') + id.text || denied && !(ts.isPrefixUnaryExpression(right) &&
+            right.operator === ts.SyntaxKind.ExclamationToken)) return;
+        const sprite = following(denied ? right.operand : right, id.text);
+        let uses = 0;
+        const count = item => {
+            if (ts.isIdentifier(item) && item.text === id.text) uses++;
+            ts.forEachChild(item, count);
+        };
+        count(node.parent);
+        if (!sprite || uses !== 3) return;
+        edits.push({start: node.getStart(file), end: node.end, text: ''}, {start: next.expression.getStart(file),
+            end: next.expression.end, text: `${denied ? '!' : ''}${FOLLOWING_QUERY}(${sprite.text})`});
+    };
+    visit(file);
+    return edits;
+}
+
 // Give a function passed by name the callback form that the event lowering reads.
 function wrapNamedHandlers (file) {
     const declared = new Map(), functions = new Map(), edits = [];
@@ -866,7 +973,7 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
     }
     let file = ts.createSourceFile(filename, combined, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
     const originalFile = file;
-    let numericClasses, normalizedClasses, inferredTypes, renamedLocals, liftedArguments, scoreHandlers, gameOverHandler, wrappedHandlers;
+    let numericClasses, records, normalizedClasses, inferredTypes, renamedLocals, liftedArguments, scoreHandlers, gameOverHandler, wrappedHandlers;
     const sourceLocation = position => {
         position = wrappedHandlers?.originalOffset(position) ?? position;
         position = gameOverHandler?.originalOffset(position) ?? position;
@@ -875,6 +982,7 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
         position = renamedLocals?.originalOffset(position) ?? position;
         position = inferredTypes?.originalOffset(position) ?? position;
         position = normalizedClasses?.originalOffset(position) ?? position;
+        position = records?.originalOffset(position) ?? position;
         position = numericClasses?.originalOffset(position) ?? position;
         const {line, character} = originalFile.getLineAndCharacterOfPosition(position);
         const segment = segments.findLast(entry => entry.firstLine <= line);
@@ -920,6 +1028,10 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
     if (numericClasses) {
         file = ts.createSourceFile(filename, numericClasses.source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
     }
+    records = editedSource(file, lowerRecords(ts, file, refuse) ?? []);
+    if (records) {
+        file = ts.createSourceFile(filename, records.source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+    }
     normalizedClasses = lowerScalarClasses(ts, file, refuse);
     if (normalizedClasses) {
         file = ts.createSourceFile(filename, normalizedClasses.source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
@@ -929,7 +1041,8 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
         }
     }
     inferredTypes = editedSource(file, [...nameInferredTypes(ts, file), ...nameStartupFunctions(file),
-        ...splitDeclarations(file), ...splitNamespaceSprites(file), ...expandListUpdates(file)]);
+        ...splitDeclarations(file), ...splitNamespaceSprites(file), ...nameConstantFunctions(file),
+        ...nameNamespaceNumberLists(file), ...nameFollowingQueries(file), ...expandListUpdates(file)]);
     if (inferredTypes) {
         file = ts.createSourceFile(filename, inferredTypes.source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
     }
@@ -1047,7 +1160,9 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
     const namedHandlerTargets = new Set();
     const inlineHandlers = new Map();
     const enumValues = new Map([['ControllerDimension.X', '0'], ['ControllerDimension.Y', '1'],
-        ['ControllerDimension.Z', '2'], ['ControllerDimension.Strength', '3']]);
+        ['ControllerDimension.Z', '2'], ['ControllerDimension.Strength', '3'],
+        ['ControllerButton.Left', '1'], ['ControllerButton.Up', '2'], ['ControllerButton.Right', '3'],
+        ['ControllerButton.Down', '4'], ['ControllerButton.A', '5'], ['ControllerButton.B', '6']]);
     const numericEnums = new Set();
     const tilemaps = new Map();
     const worldmaps = new Map();
@@ -1321,7 +1436,9 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
             ...(scalesSprites ? ['width', 'height'] : [])]), COORDINATE_ARITHMETIC, functions.values(),
         operation => functions.get(procedureId(operation)), motionCalls, Boolean(normalizedClasses));
     const paintMethods = new Set(['screen.fill', 'screen.fillRect', 'screen.mapRect', 'screen.print', 'screen.drawRect', 'screen.drawLine']);
-    let emittingPaintHelper = false;
+    const paintRegistrations = new Set(['game.onPaint', 'game.onShade', 'scene.createRenderable']);
+    let emittingPaintHelper = false, drawsOutsidePaint = null;
+    let opensDialog;
     // scene.createRenderable passes the screen to its handler under the author's name.
     let paintTarget = null;
     const isStartupStatement = statement => ts.isExpressionStatement(statement) || ts.isIfStatement(statement) ||
@@ -1473,6 +1590,21 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
             effects.recursive ||= nested === effects;
         }
     }
+    // Only helpers that a paint callback can reach have to keep the paint limits.
+    // Any other drawing changes the screen at once, until the next repaint.
+    const paintReachable = new Set();
+    containsOperation(file, node => {
+        if (!ts.isCallExpression(node) || !paintRegistrations.has(name(node.expression)) || !node.arguments.length) return false;
+        containsOperation(node.arguments.at(-1), child => {
+            const id = ts.isCallExpression(child) ? procedureId(child) : ts.isIdentifier(child) && child.text;
+            if (!procedureBodies.has(id)) return false;
+            paintReachable.add(id);
+            for (const callee of reachableProcedures(id)) paintReachable.add(callee);
+            return false;
+        });
+        return false;
+    });
+    for (const [id, effects] of procedureEffect) effects.paints &&= paintReachable.has(id);
     const nestedProcedureWait = node => ts.isCallExpression(node) && procedureEffect.get(procedureId(node))?.waits;
     const tileHandlerBodies = new Map();
     for (const statement of programStatements) {
@@ -2680,7 +2812,8 @@ game_continue_after_tile_move(${resume});`));
 
     function listValue (node, scope, type) {
         if (type === SPRITE_REFERENCE) return {type, code: spriteArgument(node, scope)};
-        const empty = type === IMAGE_REFERENCE && values.emptyImage(node, scope);
+        const empty = type === IMAGE_REFERENCE && values.emptyImage(node, scope) ||
+            LIST_ELEMENTS.has(type) && node.kind === ts.SyntaxKind.NullKeyword && 'NULL';
         return {type, code: empty || values.requireType(node, values.expression(node, scope, type), type)};
     }
     function listElementValue (node, scope, {type, kind}) {
@@ -3842,6 +3975,9 @@ game_continue_after_tile_move(${resume});`));
             const [target] = call(form, 1);
             return {type: 'boolean', code: `game_sprite_is_destroyed(${spriteArgument(target, scope)})`};
         }
+        if (api === FOLLOWING_QUERY) {
+            return {type: 'boolean', code: `game_sprite_is_following(${spriteArgument(call(form, 1)[0], scope)})`};
+        }
         const keyboardKey = browserKey(api, 'isPressed', scope, form);
         if (keyboardKey !== null) {
             call(form, 0);
@@ -4999,7 +5135,9 @@ if (game_has_ended()) goto arcade_script_end;`;
                 if (method === 'game_map_image_rect' && index === 4) {
                     return {type: BUFFER_REFERENCE, code: values.requireType(node, values.expression(node, scope), BUFFER_REFERENCE)};
                 }
+                if (method === 'game_draw_image_rect' && index < 4) return {type: 'real', code: coordinateExpression(node, scope)};
                 const pixelCoordinate = method === 'game_set_image_pixel' && index < 2 ||
+                    method === 'game_fill_image_rect' && index < 4 ||
                     method === 'game_draw_image_line' && index < 4 ||
                     method === 'game_draw_image_circle' && index < 3;
                 const code = pixelCoordinate ? shimInteger(node, scope) : integerExpression(node, scope);
@@ -5085,7 +5223,8 @@ if (game_has_ended()) goto arcade_script_end;`;
             return `game_register_render_callback(${symbol}, ${depth}, ${capture ? capturePromotion(capture) : 'NULL'});`;
         }
         if (/^screen\.(?:fill|fillRect|mapRect|print|drawRect|drawLine|clearScreen|printString)$/.test(api) && !scope.has('screen') && !functions.has(api)) {
-            refuse(form, 'Draw with screen.fill, screen.fillRect, screen.mapRect or screen.print inside game.onPaint or game.onShade.');
+            drawsOutsidePaint ||= form;
+            return screenDrawing(form, api, scope, 'game_screen()');
         }
         if (api === 'helpers.imageFillPolygon4' && !scope.has('helpers') && !functions.has(api)) {
             const nodes = call(form, 10);
@@ -6309,8 +6448,7 @@ if (game_has_ended()) goto arcade_script_end;`;
         });
     }
 
-    function procedureArguments (form, procedure, scope, prepare = null, inPaint = false) {
-        if (procedure.paints && !inPaint) refuse(form, 'Call this Arcade paint helper only from game.onPaint or game.onShade.');
+    function procedureArguments (form, procedure, scope, prepare = null) {
         if (procedure.privateScope &&
             (!ts.isIdentifier(form.expression) || namespaceDeclaration(form) !== procedure.privateScope)) {
             refuse(form, 'Call a private Arcade procedure only inside its namespace.');
@@ -6620,14 +6758,42 @@ if (game_has_ended()) goto arcade_script_end;`;
         ]);
     }
 
-    function invokeProcedure (form, procedure, nodes, args) {
+    function invokeProcedure (form, procedure, nodes, args, inPaint = emittingPaintHelper) {
         if (procedure.resultType && procedureEffect.get(procedure.id).waits) {
             refuse(form,
                 'Store this suspending Arcade result in a binding before using it in an expression.');
         }
         if (procedure.resultType && !ts.isExpressionStatement(form.parent)) checkResultEffects(form, procedure);
-        const target = procedure.paints ? ['target'] : [];
+        if (procedure.paints && !inPaint) drawsOutsidePaint ||= form;
+        const target = procedure.paints ? [inPaint ? 'target' : 'game_screen()'] : [];
         return sequence(nodes, args, ordered => `${procedure.symbol}(${[...target, ...ordered].join(', ')})`);
+    }
+
+    function screenDrawing (form, api, scope, target) {
+        const integers = nodes => nodes.map(node => ({type: 'number', code: shimInteger(node, scope)}));
+        const draw = (method, nodes, operands = integers(nodes), suffix = '') =>
+            sequence(nodes, operands, ordered => `${method}(${[target, ...ordered].join(', ')}${suffix})`) + ';';
+        if (api === 'screen.fill') {
+            const [color] = call(form, 1);
+            return `game_render_fill(${target}, 0, 0, 160, 120, ${shimInteger(color, scope)});`;
+        }
+        if (api === 'screen.fillRect') return draw('game_render_fill', call(form, 5));
+        if (api === 'screen.drawRect') return draw('game_render_rect', call(form, 5));
+        if (api === 'screen.drawLine') return draw('game_render_line', call(form, 5));
+        if (api === 'screen.mapRect') {
+            const nodes = call(form, 5), buffer = nodes[4];
+            const map = values.requireType(buffer, values.expression(buffer, scope), BUFFER_REFERENCE);
+            return draw('game_map_screen_rect', nodes, [...integers(nodes.slice(0, 4)), {type: BUFFER_REFERENCE, code: map}],
+                ', __FILE__, __LINE__');
+        }
+        if (api === 'screen.print' && form.arguments.length >= 3 && form.arguments.length <= 4) {
+            const [message, ...position] = call(form, form.arguments.length);
+            const text = textSpriteArgument(message, scope);
+            const print = sequence(position, integers(position),
+                ([x, y, color]) => `game_render_print(${target}, ${text.code}, ${x}, ${y}, ${color ?? 1})`) + ';';
+            return text.setup ? body([text.setup, print]) : print;
+        }
+        refuse(form, 'Use screen.fill, screen.fillRect, screen.drawRect, screen.drawLine, screen.mapRect or screen.print with the default font.');
     }
 
     function registerControllerEvent (form, statement, direct, playerEvent) {
@@ -7738,13 +7904,15 @@ if (game_has_ended()) goto arcade_script_end;`;
         const returnsSprite = spriteResultCall(bar.initializer);
         const pendingSprite = bar.type && name(bar.type) === 'Sprite' &&
             (!bar.initializer || bar.initializer.kind === ts.SyntaxKind.NullKeyword);
-        if (returnsSprite || pendingSprite) {
+        const listSprite = bar.type && name(bar.type) === 'Sprite' && bar.initializer &&
+            listItem(bar.initializer, scope, SPRITE_REFERENCE);
+        if (returnsSprite || pendingSprite || listSprite) {
             if (!ts.isIdentifier(bar.name) || scope.has(bar.name.text) || reserved.has(bar.name.text) ||
                 bar.type && name(bar.type) !== 'Sprite' ||
                 pendingSprite && !(statement.declarationList.flags & ts.NodeFlags.Let)) {
                 refuse(bar, 'Declare one local Arcade Sprite result binding.');
             }
-            const initial = returnsSprite ? spriteArgument(bar.initializer, scope) :
+            const initial = returnsSprite || listSprite ? spriteArgument(bar.initializer, scope) :
                 absentSprite(bar.initializer, scope) || '(struct arcade_sprite_ref){0}';
             const local = {name: bar.name.text, type: SPRITE_REFERENCE, pendingSprite,
                 mutable: Boolean(statement.declarationList.flags & ts.NodeFlags.Let),
@@ -7790,9 +7958,30 @@ if (game_has_ended()) goto arcade_script_end;`;
     function requirePaintLocalUpdate (operation, scope) {
         const target = ts.isBinaryExpression(operation) ? operation.left : operation.operand;
         const local = target && ts.isIdentifier(target) && scope.get(target.text);
-        if (!local || globals.get(local.name) === local) {
+        if (!local || globals.get(local.name) === local && !paintsOnce(local)) {
             refuse(operation, 'Assign only local values in an Arcade paint helper.');
         }
+    }
+
+    // A dialog repaints the scene below it, so a painted counter would run ahead.
+    function paintsOnce (value) {
+        opensDialog ??= containsOperation(file, node => ts.isCallExpression(node) &&
+            /^game\.(splash|showLongText|ask\w*)$/.test(name(node.expression)));
+        return !opensDialog && ['number', 'real', 'boolean'].includes(value.type);
+    }
+
+    // Scalar assignments cannot disturb the sprites or images of the scene being drawn.
+    function assignsOnlyScalars (procedure) {
+        const {definition} = procedure;
+        return !definition.parameters.length && !procedure.resultType && Boolean(definition.body) &&
+            definition.body.statements.every(statement => {
+                const operation = ts.isExpressionStatement(statement) && statement.expression;
+                const target = operation && ts.isBinaryExpression(operation) && ts.isIdentifier(operation.left) &&
+                    operation.operatorToken.kind === ts.SyntaxKind.EqualsToken && procedure.scope.get(operation.left.text);
+                return target && globals.get(target.name) === target && paintsOnce(target) &&
+                    !containsOperation(operation.right, node => ts.isCallExpression(node) &&
+                        !['control.millis', 'game.runtime'].includes(name(node.expression)));
+            });
     }
 
     function checkPaintUpdates (node, scope) {
@@ -7998,9 +8187,15 @@ arcade_resume_${step}:;`);
     }
 
     function switchStatement (statement, scope, callback, inLoop, fiber) {
-        const discriminant = integerExpression(statement.expression, scope);
         const labels = new Set();
         const switchId = nextSwitch++;
+        // Text selects the number of its first equal case.
+        const texts = statement.caseBlock.clauses.filter(clause => ts.isCaseClause(clause) &&
+            ts.isStringLiteralLike(unwrapHandler(clause.expression))).map(clause => unwrapHandler(clause.expression));
+        const textSymbol = `arcade_switch_text_${switchId}`;
+        const discriminant = texts.length ? texts.map((term, index) =>
+            `game_text_equal(${textSymbol}, ${textValue(term, scope)}) ? ${index} : `).join('') + '-1' :
+            integerExpression(statement.expression, scope);
         const clauseLabel = index => `arcade_switch_${switchId}_${index}`;
         const clauses = statement.caseBlock.clauses.map((clause, index, list) => {
             let label = 'default';
@@ -8008,9 +8203,10 @@ arcade_resume_${step}:;`);
                 const term = unwrapHandler(clause.expression);
                 const negative = ts.isPrefixUnaryExpression(term) && term.operator === ts.SyntaxKind.MinusToken &&
                     ts.isNumericLiteral(term.operand);
-                const number = ts.isNumericLiteral(term) || negative ? integer(term, -2147483648, 2147483647) :
+                const number = texts.length ? (texts.includes(term) ? texts.findIndex(item => item.text === term.text) : undefined) :
+                    ts.isNumericLiteral(term) || negative ? integer(term, -2147483648, 2147483647) :
                     numericEnumMember(term, scope);
-                if (number === undefined) refuse(term, 'Use a signed integer literal or numeric enum member as an Arcade case.');
+                if (number === undefined) refuse(term, 'Use a signed integer literal, numeric enum member or string literal as an Arcade case.');
                 label = 'case ' + (number === -2147483648 ? 'INT32_MIN' : number);
             }
             const duplicate = labels.has(label);
@@ -8032,7 +8228,10 @@ arcade_resume_${step}:;`);
             return located(clause, (duplicate ? '' : label + ': ') + body(effects));
         });
         if (guardedEnumSwitches.has(statement)) clauses.push('default: arcade_invalid_enum_case(__FILE__, __LINE__);');
-        return located(statement, `switch (${discriminant}) ${body(clauses)}`);
+        const selection = `switch (${discriminant}) ${body(clauses)}`;
+        if (!texts.length) return located(statement, selection);
+        const text = values.requireType(statement.expression, values.expression(statement.expression, scope, 'text'), 'text');
+        return located(statement, `{ const struct arcade_text_value ${textSymbol} = ${text}; ${selection} }`);
     }
 
     function braced (block, scope, callback, inLoop, fiber, inSwitch = false) {
@@ -8761,39 +8960,16 @@ arcade_resume_${step}:;`);
         const procedure = functions.get(procedureId(form));
         if (procedure?.paints) {
             for (const operand of form.arguments) readOnly(operand);
-            const {nodes, args} = procedureArguments(form, procedure, scope, null, true);
-            return located(node, invokeProcedure(form, procedure, nodes, args) + ';');
+            const {nodes, args} = procedureArguments(form, procedure, scope);
+            return located(node, invokeProcedure(form, procedure, nodes, args, true) + ';');
+        }
+        if (procedure && assignsOnlyScalars(procedure)) {
+            const {nodes, args} = procedureArguments(form, procedure, scope);
+            return located(node, invokeProcedure(form, procedure, nodes, args, true) + ';');
         }
         if (scope.has('screen')) refuse(form, 'Draw with the Arcade compositor screen in an Arcade paint callback.');
         for (const operand of form.arguments) readOnly(operand);
-        const integer = operand => shimInteger(operand, scope);
-        let effect;
-        if (api === 'screen.fill') {
-            const [color] = call(form, 1);
-            effect = `game_render_fill(target, 0, 0, 160, 120, ${integer(color)});`;
-        } else if (api === 'screen.fillRect') {
-            effect = `game_render_fill(target, ${call(form, 5).map(integer).join(', ')});`;
-        } else if (api === 'screen.drawRect' || api === 'screen.drawLine') {
-            const args = call(form, 5);
-            effect = sequence(args, args.map(operand => ({type: 'number', code: integer(operand)})), ordered =>
-                `game_render_${api === 'screen.drawRect' ? 'rect' : 'line'}(target, ${ordered.join(', ')})`) + ';';
-        } else if (api === 'screen.mapRect') {
-            const args = call(form, 5);
-            const bufferNode = args[4];
-            const buffer = values.requireType(bufferNode, values.expression(bufferNode, scope), BUFFER_REFERENCE);
-            const operands = [...args.slice(0, 4).map(operand => ({type: 'number', code: integer(operand)})),
-                {type: BUFFER_REFERENCE, code: buffer}];
-            effect = sequence(args, operands, ordered =>
-                'game_map_screen_rect(target, ' + ordered.join(', ') + ', __FILE__, __LINE__)') + ';';
-        } else if (api === 'screen.print' && form.arguments.length >= 3 && form.arguments.length <= 4) {
-            const [message, x, y, color] = call(form, form.arguments.length);
-            const text = textSpriteArgument(message, scope);
-            const print = `game_render_print(target, ${text.code}, ${integer(x)}, ${integer(y)}, ${color ? integer(color) : 1});`;
-            effect = text.setup ? body([text.setup, print]) : print;
-        } else {
-            refuse(form, 'Use screen.fill, screen.fillRect, screen.mapRect or screen.print with the default font in an Arcade paint callback.');
-        }
-        return located(node, effect);
+        return located(node, screenDrawing(form, api, scope, 'target'));
     }
     const renderDefinitions = renderCallbacks.map(({symbol, callback, capture}) => {
         const scope = new Map(globals);
@@ -8803,7 +8979,8 @@ arcade_resume_${step}:;`);
             installCapturedBindings(scope, capture, 'capture');
         }
         paintTarget = callback.parameters.length ? name(callback.parameters[0].name) : null;
-        const usesLocals = containsOperation(callback.body, node => ts.isVariableStatement(node) || isLoop(node));
+        const usesLocals = containsOperation(callback.body, node => ts.isVariableStatement(node) || isLoop(node) ||
+            ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.EqualsToken);
         let render;
         emittingPaintHelper = usesLocals;
         try {
@@ -8869,6 +9046,9 @@ arcade_resume_${step}:;`);
         handler.dispatchesHandler ||= containsOperation(handler.definition.body, node =>
             ts.isCallExpression(node) && functions.get(procedureId(node))?.dispatchesHandler);
         rejectNestedHandlerDispatch(handler);
+    }
+    if (drawsOutsidePaint && hudHandlersWait) {
+        refuse(drawsOutsidePaint, 'Draw to the Arcade screen inside game.onPaint or game.onShade while an info callback waits.');
     }
     const handlerParameters = arity => Array(arity).fill('int32_t').join(', ');
     const handlerDeclarations = [
