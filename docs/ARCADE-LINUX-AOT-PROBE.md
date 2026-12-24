@@ -3607,6 +3607,35 @@ are pinned source inputs. An explicit compile using `hw---vm` reported
 browser simulator, SAMD51 firmware build and CrispWright's native SDL
 probe. The upstream desktop VM remains a separate compatibility path.
 
+### Second backend: the program PXT compiles
+
+Direct lowering needs a rule for every language form and SDK function. The
+last refusals in the corpus are mostly one-offs, so a second backend covers
+them another way. Pinned PXT compiles a project, its extensions and the whole
+SDK into `binary.js`, which uses a small, fixed set of statement forms.
+[`compiled/translate.mjs`](../scripts/probes/arcade-linux-aot/compiled/translate.mjs)
+turns that program into C. It links with a C version of the simulator's
+runtime: fibers, events and the clock (`core.c`), images (`images.c`), sound,
+settings and text prompts (`media.c`), mouse, date and accelerometer
+(`input.c`) and an SDL2 host (`host.c`).
+
+- **It is a fallback.** `build.mjs` and `audit-corpus.mjs` use it only for a
+  project that direct lowering refuses. A project that lowers keeps its
+  generated C and its frames. The build command says when it changes over, and
+  each audit record names its backend and keeps the refusal of the first one.
+- **Nothing is guessed.** A statement form or runtime function without a
+  translation is refused by name.
+- **PXT must accept the project.** Extensions come only from the locked cache.
+- It needs the pinned MakeCode assets and Chromium at build time.
+- The program contains the whole SDK. The generated C is a few megabytes and
+  takes about a minute to compile.
+- Settings and high scores are kept in the SDL preference directory, in a file
+  named after the project's contents.
+
+Known differences: the device serial number is fixed, and a custom sound that
+repeats without end is refused. The accelerometer follows the mouse, as in the
+simulator: 200,000 seeded mouse steps gave the same readings and gestures.
+
 ## Arcade music
 
 The Linux probe can play fixed MakeCode melodies by name, editor melody

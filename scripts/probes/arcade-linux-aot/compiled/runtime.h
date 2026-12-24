@@ -86,7 +86,7 @@ typedef struct VTableIndex {
 
 // What the generated file provides.
 typedef struct Program {
-    const char *title;
+    const char *title, *id;
     V *globals; uint32_t global_count; const char *const *global_names;
     const char *const *symbols; uint32_t symbol_count;
     VTable *const *vtables; uint32_t vtable_count;
@@ -335,8 +335,9 @@ extern bool rt_probe;                                 // deterministic clock and
 void images_init(void);
 void media_init(void);
 void media_mark(void);
-// 160x120 colors, 0xRRGGBB, last shown by updateScreen.
-extern uint32_t rt_screen[160 * 120];
+// Colors as 0xRRGGBB, last shown by updateScreen. The first image sets the size, 160x120 until then.
+extern uint32_t *rt_screen;
+extern int32_t rt_screen_width, rt_screen_height;
 extern bool rt_screen_shown;
 
 #include "shims.h"

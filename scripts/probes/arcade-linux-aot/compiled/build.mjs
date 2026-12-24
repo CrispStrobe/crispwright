@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // Builds a Linux executable from the program pinned PXT compiles for its simulator.
 import {execFile, execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
 import {mkdir, writeFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {join, resolve} from 'node:path';
@@ -48,7 +49,7 @@ export function hasEntryPoint (files) {
 export function compileCompiledRuntime (outputDirectory) {
     const config = compilerConfig();
     const flags = [...config.flags, '-I' + directory];
-    const objects = ['core', 'host', 'images', 'media'].map(name => {
+    const objects = ['core', 'host', 'images', 'input', 'media'].map(name => {
         const object = join(outputDirectory, `compiled-${name}.o`);
         execFileSync(config.cc, [...flags, '-c', join(directory, name + '.c'), '-o', object]);
         return object;
@@ -64,7 +65,9 @@ export async function translateArcadeProject (files) {
         throw new Error(`Pinned PXT rejects this project${first ? `: ${first.fileName || first.file}:${first.line + 1}: ${
             typeof first.messageText === 'string' ? first.messageText : first.message || first.messageText?.messageText}` : ''}`);
     }
-    return translateCompiledProgram(result.outfiles['binary.js']);
+    // The project itself names its saved settings, whatever compiled it and wherever the binary lies.
+    const id = createHash('sha256').update(JSON.stringify(Object.entries(files).sort(([a], [b]) => a < b ? -1 : 1))).digest('hex');
+    return translateCompiledProgram(result.outfiles['binary.js'], id);
 }
 
 /** Write, compile and link one translated program. The output directory must not exist. */

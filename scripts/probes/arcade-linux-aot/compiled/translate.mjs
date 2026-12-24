@@ -69,7 +69,7 @@ const unwrap = node => {
 
 /** Generated C for one program. */
 class Translator {
-  constructor(source) {
+  constructor(source, id) {
     this.file = ts.createSourceFile('binary.js', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
     this.aliases = new Map();   // name -> path below pxsim
     this.functions = new Map(); // name -> {node, id, getter, locals, args}
@@ -82,6 +82,7 @@ class Translator {
     this.globals = new Map();
     this.config = [];
     this.title = '';
+    this.id = id;
     this.temporaries = 0;
   }
 
@@ -592,7 +593,7 @@ ${lines.join('\n')}
     lines.push(`static const char *const global_names[] = {${[...this.globals.keys()].map(cString).join(', ') || '""'}};`);
     lines.push(`static const int32_t config_keys[] = {${this.config.map(([key]) => key).join(', ') || 0}};`);
     lines.push(`static const double config_values[] = {${this.config.map(([, value]) => value).join(', ') || 0}};`);
-    lines.push(`const Program rt_program = {${cString(this.title)}, G, ${this.globals.size}, global_names,
+    lines.push(`const Program rt_program = {${cString(this.title)}, ${cString(this.id)}, G, ${this.globals.size}, global_names,
   symbols, ${this.symbols.size}, vtables, ${readers.length}, config_keys, config_values, ${this.config.length}, ${this.functionValue(this.main)}};`);
     return lines.join('\n');
   }
@@ -630,5 +631,8 @@ ${lines.join('\n')}
   }
 }
 
-/** C source for a program compiled by pinned PXT. Throws CompiledProgramError for forms without a translation. */
-export const translateCompiledProgram = source => new Translator(source).program();
+/**
+ * C source for a program compiled by pinned PXT. `id` names its saved settings.
+ * Throws CompiledProgramError for forms without a translation.
+ */
+export const translateCompiledProgram = (source, id = '') => new Translator(source, id).program();

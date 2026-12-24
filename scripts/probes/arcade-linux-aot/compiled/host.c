@@ -9,7 +9,7 @@
 #include <stdlib.h>
 #include <unistd.h>
 
-enum { WIDTH = 160, HEIGHT = 120, AUDIO_RATE = 44100, PLAYERS = 4 };
+enum { AUDIO_RATE = 44100, PLAYERS = 4 };
 
 static const struct { const char *name; int key; SDL_GameControllerButton pad; } buttons[] = {
     {"left", 1, SDL_CONTROLLER_BUTTON_DPAD_LEFT}, {"up", 2, SDL_CONTROLLER_BUTTON_DPAD_UP},
@@ -24,8 +24,24 @@ static void fail(const char *what, const char *detail) {
     exit(EXIT_FAILURE);
 }
 
+/** Saved settings outlive the program, unless a probe asks for a clean start. */
+static void find_settings(void) {
+    const char *persist = SDL_getenv("BW_ARCADE_PROBE_PERSIST_SCORES");
+    if (!*rt_program.id || (rt_probe && !(persist && !strcmp(persist, "1")))) return;
+    static char path[4096];
+    char *directory = SDL_GetPrefPath("Brickwright", "Arcade");
+    const int length = directory ? snprintf(path, sizeof(path), "%s%s.settings", directory, rt_program.id) : -1;
+    SDL_free(directory);
+    if (length > 0 && (size_t)length < sizeof(path)) media_settings_path = path;
+}
+
+static void save_settings(void) {
+    if (!media_save_settings()) fputs("Arcade could not save the settings. They remain available for this session.\n", stderr);
+}
+
 /** Restarting replaces the process: nothing of the old run can leak into the new one. */
 static void restart(char **args) {
+    save_settings();
     fflush(stdout);
     execv("/proc/self/exe", args);
     execv(args[0], args);
@@ -82,10 +98,31 @@ static void sdl_key(SDL_Keycode key, bool down) {
     if (code) key_event(code, side, down);
 }
 
+// ---- game controllers ----
+static void stick(int player, SDL_GameControllerAxis axis, int value) {
+    static int held[PLAYERS][2];
+    if (axis != SDL_CONTROLLER_AXIS_LEFTX && axis != SDL_CONTROLLER_AXIS_LEFTY) return;
+    int *was = &held[player][axis == SDL_CONTROLLER_AXIS_LEFTY];
+    const int low = axis == SDL_CONTROLLER_AXIS_LEFTX ? 1 : 2, high = low + 2;
+    const int now = value < -16000 ? low : value > 16000 ? high : 0;
+    if (now == *was) return;
+    if (*was) rt_button(*was, false, player);
+    if (now) rt_button(now, true, player);
+    *was = now;
+}
+
+static void release_pad(int player) {
+    stick(player, SDL_CONTROLLER_AXIS_LEFTX, 0);
+    stick(player, SDL_CONTROLLER_AXIS_LEFTY, 0);
+    for (unsigned i = 0; i < BUTTONS; i++) rt_button(buttons[i].key, false, player);
+}
+
 // ---- probe ----
 static void write_frame(const char *directory, unsigned frame, double millis) {
-    uint8_t rgb[WIDTH * HEIGHT * 3];
-    for (unsigned i = 0; i < WIDTH * HEIGHT; i++) {
+    const size_t size = (size_t)rt_screen_width * (size_t)rt_screen_height;
+    uint8_t *rgb = malloc(3 * size);
+    if (!rgb) fail("Write Arcade frame", "out of memory");
+    for (size_t i = 0; i < size; i++) {
         rgb[3 * i] = (uint8_t)(rt_screen[i] >> 16);
         rgb[3 * i + 1] = (uint8_t)(rt_screen[i] >> 8);
         rgb[3 * i + 2] = (uint8_t)rt_screen[i];
@@ -95,7 +132,8 @@ static void write_frame(const char *directory, unsigned frame, double millis) {
     if (length < 0 || (size_t)length >= sizeof(path)) fail("Write Arcade frame", "path is too long");
     FILE *file = fopen(path, "wb");
     if (!file) fail("Open Arcade frame", strerror(errno));
-    if (fwrite(rgb, 1, sizeof(rgb), file) != sizeof(rgb) || fclose(file)) fail("Write Arcade frame", strerror(errno));
+    if (fwrite(rgb, 3, size, file) != size || fclose(file)) fail("Write Arcade frame", strerror(errno));
+    free(rgb);
     printf("{\"frame\":%u,\"ms\":%.0f,\"backend\":\"compiled\"%s}\n", frame, millis,
         rt_reset_requested ? ",\"restartRequested\":true" : "");
 }
@@ -107,7 +145,34 @@ static double probe_wait(const char *text, const char *command) {
     return (double)ms;
 }
 
+static bool probe_pointer(const char *command, size_t width) {
+    int x, y, read = -1;
+    unsigned button;
+    if (sscanf(command, "pointer-move=%d,%d%n", &x, &y, &read) == 2 && (size_t)read == width) input_pointer_move(x, y);
+    else if (sscanf(command, "pointer-wheel=%d,%d%n", &x, &y, &read) == 2 && (size_t)read == width) input_pointer_wheel(100.0 * x, -100.0 * y);
+    else {
+        const bool down = !strncmp(command, "pointer-down=", 13);
+        if (!down && strncmp(command, "pointer-up=", 11)) return false;
+        const char *numbers = command + (down ? 13 : 11);
+        if (sscanf(numbers, "%u,%d,%d%n", &button, &x, &y, &read) != 3 || numbers + read != command + width || !button || button > 5)
+            fail("Read Arcade probe input", command);
+        input_pointer_button((int)button, down, x, y);
+    }
+    return true;
+}
+
 static void probe_input(const char *command, size_t width, int player, bool pad) {
+    if (!pad && probe_pointer(command, width)) return;
+    if (pad && width == 7 && !strncmp(command, "connect", width)) return;
+    if (pad && width == 10 && !strncmp(command, "disconnect", width)) { release_pad(player); return; }
+    if (pad && (!strncmp(command, "x=", 2) || !strncmp(command, "y=", 2))) {
+        char *end;
+        const long value = strtol(command + 2, &end, 10);
+        if (end == command + 2 || end != command + width || value < INT16_MIN || value > INT16_MAX)
+            fail("Expected an SDL axis value from -32768 through 32767", command);
+        stick(player, *command == 'x' ? SDL_CONTROLLER_AXIS_LEFTX : SDL_CONTROLLER_AXIS_LEFTY, (int)value);
+        return;
+    }
     const bool browser_down = !strncmp(command, "browser-key-down=", 17);
     if (!pad && (browser_down || !strncmp(command, "browser-key-up=", 15))) {
         char *end;
@@ -198,18 +263,6 @@ static int pad_player(SDL_JoystickID id) {
     return -1;
 }
 
-static void stick(int player, SDL_GameControllerAxis axis, int value) {
-    static int held[PLAYERS][2];
-    if (axis != SDL_CONTROLLER_AXIS_LEFTX && axis != SDL_CONTROLLER_AXIS_LEFTY) return;
-    int *was = &held[player][axis == SDL_CONTROLLER_AXIS_LEFTY];
-    const int low = axis == SDL_CONTROLLER_AXIS_LEFTX ? 1 : 2, high = low + 2;
-    const int now = value < -16000 ? low : value > 16000 ? high : 0;
-    if (now == *was) return;
-    if (*was) rt_button(*was, false, player);
-    if (now) rt_button(now, true, player);
-    *was = now;
-}
-
 static bool dispatch(void) {
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
@@ -223,7 +276,7 @@ static bool dispatch(void) {
         case SDL_CONTROLLERDEVICEREMOVED: {
             const int player = pad_player(event.cdevice.which);
             if (player < 0) break;
-            for (unsigned i = 0; i < BUTTONS; i++) rt_button(buttons[i].key, false, player);
+            release_pad(player);
             SDL_GameControllerClose(pads[player]);
             pads[player] = NULL;
             break;
@@ -239,6 +292,24 @@ static bool dispatch(void) {
             if (player >= 0) stick(player, event.caxis.axis, event.caxis.value);
             break;
         }
+        case SDL_MOUSEMOTION: input_pointer_move(event.motion.x, event.motion.y); break;
+        case SDL_MOUSEBUTTONDOWN: case SDL_MOUSEBUTTONUP:
+            if (event.button.button <= SDL_BUTTON_X2)
+                input_pointer_button(event.button.button, event.type == SDL_MOUSEBUTTONDOWN, event.button.x, event.button.y);
+            break;
+        case SDL_MOUSEWHEEL: {
+            // One step of the wheel is 100 pixels in a browser, and down is positive there.
+            const int step = event.wheel.direction == SDL_MOUSEWHEEL_FLIPPED ? -100 : 100;
+#if SDL_VERSION_ATLEAST(2, 0, 18)
+            input_pointer_wheel(step * event.wheel.preciseX, -step * event.wheel.preciseY);
+#else
+            input_pointer_wheel(step * event.wheel.x, -step * event.wheel.y);
+#endif
+            break;
+        }
+        case SDL_WINDOWEVENT:
+            if (event.window.event == SDL_WINDOWEVENT_LEAVE) input_pointer_leave();
+            break;
         default: break;
         }
     }
@@ -251,12 +322,11 @@ static void play(char **argv) {
     sdl_check(SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_GAMECONTROLLER) >= 0, "Initialize SDL");
     atexit(SDL_Quit);
     SDL_Window *window = SDL_CreateWindow(rt_program.title, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
-        WIDTH * 4, HEIGHT * 4, SDL_WINDOW_RESIZABLE);
+        160 * 4, 120 * 4, SDL_WINDOW_RESIZABLE);
     sdl_check(window, "Open SDL window");
     SDL_Renderer *renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_SOFTWARE);
-    sdl_check(renderer && !SDL_RenderSetLogicalSize(renderer, WIDTH, HEIGHT), "Open SDL renderer");
-    SDL_Texture *texture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, WIDTH, HEIGHT);
-    sdl_check(texture, "Create Arcade screen");
+    sdl_check(renderer, "Open SDL renderer");
+    SDL_Texture *texture = NULL;
     SDL_AudioSpec format = {.freq = AUDIO_RATE, .format = AUDIO_S16SYS, .channels = 1, .samples = 512};
     const SDL_AudioDeviceID audio = SDL_OpenAudioDevice(NULL, 0, &format, NULL, 0);
     if (audio) SDL_PauseAudioDevice(audio, 0);
@@ -266,7 +336,11 @@ static void play(char **argv) {
         rt_run_until(rt_now());
         if (rt_screen_shown) {
             rt_screen_shown = false;
-            sdl_check(!SDL_UpdateTexture(texture, NULL, rt_screen, WIDTH * sizeof(*rt_screen)) &&
+            if (!texture) {
+                texture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, rt_screen_width, rt_screen_height);
+                sdl_check(texture && !SDL_RenderSetLogicalSize(renderer, rt_screen_width, rt_screen_height), "Create Arcade screen");
+            }
+            sdl_check(!SDL_UpdateTexture(texture, NULL, rt_screen, rt_screen_width * (int)sizeof(*rt_screen)) &&
                 !SDL_RenderClear(renderer) && !SDL_RenderCopy(renderer, texture, NULL, NULL), "Show Arcade frame");
             SDL_RenderPresent(renderer);
         }
@@ -276,10 +350,15 @@ static void play(char **argv) {
             media_render(samples, 441);
             sdl_check(!SDL_QueueAudio(audio, samples, sizeof(samples)), "Queue Arcade sound");
         }
+        SDL_ShowCursor(input_cursor_visible ? SDL_ENABLE : SDL_DISABLE);
+        // Saving once a second keeps up with a program that writes in every frame.
+        static double saved;
+        if (rt_now() >= saved + 1000) { save_settings(); saved = rt_now(); }
         const double idle = rt_next_timer() - rt_now();
         if (idle >= 1) SDL_Delay(idle > 5 ? 5 : (Uint32)idle);
     }
     if (rt_reset_requested) restart(argv);
+    save_settings();
 }
 
 int main(int argc, char **argv) {
@@ -288,9 +367,11 @@ int main(int argc, char **argv) {
         fprintf(stderr, "Usage: %s [--probe output-directory [BUTTON|+BUTTON|-BUTTON|wait=MILLISECONDS|poll=MILLISECONDS ...]]\n", argv[0]);
         return EXIT_FAILURE;
     }
+    find_settings();
     if (rt_probe) {
         rt_start(1);
         probe(argc, argv);
+        save_settings();
     } else play(argv);
     return EXIT_SUCCESS;
 }

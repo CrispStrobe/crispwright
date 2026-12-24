@@ -13,7 +13,18 @@ double rt_next_timer(void);           // INFINITY without a timer
 void rt_button(int key, bool down, int player); // key 1-7, player from 0
 int rt_key(int code);                 // button for a browser key code, 0 without one
 
+// ---- input.c ----
+extern bool input_cursor_visible;
+// Positions are in screen pixels. Buttons as in the browser events package: 1 left, 2 wheel, 3 right.
+void input_pointer_move(double x, double y);
+void input_pointer_leave(void);
+void input_pointer_button(int button, bool down, double x, double y);
+void input_pointer_wheel(double dx, double dy); // in browser pixels, down is positive
+
 // ---- media.c ----
+// Settings are read from this file when the program starts and saved to it. NULL keeps them in memory.
+extern const char *media_settings_path;
+bool media_save_settings(void); // writes changes, if any; false when that failed
 // All of these run on the thread that runs the program.
 // media_render adds nothing to the program's state, so a silent host may leave it out.
 void media_render(int16_t *samples, uint32_t count);

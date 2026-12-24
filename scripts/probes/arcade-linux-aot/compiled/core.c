@@ -1247,7 +1247,9 @@ double rt_random(void) { return rt_in_function("FastRandom_constructor") ? seed_
 
 static uint32_t palette[256] = {0x000000, 0xffffff}, palette_mask = 1;
 static V last_image = UNDEF;
-uint32_t rt_screen[160 * 120];
+static uint32_t blank_screen[160 * 120];
+uint32_t *rt_screen = blank_screen;
+int32_t rt_screen_width = 160, rt_screen_height = 120;
 bool rt_screen_shown;
 static void default_keymap(void);
 
@@ -1507,10 +1509,17 @@ V px_pxtcore_updateScreen(V image) {
     if (!js_truthy(image)) return UNDEF;
     if (!is_kind(image, K_IMAGE)) rt_failed_cast(image, "Image");
     const Image *m = as_img(image);
-    if (m->w != 160 || m->h_ != 120) rt_throw("wrong size");
+    if (!js_truthy(last_image) && (m->w != 160 || m->h_ != 120)) {
+        if (m->w <= 0 || m->h_ <= 0) rt_unsupported("an empty screen");
+        rt_screen = calloc((size_t)m->w * (size_t)m->h_, sizeof(*rt_screen));
+        if (!rt_screen) rt_throw("Out of memory");
+        rt_screen_width = m->w;
+        rt_screen_height = m->h_;
+    }
+    if (m->w != rt_screen_width || m->h_ != rt_screen_height) rt_throw("wrong size");
     last_image = image;
     rt_screen_shown = true;
-    for (uint32_t i = 0; i < 160 * 120; i++) rt_screen[i] = palette[m->d[i] & palette_mask];
+    for (uint32_t i = 0; i < (uint32_t)m->w * (uint32_t)m->h_; i++) rt_screen[i] = palette[m->d[i] & palette_mask];
     return UNDEF;
 }
 V px_pxtcore_setPalette(V buffer) {

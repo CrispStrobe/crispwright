@@ -2,10 +2,12 @@
 // Buffers, settings, music and text prompts of the compiled-output backend.
 // Behaviour follows pxtsim.js (BufferMethods, AudioContextManager, Sequencer) and
 // sim.js (music, settings, Keyboard), including what happens with odd arguments.
+#define _POSIX_C_SOURCE 200809L
 #include "core.h"
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <unistd.h>
 
 static void *grow(void *memory, size_t bytes) {
     void *next = realloc(memory, bytes ? bytes : 1);
@@ -400,6 +402,7 @@ struct setting { uint16_t *key; uint8_t *data; uint32_t key_length, length; };
 static struct setting *settings;
 static uint32_t setting_count, setting_capacity;
 static int64_t settings_size;
+static bool settings_changed;
 
 // Length of "S/" + key plus the base64 text.
 static int64_t encoded_size(uint32_t length) { return ((int64_t)length + 2) / 3 * 4; }
@@ -440,6 +443,7 @@ V px_settings__set(V key, V value) {
     settings[i].length = data->len;
     if (data->len) memcpy(settings[i].data, data->d, data->len);
     settings_size = size;
+    settings_changed = true;
     return v_int(0);
 }
 
@@ -448,6 +452,7 @@ V px_settings__remove(V key) {
     if (i == setting_count) return v_int(-1);
     settings_size -= setting_size(&settings[i]);
     delete_setting(i);
+    settings_changed = true;
     return v_int(0);
 }
 
@@ -461,6 +466,7 @@ V px_settings__get(V key) {
 static bool is_system_setting(const struct setting *s) { return s->key_length && s->key[0] == '#'; }
 
 V px_settings__userClean(void) {
+    settings_changed = true;
     for (uint32_t i = setting_count; i-- > 0;) if (!is_system_setting(&settings[i])) delete_setting(i);
     settings_size = 0;
     for (uint32_t i = 0; i < setting_count; i++) settings_size += setting_size(&settings[i]);
@@ -470,6 +476,50 @@ V px_settings__userClean(void) {
         settings_size = 0;
     }
     return UNDEF;
+}
+
+// The file: a header, then for each setting its two lengths, its UTF-16 name and its bytes.
+const char *media_settings_path;
+static const char settings_header[8] = "BWSET1\n";
+
+bool media_save_settings(void) {
+    if (!settings_changed || !media_settings_path) return true;
+    settings_changed = false;
+    char temporary[4096];
+    const int length = snprintf(temporary, sizeof(temporary), "%s.%ld", media_settings_path, (long)getpid());
+    if (length < 0 || (size_t)length >= sizeof(temporary)) return false;
+    FILE *file = fopen(temporary, "wbx");
+    if (!file) return false;
+    bool ok = fwrite(settings_header, sizeof(settings_header), 1, file) == 1;
+    for (uint32_t i = 0; ok && i < setting_count; i++) {
+        const struct setting *s = &settings[i];
+        const uint32_t lengths[] = {s->key_length, s->length};
+        ok = fwrite(lengths, sizeof(lengths), 1, file) == 1 &&
+            fwrite(s->key, sizeof(*s->key), s->key_length, file) == s->key_length &&
+            fwrite(s->data, 1, s->length, file) == s->length;
+    }
+    ok = !fflush(file) && !fsync(fileno(file)) && ok;
+    ok = !fclose(file) && ok && !rename(temporary, media_settings_path);
+    if (!ok) remove(temporary);
+    return ok;
+}
+
+// A damaged file counts as far as it can be read.
+static void load_settings(void) {
+    FILE *file = media_settings_path ? fopen(media_settings_path, "rb") : NULL;
+    if (!file) return;
+    char header[sizeof(settings_header)];
+    uint32_t lengths[2];
+    if (fread(header, sizeof(header), 1, file) != 1 || memcmp(header, settings_header, sizeof(header))) goto done;
+    while (fread(lengths, sizeof(lengths), 1, file) == 1 && lengths[0] <= SETTINGS_MAX_SIZE && lengths[1] <= SETTINGS_MAX_SIZE) {
+        uint16_t key[SETTINGS_MAX_SIZE];
+        uint8_t data[SETTINGS_MAX_SIZE];
+        if (fread(key, sizeof(*key), lengths[0], file) != lengths[0] || fread(data, 1, lengths[1], file) != lengths[1]) break;
+        px_settings__set(str_new(key, lengths[0]), buf_from(data, lengths[1]));
+    }
+done:
+    fclose(file);
+    settings_changed = false;
 }
 
 V px_settings__list(V prefix) {
@@ -1327,6 +1377,7 @@ void media_text_key(enum media_key key, bool down) {
 void media_init(void) {
     while (setting_count) delete_setting(setting_count - 1);
     settings_size = 0;
+    load_settings();
     for (int i = 0; i < VOICES; i++) if (voices[i].code) end_voice(&voices[i]);
     memset(&tone, 0, sizeof(tone));
     render_clock = -1e9;
