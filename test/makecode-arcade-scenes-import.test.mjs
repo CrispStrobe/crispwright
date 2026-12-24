@@ -118,7 +118,8 @@ test('Arcade exports native controller dropdown shadows and historical inline in
     const assertExports = () => {
         const exported = projectJsonToArcade(JSON.stringify(creator.project));
         assert.deepEqual(exported.unsupported, []);
-        assert.match(exported.ts, /controller\.A\.onEvent\(ControllerButtonEvent\.Pressed/);
+        // A plain button keeps the numeric event other Arcade round trips read back.
+        assert.match(exported.ts, /controller\.A\.onEvent\(2049, /);
         assert.match(exported.ts, /controller\.player2\.onButtonEvent\(ControllerButton\.Left, ControllerButtonEvent\.Released/);
     };
     assertExports();
