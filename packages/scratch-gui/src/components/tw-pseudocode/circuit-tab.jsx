@@ -21,7 +21,7 @@ import {circuitGalleryExample, fetchExampleBench, isDrawingOnlyExample, isAtmega
 import {classicCpuName} from '../../lib/bw-debug/classic-cpu-media.js';
 import {advanceDebugPhase} from '../../lib/bw-debug/debug-phase-transition.js';
 import {shouldLoadCircuitDesigner} from '../../lib/bw-debug/circuit-designer-load-policy.js';
-import {loadWired386DXBoardModule, wired386DXEchoROM} from '../../lib/bw-machines/wired-386dx.js';
+import {loadWired386DXBoardModule, wired386DXCircuitBoard, wired386DXEchoROM} from '../../lib/bw-machines/wired-386dx.js';
 import {getReactPerformanceProbe, profileReactSubtree} from '../../lib/bw-debug/react-perf-profiler.js';
 import {shouldRefreshDesignerDebugState} from '../../lib/bw-debug/debug-ui-refresh.js';
 import {s040PartIds, sameS040PartIds} from '../../lib/bw-debug/s040-part-ids.js';
@@ -1585,7 +1585,8 @@ class CircuitTab extends React.Component {
             this._markReactUpdate('host:designer-load');
             await new Promise(resolve => this.setState({Designer: ui.CircuitDesigner, ui, panels,
                 createWired386DXBoard: wired386DXBoard.createI80386DXMemoryBoard,
-                createWired386DXEchoROM: wired386DXEchoROM(wired386DXBoard)}, resolve));
+                createWired386DXEchoROM: wired386DXEchoROM(wired386DXBoard),
+                createWired386DXCircuitBoard: wired386DXCircuitBoard(wired386DXBoard)}, resolve));
         } catch (e) {
             // A chunk that 404s because the deploy moved on is not an error the
             // user can act on, and catching it here made it INVISIBLE to the
@@ -3751,6 +3752,7 @@ class CircuitTab extends React.Component {
                     circuitData={this.state.circuitData || undefined}
                     createWired386DXBoard={this.state.createWired386DXBoard}
                     createWired386DXEchoROM={this.state.createWired386DXEchoROM}
+                    createWired386DXCircuitBoard={this.state.createWired386DXCircuitBoard}
                     onWired386DXTerminal={this.props.onWired386DXTerminal}
                     canvasFocusToken={this.state.exampleCanvasFocus}
                     microtronicInstruments={false}
