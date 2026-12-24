@@ -66,5 +66,7 @@
   "code-example-selection-handoff.test.mjs",
   "code-example-target-routing.test.mjs",
   "robot-lab-example-preparation.test.mjs",
-  "circuit-machine-switch.test.mjs"
+  "circuit-machine-switch.test.mjs",
+  "gate-shapes.test.mjs",
+  "portable-player-assets.test.mjs"
 ]

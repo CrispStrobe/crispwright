@@ -4,8 +4,31 @@ import {dirname, join} from 'node:path';
 
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const batchSize = 8;
+// One file failed four times in 17 s during the outage of 24 December, so the last waits are long.
+const retryDelays = [1000, 4000, 12000, 30000, 60000];
+const pause = ms => new Promise(resolve => { setTimeout(resolve, ms); });
 
-export async function stagePinnedBrowserAssets(target, {label, files, sourceUrl}, fetchAsset = fetch) {
+// The source host sometimes answers 429 or 5xx, or drops the connection, under a
+// CI matrix. Those pass; a missing file or wrong bytes do not, so only the first
+// kind is asked for again.
+async function fetchBytes(url, describe, fetchAsset, wait) {
+    for (let attempt = 0; ; attempt++) {
+        let failure;
+        try {
+            const response = await fetchAsset(url, {signal: AbortSignal.timeout(20000)});
+            if (response.ok) return Buffer.from(await response.arrayBuffer());
+            failure = new Error(`${describe}: HTTP ${response.status}`);
+            if (response.status !== 408 && response.status !== 429 && response.status < 500) attempt = retryDelays.length;
+        } catch (error) {
+            failure = new Error(`${describe}: ${error.message}`, {cause: error});
+        }
+        if (attempt >= retryDelays.length) throw failure;
+        console.warn(`${failure.message}; trying again in ${retryDelays[attempt] / 1000} s`);
+        await wait(retryDelays[attempt]);
+    }
+}
+
+export async function stagePinnedBrowserAssets(target, {label, files, sourceUrl}, fetchAsset = fetch, wait = pause) {
     const entries = Object.entries(files);
     const updates = [];
     // Bound a clean build's request concurrency. Check every response before
@@ -17,9 +40,7 @@ export async function stagePinnedBrowserAssets(target, {label, files, sourceUrl}
                 throw error;
             });
             if (existing && digest(existing) === expected) return null;
-            const response = await fetchAsset(sourceUrl(name), {signal: AbortSignal.timeout(20000)});
-            if (!response.ok) throw new Error(`${label} asset ${name}: HTTP ${response.status}`);
-            const bytes = Buffer.from(await response.arrayBuffer());
+            const bytes = await fetchBytes(sourceUrl(name), `${label} asset ${name}`, fetchAsset, wait);
             if (digest(bytes) !== expected) throw new Error(`${label} asset ${name}: SHA-256 mismatch`);
             return {name, bytes};
         }));

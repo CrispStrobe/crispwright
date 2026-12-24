@@ -11,6 +11,9 @@ Claude (MakeCode completeness session) claims two small batches from `b0e6b2d9`.
   fetch. Four shards on `main` failed on such answers on 23 and 24 December.
 - `test/gate-shapes.test.mjs` joins `test/source-suite.json`, so every code PR runs it.
   Until now only the full build did, and `main` went red three times.
+- **Result:** done in #3001. In its first `main` build 12 files in one job
+  arrived on a later attempt, and one file failed four times in a row. Two longer waits
+  (30 s and 60 s) follow in `fix/ci-retry-longer`.
 
 **2. `refactor/arcade-aot-lower-split`**
 
