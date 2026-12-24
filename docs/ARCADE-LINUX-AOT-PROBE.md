@@ -5191,10 +5191,49 @@ as PXT. It was 40 ms early before.
 These differ from PXT or stay refused:
 
 - `sprites.onCreated` handlers that wait
-- object literals with fixed fields, and lists of them
-- paint callbacks that call procedures which change the game
 - native reports a contact in the first frame, one frame before PXT
 - two tiles with the same pixels count as the same tile
+
+### Records and unset class fields audit
+
+An object with a fixed set of fields can be stored in a variable, list, class field
+or procedure argument. Its type can be an interface, a type alias or an inline type,
+or come from the literal. Two types with the same fields can stand for each other.
+
+Programs can also use:
+
+- `readonly` and enum class fields, and class fields that hold lists of numbers,
+  text, sprites or images
+- Sprite, Image, list and class fields that start unset, and class variables that
+  start without a value
+- calls on the class objects that a method or a list element returns
+- lists whose elements are calculated, without a written type
+- `uint8` and the other integer type names, `Math.tan`, and `switch` on text
+- paint callbacks that change a number or Boolean variable, directly or in a
+  procedure, in programs without dialogs
+- calculated sizes in `drawRect` and `fillRect`
+
+The audit verified all 1,199 archived input hashes. Native smoke passed
+for 654 projects. No prior pass was lost and all 648 prior frame-hash sets
+matched. Pinned offline PXT built each new native pass.
+
+- `NeverStopTheCoder/image-letter-extension`
+- `Spageetus/arcade-moving-platforms`
+- `MrRogersOG/bathroom-trainer`
+- `alex-kulcsar/algorithm-demo`
+- `alex-kulcsar/football-launcher-demo`
+- `mooman/snake`
+
+These forms stay refused with an exact diagnostic:
+
+- a record literal that leaves out a field, unless the field is an optional Sprite
+  or Image
+- a record used as text, or where the expected type has other fields
+- `===` or `!==` with null or undefined, in a program with a reference that can be
+  unset
+- a constructor parameter that is only `readonly`, which pinned PXT also refuses
+- fractions in a list of number lists, or in a number field that starts unset
+- objects with a string index, such as `{[key: string]: number}`
 
 ## Packed image literals and procedure parameters
 

@@ -8,6 +8,7 @@ import {decodePackedArcadeImage} from '../../../overlay/scratch-gui/src/lib/bw-m
 import {VENDORED_EXTENSIONS} from '../../../overlay/scratch-gui/src/lib/bw-makecode/extensions-vendored.js';
 import {CONTROLLER_MATH, DARTS_MATH, MOTION_MATH, RANDOM_RANGE_MATH, SPRITE_UTIL_MATH, motionValueDeclarations} from './lower-motion-values.mjs';
 import {lowerMovementPath} from './lower-movement.mjs';
+import {lowerRecords} from './lower-records.mjs';
 import {lowerScalarClasses} from './lower-scalar-classes.mjs';
 import {nameInferredTypes} from './lower-types.mjs';
 import {ARCADE_COLOR_SPEC, ARCADE_COLOR_V013_SPEC, ARCADE_TEXT_SPEC, ARCADE_TIMERS_SPEC, arcadeProjectAssetLookup, arcadeProjectSources, isArcadeBackgroundScrollDependency, isArcadeColorDependency, isArcadeSpriteDataDependency, isArcadeSpriteUtilDependency, isArcadeTilemapsDependency, usesLegacyArcadeStatusBar} from './project.mjs';
@@ -866,7 +867,7 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
     }
     let file = ts.createSourceFile(filename, combined, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
     const originalFile = file;
-    let numericClasses, normalizedClasses, inferredTypes, renamedLocals, liftedArguments, scoreHandlers, gameOverHandler, wrappedHandlers;
+    let numericClasses, records, normalizedClasses, inferredTypes, renamedLocals, liftedArguments, scoreHandlers, gameOverHandler, wrappedHandlers;
     const sourceLocation = position => {
         position = wrappedHandlers?.originalOffset(position) ?? position;
         position = gameOverHandler?.originalOffset(position) ?? position;
@@ -875,6 +876,7 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
         position = renamedLocals?.originalOffset(position) ?? position;
         position = inferredTypes?.originalOffset(position) ?? position;
         position = normalizedClasses?.originalOffset(position) ?? position;
+        position = records?.originalOffset(position) ?? position;
         position = numericClasses?.originalOffset(position) ?? position;
         const {line, character} = originalFile.getLineAndCharacterOfPosition(position);
         const segment = segments.findLast(entry => entry.firstLine <= line);
@@ -919,6 +921,10 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
     numericClasses = restoreNumericClasses(file);
     if (numericClasses) {
         file = ts.createSourceFile(filename, numericClasses.source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+    }
+    records = editedSource(file, lowerRecords(ts, file, refuse) ?? []);
+    if (records) {
+        file = ts.createSourceFile(filename, records.source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
     }
     normalizedClasses = lowerScalarClasses(ts, file, refuse);
     if (normalizedClasses) {
@@ -1047,7 +1053,9 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
     const namedHandlerTargets = new Set();
     const inlineHandlers = new Map();
     const enumValues = new Map([['ControllerDimension.X', '0'], ['ControllerDimension.Y', '1'],
-        ['ControllerDimension.Z', '2'], ['ControllerDimension.Strength', '3']]);
+        ['ControllerDimension.Z', '2'], ['ControllerDimension.Strength', '3'],
+        ['ControllerButton.Left', '1'], ['ControllerButton.Up', '2'], ['ControllerButton.Right', '3'],
+        ['ControllerButton.Down', '4'], ['ControllerButton.A', '5'], ['ControllerButton.B', '6']]);
     const numericEnums = new Set();
     const tilemaps = new Map();
     const worldmaps = new Map();
@@ -1322,6 +1330,7 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
         operation => functions.get(procedureId(operation)), motionCalls, Boolean(normalizedClasses));
     const paintMethods = new Set(['screen.fill', 'screen.fillRect', 'screen.mapRect', 'screen.print', 'screen.drawRect', 'screen.drawLine']);
     let emittingPaintHelper = false;
+    let opensDialog;
     // scene.createRenderable passes the screen to its handler under the author's name.
     let paintTarget = null;
     const isStartupStatement = statement => ts.isExpressionStatement(statement) || ts.isIfStatement(statement) ||
@@ -2680,7 +2689,8 @@ game_continue_after_tile_move(${resume});`));
 
     function listValue (node, scope, type) {
         if (type === SPRITE_REFERENCE) return {type, code: spriteArgument(node, scope)};
-        const empty = type === IMAGE_REFERENCE && values.emptyImage(node, scope);
+        const empty = type === IMAGE_REFERENCE && values.emptyImage(node, scope) ||
+            LIST_ELEMENTS.has(type) && node.kind === ts.SyntaxKind.NullKeyword && 'NULL';
         return {type, code: empty || values.requireType(node, values.expression(node, scope, type), type)};
     }
     function listElementValue (node, scope, {type, kind}) {
@@ -4999,7 +5009,9 @@ if (game_has_ended()) goto arcade_script_end;`;
                 if (method === 'game_map_image_rect' && index === 4) {
                     return {type: BUFFER_REFERENCE, code: values.requireType(node, values.expression(node, scope), BUFFER_REFERENCE)};
                 }
+                if (method === 'game_draw_image_rect' && index < 4) return {type: 'real', code: coordinateExpression(node, scope)};
                 const pixelCoordinate = method === 'game_set_image_pixel' && index < 2 ||
+                    method === 'game_fill_image_rect' && index < 4 ||
                     method === 'game_draw_image_line' && index < 4 ||
                     method === 'game_draw_image_circle' && index < 3;
                 const code = pixelCoordinate ? shimInteger(node, scope) : integerExpression(node, scope);
@@ -7738,13 +7750,15 @@ if (game_has_ended()) goto arcade_script_end;`;
         const returnsSprite = spriteResultCall(bar.initializer);
         const pendingSprite = bar.type && name(bar.type) === 'Sprite' &&
             (!bar.initializer || bar.initializer.kind === ts.SyntaxKind.NullKeyword);
-        if (returnsSprite || pendingSprite) {
+        const listSprite = bar.type && name(bar.type) === 'Sprite' && bar.initializer &&
+            listItem(bar.initializer, scope, SPRITE_REFERENCE);
+        if (returnsSprite || pendingSprite || listSprite) {
             if (!ts.isIdentifier(bar.name) || scope.has(bar.name.text) || reserved.has(bar.name.text) ||
                 bar.type && name(bar.type) !== 'Sprite' ||
                 pendingSprite && !(statement.declarationList.flags & ts.NodeFlags.Let)) {
                 refuse(bar, 'Declare one local Arcade Sprite result binding.');
             }
-            const initial = returnsSprite ? spriteArgument(bar.initializer, scope) :
+            const initial = returnsSprite || listSprite ? spriteArgument(bar.initializer, scope) :
                 absentSprite(bar.initializer, scope) || '(struct arcade_sprite_ref){0}';
             const local = {name: bar.name.text, type: SPRITE_REFERENCE, pendingSprite,
                 mutable: Boolean(statement.declarationList.flags & ts.NodeFlags.Let),
@@ -7790,9 +7804,30 @@ if (game_has_ended()) goto arcade_script_end;`;
     function requirePaintLocalUpdate (operation, scope) {
         const target = ts.isBinaryExpression(operation) ? operation.left : operation.operand;
         const local = target && ts.isIdentifier(target) && scope.get(target.text);
-        if (!local || globals.get(local.name) === local) {
+        if (!local || globals.get(local.name) === local && !paintsOnce(local)) {
             refuse(operation, 'Assign only local values in an Arcade paint helper.');
         }
+    }
+
+    // A dialog repaints the scene below it, so a painted counter would run ahead.
+    function paintsOnce (value) {
+        opensDialog ??= containsOperation(file, node => ts.isCallExpression(node) &&
+            /^game\.(splash|showLongText|ask\w*)$/.test(name(node.expression)));
+        return !opensDialog && ['number', 'real', 'boolean'].includes(value.type);
+    }
+
+    // Scalar assignments cannot disturb the sprites or images of the scene being drawn.
+    function assignsOnlyScalars (procedure) {
+        const {definition} = procedure;
+        return !definition.parameters.length && !procedure.resultType && Boolean(definition.body) &&
+            definition.body.statements.every(statement => {
+                const operation = ts.isExpressionStatement(statement) && statement.expression;
+                const target = operation && ts.isBinaryExpression(operation) && ts.isIdentifier(operation.left) &&
+                    operation.operatorToken.kind === ts.SyntaxKind.EqualsToken && procedure.scope.get(operation.left.text);
+                return target && globals.get(target.name) === target && paintsOnce(target) &&
+                    !containsOperation(operation.right, node => ts.isCallExpression(node) &&
+                        !['control.millis', 'game.runtime'].includes(name(node.expression)));
+            });
     }
 
     function checkPaintUpdates (node, scope) {
@@ -7998,9 +8033,15 @@ arcade_resume_${step}:;`);
     }
 
     function switchStatement (statement, scope, callback, inLoop, fiber) {
-        const discriminant = integerExpression(statement.expression, scope);
         const labels = new Set();
         const switchId = nextSwitch++;
+        // Text selects the number of its first equal case.
+        const texts = statement.caseBlock.clauses.filter(clause => ts.isCaseClause(clause) &&
+            ts.isStringLiteralLike(unwrapHandler(clause.expression))).map(clause => unwrapHandler(clause.expression));
+        const textSymbol = `arcade_switch_text_${switchId}`;
+        const discriminant = texts.length ? texts.map((term, index) =>
+            `game_text_equal(${textSymbol}, ${textValue(term, scope)}) ? ${index} : `).join('') + '-1' :
+            integerExpression(statement.expression, scope);
         const clauseLabel = index => `arcade_switch_${switchId}_${index}`;
         const clauses = statement.caseBlock.clauses.map((clause, index, list) => {
             let label = 'default';
@@ -8008,9 +8049,10 @@ arcade_resume_${step}:;`);
                 const term = unwrapHandler(clause.expression);
                 const negative = ts.isPrefixUnaryExpression(term) && term.operator === ts.SyntaxKind.MinusToken &&
                     ts.isNumericLiteral(term.operand);
-                const number = ts.isNumericLiteral(term) || negative ? integer(term, -2147483648, 2147483647) :
+                const number = texts.length ? (texts.includes(term) ? texts.findIndex(item => item.text === term.text) : undefined) :
+                    ts.isNumericLiteral(term) || negative ? integer(term, -2147483648, 2147483647) :
                     numericEnumMember(term, scope);
-                if (number === undefined) refuse(term, 'Use a signed integer literal or numeric enum member as an Arcade case.');
+                if (number === undefined) refuse(term, 'Use a signed integer literal, numeric enum member or string literal as an Arcade case.');
                 label = 'case ' + (number === -2147483648 ? 'INT32_MIN' : number);
             }
             const duplicate = labels.has(label);
@@ -8032,7 +8074,10 @@ arcade_resume_${step}:;`);
             return located(clause, (duplicate ? '' : label + ': ') + body(effects));
         });
         if (guardedEnumSwitches.has(statement)) clauses.push('default: arcade_invalid_enum_case(__FILE__, __LINE__);');
-        return located(statement, `switch (${discriminant}) ${body(clauses)}`);
+        const selection = `switch (${discriminant}) ${body(clauses)}`;
+        if (!texts.length) return located(statement, selection);
+        const text = values.requireType(statement.expression, values.expression(statement.expression, scope, 'text'), 'text');
+        return located(statement, `{ const struct arcade_text_value ${textSymbol} = ${text}; ${selection} }`);
     }
 
     function braced (block, scope, callback, inLoop, fiber, inSwitch = false) {
@@ -8764,6 +8809,10 @@ arcade_resume_${step}:;`);
             const {nodes, args} = procedureArguments(form, procedure, scope, null, true);
             return located(node, invokeProcedure(form, procedure, nodes, args) + ';');
         }
+        if (procedure && assignsOnlyScalars(procedure)) {
+            const {nodes, args} = procedureArguments(form, procedure, scope, null, true);
+            return located(node, invokeProcedure(form, procedure, nodes, args) + ';');
+        }
         if (scope.has('screen')) refuse(form, 'Draw with the Arcade compositor screen in an Arcade paint callback.');
         for (const operand of form.arguments) readOnly(operand);
         const integer = operand => shimInteger(operand, scope);
@@ -8803,7 +8852,8 @@ arcade_resume_${step}:;`);
             installCapturedBindings(scope, capture, 'capture');
         }
         paintTarget = callback.parameters.length ? name(callback.parameters[0].name) : null;
-        const usesLocals = containsOperation(callback.body, node => ts.isVariableStatement(node) || isLoop(node));
+        const usesLocals = containsOperation(callback.body, node => ts.isVariableStatement(node) || isLoop(node) ||
+            ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.EqualsToken);
         let render;
         emittingPaintHelper = usesLocals;
         try {

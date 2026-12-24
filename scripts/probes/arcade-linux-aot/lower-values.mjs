@@ -182,6 +182,7 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
         if (real !== null) return `arcade_real_truthy(${real})`;
         const value = expression(node, scope, 'boolean');
         if ([BOOLEAN_LIST, BOOLEAN_PLANES, BOOLEAN_GENERATIONS].includes(value.type)) return `(${value.code} != NULL)`;
+        if (!strict && LIST_ELEMENTS.has(value.type)) return `(${value.code} != NULL)`;
         if (value.optionalBoolean) return value.code;
         if (value.type === IMAGE_REFERENCE) return `arcade_image_present(${value.code})`;
         if (value.type === TILEMAP_DATA) return `(${value.code} != NULL)`;
@@ -300,6 +301,17 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
                 node.right.kind === kinds.NullKeyword && ![
                     kinds.EqualsEqualsEqualsToken, kinds.ExclamationEqualsEqualsToken
                 ].includes(node.operatorToken.kind) ? node.left : candidate;
+            if (candidate && ts.isPropertyAccessExpression(candidate) && !binding) {
+                // A SpriteKind or enum member is a compile-time number, so it is never undefined.
+                const value = arcadeExpression(candidate, scope);
+                if (value?.type === 'number' && /^\d+$/.test(value.code)) {
+                    return {type: 'boolean', code: String(equality.get(node.operatorToken.kind) === '!=')};
+                }
+            }
+            if (optionalCandidate && ts.isElementAccessExpression(optionalCandidate)) {
+                const row = arcadeExpression(optionalCandidate, scope);
+                if (LIST_ELEMENTS.has(row?.type)) return {type: 'boolean', code: `(${row.code} ${equality.get(node.operatorToken.kind)} NULL)`};
+            }
             const optional = optionalCandidate && ts.isIdentifier(optionalCandidate) && scope.get(optionalCandidate.text);
             if (optional?.type === OPTIONAL_BOOLEAN) {
                 return {type: 'boolean', code: `(${optional.symbol} ${equality.get(node.operatorToken.kind)} ARCADE_BOOLEAN_MISSING)`};
@@ -308,8 +320,9 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
                 return {type: 'boolean', code: equality.get(node.operatorToken.kind) === '==' ?
                     `!${binding.symbol}.defined` : `${binding.symbol}.defined`};
             }
-            if (binding && (LIST_ELEMENTS.has(binding.type) || binding.type === BUFFER_REFERENCE)) {
-                return {type: 'boolean', code:  `(${binding.symbol} ${equality.get(node.operatorToken.kind)} NULL)`};
+            const list = binding ?? (optionalCandidate && namespaceBinding(optionalCandidate, scope)) ?? optional;
+            if (list && (LIST_ELEMENTS.has(list.type) || binding?.type === BUFFER_REFERENCE)) {
+                return {type: 'boolean', code: `(${list.symbol} ${equality.get(node.operatorToken.kind)} NULL)`};
             }
         }
         if (ts.isCallExpression(node) || ts.isPropertyAccessExpression(node) || ts.isIdentifier(node) ||
@@ -491,6 +504,7 @@ export function arcadeValues (ts, file, refuse, reserved, arcadeExpression, sequ
             if (left === emptyList && LIST_ELEMENTS.has(right)) return right;
             if (right === emptyList && LIST_ELEMENTS.has(left)) return left;
             if ((left === 'number' && right === 'real') || (left === 'real' && right === 'number')) return 'real';
+            if ((left === empty && right === 'text') || (right === empty && left === 'text')) return 'text';
             if ((left === empty && right === IMAGE_REFERENCE) || (right === empty && left === IMAGE_REFERENCE)) return IMAGE_REFERENCE;
             if ((left === empty && right === SPRITE_REFERENCE) || (right === empty && left === SPRITE_REFERENCE)) return SPRITE_REFERENCE;
             return null;

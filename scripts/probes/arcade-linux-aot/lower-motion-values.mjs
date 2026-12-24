@@ -12,6 +12,7 @@ export const MOTION_MATH = new Map([
     ['Math.roundWithPrecision', {functionName: 'game_round_with_precision', arity: 2, alwaysReal: true}],
     ['Math.sin', {functionName: 'sin', arity: 1, alwaysReal: true}],
     ['Math.cos', {functionName: 'cos', arity: 1, alwaysReal: true}],
+    ['Math.tan', {functionName: 'tan', arity: 1, alwaysReal: true}],
     ['Math.atan2', {functionName: 'atan2', arity: 2, alwaysReal: true}],
     ['Math.random', {functionName: 'game_random', arity: 0, alwaysReal: true}]
 ]);
@@ -50,7 +51,9 @@ export function motionValueDeclarations (ts, file, coordinates, arithmetic, proc
     const listWrites = [], listAliases = [];
     const emptyLocalLists = new Set(), inferredNumberLists = new Set();
     const literalLists = [], listItems = [];
-    const enumNames = new Set(file.statements.filter(ts.isEnumDeclaration).map(node => node.name.text));
+    const enumNames = new Set(file.statements.flatMap(node =>
+        ts.isModuleDeclaration(node) && node.body && ts.isModuleBlock(node.body) ? [...node.body.statements] : [node])
+        .filter(ts.isEnumDeclaration).map(node => node.name.text));
     const classFields = new Map();
     const namespaceVariable = node => ts.isVariableStatement(node.parent.parent) &&
         ts.isModuleBlock(node.parent.parent.parent);
@@ -111,6 +114,10 @@ export function motionValueDeclarations (ts, file, coordinates, arithmetic, proc
         return declaration && (ts.isVariableDeclaration(declaration) || ts.isParameter(declaration) &&
             ts.isFunctionDeclaration(declaration.parent) && declaration.type?.getText(file) === 'tiles.Location');
     }
+
+    // An enum member keeps its whole number, even one named after a coordinate.
+    const enumMember = ({expression: name}) => ts.isIdentifier(name) ? enumNames.has(name.text) && !binding(name) :
+        ts.isPropertyAccessExpression(name) && enumNames.has(name.name.text) && ts.isIdentifier(name.expression) && !binding(name.expression);
 
     // Images and tilemap data share size and scale names with sprites, but keep whole numbers.
     function wholeSize (node) {
@@ -247,7 +254,7 @@ export function motionValueDeclarations (ts, file, coordinates, arithmetic, proc
         }
         if (ts.isPrefixUnaryExpression(source) && source.operator === ts.SyntaxKind.MinusToken) source = source.operand;
         if (ts.isPropertyAccessExpression(source) && !source.questionDotToken && ts.isIdentifier(source.expression)) {
-            return enumNames.has(source.expression.text) && !binding(source.expression);
+            return enumMember(source);
         }
         return ts.isNumericLiteral(source);
     }
@@ -304,7 +311,7 @@ export function motionValueDeclarations (ts, file, coordinates, arithmetic, proc
         }
         if (ts.isParenthesizedExpression(node) || isAnyAssertion(ts, node)) return readsMotion(node.expression);
         if (ts.isPropertyAccessExpression(node) && !node.questionDotToken) {
-            return coordinates.has(node.name.text) && !wholeSize(node.expression) || motion.has(variable(node)) ||
+            return coordinates.has(node.name.text) && !wholeSize(node.expression) && !enumMember(node) || motion.has(variable(node)) ||
                 ['column', 'col', 'row'].includes(node.name.text) && storedLocation(node.expression) || (node.name.text === 'PI' &&
                 ts.isIdentifier(node.expression) && node.expression.text === 'Math' && !binding(node.expression));
         }
