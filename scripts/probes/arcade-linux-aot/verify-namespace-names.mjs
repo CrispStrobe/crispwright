@@ -32,6 +32,27 @@ namespace my.tools {
 namespace my.tools {
     export function thrice(n: number): number { return twice(n) + n }
 }
+// Only the second method of Board uses \`paint\`, whose scale has no written type.
+enum Scale { Half = 2, Full }
+namespace boards {
+    export interface Board { picture: Image; scale: Scale }
+    export function make(scale = Scale.Half): Board { return { picture: image.create(8, 8), scale: scale } }
+    export function paint(board: Board, x: number, size = Scale.Full): void {
+        board.picture.setPixel(x, board.scale + size, 5)
+    }
+    export function unusedPaint(value: any) { value.nothing() }
+}
+class Display {
+    private board: boards.Board
+    constructor() { this.board = boards.make() }
+    public first(): void { this.board = boards.make(Scale.Full) }
+    public second(s: Sprite): void {
+        boards.paint(this.board, 1)
+        boards.paint(this.board, 3, Scale.Half)
+        s.setImage(this.board.picture)
+    }
+    public unusedMethod(): void { boards.unusedPaint(this) }
+}
 namespace unused.weird {
     export function show(value: any) { value.nothing() }
 }
@@ -40,14 +61,18 @@ let marker = sprites.create(img\`7 7\`, SpriteKind.Player)
 marker.setPosition(10, 20)
 let other = sprites.create(img\`3\`, SpriteKind.Food)
 console.log(marker)
+let display = new Display()
 controller.A.onEvent(ControllerButtonEvent.Pressed, function () {
     sprites.bump(marker)
     sprites.deep.add(4)
+    display.second(other)
     marker.y += Math.double(-4) + Math.Mode.A
     other.x = my.tools.thrice(sprites.total()) + my.tools.calls + Math.Mode.B
 })
 controller.B.onEvent(ControllerButtonEvent.Pressed, function () {
     sprites.bump(marker)
+    display.first()
+    display.second(other)
     marker.x += tiles.columnOf(other) + Math.Mode.E
     other.y = 30 - Math.Mode.C + Math.Mode.D
 })

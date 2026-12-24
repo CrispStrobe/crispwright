@@ -6524,7 +6524,8 @@ if (game_has_ended()) goto arcade_script_end;`;
                 if (!node && parameter.initializer) {
                     const value = parameter.initializer;
                     const numeric = type === 'number' || type === 'real';
-                    const literal = (numeric && (ts.isNumericLiteral(value) || values.isNegativeNumberLiteral(value))) ||
+                    const literal = (numeric && (ts.isNumericLiteral(value) || values.isNegativeNumberLiteral(value) ||
+                        numericEnumMember(value, globals) !== undefined)) ||
                         (type === 'boolean' && [ts.SyntaxKind.TrueKeyword, ts.SyntaxKind.FalseKeyword].includes(value.kind)) ||
                         ((type === 'text' || type === IMAGE_REFERENCE) && value.kind === ts.SyntaxKind.NullKeyword);
                     if (!literal) refuse(value, 'Use a number or boolean literal or a null string or Image for an Arcade parameter default.');

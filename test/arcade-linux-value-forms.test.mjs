@@ -38,3 +38,24 @@ test('Arcade gives nested, dotted and SDK-extending namespaces names of their ow
         /names that the SDK does not declare/);
     assert.throws(() => lower('enum Late { First = Second, Second }\nhero.x = Late.First\n'), /integer constant or an earlier enum member/);
 });
+
+test('Arcade follows every method of a class and types a parameter by its enum default', () => {
+    const code = lower(`enum Scale { Half = 2, Full }
+    namespace tools {
+        export function move (distance = Scale.Full) { hero.x = distance }
+        export function weird (value: any) { value.nothing() }
+    }
+    class Mover {
+        value: number
+        constructor () { this.value = 1 }
+        first (): void { this.value = 2 }
+        second (): void { tools.move() }
+        third (): void { tools.weird(this) }
+    }
+    let mover = new Mover()
+    mover.first()
+    mover.second()
+    `);
+    assert.match(code, /game_set_axis\(0, true, /);
+    assert.doesNotMatch(code, /weird/);
+});
