@@ -39,6 +39,11 @@ static inline int32_t arcade_integer_argument(double value, const char *source, 
     return (int32_t)value;
 }
 
+// No list has an item at a fractional or very large index, as at -1.
+static inline int32_t arcade_list_index(double value) {
+    return value >= 0 && value <= INT32_MAX && trunc(value) == value ? (int32_t)value : -1;
+}
+
 static inline int32_t arcade_signed_bits(uint32_t bits) {
     return (int32_t)(bits <= INT32_MAX ? (int64_t)bits : (int64_t)bits - INT64_C(4294967296));
 }
@@ -201,6 +206,10 @@ static inline int32_t arcade_sign(int32_t value) {
 
 static inline int32_t arcade_constrain(int32_t value, int32_t low, int32_t high) {
     return value < low ? low : value > high ? high : value;
+}
+
+static inline double arcade_real_clamp(double low, double high, double value) {
+    return arcade_real_min(high, arcade_real_max(low, value));
 }
 
 static inline double arcade_real_constrain(double value, double low, double high) {

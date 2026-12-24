@@ -5,6 +5,7 @@ export const MOTION_MATH = new Map([
     ['Math.abs', {functionName: 'fabs', arity: 1, alwaysReal: false}],
     ['Math.min', {functionName: 'arcade_real_min', arity: 2, alwaysReal: false}],
     ['Math.max', {functionName: 'arcade_real_max', arity: 2, alwaysReal: false}],
+    ['Math.clamp', {functionName: 'arcade_real_clamp', arity: 3, alwaysReal: false}],
     ['Math.constrain', {functionName: 'arcade_real_constrain', arity: 3, alwaysReal: false}],
     ['Math.map', {functionName: 'arcade_real_map', arity: 5, alwaysReal: true}],
     ['Math.sqrt', {functionName: 'sqrt', arity: 1, alwaysReal: true}],

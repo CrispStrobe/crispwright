@@ -8,6 +8,7 @@ import {decodePackedArcadeImage} from '../../../overlay/scratch-gui/src/lib/bw-m
 import {VENDORED_EXTENSIONS} from '../../../overlay/scratch-gui/src/lib/bw-makecode/extensions-vendored.js';
 import {CONTROLLER_MATH, DARTS_MATH, MOTION_MATH, RANDOM_RANGE_MATH, SPRITE_UTIL_MATH, motionValueDeclarations} from './lower-motion-values.mjs';
 import {lowerMovementPath} from './lower-movement.mjs';
+import {captureButtonArguments, nameRandomPicks} from './lower-captures.mjs';
 import {lowerRecords} from './lower-records.mjs';
 import {lowerScalarClasses} from './lower-scalar-classes.mjs';
 import {nameInferredTypes} from './lower-types.mjs';
@@ -973,12 +974,13 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
     }
     let file = ts.createSourceFile(filename, combined, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
     const originalFile = file;
-    let numericClasses, records, normalizedClasses, inferredTypes, renamedLocals, liftedArguments, scoreHandlers, gameOverHandler, wrappedHandlers;
+    let numericClasses, records, normalizedClasses, inferredTypes, renamedLocals, buttonArguments, liftedArguments, scoreHandlers, gameOverHandler, wrappedHandlers;
     const sourceLocation = position => {
         position = wrappedHandlers?.originalOffset(position) ?? position;
         position = gameOverHandler?.originalOffset(position) ?? position;
         position = scoreHandlers?.originalOffset(position) ?? position;
         position = liftedArguments?.originalOffset(position) ?? position;
+        position = buttonArguments?.originalOffset(position) ?? position;
         position = renamedLocals?.originalOffset(position) ?? position;
         position = inferredTypes?.originalOffset(position) ?? position;
         position = normalizedClasses?.originalOffset(position) ?? position;
@@ -1042,13 +1044,18 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
     }
     inferredTypes = editedSource(file, [...nameInferredTypes(ts, file), ...nameStartupFunctions(file),
         ...splitDeclarations(file), ...splitNamespaceSprites(file), ...nameConstantFunctions(file),
-        ...nameNamespaceNumberLists(file), ...nameFollowingQueries(file), ...expandListUpdates(file)]);
+        ...nameNamespaceNumberLists(file), ...nameFollowingQueries(file), ...expandListUpdates(file),
+        ...nameRandomPicks(ts, file)]);
     if (inferredTypes) {
         file = ts.createSourceFile(filename, inferredTypes.source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
     }
     renamedLocals = renameShadowedLocals(file);
     if (renamedLocals) {
         file = ts.createSourceFile(filename, renamedLocals.source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+    }
+    buttonArguments = editedSource(file, captureButtonArguments(ts, file, buttonTarget));
+    if (buttonArguments) {
+        file = ts.createSourceFile(filename, buttonArguments.source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
     }
     liftedArguments = liftWaitingArguments(file);
     if (liftedArguments) {
@@ -2046,20 +2053,44 @@ game_continue_after_tile_move(${resume});`));
         reserved.add(key);
         numericEnums.add(key);
         let nextValue = 0;
+        // JavaScript calculates bit operations in 32 bits, as this evaluation does.
+        const constant = node => {
+            node = unwrapHandler(node);
+            if (ts.isNumericLiteral(node)) return Number(node.text);
+            if (ts.isIdentifier(node) || ts.isPropertyAccessExpression(node)) {
+                const earlier = ts.isIdentifier(node) && enumValues.get(key + '.' + node.text) || enumValues.get(name(node));
+                return earlier === 'INT32_MIN' ? -2147483648 : earlier === undefined ? NaN : Number(earlier);
+            }
+            if (ts.isPrefixUnaryExpression(node)) {
+                const value = constant(node.operand);
+                if (Number.isNaN(value)) return NaN;
+                return node.operator === ts.SyntaxKind.MinusToken ? -value : node.operator === ts.SyntaxKind.TildeToken ? ~value : NaN;
+            }
+            if (!ts.isBinaryExpression(node)) return NaN;
+            const left = constant(node.left), right = constant(node.right);
+            if (Number.isNaN(left) || Number.isNaN(right)) return NaN;
+            switch (node.operatorToken.kind) {
+            case ts.SyntaxKind.LessThanLessThanToken: return left << right;
+            case ts.SyntaxKind.GreaterThanGreaterThanToken: return left >> right;
+            case ts.SyntaxKind.BarToken: return left | right;
+            case ts.SyntaxKind.AmpersandToken: return left & right;
+            case ts.SyntaxKind.CaretToken: return left ^ right;
+            case ts.SyntaxKind.PlusToken: return left + right;
+            case ts.SyntaxKind.MinusToken: return left - right;
+            case ts.SyntaxKind.AsteriskToken: return left * right;
+            }
+            return NaN;
+        };
         for (const member of statement.members) {
             if (!ts.isIdentifier(member.name)) refuse(member.name, 'Use an identifier for each Arcade enum member.');
             const memberName = key + '.' + member.name.text;
             const init = member.initializer;
             if (init) {
-                const negative = ts.isPrefixUnaryExpression(init) && init.operator === ts.SyntaxKind.MinusToken;
-                const literal = negative ? init.operand : init;
-                const mode = /^music\.PlaybackMode\.(\w+)$/.exec(name(literal))?.[1];
-                const earlier = ts.isIdentifier(literal) ? enumValues.get(key + '.' + literal.text) :
-                    mode ? PLAYBACK_MODES.get(mode) : enumValues.get(name(literal));
-                if (!ts.isNumericLiteral(literal) && earlier === undefined) {
+                const mode = /^music\.PlaybackMode\.(\w+)$/.exec(name(init))?.[1];
+                nextValue = mode ? Number(PLAYBACK_MODES.get(mode) ?? NaN) : constant(init);
+                if (Number.isNaN(nextValue)) {
                     refuse(init, 'Initialize each Arcade enum member with an integer literal or an earlier enum member.');
                 }
-                nextValue = Number(earlier === 'INT32_MIN' ? -2147483648 : earlier ?? literal.text) * (negative ? -1 : 1);
             }
             if (!Number.isInteger(nextValue) || nextValue < -2147483648 || nextValue > 2147483647 ||
                 enumValues.has(memberName)) refuse(member, 'Use a unique enum member with a signed 32-bit value.');
@@ -2785,7 +2816,10 @@ game_continue_after_tile_move(${resume});`));
             const code = list.type === TEXT_LIST ? effect : effect + '.' + field;
             return kind === 'BOOLEAN' ? {type, code: `(${code} == ARCADE_BOOLEAN_TRUE)`, booleanCell: code} : {type, code};
         }
-        const code = sequence([target, index], [list, {type: 'number', code: integerExpression(index, scope)}],
+        // An image list has no item at a fractional index.
+        const fractional = list.type === IMAGE_LIST && !source.remove && coordinateOperand(index, scope);
+        const code = sequence([target, index], [list, {type: 'number', code: fractional ?
+            `arcade_list_index(${coordinateExpression(index, scope)})` : integerExpression(index, scope)}],
             ([receiver, offset]) => source.remove ?
                 `game_list_remove_at(${receiver}, ${offset}, __FILE__, __LINE__).${field}` :
                 readListItem(list.type, receiver, offset, field));
@@ -3482,6 +3516,12 @@ game_continue_after_tile_move(${resume});`));
 
     function coordinateExpression (node, scope) {
         if (isScrollOffsetCall(node, scope)) return scrollOffset(node, scope);
+        // A rounded number inside fractional arithmetic can exceed 32 bits or be NaN.
+        const rounding = ts.isCallExpression(node) && /^Math\.(floor|ceil)$/.exec(name(node.expression))?.[1];
+        if (rounding && !scope.has('Math') && !functions.has(name(node.expression)) && node.arguments.length === 1 &&
+            coordinateOperand(node.arguments[0], scope)) {
+            return `${rounding}(${coordinateExpression(node.arguments[0], scope)})`;
+        }
         if (!coordinateOperand(node, scope)) return `(double)(${integerExpression(node, scope)})`;
         if (isRealListRead(node, scope)) return listItem(node, scope, 'real').code;
         if (isRealVariable(node, scope) || values.isUpdate(node) || realProcedureCall(node, scope)) {
