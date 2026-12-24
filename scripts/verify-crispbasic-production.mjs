@@ -15,6 +15,7 @@ import {starterKeys, starterLines, starterWorkshops, observeStarterHeadings} fro
 import {monitorAudio} from '../packages/crisp-basic/tests/helpers/electron-starter-browser.mjs';
 import {openCodeActions, selectCodeLanguage} from './lib-code-actions.mjs';
 import {captureControllerVdu, waitForControllerVdu} from './lib/controller-vdu-output.mjs';
+import {PORTABLE_GPIO_PROFILES} from 'cw-board/portable-gpio.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const build = resolve(root, process.env.CRISP_BASIC_GUI_BUILD || 'packages/scratch-gui/build');
@@ -592,7 +593,8 @@ scenario('production portable source round trip survives reopening and preserves
         await page.getByTestId('bw-code-info').click();
         const controllers = page.getByTestId('bw-crispbasic-controller-list');
         await controllers.locator('summary').click();
-        assert.equal(await controllers.locator('li').count(), 18);
+        // The list renders the pinned cw-board profiles, so a pin that adds a controller moves this count.
+        assert.equal(await controllers.locator('li').count(), PORTABLE_GPIO_PROFILES.length);
         record.controllers = await controllers.locator('li').allTextContents();
         assert.ok(record.controllers.some(label => /STM32F030/.test(label)));
         assert.ok(record.controllers.some(label => /ESP8266/.test(label)));
