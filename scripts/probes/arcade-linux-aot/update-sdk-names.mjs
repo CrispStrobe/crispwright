@@ -9,6 +9,7 @@ const ts = createRequire(new URL('../../../packages/scratch-gui/package.json', i
 const TARGET = new URL('../../../packages/scratch-gui/static/makecode/arcade/target.json', import.meta.url);
 const OUTPUT = new URL('./sdk-names.json', import.meta.url);
 
+// gate-shapes-allow (SEGMENT-MATCH): an id extraction, not a gate; the Arcade SDK bundles its packages under flat, unscoped names, so the final segment is the whole name.
 const packageId = ([name, version]) => (version.startsWith('file:') ? version.slice(5) : name).split('/').at(-1);
 
 const collect = (statements, scope, exportedOnly = false) => {
