@@ -9,7 +9,7 @@ import {ARCADE_PALETTE, decodeMkcdImage} from '../../../overlay/scratch-gui/src/
 import {BUILTIN_IMAGES} from '../../../overlay/scratch-gui/src/lib/bw-makecode/arcade-builtin-images.js';
 import {parseTileAssetEntries} from '../../../overlay/scratch-gui/src/lib/bw-makecode/tile-assets.js';
 import {createFixedImageResourceMaterializer} from '../../../overlay/scratch-gui/src/lib/bw-makecode/fixed-jres-images.js';
-import {EXTENSION_DIRECTORY, isArcadeSourceExtension, lockedExtensionOptions, resolveArcadeExtensions} from './extensions.mjs';
+import {EXTENSION_DIRECTORY, isArcadeIgnoredPackage, isArcadeSourceExtension, lockedExtensionOptions, resolveArcadeExtensions} from './extensions.mjs';
 import {toImgLiteral} from '../../../overlay/scratch-gui/src/lib/bw-makecode/pixel-image.js';
 
 const requireGui = createRequire(new URL('../../../packages/scratch-gui/package.json', import.meta.url));
@@ -376,7 +376,8 @@ export async function readArcadeProbeInput (manifestPath, readSource) {
         throw new Error(`${manifestPath}: Expected an Arcade dependencies object.`);
     }
     const unsupportedDependencies = Object.entries(dependencies)
-        .filter(([name, version]) => !supportedDependency(name, version) && !isArcadeSourceExtension(name, version));
+        .filter(([name, version]) => !supportedDependency(name, version) &&
+        !isArcadeIgnoredPackage(name, version) && !isArcadeSourceExtension(name, version));
     const extensions = unsupportedDependencies.length ? null : resolveArcadeExtensions(dependencies, supportedDependency);
     unsupportedDependencies.push(...extensions?.unsupported ?? []);
     if (unsupportedDependencies.length) {
@@ -397,7 +398,7 @@ export async function readArcadeProbeInput (manifestPath, readSource) {
         if (!imageResource && !authoredSource && !pythonSource && !metadata) {
             throw new Error(`${manifestPath}: Unsupported Linux Arcade project file ${JSON.stringify(name)}.`);
         }
-        if (name === 'pxt.json') continue;
+        if (name === 'pxt.json') continue; // gate-shapes-allow (SILENT-SKIP): the manifest is already read and checked above.
         const path = join(dirname(manifestPath), name);
         if ((authoredSource || pythonSource) && config.fileDependencies && Object.hasOwn(config.fileDependencies, name)) {
             throw new Error(`${path}: Conditional project source requires resolved package file dependencies.`);
@@ -446,7 +447,7 @@ export async function readArcadeProbeInput (manifestPath, readSource) {
         const authored = JSON.parse(projectFiles['pxt.json']);
         projectFiles[authoredManifest] = projectFiles['pxt.json'];
         Object.assign(projectFiles, extensions.files);
-        projectFiles['pxt.json'] = JSON.stringify({...authored, files: [...extensions.order, ...authored.files],
+        projectFiles['pxt.json'] = JSON.stringify({...extensions.palette && {palette: extensions.palette}, ...authored, files: [...extensions.order, ...authored.files],
             dependencies: {...extensions.hostDependencies, ...authored.dependencies}});
     }
     return projectFiles;
