@@ -121,7 +121,8 @@ paint(img\`2\`)
 `, join(output, 'literal'), 'literal.ts', null, host);
 const painted = spawnSync(literal.elfPath, ['--probe', literal.work], {env, encoding: 'utf8', timeout: 5000});
 assert.equal(painted.status, 0, painted.stderr);
-const literalHeap = JSON.parse(painted.stdout.trim().split('\n').at(-1)).images;
+const paintedTrace = painted.stdout.trim().split('\n').map(line => JSON.parse(line));
+const literalHeap = paintedTrace.at(-1).images;
 assert.deepEqual(literalHeap, {allocated: 1, live: 0, peak: 1});
 
 await writeFile(join(output, 'receipt.json'), JSON.stringify({rendering, retainedFrame, empty, heap, literalHeap}, null, 2) + '\n');
