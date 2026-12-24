@@ -50,6 +50,7 @@ static int browser_code(SDL_Keycode key) {
 }
 
 static void key_event(int code, int side, bool down) {
+    if (media_keys_disabled()) return; // a text prompt has the keyboard
     const V id = v_int(down ? 6870 : 6871);
     rt_event(id, v_int(code), NULLV);
     if (side) rt_event(id, v_int(side), NULLV); // which Shift or Control
@@ -60,7 +61,22 @@ static void key_event(int code, int side, bool down) {
     rt_run_jobs();
 }
 
+static bool prompt_key(SDL_Keycode key, bool down) {
+    static const struct { SDL_Keycode key; enum media_key code; } keys[] = {
+        {SDLK_RETURN, MEDIA_KEY_ENTER}, {SDLK_KP_ENTER, MEDIA_KEY_ENTER}, {SDLK_ESCAPE, MEDIA_KEY_ESCAPE},
+        {SDLK_BACKSPACE, MEDIA_KEY_BACKSPACE}, {SDLK_DELETE, MEDIA_KEY_DELETE}, {SDLK_LEFT, MEDIA_KEY_LEFT},
+        {SDLK_RIGHT, MEDIA_KEY_RIGHT}, {SDLK_HOME, MEDIA_KEY_HOME}, {SDLK_END, MEDIA_KEY_END}
+    };
+    if (!media_text_active()) return false;
+    enum media_key code = MEDIA_KEY_OTHER;
+    for (size_t i = 0; i < sizeof(keys) / sizeof(*keys); i++) if (keys[i].key == key) code = keys[i].code;
+    media_text_key(code, down);
+    rt_run_jobs();
+    return true;
+}
+
 static void sdl_key(SDL_Keycode key, bool down) {
+    if (prompt_key(key, down)) return;
     const int side = key == SDLK_LSHIFT ? 1016 : key == SDLK_RSHIFT ? 1017 : key == SDLK_LCTRL ? 1018 : key == SDLK_RCTRL ? 1019 : 0;
     const int code = browser_code(key);
     if (code) key_event(code, side, down);
@@ -114,6 +130,7 @@ static void probe_input(const char *command, size_t width, int player, bool pad)
         if (key == SDLK_UNKNOWN) fail("Read Arcade prompt test key", command);
         if (shift) sdl_key(SDLK_LSHIFT, true);
         sdl_key(key, true);
+        if (length == 1 && media_text_active()) media_text_insert((char[]){*name, 0});
         sdl_key(key, false);
         if (shift) sdl_key(SDLK_LSHIFT, false);
         return;
@@ -199,6 +216,7 @@ static bool dispatch(void) {
         switch (event.type) {
         case SDL_QUIT: return false;
         case SDL_KEYDOWN: case SDL_KEYUP: sdl_key(event.key.keysym.sym, event.type == SDL_KEYDOWN); break;
+        case SDL_TEXTINPUT: media_text_insert(event.text.text); break;
         case SDL_CONTROLLERDEVICEADDED:
             for (int i = 0; i < PLAYERS; i++) if (!pads[i]) { pads[i] = SDL_GameControllerOpen(event.cdevice.which); break; }
             break;

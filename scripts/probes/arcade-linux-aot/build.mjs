@@ -8,7 +8,7 @@ import {readArcadeProbeProject} from './project.mjs';
 
 export const hostDirectory = dirname(fileURLToPath(import.meta.url));
 
-function compilerConfig () {
+export function compilerConfig () {
     if (process.platform !== 'linux') throw new Error('This probe builds Linux executables.');
     const cc = process.env.BW_ARCADE_PROBE_CC || 'cc';
     const prefix = process.env.BW_ARCADE_PROBE_SDL_PREFIX;
