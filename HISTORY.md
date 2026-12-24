@@ -5,6 +5,10 @@ moves here from [PLAN.md](PLAN.md) in the same commit that deletes it there; lan
 detail stays in `notes/`. Detailed commit, CI and ownership evidence remains in Git
 and `LANES.md`.
 
+## 2026-12-24
+
+- Carrier for #2924, #2900 and #2992 (branch `chore/carrier-eng-cad-386`), merged with main after the CrispWright rename. The ENG Circuit engine (cw-board d3bad0e4: wired 8085, STM32G030 hosted GPIO, CompactFlash, MCP23017, live 8255/Z80 extraction) never reached cw-board master and was pushed with `[skip ci]`; [cw-board#948](https://github.com/CrispStrobe/cw-board/pull/948) landed it with its first `ci:full` run, and cw-board moves 0df852bc → b6a36500 (census, 8086 report, matrix and part profiles regenerated; the cw-board fingerprint key follows, `src/i8086.js` unchanged). cw-circuit-ui stays at main's e6938588, which already contains #2924's c6051ef1; crispbasic moves to #2924's f25b836e. Also in: the CrispCAD SDK pin (#2900) and the 386DX drawn-circuit builder hand-off (#2992, inert until its engine pin).
+
 ## 2026-12-23
 
 - sb3-creator pin a16bee80 → 2685081f ([sb3-creator#331](https://github.com/CrispStrobe/sb3-creator/pull/331), with #329 and #330): example intros, EXPECTED and reference prose say CrispWright, so the CP1 intros match the **CrispWright-Monitor verwenden** button. Program sources, emitted strings and URLs keep the old name. `sync-sb3creator.mjs` now vendors `nqc.js`, which `sb3-creator.js` imports since #329's `generateNQC`; the live-pin literals in `test/lego-spike-roundtrip.test.mjs`, `test/pin-move-chain.test.mjs` (`LIVE_X86_SB3`) and `docs/breadboard-fixtures.json` follow the pin.
