@@ -995,6 +995,20 @@ test('Arcade tilemaps lower named and inline maps, tile placement, and removal',
     assert.doesNotMatch(lowerArcadeProbe(`const unused = ${oneTile}\n`+source), /struct arcade_tilemap tilemap_0/);
 });
 
+test('Arcade tilemap and image sizes stay whole numbers beside sprite scale names', () => {
+    const c = lowerArcadeProbe(`enum Side { Width, Height }
+function side (data: tiles.TileMapData, which: Side): number {
+    switch (which) {
+        case Side.Width: return data.width << data.scale
+        case Side.Height: return data.height
+    }
+}
+function across (art: Image): number { return art.width + 1 }
+const map = ${oneTile}
+scene.setBackgroundColor(side(map, Side.Height) + across(img\`2\`))`, 'sizes.ts');
+    assert.match(c, /arcade_invalid_enum_case/);
+});
+
 test('Arcade tilemap lists, nullable tilemaps and scoped sprites lower to retained references', () => {
     const lower = body => lowerArcadeProbe(body, 'state.ts');
     const list = lower(`let maps: tiles.TileMapData[] = []

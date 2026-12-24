@@ -61,13 +61,13 @@ const translated = await readArcadeProbeProject('pxt.json', path => python[path]
 assert.match(translated['main.ts'], /static LEFT: number[\s\S]*Direction\.__initDirection\(\)/);
 
 const cases = [
-    ['score-pause', `${marker}info.onScore(3, function () { step += 1\npause(110)\nstep += 2 })
+    ['score-pause', `${marker}info.onScore(3, function () { step += 1\npause(118)\nstep += 2 })
 ${pressed('A','    info.changeScoreBy(3)\n    step += 4')}${pressed('B','    info.setScore(0)\n    step += 1')}`, scoreTaps],
     ['score-replaced-and-order', `${marker}info.onScore(5, function () { step += 1 })
-info.onScore(2, function () { pause(70)\nstep += 2 })
-info.onScore(5, function () { step += 3\npause(50) })
+info.onScore(2, function () { pause(78)\nstep += 2 })
+info.onScore(5, function () { step += 3\npause(56) })
 ${pressed('A','    info.changeScoreBy(6)\n    step += 1')}${pressed('B','    info.changeScoreBy(-6)\n    step -= 5')}`, scoreTaps],
-    ['score-sets-score', `${marker}info.onScore(4, function () { info.setScore(0)\npause(70)\nstep += 2 })
+    ['score-sets-score', `${marker}info.onScore(4, function () { info.setScore(0)\npause(78)\nstep += 2 })
 ${pressed('A','    info.changeScoreBy(4.7)\n    step += 1')}${pressed('B','    info.setScore(9)\n    step -= 1')}`, scoreTaps],
     ['score-named-registration-later', `${marker}function won () { music.play(music.tonePlayable(262, 135), music.PlaybackMode.UntilDone)\nstep += 3 }
 ${pressed('A','    info.changeScoreBy(1)\n    step += 1')}${pressed('B','    info.setScore(0)')}pause(100)\ninfo.onScore(1, won)
