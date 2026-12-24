@@ -335,7 +335,7 @@ test('Arcade inferred results retain path, type and suspension checks', () => {
         ['function choose(flag: boolean) { if (flag) return 1 }', /Return a result on every Arcade procedure path/],
         ['function choose(flag: boolean) { if (flag) return 1; else return true }',
             /Return compatible numbers, booleans, strings, images, tile locations, tilemap data or typed lists/],
-        ['function wait() { pause(10) }\nfunction choose() { wait(); return true }',
+        ['function wait() { pause(10) }\nfunction choose() { wait(); return "ready" }',
             /Use an Arcade result procedure that completes without waiting/],
         ['function choose() { return 2147483648 }', /Expected a signed 32-bit integer literal/]
     ];
@@ -725,7 +725,7 @@ test('Arcade scalar procedures reject invalid result paths, unsupported types an
         /invalid-result\.ts:2:26 Store this suspending Arcade result in a binding/],
         ['function choose(): number { pause(10); return true }\nlet answer = choose()',
             /Expected an Arcade number value/],
-        ['function choose(): number { game.gameOver(true); return 1 }',
+        ['function choose(): number { game.gameOver(true); return 1 }\nlet answer = choose()',
             /End the game from a statement instead of an Arcade result procedure/]
     ];
     for (const [source, expected] of cases) assert.throws(() => lowerArcadeProbe(source, 'invalid-result.ts'), expected);
@@ -782,13 +782,15 @@ test('Arcade periodic callbacks lower in source order with independent deadlines
     assert.match(emitted, /game_register_interval\(200, 1, __FILE__, __LINE__\);[\s\S]+game_register_interval\(400, 2,/);
     assert.match(emitted, /switch \(game_next_frame_callback\(&frame_cursor, millis\)\)[\s\S]+case 1:[\s\S]+arcade_procedure_0\(\);[\s\S]+case 2:/);
     assert.match(lowerArcadeProbe(timedSource.replace('200, function', '275, function')), /game_register_interval\(275, 1,/);
+    const short = timedSource.replace('400, () => {\n    cursor.y += -pulses\n}', '400, () => cursor.y += -pulses');
+    assert.notEqual(short, timedSource);
+    assert.match(lowerArcadeProbe(short), /game_register_interval\(400, 2,/);
 });
 
 for (const [label, before, after, diagnostic] of [
     ['Boolean period', '200, function', 'true, function', /Expected an Arcade number value/],
     ['async callback', '200, function', '200, async function', /synchronous, parameterless periodic callback/],
-    ['parameterized callback', '200, function ()', '200, function (count)', /synchronous, parameterless periodic callback/],
-    ['expression-bodied callback', '400, () => {\n    cursor.y += -pulses\n}', '400, () => movePulse()', /synchronous, parameterless periodic callback/]
+    ['parameterized callback', '200, function ()', '200, function (count)', /synchronous, parameterless periodic callback/]
 ]) {
     test(`the timing profile refuses ${label} at an authored position`, () => {
         assert.ok(timedSource.includes(before));
@@ -1043,7 +1045,9 @@ controller.A.onEvent(ControllerButtonEvent.Pressed, () => {
     panel.show()
 })`);
     assert.match(scoped, /static struct arcade_sprite_ref \w+;/);
-    assert.throws(() => lower(`namespace panel { export let badge: Sprite = sprites.create(img\`3\`) }`),
+    assert.match(lower(`namespace panel { export const badge: Sprite = sprites.create(img\`3\`) }`),
+        /static struct arcade_sprite_ref \w+;/);
+    assert.throws(() => lower(`namespace panel { const spare: Sprite = null }`),
         /variable without a value and assign it later/);
 });
 
@@ -1080,8 +1084,8 @@ test('literal tilemaps can use all 65,536 cells', () => {
 
 test('the Arcade probe bounds literal tilemap storage', () => {
     const set = `\ntiles.setCurrentTilemap(${oneTile})\n`;
-    assert.doesNotThrow(() => lowerArcadeProbe(source + set.repeat(32)));
-    assert.throws(() => lowerArcadeProbe(source + set.repeat(33)), /up to 32 tilemap instances/);
+    assert.doesNotThrow(() => lowerArcadeProbe(source + set.repeat(256)));
+    assert.throws(() => lowerArcadeProbe(source + set.repeat(257)), /up to 256 tilemap instances/);
 });
 
 const wallSource = await readFile(new URL('../scripts/probes/arcade-linux-aot/wall-game.ts', import.meta.url), 'utf8');
@@ -1738,7 +1742,7 @@ scene.setBackgroundColor(adjust(value()))
     const c = lowerArcadeProbe(source, 'parameter-shadow.ts');
     assert.match(c, /arcade_procedure_1\(arcade_procedure_0\(\)\)/);
     assert.throws(() => lowerArcadeProbe(source.replace('return value\n}', 'return value()\n}'), 'parameter-shadow.ts'),
-        /parameter-shadow\.ts:5:\d+ Call an Arcade procedure without shadowing its name/);
+        /parameter-shadow\.ts:5:\d+ Expected a supported integer or Boolean expression/);
     const handler = `
 function named(n: number) { scene.setBackgroundColor(n + 1) }
 function forward(named: (n: number) => void) { named(5) }
@@ -1987,7 +1991,9 @@ test('Arcade countdown keeps millisecond deadlines and explicit numeric projecti
         'game_info_countdown(ARCADE_CEIL', 'game_info_countdown(ARCADE_ROUND', 'game_info_countdown(ARCADE_TRUNC', 'game_info_countdown_ms()'
     ]) assert.ok(generated.includes(token), token);
     assert.match(lowerArcadeProbe('const seconds = info.countdown()'), /game_info_countdown\(ARCADE_EXACT/);
-    assert.throws(() => lowerArcadeProbe(countdownHudSource.replace('info.startCountdown(1.02)', 'info.startCountdown(0.0015)')),
+    assert.match(lowerArcadeProbe('info.startCountdown(0.0015)'), /game_info_timer_real\(0\.0015, false\)/);
+    assert.match(lowerArcadeProbe('info.changeCountdownBy(4 - game.runtime() / 1000)'), /game_info_timer_real\(.*game_runtime_ms\(\).*, true\)/);
+    assert.throws(() => lowerArcadeProbe('info.startCountdown(3000000)'),
         /Use an Arcade countdown duration representable in signed 32-bit milliseconds/);
 });
 
@@ -3329,7 +3335,7 @@ test('Arcade lowers typed list writes, captured state, and image-list animation'
 
 test('Arcade refuses incompatible typed list elements and compound writes', () => {
     assert.throws(() => lowerArcadeProbe('let images: Image[] = [1]', 'typed-lists.ts'), /Expected an Arcade Image value/);
-    assert.throws(() => lowerArcadeProbe('let counts: number[] = [1]\ncounts[0] += 2', 'typed-lists.ts'),
+    assert.throws(() => lowerArcadeProbe('let counts: number[] = [1]\nfunction at() { return 0 }\ncounts[at()] += 2', 'typed-lists.ts'),
         /Assign an Arcade list element with =/);
 });
 

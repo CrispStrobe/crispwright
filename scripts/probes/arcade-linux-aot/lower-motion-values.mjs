@@ -305,7 +305,7 @@ export function motionValueDeclarations (ts, file, coordinates, arithmetic, proc
         if (ts.isParenthesizedExpression(node) || isAnyAssertion(ts, node)) return readsMotion(node.expression);
         if (ts.isPropertyAccessExpression(node) && !node.questionDotToken) {
             return coordinates.has(node.name.text) && !wholeSize(node.expression) || motion.has(variable(node)) ||
-                ['column', 'row'].includes(node.name.text) && storedLocation(node.expression) || (node.name.text === 'PI' &&
+                ['column', 'col', 'row'].includes(node.name.text) && storedLocation(node.expression) || (node.name.text === 'PI' &&
                 ts.isIdentifier(node.expression) && node.expression.text === 'Math' && !binding(node.expression));
         }
         if (ts.isPrefixUnaryExpression(node) &&

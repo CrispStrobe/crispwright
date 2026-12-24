@@ -173,7 +173,7 @@ static void position_status(unsigned slot, bool place_on_screen) {
         }
         return;
     }
-    if (!live_sprite_ref(bar->anchor) || sprites[bar->anchor.slot].destroying) {
+    if (!live_sprite_ref(bar->anchor) || sprites[bar->anchor.slot].destroying || sprites[bar->anchor.slot].destroyed) {
         if (!(bar->flags & ARCADE_STATUS_KEEP)) {
             game_destroy(slot);
             return;

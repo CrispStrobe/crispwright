@@ -9,6 +9,7 @@ import {VENDORED_EXTENSIONS} from '../../../overlay/scratch-gui/src/lib/bw-makec
 import {CONTROLLER_MATH, DARTS_MATH, MOTION_MATH, RANDOM_RANGE_MATH, SPRITE_UTIL_MATH, motionValueDeclarations} from './lower-motion-values.mjs';
 import {lowerMovementPath} from './lower-movement.mjs';
 import {lowerScalarClasses} from './lower-scalar-classes.mjs';
+import {nameInferredTypes} from './lower-types.mjs';
 import {ARCADE_COLOR_SPEC, ARCADE_COLOR_V013_SPEC, ARCADE_TEXT_SPEC, ARCADE_TIMERS_SPEC, arcadeProjectAssetLookup, arcadeProjectSources, isArcadeBackgroundScrollDependency, isArcadeColorDependency, isArcadeSpriteDataDependency, isArcadeSpriteUtilDependency, isArcadeTilemapsDependency, usesLegacyArcadeStatusBar} from './project.mjs';
 import {lowerArcadeTilemap, lowerProjectTilemap, paletteIndex} from './lower-tilemap.mjs';
 
@@ -335,9 +336,9 @@ function renameShadowedLocals (file) {
         if (ts.isIterationStatement(node, false) && node.initializer && ts.isVariableDeclarationList(node.initializer)) {
             list(node.initializer);
         }
-        // A namespace procedure is declared before the project values that its parameters may repeat.
-        const inNamespace = ts.isFunctionDeclaration(node) && ts.isModuleBlock(node.parent);
-        node.parameters?.forEach(({name}) => declare(name, inNamespace));
+        // A procedure is declared before the project values that its parameters may repeat.
+        const inProcedure = ts.isFunctionDeclaration(node);
+        node.parameters?.forEach(({name}) => declare(name, inProcedure));
         return names;
     };
     const visit = (node, scope) => {
@@ -369,6 +370,121 @@ function renameShadowedLocals (file) {
         text.replace(/\w+_local\d+/g, id => authored.get(id) ?? id)};
 }
 
+// Write out the short forms that change a list item, set two variables or visit a list with one expression.
+function expandListUpdates (file) {
+    const edits = [];
+    const steady = node => ts.isIdentifier(node) || ts.isNumericLiteral(node) ||
+        ts.isPropertyAccessExpression(node) && !node.questionDotToken && steady(node.expression) ||
+        ts.isElementAccessExpression(node) && !node.questionDotToken && steady(node.expression) && steady(node.argumentExpression) ||
+        ts.isParenthesizedExpression(node) && steady(node.expression) ||
+        ts.isBinaryExpression(node) && [ts.SyntaxKind.PlusToken, ts.SyntaxKind.MinusToken, ts.SyntaxKind.AsteriskToken]
+            .includes(node.operatorToken.kind) && steady(node.left) && steady(node.right);
+    const visit = node => {
+        if (ts.isExpressionStatement(node)) {
+            const form = node.expression;
+            const step = (ts.isPostfixUnaryExpression(form) || ts.isPrefixUnaryExpression(form)) &&
+                ts.isElementAccessExpression(form.operand) && steady(form.operand) &&
+                {[ts.SyntaxKind.PlusPlusToken]: '+', [ts.SyntaxKind.MinusMinusToken]: '-'}[form.operator];
+            if (step) {
+                const target = form.operand.getText(file);
+                edits.push({start: form.getStart(file), end: form.end, text: `${target} = ${target} ${step} 1`});
+            }
+            const compound = ts.isBinaryExpression(form) && ts.isElementAccessExpression(form.left) && steady(form.left) &&
+                /^(\+|-|\*|\/|%|&|\||\^|<<|>>|>>>)=$/.exec(form.operatorToken.getText(file))?.[1];
+            if (compound) {
+                edits.push({start: form.operatorToken.getStart(file), end: form.right.getStart(file),
+                    text: `= ${form.left.getText(file)} ${compound} (`}, {start: form.right.end, end: form.right.end, text: ')'});
+            }
+            const assigns = item => ts.isBinaryExpression(item) && item.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
+                ts.isIdentifier(item.left);
+            const listed = ts.isSourceFile(node.parent) || ts.isBlock(node.parent) || ts.isModuleBlock(node.parent);
+            if (listed && assigns(form) && assigns(form.right)) {
+                const targets = [form.left];
+                let value = form.right;
+                for (; assigns(value); value = value.right) targets.push(value.left);
+                targets.reverse();
+                edits.push({start: form.getStart(file), end: value.getStart(file), text: targets[0].text + ' = '},
+                    {start: value.end, end: value.end, text: targets.slice(1)
+                        .map((target, index) => `; ${target.text} = ${targets[index].text}`).join('')});
+            }
+        }
+        // These callbacks return nothing, so an expression body is one statement.
+        const callback = ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) &&
+            /^(?:forEach|forever|runInParallel|runInBackground|on[A-Z]\w*)$/.test(node.expression.name.text) && node.arguments.at(-1);
+        if (callback && ts.isArrowFunction(callback) && !ts.isBlock(callback.body)) {
+            const {body} = callback;
+            edits.push({start: body.getStart(file), end: body.getStart(file), text: '{ '}, {start: body.end, end: body.end, text: ' }'});
+        }
+        // PXT stores each number tuple in a list as a list. Its simulator stops when a program indexes a tuple.
+        if (ts.isTupleTypeNode(node) && ts.isArrayTypeNode(node.parent) && node.elements.length &&
+            node.elements.every(({kind}) => kind === ts.SyntaxKind.NumberKeyword)) {
+            edits.push({start: node.getStart(file), end: node.end, text: 'number[]'});
+        }
+        ts.forEachChild(node, visit);
+    };
+    visit(file);
+    return edits;
+}
+
+// Name a function that the program calls where it writes it, so that it runs like any other startup
+// procedure: (function start () { ... })();
+function nameStartupFunctions (file) {
+    const edits = [];
+    for (const statement of file.statements) {
+        if (!ts.isExpressionStatement(statement) || !ts.isCallExpression(statement.expression)) continue;
+        const {expression, arguments: args} = statement.expression;
+        let callee = expression;
+        while (ts.isParenthesizedExpression(callee)) callee = callee.expression;
+        if (!ts.isFunctionExpression(callee) && !ts.isArrowFunction(callee) || callee.modifiers || callee.asteriskToken ||
+            callee.parameters.length || args.length || !ts.isBlock(callee.body)) continue;
+        const refersToItself = node => node.kind === ts.SyntaxKind.ThisKeyword ||
+            ts.isIdentifier(node) && node.text === callee.name?.text ||
+            Boolean(ts.forEachChild(node, child => refersToItself(child) || undefined));
+        if (refersToItself(callee.body)) continue;
+        const symbol = 'bwStartup' + edits.length / 2;
+        edits.push({start: statement.getStart(file), end: callee.body.getStart(file), text: `function ${symbol} () `},
+            {start: callee.body.end, end: statement.end, text: ` ${symbol}();`});
+    }
+    return edits;
+}
+
+// Give each of several top-level values its own statement.
+function splitDeclarations (file) {
+    const edits = [];
+    const visit = node => {
+        const {declarations} = ts.isVariableStatement(node) ? node.declarationList : {declarations: []};
+        if (declarations.length < 2) return;
+        const keywords = file.text.slice(node.getStart(file), declarations[0].getStart(file));
+        for (const [index, declaration] of declarations.entries()) {
+            if (index) edits.push({start: declarations[index - 1].end, end: declaration.getStart(file), text: '; ' + keywords});
+        }
+    };
+    for (const statement of file.statements) {
+        visit(statement);
+        if (ts.isModuleDeclaration(statement) && statement.body && ts.isModuleBlock(statement.body)) statement.body.statements.forEach(visit);
+    }
+    return edits;
+}
+
+// A namespace sprite starts as undefined and is created where its declaration stands.
+function splitNamespaceSprites (file) {
+    const edits = [];
+    for (const statement of file.statements) {
+        if (!ts.isModuleDeclaration(statement) || !statement.body || !ts.isModuleBlock(statement.body)) continue;
+        for (const member of statement.body.statements) {
+            if (!ts.isVariableStatement(member) || member.declarationList.declarations.length !== 1) continue;
+            const list = member.declarationList, [{name: id, type, initializer}] = list.declarations;
+            if (!ts.isIdentifier(id) || type && type.getText(file) !== 'Sprite' || !initializer ||
+                !ts.isCallExpression(initializer) || !SPRITE_CREATORS.has(initializer.expression.getText(file)) ||
+                !(list.flags & (ts.NodeFlags.Let | ts.NodeFlags.Const))) continue;
+            const start = list.getStart(file);
+            edits.push({start, end: start + (list.flags & ts.NodeFlags.Const ? 5 : 3), text: 'let'},
+                {start: id.end, end: type ? type.end : id.end, text: `: Sprite; ${id.text}`});
+        }
+    }
+    return edits;
+}
+
 // Give a function passed by name the callback form that the event lowering reads.
 function wrapNamedHandlers (file) {
     const declared = new Map(), functions = new Map(), edits = [];
@@ -376,7 +492,7 @@ function wrapNamedHandlers (file) {
         if ((ts.isFunctionDeclaration(node) || ts.isVariableDeclaration(node) || ts.isParameter(node)) &&
             node.name && ts.isIdentifier(node.name)) {
             declared.set(node.name.text, (declared.get(node.name.text) ?? 0) + 1);
-            if (ts.isFunctionDeclaration(node) && node.parent === file && node.body) functions.set(node.name.text, node);
+            if (ts.isFunctionDeclaration(node) && node.body && (node.parent === file || ts.isModuleBlock(node.parent))) functions.set(node.name.text, node);
         }
         ts.forEachChild(node, declare);
     };
@@ -385,11 +501,14 @@ function wrapNamedHandlers (file) {
         ts.forEachChild(node, visit);
         if (!ts.isCallExpression(node)) return;
         const api = node.expression.getText(file);
-        if (!NAMED_HANDLER_EVENTS.has(api) &&
+        if (!NAMED_HANDLER_EVENTS.has(api) && !['info.onCountdownEnd', 'info.onLifeZero'].includes(api) &&
             !(api.endsWith('.onEvent') && buttonTarget(api.slice(0, -'.onEvent'.length)))) return;
         const handler = node.arguments.at(-1);
         if (!handler || !ts.isIdentifier(handler) || declared.get(handler.text) !== 1) return;
-        const parameters = functions.get(handler.text)?.parameters;
+        const named = functions.get(handler.text);
+        // A namespace hands over its own functions by their short names.
+        if (named && named.parent !== file && !ts.findAncestor(node, parent => parent === named.parent)) return;
+        const parameters = named?.parameters;
         if (!parameters || parameters.length > 2 || parameters.some(parameter => parameter.dotDotDotToken)) return;
         const names = parameters.map((parameter, index) => 'bwHandlerValue' + index).join(', ');
         edits.push({start: handler.getStart(file), end: handler.end,
@@ -399,6 +518,7 @@ function wrapNamedHandlers (file) {
     return editedSource(file, edits);
 }
 
+const PLAYBACK_MODES = new Map([['UntilDone', '0'], ['InBackground', '1'], ['LoopingInBackground', '2']]);
 const FINISH_CALLS = new Set(['game.over', 'game.gameOver', 'game.gameOverPlayerWin']);
 const STARTUP_WAIT = /^(?:pause|pauseUntil|control\.waitMicros|game\.(?:splash|ask\w*|show\w+|waitAnyButton)|story\.\w+|music\.play\w*)$/;
 
@@ -423,15 +543,34 @@ function waitingSource (file, procedures) {
 // menu(choice(), size(), hero) becomes { const a = choice(); const b = size(); menu(a, b, hero) }.
 function liftWaitingArguments (file) {
     const procedures = new Map(), edits = [];
-    for (const statement of file.statements) {
+    for (const statement of file.statements.flatMap(item =>
+        ts.isModuleDeclaration(item) && item.body && ts.isModuleBlock(item.body) ? [...item.body.statements] : [item])) {
         if (ts.isFunctionDeclaration(statement) && statement.name && statement.body) procedures.set(statement.name.text, statement);
     }
     const waits = waitingSource(file, procedures);
     const constant = node => ts.isNumericLiteral(node) || ts.isStringLiteralLike(node) ||
         [ts.SyntaxKind.TrueKeyword, ts.SyntaxKind.FalseKeyword, ts.SyntaxKind.NullKeyword].includes(node.kind);
     let count = 0;
+    const unusedName = () => {
+        let id;
+        do id = 'bwArgument' + ++count; while (file.text.includes(id));
+        return id;
+    };
     const visit = node => {
         ts.forEachChild(node, visit);
+        if (ts.isIfStatement(node)) {
+            let test = node.expression;
+            while (ts.isParenthesizedExpression(test) || ts.isPrefixUnaryExpression(test) &&
+                test.operator === ts.SyntaxKind.ExclamationToken) test = test.expression ?? test.operand;
+            if (!ts.isCallExpression(test) || !ts.isIdentifier(test.expression) || !procedures.has(test.expression.text) ||
+                !waits(test)) return;
+            const id = unusedName(), start = node.getStart(file);
+            const listed = ts.isSourceFile(node.parent) || ts.isBlock(node.parent) || ts.isModuleBlock(node.parent);
+            edits.push({start, end: start, text: `${listed ? '' : '{ '}const ${id} = ${test.getText(file).replace(/\s*\n\s*/g, ' ')}; `},
+                {start: test.getStart(file), end: test.end, text: id});
+            if (!listed) edits.push({start: node.end, end: node.end, text: ' }'});
+            return;
+        }
         if (!ts.isExpressionStatement(node) || !ts.isCallExpression(node.expression)) return;
         const {expression, arguments: args} = node.expression;
         if (!ts.isIdentifier(expression) || !procedures.has(expression.text)) return;
@@ -440,10 +579,7 @@ function liftWaitingArguments (file) {
         const last = lifted.lastIndexOf(true);
         if (last < 0 || args.slice(0, last).some((argument, index) => !lifted[index] && !constant(argument))) return;
         const names = args.map((_, index) => {
-            if (!lifted[index]) return null;
-            let id;
-            do id = 'bwArgument' + ++count; while (file.text.includes(id));
-            return id;
+            return lifted[index] ? unusedName() : null;
         });
         const start = node.getStart(file);
         // The names are unique, so a statement list needs no block around them.
@@ -730,13 +866,14 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
     }
     let file = ts.createSourceFile(filename, combined, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
     const originalFile = file;
-    let numericClasses, normalizedClasses, renamedLocals, liftedArguments, scoreHandlers, gameOverHandler, wrappedHandlers;
+    let numericClasses, normalizedClasses, inferredTypes, renamedLocals, liftedArguments, scoreHandlers, gameOverHandler, wrappedHandlers;
     const sourceLocation = position => {
         position = wrappedHandlers?.originalOffset(position) ?? position;
         position = gameOverHandler?.originalOffset(position) ?? position;
         position = scoreHandlers?.originalOffset(position) ?? position;
         position = liftedArguments?.originalOffset(position) ?? position;
         position = renamedLocals?.originalOffset(position) ?? position;
+        position = inferredTypes?.originalOffset(position) ?? position;
         position = normalizedClasses?.originalOffset(position) ?? position;
         position = numericClasses?.originalOffset(position) ?? position;
         const {line, character} = originalFile.getLineAndCharacterOfPosition(position);
@@ -790,6 +927,11 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
             const diagnostic = file.parseDiagnostics[0];
             throw new Error(`${at(diagnostic.start)} ${ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n')}`);
         }
+    }
+    inferredTypes = editedSource(file, [...nameInferredTypes(ts, file), ...nameStartupFunctions(file),
+        ...splitDeclarations(file), ...splitNamespaceSprites(file), ...expandListUpdates(file)]);
+    if (inferredTypes) {
+        file = ts.createSourceFile(filename, inferredTypes.source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
     }
     renamedLocals = renameShadowedLocals(file);
     if (renamedLocals) {
@@ -867,8 +1009,8 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
     const renderCallbacks = [];
     const intervalOwners = new Map();
     const intervalDeclarations = [];
-    const spriteFilters = [];
-    const spriteFilterExpressions = new WeakMap();
+    const listQueries = [];
+    const listQueryExpressions = new WeakMap();
     const intervalLayouts = new Map();
     let intervalActivation = null;
     const backgroundFibers = new Map();
@@ -941,7 +1083,7 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
         (ts.isCallExpression(node) && (functions.get(procedureId(node))?.resultType ||
             ['image.create', 'scene.getTile', 'scene.getTilesByType', 'scene.backgroundImage'].includes(name(node.expression)) ||
             BUFFER_CONSTRUCTORS.has(name(node.expression)) || SCROLL_OFFSETS.has(name(node.expression)) ||
-            ts.isPropertyAccessExpression(node.expression) && ['clone', 'doubled', 'doubledX', 'doubledY', 'blit', 'shift', 'pop', 'removeAt', 'slice', '_pickRandom', 'filter'].includes(node.expression.name.text))) ||
+            ts.isPropertyAccessExpression(node.expression) && ['clone', 'doubled', 'doubledX', 'doubledY', 'blit', 'shift', 'pop', 'removeAt', 'slice', '_pickRandom', 'filter', 'map', 'some', 'every'].includes(node.expression.name.text))) ||
         Boolean(ts.forEachChild(node, child => hasEvaluationEffect(child) || undefined));
     const temporary = type => {
         const slot = 'arcade_argument_' + sequenceSlots.length;
@@ -984,6 +1126,12 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
     const playerVisibility = (node, scope) => {
         if (!ts.isBinaryExpression(node)) return null;
         const match = /^info\.player([1-4])\.(showPlayer|showScore|showLife)$/.exec(name(node.left));
+        const banner = /^info\.player([1-4])\.(border|bg|fc)$/.exec(name(node.left));
+        if (banner) {
+            if (node.operatorToken.kind !== ts.SyntaxKind.EqualsToken) refuse(node, 'Assign an Arcade player color with =.');
+            const field = {border: 'BORDER', bg: 'BACKGROUND', fc: 'FONT'}[banner[2]];
+            return `game_player_color(${banner[1]}, ARCADE_INFO_${field}, ${integerExpression(node.right, scope)}, __FILE__, __LINE__);`;
+        }
         if (!match) return null;
         if (node.operatorToken.kind !== ts.SyntaxKind.EqualsToken) refuse(node, 'Assign Arcade HUD visibility with =.');
         const [, player, field] = match;
@@ -1060,19 +1208,33 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
     const isMusicRest = node => ts.isCallExpression(node) && name(node.expression) === 'music.rest';
     const blocksOnMusic = node => ts.isCallExpression(node) &&
         (isLegacyTone(node) || isMusicRest(node) || music.waits(node));
-    const waitsInTileHandler = node => isEntryPrompt(node) || isDialog(node) || isPause(node) || isPauseUntil(node) || isColorFadeWait(node) || blocksOnMusic(node);
+    // Destroying a sprite runs its handlers in place, so the script waits when one of them does.
+    let destroyWaits = false;
+    const isWaitingDestroy = node => {
+        if (!destroyWaits || !ts.isCallExpression(node) || functions.has(name(node.expression))) return false;
+        const api = name(node.expression);
+        if (['sprites.destroy', 'sprites.destroyAllSpritesOfKind'].includes(api)) return node.arguments.length === 1;
+        if (api === 'tiles.destroySpritesOfKind' || api === 'tiles.loadMap') return true;
+        return ts.isPropertyAccessExpression(node.expression) && node.expression.name.text === 'destroy' && !node.arguments.length;
+    };
+    const waitsInTileHandler = node => isEntryPrompt(node) || isDialog(node) || isPause(node) || isPauseUntil(node) ||
+        isColorFadeWait(node) || blocksOnMusic(node) || isWaitingDestroy(node);
     const procedureBodies = new Map();
     const procedureDeclarations = new WeakMap();
     const namespacePrivate = new WeakMap();
     const privateQualified = new Map();
     for (const statement of file.statements) {
+        if (ts.isEnumDeclaration(statement)) numericEnums.add(statement.name.text);
+        if (!ts.isModuleDeclaration(statement) || !statement.body || !ts.isModuleBlock(statement.body)) continue;
+        for (const member of statement.body.statements) {
+            if (ts.isEnumDeclaration(member)) numericEnums.add(statement.name.text + '.' + member.name.text);
+        }
+    }
+    for (const statement of file.statements) {
         const members = ts.isModuleDeclaration(statement) && statement.body && ts.isModuleBlock(statement.body) ?
             statement.body.statements : [statement];
         for (const member of members) {
             const namespace = member === statement ? null : statement.name.text;
-            if (ts.isEnumDeclaration(member)) {
-                numericEnums.add(namespace ? namespace + '.' + member.name.text : member.name.text);
-            }
             if (!ts.isFunctionDeclaration(member) || !member.name || !member.body) continue;
             const qualified = namespace ? namespace + '.' + member.name.text : member.name.text;
             const exported = Boolean(member.modifiers?.some(modifier => modifier.kind === ts.SyntaxKind.ExportKeyword));
@@ -1087,7 +1249,8 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
                 if (!privateQualified.has(qualified)) privateQualified.set(qualified, key);
             }
             if (functions.has(key)) refuse(member, 'Declare a unique synchronous Arcade procedure.');
-            const resultType = member.type?.kind === ts.SyntaxKind.NumberKeyword ? 'number' :
+            const resultType = member.type?.kind === ts.SyntaxKind.NumberKeyword ||
+                member.type && values.enumNamed(member, name(member.type)) ? 'number' :
                 member.type?.kind === ts.SyntaxKind.BooleanKeyword ? 'boolean' :
                     member.type?.kind === ts.SyntaxKind.StringKeyword ? 'text' :
                         member.type && name(member.type) === 'Image' ? IMAGE_REFERENCE :
@@ -1226,6 +1389,22 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
         ['value', 'max'].includes(node.left.name.text);
     let statusWriteCount = 0;
     let activeWaitingStatusZero = null;
+    const isDestroyedRegistration = node => ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) &&
+        node.expression.name.text === 'onDestroyed' && !functions.has(name(node.expression));
+    const waitsDirectly = (block, visited = new Set()) => containsOperation(block, node => {
+        if (waitsInTileHandler(node) || statusMayWait(node)) return true;
+        const id = ts.isCallExpression(node) && procedureId(node);
+        if (!id || !procedureBodies.has(id) || visited.has(id)) return false;
+        visited.add(id);
+        return waitsDirectly(procedureBodies.get(id), visited);
+    });
+    const waitingDestroyed = new Set();
+    containsOperation(file, node => {
+        const callback = isDestroyedRegistration(node) && node.arguments.at(-1);
+        if (callback && ts.isFunctionLike(callback) && callback.body && waitsDirectly(callback.body)) waitingDestroyed.add(callback);
+        return false;
+    }, true);
+    destroyWaits = waitingDestroyed.size > 0;
     const procedureEffect = new Map();
     const activeProcedures = new Set();
     const hasValueReturn = node => !ts.isFunctionLike(node) &&
@@ -1720,11 +1899,17 @@ game_continue_after_tile_move(${resume});`));
         // Older projects declare custom SpriteKind members as a numeric enum.
         const legacySpriteKinds = key === 'SpriteKind' && !declaredLegacySpriteKinds && !file.statements.some(other =>
             ts.isModuleDeclaration(other) && other.name.text === key);
-        if ((!legacySpriteKinds && reserved.has(key)) || globals.has(key) || Boolean(exported) !== Boolean(namespace) ||
+        if ((!legacySpriteKinds && reserved.has(key)) || globals.has(key) || exported && !namespace ||
             statement.modifiers?.some(modifier =>
                 ![ts.SyntaxKind.ConstKeyword, ts.SyntaxKind.ExportKeyword].includes(modifier.kind))) {
             refuse(statement, 'Declare a unique numeric Arcade enum.');
         }
+        if (namespace && !exported) containsOperation(file, node => {
+            if (ts.isPropertyAccessExpression(node) && name(node) === key) {
+                refuse(node, 'Use a private Arcade namespace enum by its own name inside its namespace.');
+            }
+            return false;
+        });
         declaredLegacySpriteKinds ||= legacySpriteKinds;
         reserved.add(key);
         numericEnums.add(key);
@@ -1736,8 +1921,13 @@ game_continue_after_tile_move(${resume});`));
             if (init) {
                 const negative = ts.isPrefixUnaryExpression(init) && init.operator === ts.SyntaxKind.MinusToken;
                 const literal = negative ? init.operand : init;
-                if (!ts.isNumericLiteral(literal)) refuse(init, 'Initialize each Arcade enum member with an integer literal.');
-                nextValue = Number(literal.text) * (negative ? -1 : 1);
+                const mode = /^music\.PlaybackMode\.(\w+)$/.exec(name(literal))?.[1];
+                const earlier = ts.isIdentifier(literal) ? enumValues.get(key + '.' + literal.text) :
+                    mode ? PLAYBACK_MODES.get(mode) : enumValues.get(name(literal));
+                if (!ts.isNumericLiteral(literal) && earlier === undefined) {
+                    refuse(init, 'Initialize each Arcade enum member with an integer literal or an earlier enum member.');
+                }
+                nextValue = Number(earlier === 'INT32_MIN' ? -2147483648 : earlier ?? literal.text) * (negative ? -1 : 1);
             }
             if (!Number.isInteger(nextValue) || nextValue < -2147483648 || nextValue > 2147483647 ||
                 enumValues.has(memberName)) refuse(member, 'Use a unique enum member with a signed 32-bit value.');
@@ -2378,16 +2568,16 @@ game_continue_after_tile_move(${resume});`));
             if (list) return listSlice(node, list, scope);
         }
         if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) &&
-            node.expression.name.text === 'filter' && !node.expression.questionDotToken) {
-            let scopes = spriteFilterExpressions.get(node);
+            ['filter', 'map'].includes(node.expression.name.text) && !node.expression.questionDotToken) {
+            let scopes = listQueryExpressions.get(node);
             if (scopes?.has(scope)) return scopes.get(scope);
             const list = listExpression(node.expression.expression, scope);
-            if (list?.type === SPRITE_LIST) {
+            if (list) {
                 if (!scopes) {
                     scopes = new WeakMap();
-                    spriteFilterExpressions.set(node, scopes);
+                    listQueryExpressions.set(node, scopes);
                 }
-                const filter = spriteListFilter(node, list, scope);
+                const filter = listQuery(node, list, scope);
                 // Type probes and emission can lower the same expression in one scope.
                 scopes.set(scope, filter);
                 return filter;
@@ -2428,7 +2618,12 @@ game_continue_after_tile_move(${resume});`));
     function listItemSource (node, scope) {
         if (ts.isParenthesizedExpression(node)) return listItemSource(node.expression, scope);
         if (ts.isElementAccessExpression(node) && !node.questionDotToken) {
-            const list = listExpression(node.expression, scope);
+            const literal = unwrapHandler(node.expression);
+            const numeric = item => ts.isNumericLiteral(item) || ts.isIdentifier(item) && scope.get(item.text)?.type === 'number' ||
+                ts.isBinaryExpression(item) && [ts.SyntaxKind.PlusToken, ts.SyntaxKind.MinusToken, ts.SyntaxKind.AsteriskToken]
+                    .includes(item.operatorToken.kind) && numeric(item.left) && numeric(item.right);
+            const numbers = ts.isArrayLiteralExpression(literal) && literal.elements.length > 0 && literal.elements.every(numeric);
+            const list = numbers ? listLiteral(literal, scope, NUMBER_LIST) : listExpression(node.expression, scope);
             if (list) return {node, list, target: node.expression, index: node.argumentExpression};
         }
         if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) &&
@@ -2605,60 +2800,101 @@ game_continue_after_tile_move(${resume});`));
         return {type: list.type, code};
     }
 
-    function spriteListFilter (form, list, scope) {
-        const [predicate] = call(form, 1);
-        const callback = unwrapHandler(predicate);
-        if (!ts.isArrowFunction(callback) || ts.isBlock(callback.body) || callback.parameters.length !== 1 ||
-            callback.modifiers || callback.typeParameters) {
-            refuse(callback, 'Use an Arcade Sprite filter with one parameter and a Boolean expression.');
+    // filter, map, some and every call their callback for each item, in a C function of their own.
+    function listQuery (form, list, scope) {
+        const method = form.expression.name.text;
+        const {type, field, annotation, kind} = LIST_ELEMENTS.get(list.type);
+        const [argument] = call(form, 1);
+        const callback = unwrapHandler(argument);
+        const only = ts.isArrowFunction(callback) || ts.isFunctionExpression(callback) ? callback.body : null;
+        const result = only && ts.isBlock(only) ? only.statements.length === 1 && ts.isReturnStatement(only.statements[0]) &&
+            only.statements[0].expression : only;
+        if (!result || !callback.parameters.length || callback.parameters.length > 2 || callback.modifiers || callback.typeParameters) {
+            refuse(callback, `Use an Arcade ${type === SPRITE_REFERENCE ? 'Sprite ' : ''}list ${method} callback with one or two parameters and one result expression.`);
         }
-        const parameter = callback.parameters[0];
-        if (!ts.isIdentifier(parameter.name) || parameter.dotDotDotToken || parameter.initializer ||
-            parameter.questionToken || parameter.type && name(parameter.type) !== 'Sprite') {
-            refuse(parameter, 'Use a Sprite parameter for the Arcade list filter.');
+        const queryScope = new Map(globals);
+        const names = new Set();
+        for (const [at, parameter] of callback.parameters.entries()) {
+            const expected = at ? 'number' : annotation;
+            if (!ts.isIdentifier(parameter.name) || parameter.dotDotDotToken || parameter.initializer ||
+                parameter.questionToken || parameter.type && parameter.type.getText(file) !== expected) {
+                refuse(parameter, `Use a named ${expected} parameter for the Arcade list ${method} callback.`);
+            }
+            const id = parameter.name.text;
+            names.add(id);
+            queryScope.set(id, {name: id, type: at ? 'number' : type, symbol: at ? 'index' : 'item', mutable: false});
         }
-        const filterScope = new Map(globals);
-        const item = parameter.name.text;
-        filterScope.set(item, {name: item, type: SPRITE_REFERENCE, symbol: 'item.sprite', mutable: false});
         const nodes = [form.expression.expression], args = [list];
         const fields = ['struct arcade_list *source'];
-        const captures = new Set([item]);
-        containsOperation(callback.body, node => {
-            if (!isIntervalIdentifier(node) || captures.has(node.text)) return false;
-            if (callbackSprites.has(node.text) || contact?.name === node.text) {
-                refuse(node, 'Pass collision participants through a named Arcade procedure before filtering.');
+        const capture = (node, hidden) => {
+            if (ts.isArrowFunction(node) || ts.isFunctionExpression(node)) {
+                hidden = new Set([...hidden, ...node.parameters.map(parameter => parameter.name.getText(file))]);
             }
-            const value = scope.get(node.text);
-            if (!value || value === globals.get(node.text)) return false;
-            captures.add(node.text);
-            const symbol = 'captured_' + fields.length;
-            const type = value.type === 'sprite' ? SPRITE_REFERENCE : value.type;
-            if (!values.cType(type)) refuse(node, 'Capture a typed Arcade value in the Sprite list filter.');
-            nodes.push(node);
-            args.push(listValue(node, scope, type));
-            fields.push(`${values.cType(type)} ${symbol}`);
-            filterScope.set(node.text, {...value, type, symbol, state: false, mutable: false});
-            return false;
-        });
-        const symbol = 'arcade_sprite_filter_' + spriteFilters.length;
-        const entry = {prototype: `static struct arcade_list *${symbol}(${fields.join(', ')});`};
-        spriteFilters.push(entry);
-        const keep = booleanValue(callback.body, filterScope);
-        entry.definition = `static struct arcade_list *${symbol}(${fields.join(', ')}) {
+            if (ts.isIdentifier(node) && isIntervalIdentifier(node) && !hidden.has(node.text) && !names.has(node.text)) {
+                if (callbackSprites.has(node.text) || contact?.name === node.text) {
+                    refuse(node, 'Pass collision participants through a named Arcade procedure before searching a list.');
+                }
+                const value = scope.get(node.text);
+                if (value && value !== globals.get(node.text)) {
+                    names.add(node.text);
+                    const symbol = 'captured_' + fields.length;
+                    const captured = value.type === 'sprite' ? SPRITE_REFERENCE : value.type;
+                    if (!values.cType(captured)) refuse(node, 'Capture a typed Arcade value in the list callback.');
+                    nodes.push(node);
+                    args.push(listValue(node, scope, captured));
+                    fields.push(`${values.cType(captured)} ${symbol}`);
+                    queryScope.set(node.text, {...value, type: captured, symbol, state: false, mutable: false});
+                }
+            }
+            ts.forEachChild(node, child => capture(child, hidden));
+        };
+        capture(result, new Set());
+        const symbol = 'arcade_list_query_' + listQueries.length;
+        const entry = {};
+        listQueries.push(entry);
+        let resultType = 'boolean', step, start = '', end = `return ${method === 'every'};`;
+        if (method === 'map') {
+            const mapped = values.expression(result, queryScope);
+            const [target, element] = [...LIST_ELEMENTS].find(([, item]) => item.type === mapped.type) ?? [];
+            if (!element || element.kind === 'BOOLEAN' || mapped.type === 'text') {
+                refuse(result, 'Map an Arcade list to numbers, sprites, images or lists.');
+            }
+            resultType = target;
+            step = `game_list_push(result, ${packListValue(element.field, mapped.code)}, __FILE__, __LINE__);`;
+            start = createEmpty(element);
+            end = 'return result;';
+        } else {
+            const holds = booleanValue(result, queryScope);
+            if (method === 'filter') {
+                if (kind === 'BOOLEAN' || type === 'text') refuse(form, 'Filter an Arcade list of numbers, sprites, images or lists.');
+                resultType = list.type;
+                step = `if (${holds}) game_list_push(result, ${packListValue(field, 'item')}, __FILE__, __LINE__);`;
+                start = createEmpty(LIST_ELEMENTS.get(list.type));
+                end = 'return result;';
+            } else step = method === 'some' ? `if (${holds}) return true;` : `if (!(${holds})) return false;`;
+        }
+        const signature = `static ${values.cType(resultType)} ${symbol}(${fields.join(', ')})`;
+        entry.prototype = signature + ';';
+        entry.definition = `${signature} {
     if (!source) {
-        fprintf(stderr, "%s:%d: Filter an initialized Arcade Sprite list.\\n", __FILE__, __LINE__);
+        fprintf(stderr, "%s:%d: Search an initialized Arcade ${type === SPRITE_REFERENCE ? 'Sprite ' : ''}list.\\n", __FILE__, __LINE__);
         exit(EXIT_FAILURE);
     }
-    struct arcade_list *result = game_create_list(ARCADE_LIST_SPRITE, 0, NULL, __FILE__, __LINE__);
+    ${start}
     const int32_t length = game_list_length(source);
     for (int32_t index = 0; index < length && index < game_list_length(source); index++) {
         arcade_loop_step(arcade_loop_budget, arcade_loop_budget == &arcade_startup_loop_budget, __FILE__, __LINE__);
-        const struct arcade_list_item item = game_list_get(source, index, __FILE__, __LINE__);
-        if (${keep}) game_list_push(result, item, __FILE__, __LINE__);
+        ${values.cType(type)} item = ${readListItem(list.type, 'source', 'index', field)}${kind === 'BOOLEAN' ? ' == ARCADE_BOOLEAN_TRUE' : ''};
+        (void)item;
+        ${step}
     }
-    return result;
+    ${end}
 }`;
-        return {type: SPRITE_LIST, code: sequence(nodes, args, ordered => `${symbol}(${ordered.join(', ')})`)};
+        return {type: resultType, code: sequence(nodes, args, ordered => `${symbol}(${ordered.join(', ')})`)};
+    }
+
+    function createEmpty ({field, kind}) {
+        return `struct arcade_list *result = game_create_list(ARCADE_LIST_${kind ?? (field === 'list' ? 'ROWS' : field.toUpperCase())}, 0, NULL, __FILE__, __LINE__);`;
     }
 
     function listForEach (form, list, parentScope) {
@@ -3015,8 +3251,13 @@ game_continue_after_tile_move(${resume});`));
             spriteMember(form.expression, scope)?.member === 'tilemapLocation';
     }
 
+    // Locations keep "col" as the old name of "column".
+    function locationField (node) {
+        return node.name.text === 'col' ? 'column' : node.name.text;
+    }
+
     function preciseTileAxis (node, scope) {
-        return !node.questionDotToken && ['column', 'row'].includes(node.name.text) &&
+        return !node.questionDotToken && ['column', 'row'].includes(locationField(node)) &&
             name(node.expression) !== contact?.name && isLocation(node.expression, scope) &&
             !isSpriteTileLocation(node.expression, scope);
     }
@@ -3143,7 +3384,7 @@ game_continue_after_tile_move(${resume});`));
         if (ts.isPropertyAccessExpression(node)) {
             if (isMathPi(node, scope)) return '3.141592653589793';
             if (preciseTileAxis(node, scope)) {
-                return `game_tile_location_axis(${tileLocation(node.expression, scope)}, ${node.name.text === 'column'}, __FILE__, __LINE__)`;
+                return `game_tile_location_axis(${tileLocation(node.expression, scope)}, ${locationField(node) === 'column'}, __FILE__, __LINE__)`;
             }
             const {slot, member, status} = spriteMember(node, scope);
             if (status && ['value', 'max'].includes(member)) return `game_status_value(${slot}, ${member === 'max'})`;
@@ -3267,9 +3508,30 @@ game_continue_after_tile_move(${resume});`));
             `game_sprite_data_write(${actor}, ${index}, ${data}, ${mode}, __FILE__, __LINE__)`) + ';';
     }
 
+    // A map keeps its named tile images, so reading one back gives the same object as its name does.
+    function compareTileImage (form, scope) {
+        if (!ts.isBinaryExpression(form) || usesMutableImageAssets) return null;
+        const different = [ts.SyntaxKind.ExclamationEqualsToken, ts.SyntaxKind.ExclamationEqualsEqualsToken]
+            .includes(form.operatorToken.kind);
+        if (!different && ![ts.SyntaxKind.EqualsEqualsToken, ts.SyntaxKind.EqualsEqualsEqualsToken]
+            .includes(form.operatorToken.kind)) return null;
+        const readsTile = node => ts.isCallExpression(node) && !node.questionDotToken &&
+            TILE_IMAGE_CALLS.has(name(node.expression)) && !scope.has('tiles') && !functions.has(name(node.expression));
+        const named = node => constantImage(node, scope) && !isPackedImage(node) &&
+            !(ts.isTaggedTemplateExpression(node) && name(node.tag) === 'img');
+        const sides = [form.left, form.right].map(unwrapHandler);
+        const tile = sides.find(readsTile), art = sides.find(named);
+        if (!tile || !art) return null;
+        const equal = `game_images_equal(${values.requireType(tile, values.expression(tile, scope), IMAGE_REFERENCE)}, ` +
+            `${imageReference(art, 32, scope)})`;
+        return {type: 'boolean', code: (different ? '!' : '') + equal};
+    }
+
     function arcadeExpression (form, scope, expectedType) {
         const answer = promptAnswers.get(form);
         if (answer) return {type: answer.type, code: answer.symbol};
+        const tileComparison = compareTileImage(form, scope);
+        if (tileComparison) return tileComparison;
         if (ts.isCallExpression(form)) {
             const data = spriteDataCall(form, scope, true);
             if (data) return data;
@@ -3419,7 +3681,7 @@ game_continue_after_tile_move(${resume});`));
             const left = leftTimer ? 'game_info_countdown_ms()' : countdownMilliseconds(form.left, scope);
             const right = rightTimer ? 'game_info_countdown_ms()' : countdownMilliseconds(form.right, scope);
             return {type: 'boolean', code: sequence([form.left, form.right], [
-                {type: 'wide', code: left}, {type: 'wide', code: right}
+                {type: 'real', code: left}, {type: 'real', code: right}
             ], ([a, b]) => `((${a}) ${comparison} (${b}))`)};
         }
         if (ts.isIdentifier(form)) {
@@ -3436,8 +3698,8 @@ game_continue_after_tile_move(${resume});`));
                 refuse(form, 'Read width, height or pixels from a read-only Arcade image.');
             }
             if (!form.questionDotToken && contact && name(form.expression) === contact.name) {
-                if (form.name.text === 'column' || form.name.text === 'row') {
-                    return {type: 'number', code: `${contact.prefix}_${form.name.text}`};
+                if (['column', 'row'].includes(locationField(form))) {
+                    return {type: 'number', code: `${contact.prefix}_${locationField(form)}`};
                 }
                 if (!['x', 'y'].includes(form.name.text)) refuse(form, `Use column or row, or x or y to read the ${contact.kind} location.`);
             }
@@ -3448,7 +3710,7 @@ game_continue_after_tile_move(${resume});`));
                     `game_legacy_tile_field(${legacyTileValue(form.expression, scope)}, ${field}, __FILE__, __LINE__)`};
             }
             if (!form.questionDotToken && isLocation(form.expression, scope)) {
-                const field = form.name.text;
+                const field = locationField(form);
                 const edge = EDGES.has(field);
                 if (!edge && !['column', 'row', 'x', 'y'].includes(field)) {
                     refuse(form, 'Read column, row, x, y, or an edge of an Arcade tile location.');
@@ -3608,6 +3870,10 @@ game_continue_after_tile_move(${resume});`));
                 if (member.questionDotToken) refuse(member, 'Search an Arcade list directly.');
                 return listIndexOf(form, list, scope);
             }
+        }
+        if (ts.isPropertyAccessExpression(member) && ['some', 'every'].includes(member.name.text) && !member.questionDotToken) {
+            const list = listExpression(member.expression, scope);
+            if (list) return listQuery(form, list, scope);
         }
         if (motionMath(form, scope) || isScrollOffsetCall(form, scope)) return {type: 'real', code: coordinateExpression(form, scope)};
         if (api === 'scroller._backgroundLayer' && usesBackgroundScroll && !scope.has('scroller') && !functions.has(api)) {
@@ -3885,6 +4151,10 @@ game_continue_after_tile_move(${resume});`));
         if (api === 'game.runtime') {
             call(form, 0);
             return {type: 'number', code: 'arcade_checked_number(game_runtime_ms(), __FILE__, __LINE__)'};
+        }
+        if (api === 'control.millis') {
+            call(form, 0);
+            return {type: 'number', code: 'arcade_checked_number(game_control_millis(), __FILE__, __LINE__)'};
         }
         if (api === 'controller.acceleration') {
             const [dimension] = call(form, 1);
@@ -4305,7 +4575,7 @@ if (game_has_ended()) goto arcade_script_end;`;
     function lifecycleRegistration (form, scope) {
         if (inSpriteCallback) refuse(form, 'Register sprite lifecycle callbacks outside sprite callbacks.');
         const [kind, callback] = call(form, 2);
-        if (!syncCallback(callback, 1)) refuse(callback, 'Expected a synchronous lifecycle callback with one sprite parameter.');
+        if (!syncCallback(callback, Math.min(callback.parameters?.length ?? -1, 1))) refuse(callback, 'Expected a synchronous lifecycle callback with at most one sprite parameter.');
         const event = lifecycleEvent(form, callback, scope);
         const created = name(form.expression) === 'sprites.onCreated';
         return `game_register_sprite_event(${spriteKind(kind, scope)}, ${created}, ${event.symbol});`;
@@ -4322,7 +4592,7 @@ if (game_has_ended()) goto arcade_script_end;`;
         let event = spriteEvents.find(entry => entry.form === form);
         if (!event) {
             if (spriteEvents.length === 16) refuse(form, 'Use up to 16 Arcade lifecycle registrations.');
-            event = {form, callback, symbol: 'arcade_sprite_event_' + spriteEvents.length};
+            event = {form, callback, symbol: 'arcade_sprite_event_' + spriteEvents.length, destroyed: isDestroyedRegistration(form)};
             spriteEvents.push(event);
         }
         return event;
@@ -5228,6 +5498,9 @@ if (game_has_ended()) goto arcade_script_end;`;
         }
         if (api === 'info.startCountdown' || api === 'info.changeCountdownBy') {
             const [seconds] = call(form, 1);
+            if (coordinateOperand(seconds, scope) && !Number.isInteger(Number(seconds.getText(file)) * 1000)) {
+                return `game_info_timer_real(${coordinateExpression(seconds, scope)}, ${api === 'info.changeCountdownBy'});`;
+            }
             return 'game_info_timer(' + countdownMilliseconds(seconds, scope) + ', ' + (api === 'info.changeCountdownBy') + ');';
         }
         if (api === 'info.stopCountdown') {
@@ -5498,7 +5771,8 @@ if (game_has_ended()) goto arcade_script_end;`;
         }
         if (procedure.unsupportedResult) refuse(procedure.unsupportedResult, 'Return compatible numbers, booleans, strings, images, tile locations, tilemap data or typed lists from this Arcade procedure.');
         if (procedure.resultType) {
-            checkResultEffects(statement, procedure, procedureEffect.get(id).waits && supportsSuspendingResult(procedure));
+            // A call statement can run any numeric or Boolean procedure. Calls that read the result are checked in place.
+            if (!supportsSuspendingResult(procedure)) checkResultEffects(statement, procedure);
             if (!alwaysReturns(statement.body)) guardExhaustiveResultSwitch(procedure);
             if (!alwaysReturns(statement.body)) refuse(statement, 'Return a result on every Arcade procedure path.');
         }
@@ -5588,7 +5862,7 @@ if (game_has_ended()) goto arcade_script_end;`;
             }
             start.push(located(statement, 'game_register_browser_key(' + [keyboardKey, kind,
                 keyboardMethod === 'addEventListener', symbol].join(', ') + ');'));
-        } else if (startupProcedure(form) || blocksOnMusic(form) || api === 'game.waitAnyButton') {
+        } else if (startupProcedure(form) || blocksOnMusic(form) || isWaitingDestroy(form) || api === 'game.waitAnyButton') {
             startupScript(statement);
         } else if (preparesSong || isPauseUntil(form) || suspends(form)) {
             const resume = 'arcade_resume_start_' + startupWaits.length;
@@ -5965,7 +6239,7 @@ if (game_has_ended()) goto arcade_script_end;`;
     }
 
     function supportsSuspendingResult (procedure) {
-        return ['number', 'real'].includes(procedure.resultType);
+        return ['number', 'real', 'boolean'].includes(procedure.resultType);
     }
 
     function checkResultEffects (node, procedure, suspending = false) {
@@ -6142,7 +6416,7 @@ if (game_has_ended()) goto arcade_script_end;`;
     }
 
     function isBackgroundRegistration (api) {
-        return FOREVER_CALLS.has(api) || api === 'control.runInParallel';
+        return FOREVER_CALLS.has(api) || api === 'control.runInParallel' || api === 'control.runInBackground';
     }
 
     function captureCallback (callback, scope) {
@@ -6351,6 +6625,7 @@ if (game_has_ended()) goto arcade_script_end;`;
             refuse(form,
                 'Store this suspending Arcade result in a binding before using it in an expression.');
         }
+        if (procedure.resultType && !ts.isExpressionStatement(form.parent)) checkResultEffects(form, procedure);
         const target = procedure.paints ? ['target'] : [];
         return sequence(nodes, args, ordered => `${procedure.symbol}(${[...target, ...ordered].join(', ')})`);
     }
@@ -6632,8 +6907,9 @@ if (game_has_ended()) goto arcade_script_end;`;
         if (isEntryPrompt(form)) return entryPromptEffect(form, scope, fiber, binding);
         const procedure = functions.get(procedureId(form));
         if (!fiber || !supportsSuspendingResult(procedure)) {
-            refuse(form, 'Use a suspending numeric Arcade result procedure from a script that can suspend.');
+            refuse(form, 'Use a suspending numeric or Boolean Arcade result procedure from a script that can suspend.');
         }
+        if (!ts.isExpressionStatement(form.parent)) checkResultEffects(form, procedure, true);
         const {nodes, args} = procedureArguments(form, procedure, scope);
         const result = {type: procedure.resultType, symbol: 'arcade_procedure_result_' + procedureCallCount};
         persistFiberValue(fiber, result);
@@ -7680,6 +7956,9 @@ arcade_resume_${step}:;`);
                 const handler = invokeHandler(operation, scope);
                 if (handler) return located(statement, handler);
                 const visual = visualCall(operation, scope);
+                if (visual && fiber && isWaitingDestroy(operation)) {
+                    return waitCheckpoint(located(statement, visual), fiber, 'game_fiber_wait_for_lifecycle');
+                }
                 if (visual) return located(statement, explicitMove(operation, visual, fiber));
                 const api = name(operation.expression);
                 if (api === 'music.playTone') {
@@ -7694,6 +7973,10 @@ arcade_resume_${step}:;`);
                     if (procedure.waits && !fiber) refuse(operation, 'Call a suspending Arcade procedure from a supported script.');
                     const {nodes, args} = procedureArguments(operation, procedure, scope);
                     const suspends = procedure.waits || (fiber && procedure.moves);
+                    if (suspends && !procedure.waits && supportsSuspendingResult(procedure)) {
+                        // The moves can start a waiting tile handler, although nothing reads the result.
+                        return located(statement, waitingValueEffect(operation, scope, fiber, null));
+                    }
                     // The first inlined body has already followed the callback's creation rules.
                     const repeats = !suspends && activeInline(procedure, fiber);
                     if (procedure.resultType === SPRITE_REFERENCE && inSpriteCallback && !inDeferredOverlap && !procedure.waits && !repeats) {
@@ -7889,9 +8172,11 @@ arcade_resume_${step}:;`);
     const frameBlocks = [...frameRegistrations.values()].map(({block}) => block);
     const frameCanSuspend = frameBlocks.some(block =>
         containsOperation(block, node => isEntryPrompt(node) || isDialog(node) || isPause(node) || isColorFadeWait(node) ||
-            blocksOnMusic(node) || nestedProcedureWait(node) || (tileWaits && maySuspendOnMotion(node))));
+            blocksOnMusic(node) || isWaitingDestroy(node) || nestedProcedureWait(node) || (tileWaits && maySuspendOnMotion(node))));
     const framesPause = frameBlocks.some(block => containsOperation(block, node => isPause(node) || isColorFadeWait(node) ||
         ts.isCallExpression(node) && Boolean(procedureEffect.get(procedureId(node))?.pauses)));
+    const tileHandlersPause = waitingTileHandlers.some(statement => containsOperation(tileHandlerBodies.get(statement),
+        node => isPause(node) || ts.isCallExpression(node) && Boolean(procedureEffect.get(procedureId(node))?.pauses)));
     const frameFiber = frameCanSuspend ? {fields: [], steps: 0, frame: true,
         musicUnderDialog: canResumeMusicUnderDialog(frameBlocks)} : null;
     const frameCursor = {symbol: 'frame_cursor'};
@@ -8054,7 +8339,7 @@ arcade_resume_${step}:;`);
         const conditionalDialog = handler.block.statements.some(statement =>
             ts.isIfStatement(statement) && dialogInBranch(statement));
         if (containsPause(handler.block) || containsOperation(handler.block, isPauseUntil) || containsOperation(handler.block, isEntryPrompt) || explicitMotion || conditionalDialog ||
-            containsOperation(handler.block, node => isColorFadeWait(node, scope) || (node !== terminalTone && blocksOnMusic(node)) || nestedProcedureWait(node) || statusMayWait(node))) {
+            containsOperation(handler.block, node => isColorFadeWait(node, scope) || (node !== terminalTone && blocksOnMusic(node)) || isWaitingDestroy(node) || nestedProcedureWait(node) || statusMayWait(node))) {
             const internal = symbol + '_fiber';
             return [...lowerFiber(handler.block, internal, true, scope), functionCode(symbol, [
                 'if (game_has_ended()) return;',
@@ -8157,10 +8442,10 @@ arcade_resume_${step}:;`);
         }
         callbackSprites.clear();
     };
-    const spriteCallback = (definition, symbol, deferred = false, status = false) => {
-        const resumes = deferred && containsOperation(definition.body, node =>
+    const spriteCallback = (definition, symbol, deferred = false, status = false, destroyed = false) => {
+        const resumes = (deferred || destroyed) && containsOperation(definition.body, node =>
             isPause(node) || isPauseUntil(node) || isEntryPrompt(node) || isDialog(node) || blocksOnMusic(node) ||
-            nestedProcedureWait(node) || statusMayWait(node) || (tileWaits && maySuspendOnMotion(node)));
+            isWaitingDestroy(node) || nestedProcedureWait(node) || statusMayWait(node) || (tileWaits && maySuspendOnMotion(node)));
         const fiber = resumes ? {fields: [], steps: 0, musicUnderDialog: canResumeMusicUnderDialog([definition.body])} : null;
         const slots = deferred ? ['actor_0', 'actor_1'] : ['actor_0'];
         definition.parameters.forEach((parameter, index) => {
@@ -8171,11 +8456,12 @@ arcade_resume_${step}:;`);
                 refuse(parameter, 'Give each callback parameter a unique sprite name.');
             }
             reserved.add(id.text);
-            callbackSprites.set(id.text, resumes ? `game_overlap_actor(fiber, ${index})` : slots[index]);
+            callbackSprites.set(id.text, !resumes ? slots[index] :
+                destroyed ? 'game_lifecycle_actor(fiber)' : `game_overlap_actor(fiber, ${index})`);
             if (status) statusCallbackNames.add(id.text);
         });
         inSpriteCallback = true;
-        inDeferredOverlap = deferred;
+        inDeferredOverlap = deferred || resumes;
         const effects = fiber ? statements(definition.body, new Map(globals), true, false, false, fiber) :
             callbackStatements(definition.body, new Map(globals));
         inDeferredOverlap = false;
@@ -8186,10 +8472,10 @@ arcade_resume_${step}:;`);
         if (!resumes) return [header + body(dispatch([...slots.map(slot => '(void)' + slot + ';'), ...effects]))];
         const size = fiber.fields.length ? `sizeof(struct ${symbol}_locals)` : 0;
         return [...fiberStep(fiber, symbol, effects),
-            header + body([`game_start_overlap_script(${symbol}_step, ${size}, actor_0, actor_1);`])];
+            header + body([`game_start_${destroyed ? 'lifecycle' : 'overlap'}_script(${symbol}_step, ${size}, ${slots.join(', ')});`])];
     };
     const handlerMayWait = block => containsOperation(block, node => isPause(node) || isPauseUntil(node) || isEntryPrompt(node) || isDialog(node) ||
-        isColorFadeWait(node) || blocksOnMusic(node) || nestedProcedureWait(node) || statusMayWait(node));
+        isColorFadeWait(node) || blocksOnMusic(node) || isWaitingDestroy(node) || nestedProcedureWait(node) || statusMayWait(node));
     // A waiting handler holds the later handlers of its own browser event.
     const inputScript = (symbol, fiber, effects, parameters = []) => {
         const locals = `${symbol}_locals`, withLocals = fiber.fields.length > 0;
@@ -8380,8 +8666,8 @@ arcade_resume_${step}:;`);
             continue;
         }
         if (nextLifecycle < spriteEvents.length) {
-            const {callback, symbol} = spriteEvents[nextLifecycle++];
-            lifecycleHandlers.push(...spriteCallback(callback, symbol));
+            const {callback, symbol, destroyed} = spriteEvents[nextLifecycle++];
+            lifecycleHandlers.push(...spriteCallback(callback, symbol, false, false, destroyed && destroyWaits));
             continue;
         }
         const interval = [...frameRegistrations.values()].find(entry => entry.emitted && !frameBranches.has(entry.site));
@@ -8598,21 +8884,23 @@ arcade_resume_${step}:;`);
     ];
     const declarations = ['#include "host.h"\n#include "values.h"', ...handlerTypes, `const char arcade_score_id[65] = "${scoreId}";`,
         `const bool arcade_hud_handlers_wait = ${hudHandlersWait};`,
-        `const bool arcade_exact_schedule = ${framesPause || inputHandlersWait || statusHandlersWait};`,
+        `const bool arcade_destroyed_handlers_wait = ${destroyWaits};`,
+        `const bool arcade_exact_schedule = ${framesPause || tileHandlersPause || inputHandlersWait ||
+            statusHandlersWait || destroyWaits};`,
         ...(glyphs ? [glyphs] : []), ...mapDefinitions.filter(map => map.used).flatMap(map => map.declarations),
         ...[...worldmapLists.values()].map(({symbol}) => `static struct arcade_worldmap_list ${symbol};`),
         ...worldmapInitializers, ...[...emittedImages.values()].flatMap(image => image.declarations),
         ...[...sourceImageBindings.values()].map(symbol => `static const struct arcade_image *${symbol};`),
         ...(createsKindInline ? [`static int32_t arcade_next_sprite_kind = ${nextKind};`] : []),
         ...animationFrames, ...movementPaths, ...music.declarations, ...registrationFlags, ...nestedDeclarations, ...intervalDeclarations,
-        ...spriteFilters.map(filter => filter.prototype),
+        ...listQueries.map(filter => filter.prototype),
         ...renderCallbacks.map(({symbol}) => `static void ${symbol}(void *, void *);`),
         'static unsigned *arcade_loop_budget, arcade_startup_loop_budget;'
     ];
     const definitions = [
         ...spriteBindings, ...declared, ...namespaceStates, ...handlerDeclarations, ...lifecycleDeclarations,
         ...[...actionAnimations.values()].map(({symbol}) => 'static unsigned ' + symbol + ' = ' + nullActionAnimation + ';'),
-        ...timerDeclarations, ...backgroundDeclarations, ...procedureSignatures, ...procedures, ...spriteFilters.map(filter => filter.definition), ...compiledHandlers.values(), ...hudHandlers, ...keyboardHandlers, ...compiledPointerHandlers,
+        ...timerDeclarations, ...backgroundDeclarations, ...procedureSignatures, ...procedures, ...listQueries.map(filter => filter.definition), ...compiledHandlers.values(), ...hudHandlers, ...keyboardHandlers, ...compiledPointerHandlers,
         ...lifecycleHandlers, ...statusHandlers, ...overlapHandlers, ...wallHandlers, ...tileHandlers,
         ...generatedBackground, ...startupPredicates, ...renderDefinitions, ...startup, ...frameCode, ...timerCode, ...controllerHandlers,
         `const struct arcade_player_input arcade_player_inputs[ARCADE_PLAYERS] = ${controllerTable};`

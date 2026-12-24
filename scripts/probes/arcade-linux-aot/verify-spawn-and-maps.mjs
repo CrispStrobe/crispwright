@@ -146,6 +146,7 @@ controller.A.onEvent(ControllerButtonEvent.Pressed, () => {
     first.setPosition(70, 50)
 })
 controller.B.onEvent(ControllerButtonEvent.Pressed, () => {
+    first = null
     reused = sprites.create(img\`3\`, SpriteKind.Enemy)
     reused.setPosition(130, 80)
 })
@@ -157,7 +158,7 @@ const borrowedTrace = execFileSync(borrowedBuild.elfPath, ['--probe', borrowedBu
     {env, encoding: 'utf8', timeout: 5000}).trim().split('\n').map(line => JSON.parse(line));
 const highSlots = borrowedTrace.at(-1).sprites.filter(({slot}) => slot >= 64);
 assert.deepEqual(highSlots.map(({slot, x, y}) => [slot, x, y]), [[65, 130, 45], [64, 130, 80]],
-    'Keep slot 64 borrowed through the overlap callback and reclaim it after it returns');
+    'Keep slot 64 while the overlap callback or the program refers to its sprite, then reclaim it');
 let borrowedPxt;
 const borrowedEdges = {3: [{button: 'A', down: true}], 5: [{button: 'A', down: false}],
     11: [{button: 'B', down: true}], 13: [{button: 'B', down: false}]};
@@ -202,21 +203,20 @@ const exhausted = spawnSync(saturation.elfPath, ['--probe', saturation.work, '+a
 assert.equal(exhausted.status, 1);
 assert.match(exhausted.stderr, new RegExp(`pool-limit\\.ts:\\d+: Arcade can keep at most ${spawnCapacity} spawned sprites live`));
 
-const badRead = await buildArcadeProbe(`let latest: Sprite = null
+// PXT keeps a destroyed sprite writable while a variable refers to it.
+const destroyedFrames = await replay('destroyed-reference', `let latest: Sprite = null
 let replacement: Sprite = null
 controller.A.onEvent(ControllerButtonEvent.Pressed, () => {
     latest = sprites.create(img\`2\`, SpriteKind.Food)
     latest.destroy()
     replacement = sprites.create(img\`6\`, SpriteKind.Food)
     latest.setPosition(24, 24)
-})`, join(output, 'stale-reference'), 'stale-reference.ts', null, host);
-const stale = spawnSync(badRead.elfPath, ['--probe', badRead.work, '+a@20'], {env, encoding: 'utf8', timeout: 5000});
-assert.equal(stale.status, 1);
-assert.match(stale.stderr, /stale-reference\.ts:7: Arcade sprite reference has expired/);
+    replacement.setPosition(latest.x + 6, 40)
+})`, ['wait=20', 'wait=20', '+a@20', 'wait=20', '-a@20', 'wait=20']);
 
 await writeFile(join(output, 'receipt.json'), JSON.stringify({
-    replays: [spriteFrames, wideFrames, tallFrames],
+    replays: [spriteFrames, wideFrames, tallFrames, destroyedFrames],
     borrowedOverlapSha256: sha256(borrowedRgb), highSlots, saturatedOverlapPairs: pairCount, saturatedOverlapCallbacks: eventCount,
-    poolLimit: exhausted.stderr.trim(), staleReference: stale.stderr.trim()
+    poolLimit: exhausted.stderr.trim()
 }, null, 2) + '\n');
-console.log(`${spriteFrames.frames.length + wideFrames.frames.length + tallFrames.frames.length} exact MakeCode frames, pool and stale-reference boundaries passed`);
+console.log(`${spriteFrames.frames.length + wideFrames.frames.length + tallFrames.frames.length + destroyedFrames.frames.length} exact MakeCode frames and the pool boundary passed`);
