@@ -235,3 +235,75 @@ V px_keyboard___key(V key, V event) { (void)key; (void)event; return UNDEF; }
 V px_keyboard___mediaKey(V key, V event) { (void)key; (void)event; return UNDEF; }
 V px_keyboard___functionKey(V key, V event) { (void)key; (void)event; return UNDEF; }
 V px_keyboard___modifierKey(V key, V event) { (void)key; (void)event; return UNDEF; }
+
+// ---- pins: nothing is connected to the simulator's board ----
+typedef struct Pin { Host h; double id; V value; } Pin;
+static Pin *pins[1024];
+static uint32_t pin_count;
+
+V px_pxtcore_getPinCfg(V key) {
+    const V id = px_pxtcore_getConfig(key, NULLV);
+    // A key that is not a pin's has no value in any project configuration.
+    if (!is_num(id) || !js_truthy(id)) return NULLV;
+    for (uint32_t i = 0; i < pin_count; i++) if (pins[i]->id == as_num(id)) return v_obj(pins[i]);
+    if (pin_count == 1024) rt_throw("too many pins");
+    Pin *pin = rt_alloc(K_HOST, sizeof(Pin));
+    pin->h.type = "Pin";
+    pin->h.h.fixed = 1;
+    pin->id = as_num(id);
+    pin->value = v_int(0);
+    pins[pin_count++] = pin;
+    return v_obj(pin);
+}
+V px_pxtcore_lookupPinCfg(V key) { return px_pxtcore_getPinCfg(key); }
+V px_pins_pinByCfg(V key) { return px_pxtcore_getPinCfg(key); }
+
+static Pin *pin_of(V v, const char *method) {
+    if (!is_kind(v, K_HOST) || strcmp(((Host *)as_obj(v))->type, "Pin")) rt_no_property(is_nullish(v) ? v : UNDEF, method);
+    return (Pin *)as_obj(v);
+}
+
+V px_DigitalInOutPinMethods_digitalRead(V pin) { return v_int(js_num(pin_of(pin, "digitalReadPin")->value) > 100); }
+V px_DigitalInOutPinMethods_digitalWrite(V pin, V value) {
+    pin_of(pin, "digitalWritePin")->value = v_int(js_gt(value, v_int(0)) ? 1023 : 0);
+    return UNDEF;
+}
+V px_DigitalInOutPinMethods_setPull(V pin, V pull) {
+    Pin *p = pin_of(pin, "setPull");
+    p->value = js_strict(pull, v_int(2)) ? v_int(0) : js_strict(pull, v_int(1)) ? v_int(1023) :
+        px_Math__randomRange(v_int(0), v_int(1023));
+    return UNDEF;
+}
+V px_AnalogInPinMethods_analogRead(V pin) { return pin_of(pin, "analogReadPin")->value; }
+V px_AnalogOutPinMethods_analogWrite(V pin, V value) {
+    Pin *p = pin_of(pin, "analogWritePin");
+    const double d = js_num(value);
+    p->value = d == d ? v_num(d < 0 ? 0 : d > 1023 ? 1023 : d) : v_int(0);
+    return UNDEF;
+}
+
+V px_light_sendBuffer(V pin, V clock, V mode, V data) {
+    (void)clock; (void)mode;
+    pin_of(pin, "id");
+    if (is_nullish(data)) rt_no_property(data, "data");
+    return UNDEF;
+}
+
+V px_pins_createSPI(V mosi, V miso, V sck) {
+    (void)mosi; (void)miso; (void)sck;
+    Host *spi = rt_alloc(K_HOST, sizeof(Host));
+    spi->type = "SPI";
+    return v_obj(spi);
+}
+static void need_spi(V v, const char *method) {
+    if (!is_kind(v, K_HOST) || strcmp(((Host *)as_obj(v))->type, "SPI")) rt_no_property(is_nullish(v) ? v : UNDEF, method);
+}
+V px_SPIMethods_write(V spi, V value) { (void)value; need_spi(spi, "write"); return v_int(0); }
+V px_SPIMethods_transfer(V spi, V command, V response) {
+    (void)command; (void)response; need_spi(spi, "transfer"); return UNDEF;
+}
+V px_SPIMethods_setFrequency(V spi, V frequency) { (void)frequency; need_spi(spi, "setFrequency"); return UNDEF; }
+V px_SPIMethods_setMode(V spi, V mode) { (void)mode; need_spi(spi, "setMode"); return UNDEF; }
+
+// The sensor stays at the middle of its range.
+V px_input_lightLevel(void) { return v_int(128); }

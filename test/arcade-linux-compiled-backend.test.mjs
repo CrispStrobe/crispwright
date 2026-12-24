@@ -72,3 +72,39 @@ browserEvents.MouseLeft.onEvent(browserEvents.MouseButtonEvent.Pressed, (x, y) =
         await rm(directory, {recursive: true, force: true});
     }
 });
+
+test('Exceptions, long argument lists and pins follow the simulator', {skip: !probeReady(), timeout: 600000}, async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'bw-arcade-compiled-'));
+    try {
+        const names = Array.from({length: 20}, (_, index) => `n${index}`);
+        const main = `
+function deep (n: number): number { if (!n) throw "deep"; return deep(n - 1) + 1 }
+function guarded (): string {
+    try { deep(5) } catch (e) { return e }
+    return "none"
+}
+function nested (): string {
+    let log = ""
+    try {
+        try { log += "a"; pause(20); throw "x" } catch (e) { log += e; throw "y" }
+    } catch (e) { log += e }
+    try { log += "b" } catch (e) { log += "never" }
+    return log
+}
+function sum (${names.map(name => `${name}: number`).join(', ')}) { return ${names.join(' + ')} }
+let caught = 0
+game.onUpdate(() => { try { [1, 2, 3].forEach(n => { if (n == 2) throw n }) } catch (e) { caught++ } })
+pins.pinByCfg(76)
+pause(200)
+throw [guarded(), nested(), sum(${names.map((_, index) => index).join(', ')}), caught > 3, pins.pinByCfg(76) == null].join(" ")
+`;
+        const c = await translateArcadeProject(project(main));
+        const {elfPath, work} = await buildCompiledProgram(c, join(directory, 'build'), compileCompiledRuntime(directory));
+        const result = spawnSync(elfPath, ['--probe', work, 'wait=400'], {encoding: 'utf8', timeout: 20000,
+            env: {...process.env, SDL_VIDEODRIVER: 'dummy', SDL_AUDIODRIVER: 'dummy', XDG_DATA_HOME: directory}});
+        assert.equal(result.status, 1);
+        assert.match(result.stderr, /unhandled exception: deep axyb 190 true true/);
+    } finally {
+        await rm(directory, {recursive: true, force: true});
+    }
+});

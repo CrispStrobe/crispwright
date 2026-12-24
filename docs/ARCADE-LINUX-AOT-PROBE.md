@@ -57,6 +57,10 @@ This command writes the C and Linux ELF from the supplied listing. Its build dep
 the tone from 440 Hz for 80 ms to 660 Hz for 45 ms changed the result in
 the rebuilt ELF, using the same SDL host.
 
+If direct lowering refuses a project manifest, the command prints the reason and builds it
+from the program PXT compiles instead. See
+[Second backend](#second-backend-the-program-pxt-compiles).
+
 For MakeCode Python, pass a standalone listing or a project manifest:
 
 ```sh
@@ -3652,7 +3656,7 @@ settings and text prompts (`media.c`), mouse, date and accelerometer
 - **Nothing is guessed.** A statement form or runtime function without a
   translation is refused by name.
 - **PXT must accept the project.** Extensions come only from the locked cache.
-- It needs the pinned MakeCode assets and Chromium at build time.
+- It needs the pinned MakeCode assets at build time.
 - The program contains the whole SDK. The generated C is a few megabytes and
   takes about a minute to compile.
 - Settings and high scores are kept in the SDL preference directory, in a file
@@ -3727,6 +3731,15 @@ vibrato, tremolo, and warble remain separate.
 
 ```sh
 node scripts/probes/arcade-linux-aot/verify-music.mjs /tmp/arcade-music
+```
+
+A top-level variable can hold a song, melody or sound effect that is played later,
+and the program can replace it or test it for null. The sound is chosen where it
+plays. Its arguments must be written out: a tempo held in a variable or a random
+number stays refused.
+
+```sh
+node scripts/probes/arcade-linux-aot/verify-stored-sounds.mjs /tmp/arcade-stored-sounds
 ```
 
 ## Particle effects

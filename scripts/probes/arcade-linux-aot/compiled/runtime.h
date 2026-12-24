@@ -22,7 +22,7 @@ typedef uint64_t V;
 #define TRUEV (V_SPECIAL | 3)
 
 enum rt_kind { K_FREE, K_STRING, K_RECORD, K_MAP, K_ARRAY, K_BUFFER, K_IMAGE, K_ACTION, K_LOCAL,
-    K_FUNC, K_BOUND, K_FRAME, K_WRAP, K_PROMISE, K_TASK, K_HOST };
+    K_FUNC, K_BOUND, K_FRAME, K_WRAP, K_PROMISE, K_TASK, K_TRY, K_HOST };
 
 // Every collected object starts with this header.
 typedef struct Obj {
@@ -53,7 +53,9 @@ typedef struct Wrap { Obj h; V fn, caps, args[3]; } Wrap;
 // An object owned by runtime C code. `scan` marks the values it holds, `drop` frees extra memory.
 typedef struct Host { Obj h; const char *type; void (*scan)(struct Host *); void (*drop)(struct Host *); } Host;
 
-enum { RT_ARGS = 16 };
+enum { RT_ARGS = 24 };
+// The innermost try statement a frame is in. `parent` can belong to a calling frame.
+typedef struct Try { Obj h; struct Try *parent; Frame *frame; int32_t pc; } Try;
 struct Frame {
     Obj h;
     Frame *parent, *prev, *next; // prev/next: list of waiting frames
@@ -61,7 +63,9 @@ struct Frame {
     V *loc;
     int32_t pc, depth;
     uint16_t nloc, inline_locals;
-    uint8_t nargs, has_lambda_args, overwritten_pc, stage2, waiting;
+    uint8_t nargs, has_lambda_args, overwritten_pc, stage2, waiting, has_thrown;
+    Try *handler;
+    V thrown;
     V la[3];
     V a[RT_ARGS];
     V in[];

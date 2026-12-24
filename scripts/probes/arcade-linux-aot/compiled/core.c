@@ -4,6 +4,7 @@
 // order, the Runtime class of pxtsim.js and its event bus.
 #include "runtime.h"
 #include "core.h"
+#include <setjmp.h>
 #include <float.h>
 #include <inttypes.h>
 #include <stdarg.h>
@@ -116,6 +117,8 @@ static void scan(Obj *o) {
     case K_FRAME: {
         Frame *f = (Frame *)o;
         rt_mark_obj((Obj *)f->parent);
+        rt_mark_obj((Obj *)f->handler);
+        if (f->has_thrown) rt_mark(f->thrown);
         const V own[] = {f->fn, f->caps, f->retval, f->r0, f->argL};
         mark_values(own, 5);
         mark_values(f->la, 3);
@@ -138,6 +141,7 @@ static void scan(Obj *o) {
         if (t->has_resume) rt_mark_obj((Obj *)t->resume.frame);
         break;
     }
+    case K_TRY: rt_mark_obj((Obj *)((Try *)o)->parent); rt_mark_obj((Obj *)((Try *)o)->frame); break;
     case K_HOST: if (((Host *)o)->scan) ((Host *)o)->scan((Host *)o); break;
     default: break;
     }
@@ -160,6 +164,7 @@ static void release(Obj *o) {
     case K_BUFFER: if (((Buffer *)o)->d != (uint8_t *)((Buffer *)o + 1)) free(((Buffer *)o)->d); break;
     case K_IMAGE: if (((Image *)o)->d != (uint8_t *)((Image *)o + 1)) free(((Image *)o)->d); break;
     case K_PROMISE: free(((Promise *)o)->waiting); break;
+    case K_FRAME: if (((Frame *)o)->loc != ((Frame *)o)->in) free(((Frame *)o)->loc); break;
     case K_HOST: if (((Host *)o)->drop) ((Host *)o)->drop((Host *)o); break;
     default: break;
     }
@@ -659,10 +664,11 @@ Frame *rt_frame_new(unsigned locals) {
     }
     f->nloc = f->inline_locals;
     f->parent = f->prev = f->next = NULL;
+    f->handler = NULL;
     f->fn = f->caps = NULLV;
     f->retval = f->r0 = f->argL = UNDEF;
     f->pc = f->depth = 0;
-    f->nargs = f->has_lambda_args = f->overwritten_pc = f->stage2 = f->waiting = 0;
+    f->nargs = f->has_lambda_args = f->overwritten_pc = f->stage2 = f->waiting = f->has_thrown = 0;
     for (unsigned i = 0; i < 3; i++) f->la[i] = UNDEF;
     for (unsigned i = 0; i < RT_ARGS; i++) f->a[i] = UNDEF;
     for (unsigned i = 0; i < size; i++) f->in[i] = UNDEF;
@@ -955,11 +961,22 @@ static Frame *call(Frame *f) {
     rt_throw("e.fn is not a function");
 }
 
-static void loop(Frame *e) {
-    if (loop_lock) rt_throw("sim: check failed");
-    if (!e->waiting) rt_throw("frame cannot be removed!");
-    e->waiting--;
-    loop_depth++;
+static void scheduled_loop(Task *t, V value);
+
+/** Locks every fiber until s runs again. */
+static Task *schedule_loop(Frame *s) {
+    s->waiting++;
+    loop_lock = ++last_lock;
+    Task *t = task_new(scheduled_loop);
+    t->a = v_obj(s);
+    return t;
+}
+
+// A caught exception leaves the innermost loop() here.
+static jmp_buf *loop_exit;
+
+// Apart from loop(), so that no local variable is live across setjmp.
+__attribute__((noinline)) static void run_frames(Frame *e) {
     while (e) {
         current_frame = e;
         e->overwritten_pc = 0;
@@ -967,6 +984,23 @@ static void loop(Frame *e) {
         if (current_frame->overwritten_pc) e = current_frame;
         if (e) collect_if_due(e, UNDEF);
     }
+}
+
+static void loop(Frame *e) {
+    if (loop_lock) rt_throw("sim: check failed");
+    if (!e->waiting) rt_throw("frame cannot be removed!");
+    e->waiting--;
+    loop_depth++;
+    jmp_buf caught, *const outer = loop_exit;
+    loop_exit = &caught;
+    if (setjmp(caught)) {
+        loop_exit = outer;
+        loop_depth--;
+        rt_next_tick(schedule_loop(current_frame), UNDEF);
+        return;
+    }
+    run_frames(e);
+    loop_exit = outer;
     loop_depth--;
 }
 
@@ -985,11 +1019,7 @@ bool rt_yield_slow(Frame *s, int32_t pc, V r0) {
     last_yield = now;
     s->pc = pc;
     s->r0 = r0;
-    s->waiting++;
-    loop_lock = ++last_lock;
-    Task *t = task_new(scheduled_loop);
-    t->a = v_obj(s);
-    rt_set_timer(t, 5, false);
+    rt_set_timer(schedule_loop(s), 5, false);
     return true;
 }
 
@@ -1344,6 +1374,8 @@ V px_Array__setLength(V v, V n) {
     array_resize(a, (uint32_t)d);
     return UNDEF;
 }
+// The program can call this, but the simulator has no such function.
+V px_Array__length_set(V a, V n) { (void)a; (void)n; rt_throw("TypeError: pxsim_Array_.length_set is not a function"); }
 V px_Array__push(V a, V v) { array(a); arr_push(a, v); return UNDEF; }
 V px_Array__pop(V v) { Array *a = array(v); return a->len ? a->d[--a->len] : UNDEF; }
 V px_Array__getAt(V v, V i) {
@@ -1493,9 +1525,43 @@ V px_pxtcore_getConfig(V key, V fallback) {
         (id >= 350 && id < 382) || (id >= 400 && id < 420))) return key;
     return fallback;
 }
+static Try *current_try(void) {
+    for (const Frame *f = current_frame; f; f = f->parent) if (f->handler) return f->handler;
+    return NULL;
+}
+V px_pxtcore_beginTry(V pc) {
+    Try *t = rt_alloc(K_TRY, sizeof(Try));
+    t->parent = current_try();
+    t->frame = current_frame;
+    t->pc = js_int(pc);
+    current_frame->handler = t;
+    return UNDEF;
+}
+V px_pxtcore_endTry(void) {
+    if (!current_frame->handler) rt_no_property(NULLV, "parent");
+    current_frame->handler = current_frame->handler->parent;
+    return UNDEF;
+}
 V px_pxtcore_throwValue(V v) {
-    char *text = str_to_utf8(js_string(v), NULL);
-    rt_throw("unhandled exception: %s", text);
+    const Try *t = current_try();
+    if (!t) {
+        char *text = str_to_utf8(js_string(v), NULL);
+        rt_throw("unhandled exception: %s", text);
+    }
+    Frame *f = current_frame = t->frame;
+    f->pc = t->pc;
+    f->handler = t->parent;
+    f->thrown = v;
+    f->has_thrown = 1;
+    longjmp(*loop_exit, 1);
+}
+V px_pxtcore_getThrownValue(void) {
+    if (!current_frame->has_thrown) rt_throw("sim: check failed");
+    current_frame->has_thrown = 0;
+    return current_frame->thrown;
+}
+V px_pxtcore_endFinally(void) {
+    return current_frame->has_thrown ? px_pxtcore_throwValue(px_pxtcore_getThrownValue()) : UNDEF;
 }
 V px_pxtcore_seedAddRandom(V v) { (void)v; return UNDEF; }
 V px_pxtcore_deepSleep(void) { return UNDEF; }

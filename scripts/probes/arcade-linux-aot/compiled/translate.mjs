@@ -20,7 +20,7 @@ export class CompiledProgramError extends Error {
 const refuse = message => { throw new CompiledProgramError(message); };
 const show = node => node.getText().replace(/\s+/g, ' ').slice(0, 160);
 
-const MAX_ARGS = 15;
+const MAX_ARGS = 23;
 // Frame properties with their own C field; every other property of `s` is a local variable.
 const FRAME_FIELDS = new Set(['pc', 'r0', 'retval', 'fn', 'parent', 'depth', 'callLocIdx', 'lambdaArgs', 'caps',
   'stage2Call', 'overwrittenPC', 'argL', 'threadId', 'tryFrame', 'handlerFrame', 'handlerPC', 'hasThrownValue',
