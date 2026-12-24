@@ -90,9 +90,8 @@ typedef struct Program {
     V *globals; uint32_t global_count; const char *const *global_names;
     const char *const *symbols; uint32_t symbol_count;
     VTable *const *vtables; uint32_t vtable_count;
-    const char *const *config_keys; const char *const *config_values; uint32_t config_count;
+    const int32_t *config_keys; const double *config_values; uint32_t config_count;
     V main;
-    void (*init)(void);
 } Program;
 extern const Program rt_program;
 
@@ -306,6 +305,7 @@ void rt_setup_resume(Frame *s, int32_t pc);
 void rt_check_resume(void);
 Resume rt_get_resume(void);
 void rt_resume(Resume resume, V value);
+void rt_resume_after(Frame *s, int32_t pc, V promise); // promise.then(buildResume(s, pc))
 void rt_drop_resume(Resume resume);                   // the fiber never continues
 
 typedef struct Task Task;

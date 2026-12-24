@@ -56,7 +56,7 @@ V px_pxtcore_pressureLevelByButtonId(V button, V codal);
 V px_pxtcore_sendMessage(V channel, V text, V parent);
 V px_pxtcore_peekMessageChannel(void);
 V px_pxtcore_readMessageData(void);
-V px_pxtcore_registerWithDal(V id);
+V px_pxtcore_registerWithDal(V id, V event, V action, V mode);
 V px_pxtcore_toInt(V v);
 V px_pxtcore_toUInt(V v);
 V px_pxtcore_toDouble(V v);
