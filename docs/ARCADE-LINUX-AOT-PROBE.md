@@ -1756,8 +1756,10 @@ native fixed-point range still report a runtime error.
 
 An initialized `Image[]` returns a missing image at an out-of-range
 index. `setImage` then keeps the current image, and a fallback can
-supply a replacement. A write past the end extends the list, as in PXT.
-Numeric reads and uninitialized list receivers still use the checked path.
+supply a replacement. A write at the end extends the list. A write
+further on also works in a sprite list, but in a number list it reports a bounds
+error, where PXT leaves a gap. Numeric reads and uninitialized list receivers still
+use the checked path.
 
 The unchanged `RandyCHS/arrays-challenge-1-demo` now passes its native
 smoke run and compiles in pinned MakeCode.
