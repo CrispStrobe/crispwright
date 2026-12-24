@@ -5169,7 +5169,7 @@ if (game_has_ended()) goto arcade_script_end;`;
         if (api === 'console.log' && !scope.has('console') && !functions.has(api)) {
             const [message] = call(form, 1);
             const text = message.kind === ts.SyntaxKind.NullKeyword ? {code: 'u"null"'} :
-                dialogArgument(message, scope, 'console_log', true, 128, false, textSpriteLiteral);
+                dialogArgument(message, scope, 'console_log', true, 128, false, textSpriteLiteral, Boolean(spriteIdentity(message, scope)));
             const invoke = `game_console_log(${text.code});`;
             return text.setup ? body([text.setup, invoke]) : invoke;
         }
