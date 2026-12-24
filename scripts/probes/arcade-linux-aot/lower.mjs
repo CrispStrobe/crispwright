@@ -8,11 +8,12 @@ import {decodePackedArcadeImage} from '../../../overlay/scratch-gui/src/lib/bw-m
 import {VENDORED_EXTENSIONS} from '../../../overlay/scratch-gui/src/lib/bw-makecode/extensions-vendored.js';
 import {CONTROLLER_MATH, DARTS_MATH, MOTION_MATH, RANDOM_RANGE_MATH, SPRITE_UTIL_MATH, motionValueDeclarations} from './lower-motion-values.mjs';
 import {lowerMovementPath} from './lower-movement.mjs';
+import {projectReferences} from './lower-references.mjs';
 import {lowerRecords} from './lower-records.mjs';
 import {lowerScalarClasses} from './lower-scalar-classes.mjs';
 import {nameInferredTypes} from './lower-types.mjs';
 import {ARCADE_COLOR_SPEC, ARCADE_COLOR_V013_SPEC, ARCADE_TEXT_SPEC, ARCADE_TIMERS_SPEC, arcadeProjectAssetLookup, arcadeProjectSources, isArcadeBackgroundScrollDependency, isArcadeColorDependency, isArcadeSpriteDataDependency, isArcadeSpriteUtilDependency, isArcadeTilemapsDependency, usesLegacyArcadeStatusBar} from './project.mjs';
-import {isArcadeSourceExtension} from './extensions.mjs';
+import {EXTENSION_DIRECTORY, isArcadeSourceExtension} from './extensions.mjs';
 import {lowerArcadeTilemap, lowerProjectTilemap, paletteIndex} from './lower-tilemap.mjs';
 
 const TILE_IMAGE_CALLS = new Set(['tiles.tileImageAtLocation', 'tiles.getTileImage', 'tiles.getTileAt']);
@@ -846,8 +847,8 @@ function installGameOverHandler (file, refuse) {
 }
 
 // Pinned PXT leaves a declaration that nothing uses out of a build, unless its
-// initializer has an effect. Find uses by name, so that any mention in live code
-// keeps a declaration. A library without startup code has no uses to start from
+// initializer has an effect. Live code uses the declarations its names resolve to;
+// a name of unknown type keeps every declaration that it could mean. A library without startup code has no uses to start from
 // and stays whole.
 // TypeScript's codes for unknown names, unknown namespaces and members, and duplicate declarations.
 const UNUSED_NAME_ERRORS = new Set([2300, 2304, 2393, 2451, 2503, 2552, 2694, 2724]);
@@ -885,25 +886,27 @@ function unusedDeclarations (file) {
     collect(file.statements);
     if (!roots.some(statement => ts.isExpressionStatement(statement) || ts.isIfStatement(statement) ||
         ts.isIterationStatement(statement, false) || ts.isBlock(statement) || ts.isSwitchStatement(statement))) return [];
-    const mentioned = new Set(['toString']);
+    const references = projectReferences(ts, file);
+    const found = {declarations: new Set(), names: new Set(), members: new Set(['toString'])};
     let unused = declarations;
-    const mention = node => {
-        if (ts.isIdentifier(node) || ts.isStringLiteralLike(node)) mentioned.add(node.text);
-        ts.forEachChild(node, child => {
-            if (ts.isClassDeclaration(node) && ts.isMethodDeclaration(child) && ts.isIdentifier(child.name)) {
-                unused.push({node: child, names: [child.name.text]});
-            } else {
-                mention(child);
-            }
-        });
-    };
+    const mention = node => references.resolve(node, child => {
+        const {parent} = child;
+        if (!ts.isMethodDeclaration(child) || !ts.isIdentifier(child.name) || !ts.isClassDeclaration(parent) ||
+            references.extendsSdk(parent)) return false;
+        unused.push({node: child, names: [child.name.text]});
+        return true;
+    }, found);
+    const isUsed = ({node, names}) => names.some(id => found.names.has(id)) ||
+        ts.isMethodDeclaration(node) && found.members.has(node.name.text) ||
+        (ts.isVariableStatement(node) ? node.declarationList.declarations : [node])
+            .some(declaration => found.declarations.has(references.identity(declaration)));
     roots.forEach(mention);
     for (let changed = true; changed;) {
         changed = false;
         const candidates = unused;
         unused = [];
         for (const candidate of candidates) {
-            if (candidate.names.some(id => mentioned.has(id))) {
+            if (isUsed(candidate)) {
                 changed = true;
                 mention(candidate.node);
             } else {
@@ -916,7 +919,8 @@ function unusedDeclarations (file) {
 
 // Pinned PXT leaves unused code out of the build but still checks it. Find a name
 // there that is unknown or declared twice. Types are not checked.
-function unusedNameError (file, unused, dependencies) {
+// `compiled` names the extensions whose sources are part of the program.
+function unusedNameError (file, unused, dependencies, compiled) {
     const packages = new Set();
     const include = id => {
         if (packages.has(id) || !Object.hasOwn(sdkDeclarations, id)) return;
@@ -925,7 +929,7 @@ function unusedNameError (file, unused, dependencies) {
     };
     ['device', ...Object.keys(dependencies ?? {})].forEach(include);
     let declarations = [...packages].map(id => sdkDeclarations[id].declarations).join('\n');
-    if (Object.entries(dependencies ?? {}).some(([id, spec]) => !packages.has(id) && !isArcadeSourceExtension(id, spec))) {
+    if (Object.entries(dependencies ?? {}).some(([id, spec]) => !packages.has(id) && !(isArcadeSourceExtension(id, spec) && compiled.has(encodeURIComponent(id))))) {
         for (const id of EXTENSION_NAMES) declarations += ` declare let ${id}: any; declare interface ${id} {}`;
     }
     const sources = new Map([['sdk.d.ts', declarations], ['project.ts', file.text]].map(([id, text]) =>
@@ -1005,7 +1009,8 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
     const projectDependencies = projectConfig?.dependencies ?? null;
     const unused = unusedDeclarations(file);
     if (unused.length) {
-        const error = unusedNameError(file, unused, projectDependencies);
+        const error = unusedNameError(file, unused, projectDependencies, new Set(Object.keys(projectFiles ?? {})
+            .filter(name => name.startsWith(EXTENSION_DIRECTORY)).map(name => name.split('/')[1])));
         if (error) throw new Error(`${at(error.start)} ${ts.flattenDiagnosticMessageText(error.messageText, ' ')}`);
         // Spaces keep every later position equal to its authored one.
         let live = '', offset = 0;
