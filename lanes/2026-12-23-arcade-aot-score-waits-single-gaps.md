@@ -60,6 +60,11 @@ and the PR gets one hosted qualification set.
 `verify-score-waits.mjs` compares 24 cases with pinned PXT, and `verify-music.mjs`
 gained a song velocity case.
 
+The full replay run found one older regression from #2978: tilemap and image sizes
+became fractional values in programs that also use sprite scales. It is fixed here and
+has a test. Four older replay failures remain and are not part of this
+batch: `modal-camera-shake`, `modal-projectiles`, `modal-animations` and `mutable-images`.
+
 - Done from the claim: everything except the projects below.
 - Added without being named in the claim: `game.waitAnyButton`, and Python classes
   that only hold numbers.
