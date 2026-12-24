@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // Mouse, wall clock, accelerometer and shading functions of the compiled-output backend.
-// Behaviour follows sim.js (browserEvents, ShaderMethods) and common-sim.js (Accelerometer).
+// Behaviour follows sim.js (browserEvents, ShaderMethods, radio) and common-sim.js (Accelerometer).
 #define _POSIX_C_SOURCE 200809L
 #include "core.h"
 
@@ -307,3 +307,20 @@ V px_SPIMethods_setMode(V spi, V mode) { (void)mode; need_spi(spi, "setMode"); r
 
 // The sensor stays at the middle of its range.
 V px_input_lightLevel(void) { return v_int(128); }
+
+// ---- radio: a console with no other console in range ----
+// Nothing arrives, so a handler never runs and the settings change nothing a program can read.
+#define RADIO_EVENTS 9
+#define RADIO_DATAGRAM 1
+
+V px_radio_onDataReceived(V handler) {
+    return px_pxtcore_registerWithDal(v_int(RADIO_EVENTS), v_int(RADIO_DATAGRAM), handler, UNDEF);
+}
+V px_radio_readRawPacket(void) { return UNDEF; }
+V px_radio_sendRawPacket(V buffer) { (void)buffer; return px_thread_pause(v_int(1)); }
+V px_radio_raiseEvent(V id, V event) { (void)id; (void)event; return UNDEF; }
+V px_radio_setGroup(V id) { (void)id; return UNDEF; }
+V px_radio_setTransmitPower(V power) { (void)power; return UNDEF; }
+V px_radio_setFrequencyBand(V band) { (void)band; return UNDEF; }
+V px_radio_on(void) { return UNDEF; }
+V px_radio_off(void) { return UNDEF; }

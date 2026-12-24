@@ -73,7 +73,7 @@ browserEvents.MouseLeft.onEvent(browserEvents.MouseButtonEvent.Pressed, (x, y) =
     }
 });
 
-test('Exceptions, long argument lists and pins follow the simulator', {skip: !probeReady(), timeout: 600000}, async () => {
+test('Exceptions, long argument lists, pins and radio follow the simulator', {skip: !probeReady(), timeout: 600000}, async () => {
     const directory = await mkdtemp(join(tmpdir(), 'bw-arcade-compiled-'));
     try {
         const names = Array.from({length: 20}, (_, index) => `n${index}`);
@@ -95,10 +95,13 @@ function sum (${names.map(name => `${name}: number`).join(', ')}) { return ${nam
 let caught = 0
 game.onUpdate(() => { try { [1, 2, 3].forEach(n => { if (n == 2) throw n }) } catch (e) { caught++ } })
 pins.pinByCfg(76)
+radio.setGroup(7)
+radio.onReceivedNumber(() => { caught = -1000 })
+radio.sendNumber(1)
 pause(200)
 throw [guarded(), nested(), sum(${names.map((_, index) => index).join(', ')}), caught > 3, pins.pinByCfg(76) == null].join(" ")
 `;
-        const c = await translateArcadeProject(project(main));
+        const c = await translateArcadeProject(project(main, {}, {device: '*', radio: '*'}));
         const {elfPath, work} = await buildCompiledProgram(c, join(directory, 'build'), compileCompiledRuntime(directory));
         const result = spawnSync(elfPath, ['--probe', work, 'wait=400'], {encoding: 'utf8', timeout: 20000,
             env: {...process.env, SDL_VIDEODRIVER: 'dummy', SDL_AUDIODRIVER: 'dummy', XDG_DATA_HOME: directory}});

@@ -3646,7 +3646,7 @@ SDK into `binary.js`, which uses a small, fixed set of statement forms.
 [`compiled/translate.mjs`](../scripts/probes/arcade-linux-aot/compiled/translate.mjs)
 turns that program into C. It links with a C version of the simulator's
 runtime: fibers, events and the clock (`core.c`), images (`images.c`), sound,
-settings and text prompts (`media.c`), mouse, date and accelerometer
+settings and text prompts (`media.c`), mouse, date, accelerometer and radio
 (`input.c`) and an SDL2 host (`host.c`).
 
 - **It is a fallback.** `build.mjs` and `audit-corpus.mjs` use it only for a
@@ -3662,8 +3662,9 @@ settings and text prompts (`media.c`), mouse, date and accelerometer
 - Settings and high scores are kept in the SDL preference directory, in a file
   named after the project's contents.
 
-Known differences: the device serial number is fixed, and a custom sound that
-repeats without end is refused. The accelerometer follows the mouse, as in the
+Known differences: the device serial number is fixed, a custom sound that
+repeats without end is refused, and radio packets go nowhere because no other
+console is in range. The accelerometer follows the mouse, as in the
 simulator: 200,000 seeded mouse steps gave the same readings and gestures.
 
 ## Arcade music
