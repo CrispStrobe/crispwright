@@ -11,8 +11,8 @@ import {
 } from '../scripts/probes/arcade-linux-aot/compiled/build.mjs';
 import {translateCompiledProgram} from '../scripts/probes/arcade-linux-aot/compiled/translate.mjs';
 
-const project = (main, more = {}) => ({
-    'pxt.json': JSON.stringify({name: 'compiled', dependencies: {device: '*'}, files: ['main.ts', ...Object.keys(more)]}),
+const project = (main, more = {}, dependencies = {device: '*'}) => ({
+    'pxt.json': JSON.stringify({name: 'compiled', dependencies, files: ['main.ts', ...Object.keys(more)]}),
     'main.ts': main,
     ...more
 });
@@ -48,17 +48,26 @@ const table: {[name: string]: number[]} = {odd: [1, 3], even: [2, 4]}
 next()
 scene.setBackgroundColor(pick(table["even"], n => n > next()))
 controller.A.onEvent(ControllerButtonEvent.Pressed, () => scene.setBackgroundColor(next() + 1))
-`));
+const runs = settings.readNumber("runs") || 0
+settings.writeNumber("runs", runs + 1)
+controller.B.onEvent(ControllerButtonEvent.Pressed, () => scene.setBackgroundColor(1 + runs))
+browserEvents.MouseLeft.onEvent(browserEvents.MouseButtonEvent.Pressed, (x, y) => scene.setBackgroundColor(x / 10 + y))
+`, {}, {device: '*', settings: '*', 'browser-events': '*'}));
         const {elfPath, work} = await buildCompiledProgram(c, join(directory, 'build'), compileCompiledRuntime(directory));
-        const result = spawnSync(elfPath, ['--probe', work, 'wait=100', 'a', 'wait=100'],
-            {env: {...process.env, SDL_VIDEODRIVER: 'dummy', SDL_AUDIODRIVER: 'dummy'}, encoding: 'utf8', timeout: 20000});
-        assert.equal(result.status, 0, result.stderr);
-        const frames = result.stdout.trim().split('\n').map(line => JSON.parse(line).frame);
-        assert.equal(frames.length, 4);
-        const color = async frame => (await readFile(join(work, `frame-${frame}.rgb`))).subarray(0, 3).toString('hex');
-        // Palette entries 4 and 5.
-        assert.equal(await color(frames[1]), 'ff8135');
-        assert.equal(await color(frames[3]), 'fff609');
+        const play = async commands => {
+            const result = spawnSync(elfPath, ['--probe', work, ...commands], {encoding: 'utf8', timeout: 20000, env: {...process.env,
+                SDL_VIDEODRIVER: 'dummy', SDL_AUDIODRIVER: 'dummy', XDG_DATA_HOME: directory, BW_ARCADE_PROBE_PERSIST_SCORES: '1'}});
+            assert.equal(result.status, 0, result.stderr);
+            const frames = result.stdout.trim().split('\n').map(line => JSON.parse(line).frame);
+            assert.equal(frames.length, commands.length + 1);
+            return Promise.all(frames.map(async frame =>
+                (await readFile(join(work, `frame-${frame}.rgb`))).subarray(0, 3).toString('hex')));
+        };
+        const colors = ['000000', 'ffffff', 'ff2121', 'ff93c4', 'ff8135', 'fff609', '249ca3', '78dc52', '003fad'];
+        const first = await play(['wait=100', 'a', 'wait=100', 'b', 'wait=100', 'pointer-down=1,60,2', 'wait=100']);
+        assert.deepEqual([1, 3, 5, 7].map(frame => colors.indexOf(first[frame])), [4, 5, 1, 8]);
+        const second = await play(['wait=100', 'b', 'wait=100']);
+        assert.equal(colors.indexOf(second[3]), 2, 'the first run saved a setting');
     } finally {
         await rm(directory, {recursive: true, force: true});
     }
