@@ -5205,7 +5205,10 @@ Programs can also use:
 - `readonly` and enum class fields, and class fields that hold lists of numbers,
   text, sprites or images
 - Sprite, Image, list and class fields that start unset, and class variables that
-  start without a value
+  start without a value; a program that reads through one before setting it stops,
+  as it does in PXT
+- a class that is never created, whose constructor is then left out without being
+  checked
 - calls on the class objects that a method or a list element returns
 - lists whose elements are calculated, without a written type
 - `uint8` and the other integer type names, `Math.tan`, and `switch` on text
