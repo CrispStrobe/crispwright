@@ -16,7 +16,7 @@ const STATIC = path.join(ROOT, 'packages/scratch-gui/static/makecode');
 const LIB = path.join(ROOT, 'overlay/scratch-gui/src/lib/bw-makecode');
 const {VENDORED_EXTENSIONS} = await import(path.join(LIB, 'extensions-vendored.js'));
 const {PXT_GLUE_JS, MICROBIT_DEFAULT_DEPENDENCIES, EXTENSION_TABLE, onDemandExtensions} = await import(path.join(LIB, 'pxt-runtime.js'));
-const {fetchMakeCodeExtensions, parseGithubSpec, unresolvedGithubDependencies, RAW_BASE} = await import(path.join(LIB, 'extension-fetch.js'));
+const {fetchMakeCodeExtensions, parseGithubSpec, projectDependencies, unresolvedGithubDependencies, RAW_BASE} = await import(path.join(LIB, 'extension-fetch.js'));
 
 globalThis.fetch = async url => { throw new Error(`network used in an offline test: ${url}`); };
 const SYNCED = fs.existsSync(path.join(STATIC, 'microbit/pxtworker.js'));
@@ -244,6 +244,22 @@ test('a fetched extension compiles in MakeCode\'s worker; without it the compile
     assert.equal(r.success, true, JSON.stringify(r.diagnostics.slice(0, 3)));
     assert.ok(r.outfiles['binary.js'].length > 1000, 'no simulator program');
     assert.equal(sb.bwMakeCode.netAttempts.length, before, 'the compile reached for the network');
+});
+
+test('an extension listed only under testDependencies is fetched and compiled, as in MakeCode', {skip}, async () => {
+    const files = {
+        'pxt.json': JSON.stringify({name: 'test-dependency', dependencies: MICROBIT_DEFAULT_DEPENDENCIES,
+            testDependencies: {core: '*', motor: 'github:example/motor-copy#v9'}, files: ['main.ts']}),
+        'main.ts': 'kitronik.motorOff(kitronik.Motors.Motor2)\n'
+    };
+    const dependencies = projectDependencies(JSON.parse(files['pxt.json']));
+    assert.deepEqual(dependencies, {...MICROBIT_DEFAULT_DEPENDENCIES, motor: 'github:example/motor-copy#v9'});
+    const {extensions} = await fetchMakeCodeExtensions({dependencies, target: 'microbit',
+        table: EXTENSION_TABLE, fetch: fakeGithub(publish('example/motor-copy', 'v9', kitronik))});
+    const sb = pxtSandbox();
+    await assert.rejects(sb.bwMakeCode.compile(files, {}), err => err.code === 'NO_EXTENSION' && /motor/.test(err.message));
+    const result = plain(await sb.bwMakeCode.compile(files, {extensions}));
+    assert.equal(result.success, true, JSON.stringify(result.diagnostics.slice(0, 3)));
 });
 
 

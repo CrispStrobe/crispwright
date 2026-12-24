@@ -110,7 +110,7 @@ missing or changed file stops the build, and an extension outside the lock is
 refused by name. PXT gets the same files, so both compile the same program.
 
 The repository holds hashes, not the extension sources. `"licence": null` marks
-the 48 extensions whose repository states no licence. A built program contains
+the 49 extensions whose repository states no licence. A built program contains
 the code of its extensions, so check their licences before passing it on.
 
 ## Corpus qualification

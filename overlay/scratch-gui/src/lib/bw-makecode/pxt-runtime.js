@@ -40,7 +40,7 @@
 import {makeCodeWorkerErrorEnvelope} from './dependency-diagnostics.js';
 import {BASE_LICENCES, emulatorBaseVerdict} from './base-licences.js';
 import {VENDORED_EXTENSIONS} from './extensions-vendored.js';
-import {fetchMakeCodeExtensions, unresolvedGithubDependencies} from './extension-fetch.js';
+import {fetchMakeCodeExtensions, projectDependencies, unresolvedGithubDependencies} from './extension-fetch.js';
 import {remoteExtensionsAllowed} from '../distribution-policy.js';
 
 /**
@@ -103,6 +103,12 @@ var bwMakeCode = {
     // github: dependencies too) or listed as unresolved — pxt then asks the
     // network for it, is refused and counted, and compile() names it.
     // \`extra\`: extensions fetched on demand for this compile (extension-fetch.js).
+    // pxt also loads the extensions the project itself lists under testDependencies.
+    projectDependencies: function (cfg) {
+        var deps = Object.assign({}, cfg.dependencies), more = cfg.testDependencies || {};
+        for (var id in more) if (more[id] !== '*') deps[id] = more[id];
+        return deps;
+    },
     resolveExtensions: function (deps, target, extra) {
         var table = bwMakeCode.extensions.concat(extra || []);
         var overrides = Object.create(null), requested = Object.create(null), unresolved = [], queue = [];
@@ -213,7 +219,7 @@ var bwMakeCode = {
         cfg.binaryonly = true;
         files = Object.assign({}, files, {'pxt.json': JSON.stringify(cfg, null, 4)});
         if (files['main.ts'] === undefined) files['main.ts'] = '';
-        var ext = bwMakeCode.resolveExtensions(cfg.dependencies, pxt.appTarget && pxt.appTarget.id, opts.extensions);
+        var ext = bwMakeCode.resolveExtensions(bwMakeCode.projectDependencies(cfg), pxt.appTarget && pxt.appTarget.id, opts.extensions);
         bwMakeCode.overrides = ext.overrides;
         var copts;
         try {
@@ -532,7 +538,7 @@ export async function resolveProjectInputsMakeCode({target,files,baseUrl,
 export async function onDemandExtensions (target, files, enabled, fetch, fetchOptions, signal) {
     signal?.throwIfAborted();
     let deps;
-    try { deps = JSON.parse(files['pxt.json']).dependencies || {}; } catch { return {extensions: [], refused: []}; }
+    try { deps = projectDependencies(JSON.parse(files['pxt.json'])); } catch { return {extensions: [], refused: []}; }
     if (!unresolvedGithubDependencies(deps, target, EXTENSION_TABLE).length) return {extensions: [], refused: []};
     if (!enabled) return {extensions: [], refused: [], disabled: true};
     const options = {...(fetch ? {fetch} : {}), ...fetchOptions};
