@@ -62,7 +62,7 @@ const referenceStart = reference.find(hasPinnedShip).t;
 const nativeZero = native.find(frame => frame.ms > nativeStart && !frame.sprites.some(sameShip)).ms;
 const referenceZero = reference.find(sample => sample.globals.game_over === 2).t;
 assert.equal(referenceAt(referenceStart).globals.challenge, 1.3);
-assert.equal(referenceStart - nativeStart, 40);
+assert.equal(nativeStart, referenceStart);
 assert.equal(referenceZero - referenceStart, nativeZero - nativeStart);
 assert.equal(nativeZero - nativeStart, 4000);
 

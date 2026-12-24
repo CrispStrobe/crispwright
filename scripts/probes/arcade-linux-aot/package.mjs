@@ -37,16 +37,20 @@ const previousCompilerPaths = [...new Set([...legacyCompilerPaths, ...previousRu
 const endingCompilerPaths = [...new Set([...previousCompilerPaths, ...endingRuntimeFiles, 'lower-movement.mjs'])].sort();
 const scoreCompilerPaths = [...new Set([...endingCompilerPaths, ...scoreRuntimeFiles])].sort();
 const scalarClassPredecessorPaths = [...new Set([...scoreCompilerPaths, ...runtimeFiles, 'lower-motion-values.mjs'])].sort();
-const compilerPaths = [...scalarClassPredecessorPaths, 'lower-scalar-classes.mjs'].sort();
+const inferredTypePredecessorPaths = [...scalarClassPredecessorPaths, 'lower-scalar-classes.mjs'].sort();
+const compilerPaths = [...inferredTypePredecessorPaths, 'lower-types.mjs'].sort();
+// These layouts can carry the authored project beside the merged script.
+const projectCompilerPaths = [compilerPaths, inferredTypePredecessorPaths];
 const packageLayouts = [
     {runtime: runtimeFiles, compiler: compilerPaths},
+    {runtime: runtimeFiles, compiler: inferredTypePredecessorPaths},
     {runtime: runtimeFiles, compiler: scalarClassPredecessorPaths},
     {runtime: scoreRuntimeFiles, compiler: scoreCompilerPaths},
     {runtime: endingRuntimeFiles, compiler: endingCompilerPaths},
     {runtime: previousRuntimeFiles, compiler: previousCompilerPaths},
     {runtime: legacyRuntimeFiles, compiler: legacyCompilerPaths}
 ].flatMap(layout => {
-    const sourcePaths = layout.compiler === compilerPaths ? [scriptSourcePath, projectSourcePath] : [scriptSourcePath];
+    const sourcePaths = projectCompilerPaths.includes(layout.compiler) ? [scriptSourcePath, projectSourcePath] : [scriptSourcePath];
     return sourcePaths.flatMap(sourcePath => {
         const paths = packagePaths(layout.runtime, sourcePath);
         if (sourcePath !== projectSourcePath) return [{...layout, sourcePath, paths}];
@@ -61,7 +65,7 @@ const archiveInventory = paths => ['arcade-app/', 'arcade-app/generated/', 'arca
     ...[...paths, 'manifest.json'].map(path => 'arcade-app/' + path)].sort();
 
 export function acceptsArcadeArchiveInventory (entries, sourcePath) {
-    return packageLayouts.some(candidate => candidate.compiler === compilerPaths && candidate.sourcePath === sourcePath &&
+    return packageLayouts.some(candidate => projectCompilerPaths.includes(candidate.compiler) && candidate.sourcePath === sourcePath &&
         same(entries, archiveInventory(candidate.paths)));
 }
 

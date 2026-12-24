@@ -8,7 +8,7 @@
 #include <uchar.h>
 
 #define ARCADE_MAX_TILE_OVERLAP_HANDLERS 64
-#define ARCADE_MAX_WORLD_MAPS 32
+#define ARCADE_MAX_WORLD_MAPS 256
 #define ARCADE_MAX_TILEMAP_COPY_BYTES ((size_t)64 * 1024 * 1024)
 
 struct arcade_list;
@@ -527,14 +527,17 @@ void game_player_show_life(unsigned player, bool visible);
 void game_player_on_life_zero(unsigned player, void (*callback)(void));
 void game_info_on_end(bool countdown, void (*callback)(void));
 extern const bool arcade_hud_handlers_wait;
+extern const bool arcade_destroyed_handlers_wait;
 extern const bool arcade_exact_schedule;
 void game_info_show(enum arcade_info_field field, bool visible);
 void game_info_color(enum arcade_info_color target, int32_t ink);
 int32_t game_info_get_color(enum arcade_info_color target);
 void game_info_heart(const struct arcade_image *heart);
+void game_player_color(unsigned player, enum arcade_info_color target, int32_t ink, const char *source, int line);
 void game_info_timer(int64_t milliseconds, bool relative);
+void game_info_timer_real(double seconds, bool relative);
 void game_info_stop_timer(void);
-int64_t game_info_countdown_ms(void);
+double game_info_countdown_ms(void);
 int32_t game_info_countdown(enum arcade_rounding rounding, const char *source, int line);
 
 struct arcade_button_queue { unsigned pending; bool active; };
@@ -571,6 +574,9 @@ void *game_frame_callback_locals(unsigned cursor);
 unsigned game_next_frame_callback(unsigned *cursor, uint64_t millis);
 void game_start_overlap_script(void (*run)(struct arcade_fiber *), size_t local_size, unsigned first, unsigned second);
 unsigned game_overlap_actor(const struct arcade_fiber *fiber, unsigned index);
+void game_start_lifecycle_script(void (*run)(struct arcade_fiber *), size_t local_size, unsigned slot);
+unsigned game_lifecycle_actor(const struct arcade_fiber *fiber);
+bool game_fiber_wait_for_lifecycle(struct arcade_fiber *fiber, unsigned step);
 void game_start_input_script(void (*run)(struct arcade_fiber *), const void *locals, size_t size);
 void game_start_tile_script(void (*run)(struct arcade_fiber *), const void *locals, size_t size);
 void game_start_fiber(void (*run)(struct arcade_fiber *), size_t local_size, bool repeat, bool immediate);
@@ -703,6 +709,7 @@ void game_pause_then(int32_t millis, void (*resume)(void));
 void game_after_frame_then(void (*resume)(void));
 void game_wait_until(bool (*condition)(const struct arcade_fiber *), int32_t timeout, void (*resume)(void));
 uint64_t game_runtime_ms(void);
+uint64_t game_control_millis(void);
 
 void game_poll_startup_quit(void);
 void arcade_start(void);

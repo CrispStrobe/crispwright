@@ -8,6 +8,7 @@
 #include <fcntl.h>
 #include <float.h>
 #include <inttypes.h>
+#include <limits.h>
 #include <math.h>
 #include <setjmp.h>
 #include <stdbool.h>
@@ -175,10 +176,14 @@ static bool sprite_is_scaled(const struct arcade_sprite *sprite) {
 
 // Only sprites still attached to a scene appear here, in creation order.
 static unsigned creation_order[MAX_SPRITES], draw_count;
+// PXT sorts its scene list only when it draws after a z change. New sprites join at the end.
+static unsigned scene_order[MAX_SPRITES];
+static bool scene_needs_sorting;
 static uint64_t sprite_generation;
 static const struct arcade_sprite_ref *const *global_sprite_bindings;
 static size_t global_sprite_binding_count;
 static bool sprite_is_retained(unsigned slot, bool closing_dialog);
+static bool program_keeps_sprite(struct arcade_sprite_ref ref);
 static bool callback_keeps_sprite(struct arcade_sprite_ref ref);
 static bool list_keeps_sprite(struct arcade_sprite_ref ref);
 enum { MAX_OVERLAP_HANDLERS = 4096, MAX_PHYSICS_STEPS = MAX_TIME_STEP * MAX_SPEED / 2000 };
@@ -338,10 +343,11 @@ struct arcade_player_hud {
     enum arcade_life_visibility life_visibility;
     bool score_set, score_hidden, marker_set, marker_visible;
     void (*life_zero)(void);
+    int32_t colors[3];
 };
 static struct arcade_hud {
     uint64_t generation;
-    int64_t deadline;
+    double deadline;
     struct arcade_player_hud players[ARCADE_PLAYERS];
     bool multiplayer, timer_active, game_over;
     bool visible[3], visibility_set[2];
@@ -354,7 +360,9 @@ static struct arcade_hud {
         void (*callback)(void);
     } score_handlers[MAX_SCORE_HANDLERS];
     unsigned score_count, score_depth;
-} hud = {.colors = {3, 1, 3}};
+} hud = {.colors = {3, 1, 3}, .players = {
+    {.colors = {1, 2, 1}}, {.colors = {1, 8, 1}}, {.colors = {1, 4, 1}}, {.colors = {1, 7, 1}}
+}};
 
 // A HUD handler runs inside the scene's sprite pass. While it waits, PXT keeps
 // the half-drawn screen private and displays the last finished frame.
@@ -375,6 +383,7 @@ int32_t game_screen_dimension(bool horizontal) {
 }
 
 void game_z(unsigned slot, int32_t z) {
+    scene_needs_sorting |= sprites[slot].z != z;
     sprites[slot].z = z;
 }
 
@@ -552,6 +561,14 @@ void game_info_color(enum arcade_info_color target, int32_t ink) {
     hud.colors[target] = ink < 0 ? 0 : ink > 15 ? 15 : ink;
 }
 
+void game_player_color(unsigned player, enum arcade_info_color target, int32_t ink, const char *source, int line) {
+    if (ink < 0 || ink > 15) {
+        fprintf(stderr, "%s:%d: Use an Arcade player color from 0 to 15.\n", source, line);
+        exit(EXIT_FAILURE);
+    }
+    hud.players[player - 1].colors[target] = ink;
+}
+
 int32_t game_info_get_color(enum arcade_info_color target) {
     init_hud();
     const int32_t defaults[] = {3, 1, 3};
@@ -565,21 +582,30 @@ void game_info_heart(const struct arcade_image *heart) {
 
 static uint64_t hud_clock(void);
 
-int64_t game_info_countdown_ms(void) {
+double game_info_countdown_ms(void) {
     init_hud();
-    return hud.timer_active && hud.deadline ? hud.deadline - (int64_t)hud_clock() : 0;
+    return hud.timer_active && hud.deadline ? hud.deadline - (double)hud_clock() : 0;
+}
+
+static void start_countdown(double duration) {
+    if (!(duration >= INT32_MIN && duration <= INT32_MAX)) {
+        SDL_SetError("Arcade countdown must fit in signed 32-bit milliseconds");
+        fail("Set Arcade countdown");
+    }
+    hud.deadline = (double)hud_clock() + duration;
+    hud.timer_active = true;
+    hud.visible[ARCADE_INFO_COUNTDOWN] = true;
 }
 
 void game_info_timer(int64_t milliseconds, bool relative) {
     init_hud();
-    const int64_t duration = (relative ? game_info_countdown_ms() : 0) + milliseconds;
-    if (duration < INT32_MIN || duration > INT32_MAX) {
-        SDL_SetError("Arcade countdown must fit in signed 32-bit milliseconds");
-        fail("Set Arcade countdown");
-    }
-    hud.deadline = (int64_t)hud_clock() + duration;
-    hud.timer_active = true;
-    hud.visible[ARCADE_INFO_COUNTDOWN] = true;
+    start_countdown((relative ? game_info_countdown_ms() : 0) + (double)milliseconds);
+}
+
+// The SDK keeps the fraction of a millisecond that a calculated duration has.
+void game_info_timer_real(double seconds, bool relative) {
+    init_hud();
+    start_countdown(((relative ? game_info_countdown_ms() / 1000 : 0) + seconds) * 1000);
 }
 
 void game_info_stop_timer(void) {
@@ -589,23 +615,23 @@ void game_info_stop_timer(void) {
 }
 
 int32_t game_info_countdown(enum arcade_rounding rounding, const char *source, int line) {
-    const int64_t millis = game_info_countdown_ms();
+    const double seconds = game_info_countdown_ms() / 1000;
     switch (rounding) {
     case ARCADE_TRUNC:
-        return arcade_checked_number(millis / 1000, source, line);
+        return arcade_checked_number((int64_t)seconds, source, line);
     case ARCADE_FLOOR:
-        return arcade_checked_number(floor_divide(millis, 1000), source, line);
+        return arcade_checked_number((int64_t)floor(seconds), source, line);
     case ARCADE_CEIL:
-        return arcade_checked_number(-floor_divide(-millis, 1000), source, line);
+        return arcade_checked_number((int64_t)ceil(seconds), source, line);
     case ARCADE_ROUND:
-        return arcade_checked_number(floor_divide(millis + 500, 1000), source, line);
+        return arcade_checked_number((int64_t)floor(seconds + 0.5), source, line);
     default:
-        if (millis % 1000) {
+        if (seconds != trunc(seconds)) {
             fprintf(stderr, "%s:%d: Round a fractional Arcade countdown with Math.floor, Math.ceil or Math.round.\n",
                 source, line);
             exit(EXIT_FAILURE);
         }
-        return arcade_checked_number(millis / 1000, source, line);
+        return arcade_checked_number((int64_t)seconds, source, line);
     }
 }
 
@@ -1022,13 +1048,86 @@ static void dispatch_sprite_event(unsigned slot, const struct lifecycle_handler 
     borrowed_overlap_slots = previous_borrows;
 }
 
+// PXT runs destroyed handlers inside the script or frame that destroys the sprite.
+// One that waits holds the later handlers, the later sprites of the same request
+// and the script after them.
+enum { MAX_LIFECYCLE_CHAINS = 64 };
+struct lifecycle_chain {
+    void (*callbacks[MAX_LIFECYCLE_HANDLERS + 1])(unsigned);
+    struct arcade_sprite_ref sprite;
+    struct arcade_sprite_ref *remaining;
+    struct arcade_fiber *handler, *waiter;
+    unsigned next, count, remaining_count;
+    bool active, in_frame;
+};
+static struct lifecycle_chain lifecycle_chains[MAX_LIFECYCLE_CHAINS];
+// The chain whose handler starts now, and one that still needs its script to wait.
+static struct lifecycle_chain *lifecycle_chain, *pending_lifecycle;
+static bool frame_destroys_sprites;
+
+static bool lifecycle_keeps_slot(unsigned slot) {
+    for (unsigned index = 0; index < MAX_LIFECYCLE_CHAINS; index++) {
+        const struct lifecycle_chain *chain = &lifecycle_chains[index];
+        if (chain->active && chain->sprite.slot == slot) return true;
+    }
+    return false;
+}
+
+static void require_finished_lifecycle(void) {
+    if (!pending_lifecycle) return;
+    SDL_SetError("An Arcade destroyed callback waited where the running operation cannot wait for it");
+    fail("Destroy Arcade sprite");
+}
+
+// Return true when every handler of this sprite has finished.
+static bool run_lifecycle_chain(struct lifecycle_chain *chain) {
+    struct lifecycle_chain *previous = lifecycle_chain;
+    const struct sprite_slots previous_borrows = borrowed_overlap_slots;
+    add_slot(&borrowed_overlap_slots, chain->sprite.slot);
+    lifecycle_chain = chain;
+    while (!hud.game_over && !chain->handler && chain->next < chain->count) {
+        chain->callbacks[chain->next++](chain->sprite.slot);
+    }
+    lifecycle_chain = previous;
+    borrowed_overlap_slots = previous_borrows;
+    if (chain->handler) return false;
+    chain->active = false;
+    return true;
+}
+
 // A sprite's own handler runs before the handlers of its kind.
 static void dispatch_sprite_destroyed(unsigned slot, unsigned depth) {
-    if (sprites[slot].destroy_handler) {
-        const struct lifecycle_handler own = {sprites[slot].kind, sprites[slot].destroy_handler};
-        dispatch_sprite_event(slot, &own, 1);
+    const struct lifecycle_handlers *events = &sprite_events[depth];
+    const int32_t kind = sprites[slot].kind;
+    if (!arcade_destroyed_handlers_wait) {
+        if (sprites[slot].destroy_handler) {
+            const struct lifecycle_handler own = {kind, sprites[slot].destroy_handler};
+            dispatch_sprite_event(slot, &own, 1);
+        }
+        dispatch_sprite_event(slot, events->destroyed, events->destroyed_count);
+        return;
     }
-    dispatch_sprite_event(slot, sprite_events[depth].destroyed, sprite_events[depth].destroyed_count);
+    struct lifecycle_chain *chain = NULL;
+    for (unsigned index = 0; index < MAX_LIFECYCLE_CHAINS && !chain; index++) {
+        if (!lifecycle_chains[index].active) chain = &lifecycle_chains[index];
+    }
+    if (!chain) {
+        SDL_SetError("Arcade reached its limit of waiting destroyed callbacks");
+        fail("Destroy Arcade sprite");
+    }
+    *chain = (struct lifecycle_chain){.active = true, .sprite = game_capture_sprite(slot),
+        .in_frame = frame_destroys_sprites};
+    if (sprites[slot].destroy_handler) chain->callbacks[chain->count++] = sprites[slot].destroy_handler;
+    for (unsigned index = 0; index < events->destroyed_count; index++) {
+        if (events->destroyed[index].kind == kind) chain->callbacks[chain->count++] = events->destroyed[index].callback;
+    }
+    frame_destroys_sprites = false;
+    const bool finished = run_lifecycle_chain(chain);
+    frame_destroys_sprites = chain->in_frame;
+    if (!finished && !chain->in_frame) {
+        require_finished_lifecycle();
+        pending_lifecycle = chain;
+    }
 }
 
 void game_on_sprite_destroyed(unsigned slot, void (*callback)(unsigned)) {
@@ -1050,8 +1149,11 @@ static unsigned find_kind_membership(const struct scene_kinds *scene, unsigned s
 }
 
 static void forget_overlap_slot(unsigned slot);
+static void retire_sprite(unsigned slot, bool notify);
 
 static void create_sprite(unsigned slot, int width, int height, const unsigned char *pixels, int32_t kind, bool notify) {
+    // Assigning a new sprite replaces a destroyed one that the program could still read.
+    if (slot < ARCADE_NAMED_SPRITES && sprites[slot].detached && sprites[slot].destroyed) retire_sprite(slot, false);
     if (slot >= MAX_SPRITES || sprites[slot].alive || draw_count == MAX_SPRITES) {
         SDL_SetError("Arcade sprite slot cannot be reused while live");
         fail("Create Arcade sprite");
@@ -1071,6 +1173,7 @@ static void create_sprite(unsigned slot, int width, int height, const unsigned c
     };
     game_set_sprite_kind(slot, kind);
     game_image(slot, width, height, pixels);
+    scene_order[draw_count] = slot;
     creation_order[draw_count++] = slot;
     if (notify) {
         const struct lifecycle_handlers *events = &sprite_events[sprites[slot].dialog_depth];
@@ -1198,8 +1301,6 @@ void game_track_sprite_bindings(const struct arcade_sprite_ref *const *bindings,
     global_sprite_binding_count = count;
 }
 
-static void retire_sprite(unsigned slot, bool notify);
-
 static bool suspended_tile_contact_keeps_slot(unsigned slot) {
     if (root_tile_chain.suspended && root_tile_chain.sprite.slot == slot) return true;
     for (size_t index = 0; index < sizeof other_tile_chains / sizeof *other_tile_chains; index++) {
@@ -1214,6 +1315,7 @@ static struct arcade_sprite_ref reserve_sprite_slot(const char *source, int line
     for (unsigned slot = ARCADE_NAMED_SPRITES; slot < MAX_SPRITES; slot++) {
         if (slot_present(&borrowed_overlap_slots, slot) ||
                 (waiting_overlap_scripts && overlap_script_keeps_slot(slot)) ||
+                (arcade_destroyed_handlers_wait && lifecycle_keeps_slot(slot)) ||
                 suspended_tile_contact_keeps_slot(slot)) continue;
         if (sprites[slot].detached && !sprite_is_retained(slot, false)) retire_sprite(slot, false);
         if (!sprites[slot].alive) {
@@ -1316,11 +1418,16 @@ void game_set_sprite_kind(unsigned slot, int32_t kind) {
 
 static unsigned char *retire_status(unsigned slot);
 
-static void unlink_sprite(unsigned slot) {
+static void remove_from_order(unsigned *order, unsigned slot) {
     unsigned index = 0;
-    while (creation_order[index] != slot) index++;
+    while (order[index] != slot) index++;
+    memmove(&order[index], &order[index + 1], (draw_count - index - 1) * sizeof(*order));
+}
+
+static void unlink_sprite(unsigned slot) {
+    remove_from_order(creation_order, slot);
+    remove_from_order(scene_order, slot);
     draw_count--;
-    memmove(&creation_order[index], &creation_order[index + 1], (draw_count - index) * sizeof(*creation_order));
 }
 
 static void unlink_sprite_memberships(unsigned slot) {
@@ -1384,8 +1491,8 @@ static void destroy_sprite_in_scene(unsigned slot) {
     const unsigned depth = current_dialog_depth();
     if (sprite->detached || sprite->dialog_depth == depth) {
         const struct arcade_sprite_ref ref = game_capture_sprite(slot);
-        if (callback_keeps_sprite(ref) || list_keeps_sprite(ref)) {
-            // Keep the object readable by closures after removing it from the scene.
+        if (slot < ARCADE_NAMED_SPRITES || program_keeps_sprite(ref)) {
+            // The program can still read the object after it leaves the scene.
             unlink_sprite_memberships(slot);
             if (!sprite->detached) unlink_sprite(slot);
             sprite->detached = sprite->destroyed = true;
@@ -1426,6 +1533,23 @@ unsigned game_count_sprites(int32_t kind) {
     return count;
 }
 
+static void destroy_sprite_refs(const struct arcade_sprite_ref *order, unsigned count) {
+    for (unsigned index = 0; index < count; index++) {
+        if (!live_sprite_ref(order[index])) continue;
+        game_destroy(order[index].slot);
+        if (!pending_lifecycle || index + 1 == count) continue;
+        struct lifecycle_chain *chain = pending_lifecycle;
+        chain->remaining_count = count - index - 1;
+        chain->remaining = malloc(chain->remaining_count * sizeof(*chain->remaining));
+        if (!chain->remaining) {
+            SDL_OutOfMemory();
+            fail("Destroy Arcade sprites");
+        }
+        memcpy(chain->remaining, order + index + 1, chain->remaining_count * sizeof(*chain->remaining));
+        return;
+    }
+}
+
 static void destroy_sprites_of_kind(int32_t kind, bool animated, enum arcade_effect effect, int32_t duration) {
     if (kind < 0) return;
     struct arcade_sprite_ref order[MAX_SPRITES];
@@ -1435,10 +1559,12 @@ static void destroy_sprites_of_kind(int32_t kind, bool animated, enum arcade_eff
         const struct kind_membership member = scene->entries[index];
         if (in_kind_set(member, kind)) order[count++] = game_capture_sprite(member.slot);
     }
+    if (!animated) {
+        destroy_sprite_refs(order, count);
+        return;
+    }
     for (unsigned index = 0; index < count; index++) {
-        if (!live_sprite_ref(order[index])) continue;
-        if (animated) game_destroy_effect(order[index].slot, effect, duration);
-        else game_destroy(order[index].slot);
+        if (live_sprite_ref(order[index])) game_destroy_effect(order[index].slot, effect, duration);
     }
 }
 
@@ -2418,7 +2544,10 @@ static enum axis_wall_response collide_axis(unsigned slot, const struct arcade_t
     for (unsigned i = 0; i < count && blocks_on_wall(sprite); i++) {
         dispatch_wall_hits(slot, hits[i].column, hits[i].row, hits[i].color);
     }
-    if (sprite->flags & ARCADE_DESTROY_ON_WALL) game_destroy(slot);
+    if (sprite->flags & ARCADE_DESTROY_ON_WALL) {
+        game_destroy(slot);
+        require_finished_lifecycle();
+    }
     if (!blocks_on_wall(sprite)) return WALL_NONE;
     int32_t *speed = horizontal ? &sprite->vx_fp : &sprite->vy_fp;
     // The callback owns its velocity write. If it still points into the
@@ -2741,14 +2870,9 @@ static int32_t *motion_rate(unsigned slot, bool horizontal, bool friction) {
 }
 
 void game_set_motion_rate(unsigned slot, bool horizontal, bool friction, double rate) {
-    // PXT multiplies Fx8 rates by the capped 100 ms frame time with Math.imul.
-    enum { RATE_LIMIT = INT32_MAX / SUBPIXELS / MAX_TIME_STEP };
     if (friction && rate < 0) rate = 0;
-    if (!isfinite(rate) || rate < -RATE_LIMIT || rate > RATE_LIMIT) {
-        SDL_SetError("Arcade acceleration or friction is outside the guarded fixed-point range");
-        fail("Set Arcade sprite motion rate");
-    }
-    *motion_rate(slot, horizontal, friction) = (int32_t)(SUBPIXELS * rate);
+    // PXT stores rates as Fx8, so a very large rate wraps to 32 bits.
+    *motion_rate(slot, horizontal, friction) = game_to_int32(SUBPIXELS * rate);
 }
 
 double game_sprite_motion_rate(unsigned slot, bool horizontal, bool friction) {
@@ -3033,14 +3157,19 @@ static int32_t clamp_velocity(int64_t speed) {
     return (int32_t)smaller64(larger64(speed, -MAX_SPEED * SUBPIXELS), MAX_SPEED * SUBPIXELS);
 }
 
+// PXT multiplies Fx8 rates by the frame time with Math.imul, which wraps to 32 bits.
+static int32_t speed_change(int32_t rate, int millis) {
+    return (int32_t)((uint32_t)rate * (uint32_t)millis) / 1000;
+}
+
 static int integrate_axis(int32_t *speed, int32_t acceleration, int32_t friction, int millis) {
     const int32_t previous = clamp_velocity(*speed);
     int64_t next = *speed;
     if (acceleration) {
-        next += acceleration * millis / 1000;
+        next += speed_change(acceleration, millis);
     } else if (friction) {
-        const int drag = friction * millis / 1000;
-        next = next < 0 ? smaller64(0, next + drag) : larger64(0, next - drag);
+        const int32_t drag = speed_change(friction, millis);
+        next = next < drag ? smaller64(0, next + drag) : next > drag ? larger64(0, next - drag) : 0;
     }
     *speed = clamp_velocity(next);
     // PXT averages the entering and leaving speeds with a truncated half-frame duration.
@@ -3359,7 +3488,7 @@ struct arcade_music_voice {
 static struct arcade_music_voice music_voices[MUSIC_VOICES];
 static struct arcade_music_waiter music_ready[MUSIC_WAITERS];
 static void resume_music_fiber(struct arcade_fiber *fiber, bool under_dialog);
-static void finish_frame_state(uint64_t delta);
+static bool finish_frame_state(uint64_t delta);
 static unsigned music_ready_count, music_starts, music_completions, music_stops;
 static uint64_t music_order;
 static int32_t music_volume = 128;
@@ -4484,7 +4613,6 @@ static void draw_score(SDL_Renderer *renderer) {
 }
 
 static void draw_multiplayer_hud(SDL_Renderer *renderer) {
-    static const unsigned inks[ARCADE_PLAYERS] = {2, 8, 4, 7};
     static const unsigned char heart_pixels[] = {
         0, 0, 1, 0, 1, 0, 0, 0, 1, 2, 1, 4, 1, 0, 0, 1, 2, 4, 2, 1, 0,
         0, 0, 1, 2, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0
@@ -4495,6 +4623,8 @@ static void draw_multiplayer_hud(SDL_Renderer *renderer) {
     enum { FONT_HEIGHT = 5, MARKER_WIDTH = HUD_CHARACTER_WIDTH + 1, TIMES_WIDTH = 3 };
     for (unsigned index = 0; index < ARCADE_PLAYERS; index++) {
         const struct arcade_player_hud *status = &hud.players[index];
+        const unsigned border = status->colors[ARCADE_INFO_BORDER], ink = status->colors[ARCADE_INFO_FONT];
+        const unsigned background = status->colors[ARCADE_INFO_BACKGROUND];
         const bool show_score = status->score_set && !status->score_hidden;
         // Multiplayer keeps the zero banner after the SDK clears the
         // live value. hasLife() is false at that point.
@@ -4515,23 +4645,25 @@ static void draw_multiplayer_hud(SDL_Renderer *renderer) {
         const int x = right ? WIDTH - width : 0;
         const int y = bottom ? HEIGHT - height : 0;
         if (width) {
-            hud_box(renderer, x, y, width, height, 1);
-            hud_box(renderer, x + 1, y + 1, width - 2, height - 2, inks[index]);
+            hud_box(renderer, x, y, width, height, border);
+            hud_box(renderer, x + 1, y + 1, width - 2, height - 2, background);
         }
-        if (show_score) hud_text(renderer, value, x + 2 + (right ? width - score_width : 0), y + 2, true, 1);
+        if (show_score) hud_text(renderer, value, x + 2 + (right ? width - score_width : 0), y + 2, true, ink);
         if (show_life) {
             const int life_x = x + 1 + (right ? width - life_width : 0);
             const int life_y = y + 2 + (show_score ? FONT_HEIGHT + 1 : 0);
             draw_image(renderer, heart->width, heart->height, heart->pixels, life_x, life_y, true);
-            draw_image(renderer, TIMES_WIDTH, 3, times_pixels, life_x + heart->width, life_y + 1, true);
-            hud_text(renderer, life, life_x + heart->width + TIMES_WIDTH + 1, life_y, true, 1);
+            unsigned char times[sizeof(times_pixels)];
+            for (unsigned cell = 0; cell < sizeof(times); cell++) times[cell] = times_pixels[cell] ? ink : 0;
+            draw_image(renderer, TIMES_WIDTH, 3, times, life_x + heart->width, life_y + 1, true);
+            hud_text(renderer, life, life_x + heart->width + TIMES_WIDTH + 1, life_y, true, ink);
         }
         if (show_marker) {
             const int marker_x = right ? x - MARKER_WIDTH + (width > 0) : x + width - (width > 0);
             const int marker_y = y - (!width && bottom ? 3 : 0);
             const int marker_height = height > FONT_HEIGHT + 2 ? height : FONT_HEIGHT + 2;
-            hud_box(renderer, marker_x, marker_y, MARKER_WIDTH, marker_height, 1);
-            hud_text(renderer, marker, marker_x + 1, marker_y + marker_height / 2 - FONT_HEIGHT / 2, true, inks[index]);
+            hud_box(renderer, marker_x, marker_y, MARKER_WIDTH, marker_height, border);
+            hud_text(renderer, marker, marker_x + 1, marker_y + marker_height / 2 - FONT_HEIGHT / 2, true, background);
         }
     }
 }
@@ -6004,7 +6136,9 @@ static void position_legacy_speech(struct arcade_sprite *owner, struct arcade_le
     const int64_t x = relative ? 0 : view->draw_x * SUBPIXELS;
     const int64_t y = relative ? 0 : view->draw_y * SUBPIXELS;
     const int64_t half_width = bubble->width * HALF_PIXEL;
-    bubble->z = game_to_int32((double)owner->z + 1);
+    const int32_t bubble_z = game_to_int32((double)owner->z + 1);
+    scene_needs_sorting |= bubble->z != bubble_z;
+    bubble->z = bubble_z;
     bubble->x_fp = owner->x_fp;
     bubble->y_fp = owner_top + (speech->owner_ink_top - bubble->height / 2 - 2) * SUBPIXELS;
     if (owner->x_fp + owner->width * HALF_PIXEL >= x && owner->y_fp + owner->height * HALF_PIXEL >= y &&
@@ -6444,7 +6578,7 @@ static void run_hud_events(SDL_Renderer *renderer, unsigned first_player) {
     if (hud_wait.active) return;
     if (hud.timer_active && hud.visible[ARCADE_INFO_COUNTDOWN]) {
         const uint64_t display_time = hud.game_over ? frame_millis : hud_clock();
-        const int64_t remaining = hud.deadline - (int64_t)display_time;
+        const double remaining = hud.deadline - (double)display_time;
         draw_countdown(renderer, remaining > 0 ? (int32_t)remaining : 0);
         if (dispatching && !dialog.active && !hud.game_over && remaining <= 0) {
             remember_frame(renderer);
@@ -6588,6 +6722,23 @@ void game_render_print(void *target, const char16_t *text, int32_t x, int32_t y,
 
 enum render_kind { RENDER_SPRITE, RENDER_PARTICLE, RENDER_CALLBACK, RENDER_SCROLL };
 struct render_entry {unsigned slot; int32_t z; uint64_t generation; enum render_kind kind;};
+
+static void sort_scene_order(void) {
+    if (!scene_needs_sorting) return;
+    scene_needs_sorting = false;
+    for (unsigned index = 1; index < draw_count; index++) {
+        const unsigned slot = scene_order[index];
+        const struct arcade_sprite *sprite = &sprites[slot];
+        unsigned position = index;
+        while (position) {
+            const struct arcade_sprite *before = &sprites[scene_order[position - 1]];
+            if (before->z < sprite->z || (before->z == sprite->z && before->generation < sprite->generation)) break;
+            scene_order[position] = scene_order[position - 1];
+            position--;
+        }
+        scene_order[position] = slot;
+    }
+}
 static struct render_pass {
     struct render_entry items[MAX_SPRITES + MAX_EFFECT_SOURCES + MAX_RENDER_CALLBACKS + ARCADE_SCROLL_LAYERS];
     unsigned count, next;
@@ -6711,6 +6862,7 @@ static void draw(SDL_Renderer *renderer, uint64_t delta) {
         }
         items[position] = entry;
     }
+    sort_scene_order();
     render_pass.count = count;
     render_pass.next = 0;
     render_pass.generation = sprite_generation;
@@ -6736,26 +6888,63 @@ static void read_hud_screen(SDL_Renderer *renderer, uint32_t *pixels) {
     }
 }
 
+static bool frame_holds_lifecycle(void);
+
 uint64_t game_runtime_ms(void) {
     return scene_millis;
 }
 
-static void expire_sprites(uint64_t delta) {
-    for (unsigned index = 0; index < draw_count;) {
-        const unsigned slot = creation_order[index];
+// Unlike the scene clock, this one keeps running under dialogs and between frames.
+uint64_t game_control_millis(void) {
+    return input_arrival_millis != UINT64_MAX ? input_arrival_millis : clock_millis;
+}
+
+// A destroyed handler that waits holds the frame here. The next pass continues
+// with the sprite after the destroyed one.
+static struct {
+    bool held;
+    unsigned index;
+} frame_state;
+
+static bool sprite_is_offscreen(const struct arcade_sprite *sprite, int64_t camera_x, int64_t camera_y) {
+    const bool relative = (sprite->flags & ARCADE_RELATIVE_TO_CAMERA) != 0;
+    const int64_t x = sprite->x_fp - (relative ? 0 : camera_x * SUBPIXELS);
+    const int64_t y = sprite->y_fp - (relative ? 0 : camera_y * SUBPIXELS);
+    const int half_width = sprite_half_width(sprite), half_height = sprite_half_height(sprite);
+    return x + half_width < 0 || y + half_height < 0 ||
+        x - half_width > WIDTH * SUBPIXELS || y - half_height > HEIGHT * SUBPIXELS;
+}
+
+static bool expires(struct arcade_sprite *sprite, uint64_t delta) {
+    if (!sprite->has_lifespan) return false;
+    if (sprite->lifespan_ms <= 0 || delta >= (uint64_t)sprite->lifespan_ms) return true;
+    sprite->lifespan_ms -= (int32_t)delta;
+    return false;
+}
+
+// PXT walks its scene list by index while handlers remove sprites from it, so the
+// sprite after a removed one waits for the next frame.
+static bool update_sprite_lifetimes(uint64_t delta) {
+    for (unsigned index = frame_state.held ? frame_state.index : 0; index < draw_count; index++) {
+        const unsigned slot = scene_order[index];
         struct arcade_sprite *sprite = &sprites[slot];
-        if (sprite->has_lifespan) {
-            if (sprite->lifespan_ms <= 0 || delta >= (uint64_t)sprite->lifespan_ms) {
-                const uint64_t generation = sprite->generation;
-                sprite->has_lifespan = sprite->destroying = false;
-                destroy_sprite_in_scene(slot);
-                if (sprite->alive && sprite->generation == generation) index++;
-                continue;
-            }
-            sprite->lifespan_ms -= (int32_t)delta;
+        frame_destroys_sprites = true;
+        if (expires(sprite, delta)) {
+            sprite->has_lifespan = sprite->destroying = false;
+            destroy_sprite_in_scene(slot);
+        } else if (sprite->dialog_depth == 0 && (sprite->flags & ARCADE_AUTO_DESTROY) && !sprite->destroying &&
+                sprite_is_offscreen(sprite, camera.rendered_x, camera.rendered_y)) {
+            game_destroy(slot);
         }
-        index++;
+        frame_destroys_sprites = false;
+        if (frame_holds_lifecycle()) {
+            frame_state.held = true;
+            frame_state.index = index + 1;
+            return false;
+        }
     }
+    frame_state.held = false;
+    return true;
 }
 
 static void destroy_offscreen_sprites(unsigned depth, int64_t camera_x, int64_t camera_y) {
@@ -6763,14 +6952,7 @@ static void destroy_offscreen_sprites(unsigned depth, int64_t camera_x, int64_t 
         const unsigned slot = creation_order[index];
         const struct arcade_sprite *sprite = &sprites[slot];
         if (sprite->dialog_depth != depth || !(sprite->flags & ARCADE_AUTO_DESTROY) || sprite->destroying) continue;
-        const bool relative = (sprite->flags & ARCADE_RELATIVE_TO_CAMERA) != 0;
-        const int64_t x = sprite->x_fp - (relative ? 0 : camera_x * SUBPIXELS);
-        const int64_t y = sprite->y_fp - (relative ? 0 : camera_y * SUBPIXELS);
-        const int half_width = sprite_half_width(sprite), half_height = sprite_half_height(sprite);
-        if (x + half_width < 0 || y + half_height < 0 ||
-            x - half_width > WIDTH * SUBPIXELS || y - half_height > HEIGHT * SUBPIXELS) {
-            game_destroy(slot);
-        }
+        if (sprite_is_offscreen(sprite, camera_x, camera_y)) game_destroy(slot);
     }
 }
 
@@ -6862,6 +7044,7 @@ struct arcade_fiber {
     struct arcade_saved_call *saved_calls;
     struct tile_contact_chain *tile_chain;
     struct input_event_chain *input_chain;
+    struct lifecycle_chain *lifecycle;
     struct arcade_fiber **pending_timer;
     struct arcade_sprite_ref overlap[2];
     size_t local_size;
@@ -6923,6 +7106,18 @@ static bool fiber_keeps_sprite(const struct arcade_fiber *fiber, struct arcade_s
     return locals_keep_sprite(fiber, fiber->locals, ref);
 }
 
+static bool program_keeps_sprite(struct arcade_sprite_ref ref) {
+    for (size_t index = 0; index < global_sprite_binding_count; index++) {
+        if (same_sprite(*global_sprite_bindings[index], ref)) return true;
+    }
+    if (callback_keeps_sprite(ref) || list_keeps_sprite(ref)) return true;
+    if (fiber_keeps_sprite(&frame_script, ref) || fiber_keeps_sprite(&startup_script, ref)) return true;
+    for (unsigned index = 0; index < MAX_FIBERS; index++) {
+        if (fiber_keeps_sprite(&fibers[index], ref)) return true;
+    }
+    return false;
+}
+
 static bool sprite_is_retained(unsigned slot, bool closing_dialog) {
     if (slot < ARCADE_NAMED_SPRITES || camera.follow == (int)slot) return true;
     if (!closing_dialog && dialog.active && dialog.camera.follow == (int)slot) return true;
@@ -6936,14 +7131,7 @@ static bool sprite_is_retained(unsigned slot, bool closing_dialog) {
             if (scene->entries[index].slot == slot) return true;
         }
     }
-    for (size_t index = 0; index < global_sprite_binding_count; index++) {
-        if (same_sprite(*global_sprite_bindings[index], ref)) return true;
-    }
-    if (callback_keeps_sprite(ref) || list_keeps_sprite(ref)) return true;
-    if (fiber_keeps_sprite(&frame_script, ref) || fiber_keeps_sprite(&startup_script, ref)) return true;
-    for (unsigned index = 0; index < MAX_FIBERS; index++) {
-        if (fiber_keeps_sprite(&fibers[index], ref)) return true;
-    }
+    if (program_keeps_sprite(ref)) return true;
     for (unsigned depth = 0; depth <= MAX_DIALOG_DEPTH; depth++) {
         if (image_animation_active(&sprites[slot].animations[depth]) || sprites[slot].movements[depth].path) return true;
     }
@@ -7026,7 +7214,7 @@ static void run_resumed_fiber(struct arcade_fiber *fiber) {
     if (fiber == &frame_script && !frame_script.run && dialog.active && hud_wait.active) {
         // The old worker leaves its frame while another dialog owns the screen.
         const uint64_t opened_at = dialog_parent_count ? dialog_parents[0].opened_at : dialog.opened_at;
-        if (hud.timer_active) hud.deadline += (int64_t)(opened_at - hud_wait.origin);
+        if (hud.timer_active) hud.deadline += (double)(opened_at - hud_wait.origin);
         hud_wait.active = hud_wait.hidden = hud_wait.clock_frozen = false;
         frame_callbacks_pending = false;
         physics.restored = false;
@@ -7034,7 +7222,7 @@ static void run_resumed_fiber(struct arcade_fiber *fiber) {
         // A later pop can restart the already-finished parent worker directly.
         frame_callbacks_pending = false;
         physics.restored = false;
-        finish_frame_state(physics.delta);
+        if (!finish_frame_state(physics.delta)) frame_callbacks_pending = true;
     }
 }
 
@@ -7099,6 +7287,69 @@ static void resume_music_fiber(struct arcade_fiber *fiber, bool under_dialog) {
     }
     if (fiber == &frame_script) run_resumed_fiber(fiber);
     else run_independent_fiber(fiber);
+}
+
+static bool frame_holds_lifecycle(void) {
+    return frame_script.lifecycle != NULL;
+}
+
+void game_start_lifecycle_script(void (*run)(struct arcade_fiber *), size_t local_size, unsigned slot) {
+    (void)slot;
+    if (hud.game_over) return;
+    struct lifecycle_chain *chain = lifecycle_chain;
+    void *locals = NULL;
+    if (local_size && !(locals = calloc(1, local_size))) {
+        SDL_OutOfMemory();
+        fail("Start Arcade destroyed callback");
+    }
+    struct arcade_fiber *fiber = chain->in_frame ? &frame_script : reserve_fiber();
+    *fiber = (struct arcade_fiber){.run = run, .locals = locals, .lifecycle = chain};
+    chain->handler = fiber;
+    if (chain->in_frame) fiber->run(fiber);
+    else run_independent_fiber(fiber);
+}
+
+unsigned game_lifecycle_actor(const struct arcade_fiber *fiber) {
+    const struct arcade_sprite_ref ref = fiber->lifecycle->sprite;
+    if (sprites[ref.slot].generation != ref.generation) {
+        SDL_SetError("Arcade destroyed sprite slot changed while its handler was waiting");
+        fail("Read Arcade destroyed sprite");
+    }
+    return ref.slot;
+}
+
+bool game_fiber_wait_for_lifecycle(struct arcade_fiber *fiber, unsigned step) {
+    struct lifecycle_chain *chain = pending_lifecycle;
+    if (!chain) return false;
+    pending_lifecycle = NULL;
+    chain->waiter = fiber;
+    // The handler shares the script's access to a scene covered by a dialog.
+    chain->handler->parallel = fiber->parallel || fiber->timer || fiber->tile_chain || fiber->overlap[0].generation;
+    fiber->step = step;
+    suspend_tile_handler(fiber, false);
+    return true;
+}
+
+static void complete_lifecycle_script(struct lifecycle_chain *chain) {
+    chain->handler = NULL;
+    // The dispatch loop is still on the stack when a handler finishes without waiting.
+    if (chain == lifecycle_chain || !run_lifecycle_chain(chain)) return;
+    struct arcade_fiber *waiter = chain->waiter;
+    struct arcade_sprite_ref *remaining = chain->remaining;
+    chain->waiter = NULL;
+    chain->remaining = NULL;
+    if (remaining) {
+        if (!hud.game_over) destroy_sprite_refs(remaining, chain->remaining_count);
+        free(remaining);
+        if (pending_lifecycle && waiter) {
+            game_fiber_wait_for_lifecycle(waiter, waiter->step);
+            return;
+        }
+    }
+    if (!waiter || hud.game_over) return;
+    if (waiter->tile_chain) resume_tile_handler(waiter);
+    else if (waiter == &frame_script) run_resumed_fiber(waiter);
+    else run_independent_fiber(waiter);
 }
 
 void game_start_startup_script(void (*run)(struct arcade_fiber *), void *locals, void (*resume)(void),
@@ -7669,6 +7920,12 @@ void game_fiber_complete(struct arcade_fiber *fiber) {
         }
         return;
     }
+    if (fiber->lifecycle) {
+        struct lifecycle_chain *chain = fiber->lifecycle;
+        release_fiber(fiber);
+        complete_lifecycle_script(chain);
+        return;
+    }
     if (fiber == &frame_script) {
         frame_script = (struct arcade_fiber){0};
         return;
@@ -7794,6 +8051,7 @@ void game_wait_until(bool (*condition)(const struct arcade_fiber *), int32_t tim
 }
 
 static void tick_fibers(uint64_t millis, bool after_frame, bool timeout_poll) {
+    require_finished_lifecycle();
     const uint64_t ready_through = fiber_order;
     while (!hud.game_over) {
         struct arcade_fiber *next = NULL;
@@ -7848,21 +8106,24 @@ static void tick_fibers(uint64_t millis, bool after_frame, bool timeout_poll) {
     }
 }
 
-static void finish_frame_state(uint64_t delta) {
-    // Particle onUpdate runs before the prerender camera follows its sprite.
-    if (!hud.game_over) {
-        const uint64_t effect_time = dialog_frame_time(clock_millis, effect_frame_phase);
-        // Probe input can advance by less than a frame while changing phase.
-        update_effects(effect_time < last_effect_update ? last_effect_update : effect_time);
+// Return false while a destroyed handler holds the frame.
+static bool finish_frame_state(uint64_t delta) {
+    if (!frame_state.held) {
+        // Particle onUpdate runs before the prerender camera follows its sprite.
+        if (!hud.game_over) {
+            const uint64_t effect_time = dialog_frame_time(clock_millis, effect_frame_phase);
+            // Probe input can advance by less than a frame while changing phase.
+            update_effects(effect_time < last_effect_update ? last_effect_update : effect_time);
+        }
+        update_camera(&camera);
+        camera.rendered_x = camera.draw_x;
+        camera.rendered_y = camera.draw_y;
+        update_scroll_layers(delta);
     }
-    update_camera(&camera);
-    camera.rendered_x = camera.draw_x;
-    camera.rendered_y = camera.draw_y;
-    update_scroll_layers(delta);
-    expire_sprites(delta);
-    destroy_offscreen_sprites(0, camera.rendered_x, camera.rendered_y);
+    if (!update_sprite_lifetimes(delta)) return false;
     update_legacy_speech(0, &camera, delta);
     update_status_bars();
+    return true;
 }
 
 static void restart_restored_worker(uint64_t millis) {
@@ -7913,7 +8174,14 @@ static void resume_hud_frame(SDL_Renderer *renderer, uint64_t millis) {
 
 static void finish_frame(SDL_Renderer *renderer, uint64_t millis, uint64_t delta) {
     if (hud.game_over) return;
-    finish_frame_state(delta);
+    if (!finish_frame_state(delta)) {
+        frame_callbacks_pending = true;
+        if (dialog.active) {
+            const uint64_t modal_delta = advance_dialog_frame();
+            draw_dialog_frame(renderer, dialog.page, modal_delta);
+        } else if (fiber_order) tick_fibers(millis, true, false);
+        return;
+    }
     if (arcade_hud_handlers_wait) memcpy(hud_wait.displayed, last_frame, sizeof(last_frame));
     hud_wait.dispatching = true;
     draw(renderer, delta);
@@ -8051,7 +8319,9 @@ static bool resume_dialog_between_frames(SDL_Renderer *renderer) {
 }
 
 static void run_root_frame(SDL_Renderer *renderer, uint64_t millis) {
-    if (!root_frame_in_progress()) {
+    // The frame after a tile handler's pause covers the whole wait. A dialog restarts the clock.
+    const bool held = root_frame_in_progress();
+    if (!held) {
         const uint64_t delta = millis - frame_millis;
         event_millis = delta;
         scene_millis += delta;
@@ -8068,7 +8338,7 @@ static void run_root_frame(SDL_Renderer *renderer, uint64_t millis) {
             begin_physics(delta);
         }
     }
-    frame_millis = millis;
+    if (!held || physics.restored) frame_millis = millis;
     if (root_follow_frame.active) {
         resume_follow_frame(&root_follow_frame, 0);
         if (tile_chain->suspended) {
@@ -8122,17 +8392,65 @@ static void run_root_frame(SDL_Renderer *renderer, uint64_t millis) {
 // own millisecond, and the next frame starts at least one millisecond later.
 static uint64_t next_root_frame, root_frame_started_at;
 
+// The timed pause of a tile handler that holds the frame's physics.
+static const struct arcade_fiber *paused_tile_handler(void) {
+    if (!tile_chain->suspended || tile_chain->waiting_for_dialog || !root_frame_in_progress()) return NULL;
+    for (unsigned index = 0; index < MAX_FIBERS; index++) {
+        const struct arcade_fiber *fiber = &fibers[index];
+        if (!fiber->order || !fiber->timed_pause) continue;
+        for (const struct tile_contact_chain *chain = fiber->tile_chain; chain; chain = chain->parent) {
+            if (chain == tile_chain) return fiber;
+        }
+    }
+    return NULL;
+}
+
 static bool exact_frames(void) {
-    return arcade_exact_schedule && !hud.game_over && !dialog_busy() && !tile_chain->suspended &&
-        !hud_wait.active && !physics.restart_at && !blocked_startup_resume && !root_frame_in_progress();
+    return arcade_exact_schedule && !hud.game_over && !dialog_busy() &&
+        !hud_wait.active && !physics.restart_at && !blocked_startup_resume &&
+        (tile_chain->suspended || root_frame_in_progress() ? paused_tile_handler() != NULL : true);
+}
+
+// The millisecond at which a sound releases this fiber, or UINT64_MAX.
+static uint64_t music_wait_end(const struct arcade_fiber *fiber) {
+    const uint64_t rate = AUDIO_RATE / 1000;
+    for (unsigned index = 0; index < music_ready_count; index++) {
+        if (music_ready[index].fiber == fiber) return (music_ready[index].due + rate - 1) / rate;
+    }
+    for (unsigned index = 0; index < MUSIC_VOICES; index++) {
+        const struct arcade_music_voice *voice = &music_voices[index];
+        if (voice->score && !voice->loop && voice->waiter.fiber == fiber) {
+            return (voice->start + voice->score->duration + rate - 1) / rate;
+        }
+    }
+    return UINT64_MAX;
+}
+
+// The fiber that has to continue before the frame worker can.
+static const struct arcade_fiber *frame_waits_for(void) {
+    const struct arcade_fiber *fiber = &frame_script;
+    for (unsigned index = 0; index < MAX_LIFECYCLE_CHAINS; index++) {
+        if (!lifecycle_chains[index].active || lifecycle_chains[index].waiter != fiber) continue;
+        // A destroyed handler can destroy another sprite and wait for its handler in turn.
+        fiber = lifecycle_chains[index].handler;
+        index = UINT_MAX;
+    }
+    return fiber;
+}
+
+static uint64_t frame_music_end(void) {
+    return frame_callbacks_pending && frame_script.run ? music_wait_end(frame_waits_for()) : UINT64_MAX;
 }
 
 // The next time the frame worker can continue, or UINT64_MAX while it waits for
-// a sound. Zero asks for the next regular slot.
+// an event without a known time. Zero asks for the next regular slot.
 static uint64_t next_frame_event(void) {
+    const struct arcade_fiber *tile_handler = paused_tile_handler();
+    if (tile_handler) return tile_handler->due;
     if (!frame_callbacks_pending) return next_root_frame;
     if (!frame_script.run) return 0;
-    return frame_script.order && frame_script.timed_pause ? frame_script.due : UINT64_MAX;
+    const struct arcade_fiber *fiber = frame_waits_for();
+    return fiber->order && fiber->timed_pause ? fiber->due : music_wait_end(fiber);
 }
 
 static bool run_exact_frames(SDL_Renderer *renderer, uint64_t millis) {
@@ -8147,8 +8465,35 @@ static bool run_exact_frames(SDL_Renderer *renderer, uint64_t millis) {
         if (!due || (!frame_callbacks_pending && millis - due > FRAME_CATCH_UP_MS)) due = millis;
         clock_millis = due;
         if (due) tick_fibers(due - 1, true, false);
+        if (frame_music_end() <= due) {
+            tick_music(due);
+            // The frame this sound held ends in the same millisecond.
+            if (exact_frames() && frame_callbacks_pending && !frame_script.run) {
+                frame_callbacks_pending = false;
+                finish_frame(renderer, due, physics.delta);
+                drawn = true;
+            }
+            if (!exact_frames()) break;
+            if (!frame_callbacks_pending) {
+                next_root_frame = root_frame_started_at + FRAME_PERIOD_MS;
+                if (next_root_frame <= due) next_root_frame = due + 1;
+            }
+            continue;
+        }
+        const bool in_physics = root_frame_in_progress();
         tick_fibers(due, false, false);
+        if (in_physics && root_frame_in_progress() && !tile_chain->suspended && !dialog_busy() && !hud.game_over) {
+            // The tile handler returned, so the frame it held continues in the same millisecond.
+            run_root_frame(renderer, due);
+            drawn = true;
+            if (exact_frames() && !frame_callbacks_pending && !root_frame_in_progress()) {
+                next_root_frame = root_frame_started_at + FRAME_PERIOD_MS;
+                if (next_root_frame <= due) next_root_frame = due + 1;
+            }
+            continue;
+        }
         if (!exact_frames()) break;
+        if (root_frame_in_progress()) continue;
         if (frame_callbacks_pending) {
             if (frame_script.run) continue;
             frame_callbacks_pending = false;
@@ -8158,12 +8503,13 @@ static bool run_exact_frames(SDL_Renderer *renderer, uint64_t millis) {
             run_root_frame(renderer, due);
         }
         drawn = true;
-        if (!frame_callbacks_pending) {
+        if (!frame_callbacks_pending && !root_frame_in_progress()) {
             next_root_frame = root_frame_started_at + FRAME_PERIOD_MS;
             if (next_root_frame <= due) next_root_frame = due + 1;
         }
     }
     clock_millis = sample_at;
+    tick_music(millis);
     if (exact_frames()) tick_fibers(millis, false, false);
     if (exact_frames()) tick_fibers(millis, true, false);
     if (!covered && dialog.active) {
@@ -8177,7 +8523,8 @@ static bool run_exact_frames(SDL_Renderer *renderer, uint64_t millis) {
 
 static void update(SDL_Renderer *renderer, uint64_t millis) {
     if (hud.game_over) return;
-    tick_music(millis);
+    // The exact schedule ends a sound that holds the frame at its own millisecond.
+    if (!exact_frames() || frame_music_end() > millis) tick_music(millis);
     if (dialog.active && dialog.number_confirm_poll && dialog.number_confirm_poll <= millis) close_dialog();
     resume_dialog_waiters(millis);
     if (blocked_startup_resume && !dialog_busy() && !hud.game_over) {
@@ -8220,8 +8567,8 @@ static void update(SDL_Renderer *renderer, uint64_t millis) {
         return;
     }
     if (tile_chain->suspended || (frame_callbacks_pending && dialog_busy())) {
-        frame_millis = millis;
         if (tile_chain->suspended && !tile_chain->waiting_for_dialog) return;
+        frame_millis = millis;
         draw(renderer, 0);
         // The restored HUD can draw before a tile handler resumes, but the
         // dialog's last image stays on the root frame until that resume.
@@ -8258,7 +8605,7 @@ static void update(SDL_Renderer *renderer, uint64_t millis) {
         // The registered EventContext begins with a zero-delta frame.
         physics.restart_at = 0;
         if (hud_wait.clock_frozen) {
-            if (hud.timer_active) hud.deadline += (int64_t)(millis - hud_wait.origin);
+            if (hud.timer_active) hud.deadline += (double)(millis - hud_wait.origin);
             hud_wait.clock_frozen = false;
         }
     }
@@ -8402,7 +8749,7 @@ static void close_dialog(void) {
             physics.restart_poll_origin = dialog.poll_origin;
         }
         // Only the outer dialog owns the countdown and particle suspension.
-        if (hud.timer_active && !hud_wait.clock_frozen) hud.deadline += (int64_t)(clock_millis - dialog.opened_at);
+        if (hud.timer_active && !hud_wait.clock_frozen) hud.deadline += (double)(clock_millis - dialog.opened_at);
         dialog.active = false;
         // The restored EventContext renders on the modal worker's frame phase.
         // Particle motion uses that wall clock, independently of scene physics.
@@ -9454,6 +9801,7 @@ int main(int argc, char **argv) {
     }
 
     for (unsigned index = 0; index < MAX_FIBERS; index++) release_fiber(&fibers[index]);
+    for (unsigned index = 0; index < MAX_LIFECYCLE_CHAINS; index++) free(lifecycle_chains[index].remaining);
     while (timer_keys) {
         struct arcade_timer_key *key = timer_keys;
         timer_keys = key->next;

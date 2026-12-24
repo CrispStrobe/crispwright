@@ -7,13 +7,17 @@ for the previous decisions and outstanding semantic details.
 
 ## Baseline and inputs
 
-The score waits batch follows `28c6891c`. In its audit, 637 of 1,199 original
+The nested lists batch follows `b2ee2c39`. In its audit, 648 of 1,199 original
 cycle112 Arcade projects passed the Linux native smoke schedule. The other results
-were 191 lowering failures, 154 project or dependency failures, 207 empty programs,
-and 10 runtime failures. All project hashes and the 621 prior native frame-hash sets
-matched. The sixteen new successes built with the pinned offline PXT compiler. The
-previous baseline was 621 at `28c6891c2d8a47c0879f5d78ae6424a8580415aa` (PR #2989).
-Eight of the ten runtime failures also stop with a null reference in pinned PXT.
+were 181 lowering failures, 154 project or dependency failures, 207 empty programs,
+and 9 runtime failures. All project hashes and 636 of the 637 prior native frame-hash
+sets matched. The other set, `Luciano0921/dungeon-proyect`, now agrees with pinned PXT.
+The eleven new successes built with the pinned offline PXT compiler. The previous
+baseline was 637 at `b2ee2c398097250cfc412ece1703f7dbcc99afd4` (PR #2993). All nine
+runtime failures also stop with a null reference in pinned PXT.
+
+Native reports a contact in a frame where no time has passed, one frame before PXT.
+No claim covers this yet.
 
 - Corpus input is the staged cycle112 `corpus.jsonl` with its neighboring
   `projects/*/files.json` tree. Use the existing VPS staging tree at
@@ -23,7 +27,7 @@ Eight of the ten runtime failures also stop with a null reference in pinned PXT.
   project paths relative to the manifest and checks the sorted file-map hash
   against each manifest entry.
 - Use `current.json` and `SHA256SUMS` from the last verified run under
-  `/mnt/storage/brickwright-corpora/native-linux-audit/2026-12-23-arcade-score-waits`.
+  `/mnt/storage/brickwright-corpora/native-linux-audit/2026-12-24-arcade-nested-lists`.
   If storage is unavailable, wait for the mount or regenerate the baseline at
   the merged commit above in an isolated checkout with the same corpus and pins.
   Record where the baseline came from.
@@ -106,10 +110,8 @@ and first resumed frame. Preserve the prior default bounce, active velocity,
 mapless and nonblocking paths.
 
 **MC-GAME.** Run `verify-vaisseau-lifecycle.mjs` with the original archive. Native
-currently reaches the title exit and zero health 40 ms earlier than PXT, while
-both spend 4,000 ms between those events. Compare input and scene deadlines
-until samples match at their absolute times, then exercise the original Hyper
-Spaceship zero handler. Preserve `verify-bored-gameplay.mjs` for the unchanged
+reaches the title exit, zero health and the loss at the same absolute times as PXT.
+Next, exercise the original Hyper Spaceship zero handler. Preserve `verify-bored-gameplay.mjs` for the unchanged
 Crossy Road and Geometry Dash paths and its separate `--completion` goal-tile
 variant. A smoke pass alone establishes no full-route parity.
 
