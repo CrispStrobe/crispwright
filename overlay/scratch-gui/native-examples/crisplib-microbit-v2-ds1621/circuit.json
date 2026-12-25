@@ -1,0 +1,198 @@
+{
+  "vcc": 3.3,
+  "parts": [
+    {
+      "id": "VCC",
+      "kind": "vcc",
+      "x": 310,
+      "y": 80,
+      "params": {}
+    },
+    {
+      "id": "GND",
+      "kind": "gnd",
+      "x": 310,
+      "y": 350,
+      "params": {}
+    },
+    {
+      "id": "mcu",
+      "kind": "microbit_breakout",
+      "x": 130,
+      "y": 205,
+      "params": {}
+    },
+    {
+      "id": "ds1621",
+      "kind": "ds1621",
+      "x": 465,
+      "y": 205,
+      "params": {
+        "temperature": -10.5
+      }
+    },
+    {
+      "id": "pull-scl",
+      "kind": "resistor",
+      "x": 410,
+      "y": 145,
+      "params": {
+        "ohms": 4700
+      }
+    },
+    {
+      "id": "pull-sda",
+      "kind": "resistor",
+      "x": 410,
+      "y": 180,
+      "params": {
+        "ohms": 4700
+      }
+    }
+  ],
+  "wires": [
+    {
+      "id": "VCC.vcc-mcu.3v_l",
+      "from": {
+        "part": "VCC",
+        "terminal": "vcc"
+      },
+      "to": {
+        "part": "mcu",
+        "terminal": "3v_l"
+      }
+    },
+    {
+      "id": "GND.gnd-mcu.gnd_l",
+      "from": {
+        "part": "GND",
+        "terminal": "gnd"
+      },
+      "to": {
+        "part": "mcu",
+        "terminal": "gnd_l"
+      }
+    },
+    {
+      "id": "VCC.vcc-ds1621.vcc",
+      "from": {
+        "part": "VCC",
+        "terminal": "vcc"
+      },
+      "to": {
+        "part": "ds1621",
+        "terminal": "vcc"
+      }
+    },
+    {
+      "id": "GND.gnd-ds1621.gnd",
+      "from": {
+        "part": "GND",
+        "terminal": "gnd"
+      },
+      "to": {
+        "part": "ds1621",
+        "terminal": "gnd"
+      }
+    },
+    {
+      "id": "VCC.vcc-pull-scl.a",
+      "from": {
+        "part": "VCC",
+        "terminal": "vcc"
+      },
+      "to": {
+        "part": "pull-scl",
+        "terminal": "a"
+      }
+    },
+    {
+      "id": "pull-scl.b-ds1621.scl",
+      "from": {
+        "part": "pull-scl",
+        "terminal": "b"
+      },
+      "to": {
+        "part": "ds1621",
+        "terminal": "scl"
+      }
+    },
+    {
+      "id": "mcu.p0-ds1621.scl",
+      "from": {
+        "part": "mcu",
+        "terminal": "p0"
+      },
+      "to": {
+        "part": "ds1621",
+        "terminal": "scl"
+      }
+    },
+    {
+      "id": "VCC.vcc-pull-sda.a",
+      "from": {
+        "part": "VCC",
+        "terminal": "vcc"
+      },
+      "to": {
+        "part": "pull-sda",
+        "terminal": "a"
+      }
+    },
+    {
+      "id": "pull-sda.b-ds1621.sda",
+      "from": {
+        "part": "pull-sda",
+        "terminal": "b"
+      },
+      "to": {
+        "part": "ds1621",
+        "terminal": "sda"
+      }
+    },
+    {
+      "id": "mcu.p1-ds1621.sda",
+      "from": {
+        "part": "mcu",
+        "terminal": "p1"
+      },
+      "to": {
+        "part": "ds1621",
+        "terminal": "sda"
+      }
+    },
+    {
+      "id": "GND.gnd-ds1621.a0",
+      "from": {
+        "part": "GND",
+        "terminal": "gnd"
+      },
+      "to": {
+        "part": "ds1621",
+        "terminal": "a0"
+      }
+    },
+    {
+      "id": "GND.gnd-ds1621.a1",
+      "from": {
+        "part": "GND",
+        "terminal": "gnd"
+      },
+      "to": {
+        "part": "ds1621",
+        "terminal": "a1"
+      }
+    },
+    {
+      "id": "GND.gnd-ds1621.a2",
+      "from": {
+        "part": "GND",
+        "terminal": "gnd"
+      },
+      "to": {
+        "part": "ds1621",
+        "terminal": "a2"
+      }
+    }
+  ]
+}

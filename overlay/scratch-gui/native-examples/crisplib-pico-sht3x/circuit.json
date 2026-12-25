@@ -1,0 +1,188 @@
+{
+  "vcc": 3.3,
+  "parts": [
+    {
+      "id": "VCC",
+      "kind": "vcc",
+      "x": 310,
+      "y": 80,
+      "params": {}
+    },
+    {
+      "id": "GND",
+      "kind": "gnd",
+      "x": 310,
+      "y": 350,
+      "params": {}
+    },
+    {
+      "id": "pico",
+      "kind": "pi_pico",
+      "x": 130,
+      "y": 205,
+      "params": {}
+    },
+    {
+      "id": "sht3x",
+      "kind": "sht3x",
+      "x": 465,
+      "y": 205,
+      "params": {
+        "temperature": -10.5,
+        "humidity": 50
+      }
+    },
+    {
+      "id": "pull-scl",
+      "kind": "resistor",
+      "x": 410,
+      "y": 145,
+      "params": {
+        "ohms": 4700
+      }
+    },
+    {
+      "id": "pull-sda",
+      "kind": "resistor",
+      "x": 410,
+      "y": 180,
+      "params": {
+        "ohms": 4700
+      }
+    }
+  ],
+  "wires": [
+    {
+      "id": "VCC.vcc-pico.3v3",
+      "from": {
+        "part": "VCC",
+        "terminal": "vcc"
+      },
+      "to": {
+        "part": "pico",
+        "terminal": "3v3"
+      }
+    },
+    {
+      "id": "GND.gnd-pico.gnd_1",
+      "from": {
+        "part": "GND",
+        "terminal": "gnd"
+      },
+      "to": {
+        "part": "pico",
+        "terminal": "gnd_1"
+      }
+    },
+    {
+      "id": "VCC.vcc-sht3x.vcc",
+      "from": {
+        "part": "VCC",
+        "terminal": "vcc"
+      },
+      "to": {
+        "part": "sht3x",
+        "terminal": "vcc"
+      }
+    },
+    {
+      "id": "GND.gnd-sht3x.gnd",
+      "from": {
+        "part": "GND",
+        "terminal": "gnd"
+      },
+      "to": {
+        "part": "sht3x",
+        "terminal": "gnd"
+      }
+    },
+    {
+      "id": "VCC.vcc-pull-scl.a",
+      "from": {
+        "part": "VCC",
+        "terminal": "vcc"
+      },
+      "to": {
+        "part": "pull-scl",
+        "terminal": "a"
+      }
+    },
+    {
+      "id": "pull-scl.b-sht3x.scl",
+      "from": {
+        "part": "pull-scl",
+        "terminal": "b"
+      },
+      "to": {
+        "part": "sht3x",
+        "terminal": "scl"
+      }
+    },
+    {
+      "id": "pico.gp5-sht3x.scl",
+      "from": {
+        "part": "pico",
+        "terminal": "gp5"
+      },
+      "to": {
+        "part": "sht3x",
+        "terminal": "scl"
+      }
+    },
+    {
+      "id": "VCC.vcc-pull-sda.a",
+      "from": {
+        "part": "VCC",
+        "terminal": "vcc"
+      },
+      "to": {
+        "part": "pull-sda",
+        "terminal": "a"
+      }
+    },
+    {
+      "id": "pull-sda.b-sht3x.sda",
+      "from": {
+        "part": "pull-sda",
+        "terminal": "b"
+      },
+      "to": {
+        "part": "sht3x",
+        "terminal": "sda"
+      }
+    },
+    {
+      "id": "pico.gp4-sht3x.sda",
+      "from": {
+        "part": "pico",
+        "terminal": "gp4"
+      },
+      "to": {
+        "part": "sht3x",
+        "terminal": "sda"
+      }
+    },
+    {
+      "id": "VCC.vcc-sht3x.nreset",
+      "from": {
+        "part": "VCC",
+        "terminal": "vcc"
+      },
+      "to": {
+        "part": "sht3x",
+        "terminal": "nreset"
+      }
+    },
+    {
+      "id": "GND.gnd-sht3x.addr",
+      "from": {
+        "part": "GND",
+        "terminal": "gnd"
+      },
+      "to": {
+        "part": "sht3x",
+        "terminal": "addr"
+      }
+    }
+  ]
+}

@@ -3267,10 +3267,10 @@
     },
     "crisplib-nrf24": {
       "source": "static/code-examples/crisplib-nrf24-bench.json",
-      "input": "3e6b48b205702b54fc1e547edead67ccd575b6095ec741b6ae6a2252ed85c137",
+      "input": "7a604e0be983efd46e304526ab1a1050c3fa633bd19c3a6e56798022b21a5675",
       "renderer": "fbd0116a93fbd0f78895e212b8e105023e72155834505865ebc54746857117f5",
-      "artwork": "557c09fb3e888d5a5d51cfcc01a58963aaae8b2ae9a2c5e625f7bd11fd08d422.svg",
-      "bytes": 15239
+      "artwork": "bad34b86840c718350c3448d1aa9b81792dda33671ea49b0203c95e51a29efc5.svg",
+      "bytes": 15615
     },
     "crisplib-mpu6050": {
       "source": "static/code-examples/crisplib-sensor-snapshots-bench.json",
@@ -8822,6 +8822,69 @@
       "renderer": "fbd0116a93fbd0f78895e212b8e105023e72155834505865ebc54746857117f5",
       "artwork": "1155b3711f1813f38e93403ee0f34715224a78b6afa30cee7416aea76c7aaeaa.svg",
       "bytes": 44412
+    },
+    "cdp1802-elf-front-panel": {
+      "source": "cdp1802-elf-front-panel/circuit.json",
+      "input": "0dbda83f576c72c4b2906b259fbccd81c665cf4340e10162109b9a462df470b8",
+      "renderer": "fbd0116a93fbd0f78895e212b8e105023e72155834505865ebc54746857117f5",
+      "artwork": "9b9296e8529edd2412285ae5f6bfe75328171d90a8b3b72ac27d3a0b362c7d99.svg",
+      "bytes": 5531
+    },
+    "i8085-trainer-port-interrupt": {
+      "source": "i8085-trainer-port-interrupt/circuit.json",
+      "input": "3311d40719296b104e84f866626e8885290faa9a815c311dbf838787be87d48e",
+      "renderer": "fbd0116a93fbd0f78895e212b8e105023e72155834505865ebc54746857117f5",
+      "artwork": "aa64b2bed71ff232973b8b6e358af29e260511c32d749ac7d4657e7c87c0918b.svg",
+      "bytes": 9479
+    },
+    "m6809-trainer-pia-acia": {
+      "source": "m6809-trainer-pia-acia/circuit.json",
+      "input": "0eda6bb7c1ec8b92a598ad4fc35c64b0734859af46d87891da7bf7dee6cfe29d",
+      "renderer": "fbd0116a93fbd0f78895e212b8e105023e72155834505865ebc54746857117f5",
+      "artwork": "a6498ccc87a20c5a9f481d0559a66cf9d757cc2e3adb87408fb33e1879996f97.svg",
+      "bytes": 5544
+    },
+    "i8085-wired-sram-bus": {
+      "source": "i8085-wired-sram-bus/circuit.json",
+      "input": "4142aa22c4327e37c1dd14300d6c9b8e59bbd791d69ac44347484de40b70b1ea",
+      "renderer": "fbd0116a93fbd0f78895e212b8e105023e72155834505865ebc54746857117f5",
+      "artwork": "b0d2a08e062034304e2658f29c27e913fcbd094eaf781b057660604831a6c0ab.svg",
+      "bytes": 45273
+    },
+    "crisplib-adxl345": {
+      "source": "static/code-examples/crisplib-adxl345-bench.json",
+      "input": "1c256672875b24d56e4406c1e8db9585a0b5481fb3f350d2644554ecaf23fcfc",
+      "renderer": "fbd0116a93fbd0f78895e212b8e105023e72155834505865ebc54746857117f5",
+      "artwork": "d82c9c5c92f68d0878217bf83a54ffcdb8e8eb3c471a49e1a6c45c3e93aa556e.svg",
+      "bytes": 8343
+    },
+    "crisplib-ds1307": {
+      "source": "static/code-examples/crisplib-ds1307-bench.json",
+      "input": "5313c11cc862ff0a73cc8cfaa6f62d198ee87fd766f656b01913d6ccd55da97f",
+      "renderer": "fbd0116a93fbd0f78895e212b8e105023e72155834505865ebc54746857117f5",
+      "artwork": "3ab96ae1deddd6556af4f18f99d018c60ee937bd049c436d1652d1c11e8565eb.svg",
+      "bytes": 7247
+    },
+    "crisplib-ds1621": {
+      "source": "static/code-examples/crisplib-ds1621-bench.json",
+      "input": "20587ca554a64436cb634450f54e753cce61d5371a43e298185c588d5fc3df43",
+      "renderer": "fbd0116a93fbd0f78895e212b8e105023e72155834505865ebc54746857117f5",
+      "artwork": "e0f36ee443a32fa901de526e6300c2bacfca219d9e4d8bec45411a7ecba2d715.svg",
+      "bytes": 8950
+    },
+    "crisplib-mcp23017": {
+      "source": "static/code-examples/crisplib-mcp23017-bench.json",
+      "input": "c9f49735e1742af5fe11570ada7ad8c3e55d5f4b768d44167ce85c2d0835f358",
+      "renderer": "fbd0116a93fbd0f78895e212b8e105023e72155834505865ebc54746857117f5",
+      "artwork": "c96e73ac07bf1bfc64a7f465e06ae82c77aecaea3047e5859e2af91976df8dd0.svg",
+      "bytes": 12506
+    },
+    "crisplib-sht3x": {
+      "source": "static/code-examples/crisplib-sht3x-bench.json",
+      "input": "ec20f5061406fe36387ffed73e335ebf90c958b40ed4ef7ffda2c87652a7ccef",
+      "renderer": "fbd0116a93fbd0f78895e212b8e105023e72155834505865ebc54746857117f5",
+      "artwork": "b6013f9ee09e766465dba63b71d8b9797eb17ef9cbe01af2718bb7881ee5b3a4.svg",
+      "bytes": 8344
     }
   }
 }

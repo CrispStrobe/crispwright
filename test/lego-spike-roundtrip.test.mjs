@@ -433,6 +433,7 @@ test('vendored SPIKE compiler emits a canonical executable round-trip artifact',
     // -> 310a568b (2026-12-20): add the LM393 line-follower robot example (#323); src/ is unchanged. SPIKE unchanged.
     // -> e362faeb (2026-12-20): add the op-amp first-order leaky integrator example (#324); src/ is unchanged. SPIKE unchanged.
     // -> 739a4de7 (2026-12-20): add the three-op-amp harmonic oscillator example (#325); src/ is unchanged. SPIKE unchanged.
+    // -> 435d2659: use CrispLib for AVR nRF24 exports. SPIKE is unchanged.
     // -> e10f5f4b (2026-12-20): bump engine pins for the board-level CompactFlash device (#326); src/ is unchanged. SPIKE unchanged.
     // -> a16bee80 (2026-12-21): levels replace ages (#327); main reds (#328: AVR ADC enable restored, strict nRF24 PART
     // wiring); src/ adds the wired nRF24 C exports for Mega/Pico/STM32/ATtiny88 (bw_rf_*). SPIKE unchanged.

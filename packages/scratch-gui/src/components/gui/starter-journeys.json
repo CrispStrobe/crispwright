@@ -1,6 +1,7 @@
 [
   {
     "id": "circuit",
+    "lessonId": "starter-circuit-path",
     "exampleId": "47-battery-led",
     "mode": "circuit-only",
     "editorTab": 4,
@@ -20,6 +21,7 @@
   },
   {
     "id": "board",
+    "lessonId": "starter-blink-representations",
     "exampleId": "01-blink",
     "mode": "program-and-circuit",
     "editorTab": 4,
@@ -58,6 +60,7 @@
   },
   {
     "id": "lego",
+    "lessonId": "starter-lego-extension",
     "exampleId": "spike01-obstacle-avoid",
     "mode": "program-only",
     "editorTab": 3,

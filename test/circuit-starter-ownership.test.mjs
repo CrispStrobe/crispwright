@@ -8,6 +8,8 @@ import {circuitGalleryExample, isAtmega328pCircuitFirmware, normalizeDeviceId} f
 import {balancedFrom} from './helpers/js-scope.mjs';
 import {exampleFilesVia} from './helpers/example-files-via.mjs';
 
+import {classicCpuName} from '../overlay/scratch-gui/src/lib/bw-debug/classic-cpu-media.js';
+
 const source = readFileSync(new URL('../overlay/scratch-gui/src/components/tw-pseudocode/circuit-tab.jsx', import.meta.url), 'utf8');
 const cancelled = {ok: false, cancelled: true};
 const wired = {id: 'wired', files: {circuit: 'wired/circuit.json'}};
@@ -32,8 +34,8 @@ function fixture (options = {}) {
     const window = {dispatchEvent: event => events.push(event)};
     const hostFetch = options.fetch || responses;
     const host = new Function('window', 'fetch', 'fetchExampleFile', 'confirmAsync', 'navigator', 'circuitGalleryExample', 'isAtmega328pCircuitFirmware', 'normalizeDeviceId',
-        'createMachineLaunchControl', `return new class {${methods.join('\n')}};`)(window, hostFetch, exampleFilesVia(hostFetch), options.confirm || (() => true),
-        {language: 'en'}, circuitGalleryExample, isAtmega328pCircuitFirmware, normalizeDeviceId, createMachineLaunchControl);
+        'createMachineLaunchControl', 'classicCpuName', `return new class {${methods.join('\n')}};`)(window, hostFetch, exampleFilesVia(hostFetch), options.confirm || (() => true),
+        {language: 'en'}, circuitGalleryExample, isAtmega328pCircuitFirmware, normalizeDeviceId, createMachineLaunchControl, classicCpuName);
     host.state = {};
     host.load = options.load || (async () => {});
     host.loadExamples = options.catalog || (async () => [wired, lego]);

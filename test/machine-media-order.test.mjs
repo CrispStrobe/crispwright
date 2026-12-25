@@ -1,3 +1,4 @@
+import {classicCpuName} from '../overlay/scratch-gui/src/lib/bw-debug/classic-cpu-media.js';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
@@ -16,7 +17,8 @@ const extractMachineHandler = () => {
     // Execute the body copied from the shipped component. A hand-written mock
     // of the rule would keep passing if the component regressed again.
     // eslint-disable-next-line no-new-func
-    return new Function('e', source.slice(bodyStart, end));
+    const handler = new Function('classicCpuName', 'e', source.slice(bodyStart, end));
+    return function (event) { return handler.call(this, classicCpuName, event); };
 };
 
 test('building machine wiring does not discard a ROM loaded by the example', () => {

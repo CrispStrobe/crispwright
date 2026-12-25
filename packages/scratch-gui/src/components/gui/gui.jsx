@@ -100,7 +100,6 @@ const MachineCodeEditor = React.lazy(() =>
     import(/* webpackChunkName: "bw-codemirror" */ '../../lib/codemirror-editor.jsx')
 );
 const GuidedLessons = React.lazy(() => import(/* webpackChunkName: "guided-lessons" */ './guided-lessons.jsx'));
-import lessonCatalog from './lessons.json';
 import chromeStyles from './compact-chrome.css';
 import {editorOverflowStyles} from '../tw-pseudocode/editor-overflow-styles.js';
 import PaneDivider from './pane-divider.jsx';
@@ -337,9 +336,8 @@ const GUIComponent = props => {
         recordStarterEvent('opened', id);
         setStarterOpen(false);
         setStarterError('');
-        const lesson = lessonCatalog.lessons.find(item => item.journeyId === id);
-        if (lesson) {
-            setActiveLessonId(lesson.id);
+        if (request.journey.lessonId) {
+            setActiveLessonId(request.journey.lessonId);
             setLessonInitialEvent('starter-loaded');
             setLessonsOpen(true);
         }

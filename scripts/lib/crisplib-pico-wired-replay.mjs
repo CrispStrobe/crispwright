@@ -24,8 +24,23 @@ function picoReplayFactory(bytes) {
 registerAllDevices();
 setEngine({BoardImpl, inferNetlist, checkWiring, getDevice});
 
+export function picoSramWiredReplayFactory(bytes) {
+    const data = bytes.length % 2 ? Uint8Array.of(...bytes, 0) : bytes;
+    const program = new Uint16Array(data.buffer, data.byteOffset, data.length / 2);
+    return replayOnBoard((_board, pins, serial) => {
+        const adapter = createRp2040jsAdapter({program});
+        adapter.onSerial(serial);
+        adapter.attachBoard(pins);
+        return {...adapter, free() {}};
+    });
+}
+
 export async function picoWiredReplayFactory(firmware, platform) {
     const attach = platform === 'pico' ? picoReplayFactory(firmware) : await labwiredReplayFactory(firmware, platform);
+    return replayOnBoard(attach);
+}
+
+function replayOnBoard(attach) {
     return async (data, {configure = () => {}, complete, deadlineMs, observe, onSerialLine, runToDeadline = false}) => {
         const {board, netlistError} = Circuit.fromJSON(data);
         assert.equal(netlistError, null);

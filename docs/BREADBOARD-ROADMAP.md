@@ -436,3 +436,44 @@ software compatibility is an additional milestone.
    actual output, and evidence for the negative case. A skipped or unavailable
    check leaves that claim open. Record supplier completion separately from
    app delivery and move completed [plan](../PLAN.md) entries to [history](../HISTORY.md).
+
+## Native nRF24L01+ export from Circuit and Code
+
+- **Editor build on seven boards.** Circuit Play and Code Run use the
+  bundled CrispLib driver on Uno R3, classic Nano, Mega 2560, Pico,
+  STM32F030, STM32G030, and ATtiny88.
+  Local and hosted compilers pass the connected and open-SCK replays.
+  The five CrispLib Circuit languages pass on STM32F030, STM32G030,
+  and ATtiny88.
+  See [Circuit qualification](CRISPLIB-CIRCUIT-QUALIFICATION.md#run-the-radio-example-as-native-firmware).
+- **Qualify further MCU adapters.** Reuse the CrispLib packet driver and
+  provide each target's GPIO SPI, CE, and timing callbacks. Done for
+  each target when generated code compiles and the wired replay passes
+  for acknowledged and unacknowledged sends, text, byte 0, byte 255,
+  empty reads, and disconnected SCK. Offer the target in the example's
+  native C choices once its build and replay pass.
+
+## Editable CrispLib examples on STM32G030 and ATtiny88
+
+- The staged gallery covers the 31 editable peripheral benches on both
+  boards. The [wired replay](CRISPLIB-CIRCUIT-QUALIFICATION.md#use-the-stm32g030-or-attiny88-in-editable-examples)
+  covers the five languages, the keypad and display results, sensor readings,
+  controller voltage, and pin release after Stop.
+- The staging branch combines the MAX7219 image control and MCU schematic
+  routing with portable GPIO and the classic CPU ROM loaders.
+  The [MAX7219 replay](CRISPLIB-CIRCUIT-QUALIFICATION.md#replay-the-max7219-after-a-circuit-package-update)
+  checks all eight scrolling rows and the signal connections on each
+  visual pin, including the level shifter on Pico and STM32G030.
+  [cw-board #944](https://github.com/CrispStrobe/cw-board/pull/944) ·
+  [cw-circuit-ui #280](https://github.com/CrispStrobe/cw-circuit-ui/pull/280)
+- Before promotion, require the [board CI run for the combined revision](https://github.com/CrispStrobe/cw-board/actions/runs/50730640544)
+  and the integrated release gates in the
+  [Circuit release PR](https://github.com/CrispStrobe/crispwright/pull/2924).
+- The [part profiles](generated/PART-PROFILES.md) account for every kind registered
+  by the pinned board engine. The profile table covers the Pseudocode-to-C
+  emitter. Use the [CrispLib qualification](CRISPLIB-CIRCUIT-QUALIFICATION.md)
+  to choose a language, device, and verified wired example.
+- Rerun the release startup-weight check against the production GUI after
+  moving the lesson catalog into the lazy Guided Lessons panel. Done when the
+  emitted first-load scripts stay within the existing 1,300 KiB compressed
+  budget and the Circuit starter still opens its walkthrough.

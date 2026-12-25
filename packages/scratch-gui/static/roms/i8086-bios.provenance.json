@@ -5,7 +5,7 @@
   "bytes": 65536,
   "resetVector": "F000h:005Ah",
   "source": {
-    "repo": "bw-board",
+    "repo": "cw-board",
     "path": "rom/bios.asm",
     "vendoredAs": "i8086-bios.asm",
     "license": "MIT",
@@ -20,9 +20,9 @@
   },
   "assembler": {
     "path": "node_modules/cw-board/src/i8086-asm.js",
-    "sha256": "3270c33885fbb6524ceaa727a1600570fe974e0bb4bc3488d1ecda894fdb0841"
+    "sha256": "183ba36a0293249075c2a91c142616569fe202b115893ca1da2fe6056149a412"
   },
-  "pinAtBuild": "0df852bcbe3d6c08fc71de9c1e2e18c308758f4e",
+  "pinAtBuild": "2bd0f12e17e258546ec4b5e9fbee466bf400a0f9",
   "ancestorOfPinAtBuild": true,
   "behindPinBy": 0
 }

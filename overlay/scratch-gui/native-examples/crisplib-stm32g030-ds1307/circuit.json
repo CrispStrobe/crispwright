@@ -1,0 +1,265 @@
+{
+  "vcc": 5,
+  "parts": [
+    {
+      "id": "VCC",
+      "kind": "vcc",
+      "x": 310,
+      "y": 80,
+      "params": {}
+    },
+    {
+      "id": "GND",
+      "kind": "gnd",
+      "x": 310,
+      "y": 350,
+      "params": {}
+    },
+    {
+      "id": "stm32",
+      "kind": "mcu",
+      "x": 130,
+      "y": 205,
+      "params": {
+        "device": "stm32g030",
+        "pins": [
+          "vcc",
+          "gnd",
+          "pa0",
+          "pa1",
+          "vcc2"
+        ]
+      }
+    },
+    {
+      "id": "ds1307",
+      "kind": "ds1307",
+      "x": 465,
+      "y": 205,
+      "params": {}
+    },
+    {
+      "id": "supply3v3",
+      "kind": "battery",
+      "x": 130,
+      "y": 80,
+      "params": {
+        "volts": 3.3
+      }
+    },
+    {
+      "id": "level",
+      "kind": "level_shifter4",
+      "x": 310,
+      "y": 205,
+      "params": {}
+    },
+    {
+      "id": "pull-scl",
+      "kind": "resistor",
+      "x": 410,
+      "y": 145,
+      "params": {
+        "ohms": 4700
+      }
+    },
+    {
+      "id": "pull-sda",
+      "kind": "resistor",
+      "x": 410,
+      "y": 180,
+      "params": {
+        "ohms": 4700
+      }
+    }
+  ],
+  "wires": [
+    {
+      "id": "supply3v3.neg-GND.gnd",
+      "from": {
+        "part": "supply3v3",
+        "terminal": "neg"
+      },
+      "to": {
+        "part": "GND",
+        "terminal": "gnd"
+      }
+    },
+    {
+      "id": "supply3v3.pos-level.lv",
+      "from": {
+        "part": "supply3v3",
+        "terminal": "pos"
+      },
+      "to": {
+        "part": "level",
+        "terminal": "lv"
+      }
+    },
+    {
+      "id": "VCC.vcc-level.hv",
+      "from": {
+        "part": "VCC",
+        "terminal": "vcc"
+      },
+      "to": {
+        "part": "level",
+        "terminal": "hv"
+      }
+    },
+    {
+      "id": "GND.gnd-level.gnd",
+      "from": {
+        "part": "GND",
+        "terminal": "gnd"
+      },
+      "to": {
+        "part": "level",
+        "terminal": "gnd"
+      }
+    },
+    {
+      "id": "supply3v3.pos-stm32.vdd",
+      "from": {
+        "part": "supply3v3",
+        "terminal": "pos"
+      },
+      "to": {
+        "part": "stm32",
+        "terminal": "vdd"
+      }
+    },
+    {
+      "id": "supply3v3.pos-stm32.vdda",
+      "from": {
+        "part": "supply3v3",
+        "terminal": "pos"
+      },
+      "to": {
+        "part": "stm32",
+        "terminal": "vdda"
+      }
+    },
+    {
+      "id": "GND.gnd-stm32.vss",
+      "from": {
+        "part": "GND",
+        "terminal": "gnd"
+      },
+      "to": {
+        "part": "stm32",
+        "terminal": "vss"
+      }
+    },
+    {
+      "id": "VCC.vcc-ds1307.vcc",
+      "from": {
+        "part": "VCC",
+        "terminal": "vcc"
+      },
+      "to": {
+        "part": "ds1307",
+        "terminal": "vcc"
+      }
+    },
+    {
+      "id": "GND.gnd-ds1307.gnd",
+      "from": {
+        "part": "GND",
+        "terminal": "gnd"
+      },
+      "to": {
+        "part": "ds1307",
+        "terminal": "gnd"
+      }
+    },
+    {
+      "id": "VCC.vcc-pull-scl.a",
+      "from": {
+        "part": "VCC",
+        "terminal": "vcc"
+      },
+      "to": {
+        "part": "pull-scl",
+        "terminal": "a"
+      }
+    },
+    {
+      "id": "pull-scl.b-ds1307.scl",
+      "from": {
+        "part": "pull-scl",
+        "terminal": "b"
+      },
+      "to": {
+        "part": "ds1307",
+        "terminal": "scl"
+      }
+    },
+    {
+      "id": "stm32.pa0-level.lv1",
+      "from": {
+        "part": "stm32",
+        "terminal": "pa0"
+      },
+      "to": {
+        "part": "level",
+        "terminal": "lv1"
+      }
+    },
+    {
+      "id": "level.hv1-ds1307.scl",
+      "from": {
+        "part": "level",
+        "terminal": "hv1"
+      },
+      "to": {
+        "part": "ds1307",
+        "terminal": "scl"
+      }
+    },
+    {
+      "id": "VCC.vcc-pull-sda.a",
+      "from": {
+        "part": "VCC",
+        "terminal": "vcc"
+      },
+      "to": {
+        "part": "pull-sda",
+        "terminal": "a"
+      }
+    },
+    {
+      "id": "pull-sda.b-ds1307.sda",
+      "from": {
+        "part": "pull-sda",
+        "terminal": "b"
+      },
+      "to": {
+        "part": "ds1307",
+        "terminal": "sda"
+      }
+    },
+    {
+      "id": "stm32.pa1-level.lv2",
+      "from": {
+        "part": "stm32",
+        "terminal": "pa1"
+      },
+      "to": {
+        "part": "level",
+        "terminal": "lv2"
+      }
+    },
+    {
+      "id": "level.hv2-ds1307.sda",
+      "from": {
+        "part": "level",
+        "terminal": "hv2"
+      },
+      "to": {
+        "part": "ds1307",
+        "terminal": "sda"
+      }
+    }
+  ]
+}

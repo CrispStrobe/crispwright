@@ -883,3 +883,167 @@ standalone pure-JS modules as breadboard/circuit labs. They are superseded:
   `h_bridge` + physical encoder feedback switches) and LAB-30
   (`createLab30PlcBench`: input switches, relays and LEDs with scan phases).
   Their standalone JavaScript modules remain oracles only.
+
+## 20 December engine and schematic intake
+
+The cw-board ENG batch through #935 and the cw-circuit-ui schematic
+readability work through #270 are on their upstream default branches.
+The later CDP1802 fixture audit found that the blink program used signed
+displacements instead of the RCA short-branch address byte. cw-board
+#936 corrects the processor behavior and checks both page-boundary cases,
+long branches, arithmetic direction, and the I/O and selector rules.
+
+- The candidate board passed 76 ENG and 6821 extraction checks. The 8088
+  control and sampling cards exercise drawn wiring and fault controls.
+  The offline Ethernet tests exchange bytes between two simulated guests.
+  The EEPROM writer verifies an image and boots another socket. The
+  storage suite exercises the cassette, SD, CF, and floppy interfaces.
+- Those checks qualify the named engine paths. Keep the CDP1802, MC6809,
+  and 8085 Circuit cards open until the user can load a saved fixture and
+  exercise its controls and output through CrispWright.
+- The candidate schematic package reproduced the reviewed baselines at the
+  pinned corpus revision. Four focused drawings also passed the independent
+  electrical-equivalence check. The CrispWright Circuit catalog and engine
+  surface tests passed together with the candidate engine.
+
+Keep this dependency intake out of the release until the exact cw-board
+commit has the required upstream test, vector, and corpus verdicts. When
+adopting a different source commit, regenerate the locks, notices and census
+and repeat the consumer checks with that pair.
+
+### Classic CPU ROMs in Code
+
+cw-board #937 added the 8085, CDP1802 and MC6809 debugger targets.
+The intake includes #936 on top of that implementation. The combined
+tests exercise ROM replacement, reset, instruction stepping against the
+board clock, breakpoint continuation, and relocated MC6809 ROM media.
+
+In Code, select the matching processor in the debugger's target menu.
+Open a raw binary ROM with the firmware button and press Start. The
+8085 starts at $0000. The CDP1802 starts at $0000 and has 256 bytes of
+ELF memory in this bench. For the default MC6809 trainer, supply a 4 KB
+image for $F000–$FFFF with the reset vector at $FFFE–$FFFF. The
+trainer's ACIA serial console is available while it runs.
+
+Machine Manager also boots configured ROM slots with their declared memory
+map and clock. The headless equivalent is
+`node scripts/machine-manager.mjs run-rom program.bin --machine i8085`.
+Use `cdp1802` or `m6809` for the other processor types. The CLI reports
+registers, cycles, and serial output where the machine supplies it.
+Tests boot the same three cores through Code and Machine Manager.
+
+### Saved classic trainer circuits
+
+The Circuit gallery ships three boards with a program stored on each trainer
+part. Open a card, turn on Sim, and close its RUN switch.
+
+- **CDP1802 COSMAC ELF.** EF1 routes the program to SEQ or REQ. The solver
+  drives the wired Q LED through its resistor. In LOAD, the front panel can
+  write a hex byte to the current R0 address. The engine DMA qualification
+  remains available separately.
+- **Intel 8085.** The IN0 switch feeds port $42 and OUT0 tracks it. RST 7.5
+  and TRAP drive the modeled interrupt inputs from wires, and OUT1 latches
+  the test program's response. The internal address latch remains a core
+  model. A separate board-level task will route the address/data, ALE, and
+  strobes through a placed latch and verify the resulting memory transactions.
+- **MC6809.** PA0 feeds the PIA and PB0 drives the LED. The Circuit console
+  sends and receives bytes through the trainer's ACIA while that same board
+  runs. The console exercises the ACIA byte interface.
+
+The CLI tests load the saved files through the Circuit model. They exercise
+each output, repeat with a disconnected input, and verify that the programmed
+bytes survive saving and reopening. The trainer instruction clocks are
+deliberately slowed to make the changes visible on the drawing.
+
+### 8085 bus with a placed latch and SRAM
+
+**Intel 8085 · Wire the address latch and SRAM** is a Circuit gallery
+example with a placed 74HC373, 62256 and 74HC32. The 8085 yields bus
+requests during an instruction and resumes after the solver has settled
+the bus. The program image for this lesson is preloaded into
+the SRAM. All instruction fetches and memory data come from that part.
+
+The CLI checks verify that the latch holds A0 while AD0 switches to write
+data, that /WE commits on its trailing edge, and that A15 and IO/M each
+deselect the SRAM. The lesson writes $11 and $22 to $2000 and $2001 and
+lights its LED after checking the readback. With ALE open those writes
+never reach SRAM. Opening ALE during execution also leaves the last
+nonzero address on the latch outputs. The slow bus phases qualify
+ordering and electrical ownership within the simulator.
+
+### Wake the wired 8085 from HLT
+
+The SRAM gallery lesson now parks in HLT after readback. Its wired RST 7.5
+and TRAP switches can wake it. The panel reports the last accepted vector
+and the yellow LED follows the handler. The regression checks read the
+return address from placed SRAM, verify the vector fetch and RET, and repeat
+with RST 7.5 disconnected. Core tests cover the EI delay and TRAP with
+maskable interrupts disabled.
+
+The intake also combines cw-board #939 and cw-circuit-ui #273 with the
+trainer examples. The bare-part 8085 extractor refuses an open ALE or
+latch output-enable connection. The MC6809 PIA now samples its attached
+pin before returning the first read. The extracted maps and the saved
+trainer simulations have separate test coverage.
+
+### ENG intake verification
+
+The intake merges Crispwright #2908 and #2911–#2913. The four imported
+lesson files passed 27 observable simulator checks covering the 8088
+control and sampling cards, the Apple-1-style PIA, and the RC2014 bus.
+This also exercises the newer engine and Circuit UI pair on the lessons
+already in main. The focused app suite passed 44 checks, including the
+wired 8085 SRAM lesson, both classic CPU ROM entry points, and the
+breadboard fixture manifest. The engine suite passed 99 checks. The
+Circuit UI suite passed 21 checks and skipped its optional cw-parts
+checkout comparison.
+
+That run used a shallow checkout and headless simulation. The release
+checks below cover the later intake.
+
+### Load a ROM into an extracted classic CPU circuit
+
+Use **Build Machine** in Circuit, then **Open ROM file** in the decoded
+machine panel. The debugger starts paused on the extracted board. The
+8085 expects its image at $0000. The CDP1802 accepts up to 256 bytes for
+the ELF memory page. The MC6809 requires a binary the size of its decoded
+ROM region, including the reset vector at $FFFE–$FFFF.
+
+The bundled 8085, CDP1802, and MC6809 gallery ROMs use the same board
+ownership checks. Changing the wiring or replacing the circuit invalidates
+the prepared launch. The runner tests verify the 8085 output latch, the
+CDP1802 Q pin, and MC6809 PIA PB0 on the selected Circuit boards. These
+extracted machines execute from the CPU model's memory map. The wired
+8085 SRAM lesson above exercises external fetch and write bus cycles
+through the placed latch and SRAM.
+
+Crispwright #2914 and #2915 are included in this intake. The imported
+CDP1802 lesson needed absolute low-byte operands for its short branches.
+With the ROM fixed, the simulator observes Q toggling with EF1 open and
+no further Q edges after EF1 sends the processor to IDL. The lesson sweep
+passed 48 observable checks across all eight imported retro lessons,
+including the NE2000 ping path. The current supplier branches also
+include cw-board #940–#941 and cw-circuit-ui #274–#275.
+
+### Release checks
+
+The [cw-board qualification run](https://github.com/CrispStrobe/cw-board/actions/runs/50617619757)
+passed source, vector and corpus jobs for the exact engine pin. Both app
+lockfiles match npm packages rebuilt from the GitHub source archives.
+A clean supplier-package install opened the 8085 target and resolved the
+Circuit UI extraction API.
+
+Crispwright #2916, #2917, #2920, and #2923 are included. Their five new
+lessons passed 45 simulator checks for EEPROM programming, CompactFlash
+storage, timer and sound, the leaky integrator, and the line follower.
+The app also includes #2921's device-menu, About and micro:bit gate fixes.
+The Circuit UI pin combines the ROM picker with cw-circuit-ui #277, which
+moves the analysis controls to **More circuit controls**.
+
+Chromium ran the Circuit Designer and Code debug runner together against
+all three bare-chip lessons. In each, **Build Machine → Open ROM file**
+started the runner paused on the same board. Stepping drove the 8085
+latch output, CDP1802 Q, or MC6809 PIA pin. The same browser test opened the
+toolbar menu and checked all three analysis actions. This check uses the
+browser simulator. The app's packaged build and production browser gates
+run in its required CI tier.
