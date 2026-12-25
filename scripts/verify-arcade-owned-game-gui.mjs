@@ -275,7 +275,8 @@ try {
     report.status = 'failed'; report.failure = String(error.stack || error);
     if (page) {
         report.failureSample = await observe().catch(error => ({error: String(error)}));
-        report.body = (await page.locator('body').innerText()).slice(-14000);
+        // A Scratch comment renders its own <body> in a foreignObject, so read the document's.
+        report.body = String(await page.evaluate(() => document.body.innerText).catch(error => `body unreadable: ${error}`)).slice(-14000);
         await page.screenshot({path: path.join(out, 'failure.png')}).catch(() => {});
     }
     throw error;
