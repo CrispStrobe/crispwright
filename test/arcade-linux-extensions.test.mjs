@@ -36,6 +36,6 @@ test('Extension sources come only from the lock and must match it', async t => {
     await mkdir(dirname(path), {recursive: true});
     await writeFile(path, '{"files": []}');
     assert.throws(() => resolve({locked: 'github:' + key}), /pxt\.json differs from extension-lock\.json|is not in the local cache/);
-    const refused = await lockedExtensionOptions.fetch('https://raw.githubusercontent.com/someone/example/v1.0.0/pxt.json');
+    const refused = await lockedExtensionOptions.fetch('https://raw.githubusercontent.com/someone/example/0000000000000000000000000000000000000000/pxt.json');
     assert.equal(refused.status, 404);
 });
