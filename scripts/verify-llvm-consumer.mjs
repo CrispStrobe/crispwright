@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
-// Run with the extracted pinned release, the pinned bw-board source,
+// Run with the extracted pinned release, the pinned cw-board source,
 // Playwright and node scripts/sync-labwired-wasm.mjs. No assembled app needed.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
@@ -25,7 +25,7 @@ assert.deepEqual(['manifest.json', ...manifest.files.map(f => f.path)], record.f
 const dirs = {
     '/pack/': root,
     '/app/': resolve('overlay/scratch-gui/src/lib'),
-    '/board/': resolve('node_modules/bw-board/src'),
+    '/board/': resolve('node_modules/cw-board/src'),
     '/engine/': resolve('packages/scratch-gui/static/labwired')
 };
 let downloads = 0;

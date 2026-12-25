@@ -1084,24 +1084,24 @@ set it distributes them under their MIT option:
 
 <!-- END GENERATED RUST CRATE LIST -->
 
-## bw-circuit-ui — MPL-2.0
+## cw-circuit-ui — MPL-2.0
 
-**Installed location:** `node_modules/bw-circuit-ui/` (root tooling) and
-`packages/scratch-gui/node_modules/bw-circuit-ui/` (application).
+**Installed location:** `node_modules/cw-circuit-ui/` (root tooling) and
+`packages/scratch-gui/node_modules/cw-circuit-ui/` (application).
 
-The application imports the pinned Git package **bw-circuit-ui** (circuit designer
+The application imports the pinned Git package **cw-circuit-ui** (circuit designer
 UI: board canvas, schematic view, part models, interaction handlers, and wokwi
 element wrappers), licensed under **MPL-2.0** (Mozilla Public License 2.0).
 
 - **Licence:** MPL-2.0
 - **Copyright:** (c) CrispStrobe
-- **Upstream:** https://github.com/CrispStrobe/bw-circuit-ui
+- **Upstream:** https://github.com/CrispStrobe/cw-circuit-ui
 - **Source availability:** `static/licenses/bw-packages.sources.json` in the built
   application records the full pinned commit, public source tree and source
   archive URLs. The tracked source manifest lives in
   `overlay/scratch-gui/static/licenses/bw-packages.sources.json`.
 
-`static/licenses/bw-circuit-ui.MPL-2.0.txt` preserves upstream's actual `LICENSE`
+`static/licenses/cw-circuit-ui.MPL-2.0.txt` preserves upstream's actual `LICENSE`
 bytes. Package metadata at the current pin incorrectly says MIT; that metadata
 does not replace the MPL-2.0 license file. The attribution is retained here
 because the standard MPL text contains no project copyright line.
@@ -1109,7 +1109,7 @@ because the standard MPL text contains no project copyright line.
 ### Licence boundary
 
 MPL-2.0 is a file-level copyleft licence. Each file under
-the installed `bw-circuit-ui` package remains licensed under MPL-2.0
+the installed `cw-circuit-ui` package remains licensed under MPL-2.0
 within this BSD-3-Clause project. MPL-2.0 §3.3 ("Larger Work") explicitly
 permits distributing MPL-licensed files alongside files under a different
 licence — which is how this bundle is structured.
@@ -1121,11 +1121,11 @@ their respective licenses.
 
 ### Format knowledge, not code
 
-bw-circuit-ui's importers and exporters read and write file formats nobody in
+cw-circuit-ui's importers and exporters read and write file formats nobody in
 this project designed (KiCad, EasyEDA, SPICE, LTspice ASC). Its source cites
 `THIRD-PARTY.md` for where those facts came from — e.g.
 `src/importers/kicad-common.js`: "see THIRD-PARTY.md. The code is ours." That
-file ships inside the installed package (`node_modules/bw-circuit-ui/THIRD-PARTY.md`);
+file ships inside the installed package (`node_modules/cw-circuit-ui/THIRD-PARTY.md`);
 its format-knowledge table is reproduced here so the pointer resolves from this
 repository too. Facts about a format are not copyrightable and no third-party
 implementation was copied; GPL/LGPL/AGPL projects named below were read for
@@ -1146,12 +1146,12 @@ table gains or changes a row this copy lacks.
 | [Weave](https://github.com/senolgulgonul/weave) | MIT for Weave code; bundled elkjs is EPL-2.0 | Its independent ASC connectivity verifier was used as a differential oracle for endpoint-on-segment and crossing behavior, and its generated companion-ASY approach was reviewed. No embedded/vendor-derived symbol table or implementation code was copied. |
 | [ltspice2kicad](https://github.com/LBurnsUF/ltspice2kicad) | MIT | Cross-format ASC record vocabulary and generated-KiCad behavior were reviewed. Its known detached-pin output was treated as a counterexample, not an oracle; no Zig source was copied. |
 
-## bw-board — MPL-2.0
+## cw-board — MPL-2.0
 
-**Installed location:** `node_modules/bw-board/` (root tooling) and
-`packages/scratch-gui/node_modules/bw-board/` (application).
+**Installed location:** `node_modules/cw-board/` (root tooling) and
+`packages/scratch-gui/node_modules/cw-board/` (application).
 
-The application imports the pinned Git package **bw-board** (simulation engine:
+The application imports the pinned Git package **cw-board** (simulation engine:
 netlist inference, pin model, MNA solver, device drivers, emu8051 adapter),
 licensed under the **Mozilla Public License Version 2.0 (MPL-2.0)**.
 
@@ -1161,8 +1161,8 @@ licensed under the **Mozilla Public License Version 2.0 (MPL-2.0)**.
   built from the engine's original `firmware/cp1` sources. The focused CP1
   workflow rebuilds the image from the adopted Board revision and compares the
   complete binary. See [the firmware record](docs/CP1-EDITOR-CONTRACT.md).
-- **Licence file:** `overlay/scratch-gui/static/licenses/bw-board.MPL-2.0.txt`,
-  shipped as `static/licenses/bw-board.MPL-2.0.txt`.
+- **Licence file:** `overlay/scratch-gui/static/licenses/cw-board.MPL-2.0.txt`,
+  shipped as `static/licenses/cw-board.MPL-2.0.txt`.
 - **Pinned source links:** `static/licenses/bw-packages.sources.json` in the application.
 
 MPL-2.0 requires the license text and source availability information to be
@@ -1677,7 +1677,7 @@ image, which is the point of having two.
 **wokwi-elements** (MIT License, https://github.com/wokwi/wokwi-elements)
 provides the web-component renderings of electronic parts (LED, resistor,
 buzzer, etc.) used in the circuit designer. The elements are imported as
-`@wokwi/elements` via `bw-circuit-ui/src/wokwi-wrappers/` in the installed package.
+`@wokwi/elements` via `cw-circuit-ui/src/wokwi-wrappers/` in the installed package.
 
 - **Licence:** MIT — Copyright (c) 2020-2025 Uri Shaked
 - **Source:** https://github.com/wokwi/wokwi-elements
@@ -1894,7 +1894,7 @@ with the app and reachable from the About dialog offline.
 
 ### MakeCode extensions (vendored source) — MIT
 
-Fifteen third-party MakeCode extensions ("packages") that MakeCode's own micro:bit
+Third-party MakeCode extensions that MakeCode's own micro:bit
 documentation projects, the surveyed Arcade programs and the approved-extension list depend on, vendored as SOURCE so a project naming one
 compiles and simulates offline: `scripts/sync-makecode-extensions.mjs` fetches each
 at an exact commit, checks every file against the git blob sha in that commit's
@@ -1925,6 +1925,9 @@ compiler when a project's pxt.json names them. Unmodified:
   `9ef28dd8ec9e72548391746025a2c252fc8f9998`. MIT, Copyright (c) Microsoft Corporation. Vendored for: MakeCode approved list, preferred (Lights and Display); namespace neopixel.
 - **pxt-sonar** v0.0.6 — `microsoft/pxt-sonar` at
   `d72f6d0733c1903b7097e055d6a12d32105365bb`. MIT, Copyright (c) Microsoft Corporation. Vendored for: MakeCode approved list, preferred (Science); namespace sonar.
+- **pxt-status-bar** v0.2.10 — `jwunderl/pxt-status-bar` at
+  `6177e118b46167166c62804308b1d6336266a17f`. MIT, Copyright (c) 2020 Joey Wunderlich.
+  Vendored for archived Arcade space-shooter projects.
 - **pxt-status-bar** v0.4.1 — `jwunderl/pxt-status-bar` at
   `efcd376357ae7215e65616a11283e03bceaa7fa2`, for Arcade projects. MIT, Copyright (c) 2020 Joey Wunderlich. Vendored for: dependency of arcade-carnival.
 - **pxt-status-bar** v0.4.2 — `jwunderl/pxt-status-bar` at
@@ -1937,11 +1940,32 @@ compiler when a project's pxt.json names them. Unmodified:
   carried natively, see the text-sprite notice below).
 - **arcade-sprite-util** v0.3.1 — `jwunderl/arcade-sprite-util` at
   `df4991a9793a0fff092225a67d0a81936b75d7e1`, for Arcade projects. MIT, Copyright (c) 2020 Joey Wunderlich. Vendored for: dependency of arcade-carnival.
+- **arcade-sprite-util** v0.2.0 — `jwunderl/arcade-sprite-util` at
+  `e79266647516c6f44fd6df1f26958de4c741faff`, for Arcade projects. MIT, Copyright (c)
+  2020 Joey Wunderlich. Vendored for archived projects and Linux differential replays.
+- **arcade-sprite-util** v0.2.4 — `jwunderl/arcade-sprite-util` at
+  `a25125f23b4f8751cf623152c861afd7e5d21c67`, for Arcade projects. MIT, Copyright (c)
+  2020 Joey Wunderlich. Vendored for archived projects and Linux differential replays.
+- **arcade-sprite-util** v0.4.1 — `jwunderl/arcade-sprite-util` at
+  `3990483c33eac14e71e37570f7fca5df0ccfe1d1`, for Arcade projects. MIT, Copyright (c)
+  2020 Joey Wunderlich. Vendored for archived projects and Linux differential replays.
+- **Color Fading** v0.1.3 — `jwunderl/pxt-color` at
+  `a656c93ec8b553923d2d890b405a8485d77de71b`, for Arcade projects. MIT, Copyright (c)
+  2019 Joey Wunderlich. Vendored for archived projects and Linux palette replays.
+- **Color Fading** v0.2.1 — `jwunderl/pxt-color` at
+  `2d1e30f69d233776509eb4ed4327f16ec35cedd1`, for Arcade projects. MIT, Copyright (c)
+  2019 Joey Wunderlich. Vendored for archived projects and Linux palette replays.
+- **Color Fading** v0.2.3 — `jwunderl/pxt-color` at
+  `8ab36179e6577947dbb742aa5650bc9cf7a31da8`, for Arcade projects.
+  MIT, Copyright (c) 2019 Joey Wunderlich.
 - **arcade-carnival** v0.0.7 — `microsoft/arcade-carnival` at
   `915caca4a2d83a7071df59407a9987992c083750`, for Arcade projects. MIT, Copyright (c) Microsoft Corporation. Vendored for: 4 Arcade programs of the surveyed corpus (namespace carnival).
 - **pxt-settings-blocks** v1.0.0 — `microsoft/pxt-settings-blocks` at
   `068d05d80a063b04d373bf9b411af45201d7ce7a`, for Arcade projects. MIT, Copyright (c) Microsoft Corporation.
 . Vendored for: 1 Arcade program of the surveyed corpus (namespace blockSettings); approved list, preferred.
+- **arcade-sprite-data** v0.1.0 at `3b9ab5375d8c6e6f9e8f6e86f2197aeaa088ce9a`
+  from `microsoft/arcade-sprite-data`, for archived Arcade projects.
+  MIT, Copyright (c) Microsoft Corporation.
 - **arcade-sprite-data** v0.2.1 — `microsoft/arcade-sprite-data` at
   `61a8caa503dcd83a192d935f6251f61013d60848`, for Arcade projects. MIT, Copyright (c) Microsoft Corporation.
 . Vendored for: MakeCode approved list, preferred (Sprites, Gameplay).

@@ -148,13 +148,13 @@ export async function runSpikeProjectInLab (project, {route, modelText: text, ma
     try {
         let hub;
         ({hub, registration} = registerVirtualHub());
-        globalThis.__brickwrightChooseVirtualBluetooth = undefined; // the connect below installs the pane's chooser
+        globalThis.__crispwrightChooseVirtualBluetooth = undefined; // the connect below installs the pane's chooser
         globalThis.WebSocket = SilentWebSocket;
         if (route === 'scratchlink-bt') {
             // The SPIKE panel's profile selector: a 2.x hub answers on Classic (render-gui.jsx installs the claim at boot).
             hub.setFirmwareTarget('legacy-v2');
             installVirtualSpikeClassicScratchLink(hub, {host: globalThis, NativeWebSocket: SilentWebSocket});
-            removeClassicClaim = globalThis.__brickwrightVirtualSpikeClassicClaim;
+            removeClassicClaim = globalThis.__crispwrightVirtualSpikeClassicClaim;
         }
         if (route === 'scratchlink-ble') installScratchLinkBle(globalThis);
         if (route === 'bridge') {
@@ -307,9 +307,9 @@ export async function runSpikeProjectInLab (project, {route, modelText: text, ma
         }
         try { if (registration) registration.unregister(); } catch { /* noop */ }
         try { if (removeClassicClaim) removeClassicClaim(); } catch { /* noop */ }
-        delete globalThis.__brickwrightVirtualSpikeClassicClaim;
+        delete globalThis.__crispwrightVirtualSpikeClassicClaim;
         if (route === 'bridge') clearVirtualBridgesForTest();
-        globalThis.__brickwrightChooseVirtualBluetooth = undefined;
+        globalThis.__crispwrightChooseVirtualBluetooth = undefined;
         globalThis.WebSocket = savedWebSocket;
         session?.dispose();
         clock.uninstall();

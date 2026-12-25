@@ -2,7 +2,7 @@
  * Named tile resources, using the pinned PXT image resource protocol.
  * Format reference (MIT, Microsoft):
  * https://github.com/microsoft/pxt/blob/v13.2.1/pxtlib/tilemap.ts
- * This module serializes Brickwright's own edited pixels; no binary is copied.
+ * This module serializes CrispWright's own edited pixels; no binary is copied.
  */
 import {decodeMkcdImage} from './arcade-assets.js';
 

@@ -98,7 +98,7 @@ pub fn parse_link(link: &str) -> Result<(SocketAddr, [u8; 32]), String> {
         || !matches!(address.ip(), IpAddr::V4(_))
         || !address_allowed(address.ip())
     {
-        return Err("Peer address must be a private IPv4 address on the Brickwright peer port".into());
+        return Err("Peer address must be a private IPv4 address on the CrispWright peer port".into());
     }
     let bytes = base64::engine::general_purpose::URL_SAFE_NO_PAD
         .decode(token)

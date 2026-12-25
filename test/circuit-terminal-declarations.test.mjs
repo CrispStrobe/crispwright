@@ -9,7 +9,7 @@ import {packageSourceRoot} from './helpers/package-source.mjs';
 
 const examples = path.resolve(import.meta.dirname, '../overlay/scratch-gui/examples');
 const load = rel => JSON.parse(readFileSync(path.join(examples, rel), 'utf8'));
-const circuitUi = packageSourceRoot('bw-circuit-ui');
+const circuitUi = packageSourceRoot('cw-circuit-ui');
 
 test('every wired Uno, Nano, Mega and Pico header has a physical drawing anchor', async () => {
     const {boardTerminalOffsets} = await import(pathToFileURL(path.join(circuitUi, 'model/board-geometry.js')).href);

@@ -1,6 +1,6 @@
 # x86 GUI checkpoint and task handoff
 
-Updated 2026-10-27. Shared CPU/device work belongs in bw-board; UI behavior belongs here. Start with the [board checkpoint and seven implementation lanes](https://github.com/CrispStrobe/cw-board/blob/master/docs/X86-NEXT-LANES.md), [GUI guide](I80386-GUI.md), [loading scope](X86-LOADING-SCOPE.md), and [generated language/device matrix](generated/LANGUAGE-DEVICE-MATRIX.md). Refresh both default branches and inspect completed receipts before repeating a task.
+Updated 2026-10-27. Shared CPU/device work belongs in cw-board; UI behavior belongs here. Start with the [board checkpoint and seven implementation lanes](https://github.com/CrispStrobe/cw-board/blob/master/docs/X86-NEXT-LANES.md), [GUI guide](I80386-GUI.md), [loading scope](X86-LOADING-SCOPE.md), and [generated language/device matrix](generated/LANGUAGE-DEVICE-MATRIX.md). Refresh both default branches and inspect completed receipts before repeating a task.
 
 ## Current handoff (2026-10-28)
 
@@ -10,7 +10,7 @@ only open x86 lane, and three optional follow-ups are scoped after it.
 
 ### Done since 2026-10-27
 
-- **Board read16 fast path measured and adopted.** The bw-board
+- **Board read16 fast path measured and adopted.** The cw-board
   [paired-v2 plan](https://github.com/CrispStrobe/cw-board/blob/master/docs/I80386-READ16-PAIRED-V2-PLAN.md)
   was claimed (board PR712) and implemented (PR714, path fix PR716). One admitted
   hosted capture, [run 40531608266](https://github.com/CrispStrobe/cw-board/actions/runs/40531608266),
@@ -201,7 +201,7 @@ affected fresh guest qualification before adoption.
 
 ### Follow-up B: next CPU hot path with the paired-v2 harness (optional, unclaimed)
 
-**Repository:** bw-board. The merged `scripts/i80386-read16-paired-v2/`
+**Repository:** cw-board. The merged `scripts/i80386-read16-paired-v2/`
 harness (fixture, `run.py`, standalone `reader.py`, `controls.py`, default-off
 workflow `.github/workflows/i80386-read16-paired-v2.yml`) can grade a new CPU
 candidate. **Steps:** profile current master's authored loop first (the old
@@ -278,7 +278,7 @@ The [optional real FreeDOS interaction probe](I80386-FREEDOS-INTERACTION.md) ext
 
 ## Task B: DOSBox packages and disk formats
 
-**Start:** `test/local-dosbox.test.mjs`, `scripts/machine-manager.mjs`, and the [board loading guide](https://github.com/CrispStrobe/cw-board/blob/master/docs/X86-LOADING-GUIDE.md). Shared parsing changes land in bw-board first.
+**Start:** `test/local-dosbox.test.mjs`, `scripts/machine-manager.mjs`, and the [board loading guide](https://github.com/CrispStrobe/cw-board/blob/master/docs/X86-LOADING-GUIDE.md). Shared parsing changes land in cw-board first.
 
 **Work:** align config-relative media resolution, explicit CHS validation, unsupported-command reporting and CLI/GUI selection. Add bounded ZIP admission with traversal/count/size protections, deterministic config choice and no host-shell execution. A DOSBox package is an input format, not a promise of DOSBox compatibility. ISO support needs a real upstream CD-ROM/ATAPI path; do not enable a file picker that implies an absent device. Disk writeback/export is a separate explicit workflow.
 
@@ -1326,7 +1326,7 @@ originals retain their historical readers and source bindings. Any new actual
 needs a freshly admitted complete source, request, workflow/event and artifact
 envelope, followed by the existing affected GUI/guest acceptance.
 
-After the bw-circuit-ui bump to `989f9541de610d2a742b36867c12df61d36b0c24`
+After the cw-circuit-ui bump to `989f9541de610d2a742b36867c12df61d36b0c24`
 (Lite #1122, B27 part faces) both consumers' CUI declarations follow it, so the
 controls check again matches the canonical package, lock and vendor selection.
 Board is unchanged. This adoption also establishes no new runtime result; the

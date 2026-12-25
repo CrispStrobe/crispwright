@@ -1,7 +1,7 @@
 @import "../../css/colors.css";
 @import "../../css/units.css";
 
-/* Brickwright: the designer's right-hand properties rail. */
+/* CrispWright: the designer's right-hand properties rail. */
 
 /* `flex-shrink: 1` matters: with `0 0 auto` the rail's full width became a floor under the whole
    editor row, so the pane could no longer be squeezed — which showed up as the stage-size buttons

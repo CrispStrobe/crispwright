@@ -4,7 +4,7 @@ import {mkdtemp, readFile, rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join, resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {createDebugTarget} from 'bw-board';
+import {createDebugTarget} from 'cw-board';
 import examples from '../overlay/scratch-gui/src/lib/code-example-pybadge-basic.js';
 import {buildPybadgeFirmware} from '../services/pybadge-crispbasic/build.mjs';
 import {admitSamdProfile, enablePybadgeIdleSkipping, pybadgeSdkSoftwareProfile}

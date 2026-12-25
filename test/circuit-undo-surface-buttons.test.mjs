@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 
 // The menu bar's Undo and the History list reach the Circuit editor through
 // circuit-tab's undo surface, which presses the Designer's own buttons. Since
-// bw-circuit-ui#170 those are icons in a [data-circuit-history] group; matching
+// cw-circuit-ui#170 those are icons in a [data-circuit-history] group; matching
 // them by '↶' text found nothing, so Undo looked enabled and did nothing.
 const source = readFileSync(new URL('../overlay/scratch-gui/src/components/tw-pseudocode/circuit-tab.jsx', import.meta.url), 'utf8');
 const start = source.indexOf('    _findHistoryButton = symbol => {');

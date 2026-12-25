@@ -10,7 +10,7 @@ import {resolve} from 'node:path';
 import JSZip from 'jszip';
 import {createCadRoverProject, CAD_ROVER_PROGRAM} from '../scripts/create-cad-rover-project.mjs';
 import {parseCadRoverDocument, assertCadRoverProgram} from '../scripts/lib/cad-rover-contract.mjs';
-import {inspectBrickwrightState} from '../overlay/scratch-gui/src/lib/bw-project-bundle.js';
+import {inspectCrispwrightState} from '../overlay/scratch-gui/src/lib/bw-project-bundle.js';
 
 const node = id => ({id, name: id, color: '#0088aa', kind: 'box', size: [10, 10, 10],
     transform: {position: [0, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1]}});
@@ -44,7 +44,7 @@ test('rover SB3 preserves the exact CAD document and compiles concurrent two-whe
     assert.equal(blocks.filter(block => block.opcode === 'cadlab_runMotorDegrees').length, 0);
     assert.equal(blocks.filter(block => block.opcode === 'control_wait').length, 5);
     assertCadRoverProgram(project);
-    const inspection = await inspectBrickwrightState(bytes);
+    const inspection = await inspectCrispwrightState(bytes);
     assert.notEqual(inspection.outcome, 'invalid', 'the ordinary project loader accepts the sidecar');
 });
 

@@ -1808,7 +1808,7 @@ test('the stock VM socket can reopen after a close from the iOS Swift channel', 
     t.after(() => { globalThis.localStorage = oldStorage; });
     globalThis.localStorage = {getItem: () => 'original'};
     window.WebSocket = globalThis.WebSocket;
-    window.__BRICKWRIGHT_SCRATCHLINK_ORIGINAL__ = true;
+    window.__CRISPWRIGHT_SCRATCHLINK_ORIGINAL__ = true;
     const calls = [];
     window.__TAURI__ = {
         event: {listen: () => assert.fail('the Swift route should use its channel')},

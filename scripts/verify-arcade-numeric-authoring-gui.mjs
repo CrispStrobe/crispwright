@@ -89,7 +89,7 @@ const observeCleanExport = (element, {phase, held, visibleText}) => {
             if (!Object.hasOwn(descriptor, 'value')) throw nonData;
             return descriptor.value;
         };
-        const vm = window.__brickwrightStore.getState().scratchGui.vm;
+        const vm = window.__crispwrightStore.getState().scratchGui.vm;
         let fiber;
         for (let node = element, count = 0; node && count < 64; node = node.parentElement, count++) {
             const keys = Object.getOwnPropertyNames(node).filter(key => key.startsWith('__reactFiber$') || key.startsWith('__reactInternalInstance$'));
@@ -177,7 +177,7 @@ const fresh = async ({controlledClock = false} = {}) => {
     artifacts.attach(tab);
     await tab.addInitScript(() => { localStorage.clear(); sessionStorage.clear(); localStorage.setItem('bw-starter-v1-complete', '1'); localStorage.setItem('bw-right-pane-hidden', '0'); });
     await tab.goto(base, {waitUntil: 'domcontentloaded', timeout: 90000});
-    await tab.waitForFunction(() => !!window.__brickwrightStore?.getState()?.scratchGui?.vm, null, {timeout: 60000});
+    await tab.waitForFunction(() => !!window.__crispwrightStore?.getState()?.scratchGui?.vm, null, {timeout: 60000});
     await tab.evaluate(() => {
         const ownDescriptor=Object.getOwnPropertyDescriptor,own=Object.hasOwn,define=Object.defineProperty;
         const summaryFields=['rootIndex','rootLabel','keyKind','key','symbolPosition','comparison','changedField',
@@ -202,7 +202,7 @@ const fresh = async ({controlledClock = false} = {}) => {
         }catch(_observationFailure){return null;}};
         window.__bwNumericErrors = [];
         window.__bwNumericIntrinsicRefusals = [];
-        window.__brickwrightStore.getState().scratchGui.vm.runtime.on('BLOCKS_ERROR', error => {
+        window.__crispwrightStore.getState().scratchGui.vm.runtime.on('BLOCKS_ERROR', error => {
             window.__bwNumericIntrinsicRefusals.push(intrinsicSummary(error));
             window.__bwNumericErrors.push(String(error));
         });
@@ -211,9 +211,9 @@ const fresh = async ({controlledClock = false} = {}) => {
 };
 const apply = async (expectedOpcode = 'arcade_clampNumber') => {
     progress(`To blocks (${expectedOpcode})`);
-    const prior = await page.evaluate(() => window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage()?.id);
+    const prior = await page.evaluate(() => window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage()?.id);
     await page.getByRole('button', {name: /To blocks/}).first().click();
-    await page.waitForFunction(id => { const next = window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage()?.id; return Boolean(next && next !== id); }, prior);
+    await page.waitForFunction(id => { const next = window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage()?.id; return Boolean(next && next !== id); }, prior);
     await waitForBlocksLoaded(page);
     await page.getByRole('tab', {name: 'Blocks', exact: true}).click();
     await page.waitForFunction(opcode => window.Blockly?.getMainWorkspace()?.getAllBlocks(false).some(block => block.type === opcode), expectedOpcode);
@@ -280,12 +280,12 @@ const editMenu = async (spec, choice, required) => {
     report.journeys.push({action: 'visible dropdown edit', opcode: spec.opcode, choice, labels});
 };
 const observe = () => page.evaluate(() => {
-    const vm = window.__brickwrightStore.getState().scratchGui.vm;
+    const vm = window.__crispwrightStore.getState().scratchGui.vm;
     const variables = Object.fromEntries(vm.runtime.targets.filter(t => t.isOriginal).flatMap(t => Object.values(t.variables)).map(v => [v.name.replace(/^(?:Game_)+/, ''), v.value]));
     return {variables, errors: window.__bwNumericErrors, intrinsicRefusals: window.__bwNumericIntrinsicRefusals};
 });
 const waitSample = sample => page.waitForFunction(sample => {
-    const variables = Object.fromEntries(window.__brickwrightStore.getState().scratchGui.vm.runtime.targets.filter(t => t.isOriginal).flatMap(t => Object.values(t.variables)).map(v => [v.name.replace(/^(?:Game_)+/, ''), v.value]));
+    const variables = Object.fromEntries(window.__crispwrightStore.getState().scratchGui.vm.runtime.targets.filter(t => t.isOriginal).flatMap(t => Object.values(t.variables)).map(v => [v.name.replace(/^(?:Game_)+/, ''), v.value]));
     return Object.entries(sample).every(([key, value]) => variables[key] === value);
 }, sample);
 const compareFrame = async original => {
@@ -328,7 +328,7 @@ const connectedSnake = async () => {
     await replacePage();
     await codeTab(); await page.getByTestId('bw-device-select').selectOption('arcade');
     await waitForBlocksLoaded(page, {timeout: 60000});
-    await page.waitForFunction(() => window.__brickwrightStore?.getState()?.scratchGui?.vm?.runtime?.bwDeviceId === 'arcade' && document.querySelector('[data-testid="bw-open-file"] input[type=file]')?.disabled === false);
+    await page.waitForFunction(() => window.__crispwrightStore?.getState()?.scratchGui?.vm?.runtime?.bwDeviceId === 'arcade' && document.querySelector('[data-testid="bw-open-file"] input[type=file]')?.disabled === false);
     await openFile(fixture); await apply('arrays_mutateReference');
     const sample = async (label, expected, originalFiles) => {
         const names = Object.fromEntries(Object.entries(expected).map(([key, value]) => {
@@ -361,7 +361,7 @@ const connectedSnake = async () => {
     report.connectedSnakeArchive = {sha256: digest(bytes), bytes: bytes.length};
     await replacePage(); await page.getByText('File', {exact: true}).first().click();
     const chooser = page.waitForEvent('filechooser'); await page.getByText('Load from your computer', {exact: true}).click(); await (await chooser).setFiles(archive);
-    await page.waitForFunction(() => typeof window.__brickwrightStore.getState().scratchGui.vm.runtime._primitives.arrays_mutateReference === 'function');
+    await page.waitForFunction(() => typeof window.__crispwrightStore.getState().scratchGui.vm.runtime._primitives.arrays_mutateReference === 'function');
     await sample('fresh-sb3-reopen', snakeExpected(), files);
     await codeTab(); await page.getByRole('button', {name: /From blocks/}).first().click();
     await page.waitForFunction(() => /mutate array reference/.test(document.querySelector('[data-testid="bw-code-editor"] .cm-content')?.cmTile.root.view.state.doc.toString() || ''));
@@ -382,7 +382,7 @@ const connectedNumber = async () => {
     await replacePage();
     await codeTab(); await page.getByTestId('bw-device-select').selectOption('arcade');
     await waitForBlocksLoaded(page, {timeout: 60000});
-    await page.waitForFunction(() => window.__brickwrightStore?.getState()?.scratchGui?.vm?.runtime?.bwDeviceId === 'arcade' && document.querySelector('[data-testid="bw-open-file"] input[type=file]')?.disabled === false);
+    await page.waitForFunction(() => window.__crispwrightStore?.getState()?.scratchGui?.vm?.runtime?.bwDeviceId === 'arcade' && document.querySelector('[data-testid="bw-open-file"] input[type=file]')?.disabled === false);
     await openFile(fixture); await apply('arcade_askForNumber');
     const sample = async (label, question, originalFiles, reply = '1.5') => {
         const numericReply = Number(reply);
@@ -418,7 +418,7 @@ const connectedNumber = async () => {
     report.connectedNumberArchive = {sha256: digest(bytes), bytes: bytes.length};
     await replacePage(); await page.getByText('File', {exact: true}).first().click();
     const chooser = page.waitForEvent('filechooser'); await page.getByText('Load from your computer', {exact: true}).click(); await (await chooser).setFiles(archive);
-    await page.waitForFunction(() => typeof window.__brickwrightStore.getState().scratchGui.vm.runtime._primitives.arcade_askForNumber === 'function');
+    await page.waitForFunction(() => typeof window.__crispwrightStore.getState().scratchGui.vm.runtime._primitives.arcade_askForNumber === 'function');
     await sample('fresh-sb3-reopen', 'Difficulty?', files);
     await codeTab(); await page.getByRole('button', {name: /From blocks/}).first().click();
     await page.waitForFunction(() => /arcade ask number/.test(document.querySelector('[data-testid="bw-code-editor"] .cm-content')?.cmTile.root.view.state.doc.toString() || ''));
@@ -440,7 +440,7 @@ const connectedFrame = async () => {
     await replacePage({controlledClock: true});
     await codeTab(); await page.getByTestId('bw-device-select').selectOption('arcade');
     await waitForBlocksLoaded(page, {timeout: 60000});
-    await page.waitForFunction(() => window.__brickwrightStore?.getState()?.scratchGui?.vm?.runtime?.bwDeviceId === 'arcade' && document.querySelector('[data-testid="bw-open-file"] input[type=file]')?.disabled === false);
+    await page.waitForFunction(() => window.__crispwrightStore?.getState()?.scratchGui?.vm?.runtime?.bwDeviceId === 'arcade' && document.querySelector('[data-testid="bw-open-file"] input[type=file]')?.disabled === false);
     await openFile(fixture); await apply('arcade_frameDeltaTime');
     const sample = async (label, value, originalFiles) => {
         const name = key => new RegExp(`\\b(?:let|var|const)\\s+((?:Game_)*${key})\\b`).exec(originalFiles['main.ts'])?.[1] || key;
@@ -480,7 +480,7 @@ const connectedFrame = async () => {
     report.connectedFrameArchive = {sha256: digest(bytes), bytes: bytes.length};
     await replacePage({controlledClock: true}); await page.getByText('File', {exact: true}).first().click();
     const chooser = page.waitForEvent('filechooser'); await page.getByText('Load from your computer', {exact: true}).click(); await (await chooser).setFiles(archive);
-    await page.waitForFunction(() => typeof window.__brickwrightStore.getState().scratchGui.vm.runtime._primitives.arcade_frameDeltaTime === 'function');
+    await page.waitForFunction(() => typeof window.__crispwrightStore.getState().scratchGui.vm.runtime._primitives.arcade_frameDeltaTime === 'function');
     await sample('fresh-sb3-reopen', 7, files);
     await codeTab(); await page.getByRole('button', {name: /From blocks/}).first().click();
     await page.waitForFunction(() => /arcade frame delta time/.test(document.querySelector('[data-testid="bw-code-editor"] .cm-content')?.cmTile.root.view.state.doc.toString() || ''));
@@ -527,7 +527,7 @@ try {
     // Retargeting loads a new project asynchronously. Wait for its visible
     // completion before opening a file owned by that new stage.
     await waitForBlocksLoaded(page, {timeout: 60000});
-    await page.waitForFunction(() => window.__brickwrightStore?.getState()?.scratchGui?.vm?.runtime?.bwDeviceId === 'arcade' && document.querySelector('[data-testid="bw-open-file"] input[type=file]')?.disabled === false);
+    await page.waitForFunction(() => window.__crispwrightStore?.getState()?.scratchGui?.vm?.runtime?.bwDeviceId === 'arcade' && document.querySelector('[data-testid="bw-open-file"] input[type=file]')?.disabled === false);
     await openFile(fixture); await apply();
     const blockTypes = await page.evaluate(() => window.Blockly.getMainWorkspace().getAllBlocks(false).map(b => b.type));
     for (const opcode of ['arcade_randomNumber', 'arcade_mathBinary', 'arcade_percentChance', 'arcade_clampNumber', 'arcade_settingsWrite', 'arcade_settingsRead', 'arcade_sourceWhile']) assert.ok(blockTypes.includes(opcode), `${opcode} is a real imported block`);
@@ -562,7 +562,7 @@ try {
     const bytes = await readFile(archive), zip = await JSZip.loadAsync(bytes); assert.ok(zip.file('project.json')); report.sb3 = {sha256: digest(bytes), bytes: bytes.length};
     await replacePage(); await page.getByText('File', {exact: true}).first().click();
     const chooser = page.waitForEvent('filechooser'); await page.getByText('Load from your computer', {exact: true}).click(); await (await chooser).setFiles(archive);
-    await page.waitForFunction(() => typeof window.__brickwrightStore.getState().scratchGui.vm.runtime._primitives.arcade_clampNumber === 'function');
+    await page.waitForFunction(() => typeof window.__crispwrightStore.getState().scratchGui.vm.runtime._primitives.arcade_clampNumber === 'function');
     await cycle('fresh-SB3-reopen', finalOptions, finalFiles);
     await codeTab(); await page.getByRole('button', {name: /From blocks/}).first().click();
     await page.waitForFunction(() => {
@@ -588,7 +588,7 @@ try {
         await codeTab();await editor().click();await page.keyboard.press('Control+a');await page.keyboard.insertText(text);
         assert.equal(await readCode(), text);await apply();await codeTab();
     };
-    const currentAssets = () => page.evaluate(() => window.__brickwrightStore.getState().scratchGui.vm.runtime.targets
+    const currentAssets = () => page.evaluate(() => window.__crispwrightStore.getState().scratchGui.vm.runtime.targets
         .filter(target => target.isOriginal).map(target => ({name: target.getName(),
             costumes: target.sprite.costumes.map(costume => ({assetId: costume.assetId, bytes: Array.from(costume.asset.data)})),
             sounds: target.sprite.sounds.map(sound => ({assetId: sound.assetId, bytes: Array.from(sound.asset.data)}))})));
@@ -673,7 +673,7 @@ try {
 } catch (error) {
     report.status = 'failed'; report.failure = String(error.stack || error);
     progress(`FAILED: ${String(error?.message || error).split('\n')[0]}`);
-    if (page) { report.failureSample = await within(observe(), 10000, 'Failure sample').catch(e => ({error: String(e)})); report.importObservation = await within(page.evaluate(() => ({status: document.querySelector('[data-testid="bw-code-editor"]')?.dataset.codeOperationStatus ?? null, code: document.querySelector('[data-testid="bw-code-editor"] .cm-content')?.cmTile?.root?.view?.state?.doc?.toString() ?? null, stageId: window.__brickwrightStore?.getState()?.scratchGui?.vm?.runtime?.getTargetForStage()?.id ?? null})), 10000, 'Import observation').catch(e => ({error: String(e)})); report.body = (await within(page.evaluate(() => document.body?.innerText || ''), 10000, 'Body observation').catch(e => `Body observation failed: ${String(e)}`)).slice(-14000); await page.screenshot({path: path.join(out, 'failure.png'), timeout: 10000}).catch(() => {}); }
+    if (page) { report.failureSample = await within(observe(), 10000, 'Failure sample').catch(e => ({error: String(e)})); report.importObservation = await within(page.evaluate(() => ({status: document.querySelector('[data-testid="bw-code-editor"]')?.dataset.codeOperationStatus ?? null, code: document.querySelector('[data-testid="bw-code-editor"] .cm-content')?.cmTile?.root?.view?.state?.doc?.toString() ?? null, stageId: window.__crispwrightStore?.getState()?.scratchGui?.vm?.runtime?.getTargetForStage()?.id ?? null})), 10000, 'Import observation').catch(e => ({error: String(e)})); report.body = (await within(page.evaluate(() => document.body?.innerText || ''), 10000, 'Body observation').catch(e => `Body observation failed: ${String(e)}`)).slice(-14000); await page.screenshot({path: path.join(out, 'failure.png'), timeout: 10000}).catch(() => {}); }
     throw error;
 } finally {
     await artifacts.drain().catch(error => { report.bundleDrainFailure = String(error); });

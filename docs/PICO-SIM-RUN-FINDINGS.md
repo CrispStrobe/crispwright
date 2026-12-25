@@ -7,20 +7,20 @@ individually.
 
 ---
 
-## N3c-1 — `machine.reset()` does not reboot rp2040js (bw-board adapter gap)
+## N3c-1 — `machine.reset()` does not reboot rp2040js (cw-board adapter gap)
 
-**Resolved 2026-09-06.** bw-board `435599c` exposes a reset request at the
+**Resolved 2026-09-06.** cw-board `435599c` exposes a reset request at the
 watchdog instruction boundary; Lite consumes it by replacing the complete SoC
 and USB CDC epoch while preserving flash and the external board.
 
-**Claim.** In bw-board's rp2040js adapter, a MicroPython `machine.reset()` does
+**Claim.** In cw-board's rp2040js adapter, a MicroPython `machine.reset()` does
 not reboot the emulated core. Execution stalls instead of re-running boot stage
 2 and the stored program: the watchdog / SIO reset path that a real RP2040 uses
 to restart appears to be unmodelled, so the reset is a dead end rather than a
 restart.
 
 **Measured** (this box, 2026-09-06, on a worktree at lite origin/main
-`4f449e832`, which pins bw-board `88bbdcf78`; minimal integrated root built from
+`4f449e832`, which pins cw-board `88bbdcf78`; minimal integrated root built from
 that tree's overlay). Driver: `scripts/probe-pico-micropython.mjs` +
 `createPicoRepl` from `src/lib/pico-repl.js`, with a mock board attached to the
 adapter to record pin edges.
@@ -46,7 +46,7 @@ error, no LED. Before the repair, Lite's Pico ▶ Run:
    for the thing that actually differs (persistence), not for sim-vs-silicon;
    the Pico's silicon path keeps install-and-reboot, which a real Pico honours.
 2. **refused by name** when the program text called `machine.reset()`, with the
-   sentence "the simulator does not model machine.reset() yet (bw-board finding
+   sentence "the simulator does not model machine.reset() yet (cw-board finding
    N3c-1); it would freeze here — run it on real hardware", rather than silently
    swallowing the reset and hanging.
 

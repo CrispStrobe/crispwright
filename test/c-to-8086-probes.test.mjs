@@ -3,7 +3,7 @@
  *
  * `test/c-to-8086.test.mjs` proves the path works and was written the same
  * afternoon as the code it tests, so it is evidence about the programs its
- * author imagined — the limit `bw-board/VERIFICATION.md` records for a corpus,
+ * author imagined — the limit `cw-board/VERIFICATION.md` records for a corpus,
  * applied to a test file. The startup stub in `assemble-route.js` is six lines,
  * and every one of them is an assumption about a calling convention:
  *
@@ -95,7 +95,7 @@ test('a comparison used as a VALUE builds and gives the C answer', {timeout: 120
         // started building, and this is that rewrite.
         //
         // The assembler now synthesises SETcc from MOV/Jcc/MOV behind an
-        // option the C route turns on (bw-board `fa2e588`). Hand-written
+        // option the C route turns on (cw-board `fa2e588`). Hand-written
         // `setge al` in the ASM tab is still refused by name, because that
         // instruction really is absent from the chip.
         for (const [what, src, want] of [

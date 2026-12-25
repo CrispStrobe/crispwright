@@ -62,6 +62,18 @@ const struct arcade_image *game_clone_image(const struct arcade_image *image, co
     return &copy->image;
 }
 
+const struct arcade_image *game_double_image(const struct arcade_image *image, bool wide, bool tall,
+        const char *source, int line) {
+    image = arcade_checked_image(image, ARCADE_MAX_SPRITE_IMAGE, ARCADE_MAX_SPRITE_IMAGE, source, line);
+    struct owned_image *copy = allocate_image(image->width << wide, image->height << tall, source, line);
+    for (int row = 0; row < copy->image.height; row++) {
+        for (int column = 0; column < copy->image.width; column++) {
+            copy->pixels[row * copy->image.width + column] = image->pixels[(row >> tall) * image->width + (column >> wide)];
+        }
+    }
+    return &copy->image;
+}
+
 const struct arcade_image *game_sprite_image(unsigned slot, const char *source, int line) {
     if (slot >= MAX_SPRITES || !sprites[slot].alive) {
         SDL_SetError("%s:%d: Arcade sprite image belongs to an expired binding", source, line);
@@ -104,6 +116,45 @@ static void refresh_image_sprites(const struct owned_image *image) {
             game_image(slot, image->image.width, image->image.height, image->pixels);
         }
     }
+}
+
+void game_print_image(const struct arcade_image *image, struct arcade_text_value text, int32_t x, int32_t y,
+        double color, int32_t height, const char *source, int line) {
+    struct owned_image *target = writable_image(image, source, line);
+    const int32_t length = game_text_length(text, source, line);
+    if (!height) {
+        height = 8;
+        for (int32_t index = 0; index < length; index++) {
+            if (text.data[index] > 0x2000) {
+                height = 12;
+                break;
+            }
+        }
+    }
+    const int width = height == 12 ? 12 : HUD_CHARACTER_WIDTH;
+    const unsigned char ink = (unsigned char)((color && !isnan(color) ? game_to_int32(color) : 1) & 15);
+    int64_t column = x, row = y;
+    for (int32_t index = 0; index < length; index++) {
+        const char16_t glyph = text.data[index];
+        if (glyph == '\n') {
+            row += height + 2;
+            column = x;
+        }
+        if (glyph < 32) continue;
+        for (int dx = 0; dx < width; dx++) {
+            const int64_t px = column + dx;
+            if (px < 0 || px >= image->width) continue;
+            const unsigned bits = arcade_text_column(glyph, height, dx);
+            for (int dy = 0; dy < height; dy++) {
+                const int64_t py = row + dy;
+                if ((bits & (1u << dy)) && py >= 0 && py < image->height) {
+                    target->pixels[py * image->width + px] = ink;
+                }
+            }
+        }
+        column += width;
+    }
+    refresh_image_sprites(target);
 }
 
 void game_fill_image(const struct arcade_image *image, int32_t color, const char *source, int line) {
@@ -189,6 +240,145 @@ void game_fill_image_rect(const struct arcade_image *image, int32_t x, int32_t y
     if (fill_image_region(item, x, y, width, height, color, source, line)) refresh_image_sprites(item);
 }
 
+void game_draw_image_circle(const struct arcade_image *image, int32_t x, int32_t y, int32_t radius,
+        int32_t color, bool filled, const char *source, int line) {
+    if (radius < 0 || (filled && radius == 0)) return;
+    if (radius > 4096) {
+        SDL_SetError("%s:%d: Arcade circle radius exceeds 4096 pixels.", source, line);
+        fail("Draw Arcade image circle");
+    }
+    struct owned_image *item = writable_image(image, source, line);
+    if (filled) {
+        // The Arcade image shim packs the center after clamping it to signed coordinates.
+        x = x < -30000 ? -30000 : x > 30000 ? 30000 : x;
+        y = y < -30000 ? -30000 : y > 30000 ? 30000 : y;
+        int column = radius - 1, row = 0, dx = 1, dy = 1, error = 1 - 2 * radius;
+        while (column >= row) {
+            fill_image_region(item, x + column, y - row, 1, 1 + 2 * row, color, source, line);
+            fill_image_region(item, x + row, y - column, 1, 1 + 2 * column, color, source, line);
+            fill_image_region(item, x - column, y - row, 1, 1 + 2 * row, color, source, line);
+            fill_image_region(item, x - row, y - column, 1, 1 + 2 * column, color, source, line);
+            if (error <= 0) {
+                row++;
+                error += dy;
+                dy += 2;
+            }
+            if (error > 0) {
+                column--;
+                dx += 2;
+                error += dx - 2 * radius;
+            }
+        }
+    } else {
+        if ((int64_t)x + radius < 0 || (int64_t)y + radius < 0 ||
+                (int64_t)x - radius >= image->width || (int64_t)y - radius >= image->height) return;
+        int column = 0, row = radius, error = 3 - 2 * radius;
+        while (row >= column) {
+            fill_image_region(item, x + column, y + row, 1, 1, color, source, line);
+            fill_image_region(item, x - column, y + row, 1, 1, color, source, line);
+            fill_image_region(item, x + column, y - row, 1, 1, color, source, line);
+            fill_image_region(item, x - column, y - row, 1, 1, color, source, line);
+            fill_image_region(item, x + row, y + column, 1, 1, color, source, line);
+            fill_image_region(item, x - row, y + column, 1, 1, color, source, line);
+            fill_image_region(item, x + row, y - column, 1, 1, color, source, line);
+            fill_image_region(item, x - row, y - column, 1, 1, color, source, line);
+            column++;
+            if (error > 0) {
+                row--;
+                error += 4 * (column - row) + 10;
+            } else {
+                error += 4 * column + 6;
+            }
+        }
+    }
+    refresh_image_sprites(item);
+}
+
+static bool draw_image_line(struct owned_image *item, int32_t start_x, int32_t start_y,
+        int32_t end_x, int32_t end_y, int32_t color, const char *source, int line) {
+    const struct arcade_image *image = &item->image;
+    int64_t x0 = start_x, y0 = start_y, x1 = end_x, y1 = end_y;
+    if (x1 < x0) {
+        x0 = end_x; y0 = end_y; x1 = start_x; y1 = start_y;
+    }
+    const int64_t width = x1 - x0, height = y1 - y0;
+    if (!height || !width) {
+        const int64_t left = x0 < 0 ? 0 : x0;
+        const int64_t right = x1 >= image->width ? image->width - 1 : x1;
+        const int64_t low_y = y0 < y1 ? y0 : y1, high_y = y0 < y1 ? y1 : y0;
+        const int64_t top = low_y < 0 ? 0 : low_y;
+        const int64_t bottom = high_y >= image->height ? image->height - 1 : high_y;
+        return left <= right && top <= bottom &&
+            fill_image_region(item, (int32_t)left, (int32_t)top, (int32_t)(right - left + 1),
+                (int32_t)(bottom - top + 1), color, source, line);
+    }
+    if (x1 < 0 || x0 >= image->width) return false;
+    if (x0 < 0) {
+        y0 -= game_to_int32((double)height * x0 / width);
+        x0 = 0;
+    }
+    if (x1 >= image->width) {
+        y1 += game_to_int32((double)height * (image->width - 1 - x1) / width);
+        x1 = image->width - 1;
+    }
+    if (y0 < y1) {
+        if (y0 >= image->height || y1 < 0) return false;
+        if (y0 < 0) {
+            x0 -= game_to_int32((double)width * y0 / height);
+            y0 = 0;
+        }
+        if (y1 >= image->height) {
+            x1 += game_to_int32((double)width * (image->height - 1 - y1) / height);
+            y1 = image->height;
+        }
+    } else {
+        if (y1 >= image->height || y0 < 0) return false;
+        if (y1 < 0) {
+            x1 -= game_to_int32((double)width * y1 / height);
+            y1 = 0;
+        }
+        if (y0 >= image->height) {
+            x0 += game_to_int32((double)width * (image->height - 1 - y0) / height);
+            y0 = image->height;
+        }
+    }
+
+    // Match the pinned renderer's choice of major axis before clipping,
+    // its strict midpoint comparison, and its linear image-buffer writes.
+    const bool steep = llabs(height) >= width;
+    if (steep && height < 0) {
+        const int64_t swap_x = x0, swap_y = y0;
+        x0 = x1; y0 = y1; x1 = swap_x; y1 = swap_y;
+    }
+    const int64_t major = steep ? y1 - y0 : x1 - x0;
+    const int64_t cross = steep ? x1 - x0 : y1 - y0;
+    const int64_t limit = steep ? image->height : image->width;
+    if (major < 0 || major > limit) return false;
+    const int64_t minor = llabs(cross);
+    const int64_t primary_step = steep ? image->width : 1;
+    const int64_t secondary_step = (steep ? 1 : image->width) * (cross < 0 ? -1 : 1);
+    const int64_t size = (int64_t)image->width * image->height;
+    int64_t pixel = x0 + y0 * image->width;
+    int64_t error = 2 * minor - major;
+    const uint8_t ink = palette_color(color, source, line);
+    for (int64_t step = 0; step <= major; step++) {
+        if (pixel >= 0 && pixel < size) item->pixels[pixel] = ink;
+        if (error > 0) {
+            pixel += secondary_step;
+            error -= 2 * major;
+        }
+        pixel += primary_step;
+        error += 2 * minor;
+    }
+    return true;
+}
+
+void game_draw_image_line(const struct arcade_image *image, int32_t start_x, int32_t start_y,
+        int32_t end_x, int32_t end_y, int32_t color, const char *source, int line) {
+    struct owned_image *item = writable_image(image, source, line);
+    if (draw_image_line(item, start_x, start_y, end_x, end_y, color, source, line)) refresh_image_sprites(item);
+}
+
 struct polygon_point { int32_t x, y; };
 
 static void polygon_edge_span(struct polygon_point a, struct polygon_point b, int32_t x,
@@ -250,22 +440,61 @@ void game_fill_image_polygon4(const struct arcade_image *image, const int32_t po
     if (changed) refresh_image_sprites(target);
 }
 
-void game_draw_image_rect(const struct arcade_image *image, int32_t x, int32_t y, int32_t width,
-        int32_t height, int32_t color, const char *source, int line) {
-    struct owned_image *item = writable_image(image, source, line);
-    if (!width || !height) return;
+static bool draw_image_rect(struct owned_image *item, double x, double y, double width,
+        double height, int32_t color, const char *source, int line) {
+    if (!width || !height) return false;
     // MakeCode's rectangle helper packs and clamps each line endpoint.
-    const int x0 = arcade_clamp(-30000, 30000, x);
-    const int y0 = arcade_clamp(-30000, 30000, y);
-    const int x1 = arcade_clamp(-30000, 30000, game_to_int32((double)x + width - 1));
-    const int y1 = arcade_clamp(-30000, 30000, game_to_int32((double)y + height - 1));
+    const int x0 = arcade_clamp(-30000, 30000, game_to_int32(x));
+    const int y0 = arcade_clamp(-30000, 30000, game_to_int32(y));
+    const int x1 = arcade_clamp(-30000, 30000, game_to_int32(x + (width - 1)));
+    const int y1 = arcade_clamp(-30000, 30000, game_to_int32(y + (height - 1)));
     const int left = x0 < x1 ? x0 : x1, right = x0 < x1 ? x1 : x0;
     const int top = y0 < y1 ? y0 : y1, bottom = y0 < y1 ? y1 : y0;
     bool changed = fill_image_region(item, left, top, right - left + 1, 1, color, source, line);
     changed |= fill_image_region(item, left, bottom, right - left + 1, 1, color, source, line);
     changed |= fill_image_region(item, left, top, 1, bottom - top + 1, color, source, line);
     changed |= fill_image_region(item, right, top, 1, bottom - top + 1, color, source, line);
-    if (changed) refresh_image_sprites(item);
+    return changed;
+}
+
+void game_draw_image_rect(const struct arcade_image *image, double x, double y, double width,
+        double height, int32_t color, const char *source, int line) {
+    struct owned_image *item = writable_image(image, source, line);
+    if (draw_image_rect(item, x, y, width, height, color, source, line)) refresh_image_sprites(item);
+}
+
+// Paint handlers draw the same shapes as images, then copy the marked pixels to the screen.
+static struct owned_image *paint_shape(void) {
+    static struct owned_image *shape;
+    if (!shape) {
+        shape = calloc(1, sizeof(*shape) + WIDTH * HEIGHT);
+        if (!shape) {
+            SDL_OutOfMemory();
+            fail("Draw Arcade paint shape");
+        }
+        shape->image = (struct arcade_image){WIDTH, HEIGHT, shape->pixels};
+    }
+    memset(shape->pixels, 0, WIDTH * HEIGHT);
+    return shape;
+}
+
+static void show_paint_shape(void *target, const struct owned_image *shape, int32_t ink) {
+    color(target, (unsigned)ink & 15);
+    for (int index = 0; index < WIDTH * HEIGHT; index++) {
+        if (shape->pixels[index] && SDL_RenderDrawPoint(target, index % WIDTH, index / WIDTH) < 0) {
+            fail("Draw Arcade paint shape");
+        }
+    }
+}
+
+void game_render_line(void *target, int32_t x0, int32_t y0, int32_t x1, int32_t y1, int32_t ink) {
+    struct owned_image *shape = paint_shape();
+    if (draw_image_line(shape, x0, y0, x1, y1, 1, __FILE__, __LINE__)) show_paint_shape(target, shape, ink);
+}
+
+void game_render_rect(void *target, int32_t x, int32_t y, int32_t width, int32_t height, int32_t ink) {
+    struct owned_image *shape = paint_shape();
+    if (draw_image_rect(shape, x, y, width, height, 1, __FILE__, __LINE__)) show_paint_shape(target, shape, ink);
 }
 
 void game_draw_image(const struct arcade_image *image, const struct arcade_image *from,
@@ -293,6 +522,11 @@ void game_draw_image(const struct arcade_image *image, const struct arcade_image
         }
     }
     refresh_image_sprites(target);
+}
+
+void game_sprite_util_draw_image(const struct arcade_image *from, const struct arcade_image *to,
+        int32_t x, int32_t y, const char *source, int line) {
+    if (arcade_image_present(from) && arcade_image_present(to)) game_draw_image(to, from, x, y, false, source, line);
 }
 
 struct blit_axis {
@@ -362,13 +596,19 @@ static void mark_image_pixels(const unsigned char *pixels) {
     }
 }
 
-static void mark_image_fiber(const struct arcade_fiber *fiber) {
-    const unsigned char *locals = fiber->locals;
+static void mark_image_locals(const struct arcade_fiber *fiber, const unsigned char *locals) {
     if (!locals) return;
     for (size_t index = 0; index < fiber->image_offset_count; index++) {
         const struct arcade_image *const *binding = (const void *)(locals + fiber->image_offsets[index]);
         mark_image(*binding);
     }
+}
+
+static void mark_image_fiber(const struct arcade_fiber *fiber) {
+    for (const struct arcade_saved_call *saved = fiber->saved_calls; saved; saved = saved->next) {
+        mark_image_locals(fiber, saved->locals);
+    }
+    mark_image_locals(fiber, fiber->locals);
 }
 
 static void mark_background_images(const struct arcade_scene_background *background) {

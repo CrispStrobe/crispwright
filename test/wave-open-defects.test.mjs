@@ -20,7 +20,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 import {ControllerPanel, WIDGET_TYPES, WIDGET_DEFAULTS, DECORATION_TYPES}
-    from 'bw-board/controller.js';
+    from 'cw-board/controller.js';
 import {balancedAfter, scopeAfter} from './helpers/js-scope.mjs';
 import {addKim1Face} from '../overlay/scratch-gui/src/lib/controller-machine-faces.js';
 import {installControllerLayout} from '../overlay/scratch-gui/src/lib/controller-inputs.js';
@@ -47,7 +47,7 @@ test('the open-defect table exists and every row carries an owner and a count', 
         .split('\n')
         .filter(l => /^\| \*\*D\d+\*\* \|/.test(l));
     assert.ok(rows.length >= 30, `only ${rows.length} defect rows — the table lost content`);
-    const owners = new Set(['lite', 'bw-board', 'bw-circuit-ui', 'sb3-creator']);
+    const owners = new Set(['lite', 'cw-board', 'cw-circuit-ui', 'sb3-creator']);
     for (const row of rows) {
         const cells = row.split('|').map(c => c.trim());
         const [, id, , owner, lessons] = cells;
@@ -85,7 +85,7 @@ test('the open-defect table exists and every row carries an owner and a count', 
     // how a table starts lying.
     const closedIds = new Set(closed.map(r => r.split('|')[1].trim().replace(/\*/g, '')));
     for (const line of text.split('\n')) {
-        if (!/^\| (bw-board|lite|bw-circuit-ui|sb3-creator) \|/.test(line)) continue;
+        if (!/^\| (cw-board|lite|cw-circuit-ui|sb3-creator) \|/.test(line)) continue;
         const cells = line.split('|').map(c => c.trim());
         const claimed = cells[4].match(/D\d+/g) || [];
         for (const id of claimed) {
@@ -348,14 +348,14 @@ test('D33 FIXED: the terminal face is tail-anchored, and the panel renders it', 
     assert.match(view, /widget\.type === 'terminal'/, 'the terminal face is never mounted');
 });
 
-// ── D19 / D17 / D34: bw-board fixes, checked through lite's vendored copy ──
+// ── D19 / D17 / D34: cw-board fixes, checked through lite's vendored copy ──
 //
-// The measurements live in bw-board's own gate. What matters HERE is that the
+// The measurements live in cw-board's own gate. What matters HERE is that the
 // vendored copy is the fixed one — lite ships what it vendored, not what
 // upstream has.
 
-test('the vendored bw-board carries the fixes lite depends on', () => {
-    const bwb = rel => readFileSync(packageSourceFile(`bw-board/${rel}`), 'utf8');
+test('the vendored cw-board carries the fixes lite depends on', () => {
+    const bwb = rel => readFileSync(packageSourceFile(`cw-board/${rel}`), 'utf8');
     assert.match(bwb('mna.js'), /bjtRegions\.get\(part\.id\) === 'saturated'/,
         'D19: the vendored solver still reports beta*Ib on a saturated collector');
     assert.match(bwb('mna.js'), /part\.kind === 'button' \|\| part\.kind === 'switch'/,
@@ -363,7 +363,7 @@ test('the vendored bw-board carries the fixes lite depends on', () => {
     assert.match(bwb('devices/i2c-parts.js'), /control\(part, state, verb, value\)/,
         'D17: the vendored char_lcd_i2c has no control handler');
     // `branchCurrents(part, state, read)` gained a fourth parameter, tSeconds,
-    // in bw-board 93703dad (2026-11-23: the back-EMF is a ramp across the step,
+    // in cw-board 93703dad (2026-11-23: the back-EMF is a ramp across the step,
     // so the reported current reads the EMF at the solve's time). The reporting
     // did not go away; the exact-signature probe went stale. Match the hook by
     // name and its first three parameters, and hold the BEHAVIOUR below.
@@ -375,7 +375,7 @@ test('D19: a running dc_motor reports the current of the series loop it is in', 
     // pc26-motor-clamp: vsource -> sw1 -> l1 -> motor1 -> ground. One series
     // loop, so the motor's terminals must carry exactly the switch's current,
     // and it must not be zero while the switch is closed. Measured 0.8998 A at
-    // 10 ms on bw-board 489ca7c6 (9 V over the 10 Ω winding, back-EMF rising).
+    // 10 ms on cw-board 489ca7c6 (9 V over the 10 Ω winding, back-EMF rising).
     const {load} = await import('../scripts/lesson-bench.mjs');
     const {board, circuit} = await load('pc26-motor-clamp');
     circuit.setControl('sw1', 1);

@@ -9,7 +9,7 @@
  *       embedded, so makecode.microbit.org reopens it as the project. For
  *       --target arcade it needs --board <variant> (ARCADE_HARDWARE, e.g. rp2040)
  *       and writes that board's firmware (.uf2, or .hex for nRF52833 boards);
- *       --source writes legacy source HEX for Brickwright. Use to-project
+ *       --source writes legacy source HEX for CrispWright. Use to-project
  *       for a native project file the original MakeCode editors can open.
  *   node scripts/makecode.mjs to-project <in.sb3|in.bw> [-o out.mkcd] [--target microbit|arcade]
  *   node scripts/makecode.mjs to-ts  <in.sb3|in.bw> [-o out.ts] [--target microbit|arcade]
@@ -262,7 +262,7 @@ async function main () {
             const dest = a.output || `${base(a.input)}.${a.target}-project.hex`;
             fs.writeFileSync(dest, makeCodeSourceHex(out.files, {name: out.name, target: a.target,
                 editorUrl: EDITOR_URL[a.target]}));
-            console.log(`wrote ${dest} — legacy source HEX for Brickwright (no firmware); use to-project for the original MakeCode editor`);
+            console.log(`wrote ${dest} — legacy source HEX for CrispWright (no firmware); use to-project for the original MakeCode editor`);
             return 0;
         }
         if (!hasRuntime(a.target)) {

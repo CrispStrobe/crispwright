@@ -22,7 +22,7 @@
  *     flag, which boots the ROM, behaves exactly as before.
  *
  * Pure apart from the injected classes, board and timers: the GUI passes
- * bw-board's machine classes and `setInterval`; tests pass the same classes
+ * cw-board's machine classes and `setInterval`; tests pass the same classes
  * and drive time themselves.
  */
 
@@ -35,7 +35,7 @@ export const stageMachineCore = stc => {
 };
 
 /**
- * The bw-board machine config for a program's declarations: the 6502 takes
+ * The cw-board machine config for a program's declarations: the 6502 takes
  * regions + chips as declared (the EATER6502 preset when nothing is), the Z80
  * takes its AT PORT chips as `ports`, the shape Z80Machine decodes.
  */
@@ -172,7 +172,7 @@ export const createStageMachine = (stc, classes, {board = null} = {}) => {
  * Publish `runtime.machineBus`.
  *
  * @param {object} runtime the Scratch runtime
- * @param {{M6502Machine, Z80Machine, EATER6502}} classes bw-board's machine classes
+ * @param {{M6502Machine, Z80Machine, EATER6502}} classes cw-board's machine classes
  * @param {object} [opts]
  * @param {(stage: object|null, info?: {held?: boolean}) => void} [opts.onStage] the
  *   GUI's hook when a Stage machine is built or announced again (non-null), or
@@ -248,7 +248,7 @@ export const installStageMachineBus = (runtime, classes, opts = {}) => {
             try {
                 stage = createStageMachine(stc, classes, {board});
             } catch (error) {
-                // A config bw-board refuses (overlapping chips, a CRTC with no
+                // A config cw-board refuses (overlapping chips, a CRTC with no
                 // video RAM) is the program's error; say it once, drive nothing.
                 if (!bus._refused || bus._refused !== stc) {
                     bus._refused = stc;

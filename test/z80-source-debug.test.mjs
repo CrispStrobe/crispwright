@@ -4,7 +4,7 @@
 // fixture is test/fixtures/z80-c-sdcc, built through build_z80 with
 // SDCC 4.5.0, the service bundles 4.0.0 and its CI checks the same rows),
 // source breakpoints and line steps through the controller the debug runner
-// uses, on bw-board's z80 target with the bench's ROM map.
+// uses, on cw-board's z80 target with the bench's ROM map.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
@@ -17,7 +17,7 @@ import {spectrumAssemblyMedia} from '../overlay/scratch-gui/src/lib/bw-asm/spect
 import {createDebugRunner} from '../overlay/scratch-gui/src/lib/bw-debug/debug-runner.js';
 import {runMachineConfig} from '../overlay/scratch-gui/src/lib/bw-machines/run-machine.js';
 
-const bw = await import('bw-board');
+const bw = await import('cw-board');
 const FIX = new URL('./fixtures/z80-c-sdcc/', import.meta.url);
 const rom = new Uint8Array(readFileSync(new URL('main.bin', FIX)));
 const cdb = readFileSync(new URL('main.cdb', FIX), 'utf8');
@@ -105,7 +105,7 @@ test('Spectrum 48K C: the bench build runs from the boot ROM page with its sourc
     const pageInfo = firmwareLineDebugInfo(sites, {
         source: {id: 'c-source:z80', digest: sourceDigest(source)}, imageText: z80RomImageText(page),
         authoredFile: 'main.c', architecture: 'z80', producer: 'sdcc-cdb', imageFormat: 'z80-rom'});
-    const {createZ80Target} = await import('bw-board/z80-target-factory.js');
+    const {createZ80Target} = await import('cw-board/z80-target-factory.js');
     const {target} = await createZ80Target({rom: page, config: {
         clockHz: 3_500_000, ula: true, regions: [{kind: 'rom', start: 0, end: 0x3fff}]}});
     const controller = createSourceDebugController({info: pageInfo, target, machine: createZ80SourceMachine(target),
@@ -204,7 +204,7 @@ test('Spectrum BASIC: SDCC line records name the BASIC file and a PRINT breakpoi
     const pageInfo = firmwareLineDebugInfo(sites, {
         source: {id: 'basic-source:zx48', digest: sourceDigest(source)}, imageText: z80RomImageText(page),
         authoredFile: 'editor.bas', architecture: 'z80', producer: 'sdcc-cdb', imageFormat: 'z80-rom'});
-    const {createZ80Target} = await import('bw-board/z80-target-factory.js');
+    const {createZ80Target} = await import('cw-board/z80-target-factory.js');
     const {target} = await createZ80Target({rom: page, config: {
         clockHz: 3_500_000, ula: true, regions: [{kind: 'rom', start: 0, end: 0x3fff}]}});
     const controller = createSourceDebugController({info: pageInfo, target, machine: createZ80SourceMachine(target),

@@ -43,7 +43,7 @@ const assembleRoute = src('lib/bw-asm/assemble-route.js');
 const sdcc = src('lib/sdcc-wasm/compiler.js');
 const smallerc = src('lib/smallerc-wasm/compiler.js');
 const creator = src('lib/sb3-creator.js');
-const factory = readFileSync(new URL(import.meta.resolve('bw-board/debug-target-factory.js')), 'utf8');
+const factory = readFileSync(new URL(import.meta.resolve('cw-board/debug-target-factory.js')), 'utf8');
 const hosted = JSON.parse(readFileSync(join(REPO, 'docs/generated/hosted-targets.json'), 'utf8'));
 
 // ---- the picker is DERIVED, not reconciled -----------------------------------
@@ -256,7 +256,7 @@ const riscvLocalC = (() => {
     const start = assembleRoute.indexOf('export async function requestRiscvCBuild (');
     if (start < 0) return false;
     const head = assembleRoute.slice(start, assembleRoute.indexOf('\n}\n', start));
-    return /route = 'browser'/.test(head) && /import\(\s*\/\* webpackChunkName: "riscv-cc-wasm" \*\/ 'bw-board\/riscv-cc-wasm\.js'\)/.test(head);
+    return /route = 'browser'/.test(head) && /import\(\s*\/\* webpackChunkName: "riscv-cc-wasm" \*\/ 'cw-board\/riscv-cc-wasm\.js'\)/.test(head);
 })();
 
 // ---- the C emitter ----------------------------------------------------------

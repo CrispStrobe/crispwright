@@ -13,7 +13,7 @@ const release = {
 };
 
 export const tpasmSample = [
-    '; Original Brickwright program for a KIM-1.',
+    '; Original CrispWright program for a KIM-1.',
     '    processor 6502',
     '    org $0200',
     '    ldx #0',

@@ -7,11 +7,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import JSZip from 'jszip';
-import {Circuit} from 'bw-circuit-ui/model/circuit.js';
-import {setEngine} from 'bw-circuit-ui/engine.js';
-import {autosaveRecord} from 'bw-circuit-ui/model/autosave-record.js';
-import {BoardImpl, ControllerPanel, registerAllDevices, getDevice} from 'bw-board';
-import {inferNetlist, checkWiring} from 'bw-board/infer-netlist.js';
+import {Circuit} from 'cw-circuit-ui/model/circuit.js';
+import {setEngine} from 'cw-circuit-ui/engine.js';
+import {autosaveRecord} from 'cw-circuit-ui/model/autosave-record.js';
+import {BoardImpl, ControllerPanel, registerAllDevices, getDevice} from 'cw-board';
+import {inferNetlist, checkWiring} from 'cw-board/infer-netlist.js';
 import * as bundle from '../overlay/scratch-gui/src/lib/bw-project-bundle.js';
 import * as autosave from '../overlay/scratch-gui/src/lib/circuit-autosave-record.js';
 import {runProjectOperation} from '../overlay/scratch-gui/src/lib/bw-project-operation.js';
@@ -25,6 +25,7 @@ import {createWorkspace, getLiveWorkspace, setLiveWorkspace,
     getWorkspaceGeneration} from '../overlay/scratch-gui/src/lib/logikus/workspace.js';
 import {scopeAfter} from './helpers/js-scope.mjs';
 import {circuitGalleryBindings} from './helpers/circuit-gallery-bindings.mjs';
+import {exampleFilesVia} from './helpers/example-files-via.mjs';
 
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const tabPath = 'overlay/scratch-gui/src/components/tw-pseudocode/circuit-tab.jsx';
@@ -36,7 +37,7 @@ const circuitKey = 'bw-circuit-autosave';
 const guard = 'this._circuitProjectGeneration === getCircuitProjectGeneration()';
 const collectGuard = 'if (this._circuitProjectGeneration !== getCircuitProjectGeneration()) return;';
 const adopt = 'this._circuitProjectGeneration = getCircuitProjectGeneration();';
-const designerSource = read('node_modules/bw-circuit-ui/src/components/CircuitDesigner.jsx');
+const designerSource = read('node_modules/cw-circuit-ui/src/components/CircuitDesigner.jsx');
 registerAllDevices();
 setEngine({BoardImpl, inferNetlist, checkWiring, getDevice});
 
@@ -64,7 +65,7 @@ const scoutWithWidgets = async () => {
     return zip.generateAsync({type: 'arraybuffer'});
 };
 
-function fixture (t, candidate = source, {commit = bundle.commitBrickwrightInspection} = {}) {
+function fixture (t, candidate = source, {commit = bundle.commitCrispwrightInspection} = {}) {
     const storage = storageFixture();
     const previousStorage = globalThis.localStorage;
     globalThis.localStorage = storage;
@@ -73,10 +74,10 @@ function fixture (t, candidate = source, {commit = bundle.commitBrickwrightInspe
     const model = new Circuit(5);
     model.addPart('resistor', {ohms: 1000}, 0, 0);
     storage.setItem(circuitKey, JSON.stringify(model.toJSON()));
-    const initial = bundle.applyBrickwrightInspection(bundle.parseBundleDocument(JSON.stringify({
+    const initial = bundle.applyCrispwrightInspection(bundle.parseBundleDocument(JSON.stringify({
         format: 'brickwright-state', version: 2, state: {circuit: model.toJSON()}
     })), storage);
-    assert.equal(bundle.commitBrickwrightInspection(initial, storage).outcome, 'loaded');
+    assert.equal(bundle.commitCrispwrightInspection(initial, storage).outcome, 'loaded');
     const runtime = {circuitModel: model, circuitBoard: model.board, targets: []};
     const vm = {runtime, loadProject: async input => { await f.onVmLoad(input); }};
     const host = {props: {vm, isVisible: false}, _boxRef: {current: null}, _designerShown: true,
@@ -101,8 +102,8 @@ function fixture (t, candidate = source, {commit = bundle.commitBrickwrightInspe
             autosave.getCircuitProjectGeneration));
     host._cancelPendingExamples = new Function('galleryRequest = null',
         scopeAfter(candidate, '_cancelPendingExamples = (galleryRequest = null) => {').slice(1, -1)).bind(host);
-    host.retireCircuitDebugger = new Function('window', 'CustomEvent', 'projectReplaced',
-        scopeAfter(candidate, 'retireCircuitDebugger (projectReplaced = false) {').slice(1, -1)).bind(host, browser, CustomEvent);
+    host.retireCircuitDebugger = new Function('window', 'CustomEvent', 'classicCpuName', 'projectReplaced',
+        scopeAfter(candidate, 'retireCircuitDebugger (projectReplaced = false) {').slice(1, -1)).bind(host, browser, CustomEvent, circuitGalleryBindings.classicCpuName);
     host.handleCircuitFileLoaded = new Function('window', 'CustomEvent',
         scopeAfter(candidate, 'handleCircuitFileLoaded = () => {').slice(1, -1)).bind(host, browser, CustomEvent);
     const start = candidate.indexOf('        if (prevProps.isVisible && !this.props.isVisible && !this._boxRef.current');
@@ -114,7 +115,7 @@ function fixture (t, candidate = source, {commit = bundle.commitBrickwrightInspe
         scopeAfter(candidate, 'this._onBundleCollect = () => {').slice(1, -1));
     browser.addEventListener('bw-project-bundle-collect', () =>
         collect.call(host, storage, serializeControllerPanel, autosave.getCircuitProjectGeneration));
-    const dependencies = {...bundle, commitBrickwrightInspection: commit,
+    const dependencies = {...bundle, commitCrispwrightInspection: commit,
         inspectArtwork, applyArtwork, restorePicoFlashProject, runProjectOperation,
         unpackLms, setActiveLms, clearActiveLms, window: browser, CustomEvent};
     const load = new Function(...Object.keys(dependencies),
@@ -177,7 +178,7 @@ for (const [label, virtual] of [['saved circuit', false], ['legacy project', tru
         f.host._galleryExampleRequest = {};
         panel._suspendedCp1Media = {};
         f.host._wiredExample = {attachment: {cancel: () => order.push('cancel queued circuit')}};
-        f.browser.addEventListener('bw-board-ready', () => order.push(runner.destroyed ? 'new board' : 'old runner retained'));
+        f.browser.addEventListener('cw-board-ready', () => order.push(runner.destroyed ? 'new board' : 'old runner retained'));
         f.onVmLoad = async () => {
             assert.equal(f.browser.__bwPendingMedia.detail, media);
             assert.equal(runner.destroyed, undefined, 'the previous debugger survives VM preflight');
@@ -355,9 +356,9 @@ for (const replaceProject of [true, false]) {
         const body = scopeAfter(debuggerSource, 'async _bootFromMedia (e) {');
         const importSite = "import('../../lib/bw-debug/i8086-media-hardware.js')";
         assert.ok(body.includes(importSite));
-        const boot = new Function('window', 'loadHardware', 'confirmAsync',
+        const boot = new Function('window', 'loadHardware', 'confirmAsync', 'classicCpuName',
             `return async function (e) ${body.replace(importSite, 'loadHardware()')};`)(
-            f.browser, () => helpers.promise, () => assert.fail('obsolete ROM prompted for a target'));
+            f.browser, () => helpers.promise, () => assert.fail('obsolete ROM prompted for a target'), circuitGalleryBindings.classicCpuName);
         const pending = boot.call(panel, {detail: media});
         assert.equal(panel._lastMediaDetail, media, 'the media request entered the hardware import');
         if (replaceProject) f.host.handleCircuitFileLoaded();
@@ -387,9 +388,9 @@ function galleryReplacement (t, {cpu = 'resistor', wired = true, readCircuit, ha
     const fetch = async path => path.endsWith('rom.bin')
         ? {ok: romOk, status: romOk ? 200 : 404, arrayBuffer: async () => Uint8Array.of(0x42).buffer}
         : readCircuit ? readCircuit() : {ok: true, json: async () => circuit};
-    const loadExample = new Function('fetch', ...Object.keys(circuitGalleryBindings), 'window', 'CustomEvent',
+    const loadExample = new Function('fetch', 'fetchExampleFile', ...Object.keys(circuitGalleryBindings), 'window', 'CustomEvent',
         `return async function (ex, opts) ${scopeAfter(source, 'async loadExample (ex, opts) {')};`)(
-        fetch, ...Object.values(circuitGalleryBindings), f.browser, CustomEvent);
+        fetch, exampleFilesVia(fetch), ...Object.values(circuitGalleryBindings), f.browser, CustomEvent);
     const files = {circuit: 'new/circuit.json', ...(hasRom ? {rom: 'new/rom.bin'} : {})};
     return Object.assign(f, {runner, panel, old,
         open: () => loadExample.call(f.host, {id: 'new', title: 'New board', files})});
@@ -528,8 +529,8 @@ for (const opened of ['project', 'circuit file']) test(`an accepted ${opened} re
         assert.match(path, /circuit\.json$/);
         return {ok: true, json: async () => galleryCircuit};
     };
-    const loadExample = new Function('fetch', ...Object.keys(circuitGalleryBindings),
-        `return async function (ex, opts) ${scopeAfter(source, 'async loadExample (ex, opts) {')};`)(fetch, ...Object.values(circuitGalleryBindings));
+    const loadExample = new Function('fetch', 'fetchExampleFile', ...Object.keys(circuitGalleryBindings),
+        `return async function (ex, opts) ${scopeAfter(source, 'async loadExample (ex, opts) {')};`)(fetch, exampleFilesVia(fetch), ...Object.values(circuitGalleryBindings));
     const start = source.indexOf('    async applyControllerLayout (');
     const end = source.indexOf('    /** Program-only starters', start);
     const applyLayout = new Function('fetch', 'clearControllerPanel', 'installControllerLayout',
@@ -791,7 +792,7 @@ test('a storage failure which rolls back does not retire the current Circuit', a
         }
         originalSet(key, value);
     };
-    const result = bundle.applyBrickwrightInspection(await bundle.inspectBrickwrightState(scout), f.storage);
+    const result = bundle.applyCrispwrightInspection(await bundle.inspectCrispwrightState(scout), f.storage);
     assert.equal(result.outcome, 'storage-failed');
     assert.equal(result.rolledBack, true);
     assert.deepEqual(f.storage.dump(), before);
@@ -927,7 +928,7 @@ test('VM rejection after the supplier timer fires restores the original project 
 
 test('final commit preserves session-CAD fallback and live sidecar generations', async t => {
     const f = fixture(t);
-    const inspection = await bundle.inspectBrickwrightState(scout);
+    const inspection = await bundle.inspectCrispwrightState(scout);
     const expectedCad = inspection.state[CAD_STORAGE_KEY];
     assert.equal(typeof expectedCad, 'string');
     const originalSet = f.storage.setItem;
@@ -1004,20 +1005,20 @@ test('a successful recommit retains the original rollback preimage and ownership
     const f = fixture(t);
     const before = f.storage.dump();
     const generation = autosave.getCircuitProjectGeneration();
-    const applied = bundle.applyBrickwrightInspection(await bundle.inspectBrickwrightState(scout), f.storage);
+    const applied = bundle.applyCrispwrightInspection(await bundle.inspectCrispwrightState(scout), f.storage);
     const originalPrevious = applied.previous;
     const accepted = {...applied.acceptedState};
     const appliedGeneration = autosave.getCircuitProjectGeneration();
     assert.equal(Object.isFrozen(applied.acceptedState), true);
     f.storage.setItem(circuitKey, before[circuitKey]);
-    const committed = bundle.commitBrickwrightInspection(applied, f.storage);
+    const committed = bundle.commitCrispwrightInspection(applied, f.storage);
     assert.equal(committed.outcome, 'loaded');
     assert.equal(Object.hasOwn(committed, 'previous'), false, 'commit must not create a replacement load rollback preimage');
     assert.equal(applied.previous, originalPrevious);
     assert.deepEqual(applied.acceptedState, accepted);
     assert.equal(autosave.getCircuitProjectGeneration(), appliedGeneration);
     assert.equal(applied.previousCircuitGeneration, generation);
-    assert.equal(bundle.rollbackBrickwrightInspection(applied, f.storage).rolledBack, true);
+    assert.equal(bundle.rollbackCrispwrightInspection(applied, f.storage).rolledBack, true);
     assert.deepEqual(f.storage.dump(), before);
     assert.equal(autosave.getCircuitProjectGeneration(), generation);
 });

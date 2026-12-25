@@ -10,7 +10,7 @@ import {buildSdkC} from '../../packages/crisp-basic/src/compiler-sdk-targets.mjs
 import {buildCompiledC, resolveCompilerTarget} from '../../packages/crisp-basic/src/compiler-targets.mjs';
 import {AVR_BASIC_DEVICES} from '../../overlay/scratch-gui/src/lib/bw-debug/avr-basic-firmware.js';
 import {withBasicLineMarkers} from '../../overlay/scratch-gui/src/lib/basic-source-lines.js';
-import {hexToSegments} from 'bw-board/hex-app-region.js';
+import {hexToSegments} from 'cw-board/hex-app-region.js';
 import {MICROBIT_TFT_PINS} from '../../overlay/scratch-gui/src/lib/bw-debug/microbit-tft-board.js';
 import {basicSitesFromDecodedLines} from '../basic-firmware-lines.mjs';
 

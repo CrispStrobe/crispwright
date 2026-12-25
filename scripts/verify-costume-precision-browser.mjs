@@ -37,7 +37,7 @@ try {
     await trigger.waitFor();
     assert.equal(sdkRequests.length,0);
     const original = await page.evaluate(() => {
-        const vm = window.__brickwrightStore.getState().scratchGui.vm;
+        const vm = window.__crispwrightStore.getState().scratchGui.vm;
         const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="70">' +
             '<g transform="translate(10 12)"><path fill="#8040a0" fill-rule="evenodd" d="M0 0H40V20H0Z M10 4H16V12H10Z"/>' +
             '<circle cx="65" cy="22" r="7"/><path d="M40 40L47 40L48 55"/></g></svg>';
@@ -85,7 +85,7 @@ try {
     await addSketch.click();
     await dialog.getByText(/Sketch added to CAD/).waitFor();
     assert.equal(await page.evaluate(() =>
-        window.__brickwrightStore.getState().scratchGui.vm.editingTarget.getCostumes()[0].assetId),original);
+        window.__crispwrightStore.getState().scratchGui.vm.editingTarget.getCostumes()[0].assetId),original);
 
     const result = await sketch();
     assert.equal(result.roots.length,0);
@@ -133,7 +133,7 @@ try {
         name:'costume-cad.sb3',mimeType:'application/x.scratch.sb3',buffer:file
     });
     await reopened.waitForFunction(assetId => {
-        const vm = window.__brickwrightStore?.getState().scratchGui.vm;
+        const vm = window.__crispwrightStore?.getState().scratchGui.vm;
         return vm?.runtime.targets.some(target => target.sprite.costumes.some(costume => costume.assetId === assetId));
     },original);
     await reopened.getByRole('tab',{name:'CAD',exact:true}).click();
@@ -183,7 +183,7 @@ try {
     assert.ok(openProfiles.approximation > 4);
     await reopened.getByRole('tab',{name:'Costumes',exact:true}).click();
     await reopened.evaluate(() => {
-        const vm = window.__brickwrightStore.getState().scratchGui.vm;
+        const vm = window.__crispwrightStore.getState().scratchGui.vm;
         const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="70">' +
             '<path fill-rule="evenodd" transform="translate(10 15) scale(1.1 .8)" ' +
             'd="M0 20Q0 0 25 0C45 0 50 10 50 20Q50 40 25 40Q0 40 0 20Z ' +
@@ -222,7 +222,7 @@ try {
         fine.split(' L ').length + 1,'Saved sketch uses the preview vertices');
     await curves.getByRole('button',{name:'Close',exact:true}).click();
     const openArtwork = await reopened.evaluate(() => {
-        const vm = window.__brickwrightStore.getState().scratchGui.vm;
+        const vm = window.__crispwrightStore.getState().scratchGui.vm;
         vm.updateSvg(0,'<svg xmlns="http://www.w3.org/2000/svg" width="60" height="24">' +
             '<path d="M0 1V20H20V0H0"/><path d="M30 1L50 20L30 20L50 0L30 0"/></svg>',0,0);
         return vm.editingTarget.getCostumes()[0].assetId;
@@ -256,7 +256,7 @@ try {
     await apply.click();
     await curves.getByText(/Sketch added to CAD/).waitFor();
     const repaired = await reopened.evaluate(ids => {
-        const vm = window.__brickwrightStore.getState().scratchGui.vm;
+        const vm = window.__crispwrightStore.getState().scratchGui.vm;
         const sketch = Object.values(window.__bwCad.editor.session.state.document.sketches).find(value => !ids.includes(value.id));
         return {profile: sketch.profile, assetId: vm.editingTarget.getCostumes()[0].assetId};
     },[draft.id,added.id]);
@@ -265,7 +265,7 @@ try {
     assert.deepEqual(repaired.profile.points.map(([x,y]) => [x,y]).sort(),[[0,0],[0,19],[0,20],[20,0],[20,20]].sort());
     await curves.getByRole('button',{name:'Close',exact:true}).click();
     const strokedArtwork = await reopened.evaluate(() => {
-        const vm = window.__brickwrightStore.getState().scratchGui.vm;
+        const vm = window.__crispwrightStore.getState().scratchGui.vm;
         vm.updateSvg(0,'<svg xmlns="http://www.w3.org/2000/svg" width="160" height="110">' +
             '<g transform="translate(8 10) scale(2)" fill="none" stroke="#523b82" stroke-width="4">' +
             '<path d="M0 0H20"/><path d="M28 2H48V22H28Z"/><circle cx="63" cy="12" r="8"/>' +
@@ -298,7 +298,7 @@ try {
     await apply.click();
     await curves.getByText(/Sketch added to CAD/).waitFor();
     const expanded = await reopened.evaluate(() => {
-        const vm = window.__brickwrightStore.getState().scratchGui.vm;
+        const vm = window.__crispwrightStore.getState().scratchGui.vm;
         const sketches = Object.values(window.__bwCad.editor.session.state.document.sketches);
         return {profile:sketches.at(-1).profile,assetId:vm.editingTarget.getCostumes()[0].assetId};
     });

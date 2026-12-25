@@ -168,7 +168,7 @@ static void draw_ending_panel(SDL_Renderer *renderer, uint64_t elapsed) {
     draw_image(renderer, bounds.w, bounds.h, pixels, bounds.x, bounds.y, true);
 }
 
-enum { ENDING_IMAGE_STEPS = 15, ENDING_IMAGE_INTERVAL_MS = 125, RGB_PIXEL_SIZE = 3 };
+enum { ENDING_IMAGE_STEPS = 15, ENDING_IMAGE_INTERVAL_MS = 125 };
 static unsigned ending_image_steps;
 static uint16_t ending_image_random;
 
@@ -195,9 +195,9 @@ static void melt_ending_frame(void) {
     for (unsigned index = 0; index < (WIDTH * HEIGHT) / 32; index++) {
         const int x = effect_range(&ending_image_random, 0, WIDTH - 1);
         const int y = effect_range(&ending_image_random, 0, HEIGHT - 3);
-        unsigned char *pixel = last_frame + (y * WIDTH + x) * RGB_PIXEL_SIZE;
-        memcpy(pixel + WIDTH * RGB_PIXEL_SIZE, pixel, RGB_PIXEL_SIZE);
-        memcpy(pixel + 2 * WIDTH * RGB_PIXEL_SIZE, pixel, RGB_PIXEL_SIZE);
+        uint32_t *pixel = last_frame + y * WIDTH + x;
+        pixel[WIDTH] = *pixel;
+        pixel[2 * WIDTH] = *pixel;
     }
 }
 
@@ -214,8 +214,7 @@ static const struct { unsigned width, height; unsigned rows[9]; } splatter_masks
 
 static void splatter_ending_frame(void) {
     const unsigned masks = sizeof splatter_masks / sizeof splatter_masks[0];
-    const uint32_t ink = palette[1];
-    const unsigned char color_bytes[] = {ink >> 16, ink >> 8, ink};
+    const uint32_t ink = framebuffer_color(1);
     for (unsigned index = 0; index < 12; index++) {
         const unsigned mask = (unsigned)effect_range(&ending_image_random, 0, (int)masks - 1);
         // Keep the half-pixel bound in the random modulus. The image blit
@@ -227,7 +226,7 @@ static void splatter_ending_frame(void) {
         for (unsigned row = 0; row < splatter_masks[mask].height && y + row < HEIGHT; row++) {
             for (unsigned col = 0; col < splatter_masks[mask].width && x + col < WIDTH; col++) {
                 if (splatter_masks[mask].rows[row] & (1u << col)) {
-                    memcpy(last_frame + ((y + row) * WIDTH + x + col) * RGB_PIXEL_SIZE, color_bytes, sizeof color_bytes);
+                    last_frame[(y + row) * WIDTH + x + col] = ink;
                 }
             }
         }
@@ -235,15 +234,14 @@ static void splatter_ending_frame(void) {
 }
 
 static void slash_ending_frame(void) {
-    const uint32_t ink = palette[1];
-    const unsigned char color_bytes[] = {ink >> 16, ink >> 8, ink};
+    const uint32_t ink = framebuffer_color(1);
     for (unsigned index = 0; index < 12; index++) {
         const bool horizontal = !(effect_random(&ending_image_random) & 1);
         const int length = effect_range(&ending_image_random, 5, 50);
         int x = effect_range(&ending_image_random, 0, WIDTH - (horizontal ? length : 1));
         int y = effect_range(&ending_image_random, 0, HEIGHT - (horizontal ? 3 : length));
         for (int step = 0; step <= length && x < WIDTH && y < HEIGHT; step++) {
-            memcpy(last_frame + (y * WIDTH + x) * RGB_PIXEL_SIZE, color_bytes, sizeof color_bytes);
+            last_frame[y * WIDTH + x] = ink;
             x += horizontal;
             y += !horizontal;
         }
@@ -252,20 +250,21 @@ static void slash_ending_frame(void) {
 
 static void draw_ending(SDL_Renderer *renderer) {
     const uint64_t elapsed = clock_millis - finish_opened_at;
-    // The replacement scene presents its first effect step before its first draw.
-    const uint64_t effect_clock = clock_millis + FRAME_PERIOD_MS;
+    // The replacement scene steps before its first draw. A tile callback
+    // arrives during a frame and leaves its captured background on screen.
+    const uint64_t effect_clock = clock_millis + (finish_in_tile_callback ? 0 : FRAME_PERIOD_MS);
     bool refresh = !ending_background;
     const enum arcade_effect effect = finish_effects[finish_win];
     // Tile callbacks replace the scene during a frame. That frame still
     // displays the captured background. Subsequent frames present the
     // image worker's steps on its cadence from the scene transition.
-    const uint64_t image_elapsed = finish_in_tile_callback ? elapsed : effect_clock - finish_opened_at;
+    const uint64_t image_elapsed = effect_clock - finish_opened_at;
     if (ending_image_effect(effect) && (!finish_in_tile_callback || elapsed >= FRAME_PERIOD_MS)) {
         const unsigned interval = effect == ARCADE_EFFECT_DISSOLVE ? 100 : ENDING_IMAGE_INTERVAL_MS;
         while (ending_image_steps < ENDING_IMAGE_STEPS && image_elapsed >= ending_image_steps * interval) {
             if (effect == ARCADE_EFFECT_MELT) melt_ending_frame();
             else if (effect == ARCADE_EFFECT_DISSOLVE) {
-                dissolve_pixels(last_frame, WIDTH, HEIGHT, RGB_PIXEL_SIZE, &ending_image_random);
+                dissolve_pixels((unsigned char *)last_frame, WIDTH, HEIGHT, sizeof(*last_frame), &ending_image_random);
             } else if (effect == ARCADE_EFFECT_SLASH) slash_ending_frame();
             else splatter_ending_frame();
             ending_image_steps++;
@@ -273,10 +272,12 @@ static void draw_ending(SDL_Renderer *renderer) {
         }
     }
     if (!ending_background) {
-        ending_background = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGB24, SDL_TEXTUREACCESS_STATIC, WIDTH, HEIGHT);
-        if (!ending_background) fail("Create Arcade ending background");
+        ending_background = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STATIC, WIDTH, HEIGHT);
+        if (!ending_background || SDL_SetTextureBlendMode(ending_background, SDL_BLENDMODE_NONE) < 0) {
+            fail("Create Arcade ending background");
+        }
     }
-    if (refresh && SDL_UpdateTexture(ending_background, NULL, last_frame, WIDTH * RGB_PIXEL_SIZE) < 0) {
+    if (refresh && SDL_UpdateTexture(ending_background, NULL, last_frame, WIDTH * sizeof(*last_frame)) < 0) {
         fail("Update Arcade ending background");
     }
     if (SDL_RenderCopy(renderer, ending_background, NULL, NULL) < 0) fail("Draw Arcade ending background");
@@ -286,4 +287,5 @@ static void draw_ending(SDL_Renderer *renderer) {
         if (source->generation) draw_effect(renderer, source);
     }
     if (elapsed >= ENDING_PANEL_MS) draw_ending_panel(renderer, elapsed);
+    show_screen(renderer);
 }

@@ -13,7 +13,7 @@ const startup = '/bin/basic /bwrun.bas\nexec /bin/sh -i\n';
 const basicStartup = 'LOAD "/lesson.bas"\nRUN\n';
 
 const sample = [
-    '10 REM Original Brickwright example',
+    '10 REM Original CrispWright example',
     '20 PRINT "Tiles across?"',
     '30 INPUT A',
     '40 PRINT "Total tiles: ";A*7',

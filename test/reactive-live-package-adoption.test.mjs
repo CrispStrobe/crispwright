@@ -64,7 +64,7 @@ test('installed Circuit live controller resumes winding capture at actual partia
     assert.equal(circuit.netlistError,null);
     circuit.setPower(true);
     const board=circuit.board;
-    const {armBoardForRun,createDesignerLiveClock}=await import(path.join(root,'node_modules/bw-circuit-ui/src/model/simulation.js'));
+    const {armBoardForRun,createDesignerLiveClock}=await import(path.join(root,'node_modules/cw-circuit-ui/src/model/simulation.js'));
     armBoardForRun({board,parts:circuit.parts,wires:circuit.wires,
         setPin:()=>assert.fail('authored passive drive must not invent MCU pins')});
     const find=(part,terminal)=>{

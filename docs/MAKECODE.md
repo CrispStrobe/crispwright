@@ -37,7 +37,7 @@ Three independent walls. Any one of them is fatal on its own.
    machine code into.
 2. **Wrong instruction set.** MakeCode Arcade's micro:bit build targets V2 =
    nRF52833, Cortex-M4 (ARMv7E-M). Our in-tree ARM core is rp2040js's
-   `CortexM0Core`, wrapped by `bw-board/cortex-m0-machine.js` — ARMv6-M. It
+   `CortexM0Core`, wrapped by `cw-board/cortex-m0-machine.js` — ARMv6-M. It
    cannot decode M4 encodings. (See "The labwired revision" below: this wall
    is the one that moved.)
 3. **Wrong I/O surface.** The arcade shield is a 128x160 ST7735/ILI9163C over
@@ -61,7 +61,7 @@ Implemented in `overlay/scratch-gui/src/lib/bw-makecode/`:
 | `share.js` | `https://makecode.com/api/{id}/text` — the whole project as JSON, no binary parsing at all |
 | `ts-import.js` | a parser for the TypeScript subset MakeCode emits (annotations, `enum`, `namespace`, tagged template literals, function expressions) — needed because the translation has to walk *into* callbacks |
 | `translate-base.js` | what both translators share: the walk, the "nothing is dropped in silence" rule (which `test/makecode-nothing-vanishes.test.mjs` holds it to), the slot discipline, and the two bundled extensions the pseudocode borrows — `arrays` and `bitops` |
-| `microbit-translate.js` | MakeCode micro:bit → BrickWright pseudocode → blocks, MicroPython, the simulator |
+| `microbit-translate.js` | MakeCode micro:bit → CrispWright pseudocode → blocks, MicroPython, the simulator |
 | `arcade-translate.js` | MakeCode Arcade → a playable Scratch project: target selection, sprites, clones, `touching`, score, velocity loops |
 | `arcade-assets.js` | the artwork: `img` literals, the `.g.jres` gallery (column-major 4bpp), tilemaps painted whole, the 16-colour palette → SVG costumes |
 | `microbit-icons.js` | MakeCode's 40 icons and 8 arrows as our 5x5 patterns — the same bitmaps MicroPython has, so this is an identity |
@@ -97,7 +97,7 @@ unsupported APIs remain visible in the import report.
 | 1 | MakeCode **micro:bit** TypeScript → our blocks | **done** |
 | 2 | MakeCode **Arcade** → a Scratch project, artwork included | **done** |
 | 3 | import from a share link (needs network; the file importer is what works offline and in the packaged app) | **done** — 🔗 MakeCode… in the Code tab |
-| 4 | export: a Brickwright project opens *in* MakeCode | **done** — ⬆ To MakeCode writes a .hex whose only content is the source embed, which is what MakeCode's importer actually reads |
+| 4 | export: a CrispWright project opens *in* MakeCode | **done** — ⬆ To MakeCode writes a .hex whose only content is the source embed, which is what MakeCode's importer actually reads |
 | 4b | export: compile a modified project to a board `.uf2` | **not done**, and not the same thing — that needs pxt's own compiler. Opening in MakeCode is not physical deployment |
 | 5 | actually emulate a MakeCode hex | see below |
 | 6 | **Calliope mini** | **done**, both halves. The **Arcade** editor targeting a Calliope (GameKit shield) always worked — the board changes the binary, not the source, and the fixtures here ARE such builds. `makecode.calliope.cc`, the micro:bit-shaped editor, now routes through the micro:bit translator: **24 of the 25 example programmes on calliope.cc translate and compile**, and the 25th carries no embedded source at all. See below for what that cost |
@@ -929,7 +929,7 @@ The property block has an x/y/tileSet dropdown. The map painter, color-index
 picker and map resource lifecycle remain separate GUI work; numeric index inputs
 support authoring now. The same184 import-only baseline is100 translated,
 83 partial and1 malformed. Two newly translated original examples execute in
-Brickwright and original/exported MakeCode with matching finite sprite
+CrispWright and original/exported MakeCode with matching finite sprite
 observables. In the production GUI, the flower example responds to the visible
 right controller button. These checks do not establish complete-game equivalence.
 See the [qualification receipt](receipts/2026-10-08-arcade-legacy-tile-values.json).

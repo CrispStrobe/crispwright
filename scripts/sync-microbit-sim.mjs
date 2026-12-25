@@ -56,7 +56,7 @@ const OURS = [
     'simulator.html', 'simulator-debug.html', 'board-face.js', 'calliope-mini.svg'
 ];
 
-// Keep Brickwright's firmware and alternate board-face hooks across upstream refreshes.
+// Keep CrispWright's firmware and alternate board-face hooks across upstream refreshes.
 function patchSimulatorJs(js) {
     const patches = [
         ['await fetch("./build/firmware.wasm")', 'await fetch(self.BW_WASM_URL || "./build/firmware.wasm")'],

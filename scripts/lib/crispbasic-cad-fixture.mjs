@@ -8,12 +8,12 @@ import {EventEmitter} from 'node:events';
 import {Worker} from 'node:worker_threads';
 import {pathToFileURL} from 'node:url';
 import JSZip from 'jszip';
-import {BoardImpl} from 'bw-board/board.js';
-import {inferNetlist, checkWiring} from 'bw-board/infer-netlist.js';
-import {getDevice} from 'bw-board/devices.js';
-import {registerAllDevices} from 'bw-board/register-all.js';
-import {Circuit} from 'bw-circuit-ui/model/circuit.js';
-import {setEngine} from 'bw-circuit-ui/engine.js';
+import {BoardImpl} from 'cw-board/board.js';
+import {inferNetlist, checkWiring} from 'cw-board/infer-netlist.js';
+import {getDevice} from 'cw-board/devices.js';
+import {registerAllDevices} from 'cw-board/register-all.js';
+import {Circuit} from 'cw-circuit-ui/model/circuit.js';
+import {setEngine} from 'cw-circuit-ui/engine.js';
 import {createCrispBasicRunner} from '../../overlay/scratch-gui/src/lib/crispbasic-runner.js';
 import {createWasmSession, SimulationError} from '../../packages/crisp-basic/browser.mjs';
 

@@ -19,9 +19,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {balancedFrom, scopeAfter} from './helpers/js-scope.mjs';
-import {ControllerPanel} from 'bw-board/controller.js';
+import {ControllerPanel} from 'cw-board/controller.js';
 import {clearControllerPanel, installControllerLayout} from '../overlay/scratch-gui/src/lib/controller-inputs.js';
 import {circuitGalleryBindings} from './helpers/circuit-gallery-bindings.mjs';
+import {exampleFilesVia} from './helpers/example-files-via.mjs';
 
 const ROOT = join(import.meta.dirname, '..');
 const TAB = join(ROOT, 'overlay/scratch-gui/src/components/tw-pseudocode/circuit-tab.jsx');
@@ -149,7 +150,10 @@ describe('an example that declares a ROM loads it', () => {
         ['eater6502-blink', 'w65c02', 'eater6502'],
         ['eater6502-bench', 'w65c02', 'eater6502'],
         ['aurora65-workstation', 'w65c02', 'eater6502'],
-        ['z80-pd-bench', 'z80', 'z80']
+        ['z80-pd-bench', 'z80', 'z80'],
+        ['m6809-trainer', 'm6809', 'm6809'],
+        ['i8085-trainer', 'i8085', 'i8085'],
+        ['cdp1802-elf', 'cdp1802', 'cdp1802']
     ]) {
         test(`${id} stages its firmware on the loaded circuit and waits for Run`, async () => {
             const args = {ex: {id, files: {rom: `${id}/rom.bin`}}, parts: [{kind: cpu}],
@@ -268,14 +272,14 @@ function wiredGalleryHost (onDispatch = () => {}) {
     const source = readFileSync(TAB, 'utf8');
     const body = scopeAfter(source, 'handleWiredBootReady = (data, board, result) => {');
     const events = [];
-    const handler = new Function('data', 'board', 'result', 'window', 'CustomEvent', body.slice(1, -1));
+    const handler = new Function('data', 'board', 'result', 'window', 'CustomEvent', 'classicCpuName', body.slice(1, -1));
     const host = {props: {vm: {runtime: {}}}, state: {},
         setState(patch) { Object.assign(this.state, patch); }};
     const window = {dispatchEvent(event) {
         events.push(event);
         onDispatch(event, host);
     }};
-    const ready = (data, board, result = {ok: true}) => handler.call(host, data, board, result, window, CustomEvent);
+    const ready = (data, board, result = {ok: true}) => handler.call(host, data, board, result, window, CustomEvent, circuitGalleryBindings.classicCpuName);
     return {events, host, ready};
 }
 
@@ -298,7 +302,7 @@ for (const [label, kind, boardKey, paired] of [
         assert.deepEqual(events, [], 'an earlier circuit cannot deliver the queued ROM');
         ready(data, board);
         assert.equal(host.props.vm.runtime.circuitBoard, board);
-        assert.deepEqual(events.map(event => event.type), ['bw-board-ready', 'bw-machine-media-load']);
+        assert.deepEqual(events.map(event => event.type), ['cw-board-ready', 'bw-machine-media-load']);
         assert.equal(events[1].detail, media);
         assert.equal(media[boardKey], board);
         assert.equal(media.startPaused, !paired);
@@ -307,6 +311,24 @@ for (const [label, kind, boardKey, paired] of [
     });
 }
 
+test('classic gallery ROMs retain the extracted map, board and wiring', () => {
+    const {events, host, ready} = wiredGalleryHost();
+    const data = host.state.circuitData = {};
+    let nets = [];
+    const parts = [];
+    const board = {getParts: () => parts, getNets: () => nets};
+    const config = {memoryBytes: 256};
+    const media = {kind: 'cdp1802', slotId: 'rom'};
+    host._wiredExample = {data, media};
+    ready(data, board, {ok: true, config});
+    assert.equal(events.at(-1).detail, media);
+    assert.equal(media.machineConfig, config);
+    assert.equal(media.wiredClassicBoard, board);
+    assert.equal(media.wiredCircuitCurrent(), true);
+    nets = [];
+    assert.equal(media.wiredCircuitCurrent(), false);
+});
+
 for (const [label, replace] of [
     ['the board', host => { host.props.vm.runtime.circuitBoard = {}; }],
     ['the committed example', host => { host.state.circuitData = {}; }],
@@ -314,7 +336,7 @@ for (const [label, replace] of [
 ]) {
     test(`board-ready listeners that replace ${label} cancel the queued ROM and source attachment`, () => {
         const {events, host, ready} = wiredGalleryHost((event, owner) => {
-            if (event.type === 'bw-board-ready') replace(owner);
+            if (event.type === 'cw-board-ready') replace(owner);
         });
         const data = host.state.circuitData = {};
         const cancelled = [];
@@ -323,7 +345,7 @@ for (const [label, replace] of [
         const media = {kind: 'eater6502', bootCompletion: {cancel: () => cancelled.push('ROM')}};
         host._wiredExample = {data, media, attachment, isCurrent: () => true};
         ready(data, {});
-        assert.deepEqual(events.map(event => event.type), ['bw-board-ready']);
+        assert.deepEqual(events.map(event => event.type), ['cw-board-ready']);
         assert.deepEqual(cancelled, ['source', 'ROM']);
     });
 }
@@ -440,7 +462,7 @@ test('a valid gallery Controller layout replaces the old controls and enters Pla
 for (const outcome of ['layout success', 'layout failure', 'ROM success', 'ROM failure']) {
     test(`an older gallery ${outcome} leaves the newer circuit, Controller and title in place`, async () => {
         const source = readFileSync(TAB, 'utf8');
-        const program = new Function('fetch', 'clearControllerPanel', 'installControllerLayout', ...Object.keys(circuitGalleryBindings), 'window',
+        const program = new Function('fetch', 'fetchExampleFile', 'clearControllerPanel', 'installControllerLayout', ...Object.keys(circuitGalleryBindings), 'window',
             `class Gallery {
                 async loadExample (ex, opts) ${scopeAfter(source, 'async loadExample (ex, opts) {')}
                 retireCircuitDebugger (projectReplaced = false) ${scopeAfter(source, 'retireCircuitDebugger (projectReplaced = false) {')}
@@ -466,7 +488,7 @@ for (const outcome of ['layout success', 'layout failure', 'ROM success', 'ROM f
             if (file.endsWith('rom.bin')) return {ok: true, arrayBuffer: async () => Uint8Array.of(42).buffer};
             return {ok: true, json: async () => ({parts: [{id, kind: 'w65c02'}], wires: []})};
         };
-        const host = program(fetch, clearControllerPanel, installControllerLayout, ...Object.values(circuitGalleryBindings),
+        const host = program(fetch, exampleFilesVia(fetch), clearControllerPanel, installControllerLayout, ...Object.values(circuitGalleryBindings),
             {dispatchEvent: event => events.push(event)});
         const controllerPanel = new ControllerPanel();
         host.props = {vm: {runtime: {controllerPanel, stc: {}}}};

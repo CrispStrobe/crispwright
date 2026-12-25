@@ -13,7 +13,7 @@ import {checkWaveformLesson} from './circuit-waveform-lessons.mjs';
 import {checkPeripheralLesson} from './circuit-peripheral-lessons.mjs';
 import {checkReferenceLesson} from './circuit-reference-lessons.mjs';
 import {checkDigitalLesson} from './circuit-digital-lessons.mjs';
-import {check6502Bench, check8086Blink, check8086ControlCard, checkApple1PiaTerminal, checkCardiacNightLight, checkI8086SamplingCard, checkRc2014Cards, checkWiredTrainer, checkZ80Bench} from './circuit-retro-lessons.mjs';
+import {check6502Bench, check8086Blink, check8086ControlCard, checkApple1PiaTerminal, checkCardiacNightLight, checkCdp1802Elf, checkI8085Trainer, checkI8086EepromProgrammer, checkI8086Ne2000Ping, checkI8086SamplingCard, checkM6809Trainer, checkRc2014Cards, checkWiredTrainer, checkZ80Bench, checkZ80CompactFlashStorage, checkZ80TimerSoundStorage} from './circuit-retro-lessons.mjs';
 
 const logicChecks = (and) => ({
     sampleMs: 20,
@@ -123,9 +123,9 @@ async function startProgram ({device, program}, circuit, examples, observeVM) {
 
 async function checkCrtc80 (bench, circuit, examples) {
     const [{flatWire}, {extract6502Machine}, {createM6502Adapter}] = await Promise.all([
-        import('bw-circuit-ui/model/wire-endpoints.js'),
-        import('bw-board/m6502-extract.js'),
-        import('bw-board/m6502-adapter.js')
+        import('cw-circuit-ui/model/wire-endpoints.js'),
+        import('cw-board/m6502-extract.js'),
+        import('cw-board/m6502-adapter.js')
     ]);
     const config = extract6502Machine({parts: circuit.parts, wires: circuit.wires.map(flatWire)});
     if (!config.ok) throw new Error(config.reasons.join(', '));
@@ -368,8 +368,15 @@ export async function checkBehavior (bench, circuit, examples) {
     if (bench.id === 'i8086-blink') return check8086Blink(bench, circuit, examples);
     if (bench.id === 'i8086-control-card') return check8086ControlCard(bench, circuit, examples);
     if (bench.id === 'i8086-sampling-card') return checkI8086SamplingCard(bench, circuit, examples);
+    if (bench.id === 'i8086-ne2000-ping') return checkI8086Ne2000Ping(bench, circuit, examples);
+    if (bench.id === 'i8086-eeprom-programmer') return checkI8086EepromProgrammer(bench, circuit, examples);
+    if (bench.id === 'm6809-trainer') return checkM6809Trainer(bench, circuit, examples);
+    if (bench.id === 'i8085-trainer') return checkI8085Trainer(bench, circuit, examples);
+    if (bench.id === 'cdp1802-elf') return checkCdp1802Elf(bench, circuit, examples);
     if (bench.id === 'apple1-pia-terminal') return checkApple1PiaTerminal(bench, circuit, examples);
     if (bench.id === 'rc2014-z80-cards') return checkRc2014Cards(bench, circuit, examples);
+    if (bench.id === 'z80-timer-sound-storage') return checkZ80TimerSoundStorage(bench, circuit, examples);
+    if (bench.id === 'z80-compactflash-storage') return checkZ80CompactFlashStorage(bench, circuit, examples);
     if (bench.id === 'z80-bench' || bench.id === 'z80-pd-bench') return checkZ80Bench(bench, circuit, examples);
     if (bench.id === 'cardiac-night-light') return checkCardiacNightLight(circuit);
     if (bench.id === 'eater6502-crtc80') return checkCrtc80(bench, circuit, examples);

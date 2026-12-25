@@ -14,8 +14,7 @@ sections below when PLAN.md and ROADMAP.md were restructured.
   *Done when:* upstream extension calls `runtime.rcxDownload`, the pin moves into Lite, and a test drives blocks through the hook.
 - Implement `generateNQC(project)` in sb3-creator with refusal by name for NQC limits, then decide `TWO_WAY` only after `nqcToPseudocode` exists.
   *Done when:* `generateNQC` returns `{ok, nqc, reasons}` with refusal tests for 32 variables, 10 tasks and nested/recursive subs.
-- Wire Robot Lab virtual transports (`lib/bw-sim/transports/`) into `sim-lab-pane.jsx` after the open Robot Lab PRs land, and remove them from KNOWN_DEAD.
-  *Done when:* the pane offers scene bricks on these routes during a Lab connect and the six files leave KNOWN_DEAD in `test/no-dead-overlay-modules.test.mjs`.
+- Robot Lab virtual transports: wired into the pane by #1274 (`ab8403e718`, 2026-10-23); KNOWN_DEAD in `test/no-dead-overlay-modules.test.mjs` is now empty. Done.
 - Localize Code route labels "EMVM console", "Linux 68K console", "PC/XT boot floppy" via a route-id to `{en, de}` lookup in the Code tab run menu.
   *Done when:* German run menu shows translated labels and the three entries leave the exemption sets in `test/i18n-no-hardcoded-strings.test.mjs`.
 - Add the electrical-equivalence schematic gate: assert each rendered schematic is the same circuit the simulator solves (ROADMAP §6 "next gate").
@@ -60,7 +59,7 @@ gate is mutation-proven in-place (`the anchor gate can fail (three ways)`): a fa
 entry, one naming §99.9, and one pointed at a real item that does not name it.
 
 **Why "delete the vendored file" is not the tool the rule assumed.** For a file we wrote it is
-(that is how `flyout-resize.js` went). For a vendored one it is not: `sync-bw-board.mjs --dir`
+(that is how `flyout-resize.js` went). For a vendored one it is not: `sync-cw-board.mjs --dir`
 enumerates the source tree and restores anything missing, so a deletion in lite survives until the
 next sync. The only durable form is an entry in the sync script's `EXCLUDE` set — and that set
 exists for one hard reason (`pin-functions.js` imports node builtins and cannot enter a browser
@@ -85,9 +84,9 @@ app chunk, which is the thing `webpackIgnore` exists to prevent.
 **Blocked on:** nothing. Closed by design; the entry stays because the *scanner* cannot see the
 caller, not because the caller is missing.
 
-### 4.3 bw-circuit-ui is vendored wholesale, demo entry included
+### 4.3 cw-circuit-ui is vendored wholesale, demo entry included
 
-`sync-bw-circuit-ui.mjs` copies upstream's `src` tree rather than cherry-picking, which is
+`sync-cw-circuit-ui.mjs` copies upstream's `src` tree rather than cherry-picking, which is
 deliberate: a cherry-picked vendor is how a partial tree shipped mixed builds. Four files arrive
 that lite does not use.
 
@@ -96,22 +95,22 @@ that lite does not use.
 | `main.jsx` | nothing — it is upstream's standalone demo entry point, and lite has its own | never. It is not a feature; it is another app's `index.js` |
 | `demo-netlist.js` | nothing — the fixture the demo above loads | same |
 | `export-png.js` | a "save schematic as PNG" affordance in `SchematicPanel.jsx`, plus a decision about where the file goes on iOS/Android (the share sheet, not a download) | product decision. The SVG path already exists via `render-schematic.mjs`; PNG is a convenience nobody has asked for |
-| `simulation.js` | nothing, and it should stay unwired: lite drives the board through **bw-board**, and "one board, one truth" is the law most regressions have violated. Wiring bw-circuit-ui's own simulation shim would create a second engine | nothing. Wiring it would be the bug |
+| `simulation.js` | nothing, and it should stay unwired: lite drives the board through **cw-board**, and "one board, one truth" is the law most regressions have violated. Wiring cw-circuit-ui's own simulation shim would create a second engine | nothing. Wiring it would be the bug |
 
 Three of the four are permanently correct as exclusions. `export-png.js` is the only one with a
 plausible future, and it has no date because nobody has asked for it — which is now written down
 here rather than implied by a one-line comment in a test.
 
-### 4.4 bw-board device modules waiting on their device
+### 4.4 cw-board device modules waiting on their device
 
-Leaves of the vendored bw-board tree. Each is a leaf in the strict sense — nothing inside the
+Leaves of the vendored cw-board tree. Each is a leaf in the strict sense — nothing inside the
 vendored tree imports it either — so they cost nothing in the bundle (webpack never reaches them)
 and everything in legibility, which is what §4 was complaining about. These are the six device and
 hardware features the planning docs could not see.
 
 | file | the feature | what it would take | blocked on |
 |---|---|---|---|
-| `avr-peripherals.js` | SPI/I2C/EEPROM on the AVR debug path | **nothing — SUPERSEDED 2026-09-25.** The avr8js debug target exists (`avr8js-debug.js`) and the adapter itself now owns all three: I2C through `twi-bridge.js` to the board's I2C parts (measured: a Wire sketch draws an exact checkerboard on an SSD1306), internal EEPROM and hardware SPI on the pins (bw-board #43, `e8b927b`: `EEPROM.write()` hung and `SPI.transfer()` read `0xFF` before). `test/arduino-sketch-route.test.mjs` holds the EEPROM and Wire starters on the pinned engine. The file stays a leaf; its `wirePeripherals()` now defers to the adapter's EEPROM | nothing |
+| `avr-peripherals.js` | SPI/I2C/EEPROM on the AVR debug path | **nothing — SUPERSEDED 2026-09-25.** The avr8js debug target exists (`avr8js-debug.js`) and the adapter itself now owns all three: I2C through `twi-bridge.js` to the board's I2C parts (measured: a Wire sketch draws an exact checkerboard on an SSD1306), internal EEPROM and hardware SPI on the pins (cw-board #43, `e8b927b`: `EEPROM.write()` hung and `SPI.transfer()` read `0xFF` before). `test/arduino-sketch-route.test.mjs` holds the EEPROM and Wire starters on the pinned engine. The file stays a leaf; its `wirePeripherals()` now defers to the adapter's EEPROM | nothing |
 | `face-live.js` | resolving a board face against **tethered** hardware instead of the simulated board | a live-hardware transport (ScratchLink/WebSerial is present; a board-identity handshake is not) and a decision about what happens when the tethered board disagrees with the designed one | tethered-hardware mode, which has no design yet. `§3.4` long-horizon |
 | `m6507-machine.js` | Atari 2600 / SBC6507 as a device target | a device-selector entry, an example set, and a display path — the 6502 workstation shape already exists (`test/6502-workstation.test.mjs`), so this is mostly wiring plus content | nothing technical. Unscheduled: no example corpus, and a device with no lessons is a device nobody uses |
 | `m74c922.js` | **LANDED 2026-08-30:** physical 4×4 keypad encoder IC | `tier2-parts.js` now registers the model; Lite acceptance covers all 16 codes, release, rollover, true-Z `/OE`, broken matrix wires and scheduler chunking | unblocked and removed from `KNOWN_DEAD`; the existing sidecar/art and designer palette make it placeable |
@@ -119,9 +118,9 @@ hardware features the planning docs could not see.
 | OpenSE BASIC 3.2.1 | Spectrum 48K BASIC with keyboard and a tape deck | Machines downloads the verified Media Lab ROM or uses a local copy. The 48K Code profile tokenizes numbered source with pinned zmakebas, starts the generated TAP in Controller, and can export it. Machines accepts TAP, standard-speed TZX, and 48K SNA or Z80 snapshots, with the display in Controller. | The picker, tape and snapshot intake have landed. |
 | `zx-tzx.js` | loading ZX Spectrum tape images | a Z80 machine target that accepts tape input — `z80-debug.js` and `z80-extract.js` both came OFF this list already, so the machine half is live; the tape half is not | a file-in affordance and a decision about where tape images come from (bundled corpus vs user upload) |
 | `i8086-asm.js` | **LANDED 2026-09-04:** writing 8086 assembly in the ASM tab and running it | `lib/bw-asm/assemble-route.js` routes an 8086/8088 device to this module IN THE BROWSER and everything else to the hosted service; `lib/bw-debug/i8086-dos-bench.js` boots the resulting .COM/.EXE on the DOS service layer, which `debug-runner.js` used to refuse by name. Six MIT programs from the Amey-Thakur corpus ship as ASM-tab examples, attribution included, and the gate assembles AND RUNS every one | unblocked and removed from `KNOWN_DEAD`. **The decision this row asked for was taken, not dodged:** two assemble routes in one tab, argued for in that module's header — the alternative was never one route, it was no 8086 ASM tab, because neither ca65 nor sdasz80 has an 8086 back end. The cost (two error surfaces) is bounded by three asserted rules: one function decides the route, neither route can leak into the other, and every result says which one ran |
-| `i8086-emu8086.js` | nothing in lite, by design | its consumer is bw-board's corpus harness, which lite does not ship. It adapts the emu8086 dialect (flat `ORG 100h` files with no segment) so the 525-file teaching corpus can be run against the core | nothing. It is here because the sync copies bw-board's full `src/` tree, and the honest entry for that is "not ours to wire", not a pending feature |
-| `i8088-biu.js` | measured 8088 bus-cycle prediction | its consumer is bw-board's cycle-model corpus; lite runs the instruction-stepped machine and does not expose a cycle-accurate mode | the cycle model is upstream verification infrastructure, copied here only because the vendor sync carries the full `src/` tree |
-| `reseat-gate.js` | cross-family machine equivalence checking | its consumers are bw-board's reseat acceptance tests, which compare edge sequences while developing machine substitutions; it is not an app service | nothing in lite. Keep it with the complete vendored source until the upstream project moves test helpers out of `src/` |
+| `i8086-emu8086.js` | nothing in lite, by design | its consumer is cw-board's corpus harness, which lite does not ship. It adapts the emu8086 dialect (flat `ORG 100h` files with no segment) so the 525-file teaching corpus can be run against the core | nothing. It is here because the sync copies cw-board's full `src/` tree, and the honest entry for that is "not ours to wire", not a pending feature |
+| `i8088-biu.js` | measured 8088 bus-cycle prediction | its consumer is cw-board's cycle-model corpus; lite runs the instruction-stepped machine and does not expose a cycle-accurate mode | the cycle model is upstream verification infrastructure, copied here only because the vendor sync carries the full `src/` tree |
+| `reseat-gate.js` | cross-family machine equivalence checking | its consumers are cw-board's reseat acceptance tests, which compare edge sequences while developing machine substitutions; it is not an app service | nothing in lite. Keep it with the complete vendored source until the upstream project moves test helpers out of `src/` |
 
 None of these has an owner, and saying so is the point: the rule was "no entry may remain *later*,
 no owner, no date", and the honest resolution for five of six is **no owner, and here is exactly
@@ -130,7 +129,7 @@ was not.
 
 ### 4.5 Attribution wart
 
-The `project-data.js` rotation-centre fix was swept into `333fae8` ("vendor bw-circuit-ui") by a
+The `project-data.js` rotation-centre fix was swept into `333fae8` ("vendor cw-circuit-ui") by a
 concurrent `git add -A`. Content is correct and verified; only the attribution is wrong. Not worth
 rewriting under another active session. Recorded so the commit log's oddity has an explanation.
 
@@ -170,7 +169,7 @@ no import scan can ever follow it. Those two glue files are all that stays liste
 
 **The second half of this section was wrong and is withdrawn.** It said nothing imported
 `compiler.js` because the assembler "is MASM-dialect and rejects that output on line 1
-(measured 2026-09-04)". The NASM front end landed in `bw-board/i8086-asm.js` the same week and
+(measured 2026-09-04)". The NASM front end landed in `cw-board/i8086-asm.js` the same week and
 nobody re-measured. Re-measured 2026-09-05 by `test/smallerc-to-i8086-asm.test.mjs`, which
 prints its tally on every run: **five of five** programs `test/smallerc-wasm.test.mjs` compiles
 assemble unwrapped, and `detectDialect` reads every one as NASM without being told. The only
@@ -320,7 +319,7 @@ wired: `bw-lang/cowgol-compile.js` and `cowgol-wasm/worker.js` import `runtime.j
 files are in the ALLOWED list of `test/no-dead-overlay-modules.test.mjs` with this section as
 their owner.
 
-### 4.13 Code route labels are English in German too — OPEN (2026-12-04)
+### 4.13 Code route labels are English in German too — FIXED 2026-12-22 (the text below is the original diagnosis)
 
 The ACK and CrispBASIC route labels "EMVM console", "Linux 68K console" and "PC/XT boot floppy"
 (`lib/bw-lang/ack.js`, `lib/crispbasic-compiler.js`) are admitted as names in
@@ -331,17 +330,29 @@ says "PC/XT-Startdiskettenprofil". The fix is a route-label lookup in the Code t
 `{en, de}`, read with the tab's locale) and the three entries leaving the exemption sets. Owned
 by whoever next works on the Code tab's run menu.
 
-### 4.14 ESP32 simulator bridge, Web Serial framers and Robot Lab mats — BUILT 2026-12-19, NOT YET WIRED
+### 4.14 ESP32 simulator bridge, Web Serial framers and Robot Lab mats — BUILT 2026-12-19, PARTLY WIRED
 
-Two DOM-free modules landed with their tests but without a GUI caller. `lib/esp32sim-bridge.js`
+Three DOM-free modules landed with their tests but without a GUI caller. `lib/esp32sim-bridge.js`
 (ee4ac65e1, a19818d41 / #2891) drives the non-JIT `esp32sim.wasm` and bridges its Bluetooth,
 BLE and breadboard peripheral frames; `test/mcp-spice-and-esp32sim.test.mjs` exercises it. Its
-consumer is the Circuit and Debugger pane wiring of PLAN's ESP32-WIFI-BT-UI task.
+consumer is the Circuit and Debugger pane wiring of PLAN's ESP32-WIFI-BT-UI task; since #2919 the
+Circuit Lab Tools drawer's ESP32 tab calls it, so it left KNOWN_DEAD (the Wi-Fi and BT panes are still open).
 `lib/webserial-flasher-protocols.js` holds the ESP32 ROM SLIP and AVR STK500v1 framers
 (`test/mcp-and-webserial.test.mjs`); its consumer is the flash route of PLAN's WEBSERIAL-UNIFIED
 task. `lib/robot-challenge-mats.js` (ab90ab637 / #2896) holds the challenge mats, their scoring
-and SVG rendering (`test/robot-challenge-mats.test.mjs`); no Robot Lab pane offers a mat yet, so
-PLAN's ROBOT-MATS is not done until the pane imports it. All three are in KNOWN_DEAD (`test/no-dead-overlay-modules.test.mjs`) with this section as
+and SVG rendering (`test/robot-challenge-mats.test.mjs`); since #2918 the Robot Lab challenge list
+offers a mat selector, preview and Run A/B controls, so it left KNOWN_DEAD. Since ROBOT-MATS
+(2026-12-22) the pane feeds them: `lib/robot-mat-telemetry.js` maps the world floor into the mat's
+1200×800 mm plane and records one `{t, x, y, headingDeg, speed, error}` sample per 100 ms of
+simulated time while a run plays on the selected mat's floor ("Put the robot on this mat" loads it
+through `setMat`); `test/robot-mat-telemetry.test.mjs` drives the pane's frame through a scored lap,
+Save Run A and Compare. All three challenge mats now have a world floor (`line-oval`, `obstacle-slalom`, `mission-cargo`,
+same 1200 × 800 mm plane at 1 mm = 1 mm) with their gates and zones painted and their obstacles as static
+boxes (the world has boxes only: a round pylon is the square of the same area), and a world challenge each
+(`oval-lap`, `slalom-run`, `cargo-run`); `test/robot-mat-telemetry.test.mjs` scores a scripted run on each and
+`test/bw-sim-robot-floors.test.mjs` checks the geometry against the challenge mats. Not yet: the cargo is not a
+physical load (the pickup counts when the robot's centre enters the zone), and no test drives the Jolt robot into the
+slalom's barriers. Only the Web Serial framers are still in KNOWN_DEAD (`test/no-dead-overlay-modules.test.mjs`), with this section as
 their owner. Each entry leaves in the commit that gives its module a caller.
 
 ### 5.1 The stc12 extension lite ships is missing 8 opcodes the emitter emits — FIXED
@@ -483,7 +494,7 @@ solves. That is the next gate, not a solved problem.
   battery tester reading 0 mV) was pure artifact. When a result is dramatic, check the rig first.
   A second checkout is a second registry, a second everything.
 - **`grep` silently skips a file containing a NUL byte, and absence-by-grep is the unsound
-  direction.** `bw-board/board.js:1412` builds a composite key as `` `${partId}\0${verb}` ``. GNU
+  direction.** `cw-board/board.js:1412` builds a composite key as `` `${partId}\0${verb}` ``. GNU
   grep sees the NUL, classifies the whole file as binary, and searches nothing — no error, and no
   "Binary file matches" once the output is piped or counted. `grep -rn setDeviceControl overlay/`
   therefore reports zero definitions of a method defined at line 1376. Detect it with `file <path>`

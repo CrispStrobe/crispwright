@@ -50,16 +50,16 @@ test('round trip parse->serialize byte stable', () => {
     const partsData = JSON.parse(readFileSync(new URL('../overlay/scratch-gui/src/lib/bw-sim/part-meta/parts.json', import.meta.url)));
     const baseJson = JSON.parse(readFileSync(new URL('./fixtures/bw-sim/driving-base.json', import.meta.url)));
     // First create text via serializeModel, then parse and serialize again should be byte identical
-    const text1 = serializeModel(baseJson, {name: 'driving-base.ldr', title: 'Brickwright Sim Lab S1 driving base'});
+    const text1 = serializeModel(baseJson, {name: 'driving-base.ldr', title: 'CrispWright Sim Lab S1 driving base'});
     const {model: m2} = parseModel(text1);
-    const text2 = serializeModel(m2, {name: 'driving-base.ldr', title: 'Brickwright Sim Lab S1 driving base'});
+    const text2 = serializeModel(m2, {name: 'driving-base.ldr', title: 'CrispWright Sim Lab S1 driving base'});
     assert.equal(text2, text1);
     // Also check that serializing the parsed driving-base.ldr and then parsing again is stable?
     const ldrText = readFileSync(new URL('./fixtures/bw-sim/driving-base.ldr', import.meta.url), 'utf8');
     const {model: m3} = parseModel(ldrText);
-    const text3 = serializeModel(m3, {name: 'driving-base.ldr', title: 'Brickwright Sim Lab S1 driving base'});
+    const text3 = serializeModel(m3, {name: 'driving-base.ldr', title: 'CrispWright Sim Lab S1 driving base'});
     const {model: m4} = parseModel(text3);
-    const text4 = serializeModel(m4, {name: 'driving-base.ldr', title: 'Brickwright Sim Lab S1 driving base'});
+    const text4 = serializeModel(m4, {name: 'driving-base.ldr', title: 'CrispWright Sim Lab S1 driving base'});
     assert.equal(text4, text3);
 });
 

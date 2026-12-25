@@ -1,0 +1,178 @@
+{
+  "fileOnly": true,
+  "vcc": 5,
+  "parts": [
+    {
+      "id": "trainer",
+      "kind": "cdp1802-elf",
+      "x": 410,
+      "y": 252,
+      "params": {
+        "instructionHz": 10,
+        "program": [
+          60,
+          5,
+          123,
+          48,
+          0,
+          122,
+          48,
+          0
+        ]
+      },
+      "terminals": [
+        "RUN",
+        "EF1",
+        "EF2",
+        "EF3",
+        "EF4",
+        "Q",
+        "5v",
+        "gnd"
+      ],
+      "declName": "COSMAC ELF"
+    },
+    {
+      "id": "run",
+      "kind": "switch",
+      "x": 125,
+      "y": 118,
+      "params": {
+        "closed": false
+      },
+      "terminals": [
+        "a",
+        "b"
+      ],
+      "declName": "RUN"
+    },
+    {
+      "id": "ef1",
+      "kind": "switch",
+      "x": 125,
+      "y": 181,
+      "params": {
+        "closed": false
+      },
+      "terminals": [
+        "a",
+        "b"
+      ],
+      "declName": "EF1"
+    },
+    {
+      "id": "r0",
+      "kind": "resistor",
+      "x": 630,
+      "y": 204,
+      "params": {
+        "ohms": 470
+      },
+      "terminals": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "id": "lamp0",
+      "kind": "led",
+      "x": 750,
+      "y": 204,
+      "params": {
+        "color": "red"
+      },
+      "terminals": [
+        "anode",
+        "cathode"
+      ],
+      "declName": "Q"
+    }
+  ],
+  "wires": [
+    {
+      "id": "w1",
+      "from": {
+        "part": "trainer",
+        "terminal": "5v"
+      },
+      "to": {
+        "part": "run",
+        "terminal": "a"
+      },
+      "color": "#ef4444"
+    },
+    {
+      "id": "w2",
+      "from": {
+        "part": "run",
+        "terminal": "b"
+      },
+      "to": {
+        "part": "trainer",
+        "terminal": "RUN"
+      },
+      "color": "#38bdf8"
+    },
+    {
+      "id": "w3",
+      "from": {
+        "part": "trainer",
+        "terminal": "5v"
+      },
+      "to": {
+        "part": "ef1",
+        "terminal": "a"
+      },
+      "color": "#ef4444"
+    },
+    {
+      "id": "w4",
+      "from": {
+        "part": "ef1",
+        "terminal": "b"
+      },
+      "to": {
+        "part": "trainer",
+        "terminal": "EF1"
+      },
+      "color": "#38bdf8"
+    },
+    {
+      "id": "w5",
+      "from": {
+        "part": "trainer",
+        "terminal": "Q"
+      },
+      "to": {
+        "part": "r0",
+        "terminal": "a"
+      },
+      "color": "#f59e0b"
+    },
+    {
+      "id": "w6",
+      "from": {
+        "part": "r0",
+        "terminal": "b"
+      },
+      "to": {
+        "part": "lamp0",
+        "terminal": "anode"
+      },
+      "color": "#f59e0b"
+    },
+    {
+      "id": "w7",
+      "from": {
+        "part": "lamp0",
+        "terminal": "cathode"
+      },
+      "to": {
+        "part": "trainer",
+        "terminal": "gnd"
+      },
+      "color": "#64748b"
+    }
+  ],
+  "holeWires": []
+}

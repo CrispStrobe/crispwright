@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {BoardImpl, registerAllDevices, CP1_TERMINALS} from 'bw-board';
+import {BoardImpl, registerAllDevices, CP1_TERMINALS} from 'cw-board';
 import {createDebugRunner, boardTimeBase} from
     '../overlay/scratch-gui/src/lib/bw-debug/debug-runner.js';
 import {assembleCp1Program} from '../overlay/scratch-gui/src/lib/cp1-program.js';

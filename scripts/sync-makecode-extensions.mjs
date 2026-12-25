@@ -149,6 +149,17 @@ export const EXTENSIONS = [
     },
     {
         id: 'pxt-status-bar',
+        spec: 'github:jwunderl/pxt-status-bar#v0.2.10',
+        repo: 'jwunderl/pxt-status-bar',
+        tag: 'v0.2.10',
+        commit: '6177e118b46167166c62804308b1d6336266a17f',
+        licence: 'MIT',
+        holder: 'Joey Wunderlich',
+        target: 'arcade',
+        usedBy: ['archived darzu Arcade space-shooter projects']
+    },
+    {
+        id: 'pxt-status-bar',
         spec: 'github:jwunderl/pxt-status-bar#v0.4.1',
         repo: 'jwunderl/pxt-status-bar',
         tag: 'v0.4.1',
@@ -215,6 +226,17 @@ export const EXTENSIONS = [
     },
     {
         id: 'arcade-sprite-data',
+        spec: 'github:microsoft/arcade-sprite-data#v0.1.0',
+        repo: 'microsoft/arcade-sprite-data',
+        tag: 'v0.1.0',
+        commit: '3b9ab5375d8c6e6f9e8f6e86f2197aeaa088ce9a',
+        licence: 'MIT',
+        holder: 'Microsoft Corporation',
+        target: 'arcade',
+        usedBy: ['Archived Arcade Sprite Data projects and Linux differential replays']
+    },
+    {
+        id: 'arcade-sprite-data',
         spec: 'github:microsoft/arcade-sprite-data#v0.2.1',
         repo: 'microsoft/arcade-sprite-data',
         tag: 'v0.2.1',
@@ -236,6 +258,7 @@ export const EXTENSIONS = [
         usedBy: ['Arcade Timers v1.1.0 projects and Linux differential replays']
     },
     {
+        // The untagged project spelling uses the same package files as v1.12.0.
         id: 'tilemaps',
         spec: 'github:microsoft/pxt-tilemaps#v1.12.0',
         repo: 'microsoft/pxt-tilemaps',
@@ -244,7 +267,74 @@ export const EXTENSIONS = [
         licence: 'MIT',
         holder: 'Microsoft Corporation',
         target: 'arcade',
+        untagged: true,
         usedBy: ['Arcade Tilemaps v1.12.0 projects and Linux differential replays']
+    },
+    {
+        id: 'arcade-sprite-util',
+        spec: 'github:jwunderl/arcade-sprite-util#v0.2.0',
+        repo: 'jwunderl/arcade-sprite-util',
+        tag: 'v0.2.0',
+        commit: 'e79266647516c6f44fd6df1f26958de4c741faff',
+        licence: 'MIT',
+        holder: 'Joey Wunderlich',
+        target: 'arcade',
+        usedBy: ['Archived Arcade projects and Linux Sprite Utils differential replays']
+    },
+    {
+        id: 'arcade-sprite-util',
+        spec: 'github:jwunderl/arcade-sprite-util#v0.2.4',
+        repo: 'jwunderl/arcade-sprite-util',
+        tag: 'v0.2.4',
+        commit: 'a25125f23b4f8751cf623152c861afd7e5d21c67',
+        licence: 'MIT',
+        holder: 'Joey Wunderlich',
+        target: 'arcade',
+        usedBy: ['Archived Arcade projects and Linux Sprite Utils differential replays']
+    },
+    {
+        id: 'arcade-sprite-util',
+        spec: 'github:jwunderl/arcade-sprite-util#v0.4.1',
+        repo: 'jwunderl/arcade-sprite-util',
+        tag: 'v0.4.1',
+        commit: '3990483c33eac14e71e37570f7fca5df0ccfe1d1',
+        licence: 'MIT',
+        holder: 'Joey Wunderlich',
+        target: 'arcade',
+        usedBy: ['Arcade Sprite Utils v0.4.1 projects and Linux differential replays']
+    },
+    {
+        id: 'Color Fading',
+        spec: 'github:jwunderl/pxt-color#v0.1.3',
+        repo: 'jwunderl/pxt-color',
+        tag: 'v0.1.3',
+        commit: 'a656c93ec8b553923d2d890b405a8485d77de71b',
+        licence: 'MIT',
+        holder: 'Joey Wunderlich',
+        target: 'arcade',
+        usedBy: ['Archived Arcade projects and Linux palette replays']
+    },
+    {
+        id: 'Color Fading',
+        spec: 'github:jwunderl/pxt-color#v0.2.1',
+        repo: 'jwunderl/pxt-color',
+        tag: 'v0.2.1',
+        commit: '2d1e30f69d233776509eb4ed4327f16ec35cedd1',
+        licence: 'MIT',
+        holder: 'Joey Wunderlich',
+        target: 'arcade',
+        usedBy: ['Archived Arcade projects and Linux palette replays']
+    },
+    {
+        id: 'Color Fading',
+        spec: 'github:jwunderl/pxt-color#v0.2.3',
+        repo: 'jwunderl/pxt-color',
+        tag: 'v0.2.3',
+        commit: '8ab36179e6577947dbb742aa5650bc9cf7a31da8',
+        licence: 'MIT',
+        holder: 'Joey Wunderlich',
+        target: 'arcade',
+        usedBy: ['Arcade Color Fading v0.2.3 projects and Linux palette replays']
     }
 ];
 

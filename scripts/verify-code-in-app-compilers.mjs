@@ -7,7 +7,7 @@ import {selectCodeLanguage} from './lib-code-actions.mjs';
 import {typeIntoEditor} from './lib/type-into-editor.mjs';
 
 const [url, ...args] = process.argv.slice(2);
-assert.ok(url, 'Pass a Brickwright preview with the ACK DOS and CP/M profiles enabled');
+assert.ok(url, 'Pass a CrispWright preview with the ACK DOS and CP/M profiles enabled');
 const modes = ['--ack-cowgol-only', '--ack-cowgol-separate-crc', '--ack-cpm-input-only',
     '--pascal-crc-only', '--pascal-c89-only'];
 assert.ok(args.length === 0 || (args.length === 1 && modes.includes(args[0])),

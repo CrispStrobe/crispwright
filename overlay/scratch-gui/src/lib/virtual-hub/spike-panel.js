@@ -75,7 +75,7 @@ export const openVirtualSpikePanel = hubState => {
     for (const [value, label] of [
         ['legacy-v2', 'LEGO SPIKE legacy firmware v2 — Classic'],
         ['official-v3', 'LEGO SPIKE official firmware v3 — BLE'],
-        ['brickwright', 'Brickwright firmware — Classic + BLE compatibility']
+        ['brickwright', 'CrispWright firmware — Classic + BLE compatibility']
     ]) profile.appendChild(element('option', {value}, label));
     profile.value = hubState.data.firmwareTarget;
     profile.addEventListener('change', () => {if (canConfigureVirtualHub(hubState)) hubState.setFirmwareTarget(profile.value);});

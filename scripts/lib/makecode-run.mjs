@@ -10,7 +10,7 @@
  * the very artifact the app ships, verified by the same sha256, with no second
  * download. Absent, the run is refused by name (EngineMissing), never faked.
  *
- * THE BOARD. bw-board's `microbit-v1` board: an nRF51822 with Nordic's S110
+ * THE BOARD. cw-board's `microbit-v1` board: an nRF51822 with Nordic's S110
  * SoftDevice EMULATED — only the application window of the .hex is loaded
  * (hex-app-region.js), so no Nordic byte ever runs — and the 5x5 LED matrix as
  * the engine's led-matrix-mux display. A micro:bit firmware is a UNIVERSAL hex
@@ -45,7 +45,7 @@ export class EngineMissing extends Error {
 /** micro:bit universal-hex board IDs of the V1 (nRF51822) section. */
 const V1_BOARD_IDS = new Set([0x9900, 0x9901]);
 
-/** The board models `run` drives: bw-board LABWIRED_BOARDS names. */
+/** The board models `run` drives: cw-board LABWIRED_BOARDS names. */
 export const BOARDS = Object.freeze(['microbit-v1', 'microbit-v2']);
 
 /**
@@ -115,7 +115,7 @@ export async function loadEngine () {
     return engine;
 }
 
-const bwBoard = rel => import(pathToFileURL(path.join(GUI, 'node_modules', 'bw-board', 'src', rel)).href);
+const bwBoard = rel => import(pathToFileURL(path.join(GUI, 'node_modules', 'cw-board', 'src', rel)).href);
 
 /** A matrix frame as 5 rows of '#' (lit) and '.' (dark). */
 function matrixRows (frame) {

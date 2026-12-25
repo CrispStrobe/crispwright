@@ -676,13 +676,13 @@ test('the modal: German strings, phone width, one question at a time', async () 
     Simulate.keyDown(second.querySelector('input'), {key: 'Enter'});
     assert.equal(await next, '');
     // The locale follows the editor's store, else the browser.
-    win.__brickwrightStore = {getState: () => ({locales: {locale: 'de'}})};
+    win.__crispwrightStore = {getState: () => ({locales: {locale: 'de'}})};
     try {
         assert.equal(modal.promptLocale(), 'de');
-        win.__brickwrightStore = {getState: () => ({locales: {locale: 'fr'}})};
+        win.__crispwrightStore = {getState: () => ({locales: {locale: 'fr'}})};
         assert.equal(modal.promptLocale(), 'en', 'an untranslated locale falls back to English');
     } finally {
-        delete win.__brickwrightStore;
+        delete win.__crispwrightStore;
     }
 });
 
@@ -1022,7 +1022,7 @@ test('census: no shipped source uses the value of prompt() except the reviewed l
         `${GUI_MODULES}/scratch-vm/src/virtual-machine.js`]) {
         assert.ok(files.includes(must), `the census does not reach ${must}`);
     }
-    for (const must of ['scratch-blocks', 'skulpt', 'bw-circuit-ui', 'react']) {
+    for (const must of ['scratch-blocks', 'skulpt', 'cw-circuit-ui', 'react']) {
         assert.ok(deps.includes(must), `the census does not reach the dependency ${must}`);
     }
     assert.ok(!files.includes('packages/scratch-gui/src/containers/monitor.jsx'),

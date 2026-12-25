@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import {createAvr8jsAdapter} from 'bw-board/avr8js-adapter.js';
-import {createAvr8jsDebugTarget} from 'bw-board/avr8js-debug.js';
+import {createAvr8jsAdapter} from 'cw-board/avr8js-adapter.js';
+import {createAvr8jsDebugTarget} from 'cw-board/avr8js-debug.js';
 import {
     commandCapability, eventBreakpointCapabilities, normalizeDebugCapabilities
 } from '../overlay/scratch-gui/src/lib/bw-debug/debug-capabilities.js';
@@ -25,7 +25,7 @@ test('real AVR device breakpoint halts only at its advertised following retire',
     const target = createAvr8jsDebugTarget(adapter);
     const capabilities = normalizeDebugCapabilities(target.capabilities(), {target: 'avr8js'});
     // 'memory' JOINED THIS LIST AND THAT IS THE FEATURE, not drift. Until
-    // bw-board fde7556 the AVR debug target published retires and bridge
+    // cw-board fde7556 the AVR debug target published retires and bridge
     // notifications and NO data accesses at all: it never wrapped readData /
     // writeData, so a consumer watching an AVR board saw memory accesses while
     // it ran freely and LOST them the moment a debugger attached. Folding the
@@ -64,7 +64,7 @@ test('real AVR device breakpoint halts only at its advertised following retire',
     // waits for the following retire — and that claim is about the ORDER of
     // three specific entries, not about everything else the stream happens to
     // carry. Pinned as a full list it broke the moment the target learned to
-    // report memory accesses (bw-board fde7556), which is a capability gain
+    // report memory accesses (cw-board fde7556), which is a capability gain
     // rather than a regression, and it would break again on the next one.
     const at = name => order.indexOf(name);
     assert.ok(at('device/access') > -1, `no device access in ${order.join(', ')}`);

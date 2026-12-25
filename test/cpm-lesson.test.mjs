@@ -8,10 +8,10 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {CPM_DISK_SIZE, createCpmSystem, SYS_LEN} from 'bw-board/cpm-system.js';
-import {ControllerPanel} from 'bw-board/controller.js';
-import {CPM64K, Z80Machine} from 'bw-board/z80-machine.js';
-import {MC6850} from 'bw-board/mc6850.js';
+import {CPM_DISK_SIZE, createCpmSystem, SYS_LEN} from 'cw-board/cpm-system.js';
+import {ControllerPanel} from 'cw-board/controller.js';
+import {CPM64K, Z80Machine} from 'cw-board/z80-machine.js';
+import {MC6850} from 'cw-board/mc6850.js';
 
 import {
     lessonMachines, lessonT, LESSON_STRINGS

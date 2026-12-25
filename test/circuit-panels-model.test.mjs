@@ -95,7 +95,7 @@ test('parts list: empty board offers the Designer and the examples; a full one o
 test('the panels arrive with the designer, never on first load', () => {
     assert.match(TAB, /import\(\/\* webpackChunkName: "bw-circuit-panels" \*\/ '\.\/circuit-panels\.jsx'\)/);
     assert.doesNotMatch(TAB, /^import [^\n]*circuit-panels/m, 'a static import would put the panels on first load');
-    assert.match(TAB, /this\.setState\(\{Designer: ui\.CircuitDesigner, ui, panels(?:,\s*createWired386DXBoard: [^,\n]+,\s*createWired386DXEchoROM: [^}\n]+)?\}, resolve\)/,
+    assert.match(TAB, /this\.setState\(\{Designer: ui\.CircuitDesigner, ui, panels(?:,\s*createWired386DXBoard: [^,\n]+,\s*createWired386DXEchoROM: [^,\n]+,\s*createWired386DXCircuitBoard: [^}\n]+)?\}, resolve\)/,
         'Designer and panels land in one update');
     assert.match(TAB, /panelNav=\{this\.renderPanelStrip\(\)\}/);
     // The designer speaks the app's language, as the Robot Lab does.
@@ -111,7 +111,7 @@ test('the panels arrive with the designer, never on first load', () => {
 test('the panel header is one scrolling row, and the switch fits the designer toolbar slot', () => {
     assert.match(PANELS, /import ScrollRow from '\.\/toolbar-scroll-row\.jsx'/);
     assert.match(PANELS, /<ScrollRow testId="bw-circuit-panel-header"/);
-    // 4 × 34 px + 3 × 2 px gaps = 142 px inside bw-circuit-ui's 150 px slot, 34 px tall.
+    // 4 × 34 px + 3 × 2 px gaps = 142 px inside cw-circuit-ui's 150 px slot, 34 px tall.
     assert.match(PANELS, /width: 34, minWidth: 34, height: 34, padding: 0/);
     assert.match(PANELS, /gap: 2, padding: 0, borderRadius: 7,\s*background: '#e2e8f0', flex: '0 0 auto', height: 34/);
     assert.match(PANELS, /data-panel-navigation role="group"/);

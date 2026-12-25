@@ -1,14 +1,14 @@
 // RISC-V example programs bootable on the RV32IMA console (the riscv32 device).
-// Each is a pre-linked image loaded as {entry, segments} into bw-board's
+// Each is a pre-linked image loaded as {entry, segments} into cw-board's
 // RiscV32Machine via createDebugTarget('riscv32', {image, config}); its serial
 // output reaches the console. `.b64` segments are the ELF's loadable (PT_LOAD,
 // file-backed) bytes — .bss is left to the program's own startup to zero, so no
 // megabyte of zeros is embedded. `ecallTraps` selects the machine's ECALL
 // semantics: FreeRTOS yields via ecall (needs the M-mode trap), RT-Thread does
-// not. Built by clang+ld.lld in bw-board (test/fixtures/riscv-*/); see there for
+// not. Built by clang+ld.lld in cw-board (test/fixtures/riscv-*/); see there for
 // sources, licences (FreeRTOS MIT, RT-Thread Apache-2.0) and reproducible builds.
 //
-// This file is generated data — regenerate from the bw-board fixtures if they change.
+// This file is generated data — regenerate from the cw-board fixtures if they change.
 
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 

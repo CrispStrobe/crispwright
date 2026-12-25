@@ -50,7 +50,7 @@ const url = argv.find(arg => /^https?:/.test(arg));
 const flag = name => argv.includes(`--${name}`);
 const values = name => argv.flatMap((arg, index) => arg === `--${name}` ? [argv[index + 1]] : []);
 const value = (name, fallback) => values(name).at(-1) ?? fallback;
-assert.ok(url, 'Pass the Brickwright URL, e.g. http://127.0.0.1:59183/');
+assert.ok(url, 'Pass the CrispWright URL, e.g. http://127.0.0.1:59183/');
 const [shardIndex, shardCount] = (value('shard', '1/1')).split('/').map(Number);
 assert.ok(shardIndex >= 1 && shardIndex <= shardCount, '--shard i/n with 1 <= i <= n');
 const routeFilters = values('route');
@@ -218,7 +218,7 @@ const MONITOR = () => {
             else for (const node of record.addedNodes) note(node, textOf(node));
         }
     }).observe(document.documentElement, {subtree: true, childList: true, characterData: true});
-    const runtime = () => window.__brickwrightStore?.getState()?.scratchGui?.vm?.runtime;
+    const runtime = () => window.__crispwrightStore?.getState()?.scratchGui?.vm?.runtime;
     const boards = () => {
         const rt = runtime();
         return [window.__circuit?.board, rt?.bwRunBoard, rt?.circuitBoard].filter(Boolean);
@@ -686,11 +686,11 @@ async function simulatorLeds (page) {
 
 async function exercisePicoDebounce (page, runButton) {
     await page.waitForFunction(() => {
-        const board = window.__brickwrightStore?.getState().scratchGui.vm.runtime.circuitBoard;
+        const board = window.__crispwrightStore?.getState().scratchGui.vm.runtime.circuitBoard;
         return board?.getLeds().includes('led1') && board.parts.some(part => part.id === 'btn1');
     });
     await page.evaluate(() => {
-        const runtime = window.__brickwrightStore.getState().scratchGui.vm.runtime;
+        const runtime = window.__crispwrightStore.getState().scratchGui.vm.runtime;
         const board = runtime.circuitBoard;
         const ms = 1000000n;
         const contacts = new Map([[10n, 1], [20n, 0], [30n, 1], [70n, 0]]);
@@ -800,13 +800,13 @@ async function wireAvrButton (page, machine) {
             onError: error => { clearTimeout(timer); reject(error); }
         }}));
     }), {vcc: 5, parts, wires});
-    await page.waitForFunction(() => window.__brickwrightStore?.getState().scratchGui.vm.runtime.circuitBoard
+    await page.waitForFunction(() => window.__crispwrightStore?.getState().scratchGui.vm.runtime.circuitBoard
         ?.getLeds().includes('qualification-led'), undefined, {timeout: 10000});
 }
 
 async function exerciseAvrButton (page, latching) {
     return page.evaluate(async latch => {
-        const board = window.__brickwrightStore?.getState().scratchGui.vm.runtime.bwRunBoard;
+        const board = window.__crispwrightStore?.getState().scratchGui.vm.runtime.bwRunBoard;
         if (!board?.getLeds().includes('qualification-led')) return null;
         const settle = () => new Promise(resolve => setTimeout(resolve, 350));
         const light = () => board.ledBrightnessNow('qualification-led') > 0.02;
@@ -827,7 +827,7 @@ async function exerciseAvrButton (page, latching) {
 
 async function exerciseArduinoRelease (page) {
     return page.evaluate(async () => {
-        const board = window.__brickwrightStore?.getState().scratchGui.vm.runtime.bwRunBoard;
+        const board = window.__crispwrightStore?.getState().scratchGui.vm.runtime.bwRunBoard;
         if (!board?.getParts().some(part => part.id === 'input-button') ||
             board.getPinState('d2')?.mode !== 'input-pullup') return null;
         const sample = async (ms, read) => {
@@ -871,7 +871,7 @@ const arduinoButtonLessons = new Set(['button-follow', 'button-toggle', 'long-pr
 
 async function exerciseArduinoButton (page, lesson) {
     return page.evaluate(async kind => {
-        const board = window.__brickwrightStore?.getState().scratchGui.vm.runtime.bwRunBoard;
+        const board = window.__crispwrightStore?.getState().scratchGui.vm.runtime.bwRunBoard;
         if (!board?.getParts().some(part => part.id === 'input-button') ||
             board.getPinState('d2')?.mode !== 'input-pullup') return null;
         const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -1156,7 +1156,7 @@ async function runCase (page, row, example, previousText) {
         await sleep(400);
         if (stopBench) {
             const active = await page.evaluate(bench => {
-                const runtime = window.__brickwrightStore?.getState().scratchGui.vm.runtime;
+                const runtime = window.__crispwrightStore?.getState().scratchGui.vm.runtime;
                 const board = runtime?.bwCrispBasicSimulation?.board;
                 const part = board?.getDeviceState(bench === 'servo' ? 'servo' : 'oled');
                 return bench === 'servo' ? part?.signal === 'pulse' :
@@ -1165,7 +1165,7 @@ async function runCase (page, row, example, previousText) {
             if (active) {
                 await page.getByTestId('bw-crispbasic-stop').click();
                 await page.waitForFunction(() => {
-                    const runtime = window.__brickwrightStore.getState().scratchGui.vm.runtime;
+                    const runtime = window.__crispwrightStore.getState().scratchGui.vm.runtime;
                     const board = runtime.circuitBoard;
                     return board && !runtime.bwCrispBasicSimulation && !board._externalClock && !board.isPowered();
                 }, undefined, {timeout: 10000});

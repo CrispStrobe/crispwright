@@ -142,12 +142,12 @@ test('the real virtual hub launcher cannot green-flag a revoked Code run after c
     const existing = () => {};
     runtime.on('SAY', existing);
     const hubState = {};
-    const window = {__brickwrightVirtualSpike: {hubState, enable () {}}};
+    const window = {__crispwrightVirtualSpike: {hubState, enable () {}}};
     runtime._primitives = {
         spikeprime_isConnected: () => paired,
         spikeprime_setConnectionMode () {},
         spikeprime_connectHub: async () => {
-            window.__brickwrightChooseVirtualBluetooth([{hubState}]);
+            window.__crispwrightChooseVirtualBluetooth([{hubState}]);
             started.resolve();
             await connected.promise;
             paired = true;
@@ -161,7 +161,7 @@ test('the real virtual hub launcher cannot green-flag a revoked Code run after c
     assert.deepEqual(await run, {ok: false, reason: 'cancelled'});
     assert.equal(greenFlags, 0);
     assert.deepEqual(runtime.listeners('SAY'), [existing]);
-    assert.equal(window.__brickwrightChooseVirtualBluetooth, undefined);
+    assert.equal(window.__crispwrightChooseVirtualBluetooth, undefined);
 });
 
 const arenaMethods = paneSource.slice(paneSource.indexOf('    async startFirmware ('),

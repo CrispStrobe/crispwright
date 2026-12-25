@@ -75,7 +75,7 @@ export function exportAcademySource (pack, activity, source) {
         return notice.trimEnd();
     });
     const metadata = [
-        'Brickwright Academy source export',
+        'CrispWright Academy source export',
         `Pack: ${pack.id}; version: ${pack.contentVersion}; digest: ${pack.packDigest}`,
         `Activity: ${activity.id}`,
         'The program above is the current editor draft and may include learner changes.',

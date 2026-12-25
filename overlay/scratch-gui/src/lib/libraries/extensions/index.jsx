@@ -449,7 +449,7 @@ export default [
         extensionId: 'peersessions',
         iconURL: videoSensingIconURL,
         insetIconURL: videoSensingInsetIconURL,
-        description: 'Take photos and share projects with paired Brickwright sessions.',
+        description: 'Take photos and share projects with paired CrispWright sessions.',
         featured: true,
         disabled: typeof window === 'undefined' || !window.__TAURI__
     }] : []),

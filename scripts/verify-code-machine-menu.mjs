@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {chromium, webkit} from 'playwright';
 
 const base = process.argv[2];
-assert.ok(base, 'Pass the URL of the Brickwright frontend');
+assert.ok(base, 'Pass the URL of the CrispWright frontend');
 const engine = process.env.BW_BROWSER_ENGINE === 'webkit' ? webkit : chromium;
 const browser = await engine.launch({headless: true,
     executablePath: engine === chromium ? process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH : undefined});

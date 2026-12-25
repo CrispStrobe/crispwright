@@ -21,7 +21,7 @@ and identify which broader checks still need fixtures or assertions.
 
 ## Intake and builds
 
-- [ ] Fetch Brickwright, bw-board, bw-circuit-ui, ACK, CrispBASIC and Cowgol main branches and PR heads before each batch. Record the exact Brickwright tree, vendor pins, PR heads checked and any outstanding checks in the build receipt. Reconcile already-merged work and qualified open PRs before opening a parallel fix. Merge only the exact green heads. Keep overlapping hosted jobs to a minimum.
+- [ ] Fetch CrispWright, cw-board, cw-circuit-ui, ACK, CrispBASIC and Cowgol main branches and PR heads before each batch. Record the exact CrispWright tree, vendor pins, PR heads checked and any outstanding checks in the build receipt. Reconcile already-merged work and qualified open PRs before opening a parallel fix. Merge only the exact green heads. Keep overlapping hosted jobs to a minimum.
 - [ ] Serve the clean production web build with the same packaged assets and policy configuration used by the tests. Give the owner its URL, full filesystem path and revision. Keep a previous build available until the replacement passes the reproduction tests.
 
 ## Editor, Profiles and choice routing
@@ -61,10 +61,10 @@ changed the ADC voltage, but its wire missed the drawn header.
   ultrasonic variants, Mega D22 and ATmega168P D12. A trigger produces a
   low–high–low echo on each input before and after the declaration update.
 - [x] Trace how the benches lost their terminals and add a regeneration check.
-  The Mega and ultrasonic losses came from bw-circuit-ui's seating power pass:
+  The Mega and ultrasonic losses came from cw-circuit-ui's seating power pass:
   it compared `D13` with the sidecar's `d13` case-sensitively, skipped the
   wire, then replaced the list with the supply pins (fixed in
-  bw-circuit-ui#216, `cdf852c`). The STC losses came from hand edits to the
+  cw-circuit-ui#216, `cdf852c`). The STC losses came from hand edits to the
   vendored benches (`c726c7d8a5`, `ab87dc9f6e`). sb3-creator's authored
   transform declares every MCU net wire and was not at fault.
   `scripts/lib/circuit-terminal-audit.mjs` now fails any wire endpoint that
@@ -381,7 +381,7 @@ before the full matrix started.
   They cover the external LED on D13, the individual LED each D22–D29 pin
   drives, and A9 at three potentiometer positions. The geometry inventory
   also checked 7,361 wired Uno, Nano, Mega and Pico endpoints across the corpus.
-- Upstream bw-circuit-ui commit `62ef731` uses the designer's device-aware
+- Upstream cw-circuit-ui commit `62ef731` uses the designer's device-aware
   footprint resolver in automatic seating and reseating. Its regression
   checks cover ESP8266, ATmega168P and STC89C52RC. The commit is local and
   awaits integration. The current production preview uses the existing

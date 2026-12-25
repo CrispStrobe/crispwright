@@ -16,9 +16,9 @@ const PERSISTENCE_INPUTS = Object.freeze({
 });
 const PERSISTENCE_CRITICAL = Object.freeze([
     'vendor-pins.json', 'package.json', 'packages/scratch-gui/package.json',
-    'node_modules/bw-board/package.json', 'node_modules/bw-board/src/i80386-debug.js',
-    'node_modules/bw-board/src/i80386-adapter.js',
-    'node_modules/bw-board/src/i8086-cga.js', 'scripts/lib/i80386-vga-text.mjs',
+    'node_modules/cw-board/package.json', 'node_modules/cw-board/src/i80386-debug.js',
+    'node_modules/cw-board/src/i80386-adapter.js',
+    'node_modules/cw-board/src/i8086-cga.js', 'scripts/lib/i80386-vga-text.mjs',
     'scripts/package-provenance.mjs', 'scripts/verify-i80386-local-hdd-gui.mjs',
     ...['overlay', 'packages'].flatMap(base => [
         `${base}/scratch-gui/src/lib/bw-debug/debug-runner.js`,
@@ -67,24 +67,24 @@ function persistenceGitAdmission (admission, critical, git) {
     }
 }
 function persistenceSupplierResolution (expectedManifest, fromGui, realpath) {
-    assert.equal(realpath(fromGui.resolve('bw-board/package.json')), realpath(expectedManifest),
+    assert.equal(realpath(fromGui.resolve('cw-board/package.json')), realpath(expectedManifest),
         'GUI resolves a shadow supplier instead of the admitted installed board');
 }
 function persistencePackagePins (admission, critical, githubIdentityMatches) {
     const canonicalFields = {'package.json': 'devDependencies', 'packages/scratch-gui/package.json': 'dependencies'};
     for (const [name, field] of Object.entries(canonicalFields)) {
         const pkg = JSON.parse(critical[name]);
-        assert.ok(githubIdentityMatches(pkg[field]?.['bw-board'], 'CrispStrobe', 'cw-board', admission.boardPin),
+        assert.ok(githubIdentityMatches(pkg[field]?.['cw-board'], 'CrispStrobe', 'cw-board', admission.boardPin),
             'declared supplier pin mismatch');
         for (const other of ['dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies']) {
             if (other === field) continue;
-            assert.ok(!Object.hasOwn(pkg[other] || {}, 'bw-board'), 'ambiguous supplier declaration');
+            assert.ok(!Object.hasOwn(pkg[other] || {}, 'cw-board'), 'ambiguous supplier declaration');
         }
     }
 }
 function persistenceSnapshotSources (critical) {
     // Presence checks only; exact selected bytes are admitted separately above.
-    assert.match(critical['node_modules/bw-board/src/i80386-debug.js'].toString('utf8'),
+    assert.match(critical['node_modules/cw-board/src/i80386-debug.js'].toString('utf8'),
         /target\.snapshotAtaMaster\s*=\s*async\s*\(/, 'required supplier snapshot assignment unavailable');
     for (const name of ['overlay/scratch-gui/src/lib/bw-debug/debug-runner.js',
         'packages/scratch-gui/src/lib/bw-debug/debug-runner.js']) {
@@ -233,11 +233,11 @@ async function persistencePreflight (manifestPath) {
         ['--no-replace-objects','-c','core.fsmonitor=false','-c','core.hooksPath=/dev/null','-C',root.pathname,...args],
         {timeout:10000,maxBuffer:32*1024*1024,env:{PATH:'/usr/bin:/bin',LANG:'C',GIT_CONFIG_NOSYSTEM:'1',
             GIT_CONFIG_GLOBAL:'/dev/null',GIT_NO_LAZY_FETCH:'1',GIT_TERMINAL_PROMPT:'0'}}));
-    assert.equal(JSON.parse(critical['vendor-pins.json'])['bw-board'], admission.boardPin);
+    assert.equal(JSON.parse(critical['vendor-pins.json'])['cw-board'], admission.boardPin);
     persistencePackagePins(admission, critical, githubIdentityMatches);
-    assert.equal(JSON.parse(critical['node_modules/bw-board/package.json']).name, 'bw-board');
+    assert.equal(JSON.parse(critical['node_modules/cw-board/package.json']).name, 'cw-board');
     const {createRequire} = await import('node:module');
-    persistenceSupplierResolution(new URL('node_modules/bw-board/package.json',root).pathname,
+    persistenceSupplierResolution(new URL('node_modules/cw-board/package.json',root).pathname,
         createRequire(new URL('packages/scratch-gui/package.json',root)), fs.realpathSync);
     persistenceSnapshotSources(critical);
     assert.match(critical['overlay/scratch-gui/src/components/tw-pseudocode/debug-panel.jsx'].toString('utf8'), /data-debug-hdd-download/);
@@ -735,7 +735,7 @@ try {
     await page.waitForFunction(() => {
         const regs = window.__benchTarget?.regs?.();
         const canvas = document.querySelector('[data-testid="bw-machine-canvas"]');
-        // bw-board's 386 target reports 32-bit registers (edi); the 8086 one di.
+        // cw-board's 386 target reports 32-bit registers (edi); the 8086 one di.
         return regs?.halted && regs.pc === 0x7c1a && regs.edi === 2 * 21 &&
             canvas?.width === 720 && canvas?.height === 400;
     }, undefined, {timeout: 45000});
@@ -759,7 +759,7 @@ try {
     assert.deepEqual(errors, [], 'no browser script error');
     if (screenshot) writeFileSync(screenshot,
         await page.getByTestId('bw-machine-canvas').screenshot());
-    const boardPin = JSON.parse(readFileSync(new URL('../vendor-pins.json', import.meta.url)))['bw-board'];
+    const boardPin = JSON.parse(readFileSync(new URL('../vendor-pins.json', import.meta.url)))['cw-board'];
     console.log(JSON.stringify({ok: true, boardPin, diskSha256:
         createHash('sha256').update(disk).digest('hex'), confSha256:
         createHash('sha256').update(conf).digest('hex'), pc: proof.regs.pc,

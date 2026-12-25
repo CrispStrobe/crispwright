@@ -45,7 +45,7 @@ remain private.
 ## Robot programs and desktop setup
 
 The upstream application has no `hub` or `motor` modules. The public support seed
-now supplies Brickwright's BSD `bwspike` API: A–F motor power, braking/coasting,
+now supplies CrispWright's BSD `bwspike` API: A–F motor power, braking/coasting,
 encoder and speed reads, timed speed control and absolute encoder moves; C color,
 D distance and E force readings. These commands run inside the emulated CPU and
 use modeled GPIO/PWM/UART devices. They feed the same hub and arena, rather than

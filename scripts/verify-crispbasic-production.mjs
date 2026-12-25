@@ -15,6 +15,7 @@ import {starterKeys, starterLines, starterWorkshops, observeStarterHeadings} fro
 import {monitorAudio} from '../packages/crisp-basic/tests/helpers/electron-starter-browser.mjs';
 import {openCodeActions, selectCodeLanguage} from './lib-code-actions.mjs';
 import {captureControllerVdu, waitForControllerVdu} from './lib/controller-vdu-output.mjs';
+import {PORTABLE_GPIO_PROFILES} from 'cw-board/portable-gpio.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const build = resolve(root, process.env.CRISP_BASIC_GUI_BUILD || 'packages/scratch-gui/build');
@@ -172,7 +173,7 @@ async function appPage (prefix = '/workbench/', keepCircuitMounted = false, enab
     try {
         await captureControllerVdu(page);
         await page.goto(`${origin}${prefix}`, {waitUntil: 'domcontentloaded', timeout: 60000});
-        await page.waitForFunction(() => Boolean(window.__brickwrightStore?.getState?.()?.scratchGui?.vm?.runtime),
+        await page.waitForFunction(() => Boolean(window.__crispwrightStore?.getState?.()?.scratchGui?.vm?.runtime),
             null, {timeout: 60000});
         return {page, context, evidence};
     } catch (error) {
@@ -399,7 +400,7 @@ async function openCircuit (page, suffix = '', {beforeImport, clamp = false} = {
     await fileChooser.setFiles({name: `crispbasic${suffix}.json`, mimeType: 'application/json',
         buffer: Buffer.from(JSON.stringify(circuitJSON(suffix, {clamp})))});
     await page.waitForFunction(id => {
-        const runtime = window.__brickwrightStore?.getState?.()?.scratchGui?.vm?.runtime;
+        const runtime = window.__crispwrightStore?.getState?.()?.scratchGui?.vm?.runtime;
         const board = runtime?.circuitBoard;
         return board && board === window.__board && board.parts.some(part => part.id === id) &&
             !runtime.circuitModel?.netlistError;
@@ -408,7 +409,7 @@ async function openCircuit (page, suffix = '', {beforeImport, clamp = false} = {
 
 function boardState (page) {
     return page.evaluate(() => {
-        const runtime = window.__brickwrightStore.getState().scratchGui.vm.runtime;
+        const runtime = window.__crispwrightStore.getState().scratchGui.vm.runtime;
         const board = runtime.circuitBoard;
         const pins = board.getPinStates();
         return {sameDisplayedBoard: board === window.__board, timeNs: board.getTime().toString(),
@@ -456,14 +457,14 @@ async function openCadRobot (page) {
     // Circuit. Wait for the real uploader to finish, then reopen its public
     // tab before requiring the new model's displayed electrical board.
     await page.waitForFunction(() => {
-        const gui = window.__brickwrightStore?.getState?.()?.scratchGui;
+        const gui = window.__crispwrightStore?.getState?.()?.scratchGui;
         return gui?.projectTitle === 'scout-encoder' &&
             gui.projectState?.loadingState === 'SHOWING_WITHOUT_ID';
     }, null, {timeout: 60000});
     await page.getByRole('tab', {name: 'Blocks', exact: true, selected: true}).waitFor({state: 'visible'});
     await page.getByRole('tab', {name: /Circuit/}).click();
     await page.waitForFunction(() => {
-        const runtime = window.__brickwrightStore?.getState?.()?.scratchGui?.vm?.runtime;
+        const runtime = window.__crispwrightStore?.getState?.()?.scratchGui?.vm?.runtime;
         const board = runtime?.circuitBoard;
         return board && board === window.__board && !runtime.circuitModel?.netlistError &&
             ['uno', 'left', 'right'].every(id => board.parts.some(part => part.id === id));
@@ -507,7 +508,7 @@ async function connectCadSource (page, source) {
 
 function cadState (page) {
     return page.evaluate(() => {
-        const runtime = window.__brickwrightStore.getState().scratchGui.vm.runtime;
+        const runtime = window.__crispwrightStore.getState().scratchGui.vm.runtime;
         const board = runtime.circuitBoard, simulation = window.__bwCad.editor.simulation;
         const pins = board.getPinStates();
         return {timeNs: board.getTime().toString(), owner: Boolean(runtime.bwCrispBasicSimulation),
@@ -561,7 +562,7 @@ scenario('production CodeMirror generates BBC BASIC from blocks and loads the in
         await editSource(page, 'WHEN flag clicked:\n  print "PRODUCTION"\n  REPEAT 3:\n    print "X"\n');
         await page.getByRole('button', {name: /To blocks/}).first().click();
         await page.waitForFunction(() => {
-            const vm = window.__brickwrightStore?.getState?.()?.scratchGui?.vm;
+            const vm = window.__crispwrightStore?.getState?.()?.scratchGui?.vm;
             return vm && vm.toJSON().includes('PRODUCTION');
         });
         await codeTab(page);
@@ -592,7 +593,8 @@ scenario('production portable source round trip survives reopening and preserves
         await page.getByTestId('bw-code-info').click();
         const controllers = page.getByTestId('bw-crispbasic-controller-list');
         await controllers.locator('summary').click();
-        assert.equal(await controllers.locator('li').count(), 18);
+        // The list renders the pinned cw-board profiles, so a pin that adds a controller moves this count.
+        assert.equal(await controllers.locator('li').count(), PORTABLE_GPIO_PROFILES.length);
         record.controllers = await controllers.locator('li').allTextContents();
         assert.ok(record.controllers.some(label => /STM32F030/.test(label)));
         assert.ok(record.controllers.some(label => /ESP8266/.test(label)));
@@ -652,10 +654,10 @@ END
             ?.innerText.startsWith('# @crispbasic-portable 1'));
         const marked = await page.getByTestId('bw-code-editor').locator('.cm-content').innerText();
         assert.equal((marked.match(/# @crispbasic-portable 1/g) || []).length, 1);
-        const projectBefore = await page.evaluate(() => window.__brickwrightStore.getState().scratchGui.vm.toJSON());
+        const projectBefore = await page.evaluate(() => window.__crispwrightStore.getState().scratchGui.vm.toJSON());
         await page.getByRole('button', {name: /To blocks/}).first().click();
         await waitForCodeStatus(page, /To blocks is not qualified/);
-        assert.equal(await page.evaluate(() => window.__brickwrightStore.getState().scratchGui.vm.toJSON()), projectBefore);
+        assert.equal(await page.evaluate(() => window.__crispwrightStore.getState().scratchGui.vm.toJSON()), projectBefore);
         assert.equal(await page.getByTestId('bw-code-editor').locator('.cm-content').innerText(), marked);
         await selectCodeLanguage(page, '🐍 Py');
         await waitForCodeStatus(page, /python is not qualified/);
@@ -668,7 +670,7 @@ END
         await openCodeFile(page, 'roundtrip.bw', marked);
         await page.getByRole('button', {name: /To blocks/}).first().click();
         await waitForCodeStatus(page, /To blocks is not qualified/);
-        assert.equal(await page.evaluate(() => window.__brickwrightStore.getState().scratchGui.vm.toJSON()), projectBefore);
+        assert.equal(await page.evaluate(() => window.__crispwrightStore.getState().scratchGui.vm.toJSON()), projectBefore);
         await selectCodeLanguage(page, '📺 BAS');
         await selectBrowserBasic(page);
         await observeBasicOutput(page);
@@ -706,7 +708,7 @@ WHEN flag clicked:
   turn off lamp
 `);
         await page.getByRole('button', {name: /To blocks/}).first().click();
-        await page.waitForFunction(() => window.__brickwrightStore?.getState?.()?.scratchGui?.vm
+        await page.waitForFunction(() => window.__crispwrightStore?.getState?.()?.scratchGui?.vm
             ?.toJSON().includes('PORTABLE GENERATOR'));
         await waitForCodeStatus(page, 'Blocks loaded.');
         await openCircuit(page);
@@ -767,11 +769,11 @@ WHEN flag clicked:
         assert.equal(released.inputs, true);
         await noInterpreterWorkers(page);
 
-        const projectBefore = await page.evaluate(() => window.__brickwrightStore.getState().scratchGui.vm.toJSON());
+        const projectBefore = await page.evaluate(() => window.__crispwrightStore.getState().scratchGui.vm.toJSON());
         await page.getByRole('button', {name: /To blocks/}).first().click();
         await waitForCodeStatus(page, /To blocks cannot preserve/);
         assert.equal(await page.getByTestId('bw-code-editor').locator('.cm-content').innerText(), source);
-        assert.equal(await page.evaluate(() => window.__brickwrightStore.getState().scratchGui.vm.toJSON()), projectBefore);
+        assert.equal(await page.evaluate(() => window.__crispwrightStore.getState().scratchGui.vm.toJSON()), projectBefore);
         // The detailed refusal is a user-facing notice inside Info.
         const info = page.getByTestId('bw-code-info-popover');
         if (!await info.isVisible()) await page.getByTestId('bw-code-info').click();
@@ -801,7 +803,7 @@ WHEN flag clicked:
   ask "toggled high" and wait
 `);
         await page.getByRole('button', {name: /To blocks/}).first().click();
-        await page.waitForFunction(() => window.__brickwrightStore?.getState?.()?.scratchGui?.vm
+        await page.waitForFunction(() => window.__crispwrightStore?.getState?.()?.scratchGui?.vm
             ?.toJSON().includes('LATCH TOGGLE'));
         await waitForCodeStatus(page, 'Blocks loaded.');
         await openCircuit(page, '', {clamp: true});
@@ -851,12 +853,12 @@ WHEN flag clicked:
         assert.equal(record.released.lease, false);
         assert.equal(record.released.inputs, true);
         await noInterpreterWorkers(page);
-        const projectBefore = await page.evaluate(() => window.__brickwrightStore.getState().scratchGui.vm.toJSON());
+        const projectBefore = await page.evaluate(() => window.__crispwrightStore.getState().scratchGui.vm.toJSON());
         await page.getByRole('button', {name: /To blocks/}).first().click();
         await waitForCodeStatus(page, /To blocks cannot preserve/);
         assert.match(await codeStatus(page), /PROCdigitalToggle/);
         assert.equal(await page.getByTestId('bw-code-editor').locator('.cm-content').innerText(), record.generatedSource);
-        assert.equal(await page.evaluate(() => window.__brickwrightStore.getState().scratchGui.vm.toJSON()), projectBefore);
+        assert.equal(await page.evaluate(() => window.__crispwrightStore.getState().scratchGui.vm.toJSON()), projectBefore);
         await page.screenshot({path: resolve(artifacts, 'portable-latch-toggle.png'), fullPage: true});
     });
 
@@ -865,7 +867,7 @@ scenario('production undefined polling refuses and disables Run even after an er
         await codeTab(page, {basic: false});
         await editSource(page, 'DEVICE UNO\nPIN button = D2 INPUT\nWHEN flag clicked:\n  print "POLLING REFUSAL"\n  wait until read button\n');
         await page.getByRole('button', {name: /To blocks/}).first().click();
-        await page.waitForFunction(() => window.__brickwrightStore?.getState?.()?.scratchGui?.vm
+        await page.waitForFunction(() => window.__crispwrightStore?.getState?.()?.scratchGui?.vm
             ?.toJSON().includes('POLLING REFUSAL'));
         await waitForCodeStatus(page, 'Blocks loaded.');
         await codeTab(page);
@@ -883,11 +885,11 @@ scenario('production undefined polling refuses and disables Run even after an er
         assert.equal(await page.getByTestId('bw-basic-run').isDisabled(), true,
             'a newline edit must not turn a generation-refusal banner into an executable program');
         const source = await page.getByTestId('bw-code-editor').locator('.cm-content').innerText();
-        const projectBefore = await page.evaluate(() => window.__brickwrightStore.getState().scratchGui.vm.toJSON());
+        const projectBefore = await page.evaluate(() => window.__crispwrightStore.getState().scratchGui.vm.toJSON());
         await page.getByRole('button', {name: /To blocks/}).first().click();
         await waitForCodeStatus(page, /CrispBASIC: wait until/);
         assert.equal(await page.getByTestId('bw-code-editor').locator('.cm-content').innerText(), source);
-        assert.equal(await page.evaluate(() => window.__brickwrightStore.getState().scratchGui.vm.toJSON()), projectBefore);
+        assert.equal(await page.evaluate(() => window.__crispwrightStore.getState().scratchGui.vm.toJSON()), projectBefore);
         assert.equal(await page.getByTestId('bw-basic-run').isDisabled(), true);
         assert.equal(evidence.workers.length, 0);
         assert.equal(evidence.requests.length, 0);
@@ -1010,7 +1012,7 @@ scenario('production Circuit Stop and circuit-file replacement revoke a waiting 
         await noInterpreterWorkers(page);
         await page.getByTestId('bw-basic-run').click();
         await basicInput(page).waitFor({state: 'visible'});
-        const oldBoard = await page.evaluateHandle(() => window.__brickwrightStore.getState().scratchGui.vm.runtime.circuitBoard);
+        const oldBoard = await page.evaluateHandle(() => window.__crispwrightStore.getState().scratchGui.vm.runtime.circuitBoard);
         try {
             await openCircuit(page, '-replacement', {beforeImport: async () => {
                 assert.equal(await basicInputForm(page).count(), 1,
@@ -1020,7 +1022,7 @@ scenario('production Circuit Stop and circuit-file replacement revoke a waiting 
                 assert.equal(beforeImport.owner, true, 'BASIC lost board ownership before circuit replacement');
                 assert.equal(beforeImport.lease, true, 'BASIC lost the solver clock before circuit replacement');
                 assert.equal(await oldBoard.evaluate(board => board === window.__board &&
-                    board === window.__brickwrightStore.getState().scratchGui.vm.runtime.circuitBoard), true,
+                    board === window.__crispwrightStore.getState().scratchGui.vm.runtime.circuitBoard), true,
                 'navigation replaced the captured board before the file was imported');
             }});
             await codeTab(page);
@@ -1130,7 +1132,7 @@ scenario('production Connect Circuit refuses an absent supported board and ordin
     await checkbox.check();
     const refused = await runSource(page, 'PROCpinMode(13,"output")\nEND\n');
     assert.match(refused.diagnostic || '', /circuit|board|controller/i);
-    assert.equal(await page.evaluate(() => Boolean(window.__brickwrightStore.getState().scratchGui.vm.runtime.bwCrispBasicSimulation)), false);
+    assert.equal(await page.evaluate(() => Boolean(window.__crispwrightStore.getState().scratchGui.vm.runtime.bwCrispBasicSimulation)), false);
     await checkbox.uncheck();
     await successfulOutput(page, 'PRINT "ordinary"\nEND\n', 'ordinary\r\n');
 });
@@ -1166,7 +1168,7 @@ async function compileBasicInEditor (page, evidence, record) {
     const authored = 'REM original BASIC stays editable\nPRINT "PRODUCTION C99"\nEND\n';
     await editSource(page, authored);
     assert.equal(responses.length, 0, 'editing BASIC or selecting its compiler fetched compiler code');
-    const project = await page.evaluate(() => window.__brickwrightStore.getState().scratchGui.vm.toJSON());
+    const project = await page.evaluate(() => window.__crispwrightStore.getState().scratchGui.vm.toJSON());
 
     const pendingC = page.waitForEvent('download');
     await openCodeActions(page);
@@ -1214,7 +1216,7 @@ async function compileBasicInEditor (page, evidence, record) {
     await basicDownload.saveAs(authoredPath);
     assert.equal(await readFile(authoredPath, 'utf8'), authored,
         'Compile BASIC replaced or regenerated the authored BASIC document');
-    assert.equal(await page.evaluate(() => window.__brickwrightStore.getState().scratchGui.vm.toJSON()), project);
+    assert.equal(await page.evaluate(() => window.__crispwrightStore.getState().scratchGui.vm.toJSON()), project);
     assert.deepEqual(evidence.requests, [], 'C99 compilation loaded the BASIC interpreter');
     assert.deepEqual(evidence.otherEngines, [], 'C99 compilation loaded another BASIC engine');
     assert.deepEqual(evidence.workers, [], 'C99 compilation started an interpreter worker');

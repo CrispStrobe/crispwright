@@ -1,4 +1,4 @@
-# Update a Brickwright dependency
+# Update a CrispWright dependency
 
 Start with the change in its owning repository. Use a reviewed upstream
 commit and compare it with the current pin in
@@ -6,9 +6,9 @@ commit and compare it with the current pin in
 so you can spot changes to interfaces, examples, or generated files that
 were outside the original fix.
 
-| What is being updated | How Brickwright consumes it |
+| What is being updated | How CrispWright consumes it |
 | --- | --- |
-| `bw-board` or `bw-circuit-ui` | npm installs the package at an exact Git commit in both the root and GUI |
+| `cw-board` or `cw-circuit-ui` | npm installs the package at an exact Git commit in both the root and GUI |
 | `sb3-creator` | Sync the compiler and shared gallery from the same commit, then review the overlay and its mirrors |
 | An ACK, Cowgol, or CrispBASIC compiler bundle | Use that bundle's staging and verification workflow for the exact release input |
 
@@ -17,16 +17,16 @@ For compiler bundles, see the [compiler qualification reference](ACK-EXECUTION-Q
 
 ## Move a board or circuit package pin
 
-From the Brickwright root, use Node.js 22. Set `BW_BOARD_SHA` to the reviewed
+From the CrispWright root, use Node.js 22. Set `BW_BOARD_SHA` to the reviewed
 40-character commit for a board update, then run:
 
 ```sh
-npm run pin:packages -- --set "bw-board=$BW_BOARD_SHA"
+npm run pin:packages -- --set "cw-board=$BW_BOARD_SHA"
 npm run integrate
 (cd packages/scratch-gui && npm install --ignore-scripts --legacy-peer-deps --no-audit --no-fund)
 ```
 
-For a circuit package update, use `bw-circuit-ui` and its commit in the
+For a circuit package update, use `cw-circuit-ui` and its commit in the
 first command. The pin command updates the root manifest and lockfile.
 Integration derives the GUI manifest. The GUI install refreshes that
 directory's lockfile and packages. Review both lockfiles for the expected
@@ -41,8 +41,8 @@ trusted local Git repositories containing those objects:
 
 ```sh
 node scripts/pin-packages.mjs --verify-installed \
-  --source bw-board=/path/to/bw-board \
-  --source bw-circuit-ui=/path/to/bw-circuit-ui \
+  --source cw-board=/path/to/cw-board \
+  --source cw-circuit-ui=/path/to/cw-circuit-ui \
   --installed-root node_modules \
   --installed-root packages/scratch-gui/node_modules
 npm run gen:package-notices
@@ -60,7 +60,7 @@ the language/device matrix after the census. Check the shipped i8086 ROM
 provenance and regenerate it using the listed sync tools when applicable.
 
 ```sh
-npm run gen:census -- --dir /path/to/bw-board
+npm run gen:census -- --dir /path/to/cw-board
 npm run gen:8086-report
 npm run gen:matrix
 ```

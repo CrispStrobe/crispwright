@@ -1939,7 +1939,7 @@ The full camera-shake producer run passed its quantity comparison suite but
 failed stale `EXPECTED.md` model stamps in
 [run37942017622](https://github.com/CrispStrobe/sb3-creator/actions/runs/37942017622/job/113858532220).
 Producer `4df2b00f` regenerates31 stamps through the existing solver/claim tools
-against exact `bw-board@a112631` and `bw-circuit-ui@557c471` sources. The diff
+against exact `cw-board@a112631` and `cw-circuit-ui@557c471` sources. The diff
 changes only the recorded model revision; numerical values, tolerances and
 coverage counts remain unchanged. No compiler/runtime source changes.
 
@@ -2603,7 +2603,7 @@ animation-to-runtime binding, or the full original-MakeCode resource journey.
 1. **Full-screen artwork:** the stacked background candidate now qualifies a
    visible160×120 preset, logical PNG resolution, corner painting, layers,
    resize/undo, Code handoff and SB3 save/reopen. Production `ecba43152` and
-   harness `5a043f26c` match all19,200 actual Brickwright playback pixels against
+   harness `5a043f26c` match all19,200 actual CrispWright playback pixels against
    the actual downloaded export compiled/run in original PXT. Version4 artwork
    bounds retain source through the historical version3 reader. Default-palette
    Stage transparency matches white; custom palettes select their white slot
@@ -2710,7 +2710,7 @@ The full production-browser gate passes six journeys on source
 Code→Blocks, native resource menu selection, B stop/A restart, Stop/green flag
 restart, Pixel rename/reorder with stable UUID, original Arcade export and file
 reimport with repeated controller stop/restart. Six playback samples contain
-zero invalid frames after readiness. All19,200 actual Brickwright and original
+zero invalid frames after readiness. All19,200 actual CrispWright and original
 PXT pixels match for the same authored frame; compilation makes no network
 attempts and the page reports zero errors. The boundary is three3×2 layered
 frames, uniform100ms timing and the default palette.
@@ -2801,7 +2801,7 @@ The focused consumer batch passes18/18 against the explicitly selected producer
 candidate in [sb3-creator PR63](https://github.com/CrispStrobe/sb3-creator/pull/63),
 including original-PXT execution of literal/computed UUIDs, independent arrays
 and images, isolated mutation and unchanged shared lookup behaviour. Both UUID
-forms also pass the complete Brickwright → Arcade → Brickwright → Arcade
+forms also pass the complete CrispWright → Arcade → CrispWright → Arcade
 permutation with imported artwork attached and exact returned pixel values.
 Missing IDs and helper-name collisions pass original execution. Producer
 qualification passes284/284 focused tests. Its Python/JavaScript mappings retain
@@ -2849,7 +2849,7 @@ To close the imported-library gap next:
    IDs when no valid companion exists. Stale source cannot overwrite native edits.
 4. Preserve the role through Code/Blocks and SB3 save/reopen. Test rename,
    duplicate, deletion/Undo and exclusion from gameplay export.
-5. Qualify actual original Assets edit/save/download, then Brickwright import,
+5. Qualify actual original Assets edit/save/download, then CrispWright import,
    Pixel edit, controller playback and return export. Native format tests alone
    cannot close that editor journey.
 
@@ -2936,7 +2936,7 @@ gap occurrences** after the consumed-update fix. The compiler-valid runtime smok
 is **127 stepped / 3 event-only / 0 block errors**. These finite measurements do not
 establish that users can author every supported feature.
 
-The deliverable is a native Brickwright program: pseudocode, actual editable
+The deliverable is a native CrispWright program: pseudocode, actual editable
 Blocks, associated resource editors, runtime behaviour, and original MakeCode
 export. Requiring a user to write TypeScript or manipulate internal JSON to reach
 a capability leaves its native authoring gate open. TypeScript remains an
@@ -3163,7 +3163,7 @@ current native-schema browser gate or close every resource/event menu.
 Native `.mkcd` GUI/CLI export and `.mkcd`/`.pxt`/current PNG import replace the
 previous unqualified source-only HEX exchange route. The live-original-editor
 fixture covers real Assets selection, unedited PNG Save, used-animation rename,
-timing and fill edits, PNG download, Brickwright file import/To Blocks and
+timing and fill edits, PNG download, CrispWright file import/To Blocks and
 visible game playback. Exact rich source and UUIDs survive the unedited return;
 stale edited source is explicitly replaced while the untouched resource retains
 its identity. See [the contract and finite boundaries](ARCADE-ANIMATION-INTERCHANGE.md#original-makecode-assets-editor-and-native-project-files).

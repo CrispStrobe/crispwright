@@ -206,7 +206,7 @@ async function inspect (file) {
     row.initial = {targets: before.targets.length, blocks: Object.values(before.opcodes)
         .reduce((a, b) => a + b, 0), assets: before.assets.length};
 
-    // Project -> Brickwright text -> project. For a foreign SB3 this is a
+    // Project -> CrispWright text -> project. For a foreign SB3 this is a
     // deliberately demanding path: unrecognized blocks and art must be named.
     row.paths.push(stage('project -> bw -> project', () => {
         const bw = isTs ? originalCode : new SB3Creator().decompile(project);

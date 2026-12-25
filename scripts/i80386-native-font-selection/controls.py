@@ -375,7 +375,7 @@ class Controls(unittest.TestCase):
                 producer.main(['--finalize'])
     def test_workflow_outer_service_contract_is_gated_and_bounded(self):
         workflow=(ROOT/producer.WORKFLOW).read_text()
-        selected=('if: ${{ false && github.event.action == \'labeled\'',
+        selected=('if: "${{ (false && github.event.action == \'labeled\'',
                   'timeout --signal=TERM --kill-after=5s 130s',
                   '--system --wait --pipe --quiet --same-dir',
                   '--property=CPUQuota=100%',
@@ -955,7 +955,7 @@ class V2Controls(unittest.TestCase):
         v2=text.split('  native-font-selection-v2:\n',1)[1]
         self.assertIn('false && github.event.action',v1)
         self.assertNotIn('false && github.event.action',v2)
-        self.assertIn("if: ${{ github.event.action == 'labeled' &&",v2)
+        self.assertIn("if: \"${{ (github.event.action == 'labeled' &&",v2)
         self.assertTrue(producer.V2_ENABLED)
         self.assertIn("'x86-native-font-selection-v2'",v2)
         for marker in ('vars.BW_NATIVE_FONT_V2_REQUEST_SHA256','vars.BW_NATIVE_FONT_V2_REQUEST_B64',

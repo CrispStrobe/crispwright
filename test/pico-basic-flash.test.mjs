@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import JSZip from 'jszip';
-import {attachBrickwrightState, BUNDLE_PATH, inspectBrickwrightState, parseBundleDocument} from '../overlay/scratch-gui/src/lib/bw-project-bundle.js';
+import {attachCrispwrightState, BUNDLE_PATH, inspectCrispwrightState, parseBundleDocument} from '../overlay/scratch-gui/src/lib/bw-project-bundle.js';
 import {capturePicoFlashProject, decodePicoFlashProject, mountPicoFlashStorage, PICOBB_FLASH, picoFlashStorageFor, restorePicoFlashProject} from '../overlay/scratch-gui/src/lib/bw-machines/pico-basic-flash.js';
 
 const hash = 'a'.repeat(64);
@@ -77,8 +77,8 @@ test('a live flash write marks the project changed once and is captured before r
     const zip = new JSZip();
     zip.file('project.json', '{}');
     const blank = await zip.generateAsync({type: 'blob'});
-    const archived = await attachBrickwrightState(blank, {project: stage});
-    const loaded = await inspectBrickwrightState(await archived.arrayBuffer());
+    const archived = await attachCrispwrightState(blank, {project: stage});
+    const loaded = await inspectCrispwrightState(await archived.arrayBuffer());
     assert.equal(loaded.outcome, 'loaded');
     assert.equal(loaded.state.picoFlash, undefined);
     const reopened = {};
@@ -89,7 +89,7 @@ test('a live flash write marks the project changed once and is captured before r
     assert.equal(reopenedFlash[layout.offset], 42);
     restorePicoFlashProject(reopened);
     assert.equal(capturePicoFlashProject(reopened), undefined);
-    assert.equal((await JSZip.loadAsync(await (await attachBrickwrightState(blank)).arrayBuffer())).file(BUNDLE_PATH), null);
+    assert.equal((await JSZip.loadAsync(await (await attachCrispwrightState(blank)).arrayBuffer())).file(BUNDLE_PATH), null);
 });
 
 test('project inspection refuses truncated, duplicate, and oversized flash partitions', () => {

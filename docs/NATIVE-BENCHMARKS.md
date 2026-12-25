@@ -10,7 +10,7 @@ TOPBENCH release 0.40c displays a 0.40b banner. The native DOS startup and CGA
 query contract are the exact media-lab helpers recorded in
 `src/lib/bw-native-benchmarks/provenance.json` inside the GUI package. They are
 mechanical mirrors, with retained MIT license and digest checks. Engine code
-comes from the existing pinned `bw-board` package. Ordinary machine stepping,
+comes from the existing pinned `cw-board` package. Ordinary machine stepping,
 DOS service startup, six screen score checks, exit4 and zero unsupported services
 are required; a terminal exit alone is insufficient. These values are functional
 guest-clock results, without a physical CPU timing or speedup claim.

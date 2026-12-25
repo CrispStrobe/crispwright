@@ -113,7 +113,8 @@ runtimes, and native shell. It is not a TurboWarp fork.
 
 CrispWright is not affiliated with or endorsed by Scratch, MIT, the LEGO Group,
 STC, Arduino, or Raspberry Pi, nor by the makers of the circuit file formats it
-imports and exports (KiCad, EasyEDA, EAGLE, LTspice). LEGO®, MINDSTORMS, SPIKE,
+imports and exports (KiCad, EasyEDA, EAGLE, LTspice, CircuitJS, Yosys,
+tscircuit). LEGO®, MINDSTORMS, SPIKE,
 WeDo, BOOST, Powered Up and Technic are trademarks of the LEGO Group, which does
 not sponsor, authorize or endorse this project. All other trademarks belong to
 their owners.
@@ -165,7 +166,7 @@ nativer App-Hülle. Es ist kein TurboWarp-Fork.
 CrispWright steht in keiner Verbindung zu Scratch, MIT, der LEGO Gruppe, STC,
 Arduino oder Raspberry Pi und wird von diesen nicht unterstützt, ebenso wenig
 von den Herstellern der Schaltungs-Dateiformate, die es importiert und
-exportiert (KiCad, EasyEDA, EAGLE, LTspice). LEGO®, MINDSTORMS, SPIKE, WeDo,
+exportiert (KiCad, EasyEDA, EAGLE, LTspice, CircuitJS, Yosys, tscircuit). LEGO®, MINDSTORMS, SPIKE, WeDo,
 BOOST, Powered Up und Technic sind Marken der LEGO Gruppe, die dieses Projekt
 weder sponsert noch autorisiert oder unterstützt. Alle anderen Marken gehören
 ihren jeweiligen Inhabern.
@@ -1929,6 +1930,52 @@ Dieses Update bringt die Phase-2-Schaltungs- & UI-Welle, den integrierten Zero-J
 - Schaltungslabor: Teste das neue Live-EnergyOverlay, die SpectrumPanel-FFT-Ansicht, CalculatorsModal, DesignReportModal, Monte-Carlo-/FMEA- sowie Rausch-/Pol-Nullstellen-SPICE-Analysen, KiCad-/LTspice-Importer, Endlos-Servo, Uno-Kit-Module und 386DX-Interrupts.
 - ESP32-Simulator: Prüfe die Offline-ESP32-Simulation über das gebündelte, App-Store-konforme Zero-JIT-`esp32sim.wasm`.
 - Neue Werkzeuge & Labore: Teste den 3D-Gehäuse-STL-Export, Robot-Lab-Challenge-Matten mit A/B-Zeitdiagramm-Overlay, den Bauteil-Assistenten, das gesperrte Universitäts-Trainerboard (5 zweisprachige EN/DE-Labore) sowie die lokale HIL-UART-/GDB-Bridge.
+- Prüfe Offline-Betrieb und App-Store-Sandbox-Konformität auf macOS und iOS/iPadOS.
+
+Bitte nenne bei Problemen Plattform, Projekt und die genauen Schritte.
+
+## What to Test — 0.1.41 en-US
+
+This update brings live GUI entry points for the Next Wave maker/education tools, offline ESP32 bridge simulation, and new retro/breadboard lab lessons:
+
+- Circuit Lab: open the new **Lab Tools** drawer to export a watertight 3D enclosure (`.stl`), build/preview custom parts in the Custom Part Wizard, launch the locked University Trainer board (5 bilingual EN/DE labs), or load firmware into the bundled zero-JIT `esp32sim.wasm` with live UART and virtual `air.js` radio logs.
+- Robot Lab: in Challenges, pick a Challenge Mat (`Line-Follower Oval`, `Obstacle Slalom`, `Cargo Mission`) and check its preview and goal text in English and German. Live mat scores and the Run A/B comparison are not wired to the simulator yet.
+- Breadboard & Retro Labs: test the new LAB-25/26/32 analog & line-follower lessons, Z80 CompactFlash & EEPROM trainers, NE2000 ping, and classic 8085/CDP1802/MC6809 CPU lessons.
+- Verify offline operation and App Store sandbox compliance across macOS and iOS/iPadOS.
+
+Please report the platform, project, and exact steps for any issue.
+
+## What to Test — 0.1.41 de-DE
+
+Dieses Update bringt direkte GUI-Zugänge für die neuen Maker- und Lernwerkzeuge, Offline-ESP32-Bridge-Simulation sowie neue Retro- und Steckbrett-Labore:
+
+- Schaltungslabor: Öffne das neue **Lab Tools**-Panel, um wasserdichte 3D-Gehäuse (`.stl`) zu exportieren, eigene Bauteile im Bauteil-Assistenten zu erstellen, das gesperrte Universitäts-Trainerboard (5 zweisprachige EN/DE-Labore) zu starten oder Firmware in das gebündelte Zero-JIT-`esp32sim.wasm` mit Live-UART und virtuellem `air.js`-Funklog zu laden.
+- Robot-Lab: Wähle unter „Aufgaben“ eine Aufgabenmatte (`Line-Follower Oval`, `Obstacle Slalom`, `Cargo Mission`) und prüfe Vorschau und Zieltext auf Deutsch und Englisch. Live-Punkte und der Vergleich Lauf A/B sind noch nicht an die Simulation angebunden.
+- Steckbrett- & Retro-Labore: Teste die neuen LAB-25/26/32 Analog- und Linienfolger-Lektionen, Z80-CompactFlash- & EEPROM-Trainer, NE2000-Ping sowie 8085/CDP1802/MC6809-CPU-Lektionen.
+- Prüfe Offline-Betrieb und App-Store-Sandbox-Konformität auf macOS und iOS/iPadOS.
+
+Bitte nenne bei Problemen Plattform, Projekt und die genauen Schritte.
+
+## What to Test — 0.1.42 en-US
+
+This update adds HIL/GDB debugging workflows, official ESP32 bridge firmware presets with Web Serial flashing, schematic routing and importer upgrades, plus Arcade and Pascal CP/M updates:
+
+- **Lab Tools → HIL / GDB:** open the new **HIL / GDB** tab to generate ready-to-copy `crispwright sim load` / `serve` CLI commands (JSON-RPC 2.0, Intel HEX / ELF32 / raw binary), `target remote` GDB RSP commands, and UART PTY/TCP quick-connect strings across supported targets.
+- **Lab Tools → ESP32 Simulator:** browse the 8 official ESP32 bridge firmware presets (EV3, NXT, RCX/PF-IR, Mould King BLE-Adv, nRF24L01+), load a schema v1 `firmware-manifest.json` or local binary offline (App-Store-safe), and test the Web Serial SLIP flasher (`0x0` / `0x10000` offsets) where Web Serial is available.
+- **Circuit Lab & Schematic:** check the toolbar **More** menu for Energy, Calculators, and Design Report, inspect Stage 11b A* maze schematic routing on complex boards, import Yosys JSON and CircuitJS circuits, and verify fast MCP23017 I2C settling.
+- **Arcade & Pascal CP/M:** test Arcade Image results, stored players, Unicode sprite kinds, keypad timing, class results, and multiplayer reads; in Code, try the packaged EM22 and CP/M Pascal C89 console routes alongside the updated radio exporter.
+- Verify offline operation and App Store sandbox compliance across macOS and iOS/iPadOS.
+
+Please report the platform, project, and exact steps for any issue.
+
+## What to Test — 0.1.42 de-DE
+
+Dieses Update ergänzt HIL-/GDB-Debugging-Workflows, offizielle ESP32-Bridge-Firmware-Presets mit Web-Serial-Flashen, Schaltplan-Routing- und Importer-Verbesserungen sowie Updates für Arcade und Pascal CP/M:
+
+- **Lab Tools → HIL / GDB:** Öffne den neuen Reiter **HIL / GDB**, um kopierfertige `crispwright sim load`-/`serve`-CLI-Befehle (JSON-RPC 2.0, Intel HEX / ELF32 / Rohbinärdateien), GDB-RSP-Befehle (`target remote`) und UART-PTY-/TCP-Schnellverbindungen für unterstützte Zielarchitekturen zu erzeugen.
+- **Lab Tools → ESP32-Simulator:** Teste die 8 offiziellen ESP32-Bridge-Firmware-Presets (EV3, NXT, RCX/PF-IR, Mould King BLE-Adv, nRF24L01+), lade eine Schema-v1-`firmware-manifest.json` oder lokale Binärdateien App-Store-konform offline und prüfe den Web-Serial-SLIP-Flasher (Offsets `0x0` / `0x10000`) auf Plattformen mit Web-Serial-Unterstützung.
+- **Schaltungslabor & Schaltplan:** Prüfe das **Mehr**-Menü der Werkzeugleiste für Energie, Rechner und Entwurfsbericht, teste das Stage-11b-A*-Labyrinth-Routing im Schaltplan, importiere Yosys-JSON- und CircuitJS-Schaltungen und prüfe das schnelle I2C-Einschwingen beim MCP23017.
+- **Arcade & Pascal CP/M:** Teste Arcade-Bildergebnisse, gespeicherte Spieler, Unicode-Arten, Tastenfeld-Timing, Klassenergebnisse und Mehrspieler-Abfragen; probiere im Code-Reiter die gebündelten EM22- und CP/M-Pascal-C89-Konsolenrouten sowie den aktualisierten Funk-Export.
 - Prüfe Offline-Betrieb und App-Store-Sandbox-Konformität auf macOS und iOS/iPadOS.
 
 Bitte nenne bei Problemen Plattform, Projekt und die genauen Schritte.

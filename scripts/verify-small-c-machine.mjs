@@ -5,7 +5,7 @@ import {openCodeInfo} from './lib-code-actions.mjs';
 import {typeIntoEditor} from './lib/type-into-editor.mjs';
 
 const [url] = process.argv.slice(2);
-assert.ok(url, 'Pass the URL of a built Brickwright app.');
+assert.ok(url, 'Pass the URL of a built CrispWright app.');
 const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
 const page = await browser.newPage({viewport: {width: 1600, height: 1000}, locale: 'en-US', serviceWorkers: 'block'});
 const errors = [];

@@ -1,6 +1,6 @@
 // The Codex must be able to appear.
 //
-// bw-circuit-ui's CircuitDesigner shows its Codex — the trails, chapters and
+// cw-circuit-ui's CircuitDesigner shows its Codex — the trails, chapters and
 // stations that turn the gallery into a curriculum — only when it is handed
 // BOTH `examples` and `curriculum`. This host handed it examples alone, and
 // sync-examples.mjs never vendored curriculum.json, so the manifest 404'd and

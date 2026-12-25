@@ -21,7 +21,7 @@ const cancelled = signal => {
  */
 export async function prepareCowgolDosDisk (exeBytes, {
     fetcher = globalThis.fetch, signal,
-    loadInjector = () => import(/* webpackChunkName: "bw-debug-i8086" */ 'bw-board/dos-fat-inject.js')
+    loadInjector = () => import(/* webpackChunkName: "bw-debug-i8086" */ 'cw-board/dos-fat-inject.js')
 } = {}) {
     cancelled(signal);
     if (!(exeBytes instanceof Uint8Array) || exeBytes.length < 28 ||

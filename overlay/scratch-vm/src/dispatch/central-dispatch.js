@@ -19,7 +19,7 @@ const proofMetadataHandler = (args, hostRecord) => {
 /**
  * Main-thread broker for Scratch VM workers.
  *
- * Brickwright's extension workers import user-supplied code. Worker isolation
+ * CrispWright's extension workers import user-supplied code. Worker isolation
  * removes DOM and Tauri globals, but `postMessage` is still ambient: without
  * this policy, downloaded code could forge dispatch frames and call any method
  * on `runtime`, `gui`, or another registered service. Only the fixed extension
@@ -55,7 +55,7 @@ class CentralDispatch extends SharedDispatch {
         // declare, allow or revoke anything. Extensions cannot reach it in any case: they run in
         // workers, which do not share this realm.
         if (typeof globalThis !== 'undefined') {
-            globalThis.__brickwrightCapabilityDiagnostics = () => this.capabilityBroker.diagnostics();
+            globalThis.__crispwrightCapabilityDiagnostics = () => this.capabilityBroker.diagnostics();
         }
     }
 

@@ -17,7 +17,7 @@ Reviewed on 2026-08-21:
 - `z80-pd-bench-circuit.svg` — retro-machine stress case; packages remain
   separated and bounded, with labelled buses at a readable fit scale.
 
-Regenerated 2026-08-24, after vendoring bw-circuit-ui `a5fbe12` ("Five nets
+Regenerated 2026-08-24, after vendoring cw-circuit-ui `a5fbe12` ("Five nets
 drawn as one wire, and an MCU drawn with no power"). Three of the four moved;
 `z80-pd-bench` did not. What changed, and why it is an improvement rather than a
 drift:
@@ -30,7 +30,7 @@ drift:
   the sheet.
 
 The evidence that this is intended rather than incidental is that the same
-upstream commit reviewed and regenerated bw-circuit-ui's OWN baselines for the
+upstream commit reviewed and regenerated cw-circuit-ui's OWN baselines for the
 same reason; these are the downstream half of that review, not a fresh
 judgement made here.
 
@@ -56,7 +56,7 @@ The blink and LED-chaser baselines remain byte-identical.
 
 ## 2026-12-19 review
 
-Regenerated after cw-circuit-ui (formerly bw-circuit-ui) `65306b70` ("keep
+Regenerated after cw-circuit-ui (formerly cw-circuit-ui) `65306b70` ("keep
 schematic names clear of chip bodies"), installed at the `07d76354` pin. The
 generic IC box used to print its instance name at y=-24, inside the top of any
 box taller than 48 px; the renderer now lifts it to at least 6 px above the
@@ -69,3 +69,39 @@ change is the y coordinate of an instance-name `<text>` above a boxed part:
 example). Element counts are unchanged (493 in the chaser, 2102 in the Z80
 bench). No symbol, pin, wire, net label or view box moved. In the PNGs each
 name now sits above its box instead of across the box outline and part label.
+
+Regenerated 2026-12-21 at the cw-circuit-ui `02cc56f5` pin, whose projection
+draws ground and supply as ports at each pin instead of one free-standing GND
+and VCC symbol with net-id labels, and routes nets as wires. Rendered old and new
+as PNG and compared them by eye. Blink: gp25 → R_led1 → led1 → ground reads as
+one line. Motor speed: the flyback diode spans the motor, the collector sits on
+the motor node, the base resistor goes to gp25 and the pot wiper to gp26. LED
+chaser: gp14 → rclk, gp15 → srclk, gp25 → ser and qa → r1, as the old net
+labels said, now as drawn wires. Z80 bench: packages stay separate and bounded;
+the data and address buses are routed trunks with labels.
+
+Regenerated 2026-12-21 again at the cw-circuit-ui `729df05d` pin, which brings
+schematic readability stages 7a (#272, partly wired nets) and 7b (#280, signal
+flow out of the microcontroller). Rendered old and new as PNG and compared them
+by eye. Blink and motor speed are mirrored so the signal leaves the Pico on the
+left and runs right: pico1 gp25 → R_led1 → led1 → ground, and pot → gp26,
+gp25 → R_motor_pwm → Q_motor_pwm → motor with its flyback diode. In the LED
+chaser the Pico moves below the shift register and the outputs are sorted by
+side (qd/qf/qh left, qb/qc/qe/qg right); the wiring is unchanged: gp15 → srclk,
+gp14 → rclk, gp25 → ser, qa → r1, and each qX to its own resistor and LED. The
+Z80 bench is byte-identical.
+
+Regenerated 2026-12-22 at the cw-circuit-ui `0492367d` pin (#2943 moved the pin without
+regenerating these, so `schematic-visual-baselines` failed on main). Rendered as PNG and
+checked by eye. Blink now hangs the LED chain below gp25: pico1 gp25 → R_led1 → led1 →
+ground. Motor speed keeps pot → gp26 and gp25 → R_motor_pwm → Q_motor_pwm, with the motor
+and its flyback diode stacked on the collector. The Z80 bench is re-routed with the same
+connections: ROM, RAM, glue and I/O chips in one column, the CPU to the right, and the
+LEDs, DIP switch and pull-downs on the left. The LED chaser is byte-identical.
+
+Regenerated 2026-12-22 at the cw-circuit-ui `e69385887e` pin (schematic stages 11c–11i, #294–#298).
+Rendered as PNG and checked by eye. Blink, motor speed and the LED chaser are byte-identical.
+On the Z80 bench the pull-downs pd0 and pd1 now sit beside the pins they hold low (stage 11d),
+c5 stands upright under the reset node (11c), and the paired address pins a2, a7 and a11–a14 are
+drawn as wires between RAM and the CPU instead of labels (11i). The connections are unchanged.
+Those address wires add a few crossings at the top right; the readability lane is upstream.

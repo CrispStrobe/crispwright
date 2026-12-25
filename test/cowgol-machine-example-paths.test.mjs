@@ -5,8 +5,8 @@ import {compileCowgol, cowgolAvrDetail, cowgolTargetForDevice}
     from '../overlay/scratch-gui/src/lib/bw-lang/cowgol-compile.js';
 import {codeExampleMachines, examplesForCode, matchesCodeExampleScope, resolveCodeExampleTarget}
     from '../overlay/scratch-gui/src/lib/code-example-library.js';
-import {createAvr8jsAdapter} from 'bw-board/avr8js-adapter.js';
-import {parseIntelHex} from 'bw-board/intel-hex.js';
+import {createAvr8jsAdapter} from 'cw-board/avr8js-adapter.js';
+import {parseIntelHex} from 'cw-board/intel-hex.js';
 import {createCowgolWasmToolchain} from '../overlay/scratch-gui/src/lib/cowgol-wasm/runtime.js';
 import {runCpmProgram} from '../overlay/scratch-gui/src/lib/bw-debug/cpm-compile.js';
 

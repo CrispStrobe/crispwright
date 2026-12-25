@@ -251,16 +251,16 @@ test('an assembled 8086 image is delivered as a DOS executable, not as a ROM', (
 
 test('the engine picker can express every kind the panel can select', async () => {
     // A <select> whose value matches no option renders the FIRST option.
-    // debug-panel selects 'i8086' from two maps; bw-board's getTargetKinds()
+    // debug-panel selects 'i8086' from two maps; cw-board's getTargetKinds()
     // does not list it (the factory grew the target and the menu did not),
     // so without the merge the panel would run an 8086 image while its own
     // picker read "Simulated (STC12 / 8051)".
     //
     // This is not a regex check on the merge. It reads the panel's ACTUAL
-    // selection tables, calls bw-board's ACTUAL list, and runs the SAME
+    // selection tables, calls cw-board's ACTUAL list, and runs the SAME
     // merge function the panel calls.
     const {getTargetKinds} = await import(
-        '../node_modules/bw-board/src/target-kinds.js');
+        '../node_modules/cw-board/src/target-kinds.js');
     const {mergeTargetKinds} = await import(
         '../overlay/scratch-gui/src/lib/bw-debug/target-kinds.js');
     const src = readFileSync(
@@ -283,7 +283,7 @@ test('the engine picker can express every kind the panel can select', async () =
             `the panel can select '${kind}' and the picker has no option for it, so the ` +
             'picker would show a different engine than the one that is running');
     }
-    // And the merge must not be doing it twice, now or after bw-board grows
+    // And the merge must not be doing it twice, now or after cw-board grows
     // its own entry.
     const twice = mergeTargetKinds(mergeTargetKinds(getTargetKinds()));
     assert.equal(twice.filter(k => k.kind === 'i8086').length, 1,

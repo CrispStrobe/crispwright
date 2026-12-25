@@ -4,7 +4,7 @@
 application from an explicitly selected authored Arcade document. It compiles
 the user program to C and a native ELF, packages it, and binds the result to the
 common [source and build contracts](NATIVE-APP-CONTRACT.md). The recipient runs
-the ELF with the system SDL2 runtime; Brickwright, Node.js, TypeScript, Python
+the ELF with the system SDL2 runtime; CrispWright, Node.js, TypeScript, Python
 and a compiler are not runtime requirements.
 
 This is the first bounded NA-10 provider. It admits the existing
@@ -12,6 +12,41 @@ This is the first bounded NA-10 provider. It admits the existing
 Scratch or the full Arcade SDK. Blocks, pseudocode, BASIC and editor export
 integration remain open. The [Linux package guide](LINUX-AOT-PACKAGING.md)
 describes the underlying compiler, dependency inventory and platform limits.
+
+## Build a TypeScript Arcade project
+
+Keep the exact `main.ts` text in the authored Code document. Put `pxt.json`
+and each other production file it declares in a dedicated directory. This
+includes subordinate TypeScript sources and any declared JRES resources
+and generated companions. Use that directory as `--assets` for both
+`app snapshot` and `app build`. The provider verifies the input inventory
+and every snapshot digest before staging. The output preserves
+`arcade-app/source/project.json` and binds all package files, including
+regenerated resource companions, to the build receipt.
+
+```sh
+node bin/bwlite.mjs app snapshot arcade-document.json --kind authored --assets project-files --out source.json
+node bin/bwlite.mjs app describe source.json --config linux-arcade-profile.json --out descriptor.json
+node bin/bwlite.mjs app build source.json --descriptor descriptor.json --assets project-files \
+  --provider arcade-linux-x86_64-experimental --out my-arcade-app
+```
+
+## Build a Python Arcade project
+
+For an active Python project, put the exact `main.py` text in the authored Code
+document. Set its language and selected language to `python`, its target to
+`arcade` and its saved runtime to the editor default `skulpt`. Use the same CLI
+commands and native Arcade descriptor. Supply a `pxt.json` with
+`"preferredEditor": "pyprj"` and the other declared production files in the
+assets directory. Keep `main.py` in the document only. The build descriptor
+selects native MakeCode translation and compilation.
+
+The original project archive retains the exact digest-bound assets, including
+a saved `main.ts` companion when the manifest declares one. The build derives
+a fresh `arcade-app/generated/main.ts` from the active Python through pinned
+offline MakeCode. Its generated C statement anchors point to the authored
+Python lines when MakeCode supplies a mapping. The receipt binds the translation,
+source, regenerated resources and the packaged ELF to the same snapshot.
 
 ## Prepare the build host
 
@@ -86,8 +121,7 @@ path, rather than inventing a native-only document shape.
 
 The snapshot retains the exact text, including Unicode, line endings and the
 authored revision. Unpaired UTF-16 surrogates refuse because they cannot be
-preserved as UTF-8. Generated C and the packaged `source/game.ts` are derived
-files; neither becomes an independent editable source of truth.
+preserved as UTF-8. The packaged source preserves those bytes, and generated C remains a derived output.
 
 ### Build the selected Code document from a saved project
 
@@ -95,7 +129,7 @@ files; neither becomes an independent editable source of truth.
 node bin/bwlite.mjs app snapshot saved-arcade.sb3 --kind authored --out source.json
 ```
 
-This input uses the current version 2 Brickwright project bundle and selects
+This input uses the current version 2 CrispWright project bundle and selects
 its versioned `state.code` document. The document must select its authored
 JavaScript view, target Arcade and satisfy the same options and compiler
 admission as the standalone JSON input. Its text, revision and complete
@@ -174,6 +208,8 @@ successfully published result is retained. The API also accepts `AbortSignal`.
 | --- | --- |
 | `arcade-app/arcade-probe` | The actual executable Linux x86-64 ELF |
 | `arcade-app/source/game.ts` | Exact UTF-8 bytes from the authored document |
+| `arcade-app/source/project.json` | Exact declared project file map for project builds |
+| `arcade-app/generated/resource-companions.json` | Regenerated resource companions when the project declares them |
 | `arcade-app/generated/game.c` | Generated C with authored statement locations |
 | `arcade-app/runtime/`, `arcade-app/LICENSE` | Linked runtime source and its license |
 | `arcade-app/manifest.json` | Existing native package manifest, tool and dependency inventory |
@@ -221,7 +257,7 @@ specific program path. The desktop entry launches the absolute path directly.
 The command does not run the application. The JSON response records the
 launcher path and SHA-256, the executable path and the original receipt digest.
 The launcher is local to this installation and is not part of the relocatable
-archive or its build receipt. Only launcher generation needs Brickwright;
+archive or its build receipt. Only launcher generation needs CrispWright;
 opening the entry later needs the executable and its system libraries.
 
 Use a dotted application id such as `org.example.arcade` with letter-led

@@ -7,26 +7,33 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import JSZip from 'jszip';
-import {BoardImpl} from 'bw-board/board.js';
-import {getDevice} from 'bw-board/devices.js';
-import {inferNetlist, checkWiring} from 'bw-board/infer-netlist.js';
-import {registerAllDevices} from 'bw-board/register-all.js';
-import {setEngine} from 'bw-circuit-ui/engine.js';
-import {Circuit} from 'bw-circuit-ui/model/circuit.js';
+import {BoardImpl} from 'cw-board/board.js';
+import {getDevice} from 'cw-board/devices.js';
+import {inferNetlist, checkWiring} from 'cw-board/infer-netlist.js';
+import {registerAllDevices} from 'cw-board/register-all.js';
+import {setEngine} from 'cw-circuit-ui/engine.js';
+import {Circuit} from 'cw-circuit-ui/model/circuit.js';
 import {codeEditorMethod} from '../helpers/code-document-editor.mjs';
 import {readPseudocodeImporterSource} from '../../scripts/lib/pseudocode-importer-source.mjs';
 import {crispBasicFirmwareProfiles, crispBasicFirmwareProfilesForCircuit, exportCrispBasicCircuit,
     crispBasicZ80MachineConfig, readCrispBasicFirmwareResult} from
     '../../overlay/scratch-gui/src/lib/crisplib-basic-firmware.js';
+import {forgetCircuitPacks} from '../../overlay/scratch-gui/src/lib/example-files.js';
 
 const overlay = new URL('../../overlay/scratch-gui/', import.meta.url);
+// Example circuits ship packed per folder (lib/example-files.js): a fixture named
+// circuit*.json is requested as its folder's circuits.json, keyed by file name.
+const servedFixture = (profile, text, url) => url.pathname.endsWith('/circuits.json') ?
+    JSON.stringify({[profile.fixture.split('/').pop()]: JSON.parse(text)}) : text;
+test.beforeEach(forgetCircuitPacks);
 
 test('each CrispLib firmware export preserves BASIC and includes its matching board and build inputs', async () => {
     const source = '10 REM User edit\n20 PRINT FNCircuitMotorCoast(1)\n';
     for (const profile of crispBasicFirmwareProfiles) {
         const fixture = new URL(`native-examples/${profile.fixture}`, overlay);
-        const fetchAsset = async url => new Response(await readFile(url.pathname.startsWith('/examples/') ?
-            fixture : new URL(url.pathname.slice(1), overlay)));
+        const fetchAsset = async url => new Response(url.pathname.startsWith('/examples/') ?
+            servedFixture(profile, await readFile(fixture, 'utf8'), url) :
+            await readFile(new URL(url.pathname.slice(1), overlay)));
         const result = await exportCrispBasicCircuit({source, profileId: profile.id,
             baseURL: 'https://brickwright.test/', fetchAsset});
         const zip = await JSZip.loadAsync(result.bytes, {checkCRC32: true});
@@ -66,7 +73,8 @@ test('all rebuilt firmware profiles match their source and exact authored circui
         assert.ok(crispBasicFirmwareProfilesForCircuit(circuit).includes(profile), profile.id);
         const archive = await exportCrispBasicCircuit({source, profileId: profile.id, authoredCircuit: circuit,
             baseURL: 'https://brickwright.test/', fetchAsset: async url =>
-                new Response(url.pathname.startsWith('/examples/') ? JSON.stringify(circuit) : JSON.stringify(sdk))});
+                new Response(url.pathname.startsWith('/examples/') ?
+                    servedFixture(profile, JSON.stringify(circuit), url) : JSON.stringify(sdk))});
         const zip = await JSZip.loadAsync(archive.bytes, {checkCRC32: true});
         assert.deepEqual(JSON.parse(await zip.file('circuit.json').async('text')), circuit);
         const extension = profile.extension === 'rom' ? 'bin' : profile.extension;
@@ -149,7 +157,7 @@ test('the export chooser offers board-matched recipes and keeps reference-only e
             'i2c-peripherals', 'spi-sensors', 'sensor-snapshots'].map(scenario => 'pico2-' + scenario));
     for (const board of ['stm32f030', 'stm32g030']) {
         assert.deepEqual(options([{kind: 'mcu', params: {device: board}}]),
-            ['l293d', 'lcd20', 'oled-text', 'sh1106-text', 'tcs34725', 'gpio-peripherals', 'keypad', 'bmp280', 'servo']
+            ['l293d', 'lcd20', 'oled-text', 'sh1106-text', 'tcs34725', 'gpio-peripherals', 'keypad', 'bmp280', 'servo', 'at24c02-block']
                 .map(scenario => `${board}-${scenario}`));
     }
     assert.deepEqual(options([{kind: 'mcu', params: {device: 'stc89c52rc'}}]),

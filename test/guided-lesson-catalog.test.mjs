@@ -28,6 +28,17 @@ test('every production lesson participates in one global catalogue validation', 
     assert.ok(refs.events.has('cp1-command'), 'the existing CP1 observable is admitted');
 });
 
+test('no lesson file on disk is left out of the production catalogue', async () => {
+    const {readdir} = await import('node:fs/promises');
+    const onDisk = (await readdir(new URL('lesson-waves/', base))).filter(f => f.endsWith('.json'))
+        .map(f => `./lesson-waves/${f}`).sort();
+    const loaded = catalog.sources.filter(f => f.startsWith('./lesson-waves/')).sort();
+    assert.deepEqual(loaded, onDisk, 'a wave file the UI does not import is lessons nobody validates or sees');
+    let expected = 0;
+    for (const path of catalog.sources) expected += (await readJson(path)).lessons.length;
+    assert.equal(catalog.lessons.length, expected, 'the validated count is the count the UI loads');
+});
+
 test('catalogue order matches the production spread order rather than filesystem order', async () => {
     const loadedIds = [];
     for (const path of productionCatalogSources(source)) loadedIds.push(...(await readJson(path)).lessons.map(x => x.id));

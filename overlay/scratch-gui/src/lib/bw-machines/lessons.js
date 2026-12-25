@@ -1,7 +1,7 @@
 // Machine lessons — machines the app OFFERS, rather than ones a user imported.
 //
 // "Linux on RISC-V" is the first: a real Linux 6.1 kernel and a BusyBox shell
-// on bw-board's RV32 machine. It is listed in the Machine Manager above the
+// on cw-board's RV32 machine. It is listed in the Machine Manager above the
 // user's own machines and boots through the same path an imported media-lab
 // manifest does (runMachineConfig → activateConfig → debug-runner).
 //
@@ -12,8 +12,8 @@
 // BusyBox memory, so it is GPL like them). This file holds three URLs and three
 // SHA-256s.
 //
-// RUN OPENS AT THE PROMPT. The default Run fetches the snapshot too and bw-board
-// restores the machine from it (bw-board src/riscv32-snapshot.js; proven
+// RUN OPENS AT THE PROMPT. The default Run fetches the snapshot too and cw-board
+// restores the machine from it (cw-board src/riscv32-snapshot.js; proven
 // byte-for-byte equivalent to a cold boot by its test/linux-riscv/snapshot.mjs),
 // so the shell is up in well under a second instead of after a 68-million-
 // instruction boot. "Boot from scratch" is the same lesson without the snapshot
@@ -59,10 +59,10 @@ export const LINUX_RISCV_MEDIA = Object.freeze({
         sha256: 'd71915baaae4f35e32679a338885697194e4ecd7f31cbc9c69b82cd86b8edcd5',
         bytes: 2663424
     }),
-    /** The machine at the `bwb# ` prompt (bw-board format BWRV32S1, gzip), RAM
+    /** The machine at the `bwb# ` prompt (cw-board format BWRV32S1, gzip), RAM
      *  stored as a delta against the boot image of the two files above — so it
-     *  restores only on top of exactly them (bw-board refuses it otherwise).
-     *  Built by bw-board's Linux workflow (run 36576659198), reproducible. */
+     *  restores only on top of exactly them (cw-board refuses it otherwise).
+     *  Built by cw-board's Linux workflow (run 36576659198), reproducible. */
     snapshot: Object.freeze({
         url: `${LINUX_RAW}/linux-shell.snap.gz`,
         sha256: '7b82fc38525d36e8a98fb9aa112e804813e7d3a456fcca2ace220129357a272c',
@@ -108,7 +108,7 @@ const CPM_BBCBASIC_SHA256 = '833839801fe3edbb73b91613eb43ea6052822d2d09dafd08639
 // Microsoft BASIC for 6502 (V1.1, MIT) lesson is also self-contained: the 32 KB
 // ROM ships at static/roms/msbasic-6502.rom. It boots on the eater6502 machine,
 // whose config (RAM $0000-$3FFF, ROM $8000-$FFFF, 65C51 ACIA console at $5000) is
-// given inline here — the same config bw-board's EATER6502 preset uses, which the
+// given inline here — the same config cw-board's EATER6502 preset uses, which the
 // media-lab project's proof relies on. Keep the SHA in step with the shipped ROM.
 const EATER6502_CONFIG = Object.freeze({
     clockHz: 1_000_000,
@@ -165,10 +165,10 @@ const TABLE = {
         'cpm.source': 'Project',
         'bbcVideo.title': 'BBC-style video on 6502',
         'bbcVideo.summary': 'Focus the Controller display and press 0–6 to change modes. The 6502 draws both the text and the colour bars into screen RAM.',
-        'bbcVideo.licence': 'Original Brickwright demonstration ROM (BSD-3-Clause).',
+        'bbcVideo.licence': 'Original CrispWright demonstration ROM (BSD-3-Clause).',
         'z80echo.title': 'Z80 ACIA Echo',
         'z80echo.summary': 'Type a line in Controller. The ROM returns each byte through the MC6850 at ports $80 and $81.',
-        'z80echo.licence': 'Original Brickwright demonstration ROM (BSD-3-Clause).',
+        'z80echo.licence': 'Original CrispWright demonstration ROM (BSD-3-Clause).',
         'msbasic.title': 'Microsoft BASIC on 6502',
         'msbasic.summary': 'Run BASIC on the virtual 6502 or open the Ben Eater breadboard with the same ROM. ' +
             'At the OK prompt, try PRINT 2+2 in Controller’s ACIA terminal.',
@@ -213,10 +213,10 @@ const TABLE = {
         'cpm.source': 'Projekt',
         'bbcVideo.title': 'BBC-artige Bildausgabe auf dem 6502',
         'bbcVideo.summary': 'Die Controller-Anzeige anklicken und mit 0–6 den Modus wechseln. Der 6502 zeichnet Text und Farbbalken direkt in den Bildspeicher.',
-        'bbcVideo.licence': 'Brickwright-Demo-ROM (BSD-3-Clause).',
+        'bbcVideo.licence': 'CrispWright-Demo-ROM (BSD-3-Clause).',
         'z80echo.title': 'Z80-ACIA-Echo',
         'z80echo.summary': 'Gib im Controller eine Zeile ein. Das ROM sendet jedes Byte über den MC6850 an den Ports $80 und $81 zurück.',
-        'z80echo.licence': 'Brickwright-Demo-ROM (BSD-3-Clause).',
+        'z80echo.licence': 'CrispWright-Demo-ROM (BSD-3-Clause).',
         'msbasic.title': 'Microsoft BASIC auf 6502',
         'msbasic.summary': 'Starte BASIC auf dem virtuellen 6502 oder öffne das Ben-Eater-Steckbrett mit demselben ROM. ' +
             'Gib nach der OK-Meldung PRINT 2+2 im ACIA-Terminal des Controllers ein.',
@@ -465,7 +465,7 @@ export function lessonMachines (locale) {
             tags: ['lesson', 'video'],
             widgets: [{name: 'BBC-style display', type: 'simplevga', source: 'video',
                 config: {width: 640, height: 256, displayAspect: 4 / 3}}],
-            provenance: {source: 'Brickwright', license: 'BSD-3-Clause'}
+            provenance: {source: 'CrispWright', license: 'BSD-3-Clause'}
         }),
         summary: t('bbcVideo.summary'),
         licence: t('bbcVideo.licence'),

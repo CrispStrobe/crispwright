@@ -6,7 +6,7 @@
 // WHY NOT A NEW ZIP ENTRY
 // -----------------------
 // D7 says "same persistence trick as the circuit designer", and that trick is
-// lib/bw-project-bundle.js: every Brickwright surface is ONE typed section of
+// lib/bw-project-bundle.js: every CrispWright surface is ONE typed section of
 // `brickwright/state.json` in the .sb3, mirrored to ONE localStorage key that
 // the surface reads on mount and flushes on `bw-project-bundle-collect`. The
 // circuit is `bw-circuit-autosave` / `circuit`, the arena sandbox is

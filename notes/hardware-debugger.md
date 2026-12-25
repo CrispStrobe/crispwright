@@ -22,9 +22,9 @@ sections below when PLAN.md and ROADMAP.md were restructured.
   *Done when:* bridge recorded in `docs/TANG-NANO.md`; TN3 refuses GPL cores by name with a pointer to the local route, tested.
 - Flasher ESM package (ROADMAP 3.6 F1-F4): extract `@brickwright/flasher` from `stc-compiler/docs/flash.js`, adopt it in Lite at an exact SHA, then retire both generated `flasher.js` mirrors and `sync-flasher.mjs`.
   *Done when:* Lite imports package subpaths, identical flash command transcripts proven, mirrors and `stc-compiler-flasher` vendor pin removed, `docs/VENDORING-REGIME.md` updated.
-- Circuits/8086 follow-ups: re-vendor bw-board/bw-circuit-ui after upstream landings with bundle-grep; fix `pc84-led-herz` VCC/GND short and add a static rail-short corpus check; vendor bw-board `ne2000.js`; reconcile `VdpScreen.jsx`/`BoardCanvas.jsx`/`CircuitDesigner.jsx` divergence; wire i8086 asm symbols into disassembler labels (§E6.8.2).
+- Circuits/8086 follow-ups: re-vendor cw-board/cw-circuit-ui after upstream landings with bundle-grep; fix `pc84-led-herz` VCC/GND short and add a static rail-short corpus check; vendor cw-board `ne2000.js`; reconcile `VdpScreen.jsx`/`BoardCanvas.jsx`/`CircuitDesigner.jsx` divergence; wire i8086 asm symbols into disassembler labels (§E6.8.2).
   *Done when:* pc84 short fixed and corpus gate catches rail shorts statically; `ne2000.js` present in overlay; divergence doc shows zero unowned files; disassembly shows learner labels (verified 2026-12-19, see below).
-- 74*/retro example wave (owner-requested 2026-08-23) gated on PLAN Milestone 0 review debt and bw-board E5 + E4.1a gate propagation delay.
+- 74*/retro example wave (owner-requested 2026-08-23) gated on PLAN Milestone 0 review debt and cw-board E5 + E4.1a gate propagation delay.
   *Done when:* both gates recorded as cleared in notes and the examples owner has a claimed lane in `LANES.md`.
 
 <!-- moved verbatim from ROADMAP.md on 2026-12-15 -->
@@ -232,8 +232,8 @@ Full decisions, rationale, phase plan and CURRENT STATUS in
 [`docs/TANG-NANO.md`](../docs/TANG-NANO.md) — which carries the status table, not
 this entry, so the two cannot disagree.
 
-**Built so far:** the board part and its 3.3 V rule (bw-circuit-ui #24), the
-`gate-level` machine semantics (bw-board #6), both pins moved into lite (#112),
+**Built so far:** the board part and its 3.3 V rule (cw-circuit-ui #24), the
+`gate-level` machine semantics (cw-board #6), both pins moved into lite (#112),
 the HDL surface behind `BW_ENABLE_FPGA` (#113), and the pin bridge (#114, merged
 2026-09-15 as `1b49723e9`; status corrected 2026-09-25) — which reads a Gowin `.cst` against the real part and drives an output
 port to light a real LED through the real solver. Synthesis, any model of the
@@ -268,12 +268,12 @@ backends. `digitaljs` 0.14.2 is 14.6 MB and is the gate-level tier. (Naming
 trap: `@yowasp/nextpnr-himbaechel` alone does not exist on npm; the Gowin flow
 is the `-gowin` package.)
 
-**The unifying model is the existing one.** `bw-board`'s `execution-policy.js`
+**The unifying model is the existing one.** `cw-board`'s `execution-policy.js`
 freezes `MACHINE_SEMANTICS = ['dos-services', 'functional-hardware',
 'wired-digital']`; the FPGA adds a fourth value, **`gate-level`**, beneath
 `wired-digital` — a netlist is logic and nets, not bus phases, and stretching
 `wired-digital` to cover it would damage a definition the 8086 path depends on.
-That is an upstream `bw-board` change arriving through the pin-move chain, so it
+That is an upstream `cw-board` change arriving through the pin-move chain, so it
 **cannot be validated locally until the pin moves**: longest lead in the plan,
 start it first. Real silicon is deliberately **not** a tier — flashing is its own
 action, because a dropdown entry that needs a cable and can fail physically is
@@ -315,7 +315,7 @@ refusing GPL by name with a pointer to the local route, as an acceptance
 criterion rather than later hardening; unlicensed cores are refused on both
 tiers, because a local build does not manufacture permission.** ROMs are a second wall:
 C64 KERNAL/BASIC/CHARGEN and the Acorn sets are copyrighted, so user-supplied or
-licensed only, on the existing `bw-board/roms/` provenance practice. **Hence the
+licensed only, on the existing `cw-board/roms/` provenance practice. **Hence the
 retro route is an SBC, not a home computer** — the same trap the M68K entry above
 names ("not an Amiga … a small serial SBC").
 
@@ -350,13 +350,13 @@ before TN4.
 
 The full engine/format survey (2026-08-23) produced fully-scoped work items in the
 upstream repos; the engine and format work happens THERE and reaches lite by vendoring:
-- **`../../bw-board/ROADMAP.md`** — items E0–E4 (correctness fixes; sparse LU +
+- **`../../cw-board/ROADMAP.md`** — items E0–E4 (correctness fixes; sparse LU +
   factorization reuse; adaptive trapezoidal transient; exponential-junction path;
   true small-signal AC; model depth; scheduled device events). mna.js items are
   gated on the `spec-updates/` files already filed there (`referenced-device-drives`,
   `sparse-lu-factor-reuse`, `adaptive-transient`, `shockley-junction-limiting`,
   `ac-small-signal`).
-- **`../../bw-circuit-ui/ROADMAP.md`** — items X0–X2 (SPICE-deck export fixes incl.
+- **`../../cw-circuit-ui/ROADMAP.md`** — items X0–X2 (SPICE-deck export fixes incl.
   the mega/milli suffix bug; wiring the three dead exporters; SVG/PNG/CSV document
   export; SPICE-netlist import; breadboard-format and applet-text-format interchange;
   LaTeX schematic export; FFT/Monte-Carlo/parameter-stepping instruments in workers).
@@ -365,14 +365,14 @@ Lite-side items (ours, this repo):
 1. **Re-vendor after each upstream landing** — `npm run sync:bwboard && npm run
    sync:circuitui`, then the bundle-grep invariant for one distinctive new symbol per
    landing (a green build does not prove the feature is in the bundle).
-2. **DONE 2026-09-25.** `THIRD-PARTY-NOTICES.md` §bw-circuit-ui now carries the
+2. **DONE 2026-09-25.** `THIRD-PARTY-NOTICES.md` §cw-circuit-ui now carries the
    package's format-knowledge table, held row-for-row to the installed
-   `bw-circuit-ui/THIRD-PARTY.md` by `test/notices-format-knowledge.test.mjs`.
+   `cw-circuit-ui/THIRD-PARTY.md` by `test/notices-format-knowledge.test.mjs`.
    Was: **Vendor the format-knowledge attribution** — the vendored
-   `bw-circuit-ui/importers/kicad-common.js` cites "THIRD-PARTY.md", which exists
+   `cw-circuit-ui/importers/kicad-common.js` cites "THIRD-PARTY.md", which exists
    upstream but not here: copy the format-schema attribution rows (incl. the MIT
    schema-knowledge source for `.kicad_sch` tokens) into `THIRD-PARTY-NOTICES.md`'s
-   bw-circuit-ui section so the vendored pointer resolves.
+   cw-circuit-ui section so the vendored pointer resolves.
 3. **DONE 2026-09-25.** README and both store descriptions name KiCad, EasyEDA,
    EAGLE and LTspice; `test/format-name-disclaimer.test.mjs` DERIVES the brands
    from the importer list and exporter registry the menus render, so a new
@@ -381,7 +381,7 @@ Lite-side items (ours, this repo):
    STC, Arduino, Raspberry Pi but none of the EDA format names the import/export UI
    shows; add them (and mirror in `docs/app-store-metadata.md`). Rule stays: format
    names in import/export UI are nominative use; competing products are never named
-   in committed content (bw-board `PLAN.md` standing rule).
+   in committed content (cw-board `PLAN.md` standing rule).
 4. **DONE 2026-09-25.** `scripts/lib/lgpl-sparse-tripwire.mjs`: no lockfile may
    resolve the family, no shipped source may carry its fingerprints
    (`test/lgpl-sparse-tripwire.test.mjs`), and `verify-no-gpl-in-build.mjs`
@@ -389,11 +389,11 @@ Lite-side items (ours, this repo):
    whose sparse factory names survive minification. Was: **Licence tripwire** — extend the dependency check so the LGPL sparse-solver
    family (KLU/CSparse derivatives, including the sparse module inside mathjs) can
    never enter the shipped graph; the full ruling table is in
-   `bw-board/ROADMAP.md` §"Backends and licence policy". The oracle policy is
+   `cw-board/ROADMAP.md` §"Backends and licence policy". The oracle policy is
    unchanged: GPL/LGPL engines are CI/dev-side oracles only.
 5. ~~**Surface the new exports in lite's Circuit tab** once vendored (schematic
    SVG/PNG save, LaTeX export, trace CSV) — menu wiring only, no logic here.~~
-   **MEASURED 2026-08-30 at bw-circuit-ui `e4046d0`: the surfacing delta is EMPTY, and
+   **MEASURED 2026-08-30 at cw-circuit-ui `e4046d0`: the surfacing delta is EMPTY, and
    one of the three named formats does not exist to surface.** This item assumed lite
    would have to add menu entries per exporter. It does not, because `1397493` replaced
    the two never-mounted menu components with `model/exporters/registry.js` and menus
@@ -405,16 +405,16 @@ Lite-side items (ours, this repo):
    were vendored, with no lite-side edit. That is what a registry-driven menu is for.
    Lite has **no** exporter/importer call sites of its own (grep for `IMPORT_FORMATS`,
    `CIRCUIT_EXPORTS`, `BOARD_EXPORTS`, `runExport`, `importCircuit` outside
-   `lib/bw-circuit-ui/`: nothing), and referenced none of the seven writers `1397493`
+   `lib/cw-circuit-ui/`: nothing), and referenced none of the seven writers `1397493`
    deleted, so those deletions cost lite nothing.
-   **Schematic SVG/PNG landed while this was being measured** (bw-circuit-ui `e4046d0`,
+   **Schematic SVG/PNG landed while this was being measured** (cw-circuit-ui `e4046d0`,
    vendored here): `schematic-svg` and `schematic-png` are registry entries, so lite's
    Export ▸ submenu carries them with no lite-side edit, and both go through the
    HEADLESS `renderSchematicSvg` at the projection's own bounds rather than serialising
    the panel element — the panel carries a camera, so serialising it would have saved
    whatever happened to be in the viewport. Note the older `png` entry is a different
    thing: it rasterises `[data-canvas] svg`, the realistic canvas, not the schematic.
-   **COMPLETED 2026-08-31 at bw-circuit-ui `9b3abdb`, vendored by Lite
+   **COMPLETED 2026-08-31 at cw-circuit-ui `9b3abdb`, vendored by Lite
    `f9f997008`.** The registry now carries a deterministic complete Circuitikz
    document (`schematic.tex`, `text/x-tex`). It translates the schematic projection
    rather than inventing a second layout: conservative native bipoles, explicit
@@ -461,7 +461,7 @@ Lite-side items (ours, this repo):
    logic-glue and retro benches is wanted. TWO GATES, in order: (a) `PLAN.md`
    Milestone 0's own rule — no new content wave while the predecessor's review
    debt is open (the verification-debt ledger is the critical path); (b) the
-   engine enablers in `bw-board/ROADMAP.md` §E5 + E4.1a (gate propagation delay
+   engine enablers in `cw-board/ROADMAP.md` §E5 + E4.1a (gate propagation delay
    is the single biggest space-widener: ring oscillators, hazard demos, honest
    flip-flop timing). Authoring itself belongs to the examples owner and rides
    the strengthened gates (corpus execution, KCL residual, rail-short,
@@ -508,7 +508,7 @@ Ordered work:
    not an oracle.
 3. **F3 — adopt it in Lite at an exact revision.** Add a full-Git-SHA package
    specification and lockfile binding using the same installed-package
-   provenance regime as `bw-board` and `bw-circuit-ui`. Replace Lite's dynamic
+   provenance regime as `cw-board` and `cw-circuit-ui`. Replace Lite's dynamic
    import of `../../lib/flasher.js` with package subpath imports while retaining
    lazy chunks. Prove the real production bundle contains the required exports,
    does not include unused protocol modules, works with the network disabled,
@@ -530,10 +530,10 @@ tree-shaking, keep the generated copy until the package boundary is corrected.
 ### 3.7 The 8086 tier — CORE + DISASSEMBLER LANDED 2026-09-03, the rest scoped
 
 Full plan, survey and licence rulings in `docs/I8086-CORE-PLAN.md`; the engine
-items are `bw-board/ROADMAP.md` §E6. Summary here so the roadmap is not missing
+items are `cw-board/ROADMAP.md` §E6. Summary here so the roadmap is not missing
 a whole CPU tier that lives only in another file.
 
-Landed in bw-board (`f9ecac4`, `8a6a11f`, branch `feat/i8086-core`, not pushed):
+Landed in cw-board (`f9ecac4`, `8a6a11f`, branch `feat/i8086-core`, not pushed):
 `i8086.js` and `i8086-disasm.js`, ground against SingleStepTests/8086 (MIT) at
 **646,000/646,000 vectors for the core and 646,000/646,000 for the
 disassembler's TEXT as well as its length** — the suite ships a disassembly
@@ -562,7 +562,7 @@ mis-estimated:
 - **Tier C — PC/XT compatible**, for real PC software. Months. Start it when A
   and B ship and a lesson needs it.
 
-**The comparative gap list — bw-board `ROADMAP.md` §E6.8** (surveyed 2026-09-04
+**The comparative gap list — cw-board `ROADMAP.md` §E6.8** (surveyed 2026-09-04
 against six projects: `mfld-fr/emu86`, `jeffpar/pcjs`, `dbalsom/XTCE-Blue`,
 `morphx666/x8086NetEmu`, `moesay/Elegant86` and `MicroCoreLabs/Projects`;
 **two of its first nine items were already stale when written and are
@@ -585,7 +585,7 @@ whole retro tier, and an OPL produces samples, so §E6.8.11 scopes it as an
 engine-wide second audio contract rather than as a sound card. The two that touch this repo rather than the engine:
 `i8086-asm.js` already builds a `symbols` Map and `i8086-disasm.js` already
 accepts a `labels` Map, and **nothing joins them** — so a learner who wrote
-`delay_loop:` reads `jmp 002Bh` (§E6.8.2, the cheapest item on the list); and
+`delay_loop:` reads `jmp 002Bh` (§E6.8.2, the cheapest item on the list; joined upstream in cw-board and wired into Lite's DOS bench 2026-12-22); and
 `I8086Machine.saveState()` exists but the UI does not offer it (§E6.8.7).
 Owner-requested and landing last: **cycle-level execution as a machine config**
 (§E6.8.4) — the 8086 is the one CPU here whose cycle-step button is dark, and
@@ -625,7 +625,7 @@ contradictions in the tree (AVR `compile: false` vs a hosted compiler the C tab 
 STK500v2 comment vs `flashAvrMega`; the compile-target list in `CHOOSING-HARDWARE.md`).
 
 **Corrects §4.6 below:** the NASM front end in `i8086-asm.js` is **not** missing — it is in the
-vendored tree (header line 6, bw-board `df06ddd`). What is open is narrower: pointing
+vendored tree (header line 6, cw-board `df06ddd`). What is open is narrower: pointing
 `smallerc-wasm`'s output at it (plan task N2). Owner of the truth lane and the ASM reader:
 lego-ac; every other task is claimable per `LANES.md`.
 
@@ -673,16 +673,16 @@ machine. Five pseudocode examples ship and are offered in the picker.
 
 **What is NOT closed, so nobody reads the above as "done":**
 
-- **The NE2000 is not reachable from here.** It landed in bw-board (`e676520`,
-  E7.3) after this tree's last vendoring, so `overlay/…/bw-board/ne2000.js`
-  does not exist yet. `npm run sync:bwboard -- --dir <bw-board checkout>` is
+- **The NE2000 is not reachable from here.** It landed in cw-board (`e676520`,
+  E7.3) after this tree's last vendoring, so `overlay/…/cw-board/ne2000.js`
+  does not exist yet. `npm run sync:bwboard -- --dir <cw-board checkout>` is
   the fix — the plain form iterates a manifest that covers 26 of ~175 vendored
   files and would silently skip it.
 - **No pseudocode verb reaches a network card**, deliberately. A learner drives
   it from the ASM tab by writing its registers, which is the lesson for a NIC
   in a way it is not for an LED. A `send`/`on receive` pair would need a
   decision about what a "message" is that has not been made.
-- **Three lite UI files diverge from bw-circuit-ui and are unowned.**
+- **Three lite UI files diverge from cw-circuit-ui and are unowned.**
   `VdpScreen.jsx` (+85/−8, holds the 8086 keyboard path upstream has never
   had), `BoardCanvas.jsx` (+24/−10), and `CircuitDesigner.jsx` — **19 ahead and
   46 behind**, so that one is a reconciliation rather than an upstreaming, and
@@ -737,7 +737,7 @@ refusal whenever a capability lands.
 the Intel 8086 and 8255 PPI, the registered sidecars carry their DIP geometry,
 and the circuit tier contains the subsystem reseat transform and an executable
 6502-to-8086 equivalence gate. The older text here predated the guarded
-bw-circuit-ui sync and must not be used to schedule another palette lane.
+cw-circuit-ui sync and must not be used to schedule another palette lane.
 
 Three steps, in dependency order, each with what already exists under it.
 
@@ -993,7 +993,7 @@ Next tasks, in order:
    claims. The separately reported broad graph belongs to the intentionally
    visible circuit preview, not the DOS attach path.
    **Follow-through:** the target picker now imports dependency-free
-   `bw-board/target-kinds.js` in its own `bw-debug-target-kinds` chunk instead
+   `cw-board/target-kinds.js` in its own `bw-debug-target-kinds` chunk instead
    of importing the broad board barrel merely to obtain labels. The old root
    and factory exports remain compatible. This removes an accidental load
    edge; hosted run `33959505220` confirmed a 1.7 KiB non-initial metadata
@@ -1116,8 +1116,8 @@ Next tasks, in order:
 
 **Debugger-only circuit deferral — complete (hosted performance step
 `33962284105`).** The existing nine fresh-context receipts proved that the
-default `right` layout fetched 1,604,171 encoded bytes of `bw-board.js` and
-`bw-circuit-ui.js` before the Circuit click—14.2% of its cold-to-runner bytes
+default `right` layout fetched 1,604,171 encoded bytes of `cw-board.js` and
+`cw-circuit-ui.js` before the Circuit click—14.2% of its cold-to-runner bytes
 and well above the 512 KiB activation floor. `right`/`solo` now load the
 debugger without the hidden designer; File actions, circuit starters, the
 dedicated Circuit tab, and `top`/`off` previews still wake it. Debugger faces
@@ -1138,11 +1138,11 @@ Checked on main `cd11d893e` for the PLAN.md "(verify whether done)" audit.
 - `pc84-led-herz`: done. Lite's `circuit.json` is byte-identical to sb3-creator's (blob
   `cf36e276`), where `test/rail-short.test.mjs` keeps `KNOWN_SHORTS` empty, so the static
   rail-short check lives in the examples' source of truth.
-- `ne2000.js`: done. bw-board is now a package (`cw-board#41f70fff`), which has `src/ne2000.js`,
+- `ne2000.js`: done. cw-board is now a package (`cw-board#41f70fff`), which has `src/ne2000.js`,
   and `bw-debug/i8086-dos-bench.js` wires `kind: 'ne2000'`.
 - Divergence files: done. They were upstreamed on 2026-09-05 (see that lane), and
   `VdpScreen.jsx`, `BoardCanvas.jsx` and `CircuitDesigner.jsx` are no longer in Lite's tree.
 - asm symbols in the disassembler: not done. No code under `overlay/scratch-gui/src` passes the
   assembler's `symbols` as disassembler `labels`. Kept open in PLAN.md.
 - 74-series wave: blocked on the Milestone 0 review-debt rule (Wave 7 is still open) and the
-  bw-board gate-delay enablers. Kept open as blocked.
+  cw-board gate-delay enablers. Kept open as blocked.

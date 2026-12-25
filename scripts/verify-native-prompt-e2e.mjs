@@ -108,10 +108,10 @@ try {
             const identity = await call('POST', `/session/${session}/execute/sync`, {
                 script: `return {href:String(location.href), title:String(document.title),
                     tauri:typeof (globalThis.__TAURI_INTERNALS__||{}).invoke,
-                    vm:!!(globalThis.__brickwrightStore && globalThis.__brickwrightStore.getState &&
-                        globalThis.__brickwrightStore.getState().scratchGui &&
-                        globalThis.__brickwrightStore.getState().scratchGui.vm &&
-                        globalThis.__brickwrightStore.getState().scratchGui.vm.extensionManager)};`, args: []
+                    vm:!!(globalThis.__crispwrightStore && globalThis.__crispwrightStore.getState &&
+                        globalThis.__crispwrightStore.getState().scratchGui &&
+                        globalThis.__crispwrightStore.getState().scratchGui.vm &&
+                        globalThis.__crispwrightStore.getState().scratchGui.vm.extensionManager)};`, args: []
             });
             const value = identity.body?.value || {};
             observed.pages.push({handle, href: value.href, title: value.title,
@@ -145,7 +145,7 @@ try {
         };
         const URL_TYPED = 'https://example.invalid/brickwright-e8-probe.js';
         (async () => {
-            const store = globalThis.__brickwrightStore;
+            const store = globalThis.__crispwrightStore;
             const vm = store.getState().scratchGui.vm;
             const tauri = window.__TAURI__;
             const original = tauri.core;

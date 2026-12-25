@@ -100,7 +100,6 @@ const MachineCodeEditor = React.lazy(() =>
     import(/* webpackChunkName: "bw-codemirror" */ '../../lib/codemirror-editor.jsx')
 );
 const GuidedLessons = React.lazy(() => import(/* webpackChunkName: "guided-lessons" */ './guided-lessons.jsx'));
-import lessonCatalog from './lessons.json';
 import chromeStyles from './compact-chrome.css';
 import {editorOverflowStyles} from '../tw-pseudocode/editor-overflow-styles.js';
 import PaneDivider from './pane-divider.jsx';
@@ -125,7 +124,7 @@ import layout, {STAGE_SIZE_MODES} from '../../lib/layout-constants';
 import {resolveStageSize} from '../../lib/screen-utils';
 import {themeMap} from '../../lib/themes';
 
-import { ControllerPanel } from 'bw-board/controller.js';
+import { ControllerPanel } from 'cw-board/controller.js';
 import { createMachineVideoMirror } from '../../lib/bw-machines/video-mirror.js';
 import { createKeyboardSteer } from '../../lib/bw-machines/keyboard-steer.js';
 import { createMachineAudioSpeaker } from '../../lib/bw-machines/audio-speaker.js';
@@ -137,7 +136,7 @@ import {
 // The machine library modal — lazy so it costs nothing until "Manage machines…".
 const MachineManager = React.lazy(() =>
     import(/* webpackChunkName: "bw-machine-manager" */ '../tw-pseudocode/machine-manager.jsx'));
-import { bindPanelToVariables } from 'bw-board/controller-binding.js';
+import { bindPanelToVariables } from 'cw-board/controller-binding.js';
 import EditorErrorBoundary from '../editor-error-boundary/editor-error-boundary.jsx';
 import styles from './gui.css';
 import addExtensionIcon from './icon--extensions.svg';
@@ -173,7 +172,7 @@ const recordStarterEvent = (type, journeyId) => {
 };
 
 // Tab order of the <TabList> in GUIComponent: 0-2 are upstream's (blocks,
-// costumes, sounds), 3 and 4 are Brickwright's Code and Circuit tabs. The panels
+// costumes, sounds), 3 and 4 are CrispWright's Code and Circuit tabs. The panels
 // are force-rendered, so a panel's own idea of "visible" has to come from here.
 const CODE_TAB_INDEX = 3;
 const CIRCUIT_TAB_INDEX = 4;
@@ -337,9 +336,8 @@ const GUIComponent = props => {
         recordStarterEvent('opened', id);
         setStarterOpen(false);
         setStarterError('');
-        const lesson = lessonCatalog.lessons.find(item => item.journeyId === id);
-        if (lesson) {
-            setActiveLessonId(lesson.id);
+        if (request.journey.lessonId) {
+            setActiveLessonId(request.journey.lessonId);
             setLessonInitialEvent('starter-loaded');
             setLessonsOpen(true);
         }
@@ -902,7 +900,7 @@ const GUIComponent = props => {
     //
     // The FPGA tab drives the placed board's LEDs, but the Widgets view is a
     // right-pane dock the tab cannot reach — and a board pin has no path into a
-    // widget in this build's bw-board pin. So the tab hands us the pin numbers
+    // widget in this build's cw-board pin. So the tab hands us the pin numbers
     // (`bw-fpga-leds`) and their live levels (`bw-fpga-output`), and we own the
     // panel: one indicator widget per pin, updated as the design runs. Then the
     // synthesised LEDs are visible in the Widgets view too, not only on the board.
@@ -985,7 +983,7 @@ const GUIComponent = props => {
 
     // Mirror a running MACHINE's video() framebuffer into the Widgets pane — the
     // same idea as the FPGA mirror above, for a machine's SCREEN. A machine's
-    // screen is a `simplevga` widget (design §4.2; bw-board setVgaFrame:
+    // screen is a `simplevga` widget (design §4.2; cw-board setVgaFrame:
     // "Mirror a machine video card frame into a VGA widget"), so a booted DOS/
     // ELKS/6502-with-video machine renders here, not only in the Debug
     // instrument. A run path opts in by calling `window.bwMirrorMachineVideo(
@@ -1312,10 +1310,10 @@ const GUIComponent = props => {
         // The board is published in onBoardReady, a separate (later)
         // callback than the circuit publish above — listen to both so the
         // memo re-runs when the board actually exists.
-        window.addEventListener('bw-board-ready', onReady);
+        window.addEventListener('cw-board-ready', onReady);
         return () => {
             window.removeEventListener('bw-circuit-ready', onReady);
-            window.removeEventListener('bw-board-ready', onReady);
+            window.removeEventListener('cw-board-ready', onReady);
         };
     }, []);
     const board = React.useMemo(
@@ -1996,14 +1994,14 @@ const GUIComponent = props => {
                                         title={intl.formatMessage({id: 'gui.gui.circuitTab', defaultMessage: 'Circuit'})}
                                         aria-label={intl.formatMessage({id: 'gui.gui.circuitTab', defaultMessage: 'Circuit'})}>
                                         <span aria-hidden="true" data-bw-tab-icon="">🔌</span>
-                                        <span data-bw-tab-label=""><FormattedMessage defaultMessage="Circuit" description="Brickwright circuit designer tab" id="gui.gui.circuitTab" /></span>
+                                        <span data-bw-tab-label=""><FormattedMessage defaultMessage="Circuit" description="CrispWright circuit designer tab" id="gui.gui.circuitTab" /></span>
                                     </Tab>
                                     {showFpga ? (
                                         <Tab className={tabClassNames.tab}
                                             title={intl.formatMessage({id: 'gui.gui.fpgaTab', defaultMessage: 'FPGA'})}
                                             aria-label={intl.formatMessage({id: 'gui.gui.fpgaTab', defaultMessage: 'FPGA'})}>
                                             <span aria-hidden="true" data-bw-tab-icon="">⬢</span>
-                                            <span data-bw-tab-label=""><FormattedMessage defaultMessage="FPGA" description="Brickwright FPGA/HDL surface tab" id="gui.gui.fpgaTab" /></span>
+                                            <span data-bw-tab-label=""><FormattedMessage defaultMessage="FPGA" description="CrispWright FPGA/HDL surface tab" id="gui.gui.fpgaTab" /></span>
                                         </Tab>
                                     ) : null}
                                     <Tab className={tabClassNames.tab}
@@ -2012,7 +2010,7 @@ const GUIComponent = props => {
                                         <svg aria-hidden="true" data-bw-tab-icon="" viewBox="0 0 24 24" focusable="false">
                                             <path d="M7 8h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2zM12 4v4M9.5 12.5h.01M14.5 12.5h.01M3 12v3M21 12v3M8 21h8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
                                         </svg>
-                                        <span data-bw-tab-label=""><FormattedMessage defaultMessage="Robots" description="Brickwright Robot Lab (3D brick model and physics) tab" id="gui.gui.robotLabTab" /></span>
+                                        <span data-bw-tab-label=""><FormattedMessage defaultMessage="Robots" description="CrispWright Robot Lab (3D brick model and physics) tab" id="gui.gui.robotLabTab" /></span>
                                     </Tab>
                                     {showCad ? <Tab className={tabClassNames.tab}
                                         title={intl.formatMessage({id: 'gui.gui.cadTab', defaultMessage: 'CAD'})}

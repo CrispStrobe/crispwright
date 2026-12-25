@@ -117,7 +117,7 @@ test('the compiler reaches for 80186 instructions from ORDINARY C, so the route 
         {compileC: nodeCompileC});
     assert.match(built.asm, /\bleave\b/i, 'SmallerC emitted LEAVE for a plain function');
 
-    const {assemble} = await importPackageSource('bw-board/i8086-asm.js');
+    const {assemble} = await importPackageSource('cw-board/i8086-asm.js');
     assert.throws(() => assemble(built.asm, {}),
         /"LEAVE" is an 80186 instruction and this is an 8086/,
         'and an 8086 refuses it by name — so the variant is load-bearing, not decoration');

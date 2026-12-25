@@ -155,7 +155,7 @@ function diagnosticsFixture (t) {
         remove () { this.parentNode?.removeChild(this); }
     });
     const originalDocument = globalThis.document;
-    const diagnostics = window.__brickwrightDiagnostics;
+    const diagnostics = window.__crispwrightDiagnostics;
     t.after(() => {
         diagnostics.close();
         clearEntries();
@@ -302,7 +302,7 @@ test('closing the diagnostics panel cancels its pending status socket', {timeout
     assert.equal(document.body.children.length, 0);
 });
 
-test('Original Scratch Link probes Swift while the adapter still uses Brickwright RPCs', async t => {
+test('Original Scratch Link probes Swift while the adapter still uses CrispWright RPCs', async t => {
     const {selfTestReport} = await import(`${LIB}/native-ble.js`);
     const {default: installBridge} = await import(`${LIB}/native-scratch-link-bridge.js`);
     const oldWindowSocket = window.WebSocket;
@@ -312,7 +312,7 @@ test('Original Scratch Link probes Swift while the adapter still uses Brickwrigh
     t.after(() => {
         window.WebSocket = oldWindowSocket;
         window.__TAURI__ = oldTauri;
-        delete window.__BRICKWRIGHT_SCRATCHLINK_ORIGINAL__;
+        delete window.__CRISPWRIGHT_SCRATCHLINK_ORIGINAL__;
         define('WebSocket', oldSocket);
         define('localStorage', oldStorage);
     });
@@ -339,7 +339,7 @@ test('Original Scratch Link probes Swift while the adapter still uses Brickwrigh
 
     define('localStorage', {getItem: () => 'original'});
     window.WebSocket = AdapterSocket;
-    window.__BRICKWRIGHT_SCRATCHLINK_ORIGINAL__ = true;
+    window.__CRISPWRIGHT_SCRATCHLINK_ORIGINAL__ = true;
     window.__TAURI__ = {
         event: {listen: () => assert.fail('Swift should use its channel')},
         core: {

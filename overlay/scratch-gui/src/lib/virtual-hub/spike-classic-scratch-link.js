@@ -84,7 +84,7 @@ export const addClassicSocketClaim = (claim, first) => {
 export const installVirtualClassicScratchLink = ({host = typeof window === 'undefined' ? null : window,
     NativeWebSocket = host ? host.WebSocket : null} = {}) => {
     if (!host || typeof NativeWebSocket !== 'function') return 'unavailable';
-    if (host.WebSocket && host.WebSocket.__brickwrightVirtualClassic) return 'already installed';
+    if (host.WebSocket && host.WebSocket.__crispwrightVirtualClassic) return 'already installed';
     const Wrapped = function WebSocket (url, protocols) {
         if (isClassicScratchLink(url)) {
             for (const claim of claims.slice()) {
@@ -96,7 +96,7 @@ export const installVirtualClassicScratchLink = ({host = typeof window === 'unde
     };
     Wrapped.prototype = NativeWebSocket.prototype;
     for (const key of ['CONNECTING', 'OPEN', 'CLOSING', 'CLOSED']) Wrapped[key] = NativeWebSocket[key];
-    Wrapped.__brickwrightVirtualClassic = true;
+    Wrapped.__crispwrightVirtualClassic = true;
     host.WebSocket = Wrapped;
     return 'installed';
 };
@@ -178,7 +178,7 @@ export class VirtualSpikeClassicSocket {
                     if (discovery === this._discovery) this._json({
                         jsonrpc: '2.0',
                         method: 'didDiscoverPeripheral',
-                        params: {peripheralId: SPIKE_PERIPHERAL_ID, name: 'Brickwright Virtual SPIKE Prime (Classic)', rssi: -30}
+                        params: {peripheralId: SPIKE_PERIPHERAL_ID, name: 'CrispWright Virtual SPIKE Prime (Classic)', rssi: -30}
                     });
                 });
                 return;
@@ -331,15 +331,15 @@ export class VirtualSpikeClassicSocket {
 export default function installVirtualSpikeClassicScratchLink (hubState = new VirtualSpikeHubState(), options = {}) {
     if (typeof window === 'undefined' && !options.host) return 'unavailable';
     const host = options.host || window;
-    if (host.__brickwrightVirtualSpikeClassicClaim) return 'already installed';
+    if (host.__crispwrightVirtualSpikeClassicClaim) return 'already installed';
     const removeClaim = addClassicSocketClaim((url, socketHost) => (
         socketHost === host && hubState.data.simulationEnabled && hubState.data.firmwareTarget !== 'official-v3' ?
             new VirtualSpikeClassicSocket(url, {hubState}) : null), true);
     const unregister = () => {
         removeClaim();
-        if (host.__brickwrightVirtualSpikeClassicClaim === unregister) delete host.__brickwrightVirtualSpikeClassicClaim;
+        if (host.__crispwrightVirtualSpikeClassicClaim === unregister) delete host.__crispwrightVirtualSpikeClassicClaim;
     };
-    host.__brickwrightVirtualSpikeClassicClaim = unregister;
+    host.__crispwrightVirtualSpikeClassicClaim = unregister;
     const result = installVirtualClassicScratchLink({host, NativeWebSocket: options.NativeWebSocket});
     if (result === 'unavailable') unregister();
     return result;

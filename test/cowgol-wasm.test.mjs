@@ -345,7 +345,7 @@ const dist = path.join(ROOT, 'overlay/scratch-gui/src/lib/cowgol-wasm/dist');
 test('the vendored assemblers build the checked Stage Cowgol lessons for both CP/M targets', async t => {
     const [{createCowgolWasmToolchain}, {Z80Machine, CPM64K}, {createCpm80}] = await Promise.all([
         import('../overlay/scratch-gui/src/lib/cowgol-wasm/runtime.js'),
-        import('bw-board/z80-machine.js'),
+        import('cw-board/z80-machine.js'),
         import('../overlay/scratch-gui/src/lib/bw-debug/cpm-z80.js')
     ]);
     const toolchain = createCowgolWasmToolchain({bundledBase: pathToFileURL(dist + '/').href});
@@ -449,7 +449,7 @@ for (const model of ['em22', 'em44']) {
                 const cpmLesson = cpmLessons.find(example => example.id === `${id}-cpm`);
                 assert.equal(cpmLesson?.source, source);
                 const [{Z80Machine, CPM64K}, {createCpm80}] = await Promise.all([
-                    import('bw-board/z80-machine.js'), import('../overlay/scratch-gui/src/lib/bw-debug/cpm-z80.js')]);
+                    import('cw-board/z80-machine.js'), import('../overlay/scratch-gui/src/lib/bw-debug/cpm-z80.js')]);
                 const module = await compileCowgol(cpmLesson.source, model, {local, fetcher: network});
                 const {bytes, filename} = await linkCowgolEm(module, {exportPlatform: 'cpm', loadCompiler: loadAckCompiler});
                 assert.equal(filename, 'program.com');
@@ -602,7 +602,7 @@ end sub;
 check(0x8000 as int16, 1);
 `;
     const module = await compileCowgol(source, 'em22', {local, fetcher: network});
-    // Like a real 8086, Brickwright's bench raises the divide error for the
+    // Like a real 8086, CrispWright's bench raises the divide error for the
     // minimum signed quotient and resumes after IDIV. Require the guards in
     // the emitted EM so the artifact never reaches IDIV for a divisor of one.
     const em = new TextDecoder().decode(module.bytes);

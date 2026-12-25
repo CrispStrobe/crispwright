@@ -247,7 +247,7 @@ if (!existsSync(missing)) {
 
     // Until 2026-10-19 a todo (the base yawed 15–140°): Jolt's GearConstraint put no tooth reaction on
     // the frame, so the slew mesh fed the base's yaw. The tooth-contact mesh (GearMeshConstraint, the
-    // Brickwright fork of Jolt) loads the frame and conserves angular momentum; see docs/ROBOT-LAB-VALIDATION.md.
+    // CrispWright fork of Jolt) loads the frame and conserves angular momentum; see docs/ROBOT-LAB-VALIDATION.md.
     test('the dig cycle leaves the base where it stands (< 10° of yaw)', async t => {
         const r = judge(await dig());
         t.diagnostic(`base yawed ${r.baseYaw.toFixed(1)}°`);

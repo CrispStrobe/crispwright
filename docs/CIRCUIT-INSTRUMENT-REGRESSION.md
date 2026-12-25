@@ -820,7 +820,7 @@ or incomplete time grids. Output columns use the documented
 [ngspice table controls](https://ngspice.sourceforge.io/docs/ngspice-manual.pdf),
 16-digit output, a single scale and explicit vector names.
 
-Use Node 22 and the installed `bw-circuit-ui` CLI, not a sibling checkout's CLI
+Use Node 22 and the installed `cw-circuit-ui` CLI, not a sibling checkout's CLI
 or engine override. Before numerical work, use the existing package-provenance
 verifier to compare installed Board/CUI bytes against independently fetched Git
 sources at the consumer's exact pins and verify single-engine resolution.

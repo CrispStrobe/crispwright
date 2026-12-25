@@ -17,7 +17,7 @@ import {createCodeDocument, addCodeProjection, editCodeDocument, serializeCodeDo
 import {llvmPackRecord, llvmPackIdentity} from '../overlay/scratch-gui/src/lib/llvm-wasm/llvm-pack.js';
 import {llvmProfile, llvmCxxAvailable} from '../overlay/scratch-gui/src/lib/llvm-wasm/llvm-route.js';
 import {codeLanguageRoutes} from '../overlay/scratch-gui/src/lib/bw-matrix/code-languages.js';
-import {attachBrickwrightState, extractBrickwrightState, BUNDLE_PATH,
+import {attachCrispwrightState, extractCrispwrightState, BUNDLE_PATH,
     BUNDLE_FORMAT, BUNDLE_VERSION} from '../overlay/scratch-gui/src/lib/bw-project-bundle.js';
 import {readPseudocodeImporterSource} from '../scripts/lib/pseudocode-importer-source.mjs';
 
@@ -63,7 +63,7 @@ test('real project save/open preserves source, selected generated text, target a
         const saved = serializeCodeDocument(document);
         globalThis.localStorage = memoryStorage({'bw-code-autosave': saved});
         const base = await archive();
-        const result = await attachBrickwrightState(new Blob([base]));
+        const result = await attachCrispwrightState(new Blob([base]));
         const zip = await JSZip.loadAsync(await result.arrayBuffer());
         const sidecar = JSON.parse(await zip.file(BUNDLE_PATH).async('text'));
         assert.equal(sidecar.state.code.lang, 'pseudocode');
@@ -73,7 +73,7 @@ test('real project save/open preserves source, selected generated text, target a
         globalThis.localStorage = memoryStorage({'bw-code-autosave': JSON.stringify({lang: 'javascript',
             code: 'old project'}), 'bw-theme': 'dark'});
         const bytes = Buffer.from(await result.arrayBuffer());
-        const loaded = await extractBrickwrightState(asArrayBuffer(bytes));
+        const loaded = await extractCrispwrightState(asArrayBuffer(bytes));
         assert.equal(loaded.outcome, 'loaded');
         assert.equal(globalThis.localStorage.getItem('bw-code-autosave'), saved);
         assert.equal(globalThis.localStorage.getItem('bw-theme'), 'dark');
@@ -114,9 +114,9 @@ test('the CrispLib recipe survives source edits and project save without changin
         assert.throws(() => selectCrispLibFirmwareProfile(selected, '../unknown'), /invalid CrispLib firmware profile/);
         const edited = editCodeDocument(selected, {lang: 'basic', code: 'PRINT "Updated"'});
         globalThis.localStorage = memoryStorage({'bw-code-autosave': serializeCodeDocument(edited)});
-        const saved = await attachBrickwrightState(new Blob([await archive()]));
+        const saved = await attachCrispwrightState(new Blob([await archive()]));
         globalThis.localStorage = memoryStorage({'bw-code-autosave': serializeCodeDocument(original)});
-        assert.equal((await extractBrickwrightState(await saved.arrayBuffer())).outcome, 'loaded');
+        assert.equal((await extractCrispwrightState(await saved.arrayBuffer())).outcome, 'loaded');
         const restored = restoreCodeDocumentState(JSON.parse(globalThis.localStorage.getItem('bw-code-autosave')));
         assert.equal(restored.codeDocument.crisplibFirmwareProfile, 'stm32f030-lcd20');
         assert.equal(restored.buffers.basic, 'PRINT "Updated"');
@@ -134,7 +134,7 @@ test('an edited generated source keeps its target and async conversion contract 
             code: 'codeRun.spawn(async task => { console.log(await task.input("Still owned?")); });'});
         const bytes = await archive(edited);
         globalThis.localStorage = memoryStorage({});
-        assert.equal((await extractBrickwrightState(asArrayBuffer(bytes))).outcome, 'loaded');
+        assert.equal((await extractCrispwrightState(asArrayBuffer(bytes))).outcome, 'loaded');
         const restored = restoreCodeDocumentState(JSON.parse(globalThis.localStorage.getItem('bw-code-autosave')));
         assert.equal(restored.buffers.javascript, edited.code);
         assert.equal(restored.codeDocument.execution, 'owned-console-v1');
@@ -158,7 +158,7 @@ for (const [name, mutate] of [
                 'bw-circuit-autosave': JSON.stringify({parts: [], wires: []}), 'bw-theme': 'dark'};
             globalThis.localStorage = memoryStorage(before);
             const bytes = await archive(mutate(createCodeDocument({code: 'say "incoming"'})));
-            const result = await extractBrickwrightState(asArrayBuffer(bytes));
+            const result = await extractCrispwrightState(asArrayBuffer(bytes));
             assert.equal(result.outcome, 'invalid');
             assert.deepEqual(globalThis.localStorage.dump(), before);
         });
@@ -178,7 +178,7 @@ test('live Code collection refuses a stale successful archive after a source sav
             catch (error) { event.detail.refuseCodeSave(error.message); }
         };
         const base = await archive();
-        await assert.rejects(attachBrickwrightState(new Blob([base])), error =>
+        await assert.rejects(attachCrispwrightState(new Blob([base])), error =>
             error.code === 'BW_CODE_SAVE_REFUSED' && /Code source was not saved:.*exceeds.*bytes/.test(error.message));
         assert.equal(visible.code, '€'.repeat(180000));
         assert.equal(globalThis.localStorage.getItem('bw-code-autosave'), oldSource);
@@ -190,7 +190,7 @@ test('live Code collection refuses a stale successful archive after a source sav
                 globalThis.localStorage.setItem('bw-code-autosave', serializeCodeDocument(replacement));
             }
         };
-        const saved = await attachBrickwrightState(new Blob([base]));
+        const saved = await attachCrispwrightState(new Blob([base]));
         const zip = await JSZip.loadAsync(await saved.arrayBuffer());
         const sidecar = JSON.parse(await zip.file(BUNDLE_PATH).async('text'));
         assert.equal(sidecar.state.code.code, 'print("new project")');
@@ -205,7 +205,7 @@ test('a live storage failure is a named save refusal even though old stored Code
             if (event.type === 'bw-project-bundle-collect') event.detail.refuseCodeSave('Storage quota is full.');
         };
         const base = await archive();
-        await assert.rejects(attachBrickwrightState(new Blob([base])), {
+        await assert.rejects(attachCrispwrightState(new Blob([base])), {
             code: 'BW_CODE_SAVE_REFUSED', message: 'Code source was not saved: Storage quota is full.'
         });
         assert.equal(globalThis.localStorage.getItem('bw-code-autosave'), previous);
@@ -221,7 +221,7 @@ for (const [name, stored] of [
         await withBrowser(async () => {
             globalThis.localStorage = memoryStorage({'bw-code-autosave': stored});
             const base = await archive();
-            await assert.rejects(attachBrickwrightState(new Blob([base])), error =>
+            await assert.rejects(attachCrispwrightState(new Blob([base])), error =>
                 error.code === 'BW_CODE_SAVE_REFUSED' && /Code source was not saved:/.test(error.message));
             assert.equal(globalThis.localStorage.getItem('bw-code-autosave'), stored);
         });
@@ -294,10 +294,10 @@ test('the gallery Pascal checksum runs in Controller before and after editing an
         pane.setActiveCode(edited);
         await run(pane, '14736\n');
         assert.equal(pane.writeAutosave(), true);
-        const packed = await attachBrickwrightState(new Blob([await archive()]));
+        const packed = await attachCrispwrightState(new Blob([await archive()]));
 
         globalThis.localStorage = memoryStorage({});
-        const opened = await extractBrickwrightState(await packed.arrayBuffer());
+        const opened = await extractCrispwrightState(await packed.arrayBuffer());
         assert.equal(opened.outcome, 'loaded');
         const fresh = makeEditor();
         fresh.setState(fresh.codeDocumentState(fresh.readAutosave()));
@@ -390,9 +390,9 @@ test('real SB3 preserves both ACK provider drafts while G-Pascal is selected', a
     const onBoard = editCodeDocument(selectPascalEngine(edited, 'gpascal'), {lang: 'pascal', target: 'eater6502', code: guest});
     await withBrowser(async () => {
         globalThis.localStorage = memoryStorage({[CODE_AUTOSAVE_KEY]: serializeCodeDocument(onBoard)});
-        const packed = await attachBrickwrightState(new Blob([await archive()]));
+        const packed = await attachCrispwrightState(new Blob([await archive()]));
         globalThis.localStorage = memoryStorage({});
-        assert.equal((await extractBrickwrightState(await packed.arrayBuffer())).outcome, 'loaded');
+        assert.equal((await extractCrispwrightState(await packed.arrayBuffer())).outcome, 'loaded');
         const saved = JSON.parse(globalThis.localStorage.getItem(CODE_AUTOSAVE_KEY));
         const restored = restoreCodeDocumentState(saved).codeDocument;
         assert.equal(restored.code, guest);
@@ -425,9 +425,9 @@ test('P5 checksum reopens from SB3 beside the edited ACK and resident-board sour
     });
     await withBrowser(async () => {
         globalThis.localStorage = memoryStorage({[CODE_AUTOSAVE_KEY]: serializeCodeDocument(edited)});
-        const packed = await attachBrickwrightState(new Blob([await archive()]));
+        const packed = await attachCrispwrightState(new Blob([await archive()]));
         globalThis.localStorage = memoryStorage({});
-        assert.equal((await extractBrickwrightState(await packed.arrayBuffer())).outcome, 'loaded');
+        assert.equal((await extractCrispwrightState(await packed.arrayBuffer())).outcome, 'loaded');
         const restored = restoreCodeDocumentState(JSON.parse(localStorage.getItem(CODE_AUTOSAVE_KEY))).codeDocument;
         assert.equal(restored.code, edited.code);
         assert.equal(restored.pascal.engine, 'pascal-p5');
@@ -455,12 +455,12 @@ test('SB3 keeps the exact gallery edition and editable source without learner re
             const saved = serializeCodeDocument(createCodeDocument({lang: 'basic', target, code,
                 generationOptions: {basicProfile: profile, exampleId}}));
             globalThis.localStorage = memoryStorage({[CODE_AUTOSAVE_KEY]: saved, 'bw-electron-z80-v1-1-piano': 'private'});
-            const result = await attachBrickwrightState(new Blob([await archive()]));
+            const result = await attachCrispwrightState(new Blob([await archive()]));
             const zip = await JSZip.loadAsync(await result.arrayBuffer());
             const sidecar = await zip.file(BUNDLE_PATH).async('text');
             assert.doesNotMatch(sidecar, /private|wasm\.bin|learner/i);
             globalThis.localStorage = memoryStorage({});
-            assert.equal((await extractBrickwrightState(await result.arrayBuffer())).outcome, 'loaded');
+            assert.equal((await extractCrispwrightState(await result.arrayBuffer())).outcome, 'loaded');
             assert.equal(globalThis.localStorage.getItem(CODE_AUTOSAVE_KEY), saved);
         }
     });
@@ -477,11 +477,11 @@ for (const profile of ['wasm32-wasi-cxx', 'wasm32-wasi-libcxx']) {
             const identity = llvmPackIdentity(record);
             const saved = selectLlvmBuild(createCodeDocument({lang: 'c', code}), identity, profile);
             globalThis.localStorage = memoryStorage({[CODE_AUTOSAVE_KEY]: serializeCodeDocument(saved)});
-            const bundle = await attachBrickwrightState(new Blob([await archive()]));
+            const bundle = await attachCrispwrightState(new Blob([await archive()]));
             const zip = await JSZip.loadAsync(await bundle.arrayBuffer());
             assert.deepEqual(Object.keys(zip.files).filter(path => !zip.files[path].dir).sort(), [BUNDLE_PATH, 'project.json'].sort());
             globalThis.localStorage = memoryStorage({});
-            assert.equal((await extractBrickwrightState(await bundle.arrayBuffer())).outcome, 'loaded');
+            assert.equal((await extractCrispwrightState(await bundle.arrayBuffer())).outcome, 'loaded');
             const restored = restoreCodeDocumentState(JSON.parse(globalThis.localStorage.getItem(CODE_AUTOSAVE_KEY)));
             assert.equal(restored.buffers.c, code);
             assert.deepEqual(restored.codeDocument.llvm, {...identity, profile});

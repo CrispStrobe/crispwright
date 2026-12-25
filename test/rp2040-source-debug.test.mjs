@@ -14,7 +14,7 @@ import {createSourceDebugController} from '../overlay/scratch-gui/src/lib/bw-deb
 import {createCortexMSourceMachine} from '../overlay/scratch-gui/src/lib/bw-debug/cortexm-source-machine.js';
 import {createRp2040SourceMachine, rp2040SramImageText} from '../overlay/scratch-gui/src/lib/bw-debug/rp2040-source-machine.js';
 
-const bw = await import('bw-board');
+const bw = await import('cw-board');
 const FIX = new URL('./fixtures/rp2040-c-gcc/', import.meta.url);
 const ORIGIN = 0x20000000;
 

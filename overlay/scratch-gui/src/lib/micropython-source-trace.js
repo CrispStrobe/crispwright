@@ -57,7 +57,7 @@ export function withAuthoredTrace (source, {breakpoints = [], jsonHelper = JSON_
     const text = String(source).replace(/\r\n?/g, '\n');
     const authoredLines = text.split('\n').length;
     const prelude = [
-        '# --- BrickWright source trace (prelude; your program starts below) ---',
+        '# --- CrispWright source trace (prelude; your program starts below) ---',
         'import sys',
         '_bw_step = 0',
         '_bw_last = 0  # @bw-last',

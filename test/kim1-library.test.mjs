@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {ControllerPanel} from 'bw-board';
+import {ControllerPanel} from 'cw-board';
 import {addKim1Face, addKim1VideoFace, isKim1VideoFace} from '../overlay/scratch-gui/src/lib/controller-machine-faces.js';
 import {libraryMedia, libraryLicenseUrl, readKim1LibraryTape} from '../overlay/scratch-gui/src/lib/bw-machines/library-media.js';
 import {startKim1ExpansionTape} from '../overlay/scratch-gui/src/lib/bw-machines/kim1-expansion-tape.js';

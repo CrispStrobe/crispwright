@@ -10,22 +10,18 @@ were moved here verbatim from the old PLAN.md and ROADMAP.md (ROADMAP.md was rem
 The fuller wording of the tasks that PLAN.md condenses, as extracted from the
 sections below when PLAN.md and ROADMAP.md were restructured.
 
-- T1: move the bw-board pin (#2665) to fix the LM741 gate in `browser (light2)`, the only deploy blocker.
+- T1: move the cw-board pin (#2665) to fix the LM741 gate in `browser (light2)`, the only deploy blocker.
   *Done when:* #2665 merged and `browser (light2)` plus deploy are green on main (verify whether done).
 - T4: make the P21 gate blocking again.
   *Done when:* P21 runs as a required/blocking step in CI and is green.
-- T5: in bw-circuit-ui, a new circuit must not inherit the previous bench's clock.
-  *Done when:* an upstream bw-circuit-ui fix with a test is merged and adopted via pin.
+- T5: in cw-circuit-ui, a new circuit must not inherit the previous bench's clock.
+  *Done when:* an upstream cw-circuit-ui fix with a test is merged and adopted via pin.
 - T6/T7/T8: device reset audit, census drift fix, Robot Lab speed wait (docs/HANDOFF-2026-12-11-MAIN-GREEN.md).
   *Done when:* each of T6, T7, T8 meets its definition of done in the handoff doc.
 - T11: owner decides whether to add required status checks to main's branch protection (needed before auto-merge on green).
   *Done when:* decision recorded in notes.
 - Owner decides whether to fan the remaining browser gates into a wider matrix beyond the two heavy/light shards (runner-minutes vs ~4 min critical path).
   *Done when:* decision recorded in notes (verify whether superseded by the 2026-09-06 two-shard browser job).
-- Close the deploy-guard residual: a failed newest `deploy-pages` step after an older run stood down leaves the site one commit behind until next push/`deploy-daily`.
-  *Done when:* guard checks deployment success status, not mere record existence, with a test in `test/pages-deploy-ordering.test.mjs`, or owner records acceptance of the residual.
-- Detect gates deleted from the `browser` job body, which `workflow-gates.mjs`, `browser-gate-shards.test.mjs` and `audit-job-steps.mjs --shard` cannot see today.
-  *Done when:* a declared gate list or census fails by name when a browser gate step disappears from `build.yml`, mutation-proven.
 - Audit remaining cross-repo gates for the skip-reads-as-pass shape (ROADMAP §5.1a general fix) and record per gate whether it checks out siblings, vendors a snapshot, or fails.
   *Done when:* each cross-repo gate listed in notes with its chosen option (a/b/c) and none silently skips in CI.
 
@@ -34,10 +30,10 @@ sections below when PLAN.md and ROADMAP.md were restructured.
 
 Start with [the handoff](../docs/HANDOFF-2026-12-11-MAIN-GREEN.md): it says where
 the programme stands and scopes the remaining work as tasks T1–T11 with a
-definition of done. In short: #2609, #2664 and bw-board #866 are landed. The
+definition of done. In short: #2609, #2664 and cw-board #866 are landed. The
 only deploy blocker is the LM741 gate in `browser (light2)`, fixed by the
-bw-board pin move in #2665 (T1). Follow-ups: make P21 blocking again (T4), a
-new circuit must not inherit the previous bench's clock in bw-circuit-ui (T5),
+cw-board pin move in #2665 (T1). Follow-ups: make P21 blocking again (T4), a
+new circuit must not inherit the previous bench's clock in cw-circuit-ui (T5),
 device reset audit (T6), census drift (T7), Robot Lab speed wait (T8), and an
 owner decision on required status checks (T11).
 
@@ -46,10 +42,10 @@ owner decision on required status checks (T11).
 
 Start with [the handoff](../docs/HANDOFF-2026-12-11-MAIN-GREEN.md): it says where
 the programme stands and scopes the remaining work as tasks T1–T11 with a
-definition of done. In short: #2609, #2664 and bw-board #866 are landed. The
+definition of done. In short: #2609, #2664 and cw-board #866 are landed. The
 only deploy blocker is the LM741 gate in `browser (light2)`, fixed by the
-bw-board pin move in #2665 (T1). Follow-ups: make P21 blocking again (T4), a
-new circuit must not inherit the previous bench's clock in bw-circuit-ui (T5),
+cw-board pin move in #2665 (T1). Follow-ups: make P21 blocking again (T4), a
+new circuit must not inherit the previous bench's clock in cw-circuit-ui (T5),
 device reset audit (T6), census drift (T7), Robot Lab speed wait (T8), and an
 owner decision on required status checks (T11).
 
@@ -164,12 +160,16 @@ unique `github.run_id`; the latter can no longer replace one another while waiti
 `test/vendor-freshness-concurrency.test.mjs` pins all three event classes and the PR-only
 cancellation rule.
 
-**Residual, stated rather than discovered later.** The guard treats a deployment RECORD as
-published, and a record exists for a deploy job that started and was then cancelled. The site can
-therefore sit one commit behind if the newest deploy job's `deploy-pages` step itself FAILS after
-an older run has already stood down for it. It cannot happen through cancellation — a job is only
-cancelled when a newer one enters the group, and the newest always deploys — and the next push or
-`deploy-daily` corrects it.
+**Residual closed 2026-12-22.** The guard used to treat a deployment RECORD as published, so a failed
+newest `deploy-pages` could leave the site a commit behind after an older run stood down for it. It now
+walks the records newest-first (own sha excluded) and takes the first whose newest status is `success`
+(`test/pages-deploy-ordering.test.mjs` runs the selection loop against a stubbed `gh`).
+
+**Declared guards (2026-12-22).** `vendor-pin-fingerprints.json` records the Arcade build's package
+fingerprints keyed by pin commit; `test/ci-pin-fingerprints.test.mjs` fails while it or `build.yml` lags
+`vendor-pins.json`. `pin:packages --check` also covers `packages/scratch-gui`'s manifest and lockfile.
+`test/fixtures/browser-gate-steps.json` declares every browser gate step; `test/browser-gate-declared.test.mjs`
+fails by name when one is removed or an undeclared one is added.
 
 ### 2.2 Service-worker failure-mode tests — BUILT 2026-08-30 (`scripts/verify-service-worker.mjs`)
 Four scenarios in a real Chromium, against `overlay/scratch-gui/sw.js` read off disk and served
@@ -240,7 +240,7 @@ module by module, over half of the vendor chunk was three things no first paint 
 **What moved, and where the seam is:**
 
 - `overlay/scratch-vm/src/extension-support/extension-manager.js`: the registry is now
-  two maps. `builtinExtensions` (synchronous: pen, makeymakey, and every Brickwright hardware
+  two maps. `builtinExtensions` (synchronous: pen, makeymakey, and every CrispWright hardware
   extension the lessons reach for first) and `lazyBuiltinExtensions` (one `import()` per
   extension, each its own chunk). `loadExtensionURL` — the promise the extension library and
   the project loader already await — resolves lazy ids through `_loadLazyBuiltinExtension`,
@@ -324,8 +324,8 @@ tuned to a production build fails a development one for being a development one.
   directory does not survive the run, so there it would only cost the write).
 
 - (2026-09-05, afternoon) `verify-boot-payload` also holds the circuit-designer boundary from
-  971bf4207 in BYTES — bw-board / bw-circuit-ui markers absent from the eager scripts, present in
-  `chunks/bw-board.js` and `chunks/bw-circuit-ui.js` — beside the text assertions in
+  971bf4207 in BYTES — cw-board / cw-circuit-ui markers absent from the eager scripts, present in
+  `chunks/cw-board.js` and `chunks/cw-circuit-ui.js` — beside the text assertions in
   `test/circuit-designer-load-policy.test.mjs`, whose line-51 co-presence check became containment.
   Measured on main 115b4da18: first load 5.86 MB over 14 requests; ratchet 9 → 7 MB.
 - `scripts/check-test-run.mjs` + `scripts/lib/test-census-reporter.mjs`: both CI test steps now
@@ -404,3 +404,15 @@ implicit rule the runner was living by should be written down where a test can h
 **Rule that came out of it:** a redirect, a skip, a timeout, a re-include — anything the runner
 does implicitly — gets a log line first and a declared list second, and the list is compared to
 the measurement on every build. A count that only grows is not a gate.
+
+## Unit tests before merge (2026-12-21)
+
+PRs run only the source checks unless labelled, and main's full Build queues for
+hours, so a PR can merge without anyone seeing its unit failures. Round 5b of the
+main-red lane found eight such regressions: #2894 (Stage bus sync missing from two
+test stand-in panels), #2919 (untranslated Lab Tools labels), #2928 (Color Fading
+without a test program, two gate-shape suspects, an unlisted gate, an unref'd MCP
+budget timer). The CAD robot archives changed with sb3-creator's menu shadows and
+would only have been caught by the unit job too. `ci:build` adds the eight unit
+shards and no browser jobs, so requiring it for PRs that touch `overlay/`,
+`scripts/`, `test/` or vendored inputs costs far less than one full Build.

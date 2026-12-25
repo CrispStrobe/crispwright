@@ -17,7 +17,7 @@
  * read-only FS except /tmp, no network). Treat this as a build box, not a REPL.
  *
  * No dependencies: Node's http + child_process, and a 40-line Elf32 PT_LOAD
- * reader (the same extraction bw-board's scripts/riscv-elf.mjs does on load).
+ * reader (the same extraction cw-board's scripts/riscv-elf.mjs does on load).
  */
 import {createServer} from 'node:http';
 import {execFile} from 'node:child_process';

@@ -94,7 +94,7 @@ jobs:
       # Each check exits non-zero on drift; run ALL of them even after a
       # failure so one report names every stale tree, then fail once.
       #
-      # ONLY sb3-creator IS COPIED IN ANY MORE. bw-board and bw-circuit-ui became
+      # ONLY sb3-creator IS COPIED IN ANY MORE. cw-board and cw-circuit-ui became
       # npm packages on 2026-09-12: vendor-pins.json still pins them, integrate.mjs
       # and scripts/pin-packages.mjs derive the package.json specs from the pin,
       # and npm installs that sha. Matching lock metadata does NOT establish
@@ -147,7 +147,7 @@ jobs:
       # 4461b4f43 with no step invoking it, so it skipped in build.yml (no
       # sb3-creator tree there) and ran nowhere at all -- caught by T13's skip
       # census, which reds a skip with no pointer as "a gate nobody runs". It
-      # belongs here for the same reason the deltas test and the bw-circuit-ui
+      # belongs here for the same reason the deltas test and the cw-circuit-ui
       # corpus do: this workflow already checks out all three upstreams at their
       # pins, and duplicating a 14-file clone into every push and PR of build.yml
       # would buy nothing.
@@ -199,15 +199,15 @@ jobs:
         if: always()
 
       # Report-only, same contract as the hosted-service step above. The two
-      # sha-pinned npm upstreams (bw-board, bw-circuit-ui) are installed by sha,
+      # sha-pinned npm upstreams (cw-board, cw-circuit-ui) are installed by sha,
       # and build.yml verifies the pinned payloads — but nothing notices a pin
-      # falling BEHIND upstream master. That lag is exactly how bw-circuit-ui's
+      # falling BEHIND upstream master. That lag is exactly how cw-circuit-ui's
       # regenerated sidecar index (registering tang_nano_20k) sat on master while
       # Lite's FPGA demo board stayed electrically dead. This asks GitHub how far
       # each pin is behind and warns; it never fails — bumping is a deliberate,
       # reviewed act (scripts/pin-packages.mjs), and a network hiccup is a
       # "could not compare", not a red build.
-      - name: vendor pin freshness — bw-board / bw-circuit-ui behind master (report only)
+      - name: vendor pin freshness — cw-board / cw-circuit-ui behind master (report only)
         run: node brickwright-lite/scripts/check-pin-drift.mjs
         if: always()
         env:

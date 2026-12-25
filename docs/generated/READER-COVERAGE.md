@@ -180,7 +180,7 @@ programs are refused as foreign. The refusal reasons below say which.
 
 | fixtures | reason nothing was produced |
 | --- | --- |
-| 12 | refused (foreign): no Brickwright anchors found: this reader lifts programs the ▶ button lowered, not hand-wr |
+| 12 | refused (foreign): no CrispWright anchors found: this reader lifts programs the ▶ button lowered, not hand-wr |
 | 2 | refused (refused): line N: the "…" statement is not lifted yet (displays, tones, PWM, keypad, broadcast and " |
 | 1 | lift-fail: line N: expected a statement anchor (`…`, `…`, …), found label BW_HAT4 |
 | 1 | lift-fail: line N: expected a value into DX:AX, found keypad |
@@ -593,18 +593,18 @@ fixture appears here so its verdict is traceable to the program that caused it.
 | round-trip | asm | 8086 | i8086_counter | refused | refused (refused): line N: the "…" statement is not lifted yet (displays, tones, PWM, keypad, broadcast and " |
 | round-trip | asm | 8086 | i8086_events | refused | lift-fail: line N: expected a statement anchor (`…`, `…`, …), found label BW_HAT4 |
 | round-trip | asm | 8086 | i8086_keypad | refused | lift-fail: line N: expected a value into DX:AX, found keypad |
-| native | asm | 8086 | hello | refused | refused (foreign): no Brickwright anchors found: this reader lifts programs the ▶ button lowered, not hand-wr |
-| native | asm | 8086 | loop | refused | refused (foreign): no Brickwright anchors found: this reader lifts programs the ▶ button lowered, not hand-wr |
-| native | asm | 8086 | hex | refused | refused (foreign): no Brickwright anchors found: this reader lifts programs the ▶ button lowered, not hand-wr |
-| native | asm | 8086 | fibonacci | refused | refused (foreign): no Brickwright anchors found: this reader lifts programs the ▶ button lowered, not hand-wr |
-| native | asm | 8086 | reverse | refused | refused (foreign): no Brickwright anchors found: this reader lifts programs the ▶ button lowered, not hand-wr |
-| native | asm | 8086 | colour | refused | refused (foreign): no Brickwright anchors found: this reader lifts programs the ▶ button lowered, not hand-wr |
-| native | asm | 8086 | rep-copy | refused | refused (foreign): no Brickwright anchors found: this reader lifts programs the ▶ button lowered, not hand-wr |
-| native | asm | 8086 | pins | refused | refused (foreign): no Brickwright anchors found: this reader lifts programs the ▶ button lowered, not hand-wr |
-| native | asm | 8086 | keys | refused | refused (foreign): no Brickwright anchors found: this reader lifts programs the ▶ button lowered, not hand-wr |
-| native | asm | 8086 | mode13 | refused | refused (foreign): no Brickwright anchors found: this reader lifts programs the ▶ button lowered, not hand-wr |
-| native | asm | 8086 | ether | refused | refused (foreign): no Brickwright anchors found: this reader lifts programs the ▶ button lowered, not hand-wr |
-| native | asm | 8086 | ether2 | refused | refused (foreign): no Brickwright anchors found: this reader lifts programs the ▶ button lowered, not hand-wr |
+| native | asm | 8086 | hello | refused | refused (foreign): no CrispWright anchors found: this reader lifts programs the ▶ button lowered, not hand-wr |
+| native | asm | 8086 | loop | refused | refused (foreign): no CrispWright anchors found: this reader lifts programs the ▶ button lowered, not hand-wr |
+| native | asm | 8086 | hex | refused | refused (foreign): no CrispWright anchors found: this reader lifts programs the ▶ button lowered, not hand-wr |
+| native | asm | 8086 | fibonacci | refused | refused (foreign): no CrispWright anchors found: this reader lifts programs the ▶ button lowered, not hand-wr |
+| native | asm | 8086 | reverse | refused | refused (foreign): no CrispWright anchors found: this reader lifts programs the ▶ button lowered, not hand-wr |
+| native | asm | 8086 | colour | refused | refused (foreign): no CrispWright anchors found: this reader lifts programs the ▶ button lowered, not hand-wr |
+| native | asm | 8086 | rep-copy | refused | refused (foreign): no CrispWright anchors found: this reader lifts programs the ▶ button lowered, not hand-wr |
+| native | asm | 8086 | pins | refused | refused (foreign): no CrispWright anchors found: this reader lifts programs the ▶ button lowered, not hand-wr |
+| native | asm | 8086 | keys | refused | refused (foreign): no CrispWright anchors found: this reader lifts programs the ▶ button lowered, not hand-wr |
+| native | asm | 8086 | mode13 | refused | refused (foreign): no CrispWright anchors found: this reader lifts programs the ▶ button lowered, not hand-wr |
+| native | asm | 8086 | ether | refused | refused (foreign): no CrispWright anchors found: this reader lifts programs the ▶ button lowered, not hand-wr |
+| native | asm | 8086 | ether2 | refused | refused (foreign): no CrispWright anchors found: this reader lifts programs the ▶ button lowered, not hand-wr |
 | native | c | 8051 | stc12-blink | degraded | inferred DEVICE STC89C52RC from <8051.h>; no clock #define found; polarity of "…" is unknown; statement dropped (not representable as a block): __asm nop __endasm |
 | native | c | arduino | atmega328p-blink | degraded | inferred DEVICE ATMEGA328P from <avr/io.h>; no clock #define found; no pins found; statement dropped (not representable as a block): __asm__ __volatile__ ( "…" ) |
 

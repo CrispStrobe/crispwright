@@ -4,7 +4,7 @@
 
 The Microtronic learner-instruction model and Circuits panel are implemented,
 tested together in the production application, and merged into their owning
-engine and UI repositories. Brickwright main adopted those same package pins
+engine and UI repositories. CrispWright main adopted those same package pins
 in [PR #1845](https://github.com/CrispStrobe/crispwright/pull/1845).
 
 The remaining host acceptance work is in

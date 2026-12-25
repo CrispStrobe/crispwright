@@ -9,6 +9,7 @@ import {ARCADE_PALETTE, decodeMkcdImage} from '../../../overlay/scratch-gui/src/
 import {BUILTIN_IMAGES} from '../../../overlay/scratch-gui/src/lib/bw-makecode/arcade-builtin-images.js';
 import {parseTileAssetEntries} from '../../../overlay/scratch-gui/src/lib/bw-makecode/tile-assets.js';
 import {createFixedImageResourceMaterializer} from '../../../overlay/scratch-gui/src/lib/bw-makecode/fixed-jres-images.js';
+import {EXTENSION_DIRECTORY, isArcadeIgnoredPackage, isArcadeSourceExtension, lockedExtensionOptions, resolveArcadeExtensions} from './extensions.mjs';
 import {toImgLiteral} from '../../../overlay/scratch-gui/src/lib/bw-makecode/pixel-image.js';
 
 const requireGui = createRequire(new URL('../../../packages/scratch-gui/package.json', import.meta.url));
@@ -17,27 +18,55 @@ const ts = requireGui('typescript');
 const SOURCE = /^(?:(?!pxt_modules\/)[A-Za-z0-9_][A-Za-z0-9_.-]*\/)*[A-Za-z0-9_][A-Za-z0-9_.-]*\.ts$/;
 const pythonLocation = Symbol('pythonLocation');
 const legacyGallerySources = Symbol('legacyGallerySources');
+const authoredManifest = Symbol('authoredManifest');
+const isExtensionFile = name => name.startsWith(EXTENSION_DIRECTORY);
 const PYTHON_SOURCE = /^[A-Za-z0-9][A-Za-z0-9_.-]*\.py$/;
 const COMPANION = /\.g\.ts$/;
 const GALLERY = /^[A-Za-z0-9][A-Za-z0-9_.-]*\.jres$/;
 const GENERATED_GALLERY = /\.g\.jres$/;
 const FIXED_IMAGE_FACTORY = /image\s*\.\s*ofBuffer\s*\(\s*hex``\s*\)/g;
-const BUILTIN_DEPENDENCIES = new Set(['device', 'animation', 'controller', 'multiplayer', 'color-coded-tilemap', 'sprite-scaling', 'browser-events']);
+const BUILTIN_DEPENDENCIES = new Set(['device', 'color', 'animation', 'controller', 'multiplayer', 'color-coded-tilemap', 'sprite-scaling', 'browser-events', 'darts']);
 export const ARCADE_TIMERS_SPEC = 'github:microsoft/arcade-timers#v1.1.0';
 export const ARCADE_TILEMAPS_SPEC = 'github:microsoft/pxt-tilemaps#v1.12.0';
+export const isArcadeTilemapsDependency = (name, spec) => (name === 'tilemaps' || name === 'pxt-tilemaps') &&
+    (spec === ARCADE_TILEMAPS_SPEC || spec === 'github:microsoft/pxt-tilemaps' || spec === 'github:microsoft/pxt-tilemaps/');
 export const ARCADE_BACKGROUND_SCROLL_SPEC = 'github:microsoft/arcade-background-scroll#v0.1.2';
+const BACKGROUND_SCROLL_ALIAS = 'github:microsoft/arcade-background-scroll/';
+export const isArcadeBackgroundScrollDependency = spec =>
+    spec === ARCADE_BACKGROUND_SCROLL_SPEC || spec === BACKGROUND_SCROLL_ALIAS;
 export const ARCADE_TEXT_SPEC = 'github:microsoft/arcade-text#v1.3.0';
-const STATUS_BAR_VERSIONS = new Set(['v0.4.1', 'v0.4.2',
+export const ARCADE_COLOR_SPEC = 'github:jwunderl/pxt-color#v0.2.3';
+export const ARCADE_COLOR_V013_SPEC = 'github:jwunderl/pxt-color#v0.1.3';
+export const ARCADE_COLOR_V021_SPEC = 'github:jwunderl/pxt-color#v0.2.1';
+export const isArcadeColorDependency = spec =>
+    spec === ARCADE_COLOR_SPEC || spec === ARCADE_COLOR_V013_SPEC || spec === ARCADE_COLOR_V021_SPEC;
+export const ARCADE_SPRITE_UTIL_SPEC = 'github:jwunderl/arcade-sprite-util#v0.4.1';
+export const ARCADE_SPRITE_UTIL_LEGACY_SPECS = [
+    'github:jwunderl/arcade-sprite-util#v0.2.0',
+    'github:jwunderl/arcade-sprite-util#v0.2.4'
+];
+export const isArcadeSpriteUtilDependency = spec =>
+    spec === ARCADE_SPRITE_UTIL_SPEC || ARCADE_SPRITE_UTIL_LEGACY_SPECS.includes(spec);
+export const ARCADE_SPRITE_DATA_SPEC = 'github:microsoft/arcade-sprite-data#v0.2.1';
+export const ARCADE_SPRITE_DATA_LEGACY_SPEC = 'github:microsoft/arcade-sprite-data#v0.1.0';
+export const isArcadeSpriteDataDependency = spec =>
+    spec === ARCADE_SPRITE_DATA_SPEC || spec === ARCADE_SPRITE_DATA_LEGACY_SPEC;
+const LEGACY_STATUS_BAR_VERSIONS = new Set(['v0.2.10', '6177e118b46167166c62804308b1d6336266a17f']);
+const statusBarVersion = spec => /^github:jwunderl\/pxt-status-bar#(.+)$/i.exec(spec)?.[1];
+export const usesLegacyArcadeStatusBar = spec => LEGACY_STATUS_BAR_VERSIONS.has(statusBarVersion(spec));
+const STATUS_BAR_VERSIONS = new Set([...LEGACY_STATUS_BAR_VERSIONS, 'v0.4.1', 'v0.4.2',
     'efcd376357ae7215e65616a11283e03bceaa7fa2', '917b24b4a9b61b581734b2d44cd418f211a55586']);
-const supportedDependency = (name, version) => {
-    if (BUILTIN_DEPENDENCIES.has(name)) return version === '*';
+export const isArcadeHostDependency = (name, version) => {
+    if (BUILTIN_DEPENDENCIES.has(name) || name === 'sevenseg') return version === '*';
+    if (name === 'Color Fading') return isArcadeColorDependency(version);
     if (name === 'Timers') return version === ARCADE_TIMERS_SPEC;
-    if (name === 'tilemaps') return version === ARCADE_TILEMAPS_SPEC;
+    if (isArcadeTilemapsDependency(name, version)) return true;
     if (name === 'arcade-text') return version === ARCADE_TEXT_SPEC;
-    if (name === 'arcade-background-scroll') return version === ARCADE_BACKGROUND_SCROLL_SPEC;
+    if (name === 'arcade-sprite-data') return isArcadeSpriteDataDependency(version);
+    if (name === 'arcade-sprite-util') return isArcadeSpriteUtilDependency(version);
+    if (name === 'arcade-background-scroll') return isArcadeBackgroundScrollDependency(version);
     if (name !== 'pxt-status-bar' || typeof version !== 'string') return false;
-    const match = /^github:jwunderl\/pxt-status-bar#(.+)$/i.exec(version);
-    return Boolean(match && STATUS_BAR_VERSIONS.has(match[1]));
+    return STATUS_BAR_VERSIONS.has(statusBarVersion(version));
 };
 const PROJECT_METADATA = new Set(['pxt.json', 'main.blocks', 'assets.json', 'tsconfig.json', 'tutorial-info-cache.json', '_history']);
 const MARKDOWN = /^(?:[A-Za-z0-9_][A-Za-z0-9_.-]*\/)*[A-Za-z0-9_][A-Za-z0-9_.-]*\.md$/;
@@ -56,6 +85,7 @@ function readRecord (text, filename) {
 }
 
 const EMPTY_FACTORY = /^helpers\._registerFactory\(\s*"(?:song|json)"\s*,\s*function\s*\(\s*name\s*:\s*string\s*\)\s*\{\s*switch\s*\(\s*helpers\.stringTrim\(name\)\s*\)\s*\{\s*\}\s*return\s+null\s*;\s*\}\s*\)\s*;?$/;
+const EMPTY_IMAGE_FACTORY = new RegExp(EMPTY_FACTORY.source.replace('song|json', 'song|json|animation'));
 const TILE_FACTORY = /^helpers\._registerFactory\(\s*"tile"\s*,/;
 
 function omitGeneratedFactories (source, pattern, namespace) {
@@ -174,9 +204,57 @@ function legacyEmptyTilemaps (source) {
     return {source, names};
 }
 
+// Some PXT versions also registered every project tile as an image, in a first
+// myImages namespace of the tilemap companion. Return those images by name and
+// the remaining companion when each one is a tile of the gallery.
+function legacyTileImages (source, tiles) {
+    const unchanged = {source, images: new Map()};
+    if (!tiles.length || typeof source !== 'string' || !source.includes('namespace myImages')) return unchanged;
+    const file = ts.createSourceFile('tilemap.g.ts', source, ts.ScriptTarget.Latest, true);
+    const [block] = file.statements;
+    if (file.parseDiagnostics.length || !block || !ts.isModuleDeclaration(block) || block.name.getText(file) !== 'myImages' ||
+        !block.body || !ts.isModuleBlock(block.body)) return unchanged;
+    const [factory, ...others] = block.body.statements;
+    if (!factory || !ts.isExpressionStatement(factory) || !ts.isCallExpression(factory.expression) ||
+        !others.every(member => EMPTY_IMAGE_FACTORY.test(member.getText(file)))) return unchanged;
+    const [kind, callback] = factory.expression.arguments;
+    if (factory.expression.expression.getText(file) !== 'helpers._registerFactory' || factory.expression.arguments.length !== 2 ||
+        !ts.isStringLiteral(kind) || kind.text !== 'image' || !ts.isFunctionExpression(callback)) return unchanged;
+    const [branch, last] = callback.body.statements;
+    if (callback.body.statements.length !== 2 || !ts.isSwitchStatement(branch) ||
+        branch.expression.getText(file) !== 'helpers.stringTrim(name)' || last.getText(file) !== 'return null;') return unchanged;
+    const images = new Map(), remaining = [...tiles];
+    let names = [];
+    for (const clause of branch.caseBlock.clauses) {
+        if (!ts.isCaseClause(clause) || !ts.isStringLiteral(clause.expression) || clause.statements.length > 1) return unchanged;
+        names.push(clause.expression.text);
+        const [result] = clause.statements;
+        if (!result) continue;
+        const art = ts.isReturnStatement(result) && result.expression;
+        if (!art || !ts.isTaggedTemplateExpression(art) || art.tag.getText(file) !== 'img' ||
+            !ts.isNoSubstitutionTemplateLiteral(art.template)) return unchanged;
+        const pixels = art.template.text.replace(/\s/g, '').replace(/\./g, '0');
+        const index = remaining.findIndex(({tile, names: expected}) => expected.length === names.length &&
+            expected.every(id => names.includes(id)) &&
+            Array.from(tile.pixels, pixel => pixel.toString(16)).join('') === pixels);
+        if (index < 0) return unchanged;
+        for (const id of names) images.set(id, remaining[index].tile);
+        remaining.splice(index, 1);
+        names = [];
+    }
+    if (names.length || remaining.length) return unchanged;
+    return {source: source.slice(block.end), images};
+}
+
+function galleryTiles (source) {
+    const gallery = JSON.parse(source);
+    return parseTileAssetEntries(source).map(({key, tile}) => ({tile,
+        names: [...new Set([gallery[key].id ?? key, gallery[key].displayName].filter(Boolean))]}));
+}
+
 function matchesGeneratedCompanion (saved, expected, gallery) {
     if (typeof expected !== 'string') return false;
-    const legacy = normalizeLegacyTilemapFactory(saved);
+    const legacy = normalizeLegacyTilemapFactory(legacyTileImages(saved, galleryTiles(JSON.stringify(gallery))).source);
     const normalized = generatedTokens(omitGeneratedFactories(legacyEmptyTilemaps(legacy.source).source, EMPTY_FACTORY));
     const canonical = omitGeneratedFactories(expected, EMPTY_FACTORY);
     if (normalized === generatedTokens(canonical)) return true;
@@ -253,7 +331,7 @@ async function prepareLegacyGalleries (manifestPath, projectFiles) {
     if (!helpers.length) return;
     const original = {...projectFiles, 'pxt.json': JSON.stringify({...config, testFiles: []})};
     const {resolveProjectInputs} = await import('../../lib/pxt-node.mjs');
-    const resolved = await resolveProjectInputs('arcade', original);
+    const resolved = await resolveProjectInputs('arcade', original, lockedExtensionOptions);
     if (!resolved.runtimeConfig.palette || resolved.runtimeConfig.palette.length !== ARCADE_PALETTE.length ||
         resolved.runtimeConfig.palette.some((color, index) => index > 0 && color.toLowerCase() !== ARCADE_PALETTE[index])) {
         throw new Error(`${manifestPath}: Legacy Arcade galleries require the default Arcade palette.`);
@@ -272,18 +350,31 @@ async function prepareLegacyGalleries (manifestPath, projectFiles) {
     projectFiles[legacyGallerySources] = sources;
 }
 
-export async function readArcadeProbeInput (manifestPath, readSource) {
-    if (!readSource) {
-        const root = await realpath(dirname(manifestPath));
-        readSource = async path => {
-            const resolved = await realpath(path);
-            const local = relative(root, resolved);
-            if (isAbsolute(local) || local === '..' || local.startsWith('..' + sep)) {
-                throw new Error(`${path}: Project file must stay under its manifest directory.`);
-            }
-            return readFile(resolved, 'utf8');
-        };
+async function projectReader (manifestPath) {
+    const root = await realpath(dirname(manifestPath));
+    return async path => {
+        const resolved = await realpath(path);
+        const local = relative(root, resolved);
+        if (isAbsolute(local) || local === '..' || local.startsWith('..' + sep)) {
+            throw new Error(`${path}: Project file must stay under its manifest directory.`);
+        }
+        return readFile(resolved, 'utf8');
+    };
+}
+
+/** A project's manifest and declared files as written, for pinned PXT to judge. */
+export async function readAuthoredProject (manifestPath) {
+    const readSource = await projectReader(manifestPath);
+    const files = {'pxt.json': await readSource(manifestPath)};
+    const {files: names = [], testFiles = []} = readRecord(files['pxt.json'], manifestPath);
+    for (const name of [...names, ...testFiles]) {
+        files[name] = await readSource(join(dirname(manifestPath), name));
     }
+    return files;
+}
+
+export async function readArcadeProbeInput (manifestPath, readSource) {
+    readSource ??= await projectReader(manifestPath);
     const raw = await readSource(manifestPath);
     const config = readRecord(raw, manifestPath);
     const files = config.files;
@@ -298,11 +389,14 @@ export async function readArcadeProbeInput (manifestPath, readSource) {
         throw new Error(`${manifestPath}: Expected an Arcade dependencies object.`);
     }
     const unsupportedDependencies = Object.entries(dependencies)
-        .filter(([name, version]) => !supportedDependency(name, version));
+        .filter(([name, version]) => !isArcadeHostDependency(name, version) &&
+        !isArcadeIgnoredPackage(name, version) && !isArcadeSourceExtension(name, version));
+    const extensions = unsupportedDependencies.length ? null : resolveArcadeExtensions(dependencies, isArcadeHostDependency);
+    unsupportedDependencies.push(...extensions?.unsupported ?? []);
     if (unsupportedDependencies.length) {
         const unsupported = unsupportedDependencies.map(([name, version]) =>
             `${JSON.stringify(name)} ${JSON.stringify(version)}`).join(', ');
-        throw Object.assign(new Error(`${manifestPath}: The Linux Arcade probe supports only the bundled device, animation, controller, multiplayer, color-coded-tilemap and sprite-scaling dependencies, pinned pxt-status-bar versions, Arcade Text v1.3.0, Tilemaps v1.12.0, Timers v1.1.0 and Background Scroll v0.1.2. Unsupported dependencies: ${unsupported}.`),
+        throw Object.assign(new Error(`${manifestPath}: The Linux Arcade probe supports only the pinned bundled dependencies (${[...BUILTIN_DEPENDENCIES].join(', ')}), unused sevenseg imports, pinned pxt-status-bar versions, Arcade Text v1.3.0, Tilemaps v1.12.0, Timers v1.1.0, Background Scroll v0.1.2, Sprite Utils v0.2.0, v0.2.4 or v0.4.1, Sprite Data v0.1.0 or v0.2.1, Color Fading v0.1.3, v0.2.1 or v0.2.3, and the extensions in extension-lock.json. Unsupported dependencies: ${unsupported}.`),
             {unsupportedDependencies});
     }
     const projectFiles = Object.create(null);
@@ -317,7 +411,7 @@ export async function readArcadeProbeInput (manifestPath, readSource) {
         if (!imageResource && !authoredSource && !pythonSource && !metadata) {
             throw new Error(`${manifestPath}: Unsupported Linux Arcade project file ${JSON.stringify(name)}.`);
         }
-        if (name === 'pxt.json') continue;
+        if (name === 'pxt.json') continue; // gate-shapes-allow (SILENT-SKIP): the manifest is already read and checked above.
         const path = join(dirname(manifestPath), name);
         if ((authoredSource || pythonSource) && config.fileDependencies && Object.hasOwn(config.fileDependencies, name)) {
             throw new Error(`${path}: Conditional project source requires resolved package file dependencies.`);
@@ -334,7 +428,7 @@ export async function readArcadeProbeInput (manifestPath, readSource) {
         // describe a different program and must never reach the native backend.
         const python = projectFiles['main.py'].replace(/\r\n?/g, '\n');
         const result = await compile('arcade', {...projectFiles, 'pxt.json': JSON.stringify(pythonConfig),
-            'main.py': python, 'main.ts': ''});
+            'main.py': python, 'main.ts': ''}, lockedExtensionOptions);
         // PXT emits just binary.js for whitespace-only Python. Preserve the
         // empty entry without falling back to the saved TypeScript companion.
         const generated = result.outfiles?.['main.ts'] ?? (python.trim() ? undefined : '');
@@ -361,6 +455,14 @@ export async function readArcadeProbeInput (manifestPath, readSource) {
             files: pythonConfig.files.filter(name => name !== 'main.py')});
     }
     await prepareLegacyGalleries(manifestPath, projectFiles);
+    if (extensions.order.length) {
+        // PXT compiles each package before the packages that use it, then the project.
+        const authored = JSON.parse(projectFiles['pxt.json']);
+        projectFiles[authoredManifest] = projectFiles['pxt.json'];
+        Object.assign(projectFiles, extensions.files);
+        projectFiles['pxt.json'] = JSON.stringify({...extensions.palette && {palette: extensions.palette}, ...authored, files: [...extensions.order, ...authored.files],
+            dependencies: {...extensions.hostDependencies, ...authored.dependencies}});
+    }
     return projectFiles;
 }
 
@@ -371,7 +473,7 @@ export async function readArcadeProbeProject (manifestPath, readSource) {
 }
 
 export async function verifyArcadeProbeCompanions (manifestPath, projectFiles) {
-    const config = JSON.parse(projectFiles['pxt.json']);
+    const config = JSON.parse(projectFiles[authoredManifest] ?? projectFiles['pxt.json']);
     const files = config.files;
     const companions = files.filter(name => COMPANION.test(name));
     if (companions.length) {
@@ -380,14 +482,14 @@ export async function verifyArcadeProbeCompanions (manifestPath, projectFiles) {
                 throw new Error(`${manifestPath}: Generated companion ${name} needs a declared matching JRES file.`);
             }
         }
-        const original = {...projectFiles};
+        const original = Object.fromEntries(Object.entries(projectFiles).filter(([name]) => !isExtensionFile(name)));
         for (const name of companions) delete original[name];
         // The native application reads the production file list. An old PXT
         // target tries to patch absent test files before returning generated
         // resources if their names are carried into this derived manifest.
         original['pxt.json'] = JSON.stringify({...config, testFiles: [], files: files.filter(name => !COMPANION.test(name))});
         const {resolveProjectInputs} = await import('../../lib/pxt-node.mjs');
-        const {generatedRootFiles} = await resolveProjectInputs('arcade', original);
+        const {generatedRootFiles} = await resolveProjectInputs('arcade', original, lockedExtensionOptions);
         for (const name of companions) {
             const galleryName = name.replace(/\.ts$/, '.jres');
             const gallery = readRecord(projectFiles[galleryName], join(dirname(manifestPath), galleryName));
@@ -400,11 +502,16 @@ export async function verifyArcadeProbeCompanions (manifestPath, projectFiles) {
     return {};
 }
 
+export function preparedArcadeLegacySources (projectFiles) {
+    return Object.fromEntries(projectFiles[legacyGallerySources] ?? []);
+}
+
 export function arcadeProjectSources (source, filename, projectFiles) {
     if (!projectFiles) return [{source, filename}];
     const {files} = JSON.parse(projectFiles['pxt.json'] || '{"files":["main.ts"]}');
     // The pinned Arcade compiler places main.ts after the helper scripts.
-    const helpers = files.filter(name => name !== 'main.ts' && SOURCE.test(name) && !COMPANION.test(name));
+    const helpers = files.filter(name => name !== 'main.ts' && (SOURCE.test(name) || isExtensionFile(name) && name.endsWith('.ts')) &&
+        !COMPANION.test(name));
     const python = projectFiles[pythonLocation];
     const barePython = python && filename.endsWith('.py');
     const legacy = projectFiles[legacyGallerySources];
@@ -418,6 +525,7 @@ export function arcadeProjectSources (source, filename, projectFiles) {
 export function arcadeProjectAssetLookup (projectFiles) {
     const galleries = Object.create(null);
     const animationGalleries = [];
+    const tileImages = new Map();
     const mapGalleries = Object.create(null);
     const tilemaps = new Map(), tiles = new Map(), unavailableTilemaps = new Set();
     const order = projectFiles?.['pxt.json'] ? JSON.parse(projectFiles['pxt.json']).files : Object.keys(projectFiles || {});
@@ -430,7 +538,9 @@ export function arcadeProjectAssetLookup (projectFiles) {
         const gallery = readRecord(source, filename);
         const maps = Object.values(gallery).filter(entry => entry?.mimeType === 'application/mkcd-tilemap');
         const companion = projectFiles[filename.replace(/\.jres$/, '.ts')];
-        const legacy = normalizeLegacyTilemapFactory(companion);
+        const older = legacyTileImages(companion, galleryTiles(source));
+        for (const [name, image] of older.images) tileImages.set(name, image);
+        const legacy = normalizeLegacyTilemapFactory(older.source);
         if (maps.length) {
             const {names} = legacyEmptyTilemaps(legacy.source);
             for (const name of names) unavailableTilemaps.add(name);
@@ -484,7 +594,12 @@ export function arcadeProjectAssetLookup (projectFiles) {
             if (!asset && diagnostics.length) throw new Error(diagnostics.join(' '));
             return asset;
         },
-        lookup: (kind, key) => (kind === 'tile' ? tileFactories : images).lookup(kind, key),
+        lookup(kind, key) {
+            if (kind === 'tile') return tileFactories.lookup(kind, key);
+            const image = images.lookup(kind, key), tile = tileImages.get(key);
+            // Which of two factories answers depends on their authored order.
+            return image && tile ? null : image || tile || null;
+        },
         tilemap: key => tilemaps.get(key),
         unavailableTilemap: key => unavailableTilemaps.has(key),
         tileImage: id => tiles.get(id) || (Object.hasOwn(BUILTIN_IMAGES, id) ? decodeMkcdImage(BUILTIN_IMAGES[id]) : null)

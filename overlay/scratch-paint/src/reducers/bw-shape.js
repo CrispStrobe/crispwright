@@ -1,7 +1,7 @@
 import log from '../log/log';
 
 /**
- * Brickwright: parameters for the parametric shape tools — the rounded rectangle's corner radius,
+ * CrispWright: parameters for the parametric shape tools — the rounded rectangle's corner radius,
  * the polygon's side count, and the star's point count and waist.
  *
  * The corner radius is in COSTUME (SVG) units, the same units the transform panel shows and the

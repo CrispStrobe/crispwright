@@ -31,7 +31,7 @@ export async function verifyCrispBasicProductionAssets({
     const directory = resolve(buildRoot);
     const manifestBytes = await readFile(join(directory, 'brickwright-build.json'));
     const build = JSON.parse(manifestBytes);
-    assert.equal(build.schema, 2, 'Expected the production Brickwright build identity');
+    assert.equal(build.schema, 2, 'Expected the production CrispWright build identity');
     assert.equal(build.product, 'Brickwright');
     assert.match(build.commit, /^[0-9a-f]{7}$/, 'Production qualification requires a known source commit');
     assert.ok(Number.isFinite(Date.parse(build.builtAt)), 'Production build time is missing');

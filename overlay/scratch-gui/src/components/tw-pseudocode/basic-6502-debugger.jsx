@@ -515,7 +515,7 @@ const Basic6502Debugger = React.forwardRef(function Basic6502Debugger (
     const [selection, setSelection] = React.useState('source');
     const backend = electron ? selection : 'source';
     const compiled = backend !== 'source';
-    const backends = {source: t.source, 'wasm32-wasi': 'Wasm · WASI', 'wasm32-brickwright': 'Wasm · Brickwright'};
+    const backends = {source: t.source, 'wasm32-wasi': 'Wasm · WASI', 'wasm32-brickwright': 'Wasm · CrispWright'};
     const isolated = globalThis.crossOriginIsolated === true && typeof SharedArrayBuffer === 'function';
     const unavailable = [!compilerAvailable && t.noCompiler, !isolated && t.noIsolation].filter(Boolean).join(' ');
     const savedBackend = checkpoint?.backend || 'source';

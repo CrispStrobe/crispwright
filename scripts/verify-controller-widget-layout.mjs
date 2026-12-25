@@ -3,7 +3,7 @@ import {chromium} from 'playwright';
 import {selectRightPaneView} from './lib/right-pane-view.mjs';
 
 const url = process.argv[2];
-if (!url) throw new Error('Supply the local Brickwright build URL.');
+if (!url) throw new Error('Supply the local CrispWright build URL.');
 const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
 try {
     const page = await browser.newPage({viewport: {width: 1700, height: 1000}});
@@ -25,7 +25,7 @@ try {
     await page.getByRole('button', {name: 'text', exact: true}).click();
     await card.waitFor();
     await page.evaluate(() => {
-        window.__widgetPanel = window.__brickwrightStore.getState().scratchGui.vm.runtime.controllerPanel;
+        window.__widgetPanel = window.__crispwrightStore.getState().scratchGui.vm.runtime.controllerPanel;
         window.__widgetPanel.setWidgetLayout('text1', {x: 40, y: 80, w: 120, h: 64});
         window.__widgetSaves = 0;
         window.addEventListener('bw-controller-changed', () => window.__widgetSaves++);

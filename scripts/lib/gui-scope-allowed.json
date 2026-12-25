@@ -426,6 +426,7 @@
       "test/makecode-arcade-scene-constants.test.mjs",
       "test/makecode-arcade-scene-flags-controller.test.mjs",
       "test/makecode-arcade-scene-registrations.test.mjs",
+      "test/makecode-arcade-scenes-import.test.mjs",
       "test/makecode-arcade-scenes.test.mjs",
       "test/makecode-arcade-screen-paint.test.mjs",
       "test/makecode-arcade-script-host-export.test.mjs",

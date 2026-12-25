@@ -1,4 +1,4 @@
-/* Shared light/dark surfaces for Brickwright chrome. CAD uses matching SDK tokens. */
+/* Shared light/dark surfaces for CrispWright chrome. CAD uses matching SDK tokens. */
 :root {--bw-bg:#f3f7fc;--bw-panel:#fff;--bw-surface:#edf3fb;--bw-text:#26374d;--bw-muted:#52657d;--bw-border:#758ba7;--bw-accent:#075eb7}
 :root[data-bw-color-mode=dark] {color-scheme:dark;--bw-bg:#101a24;--bw-panel:#17232e;--bw-surface:#233543;--bw-text:#edf3fa;--bw-muted:#bacbdc;--bw-border:#64809c;--bw-accent:#9ac8ff}
 :root[data-bw-color-mode=dark] body,

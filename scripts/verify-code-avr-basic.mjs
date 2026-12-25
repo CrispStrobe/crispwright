@@ -5,7 +5,7 @@ import {selectCodeLanguage} from './lib-code-actions.mjs';
 import {typeIntoEditor} from './lib/type-into-editor.mjs';
 
 const [url, compiler] = process.argv.slice(2);
-assert.ok(url && compiler, 'Pass the assembled Brickwright URL and AVR BASIC compiler base URL.');
+assert.ok(url && compiler, 'Pass the assembled CrispWright URL and AVR BASIC compiler base URL.');
 const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
 try {
     const page = await browser.newPage({viewport: {width: 1600, height: 980}, locale: 'en-US', serviceWorkers: 'block'});
@@ -102,10 +102,10 @@ try {
             for (const [title, expected] of [['Drive PB5 high', [true]], ['Pulse PB5 for 250 milliseconds', [true, false]]]) {
                 await page.getByTestId('bw-code-examples-trigger').click();
                 await examples.getByRole('button', {name: title, exact: true}).click();
-                await page.waitForFunction(() => window.__brickwrightStore?.getState().scratchGui.vm.runtime
+                await page.waitForFunction(() => window.__crispwrightStore?.getState().scratchGui.vm.runtime
                     .circuitBoard?.getLeds().includes('output-led'));
                 await page.evaluate(() => {
-                    const board = window.__brickwrightStore.getState().scratchGui.vm.runtime.circuitBoard;
+                    const board = window.__crispwrightStore.getState().scratchGui.vm.runtime.circuitBoard;
                     const transitions = [];
                     let previous = false;
                     const read = () => {
@@ -127,7 +127,7 @@ try {
                     await page.waitForFunction(end => window.__avrBasicLed.board.getTime() >= BigInt(end), deadline);
                     const observation = await page.evaluate(() => ({
                         transitions: window.__avrBasicLed.transitions,
-                        sameBoard: window.__avrBasicLed.board === window.__brickwrightStore.getState().scratchGui.vm.runtime.bwRunBoard,
+                        sameBoard: window.__avrBasicLed.board === window.__crispwrightStore.getState().scratchGui.vm.runtime.bwRunBoard,
                         dock: localStorage.getItem('bw-debug-dock')
                     }));
                     assert.deepEqual(observation.transitions, expected, title);
@@ -136,7 +136,7 @@ try {
                 } finally {
                     await page.getByRole('img', {name: 'Stop', exact: true}).click();
                     await page.waitForFunction(() => {
-                        const runtime = window.__brickwrightStore.getState().scratchGui.vm.runtime;
+                        const runtime = window.__crispwrightStore.getState().scratchGui.vm.runtime;
                         return !runtime.bwRunBoard && window.__avrBasicLed.board.ledBrightnessNow('output-led') <= 0.02;
                     });
                     await page.evaluate(() => {

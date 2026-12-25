@@ -8,11 +8,11 @@ editor adoption and later platforms separately.
 The source build uses the owner's `CrispStrobe/ack` fork at the repaired
 revision `c9155c3bca046bc09a1113477608cb454466515a`. All eight integer smoke
 fixtures built through the HTTP service and ran on the matching DOS and CP/M
-runners with bw-board `bc951049f`. This service is a
+runners with cw-board `bc951049f`. This service is a
 host cross-compiler; the returned program executes on the selected guest.
 A successful compilation is not an execution or live-endpoint qualification.
 
-Brickwright also bundles the **ACK WASM C → CP/M** pilot. That Code route
+CrispWright also bundles the **ACK WASM C → CP/M** pilot. That Code route
 compiles locally in a worker and emits a CP/M `.COM`. The native service
 continues to provide DOS86, Z80 bench ROM, Pascal, Modula-2 and ACK BASIC routes.
 The app's bundled package comes from ACK revision

@@ -3,13 +3,13 @@
  * duty-cycle average, not on/off (task B1, docs/OPEN-TASKS-2026-09-29.md).
  *
  * WHY. Firmware on an emulated timer (avr8js, rp2040js, the STM32F0 tier,
- * emu8051) already published real PWM edges, and bw-board's LED integrator
+ * emu8051) already published real PWM edges, and cw-board's LED integrator
  * averaged them. Hosts with no timer could only say "this pin is at N %", and
  * the board had nowhere to put it: the stc12 drivers' guarded `b.setPwm` hit no
- * method, and the MakeCode bridge drove `value >= 512`. bw-board's `setPwm`
+ * method, and the MakeCode bridge drove `value >= 512`. cw-board's `setPwm`
  * (spec-updates/set-pwm.md) now switches the pin itself.
  *
- * WHAT THIS HOLDS, at the pinned bw-board and bw-circuit-ui:
+ * WHAT THIS HOLDS, at the pinned cw-board and cw-circuit-ui:
  *  1. The MakeCode bridge (lib/bw-makecode/pin-drive.js, used by
  *     makecode-sim-pane.jsx) turns `analog write pin P0 to 256` into a 25 %
  *     LED on a real micro:bit board part, where the old rule read 0 mA.
@@ -18,7 +18,7 @@
  *     of the way from its 0 % reading to its 100 % reading, either polarity),
  *     over a denominator, so a walk that finds nothing cannot pass.
  *
- * MEASURED at two pins so it can fail: at bw-board d29c3482 (no setPwm) the
+ * MEASURED at two pins so it can fail: at cw-board d29c3482 (no setPwm) the
  * bridge falls back to the half-scale level (0.000 mA at 25 %) and part 2 has
  * no method to call; at the B1 pin both hold.
  */
@@ -31,7 +31,7 @@ import {loadCircuitModel} from '../scripts/lib/polarity-oracle.mjs';
 import {driveMakeCodeOutput, MAKECODE_ANALOG_HZ} from '../overlay/scratch-gui/src/lib/bw-makecode/pin-drive.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const BWB = path.join(ROOT, 'node_modules/bw-board/src');
+const BWB = path.join(ROOT, 'node_modules/cw-board/src');
 const {BoardImpl} = await import(path.join(BWB, 'board.js'));
 (await import(path.join(BWB, 'register-all.js'))).registerAllDevices();
 const {Circuit} = await loadCircuitModel(ROOT);

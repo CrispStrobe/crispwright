@@ -1,4 +1,4 @@
-// Build the Brickwright offline library pack (Option C — see PLAN.md §25).
+// Build the CrispWright offline library pack (Option C — see PLAN.md §25).
 //
 // Assembles the ONE-file CC BY-SA 2.0 pack the downloads-manager can grab
 // instead of ~1000 individual CDN requests: enumerate the library md5exts from
@@ -117,7 +117,7 @@ const run = async () => {
 
     // Attribution + license shipped inside the pack.
     await fsp.writeFile(path.join(outDir, 'CREDITS.txt'),
-        'Brickwright offline library pack\n\n' +
+        'CrispWright offline library pack\n\n' +
         'These costume, backdrop and sound files are Scratch "Support Materials",\n' +
         'licensed by the Scratch Foundation under Creative Commons\n' +
         'Attribution-ShareAlike 2.0 (CC BY-SA 2.0), per the Scratch Terms of Use\n' +

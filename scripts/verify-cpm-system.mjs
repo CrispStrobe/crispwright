@@ -285,7 +285,7 @@ try {
 // "Linux on RISC-V" row, its GPL licence line and source link, Run. The kernel,
 // initramfs and post-boot snapshot are fetched from brickwright-media-lab (raw
 // CDN at a pinned commit) and sha256-checked by the app before anything runs —
-// nothing GPL is in this build. Run OPENS AT THE PROMPT: bw-board restores the
+// nothing GPL is in this build. Run OPENS AT THE PROMPT: cw-board restores the
 // snapshot (a refusal would fall back to a cold boot and log it — that log is a
 // failure here), and the boot log is replayed into the lesson's TERMINAL
 // (xterm.js, linux-terminal.jsx). Then a person's keys are typed into it:

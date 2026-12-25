@@ -1,12 +1,12 @@
 # Open, run, and export MakeCode projects
 
-Use an editable MakeCode project for exchanging source, a Brickwright project
+Use an editable MakeCode project for exchanging source, a CrispWright project
 for editing the translated blocks, or firmware for a particular physical
 board. Each workflow has a different output.
 
 | What you want to do | Use |
 | --- | --- |
-| Open a project in Brickwright | **Code → Open** for a local file, or **MakeCode…** for a share link |
+| Open a project in CrispWright | **Code → Open** for a local file, or **MakeCode…** for a share link |
 | Run the retained MakeCode project | **Run in MakeCode simulator** when the original project and runtime are available |
 | Edit or play a translated Arcade game | **To blocks**, then the green flag and the Arcade view in **Controller** |
 | Open a project in a MakeCode editor | **To MakeCode** or **To MakeCode Arcade** to download a native `.mkcd` |
@@ -14,20 +14,20 @@ board. Each workflow has a different output.
 
 ## Open a project or cartridge
 
-1. Save your current Brickwright project. In **Code**, open a local
+1. Save your current CrispWright project. In **Code**, open a local
    `.mkcd`, `.pxt`, or MakeCode PNG cartridge. Firmware files such as
    `.hex` and `.uf2` can also carry a MakeCode project.
-2. Check the detected target and read the import report. If Brickwright
+2. Check the detected target and read the import report. If CrispWright
    reports that a firmware file has no embedded source, obtain the editable
    project or share link. When only a share link is available, choose
    **MakeCode…** and paste it. The share route fetches the project over the network.
 3. Keep the original file if you will compare translations or edit the
-   source in MakeCode later. Save the Brickwright workspace as an `.sb3`
+   source in MakeCode later. Save the CrispWright workspace as an `.sb3`
    to keep its project state.
 
 A regular image and a MakeCode PNG cartridge have different contents.
 The cartridge carries the project alongside the image. Some micro:bit
-`.hex` files carry MicroPython instead of MakeCode. When Brickwright
+`.hex` files carry MicroPython instead of MakeCode. When CrispWright
 extracts Python, use the matching Python simulation route in **Code**.
 
 ## Choose how to run it
@@ -59,7 +59,7 @@ unsupported or approximated behavior.
 Use **Firmware for the board** when the target and compiler assets are
 available. Arcade requires a board selection. Check the board model and the
 output format before following its bootloader procedure. If compilation
-needs a package or firmware base that Brickwright cannot supply, use the
+needs a package or firmware base that CrispWright cannot supply, use the
 native project in the target's MakeCode editor. See
 [hardware workflows](HARDWARE-WORKFLOWS.md) for the device side.
 
@@ -75,7 +75,7 @@ brickwright makecode to-sb3 test/fixtures/makecode/arcade-assets.hex \
 brickwright makecode to-project game.sb3 --target arcade -o game.mkcd
 ```
 
-Open `game.sb3` in Brickwright, edit the translated source in `game.bw`,
+Open `game.sb3` in CrispWright, edit the translated source in `game.bw`,
 or open `game.mkcd` in MakeCode Arcade. Read the diagnostics for each
 conversion. Supply `--target` for bare TypeScript and for export. When a
 download already identifies its target, the importer uses that target.

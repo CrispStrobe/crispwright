@@ -32,7 +32,7 @@ Three things follow, and each one has cost time:
    width where there is no scaling, so the same helper serves the desktop and the
    embedded cases. Implemented in
    [`overlay/scratch-gui/src/lib/touch-targets.js`](../overlay/scratch-gui/src/lib/touch-targets.js)
-   (`effectiveWidth`, `isTouchWidth`) and, for the designer, in bw-circuit-ui's
+   (`effectiveWidth`, `isTouchWidth`) and, for the designer, in cw-circuit-ui's
    `src/hooks/narrow-screen.js`. Both subscribe to changes: rotating a phone
    changes the answer, so a value read once at mount is wrong for the rest of
    the session.
@@ -175,7 +175,7 @@ on `html` in someone else's document would be the wrong default. If a host needs
 it, it can call `installTouchTargets()` itself — the function is exported and
 idempotent.
 
-The same boundary applies to bw-circuit-ui run standalone on its own dev server:
+The same boundary applies to cw-circuit-ui run standalone on its own dev server:
 it has the designer's own narrow-screen behaviour (the rail, the canvas floor),
 because that lives in the component, but not lite's tap-target floor, because
 that lives in lite's entry.
@@ -188,7 +188,7 @@ they are framed at 1024 and not held in a hand.
 
 ## The designer's three columns
 
-In bw-circuit-ui, `CircuitDesigner` renders a parts rail, the canvas, and an
+In cw-circuit-ui, `CircuitDesigner` renders a parts rail, the canvas, and an
 instruments column. Each declared its own minimum and none yielded:
 
 | column | minimum |
@@ -240,8 +240,8 @@ containment check on one axis is not a containment check.
 | `scripts/verify-phone-fit.mjs` | both orientations; visual width ≥ layout width (scaled, not cropped); every tab reachable |
 | `scripts/verify-phone-modal.mjs` | the overlay tracks the visible band, fitted *and* zoomed |
 | `scripts/verify-tap-targets.mjs` | no visible control under 24 CSS px; and flooring them did not widen the page |
-| bw-circuit-ui `scripts/verify-narrow-rail.mjs` | the bench fits the screen; the rail still opens; desktop unchanged |
-| bw-circuit-ui `scripts/verify-touch-pinch.mjs` | two-finger pinch and pan reach the canvas and the schematic |
+| cw-circuit-ui `scripts/verify-narrow-rail.mjs` | the bench fits the screen; the rail still opens; desktop unchanged |
+| cw-circuit-ui `scripts/verify-touch-pinch.mjs` | two-finger pinch and pan reach the canvas and the schematic |
 
 Two notes on writing gates for this surface.
 

@@ -21,11 +21,11 @@ const root = path.resolve(import.meta.dirname, '..');
 const output = path.join(root, 'docs/generated/LANGUAGE-DEVICE-MATRIX.md');
 const rel = p => path.relative(root, p).replaceAll(path.sep, '/');
 
-// T6: the bw-board oracle census at the pinned sha. A `needs` name is a census
+// T6: the cw-board oracle census at the pinned sha. A `needs` name is a census
 // row id; the row says whether CI runs the oracle (standing) or it was measured
 // once on a box (recorded), or is absent. Rendered beside every tier so a reader
 // can tell a 2a that CI re-verifies from one that rests on a dark oracle.
-const census = JSON.parse(fs.readFileSync(path.join(root, 'docs/generated/bw-board-census.json'), 'utf8'));
+const census = JSON.parse(fs.readFileSync(path.join(root, 'docs/generated/cw-board-census.json'), 'utf8'));
 const censusRow = id => census.rows.find(r => r.id === id);
 const needsText = f => {
     if (!f || !Array.isArray(f.needs) || !f.needs.length) return '';
@@ -104,7 +104,7 @@ A cell is **N** native (the language itself runs on the chip), **L** lowered (re
 dialect AST and re-emitted as something the chip runs natively), or both. Reach is computed
 from the device's shipped engines and transports, never typed per cell. _declared_ marks a
 shipped fact no gate in this repository re-derives from source. \`tier\` is the verification
-tier of the capability itself (bw-board \`VERIFICATION.md\` vocabulary), which is a different
+tier of the capability itself (cw-board \`VERIFICATION.md\` vocabulary), which is a different
 question from whether the row agrees with the code.
 
 ## The matrix (one column per chip family)
@@ -155,16 +155,16 @@ ${openRows.join('\n')}
 | --- | --- | --- | --- |
 ${nulls.join('\n')}
 
-## Oracles the tiers rest on (bw-board census at the pinned sha)
+## Oracles the tiers rest on (cw-board census at the pinned sha)
 
-Joined from \`docs/generated/bw-board-census.json\` (bw-board \`${census.source.sha.slice(0, 9)}\`, read ${census.source.read}).
-**standing** = bw-board's CI runs the oracle on every push (the census reports bw-board's gates only — a cell whose
+Joined from \`docs/generated/cw-board-census.json\` (cw-board \`${census.source.sha.slice(0, 9)}\`, read ${census.source.read}).
+**standing** = cw-board's CI runs the oracle on every push (the census reports cw-board's gates only — a cell whose
 standing check lives in lite's own CI, like the labwired heavy tier, says so in its row); **recorded** = CI does not run it,
-but the input ships in the pinned bw-board tree; **absent** = an optional input outside that tree (vectors, host tools,
+but the input ships in the pinned cw-board tree; **absent** = an optional input outside that tree (vectors, host tools,
 corpora: the census is a clean read and never counts them); a **service** row is reachability, never probed.
-The last column is bw-board's description AS AUTHORED: a stable string, not a re-measured fact.
+The last column is cw-board's description AS AUTHORED: a stable string, not a re-measured fact.
 
-| census id | kind | status in bw-board's CI | gates in bw-board | what (as authored) |
+| census id | kind | status in cw-board's CI | gates in cw-board | what (as authored) |
 | --- | --- | --- | --- | --- |
 ${referencedRows.map(r => `| ${r.id} | ${r.kind} | ${r.kind === 'service' ? (r.ciAvailable ? 'standing' : 'reachability only') : r.ciAvailable ? 'standing' : r.present ? 'recorded' : 'absent'} | ${r.gates.join('<br>')} | ${String(r.what).split('.')[0]}. |`).join('\n')}
 

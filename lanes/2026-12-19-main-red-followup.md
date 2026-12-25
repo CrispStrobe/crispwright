@@ -26,4 +26,20 @@ owners for three unwired modules, and the Arcade differential's stop on a
 posted guest error. Left with an owner decision: the device menu shadows in
 sb3-creator (PLAN task).
 
-**Status** Claimed 2026-12-19; round 3 open.
+Round 5 (2026-12-21) on branch `fix/main-red-5` for main's Build 50660735496
+(e4a62a6433), reproduced locally on f9d0b46748: the Arcade exporter read only
+inline text for fixed menu inputs, but sb3-creator now writes the extension's
+menu shadows, so every button registration was refused (the array frame,
+official-build and rotation proofs); 27 cw-board parts had no bw-parts
+profile; the new nRF24 CrispLib bench was not seated; the cw-circuit-ui pin
+redrew the four reviewed schematics and changed implicit ground; and the
+Stage machine-bus disposal ran before the ESP32-S040 input release on unmount.
+The PR's own CI (run 50718629138) then showed seven more unit failures that
+main had picked up from #2919 and #2928 since that Build: the CAD robot
+archives (repackaged for the motor-menu shadows), English aria-labels in the
+Lab Tools drawer, the Color Fading extension without a test program, two new
+gate-shape suspects and an unlisted native EEPROM gate, a firmware-intake
+test missing the `_syncStageMachineBus` stub, and an unref'd MCP budget timer
+that let the event loop exit mid-test. Fixed in 76268b9145.
+
+**Status** Claimed 2026-12-19; round 4 merged in #2921 (2026-12-20); round 5 merged in #2931 (2026-12-21); main's Build 50962648955 on 0cb84bce95 completed green 2026-12-22. Closed. Vercel production was found stuck on 6e8f065c (2026-11-14) by the deploy's shallow ancestry check; fixed in `deploy-daily.yml` on `docs/close-main-red`, tracked in PLAN until a run publishes.

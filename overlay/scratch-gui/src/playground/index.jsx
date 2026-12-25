@@ -1,5 +1,5 @@
 // Polyfills
-// Brickwright: three of upstream's four startup polyfills are gone. .browserslistrc
+// CrispWright: three of upstream's four startup polyfills are gone. .browserslistrc
 // floors at Chrome 63 / Edge 15 / Firefox 57 / Safari 11 / iOS 11, and every one
 // of those has Object.assign, Array.prototype.includes and Intl natively — the
 // `intl` package alone was 170 KiB of source in the boot vendor chunk, imported

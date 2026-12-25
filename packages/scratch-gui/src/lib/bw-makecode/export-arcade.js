@@ -1373,7 +1373,21 @@ class ArcadeEmitter {
     literalInput (b, name) {
         if(isArrayMenuSelector(b,name))return arrayMenuLiteral(this.target,b,name);
         const slot = b.inputs?.[name]?.[1];
-        return Array.isArray(slot) && [10, 11].includes(slot[0]) ? String(slot[1]) : null;
+        if (Array.isArray(slot)) return [10, 11].includes(slot[0]) ? String(slot[1]) : null;
+        return this.menuShadowLiteral(slot);
+    }
+
+    // A fixed menu choice saved as the extension's own menu shadow (the GUI
+    // palette and sb3-creator both write `arcade_menu_*` shadows for menu
+    // inputs). Only an unobscured shadow with its single field counts; a
+    // reporter dropped into the slot is not a literal.
+    menuShadowLiteral (id) {
+        const menu = typeof id === 'string' ? this.blocks?.[id] : null;
+        if (!menu || menu.shadow !== true || !/^[A-Za-z0-9]+_menu_/.test(String(menu.opcode))) return null;
+        const fields = Object.values(menu.fields || {});
+        if (fields.length !== 1 || !Array.isArray(fields[0])) return null;
+        const value = fields[0][0];
+        return typeof value === 'string' || typeof value === 'number' ? String(value) : null;
     }
 
     scrollerLayerSuffix(b) {
@@ -3486,9 +3500,11 @@ class ArcadeEmitter {
                 const button=this.literalInput(b,'BUTTON');
                 if(!['A','B','up','down','left','right'].includes(button)){push(`// ${this.note('Arcade button registration requires a fixed supported button')}`);return;}
                 if(b.opcode==='arcade_registerPlayerButtonHandler'){
+                    // The event is a menu shadow in current projects and an inline number in older ones.
+                    const eventInput=this.literalInput(b,'EVENT');
+                    const event={2049:'Pressed',2048:'Released',2054:'Repeated'}[this.literalNumber(b,'EVENT')??(eventInput===null?NaN:Number(eventInput))];
                     const player=this.literalNumber(b,'PLAYER'),enumButton={A:'A',B:'B',up:'Up',down:'Down',left:'Left',right:'Right'}[button];
                     if(!Number.isInteger(player)||player<1||player>4){push(`// ${this.note('Arcade player button registration requires fixed player 1 through 4')}`);return;}
-                    const event={2049:'Pressed',2048:'Released',2054:'Repeated'}[this.literalNumber(b,'EVENT')];
                     if(!event){push(`// ${this.note('Arcade player button registration requires a fixed supported event')}`);return;}
                     api=`controller.player${player}.onButtonEvent`;args.push(`ControllerButton.${enumButton}`,`ControllerButtonEvent.${event}`);
                 }else{api=`controller.${button}.onEvent`;args.push(this.arrayValue(b,'EVENT'));}

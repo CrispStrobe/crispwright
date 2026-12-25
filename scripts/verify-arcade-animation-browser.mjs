@@ -10,7 +10,7 @@ import {arcadeToPseudocode} from '../overlay/scratch-gui/src/lib/bw-makecode/arc
 import {compactConversionObservationGraph} from './lib/conversion-audit-core.mjs';
 // Let the game run N Arcade frames (about 33 ms each): a wait on the VM's own
 // clock, not a wall-clock sleep, so a slow runner cannot cut it short.
-const settleFrames=(page,n)=>page.evaluate(n=>new Promise((done,fail)=>{const rt=window.__brickwrightStore.getState().scratchGui.vm.runtime;let c=0;const stop=setTimeout(()=>{rt.removeListener('ARCADE_FRAME',f);fail(new Error('no Arcade frames'));},10000);const f=()=>{if(++c>=n){clearTimeout(stop);rt.removeListener('ARCADE_FRAME',f);requestAnimationFrame(()=>done());}};rt.on('ARCADE_FRAME',f);}),n);
+const settleFrames=(page,n)=>page.evaluate(n=>new Promise((done,fail)=>{const rt=window.__crispwrightStore.getState().scratchGui.vm.runtime;let c=0;const stop=setTimeout(()=>{rt.removeListener('ARCADE_FRAME',f);fail(new Error('no Arcade frames'));},10000);const f=()=>{if(++c>=n){clearTimeout(stop);rt.removeListener('ARCADE_FRAME',f);requestAnimationFrame(()=>done());}};rt.on('ARCADE_FRAME',f);}),n);
 
 const source=`let red=image.create(4,4)
 red.fill(2)
@@ -48,17 +48,17 @@ try{
     page.on('pageerror',e=>errors.push(e.message));
     await page.addInitScript(()=>{localStorage.setItem('bw-starter-v1-complete','1');localStorage.setItem('bw-right-pane-hidden','0');});
     await page.goto(`http://127.0.0.1:${server.address().port}/`,{waitUntil:'domcontentloaded',timeout:90000});
-    await page.waitForFunction(()=>!!window.__brickwrightStore?.getState()?.scratchGui?.vm,null,{timeout:60000});
+    await page.waitForFunction(()=>!!window.__crispwrightStore?.getState()?.scratchGui?.vm,null,{timeout:60000});
     await page.getByRole('tab',{name:'Code',exact:true}).click();
     const editor=page.locator('[data-testid="bw-code-editor"] .cm-content');
     await editor.waitFor({state:'visible',timeout:30000});await editor.fill(imported.code);
     await page.getByRole('button',{name:'⇦ To blocks',exact:true}).click();
     await page.waitForFunction(()=>{
-        const vm=window.__brickwrightStore.getState().scratchGui.vm;
+        const vm=window.__crispwrightStore.getState().scratchGui.vm;
         return vm.runtime.targets.some(t=>Object.values(t.blocks._blocks).some(b=>b.opcode==='arcade_runImageAnimation'));
     },null,{timeout:30000});
     await page.evaluate(()=>{
-        const vm=window.__brickwrightStore.getState().scratchGui.vm;
+        const vm=window.__crispwrightStore.getState().scratchGui.vm;
         vm.runtime.on('BLOCKS_ERROR',m=>{window.__bwAnimationErrors??=[];window.__bwAnimationErrors.push(String(m));});
         // Passive diagnostic observers: never wrap current primitives, source
         // methods, keyboard IO or startHats (their identities carry authority).
@@ -149,15 +149,15 @@ try{
     await page.locator('[class*="green-flag_green-flag"]').first().click();
     await page.getByTestId('bw-arcade-a').waitFor({state:'visible',timeout:30000});
     const state=()=>page.evaluate(()=>{
-        const vm=window.__brickwrightStore.getState().scratchGui.vm;
+        const vm=window.__crispwrightStore.getState().scratchGui.vm;
         const v=Object.fromEntries(vm.runtime.targets.flatMap(t=>Object.values(t.variables)).map(v=>[v.name.replace(/^Game_/,''),v.value]));
         const p=vm.runtime._primitives,hero=vm.runtime.bwArcadeDeviceState?.sprites[v.hero];
         return hero?{x:hero.x,pixel:p.arcade_imagePixel({IMAGE:p.arcade_spriteImage({ID:v.hero}),X:0,Y:0}),errors:window.__bwAnimationErrors||[]}:null;
     });
-    await page.waitForFunction(()=>Object.keys(window.__brickwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState?.sprites||{}).length>0,null,{timeout:30000});
+    await page.waitForFunction(()=>Object.keys(window.__crispwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState?.sprites||{}).length>0,null,{timeout:30000});
     // A click's hat runs on the next VM step and the Arcade frame draws on the
     // one after: wait for both before reading what the click changed.
-    const settle=(n=3)=>page.evaluate(n=>new Promise(done=>{const rt=window.__brickwrightStore.getState().scratchGui.vm.runtime;let c=0;const f=()=>{if(++c>=n){rt.removeListener('ARCADE_FRAME',f);requestAnimationFrame(()=>done());}};rt.on('ARCADE_FRAME',f);}),n);
+    const settle=(n=3)=>page.evaluate(n=>new Promise(done=>{const rt=window.__crispwrightStore.getState().scratchGui.vm.runtime;let c=0;const f=()=>{if(++c>=n){rt.removeListener('ARCADE_FRAME',f);requestAnimationFrame(()=>done());}};rt.on('ARCADE_FRAME',f);}),n);
     const initial=await state();assert.equal(initial.pixel,2);
     await page.getByTestId('bw-arcade-a').click();
     const seen=new Set();for(let i=0;i<20;i++){const s=await state();seen.add(s.pixel);await settleFrames(page,2);}
@@ -167,7 +167,7 @@ try{
     await settleFrames(page,11);assert.equal((await state()).pixel,stopped.pixel,'controller B stops image playback');
     await page.getByTestId('bw-arcade-right').click();await settle();assert.equal((await state()).x,initial.x+10);
     const rendered=await page.evaluate(palette=>{
-        const renderer=window.__brickwrightStore.getState().scratchGui.vm.runtime.renderer;renderer.draw();
+        const renderer=window.__crispwrightStore.getState().scratchGui.vm.runtime.renderer;renderer.draw();
         const canvas=renderer.canvas,copy=document.createElement('canvas');copy.width=canvas.width;copy.height=canvas.height;
         const ctx=copy.getContext('2d');ctx.drawImage(canvas,0,0);const pixels=ctx.getImageData(0,0,copy.width,copy.height).data;
         const count=index=>{const rgb=palette[index].match(/[0-9a-f]{2}/gi).map(v=>parseInt(v,16));let n=0;for(let i=0;i<pixels.length;i+=4)if(rgb.every((v,j)=>pixels[i+j]===v))n++;return n;};

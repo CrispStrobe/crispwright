@@ -142,7 +142,7 @@ needed. Never invent assets, accept unsupported calls as no-ops, discard code,
 change the compiler denominator or call a compiler failure a successful game.
 
 Zero partial imports is one gate. Full compatibility additionally requires
-original compilation, Brickwright execution, behavioural comparisons,
+original compilation, CrispWright execution, behavioural comparisons,
 roundtrips and user authoring. Resolve the separate parse failure explicitly.
 
 ## Ordered batches
@@ -403,7 +403,7 @@ input provenance and the vendored-source boundary. The internal flattened view
 is not a MakeCode export format: original project files remain separate.
 
 Controls exercise actual original asset-pack generation, transitive source order,
-exact image pixels/position in Brickwright, original-Arcade export compilation
+exact image pixels/position in CrispWright, original-Arcade export compilation
 and native reimport, and real CLI child-process offline/opt-in behaviour.
 Root gallery bytes and unsupported source cases remain checked.
 

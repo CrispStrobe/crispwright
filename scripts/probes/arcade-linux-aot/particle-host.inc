@@ -70,10 +70,26 @@ static void clear_effect_source(struct effect_source *source) {
     }
 }
 
+static void prune_effect_particles(struct effect_source *source) {
+    struct effect_particle **link = &source->particles;
+    while (*link) {
+        struct effect_particle *particle = *link;
+        if (particle->lifespan <= 0) {
+            *link = particle->next;
+            free(particle);
+            effect_particles--;
+        } else {
+            link = &particle->next;
+        }
+    }
+}
+
 static void end_effect_source(struct effect_source *source) {
     source->enabled = false;
     source->timer = 0;
     source->ended = true;
+    // PXT destroys the source immediately but keeps its live particles.
+    prune_effect_particles(source);
 }
 
 static bool earlier_effect(const struct effect_source *a, const struct effect_source *b) {
@@ -122,7 +138,7 @@ void game_start_effect(enum arcade_effect kind, unsigned slot, int32_t duration,
     if (kind == ARCADE_EFFECT_NONE || (!screen && (slot >= MAX_SPRITES || !sprites[slot].alive))) return;
     if (!effect_clock_started) {
         effect_clock_started = true;
-        last_effect_update = clock_millis;
+        last_effect_update = input_arrival_millis == UINT64_MAX ? clock_millis : input_arrival_millis;
         next_effect_prune = scene_millis;
     }
     const struct effect_definition *definition = &effect_definitions[kind];
@@ -158,6 +174,7 @@ void game_start_effect(enum arcade_effect kind, unsigned slot, int32_t duration,
         .motion_random = effect_seed, .kind = kind, .enabled = true, .screen = screen,
         .timed = duration != 0, .relative = !screen && (sprites[slot].flags & ARCADE_RELATIVE_TO_CAMERA)
     };
+    take_scene_id();
     refresh_effect_anchor(available);
     if (kind == ARCADE_EFFECT_ASHES || kind == ARCADE_EFFECT_DISINTEGRATE) {
         const bool remove = kind == ARCADE_EFFECT_DISINTEGRATE;
@@ -441,6 +458,7 @@ static void update_effects(uint64_t millis) {
             source->lifespan = 750;
             source->timed = true;
         }
+        if (prune) prune_effect_particles(source);
         if (source->enabled) source->timer -= dt;
         while (source->timer < 0 && source->enabled) {
             source->timer += source->period;
@@ -454,9 +472,7 @@ static void update_effects(uint64_t millis) {
             effect_particles++;
         }
         const struct effect_definition *definition = &effect_definitions[source->kind];
-        struct effect_particle **link = &source->particles;
-        while (*link) {
-            struct effect_particle *particle = *link;
+        for (struct effect_particle *particle = source->particles; particle; particle = particle->next) {
             if (particle->lifespan > 0) {
                 particle->lifespan -= dt;
                 particle->vx += definition->ax * fixed_dt;
@@ -474,13 +490,6 @@ static void update_effects(uint64_t millis) {
                     }
                     if (effect_chance(&source->motion_random, 4)) particle->vx = -particle->vx;
                 }
-            }
-            if (particle->lifespan <= 0 && prune) {
-                *link = particle->next;
-                free(particle);
-                effect_particles--;
-            } else {
-                link = &particle->next;
             }
         }
     }

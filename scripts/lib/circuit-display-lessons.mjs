@@ -23,7 +23,7 @@ function findPart (circuit, kind) {
 
 async function oledText (state, row, column, expected = ' '.repeat(16 - column)) {
     if (!state?.displayOn || !state.fb) return null;
-    const {FUNSCII} = await import('bw-board/funscii-font.js');
+    const {FUNSCII} = await import('cw-board/funscii-font.js');
     let text = '';
     for (let index = 0; index < expected.length; index++) {
         const offset = 128 * row + 8 * (column + index);

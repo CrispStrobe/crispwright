@@ -1,6 +1,6 @@
 /** Preserve Scratch procedure recursion checks around Arcade managed callers. */
 export function patchArcadeManagedThread(source) {
-    const marker = '// Brickwright: managed Arcade callers own a non-executable root frame.';
+    const marker = '// CrispWright: managed Arcade callers own a non-executable root frame.';
     if (source.includes(marker)) return source;
     const entry = '    isRecursiveCall (procedureCode) {\n';
     const lookup = '            const block = this.target.blocks.getBlock(this.stack[i]);\n';

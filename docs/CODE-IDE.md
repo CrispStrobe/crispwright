@@ -263,7 +263,7 @@ is a useful interaction reference for nearby Run/Debug/Stop/Step actions,
 search, procedure navigation and variable inspection. Its
 [native debugger](https://github.com/rtrussell/BBCSDL/blob/master/lib/sdldebug.bbc)
 uses BBC BASIC-specific tracing, native access and temporary-file communication.
-Brickwright implements its own browser-compatible adapter boundary. The pinned
+CrispWright implements its own browser-compatible adapter boundary. The pinned
 CrispBASIC [native](../packages/crisp-basic/src/capabilities.mjs) and
 [WASM](../packages/crisp-basic/src/wasm-capabilities.mjs) capability records
 currently report source pause, step, breakpoints, variables and call stacks as
@@ -463,7 +463,7 @@ begin a new line are breakpoint and step stops; the other code of the line
 still locates the PC. The [RISC-V machine](../overlay/scratch-gui/src/lib/bw-debug/riscv-source-machine.js)
 recognises `jal`/`jalr` through `ra` or `t0` and `c.jal`/`c.jalr` as calls,
 and `ret`, `jr t0` and `c.jr ra` as returns. Resume leaves a breakpoint before
-running on (bw-board#851, in the pin since `e3ecbb8`). On a GCC 8.3 build of
+running on (cw-board#851, in the pin since `e3ecbb8`). On a GCC 8.3 build of
 a FOR/PRINT/NEXT program the breakpoint stops before each `PRINT` and steps 3,
 4 from the last pass ([test](../test/riscv-source-debug.test.mjs), with the
 build as a [fixture](../test/fixtures/riscv-basic-gcc8/README.md)).
@@ -500,7 +500,7 @@ recognises CALL, conditional CALL and RST as calls (SP drops by two and the
 pushed word is the next instruction). It recognises RET, conditional RET, RETI
 and RETN as returns. An IM1 or NMI entry (a push with the PC at 0x38 or 0x66)
 runs natively. A call through `jp (hl)` is stepped as part of its line.
-Resume and Step leave the breakpoint the target is stopped on (bw-board#852,
+Resume and Step leave the breakpoint the target is stopped on (cw-board#852,
 in the pin) ([test](../test/z80-source-debug.test.mjs), with an SDCC build as a fixture in
 `test/fixtures/z80-c-sdcc/`). Spectrum 48K and 128K C use the same bench
 build: Run boots its first 16 KiB as the ROM page through the Machine
@@ -548,7 +548,7 @@ orders frames by the hardware stack (JSR pushes two bytes; RTS and RTI return;
 an interrupt's three-byte push runs natively); cc65's software stack holds only
 locals. The map binds to the ROM at $8000 on the virtual board and on a
 wired 65C02 circuit alike. Resume and Step leave a breakpoint the target is
-stopped on (bw-board #853, in the pin) ([test](../test/m6502-source-debug.test.mjs), fixture in
+stopped on (cw-board #853, in the pin) ([test](../test/m6502-source-debug.test.mjs), fixture in
 `test/fixtures/eater6502-c-cc65/`).
 
 **Python in the console (Skulpt)**: Run with breakpoints set starts the

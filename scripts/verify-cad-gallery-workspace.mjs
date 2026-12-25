@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {chromium, webkit} from 'playwright';
 
 const base = process.argv[2];
-assert.ok(base, 'Pass a Brickwright build with CAD and FPGA enabled');
+assert.ok(base, 'Pass a CrispWright build with CAD and FPGA enabled');
 const engine = process.env.BW_BROWSER_ENGINE === 'webkit' ? webkit : chromium;
 const browser = await engine.launch({headless: true,
     executablePath: engine === chromium ? process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH : undefined});
@@ -74,7 +74,7 @@ try {
         assert.ok(assets[1].width > 0 && assets[1].height > 0 && assets[1].renderedWidth > 0 &&
             assets[1].renderedWidth < assets[0].renderedWidth / 2, `${name} inset`);
         await title.click();
-        await page.waitForFunction(extension => window.__brickwrightStore?.getState().scratchGui.vm
+        await page.waitForFunction(extension => window.__crispwrightStore?.getState().scratchGui.vm
             .extensionManager.isExtensionLoaded(extension), id);
     }
 

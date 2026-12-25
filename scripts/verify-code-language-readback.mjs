@@ -5,7 +5,7 @@ import {openCodeActions, openCodeInfo, selectCodeLanguage} from './lib-code-acti
 import {typeIntoEditor} from './lib/type-into-editor.mjs';
 
 const url = process.argv[2];
-assert.ok(url, 'Pass the URL of the assembled Brickwright frontend');
+assert.ok(url, 'Pass the URL of the assembled CrispWright frontend');
 const browser = process.env.BW_BROWSER_ENGINE === 'webkit' ?
     await webkit.launch() : await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
 const app = async () => {
@@ -25,7 +25,7 @@ const toBlocks = async page => {
     await page.getByTestId('bw-code-actions-menu').getByRole('button', {name: /To blocks$/i}).click();
 };
 const stageSignature = page => page.evaluate(() =>
-    window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage().id);
+    window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage().id);
 
 try {
     for (const [name, source, opcode] of [
@@ -45,7 +45,7 @@ try {
         await toBlocks(page);
 
         await page.waitForFunction(({opcode, before}) => {
-            const runtime = window.__brickwrightStore.getState().scratchGui.vm.runtime;
+            const runtime = window.__crispwrightStore.getState().scratchGui.vm.runtime;
             const stage = runtime.getTargetForStage();
             return stage && stage.id !== before && runtime.targets.some(target =>
                 Object.values(target.blocks._blocks).some(block => block.opcode === opcode));
@@ -66,7 +66,7 @@ try {
     await python.waitForFunction(() => document.querySelector('.cm-content')?.textContent.includes('say "hello"'));
     await toBlocks(python);
     await python.waitForFunction(() =>
-        window.__brickwrightStore.getState().scratchGui.vm.runtime.targets.some(target =>
+        window.__crispwrightStore.getState().scratchGui.vm.runtime.targets.some(target =>
             Object.values(target.blocks._blocks).some(block => block.opcode === 'looks_say')));
     console.log('Python → Pseudocode → Blocks works when switching through the Pseudo tab.');
 

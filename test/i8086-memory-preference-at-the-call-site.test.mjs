@@ -1,10 +1,10 @@
 /**
  * The 8086 memory-mode preference belongs to the CALLER, not to the vendored adapter.
  *
- * `bw-board/i8086-adapter.js` reaches OUT of the vendored root for
+ * `cw-board/i8086-adapter.js` reaches OUT of the vendored root for
  * `../bw-i8086-preferences.js`, which reads `globalThis.localStorage`. That is one of
  * only three outward reaches in that tree and the only one needing no upstream change:
- * bw-board is a headless emulator library, and the caller already owns a config.
+ * cw-board is a headless emulator library, and the caller already owns a config.
  *
  * Two claims, and the second is the one that makes the fix non-obvious.
  */
@@ -15,7 +15,7 @@ import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 import {withI8086MemoryPreference, setI8086MemoryMode}
     from '../overlay/scratch-gui/src/lib/bw-i8086-preferences.js';
-import {BREADBOARD8086} from 'bw-board/i8086-machine.js';
+import {BREADBOARD8086} from 'cw-board/i8086-machine.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const runner = (tree) => readFileSync(

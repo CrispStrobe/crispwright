@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
+import {nrf24NativeDevices, nrf24BenchPseudocode} from './crisplib-radio-native.js';
 import {buttonLed, dcMotor, dcMotorPwm} from './code-example-crisplib-gpio.js';
 import {circuitBudgetSource, circuitStopChecks, crispBasicBenchSource, emCircuitBenchSource, peripheralFixtures} from './code-example-crisplib-bench.js';
 import {crispLibCircuitAvailability} from './code-example-crisplib-board.js';
@@ -16,13 +17,13 @@ import {LLVM_PROFILES} from './llvm-wasm/llvm-route.js';
 const lessons = [
     {
         id: 'greeting', title: {en: 'A first message', de: 'Eine erste Nachricht'},
-        python: 'print("Hello, Brickwright!")',
-        javascript: 'console.log("Hello, Brickwright!");',
+        python: 'print("Hello, CrispWright!")',
+        javascript: 'console.log("Hello, CrispWright!");',
         basic: 'PRINT "HELLO, BRICKWRIGHT!"',
         basic8086: '10 PRINT 101\n20 END',
-        c: 'bw_print("Hello, Brickwright!");',
-        pseudocode: 'say "Hello, Brickwright!" for 2 seconds',
-        dos: 'print "Hello, Brickwright!"'
+        c: 'bw_print("Hello, CrispWright!");',
+        pseudocode: 'say "Hello, CrispWright!" for 2 seconds',
+        dos: 'print "Hello, CrispWright!"'
     },
     {
         id: 'rectangle-area', title: {en: 'Area of a rectangle', de: 'Fläche eines Rechtecks'},
@@ -293,11 +294,20 @@ const crispLibLessons = [
     {id: 'lcd20', title: {en: 'CrispLib HD44780 20×4 display', de: 'CrispLib-HD44780 20×4-Anzeige'}},
     {id: 'hd44780', title: {en: 'CrispLib HD44780 display', de: 'CrispLib-HD44780-Anzeige'}},
     {id: 'ds3231', title: {en: 'CrispLib DS3231 real-time clock', de: 'CrispLib-DS3231-Echtzeituhr'}},
+    {id: 'ds1307', title: {en: 'CrispLib DS1307 real-time clock', de: 'CrispLib-DS1307-Echtzeituhr'}},
+    {id: 'mcp23017', title: {en: 'CrispLib MCP23017 GPIO expander', de: 'CrispLib-MCP23017-Porterweiterung'}},
+    {id: 'ds1621', title: {en: 'CrispLib DS1621 thermometer', de: 'CrispLib-DS1621-Thermometer'}},
+    {id: 'adxl345', title: {en: 'CrispLib ADXL345 accelerometer', de: 'CrispLib-ADXL345-Beschleunigungssensor'}},
+    {id: 'sht3x', title: {en: 'CrispLib SHT31 temperature and humidity', de: 'CrispLib-SHT31-Temperatur und Luftfeuchte'}},
     {id: 'mcp4725', title: {en: 'CrispLib MCP4725 DAC', de: 'CrispLib-MCP4725-DAC'}},
     {id: 'at24c02', title: {en: 'CrispLib AT24C02 EEPROM', de: 'CrispLib-AT24C02-EEPROM'}},
     {id: 'max7219-chain', title: {en: 'CrispLib Two MAX7219 matrices', de: 'CrispLib Zwei MAX7219-Matrizen'}},
     {id: 'max7219-scroll', title: {en: 'CrispLib MAX7219 scrolling rows', de: 'CrispLib-MAX7219: laufende Zeilen'}},
     {id: 'max7219', title: {en: 'CrispLib MAX7219 LED matrix', de: 'CrispLib-MAX7219-LED-Matrix'}},
+    {id: 'nrf24', title: {en: 'CrispLib nRF24 packet exchange', de: 'CrispLib nRF24-Paketaustausch'}, description: {
+        en: 'Send a byte between two radios, then retune to see how a missing acknowledgment is detected.',
+        de: 'Sende ein Byte zwischen zwei Funkmodulen und prüfe beim Kanalwechsel die fehlende Empfangsbestätigung.'
+    }},
     {id: 'mcp3008', title: {en: 'CrispLib MCP3008 ADC', de: 'CrispLib-MCP3008-ADC'}},
     {id: 'bh1750', title: {en: 'CrispLib BH1750 light sensor', de: 'CrispLib-BH1750-Lichtsensor'}},
     {id: 'as5600', title: {en: 'CrispLib AS5600 angle sensor', de: 'CrispLib-AS5600-Winkelsensor'}},
@@ -329,7 +339,7 @@ const circuitExample = (lesson, language, bench = lesson.id, repeat = false, pro
         crispLibCircuitBench: bench,
         crispLibCircuitRepeat: repeat,
         crispLibCircuitCustom: Boolean(program),
-        machines: crispLibCircuitAvailability(bench).targets,
+        machines: language === 'pseudocode' ? nrf24NativeDevices : crispLibCircuitAvailability(bench).targets,
         ...(basic ? {profile: CRISPBASIC_CIRCUIT_PROFILE, connectCircuit: true} : {})
     });
 };
@@ -442,6 +452,8 @@ UNTIL FALSE`), null, 'stage', {
         {profile: CRISPBASIC_CIRCUIT_PROFILE, connectCircuit: true})),
     ...crispLibLessons.flatMap(lesson => circuitLanguages.map(language =>
         circuitExample(lesson, language, lesson.bench || lesson.id, ['keypad-4x4', 'max7219-scroll'].includes(lesson.id)))),
+    circuitExample(crispLibLessons.find(lesson => lesson.id === 'nrf24'), 'pseudocode',
+        'nrf24', false, nrf24BenchPseudocode()),
     ...circuitDiagnostics,
     ...circuit.flatMap(example => [
         entry(example, 'pseudocode', example.pseudocode, 'pico', 'circuit'),
@@ -453,7 +465,7 @@ UNTIL FALSE`), null, 'stage', {
 export default codeExampleStage;
 
 const crispLibCircuitLanguages = {basic: 'CrispBASIC', 'ack-basic': 'ACK EM BASIC', logo: 'CrispLogo',
-    cowgol: 'Cowgol', pascal: 'ACK Pascal'};
+    cowgol: 'Cowgol', pascal: 'ACK Pascal', pseudocode: 'Pseudocode'};
 
 export const crispLibCircuitExamples = () => {
     const examples = new Map();
@@ -471,8 +483,13 @@ export const crispLibCircuitExamples = () => {
             },
             variants: []
         });
-        examples.get(id).variants.push({id: variant.id, label: crispLibCircuitLanguages[variant.language],
-            codeExample: variant});
+        const card = examples.get(id);
+        if (variant.language === 'pseudocode') {
+            card.targets = [...new Set([...card.targets, ...variant.machines])];
+            card.devices = [...new Set([...card.devices, ...variant.machines])];
+        }
+        card.variants.push({id: variant.id, label: crispLibCircuitLanguages[variant.language],
+            codeExample: variant, ...(variant.crispLibCircuitBench === 'nrf24' && {availableDevices: variant.machines})});
     }
     return [...examples.values()];
 };

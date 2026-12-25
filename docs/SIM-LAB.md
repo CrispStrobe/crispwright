@@ -270,6 +270,8 @@ If no SPIKE program is loaded when you press Run, the pane shows: *“No SPIKE p
 
 - **Maze** (`maze`, 1.2 × 1.2 m) — a 4 × 4 grid of 0.3 m cells with 2 cm grey walls standing on the grid lines at -0.6 + 0.3 k; the goal cell (3,0) has a green floor (colour id 6), the other cells are white. The robot starts at the start cell's centre (-0.45, -0.45) heading +z, ready for a wall-follower. The walls are the mat's obstacles, so the distance sensor sees them.
 
+- **Obstacle Slalom** (`obstacle-slalom`, 1.2 × 0.8 m) and **Cargo Mission** (`mission-cargo`, 1.2 × 0.8 m) — the Robot Lab challenge mats as 3D floors, 1 mm = 1 mm with the 2D plane (world x = (px − 600) / 1000 m, z = (400 − py) / 1000 m). The slalom paints four blue gate rings (72 mm radius) and a green goal zone, with two red pylons and two black barriers as static boxes (a round pylon is the square of the same area); the robot starts at (-0.49, 0) heading +x. The cargo mat paints a yellow pickup zone, a blue and a green delivery pad and a red parking bay, with the cargo divider as a static box; the robot starts at (-0.47, -0.26) heading +x. Each has a world challenge (`slalom-run`, `cargo-run`) and the Challenge Mats panel scores a run on it live.
+
 
 Choosing the line-oval mat puts the robot on the line, the wall mat puts its drive axle 0.68 m before the wall face, the maze mat puts it at the start cell's centre heading into the maze; the other mats start at (0,0) heading 0.
 
@@ -295,7 +297,7 @@ Without WebGL the pane says so and the simulation still runs (encoders and yaw k
 | `.mpd` | LDraw multi-part | yes (sub-models flattened) | yes (one `0 FILE`) | sub-model structure is not kept |
 | `.io` | BrickLink Studio | yes (unencrypted) | yes | only `model.ldr` is read/written |
 | `.lxf` | LEGO Digital Designer | yes (27 Technic parts + studded parts) | no | LDD can export `.ldr` itself |
-| `.sb3` | Brickwright project | yes | yes | the model rides inside, byte for byte |
+| `.sb3` | CrispWright project | yes | yes | the model rides inside, byte for byte |
 
 Not supported: Mecabricks `.zmbx`, LDD `.lxfml` without the ZIP, BrickLink/Rebrickable parts lists (XML/CSV), 3D export (STL/OBJ/glTF), Studio's encrypted `.io`.
 
@@ -316,7 +318,7 @@ Not supported: Mecabricks `.zmbx`, LDD `.lxfml` without the ZIP, BrickLink/Rebri
 
 **Big models.** A model of 200 parts or more is drawn instanced (`bw-sim/view/instanced-parts.js`): one `InstancedMesh` per part geometry for its own-colour faces and one for its fixed-colour faces, and instanced edge and conditional-edge lines; the placed colour is a per-instance colour, a motor's drive hub keeps its own batch and turns. Every part keeps an invisible mesh where it always was, so picking in Build, port badges, tints and highlights work unchanged. In Simulate a big model is redrawn only when something changed. `scripts/measure-sim-lab-scale.mjs` measures the 2,054-part stress model (`scripts/lib/sim-lab-stress-model.mjs`) with instancing on and off. Measured 2026-10-18 on an Apple-silicon Mac (headless Chromium; instanced vs one mesh per part): through ANGLE/Metal a forced frame 19.5 vs 30.7 ms (pixel read-back included), 43 vs 6,130 draw calls, JS heap after opening 37.8 vs 64.3 MB, opening 1.3 vs 1.7 s; through SwiftShader (the browser gate's software GPU) 3.2 vs 4.7 s a frame — rasterising 4.3 M triangles and 3.4 M line segments dominates there — and opening 4.9 vs 6.8 s. Build on the full model (after the 2026-10-18 performance work: a frozen, structurally shared editor model instead of a deep copy per read, a spatial hash for overlap/snap/picking/insight, redraw only on change): idle frame 4,650 → 16.7 ms, pointer move 8,200 → 12–54 ms, click-select from never-within-180 s to 44–71 ms, opening Build 98 s → 13–28 s (SwiftShader, Mac under load; the 10 s target is not met yet). The scale gate runs Build on the full model with budgets written next to these measurements.
 
-**Saved with the project.** “Save to your computer” stores the model the Lab shows (the Build scene, or the model being simulated) inside the `.sb3`, as its LDraw text, in the `simLab` section of the Brickwright bundle (`lib/bw-project-bundle.js`; record in `bw-sim/model/sim-lab-persist.js`). Opening the project restores it byte-for-byte; a project without one opens the reference driving base. Vanilla Scratch ignores the entry. Saving (`serializeModel` in `bw-sim/model/ldraw-model.js`) writes a flat single-file model (first FILE is main, submodels expanded), not an MPD.
+**Saved with the project.** “Save to your computer” stores the model the Lab shows (the Build scene, or the model being simulated) inside the `.sb3`, as its LDraw text, in the `simLab` section of the CrispWright bundle (`lib/bw-project-bundle.js`; record in `bw-sim/model/sim-lab-persist.js`). Opening the project restores it byte-for-byte; a project without one opens the reference driving base. Vanilla Scratch ignores the entry. Saving (`serializeModel` in `bw-sim/model/ldraw-model.js`) writes a flat single-file model (first FILE is main, submodels expanded), not an MPD.
 
 ## Steering the Lab from blocks, `lab` words and Python/JS
 

@@ -84,7 +84,7 @@ try{
  await restored.waitForFunction(id=>window.__bwCad?.editor.session.state.document.id===id,saved.id);
  assert.deepEqual(await body(restored),result);
  assert.deepEqual(await restored.evaluate(id=>window.__bwCad.editor.session.state.document.sketches[id].profile,id),profile);
- console.log('PASS Brickwright touch curved offset, editable arcs, and SB3 round trip');
+ console.log('PASS CrispWright touch curved offset, editable arcs, and SB3 round trip');
 }finally{
  await browser.close();
  await rm(dir,{recursive:true,force:true});

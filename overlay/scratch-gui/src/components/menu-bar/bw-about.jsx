@@ -40,7 +40,7 @@ const BUNDLED_LICENCES = [
         'static/licenses/pxt-speech-font12.OFL.txt'],
     ['SmallerC + ucpp (BSD-2-Clause / BSD)', 'static/licenses/smallerc.BSD-2-Clause.txt'],
     ['Bochs BIOS + VGABios firmware (LGPL-2.1)', 'static/licenses/free-386-firmware.LGPL-2.1.txt'],
-    ['bw-circuit-ui (MPL-2.0)', 'static/licenses/bw-circuit-ui.MPL-2.0.txt'],
+    ['cw-circuit-ui (MPL-2.0)', 'static/licenses/cw-circuit-ui.MPL-2.0.txt'],
     ['NQC (MPL-2.0)', 'static/licenses/nqc.MPL-2.0.txt'],
     // The Pico Logo package ships its own notices inside its hash-pinned directory:
     ['Pico Logo (MIT)', 'static/pico-logo/licenses/pico-logo-MIT.txt'],

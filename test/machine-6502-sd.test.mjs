@@ -77,7 +77,7 @@ test('a tampered or empty 6502 SD image fails before dispatch', async context =>
 });
 
 test('6502 runner mounts the raw card before it exposes the paused session', async context => {
-    const {SDCardSPI} = await import(new URL('sdcard-spi.js', import.meta.resolve('bw-board')));
+    const {SDCardSPI} = await import(new URL('sdcard-spi.js', import.meta.resolve('cw-board')));
     const mount = context.mock.method(SDCardSPI.prototype, 'setImage');
     const config = await machineConfig();
     let detail;

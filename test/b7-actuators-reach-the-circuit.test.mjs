@@ -1,8 +1,8 @@
 /**
  * The actuator and part blocks B1/B5 left short of the circuit, at the pinned
- * bw-board (task B7 of docs/OPEN-TASKS-2026-09-29.md).
+ * cw-board (task B7 of docs/OPEN-TASKS-2026-09-29.md).
  *
- * WHAT WAS MEASURED, at the previous pins (bw-board 31c6499a, extensions
+ * WHAT WAS MEASURED, at the previous pins (cw-board 31c6499a, extensions
  * e82ebcdc, sb3-creator 3250c2ca):
  *  1. devices `set motor direction` was refused by the board ("has no
  *     simulator action for this"), and could not have worked: the dc_motor
@@ -15,7 +15,7 @@
  *  3. the JS/Python simulator drivers' setServo/setMotor/setDirection were
  *     empty, and readKeypad read a store nothing writes.
  *
- * Each is held here against the REAL engine Lite ships (node_modules/bw-board
+ * Each is held here against the REAL engine Lite ships (node_modules/cw-board
  * at vendor-pins.json), through the shipped bundles and the vendored compiler.
  * MATRIX8X8 stays a named gap (stc12.js says why): no row of it is asserted.
  */
@@ -29,7 +29,7 @@ import {loadExtensionClass, stubRuntime} from './helpers/bw-extensions.mjs';
 import SB3Creator from '../overlay/scratch-gui/src/lib/sb3-creator.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const BWB = path.join(ROOT, 'node_modules/bw-board/src');
+const BWB = path.join(ROOT, 'node_modules/cw-board/src');
 const {BoardImpl} = await import(path.join(BWB, 'board.js'));
 (await import(path.join(BWB, 'register-all.js'))).registerAllDevices();
 

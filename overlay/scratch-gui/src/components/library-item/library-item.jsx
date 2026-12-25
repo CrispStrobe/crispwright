@@ -13,7 +13,7 @@ import internetConnectionIconURL from './internet-connection.svg';
 /* eslint-disable react/prefer-stateless-function */
 class LibraryItemComponent extends React.PureComponent {
     render () {
-        // Brickwright: extensions that ship only a small square icon (our bundled built-ins set
+        // CrispWright: extensions that ship only a small square icon (our bundled built-ins set
         // insetIconURL === iconURL; the fetched gallery sets no inset) get a centered, generously
         // sized icon instead of a stretched-tiny poster — and no redundant inset badge. Real posters
         // (a wide illustration + a distinct inset logo) keep the standard layout unchanged.

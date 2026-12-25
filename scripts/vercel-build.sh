@@ -8,7 +8,7 @@ set -euo pipefail
 # packages the locked CrispBASIC compiler, which parses its module graph with
 # the root devDependency acorn.
 [[ -d node_modules/acorn ]] || npm ci --ignore-scripts --no-audit --no-fund
-# Reuse bw-board's completed heavy CI at this exact pin; do not download and
+# Reuse cw-board's completed heavy CI at this exact pin; do not download and
 # rerun its vector and program corpora in every product/release build.
 npm run verify:bwboard-ci
 node scripts/vendor.mjs
@@ -45,7 +45,7 @@ npm install --ignore-scripts --legacy-peer-deps --no-audit --no-fund
 # for the in-browser local synthesis tier (an off build gets the yosys-absent stub).
 npm install --no-save --ignore-scripts --legacy-peer-deps --no-audit --no-fund @yowasp/yosys
 cd ../..
-# The ROM descriptors come from the installed GUI bw-board pin.
+# The ROM descriptors come from the installed GUI cw-board pin.
 node scripts/sync-esp32s3-roms.mjs || echo "ESP32-S3 ROM assets unavailable — merged-flash boot will report the missing assets"
 node scripts/apply-vm-overlay.mjs
 node scripts/apply-paint-overlay.mjs

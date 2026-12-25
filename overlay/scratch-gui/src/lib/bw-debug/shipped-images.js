@@ -57,7 +57,7 @@
  *
  * The stale ids do not travel: the runner reads the yield map from ITS OWN
  * generated C (`readYieldMap(c)`) and joins to the symbol table on
- * `(task, state)`, which is the only key both halves speak — bw-board's
+ * `(task, state)`, which is the only key both halves speak — cw-board's
  * `avr8js-debug.js` and `rp2040js-debug.js` index `${task.name}/${y.state}`
  * and never look at `block`. The build script therefore DELETES the echoed
  * `block` field from every shipped symbol table rather than shipping an id that

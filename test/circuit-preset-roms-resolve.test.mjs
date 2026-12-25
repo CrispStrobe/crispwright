@@ -28,11 +28,11 @@ import {parseExpressionAt} from 'acorn';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const DESIGNER = packageSourceFile('bw-circuit-ui/components/CircuitDesigner.jsx');
+const DESIGNER = packageSourceFile('cw-circuit-ui/components/CircuitDesigner.jsx');
 const GUI = join(repo, 'overlay', 'scratch-gui');
 const ROMS = join(GUI, 'static', 'roms');
 const source = readFileSync(DESIGNER, 'utf8');
-const {make6502LcdHelloRom} = await importPackageSource('bw-circuit-ui/model/m6502-lcd-preset.js');
+const {make6502LcdHelloRom} = await importPackageSource('cw-circuit-ui/model/m6502-lcd-preset.js');
 
 /** Parse the actual expression so nested fields and conditional ROM names stay visible. */
 function presets(src = source) {
@@ -163,7 +163,7 @@ test('the vendored demo ROMs carry provenance naming their upstream and bytes', 
     }
     // And the pin the ROMs were taken at is the pin the engine is at, or the
     // demos were built for a machine this repo does not ship.
-    const pin = JSON.parse(readFileSync(join(repo, 'vendor-pins.json'), 'utf8'))['bw-board'];
+    const pin = JSON.parse(readFileSync(join(repo, 'vendor-pins.json'), 'utf8'))['cw-board'];
     assert.equal(manifest.pinAtBuild, pin,
         'the demo ROMs were vendored at a different sha than the engine — one of the two moved alone');
 });

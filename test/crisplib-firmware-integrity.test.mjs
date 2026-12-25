@@ -5,6 +5,7 @@ import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import JSZip from 'jszip';
 import {exportCrispBasicCircuit, readCrispBasicFirmwareResult} from '../overlay/scratch-gui/src/lib/crisplib-basic-firmware.js';
+import {forgetCircuitPacks} from '../overlay/scratch-gui/src/lib/example-files.js';
 
 const overlay = new URL('../overlay/scratch-gui/', import.meta.url);
 const fixture = new URL('native-examples/crisplib-pico-gpio-peripherals/', overlay);
@@ -17,7 +18,10 @@ const hash = data => createHash('sha256').update(data).digest('hex');
 const canonical = data => JSON.stringify(data, (_key, value) => value && typeof value === 'object' &&
     !Array.isArray(value) ? Object.fromEntries(Object.keys(value).sort().map(key => [key, value[key]])) : value);
 const baseURL = 'https://brickwright.test/';
-const fetchSdk = sdk => async url => Response.json(url.pathname.startsWith('/examples/') ? circuit() : sdk);
+// The fixture circuit ships packed per folder (lib/example-files.js).
+const fetchSdk = sdk => async url => Response.json(url.pathname.startsWith('/examples/') ?
+    {[url.pathname.endsWith('/circuits.json') ? 'circuit.json' : 'unexpected']: circuit()} : sdk);
+test.beforeEach(forgetCircuitPacks);
 const exportOptions = {source, profileId, baseURL};
 
 test('the exported circuit and its hash both reflect the wiring at the time of export', async () => {

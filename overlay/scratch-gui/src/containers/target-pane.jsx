@@ -22,7 +22,7 @@ import {highlightTarget} from '../reducers/targets';
 import {fetchSprite, fetchCode} from '../lib/backpack-api';
 import randomizeSpritePosition from '../lib/randomize-sprite-position';
 import downloadBlob from '../lib/download-blob';
-import BoardStrip from '../components/bw-board-strip/board-strip.jsx';
+import BoardStrip from '../components/cw-board-strip/board-strip.jsx';
 import {runtimeBoards, boardSprites, projectPosition, publishBoardDevice} from '../lib/bw-boards/editor-boards.js';
 import {DEVICE_GROUPS} from '../lib/bw-matrix/capabilities.js';
 
@@ -140,7 +140,7 @@ class TargetPane extends React.Component {
         }
     }
     handleSurpriseSpriteClick () {
-        // Brickwright: the sprite manifest is a lazy chunk shared with the library modal.
+        // CrispWright: the sprite manifest is a lazy chunk shared with the library modal.
         import(/* webpackChunkName: "asset-library-index" */ '../lib/libraries/sprites.json').then(mod => {
             const surpriseSprites = mod.default.filter(sprite =>
                 (sprite.tags.indexOf('letters') === -1) && (sprite.tags.indexOf('numbers') === -1)

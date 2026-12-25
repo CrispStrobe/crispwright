@@ -8,10 +8,10 @@ import {newMachineConfig} from '../overlay/scratch-gui/src/lib/bw-machines/machi
 import {readOpenSeMedia} from '../overlay/scratch-gui/src/lib/bw-machines/opense-basic.js';
 import {runMachineConfig} from '../overlay/scratch-gui/src/lib/bw-machines/run-machine.js';
 import {createDebugRunner} from '../overlay/scratch-gui/src/lib/bw-debug/debug-runner.js';
-import {Z80Machine} from 'bw-board/z80-machine.js';
-import {saveSNA} from 'bw-board/zx-sna.js';
-import {saveZ80} from 'bw-board/zx-z80file.js';
-import {zxScreenText} from 'bw-board/zx-ula.js';
+import {Z80Machine} from 'cw-board/z80-machine.js';
+import {saveSNA} from 'cw-board/zx-sna.js';
+import {saveZ80} from 'cw-board/zx-z80file.js';
+import {zxScreenText} from 'cw-board/zx-ula.js';
 
 
 const item = libraryMedia.find(entry => entry.id === 'opense-basic');

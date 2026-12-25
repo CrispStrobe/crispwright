@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: BSD-3-Clause
 // The supplier records describe the English Introductory Cassette. All
-// BASIC II code run here comes from Brickwright's independent editions.
+// BASIC II code run here comes from CrispWright's independent editions.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFile, writeFile} from 'node:fs/promises';

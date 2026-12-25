@@ -152,7 +152,7 @@ parts already placed:
 - **The catalogue first.** The pane derives the parts of the file's design numbers the catalogue
   lacks before importing (`openModelFile(…, {prepareCatalog})`, `sim-lab.js catalogFor`).
 - **An imported model is from elsewhere**: its LDraw text no longer carries `0 Author:
-  Brickwright`, so its motors and sensors are plugged into ports like any foreign model's.
+  CrispWright`, so its motors and sensors are plugged into ports like any foreign model's.
 
 **Measured on the 13 `.lxf` files of the reference collection** (refused = parts not placed;
 before: the importer of 2026-10-20, with its recorded table, and the same catalogue):

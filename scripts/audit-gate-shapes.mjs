@@ -230,14 +230,14 @@ for (const file of roots.flatMap(r => walk(path.join(root, r)))) {
                 `'${tool}' resolved from PATH — the gate may be exercising a tool the build does not ship`);
         }
     }
-    // Only a path that ESCAPES this repository counts. `../overlay/.../bw-board/...` is lite's
+    // Only a path that ESCAPES this repository counts. `../overlay/.../cw-board/...` is lite's
     // own vendored copy and is exactly what these gates should read; matching the library name
     // anywhere flagged 112 of those and buried the real thing. A sibling is an absolute path
     // into another checkout, or a relative one climbing above the repo root.
     //
     // A PATH THAT IS NEVER READ REACHES NOTHING. This fired 9 times on
     // test/circuit-designer-load-policy.test.mjs, which does not read a single
-    // sibling checkout: the strings `'../../lib/bw-board/m6502-extract.js'` are
+    // sibling checkout: the strings `'../../lib/cw-board/m6502-extract.js'` are
     // MODULE SPECIFIERS USED AS SEARCH NEEDLES -- the test reads one file in
     // this repo and asserts which specifiers appear in its text. The rule was
     // keying on the SHAPE of the string and calling it a read.
@@ -258,7 +258,7 @@ for (const file of roots.flatMap(r => walk(path.join(root, r)))) {
     };
     for (const m of text.matchAll(/['"`](\/mnt\/[^'"`\n]*|(?:\.\.\/){2,}[^'"`\n]*)['"`]/g)) {
         const target = m[1];
-        if (!/(?:bw-board|bw-circuit-ui|sb3-creator|bw-parts|extensions|stc-compiler)\b/.test(target)) continue;
+        if (!/(?:cw-board|cw-circuit-ui|sb3-creator|cw-parts|extensions|stc-compiler)\b/.test(target)) continue;
         const absolute = target.startsWith('/');
         if (!absolute && !readsIt(m.index)) continue;   // a needle, not a path
         note(file, lineOf(text, m.index), 'AMBIENT-BINDING',

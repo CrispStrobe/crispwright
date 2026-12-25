@@ -5,7 +5,7 @@ import {getAllSelectableRootItems} from '../selection';
 import {getGridSettings, snapValueToGrid} from './grid';
 
 /**
- * Brickwright: object-to-object snapping with visible alignment guides, plus the grid fallback.
+ * CrispWright: object-to-object snapping with visible alignment guides, plus the grid fallback.
  *
  * The two kinds of snapping are resolved PER AXIS, not one-or-the-other: if a drag lines up with
  * another object horizontally but nothing vertically, the horizontal match wins on x and the grid

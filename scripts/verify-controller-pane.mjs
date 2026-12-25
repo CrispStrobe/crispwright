@@ -54,7 +54,7 @@ try {
             null, {timeout: 90000, polling: 250});
 
         const seeded = await page.evaluate(specs => {
-            const store = window.__brickwrightStore;
+            const store = window.__crispwrightStore;
             if (!store) return {error: 'no store'};
             const vm = store.getState().scratchGui.vm;
             const panel = vm && vm.runtime && vm.runtime.controllerPanel;

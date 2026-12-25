@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // LLVM-05: a linked RV32 ELF from the CrispLLVM riscv32-console profile, turned
 // into the {entry, segments} image the RV32 console boots — the same result as
-// bw-board's execElfToImage (PT_LOAD segments, .bss zero-filled to p_memsz) —
+// cw-board's execElfToImage (PT_LOAD segments, .bss zero-filled to p_memsz) —
 // after refusing anything the console cannot run as intended: another machine,
 // endianness or ELF type, a hardware-float or RVE ABI, a segment outside RAM,
 // or an entry point outside executable code.
 
-export const RV32_CONSOLE_RAM = 8 << 20;       // bw-board riscv32-adapter DEFAULT_RISCV_MEM
+export const RV32_CONSOLE_RAM = 8 << 20;       // cw-board riscv32-adapter DEFAULT_RISCV_MEM
 const EM_RISCV = 243;
 const ET_EXEC = 2;
 const PT_LOAD = 1;

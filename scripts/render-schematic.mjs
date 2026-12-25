@@ -14,10 +14,10 @@ import path from 'node:path';
 import process from 'node:process';
 import {spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {renderSchematicSvg} from 'bw-circuit-ui/model/schematic-svg.js';
-import {Circuit} from 'bw-circuit-ui/model/circuit.js';
-import {setEngine} from 'bw-circuit-ui/engine.js';
-import {registerSidecar} from 'bw-circuit-ui/model/parts-registry.js';
+import {renderSchematicSvg} from 'cw-circuit-ui/model/schematic-svg.js';
+import {Circuit} from 'cw-circuit-ui/model/circuit.js';
+import {setEngine} from 'cw-circuit-ui/engine.js';
+import {registerSidecar} from 'cw-circuit-ui/model/parts-registry.js';
 
 // Load circuits through the same normalization and breadboard-net resolution
 // as the interactive designer. A renderer that silently drops board-hole
@@ -50,7 +50,7 @@ if ((!all && !allVariants && !exampleId && !circuitArg) || !['svg', 'png', 'both
 const examplesRoot = path.join(root, 'overlay', 'scratch-gui', 'examples');
 // Use the pinned root installation, like the package imports above. Do not fall
 // back to removed overlay copies or sibling checkouts with different contents.
-const partsDataRoot = path.join(root, 'node_modules', 'bw-circuit-ui', 'src', 'parts-data');
+const partsDataRoot = path.join(root, 'node_modules', 'cw-circuit-ui', 'src', 'parts-data');
 for (const filename of await fs.readdir(partsDataRoot)) {
     if (!filename.endsWith('.json')) continue;
     registerSidecar(JSON.parse(await fs.readFile(path.join(partsDataRoot, filename), 'utf8')));

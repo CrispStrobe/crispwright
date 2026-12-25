@@ -10,10 +10,10 @@ const setCircuitProjectGeneration = value => { circuitProjectGeneration = value;
  * The ONE serialization of `bw-circuit-autosave` the host writes when it
  * flushes the Designer's circuit (circuit-tab.jsx, on hide).
  *
- * It must equal bw-circuit-ui's own record (its model/autosave-record.js)
+ * It must equal cw-circuit-ui's own record (its model/autosave-record.js)
  * byte for byte: write non-empty circuits, or any circuit while a file owns
  * the canvas, and carry engine nets ONLY for a file that brought its own nets.
- * The stored record says which: bw-circuit-ui's load write includes `nets`
+ * The stored record says which: cw-circuit-ui's load write includes `nets`
  * exactly when the file did.
  *
  * Two record shapes for one unchanged circuit was the I5 defect: opening a
@@ -35,7 +35,7 @@ const circuitAutosaveRecord = (circuit, {fileLoaded = false, fileNets = false} =
     return JSON.stringify(saved);
 };
 
-/** Ownership as bw-circuit-ui recorded it: the marker, and whether the file carried nets. */
+/** Ownership as cw-circuit-ui recorded it: the marker, and whether the file carried nets. */
 const readCircuitOwner = storage => {
     let fileLoaded = false;
     let fileNets = false;

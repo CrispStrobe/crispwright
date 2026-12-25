@@ -5,13 +5,15 @@
 // load-bearing: the phantom-inferred-bench rejection (owner reports 2026-08-16
 // and 2026-08-17) is this function's refusal.
 //
-// IT LIVED IN lib/bw-board/ UNTIL 2026-09-11, WHICH IS A VENDORED ROOT. Nothing
+// IT LIVED IN lib/cw-board/ UNTIL 2026-09-11, WHICH IS A VENDORED ROOT. Nothing
 // in that root imported it -- both consumers are lite's own (bw-debug/debug-runner.js
 // and pico-sim-run.js) and upstream has no counterpart -- so it sat where a sync
 // operates, one careless run from being deleted with no upstream to restore it
 // from. It is here now, beside the code that calls it.
 // exists so that decision is asked rather than forgotten.
 // --- end lite-authored marker ---
+
+import {fetchExampleFile} from '../example-files.js';
 
 /**
  * Resolve the ONE board the runner drives: the designer's live circuit if it
@@ -75,7 +77,7 @@ export async function resolveNetlist(vm, stc, inferNetlist, waitMs = 2500) {
         const stash = (typeof window !== 'undefined') && window.__bwExampleBench;
         if (stash && stash.benchPath && stash.isCurrent?.() !== false) {
             try {
-                const res = await fetch(`examples/${stash.benchPath}`, {signal: stash.signal});
+                const res = await fetchExampleFile(stash.benchPath, {signal: stash.signal});
                 if (res.ok) {
                     const data = await res.json();
                     const built = netlistFromCircuitFile(data);
@@ -104,7 +106,7 @@ function announceBoardSource(vm, source, exampleId) {
         if (vm && vm.runtime) vm.runtime.bwBoardSource = source;
         if (typeof window !== 'undefined') {
             window.__bwBoardSource = {source, exampleId: exampleId || null};
-            window.dispatchEvent(new CustomEvent('bw-board-source', {detail: window.__bwBoardSource}));
+            window.dispatchEvent(new CustomEvent('cw-board-source', {detail: window.__bwBoardSource}));
         }
     } catch { /* announcement must never break the boot */ }
 }

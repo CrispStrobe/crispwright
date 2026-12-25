@@ -7,7 +7,7 @@
  * strictly more capable, and a user who thinks they are the same will be
  * confused by a refusal that looks arbitrary.
  *
- * So this deliberately mirrors bw-board's execution-policy.js rather than
+ * So this deliberately mirrors cw-board's execution-policy.js rather than
  * inventing a second vocabulary: a reviewed catalog, availability reported by a
  * PROBE rather than assumed, a selection that names what it picked and why, and
  * NAMED REFUSALS for everything it did not pick. The rules it borrows are worth

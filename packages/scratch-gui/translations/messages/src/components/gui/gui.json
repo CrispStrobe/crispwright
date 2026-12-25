@@ -21,17 +21,17 @@
   },
   {
     "id": "gui.gui.circuitTab",
-    "description": "Brickwright circuit designer tab",
+    "description": "CrispWright circuit designer tab",
     "defaultMessage": "Circuit"
   },
   {
     "id": "gui.gui.fpgaTab",
-    "description": "Brickwright FPGA/HDL surface tab",
+    "description": "CrispWright FPGA/HDL surface tab",
     "defaultMessage": "FPGA"
   },
   {
     "id": "gui.gui.robotLabTab",
-    "description": "Brickwright Robot Lab (3D brick model and physics) tab",
+    "description": "CrispWright Robot Lab (3D brick model and physics) tab",
     "defaultMessage": "Robots"
   }
 ]

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {ControllerPanel} from 'bw-board/controller.js';
+import {ControllerPanel} from 'cw-board/controller.js';
 
 const source = readFileSync(new URL('../overlay/scratch-gui/src/lib/bw-machines/video-mirror.js', import.meta.url), 'utf8');
 const {createMachineVideoMirror} = await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);

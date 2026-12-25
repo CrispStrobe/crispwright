@@ -15,7 +15,7 @@ import {parseCst} from '../overlay/scratch-gui/src/lib/bw-fpga/cst.js';
 import {bridge} from '../overlay/scratch-gui/src/lib/bw-fpga/port-bridge.js';
 
 const require = createRequire(import.meta.url);
-const PART = require('bw-circuit-ui/parts-data/tang_nano_20k.json');
+const PART = require('cw-circuit-ui/parts-data/tang_nano_20k.json');
 const codes = list => list.map(x => x.code).sort();
 
 const netlist = (ports, {name = 'top', marked = true, extra = null} = {}) => {

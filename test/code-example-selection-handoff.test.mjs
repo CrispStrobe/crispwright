@@ -17,6 +17,7 @@ import {CARDIAC_WORKSPACE_KEY, createCardiacWorkspace, serializeCardiacWorkspace
 import {confirmTrainerDraftReplacement} from '../overlay/scratch-gui/src/lib/trainer-draft-replacement.js';
 import {deliverTrainerExample} from '../overlay/scratch-gui/src/lib/trainer-example-input.js';
 import {readPseudocodeImporterSource} from '../scripts/lib/pseudocode-importer-source.mjs';
+import {exampleFilesVia} from './helpers/example-files-via.mjs';
 
 const read = file => readFileSync(new URL(`../overlay/scratch-gui/src/components/tw-pseudocode/${file}.jsx`,
     import.meta.url), 'utf8');
@@ -700,9 +701,10 @@ test('a late Circuit gallery confirmation cannot start loading a superseded proj
     const loadExample = codeEditorMethod(source, 'async loadExample (ex, opts) {');
     const earlier = deferred(), later = deferred();
     const dialogs = [earlier, later], retrievals = [];
-    const Gallery = new Function('confirmAsync', 'normalizeDeviceId', 'navigator', 'fetch', 'circuitGalleryExample',
+    const retrieve = url => retrievals.push(url);
+    const Gallery = new Function('confirmAsync', 'normalizeDeviceId', 'navigator', 'fetch', 'fetchExampleFile', 'circuitGalleryExample',
         `return class { ${loadExample} };`)(() => dialogs.shift().promise, value => value,
-        {language: 'en'}, url => retrievals.push(url), circuitGalleryExample);
+        {language: 'en'}, retrieve, exampleFilesVia(retrieve), circuitGalleryExample);
     const gallery = new Gallery();
     const old = gallery.loadExample({id: 'old', files: {program: 'old.bw', circuit: 'old.json'}});
     const next = gallery.loadExample({id: 'new', files: {program: 'new.bw', circuit: 'new.json'}});
@@ -719,12 +721,14 @@ test('a late Circuit gallery confirmation cannot start loading a superseded proj
 test('a wired example is cancelled if Code switches routes before Circuit reads its board', async () => {
     const loadExample = codeEditorMethod(read('circuit-tab'), 'async loadExample (ex, opts) {');
     const download = deferred(), waiting = deferred();
-    const Gallery = new Function('confirmAsync', 'normalizeDeviceId', 'navigator', 'fetch', 'circuitGalleryExample',
+    const retrieve = () => {
+        waiting.resolve();
+        return download.promise;
+    };
+    const Gallery = new Function('confirmAsync', 'normalizeDeviceId', 'navigator', 'fetch', 'fetchExampleFile', 'circuitGalleryExample',
         'isAtmega328pCircuitFirmware', `return class { ${loadExample} };`)(
-        async () => true, value => value, {language: 'en'}, () => {
-            waiting.resolve();
-            return download.promise;
-        }, circuitGalleryExample, isAtmega328pCircuitFirmware);
+        async () => true, value => value, {language: 'en'}, retrieve, exampleFilesVia(retrieve),
+        circuitGalleryExample, isAtmega328pCircuitFirmware);
     const gallery = new Gallery();
     const changes = [];
     gallery.setState = patch => changes.push(patch);

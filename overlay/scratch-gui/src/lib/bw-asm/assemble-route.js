@@ -111,7 +111,7 @@ export class AsmRouteError extends Error {
 export function asmTargetForDevice (device) {
     const d = String(device || '').toLowerCase();
     if (/^(i8086|8086|i8088|8088)$/.test(d)) return 'i8086';
-    // The RV32IMA console: a LOCAL assembler (bw-board/riscv-asm.js), like the
+    // The RV32IMA console: a LOCAL assembler (cw-board/riscv-asm.js), like the
     // 8086, so a learner can write RISC-V assembly with no network and no chip
     // service that knows the syntax (stc-compiler's /assemble does not).
     if (/^riscv(32)?$/.test(d) || /rv32/.test(d)) return 'riscv32';
@@ -162,7 +162,7 @@ export function cRouteFor (device) {
 }
 
 /**
- * Targets whose **BASIC** compiles IN THE BROWSER, by bw-board's basicToAsm
+ * Targets whose **BASIC** compiles IN THE BROWSER, by cw-board's basicToAsm
  * (BASIC -> 8086 asm) rather than running on a 6502/Z80 ROM interpreter.
  *
  * A separate set from LOCAL_C_TARGETS on the same principle as that one is
@@ -196,7 +196,7 @@ export function basicRouteFor (device) {
 export const ASM_DIALECTS = Object.freeze(['auto', 'masm', 'nasm']);
 
 export async function assembleLocal8086 (source, opts = {}) {
-    const mod = await import(/* webpackChunkName: "i8086-asm" */ 'bw-board/i8086-asm.js');
+    const mod = await import(/* webpackChunkName: "i8086-asm" */ 'cw-board/i8086-asm.js');
     const assemble = mod.assemble || mod.default;
     if (typeof assemble !== 'function') {
         throw new AsmRouteError(
@@ -223,7 +223,7 @@ export async function assembleLocal8086 (source, opts = {}) {
 
 /**
  * The local RV32IM assembler — the twin of assembleLocal8086 for the riscv32
- * console. Loads bw-board's `riscv-asm.js` (its own webpack chunk, not in the
+ * console. Loads cw-board's `riscv-asm.js` (its own webpack chunk, not in the
  * main bundle) and returns the loadable image the bench boots:
  * `{entry, segments:[{addr,bytes}]}`. RISC-V has ONE syntax, so there is no
  * dialect to choose. The program talks to the console through the machine's
@@ -240,7 +240,7 @@ export const RISCV_CC_ENDPOINT = process.env.BW_RISCV_CC_ENDPOINT || null;
  * {entry, segments} image — the SAME shape assembleLocalRiscv returns, so
  * debug-panel/debug-runner boot it through the identical riscvImage path.
  *
- * PRIMARY: in-browser, no server. bw-board's `riscv-cc-wasm.js` runs shecc
+ * PRIMARY: in-browser, no server. cw-board's `riscv-cc-wasm.js` runs shecc
  * (compiled to wasm) and returns the image — the whole C → rv32 path in the tab,
  * with no endpoint. A compile error is the PROGRAM's: it is surfaced, never
  * retried on a service that would give the same error.
@@ -278,7 +278,7 @@ export async function requestRiscvCBuild ({source, endpoint = RISCV_CC_ENDPOINT,
     if (!wantServer) {
         try {
             const {compileRiscvC} = await import(
-                /* webpackChunkName: "riscv-cc-wasm" */ 'bw-board/riscv-cc-wasm.js');
+                /* webpackChunkName: "riscv-cc-wasm" */ 'cw-board/riscv-cc-wasm.js');
             signal?.throwIfAborted();
             const r = await compileRiscvC(source);
             signal?.throwIfAborted();
@@ -322,7 +322,7 @@ function riscvImageResult (route, image, log) {
 }
 
 export async function assembleLocalRiscv (source) {
-    const mod = await import(/* webpackChunkName: "riscv-asm" */ 'bw-board/riscv-asm.js');
+    const mod = await import(/* webpackChunkName: "riscv-asm" */ 'cw-board/riscv-asm.js');
     const assemble = mod.assembleRiscv || mod.default;
     if (typeof assemble !== 'function') {
         throw new AsmRouteError(
@@ -684,7 +684,7 @@ export async function compileC8086 (cSource, seams = {}) {
     const asm = C_STARTUP + helpers + cleaned;
 
     const assemble = assembleLocal || (async (src) => {
-        const mod = await import(/* webpackChunkName: "i8086-asm" */ 'bw-board/i8086-asm.js');
+        const mod = await import(/* webpackChunkName: "i8086-asm" */ 'cw-board/i8086-asm.js');
         // `setcc: true` IS FOR COMPILER OUTPUT ONLY, and the assembler's
         // default is off for a reason worth repeating here. SmallerC lowers a
         // comparison used as a VALUE -- `return a >= 1;`, `int b = (a > 1);`,
@@ -791,7 +791,7 @@ export async function requestCBuild ({source, device}, seams = {}) {
  *
  * BASIC on the 8086 is genuinely new: the BASIC tab otherwise runs a 6502 or
  * Z80 ROM interpreter (pseudocode-importer `runBasic`), which cannot target the
- * 8086 at all. bw-board's `basicToAsm` turns integer BASIC into MASM-dialect
+ * 8086 at all. cw-board's `basicToAsm` turns integer BASIC into MASM-dialect
  * asm, and the same in-browser assembler the ASM and C routes use assembles it
  * to a flat `.COM`. Both stages are loaded on demand (same chunk as the C
  * route's assembler), so no one who is not running BASIC pays for them.
@@ -817,7 +817,7 @@ export async function requestBasicBuild ({source, device}, seams = {}) {
     try {
         let basicToAsm = seams.basicToAsm;
         if (!basicToAsm) {
-            const bmod = await import(/* webpackChunkName: "basic-to-asm" */ 'bw-board/basic-to-asm.js');
+            const bmod = await import(/* webpackChunkName: "basic-to-asm" */ 'cw-board/basic-to-asm.js');
             basicToAsm = bmod.basicToAsm || bmod.default;
         }
         if (typeof basicToAsm !== 'function') {
@@ -827,7 +827,7 @@ export async function requestBasicBuild ({source, device}, seams = {}) {
         asm = basicToAsm(source);
         let assemble = seams.assemble;
         if (!assemble) {
-            const amod = await import(/* webpackChunkName: "i8086-asm" */ 'bw-board/i8086-asm.js');
+            const amod = await import(/* webpackChunkName: "i8086-asm" */ 'cw-board/i8086-asm.js');
             assemble = amod.assemble || amod.default;
         }
         if (typeof assemble !== 'function') {
@@ -959,7 +959,11 @@ export async function requestAssembly ({source, device, dialect = 'auto', signal
             // synthesised segment override) is recorded rather than silent,
             // so the tab can show it.
             warnings: (out.warnings || []).map(w => (w.line ? `L${w.line}: ` : '') + w.message),
-            listing: null
+            listing: null,
+            // The assembler's own symbol table (name -> {kind, value, seg}). It travels
+            // with the image so the debugger can show `delay_loop` where it would
+            // otherwise show an address; i8086-dos-bench.js joins it to the disassembler.
+            symbols: out.symbols instanceof Map && out.symbols.size ? out.symbols : null
         };
     }
 

@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Brickwright contributors
 //
 // Restitution per material PAIR (contracts.js MATERIALS, restitutionOf). Jolt combines two bodies'
-// restitution as max(e1, e2): a brick hitting a tyre would bounce like ABS on ABS. The Brickwright Jolt fork
+// restitution as max(e1, e2): a brick hitting a tyre would bounce like ABS on ABS. The CrispWright Jolt fork
 // (jolt-physics 1.1.0-bw.3, MaterialPairs in its JoltJS.h) takes a combine table instead: a body's material is
 // the low 8 bits of its user data, and a contact between two bodies with materials gets the table's entry.
 // Bodies without a material (hand-built mechanisms) keep Jolt's max rule. The table is one per Jolt module

@@ -18,7 +18,7 @@ sections below when PLAN.md and ROADMAP.md were restructured.
   *Done when:* there is a compatibility/budget report and a supported browser/WebView matrix, each mode is selectable explicitly, and there is no silent dialect switch.
 - Build the shared stage/circuit/device bridge (R4/J2) with a versioned clock and state for Python and JS execution.
   *Done when:* admitted blocks/Python/JS scenarios agree on device state and cancellation lifecycle in tests.
-- Qualify Brickwright game export semantics: add the Arcade source profile and expand G2 coverage (scheduler, clones, collisions, tilemaps, audio, events) behind the 13 Dec Code-tab "Playable web game"/"Python + pygame game" actions.
+- Qualify CrispWright game export semantics: add the Arcade source profile and expand G2 coverage (scheduler, clones, collisions, tilemaps, audio, events) behind the 13 Dec Code-tab "Playable web game"/"Python + pygame game" actions.
   *Done when:* a differential state/event/frame corpus passes with visible approximations/refusals and there is one original-runtime comparison per source profile, including Arcade.
 - Qualify standalone packages: G3 per-OS desktop pygame bundles, G4 browser/mobile game packages, J4 offline web/PWA, J5 Tauri desktop, J6 Android/iOS.
   *Done when:* each target has its own build plus clean-machine/device execution evidence and an asset/license inventory. No target is inferred from another.
@@ -150,7 +150,7 @@ generated Python and generated JavaScript export one identical game. Documented
 differences: one tick per frame, box collision around drawn content, simplified
 bubbles/monitors, ghost/brightness-only effects.
 
-At that checkpoint, Brickwright adoption, the Arcade source profile and
+At that checkpoint, CrispWright adoption, the Arcade source profile and
 desktop/mobile packaging (G3/G4, J4–J6) remained open. **13 December source
 update:** current Code-tab actions now export the saved project as a
 "Playable web game" or "Python + pygame game". This establishes consumer

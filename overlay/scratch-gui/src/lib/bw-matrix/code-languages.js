@@ -225,7 +225,7 @@ const basicSourceProfiles = [...sourceTargets]
 
 const browserBasicProfile = Object.freeze({id: 'crispbasic', dialect: 'bbc', browser: true, inApp: true});
 
-// Boards whose controller bw-board's portable GPIO host can drive. On these the
+// Boards whose controller cw-board's portable GPIO host can drive. On these the
 // CrispBASIC interpreter runs against the simulated board and its Circuit
 // through the portable GPIO library. Keep any existing default profile.
 export const CRISPBASIC_CIRCUIT_PROFILE = 'crispbasic-circuit';
@@ -237,6 +237,8 @@ const circuitBasicControllers = {
     esp8266: ['esp8266'],
     microbit: ['microbit', 'microbit_breakout'],
     stm32f030: ['stm32f030'],
+    stm32g030: ['mcu'],
+    attiny88: ['attiny88'],
     stc89c52rc: ['mcu']
 };
 export const CIRCUIT_BASIC_DEVICES = Object.freeze(Object.keys(circuitBasicControllers));
@@ -446,8 +448,13 @@ const profileRowsForBasic = ({device, remoteImages, remoteToolchains, riscvHoste
 
 const ackRows = ({language, device, remoteImages}) => (device ? ackAvailableRoutes(language, device) : ackInAppRoutes(language))
     .filter(route => !route.guest || remoteImages)
-    .map(route => run(`ack:${route.platform}`, ackProfileLabel(route),
-        route.guest || route.platform === 'pdpv7' ? 'guest' : isAckEm(route.platform) ? 'browser' : 'simulator'));
+    .map(route => {
+        if (route.cpmConsole) {
+            return {...run('ack:cpm-console', ackProfileLabel(route), 'browser'), ackPlatform: route.platform};
+        }
+        return run(`ack:${route.platform}`, ackProfileLabel(route),
+            route.guest || route.platform === 'pdpv7' ? 'guest' : isAckEm(route.platform) ? 'browser' : 'simulator');
+    });
 
 const pascalRows = context => {
     const routes = ackRows(context);

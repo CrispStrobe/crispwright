@@ -63,7 +63,7 @@ try {
         }, parts.map(({id, kind}) => ({id, kind})));
     };
 
-    // Build mode is unpowered and SIM is the power switch (bw-circuit-ui,
+    // Build mode is unpowered and SIM is the power switch (cw-circuit-ui,
     // owner 2026-12-08). A solver proof reads a powered board, so switch the
     // loaded fixture to SIM through the designer's own mode toggle first.
     const simulate = async () => {
@@ -175,9 +175,12 @@ try {
     // synthetic board. Its Pico bench used to contain a forest of redundant
     // supply drops, overlapping generated bodies, and no flyback diode.
     const motorBench = await page.evaluate(async () => {
-        const response = await fetch('examples/10-motor-speed/circuit.pico.json');
+        // Example circuits ship packed per folder (src/lib/example-files.js).
+        const response = await fetch('examples/10-motor-speed/circuits.json');
         if (!response.ok) throw new Error(`motor bench HTTP ${response.status}`);
-        return response.json();
+        const bench = (await response.json())['circuit.pico.json'];
+        if (!bench) throw new Error('motor bench: circuit.pico.json is not in the pack');
+        return bench;
     });
     const generatedPower = motorBench.wires.filter(wire => wire.genPower);
     check('Motor speed Pico bench has one supply and one ground feed',
@@ -346,9 +349,9 @@ try {
         startup.meanError < .0001 && Math.abs(startup.mean - startup.final) > .5 &&
         startup.accuracyMet === true, JSON.stringify(startup));
 
-    // ROUND 3 (bw-board #740, pin a685b220): the interactive step control's
+    // ROUND 3 (cw-board #740, pin a685b220): the interactive step control's
     // step-doubling estimate is Richardson-scaled by 1/(2^p - 1), so steps spend
-    // the stated tolerance instead of a third of it; bw-board 50d8cf37 widened its
+    // the stated tolerance instead of a third of it; cw-board 50d8cf37 widened its
     // own RLC oracle for the same reason. Measured in CI run 45318622606: overload
     // worst sample 1.45e-4 V (was 6.8e-5), partitioned 1.40e-4 (was 1.0e-4); inrush
     // worst sample 1.38e-5 V (was 1.7e-6). The profile's local scale is

@@ -4,7 +4,7 @@
  * THE DEFECT THIS GATES
  * ---------------------
  * The LEGO extensions default to a connection type called "ble", which is
- * `navigator.bluetooth`. No webview Brickwright ships on has Web Bluetooth —
+ * `navigator.bluetooth`. No webview CrispWright ships on has Web Bluetooth —
  * WKWebView (iOS and macOS) has never implemented it — so in the app the
  * default path threw inside the extension's own try/catch, logged to a console
  * that does not exist on a phone, and the block silently did nothing. The
@@ -570,7 +570,7 @@ describe('the shim installs only where it is both needed and possible', () => {
     test('installs in the app when Web Bluetooth is absent', () => {
         assert.equal(installNativeWebBluetooth(), 'installed');
         assert.equal(typeof navigator.bluetooth.requestDevice, 'function');
-        assert.equal(navigator.bluetooth.__brickwrightShim, true);
+        assert.equal(navigator.bluetooth.__crispwrightShim, true);
     });
 });
 
@@ -3860,8 +3860,8 @@ describe('the extensions can reach the app\'s own Scratch Link', () => {
 describe('the chooser speaks the app\'s language', () => {
     /** Open the chooser, read its heading, then cancel so nothing leaks. */
     const headingWithLocale = async locale => {
-        if (locale === null) delete window.__brickwrightStore;
-        else window.__brickwrightStore = {getState: () => ({locales: {locale}})};
+        if (locale === null) delete window.__crispwrightStore;
+        else window.__crispwrightStore = {getState: () => ({locales: {locale}})};
 
         // Attach the rejection handler NOW, not after the click: cancelling
         // rejects synchronously inside the handler, and a promise that is only
@@ -3889,7 +3889,7 @@ describe('the chooser speaks the app\'s language', () => {
             /^(Abbrechen|Cancel)$/.test(n.deepText))[0];
         if (cancel) cancel.click();
         await settled;                   // cancelling rejects with NotFoundError, by design
-        delete window.__brickwrightStore;
+        delete window.__crispwrightStore;
         return text;
     };
 

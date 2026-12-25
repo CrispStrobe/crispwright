@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // Each map pairs the authored Uno pin IDs with the logical GPIO IDs in
-// bw-board's portable profile. The same map rewrites the calls and the wires.
+// cw-board's portable profile. The same map rewrites the calls and the wires.
 const identity = [2, 4, 5, 9, 10, 11, 12, 13, 18, 19];
 const positions = ids => Object.fromEntries(identity.map((pin, index) => [pin, ids[index]]));
 const arduinoPad = pin => pin < 14 ? `d${pin}` : `a${pin - 14}`;
@@ -17,14 +17,30 @@ const boards = {
         pad: pin => `p${pin}`, power: '3v_l', ground: 'gnd_l'},
     stm32f030: {kind: 'stm32f030', voltage: 3.3, pin: positions([2, 4, 5, 17, 0, 7, 6, 9, 3, 10]),
         pad: pin => pin === 17 ? 'pb1' : `pa${pin}`, power: 'vcc', ground: 'gnd'},
+    stm32g030: {kind: 'mcu', voltage: 3.3, pin: positions([2, 4, 5, 1, 0, 7, 6, 3, 9, 1]),
+        pad: pin => pin === 17 ? 'pb1' : `pa${pin}`, power: 'vcc', ground: 'gnd'},
+    attiny88: {kind: 'attiny88', voltage: 5,
+        pin: {...positions([26, 28, 29, 9, 10, 11, 12, 13, 20, 21]), 3: 27},
+        pad: pin => `p${'abcd'[pin >> 3]}${pin & 7}`, power: 'vcc', ground: 'gnd'},
     stc89c52rc: {kind: 'mcu', voltage: 5, pin: positions([10, 12, 13, 17, 18, 19, 20, 21, 22, 23]),
         pad: pin => `p${pin >> 3}.${pin & 7}`, power: 'vcc', ground: 'gnd'}
 };
+function pinMapFor (device, bench) {
+    const {pin} = boards[device];
+    if (bench !== 'nrf24') return pin;
+    if (device === 'microbit') return {...pin, 4: 13};
+    // Keep PA9/PA10 free for USART1. The receiver IRQ on PA1 is unwired.
+    if (device === 'stm32f030') return {...pin, 3: 1, 13: 3};
+    if (device === 'stm32g030') return {...pin, 3: 1, 5: 17, 9: 5};
+    return pin;
+}
+
 const matrixBenches = new Set(['max7219', 'max7219-chain', 'max7219-scroll']);
-const fiveVoltI2cBenches = new Set(['pcf8574', 'hd44780', 'lcd20']);
+const fiveVoltI2cBenches = new Set(['pcf8574', 'hd44780', 'lcd20', 'ds1307']);
 
 const keypadPins = {
-    'arduino-uno': 2, 'arduino-nano': 2, 'arduino-mega': 2, pico: 2, stm32f030: 0, stc89c52rc: 8
+    'arduino-uno': 2, 'arduino-nano': 2, 'arduino-mega': 2, pico: 2, stm32f030: 0, stm32g030: 0,
+    attiny88: 8, stc89c52rc: 8
 };
 
 export function crispLibCircuitAvailability (bench) {
@@ -43,14 +59,18 @@ const pinCount = {
 };
 const packedBus = new Set([20, 21, 31, 36, 37]);
 
+export function crispLibCircuitPinName (device, pin, bench) {
+    return boards[device].pad(pinMapFor(device, bench)[pin] ?? pin).toUpperCase();
+}
+
 export function crispLibCircuitSupplyMv (device) {
     return Math.round(boards[device].voltage * 1000);
 }
 
-export function remapCrispLibArguments (device, service, args) {
+export function remapCrispLibArguments (device, service, args, bench) {
     if (service === 51) return args.map(pin => pin - 2 + keypadPins[device]);
     if (service === 52 && args[1] === 5000) return [args[0], crispLibCircuitSupplyMv(device)];
-    const map = boards[device].pin;
+    const map = pinMapFor(device, bench);
     const pin = value => map[value] ?? value;
     if (packedBus.has(service))
         return [pin(args[0] >> 7) * 128 + pin(args[0] & 127), ...args.slice(1)];
@@ -118,20 +138,33 @@ export function reseatCrispLibCircuit (data, bench, device) {
     const controller = data.parts.find(part =>
         part.id === (bench === 'max7219-chain' ? 'avr' : 'uno') && part.kind === 'arduino_uno');
     if (!controller) throw new Error('The CrispLib circuit has no authored Uno');
+    const pinMap = pinMapFor(device, bench);
     const translated = new Map([
         ['gnd', board.ground], ['gnd2', board.ground], ['5v', board.power],
-        ...identity.map(pin => [arduinoPad(pin), board.pad(board.pin[pin])])
+        ...identity.map(pin => [arduinoPad(pin), board.pad(pinMap[pin])])
     ]);
     if (bench === 'keypad-4x4') {
         for (let i = 0; i < 8; i++) translated.set(`d${i + 2}`, board.pad(keypadPins[device] + i));
     }
     const used = new Set();
+    const bareKeypadController = bench === 'keypad-4x4' && ['stm32g030', 'attiny88'].includes(device);
     const lowVoltage = board.voltage === 3.3;
     const keepFive = lowVoltage && (['motor', 'servo'].includes(bench) || matrixBenches.has(bench) || fiveVoltI2cBenches.has(bench));
-    if (lowVoltage && !keepFive) data.vcc = 3.3;
-    const rail = keepFive ? {part: 'controllerSupply', terminal: 'pos'} : {part: 'VCC', terminal: 'vcc'};
-    if (keepFive) {
-        data.parts.push({id: rail.part, kind: 'battery', x: controller.x - 110, y: controller.y - 100, params: {volts: 3.3}});
+    if (keepFive && device === 'stm32g030') {
+        // This GPIO interface drives at bench VCC. Keep the existing 5 V
+        // peripheral rail explicit and set the controller logic rail to 3.3 V.
+        const supply = data.parts.find(part => part.id === 'VCC');
+        supply.params = {...supply.params, volts: supply.params?.volts ?? data.vcc};
+    }
+    if (lowVoltage && (!keepFive || device === 'stm32g030')) data.vcc = 3.3;
+    const attinySupply = device === 'attiny88' && data.vcc === 3.3;
+    const authoredSupply = device === 'attiny88' && data.parts.some(part => part.id === 'unoSupply');
+    const addSupply = keepFive || (attinySupply && !authoredSupply);
+    const rail = addSupply ? {part: 'controllerSupply', terminal: 'pos'} :
+        authoredSupply ? {part: 'unoSupply', terminal: 'pos'} : {part: 'VCC', terminal: 'vcc'};
+    if (addSupply) {
+        data.parts.push({id: rail.part, kind: 'battery', x: controller.x - 110, y: controller.y - 100,
+            params: {volts: board.voltage}});
         data.wires.push({id: 'controller-supply-return', from: {part: rail.part, terminal: 'neg'},
             to: {part: 'GND', terminal: 'gnd'}});
     }
@@ -143,7 +176,9 @@ export function reseatCrispLibCircuit (data, bench, device) {
             pin.terminal = translated.get(authored);
             if (!pin.terminal) throw new Error(`No ${device} pad for ${authored}`);
             used.add(pin.terminal);
-            if (lowVoltage && authored === '5v') wire[other] = {...rail};
+            if (authored === '5v' && (lowVoltage || attinySupply || bareKeypadController)) wire[other] = {...rail};
+            // The authored Uno powers the breadboard. A bare controller instead needs explicit rails.
+            if (bareKeypadController && authored === 'gnd2') wire[other] = {part: 'GND', terminal: 'gnd'};
         }
     }
     if (lowVoltage) {
@@ -160,9 +195,14 @@ export function reseatCrispLibCircuit (data, bench, device) {
     }
     Object.assign(controller, {kind: board.kind, terminals: [...used]});
     if (board.kind === 'mcu') controller.params = {...controller.params, device};
-    if (device === 'stm32f030') {
+    if (device === 'stm32f030' || device === 'stm32g030') {
         controller.terminals.push('vcc2');
         data.wires.push({id: 'controller-vdda', from: {...rail}, to: {part: controller.id, terminal: 'vcc2'}});
+        if (device === 'stm32g030') controller.params.pins = [...controller.terminals];
+    }
+    if (device === 'attiny88') {
+        controller.terminals.push('avcc');
+        data.wires.push({id: 'controller-avcc', from: {...rail}, to: {part: controller.id, terminal: 'avcc'}});
     }
     if (keepFive && matrixBenches.has(bench)) {
         levelShiftMatrix(data, controller, rail, [10, 11, 13].map(pin => board.pad(board.pin[pin])));

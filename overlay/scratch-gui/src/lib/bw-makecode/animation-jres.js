@@ -6,7 +6,7 @@
  * format: base64 ASCII hex of four LE u16 values (interval,width,height,count),
  * then row-major Bitmap nibbles, low nibble first, each frame byte padded.
  * This differs from the column-major image/x-mkcd-f4 image resource format.
- * Names/IDs are native asset references, not Brickwright editable-source UUIDs.
+ * Names/IDs are native asset references, not CrispWright editable-source UUIDs.
  */
 export const ANIMATION_JRES_MIME = 'application/mkcd-animation';
 // Native dimensions are u16, independent of the 160x120 display. Resource
@@ -60,7 +60,7 @@ const identity = (entry, key, fallbackNamespace) => {
     const name = entry.displayName ?? short;
     // Microsoft PXT validateAssetName character rules: asset references place
     // this name directly inside a tagged template without escaping punctuation.
-    // A richer Brickwright display name needs an explicit mapping outside here.
+    // A richer CrispWright display name needs an explicit mapping outside here.
     if (!isNativeAnimationName(name)) {
         fail('NAME', 'Animation display name must contain 1..80 characters admissible in native MakeCode asset names');
     }

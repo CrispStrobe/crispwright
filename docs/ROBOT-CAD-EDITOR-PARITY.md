@@ -37,13 +37,13 @@ and adds Settings → Workspace → CAD Editor. CAD state travels in the SDK's
 | Camera controls (shared) | Both editors now use pinned `camera-pointer.js` intentions; Robots Build adds Space-drag pan with cancellation and EN/DE help. Existing preset mappings are preserved. | Continue sharing wheel/trackpad intentions where policies match; keep touch and Simulate behavior explicit. |
 | Transform feedback | Robots has grid snapping, typed position/rotation and status feedback; CAD has transient transform readouts and precision controls. | Add a live distance/angle readout to Robots using its LDU-to-mm conversion. Preview must not create undo entries. Share formatting/precision arithmetic where the units are explicit. |
 | Selection actions | Robots already has group/ungroup, connected selection, align, distribute, mirror, hide/isolate, paint, duplicate and fit-selection. CAD has its own solid operations and source editing. | Keep these domain commands; share gesture cancellation and selection-set operations when both need them. Do not transfer CAD scaling to Technic parts, whose connectors/colliders have fixed dimensions. |
-| Embedding CAD (implemented) | CAD exports `mountCadEditor` and host callbacks for files, selection and command state; its Brickwright adapter already stores `brickwright/cad.json` and converts CAD/LDraw coordinates. | The host now lazy-loads the pinned SDK and owns its session, disposal and SB3 sidecar. Continue with native iPad coverage and shared camera/readout contracts. |
+| Embedding CAD (implemented) | CAD exports `mountCadEditor` and host callbacks for files, selection and command state; its CrispWright adapter already stores `brickwright/cad.json` and converts CAD/LDraw coordinates. | The host now lazy-loads the pinned SDK and owns its session, disposal and SB3 sidecar. Continue with native iPad coverage and shared camera/readout contracts. |
 | User-created robot parts | CAD's `toBrickwrightPart` exports LDraw geometry with `requiresPhysicsMetadata: true`. | Start with visual parts. Require authored connectors/colliders before a generated part participates in robot mechanics; keep source CAD definitions editable. |
 
 Avoid sharing either viewport wholesale: Robots renders LDraw in metres with Y
 up, while CAD uses millimetres with Z up. Keep conversions at adapters and use
 model-independent interaction functions as the shared layer. Once the SDK is
-consumed in Brickwright, this layer can become a small independently packaged
+consumed in CrispWright, this layer can become a small independently packaged
 module; until then, pinned, hash-checked copies avoid a cross-checkout runtime
 dependency.
 
@@ -256,7 +256,7 @@ from their assembly. See the final receipt for full GUI/co-simulation/native sco
 
 SDK `ac32c189d219437bf06f46075ed645ffd1b510b6` fixes unsupported thread ends, shared head/point geometry, fully threaded cup ends and headless drive sizing. Generic Screw and Thread are covered too. Saved meshes/history stay intact; Apply shape parameters explicitly regenerates an existing part. Properties updates applicable controls immediately and scrolls only vertically on touch. Source/limitations: CAD `docs/evidence/2026-11-18-screw-forms-and-properties.md`.
 
-Local qualification: 35 head/point render combinations and the form/Undo flow pass in iPad WebKit; actual horizontal/vertical Chromium finger gestures pass. The embedded Brickwright SDK additionally passes bounded generic dimensions, changing head/point + exact Undo, editable cup depth with no fictitious length control, and trusted touch without a model edit (`scripts/verify-cad-fasteners.mjs`). All 130 Lite CAD/pinning/bridge tests pass. The 22 robot archives are unchanged. CAD's 134 geometry/physics checks pass across batches: one unrelated five-second hinge timeout during concurrent work passes alone without changing its test or implementation.
+Local qualification: 35 head/point render combinations and the form/Undo flow pass in iPad WebKit; actual horizontal/vertical Chromium finger gestures pass. The embedded CrispWright SDK additionally passes bounded generic dimensions, changing head/point + exact Undo, editable cup depth with no fictitious length control, and trusted touch without a model edit (`scripts/verify-cad-fasteners.mjs`). All 130 Lite CAD/pinning/bridge tests pass. The 22 robot archives are unchanged. CAD's 134 geometry/physics checks pass across batches: one unrelated five-second hinge timeout during concurrent work passes alone without changing its test or implementation.
 
 ### Precision drafting and CAD exchange
 
@@ -392,7 +392,7 @@ and multi-sheet PDFs.
 The dialog shows the sweep and its dashed axis. Choose **Edit sketch &
 revolution** in Properties to change the sweep, axis or shared profile. A
 shared profile edit updates both the revolution and the extrusion. These
-features are stored in the CAD sidecar when saving a Brickwright SB3 project.
+features are stored in the CAD sidecar when saving a CrispWright SB3 project.
 Run `node scripts/verify-cad-revolution-browser.mjs <app-url>` to test creating,
 editing and reopening a linked revolution through the embedded editor.
 

@@ -4,7 +4,7 @@ import {readDosFloppyFiles, writeDosFloppyFiles} from './kim1-xkim-fat.js';
 import {localFloppyMedia} from './local-floppy.js';
 
 export const mikeosBasicSample = [
-    'REM Original Brickwright example',
+    'REM Original CrispWright example',
     'PRINT "TILE CALCULATOR"',
     'PRINT "Tiles across?"',
     'INPUT A',

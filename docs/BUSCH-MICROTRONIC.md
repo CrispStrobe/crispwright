@@ -1,8 +1,8 @@
 # Busch Microtronic 2090 in Circuits
 
 The first integration adds a runnable Microtronic component to the Circuits
-palette. Its execution and electrical state belong to `bw-board`; its panel,
-terminals and artwork belong to `bw-circuit-ui`. Brickwright consumes both
+palette. Its execution and electrical state belong to `cw-board`; its panel,
+terminals and artwork belong to `cw-circuit-ui`. CrispWright consumes both
 through its normal exact package pins.
 
 The engine and panel changes are merged upstream. The host acceptance PR is
@@ -10,7 +10,7 @@ still blocked by broader repository CI failures and the gallery's pending
 upstream source adoption. See the dated [qualification record](BUSCH-MICROTRONIC-QUALIFICATION.md)
 for the exact tested build, current landing limits and reproduction evidence.
 
-![Microtronic running a wired input/output experiment in Brickwright](images/busch-microtronic-circuits.png)
+![Microtronic running a wired input/output experiment in CrispWright](images/busch-microtronic-circuits.png)
 
 This screenshot is from the verified production build of the full application,
 with a real switch input driving an external LED through the learner program.
@@ -119,15 +119,15 @@ node --test test/microtronic-circuit-adoption.test.mjs
 ```
 
 Package pins, installed-content provenance, mirrors, and upstream license
-notices use the existing Brickwright checks. The focused host integration run
+notices use the existing CrispWright checks. The focused host integration run
 passed **55 checks, with no failures or skips**, and `npm run build:gui`
 completed the production build. These results are separate from the supplier
 component-browser checks and the full-host browser run below; they do not
 replace the repository's remaining CI gates.
 
-### Full Brickwright browser check
+### Full CrispWright browser check
 
-`scripts/verify-microtronic-circuit.mjs` visits the built Brickwright app and
+`scripts/verify-microtronic-circuit.mjs` visits the built CrispWright app and
 drives its real Circuit tab, palette, panel, switch controls and File menu.
 Production diagnostics are read only: the verifier does not install a mock
 designer, inject circuit data, control a device through a test API, or advance

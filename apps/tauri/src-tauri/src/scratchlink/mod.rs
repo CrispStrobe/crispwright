@@ -1,6 +1,6 @@
 //! Local ScratchLink WebSocket server.
 //!
-//! The Brickwright web VM (scratch-vm `io/bt.js` and `io/ble.js`) connects to a
+//! The CrispWright web VM (scratch-vm `io/bt.js` and `io/ble.js`) connects to a
 //! local Scratch-Link at `ws://127.0.0.1:20111/scratch/{bt,ble}` and speaks a
 //! small JSON-RPC dialect. Because the web build already dials this URL, an
 //! unmodified web bundle "just works" once this server is up — no per-platform

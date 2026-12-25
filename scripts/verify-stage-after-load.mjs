@@ -112,7 +112,7 @@ const MEASURE = () => {
     if (!canvas) return null;
     const r = canvas.getBoundingClientRect();
     const parent = canvas.parentElement ? canvas.parentElement.getBoundingClientRect() : null;
-    const state = window.__brickwrightStore?.getState?.()?.scratchGui ?? {};
+    const state = window.__crispwrightStore?.getState?.()?.scratchGui ?? {};
     return {
         // The canvas's width/height ATTRIBUTES are the renderer's DRAWING
         // BUFFER, not "what the app intended". Calling them intent was a
@@ -320,13 +320,13 @@ async function run () {
         // the preset is part of the reproduction rather than setup noise.
         if (LAYOUT_VIA !== 'storage') {
             await page.evaluate(() => {
-                const store = window.__brickwrightStore;
+                const store = window.__crispwrightStore;
                 if (store) store.dispatch({type: 'scratch-gui/pane-layout/APPLY_PRESET', preset: 'code'});
             });
         }
         await settle();
         const layout = await page.evaluate(() =>
-            window.__brickwrightStore?.getState?.()?.scratchGui?.paneLayout?.middle?.upper ?? null);
+            window.__crispwrightStore?.getState?.()?.scratchGui?.paneLayout?.middle?.upper ?? null);
         check(`the Code Editor is the middle pane (reached via ${LAYOUT_VIA})`, layout === 'code',
             `middle.upper = ${layout}`);
         // Write something to the artifact directory NOW. Every failure so far
@@ -405,7 +405,7 @@ async function run () {
         // undecided for a reason that had nothing to do with the theory.
         // stageSize is also gated and is provably changeable — large to small.
         const poke = await page.evaluate(() => {
-            const store = window.__brickwrightStore;
+            const store = window.__crispwrightStore;
             if (!store) return {ran: false, why: 'no store'};
             store.dispatch({type: 'scratch-gui/StageSize/SET_STAGE_SIZE', stageSize: 'small'});
             return {ran: true};
@@ -435,7 +435,7 @@ async function run () {
         // Run at a point where the buffer is known non-zero, so a stale reading
         // is unambiguous rather than the pre-existing zero.
         const paneResized = await page.evaluate(() => {
-            const store = window.__brickwrightStore;
+            const store = window.__crispwrightStore;
             if (!store) return {ran: false, why: 'no store'};
             store.dispatch({type: 'scratch-gui/pane-layout/SET_PANE_SIZE', column: 'right', size: 'l'});
             return {ran: true};
@@ -460,7 +460,7 @@ async function run () {
 
         // STEP 5 — the control: real fullscreen, which is what the owner did.
         await page.evaluate(() => {
-            const store = window.__brickwrightStore;
+            const store = window.__crispwrightStore;
             if (store) store.dispatch({type: 'scratch-gui/mode/SET_FULL_SCREEN', isFullScreen: true});
         });
         await settle();

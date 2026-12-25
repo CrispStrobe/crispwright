@@ -1,7 +1,7 @@
 /**
  * Where the SDCC toolchain comes from — and why it is not in this app.
  *
- * SDCC is GPL-2.0-or-later. Brickwright is BSD-3-Clause. Until now the compiler
+ * SDCC is GPL-2.0-or-later. CrispWright is BSD-3-Clause. Until now the compiler
  * itself was tracked in this repository and `webpack.config.js` copied it into
  * `static/sdcc-wasm/` in the build output, which `tauri.conf.json` bundles
  * wholesale — so the shipping Mac build carried 8.7 MB of GPL binaries inside a

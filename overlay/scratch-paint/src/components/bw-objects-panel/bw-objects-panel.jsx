@@ -20,7 +20,7 @@ const objectLabel = (object, locale) => {
 };
 
 /**
- * Brickwright: the objects tree.
+ * CrispWright: the objects tree.
  *
  * Listed TOP FIRST, so "top of the list" and "in front" mean the same thing — paper stores its
  * children the other way round and the container flips them.

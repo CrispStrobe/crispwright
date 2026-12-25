@@ -19,10 +19,10 @@
     }
   },
   "assembler": {
-    "path": "node_modules/bw-board/src/i8086-asm.js",
+    "path": "node_modules/cw-board/src/i8086-asm.js",
     "sha256": "3270c33885fbb6524ceaa727a1600570fe974e0bb4bc3488d1ecda894fdb0841"
   },
-  "pinAtBuild": "676b25dd89efa013881829938d15ff58985a5fcf",
+  "pinAtBuild": "b6a36500cf5f92f66b0687cd23508f503fc8d792",
   "ancestorOfPinAtBuild": true,
   "behindPinBy": 0
 }

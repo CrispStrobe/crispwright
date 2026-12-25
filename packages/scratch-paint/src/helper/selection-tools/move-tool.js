@@ -90,7 +90,7 @@ class MoveTool {
             }
         }
         this.selectionCenter = selectionBounds.center;
-        // Brickwright: snapping needs the whole box, not just its centre, so it can align edges
+        // CrispWright: snapping needs the whole box, not just its centre, so it can align edges
         // as well. Cloned because for a single selected item `selectionBounds` is still the
         // item's own LinkedRectangle, and writing to it would move the artwork.
         this.bwSelectionBounds = selectionBounds.clone();
@@ -151,7 +151,7 @@ class MoveTool {
             return;
         }
 
-        // Brickwright: snap to other objects and/or the grid, and show what matched. This runs
+        // CrispWright: snap to other objects and/or the grid, and show what matched. This runs
         // only if the rotation-centre snap above didn't already claim the drag — that one is a
         // stronger intent — and never with shift held, which means "constrain to 45 degrees",
         // or in reshape mode, where the drag moves individual points rather than whole objects.
@@ -222,7 +222,7 @@ class MoveTool {
     }
     onMouseUp () {
         this.firstDrag = false;
-        // Brickwright: the alignment guides describe a drag in progress; nothing should outlive it.
+        // CrispWright: the alignment guides describe a drag in progress; nothing should outlive it.
         clearSmartGuides();
         let moved = false;
         // resetting the items origin point for the next usage

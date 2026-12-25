@@ -16,20 +16,28 @@ const fixture = await readFile(new URL('../test/fixtures/saved-before-font-swap.
 const html = `<!doctype html><title>Pascal runtime check</title>
     <script type="importmap">{"imports":{"jszip":"/vendor/archive.mjs"}}</script>`;
 const args = process.argv.slice(2);
-assert.ok(!args.length || (args.length === 2 && args[0] === '--c89'), 'Use --c89 <qualified ACK package> for mixed Pascal');
+const platform = args[2] || 'em44';
+assert.ok(!args.length || ((args.length === 2 || args.length === 3) && args[0] === '--c89' &&
+    ['em44', 'em22', 'cpm'].includes(platform)), 'Use --c89 <qualified ACK package> [em44|em22|cpm] for mixed Pascal');
 const mixed = args.length > 0;
+const profile = platform === 'cpm' ? 'bw-ack-in-app-cpm-console-run' : `bw-ack-in-app-${platform}-run`;
 const provider = mixed ? 'crisplib.crc16.c89' : 'standalone-pascal';
 const packageRoot = mixed ? resolve(args[1]) : fileURLToPath(new URL('static/ack-wasm-cpm/', gui));
 const compiler = await verifyAckPackage(packageRoot);
 const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
 const unexpected = [];
+let withheld = 0;
 try {
-    const openPage = async () => {
+    const openPage = async (missingAsset) => {
         const page = await browser.newPage({serviceWorkers: 'block'});
         await page.context().route('**/*', async route => {
             const request = route.request();
             const url = new URL(request.url());
             if (request.method() === 'GET' && url.origin === workbench.origin) {
+                if (missingAsset && url.pathname === `/static/ack-wasm-cpm/${missingAsset}`) {
+                    withheld++;
+                    return route.abort();
+                }
                 if (url.pathname === '/') return route.fulfill({
                     contentType: 'text/html', body: html
                 });
@@ -58,48 +66,52 @@ try {
         return page;
     };
 
-    const execute = async (page, saved, edit = false) => page.evaluate(async ({saved, edit, mixed, source}) => {
-        const {compileAck, ackPascalC89Available} = await import('/src/lib/bw-lang/ack.js');
+    const execute = async (page, saved, edit = false) => page.evaluate(async ({saved, edit, mixed, profile, platform, source}) => {
+        const {compileAck, ackPascalC89Targets} = await import('/src/lib/bw-lang/ack.js');
         const {runAckExternalEm} = await import('/src/lib/bw-lang/ack-em-console.js');
         const {createCodeDocument, editCodeDocument, readCodeDocument, savedPascalRunRoute, selectPascalCrcProvider, serializeCodeDocument} =
             await import('/src/lib/code-source-document.js');
         let doc = saved ? readCodeDocument(JSON.parse(saved)) : createCodeDocument({
             lang: 'pascal', code: source, target: null,
-            pascal: {engine: 'ack', provider: 'standalone-pascal', profiles: {'scratch-stage': 'bw-ack-in-app-em44-run'}}
+            pascal: {engine: 'ack', provider: 'standalone-pascal', profiles: {'scratch-stage': profile}}
         });
         if (mixed && !saved) {
-            if (!await ackPascalC89Available()) throw Error('This ACK package lacks the EM44 Pascal C provider v1.');
+            if (!(await ackPascalC89Targets()).includes(platform)) {
+                throw Error(`The ACK package lacks the ${platform.toUpperCase()} Pascal C provider v1.`);
+            }
             const {pascalCrcProviderSource} = await import('/src/lib/pascal-crc-provider-source.js');
             const id = 'crisplib.crc16.c89';
             doc = selectPascalCrcProvider(doc, id, pascalCrcProviderSource(doc.code, id).code);
         }
         if (edit) doc = editCodeDocument(doc, {lang: 'pascal', code: doc.code.replace("'123456789'", "'123456788'")});
         const image = await compileAck(doc.code, savedPascalRunRoute(doc, doc.target), {pascalProvider: doc.pascal.provider});
-        const {stdout, stderr, exitCode} = await runAckExternalEm(image);
+        const {stdout, stderr, exitCode} = platform === 'cpm' ?
+            await (await import('/src/lib/bw-lang/ack-cpm-console.js')).runAckCpmConsole(image) :
+            await runAckExternalEm(image);
         const digest = await crypto.subtle.digest('SHA-256', image);
         return {saved: serializeCodeDocument(doc), imageBytes: image.length,
             imageHash: Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join(''),
             stdout: new TextDecoder().decode(stdout), stderr: new TextDecoder().decode(stderr), exitCode};
-    }, {saved, edit, mixed, source: crispLibPascalCrcSource});
+    }, {saved, edit, mixed, profile, platform, source: crispLibPascalCrcSource});
 
     const page = await openPage();
     const original = await execute(page);
     const edited = await execute(page, original.saved, true);
     const archive = await page.evaluate(async ({saved, fixtureBytes}) => {
-        const {attachBrickwrightState} = await import('/src/lib/bw-project-bundle.js');
+        const {attachCrispwrightState} = await import('/src/lib/bw-project-bundle.js');
         const {CODE_AUTOSAVE_KEY} = await import('/src/lib/hard-reload.js');
         localStorage.setItem(CODE_AUTOSAVE_KEY, saved);
-        const sb3 = await attachBrickwrightState(new Blob([new Uint8Array(fixtureBytes)]));
+        const sb3 = await attachCrispwrightState(new Blob([new Uint8Array(fixtureBytes)]));
         return Array.from(new Uint8Array(await sb3.arrayBuffer()));
     }, {saved: edited.saved, fixtureBytes: Array.from(fixture)});
     await page.close();
 
     const reopened = await openPage();
     const loaded = await reopened.evaluate(async bytes => {
-        const {extractBrickwrightState} = await import('/src/lib/bw-project-bundle.js');
+        const {extractCrispwrightState} = await import('/src/lib/bw-project-bundle.js');
         const {CODE_AUTOSAVE_KEY} = await import('/src/lib/hard-reload.js');
         const previous = localStorage.getItem(CODE_AUTOSAVE_KEY);
-        const {outcome} = await extractBrickwrightState(new Uint8Array(bytes).buffer);
+        const {outcome} = await extractCrispwrightState(new Uint8Array(bytes).buffer);
         return {previous, outcome, saved: localStorage.getItem(CODE_AUTOSAVE_KEY)};
     }, archive);
     assert.equal(loaded.previous, null);
@@ -111,16 +123,21 @@ try {
         const doc = JSON.parse(saved);
         assert.equal(doc.pascal.engine, 'ack');
         assert.equal(doc.pascal.provider, provider);
-        assert.equal(doc.pascal.profiles['scratch-stage'], 'bw-ack-in-app-em44-run');
-        assert.equal(result.stdout, i === 0 ? '10673\n' : '14736\n');
+        assert.equal(doc.pascal.profiles['scratch-stage'], profile);
+        assert.equal(result.stdout, (i === 0 ? '10673' : '14736') + (platform === 'cpm' ? '\r\n' : '\n'));
         assert.equal(result.stderr, '');
         assert.equal(result.exitCode, 0);
         return {sourceHash: createHash('sha256').update(doc.code).digest('hex'), ...result};
     });
     assert.notEqual(receipts[0].imageHash, receipts[1].imageHash);
+    const missingAsset = platform === 'cpm' ? 'cpmemu.wasm' : 'stage-em-int.wasm';
+    const missing = await openPage(missingAsset);
+    await assert.rejects(execute(missing), /wasm|Wasm|runtime|fetch|network/i);
+    assert.ok(withheld > 0, 'The execution must request its packaged runner');
+    await missing.close();
     assert.deepEqual(unexpected, []);
     console.log(JSON.stringify({browser: browser.version(), ackRevision: compiler.source.revision,
-        provider, profile: 'bw-ack-in-app-em44-run', receipts, reopened: restored.stdout}, null, 2));
+        provider, profile, receipts, reopened: restored.stdout, missingRunnerRefused: missingAsset}, null, 2));
 } finally {
     await browser.close();
 }

@@ -51,9 +51,9 @@ test('current Circuit proposal is a reversible historical-browser derivative wit
  assert.match(panel,/window\.bwMirrorMachineVideo\(\{videoFn: \(\) => runner\.video\(\)/);
  assert.match(panel,/keyInFn: typeof runner\.keyIn === 'function' \? byte => runner\.keyIn\(byte\) : null/);
  assert.match(panel,/mouseInFn: typeof runner\.mouseIn === 'function' \? event => runner\.mouseIn\(event\) : null/);
- const designer=readFileSync(packageSourceFile('bw-circuit-ui/components/CircuitDesigner.jsx'),'utf8');
- const vdpSource=readFileSync(packageSourceFile('bw-circuit-ui/components/VdpScreen.jsx'),'utf8');
- const strings=readFileSync(packageSourceFile('bw-circuit-ui/i18n/strings.js'),'utf8');
+ const designer=readFileSync(packageSourceFile('cw-circuit-ui/components/CircuitDesigner.jsx'),'utf8');
+ const vdpSource=readFileSync(packageSourceFile('cw-circuit-ui/components/VdpScreen.jsx'),'utf8');
+ const strings=readFileSync(packageSourceFile('cw-circuit-ui/i18n/strings.js'),'utf8');
  assert.match(designer,/debugDock === 'top'/);
  assert.match(designer,/<VdpScreen videoFn=\{debugState\.video\}[^\n]+sendScancodeFn=\{debugState\.sendScancode\}/);
  assert.match(designer,/onClick=\{\(\) => onDebugDockChange\('top'\)\}[\s\S]*?title=\{t\('debuggerToInstrumentsTitle', lang\)\}/);
@@ -234,11 +234,11 @@ test('production build version derives from exact PR head, not ambient merge com
  assert.match(workflow,/GITHUB_SHA="\$BW_EXPECTED_HEAD" NODE_ENV=production/);
  assert.match(workflow,/assert\.equal\(manifest\.commit,process\.env\.BW_EXPECTED_HEAD\.slice\(0,7\)/);
  assert.match(workflow,/cmp overlay\/scratch-gui\/webpack\.config\.js packages\/scratch-gui\/webpack\.config\.js/);
- const pin='8decc832b59db3ffe2e279ef9c0313eb26b51c50';
+ const pin='e69385887e6821aa20da4f3e194cd5e10d6d47c6';
  const selectedPins=source=>[
   source.match(/repository: CrispStrobe\/cw-circuit-ui\n\s*ref: ([0-9a-f]{40})/)?.[1],
   source.match(/test "\$\(git -C circuit-ui rev-parse HEAD\)" = ([0-9a-f]{40})/)?.[1],
-  source.match(/assert\.equal\(pins\['bw-circuit-ui'\],'([0-9a-f]{40})'\)/)?.[1]
+  source.match(/assert\.equal\(pins\['cw-circuit-ui'\],'([0-9a-f]{40})'\)/)?.[1]
  ];
  assert.deepEqual(selectedPins(workflow),[pin,pin,pin],
   'checkout, tracked-head readback, and admission each pin current CUI');
@@ -247,7 +247,7 @@ test('production build version derives from exact PR head, not ambient merge com
  assert.match(workflow,/freedos-circuits-direct-v2-\$\{\{ github\.run_id \}\}-\$\{\{ github\.run_attempt \}\}/);
  for(const drift of [workflow.replace('ref: '+pin,'ref: '+'0'.repeat(40)),
                      workflow.replace('= '+pin,'= '+'0'.repeat(40)),
-                     workflow.replace("pins['bw-circuit-ui'],'"+pin+"'","pins['bw-circuit-ui'],'"+'0'.repeat(40)+"'")]){
+                     workflow.replace("pins['cw-circuit-ui'],'"+pin+"'","pins['cw-circuit-ui'],'"+'0'.repeat(40)+"'")]){
   assert.notEqual(drift,workflow);
   assert.notDeepEqual(selectedPins(drift),[pin,pin,pin],
    'one wrong pin in any authority role must fail');

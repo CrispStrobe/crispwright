@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: BSD-3-Clause
 // Stage the standalone repository's browser-safe compiler without duplicating
-// its source into Brickwright's interpreter extraction/mirror history.
+// its source into CrispWright's interpreter extraction/mirror history.
 import {createHash} from 'node:crypto';
 import {execFile} from 'node:child_process';
 import {mkdir, mkdtemp, readFile, readdir, rename, rm, writeFile} from 'node:fs/promises';
@@ -18,6 +18,9 @@ const compilerFile = /^src\/compiler\/(?:[\w-]+\/)*[\w-]+\.(?:mjs|json)$/;
 const assemblerInputs = new Set(['src/assembler/bw-board/LICENSE', 'src/assembler/bw-board/m6502-asm.js',
     'src/assembler/bw-board/z80-asm.js', 'src/assembler/format.mjs']);
 const exec = promisify(execFile);
+// GitHub answers a busy CI matrix with these (403 included); a wrong commit does not match.
+const retryDelays = [2000, 6000, 15000];
+export const passingFetchFailure = /returned error: (?:403|408|429|5\d\d)|Could not resolve host|Failed to connect|Connection (?:reset|timed out)|early EOF|RPC failed/;
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 
 async function compilerLock(lockPath) {
@@ -121,7 +124,15 @@ async function lockedSources(lock, cacheRoot) {
     await git(['init', '--bare', '--quiet']);
     try { await git(['cat-file', '-e', `${lock.commit}^{commit}`]); }
     catch {
-        await git(['fetch', '--quiet', '--no-tags', '--depth=1', lock.repository, lock.commit]);
+        for (let attempt = 0; ; attempt++) {
+            try {
+                await git(['fetch', '--quiet', '--no-tags', '--depth=1', lock.repository, lock.commit]);
+                break;
+            } catch (error) {
+                if (attempt >= retryDelays.length || !passingFetchFailure.test(error.message)) throw error;
+                await new Promise(resolve => { setTimeout(resolve, retryDelays[attempt]); });
+            }
+        }
     }
     const revision = String((await git(['rev-parse', `${lock.commit}^{commit}`])).stdout).trim();
     if (revision !== lock.commit) throw new Error(`C99 compiler fetch resolved ${revision}, expected ${lock.commit}.`);

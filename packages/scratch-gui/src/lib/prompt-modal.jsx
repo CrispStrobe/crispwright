@@ -24,7 +24,7 @@ export const PROMPT_STRINGS = {
 export const promptLocale = () => {
     let locale = '';
     try {
-        locale = String(window.__brickwrightStore.getState().locales.locale || '');
+        locale = String(window.__crispwrightStore.getState().locales.locale || '');
     } catch (error) { /* the store is not mounted yet */ }
     if (!locale && typeof navigator !== 'undefined') locale = String(navigator.language || '');
     const two = locale.slice(0, 2).toLowerCase();

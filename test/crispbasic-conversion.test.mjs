@@ -294,7 +294,7 @@ test('future, duplicate and malformed portable markers refuse before editor pars
     }
 });
 
-test('Brickwright CLI refuses portable BASIC and saved error banners without overwriting its output', () => {
+test('CrispWright CLI refuses portable BASIC and saved error banners without overwriting its output', () => {
     const dir = mkdtempSync(join(tmpdir(), 'crispbasic-cli-'));
     try {
         const input = join(dir, 'portable.bas'), output = join(dir, 'existing.bw');

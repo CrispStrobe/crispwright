@@ -1,7 +1,7 @@
 /**
  * The bench temperature: the air every part on the board sits in.
  *
- * bw-board solves temperature-dependent parts (a junction's forward drop, a
+ * cw-board solves temperature-dependent parts (a junction's forward drop, a
  * TMP36's default reading) and the chips' own on-die sensors against
  * `board.temperatureC`, which `board.setTemperature(c)` moves. Until task B13
  * nothing in the app called it, so `chip temperature` read 25 °C whatever the

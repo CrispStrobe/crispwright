@@ -4,7 +4,7 @@ import {getGuideLayer, setGuideItem} from '../layer';
 import {ART_BOARD_BOUNDS, ART_BOARD_WIDTH, SVG_ART_BOARD_WIDTH} from '../view';
 
 /**
- * Brickwright: the grid, and the settings that the drawing tools consult when snapping.
+ * CrispWright: the grid, and the settings that the drawing tools consult when snapping.
  *
  * WHY THE SETTINGS LIVE HERE rather than being passed as props: the tools that need them
  * (rect, oval, rounded rect, polygon, star, and the move tool) are constructed by six different

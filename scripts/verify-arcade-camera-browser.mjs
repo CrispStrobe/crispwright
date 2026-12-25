@@ -26,17 +26,17 @@ try{
     page.on('pageerror',e=>errors.push(e.message));
     await page.addInitScript(()=>{localStorage.setItem('bw-starter-v1-complete','1');localStorage.setItem('bw-right-pane-hidden','0');});
     await page.goto(`http://127.0.0.1:${server.address().port}/`,{waitUntil:'domcontentloaded',timeout:90000});
-    await page.waitForFunction(()=>!!window.__brickwrightStore?.getState()?.scratchGui?.vm,null,{timeout:60000});
+    await page.waitForFunction(()=>!!window.__crispwrightStore?.getState()?.scratchGui?.vm,null,{timeout:60000});
     await page.getByRole('tab',{name:'Code',exact:true}).click();
     const editor=page.locator('[data-testid="bw-code-editor"] .cm-content');
     await editor.waitFor({state:'visible',timeout:30000});await editor.fill(imported.code);
     await page.getByRole('button',{name:'⇦ To blocks',exact:true}).click();
     await page.waitForFunction(()=>{
-        const vm=window.__brickwrightStore.getState().scratchGui.vm;
+        const vm=window.__crispwrightStore.getState().scratchGui.vm;
         return vm.runtime.targets.some(t=>Object.values(t.blocks._blocks).some(b=>b.opcode==='arcade_cameraFollowSprite'));
     },null,{timeout:30000});
     await page.evaluate(()=>{
-        const vm=window.__brickwrightStore.getState().scratchGui.vm;
+        const vm=window.__crispwrightStore.getState().scratchGui.vm;
         vm.runtime.on('BLOCKS_ERROR',m=>{window.__bwTerrainErrors??=[];window.__bwTerrainErrors.push(String(m));});
         vm.runtime.bwDeviceId='arcade';vm.start();
         localStorage.setItem('bw-debug-dock','arcade');window.dispatchEvent(new CustomEvent('bw-settings-change',{detail:{key:'bw-debug-dock',value:'arcade'}}));
@@ -45,14 +45,14 @@ try{
     await page.locator('[class*="green-flag_green-flag"]').first().click();
     await page.getByTestId('bw-arcade-a').waitFor({state:'visible',timeout:30000});
     const state=()=>page.evaluate(()=>{
-        const vm=window.__brickwrightStore.getState().scratchGui.vm;
+        const vm=window.__crispwrightStore.getState().scratchGui.vm;
         const v=Object.fromEntries(vm.runtime.targets.flatMap(t=>Object.values(t.variables)).map(v=>[v.name.replace(/^Game_/,''),v.value]));
         const hero=vm.runtime.bwArcadeDeviceState?.sprites[v.hero],hud=vm.runtime.bwArcadeDeviceState?.sprites[v.hud];
         return hero?{worldX:hero.x,worldY:hero.y,cameraX:v.cameraX,cameraY:v.cameraY,hudX:hud?.x,hudY:hud?.y,errors:window.__bwTerrainErrors||[]}:null;
     });
-    await page.waitForFunction(()=>Object.keys(window.__brickwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState?.sprites||{}).length>0,null,{timeout:30000});
+    await page.waitForFunction(()=>Object.keys(window.__crispwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState?.sprites||{}).length>0,null,{timeout:30000});
     const pixels=()=>page.evaluate(palette=>{
-        const renderer=window.__brickwrightStore.getState().scratchGui.vm.runtime.renderer;renderer.draw();
+        const renderer=window.__crispwrightStore.getState().scratchGui.vm.runtime.renderer;renderer.draw();
         const canvas=renderer.canvas,copy=document.createElement('canvas');copy.width=canvas.width;copy.height=canvas.height;
         const ctx=copy.getContext('2d');ctx.drawImage(canvas,0,0);const data=ctx.getImageData(0,0,copy.width,copy.height).data;
         const result={};
@@ -65,25 +65,25 @@ try{
         }
         return result;
     },ARCADE_PALETTE);
-    await page.waitForFunction(()=>window.__brickwrightStore.getState().scratchGui.vm.runtime.targets.flatMap(t=>Object.values(t.variables)).some(v=>v.name.replace(/^Game_/,'')==='cameraX' && v.value===200),null,{timeout:30000});
+    await page.waitForFunction(()=>window.__crispwrightStore.getState().scratchGui.vm.runtime.targets.flatMap(t=>Object.values(t.variables)).some(v=>v.name.replace(/^Game_/,'')==='cameraX' && v.value===200),null,{timeout:30000});
     // A click's hat runs on the next VM step and the Arcade frame draws on the
     // one after: wait for both before reading what the click changed.
-    const settle=(n=3)=>page.evaluate(n=>new Promise(done=>{const rt=window.__brickwrightStore.getState().scratchGui.vm.runtime;let c=0;const f=()=>{if(++c>=n){rt.removeListener('ARCADE_FRAME',f);requestAnimationFrame(()=>done());}};rt.on('ARCADE_FRAME',f);}),n);
+    const settle=(n=3)=>page.evaluate(n=>new Promise(done=>{const rt=window.__crispwrightStore.getState().scratchGui.vm.runtime;let c=0;const f=()=>{if(++c>=n){rt.removeListener('ARCADE_FRAME',f);requestAnimationFrame(()=>done());}};rt.on('ARCADE_FRAME',f);}),n);
     await settle();
     const initial=await state(),initialPixels=await pixels();
     assert.equal(initial.worldX,200);assert.equal(initial.worldY,100);assert.equal(initial.cameraX,200);assert.equal(initial.cameraY,98);
     assert.equal(initialPixels.hero.count,288);assert.equal(initialPixels.hud.count,36);assert.equal(initialPixels.tile.count,432);
     assert.equal(initialPixels.hero.left,234);assert.equal(initialPixels.hero.top,174);
     await page.getByTestId('bw-arcade-right').click();
-    await page.waitForFunction(()=>window.__brickwrightStore.getState().scratchGui.vm.runtime.targets.flatMap(t=>Object.values(t.variables)).some(v=>v.name.replace(/^Game_/,'')==='cameraX' && v.value===240),null,{timeout:30000});
+    await page.waitForFunction(()=>window.__crispwrightStore.getState().scratchGui.vm.runtime.targets.flatMap(t=>Object.values(t.variables)).some(v=>v.name.replace(/^Game_/,'')==='cameraX' && v.value===240),null,{timeout:30000});
     await settle();
     const followed=await state(),followedPixels=await pixels();assert.equal(followed.worldX,240);assert.deepEqual(followedPixels.hero,initialPixels.hero);assert.deepEqual(followedPixels.hud,initialPixels.hud);assert.equal(followedPixels.tile.count,576);assert.equal(followedPixels.tile.left,120);
     await page.getByTestId('bw-arcade-a').click();
-    await page.waitForFunction(()=>window.__brickwrightStore.getState().scratchGui.vm.runtime.targets.flatMap(t=>Object.values(t.variables)).some(v=>v.name.replace(/^Game_/,'')==='cameraX' && v.value===180),null,{timeout:30000});
+    await page.waitForFunction(()=>window.__crispwrightStore.getState().scratchGui.vm.runtime.targets.flatMap(t=>Object.values(t.variables)).some(v=>v.name.replace(/^Game_/,'')==='cameraX' && v.value===180),null,{timeout:30000});
     await settle();
     const centered=await state(),centeredPixels=await pixels();assert.equal(centered.worldX,240);assert.equal(centered.cameraY,100);assert.equal(centeredPixels.hero.left,414);assert.equal(centeredPixels.hero.top,168);assert.deepEqual(centeredPixels.hud,initialPixels.hud);
     await page.getByTestId('bw-arcade-b').click();
-    await page.waitForFunction(()=>window.__brickwrightStore.getState().scratchGui.vm.runtime.targets.flatMap(t=>Object.values(t.variables)).some(v=>v.name.replace(/^Game_/,'')==='cameraX' && v.value===200),null,{timeout:30000});
+    await page.waitForFunction(()=>window.__crispwrightStore.getState().scratchGui.vm.runtime.targets.flatMap(t=>Object.values(t.variables)).some(v=>v.name.replace(/^Game_/,'')==='cameraX' && v.value===200),null,{timeout:30000});
     await settle();
     const reset=await state(),resetPixels=await pixels();assert.equal(reset.worldX,200);assert.deepEqual(resetPixels,initialPixels);
     await page.getByRole('tab',{name:'Code',exact:true}).click();

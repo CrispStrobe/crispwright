@@ -1,7 +1,7 @@
 /**
  * MakeCode Arcade Asset Editor preset palettes, copied from Microsoft PXT (MIT) at
  * https://github.com/microsoft/pxt/blob/a13d2a0211748bcf194bcbd6ab38d5a4b8d79256/react-common/components/palette/Palettes.ts
- * Index 0 is transparency in Brickwright; preset RGB values occupy indices 1–15.
+ * Index 0 is transparency in CrispWright; preset RGB values occupy indices 1–15.
  */
 import {ARCADE_PALETTE} from './pixel-image.js';
 

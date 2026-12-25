@@ -1,8 +1,8 @@
 // CP/M-80 (Z80) service layer: run a real Z80 CP/M `.COM` in the browser CP/M
 // bench and read back the console output and the file it wrote — the Z80/CP/M
-// twin of dos-compile.test.mjs. Runs against the REAL bw-board Z80 machine +
+// twin of dos-compile.test.mjs. Runs against the REAL cw-board Z80 machine +
 // the lite BDOS layer (no stubs), so it proves the capability, not a mock of
-// it. No pin bump: the pinned bw-board already ships the Z80 machine; the BDOS
+// it. No pin bump: the pinned cw-board already ships the Z80 machine; the BDOS
 // is emulated in lite behind the 0x0005 trap.
 
 import {test} from 'node:test';
@@ -64,7 +64,7 @@ const FILE_WRITER = new Uint8Array([
 test('the BDOS trap is laid down where a CALL 5 will find it', async () => {
     // A structural check independent of any program: install() must wire
     // 0x0005 → JP BDOS and place the JR $ trap stub at BDOS.
-    const {Z80Machine, CPM64K} = await import('bw-board/z80-machine.js');
+    const {Z80Machine, CPM64K} = await import('cw-board/z80-machine.js');
     const m = new Z80Machine(CPM64K);
     const cpm = createCpm80(m, {}).install();
     assert.equal(m.mem[0x0005], 0xc3, 'JP at 0x0005');

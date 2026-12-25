@@ -31,6 +31,8 @@ import * as microbitBasicApi from '../overlay/scratch-gui/src/lib/bw-debug/micro
 import * as distributionApi from '../overlay/scratch-gui/src/lib/distribution-policy.js';
 import * as retroApi from '../overlay/scratch-gui/src/lib/retro-chips.js';
 import {readPseudocodeImporterSource} from '../scripts/lib/pseudocode-importer-source.mjs';
+import * as dialectApi from '../overlay/scratch-gui/src/lib/basic-dialect-check.js';
+import * as capabilitiesApi from '../overlay/scratch-gui/src/lib/bw-matrix/capabilities.js';
 
 const editorSource = readPseudocodeImporterSource();
 const generated = createCrispBasicEditorHarness(editorSource);
@@ -167,6 +169,8 @@ function shell (source = generated, compiler = compilerApi, {batched = false} = 
         ['/test-gui/lib/bw-debug/esp8266-basic-firmware.js', esp8266BasicApi],
         ['/test-gui/lib/bw-debug/microbit-basic-firmware.js', microbitBasicApi],
         ['/test-gui/lib/retro-chips.js', retroApi],
+        ['/test-gui/lib/basic-dialect-check.js', dialectApi],
+        ['/test-gui/lib/bw-matrix/capabilities.js', capabilitiesApi],
         ['/test-gui/lib/distribution-policy.js', distributionApi],
         ['/test-gui/lib/sb3-creator-crispbasic-mode.js', portableApi]
     ]);

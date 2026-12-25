@@ -14,7 +14,7 @@ import { dirname, join } from 'node:path';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
-import { ControllerPanel } from 'bw-board/controller.js';
+import { ControllerPanel } from 'cw-board/controller.js';
 
 // ── Animation frames (decimal bitmasks, 4×8 row-major) ─────────────────
 // These must match program.bw's f0–f7 values.

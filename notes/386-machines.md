@@ -7,7 +7,7 @@ were moved here verbatim from the old PLAN.md and ROADMAP.md (ROADMAP.md was rem
 
 ## Wired lesson checkpoint on 16 December 2026
 
-[Brickwright #2781](https://github.com/CrispStrobe/brickwright/pull/2781)
+[CrispWright #2781](https://github.com/CrispStrobe/crispwright/pull/2781)
 merged the memory, POST and COM1 lessons. The earlier extracts below
 describe the pre-merge state. Continue with the [wired PC tasks](../docs/BREADBOARD-ROADMAP.md#bb-pc)
 and [W386 milestones](../docs/TARGET-EMULATOR-PERFORMANCE.md#wired-386dx-breadboard).
@@ -23,7 +23,7 @@ the state of the earlier proposals.
   *Done when:* the corresponding W386 milestones in docs/TARGET-EMULATOR-PERFORMANCE.md are qualified by lessons running on the edited circuit.
 - Compare accelerated wired execution with clock stepping, then drive ISA, DOS and protected-mode exercises from the same edited circuit.
   *Done when:* a parity check between clock-stepped and accelerated runs passes, and ISA/DOS/protected-mode lessons use circuit-driven I/O.
-- Adopt the bw-board functional PC worker in Machines/Controller after the pin advances; qualify boot, pause, Stop, reset, keyboard, mouse, debugger stops and floppy export.
+- Adopt the cw-board functional PC worker in Machines/Controller after the pin advances; qualify boot, pause, Stop, reset, keyboard, mouse, debugger stops and floppy export.
   *Done when:* the pin includes the worker and each listed interaction has a passing check on the Machines route.
 - Prototype Tiny386 as the functional PC backend and evaluate ao486 (W386-14) as a separate RTL target.
   *Done when:* Sieve/TOPBENCH/Whetstone and DOS/ELKS results for browser and native builds are recorded; ao486 interface, licenses and executable fixture evaluated in notes.
@@ -35,7 +35,7 @@ The [wired 386DX milestones](../docs/TARGET-EMULATOR-PERFORMANCE.md#wired-386dx-
 track W386-00 through W386-14. The supplier lessons now execute the
 owned reset ROM, exercise four SRAM lanes and POST, and echo serial
 input through a wired COM1 UART. Hosted acceptance passed on the
-Brickwright candidate with the exact supplier pins. The combined app PR
+CrispWright candidate with the exact supplier pins. The combined app PR
 remains open.
 
 Next, wire PIC and PIT register accesses and timer output, then qualify
@@ -44,7 +44,7 @@ accelerated wired region with clock stepping before claiming equivalent
 execution. ISA, DOS and protected-mode exercises need the same edited
 circuit to drive the guest's I/O.
 
-The functional PC worker on the bw-board integration branch owns CPU, memory
+The functional PC worker on the cw-board integration branch owns CPU, memory
 and devices across execution slices. It reports debugger stops, publishes video,
 accepts ordered keyboard and PS/2 input, and copies mounted floppy media.
 Bring the worker into the functional Machines route after the upstream pin
@@ -62,11 +62,11 @@ experiment. ao486 is a separate RTL-based 486 investigation.
 ## 386 machines
 
 - [ ] **Wired 386DX lessons.** The SRAM/POST and byte-level COM1 suppliers
-  have landed and Brickwright's hosted browser acceptance passed. Land
+  have landed and CrispWright's hosted browser acceptance passed. Land
   the app integration, then wire PIC, PIT and ISA. DOS, protected
   mode, and parity between clock-stepped and accelerated execution
   remain open. [Wired 386DX roadmap](../docs/TARGET-EMULATOR-PERFORMANCE.md#wired-386dx-breadboard)
-- [ ] **Functional 386 PC.** Adopt the bw-board worker in Machines and
+- [ ] **Functional 386 PC.** Adopt the cw-board worker in Machines and
   Controller after the upstream pin advances. Qualify keyboard, mouse,
   debugger stops, and floppy export at slice boundaries. Prototype Tiny386
   on the same functional PC route. Compare throughput,

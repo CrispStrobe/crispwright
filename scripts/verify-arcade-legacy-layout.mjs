@@ -33,7 +33,7 @@ const importFile = async file => {
     await page.getByTestId('bw-open-file').locator('input[type=file]').setInputFiles(file);
     await waitForArcadeImport(page, /Imported the Arcade game/, {timeout: 60000});
     await page.getByRole('button', {name: /To blocks|Zu Blöcken/i}).first().click();
-    await page.waitForFunction(() => window.__brickwrightStore?.getState().scratchGui.vm.runtime.targets.some(target =>
+    await page.waitForFunction(() => window.__crispwrightStore?.getState().scratchGui.vm.runtime.targets.some(target =>
         target.isOriginal && Object.values(target.blocks._blocks).some(block => block.opcode === 'arcade_setLegacyTilemap')), null, {timeout: 60000});
 };
 const painter = async () => {
@@ -42,13 +42,13 @@ const painter = async () => {
     await page.getByTestId('bw-tilemap-legacy-hint').waitFor();
 };
 const runEdited = async (wall = true, pixel = null) => {
-    await page.evaluate(() => window.__brickwrightStore.getState().scratchGui.vm.greenFlag());
+    await page.evaluate(() => window.__crispwrightStore.getState().scratchGui.vm.greenFlag());
     await page.waitForFunction(([wall, pixel]) => {
-        const map = window.__brickwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState?.tilemap;
+        const map = window.__crispwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState?.tilemap;
         return map && map.columns === 2 && map.rows === 2 && map.indices[1] === 2 && Boolean(map.walls[0]) === wall && Boolean(map.walls[3]) === wall &&
             (pixel === null || map.images[1]?.pixels[0] === pixel);
     }, [wall, pixel], {timeout: 30000});
-    await page.evaluate(() => window.__brickwrightStore.getState().scratchGui.vm.stopAll());
+    await page.evaluate(() => window.__crispwrightStore.getState().scratchGui.vm.stopAll());
 };
 try {
     page = await fresh();
@@ -79,7 +79,7 @@ try {
     await page.getByText('File', {exact: true}).first().click();
     await page.getByText('Load from your computer', {exact: true}).click();
     await page.locator('body > input[type="file"][accept*=".sb3"]').setInputFiles(sb3);
-    await page.waitForFunction(() => window.__brickwrightStore?.getState().scratchGui.vm.runtime.targets.some(target =>
+    await page.waitForFunction(() => window.__crispwrightStore?.getState().scratchGui.vm.runtime.targets.some(target =>
         target.isOriginal && Object.values(target.blocks._blocks).some(block => block.opcode === 'arcade_setLegacyTilemap')), null, {timeout: 60000});
     await runEdited(false, 3); check('fresh File reload preserves layout, definition pixels and wall flag', true);
     await page.locator('[role="tab"]', {hasText: 'Code'}).first().click();

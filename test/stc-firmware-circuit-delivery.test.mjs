@@ -1,5 +1,6 @@
 // Execute the host's actual loader bodies. A firmware image may reach the
 // debugger only after its project and real, persistent circuit are installed.
+import {classicCpuName} from '../overlay/scratch-gui/src/lib/bw-debug/classic-cpu-media.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -11,6 +12,7 @@ import {loadCircuitModel} from '../scripts/lib/polarity-oracle.mjs';
 import {STC_FIRMWARE_EXAMPLES, STC_FIRMWARE_ASSET_ROOT, loadStcFirmwareExample}
     from '../overlay/scratch-gui/src/lib/bw-asm/stc-firmware-examples.js';
 import {readPseudocodeImporterSource} from '../scripts/lib/pseudocode-importer-source.mjs';
+import {exampleFilesVia} from './helpers/example-files-via.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const read = file => readFileSync(path.join(ROOT, file), 'utf8');
@@ -84,8 +86,8 @@ function circuitHost ({window = eventWindow(), runtime = {}, loadGate = null, de
         window, CustomEvent).bind(host);
     host._cancelPendingExamples = new Function('galleryRequest = null',
         scopeAfter(tabSource, '_cancelPendingExamples = (galleryRequest = null) => {').slice(1, -1)).bind(host);
-    host.retireCircuitDebugger = new Function('window', 'CustomEvent', 'projectReplaced',
-        scopeAfter(tabSource, 'retireCircuitDebugger (projectReplaced = false) {').slice(1, -1)).bind(host, window, CustomEvent);
+    host.retireCircuitDebugger = new Function('window', 'CustomEvent', 'classicCpuName', 'projectReplaced',
+        scopeAfter(tabSource, 'retireCircuitDebugger (projectReplaced = false) {').slice(1, -1)).bind(host, window, CustomEvent, classicCpuName);
     host.handleCircuitFileLoaded = new Function('window', 'CustomEvent',
         scopeAfter(tabSource, 'handleCircuitFileLoaded = () => {').slice(1, -1)).bind(host, window, CustomEvent);
     host.loadFirmwareCircuit = new Function('window', 'CustomEvent',
@@ -123,9 +125,9 @@ function wireBlinkLoader (h, fetch, timers = {setTimeout, clearTimeout}) {
         event.preventDefault = () => {};
         return handler.call(h.host, event);
     });
-    return new Function('fetch', 'document', 'window', 'CustomEvent', 'pickLocale', 'setTimeout', 'clearTimeout',
+    return new Function('fetch', 'fetchExampleFile', 'document', 'window', 'CustomEvent', 'pickLocale', 'setTimeout', 'clearTimeout',
         `return async function (machine, isCurrent, checkCircuit, signal) ${scopeAfter(importerSource, 'async prepareBlinkCircuit (')}`)(
-        fetch, {baseURI: 'https://brickwright.invalid/'}, h.window, CustomEvent, () => 'en',
+        fetch, exampleFilesVia(fetch), {baseURI: 'https://brickwright.invalid/'}, h.window, CustomEvent, () => 'en',
         timers.setTimeout, timers.clearTimeout).bind(h.host);
 }
 
@@ -321,7 +323,7 @@ test('actual circuit loader waits for the designer and render commit before ackn
     await loading;
     assert.equal(acknowledged, 1);
     assert.deepEqual(errors, []);
-    assert.deepEqual(h.window.events.map(event => event.type), ['bw-board-ready']);
+    assert.deepEqual(h.window.events.map(event => event.type), ['cw-board-ready']);
 });
 
 test('actual circuit loader preserves a mounted model identity and publishes its replacement board', async () => {
@@ -360,7 +362,7 @@ test('a validated firmware circuit retires the old debugger and queued benches b
     });
     await h.host.loadFirmwareCircuit({data: bench(), onError: error => assert.fail(error.message)});
     assert.deepEqual(cancelled, ['gallery', 'firmware']);
-    assert.deepEqual(h.window.events.map(event => event.type), ['bw-circuit-replaced', 'bw-board-ready']);
+    assert.deepEqual(h.window.events.map(event => event.type), ['bw-circuit-replaced', 'cw-board-ready']);
     assert.equal(h.window.__bwPendingMedia, undefined);
     assert.equal(h.window.__bwMachineExtracted, undefined);
     assert.equal(h.host._codeExampleBench, null);
@@ -406,7 +408,7 @@ test('only the current firmware circuit is acknowledged when render commits over
 
 test('opening a file during board publication prevents stale firmware from reaching the debugger', async () => {
     const h = circuitHost();
-    h.window.listeners.set('bw-board-ready', () => h.host.handleCircuitFileLoaded());
+    h.window.listeners.set('cw-board-ready', () => h.host.handleCircuitFileLoaded());
     const errors = [];
     await h.host.loadFirmwareCircuit({data: bench(),
         onLoaded: () => assert.fail('obsolete firmware was acknowledged'), onError: error => errors.push(error)});
@@ -661,7 +663,7 @@ test('actual importer delivers firmware only after compile and the real circuit 
     circuit.commit();
     await running;
     assert.deepEqual(h.window.events.map(event => event.type), [
-        'bw-load-firmware-circuit', 'bw-board-ready', 'bw-settings-change', 'bw-asm-rom-ready'
+        'bw-load-firmware-circuit', 'cw-board-ready', 'bw-settings-change', 'bw-asm-rom-ready'
     ]);
     const delivery = h.window.events.at(-1).detail;
     assert.equal(delivery.firmware.text, hex);

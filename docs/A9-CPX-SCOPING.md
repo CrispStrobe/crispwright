@@ -1,8 +1,8 @@
 # A9 scoping — Circuit Playground Express device world, then translator
 
 Read-only research, 2026-10-13. Heads read: Lite origin/main `28c1f26f`, sb3-creator origin/main `c47b9680`
-(Lite vendors `504abe93`, vendor-pins.json:4), bw-board origin/master `4db35f1c` (Lite pins `7254f240`),
-bw-circuit-ui `5f336b24` (= Lite's pin, package.json:149), labwired-core origin/main `709eb97f`.
+(Lite vendors `504abe93`, vendor-pins.json:4), cw-board origin/master `4db35f1c` (Lite pins `7254f240`),
+cw-circuit-ui `5f336b24` (= Lite's pin, package.json:149), labwired-core origin/main `709eb97f`.
 **[R]** = read/measured here; **[I]** = inference, not verified.
 
 ## Q1 — what a CPX MakeCode project uses
@@ -47,9 +47,9 @@ bw-circuit-ui `5f336b24` (= Lite's pin, package.json:149), labwired-core origin/
   (`core: micropython`), ev3, arcade/pybadge/pybadge-lc/samd51 (`core: samd51`; pybadge declares `neopixels: 5,
   accelerometer: 'lis3dh'`, :20842); unknown DEVICE is refused (:4444). B3's test therefore passes CPX declarations
   directly (Lite test/makecode-board-seated-inference.test.mjs:16-18, 39-42).
-- [R] Board part (B3, OPEN-TASKS:58): bw-board `circuit_playground_express` = 14 pads a0–a7, 3v3×2, gnd×3, vout, pads
+- [R] Board part (B3, OPEN-TASKS:58): cw-board `circuit_playground_express` = 14 pads a0–a7, 3v3×2, gnd×3, vout, pads
   only — "Onboard NeoPixels, buttons, slide switch and sensors belong to the board, not to pads" (board-kinds.js:363-372,
-  399). bw-circuit-ui: seated inference `makeCodeBoardFor` with aliases cpx/adafruit (infer-seated.js:41-45), face = the
+  399). cw-circuit-ui: seated inference `makeCodeBoardFor` with aliases cpx/adafruit (infer-seated.js:41-45), face = the
   pxt-adafruit sim SVG as a static image (BoardCanvas.jsx:721-740, board-geometry.js:74) — no live NeoPixel/button state.
   B3 also notes circuit → declarations (`BOARD_TO_DEVICE`) omits CPX.
 - [R] Run: Code tab compiles with pxt and runs in MakeCode's own sim (pxt-runtime.js:77 `adafruit` firmware uf2;
@@ -59,7 +59,7 @@ bw-circuit-ui `5f336b24` (= Lite's pin, package.json:149), labwired-core origin/
   ASF4** (base-licences.js:77-79, ASF4 licence :47) — never run in Lite, only downloaded.
 
 ## Q4 — device world: have vs missing
-| CPX feature | Dialect/VM today | Circuit (bw-board/bw-circuit-ui) | Missing |
+| CPX feature | Dialect/VM today | Circuit (cw-board/cw-circuit-ui) | Missing |
 |---|---|---|---|
 | 10-pixel ring | `devices` words `set neopixel I to R G B on STRIP` (sb3-creator.js:6842, Lite overlay `devices` ext); Arcade VM `neopixels[]` state + pane (arcade/index.js:840, arcade-device-pane.jsx:97,187) | `neopixel` part w/ `control('neopixel')` (display.js:38-70) | CPX words (setAll, setPixelColor, brightness, graph); a live ring on the CPX face or pane; animations |
 | Buttons A/B, slide switch | micro:bit+ button words; Arcade buttons state | `button`, `switch`, `slide_switch` | CPX state + face controls |
@@ -79,7 +79,7 @@ bw-circuit-ui `5f336b24` (= Lite's pin, package.json:149), labwired-core origin/
   RAM, PORT ✅, SERCOM **USART only**, NVIC, SysTick, declarative PM/SYSCTRL/GCLK/WDT/NVMCTRL. Not modelled (doc :92-96):
   SERCOM SPI/I²C, EIC, USB, TCC0–2, TC3–5, ADC, DAC, AC, I²S, DMAC, EVSYS, RTC. Tier "sim-validated, no silicon diff".
   No CPX board/system yaml exists.
-- [R] UF2→ELF exists: bw-board src/uf2-to-elf.js (generic; entry = reset vector of first segment; RP2040 special-cased),
+- [R] UF2→ELF exists: cw-board src/uf2-to-elf.js (generic; entry = reset vector of first segment; RP2040 special-cased),
   used by labwired-adapter.js:171-177 for firmware-only runs.
 - [I] CODAL-CPX needs at least I²C (LIS3DH), ADC (light/temp/mic level), DAC/TC (speaker), EIC (buttons), a TC-based
   system timer, USB (HF2 enabled in pxt.json yotta config), and timing-exact GPIO for the bit-banged NeoPixels on PB23.
@@ -91,7 +91,7 @@ bw-circuit-ui `5f336b24` (= Lite's pin, package.json:149), labwired-core origin/
 ## Q6 — licensing
 - [R] pxt-adafruit LICENSE: MIT, Microsoft (static/makecode/adafruit/LICENSE-pxt-adafruit.txt); GitHub API reports
   NOASSERTION (detector; the file is MIT text with a "PXT-Adafruit" header). Board art already vendored MIT with notice
-  (bw-circuit-ui src/parts-data/THIRD-PARTY.md:28-40). New CPX blocks in the extensions repo would be MPL-2.0 like
+  (cw-circuit-ui src/parts-data/THIRD-PARTY.md:28-40). New CPX blocks in the extensions repo would be MPL-2.0 like
   microbitplus. Copying pxt enum tables (note Hz, sound names) is MIT with attribution, as microbit-translate does.
 - [R] Firmware base: chip-restricted ASF4 — never vendor; serve only by pinned hash as today.
 
@@ -105,7 +105,7 @@ bw-circuit-ui `5f336b24` (= Lite's pin, package.json:149), labwired-core origin/
 - P1b extensions repo: a `circuitplayground` extension (VM state: pixels[10], brightness, buttons, switch, accel, light,
   temp, sound, touch) — Arcade-style `runtime.bwCpxState`; sounds through the VM like microbitplus tones.
 - P1c Lite: overlay the extension; a CPX device pane (ring + A/B + switch + sensor sliders) or live state on the
-  bw-circuit-ui face; seated CPX board drives pads A0–A7 from PIN declarations (B3 path); add CPX to `BOARD_TO_DEVICE`.
+  cw-circuit-ui face; seated CPX board drives pads A0–A7 from PIN declarations (B3 path); add CPX to `BOARD_TO_DEVICE`.
 - P1d Proof: dialect round-trip tests; a VM run test per word against pxt-adafruit's own sim for the same program
   (the sim is served; makecode-census already runs real sims) — measured readings, not just parse.
 **Phase 2 — translator `adafruit-translate.js`** on the EV3 template: `inferTarget` adafruit sniff + `importProjectFiles`
@@ -126,20 +126,20 @@ setThreshold`; network: IR and cable send/receive; `keyboard`, `mouse`, `gamepad
 ## Risks / unknowns
 - Version gap: 1.6.8 served vs the live editor (tag v10.10.10 exists) — newer projects may use APIs not in 1.6.8 [unknown].
 - Event semantics: MakeCode handlers become polled scripts (micro:bit precedent) — edge/timing differences must be named.
-- Five repos move (sb3-creator, extensions, bw-circuit-ui if the face goes live, Lite; bw-board only if new parts) —
+- Five repos move (sb3-creator, extensions, cw-circuit-ui if the face goes live, Lite; cw-board only if new parts) —
   Lite pin bump ripples ~8 surfaces (memory: lite-pin-bump-ripple-surfaces).
 - The CPX MakeCode sim pane already runs CPX faithfully; the device world must not regress it (keep both paths).
 - LabWired route: large peripheral gap + ASF4 licence; nothing measured.
 
 ## Open decisions for the owner
 1. DEVICE name and aliases (`CPX` vs `CIRCUITPLAYGROUND`); Express only, or also Bluefruit (nRF52840) — recommend Express only.
-2. Where the live ring/buttons render: a CPX pane (Arcade-pane style) or live state on the circuit face (bw-circuit-ui).
+2. Where the live ring/buttons render: a CPX pane (Arcade-pane style) or live state on the circuit face (cw-circuit-ui).
 3. P1 scope: include animations/built-in sounds now, or refuse them by name in the first slice (recommend refuse).
 4. Is a LabWired SAMD21 lane (I²C/ADC/TC/EIC/USB) wanted at all, given the ASF4 chip restriction on the base?
 5. Is MakeCode's own CPX simulator an acceptable proof oracle for P1d (as for the micro:bit census)?
 
 ## Owner decisions (2026-10-13)
-- **Surface:** own CPX device pane (ring, A/B, slide switch, sensor sliders), Arcade/PyBadge-style; bw-circuit-ui's face stays static in phase 1.
+- **Surface:** own CPX device pane (ring, A/B, slide switch, sensor sliders), Arcade/PyBadge-style; cw-circuit-ui's face stays static in phase 1.
 - **First slice:** the core beginner set **plus** ring animations and built-in sound effects (so `showAnimation`/animation values and `playSound` move from the refusal list into phase 1; photon stays refused).
 - **Proof:** the same program in Lite's VM and in pxt-adafruit's own simulator (already served in Lite), compared word by word on measured readings.
 - **LabWired:** running the real CPX `.uf2` on the SAMD21 model is out of A9; a separate scoping note covers that route (peripheral gap, ASF4 licence question). No code.

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 const [url] = process.argv.slice(2);
-assert.ok(url, 'Pass the assembled Brickwright URL.');
+assert.ok(url, 'Pass the assembled CrispWright URL.');
 const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
 const errors = [];
 try {
@@ -23,7 +23,8 @@ try {
         let attempted;
         const held = new Promise(resolve => { release = resolve; });
         const requested = new Promise(resolve => { attempted = resolve; });
-        await page.route('**/03-night-light/circuit.stc12c5a60s2.json', async route => {
+        // The bench is a member of the example's circuit pack (src/lib/example-files.js).
+        await page.route('**/03-night-light/circuits.json', async route => {
             attempted();
             await held;
             if (fail) await route.fulfill({status: 404, body: 'missing'});
@@ -31,7 +32,7 @@ try {
         });
         await page.getByTestId('bw-code-examples-trigger').click();
         const quick = page.getByTestId('bw-code-examples-picker');
-        const benchRequest = page.waitForRequest('**/03-night-light/circuit.stc12c5a60s2.json');
+        const benchRequest = page.waitForRequest('**/03-night-light/circuits.json');
         await quick.locator('[data-catalog=ready]').waitFor();
         await quick.getByRole('button', {name: 'Automatic night light', exact: true}).click();
         const confirm = page.getByRole('button', {name: 'OK', exact: true});
@@ -50,7 +51,7 @@ try {
         } else {
             await page.waitForFunction(() => window.__bwExampleBench?.exampleId === '03-night-light');
             const board = await page.evaluate(() => {
-                const runtime = window.__brickwrightStore.getState().scratchGui.vm.runtime;
+                const runtime = window.__crispwrightStore.getState().scratchGui.vm.runtime;
                 return {ready: runtime.circuitModel?.board === runtime.circuitBoard,
                     kinds: runtime.circuitModel?.parts.map(p => p.kind),
                     netlistError: runtime.circuitModel?.netlistError};

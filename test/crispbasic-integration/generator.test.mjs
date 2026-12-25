@@ -9,7 +9,7 @@ import {createWasmSession} from '../../packages/crisp-basic/browser.mjs';
 import {createSimulationHost, SimulationError} from '../../packages/crisp-basic/src/simulation-host.mjs';
 import {createCrispBasicBoardHost} from '../../overlay/scratch-gui/src/lib/crispbasic-board-host.js';
 import {createCrispBasicCircuitFixture} from '../../scripts/lib/crispbasic-circuit-fixture.mjs';
-import {BoardImpl} from 'bw-board/board.js';
+import {BoardImpl} from 'cw-board/board.js';
 
 const moduleURL = new URL('../../packages/crisp-basic/.build/wasm/crispbasic.mjs', import.meta.url);
 const portable = {profile: 'bbc', mode: 'crispbasic', lineNumbers: false};

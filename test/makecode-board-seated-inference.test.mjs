@@ -3,7 +3,7 @@
  * board in the circuit, the program's pins on the board's pads — and so does a
  * micro:bit program.
  *
- * Before bw-circuit-ui's `makeCodeBoardFor` (infer-seated.js), the designer's
+ * Before cw-circuit-ui's `makeCodeBoardFor` (infer-seated.js), the designer's
  * seated inference knew the Arduino/Pico/PyBadge boards only: `DEVICE
  * CALLIOPEMINI` / `DEVICE MICROBIT` with `PIN led = P0 OUTPUT` built the
  * generic 8051 `mcu` DIP instead, its pins named `Pundefined.undefined`, so
@@ -12,7 +12,7 @@
  * This drives the whole chain the Circuit tab runs: the program text through
  * Lite's own dialect (sb3-creator) to its `stc` declarations, those through the
  * installed designer's inference, and the result through the installed
- * bw-board — whose micro:bit model is Lite's pin (bw-board #137), so the
+ * cw-board — whose micro:bit model is Lite's pin (cw-board #137), so the
  * micro:bit case is measured here rather than skipped as it is upstream. The
  * Lite dialect has no Circuit Playground device (a CPX program is a MakeCode
  * `adafruit` project), so its declarations are given directly.
@@ -23,7 +23,7 @@ import path from 'node:path';
 import {boot} from '../scripts/lesson-bench.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
-const CUI = path.join(ROOT, 'node_modules/bw-circuit-ui/src');
+const CUI = path.join(ROOT, 'node_modules/cw-circuit-ui/src');
 const {Circuit} = await boot();
 const {buildSeatedFromDeclarations} = await import(path.join(CUI, 'model/infer-seated.js'));
 const {default: SB3Creator} = await import('../overlay/scratch-gui/src/lib/sb3-creator.js');
@@ -53,7 +53,7 @@ for (const [kind, stc, pad] of CASES) {
         assert.ok(board, `no ${kind} part; placed ${c.parts.map(p => p.kind).join(', ')}`);
         assert.ok(!c.parts.some(p => p.kind === 'mcu'), 'fell through to the generic mcu');
         const enginePart = c.board.parts.find(p => p.id === board.id);
-        assert.equal(enginePart && enginePart.kind, kind, `${kind} reached bw-board as another kind`);
+        assert.equal(enginePart && enginePart.kind, kind, `${kind} reached cw-board as another kind`);
 
         const led = c.parts.find(p => p.kind === 'led');
         const r = c.parts.find(p => p.kind === 'resistor');

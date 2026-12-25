@@ -108,7 +108,7 @@ Export a supported Blocks or pseudocode project as an application whose user
 program executes ahead-of-time compiled machine code on macOS, Windows,
 Linux, Android and iOS, or compiled WebAssembly on the web. Graphics, input,
 audio, resources and saved data are part of the application. A native recipient
-must not need Brickwright, Node.js, Python, a BASIC installation or a compiler.
+must not need CrispWright, Node.js, Python, a BASIC installation or a compiler.
 An application directory, `.app`, APK or other platform package is a valid
 standalone result; one executable file is not a universal packaging format.
 
@@ -262,7 +262,7 @@ new editable IR.
 | PXT simulator compile | `binary.js` plus the simulator runtime | Useful behavioral reference; JavaScript execution is a separately named profile. |
 | Upstream PXT `hw---vm` | PXT VM bytecode plus a native SDL host | Useful graphics/input/audio, assets and scheduler reference. The opcode interpreter means this is not per-program AOT. |
 | Upstream PXT `hw---rpi` | ARM Thumb/Linux ELF route | A bounded ARM32 Linux route, not a general x64/AArch64 desktop backend. |
-| Brickwright SAMD native-game route | Source-built ARM ELF executed by the LabWired CPU simulator | Genuine guest machine code and useful replay evidence; it does not establish a native host-OS graphical export. |
+| CrispWright SAMD native-game route | Source-built ARM ELF executed by the LabWired CPU simulator | Genuine guest machine code and useful replay evidence; it does not establish a native host-OS graphical export. |
 | Existing JavaScript/Python game exporters | Standalone web/JS or editable Python and their support runtimes | Preserve these useful products under their own execution/packaging profiles. They do not close this AOT milestone. |
 
 The browser [PXT adapter](../overlay/scratch-gui/src/lib/bw-makecode/pxt-runtime.js)
@@ -386,7 +386,7 @@ with its own evidence; a parent remains open until all required slices close.
 
 ### NA-00 — Freeze the authoritative source and reject lossy export
 
-**P0 · Brickwright source/export integration + sb3-creator · no prerequisites.**
+**P0 · CrispWright source/export integration + sb3-creator · no prerequisites.**
 
 The current Blocks slice is available through **Blocks to web game** and
 **Blocks to Python + pygame game**. Each export records the serialized project
@@ -414,7 +414,7 @@ locations without destroying the editable project.
 
 ### NA-01 — Version application profiles and build receipts
 
-**P0 · Brickwright export/build integration · depends on NA-00.**
+**P0 · CrispWright export/build integration · depends on NA-00.**
 
 **Implemented contract slice:** `bw-app` now provides the shared v1 producer
 and consumer validators and a CLI receipt verifier. It distinguishes execution
@@ -440,7 +440,7 @@ artifact presented as AOT are rejected with actionable diagnostics.
 
 ### NA-02 — Select Arcade lowering and SDL reuse with a vertical probe
 
-**P0 · Brickwright Arcade integration + compiler/runtime suppliers · depends on NA-00/01.**
+**P0 · CrispWright Arcade integration + compiler/runtime suppliers · depends on NA-00/01.**
 
 **Landed probe slice:** the [Linux Arcade AOT probe](ARCADE-LINUX-AOT-PROBE.md)
 records actual SDL/ELF execution for one strictly admitted source subset and
@@ -469,7 +469,7 @@ in NA-03/04. A wrapped VM or native-only renderer does not pass this probe.
 
 ### NA-03 — Implement admitted native semantics in bounded slices
 
-**P1 · sb3-creator general lowering/runtime; Brickwright Arcade adapter or selected PXT backend · depends on NA-02.**
+**P1 · sb3-creator general lowering/runtime; CrispWright Arcade adapter or selected PXT backend · depends on NA-02.**
 
 **Landed probe slices.** The [Linux Arcade AOT probe](ARCADE-LINUX-AOT-PROBE.md)
 qualifies bounded values, procedures, periodic callbacks and sprite lifecycles
@@ -477,12 +477,15 @@ against pinned MakeCode. Its [desktop input and palette slice](ARCADE-LINUX-AOT-
 adds browser keyboard and mouse delivery, palette-rectangle remapping, and
 managed string fields. The [project package path](ARCADE-LINUX-AOT-PROBE.md#linux-arcade-project-packages-controller-replacement-and-inheritance)
 preserves declared authored TypeScript files in the standalone Linux archive
-and verifies the relocated application. The shared provider still has a
-single-file source contract. The standalone packager also preserves active
-Python and its pinned generated TypeScript. Standalone project packages
-verify regenerated resource companions and preserve the original project
-files. Legacy JRES preprocessing and the general value, scheduling,
-ownership and graphics gates remain open.
+and verifies the relocated application. The shared provider accepts a
+TypeScript project through a digest-bound source snapshot and its declared
+project files. It preserves those original files, verifies regenerated
+resource companions, and binds the relocated payload to the shared build
+receipt. The standalone packager also preserves active Python and its
+pinned generated TypeScript. The standalone packager binds legacy JRES
+projects to the prepared native source and verifies the relocated
+application. Shared active Python project admission and general value,
+scheduling, ownership and graphics qualification remain open.
 
 - [ ] **NA-03a, values and control:** define the derived native representation,
   numeric/string/list conversions, variables, arrays, procedures, closures and
@@ -507,7 +510,7 @@ without implying full Scratch, TypeScript or Arcade compatibility.
 
 #### NA-03d — Add C output to the Scratch game export model
 
-**P1 · sb3-creator compiler and runtime, Brickwright export integration · depends on NA-00/01.** The headless slice can start alongside NA-04. The graphical package also needs NA-04 and NA-05a.
+**P1 · sb3-creator compiler and runtime, CrispWright export integration · depends on NA-00/01.** The headless slice can start alongside NA-04. The graphical package also needs NA-04 and NA-05a.
 
 - [ ] Use the saved Blocks graph or the exact Stage Pseudocode revision and
   its current media through the existing
@@ -537,7 +540,7 @@ qualifies actual presentation and input.
 
 ### NA-04 — Provide the SDL application host
 
-**P1 · selected shared-host owner + Brickwright runtime integration · depends on NA-01/02; developed alongside NA-03.**
+**P1 · selected shared-host owner + CrispWright runtime integration · depends on NA-01/02; developed alongside NA-03.**
 
 - [ ] Define versioned calls for framebuffer/texture/palette updates, sizing,
   keyboard/controller/touch input, clocks, audio queues, resources, storage,
@@ -624,7 +627,7 @@ display/audio providers and additional CPUs remain open.
 **Done per advertised cell:** start with a real Blocks, pseudocode or BASIC
 source revision admitted for *that exact* frontend/backend; download the
 actual package returned by NA-10, relocate it and execute native compiled
-user logic outside Brickwright and the build tree. Record graphics, controls,
+user logic outside CrispWright and the build tree. Record graphics, controls,
 audio, required assets, save/reopen, cancellation and clean exit with
 independent behavior checks and source/artifact identities. Unsupported
 operations refuse before packaging. Cross-linking, a generated project ZIP,
@@ -690,7 +693,7 @@ WASI stdout or a blank canvas does not qualify this target.
 
 ### NA-09 — Adopt the compiled CrispBASIC application SDK
 
-**P1 · CrispBASIC supplier + Brickwright BASIC integration · depends on NA-00/01 and relevant CBAPP tasks.**
+**P1 · CrispBASIC supplier + CrispWright BASIC integration · depends on NA-00/01 and relevant CBAPP tasks.**
 
 - [ ] Adopt CrispBASIC's [CBAPP-00 through CBAPP-03](https://github.com/CrispStrobe/CrispBASIC/blob/main/COMPILED-APP-ROADMAP.md)
   descriptor, reusable C graphics host, compiled entry/lifecycle and packaging
@@ -705,19 +708,19 @@ WASI stdout or a blank canvas does not qualify this target.
   release/adoption receipts (CBAPP-11); share the low-level host where useful.
 
 **Done per platform:** the actual exported BASIC application runs without
-Brickwright or development runtimes, with graphics/input/sound/files and
+CrispWright or development runtimes, with graphics/input/sound/files and
 diagnostics mapped to its authored source. An interpreter bundle remains
 correctly labeled and cannot satisfy an AOT acceptance check.
 
 ### NA-10 — Connect editor and CLI exports to actual build providers
 
-**P1 · Brickwright editor/CLI/build integration · depends on NA-00/01 and one working platform backend.**
+**P1 · CrispWright editor/CLI/build integration · depends on NA-00/01 and one working platform backend.**
 
 **Bounded CLI delivery:** `app build` now offers
-`arcade-linux-x86_64-experimental` for an explicitly authored JavaScript
-document targeting Arcade. Its Linux x86-64 directory contains the actual ELF,
-relocatable archive, immutable source/descriptor, statement map and common
-receipt. The [provider guide](NATIVE-APP-LINUX-PROVIDER.md) defines strict
+`arcade-linux-x86_64-experimental` for explicitly authored Arcade
+JavaScript and active Arcade Python projects. Its Linux x86-64 directory
+contains the ELF, relocatable archive, immutable source and descriptor,
+statement map and common receipt. The [provider guide](NATIVE-APP-LINUX-PROVIDER.md) defines strict
 admission, observed build locks, progress/cancellation and qualification.
 This closes the initial shared-contract-to-native-provider connection only;
 the three parent tasks below remain open for the full requested source and
@@ -727,9 +730,12 @@ The CLI input/descriptor/receipt boundary is implemented as `brickwright app`.
 The Linux provider returns the requested artifact before reporting build
 success. Saved authored Arcade documents now retain their reviewed editor
 preferences through that same CLI path, with actual editor persistence and
-native replay coverage. Archive/resource adapters and editor provider
-controls, progress and cancellation remain
-part of this task; the existing standalone export actions keep their own scope.
+native replay coverage. A digest-bound `pxt.json` and its declared files
+can travel through the shared CLI. The Python route translates the active
+`main.py` with pinned MakeCode, keeps any saved TypeScript companion in the
+original archive, and maps supported C statement anchors back to Python.
+Build and export controls in the editor, their progress and cancellation,
+and additional project archive adapters remain part of this task.
 
 - [ ] Expose target/profile, actual capability, required build provider and
   package result through the existing export UI/CLI. Preserve authored source
@@ -745,13 +751,13 @@ part of this task; the existing standalone export actions keep their own scope.
   during a build. Return only artifacts for the requested immutable snapshot.
 
 **Done when:** a user starts from Blocks and from authored pseudocode, exports
-an installable/runnable graphical app, and runs it outside Brickwright. Repeat
+an installable/runnable graphical app, and runs it outside CrispWright. Repeat
 with authored BASIC through NA-09. The UI distinguishes built, executed and
 signed/distributed states without promoting an unqualified platform.
 
 ### NA-11 — Qualify releases and maintain a cross-platform corpus
 
-**P1 · compiler/runtime suppliers + Brickwright release owners · grows with each prior task.**
+**P1 · compiler/runtime suppliers + CrispWright release owners · grows with each prior task.**
 
 - [ ] Keep small replayable fixtures for arithmetic/coercion, strings/lists,
   procedures, events/waits/clones, sprite/tilemap/collision behavior, assets,
@@ -788,7 +794,7 @@ must report those skips, not count suite completion as native build evidence.
 | Track | Owns | Handoff |
 | --- | --- | --- |
 | [CBAPP](https://github.com/CrispStrobe/crispbasic/blob/main/COMPILED-APP-ROADMAP.md) | Compile admitted BASIC into a distributable graphical application. CBAPP-00 owns source admission and descriptor, CBAPP-01/02 the C provider and run lifecycle, CBAPP-03 resources and packaging. | NA-09 pins and consumes the supplier contract. NA-01/10 record the app and source identity, map diagnostics and expose qualified exports. |
-| NA | Brickwright authored-source export, profile-specific Scratch and Arcade lowering, shared host, package orchestration and product qualification. | NA-04 owns the shared platform-services interface. A BASIC adapter can bridge typed services once the CBAPP SDL provider and renderer teardown are qualified. BBCSDL keeps BASIC VDU decoding and readback semantics. |
+| NA | CrispWright authored-source export, profile-specific Scratch and Arcade lowering, shared host, package orchestration and product qualification. | NA-04 owns the shared platform-services interface. A BASIC adapter can bridge typed services once the CBAPP SDL provider and renderer teardown are qualified. BBCSDL keeps BASIC VDU decoding and readback semantics. |
 | [NCOMP](https://github.com/CrispStrobe/crispbasic/blob/main/NATIVE-COMPILER-ROADMAP.md) | Deliver the BASIC **compiler** as a native or embeddable tool. NCOMP-00–06 cover the existing compiler with a QuickJS-first native delivery path. NCOMP-07–11 cover the later JavaScript-free implementation behind the compiler ABI. | NCOMP-04 can supply an optional build provider after artifact parity. NCOMP-05/06 concern where the **compiler** runs. CBAPP and NA retain their own execution and distribution checks for what the compiler produces. |
 
 CBAPP-00a, CBAPP-01a, CBAPP-02a and CBAPP-02b.1 already provide checked C
@@ -800,7 +806,7 @@ and evidence of matching admitted input, descriptor, source map, diagnostics,
 toolchain identity and artifact receipt before making it selectable.
 
 CBAPP-04–09 qualify BASIC app packages per OS/CPU and web target. NA-05–08
-qualify the corresponding Brickwright package cells, with runnable evidence
+qualify the corresponding CrispWright package cells, with runnable evidence
 for each supported source profile. CBAPP-10 maps supplier diagnostics.
 CBAPP-11 and NA-09/10/11 verify adoption from authored export through execution.
 A host library, a compiler installer and a runnable game each have their own

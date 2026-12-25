@@ -95,7 +95,7 @@ try{
  assert.equal(await reopened.getByLabel('Path points X, Y (mm)').inputValue(),'0, 0\n20, 5\n20, 20');
  await reopened.getByRole('button',{name:'Save path',exact:true}).tap();
  await reopened.waitFor({state:'hidden'});
- console.log('PASS Brickwright touch point lock and segment constraint, body-free SB3 round trip and removal');
+ console.log('PASS CrispWright touch point lock and segment constraint, body-free SB3 round trip and removal');
 }finally{
  await browser.close();
  await rm(dir,{recursive:true,force:true});

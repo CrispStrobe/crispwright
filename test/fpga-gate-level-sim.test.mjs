@@ -17,7 +17,7 @@ import {applyPortValues} from '../overlay/scratch-gui/src/lib/bw-fpga/drive.js';
 import {readPorts} from '../overlay/scratch-gui/src/lib/bw-fpga/yosys.js';
 
 const require = createRequire(import.meta.url);
-const PART = require('bw-circuit-ui/parts-data/tang_nano_20k.json');
+const PART = require('cw-circuit-ui/parts-data/tang_nano_20k.json');
 // digitaljs's ESM source cannot load under Node (@joint/core is CommonJS and
 // does not export what it destructures) and its CommonJS build is not
 // deep-importable (the package exports no subpaths). require() reaches the

@@ -185,9 +185,16 @@ test('vendored devices.js & sb3-creator resolve I2C OLED (I2C 0x3C) and SPI radi
     assert.equal(allBlocks.find(b => b && b.opcode === 'devices_oledprint').inputs.DISPLAY[1][1], 'screen');
     assert.equal(allBlocks.find(b => b && b.opcode === 'devices_rfchannel').inputs.RADIO[1][1], 'link');
 
-    const cCode = creator.generateC();
+    // A radio bound only by `SPI CS=` is refused by name; a fully wired NRF24L01 PART exports.
+    assert.throws(() => creator.generateC(), /requires a named NRF24L01 PART: link/);
+    const wired = new SB3Creator();
+    wired.parse(program.replace('    part link = radio on SPI CS=D10\n', '')
+        .replace('WHEN flag clicked:', 'PART link = NRF24L01 CE D9 CSN D10 SCK D13 MOSI D11 MISO D12 IRQ D2\nWHEN flag clicked:'));
+    assert.deepEqual(wired.warnings, []);
+    const cCode = wired.generateC();
     assert.match(cCode, /#define SCREEN_I2C_ADDR 0x3C\b/);
-    assert.match(cCode, /#define LINK_CS_PIN 10\b/);
+    assert.match(cCode, /bw_rf_init\(&bw_rf_link, &bw_rf_pins_link\)/);
+    assert.match(cCode, /bw_rf_set_channel\(&bw_rf_link, 76\)/);
 });
 
 test('vendored devices.js exposes button/sensor/relay explicit nouns, dynamic menus, and pin resolution', () => {

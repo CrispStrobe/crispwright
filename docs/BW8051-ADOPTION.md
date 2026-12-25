@@ -1,13 +1,13 @@
 # bw8051_1: firmware circuits and 8051 teaching
 
-This adoption adds selected guest programs and teaching tools to Brickwright's
+This adoption adds selected guest programs and teaching tools to CrispWright's
 existing emulator, board and debugger. The shared emulator and electrical
-behavior are maintained in `emu8051-stc` and `bw-board`; Brickwright consumes
+behavior are maintained in `emu8051-stc` and `cw-board`; CrispWright consumes
 their exact revisions.
 
 ## What was adopted from the six references
 
-| Reference | Contribution to Brickwright | Existing foundation retained |
+| Reference | Contribution to CrispWright | Existing foundation retained |
 | --- | --- | --- |
 | [cute-os](https://github.com/makaram99/cute-os) | Optional, reproducible SDCC Timer0 scheduling guest with observable task counts and task removal | Existing execution core and application scheduler |
 | [STC15lib](https://github.com/mgoblin/STC15lib) | Pinned HAL regression guests for GPIO, ADC and Timer0 at 1T and 12T | Native STC peripheral model, corrected where real guests exposed defects |
@@ -46,7 +46,7 @@ SDCC 4.5.0.
 The optional **cute-os Timer0** guest is a separate source/HEX download under
 `static/teaching/bw8051-1/`. Its guide explains the STC89/12 MHz selection and
 the fixed observation bytes. It remains a guest exercise; it does not change
-Brickwright's task scheduler. See [the teaching guide](BW8051-TEACHING.md).
+CrispWright's task scheduler. See [the teaching guide](BW8051-TEACHING.md).
 
 ## What the circuits establish
 
@@ -97,7 +97,7 @@ the upstream HAL's ADRJ=1 reconstruction is not part of the accepted corpus.
 
 The JavaScript visual simulator was studied for useful teaching interactions.
 Its CPU and peripheral implementation were not imported. Byte explanations
-and pointer markers use Brickwright's existing snapshots.
+and pointer markers use CrispWright's existing snapshots.
 
 ## Reproduce and verify
 
@@ -112,7 +112,7 @@ BW8051_REQUIRE_EMULATOR=1 node --test \
   test/bw8051-1-firmware.test.mjs test/bw8051-1-circuits.test.mjs
 ```
 
-`scripts/sync-bw8051-firmware.mjs --source /path/to/bw-board` copies committed
+`scripts/sync-bw8051-firmware.mjs --source /path/to/cw-board` copies committed
 files only from the revision in `vendor-pins.json`; `--check` verifies the
 packaged hashes and matching board revision. The emulator sync independently
 checks the JavaScript and WASM SHA-256 values recorded by its build.

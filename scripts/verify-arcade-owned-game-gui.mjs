@@ -10,6 +10,7 @@ import path from 'node:path';
 import {createHash} from 'node:crypto';
 import JSZip from 'jszip';
 import {chromium} from 'playwright';
+import {guiChromiumOptions} from './lib/gui-chromium-options.mjs';
 import {openCodeActions, openCodeInfo, waitForBlocksLoaded} from './lib-code-actions.mjs';
 import {waitForArcadeStageFrame} from './lib/arcade-stage-frame.mjs';
 import {makeCodeProjectFile, readMakeCodeProjectText} from '../overlay/scratch-gui/src/lib/bw-makecode/project-file.js';
@@ -24,19 +25,19 @@ await mkdir(out, {recursive: true});
 const report = {status: 'running', source: process.env.GITHUB_SHA || null, journeys: [], native: [],
     original: [], pageErrors: [], blockErrors: [], boundary: 'Owned four-pixel-square art, TextSprite and A/B game; no arbitrary-game promotion or dedicated TextSprite inspector claim.'};
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
-const browser = await chromium.launch(process.env.BW_BROWSER ? {executablePath: process.env.BW_BROWSER} : {});
+const browser = await chromium.launch(guiChromiumOptions(process.env.BW_BROWSER));
 let page;
 const expected = (message, pixel, pressed = 0) => ({ready: 1, pressed,
     labelText: pressed ? 'GO1' : message, heroX: pressed ? 48 : 40, heroPixel: pixel});
 const normalized = record => Object.fromEntries(Object.entries(record).map(([name, value]) => [name.replace(/^Game_/, ''), value]));
 const observe = () => page.evaluate(() => {
-    const vm = window.__brickwrightStore.getState().scratchGui.vm;
+    const vm = window.__crispwrightStore.getState().scratchGui.vm;
     const variables = Object.fromEntries(vm.runtime.targets.filter(target => target.isOriginal)
         .flatMap(target => Object.values(target.variables)).map(variable => [variable.name.replace(/^Game_/, ''), variable.value]));
     return Object.fromEntries(['ready', 'pressed', 'labelText', 'heroX', 'heroPixel'].map(name => [name, variables[name]]));
 });
 const waitSample = sample => page.waitForFunction(sample => {
-    const variables = Object.fromEntries(window.__brickwrightStore.getState().scratchGui.vm.runtime.targets
+    const variables = Object.fromEntries(window.__crispwrightStore.getState().scratchGui.vm.runtime.targets
         .filter(target => target.isOriginal).flatMap(target => Object.values(target.variables))
         .map(variable => [variable.name.replace(/^Game_/, ''), variable.value]));
     return Object.entries(sample).every(([name, value]) => variables[name] === value);
@@ -48,11 +49,11 @@ const codeTab = async () => {
 };
 const readCode = () => editor().evaluate(element => element.cmTile.root.view.state.doc.toString());
 const applyBlocks = async () => {
-    const prior = await page.evaluate(() => window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage().id);
+    const prior = await page.evaluate(() => window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage().id);
     await page.getByRole('button', {name: /To blocks/}).first().click();
     await page.waitForFunction(id => {
         // loadProject removes the old stage before installing the new one.
-        const next=window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage()?.id;
+        const next=window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage()?.id;
         return Boolean(next && next !== id);
     },
         prior, {timeout: 30000});
@@ -77,10 +78,10 @@ const freshPage = async () => {
         localStorage.setItem('bw-right-pane-hidden', '0');
     });
     await tab.goto(base, {waitUntil: 'domcontentloaded', timeout: 90000});
-    await tab.waitForFunction(() => !!window.__brickwrightStore?.getState()?.scratchGui?.vm, null, {timeout: 60000});
+    await tab.waitForFunction(() => !!window.__crispwrightStore?.getState()?.scratchGui?.vm, null, {timeout: 60000});
     await tab.evaluate(() => {
         window.__bwOwnedGameErrors = [];
-        window.__brickwrightStore.getState().scratchGui.vm.runtime.on('BLOCKS_ERROR', error =>
+        window.__crispwrightStore.getState().scratchGui.vm.runtime.on('BLOCKS_ERROR', error =>
             window.__bwOwnedGameErrors.push(String(error)));
     });
     return tab;
@@ -183,10 +184,10 @@ try {
     // The Game Console occupies the target pane. Use the visible Stage action
     // before choosing artwork, just as a user returning from play would.
     await page.getByTitle('Scratch Stage', {exact: true}).click();
-    await page.waitForFunction(() => window.__brickwrightStore.getState().scratchGui.vm.runtime.targets
+    await page.waitForFunction(() => window.__crispwrightStore.getState().scratchGui.vm.runtime.targets
         .some(target => target.isOriginal && target.getName() === 'hero' && target.getCostumes().length > 0));
     const artwork = await page.evaluate(() => {
-        const targets = window.__brickwrightStore.getState().scratchGui.vm.runtime.targets.filter(target => target.isOriginal);
+        const targets = window.__crispwrightStore.getState().scratchGui.vm.runtime.targets.filter(target => target.isOriginal);
         const hero = targets.find(target => target.getName() === 'hero');
         return {targets: targets.map(target => ({name: target.getName(),
             costumes: target.getCostumes().map(costume => ({name: costume.name, assetId: costume.assetId}))})),
@@ -203,7 +204,7 @@ try {
 
     // Select the real imported sprite and paint its actual imported costume.
     await heroSelector.click();
-    await page.waitForFunction(() => window.__brickwrightStore.getState().scratchGui.vm.editingTarget.getName() === 'hero');
+    await page.waitForFunction(() => window.__crispwrightStore.getState().scratchGui.vm.editingTarget.getName() === 'hero');
     await page.getByRole('tab', {name: /Costumes/, exact: true}).click();
     if (!await page.getByTestId('bw-pixel-canvas').isVisible()) await page.getByTestId('bw-pixel-toggle').click();
     const canvas = page.getByTestId('bw-pixel-canvas'); await canvas.waitFor({state: 'visible'});
@@ -219,9 +220,9 @@ try {
     await (await pixelControl(page, 'bw-pixel-colour-3')).click(); await page.getByTestId('bw-pixel-tool-pencil').click();
     const box = await canvas.boundingBox();
     await canvas.click({position: {x: box.width * 1.5 / 4, y: box.height * 1.5 / 4}});
-    const previousAsset = await page.evaluate(() => window.__brickwrightStore.getState().scratchGui.vm.editingTarget.getCostumes()[0].assetId);
+    const previousAsset = await page.evaluate(() => window.__crispwrightStore.getState().scratchGui.vm.editingTarget.getCostumes()[0].assetId);
     await page.getByTestId('bw-pixel-save').click();
-    await page.waitForFunction(id => window.__brickwrightStore.getState().scratchGui.vm.editingTarget.getCostumes()[0].assetId !== id, previousAsset);
+    await page.waitForFunction(id => window.__crispwrightStore.getState().scratchGui.vm.editingTarget.getCostumes()[0].assetId !== id, previousAsset);
     await page.getByRole('tab', {name: 'Blocks', exact: true}).click();
     const editedFiles = ownedGameFiles({message: 'PLAY', edited: true});
     await cycle('authored-blocks-and-costume', 'PLAY', 3, editedFiles); await stop();
@@ -240,9 +241,9 @@ try {
     await page.getByText('File', {exact: true}).first().click();
     await page.getByText('Load from your computer', {exact: true}).click();
     await page.locator('body > input[type="file"][accept*=".sb3"]').setInputFiles(archive);
-    await page.waitForFunction(() => window.__brickwrightStore.getState().scratchGui.vm.runtime.targets
+    await page.waitForFunction(() => window.__crispwrightStore.getState().scratchGui.vm.runtime.targets
         .some(target => target.isOriginal && target.getName() === 'hero'));
-    await page.waitForFunction(() => typeof window.__brickwrightStore.getState().scratchGui.vm.runtime
+    await page.waitForFunction(() => typeof window.__crispwrightStore.getState().scratchGui.vm.runtime
         ._primitives.arcade_textSpriteCreate === 'function');
     await cycle('fresh-GUI-SB3-reopen', 'PLAY', 3, editedFiles); await stop();
 

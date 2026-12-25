@@ -26,7 +26,7 @@ env:
 
 jobs:
   controls:
-    if: github.repository == 'CrispStrobe/brickwright-lite'
+    if: github.repository_id == '1291854269'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -59,7 +59,7 @@ jobs:
   study:
     needs: controls
     if: >-
-      github.repository == 'CrispStrobe/brickwright-lite' &&
+      github.repository_id == '1291854269' &&
       github.event_name == 'push' &&
       github.ref == 'refs/heads/study/reference-qualified-v2'
     runs-on: ubuntu-24.04
@@ -89,7 +89,7 @@ jobs:
           if(!/^[0-9a-f]{40}$/.test(process.env.REVIEWED_STUDY_HEAD??'')||process.env.REVIEWED_STUDY_HEAD!==process.env.GITHUB_SHA||
               process.env.GITHUB_RUN_ATTEMPT!=='1'||r.id!==Number(process.env.GITHUB_RUN_ID)||r.run_attempt!==1||
               r.head_sha!==process.env.GITHUB_SHA||r.head_branch!=='study/reference-qualified-v2'||r.event!=='push'||
-              r.repository?.full_name!=='CrispStrobe/brickwright-lite'||
+              r.repository?.id!==1291854269||
               r.path!=='.github/workflows/reference-qualified-instruments.yml'||ref.object?.sha!==process.env.GITHUB_SHA||
               selections.total_count!==selections.workflow_runs?.length||selections.total_count>100||
               new Set(selections.workflow_runs.map(x=>x.id)).size!==selections.workflow_runs.length||

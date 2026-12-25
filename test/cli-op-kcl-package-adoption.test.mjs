@@ -7,7 +7,7 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..');
-const cli = path.join(root, 'node_modules/bw-circuit-ui/bin/bwc.mjs');
+const cli = path.join(root, 'node_modules/cw-circuit-ui/bin/bwc.mjs');
 const env = {...process.env}; delete env.BW_BOARD;
 const run = (file, prefix = []) => spawnSync(process.execPath,
     [...prefix, cli, 'op', file, '--kcl', '--json'],
@@ -15,8 +15,8 @@ const run = (file, prefix = []) => spawnSync(process.execPath,
 
 test('static KCL adoption uses the reviewed engine and UI pins', () => {
     assert.deepEqual(findings(), [], 'The dependency lock follows the reviewed package pins');
-    assert.equal(JSON.parse(readFileSync(path.join(root, 'node_modules/bw-circuit-ui/package.json'))).name,
-        'bw-circuit-ui');
+    assert.equal(JSON.parse(readFileSync(path.join(root, 'node_modules/cw-circuit-ui/package.json'))).name,
+        'cw-circuit-ui');
 });
 
 test('installed KCL CLI exposes complete signed observations for positive, negative and zero controls', t => {
@@ -48,7 +48,7 @@ test('installed KCL CLI rejects three native-current mutants without touching pa
     t.after(() => rmSync(dir, {recursive: true, force: true}));
     const file = path.join(dir, 'divider.cir');
     writeFileSync(file, 'authored consumer mutation control\nV1 in 0 6\nR1 in out 1k\nR2 out 0 2k\n.op\n.end\n');
-    const engine = import.meta.resolve('bw-board/board.js');
+    const engine = import.meta.resolve('cw-board/board.js');
     for (const [name, mutation, exit, status] of [
         ['reversed-source', "for(const [t,i] of p.branchCurrents.get('V1')) p.branchCurrents.get('V1').set(t,-i);", 1, 'fail'],
         ['missing-source-terminal', "p.branchCurrents.get('V1').delete('pos');", 2, 'refused'],
@@ -136,7 +136,7 @@ const groundedNmos = source => [
 ].join('\n');
 
 const pointPreload = mutation => {
-    const engine = import.meta.resolve('bw-board/board.js');
+    const engine = import.meta.resolve('cw-board/board.js');
     return ['--import', `data:text/javascript,${encodeURIComponent(`
         import {BoardImpl} from ${JSON.stringify(engine)};
         const original=BoardImpl.prototype.operatingPoint;

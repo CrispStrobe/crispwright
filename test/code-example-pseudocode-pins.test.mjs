@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
-import {buildSeatedFromDeclarations} from 'bw-circuit-ui/model/infer-seated.js';
+import {buildSeatedFromDeclarations} from 'cw-circuit-ui/model/infer-seated.js';
 import {loadCircuitModel} from '../scripts/lib/polarity-oracle.mjs';
 import examples from '../overlay/scratch-gui/src/lib/code-example-pseudocode-pins.js';
 import {examplesForCode, matchesCodeExampleScope, resolveCodeExampleTarget} from '../overlay/scratch-gui/src/lib/code-example-library.js';

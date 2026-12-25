@@ -134,7 +134,7 @@ for (const key of Object.keys(examples).filter(k => /^i8086_/.test(k)).sort()) {
 }
 
 // NATIVE asm: the 11 in-tree hand-written 8086 programs. The reader is designed
-// to REFUSE these as foreign (they carry no Brickwright anchors) — measuring
+// to REFUSE these as foreign (they carry no CrispWright anchors) — measuring
 // that it declines a stranger's program by name rather than lifting it as
 // noise. The 6 from I8086_EXAMPLES carry an Amey Thakur MIT attribution; the
 // other 5 are ours (repo BSD-3).

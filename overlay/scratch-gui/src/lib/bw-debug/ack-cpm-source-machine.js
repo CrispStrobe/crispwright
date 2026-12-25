@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
-// An ACK CP/M (8080) program on bw-board's Z80 target. The Z80 machine's
+// An ACK CP/M (8080) program on cw-board's Z80 target. The Z80 machine's
 // call and return rules hold for a call to an ACK-compiled function, which
 // returns through the runtime's epilogue (SP back to the caller's, then RET).
 // They do not hold for the runtime's helpers: each function's entry CALLs a

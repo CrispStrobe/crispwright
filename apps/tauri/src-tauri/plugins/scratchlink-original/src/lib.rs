@@ -23,7 +23,7 @@ tauri::ios_plugin_binding!(init_plugin_scratchlink_original);
 pub fn init<R: Runtime>() -> TauriPlugin<R> {
     let builder = Builder::new("scratchlink-original");
     #[cfg(target_os = "ios")]
-    let builder = builder.js_init_script("window.__BRICKWRIGHT_SCRATCHLINK_ORIGINAL__ = true;");
+    let builder = builder.js_init_script("window.__CRISPWRIGHT_SCRATCHLINK_ORIGINAL__ = true;");
     builder
         .setup(|_app, _api| {
             #[cfg(target_os = "ios")]

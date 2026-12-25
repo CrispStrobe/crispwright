@@ -8,7 +8,7 @@ import {execSync} from 'node:child_process';
 import {quote, parseForwardPins, refreshForwardPackages, verifyForwardBuild, selectForwardOutputs, forwardMirror,
     verifyGuiPackageMetadata} from '../scripts/lib/vendor-forward-packages.mjs';
 
-const config = {root: '/app', clones: {'bw-board': '/clones/engine', 'bw-circuit-ui': '/clones/ui'}};
+const config = {root: '/app', clones: {'cw-board': '/clones/engine', 'cw-circuit-ui': '/clones/ui'}};
 const record = fail => {
     const calls = [];
     const run = (cmd, options) => {
@@ -57,8 +57,8 @@ test('package forward installs GUI after integrate, restores all overlays, prove
     }
     const proofs = commands.filter(cmd => cmd.includes('--verify-installed'));
     assert.equal(proofs.length, 2);
-    assert.match(proofs[1], /--source 'bw-board=\/clones\/engine'/);
-    assert.match(proofs[1], /--source 'bw-circuit-ui=\/clones\/ui'/);
+    assert.match(proofs[1], /--source 'cw-board=\/clones\/engine'/);
+    assert.match(proofs[1], /--source 'cw-circuit-ui=\/clones\/ui'/);
     assert.match(proofs[1], /--installed-root '\/app\/node_modules'/);
     assert.match(proofs[1], /--installed-root '\/app\/packages\/scratch-gui\/node_modules'/);
     assert.ok(commands.indexOf(proofs[1]) < at('package-upstream-notices'));
@@ -82,30 +82,30 @@ test('changed BIOS requires manual review and cannot reach write/install/notices
 
 test('explicit immutable --at selections remain reproducible and malformed names refuse', () => {
     const sha = 'a'.repeat(40);
-    assert.deepEqual(parseForwardPins(['--at', `bw-board=${sha}`, '--no-commit', '--at', `sb3-creator=${sha}`]),
-        {'bw-board': sha, 'sb3-creator': sha});
+    assert.deepEqual(parseForwardPins(['--at', `cw-board=${sha}`, '--no-commit', '--at', `sb3-creator=${sha}`]),
+        {'cw-board': sha, 'sb3-creator': sha});
     assert.deepEqual(parseForwardPins([]), {});
-    for (const value of ['bw-board=main', 'bw-board=abc123', `unknown=${sha}`, `bw-board=${sha}=extra`]) {
+    for (const value of ['cw-board=main', 'cw-board=abc123', `unknown=${sha}`, `cw-board=${sha}=extra`]) {
         assert.throws(() => parseForwardPins(['--at', value]), /--at/);
     }
     for (const flag of ['--att', '--no-comit', '--pin', 'unexpected']) {
         assert.throws(() => parseForwardPins([flag]), /unknown forward argument/);
     }
-    assert.throws(() => parseForwardPins(['--at', `bw-board=${sha}`, '--at', `bw-board=${'b'.repeat(40)}`]), /conflicting --at/);
-    assert.deepEqual(parseForwardPins(['--at', `bw-board=${sha}`, '--at', `bw-board=${sha}`]), {'bw-board': sha});
+    assert.throws(() => parseForwardPins(['--at', `cw-board=${sha}`, '--at', `cw-board=${'b'.repeat(40)}`]), /conflicting --at/);
+    assert.deepEqual(parseForwardPins(['--at', `cw-board=${sha}`, '--at', `cw-board=${sha}`]), {'cw-board': sha});
 });
 
 test('staging includes exact manifests, locks, reports and own mirrors; unrelated paths refuse', () => {
     const files = ['vendor-pins.json', 'package.json', 'package-lock.json',
         'packages/scratch-gui/package.json', 'packages/scratch-gui/package-lock.json',
-        'docs/generated/bw-board-census.json', 'overlay/scratch-gui/examples/new/circuit.json',
+        'docs/generated/cw-board-census.json', 'overlay/scratch-gui/examples/new/circuit.json',
         'packages/scratch-gui/static/licenses/bw-packages.sources.json'];
     assert.deepEqual(selectForwardOutputs(files), [...files].sort());
     assert.equal(forwardMirror('overlay/scratch-gui/src/lib/sb3-creator.js'), 'packages/scratch-gui/src/lib/sb3-creator.js');
     assert.equal(forwardMirror('overlay/scratch-gui/examples/new/circuit.json'), null,
         'do not re-track removed generated example copies');
     for (const file of ['LANES.md', 'overlay/scratch-gui/src/lib/unrelated.js', 'docs/other.md',
-        'packages/scratch-gui/node_modules/bw-board/src/index.js', 'overlay/scratch-gui/examples/../evil',
+        'packages/scratch-gui/node_modules/cw-board/src/index.js', 'overlay/scratch-gui/examples/../evil',
         'overlay/scratch-gui/examples/..', '/package.json']) {
         assert.throws(() => selectForwardOutputs([...files, file]), /unexpected changed paths/);
     }
@@ -115,8 +115,8 @@ test('GUI metadata proof refuses wrong pin, origin and nested manifest state', t
     const root = mkdtempSync(path.join(tmpdir(), 'forward-gui-metadata-'));
     t.after(() => rmSync(root, {recursive: true, force: true}));
     mkdirSync(path.join(root, 'packages/scratch-gui'), {recursive: true});
-    const pins = {'bw-board': 'a'.repeat(40), 'bw-circuit-ui': 'b'.repeat(40)};
-    const repoFor = {'bw-board': 'cw-board', 'bw-circuit-ui': 'cw-circuit-ui'};
+    const pins = {'cw-board': 'a'.repeat(40), 'cw-circuit-ui': 'b'.repeat(40)};
+    const repoFor = {'cw-board': 'cw-board', 'cw-circuit-ui': 'cw-circuit-ui'};
     const dependencies = Object.fromEntries(Object.entries(pins).map(([name, sha]) => [name, `github:CrispStrobe/${repoFor[name]}#${sha}`]));
     const lock = {packages: {'': {dependencies}, ...Object.fromEntries(Object.entries(dependencies)
         .map(([name, spec]) => [`node_modules/${name}`, {resolved: spec}]))}};
@@ -126,9 +126,9 @@ test('GUI metadata proof refuses wrong pin, origin and nested manifest state', t
     const lockPath = 'packages/scratch-gui/package-lock.json';
     write(lockPath, lock);
     assert.doesNotThrow(() => verifyGuiPackageMetadata(root));
-    for (const entry of [{resolved: `https://evil.example/${pins['bw-board']}`},
-        {resolved: dependencies['bw-board'], link: true}, {resolved: `github:CrispStrobe/cw-board#${pins['bw-circuit-ui']}`}]) {
-        write(lockPath, {packages: {...lock.packages, 'node_modules/bw-board': entry}});
+    for (const entry of [{resolved: `https://evil.example/${pins['cw-board']}`},
+        {resolved: dependencies['cw-board'], link: true}, {resolved: `github:CrispStrobe/cw-board#${pins['cw-circuit-ui']}`}]) {
+        write(lockPath, {packages: {...lock.packages, 'node_modules/cw-board': entry}});
         assert.throws(() => verifyGuiPackageMetadata(root), /GUI package manifest\/lock/);
     }
     write(lockPath, {packages: {...lock.packages, '': {dependencies: {}}}});
@@ -161,7 +161,7 @@ test('actual forward BIOS comparison CLI accepts default mode and leaves provena
     const root = process.env.BW_FORWARD_APP_ROOT || fileURLToPath(new URL('../', import.meta.url));
     const dir = path.resolve(process.env.BW_BOARD_DIR);
     const {calls, run, options} = record();
-    refreshForwardPackages(run, {...options, clones: {...config.clones, 'bw-board': dir}});
+    refreshForwardPackages(run, {...options, clones: {...config.clones, 'cw-board': dir}});
     const command = calls.find(({cmd}) => cmd.includes('sync-i8086-bios.mjs')).cmd;
     const files = ['vendor-pins.json', ...['i8086-bios.bin', 'i8086-bios.asm', 'i8086-bios.provenance.json']
         .map(name => `overlay/scratch-gui/static/roms/${name}`)];

@@ -21,7 +21,7 @@ Stars.propTypes = {n: PropTypes.number.isRequired, label: PropTypes.string.isReq
 /**
  * challenges: [{id, title, goal, mat, best: {stars, text}|null}]; active: {id, result, measureText}|null.
  */
-const SimLabChallenges = ({text: T, challenges, active, onStart, onClose}) => {
+const SimLabChallenges = ({text: T, challenges, active, onStart, onClose, children}) => {
     const button = {padding: '3px 10px', borderRadius: 6, border: '1px solid #2563eb', background: '#2563eb', color: '#fff', cursor: 'pointer', font: 'inherit'};
     const current = active && challenges.find(c => c.id === active.id);
     const r = active && active.result;
@@ -89,6 +89,7 @@ const SimLabChallenges = ({text: T, challenges, active, onStart, onClose}) => {
                     ))}
                 </ul>
             )}
+            {children}
         </section>
     );
 };
@@ -98,7 +99,8 @@ SimLabChallenges.propTypes = {
     challenges: PropTypes.arrayOf(PropTypes.object).isRequired,
     active: PropTypes.object,
     onStart: PropTypes.func.isRequired,
-    onClose: PropTypes.func.isRequired
+    onClose: PropTypes.func.isRequired,
+    children: PropTypes.node
 };
 
 export default SimLabChallenges;

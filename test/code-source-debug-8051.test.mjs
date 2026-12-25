@@ -74,7 +74,7 @@ async function lesson (program = LESSON) {
     const out = await compileWithToolchain(program, {target: 'stc12c5a60s2', disassemble: true}, await toolchain());
     assert.equal(out.success, true, out.error);
     const info = sdccSourceDebugInfo(out.listing, {source: sourceIdentity(program), imageText: out.hex});
-    const {createEmu8051Adapter, createEmu8051DebugTarget, BoardImpl} = await importPackageSource('bw-board/index.js');
+    const {createEmu8051Adapter, createEmu8051DebugTarget, BoardImpl} = await importPackageSource('cw-board/index.js');
     const core = await emu();
     const adapter = createEmu8051Adapter(core, {fosc: 11059200, part: 'stc12c5a60s2'});
     const board = new BoardImpl();

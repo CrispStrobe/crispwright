@@ -111,14 +111,18 @@ assert.equal(replace.status, 0, replace.stderr);
 const trace = replace.stdout.trim().split('\n').map(line => JSON.parse(line));
 assert.equal(trace.length, 361);
 const heap = trace.at(-1).images;
-assert.ok(heap.allocated > 256 && heap.live === 1 && heap.peak <= 3, JSON.stringify(heap));
+// The last destroyed sprite keeps its image until a new sprite takes its slot.
+assert.ok(heap.allocated > 256 && heap.live <= 2 && heap.peak <= 4, JSON.stringify(heap));
 
-const immutable = await buildArcadeProbe(`
+// Each call gives the procedure its own copy of a literal, so it can paint it.
+const literal = await buildArcadeProbe(`
 function paint(art: Image) { art.fill(3) }
 paint(img\`2\`)
-`, join(output, 'immutable'), 'immutable.ts', null, host);
-const refused = spawnSync(immutable.elfPath, ['--probe', immutable.work], {env, encoding: 'utf8', timeout: 5000});
-assert.equal(refused.status, 1, refused.stderr);
-assert.match(refused.stderr, /immutable\.ts:2: Clone the read-only Arcade image/);
+`, join(output, 'literal'), 'literal.ts', null, host);
+const painted = spawnSync(literal.elfPath, ['--probe', literal.work], {env, encoding: 'utf8', timeout: 5000});
+assert.equal(painted.status, 0, painted.stderr);
+const paintedTrace = painted.stdout.trim().split('\n').map(line => JSON.parse(line));
+const literalHeap = paintedTrace.at(-1).images;
+assert.deepEqual(literalHeap, {allocated: 1, live: 0, peak: 1});
 
-await writeFile(join(output, 'receipt.json'), JSON.stringify({rendering, retainedFrame, empty, heap, immutable: refused.stderr.trim()}, null, 2) + '\n');
+await writeFile(join(output, 'receipt.json'), JSON.stringify({rendering, retainedFrame, empty, heap, literalHeap}, null, 2) + '\n');

@@ -674,7 +674,7 @@ The list above was written on 2026-09-02. Species 10 — *"a gate bound to an AM
 rather than the one under test … a checkout outside the repository"* — was already in it, with
 "**yes**" in the Mechanical column, meaning we knew a sweep could find it.
 
-Two days later four sessions shipped a fresh instance of species 10 to `bw-board` master, and
+Two days later four sessions shipped a fresh instance of species 10 to `cw-board` master, and
 the review that was supposed to catch it **was itself the instance**.
 
 ## What happened
@@ -741,7 +741,7 @@ its author red-proofed it against the known case instead of shipping it green.
 
 ### So the answer is REPRODUCE, not DETECT
 
-`scripts/audit-clean-checkout.mjs` (bw-board `380ce99`) does not look for suspicious paths. It
+`scripts/audit-clean-checkout.mjs` (cw-board `380ce99`) does not look for suspicious paths. It
 runs `git archive HEAD` into a temporary directory and runs the tests there.
 
 Anything the tracked tree does not contain is simply absent — whether it was reached by a
@@ -829,7 +829,7 @@ note in `LANES.md`, and a worktree is not even something CI could be pointed at.
 says so rather than picking one name, because a shared ledger that guesses at provenance is worth
 less than one that says which part it is sure of.
 
-lego-47 ran bw-board's full suite before approving a push to master — uncapped, real exit code, no
+lego-47 ran cw-board's full suite before approving a push to master — uncapped, real exit code, no
 pipe, deliberately careful because they did not want to accept someone else's number. It returned
 3773 tests, 3727 pass, **0 fail**. It returned that *on that box*, because that box happened to
 have a git WORKTREE the test resolved a fixture through:
@@ -837,7 +837,7 @@ have a git WORKTREE the test resolved a fixture through:
     const galleryDir = join(here, '..', '..', 'wt', 'i8086-ui-cui', 'gallery');
 
 `/mnt/volume1/code/wt/i8086-ui-cui/gallery`, on the unmerged branch `feat/i8086-ui`, with the
-fixtures tracked nowhere in bw-board. CI can never have it. master went red and stayed red.
+fixtures tracked nowhere in cw-board. CI can never have it. master went red and stayed red.
 
 This is not "a sibling worktree instead of a sibling repo". It is **a check reporting on the
 environment it ran in rather than the one it will run in**, and its siblings all appeared within
@@ -855,7 +855,7 @@ outside the repository.
 
 When a GREEN case and its RED mutation case fail **together**, the fixture is missing — a real
 regression moves only one of them. That distinguished "the file is not there" from "the behaviour
-changed" on bw-board without running anything, and it applies to any gate that pins both a
+changed" on cw-board without running anything, and it applies to any gate that pins both a
 positive and its mutation.
 
 ## The fourth family: a CACHED value, true when read and false when used
@@ -971,7 +971,7 @@ an `origin/main` worktree that reported `# tests 0` without it. Remove the links
 before `git worktree remove`.
 
 Scoped deliberately: this worked *here*. A symlinked `node_modules` is itself a
-known hazard elsewhere — bw-board tracks one, and a fresh worktree of it turns
+known hazard elsewhere — cw-board tracks one, and a fresh worktree of it turns
 five sb3-creator gates red for reasons that have nothing to do with the change
 under test. So the rule is not "symlink node_modules", it is **a worktree verdict
 is about the worktree until you have made its dependency resolution match the
@@ -1225,7 +1225,7 @@ the count quantified over *executions of the write path* rather than over
 *requests the program made*. Anyone joining to that number would have been
 reading restore traffic and calling it demand.
 
-Gated in bw-board `test/chip-refusals.test.mjs` ("one refusal is one row,
+Gated in cw-board `test/chip-refusals.test.mjs` ("one refusal is one row,
 however many views of the ledger exist") and mutation-proved: removing the
 consumed-field mark turns it red.
 
@@ -1279,7 +1279,7 @@ The honest limit rides along with it: collection is by name, so a ledger called
 asserting exactly that — the limit is stated where it would otherwise be
 discovered.
 
-Gated in bw-board `test/chip-refusals.test.mjs` ("a ledger sibling is not itself
+Gated in cw-board `test/chip-refusals.test.mjs` ("a ledger sibling is not itself
 collected as a ledger"), including the counter-case, and mutation-proved.
 
 ## Twenty-third species: THE ARTEFACT NO GATE EVER RAN (2026-09-06, brickwright-lite-ea)
@@ -1301,8 +1301,8 @@ comment calls *"a path only a user takes"*, because the tests build a machine
 directly and the Machine Loader always supplies media. Every one of those
 assertions was true. None of them executed a single byte of the file.
 
-**How it got stale.** The ROM was built from bw-board `5584c3f`, the first BIOS
-commit. `sync-bw-board.mjs` copies `src/`, and the ROM's source is `rom/bios.asm`,
+**How it got stale.** The ROM was built from cw-board `5584c3f`, the first BIOS
+commit. `sync-cw-board.mjs` copies `src/`, and the ROM's source is `rom/bios.asm`,
 so the sync never touched it and never mentioned it. The pin moved seven
 `bios.asm` commits further on — the entire uPD765 floppy stack, all the CGA
 graphics modes — and the binary stayed where it was. Nothing was configured
@@ -1323,7 +1323,7 @@ you have to notice what they never mention.
 
 **The fix is two gates, and neither is the other.**
 `test/i8086-bios-provenance.test.mjs` proves *origin*: the committed bytes hash to
-a manifest naming the bw-board sha they were assembled from, by the assembler this
+a manifest naming the cw-board sha they were assembled from, by the assembler this
 tree vendors, with `pinAtBuild` compared against the live pin so the recorded
 ancestry answer expires the moment its question changes.
 `test/i8086-bios-boots.test.mjs` proves the bytes *work*: it boots the ROM in
@@ -1376,11 +1376,11 @@ all until a generator changes, and on that day it presents as THE CHANGE NOT
 WORKING rather than as the check being wrong — so it sends the reader to the wrong
 file. It is the substitution species with a build artefact as the proxy.
 
-**Instance, measured.** bw-board tracks ten demo ROMs (`rom/blink-demo.bin` and
+**Instance, measured.** cw-board tracks ten demo ROMs (`rom/blink-demo.bin` and
 siblings). Their tests do execute them — `test/i8086-blink-demo.test.mjs` reads the
 file and boots it — and nothing regenerates and compares. All ten generators re-run
 on 2026-09-06 produced bytes identical to the tracked files, so it is LATENT, not
-broken. bw-board ROADMAP R2, `f199199`.
+broken. cw-board ROADMAP R2, `f199199`.
 
 **Lite's own instance, latent as of the pin to `9a770c8`.** `static/roms/i8086-bios.bin`
 is executed by `test/i8086-bios-boots.test.mjs` and hashed by
@@ -1425,7 +1425,7 @@ the failure message is the only place that distinction can live: name every inpu
 its vendored sha, because partial re-vendoring is exactly the failure to catch, and a
 bare "bytes differ" sends the reader to the wrong file (lego-a4).
 
-**Counter-instance**, because it names the structural cure: bw-board's own BIOS does
+**Counter-instance**, because it names the structural cure: cw-board's own BIOS does
 not have this. `rom/bios.bin` is gitignored and untracked, so there is no shipped
 binary to go stale — consumers build from `rom/bios.asm` and the tests execute what
 they just built. Not shipping the artefact is the fix; the guard above is what you
@@ -1530,9 +1530,9 @@ message is the tripwire; neither is "flaky".
 `deserialize cloned data` failure is a WRITER to find (capture the raw stream and parse it),
 never a re-run.
 
-## Two instances from bw-board, 2026-09-07 (lego-a4; recorded by lego-ac)
+## Two instances from cw-board, 2026-09-07 (lego-a4; recorded by lego-ac)
 
-**The twenty-fourth species now has its limit written by its own author.** bw-board's
+**The twenty-fourth species now has its limit written by its own author.** cw-board's
 `test/rom-demos-match-generators` rebuilds each of the ten demo generators into a throwaway
 directory and compares bytes; `--out` was added to every builder precisely so the gate cannot
 regenerate into `rom/` and overwrite its own evidence, and an eleventh test catches a demo
@@ -1549,7 +1549,7 @@ operators COULD be implemented in the host and called out through a breakpoint �
 work, and much worse: the DoD's test is agreement with JavaScript's `Math`, and a JavaScript
 implementation tested against JavaScript's `Math` measures itself. It would pass completely and
 prove nothing. This is the one place we have hit where taking the shortcut also destroys the
-evidence that it was taken, so the refusal is written at the decision point in bw-board's
+evidence that it was taken, so the refusal is written at the decision point in cw-board's
 ROADMAP, and the partial that landed (8f46f2c) is a 21-entry table whose every entry reaches a
 quiet-NaN stub and returns — a diagnosis where there was a hang, with `2.5 + 1.0 ≠ 3.5`
 asserted so the stop cannot go stale.
@@ -1561,7 +1561,7 @@ boot gate per demo whose observable was `assert.ok(m.cpu)` plus a refusal scan. 
 demo with 32 KiB of zeros left all eight tests green. Read, the assertion looks fine: "the
 machine has a cpu and refused nothing structural" is a true sentence about a booted machine.
 It is not a sentence about the demo. It was found by FIRING the mutation, not by reading, and
-fixed with an observable per demo taken from the demo's own bw-board header and measured off a
+fixed with an observable per demo taken from the demo's own cw-board header and measured off a
 real boot AND off a zero ROM before being written down (blink: the 8255 leaves its reset control
 word and port B is driven; keyboard: IRQ1 unmasked while the rest stay masked; the five display
 demos: a display revision bump). Zeroing any one ROM now reddens exactly that ROM's test.
@@ -1873,7 +1873,7 @@ nothing?* If the answer is "succeeds", the next silent no-op is already written.
 in `test/fetch-pinning.test.mjs` — grep withholding matches, git refusing to line-merge, diffs
 unreadable — each cost a diagnosis but announced itself as confusion. This one announced itself as
 GREEN. T9's stale-pin census (`pin-move-chain.test.mjs`) skips any file containing a NUL, so for as
-long as the byte was there the gate reported clean while an old bw-board pin (`a301937d9`, a fixture
+long as the byte was there the gate reported clean while an old cw-board pin (`a301937d9`, a fixture
 value that happened to be a real former pin) sat at line 618 of a file the gate exists to scan. Proved
 both ways on the same tree: NUL put back → 7 pass; NUL removed → red naming the sha (lego-be); and from
 the other side, main + the one-character fix only, pin untouched → the same red (ea, four measurements).
@@ -1932,7 +1932,7 @@ failure that names the wrong subject, or — the case here — never reports at
 all, because it was skipped in every run and nobody had a reason to look.
 
 **The incident.** `test/vendor-absent-by-design.test.mjs` (lego-be) proves that
-an UNSCOPED `sync-bw-board.mjs --dir <tree>` refuses the two absent-by-design
+an UNSCOPED `sync-cw-board.mjs --dir <tree>` refuses the two absent-by-design
 files by name instead of creating them. It needs upstream's default-branch TIP,
 because the sync refuses a source BEHIND that tip before it reaches the check —
 a precondition the proof knows about and skips by name for. Nothing in CI set
@@ -2123,7 +2123,7 @@ what usually ends the investigation: a red that went green is a red most people
 stop looking at.
 
 **The incident.** `test/vendor-absent-by-design.test.mjs` proves that an
-unscoped `sync-bw-board.mjs` refuses two files by name. To do that it ran the
+unscoped `sync-cw-board.mjs` refuses two files by name. To do that it ran the
 real sync against the LIVE worktree and put the files back afterwards. An
 unscoped sync UPDATES vendored files that exist -- at this pin, exactly one:
 `board.js`. `node --test` runs four files in parallel. So
@@ -2358,7 +2358,7 @@ ranks files by how much work is involved; only the trimmed one reconciles with
 the inventory. They were quoted in the same breath, to several agents, without
 either being labelled.
 
-*A sync's `--check` versus the manifest.* `sync-bw-board.mjs --check` reported
+*A sync's `--check` versus the manifest.* `sync-cw-board.mjs --check` reported
 **13 DIFFERS** while the manifest declared **14**. This looks exactly like a
 stale declaration, which is a thing the reverse assertion exists to catch, and it
 was not one: `cortex-m0-machine.js` differs from upstream only in an import path
@@ -2410,12 +2410,12 @@ This is **one instrument agreeing with itself across a change that altered
 everything it was measuring.**
 
 `emu8051-adapter.js` diverged from upstream by **76 changed lines before** the
-bw-board pin bump and **76 after**. Nothing was stable. Three lines left the
+cw-board pin bump and **76 after**. Nothing was stable. Three lines left the
 divergence, because upstream had taken lite's post-reset pin-mode fix; three
 arrived, because lite then took upstream's wording of the comment above it. The
 count was correct at both ends and described two different files.
 
-`sync-bw-board.mjs` already warns that a line count HAS NO DIRECTION — it cannot
+`sync-cw-board.mjs` already warns that a line count HAS NO DIRECTION — it cannot
 tell you whether lite is ahead or behind. This adds the sharper failure: **it can
 also have no MOTION.** A number that does not move is normally the cheapest
 possible evidence that nothing happened, and here it was evidence of nothing at
@@ -2576,7 +2576,7 @@ became a regression by carrying one constant across a kind boundary.
 What nearly let it through is the sharpest detail in this entry: **the failing
 expectation MOVED, which read as confirmation that the fix was working.** In
 lego-ac's own words, *"a hand-computed expectation moving is not evidence the new
-value is better. Only the oracle is."* Full derivation on bw-board
+value is better. Only the oracle is."* Full derivation on cw-board
 `ceae0de:test/measurements/E13B-CALIBRATION-REDERIVED.md`.
 
 **And the attempt to re-derive this table turned out to be a finding about the

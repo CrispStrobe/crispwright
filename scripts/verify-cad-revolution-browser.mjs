@@ -93,7 +93,7 @@ try{
  await showProperties(restored,restored.getByRole('button',{name:'Edit sketch & revolution',exact:true}));
  assert.equal(await revolution(restored).getByLabel('Sweep angle (deg)').inputValue(),'90');
  assert.equal(await revolution(restored).getByLabel('Sketch depth (mm)').inputValue(),'24');
- console.log('PASS Brickwright touch Revolve, linked sketch geometry, and SB3 save and reopen');
+ console.log('PASS CrispWright touch Revolve, linked sketch geometry, and SB3 save and reopen');
 }finally{
  await browser.close();
  await rm(dir,{recursive:true,force:true});

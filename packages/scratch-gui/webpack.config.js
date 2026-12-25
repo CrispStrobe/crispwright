@@ -197,7 +197,7 @@ class GalleryArtworkIndexesPlugin {
 }
 
 /**
- * bw-circuit-ui loads each part kind's art lazily with
+ * cw-circuit-ui loads each part kind's art lazily with
  * `import(/* webpackChunkName: "part-art-[request]" *\/ ...)` (part-art-loader.js, pin 7f98562f):
  * ~220 named chunks, and webpack's chunk-filename runtime in the FIRST LOAD carries an
  * id->name entry for every named chunk (~9 KiB for these). Unnamed, they fall back to
@@ -218,12 +218,52 @@ class AnonymousPartArtChunksPlugin {
     }
 }
 
+/**
+ * Fold every examples/<id>/circuit*.json into examples/<id>/circuits.json, keyed by file
+ * name. Vercel refuses deployments of more than 15,000 files and 3,125 of the site's
+ * files were per-board circuit variants (owner decision 2026-12-22: pack them). The app
+ * reads members through src/lib/example-files.js. Runs after the examples copy.
+ */
+const CIRCUIT_MEMBER = /^examples\/([^/]+)\/(circuit[^/]*\.json)$/;
+class ExampleCircuitPackPlugin {
+    apply (compiler) {
+        compiler.hooks.thisCompilation.tap('ExampleCircuitPack', compilation => {
+            compilation.hooks.processAssets.tap({
+                name: 'ExampleCircuitPack',
+                stage: webpack.Compilation.PROCESS_ASSETS_STAGE_PRE_PROCESS
+            }, assets => {
+                const packs = new Map();
+                for (const name of Object.keys(assets)) {
+                    const match = CIRCUIT_MEMBER.exec(name);
+                    if (!match || match[2] === 'circuits.json') continue;
+                    const text = assets[name].source().toString();
+                    let value;
+                    try {
+                        value = JSON.parse(text);
+                    } catch (error) {
+                        compilation.errors.push(new webpack.WebpackError(`${name}: not JSON (${error.message})`));
+                        continue;
+                    }
+                    if (!packs.has(match[1])) packs.set(match[1], {});
+                    packs.get(match[1])[match[2]] = value;
+                    compilation.deleteAsset(name);
+                }
+                for (const [dir, members] of packs) {
+                    const sorted = Object.fromEntries(Object.keys(members).sort().map(key => [key, members[key]]));
+                    compilation.emitAsset(`examples/${dir}/circuits.json`,
+                        new webpack.sources.RawSource(JSON.stringify(sorted)));
+                }
+            });
+        });
+    }
+}
+
 /** Emit generated build identity without pretending in-memory bytes are a CopyPlugin path. */
 class BuildManifestPlugin {
     apply (compiler) {
-        compiler.hooks.thisCompilation.tap('BrickwrightBuildManifest', compilation => {
+        compiler.hooks.thisCompilation.tap('CrispwrightBuildManifest', compilation => {
             compilation.hooks.processAssets.tap({
-                name: 'BrickwrightBuildManifest',
+                name: 'CrispwrightBuildManifest',
                 stage: webpack.Compilation.PROCESS_ASSETS_STAGE_ADDITIONAL
             }, () => {
                 compilation.emitAsset('brickwright-build.json', new webpack.sources.RawSource(buildManifest));
@@ -265,7 +305,7 @@ const baseConfig = new ScratchWebpackConfigBuilder(
                 // stripped by the NormalModuleReplacementPlugin below. The
                 // prefix has to go first: an unknown SCHEME fails before
                 // resolution ever runs, so a fallback alone cannot catch it.
-                // bw-board's riscv-cc-wasm.js does the same for the RISC-V C
+                // cw-board's riscv-cc-wasm.js does the same for the RISC-V C
                 // compiler: a `fetch` guard picks the browser road (new URL +
                 // fetch of the .wasm) and its dead Node road imports
                 // `node:fs/promises` — parsed, never run — so `fs/promises`
@@ -308,16 +348,16 @@ const baseConfig = new ScratchWebpackConfigBuilder(
     .addPlugin(new webpack.DefinePlugin({
         'process.env.BW_PASCAL_P5_PATH': JSON.stringify(p5AssetPath),
         'process.env.BW_PASCUAL_TRANSLATOR_PATH': JSON.stringify(pascualTranslatorPath),
-        // Brickwright: stamp the build so a running page can say which commit it is. Without
+        // CrispWright: stamp the build so a running page can say which commit it is. Without
         // this there is no way to tell a stale tab from a deployed regression except by
         // comparing bundle hashes against the repo by hand, which is not something a user can
         // be asked to do — and every bug report is unanswerable until you know the version.
         // CI sets GITHUB_SHA; a local build falls back to asking git; neither is fatal.
-        // Brickwright: the FPGA/HDL surface is OFF unless a build asks for it.
+        // CrispWright: the FPGA/HDL surface is OFF unless a build asks for it.
         // A BUILD-TIME flag, not a runtime toggle, on purpose: webpack
         // dead-code-eliminates the branch, so an off build carries no tab, no
         // chunk and no gate-level dependency at all. First-load payload measured
-        // 5.53 MB and ratchets against 7 (see bw-board target-kinds.js), which a
+        // 5.53 MB and ratchets against 7 (see cw-board target-kinds.js), which a
         // runtime toggle could not promise. Enabling it by DEFAULT is a separate,
         // later decision that may never be taken -- see docs/TANG-NANO.md.
         'process.env.BW_ENABLE_CAD': JSON.stringify(process.env.BW_ENABLE_CAD === '1'),
@@ -348,7 +388,7 @@ const baseConfig = new ScratchWebpackConfigBuilder(
         'process.env.BW_SYNTHESIS_ENDPOINT': JSON.stringify(process.env.BW_SYNTHESIS_ENDPOINT || null),
         // The hosted RISC-V C-compile endpoint (services/riscv-cc/). Null unless a
         // deployment is configured, which keeps the C route an honest refusal.
-        // RISC-V C compiles IN THE BROWSER (bw-board's riscv-cc-wasm) — no
+        // RISC-V C compiles IN THE BROWSER (cw-board's riscv-cc-wasm) — no
         // endpoint needed. This is only the FALLBACK the C route uses if the
         // in-browser compiler cannot load: stc-compiler's hosted /compile, which
         // riscv-compile.js tolerates. Override with BW_RISCV_CC_ENDPOINT.
@@ -533,8 +573,9 @@ const buildConfig = baseConfig.clone()
     .addPlugin(new HtmlWebpackPlugin({
         chunks: ['gui'],
         template: 'src/playground/index.ejs',
-        title: 'Brickwright'
+        title: 'CrispWright'
     }))
+    .addPlugin(new ExampleCircuitPackPlugin())
     .addPlugin(new CopyWebpackPlugin({
         patterns: [
             {
@@ -566,7 +607,7 @@ const buildConfig = baseConfig.clone()
                 context: 'src/examples'
             },
             {
-                // Brickwright PWA service worker — must sit at the build root so its scope covers
+                // CrispWright PWA service worker — must sit at the build root so its scope covers
                 // the whole app (a file under static/ could only control static/).
                 from: 'sw.js',
                 to: 'sw.js'
@@ -575,6 +616,9 @@ const buildConfig = baseConfig.clone()
                 // Code and Circuit use the same gallery metadata.
                 from: 'examples',
                 to: 'examples',
+                // EXPECTED.md is a test input (lesson asserts read from the source tree), never
+                // fetched by the app; its 839 copies pushed the site past Vercel's 15,000-file cap.
+                globOptions: {ignore: ['**/EXPECTED.md']},
                 transform: addExampleTargets,
                 noErrorOnMissing: true
             },
@@ -596,7 +640,7 @@ const buildDist = process.env.BUILD_MODE === 'dist';
 const vmSrc = path.resolve(__dirname, 'node_modules/scratch-vm/src/index.js');
 const cfgs = buildDist ? [buildConfig.get(), distConfig.get()] : [buildConfig.get()];
 cfgs.forEach(c => {
-    c.devtool = false; // Brickwright: no source maps -> fits CI RAM
+    c.devtool = false; // CrispWright: no source maps -> fits CI RAM
     // A persistent compile cache for LOCAL builds: every build here was a cold
     // compile at a 2.5 GiB heap (73 s on CI's runner, minutes on a shared box).
     // Off on CI on purpose — a runner's node_modules/.cache is gone next run, so
@@ -714,11 +758,11 @@ cfgs.forEach(c => {
     if (babelRule) {
         const origExclude = babelRule.exclude || [];
         // The base rule (scratch-webpack-configuration) excludes node_modules EXCEPT paths
-        // containing "scratch". bw-board and bw-circuit-ui are our own upstream repos taken
+        // containing "scratch". cw-board and cw-circuit-ui are our own upstream repos taken
         // as git-sha packages (vendor-pins.json -> integrate.mjs -> package.json), and
-        // bw-circuit-ui is JSX: without this `not:` term the designer does not parse at
+        // cw-circuit-ui is JSX: without this `not:` term the designer does not parse at
         // all, and the engine ships without preset-env. Same treatment as scratch-*.
-        const OWN_PACKAGES = /node_modules[\\/](bw-board|bw-circuit-ui)[\\/]/;
+        const OWN_PACKAGES = /node_modules[\\/](cw-board|cw-circuit-ui)[\\/]/;
         babelRule.exclude = [
             ...origExclude.map(e => (e && Array.isArray(e.and) && Array.isArray(e.not))
                 ? {...e, not: [...e.not, OWN_PACKAGES]}

@@ -12,7 +12,7 @@ import {readOpenSeMedia} from '../overlay/scratch-gui/src/lib/bw-machines/opense
 import {libraryMedia} from '../overlay/scratch-gui/src/lib/bw-machines/library-media.js';
 import {runMachineConfig} from '../overlay/scratch-gui/src/lib/bw-machines/run-machine.js';
 import {createDebugRunner} from '../overlay/scratch-gui/src/lib/bw-debug/debug-runner.js';
-import {zxScreenText} from 'bw-board/zx-ula.js';
+import {zxScreenText} from 'cw-board/zx-ula.js';
 import {openSeBasicExamples} from '../overlay/scratch-gui/src/lib/code-example-retro.js';
 import {examplesForCode, matchesCodeExampleScope} from '../overlay/scratch-gui/src/lib/code-example-library.js';
 import downloadBlob from '../overlay/scratch-gui/src/lib/download-blob.js';

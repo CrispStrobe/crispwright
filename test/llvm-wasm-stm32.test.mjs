@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {scopeAfter} from './helpers/js-scope.mjs';
 import {compileStm32WithLlvm, llvmStm32Available, LlvmStm32Error, disposeStm32LlvmCompiler, stm32LabwiredDetail,
     STM32_LLVM_TARGET, STM32_LABWIRED_CHIP} from '../overlay/scratch-gui/src/lib/llvm-wasm/llvm-stm32.js';
-import {LABWIRED_CATALOG} from '../node_modules/bw-board/src/labwired-catalog.js';
+import {LABWIRED_CATALOG} from '../node_modules/cw-board/src/labwired-catalog.js';
 
 // CrispLLVM fixtures/stm32 (main.c + calc.c), stm32f103-console profile at -O2,
 // linked with the CrispLLVM STM32F103 runtime (vectors/reset, USART1 console,
@@ -46,7 +46,7 @@ test('only a bound F103 ELF requests the optional mapper before LabWired attachm
     const events = [];
     let mapper;
     const load = async path => {
-        if (path === 'bw-board/labwired-catalog.js') return {LABWIRED_CATALOG};
+        if (path === 'cw-board/labwired-catalog.js') return {LABWIRED_CATALOG};
         events.push(path);
         if (mapper) return mapper;
         throw new Error('chunk unavailable');

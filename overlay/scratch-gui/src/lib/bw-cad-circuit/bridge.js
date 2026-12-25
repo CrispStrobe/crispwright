@@ -53,14 +53,14 @@ async function circuitReady(runtime, signal, config) {
         let settled = false;
         const finish = (callback, value) => {
             if (settled) return;
-            settled = true; clearTimeout(timer); window.removeEventListener('bw-board-ready', check);
+            settled = true; clearTimeout(timer); window.removeEventListener('cw-board-ready', check);
             signal.removeEventListener('abort', abort); callback(value);
         };
         const check = () => {if (ready()) finish(resolve, runtime.circuitBoard);};
         const abort = () => finish(reject, stoppedError());
         const timer = setTimeout(() => finish(reject, new Error('Open a wired motor circuit in the Circuit tab first')), 30000);
         signal.addEventListener('abort', abort, {once: true});
-        window.addEventListener('bw-board-ready', check);
+        window.addEventListener('cw-board-ready', check);
         window.dispatchEvent(new CustomEvent('bw-circuit-ensure-ready'));check();
     });
 }
@@ -140,8 +140,8 @@ export function installCircuitCadBridge(vm) {
                     publish({phase:'compiling'});
                     const [{createDebugRunner},{createAvr8jsAdapter},{parseIntelHex}]=await Promise.all([
                         import(/* webpackChunkName: "bw-debug-runner" */ '../bw-debug/debug-runner.js'),
-                        import(/* webpackChunkName: "bw-board" */ 'bw-board/avr8js-adapter.js'),
-                        import(/* webpackChunkName: "bw-board" */ 'bw-board/intel-hex.js')]);check();
+                        import(/* webpackChunkName: "cw-board" */ 'cw-board/avr8js-adapter.js'),
+                        import(/* webpackChunkName: "cw-board" */ 'cw-board/intel-hex.js')]);check();
                     const compiler=createDebugRunner({vm});
                     let built;try{built=await compiler.compileForCoSimulation();}finally{compiler.destroy({preserveRuntime:true});}check();
                     firmware=createAvr8jsAdapter({chip:'atmega328p',clockHz:built.f_cpu || 16000000,program:parseIntelHex(built.hex)});

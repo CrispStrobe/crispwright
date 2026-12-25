@@ -161,7 +161,7 @@ rom_table_lookup(table = 0x0000020c, code = 0x4653 'SF')   @ instruction 155,382
 `0x20c` is this boot ROM's data-table pointer (the `u16` at header offset
 `0x16`). And that table is a single zero word — empty by construction, with the
 reason stated in the source
-(`overlay/scratch-gui/src/lib/bw-board/rp2040-bootrom.js`):
+(`overlay/scratch-gui/src/lib/cw-board/rp2040-bootrom.js`):
 
 ```js
 const dataTable = at + 4;
@@ -277,17 +277,17 @@ What blocks it (§2, finding N5-1): Kaluma routes JavaScript numbers through the
 RP2040 bootrom's soft-float table, which this clean-room boot ROM leaves empty
 on purpose, so `rom_data_lookup('SF')` returns `0`, the SDK caches a null-derived
 operator pointer, and the first number `pinMode` converts calls it — into a spin.
-The fix is in bw-board's `src/rp2040-bootrom.js` (whence it syncs into
-`overlay/scratch-gui/src/lib/bw-board/`), and it is a **bigger** lift than the
+The fix is in cw-board's `src/rp2040-bootrom.js` (whence it syncs into
+`overlay/scratch-gui/src/lib/cw-board/`), and it is a **bigger** lift than the
 MicroPython flash-function `bx lr` stubs: the empty `'SF'` data entry has to
 become a real single-precision soft-float jump table (a clean-room mufplib
 equivalent), because Kaluma actually calls the routines it points at — an empty
 or zero-filled table only moves the crash.
 
 So: **do not flip the JS·Pico matrix cell yet.** N5-1 above is the finding to
-hand to bw-board; the follow-up, effort-ordered: (1) **done — N5-1**: the ROM
+hand to cw-board; the follow-up, effort-ordered: (1) **done — N5-1**: the ROM
 code is `'SF'`, the SDK path is `pico_float`'s ROM soft-float, the null is
-called via `blx r3` at `0x10020760`; (2) in bw-board's `rp2040-bootrom.js`,
+called via `blx r3` at `0x10020760`; (2) in cw-board's `rp2040-bootrom.js`,
 provide a clean-room single-precision soft-float jump table for `'SF'` (at
 minimum the operators Kaluma's number path uses); (3) re-run
 `node scripts/probe-pico-kaluma.mjs --blink` and confirm GP25 goes high (and
@@ -306,7 +306,7 @@ MakeCode path already in the tree. **It is not, and the distinction is the whole
 cost.** `overlay/scratch-gui/src/lib/bw-makecode/` is an **importer**: `ts-import.js`
 + `embedded-source.js` recover a MakeCode project's `main.ts` (Static
 TypeScript) from a `.hex`/`.uf2`/`.png` and translate that limited subset into
-BrickWright pseudocode, which the rest of the app already runs. It is a one-way
+CrispWright pseudocode, which the rest of the app already runs. It is a one-way
 *reader* of MakeCode output; nothing in it invokes a compiler.
 
 Producing a micro:bit binary from TypeScript is the reverse direction and a

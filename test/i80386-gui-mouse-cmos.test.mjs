@@ -1,8 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {PCAT80386_EXPERIMENTAL_4M_HDD_FREEDOS_VGA as base} from 'bw-board/experimental/i80386-at-machine.js';
-import {createI80386Adapter} from 'bw-board/i80386-adapter.js';
+import {PCAT80386_EXPERIMENTAL_4M_HDD_FREEDOS_VGA as base} from 'cw-board/experimental/i80386-at-machine.js';
+import {createI80386Adapter} from 'cw-board/i80386-adapter.js';
 import {withI80386MouseCmos} from '../overlay/scratch-gui/src/lib/bw-machines/i80386-cmos.js';
 
 const image = entries => {

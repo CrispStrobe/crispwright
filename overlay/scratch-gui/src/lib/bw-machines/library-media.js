@@ -682,7 +682,7 @@ export async function createLibraryKim1TinyBasic (item, locale = 'en', signal, {
     ]);
     signal?.throwIfAborted();
     if (bytes.length !== size) throw new Error('Tiny BASIC image has an unexpected size.');
-    const {formatKim1Program} = await import(/* webpackChunkName: "bw-kim1-tty" */ 'bw-board/kim1-machine.js');
+    const {formatKim1Program} = await import(/* webpackChunkName: "bw-kim1-tty" */ 'cw-board/kim1-machine.js');
     signal?.throwIfAborted();
     const image = Object.fromEntries(Array.from(bytes, (byte, index) => [0x0200 + index, byte]));
     const program = formatKim1Program({image, expanded: true});

@@ -2,16 +2,16 @@
 // video-mirror.js).
 //
 // A `keyboard` input widget in the Widgets pane captures keys as ASCII into its
-// FIFO (bw-board controller.js `pushKeyboardKey`/`readKeyboardKey`). This module
+// FIFO (cw-board controller.js `pushKeyboardKey`/`readKeyboardKey`). This module
 // drains that FIFO or reads the label of each keypad press, then drives the
 // machine's real keyboard hardware:
 // ASCII → XT set-1 scancode → `runner.keyIn(scancode)` (the same single-scancode
 // entry the Debug view's key path uses). So a user can type at a booted DOS/ELKS
 // machine from a widget, not only from the Debug instrument.
 //
-// The XT scancode table is duplicated here only because the pinned bw-board does
+// The XT scancode table is duplicated here only because the pinned cw-board does
 // not export one (its InteractiveConsole is newer than the pin); it should
-// CONVERGE into bw-board on the next pin bump rather than fork permanently.
+// CONVERGE into cw-board on the next pin bump rather than fork permanently.
 //
 // Framework-free: injectable scheduler + keyIn, so a Node test drives it.
 
@@ -103,7 +103,7 @@ function defaultCancel(handle) {
  * `tick` retries pending scancodes before taking another key from the FIFO.
  *
  * @param {object} opts
- * @param {object} opts.panel a bw-board ControllerPanel
+ * @param {object} opts.panel a cw-board ControllerPanel
  * @param {string} [opts.widgetName] name of an existing input widget
  * @param {object} [opts.widget] input widget declaration to place if missing
  * @param {boolean} [opts.transient] remove a widget created by this steerer on stop

@@ -10,9 +10,9 @@ repository. This is that lane, closed.
 
 **A fetch by mutable name quotes a freshness it does not have.**
 
-It is not a hypothetical here. On 2026-08-23 `scripts/sync-bw-board.mjs` fetched
+It is not a hypothetical here. On 2026-08-23 `scripts/sync-cw-board.mjs` fetched
 `<repo>/master/<file>` from the raw CDN, the CDN served a cached copy of the **previous**
-commit, the run printed `synced from bw-board@master`, and `vendor-pins.json` was never
+commit, the run printed `synced from cw-board@master`, and `vendor-pins.json` was never
 touched. Every word of that sentence was well-formed. The content was wrong, and nothing in
 the tree recorded which commit had actually arrived — so the failure was discovered by
 noticing a *marker that never showed up*, not by any check.
@@ -47,7 +47,7 @@ syntactic location that turns an external name into bytes, in the files lite aut
 — all 48 tags, plus 7 of the 9 census sites. **After: 1.** The remaining one is stated in §4
 with the reason it could not be closed here.
 
-Vendored trees (`packages/`, `overlay/scratch-gui/src/lib/{bw-board,bw-circuit-ui,emu8051,…}`,
+Vendored trees (`packages/`, `overlay/scratch-gui/src/lib/{cw-board,cw-circuit-ui,emu8051,…}`,
 the examples gallery — including the 13 already-sha-pinned extension URLs the sb3-creator
 provenance branch fixed) are **outside** the denominator: their provenance is `vendor-pins.json`'s
 job, and counting their contents would double-count the pin. `.md` files are outside it too —
@@ -72,8 +72,8 @@ Three more were repaired in the same pass because they are the same defect weari
 
 | site | what was wrong | now |
 |---|---|---|
-| `sync-bw-board.mjs` — the final line | resolved the sha correctly and then **printed `synced from bw-board@master`**. The one part of the sentence guaranteed not to be about what arrived. | prints the sha, and says whether it was resolved or read from a local checkout |
-| `sync-bw-board.mjs` — `${remoteSha ?? REF}` | a fallback to the mutable name, which looked harmless and was the whole defect in a hat: one failed API call and every file comes from a cached branch URL again, silently | resolution failing is a failed sync; `lib-pin.mjs` throws with the reason |
+| `sync-cw-board.mjs` — the final line | resolved the sha correctly and then **printed `synced from cw-board@master`**. The one part of the sentence guaranteed not to be about what arrived. | prints the sha, and says whether it was resolved or read from a local checkout |
+| `sync-cw-board.mjs` — `${remoteSha ?? REF}` | a fallback to the mutable name, which looked harmless and was the whole defect in a hat: one failed API call and every file comes from a cached branch URL again, silently | resolution failing is a failed sync; `lib-pin.mjs` throws with the reason |
 | `.github/workflows/build.yml` — `FLOOR=85ed23d` | abbreviated, and compared against the (formerly abbreviated) WASM `PIN` with `merge-base --is-ancestor`, which reports an unresolvable rev as "not a descendant" — a true-looking error about the wrong thing | `85ed23d94a1fbf8a15c2ddff068d438a832913cc` |
 
 ### The one that also changed what CI *means*
@@ -95,7 +95,7 @@ It now compares the overlay against **the sha lite pins**, fetched sha-addressed
 to what it actually checks: *the vendored overlay matches the commit it PINS*. A difference is
 now an integrity failure about lite, not news about upstream. Freshness-vs-HEAD is a different
 question and it already has its own workflow (`vendor-freshness.yml`, nightly). Verified against
-the live tree before landing: `bw-circuit-ui` and `bw-board` both match their pins.
+the live tree before landing: `cw-circuit-ui` and `cw-board` both match their pins.
 
 ---
 
@@ -154,7 +154,7 @@ is the md5 of the content.
 Two rows in the census are `waived` for a reason that is the opposite of the library pack's:
 they fetch NO content that ships. The emu8051-stc bare blobless clone in build.yml exists to
 answer whether the WASM pin is a descendant of the crash-fix floor, and the three bare blobless
-clones of bw-board, sb3-creator and bw-circuit-ui (added with plan T9, `test/pin-move-chain
+clones of cw-board, sb3-creator and cw-circuit-ui (added with plan T9, `test/pin-move-chain
 .test.mjs`) exist to answer whether a 40-hex string in the tree is a commit of theirs other than
 the current pin. Both endpoints of every such question are full shas already; the clone holds
 the graph that relates them. A stale clone can only make the gate know less — a brand-new
@@ -243,7 +243,7 @@ baseline: GREEN
 ```
 
 The headline one — DoD's *"catches a new mutable fetch"* — in full. A line is appended to
-`scripts/integrate.mjs` fetching `bw-board/master`:
+`scripts/integrate.mjs` fetching `cw-board/master`:
 
 ```
 not ok 5 - every content-fetch site is in the declared census, and every census row is in the tree

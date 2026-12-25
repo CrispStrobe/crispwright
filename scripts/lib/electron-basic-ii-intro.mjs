@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import {menuActivities} from '../../overlay/scratch-gui/src/lib/bw-basic/live-electron-activities.js';
 
-// Physical order on the tour tape. Retain Brickwright's menu numbers even
+// Physical order on the tour tape. Retain CrispWright's menu numbers even
 // when an activity has no 32 KiB edition yet. End with BYE after the book.
 const cards = {
     piano: ['Record a tune', 'Melodie aufnehmen', 'Play A S. P plays both notes back.', 'A S spielen. P spielt beide ab.'],

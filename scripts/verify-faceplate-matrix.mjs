@@ -51,7 +51,7 @@ page.on('pageerror', e => pageErrors.push(String(e)));
 page.on('dialog', dialog => dialog.accept());
 await page.goto(URL_, { waitUntil: 'domcontentloaded', timeout: 60000 });
 await page.waitForFunction(() => {
-    const st = window.__brickwrightStore;
+    const st = window.__crispwrightStore;
     const vm = st && st.getState && st.getState().scratchGui && st.getState().scratchGui.vm;
     if (vm && vm.runtime) { window.__vm = vm; return true; }
     return false;

@@ -134,7 +134,7 @@ Chromium and WebKit. Install 0.1.27.2 from TestFlight (internal group) and check
 1. Settings → Autosave & history… → "Also save into the app's Autosave folder
    (Files app)". Wait one interval (60 s by default), or press "Save version now". Then
    check that `.sb3` files named `<project> autosave <timestamp>.sb3` appear in
-   Files → On My iPad → Brickwright → Autosave.
+   Files → On My iPad → CrispWright → Autosave.
 2. Pixel editor (a MakeCode Arcade project) → open the colour palette. Expected:
    no crash. If something fails, only the palette panel shows "Try again".
    **This is the owner's original crash report, and it was never reproduced off
@@ -161,7 +161,7 @@ with exact steps.
 - **Not known:** the real exception on the iPad. Reproduction attempts in
   Chromium and WebKit, on the stage and with palette interactions, all passed.
 - **If it fails on the device:** connect the iPad to the Mac, open Safari → Develop
-  → [iPad] → Brickwright, and reproduce. The boundary's error notes are
+  → [iPad] → CrispWright, and reproduce. The boundary's error notes are
   `role="alert"` items inside the `<div data-bw-error-notes>` fixed at the bottom
   right of `<body>`, and the console shows the stack. Fix the cause in `pixel-art-editor.jsx` or `project-palette-editor.jsx`,
   and add a unit test with the offending palette or project data.

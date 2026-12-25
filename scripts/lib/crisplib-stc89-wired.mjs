@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import assert from 'node:assert/strict';
-import {BoardImpl} from 'bw-board/board.js';
-import {registerAllDevices} from 'bw-board/register-all.js';
-import {inferNetlist, checkWiring} from 'bw-board/infer-netlist.js';
-import {getDevice} from 'bw-board/devices.js';
-import {createEmu8051Adapter} from 'bw-board/emu8051-adapter.js';
-import {setEngine} from 'bw-circuit-ui/engine.js';
-import {Circuit} from 'bw-circuit-ui/model/circuit.js';
+import {BoardImpl} from 'cw-board/board.js';
+import {registerAllDevices} from 'cw-board/register-all.js';
+import {inferNetlist, checkWiring} from 'cw-board/infer-netlist.js';
+import {getDevice} from 'cw-board/devices.js';
+import {createEmu8051Adapter} from 'cw-board/emu8051-adapter.js';
+import {setEngine} from 'cw-circuit-ui/engine.js';
+import {Circuit} from 'cw-circuit-ui/model/circuit.js';
 import create8051 from '../../packages/scratch-gui/static/emu8052/core.mjs';
 import {load8051Hex, validate8051Hex} from '../../overlay/scratch-gui/src/lib/bw-asm/stc-image.js';
 registerAllDevices();

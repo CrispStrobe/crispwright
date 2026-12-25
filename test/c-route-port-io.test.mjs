@@ -49,7 +49,7 @@ async function nodeCompileC (code, options) {
     return compileWithToolchain(code, options, await toolchain());
 }
 const route = () => import(new URL('bw-asm/assemble-route.js', L).href);
-const asmMod = () => importPackageSource('bw-board/i8086-asm.js');
+const asmMod = () => importPackageSource('cw-board/i8086-asm.js');
 const bench = () => import(new URL('bw-debug/i8086-dos-bench.js', L).href);
 
 const OUT_PROGRAM = 'extern void bw_outb(unsigned port, unsigned val);\n'

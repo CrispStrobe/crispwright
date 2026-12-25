@@ -178,7 +178,7 @@ const firmwareFor = profile => localMedia ? readFileSync(`${localMedia}/${profil
 
 async function bootFirmware (media, dialect, project) {
     const [{createRp2040jsAdapter}, {parseUF2}] = await Promise.all([
-        import('bw-board/rp2040js-adapter.js'), import('bw-board/uf2.js')
+        import('cw-board/rp2040js-adapter.js'), import('cw-board/uf2.js')
     ]);
     const {image} = parseUF2(media);
     const adapter = createRp2040jsAdapter();

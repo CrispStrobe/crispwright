@@ -2,9 +2,9 @@
   "updated": "2026-12-18",
   "description": "BASE-01 mapping: example, program/program generator, model, reset state, measured result, changed-wire failure and stale-ROM/unsupported-mode guard for TTL-01, MUSIC-01 and Z80-01.",
   "revisions": {
-    "bw-board": "676b25dd89efa013881829938d15ff58985a5fcf",
-    "bw-circuit-ui": "8decc832b59db3ffe2e279ef9c0313eb26b51c50",
-    "sb3-creator": "61bd1f3ed1d027920b7e653718e6a62354bedc40"
+    "cw-board": "b6a36500cf5f92f66b0687cd23508f503fc8d792",
+    "cw-circuit-ui": "e69385887e6821aa20da4f3e194cd5e10d6d47c6",
+    "sb3-creator": "2685081ffad87d8df6a1f9201c4e6add5c4c6427"
   },
   "fixtures": [
     {
@@ -12,13 +12,13 @@
       "example": "pc115-the-stack",
       "program": {
         "kind": "generated-logic-circuit",
-        "generator": "bw-circuit-ui/scripts/gen-logic-examples.mjs",
+        "generator": "cw-circuit-ui/scripts/gen-logic-examples.mjs",
         "source": "c14-the-stack",
         "romSha256": null
       },
       "model": {
         "machine": "seated 74LS193 + 74LS189 logic bench",
-        "engine": "bw-circuit-ui BoardImpl / bw-parts footprints",
+        "engine": "cw-circuit-ui BoardImpl / bw-parts footprints",
         "clock": "event-stepped switches with 25 ms settle",
         "observations": "LED brightness and 7-seg/stack pointer nibbles"
       },
@@ -41,7 +41,7 @@
         ],
         "finalStackPointer": 0,
         "wrap": "16 pushes wraps the four-bit pointer to 0",
-        "evidence": "bw-circuit-ui/test/logic-examples.test.js"
+        "evidence": "cw-circuit-ui/test/logic-examples.test.js"
       },
       "changedWire": {
         "change": "break one 74LS193 count clock / count strobe",

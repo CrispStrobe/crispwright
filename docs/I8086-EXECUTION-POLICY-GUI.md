@@ -2,7 +2,7 @@
 
 This P3 candidate starts at Lite `411828a304dd84759cd4c1fb82444e72944ffbdc`.
 It is independent of the paused copy-based engine adoption. It requires the
-coordinated npm dependency migration to supply `bw-board/execution-policy`;
+coordinated npm dependency migration to supply `cw-board/execution-policy`;
 there is no local package substitute, vendor edit or pin movement in this lane.
 
 The static app catalog admits only the existing JavaScript DOS-services and
@@ -102,7 +102,7 @@ the bounded controller/real DOS tests are not a claim that those UI paths passed
 ## Migration handoff diagnostic — 2026-09-12 09:43 UTC
 
 Read-only remote pins: Lite `main` remained
-`411828a304dd84759cd4c1fb82444e72944ffbdc`; bw-circuit-ui `master` remained
+`411828a304dd84759cd4c1fb82444e72944ffbdc`; cw-circuit-ui `master` remained
 `a5fcd9394f4184537f8eeaad2c3d211a0e00abe7`.
 The npm migration tree was still uncommitted at that Lite base, with engine
 `d7436dc782dd1c499f0fb29ae5cfaa8ab78ec2d6` and circuit UI

@@ -4,7 +4,7 @@ import {chromium} from 'playwright';
 
 const [url, boot, archive] = process.argv.slice(2);
 const hosted = !boot && !archive;
-assert.ok(url && (hosted || (boot && archive)), 'Pass the Brickwright URL for direct launch, or the URL followed by the FreeDOS and Sopwith archives.');
+assert.ok(url && (hosted || (boot && archive)), 'Pass the CrispWright URL for direct launch, or the URL followed by the FreeDOS and Sopwith archives.');
 const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
 const page = await browser.newPage({viewport: {width: 1480, height: 1000}, locale: 'en-US', serviceWorkers: 'block'});
 page.setDefaultTimeout(60000);

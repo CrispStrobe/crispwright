@@ -1,5 +1,5 @@
 /**
- * Reload the BrickWright shell after removing caches that can keep an old
+ * Reload the CrispWright shell after removing caches that can keep an old
  * webpack entrypoint or chunk alive. The user-facing command can discard the
  * Code draft while saved projects and preferences remain available.
  */

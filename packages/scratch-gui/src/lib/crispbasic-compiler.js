@@ -41,7 +41,7 @@ export const crispBasicSourceTargets = Object.freeze([
     {id: 'esp32-s3', label: 'ESP32-S3 DevKitC-1', devices: []},
     {id: 'rp2040-sram', label: 'RP2040 SRAM', devices: []},
     {id: 'wasm32-wasi', label: 'WASI console', devices: []},
-    {id: 'wasm32-brickwright', label: 'WASI with Brickwright I/O', devices: []},
+    {id: 'wasm32-brickwright', label: 'WASI with CrispWright I/O', devices: []},
     {id: 'lx386', label: 'Linux x86', devices: []},
     {id: 'lxthumb2', label: 'Linux ARMv7-A Thumb-2', devices: []},
     {id: 'lxppc', label: 'Linux PowerPC', devices: []},
@@ -59,12 +59,17 @@ const targetIds = new Set(crispBasicSourceTargets.map(route => route.id));
 export const crispBasicCpmAvailable = device => (!device || device === 'z80') && ackRouteAvailable('c', 'z80', 'cpm');
 export const crispBasicEmAvailable = (device, target) => !device && crispBasicEmTargets.includes(target) &&
     ackRouteAvailable('c', null, target);
+// A route's name is a word, not a product name, so it carries its German: "console" and
+// "boot floppy" are translated, "PC/XT" and "DOS 8086" are the machine.
 const nativeConsoleProfiles = Object.freeze({
-    pc86: {sourceTarget: 'em22', label: 'PC/XT boot floppy'},
-    msdos86: {sourceTarget: 'msdos', label: 'DOS 8086'}
+    pc86: {sourceTarget: 'em22', name: {en: 'PC/XT boot floppy', de: 'PC/XT-Startdiskette'}},
+    msdos86: {sourceTarget: 'msdos', name: {en: 'DOS 8086', de: 'DOS 8086'}}
 });
 export const crispBasicConsoleTargets = Object.freeze([...crispBasicEmTargets, ...Object.keys(nativeConsoleProfiles)]);
-export const crispBasicConsoleLabel = target => nativeConsoleProfiles[target]?.label ?? target.toUpperCase();
+export const crispBasicConsoleLabel = (target, locale = 'en') => {
+    const name = nativeConsoleProfiles[target]?.name;
+    return name ? (/^de/i.test(locale || '') ? name.de : name.en) : target.toUpperCase();
+};
 export function crispBasicConsoleRoute (device, target) {
     if (device) return null;
     const profile = nativeConsoleProfiles[target];

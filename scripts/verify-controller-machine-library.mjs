@@ -4,7 +4,7 @@ import {chromium} from 'playwright';
 import {typeIntoEditor} from './lib/type-into-editor.mjs';
 
 const base = process.argv[2];
-assert.ok(base, 'Pass the URL of the assembled Brickwright frontend');
+assert.ok(base, 'Pass the URL of the assembled CrispWright frontend');
 const items = [
     ['i8086', 'zForth (DOS)', 'download', /49 42 64.*5 4 3 2 1/i],
     ['i8086', 'partcl Tcl (DOS)', 'download', /partcl on DOS[\s\S]*720/i],

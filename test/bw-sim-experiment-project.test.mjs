@@ -147,24 +147,24 @@ test('actual stored-open hook forwards admitted history and legacy projects open
     await p.openStored(); assert.equal(shipped, 'default.ldr');
 }));
 test('an actual oversized model refusal cancels bundle export instead of attaching stale storage', async () => browser(async values => {
-    const {attachBrickwrightState} = await import('../overlay/scratch-gui/src/lib/bw-project-bundle.js');
+    const {attachCrispwrightState} = await import('../overlay/scratch-gui/src/lib/bw-project-bundle.js');
     const p = pane(), stale = JSON.stringify(p.currentRecord()); values.set(SIM_LAB_STORAGE_KEY, stale);
     p.session.model.files = {'oversized.dat': `0 ${'x'.repeat(1048576)}`};
     window.dispatchEvent = event => p.onBundleCollect(event);
     const zip = new JSZip(); zip.file('project.json', '{"targets":[]}'); const bytes = await zip.generateAsync({type: 'uint8array'});
-    await assert.rejects(attachBrickwrightState(new Blob([bytes])), /Robot Lab model and recordings could not be saved/);
+    await assert.rejects(attachCrispwrightState(new Blob([bytes])), /Robot Lab model and recordings could not be saved/);
     assert.equal(values.get(SIM_LAB_STORAGE_KEY), stale, 'failed collection did not overwrite the last valid local state');
     assert.match(p.state.message, /Export CSV or clear recordings/);
     delete p.session.model.files;
     p.onBundleCollect(); assert.equal(p.state.message, '', 'a corrected save clears only its own failure');
 }));
 test('aggregate project bound rejects otherwise valid sections before creating an unreadable bundle', async () => browser(async values => {
-    const {attachBrickwrightState} = await import('../overlay/scratch-gui/src/lib/bw-project-bundle.js');
+    const {attachCrispwrightState} = await import('../overlay/scratch-gui/src/lib/bw-project-bundle.js');
     values.set('bw-code-autosave', JSON.stringify({lang: 'js', code: 'x'.repeat(500000)}));
     values.set('bw-circuit-autosave', JSON.stringify({parts: [], note: 'x'.repeat(900000)}));
     values.set(SIM_LAB_STORAGE_KEY, JSON.stringify({ldraw: `${raw}0 ${'x'.repeat(800000)}`}));
     const zip = new JSZip(); zip.file('project.json', '{"targets":[]}'); const bytes = await zip.generateAsync({type: 'uint8array'});
-    await assert.rejects(attachBrickwrightState(new Blob([bytes])), /Project data is too large to reopen safely/);
+    await assert.rejects(attachCrispwrightState(new Blob([bytes])), /Project data is too large to reopen safely/);
 }));
 test('a failed unmount collection survives pane closure and project rollback, while a new project clears it', async () => browser(async values => {
     const bundle = await import('../overlay/scratch-gui/src/lib/bw-project-bundle.js');
@@ -175,13 +175,13 @@ test('a failed unmount collection survives pane closure and project rollback, wh
     assert.match(reloadedNotice.simLabSaveFailure(), /could not be saved/);
     window.dispatchEvent = () => {};
     const zip = new JSZip(); zip.file('project.json', '{"targets":[]}'); const bytes = await zip.generateAsync({type: 'uint8array'});
-    await assert.rejects(bundle.attachBrickwrightState(new Blob([bytes])), /could not be saved/);
-    const applied = bundle.applyBrickwrightInspection({outcome: 'legacy', state: {}});
+    await assert.rejects(bundle.attachCrispwrightState(new Blob([bytes])), /could not be saved/);
+    const applied = bundle.applyCrispwrightInspection({outcome: 'legacy', state: {}});
     assert.equal(applied.outcome, 'legacy');
-    assert.ok(await bundle.attachBrickwrightState(new Blob([bytes])), 'a genuinely new compatible project is not poisoned');
-    const rollback = bundle.rollbackBrickwrightInspection(applied);
+    assert.ok(await bundle.attachCrispwrightState(new Blob([bytes])), 'a genuinely new compatible project is not poisoned');
+    const rollback = bundle.rollbackCrispwrightInspection(applied);
     assert.equal(rollback.rolledBack, true);
-    await assert.rejects(bundle.attachBrickwrightState(new Blob([bytes])), /could not be saved/);
+    await assert.rejects(bundle.attachCrispwrightState(new Blob([bytes])), /could not be saved/);
 }));
 test('project metadata keeps recorded missing-target gaps as gaps through save and reopen', () => {
     const p = pane(), session = p.session;

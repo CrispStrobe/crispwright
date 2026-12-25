@@ -19,7 +19,7 @@ const expected = new Map([
     ['maximum', '71'], ['minutes', '12|34'], ['pack', '165|10|5'], ['checksum', '4']
 ]);
 const decoder = new TextDecoder();
-const {createEmu8051Adapter, createEmu8051DebugTarget, BoardImpl} = await importPackageSource('bw-board/index.js');
+const {createEmu8051Adapter, createEmu8051DebugTarget, BoardImpl} = await importPackageSource('cw-board/index.js');
 
 async function runGeneric (bytes) {
     const bench = await createAck8052Bench(bytes);
@@ -128,7 +128,7 @@ test('ACK 8051 optimizer preserves loops, word wrap, byte locals, volatile store
 });
 
 const consoleOutput = new Map([
-    ['greeting', 'Hello, Brickwright!'], ['rectangle-area', '42'],
+    ['greeting', 'Hello, CrispWright!'], ['rectangle-area', '42'],
     ['count-up', '1|2|3|4|5'], ['count-down', '5|4|3|2|1|Go!'], ['choose-message', 'Level complete'],
     ['sum', '15'], ['squares', '1|4|9|16|25'], ['coordinates', '11|12|13|21|22|23'],
     ['powers-of-two', '1|2|4|8|16|32'], ['swap', '25|14'], ['minutes-and-seconds', '12|34'], ['cube-function', '64'], ['smallest-reading', '4']

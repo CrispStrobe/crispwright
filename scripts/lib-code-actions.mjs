@@ -97,7 +97,7 @@ export async function openPythonProfile (page) {
  */
 export async function openCodeAfterProjectLoad (page, {timeout = 30000, tabName = 'Code'} = {}) {
     await page.waitForFunction(() => {
-        const state = window.__brickwrightStore?.getState()?.scratchGui?.projectState?.loadingState;
+        const state = window.__crispwrightStore?.getState()?.scratchGui?.projectState?.loadingState;
         return state === 'SHOWING_WITH_ID' || state === 'SHOWING_WITHOUT_ID';
     }, null, {timeout});
     const code = {name: tabName, exact: true};

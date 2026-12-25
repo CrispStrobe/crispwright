@@ -18,7 +18,7 @@ const record = (address, bytes) => {
 const HEX = `${record(0, [0x75, 0x21, 0x04, 0x04, 0x80, 0xfd])}\n:00000001FF\n`;
 
 async function machine (part) {
-    const {createEmu8051Adapter, createEmu8051DebugTarget, BoardImpl} = await importPackageSource('bw-board/index.js');
+    const {createEmu8051Adapter, createEmu8051DebugTarget, BoardImpl} = await importPackageSource('cw-board/index.js');
     const core = await emu();
     const adapter = createEmu8051Adapter(core, {fosc: 11059200, part});
     const board = new BoardImpl();

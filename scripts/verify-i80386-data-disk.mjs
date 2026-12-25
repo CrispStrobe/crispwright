@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
 import {createFreedosGuest, dosText} from '../overlay/scratch-gui/src/lib/bw-machines/freedos-guest.js';
-import {buildFat16} from '../node_modules/bw-board/scripts/lib/i80386-free-bios-fat16.mjs';
+import {buildFat16} from '../node_modules/cw-board/scripts/lib/i80386-free-bios-fat16.mjs';
 import {decodeTextPixels, fixedTextGlyphs} from './lib/i80386-vga-text.mjs';
 
 const [url, media] = process.argv.slice(2);

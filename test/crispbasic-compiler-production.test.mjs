@@ -39,7 +39,7 @@ async function fixture(t, {script = method, missingModule = null, corruptModule 
     const evidence = {requests: [], otherEngines: [], workers: []};
     let authored = '', lang = 'pseudocode', device = '', profile = 'bbc', generated = '', status = '';
     let requestedDevice, fileMenu = false, codeActionsMenu = false, pendingDownload;
-    const window = {__brickwrightStore: {getState: () => ({scratchGui: {vm: {toJSON: () => project}}})}};
+    const window = {__crispwrightStore: {getState: () => ({scratchGui: {vm: {toJSON: () => project}}})}};
     const compileBasic = async () => {
         assert.equal(codeActionsMenu, true, 'the Code actions menu must open before Compile BASIC');
         assert.equal(lang, 'basic'); assert.equal(profile, 'bbc-c99');

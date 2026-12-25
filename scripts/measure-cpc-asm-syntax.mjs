@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: BSD-3-Clause
 /**
- * Measure Brickwright's Cowgol Z80 assembler (cowasm-z80 wasm) on the CPC
+ * Measure CrispWright's Cowgol Z80 assembler (cowasm-z80 wasm) on the CPC
  * part of a private Z80 corpus, before and after the CPC syntax reader.
  *
  *   node scripts/measure-cpc-asm-syntax.mjs <asmz80-corpus checkout> [--json out.json] [--only <id substring>]

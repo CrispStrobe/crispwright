@@ -85,17 +85,17 @@ try {
         'painting changes the active layer pixels');
     assert.notEqual(paintedTop.pngHash, initial.pngHash, 'the Scratch PNG includes the new layer');
 
-    const liveAsset = () => page.evaluate(() => window.__brickwrightStore.getState().scratchGui.vm
+    const liveAsset = () => page.evaluate(() => window.__crispwrightStore.getState().scratchGui.vm
         .editingTarget.getCostumes()[0].asset.assetId);
     const paintedAssetId = await liveAsset();
     await page.getByTestId('bw-paint-workspace').getByRole('button', {name: 'Undo'}).click();
-    await page.waitForFunction(previous => window.__brickwrightStore.getState().scratchGui.vm
+    await page.waitForFunction(previous => window.__crispwrightStore.getState().scratchGui.vm
         .editingTarget.getCostumes()[0].asset.assetId !== previous, paintedAssetId);
     const undone = await save(page);
     assert.equal(undone.sources[1], initial.sources[1], 'undo restores the top layer pixels');
     const undoneAssetId = await liveAsset();
     await page.getByTestId('bw-paint-workspace').getByRole('button', {name: 'Redo'}).click();
-    await page.waitForFunction(previous => window.__brickwrightStore.getState().scratchGui.vm
+    await page.waitForFunction(previous => window.__crispwrightStore.getState().scratchGui.vm
         .editingTarget.getCostumes()[0].asset.assetId !== previous, undoneAssetId);
     const redone = await save(page);
     assert.equal(redone.sources[1], paintedTop.sources[1], 'redo restores the painted top layer');
@@ -123,7 +123,7 @@ try {
     await page.getByTestId('bw-bitmap-select-wand').click();
     await page.mouse.click(reopenedBox.x + reopenedBox.width * .42,
         reopenedBox.y + reopenedBox.height * .17);
-    assert.equal(await page.evaluate(() => window.__brickwrightStore.getState().scratchPaint.selectedItems.length), 1,
+    assert.equal(await page.evaluate(() => window.__crispwrightStore.getState().scratchPaint.selectedItems.length), 1,
         'wand lifts pixels from the active base layer');
     await showLayers(page);
     const topId = paintedBase.document.layers[1].id;
@@ -131,7 +131,7 @@ try {
     const selectedTop = await save(page);
     assert.deepEqual(selectedTop.sources, paintedBase.sources,
         'switching layers commits the floating selection to its original layer');
-    assert.equal(await page.evaluate(() => window.__brickwrightStore.getState().scratchPaint.selectedItems.length), 0,
+    assert.equal(await page.evaluate(() => window.__crispwrightStore.getState().scratchPaint.selectedItems.length), 0,
         'switching layers clears the floating selection');
     await showLayers(page);
     await page.getByTestId('bw-bitmap-layer-rename').click();
@@ -211,12 +211,12 @@ try {
     assert.ok(await turn.isDisabled(), 'turning requires a selected region');
     await turnPage.getByTestId('bw-bitmap-select-wand').click();
     await turnPage.mouse.click(turnBox.x + turnBox.width * .36, turnBox.y + turnBox.height * .16);
-    assert.equal(await turnPage.evaluate(() => window.__brickwrightStore.getState().scratchPaint.selectedItems.length),
+    assert.equal(await turnPage.evaluate(() => window.__crispwrightStore.getState().scratchPaint.selectedItems.length),
         1, 'the brush stroke lifts as one region');
     assert.ok(await turn.isEnabled());
     await turn.click();
     await turnPage.getByTestId('bw-bitmap-select-rotate-ccw').click();
-    assert.equal(await turnPage.evaluate(() => window.__brickwrightStore.getState().scratchPaint
+    assert.equal(await turnPage.evaluate(() => window.__crispwrightStore.getState().scratchPaint
         .selectedItems[0].data.bwRotation), 0, 'counter-clockwise reverses the selected raster turn');
     await turn.click();
     await turnPage.locator('[class*="paint-editor_mode-selector"] [role="button"][title="Brush"]').click();
@@ -260,7 +260,7 @@ try {
     await tablet.mouse.click(selectionBox.x + selectionBox.width * .36, selectionBox.y + selectionBox.height * .16);
     console.log('TABLET_BITMAP_SELECTION_BOUNDARY', JSON.stringify(await editor(tablet).evaluate(node => {
         const box = node.getBoundingClientRect();
-        const selected = window.__brickwrightStore.getState().scratchPaint.selectedItems;
+        const selected = window.__crispwrightStore.getState().scratchPaint.selectedItems;
         return {canvas: {x: box.x, y: box.y, width: box.width, height: box.height},
             selectedItems: selected.length};
     })));
@@ -268,10 +268,10 @@ try {
     const touchTurnBox = await touchTurn.boundingBox();
     assert.ok(touchTurnBox.width >= 44 && touchTurnBox.height >= 44 && touchTurnBox.x >= 0 &&
         touchTurnBox.x + touchTurnBox.width <= 834, 'quarter-turn is a visible iPad touch target');
-    const beforeTouchTurn = await tablet.evaluate(() => window.__brickwrightStore.getState().scratchGui.vm
+    const beforeTouchTurn = await tablet.evaluate(() => window.__crispwrightStore.getState().scratchGui.vm
         .editingTarget.getCostumes()[0].asset.assetId);
     await touchTurn.tap();
-    await tablet.waitForFunction(previous => window.__brickwrightStore.getState().scratchGui.vm
+    await tablet.waitForFunction(previous => window.__crispwrightStore.getState().scratchGui.vm
         .editingTarget.getCostumes()[0].asset.assetId !== previous, beforeTouchTurn);
     await tablet.close();
     console.log('PASS: bitmap layers retain independent pixels and flatten into a Scratch PNG');

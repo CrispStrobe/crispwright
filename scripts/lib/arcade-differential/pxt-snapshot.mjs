@@ -11,7 +11,8 @@ export const PXT_SNAPSHOT_SOURCE = `(globalsOf) => {
   // by resolved RGB, so duplicate palette entries (e.g. two blacks) are immaterial.
   const st = rt.board.screenState;
   if (st && st.screen) {
-    const pal = Array.from(st.palette || []), lookup = new Map();
+    // Palette changes apply to the next draw, not the already-resolved display buffer.
+    const pal = Array.from(st.__bwDrawnPalette || st.palette || []), lookup = new Map();
     pal.forEach((v, i) => { if (!lookup.has(v >>> 0)) lookup.set(v >>> 0, i); });
     let s = ''; const px = st.screen;
     for (let i = 0; i < px.length; i++) { const idx = lookup.get(px[i] >>> 0); s += (idx === undefined ? 0 : idx).toString(16); }
@@ -32,7 +33,7 @@ export const PXT_SNAPSHOT_SOURCE = `(globalsOf) => {
     out.sprites.push({id: f.id, kind: f._kind, kindName: kindNames[f._kind], x: (f._x + f._width / 2) / 256, y: (f._y + f._height / 2) / 256, z: f._z,
       image: im ? im._width + 'x' + im._height + ':' + h.toString(16) : null, visible: (f.flags & 128) === 0, flags: f.flags});
   }
-  // allSprites is kept in z order; Brickwright's list is by id, so compare by id.
+  // allSprites is kept in z order; CrispWright's list is by id, so compare by id.
   out.sprites.sort((a, b) => a.id - b.id);
   const info = find('infoState');
   const ps = info && info.fields && info.fields.playerStates && info.fields.playerStates.data;

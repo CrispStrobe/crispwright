@@ -3823,7 +3823,7 @@ workspace root. Neither prompt requires earlier conversation or session logs.
 
 ## 2. Objective and meaning of completion
 
-A user must be able to build an Arcade game in Brickwright Code/pseudocode,
+A user must be able to build an Arcade game in CrispWright Code/pseudocode,
 Blocks and the graphics/resource editors, run it natively, save/reload it, export
 it and run the export in original MakeCode Arcade. Importing the original again
 must preserve assets, values, behavior and editable authoring. Conversion-only
@@ -3899,7 +3899,7 @@ Subsequent render/speech fixes did not rerank that corpus. Do not infer an
 improvement from passing runtime tests or the hosted dialect corpus gate.
 
 Other denominators are distinct: original MakeCode inputs across both targets,
-full tutorial projects, captured importer test inputs, shipped Brickwright
+full tutorial projects, captured importer test inputs, shipped CrispWright
 examples, Scratch-format SB3 fixtures and conversion permutations. Assets absent
 from plain text are an explicit structural loss, not proof that the SB3 exporter
 cannot preserve assets. Original-PXT compile failure is separate from importer
@@ -4957,7 +4957,7 @@ candidates, preserving their original history:
   `f97f3606a5cfcfd0ad7dc02e548736f6ab29dcd6`: sprite placement in the tile painter,
   including its PR793/794 parents. All seven enabled hosted checks succeeded.
 - [PR797](https://github.com/CrispStrobe/crispwright/pull/797),
-  `2a0f1e657163e25bf6ed1512fa6fb0ebe6a26b79`: exact bw-board package adoption
+  `2a0f1e657163e25bf6ed1512fa6fb0ebe6a26b79`: exact cw-board package adoption
   `9c8777d5` and derived pins/receipts/lockfiles. Build and heavy browser passed;
   light failed saved-painted-level execution after reopening.
 - [PR800](https://github.com/CrispStrobe/crispwright/pull/800),
@@ -5079,7 +5079,7 @@ The closure plan now documents `resolveProjectInputs`, the independent
 `dependency-project.js` bridge and CLI `to-sb3 --fetch-extensions`. Original PXT
 generates dependency inputs; the bridge preserves root galleries, namespaces,
 source order and exact image pixels. SB3 conversion records dependency
-provenance. A component control runs real Brickwright, exports to original Arcade
+provenance. A component control runs real CrispWright, exports to original Arcade
 and reimports with exact pixels/positions. This is not a full-game GUI receipt.
 
 Next implement namespace Buffer constants/dynamic song-buffer flow, wider native

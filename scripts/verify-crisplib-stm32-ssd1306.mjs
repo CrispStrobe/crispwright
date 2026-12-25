@@ -3,13 +3,13 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {basename} from 'node:path';
-import {BoardImpl} from 'bw-board/board.js';
-import {registerAllDevices} from 'bw-board/register-all.js';
-import {inferNetlist, checkWiring} from 'bw-board/infer-netlist.js';
-import {getDevice} from 'bw-board/devices.js';
-import {createStm32F0Adapter, createStm32G0Adapter} from 'bw-board/stm32-adapter.js';
-import {setEngine} from 'bw-circuit-ui/engine.js';
-import {Circuit} from 'bw-circuit-ui/model/circuit.js';
+import {BoardImpl} from 'cw-board/board.js';
+import {registerAllDevices} from 'cw-board/register-all.js';
+import {inferNetlist, checkWiring} from 'cw-board/infer-netlist.js';
+import {getDevice} from 'cw-board/devices.js';
+import {createStm32F0Adapter, createStm32G0Adapter} from 'cw-board/stm32-adapter.js';
+import {setEngine} from 'cw-circuit-ui/engine.js';
+import {Circuit} from 'cw-circuit-ui/model/circuit.js';
 import {clockFrames} from './lib/crisplib-i2c-trace.mjs';
 import {expectedOledFrame} from './lib/crisplib-oled-frame.mjs';
 

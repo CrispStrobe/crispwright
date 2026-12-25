@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import {balancedFrom, scopeAfter} from './helpers/js-scope.mjs';
 
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
-const overlayPath = 'node_modules/bw-circuit-ui/src/components/CircuitDesigner.jsx';
-const packagePath = 'packages/scratch-gui/node_modules/bw-circuit-ui/src/components/CircuitDesigner.jsx';
+const overlayPath = 'node_modules/cw-circuit-ui/src/components/CircuitDesigner.jsx';
+const packagePath = 'packages/scratch-gui/node_modules/cw-circuit-ui/src/components/CircuitDesigner.jsx';
 
 const assertBatchedLoad = source => {
     assert.match(source, /import ReactDOM from 'react-dom';/);

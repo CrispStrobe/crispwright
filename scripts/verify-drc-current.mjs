@@ -2,7 +2,7 @@
 /**
  * Browser gate: the DEPLOYED DRC can sum chip current.
  *
- * bw-circuit-ui's drc.js reads its current ratings off the injected engine and
+ * cw-circuit-ui's drc.js reads its current ratings off the injected engine and
  * falls back to `getMaxCurrent: () => null` when the host did not supply them.
  * circuit-tab.jsx's `setEngine` call omitted `getMaxCurrent` and `PORT_LIMITS`
  * until 2026-08-30, so in the app people actually use, rule 8 (aggregate
@@ -12,7 +12,7 @@
  * and the isolated tests — which all inject the pair — stayed green.
  *
  * WHAT WAS AND WAS NOT BROKEN, measured on production before the fix. The
- * ENGINE's own budget check (bw-board `checkCurrentBudget`, which holds the
+ * ENGINE's own budget check (cw-board `checkCurrentBudget`, which holds the
  * ratings by construction) still summed them and surfaced "Up to 125.0 mA at
  * maximum ratings" through the board's render state — once per part, 25 times
  * on bench 2, with no consumer breakdown and no fix. What was crippled is the
@@ -151,8 +151,8 @@ try {
         await page.evaluate(value => new Promise(res => {
             window.__bwDrcCircuitTab.setState({circuitData: value}, res);
         }), data);
-        // Build is unpowered and SIM is the power (bw-circuit-ui, owner
-        // 2026-12-08). bw-board's own ceiling reads a powered board, so a
+        // Build is unpowered and SIM is the power (cw-circuit-ui, owner
+        // 2026-12-08). cw-board's own ceiling reads a powered board, so a
         // bench settled on it is switched to SIM by the designer's toggle.
         if (simulate) {
             await designer.getByRole('radio', {name: 'Sim mode'}).click();
@@ -164,7 +164,7 @@ try {
         } catch {
             return {chip: false, text: ''};
         }
-        // The popover is portalled to document.body (bw-circuit-ui#134) so the
+        // The popover is portalled to document.body (cw-circuit-ui#134) so the
         // scrolling toolbar row cannot clip it; look for it on the page.
         if (await page.locator('[data-warnings-popover]').count() === 0) await chip.first().click();
         const pop = page.locator('[data-warnings-popover]');
@@ -183,12 +183,12 @@ try {
     const one = await loadAndRead(measuredBench(), 'Total circuit current is');
     check('overloaded LED bench raises the warning chip', one.chip);
     console.log(`  bench 1 findings:\n    ${one.text.replace(/\n/g, '\n    ')}`);
-    // 232.7 mA, not 218: the LED knee is vf − 0.020·rd = 1.8 under bw-board's
+    // 232.7 mA, not 218: the LED knee is vf − 0.020·rd = 1.8 under cw-board's
     // datasheet vf convention, so each branch is (5 − 1.8)/110 = 29.0909 mA and
     // eight of them are 232.727. Both figures below moved by exactly
     // 3.2/3.0 = 1.066667, which is the check that ONLY the knee moved: if any
     // other term had, the total and the per-part number would not share one factor.
-    // bw-board 74d42338 (pin a685b220, round 3: "Diodes and LEDs exponential by
+    // cw-board 74d42338 (pin a685b220, round 3: "Diodes and LEDs exponential by
     // default") puts each LED on its Shockley curve instead of the knee: 28.9 mA a
     // branch, 231.5 mA in all, reported as 231 mA (CI run 45318622606). Either model's
     // total is accepted; the subject is a SUM past the 120 mA limit, not the LED model.
@@ -209,7 +209,7 @@ try {
     console.log(`screenshot: ${join(shotDir, 'drc-current-measured.png')}`);
 
     // ── BENCH 2 ────────────────────────────────────────────────────────────
-    // 'at maximum ratings' is bw-board's own ceiling, which this bench raises
+    // 'at maximum ratings' is cw-board's own ceiling, which this bench raises
     // in both builds (and bench 1 never raises, so it cannot be stale text from
     // the previous popover). Rule 8's sentence is the thing under test here and
     // is deliberately NOT the settle marker.
@@ -223,7 +223,7 @@ try {
               + 'getMaxCurrent is still the () => null fallback');
     check('bench 2 calls it a danger past the 120 mA limit',
         /Total circuit current is 125 mA, exceeding the .*120 mA limit/.test(two.text));
-    // Was a note, and is a CHECK since bw-circuit-ui dba5c44 was vendored: drc.js
+    // Was a note, and is a CHECK since cw-circuit-ui dba5c44 was vendored: drc.js
     // used to list a contributor only when `rating > 0.005`, and an ir_receiver is
     // rated EXACTLY 0.005 — the only kind of 133 sitting on that boundary — so this
     // bench summed 25 of them into a 125 mA danger and then named nobody. The part

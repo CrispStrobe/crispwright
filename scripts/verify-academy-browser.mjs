@@ -44,7 +44,7 @@ if (process.argv[2] === '--built-app') {
     process.exitCode = await runBuiltAppProof();
 } else {
     const url = process.argv[2];
-    assert.ok(url, 'Pass the URL of the assembled Brickwright frontend');
+    assert.ok(url, 'Pass the URL of the assembled CrispWright frontend');
     const out = path.resolve(process.argv[3] || 'test-results/browser-proof/lightartwork/academy');
     await fs.mkdir(out, {recursive: true});
     const manifestBytes = await fs.readFile(path.join(root, 'curriculum/python-intro/trial.json'));

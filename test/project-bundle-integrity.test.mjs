@@ -4,8 +4,8 @@ import JSZip from 'jszip';
 import {
     parseBundleDocument,
     replaceProjectState,
-    applyBrickwrightInspection,
-    rollbackBrickwrightInspection,
+    applyCrispwrightInspection,
+    rollbackCrispwrightInspection,
     encodeProjectState,
     decodeProjectState,
     BUNDLE_FORMAT,
@@ -127,7 +127,7 @@ describe('project state is replacement, not merge', () => {
         const before = {...raw, 'bw-theme': 'dark'};
         const storage = memoryStorage(before);
         const next = {'bw-code-autosave': JSON.stringify({...code, code: 'DEVICE PICO'})};
-        const applied = applyBrickwrightInspection({
+        const applied = applyCrispwrightInspection({
             outcome: 'loaded',
             version: BUNDLE_VERSION,
             state: next,
@@ -136,7 +136,7 @@ describe('project state is replacement, not merge', () => {
         assert.equal(applied.outcome, 'loaded');
         assert.deepEqual(storage.dump(), {...next, 'bw-theme': 'dark'});
 
-        const rollback = rollbackBrickwrightInspection(applied, storage);
+        const rollback = rollbackCrispwrightInspection(applied, storage);
         assert.equal(rollback.rolledBack, true);
         assert.deepEqual(storage.dump(), before);
     });
@@ -154,10 +154,10 @@ describe('real archive extraction applies the classified outcome', () => {
         const storage = memoryStorage({...raw, 'bw-theme': 'dark'});
         global.localStorage = storage;
         try {
-            const {extractBrickwrightState} =
+            const {extractCrispwrightState} =
                 await import('../overlay/scratch-gui/src/lib/bw-project-bundle.js');
             const bytes = await archive();
-            const result = await extractBrickwrightState(
+            const result = await extractCrispwrightState(
                 bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
             assert.equal(result.outcome, 'legacy');
             assert.deepEqual(storage.dump(), {'bw-theme': 'dark'});
@@ -174,10 +174,10 @@ describe('real archive extraction applies the classified outcome', () => {
             const storage = memoryStorage({...raw, 'bw-theme': 'dark'});
             global.localStorage = storage;
             try {
-                const {extractBrickwrightState} =
+                const {extractCrispwrightState} =
                     await import('../overlay/scratch-gui/src/lib/bw-project-bundle.js');
                 const bytes = await archive(sidecar);
-                const result = await extractBrickwrightState(
+                const result = await extractCrispwrightState(
                     bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
                 assert.equal(result.outcome, outcome);
                 assert.deepEqual(storage.dump(), {...raw, 'bw-theme': 'dark'});
@@ -196,13 +196,13 @@ describe('real archive extraction applies the classified outcome', () => {
             const inputDocument = {format: BUNDLE_FORMAT, version: 2, vendor: {name: 'future-tool'},
                 state: {code, analysis: {opaque: [1, 2, 3]}}};
             const input = await archive(JSON.stringify(inputDocument));
-            const loaded = await module.extractBrickwrightState(
+            const loaded = await module.extractCrispwrightState(
                 input.buffer.slice(input.byteOffset, input.byteOffset + input.byteLength));
             assert.equal(loaded.outcome, 'loaded');
             assert.equal(storage.getItem('analysis'), null, 'unknown sections never become storage keys');
 
             const base = await archive();
-            const output = await module.attachBrickwrightState(new Blob([base]));
+            const output = await module.attachCrispwrightState(new Blob([base]));
             const zip = await JSZip.loadAsync(await output.arrayBuffer());
             const saved = JSON.parse(await zip.file('brickwright/state.json').async('text'));
             assert.deepEqual(saved.vendor, inputDocument.vendor);
@@ -222,7 +222,7 @@ describe('real archive extraction applies the classified outcome', () => {
             const module = await import('../overlay/scratch-gui/src/lib/bw-project-bundle.js');
             const future = {format: BUNDLE_FORMAT, version: 7, state: {quantum: {program: 'q'}}};
             const input = await archive(JSON.stringify(future));
-            const loaded = await module.extractBrickwrightState(
+            const loaded = await module.extractCrispwrightState(
                 input.buffer.slice(input.byteOffset, input.byteOffset + input.byteLength));
             assert.equal(loaded.outcome, 'future');
             assert.equal(loaded.version, 7);
@@ -231,7 +231,7 @@ describe('real archive extraction applies the classified outcome', () => {
             assert.deepEqual(storage.dump(), {...raw, 'bw-theme': 'dark'});
 
             const base = await archive();
-            const output = await module.attachBrickwrightState(new Blob([base]));
+            const output = await module.attachCrispwrightState(new Blob([base]));
             const zip = await JSZip.loadAsync(await output.arrayBuffer());
             const saved = JSON.parse(await zip.file('brickwright/state.json').async('text'));
             assert.deepEqual(saved, future);

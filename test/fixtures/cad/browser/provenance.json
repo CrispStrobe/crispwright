@@ -3,9 +3,9 @@
   "cadSdk": {
     "repository": "https://github.com/CrispStrobe/CrispCAD",
     "previousRepositoryName": "CrispStrobe/brickwright-cad",
-    "commit": "dbdcf899607de0729a01abb339282c8a308bcdee",
+    "commit": "5b8bd75acbe923ba2a49674e7686f9cfb4bbb3b4",
     "consumerManifest": "overlay/scratch-gui/static/cad-sdk/manifest.json",
-    "previousCommit": "3d2cc5f40da8239462e68036104f34a029d1bf5b"
+    "previousCommit": "dbdcf899607de0729a01abb339282c8a308bcdee"
   },
   "fixtures": {
     "dwg": {
@@ -26,9 +26,9 @@
         "command": "TZ=UTC node scripts/gen-cad-browser-dwg-fixture.mjs",
         "nodeVersion": "26.4.0",
         "factoryOptions": {},
-        "worker": "overlay/scratch-gui/static/cad-sdk/assets/sketch-dwg.worker-DSJLMAKW.js",
-        "workerBytes": 1892106,
-        "workerSha256": "832cd060445cbc3517b15dd027f6ab23688aee8dd8bfbe72ace840556306c112",
+        "worker": "overlay/scratch-gui/static/cad-sdk/assets/sketch-dwg.worker-VmZ2gjLX.js",
+        "workerBytes": 1897872,
+        "workerSha256": "ac0a3598aa31a7b8eb4955a73d356ad00c58cdac429404be5be4c9c5df15e3e4",
         "clock": "2026-01-01T00:00:00.000Z",
         "uuidSequence": "00000000-0000-4000-8000-000000000001, incrementing the final twelve decimal digits",
         "verification": "Two fresh codec contexts produced identical bytes; the unmodified shipping worker read protocol decoded CUT and GUIDES.",

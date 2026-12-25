@@ -9,7 +9,7 @@ A cell is **N** native (the language itself runs on the chip), **L** lowered (re
 dialect AST and re-emitted as something the chip runs natively), or both. Reach is computed
 from the device's shipped engines and transports, never typed per cell. _declared_ marks a
 shipped fact no gate in this repository re-derives from source. `tier` is the verification
-tier of the capability itself (bw-board `VERIFICATION.md` vocabulary), which is a different
+tier of the capability itself (cw-board `VERIFICATION.md` vocabulary), which is a different
 question from whether the row agrees with the code.
 
 ## The matrix (one column per chip family)
@@ -219,7 +219,7 @@ question from whether the row agrees with the code.
 | Build Wasm and run with Arcade controls | Scratch stage / In-app | Compile WASI and run with the SDL D-pad and A/B controls in Controller | Configured CrispBASIC Wasm compiler, toolchain access and isolated preview |
 | Build Wasm and run on Arduino Uno circuit | Scratch stage / In-app | Run the compiled program against the Arduino Uno circuit | Configured CrispBASIC Wasm compiler, isolated preview and a circuit with one Arduino Uno |
 | Wasm · WASI | Scratch stage / In-app | Download the compiled Wasm program | Configured CrispBASIC Wasm compiler and toolchain access |
-| Wasm · Brickwright I/O | Scratch stage / In-app | Download the compiled Wasm program | Configured CrispBASIC Wasm compiler and toolchain access |
+| Wasm · CrispWright I/O | Scratch stage / In-app | Download the compiled Wasm program | Configured CrispBASIC Wasm compiler and toolchain access |
 | CrispBASIC | Raspberry Pi Pico | PicoBB firmware and portable BASIC library | PicoBB machine image |
 | CrispBASIC · EM44 (Controller) | None / In-app | Compile and run from BASIC | Packaged CrispBASIC and ACK Wasm compilers |
 | CrispBASIC · EM22 (Controller) | None / In-app | Compile and run from BASIC | Packaged CrispBASIC and ACK Wasm compilers |
@@ -251,7 +251,7 @@ question from whether the row agrees with the code.
 | CrispBASIC → C99 | ESP32-S3 DevKitC-1 | Generate C for a native build | Built-in source compiler · crispbasic compile --target esp32-s3 |
 | CrispBASIC → C99 | RP2040 SRAM | Generate C for a native build | Built-in source compiler · crispbasic compile --target rp2040-sram |
 | CrispBASIC → C99 | WASI console | Generate C for a native build | Built-in source compiler · crispbasic compile --target wasm32-wasi |
-| CrispBASIC → C99 | WASI with Brickwright I/O | Generate C for a native build | Built-in source compiler · crispbasic compile --target wasm32-brickwright |
+| CrispBASIC → C99 | WASI with CrispWright I/O | Generate C for a native build | Built-in source compiler · crispbasic compile --target wasm32-brickwright |
 | CrispBASIC → C99 | Linux x86 | Generate C for a native build | Built-in source compiler · crispbasic compile --target lx386 |
 | CrispBASIC → C99 | Linux ARMv7-A Thumb-2 | Generate C for a native build | Built-in source compiler · crispbasic compile --target lxthumb2 |
 | CrispBASIC → C99 | Linux PowerPC | Generate C for a native build | Built-in source compiler · crispbasic compile --target lxppc |
@@ -428,16 +428,16 @@ service with `BW_COWGOL_COMPILE_ENDPOINT` and the target list with
 | BASIC | pybadge-lc | no-port | no on-board BASIC interpreter; compiled PyBadge support is listed under compiler routes |
 | BASIC | samd51 | no-port | no on-board BASIC interpreter; compiled PyBadge support is listed under compiler routes |
 
-## Oracles the tiers rest on (bw-board census at the pinned sha)
+## Oracles the tiers rest on (cw-board census at the pinned sha)
 
-Joined from `docs/generated/bw-board-census.json` (bw-board `676b25dd8`, read 2026-12-20).
-**standing** = bw-board's CI runs the oracle on every push (the census reports bw-board's gates only — a cell whose
+Joined from `docs/generated/cw-board-census.json` (cw-board `b6a36500c`, read 2026-12-24).
+**standing** = cw-board's CI runs the oracle on every push (the census reports cw-board's gates only — a cell whose
 standing check lives in lite's own CI, like the labwired heavy tier, says so in its row); **recorded** = CI does not run it,
-but the input ships in the pinned bw-board tree; **absent** = an optional input outside that tree (vectors, host tools,
+but the input ships in the pinned cw-board tree; **absent** = an optional input outside that tree (vectors, host tools,
 corpora: the census is a clean read and never counts them); a **service** row is reachability, never probed.
-The last column is bw-board's description AS AUTHORED: a stable string, not a re-measured fact.
+The last column is cw-board's description AS AUTHORED: a stable string, not a re-measured fact.
 
-| census id | kind | status in bw-board's CI | gates in bw-board | what (as authored) |
+| census id | kind | status in cw-board's CI | gates in cw-board | what (as authored) |
 | --- | --- | --- | --- | --- |
 | 8086-vectors | oracle | standing | test/i8086.test.mjs<br>test/i8086-disasm.test.mjs<br>test/moo.test.mjs<br>scripts/grind-i8086.mjs<br>scripts/grind-i8086-disasm.mjs | SingleStepTests 8086 — 646,000 vectors from an Intel P80C86A-2. |
 | z80-vectors | oracle | standing | test/z80-disasm.test.mjs<br>scripts/grind-z80.mjs | SingleStepTests z80 — 1,604 opcode files with full undocumented state (X/Y flags, Q latch, R per-M1, WZ). |

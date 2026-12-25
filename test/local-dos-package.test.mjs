@@ -13,9 +13,9 @@ const zipUrl = uri(source('dos-package-zip.js').replace("'jszip'",JSON.stringify
 const configUrl = uri(source('machine-config.js'));
 const importersUrl = uri(source('importers.js').replace("'./machine-config.js'",JSON.stringify(configUrl)));
 const localUrl = uri(source('local-dosbox.js').replace("'./machine-config.js'",JSON.stringify(configUrl)).replace("'./importers.js'",JSON.stringify(importersUrl)));
-const canonicalPath = process.env.BW_DOSBOX_CONFIG_SOURCE || require.resolve('bw-board/dosbox-config.js');
+const canonicalPath = process.env.BW_DOSBOX_CONFIG_SOURCE || require.resolve('cw-board/dosbox-config.js');
 const canonicalUrl = uri(readFileSync(canonicalPath,'utf8'));
-const packageUrl = uri(source('local-dos-package.js').replace("'bw-board/dosbox-config.js'",JSON.stringify(canonicalUrl))
+const packageUrl = uri(source('local-dos-package.js').replace("'cw-board/dosbox-config.js'",JSON.stringify(canonicalUrl))
     .replace("'./local-dosbox.js'",JSON.stringify(localUrl)).replace("'./dos-package-zip.js'",JSON.stringify(zipUrl)));
 // The machine dispatcher is framework-free and keeps engines behind its run
 // branches. Resolve its real transitive adapters normally so new machine

@@ -1,10 +1,10 @@
 import {makeT} from '../bw-i18n.js';
 
 /**
- * Engine kinds the app can SELECT but bw-board's own `getTargetKinds()` does
+ * Engine kinds the app can SELECT but cw-board's own `getTargetKinds()` does
  * not LIST, and why that gap is filled here rather than there.
  *
- * The debugger's engine picker is deliberately built from bw-board's list:
+ * The debugger's engine picker is deliberately built from cw-board's list:
  * that module owns which targets exist and what each is called, and a list
  * duplicated in the app is a list that drifts. But the panel does not only
  * render that list — it also SELECTS into it, from `DEVICE_TO_KIND` and
@@ -19,10 +19,10 @@ import {makeT} from '../bw-i18n.js';
  * kind (`createDebugTarget('i8086')` builds the machine and the debug
  * target) and its `getTargetKinds()` does not mention it — the factory grew
  * the target and the menu did not. That file is VENDORED: `overlay/.../
- * bw-board/` is overwritten wholesale by `npm run sync:bwboard`, so an edit
+ * cw-board/` is overwritten wholesale by `npm run sync:bwboard`, so an edit
  * there is lost work by design.
  *
- * REPORTED, not patched upstream from here: bw-board's `getTargetKinds()`
+ * REPORTED, not patched upstream from here: cw-board's `getTargetKinds()`
  * should carry an `i8086` entry, at which point `mergeTargetKinds` finds it
  * already present and adds nothing. The merge is by kind and is idempotent
  * precisely so that the fix upstream needs no change here.
@@ -36,7 +36,7 @@ import {makeT} from '../bw-i18n.js';
 
 /** @type {TargetKind[]} */
 /**
- * The one entry this app adds to bw-board's list, in the reader's language.
+ * The one entry this app adds to cw-board's list, in the reader's language.
  *
  * `Simulated (8086)` and its description render in the debug panel's target
  * picker, so they are translated; `8086`, `XT BIOS`, `.COM`/`.EXE` and `ASM`
@@ -70,7 +70,7 @@ export const extraTargetKinds = locale => [
 export const EXTRA_TARGET_KINDS = extraTargetKinds();
 
 /**
- * bw-board's list plus anything the app can select and it does not name.
+ * cw-board's list plus anything the app can select and it does not name.
  *
  * Merged by kind, so an upstream that grows the entry wins and nothing is
  * ever listed twice. Returns a NEW array: the caller pushes the labwired

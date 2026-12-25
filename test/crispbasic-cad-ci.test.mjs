@@ -33,7 +33,7 @@ function inspect(text) {
     assert.ok(build && /^          npm run build:wasm$/m.test(build), 'the owning job must build the real interpreter');
     assert.equal(run.length, 1, 'the physics gate must execute exactly once in the WASM job');
     assert.ok(run[0].includes(command), 'the physics gate must run the actual test file as a hard command');
-    assert.match(run[0], /^        working-directory: \.$/m, 'the runtime test path is rooted in Brickwright');
+    assert.match(run[0], /^        working-directory: \.$/m, 'the runtime test path is rooted in CrispWright');
     assert.ok(steps.indexOf(build) < steps.indexOf(run[0]), 'physics must run after the interpreter build');
     for (const step of [build, run[0]]) {
         assert.doesNotMatch(step, /^        (?:if|continue-on-error):/m, 'build and physics may not be skipped or softened');

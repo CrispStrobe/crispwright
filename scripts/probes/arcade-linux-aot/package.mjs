@@ -21,6 +21,7 @@ const scriptSourcePath = 'source/game.ts';
 const projectSourcePath = 'source/project.json';
 const pythonTranslationPath = 'generated/main.ts';
 const companionOutputPath = 'generated/resource-companions.json';
+const legacyOutputPath = 'generated/legacy-gallery-sources.json';
 const pxtInputPaths = [
     'packages/scratch-gui/package.json',
     'packages/scratch-gui/static/makecode/arcade/pxtworker.js',
@@ -36,23 +37,40 @@ const previousCompilerPaths = [...new Set([...legacyCompilerPaths, ...previousRu
 const endingCompilerPaths = [...new Set([...previousCompilerPaths, ...endingRuntimeFiles, 'lower-movement.mjs'])].sort();
 const scoreCompilerPaths = [...new Set([...endingCompilerPaths, ...scoreRuntimeFiles])].sort();
 const scalarClassPredecessorPaths = [...new Set([...scoreCompilerPaths, ...runtimeFiles, 'lower-motion-values.mjs'])].sort();
-const compilerPaths = [...scalarClassPredecessorPaths, 'lower-scalar-classes.mjs'].sort();
+const inferredTypePredecessorPaths = [...scalarClassPredecessorPaths, 'lower-scalar-classes.mjs'].sort();
+const recordPredecessorPaths = [...inferredTypePredecessorPaths, 'lower-types.mjs'].sort();
+const compilerPaths = [...recordPredecessorPaths, 'lower-records.mjs'].sort();
+// These layouts can carry the authored project beside the merged script.
+const projectCompilerPaths = [compilerPaths, recordPredecessorPaths, inferredTypePredecessorPaths];
 const packageLayouts = [
     {runtime: runtimeFiles, compiler: compilerPaths},
+    {runtime: runtimeFiles, compiler: recordPredecessorPaths},
+    {runtime: runtimeFiles, compiler: inferredTypePredecessorPaths},
     {runtime: runtimeFiles, compiler: scalarClassPredecessorPaths},
     {runtime: scoreRuntimeFiles, compiler: scoreCompilerPaths},
     {runtime: endingRuntimeFiles, compiler: endingCompilerPaths},
     {runtime: previousRuntimeFiles, compiler: previousCompilerPaths},
     {runtime: legacyRuntimeFiles, compiler: legacyCompilerPaths}
 ].flatMap(layout => {
-    const sourcePaths = layout.compiler === compilerPaths ? [scriptSourcePath, projectSourcePath] : [scriptSourcePath];
+    const sourcePaths = projectCompilerPaths.includes(layout.compiler) ? [scriptSourcePath, projectSourcePath] : [scriptSourcePath];
     return sourcePaths.flatMap(sourcePath => {
         const paths = packagePaths(layout.runtime, sourcePath);
         if (sourcePath !== projectSourcePath) return [{...layout, sourcePath, paths}];
-        return [false, true].flatMap(python => [false, true].map(companions =>
-            ({...layout, sourcePath, python, companions, paths: withGeneratedPaths(paths, python, companions)})));
+        return [false, true].flatMap(python => [false, true].flatMap(companions =>
+            [false, true].map(legacy => ({
+                ...layout, sourcePath, python, companions, legacy,
+                paths: withGeneratedPaths(paths, {python, companions, legacy})
+            }))));
     });
 });
+const archiveInventory = paths => ['arcade-app/', 'arcade-app/generated/', 'arcade-app/runtime/', 'arcade-app/source/',
+    ...[...paths, 'manifest.json'].map(path => 'arcade-app/' + path)].sort();
+
+export function acceptsArcadeArchiveInventory (entries, sourcePath) {
+    return packageLayouts.some(candidate => projectCompilerPaths.includes(candidate.compiler) && candidate.sourcePath === sourcePath &&
+        same(entries, archiveInventory(candidate.paths)));
+}
+
 // Node caches imported compiler modules. Bind their identities when this entry
 // module loads so a later build cannot attest new file bytes while executing
 // an earlier cached implementation. Verifier-only use needs no TypeScript.
@@ -73,9 +91,9 @@ function decodeSource (bytes) {
     return new TextDecoder('utf-8', {fatal: true, ignoreBOM: true}).decode(bytes);
 }
 
-function withGeneratedPaths (paths, python, companions) {
+function withGeneratedPaths (paths, {python, companions, legacy}) {
     return [...paths, ...(python ? [pythonTranslationPath] : []),
-        ...(companions ? [companionOutputPath] : [])].sort();
+        ...(companions ? [companionOutputPath] : []), ...(legacy ? [legacyOutputPath] : [])].sort();
 }
 
 function companionNames (names) {
@@ -90,16 +108,26 @@ function companionSnapshot (files, names) {
     return Buffer.from(JSON.stringify(Object.fromEntries(names.map(name => [name, files[name]])), null, 2) + '\n');
 }
 
-function declaredProjectFiles (manifest) {
+function legacyGalleryNames (names) {
+    return names.filter(name => name.endsWith('.jres') && !name.endsWith('.g.jres')).sort();
+}
+
+function legacySnapshot (sources, names) {
+    const keys = Object.keys(sources).sort();
+    if (keys.some(name => !names.includes(name) || !name.endsWith('.ts') || name.endsWith('.g.ts') ||
+        typeof sources[name] !== 'string' || Buffer.from(sources[name]).toString() !== sources[name])) {
+        throw new Error('Arcade legacy gallery output must contain only rewritten production TypeScript.');
+    }
+    return Buffer.from(JSON.stringify(Object.fromEntries(keys.map(name => [name, sources[name]])), null, 2) + '\n');
+}
+
+export function declaredProjectFiles (manifest) {
     const {files, preferredEditor} = JSON.parse(manifest);
     const entry = preferredEditor === 'pyprj' ? 'main.py' : 'main.ts';
     if (!Array.isArray(files) || !files.includes(entry) || new Set(files).size !== files.length ||
         files.some(name => typeof name !== 'string' ||
             !/^(?:[A-Za-z0-9_][A-Za-z0-9_.-]*\/)*[A-Za-z0-9_][A-Za-z0-9_.-]*$/.test(name))) {
         throw new Error('Declare the active Arcade entry and unique, relative project file names.');
-    }
-    if (files.some(name => name.endsWith('.jres') && !name.endsWith('.g.jres'))) {
-        throw new Error('Arcade project packaging requires resource galleries in generated .g.jres form.');
     }
     return [...new Set([...files, 'pxt.json'])].sort();
 }
@@ -147,10 +175,11 @@ async function readPackageSource (input) {
     }
     const snapshot = projectSnapshot(files);
     if (snapshot.length > maxProjectBytes) throw new Error('Arcade project snapshot exceeds 8 MiB.');
-    const {readArcadeProbeInput, verifyArcadeProbeCompanions} = await import('./project.mjs');
+    const {preparedArcadeLegacySources, readArcadeProbeInput, verifyArcadeProbeCompanions} = await import('./project.mjs');
     const python = JSON.parse(source).preferredEditor === 'pyprj';
     const companions = companionNames(names);
-    const pxt = python || companions.length ? await pxtInputs() : undefined;
+    const galleries = legacyGalleryNames(names);
+    const pxt = python || companions.length || galleries.length ? await pxtInputs() : undefined;
     const projectFiles = await readArcadeProbeInput('pxt.json', name => files[name]);
     const regenerated = await verifyArcadeProbeCompanions('pxt.json', projectFiles);
     if (pxt && !same(pxt, await pxtInputs())) {
@@ -158,10 +187,12 @@ async function readPackageSource (input) {
     }
     const translated = python ? Buffer.from(projectFiles['main.ts']) : undefined;
     const generatedCompanions = companions.length ? companionSnapshot(regenerated, companions) : undefined;
-    if (translated?.length > maxProjectBytes || generatedCompanions?.length > maxProjectBytes) {
+    const preparedLegacy = galleries.length ? legacySnapshot(preparedArcadeLegacySources(projectFiles),
+        [...names, ...(python ? ['main.ts'] : [])]) : undefined;
+    if ([translated, generatedCompanions, preparedLegacy].some(output => output?.length > maxProjectBytes)) {
         throw new Error('Arcade generated source exceeds 8 MiB.');
     }
-    return {authored: snapshot, source: projectFiles['main.ts'], projectFiles, translated, generatedCompanions, pxt,
+    return {authored: snapshot, source: projectFiles['main.ts'], projectFiles, translated, generatedCompanions, preparedLegacy, pxt,
         sourcePath: projectSourcePath, filename: 'main.ts', language: python ? 'arcade-python-project' : 'arcade-typescript-project'};
 }
 
@@ -204,7 +235,7 @@ GLIBC symbol versions are recorded separately from platform qualification.
 
 This experimental compiler accepts a documented bounded Arcade TypeScript
 subset. It is not a general Scratch, TypeScript or Arcade SDK implementation.
-See https://github.com/CrispStrobe/brickwright/blob/main/docs/ARCADE-LINUX-AOT-PROBE.md
+See https://github.com/CrispStrobe/crispwright/blob/main/docs/ARCADE-LINUX-AOT-PROBE.md
 for the current admitted operations. The package builder accepts raw TypeScript
 and Arcade projects authored in TypeScript or Python.
 
@@ -269,7 +300,7 @@ export async function verifyArcadePackageDirectory (directory) {
     const recordedPaths = Array.isArray(manifest.compilerInputs?.files) ?
         manifest.compilerInputs.files.map(item => item?.path) : null;
     const layout = candidates.find(candidate => same(recordedPaths, candidate.compiler)) ?? candidates[0];
-    const {paths, sourcePath, python = false, companions = false} = layout;
+    const {paths, sourcePath, python = false, companions = false, legacy = false} = layout;
     const project = sourcePath === projectSourcePath;
     if (manifest.schema !== schema || manifest.profile !== profile || manifest.execution !== 'native-aot' ||
         !same(manifest.target, {os: 'linux', architecture: 'x86_64'}) || !same(manifest.qualification, qualification) ||
@@ -308,7 +339,8 @@ export async function verifyArcadePackageDirectory (directory) {
         }
         const config = JSON.parse(authored['pxt.json']);
         const names = companionNames(config.files);
-        if ((config.preferredEditor === 'pyprj') !== python || Boolean(names.length) !== companions) {
+        if ((config.preferredEditor === 'pyprj') !== python || Boolean(names.length) !== companions ||
+            Boolean(legacyGalleryNames(config.files).length) !== legacy) {
             throw new Error('Arcade package layout differs from the declared project inputs.');
         }
         if (companions) {
@@ -321,8 +353,19 @@ export async function verifyArcadePackageDirectory (directory) {
                 throw new Error('Arcade regenerated companions are not in canonical form.');
             }
         }
+        if (legacy) {
+            const entry = files.get(legacyOutputPath);
+            if (entry.bytes > maxProjectBytes || !same(manifest.generated.legacy, {
+                path: legacyOutputPath, sha256: entry.sha256, source: sourcePath
+            })) throw new Error('Arcade legacy gallery output binding is invalid.');
+            const output = await readFile(join(root, legacyOutputPath));
+            if (!output.equals(legacySnapshot(JSON.parse(decodeSource(output)),
+                [...config.files, ...(python ? ['main.ts'] : [])]))) {
+                throw new Error('Arcade legacy gallery sources are not in canonical form.');
+            }
+        }
     }
-    if (python || companions) {
+    if (python || companions || legacy) {
         const pxt = manifest.compilerInputs.pxt;
         if (!pxt || pxt.target !== 'arcade' || pxt.execution !== 'offline' ||
             !/^\d+\.\d+\.\d+$/.test(pxt.node ?? '') || !Array.isArray(pxt.files) ||
@@ -344,6 +387,9 @@ export async function verifyArcadePackageDirectory (directory) {
     }
     if (!companions && manifest.generated.companions !== undefined) {
         throw new Error('Unexpected Arcade resource companions.');
+    }
+    if (!legacy && manifest.generated.legacy !== undefined) {
+        throw new Error('Unexpected Arcade legacy gallery output.');
     }
     for (const name of layout.runtime) {
         const input = manifest.compilerInputs.files.find(item => item.path === name);
@@ -434,9 +480,11 @@ async function packageArcadeProbeInProcess ({input, output}) {
     const archivePath = resolve(output);
     try { await lstat(archivePath); throw new Error('Output already exists; choose a new archive path.'); }
     catch (error) { if (error.code !== 'ENOENT') throw error; }
-    const {authored, source, sourcePath, filename, projectFiles, translated, generatedCompanions, pxt, language} =
+    const {authored, source, sourcePath, filename, projectFiles, translated, generatedCompanions, preparedLegacy, pxt, language} =
         await readPackageSource(resolve(input));
-    const expectedPaths = withGeneratedPaths(packagePaths(runtimeFiles, sourcePath), translated, generatedCompanions);
+    const expectedPaths = withGeneratedPaths(packagePaths(runtimeFiles, sourcePath), {
+        python: translated, companions: generatedCompanions, legacy: preparedLegacy
+    });
     const inputs = await stableCompilerInputs();
     const compiler = await compilerIdentity(process.env.BW_ARCADE_PROBE_CC || 'cc');
     const stage = await mkdtemp(join(dirname(archivePath), '.arcade-package-'));
@@ -467,6 +515,7 @@ async function packageArcadeProbeInProcess ({input, output}) {
         await writeFile(join(root, 'generated/game.c'), result.c);
         if (translated) await writeFile(join(root, pythonTranslationPath), translated);
         if (generatedCompanions) await writeFile(join(root, companionOutputPath), generatedCompanions);
+        if (preparedLegacy) await writeFile(join(root, legacyOutputPath), preparedLegacy);
         for (const name of runtimeFiles) await copyFile(join(here, name), join(root, 'runtime', name));
         await copyFile(join(here, '../../..', 'LICENSE'), join(root, 'LICENSE'));
         const sourceNotice = projectFiles ?
@@ -478,7 +527,10 @@ async function packageArcadeProbeInProcess ({input, output}) {
             'generated/main.ts preserves its TypeScript output before native lowering.' : '';
         const companionNotice = generatedCompanions ? '\nPinned MakeCode verified the saved resource companions offline.\n' +
             'generated/resource-companions.json preserves the verified regeneration.' : '';
-        await writeFile(join(root, 'README.md'), guide.replace('SOURCE_NOTICE', sourceNotice + translationNotice + companionNotice));
+        const legacyNotice = preparedLegacy ? '\n' +
+            'generated/legacy-gallery-sources.json preserves native source rewritten from fixed JRES image declarations.' : '';
+        await writeFile(join(root, 'README.md'),
+            guide.replace('SOURCE_NOTICE', sourceNotice + translationNotice + companionNotice + legacyNotice));
         const files = [];
         for (const path of expectedPaths) {
             const mode = path === 'arcade-probe' ? '0755' : '0644';
@@ -492,6 +544,9 @@ async function packageArcadeProbeInProcess ({input, output}) {
                 ...(translated ? {translation: {path: pythonTranslationPath, sha256: sha256(translated), source: sourcePath}} : {}),
                 ...(generatedCompanions ? {companions: {
                     path: companionOutputPath, sha256: sha256(generatedCompanions), source: sourcePath
+                }} : {}),
+                ...(preparedLegacy ? {legacy: {
+                    path: legacyOutputPath, sha256: sha256(preparedLegacy), source: sourcePath
                 }} : {})},
             compiler, compilerInputs: pxt ? {...inputs, pxt} : inputs, buildInputs, runtime, qualification: {...qualification}, files
         };
@@ -502,8 +557,7 @@ async function packageArcadeProbeInProcess ({input, output}) {
         run('tar', ['--sort=name', '--mtime=@0', '--owner=0', '--group=0', '--numeric-owner',
             '--format=ustar', '-cf', archive, '-C', stage, 'arcade-app']);
         const archiveFiles = run('tar', ['-tf', archive]).trim().split('\n').sort();
-        const expectedArchive = ['arcade-app/', 'arcade-app/generated/', 'arcade-app/runtime/', 'arcade-app/source/',
-            ...[...expectedPaths, 'manifest.json'].map(path => `arcade-app/${path}`)].sort();
+        const expectedArchive = archiveInventory(expectedPaths);
         if (!same(archiveFiles, expectedArchive)) throw new Error('Archive file inventory does not match the verified package.');
         const compressed = gzipSync(await readFile(archive), {level: 9});
         const stagedArchive = join(stage, 'application.tar.gz');

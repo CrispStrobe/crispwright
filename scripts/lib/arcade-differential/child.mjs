@@ -12,12 +12,12 @@ if (job.side === 'original') {
     const {recordOriginal} = await import('./pxt-side.mjs');
     await recordOriginal(job.source, schedules, {...options, stopOnPostedError: false}, emit);
 } else if (job.side === 'brickwright') {
-    const {recordBrickwright, translateForBrickwright} = await import('./bw-side.mjs');
+    const {recordCrispwright, translateForCrispwright} = await import('./bw-side.mjs');
     let translated = null, failure = null;
-    try { translated = translateForBrickwright(job.source); } catch (e) { failure = String(e?.message || e).slice(0, 500); }
+    try { translated = translateForCrispwright(job.source); } catch (e) { failure = String(e?.message || e).slice(0, 500); }
     for (const schedule of schedules) {
         emit(schedule.name, failure ? {status: 'import-error', error: failure, samples: [], frames: []}
-            : await recordBrickwright(job.source, {...options, schedule, translated}));
+            : await recordCrispwright(job.source, {...options, schedule, translated}));
     }
 } else if (job.side === 'selftest-hang') {
     for (;;) { /* a synchronous loop, as a wedged VM */ }

@@ -1,8 +1,8 @@
 /**
  * Task B12: B11's remaining device-C gaps, closed upstream (sb3-creator #55,
- * bw-board #411, CrispStrobe/extensions #32) and checked here through what
+ * cw-board #411, CrispStrobe/extensions #32) and checked here through what
  * Lite ships: the vendored sb3-creator, the vendored emu8051 build, the pinned
- * bw-board adapters and the bundled stc12 extension.
+ * cw-board adapters and the bundled stc12 extension.
  *
  *   - 8051 tone together with print: the UART leaves Timer 1 for the part's
  *     second baud source, so the tune and the text coexist (until B12 the
@@ -29,7 +29,7 @@ import SB3Creator from '../overlay/scratch-gui/src/lib/sb3-creator.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const WASM_JS = path.join(ROOT, 'overlay/scratch-gui/src/lib/emu8051/emu8051.js');
-const BW = path.join(ROOT, 'node_modules/bw-board/src');
+const BW = path.join(ROOT, 'node_modules/cw-board/src');
 const FIXTURE = JSON.parse(fs.readFileSync(path.join(ROOT, 'test/fixtures/b12/attiny85-serial-temp-tone.json'), 'utf8'));
 const distUrl = new URL('../overlay/scratch-gui/src/lib/sdcc-wasm/dist/', import.meta.url);
 const skipIfNoSdcc = fs.existsSync(fileURLToPath(new URL('sdcc.js', distUrl)))

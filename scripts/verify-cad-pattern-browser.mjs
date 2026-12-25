@@ -46,7 +46,7 @@ try{
  assert.deepEqual(source.bounds.min,[12,0,0]);
 
  await page.locator('summary[aria-label="Edit menu"]').tap();
- await page.getByRole('button',{name:'Pattern',exact:true}).tap();
+ await page.locator('button[data-command="pattern"]').tap();
  const create=page.getByRole('region',{name:'Pattern body',exact:true});
  await create.getByLabel('Total instances').fill('3');
  const spacing=create.getByLabel('Spacing (mm)');
@@ -108,7 +108,7 @@ try{
  await restored.getByRole('tab',{name:'CAD',exact:true}).tap();
  await restored.waitForFunction(id=>window.__bwCad?.editor.session.state.document.id===id,saved.id);
  assert.deepEqual(await body(restored),expected);
- console.log('PASS Brickwright touch linear and circular patterns, live source edits, and SB3 save and reopen');
+ console.log('PASS CrispWright touch linear and circular patterns, live source edits, and SB3 save and reopen');
 }finally{
  await browser.close();
  await rm(dir,{recursive:true,force:true});

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Framing is shared with Brickwright SPIKE Firmware's independently authored
+// Framing is shared with CrispWright SPIKE Firmware's independently authored
 // protocol/js/spike-codec.js and its Apache-2.0 conformance fixtures.
 import {registerVirtualPeripheral} from './web-bluetooth-shim.js';
 import VirtualSpikeHubState from './spike-hub-state.js';
@@ -83,7 +83,7 @@ const writeInt32 = (target, offset, value) =>
 const connectedPeripherals = new WeakMap();
 
 export class VirtualSpikePrimePeripheral {
-    constructor ({id = 'brickwright-virtual-spike-prime', name = 'Brickwright Virtual SPIKE Prime',
+    constructor ({id = 'brickwright-virtual-spike-prime', name = 'CrispWright Virtual SPIKE Prime',
         hubState = new VirtualSpikeHubState()} = {}) {
         this.id = id;
         this.name = name;

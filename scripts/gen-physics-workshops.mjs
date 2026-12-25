@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: BSD-3-Clause
 // Copyright (c) 2026 Brickwright contributors
-// Original larger teaching models, assembled from Brickwright's own mechanism modules.
+// Original larger teaching models, assembled from CrispWright's own mechanism modules.
 // Extra pieces carry the chain, brace the bearings, and add measurable rotational inertia.
 import {readFileSync, writeFileSync} from 'node:fs';
 import {parseModel, serializeModel} from '../overlay/scratch-gui/src/lib/bw-sim/model/ldraw-model.js';

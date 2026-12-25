@@ -18124,5 +18124,189 @@
    "assembly": "apple1-pia-terminal/main.s"
   },
   "kind": "circuit"
+ },
+ {
+  "id": "m6809-trainer",
+  "title": {
+   "en": "MC6809 trainer: switches, LEDs and ACIA console",
+   "de": "MC6809-Trainer: Schalter, LEDs und ACIA-Konsole"
+  },
+  "category": "digital",
+  "difficulty": 3,
+  "files": {
+   "circuit": "m6809-trainer/circuit.json",
+   "expected": "m6809-trainer/EXPECTED.md",
+   "intro": "m6809-trainer/intro.md",
+   "introDE": "m6809-trainer/intro.de.md",
+   "rom": "m6809-trainer/rom.bin",
+   "controller": "m6809-trainer/controller.json",
+   "assembly": "m6809-trainer/main.s"
+  },
+  "kind": "circuit"
+ },
+ {
+  "id": "i8085-trainer",
+  "title": {
+   "en": "Intel 8085 trainer: latch, switches and LED output",
+   "de": "Intel-8085-Trainer: Latch, Schalter und LED-Ausgang"
+  },
+  "category": "digital",
+  "difficulty": 3,
+  "files": {
+   "circuit": "i8085-trainer/circuit.json",
+   "expected": "i8085-trainer/EXPECTED.md",
+   "intro": "i8085-trainer/intro.md",
+   "introDE": "i8085-trainer/intro.de.md",
+   "rom": "i8085-trainer/rom.bin",
+   "controller": "i8085-trainer/controller.json",
+   "assembly": "i8085-trainer/main.s"
+  },
+  "kind": "circuit"
+ },
+ {
+  "id": "cdp1802-elf",
+  "title": {
+   "en": "CDP1802 COSMAC ELF: Q output and EF1 switch",
+   "de": "CDP1802-COSMAC-ELF: Q-Ausgang und EF1-Schalter"
+  },
+  "category": "digital",
+  "difficulty": 3,
+  "files": {
+   "circuit": "cdp1802-elf/circuit.json",
+   "expected": "cdp1802-elf/EXPECTED.md",
+   "intro": "cdp1802-elf/intro.md",
+   "introDE": "cdp1802-elf/intro.de.md",
+   "rom": "cdp1802-elf/rom.bin",
+   "controller": "cdp1802-elf/controller.json",
+   "assembly": "cdp1802-elf/main.s"
+  },
+  "kind": "circuit"
+ },
+ {
+  "id": "i8086-ne2000-ping",
+  "title": {
+   "en": "8088 PC with NE2000 Ethernet card",
+   "de": "8088-PC mit NE2000-Ethernetkarte"
+  },
+  "category": "digital",
+  "difficulty": 3,
+  "files": {
+   "circuit": "i8086-ne2000-ping/circuit.json",
+   "expected": "i8086-ne2000-ping/EXPECTED.md",
+   "intro": "i8086-ne2000-ping/intro.md",
+   "introDE": "i8086-ne2000-ping/intro.de.md",
+   "rom": "i8086-ne2000-ping/rom.bin",
+   "controller": "i8086-ne2000-ping/controller.json",
+   "assembly": "i8086-ne2000-ping/main.s"
+  },
+  "kind": "circuit"
+ },
+ {
+  "id": "z80-timer-sound-storage",
+  "title": {
+   "en": "Z80 timer, AY sound and CompactFlash storage",
+   "de": "Z80-Timer, AY-Sound und CompactFlash-Speicher"
+  },
+  "category": "digital",
+  "difficulty": 3,
+  "files": {
+   "circuit": "z80-timer-sound-storage/circuit.json",
+   "expected": "z80-timer-sound-storage/EXPECTED.md",
+   "intro": "z80-timer-sound-storage/intro.md",
+   "introDE": "z80-timer-sound-storage/intro.de.md",
+   "rom": "z80-timer-sound-storage/rom.bin",
+   "controller": "z80-timer-sound-storage/controller.json",
+   "assembly": "z80-timer-sound-storage/main.s"
+  },
+  "kind": "circuit"
+ },
+ {
+  "id": "i8086-eeprom-programmer",
+  "title": {
+   "en": "8088 EEPROM programmer with two 8255 PPIs",
+   "de": "8088-EEPROM-Programmierer mit zwei 8255-PPIs"
+  },
+  "category": "digital",
+  "difficulty": 3,
+  "files": {
+   "circuit": "i8086-eeprom-programmer/circuit.json",
+   "expected": "i8086-eeprom-programmer/EXPECTED.md",
+   "intro": "i8086-eeprom-programmer/intro.md",
+   "introDE": "i8086-eeprom-programmer/intro.de.md",
+   "rom": "i8086-eeprom-programmer/rom.bin",
+   "controller": "i8086-eeprom-programmer/controller.json",
+   "assembly": "i8086-eeprom-programmer/main.s"
+  },
+  "kind": "circuit"
+ },
+ {
+  "id": "z80-compactflash-storage",
+  "title": {
+   "en": "Z80 CompactFlash save, reload and refusal trainer",
+   "de": "Z80-CompactFlash-Trainer f\u00fcr Speichern, Laden und Ablehnen"
+  },
+  "category": "digital",
+  "difficulty": 3,
+  "files": {
+   "circuit": "z80-compactflash-storage/circuit.json",
+   "expected": "z80-compactflash-storage/EXPECTED.md",
+   "intro": "z80-compactflash-storage/intro.md",
+   "introDE": "z80-compactflash-storage/intro.de.md",
+   "rom": "z80-compactflash-storage/rom.bin",
+   "controller": "z80-compactflash-storage/controller.json",
+   "assembly": "z80-compactflash-storage/main.s"
+  },
+  "kind": "circuit"
+ },
+ {
+  "id": "lab32-line-follower",
+  "title": {
+   "en": "LM393 line-following robot with H-bridge motors",
+   "de": "LM393-Linienfolger-Roboter mit H-Br\u00fccken-Motoren"
+  },
+  "category": "pure-circuit",
+  "difficulty": 3,
+  "files": {
+   "circuit": "lab32-line-follower/circuit.json",
+   "expected": "lab32-line-follower/EXPECTED.md",
+   "intro": "lab32-line-follower/intro.md",
+   "introDE": "lab32-line-follower/intro.de.md",
+   "controller": "lab32-line-follower/controller.json"
+  },
+  "kind": "circuit"
+ },
+ {
+  "id": "lab25-leaky-integrator",
+  "title": {
+   "en": "Op-amp first-order leaky integrator",
+   "de": "Op-Amp-Leaky-Integrator erster Ordnung"
+  },
+  "category": "pure-circuit",
+  "difficulty": 4,
+  "files": {
+   "circuit": "lab25-leaky-integrator/circuit.json",
+   "expected": "lab25-leaky-integrator/EXPECTED.md",
+   "intro": "lab25-leaky-integrator/intro.md",
+   "introDE": "lab25-leaky-integrator/intro.de.md",
+   "controller": "lab25-leaky-integrator/controller.json"
+  },
+  "kind": "circuit"
+ },
+ {
+  "id": "lab26-harmonic-oscillator",
+  "title": {
+   "en": "Three-op-amp harmonic oscillator",
+   "de": "Harmonischer Oszillator mit drei Op-Amps"
+  },
+  "category": "pure-circuit",
+  "difficulty": 5,
+  "files": {
+   "circuit": "lab26-harmonic-oscillator/circuit.json",
+   "expected": "lab26-harmonic-oscillator/EXPECTED.md",
+   "intro": "lab26-harmonic-oscillator/intro.md",
+   "introDE": "lab26-harmonic-oscillator/intro.de.md",
+   "controller": "lab26-harmonic-oscillator/controller.json"
+  },
+  "kind": "circuit"
  }
 ]

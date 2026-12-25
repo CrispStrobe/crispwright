@@ -62,7 +62,9 @@ export async function createGameplayReplay (script, {captureMusic = false, obser
         // without advancing the native scene's physics again.
         const betweenFrames = observeDialogPolls && !matchFrameTime;
         const commands = betweenFrames ?
-            ['poll=10', ...steps.flatMap(step => [step.replace(/20$/, '10'), 'poll=10'])] : steps;
+            ['poll=10', ...steps.flatMap(step => [
+                step.startsWith('wait=') ? 'wait=10' : 'edge:' + step.replace(/20$/, '10'), 'poll=10'
+            ])] : steps;
         const observations = execFileSync(build.elfPath, ['--probe', build.work, ...commands], {
             env, encoding: 'utf8', timeout: 5000, maxBuffer: 16 * 1024 * 1024
         }).trim().split('\n').map(line => JSON.parse(line));

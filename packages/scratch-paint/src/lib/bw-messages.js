@@ -1,9 +1,9 @@
 /**
- * Brickwright: strings for the designer additions.
+ * CrispWright: strings for the designer additions.
  *
  * Our components aren't part of scratch-l10n, so react-intl has no translations for them and
  * `formatMessage` would only ever return the English default. Following the same convention as
- * the rest of the Brickwright UI, we keep a per-locale table here and pick from it with the
+ * the rest of the CrispWright UI, we keep a per-locale table here and pick from it with the
  * locale react-intl already knows. Adding a language is adding a column.
  */
 

@@ -1,7 +1,7 @@
 /**
  * The app icon that actually ships.
  *
- * TestFlight builds carried TAURI'S OWN logo, not the Brickwright robot, from
+ * TestFlight builds carried TAURI'S OWN logo, not the CrispWright robot, from
  * the first iOS build until 0.1.10. Two independent causes, and this file gates
  * both — neither is visible to any other test, because an icon is the one asset
  * nothing asserts on and everybody sees.

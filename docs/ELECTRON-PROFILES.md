@@ -1,4 +1,4 @@
-# Electron Starter on Brickwright BASIC profiles
+# Electron Starter on CrispWright BASIC profiles
 
 Open **Code → BAS → Examples** and search for `electron` or an activity
 name. The compact gallery shows the current machine and profile. To see

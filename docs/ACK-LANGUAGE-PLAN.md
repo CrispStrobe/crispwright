@@ -43,7 +43,7 @@ compilers or CrispBASIC's BBC-compatible runtime.
 The first candidate implements reproducible build/compile helpers and four
 deterministic fixtures in the ACK fork, plus a strict DOS/CP/M execution
 receipt consumer in media-lab. The fork's CI checks the existing consumer pin
-and the candidate fork head separately. Neither branch upgrades Brickwright's
+and the candidate fork head separately. Neither branch upgrades CrispWright's
 compiler pin. The follow-on service candidate extends the existing API in place
 while retaining the Pascal/DOS default.
 
@@ -61,8 +61,8 @@ inventory; edited and untracked source files remain detectable.
 
 The genuine CI binaries were then executed with the
 [media-lab harness](https://github.com/CrispStrobe/brickwright-media-lab/pull/46)
-at `5964bb9da7ea2ed2b58a2ceee5233b51654d2970`, bw-board
-`7edad380200f800fd42b4fee6c859d1cf908db33` and Brickwright
+at `5964bb9da7ea2ed2b58a2ceee5233b51654d2970`, cw-board
+`7edad380200f800fd42b4fee6c859d1cf908db33` and CrispWright
 `5890b43a1f6be35bc40bc07ff65c8279bed70db2`. The fixtures check arithmetic and
 exact console output, bounded termination, zero exit and unsupported services.
 The initial runtime result is:
@@ -87,22 +87,22 @@ preserved in media-lab's
 [immutable matrix record](https://github.com/CrispStrobe/brickwright-media-lab/tree/93e39c456323fdc1d0a937b4cd4209cb9ba6280e/projects/ack/results/2026-11-29-matrix).
 
 A [fresh historical-binary receipt](https://github.com/CrispStrobe/brickwright-media-lab/blob/5964bb9da7ea2ed2b58a2ceee5233b51654d2970/projects/ack/results/dos-recheck-2026-11-29.json)
-records strict 8086 XT execution on bw-board `7edad380`: the existing C and
+records strict 8086 XT execution on cw-board `7edad380`: the existing C and
 Modula-2 examples exit 0; Pascal still prints its expected numbers, then an
 `OUTPUT` close diagnostic and **exits 103**. No unsupported DOS calls were
 reported. Keep Pascal cleanup as an open defect; the previous “cosmetic”
 classification is not sufficient acceptance.
 
 A targeted trace of the retained-pin Pascal fixture localizes that failure:
-bw-board's DOS `INT 21h/AH=3Eh` rejects closing standard-output handle `1` with
+cw-board's DOS `INT 21h/AH=3Eh` rejects closing standard-output handle `1` with
 carry set and error `6`. ACK then reports `OUTPUT` close failure and exits 103.
 This is an implemented DOS operation with incorrect standard-handle behavior,
 so an empty unsupported-service list cannot detect it. The next fix belongs in
-bw-board's DOS handle bookkeeping, with exact-artifact and handle-lifetime
+cw-board's DOS handle bookkeeping, with exact-artifact and handle-lifetime
 regressions; see the [owning plan candidate](https://github.com/CrispStrobe/cw-board/pull/792).
 No emulator source change is part of this service slice.
 
-The owner approved the Brickwright plan and claim, merged in
+The owner approved the CrispWright plan and claim, merged in
 [PR #1870](https://github.com/CrispStrobe/crispwright/pull/1870) after its checks
 passed. The service/API candidate now adds the explicit profiles, shared HTTP
 validation, bounded compiler invocation and target metadata described below.
@@ -113,7 +113,7 @@ endpoint or marks guest execution verified. See the
 
 ## 2. What already exists
 
-Baseline sources inspected: Brickwright `90ce67c`, media-lab `a42c51d`, bw-board
+Baseline sources inspected: CrispWright `90ce67c`, media-lab `a42c51d`, cw-board
 `7edad380`, stc-compiler `bf9da5c`, plus the default branches of CrispBASIC and
 sb3-creator. These source observations are not a report of the current live
 website, container registry or physical hardware. See the references below.
@@ -170,7 +170,7 @@ instruction-budget exhaustion. Its success does not qualify another language.
   runtime. [Board qualification](https://github.com/CrispStrobe/crispbasic/blob/main/COMPILING-BOARDS.md)
   includes native GCC, Pico SDK and Arduino Uno, with actual simulator receipts
   and explicit binary64 AVR requirements. Those receipts are not physical-board
-  proof. Brickwright's [integration](CRISPBASIC-C99.md) preserves authored BASIC.
+  proof. CrispWright's [integration](CRISPBASIC-C99.md) preserves authored BASIC.
 - Retro choices already include BBC BASIC Z80, MS BASIC 6502, PicoBB, DOS
   uBASIC and ELKS BASIC. uBASIC's DOS build requires 80186 instructions. The
   GW-BASIC route remains gated; naming it in the README does not qualify it.
@@ -191,10 +191,10 @@ blocks round trip was established by this audit.
 
 The table follows ACK's [pinned README](https://github.com/CrispStrobe/ack/blob/7afa32a0a0f13e865fa2e8104e442689005cd627/README)
 and [example build matrix](https://github.com/CrispStrobe/ack/blob/7afa32a0a0f13e865fa2e8104e442689005cd627/examples/build.py).
-A listed compiler target is not automatically a Brickwright machine or a
+A listed compiler target is not automatically a CrispWright machine or a
 qualified language/runtime combination.
 
-| ACK platform | Artifact / CPU / OS | Brickwright decision |
+| ACK platform | Artifact / CPU / OS | CrispWright decision |
 | --- | --- | --- |
 | `msdos86` | 8086 DOS `.COM`; optional small-model MZ exists upstream | First tier; retain tiny-model `.COM` for this service |
 | `cpm` | 8080 CP/M `.COM`, runnable on Z80 | First tier, **no floating point**; language/runtime gates remain per cell |
@@ -227,7 +227,7 @@ actual runtime dependencies; do not assume BASIC is integer-only by appearance.
 
 Use the FreeDOS and CWSDPMI media already pinned for the DOS386 guest. With
 the qualified ACK stack-loader release, run the Algol 68S rectangle lesson
-and a Fortran `REAL` arithmetic and formatting program in Brickwright and
+and a Fortran `REAL` arithmetic and formatting program in CrispWright and
 DOSBox. Retain the artifact hashes, exact output and exit statuses. The
 rectangle program must print `42`; exit zero alone previously passed even
 when the 386 model had discarded x87 operations.
@@ -343,7 +343,7 @@ are not part of the initial compiler service.
 | [brickwright](https://github.com/CrispStrobe/crispwright) | This plan, service contract, editor routes, capability evidence and source preservation |
 | [ack](https://github.com/CrispStrobe/ack/blob/default/doc/BRICKWRIGHT-PLAN.md) | Upstream tracking, compiler build/smoke helpers and narrowly justified backend/runtime fixes |
 | [brickwright-media-lab](https://github.com/CrispStrobe/brickwright-media-lab/blob/main/projects/ack/PLAN.md) | Reproducible source fixtures, build/run manifests, actual guest receipts and redistributable notices |
-| [bw-board](https://github.com/CrispStrobe/cw-board/blob/master/docs/ACK-LANGUAGE-PLAN.md) | CPU/ABI execution and bounded DOS/CP/M/DPMI evidence; no compiler dependency in the emulator core |
+| [cw-board](https://github.com/CrispStrobe/cw-board/blob/master/docs/ACK-LANGUAGE-PLAN.md) | CPU/ABI execution and bounded DOS/CP/M/DPMI evidence; no compiler dependency in the emulator core |
 | [crispbasic](https://github.com/CrispStrobe/crispbasic/blob/main/ACK-INTEGRATION.md) | BBC BASIC semantics, interpreter and C99 compiler; any future C89 lowering owned upstream |
 | [stc-compiler](https://github.com/CrispStrobe/stc-compiler/blob/main/docs/ACK-LANGUAGE-PLAN.md) | Existing GCC/SDCC/cc65 targets, explicit host APIs; avoid duplicate ACK service ownership |
 | [sb3-creator](https://github.com/CrispStrobe/sb3-creator/blob/main/docs/ACK-LANGUAGE-PLAN.md) | Future qualified language projections/readers and semantic refusal behavior |

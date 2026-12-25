@@ -38,7 +38,7 @@ const expected = {
 
 test('all twelve BASIC lessons run on the pinned ESP8266 with the expected UART and pin output',
     {skip: endpoint ? false : 'requires the open-runtime ESP8266 compiler endpoint'}, async () => {
-        const {createDebugTarget} = await import(pathToFileURL(join(packageSourceRoot('bw-board'), 'index.js')).href);
+        const {createDebugTarget} = await import(pathToFileURL(join(packageSourceRoot('cw-board'), 'index.js')).href);
         for (const {id, source} of lessons) {
             const suffix = id.slice('basic-esp8266-'.length);
             const response = await fetch(endpoint, {method: 'POST', headers: {

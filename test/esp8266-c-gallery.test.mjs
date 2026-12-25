@@ -89,7 +89,7 @@ test('ESP8266 exposes twelve localized direct C entries in its machine scope', (
 test('hosted ESP8266 C listings run on the board emulator with the expected UART and pins', {
     skip: process.env.BW_VERIFY_DIRECT_BOARD_C !== '1' && 'Set BW_VERIFY_DIRECT_BOARD_C=1 to run the hosted compiler'
 }, async t => {
-    const factory = await importPackageSource('bw-board/index.js');
+    const factory = await importPackageSource('cw-board/index.js');
     factory.registerAllDevices();
     const {target, format} = directCProfile('esp8266', true);
     for (const {id, source} of examples) {

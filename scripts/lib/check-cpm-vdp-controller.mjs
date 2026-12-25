@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {FUNSCII} from 'bw-board/funscii-font.js';
+import {FUNSCII} from 'cw-board/funscii-font.js';
 
 export async function checkCpmVdpController(vdp, {verifyDrive = false, failureImage} = {}) {
     await vdp.getByTestId('bw-file-menu-trigger').click();

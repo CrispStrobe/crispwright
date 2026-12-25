@@ -56,7 +56,7 @@ const UpdateImageHOC = function (WrappedComponent) {
             // Any time an image update is made, recalculate the bounds of the artwork
             setWorkspaceBounds();
             this.props.updateViewBounds(paper.view.matrix);
-            // Brickwright: the selected items are the same objects after a drag/scale/rotate, so
+            // CrispWright: the selected items are the same objects after a drag/scale/rotate, so
             // `selectedItems` keeps its identity and nothing that reads item GEOMETRY out of
             // redux re-renders — which would leave the properties panel showing stale numbers.
             // redrawSelectionBox is upstream's own signal for "same items, moved" (it hands out
@@ -141,7 +141,7 @@ const UpdateImageHOC = function (WrappedComponent) {
                 workspaceMask.remove();
             }
             const guideLayers = hideGuideLayers(true /* includeRaster */);
-            // Brickwright: the objects panel's eye is an editing aid, not a costume property —
+            // CrispWright: the objects panel's eye is an editing aid, not a costume property —
             // a Scratch costume has no notion of a hidden element. Reveal hidden items for the
             // duration of the export (before drawnBounds is read, so they still count towards
             // the costume's extent) and hide them again afterwards. Without this, hiding

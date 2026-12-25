@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: BSD-3-Clause
-import {BoardImpl} from 'bw-board/board.js';
-import {registerAllDevices} from 'bw-board/register-all.js';
-import {inferNetlist, checkWiring} from 'bw-board/infer-netlist.js';
-import {getDevice} from 'bw-board/devices.js';
-import {resolvePortableGpioController} from 'bw-board/portable-gpio.js';
-import {setEngine} from 'bw-circuit-ui/engine.js';
-import {Circuit} from 'bw-circuit-ui/model/circuit.js';
+import {BoardImpl} from 'cw-board/board.js';
+import {registerAllDevices} from 'cw-board/register-all.js';
+import {inferNetlist, checkWiring} from 'cw-board/infer-netlist.js';
+import {getDevice} from 'cw-board/devices.js';
+import {resolvePortableGpioController} from 'cw-board/portable-gpio.js';
+import {setEngine} from 'cw-circuit-ui/engine.js';
+import {Circuit} from 'cw-circuit-ui/model/circuit.js';
 import {compileCircuitProgram} from '../../overlay/scratch-gui/src/lib/bw-lang/compile-circuit-program.js';
 import {runAckCircuit} from '../../overlay/scratch-gui/src/lib/bw-lang/ack-circuit.js';
 import {createCrispBasicBoardHost} from '../../overlay/scratch-gui/src/lib/crispbasic-board-host.js';
@@ -35,7 +35,7 @@ async function fixture(bench, target = 'arduino-uno') {
     }};
 }
 
-export async function runBench(language, bench, verify = true, source, target = 'arduino-uno', expectedController, compileTimeoutMs) {
+export async function runBench(language, bench, verify = true, source, target = 'arduino-uno', expectedController, compileTimeoutMs, checkRetained = false) {
     const {board, runtime} = await fixture(bench, target);
     const mapping = resolvePortableGpioController(board);
     const terminal = pin => mapping.pinMap.find(entry =>
@@ -117,7 +117,7 @@ export async function runBench(language, bench, verify = true, source, target = 
         }
         if (isI2cBatch) {
             const scl = board.readPin(`uno.${terminal(19)}`), sda = board.readPin(`uno.${terminal(18)}`);
-            if (bench === 'ds3231' && (i2cEdges.at(-1)?.scl !== scl || i2cEdges.at(-1)?.sda !== sda))
+            if (['ds3231', 'at24c02'].includes(bench) && (i2cEdges.at(-1)?.scl !== scl || i2cEdges.at(-1)?.sda !== sda))
                 i2cEdges.push({scl, sda, time: Number(time) / 1000});
             if (scl && previousSda !== sda) {
                 if (!sda) {
@@ -229,8 +229,14 @@ export async function runBench(language, bench, verify = true, source, target = 
     } finally {
         clearInterval(presentationTimer);
     }
+    let retainedEeprom;
+    if (bench === 'at24c02' && checkRetained) {
+        board.setPower(false);
+        board.setPower(true);
+        retainedEeprom = Array.from(board.getDeviceState('eeprom').mem.slice(7, 17));
+    }
     return {status, text, led, visibleLed, edges, contact, maxVelocity, minVelocity, expander, display, expelledLed, safeDirection, braked,
-        repeatedStarts, rtcTimes, i2cEdges, dacReadings, eeprom, matrix, matrixPair, matrixRows, displayTest, adcCodes, adcVoltages, device, firstOledByte,
+        repeatedStarts, rtcTimes, i2cEdges, dacReadings, eeprom, retainedEeprom, matrix, matrixPair, matrixRows, displayTest, adcCodes, adcVoltages, device, firstOledByte,
         outputPatterns, keypadReleased, matrixFills, backlightLevels,
         elapsedMs: Number(board.getTime()) / 1e6, powered: board.powered,
         released: board.getPinStates().every(pin => pin.mode === 'input')};
@@ -290,7 +296,7 @@ export async function exerciseI2cFrames() {
     return result;
 }
 
-export async function stopBench(language, bench, target = 'arduino-uno') {
+export async function stopBench(language, bench, target = 'arduino-uno', expectedController) {
     const {board, runtime} = await fixture(bench, target);
     const signal = new AbortController();
     const reason = new DOMException('Stopped', 'AbortError');
@@ -301,7 +307,7 @@ export async function stopBench(language, bench, target = 'arduino-uno') {
     board.onChange(stop);
     let status;
     if (language === 'crispbasic') {
-        const runner = createCrispBasicRunner({circuit: {runtime}});
+        const runner = createCrispBasicRunner({circuit: {runtime, expectedController}});
         try { ({status} = await runner.run(crispBasicBenchSource(bench, false, true, target), {signal: signal.signal})); }
         finally { await runner.dispose(); }
     } else {

@@ -61,7 +61,7 @@ async function program (BASIC_SOURCE = BASIC) {
     assert.equal(out.success, true, out.error);
     const info = sdccSourceDebugInfo(out.listing, {source: {id: 'basic', digest: sourceDigest(BASIC)},
         imageText: out.hex, authoredFile: 'editor.bas', statementStride: STATEMENT_STRIDE});
-    const {createEmu8051Adapter, createEmu8051DebugTarget, BoardImpl} = await importPackageSource('bw-board/index.js');
+    const {createEmu8051Adapter, createEmu8051DebugTarget, BoardImpl} = await importPackageSource('cw-board/index.js');
     const core = await emu();
     const adapter = createEmu8051Adapter(core, {fosc: 11059200, part: 'stc89c52rc'});
     const board = new BoardImpl();

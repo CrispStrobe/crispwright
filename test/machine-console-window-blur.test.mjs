@@ -272,7 +272,7 @@ test('Controller host punctuation and layout-aware keys work in live OpenSE BASI
     skip: !process.env.BW_TEST_OPENSE_KEYBOARD && 'set BW_TEST_OPENSE_KEYBOARD=1 to fetch and boot the verified ROM'
 }, async () => {
     const [{createHash}, {createZ80Target}, {zxScreenText}] = await Promise.all([
-        import('node:crypto'), import('bw-board/z80-target-factory.js'), import('bw-board/zx-ula.js')
+        import('node:crypto'), import('cw-board/z80-target-factory.js'), import('cw-board/zx-ula.js')
     ]);
     const url = 'https://raw.githubusercontent.com/CrispStrobe/brickwright-media-lab/d748cf144b6c19a9817094d688b3c0f20e50f431/opense-basic/opense.rom';
     const response = await fetch(url, {signal: AbortSignal.timeout(20000)});

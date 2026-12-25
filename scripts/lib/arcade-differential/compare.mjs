@@ -1,4 +1,4 @@
-// Pure comparison of two recordings (original PXT vs Brickwright). No I/O.
+// Pure comparison of two recordings (original PXT vs CrispWright). No I/O.
 //
 // A recording is {status, samples:[{k,t,frame,sprites,score,life,globals}], frames:[{pix,palette}]}
 // where `frame` indexes `frames` (pixels are stored once per distinct frame).

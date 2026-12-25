@@ -12,6 +12,12 @@ static inline bool arcade_real_truthy(double value) {
     return value != 0 && !isnan(value);
 }
 
+static inline double arcade_real_pow(double base, double exponent) {
+    // JavaScript returns NaN in these cases where C's pow can return 1.
+    if (isnan(exponent) || (isinf(exponent) && fabs(base) == 1)) return NAN;
+    return pow(base, exponent);
+}
+
 static inline _Noreturn void arcade_invalid_enum_case(const char *source, int line) {
     fprintf(stderr, "%s:%d: Arcade enum result switch received an out-of-range value.\n", source, line);
     exit(EXIT_FAILURE);
@@ -20,6 +26,14 @@ static inline _Noreturn void arcade_invalid_enum_case(const char *source, int li
 static inline int32_t arcade_checked_number(int64_t value, const char *source, int line) {
     if (value < INT32_MIN || value > INT32_MAX) {
         fprintf(stderr, "%s:%d: Arcade integer result is outside the signed 32-bit subset.\n", source, line);
+        exit(EXIT_FAILURE);
+    }
+    return (int32_t)value;
+}
+
+static inline int32_t arcade_integer_argument(double value, const char *source, int line) {
+    if (!isfinite(value) || value < INT32_MIN || value > INT32_MAX || trunc(value) != value) {
+        fprintf(stderr, "%s:%d: Expected a signed 32-bit integer or null Arcade argument.\n", source, line);
         exit(EXIT_FAILURE);
     }
     return (int32_t)value;
@@ -85,12 +99,31 @@ struct arcade_scalar_state {
     bool defined;
 };
 
-static inline int32_t arcade_read_state(const struct arcade_scalar_state *state, const char *source, int line) {
-    if (!state->defined) {
+static inline void arcade_require_defined(bool defined, const char *source, int line) {
+    if (!defined) {
         fprintf(stderr, "%s:%d: Read an undefined Arcade scalar value.\n", source, line);
         exit(EXIT_FAILURE);
     }
+}
+
+static inline int32_t arcade_read_state(const struct arcade_scalar_state *state, const char *source, int line) {
+    arcade_require_defined(state->defined, source, line);
     return state->value;
+}
+
+struct arcade_real_state {
+    double value;
+    bool defined;
+};
+
+static inline double arcade_read_real_state(const struct arcade_real_state *state, const char *source, int line) {
+    arcade_require_defined(state->defined, source, line);
+    return state->value;
+}
+
+static inline void arcade_write_real_state(struct arcade_real_state *state, double value) {
+    state->value = value;
+    state->defined = true;
 }
 
 static inline void arcade_write_state(struct arcade_scalar_state *state, int32_t value) {
@@ -132,6 +165,24 @@ static inline double arcade_real_max(double a, double b) {
     return a >= b ? a : b;
 }
 
+static inline double arcade_degrees_to_radians(double degrees) {
+    return degrees * 3.141592653589793 / 180.0;
+}
+
+static inline double arcade_radians_to_degrees(double radians) {
+    return radians * 180.0 / 3.141592653589793;
+}
+
+/* The bundled MakeCode Darts helpers use degrees and a downward screen Y axis. */
+
+static inline double arcade_dart_x(double degrees, double magnitude) {
+    return magnitude * cos(arcade_degrees_to_radians(degrees));
+}
+
+static inline double arcade_dart_y(double degrees, double magnitude) {
+    return -magnitude * sin(arcade_degrees_to_radians(degrees));
+}
+
 static inline int32_t arcade_min(int32_t a, int32_t b) {
     return a < b ? a : b;
 }
@@ -152,7 +203,24 @@ static inline int32_t arcade_constrain(int32_t value, int32_t low, int32_t high)
     return value < low ? low : value > high ? high : value;
 }
 
+static inline double arcade_real_constrain(double value, double low, double high) {
+    return value < low ? low : value > high ? high : value;
+}
+
+static inline double arcade_real_map(double value, double from_low, double from_high, double to_low, double to_high) {
+    return ((value - from_low) * (to_high - to_low)) / (from_high - from_low) + to_low;
+}
+
 enum { ARCADE_LOOP_LIMIT = 10000, ARCADE_STARTUP_LOOP_LIMIT = 2000000 };
+
+// PXT's simulator allows 100 nested calls.
+enum { ARCADE_CALL_LIMIT = 100 };
+
+static inline void arcade_check_call_depth(unsigned depth, const char *source, int line) {
+    if (depth <= ARCADE_CALL_LIMIT) return;
+    fprintf(stderr, "%s:%d: Arcade procedures are nested more than %d calls deep.\n", source, line, ARCADE_CALL_LIMIT);
+    exit(EXIT_FAILURE);
+}
 
 static inline void arcade_loop_step(unsigned *remaining, bool startup, const char *source, int line) {
     if (!remaining || !*remaining) {

@@ -34,7 +34,7 @@ const newContext = async ({starterComplete = true} = {}) => {
     return {context, page};
 };
 const waitForVM = page => page.waitForFunction(() => {
-    const vm = window.__brickwrightStore?.getState?.()?.scratchGui?.vm;
+    const vm = window.__crispwrightStore?.getState?.()?.scratchGui?.vm;
     if (!vm?.runtime) return false;
     window.__vm = vm;
     return true;
@@ -151,7 +151,7 @@ try {
         .waitFor({state: 'visible', timeout: 15000});
     await page.getByRole('tab', {name: 'Code', exact: true}).click();
     const futureInfo = await openCodeInfo(page);
-    await futureInfo.getByText(/Brickwright project state v7 was not applied: preserved-not-applied/).waitFor({timeout: 15000});
+    await futureInfo.getByText(/CrispWright project state v7 was not applied: preserved-not-applied/).waitFor({timeout: 15000});
     await page.keyboard.press('Escape');
     const afterFuture = await projectKeys(page);
     if (JSON.stringify(afterFuture) !== JSON.stringify(beforeRefusal)) {
@@ -168,7 +168,7 @@ try {
         .waitFor({state: 'visible', timeout: 15000});
     await page.getByRole('tab', {name: 'Code', exact: true}).click();
     const invalidInfo = await openCodeInfo(page);
-    await invalidInfo.getByText(/Brickwright project state was not applied: invalid JSON/).waitFor({timeout: 15000});
+    await invalidInfo.getByText(/CrispWright project state was not applied: invalid JSON/).waitFor({timeout: 15000});
     await page.keyboard.press('Escape');
     const afterInvalid = await projectKeys(page);
     if (JSON.stringify(afterInvalid) !== JSON.stringify(beforeRefusal)) {

@@ -174,14 +174,14 @@ async function main () {
         console.log(`--eval: 1+1     -> ${got2 ? 'REPL answered 2 (live integer JS works)' : `unexpected: ${r1.slice(0, 40)}`}`);
         // The SAME REPL, a FLOAT expression: it answers 0, not 3.5, because the
         // RP2040 ROM soft-float table ('SF') this clean-room bootrom did not
-        // provide came back null WHEN THIS WAS WRITTEN; bw-board 8f46f2c has
+        // provide came back null WHEN THIS WAS WRITTEN; cw-board 8f46f2c has
         // since added a 21-entry table, so that is history, not a live claim. This is the N5-1 root cause, visible without
         // the disassembler — and the reason pinMode (which converts its numeric
         // arg through that broken soft-float) hangs. See docs/PICO-KALUMA-BOOT.md §2.
         // REPORT WHAT WAS OBSERVED, NOT A CAUSE. This line used to print
         // "ROM soft-float is broken (null SF table)" whenever the answer was 0
         // -- a FIXED STRING, not a detection. It never read the table. When
-        // bw-board 8f46f2c added a real 21-entry SF table the message went on
+        // cw-board 8f46f2c added a real 21-entry SF table the message went on
         // naming a null one, so the probe confidently reported a cause that had
         // stopped being true, at the moment someone was investigating that very
         // table.

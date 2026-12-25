@@ -6,7 +6,7 @@ import {openCodeActions} from './lib-code-actions.mjs';
 import {typeIntoEditor} from './lib/type-into-editor.mjs';
 
 const url = process.argv[2];
-assert.ok(url, 'Pass the assembled Brickwright URL.');
+assert.ok(url, 'Pass the assembled CrispWright URL.');
 const {createCompiler} = await loadAckCompiler();
 const compiler = createCompiler({baseURL: ackWasmBundle, timeoutMs: 90000});
 const images = [];

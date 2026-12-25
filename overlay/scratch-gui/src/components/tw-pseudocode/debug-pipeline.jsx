@@ -5,13 +5,13 @@ import React from 'react';
  * 5-stage pipeline diagram, the cycles-per-instruction breakdown, and the
  * cache and branch-predictor statistics of a program running in the debugger.
  *
- * WHAT IT SHOWS IS A MODEL, AND SAYS SO. bw-board's timing models
+ * WHAT IT SHOWS IS A MODEL, AND SAYS SO. cw-board's timing models
  * (uarch-pipeline.js, uarch-cache.js, uarch-predictor.js) read the stream of
  * instructions the functional core retires and charge cycles for them. They
  * never change what the program computes — the core stays the one Spike
  * checks — so turning this on changes the speed of the run, never its result.
  * The claim is agreement with the model's stated rules (hand-checked cycle
- * counts in bw-board's tests), not with any particular silicon.
+ * counts in cw-board's tests), not with any particular silicon.
  *
  * Data: the runner's `debugTiming(n)` → {config, stats, occupancy} from the
  * RISC-V debug target, read at render (the panel re-renders on every runner
@@ -21,7 +21,7 @@ import React from 'react';
  *
  * Self-contained on purpose: it imports nothing but React, so the DOM test
  * (test/debug-pipeline-view.test.mjs) renders the real component against a
- * real bw-board target.
+ * real cw-board target.
  */
 
 export const L10N = {
@@ -144,7 +144,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
 const DIAGRAM_CYCLES = 32;
 const DIAGRAM_ROWS = 14;
 
-/** The pane's settings → a bw-board PipelineModel config. */
+/** The pane's settings → a cw-board PipelineModel config. */
 export function pipelineConfig (s) {
     const cache = name => (CACHE_PRESET[s[name]] ? {...CACHE_PRESET[s[name]], replacement: s.replacement} : null);
     return {

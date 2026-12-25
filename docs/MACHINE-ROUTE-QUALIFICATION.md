@@ -127,7 +127,7 @@ publisher download and the pinned Media Lab copy had identical SHA-256
 digests. `DIR` listed `README.TXT` and returned to PCOMM. `VER` printed
 `Detected genuine PDOS-16`, then cleared VGA text memory. The CPU was still
 executing and no prompt returned within 25 seconds of host time. The
-failure therefore also occurs outside Brickwright. The precise guest or
+failure therefore also occurs outside CrispWright. The precise guest or
 firmware fault is still open.
 
 GW-BASIC rebuilds an edited worksheet, checks its output file, and runs it
@@ -372,7 +372,7 @@ The reopen workflow compiles on the hard disk, shuts down MINIX with
 ATA snapshot and fresh boot. The shutdown matters because it lets MINIX
 close the filesystem before the emulator stops.
 
-Earlier runs on the pinned image and `bw-board` revision `b63701e5`
+Earlier runs on the pinned image and `cw-board` revision `b63701e5`
 sometimes stalled at `sync` after a successful build. A separate trace saw
 the final two-sector ATA write complete with status `0x50` and no ATA
 error. Headless QEMU also reproduced the stall on the full publisher disk
@@ -385,7 +385,7 @@ set to the BIOS disk driver. The guest reported `bios-d0` and accepted a
 source-file write. One run printed a zero compiler exit status and did not
 return to the prompt within 50 seconds. In the other, a clean-disk `sync`
 returned, but the compile-and-sync chain did not reach its build marker
-within 65 seconds. The Brickwright CLI also booted with `bios-d0` on a
+within 65 seconds. The CrispWright CLI also booted with `bios-d0` on a
 copy of its verified prepared disk. It compiled and ran the program, which
 returned 42, then timed out after 120 seconds at `sync`.
 A follow-up in headless QEMU used a checksum-verified publisher disk with
@@ -396,13 +396,13 @@ A fresh QEMU boot from that copy invoked unclean-shutdown recovery and did
 not reach login within 65 seconds. The publisher's `/etc/fstab` sets both
 `root` and `usr` to `unknown`, and the recovery branch of `/etc/rc` tries
 to check those names and mount a separate `/usr`. This image has `/usr` on
-the root filesystem. Brickwright's headless runner likewise returned 42,
+the root filesystem. CrispWright's headless runner likewise returned 42,
 confirmed `sync` and accepted the ATA snapshot, then stopped at the same
 recovery sequence during the fresh boot.
 
-The orderly shutdown path passed in QEMU and in the Brickwright CLI at
+The orderly shutdown path passed in QEMU and in the CrispWright CLI at
 `b63701e5`. Both emulators booted the saved disk in a fresh machine, read
-the C source and ran the saved executable to exit status 42. In Brickwright,
+the C source and ran the saved executable to exit status 42. In CrispWright,
 the separate edited rebuild probe reached the guest shell but timed out
 before it returned 48, even with a new source and output filename. QEMU
 confirmed the new source write, then stalled during the build. A separate
@@ -419,7 +419,7 @@ to exit status 42. A new source and output filename compiled to exit status
 were present only beyond the first 4,000 bytes. Both the `update` and `cron`
 daemons were still running.
 
-On the Brickwright batch at `b75360488`, reading the whole first console page
+On the CrispWright batch at `b75360488`, reading the whole first console page
 also made the existing headless `persisted` case pass, including the edited
 build after reopening. The pinned CGA-compatible and VGA 386 targets latched
 a guest-written display start address of 80 character cells, but returned the

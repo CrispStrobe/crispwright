@@ -21,7 +21,7 @@ const requireUI = (() => {
     // no playwright, in which case the gate cannot run at all. Neither present is now a named
     // error rather than an ENOENT about a stranger's home directory.
     // gate-shapes-allow
-    for (const base of ['../package.json', '../../bw-circuit-ui/package.json']) {
+    for (const base of ['../package.json', '../../cw-circuit-ui/package.json']) {
         try { return createRequire(new URL(base, import.meta.url)); } catch { /* next */ }
     }
     throw new Error('no playwright host package found');
@@ -34,7 +34,7 @@ let chromium;
 try { ({ chromium } = requireUI('playwright')); }
 catch (error) {
     throw new Error('playwright is not installed for this gate: install it in the lite root ' +
-        `or in the sibling bw-circuit-ui checkout (${error && error.message})`);
+        `or in the sibling cw-circuit-ui checkout (${error && error.message})`);
 }
 
 const URL_ = process.env.PROOF_URL || 'http://localhost:8623/';
@@ -73,12 +73,12 @@ await page.addInitScript(() => {
 await page.goto(URL_, { waitUntil: 'load' });
 // the VM rides the redux store (no window.vm in this GUI build)
 await page.waitForFunction(() => {
-    const st = window.__brickwrightStore;
+    const st = window.__crispwrightStore;
     const vm = st && st.getState && st.getState().scratchGui && st.getState().scratchGui.vm;
     if (vm && vm.runtime) { window.__vm = vm; return true; }
     return false;
 }, { timeout: 60000 });
-pass('app loaded, vm reachable via __brickwrightStore');
+pass('app loaded, vm reachable via __crispwrightStore');
 
 // ---- get the program into the VM via the pseudocode importer ---------------
 // The importer lives under the Code tab (rendered but hidden until active).

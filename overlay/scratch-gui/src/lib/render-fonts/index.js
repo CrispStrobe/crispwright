@@ -1,6 +1,6 @@
 /* eslint-env browser */
 /**
- * Brickwright's fork of scratch-render-fonts' font table.
+ * CrispWright's fork of scratch-render-fonts' font table.
  *
  * WHY A FORK. Two of the seven faces upstream ships cannot be redistributed on
  * this bundle's terms, and both were found by reading each face's own `name`

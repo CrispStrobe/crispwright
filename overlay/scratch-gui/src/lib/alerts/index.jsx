@@ -141,7 +141,7 @@ const alerts = [
         level: AlertLevels.WARN
     },
     {
-        // Brickwright: "Save to Computer" failing. DISTINCT from `savingError`,
+        // CrispWright: "Save to Computer" failing. DISTINCT from `savingError`,
         // which belongs to the cloud-save flow and offers Download / Save-now
         // buttons that make no sense for a local export. This one is dismissible
         // and carries the real error text via `data.message`, because the whole
@@ -234,7 +234,7 @@ const alerts = [
         iconSpinner: true,
         level: AlertLevels.SUCCESS
     },
-    // Brickwright: a REFUSED sidecar. The reason line already exists — the Code
+    // CrispWright: a REFUSED sidecar. The reason line already exists — the Code
     // tab's status strip — but that is one tab's surface, and opening a project
     // changes the active tab, so the notice was written where the learner had
     // just stopped looking (measured 2026-09-02: the assertion found the right
@@ -257,7 +257,7 @@ const alerts = [
         content: (
             <FormattedMessage
                 defaultMessage="CrispWright could not open this project. Its workspace data was saved by a newer version."
-                description="Shown when a project's Brickwright sidecar is too new to apply"
+                description="Shown when a project's CrispWright sidecar is too new to apply"
                 id="gui.alerts.bwBundleRefusedFuture"
             />
         ),
@@ -271,7 +271,7 @@ const alerts = [
         content: (
             <FormattedMessage
                 defaultMessage="CrispWright could not open this project because its workspace data could not be read."
-                description="Shown when a project's Brickwright sidecar is malformed"
+                description="Shown when a project's CrispWright sidecar is malformed"
                 id="gui.alerts.bwBundleRefusedInvalid"
             />
         ),
@@ -285,7 +285,7 @@ const alerts = [
         content: (
             <FormattedMessage
                 defaultMessage="Browser storage refused this project's CrispWright data, so its circuit, code and widgets were not applied — what you had is still here."
-                description="Shown when browser storage rejects a project's Brickwright sidecar"
+                description="Shown when browser storage rejects a project's CrispWright sidecar"
                 id="gui.alerts.bwBundleRefusedStorage"
             />
         ),

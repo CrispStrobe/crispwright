@@ -5,7 +5,7 @@ import {spawnSync} from 'node:child_process';
 import {mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {FUNSCII} from 'bw-board/funscii-font.js';
+import {FUNSCII} from 'cw-board/funscii-font.js';
 import test from 'node:test';
 import {isSpectrumBasicCompileResponse} from '../scripts/lib/spectrum-basic-response.mjs';
 import {asmExamplesFor} from '../overlay/scratch-gui/src/lib/bw-asm/examples.js';

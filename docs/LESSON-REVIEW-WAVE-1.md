@@ -9,8 +9,8 @@ actually do that?** Two of the first three lessons ever put to this question fai
 `electricity-capacitor` asked for discharge observations from a charge-only bench).
 Both were revised to content version 2 before this pass began.
 
-Every number below came out of the engine the browser runs — `bw-circuit-ui`'s
-`Circuit.fromJSON` over a fully-registered `bw-board` — via `scripts/lesson-bench.mjs`.
+Every number below came out of the engine the browser runs — `cw-circuit-ui`'s
+`Circuit.fromJSON` over a fully-registered `cw-board` — via `scripts/lesson-bench.mjs`.
 None of it is arithmetic done on the side and reported as a measurement.
 `test/lesson-bench-claims.test.mjs` re-derives all of it on every run, so a verdict
 here cannot quietly stop being true.
@@ -171,14 +171,14 @@ intent is right; the app should emit `bw-circuit-changed` when the circuit chang
 only when the derived pin declarations do.
 
 Not fixed here because the fix belongs in `CircuitDesigner`, which is vendored from
-`bw-circuit-ui` and would be reverted by the next `npm run sync:circuitui`. Pinned by
+`cw-circuit-ui` and would be reverted by the next `npm run sync:circuitui`. Pinned by
 `test/lesson-bench-claims.test.mjs`, which fails when the behaviour changes so this
 document gets updated with it.
 
 ### 6. The ammeter contradicts itself on a transistor terminal — FIXED 2026-08-24
 
 `38-npn-switch` switches correctly. Base 0.0050 → 0.6957 V, collector 4.0146 → 0.07829 V,
-LED branch 0 → 6.6113 mA, LED brightness 0 → 0.33056 (re-measured 2026-11-24 on bw-board
+LED branch 0 → 6.6113 mA, LED brightness 0 → 0.33056 (re-measured 2026-11-24 on cw-board
 489ca7c6: exponential LEDs, 74d42338 — the released collector hangs on the LED's leakage). The `test` checkpoint asked the
 learner to "compare base voltage, **collector current**, and LED state" — and that middle
 reading is wrong. Taken through the real learner-facing path (`getMeterReading` in
@@ -202,7 +202,7 @@ this is a reporting defect, not a solver defect.
 current in the load resistor rather than on the transistor terminal, and said plainly why.
 Bumped to version 2.
 
-**Fixed at the source 2026-08-24** (bw-board `6df60a5`, vendored here), and the copy is
+**Fixed at the source 2026-08-24** (cw-board `6df60a5`, vendored here), and the copy is
 restored to version 3. Two separate faults, both in the *extraction* rather than the solve:
 
 - the BJT extraction always computed `beta * Ib`, ignoring the region. The stamp already
@@ -359,5 +359,5 @@ the path — and reverted afterwards.
 
 Two of its tests were named `OPEN DEFECT` and asserted that a defect **still reproduces**.
 Both have now fired: the ammeter defect was fixed at the source and the motor defect
-expired on its own. `test/wave-open-defects.test.mjs` pins both repairs, and bw-board's own
+expired on its own. `test/wave-open-defects.test.mjs` pins both repairs, and cw-board's own
 `test/wave-open-defects.test.mjs` holds the measurements.

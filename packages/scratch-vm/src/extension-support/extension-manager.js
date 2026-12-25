@@ -106,8 +106,8 @@ const builtinExtensions = {
     // upstream file); classified in scripts/spike/bundled-upstream.mjs.
     bwgpio: () => require('../extensions/crispstrobe/bwgpio'),
     circuit: () => require('../extensions/crispstrobe/circuit'),
-    // Vendored from the bw-board PACKAGE, not from CrispStrobe/extensions —
-    // bw-board ships this extension and Lite had carried a five-block copy of
+    // Vendored from the cw-board PACKAGE, not from CrispStrobe/extensions —
+    // cw-board ships this extension and Lite had carried a five-block copy of
     // its fourteen, so the panel offered lcd, oled, simplevga, keyboard,
     // bargraph and rgb widgets that no block could drive. The path is
     // unchanged because only the bundle's contents moved; see MAP in
@@ -445,7 +445,7 @@ class ExtensionManager {
             extensionURL = galleryURL;
         }
 
-        // Brickwright: a BARE ID that is not a builtin is a missing implementation,
+        // CrispWright: a BARE ID that is not a builtin is a missing implementation,
         // not a URL. Treating it as one spawned a sandbox worker whose
         // importScripts('<id>') 404'd as a page error on every project load
         // (id 'devices', example 53, 2026-08-10). Warn once, loudly, and skip —

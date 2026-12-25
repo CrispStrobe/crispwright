@@ -171,9 +171,9 @@ const sharedCpmLessons = codeExampleStage.filter(example =>
 
 const consoleLessons = [
     ['greeting', {
-        pascal: pascal("writeln('Hello, Brickwright!')"),
-        modula2: modula2('WriteString("Hello, Brickwright!"); WriteLn'),
-        'ack-basic': basic('PRINT "Hello, Brickwright!"', 'END')
+        pascal: pascal("writeln('Hello, CrispWright!')"),
+        modula2: modula2('WriteString("Hello, CrispWright!"); WriteLn'),
+        'ack-basic': basic('PRINT "Hello, CrispWright!"', 'END')
     }],
     ['rectangle-area', {
         pascal: pascal('w := 6; h := 7; writeln(w * h:1)', 'w, h: integer'),

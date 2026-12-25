@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {EventEmitter} from 'node:events';
 import {readFileSync} from 'node:fs';
-import {ControllerPanel} from 'bw-board/controller.js';
-import {ControllerExtension} from 'bw-board/controller-extension.js';
-import {bindPanelToBoard} from 'bw-board/controller-binding.js';
+import {ControllerPanel} from 'cw-board/controller.js';
+import {ControllerExtension} from 'cw-board/controller-extension.js';
+import {bindPanelToBoard} from 'cw-board/controller-binding.js';
 import {clearControllerPanel,connectControllerBoard,createWidgetButtonInputs,releaseMomentaryControls,
  exampleControllerNames, installControllerLayout, retireExampleController, serializeControllerPanel} from '../overlay/scratch-gui/src/lib/controller-inputs.js';
 class Events {

@@ -2,7 +2,7 @@
 /**
  * Two fingers pinch the FPGA gate canvas.
  *
- * The circuit designer's pinch was written and never attached (bw-circuit-ui
+ * The circuit designer's pinch was written and never attached (cw-circuit-ui
  * #50). The gate canvas is a different implementation - React Flow, whose
  * `zoomOnPinch` defaults to true - so it is BELIEVED to work. Believed is not
  * measured, and the integration around it could break it in ways the library

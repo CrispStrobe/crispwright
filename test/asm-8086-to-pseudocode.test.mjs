@@ -143,7 +143,7 @@ test('hand-written assembly is refused as foreign, with the reason, not lifted a
         const r = asm8086ToPseudocode(ex.source);
         assert.equal(r.ok, false, `${ex.id}: a stranger's program was "lifted"`);
         assert.equal(r.error.kind, 'foreign', `${ex.id}: refused for the wrong reason: ${r.error.message}`);
-        assert.match(r.error.message, /no Brickwright anchors/);
+        assert.match(r.error.message, /no CrispWright anchors/);
         assert.equal(r.stats.refused, 1);
         foreign++;
     }

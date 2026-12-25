@@ -8,7 +8,7 @@ import {importPackageSource} from './helpers/package-source.mjs';
  * whole way to an exit code, but through `compileC8086`, which wraps the
  * compiler's output in a `.COM` startup first. Neither answers the question
  * this file exists for: given the compiler's OWN output, unwrapped, does
- * `bw-board/i8086-asm.js`'s NASM front end read it, and when it does not, what
+ * `cw-board/i8086-asm.js`'s NASM front end read it, and when it does not, what
  * exactly does it name?
  *
  * That question had a written answer, and the answer was WRONG. Both
@@ -69,7 +69,7 @@ async function toolchain () {
 }
 
 const compiler = () => import(new URL('smallerc-wasm/compiler.js', L).href);
-const asmMod = () => importPackageSource('bw-board/i8086-asm.js');
+const asmMod = () => importPackageSource('cw-board/i8086-asm.js');
 
 /**
  * The corpus: every program `test/smallerc-wasm.test.mjs` compiles

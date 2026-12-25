@@ -58,7 +58,7 @@ try {
         localStorage.setItem('bw-debug-dock', 'arcade');
     });
     await page.goto(process.env.BW_BASE_URL || process.env.PROOF_URL || 'http://127.0.0.1:8620/', {waitUntil: 'domcontentloaded'});
-    await page.waitForFunction(() => window.__brickwrightStore?.getState()?.scratchGui?.vm);
+    await page.waitForFunction(() => window.__crispwrightStore?.getState()?.scratchGui?.vm);
     const editor = page.locator('[data-testid="bw-code-editor"] .cm-content');
     const codeTab = () => page.getByRole('tab', {name: 'Code', exact: true}).click();
     const blocksTab = async () => {
@@ -70,7 +70,7 @@ try {
         await page.getByRole('button', {name: '⇦ To blocks', exact: true}).click();
         await waitForBlocksLoaded(page);
         await page.waitForFunction(() => {
-            const vm = window.__brickwrightStore.getState().scratchGui.vm;
+            const vm = window.__crispwrightStore.getState().scratchGui.vm;
             return vm.extensionManager.isExtensionLoaded('arrays') && vm.extensionManager.isExtensionLoaded('arcade') &&
                 typeof vm.runtime._primitives.arrays_valueBinary === 'function' &&
                 typeof vm.runtime._primitives.arcade_controllerStep === 'function';
@@ -79,7 +79,7 @@ try {
     };
     await codeTab();
     await page.getByTestId('bw-device-select').selectOption('arcade');
-    await page.waitForFunction(() => window.__brickwrightStore.getState().scratchGui.vm.runtime.bwDeviceId === 'arcade');
+    await page.waitForFunction(() => window.__crispwrightStore.getState().scratchGui.vm.runtime.bwDeviceId === 'arcade');
     await editor.fill(source);
     await apply();
     // Identify a visible field by its block and assignment, then click its
@@ -108,7 +108,7 @@ try {
                 (!variable || b.getParent()?.getField('VARIABLE')?.getText() === variable));
             return (type === 'arcade_controllerStep' ? block?.getInputTargetBlock('AXIS') : block)?.getFieldValue(fieldName) === choice;
         }, {type, variable, fieldName, choice});
-        await page.waitForFunction(({blockId, fieldName, choice}) => window.__brickwrightStore.getState().scratchGui.vm.runtime.targets
+        await page.waitForFunction(({blockId, fieldName, choice}) => window.__crispwrightStore.getState().scratchGui.vm.runtime.targets
             .some(target => target.blocks._blocks[blockId]?.fields?.[fieldName]?.value === choice),
         {blockId: bounds.blockId, fieldName, choice});
         report.edits.push({type, variable, fieldName, before: bounds.before, choice});
@@ -129,22 +129,22 @@ try {
         // sprite. Observe a fresh final-instruction counter, independently of
         // the operand and position assertions below.
         const previousCompletion = await page.evaluate(() => {
-            const runtime = window.__brickwrightStore.getState().scratchGui.vm.runtime;
+            const runtime = window.__crispwrightStore.getState().scratchGui.vm.runtime;
             const variable = runtime.targets.flatMap(t => Object.values(t.variables))
                 .find(v => v.name.replace(/^(?:Game_)+/, '') === 'runComplete');
             return Number(variable?.value) || 0;
         });
         await page.locator('[class*="green-flag_green-flag"]').first().click();
         await page.waitForFunction(previous => {
-            const runtime = window.__brickwrightStore.getState().scratchGui.vm.runtime;
+            const runtime = window.__crispwrightStore.getState().scratchGui.vm.runtime;
             return runtime.targets.flatMap(t => Object.values(t.variables)).some(v =>
                 v.name.replace(/^(?:Game_)+/, '') === 'runComplete' && Number(v.value) > previous);
         }, previousCompletion);
-        const values = await page.evaluate(() => Object.fromEntries(window.__brickwrightStore.getState().scratchGui.vm.runtime.targets
+        const values = await page.evaluate(() => Object.fromEntries(window.__crispwrightStore.getState().scratchGui.vm.runtime.targets
             .flatMap(t => Object.values(t.variables)).map(v => [v.name.replace(/^(?:Game_)+/, ''), v.value])));
         const actual = Object.fromEntries(Object.keys(expected).map(name => [name, values[name]]));
         const position = await page.evaluate(() => {
-            const runtime = window.__brickwrightStore.getState().scratchGui.vm.runtime;
+            const runtime = window.__crispwrightStore.getState().scratchGui.vm.runtime;
             const actor = runtime.targets.flatMap(t => Object.values(t.variables)).find(v => v.name.replace(/^(?:Game_)+/, '') === 'actor');
             const sprite = runtime.bwArcadeDeviceState?.sprites?.[actor?.value];
             return sprite ? {x: sprite.x, y: sprite.y} : null;
@@ -164,7 +164,7 @@ try {
         // PXT controller.dy(step) is direction * step * this frame's delta time,
         // so a held Up reads -90 * frameDeltaTime, not a fixed -3 per 1/30 s.
         const held = await page.waitForFunction(() => {
-            const runtime = window.__brickwrightStore.getState().scratchGui.vm.runtime;
+            const runtime = window.__crispwrightStore.getState().scratchGui.vm.runtime;
             const dt = Number(runtime.bwArcadeDeviceState?.frameDeltaTime) || 0;
             const step = runtime.targets.flatMap(t => Object.values(t.variables))
                 .find(v => v.name.replace(/^(?:Game_)+/, '') === 'dynamicStep');
@@ -174,7 +174,7 @@ try {
         const heldUp = await held.jsonValue();
         report.dynamicController = {axis: 'Y', step: 90, heldUpResult: heldUp.value, frameDeltaTime: heldUp.dt};
     } finally { await page.mouse.up(); }
-    await page.waitForFunction(() => window.__brickwrightStore.getState().scratchGui.vm.runtime.targets
+    await page.waitForFunction(() => window.__crispwrightStore.getState().scratchGui.vm.runtime.targets
         .flatMap(t => Object.values(t.variables)).some(v => v.name.replace(/^(?:Game_)+/, '') === 'dynamicStep' && v.value === 0));
     await codeTab();
     await page.getByRole('button', {name: 'From blocks ⇨', exact: true}).click();

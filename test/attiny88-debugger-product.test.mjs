@@ -2,7 +2,7 @@
  * Product boundary for the Blinkenrocket-class ATtiny88 debugger.
  *
  * Upstream unit tests prove individual chip peripherals. This drives the
- * exact pinned package and the exact firmware route Brickwright ships, through
+ * exact pinned package and the exact firmware route CrispWright ships, through
  * the public factory and DebugTarget surface the panel consumes. It prevents a
  * future generic-AVR fallback from looking healthy while using a 328P map.
  */
@@ -16,7 +16,7 @@ import {packageSourceRoot} from './helpers/package-source.mjs';
 const ROOT = path.resolve(import.meta.dirname, '..');
 const fixture = JSON.parse(readFileSync(
     path.join(ROOT, 'test/fixtures/arduino-sketch-images.json'), 'utf8')).images.attiny88;
-const BW_BOARD = packageSourceRoot('bw-board');
+const BW_BOARD = packageSourceRoot('cw-board');
 const bw = await import(pathToFileURL(path.join(BW_BOARD, 'index.js')).href);
 (await import(pathToFileURL(path.join(BW_BOARD, 'register-all.js')).href)).registerAllDevices();
 

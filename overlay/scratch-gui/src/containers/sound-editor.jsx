@@ -64,7 +64,7 @@ class SoundEditor extends React.Component {
 
         this.redoStack = [];
         this.undoStack = [];
-        // Brickwright: History list names, parallel to the stacks.
+        // CrispWright: History list names, parallel to the stacks.
         this.undoLabels = [];
         this.redoLabels = [];
         this.stepLabel = null;
@@ -79,7 +79,7 @@ class SoundEditor extends React.Component {
         this.audioBufferPlayer = new AudioBufferPlayer(this.props.samples, this.props.sampleRate);
 
         document.addEventListener('keydown', this.handleKeyPress);
-        // Brickwright: the shared History waits for each sound step. Direct
+        // CrispWright: the shared History waits for each sound step. Direct
         // operations are refused while an encode or effect is in progress.
         this.unregisterUndo = registerUndoSurface('sounds', {
             label: 'Sounds',

@@ -32,10 +32,10 @@ sections below when PLAN.md and ROADMAP.md were restructured.
 
 Approved scope: develop a portable Logo implementation in the existing
 [CrispStrobe/pico-logo fork](https://github.com/CrispStrobe/pico-logo), with
-Brickwright as a consumer. The [Logo language plan](../docs/LOGO-LANGUAGE-PLAN.md)
+CrispWright as a consumer. The [Logo language plan](../docs/LOGO-LANGUAGE-PLAN.md)
 defines ownership, priorities, supported-profile decisions and acceptance.
 The fork owns the C runtime, native CLI, portable host API, WASM/SDL ports,
-standalone packaging and future compiler work. Brickwright owns exact-source
+standalone packaging and future compiler work. CrispWright owns exact-source
 Code integration, turtle rendering, the shared IDE/stepper adapter, simulator
 connections and Academy content. Use jslogo as a separately pinned Apache-2.0
 reference and evaluate its browser adapter; do not assume both dialects agree.
@@ -97,7 +97,7 @@ retain their contracts, and the optional Berkeley Logo guest remains separate.
 The initial Linux x86-64 CL01 text CLI and CL00 minimal-package slices are
 complete in merged supplier PR #2. The immutable [qualification receipt](https://github.com/CrispStrobe/pico-logo/blob/568ef32a4381db487248fb53e86aaf9c9a2d1c0b/docs/qualification/2026-12-03-portable-host.md)
 records local checks, package identity and limits. At that checkpoint,
-Brickwright had not adopted or pinned a runtime package. The native serial CL02 slice is now locally
+CrispWright had not adopted or pinned a runtime package. The native serial CL02 slice is now locally
 qualified in supplier [PR #4](https://github.com/CrispStrobe/pico-logo/pull/4),
 on implementation [`85c19ea8`](https://github.com/CrispStrobe/pico-logo/commit/85c19ea8342c0f9b31285ab151e50d611fc4b50a); the
 [session checkpoint](../docs/LOGO-LANGUAGE-PLAN.md#cl02-serial-session-supplier-checkpoint--3-december-2026)
@@ -114,12 +114,12 @@ archive with no supplier byte changes. Shared Code integration remains open.
 | CL01 | P0; pico-logo | Initial Linux x86-64 text CLI done: file/eval/source-stream modes, separate program input, deterministic startup, nonzero failures and actual-process semantic/error tests; source-bound local receipt above. Other hosts require separate qualification. |
 | CL02 | P1; pico-logo | Initial Linux x86-64 serial session slice locally qualified: fresh globals, explicit begin/end and borrowed devices, run-tagged output/errors, latched owner-thread Stop and cooperative poll/time/output limits. Repeated runs, cancellation and recovery pass; blocking external callbacks remain the host's responsibility. Browser input, concurrent execution and reentrancy are not qualified. |
 | CL03 | P1; pico-logo | Initial Linux Chromium standalone slice qualified: 13/13 real-browser scenarios, pinned Emscripten package, owned worker Stop/restart, bounded transport and local-only HTTP loading. Other browsers and consumer routes remain separate. |
-| CL04 | P0 consumer; Brickwright | Exact authored Logo in Code, console/turtle adapter and preserved save/reopen; integrate a qualified supplier without block conversion, stale output or regressions to existing guest launch. |
+| CL04 | P0 consumer; CrispWright | Exact authored Logo in Code, console/turtle adapter and preserved save/reopen; integrate a qualified supplier without block conversion, stale output or regressions to existing guest launch. |
 | CL05 | P1; supplier plus shared IDE adapter | Real source pause/continue/step, current line, frames/variables and breakpoints where supported; source/revision ownership, stale-state refusal, Stop/reset and nested-procedure checks. |
 | CL06 | P1; pico-logo | SDL desktop turtle, keyboard and supported sound; first native host, then each declared OS/architecture with graphics/input/close and clean-session evidence. |
 | CL07 | P1; supplier plus existing simulator/device owners | Versioned clock/GPIO/sensor/motor callbacks, deterministic simulation and safe Stop/reset; independently qualify each board/transport and physical execution claim. |
 | CL08 | P0/P1; pico-logo qualification | Curated corpus language/license selection, pinned jslogo reference and original/permissive fixtures; compare supported semantic cases and turtle command traces, report intentional dialect differences and unsupported cases. |
-| CL09 | P1; supplier and Brickwright exporters | Console/SDL executable bundles and offline web/PWA packages with source/runtime/assets/notices, integrity checks, clean extraction/relocation and launch; distinguish bundled interpretation from compiled Logo. |
+| CL09 | P1; supplier and CrispWright exporters | Console/SDL executable bundles and offline web/PWA packages with source/runtime/assets/notices, integrity checks, clean extraction/relocation and launch; distinguish bundled interpretation from compiled Logo. |
 | CL10 | P2; pico-logo compiler | Explicit supported Logo-to-JavaScript profile; independent semantic comparisons, source diagnostics and rejection of unsupported dynamic behavior; host API and execution limits retained. |
 | CL11 | P2; pico-logo compiler | Logo-to-C99 profile and native output through declared toolchains; recursion/scope/value/error semantics and exact compile/run tests, with no silent interpreter fallback presented as compilation. |
 | CL12 | P3; pico-logo and board owners | Compact bytecode/VM and selected MCU/retro profiles after measured capacity studies; validate image/version/instruction limits and real destination execution before advertising a target. |

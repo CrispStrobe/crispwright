@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {BoardImpl} from 'bw-board';
-import {registerAllDevices} from 'bw-board/register-all';
-import {createAvr8jsAdapter} from 'bw-board/avr8js-adapter.js';
+import {BoardImpl} from 'cw-board';
+import {registerAllDevices} from 'cw-board/register-all';
+import {createAvr8jsAdapter} from 'cw-board/avr8js-adapter.js';
 import {createCoupledSession,validateConnections} from '../overlay/scratch-gui/src/lib/bw-cad-circuit/session.js';
 registerAllDevices();
 const connections={version:1,cadDocumentId:'fixture',enabled:true,drives:[{partId:'motor',jointId:'axle'}]};

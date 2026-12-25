@@ -2,7 +2,7 @@
 // Source debugging for C and CrispBASIC on the RV32 console: the RISC-V call
 // and return encodings, line sites from a real GCC 8.3 line table (the
 // binutils 2.32 spelling stc-compiler's bundle prints), source breakpoints
-// and steps on bw-board's riscv32 target through the controller and machine
+// and steps on cw-board's riscv32 target through the controller and machine
 // the debug runner uses, the `lines` request of the compile contract, and
 // (with a RISC-V GCC installed) the reference service's lined build.
 import assert from 'node:assert/strict';
@@ -62,7 +62,7 @@ test('a GCC 8.3 line table gives one statement entry per BASIC line', () => {
 test('RV32 BASIC stops before each PRINT and steps by statement on the riscv32 target', async () => {
     const {firmwareLineDebugInfo, sourceDigest} = await import('../overlay/scratch-gui/src/lib/code-debug-info.js');
     const {createSourceDebugController} = await import('../overlay/scratch-gui/src/lib/bw-debug/source-debug-controller.js');
-    const BW_BOARD = packageSourceRoot('bw-board');
+    const BW_BOARD = packageSourceRoot('cw-board');
     const bw = await import(pathToFileURL(join(BW_BOARD, 'index.js')).href);
     const {image, sites} = fixture();
     const source = '10 FOR I = 1 TO 3\n20 PRINT I\n30 NEXT I\n40 END\n';
@@ -77,7 +77,7 @@ test('RV32 BASIC stops before each PRINT and steps by statement on the riscv32 t
     const controller = createSourceDebugController({info, target, machine: createRiscvSourceMachine(target),
         schedule: callback => setImmediate(callback)});
     const runToHalt = () => {
-        // bw-board#851 (in the pin): run() from a breakpoint leaves it first.
+        // cw-board#851 (in the pin): run() from a breakpoint leaves it first.
         target.run();
         for (let n = 0; n < 4000 && target.state() === 'running'; n++) target.runFor(2_000_000);
     };

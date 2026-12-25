@@ -20,7 +20,7 @@
  * flags it, so the caller still refuses.
  *
  * WHY THIS TEST IS HERMETIC. It builds its own git repository in a temp
- * directory from lite's OWN vendored `i8086-bios.asm`, so it needs no bw-board
+ * directory from lite's OWN vendored `i8086-bios.asm`, so it needs no cw-board
  * checkout and runs in CI, where `BW_BOARD_DIR` is never set.
  *
  * THE TWO COMMITS THAT BOTH REPRODUCE THE ROM DIFFER IN TEXT AND AGREE IN BYTES,

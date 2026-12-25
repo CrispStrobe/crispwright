@@ -166,7 +166,7 @@ test('ATmega168P has twelve unique lessons scoped to its own BASIC profile', asy
 
 test('all ATmega168P BASIC examples execute within the target flash and SRAM budgets',
     {skip: avrAvailable ? false : 'binary64 AVR GCC toolchain unavailable'}, async t => {
-        const {BoardImpl, createDebugTarget} = await import(pathToFileURL(join(packageSourceRoot('bw-board'), 'index.js')).href);
+        const {BoardImpl, createDebugTarget} = await import(pathToFileURL(join(packageSourceRoot('cw-board'), 'index.js')).href);
         const {Circuit} = await loadCircuitModel(fileURLToPath(new URL('..', import.meta.url)));
         const work = await workspace(t);
         const expectedSerial = {

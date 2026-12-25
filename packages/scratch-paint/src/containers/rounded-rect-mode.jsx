@@ -24,7 +24,7 @@ import RoundedRectModeComponent from '../components/rounded-rect-mode/rounded-re
 const ART_BOARD_UNITS_PER_COSTUME_UNIT = ART_BOARD_WIDTH / SVG_ART_BOARD_WIDTH;
 
 /**
- * Brickwright: upstream ships this container pointed at a stub tool that only logs
+ * CrispWright: upstream ships this container pointed at a stub tool that only logs
  * "not yet implemented", so it never needed colours or a cursor. Now that the tool is real
  * (helper/tools/rounded-rect-tool.js), this mirrors rect-mode.jsx, plus the corner radius.
  */

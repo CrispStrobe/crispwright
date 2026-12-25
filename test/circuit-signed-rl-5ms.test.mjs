@@ -10,7 +10,7 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..');
-const cli = path.join(root, 'node_modules/bw-circuit-ui/bin/bwc.mjs');
+const cli = path.join(root, 'node_modules/cw-circuit-ui/bin/bwc.mjs');
 const R = 1470, L = 0.073, DURATION = 0.005, DT = 1e-6, POINTS = 5000;
 const VOLTAGE_TOL = 1e-5, CURRENT_TOL = 1e-8;
 const TAU = L / R;

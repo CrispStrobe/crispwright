@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as board from 'bw-board/i8086-machine.js';
+import * as board from 'cw-board/i8086-machine.js';
 import {i8086VirtualHardware, i8086CanUseBreadboard, isI8086Rom} from
     '../overlay/scratch-gui/src/lib/bw-debug/i8086-media-hardware.js';
 

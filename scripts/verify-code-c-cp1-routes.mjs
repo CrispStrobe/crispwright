@@ -6,7 +6,7 @@ import {selectCodeLanguage} from './lib-code-actions.mjs';
 import {typeIntoEditor} from './lib/type-into-editor.mjs';
 
 const url = process.argv[2];
-assert.ok(url, 'Pass the URL of the assembled Brickwright frontend');
+assert.ok(url, 'Pass the URL of the assembled CrispWright frontend');
 const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
 const page = await browser.newPage({viewport: {width: 1650, height: 1050}, locale: 'en-US', serviceWorkers: 'block'});
 page.setDefaultTimeout(20000);
@@ -18,14 +18,14 @@ page.on('dialog', dialog => {
 });
 const errors = [];
 page.on('pageerror', error => errors.push(error.message));
-const source = '#include <stdio.h>\n\nint main(void) {\n    printf("%s\\n", "Hello, Brickwright!");\n    return 0;\n}';
+const source = '#include <stdio.h>\n\nint main(void) {\n    printf("%s\\n", "Hello, CrispWright!");\n    return 0;\n}';
 const picker = page.getByTestId('bw-device-select');
 const runOptions = page.getByTestId('bw-code-primary-run-options');
 const run = async id => {
     await runOptions.selectOption(id);
     await page.getByTestId(id).click();
 };
-const output = page.locator('[data-bw-stage-dock=controller]').getByText('Hello, Brickwright!', {exact: true});
+const output = page.locator('[data-bw-stage-dock=controller]').getByText('Hello, CrispWright!', {exact: true});
 try {
     await page.goto(url, {waitUntil: 'domcontentloaded'});
     await page.getByRole('tab', {name: 'Code', exact: true}).click();
@@ -33,8 +33,8 @@ try {
     await typeIntoEditor(page, source);
     await page.evaluate(() => {
         window.__cStageSpeech = null;
-        window.__brickwrightStore.getState().scratchGui.vm.runtime.on('SAY', (target, type, text) => {
-            if (text === 'Hello, Brickwright!') window.__cStageSpeech = {isStage: target.isStage, type};
+        window.__crispwrightStore.getState().scratchGui.vm.runtime.on('SAY', (target, type, text) => {
+            if (text === 'Hello, CrispWright!') window.__cStageSpeech = {isStage: target.isStage, type};
         });
     });
     if (!process.env.BW_TEST_CP1_ONLY) {

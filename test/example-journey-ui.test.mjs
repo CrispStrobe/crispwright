@@ -43,7 +43,7 @@ import {readPseudocodeImporterSource} from '../scripts/lib/pseudocode-importer-s
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const gui = join(repo, 'overlay/scratch-gui/src');
-const read = p => readFileSync(p.startsWith('bw-circuit-ui/') ? packageSourceFile(p) : join(gui, p), 'utf8');
+const read = p => readFileSync(p.startsWith('cw-circuit-ui/') ? packageSourceFile(p) : join(gui, p), 'utf8');
 
 test('the Code picker offers the Spectrum assembly lessons on both Spectrum models', () => {
     assert.match(readPseudocodeImporterSource(),
@@ -153,7 +153,7 @@ const assertCatalogTargets = source => {
 };
 
 test('Circuit examples stay general while Code keeps quick examples scoped to the chosen target', async () => {
-    const browser = code(read('bw-circuit-ui/components/ExamplesBrowser.jsx'));
+    const browser = code(read('cw-circuit-ui/components/ExamplesBrowser.jsx'));
     assert.ok(browser.length > 2000, 'the catalogue source did not load');
     assert.doesNotMatch(browser, /deviceCompat\s*\(|deviceCompatReason/);
 
@@ -295,15 +295,15 @@ test('U1-1: the active example reaches the Code tab from BOTH load paths', () =>
 });
 
 test('U1-3: one intro renderer, imported by both readers', () => {
-    const shared = code(read('bw-circuit-ui/intro-doc.jsx'));
+    const shared = code(read('cw-circuit-ui/intro-doc.jsx'));
     for (const sym of ['parseIntro', 'renderMarkdown', 'INTRO_L10N']) {
         assert.ok(new RegExp(`export (const|function) ${sym}\\b`).test(shared),
             `intro-doc does not export ${sym}`);
     }
-    const browser = code(read('bw-circuit-ui/components/ExamplesBrowser.jsx'));
+    const browser = code(read('cw-circuit-ui/components/ExamplesBrowser.jsx'));
     const button = code(read('components/menu-bar/example-intro-button.jsx'));
     for (const [name, src] of [['ExamplesBrowser', browser], ['example-intro-button', button]]) {
-        assert.match(src, /from '(?:\.\.?\/|bw-circuit-ui\/)intro-doc\.jsx'/,
+        assert.match(src, /from '(?:\.\.?\/|cw-circuit-ui\/)intro-doc\.jsx'/,
             `${name} does not import the shared intro module`);
         assert.ok(!/function (parseIntro|renderMarkdown)\b/.test(src),
             `${name} defines its own ${'parseIntro/renderMarkdown'} again. Two renderers for one `
@@ -346,8 +346,8 @@ test('nothing an edited file uses went missing when code moved between files', (
     // file still needs can. This walks every SCREAMING_CASE constant a file
     // mentions and requires it to be defined or imported there.
     const files = [
-        'bw-circuit-ui/components/ExamplesBrowser.jsx',
-        'bw-circuit-ui/intro-doc.jsx',
+        'cw-circuit-ui/components/ExamplesBrowser.jsx',
+        'cw-circuit-ui/intro-doc.jsx',
         'components/menu-bar/example-intro-button.jsx'
     ];
     const missing = [];
@@ -363,7 +363,10 @@ test('nothing an edited file uses went missing when code moved between files', (
             // runs, so a module path is empty by the time the matcher sees it.
             // Requiring one character made every import invisible and reported
             // four correctly-imported names as missing.
-            (src.match(/^import\s+[\s\S]*?from\s+['"][^'"]*['"]/gm) || [])
+            // `export {X} from` re-exports count too: the name is bound by the module it names
+            // (cw-circuit-ui's intro-doc re-exports LEVEL_MAX from its levels model).
+            [...(src.match(/^import\s+[\s\S]*?from\s+['"][^'"]*['"]/gm) || []),
+                ...(src.match(/^export\s*\{[^}]*\}\s*from\s+['"][^'"]*['"]/gm) || [])]
                 .flatMap(line => line.match(/\b[A-Z][A-Z0-9_]{3,}\b/g) || []));
         for (const name of used) {
             const defined = new RegExp(`(export )?(const|let|function|class)\\s+${name}\\b`).test(src);

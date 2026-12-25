@@ -144,7 +144,7 @@ direction the architecture (§3.1, last paragraph) says is wrong for the Robot L
 
 ### 1.5 The out-of-repo port model (Infra)
 
-`LegoLpf2ElectricalPort : LegoLpf2Port` (`LegoLpf2ElectricalPort.cs`, BSD-3, Brickwright
+`LegoLpf2ElectricalPort : LegoLpf2Port` (`LegoLpf2ElectricalPort.cs`, BSD-3, CrispWright
 contributors):
 
 - **Electrical identity.** Drives the ID1/ID2 GPIO lines like a UART device (`:45–56`); LPF2

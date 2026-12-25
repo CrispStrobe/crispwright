@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: BSD-3-Clause
 // Copyright (c) 2026 Brickwright contributors
-// Package only the source-built Brickwright firmware, never downloaded images.
+// Package only the source-built CrispWright firmware, never downloaded images.
 import {resolve, join} from 'node:path';
 import {mkdir, copyFile, readFile, writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';

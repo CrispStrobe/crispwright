@@ -1,19 +1,19 @@
 // Run a CrispBASIC program on the pinned, unmodified PicoBB firmware inside
-// bw-board's rp2040js RP2040 emulator, with a wired Circuit netlist, and
+// cw-board's rp2040js RP2040 emulator, with a wired Circuit netlist, and
 // observe what the emulated chip actually does.
 //
 // The evidence comes from the emulator, not from the BASIC program: pad
 // state changes are rp2040js GPIOPinState listener events stamped with the
 // emulator clock, the time origin is the CPU's own read of the RP2040 TIMER
 // (TIMERAWL) that the library performs when a run first uses it, electrical
-// effects are read from bw-board's circuit solver, and program output is the
-// UART0 transcript. The program is entered exactly as Brickwright's Pico
+// effects are read from cw-board's circuit solver, and program output is the
+// UART0 transcript. The program is entered exactly as CrispWright's Pico
 // route types it: one line per PicoBB prompt, then RUN.
 import {picoBasicProfileCommands} from '../../overlay/scratch-gui/src/lib/bw-machines/pico-basic-source.js';
-import {parseUF2, FLASH_BASE} from 'bw-board/uf2.js';
-import {createRp2040jsAdapter} from 'bw-board/rp2040js-adapter.js';
-import {BoardImpl} from 'bw-board/board.js';
-import {registerBoardKinds} from 'bw-board/devices/board-kinds.js';
+import {parseUF2, FLASH_BASE} from 'cw-board/uf2.js';
+import {createRp2040jsAdapter} from 'cw-board/rp2040js-adapter.js';
+import {BoardImpl} from 'cw-board/board.js';
+import {registerBoardKinds} from 'cw-board/devices/board-kinds.js';
 import {GPIOPinState} from 'rp2040js';
 import {crispBasicPicoProgram, PICOBB_CRISPBASIC_PINS} from
     '../picobb/picobb-library.mjs';

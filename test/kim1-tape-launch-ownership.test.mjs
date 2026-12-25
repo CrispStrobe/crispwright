@@ -43,7 +43,7 @@ function fixture () {
             const part = {params: {program: tape.program}};
             runtime.circuitModel.getPart = () => part;
             runtime.circuitBoard = board;
-            window.dispatchEvent(new Event('bw-board-ready'));
+            window.dispatchEvent(new Event('cw-board-ready'));
         },
         advance () {
             for (const [timer, callback] of [...timers]) {

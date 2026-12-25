@@ -13,11 +13,11 @@ const wait=predicate=>page.waitForFunction(predicate,null,{polling:100,timeout:1
 await page.addInitScript(()=>{localStorage.setItem('bw-starter-v1-complete','1');localStorage.setItem('bw-cad-enabled','1');});
 const flavor=`${engine===webkit?'webkit':'chromium'}-${process.argv.includes('--firmware')?'firmware':'blocks'}`;
 const out='artifacts/circuit-cad';await mkdir(out,{recursive:true});
-const pulse=setInterval(()=>page.evaluate(()=>window.__brickwrightStore?.getState()?.scratchGui?.vm?.runtime?.cadCircuitSimulation?.state()).then(s=>console.log('progress',s?.phase,s?.time,s?.error)).catch(()=>{}),10000);
+const pulse=setInterval(()=>page.evaluate(()=>window.__crispwrightStore?.getState()?.scratchGui?.vm?.runtime?.cadCircuitSimulation?.state()).then(s=>console.log('progress',s?.phase,s?.time,s?.error)).catch(()=>{}),10000);
 try{
  await page.goto(url,{waitUntil:'commit'});
  // The CAD bridges (runtime.cadCircuitSimulation) install from a lazy chunk after first paint (lib/bw-cad-host.js).
- await wait(()=>window.__brickwrightStore?.getState()?.scratchGui?.vm?.runtime?.cadCircuitSimulation);
+ await wait(()=>window.__crispwrightStore?.getState()?.scratchGui?.vm?.runtime?.cadCircuitSimulation);
  console.log('GUI ready');
  await page.getByRole('tab',{name:'CAD',exact:true}).click();await wait(()=>window.__bwCad?.editor);
  if(process.argv.includes('--presets')){
@@ -100,22 +100,22 @@ try{
  await wait(()=>window.__bwCad?.editor.session.state.document.id==='robot-tt-rover');
  console.log('Demo CAD loaded');
  await page.getByRole('tab',{name:'Circuit',exact:true}).click();
- await wait(()=>window.__brickwrightStore.getState().scratchGui.vm.runtime.circuitBoard?.parts.some(p=>p.id==='left'));
+ await wait(()=>window.__crispwrightStore.getState().scratchGui.vm.runtime.circuitBoard?.parts.some(p=>p.id==='left'));
  await page.getByRole('tab',{name:'CAD',exact:true}).click();await page.evaluate(()=>window.__bwCad.editor.whenIdle());
- await page.evaluate(()=>{window.__coupledMaxEncoder=0;window.addEventListener('bw-cad-circuit-status',()=>{const r=window.__brickwrightStore.getState().scratchGui.vm.runtime,b=r.circuitBoard,count=b?.getDeviceState('left')?.count;if(Number.isFinite(count))window.__coupledMaxEncoder=Math.max(window.__coupledMaxEncoder,count);});});
+ await page.evaluate(()=>{window.__coupledMaxEncoder=0;window.addEventListener('bw-cad-circuit-status',()=>{const r=window.__crispwrightStore.getState().scratchGui.vm.runtime,b=r.circuitBoard,count=b?.getDeviceState('left')?.count;if(Number.isFinite(count))window.__coupledMaxEncoder=Math.max(window.__coupledMaxEncoder,count);});});
  const before=await page.evaluate(()=>window.__bwCad.editor.session.serialize());
  if(process.argv.includes('--firmware')){await settings.click();await panel.getByLabel('Program runner').selectOption('firmware');await panel.getByRole('button',{name:'Close program settings'}).click();}
  await page.getByTestId('bw-cad-run').click();
- await wait(()=>['running','error'].includes(window.__brickwrightStore.getState().scratchGui.vm.runtime.cadCircuitSimulation.state().phase));
- let state=await page.evaluate(()=>window.__brickwrightStore.getState().scratchGui.vm.runtime.cadCircuitSimulation.state());
+ await wait(()=>['running','error'].includes(window.__crispwrightStore.getState().scratchGui.vm.runtime.cadCircuitSimulation.state().phase));
+ let state=await page.evaluate(()=>window.__crispwrightStore.getState().scratchGui.vm.runtime.cadCircuitSimulation.state());
  assert.equal(state.phase,'running',state.error);console.log('Shared simulation running');
- await wait(()=>window.__brickwrightStore.getState().scratchGui.vm.runtime.cadCircuitSimulation.state().time>.2);
+ await wait(()=>window.__crispwrightStore.getState().scratchGui.vm.runtime.cadCircuitSimulation.state().time>.2);
  console.log('Electrical and mechanical feedback active');
  await page.getByRole('tab',{name:'Code',exact:true}).click();
  // The Scout's encoders give 2 pulses per motor revolution: allow up to 6 s of simulated time for 8 edges.
- await wait(()=>{const r=window.__brickwrightStore.getState().scratchGui.vm.runtime,s=r.cadCircuitSimulation.state();return (s.time>2.5&&(r.circuitBoard?.getDeviceState('left')?.count||0)>=8) || s.time>6 || s.phase!=='running';});
+ await wait(()=>{const r=window.__crispwrightStore.getState().scratchGui.vm.runtime,s=r.cadCircuitSimulation.state();return (s.time>2.5&&(r.circuitBoard?.getDeviceState('left')?.count||0)>=8) || s.time>6 || s.phase!=='running';});
  const result=await page.evaluate(()=>{
-  const runtime=window.__brickwrightStore.getState().scratchGui.vm.runtime,b=runtime.circuitBoard,s=runtime.cadCircuitSimulation.state(),f=window.__bwCad.editor.simulation.snapshot();
+  const runtime=window.__crispwrightStore.getState().scratchGui.vm.runtime,b=runtime.circuitBoard,s=runtime.cadCircuitSimulation.state(),f=window.__bwCad.editor.simulation.snapshot();
   return {state:s,frame:f,encoder:b.getDeviceState('left').count,peakEncoder:window.__coupledMaxEncoder,source:window.__bwCad.editor.session.serialize(),pins:b.getPinStates(),stc:runtime.stc,parts:b.parts.map(p=>({id:p.id,kind:p.kind,params:p.params})),voltages:[...b.nodeVoltages]};
  });
  await writeFile(`${out}/latest-debug.json`,JSON.stringify(result,null,2));
@@ -124,12 +124,12 @@ try{
  await page.evaluate(()=>window.dispatchEvent(new CustomEvent('bw-open-cad')));
  await controls.waitFor({state:'visible'});
  await controls.getByRole('button',{name:'Stop program',exact:true}).click({force:true});
- const stopped=await page.evaluate(()=>{const r=window.__brickwrightStore.getState().scratchGui.vm.runtime;return {powered:r.circuitBoard.powered,t:String(r.circuitBoard.timeNs),clock:!!r.bwProgramClock};});
+ const stopped=await page.evaluate(()=>{const r=window.__crispwrightStore.getState().scratchGui.vm.runtime;return {powered:r.circuitBoard.powered,t:String(r.circuitBoard.timeNs),clock:!!r.bwProgramClock};});
  assert.equal(stopped.powered,false);assert.equal(stopped.clock,false);
- await new Promise(r=>setTimeout(r,100));assert.equal(await page.evaluate(()=>String(window.__brickwrightStore.getState().scratchGui.vm.runtime.circuitBoard.timeNs)),stopped.t);
+ await new Promise(r=>setTimeout(r,100));assert.equal(await page.evaluate(()=>String(window.__crispwrightStore.getState().scratchGui.vm.runtime.circuitBoard.timeNs)),stopped.t);
  await page.evaluate(()=>window.__bwCad.editor.frame());
  await page.screenshot({path:`${out}/${flavor}-coupled.png`,animations:'disabled',timeout:10000});
  await controls.getByRole('button',{name:'Reset simulation',exact:true}).click({force:true});assert.equal(await page.evaluate(()=>window.__bwCad.editor.simulation.snapshot().time),0);
  delete result.source;await writeFile(`${out}/${flavor}-result.json`,JSON.stringify({...result,stopped,errors},null,2));
  assert.deepEqual(errors,[]);console.log('PASS physical chassis, encoder feedback, immutable source, stop and reset');
-} catch(e){console.error(await page.evaluate(()=>({status:window.__brickwrightStore?.getState()?.scratchGui?.vm?.runtime?.cadCircuitSimulation?.state(),clock:(()=>{const c=window.__brickwrightStore?.getState()?.scratchGui?.vm?.runtime?.bwProgramClock;return c?{owedMs:c.owedMs,programMs:c.programMs,simulatedMs:c.simulatedMs,stats:c.stats,pace:c._pace,timers:[...c._timers.values()].map(t=>({due:t.due,every:t.every}))}:null;})(),alerts:[...document.querySelectorAll('[role="alert"]')].map(e=>e.textContent)})).catch(()=>null));await page.screenshot({path:`${out}/failure.png`,timeout:10000}).catch(()=>{});throw e;}finally{clearInterval(pulse);await browser.close();}
+} catch(e){console.error(await page.evaluate(()=>({status:window.__crispwrightStore?.getState()?.scratchGui?.vm?.runtime?.cadCircuitSimulation?.state(),clock:(()=>{const c=window.__crispwrightStore?.getState()?.scratchGui?.vm?.runtime?.bwProgramClock;return c?{owedMs:c.owedMs,programMs:c.programMs,simulatedMs:c.simulatedMs,stats:c.stats,pace:c._pace,timers:[...c._timers.values()].map(t=>({due:t.due,every:t.every}))}:null;})(),alerts:[...document.querySelectorAll('[role="alert"]')].map(e=>e.textContent)})).catch(()=>null));await page.screenshot({path:`${out}/failure.png`,timeout:10000}).catch(()=>{});throw e;}finally{clearInterval(pulse);await browser.close();}

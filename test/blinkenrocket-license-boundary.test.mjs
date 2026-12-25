@@ -46,7 +46,7 @@ test('debugger feeds the permissive modem encoder into the circuit instead of em
         'overlay/scratch-gui/src/lib/bw-debug/debug-runner.js'), 'utf8');
     const panel = readFileSync(path.join(root,
         'overlay/scratch-gui/src/components/tw-pseudocode/debug-panel.jsx'), 'utf8');
-    assert.match(runner, /'bw-board\/blinkenrocket-modem\.js'/);
+    assert.match(runner, /'cw-board\/blinkenrocket-modem\.js'/);
     assert.match(runner, /runner\.sendBlinkenrocket = async/);
     assert.match(runner, /setPartParam\('modemIn', 'start', start\)/);
     assert.match(panel, /data-testid="bw-blinkenrocket-modem"/);

@@ -2,7 +2,7 @@
 //
 // WHY THIS EXISTS, AND WHY IT IS SEPARATE FROM THE PROVENANCE GATE.
 // test/i8086-bios-provenance.test.mjs proves the 64K image came from a named
-// bw-board sha, assembled by the assembler this tree vendors. It says nothing
+// cw-board sha, assembled by the assembler this tree vendors. It says nothing
 // about whether the bytes WORK, and it cannot: a hash is a hash. That gap is
 // not hypothetical. Until 2026-09-06 exactly three files in the tree referenced
 // the ROM -- rom-paths-exist.test.mjs (checks the string against the filesystem),
@@ -15,7 +15,7 @@
 // So the shipped BIOS had never been executed by anything but a user, and that
 // is how it sat SEVEN bios.asm commits behind the pin with every gate green.
 // This file executes it, against lite's own vendored i8086-machine.js,
-// i8086-asm.js and upd765.js. Nothing here comes from bw-board.
+// i8086-asm.js and upd765.js. Nothing here comes from cw-board.
 //
 // WHAT IT PINS. Two things a hash cannot see:
 //
@@ -53,14 +53,14 @@
 // source that built it, or it is testing the source. So POST runs with NO media
 // -- which reaches HLT deterministically and attempts no boot -- and the disk is
 // inserted afterwards, before the INT 13h call that makes the driver probe.
-// That needs no `int19` label and no bw-board checkout.
+// That needs no `int19` label and no cw-board checkout.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {resolve, dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {I8086Machine, PCXT8086} from 'bw-board/i8086-machine.js';
-import {assembleRaw} from 'bw-board/i8086-asm.js';
+import {I8086Machine, PCXT8086} from 'cw-board/i8086-machine.js';
+import {assembleRaw} from 'cw-board/i8086-asm.js';
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const ROM = new Uint8Array(readFileSync(join(repo, 'overlay/scratch-gui/static/roms/i8086-bios.bin')));

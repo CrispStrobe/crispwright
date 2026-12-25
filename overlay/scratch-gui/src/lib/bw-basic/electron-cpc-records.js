@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
-import {BbcZ80Runner} from 'bw-board/bbc-z80-runner.js';
+import {BbcZ80Runner} from 'cw-board/bbc-z80-runner.js';
 
 // Both ROMs use BBCZ80 records. Let BBCBASIC.COM tokenise the whole file
 // then ask for its bounds in direct mode instead of executing it on CP/M.

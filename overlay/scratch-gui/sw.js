@@ -1,4 +1,4 @@
-/* Brickwright PWA service worker.
+/* CrispWright PWA service worker.
  *
  * ## The bug this was rewritten to fix (2026-08-09)
  *

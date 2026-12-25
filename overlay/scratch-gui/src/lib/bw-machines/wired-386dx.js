@@ -5,11 +5,14 @@ export const WIRED_386DX_LESSON = 'i80386dx-memory';
 export const WIRED_386DX_COM1_LESSON = 'i80386dx-com1';
 
 export const loadWired386DXBoardModule = () => import(
-    /* webpackChunkName: "bw-board" */ 'bw-board/experimental/i80386dx-memory-board.js');
+    /* webpackChunkName: "cw-board" */ 'cw-board/experimental/i80386dx-memory-board.js');
 const loadWired386DXEditorModule = () => import(
-    /* webpackChunkName: "bw-circuit-ui" */ 'bw-circuit-ui/model/i80386dx-wired-lesson.js');
+    /* webpackChunkName: "cw-circuit-ui" */ 'cw-circuit-ui/model/i80386dx-wired-lesson.js');
 
 export const wired386DXEchoROM = board => Reflect.get(board, 'createI80386DXCOM1EchoROM');
+
+// Runs breadboarded and changed circuits. Older engine pins lack it.
+export const wired386DXCircuitBoard = board => Reflect.get(board, 'createI80386DXCircuitBoard');
 
 export const hasWired386DXCOM1 = (board, editor) =>
     typeof wired386DXEchoROM(board) === 'function' && typeof Reflect.get(editor, 'WIRED_386DX_COM1') === 'string';
@@ -24,7 +27,7 @@ async function loadWired386DXDocument (lesson) {
         loadWired386DXBoardModule(),
         loadWired386DXEditorModule(),
         // fromJSON resolves the PGA terminal names at load time.
-        import(/* webpackChunkName: "bw-circuit-ui" */ 'bw-circuit-ui/model/sidecar-loader.js')
+        import(/* webpackChunkName: "cw-circuit-ui" */ 'cw-circuit-ui/model/sidecar-loader.js')
     ]);
     if (lesson === WIRED_386DX_COM1_LESSON && !hasWired386DXCOM1(board, editor)) {
         throw new Error('This build does not include the wired 386DX COM1 lesson.');

@@ -2,7 +2,7 @@
  * `makecode run` for a program with several boards: every board is its own
  * emulated machine, and their radios share one simulated air.
  *
- * THE BOARDS. bw-board's `microbit-v1` and `calliope-mini-v1`: an nRF51822 with
+ * THE BOARDS. cw-board's `microbit-v1` and `calliope-mini-v1`: an nRF51822 with
  * Nordic's S110 SoftDevice emulated at its API, so only the application region
  * of each `.hex` is loaded (as for one board, lib/makecode-run.mjs). The air
  * is the engine's `AirBus`; each machine joins it under its board's name.
@@ -22,9 +22,9 @@ import {loadEngine, v1Section} from './makecode-run.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const GUI = path.join(ROOT, 'packages', 'scratch-gui');
-const bwBoard = rel => import(pathToFileURL(path.join(GUI, 'node_modules', 'bw-board', 'src', rel)).href);
+const bwBoard = rel => import(pathToFileURL(path.join(GUI, 'node_modules', 'cw-board', 'src', rel)).href);
 
-/** MakeCode target -> the bw-board board that models it. */
+/** MakeCode target -> the cw-board board that models it. */
 export const BOARD_OF_TARGET = {microbit: 'microbit-v1', calliopemini: 'calliope-mini-v1'};
 
 /** Lines worth reporting beside serial and the matrix, per board model. */
@@ -34,10 +34,10 @@ export const BOARD_LINES = {
 
 const BUTTONS = {a: 'button_a', b: 'button_b'};
 
-/** The installed bw-board or engine cannot run several boards on one air. */
+/** The installed cw-board or engine cannot run several boards on one air. */
 export class BoardsUnsupported extends Error {
     constructor (what) {
-        super(`${what} — this needs a bw-board with the Calliope mini board and the shared radio air`);
+        super(`${what} — this needs a cw-board with the Calliope mini board and the shared radio air`);
         this.code = 'NO_BOARDS_MODEL';
     }
 }
@@ -101,11 +101,11 @@ export async function runBoards ({boards, seconds = 5, sliceMs = 50, presses = [
     const {createDebugTarget} = await bwBoard('debug-target-factory.js');
     const {LABWIRED_CATALOG, LABWIRED_BOARDS} = await bwBoard('labwired-catalog.js');
     if (typeof wasm.AirBus !== 'function') throw new BoardsUnsupported('the synced engine has no shared radio air');
-    // An older bw-board ignores `labAir` without a word, and every board would
+    // An older cw-board ignores `labAir` without a word, and every board would
     // sit on a private air: a pair that runs and never hears each other. The
-    // Calliope mini board entered bw-board after the shared air did, so its
+    // Calliope mini board entered cw-board after the shared air did, so its
     // presence is the marker that the option is honoured.
-    if (!LABWIRED_BOARDS['calliope-mini-v1']) throw new BoardsUnsupported('the installed bw-board predates the shared radio air');
+    if (!LABWIRED_BOARDS['calliope-mini-v1']) throw new BoardsUnsupported('the installed cw-board predates the shared radio air');
     const air = sharedAir ? new wasm.AirBus() : null;
     const emit = e => { if (onEvent) onEvent(e); };
 

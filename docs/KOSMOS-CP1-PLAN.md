@@ -1,6 +1,6 @@
 # Kosmos CP1 integration plan
 
-Date: 2026-11-24. Owner: Brickwright CP1 implementation lane.
+Date: 2026-11-24. Owner: CrispWright CP1 implementation lane.
 Primary feature branch: `feat/kosmos-cp1-20261124`.
 Status: accepted implementation plan; progress is recorded in `KOSMOS-CP1-PROGRESS.md`.
 
@@ -37,7 +37,7 @@ The CPU runs the ROM; the CP1 machine maps the 8155 bus and pins; the circuit so
 
 Follow Lite's existing `test/b8-one-board-per-run.test.mjs` ownership contract. Do not implement a second CP1 interpreter in the panel.
 
-## 2. Device models in bw-board
+## 2. Device models in cw-board
 
 ### Reference selection
 
@@ -54,7 +54,7 @@ Sources:
 - https://github.com/asig/kosmos-cp1
 - https://github.com/lambdamikel/kosmos-cp1-emulator
 
-Prefer independently authored JavaScript matching bw-board's existing small-core style. WASM extraction is possible but incurs framework/dependency work. A compact CP1-specific oracle does not establish complete generic 8049 or 8155 support.
+Prefer independently authored JavaScript matching cw-board's existing small-core style. WASM extraction is possible but incurs framework/dependency work. A compact CP1-specific oracle does not establish complete generic 8049 or 8155 support.
 
 ### CPU scope
 
@@ -68,7 +68,7 @@ Implement 256 x 8 RAM, two eight-bit ports, one six-bit port, command/status reg
 
 The machine, not the generic CPU, owns CP1 chip selection and wiring. Writes reach every selected 8155. Distinguish power-on, CPU reset, and peripheral reset, preserving firmware-driven RAM clearing as observable behavior.
 
-[MAME PR #16967](https://github.com/mamedev/mame/pull/16967), opened 2026-11-21 and still open at planning time, reports 12.6 million compared instructions and fixes for timer-interrupt entry cost and simultaneous 8155 writes. These are upstream-reported results, not Brickwright qualification. Known ROMs differ in keyboard reads (`IN A,P2` versus `MOVD A,P4`). Test both identified variants before claiming both.
+[MAME PR #16967](https://github.com/mamedev/mame/pull/16967), opened 2026-11-21 and still open at planning time, reports 12.6 million compared instructions and fixes for timer-interrupt entry cost and simultaneous 8155 writes. These are upstream-reported results, not CrispWright qualification. Known ROMs differ in keyboard reads (`IN A,P2` versus `MOVD A,P4`). Test both identified variants before claiming both.
 
 ### Proposed modules
 
@@ -172,7 +172,7 @@ This original seven-cell program was smoke-tested against the external browser r
 | 005 | VZG 200 | 03.200 | Request another delay |
 | 006 | SPU 0 | 09.000 | Repeat |
 
-Connect an appropriate LED driver/current-limiting circuit and scope probe. Reference observation: Port 2 alternated 255/254, with transition intervals approximately 225.6-226.0 ms including firmware/program overhead. This was not physical-hardware timing or Brickwright qualification. ROM SHA1: `ff4befcf82a664950186d3af1843fdef70d2209f`.
+Connect an appropriate LED driver/current-limiting circuit and scope probe. Reference observation: Port 2 alternated 255/254, with transition intervals approximately 225.6-226.0 ms including firmware/program overhead. This was not physical-hardware timing or CrispWright qualification. ROM SHA1: `ff4befcf82a664950186d3af1843fdef70d2209f`.
 
 ### Portable .sb3 projects
 
@@ -184,8 +184,8 @@ Checkpoints include CPU internal state, both 8155s, timer/interrupt phase, time,
 
 | Owner | Changes |
 |---|---|
-| bw-board | CPU, 8155, machine, adapter/debug, registration, snapshots |
-| bw-circuit-ui | Parts/terminals/art, schematic, extraction, circuit views |
+| cw-board | CPU, 8155, machine, adapter/debug, registration, snapshots |
+| cw-circuit-ui | Parts/terminals/art, schematic, extraction, circuit views |
 | sb3-creator | Language tooling where appropriate, examples, curriculum assets |
 | brickwright-lite | Target routing, Code/Widgets, Machine Manager, persistence, lessons |
 

@@ -1,10 +1,10 @@
 # Reusable emulator packages
 
 Keep the existing suppliers as the source of truth. Start with versioned
-packages and documented entry points in bw-board and bw-circuit-ui. Give a
+packages and documented entry points in cw-board and cw-circuit-ui. Give a
 module its own repository when it has an independent release cycle, a useful
-consumer outside Brickwright, and a dependency graph that stands on its own.
-Brickwright should consume the same released artifact as those consumers.
+consumer outside CrispWright, and a dependency graph that stands on its own.
+CrispWright should consume the same released artifact as those consumers.
 The Media Lab supplies versioned media manifests and source provenance.
 
 ## Candidates
@@ -15,7 +15,7 @@ The Media Lab supplies versioned media manifests and source provenance.
 | 2 | Instruction-stepped Z80 core, Z80 bench, CP/M and Spectrum machine support | Core API and CLI, then a CP/M serial profile and Spectrum screen/input profile. Keep the optional floooh/chips cycle backend separately declared. |
 | 3 | Functional 8086/8088, experimental 286 and 386 AT machines, and the 386 worker session | Headless PC runner with media slots, keyboard, screen capture, terminal I/O and disk export. Add a standalone PC player over the same worker API. Report coverage per CPU and profile. |
 | 4 | CARDIAC, MCS-48/8049 with Kosmos CP1, and TMS1600 with Busch Microtronic | Small standalone trainers. Provide program loading and stepping in the CLI and the corresponding card tray, keypad or display in an embeddable player. Keep optional firmware packages separate. |
-| 5 | Circuit engines and device models in bw-board, with board authoring in bw-circuit-ui | CLI for circuit validation, simulation and signal capture, plus an embeddable editor. Start with shared VIA, ACIA, UART, video and timer devices. Keep circuit-owned clocks and buses in the wired API. |
+| 5 | Circuit engines and device models in cw-board, with board authoring in cw-circuit-ui | CLI for circuit validation, simulation and signal capture, plus an embeddable editor. Start with shared VIA, ACIA, UART, video and timer devices. Keep circuit-owned clocks and buses in the wired API. |
 | 6 | RV32 core and machine, UART, interrupts, timer and virtual block device | Deterministic execution API and serial CLI using a bare-metal fixture. Add a Linux serial/disk profile once its separate guest-image contract passes. |
 | Later | Game Boy and Game Boy Color candidate | Qualify DMG first and CGB second using the [Game Boy integration roadmap](../notes/game-boy-integration.md). |
 | Later | AVR, 8051/STC, RP2040, ESP8266 and LabWired adapters | Publish a stable adapter contract over the existing suppliers. Record each supplied engine and firmware license. Take NES and Amiga through their own supplier qualification before advertising reusable targets. |
@@ -38,7 +38,7 @@ Expose these as explicit capabilities, with independent tests for each mode.
   and a reproducible invocation with each package.
 - **GUI.** Provide a small embeddable emulator or trainer. Use the same
   session API for Controller integration and the standalone demo. Reuse
-  bw-circuit-ui for circuit-authoring surfaces. Keep Brickwright's project
+  cw-circuit-ui for circuit-authoring surfaces. Keep CrispWright's project
   format and editor outside the emulator package.
 
 ## Standalone delivery
@@ -46,7 +46,7 @@ Expose these as explicit capabilities, with independent tests for each mode.
 Publish the engine as an ESM package with explicit exports and TypeScript
 declarations. Keep the CPU and functional machine modules independent of
 host filesystem, console and worker APIs. A thin host supplies I/O and a
-clock. The CLI, a browser page and Brickwright all use the same public
+clock. The CLI, a browser page and CrispWright all use the same public
 session contract and guest fixtures.
 
 | Deliverable | Initial build path | Qualification |
@@ -120,7 +120,7 @@ CPU build can still be useful as an independently installable CLI.
 | Task | Scope | Done when |
 | --- | --- | --- |
 | EMBED-0 | Audit files, dependencies and ROM rights. Pick the supplier repository and stable boundaries. Decide whether new first-party files use MPL 2.0. | The release has a per-file license inventory, notices, redistributable fixtures and a source-delivery record for covered binaries. |
-| EMBED-1/2 | Release 6502/65C02 first, then Z80. Package KIM-1, CP/M and Spectrum as optional machine profiles with separate media. | The standalone consumer and Brickwright install the same release and pass the corresponding CPU and machine fixtures. |
+| EMBED-1/2 | Release 6502/65C02 first, then Z80. Package KIM-1, CP/M and Spectrum as optional machine profiles with separate media. | The standalone consumer and CrispWright install the same release and pass the corresponding CPU and machine fixtures. |
 | EMBED-3/4 | Use the x86 worker for the PC runner. Apply the package boundary to the trainers, circuit tools, RV32 and MCU integration adapters. | Each advertised surface passes its own headless, display/input, or wired execution checks. |
 | EMBED-5 | Expose ESM and TypeScript entry points, a scriptable CLI, and a browser Worker. Share a bounded session contract across integrations. | A separately installed consumer can step, reset, read state and supply memory or media. Versioned result schemas support parity checks. |
 | EMBED-6 | Package the existing Node/V8 path. Compare Node single executables and Deno compile with V8 for the portable CLI. | macOS arm64, Linux x86-64 and Windows x86-64 binaries are independently installed, relocated and run on their own target without a separately installed runtime. Worker and media files are exercised when included. |
@@ -145,7 +145,7 @@ Version 0.4.0 adds the EMBED-9 static browser ROM runner for the
 same Worker. It ships built-in CPU demos, local ROM loading, step
 and batch run controls, reset, register and cycle output, and a RAM
 inspector. The installed page passed desktop and narrow viewport
-checks in macOS WebKit. Brickwright exposes this package in **Machines → CPU ROM runner**.
+checks in macOS WebKit. CrispWright exposes this package in **Machines → CPU ROM runner**.
 The app stages the pinned static files during integration and GUI builds.
 After staging, the runner loads its Worker and ROM locally. The macOS WebKit
 smoke test exercised the staged runner in an iframe. Desktop installation and
@@ -198,7 +198,7 @@ Its two timing pairs disagreed on whether the candidate saved CPU under a
 changing host load. Use the same probe for the quiet-host follow-up.
 [FreeDOS comparison and probe](https://github.com/CrispStrobe/cw-board/commit/944c79aa77ec86a511d0fb0c19c7f8730ff332ba)
 
-The first EMBED-3 CLI runs the functional 386 Worker from a bw-board checkout.
+The first EMBED-3 CLI runs the functional 386 Worker from a cw-board checkout.
 It accepts local BIOS, floppy and ATA media, schedules raw keyboard and COM1
 input, streams serial output, and saves the display, floppy and final state.
 The Bochs legacy BIOS booted an authored floppy in the VGA profile and emitted
@@ -217,9 +217,9 @@ Registry publishing and standalone binaries remain open.
 
 Version 0.2 adds a static 386 player to the installed package. It uses
 the functional Worker for local BIOS and disk boot, CGA/VGA display,
-keyboard input, serial output and floppy export. Brickwright opens the same player
+keyboard input, serial output and floppy export. CrispWright opens the same player
 from **Machines → 386 PC player**. Integration and GUI builds stage its
-digest-verified files from the exact bw-board revision. Once staged, the
+digest-verified files from the exact cw-board revision. Once staged, the
 player loads its Worker and locally selected media without a network request.
 The windowless WebKit probe exercised the staged player in the rendered
 Machines dialog using a fixture machine store and a timer for display
@@ -229,11 +229,11 @@ refresh. Native installers remain open.
 Version 0.3 adds ASCII line input to the standalone player's COM1 panel.
 The Worker refuses a byte while the UART buffer is full so the browser can
 retry without overwriting unread input. A windowless WebKit probe verified
-full-buffer retry, pause, discard and reset. Brickwright pins the same revision.
+full-buffer retry, pause, discard and reset. CrispWright pins the same revision.
 [COM1 input and test instructions](https://github.com/CrispStrobe/cw-board/blob/eda40ad5e3c12325eeb1c02f8f44b4b2d6aee385/packages/pc-emulator/README.md#browser-player)
 
 Version 0.4 adds relative PS/2 pointer input for VGA guests in the standalone
-player and Brickwright's Machines dialog. The browser probe verified guest
+player and CrispWright's Machines dialog. The browser probe verified guest
 motion, short clicks, and button release when focus left the player. A guest
 that has yet to enable the mouse can still receive keyboard input.
 [PS/2 player usage and tests](https://github.com/CrispStrobe/cw-board/blob/d49ad607ba27fb2fad9a2c45331bc66ed321f960/packages/pc-emulator/README.md#browser-player)
@@ -267,17 +267,17 @@ boot and reset.
 Version 0.9 adds `bw-pc-serve` to the standalone npm package. It serves
 the player at a loopback URL and chooses a free port by default. Offline
 installation and windowless WebKit checks exercised the installed launcher.
-All 96 browser assets retained their existing Brickwright pin digests.
+All 96 browser assets retained their existing CrispWright pin digests.
 [Standalone launcher usage](https://github.com/CrispStrobe/cw-board/blob/51176ae4581cee8c1e9ff453206070ba5af4b81f/packages/pc-emulator/README.md#browser-player)
 
 Version 0.10 adds **Type into guest** under the screen in the standalone
-player and Brickwright's Machines dialog. It sends printable ASCII as US
+player and CrispWright's Machines dialog. It sends printable ASCII as US
 keyboard scan codes, with optional Enter and on-screen navigation keys.
 The installed browser test verified the bytes received by the guest.
 [Guest keyboard usage](https://github.com/CrispStrobe/cw-board/blob/f739d8993ff0d85ea7ec0973705c971bd401ea68/packages/pc-emulator/README.md#browser-player)
 
 Version 0.11 adds **Change floppy** to the standalone player and the
-player in Brickwright's Machines dialog. Use **Save floppy** first to
+player in CrispWright's Machines dialog. Use **Save floppy** first to
 keep guest writes, then choose a new image and select **Mount in A:**.
 The guest continues from its current state and sees the drive's disk-change
 signal. The player refuses a swap while the floppy controller is busy.
@@ -513,5 +513,5 @@ For a first release, require a clean external install, a public API version,
 artifact checksums and dependency notices, the existing CPU conformance suite
 for the admitted variants, and one real headless guest result. A GUI claim
 adds a real screen/input run. A wired claim adds a test proving a missing
-wire affects execution. Validate Brickwright against the exact released
+wire affects execution. Validate CrispWright against the exact released
 artifact before updating its pin.

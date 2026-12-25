@@ -9,7 +9,7 @@ export async function createKim1Tty ({locale = 'en', setup, boot, bootPrompt, co
     textExport, captureImage = machine => machine.corshamDisk.exportFiles(), encodeInput = line => line + '\r',
     maxInputLength = 126, title, inputLabel, help}) {
     const {createKim1Machine, controlKim1Machine, stepKim1Machine} =
-        await import(/* webpackChunkName: "bw-kim1-tty" */ 'bw-board/kim1-machine.js');
+        await import(/* webpackChunkName: "bw-kim1-tty" */ 'cw-board/kim1-machine.js');
     const machine = createKim1Machine('; KIM-1 expanded RAM\n0200: EA');
     const control = (verb, value) => {
         if (!controlKim1Machine(machine, verb, value)) throw new Error(kim1T(locale, 'ttyRejected', {verb}));

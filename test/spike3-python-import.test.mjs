@@ -169,7 +169,7 @@ test('the sensor blocks an import reads return what the virtual hub holds', asyn
     const hub = new HubState();
     hub.setSimulationEnabled(true);
     const registration = registerVirtualSpikePrime({hubState: hub});
-    globalThis.__brickwrightChooseVirtualBluetooth = candidates => candidates[0];
+    globalThis.__crispwrightChooseVirtualBluetooth = candidates => candidates[0];
     install();
     const extension = await loadBundledExtension();
     t.after(() => { extension.disconnectHub(); registration.unregister(); });
@@ -218,7 +218,7 @@ test('the run helper connects over Web Bluetooth, starts, forwards print(), and 
             _primitives: {
                 spikeprime_isConnected: () => connected,
                 spikeprime_setConnectionMode: args => { calls.push(['mode', args.MODE]); },
-                spikeprime_connectHub: async () => { calls.push(['connect', typeof globalThis.__brickwrightChooseVirtualBluetooth]); win.__brickwrightChooseVirtualBluetooth([{hubState: win.__brickwrightVirtualSpike.hubState}]); connected = true; }
+                spikeprime_connectHub: async () => { calls.push(['connect', typeof globalThis.__crispwrightChooseVirtualBluetooth]); win.__crispwrightChooseVirtualBluetooth([{hubState: win.__crispwrightVirtualSpike.hubState}]); connected = true; }
             },
             getEditingTarget: () => null,
             on: (name, fn) => listeners.set(name, [...(listeners.get(name) || []), fn]),
@@ -231,13 +231,13 @@ test('the run helper connects over Web Bluetooth, starts, forwards print(), and 
     const bubble = () => {};
     listeners.set('SAY', [bubble]);
     let enabled = null;
-    const win = {__brickwrightVirtualSpike: {enable: v => { enabled = v; }, hubState: {stopAll () {}}}};
+    const win = {__crispwrightVirtualSpike: {enable: v => { enabled = v; }, hubState: {stopAll () {}}}};
     const printed = [];
     const run = await runSpike3OnVirtualHub(vm, {window: win, onPrint: text => printed.push(text)});
     assert.equal(run.ok, true);
     assert.equal(enabled, true, 'the virtual hub is switched on');
     assert.deepEqual(calls, [['mode', 'web-ble'], ['connect', 'function'], ['green']]);
-    assert.equal(win.__brickwrightChooseVirtualBluetooth, undefined, 'the chooser is put back');
+    assert.equal(win.__crispwrightChooseVirtualBluetooth, undefined, 'the chooser is put back');
     assert.deepEqual(listeners.get('SAY').length, 1, 'only the console hears print() during the run');
     listeners.get('SAY')[0]({}, 'say', 'yaw=12');
     assert.deepEqual(printed, ['yaw=12']);
@@ -276,11 +276,11 @@ test('Code-tab run advances the shared hub only when the VM steps and cancels on
     const vm = {runtime: {_step () {}, currentStepTime: 100,
         _primitives: {spikeprime_isConnected: () => connected,
             spikeprime_disconnectHub: () => { connected = false; }, spikeprime_setConnectionMode () {},
-            spikeprime_connectHub: () => {win.__brickwrightChooseVirtualBluetooth([{hubState: hub}]); connected = true;}},
+            spikeprime_connectHub: () => {win.__crispwrightChooseVirtualBluetooth([{hubState: hub}]); connected = true;}},
         on () {}, removeListener () {}, listeners: () => []},
         greenFlag () {hub.backend.runAtSpeed('A', 300);}, stopAll () {}};
     const original = vm.runtime._step;
-    const win = {__brickwrightVirtualSpike: {enable () {}, hubState: hub}};
+    const win = {__crispwrightVirtualSpike: {enable () {}, hubState: hub}};
     const run = await runSpike3OnVirtualHub(vm, {window: win});
     await new Promise(resolve => setTimeout(resolve, 40));
     assert.equal(hub.data.motors[0].position, 0, 'wall time alone buys no physics');
@@ -309,10 +309,10 @@ test('Code-tab run never advances a hub a Robot Lab scene drives, and still adva
     const vm = {runtime: {_step () {}, currentStepTime: 100,
         _primitives: {spikeprime_isConnected: () => connected,
             spikeprime_disconnectHub: () => { connected = false; }, spikeprime_setConnectionMode () {},
-            spikeprime_connectHub: () => {win.__brickwrightChooseVirtualBluetooth([{hubState: hub}]); connected = true;}},
+            spikeprime_connectHub: () => {win.__crispwrightChooseVirtualBluetooth([{hubState: hub}]); connected = true;}},
         on () {}, removeListener () {}, listeners: () => []},
         greenFlag () {hub.backend.runAtSpeed('A', 300);}, stopAll () {}};
-    const win = {__brickwrightVirtualSpike: {enable () {}, hubState: hub}, __bwSimLab: {hubState: hub}};
+    const win = {__crispwrightVirtualSpike: {enable () {}, hubState: hub}, __bwSimLab: {hubState: hub}};
     const run = await runSpike3OnVirtualHub(vm, {window: win});
     t.after(() => run.stop());
     vm.runtime._step(); vm.runtime._step();

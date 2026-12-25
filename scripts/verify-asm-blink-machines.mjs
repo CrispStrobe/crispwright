@@ -167,7 +167,8 @@ async function verifySelectedBlink (device, instruction) {
 
 async function verifyStopDuringBenchDownload () {
     const page = await codePage();
-    const bench = '**/examples/z80-pd-bench/circuit.json';
+    // Example circuits ship packed per folder (src/lib/example-files.js).
+    const bench = '**/examples/z80-pd-bench/circuits.json';
     const download = Promise.withResolvers();
     await page.route(bench, async route => {
         await download.promise;
@@ -182,7 +183,7 @@ async function verifyStopDuringBenchDownload () {
         const picker = page.getByTestId('bw-blink-machine-dialog');
         await picker.locator('select').selectOption('z80-wired');
         await Promise.all([
-            page.waitForRequest(request => new URL(request.url()).pathname.endsWith('/examples/z80-pd-bench/circuit.json')),
+            page.waitForRequest(request => new URL(request.url()).pathname.endsWith('/examples/z80-pd-bench/circuits.json')),
             picker.getByRole('button', {name: 'Create and run'}).click()
         ]);
         const before = await page.evaluate(() => JSON.stringify(window.__circuit?.toJSON()));

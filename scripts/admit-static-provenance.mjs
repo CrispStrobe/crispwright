@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Static-asset provenance transaction for records vendored from bw-board.
+// Static-asset provenance transaction for records vendored from cw-board.
 //
 // These records (DOS base image, CP/M ROMs, free 386 BIOS) have no producer of
 // their own: their binaries are retained, and only `bwBoardPin` follows the
@@ -15,7 +15,7 @@
 //   - tracked package mirrors must equal their overlay record.
 // Only the `bwBoardPin` value changes; licences, notes and hashes stay as-is.
 //
-//   node scripts/admit-static-provenance.mjs --dir <bw-board clone>   # admit to vendor-pins.json
+//   node scripts/admit-static-provenance.mjs --dir <cw-board clone>   # admit to vendor-pins.json
 //   node scripts/admit-static-provenance.mjs --check                  # offline: pin, bytes, mirrors
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
@@ -31,7 +31,7 @@ export const STATIC_RECORDS = Object.freeze([
     {
         record: 'static/dos/msdos200-base.provenance.json', trackedMirror: true,
         assets: [{file: 'static/dos/msdos200-base.img', key: 'image'}],
-        // The image is retained, not rebuilt: its bw-board construction inputs must not move.
+        // The image is retained, not rebuilt: its cw-board construction inputs must not move.
         inputs: ['dos/iosys.asm', 'scripts/build-dos-image.mjs', 'scripts/fetch-free-dos.mjs']
     },
     {
@@ -56,8 +56,8 @@ const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const PIN = /^[0-9a-f]{40}$/;
 
 function pinnedBoard (root) {
-    const pin = JSON.parse(readFileSync(path.join(root, 'vendor-pins.json'), 'utf8'))['bw-board'];
-    if (!PIN.test(pin || '')) throw new Error('REFUSED: vendor-pins.json has no full bw-board sha');
+    const pin = JSON.parse(readFileSync(path.join(root, 'vendor-pins.json'), 'utf8'))['cw-board'];
+    if (!PIN.test(pin || '')) throw new Error('REFUSED: vendor-pins.json has no full cw-board sha');
     return pin;
 }
 
@@ -149,7 +149,7 @@ export const gitSupplier = dir => (pin, file) => {
 };
 
 /**
- * Re-admit every registered record to the pinned bw-board, or refuse by name before writing.
+ * Re-admit every registered record to the pinned cw-board, or refuse by name before writing.
  * @returns {string[]} files written (empty when already admitted)
  */
 export function admitStaticProvenance ({root = ROOT, readSupplier}) {
@@ -161,9 +161,9 @@ export function admitStaticProvenance ({root = ROOT, readSupplier}) {
         for (const asset of rec.assets.filter(a => a.supplier)) {
             const blob = readSupplier(target, asset.supplier);
             const local = path.join(root, OVERLAY, asset.file);
-            if (!blob) problems.push(`${rec.record}: supplier ${asset.supplier} is absent at bw-board ${target.slice(0, 9)}`);
+            if (!blob) problems.push(`${rec.record}: supplier ${asset.supplier} is absent at cw-board ${target.slice(0, 9)}`);
             else if (existsSync(local) && !blob.equals(readFileSync(local))) {
-                problems.push(`${rec.record}: ${asset.file} differs from bw-board ${target.slice(0, 9)}:${asset.supplier}`);
+                problems.push(`${rec.record}: ${asset.file} differs from cw-board ${target.slice(0, 9)}:${asset.supplier}`);
             }
         }
         const from = entry.json.bwBoardPin;
@@ -192,12 +192,12 @@ export function admitStaticProvenance ({root = ROOT, readSupplier}) {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
     const args = process.argv.slice(2);
     if (args.length === 1 && args[0] === '--check') {
-        console.log(`static provenance: ${checkStaticProvenance().length} records match the bw-board pin, bytes and mirrors`);
+        console.log(`static provenance: ${checkStaticProvenance().length} records match the cw-board pin, bytes and mirrors`);
     } else if (args.length === 2 && args[0] === '--dir') {
         const written = admitStaticProvenance({readSupplier: gitSupplier(path.resolve(args[1]))});
         console.log(written.length ? `static provenance re-admitted:\n  ${written.join('\n  ')}` : 'static provenance already admitted at the pin');
     } else {
-        console.error('usage: admit-static-provenance.mjs --dir <bw-board clone> | --check');
+        console.error('usage: admit-static-provenance.mjs --dir <cw-board clone> | --check');
         process.exit(2);
     }
 }

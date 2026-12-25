@@ -7,8 +7,8 @@ import {openCodeInfo, selectCodeLanguage, selectCodeMachine} from './lib-code-ac
 import {typeIntoEditor} from './lib/type-into-editor.mjs';
 
 const url = process.argv[2];
-assert.ok(url, 'Pass the URL of the assembled Brickwright frontend.');
-const rom = await readFile(new URL('../vendor/gpascal/gpascal.bin', import.meta.resolve('bw-board/m6502-machine.js')));
+assert.ok(url, 'Pass the URL of the assembled CrispWright frontend.');
+const rom = await readFile(new URL('../vendor/gpascal/gpascal.bin', import.meta.resolve('cw-board/m6502-machine.js')));
 const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
 const pageErrors = [];
 const open = async () => {

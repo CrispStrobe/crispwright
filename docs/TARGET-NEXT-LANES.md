@@ -118,7 +118,7 @@ explicit USB treatment pass; display alone does not close it.
 `docs/VENDORING-REGIME.md`, `scripts/bench-board-targets.mjs`,
 `.github/workflows/target-performance.yml`, engine integration/browser tests.
 Compare installed pins with qualified source/module/glue hashes. Shared bridge
-work lands in bw-board first; use explicit pin flow and identity/mirror gates.
+work lands in cw-board first; use explicit pin flow and identity/mirror gates.
 Exercise real firmware import, run/pause/step/breakpoint/registers/memory,
 input/display/reset and unavailable/wrong-artifact refusal. Retain real same-PC
 RAM -> MMIO -> RAM regression proof. Run active distributed-WASM gates and

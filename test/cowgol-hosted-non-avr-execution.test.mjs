@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {gunzipSync} from 'node:zlib';
-import {createDebugSession, createDebugTarget} from 'bw-board';
+import {createDebugSession, createDebugTarget} from 'cw-board';
 import {compileCowgol, cowgolDosConfig, cowgolDosVariantForDevice, cowgolEaterDetail, cowgolRiscvDetail,
     cowgolRiscvImage, cowgolRunProfileFor, cowgolTargetForDevice} from '../overlay/scratch-gui/src/lib/bw-lang/cowgol-compile.js';
 import {createI8086DosBench} from '../overlay/scratch-gui/src/lib/bw-debug/i8086-dos-bench.js';

@@ -3,7 +3,7 @@
 Our shared components are actively developed in our own upstream repositories:
 `CrispStrobe/cw-board`, `CrispStrobe/cw-circuit-ui`, and `CrispStrobe/sb3-creator`.
 Publish reusable engine, renderer and generator fixes there first. Keep
-application preferences and packaging adaptations in Brickwright Lite.
+application preferences and packaging adaptations in CrispWright Lite.
 
 A pin is the version this consumer has reviewed and adopted, not a promise to
 follow the newest commit. Agents do not need to update it after every upstream
@@ -29,7 +29,7 @@ a later batch separately.
    different consumers and need not all advance together.
 5. In Lite, use the delivery shape the package architecture defines:
 
-   - For `bw-board` and `bw-circuit-ui`, update `vendor-pins.json` once and derive
+   - For `cw-board` and `cw-circuit-ui`, update `vendor-pins.json` once and derive
      the npm git-SHA specifications and lockfile from it. There is no Lite source
      mirror to sync or fork to preserve. Regenerate every census, report, package
      notice, ROM provenance stamp, and tracked integration output affected by the

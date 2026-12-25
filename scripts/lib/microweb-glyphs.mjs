@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
-import {FUNSCII} from 'bw-board/funscii-font.js';
+import {FUNSCII} from 'cw-board/funscii-font.js';
 
 export const textPattern = (text, scale, bold = false) => Array.from({length: 8 * scale}, (_, y) => {
     const width = 8 * scale;

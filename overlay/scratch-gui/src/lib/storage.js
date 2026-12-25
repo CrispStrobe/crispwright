@@ -18,7 +18,7 @@ class Storage extends ScratchStorage {
             this.getProjectCreateConfig.bind(this),
             this.getProjectUpdateConfig.bind(this)
         );
-        // Brickwright (Tauri native app): try the local offline cache FIRST. The
+        // CrispWright (Tauri native app): try the local offline cache FIRST. The
         // downloads-manager fetches library media to <app-data>/packs/library and
         // the Rust asset server (127.0.0.1:20112) serves it. On a cache miss the
         // request 404s and scratch-storage falls through to the CDN store below,

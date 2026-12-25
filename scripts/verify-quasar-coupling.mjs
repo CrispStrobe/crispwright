@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // Real packaged circuit + CAD mechanics; explicit stage commands (VM proof is separate).
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';import JSZip from 'jszip';import{BoardImpl,registerAllDevices}from'bw-board';import{createCoupledSession}from'../overlay/scratch-gui/src/lib/bw-cad-circuit/session.js';import {resolve} from 'node:path';import {pathToFileURL} from 'node:url';
+import {readFile} from 'node:fs/promises';import JSZip from 'jszip';import{BoardImpl,registerAllDevices}from'cw-board';import{createCoupledSession}from'../overlay/scratch-gui/src/lib/bw-cad-circuit/session.js';import {resolve} from 'node:path';import {pathToFileURL} from 'node:url';
 const cadRoot=resolve(process.argv[2]||'../brickwright-cad');
 const {createGeometryKernel}=await import(pathToFileURL(resolve(cadRoot,'packages/geometry/dist/index.js')));
 const {prepareDocumentCollisions,createPhysicsWorld}=await import(pathToFileURL(resolve(cadRoot,'packages/physics/dist/index.js')));

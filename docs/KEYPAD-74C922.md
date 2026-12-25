@@ -11,7 +11,7 @@ lane closes the electrical path rather than merely importing a dead module.
    bridge may bypass the keypad's row/column wiring.
 2. Tests distinguish the feature from the old shortcut and demonstrate that
    every claimed detector can fail under a targeted mutation.
-3. Source-of-truth engine work lands in bw-board first, then Lite updates its
+3. Source-of-truth engine work lands in cw-board first, then Lite updates its
    pin and complete vendor tree. Overlay/package mirrors remain byte-equal.
 4. Browser evidence uses a production build, asserts exact scenario counts,
    captures artifacts, and fails on page errors or skipped cases.
@@ -54,7 +54,7 @@ lane closes the electrical path rather than merely importing a dead module.
   proves OEB floats all four outputs under opposite external biases.
 - [x] Capture success/failure artifacts, assert the scenario denominator, use
   condition waits only, and wire the gate into an executable workflow command.
-- [x] Remove only `lib/bw-board/m74c922.js` from the dead-module exclusion and
+- [x] Remove only `lib/cw-board/m74c922.js` from the dead-module exclusion and
   update ROADMAP §4.4 with measured evidence. The integrated-tree ratchet sees
   the real `tier2-parts.js` consumer; 10 focused Lite assertions pass, and an
   A/B output-map mutation makes the all-16-codes assertion red (`2 !== 1`).

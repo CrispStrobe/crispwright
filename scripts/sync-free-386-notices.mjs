@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Carry the LGPL licence and exact source coordinates beside the firmware.
-// The binary payload comes from bw-board, so its pinned git object is the
+// The binary payload comes from cw-board, so its pinned git object is the
 // authority for the licence bytes too; a developer's working tree is not.
 export const NOTICE = {"name":"Free 80386 AT firmware","licence":"LGPL-2.1","holder":"The Bochs Project"};
 import {execFileSync} from 'node:child_process';
@@ -15,12 +15,12 @@ const SOURCES_NAME = 'free-386-firmware.sources.json';
 
 export function syncFree386Notices({rootDir = ROOT, boardDir, check = false} = {}) {
     if (!boardDir) throw new Error('pass --bw-board-dir <git checkout>');
-    const pin = JSON.parse(readFileSync(path.join(rootDir, 'vendor-pins.json'), 'utf8'))['bw-board'];
-    if (!/^[0-9a-f]{40}$/.test(pin || '')) throw new Error('vendor-pins.json bw-board: expected full commit SHA');
+    const pin = JSON.parse(readFileSync(path.join(rootDir, 'vendor-pins.json'), 'utf8'))['cw-board'];
+    if (!/^[0-9a-f]{40}$/.test(pin || '')) throw new Error('vendor-pins.json cw-board: expected full commit SHA');
     const licence = execFileSync('git', ['show', `${pin}:roms/free-at-bios/LICENSE`], {cwd: boardDir});
     const sources = Buffer.from(JSON.stringify({
         schemaVersion: 1,
-        notice: 'Complete corresponding source for the unmodified LGPL firmware binaries shipped by Brickwright.',
+        notice: 'Complete corresponding source for the unmodified LGPL firmware binaries shipped by CrispWright.',
         firmware: [
             {
                 artifact: 'static/roms/free-386-bochs-bios.rom',

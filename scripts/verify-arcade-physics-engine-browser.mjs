@@ -11,7 +11,7 @@ import {arcadeToPseudocode} from '../overlay/scratch-gui/src/lib/bw-makecode/arc
 import {PHYSICS_ENGINE_CONTROLLER_SOURCE} from '../test/fixtures/arcade-physics-engine.mjs';
 // Let the game run N Arcade frames (about 33 ms each): a wait on the VM's own
 // clock, not a wall-clock sleep, so a slow runner cannot cut it short.
-const settleFrames=(page,n)=>page.evaluate(n=>new Promise((done,fail)=>{const rt=window.__brickwrightStore.getState().scratchGui.vm.runtime;let c=0;const stop=setTimeout(()=>{rt.removeListener('ARCADE_FRAME',f);fail(new Error('no Arcade frames'));},10000);const f=()=>{if(++c>=n){clearTimeout(stop);rt.removeListener('ARCADE_FRAME',f);requestAnimationFrame(()=>done());}};rt.on('ARCADE_FRAME',f);}),n);
+const settleFrames=(page,n)=>page.evaluate(n=>new Promise((done,fail)=>{const rt=window.__crispwrightStore.getState().scratchGui.vm.runtime;let c=0;const stop=setTimeout(()=>{rt.removeListener('ARCADE_FRAME',f);fail(new Error('no Arcade frames'));},10000);const f=()=>{if(++c>=n){clearTimeout(stop);rt.removeListener('ARCADE_FRAME',f);requestAnimationFrame(()=>done());}};rt.on('ARCADE_FRAME',f);}),n);
 
 const source=PHYSICS_ENGINE_CONTROLLER_SOURCE;
 const imported=arcadeToPseudocode(source);assert.deepEqual(imported.unsupported,[]);
@@ -30,17 +30,17 @@ try{
     page.on('pageerror',e=>errors.push(e.message));
     await page.addInitScript(()=>{localStorage.setItem('bw-starter-v1-complete','1');localStorage.setItem('bw-right-pane-hidden','0');});
     await page.goto(`http://127.0.0.1:${server.address().port}/`,{waitUntil:'domcontentloaded',timeout:90000});
-    await page.waitForFunction(()=>!!window.__brickwrightStore?.getState()?.scratchGui?.vm,null,{timeout:60000});
+    await page.waitForFunction(()=>!!window.__crispwrightStore?.getState()?.scratchGui?.vm,null,{timeout:60000});
     await page.getByRole('tab',{name:'Code',exact:true}).click();
     const editor=page.locator('[data-testid="bw-code-editor"] .cm-content');
     await editor.waitFor({state:'visible',timeout:30000});await editor.fill(imported.code);
     await page.getByRole('button',{name:'⇦ To blocks',exact:true}).click();
     await page.waitForFunction(()=>{
-        const vm=window.__brickwrightStore.getState().scratchGui.vm;
+        const vm=window.__crispwrightStore.getState().scratchGui.vm;
         return vm.runtime.targets.some(t=>Object.values(t.blocks._blocks).some(b=>b.opcode==='arcade_setScenePhysicsEngine'));
     },null,{timeout:30000});
     await page.evaluate(()=>{
-        const vm=window.__brickwrightStore.getState().scratchGui.vm;
+        const vm=window.__crispwrightStore.getState().scratchGui.vm;
         vm.runtime.on('BLOCKS_ERROR',m=>{window.__bwTerrainErrors??=[];window.__bwTerrainErrors.push(String(m));});
         vm.runtime.on('ARCADE_RUNTIME_DIAGNOSTIC',issue=>{window.__bwEngineDiagnostic=issue;});
         vm.runtime.on('PROJECT_START',()=>{window.__bwEngineDiagnostic=null;});
@@ -51,15 +51,15 @@ try{
     await page.locator('[class*="green-flag_green-flag"]').first().click();
     await page.getByTestId('bw-arcade-a').waitFor({state:'visible',timeout:30000});
     const state=()=>page.evaluate(()=>{
-        const vm=window.__brickwrightStore.getState().scratchGui.vm;
+        const vm=window.__crispwrightStore.getState().scratchGui.vm;
         const v=Object.fromEntries(vm.runtime.targets.flatMap(t=>Object.values(t.variables)).map(v=>[v.name.replace(/^Game_/,''),v.value]));
         const world=vm.runtime.bwArcadeDeviceState;
         const oldActor=world?.sprites[v.oldActor],newActor=world?.sprites[v.newActor];
         return {oldX:oldActor?.x,oldVx:oldActor?.vx,newX:newActor?.x??null,newVx:newActor?.vx??null,phase:v.phase,phaseTicks:v.phaseTicks,freezeX:v.freezeX,capObserved:v.capObserved,replacementObserved:v.replacementObserved,restoredObserved:v.restoredObserved,diagnostic:window.__bwEngineDiagnostic??null,errors:window.__bwTerrainErrors||[]};
     });
-    const waitValue=(name,value)=>page.waitForFunction(({name,value})=>window.__brickwrightStore.getState().scratchGui.vm.runtime.targets.flatMap(t=>Object.values(t.variables)).some(v=>v.name.replace(/^Game_/,'')===name && v.value===value),{name,value},{timeout:30000});
+    const waitValue=(name,value)=>page.waitForFunction(({name,value})=>window.__crispwrightStore.getState().scratchGui.vm.runtime.targets.flatMap(t=>Object.values(t.variables)).some(v=>v.name.replace(/^Game_/,'')===name && v.value===value),{name,value},{timeout:30000});
     const pixels=()=>page.evaluate(palette=>{
-        const renderer=window.__brickwrightStore.getState().scratchGui.vm.runtime.renderer;renderer.draw();
+        const renderer=window.__crispwrightStore.getState().scratchGui.vm.runtime.renderer;renderer.draw();
         const canvas=renderer.canvas,copy=document.createElement('canvas');copy.width=canvas.width;copy.height=canvas.height;
         const ctx=copy.getContext('2d');ctx.drawImage(canvas,0,0);const data=ctx.getImageData(0,0,copy.width,copy.height).data;
         return Object.fromEntries([['oldActor',5],['newActor',9]].map(([name,color])=>{
@@ -77,7 +77,7 @@ try{
         // A zero-delta initial frame can observe the velocity cap before any
         // displacement. Wait for the game's own position observation too;
         // a stalled engine still fails this bound.
-        await page.waitForFunction(()=>window.__brickwrightStore.getState().scratchGui.vm.runtime.targets.flatMap(t=>Object.values(t.variables)).some(v=>v.name.replace(/^Game_/,'')==='oldX' && Number(v.value)>20),null,{timeout:30000});
+        await page.waitForFunction(()=>window.__crispwrightStore.getState().scratchGui.vm.runtime.targets.flatMap(t=>Object.values(t.variables)).some(v=>v.name.replace(/^Game_/,'')==='oldX' && Number(v.value)>20),null,{timeout:30000});
         const capped=await state();assert.equal(capped.phase,1);assert.equal(capped.capObserved,40);assert.ok(capped.oldX>20);assert.ok(capped.oldX<65);
         await page.getByTestId('bw-arcade-b').click();await waitValue('replacementObserved',true);
         const replaced=await state();assert.equal(replaced.phase,2);assert.equal(replaced.oldX,replaced.freezeX);assert.ok(replaced.newX>82);

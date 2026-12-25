@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // Source debugging for ACK native CP/M programs: line sites read from the
 // -NL line stores to hol0 (test/fixtures/ack-cpm-c), source breakpoints and
-// line steps through the controller the debug runner uses, on bw-board's
+// line steps through the controller the debug runner uses, on cw-board's
 // Z80 target running the 8080 program under its CP/M shim.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -13,7 +13,7 @@ import {createSourceDebugController} from '../overlay/scratch-gui/src/lib/bw-deb
 import {z80RomImageText} from '../overlay/scratch-gui/src/lib/bw-debug/z80-source-machine.js';
 import {createAckCpmSourceMachine} from '../overlay/scratch-gui/src/lib/bw-debug/ack-cpm-source-machine.js';
 
-const bw = await import('bw-board');
+const bw = await import('cw-board');
 const FIX = new URL('./fixtures/ack-cpm-c/', import.meta.url);
 const com = new Uint8Array(readFileSync(new URL('main-nl.com', FIX)));
 const plain = new Uint8Array(readFileSync(new URL('main-plain.com', FIX)));

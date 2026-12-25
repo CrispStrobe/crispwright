@@ -26,6 +26,7 @@ import {firmwareLineDebugInfo, sdccSourceDebugInfo, sdccDataSymbols, sdccLocalSy
 import {codeIdeOwnsRoute, codeIdeSessionFor} from '../../lib/code-ide-session.js';
 import {codeIdeRouteSummary} from '../../lib/code-ide-routes.js';
 import {editBasicLineNumbers} from '../../lib/basic-line-numbers.js';
+import {basicDialectChecked, basicDialectRefusal, bbcOnlyFeature} from '../../lib/basic-dialect-check.js';
 import {Icon, Popup, toolStyles} from './sim-lab-toolbar.jsx';
 import ScrollRow from './toolbar-scroll-row.jsx';
 import {codeExportMenuScopes, toolbarActionApplies} from '../../lib/code-toolbar-actions.js';
@@ -41,6 +42,7 @@ import {setProjectTitle} from '../../reducers/project-title';
 import {closeAlertWithId, showStandardAlert} from '../../reducers/alerts';
 import {DEVICE_CHIP_LABELS} from '../../lib/device-labels.js';
 import {normalizeDeviceId} from '../../lib/example-bench.js';
+import {isNrf24NativeSource, nrf24CircuitKind, nrf24NativeDevices} from '../../lib/crisplib-radio-native.js';
 import brickRobot from './brick-robot.svg';
 import {IMPORT_ACCEPT, isImportableArtefact} from '../../lib/bw-makecode/accept.js';
 import {isSpectrumAssemblyTarget, SPECTRUM_C_PROFILE} from '../../lib/bw-asm/spectrum-assembly.js';
@@ -80,7 +82,7 @@ import {stcRunFor} from '../../lib/bw-asm/stc-image.js';
 import {STC_FIRMWARE_EXAMPLES, STC_FIRMWARE_ASSET_ROOT} from '../../lib/bw-asm/stc-firmware-examples.js';
 import {asmRouteFor, asmTargetForDevice, ASM_DIALECTS, RISCV_CC_ENDPOINT} from '../../lib/bw-asm/assemble-route.js';
 import {
-    summarize as matrixSummary, explain as matrixExplain, DEVICE_GROUPS
+    summarize as matrixSummary, explain as matrixExplain, DEVICE_GROUPS, CPC6128_DEVICE
 } from '../../lib/bw-matrix/capabilities.js';
 import {basic6502Cpu} from '../../lib/basic-6502-profiles.js';
 import {liveActivities} from '../../lib/bw-basic/live-electron-activities.js';
@@ -116,7 +118,7 @@ import {recordProjectEdit} from '../../lib/bw-undo-coordinator.js';
 
 import {sketchBoardCircuit} from '../../lib/circuit-machine-switch.js';
 import {
-    ACK_PASCAL_C89_PROVIDER, ackPascalC89Available, ACK_SOURCE_LANGUAGES, ackRouteAvailable, ackRouteFor,
+    ACK_PASCAL_C89_PROVIDER, ackPascalC89Targets, ACK_SOURCE_LANGUAGES, ackRouteAvailable, ackRouteFor,
     ackInAppRoutes, ackAvailableRoutes, ackArtifactExportRoutes, ackArtifactFormat, ackProfileLabel,
     ackActionPrefix, isAckSourceLanguage, ackEntryFile, ackEmSourceDebuggable
 } from '../../lib/bw-lang/ack.js';
@@ -141,7 +143,7 @@ import {validateCrispBasicPseudocode} from '../../lib/sb3-creator-crispbasic-mod
 import {pythonCodeProfiles, pythonCodeProfileAlternatives, selectedPythonCodeProfile,
     usesMicrobitPythonSimulator} from '../../lib/python-code-profiles.js';
 import {CODE_AUTOSAVE_KEY as BW_AUTOSAVE_KEY} from '../../lib/hard-reload.js';
-import {PORTABLE_GPIO_PROFILES} from 'bw-board/portable-gpio.js';
+import {PORTABLE_GPIO_PROFILES} from 'cw-board/portable-gpio.js';
 import {syncAnimationResources} from '../../lib/bw-artwork-bundle.js';
 
 const NO_CODE_PROBLEMS = Object.freeze([]);
@@ -2210,6 +2212,10 @@ class PseudocodeImporter extends React.Component {
         const {codeDocument} = this.state;
         const board = this.props.vm?.runtime?.circuitBoard;
         const circuitIntent = event.detail.editor === 'circuit';
+        if (circuitIntent && this.nrf24NativeRunAvailable() && this.activeNativeNrf24Circuit()) {
+            event.preventDefault();
+            return this.runNativeNrf24();
+        }
         const circuitSource = codeDocument?.runtime === 'crisplib-circuit' &&
             codeDocument.lang === this.state.lang &&
             (this.state.lang !== 'basic' || this.selectedBasicProfile()?.sourceTarget !== 'cpm8080');
@@ -2261,8 +2267,8 @@ class PseudocodeImporter extends React.Component {
 
     probePascalProvider () {
         if (this._pascalC89Probe) return;
-        this._pascalC89Probe = ackPascalC89Available().then(available => {
-            if (!this._unmounted) this.setState({pascalC89Available: available});
+        this._pascalC89Probe = ackPascalC89Targets().then(targets => {
+            if (!this._unmounted) this.setState({pascalC89Available: targets.length > 0, pascalC89Targets: targets});
         }).catch(() => {
             // A later visit can retry a transient package read. Run checks the installed compiler again.
             this._pascalC89Probe = null;
@@ -2303,7 +2309,7 @@ class PseudocodeImporter extends React.Component {
         window.addEventListener('bw-cp1-code-notice', this.onCp1CodeNotice);
         window.addEventListener('bw-kim1-selection', this.selectKim1);
         window.addEventListener('bw-microtronic-selected', this.selectMicrotronic);
-        window.addEventListener('bw-board-ready', this.updateMicrotronicPart);
+        window.addEventListener('cw-board-ready', this.updateMicrotronicPart);
         this.updateMicrotronicPart();
         window.addEventListener('bw-cardiac-selected', this.selectCardiac);
         window.addEventListener('bw-machine-extracted', this.onCardiacMachineSelection);
@@ -2506,7 +2512,7 @@ class PseudocodeImporter extends React.Component {
             const refusal = () => {
                 const version = event.detail.version ? ` v${event.detail.version}` : '';
                 const reason = event.detail.reason || event.detail.report?.action || outcome;
-                return `Brickwright project state${version} was not applied: ${reason}`;
+                return `CrispWright project state${version} was not applied: ${reason}`;
             };
             if (refused) {
                 // A rejected sidecar must preserve the live document, including
@@ -4250,7 +4256,7 @@ class PseudocodeImporter extends React.Component {
         window.removeEventListener('bw-cp1-code-notice', this.onCp1CodeNotice);
         window.removeEventListener('bw-kim1-selection', this.selectKim1);
         window.removeEventListener('bw-microtronic-selected', this.selectMicrotronic);
-        window.removeEventListener('bw-board-ready', this.updateMicrotronicPart);
+        window.removeEventListener('cw-board-ready', this.updateMicrotronicPart);
         window.removeEventListener('bw-cardiac-selected', this.selectCardiac);
         window.removeEventListener('bw-machine-extracted', this.onCardiacMachineSelection);
         window.removeEventListener('bw-cardiac-detached', this.detachCardiac);
@@ -5358,6 +5364,20 @@ class PseudocodeImporter extends React.Component {
         this.deliverAssembly(detail, null, `${built.bytes} bytes ELF · ${built.compiler}`);
     }
 
+    nrf24NativeRunAvailable () {
+        return remoteToolchainsAllowed() && nrf24NativeDevices.includes(this.codeDevice()) &&
+            isNrf24NativeSource(this.activeCode(), this.state.lang);
+    }
+
+    activeNativeNrf24Circuit () {
+        const device = this.codeDevice();
+        if (!nrf24NativeDevices.includes(device)) return null;
+        const circuit = this.captureWiredCodeCircuit(nrf24CircuitKind(device));
+        return circuit?.board.getParts().some(part => part.kind === 'nrf24l01') ? circuit : null;
+    }
+
+    runNativeNrf24 (...args) { return importerAction(this, 'runNativeNrf24', args); }
+
     runSketchOnAvr (...args) { return importerAction(this, 'runSketchOnAvr', args); }
 
     runBasicOn8086 (...args) { return importerAction(this, 'runBasicOn8086', args); }
@@ -6091,8 +6111,8 @@ class PseudocodeImporter extends React.Component {
             }}>
                 <strong>{title}</strong>
                 <span>{de ?
-                    'Brickwright liefert keine Amstrad-ROMs. Wähle die 16-KiB-ROMs deines CPC 6128. Sie bleiben nur in diesem Browser.' :
-                    'Brickwright ships no Amstrad ROMs. Choose the 16 KiB ROMs of your CPC 6128. They stay in this browser only.'}</span>
+                    'CrispWright liefert keine Amstrad-ROMs. Wähle die 16-KiB-ROMs deines CPC 6128. Sie bleiben nur in diesem Browser.' :
+                    'CrispWright ships no Amstrad ROMs. Choose the 16 KiB ROMs of your CPC 6128. They stay in this browser only.'}</span>
                 <small>{de ?
                     'Die CPC-ROMs sind urheberrechtlich geschützt (Amstrad plc; BASIC: Locomotive Software).' :
                     'The CPC ROMs are copyrighted (Amstrad plc; BASIC: Locomotive Software).'}</small>
@@ -7919,6 +7939,7 @@ class PseudocodeImporter extends React.Component {
             return;
         }
         if (this.state.basicGenerationFailed || this.basicGenerationPlaceholder(code)) return;
+        if (this.refuseBasicDialect(selection, code)) return;
         if (selection.inlineCpu) return this.commandBasic6502('continue');
         if (profile === 'basic-ii') return this.runElectronBasic(code);
         if (isRetroProfile(profile)) return this.runRetroMachine(profile, code);
@@ -8053,9 +8074,9 @@ class PseudocodeImporter extends React.Component {
                     {maxSteps: 200_000_000, inputs: []});
             }
             const Runner = acorn ? null : pico ?
-                (await import(/* webpackChunkName: "bw-board" */ '../../lib/bw-basic/live-pico.js')).LivePicoRunner : isBbc ?
-                (await import(/* webpackChunkName: "bw-board" */ '../../lib/bw-basic/live-bbc-z80.js')).LiveBbcZ80Runner :
-                (await import(/* webpackChunkName: "bw-board" */ 'bw-board/basic-machine-runner.js')).BasicMachineRunner;
+                (await import(/* webpackChunkName: "cw-board" */ '../../lib/bw-basic/live-pico.js')).LivePicoRunner : isBbc ?
+                (await import(/* webpackChunkName: "cw-board" */ '../../lib/bw-basic/live-bbc-z80.js')).LiveBbcZ80Runner :
+                (await import(/* webpackChunkName: "cw-board" */ 'cw-board/basic-machine-runner.js')).BasicMachineRunner;
             if (!ownsRun()) return;
             let bytes = null;
             if (pico) {
@@ -8847,6 +8868,25 @@ class PseudocodeImporter extends React.Component {
     };
 
     /** A validated position belongs to the source revision visible on arrival. */
+    /**
+     * BBC BASIC typed into a Microsoft, Commodore or Locomotive interpreter stops
+     * at its first PROC or REPEAT with a bare syntax error. Refuse it before the
+     * run, naming the line, the construct and the profiles that run it (on the
+     * CPC its own CrispBASIC CPC, elsewhere the Stage interpreters and Z80 bench).
+     */
+    refuseBasicDialect (selection, code) {
+        if (!basicDialectChecked(selection?.dialect) || !bbcOnlyFeature(code)) return false;
+        const runners = (selection.device === CPC6128_DEVICE ? ['crispbasic-cpc'] : ['crispbasic', 'crispbasic-sdl', 'bbc'])
+            .map(id => this.basicProfileLabel(id, id === 'crispbasic-cpc' ? CPC6128_DEVICE : null));
+        const refusal = basicDialectRefusal(code, {dialect: selection.dialect, label: this.basicProfileLabel(selection.id),
+            runners, german: pickLocale(this.props.locale) === 'de'});
+        if (!refusal) return false;
+        this.setState({status: '', output: null, basicRawOutput: '', basicIsBbc: false,
+            basicDiagnostic: {line: refusal.line, message: refusal.message}});
+        this.setHighlightedLine(refusal.line);
+        return true;
+    }
+
     setHighlightedLine (n) {
         this.setState({ideHighlightedLine: n, ideHighlightIdentity: this.ideEditorIdentity()});
     }
@@ -9412,10 +9452,10 @@ class PseudocodeImporter extends React.Component {
         const notes = {
             crispbasic: local('CrispBASIC on Pico uses the PicoBB BBC BASIC firmware. Programs that call PROCpinMode, PROCdigitalWrite, PROCdigitalToggle, FNdigitalRead, PROCdelay or FNmillis load the portable library at lines 65280 and up. Pins are GPIO numbers GP2-GP22 and GP25-GP28; GP0/GP1 are the console UART. Errors inside the library report its line number.',
                 'CrispBASIC auf dem Pico: Das unveränderte PicoBB führt dein Programm mit der portablen Bibliothek PROCpinMode, PROCdigitalWrite, PROCdigitalToggle, FNdigitalRead, PROCdelay und FNmillis aus, die danach eingegeben wird (ab Zeile 65280). Pins sind GPIO-Nummern GP2-GP22 und GP25-GP28; GP0/GP1 sind die Konsolen-UART. Fehler in der Bibliothek nennen deren Zeilennummer.'),
-            piccolo: local('Use unnumbered source, lowercase keywords and labels. SAVE, LOAD and FILES use LittleFS. Files are included when you save the Brickwright project.',
-                'Quelltext ohne Zeilennummern, kleingeschriebene Schlüsselwörter und Sprungmarken verwenden. SAVE, LOAD und FILES verwenden LittleFS. Dateien werden mit dem Brickwright-Projekt gespeichert.'),
-            stefan: local('Use line numbers for jumps and answer INPUT in Controller. SAVE, CATALOG and LOAD use LittleFS. Files survive reruns and are included when you save the Brickwright project.',
-                'Für Sprünge Zeilennummern verwenden und INPUT im Controller beantworten. SAVE, CATALOG und LOAD verwenden LittleFS. Dateien bleiben bei Neustarts erhalten und werden mit dem Brickwright-Projekt gespeichert.')
+            piccolo: local('Use unnumbered source, lowercase keywords and labels. SAVE, LOAD and FILES use LittleFS. Files are included when you save the CrispWright project.',
+                'Quelltext ohne Zeilennummern, kleingeschriebene Schlüsselwörter und Sprungmarken verwenden. SAVE, LOAD und FILES verwenden LittleFS. Dateien werden mit dem CrispWright-Projekt gespeichert.'),
+            stefan: local('Use line numbers for jumps and answer INPUT in Controller. SAVE, CATALOG and LOAD use LittleFS. Files survive reruns and are included when you save the CrispWright project.',
+                'Für Sprünge Zeilennummern verwenden und INPUT im Controller beantworten. SAVE, CATALOG und LOAD verwenden LittleFS. Dateien bleiben bei Neustarts erhalten und werden mit dem CrispWright-Projekt gespeichert.')
         };
         const basicProfile = lang === 'basic' && this.selectedBasicProfile();
         const sqlSetup = lang === 'sql' && (this.selectedSqlProfile() === 'sqlite-in-app' ? local(
@@ -9438,18 +9478,18 @@ class PseudocodeImporter extends React.Component {
             'BASIC kompilieren erzeugt C99 für das gewählte Board und behält den BASIC-Quelltext. Nicht unterstützte Anweisungen werden mit Quellzeilen abgelehnt. Das erzeugte C benötigt die dokumentierte Toolchain; ein Build belegt keine Simulator- oder Hardwarefunktion.'
         ) : isRetroProfile(standalone?.id) ? local(
             standalone.id === 'compact-c64' ?
-                'Use numbered lines (up to 80 characters). Run boots a Commodore 64 on open ROMs, loads CrispBASIC Compact, Brickwright\'s own clean-room BASIC, and runs your program in it. Keywords work in either case. CLS, MODE, INK, BORDER, PEN, PAPER, LOCATE, PLOT, DRAW, MOVE, SOUND, ENV and ENT take CPC-style arguments (PLOT/DRAW on a 320x200 bitmap, shown after RUN until a key); TIME, INKEY$, PEEK and POKE are available; RUN/STOP breaks.' :
+                'Use numbered lines (up to 80 characters). Run boots a Commodore 64 on open ROMs, loads CrispBASIC Compact, CrispWright\'s own clean-room BASIC, and runs your program in it. Keywords work in either case. CLS, MODE, INK, BORDER, PEN, PAPER, LOCATE, PLOT, DRAW, MOVE, SOUND, ENV and ENT take CPC-style arguments (PLOT/DRAW on a 320x200 bitmap, shown after RUN until a key); TIME, INKEY$, PEEK and POKE are available; RUN/STOP breaks.' :
             standalone.id === 'compact-cpc' ?
-                'Use numbered lines. Run boots an Amstrad CPC 6128 on open ROMs only: Open CPC firmware and CrispBASIC Compact, Brickwright\'s own clean-room BASIC. CLS, MODE (0, 1, 2), INK, BORDER, PEN, PAPER, LOCATE, PLOT, DRAW, MOVE, SOUND, ENV and ENT take Locomotive-style arguments; TIME and INKEY$ are available; ESC breaks.' :
+                'Use numbered lines. Run boots an Amstrad CPC 6128 on open ROMs only: Open CPC firmware and CrispBASIC Compact, CrispWright\'s own clean-room BASIC. CLS, MODE (0, 1, 2), INK, BORDER, PEN, PAPER, LOCATE, PLOT, DRAW, MOVE, SOUND, ENV and ENT take Locomotive-style arguments; TIME and INKEY$ are available; ESC breaks.' :
             standalone.id === 'crispbasic-cpc' ?
                 'Use numbered lines with upper-case keywords (BBC BASIC style). Run boots an Amstrad CPC 6128 on open ROMs only: Open CPC firmware and CrispBASIC CPC, built from R.T. Russell\'s BBCZ80. MODE, VDU, MOVE, DRAW, PLOT, GCOL, SOUND, ENVELOPE and WAIT work as on a BBC Micro (graphics in BBC units: 1280 x 1024 on the whole screen, origin bottom left); SAVE, LOAD and *CAT keep programs in this browser; [ ... ] assembles Z80 code inline; ESC breaks.' :
             RETRO_PROFILES[standalone.id].machine === 'c64' ?
                 'Use numbered Commodore BASIC lines. Run boots a C64 on open ROMs (Pascual\'s BASIC and KERNAL, MIT), types the program in and runs it. Click the screen to type; Esc is RUN/STOP.' :
                 'Use numbered Locomotive BASIC lines of up to 64 characters. Run boots a CPC 6128 on ROMs you load once in this browser, types the program in and runs it. Click the screen to type.',
             standalone.id === 'compact-c64' ?
-                'Zeilennummern (bis 80 Zeichen). Ausführen startet einen Commodore 64 mit offenen ROMs, lädt CrispBASIC Compact, Brickwrights eigenes Clean-Room-BASIC, und führt dein Programm darin aus. Schlüsselwörter in beliebiger Schreibweise. CLS, MODE, INK, BORDER, PEN, PAPER, LOCATE, PLOT, DRAW, MOVE, SOUND, ENV und ENT nehmen CPC-Argumente (PLOT/DRAW auf einer 320x200-Grafik, nach RUN sichtbar bis zu einem Tastendruck); TIME, INKEY$, PEEK und POKE sind verfügbar; RUN/STOP bricht ab.' :
+                'Zeilennummern (bis 80 Zeichen). Ausführen startet einen Commodore 64 mit offenen ROMs, lädt CrispBASIC Compact, CrispWrights eigenes Clean-Room-BASIC, und führt dein Programm darin aus. Schlüsselwörter in beliebiger Schreibweise. CLS, MODE, INK, BORDER, PEN, PAPER, LOCATE, PLOT, DRAW, MOVE, SOUND, ENV und ENT nehmen CPC-Argumente (PLOT/DRAW auf einer 320x200-Grafik, nach RUN sichtbar bis zu einem Tastendruck); TIME, INKEY$, PEEK und POKE sind verfügbar; RUN/STOP bricht ab.' :
             standalone.id === 'compact-cpc' ?
-                'Zeilennummern. Ausführen startet einen Amstrad CPC 6128 nur mit offenen ROMs: Open CPC firmware und CrispBASIC Compact, Brickwrights eigenes Clean-Room-BASIC. CLS, MODE, INK, BORDER, PEN, PAPER, LOCATE, PLOT, DRAW, MOVE, SOUND, ENV und ENT nehmen Locomotive-Argumente (MODE 0, 1, 2); TIME und INKEY$ sind verfügbar; ESC bricht ab.' :
+                'Zeilennummern. Ausführen startet einen Amstrad CPC 6128 nur mit offenen ROMs: Open CPC firmware und CrispBASIC Compact, CrispWrights eigenes Clean-Room-BASIC. CLS, MODE, INK, BORDER, PEN, PAPER, LOCATE, PLOT, DRAW, MOVE, SOUND, ENV und ENT nehmen Locomotive-Argumente (MODE 0, 1, 2); TIME und INKEY$ sind verfügbar; ESC bricht ab.' :
             standalone.id === 'crispbasic-cpc' ?
                 'Zeilennummern und großgeschriebene Schlüsselwörter (BBC-BASIC-Stil). Ausführen startet einen Amstrad CPC 6128 nur mit offenen ROMs: Open CPC firmware und CrispBASIC CPC, gebaut aus R.T. Russells BBCZ80. MODE, VDU, MOVE, DRAW, PLOT, GCOL, SOUND, ENVELOPE und WAIT arbeiten wie auf einem BBC Micro (Grafik in BBC-Einheiten: 1280 x 1024 auf dem ganzen Bildschirm, Ursprung unten links); SAVE, LOAD und *CAT speichern Programme in diesem Browser; [ ... ] assembliert Z80-Code direkt im Programm; ESC bricht ab.' :
             RETRO_PROFILES[standalone.id].machine === 'c64' ?
@@ -10137,7 +10177,7 @@ class PseudocodeImporter extends React.Component {
         const gPascal = pascalDocument?.pascal?.engine === 'gpascal';
         const pascalP5 = pascalDocument?.pascal?.engine === 'pascal-p5';
         const showAckProfiles = !gPascal && !pascalP5;
-        const pascalRefusal = pascalDocument && pascalRouteRefusal(pascalDocument, codeDevice, undefined, this.state.pascalC89Available);
+        const pascalRefusal = pascalDocument && pascalRouteRefusal(pascalDocument, codeDevice, undefined, this.state.pascalC89Targets);
         const actionChoice = (stateKey, options) => {
             if (pascalRefusal && stateKey.startsWith('run:pascal:')) return {
                 id: pascalRunProfile(pascalDocument, codeDevice) || '', label: pascalRefusal, disabled: true
@@ -10167,7 +10207,8 @@ class PseudocodeImporter extends React.Component {
         const showDriverOptions = ['python', 'javascript'].includes(this.state.lang) &&
             !(this.state.lang === 'javascript' && this.state.jsExecution === OWNED_CONSOLE_EXECUTION) && Boolean(codeDevice) &&
             /_[a-z]+\.|Driver/.test(this.activeCode());
-        const directC = this.state.lang === 'c' && !this.state.libraryProgram && this.directCExecutionTarget();
+        const nrf24Source = isNrf24NativeSource(this.activeCode(), this.state.lang);
+        const directC = this.state.lang === 'c' && !nrf24Source && !this.state.libraryProgram && this.directCExecutionTarget();
         const profileEnvironment = this.codeProfileEnvironment();
         const sdlRoutes = basicRunProfile?.id === CRISPBASIC_SDL_ARCADE_ROUTE.editorProfile ?
             codeLanguageRoutes('basic', codeDevice, profileEnvironment).filter(route => route.available) : [];
@@ -10475,7 +10516,7 @@ class PseudocodeImporter extends React.Component {
                             serves. */}
                         {/* The first AVR action is also the default Examples filter.
                             Preserve Arduino sketches until the user chooses Clang. */}
-                        {hasCProfile('arduino') ? (
+                        {hasCProfile('arduino') && !nrf24Source ? (
                                 <span style={{display: 'inline-flex', alignItems: 'center', gap: 8}}>
                                     {(!compiledBasicTarget(this.state.buffers.c) || crispBasicAvrAvailable(codeDevice)) &&
                                     <button data-code-action="run" onClick={this.runSketchOnAvr} disabled={this.state.busy}
@@ -10486,7 +10527,7 @@ class PseudocodeImporter extends React.Component {
                                     </button>}
                                 </span>
                             ) : null}
-                        {hasCProfile('llvm-avr') ? (
+                        {hasCProfile('llvm-avr') && !nrf24Source ? (
                                 <button data-code-action="run" type="button" onClick={() => this.runSketchOnAvr('llvm')}
                                     disabled={this.state.busy || this.state.running || !this.activeCode().trim()}
                                     data-testid={menu ? 'bw-run-c-llvm-avr-menu' : 'bw-run-c-llvm-avr'}
@@ -10825,7 +10866,7 @@ class PseudocodeImporter extends React.Component {
                         {showAckProfiles && ackCodeRoutes.map(route => {
                             const id = ackActionPrefix(route, codeDevice);
                             const refused = Boolean(pascalDocument &&
-                                pascalRouteRefusal(pascalDocument, codeDevice, route.platform, this.state.pascalC89Available));
+                                pascalRouteRefusal(pascalDocument, codeDevice || route.device, route.platform, this.state.pascalC89Targets));
                             const disabled = compilerActionDisabled || refused;
                             return <React.Fragment key={route.platform}>
                                 <button type="button" data-code-action="run" data-testid={`${id}-run`}
@@ -10848,7 +10889,7 @@ class PseudocodeImporter extends React.Component {
                             <button key={route.platform} type="button" data-code-action="download"
                                 data-testid={`bw-ack-export-${route.platform}`} style={actionBtn}
                                 disabled={compilerActionDisabled || Boolean(pascalDocument &&
-                                    pascalRouteRefusal(pascalDocument, codeDevice, route.platform, this.state.pascalC89Available))} onClick={() => this.runAck(true, null, route.platform)}>
+                                    pascalRouteRefusal(pascalDocument, codeDevice || route.device, route.platform, this.state.pascalC89Targets))} onClick={() => this.runAck(true, null, route.platform)}>
                                 ACK .{route.format.toUpperCase()} · {route.label}
                             </button>
                         ))}
@@ -11230,6 +11271,13 @@ class PseudocodeImporter extends React.Component {
         const primary = collectCodeToolbarActions(controls);
         const arduboySourceMismatch = this.state.lang === 'c' && this.arduboySourceMismatch(this.activeCode(), codeDevice);
         if (arduboySourceMismatch) primary.run.forEach(option => { option.disabled = true; });
+        if (!machine && this.nrf24NativeRunAvailable()) {
+            primary.run.unshift({
+                id: 'nrf24-native', testId: 'bw-run-native-nrf24',
+                label: german ? 'In der Schaltung ausführen' : 'Run in Circuit',
+                action: () => this.runNativeNrf24(), disabled: this.state.busy || this.state.running
+            });
+        }
         const runStage = () => this.runStagePseudocode();
         if (!machine && this.state.lang === 'pseudocode') {
             const nativeProfile = machinePseudocodeProfileFor(codeDevice);
@@ -11256,7 +11304,7 @@ class PseudocodeImporter extends React.Component {
             // simulator only when nothing else was listed left a Pico program
             // with "Deploy to Pico" as its one way to run.
             const simulated = primary.run.some(option =>
-                option.id === nativeProfile?.id || option.id === 'microbit-pseudocode');
+                option.id === nativeProfile?.id || option.id === 'microbit-pseudocode' || option.id === 'nrf24-native');
             if (this.activeRobotLabCodeExample()) {
                 primary.run.unshift({...stage, id: 'robot-lab-pseudocode',
                     label: german ? 'In Roboter ausführen' : 'Run in Robots'});
@@ -11773,8 +11821,8 @@ class PseudocodeImporter extends React.Component {
                             <option value="standalone-pascal">CrispLib · Standalone Pascal</option>
                             <option value={ACK_PASCAL_C89_PROVIDER} disabled={!this.state.pascalC89Available}>
                                 {this.state.pascalC89Available ? 'CrispLib · C89' : german ?
-                                    'CrispLib · C89 (ACK EM44 Pascal-C v1 erforderlich)' :
-                                    'CrispLib · C89 (requires ACK EM44 Pascal C v1)'}
+                                    'CrispLib · C89 (ACK Pascal-C v1 erforderlich)' :
+                                    'CrispLib · C89 (requires ACK Pascal C v1)'}
                             </option>
                         </select>
                     </label> : <span data-testid="bw-pascal-provider">

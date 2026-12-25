@@ -1,14 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import JSZip from 'jszip';
-import {ControllerPanel} from 'bw-board/controller.js';
-import {ControllerExtension} from 'bw-board/controller-extension.js';
+import {ControllerPanel} from 'cw-board/controller.js';
+import {ControllerExtension} from 'cw-board/controller-extension.js';
 import {createWorkspace, validateWorkspace, LOGIKUS_STORAGE_KEY} from
     '../overlay/scratch-gui/src/lib/logikus/workspace.js';
 import {connectLogikusController, logikusWidgetBindings} from '../overlay/scratch-gui/src/lib/logikus/controller-bridge.js';
 import {getPreset} from '../overlay/scratch-gui/src/lib/logikus/presets.js';
 import {inspectRailway} from '../overlay/scratch-gui/src/lib/logikus/railway.js';
-import {BUNDLE_PATH, BUNDLE_FORMAT, BUNDLE_VERSION, attachBrickwrightState, extractBrickwrightState,
+import {BUNDLE_PATH, BUNDLE_FORMAT, BUNDLE_VERSION, attachCrispwrightState, extractCrispwrightState,
     encodeProjectState, decodeProjectState, isContentKey, parseBundleDocument} from
     '../overlay/scratch-gui/src/lib/bw-project-bundle.js';
 
@@ -104,7 +104,7 @@ test('SB3 attach/extract preserves wiring, labels, switches and controller ident
     assert.equal(panelData.widgets.find(widget => widget.name === 'logikus_test').config.pressed, false);
     const raw = {[LOGIKUS_STORAGE_KEY]: JSON.stringify(harness.workspace), 'bw-ctl-widgets': JSON.stringify(panelData)};
     await withStorage(raw, async store => {
-        const saved = await attachBrickwrightState(new Blob([await archive()]),
+        const saved = await attachCrispwrightState(new Blob([await archive()]),
             {now: () => new Date('2026-11-25T00:00:00.000Z')});
         const zip = await JSZip.loadAsync(await saved.arrayBuffer());
         const document = JSON.parse(await zip.file(BUNDLE_PATH).async('text'));
@@ -112,7 +112,7 @@ test('SB3 attach/extract preserves wiring, labels, switches and controller ident
         assert.equal(Object.hasOwn(document.state.logikus, 'button'), false);
         assert.deepEqual(JSON.parse(await zip.file('project.json').async('text')).targets[0].blocks, {});
         store.setItem(LOGIKUS_STORAGE_KEY, JSON.stringify(workspaceFor()));
-        const result = await extractBrickwrightState(await saved.arrayBuffer());
+        const result = await extractCrispwrightState(await saved.arrayBuffer());
         assert.equal(result.outcome, 'loaded');
         assert.deepEqual(JSON.parse(store.getItem(LOGIKUS_STORAGE_KEY)), installed);
         const restored = controller(validateWorkspace(JSON.parse(store.getItem(LOGIKUS_STORAGE_KEY))),
@@ -142,9 +142,9 @@ test('railway SB3 round-trip preserves edited permissions and the restored widge
         const raw = {[LOGIKUS_STORAGE_KEY]: JSON.stringify(original.workspace),
             'bw-ctl-widgets': JSON.stringify(original.panel.toJSON())};
         await withStorage(raw, async store => {
-            const saved = await attachBrickwrightState(new Blob([await archive()]));
+            const saved = await attachCrispwrightState(new Blob([await archive()]));
             store.setItem(LOGIKUS_STORAGE_KEY, JSON.stringify(workspaceFor()));
-            assert.equal((await extractBrickwrightState(await saved.arrayBuffer())).outcome, 'loaded');
+            assert.equal((await extractCrispwrightState(await saved.arrayBuffer())).outcome, 'loaded');
             const workspace = validateWorkspace(JSON.parse(store.getItem(LOGIKUS_STORAGE_KEY)));
             assert.equal(workspace.presetId, 'railway');
             assert.deepEqual(workspace.program, initial.program,
@@ -192,12 +192,12 @@ test('malformed Logikus archive refuses all writes; legacy or absent sections cl
     await withStorage(raw, async store => {
         const bad = await archive({code: {lang: 'js', code: 'must not apply'},
             logikus: {...workspaceFor(), controller: 1}});
-        assert.equal((await extractBrickwrightState(bad)).outcome, 'invalid');
+        assert.equal((await extractCrispwrightState(bad)).outcome, 'invalid');
         assert.deepEqual(store.dump(), raw, 'validation failure leaves the complete previous project alone');
-        assert.equal((await extractBrickwrightState(await archive())).outcome, 'legacy');
+        assert.equal((await extractCrispwrightState(await archive())).outcome, 'legacy');
         assert.deepEqual(store.dump(), {'bw-theme': 'dark'});
         store.setItem(LOGIKUS_STORAGE_KEY, raw[LOGIKUS_STORAGE_KEY]);
-        assert.equal((await extractBrickwrightState(await archive({}))).outcome, 'loaded');
+        assert.equal((await extractCrispwrightState(await archive({}))).outcome, 'loaded');
         assert.equal(store.getItem(LOGIKUS_STORAGE_KEY), null);
     });
 });

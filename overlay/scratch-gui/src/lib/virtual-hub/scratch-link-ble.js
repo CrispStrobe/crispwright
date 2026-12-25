@@ -22,7 +22,7 @@
 // scratch-vm src/io/ble.js, which is in this repository.) Bytes are base64.
 //
 // WHEN IT ANSWERS. Only while a host has installed a virtual chooser
-// (`__brickwrightChooseVirtualBluetooth`, connectVirtualHub's, connect-virtual-hub.js) AND a
+// (`__crispwrightChooseVirtualBluetooth`, connectVirtualHub's, connect-virtual-hub.js) AND a
 // virtual peripheral is registered: then a Scratch Link BLE URL opens this double instead of a
 // socket. Any other time — no registry entry (a headless test), no chooser (the user clicked
 // the extension's own Connect: their real Scratch Link) — the URL reaches the page's real
@@ -164,7 +164,7 @@ export class VirtualScratchLinkBleSocket {
         const filters = Array.isArray(params.filters) ? params.filters : [];
         if (filters.length === 0) return this._error(request, 'discover needs filters', RPC_ERROR.invalidParams);
         const allowed = new Set([...filters.flatMap(f => f.services || []), ...(params.optionalServices || [])].map(canonicalUuid));
-        const chooser = globalThis.__brickwrightChooseVirtualBluetooth;
+        const chooser = globalThis.__crispwrightChooseVirtualBluetooth;
         const offers = collectVirtualOffers(peripheral => (chooser?.offers?.(peripheral) ?? true) &&
             filters.some(filter => matchesVirtual(peripheral, {filters: [filter]}) && manufacturerMatches(peripheral, filter)));
         try {
@@ -199,9 +199,9 @@ export class VirtualScratchLinkBleSocket {
         if (this._connecting) return this._error(request, 'a virtual connection is already opening');
         const {peripheral} = offer;
         if (this.peripheral === peripheral) return this._reply(request);
-        const chooser = globalThis.__brickwrightChooseVirtualBluetooth;
+        const chooser = globalThis.__crispwrightChooseVirtualBluetooth;
         const current = () => this.readyState === 1 && this._offered.get(params.peripheralId) === offer &&
-            offer.isCurrent() && globalThis.__brickwrightChooseVirtualBluetooth === chooser;
+            offer.isCurrent() && globalThis.__crispwrightChooseVirtualBluetooth === chooser;
         this._connecting = true;
         let started = false;
         try {
@@ -355,7 +355,7 @@ export const manufacturerMatches = (peripheral, filter) => {
 
 /** Whether a Scratch Link BLE socket opened now would reach the double (see the header). */
 export const virtualScratchLinkActive = () => {
-    const chooser = globalThis.__brickwrightChooseVirtualBluetooth;
+    const chooser = globalThis.__crispwrightChooseVirtualBluetooth;
     return typeof chooser === 'function' && (chooser.virtualOnly === true || hasVirtualPeripherals());
 };
 
@@ -366,7 +366,7 @@ export const virtualScratchLinkActive = () => {
  */
 export default function installVirtualScratchLinkBle (win = typeof window === 'undefined' ? null : window) {
     if (!win || typeof win.WebSocket !== 'function') return 'unavailable';
-    if (win.WebSocket.__brickwrightVirtualScratchLinkBle) return 'already installed';
+    if (win.WebSocket.__crispwrightVirtualScratchLinkBle) return 'already installed';
     const Previous = win.WebSocket;
     const Wrapped = function WebSocket (url, protocols) {
         if (isScratchLinkBle(url) && virtualScratchLinkActive()) return new VirtualScratchLinkBleSocket(url);
@@ -374,10 +374,10 @@ export default function installVirtualScratchLinkBle (win = typeof window === 'u
     };
     Wrapped.prototype = Previous.prototype;
     for (const key of ['CONNECTING', 'OPEN', 'CLOSING', 'CLOSED']) Wrapped[key] = Previous[key];
-    Wrapped.__brickwrightVirtualScratchLinkBle = true;
+    Wrapped.__crispwrightVirtualScratchLinkBle = true;
     // The Classic wrapper recognizes itself by its mark on the outermost WebSocket. Hidden behind this one
     // it would be installed again, around this one, at the next connection, and never be removed.
-    if (Previous.__brickwrightVirtualClassic) Wrapped.__brickwrightVirtualClassic = true;
+    if (Previous.__crispwrightVirtualClassic) Wrapped.__crispwrightVirtualClassic = true;
     win.WebSocket = Wrapped;
     return 'installed';
 }

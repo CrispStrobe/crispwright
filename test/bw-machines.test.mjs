@@ -36,10 +36,10 @@ import {
 import {
     getMachineStore, _resetMachineStore
 } from '../overlay/scratch-gui/src/lib/bw-machines/machine-store-instance.js';
-// The REAL panel model + widget vocabulary from the pinned bw-board — so the
+// The REAL panel model + widget vocabulary from the pinned cw-board — so the
 // video-mirror tests drive the same setVgaFrame the browser paints through, not
 // a mock (design §4.2: a machine's screen is a simplevga widget).
-import {ControllerPanel, createDebugTarget} from 'bw-board';
+import {ControllerPanel, createDebugTarget} from 'cw-board';
 
 // ── Fixtures ─────────────────────────────────────────────────────────────────
 
@@ -402,7 +402,7 @@ test('activate: functional 386 → hdd bootMedia + resolved BIOS/VGA media', asy
     assert.equal(result.targetKind, 'i80386');
     assert.equal(result.bootMedia.slot, 'hdd');
     assert.equal(decode(result.bootMedia.bytes), 'bytes:https://ex/freedos-hd.img');
-    // the 386's extra boot media are resolved too (bw-board marks bios required)
+    // the 386's extra boot media are resolved too (cw-board marks bios required)
     assert.equal(decode(result.media.bios.bytes), 'bytes:https://ex/bochs-bios.bin');
     assert.equal(decode(result.media['vga-rom'].bytes), 'bytes:https://ex/seavgabios.bin');
     // The 386 boot path is wired into lite's debug-runner now (attachI80386),
@@ -429,7 +429,7 @@ test('nativeBlocks reaches the GUI media-load event only when the 386 config opt
     assert.equal(ordinary.detail.nativeBlocks, false);
 });
 
-test('the pinned bw-board target accepts the Machine Manager native option', async () => {
+test('the pinned cw-board target accepts the Machine Manager native option', async () => {
     const {adapter} = await createDebugTarget('i80386', {nativeBlocks: true});
     assert.ok(adapter.nativeDispatcher, 'the pinned board must include native dispatch');
 });
@@ -1243,7 +1243,7 @@ test('activation batch: keypad positions without a label send their index while 
 });
 
 test('activation batch: the XT ROM echoes Controller keys to actual CGA memory', async () => {
-    const {I8086Machine, KBDDEMO8086} = await import('bw-board/i8086-machine.js');
+    const {I8086Machine, KBDDEMO8086} = await import('cw-board/i8086-machine.js');
     const rom = await readFile(new URL('../overlay/scratch-gui/static/roms/i8086-keyboard-demo.bin', import.meta.url));
     const machine = new I8086Machine(KBDDEMO8086);
     machine.loadRom(rom);

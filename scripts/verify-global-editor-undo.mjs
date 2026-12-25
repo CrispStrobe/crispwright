@@ -48,7 +48,7 @@ await page.addInitScript(() => {
 
 try {
     await page.goto(`${url}?locale=de`, {waitUntil: 'domcontentloaded'});
-    await page.waitForFunction(() => window.__brickwrightStore?.getState()?.scratchGui?.vm, null, {timeout: 60000});
+    await page.waitForFunction(() => window.__crispwrightStore?.getState()?.scratchGui?.vm, null, {timeout: 60000});
     await page.evaluate(() => window.dispatchEvent(new CustomEvent('bw-settings-change', {
         detail: {key: 'bw-debug-dock', value: 'controller'}
     })));
@@ -106,21 +106,21 @@ try {
     await page.evaluate(() => window.dispatchEvent(new CustomEvent('bw-activate-tab', {detail: {index: 1}})));
     await page.waitForFunction(() => window.__bwGlobalUndo && document.querySelector('[data-testid="bw-global-redo"]'));
     const costumeNames = () => page.evaluate(() =>
-        window.__brickwrightStore.getState().scratchGui.vm.editingTarget.sprite.costumes.map(costume => costume.name));
+        window.__crispwrightStore.getState().scratchGui.vm.editingTarget.sprite.costumes.map(costume => costume.name));
     // The project history is installed after the first paint (lazy chunk).
-    await page.waitForFunction(() => window.__brickwrightStore.getState().scratchGui.vm.bwProjectHistory === true,
+    await page.waitForFunction(() => window.__crispwrightStore.getState().scratchGui.vm.bwProjectHistory === true,
         null, {timeout: 30000});
     const costumes = await costumeNames();
     if (costumes.length < 2) throw new Error(`the default sprite needs two costumes, has ${costumes.length}`);
-    await page.evaluate(() => window.__brickwrightStore.getState().scratchGui.vm.deleteCostume(0));
-    await page.waitForFunction(count => window.__brickwrightStore.getState().scratchGui.vm.editingTarget
+    await page.evaluate(() => window.__crispwrightStore.getState().scratchGui.vm.deleteCostume(0));
+    await page.waitForFunction(count => window.__crispwrightStore.getState().scratchGui.vm.editingTarget
         .sprite.costumes.length === count, costumes.length - 1);
     await undo.click();
-    await page.waitForFunction(expected => JSON.stringify(window.__brickwrightStore.getState().scratchGui.vm
+    await page.waitForFunction(expected => JSON.stringify(window.__crispwrightStore.getState().scratchGui.vm
         .editingTarget.sprite.costumes.map(costume => costume.name)) === expected, JSON.stringify(costumes));
     const redo = page.getByTestId('bw-global-redo');
     await redo.click();
-    await page.waitForFunction(count => window.__brickwrightStore.getState().scratchGui.vm.editingTarget
+    await page.waitForFunction(count => window.__crispwrightStore.getState().scratchGui.vm.editingTarget
         .sprite.costumes.length === count, costumes.length - 1);
 
     // History panel: the project step is listed and one click goes back to it.
@@ -128,7 +128,7 @@ try {
     const panel = page.getByTestId('bw-history-panel');
     await panel.waitFor({state: 'visible', timeout: 30000});
     await page.getByTestId('bw-history-step--1').click();
-    await page.waitForFunction(expected => JSON.stringify(window.__brickwrightStore.getState().scratchGui.vm
+    await page.waitForFunction(expected => JSON.stringify(window.__crispwrightStore.getState().scratchGui.vm
         .editingTarget.sprite.costumes.map(costume => costume.name)) === expected, JSON.stringify(costumes));
     // The keyboard walks the list too: End/Home, then Enter redoes the step.
     const focused = () => page.evaluate(() => document.activeElement.getAttribute('data-testid'));
@@ -147,14 +147,14 @@ try {
     for (let i = 0; i < 20 && await focused() !== 'bw-history-step-1'; i++) await page.keyboard.press('ArrowDown');
     if (await focused() !== 'bw-history-step-1') throw new Error(`ArrowDown stopped at ${await focused()}`);
     await page.keyboard.press('Enter');
-    await page.waitForFunction(count => window.__brickwrightStore.getState().scratchGui.vm.editingTarget
+    await page.waitForFunction(count => window.__crispwrightStore.getState().scratchGui.vm.editingTarget
         .sprite.costumes.length === count, costumes.length - 1);
 
     // Several real project steps: arrows move one entry and Enter on the
     // second entry undoes exactly two, rather than the old single-row probe.
     await page.getByTestId('bw-history-close').click();
     await page.evaluate(() => {
-        const vm = window.__brickwrightStore.getState().scratchGui.vm;
+        const vm = window.__crispwrightStore.getState().scratchGui.vm;
         for (let i = 1; i <= 3; i++) vm.renameSprite(vm.editingTarget.id, `Keyboard-${i}`);
     });
     await page.getByTestId('bw-global-history').click();
@@ -165,15 +165,15 @@ try {
     if (await focused() !== 'bw-history-step--1') throw new Error('ArrowUp did not move one History step');
     await page.keyboard.press('ArrowDown');
     await page.keyboard.press('Enter');
-    await page.waitForFunction(() => window.__brickwrightStore.getState().scratchGui.vm.editingTarget.getName() === 'Keyboard-1');
+    await page.waitForFunction(() => window.__crispwrightStore.getState().scratchGui.vm.editingTarget.getName() === 'Keyboard-1');
     await page.getByTestId('bw-history-close').click();
     await page.evaluate(() => {
-        const vm = window.__brickwrightStore.getState().scratchGui.vm;
+        const vm = window.__crispwrightStore.getState().scratchGui.vm;
         for (let i = 1; i <= 35; i++) vm.renameSprite(vm.editingTarget.id, `Scroll-${i}`);
     });
     await page.getByTestId('bw-global-history').click();
     await page.getByTestId('bw-history-step--32').click();
-    await page.waitForFunction(() => window.__brickwrightStore.getState().scratchGui.vm.editingTarget.getName() === 'Scroll-3');
+    await page.waitForFunction(() => window.__crispwrightStore.getState().scratchGui.vm.editingTarget.getName() === 'Scroll-3');
     await page.getByTestId('bw-history-close').click();
     await page.getByTestId('bw-global-history').click();
     await page.waitForFunction(() => {
@@ -187,17 +187,17 @@ try {
     // User title edits and scripts shared to another sprite use the same
     // public menu controls; Undo must not delete the earlier duplicate instead.
     await page.getByTestId('bw-history-close').click();
-    const originalTitle = await page.evaluate(() => window.__brickwrightStore.getState().scratchGui.projectTitle);
+    const originalTitle = await page.evaluate(() => window.__crispwrightStore.getState().scratchGui.projectTitle);
     const title = page.locator('input[class*="project-title-input"]');
     await title.fill('History title probe');
     await title.press('Enter');
-    await page.waitForFunction(() => window.__brickwrightStore.getState().scratchGui.projectTitle === 'History title probe');
+    await page.waitForFunction(() => window.__crispwrightStore.getState().scratchGui.projectTitle === 'History title probe');
     await undo.click();
-    await page.waitForFunction(expected => window.__brickwrightStore.getState().scratchGui.projectTitle === expected, originalTitle);
+    await page.waitForFunction(expected => window.__crispwrightStore.getState().scratchGui.projectTitle === expected, originalTitle);
     await redo.click();
-    await page.waitForFunction(() => window.__brickwrightStore.getState().scratchGui.projectTitle === 'History title probe');
+    await page.waitForFunction(() => window.__crispwrightStore.getState().scratchGui.projectTitle === 'History title probe');
     const shared = await page.evaluate(async () => {
-        const vm = window.__brickwrightStore.getState().scratchGui.vm;
+        const vm = window.__crispwrightStore.getState().scratchGui.vm;
         const source = vm.editingTarget, before = new Set(vm.runtime.targets);
         await vm.duplicateSprite(source.id);
         const target = vm.runtime.targets.find(t => t.isOriginal && !before.has(t));
@@ -209,17 +209,17 @@ try {
     });
     await undo.click();
     await page.waitForFunction(({id, before}) => {
-        const target = window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetById(id);
+        const target = window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetById(id);
         return target && Object.keys(target.blocks._blocks).length === before;
     }, shared);
     await redo.click();
-    await page.waitForFunction(({id, before}) => Object.keys(window.__brickwrightStore.getState().scratchGui.vm.runtime
+    await page.waitForFunction(({id, before}) => Object.keys(window.__crispwrightStore.getState().scratchGui.vm.runtime
         .getTargetById(id).blocks._blocks).length === before + 1, shared);
     // Sound History through the real VM, codec and editor controls. The WAVs
     // use the VM audio context's own sample rate and asymmetric 16-bit values,
     // so the expected reverse comes from decoded samples, not codec assumptions.
     await page.evaluate(async () => {
-        const vm = window.__brickwrightStore.getState().scratchGui.vm;
+        const vm = window.__crispwrightStore.getState().scratchGui.vm;
         const target = vm.editingTarget;
         const rate = vm.runtime.audioEngine.audioContext.sampleRate;
         const frames = 4096;
@@ -303,7 +303,7 @@ try {
     await page.evaluate(() => {
         const proto = window.OfflineAudioContext.prototype;
         const start = proto.startRendering;
-        const vm = window.__brickwrightStore.getState().scratchGui.vm;
+        const vm = window.__crispwrightStore.getState().scratchGui.vm;
         const update = vm.updateSoundBuffer;
         let release;
         const hold = new Promise(resolve => { release = resolve; });
@@ -400,7 +400,7 @@ try {
     // Crash recovery: a session that ends with unsaved changes offers its last
     // autosave at the next start, and Reopen restores it.
     await page.evaluate(() => {
-        const vm = window.__brickwrightStore.getState().scratchGui.vm;
+        const vm = window.__crispwrightStore.getState().scratchGui.vm;
         vm.renameSprite(vm.editingTarget.id, 'Recovered');
     });
     await page.evaluate(() => window.dispatchEvent(new CustomEvent('bw-open-history-panel', {detail: {view: 'autosave'}})));
@@ -408,7 +408,7 @@ try {
     await page.waitForFunction(() => document.querySelectorAll('[data-testid="bw-autosave-versions"] > div').length >= 2);
     await page.reload({waitUntil: 'domcontentloaded'});
     await page.getByTestId('bw-autosave-recovery-open').click({timeout: 90000});
-    await page.waitForFunction(() => window.__brickwrightStore.getState().scratchGui.vm.runtime.targets
+    await page.waitForFunction(() => window.__crispwrightStore.getState().scratchGui.vm.runtime.targets
         .some(target => !target.isStage && target.getName() === 'Recovered'), null, {timeout: 60000});
     if (errors.length) throw new Error(`page errors: ${errors.join(' | ')}`);
 } finally {

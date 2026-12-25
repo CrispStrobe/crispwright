@@ -2,8 +2,8 @@
 /*
  * Target-level simulator benchmark.
  *
- * Unlike bw-board's core dispatch benchmark, this measures the adapter that
- * Brickwright actually drives for AVR boards.
+ * Unlike cw-board's core dispatch benchmark, this measures the adapter that
+ * CrispWright actually drives for AVR boards.
  * When LABWIRED_WASM and LABWIRED_CORE are set it also measures the exact
  * LabWired nRF52833 and ATSAMD51 descriptors from the pinned engine source.
  *
@@ -30,7 +30,7 @@ const timed = async fn => {
 const rows = [];
 
 async function benchAvr () {
-    const modulePath = resolve(root, 'node_modules/bw-board/src/avr8js-adapter.js');
+    const modulePath = resolve(root, 'node_modules/cw-board/src/avr8js-adapter.js');
     const {createAvr8jsAdapter} = await import(pathToFileURL(modulePath));
     const program = new Uint16Array([0x0c01, 0x9403, 0xcffd]); // add; inc; rjmp
     const board = {setPin () {}, advanceTo () {}, readPin () { return 0; }, readAnalog () { return 0; }};
@@ -69,7 +69,7 @@ async function benchLabwired () {
     if (!wasmDir || !core) return;
     const require = createRequire(import.meta.url);
     const wasm = require(resolve(wasmDir, 'labwired_wasm.js'));
-    const {binToElf} = await import(pathToFileURL(resolve(root, 'node_modules/bw-board/src/bin-to-elf.js')));
+    const {binToElf} = await import(pathToFileURL(resolve(root, 'node_modules/cw-board/src/bin-to-elf.js')));
     for (const [target, clockHz, descriptor] of [
         ['micro:bit v2', 64_000_000, 'configs/chips/nrf52833.yaml'],
         ['PyBadge-class ATSAMD51', 120_000_000, 'configs/chips/atsamd51.yaml']

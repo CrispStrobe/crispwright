@@ -4,7 +4,7 @@ import {chromium} from 'playwright';
 import {calliopePseudocodeExamples} from '../overlay/scratch-gui/src/lib/code-example-calliope-pseudocode.js';
 
 const [url] = process.argv.slice(2);
-assert.ok(url, 'Pass the assembled Brickwright URL.');
+assert.ok(url, 'Pass the assembled CrispWright URL.');
 const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
 
 try {

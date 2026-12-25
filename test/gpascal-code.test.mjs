@@ -2,8 +2,8 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import test from 'node:test';
-import {createM6502Adapter} from 'bw-board/m6502-adapter.js';
-import {GPASCAL} from 'bw-board/m6502-machine.js';
+import {createM6502Adapter} from 'cw-board/m6502-adapter.js';
+import {GPASCAL} from 'cw-board/m6502-machine.js';
 import {GPASCAL_ACTION, GPASCAL_ROM_SHA256, createGPascalSerial, gPascalSource, gPascalWaitingForAcknowledgement} from
     '../overlay/scratch-gui/src/lib/bw-machines/gpascal.js';
 import {examplesForCode, groupCodeExamples, matchesCodeExampleScope} from
@@ -12,7 +12,7 @@ import {runMachineConfig} from '../overlay/scratch-gui/src/lib/bw-machines/run-m
 import {createCodeDocument, selectPascalEngine, editCodeDocument, readCodeDocument, serializeCodeDocument,
     pascalRouteRefusal, adoptLegacyPascalProfile} from '../overlay/scratch-gui/src/lib/code-source-document.js';
 
-const rom = await readFile(new URL('../vendor/gpascal/gpascal.bin', import.meta.resolve('bw-board/m6502-machine.js')));
+const rom = await readFile(new URL('../vendor/gpascal/gpascal.bin', import.meta.resolve('cw-board/m6502-machine.js')));
 const config = {machine: 'gpascal', executionMode: 'functional', slots: {rom: {url: 'local-media:gpascal-v407'}}};
 
 function board () {
@@ -37,7 +37,7 @@ function board () {
 
 test('the 6502 Breadboard G-Pascal gallery has twelve distinct, executable lessons', async t => {
     const expected = {
-        greeting: 'Hello, Brickwright!',
+        greeting: 'Hello, CrispWright!',
         'rectangle-area': '42',
         'count-up': '1\n2\n3\n4\n5',
         'count-down': '5\n4\n3\n2\n1\nGo!',

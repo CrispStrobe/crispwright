@@ -57,9 +57,9 @@ export async function cp1BrowserFixture ({root, deps, compilerDeps = deps, board
             // leave that real subpath intact while stubbing component validators.
             {find: /^prop-types$/, replacement: path.join(fixture, 'prop-types.js')},
             {find: 'jszip', replacement: requireRoot.resolve('jszip/dist/jszip.min.js')},
-            {find: /^bw-board$/, replacement: path.join(board, 'src/index.js')},
-            {find: /^bw-board\/(roms?\/.*)$/, replacement: `${board}/$1`},
-            {find: /^bw-board\/(.*)$/, replacement: `${board}/src/$1`},
+            {find: /^cw-board$/, replacement: path.join(board, 'src/index.js')},
+            {find: /^cw-board\/(roms?\/.*)$/, replacement: `${board}/$1`},
+            {find: /^cw-board\/(.*)$/, replacement: `${board}/src/$1`},
             {find: '@cp1-panel', replacement: path.join(component, 'cp1-panel.jsx')},
             {find: '@cp1-host', replacement: path.join(component, 'cp1-host.jsx')},
             {find: '@cp1-surfaces', replacement: path.join(component, 'cp1-surfaces.js')},

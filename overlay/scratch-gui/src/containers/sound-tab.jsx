@@ -124,7 +124,7 @@ class SoundTab extends React.Component {
     }
 
     handleSurpriseSound () {
-        // Brickwright: the manifest is a lazy chunk shared with the library modals.
+        // CrispWright: the manifest is a lazy chunk shared with the library modals.
         import(/* webpackChunkName: "asset-library-index" */ '../lib/libraries/sounds.json').then(mod => {
             const content = mod.default;
             const soundItem = content[Math.floor(Math.random() * content.length)];

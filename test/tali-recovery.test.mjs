@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
+import {classicCpuName} from '../overlay/scratch-gui/src/lib/bw-debug/classic-cpu-media.js';
 import assert from 'node:assert/strict';
 import {KIM1_PASCAL_TARGET} from '../overlay/scratch-gui/src/lib/bw-machines/kim1-pascal-worksheet.js';
 import test from 'node:test';
@@ -175,12 +176,12 @@ test('the wired Tali worksheet follows the extracted board and stops on a circui
     const ownership = {current: true};
     const host = {dispatchEvent: event => events.push(event)};
     const {callback, fixture} = wiredTaliFixture();
-    const CircuitTab = new Function('window', 'bindGrayFramebufferToCircuit',
-        `return class {${method}}`)(host, bindGrayFramebufferToCircuit);
+    const CircuitTab = new Function('window', 'bindGrayFramebufferToCircuit', 'classicCpuName',
+        `return class {${method}}`)(host, bindGrayFramebufferToCircuit, classicCpuName);
     const editor = Object.assign(new CircuitTab(), fixture);
     editor._wiredExample.isCurrent = () => ownership.current;
     editor.handleWiredBootReady(editor.state.circuitData, fixture.board, callback);
-    assert.deepEqual(events.map(event => event.type), ['bw-board-ready', 'bw-machine-media-load']);
+    assert.deepEqual(events.map(event => event.type), ['cw-board-ready', 'bw-machine-media-load']);
     const media = events[1].detail;
     assert.equal(media.wired6502Board, fixture.board);
     assert.equal(media.machineConfig6502.pacedConsole, 'acia');
@@ -209,7 +210,7 @@ test('reattaching the Tali ROM skips the original worksheet, while a fresh Run s
     const browser = {};
     const methods = ['async _onMediaLoad (e) {', 'async _bootFromMedia (e) {', '_ownsCodeMedia (detail) {']
         .map(signature => codeEditorMethod(source, signature)).join('\n');
-    const Panel = new Function('window', 'runTaliRecovery', `return class {${methods}}`)(browser, runTaliRecovery);
+    const Panel = new Function('window', 'runTaliRecovery', 'classicCpuName', `return class {${methods}}`)(browser, runTaliRecovery, classicCpuName);
     const sent = [];
     const images = [];
     const completions = [];

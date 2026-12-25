@@ -2,11 +2,12 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {chromium} from 'playwright';
+import {guiChromiumOptions} from './lib/gui-chromium-options.mjs';
 import {crispLibCircuitExamples} from '../overlay/scratch-gui/src/lib/code-example-stage.js';
 import {findCircuitGalleryExample, openNativeCrispLibExample} from './lib/circuit-gallery-example.mjs';
 
 const url = process.argv[2] || 'http://localhost:8617/';
-const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
+const browser = await chromium.launch(guiChromiumOptions());
 try {
     const page = await browser.newPage({locale: 'en-US', viewport: {width: 1600, height: 980}, serviceWorkers: 'block'});
     page.setDefaultTimeout(25000);
@@ -34,7 +35,7 @@ try {
         ['crisplib-veml7700', 'ACK Pascal', 'VEML7700 light sensor', 'pico', 'pi_pico'],
         ['crisplib-sgp30', 'CrispBASIC', 'SGP30 raw gas readings', 'arduino-uno', 'arduino_uno'],
         ['crisplib-pwm-stop', 'CrispBASIC', 'LED PWM', 'arduino-nano', 'arduino_nano'],
-        ['crisplib-hd44780', 'ACK EM BASIC', 'TEXT$="CRISP"', 'arduino-nano', 'arduino_nano'],
+        ['crisplib-hd44780', 'ACK EM BASIC', 'clblcd16text', 'arduino-nano', 'arduino_nano'],
         ['crisplib-hd44780', 'CrispBASIC', 'FNCircuitLcd16Text("CRISP")', 'pico', 'pi_pico']
     ]) {
         const {title, variants} = examples.find(example => example.id === id);
@@ -155,7 +156,11 @@ try {
     for (const [id, device, image, kind, expectedPart] of [
         ['crisplib-stc89-tcs34725-cowgol', 'stc89c52rc', 'cowgol.ihx', 'emulator', 'color'],
         ['crisplib-stm32-tcs34725-pascal', 'stm32f030', 'pascal.bin', 'stm32f0', 'color'],
-        ['crisplib-avr-l293d-logo', 'arduino-nano', 'logo.hex', 'avr8js', 'avr']
+        ['crisplib-avr-l293d-logo', 'arduino-nano', 'logo.hex', 'avr8js', 'avr'],
+        ['crisplib-avr-mcp23017-ack-basic', 'arduino-uno', 'ack-basic.hex', 'avr8js', 'mcp23017'],
+        ['crisplib-avr-sht3x-ack-pascal', 'arduino-nano', 'ack-pascal.hex', 'avr8js', 'sht3x'],
+        ['crisplib-stm32-ds1307-ack-basic', 'stm32f030', 'ack-basic.bin', 'stm32f0', 'ds1307'],
+        ['crisplib-stm32g030-mcp23017-logo', 'stm32g030', 'logo.bin', 'stm32g0', 'mcp23017']
     ]) {
         await openNativeCrispLibExample(page, id, device);
         await page.waitForFunction(({image, kind, device, expectedPart}) => {

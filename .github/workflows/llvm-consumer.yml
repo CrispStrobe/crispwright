@@ -56,7 +56,7 @@ jobs:
           import {readFileSync, writeFileSync, appendFileSync, mkdirSync} from 'node:fs';
           import assert from 'node:assert/strict';
           const lock = JSON.parse(readFileSync('package-lock.json'));
-          const board = lock.packages['node_modules/bw-board'].resolved.split('#')[1];
+          const board = lock.packages['node_modules/cw-board'].resolved.split('#')[1];
           assert.match(board, /^[0-9a-f]{40}$/);
           appendFileSync(process.env.GITHUB_OUTPUT, 'board=' + board + '\n');
           // Install just the browser driver with its exact checked-in integrity.
@@ -76,9 +76,9 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: CrispStrobe/cw-board
-          ref: ${{ steps.vendor_pins.outputs.bw-board }}
+          ref: ${{ steps.vendor_pins.outputs.cw-board }}
           persist-credentials: false
-          path: node_modules/bw-board
+          path: node_modules/cw-board
           sparse-checkout: src
       - name: Check the mirrors and run focused Code tests
         run: |

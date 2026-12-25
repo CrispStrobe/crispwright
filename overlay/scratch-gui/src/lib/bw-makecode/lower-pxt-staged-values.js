@@ -6,7 +6,7 @@ import {staticSdkNamespaceReceivers} from './static-sdk-namespaces.js';
 /** Preserve selected PXT 13.2.1 expression staging for imported Arcade source.
  * Ordinary IR reads and calls stay deferred while conditional/short-circuit
  * statements are emitted. Array pushes and constructors are emitted eagerly.
- * This pass runs before class lowering; authored BrickWright Code does not use it.
+ * This pass runs before class lowering; authored CrispWright Code does not use it.
  * Source: microsoft/pxt v13.2.1 pxtcompiler/emitter/emitter.ts (MIT).
  * The original selected worker execution remains the semantic authority.
  */

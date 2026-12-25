@@ -14,7 +14,7 @@ test('full presented-frame wait stays blocked on a single differing pixel until 
         await page.evaluate(()=>{
             const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
             ctx.fillStyle='#336699';ctx.fillRect(0,0,320,240);ctx.fillStyle='#ff0000';ctx.fillRect(318,238,2,2);
-            window.__brickwrightStore={getState:()=>({scratchGui:{vm:{runtime:{renderer:{canvas}}}}})};
+            window.__crispwrightStore={getState:()=>({scratchGui:{vm:{runtime:{renderer:{canvas}}}}})};
             document.querySelector('button').onclick=()=>{ctx.fillStyle='#336699';ctx.fillRect(318,238,2,2);};
         });
         const expected=Array(19200).fill(0xff996633);let done=false;
@@ -30,7 +30,7 @@ test('zero-size presentation and incomplete expected frames cannot pass vacuousl
     try {
         const page=await browser.newPage();await page.setContent('<canvas width="0" height="0"></canvas><button>Present</button>');
         await page.evaluate(()=>{
-            const canvas=document.querySelector('canvas');window.__brickwrightStore={getState:()=>({scratchGui:{vm:{runtime:{renderer:{canvas}}}}})};
+            const canvas=document.querySelector('canvas');window.__crispwrightStore={getState:()=>({scratchGui:{vm:{runtime:{renderer:{canvas}}}}})};
             document.querySelector('button').onclick=()=>{canvas.width=160;canvas.height=120;canvas.getContext('2d').fillRect(0,0,160,120);};
         });
         await assert.rejects(waitForArcadeStageFrame(page,Array(19199).fill(0xff000000)),/full Arcade frame/);

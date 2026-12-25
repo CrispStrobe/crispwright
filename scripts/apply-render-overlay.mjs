@@ -1,4 +1,4 @@
-// Lay Brickwright's scratch-render changes over node_modules/scratch-render
+// Lay CrispWright's scratch-render changes over node_modules/scratch-render
 // after `npm install`, before `npm run build`. Same shape as
 // apply-vm-overlay.mjs's string patches, same reasons: webpack builds
 // scratch-render from src, the package is pinned, and a file: link would make
@@ -29,13 +29,13 @@ let src = readFileSync(skinPath, 'utf8');
 
 const requireAnchor = `const {loadSvgString, serializeSvgToString} = require('scratch-svg-renderer');\n`;
 const requirePatch = requireAnchor +
-`// Brickwright: the lazy render-fonts shim (see apply-render-overlay.mjs).
+`// CrispWright: the lazy render-fonts shim (see apply-render-overlay.mjs).
 const getRenderFonts = require('scratch-render-fonts');
 `;
 const setSvgAnchor = `    setSVG (svgData, rotationCenter) {
         const svgTag = loadSvgString(svgData);`;
 const setSvgPatch = `    setSVG (svgData, rotationCenter) {
-        // Brickwright: the render fonts are a lazy chunk. An SVG that references
+        // CrispWright: the render fonts are a lazy chunk. An SVG that references
         // a font-family needs them INLINED into its data URI, so wait for them;
         // a later setSVG supersedes a pending one, and a chunk that never
         // arrives falls back to the browser's faces rather than to no costume.

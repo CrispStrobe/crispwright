@@ -231,7 +231,7 @@ the choice.
 | --- | --- |
 | Interpreter (offline) | The default. Use F9 to break on BASIC lines, F10 to advance to BASIC, or inspect variables and arrays. |
 | Wasm · WASI | Compile for WASI. Use F9 for a source breakpoint, F10 for BASIC and F11 for the 6502. Read scalars and array cells at BASIC stops. |
-| Wasm · Brickwright | Use the same mixed debugger and Electron devices with the Brickwright compiler target. This profile has no attached GPIO circuit. |
+| Wasm · CrispWright | Use the same mixed debugger and Electron devices with the CrispWright compiler target. This profile has no attached GPIO circuit. |
 
 Both Wasm choices use the [configured build service](../services/crispbasic-wasm/README.md#electron-debugger)
 and require an isolated page with shared memory. The panel explains a missing

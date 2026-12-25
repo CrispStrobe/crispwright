@@ -1,19 +1,18 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import assert from 'node:assert/strict';
-import {BoardImpl} from 'bw-board/board.js';
-import {registerAllDevices} from 'bw-board/register-all.js';
-import {inferNetlist, checkWiring} from 'bw-board/infer-netlist.js';
-import {createAvr8jsAdapter} from 'bw-board/avr8js-adapter.js';
-import {parseIntelHex} from 'bw-board/intel-hex.js';
-import {getDevice} from 'bw-board/devices.js';
-import {setEngine} from 'bw-circuit-ui/engine.js';
-import {Circuit} from 'bw-circuit-ui/model/circuit.js';
+import {BoardImpl} from 'cw-board/board.js';
+import {registerAllDevices} from 'cw-board/register-all.js';
+import {inferNetlist, checkWiring} from 'cw-board/infer-netlist.js';
+import {createAvr8jsAdapter} from 'cw-board/avr8js-adapter.js';
+import {parseIntelHex} from 'cw-board/intel-hex.js';
+import {getDevice} from 'cw-board/devices.js';
+import {setEngine} from 'cw-circuit-ui/engine.js';
+import {Circuit} from 'cw-circuit-ui/model/circuit.js';
 registerAllDevices();
 setEngine({BoardImpl, inferNetlist, checkWiring, getDevice});
 
-export function avrWiredReplayFactory(hex) {
-    const program = parseIntelHex(hex);
-    assert.ok(program.length > 8 && program.length <= 32 * 1024);
+export function avrWiredReplayFactory(hex, chip = 'atmega328p') {
+    const clockHz = chip === 'attiny88' ? 8000000 : 16000000;
     return (data, {complete, configure, observe, wiredPins, deadlineMs = 500,
         runToDeadline = false, onSerialLine}) => {
         const {board, netlistError} = Circuit.fromJSON(data);
@@ -21,7 +20,8 @@ export function avrWiredReplayFactory(hex) {
         board.setPower(true);
         configure?.(board);
         const onPin = observe(board);
-        const adapter = createAvr8jsAdapter({chip: 'atmega328p', clockHz: 16000000, program});
+        const adapter = createAvr8jsAdapter({chip, clockHz});
+        adapter.loadProgram(parseIntelHex(hex, adapter.chip.flashWords * 2));
         let output = '';
         let line = '';
         adapter.onSerial(byte => {

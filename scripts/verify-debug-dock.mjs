@@ -186,7 +186,7 @@ try {
     await page.getByRole('button', {name: /To blocks|Zu Blöcken/i}).first().click({force: true});
     await page.waitForTimeout(1500);
     const liveControlWaits = await page.evaluate(() => {
-        const store = window.__brickwrightStore;
+        const store = window.__crispwrightStore;
         const vm = store?.getState?.()?.scratchGui?.vm;
         if (!vm?.toJSON) return null;
         const project = JSON.parse(vm.toJSON());

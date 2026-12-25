@@ -2,7 +2,7 @@
 // extension buttons with their own callback. The base VM supports none of them, and the
 // change is too small to carry the whole runtime.js as an overlay, so it is patched here
 // like the other runtime hooks. Idempotent; each anchor must occur exactly once.
-const MARKER = '// Brickwright: extension palette structure.';
+const MARKER = '// CrispWright: extension palette structure.';
 
 const replaceOnce = (source, before, after, what) => {
     if (source.split(before).length !== 2) throw new Error(`runtime.js palette anchor missing or ambiguous: ${what}`);

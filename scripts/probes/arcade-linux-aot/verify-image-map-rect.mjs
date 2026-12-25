@@ -58,8 +58,8 @@ controller.B.onEvent(ControllerButtonEvent.Pressed, () => {
 `;
 const mapped = await replay('map-mutable-art-then-paint-and-shade', source, 12,
     {2: '+a', 3: '-a', 7: '+b', 8: '-b'});
-assert.throws(() => lowerArcadeProbe('const map = control.createBuffer(16); screen.mapRect(0, 0, 2, 2, map)'),
-    /inside game.onPaint or game.onShade/);
+assert.match(lowerArcadeProbe('const map = control.createBuffer(16); screen.mapRect(0, 0, 2, 2, map)'),
+    /game_map_screen_rect\(game_screen\(\), /);
 assert.throws(() => lowerArcadeProbe('game.onPaint(() => { screen.mapRect(0, 0, 2, 2, 1) })'),
     /[Bb]uffer/);
 await writeFile(join(output, 'receipt.json'), JSON.stringify({mapped}, null, 2) + '\n');

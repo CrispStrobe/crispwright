@@ -295,14 +295,14 @@ export function guardedBoardMembers () {
  * Method names the board object the app attaches actually defines.
  *
  * Two sources, unioned, because the object the extension receives as
- * `runtime.circuitBoard` is bw-circuit-ui's Circuit, which delegates to
- * bw-board's board: a member on either is reachable.
+ * `runtime.circuitBoard` is cw-circuit-ui's Circuit, which delegates to
+ * cw-board's board: a member on either is reachable.
  */
 export function boardMemberNames () {
     const names = new Set();
     const roots = [
-        packageSourceFile('bw-circuit-ui/model/circuit.js'),
-        packageSourceFile('bw-board/board.js')
+        packageSourceFile('cw-circuit-ui/model/circuit.js'),
+        packageSourceFile('cw-board/board.js')
     ];
     for (const file of roots) {
         if (!existsSync(file)) continue;

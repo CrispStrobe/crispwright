@@ -7,14 +7,14 @@ const catalog = ['8086', '80186', '80286'].flatMap(family =>
         rank: 0, capabilities: [], reference: false, experimental: false,
         qualification: 'qualified',
         evidence: family === '80286'
-            ? 'bw-board i8086-286-variant and i80286-blink-demo real-mode fixtures'
+            ? 'cw-board i8086-286-variant and i80286-blink-demo real-mode fixtures'
             : 'brickwright-lite@411828a304dd84759cd4c1fb82444e72944ffbdc: existing i8086 DOS/hardware constructors and test/i8086-{checkpoints,bios-boots,execution-workload}.test.mjs'
     })));
 
 /** Injectable only for tests; production owns the catalog and the package loader. */
 export function createI8086ExecutionController({
     storage = () => globalThis.localStorage,
-    loadPolicy = () => import('bw-board/execution-policy')
+    loadPolicy = () => import('cw-board/execution-policy')
 } = {}) {
     let tabMode;
     let state = Object.freeze({active: null, refusal: null});

@@ -20,7 +20,7 @@ owned freely licensed fixtures and retain each component's licence notices.
 ## Board CLI
 
 Run these commands from a checkout of
-[bw-board](https://github.com/CrispStrobe/cw-board), with Node and the selected
+[cw-board](https://github.com/CrispStrobe/cw-board), with Node and the selected
 free inputs available. Names below are relative example files.
 
 For a DOS program:

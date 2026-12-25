@@ -1,5 +1,5 @@
-import {createCp1Adapter} from 'bw-board/cp1-adapter.js';
-import {createCp1SemanticObserver} from 'bw-board/cp1-semantics.js';
+import {createCp1Adapter} from 'cw-board/cp1-adapter.js';
+import {createCp1SemanticObserver} from 'cw-board/cp1-semantics.js';
 
 // CP1 lesson pages with numbered Verification sections use this line format.
 // Any unrecognized line inside the section rejects the scenario explicitly.

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import {normalizeDeviceId} from './example-bench.js';
+import {fetchExampleFile} from './example-files.js';
 
 const maxResultBytes = 8 * 1024 * 1024;
 
@@ -58,6 +59,7 @@ const scenarioNames = {
     en: {
         'gpio-motor': 'GPIO, button, LED PWM and motor',
         'i2c-peripherals': '5 V I²C peripherals',
+        'at24c02-block': 'AT24C02 EEPROM blocks (PA0/PA1)',
         'spi-sensors': 'SPI and I²C peripherals',
         'sensor-snapshots': 'I²C sensor snapshots',
         l293d: 'L293D motor',
@@ -73,6 +75,7 @@ const scenarioNames = {
     de: {
         'gpio-motor': 'GPIO, Taster, LED-PWM und Motor',
         'i2c-peripherals': '5-V-I²C-Peripherie',
+        'at24c02-block': 'AT24C02-EEPROM-Blöcke (PA0/PA1)',
         'spi-sensors': 'SPI- und I²C-Peripherie',
         'sensor-snapshots': 'I²C-Sensormessungen',
         l293d: 'L293D-Motor',
@@ -99,11 +102,12 @@ const shiftAdcLabels = board => ({
 const stm32Profiles = [
     ['stm32f030', 'STM32F030', 'stm32'],
     ['stm32g030', 'STM32G030', 'stm32g030']
-].flatMap(([board, name, fixture]) => ['l293d', 'lcd20', 'oled-text', 'sh1106-text', 'tcs34725', 'gpio-peripherals', 'keypad', 'bmp280', 'servo'].map(scenario => ({
+].flatMap(([board, name, fixture]) => ['l293d', 'lcd20', 'oled-text', 'sh1106-text', 'tcs34725',
+    'gpio-peripherals', 'keypad', 'bmp280', 'servo', 'at24c02-block'].map(scenario => ({
     id: `${board}-${scenario}`,
     ...(scenario === 'gpio-peripherals' ? shiftAdcLabels(name) : profileLabels(name, scenario)),
     group: 'stm32f030',
-    fixture: `crisplib-${fixture}-${scenario}/circuit.json`,
+    fixture: `crisplib-${fixture}-${scenario === 'at24c02-block' ? 'i2c-peripherals' : scenario}/circuit.json`,
     args: [scenario, 'build', board], extension: 'bin'
 })));
 
@@ -201,8 +205,8 @@ export function crispBasicFirmwareProfilesForCircuit(circuit) {
 
 export async function crispBasicZ80MachineConfig(profile, circuit) {
     const [{extractMachine}, {extractZ80Machine}, {CPM64K}] = await Promise.all([
-        import('bw-circuit-ui/model/machine-extract.js'), import('bw-board/z80-extract.js'),
-        import('bw-board/z80-machine.js')
+        import('cw-circuit-ui/model/machine-extract.js'), import('cw-board/z80-extract.js'),
+        import('cw-board/z80-machine.js')
     ]);
     const result = extractMachine(circuit, {extractZ80Machine});
     if (!result.ok || !result.ports.some(port => port.kind === 'latch' && port.at === 0x40) ||
@@ -232,7 +236,7 @@ const builders = {
 };
 
 function sdkFiles(sdk, group, builder) {
-    const incomplete = 'The installed CrispLib firmware package is incomplete. Rebuild Brickwright with the matching Circuit assets.';
+    const incomplete = 'The installed CrispLib firmware package is incomplete. Rebuild CrispWright with the matching Circuit assets.';
     const platform = sdk?.platforms?.[group];
     const maps = [sdk?.common, platform];
     if (sdk?.schemaVersion !== 1 || maps.some(map => !map || typeof map !== 'object' || Array.isArray(map))) {
@@ -275,8 +279,15 @@ export async function exportCrispBasicCircuit ({source, profileId, fetchAsset = 
         if (!response.ok) throw new Error(`The app could not load ${path} (${response.status}).`);
         return response.json();
     };
+    // The fixture is an example circuit, which ships packed per folder (lib/example-files.js).
+    const loadFixture = async () => {
+        const response = await fetchExampleFile(profile.fixture, {signal},
+            (url, init) => fetchAsset(new URL(url, base), init));
+        if (!response.ok) throw new Error(`The app could not load examples/${profile.fixture} (${response.status}).`);
+        return response.json();
+    };
     const [sdk, circuit, {default: JSZip}] = await Promise.all([
-        load('static/ack-circuit/basic-firmware.json'), load(`examples/${profile.fixture}`), import('jszip')
+        load('static/ack-circuit/basic-firmware.json'), loadFixture(), import('jszip')
     ]);
     signal?.throwIfAborted();
     const [builder, tools] = builders[profile.builder || profile.group];
@@ -302,7 +313,7 @@ CRISPBASIC_PROGRAM=program.bas sh tools/${builder} ${profile.args.join(' ')}
 ${snapshot ? 'node pack-result.mjs\n' : ''}`);
     add('README.md', `# ${profile.label}
 
-This archive contains the CrispBASIC source exported by Brickwright. To change it, edit the Code Editor draft and export it again.
+This archive contains the CrispBASIC source exported by CrispWright. To change it, edit the Code Editor draft and export it again.
 
 You need CrispBASIC with the --crisplib-circuit-api option${snapshot ? ' and Node.js' : ''}. Set CRISPBASIC to an absolute path to the executable if it is outside PATH.
 
@@ -315,7 +326,7 @@ Run this command from the extracted folder.
 The native image is ${imagePath}.${profile.extension === 'elf' ?
         ' The build also writes build/crispbasic.uf2 for the physical Pico 2.' : ''} Keep the wiring and named function pin arguments in sync.
 ${snapshot ? 'Open the original Code Editor project and choose Load rebuilt CrispLib firmware… to load build/crispbasic-result.json. The file carries the board, source and circuit identity. The circuit.json file records the authored wiring.' :
-        'Load the image on the corresponding board using Brickwright’s firmware controls.'}
+        'Load the image on the corresponding board using CrispWright’s firmware controls.'}
 The reference-circuit.json file is the tested schematic for this recipe.
 
 The Code Editor's Run in Circuit action uses the hosted interpreter. This project builds a CPU firmware image with your local toolchain.
@@ -379,7 +390,7 @@ export async function readCrispBasicFirmwareResult(file, {source, circuit, loadS
             if (address !== 0 || !(reset & 1) || reset >= image.length || view.getUint32(0, true) !== 0x20020000)
                 throw new Error('The micro:bit V2 vector table or flash range does not match this board.');
         } else {
-            const {parseIntelHex} = await import('bw-board/intel-hex.js');
+            const {parseIntelHex} = await import('cw-board/intel-hex.js');
             parseIntelHex(text, 32256);
         }
         return {profile, device: result.board, text};
@@ -397,7 +408,7 @@ export async function readCrispBasicFirmwareResult(file, {source, circuit, loadS
         const {validatePico2Elf} = await import('./bw-debug/labwired-firmware.js');
         validatePico2Elf(bytes);
     } else if (profile.extension === 'uf2') {
-        const {FLASH_BASE} = await import('bw-board/uf2.js');
+        const {FLASH_BASE} = await import('cw-board/uf2.js');
         if (bytes.length % 512 !== 0 || bytes.length > 4 * 1024 * 1024)
             throw new Error('Invalid Pico UF2 size.');
         const blockCount = bytes.length / 512;

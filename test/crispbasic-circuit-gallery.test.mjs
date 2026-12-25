@@ -4,13 +4,13 @@ import {EventEmitter} from 'node:events';
 import {existsSync} from 'node:fs';
 import {readFile} from 'node:fs/promises';
 import test from 'node:test';
-import {BoardImpl} from 'bw-board/board.js';
-import {getDevice} from 'bw-board/devices.js';
-import {inferNetlist, checkWiring} from 'bw-board/infer-netlist.js';
-import {registerAllDevices} from 'bw-board/register-all.js';
-import {resolvePortableGpioController} from 'bw-board/portable-gpio.js';
-import {setEngine} from 'bw-circuit-ui/engine.js';
-import {Circuit} from 'bw-circuit-ui/model/circuit.js';
+import {BoardImpl} from 'cw-board/board.js';
+import {getDevice} from 'cw-board/devices.js';
+import {inferNetlist, checkWiring} from 'cw-board/infer-netlist.js';
+import {registerAllDevices} from 'cw-board/register-all.js';
+import {resolvePortableGpioController} from 'cw-board/portable-gpio.js';
+import {setEngine} from 'cw-circuit-ui/engine.js';
+import {Circuit} from 'cw-circuit-ui/model/circuit.js';
 import {CIRCUIT_BASIC_DEVICES, CRISPBASIC_CIRCUIT_PROFILE, basicProfileFor, codeLanguageRoutes}
     from '../overlay/scratch-gui/src/lib/bw-matrix/code-languages.js';
 import {codeExampleStage} from '../overlay/scratch-gui/src/lib/code-example-stage.js';
@@ -32,7 +32,9 @@ const fixtureRoot = new URL('../overlay/scratch-gui/', import.meta.url);
 
 test('the simulated-board BASIC profile and Code gallery share the supported targets', () => {
     for (const lesson of finiteLessons) {
-        assert.deepEqual([...lesson.machines].sort(), [...CIRCUIT_BASIC_DEVICES].sort(), lesson.id);
+        for (const machine of lesson.machines) {
+            assert.equal(basicProfileFor(machine, profile)?.id, profile, lesson.id + ' / ' + machine);
+        }
     }
     for (const machine of CIRCUIT_BASIC_DEVICES) {
         const route = codeLanguageRoutes('basic', machine, {remoteToolchains: false, remoteImages: false})
@@ -41,9 +43,9 @@ test('the simulated-board BASIC profile and Code gallery share the supported tar
         assert.equal(route.available, true, machine);
         const entries = examplesForCode.filter(example =>
             matchesCodeExampleScope(example, {machine, language: 'basic', basicProfile: profile}));
-        assert.ok(new Set(entries.map(example => example.title.en)).size >= 12, machine);
+        assert.ok(finiteLessons.some(lesson => lesson.machines.includes(machine)), machine);
         for (const lesson of finiteLessons) {
-            assert.ok(entries.includes(lesson), `${machine} / ${lesson.id}`);
+            assert.equal(entries.includes(lesson), lesson.machines.includes(machine), machine + ' / ' + lesson.id);
             assert.equal(lesson.connectCircuit, true);
             assert.equal(matchesCodeExampleScope(lesson, {machine, language: 'basic', basicProfile: 'crispbasic'}), false);
         }
@@ -52,7 +54,7 @@ test('the simulated-board BASIC profile and Code gallery share the supported tar
 
 for (const machine of CIRCUIT_BASIC_DEVICES) {
     test(`CrispBASIC runs all finite Circuit lessons on ${machine}`, {skip: buildRequired, timeout: 240_000}, async t => {
-        for (const lesson of finiteLessons) {
+        for (const lesson of finiteLessons.filter(lesson => lesson.machines.includes(machine))) {
             const bench = lesson.crispLibCircuitBench;
             await t.test(bench, async () => {
                 const fixture = lesson.circuitPath.startsWith('examples/') ?

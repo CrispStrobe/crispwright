@@ -11,7 +11,7 @@ const jszip = fileURLToPath(import.meta.resolve('jszip/dist/jszip.min.js'));
 const fixture = await readFile(new URL('../test/fixtures/saved-before-font-swap.sb3', import.meta.url));
 const html = `<!doctype html><title>Pascal runtime check</title>
     <script type="importmap">{"imports":{"jszip":"/vendor/archive.mjs"}}</script>`;
-const boardSource = new URL('.', import.meta.resolve('bw-board/m6502-machine.js'));
+const boardSource = new URL('.', import.meta.resolve('cw-board/m6502-machine.js'));
 const rom = [...await readFile(new URL('../vendor/gpascal/gpascal.bin', boardSource))];
 const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
 const unexpected = [];
@@ -92,20 +92,20 @@ try {
     const original = await execute(page);
     const edited = await execute(page, original.saved, 9);
     const archive = await page.evaluate(async ({saved, fixtureBytes}) => {
-        const {attachBrickwrightState} = await import('/src/lib/bw-project-bundle.js');
+        const {attachCrispwrightState} = await import('/src/lib/bw-project-bundle.js');
         const {CODE_AUTOSAVE_KEY} = await import('/src/lib/hard-reload.js');
         localStorage.setItem(CODE_AUTOSAVE_KEY, saved);
-        const sb3 = await attachBrickwrightState(new Blob([new Uint8Array(fixtureBytes)]));
+        const sb3 = await attachCrispwrightState(new Blob([new Uint8Array(fixtureBytes)]));
         return Array.from(new Uint8Array(await sb3.arrayBuffer()));
     }, {saved: edited.saved, fixtureBytes: Array.from(fixture)});
     await page.close();
 
     const reopened = await openPage();
     const loaded = await reopened.evaluate(async bytes => {
-        const {extractBrickwrightState} = await import('/src/lib/bw-project-bundle.js');
+        const {extractCrispwrightState} = await import('/src/lib/bw-project-bundle.js');
         const {CODE_AUTOSAVE_KEY} = await import('/src/lib/hard-reload.js');
         const previous = localStorage.getItem(CODE_AUTOSAVE_KEY);
-        const {outcome} = await extractBrickwrightState(new Uint8Array(bytes).buffer);
+        const {outcome} = await extractCrispwrightState(new Uint8Array(bytes).buffer);
         return {previous, outcome, saved: localStorage.getItem(CODE_AUTOSAVE_KEY)};
     }, archive);
     assert.equal(loaded.previous, null);

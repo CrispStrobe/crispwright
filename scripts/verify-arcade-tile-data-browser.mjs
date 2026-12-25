@@ -39,31 +39,31 @@ try{
     page.on('pageerror',e=>errors.push(e.message));
     await page.addInitScript(()=>{localStorage.setItem('bw-starter-v1-complete','1');localStorage.setItem('bw-right-pane-hidden','0');});
     await page.goto(`http://127.0.0.1:${server.address().port}/`,{waitUntil:'domcontentloaded',timeout:90000});
-    await page.waitForFunction(()=>!!window.__brickwrightStore?.getState()?.scratchGui?.vm,null,{timeout:60000});
+    await page.waitForFunction(()=>!!window.__crispwrightStore?.getState()?.scratchGui?.vm,null,{timeout:60000});
     await page.evaluate(async bytes=>{
-        const vm=window.__brickwrightStore.getState().scratchGui.vm;
+        const vm=window.__crispwrightStore.getState().scratchGui.vm;
         vm.runtime.on('BLOCKS_ERROR',m=>{window.__bwTileErrors??=[];window.__bwTileErrors.push(String(m));});
         await vm.loadProject(Uint8Array.from(bytes));vm.runtime.bwDeviceId='arcade';vm.start();vm.greenFlag();
         localStorage.setItem('bw-debug-dock','arcade');window.dispatchEvent(new CustomEvent('bw-settings-change',{detail:{key:'bw-debug-dock',value:'arcade'}}));
     },bytes);
     await page.waitForFunction(()=>{
-        const vm=window.__brickwrightStore.getState().scratchGui.vm;
+        const vm=window.__crispwrightStore.getState().scratchGui.vm;
         const v=Object.fromEntries(vm.runtime.targets.flatMap(t=>Object.values(t.variables)).map(x=>[x.name.replace(/^Game_/,''),x.value]));
         return Number(v.retainedX)===24 && Number(v.snapshotX)===40;
     },null,{timeout:30000});
     await page.getByTestId('bw-arcade-right').click();
     await page.waitForFunction(()=>{
-        const vm=window.__brickwrightStore.getState().scratchGui.vm;
+        const vm=window.__crispwrightStore.getState().scratchGui.vm;
         const v=Object.fromEntries(vm.runtime.targets.flatMap(t=>Object.values(t.variables)).map(x=>[x.name.replace(/^Game_/,''),x.value]));
         const actor=vm.runtime.bwArcadeDeviceState?.sprites[v.actor];return actor?.x===40 && actor?.y===24;
     },null,{timeout:30000});
     await page.getByTestId('bw-arcade-a').click();
     await page.waitForFunction(()=>{
-        const vm=window.__brickwrightStore.getState().scratchGui.vm;
+        const vm=window.__crispwrightStore.getState().scratchGui.vm;
         return vm.runtime.bwArcadeDeviceState?.tilemap?.indices?.[5]===1;
     },null,{timeout:30000});
     const result=await page.evaluate(async palette=>{
-        const vm=window.__brickwrightStore.getState().scratchGui.vm;
+        const vm=window.__crispwrightStore.getState().scratchGui.vm;
         await new Promise(r=>setTimeout(r,200));vm.runtime.renderer.draw();
         const canvas=vm.runtime.renderer.canvas,copy=document.createElement('canvas');copy.width=canvas.width;copy.height=canvas.height;
         const ctx=copy.getContext('2d');ctx.drawImage(canvas,0,0);const data=ctx.getImageData(0,0,copy.width,copy.height).data;
@@ -76,9 +76,9 @@ try{
     },ARCADE_PALETTE);
     assert.deepEqual(result.actor,[40,24]);assert.equal(result.tileIndices[5],1);assert.equal(result.redPixels,9,JSON.stringify(result));assert.equal(result.bluePixels,45,JSON.stringify(result));assert.equal(result.controllerViewport,true);assert.deepEqual(result.errors,[]);assert.deepEqual(errors,[]);
     await page.getByTestId('bw-arcade-b').click();
-    await page.waitForFunction(()=>!window.__brickwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState.tilemap,null,{timeout:30000});
+    await page.waitForFunction(()=>!window.__crispwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState.tilemap,null,{timeout:30000});
     const cleared=await page.evaluate(async palette=>{
-        const vm=window.__brickwrightStore.getState().scratchGui.vm;
+        const vm=window.__crispwrightStore.getState().scratchGui.vm;
         await new Promise(r=>setTimeout(r,200));vm.runtime.renderer.draw();
         const canvas=vm.runtime.renderer.canvas,copy=document.createElement('canvas');copy.width=canvas.width;copy.height=canvas.height;
         const ctx=copy.getContext('2d');ctx.drawImage(canvas,0,0);const data=ctx.getImageData(0,0,copy.width,copy.height).data;

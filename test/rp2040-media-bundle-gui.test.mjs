@@ -6,7 +6,7 @@
 //   - ACTIVATE (always runs): the config validates and activate() hands the GUI
 //     the right targetKind ('rp2040js') and bootMedia.profile ('uf2'), so the
 //     debug-runner dispatch reaches attachRp2040jsBundle. No firmware needed.
-//   - BOOT MECHANISM (skip-guarded on PICOBB_UF2): the exact bw-board primitives
+//   - BOOT MECHANISM (skip-guarded on PICOBB_UF2): the exact cw-board primitives
 //     attachRp2040jsBundle drives — parseUF2 → createRp2040jsAdapter →
 //     bootFromFlash → UART0 onSerial, the VT100 DSR auto-answer, and
 //     uart[0].feedByte for typed input — boot the REAL firmware to its '>'
@@ -112,8 +112,8 @@ const havePico = picoUf2 && existsSync(picoUf2);
 test('the PicoBB uf2 boots from flash and runs a REPL one-liner (the attach mechanism)',
     {skip: havePico ? false : 'PICOBB_UF2 unset (built Zlib firmware, never vendored)'}, async () => {
         const [{parseUF2, FLASH_BASE}, {createRp2040jsAdapter}] = await Promise.all([
-            import('bw-board/uf2.js'),
-            import('bw-board/rp2040js-adapter.js')
+            import('cw-board/uf2.js'),
+            import('cw-board/rp2040js-adapter.js')
         ]);
         const {base, image} = parseUF2(new Uint8Array(readFileSync(picoUf2)));
         assert.equal(base, FLASH_BASE, 'a pico-sdk flash image');

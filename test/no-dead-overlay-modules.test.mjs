@@ -129,20 +129,20 @@ const KNOWN_DEAD = new Map([
     // we wrote, deletion is a tool we actually have. git remembers it.
     // export-png.js removed from KNOWN_DEAD: the lite export menu now imports it.
     // simulation.js removed from KNOWN_DEAD: CircuitDesigner.jsx has imported
-    // demoPinScriptApplies from it since the bw-circuit-ui c276c0d bump. The
-    // entry's reason -- lite drives the board through bw-board, not through
-    // bw-circuit-ui's simulation shim -- is still true of the SHIM, and the module
+    // demoPinScriptApplies from it since the cw-circuit-ui c276c0d bump. The
+    // entry's reason -- lite drives the board through cw-board, not through
+    // cw-circuit-ui's simulation shim -- is still true of the SHIM, and the module
     // is no longer only a shim: upstream moved the demo-blink-yields-to-a-program
     // predicate into it, and the vendored designer imports that. The list was
     // right to fail; a bump that revives a module is exactly when this entry has
     // to go.
     // machine-extract.js removed from KNOWN_DEAD: now imported by upstream circuit-ui.
-    // bw-board and bw-circuit-ui entries left this list on 2026-09-12: both are npm
+    // cw-board and cw-circuit-ui entries left this list on 2026-09-12: both are npm
     // packages now (vendor-pins.json -> package.json), so nothing of theirs is an
     // overlay module and a package's unused files are its own business.
     // m6502-extract.js removed from KNOWN_DEAD: now imported by drc.js (bus extractor DRC rule).
     // m74c922.js removed from KNOWN_DEAD: tier2-parts registers its physical keypad model.
-    // mc6845.js removed from KNOWN_DEAD: now imported by upstream bw-board (tilevga).
+    // mc6845.js removed from KNOWN_DEAD: now imported by upstream cw-board (tilevga).
     // vdu-decoder.js removed from KNOWN_DEAD: now imported by vdu-terminal.jsx (BBC BASIC VDU canvas).
     // z80-debug.js removed from KNOWN_DEAD: now imported by debug-target-factory (Z80 interactive target).
     // z80-extract.js removed from KNOWN_DEAD: now imported by drc.js (bus extractor DRC rule).
@@ -174,15 +174,13 @@ const KNOWN_DEAD = new Map([
     // hubs/rcx/rcx-virtual-hub.js runs it in the Robot Lab.
     // The six virtual transports left this list when the Lab connection
     // coordinator became reachable through sim-lab.js and the pane controls.
-    ['lib/esp32sim-bridge.js', {roadmap: '4.14',
-        reason: 'ESP32 simulator bridge (#2891), tested by mcp-spice-and-esp32sim; the Circuit and ' +
-            'Debugger pane wiring of PLAN ESP32-WIFI-BT-UI is its caller and has not landed.'}],
-    ['lib/webserial-flasher-protocols.js', {roadmap: '4.14',
-        reason: 'ESP32 SLIP and AVR STK500v1 framers, tested by mcp-and-webserial; the Web Serial ' +
-            'flash route of PLAN WEBSERIAL-UNIFIED is its caller and has not landed.'}],
-    ['lib/robot-challenge-mats.js', {roadmap: '4.14',
-        reason: 'Robot Lab challenge mats and scoring (#2896), tested by robot-challenge-mats; no ' +
-            'Robot Lab pane offers a mat yet, which PLAN ROBOT-MATS still needs.'}],
+    // esp32sim-bridge.js removed from KNOWN_DEAD: the Circuit Lab Tools drawer's
+    // ESP32 tab drives it through circuit-next-wave-controller.js (#2919).
+    // lib/webserial-flasher-protocols.js removed from KNOWN_DEAD:
+    // esp32-bridge-presets.js imports its ESP32 SLIP framers and is wired into
+    // circuit-next-wave-controller.js / circuit-next-wave-drawer.jsx.
+    // robot-challenge-mats.js removed from KNOWN_DEAD: the Robot Lab challenge
+    // list imports it through sim-lab-challenge-mats.jsx (#2918).
 
 ]);
 
@@ -406,7 +404,7 @@ test('every overlay module is imported by something', {
     // against live code, and the loudest one this repository can make.
     //
     // Measured in a worktree: 129 modules absent, and this reported
-    // `lib/bw-board/z80-adapter.js` and `z80-debug.js` as dead. Both are reached
+    // `lib/cw-board/z80-adapter.js` and `z80-debug.js` as dead. Both are reached
     // by dynamic import from `z80-target-factory.js` — which was one of the 129.
     // In CI the integrate step runs and the count is zero, so nothing changes
     // there; locally the check now says what it cannot know instead of guessing.

@@ -2,11 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readdirSync, readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
+import {projectSchematic} from 'cw-circuit-ui/model/schematic-projection.js';
 import {loadCircuitModel} from '../scripts/lib/polarity-oracle.mjs';
 import {crispLibCircuitAvailability, reseatCrispLibCircuit} from '../overlay/scratch-gui/src/lib/code-example-crisplib-board.js';
 import {peripheralFixtures} from '../overlay/scratch-gui/src/lib/code-example-crisplib-bench.js';
 
-// The CrispLib benches are seated with bw-circuit-ui's scripts/seat-examples.mjs
+// The CrispLib benches are seated with cw-circuit-ui's scripts/seat-examples.mjs
 // (with the 3V3-fed Pico fix, the 74HCT sidecar fallback and the BH1750 module): parts sit on breadboards
 // and take power from the rails. The authored versions drew every supply
 // connection from one VCC and one GND symbol, a fan of up to 36 wires.
@@ -91,7 +92,7 @@ test('every CrispLib bench is a seated breadboard build', () => {
         assert.deepEqual(floating, [], `${name} leaves parts off the breadboard`);
         assert.ok((data.holeWires || []).some(jumper => /^[tb][+-]\d+$/.test(jumper.b) || /^[tb][+-]\d+$/.test(jumper.a)),
             `${name} feeds parts from the rails`);
-        // Brickwright's own bench transforms read wire.from.part / wire.to.part.
+        // CrispWright's own bench transforms read wire.from.part / wire.to.part.
         for (const wire of data.wires) {
             for (const end of [wire.from, wire.to]) assert.equal(typeof end, 'object', `${name}: ${JSON.stringify(wire)}`);
         }
@@ -124,6 +125,43 @@ test('seated Uno benches still reseat onto every supported machine', () => {
     }
 });
 
+test('the scrolling MAX7219 schematic shows all three signal connections on MCU and matrix pins', () => {
+    const authored = JSON.parse(readFileSync(new URL(peripheralFixtures['max7219-scroll'], dir), 'utf8'));
+    const targets = [
+        {machine: 'pico', pins: ['gp10', 'gp11', 'gp13'], levelShifted: true},
+        {machine: 'stm32g030', pins: ['pa0', 'pa7', 'pa3'], levelShifted: true},
+        {machine: 'attiny88', pins: ['pb2', 'pb3', 'pb5'], levelShifted: false}
+    ];
+    const matrixPins = ['cs', 'din', 'clk'];
+
+    for (const {machine, pins, levelShifted} of targets) {
+        const circuit = Circuit.fromJSON(reseatCrispLibCircuit(structuredClone(authored), 'max7219-scroll', machine));
+        assert.equal(circuit.netlistError, null, machine);
+        const {symbols, wires, netLabels} = projectSchematic(circuit.parts, circuit.resolvedNets);
+        const pinAt = (partId, name) => {
+            const pin = symbols.find(symbol => symbol.id === partId)?.pins.find(candidate => candidate.name === name);
+            assert.ok(pin?.netId, machine + '/' + partId + '/' + name);
+            const hasWire = wires.some(wire => wire.netId === pin.netId &&
+                (wire.segments || wire.stubs).some(segment => segment.some(point => point.x === pin.x && point.y === pin.y)));
+            const hasLabel = netLabels.some(label => label.netId === pin.netId && label.x1 === pin.x && label.y1 === pin.y);
+            assert.ok(hasWire || hasLabel, 'Missing schematic connection at ' + machine + '/' + partId + '/' + name);
+            return pin;
+        };
+
+        for (const [index, name] of matrixPins.entries()) {
+            const controllerPin = pinAt('uno', pins[index]);
+            const matrixPin = pinAt('matrix', name);
+            if (levelShifted) {
+                assert.equal(controllerPin.netId, pinAt('matrixLevel', 'a' + index).netId, machine + '/' + name);
+                assert.equal(matrixPin.netId, pinAt('matrixLevel', 'b' + index).netId, machine + '/' + name);
+                assert.notEqual(controllerPin.netId, matrixPin.netId, machine + '/' + name);
+            } else {
+                assert.equal(controllerPin.netId, matrixPin.netId, machine + '/' + name);
+            }
+        }
+    }
+});
+
 test('the CrispLib machine benches in the native gallery seat every peripheral', async () => {
     const native = new URL('../overlay/scratch-gui/native-examples/', import.meta.url);
     const offBoard = ['vcc', 'gnd', 'breadboard'];
@@ -133,9 +171,9 @@ test('the CrispLib machine benches in the native gallery seat every peripheral',
         const floating = data.parts.filter(part => !part.seat && !offBoard.includes(part.kind)).map(part => `${part.id} (${part.kind})`);
         assert.deepEqual(floating, [], `${id} leaves parts off the breadboard`);
     }
-    // bw-board's 6502 extractor reads the string wire form; the seated bench keeps it.
+    // cw-board's 6502 extractor reads the string wire form; the seated bench keeps it.
     const {importPackageSource} = await import('./helpers/package-source.mjs');
-    const {extract6502Machine} = await importPackageSource('bw-board/m6502-extract.js');
+    const {extract6502Machine} = await importPackageSource('cw-board/m6502-extract.js');
     const via = JSON.parse(readFileSync(new URL('crisplib-via-spi-sensors/circuit.json', native), 'utf8'));
     const extracted = extract6502Machine(via);
     assert.ok(extracted.ok, extracted.reasons?.join('; '));

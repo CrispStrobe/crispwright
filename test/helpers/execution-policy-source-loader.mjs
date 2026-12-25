@@ -4,7 +4,7 @@ import {pathToFileURL} from 'node:url';
 import path from 'node:path';
 
 export async function resolve(specifier, context, nextResolve) {
-    if (specifier === 'bw-board/execution-policy' && process.env.BW_EXECUTION_POLICY_SOURCE) {
+    if (specifier === 'cw-board/execution-policy' && process.env.BW_EXECUTION_POLICY_SOURCE) {
         if (!path.isAbsolute(process.env.BW_EXECUTION_POLICY_SOURCE)) {
             throw new Error('BW_EXECUTION_POLICY_SOURCE must name an explicit absolute source path');
         }

@@ -148,11 +148,14 @@ static void text_prompt_append(struct arcade_dialog *prompt, char16_t symbol) {
 }
 
 static void text_prompt_delete(struct arcade_dialog *prompt) {
-    if (prompt->prompt_size) prompt->prompt_text[--prompt->prompt_size] = 0;
+    if (prompt->prompt_size) {
+        prompt->prompt_text[--prompt->prompt_size] = 0;
+        if (prompt->prompt_keyboard) prompt->prompt_changed_at = clock_millis;
+    }
 }
 
 static void text_prompt_button(struct arcade_dialog *prompt, unsigned button) {
-    if (prompt->prompt_confirmed) return;
+    if (prompt->prompt_keyboard || prompt->prompt_confirmed) return;
     switch (button) {
         case ARCADE_BUTTON_UP:
             if (prompt->prompt_row == TEXT_PROMPT_ROWS)
@@ -197,6 +200,19 @@ static bool text_prompt_key(struct arcade_dialog *prompt, SDL_Keycode key, Uint1
     return true;
 }
 
+static void draw_text_keyboard_footer(unsigned char *pixels) {
+    // The pinned Arcade simulator's English keyboard instructions at 152 px.
+    enum { PADDING = 4 };
+    static const char16_t *const lines[] = {
+        u"Type your response using", u"your keyboard and hit", u"ENTER"
+    };
+    const int height = (int)(sizeof(lines) / sizeof(*lines)) * HUD_CHARACTER_HEIGHT;
+    const int top = HEIGHT - PADDING - height;
+    prompt_rectangle(pixels, 0, top - PADDING, WIDTH, height + 2 * PADDING, 3);
+    for (unsigned row = 0; row < sizeof(lines) / sizeof(*lines); row++)
+        prompt_text(pixels, lines[row], dialog_length(lines[row]), PADDING, top + (int)row * HUD_CHARACTER_HEIGHT);
+}
+
 static void draw_text_prompt(SDL_Renderer *renderer, const struct arcade_dialog *prompt) {
     enum { CELL = 12, INPUT_Y = 26, KEY_X = 8, KEY_Y = 60, BAR_Y = 100, BAR_BUTTON = 26 };
     unsigned char pixels[WIDTH * HEIGHT];
@@ -208,8 +224,15 @@ static void draw_text_prompt(SDL_Renderer *renderer, const struct arcade_dialog 
     for (unsigned index = 0; index < prompt->prompt_length; index++) {
         const int x = left + (int)(index % TEXT_PROMPT_COLUMNS) * CELL;
         const int y = INPUT_Y + (int)(index / TEXT_PROMPT_COLUMNS) * CELL;
-        prompt_rectangle(pixels, x + 1, y + CELL - 1, CELL - 2, 1, !blink && index == prompt->prompt_size ? 5 : 3);
+        const bool caret = !blink && index == prompt->prompt_size;
+        prompt_rectangle(pixels, x + 1, y + CELL - 1, CELL - 2, 1, !prompt->prompt_keyboard && caret ? 5 : 3);
+        if (prompt->prompt_keyboard && caret) prompt_rectangle(pixels, x, y, 1, CELL, 7);
         if (index < prompt->prompt_size) prompt_text(pixels, &prompt->prompt_text[index], 1, x + 3, y + 2);
+    }
+    if (prompt->prompt_keyboard) {
+        draw_text_keyboard_footer(pixels);
+        draw_image(renderer, WIDTH, HEIGHT, pixels, 0, 0, false);
+        return;
     }
     for (unsigned row = 0; row < TEXT_PROMPT_ROWS; row++) {
         for (unsigned col = 0; col < TEXT_PROMPT_COLUMNS; col++) {

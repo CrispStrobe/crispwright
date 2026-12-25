@@ -124,6 +124,6 @@ async function runWithMachineCliGlobals (run) {
 
 export async function runCases (script, cases, argv = process.argv.slice(2)) {
     process.exitCode = await reportMachineRoutes(new Map(Object.entries(cases)), {
-        script, argv, boardPin: pins['bw-board'], execute: runWithMachineCliGlobals
+        script, argv, boardPin: pins['cw-board'], execute: runWithMachineCliGlobals
     });
 }

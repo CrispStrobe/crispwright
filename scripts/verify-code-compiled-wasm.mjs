@@ -14,7 +14,7 @@ const {positionals, values} = parseArgs({
 const [address, loopingBasic, completedBasic, cowgol, mode, dimError, dataError] =
     values.built ? ['--built', ...positionals] : positionals;
 assert.ok(address && loopingBasic && completedBasic && cowgol,
-    'Pass a Brickwright URL or --built, looping and finite CrispBASIC Wasm files, and the Cowgol WASI greeting.');
+    'Pass a CrispWright URL or --built, looping and finite CrispBASIC Wasm files, and the Cowgol WASI greeting.');
 assert.ok(mode === undefined || mode === 'vdu', 'Use vdu for the non-isolated host.');
 assert.ok(dimError ? mode === 'vdu' && dataError : !dataError,
     'Pass both diagnostic fixtures with the vdu host.');

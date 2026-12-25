@@ -22,7 +22,7 @@ export async function cardiacBrowserFixture ({root, deps, compilerDeps = deps, b
         // Vite normally skips variable imports in node_modules. Circuit UI
         // ships source and lazily imports its SVG artwork; transform that
         // owned package exactly as when --circuit names a source checkout.
-        build: {dynamicImportVarsOptions: {exclude: [/node_modules[\\/](?!bw-circuit-ui[\\/])/]}},
+        build: {dynamicImportVarsOptions: {exclude: [/node_modules[\\/](?!cw-circuit-ui[\\/])/]}},
         optimizeDeps: {entries: [path.join(fixture, 'index.html')]},
         plugins: [{
             name: 'cardiac-browser-fixture', enforce: 'pre',
@@ -53,9 +53,9 @@ export async function cardiacBrowserFixture ({root, deps, compilerDeps = deps, b
             {find: 'react-dom', replacement: path.join(deps, 'react-dom')},
             {find: /^prop-types$/, replacement: path.join(fixture, 'prop-types.js')},
             {find: 'jszip', replacement: requireRoot.resolve('jszip/dist/jszip.min.js')},
-            {find: /^bw-board$/, replacement: path.join(board, 'src/index.js')},
-            {find: /^bw-board\/(roms?\/.*)$/, replacement: `${board}/$1`},
-            {find: /^bw-board\/(.*)$/, replacement: `${board}/src/$1`},
+            {find: /^cw-board$/, replacement: path.join(board, 'src/index.js')},
+            {find: /^cw-board\/(roms?\/.*)$/, replacement: `${board}/$1`},
+            {find: /^cw-board\/(.*)$/, replacement: `${board}/src/$1`},
             {find: '@cardiac-host', replacement: path.join(component, 'cardiac-host.jsx')},
             {find: '@cardiac-surfaces', replacement: path.join(component, 'cardiac-surfaces.js')},
             {find: '@cardiac-runner', replacement: path.join(library, 'bw-debug/debug-runner.js')},

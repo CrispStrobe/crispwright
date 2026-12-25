@@ -42,11 +42,11 @@ WHEN flag clicked:
         localStorage.setItem('bw-right-pane-hidden', '1');
     });
     await page.goto(`http://127.0.0.1:${server.address().port}/`, {waitUntil: 'domcontentloaded'});
-    await page.waitForFunction(() => !!window.__brickwrightStore?.getState()?.scratchGui?.vm,
+    await page.waitForFunction(() => !!window.__crispwrightStore?.getState()?.scratchGui?.vm,
         null, {timeout: 30000});
     await page.getByRole('tab', {name: 'Blocks', exact: true}).click();
     await page.evaluate(async bytes => {
-        const vm = window.__brickwrightStore.getState().scratchGui.vm;
+        const vm = window.__crispwrightStore.getState().scratchGui.vm;
         await vm.loadProject(Uint8Array.from(bytes));
         window.__bwArcadeDialogs = [];
         vm.runtime.on('ARCADE_DIALOG', dialog => window.__bwArcadeDialogs.push(dialog && dialog.title));
@@ -57,7 +57,7 @@ WHEN flag clicked:
     try { await dialog.waitFor({state: 'visible', timeout: 15000}); }
     catch (error) {
         const state = await page.evaluate(() => ({dialogs: window.__bwArcadeDialogs,
-            values: window.__brickwrightStore.getState().scratchGui.vm.runtime.targets
+            values: window.__crispwrightStore.getState().scratchGui.vm.runtime.targets
                 .flatMap(target => Object.values(target.variables || {})).map(variable => [variable.name, variable.value]),
             pageDialogs: [...document.querySelectorAll('[role="dialog"]')].map(node => ({text: node.textContent,
                 bounds: node.getBoundingClientRect().toJSON(), style: getComputedStyle(node).cssText,
@@ -69,12 +69,12 @@ WHEN flag clicked:
     }
     await dialog.getByText('Ready').waitFor();
     await dialog.getByText('Press A').waitFor();
-    const value = () => page.evaluate(() => window.__brickwrightStore.getState().scratchGui.vm.runtime.targets
+    const value = () => page.evaluate(() => window.__crispwrightStore.getState().scratchGui.vm.runtime.targets
         .flatMap(target => Object.values(target.variables || {}))
         .find(variable => variable.name === 'splashResult')?.value);
     assert.equal(Number(await value()), 1, 'script advanced before the splash was dismissed');
     const waitForReleasedDialogInput = () => page.waitForFunction(() => {
-        const rt=window.__brickwrightStore.getState().scratchGui.vm.runtime;
+        const rt=window.__crispwrightStore.getState().scratchGui.vm.runtime;
         return rt._arcadeFramePhase?.ext._nativeTextDialogs.some(dialog =>
             !dialog.closed && dialog.body && dialog.id && dialog.pressed === false);
     });
@@ -82,7 +82,7 @@ WHEN flag clicked:
     // Native dialogs poll the actual A input. Their keyboard mapping uses Space,
     // and the visible control's own pulse lasts 100 ms.
     await dialog.getByRole('button', {name: 'Continue'}).press('Space', {delay: 100});
-    await page.waitForFunction(() => window.__brickwrightStore.getState().scratchGui.vm.runtime.targets
+    await page.waitForFunction(() => window.__crispwrightStore.getState().scratchGui.vm.runtime.targets
         .flatMap(target => Object.values(target.variables || {}))
         .some(variable => variable.name === 'splashResult' && Number(variable.value) === 2), null, {timeout: 10000});
     assert.equal(await dialog.count(), 0);
@@ -92,7 +92,7 @@ WHEN flag clicked:
     assert.equal(Number(await value()), 2, 'script advanced before long text dismissal');
     await waitForReleasedDialogInput();
     await longText.getByRole('button', {name: 'Continue'}).press('Space', {delay: 100});
-    await page.waitForFunction(() => window.__brickwrightStore.getState().scratchGui.vm.runtime.targets
+    await page.waitForFunction(() => window.__crispwrightStore.getState().scratchGui.vm.runtime.targets
         .flatMap(target => Object.values(target.variables || {}))
         .some(variable => variable.name === 'splashResult' && Number(variable.value) === 3), null, {timeout: 10000});
     assert.deepEqual(errors, []);

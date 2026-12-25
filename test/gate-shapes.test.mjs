@@ -38,7 +38,7 @@ const BASELINE = {
     // 3 -> 4 on 2026-09-07 (lego-be, pin leg to 2c568ca). The fourth is `git` from
     // PATH in test/vendor-absent-by-design.test.mjs, and it is there because the
     // absent-by-design proof now has to know TWO shas it cannot get any other
-    // way: the source tree's own HEAD, and the previous bw-board pin out of
+    // way: the source tree's own HEAD, and the previous cw-board pin out of
     // lite's history of vendor-pins.json. A pin leg makes the recorded pin equal
     // to the source sha by construction, and the sync then refuses for want of a
     // content base -- so without git this proof cannot run on the branches where
@@ -74,7 +74,7 @@ const BASELINE = {
     //         prune call is warranted; adding one to be safe would be code
     //         nothing has been shown to need.
     //   :223  the two shas the rewind needs -- the source tree's HEAD and the
-    //         previous bw-board pin out of lite's own history of
+    //         previous cw-board pin out of lite's own history of
     //         vendor-pins.json. Absence returns null, which either changes
     //         nothing (no rewind was needed) or reds on the named content-base
     //         assertion. Never a false pass.
@@ -94,7 +94,7 @@ const BASELINE = {
     // vendor-source-guard; a missing Git still throws rather than passing an
     // empty census, and the fixture fires the cwd-rooting guard deliberately.
     // 9 -> 6 on 2026-09-12: vendor-absent-by-design.test.mjs is retired with the
-    // sync it proved (bw-board is an npm package now; nothing copies files that
+    // sync it proved (cw-board is an npm package now; nothing copies files that
     // could accidentally create an absent-by-design one). Its three sites go
     // with it; vendor-source-guard's three and no-tracked-package-examples'
     // three remain.
@@ -302,12 +302,12 @@ test('AMBIENT-BINDING fires on a path that is READ, not on one merely mentioned'
     // proved from one fixture, because a rule that stopped firing and a rule
     // that stopped false-firing look identical from the count alone.
     // gate-shapes-allow
-    const read = "const src = readFileSync('../../../bw-board/src/i8086.js', 'utf8');";
+    const read = "const src = readFileSync('../../../cw-board/src/i8086.js', 'utf8');";
     assert.deepEqual(scan(read), ['AMBIENT-BINDING'],
         'a sibling checkout that is actually READ is the hazard this rule exists for');
 
     // gate-shapes-allow
-    const needle = "assert.ok(!before.includes('../../lib/bw-board/m6502-extract.js'));";
+    const needle = "assert.ok(!before.includes('../../lib/cw-board/m6502-extract.js'));";
     assert.deepEqual(scan(needle), [],
         'a module specifier used as a SEARCH NEEDLE reaches nothing -- this fired 9 times ' +
         'on a correct test and left main red');
@@ -315,7 +315,7 @@ test('AMBIENT-BINDING fires on a path that is READ, not on one merely mentioned'
     // An ABSOLUTE machine path stays flagged however it is used: it is
     // machine-specific whether or not this particular line opens it.
     // gate-shapes-allow
-    assert.deepEqual(scan("const p = '/mnt/volume1/code/bw-board/src/i8086.js';"), ['AMBIENT-BINDING']);
+    assert.deepEqual(scan("const p = '/mnt/volume1/code/cw-board/src/i8086.js';"), ['AMBIENT-BINDING']);
 });
 
 test('no new gate-shape suspects', () => {

@@ -2,7 +2,7 @@
 // Source debugging for cc65 C on the Eater 6502: line sites from cc65's debug
 // file (test/fixtures/eater6502-c-cc65, the service's eater6502 build with
 // -g and --dbgfile), source breakpoints and line steps through the controller
-// the debug runner uses, on bw-board's eater6502 target.
+// the debug runner uses, on cw-board's eater6502 target.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
@@ -12,7 +12,7 @@ import {createSourceDebugController} from '../overlay/scratch-gui/src/lib/bw-deb
 import {createM6502SourceMachine, m6502RomImageText}
     from '../overlay/scratch-gui/src/lib/bw-debug/m6502-source-machine.js';
 
-const bw = await import('bw-board');
+const bw = await import('cw-board');
 const FIX = new URL('./fixtures/eater6502-c-cc65/', import.meta.url);
 const rom = new Uint8Array(readFileSync(new URL('main.rom', FIX)));
 const dbg = readFileSync(new URL('main.dbg', FIX), 'utf8');
@@ -101,10 +101,10 @@ test('Eater 6502 C: the debug runner binds the source map to the booted ROM', as
 test('Eater 6502 C on a wired 65C02 circuit: the runner binds the map and stops in the loop', async () => {
     const [{createRequire}, {BoardImpl}, {inferNetlist, checkWiring}, {getDevice}, {registerAllDevices},
         {extract6502Machine}, {createDebugRunner}] = await Promise.all([
-        import('node:module'), import('bw-board/board.js'), import('bw-board/infer-netlist.js'),
-        import('bw-board/devices.js'), import('bw-board/register-all.js'), import('bw-board/m6502-extract.js'),
+        import('node:module'), import('cw-board/board.js'), import('cw-board/infer-netlist.js'),
+        import('cw-board/devices.js'), import('cw-board/register-all.js'), import('cw-board/m6502-extract.js'),
         import('../overlay/scratch-gui/src/lib/bw-debug/debug-runner.js')]);
-    const cui = new URL('file://' + createRequire(import.meta.url).resolve('bw-circuit-ui'));
+    const cui = new URL('file://' + createRequire(import.meta.url).resolve('cw-circuit-ui'));
     const [{Circuit}, {setEngine}, {flatWire}] = await Promise.all([import(new URL('./model/circuit.js', cui)),
         import(new URL('./engine.js', cui)), import(new URL('./model/wire-endpoints.js', cui))]);
     registerAllDevices();

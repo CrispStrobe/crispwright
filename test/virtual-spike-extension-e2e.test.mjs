@@ -80,7 +80,7 @@ test('unsupported Web Bluetooth filter semantics delegate without offering virtu
     const state = new HubState();
     state.setSimulationEnabled(true);
     const registration = registerVirtualSpikePrime({hubState: state});
-    globalThis.__brickwrightChooseVirtualBluetooth = () => assert.fail('virtual chooser must not run');
+    globalThis.__crispwrightChooseVirtualBluetooth = () => assert.fail('virtual chooser must not run');
     const unsupported = [
         {filters: [{services: ['0000fd02-0000-1000-8000-00805f9b34fb'], manufacturerData: [{companyIdentifier: 1}]}]},
         {filters: [{services: ['0000fd02-0000-1000-8000-00805f9b34fb'], serviceData: [{service: 'battery_service'}]}]},
@@ -101,7 +101,7 @@ test('registration teardown disposes every SPIKE peripheral created across selec
     clearVirtualPeripheralsForTest();
     const state = new HubState(); state.setSimulationEnabled(true);
     const registration = registerVirtualSpikePrime({hubState: state});
-    globalThis.__brickwrightChooseVirtualBluetooth = candidates => candidates[0];
+    globalThis.__crispwrightChooseVirtualBluetooth = candidates => candidates[0];
     const options = {filters: [{services: ['0000fd02-0000-1000-8000-00805f9b34fb']}]};
     await navigator.bluetooth.requestDevice(options);
     const first = registration.peripheral; let firstDisposed = 0;
@@ -119,7 +119,7 @@ test('bundled direct BLE extension runs through the virtual hub and reconnects',
     const state = new HubState();
     state.setSimulationEnabled(true);
     const registration = registerVirtualSpikePrime({hubState: state});
-    globalThis.__brickwrightChooseVirtualBluetooth = candidates => candidates[0];
+    globalThis.__crispwrightChooseVirtualBluetooth = candidates => candidates[0];
     install();
     const extension = await loadBundledExtension();
     // No Scratch Link in this runtime, so auto resolves to Web Bluetooth —

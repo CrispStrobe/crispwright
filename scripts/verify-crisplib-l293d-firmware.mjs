@@ -2,15 +2,15 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {BoardImpl} from 'bw-board/board.js';
-import {registerAllDevices} from 'bw-board/register-all.js';
-import {inferNetlist, checkWiring} from 'bw-board/infer-netlist.js';
-import {getDevice} from 'bw-board/devices.js';
-import {createStm32F0Adapter, createStm32G0Adapter} from 'bw-board/stm32-adapter.js';
-import {createRp2040jsAdapter} from 'bw-board/rp2040js-adapter.js';
-import {parseUF2, FLASH_BASE} from 'bw-board/uf2.js';
-import {setEngine} from 'bw-circuit-ui/engine.js';
-import {Circuit} from 'bw-circuit-ui/model/circuit.js';
+import {BoardImpl} from 'cw-board/board.js';
+import {registerAllDevices} from 'cw-board/register-all.js';
+import {inferNetlist, checkWiring} from 'cw-board/infer-netlist.js';
+import {getDevice} from 'cw-board/devices.js';
+import {createStm32F0Adapter, createStm32G0Adapter} from 'cw-board/stm32-adapter.js';
+import {createRp2040jsAdapter} from 'cw-board/rp2040js-adapter.js';
+import {parseUF2, FLASH_BASE} from 'cw-board/uf2.js';
+import {setEngine} from 'cw-circuit-ui/engine.js';
+import {Circuit} from 'cw-circuit-ui/model/circuit.js';
 
 import {pico2ReplayFactory} from './lib/crisplib-pico2-replay.mjs';
 

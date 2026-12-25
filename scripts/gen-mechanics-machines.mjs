@@ -29,7 +29,7 @@ const add = (m, id, part, position, rotation = I, color = 72, port) => m.parts.p
 const save = (m, id) => {
   const text = serializeModel(m, {
     name: id + '.ldr',
-    title: id + ' — Brickwright motorised mechanics'
+    title: id + ' — CrispWright motorised mechanics'
   });
   const p = prepareModel(text, C, {
     mat: 'plain'

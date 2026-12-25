@@ -75,7 +75,7 @@ try {
     await panel.waitFor({state: 'attached'});
     stage = 'await-target';
     await page.waitForFunction(() => Boolean(
-        window.__brickwrightStore?.getState()?.scratchGui?.targets?.editingTarget
+        window.__crispwrightStore?.getState()?.scratchGui?.targets?.editingTarget
     ), null, {timeout: 60000});
     startedAt = await page.evaluate(() => performance.now());
     stage = 'activate';
@@ -109,7 +109,7 @@ try {
                     button.getAttribute('aria-label') || ''
                 )).length;
             const loadError = panelNode?.querySelector('[data-sound-tab-load-error]')?.textContent || null;
-            const state = window.__brickwrightStore?.getState()?.scratchGui;
+            const state = window.__crispwrightStore?.getState()?.scratchGui;
             resolve({startedAt: start, readyAt, durationMs: start === null ? null : readyAt - start,
                 longTasks: (probe?.longTasks || []).filter(task => task.at >= start && task.at <= readyAt), scripts,
                 tab: {visible: Boolean(tabNode?.getClientRects().length),

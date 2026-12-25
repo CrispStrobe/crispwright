@@ -3,8 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {EventEmitter, getEventListeners} from 'node:events';
-import {BoardImpl} from 'bw-board/board.js';
-import {registerBoardKinds} from 'bw-board/devices/board-kinds.js';
+import {BoardImpl} from 'cw-board/board.js';
+import {registerBoardKinds} from 'cw-board/devices/board-kinds.js';
 import {SimulationError} from '../packages/crisp-basic/src/simulation-host.mjs';
 import {createCrispBasicCircuitSession} from '../overlay/scratch-gui/src/lib/crispbasic-circuit-session.js';
 import {createCrispBasicRunner} from '../overlay/scratch-gui/src/lib/crispbasic-runner.js';
@@ -224,7 +224,7 @@ for (const cause of ['bw-circuit-changed', 'bw-power-off', 'bw-stop-all', 'bw-gr
         if (cause.startsWith('PROJECT_')) f.runtime.emit(cause);
         else if (cause === 'netlist') f.board.setNetlist(f.board.parts, f.board.getNets());
         else if (cause === 'reset') f.board.reset();
-        else if (cause === 'replacement') { f.runtime.circuitBoard = makeBoard(); f.emit('bw-board-ready'); }
+        else if (cause === 'replacement') { f.runtime.circuitBoard = makeBoard(); f.emit('cw-board-ready'); }
         else f.emit(cause);
         assert.equal(started.invalidations.length, 1);
         assert.equal(host.state, 'disposed');

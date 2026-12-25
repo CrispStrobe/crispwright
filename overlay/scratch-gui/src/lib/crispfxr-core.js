@@ -1,7 +1,7 @@
 /* eslint-disable */
 // Vendored synth core from CrispStrobe/CrispFXR-web (src/App.js), React UI removed.
 // Exposes SynthParams (sfxr presets) + AudioSynthesizer (Web Audio render) + audioBufferToWav.
-// (c) CrispStrobe. Used by the Brickwright Sound FX generator.
+// (c) CrispStrobe. Used by the CrispWright Sound FX generator.
 
 const SQUARE = 0, SAWTOOTH = 1, SINE = 2, NOISE = 3;
 

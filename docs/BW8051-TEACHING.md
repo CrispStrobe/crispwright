@@ -44,7 +44,7 @@ views explain their corresponding bit addresses. These annotations are offered
 only for an 8051 snapshot; other architectures retain numeric byte descriptions.
 
 The explanations describe the current snapshot. They do not assert a last writer,
-write timestamp, or complete per-instruction write history. Brickwright's existing
+write timestamp, or complete per-instruction write history. CrispWright's existing
 recorded-event inspector remains the place for recorded write evidence.
 
 ## Optional cute-os scheduler guest
@@ -77,7 +77,7 @@ This is an explicitly changed teaching adaptation of cute-os. It uses Timer0
 mode 1 instead of the original Timer2/GCD configuration, validates callback and
 period arguments, uses stable task slots and per-task countdowns, and repairs the
 callback/status conventions. The original Timer2 firmware is not claimed to run
-unchanged. It does not replace Brickwright's generated cooperative scheduler.
+unchanged. It does not replace CrispWright's generated cooperative scheduler.
 
 ## Source provenance
 
@@ -85,7 +85,7 @@ unchanged. It does not replace Brickwright's generated cooperative scheduler.
 |---|---|---|
 | Six assembly algorithms | [AshrithSagar/MicroController-Lab, `11d6f887feaffb763b937693d440d79fda31a65c`](https://github.com/AshrithSagar/MicroController-Lab/tree/11d6f887feaffb763b937693d440d79fda31a65c) | MIT; originals retained byte-for-byte. Shipped versions adapt ORG/END and numeric syntax to SDAS8051, initialize inputs, and add the stable stop loop. |
 | Optional scheduler guest | [makaram99/cute-os, `c489ebfb1a9186903b6c60db66bd1154ec703d71`](https://github.com/makaram99/cute-os/tree/c489ebfb1a9186903b6c60db66bd1154ec703d71) | MIT; original scheduler/header retained for provenance; the C guest describes its changes. Keil startup/compiler outputs are excluded. |
-| Byte presentation ideas | [STC15F2K60S2 visual simulator, `742d2ea1ca2c9e2cdfc463f212242936767b10ea`](https://github.com/mantou1233321/STC15F2K60S2_visual_simulator/tree/742d2ea1ca2c9e2cdfc463f212242936767b10ea) | Design reference only. No simulator code, opcode table or uncertain SFR dataset was imported. Existing Brickwright names and snapshots supply the annotations. |
+| Byte presentation ideas | [STC15F2K60S2 visual simulator, `742d2ea1ca2c9e2cdfc463f212242936767b10ea`](https://github.com/mantou1233321/STC15F2K60S2_visual_simulator/tree/742d2ea1ca2c9e2cdfc463f212242936767b10ea) | Design reference only. No simulator code, opcode table or uncertain SFR dataset was imported. Existing CrispWright names and snapshots supply the annotations. |
 
 Original material lives in `test/fixtures/bw8051-1/upstream/`. Complete MIT notices
 travel in the example source and under `static/licenses/`. Course PDFs, unfinished

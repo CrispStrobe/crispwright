@@ -1,4 +1,4 @@
-// What Brickwright takes from CrispStrobe/crispbasic, and how a file's identity
+// What CrispWright takes from CrispStrobe/crispbasic, and how a file's identity
 // is judged. Shared by scripts/sync-crispbasic.mjs (which writes the copy) and
 // test/crispbasic-vendor-identity.test.mjs (which judges it), so the two can
 // never disagree about which files are vendored.
@@ -15,7 +15,7 @@ export const CRISPBASIC_PIN_NAME = 'crispbasic';
 export const CRISPBASIC_DEST = 'packages/crisp-basic';
 // Repository-only paths upstream: its own CI and its own maintenance tools.
 // GitHub reads workflows only at a repository root, so copying .github/ would
-// ship inert files; tools/ re-extracts from Brickwright during the transition.
+// ship inert files; tools/ re-extracts from CrispWright during the transition.
 export const CRISPBASIC_UPSTREAM_ONLY = Object.freeze(['.github/', 'tools/']);
 
 export const isVendored = rel => !CRISPBASIC_UPSTREAM_ONLY.some(p => rel.startsWith(p));
@@ -37,7 +37,7 @@ export function upstreamFiles (dir, sha) {
     return new Map([...all].filter(([rel]) => isVendored(rel)));
 }
 
-/** Brickwright's copy as it is on disk: tracked files, hashed from the work tree. */
+/** CrispWright's copy as it is on disk: tracked files, hashed from the work tree. */
 export function localFiles (root) {
     const tracked = git(root, ['ls-files', '-z', '-s', '--', CRISPBASIC_DEST]).split('\0').filter(Boolean);
     const rels = tracked.map(row => row.slice(row.indexOf('\t') + 1).slice(CRISPBASIC_DEST.length + 1));
@@ -54,9 +54,9 @@ export function diffFiles (upstream, local) {
     const out = [];
     for (const [rel, u] of upstream) {
         const l = local.get(rel);
-        if (!l) out.push(`missing in Brickwright: ${rel}`);
-        else if (l.oid !== u.oid) out.push(`content differs: ${rel} (upstream ${u.oid.slice(0, 12)}, Brickwright ${l.oid.slice(0, 12)})`);
-        else if (l.mode !== u.mode) out.push(`mode differs: ${rel} (upstream ${u.mode}, Brickwright ${l.mode})`);
+        if (!l) out.push(`missing in CrispWright: ${rel}`);
+        else if (l.oid !== u.oid) out.push(`content differs: ${rel} (upstream ${u.oid.slice(0, 12)}, CrispWright ${l.oid.slice(0, 12)})`);
+        else if (l.mode !== u.mode) out.push(`mode differs: ${rel} (upstream ${u.mode}, CrispWright ${l.mode})`);
     }
     for (const rel of local.keys()) if (!upstream.has(rel)) out.push(`not upstream: ${rel}`);
     return out;

@@ -1,4 +1,6 @@
+import ClassicTrainerControls, {hasClassicTrainer} from './classic-trainer-controls.jsx';
 import {releaseCircuitProgramPins} from '../../lib/circuit-program-pins.js';
+import {fetchExampleFile} from '../../lib/example-files.js';
 import {installStageMachineBus, stageMachineCore} from '../../lib/stage-machine-bus.js';
 import {startKim1ExpansionTape} from '../../lib/bw-machines/kim1-expansion-tape.js';
 import {createMachineLaunchControl} from '../../lib/bw-machines/machine-launch-control.js';
@@ -16,9 +18,10 @@ import PropTypes from 'prop-types';
 import {connect} from 'react-redux';
 import {crispLibExampleGallery, resolveCrispLibGalleryChoice} from '../../lib/crisplib-example-gallery.js';
 import {circuitGalleryExample, fetchExampleBench, isDrawingOnlyExample, isAtmega328pCircuitFirmware, normalizeDeviceId, requestExampleHandoff, resolveExampleBench} from '../../lib/example-bench.js';
+import {classicCpuName} from '../../lib/bw-debug/classic-cpu-media.js';
 import {advanceDebugPhase} from '../../lib/bw-debug/debug-phase-transition.js';
 import {shouldLoadCircuitDesigner} from '../../lib/bw-debug/circuit-designer-load-policy.js';
-import {loadWired386DXBoardModule, wired386DXEchoROM} from '../../lib/bw-machines/wired-386dx.js';
+import {loadWired386DXBoardModule, wired386DXCircuitBoard, wired386DXEchoROM} from '../../lib/bw-machines/wired-386dx.js';
 import {getReactPerformanceProbe, profileReactSubtree} from '../../lib/bw-debug/react-perf-profiler.js';
 import {shouldRefreshDesignerDebugState} from '../../lib/bw-debug/debug-ui-refresh.js';
 import {s040PartIds, sameS040PartIds} from '../../lib/bw-debug/s040-part-ids.js';
@@ -75,6 +78,10 @@ const Kim1Surface = React.lazy(() => import(/* webpackChunkName: "bw-kim1-surfac
 
 const DebugPanel = React.lazy(() =>
     import(/* webpackChunkName: "bw-debug-panel" */ './debug-panel.jsx')
+);
+
+const CircuitNextWaveDrawer = React.lazy(() =>
+    import(/* webpackChunkName: "bw-circuit-next-wave" */ './circuit-next-wave-drawer.jsx')
 );
 
 /**
@@ -152,17 +159,32 @@ const DEBUG_LIVE_REFRESH_MS = 250;
 // These modes share the right column with panes owned by gui.jsx. Remember
 // their selection too, so a controller/device face never covers a stale
 // debugger portal that still thinks the column belongs to it.
-function CircuitPanelNavigation({Switch, panel, drc, locale, onSelect, menu, onPick}) {
+function CircuitPanelNavigation({Switch, panel, drc, locale, onSelect, menu, onPick, onOpenLabTools, labToolsOpen}) {
+    const isDe = /^de/i.test(locale);
     return <>
         <Switch {...{panel, drc, locale, onSelect, menu, onPick}} />
-        {menu && <button type="button" className="circuit-menu-row" data-testid="bw-circuit-machines"
-            onClick={() => {
-                onPick?.();
-                window.dispatchEvent(new CustomEvent('bw-open-machine-manager'));
-            }}>
-            <span aria-hidden="true" style={{width: 18, textAlign: 'center'}}>▣</span>
-            <span className="circuit-menu-label">{/^de/i.test(locale) ? 'Maschinen…' : 'Machines…'}</span>
-        </button>}
+        {/* Menu rows only: on the bar, cw-circuit-ui gives panelNav a fixed 150 px
+            box that holds the panel switch alone, so a Lab Tools button there would
+            overflow it. The bar's More menu renders this with menu set. */}
+        {menu ? <>
+            {onOpenLabTools && <button type="button" className="circuit-menu-row" data-testid="bw-circuit-lab-tools"
+                aria-pressed={Boolean(labToolsOpen)}
+                onClick={() => {
+                    onPick?.();
+                    onOpenLabTools();
+                }}>
+                <span aria-hidden="true" style={{width: 18, textAlign: 'center'}}>⚙</span>
+                <span className="circuit-menu-label">{isDe ? 'Labor-Werkzeuge…' : 'Lab Tools…'}</span>
+            </button>}
+            <button type="button" className="circuit-menu-row" data-testid="bw-circuit-machines"
+                onClick={() => {
+                    onPick?.();
+                    window.dispatchEvent(new CustomEvent('bw-open-machine-manager'));
+                }}>
+                <span aria-hidden="true" style={{width: 18, textAlign: 'center'}}>▣</span>
+                <span className="circuit-menu-label">{isDe ? 'Maschinen…' : 'Machines…'}</span>
+            </button>
+        </> : null}
     </>;
 }
 
@@ -208,7 +230,7 @@ class CircuitTab extends React.Component {
             if (CIRCUIT_DOCKS.has(d) || DEVICE_DOCKS.has(d)) debugDock = d;
         } catch { /* private mode: defaults */ }
         this.state = {Designer: null, ui: null, panels: null, error: null, reloading: false, stc: null,
-            board: null, debugState: null, rfFailure: null, s040PartIds: [], panel: 'designer', circuit: null, hintDismissed,
+            board: null, classicTrainerBoard: null, debugState: null, rfFailure: null, s040PartIds: [], panel: 'designer', circuit: null, hintDismissed,
             debugHintDismissed, hideStage, debugDock, showInStage, rightPaneHidden,
             examples: null, examplesError: null, curriculum: null,
             circuitData: null, loadingExample: null,
@@ -216,7 +238,12 @@ class CircuitTab extends React.Component {
             machineBooted: false, pendingExampleTitle: null,
             // The air every part sits in (lib/bench-temperature.js): the chips'
             // on-die sensors and the temperature-dependent parts read it.
-            benchC: loadBenchTemperature()};
+            benchC: loadBenchTemperature(),
+            labToolsOpen: false};
+        this.toggleLabTools = this.toggleLabTools.bind(this);
+        this.closeLabTools = this.closeLabTools.bind(this);
+        this.handleLoadCircuitPreset = this.handleLoadCircuitPreset.bind(this);
+        this.getActiveCircuitJson = this.getActiveCircuitJson.bind(this);
         this.handleRunnerChange = this.handleRunnerChange.bind(this);
         this.handleBenchTemperature = this.handleBenchTemperature.bind(this);
         this.handleCircuitReady = this.handleCircuitReady.bind(this);
@@ -320,7 +347,7 @@ class CircuitTab extends React.Component {
         this.unregisterMenu = registerEditorMenuActions('circuit', () => this.editorMenuActions());
         this.subscribeCpxRuntime(this.props.vm?.runtime);
         // The Designer's own ↶ / ↷ buttons run its undo and redo (they also
-        // refresh its view); the model's history (bw-circuit-ui model/history.js)
+        // refresh its view); the model's history (cw-circuit-ui model/history.js)
         // says how many steps each way there are.
         const history = () => this.props.vm?.runtime?.circuitModel?.history;
         const depth = () => {
@@ -355,12 +382,12 @@ class CircuitTab extends React.Component {
         }
         window.addEventListener('resize', this._measureBox);
         // The File menu's four circuit actions (menu-bar.jsx) dispatch
-        // `bw-circuit-file`, and the RECEIVER is bw-circuit-ui's CircuitDesigner,
+        // `bw-circuit-file`, and the RECEIVER is cw-circuit-ui's CircuitDesigner,
         // which lite mounts LAZILY: `load()` runs only once this tab is visible or
         // portalled into the stage column. On a session where the Circuit tab has
         // never been opened there was no listener at all, so Open / Save / Import /
         // Export circuit did nothing, said nothing and logged nothing — the exact
-        // shape of the dead "Diagram (.json)" button bw-circuit-ui 1397493 deleted.
+        // shape of the dead "Diagram (.json)" button cw-circuit-ui 1397493 deleted.
         // This listener is registered unconditionally and only acts while the
         // designer is absent: it starts the load and replays the action once the
         // receiver exists, so the menu reaches the feature from a cold start.
@@ -455,7 +482,7 @@ class CircuitTab extends React.Component {
             try {
                 if (!data.parts.length && !(data.wires && data.wires.length)) {
                     // Emptying needs no parser, so replacement stays atomic even
-                    // before the bw-circuit-ui chunk has ever been fetched.
+                    // before the cw-circuit-ui chunk has ever been fetched.
                     model.vcc = data.vcc === undefined ? 5 : data.vcc;
                     model.parts.length = 0;
                     model.wires.length = 0;
@@ -480,7 +507,7 @@ class CircuitTab extends React.Component {
                 // Every caller is a LOAD (project bundle, example bench,
                 // firmware circuit, FPGA demo, Cardiac example), never an
                 // in-place edit: the new circuit starts at time 0 with no
-                // engine state carried from the previous bench (bw-circuit-ui
+                // engine state carried from the previous bench (cw-circuit-ui
                 // #240). Edits go through the Designer and keep their state.
                 if (data.nets?.length) model.syncWithExternalNets(data.nets, {fresh: true});
                 else if (typeof model._syncNetlist === 'function') model._syncNetlist({fresh: true});
@@ -489,7 +516,7 @@ class CircuitTab extends React.Component {
                 rt.circuitBoard = model.board;
                 if (typeof window !== 'undefined') {
                     window.__board = model.board;
-                    window.dispatchEvent(new CustomEvent('bw-board-ready'));
+                    window.dispatchEvent(new CustomEvent('cw-board-ready'));
                 }
                 return true;
             } catch (e) {
@@ -717,7 +744,7 @@ class CircuitTab extends React.Component {
                     runtime.circuitBoard = parsed.board;
                     window.__circuit = parsed;
                     window.__board = parsed.board;
-                    window.dispatchEvent(new CustomEvent('bw-board-ready'));
+                    window.dispatchEvent(new CustomEvent('cw-board-ready'));
                 }
                 this._markReactUpdate('host:circuit-data');
                 const circuitData = {...data, fileOnly: true, catalogProgramDevice: normalizeDeviceId(device),
@@ -775,15 +802,15 @@ class CircuitTab extends React.Component {
      * runtime.machineBus for the `machine` and `z80` extensions: the CPU-less
      * Stage machine of a DEVICE EATER6502 / Z80 program (lib/stage-machine-bus.js,
      * owner decision in notes/stage-machine-bus-design.md). Installed once the
-     * program is a machine program; the classes come from the bw-board chunk the
+     * program is a machine program; the classes come from the cw-board chunk the
      * designer already loads. The Debug pane holds the bus while a booted ROM runs.
      */
     _ensureStageMachineBus () {
         const runtime = this.props.vm && this.props.vm.runtime;
         if (!runtime || runtime.machineBus || this._stageBusLoading || !stageMachineCore(runtime.stc)) return;
         this._stageBusLoading = Promise.all([
-            import(/* webpackChunkName: "bw-board" */ 'bw-board/m6502-machine.js'),
-            import(/* webpackChunkName: "bw-board" */ 'bw-board/z80-machine.js')
+            import(/* webpackChunkName: "cw-board" */ 'cw-board/m6502-machine.js'),
+            import(/* webpackChunkName: "cw-board" */ 'cw-board/z80-machine.js')
         ]).then(([m6502, z80]) => {
             if (this._stageBusDisposed) return;
             installStageMachineBus(runtime, {
@@ -826,7 +853,7 @@ class CircuitTab extends React.Component {
     }
 
     // The Designer's undo/redo pair is the [data-circuit-history] group, undo
-    // first. Since bw-circuit-ui#170 the buttons are icons, so matching their
+    // first. Since cw-circuit-ui#170 the buttons are icons, so matching their
     // text found nothing: the menu bar's Undo and the History list looked
     // enabled (the model has steps) and did nothing. The ↶/↷ text match stays
     // for designers older than the group.
@@ -891,10 +918,10 @@ class CircuitTab extends React.Component {
         if (this.props.isVisible && !prevProps.isVisible) activateUndoSurface('circuit');
         // Hiding the tab can unmount the Designer (debugger docked right/solo) and
         // cancel its debounced autosave, so re-entering restored an older circuit.
-        // Flush that autosave instead: the same key and rule as bw-circuit-ui's
+        // Flush that autosave instead: the same key and rule as cw-circuit-ui's
         // (non-empty circuits only), from the Designer that was actually mounted.
         // Host circuitData is untouched, so a bench delivered while hidden wins.
-        // The record must be bw-circuit-ui's own (lib/circuit-autosave-record.js):
+        // The record must be cw-circuit-ui's own (lib/circuit-autosave-record.js):
         // a differently shaped record for the same circuit made opening a project
         // with a refused sidecar rewrite the known circuit (task I5).
         if (prevProps.isVisible && !this.props.isVisible && !this._boxRef.current && this._designerShown &&
@@ -997,9 +1024,6 @@ class CircuitTab extends React.Component {
     }
 
     componentWillUnmount () {
-        this._stageBusDisposed = true;
-        const stageBus = this.props.vm?.runtime?.machineBus;
-        if (stageBus && typeof stageBus.dispose === 'function') stageBus.dispose();
         this._codeExampleBench = null;
         this._stopWatchingRf?.();
         this.galleryArtworkRequest = null;
@@ -1008,6 +1032,10 @@ class CircuitTab extends React.Component {
         // A coupled clock owner can retire its board during stop. Release held
         // inputs while their original runner is still alive.
         this.releaseEsp32S040Input();
+        // The Stage machine bus holds no runner; dispose it after the release above.
+        this._stageBusDisposed = true;
+        const stageBus = this.props.vm?.runtime?.machineBus;
+        if (stageBus && typeof stageBus.dispose === 'function') stageBus.dispose();
         this._coupledOwner?.stop?.();
         this._coupledOwner = null;
         this._coupledBoard = null;
@@ -1230,7 +1258,7 @@ class CircuitTab extends React.Component {
 
     // _ownStopAt: when this component last bumped stopToken or designerStopToken. The designer turns
     // the resulting switch to Build into bw-power-off (the mode is the power
-    // switch, bw-circuit-ui #204); that event is the echo of a stop already
+    // switch, cw-circuit-ui #204); that event is the echo of a stop already
     // handled here, not a new one. Handling it again cancelled a delivery that
     // arrived in between: a second Run of a circuit machine released the old
     // run's clock, and the echo then dropped the new ROM (ASM Blink gate).
@@ -1448,10 +1476,10 @@ class CircuitTab extends React.Component {
         if (this.state.Designer) return;
         try {
             const [engine, m6502, z80, i8086, wired386DXBoard] = await Promise.all([
-                import(/* webpackChunkName: "bw-board" */ 'bw-board'),
-                import(/* webpackChunkName: "bw-board" */ 'bw-board/m6502-extract.js'),
-                import(/* webpackChunkName: "bw-board" */ 'bw-board/z80-extract.js'),
-                import(/* webpackChunkName: "bw-board" */ 'bw-board/i8086-extract.js'),
+                import(/* webpackChunkName: "cw-board" */ 'cw-board'),
+                import(/* webpackChunkName: "cw-board" */ 'cw-board/m6502-extract.js'),
+                import(/* webpackChunkName: "cw-board" */ 'cw-board/z80-extract.js'),
+                import(/* webpackChunkName: "cw-board" */ 'cw-board/i8086-extract.js'),
                 loadWired386DXBoardModule()
             ]);
             const extract6502Machine = m6502.extract6502Machine;
@@ -1465,7 +1493,7 @@ class CircuitTab extends React.Component {
             // The host's panel switch and panel views (Robot Lab conventions) come with
             // the designer, never on first load: this tab is mounted from the start.
             const [ui, panels] = await Promise.all([
-                import(/* webpackChunkName: "bw-circuit-ui" */ 'bw-circuit-ui'),
+                import(/* webpackChunkName: "cw-circuit-ui" */ 'cw-circuit-ui'),
                 import(/* webpackChunkName: "bw-circuit-panels" */ './circuit-panels.jsx')
             ]);
             // Inject only once the designer is genuinely needed. Keeping the
@@ -1474,17 +1502,20 @@ class CircuitTab extends React.Component {
             // right/solo render only DebugPanel at that boundary.
             if (typeof ui.setExtractors === 'function') {
                 ui.setExtractors({extract6502Machine, extractZ80Machine, extract8086Machine,
-                    extractCp1Machine: engine.extractCp1Machine});
+                    extractCp1Machine: engine.extractCp1Machine,
+                    extractI8085Machine: engine.extractI8085Machine,
+                    extractCdp1802Machine: engine.extractCdp1802Machine,
+                    extractM6809Machine: engine.extractM6809Machine});
             }
             // Kept so _applyToLiveCircuit can parse a restored bench without a
             // second import. Nothing else in this file needs the model class.
             this._Circuit = ui.Circuit || (ui.default && ui.default.Circuit) || null;
             const setEngine = ui.setEngine || (ui.default && ui.default.setEngine);
-            if (typeof setEngine !== 'function') throw new Error('bw-circuit-ui setEngine export is unavailable');
+            if (typeof setEngine !== 'function') throw new Error('cw-circuit-ui setEngine export is unavailable');
             // `stc_mcu` is the legacy arbitrary-package surface: shipped
             // circuits legitimately use P5 and package pins absent from the
             // registry's smaller concrete STC model. Returning that model
-            // makes bw-circuit-ui treat its terminal list as authoritative and
+            // makes cw-circuit-ui treat its terminal list as authoritative and
             // disconnects those wires. Null deliberately selects the generic
             // MCU boundary for this one kind; every functional model below
             // (PS/2, SimpleVGA, memories, modern boards) still passes through.
@@ -1507,7 +1538,9 @@ class CircuitTab extends React.Component {
             setEngine({BoardImpl: engine.BoardImpl, inferNetlist: engine.inferNetlist, checkWiring: engine.checkWiring,
                 extractCp1Machine: engine.extractCp1Machine,
                 hasDevice: engine.hasDevice, getDevice: getCircuitDevice, extract6502Machine, extractZ80Machine,
-                extract8086Machine,
+                extract8086Machine, extractI8085Machine: engine.extractI8085Machine,
+                extractCdp1802Machine: engine.extractCdp1802Machine,
+                extractM6809Machine: engine.extractM6809Machine,
                 // The sweep instrument (SweepPanel): Kennlinien + Bode run
                 // these on an offline board copy. Same contract as the
                 // extractors above — if they are absent, the panel refuses
@@ -1536,7 +1569,7 @@ class CircuitTab extends React.Component {
             // and worse, looked like a stale build, because that catch offers
             // the failure to the chunk-recovery path and would have reloaded
             // the page over a missing part drawing.
-            import(/* webpackChunkName: "bw-circuit-ui" */ 'bw-circuit-ui/model/sidecar-loader.js')
+            import(/* webpackChunkName: "cw-circuit-ui" */ 'cw-circuit-ui/model/sidecar-loader.js')
                 .catch((e) => console.warn(
                     '[brickwright] part sidecars unavailable — the palette will ' +
                     'fall back to built-in drawings:', e));
@@ -1552,7 +1585,8 @@ class CircuitTab extends React.Component {
             this._markReactUpdate('host:designer-load');
             await new Promise(resolve => this.setState({Designer: ui.CircuitDesigner, ui, panels,
                 createWired386DXBoard: wired386DXBoard.createI80386DXMemoryBoard,
-                createWired386DXEchoROM: wired386DXEchoROM(wired386DXBoard)}, resolve));
+                createWired386DXEchoROM: wired386DXEchoROM(wired386DXBoard),
+                createWired386DXCircuitBoard: wired386DXCircuitBoard(wired386DXBoard)}, resolve));
         } catch (e) {
             // A chunk that 404s because the deploy moved on is not an error the
             // user can act on, and catching it here made it INVISIBLE to the
@@ -1621,7 +1655,7 @@ class CircuitTab extends React.Component {
                 runtime.circuitBoard = parsed.board;
                 window.__circuit = parsed;
                 window.__board = parsed.board;
-                window.dispatchEvent(new CustomEvent('bw-board-ready'));
+                window.dispatchEvent(new CustomEvent('cw-board-ready'));
             }
             checkCurrent();
             const model = runtime.circuitModel;
@@ -1659,7 +1693,7 @@ class CircuitTab extends React.Component {
                 if (runtime.circuitBoard !== board) {
                     runtime.circuitBoard = board;
                     window.__board = board;
-                    window.dispatchEvent(new CustomEvent('bw-board-ready'));
+                    window.dispatchEvent(new CustomEvent('cw-board-ready'));
                     checkCurrent();
                 }
             }
@@ -1805,6 +1839,11 @@ class CircuitTab extends React.Component {
      * fire on the circuit arriving, only on a change to it.
      */
     handleCircuitEdit (detail) {
+        const media = window.__bwPendingMedia?.detail;
+        if (media?.wiredClassicBoard && media.wiredCircuitCurrent?.() === false) {
+            this.retireCircuitDebugger();
+            this.setState({machineBooted: false});
+        }
         if (detail?.parts === 0 && this.state.board && window.__bwMachineExtracted?.kind !== 'cardiac') {
             this.handleProjectStop();
         }
@@ -2106,7 +2145,7 @@ class CircuitTab extends React.Component {
         // CircuitTab retains the model even when the Designer is hidden. Its
         // normal parameter writer preserves the accepted initial image there.
         try {
-            const {acceptedCardiacProgram, saveCardiacProgram} = await import('bw-circuit-ui/model/cardiac-controls.js');
+            const {acceptedCardiacProgram, saveCardiacProgram} = await import('cw-circuit-ui/model/cardiac-controls.js');
             const circuit = this.state.circuit;
             const partId = event.detail?.partId;
             const board = this.props.vm?.runtime?.circuitBoard;
@@ -2341,7 +2380,7 @@ class CircuitTab extends React.Component {
         const coupling = this.props.vm?.runtime?.cadCircuitSimulation;
         if (['preparing', 'compiling', 'running'].includes(coupling?.state().phase)) coupling.stop();
         const extracted = window.__bwMachineExtracted;
-        const clearMachine = ['eater6502', 'z80', 'i8086'].includes(extracted?.kind);
+        const clearMachine = ['eater6502', 'z80', 'i8086'].includes(extracted?.kind) || Boolean(classicCpuName(extracted?.kind));
         const pending = window.__bwPendingMedia;
         const media = pending?.detail;
         // A raw ROM can inherit the circuit's map. A guest with its own
@@ -2352,7 +2391,7 @@ class CircuitTab extends React.Component {
                 (pending.type === 'asm' || media.slotId === 'rom') && !media.profile && !media.spectrum &&
                 !media.machineConfig6502 && !media.machineConfigZ80 && !media.machineConfig8086));
         const retireRunner = Boolean(projectReplaced || this.state.board || usesExtractedMap || media?.wiredZ80Board ||
-            media?.wired6502Board || media?.wired8086Board || media?.wiredRp2040Board ||
+            media?.wired6502Board || media?.wired8086Board || media?.wiredRp2040Board || media?.wiredClassicBoard ||
             media?.firmware?.wiredBoard || media?.wiredExample || media?.asmBlink?.board);
         if (projectReplaced || clearMachine) delete window.__bwMachineExtracted;
         if (retireRunner) {
@@ -2398,7 +2437,7 @@ class CircuitTab extends React.Component {
         }
         const runtime = this.props.vm?.runtime;
         if (runtime) runtime.circuitBoard = board;
-        window.dispatchEvent(new CustomEvent('bw-board-ready'));
+        window.dispatchEvent(new CustomEvent('cw-board-ready'));
         const ownsBoard = () => isCurrent() && this.props.vm?.runtime === runtime &&
             (!runtime || runtime.circuitBoard === board);
         if (!ownsBoard()) return cancel();
@@ -2412,6 +2451,13 @@ class CircuitTab extends React.Component {
         }
         if (media.kind === 'eater6502') media.wired6502Board = board;
         if (media.kind === 'i8086') media.wired8086Board = board;
+        if (classicCpuName(media.kind)) {
+            const parts = board.getParts();
+            const nets = board.getNets();
+            media.machineConfig = result.config;
+            media.wiredClassicBoard = board;
+            media.wiredCircuitCurrent = () => ownsBoard() && board.getParts() === parts && board.getNets() === nets;
+        }
         if (!media.bootCompletion) {
             // The gallery opens the circuit immediately, but the debugger
             // attaches its ROM asynchronously and can still fail.
@@ -2545,7 +2591,7 @@ class CircuitTab extends React.Component {
      * the gallery root, not an id to reconstruct.
      *
      * Loading is destructive — it replaces whatever is on the board. That is
-     * acceptable without a confirm dialog *only* because bw-circuit-ui's
+     * acceptable without a confirm dialog *only* because cw-circuit-ui's
      * `handleLoad` calls `_saveHistory()` first, so undo brings the previous
      * circuit back. If that ever stops being true this needs a prompt, which is
      * why the reason is written down rather than assumed.
@@ -2693,7 +2739,7 @@ class CircuitTab extends React.Component {
             let timer;
             const cleanup = () => {
                 clearTimeout(timer);
-                window.removeEventListener('bw-board-ready', ready);
+                window.removeEventListener('cw-board-ready', ready);
                 signal?.removeEventListener('abort', cancel);
             };
             const cancel = () => {
@@ -2707,7 +2753,7 @@ class CircuitTab extends React.Component {
                 if (this.state.circuitData !== circuitData || part === previousPart || part?.params?.program !== tape.program ||
                     !board?.getDeviceState?.(partId)) return;
                 clearTimeout(timer);
-                window.removeEventListener('bw-board-ready', ready);
+                window.removeEventListener('cw-board-ready', ready);
                 // Run after the Designer has attached its simulation clock to this board.
                 timer = setTimeout(() => {
                     if (!ownsLaunch()) return cancel();
@@ -2730,7 +2776,7 @@ class CircuitTab extends React.Component {
                 cleanup();
                 reject(new Error('The KIM-1 circuit did not become ready.'));
             }, 15000);
-            window.addEventListener('bw-board-ready', ready);
+            window.addEventListener('cw-board-ready', ready);
             signal?.addEventListener('abort', cancel, {once: true});
             this.setState(nextState);
         });
@@ -2747,7 +2793,7 @@ class CircuitTab extends React.Component {
                 if (settled) return;
                 settled = true;
                 clearTimeout(timeout);
-                window.removeEventListener('bw-board-ready', onBoardReady);
+                window.removeEventListener('cw-board-ready', onBoardReady);
                 signal?.removeEventListener('abort', cancel);
                 if (this._cancelMicrotronicExample === cancel) this._cancelMicrotronicExample = null;
                 if (error) reject(error);
@@ -2773,7 +2819,7 @@ class CircuitTab extends React.Component {
             const timeout = setTimeout(() => isCurrent() ?
                 finish(false, new Error('The Microtronic circuit did not become ready.')) : cancel(), 15000);
             this._cancelMicrotronicExample = cancel;
-            window.addEventListener('bw-board-ready', onBoardReady);
+            window.addEventListener('cw-board-ready', onBoardReady);
             signal?.addEventListener('abort', cancel, {once: true});
             this.setState(nextState, ready);
         });
@@ -2911,7 +2957,7 @@ class CircuitTab extends React.Component {
                 if (resolved.error) throw new Error(resolved.error);
                 circuitPath = resolved.path || path;
             }
-            const res = await fetch(`examples/${circuitPath}`, {signal: opts?.signal});
+            const res = await fetchExampleFile(circuitPath, {signal: opts?.signal});
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             let data = await res.json();
             // The VM cannot cancel an import already in progress. Let it finish
@@ -2932,7 +2978,7 @@ class CircuitTab extends React.Component {
             try { autoSeat = globalThis.localStorage?.getItem('bw-auto-seat') === '1'; } catch { /* no storage */ }
             if (autoSeat && Array.isArray(data.wires) &&
                 !data.parts.some(part => part.kind === 'breadboard' || part.seat)) {
-                const {autoSeatCircuit} = await import('bw-circuit-ui/model/seat-circuit.js');
+                const {autoSeatCircuit} = await import('cw-circuit-ui/model/seat-circuit.js');
                 if (!isCurrent()) return cancelled;
                 const seated = autoSeatCircuit(data, {id: ex.id});
                 if (seated.circuit) data = seated.circuit;
@@ -2941,9 +2987,13 @@ class CircuitTab extends React.Component {
             admitted = true;
             const circuitFirmware = opts?.circuitFirmware;
             const prepareWiredSource = opts?.prepareWiredSource;
-            const cpu = data.parts.find(part => /^(w65c02|z80|i?808[68])$/.test(part.kind));
+            const cpu = data.parts.find(part => /^(w65c02|z80|i?808[568]|cdp1802|m6809)$/.test(part.kind));
             const exampleMachine = cpu && (cpu.kind === 'w65c02' ? 'eater6502' :
-                cpu.kind === 'z80' ? 'z80' : 'i8086');
+                cpu.kind === 'z80' ? 'z80' :
+                /^i?808[68]$/.test(cpu.kind) ? 'i8086' :
+                cpu.kind === 'i8085' ? 'i8085' :
+                cpu.kind === 'cdp1802' ? 'cdp1802' :
+                cpu.kind === 'm6809' ? 'm6809' : null);
             const stm32Kind = {stm32f030: 'stm32f0', stm32g030: 'stm32g0'}[ex.authored];
             const picoImage = ex.authored === 'pico' && ex.files?.rom?.endsWith('.uf2');
             const pico2Image = ex.authored === 'pico2' && ex.firmwareChip === 'rp2350' && ex.files?.rom?.endsWith('.elf');
@@ -3077,7 +3127,7 @@ class CircuitTab extends React.Component {
                     if (wiredBoot) wiredMedia = media;
                     else directMedia = {...media, keepCircuitView: opts?.keepCircuitView === true};
                 } else if (!circuitFirmware && wiredBoot && ex.id === 'eater6502-full-build') {
-                    const {make6502LcdHelloRom} = await import('bw-circuit-ui/model/m6502-lcd-preset.js');
+                    const {make6502LcdHelloRom} = await import('cw-circuit-ui/model/m6502-lcd-preset.js');
                     wiredMedia = {slotId: 'rom', bytes: make6502LcdHelloRom(0x6000),
                         kind: 'eater6502', name: 'LCD Hello', startPaused};
                 }
@@ -3660,6 +3710,8 @@ class CircuitTab extends React.Component {
                     The guidance they carried lives in the Examples/docs, not a persistent banner. */}
                 <div style={{display: 'flex', flex: '1 1 auto', minHeight: 0, gap: 8}}>
                 <div style={{flex: '1 1 auto', minWidth: 0, display: 'flex', flexDirection: 'column'}}>
+                {panel === 'designer' && this.state.classicTrainerBoard && <ClassicTrainerControls
+                    board={this.state.classicTrainerBoard} locale={this.props.locale} />}
                 {panel === 'designer' && examplesError && panels?.ExampleNotice ? (
                     <panels.ExampleNotice message={examplesError} locale={this.props.locale}
                         onDismiss={() => this.setState({examplesError: null})} />
@@ -3700,6 +3752,7 @@ class CircuitTab extends React.Component {
                     circuitData={this.state.circuitData || undefined}
                     createWired386DXBoard={this.state.createWired386DXBoard}
                     createWired386DXEchoROM={this.state.createWired386DXEchoROM}
+                    createWired386DXCircuitBoard={this.state.createWired386DXCircuitBoard}
                     onWired386DXTerminal={this.props.onWired386DXTerminal}
                     canvasFocusToken={this.state.exampleCanvasFocus}
                     microtronicInstruments={false}
@@ -3711,6 +3764,10 @@ class CircuitTab extends React.Component {
                         // production incidents get measured, not guessed at.
                         window.__board = board;
                         this._designerRfBoard = board;
+                        const classicTrainerBoard = hasClassicTrainer(board) ? board : null;
+                        if (this.state.classicTrainerBoard !== classicTrainerBoard) {
+                            this.setState({classicTrainerBoard});
+                        }
                         this.watchActiveRfBoard();
                         applyBenchTemperature(board, this.state.benchC);
                         // Publish the board so the Code tab's sim runner can use it
@@ -3738,7 +3795,7 @@ class CircuitTab extends React.Component {
                             // The Widgets tab resolves this board through an
                             // epoch — announce it, since the circuit-ready
                             // event fires before the board exists.
-                            window.dispatchEvent(new CustomEvent('bw-board-ready'));
+                            window.dispatchEvent(new CustomEvent('cw-board-ready'));
                             const program = this._pendingExampleProgram;
                             if (program?.data === this.state.circuitData && program.previousBoard !== board) {
                                 this._pendingExampleProgram = null;
@@ -3788,7 +3845,7 @@ class CircuitTab extends React.Component {
                         panelNav={this.renderPanelStrip()}
                         lang={String(this.props.locale || 'en').slice(0, 2) === 'de' ? 'de' : 'en'}
                         // The control is the designer's (its "More circuit controls"
-                        // menu, bw-circuit-ui BenchTemperature.jsx); the value is ours.
+                        // menu, cw-circuit-ui BenchTemperature.jsx); the value is ours.
                         benchTemperature={this.state.benchC}
                         onBenchTemperatureChange={this.handleBenchTemperature}
                     embedded={this._portalOn}
@@ -3828,6 +3885,17 @@ class CircuitTab extends React.Component {
                     below — the inline column that sat BETWEEN the instruments
                     and the splitter is gone (owner screenshot, 2026-08-17). */}
                 </div>
+                {this.state.labToolsOpen ? (
+                    <React.Suspense fallback={null}>
+                        <CircuitNextWaveDrawer
+                            isOpen={this.state.labToolsOpen}
+                            onClose={this.closeLabTools}
+                            circuitJson={this.getActiveCircuitJson()}
+                            locale={this.props.locale}
+                            onLoadCircuitPreset={this.handleLoadCircuitPreset}
+                        />
+                    </React.Suspense>
+                ) : null}
             </div>
         );
         const panelPortal = ReactDOM.createPortal(
@@ -3956,16 +4024,41 @@ class CircuitTab extends React.Component {
         if (panel === 'examples') this.loadExamplesGallery();
     }
 
+    toggleLabTools () {
+        this.setState(prev => ({labToolsOpen: !prev.labToolsOpen}));
+    }
+
+    closeLabTools () {
+        this.setState({labToolsOpen: false});
+    }
+
+    getActiveCircuitJson () {
+        const circuit = this.state.circuit || this.props.vm?.runtime?.circuitModel;
+        if (circuit && typeof circuit.toJSON === 'function') {
+            try {
+                return circuit.toJSON();
+            } catch { /* fall back to circuitData */ }
+        }
+        return this.state.circuitData || {board: 'arduino_uno', parts: [], nets: []};
+    }
+
+    handleLoadCircuitPreset (preset) {
+        if (!preset || typeof preset !== 'object') return;
+        const clone = JSON.parse(JSON.stringify(preset));
+        this.setState({circuitData: clone, panel: 'designer'});
+    }
+
     /**
      * Designer | Warnings | Parts list | Examples (circuit-panels.jsx, loaded with the
      * designer). In the designer's toolbar this is its panel navigation; the other panels
      * carry it in their own header row.
      */
     renderPanelStrip () {
-        const {panels, panel} = this.state;
+        const {panels, panel, labToolsOpen} = this.state;
         if (!panels) return null;
         return <CircuitPanelNavigation Switch={panels.PanelSwitch} panel={panel} drc={this.drcWarnings()}
-            locale={this.props.locale} onSelect={this.selectPanel} />;
+            locale={this.props.locale} onSelect={this.selectPanel}
+            onOpenLabTools={this.toggleLabTools} labToolsOpen={labToolsOpen} />;
     }
 
     renderPanel () {

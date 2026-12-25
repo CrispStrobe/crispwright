@@ -288,7 +288,7 @@ try {
     assert.equal(await canvas.evaluate(element => element.toDataURL()), translucentLayer);
     await page.getByTestId('bw-pixel-save').click();
     const renderedSvg = await page.evaluate(() =>
-        window.__brickwrightStore.getState().scratchGui.vm.editingTarget.sprite.costumes[0].asset.decodeText());
+        window.__crispwrightStore.getState().scratchGui.vm.editingTarget.sprite.costumes[0].asset.decodeText());
     assert.match(renderedSvg, /<g opacity="0\.5">/, 'Scratch must render the same translucent layer');
     await page.getByTestId('bw-pixel-layer-pixels').click();
     await opacity.fill('50');
@@ -463,7 +463,7 @@ try {
     assert.equal(await paletteEditor.inputValue(), '#123456');
     await page.getByTestId('bw-pixel-save').click();
     const paletteSvg = await page.evaluate(() =>
-        window.__brickwrightStore.getState().scratchGui.vm.editingTarget.sprite.costumes[0].asset.decodeText());
+        window.__crispwrightStore.getState().scratchGui.vm.editingTarget.sprite.costumes[0].asset.decodeText());
     assert.match(paletteSvg, /#123456/, 'Scratch must render the edited palette');
     const recoloured = await saveProject(page);
     assert.equal(recoloured.version, 2);
@@ -558,7 +558,7 @@ try {
     await page.waitForFunction(() => document.querySelectorAll('[data-testid="bw-pixel-sheet-preview"] img').length === 2);
     await page.getByTestId('bw-pixel-apply-sheet').click();
     assert.equal(await page.getByTestId('bw-pixel-canvas').evaluate(element => element.toDataURL()), firstFrame,
-        'a sheet exported by Brickwright must import its first indexed frame');
+        'a sheet exported by CrispWright must import its first indexed frame');
     await page.getByTestId('bw-pixel-frame-1').click();
     assert.equal(await page.getByTestId('bw-pixel-canvas').evaluate(element => element.toDataURL()), secondFrame,
         'the second imported frame must match the exported sprite sheet');
@@ -606,7 +606,7 @@ try {
     console.log('checking animation frames exported as editable Scratch costumes');
     await showPanel('frames');
     await page.getByTestId('bw-pixel-export-frames').click();
-    await page.waitForFunction(() => window.__brickwrightStore.getState()
+    await page.waitForFunction(() => window.__crispwrightStore.getState()
         .scratchGui.vm.editingTarget.sprite.costumes.length === 4);
     const exported = await saveProject(page);
     const pixelRecords = exported.costumes.filter(record => record.targetIndex === 1 &&

@@ -20,7 +20,7 @@ const browser = await chromium.launch();
 let page;
 const check = (name, actual) => { assert.ok(actual, name); report.checks.push({name, passed: true}); };
 const state = () => page.evaluate(() => {
-    const vm = window.__brickwrightStore.getState().scratchGui.vm;
+    const vm = window.__crispwrightStore.getState().scratchGui.vm;
     const device = vm.runtime.bwArcadeDeviceState;
     return {settings: vm.runtime.getTargetForStage()?.bwArcadeSettings,
         elapsed: device?.elapsedMs, background: Boolean(device?.backgroundImage),
@@ -39,14 +39,14 @@ const newSession = async () => {
     });
     await fresh.goto(process.env.BW_BASE_URL || 'http://127.0.0.1:8617/',
         {waitUntil: 'domcontentloaded', timeout});
-    await fresh.waitForFunction(() => Boolean(window.__brickwrightStore?.getState()?.scratchGui?.vm), null, {timeout});
+    await fresh.waitForFunction(() => Boolean(window.__crispwrightStore?.getState()?.scratchGui?.vm), null, {timeout});
     await fresh.evaluate(() => {
         window.__bwCarnivalErrors = [];
-        window.__brickwrightStore.getState().scratchGui.vm.runtime.on('BLOCKS_ERROR', error => window.__bwCarnivalErrors.push(String(error)));
+        window.__crispwrightStore.getState().scratchGui.vm.runtime.on('BLOCKS_ERROR', error => window.__bwCarnivalErrors.push(String(error)));
     });
     await fresh.getByRole('tab', {name: 'Code', exact: true}).click();
     await fresh.getByTestId('bw-device-select').selectOption('arcade');
-    await fresh.waitForFunction(() => window.__brickwrightStore.getState().scratchGui.vm.runtime.bwDeviceId === 'arcade', null, {timeout});
+    await fresh.waitForFunction(() => window.__crispwrightStore.getState().scratchGui.vm.runtime.bwDeviceId === 'arcade', null, {timeout});
     return fresh;
 };
 // Blockly Field renders spaces as NBSP; match the visible SVG label without
@@ -55,7 +55,7 @@ const countdownLabel = () => page.locator('.blocklyWorkspace .blocklyText')
     .filter({hasText: /\bArcade\s+carnival\s+countdown\b/}).first();
 const awaitDialog = async () => {
     await page.waitForFunction(() => {
-        const device = window.__brickwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState;
+        const device = window.__crispwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState;
         return device?.backgroundImage && device.elapsedMs > 1100 && device.sceneFrame?.pixels?.some(c => c !== 0 && c !== 15);
     }, null, {timeout});
     const sample = await state();
@@ -93,7 +93,7 @@ try {
     }));
     report.importObservation.statusText = await waitForArcadeImport(page, /Imported the Arcade game.*Carnival browser control/);
     report.importObservation.projectContext = await page.evaluate(() => {
-        const gui = window.__brickwrightStore.getState().scratchGui;
+        const gui = window.__crispwrightStore.getState().scratchGui;
         return {phase: 'before To blocks; not an imported Blocks project',
             deviceId: gui.vm.runtime.bwDeviceId,
             projectJSON: gui.vm.toJSON(),
@@ -117,7 +117,7 @@ try {
     await page.screenshot({path: path.join(out, 'dialog.png')});
     await page.getByTestId('bw-arcade-a').click();
     await page.waitForFunction(() => {
-        const device = window.__brickwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState;
+        const device = window.__crispwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState;
         return device && !device.backgroundImage;
     }, null, {timeout});
     const restarted = await state();
@@ -143,7 +143,7 @@ try {
     await page.getByText('File', {exact: true}).click();
     await page.getByText('Load from your computer', {exact: true}).click();
     await page.locator('body > input[type=file][accept*=".sb3"]').setInputFiles(archivePath);
-    await page.waitForFunction(id => window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage()?.bwArcadeSettings?.id === id,
+    await page.waitForFunction(id => window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage()?.bwArcadeSettings?.id === id,
         first.settings.id, {timeout});
     assert.deepEqual((await state()).settings, saved);
     check('GUI reopen restores records without the first device backend', true);

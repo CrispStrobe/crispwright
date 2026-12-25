@@ -49,7 +49,7 @@ kinematics. The front motor housing and wheel bearings have clearance throughout
 
 ## Implementation and qualification
 
-All four LDraw assemblies and programs are original Brickwright work under BSD-3-Clause, based on
+All four LDraw assemblies and programs are original CrispWright work under BSD-3-Clause, based on
 our existing reference modules and catalogue part geometry. No external CAD, notebook payload or
 third-party model is redistributed. The source catalogue contains 96 ideation records; these four
 examples implement a selected batch, with measured acceptance criteria.

@@ -1,5 +1,5 @@
 // CrispBASIC on the emulated Raspberry Pi Pico: unmodified pinned PicoBB
-// firmware on bw-board's rp2040js RP2040, the CrispBASIC library typed in as
+// firmware on cw-board's rp2040js RP2040, the CrispBASIC library typed in as
 // BASIC, and a wired Circuit. Expectations are the fixed anchors shared with
 // the WASM reference leg (scripts/picobb/qualification-corpus.mjs).
 //
@@ -85,6 +85,6 @@ test.after(() => {
     if (process.env.CRISPBASIC_PICOBB_EVIDENCE && evidence.length) {
         writeFileSync(process.env.CRISPBASIC_PICOBB_EVIDENCE, JSON.stringify({
             firmwareSha256: lock.firmware.flash.sha256, librarySha256: lock.library.sha256,
-            emulator: 'bw-board rp2040js adapter (rp2040js core, 125 MHz)', programs: evidence}, null, 2) + '\n');
+            emulator: 'cw-board rp2040js adapter (rp2040js core, 125 MHz)', programs: evidence}, null, 2) + '\n');
     }
 });

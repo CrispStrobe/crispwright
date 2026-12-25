@@ -98,7 +98,7 @@ for (const id of only ? [only] : Object.keys(MAP)) {
         sha256: sha256(source),
         bytes: Buffer.byteLength(source, 'utf8'),
         // Recorded per file, because not every bundle comes from the same
-        // repository: controller is vendored from the bw-board package, which
+        // repository: controller is vendored from the cw-board package, which
         // ships the extension and is pinned by sha like any other package.
         // An entry with its own vendor-pins.json pin always records it, even
         // when that pin happens to equal UPSTREAM_COMMIT.

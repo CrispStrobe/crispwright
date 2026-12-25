@@ -6,7 +6,7 @@ import {openCodeActions, selectCodeLanguage} from './lib-code-actions.mjs';
 import {typeIntoEditor} from './lib/type-into-editor.mjs';
 
 const [url, endpoint] = process.argv.slice(2);
-assert.ok(url && endpoint, 'Pass the assembled Brickwright URL and its Cowgol compile endpoint.');
+assert.ok(url && endpoint, 'Pass the assembled CrispWright URL and its Cowgol compile endpoint.');
 const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
 try {
     const page = await browser.newPage({viewport: {width: 1700, height: 1000}, locale: 'en-US', serviceWorkers: 'block'});

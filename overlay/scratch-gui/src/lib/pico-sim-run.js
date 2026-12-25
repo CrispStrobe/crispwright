@@ -113,7 +113,7 @@ async function startPicoSimRunOwned ({image, vm, stc, py, live = false, onStatus
         // It owns neither the successor's canvas binding nor its observation.
         if (board && vm && vm.runtime && vm.runtime.bwRunBoard === board) {
             delete vm.runtime.bwRunBoard;
-            if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('bw-board-ready'));
+            if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('cw-board-ready'));
         }
         if (observation && typeof window !== 'undefined' && window.__bwPicoSim === observation) {
             try {
@@ -136,13 +136,13 @@ async function startPicoSimRunOwned ({image, vm, stc, py, live = false, onStatus
         // the labwired-engine.js discipline. rp2040js carries USBCDC (the RPI_PICO
         // REPL is on USB, not UART0).
         const {BoardImpl, inferNetlist} = await import(
-            /* webpackChunkName: "bw-board" */ 'bw-board');
+            /* webpackChunkName: "cw-board" */ 'cw-board');
         requireActive();
         const {createRp2040jsAdapter} = await import(
-            /* webpackChunkName: "bw-board" */ 'bw-board/rp2040js-adapter');
+            /* webpackChunkName: "cw-board" */ 'cw-board/rp2040js-adapter');
         requireActive();
         const {resolveNetlist} = await import(
-            /* webpackChunkName: "bw-board" */ './bw-debug/resolve-netlist.js');
+            /* webpackChunkName: "cw-board" */ './bw-debug/resolve-netlist.js');
         requireActive();
         const {createPicoRepl, startProgramOnRepl} = await import('./pico-repl.js');
         requireActive();
@@ -231,7 +231,7 @@ async function startPicoSimRunOwned ({image, vm, stc, py, live = false, onStatus
         // Publish only after the complete initial controller/USB epoch exists. A
         // constructor failure must not leave a dead run board on the canvas.
         if (vm && vm.runtime) vm.runtime.bwRunBoard = board;
-        if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('bw-board-ready'));
+        if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('cw-board-ready'));
         requireActive();
 
         // Read-only observability for the browser gate — it reads this to localize a

@@ -58,7 +58,7 @@ export async function runSpike3OnVirtualHub (vm, options = {}) {
             return {ok: true, stop};
         } catch (error) { return {ok: false, reason: 'firmware', detail: error.message}; }
     }
-    const virtualHub = win.__brickwrightVirtualSpike;
+    const virtualHub = win.__crispwrightVirtualSpike;
     if (!virtualHub || typeof virtualHub.enable !== 'function') return {ok: false, reason: 'no-hub'};
     const primitives = (vm && vm.runtime && vm.runtime._primitives) || {};
     const call = (op, args = {}) => {

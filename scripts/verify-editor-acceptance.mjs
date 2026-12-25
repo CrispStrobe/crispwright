@@ -121,7 +121,7 @@ async function servo (page) {
         await card.getByTestId('bw-catalog-variant-machine').selectOption(board);
         await card.getByTestId('bw-catalog-variant').filter({hasText: 'Pseudocode'}).click();
         await page.waitForFunction(({board, kind, pin}) => {
-            const runtime = window.__brickwrightStore?.getState().scratchGui.vm.runtime;
+            const runtime = window.__crispwrightStore?.getState().scratchGui.vm.runtime;
             const data = runtime?.circuitModel?.toJSON();
             const code = document.querySelector('.cm-content')?.innerText || '';
             return window.__bwExampleBench?.device === board &&
@@ -218,7 +218,7 @@ try {
             console.log(`PASS ${name}`);
         } catch (error) {
             console.error(`FAIL ${name}`, error, errors, await page.evaluate(() => {
-                const runtime = window.__brickwrightStore?.getState().scratchGui.vm.runtime;
+                const runtime = window.__crispwrightStore?.getState().scratchGui.vm.runtime;
                 const bench = runtime?.circuitModel?.toJSON?.();
                 const attr = (selector, attribute) => document.querySelector(selector)?.getAttribute(attribute);
                 return {panes: [...document.querySelectorAll('[data-bw-stage-dock]')].map(e => e.dataset.bwStageDock),

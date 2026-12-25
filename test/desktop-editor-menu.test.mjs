@@ -38,7 +38,7 @@ test('native Editors uses the localized tab label without its decorative icon', 
     }
 });
 
-test('native About opens the shared Brickwright About dialog', () => {
+test('native About opens the shared CrispWright About dialog', () => {
     const window = new EventTarget();
     globalThis.window = window;
     let opened = 0;

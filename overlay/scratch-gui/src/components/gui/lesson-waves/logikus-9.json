@@ -18,7 +18,6 @@
       "topic": "contacts-and-paths",
       "domains": ["circuits", "computer-architecture"],
       "depth": "discover",
-      "ageGuidance": "10+",
       "minutes": 12,
       "environment": "simulation",
       "languages": [],
@@ -73,13 +72,13 @@
           "copy": {
             "en": {
               "action": "Explain what changes when you move a switch, and what changes when you move a wire. Identify who supplies the sequence of operations.",
-              "explain": "A switch changes an input; rewiring changes the logic. The original board has no CPU, instruction counter or automatic clock. The person supplies the sequence. Brickwright's contact model evaluates connectivity, not lamp current, contact resistance or switch bounce.",
+              "explain": "A switch changes an input; rewiring changes the logic. The original board has no CPU, instruction counter or automatic clock. The person supplies the sequence. CrispWright's contact model evaluates connectivity, not lamp current, contact resistance or switch bounce.",
               "hint": "The current wiring and current input positions determine the outputs. A lamp does not remember that it was lit earlier.",
               "manual": "I distinguished an input, a program and a human-controlled sequence"
             },
             "de": {
               "action": "Erkläre, was sich beim Verstellen eines Schalters und was sich beim Umstecken eines Drahtes ändert. Wer gibt die Abfolge der Bedienung vor?",
-              "explain": "Ein Schalter verändert eine Eingabe, Umverdrahten verändert die Logik. Die ursprüngliche Maschine hat keine CPU, keinen Befehlszähler und keinen automatischen Takt. Der Mensch gibt die Abfolge vor. Brickwrights Kontaktmodell berechnet Verbindungen, nicht Lampenstrom, Kontaktwiderstand oder Prellen.",
+              "explain": "Ein Schalter verändert eine Eingabe, Umverdrahten verändert die Logik. Die ursprüngliche Maschine hat keine CPU, keinen Befehlszähler und keinen automatischen Takt. Der Mensch gibt die Abfolge vor. CrispWrights Kontaktmodell berechnet Verbindungen, nicht Lampenstrom, Kontaktwiderstand oder Prellen.",
               "hint": "Die aktuelle Verdrahtung und die aktuellen Schalterstellungen bestimmen die Ausgänge. Eine Lampe merkt sich nicht, dass sie zuvor geleuchtet hat.",
               "manual": "Ich habe Eingabe, Programm und menschlich gesteuerte Abfolge unterschieden"
             }
@@ -96,7 +95,6 @@
       "topic": "and-or-not",
       "domains": ["circuits", "representations"],
       "depth": "foundation",
-      "ageGuidance": "10+",
       "minutes": 18,
       "environment": "simulation",
       "languages": [],
@@ -174,7 +172,6 @@
       "topic": "xor-and-binary-addition",
       "domains": ["circuits", "representations", "computer-architecture"],
       "depth": "foundation",
-      "ageGuidance": "10+",
       "minutes": 18,
       "environment": "simulation",
       "languages": [],
@@ -252,7 +249,6 @@
       "topic": "majority-and-exhaustive-testing",
       "domains": ["circuits", "debugging"],
       "depth": "foundation",
-      "ageGuidance": "10+",
       "minutes": 18,
       "environment": "simulation",
       "languages": [],
@@ -330,7 +326,6 @@
       "topic": "river-crossing-and-state",
       "domains": ["circuits", "debugging", "computer-architecture"],
       "depth": "practitioner",
-      "ageGuidance": "10+",
       "minutes": 22,
       "environment": "simulation",
       "languages": [],
@@ -408,7 +403,6 @@
       "topic": "code-lock-and-controller",
       "domains": ["circuits", "widgets", "debugging"],
       "depth": "practitioner",
-      "ageGuidance": "10+",
       "minutes": 20,
       "environment": "simulation",
       "languages": [],
@@ -490,7 +484,6 @@
         "widgets"
       ],
       "depth": "practitioner",
-      "ageGuidance": "10+",
       "minutes": 25,
       "environment": "simulation",
       "languages": [],

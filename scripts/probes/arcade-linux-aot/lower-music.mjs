@@ -21,10 +21,16 @@ const PRESETS = new Map(Object.entries({
 const PITCH = {c: 1, d: 3, e: 5, f: 6, g: 8, a: 10, b: 12};
 const MODES = new Map([['UntilDone', 'once'], ['InBackground', 'background'], ['LoopingInBackground', 'loop']]);
 const WAVE_SHAPES = new Map([['Sine', 3], ['Sawtooth', 2], ['Triangle', 1], ['Square', 15], ['Noise', 18]]);
+// Frequency shift of the alternating steps. Tremolo shifts the volume instead.
+const SOUND_EFFECTS = new Map([['None', 0], ['Tremolo', 0], ['Vibrato', 100], ['Warble', 1000]]);
+// The order of the host's effects for a randomized sound.
+const RANDOM_EFFECTS = ['None', 'Vibrato', 'Tremolo', 'Warble'];
+const DEFAULT_VOLUME = 128;
 const MAX_DURATION = 120000;
 const MAX_SPANS = 24000;
 
-function pitch (key, reject) {
+function pitch (key, reject, silentOutside = false) {
+    if (silentOutside && key * 2 >= FREQUENCIES.length) return 0;
     if (!Number.isInteger(key) || key < 0 || key * 2 >= FREQUENCIES.length) reject('An Arcade note is outside the pinned frequency table.');
     return FREQUENCIES.readUInt16LE(key * 2);
 }
@@ -45,7 +51,7 @@ function sampler (reject) {
             if (length && (gain || endGain)) spans.push([
                 Math.round((start + from) * 48), length, waveform, low, high, gain, endGain, phase
             ]);
-            phase = (phase + (low + high) * (to - from) / 2000) % 1;
+            phase = (phase + (low + high) * (to - from) / 2000) % (waveform >= 16 ? 64 : 1);
             if (spans.length > MAX_SPANS) reject('The Arcade sound exceeds the native synthesizer event limit.');
         }
     }
@@ -57,6 +63,9 @@ function sampler (reject) {
     }
     return {note, finish};
 }
+
+// A sixteenth note lasts floor(15000 / tempo) milliseconds.
+const MAX_TEMPO = 15000;
 
 function clamp (n, low, high) {
     return Math.max(low, Math.min(high, n));
@@ -82,7 +91,7 @@ function uniqueTimes (values, total) {
 function formatEditorMelody (text, tempo, reject) {
     let highC = false;
     return text.trim().split(/\s+/).map((token, index) => {
-        if (!/^(?:[A-G]|C5|-)$/.test(token)) reject('Use literal Arcade melody-editor notes C through B, C5 or a rest (-).');
+        if (!/^(?:[A-G]\d?|-)$/.test(token)) reject('Use literal Arcade melody notes C through B with an optional octave, or a rest (-).');
         let note = token;
         if (note === '-') note = 'R';
         else if (note === 'C5') highC = true;
@@ -94,7 +103,9 @@ function formatEditorMelody (text, tempo, reject) {
     }).join(' ');
 }
 
-function melodyScore (text, reject) {
+// PXT's playMelody appends an octave after C5 even to a note that has one, so "C5 E5" plays C5 E54.
+// Its melody player rests for a note outside the frequency table and keeps the octave.
+function melodyScore (text, reject, silentOutside = false) {
     const synth = sampler(reject);
     const stopPoints = [];
     let elapsed = 0, poll = 0, octave = 4, beat = 4, tempo = 120, wave = 1;
@@ -120,10 +131,10 @@ function melodyScore (text, reject) {
             if (oct) octave = +oct;
             if (duration) beat = clamp(+duration, 1, 16);
             if (speed) tempo = +speed;
-            if (!tempo || tempo > 500) reject('Use a melody tempo from 1 through 500 BPM.');
+            if (!tempo || tempo > MAX_TEMPO) reject(`Use a melody tempo from 1 through ${MAX_TEMPO} BPM.`);
             const accidental = early || late;
             hz = key.toLowerCase() === 'r' ? 0 :
-                pitch(PITCH[key.toLowerCase()] + (accidental === '#' ? 1 : accidental ? -1 : 0) + 12 * (octave - 1), reject);
+                pitch(PITCH[key.toLowerCase()] + (accidental === '#' ? 1 : accidental ? -1 : 0) + 12 * (octave - 1), reject, silentOutside);
             endHz = hz;
             gate = beat * Math.floor(15000 / tempo);
         }
@@ -147,6 +158,26 @@ function melodyScore (text, reject) {
     return {...synth.finish(elapsed), stopPoints};
 }
 
+// After its tracks a song can list, by track id, one velocity for each note event.
+// The pinned decoder stops at the first id that names no track.
+function songVelocities (data) {
+    const events = new Map(), velocities = new Map();
+    const size = at => at + 2 <= data.length ? data.readUInt16LE(at) : 0;
+    let cursor = 7;
+    for (let track = 0; track < data[6]; track++) {
+        const id = data[cursor], notes = cursor + 4 + size(cursor + 2), end = notes + 2 + size(notes);
+        let count = 0;
+        for (cursor = notes + 2; cursor < end; cursor += 5 + (data[cursor + 4] ?? 0)) count++;
+        if (!events.has(id)) events.set(id, count);
+    }
+    while (cursor < data.length && events.has(data[cursor])) {
+        const count = events.get(data[cursor]);
+        velocities.set(data[cursor], [...data.subarray(cursor + 1, cursor + 1 + count)]);
+        cursor += 1 + count;
+    }
+    return velocities;
+}
+
 function songScore (hex, reject) {
     if (!/^(?:[\da-f]{2}){7,65536}$/i.test(hex)) reject('Expected a bounded hexadecimal Arcade song.');
     const data = Buffer.from(hex, 'hex');
@@ -158,11 +189,13 @@ function songScore (hex, reject) {
         reject('Unsupported Arcade song version, duration or track count.');
     }
     const synth = sampler(reject);
+    const velocities = songVelocities(data);
     const readEnvelope = at => ({attack: u16(at), decay: u16(at + 2), sustain: u16(at + 4) / 1024,
         release: u16(at + 6), amplitude: u16(at + 8)});
     let cursor = 7;
     for (let track = 0; track < tracks; track++) {
         if (cursor + 6 > data.length) reject('Truncated Arcade song track.');
+        const trackStart = cursor;
         const drum = data[cursor + 1] !== 0;
         const instrument = cursor + 4, instrumentEnd = instrument + u16(cursor + 2);
         if (instrumentEnd + 2 > data.length || (!drum && instrumentEnd - instrument !== 28)) {
@@ -181,6 +214,9 @@ function songScore (hex, reject) {
         const end = cursor + u16(instrumentEnd);
         if (end > data.length) reject('Truncated Arcade song note data.');
         let previousTick = -1;
+        const trackVelocities = velocities.get(data[trackStart])?.values();
+        // Only the first track with an id takes its velocities.
+        velocities.delete(data[trackStart]);
         while (cursor < end) {
             if (cursor + 5 > end) reject('Truncated Arcade song note event.');
             const startTick = u16(cursor), endTick = u16(cursor + 2), voices = data[cursor + 4];
@@ -191,14 +227,16 @@ function songScore (hex, reject) {
             }
             previousTick = startTick;
             const start = millis(startTick), gate = millis(endTick - startTick);
+            const velocity = trackVelocities?.next().value ?? 128;
+            if (velocity > 128) reject('Use Arcade song note velocities up to 128.');
             for (let voice = 0; voice < voices; voice++) {
                 const encoded = data[cursor++] & 63;
                 if (drum) {
                     const hit = drums[encoded];
                     if (!hit) reject('An Arcade song note refers to a missing drum instrument.');
-                    let frequency = u16(hit.at + 1), level = u16(hit.at + 3) / 1024, elapsed = 0;
+                    let frequency = u16(hit.at + 1), level = u16(hit.at + 3) * velocity / 131072, elapsed = 0;
                     for (let at = hit.at + 5; at < hit.end; at += 7) {
-                        const nextFrequency = u16(at + 1), nextLevel = u16(at + 3) / 1024, span = u16(at + 5);
+                        const nextFrequency = u16(at + 1), nextLevel = u16(at + 3) * velocity / 131072, span = u16(at + 5);
                         synth.note(start + elapsed, span, data[at], [0, span], t =>
                             [frequency + (nextFrequency - frequency) * t / span, level + (nextLevel - level) * t / span]);
                         frequency = nextFrequency;
@@ -216,17 +254,16 @@ function songScore (hex, reject) {
                     if (amplitudeLfo || pitchLfo) for (let t = 50; t < total; t += 50) points.push(t);
                     synth.note(start, total, data[instrument], uniqueTimes(points, total), t => [
                         clamp(hz + envelopeAt(freq, t, gate) + Math.cos(t * periods[1] * Math.PI / 500) * pitchLfo, 0, 20000),
-                        clamp((envelopeAt(amp, t, gate) + Math.cos(t * periods[0] * Math.PI / 500) * amplitudeLfo) / 1024, 0, 1)
+                        clamp((envelopeAt(amp, t, gate) + Math.cos(t * periods[0] * Math.PI / 500) * amplitudeLfo) / 1024, 0, 1) * velocity / 128
                     ]);
                 }
             }
         }
     }
-    if (cursor !== data.length) reject('Unexpected bytes after the declared Arcade song tracks.');
     return synth.finish(millis(totalTicks));
 }
 
-export function arcadeMusic (ts, {name, call, integer, refuse}, projectFiles) {
+export function arcadeMusic (ts, {name, call, integer, orderedIntegers, refuse, storedSound, fixedVolume}, projectFiles) {
     const declarations = [];
     const presetSymbols = new Map();
     function preset (node, id) {
@@ -234,6 +271,7 @@ export function arcadeMusic (ts, {name, call, integer, refuse}, projectFiles) {
         return {preset: id, melody: true, score: () => melodyScore(PRESETS.get(id), message => refuse(node, message))};
     }
     function score (node) {
+        node = storedSound(node) || node;
         if (!ts.isCallExpression(node)) refuse(node, 'Use an inline Arcade sound playable.');
         const api = name(node.expression);
         const reject = message => refuse(node, message);
@@ -241,7 +279,7 @@ export function arcadeMusic (ts, {name, call, integer, refuse}, projectFiles) {
         if (api === 'music.stringPlayable') {
             const [notes, speed] = call(node, 2);
             if (!ts.isStringLiteralLike(notes)) refuse(notes, 'Use literal Arcade editor melody notes.');
-            return {melody: true, score: () => melodyScore(formatEditorMelody(notes.text, integer(speed, 1, 500), reject), reject)};
+            return {melody: true, score: () => melodyScore(formatEditorMelody(notes.text, integer(speed, 1, MAX_TEMPO), reject), reject, true)};
         }
         if (api === 'music.tonePlayable') {
             const [pitchNode, length] = call(node, 2);
@@ -276,21 +314,37 @@ export function arcadeMusic (ts, {name, call, integer, refuse}, projectFiles) {
             const [shape, from, to, start, end, ms, effect, curve] = call(node, 8);
             const wave = WAVE_SHAPES.get(name(shape).replace(/^WaveShape\./, ''));
             const kind = name(curve).replace(/^InterpolationCurve\./, '');
-            if (!wave || !['Linear', 'Curve', 'Logarithmic'].includes(kind) || name(effect) !== 'SoundExpressionEffect.None') {
-                refuse(node, 'Use a supported Arcade waveform and interpolation curve with SoundExpressionEffect.None.');
+            const modulation = name(effect).replace(/^SoundExpressionEffect\./, '');
+            if (!wave || !['Linear', 'Curve', 'Logarithmic'].includes(kind) || !SOUND_EFFECTS.has(modulation)) {
+                refuse(node, 'Use a supported Arcade waveform, interpolation curve and SoundExpressionEffect.');
+            }
+            const tremolo = modulation === 'Tremolo';
+            if (tremolo && !fixedVolume()) {
+                refuse(effect, 'Use SoundExpressionEffect.Tremolo without changing the Arcade music volume.');
             }
             const low = integer(from, 0, 20000), high = integer(to, 0, 20000);
             const initial = integer(start, 0, 255), final = integer(end, 0, 255), duration = integer(ms, 5, 60000);
             return {volume: 255, score: () => {
                 const synth = sampler(reject);
-                const count = kind === 'Linear' ? 2 : Math.max(2, Math.min(20, Math.floor(duration / 5)));
+                const simple = kind === 'Linear' && modulation === 'None';
+                const count = simple ? 2 : Math.min(20, Math.floor(duration / 5));
+                // A single step holds no interval, so PXT queues no sound.
+                if (count < 2) return synth.finish(duration);
                 const width = Math.floor(duration / (count - 1));
                 const points = Array.from({length: count}, (_, i) => i * width);
                 const value = index => {
-                    const p = index / (kind === 'Linear' ? 1 : count);
-                    const bend = kind === 'Curve' ? Math.sin(p * Math.PI / 2) :
-                        kind === 'Logarithmic' ? Math.log10(1 + 9 * p) : p;
-                    return [low + (high - low) * bend, (initial + (final - initial) * p) / 255];
+                    // PXT truncates each value, so these follow its order of operations.
+                    const time = index * (duration / (simple ? 1 : count));
+                    const side = index % 2 ? 1 : -1;
+                    const pitch = kind === 'Curve' ? low + (high - low) * Math.sin(time / duration * (Math.PI / 2)) :
+                        kind === 'Logarithmic' ? low + Math.log(1 + 9 * (time / duration)) / Math.log(10) * (high - low) :
+                            low + time * (high - low) / duration;
+                    const hz = Math.max(0, pitch + side * SOUND_EFFECTS.get(modulation));
+                    // PXT writes the volume at launch out of 1024. Playback applies the volume out of 255.
+                    const level = initial + time * (final - initial) / duration;
+                    if (!fixedVolume()) return [Math.trunc(hz), level / 1024];
+                    const volume = level / 255 * DEFAULT_VOLUME + (tremolo ? side * 500 : 0);
+                    return [Math.trunc(hz), Math.trunc(clamp(volume, 0, 1023)) / 1024 * 255 / DEFAULT_VOLUME];
                 };
                 const at = time => value(Math.round(time / width));
                 synth.note(0, width * (count - 1), wave, points, at);
@@ -299,20 +353,51 @@ export function arcadeMusic (ts, {name, call, integer, refuse}, projectFiles) {
         }
         refuse(node, 'Unsupported Arcade music playable.');
     }
+    // music.randomizeSound draws a new sound at each launch, so the host builds it.
+    function randomSound (node) {
+        const [authored] = call(node, 1);
+        const sound = storedSound(authored) || authored;
+        if (!ts.isCallExpression(sound) || name(sound.expression) !== 'music.createSoundEffect') {
+            refuse(authored, 'Randomize an Arcade sound made with music.createSoundEffect.');
+        }
+        const [shape, from, to, start, end, ms, effect] = call(sound, 8);
+        const wave = WAVE_SHAPES.get(name(shape).replace(/^WaveShape\./, ''));
+        const kind = RANDOM_EFFECTS.indexOf(name(effect).replace(/^SoundExpressionEffect\./, ''));
+        if (!wave || kind < 0) refuse(sound, 'Use a supported Arcade waveform and SoundExpressionEffect.');
+        const values = [integer(from, 0, 20000), integer(to, 0, 20000), integer(start, 0, 255), integer(end, 0, 255),
+            integer(ms, 5, 60000)];
+        return `${wave}, (const int32_t[]){${values.join(', ')}}, ${kind}`;
+    }
     function playback (form, inspectMode = false) {
         const api = name(form.expression);
         if (api === 'music.play') {
             const [item, modeNode] = call(form, 2);
             const mode = MODES.get(name(modeNode).replace(/^music\.PlaybackMode\./, ''));
             if (!mode) refuse(modeNode, 'Use an Arcade PlaybackMode member.');
-            return inspectMode ? mode : {...score(item), mode};
+            if (inspectMode) return mode;
+            if (ts.isCallExpression(item) && name(item.expression) === 'music.tonePlayable') {
+                const tone = call(item, 2);
+                const literals = tone.map(node => ts.isNumericLiteral(node) ||
+                    ts.isPrefixUnaryExpression(node) && node.operator === ts.SyntaxKind.MinusToken &&
+                    ts.isNumericLiteral(node.operand));
+                if (!literals.every(Boolean)) {
+                    if (literals[0]) integer(tone[0], 1, 20000);
+                    if (literals[1]) integer(tone[1], 1, 2000);
+                    return {mode, tone};
+                }
+            }
+            if (ts.isCallExpression(item) && name(item.expression) === 'music.randomizeSound') {
+                return {mode, random: randomSound(item)};
+            }
+            if (item.kind === ts.SyntaxKind.NullKeyword) return {mode, missing: true};
+            return {...score(item), mode};
         }
         if (api === 'music.playMelody') {
             if (inspectMode) return 'once';
             const [notes, speed] = call(form, 2);
             if (!ts.isStringLiteralLike(notes)) refuse(notes, 'Use literal Arcade editor melody notes.');
-            return {mode: 'once', volume: 255, melody: true, score: () => melodyScore(formatEditorMelody(notes.text, integer(speed, 1, 500),
-                message => refuse(notes, message)), message => refuse(notes, message))};
+            return {mode: 'once', volume: 255, melody: true, score: () => melodyScore(formatEditorMelody(notes.text, integer(speed, 1, MAX_TEMPO),
+                message => refuse(notes, message)), message => refuse(notes, message), true)};
         }
         const direct = /^music\.([A-Za-z]+)\.(play|loop|playUntilDone)$/.exec(api);
         if (!direct || !PRESETS.has(direct[1])) return null;
@@ -349,11 +434,21 @@ export function arcadeMusic (ts, {name, call, integer, refuse}, projectFiles) {
         return ['wawawawaa', 'powerUp'].map((id, win) =>
             'game_set_default_finish_score(' + win + ', &' + declare(form, preset(form, id), false) + ');');
     }
-    function emit (form, resume, fiberStep, underDialog) {
+    function emit (form, scope, resume, fiberStep, underDialog) {
         const recipe = playback(form);
         if (!recipe) return null;
+        if (recipe.missing) return 'game_play_missing_sound(__FILE__, __LINE__);';
         if (recipe.mode === 'once' && !resume && !fiberStep) {
             refuse(form, 'Use blocking Arcade music in startup, controller or background scripts.');
+        }
+        if (recipe.tone) {
+            return orderedIntegers(recipe.tone, scope, ([pitch, duration]) => fiberStep ?
+                `game_play_tone_playable_fiber(${pitch}, ${duration}, fiber, ${fiberStep}, ${underDialog}, __FILE__, __LINE__)` :
+                `game_play_tone_playable(${pitch}, ${duration}, ${recipe.mode === 'loop'}, ${resume || 'NULL'}, __FILE__, __LINE__)`) + ';';
+        }
+        if (recipe.random) {
+            return fiberStep ? `game_play_random_sound_fiber(${recipe.random}, fiber, ${fiberStep}, ${underDialog});` :
+                `game_play_random_sound(${recipe.random}, ${recipe.mode === 'loop'}, ${resume || 'NULL'});`;
         }
         const symbol = declare(form, recipe, recipe.mode === 'loop');
         if (fiberStep) return `game_play_score_fiber(&${symbol}, ${Boolean(recipe.preset)}, ${recipe.volume ?? '-1'}, fiber, ${fiberStep}, ${underDialog});`;
@@ -365,5 +460,5 @@ export function arcadeMusic (ts, {name, call, integer, refuse}, projectFiles) {
         return ts.isCallExpression(item) && name(item.expression) === 'music.createSong' && playback(form, true) !== 'once';
     }
 
-    return {declarations, emit, finishScore, finishDefaults, preparesBackgroundSong, waits: form => playback(form, true) === 'once'};
+    return {declarations, emit, check: score, finishScore, finishDefaults, preparesBackgroundSong, waits: form => playback(form, true) === 'once'};
 }

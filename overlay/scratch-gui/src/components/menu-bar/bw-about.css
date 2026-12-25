@@ -2,7 +2,7 @@
 @import "../../css/units.css";
 @import "../../css/z-index.css";
 
-/* Brickwright: the version badge in the menu bar, and the About dialog it opens. */
+/* CrispWright: the version badge in the menu bar, and the About dialog it opens. */
 
 .trigger {
     font-family: inherit;

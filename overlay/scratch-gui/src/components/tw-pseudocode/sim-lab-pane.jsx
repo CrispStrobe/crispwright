@@ -15,7 +15,7 @@
 // so a slow machine runs the whole program slower (the status line shows the
 // real-time factor) instead of letting the program's `wait`s outrun the world.
 //
-// The model is saved with the project (C8) the way every other Brickwright
+// The model is saved with the project (C8) the way every other CrispWright
 // surface is (lib/bw-project-bundle.js): one localStorage key, carried as the
 // bundle's `simLab` section. On `bw-project-bundle-collect` the pane writes
 // the model it shows; on mount and on `bw-project-bundle-loaded` it opens the
@@ -46,6 +46,9 @@ import {measurementJointBound} from '../../lib/bw-sim/measurements/readings.js';
 import {teachingMeasurementPreset} from '../../lib/bw-sim/measurements/teaching-presets.js';
 import SimLabStats from './sim-lab-stats.jsx';
 import SimLabChallenges from './sim-lab-challenges.jsx';
+import SimLabChallengeMats from './sim-lab-challenge-mats.jsx';
+import {DEFAULT_CHALLENGE_MAT_ID} from '../../lib/robot-mats-ui-state.js';
+import {challengeMatFloorLoaded, createMatTelemetryRun, matTelemetryDue, outlineCentre, recordMatTelemetry} from '../../lib/robot-mat-telemetry.js';
 import SimLabInstructions from './sim-lab-instructions.jsx';
 import SimLabExamples from './sim-lab-examples.jsx';
 import SimLabLesson from './sim-lab-lesson.jsx';
@@ -150,13 +153,15 @@ const TEXT = {
         challengeStars: '{n} of 3 stars', challengeBest: 'Best: {n} of 3 stars, {text}',
         challengeMeasure: {time: '{v} s', gap: '{v} cm to the wall', overshoot: '{v} cm past the edge', shape: '{v} % off a square'},
         challengeWhy: {offTrack: 'The robot left the line.', touched: 'The robot touched the wall.',
-            leftRing: 'The robot left the ring.', timeUp: 'Time is up.'},
+            leftRing: 'The robot left the ring.', hitObstacle: 'The robot touched an obstacle.', timeUp: 'Time is up.'},
         challenges: {
             'oval-lap': {title: 'One lap', goal: 'Follow the line once around the oval.'},
             'wall-stop': {title: 'Stop at the wall', goal: 'Drive at the wall and stop close to it without touching it.'},
             'sumo-stay': {title: 'Stay in the ring', goal: 'Keep the robot inside the ring for 30 seconds.'},
             'maze-goal': {title: 'Through the maze', goal: 'Find the way to the green square.'},
             'zones-tour': {title: 'Four corners', goal: 'Drive into all four coloured corners, in any order.'},
+            'slalom-run': {title: 'Slalom', goal: 'Drive through the four gates in order and stop in the green goal zone without touching an obstacle.'},
+            'cargo-run': {title: 'Cargo run', goal: 'Visit the yellow pickup zone, then both delivery pads, then park in the red bay, without touching the divider.'},
             'draw-square': {title: 'Draw a square', goal: 'Mark a part "Draws on the floor" and drive a square: the squarer, the more stars.'}
         },
         kinds: {distance: 'Distance', color: 'Colour', force: 'Force', touch: 'Touch', light: 'Light', rotation: 'Rotation', tilt: 'Tilt', motion: 'Motion'},
@@ -285,13 +290,15 @@ const TEXT = {
         challengeStars: '{n} von 3 Sternen', challengeBest: 'Bestes: {n} von 3 Sternen, {text}',
         challengeMeasure: {time: '{v} s', gap: '{v} cm bis zur Wand', overshoot: '{v} cm über den Rand', shape: '{v} % neben einem Quadrat'},
         challengeWhy: {offTrack: 'Der Roboter hat die Linie verlassen.', touched: 'Der Roboter hat die Wand berührt.',
-            leftRing: 'Der Roboter hat den Ring verlassen.', timeUp: 'Die Zeit ist um.'},
+            leftRing: 'Der Roboter hat den Ring verlassen.', hitObstacle: 'Der Roboter hat ein Hindernis berührt.', timeUp: 'Die Zeit ist um.'},
         challenges: {
             'oval-lap': {title: 'Eine Runde', goal: 'Folge der Linie einmal um das Oval.'},
             'wall-stop': {title: 'Halt an der Wand', goal: 'Fahre auf die Wand zu und halte dicht davor, ohne sie zu berühren.'},
             'sumo-stay': {title: 'Im Ring bleiben', goal: 'Halte den Roboter 30 Sekunden lang im Ring.'},
             'maze-goal': {title: 'Durchs Labyrinth', goal: 'Finde den Weg zum grünen Feld.'},
             'zones-tour': {title: 'Vier Ecken', goal: 'Fahre in alle vier farbigen Ecken, in beliebiger Reihenfolge.'},
+            'slalom-run': {title: 'Slalom', goal: 'Fahre der Reihe nach durch die vier Tore und halte in der grünen Zielzone, ohne ein Hindernis zu berühren.'},
+            'cargo-run': {title: 'Frachtfahrt', goal: 'Fahre in die gelbe Abholzone, dann zu beiden Ablagefeldern und parke in der roten Bucht, ohne die Trennwand zu berühren.'},
             'draw-square': {title: 'Zeichne ein Quadrat', goal: 'Markiere ein Teil „Malt auf den Boden“ und fahre ein Quadrat: Je quadratischer, desto mehr Sterne.'}
         },
         kinds: {distance: 'Abstand', color: 'Farbe', force: 'Kraft', touch: 'Berührung', light: 'Licht', rotation: 'Drehung', tilt: 'Neigung', motion: 'Bewegung'},
@@ -446,10 +453,14 @@ class SimLabPane extends React.Component {
             // Simulate: sensor rays, the Readings panel, slow motion, and the replay position (null: live)
             measurementsOpen: false, showMeasurements: false, measurementTick: 0, showSensors: false, readings: false, showStats: false, timeScale: 1, replayAt: null, replayFrames: 0, readingsTick: 0,
             examplesOpen: false, examplesLesson: false, lessonKey: null, challengesOpen: false, challenge: null, challengeResult: null, challengeBest: readBest(),
+            // Challenge Mats: the selected mat, and the samples sampleMatTelemetry records while a run
+            // plays on its floor (lib/robot-mat-telemetry.js), with their live score.
+            matChallengeId: DEFAULT_CHALLENGE_MAT_ID, matComparisonOverlay: null, matTelemetrySamples: [], matTelemetryProgress: null,
             paneWidth: 0, menu: null, drawer: false, paletteDragging: false, infoOpen: false, route: 'scratch',
             paletteOpen: true, paletteShare: null, propsShare: null, propsDocked: true,
             hidden: [], editGroup: null, pick: null, measurement: null, placeColor: null, propsOpen: false, shortcuts: false,
             hold: null, announce: '', cameraGestures: getCameraPreferences(), coach: null};
+        this.matTelemetry = createMatTelemetryRun(DEFAULT_CHALLENGE_MAT_ID);
         this.root = React.createRef();
         this.viewWrap = React.createRef();
         this.box = React.createRef();
@@ -1673,7 +1684,7 @@ class SimLabPane extends React.Component {
         const current = () => !this.disposed && this.modelSaveRequest === request && this.props?.vm === vm &&
             this.editor === editor && this.session === session && this.loadToken === loadToken;
         const name = isStorableName(this.state.modelFile) ? this.state.modelFile : 'my-model.ldr';
-        // The model's own author line (an imported model's stays: Brickwright would make it one of ours).
+        // The model's own author line (an imported model's stays: CrispWright would make it one of ours).
         const author = model.attribution?.author ||
             /^[ \t]*0[ \t]+Author:[ \t]*([^\r\n]+)$/im.exec(this.opened?.text || '')?.[1]?.trim();
         try {
@@ -2622,6 +2633,7 @@ class SimLabPane extends React.Component {
         }
         if (!current()) return;
         if (this.challengeRun && this.state.status === 'running') this.judgeChallenge();
+        if (current() && this.matTelemetry && this.state.status === 'running') this.sampleMatTelemetry();
         if (current()) this.renderScene();
     }
 
@@ -3487,6 +3499,45 @@ class SimLabPane extends React.Component {
         return fillText(this.text.challengeMeasure[challenge.measure], {v: this.decimal(v)});
     }
 
+    // ---- Challenge Mats: live telemetry on the 1200×800 mm mat plane (lib/robot-mat-telemetry.js) ----
+
+    /** The Challenge Mats selector chose another mat: its samples start empty. */
+    selectMatChallenge (matId) {
+        if (this.disposed || matId === this.state.matChallengeId) return;
+        this.matTelemetry = createMatTelemetryRun(matId);
+        this.setState({matChallengeId: matId, matTelemetrySamples: [], matTelemetryProgress: null});
+    }
+
+    /** Puts the model on the selected challenge mat's world floor (at its start pose); the run starts empty. */
+    loadMatFloor (floor) {
+        if (this.disposed || !floor) return Promise.resolve(false);
+        this.matTelemetry = createMatTelemetryRun(this.state.matChallengeId);
+        this.setState({matTelemetrySamples: [], matTelemetryProgress: null});
+        return this.setMat(floor === 'plain' ? null : floor);
+    }
+
+    /**
+     * One telemetry sample per MAT_SAMPLE_MS of SIMULATED time while a run plays on the selected
+     * mat's floor: the robot's outline centre mapped into the mat plane. A rebuilt scene or a
+     * Reset (time running back) starts a new run, which is what Save Run A / Compare work across.
+     */
+    sampleMatTelemetry () {
+        const {session, api} = this;
+        const run = this.matTelemetry;
+        const {matChallengeId: matId, mat, replayAt} = this.state;
+        if (this.disposed || !run || !session || !api || session.failed || replayAt != null ||
+            run.matId !== matId || !challengeMatFloorLoaded(matId, mat)) return;
+        const timeMs = session.time;
+        if (!matTelemetryDue(run, session, timeMs)) return;
+        const centre = outlineCentre(api.parts().flatMap(p => api.partOutline(p.id)));
+        if (!centre || this.matTelemetry !== run || this.session !== session) return;
+        const next = this.matTelemetry = recordMatTelemetry(run, {owner: session, timeMs, x: centre[0], z: centre[1]});
+        if (next.samples !== run.samples) {
+            this.setState(() => this.matTelemetry === next ?
+                {matTelemetrySamples: next.samples, matTelemetryProgress: next.progress} : null);
+        }
+    }
+
     renderChallenges () {
         const T = this.text;
         const mats = new Map(this.lib.MATS.map(m => [m.id, m.title[this.locale] || m.title.en]));
@@ -3500,7 +3551,18 @@ class SimLabPane extends React.Component {
         const active = challenge ? {id: challenge.id, result: r, measureText: r && r.status === 'done' ? this.measureText(challenge, r.value) : ''} : null;
         return (
             <SimLabChallenges text={{...T, close: T.readingsClose}} challenges={list} active={active}
-                onStart={id => this.startChallenge(id)} onClose={() => this.closeChallenges()} />
+                onStart={id => this.startChallenge(id)} onClose={() => this.closeChallenges()}>
+                <SimLabChallengeMats
+                    locale={this.locale}
+                    initialMatId={this.state.matChallengeId}
+                    samples={this.state.matTelemetrySamples}
+                    progress={this.state.matTelemetryProgress}
+                    worldMat={this.state.mat}
+                    onMatSelect={matId => this.selectMatChallenge(matId)}
+                    onLoadFloor={floor => this.loadMatFloor(floor)}
+                    onComparisonChange={overlay => this.setState({matComparisonOverlay: overlay})}
+                />
+            </SimLabChallenges>
         );
     }
 
@@ -4901,6 +4963,7 @@ class SimLabPane extends React.Component {
                         )}
                         {simulate && this.state.measurementsOpen && this.session && this.measurementReader && (
                             <SimLabMeasurements locale={this.locale} definitions={this.measurements} rows={this.measurementRows}
+                                comparisonOverlay={this.state.matComparisonOverlay}
                                 modelKey={this.opened?.text || ''} recorder={this.measurementRecording} modelContext={this.measurementContext} recorderRevision={this.measurementRevision}
                                 recordingAllowed={!this.measurementContext || this.measurementExperiments.has(this.measurementContext.modelSha256) || this.measurementExperiments.size < 4}
                                 controlPair={this.measurementControlPair}

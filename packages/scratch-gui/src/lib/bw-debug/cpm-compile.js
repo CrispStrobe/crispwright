@@ -3,7 +3,7 @@
 // code-tab "ACK Pascal/C via CP/M" route (ACK cross-compiles a Z80 CP/M `.COM`
 // on the host; this runs it).
 //
-// It rests entirely on the pinned bw-board Z80 machine plus the lite BDOS layer
+// It rests entirely on the pinned cw-board Z80 machine plus the lite BDOS layer
 // (`cpm-z80.js`): no CP/M image, no pin bump. Mount inputs in the `files` Map,
 // run, read outputs back out of the same Map.
 

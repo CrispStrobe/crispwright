@@ -117,7 +117,7 @@ try {
 
     // Blocks built: the levels are `set Arcade tilemap` blocks.
     const readLevels = () => page.evaluate(() => {
-        const vm = window.__brickwrightStore?.getState().scratchGui.vm;
+        const vm = window.__crispwrightStore?.getState().scratchGui.vm;
         const levels = [];
         for (const target of vm?.runtime.targets || []) {
             if (!target.isOriginal) continue;
@@ -212,7 +212,7 @@ try {
     await page.evaluate(observeTilemapInstallations, {blockId: levels[0].blockId, expose: true});
     let running;
     try {
-        await page.evaluate(() => window.__brickwrightStore.getState().scratchGui.vm.greenFlag());
+        await page.evaluate(() => window.__crispwrightStore.getState().scratchGui.vm.greenFlag());
         running = await waitFor(() => page.evaluate(() => window.__bwTilemapInstallationProof.receipts[0]?.map || null),
             value => value && value.indices[cell] === 1, 30000);
         report.initialLevelInstallations = await page.evaluate(() => window.__bwTilemapInstallationProof.receipts);
@@ -225,7 +225,7 @@ try {
 
     // Stop the game and answer any dialog it opened (the platformer greets the
     // player), so the tab bar is reachable again.
-    await page.evaluate(() => window.__brickwrightStore.getState().scratchGui.vm.stopAll());
+    await page.evaluate(() => window.__crispwrightStore.getState().scratchGui.vm.stopAll());
     const dialog = page.locator('[role="dialog"][aria-label^="Arcade"]');
     for (let i = 0; i < 10 && await dialog.count(); i++) {
         const before = await dialog.innerText().catch(() => '');
@@ -253,7 +253,7 @@ try {
     await page.mouse.click(newTileBox.x + 2, newTileBox.y + 2);
     await page.locator('[data-testid="bw-tilemap-save"]').click();
     const fresh = await page.evaluate(() => {
-        const vm = window.__brickwrightStore.getState().scratchGui.vm;
+        const vm = window.__crispwrightStore.getState().scratchGui.vm;
         for (const target of vm.runtime.targets) {
             if (!target.isOriginal) continue;
             const blocks = target.blocks._blocks;
@@ -354,7 +354,7 @@ try {
     const expectedFirstLevel = canonical(JSON.parse(beforeReload.find(ref => ref.blockId === levels[0].blockId).text));
     await page.evaluate(observeTilemapInstallations, {blockId: levels[0].blockId, expose: '__bwFirstLevelInstallationProof'});
     try {
-        await page.evaluate(() => window.__brickwrightStore.getState().scratchGui.vm.greenFlag());
+        await page.evaluate(() => window.__crispwrightStore.getState().scratchGui.vm.greenFlag());
         const reopenedRuntime = await waitFor(() => page.evaluate(() =>
             window.__bwTilemapInstallationProof.receipts[0]?.map || null),
         map => map && canonical(map) === expectedNewLevel, 30000);
@@ -379,7 +379,7 @@ try {
             delete window.__bwTilemapInstallationProof;
         });
     }
-    await page.evaluate(() => window.__brickwrightStore.getState().scratchGui.vm.stopAll());
+    await page.evaluate(() => window.__crispwrightStore.getState().scratchGui.vm.stopAll());
     // Close any title/greeting opened by the original platformer before export.
     const reopenedDialog = page.locator('[role="dialog"][aria-label^="Arcade"]');
     for (let i = 0; i < 10 && await reopenedDialog.count(); i++) {

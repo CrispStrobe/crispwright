@@ -18,7 +18,7 @@ await page.addInitScript(() => localStorage.setItem('bw-starter-v1-complete', '1
 try {
 await page.goto(process.env.PROOF_URL || 'https://crispstrobe.github.io/brickwright-lite/', { waitUntil: 'domcontentloaded', timeout: 60000 });
 await page.waitForFunction(() => {
-  const st = window.__brickwrightStore;
+  const st = window.__crispwrightStore;
   const vm = st && st.getState && st.getState().scratchGui && st.getState().scratchGui.vm;
   if (vm && vm.runtime) { window.__vm = vm; return true; }
   return false;
@@ -256,7 +256,7 @@ pass('click selects; inspector opens');
 // -- everything survives save/reload -----------------------------------------
 {
     const roundtrip = await page.evaluate(async () => {
-        const mod = await import('./chunks/bw-board.js').catch(() => null);
+        const mod = await import('./chunks/cw-board.js').catch(() => null);
         const p = window.__vm.runtime.controllerPanel;
         const json = p.toJSON();
         // restore through the SAME class (reachable via the panel's constructor)

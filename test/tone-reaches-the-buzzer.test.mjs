@@ -5,17 +5,17 @@
  * two-tone buzzer example as broken and asked, twice, for the buzzer's output to
  * be visible and audible. The audio path was already complete end to end — the
  * emitter emits `_board().setTone(pin, hz)`, the designer reads `buzzerTone()`
- * every frame, and `bw-circuit-ui/audio/buzzer-audio.js` feeds a real
+ * every frame, and `cw-circuit-ui/audio/buzzer-audio.js` feeds a real
  * oscillator. What was missing was the middle: no board implemented `setTone`,
  * so the call landed nowhere and a correct program was SILENT WITH NO ERROR.
  *
  * A vendor-pin bump alone is not evidence that the silence ended, and on
- * 2026-09-08 it demonstrably was not: bw-board `7b7f3b5` added `setTone`, and
+ * 2026-09-08 it demonstrably was not: cw-board `7b7f3b5` added `setTone`, and
  * with that pin in place 13 of the 25 TONE readings in this corpus still reached
  * nothing, because `_buzzerOnPin()` matched `kind === 'mcu'` only and every
  * `arduino_uno` and `stc15_mcu` body failed the test. So this gate asserts the
  * POSITIVE fact — a tone reaches a named buzzer — rather than the absence of a
- * red. Fixed upstream in bw-board PR #3.
+ * red. Fixed upstream in cw-board PR #3.
  *
  * WHAT IT DRIVES. The pin the PROGRAM declares, after the same retarget the app
  * performs, against the bench the app would load for that device — not a pin
@@ -24,9 +24,9 @@
  * which is the failure mode it exists to catch.
  *
  * MEASURED at three pins, so the assertion is known to be able to fail:
- *   bw-board 2c568ca  setTone does not exist at all — TypeError, 0 of 25.
- *   bw-board 7b7f3b5  12 of 25 reach; the other 13 are the non-'mcu' surfaces.
- *   bw-board 6145e8a  25 of 25.
+ *   cw-board 2c568ca  setTone does not exist at all — TypeError, 0 of 25.
+ *   cw-board 7b7f3b5  12 of 25 reach; the other 13 are the non-'mcu' surfaces.
+ *   cw-board 6145e8a  25 of 25.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';

@@ -16,7 +16,7 @@ import {
     LE_HANDLE_MIN,
     L2CAP_CID_ATT,
     MOULD_KING_COMPANY_ID,
-    BRICKWRIGHT_NUS,
+    CRISPWRIGHT_NUS,
     encodeMouldKingAdv,
     decodeMouldKingAdv,
     parseBtAddr,
@@ -335,7 +335,7 @@ test('spice_validate fallback validates good decks and catches ground, loop, flo
 test('spice_simulate returns SPICE_ENGINE_UPGRADE_REQUIRED cleanly when engine unavailable and runs when available', async () => {
     const deck = 'Divider\nV1 in 0 10\nR1 in out 1k\nR2 out 0 1k\n.op\n.end';
 
-    // Without bw-board/spice-sim: must NOT fabricate a 0!
+    // Without cw-board/spice-sim: must NOT fabricate a 0!
     const fallbackRes = await handleMcpRequest(
         {jsonrpc: '2.0', id: 20, method: 'tools/call', params: {name: 'spice_simulate', arguments: {netlist: deck}}},
         {spiceEngine: null}
@@ -346,7 +346,7 @@ test('spice_simulate returns SPICE_ENGINE_UPGRADE_REQUIRED cleanly when engine u
     assert.equal(fallbackPayload.op, undefined);
     assert.equal(fallbackPayload.validation.valid, true);
 
-    // With local bw-board/spice-sim-compatible engine
+    // With local cw-board/spice-sim-compatible engine
     const mockEngine = {
         validateSpiceNetlist: () => ({valid: true, diagnostics: []}),
         simulateSpice: async (_netlist, opts) => ({
@@ -376,7 +376,7 @@ test('spice_simulate returns SPICE_ENGINE_UPGRADE_REQUIRED cleanly when engine u
     );
     const simPayload = JSON.parse(simRes.result.content[0].text);
     assert.equal(simPayload.ok, true);
-    assert.equal(simPayload.engine, 'bw-board/spice-sim');
+    assert.equal(simPayload.engine, 'cw-board/spice-sim');
     assert.equal(simPayload.op.nodeVoltages.out, 5);
     assert.ok(simPayload.tran.times.length <= 3);
     assert.equal(simPayload.tran.times[simPayload.tran.times.length - 1], 5e-3);
@@ -460,7 +460,7 @@ test('Esp32SimBridge bridges BLE Adv 0xFFF0 Mould King, BLE GATT NUS, Classic BT
         deliver: pkt => receivedAdv.push(pkt)
     });
 
-    // Virtual Brickwright NUS peripheral on ble:gatt
+    // Virtual CrispWright NUS peripheral on ble:gatt
     const nusAddr = 'B0:01:02:03:04:05';
     const nusPeer = airBus.joinAir('ble:gatt:test', {
         addr: () => nusAddr,
@@ -583,7 +583,7 @@ test('Esp32SimBridge bridges BLE Adv 0xFFF0 Mould King, BLE GATT NUS, Classic BT
     assert.equal(decodedMk.channels.B, -1);
 
     // Verify BLE GATT NUS peer received connect + ATT PDU
-    assert.equal(BRICKWRIGHT_NUS.SERVICE_UUID, '6e400001-b5a3-f393-e0a9-e50e24dcca9e');
+    assert.equal(CRISPWRIGHT_NUS.SERVICE_UUID, '6e400001-b5a3-f393-e0a9-e50e24dcca9e');
     assert.equal(receivedGatt.length, 2);
     assert.equal(receivedGatt[0].type, 'gatt-connect');
     assert.deepEqual(receivedGatt[1].pdu, nusWritePdu);

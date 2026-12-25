@@ -31,7 +31,7 @@ test('tidal trio: pinned console, 226 connected pieces, three motors, complete i
     assert.match(text,/Author: CrispStrobe/);
     assert.match(text,/BSD-3-Clause/);
     assert.match(readFileSync(new URL('static/sim-lab/licenses/tidal-trio.txt',GUI),'utf8'),/Copyright \(c\) 2026 CrispStrobe/);
-    // Our own named designs keep unplugged ports unplugged, as Brickwright files do.
+    // Our own named designs keep unplugged ports unplugged, as CrispWright files do.
     const unplugged=prepareModel(text.replace(/^0 !BW PORT [ABC]\r?\n/gm,''),C,{mat:'plain'});
     assert.ok(!unplugged.issues.some(i=>i.code==='ports-plugged'));
 });

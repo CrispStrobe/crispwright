@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // Shared real-solver bench for Node and Chromium integration qualification.
-import {BoardImpl} from 'bw-board/board.js';
-import {registerBoardKinds} from 'bw-board/devices/board-kinds.js';
+import {BoardImpl} from 'cw-board/board.js';
+import {registerBoardKinds} from 'cw-board/devices/board-kinds.js';
 
 registerBoardKinds();
 

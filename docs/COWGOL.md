@@ -1,4 +1,4 @@
-# Cowgol in Brickwright
+# Cowgol in CrispWright
 
 For a complete source, module, and interpreter example, see
 [Compile and link a Cowgol EM module](COMPILER-WORKFLOWS.md#compile-and-link-a-cowgol-em-module).

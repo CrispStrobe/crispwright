@@ -27,8 +27,8 @@ test('micro:bit V2 BASIC stops before each PRINT and steps by statement, with an
     const {createSourceDebugController} = await import('../overlay/scratch-gui/src/lib/bw-debug/source-debug-controller.js');
     const {createCortexMSourceMachine} = await import('../overlay/scratch-gui/src/lib/bw-debug/cortexm-source-machine.js');
     const {importPackageSource} = await import('./helpers/package-source.mjs');
-    const {createDebugTarget} = await importPackageSource('bw-board/debug-target-factory.js');
-    const {LABWIRED_CATALOG, LABWIRED_BOARDS} = await importPackageSource('bw-board/labwired-catalog.js');
+    const {createDebugTarget} = await importPackageSource('cw-board/debug-target-factory.js');
+    const {LABWIRED_CATALOG, LABWIRED_BOARDS} = await importPackageSource('cw-board/labwired-catalog.js');
     const wasm = await import(pathToFileURL(join(engineDir, 'labwired_wasm.js')).href);
     wasm.initSync({module: await readFile(join(engineDir, 'labwired_wasm_bg.wasm'))});
 

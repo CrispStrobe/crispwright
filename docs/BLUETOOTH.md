@@ -99,7 +99,7 @@ carry the same JSON-RPC over a native channel because they load
   before it scans and refuses with the reason, so the powered-off case is now a sentence
   rather than a timeout.
 - A failed scan sends **two** notifications: `discoverDidFail` (ours, carries the reason)
-  and the legacy `userDidNotPickPeripheral`. Brickwright shows the reason once.
+  and the legacy `userDidNotPickPeripheral`. CrispWright shows the reason once.
   Older clients can still use the legacy notification to end the scan.
 - `didDiscoverPeripheral` is now **deduplicated**. blec re-reports every peripheral on each
   200 ms poll, so a 15-second scan announced one hub ~75 times; the outbound channel holds
@@ -119,19 +119,19 @@ classroom can do. So **Settings › Connection diagnostics…** opens an in-app 
   permission and power state, followed by a discovery probe on the selected Scratch Link carrier,
 - **Copy**, with a select-the-text fallback for when WKWebView refuses the clipboard.
 
-Also reachable as `#ble-debug` in the URL and as `window.__brickwrightDiagnostics.open()`.
+Also reachable as `#ble-debug` in the URL and as `window.__crispwrightDiagnostics.open()`.
 The discovery probe reports the carrier that opened and, for the Swift plugin,
 the Scratch Link protocol version. It reflects advertisement updates and
 removals through scan completion or the probe deadline. The self-test closes
 any connection it opens and leaves an existing Web Bluetooth session open.
 When Original Scratch Link is selected, the Web Bluetooth shim continues to
-use Brickwright’s service for its adapter and GATT commands.
+use CrispWright’s service for its adapter and GATT commands.
 
 The connection dialog shows the failure reason when Scratch Link reports one.
 Stock BLE and Bluetooth Classic events carry the extension ID, so a scan or
 connection in one extension cannot update another extension’s dialog. When a
 scan finishes, any hubs still in the list remain selectable. If a Scratch Link
-server provides no completion notification, Brickwright ends the scan after
+server provides no completion notification, CrispWright ends the scan after
 15 seconds. The built-in Bluetooth clients discard any unanswered discovery
 request when a scan ends or restarts.
 
@@ -139,17 +139,17 @@ An empty scan releases its connection attempt. Cancelling an active search,
 closing the dialog, or entering the micro:bit update flow also releases any
 pending attempt. Closing the dialog after connecting leaves the hub connected.
 When a Scratch Link carrier has its own device picker, choosing a hub there
-starts pairing with that hub in Brickwright.
+starts pairing with that hub in CrispWright.
 If the built-in BLE or Bluetooth Classic client receives no pairing reply
-within 30 seconds, Brickwright closes the attempt and offers **Try again**. An open connection dialog also
+within 30 seconds, CrispWright closes the attempt and offers **Try again**. An open connection dialog also
 offers a retry when the connected hub disconnects.
 During a connection, unanswered read, write, send, and notification setup
-requests also time out after 30 seconds. Brickwright closes the stalled
+requests also time out after 30 seconds. CrispWright closes the stalled
 session, reports which operation timed out, and settles requests still waiting
 on that session.
 
 The built-in BLE client routes a notification by its service and
-characteristic UUIDs. If a carrier omits either ID, Brickwright delivers the
+characteristic UUIDs. If a carrier omits either ID, CrispWright delivers the
 value only when the matching subscriptions use the same callback.
 Extensions can use `stopNotifications(serviceId, characteristicId)` to
 stop delivery for one subscription. Carriers that support the call also
@@ -196,7 +196,7 @@ The stock EV3 driver assembles length-prefixed replies from the Bluetooth
 Classic byte stream. It accepts both replies split across reads and multiple
 replies in a single read. Reconnecting clears any partial reply and starts
 with a new device-list poll. That poll retries until the brick replies.
-If no valid poll reply arrives for 4.5 seconds, Brickwright closes the
+If no valid poll reply arrives for 4.5 seconds, CrispWright closes the
 connection and shows **Try again**.
 
 ## Gates
@@ -300,7 +300,7 @@ Cancelling discards the scan's provisional permissions. Picking keeps the
 selected peripheral and its declared services available for connection after
 native confirms the selection. You can open another chooser and still reconnect
 to a device selected earlier in the same Scratch Link session.
-Other clients can continue using the shared scan. Brickwright stops scanning
+Other clients can continue using the shared scan. CrispWright stops scanning
 at the adapter after the last client leaves.
 
 If a device becomes unavailable before its selection is confirmed, the chooser
@@ -313,7 +313,7 @@ on their own.
 ## Listing devices already selected
 
 In the built-in Web Bluetooth transport, `navigator.bluetooth.getDevices()`
-returns the devices you have selected and Brickwright has confirmed during
+returns the devices you have selected and CrispWright has confirmed during
 the current Scratch Link session. Reading the list uses those selections directly.
 Selecting the same device again returns the same device object, including its
 current GATT connection. Closing the Scratch Link session clears the list.
@@ -327,12 +327,12 @@ request is pending. If the request fails, the existing selection can still
 connect.
 
 Reselect a connected hub with additional `optionalServices` to use them on
-its existing GATT connection. Brickwright refreshes the service list after
+its existing GATT connection. CrispWright refreshes the service list after
 confirming that selection and preserves service objects already in use.
 
 ## Reconnecting to an earlier selection
 
-If a later scan replaces the adapter's discovery cache, Brickwright can still
+If a later scan replaces the adapter's discovery cache, CrispWright can still
 look for a peripheral you selected in the same Scratch Link session. It makes
 one short scan for that device's address and retries the connection if the
 device appears. A device with the same advertised name has its own address.
@@ -369,7 +369,7 @@ the transport reports success. A write does not emit a value-change event.
 Use a numeric or full UUID for any device-specific service or characteristic.
 The shim also recognizes common names such as the `heart_rate` and
 `environmental_sensing` services and the `heart_rate_measurement` and
-`battery_level` characteristics. The Brickwright service alias `nordic_uart`
+`battery_level` characteristics. The CrispWright service alias `nordic_uart`
 resolves to Nordic's vendor UUID `6e400001-b5a3-f393-e0a9-e50e24dcca9e`.
 
 Connection attempts, reads, and writes report `NetworkError` if the transport

@@ -8,7 +8,7 @@
  *     L2CAP/SDP/RFCOMM frames for virtual EV3/NXT bricks.
  *   - Multi-peer BLE Advertising/Scan (`0xFFF0` Mould King 4.0/6.0 manufacturer
  *     data) and GATT ATT/L2CAP (CID `0x0004`, handles `0x0001..0x0004`)
- *     including Brickwright NUS (`6e400001..6e400004`).
+ *     including CrispWright NUS (`6e400001..6e400004`).
  * - `esp32sim_bw_*` breadboard peripheral sync per simulation slice:
  *   - GPIO digital input/output edges
  *   - RMT (WS2812 / 38 kHz IR) packed bit frames
@@ -21,7 +21,7 @@
  */
 
 // ---------------------------------------------------------------------------
-// Wire-format constants (`esp-soc/src/ble/bridge.rs` & `bw-board/esp32-bt-air`)
+// Wire-format constants (`esp-soc/src/ble/bridge.rs` & `cw-board/esp32-bt-air`)
 // ---------------------------------------------------------------------------
 
 /** Outbound (`controller -> host`) binary frame tags from `esp32sim_bt_take`. */
@@ -66,8 +66,8 @@ export const MOULD_KING_COMPANY_ID = 0xfff0;
 /** Default relative URL of the bundled zero-JIT `esp32sim` Wasm binary. */
 export const DEFAULT_ESP32SIM_WASM_URL = 'static/esp32sim/esp32sim.wasm';
 
-/** Brickwright Nordic UART Service (NUS) UUIDs. */
-export const BRICKWRIGHT_NUS = Object.freeze({
+/** CrispWright Nordic UART Service (NUS) UUIDs. */
+export const CRISPWRIGHT_NUS = Object.freeze({
     SERVICE_UUID: '6e400001-b5a3-f393-e0a9-e50e24dcca9e',
     RX_UUID: '6e400002-b5a3-f393-e0a9-e50e24dcca9e',
     TX_UUID: '6e400003-b5a3-f393-e0a9-e50e24dcca9e',
@@ -701,7 +701,7 @@ export class Esp32SimBridge {
 
         if (typeof this.wasm.esp32sim_load === 'function') {
             const segments = [];
-            if (fw.rom) segments.push({offset: fw.romOffset ?? 0, bytes: toBytes(fw.rom), kind: 0});
+            if (fw.rom) segments.push({offset: fw.romOffset ?? null, bytes: toBytes(fw.rom), kind: 0});
             if (fw.flash) segments.push({offset: fw.flashOffset ?? 0, bytes: toBytes(fw.flash), kind: 1});
             if (fw.app) segments.push({offset: fw.appOffset ?? 0x10000, bytes: toBytes(fw.app), kind: 2});
             if (Array.isArray(fw.images)) {
@@ -718,7 +718,7 @@ export class Esp32SimBridge {
                             this.wasm.esp32sim_load(this.emuPtr, seg.kind, ptr, len);
                         }
                     } else {
-                        this.wasm.esp32sim_load(this.emuPtr, seg.offset, ptr, len, seg.kind);
+                        this.wasm.esp32sim_load(this.emuPtr, seg.offset ?? 0, ptr, len, seg.kind);
                     }
                 });
             }

@@ -407,7 +407,7 @@ numbers, scope, collections, async and memory are likewise distinct.
 Share learning outcomes and exercise specifications where semantically
 valid, not raw code or automatic translation. Passing Python tasks can
 recommend a shorter JavaScript/C/BASIC path; it cannot grant mastery of
-language-specific semantics. Use existing Brickwright concept lenses as
+language-specific semantics. Use existing CrispWright concept lenses as
 comparative activities, with exact or refused representation conversion.
 
 ## 5. Didactic design contract
@@ -496,7 +496,7 @@ evidence links, strengths, weaknesses and breadth ratings are in
 | Mathematical problem solving and verification | Linge/Langtangen; Sundnes; Scientific Python Lectures |
 | Files, data and practical scenarios | Carpentries, Galaxy/Avans, Caltech, Programming Historian, UCSD |
 | Multi-file and software-development practices | UCSD, cusy Python Basics, official docs |
-| Cross-language, electronics, games, robotics | Original Brickwright material and already-admitted project assets, with target-specific review |
+| Cross-language, electronics, games, robotics | Original CrispWright material and already-admitted project assets, with target-specific review |
 
 Do not import modern OpenStax online NC-SA content or other excluded
 sources. Source inspiration/verified facts are not a blanket license for

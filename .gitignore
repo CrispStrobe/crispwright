@@ -1,7 +1,7 @@
 node_modules/
 # the SLASHLESS form too: a node_modules SYMLINK is invisible to the
 # trailing-slash rule, and one committed from a Mac (absolute target)
-# broke CI's module census — the same trap bw-board fixed at de7c51e
+# broke CI's module census — the same trap cw-board fixed at de7c51e
 node_modules
 # Vendored permissive sources (populated by `npm run vendor`). Kept out of git initially;
 # once you start editing a component, `git add -f packages/<name>` to own it in-tree.
@@ -40,7 +40,7 @@ CLAUDE.md
 # Gate output — screenshots, rendered schematic corpora. Written by
 # scripts/verify-*.mjs and render-schematic.mjs, never an input to anything.
 # Ignored specifically so it cannot be swept in by a `git add -A`: that is how
-# a 21 MB wasm blob got committed in bw-board (LABWIRED-BRIDGE.md §7), and this
+# a 21 MB wasm blob got committed in cw-board (LABWIRED-BRIDGE.md §7), and this
 # directory now collects PNGs on every browser-gate run.
 /artifacts/
 
@@ -68,3 +68,6 @@ packages/scratch-gui/src/lib/sdcc-wasm/dist/
 
 # Private machine-specific Arcade agent handoff (never publish).
 /docs/ARCADE-AGENT-HANDOFF.local.md
+
+# Extension sources for the native Arcade probe; extension-lock.json tracks their commits and hashes.
+/.cache/arcade-extensions/

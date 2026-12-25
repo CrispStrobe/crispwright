@@ -81,6 +81,7 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import vm from 'node:vm';
 import {hddBeforeFixtureControl, hddBeforeConcurrencyControl, hddHistoricalHashBody, studyBeforeConcurrencyPolicy} from './helpers/reviewed-concurrency-projections.mjs';
+import {studyBeforeRepositoryIdentity} from './helpers/reviewed-study-repository-identity.mjs';
 import {hddBeforeRepositoryIdentityControl, hddWorkflowBeforeRepositoryIdentity} from './helpers/reviewed-repository-identity.mjs';
 import {workflowBeforeDraftGuard} from './helpers/reviewed-draft-guard.mjs';
 import {hddBeforeCrispBasicNoticeControl} from './helpers/reviewed-basic-oracle-notice.mjs';
@@ -150,7 +151,7 @@ const HISTORICAL_X86_CUI_V5_V7 = '91d8434a79d373cef2837c137ab356356f1a3b44';
 const HISTORICAL_X86_V8_CUI = '1bc233c9297e03abb9b7eb603e045b4e92b0bb40';
 const CURRENT_X86_CUI = 'a5860b9cf6cb0e7f652130ce987d51dc42651b8b';
 // CURRENT_X86_CUI retains the F9 epoch meaning; only these F10 values are live.
-const LIVE_X86_CUI = '8decc832b59db3ffe2e279ef9c0313eb26b51c50';
+const LIVE_X86_CUI = 'e69385887e6821aa20da4f3e194cd5e10d6d47c6';
 // The CUI the consumed, whole-file-sealed F10 controllers were shipped at. Like
 // HISTORICAL_X86_F10_SB3, it stays in their exact F10 map field after the live
 // pin moves on (to LIVE_X86_CUI); no other position may carry it.
@@ -164,7 +165,7 @@ const HISTORICAL_X86_CURRENT_BOARD = '836867513c3e7fac420ddaa32c17e1c7b6d3e513';
 // the reviewed bodies (historicalSb3Spans) and this declaration may carry.
 const HISTORICAL_X86_SB3 = '1cbaeed325f5a890e43b78a4211acae8f801f2d2';
 // The live supplier identity follows the current pin, separate from consumed F10.
-const LIVE_X86_SB3 = '61bd1f3ed1d027920b7e653718e6a62354bedc40';
+const LIVE_X86_SB3 = '2685081ffad87d8df6a1f9201c4e6add5c4c6427';
 // Consumed F10 controllers remain whole-file sealed at this shipped epoch.
 const HISTORICAL_X86_F10_SB3 = '8e53c1621a1b9eeb42e0565f987c4c47ab598961';
 const HISTORICAL_X86_FINITE_V7_PINS = "FINITE_V7_PINS = {'bw-board':'" + HISTORICAL_X86_CURRENT_BOARD + "','bw-circuit-ui':'" + HISTORICAL_X86_V8_CUI + "','sb3-creator':'" + HISTORICAL_X86_SB3 + "'}";
@@ -202,7 +203,13 @@ const gitReadingContent = (cwd, ...args) => {
     }
 };
 
-export const currentPins = () => JSON.parse(readFileSync(PINS, 'utf8'));
+// RENAME-CW renamed the vendor-pins.json keys bw-circuit-ui -> cw-circuit-ui and bw-board -> cw-board.
+// This gate keeps one repo identity across that rename: every former pin was recorded under
+// the old key, so the current key is read as the same repo rather than a new one.
+export const PIN_KEY_ALIASES = Object.freeze({'cw-circuit-ui': 'bw-circuit-ui', 'cw-board': 'bw-board'});
+const internalKey = key => PIN_KEY_ALIASES[key] || key;
+export const currentPins = () => Object.fromEntries(Object.entries(JSON.parse(readFileSync(PINS, 'utf8')))
+    .map(([key, sha]) => [internalKey(key), sha]));
 
 /** Every sha the pins file ever held, with the lite commit that replaced it. Pure over `git log -p` text. */
 /**
@@ -232,8 +239,8 @@ export const parsePreviousPins = (logText, currentShas = new Set(), allowedKeys 
         const c = line.match(/^COMMIT ([0-9a-f]{40}) (\S+)/);
         if (c) { commit = {sha: c[1], date: c[2]}; continue; }
         const m = line.match(/^-\s*"([\w-]+)":\s*"([0-9a-f]{40})"/);
-        if (m && allowedKeys.has(m[1]) && commit && !prev.has(m[2]) && !currentShas.has(m[2])) {
-            prev.set(m[2], {repo: m[1], replacedIn: commit.sha.slice(0, 9), on: commit.date});
+        if (m && allowedKeys.has(internalKey(m[1])) && commit && !prev.has(m[2]) && !currentShas.has(m[2])) {
+            prev.set(m[2], {repo: internalKey(m[1]), replacedIn: commit.sha.slice(0, 9), on: commit.date});
         }
     }
     return prev;
@@ -787,7 +794,7 @@ const portablePackagePinSpans = (file, text, known) => {
 };
 
 const sealedStudyBody = (file, text) => file === '.github/workflows/reference-qualified-instruments.yml' ?
-    studyBeforeReviewedConcurrency(text) : text;
+    studyBeforeReviewedConcurrency(studyBeforeRepositoryIdentity(file, text)) : text;
 
 /**
  * Judge one file's text. Pure; the mutation tests plant shas through it.
@@ -943,7 +950,10 @@ const repoHistory = () => {
     const history = new Map();
     const where = {};
     for (const repo of REPOS) {
-        const dir = process.env[ENV_DIR[repo]] || (process.env.BW_VENDOR_HISTORY_DIR && [`${repo}.git`, repo].map(d => path.join(process.env.BW_VENDOR_HISTORY_DIR, d)).find(existsSync)) || '';
+        // build.yml clones the renamed repos as cw-*.git (RENAME-CW); accept either name.
+        const names = [repo, ...Object.keys(PIN_KEY_ALIASES).filter(k => PIN_KEY_ALIASES[k] === repo)];
+        const dir = process.env[ENV_DIR[repo]] || (process.env.BW_VENDOR_HISTORY_DIR && names.flatMap(n => [`${n}.git`, n])
+            .map(d => path.join(process.env.BW_VENDOR_HISTORY_DIR, d)).find(existsSync)) || '';
         if (!dir) continue;
         const head = git(dir, 'rev-parse', 'HEAD').trim();
         assert.match(head, /^[0-9a-f]{40}$/, `${dir} is set for ${repo} but git could not read a HEAD there`);
@@ -1409,10 +1419,14 @@ test('reviewed fixture inverse retains sealed extents and rejects missing duplic
     assert.equal(createHash('sha256').update(held).digest('hex'),review.before.sha256);
     assert.equal(Buffer.byteLength(fixtureSource),review.after.bytes);
     assert.equal(createHash('sha256').update(fixtureSource).digest('hex'),review.after.sha256);
-    for(const {after} of review.changes){
+    // RENAME-CW: one reviewed hunk holds the live key selection, which now reads cw-circuit-ui
+    // (test/helpers/reviewed-cw-repo-slugs.mjs inverts that exact line first).
+    const currentForm=text=>text.replace("for(const dependency of ['bw-board','bw-circuit-ui']){","for(const dependency of ['cw-board','cw-circuit-ui']){");
+    for(const {after: reviewed} of review.changes){
+        const after=currentForm(reviewed);
         for(const changed of [source.replace(after,''),source+after,source.replace(after,after.slice(0,-1)+'X')]){
             assert.notEqual(changed,source);
-            assert.throws(()=>hddBeforeFixtureControl(file,changed),/exact reviewed fixture hunk/);
+            assert.throws(()=>hddBeforeFixtureControl(file,changed),/exact reviewed (fixture hunk|cw-\* key selection)/);
         }
     }
     const drift=hddBeforeConcurrencyControl(file,source+'// unrelated drift\n');
@@ -1492,7 +1506,7 @@ test('repository identity source inverse retains sealed stages and rejects hunk 
 test('completed study scheduler projection rejects policy drift and retains unrelated bytes', () => {
     const file = '.github/workflows/reference-qualified-instruments.yml';
     const text = readFileSync(path.join(ROOT, file), 'utf8');
-    const original = studyBeforeReviewedConcurrency(text);
+    const original = studyBeforeReviewedConcurrency(studyBeforeRepositoryIdentity(file, text));
     assert.equal(createHash('sha256').update(original).digest('hex'), SEALED_STUDY_FILES[file]);
     for (const mutation of [
         text.replace(REVIEWED_STUDY_CONCURRENCY, ''),
@@ -1506,12 +1520,15 @@ test('completed study scheduler projection rejects policy drift and retains unre
         text.replace('  contents: read', '  contents: write'),
         text.replace('timeout-minutes: 75', 'timeout-minutes: 76'),
         text.replace('if: github.repository', 'if: true || github.repository'),
+        text.replace("github.repository_id == '1291854269' &&", "github.repository_id == '1291854270' &&"),
+        text.replace('r.repository?.id!==1291854269||', 'r.repository?.id!==1291854269&&false||'),
+        text.replace("    if: github.repository_id == '1291854269'\n", "    if: github.repository == 'CrispStrobe/brickwright-lite'\n"),
         text + '# unrelated drift\n',
     ]) {
         assert.notEqual(mutation, text);
         assert.throws(() => judgeFile(file, mutation, known), /sealed completed-study source changed/);
     }
-    assert.equal(studyBeforeReviewedConcurrency(text + '# unrelated drift\n'), original + '# unrelated drift\n');
+    assert.equal(studyBeforeReviewedConcurrency(studyBeforeRepositoryIdentity(file, text + '# unrelated drift\n')), original + '# unrelated drift\n');
 });
 
 test('reviewed current bodies preserve the four original historical source positions', () => {

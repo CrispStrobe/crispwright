@@ -21,7 +21,7 @@ import BwShapeTool from '../helper/tools/bw-shape-tool';
 import BwShapeModeComponent, {Shapes} from '../components/bw-shape-mode/bw-shape-mode.jsx';
 
 /**
- * Brickwright: containers for the parametric shape tools.
+ * CrispWright: containers for the parametric shape tools.
  *
  * Upstream copy-pastes the whole of validateColorState into every shape container, with a
  * standing "TODO move to shared class" on each copy. Rather than add two more, the container is

@@ -745,7 +745,7 @@ in `LANES.md` and [the broader queue](OPEN-TASKS-2026-09-29.md) retains its owne
 
 ### G01 — Adopt the newer qualified firmware in the desktop package
 
-**Owner:** Brickwright Lite, after firmware L11. **Start:**
+**Owner:** CrispWright Lite, after firmware L11. **Start:**
 `scripts/prepare-spike-nuttx-package.mjs`, `scripts/build-spike-linux-desktop.mjs`,
 `test/spike-linux-package.test.mjs`, `test/spike-nuttx-storage-exchange.test.mjs`.
 Read the firmware handover and actual current manifests first.

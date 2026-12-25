@@ -16,7 +16,7 @@ try {
 
     const fill = page.locator('[class*="color-button_color-button"]:visible').first();
     const currentColor = () => page.evaluate(() =>
-        window.__brickwrightStore.getState().scratchPaint.color.fillColor.primary);
+        window.__crispwrightStore.getState().scratchPaint.color.fillColor.primary);
     const closePicker = () => page.getByTestId('bw-paint-workspace').click({position: {x: 500, y: 400}});
     await fill.click();
     const hue = page.locator('.Popover-body [class*="slider_container"]').first();

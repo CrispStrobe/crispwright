@@ -3,11 +3,11 @@
 The CP1 panel displays the machine owned by the debugger, including its hardware
 display and teaching state. Source assembly comes from the independently
 authored `sb3-creator/src/utils/cp1Program.js`, synced to `lib/cp1-program.js`.
-**Use Brickwright monitor** reads the bundled independent image on request and
+**Use CrispWright monitor** reads the bundled independent image on request and
 verifies its digest before installing it in the paused session. Local 2048-byte
 monitor import is also available. Projects save the digest reference and source. The shipped image has SHA-1
 `5bc9835367f89df4be8d1258760b779d1ef4b41f`. Rebuild it with
-`python3 firmware/cp1/build.py --output build/cp2` from the `bw-board` revision
+`python3 firmware/cp1/build.py --output build/cp2` from the `cw-board` revision
 in `vendor-pins.json`. The CP1 qualification workflow compares the result
 byte for byte with the distribution asset.
 
@@ -127,7 +127,7 @@ checkpoints use manual completion for conceptual reasoning and observations;
 opening a panel, loading cells or clicking an input is not claimed to prove a
 correct display or output waveform. Timing copy separates requested delay from
 measured period and permits an explicit unavailable measurement when no suitable
-trace exists. Use the bundled Brickwright monitor or select a compatible local image.
+trace exists. Use the bundled CrispWright monitor or select a compatible local image.
 
 The command-debugging lesson has one automatic checkpoint. `bw-cp1-command`
 must report an actually completed cell-0 `AKO 42` with accumulator `00.042`.
@@ -156,12 +156,12 @@ The additional component gate uses an explicitly supplied test dependency
 registry and the independently authored engine checkout:
 
 ```sh
-node scripts/verify-cp1-components.mjs --deps ../bw-circuit-ui/node_modules --board ../bw-board
-node scripts/verify-cp1-components.mjs --deps packages/scratch-gui/node_modules --compiler-deps ../bw-circuit-ui/node_modules --board packages/scratch-gui/node_modules/bw-board
-node scripts/verify-cp1-panel-browser.mjs --deps ../bw-circuit-ui/node_modules --board ../bw-board
-node scripts/verify-cp1-runner-browser.mjs --deps ../bw-circuit-ui/node_modules --board ../bw-board --circuit ../bw-circuit-ui
-node scripts/verify-cp1-runner-browser.mjs --deps packages/scratch-gui/node_modules --compiler-deps ../bw-circuit-ui/node_modules --board ../bw-board --circuit ../bw-circuit-ui
-node scripts/verify-cp1-cp5-browser.mjs --deps packages/scratch-gui/node_modules --compiler-deps ../bw-circuit-ui/node_modules --board ../bw-board --circuit ../bw-circuit-ui --example overlay/scratch-gui/examples/cp1-cp5-binary/circuit.json
+node scripts/verify-cp1-components.mjs --deps ../cw-circuit-ui/node_modules --board ../cw-board
+node scripts/verify-cp1-components.mjs --deps packages/scratch-gui/node_modules --compiler-deps ../cw-circuit-ui/node_modules --board packages/scratch-gui/node_modules/cw-board
+node scripts/verify-cp1-panel-browser.mjs --deps ../cw-circuit-ui/node_modules --board ../cw-board
+node scripts/verify-cp1-runner-browser.mjs --deps ../cw-circuit-ui/node_modules --board ../cw-board --circuit ../cw-circuit-ui
+node scripts/verify-cp1-runner-browser.mjs --deps packages/scratch-gui/node_modules --compiler-deps ../cw-circuit-ui/node_modules --board ../cw-board --circuit ../cw-circuit-ui
+node scripts/verify-cp1-cp5-browser.mjs --deps packages/scratch-gui/node_modules --compiler-deps ../cw-circuit-ui/node_modules --board ../cw-board --circuit ../cw-circuit-ui --example overlay/scratch-gui/examples/cp1-cp5-binary/circuit.json
 ```
 
 The optional `--compiler-deps` flag selects the Vite/Oxc/Playwright registry and
@@ -171,7 +171,7 @@ explicit existing browser. The runner's `--compile-only` flag only checks the
 fixture production bundle and must not be reported as a browser pass.
 
 On 2026-11-25, both SSR commands passed the same 17 checks: first with React
-18.3.1, then with the GUI's actual React 16.14.0 and installed pinned `bw-board`.
+18.3.1, then with the GUI's actual React 16.14.0 and installed pinned `cw-board`.
 Vite/Oxc compiled the JSX in both runs. The checks cover
 actual JSX/SSR rendering, raw masks, key lifetimes, load/ROM refusal feedback,
 real RAM writes, source preservation, storage refusal recovery, queued CP3/ROM

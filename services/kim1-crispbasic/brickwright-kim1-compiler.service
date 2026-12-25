@@ -1,5 +1,5 @@
 [Unit]
-Description=Brickwright expanded KIM-1 BASIC compiler
+Description=CrispWright expanded KIM-1 BASIC compiler
 After=network.target
 
 [Service]

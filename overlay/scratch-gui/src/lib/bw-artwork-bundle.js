@@ -3,7 +3,7 @@
  * Scratch reads project.json and its SVG/PNG assets; it ignores this ZIP entry.
  * A source record is used only when its renderedMd5ext still matches the
  * costume in project.json. This prevents a stale source from silently replacing
- * artwork edited by Scratch or an older Brickwright.
+ * artwork edited by Scratch or an older CrispWright.
  */
 import {animationResourceFromDocument} from './bw-animation-resources.js';
 import {editablePixelSize, pixelDocumentWithinBudget} from './bw-makecode/pixel-image.js';

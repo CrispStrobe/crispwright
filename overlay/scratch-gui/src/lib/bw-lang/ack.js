@@ -37,6 +37,11 @@ const stcPlatform = (device, label, flashBytes, languages) => ({
     device, label, format: 'ihx', execution: '8051 firmware', flashBytes, languages
 });
 
+// Route names that are words rather than product names, with their German. `label` is the
+// English one every consumer already reads; `labelDe` is what ackProfileLabel(route, 'de')
+// shows in the Code tab's run menu. Product and machine names (CP/M, Z80, FreeDOS) stay as they are.
+const routeName = (en, de) => ({label: en, labelDe: de});
+
 export const ACK_PLATFORMS = Object.freeze({
     cpm: {device: 'z80', cpu: 'i8080', abi: 'cpm', label: 'CP/M (8080)', format: 'com', execution: 'Native .COM'},
     msdos86: {device: 'i8086', cpu: 'i8086', abi: 'dos', label: 'DOS 8086', format: 'com', execution: 'Native .COM'},
@@ -51,14 +56,14 @@ export const ACK_PLATFORMS = Object.freeze({
         languages: ACK_SOURCE_LANGUAGES[`ack-${platform}`]?.targets.includes(platform) ?
             [...ackWasmLanguagesByTarget[platform], 'em'] : ackWasmLanguagesByTarget[platform]
     }])),
-    emvm: {device: null, label: 'EMVM console', format: 'out', maxBytes: EMVM_MAX_IMAGE_BYTES,
+    emvm: {device: null, ...routeName('EMVM console', 'EMVM-Konsole'), format: 'out', maxBytes: EMVM_MAX_IMAGE_BYTES,
         execution: 'EMVM · 16-bit integer bytecode console', languages: ['c', 'pascal', 'modula2', 'basic']},
-    linux68k: {device: null, linuxCpu: 68040, label: 'Linux 68K console', format: 'elf', compilerSuffix: 'exe',
+    linux68k: {device: null, linuxCpu: 68040, ...routeName('Linux 68K console', 'Linux-68K-Konsole'), format: 'elf', compilerSuffix: 'exe',
         maxBytes: 1024 * 1024, execution: 'Musashi · Linux ELF console'},
     linux68000: {device: null, linuxCpu: 68000, label: 'Linux Motorola 68000 console', format: 'elf', compilerSuffix: 'exe',
         maxBytes: 1024 * 1024, execution: 'Musashi · Linux ELF console', languages: ['c', 'pascal', 'modula2']},
     msdos386: {device: 'i80386', label: 'FreeDOS 386 (DPMI)', format: 'exe', execution: 'DPMI .EXE', guest: true},
-    pc86: {device: 'i8086', label: 'PC/XT boot floppy', format: 'img', execution: 'Bootable floppy'},
+    pc86: {device: 'i8086', ...routeName('PC/XT boot floppy', 'PC/XT-Startdiskette'), format: 'img', execution: 'Bootable floppy'},
     pdpv7: {device: PDP11_DEVICE, label: PDP11_LABEL, format: 'out', maxBytes: PDP11_PROGRAM_MAX_BYTES,
         languages: ['c', 'pascal', 'modula2', 'basic'], execution: 'Open SIMH · RL02 guest console', requiresMachine: true},
     mcs51: {device: ACK_8052_DEVICE, label: ACK_8052_LABEL, format: 'ihx',
@@ -73,6 +78,7 @@ export const ACK_PLATFORMS = Object.freeze({
 // naming a target, so unlike the target labels above it is prose and carries
 // its German; ackProfileLabel picks it.
 const FORTRAN_DOS386_LABEL = Object.freeze({en: 'FreeDOS 386 (integer and text)', de: 'FreeDOS 386 (Ganzzahlen und Text)'});
+const CPM_CONSOLE_LABEL = Object.freeze({en: 'CP/M (8080) text console', de: 'CP/M (8080) Textkonsole'});
 
 const metaFor = lang => lang === 'c' ? {language: 'c', label: 'C', suffix: 'c'} : ACK_SOURCE_LANGUAGES[lang];
 /** The file name the packaged compiler records for a one-file program (FIL of its line stops). */
@@ -108,6 +114,7 @@ export const isAckSourceLanguage = lang => Object.hasOwn(ACK_SOURCE_LANGUAGES, l
 export const ackArtifactFormat = route => route.exportOnly ? route.format : ACK_PLATFORMS[route.platform]?.format;
 
 export const ackActionPrefix = (route, device) => {
+    if (route.cpmConsole) return 'bw-ack-in-app-cpm-console';
     if (!device) return `bw-ack-in-app-${route.platform}`;
     return ['pc86', 'z80bench', 'eater65c02', 'z80native'].includes(route.platform) ? `bw-ack-${route.platform}` : 'bw-ack';
 };
@@ -122,6 +129,11 @@ const ackRoutesFor = (lang, device = null) => {
         .map(([platform, info]) => ({lang, language: meta.language, platform, ...info,
             ...(lang === 'fortran' && platform === 'msdos386' ?
                 {label: FORTRAN_DOS386_LABEL.en, labelDe: FORTRAN_DOS386_LABEL.de} : {})}));
+    if (!device && lang === 'pascal' && packagedLanguageAvailable('cpm', meta)) {
+        const cpm = ACK_PLATFORMS.cpm;
+        routes.push({lang, language: meta.language, platform: 'cpm', device: null,
+            label: CPM_CONSOLE_LABEL.en, labelDe: CPM_CONSOLE_LABEL.de, format: cpm.format, cpmConsole: true, maxBytes: 0xe400 - 0x0100});
+    }
     if (!device && meta.model === 'em22') {
         if (packagedLanguageAvailable('cpm', meta)) {
             const cpm = ACK_PLATFORMS.cpm;
@@ -130,8 +142,8 @@ const ackRoutesFor = (lang, device = null) => {
                 label: cpm.label, maxBytes: 0xe400 - 0x0100});
         }
         for (const artifact of ackArtifactExportRoutes(lang)) {
-            const {device: bootDevice, label} = ACK_PLATFORMS[artifact.platform];
-            routes.push({...artifact, bootDevice, exportOnly: false, label});
+            const {device: bootDevice, label, labelDe} = ACK_PLATFORMS[artifact.platform];
+            routes.push({...artifact, bootDevice, exportOnly: false, label, ...(labelDe ? {labelDe} : {})});
         }
     }
     return routes;
@@ -247,13 +259,19 @@ const ackArtifactLimit = (route, format) =>
     route.maxBytes || {bin: 0x8000, com: 0xff00, img: 0x10000, exe: 256 * 1024, ihx: 256 * 1024}[format];
 
 export {ACK_PASCAL_C89_PROVIDER};
-export async function ackPascalC89Available (loadCompiler = loadPackagedCompiler) {
+export async function ackPascalC89Targets (loadCompiler = loadPackagedCompiler) {
     const {getCompilerCapabilities} = await loadCompiler();
-    if (!getCompilerCapabilities) return false;
+    if (!getCompilerCapabilities) return [];
     const caps = await getCompilerCapabilities();
-    const em44 = caps.targetDetails?.em44;
-    return em44?.pascalCProviderVersion === 1 && em44.languages?.includes('pascal') &&
-        em44.languages?.includes('c') && em44.runner === 'em';
+    return ['em44', 'em22', 'cpm'].filter(target => {
+        const profile = caps.targetDetails?.[target];
+        return profile?.pascalCProviderVersion === 1 && profile.languages?.includes('pascal') &&
+            profile.languages?.includes('c') && profile.runner === (target === 'cpm' ? 'cpm' : 'em');
+    });
+}
+
+export async function ackPascalC89Available (loadCompiler = loadPackagedCompiler) {
+    return (await ackPascalC89Targets(loadCompiler)).includes('em44');
 }
 
 async function compilePackagedAck (files, entrypoints, expected, options, mixedRequest, debugSymbols = false) {
@@ -359,15 +377,19 @@ export async function compileAck (source, route, options = {}) {
     signal?.throwIfAborted();
     const expected = expectedAckRoute(route);
     if (options.pascalProvider != null && options.pascalProvider !== 'standalone-pascal') {
+        const {platform} = expected;
         if (options.pascalProvider !== ACK_PASCAL_C89_PROVIDER || expected.lang !== 'pascal' ||
-            expected.platform !== 'em44' || expected.device || Object.hasOwn(options, 'url') ||
-            !ackUsesPackagedCompiler(expected) || !await ackPascalC89Available(options.loadCompiler)) {
-            throw new Error('The C89 provider requires the installed ACK EM44 Pascal C provider v1.');
+            !['em44', 'em22', 'cpm'].includes(platform) || expected.device || Object.hasOwn(options, 'url') ||
+            !ackUsesPackagedCompiler(expected) || !(await ackPascalC89Targets(options.loadCompiler)).includes(platform)) {
+            throw new Error('The C89 provider requires the installed ACK Pascal C provider v1 for this route.');
         }
         signal?.throwIfAborted();
         const {c89Files, c89Request} = await import('./crisplib-pascal-c89.js');
         const files = {...c89Files, 'checksum.p': prepareAckSource(source, expected, 'checksum.p')};
-        return compilePackagedAck(files, c89Request.entrypoints, expected, options, c89Request);
+        const cpm = platform === 'cpm';
+        const request = {...c89Request, target: platform, output: cpm ? 'checksum.com' : c89Request.output,
+            pascalProvider: {...c89Request.pascalProvider, model: cpm ? 'em22' : platform}};
+        return compilePackagedAck(files, request.entrypoints, expected, options, request);
     }
     const text = prepareAckSource(source, expected, options.filename);
     const {language, platform, cpu, abi} = expected;

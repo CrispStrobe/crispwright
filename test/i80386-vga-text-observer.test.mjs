@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {renderMode} from '../node_modules/bw-board/src/i8086-cga.js';
+import {renderMode} from '../node_modules/cw-board/src/i8086-cga.js';
 import {decodeTextPixels,fixedTextGlyphs} from '../scripts/lib/i80386-vga-text.mjs';
 test('pixel observer recognizes guest probe messages in a real fixed-font render',()=>{
     const text='PS2 READY PS2 PACKET 09 00 00 PS2 DONE CMOUNTOK TXT MOUSE COM';

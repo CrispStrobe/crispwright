@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import {ackActionPrefix, ackInAppRoutes, ackUsesPackagedCompiler} from './bw-lang/ack.js';
 
-// Every listed target has run both lessons on its Brickwright CPU or guest adapter.
+// Every listed target has run both lessons on its CrispWright CPU or guest adapter.
 export const qualifiedPlatforms = new Set(['cpm', 'msdos86', 'z80bench', 'linux68k', 'msdos386', 'pc86', 'stc12', 'stc15']);
 
 const lessons = [
@@ -99,7 +99,10 @@ const example = (lesson, language, route, machine) => ({
 });
 
 export default lessons.flatMap(lesson => Object.keys(lesson.programs).flatMap(language =>
-    ackInAppRoutes(language).filter(route => qualifiedPlatforms.has(route.platform) && ackUsesPackagedCompiler(route))
+    // The CP/M text console is another way to run the CP/M lessons, not a lesson set of its own:
+    // building lessons from it too gave every Pascal CP/M lesson a second entry with the same id.
+    ackInAppRoutes(language).filter(route => qualifiedPlatforms.has(route.platform) && ackUsesPackagedCompiler(route) &&
+        !route.cpmConsole)
         .flatMap(route => [
             example(lesson, language, route, null),
             ...(route.device ? [example(lesson, language, route, route.device)] : [])

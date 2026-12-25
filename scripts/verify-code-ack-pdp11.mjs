@@ -10,7 +10,7 @@ const PDP11_KIT_URL = readFileSync(new URL('../overlay/scratch-gui/src/lib/bw-la
     .match(/export const PDP11_KIT_URL = '([^']+)'/)[1];
 
 const [url, disk] = process.argv.slice(2);
-assert.ok(url && disk, 'Pass the assembled Brickwright URL and original unix_v7_rl.dsk');
+assert.ok(url && disk, 'Pass the assembled CrispWright URL and original unix_v7_rl.dsk');
 const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
 try {
     const page = await browser.newPage({viewport: {width: 1650, height: 1050}, locale: 'en-US', serviceWorkers: 'block'});

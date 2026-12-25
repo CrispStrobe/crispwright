@@ -1,4 +1,4 @@
-import {parseDosboxConfig} from 'bw-board/dosbox-config.js';
+import {parseDosboxConfig} from 'cw-board/dosbox-config.js';
 import {localDosboxMachine} from './local-dosbox.js';
 import {DOS_PACKAGE_LIMITS, packagePath, packageBytes} from './dos-package-zip.js';
 const need = (condition, reason) => {if (!condition) throw new Error(`DOS package: ${reason}`);};

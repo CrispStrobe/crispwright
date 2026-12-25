@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: BSD-3-Clause
 import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {readFile, readdir, writeFile} from 'node:fs/promises';
 import {dirname, join, resolve} from 'node:path';
@@ -14,6 +15,16 @@ const digest = value => createHash('sha256').update(value).digest('hex');
 const [action, sdkPath] = process.argv.slice(2);
 assert.ok(['--stage-sdk', '--check', '--record'].includes(action) &&
     (action !== '--stage-sdk' || sdkPath), 'Use --stage-sdk PATH, --record or --check [PATH]');
+
+const manifestPath = join(bundle, 'manifest.json');
+const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
+if (action === '--stage-sdk') {
+    const git = args => execFileSync('git', ['-C', sdkPath, ...args], {encoding: 'utf8'}).trim();
+    assert.equal(git(['rev-parse', '--show-prefix']), '', 'Stage from the root of a CrispLib checkout');
+    assert.equal(git(['status', '--porcelain', '--untracked-files=normal']), '',
+        'Commit the CrispLib SDK before staging its release bundle');
+    manifest.sources.crisplib.revision = git(['rev-parse', 'HEAD']);
+}
 
 if (sdkPath) {
     const read = name => readFile(resolve(sdkPath, name), 'utf8');
@@ -38,7 +49,7 @@ if (sdkPath) {
         'provider/basic-string.h': 'bindings/ack/basic-string.h'
     };
     for (const header of ['circuit_devices', 'gpio', 'circuit_gadgets', 'pcf8574', 'hd44780', 'circuit', 'i2c_peripherals',
-        'i2c_sensors', 'spi_peripherals', 'nrf24', 'circuit_measurements', 'circuit_digital', 'l293d_circuit', 'circuit_api', 'ssd1306_canvas']) {
+        'i2c_sensors', 'i2c_device_circuit', 'spi_peripherals', 'nrf24', 'circuit_measurements', 'circuit_digital', 'l293d_circuit', 'circuit_api', 'ssd1306_canvas']) {
         providerPaths[`provider/include/crisp/${header}.h`] = `include/crisp/${header}.h`;
     }
     const provider = Object.fromEntries(await Promise.all(Object.entries(providerPaths).sort()
@@ -54,7 +65,7 @@ if (sdkPath) {
         gpio: 'gpio-debounce', pwm: 'gpio-pwm', motor: 'gpio-motor', pcf8574: 'pcf8574', hd44780: 'hd44780',
         ds3231: 'ds3231', mcp4725: 'mcp4725', at24c02: 'at24c02', max7219: 'max7219', mcp3008: 'mcp3008',
         bh1750: 'bh1750', as5600: 'as5600', ssd1306: 'ssd1306', 'oled-canvas': 'oled-canvas', 'oled-data': 'oled-data', bmp280: 'bmp280', servo: 'servo',
-        sensors: 'i2c-sensors', 'digital-controls': 'digital-controls', 'gpio-peripherals': 'gpio-peripherals', nrf24: 'nrf24'
+        sensors: 'i2c-sensors', 'i2c-device-drivers': 'i2c-device-drivers', 'digital-controls': 'digital-controls', 'gpio-peripherals': 'gpio-peripherals', nrf24: 'nrf24'
     }).map(async ([key, file]) => [key, await read(`bindings/basic/${file}.bas`)])));
     for (const transport of ['i2c-transfer', 'spi-transfer']) {
         basicModules[transport] = await read(`bindings/basic/${transport}.bas`);
@@ -131,18 +142,18 @@ const files = await Promise.all(assets.map(async path => {
     const data = await readFile(join(bundle, path));
     return {path, bytes: data.length, sha256: digest(data)};
 }));
-const path = join(bundle, 'manifest.json');
-const manifest = JSON.parse(await readFile(path, 'utf8'));
 if (action === '--check') {
     const [pins, ack, logo] = await Promise.all([
         join(root, 'vendor-pins.json'), join(gui, 'static/ack-wasm-cpm/manifest.json'), join(bundle, 'logo/build.json')
     ].map(async file => JSON.parse(await readFile(file, 'utf8'))));
-    assert.equal(manifest.sources.bwBoard.revision, pins['bw-board'], 'Circuit engine pin');
+    assert.equal(manifest.sources.bwBoard.revision, pins['cw-board'], 'Circuit engine pin');
     assert.equal(manifest.sources.crispbasic.revision, pins.crispbasic, 'CrispBASIC consumer pin');
     assert.equal(manifest.sources.ackCompilerPackage.revision, ack.source.revision, 'ACK compiler package pin');
     assert.equal(manifest.sources.crisplogoCompiler.revision, logo.source.revision, 'CrispLogo compiler pin');
     assert.deepEqual(manifest.files, files, 'CrispLib Circuit bundle inventory');
 } else {
-    await writeFile(path, json({...manifest, files}));
+    const content = json({...manifest, files});
+    await writeFile(manifestPath, content);
+    await writeFile(join(root, 'packages/scratch-gui/static/ack-circuit/manifest.json'), content);
 }
 console.log(`CrispLib Circuit ${action === '--check' ? 'verified' : 'recorded'} ${files.length} assets`);

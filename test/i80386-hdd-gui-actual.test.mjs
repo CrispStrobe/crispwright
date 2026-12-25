@@ -6913,7 +6913,7 @@ test('live GUI declarations and frozen finite-v10 consumers retain independent i
         assert.notEqual(changed,source);assert.throws(()=>assertFrozen(changed,expected));
     }
     const pins=JSON.parse(fs.readFileSync(root+'vendor-pins.json','utf8'));
-    for(const dependency of ['bw-board','bw-circuit-ui']){
+    for(const dependency of ['cw-board','cw-circuit-ui']){
         const consumer=pins[dependency],selected=guiCuiSelection(dependency);
         assertGuiCuiSelection(consumer,selected,dependency);
         assert.throws(()=>assertGuiCuiSelection('0'.repeat(40),selected,dependency));

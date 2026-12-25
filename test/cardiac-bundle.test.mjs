@@ -2,7 +2,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import JSZip from 'jszip';
-import {encodeProjectState, decodeProjectState, attachBrickwrightState, extractBrickwrightState,
+import {encodeProjectState, decodeProjectState, attachCrispwrightState, extractCrispwrightState,
     replaceProjectState, BUNDLE_PATH} from '../overlay/scratch-gui/src/lib/bw-project-bundle.js';
 import {createCardiacWorkspace, CARDIAC_WORKSPACE_KEY, readCardiacWorkspaceActive,
     setCardiacWorkspaceActive, validateCardiacWorkspace} from '../overlay/scratch-gui/src/lib/cardiac-project.js';
@@ -46,13 +46,13 @@ test('an actual SB3 archive carries the draft and loaded image without changing 
     try {
         const zip = new JSZip();
         zip.file('project.json', JSON.stringify(project));
-        const saved = await attachBrickwrightState(new Blob([await zip.generateAsync({type: 'nodebuffer'})]));
+        const saved = await attachCrispwrightState(new Blob([await zip.generateAsync({type: 'nodebuffer'})]));
         const opened = await JSZip.loadAsync(await saved.arrayBuffer());
         assert.deepEqual(JSON.parse(await opened.file('project.json').async('text')), project);
         const bundle = JSON.parse(await opened.file(BUNDLE_PATH).async('text'));
         assert.deepEqual(bundle.state.cardiac, workspace);
         globalThis.localStorage = storage({'bw-theme': 'dark'});
-        const result = await extractBrickwrightState(await saved.arrayBuffer());
+        const result = await extractCrispwrightState(await saved.arrayBuffer());
         assert.equal(result.outcome, 'loaded');
         assert.deepEqual(JSON.parse(globalThis.localStorage.getItem(CARDIAC_WORKSPACE_KEY)), workspace);
         assert.equal(readCardiacWorkspaceActive(globalThis.localStorage), false);

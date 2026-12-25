@@ -44,7 +44,7 @@ try{
  const source=await body(page);
  assert.deepEqual(source.bounds.min,[5,0,0]);
  await page.locator('summary[aria-label="Edit menu"]').tap();
- await page.getByRole('button',{name:'Mirror',exact:true}).tap();
+ await page.locator('button[data-command="mirror"]').tap();
  const create=page.getByRole('region',{name:'Mirror body',exact:true});
  const createOffset=create.getByLabel('Plane offset (mm)');
  await createOffset.fill('20');
@@ -99,7 +99,7 @@ try{
  await restored.getByRole('tab',{name:'CAD',exact:true}).tap();
  await restored.waitForFunction(id=>window.__bwCad?.editor.session.state.document.id===id,saved.id);
  assert.deepEqual(await body(restored),expected);
- console.log('PASS Brickwright touch Mirror, live source edits, and SB3 save and reopen');
+ console.log('PASS CrispWright touch Mirror, live source edits, and SB3 save and reopen');
 }finally{
  await browser.close();
  await rm(dir,{recursive:true,force:true});

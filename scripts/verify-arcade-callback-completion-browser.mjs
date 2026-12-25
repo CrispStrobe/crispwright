@@ -18,29 +18,29 @@ try{
  await page.goto(process.env.BW_BASE_URL || 'http://127.0.0.1:8620/',{waitUntil:'domcontentloaded',timeout:90000});
  report.pageScripts=await page.locator('script[src]').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('src')));
  if(process.env.BW_EXPECT_GUI_BUNDLE)assert.ok(report.pageScripts.some(s=>s.endsWith(process.env.BW_EXPECT_GUI_BUNDLE)));
- await page.waitForFunction(()=>Boolean(window.__brickwrightStore?.getState()?.scratchGui?.vm),null,{timeout:60000});
- await page.evaluate(()=>{const r=window.__brickwrightStore.getState().scratchGui.vm.runtime;window.__bwCallbackErrors=[];r.on('BLOCKS_ERROR',e=>window.__bwCallbackErrors.push(String(e)));});
+ await page.waitForFunction(()=>Boolean(window.__crispwrightStore?.getState()?.scratchGui?.vm),null,{timeout:60000});
+ await page.evaluate(()=>{const r=window.__crispwrightStore.getState().scratchGui.vm.runtime;window.__bwCallbackErrors=[];r.on('BLOCKS_ERROR',e=>window.__bwCallbackErrors.push(String(e)));});
  await page.getByRole('tab',{name:'Code',exact:true}).click();
  const editor=page.locator('[data-testid="bw-code-editor"] .cm-content');await editor.waitFor({state:'visible'});
  await page.getByTestId('bw-device-select').selectOption('arcade');
- await page.waitForFunction(()=>window.__brickwrightStore.getState().scratchGui.vm.runtime.bwDeviceId==='arcade');
+ await page.waitForFunction(()=>window.__crispwrightStore.getState().scratchGui.vm.runtime.bwDeviceId==='arcade');
  const project=makeCodeProjectFile({'main.ts':CALLBACK_COMPLETION_SOURCE,'pxt.json':JSON.stringify({name:'Callback completion',dependencies:{device:'*','color-coded-tilemap':'*'},files:['main.ts']})},{target:'arcade',name:'Callback completion'});
  await page.getByTestId('bw-open-file').locator('input[type=file]').setInputFiles({name:'callback-completion.mkcd',mimeType:'application/json',buffer:Buffer.from(project)});
  await waitForArcadeImport(page, /Imported the Arcade game.*callback-completion/);
- const priorStage1=await page.evaluate(()=>window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage().id);
+ const priorStage1=await page.evaluate(()=>window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage().id);
  await page.getByRole('button',{name:'⇦ To blocks',exact:true}).click();
- await page.waitForFunction(id=>{const stage=window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage();return Boolean(stage && stage.id!==id);},priorStage1);
+ await page.waitForFunction(id=>{const stage=window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage();return Boolean(stage && stage.id!==id);},priorStage1);
  await waitForBlocksLoaded(page, {timeout: 30000});
- await page.waitForFunction(()=>window.__brickwrightStore.getState().scratchGui.vm.extensionManager.isExtensionLoaded('arcade'));
+ await page.waitForFunction(()=>window.__crispwrightStore.getState().scratchGui.vm.extensionManager.isExtensionLoaded('arcade'));
  await page.getByRole('tab',{name:'Blocks',exact:true}).click();await editor.waitFor({state:'hidden'});
  await page.getByTitle('Game Console',{exact:true}).click();
  await page.locator('[class*="green-flag_green-flag"]').first().click();
  for(const completed of [1,2]){
   if(completed===2)await page.getByTestId('bw-arcade-a').click();
-  await page.waitForFunction(n=>window.__brickwrightStore.getState().scratchGui.vm.runtime.targets.flatMap(t=>Object.values(t.variables)).some(v=>v.name.replace(/^Game_/,'')==='completed' && v.value===n),completed,{timeout:30000});
-  const values=await page.evaluate(()=>Object.fromEntries(window.__brickwrightStore.getState().scratchGui.vm.runtime.targets.flatMap(t=>Object.values(t.variables)).map(v=>[v.name.replace(/^Game_/,''),v.value])));
+  await page.waitForFunction(n=>window.__crispwrightStore.getState().scratchGui.vm.runtime.targets.flatMap(t=>Object.values(t.variables)).some(v=>v.name.replace(/^Game_/,'')==='completed' && v.value===n),completed,{timeout:30000});
+  const values=await page.evaluate(()=>Object.fromEntries(window.__crispwrightStore.getState().scratchGui.vm.runtime.targets.flatMap(t=>Object.values(t.variables)).map(v=>[v.name.replace(/^Game_/,''),v.value])));
   const timing = await page.evaluate(() => {
-    const runtime = window.__brickwrightStore.getState().scratchGui.vm.runtime;
+    const runtime = window.__crispwrightStore.getState().scratchGui.vm.runtime;
     const phase = runtime._arcadeFramePhase, ext = phase?.ext;
     return {wall: runtime.currentMSecs, elapsed: runtime.bwArcadeDeviceState?.elapsedMs,
       sourceTimers: ext?._sourceSceneTimers(), frameWorkerActive: ext?._sceneFrameHost?.active,
@@ -59,25 +59,25 @@ try{
  const motionProject=makeCodeProjectFile({'main.ts':motionSource,'pxt.json':JSON.stringify({name:'Elapsed clock',dependencies:{device:'*'},files:['main.ts']})},{target:'arcade',name:'Elapsed clock'});
  await page.getByTestId('bw-open-file').locator('input[type=file]').setInputFiles({name:'elapsed-clock.mkcd',mimeType:'application/json',buffer:Buffer.from(motionProject)});
  await waitForArcadeImport(page, /Imported the Arcade game.*elapsed-clock/);
- const priorStage2=await page.evaluate(()=>window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage().id);
+ const priorStage2=await page.evaluate(()=>window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage().id);
  await page.getByRole('button',{name:'⇦ To blocks',exact:true}).click();
- await page.waitForFunction(id=>{const stage=window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage();return Boolean(stage && stage.id!==id);},priorStage2);await waitForBlocksLoaded(page);
+ await page.waitForFunction(id=>{const stage=window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage();return Boolean(stage && stage.id!==id);},priorStage2);await waitForBlocksLoaded(page);
  await page.getByRole('tab',{name:'Blocks',exact:true}).click();await page.locator('[class*="green-flag_green-flag"]').first().click();
  await page.waitForFunction(()=>{
-  const vm=window.__brickwrightStore.getState().scratchGui.vm;
+  const vm=window.__crispwrightStore.getState().scratchGui.vm;
   const variables=Object.fromEntries(vm.runtime.targets.flatMap(t=>Object.values(t.variables)).map(v=>[v.name.replace(/^Game_/,''),v.value]));
   return Boolean(vm.runtime.bwArcadeDeviceState?.sprites[variables.actor]);
  });
  const motionKind=await page.evaluate(()=>{
-  const vm=window.__brickwrightStore.getState().scratchGui.vm;
+  const vm=window.__crispwrightStore.getState().scratchGui.vm;
   const variables=Object.fromEntries(vm.runtime.targets.flatMap(t=>Object.values(t.variables)).map(v=>[v.name.replace(/^Game_/,''),v.value]));
   const actor=vm.runtime.bwArcadeDeviceState.sprites[variables.actor],kind=vm.runtime._primitives.arcade_spriteKindValue({NAME:'Player'});
   if(typeof kind!=='number' || actor.kind!==kind)throw new Error('Authored motion actor must retain its registered numeric Player kind');
   window.__bwMotionPlayerKind=kind;return kind;
  });assert.equal(motionKind,1000,'selected original SpriteKind.Player');report.kindBindings={Player:motionKind};
- const measure=()=>page.evaluate(()=>{const r=window.__brickwrightStore.getState().scratchGui.vm.runtime,s=Object.values(r.bwArcadeDeviceState.sprites).find(s=>s.kind===window.__bwMotionPlayerKind);return {wall:r.currentMSecs,elapsed:r.bwArcadeDeviceState.elapsedMs,x:s.x};});
+ const measure=()=>page.evaluate(()=>{const r=window.__crispwrightStore.getState().scratchGui.vm.runtime,s=Object.values(r.bwArcadeDeviceState.sprites).find(s=>s.kind===window.__bwMotionPlayerKind);return {wall:r.currentMSecs,elapsed:r.bwArcadeDeviceState.elapsedMs,x:s.x};});
  const right=page.getByTestId('bw-arcade-right');await right.hover();await page.mouse.down();const before=await measure();
- await page.waitForFunction(start=>window.__brickwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState.elapsedMs-start>=500,before.elapsed);
+ await page.waitForFunction(start=>window.__crispwrightStore.getState().scratchGui.vm.runtime.bwArcadeDeviceState.elapsedMs-start>=500,before.elapsed);
  const after=await measure();await page.mouse.up();
  const elapsed=after.elapsed-before.elapsed,wall=after.wall-before.wall,dx=after.x-before.x;
  report.frameClock={before,after,elapsed,wall,dx};assert.ok(Math.abs(elapsed-wall)<=50,'Arcade time tracks VM wall time');

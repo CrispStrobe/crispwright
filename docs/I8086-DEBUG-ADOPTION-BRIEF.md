@@ -1,16 +1,16 @@
 # Adopting the shared event module in `i8086-debug.js`
 
 **Status:** preparation, not a lane. Written 2026-09-11 while the measurements were
-fresh, for whoever runs the lite-side adoption after the bw-board pin bump.
+fresh, for whoever runs the lite-side adoption after the cw-board pin bump.
 
 `i8086-debug.js` is the only debug target in either repo that hand-rolls its own
 debug-event publication. `m6502-debug.js` and `z80-debug.js` here already call
 `installInstructionDebugEvents`; so does `avr8js-adapter.js`. Upstream's copy of
-this file adopted it at bw-board `6948aff`, so after the pin bump lite will be
+this file adopted it at cw-board `6948aff`, so after the pin bump lite will be
 carrying a local reimplementation of a module it vendors.
 
 Every count below was measured, not estimated. Re-derive them at the pin you
-actually bump to — this was taken against lite `44c83c67d` and bw-board master
+actually bump to — this was taken against lite `44c83c67d` and cw-board master
 after `002fe55`.
 
 ---
@@ -44,7 +44,7 @@ nothing in lite currently expects a wrapper to exist.
 Both sides are correct for themselves. Take both halves or neither.
 
 *(Historical note that completes the chain: upstream's wrapping was installed on a
-throwaway object literal until bw-board `03a3eff` — the factory passed
+throwaway object literal until cw-board `03a3eff` — the factory passed
 `{machine: adapter.machine}`, so the wrapper never reached the real adapter.
 Upstream's early-return-without-publish only became correct when that landed.)*
 
@@ -99,7 +99,7 @@ captureRegisters / captureInstruction   // via machine._architecturalRegisters()
 - **`lastRetiredPcBefore`** existed to set `pendingStep.entered` only when the call
   itself retired. That refinement was ported upstream, mutated, found to red
   nothing once the step-over halt requires `cpu.pc === returnAddr`, and dropped
-  (bw-board `173e38f`). Do not port it here either; delete the symbol.
+  (cw-board `173e38f`). Do not port it here either; delete the symbol.
 - **`syncWriteTrap`'s fact publication** (the `publishDebugEvent` call inside it)
   goes with the deletion. The trap itself stays — it is the write *watchpoint*.
 - **`step`'s six bare `syncEventHooks()` calls** exist because lite hand-rolls the
@@ -117,7 +117,7 @@ captureRegisters / captureInstruction   // via machine._architecturalRegisters()
 - **`capabilities().events` must list what is actually published.** Upstream's is
   `['instruction', 'memory', 'port']` — deliberately *without* `interrupt`,
   because declaring a kind nothing publishes restores the claim without the fact.
-  See bw-board `002fe55`.
+  See cw-board `002fe55`.
 - **Instruction fetches now appear in the memory stream.** Ruled 2026-09-11: they
   stay *out*, suppression to be declared at the wrap site in the module. Until
   that lands, expect fetch reads in the stream and do not widen any lite contract

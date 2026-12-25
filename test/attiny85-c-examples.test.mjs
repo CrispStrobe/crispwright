@@ -5,7 +5,7 @@ import {mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import test from 'node:test';
-import {createDebugTarget} from 'bw-board';
+import {createDebugTarget} from 'cw-board';
 import {requestSketchBuild} from '../overlay/scratch-gui/src/lib/bw-debug/arduino-sketch.js';
 import {examplesForCode, matchesCodeExampleScope} from '../overlay/scratch-gui/src/lib/code-example-library.js';
 

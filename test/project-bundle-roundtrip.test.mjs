@@ -125,12 +125,12 @@ describe('save-what-you-see and the widgets key (2026-08-25)', () => {
         };
         global.CustomEvent = class { constructor(type) { this.type = type; } };
         try {
-            const {attachBrickwrightState} =
+            const {attachCrispwrightState} =
                 await import('../overlay/scratch-gui/src/lib/bw-project-bundle.js');
             const blob = {
                 arrayBuffer: async () => (await makeSb3()).buffer
             };
-            const out = await attachBrickwrightState(blob);
+            const out = await attachCrispwrightState(blob);
             assert.deepEqual(events, ['bw-project-bundle-collect'],
                 'the flush event fires exactly once, before collection');
             const zip = await JSZip.loadAsync(
@@ -147,7 +147,7 @@ describe('save-what-you-see and the widgets key (2026-08-25)', () => {
 
     test('a controller panel round-trips through the bw-ctl-widgets key', async () => {
         const {ControllerPanel} =
-            await import('bw-board/controller.js');
+            await import('cw-board/controller.js');
         const panel = new ControllerPanel();
         const w = panel.addWidget('speed', 'slider', {min: 0, max: 255}, {x: 10, y: 20});
         w.binding = {kind: 'pin', pin: 'P1.0'};

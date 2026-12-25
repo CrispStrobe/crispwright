@@ -8,7 +8,7 @@ const maxLoadPerCpu = Number.isFinite(configured) && configured > 0 ? configured
 
 if (normalized > maxLoadPerCpu) {
     console.error([
-        'Brickwright build deferred: system load is too high.',
+        'CrispWright build deferred: system load is too high.',
         `Load averages: ${oneMinute.toFixed(2)} ${fiveMinute.toFixed(2)} ${fifteenMinute.toFixed(2)}`,
         `Logical CPUs: ${cpuCount}; one-minute load per CPU: ${normalized.toFixed(2)}`,
         `Allowed load per CPU: ${maxLoadPerCpu.toFixed(2)}`,

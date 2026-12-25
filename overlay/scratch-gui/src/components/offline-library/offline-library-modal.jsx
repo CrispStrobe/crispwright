@@ -1,4 +1,4 @@
-// Brickwright offline asset-library dialog (native app only). Self-contained —
+// CrispWright offline asset-library dialog (native app only). Self-contained —
 // a fixed overlay with its own state, no dependency on scratch-gui's Modal API,
 // so it can't break the shared web build. Drives lib/offline-assets.js: download
 // the costume/sound/backdrop library to the local cache (fetched from Scratch's

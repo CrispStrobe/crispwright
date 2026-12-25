@@ -1,7 +1,7 @@
 // The host half of the keyboard: browser key -> set-1 scancode -> runner.keyIn.
 //
 // The machine has had the hardware since the support-chip lane wired the 8255
-// to the PIC, and the debug target has exposed keyIn() since bw-board 6c0b9f1.
+// to the PIC, and the debug target has exposed keyIn() since cw-board 6c0b9f1.
 // This is the piece that makes a person able to type: the map, the make/break
 // discipline, and the capability gate that decides whether a keyboard is
 // offered at all.
@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..');
 const vdp = readFileSync(resolve(repo,
-    'node_modules/bw-circuit-ui/src/components/VdpScreen.jsx'), 'utf8');
+    'node_modules/cw-circuit-ui/src/components/VdpScreen.jsx'), 'utf8');
 const runner = readFileSync(resolve(repo,
     'overlay/scratch-gui/src/lib/bw-debug/debug-runner.js'), 'utf8');
 const panel = readFileSync(resolve(repo,

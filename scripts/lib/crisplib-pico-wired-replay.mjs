@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import assert from 'node:assert/strict';
-import {BoardImpl} from 'bw-board/board.js';
-import {registerAllDevices} from 'bw-board/register-all.js';
-import {inferNetlist, checkWiring} from 'bw-board/infer-netlist.js';
-import {createRp2040jsAdapter} from 'bw-board/rp2040js-adapter.js';
-import {parseUF2, FLASH_BASE} from 'bw-board/uf2.js';
-import {getDevice} from 'bw-board/devices.js';
-import {setEngine} from 'bw-circuit-ui/engine.js';
-import {Circuit} from 'bw-circuit-ui/model/circuit.js';
+import {BoardImpl} from 'cw-board/board.js';
+import {registerAllDevices} from 'cw-board/register-all.js';
+import {inferNetlist, checkWiring} from 'cw-board/infer-netlist.js';
+import {createRp2040jsAdapter} from 'cw-board/rp2040js-adapter.js';
+import {parseUF2, FLASH_BASE} from 'cw-board/uf2.js';
+import {getDevice} from 'cw-board/devices.js';
+import {setEngine} from 'cw-circuit-ui/engine.js';
+import {Circuit} from 'cw-circuit-ui/model/circuit.js';
 import {labwiredReplayFactory} from './crisplib-labwired-replay.mjs';
 
 function picoReplayFactory(bytes) {
@@ -24,8 +24,23 @@ function picoReplayFactory(bytes) {
 registerAllDevices();
 setEngine({BoardImpl, inferNetlist, checkWiring, getDevice});
 
+export function picoSramWiredReplayFactory(bytes) {
+    const data = bytes.length % 2 ? Uint8Array.of(...bytes, 0) : bytes;
+    const program = new Uint16Array(data.buffer, data.byteOffset, data.length / 2);
+    return replayOnBoard((_board, pins, serial) => {
+        const adapter = createRp2040jsAdapter({program});
+        adapter.onSerial(serial);
+        adapter.attachBoard(pins);
+        return {...adapter, free() {}};
+    });
+}
+
 export async function picoWiredReplayFactory(firmware, platform) {
     const attach = platform === 'pico' ? picoReplayFactory(firmware) : await labwiredReplayFactory(firmware, platform);
+    return replayOnBoard(attach);
+}
+
+function replayOnBoard(attach) {
     return async (data, {configure = () => {}, complete, deadlineMs, observe, onSerialLine, runToDeadline = false}) => {
         const {board, netlistError} = Circuit.fromJSON(data);
         assert.equal(netlistError, null);

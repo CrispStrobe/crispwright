@@ -6,6 +6,7 @@
  * method that calls the one below with the component as `this`; it loads this
  * chunk on the first action, and prefetches it once the tab has painted.
  */
+import {fetchExampleFile} from '../../lib/example-files.js';
 import {diagnosticErrorFields, recordDiagnostic} from '../../lib/bw-diagnostic-log.js';
 import {remoteMachineImagesAllowed, remoteToolchainsAllowed} from '../../lib/distribution-policy.js';
 import {showDebuggerOnStage} from '../../lib/bw-debug/show-debugger-on-stage.js';
@@ -13,6 +14,7 @@ import {usesScratchStage} from './code-example-view.js';
 import {ROBOT_LAB_EVENTS} from '../../lib/robot-lab-events.js';
 import {sameCodeProblemContext} from '../../lib/code-problems.js';
 import {LLVM_PRODUCER, LLVM_FILENAME, llvmProblemValue} from '../../lib/llvm-wasm/llvm-route.js';
+import {linkNrf24CircuitC, nrf24BenchPseudocode, requestNrf24CircuitBuild} from '../../lib/crisplib-radio-native.js';
 import {compileAvrWithLlvm} from '../../lib/llvm-wasm/llvm-avr.js';
 import {firmwareLineDebugInfo} from '../../lib/code-debug-info.js';
 import {codeIdeSessionFor} from '../../lib/code-ide-session.js';
@@ -1234,7 +1236,7 @@ const pseudocodeImporterActions = {
     },
 
     // Export the exact source recovered from an imported MakeCode artefact.
-    // This is deliberately not labelled as a BrickWright->UF2 compiler: edits
+    // This is deliberately not labelled as a CrispWright->UF2 compiler: edits
     // made after translation are not reverse-translated into these files.
     async exportMakeCodeSource () {
         const project = this._makeCodeProject;
@@ -1253,7 +1255,7 @@ const pseudocodeImporterActions = {
             Object.entries(project.files).forEach(([name, source]) => zip.file(name, source));
             zip.file('BRICKWRIGHT-IMPORT.txt',
                 `Recovered ${project.target} source from an imported MakeCode artefact.\n` +
-                'These are the original files, not a reverse translation of later BrickWright edits.\n' +
+                'These are the original files, not a reverse translation of later CrispWright edits.\n' +
                 (edited ?
                     'The program has been changed since it was imported, so these files no longer describe it.\n' : '') +
                 'Open the folder with the MakeCode Asset Explorer/PXT toolchain and compile for your exact board.\n');
@@ -1702,9 +1704,9 @@ ${pseudo}`;
     },
 
     async blinkCircuitConfig (family, model) {
-        const {extractMachine} = await import('bw-circuit-ui/model/machine-extract.js');
+        const {extractMachine} = await import('cw-circuit-ui/model/machine-extract.js');
         if (family === '6502') {
-            const {extract6502Machine} = await import('bw-board/m6502-extract.js');
+            const {extract6502Machine} = await import('cw-board/m6502-extract.js');
             const result = extractMachine(model, {extract6502Machine});
             const resetVector = result.regions?.some(region => region.kind === 'rom' &&
                 region.start === 0x8000 && region.end === 0xffff);
@@ -1712,7 +1714,7 @@ ${pseudo}`;
                 return {clockHz: 1000000, regions: result.regions, chips: result.chips};
             }
         } else {
-            const {extractZ80Machine} = await import('bw-board/z80-extract.js');
+            const {extractZ80Machine} = await import('cw-board/z80-extract.js');
             const result = extractMachine(model, {extractZ80Machine});
             if (result.ok && result.ports?.some(port => port.kind === 'latch' && port.at === 0)) {
                 return {clockHz: 7372800, regions: result.regions, ports: result.ports};
@@ -1903,6 +1905,7 @@ ${pseudo}`;
                 slotId: out.slotId, profile: out.profile, format: out.format,
                 ...wired6502,
                 ...(out.target === 'i8086' ? {i8086Assembly: true} : {}),
+                ...(out.target === 'i8086' && out.symbols ? {i8086Symbols: out.symbols} : {}),
                 ...(chips.length ? {chips} : {})};
             if (blinkCircuit && ['eater6502', 'z80'].includes(out.target)) {
                 const {board, config} = asmBlink;
@@ -1964,7 +1967,11 @@ ${pseudo}`;
 
     async prepareBlinkCircuit (machine, isCurrent, checkCircuit, signal) {
         const beforeInstall = checkCircuit || this.captureBlinkCircuitDrawing();
-        const response = await fetch(new URL(machine.circuit, document.baseURI), {signal});
+        // An examples/ circuit is packed per folder (lib/example-files.js); the other
+        // benches (static/code-examples/asm-blink/...) are ordinary files.
+        const response = machine.circuit.startsWith('examples/') ?
+            await fetchExampleFile(machine.circuit, {signal}) :
+            await fetch(new URL(machine.circuit, document.baseURI), {signal});
         if (!response.ok) throw new Error(`Circuit HTTP ${response.status}`);
         const data = await response.json();
         if (!isCurrent()) return null;
@@ -2237,7 +2244,7 @@ ${pseudo}`;
      * local compiler or no C on this device at all.
      *
      * SmallerC (BSD-2, compiled to WASM) emits NASM `bits 16`;
-     * `bw-board/i8086-asm.js` grew a NASM front end; `requestCBuild` is the
+     * `cw-board/i8086-asm.js` grew a NASM front end; `requestCBuild` is the
      * one place that decides those two are what an `i8086` C build means. The
      * image then travels the SAME `bw-asm-rom-ready` → circuit-tab →
      * debug-panel path that ▶ Assemble & Run and ▶ Run on 8086 use. Nothing
@@ -2504,6 +2511,48 @@ ${pseudo}`;
         this.setState({busy: false, status: this.L.runCZ80Built(detail.rom.length)});
     },
 
+    async runNativeNrf24 () {
+        const {lang} = this.state;
+        const device = this.codeDevice();
+        const source = this.activeCode();
+        if (!this.nrf24NativeRunAvailable() || this.state.busy || this.state.running) return;
+        const circuit = this.activeNativeNrf24Circuit();
+        if (!circuit) {
+            this.setState({status: this.L.runSketchRefused(
+                'Open a wired nRF24 circuit for the selected board first.')});
+            return;
+        }
+        const build = this.beginCodeCBuild(() => this.activeCode());
+        if (!build) return;
+        this._codeBuild.stopOnCodeStop = true;
+        this.setState({busy: true, status: this.L.flashCompiling, output: null});
+        let detail;
+        try {
+            let code = source;
+            if (lang === 'pseudocode') {
+                const SB3Creator = (await this.lib()).default;
+                if (!build.current()) { build.finish(); return; }
+                const creator = new SB3Creator();
+                creator.parse(source);
+                if (creator.warnings.length) throw new Error(creator.warnings.join('\n'));
+                code = creator.generateC(creator.project, {device});
+            }
+            detail = await requestNrf24CircuitBuild({source: code, device,
+                compile: (program, target, format, language, options) =>
+                    this.hostedCompileC(program, target, format, language, options, build.signal)});
+            if (build.current()) circuit.check();
+        } catch (error) {
+            if (build.finish()) this.setState({busy: false, output: error.log || null,
+                status: this.L.runSketchRefused(error.message)});
+            return;
+        }
+        if (!build.finish()) return;
+        detail.firmware = {...detail.firmware, wiredBoard: circuit.board,
+            wiredCircuitCurrent: circuit.isCurrent, focusController: false};
+        showCircuitDebugger();
+        this.deliverAssembly(detail, null, '');
+    },
+
     async runSketchOnAvr (mode) {
         // 'llvm' (LLVM-07) builds with the installed CrispLLVM pack; anything else,
         // including a click event, is the hosted sketch build.
@@ -2610,7 +2659,7 @@ ${pseudo}`;
     /**
      * Compile BASIC and run it on a REAL booted MS-DOS 2.0 kernel (not the fast
      * INT 21h service bench): the same requestBasicBuild produces the .COM, the
-     * browser-safe FAT12 injector (bw-board/dos-fat-inject) drops it as PROG.COM
+     * browser-safe FAT12 injector (cw-board/dos-fat-inject) drops it as PROG.COM
      * onto a copy of the prebuilt MIT MS-DOS 2.0 boot image (a static asset), and
      * the DOS bench boots that disk — the boot sector loads IO.SYS -> MSDOS.SYS
      * -> COMMAND.COM, which runs PROG from AUTOEXEC.BAT. Nothing here touches
@@ -2638,7 +2687,7 @@ ${pseudo}`;
         let disk;
         try {
             const [inj, res] = await Promise.all([
-                import(/* webpackChunkName: "bw-debug-i8086" */ 'bw-board/dos-fat-inject.js'),
+                import(/* webpackChunkName: "bw-debug-i8086" */ 'cw-board/dos-fat-inject.js'),
                 fetch('static/dos/msdos200-base.img', {signal: build.signal}),
             ]);
             if (!build.current()) { build.finish(); return; }
@@ -2672,7 +2721,7 @@ ${pseudo}`;
      * .EXE (media-lab project `ubasic-dos`, shipped here as static/roms/ubasic.exe).
      *
      * The mechanism is dos-compile.js: `runDosToolchain('ubasic', …)` mounts the
-     * user's program as PROG.BAS on the DOS disk, runs UBASIC.EXE on the bw-board
+     * user's program as PROG.BAS on the DOS disk, runs UBASIC.EXE on the cw-board
      * 8086 DOS service bench (INT 21h file I/O), and the interpreter reads PROG.BAS
      * and PRINTS as it runs. Being an interpreter it produces no output FILE, so
      * the screen comes back on the compile stage. The interpreter needs the 80186
@@ -3468,9 +3517,10 @@ ${pseudo}`;
         else signal?.addEventListener('abort', abort, {once: true});
         const timer = setTimeout(() => controller.abort(new Error('The compiler did not respond within 60 seconds.')), 60000);
         try {
+            const linked = language === 'c' ? await linkNrf24CircuitC(code, target, {signal: controller.signal}) : code;
             const res = await fetch(unoBasic ? crispBasicAvrEndpoint : 'https://stc-compiler.vercel.app/compile', {
                 method: 'POST', headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({code, language, target, format, ...extra}), signal: controller.signal
+                body: JSON.stringify({code: linked, language, target, format, ...extra}), signal: controller.signal
             });
             const out = await res.json();
             if (!out.success) {
@@ -3748,7 +3798,7 @@ ${pseudo}`;
             // someone actually runs with the simulated-board driver, and the bundle is
             // already large enough that everything optional should stay out of the entry.
             const {BoardImpl, inferNetlist} =
-                await import(/* webpackChunkName: "bw-board" */ 'bw-board');
+                await import(/* webpackChunkName: "cw-board" */ 'cw-board');
             const stc = this.currentStc();
             if (!stc || !(stc.pins || []).length) {
                 buf.push('simulated board: the project declares no PINs, so there is nothing to wire.\n');
@@ -4632,7 +4682,8 @@ ${pseudo}`;
         const source = this.activeCode();
         if ((device && device !== compilerDevice) || this.state.busy || this.state.running || !source.trim()) return;
         if (lang === 'pascal' && ['gpascal', 'pascal-p5'].includes(this.state.codeDocument?.pascal?.engine)) return;
-        const refusal = lang === 'pascal' && pascalRouteRefusal(this.state.codeDocument, device, platform, this.state.pascalC89Available);
+        const refusal = lang === 'pascal' && pascalRouteRefusal(this.state.codeDocument, device || compilerDevice, platform,
+                this.state.pascalC89Targets ?? this.state.pascalC89Available);
         if (refusal) {
             this.setState({status: refusal});
             return;
@@ -4734,8 +4785,17 @@ ${pseudo}`;
                     {isCurrent: () => this._libraryBuild === build && current()});
             } else if (lined) {
                 await this.runAckEmDebug(route, image, {source, lang, selection, signal: build.signal, current, pascalDebug});
+            } else if (route.cpmConsole) {
+                const {runAckCpmConsole} = await import('../../lib/bw-lang/ack-cpm-console.js');
+                if (!current()) return;
+                const {stdout, stderr, exitCode} = await runAckCpmConsole(image, {signal: build.signal});
+                if (!current()) return;
+                const decoder = new TextDecoder();
+                this.setState({output: decoder.decode(stdout) + decoder.decode(stderr) || this.L.codeNoOutput});
+                if (exitCode !== 0) throw new Error(`${route.label} exited with status ${exitCode}.`);
             } else if (format === 'elf' || ['mcs51', 'pdpv7'].includes(route.platform) || isAckEm(route.platform)) {
-                const fullEm = (route.platform === 'em44' && Boolean(pascalProvider)) ||
+                const fullEm = keepConsole ||
+                    (route.platform === 'em44' && Boolean(pascalProvider)) ||
                     (crispBasicEmTargets.includes(route.platform) && compiledBasicTarget(source) === route.platform);
                 await this.runAckConsole(fullEm ? {...route, fullEm} : route, image, build.signal, current);
             } else if (route.guest) {
@@ -5225,7 +5285,7 @@ ${document.code}` : document.code;
         const source = this.activeCode();
         if (!source.trim() || this.basicGenerationPlaceholder(source)) return;
         const format = route.device ? ackArtifactFormat(route) : 'em';
-        const label = crispBasicConsoleLabel(target);
+        const label = crispBasicConsoleLabel(target, this.props.locale);
         const codeRoute = this._codeRunRoute;
         const vm = this.props.vm;
         const controller = new AbortController();
@@ -5474,7 +5534,7 @@ ${document.code}` : document.code;
             this.stopCrispBasic();
         };
         const circuitEvents = circuit && typeof window !== 'undefined' ?
-            ['bw-circuit-changed', 'bw-board-ready', 'bw-project-bundle-loaded', 'bw-settings-change',
+            ['bw-circuit-changed', 'cw-board-ready', 'bw-project-bundle-loaded', 'bw-settings-change',
                 'bw-stop-all', 'bw-power-off', 'bw-green-flag',
                 ...(circuit.cad ? ['bw-cad-circuit-bindings-changed', 'bw-cad-toggle', 'bw-cad-simulation-interrupt'] : [])] : [];
         for (const name of circuitEvents) window.addEventListener(name, pendingCircuitChange);
@@ -5643,7 +5703,7 @@ ${document.code}` : document.code;
     },
 
     /**
-     * Run a Brickwright I/O CrispBASIC artifact against the loaded Arduino Uno
+     * Run a CrispWright I/O CrispBASIC artifact against the loaded Arduino Uno
      * circuit: the worker's pin calls reach the circuit solver through the
      * shared CrispBASIC circuit session, and output shows in Controller.
      */
@@ -7237,9 +7297,11 @@ ${document.code}` : document.code;
                 if (!isCurrent()) return;
             }
             if (example.circuitPath) {
-                const path = example.circuitPath.startsWith('examples/') ? example.circuitPath :
-                    `static/code-examples/${example.circuitPath}`;
-                const response = await fetch(path, {signal: request.controller.signal});
+                const fromExamples = example.circuitPath.startsWith('examples/');
+                const path = fromExamples ? example.circuitPath : `static/code-examples/${example.circuitPath}`;
+                // Example circuits ship packed per folder (lib/example-files.js).
+                const response = fromExamples ? await fetchExampleFile(path, {signal: request.controller.signal}) :
+                    await fetch(path, {signal: request.controller.signal});
                 if (!isCurrent()) return;
                 if (!response.ok) throw new Error(`Circuit HTTP ${response.status}`);
                 let data = await response.json();
@@ -7257,6 +7319,8 @@ ${document.code}` : document.code;
                             crispBasicBenchSource(bench, false, repeat, exampleMachine) :
                             emCircuitBenchSource(example.language, bench, false, repeat, exampleMachine);
                         example = {...example, source};
+                    } else if (example.language === 'pseudocode' && bench === 'nrf24') {
+                        example = {...example, source: nrf24BenchPseudocode(exampleMachine)};
                     }
                 }
                 const ownsCircuit = await this.applyMachineCircuit(data, {isCurrent, galleryRequest});
@@ -7315,7 +7379,7 @@ ${document.code}` : document.code;
                 profiles: {[machine || 'scratch-stage']: nextRunProfile}
             } : undefined;
             const document = createCodeDocument({lang: language, code: source, target: machine,
-                runtime: example.crispLibCircuit ? 'crisplib-circuit' : this.codeRuntimeFor(language, machine),
+                runtime: example.crispLibCircuit && language !== 'pseudocode' ? 'crisplib-circuit' : this.codeRuntimeFor(language, machine),
                 generationOptions: options, pascal});
             const retained = retainPascalExampleDrafts(document, this.state.codeDocument);
             const editor = this.withRetainedDrafts(this.codeDocumentState(retained), this.state, language, machine);
@@ -7338,7 +7402,7 @@ ${document.code}` : document.code;
                 langMenuOpen: false, emptyTabOffer: null, conversionReport: null,
                 basicEdition: null, ...resourceState
             })) return;
-            if (language === 'pseudocode' && !(machinePseudocodeProfileFor(machine) && example.circuitId) && /^[ 	]*(?:PIN|PART)\s+/im.test(source) &&
+            if (language === 'pseudocode' && !example.crispLibCircuit && !(machinePseudocodeProfileFor(machine) && example.circuitId) && /^[ 	]*(?:PIN|PART)\s+/im.test(source) &&
                 !await this.compileCodeExample(request, {preserveHistory: true})) return;
             if (!sketchBench && !example.circuitPath && !example.circuitId) {
                 await this.retireStaleTrainers(machine, isCurrent);

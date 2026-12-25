@@ -244,7 +244,7 @@ The integration branch adopts sb3-creator
 `8ba3508eab2ad99b9d9a6478c9a45a7200ca4fde` after upstream PR59 merged.
 Rotation properties and `sprite.data` have bidirectional dialect words and
 native blocks/runtime/export. Focused tests exercise pinned original PXT,
-Brickwright VM, exported compilation/reimport, and SB3 save/load/restart.
+CrispWright VM, exported compilation/reimport, and SB3 save/load/restart.
 Data preserves array/Image/Sprite references; arbitrary object member access
 remains a named conversion gap. Rotation rendering gathers only visible pixels,
 including extremely large logical sprites; exact viewport pixels are compared
@@ -289,7 +289,7 @@ zero partial results alone cannot establish full runtime or authoring parity.
 
 ## Native authoring closure contract
 
-The user's requested capability is native Brickwright authoring as well as
+The user's requested capability is native CrispWright authoring as well as
 conversion: supported MakeCode functionality must be reachable in pseudocode,
 editable Blocks and appropriate graphics/resource controls, then run in Lite
 and export as an editable original MakeCode project. A TypeScript-only import,

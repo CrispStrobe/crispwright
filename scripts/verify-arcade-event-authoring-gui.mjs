@@ -66,14 +66,14 @@ const fresh = async () => {
     artifacts.attach(tab);
     await tab.addInitScript(() => { localStorage.clear(); sessionStorage.clear(); localStorage.setItem('bw-starter-v1-complete', '1'); localStorage.setItem('bw-right-pane-hidden', '0'); });
     await tab.goto(base, {waitUntil: 'domcontentloaded', timeout: 90000});
-    await tab.waitForFunction(() => !!window.__brickwrightStore?.getState()?.scratchGui?.vm, null, {timeout: 60000});
-    await tab.evaluate(() => { window.__bwEventErrors = []; window.__brickwrightStore.getState().scratchGui.vm.runtime.on('BLOCKS_ERROR', error => window.__bwEventErrors.push(String(error))); });
+    await tab.waitForFunction(() => !!window.__crispwrightStore?.getState()?.scratchGui?.vm, null, {timeout: 60000});
+    await tab.evaluate(() => { window.__bwEventErrors = []; window.__crispwrightStore.getState().scratchGui.vm.runtime.on('BLOCKS_ERROR', error => window.__bwEventErrors.push(String(error))); });
     return tab;
 };
 const apply = async () => {
-    const prior = await page.evaluate(() => window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage()?.id);
+    const prior = await page.evaluate(() => window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage()?.id);
     await page.getByRole('button', {name: /To blocks/}).first().click();
-    await page.waitForFunction(id => { const next = window.__brickwrightStore.getState().scratchGui.vm.runtime.getTargetForStage()?.id; return Boolean(next && next !== id); }, prior);
+    await page.waitForFunction(id => { const next = window.__crispwrightStore.getState().scratchGui.vm.runtime.getTargetForStage()?.id; return Boolean(next && next !== id); }, prior);
     await waitForBlocksLoaded(page);
     await page.getByRole('tab', {name: 'Blocks', exact: true}).click();
     await page.waitForFunction(() => window.Blockly?.getMainWorkspace()?.getAllBlocks(false).some(block => block.type === 'arcade_raiseControlEvent'));
@@ -127,12 +127,12 @@ const editMenu = async (spec, choice, required) => {
     report.journeys.push({action: 'visible dropdown edit', opcode: spec.opcode, choice, labels});
 };
 const observe = () => page.evaluate(() => {
-    const vm = window.__brickwrightStore.getState().scratchGui.vm;
+    const vm = window.__crispwrightStore.getState().scratchGui.vm;
     const variables = Object.fromEntries(vm.runtime.targets.filter(t => t.isOriginal).flatMap(t => Object.values(t.variables)).map(v => [v.name.replace(/^(?:Game_)+/, ''), v.value]));
     return {variables, errors: window.__bwEventErrors};
 });
 const waitSample = sample => page.waitForFunction(sample => {
-    const variables = Object.fromEntries(window.__brickwrightStore.getState().scratchGui.vm.runtime.targets.filter(t => t.isOriginal).flatMap(t => Object.values(t.variables)).map(v => [v.name.replace(/^(?:Game_)+/, ''), v.value]));
+    const variables = Object.fromEntries(window.__crispwrightStore.getState().scratchGui.vm.runtime.targets.filter(t => t.isOriginal).flatMap(t => Object.values(t.variables)).map(v => [v.name.replace(/^(?:Game_)+/, ''), v.value]));
     return Object.entries(sample).every(([key, value]) => variables[key] === value);
 }, sample);
 const compareFrame = async original => {
@@ -163,7 +163,7 @@ const cycle = async (label, options, files) => {
     report.samples.push({label, initial, pressed, initialFrame, pressedFrame}); await page.getByTitle('Stop', {exact: true}).first().click();
 };
 const paletteCreate = async () => {
-    await page.evaluate(() => window.__brickwrightStore.getState().scratchGui.vm.runtime.bwButtonCallbacks.ARCADE_PALETTE_advanced()); // raiseControlEvent is a hidden "show more" block
+    await page.evaluate(() => window.__crispwrightStore.getState().scratchGui.vm.runtime.bwButtonCallbacks.ARCADE_PALETTE_advanced()); // raiseControlEvent is a hidden "show more" block
     await page.locator('.scratchCategoryId-arcade').click();
     let point;
     for (let attempt = 0; attempt < 80; attempt++) {
@@ -197,7 +197,7 @@ try {
     // Retargeting loads a new project asynchronously. Wait for its visible
     // completion before opening a file owned by that new stage.
     await waitForBlocksLoaded(page, {timeout: 60000});
-    await page.waitForFunction(() => window.__brickwrightStore?.getState()?.scratchGui?.vm?.runtime?.bwDeviceId === 'arcade' && document.querySelector('[data-testid="bw-open-file"] input[type=file]')?.disabled === false);
+    await page.waitForFunction(() => window.__crispwrightStore?.getState()?.scratchGui?.vm?.runtime?.bwDeviceId === 'arcade' && document.querySelector('[data-testid="bw-open-file"] input[type=file]')?.disabled === false);
     await openFile(fixture); await apply();
     const blockTypes = await page.evaluate(() => window.Blockly.getMainWorkspace().getAllBlocks(false).map(b => b.type));
     for (const opcode of ['arcade_allocateControlEventSource','arcade_registerControlEvent','arcade_whenRegisteredControlEvent','arcade_raiseControlEvent','arcade_waitControlEvent','arcade_setControllerConnected','arcade_registerMultiplayerConnection','arcade_whenRegisteredMultiplayerConnection']) assert.ok(blockTypes.includes(opcode), `${opcode} is a real imported block`);
@@ -220,7 +220,7 @@ try {
     const bytes = await readFile(archive), zip = await JSZip.loadAsync(bytes); assert.ok(zip.file('project.json')); report.sb3 = {sha256: digest(bytes), bytes: bytes.length};
     await artifacts.drain(); await page.context().close(); page = await fresh(); await page.getByText('File', {exact: true}).first().click();
     const chooser = page.waitForEvent('filechooser'); await page.getByText('Load from your computer', {exact: true}).click(); await (await chooser).setFiles(archive);
-    await page.waitForFunction(() => typeof window.__brickwrightStore.getState().scratchGui.vm.runtime._primitives.arcade_raiseControlEvent === 'function');
+    await page.waitForFunction(() => typeof window.__crispwrightStore.getState().scratchGui.vm.runtime._primitives.arcade_raiseControlEvent === 'function');
     await cycle('fresh-SB3-reopen', finalOptions, finalFiles);
     await codeTab(); await page.getByRole('button', {name: /From blocks/}).first().click();
     await page.waitForFunction(() => {

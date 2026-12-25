@@ -1,8 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 
-import {projectSchematic} from 'bw-circuit-ui/model/schematic-projection.js';
-import {netsFromWires} from 'bw-circuit-ui/model/schematic-svg.js';
+import {projectSchematic} from 'cw-circuit-ui/model/schematic-projection.js';
+import {netsFromWires} from 'cw-circuit-ui/model/schematic-svg.js';
 
 test('schematic shows the implicit ground reference when no GND part is placed', () => {
     const parts = [
@@ -19,13 +19,8 @@ test('schematic shows the implicit ground reference when no GND part is placed',
     ];
 
     const projection = projectSchematic(parts, nets);
-    const gnd = projection.symbols.find(symbol => symbol.id === '__implicit_gnd__');
-    assert.ok(gnd, 'implicit GND symbol should be projected');
-    assert.equal(gnd.kind, 'gnd');
-    assert.equal(gnd.pins[0].netId, 'net_gnd');
-    assert.ok(projection.wires.some(wire => wire.netId === 'net_gnd') ||
-        projection.netLabels.some(label => label.netId === 'net_gnd'),
-    'ground net is drawn directly or as repeated labels when a direct route would cross a symbol');
+    const portNetIds = new Set(projection.netLabels.filter(label => label.port === 'gnd').map(label => label.netId));
+    assert.deepEqual([...portNetIds], ['net_gnd'], 'ground ports must mark the negative rail only');
 });
 
 test('schematic connects board sidecar pins to canonical engine nets', () => {

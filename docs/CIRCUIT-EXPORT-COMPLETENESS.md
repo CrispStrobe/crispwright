@@ -17,17 +17,17 @@ at one reviewed upstream commit, not a succession of half-vendored snapshots.
 | checkpoint | remote evidence | state |
 | --- | --- | --- |
 | claim and contract | Lite `a6edb82f9` | complete |
-| view-independent owner | bw-circuit-ui `bf74620` | complete |
-| trace downloads | bw-circuit-ui `cbfd331` | complete |
-| deterministic Circuitikz | bw-circuit-ui `9cc6a3f` | complete |
-| cross-view browser bytes | bw-circuit-ui `9b3abdb` | complete |
+| view-independent owner | cw-circuit-ui `bf74620` | complete |
+| trace downloads | cw-circuit-ui `cbfd331` | complete |
+| deterministic Circuitikz | cw-circuit-ui `9cc6a3f` | complete |
+| cross-view browser bytes | cw-circuit-ui `9b3abdb` | complete |
 | Lite vendor and consumer | Lite `f9f997008` | complete |
 | deployed artifact proof | Lite `496db0d76`..`83214cb13`; Pages `f9f997008` | complete |
 
 ## Production evidence
 
 GitHub Pages deployment `6182391235` published Lite `f9f997008`, the exact
-product commit that pins bw-circuit-ui `9b3abdb07401700c669471c4aca18c54bc9cdc16`.
+product commit that pins cw-circuit-ui `9b3abdb07401700c669471c4aca18c54bc9cdc16`.
 The later Lite commits only add, strengthen and wire the acceptance proof.
 
 The coordinator ran the corrected proof against the live Pages URL and

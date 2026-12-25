@@ -60,11 +60,11 @@ const runOperatingPoint = async designer => {
     await result.waitFor({state: 'visible', timeout: 10000});
     const text = await result.innerText();
     for (const expected of [
-        // Descriptor snapshot of bw-board's solver device coverage. Grew when the
-        // bw-board pin bump (a031fbea) pulled in the NPN level-1 / NMOS / PMOS
-        // small-signal model work (already green on bw-board master): the list
+        // Descriptor snapshot of cw-board's solver device coverage. Grew when the
+        // cw-board pin bump (a031fbea) pulled in the NPN level-1 / NMOS / PMOS
+        // small-signal model work (already green on cw-board master): the list
         // gained z-q-m and the -z-npn-level1-nmos-pmos suffix. Grew again on the
-        // bump to 00af429e, which admitted the LED operating point (bw-board
+        // bump to 00af429e, which admitted the LED operating point (cw-board
         // 157caed0 — mna.js already treats led and diode as one junction, and
         // operatingPoint() now stops refusing 'led' by kind): the device list
         // gained -led- after r-c-l-d, and the model list gained -led- after

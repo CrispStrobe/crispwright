@@ -8,7 +8,7 @@ import {runDosProgram} from '../overlay/scratch-gui/src/lib/bw-debug/dos-compile
 import {loadAckCompiler} from './helpers/ack-wasm-package.mjs';
 
 const expected = new Map([
-    ['greeting', ['Hello, Brickwright!']],
+    ['greeting', ['Hello, CrispWright!']],
     ['rectangle-area', ['42']],
     ['count-up', ['1', '2', '3', '4', '5']],
     ['count-down', ['5', '4', '3', '2', '1', 'Go!']],
