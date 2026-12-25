@@ -162,11 +162,11 @@ runtime pin after this signing step and rebuild with that pin. The receipt's
 runtime-pin check covers the package before Apple's TestFlight re-signing;
 launching the installed TestFlight simulator was not tested in this delivery.
 
-## CrispCAD 0.1.0: document version 105, sketcher, curves in space, faces with their own colour (25 December 2026)
+## CrispCAD 0.2.0: document version 109, sketcher, curves in space, work on single faces (25 December 2026)
 
-The CAD tab pins CrispCAD `54b89e088b416c208612ab85d899b2e34ddbc282`, the commit of its release 0.1.0 (previously `5b8bd75acbe923ba2a49674e7686f9cfb4bbb3b4`; document version 105,
+The CAD tab pins CrispCAD `560901b8aed5d4ca059a54a07ad063df9b699ae5`, the commit of its release 0.2.0 (previously `5b8bd75acbe923ba2a49674e7686f9cfb4bbb3b4`; document version 109,
 exact kernel 0.1.25). New for users: a sketcher with rules and sizes on planes, flat and curved faces that snaps to other bodies; curves in space, laid onto bodies, where two bodies meet or along edges, with
-pipes along them; lofts between faces and closed to a ring; finishes and colours of single faces; tools that stay after a cut; and copy, paste, duplicate and delete in the main bar. Designs of older versions open and
+pipes along them; lofts between faces and closed to a ring; finishes and colours of single faces; domes, split and replaced faces; moving a hole, pocket or boss of a finished body; a hole table on drawings; tools that stay after a cut; and copy, paste, duplicate and delete in the main bar. Designs of older versions open and
 save as before; an edit raises a design only when it adds something its version cannot hold. All details: [CrispCAD history](https://github.com/CrispStrobe/CrispCAD/blob/main/docs/HISTORY.md).
 The DWG worker changed; the browser test file made with it is byte for byte the one from before.
 

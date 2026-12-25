@@ -1,11 +1,11 @@
-import { k as tt, l as nt, o as Ke, D as st, I as Ge, t as Re, q as _e } from "./geometry.worker-BPPNxvyh.js";
+import { l as tt, o as nt, q as Ke, D as st, I as Ge, t as Re, r as _e } from "./geometry.worker-skFFoE_q.js";
 function Et(e, s = 1) {
   const w = Ke * s;
-  return e.map(({ c: m, v: l, p: c }) => {
+  return e.map(({ c: m, v: l, p: r }) => {
     const n = new Array(9);
     for (let h = 0; h < 3; h++)
       n[h * 3] = l[h * 3] * w, n[h * 3 + 1] = l[h * 3 + 2] * w, n[h * 3 + 2] = -l[h * 3 + 1] * w;
-    return { c: m, v: n, p: c };
+    return { c: m, v: n, p: r };
   });
 }
 function It(e) {
@@ -16,11 +16,11 @@ function It(e) {
   return { min: s, max: w, size: w.map((m, l) => m - s[l]) };
 }
 function ie(e) {
-  const s = e[3] - e[0], w = e[4] - e[1], m = e[5] - e[2], l = e[6] - e[0], c = e[7] - e[1], n = e[8] - e[2], h = w * n - m * c, p = m * l - s * n, d = s * c - w * l, v = Math.hypot(h, p, d);
+  const s = e[3] - e[0], w = e[4] - e[1], m = e[5] - e[2], l = e[6] - e[0], r = e[7] - e[1], n = e[8] - e[2], h = w * n - m * r, p = m * l - s * n, d = s * r - w * l, v = Math.hypot(h, p, d);
   return v === 0 ? null : [h / v, p / v, d / v, v / 2];
 }
 function ot(e, s) {
-  const w = /* @__PURE__ */ new Map(), m = [], l = [], c = (n, h, p) => {
+  const w = /* @__PURE__ */ new Map(), m = [], l = [], r = (n, h, p) => {
     const d = Math.round(n / s), v = Math.round(h / s), i = Math.round(p / s);
     for (let t = -1; t <= 1; t++)
       for (let u = -1; u <= 1; u++)
@@ -40,7 +40,7 @@ function ot(e, s) {
     return o || w.set(a, o = []), o.push(f), f;
   };
   for (const n of e) {
-    const h = c(n.v[0], n.v[1], n.v[2]), p = c(n.v[3], n.v[4], n.v[5]), d = c(n.v[6], n.v[7], n.v[8]);
+    const h = r(n.v[0], n.v[1], n.v[2]), p = r(n.v[3], n.v[4], n.v[5]), d = r(n.v[6], n.v[7], n.v[8]);
     h === p || p === d || h === d || l.push([h, p, d, n.c]);
   }
   return { verts: m, faces: l };
@@ -49,16 +49,16 @@ const de = (e, s) => e < s ? `${e},${s}` : `${s},${e}`;
 function Se(e) {
   const s = /* @__PURE__ */ new Map();
   for (const [w, m, l] of e)
-    for (const [c, n] of [[w, m], [m, l], [l, w]])
-      s.set(de(c, n), (s.get(de(c, n)) ?? 0) + 1);
+    for (const [r, n] of [[w, m], [m, l], [l, w]])
+      s.set(de(r, n), (s.get(de(r, n)) ?? 0) + 1);
   return s;
 }
 function Qe(e, s) {
   const { verts: w } = e;
   let m = e.faces;
   for (let l = 0; l < 8; l++) {
-    const c = Se(m), n = (o, t) => c.get(de(o, t)) === 1, h = /* @__PURE__ */ new Set();
-    for (const [o, t] of c)
+    const r = Se(m), n = (o, t) => r.get(de(o, t)) === 1, h = /* @__PURE__ */ new Set();
+    for (const [o, t] of r)
       if (t === 1)
         for (const u of o.split(","))
           h.add(+u);
@@ -88,8 +88,8 @@ function Qe(e, s) {
         const k = w[x], b = [k[0] - u[0], k[1] - u[1], k[2] - u[2]], M = (b[0] * I[0] + b[1] * I[1] + b[2] * I[2]) / _;
         if (M <= 1e-6 || M >= 1 - 1e-6)
           continue;
-        const r = [b[0] - M * I[0], b[1] - M * I[1], b[2] - M * I[2]];
-        r[0] * r[0] + r[1] * r[1] + r[2] * r[2] < s * s && g.push([M, x]);
+        const c = [b[0] - M * I[0], b[1] - M * I[1], b[2] - M * I[2]];
+        c[0] * c[0] + c[1] * c[1] + c[2] * c[2] < s * s && g.push([M, x]);
       }
       return g.sort((x, k) => x[0] - k[0]).map((x) => x[1]);
     };
@@ -98,12 +98,12 @@ function Qe(e, s) {
     for (const o of m) {
       const [t, u, y, I] = o;
       let _ = null;
-      for (const [r, E, z] of [[t, u, y], [u, y, t], [y, t, u]]) {
-        if (!n(r, E))
+      for (const [c, E, z] of [[t, u, y], [u, y, t], [y, t, u]]) {
+        if (!n(c, E))
           continue;
-        const $ = i(r, E);
+        const $ = i(c, E);
         if ($.length) {
-          _ = [r, E, z, $];
+          _ = [c, E, z, $];
           break;
         }
       }
@@ -112,8 +112,8 @@ function Qe(e, s) {
         continue;
       }
       const [g, x, k, b] = _, M = [g, ...b, x];
-      for (let r = 0; r + 1 < M.length; r++)
-        a.push([M[r], M[r + 1], k, I]);
+      for (let c = 0; c + 1 < M.length; c++)
+        a.push([M[c], M[c + 1], k, I]);
       f++;
     }
     if (m = a, !f)
@@ -125,14 +125,14 @@ function Ie(e) {
   const { verts: s, faces: w } = e, m = /* @__PURE__ */ new Map(), l = (g, x) => w[g][x % 3];
   w.forEach((g, x) => {
     for (let k = 0; k < 3; k++) {
-      const b = de(l(x, k), l(x, k + 1)), M = { face: x, at: k, forward: l(x, k) < l(x, k + 1) }, r = m.get(b);
-      r ? r.push(M) : m.set(b, [M]);
+      const b = de(l(x, k), l(x, k + 1)), M = { face: x, at: k, forward: l(x, k) < l(x, k + 1) }, c = m.get(b);
+      c ? c.push(M) : m.set(b, [M]);
     }
   });
-  const c = [...m.values()].filter((g) => g.length > 2 || g.length === 2 && g[0].forward === g[1].forward);
-  if (!c.length)
+  const r = [...m.values()].filter((g) => g.length > 2 || g.length === 2 && g[0].forward === g[1].forward);
+  if (!r.length)
     return e;
-  const n = new Set(c.flatMap(([{ face: g, at: x }]) => [l(g, x), l(g, x + 1)])), h = Array.from({ length: w.length * 3 }, (g, x) => x), p = (g) => {
+  const n = new Set(r.flatMap(([{ face: g, at: x }]) => [l(g, x), l(g, x + 1)])), h = Array.from({ length: w.length * 3 }, (g, x) => x), p = (g) => {
     for (; h[g] !== g; )
       g = h[g] = h[h[g]];
     return g;
@@ -146,7 +146,7 @@ function Ie(e) {
     }
     if (g.length < 2)
       continue;
-    const [x] = g, k = s[l(x.face, x.at)], b = i(s[l(x.face, x.at + 1)], k), M = f(b, b), r = g.map(({ face: $, at: A }) => {
+    const [x] = g, k = s[l(x.face, x.at)], b = i(s[l(x.face, x.at + 1)], k), M = f(b, b), c = g.map(({ face: $, at: A }) => {
       const j = w[$], P = i(s[l($, A + 2)], k), C = f(P, b) / M, R = P.map((G, Q) => G - C * b[Q]), B = ie([...s[j[0]], ...s[j[1]], ...s[j[2]]]) ?? [0, 0, 1, 0], H = Math.hypot(R[0], R[1], R[2]) || 1;
       return { d: R.map((G) => G / H), n: B };
     }), E = [];
@@ -154,7 +154,7 @@ function Ie(e) {
       $.forward && g.forEach((j, P) => {
         if (j.forward)
           return;
-        const C = Math.atan2(-f(r[P].d, r[A].n), f(r[P].d, r[A].d));
+        const C = Math.atan2(-f(c[P].d, c[A].n), f(c[P].d, c[A].d));
         E.push([C > 1e-6 ? C : C + 2 * Math.PI, A, P]);
       });
     });
@@ -175,20 +175,20 @@ function Ie(e) {
       I.add(M);
       continue;
     }
-    const r = a.length;
+    const c = a.length;
     a.push(a[k].map((E, z) => (E + a[b][z]) / 2));
     for (const [E, z, $] of [[g.face, k, b], [x.face, b, k]]) {
       const A = _.get(E) ?? [y[E]], j = A.findIndex((B) => [0, 1, 2].some((H) => B[H] === z && B[(H + 1) % 3] === $));
       if (j < 0)
         continue;
       const P = A[j], C = [0, 1, 2].find((B) => P[B] === z && P[(B + 1) % 3] === $), R = P[(C + 2) % 3];
-      A.splice(j, 1, [z, r, R, P[3]], [r, $, R, P[3]]), _.set(E, A);
+      A.splice(j, 1, [z, c, R, P[3]], [c, $, R, P[3]]), _.set(E, A);
     }
   }
   return _.size ? { verts: a, faces: [...y.map((g, x) => _.get(x)?.[0] ?? g), ...[..._.values()].flatMap((g) => g.slice(1))] } : { verts: a, faces: y };
 }
 const at = 30, Ue = [{ across: !0, rings: !0 }, { across: !1, rings: !0 }, { across: !0, rings: !1 }, { across: !1, rings: !1 }];
-function ct({ verts: e, faces: s }, w) {
+function rt({ verts: e, faces: s }, w) {
   const m = /* @__PURE__ */ new Map(), l = /* @__PURE__ */ new Map();
   s.forEach(([d, v, i], f) => {
     for (const [a, o] of [[d, v], [v, i], [i, d]]) {
@@ -202,7 +202,7 @@ function ct({ verts: e, faces: s }, w) {
       const f = l.get(i.p);
       f ? f.push(i) : l.set(i.p, [i]);
     }
-  const c = (d, v) => {
+  const r = (d, v) => {
     const i = l.get(v);
     if (!i?.length)
       return;
@@ -211,8 +211,8 @@ function ct({ verts: e, faces: s }, w) {
       const a = e[v], o = e[d.p].map((x, k) => x - a[k]), [t, u, y] = s[d.face], I = ie([...e[t], ...e[u], ...e[y]]) ?? [0, 0, 1, 0], _ = [I[1] * o[2] - I[2] * o[1], I[2] * o[0] - I[0] * o[2], I[0] * o[1] - I[1] * o[0]];
       let g = 1 / 0;
       i.forEach(({ q: x }, k) => {
-        const b = e[x].map((E, z) => E - a[z]), M = Math.atan2(_[0] * b[0] + _[1] * b[1] + _[2] * b[2], o[0] * b[0] + o[1] * b[1] + o[2] * b[2]), r = M >= -1e-9 ? M : M + 2 * Math.PI;
-        r < g && (g = r, f = k);
+        const b = e[x].map((E, z) => E - a[z]), M = Math.atan2(_[0] * b[0] + _[1] * b[1] + _[2] * b[2], o[0] * b[0] + o[1] * b[1] + o[2] * b[2]), c = M >= -1e-9 ? M : M + 2 * Math.PI;
+        c < g && (g = c, f = k);
       });
     }
     return i.splice(f, 1)[0];
@@ -222,7 +222,7 @@ function ct({ verts: e, faces: s }, w) {
     for (; l.get(d).length; ) {
       const v = [d], i = [], f = /* @__PURE__ */ new Map([[d, 0]]);
       for (; ; ) {
-        const a = c(i[i.length - 1], v[v.length - 1]);
+        const a = r(i[i.length - 1], v[v.length - 1]);
         if (!a) {
           v.length > 1 && p++;
           break;
@@ -243,11 +243,11 @@ function ct({ verts: e, faces: s }, w) {
     }
   return { loops: n, colours: h, stray: p };
 }
-function rt(e, s, w) {
+function ct(e, s, w) {
   let m = 0;
   for (let l = 0; l < s.length; l++) {
-    const c = s[l].map((h, p) => h - e[p]), n = s[(l + 1) % s.length].map((h, p) => h - e[p]);
-    m += Math.atan2((c[1] * n[2] - c[2] * n[1]) * w[0] + (c[2] * n[0] - c[0] * n[2]) * w[1] + (c[0] * n[1] - c[1] * n[0]) * w[2], c[0] * n[0] + c[1] * n[1] + c[2] * n[2]);
+    const r = s[l].map((h, p) => h - e[p]), n = s[(l + 1) % s.length].map((h, p) => h - e[p]);
+    m += Math.atan2((r[1] * n[2] - r[2] * n[1]) * w[0] + (r[2] * n[0] - r[0] * n[2]) * w[1] + (r[0] * n[1] - r[1] * n[0]) * w[2], r[0] * n[0] + r[1] * n[1] + r[2] * n[2]);
   }
   return Math.abs(m) > Math.PI;
 }
@@ -256,7 +256,7 @@ function Ae(e, s, w, m = !1) {
   const l = e.length;
   if (l < 3 || l > We)
     return null;
-  const c = e.map((i) => s[i]), n = new Float64Array(l * l).fill(1 / 0), h = new Int16Array(l * l).fill(-1), p = (i, f) => f - i === 1 || i === 0 && f === l - 1 || !w(e[i], e[f]);
+  const r = e.map((i) => s[i]), n = new Float64Array(l * l).fill(1 / 0), h = new Int16Array(l * l).fill(-1), p = (i, f) => f - i === 1 || i === 0 && f === l - 1 || !w(e[i], e[f]);
   for (let i = 0; i + 1 < l; i++)
     n[i * l + i + 1] = 0;
   for (let i = 2; i < l; i++)
@@ -267,7 +267,7 @@ function Ae(e, s, w, m = !1) {
           const t = n[f * l + o] + n[o * l + a];
           if (!(t < n[f * l + a]))
             continue;
-          const u = ie([...c[f], ...c[o], ...c[a]])?.[3] ?? 0;
+          const u = ie([...r[f], ...r[o], ...r[a]])?.[3] ?? 0;
           u < 1e-9 && !m || t + u < n[f * l + a] && (n[f * l + a] = t + u, h[f * l + a] = o);
         }
     }
@@ -284,20 +284,20 @@ function Ae(e, s, w, m = !1) {
   return d;
 }
 function Oe(e, s, w = Ue[0]) {
-  const m = [], l = [...e.verts], c = [...e.faces], { loops: n, colours: h, stray: p } = ct({ verts: l, faces: c }, w.across), d = [], v = new Set(Se(c).keys()), i = (u, y) => v.has(de(u, y));
+  const m = [], l = [...e.verts], r = [...e.faces], { loops: n, colours: h, stray: p } = rt({ verts: l, faces: r }, w.across), d = [], v = new Set(Se(r).keys()), i = (u, y) => v.has(de(u, y));
   let f = p;
   const a = (u, y) => {
-    d.push([c.length, c.length + u.length]);
+    d.push([r.length, r.length + u.length]);
     for (const [I, _, g] of u) {
-      c.push([I, _, g, y]);
+      r.push([I, _, g, y]);
       for (const [x, k] of [[I, _], [_, g], [g, I]])
         v.add(de(x, k));
     }
   }, o = (u) => {
-    const y = u.map((b) => l[b]), I = [0, 1, 2].map((b) => y.reduce((M, r) => M + r[b], 0) / y.length), _ = [0, 0, 0];
+    const y = u.map((b) => l[b]), I = [0, 1, 2].map((b) => y.reduce((M, c) => M + c[b], 0) / y.length), _ = [0, 0, 0];
     for (let b = 0; b < y.length; b++) {
-      const M = y[b], r = y[(b + 1) % y.length];
-      _[0] += (M[1] - r[1]) * (M[2] + r[2]), _[1] += (M[2] - r[2]) * (M[0] + r[0]), _[2] += (M[0] - r[0]) * (M[1] + r[1]);
+      const M = y[b], c = y[(b + 1) % y.length];
+      _[0] += (M[1] - c[1]) * (M[2] + c[2]), _[1] += (M[2] - c[2]) * (M[0] + c[0]), _[2] += (M[0] - c[0]) * (M[1] + c[1]);
     }
     const g = Math.hypot(_[0], _[1], _[2]), x = _.map((b) => b / (g || 1)), k = (b) => Math.abs((b[0] - I[0]) * x[0] + (b[1] - I[1]) * x[1] + (b[2] - I[2]) * x[2]);
     return { P: y, cen: I, len: g, u: x, off: k, flat: g > 0 && y.every((b) => k(b) < s) };
@@ -306,51 +306,51 @@ function Oe(e, s, w = Ue[0]) {
     const u = n.map(o), y = n.map((x, k) => k).filter((x) => u[x].flat).sort((x, k) => u[x].len - u[k].len), I = n.map((x) => {
       const k = [1 / 0, 1 / 0, 1 / 0], b = [-1 / 0, -1 / 0, -1 / 0];
       for (const M of x)
-        for (let r = 0; r < 3; r++) {
-          const E = l[M][r];
-          E < k[r] && (k[r] = E), E > b[r] && (b[r] = E);
+        for (let c = 0; c < 3; c++) {
+          const E = l[M][c];
+          E < k[c] && (k[c] = E), E > b[c] && (b[c] = E);
         }
       return { min: k, max: b };
     }), _ = /* @__PURE__ */ new Map(), g = s * 2;
     for (let x = 0; x < y.length; x++) {
       const k = y[x], b = u[k], M = I[k];
-      let r;
+      let c;
       for (let E = x + 1; E < y.length; E++) {
         const z = y[E];
         if (u[z].len <= b.len)
           continue;
         const $ = I[z];
-        if (!(M.min[0] < $.min[0] - g || M.max[0] > $.max[0] + g || M.min[1] < $.min[1] - g || M.max[1] > $.max[1] + g || M.min[2] < $.min[2] - g || M.max[2] > $.max[2] + g) && u[z].u[0] * b.u[0] + u[z].u[1] * b.u[1] + u[z].u[2] * b.u[2] < -0.999 && b.P.every((A) => u[z].off(A) < g) && rt(b.P[0], u[z].P, u[z].u)) {
-          r = z;
+        if (!(M.min[0] < $.min[0] - g || M.max[0] > $.max[0] + g || M.min[1] < $.min[1] - g || M.max[1] > $.max[1] + g || M.min[2] < $.min[2] - g || M.max[2] > $.max[2] + g) && u[z].u[0] * b.u[0] + u[z].u[1] * b.u[1] + u[z].u[2] * b.u[2] < -0.999 && b.P.every((A) => u[z].off(A) < g) && ct(b.P[0], u[z].P, u[z].u)) {
+          c = z;
           break;
         }
       }
-      if (r !== void 0) {
-        const E = _.get(r);
-        E ? E.push(k) : _.set(r, [k]), t.add(k);
+      if (c !== void 0) {
+        const E = _.get(c);
+        E ? E.push(k) : _.set(c, [k]), t.add(k);
       }
     }
     for (const [x, k] of _) {
       if (t.has(x)) {
-        k.forEach((r) => t.delete(r));
+        k.forEach((c) => t.delete(c));
         continue;
       }
       let b = n[x];
-      for (const r of k) {
+      for (const c of k) {
         let E = [0, 0], z = 1 / 0;
-        b.forEach((P, C) => n[r].forEach((R, B) => {
+        b.forEach((P, C) => n[c].forEach((R, B) => {
           const H = Math.hypot(...l[P].map((G, Q) => G - l[R][Q]));
           H < z && (z = H, E = [C, B]);
         }));
-        const [$, A] = E, j = n[r];
+        const [$, A] = E, j = n[c];
         b = [...b.slice(0, $ + 1), ...j.slice(A), ...j.slice(0, A + 1), ...b.slice($)];
       }
-      const M = Te(b.map((r) => l[r]), u[x].u);
+      const M = Te(b.map((c) => l[c]), u[x].u);
       if (!M) {
-        k.forEach((r) => t.delete(r));
+        k.forEach((c) => t.delete(c));
         continue;
       }
-      m.push(n[x]), a(M.map(([r, E, z]) => [b[r], b[z], b[E]]), h[x]), t.add(x);
+      m.push(n[x]), a(M.map(([c, E, z]) => [b[c], b[z], b[E]]), h[x]), t.add(x);
     }
   }
   return n.forEach((u, y) => {
@@ -384,7 +384,7 @@ function Oe(e, s, w = Ue[0]) {
       return;
     }
     m.push(u), a($.map(([A, j, P]) => [u[A], u[P], u[j]]), I);
-  }), { verts: l, faces: c, capped: d.length, skipped: f, caps: d, loops: m };
+  }), { verts: l, faces: r, capped: d.length, skipped: f, caps: d, loops: m };
 }
 const Ce = /* @__PURE__ */ new WeakMap();
 function ye(e) {
@@ -395,31 +395,31 @@ const me = (e, s) => ye(e).winding(s), pe = 0.1, ke = 5e-3, it = 0.05;
 function Le(e, s, w) {
   let m = 0;
   for (const l of e) {
-    const c = w[l];
+    const r = w[l];
     let n = 1 / 0;
     s.forEach((h, p) => {
-      const d = w[h], v = w[s[(p + 1) % s.length]], i = v.map((o, t) => o - d[t]), f = i[0] * i[0] + i[1] * i[1] + i[2] * i[2], a = f ? Math.max(0, Math.min(1, ((c[0] - d[0]) * i[0] + (c[1] - d[1]) * i[1] + (c[2] - d[2]) * i[2]) / f)) : 0;
-      n = Math.min(n, Math.hypot(...c.map((o, t) => o - d[t] - a * i[t])));
+      const d = w[h], v = w[s[(p + 1) % s.length]], i = v.map((o, t) => o - d[t]), f = i[0] * i[0] + i[1] * i[1] + i[2] * i[2], a = f ? Math.max(0, Math.min(1, ((r[0] - d[0]) * i[0] + (r[1] - d[1]) * i[1] + (r[2] - d[2]) * i[2]) / f)) : 0;
+      n = Math.min(n, Math.hypot(...r.map((o, t) => o - d[t] - a * i[t])));
     }), m = Math.max(m, n);
   }
   return m;
 }
 function Xe(e, s, w, m) {
   return m.faces.length > 0 && e.every((l) => {
-    const c = ie(l);
-    return !c || c[3] < 1e-6 ? !0 : [[1 / 3, 1 / 3, 1 / 3], [0.6, 0.2, 0.2], [0.2, 0.6, 0.2], [0.2, 0.2, 0.6], [0.06, 0.47, 0.47], [0.47, 0.06, 0.47], [0.47, 0.47, 0.06]].every(([n, h, p]) => {
+    const r = ie(l);
+    return !r || r[3] < 1e-6 ? !0 : [[1 / 3, 1 / 3, 1 / 3], [0.6, 0.2, 0.2], [0.2, 0.6, 0.2], [0.2, 0.2, 0.6], [0.06, 0.47, 0.47], [0.47, 0.06, 0.47], [0.47, 0.47, 0.06]].every(([n, h, p]) => {
       const d = [0, 1, 2].map((v) => l[v] * n + l[v + 3] * h + l[v + 6] * p);
-      return me(m, d.map((v, i) => v + c[i] * pe)) > 0.5 || ye({ verts: s, faces: w }).near(d, pe);
+      return me(m, d.map((v, i) => v + r[i] * pe)) > 0.5 || ye({ verts: s, faces: w }).near(d, pe);
     });
   });
 }
 function ft(e, s, w, m, l) {
-  const c = e.length;
-  if (c < 4 || c > We || !m.faces.length)
+  const r = e.length;
+  if (r < 4 || r > We || !m.faces.length)
     return null;
-  const n = e.map((i) => s[i]), h = [0, 1, 2].map((i) => n.reduce((f, a) => f + a[i], 0) / c), p = [0, 0, 0];
-  for (let i = 0; i < c; i++) {
-    const f = n[i], a = n[(i + 1) % c];
+  const n = e.map((i) => s[i]), h = [0, 1, 2].map((i) => n.reduce((f, a) => f + a[i], 0) / r), p = [0, 0, 0];
+  for (let i = 0; i < r; i++) {
+    const f = n[i], a = n[(i + 1) % r];
     p[0] += (f[1] - a[1]) * (f[2] + a[2]), p[1] += (f[2] - a[2]) * (f[0] + a[0]), p[2] += (f[0] - a[0]) * (f[1] + a[1]);
   }
   const d = Math.hypot(p[0], p[1], p[2]);
@@ -429,43 +429,43 @@ function ft(e, s, w, m, l) {
   for (let i = 0; i <= 20; i++)
     for (const f of i ? [1, -1] : [1]) {
       const a = h.map((t, u) => t + p[u] / d * f * i * 0.05 * v);
-      if (me(m, a) < 0.5 || !Xe(n.map((t, u) => [...a, ...n[(u + 1) % c], ...t]), s, w, m))
+      if (me(m, a) < 0.5 || !Xe(n.map((t, u) => [...a, ...n[(u + 1) % r], ...t]), s, w, m))
         continue;
       const o = s.length;
-      return s.push(a), e.map((t, u) => [o, e[(u + 1) % c], t, l]);
+      return s.push(a), e.map((t, u) => [o, e[(u + 1) % r], t, l]);
     }
   return null;
 }
 function Ne(e, s, w, m, l) {
-  const c = e.length, n = [...s].reverse(), h = n.length, p = (u, y) => Math.hypot(...w[e[u % c]].map((I, _) => I - w[n[y % h]][_]));
+  const r = e.length, n = [...s].reverse(), h = n.length, p = (u, y) => Math.hypot(...w[e[u % r]].map((I, _) => I - w[n[y % h]][_]));
   if (Le(e, s, w) > m || Le(s, e, w) > m)
     return null;
   let d = 0, v = 0, i = 1 / 0;
-  for (let u = 0; u < c; u++)
+  for (let u = 0; u < r; u++)
     for (let y = 0; y < h; y++)
       p(u, y) < i && (i = p(u, y), d = u, v = y);
   const f = [];
   let a = 0, o = 0;
-  for (; a < c || o < h; ) {
-    const u = o >= h || a < c && p(d + a + 1, v + o) <= p(d + a, v + o + 1), y = e[(d + a) % c], I = n[(v + o) % h];
-    u ? (f.push([e[(d + a + 1) % c], y, I, l]), a++) : (f.push([y, I, n[(v + o + 1) % h], l]), o++);
+  for (; a < r || o < h; ) {
+    const u = o >= h || a < r && p(d + a + 1, v + o) <= p(d + a, v + o + 1), y = e[(d + a) % r], I = n[(v + o) % h];
+    u ? (f.push([e[(d + a + 1) % r], y, I, l]), a++) : (f.push([y, I, n[(v + o + 1) % h], l]), o++);
   }
   const t = f.filter(([u, y, I]) => u !== y && y !== I && u !== I);
   return t.length ? t : null;
 }
 const ue = 2.5, lt = 12, Ye = 0.1, Je = 0.2;
 function ut(e, s, w, m) {
-  const l = { dropped: 0, thickened: 0, areaMm2: 0, from: 1 / 0 }, { verts: c, caps: n, loops: h } = s, p = { count: 0, areaMm2: 0 };
+  const l = { dropped: 0, thickened: 0, areaMm2: 0, from: 1 / 0 }, { verts: r, caps: n, loops: h } = s, p = { count: 0, areaMm2: 0 };
   let { faces: d, skipped: v } = s;
-  const i = d, f = e.faces, a = { verts: c, faces: f }, o = (S, ...O) => {
-    const N = S.map(([X, q, F]) => ({ c: [0, 1, 2].map((U) => (c[X][U] + c[q][U] + c[F][U]) / 3), n: ie([...c[X], ...c[q], ...c[F]]) })).flatMap(({ c: X, n: q }) => q ? [{ c: X, n: q }] : []).sort((X, q) => q.n[3] - X.n[3]), T = N.reduce((X, q) => X + q.n[3], 0);
-    let K = 0, Y = 0, re = !1;
+  const i = d, f = e.faces, a = { verts: r, faces: f }, o = (S, ...O) => {
+    const N = S.map(([X, q, F]) => ({ c: [0, 1, 2].map((U) => (r[X][U] + r[q][U] + r[F][U]) / 3), n: ie([...r[X], ...r[q], ...r[F]]) })).flatMap(({ c: X, n: q }) => q ? [{ c: X, n: q }] : []).sort((X, q) => q.n[3] - X.n[3]), T = N.reduce((X, q) => X + q.n[3], 0);
+    let K = 0, Y = 0, ce = !1;
     for (const { c: X, n: q } of N.slice(0, h.length > 200 ? 4 : 8)) {
       if (ye(a).near(X, pe))
         continue;
       const F = X.map((D, W) => D + q[W] * pe), U = me(a, F);
       if (!(U > 0.9)) {
-        O.reduce((D, W) => D + me({ verts: c, faces: W }, F), U) <= 0.5 && (re = !0);
+        O.reduce((D, W) => D + me({ verts: r, faces: W }, F), U) <= 0.5 && (ce = !0);
         for (const D of st) {
           const W = D[0] * q[0] + D[1] * q[1] + D[2] * q[2];
           if (W < 0.15 || ye(a).ray(F, D, !0))
@@ -477,7 +477,7 @@ function ut(e, s, w, m) {
       }
     }
     const ee = K > 0;
-    return { shows: re || ee, seen: ee, founded: Y <= 0.1 * K || T <= it, area: T };
+    return { shows: ce || ee, seen: ee, founded: Y <= 0.1 * K || T <= it, area: T };
   };
   let t = 0;
   const u = (S) => {
@@ -495,14 +495,14 @@ function ut(e, s, w, m) {
   });
   const g = /* @__PURE__ */ new Map();
   n.length && d.forEach(([S, O, N], T) => {
-    const K = I(T), Y = c[d[K][0]], [re, ee, X] = [S, O, N].map((F) => c[F].map((U, D) => U - Y[D])), q = g.get(K) ?? { volume: 0, area: 0 };
-    q.volume += (re[0] * (ee[1] * X[2] - ee[2] * X[1]) - re[1] * (ee[0] * X[2] - ee[2] * X[0]) + re[2] * (ee[0] * X[1] - ee[1] * X[0])) / 6, q.area += ie([...c[S], ...c[O], ...c[N]])?.[3] ?? 0, g.set(K, q);
+    const K = I(T), Y = r[d[K][0]], [ce, ee, X] = [S, O, N].map((F) => r[F].map((U, D) => U - Y[D])), q = g.get(K) ?? { volume: 0, area: 0 };
+    q.volume += (ce[0] * (ee[1] * X[2] - ee[2] * X[1]) - ce[1] * (ee[0] * X[2] - ee[2] * X[0]) + ce[2] * (ee[0] * X[1] - ee[1] * X[0])) / 6, q.area += ie([...r[S], ...r[O], ...r[N]])?.[3] ?? 0, g.set(K, q);
   });
   const x = h.map((S) => {
     const O = [1 / 0, 1 / 0, 1 / 0], N = [-1 / 0, -1 / 0, -1 / 0];
     for (const T of S)
       for (let K = 0; K < 3; K++)
-        O[K] = Math.min(O[K], c[T][K]), N[K] = Math.max(N[K], c[T][K]);
+        O[K] = Math.min(O[K], r[T][K]), N[K] = Math.max(N[K], r[T][K]);
     return { min: O, max: N };
   }), k = (S, O) => {
     const N = h[S], T = N.length;
@@ -511,25 +511,25 @@ function ut(e, s, w, m) {
     const [K, Y] = [x[S], x[O]];
     if ([0, 1, 2].some((L) => Math.abs(K.max[L] - K.min[L] - Y.max[L] + Y.min[L]) > 2 * ue + 0.1) || [0, 1, 2].some((L) => Math.abs(K.max[L] - K.min[L] - Y.max[L] + Y.min[L]) > 0.1) && [0, 1, 2].some((L) => Math.abs(K.max[L] - Y.max[L]) > ue + 0.1 || Math.abs(K.min[L] - Y.min[L]) > ue + 0.1))
       return;
-    const re = [...h[O]].reverse();
+    const ce = [...h[O]].reverse();
     let ee;
     for (let L = 0; L < T; L++) {
-      const ne = N.map((J, ce) => re[(ce + L) % T]), te = N.reduce((J, ce, fe) => J + Math.hypot(...c[ce].map((Ze, et) => Ze - c[ne[fe]][et])), 0) / T;
+      const ne = N.map((J, re) => ce[(re + L) % T]), te = N.reduce((J, re, fe) => J + Math.hypot(...r[re].map((Ze, et) => Ze - r[ne[fe]][et])), 0) / T;
       (!ee || te < ee.far) && (ee = { b: ne, far: te });
     }
     if (!ee || ee.far <= ke)
       return;
-    const { b: X, far: q } = ee, F = [0, 1, 2].map((L) => N.reduce((ne, te, J) => ne + c[X[J]][L] - c[te][L], 0) / T), U = Math.max(0.02, 0.05 * q), D = N.every((L, ne) => Math.hypot(...F.map((te, J) => c[X[ne]][J] - c[L][J] - te)) <= U), W = !D && q <= ue && N.every((L, ne) => Math.abs(Math.hypot(...c[L].map((te, J) => te - c[X[ne]][J])) - q) <= Math.max(0.05, 0.15 * q));
+    const { b: X, far: q } = ee, F = [0, 1, 2].map((L) => N.reduce((ne, te, J) => ne + r[X[J]][L] - r[te][L], 0) / T), U = Math.max(0.02, 0.05 * q), D = N.every((L, ne) => Math.hypot(...F.map((te, J) => r[X[ne]][J] - r[L][J] - te)) <= U), W = !D && q <= ue && N.every((L, ne) => Math.abs(Math.hypot(...r[L].map((te, J) => te - r[X[ne]][J])) - q) <= Math.max(0.05, 0.15 * q));
     return D || W ? ee : void 0;
-  }, b = n.map(([S, O]) => d.slice(S, O)), M = b.flat(), r = (S, O) => {
+  }, b = n.map(([S, O]) => d.slice(S, O)), M = b.flat(), c = (S, O) => {
     const N = h[S].join();
     let T = m.get(N);
     return T || m.set(N, T = O()), T;
   }, E = n.map(([S], O) => {
     const { volume: N, area: T } = g.get(I(S));
-    return Math.abs(N) < ke * T ? void 0 : r(O, () => o(b[O], M));
+    return Math.abs(N) < ke * T ? void 0 : c(O, () => o(b[O], M));
   }), z = new Set(b.flatMap((S, O) => {
-    const N = S.map(([T, K, Y]) => ie([...c[T], ...c[K], ...c[Y]])).filter((T) => !!T);
+    const N = S.map(([T, K, Y]) => ie([...r[T], ...r[K], ...r[Y]])).filter((T) => !!T);
     return E[O] && (E[O].seen || w.has(O)) && N.some((T) => T[0] * N[0][0] + T[1] * N[0][1] + T[2] * N[0][2] < 0.999) ? [O] : [];
   })), $ = /* @__PURE__ */ new Set(), A = n.map(([S]) => I(S)), j = d.map((S, O) => I(O));
   for (let S = z.size > 0; S; ) {
@@ -540,10 +540,10 @@ function ut(e, s, w, m) {
     }), b.forEach((K, Y) => {
       O.has(A[Y]) || N.push(...K);
     });
-    const T = { verts: c, faces: N };
+    const T = { verts: r, faces: N };
     for (const K of [...z]) {
-      const Y = b[K].map((ee) => [0, 1, 2].flatMap((X) => c[ee[X]])), re = !w.has(K) && Xe(Y, c, f, T) ? b[K] : ft(h[K], c, f, T, b[K][0][3]);
-      re && (b[K] = re, E[K] = { shows: !1, seen: !1, founded: !0, area: 0 }, z.delete(K), $.add(K), S = !0);
+      const Y = b[K].map((ee) => [0, 1, 2].flatMap((X) => r[ee[X]])), ce = !w.has(K) && Xe(Y, r, f, T) ? b[K] : ft(h[K], r, f, T, b[K][0][3]);
+      ce && (b[K] = ce, E[K] = { shows: !1, seen: !1, founded: !0, area: 0 }, z.delete(K), $.add(K), S = !0);
     }
   }
   const P = b.flat();
@@ -567,10 +567,10 @@ function ut(e, s, w, m) {
       N ? N.push(f[S]) : oe.set(O, [f[S]]);
     }
   const ae = (S) => {
-    const O = c[S[0][0]];
+    const O = r[S[0][0]];
     let N = 0, T = 0;
-    for (const [K, Y, re] of S) {
-      const [ee, X, q] = [K, Y, re].map((F) => c[F].map((U, D) => U - O[D]));
+    for (const [K, Y, ce] of S) {
+      const [ee, X, q] = [K, Y, ce].map((F) => r[F].map((U, D) => U - O[D]));
       N += (ee[0] * (X[1] * q[2] - X[2] * q[1]) - ee[1] * (X[0] * q[2] - X[2] * q[0]) + ee[2] * (X[0] * q[1] - X[1] * q[0])) / 6, T += ie([...ee, ...X, ...q])?.[3] ?? 0;
     }
     return Math.abs(N) < ke * T;
@@ -578,17 +578,17 @@ function ut(e, s, w, m) {
     if (A[S] !== A[O])
       return !1;
     const K = oe.get(A[S]) ?? [];
-    if (T && !ae([...K, ...b.flatMap((re, ee) => ee !== S && ee !== O && A[ee] === A[S] ? re : []), ...N]))
+    if (T && !ae([...K, ...b.flatMap((ce, ee) => ee !== S && ee !== O && A[ee] === A[S] ? ce : []), ...N]))
       return !1;
     let Y = Q.get(A[S]);
-    return Y || Q.set(A[S], Y = { verts: c, faces: K }), N.every(([re, ee, X]) => ye(Y).near([0, 1, 2].map((q) => (c[re][q] + c[ee][q] + c[X][q]) / 3), pe));
+    return Y || Q.set(A[S], Y = { verts: r, faces: K }), N.every(([ce, ee, X]) => ye(Y).near([0, 1, 2].map((q) => (r[ce][q] + r[ee][q] + r[X][q]) / 3), pe));
   };
   let se = B.length;
   const V = p.areaMm2;
   if (R.length) {
     const S = [], O = (q) => {
-      const F = h[q], U = F.reduce((W, L, ne) => W + Math.hypot(...c[L].map((te, J) => te - c[F[(ne + 1) % F.length]][J])), 0);
-      return b[q].reduce((W, [L, ne, te]) => W + (ie([...c[L], ...c[ne], ...c[te]])?.[3] ?? 0), 0) < U / 2 * Ye;
+      const F = h[q], U = F.reduce((W, L, ne) => W + Math.hypot(...r[L].map((te, J) => te - r[F[(ne + 1) % F.length]][J])), 0);
+      return b[q].reduce((W, [L, ne, te]) => W + (ie([...r[L], ...r[ne], ...r[te]])?.[3] ?? 0), 0) < U / 2 * Ye;
     }, N = /* @__PURE__ */ new Map();
     for (const q of R) {
       if (O(q))
@@ -602,7 +602,7 @@ function ut(e, s, w, m) {
           const D = q[F], W = q[U], L = k(D, W);
           L && S.push({ i: D, j: W, ...L });
         }
-    const T = G, K = [], Y = n.map((q, F) => F).filter((q) => !!E[q]).sort((q, F) => x[q].min[0] - x[F].min[0]), re = (q) => {
+    const T = G, K = [], Y = n.map((q, F) => F).filter((q) => !!E[q]).sort((q, F) => x[q].min[0] - x[F].min[0]), ce = (q) => {
       let F = 0, U = Y.length;
       for (; F < U; ) {
         const D = F + U >> 1;
@@ -614,13 +614,13 @@ function ut(e, s, w, m) {
       if (T.has(q) || !E[q])
         continue;
       const F = x[q];
-      for (let U = re(F.min[0] - ue); U < Y.length; U++) {
+      for (let U = ce(F.min[0] - ue); U < Y.length; U++) {
         const D = Y[U], W = x[D];
         if (W.min[0] > F.min[0] + ue)
           break;
         if (D === q || T.has(D) || Math.abs(F.max[0] - W.max[0]) > ue || Math.abs(F.min[1] - W.min[1]) > ue || Math.abs(F.max[1] - W.max[1]) > ue || Math.abs(F.min[2] - W.min[2]) > ue || Math.abs(F.max[2] - W.max[2]) > ue)
           continue;
-        const L = Ne(h[q], h[D], c, ue, i[n[q][0]][3]);
+        const L = Ne(h[q], h[D], r, ue, i[n[q][0]][3]);
         if (!L || Z(q, D, L, !0))
           continue;
         const ne = o(L, M, L);
@@ -642,10 +642,10 @@ function ut(e, s, w, m) {
       for (let F = 0; F < n.length; F++) {
         if (T.has(F) || !E[F])
           continue;
-        const U = h[F], D = U.map((te) => c[te]), W = [0, 0, 0], L = [0, 0, 0];
+        const U = h[F], D = U.map((te) => r[te]), W = [0, 0, 0], L = [0, 0, 0];
         for (let te = 0; te < D.length; te++) {
-          const J = D[te], ce = D[(te + 1) % D.length];
-          W[0] += J[0], W[1] += J[1], W[2] += J[2], L[0] += (J[1] - ce[1]) * (J[2] + ce[2]), L[1] += (J[2] - ce[2]) * (J[0] + ce[0]), L[2] += (J[0] - ce[0]) * (J[1] + ce[1]);
+          const J = D[te], re = D[(te + 1) % D.length];
+          W[0] += J[0], W[1] += J[1], W[2] += J[2], L[0] += (J[1] - re[1]) * (J[2] + re[2]), L[1] += (J[2] - re[2]) * (J[0] + re[0]), L[2] += (J[0] - re[0]) * (J[1] + re[1]);
         }
         W[0] /= D.length, W[1] /= D.length, W[2] /= D.length;
         const ne = Math.hypot(L[0], L[1], L[2]);
@@ -660,15 +660,15 @@ function ut(e, s, w, m) {
             const L = [U.cen[0] - W.cen[0], U.cen[1] - W.cen[1], U.cen[2] - W.cen[2]];
             if (Math.abs(L[0] * U.u[0] + L[1] * U.u[1] + L[2] * U.u[2]) > 0.5 || Math.hypot(L[0], L[1], L[2]) > 0.5)
               continue;
-            const te = Ne(h[F], h[D], c, lt, i[n[F][0]][3]);
+            const te = Ne(h[F], h[D], r, lt, i[n[F][0]][3]);
             if (!te || Z(F, D, te, !0))
               continue;
             const J = o(te, M, te);
             if (!J.founded)
               continue;
-            const ce = B.indexOf(b[D]);
-            if (ce >= 0) {
-              B.splice(ce, 1);
+            const re = B.indexOf(b[D]);
+            if (re >= 0) {
+              B.splice(re, 1);
               const fe = E[D];
               fe.seen ? (p.count--, p.areaMm2 -= fe.area) : fe.shows && (t -= fe.area);
             }
@@ -681,11 +681,11 @@ function ut(e, s, w, m) {
     for (const { i: q, j: F, b: U } of S.sort((D, W) => D.far - W.far)) {
       if (T.has(q) || T.has(F))
         continue;
-      const D = h[q], W = D.length, L = i[n[q][0]][3], ne = D.flatMap((J, ce) => {
-        const fe = (ce + 1) % W;
-        return [[D[fe], J, U[ce], L], [D[fe], U[ce], U[fe], L]];
+      const D = h[q], W = D.length, L = i[n[q][0]][3], ne = D.flatMap((J, re) => {
+        const fe = (re + 1) % W;
+        return [[D[fe], J, U[re], L], [D[fe], U[re], U[fe], L]];
       });
-      if (ne.some(([J, ce, fe]) => J === ce || ce === fe || J === fe) || Z(q, F, ne))
+      if (ne.some(([J, re, fe]) => J === re || re === fe || J === fe) || Z(q, F, ne))
         continue;
       const te = o(ne, M, ne);
       te.founded && (T.add(q), T.add(F), X.push(...ne), u(te), se++);
@@ -701,51 +701,51 @@ function ut(e, s, w, m) {
         T ? T.push(O) : S.set(N, [O]);
       }
     if (S.size) {
-      const O = ht(c, d, f.length, I, S);
+      const O = ht(r, d, f.length, I, S);
       d = O.faces, l.dropped = O.dropped, l.thickened = O.thickened, l.areaMm2 = O.areaMm2, l.from = O.from, v -= [...S.values()].reduce((N, T) => N + T.length, 0);
     }
   }
-  return { verts: c, faces: d, capped: se, skipped: v, visible: p, capsMm2: V, unseenMm2: t, sheets: l, capOf: H, covers: R.some((S) => !!E[S] && !G.has(S)) };
+  return { verts: r, faces: d, capped: se, skipped: v, visible: p, capsMm2: V, unseenMm2: t, sheets: l, capOf: H, covers: R.some((S) => !!E[S] && !G.has(S)) };
 }
 function ht(e, s, w, m, l) {
-  const c = /* @__PURE__ */ new Map(), n = [];
+  const r = /* @__PURE__ */ new Map(), n = [];
   s.forEach((f, a) => {
     const o = a < w ? m(a) : -1;
     if (l.has(o)) {
-      const t = c.get(o);
-      t ? t.push(f) : c.set(o, [f]);
+      const t = r.get(o);
+      t ? t.push(f) : r.set(o, [f]);
     } else
       n.push(f);
   });
   const h = { verts: e, faces: n }, p = [...n];
   let d = 0, v = 0, i = 0;
-  for (const f of c.values()) {
-    const a = f.map(([k, b, M]) => ({ c: [0, 1, 2].map((r) => (e[k][r] + e[b][r] + e[M][r]) / 3), n: ie([...e[k], ...e[b], ...e[M]]) })).flatMap(({ c: k, n: b }) => b ? [{ c: k, n: b }] : []).sort((k, b) => b.n[3] - k.n[3]), o = a.reduce((k, b) => k + b.n[3], 0), t = Se(f), u = [...t].filter(([, k]) => k === 1).reduce((k, [b]) => {
-      const [M, r] = b.split(",").map(Number);
-      return k + Math.hypot(...e[M].map((E, z) => E - e[r][z]));
+  for (const f of r.values()) {
+    const a = f.map(([k, b, M]) => ({ c: [0, 1, 2].map((c) => (e[k][c] + e[b][c] + e[M][c]) / 3), n: ie([...e[k], ...e[b], ...e[M]]) })).flatMap(({ c: k, n: b }) => b ? [{ c: k, n: b }] : []).sort((k, b) => b.n[3] - k.n[3]), o = a.reduce((k, b) => k + b.n[3], 0), t = Se(f), u = [...t].filter(([, k]) => k === 1).reduce((k, [b]) => {
+      const [M, c] = b.split(",").map(Number);
+      return k + Math.hypot(...e[M].map((E, z) => E - e[c][z]));
     }, 0);
     if (!a.length || o < u / 2 * Ye) {
       d++;
       continue;
     }
-    const y = a.slice(0, 8).map(({ c: k, n: b }) => ({ near: ye(h).near(k, pe), front: me(h, k.map((M, r) => M + b[r] * pe)), back: me(h, k.map((M, r) => M - b[r] * pe)) }));
+    const y = a.slice(0, 8).map(({ c: k, n: b }) => ({ near: ye(h).near(k, pe), front: me(h, k.map((M, c) => M + b[c] * pe)), back: me(h, k.map((M, c) => M - b[c] * pe)) }));
     if (y.every((k) => k.near || k.front > 0.5 && k.back > 0.5)) {
       d++;
       continue;
     }
     const I = a[0].n, _ = y.reduce((k, b) => k + b.front - b.back, 0) > 0.5 * y.length ? 1 : -1, g = /* @__PURE__ */ new Map(), x = (k) => {
       let b = g.get(k);
-      return b === void 0 && (b = e.length, e.push(e[k].map((M, r) => M + _ * I[r] * Je)), g.set(k, b)), b;
+      return b === void 0 && (b = e.length, e.push(e[k].map((M, c) => M + _ * I[c] * Je)), g.set(k, b)), b;
     };
-    for (const [k, b, M, r] of f) {
-      const E = [x(k), x(M), x(b), r];
-      _ < 0 ? p.push([k, b, M, r], E) : p.push([k, M, b, r], [E[0], E[2], E[1], r]);
+    for (const [k, b, M, c] of f) {
+      const E = [x(k), x(M), x(b), c];
+      _ < 0 ? p.push([k, b, M, c], E) : p.push([k, M, b, c], [E[0], E[2], E[1], c]);
     }
-    for (const [k, b, M, r] of f)
+    for (const [k, b, M, c] of f)
       for (const [E, z] of [[k, b], [b, M], [M, k]])
         if (t.get(de(E, z)) === 1) {
           const [$, A] = [x(E), x(z)];
-          _ < 0 ? p.push([z, E, $, r], [z, $, A, r]) : p.push([E, z, A, r], [E, A, $, r]);
+          _ < 0 ? p.push([z, E, $, c], [z, $, A, c]) : p.push([E, z, A, c], [E, A, $, c]);
         }
     v++, i += o;
   }
@@ -756,7 +756,7 @@ function Te(e, s) {
   let m = [s[1] * w[2] - s[2] * w[1], s[2] * w[0] - s[0] * w[2], s[0] * w[1] - s[1] * w[0]];
   const l = Math.hypot(m[0], m[1], m[2]);
   m = m.map((i) => i / l);
-  const c = [s[1] * m[2] - s[2] * m[1], s[2] * m[0] - s[0] * m[2], s[0] * m[1] - s[1] * m[0]], n = e.map((i) => [i[0] * m[0] + i[1] * m[1] + i[2] * m[2], i[0] * c[0] + i[1] * c[1] + i[2] * c[2]]), h = (i, f, a) => (f[0] - i[0]) * (a[1] - i[1]) - (f[1] - i[1]) * (a[0] - i[0]), p = n.map((i, f) => f), d = [];
+  const r = [s[1] * m[2] - s[2] * m[1], s[2] * m[0] - s[0] * m[2], s[0] * m[1] - s[1] * m[0]], n = e.map((i) => [i[0] * m[0] + i[1] * m[1] + i[2] * m[2], i[0] * r[0] + i[1] * r[1] + i[2] * r[2]]), h = (i, f, a) => (f[0] - i[0]) * (a[1] - i[1]) - (f[1] - i[1]) * (a[0] - i[0]), p = n.map((i, f) => f), d = [];
   let v = p.length * p.length;
   for (; p.length > 3 && v-- > 0; ) {
     let i = !1;
@@ -788,26 +788,26 @@ function Te(e, s) {
 function dt(e, s) {
   if (!pt(e))
     return 0;
-  const { min: w, max: m } = qe(e), l = (m[0] - w[0]) * (m[1] - w[1]) * (m[2] - w[2]), c = 4e3;
+  const { min: w, max: m } = qe(e), l = (m[0] - w[0]) * (m[1] - w[1]) * (m[2] - w[2]), r = 4e3;
   let n = 0;
-  for (let h = 1; h <= c; h++) {
+  for (let h = 1; h <= r; h++) {
     const p = me(e, [0.8191725133961645, 0.6710436067037893, 0.5497004779019703].map((d, v) => w[v] + (0.5 + h * d) % 1 * (m[v] - w[v])));
     p > 1.5 && (n += Math.round(p) - 1);
   }
-  return s > 0 ? n / c * l / s : 0;
+  return s > 0 ? n / r * l / s : 0;
 }
 function pt(e) {
   const s = e.faces.map(([h, p, d]) => ie([...e.verts[h], ...e.verts[p], ...e.verts[d]])), w = s.reduce((h, p) => h + (p ? p[3] : 0), 0);
   if (!w)
     return 0;
   const m = 120;
-  let l = 0, c = w / m / 2, n = 0;
+  let l = 0, r = w / m / 2, n = 0;
   return e.faces.forEach(([h, p, d], v) => {
     const i = s[v];
-    if (!i || (l += i[3], l < c))
+    if (!i || (l += i[3], l < r))
       return;
-    const f = Math.floor((l - c) / (w / m)) + 1;
-    c += f * w / m;
+    const f = Math.floor((l - r) / (w / m)) + 1;
+    r += f * w / m;
     const a = [0, 1, 2].map((o) => (e.verts[h][o] + e.verts[p][o] + e.verts[d][o]) / 3 - i[o] * pe);
     me(e, a) > 1.5 && (n += f);
   }), n / m;
@@ -815,9 +815,9 @@ function pt(e) {
 function qe({ verts: e, faces: s }) {
   const w = [1 / 0, 1 / 0, 1 / 0], m = [-1 / 0, -1 / 0, -1 / 0];
   for (const l of s)
-    for (let c = 0; c < 3; c++)
+    for (let r = 0; r < 3; r++)
       for (let n = 0; n < 3; n++) {
-        const h = e[l[c]][n];
+        const h = e[l[r]][n];
         w[n] = Math.min(w[n], h), m[n] = Math.max(m[n], h);
       }
   return { min: w, max: m };
@@ -826,8 +826,8 @@ const gt = 2e-3;
 function Fe({ faces: e }) {
   const s = /* @__PURE__ */ new Map();
   for (const [w, m, l] of e)
-    for (const [c, n] of [[w, m], [m, l], [l, w]]) {
-      const h = de(c, n), p = s.get(h) ?? 0, d = c < n ? 1 : 2;
+    for (const [r, n] of [[w, m], [m, l], [l, w]]) {
+      const h = de(r, n), p = s.get(h) ?? 0, d = r < n ? 1 : 2;
       if (p & d)
         return !1;
       s.set(h, p | d);
@@ -839,9 +839,9 @@ function ze({ verts: e, faces: s }) {
   for (const [i, f, a] of s)
     for (const [o, t] of [[i, f], [f, a], [a, i]])
       m.set(`${o},${t}`, (m.get(`${o},${t}`) ?? 0) + 1);
-  let l = 0, c = 0, n = 0;
+  let l = 0, r = 0, n = 0;
   for (const i of w.values())
-    i === 1 ? l++ : i > 2 && c++;
+    i === 1 ? l++ : i > 2 && r++;
   for (const i of m.values())
     i > 1 && n++;
   const h = [1 / 0, 1 / 0, 1 / 0], p = [-1 / 0, -1 / 0, -1 / 0];
@@ -859,25 +859,25 @@ function ze({ verts: e, faces: s }) {
     vertices: e.length,
     edges: w.size,
     boundaryEdges: l,
-    nonManifoldEdges: c,
+    nonManifoldEdges: r,
     inconsistentlyOrientedEdges: n,
-    watertight: l === 0 && c === 0 && n === 0 && d > ke * v,
+    watertight: l === 0 && r === 0 && n === 0 && d > ke * v,
     sizeMm: p.map((i, f) => +(i - h[f]).toFixed(2))
   };
 }
-function St(e, { names: s = /* @__PURE__ */ new Map(), base: w = "model", weldMm: m = 0.015, repair: l = !0, placements: c, shift: n = [0, 0, 0] } = {}) {
+function St(e, { names: s = /* @__PURE__ */ new Map(), base: w = "model", weldMm: m = 0.015, repair: l = !0, placements: r, shift: n = [0, 0, 0] } = {}) {
   const h = /* @__PURE__ */ new Map(), p = /* @__PURE__ */ new Map();
   for (const d of e) {
     let v = h.get(d.p);
     v || h.set(d.p, v = []), v.push(d);
   }
   return [...h].map(([d, v]) => {
-    const i = c?.get(d), f = i && `${s.get(d)?.toLowerCase()} ${i.colour}`, a = f === void 0 ? void 0 : p.get(f);
+    const i = r?.get(d), f = i && `${s.get(d)?.toLowerCase()} ${i.colour}`, a = f === void 0 ? void 0 : p.get(f);
     if (a && a.triangles === v.length) {
-      const r = tt(a.matrix, i.matrix);
-      if (r) {
+      const c = tt(a.matrix, i.matrix);
+      if (c) {
         const E = Ke, $ = { verts: a.shell.mesh.verts.map((A) => {
-          const j = (A[0] - n[0]) / E, P = -(A[2] - n[2]) / E, C = (A[1] - n[1]) / E, [R, B, H] = [0, 4, 8].map((G) => r[G] * j + r[G + 1] * P + r[G + 2] * C + r[G + 3]);
+          const j = (A[0] - n[0]) / E, P = -(A[2] - n[2]) / E, C = (A[1] - n[1]) / E, [R, B, H] = [0, 4, 8].map((G) => c[G] * j + c[G + 1] * P + c[G + 2] * C + c[G + 3]);
           return [R * E + n[0], H * E + n[1], -B * E + n[2]];
         }), faces: a.shell.mesh.faces };
         return { ...a.shell, mesh: $, instance: d, report: ze($) };
@@ -885,20 +885,20 @@ function St(e, { names: s = /* @__PURE__ */ new Map(), base: w = "model", weldMm
     }
     let o = ot(v, m), t = { capped: 0, leftOpen: 0 }, u = { count: 0, areaMm2: 0 }, y, I;
     if (l) {
-      const r = Ie(Qe(o, 5e-3)), E = qe(r);
+      const c = Ie(Qe(o, 5e-3)), E = qe(c);
       let z, $ = !1, A = !1;
       const j = /* @__PURE__ */ new Set(), P = /* @__PURE__ */ new Map();
       for (const C of Ue) {
-        const R = Oe(r, 0.02, C), B = /* @__PURE__ */ new Set(), H = R.loops.map((G) => G.join()).join(";") + R.skipped;
+        const R = Oe(c, 0.02, C), B = /* @__PURE__ */ new Set(), H = R.loops.map((G) => G.join()).join(";") + R.skipped;
         if (!j.has(H)) {
           j.add(H);
           for (let G = 0; G < 5; G++) {
-            const Q = ut(r, { ...R, verts: [...R.verts] }, B, P), oe = Ie({ verts: Q.verts, faces: Q.faces });
+            const Q = ut(c, { ...R, verts: [...R.verts] }, B, P), oe = Ie({ verts: Q.verts, faces: Q.faces });
             if (!Fe(oe)) {
               Q.covers && ($ = !0), A = Q.skipped > at;
               break;
             }
-            const ae = qe(oe), Z = 0.02 + (Q.sheets.thickened ? Je : 0), se = [0, 1, 2].some((S) => E.min[S] - ae.min[S] > Z || ae.max[S] - E.max[S] > Z || ae.min[S] - E.min[S] > 0.02 || E.max[S] - ae.max[S] > 0.02), V = nt(r, oe, Q.sheets.from);
+            const ae = qe(oe), Z = 0.02 + (Q.sheets.thickened ? Je : 0), se = [0, 1, 2].some((S) => E.min[S] - ae.min[S] > Z || ae.max[S] - E.max[S] > Z || ae.min[S] - E.min[S] > 0.02 || E.max[S] - ae.max[S] > 0.02), V = nt(c, oe, Q.sheets.from);
             if (se || V.shape > gt) {
               $ = !0;
               const S = B.size;
@@ -921,24 +921,24 @@ function St(e, { names: s = /* @__PURE__ */ new Map(), base: w = "model", weldMm
         const { settled: C, look: R } = z;
         o = z.mesh, t = { capped: C.capped, leftOpen: 0 }, u = C.visible, I = { look: R, unseenMm2: C.unseenMm2, sheets: C.sheets };
       } else
-        o = r, Fe(r) || (y = $ ? "opening" : "unclosed");
+        o = c, Fe(c) || (y = $ ? "opening" : "unclosed");
     }
     let _ = ze(o), g = !1;
-    _.boundaryEdges === 0 && _.nonManifoldEdges === 0 && _.inconsistentlyOrientedEdges === 0 && _.volume < 0 && (o = { verts: o.verts, faces: o.faces.map(([r, E, z, $]) => [r, z, E, $]) }, _ = ze(o), g = !0);
+    _.boundaryEdges === 0 && _.nonManifoldEdges === 0 && _.inconsistentlyOrientedEdges === 0 && _.volume < 0 && (o = { verts: o.verts, faces: o.faces.map(([c, E, z, $]) => [c, z, E, $]) }, _ = ze(o), g = !0);
     const x = _.watertight ? dt(o, _.volume) : 0, k = /* @__PURE__ */ new Map();
-    for (const [r, E, z, $] of o.faces) {
-      const A = ie([...o.verts[r], ...o.verts[E], ...o.verts[z]]);
+    for (const [c, E, z, $] of o.faces) {
+      const A = ie([...o.verts[c], ...o.verts[E], ...o.verts[z]]);
       k.set($, (k.get($) ?? 0) + (A ? A[3] : 0));
     }
-    const b = [...k].sort((r, E) => E[1] - r[1])[0]?.[0] ?? "16", M = { mesh: o, holes: t, visible: u, doubled: x, ...I ? { repair: I } : {}, ...y && !_.watertight ? { reason: y } : {}, colour: b, instance: d, name: s.get(d) ?? w, report: _, turned: g };
+    const b = [...k].sort((c, E) => E[1] - c[1])[0]?.[0] ?? "16", M = { mesh: o, holes: t, visible: u, doubled: x, ...I ? { repair: I } : {}, ...y && !_.watertight ? { reason: y } : {}, colour: b, instance: d, name: s.get(d) ?? w, report: _, turned: g };
     return f !== void 0 && !a && p.set(f, { shell: M, matrix: i.matrix, triangles: v.length }), M;
   });
 }
 const Be = 25e4, He = ["joined-corners", "degenerate", "duplicate", "inner-pair", "t-junction", "touching-edge", "turned-triangles", "closed-opening", "loose-piece", "turned-shell", "merged-shells", "resolved-self-crossing"], mt = 5e-3, Mt = 5e-3, he = (e, s) => e < s ? `${e},${s}` : `${s},${e}`, be = (e, [s, w, m]) => ie([...e[s], ...e[w], ...e[m]])?.[3] ?? 0;
 function Ee(e, s) {
   let w = 0;
-  for (const [m, l, c] of s) {
-    const n = e[m], h = e[l], p = e[c];
+  for (const [m, l, r] of s) {
+    const n = e[m], h = e[l], p = e[r];
     w += n[0] * (h[1] * p[2] - h[2] * p[1]) - n[1] * (h[0] * p[2] - h[2] * p[0]) + n[2] * (h[0] * p[1] - h[1] * p[0]);
   }
   return w / 6;
@@ -959,37 +959,37 @@ function $e(e) {
       y[o < t ? 0 : 1]++, s.set(u, y);
     }
   }
-  let l = 0, c = 0, n = 0;
+  let l = 0, r = 0, n = 0;
   for (const [d, v] of s.values())
-    d + v === 1 ? l++ : d + v > 2 ? c++ : d !== 1 && n++;
+    d + v === 1 ? l++ : d + v > 2 ? r++ : d !== 1 && n++;
   const h = Ee(e.verts, e.faces), p = new Set(e.faces.flatMap((d) => [d[0], d[1], d[2]]));
   return {
     triangles: e.faces.length,
     vertices: p.size,
     shells: je(e.faces).length,
     openEdges: l,
-    nonManifoldEdges: c,
+    nonManifoldEdges: r,
     flippedEdges: n,
     degenerateTriangles: w,
-    closed: !l && !c && !n && !w && h > 0,
+    closed: !l && !r && !n && !w && h > 0,
     volumeMm3: h,
     areaMm2: m
   };
 }
 function je(e) {
-  const s = e.map((c, n) => n), w = (c) => {
-    for (; s[c] !== c; )
-      c = s[c] = s[s[c]];
-    return c;
+  const s = e.map((r, n) => n), w = (r) => {
+    for (; s[r] !== r; )
+      r = s[r] = s[s[r]];
+    return r;
   }, m = /* @__PURE__ */ new Map();
-  e.forEach(([c, n, h], p) => {
-    for (const [d, v] of [[c, n], [n, h], [h, c]]) {
+  e.forEach(([r, n, h], p) => {
+    for (const [d, v] of [[r, n], [n, h], [h, r]]) {
       const i = he(d, v), f = m.get(i);
       f === void 0 ? m.set(i, p) : s[w(p)] = w(f);
     }
   });
   const l = /* @__PURE__ */ new Map();
-  return e.forEach((c, n) => {
+  return e.forEach((r, n) => {
     const h = w(n), p = l.get(h);
     p ? p.push(n) : l.set(h, [n]);
   }), [...l.values()];
@@ -1004,7 +1004,7 @@ function De(e) {
     }
   });
   const w = (p, d, v) => [0, 1, 2].some((i) => p[i] === d && p[(i + 1) % 3] === v), m = new Int8Array(e.length).fill(-1), l = [...e];
-  let c = 0, n = 0, h;
+  let r = 0, n = 0, h;
   for (let p = 0; p < e.length; p++) {
     if (m[p] >= 0)
       continue;
@@ -1031,14 +1031,14 @@ function De(e) {
     for (const a of d)
       if (m[a] === 1 !== f) {
         const [t, u, y, I] = e[a];
-        l[a] = [t, y, u, I], c++;
+        l[a] = [t, y, u, I], r++;
       }
   }
-  return { input: e, faces: l, turned: c, oneSided: n, ...h !== void 0 ? { oneSidedAt: h } : {} };
+  return { input: e, faces: l, turned: r, oneSided: n, ...h !== void 0 ? { oneSidedAt: h } : {} };
 }
 const xe = (e, s, w) => (Math.imul(e | 0, 73856093) ^ Math.imul(s | 0, 19349663) ^ Math.imul(w | 0, 83492791)) >>> 0;
 function yt(e, s) {
-  const w = /* @__PURE__ */ new Map(), m = [], l = [], c = (n, h, p) => {
+  const w = /* @__PURE__ */ new Map(), m = [], l = [], r = (n, h, p) => {
     const d = Math.round(n / s), v = Math.round(h / s), i = Math.round(p / s);
     for (let t = -1; t <= 1; t++)
       for (let u = -1; u <= 1; u++)
@@ -1057,7 +1057,7 @@ function yt(e, s) {
     return o ? o.push(f) : w.set(a, [f]), f;
   };
   for (const { v: n } of e) {
-    const h = c(n[0], n[1], n[2]), p = c(n[3], n[4], n[5]), d = c(n[6], n[7], n[8]);
+    const h = r(n[0], n[1], n[2]), p = r(n[3], n[4], n[5]), d = r(n[6], n[7], n[8]);
     h !== p && p !== d && h !== d && l.push([h, p, d, "0"]);
   }
   return { verts: m, faces: l };
@@ -1067,14 +1067,14 @@ function Ve(e, s, w = 2e3) {
   if (m < 2)
     return [];
   const l = new Float64Array(m * 6);
-  let c = 0;
+  let r = 0;
   s.forEach((v, i) => {
     for (let f = 0; f < 3; f++) {
       const a = e[v[0]][f], o = e[v[1]][f], t = e[v[2]][f];
-      l[i * 6 + f] = Math.min(a, o, t), l[i * 6 + 3 + f] = Math.max(a, o, t), c += l[i * 6 + 3 + f] - l[i * 6 + f];
+      l[i * 6 + f] = Math.min(a, o, t), l[i * 6 + 3 + f] = Math.max(a, o, t), r += l[i * 6 + 3 + f] - l[i * 6 + f];
     }
   });
-  const n = Math.max(c / (3 * m) * 2, 1e-6), h = /* @__PURE__ */ new Map(), p = [], d = (v) => Math.floor(v / n);
+  const n = Math.max(r / (3 * m) * 2, 1e-6), h = /* @__PURE__ */ new Map(), p = [], d = (v) => Math.floor(v / n);
   for (let v = 0; v < m; v++) {
     const i = [0, 1, 2].map((a) => d(l[v * 6 + a])), f = [0, 1, 2].map((a) => d(l[v * 6 + 3 + a]));
     if (!((f[0] - i[0] + 1) * (f[1] - i[1] + 1) * (f[2] - i[2] + 1) > 4096))
@@ -1102,39 +1102,39 @@ function Ve(e, s, w = 2e3) {
 }
 const ge = (e, s) => [e[0] - s[0], e[1] - s[1], e[2] - s[2]], le = (e, s) => e[0] * s[0] + e[1] * s[1] + e[2] * s[2], Pe = (e, s) => [e[1] * s[2] - e[2] * s[1], e[2] * s[0] - e[0] * s[2], e[0] * s[1] - e[1] * s[0]];
 function ve(e, s, w, m, l) {
-  const c = ge(s, e), n = ge(m, w), h = ge(l, w), p = Pe(c, h), d = le(n, p), v = Math.sqrt(le(n, n) * le(h, h) * le(c, c));
+  const r = ge(s, e), n = ge(m, w), h = ge(l, w), p = Pe(r, h), d = le(n, p), v = Math.sqrt(le(n, n) * le(h, h) * le(r, r));
   if (Math.abs(d) <= 1e-9 * v)
     return !1;
   const i = ge(e, w), f = le(i, p) / d;
   if (f <= 1e-7 || f >= 1 - 1e-7)
     return !1;
-  const a = Pe(i, n), o = le(c, a) / d;
+  const a = Pe(i, n), o = le(r, a) / d;
   if (o <= 1e-7 || f + o >= 1 - 1e-7)
     return !1;
   const t = le(h, a) / d;
   return t > 1e-7 && t < 1 - 1e-7;
 }
-function wt(e, s, w, m, l, c) {
-  return ve(e, s, m, l, c) || ve(s, w, m, l, c) || ve(w, e, m, l, c) || ve(m, l, e, s, w) || ve(l, c, e, s, w) || ve(c, m, e, s, w);
+function wt(e, s, w, m, l, r) {
+  return ve(e, s, m, l, r) || ve(s, w, m, l, r) || ve(w, e, m, l, r) || ve(m, l, e, s, w) || ve(l, r, e, s, w) || ve(r, m, e, s, w);
 }
-function vt(e, s, w, m, l, c, n, h, p, d) {
-  if (le(m, p) > -0.999 || Math.abs(le(m, c) - l) > d || Math.abs(le(m, n) - l) > d || Math.abs(le(m, h) - l) > d)
+function vt(e, s, w, m, l, r, n, h, p, d) {
+  if (le(m, p) > -0.999 || Math.abs(le(m, r) - l) > d || Math.abs(le(m, n) - l) > d || Math.abs(le(m, h) - l) > d)
     return !1;
   const v = Math.abs(m[0]) >= Math.abs(m[1]) && Math.abs(m[0]) >= Math.abs(m[2]) ? 0 : Math.abs(m[1]) >= Math.abs(m[2]) ? 1 : 2, i = (v + 1) % 3, f = (v + 2) % 3, a = (y) => [y[i], y[f]], o = [a(e), a(s), a(w)];
   (o[1][0] - o[0][0]) * (o[2][1] - o[0][1]) - (o[1][1] - o[0][1]) * (o[2][0] - o[0][0]) < 0 && ([o[1], o[2]] = [o[2], o[1]]);
-  let t = [a(c), a(n), a(h)];
+  let t = [a(r), a(n), a(h)];
   for (let y = 0; y < 3; y++) {
     const I = o[y], _ = o[(y + 1) % 3], g = _[0] - I[0], x = _[1] - I[1], k = (M) => g * (M[1] - I[1]) - x * (M[0] - I[0]), b = [];
     for (let M = 0; M < t.length; M++) {
-      const r = t[M], E = t[(M + 1) % t.length], z = k(r), $ = k(E);
+      const c = t[M], E = t[(M + 1) % t.length], z = k(c), $ = k(E);
       if (z >= 0) {
-        if (b.push(r), $ < 0) {
+        if (b.push(c), $ < 0) {
           const A = z / (z - $);
-          b.push([r[0] + A * (E[0] - r[0]), r[1] + A * (E[1] - r[1])]);
+          b.push([c[0] + A * (E[0] - c[0]), c[1] + A * (E[1] - c[1])]);
         }
       } else if ($ >= 0) {
         const A = z / (z - $);
-        b.push([r[0] + A * (E[0] - r[0]), r[1] + A * (E[1] - r[1])]);
+        b.push([c[0] + A * (E[0] - c[0]), c[1] + A * (E[1] - c[1])]);
       }
     }
     if (t = b, t.length < 3)
@@ -1148,9 +1148,9 @@ function vt(e, s, w, m, l, c, n, h, p, d) {
   return Math.abs(u) * 0.5 > d * d * 10;
 }
 function bt(e, s, w, m) {
-  const l = s.length, c = /* @__PURE__ */ new Set();
+  const l = s.length, r = /* @__PURE__ */ new Set();
   if (l < 2)
-    return c;
+    return r;
   const n = new Float64Array(l * 6), h = new Float64Array(l * 4);
   let p = 0;
   s.forEach((a, o) => {
@@ -1185,10 +1185,10 @@ function bt(e, s, w, m) {
         const x = i(Math.max(n[u * 6], n[y * 6])), k = i(Math.max(n[u * 6 + 1], n[y * 6 + 1])), b = i(Math.max(n[u * 6 + 2], n[y * 6 + 2]));
         if (v.get(xe(x, k, b)) !== a)
           continue;
-        const M = s[u], r = s[y];
-        vt(e[M[0]], e[M[1]], e[M[2]], [h[u * 4], h[u * 4 + 1], h[u * 4 + 2]], h[u * 4 + 3], e[r[0]], e[r[1]], e[r[2]], [h[y * 4], h[y * 4 + 1], h[y * 4 + 2]], m) && (f.add(g), c.add(I), c.add(_));
+        const M = s[u], c = s[y];
+        vt(e[M[0]], e[M[1]], e[M[2]], [h[u * 4], h[u * 4 + 1], h[u * 4 + 2]], h[u * 4 + 3], e[c[0]], e[c[1]], e[c[2]], [h[y * 4], h[y * 4 + 1], h[y * 4 + 2]], m) && (f.add(g), r.add(I), r.add(_));
       }
-  return c;
+  return r;
 }
 function xt(e, s, w = {}) {
   if (e.length % 3 || s.length % 3 || e.length > Be * 3)
@@ -1199,23 +1199,23 @@ function xt(e, s, w = {}) {
       throw new Error(Re("The mesh has invalid or excessive triangle data."));
   const l = [];
   for (let M = 0; M < s.length; M += 3) {
-    const r = [];
+    const c = [];
     for (let E = 0; E < 3; E++)
       for (let z = 0; z < 3; z++)
-        r.push(e[s[M + E] * 3 + z]);
-    l.push({ c: "0", v: r });
+        c.push(e[s[M + E] * 3 + z]);
+    l.push({ c: "0", v: c });
   }
-  const c = [1 / 0, 1 / 0, 1 / 0], n = [-1 / 0, -1 / 0, -1 / 0];
+  const r = [1 / 0, 1 / 0, 1 / 0], n = [-1 / 0, -1 / 0, -1 / 0];
   for (let M = 0; M < e.length; M++)
-    c[M % 3] = Math.min(c[M % 3], e[M]), n[M % 3] = Math.max(n[M % 3], e[M]);
-  const h = Math.hypot(...n.map((M, r) => M - c[r])) || 1, p = w.weldMm ?? Math.min(1e-3, Math.max(1e-5, h * 2e-6)), d = /* @__PURE__ */ new Map(), v = { verts: [], faces: [] };
+    r[M % 3] = Math.min(r[M % 3], e[M]), n[M % 3] = Math.max(n[M % 3], e[M]);
+  const h = Math.hypot(...n.map((M, c) => M - r[c])) || 1, p = w.weldMm ?? Math.min(1e-3, Math.max(1e-5, h * 2e-6)), d = /* @__PURE__ */ new Map(), v = { verts: [], faces: [] };
   for (const M of l) {
-    const r = [0, 1, 2].map((E) => {
+    const c = [0, 1, 2].map((E) => {
       const z = M.v.slice(E * 3, E * 3 + 3), $ = z.join();
       let A = d.get($);
       return A === void 0 && (A = v.verts.length, v.verts.push(z), d.set($, A)), A;
     });
-    v.faces.push([r[0], r[1], r[2], "0"]);
+    v.faces.push([c[0], c[1], c[2], "0"]);
   }
   const i = $e(v), f = [], a = [], o = (M) => {
     M.count > 0 && f.push(M);
@@ -1224,7 +1224,7 @@ function xt(e, s, w = {}) {
   o({ kind: "joined-corners", count: v.verts.length - t.verts.length });
   let u = l.length - t.faces.length;
   t = { verts: t.verts, faces: t.faces.filter((M) => {
-    const [r, E, z] = [M[0], M[1], M[2]].map((j) => t.verts[j]), $ = Math.max(Math.hypot(...ge(r, E)), Math.hypot(...ge(E, z)), Math.hypot(...ge(z, r))), A = be(t.verts, M) > p * $ * 0.5;
+    const [c, E, z] = [M[0], M[1], M[2]].map((j) => t.verts[j]), $ = Math.max(Math.hypot(...ge(c, E)), Math.hypot(...ge(E, z)), Math.hypot(...ge(z, c))), A = be(t.verts, M) > p * $ * 0.5;
     return A || u++, A;
   }) }, o({ kind: "degenerate", count: u });
   {
@@ -1233,40 +1233,40 @@ function xt(e, s, w = {}) {
       const C = [$, A, j].sort((G, Q) => G - Q), R = $ === C[0] && A === C[1] || A === C[0] && j === C[1] || j === C[0] && $ === C[1], B = C.join(), H = M.get(B);
       H ? H.push({ i: P, even: R }) : M.set(B, [{ i: P, even: R }]);
     });
-    const r = /* @__PURE__ */ new Set();
+    const c = /* @__PURE__ */ new Set();
     let E = 0, z = 0;
     for (const $ of M.values()) {
       if ($.length < 2)
         continue;
       const A = $.filter((R) => R.even), j = $.filter((R) => !R.even), P = Math.min(A.length, j.length);
       for (let R = 0; R < P; R++)
-        r.add(A[R].i), r.add(j[R].i);
+        c.add(A[R].i), c.add(j[R].i);
       z += P;
       const C = A.length > j.length ? A.slice(P) : j.slice(P);
       for (const R of C.slice(1))
-        r.add(R.i), E++;
+        c.add(R.i), E++;
     }
-    r.size && (t = { verts: t.verts, faces: t.faces.filter(($, A) => !r.has(A)) }), o({ kind: "duplicate", count: E }), o({ kind: "inner-pair", count: z });
+    c.size && (t = { verts: t.verts, faces: t.faces.filter(($, A) => !c.has(A)) }), o({ kind: "duplicate", count: E }), o({ kind: "inner-pair", count: z });
   }
   {
-    const M = new Set(t.faces), r = Qe(t, Math.max(p * 10, h * 1e-6));
-    o({ kind: "t-junction", count: t.faces.length - r.faces.filter((E) => M.has(E)).length }), t = r;
+    const M = new Set(t.faces), c = Qe(t, Math.max(p * 10, h * 1e-6));
+    o({ kind: "t-junction", count: t.faces.length - c.faces.filter((E) => M.has(E)).length }), t = c;
   }
   const y = De(t.faces);
-  t = { verts: t.verts, faces: y.faces }, o({ kind: "turned-triangles", count: y.turned, ...y.turned ? { at: Me(we(t.verts, t.faces[y.faces.findIndex((M, r) => M !== y.input[r])])) } : {} }), y.oneSided && a.push({ kind: "one-sided", count: y.oneSided, ...y.oneSidedAt !== void 0 ? { at: Me(we(t.verts, t.faces[y.oneSidedAt])) } : {} });
+  t = { verts: t.verts, faces: y.faces }, o({ kind: "turned-triangles", count: y.turned, ...y.turned ? { at: Me(we(t.verts, t.faces[y.faces.findIndex((M, c) => M !== y.input[c])])) } : {} }), y.oneSided && a.push({ kind: "one-sided", count: y.oneSided, ...y.oneSidedAt !== void 0 ? { at: Me(we(t.verts, t.faces[y.oneSidedAt])) } : {} });
   {
     const M = /* @__PURE__ */ new Map();
     for (const [E, z, $] of t.faces)
       for (const [A, j] of [[E, z], [z, $], [$, E]])
         M.set(he(A, j), (M.get(he(A, j)) ?? 0) + 1);
-    const r = [...M.values()].filter((E) => E > 2).length;
-    r && (t = Ie(t), o({ kind: "touching-edge", count: r }));
+    const c = [...M.values()].filter((E) => E > 2).length;
+    c && (t = Ie(t), o({ kind: "touching-edge", count: c }));
   }
-  const I = t.faces.reduce((M, r) => M + be(t.verts, r), 0), _ = /* @__PURE__ */ new Map();
+  const I = t.faces.reduce((M, c) => M + be(t.verts, c), 0), _ = /* @__PURE__ */ new Map();
   {
-    const M = Math.max(p * 20, h * 1e-5), r = Oe(t, M), E = w.largestOpeningShare ?? 0.05, z = /* @__PURE__ */ new Set();
-    r.caps.forEach(([A, j], P) => {
-      const C = r.loops[P], R = r.faces.slice(A, j), B = R.reduce((V, S) => V + be(r.verts, S), 0), H = C.map((V) => r.verts[V]), G = [0, 1, 2].map((V) => H.reduce((S, O) => S + O[V], 0) / H.length), Q = [0, 0, 0];
+    const M = Math.max(p * 20, h * 1e-5), c = Oe(t, M), E = w.largestOpeningShare ?? 0.05, z = /* @__PURE__ */ new Set();
+    c.caps.forEach(([A, j], P) => {
+      const C = c.loops[P], R = c.faces.slice(A, j), B = R.reduce((V, S) => V + be(c.verts, S), 0), H = C.map((V) => c.verts[V]), G = [0, 1, 2].map((V) => H.reduce((S, O) => S + O[V], 0) / H.length), Q = [0, 0, 0];
       for (let V = 0; V < H.length; V++) {
         const S = H[V], O = H[(V + 1) % H.length];
         Q[0] += (S[1] - O[1]) * (S[2] + O[2]), Q[1] += (S[2] - O[2]) * (S[0] + O[0]), Q[2] += (S[0] - O[0]) * (S[1] + O[1]);
@@ -1282,7 +1282,7 @@ function xt(e, s, w = {}) {
       f.push(se);
       for (const V of R)
         _.set(V, se);
-    }), r.skipped && a.push({ kind: "open-walk", count: r.skipped }), t = { verts: r.verts, faces: r.faces.filter((A, j) => !z.has(j)) };
+    }), c.skipped && a.push({ kind: "open-walk", count: c.skipped }), t = { verts: c.verts, faces: c.faces.filter((A, j) => !z.has(j)) };
     const $ = /* @__PURE__ */ new Map();
     for (const [A, j, P] of t.faces)
       for (const [C, R] of [[A, j], [j, P], [P, A]])
@@ -1296,7 +1296,7 @@ function xt(e, s, w = {}) {
     }
   }
   {
-    const M = je(t.faces), r = [], E = /* @__PURE__ */ new Set();
+    const M = je(t.faces), c = [], E = /* @__PURE__ */ new Set();
     let z = 0, $ = 0, A = 0, j;
     const P = (B) => {
       const H = /* @__PURE__ */ new Map();
@@ -1314,7 +1314,7 @@ function xt(e, s, w = {}) {
     for (const B of M) {
       const H = B.reduce((Z, se) => Z + be(t.verts, t.faces[se]), 0), G = Math.abs(Ee(t.verts, B.map((Z) => t.faces[Z])));
       if (P(B) && G > Mt * H) {
-        r.push(B);
+        c.push(B);
         continue;
       }
       const Q = B.filter((Z) => !_.has(t.faces[Z])), oe = Q.reduce((Z, se) => Z + be(t.verts, t.faces[se]), 0);
@@ -1341,9 +1341,9 @@ function xt(e, s, w = {}) {
     z && f.push({ kind: "loose-piece", count: z, areaMm2: $ });
     const C = [...t.faces];
     let R = 0;
-    if (r.length) {
-      const B = r.length > 1 && r.length <= 200 ? r.map((H) => new Ge({ verts: t.verts, faces: H.map((G) => C[G]) })) : void 0;
-      r.forEach((H, G) => {
+    if (c.length) {
+      const B = c.length > 1 && c.length <= 200 ? c.map((H) => new Ge({ verts: t.verts, faces: H.map((G) => C[G]) })) : void 0;
+      c.forEach((H, G) => {
         const Q = [...new Set(H.flatMap((V) => [C[V][0], C[V][1], C[V][2]]))], oe = Math.max(1, Math.floor(Q.length / 16)), ae = Q.filter((V, S) => S % oe === 0).slice(0, 16).map((V) => t.verts[V]), Z = B ? B.filter((V, S) => S !== G && ae.every((O) => Math.abs(V.winding(O)) > 0.5)).length : 0;
         if (Ee(t.verts, H.map((V) => C[V])) > 0 != (Z % 2 === 0)) {
           for (const V of H) {
@@ -1358,13 +1358,13 @@ function xt(e, s, w = {}) {
   }
   let g;
   {
-    const M = je(t.faces), r = new Int32Array(t.faces.length);
+    const M = je(t.faces), c = new Int32Array(t.faces.length);
     M.forEach((P, C) => P.forEach((R) => {
-      r[R] = C;
+      c[R] = C;
     }));
-    const E = Ve(t.verts, t.faces), z = E.filter(([P, C]) => r[P] === r[C]), $ = E.filter(([P, C]) => r[P] !== r[C]), A = !a.some((P) => P.kind === "still-open" || P.kind === "one-sided" || P.kind === "large-opening" || P.kind === "open-walk"), j = M.length > 1 && A && !z.length && w.union ? bt(t.verts, t.faces, r, Math.max(p * 10, h * 1e-5)) : /* @__PURE__ */ new Set();
+    const E = Ve(t.verts, t.faces), z = E.filter(([P, C]) => c[P] === c[C]), $ = E.filter(([P, C]) => c[P] !== c[C]), A = !a.some((P) => P.kind === "still-open" || P.kind === "one-sided" || P.kind === "large-opening" || P.kind === "open-walk"), j = M.length > 1 && A && !z.length && w.union ? bt(t.verts, t.faces, c, Math.max(p * 10, h * 1e-5)) : /* @__PURE__ */ new Set();
     if ($.length || j.size) {
-      const P = /* @__PURE__ */ new Set([...$.flatMap(([H, G]) => [r[H], r[G]]), ...j]), C = A && !z.length ? w.union : void 0, R = M.map((H) => {
+      const P = /* @__PURE__ */ new Set([...$.flatMap(([H, G]) => [c[H], c[G]]), ...j]), C = A && !z.length ? w.union : void 0, R = M.map((H) => {
         const G = H.map((Q) => t.faces[Q]);
         return { list: H, faces: G, volume: Ee(t.verts, G) };
       }), B = C?.(R.map(({ faces: H, volume: G }) => {
@@ -1377,7 +1377,7 @@ function xt(e, s, w = {}) {
           }
         return { positions: oe, indices: ae, inward: G < 0 };
       }));
-      B && B.indices.length ? (g = B, f.push({ kind: "merged-shells", count: P.size, volumeBeforeMm3: R.reduce((H, G) => H + G.volume, 0), volumeAfterMm3: B.volume })) : $.length && a.push({ kind: "overlapping-shells", count: new Set($.flatMap(([H, G]) => [r[H], r[G]])).size, at: Me(we(t.verts, t.faces[$[0][0]])) });
+      B && B.indices.length ? (g = B, f.push({ kind: "merged-shells", count: P.size, volumeBeforeMm3: R.reduce((H, G) => H + G.volume, 0), volumeAfterMm3: B.volume })) : $.length && a.push({ kind: "overlapping-shells", count: new Set($.flatMap(([H, G]) => [c[H], c[G]])).size, at: Me(we(t.verts, t.faces[$[0][0]])) });
     }
     if (z.length) {
       const P = new Set(z.flatMap(([R, B]) => [R, B]));
@@ -1399,19 +1399,19 @@ function xt(e, s, w = {}) {
   if (g)
     x = g;
   else {
-    const M = /* @__PURE__ */ new Map(), r = [], E = [];
+    const M = /* @__PURE__ */ new Map(), c = [], E = [];
     for (const z of t.faces)
       for (let $ = 0; $ < 3; $++) {
         const A = z[$];
         let j = M.get(A);
-        j === void 0 && (j = M.size, M.set(A, j), r.push(...t.verts[A])), E.push(j);
+        j === void 0 && (j = M.size, M.set(A, j), c.push(...t.verts[A])), E.push(j);
       }
-    x = { positions: r, indices: E };
+    x = { positions: c, indices: E };
   }
   if (x.positions.length > Be * 3)
     return { version: _e, positions: Array.from(e), indices: Array.from(s), changes: [], refused: [{ kind: "too-large", count: 1 }], before: i, after: i, solid: !1 };
-  f.sort((M, r) => He.indexOf(M.kind) - He.indexOf(r.kind));
-  const k = { verts: Array.from({ length: x.positions.length / 3 }, (M, r) => x.positions.slice(r * 3, r * 3 + 3)), faces: Array.from({ length: x.indices.length / 3 }, (M, r) => [x.indices[r * 3], x.indices[r * 3 + 1], x.indices[r * 3 + 2], "0"]) }, b = $e(k);
+  f.sort((M, c) => He.indexOf(M.kind) - He.indexOf(c.kind));
+  const k = { verts: Array.from({ length: x.positions.length / 3 }, (M, c) => x.positions.slice(c * 3, c * 3 + 3)), faces: Array.from({ length: x.indices.length / 3 }, (M, c) => [x.indices[c * 3], x.indices[c * 3 + 1], x.indices[c * 3 + 2], "0"]) }, b = $e(k);
   return f.length ? { version: _e, positions: x.positions, indices: x.indices, changes: f, refused: a, before: i, after: b, solid: b.closed } : { version: _e, positions: Array.from(e), indices: Array.from(s), changes: f, refused: a, before: i, after: i, solid: i.closed };
 }
 var _t = /* @__PURE__ */ Object.freeze({

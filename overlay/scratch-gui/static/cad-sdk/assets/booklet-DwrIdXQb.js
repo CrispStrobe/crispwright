@@ -1,7 +1,7 @@
 var se = Object.defineProperty;
 var ie = (a, t, o) => t in a ? se(a, t, { enumerable: !0, configurable: !0, writable: !0, value: o }) : a[t] = o;
 var ut = (a, t, o) => ie(a, typeof t != "symbol" ? t + "" : t, o);
-import { z as re, v as te, x as ae, N as ce, t as v, y as le, A as he } from "./geometry.worker-BPPNxvyh.js";
+import { z as re, x as te, y as ae, N as ce, t as H, A as le, B as he } from "./geometry.worker-skFFoE_q.js";
 const V = 72 / 25.4, I = (a) => String(Number(a.toFixed(3)) + 0), fe = [278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584, 584, 556, 1015, 667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 278, 278, 278, 469, 556, 333, 556, 556, 500, 556, 556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556, 556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500, 334, 260, 334, 584], ue = [278, 333, 474, 556, 556, 889, 722, 238, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 333, 333, 584, 584, 584, 611, 975, 722, 722, 722, 722, 667, 611, 778, 722, 278, 556, 722, 611, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 333, 278, 333, 584, 556, 333, 556, 611, 556, 611, 556, 333, 611, 611, 278, 278, 556, 278, 889, 611, 611, 611, 611, 389, 556, 333, 611, 556, 778, 556, 556, 500, 389, 280, 389, 584], me = { "€": 128, "‚": 130, "„": 132, "…": 133, "†": 134, "‡": 135, "‰": 137, "‘": 145, "’": 146, "“": 147, "”": 148, "•": 149, "–": 150, "—": 151, "™": 153, "›": 155, "‹": 139 }, oe = (a) => {
   const t = a.charCodeAt(0);
   return me[a] ?? (t >= 32 && t < 127 || t >= 160 && t <= 255 ? t : 63);
@@ -77,8 +77,8 @@ class ge {
     const T = e - t, u = r - o, b = Math.hypot(T, u);
     if (b < 1e-3)
       return;
-    const i = T / b, w = u / b, g = -w, p = i, H = e - i * f, h = r - w * f, M = f * 0.52;
-    this.ops.push(`${Mt(l)} RG ${I(s * V)} w 1 J ${I(t * V)} ${I(this.y(o))} m ${I(H * V)} ${I(this.y(h))} l S`), this.ops.push(`${Mt(l)} rg ${I(e * V)} ${I(this.y(r))} m ${I((H + g * M) * V)} ${I(this.y(h + p * M))} l ${I((H - g * M) * V)} ${I(this.y(h - p * M))} l h f`);
+    const i = T / b, w = u / b, g = -w, p = i, v = e - i * f, h = r - w * f, M = f * 0.52;
+    this.ops.push(`${Mt(l)} RG ${I(s * V)} w 1 J ${I(t * V)} ${I(this.y(o))} m ${I(v * V)} ${I(this.y(h))} l S`), this.ops.push(`${Mt(l)} rg ${I(e * V)} ${I(this.y(r))} m ${I((v + g * M) * V)} ${I(this.y(h + p * M))} l ${I((v - g * M) * V)} ${I(this.y(h - p * M))} l h f`);
   }
 }
 class $e {
@@ -113,11 +113,11 @@ endobj
 stream
 `), g.data, t.encode(`
 endstream`)])), this.pages.forEach((g, p) => {
-      const H = f + p * 2, h = g.ops.join(`
-`), M = [...g.images].map(([C, U]) => `/${U} ${s + C} 0 R`).join(" ");
-      u(H, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${I(g.width * V)} ${I(g.height * V)}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>${M ? ` /XObject << ${M} >>` : ""} >> /Contents ${H + 1} 0 R >>`);
+      const v = f + p * 2, h = g.ops.join(`
+`), M = [...g.images].map(([B, U]) => `/${U} ${s + B} 0 R`).join(" ");
+      u(v, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${I(g.width * V)} ${I(g.height * V)}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>${M ? ` /XObject << ${M} >>` : ""} >> /Contents ${v + 1} 0 R >>`);
       const E = t.encode(h);
-      u(H + 1, [t.encode(`<< /Length ${E.length} >>
+      u(v + 1, [t.encode(`<< /Length ${E.length} >>
 stream
 `), E, t.encode(`
 endstream`)]);
@@ -155,7 +155,7 @@ function ye(a) {
     return o;
   const e = a.positions, r = a.indices, l = Math.floor(r.length / 3), s = new Float32Array(l * 3);
   for (let h = 0; h < l; h++) {
-    const M = r[h * 3] * 3, E = r[h * 3 + 1] * 3, C = r[h * 3 + 2] * 3, U = [e[E] - e[M], e[E + 1] - e[M + 1], e[E + 2] - e[M + 2]], X = [e[C] - e[M], e[C + 1] - e[M + 1], e[C + 2] - e[M + 2]], O = yt(Nt(U, X));
+    const M = r[h * 3] * 3, E = r[h * 3 + 1] * 3, B = r[h * 3 + 2] * 3, U = [e[E] - e[M], e[E + 1] - e[M + 1], e[E + 2] - e[M + 2]], X = [e[B] - e[M], e[B + 1] - e[M + 1], e[B + 2] - e[M + 2]], O = yt(Nt(U, X));
     s[h * 3] = O[0], s[h * 3 + 1] = O[1], s[h * 3 + 2] = O[2];
   }
   const f = /* @__PURE__ */ new Map(), T = new Int32Array(e.length / 3);
@@ -167,7 +167,7 @@ function ye(a) {
   const u = /* @__PURE__ */ new Map();
   for (let h = 0; h < l; h++)
     for (let M = 0; M < 3; M++) {
-      const E = T[r[h * 3 + M]], C = T[r[h * 3 + (M + 1) % 3]], U = E < C ? `${E},${C}` : `${C},${E}`, X = u.get(U);
+      const E = T[r[h * 3 + M]], B = T[r[h * 3 + (M + 1) % 3]], U = E < B ? `${E},${B}` : `${B},${E}`, X = u.get(U);
       X ? X.push(h) : u.set(U, [h]);
     }
   const b = new Int32Array(l).map((h, M) => M), i = (h) => {
@@ -180,8 +180,8 @@ function ye(a) {
       continue;
     const [M, E] = h;
     if (s[M * 3] * s[E * 3] + s[M * 3 + 1] * s[E * 3 + 1] + s[M * 3 + 2] * s[E * 3 + 2] >= w) {
-      const C = i(M), U = i(E);
-      C !== U && (b[C] = U);
+      const B = i(M), U = i(E);
+      B !== U && (b[B] = U);
     }
   }
   const g = new Int32Array(l), p = /* @__PURE__ */ new Map();
@@ -190,8 +190,8 @@ function ye(a) {
     let E = p.get(M);
     E === void 0 && p.set(M, E = p.size), g[h] = E;
   }
-  const H = { normals: s, patches: g, patchCount: p.size };
-  return ee.set(t, H), H;
+  const v = { normals: s, patches: g, patchCount: p.size };
+  return ee.set(t, v), v;
 }
 function Zt(a) {
   const t = yt([...a.eye]), o = a.up ?? [0, 0, 1];
@@ -208,7 +208,7 @@ function Wt(a, t) {
   return { minU: r, maxU: l, minV: s, maxV: f };
 }
 const Dt = (a) => [0, 1, 2, 3, 4, 5, 6, 7].map((t) => [t & 1 ? a.max[0] : a.min[0], t & 2 ? a.max[1] : a.min[1], t & 4 ? a.max[2] : a.min[2]]);
-function Ct(a) {
+function Bt(a) {
   const t = [1 / 0, 1 / 0, 1 / 0], o = [-1 / 0, -1 / 0, -1 / 0];
   for (const e of a)
     for (let r = 0; r < e.positions.length; r += 3)
@@ -225,27 +225,27 @@ function be(a, t, o, e) {
   return Number.isFinite(g) && Number.isFinite(p) ? [g, p] : void 0;
 }
 function we(a, t, o) {
-  const e = o.supersample ?? 2, r = Math.max(1, Math.round(o.width)) * e, l = Math.max(1, Math.round(o.height)) * e, s = Jt(o.background), f = new Uint8Array(o.width * o.height * 3), { d: T, right: u, up: b } = Zt(t), i = yt([-0.35, -0.55, 1]), w = yt([0.6, 0.3, 0.4]), g = o.fit ?? Ct(a);
+  const e = o.supersample ?? 2, r = Math.max(1, Math.round(o.width)) * e, l = Math.max(1, Math.round(o.height)) * e, s = Jt(o.background), f = new Uint8Array(o.width * o.height * 3), { d: T, right: u, up: b } = Zt(t), i = yt([-0.35, -0.55, 1]), w = yt([0.6, 0.3, 0.4]), g = o.fit ?? Bt(a);
   if (!a.length || !Number.isFinite(g.min[0])) {
     for (let x = 0; x < f.length; x += 3)
       f[x] = s[0], f[x + 1] = s[1], f[x + 2] = s[2];
     return f;
   }
-  const p = Wt(Dt(g), t), H = o.margin ?? 0.06, h = o.mmPerPixel ? 1 / o.mmPerPixel * e : Math.min(r * (1 - 2 * H) / Math.max(p.maxU - p.minU, 1e-6), l * (1 - 2 * H) / Math.max(p.maxV - p.minV, 1e-6)), M = (p.minU + p.maxU) / 2, E = (p.minV + p.maxV) / 2, C = new Float32Array(r * l).fill(-1 / 0), U = new Int32Array(r * l).fill(-1), X = new Int32Array(r * l).fill(-1), O = new Uint8Array(r * l * 3);
+  const p = Wt(Dt(g), t), v = o.margin ?? 0.06, h = o.mmPerPixel ? 1 / o.mmPerPixel * e : Math.min(r * (1 - 2 * v) / Math.max(p.maxU - p.minU, 1e-6), l * (1 - 2 * v) / Math.max(p.maxV - p.minV, 1e-6)), M = (p.minU + p.maxU) / 2, E = (p.minV + p.maxV) / 2, B = new Float32Array(r * l).fill(-1 / 0), U = new Int32Array(r * l).fill(-1), X = new Int32Array(r * l).fill(-1), O = new Uint8Array(r * l * 3);
   let at = 0;
   const K = [], Y = [], Lt = 3 / h * e;
   a.forEach((x, F) => {
-    const { normals: j, patches: P, patchCount: A } = ye(x), B = x.positions, n = x.indices, c = x.style ?? "plain";
+    const { normals: C, patches: P, patchCount: A } = ye(x), j = x.positions, n = x.indices, c = x.style ?? "plain";
     K[F] = c;
     const m = Jt(x.color), k = Me(m) < 0.18;
     Y[F] = k ? [110, 110, 110] : [24, 24, 24];
     const $ = c === "old" ? 0.22 : 0, y = new Float64Array(3), d = new Float64Array(3), S = new Float64Array(3);
     for (let N = 0; N < n.length / 3; N++) {
-      const D = [j[N * 3], j[N * 3 + 1], j[N * 3 + 2]];
+      const D = [C[N * 3], C[N * 3 + 1], C[N * 3 + 2]];
       if (nt(D, T) <= 1e-6)
         continue;
       for (let _ = 0; _ < 3; _++) {
-        const tt = n[N * 3 + _] * 3, z = [B[tt], B[tt + 1], B[tt + 2]];
+        const tt = n[N * 3 + _] * 3, z = [j[tt], j[tt + 1], j[tt + 2]];
         y[_] = r / 2 + (nt(z, u) - M) * h, d[_] = l / 2 - (nt(z, b) - E) * h, S[_] = nt(z, T);
       }
       const W = (y[1] - y[0]) * (d[2] - d[0]) - (y[2] - y[0]) * (d[1] - d[0]);
@@ -259,80 +259,80 @@ function we(a, t, o) {
           if (Q < -1e-7 || ft < -1e-7 || $t < -1e-7)
             continue;
           const Ft = Q * S[0] + ft * S[1] + $t * S[2], L = _ * r + z;
-          Ft <= C[L] || (C[L] = Ft, U[L] = F, X[L] = Ot, O[L * 3] = lt, O[L * 3 + 1] = ht, O[L * 3 + 2] = xt);
+          Ft <= B[L] || (B[L] = Ft, U[L] = F, X[L] = Ot, O[L * 3] = lt, O[L * 3 + 1] = ht, O[L * 3 + 2] = xt);
         }
       }
     }
     at += A;
   });
-  const jt = new Int32Array(r * l).fill(-1), bt = (x, F) => {
-    const j = U[x], P = U[F];
-    if (j < 0 && P < 0 || X[x] === X[F] && Math.abs(C[x] - C[F]) < Lt)
+  const Ct = new Int32Array(r * l).fill(-1), bt = (x, F) => {
+    const C = U[x], P = U[F];
+    if (C < 0 && P < 0 || X[x] === X[F] && Math.abs(B[x] - B[F]) < Lt)
       return;
-    const A = P < 0 || j >= 0 && C[x] >= C[F] ? x : F;
-    jt[A] = U[A];
+    const A = P < 0 || C >= 0 && B[x] >= B[F] ? x : F;
+    Ct[A] = U[A];
   };
   for (let x = 0; x < l; x++)
     for (let F = 0; F < r; F++) {
-      const j = x * r + F;
-      F + 1 < r && bt(j, j + 1), x + 1 < l && bt(j, j + r);
+      const C = x * r + F;
+      F + 1 < r && bt(C, C + 1), x + 1 < l && bt(C, C + r);
     }
   const _t = Math.max(0, Math.round((o.line ?? 1.4) * e) - 1);
-  let ot = jt;
+  let ot = Ct;
   for (let x = 0; x < _t; x++) {
     const F = ot.slice();
-    for (let j = 0; j < l; j++)
+    for (let C = 0; C < l; C++)
       for (let P = 0; P < r; P++) {
-        const A = j * r + P;
+        const A = C * r + P;
         if (F[A] >= 0)
           continue;
-        const B = x % 2 ? P > 0 ? ot[A - 1] : -1 : j > 0 ? ot[A - r] : -1;
-        (B >= 0 && U[A] >= 0 || B >= 0 && U[A] < 0) && (F[A] = B);
+        const j = x % 2 ? P > 0 ? ot[A - 1] : -1 : C > 0 ? ot[A - r] : -1;
+        (j >= 0 && U[A] >= 0 || j >= 0 && U[A] < 0) && (F[A] = j);
       }
     ot = F;
   }
-  const Bt = new Uint8Array(r * l), wt = Jt(o.highlight ?? "#ffb000");
+  const jt = new Uint8Array(r * l), wt = Jt(o.highlight ?? "#ffb000");
   if (K.includes("new")) {
     const x = Math.round(2.6 * e), F = new Float32Array(r * l).fill(-1 / 0);
     for (let P = 0; P < r * l; P++)
-      U[P] >= 0 && K[U[P]] === "new" && (F[P] = C[P]);
-    const j = new Float32Array(r * l).fill(-1 / 0);
+      U[P] >= 0 && K[U[P]] === "new" && (F[P] = B[P]);
+    const C = new Float32Array(r * l).fill(-1 / 0);
     for (let P = 0; P < l; P++)
       for (let A = 0; A < r; A++) {
-        let B = -1 / 0;
+        let j = -1 / 0;
         for (let n = Math.max(0, A - x); n <= Math.min(r - 1, A + x); n++) {
           const c = F[P * r + n];
-          c > B && (B = c);
+          c > j && (j = c);
         }
-        j[P * r + A] = B;
+        C[P * r + A] = j;
       }
     for (let P = 0; P < r; P++)
       for (let A = 0; A < l; A++) {
-        let B = -1 / 0;
+        let j = -1 / 0;
         for (let c = Math.max(0, A - x); c <= Math.min(l - 1, A + x); c++) {
-          const m = j[c * r + P];
-          m > B && (B = m);
+          const m = C[c * r + P];
+          m > j && (j = m);
         }
         const n = A * r + P;
-        B > -1 / 0 && !(U[n] >= 0 && K[U[n]] === "new") && (U[n] < 0 || C[n] < B) && (Bt[n] = 1);
+        j > -1 / 0 && !(U[n] >= 0 && K[U[n]] === "new") && (U[n] < 0 || B[n] < j) && (jt[n] = 1);
       }
   }
   const ct = o.width, Ut = o.height, kt = 1 / (e * e);
   for (let x = 0; x < Ut; x++)
     for (let F = 0; F < ct; F++) {
-      let j = 0, P = 0, A = 0;
+      let C = 0, P = 0, A = 0;
       for (let n = 0; n < e; n++)
         for (let c = 0; c < e; c++) {
           const m = (x * e + n) * r + F * e + c;
           let k;
-          ot[m] >= 0 ? k = Y[ot[m]] : Bt[m] ? k = wt : U[m] >= 0 ? k = [O[m * 3], O[m * 3 + 1], O[m * 3 + 2]] : k = s, j += k[0], P += k[1], A += k[2];
+          ot[m] >= 0 ? k = Y[ot[m]] : jt[m] ? k = wt : U[m] >= 0 ? k = [O[m * 3], O[m * 3 + 1], O[m * 3 + 2]] : k = s, C += k[0], P += k[1], A += k[2];
         }
-      const B = (x * ct + F) * 3;
-      f[B] = Math.round(j * kt), f[B + 1] = Math.round(P * kt), f[B + 2] = Math.round(A * kt);
+      const j = (x * ct + F) * 3;
+      f[j] = Math.round(C * kt), f[j + 1] = Math.round(P * kt), f[j + 2] = Math.round(A * kt);
     }
   return f;
 }
-const ke = { a4: [297, 210], a5: [210, 148], letter: [279.4, 215.9] }, pt = "#5b6670", Kt = "#6f9bc2", Vt = "#ffffff", vt = "#fff4d6", Yt = "#d9a520", ne = "#ff7a00", Ie = (a) => a.colourName ? a.colourName.replace(/_/g, " ") : "";
+const ke = { a4: [297, 210], a5: [210, 148], letter: [279.4, 215.9] }, pt = "#5b6670", Kt = "#6f9bc2", Vt = "#ffffff", Ht = "#fff4d6", Yt = "#d9a520", ne = "#ff7a00", Ie = (a) => a.colourName ? a.colourName.replace(/_/g, " ") : "";
 function Pe(a, t, o = {}) {
   const e = he();
   o.locale && te(o.locale);
@@ -347,70 +347,70 @@ function Fe(a, t, o) {
   if (e.nonCommercial.length && !o.nonCommercial)
     throw new ce([...e.nonCommercial], "export");
   if (!e.steps.length)
-    throw new Error(v("There are no building steps yet: steps new makes one step per body, then order them by hand."));
-  const r = new Map(t.map((n) => [n.id, n])), l = o.view ?? pe, [s, f] = ke[o.paper ?? "a4"], T = Math.min(300, Math.max(72, o.dpi ?? 150)), u = (n) => Math.max(8, Math.round(n / 25.4 * T)), b = o.background === "white" ? "#ffffff" : "#e4eff8", i = s < 250, w = (o.title ?? a.title).trim().slice(0, 120) || v("Building instructions"), g = new $e({ title: w, producer: "CrispCAD" }), p = (n, c) => n.flatMap((m) => {
+    throw new Error(H("There are no building steps yet: steps new makes one step per body, then order them by hand."));
+  const r = new Map(t.map((n) => [n.id, n])), l = o.view ?? pe, [s, f] = ke[o.paper ?? "a4"], T = Math.min(300, Math.max(72, o.dpi ?? 150)), u = (n) => Math.max(8, Math.round(n / 25.4 * T)), b = o.background === "white" ? "#ffffff" : "#e4eff8", i = s < 250, w = (o.title ?? a.title).trim().slice(0, 120) || H("Building instructions"), g = new $e({ title: w, producer: "CrispCAD" }), p = (n, c) => n.flatMap((m) => {
     const k = r.get(m);
     return k && k.indices.length ? [{ id: m, positions: k.positions, indices: k.indices, color: k.color, style: c(m) }] : [];
-  }), H = (n, c, m, k, $, y, d, S = l) => {
+  }), v = (n, c, m, k, $, y, d, S = l) => {
     const N = u(m), D = u(k);
     return g.addImage({ width: N, height: D, rgb: we(p(n, c), S, { width: N, height: D, background: $, highlight: ne, ...y ? { fit: y } : {}, ...d ? { mmPerPixel: d } : {}, line: T >= 200 ? 2 : 1.4 }) });
-  }, h = e.steps, M = o.stepsPerPage ?? 1, E = (n) => !n.sub && (M === 2 || M === "auto" && n.parts.length <= 3 && !n.adds.length), C = [];
+  }, h = e.steps, M = o.stepsPerPage ?? 1, E = (n) => !n.sub && (M === 2 || M === "auto" && n.parts.length <= 3 && !n.adds.length), B = [];
   for (let n = 0; n < h.length; )
-    M !== 1 && n + 1 < h.length && E(h[n]) && E(h[n + 1]) ? (C.push([h[n], h[n + 1]]), n += 2) : (C.push([h[n]]), n++);
-  const U = 1 + Math.max(1, Math.ceil(e.parts.length / 24)) + C.length + 1;
+    M !== 1 && n + 1 < h.length && E(h[n]) && E(h[n + 1]) ? (B.push([h[n], h[n + 1]]), n += 2) : (B.push([h[n]]), n++);
+  const U = 1 + Math.max(1, Math.ceil(e.parts.length / 24)) + B.length + 1;
   let X = 0;
   const O = () => o.progress?.(++X, U), at = (n, c) => {
     n.text(10, f - 6, w.slice(0, 90), 7, { color: pt }), n.text(s - 10, f - 6, String(c), 9, { bold: !0, color: pt, align: "right" });
-  }, K = i ? 16 : 20, Y = i ? 12 : 15, Lt = u(K), jt = u(Y), bt = (n) => Ct(p([n.bodies[0]], () => "plain")), _t = (n) => {
+  }, K = i ? 16 : 20, Y = i ? 12 : 15, Lt = u(K), Ct = u(Y), bt = (n) => Bt(p([n.bodies[0]], () => "plain")), _t = (n) => {
     const c = Wt(Dt(n), l);
-    return Math.max((c.maxU - c.minU) / (Lt * 0.86), (c.maxV - c.minV) / (jt * 0.86), 1e-6);
-  }, ot = e.parts.map((n) => _t(bt(n))), Bt = Math.max(...ot, 1e-6), wt = /* @__PURE__ */ new Map();
+    return Math.max((c.maxU - c.minU) / (Lt * 0.86), (c.maxV - c.minV) / (Ct * 0.86), 1e-6);
+  }, ot = e.parts.map((n) => _t(bt(n))), jt = Math.max(...ot, 1e-6), wt = /* @__PURE__ */ new Map();
   e.parts.forEach((n, c) => {
     const m = bt(n);
-    Number.isFinite(m.min[0]) && wt.set(n.key, H([n.bodies[0]], () => "plain", K, Y, Vt, m, Math.max(ot[c], Bt / 4)));
+    Number.isFinite(m.min[0]) && wt.set(n.key, v([n.bodies[0]], () => "plain", K, Y, Vt, m, Math.max(ot[c], jt / 4)));
   });
   let ct = 1;
   {
     const n = g.page(s, f);
-    n.rect(0, 0, s, f, b), n.text(12, i ? 20 : 26, Ht(w, i ? 16 : 24, s - 24), i ? 16 : 24, { bold: !0 }), n.text(12, i ? 28 : 36, v("Building instructions"), i ? 10 : 13, { color: pt });
+    n.rect(0, 0, s, f, b), n.text(12, i ? 20 : 26, vt(w, i ? 16 : 24, s - 24), i ? 16 : 24, { bold: !0 }), n.text(12, i ? 28 : 36, H("Building instructions"), i ? 10 : 13, { color: pt });
     const c = e.parts.flatMap(($) => $.bodies), m = e.parts.reduce(($, y) => $ + y.quantity, 0);
-    n.image(H(c, () => "plain", s - 24, f - (i ? 62 : 78), b), 12, i ? 34 : 44, s - 24, f - (i ? 62 : 78)), n.text(12, f - (i ? 20 : 24), v`${h.length} steps · ${m} parts in ${e.parts.length} kinds`, i ? 9 : 11, { bold: !0 });
+    n.image(v(c, () => "plain", s - 24, f - (i ? 62 : 78), b), 12, i ? 34 : 44, s - 24, f - (i ? 62 : 78)), n.text(12, f - (i ? 20 : 24), H`${h.length} steps · ${m} parts in ${e.parts.length} kinds`, i ? 9 : 11, { bold: !0 });
     const k = e.credits.filter(($) => $.kind === "model").flatMap(($) => $.authors);
-    n.text(12, f - (i ? 14 : 17), [...k.length ? [v`Model by ${[...new Set(k)].slice(0, 4).join(", ")}`] : [], ...e.credits.some(($) => $.kind === "library") ? [v("parts from the LDraw.org Parts Library")] : [], v("credits on the last page")].join(" · ").slice(0, 200), i ? 6.5 : 8, { color: pt }), at(n, ct++), O();
+    n.text(12, f - (i ? 14 : 17), [...k.length ? [H`Model by ${[...new Set(k)].slice(0, 4).join(", ")}`] : [], ...e.credits.some(($) => $.kind === "library") ? [H("parts from the LDraw.org Parts Library")] : [], H("credits on the last page")].join(" · ").slice(0, 200), i ? 6.5 : 8, { color: pt }), at(n, ct++), O();
   }
   {
     const n = i ? 24 : 30, c = i ? 27 : 33, m = Math.floor((s - 20) / n), k = Math.floor((f - 34) / c), $ = m * k;
     for (let y = 0; y < Math.max(1, e.parts.length); y += $) {
       const d = g.page(s, f);
-      d.rect(0, 0, s, f, b), d.text(12, i ? 14 : 18, v("Parts"), i ? 13 : 18, { bold: !0 }), d.text(s - 12, i ? 14 : 18, v`${e.parts.reduce((S, N) => S + N.quantity, 0)} parts`, i ? 8 : 10, { color: pt, align: "right" }), e.parts.slice(y, y + $).forEach((S, N) => {
+      d.rect(0, 0, s, f, b), d.text(12, i ? 14 : 18, H("Parts"), i ? 13 : 18, { bold: !0 }), d.text(s - 12, i ? 14 : 18, H`${e.parts.reduce((S, N) => S + N.quantity, 0)} parts`, i ? 8 : 10, { color: pt, align: "right" }), e.parts.slice(y, y + $).forEach((S, N) => {
         const D = 10 + N % m * n, W = (i ? 20 : 26) + Math.floor(N / m) * c;
         d.rect(D + 0.6, W, n - 1.2, c - 1.6, Vt, Kt, 1.6, 0.2);
         const st = wt.get(S.key);
         st !== void 0 && d.image(st, D + (n - K) / 2, W + 1, K, Y), d.text(D + 2, W + Y + (i ? 4.2 : 5), `${S.quantity}×`, i ? 7 : 9, { bold: !0 });
         const lt = [S.part ?? "", Ie(S)].filter(Boolean).join(" ") || S.name;
-        d.text(D + 2, W + Y + (i ? 7.6 : 9.4), Ht(lt, i ? 4.5 : 5.5, n - 3), i ? 4.5 : 5.5, { color: pt }), S.part && d.text(D + 2, W + Y + (i ? 10.4 : 13), Ht(S.name, i ? 4.2 : 5, n - 3), i ? 4.2 : 5, { color: pt });
+        d.text(D + 2, W + Y + (i ? 7.6 : 9.4), vt(lt, i ? 4.5 : 5.5, n - 3), i ? 4.5 : 5.5, { color: pt }), S.part && d.text(D + 2, W + Y + (i ? 10.4 : 13), vt(S.name, i ? 4.2 : 5, n - 3), i ? 4.2 : 5, { color: pt });
       }), at(d, ct++), O();
     }
   }
   const Ut = /* @__PURE__ */ new Map();
   for (const n of h)
     Ut.set(n.sub?.id ?? "", [...n.drawn]);
-  const kt = new Map([...Ut].map(([n, c]) => [n, Ct(p(c, () => "plain"))])), x = (n, c, m, k) => {
+  const kt = new Map([...Ut].map(([n, c]) => [n, Bt(p(c, () => "plain"))])), x = (n, c, m, k) => {
     const $ = Wt(Dt(n), k);
     return Math.max(($.maxU - $.minU) / (u(c) * 0.88), ($.maxV - $.minV) / (u(m) * 0.88), 1e-6);
-  }, F = /* @__PURE__ */ new Map(), j = /* @__PURE__ */ new Map(), P = (n, c) => n.eye.every((m, k) => Math.abs(m - c.eye[k]) < 1e-3), A = /* @__PURE__ */ new Map(), B = (n, c, m, k, $) => {
+  }, F = /* @__PURE__ */ new Map(), C = /* @__PURE__ */ new Map(), P = (n, c) => n.eye.every((m, k) => Math.abs(m - c.eye[k]) < 1e-3), A = /* @__PURE__ */ new Map(), j = (n, c, m, k, $) => {
     const y = new Set(c.fresh), d = c.sub?.id ?? "", S = c.view ?? l, N = A.get(d) ?? l, D = !P(S, N);
     A.set(d, S);
     const W = $ ? 6 : 10, st = $ ? i ? 18 : 24 : i ? 24 : 34;
     n.text(m + W, i ? 20 : 26, String(c.number), st, { bold: !0 });
     let lt = m + W + mt(String(c.number), st, !0) + ($ ? 3 : 5), ht = i ? 6 : 8;
     if (D) {
-      const R = v("Turned"), J = mt(R, i ? 6 : 7.5, !0) + 4;
-      n.rect(m + k - W - J, ht, J, i ? 5 : 6, vt, Yt, 1.5, 0.3), n.text(m + k - W - J / 2, ht + (i ? 3.8 : 4.5), R, i ? 6 : 7.5, { bold: !0, color: "#8a6400", align: "centre" });
+      const R = H("Turned"), J = mt(R, i ? 6 : 7.5, !0) + 4;
+      n.rect(m + k - W - J, ht, J, i ? 5 : 6, Ht, Yt, 1.5, 0.3), n.text(m + k - W - J / 2, ht + (i ? 3.8 : 4.5), R, i ? 6 : 7.5, { bold: !0, color: "#8a6400", align: "centre" });
     }
     if (c.sub) {
       const R = c.sub.count > 1 ? `${c.sub.name}  ${c.sub.count}×` : c.sub.name;
-      n.text(lt, i ? 10 : 12, v`Sub-assembly: ${R}`.slice(0, 90), i ? 7 : 9, { bold: !0, color: "#8a6400" }), ht += i ? 6 : 7;
+      n.text(lt, i ? 10 : 12, H`Sub-assembly: ${R}`.slice(0, 90), i ? 7 : 9, { bold: !0, color: "#8a6400" }), ht += i ? 6 : 7;
     }
     const xt = [...c.parts.map((R) => ({ kind: "part", row: R })), ...c.adds.map((R) => ({ kind: "sub", a: R }))], It = $ ? K * 0.8 : K, dt = $ ? Y * 0.8 : Y, Pt = It + 4, Rt = dt + (i ? 5.5 : 7.5), Ot = m + k - W - lt - (D ? 22 : 0), _ = Math.max(1, Math.floor(Ot / Pt)), tt = Math.ceil(xt.length / _);
     let z = i ? 26 : 34;
@@ -422,20 +422,20 @@ function Fe(a, t, o) {
           const q = wt.get(G.row.key);
           q !== void 0 && n.image(q, Z + 2, et, It, dt), n.text(Z + 2, et + dt + (i ? 3.8 : 4.8), `${G.row.quantity}×`, i ? 6.5 : 8.5, { bold: !0 });
         } else {
-          let q = j.get(G.a.id);
+          let q = C.get(G.a.id);
           if (q === void 0) {
             const Gt = h.filter((qt) => qt.sub?.id === G.a.id).at(-1)?.drawn ?? [];
-            q = H(Gt, () => "plain", K, Y, Vt), j.set(G.a.id, q);
+            q = v(Gt, () => "plain", K, Y, Vt), C.set(G.a.id, q);
           }
           n.image(q, Z + 2, et, It, dt), n.text(Z + 2, et + dt + (i ? 3.8 : 4.8), `${G.a.count}×`, i ? 6.5 : 8.5, { bold: !0 });
         }
       }), z = Math.max(z, ht + J + 3);
     }
-    const gt = !$ && !c.sub && c.adds.length > 0, Q = gt ? i ? 38 : 52 : 0, ft = f - z - 10, $t = k - W * 2 - (Q ? Q + 4 : 0), Ft = (R) => y.has(R) ? "new" : "old", [L, it] = c.sub ? [$t - 4, ft - 4] : [$t, ft], At = Ct(p(c.drawn, () => "plain")), zt = kt.get(d), Xt = `${d}:${S.eye.map((R) => R.toFixed(2)).join(",")}:${$ ? 2 : 1}`, Et = Number.isFinite(At.min[0]) && zt && Number.isFinite(zt.min[0]) ? Math.max(x(At, L, it, S), x(zt, L, it, S) / 2.2, F.get(Xt) ?? 0) : void 0;
+    const gt = !$ && !c.sub && c.adds.length > 0, Q = gt ? i ? 38 : 52 : 0, ft = f - z - 10, $t = k - W * 2 - (Q ? Q + 4 : 0), Ft = (R) => y.has(R) ? "new" : "old", [L, it] = c.sub ? [$t - 4, ft - 4] : [$t, ft], At = Bt(p(c.drawn, () => "plain")), zt = kt.get(d), Xt = `${d}:${S.eye.map((R) => R.toFixed(2)).join(",")}:${$ ? 2 : 1}`, Et = Number.isFinite(At.min[0]) && zt && Number.isFinite(zt.min[0]) ? Math.max(x(At, L, it, S), x(zt, L, it, S) / 2.2, F.get(Xt) ?? 0) : void 0;
     Et && F.set(Xt, Et);
     const St = m + W + (c.sub ? 2 : 0), Tt = z + (c.sub ? 2 : 0);
-    if (c.sub ? (n.rect(m + W, z, $t, ft, vt, Yt, 3, 0.5), n.image(H(c.drawn, Ft, L, it, vt, At, Et, S), St, Tt, L, it)) : n.image(H(c.drawn, Ft, L, it, b, At, Et, S), St, Tt, L, it), c.fresh.length && c.drawn.length > c.fresh.length) {
-      const R = Ct(p(c.fresh, () => "plain")), J = [(R.min[0] + R.max[0]) / 2, (R.min[1] + R.max[1]) / 2, R.max[2]], G = be(J, S, At, { width: u(L), height: u(it), mmPerPixel: Et });
+    if (c.sub ? (n.rect(m + W, z, $t, ft, Ht, Yt, 3, 0.5), n.image(v(c.drawn, Ft, L, it, Ht, At, Et, S), St, Tt, L, it)) : n.image(v(c.drawn, Ft, L, it, b, At, Et, S), St, Tt, L, it), c.fresh.length && c.drawn.length > c.fresh.length) {
+      const R = Bt(p(c.fresh, () => "plain")), J = [(R.min[0] + R.max[0]) / 2, (R.min[1] + R.max[1]) / 2, R.max[2]], G = be(J, S, At, { width: u(L), height: u(it), mmPerPixel: Et });
       if (G) {
         const rt = St + G[0] * L, Z = Tt + G[1] * it, et = Math.max(Tt + 2, Z - (i ? 11 : 15)), q = Math.max(et + 4, Z - 2);
         rt >= St + 2 && rt <= St + L - 2 && q <= Tt + it - 2 && n.arrow(rt, et, rt, q, ne, 0.75, 2.6);
@@ -445,21 +445,21 @@ function Fe(a, t, o) {
       const R = m + W + $t + 4, J = Math.min(i ? 32 : 42, (ft - 2 * (c.adds.length - 1)) / c.adds.length);
       c.adds.forEach((G, rt) => {
         const Z = z + rt * (J + 2);
-        n.rect(R, Z, Q, J, vt, Yt, 2.4, 0.45);
-        const et = j.get(G.id), q = Math.min(Q - 6, J - 10), Gt = q * 0.75;
+        n.rect(R, Z, Q, J, Ht, Yt, 2.4, 0.45);
+        const et = C.get(G.id), q = Math.min(Q - 6, J - 10), Gt = q * 0.75;
         et !== void 0 && n.image(et, R + (Q - q) / 2, Z + 2, q, Gt);
         const qt = `${G.count}× ${G.name}`;
-        n.text(R + Q / 2, Z + J - 3, Ht(qt, i ? 6 : 7.5, Q - 4), i ? 6 : 7.5, { bold: !0, color: "#8a6400", align: "centre" });
+        n.text(R + Q / 2, Z + J - 3, vt(qt, i ? 6 : 7.5, Q - 4), i ? 6 : 7.5, { bold: !0, color: "#8a6400", align: "centre" });
       });
     }
   };
-  for (const n of C) {
+  for (const n of B) {
     const c = g.page(s, f);
     if (c.rect(0, 0, s, f, b), n.length === 2) {
       const m = s / 2;
-      B(c, n[0], 0, m, !0), c.line(m, 8, m, f - 10, Kt, 0.3), B(c, n[1], m, m, !0);
+      j(c, n[0], 0, m, !0), c.line(m, 8, m, f - 10, Kt, 0.3), j(c, n[1], m, m, !0);
     } else
-      B(c, n[0], 0, s, !1);
+      j(c, n[0], 0, s, !1);
     at(c, ct++), O();
   }
   {
@@ -467,22 +467,22 @@ function Fe(a, t, o) {
     n.rect(0, 0, s, f, b);
     const c = i ? 6.5 : 8, m = c * 0.42, k = s - 24;
     let $ = i ? 16 : 20;
-    n.text(12, $, v("Credits"), i ? 13 : 18, { bold: !0 }), $ += i ? 7 : 10;
+    n.text(12, $, H("Credits"), i ? 13 : 18, { bold: !0 }), $ += i ? 7 : 10;
     const y = (d, S = !1, N = 0) => {
       for (const D of de(d, c, k, S))
         $ > f - 14 && (at(n, ct++), n = g.page(s, f), n.rect(0, 0, s, f, b), $ = i ? 14 : 18), n.text(12, $, D, c, { bold: S }), $ += m;
       $ += N;
     };
     for (const d of e.credits)
-      d.kind === "model" ? y(v`Model: ${d.title}`, !0) : y(v`Parts: ${d.title}`, !0), d.authors.length && y(v`Authors: ${d.authors.join(", ")}`), y(v`Licence: ${d.licence}${d.source ? ` · ${d.source}` : ""}`, !1, m * 0.8);
-    e.credits.length || y(v("No credits are recorded for these bodies: they are your own, or their licence was not recorded (File › Source and licence…)."), !1, m), e.credits.some((d) => d.kind === "library") && y(v("The parts were converted from LDraw files to meshes by CrispCAD (welded, closed where open); the pictures are drawn from those meshes."), !1, m * 0.8);
+      d.kind === "model" ? y(H`Model: ${d.title}`, !0) : y(H`Parts: ${d.title}`, !0), d.authors.length && y(H`Authors: ${d.authors.join(", ")}`), y(H`Licence: ${d.licence}${d.source ? ` · ${d.source}` : ""}`, !1, m * 0.8);
+    e.credits.length || y(H("No credits are recorded for these bodies: they are your own, or their licence was not recorded (File › Source and licence…)."), !1, m), e.credits.some((d) => d.kind === "library") && y(H("The parts were converted from LDraw files to meshes by CrispCAD (welded, closed where open); the pictures are drawn from those meshes."), !1, m * 0.8);
     for (const d of e.obligations)
       y(d);
-    e.nonCommercial.length && y(v`For non-commercial use only: ${e.nonCommercial.join(", ")}.`, !0), e.credits.some((d) => d.kind === "library") && ($ += m, y(le())), y(v("Made with CrispCAD.")), at(n, ct++), O();
+    e.nonCommercial.length && y(H`For non-commercial use only: ${e.nonCommercial.join(", ")}.`, !0), e.credits.some((d) => d.kind === "library") && ($ += m, y(le())), y(H("Made with CrispCAD.")), at(n, ct++), O();
   }
   return { pdf: g.bytes(), pages: g.pages.length, booklet: e };
 }
-function Ht(a, t, o) {
+function vt(a, t, o) {
   if (mt(a, t) <= o)
     return a;
   let e = a.length;
