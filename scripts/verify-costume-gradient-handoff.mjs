@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
+import {applyExtrude} from './lib/cad-sketch-ui.mjs';
 
 const [url, originalArrow] = process.argv.slice(2);
 if (!url) throw new Error('Pass the CrispWright build URL and optionally the Arrow1 SVG path.');
@@ -51,9 +52,7 @@ try {
     await handoff.getByRole('button', {name: 'Add editable sketch', exact: true}).click();
     await handoff.getByText(/Sketch added to CAD/).waitFor();
     await handoff.getByRole('button', {name: 'Preview extrusion', exact: true}).click();
-    const extrusion = page.getByRole('dialog', {name: 'Sketch and extrusion', exact: true});
-    await extrusion.getByRole('button', {name: 'Create extrusion', exact: true}).click();
-    await extrusion.waitFor({state: 'hidden'});
+    await applyExtrude(page, 10, 'click');
     const body = await page.evaluate(async () => {
         const {editor} = window.__bwCad;
         const result = await editor.whenIdle();

@@ -7,6 +7,7 @@ import JSZip from 'jszip';
 import {chromium} from 'playwright';
 import {guiChromiumOptions} from './lib/gui-chromium-options.mjs';
 import {CAD_PROJECT_PATH} from '../overlay/scratch-gui/src/lib/bw-cad-project.js';
+import {openSketchForm} from './lib/cad-sketch-ui.mjs';
 
 const [url]=process.argv.slice(2);
 if(!url)throw Error('Usage: node scripts/verify-cad-tangent-browser.mjs <app-url>');
@@ -30,11 +31,10 @@ const file=page=>page.getByTestId('bw-file-menu-trigger');
 
 try{
  const page=await open();
- const sketchButton=page.getByRole('button',{name:'Sketch',exact:true});
  const dialog=page.getByRole('dialog',{name:'Sketch and extrusion'});
  const profile=dialog.getByLabel('Profile',{exact:true});
  const create=dialog.getByRole('button',{name:'Create extrusion'});
- await sketchButton.tap();
+ await openSketchForm(page);
  await dialog.getByLabel('Sketch name').fill('Circular guide');
  await profile.selectOption('circle');
  await dialog.getByLabel('Circle center X, Y (mm)').fill('10, 0');
@@ -43,7 +43,7 @@ try{
  await dialog.waitFor({state:'hidden'});
  await page.evaluate(()=>window.__bwCad.editor.whenIdle());
 
- await sketchButton.tap();
+ await openSketchForm(page);
  await dialog.getByLabel('Sketch name').fill('Tangential outline');
  await profile.selectOption('outline');
  const points=dialog.getByLabel('Outline points X, Y (mm)');

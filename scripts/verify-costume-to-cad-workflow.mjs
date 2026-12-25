@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {chromium, firefox, webkit} from 'playwright';
+import {applyExtrude} from './lib/cad-sketch-ui.mjs';
 
 const type = {chromium, firefox, webkit}[process.env.PROOF_BROWSER || 'chromium'];
 const expectShare = process.env.PROOF_EXPORT_MODE === 'share';
@@ -59,10 +60,12 @@ try {
     assert.ok(yDrag);
     await handoff.getByRole('button', {name: 'Preview extrusion', exact: true}).click();
     const sketch = page.getByRole('dialog', {name: 'Sketch and extrusion', exact: true});
-    await sketch.getByRole('button', {name: 'Create extrusion', exact: true}).waitFor();
-    await sketch.getByRole('button', {name: 'Close sketch', exact: true}).click();
+    await applyExtrude(page, 10, 'click');
     await page.getByRole('tab', {name: 'CAD', exact: true}).click();
-    await page.getByRole('button', {name: `Edit sketch: ${draft.name}`, exact: true}).click();
+    // The numbers and constraints of an outline are edited in the dialog of its extrusion.
+    const edit = page.getByRole('button', {name: 'Edit sketch & extrusion', exact: true});
+    if (!await edit.isVisible()) await page.getByRole('button', {name: 'Properties', exact: true}).click();
+    await edit.click();
     await sketch.getByText('Outline constraints', {exact: true}).click();
     const kind = sketch.getByLabel('Constraint', {exact: true});
     const edge = sketch.getByLabel('Constrained segment', {exact: true});
@@ -92,11 +95,7 @@ try {
     assert.ok(Math.abs(solved[moved][1] - points[moved][1]) > 1, 'the drag moved the dimensioned outline');
     assert.ok(Math.abs(Math.abs(solved[horizontal][0] - solved[vertical][0]) - 60) < 1e-4);
     assert.ok(Math.abs(solved[vertical][0] - solved[moved][0]) < 1e-4);
-    await sketch.getByRole('button', {name: 'Save sketch', exact: true}).click();
-    await sketch.waitFor({state: 'hidden'});
-    await page.getByRole('button', {name: `Extrude sketch: ${draft.name}`, exact: true}).click();
-    await sketch.getByLabel('Extrusion distance (mm)', {exact: true}).fill('10');
-    await sketch.getByRole('button', {name: 'Create extrusion', exact: true}).click();
+    await sketch.getByRole('button', {name: 'Apply sketch changes', exact: true}).click();
     await sketch.waitFor({state: 'hidden'});
     const body = await page.evaluate(async () => {
         const {editor} = window.__bwCad;

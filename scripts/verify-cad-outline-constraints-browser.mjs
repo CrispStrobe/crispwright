@@ -8,6 +8,7 @@ import {chromium} from 'playwright';
 import {sketchDialogClosed,traceSketchDialog} from './lib/sketch-dialog-trace.mjs';
 import {liftTouch} from './lib/touch-lift.mjs';
 import {CAD_PROJECT_PATH} from '../overlay/scratch-gui/src/lib/bw-cad-project.js';
+import {openSketchForm} from './lib/cad-sketch-ui.mjs';
 
 const [url]=process.argv.slice(2);
 if(!url)throw Error('Usage: node scripts/verify-cad-outline-constraints-browser.mjs <app-url>');
@@ -54,7 +55,7 @@ try{
  const page=await open(),workers=[];
  page.on('worker',worker=>workers.push(worker.url()));
  await setReach(page,'40',{create:true});
- await page.getByRole('button',{name:'Sketch',exact:true}).tap();
+ await openSketchForm(page);
  const sketch=page.getByRole('dialog',{name:'Sketch and extrusion'});
  await sketch.getByLabel('Profile',{exact:true}).selectOption('outline');
  const coordinates=sketch.getByLabel('Outline points X, Y (mm)');
@@ -88,7 +89,7 @@ try{
  await sketch.waitFor({state:'hidden'});
  await page.evaluate(()=>window.__bwCad.editor.whenIdle());
 
- await page.getByRole('button',{name:'Sketch',exact:true}).tap();
+ await openSketchForm(page);
  await sketch.getByLabel('Profile',{exact:true}).selectOption('outline');
  await coordinates.fill('100, 0\n110, 0, 0.16\n116, 2, 0.15\n120, 10\n120, 20\n100, 20');
  await coordinates.blur();
@@ -100,7 +101,7 @@ try{
  await sketch.waitFor({state:'hidden'});
  await page.evaluate(()=>window.__bwCad.editor.whenIdle());
 
- await page.getByRole('button',{name:'Sketch',exact:true}).tap();
+ await openSketchForm(page);
  await sketch.getByLabel('Profile',{exact:true}).selectOption('region');
  const loops=sketch.getByLabel('Region loops (mm)');
  await loops.fill('200, 0 | 250, 0 | 250, 70 | 200, 70\n210, 10 | 220, 10 | 220, 20 | 210, 20\nCIRCLE 241, 40, reach < 56 mm ? 8 mm : 25 mm');
@@ -144,7 +145,7 @@ try{
  await sketch.waitFor({state:'hidden'});
  await page.evaluate(()=>window.__bwCad.editor.whenIdle());
 
- await page.getByRole('button',{name:'Sketch',exact:true}).tap();
+ await openSketchForm(page);
  await sketch.getByLabel('Profile',{exact:true}).selectOption('region');
  await loops.fill('310, 0 | 385, 0 | 385, 40 | 310, 40\n320, 10 | 330, 10 | 330, 20 | 320, 20\n350, 10 | 358, 10 | 358, 20 | 350, 20');
  await loops.blur();
@@ -294,7 +295,7 @@ try{
  assert.ok(Math.abs((await readRegion()).loops[1].points[1][0]-230)<1e-6);
  assert.ok(Math.abs(edgeLength((await readMatchedRegion()).loops[2])-14.5)<1e-6);
  const dragRevision=await restored.evaluate(()=>window.__bwCad.editor.session.state.revision);
- await restored.getByRole('button',{name:'Sketch',exact:true}).tap();
+ await openSketchForm(restored);
  await reopened.getByLabel('Profile',{exact:true}).selectOption('outline');
  const draftCoordinates=reopened.getByLabel('Outline points X, Y (mm)');
  const initial='0, 0\n40, 0\n40, 20\n0, 20';
@@ -331,7 +332,7 @@ try{
  assert.equal(await restored.evaluate(()=>window.__bwCad.editor.session.state.revision),dragRevision);
  await reopened.getByRole('button',{name:'Close sketch',exact:true}).tap();
  await sketchDialogClosed(reopened,'Close after the touch drag');
- await restored.getByRole('button',{name:'Sketch',exact:true}).tap();
+ await openSketchForm(restored);
  await reopened.getByLabel('Profile',{exact:true}).selectOption('region');
  const regionRows=reopened.getByLabel('Region loops (mm)');
  await regionRows.fill('0, 0 | 75, 0 | 75, 40 | 0, 40\n10, 10 | 22, 10 | 22, 20 | 10, 20\n40, 10 | 48, 10 | 48, 20 | 40, 20');

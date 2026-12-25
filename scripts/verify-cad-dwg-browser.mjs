@@ -7,6 +7,7 @@ import JSZip from 'jszip';
 import {chromium} from 'playwright';
 import {CAD_PROJECT_PATH} from '../overlay/scratch-gui/src/lib/bw-cad-project.js';
 import {loadCadBrowserFixture} from './lib/cad-browser-fixtures.mjs';
+import {openSketchForm} from './lib/cad-sketch-ui.mjs';
 
 const [url,fixture,output]=process.argv.slice(2);
 if(!url||!fixture)throw Error('Usage: node scripts/verify-cad-dwg-browser.mjs <app-url> <inch plate.dwg> [exported.dwg]');
@@ -32,7 +33,7 @@ try{
  const page=await open();
  const workers=[];
  page.on('worker',worker=>workers.push(worker.url()));
- await page.getByRole('button',{name:'Sketch',exact:true}).tap();
+ await openSketchForm(page);
  const sketch=page.getByRole('dialog',{name:'Sketch and extrusion'});
  await sketch.getByText('Import DXF, DWG or SVG outline',{exact:true}).tap();
  await sketch.getByLabel('Choose DWG file',{exact:true}).setInputFiles(fixtureFile);
@@ -53,7 +54,7 @@ try{
  const bytes=await readFile(await dwg.path());
  assert.equal(bytes.subarray(0,6).toString(),'AC1032');
  if(output)await dwg.saveAs(output);
- await page.getByRole('button',{name:'Sketch',exact:true}).tap();
+ await openSketchForm(page);
  await sketch.getByText('Import DXF, DWG or SVG outline',{exact:true}).tap();
  await sketch.getByLabel('Choose DWG file',{exact:true}).setInputFiles({name:'Round trip.dwg',mimeType:'image/vnd.dwg',buffer:bytes});
  await coordinates.waitFor({state:'visible'});

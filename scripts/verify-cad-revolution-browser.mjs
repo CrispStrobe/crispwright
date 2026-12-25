@@ -6,6 +6,7 @@ import {join} from 'node:path';
 import JSZip from 'jszip';
 import {chromium} from 'playwright';
 import {CAD_PROJECT_PATH} from '../overlay/scratch-gui/src/lib/bw-cad-project.js';
+import {applyRevolve,openSketchForm} from './lib/cad-sketch-ui.mjs';
 
 const [url]=process.argv.slice(2);
 if(!url)throw Error('Usage: node scripts/verify-cad-revolution-browser.mjs <app-url>');
@@ -36,7 +37,7 @@ async function showProperties(page,action){
 
 try{
  const page=await open();
- await page.getByRole('button',{name:'Sketch',exact:true}).tap();
+ await openSketchForm(page);
  const sketch=page.getByRole('dialog',{name:'Sketch and extrusion'});
  await sketch.getByLabel('Sketch name').fill('Shared shaft profile');
  await sketch.getByLabel('Sketch plane').selectOption('XZ');
@@ -44,12 +45,8 @@ try{
  await sketch.getByRole('button',{name:'Create extrusion'}).tap();
  await sketch.waitFor({state:'hidden'});
  await showProperties(page,page.getByRole('button',{name:'Revolve this sketch',exact:true}));
+ await applyRevolve(page,180);
  const dialog=revolution(page),sweep=dialog.getByLabel('Sweep angle (deg)');
- assert.equal(await dialog.getByLabel('Sketch width (mm)').isDisabled(),true);
- assert.equal(await dialog.locator('.sketch-revolution-axis').getAttribute('x1'),'-5');
- await sweep.fill('180');
- await dialog.getByRole('button',{name:'Create revolution'}).tap();
- await dialog.waitFor({state:'hidden'});
  const ids=await page.evaluate(()=>{
   const {id:project,roots:[extrusion,revolution]}=window.__bwCad.editor.session.state.document;
   return {project,extrusion,revolution};
