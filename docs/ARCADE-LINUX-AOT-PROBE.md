@@ -57,6 +57,10 @@ This command writes the C and Linux ELF from the supplied listing. Its build dep
 the tone from 440 Hz for 80 ms to 660 Hz for 45 ms changed the result in
 the rebuilt ELF, using the same SDL host.
 
+If direct lowering refuses a project manifest, the command prints the reason and builds it
+from the program PXT compiles instead. See
+[Second backend](#second-backend-the-program-pxt-compiles).
+
 For MakeCode Python, pass a standalone listing or a project manifest:
 
 ```sh
@@ -87,6 +91,28 @@ For `animation.stopAnimation`, pinned MakeCode allows a null sprite in the
 movement-only mode. The `ImageAnimation` and `All` modes write the sprite's
 action field and fail on null. The native runner matches that distinction.
 
+## Locked extensions
+
+A project can use the GitHub extensions in
+[`extension-lock.json`](../scripts/probes/arcade-linux-aot/extension-lock.json).
+Each entry holds a commit, the licence and a SHA-256 for every file. Builds read
+the sources from `.cache/arcade-extensions` and never use the network. Fill the
+cache once, or lock another extension:
+
+```sh
+node scripts/probes/arcade-linux-aot/update-extensions.mjs --fetch
+node scripts/probes/arcade-linux-aot/update-extensions.mjs github:owner/repo#v1.0.0
+```
+
+`BW_ARCADE_EXTENSION_CACHE` names another cache directory. The sources are
+compiled in PXT's order, each package before the packages that use it. A
+missing or changed file stops the build, and an extension outside the lock is
+refused by name. PXT gets the same files, so both compile the same program.
+
+The repository holds hashes, not the extension sources. `"licence": null` marks
+the 48 extensions whose repository states no licence. A built program contains
+the code of its extensions, so check their licences before passing it on.
+
 ## Corpus qualification
 
 The corpus audit accepts the local documentation manifest and the Cycle 112
@@ -101,6 +127,10 @@ every entry with MakeCode.
 ```sh
 node scripts/probes/arcade-linux-aot/audit-corpus.mjs path/to/corpus.jsonl /tmp/arcade-corpus-report.json --pxt-passing
 ```
+
+A project that direct lowering refuses is built from the program PXT compiles.
+Each of these takes up to a minute. `--jobs=4` builds four at a time and gives
+the same report.
 
 The report represents a bounded smoke run. Gameplay and pixel parity are
 qualified by focused differential fixtures with authored inputs. The
@@ -3607,6 +3637,35 @@ are pinned source inputs. An explicit compile using `hw---vm` reported
 browser simulator, SAMD51 firmware build and CrispWright's native SDL
 probe. The upstream desktop VM remains a separate compatibility path.
 
+### Second backend: the program PXT compiles
+
+Direct lowering needs a rule for every language form and SDK function. The
+last refusals in the corpus are mostly one-offs, so a second backend covers
+them another way. Pinned PXT compiles a project, its extensions and the whole
+SDK into `binary.js`, which uses a small, fixed set of statement forms.
+[`compiled/translate.mjs`](../scripts/probes/arcade-linux-aot/compiled/translate.mjs)
+turns that program into C. It links with a C version of the simulator's
+runtime: fibers, events and the clock (`core.c`), images (`images.c`), sound,
+settings and text prompts (`media.c`), mouse, date and accelerometer
+(`input.c`) and an SDL2 host (`host.c`).
+
+- **It is a fallback.** `build.mjs` and `audit-corpus.mjs` use it only for a
+  project that direct lowering refuses. A project that lowers keeps its
+  generated C and its frames. The build command says when it changes over, and
+  each audit record names its backend and keeps the refusal of the first one.
+- **Nothing is guessed.** A statement form or runtime function without a
+  translation is refused by name.
+- **PXT must accept the project.** Extensions come only from the locked cache.
+- It needs the pinned MakeCode assets at build time.
+- The program contains the whole SDK. The generated C is a few megabytes and
+  takes about a minute to compile.
+- Settings and high scores are kept in the SDL preference directory, in a file
+  named after the project's contents.
+
+Known differences: the device serial number is fixed, and a custom sound that
+repeats without end is refused. The accelerometer follows the mouse, as in the
+simulator: 200,000 seeded mouse steps gave the same readings and gestures.
+
 ## Arcade music
 
 The Linux probe can play fixed MakeCode melodies by name, editor melody
@@ -3672,6 +3731,15 @@ vibrato, tremolo, and warble remain separate.
 
 ```sh
 node scripts/probes/arcade-linux-aot/verify-music.mjs /tmp/arcade-music
+```
+
+A top-level variable can hold a song, melody or sound effect that is played later,
+and the program can replace it or test it for null. The sound is chosen where it
+plays. Its arguments must be written out: a tempo held in a variable or a random
+number stays refused.
+
+```sh
+node scripts/probes/arcade-linux-aot/verify-stored-sounds.mjs /tmp/arcade-stored-sounds
 ```
 
 ## Particle effects
@@ -5275,6 +5343,46 @@ These forms stay refused with an exact diagnostic:
 - an image or tile name that the project does not contain; pinned PXT reads it
   as null, and three corpus projects stop at startup for that reason
 - procedures added to an SDK namespace such as `Math` or `sprites`
+
+### Compiled backend audit
+
+Two changes landed together: locked extension packages with stored sounds, and the
+compiled backend for projects that the source lowerer refuses.
+
+The audit verified all 1,199 archived input hashes. Native smoke passed for 840
+projects: 673 through the source lowerer and 167 through the compiled backend. No
+prior pass was lost and all 657 prior frame-hash sets matched. 295 projects are empty
+programs, which do not count as passes. 64 still fail: 36 in lowering, 9 while the
+project is read and 19 at run time. Nearly all of the 36 are projects that pinned PXT
+rejects as well.
+
+The 183 new passes were also played for 300 frames over six seconds with 10 button
+presses, next to pinned offline PXT. A comparison ends where a program calls
+`control.reset()`, because the PXT test page does not start again.
+
+Through the compiled backend, 178 of the 183 matched PXT on every compared frame:
+
+- `my-company-my/Patatas` and `Elko-Utopia/boss-rush-v1-0-17` differ in the first
+  frame only.
+- `clampert/create-a-music-player` crashes the PXT test page, so there is no comparison.
+- `Ferni-45/github-repository` stops in PXT after one frame with a null error.
+- The South Hills battleship game stops with the same kind of error in both, after
+  100 frames.
+
+16 of the 183 use the source lowerer when built normally. Seven matched on every
+compared frame, and `clampert/create-a-music-player` has no comparison. The other
+eight have known differences:
+
+- Six show different decimals in the countdown on most frames after it starts:
+  five copies of Chase the Pizza and `clampert/time-flies`. The two clocks are a few
+  milliseconds apart. Up to eight frames per project also change one frame early or
+  late.
+- `moniqx4/wakanda-forever` differs in three frames: a dialog closes and its cursor
+  blinks one frame apart.
+- `WeCodeMakeCode/breathing-circles-good` passes the smoke test, but matched no frame.
+  Its opening question appears on the white background that the program just set; PXT
+  still shows black there. The program then stops when its instructions open, because
+  the source lowerer limits a string to 128 characters.
 
 ## Packed image literals and procedure parameters
 

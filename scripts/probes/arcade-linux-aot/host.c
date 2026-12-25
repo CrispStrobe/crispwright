@@ -3600,6 +3600,11 @@ static struct arcade_music_voice *play_score(const struct arcade_score *score, b
     return slot;
 }
 
+void game_play_missing_sound(const char *source, int line) {
+    SDL_SetError("%s:%d: Arcade sound is null", source, line);
+    fail("Play Arcade sound");
+}
+
 void game_play_score(const struct arcade_score *score, bool loop, bool shared, int volume, void (*resume)(void)) {
     play_score(score, loop, shared, volume, (struct arcade_music_waiter){.resume = resume}, false);
 }

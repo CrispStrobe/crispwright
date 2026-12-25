@@ -55,7 +55,7 @@ for (const [file, current] of after.records) {
     if (passed) {
         if (new Set(next.frames).size > 1) changingPasses++;
         else staticPasses++;
-        if (!usedToPass) newPasses.push({...project, previousStage: old.stage, previousDiagnostic: old.diagnostic});
+        if (!usedToPass) newPasses.push({...project, ...(next.backend && {backend: next.backend}), previousStage: old.stage, previousDiagnostic: old.diagnostic});
         else if (!equal(old.frames, next.frames)) changedFrames.push({...project, frameIndices:
             next.frames.flatMap((hash, index) => hash === old.frames[index] ? [] : [index])});
         else unchangedPasses++;

@@ -1,29 +1,15 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import {execFileSync} from 'node:child_process';
-import {mkdir, readFile, writeFile} from 'node:fs/promises';
+import {existsSync} from 'node:fs';
+import {mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
 import {basename, dirname, extname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {compilerConfig, hostDirectory} from './compiler.mjs';
 import {lowerArcadeProbe} from './lower.mjs';
-import {readArcadeProbeProject} from './project.mjs';
+import {readArcadeProbeProject, readAuthoredProject} from './project.mjs';
 
-export const hostDirectory = dirname(fileURLToPath(import.meta.url));
-
-function compilerConfig () {
-    if (process.platform !== 'linux') throw new Error('This probe builds Linux executables.');
-    const cc = process.env.BW_ARCADE_PROBE_CC || 'cc';
-    const prefix = process.env.BW_ARCADE_PROBE_SDL_PREFIX;
-    const sdlFlags = kind => execFileSync('pkg-config', [kind, 'sdl2'], {encoding: 'utf8'}).trim().split(/\s+/).filter(Boolean);
-    const triplet = prefix ? execFileSync(cc, ['-dumpmachine'], {encoding: 'utf8'}).trim() : '';
-    // Debian places SDL's configuration header under its multiarch triplet.
-    // Clang can report an additional vendor component in the equivalent target.
-    const multiarch = triplet.replace(/-(?:pc|unknown)(?=-linux)/, '');
-    const includes = prefix ? [
-        '-I' + join(prefix, 'usr/include/SDL2'),
-        ...[...new Set([triplet, multiarch])].map(target => '-I' + join(prefix, 'usr/include', target))
-    ] : sdlFlags('--cflags');
-    const libraries = prefix ? ['-l:libSDL2-2.0.so.0'] : sdlFlags('--libs');
-    return {cc, flags: ['-std=c11', '-O2', '-Wall', '-Wextra', '-Werror', '-I' + hostDirectory, ...includes], libraries};
-}
+export {hostDirectory};
 
 const hostSource = join(hostDirectory, 'host.c');
 
@@ -49,6 +35,34 @@ export async function compileArcadeProbeProgram (c, outputDirectory, preparedHos
     return {c, elfPath, cc, work};
 }
 
+async function buildFromSource (input, output) {
+    let projectFiles;
+    let filename = input;
+    if (basename(input) === 'pxt.json') {
+        projectFiles = await readArcadeProbeProject(input);
+        filename = join(dirname(input), 'main.ts');
+    } else if (extname(input) === '.py') {
+        const manifestPath = join(dirname(input), 'pxt.json');
+        const manifest = JSON.stringify({name: 'arcade-python', dependencies: {device: '*'},
+            files: ['main.py'], preferredEditor: 'pyprj'});
+        projectFiles = await readArcadeProbeProject(manifestPath, path => path === manifestPath ? manifest : readFile(input, 'utf8'));
+    }
+    const source = projectFiles ? projectFiles['main.ts'] : await readFile(input, 'utf8');
+    return buildArcadeProbe(source, output, filename, projectFiles);
+}
+
+/** Translate the program pinned PXT compiles for a project the source lowerer refuses. */
+async function buildFromCompiled (input, output) {
+    const {buildCompiledProgram, compileCompiledRuntime, translateArcadeProject} = await import('./compiled/build.mjs');
+    const c = await translateArcadeProject(await readAuthoredProject(input));
+    const objects = await mkdtemp(join(tmpdir(), 'bw-arcade-runtime-'));
+    try {
+        return await buildCompiledProgram(c, output, compileCompiledRuntime(objects));
+    } finally {
+        await rm(objects, {recursive: true, force: true});
+    }
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
     const [input, output] = process.argv.slice(2);
     if (!input || !output || process.argv.length !== 4) {
@@ -56,19 +70,15 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
         process.exitCode = 2;
     } else {
         try {
-            let projectFiles;
-            let filename = input;
-            if (basename(input) === 'pxt.json') {
-                projectFiles = await readArcadeProbeProject(input);
-                filename = join(dirname(input), 'main.ts');
-            } else if (extname(input) === '.py') {
-                const manifestPath = join(dirname(input), 'pxt.json');
-                const manifest = JSON.stringify({name: 'arcade-python', dependencies: {device: '*'},
-                    files: ['main.py'], preferredEditor: 'pyprj'});
-                projectFiles = await readArcadeProbeProject(manifestPath, path => path === manifestPath ? manifest : readFile(input, 'utf8'));
+            let result;
+            try {
+                result = await buildFromSource(input, output);
+            } catch (error) {
+                // A build that got as far as its output directory was not refused.
+                if (basename(input) !== 'pxt.json' || existsSync(output)) throw error;
+                console.error(`${error.message}\nUsing the program pinned PXT compiles instead.`);
+                result = await buildFromCompiled(input, output);
             }
-            const source = projectFiles ? projectFiles['main.ts'] : await readFile(input, 'utf8');
-            const result = await buildArcadeProbe(source, output, filename, projectFiles);
             console.log(result.elfPath);
         } catch (error) {
             console.error(error.message);

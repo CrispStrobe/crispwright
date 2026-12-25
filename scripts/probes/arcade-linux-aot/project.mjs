@@ -9,6 +9,7 @@ import {ARCADE_PALETTE, decodeMkcdImage} from '../../../overlay/scratch-gui/src/
 import {BUILTIN_IMAGES} from '../../../overlay/scratch-gui/src/lib/bw-makecode/arcade-builtin-images.js';
 import {parseTileAssetEntries} from '../../../overlay/scratch-gui/src/lib/bw-makecode/tile-assets.js';
 import {createFixedImageResourceMaterializer} from '../../../overlay/scratch-gui/src/lib/bw-makecode/fixed-jres-images.js';
+import {EXTENSION_DIRECTORY, isArcadeIgnoredPackage, isArcadeSourceExtension, lockedExtensionOptions, resolveArcadeExtensions} from './extensions.mjs';
 import {toImgLiteral} from '../../../overlay/scratch-gui/src/lib/bw-makecode/pixel-image.js';
 
 const requireGui = createRequire(new URL('../../../packages/scratch-gui/package.json', import.meta.url));
@@ -17,6 +18,8 @@ const ts = requireGui('typescript');
 const SOURCE = /^(?:(?!pxt_modules\/)[A-Za-z0-9_][A-Za-z0-9_.-]*\/)*[A-Za-z0-9_][A-Za-z0-9_.-]*\.ts$/;
 const pythonLocation = Symbol('pythonLocation');
 const legacyGallerySources = Symbol('legacyGallerySources');
+const authoredManifest = Symbol('authoredManifest');
+const isExtensionFile = name => name.startsWith(EXTENSION_DIRECTORY);
 const PYTHON_SOURCE = /^[A-Za-z0-9][A-Za-z0-9_.-]*\.py$/;
 const COMPANION = /\.g\.ts$/;
 const GALLERY = /^[A-Za-z0-9][A-Za-z0-9_.-]*\.jres$/;
@@ -53,7 +56,7 @@ const statusBarVersion = spec => /^github:jwunderl\/pxt-status-bar#(.+)$/i.exec(
 export const usesLegacyArcadeStatusBar = spec => LEGACY_STATUS_BAR_VERSIONS.has(statusBarVersion(spec));
 const STATUS_BAR_VERSIONS = new Set([...LEGACY_STATUS_BAR_VERSIONS, 'v0.4.1', 'v0.4.2',
     'efcd376357ae7215e65616a11283e03bceaa7fa2', '917b24b4a9b61b581734b2d44cd418f211a55586']);
-const supportedDependency = (name, version) => {
+export const isArcadeHostDependency = (name, version) => {
     if (BUILTIN_DEPENDENCIES.has(name) || name === 'sevenseg') return version === '*';
     if (name === 'Color Fading') return isArcadeColorDependency(version);
     if (name === 'Timers') return version === ARCADE_TIMERS_SPEC;
@@ -328,7 +331,7 @@ async function prepareLegacyGalleries (manifestPath, projectFiles) {
     if (!helpers.length) return;
     const original = {...projectFiles, 'pxt.json': JSON.stringify({...config, testFiles: []})};
     const {resolveProjectInputs} = await import('../../lib/pxt-node.mjs');
-    const resolved = await resolveProjectInputs('arcade', original);
+    const resolved = await resolveProjectInputs('arcade', original, lockedExtensionOptions);
     if (!resolved.runtimeConfig.palette || resolved.runtimeConfig.palette.length !== ARCADE_PALETTE.length ||
         resolved.runtimeConfig.palette.some((color, index) => index > 0 && color.toLowerCase() !== ARCADE_PALETTE[index])) {
         throw new Error(`${manifestPath}: Legacy Arcade galleries require the default Arcade palette.`);
@@ -347,18 +350,31 @@ async function prepareLegacyGalleries (manifestPath, projectFiles) {
     projectFiles[legacyGallerySources] = sources;
 }
 
-export async function readArcadeProbeInput (manifestPath, readSource) {
-    if (!readSource) {
-        const root = await realpath(dirname(manifestPath));
-        readSource = async path => {
-            const resolved = await realpath(path);
-            const local = relative(root, resolved);
-            if (isAbsolute(local) || local === '..' || local.startsWith('..' + sep)) {
-                throw new Error(`${path}: Project file must stay under its manifest directory.`);
-            }
-            return readFile(resolved, 'utf8');
-        };
+async function projectReader (manifestPath) {
+    const root = await realpath(dirname(manifestPath));
+    return async path => {
+        const resolved = await realpath(path);
+        const local = relative(root, resolved);
+        if (isAbsolute(local) || local === '..' || local.startsWith('..' + sep)) {
+            throw new Error(`${path}: Project file must stay under its manifest directory.`);
+        }
+        return readFile(resolved, 'utf8');
+    };
+}
+
+/** A project's manifest and declared files as written, for pinned PXT to judge. */
+export async function readAuthoredProject (manifestPath) {
+    const readSource = await projectReader(manifestPath);
+    const files = {'pxt.json': await readSource(manifestPath)};
+    const {files: names = [], testFiles = []} = readRecord(files['pxt.json'], manifestPath);
+    for (const name of [...names, ...testFiles]) {
+        files[name] = await readSource(join(dirname(manifestPath), name));
     }
+    return files;
+}
+
+export async function readArcadeProbeInput (manifestPath, readSource) {
+    readSource ??= await projectReader(manifestPath);
     const raw = await readSource(manifestPath);
     const config = readRecord(raw, manifestPath);
     const files = config.files;
@@ -373,11 +389,14 @@ export async function readArcadeProbeInput (manifestPath, readSource) {
         throw new Error(`${manifestPath}: Expected an Arcade dependencies object.`);
     }
     const unsupportedDependencies = Object.entries(dependencies)
-        .filter(([name, version]) => !supportedDependency(name, version));
+        .filter(([name, version]) => !isArcadeHostDependency(name, version) &&
+        !isArcadeIgnoredPackage(name, version) && !isArcadeSourceExtension(name, version));
+    const extensions = unsupportedDependencies.length ? null : resolveArcadeExtensions(dependencies, isArcadeHostDependency);
+    unsupportedDependencies.push(...extensions?.unsupported ?? []);
     if (unsupportedDependencies.length) {
         const unsupported = unsupportedDependencies.map(([name, version]) =>
             `${JSON.stringify(name)} ${JSON.stringify(version)}`).join(', ');
-        throw Object.assign(new Error(`${manifestPath}: The Linux Arcade probe supports only the pinned bundled dependencies (${[...BUILTIN_DEPENDENCIES].join(', ')}), unused sevenseg imports, pinned pxt-status-bar versions, Arcade Text v1.3.0, Tilemaps v1.12.0, Timers v1.1.0, Background Scroll v0.1.2, Sprite Utils v0.2.0, v0.2.4 or v0.4.1, Sprite Data v0.1.0 or v0.2.1, and Color Fading v0.1.3, v0.2.1 or v0.2.3. Unsupported dependencies: ${unsupported}.`),
+        throw Object.assign(new Error(`${manifestPath}: The Linux Arcade probe supports only the pinned bundled dependencies (${[...BUILTIN_DEPENDENCIES].join(', ')}), unused sevenseg imports, pinned pxt-status-bar versions, Arcade Text v1.3.0, Tilemaps v1.12.0, Timers v1.1.0, Background Scroll v0.1.2, Sprite Utils v0.2.0, v0.2.4 or v0.4.1, Sprite Data v0.1.0 or v0.2.1, Color Fading v0.1.3, v0.2.1 or v0.2.3, and the extensions in extension-lock.json. Unsupported dependencies: ${unsupported}.`),
             {unsupportedDependencies});
     }
     const projectFiles = Object.create(null);
@@ -392,7 +411,7 @@ export async function readArcadeProbeInput (manifestPath, readSource) {
         if (!imageResource && !authoredSource && !pythonSource && !metadata) {
             throw new Error(`${manifestPath}: Unsupported Linux Arcade project file ${JSON.stringify(name)}.`);
         }
-        if (name === 'pxt.json') continue;
+        if (name === 'pxt.json') continue; // gate-shapes-allow (SILENT-SKIP): the manifest is already read and checked above.
         const path = join(dirname(manifestPath), name);
         if ((authoredSource || pythonSource) && config.fileDependencies && Object.hasOwn(config.fileDependencies, name)) {
             throw new Error(`${path}: Conditional project source requires resolved package file dependencies.`);
@@ -409,7 +428,7 @@ export async function readArcadeProbeInput (manifestPath, readSource) {
         // describe a different program and must never reach the native backend.
         const python = projectFiles['main.py'].replace(/\r\n?/g, '\n');
         const result = await compile('arcade', {...projectFiles, 'pxt.json': JSON.stringify(pythonConfig),
-            'main.py': python, 'main.ts': ''});
+            'main.py': python, 'main.ts': ''}, lockedExtensionOptions);
         // PXT emits just binary.js for whitespace-only Python. Preserve the
         // empty entry without falling back to the saved TypeScript companion.
         const generated = result.outfiles?.['main.ts'] ?? (python.trim() ? undefined : '');
@@ -436,6 +455,14 @@ export async function readArcadeProbeInput (manifestPath, readSource) {
             files: pythonConfig.files.filter(name => name !== 'main.py')});
     }
     await prepareLegacyGalleries(manifestPath, projectFiles);
+    if (extensions.order.length) {
+        // PXT compiles each package before the packages that use it, then the project.
+        const authored = JSON.parse(projectFiles['pxt.json']);
+        projectFiles[authoredManifest] = projectFiles['pxt.json'];
+        Object.assign(projectFiles, extensions.files);
+        projectFiles['pxt.json'] = JSON.stringify({...extensions.palette && {palette: extensions.palette}, ...authored, files: [...extensions.order, ...authored.files],
+            dependencies: {...extensions.hostDependencies, ...authored.dependencies}});
+    }
     return projectFiles;
 }
 
@@ -446,7 +473,7 @@ export async function readArcadeProbeProject (manifestPath, readSource) {
 }
 
 export async function verifyArcadeProbeCompanions (manifestPath, projectFiles) {
-    const config = JSON.parse(projectFiles['pxt.json']);
+    const config = JSON.parse(projectFiles[authoredManifest] ?? projectFiles['pxt.json']);
     const files = config.files;
     const companions = files.filter(name => COMPANION.test(name));
     if (companions.length) {
@@ -455,14 +482,14 @@ export async function verifyArcadeProbeCompanions (manifestPath, projectFiles) {
                 throw new Error(`${manifestPath}: Generated companion ${name} needs a declared matching JRES file.`);
             }
         }
-        const original = {...projectFiles};
+        const original = Object.fromEntries(Object.entries(projectFiles).filter(([name]) => !isExtensionFile(name)));
         for (const name of companions) delete original[name];
         // The native application reads the production file list. An old PXT
         // target tries to patch absent test files before returning generated
         // resources if their names are carried into this derived manifest.
         original['pxt.json'] = JSON.stringify({...config, testFiles: [], files: files.filter(name => !COMPANION.test(name))});
         const {resolveProjectInputs} = await import('../../lib/pxt-node.mjs');
-        const {generatedRootFiles} = await resolveProjectInputs('arcade', original);
+        const {generatedRootFiles} = await resolveProjectInputs('arcade', original, lockedExtensionOptions);
         for (const name of companions) {
             const galleryName = name.replace(/\.ts$/, '.jres');
             const gallery = readRecord(projectFiles[galleryName], join(dirname(manifestPath), galleryName));
@@ -483,7 +510,8 @@ export function arcadeProjectSources (source, filename, projectFiles) {
     if (!projectFiles) return [{source, filename}];
     const {files} = JSON.parse(projectFiles['pxt.json'] || '{"files":["main.ts"]}');
     // The pinned Arcade compiler places main.ts after the helper scripts.
-    const helpers = files.filter(name => name !== 'main.ts' && SOURCE.test(name) && !COMPANION.test(name));
+    const helpers = files.filter(name => name !== 'main.ts' && (SOURCE.test(name) || isExtensionFile(name) && name.endsWith('.ts')) &&
+        !COMPANION.test(name));
     const python = projectFiles[pythonLocation];
     const barePython = python && filename.endsWith('.py');
     const legacy = projectFiles[legacyGallerySources];
