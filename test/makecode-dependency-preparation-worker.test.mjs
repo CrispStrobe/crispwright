@@ -20,6 +20,8 @@ async function harness(run,{failure=false,initFailure=false,constructionFailure=
     vm.runInContext(source,context,{timeout:1000});
     context.bwMakeCode.configure=()=>{calls.configure++;};
     context.pxt={appTarget:{id:'arcade',runtime:{}},
+     semver:{strcmp:(left,right)=>{const parts=tag=>/^v?\d+\.\d+\.\d+$/.test(tag)?tag.replace(/^v/,'').split('.').map(Number):null,a=parts(left),b=parts(right);
+      if(!a&&!b)return left<right?-1:Number(left>right);if(!a||!b)return a?1:-1;return a[0]-b[0]||a[1]-b[1]||a[2]-b[2];}},
      simpleInstallPackagesAsync:async files=>{calls.install.push(structuredClone(files));if(failure)throw Object.assign(new Error('authored preparation refusal'),{code:'PACKAGE_REFUSED',diagnostics:['actual authored diagnostic']});},
      setHwVariant:value=>assert.equal(value,''),setAppTargetVariant:value=>assert.equal(value,null),
      simpleGetCompileOptionsAsync:async(files,options)=>{calls.options.push(structuredClone(options));assert.equal(options.native,false);return {fileSystem:{},sourceFiles:['main.ts'],jres:{}};}};
@@ -65,6 +67,22 @@ test('sequential preparations use separate current files and fresh worker lifeti
 });
 
 
+test('a package asked for again keeps the version pxt loads first, unless a newer one follows',async()=>{
+ await harness(async({create})=>{
+  const worker=await create(),sdk=worker.context.bwMakeCode;
+  const entry=(repo,ref,dependencies={})=>({repo,refs:[ref],targets:['arcade'],files:{'pxt.json':JSON.stringify({name:ref,dependencies,files:['main.ts']}),'main.ts':'namespace authored {}'}});
+  const shared=ref=>'github:example/shared#'+ref,loaded=result=>JSON.parse(result.overrides.shared['pxt.json']).name;
+  sdk.extensions=[entry('example/first','v1',{second:'github:example/second#v1'}),entry('example/second','v1',{shared:shared('v1.10.0')}),
+   entry('example/shared','v1.10.0'),entry('example/shared','v1.9.0'),entry('example/shared','b1'),entry('example/shared','a1')];
+  assert.equal(loaded(sdk.resolveExtensions({shared:shared('v1.10.0'),second:'github:example/second#v1'},'arcade',[])),'v1.10.0');
+  assert.equal(loaded(sdk.resolveExtensions({first:'github:example/first#v1',shared:shared('v1.9.0')},'arcade',[])),'v1.10.0','nested packages load before the next one');
+  assert.throws(()=>sdk.resolveExtensions({shared:shared('v1.9.0'),first:'github:example/first#v1'},'arcade',[]),error=>error.code==='DEPENDENCY_CONFLICT');
+  sdk.extensions.push(entry('example/commit','v1',{shared:shared('a1')}));
+  assert.equal(loaded(sdk.resolveExtensions({shared:shared('b1'),commit:'github:example/commit#v1'},'arcade',[])),'b1','commits compare as text');
+  worker.terminate();
+ });
+});
+
 test('actual package resolver refuses conflicting aliases and ambiguous exact source identities',async()=>{
  await harness(async({create})=>{
   const worker=await create(),sdk=worker.context.bwMakeCode;
@@ -74,6 +92,7 @@ test('actual package resolver refuses conflicting aliases and ambiguous exact so
   sdk.extensions=[entry('example/outer','v1',{shared:'github:example/shared#v1'}),entry('example/shared','v1')];
   assert.throws(()=>sdk.resolveExtensions({shared:'*',outer:'github:example/outer#v1'},'arcade',[]),error=>error.code==='DEPENDENCY_CONFLICT');
   assert.throws(()=>sdk.resolveExtensions({outer:'github:example/outer#v1',shared:'*'},'arcade',[]),error=>error.code==='DEPENDENCY_CONFLICT');
+  assert.equal(sdk.resolveExtensions({shared:'file:../shared',outer:'github:example/outer#v1'},'arcade',[]).identities.shared,'target:file:../shared','a file: reference is never a conflict');
   assert.equal(sdk.resolveExtensions({device:'*'},'arcade',[]).identities.device,'target:*','normal target default remains valid');
   sdk.extensions=[entry('example/shared/path','v1'),entry('example/shared/path','v1')];
   assert.throws(()=>sdk.resolveExtensions({shared:'github:example/shared/path#v1'},'arcade',[]),error=>error.code==='AMBIGUOUS_EXTENSION');

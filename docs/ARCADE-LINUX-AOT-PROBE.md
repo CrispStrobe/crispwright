@@ -5438,6 +5438,27 @@ projects, or for a small authored program that waits for a song.
 A compiled build took about 33 seconds instead of 12 to 15 in two timed projects, and
 the program is about 1.7 MB instead of 0.5 MB.
 
+### What is left of the 68 failures
+
+Almost all of them also fail in pinned PXT, so they are not gaps in the native compiler:
+
+- All 36 lowering failures are projects PXT refuses to compile.
+- All 24 run-time failures also stop in PXT, with the same or an equivalent error. In
+  `phatistic/code128-barcode` a list grows for ever: PXT stops with `Invalid array length`,
+  the native program runs into the audit's time limit.
+- Of the 8 projects that fail while they are read, PXT refuses two (`bomberman-assets` and
+  `cassowaryadventure`). Four have inputs that are broken or not available offline.
+- The last two ask for one package in two versions. PXT does not always refuse that: the
+  package it loaded first stays if one of the two is a `file:` reference, or if both are the
+  same repository and the loaded one is not older. The importer now has the same rule
+  (`keepsLoadedVersion` in `pxt-runtime.js`) and reads packages in PXT's order, depth first.
+  `sargedev/7segment` then builds, runs and matches PXT on 300 frames.
+  `eanders-ms/microcode` mixes `file:` packages and is refused by PXT for a missing name,
+  `tiles`.
+
+With 7segment the count is 832. That project was run on its own; the other projects have no
+version conflict, and the corpus was not run again.
+
 ## Packed image literals and procedure parameters
 
 `image.ofBuffer(hex…)` accepts literal packed Arcade artwork. The Linux
