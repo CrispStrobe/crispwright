@@ -23,8 +23,6 @@ Rules for this file (read before editing):
 
 - Handoff T4–T8 (docs/HANDOFF-2026-12-11-MAIN-GREEN.md): P21 blocking again, new circuit not inheriting the previous clock, device reset audit, census drift, Robot Lab speed wait.
   *Done when:* each meets its definition of done in the handoff doc.
-- `verify-microbit-flash` failed intermittently on CI's Linux runner (main Build 50975977461, #2929, #2924): the editor held only the device starter. The gate now waits for that starter to settle before typing (#2948).
-  *Done when:* 5 consecutive light3 runs on main pass.
 - Owner decides on required status checks for main (T11) and on fanning browser gates out beyond the two shards.
   *Done when:* both decisions are recorded in the notes.
 - Audit cross-repo gates for skip-reads-as-pass (standing-debt §5.1a).
@@ -315,10 +313,6 @@ Rules for this file (read before editing):
 
 ## Standing debt — [notes](notes/standing-debt.md)
 
-- Wire the RCX extension to call `runtime.rcxDownload`.
-  *Done when:* the pin moves into Lite and a test drives blocks through the hook.
-- `generateNQC(project)` in sb3-creator with refusal by name for NQC limits.
-  *Done when:* it returns `{ok, nqc, reasons}` with refusal tests for the limits.
 - Schematic electrical-equivalence gate (§6).
   *Done when:* schematic connectivity is compared with the solved netlist across the corpus.
 - Give the unowned vendored leaves of §4.3/§4.4 and the Sim Lab leftovers an owner or decision.
