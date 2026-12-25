@@ -3664,6 +3664,11 @@ settings and text prompts (`media.c`), mouse, date, accelerometer and radio
 - It needs the pinned MakeCode assets at build time.
 - The program contains the whole SDK. The generated C is a few megabytes and
   takes about a minute to compile.
+- **Packages follow the same rule.** `package.mjs path/to/pxt.json output.tar.gz` packages
+  the compiled program and takes the same `--backend` option. The manifest records the
+  backend, the MakeCode program's hash, each extension's commit and the licences, which
+  are in `generated/makecode-licenses.txt`. That file names every extension whose
+  repository states no licence; check those before you share a package.
 - Settings and high scores are kept in the SDL preference directory, in a file
   named after the project's contents.
 

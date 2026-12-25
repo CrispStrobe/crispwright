@@ -137,7 +137,7 @@ test('A project is built from PXT output unless the caller or a refusal chooses 
         await writeFile(join(directory, 'main.ts'), 'let unused: string = 3\nscene.setBackgroundColor(3)');
         const fallback = await build('fallback');
         assert.equal(fallback.backend, 'source');
-        assert.match(fallback.stderr, /Pinned PXT rejects this project: main\.ts:1.*\nUsing the source lowerer instead\./);
+        assert.match(fallback.stderr, /Pinned PXT rejects this project:\nmain\.ts:1:.*\nUsing the source lowerer instead\./);
         const refused = await build('compiled', '--backend=compiled');
         assert.equal(refused.status, 1);
         assert.match(refused.stderr, /Pinned PXT rejects this project/);

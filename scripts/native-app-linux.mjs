@@ -9,11 +9,17 @@ import {applicationSha256, canonicalApplicationJson, validateApplicationSnapshot
     from '../overlay/scratch-gui/src/lib/bw-app/source.js';
 import {ApplicationContractError, createBuildReceipt, validateApplicationDescriptor, validateBuildReceipt}
     from '../overlay/scratch-gui/src/lib/bw-app/contract.js';
-import {acceptsArcadeArchiveInventory, declaredProjectFiles, verifyArcadePackageDirectory} from './probes/arcade-linux-aot/package.mjs';
-import {legacyRuntimeFiles, packagePaths} from './probes/arcade-linux-aot/package-layout.mjs';
+import {acceptsArcadeArchiveInventory, compiledProjectFiles, declaredProjectFiles, verifyArcadePackageDirectory} from './probes/arcade-linux-aot/package.mjs';
+import {compiledRuntimeFiles, legacyRuntimeFiles, packagePaths} from './probes/arcade-linux-aot/package-layout.mjs';
 
 export const LINUX_ARCADE_PROVIDER = Object.freeze({id: 'arcade-linux-x86_64-experimental', version: '1'});
 export const LINUX_ARCADE_HOST_ABI = 'brickwright-arcade-probe-sdl2-v1';
+export const LINUX_ARCADE_COMPILED_HOST_ABI = 'brickwright-arcade-compiled-sdl2-v1';
+
+// The backend each host ABI belongs to. A request can pin either one.
+const backendAbis = Object.freeze({compiled: LINUX_ARCADE_COMPILED_HOST_ABI, source: LINUX_ARCADE_HOST_ABI});
+const requestedBackend = ({settings, build}) => settings.backend ??
+    Object.keys(backendAbis).find(name => backendAbis[name] === build?.hostAbi);
 
 const operations = ['arcade.probe-v1'];
 // Ordinary Code documents retain preferences for their generated language
@@ -24,7 +30,8 @@ const operations = ['arcade.probe-v1'];
 const authoredOptions = Object.freeze({driver: 'shim', async: false, events: false,
     basicProfile: 'crispbasic', basicLineNumbers: true});
 const packageScript = fileURLToPath(new URL('./probes/arcade-linux-aot/package.mjs', import.meta.url));
-const legacyPayload = [...packagePaths(legacyRuntimeFiles), 'manifest.json'];
+const requiredPayload = hostAbi => [...packagePaths(hostAbi === LINUX_ARCADE_COMPILED_HOST_ABI ?
+    compiledRuntimeFiles : legacyRuntimeFiles), 'manifest.json'];
 const projectSourcePath = 'source/project.json';
 const scriptSourcePath = 'source/game.ts';
 const isPython = snapshot => snapshot.source?.lang === 'python';
@@ -101,14 +108,19 @@ export async function validateLinuxArcadeRequest (snapshot, descriptor, {files} 
         add('app-provider-target', 'This provider returns a Linux x86-64 ELF application directory.', 'target');
     }
     if (!same(request.entryPoints, ['start'])) add('app-provider-entry', 'The admitted entry point is start.', 'entryPoints');
-    if (!same(request.settings, {})) add('app-provider-settings', 'No additional build settings are implemented by this provider.', 'settings');
+    const {backend} = request.settings;
+    if (!same(request.settings, backend === undefined ? {} : {backend}) ||
+        backend !== undefined && !Object.hasOwn(backendAbis, backend)) {
+        add('app-provider-settings', 'The only build setting is backend, which is compiled or source.', 'settings');
+    }
     for (const operation of request.requiredOperations) if (!operations.includes(operation)) {
         add('app-provider-operation', `Required operation ${operation} is outside arcade.probe-v1.`, 'requiredOperations');
     }
     for (const library of request.requiredLibraries) if (library !== 'SDL2') {
         add('app-provider-library', `Required library ${library} is not supplied by this provider.`, 'requiredLibraries');
     }
-    if (request.build && (!same(request.build.provider, LINUX_ARCADE_PROVIDER) || request.build.hostAbi !== LINUX_ARCADE_HOST_ABI)) {
+    if (request.build && (!same(request.build.provider, LINUX_ARCADE_PROVIDER) ||
+        !(backend ? [backendAbis[backend]] : Object.values(backendAbis)).includes(request.build.hostAbi))) {
         add('app-provider-identity', 'Requested provider or host ABI does not match the experimental Linux Arcade provider.', 'build');
     }
     return issues;
@@ -123,10 +135,10 @@ export async function linuxArcadeDesktopEntry (root, {snapshot, descriptor, rece
     if (issues.length) throw new ApplicationContractError(issues);
     const programs = receipt.outputs.filter(item => item.role === 'program');
     const executable = 'arcade-app/arcade-probe';
-    if (!same(receipt.provider, LINUX_ARCADE_PROVIDER) || receipt.hostAbi !== LINUX_ARCADE_HOST_ABI ||
+    if (!same(receipt.provider, LINUX_ARCADE_PROVIDER) || !Object.values(backendAbis).includes(receipt.hostAbi) ||
         !receipt.stages.packaged || programs.length !== 1 || programs[0].path !== executable ||
         !receipt.outputs.some(item => item.role === 'package' && item.path === 'application.tar.gz') ||
-        !legacyPayload.filter(name => name !== scriptSourcePath).every(name => Object.hasOwn(files, `arcade-app/${name}`))) {
+        !requiredPayload(receipt.hostAbi).filter(name => name !== scriptSourcePath).every(name => Object.hasOwn(files, `arcade-app/${name}`))) {
         throw fail('app-desktop-provider', 'Use a complete application directory built by the Linux Arcade provider.');
     }
     const sourcePath = projectEntries(snapshot) ? projectSourcePath : scriptSourcePath;
@@ -209,10 +221,13 @@ async function verifyPackagedSource (snapshot, bytes) {
     const project = JSON.parse(new TextDecoder('utf-8', {fatal: true}).decode(bytes));
     const entries = snapshot.entries.map(entry => entry.path);
     const entry = projectEntry(snapshot);
-    if (!same(Object.keys(project).sort(), [...entries, entry].sort()) || project[entry] !== snapshot.source.code) {
+    // The source lowerer never reads test files and does not package them.
+    const {files, testFiles = []} = JSON.parse(project['pxt.json'] ?? '{}');
+    const unread = name => !Object.hasOwn(project, name) && testFiles.includes(name) && !files.includes(name);
+    if (!same(Object.keys(project).sort(), [...entries, entry].filter(name => !unread(name)).sort()) || project[entry] !== snapshot.source.code) {
         throw fail('app-source-mismatch', `Package project inventory or ${entry} differs from the snapshot.`);
     }
-    for (const {path, bytes: size, sha256} of snapshot.entries) {
+    for (const {path, bytes: size, sha256} of snapshot.entries.filter(({path}) => !unread(path))) {
         const text = project[path];
         if (typeof text !== 'string' || Buffer.byteLength(text) !== size || await applicationSha256(text) !== sha256) {
             throw fail('app-source-mismatch', 'Package project file differs from its snapshot entry.', path);
@@ -221,7 +236,7 @@ async function verifyPackagedSource (snapshot, bytes) {
     return project;
 }
 
-async function statementMap (snapshot, source, generated, sourcePath, project) {
+async function statementMap (snapshot, source, generated, sourcePath, project, compiled) {
     const isProject = sourcePath === projectSourcePath;
     const sourceLines = new Map(Object.entries(project).map(([path, text]) =>
         [path, text.split(/\r\n|[\r\n\u2028\u2029]/).length]));
@@ -230,7 +245,7 @@ async function statementMap (snapshot, source, generated, sourcePath, project) {
     if (isPython(snapshot)) sourceLines.delete('main.ts');
     const mappings = [];
     generated.toString('utf8').split('\n').forEach((line, index) => {
-        const directive = /^\s*#line (\d+) "([^"]+)"\s*$/.exec(line);
+        const directive = (compiled ? /^\/\/ from (\d+) "([^"]+)"$/ : /^\s*#line (\d+) "([^"]+)"\s*$/).exec(line);
         if (!directive || !sourceLines.has(directive[2])) return;
         const sourceLine = Number(directive[1]);
         if (sourceLine < 1 || sourceLine > sourceLines.get(directive[2])) {
@@ -238,7 +253,7 @@ async function statementMap (snapshot, source, generated, sourcePath, project) {
         }
         mappings.push({generatedLine: index + 2, sourceLine, ...(isProject ? {sourceFile: directive[2]} : {})});
     });
-    return {schema: 'brickwright-app-statement-map-v1', scope: 'statement-anchors',
+    return {schema: 'brickwright-app-statement-map-v1', scope: compiled ? 'function-anchors' : 'statement-anchors',
         sourcePath: 'arcade-app/' + sourcePath, generatedPath: 'arcade-app/generated/game.c',
         sourceSha256: snapshot.sourceSha256, snapshotSha256: snapshot.snapshotSha256,
         sourceRevision: snapshot.source.revision, sourceUtf8Sha256: await applicationSha256(source),
@@ -247,11 +262,13 @@ async function statementMap (snapshot, source, generated, sourcePath, project) {
 
 async function buildIdentity (manifest) {
     const hash = value => applicationSha256(canonicalApplicationJson(value));
-    return {provider: LINUX_ARCADE_PROVIDER, hostAbi: LINUX_ARCADE_HOST_ABI, locks: {
+    const compiled = manifest.backend === 'compiled';
+    return {provider: LINUX_ARCADE_PROVIDER, hostAbi: backendAbis[compiled ? 'compiled' : 'source'], locks: {
         compiler: {id: 'arcade-aot-source-and-c-driver', version: manifest.compiler.version,
             sha256: await hash({compiler: manifest.compiler, inputs: manifest.compilerInputs})},
-        runtime: {id: 'brickwright-arcade-probe-sdl2', version: '1',
-            sha256: await hash(manifest.compilerInputs.files.filter(item => ['host.c', 'host.h', 'values.h'].includes(item.path)))},
+        runtime: {id: compiled ? 'brickwright-arcade-compiled-sdl2' : 'brickwright-arcade-probe-sdl2', version: '1',
+            sha256: await hash(manifest.compilerInputs.files.filter(({path}) =>
+                compiled ? /^compiled\/\w+\.[ch]$/.test(path) : ['host.c', 'host.h', 'values.h'].includes(path)))},
         sdk: {id: 'linux-observed-headers-tools-and-libraries', version: `SDL2-${manifest.buildInputs.sdlHeaders.version}`,
             sha256: await hash({buildInputs: manifest.buildInputs, runtime: manifest.runtime})}
     }};
@@ -273,10 +290,14 @@ It also retains reviewed editor preferences: the shim driver, synchronous
 generation without event wrappers, the CrispBASIC projection profile and
 either BASIC line-number setting. Preferences remain part of the source hash;
 they do not rewrite the authored program. Other options refuse before building.
-The provider compiles TypeScript with the bounded Arcade parser. For an active
-Python project it derives TypeScript with pinned MakeCode from the authored
+Projects are compiled by pinned MakeCode, whose output is translated to C. A
+single source file, or a project MakeCode refuses, goes to the bounded Arcade
+parser instead. The backend build setting selects either one, and
+arcade-app/manifest.json records the one that was used. For an active Python
+project the parser derives TypeScript with pinned MakeCode from the authored
 main.py. A saved main.ts companion remains part of the archived input.
-source-map.json contains C statement anchors, not expression or block maps.
+source-map.json contains function anchors for a MakeCode-compiled program and
+C statement anchors otherwise, not expression or block maps.
 The receipt reports build/link/package success, with execution and signing false.
 
 The SDK lock hashes the observed headers, tool drivers and system libraries.
@@ -327,10 +348,11 @@ export async function buildLinuxArcadeApplication ({snapshot, descriptor, files 
         const input = join(inputRoot, isProject ? 'pxt.json' : 'game.ts');
         const authored = Buffer.from(source.source.code, 'utf8');
         if (isProject) {
-            let manifest, expected;
+            let manifest;
+            const accepted = [];
             try {
                 manifest = new TextDecoder('utf-8', {fatal: true, ignoreBOM: true}).decode(assets['pxt.json']);
-                expected = declaredProjectFiles(manifest);
+                accepted.push(declaredProjectFiles(manifest), compiledProjectFiles(manifest));
             } catch (error) {
                 throw fail('app-provider-asset', error.message, 'pxt.json');
             }
@@ -338,7 +360,8 @@ export async function buildLinuxArcadeApplication ({snapshot, descriptor, files 
             if ((JSON.parse(manifest).preferredEditor === 'pyprj') !== isPython(source)) {
                 throw fail('app-provider-source', 'The active project editor must match the authored document language.', 'pxt.json');
             }
-            if (!same(Object.keys(assets).concat(entry).sort(), expected)) {
+            const supplied = Object.keys(assets).concat(entry).sort();
+            if (!accepted.some(names => same(supplied, names))) {
                 throw fail('app-provider-asset', `Supply exactly the declared pxt.json files, with ${entry} in the authored document.`, 'pxt.json');
             }
             for (const [name, bytes] of Object.entries({...assets, [entry]: authored})) {
@@ -349,7 +372,8 @@ export async function buildLinuxArcadeApplication ({snapshot, descriptor, files 
         } else await writeFile(input, authored);
         progress('compiling');
         const archive = join(result, 'application.tar.gz');
-        const built = JSON.parse(await command(process.execPath, [packageScript, input, archive], {signal}));
+        const built = JSON.parse(await command(process.execPath, [packageScript, input, archive,
+            ...(requestedBackend(request) ? [`--backend=${requestedBackend(request)}`] : [])], {signal}));
         const archiveBytes = await readFile(archive);
         if (built.sha256 !== await applicationSha256(archiveBytes)) throw fail('app-package-digest', 'Returned package hash does not match the archive.');
         progress('verifying');
@@ -360,7 +384,7 @@ export async function buildLinuxArcadeApplication ({snapshot, descriptor, files 
         const packagedSource = await readFile(join(result, 'arcade-app', sourcePath));
         const project = await verifyPackagedSource(source, packagedSource);
         const generated = await readFile(join(result, 'arcade-app/generated/game.c'));
-        const map = await statementMap(source, packagedSource, generated, sourcePath, project);
+        const map = await statementMap(source, packagedSource, generated, sourcePath, project, manifest.backend === 'compiled');
         const identity = await buildIdentity(manifest);
         if (request.build && !same(request.build, identity)) throw fail('build-identity-mismatch', 'Actual build identities differ from the requested provider/toolchain/SDK locks.', 'build');
         const files = {'application.tar.gz': archiveBytes, 'source.json': json(source), 'descriptor.json': json(request),
@@ -373,6 +397,12 @@ export async function buildLinuxArcadeApplication ({snapshot, descriptor, files 
         }));
         dependencies.push({id: 'typescript', version: manifest.compilerInputs.typescript.version,
             license: 'Apache-2.0', linkMode: 'build-only', sha256: manifest.compilerInputs.typescript.sha256});
+        if (manifest.backend === 'compiled') {
+            const {sdk, extensions} = manifest.generated;
+            const linked = {linkMode: 'static', path: 'arcade-app/generated/game.c', execution: 'native-aot'};
+            dependencies.push({id: sdk.name, version: sdk.version, license: sdk.licence, ...linked},
+                ...extensions.map(({repo, commit, licence}) => ({id: `${repo}@${commit}`, version: commit, license: licence ?? 'NOASSERTION', ...linked})));
+        }
         const records = [];
         for (const [path, bytes] of Object.entries(files)) records.push({path, bytes: Buffer.byteLength(bytes), sha256: await applicationSha256(bytes)});
         files['package-evidence.json'] = json({schema: 'brickwright-app-linux-package-evidence-v1',
@@ -411,7 +441,8 @@ export async function buildLinuxArcadeApplication ({snapshot, descriptor, files 
         await command('mv', ['-T', '--no-clobber', '--', result, destination]);
         try { await lstat(result); throw fail('app-output-exists', 'Another publisher created the output directory.', output); }
         catch (error) { if (error.code !== 'ENOENT') throw error; }
-        return {ok: true, output: destination, provider: LINUX_ARCADE_PROVIDER,
+        return {ok: true, output: destination, provider: LINUX_ARCADE_PROVIDER, backend: manifest.backend,
+            ...(built.fallback && {fallback: built.fallback}),
             receiptSha256: receipt.receiptSha256, archiveSha256: built.sha256, stages: receipt.stages};
     } finally { await rm(stage, {recursive: true, force: true}); }
 }

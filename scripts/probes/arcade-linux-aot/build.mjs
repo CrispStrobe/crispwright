@@ -53,16 +53,10 @@ async function buildFromSource (input, output) {
 
 /** Translate the program pinned PXT compiles for a project or a single source file. */
 async function buildFromCompiled (input, output) {
-    const {buildCompiledProgram, compileCompiledRuntime, translateArcadeProject} = await import('./compiled/build.mjs');
-    let files;
-    if (basename(input) === 'pxt.json') {
-        files = await readAuthoredProject(input);
-    } else {
-        const python = extname(input) === '.py';
-        const main = python ? 'main.py' : 'main.ts';
-        files = {[main]: await readFile(input, 'utf8'), 'pxt.json': JSON.stringify({name: 'arcade-program',
-            dependencies: {device: '*'}, files: [main], ...(python && {preferredEditor: 'pyprj'})})};
-    }
+    const {buildCompiledProgram, compileCompiledRuntime, singleSourceProject, translateArcadeProject} =
+        await import('./compiled/build.mjs');
+    const files = basename(input) === 'pxt.json' ? await readAuthoredProject(input) :
+        singleSourceProject(extname(input) === '.py' ? 'main.py' : 'main.ts', await readFile(input, 'utf8'));
     const c = await translateArcadeProject(files);
     const objects = await mkdtemp(join(tmpdir(), 'bw-arcade-runtime-'));
     try {
