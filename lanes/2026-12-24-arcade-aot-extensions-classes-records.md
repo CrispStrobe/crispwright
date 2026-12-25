@@ -1,7 +1,7 @@
 # Native Arcade: extensions, classes, records and arguments, 2026-12-24
 
 Claude (MakeCode completeness session) claims one coordinated MC-AUDIT/MC-LOWER
-round from `b0e6b2d9`, worked in three parallel branches. **Status: CLAIMED**
+round from `b0e6b2d9`, worked in three parallel branches. **Status: DONE**
 
 The baseline is 657 of 1,199. Of the 325 projects with a compile blocker, 147 stop
 on an extension the probe does not take, and about 60 on classes, records and
@@ -19,3 +19,11 @@ argument types.
 
 Advertised package support does not change. Each branch adds pinned PXT comparisons.
 One full corpus run qualifies the combined round.
+
+**Result:** #3005 merged the locked extensions and a second backend that translates the
+program pinned PXT compiles. The classes and records work went into the source
+lowerer. The compiled-first PR makes the second backend the default for
+projects; `--backend=compiled|source` chooses one. The corpus passes 831 of 1,199,
+where 840 counted ten projects that start nothing or stop in MakeCode as well. 811 of
+the 831 match PXT on every compared frame. The 17 that differ are listed in
+`docs/ARCADE-LINUX-AOT-PROBE.md`.

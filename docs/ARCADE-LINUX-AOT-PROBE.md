@@ -5395,6 +5395,49 @@ eight have known differences:
   still shows black there. The program then stops when its instructions open, because
   the source lowerer limits a string to 128 characters.
 
+### Compiled-first audit
+
+Projects now build from PXT's compiled program first, and one rule decides in both
+backends whether a project starts anything. The same 1,199 inputs give **831 passes**,
+all through the compiled backend. 300 projects are empty programs. 68 fail: 36 in
+lowering, 8 while the project is read and 24 at run time.
+
+The count was 840 before. Ten projects no longer pass and one is new
+(`teosman/dignagit`, which uses the radio):
+
+- Five start nothing, so they never were programs: `RealTannerVoltage/T-OS`,
+  `Quarequin/idx-font`, `Sonicblaston62/Sprite-Walls`,
+  `EugeneRedwing8/arcade-sprite-basics` and `RevIsPro/story-game-v1`.
+- Five stop on a missing sprite or image, and MakeCode itself stops there with the same
+  error. The source lowerer ran past it: `adriens/MakeCodeOPTGame`, `owen972/ahhhhh`,
+  `Ferni-45/github-repository`, `catguy92/platformer` and `thomasimmich/cat-jump`.
+
+333 prior frame-hash sets changed, because those projects use the other backend now.
+Every pass was therefore compared with pinned offline PXT, over 300 frames with 10
+button presses, or until the program restarts:
+
+- 811 match on every compared frame.
+- 17 differ in some frames (matching / compared):
+  `Selimefe44/help-` 32/100, `bDerrickStX/gitrepodemo2` 29/300,
+  `Velrok/knight-in-the-forest` 87/300, `catguy92/dino-run` 86/160,
+  `RCamp101/lab-24` 104/300, `lasleyn27/github-demo` 139/300, `Lannaap/jogo` 197/300,
+  `roelizondo/mi-primer-juego` 200/300, `muhammad-roman/motor-dash-arcade` 203/300,
+  `giulia1709/progettovideo` 236/300, `Viola-Monte/giorgione-il-clown` 269/300,
+  `MartinaCosta1/la-principessa-sally-` 275/300, `MartinaCosta1/nuovo--martina` 277/300,
+  `ItsYUGAMES/test` 298/300, and `kcoster14-tech/nothing`, `my-company-my/Patatas` and
+  `Elko-Utopia/boss-rush-v1-0-17`, which differ in the first frame only.
+- Three have no full comparison: `clampert/create-a-music-player` crashes the PXT test
+  page, `ruby168/ruby` loops without a wait, and the South Hills battleship game stops
+  with an error in both after 100 matching frames.
+
+The cause of the differences is not settled. No different behaviour was found in
+them, and several look like timing. PXT differs from itself in 62 of 300 frames between
+two runs of `motor-dash-arcade`. It agreed with itself on `nuovo--martina`, where the
+native picture runs 60 ms late while a long text opens.
+
+A compiled build took about 33 seconds instead of 12 to 15 in two timed projects, and
+the program is about 1.7 MB instead of 0.5 MB.
+
 ## Packed image literals and procedure parameters
 
 `image.ofBuffer(hex…)` accepts literal packed Arcade artwork. The Linux
