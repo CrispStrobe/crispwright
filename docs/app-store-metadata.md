@@ -114,7 +114,7 @@ runtimes, and native shell. It is not a TurboWarp fork.
 CrispWright is not affiliated with or endorsed by Scratch, MIT, the LEGO Group,
 STC, Arduino, or Raspberry Pi, nor by the makers of the circuit file formats it
 imports and exports (KiCad, EasyEDA, EAGLE, LTspice, CircuitJS, Yosys,
-tscircuit). LEGO®, MINDSTORMS, SPIKE,
+tscircuit, Logisim). LEGO®, MINDSTORMS, SPIKE,
 WeDo, BOOST, Powered Up and Technic are trademarks of the LEGO Group, which does
 not sponsor, authorize or endorse this project. All other trademarks belong to
 their owners.
@@ -166,7 +166,7 @@ nativer App-Hülle. Es ist kein TurboWarp-Fork.
 CrispWright steht in keiner Verbindung zu Scratch, MIT, der LEGO Gruppe, STC,
 Arduino oder Raspberry Pi und wird von diesen nicht unterstützt, ebenso wenig
 von den Herstellern der Schaltungs-Dateiformate, die es importiert und
-exportiert (KiCad, EasyEDA, EAGLE, LTspice, CircuitJS, Yosys, tscircuit). LEGO®, MINDSTORMS, SPIKE, WeDo,
+exportiert (KiCad, EasyEDA, EAGLE, LTspice, CircuitJS, Yosys, tscircuit, Logisim). LEGO®, MINDSTORMS, SPIKE, WeDo,
 BOOST, Powered Up und Technic sind Marken der LEGO Gruppe, die dieses Projekt
 weder sponsert noch autorisiert oder unterstützt. Alle anderen Marken gehören
 ihren jeweiligen Inhabern.

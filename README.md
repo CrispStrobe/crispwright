@@ -113,7 +113,7 @@ optional downloads, and trademarks.
 CrispWright is an independent project. **Not affiliated with or endorsed
 by Scratch, MIT, the LEGO Group, STC, Arduino, or Raspberry Pi, nor by the makers of the
 circuit file formats the Circuit tab imports and exports (KiCad, EasyEDA, EAGLE,
-LTspice, CircuitJS, Yosys, tscircuit). All trademarks belong to their owners.** It is likewise not authorized
+LTspice, CircuitJS, Yosys, tscircuit, Logisim). All trademarks belong to their owners.** It is likewise not authorized
 or sponsored by any company whose products, hardware, file formats or trademarks
 it names for compatibility.
 
