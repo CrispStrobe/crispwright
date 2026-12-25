@@ -1,7 +1,7 @@
 # Native Arcade: a second backend from PXT's compiled program, 2026-12-24
 
 Claude (MakeCode completeness session) claims this from `f924cdd5`.
-**Status: CLAIMED**
+**Status: DONE**
 
 Branch `feat/arcade-aot-compiled`, files under
 `scripts/probes/arcade-linux-aot/compiled/`.
@@ -20,3 +20,13 @@ Branch `feat/arcade-aot-compiled`, files under
 **Proof before landing:** the same input script played in the native program and in
 pinned offline PXT, 300 frames over 6 seconds, compared pixel by pixel for every
 refused project of the 1,199-project corpus; then the full corpus audit.
+
+**Result (2026-12-25):** native smoke passes 840 of 1,199 projects, up from 657:
+673 through the source lowerer and 167 through this backend. No prior pass was lost
+and no prior frame hash changed. Through this backend, 178 of the 183 new passes
+matched pinned PXT on every compared frame. The audit section in
+`docs/ARCADE-LINUX-AOT-PROBE.md` names the others and the known differences.
+
+**Next:** raise the source lowerer's 128-character string limit, fix the background
+behind a question asked before the first frame, and compare the 657
+older passes with PXT over the same 300 frames.
