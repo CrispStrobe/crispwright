@@ -2,10 +2,11 @@
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {existsSync} from 'node:fs';
-import {mkdtemp, readFile, rm} from 'node:fs/promises';
+import {mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import test from 'node:test';
+import {fileURLToPath} from 'node:url';
 import {
     buildCompiledProgram, compileCompiledRuntime, hasEntryPoint, translateArcadeProject
 } from '../scripts/probes/arcade-linux-aot/compiled/build.mjs';
@@ -110,6 +111,36 @@ throw [guarded(), nested(), sum(${names.map((_, index) => index).join(', ')}), c
             env: {...process.env, SDL_VIDEODRIVER: 'dummy', SDL_AUDIODRIVER: 'dummy', XDG_DATA_HOME: directory}});
         assert.equal(result.status, 1);
         assert.match(result.stderr, /unhandled exception: deep axyb 190 true true/);
+    } finally {
+        await rm(directory, {recursive: true, force: true});
+    }
+});
+
+test('A project is built from PXT output unless the caller or a refusal chooses the source lowerer', {skip: !probeReady(), timeout: 600000}, async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'bw-arcade-backend-'));
+    try {
+        const manifest = join(directory, 'pxt.json');
+        const build = async (name, ...options) => {
+            const output = join(directory, name);
+            const result = spawnSync(process.execPath, ['--no-warnings',
+                fileURLToPath(new URL('../scripts/probes/arcade-linux-aot/build.mjs', import.meta.url)), manifest, output, ...options],
+            {encoding: 'utf8'});
+            const lowered = result.status === 0 && (await readFile(join(output, 'game.c'), 'utf8')).includes('arcade_start');
+            return {status: result.status, stderr: result.stderr, backend: result.status === 0 ? lowered ? 'source' : 'compiled' : null};
+        };
+        for (const [name, text] of Object.entries(project('scene.setBackgroundColor(3)'))) await writeFile(join(directory, name), text);
+        assert.deepEqual(await build('default'), {status: 0, stderr: '', backend: 'compiled'});
+        assert.deepEqual(await build('source', '--backend=source'), {status: 0, stderr: '', backend: 'source'});
+        assert.equal((await build('unknown', '--backend=other')).status, 2);
+
+        // PXT rejects the type; the source lowerer does not need it.
+        await writeFile(join(directory, 'main.ts'), 'let unused: string = 3\nscene.setBackgroundColor(3)');
+        const fallback = await build('fallback');
+        assert.equal(fallback.backend, 'source');
+        assert.match(fallback.stderr, /Pinned PXT rejects this project: main\.ts:1.*\nUsing the source lowerer instead\./);
+        const refused = await build('compiled', '--backend=compiled');
+        assert.equal(refused.status, 1);
+        assert.match(refused.stderr, /Pinned PXT rejects this project/);
     } finally {
         await rm(directory, {recursive: true, force: true});
     }

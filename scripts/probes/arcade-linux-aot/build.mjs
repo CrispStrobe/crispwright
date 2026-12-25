@@ -51,10 +51,19 @@ async function buildFromSource (input, output) {
     return buildArcadeProbe(source, output, filename, projectFiles);
 }
 
-/** Translate the program pinned PXT compiles for a project. */
+/** Translate the program pinned PXT compiles for a project or a single source file. */
 async function buildFromCompiled (input, output) {
     const {buildCompiledProgram, compileCompiledRuntime, translateArcadeProject} = await import('./compiled/build.mjs');
-    const c = await translateArcadeProject(await readAuthoredProject(input));
+    let files;
+    if (basename(input) === 'pxt.json') {
+        files = await readAuthoredProject(input);
+    } else {
+        const python = extname(input) === '.py';
+        const main = python ? 'main.py' : 'main.ts';
+        files = {[main]: await readFile(input, 'utf8'), 'pxt.json': JSON.stringify({name: 'arcade-program',
+            dependencies: {device: '*'}, files: [main], ...(python && {preferredEditor: 'pyprj'})})};
+    }
+    const c = await translateArcadeProject(files);
     const objects = await mkdtemp(join(tmpdir(), 'bw-arcade-runtime-'));
     try {
         return await buildCompiledProgram(c, output, compileCompiledRuntime(objects));
@@ -63,23 +72,29 @@ async function buildFromCompiled (input, output) {
     }
 }
 
+/** Build with the named backend. Without a name, a project PXT cannot compile goes to the source lowerer. */
+async function buildInput (input, output, backend) {
+    if (backend === 'compiled') return buildFromCompiled(input, output);
+    if (backend === 'source' || basename(input) !== 'pxt.json') return buildFromSource(input, output);
+    try {
+        return await buildFromCompiled(input, output);
+    } catch (error) {
+        // A build that got as far as its output directory was not refused.
+        if (existsSync(output)) throw error;
+        console.error(`${error.message}\nUsing the source lowerer instead.`);
+        return buildFromSource(input, output);
+    }
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-    const [input, output] = process.argv.slice(2);
-    if (!input || !output || process.argv.length !== 4) {
-        console.error('Usage: node build.mjs <input.ts|input.py|pxt.json> output-directory');
+    const [input, output, option, ...rest] = process.argv.slice(2);
+    const backend = /^--backend=(compiled|source)$/.exec(option)?.[1];
+    if (!input || !output || option !== undefined && !backend || rest.length) {
+        console.error('Usage: node build.mjs <input.ts|input.py|pxt.json> output-directory [--backend=compiled|source]');
         process.exitCode = 2;
     } else {
         try {
-            let result;
-            try {
-                result = await (basename(input) === 'pxt.json' ? buildFromCompiled : buildFromSource)(input, output);
-            } catch (error) {
-                // A build that got as far as its output directory was not refused.
-                if (basename(input) !== 'pxt.json' || existsSync(output)) throw error;
-                console.error(`${error.message}\nUsing the source lowerer instead.`);
-                result = await buildFromSource(input, output);
-            }
-            console.log(result.elfPath);
+            console.log((await buildInput(input, output, backend)).elfPath);
         } catch (error) {
             console.error(error.message);
             process.exitCode = 1;

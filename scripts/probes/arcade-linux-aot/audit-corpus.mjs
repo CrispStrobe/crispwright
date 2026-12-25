@@ -13,13 +13,15 @@ import {readArcadeProbeInput, verifyArcadeProbeCompanions} from './project.mjs';
 const [manifestPath, outputPath, ...options] = process.argv.slice(2);
 const jobOption = options.find(option => /^--jobs=[1-9]\d?$/.test(option));
 const jobs = Number(jobOption?.slice('--jobs='.length) ?? 1);
-const flags = options.filter(option => option !== jobOption);
+const backendOption = options.find(option => /^--backend=(?:compiled|source)$/.test(option));
+const backend = backendOption?.slice('--backend='.length);
+const flags = options.filter(option => option !== jobOption && option !== backendOption);
 const screen = flags.includes('--screen');
 const pxt = flags.includes('--pxt');
 const pxtPassing = flags.includes('--pxt-passing');
 if (!manifestPath || !outputPath || flags.length !== Number(screen) + Number(pxt) + Number(pxtPassing) ||
     flags.length > 1) {
-    console.error('Usage: node audit-corpus.mjs <manifest.json> <report.json> [--screen|--pxt|--pxt-passing] [--jobs=N]');
+    console.error('Usage: node audit-corpus.mjs <manifest.json> <report.json> [--screen|--pxt|--pxt-passing] [--backend=compiled|source] [--jobs=N]');
     process.exit(2);
 }
 const {compile} = (pxt || pxtPassing) ? await import('../../lib/pxt-node.mjs') : {};
@@ -123,15 +125,17 @@ async function nativeRun (source, row, archiveFiles, prepared) {
     if (screen || lowered.stage === 'empty-program') return lowered;
     const files = archiveFiles || {'main.ts': source,
         'pxt.json': JSON.stringify({name: 'corpus-probe', dependencies: {device: '*'}, files: ['main.ts']})};
+    const runSource = () => smokeRun(output => compileArcadeProbeProgram(lowered.code, output, prepared.host));
+    if (backend === 'source') return lowered.stage ? lowered : {...await runSource(), backend};
     let program;
     try {
         if (lowered.stage && !hasEntryPoint(files)) return {stage: 'empty-program'};
         program = await translateArcadeProject(files);
     } catch (error) {
         if (localProblem(error)) throw error;
+        if (backend) return {stage: 'lowering', diagnostic: error.message};
         if (lowered.stage) return {...lowered, compiledDiagnostic: error.message};
-        return {...await smokeRun(output => compileArcadeProbeProgram(lowered.code, output, prepared.host)),
-            backend: 'source', compiledDiagnostic: error.message};
+        return {...await runSource(), backend: 'source', compiledDiagnostic: error.message};
     }
     return {...await smokeRun(output => buildCompiledProgram(program, output, prepared.runtime)), backend: 'compiled'};
 }
@@ -221,6 +225,7 @@ const report = {
     manifest: resolve(manifestPath),
     manifestSha256: sha256(manifestBytes),
     ...(screen ? {screen} : {commands}),
+    ...(backend && {backend}),
     count: records.length,
     hashMismatches: records.filter(row => row.sha256 && row.sha256 !== row.expectedSha256).length,
     native: counts('native'),

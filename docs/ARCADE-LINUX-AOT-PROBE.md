@@ -57,9 +57,10 @@ This command writes the C and Linux ELF from the supplied listing. Its build dep
 the tone from 440 Hz for 80 ms to 660 Hz for 45 ms changed the result in
 the rebuilt ELF, using the same SDL host.
 
-If direct lowering refuses a project manifest, the command prints the reason and builds it
-from the program PXT compiles instead. See
-[Second backend](#second-backend-the-program-pxt-compiles).
+A project manifest is built from the program PXT compiles. If PXT or the
+translator refuses the project, the command prints the reason and lowers its
+source directly. Add `--backend=source` or `--backend=compiled` to use only one
+of the two. See [Second backend](#second-backend-the-program-pxt-compiles).
 
 For MakeCode Python, pass a standalone listing or a project manifest:
 
@@ -3649,10 +3650,14 @@ runtime: fibers, events and the clock (`core.c`), images (`images.c`), sound,
 settings and text prompts (`media.c`), mouse, date, accelerometer and radio
 (`input.c`) and an SDL2 host (`host.c`).
 
-- **It comes first for projects.** `build.mjs` and `audit-corpus.mjs` build a
-  project this way, and use direct lowering where PXT or the translator refuses
-  it. The build command says when it changes over, and each audit record names
-  its backend. A single source file without a `pxt.json` is lowered directly.
+- **It is the default for projects.** `build.mjs` builds a `pxt.json` project this
+  way, and uses direct lowering where PXT or the translator refuses it. The build
+  command says when it changes over. A single source file is lowered directly.
+- **You can choose.** `--backend=source` uses direct lowering only: the build is
+  two to three times as fast and the program a quarter of the size, but some
+  projects draw a few frames differently from MakeCode. `--backend=compiled` uses
+  this backend only, also for a single source file. Neither changes over.
+  `audit-corpus.mjs` takes the same option, and each audit record names its backend.
 - **Nothing is guessed.** A statement form or runtime function without a
   translation is refused by name.
 - **PXT must accept the project.** Extensions come only from the locked cache.
