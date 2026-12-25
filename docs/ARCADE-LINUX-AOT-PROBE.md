@@ -5416,24 +5416,24 @@ The count was 840 before. Ten projects no longer pass and one is new
 Every pass was therefore compared with pinned offline PXT, over 300 frames with 10
 button presses, or until the program restarts:
 
-- 811 match on every compared frame.
-- 17 differ in some frames (matching / compared):
-  `Selimefe44/help-` 32/100, `bDerrickStX/gitrepodemo2` 29/300,
-  `Velrok/knight-in-the-forest` 87/300, `catguy92/dino-run` 86/160,
-  `RCamp101/lab-24` 104/300, `lasleyn27/github-demo` 139/300, `Lannaap/jogo` 197/300,
-  `roelizondo/mi-primer-juego` 200/300, `muhammad-roman/motor-dash-arcade` 203/300,
-  `giulia1709/progettovideo` 236/300, `Viola-Monte/giorgione-il-clown` 269/300,
-  `MartinaCosta1/la-principessa-sally-` 275/300, `MartinaCosta1/nuovo--martina` 277/300,
-  `ItsYUGAMES/test` 298/300, and `kcoster14-tech/nothing`, `my-company-my/Patatas` and
-  `Elko-Utopia/boss-rush-v1-0-17`, which differ in the first frame only.
+- 828 match on every compared frame.
 - Three have no full comparison: `clampert/create-a-music-player` crashes the PXT test
   page, `ruby168/ruby` loops without a wait, and the South Hills battleship game stops
   with an error in both after 100 matching frames.
 
-The cause of the differences is not settled. No different behaviour was found in
-them, and several look like timing. PXT differs from itself in 62 of 300 frames between
-two runs of `motor-dash-arcade`. It agreed with itself on `nuovo--martina`, where the
-native picture runs 60 ms late while a long text opens.
+The first comparison gave 811, with 17 projects differing in some frames. For 14 of them,
+all with songs, the recording was at fault. PXT takes a song's ticks from a Web Worker,
+whose timers follow real time and not the paused clock of the test page. Two PXT
+recordings of the same program then differ from each other, as they did for 8 of the 9
+projects checked.
+The `songClock` option of `recordOriginal` runs the simulator's own worker source on the
+page's clock. With it, all 17 match. The other three
+(`kcoster14-tech/nothing`, `my-company-my/Patatas` and `Elko-Utopia/boss-rush-v1-0-17`)
+had differed in the first frame only; that did not happen again, and its cause is not
+known. The 811 were not compared again with the option.
+
+`verify-compiled.mjs <output-dir> [project.json ...]` repeats this comparison for given
+projects, or for a small authored program that waits for a song.
 
 A compiled build took about 33 seconds instead of 12 to 15 in two timed projects, and
 the program is about 1.7 MB instead of 0.5 MB.

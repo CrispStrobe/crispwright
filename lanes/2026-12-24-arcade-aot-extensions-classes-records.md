@@ -24,6 +24,6 @@ One full corpus run qualifies the combined round.
 program pinned PXT compiles. The classes and records work went into the source
 lowerer. The compiled-first PR makes the second backend the default for
 projects; `--backend=compiled|source` chooses one. The corpus passes 831 of 1,199,
-where 840 counted ten projects that start nothing or stop in MakeCode as well. 811 of
-the 831 match PXT on every compared frame. The 17 that differ are listed in
-`docs/ARCADE-LINUX-AOT-PROBE.md`.
+where 840 counted ten projects that start nothing or stop in MakeCode as well. 828 of
+the 831 match PXT on every compared frame. `docs/ARCADE-LINUX-AOT-PROBE.md` names the
+other three, which have no full comparison.
