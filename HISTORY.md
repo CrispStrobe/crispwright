@@ -12,6 +12,7 @@ and `LANES.md`.
 
 ## 2026-12-24
 
+- cw-board pin b6a36500 → 2bd0f12e ([#946](https://github.com/CrispStrobe/cw-board/pull/946), [#949](https://github.com/CrispStrobe/cw-board/pull/949)) and cw-circuit-ui pin e6938588 → 5f4bb6e7 (#301 to #304), in one round (branch `chore/pin-cw-board-949`): the wired 386DX lesson runs breadboarded, renamed and rewired circuits, the engine runs the full 386 instruction set and address pipelining on the wired board, moves floppy bytes in batches and supports the remaining PIC modes, and the designer imports Logisim `.circ` files. The wired speaker, halt cycles and clock come with a later pin.
 - Carrier for #2924, #2900 and #2992 (branch `chore/carrier-eng-cad-386`), merged with main after the CrispWright rename. The ENG Circuit engine (cw-board d3bad0e4: wired 8085, STM32G030 hosted GPIO, CompactFlash, MCP23017, live 8255/Z80 extraction) never reached cw-board master and was pushed with `[skip ci]`; [cw-board#948](https://github.com/CrispStrobe/cw-board/pull/948) landed it with its first `ci:full` run, and cw-board moves 0df852bc → b6a36500 (census, 8086 report, matrix and part profiles regenerated; the cw-board fingerprint key follows, `src/i8086.js` unchanged). cw-circuit-ui stays at main's e6938588, which already contains #2924's c6051ef1; crispbasic moves to #2924's f25b836e. Also in: the CrispCAD SDK pin (#2900) and the 386DX drawn-circuit builder hand-off (#2992, inert until its engine pin).
 
 ## 2026-12-23

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "bwBoard": "b6a36500cf5f92f66b0687cd23508f503fc8d792",
+  "bwBoard": "2bd0f12e17e258546ec4b5e9fbee466bf400a0f9",
   "files": {
     "hourglass-stage2.hex": "ca45fa98824dfe769222f6744f8ae3613e8a356ef56f5e7afb347835312a5798",
     "hourglass-stage2.json": "a5c6361e6b4b539d66132d55bd45199e80a746624a2be3d0c4695f0ec16afed9",
@@ -12,6 +12,6 @@
     "sources.json": "1b8a4734e5845e690bb397a4fe97d6630047f3a49816c77f26ffd4a48f13945e",
     "build-manifest.json": "05e1bed87c170c0aacba39d1e72607f362996504f2586243efc54724fda24861",
     "README.md": "1528a39336292580e193f84f14744f176666c57822d22af88ea37148926bc00f",
-    "sources.tar.gz": "505adeb1fdb1af814a982ef5c4b03ed211f3f4b23ade2ca0a81a38815f63deec"
+    "sources.tar.gz": "228d4395f55851941991a00e24f6d159e6d5b29f35567fa859455c44c7473ed2"
   }
 }
