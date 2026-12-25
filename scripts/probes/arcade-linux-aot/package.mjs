@@ -39,11 +39,20 @@ const scoreCompilerPaths = [...new Set([...endingCompilerPaths, ...scoreRuntimeF
 const scalarClassPredecessorPaths = [...new Set([...scoreCompilerPaths, ...runtimeFiles, 'lower-motion-values.mjs'])].sort();
 const inferredTypePredecessorPaths = [...scalarClassPredecessorPaths, 'lower-scalar-classes.mjs'].sort();
 const recordPredecessorPaths = [...inferredTypePredecessorPaths, 'lower-types.mjs'].sort();
-const compilerPaths = [...recordPredecessorPaths, 'lower-records.mjs'].sort();
+const inventoryPredecessorPaths = [...recordPredecessorPaths, 'lower-records.mjs'].sort();
+// Shared modules lie outside this directory. A test compares this list with the imports.
+export const compilerPaths = [...inventoryPredecessorPaths, 'compiler.mjs', 'extension-lock.json', 'extensions.mjs',
+    'lower-captures.mjs', 'lower-namespaces.mjs', 'lower-playables.mjs', 'lower-references.mjs', 'sdk-names.json',
+    ...['animation-jres', 'arcade-animation-assets', 'arcade-assets', 'arcade-builtin-images', 'arcade-namespace-members',
+        'asset-kind-lookup', 'extension-fetch', 'extension-licence', 'extensions-vendored', 'fixed-jres-images', 'pixel-image',
+        'static-sdk-namespaces', 'tile-assets', 'ts-import'
+    ].map(name => `../../../overlay/scratch-gui/src/lib/bw-makecode/${name}.js`)].sort();
+const isModule = path => /\.m?js$/.test(path);
 // These layouts can carry the authored project beside the merged script.
-const projectCompilerPaths = [compilerPaths, recordPredecessorPaths, inferredTypePredecessorPaths];
+const projectCompilerPaths = [compilerPaths, inventoryPredecessorPaths, recordPredecessorPaths, inferredTypePredecessorPaths];
 const packageLayouts = [
     {runtime: runtimeFiles, compiler: compilerPaths},
+    {runtime: runtimeFiles, compiler: inventoryPredecessorPaths},
     {runtime: runtimeFiles, compiler: recordPredecessorPaths},
     {runtime: runtimeFiles, compiler: inferredTypePredecessorPaths},
     {runtime: runtimeFiles, compiler: scalarClassPredecessorPaths},
@@ -74,7 +83,7 @@ export function acceptsArcadeArchiveInventory (entries, sourcePath) {
 // Node caches imported compiler modules. Bind their identities when this entry
 // module loads so a later build cannot attest new file bytes while executing
 // an earlier cached implementation. Verifier-only use needs no TypeScript.
-const loadedModules = Promise.all(compilerPaths.filter(path => path.endsWith('.mjs'))
+const loadedModules = Promise.all(compilerPaths.filter(isModule)
     .map(async path => ({path, ...await fileIdentity(join(here, path))})))
     .catch(error => ({error}));
 let loadedTypescript;
@@ -442,7 +451,7 @@ async function stableCompilerInputs () {
     const inputs = await compilerInputs();
     const modules = await loadedModules;
     if (!Array.isArray(modules)) throw modules.error;
-    if (!same(modules, inputs.files.filter(item => item.path.endsWith('.mjs'))) ||
+    if (!same(modules, inputs.files.filter(item => isModule(item.path))) ||
         loadedTypescript && !same(loadedTypescript, inputs.typescript)) {
         throw new Error('Compiler module inputs changed after loading; start a new package-builder process.');
     }

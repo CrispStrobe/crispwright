@@ -8,9 +8,9 @@ import {createRequire} from 'node:module';
 import {after, before, test} from 'node:test';
 import {chmod, copyFile, cp, lstat, mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
-import {basename, dirname, join, resolve} from 'node:path';
+import {basename, dirname, join, relative, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {inspectLinuxDependencies, packageArcadeProbe, verifyArcadePackageDirectory}
+import {compilerPaths, inspectLinuxDependencies, packageArcadeProbe, verifyArcadePackageDirectory}
     from '../../scripts/probes/arcade-linux-aot/package.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -573,6 +573,25 @@ test('an ELF with an unresolved required library is refused before packaging', a
     const missing = join(work, 'missing-library');
     await writeFile(missing, bytes, {mode: 0o755});
     await assert.rejects(inspectLinuxDependencies(missing), /not found|missing|unresolved/i);
+});
+
+test('the recorded compiler inputs are every module and data file the lowerer reads', async () => {
+    const probe = join(root, 'scripts/probes/arcade-linux-aot');
+    const reached = new Set();
+    const queue = ['package.mjs', 'build.mjs', 'lower.mjs', 'host.c'];
+    for (const path of queue) {
+        if (reached.has(path)) continue;
+        reached.add(path);
+        const text = await readFile(join(probe, path), 'utf8');
+        const pattern = /\.[ch]$|\.inc$/.test(path) ? /^#include "([^"]+)"/gm :
+            /^(?:import|export)\b[^;]*?\bfrom\s+'(\.[^']+)';|new URL\('((?:\.\/)?[\w-]+\.\w+)', import\.meta\.url\)/gm;
+        for (const [, name, data] of text.matchAll(pattern)) {
+            queue.push(relative(probe, join(probe, dirname(path), name ?? data)));
+        }
+    }
+    // The licence texts of two runtime files travel in the package beside them.
+    assert.deepEqual([...reached].sort(), compilerPaths.filter(path => !path.endsWith('.LICENSE')));
+    assert.deepEqual(built.manifest.compilerInputs.files.map(item => item.path), compilerPaths);
 });
 
 test('the public package CLI returns a real archive and rejects invalid arguments', async () => {
