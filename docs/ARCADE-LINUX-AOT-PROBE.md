@@ -3649,10 +3649,10 @@ runtime: fibers, events and the clock (`core.c`), images (`images.c`), sound,
 settings and text prompts (`media.c`), mouse, date, accelerometer and radio
 (`input.c`) and an SDL2 host (`host.c`).
 
-- **It is a fallback.** `build.mjs` and `audit-corpus.mjs` use it only for a
-  project that direct lowering refuses. A project that lowers keeps its
-  generated C and its frames. The build command says when it changes over, and
-  each audit record names its backend and keeps the refusal of the first one.
+- **It comes first for projects.** `build.mjs` and `audit-corpus.mjs` build a
+  project this way, and use direct lowering where PXT or the translator refuses
+  it. The build command says when it changes over, and each audit record names
+  its backend. A single source file without a `pxt.json` is lowered directly.
 - **Nothing is guessed.** A statement form or runtime function without a
   translation is refused by name.
 - **PXT must accept the project.** Extensions come only from the locked cache.

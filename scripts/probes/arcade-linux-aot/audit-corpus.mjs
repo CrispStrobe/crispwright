@@ -116,22 +116,20 @@ async function sourceRun (source, row, archiveFiles, preparedHost) {
     return smokeRun(output => compileArcadeProbeProgram(program.code, output, preparedHost));
 }
 
-/** A project the source lowerer refuses runs from the program pinned PXT compiles for it. */
+/** A project runs from the program pinned PXT compiles for it, or through the source lowerer where that is refused. */
 async function nativeRun (source, row, archiveFiles, prepared) {
-    const native = await sourceRun(source, row, archiveFiles, prepared?.host);
-    if (screen || !['project', 'lowering'].includes(native.stage)) return native;
-    const refused = {stage: native.stage, diagnostic: native.diagnostic};
+    if (screen) return sourceRun(source, row, archiveFiles);
     const files = archiveFiles || {'main.ts': source,
         'pxt.json': JSON.stringify({name: 'corpus-probe', dependencies: {device: '*'}, files: ['main.ts']})};
     let program;
     try {
-        if (!hasEntryPoint(files)) return {stage: 'empty-program', refused};
+        if (!hasEntryPoint(files)) return {stage: 'empty-program'};
         program = await translateArcadeProject(files);
     } catch (error) {
         if (localProblem(error)) throw error;
-        return {...native, compiledDiagnostic: error.message};
+        return {...await sourceRun(source, row, archiveFiles, prepared.host), compiledDiagnostic: error.message};
     }
-    return {...await smokeRun(output => buildCompiledProgram(program, output, prepared.runtime)), backend: 'compiled', refused};
+    return {...await smokeRun(output => buildCompiledProgram(program, output, prepared.runtime)), backend: 'compiled'};
 }
 
 async function pxtBuild (source, archiveFiles) {

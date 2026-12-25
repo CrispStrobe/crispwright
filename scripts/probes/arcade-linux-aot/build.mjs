@@ -51,7 +51,7 @@ async function buildFromSource (input, output) {
     return buildArcadeProbe(source, output, filename, projectFiles);
 }
 
-/** Translate the program pinned PXT compiles for a project the source lowerer refuses. */
+/** Translate the program pinned PXT compiles for a project. */
 async function buildFromCompiled (input, output) {
     const {buildCompiledProgram, compileCompiledRuntime, translateArcadeProject} = await import('./compiled/build.mjs');
     const c = await translateArcadeProject(await readAuthoredProject(input));
@@ -72,12 +72,12 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
         try {
             let result;
             try {
-                result = await buildFromSource(input, output);
+                result = await (basename(input) === 'pxt.json' ? buildFromCompiled : buildFromSource)(input, output);
             } catch (error) {
                 // A build that got as far as its output directory was not refused.
                 if (basename(input) !== 'pxt.json' || existsSync(output)) throw error;
-                console.error(`${error.message}\nUsing the program pinned PXT compiles instead.`);
-                result = await buildFromCompiled(input, output);
+                console.error(`${error.message}\nUsing the source lowerer instead.`);
+                result = await buildFromSource(input, output);
             }
             console.log(result.elfPath);
         } catch (error) {
