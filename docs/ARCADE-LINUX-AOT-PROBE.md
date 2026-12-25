@@ -5473,6 +5473,25 @@ Almost all of them also fail in pinned PXT, so they are not gaps in the native c
 With 7segment the count is 832. That project was run on its own; the other projects have no
 version conflict, and the corpus was not run again.
 
+### Demo programs of extensions
+
+MakeCode compiles the `testFiles` of the project it opens together with its `files`, and an
+extension usually keeps its demo there. The compiled backend always did the same, but the audit
+looked at `files` only when it decided whether a project starts anything. 24 extensions with a
+running demo were therefore counted as empty programs.
+
+`hasEntryPoint` in `project.mjs` now reads the test files too, and the same 1,199 inputs give
+**854 passes**. 276 projects are empty programs. 69 fail: 36 in lowering, 8 while the project is
+read and 25 at run time. No earlier pass was lost and no earlier frame hash changed.
+
+Of the 24, 22 pass, and each matches pinned PXT on all 300 compared frames.
+`beeneyn/mkcd-passive-text` stops with the same error in both. `felixtsu/myfighter-dlc-tesla`
+needs `cubicbird/fightextension`, which is not among the locked extensions.
+
+The source lowerer reads production files only. It now refuses a project whose test files start
+something, instead of building a different program. Test files that hold only comments or
+declarations change nothing.
+
 ## Packed image literals and procedure parameters
 
 `image.ofBuffer(hex…)` accepts literal packed Arcade artwork. The Linux
