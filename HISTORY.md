@@ -5,6 +5,11 @@ moves here from [PLAN.md](PLAN.md) in the same commit that deletes it there; lan
 detail stays in `notes/`. Detailed commit, CI and ownership evidence remains in Git
 and `LANES.md`.
 
+## 2026-12-25
+
+- Circuit release checks for #2924 finished: the carrier [#2996](https://github.com/CrispStrobe/crispwright/pull/2996) merged as 55d717b895 with #2924, #2900 and #2992, its Build green on 5eec996771 (unit shards, build and all browser shards). Last fixes: the CrispBASIC controller count reads the pinned cw-board profiles (STM32G030 made it 19); the DWG fixture generator follows #2900's CAD SDK worker (the canonical DWG reproduces byte for byte); `water_level_probe` is catalogued once, as an ADC part; Arcade player-button exports read the event from a menu shadow or an older inline number, while plain buttons keep main's numeric event; the scenes-import test is declared at the GUI-scope boundary.
+- sb3-creator main green again: [sb3-creator#332](https://github.com/CrispStrobe/sb3-creator/pull/332) replaced the unmeasured `reasons.length >= 2` in `test/nqc.test.mjs` with the two refusal reasons, bringing the threshold ratchet back to its ceiling of 21.
+
 ## 2026-12-24
 
 - Carrier for #2924, #2900 and #2992 (branch `chore/carrier-eng-cad-386`), merged with main after the CrispWright rename. The ENG Circuit engine (cw-board d3bad0e4: wired 8085, STM32G030 hosted GPIO, CompactFlash, MCP23017, live 8255/Z80 extraction) never reached cw-board master and was pushed with `[skip ci]`; [cw-board#948](https://github.com/CrispStrobe/cw-board/pull/948) landed it with its first `ci:full` run, and cw-board moves 0df852bc → b6a36500 (census, 8086 report, matrix and part profiles regenerated; the cw-board fingerprint key follows, `src/i8086.js` unchanged). cw-circuit-ui stays at main's e6938588, which already contains #2924's c6051ef1; crispbasic moves to #2924's f25b836e. Also in: the CrispCAD SDK pin (#2900) and the 386DX drawn-circuit builder hand-off (#2992, inert until its engine pin).

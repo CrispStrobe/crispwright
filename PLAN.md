@@ -161,13 +161,6 @@ Rules for this file (read before editing):
 
 ## Circuits, instruments and CrispLib peripherals — [notes](notes/circuits.md)
 
-- Finish the Circuit release checks for [PR #2924](https://github.com/CrispStrobe/crispwright/pull/2924).
-  The release repair stage merges current app main, adopts the AVR ADC fix,
-  and qualifies the seated nRF24 bench on seven boards.
-  *Done when:* the app unit jobs pass with the real debugger bindings,
-  the CAD tangent browser closes its sketch dialog, the Arcade browser
-  completes its reference run, and the required release checks pass on
-  the same app revision.
 - Fold current board and Circuit UI changes into the next shared pin update.
   *Done when:* the combined board keeps the STM32G030 GPIO profile and the
   qualified classic CPU paths, and an exact-pin browser run confirms that
