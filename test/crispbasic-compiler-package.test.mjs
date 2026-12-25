@@ -1,14 +1,13 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import assert from 'node:assert/strict';
-import {execFile, execFileSync} from 'node:child_process';
+import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {promisify} from 'node:util';
 import test from 'node:test';
-import {gitFailure, packageCrispBasicCompiler, passingFetchFailure} from '../scripts/package-crispbasic-compiler.mjs';
+import {gitFailureText, packageCrispBasicCompiler, passingFetchFailure} from '../scripts/package-crispbasic-compiler.mjs';
 
 async function fixture(t, {gitEnv = process.env} = {}) {
     const directory = await mkdtemp(path.join(tmpdir(), 'crispbasic-compiler-package-'));
@@ -150,10 +149,13 @@ test('only passing server and connection failures are fetched again', () => {
         'spawn git ENOENT']) assert.doesNotMatch(message, passingFetchFailure);
 });
 
-test('a stalled fetch is named and fetched again, other failures keep their own message', async () => {
-    const failure = (script, limit = 0) => promisify(execFile)(process.execPath, ['-e', script],
-        {encoding: 'buffer', timeout: limit}).then(() => assert.fail('The command must fail.'), error => error);
-    assert.match(gitFailure(await failure('setTimeout(() => {}, 60000)', 200)), passingFetchFailure);
-    assert.equal(gitFailure(await failure('console.error("fatal: not our ref"); process.exit(128)')), 'fatal: not our ref');
-    assert.match(gitFailure(await failure('process.exit(3)')), /^Command failed/);
+test('a git failure with empty stderr keeps its reason, and a timeout is fetched again', () => {
+    const killed = Object.assign(new Error('Command failed: git fetch'), {stderr: Buffer.alloc(0), killed: true, signal: 'SIGTERM'});
+    assert.equal(gitFailureText(killed), 'git was stopped after its time limit (SIGTERM)');
+    assert.match(gitFailureText(killed), passingFetchFailure);
+    const exited = Object.assign(new Error('Command failed: git fetch'), {stderr: Buffer.alloc(0), killed: false});
+    assert.equal(gitFailureText(exited), 'Command failed: git fetch');
+    assert.doesNotMatch(gitFailureText(exited), passingFetchFailure);
+    const told = Object.assign(new Error('Command failed'), {stderr: Buffer.from('fatal: early EOF\n')});
+    assert.equal(gitFailureText(told), 'fatal: early EOF');
 });

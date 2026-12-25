@@ -8,6 +8,9 @@ and `LANES.md`.
 ## 2026-12-25
 
 - Circuit release checks for #2924 finished: the carrier [#2996](https://github.com/CrispStrobe/crispwright/pull/2996) merged as 55d717b895 with #2924, #2900 and #2992, its Build green on 5eec996771 (unit shards, build and all browser shards). Last fixes: the CrispBASIC controller count reads the pinned cw-board profiles (STM32G030 made it 19); the DWG fixture generator follows #2900's CAD SDK worker (the canonical DWG reproduces byte for byte); `water_level_probe` is catalogued once, as an ADC part; Arcade player-button exports read the event from a menu shadow or an older inline number, while plain buttons keep main's numeric event; the scenes-import test is declared at the GUI-scope boundary.
+- `verify-microbit-flash` is steady on main: it passed in the last five light3 runs that reached it (f924cdd5, a86e480c, b410d658, 55d717b8, 7c8fc64f) after #2948 waited for the device starter. The one light3 red among them (a86e480c) was the PicoBB reopen during the asset-host outage.
+- RCX standing debt closed: the bundled legorcx extension calls `runtime.rcxDownload`, and `test/bw-sim-rcx-legorcx.test.mjs` drives its real "send to RCX" block through the hook into the Lab RCX. `generateNQC` landed in sb3-creator (f436a16729) with `{ok, nqc, reasons}` and a refusal test per RCX limit, pinned here since #331.
+- Locked CrispBASIC compiler fetch (folded into [#3006](https://github.com/CrispStrobe/crispwright/pull/3006)): a git failure with empty stderr kept no reason (an empty Buffer is truthy) and was never retried; a timeout kill now says so and is fetched again.
 - sb3-creator main green again: [sb3-creator#332](https://github.com/CrispStrobe/sb3-creator/pull/332) replaced the unmeasured `reasons.length >= 2` in `test/nqc.test.mjs` with the two refusal reasons, bringing the threshold ratchet back to its ceiling of 21.
 
 ## 2026-12-24

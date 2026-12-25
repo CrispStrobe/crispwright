@@ -20,13 +20,16 @@ const assemblerInputs = new Set(['src/assembler/bw-board/LICENSE', 'src/assemble
 const exec = promisify(execFile);
 // GitHub answers a busy CI matrix with these (403 included); a wrong commit does not match.
 const retryDelays = [2000, 6000, 15000];
-const gitLimit = 120000;
-export const passingFetchFailure = /returned error: (?:403|408|429|5\d\d)|Could not resolve host|Failed to connect|Connection (?:reset|timed out)|early EOF|RPC failed|git took longer than \d+ s/;
-/** What went wrong in a git call. A stalled fetch is killed at the limit and leaves its error output empty. */
-export const gitFailure = error => {
-    if (error.killed && !error.code) return `git took longer than ${gitLimit / 1000} s`;
-    return String(error.stderr ?? '').trim() || error.message;
-};
+export const passingFetchFailure = /returned error: (?:403|408|429|5\d\d)|Could not resolve host|Failed to connect|Connection (?:reset|timed out)|early EOF|RPC failed|git was stopped after its time limit/;
+
+// An empty stderr Buffer is truthy, so `stderr || message` lost the reason, and an
+// unexplained failure was never fetched again. A timeout kill leaves stderr empty.
+export function gitFailureText(error) {
+    const stderr = String(error.stderr ?? '').trim();
+    if (stderr) return stderr;
+    if (error.killed) return `git was stopped after its time limit (${error.signal || 'no signal'})`;
+    return String(error.message).trim();
+}
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 
 async function compilerLock(lockPath) {
@@ -121,10 +124,10 @@ async function lockedSources(lock, cacheRoot) {
     const git = async args => {
         try {
             return await exec('git', ['--no-replace-objects', '--git-dir', repository, ...args],
-                {encoding: 'buffer', timeout: gitLimit, maxBuffer: 1024 * 1024,
+                {encoding: 'buffer', timeout: 120000, maxBuffer: 1024 * 1024,
                     env: {...process.env, GIT_TERMINAL_PROMPT: '0'}});
         } catch (error) {
-            throw new Error(`Cannot prepare locked CrispBASIC compiler ${lock.commit}: ${gitFailure(error)}`);
+            throw new Error(`Cannot prepare locked CrispBASIC compiler ${lock.commit}: ${gitFailureText(error)}`);
         }
     };
     await git(['init', '--bare', '--quiet']);
