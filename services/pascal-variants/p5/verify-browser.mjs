@@ -287,8 +287,8 @@ try {
     }
     for (const example of cases) {
         // The full supplier vector corpus evaluates 256 byte values through two Pascal routines.
-        // Firefox on a hosted runner needs about three minutes for it.
-        const actual = await expectOutput(example.source, example.stdout, example.stdin, 480_000);
+        // Firefox on a hosted runner needs more than three minutes for it. The ACK runner accepts at most five.
+        const actual = await expectOutput(example.source, example.stdout, example.stdin, 300_000);
         assert.equal(actual.pcodeSha256, example.pcodeSha256, example.name);
         assert.equal(actual.pcodeBytes, example.pcodeBytes, example.name);
         console.log(`${example.name}: ${example.stdout.trimEnd()}, ${actual.pcodeBytes} P-code bytes, SHA-256 ${actual.pcodeSha256}`);

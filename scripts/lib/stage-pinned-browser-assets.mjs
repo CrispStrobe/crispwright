@@ -4,8 +4,8 @@ import {dirname, join} from 'node:path';
 
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const batchSize = 8;
-// One file failed four times in 17 s during the outage of 24 December, so the last waits are long.
-const retryDelays = [1000, 4000, 12000, 30000, 60000];
+// Single files kept failing for two minutes during the outages of 24 and 25 December, so the last waits are long.
+const retryDelays = [1000, 4000, 12000, 30000, 60000, 120000];
 const pause = ms => new Promise(resolve => { setTimeout(resolve, ms); });
 
 // The source host sometimes answers 429 or 5xx, or drops the connection, under a

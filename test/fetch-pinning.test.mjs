@@ -1235,6 +1235,13 @@ const CENSUS = [
            + 'in this file, with a sha256 checked by the library (the test asserts the mismatch refusal).'
     },
     {
+        file: 'test/arcade-linux-extensions.test.mjs',
+        kind: 'raw',
+        text: 'raw.githubusercontent.com/someone/example/0000000000000000000000000000000000000000/pxt.json',
+        class: 'source-link',
+        why: 'Not a network fetch: a made-up project that the offline extension reader must answer with 404.'
+    },
+    {
         file: 'test/kim1-cpm65.test.mjs',
         kind: 'release',
         text: 'github.com/davidgiven/cpm65/releases/download/dev/kim-1-',

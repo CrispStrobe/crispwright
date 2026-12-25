@@ -69,7 +69,7 @@ test('the 386 installer resolves its player and runtime files from one immutable
     assert.deepEqual(await readdir(root), []);
 });
 
-test('a busy or dropped source is asked again, and gives up after five retries', async t => {
+test('a busy or dropped source is asked again, and gives up after six retries', async t => {
     const root = await mkdtemp(join(tmpdir(), 'portable-player-test-'));
     t.after(() => rm(root, {recursive: true, force: true}));
     const config = {label: 'Test player', sourceUrl: name => name, files: {'worker.js': sha('content')}};
@@ -85,7 +85,7 @@ test('a busy or dropped source is asked again, and gives up after five retries',
     let requests = 0;
     await assert.rejects(stagePinnedBrowserAssets(join(root, 'busy'), config,
         async () => { requests++; return new Response(null, {status: 503}); }, wait), /worker\.js: HTTP 503/);
-    assert.equal(requests, 6);
+    assert.equal(requests, 7);
     assert.deepEqual(await readdir(root), ['assets']);
 });
 
