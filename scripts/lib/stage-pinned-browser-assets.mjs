@@ -8,17 +8,27 @@ const batchSize = 8;
 const retryDelays = [1000, 4000, 12000, 30000, 60000, 120000];
 const pause = ms => new Promise(resolve => { setTimeout(resolve, ms); });
 
+// GitHub's raw host can refuse one file for minutes while it serves the rest. jsDelivr
+// serves the same commit, and every file is checked against its hash whoever sends it.
+function mirror(url) {
+    const [, repository, commit, path] =
+        /^https:\/\/raw\.githubusercontent\.com\/([^/]+\/[^/]+)\/([0-9a-f]{40})\/(.+)$/.exec(url) || [];
+    return path && `https://cdn.jsdelivr.net/gh/${repository}@${commit}/${path}`;
+}
+
 // The source host sometimes answers 429 or 5xx, or drops the connection, under a
 // CI matrix. Those pass; a missing file or wrong bytes do not, so only the first
 // kind is asked for again.
-async function fetchBytes(url, describe, fetchAsset, wait) {
+async function fetchBytes(source, describe, fetchAsset, wait) {
+    const other = mirror(source);
     for (let attempt = 0; ; attempt++) {
         let failure;
         try {
-            const response = await fetchAsset(url, {signal: AbortSignal.timeout(20000)});
+            const response = await fetchAsset(attempt % 2 && other ? other : source, {signal: AbortSignal.timeout(20000)});
             if (response.ok) return Buffer.from(await response.arrayBuffer());
             failure = new Error(`${describe}: HTTP ${response.status}`);
-            if (response.status !== 408 && response.status !== 429 && response.status < 500) attempt = retryDelays.length;
+            if (response.status !== 408 && response.status !== 429 && response.status < 500 &&
+                !(attempt % 2 && other)) attempt = retryDelays.length;
         } catch (error) {
             failure = new Error(`${describe}: ${error.message}`, {cause: error});
         }
