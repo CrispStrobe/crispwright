@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import assert from 'node:assert/strict';
-import {execFileSync} from 'node:child_process';
+import {execFile, execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
+import {promisify} from 'node:util';
 import test from 'node:test';
-import {packageCrispBasicCompiler, passingFetchFailure} from '../scripts/package-crispbasic-compiler.mjs';
+import {gitFailure, packageCrispBasicCompiler, passingFetchFailure} from '../scripts/package-crispbasic-compiler.mjs';
 
 async function fixture(t, {gitEnv = process.env} = {}) {
     const directory = await mkdtemp(path.join(tmpdir(), 'crispbasic-compiler-package-'));
@@ -147,4 +148,12 @@ test('only passing server and connection failures are fetched again', () => {
     }
     for (const message of ['The requested URL returned error: 404', 'fatal: remote error: upload-pack: not our ref',
         'spawn git ENOENT']) assert.doesNotMatch(message, passingFetchFailure);
+});
+
+test('a stalled fetch is named and fetched again, other failures keep their own message', async () => {
+    const failure = (script, limit = 0) => promisify(execFile)(process.execPath, ['-e', script],
+        {encoding: 'buffer', timeout: limit}).then(() => assert.fail('The command must fail.'), error => error);
+    assert.match(gitFailure(await failure('setTimeout(() => {}, 60000)', 200)), passingFetchFailure);
+    assert.equal(gitFailure(await failure('console.error("fatal: not our ref"); process.exit(128)')), 'fatal: not our ref');
+    assert.match(gitFailure(await failure('process.exit(3)')), /^Command failed/);
 });
