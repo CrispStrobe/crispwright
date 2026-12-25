@@ -44,13 +44,14 @@ export async function compilerIdentity (command) {
 // Match build.mjs's documented invocation and ask the real preprocessor which
 // headers it uses. Basenames plus content hashes avoid embedding private SDK
 // locations. This is a header-content inventory, not a hermetic sysroot lock.
-export async function captureBuildInputs (cc, hostDirectory, sourcePath) {
+// A compiled program links runtime units that were built on their own.
+export async function captureBuildInputs (cc, hostDirectory, sourcePath, {units, programFlags = []} = {}) {
     const prefix = process.env.BW_ARCADE_PROBE_SDL_PREFIX;
     const sdl = prefix ? ['-I' + join(prefix, 'usr/include/SDL2'),
         '-I' + join(prefix, 'usr/include', run(cc, ['-dumpmachine']).trim()), '-l:libSDL2-2.0.so.0'] :
         run('pkg-config', ['--cflags', '--libs', 'sdl2']).trim().split(/\s+/);
     const flags = ['-std=c11', '-O2', '-Wall', '-Wextra', '-Werror', '-I' + hostDirectory];
-    const sourceFiles = [sourcePath, join(hostDirectory, 'host.c')];
+    const sourceFiles = [sourcePath, ...(units || ['host']).map(name => join(hostDirectory, name + '.c'))];
     const excluded = new Set(await Promise.all(sourceFiles.map(path => realpath(path))));
     const headerPaths = new Set();
     for (const unit of sourceFiles) {
@@ -91,8 +92,10 @@ export async function captureBuildInputs (cc, hostDirectory, sourcePath) {
     };
     return {
         scope: 'source-headers-and-tool-drivers',
-        arguments: [...flags.map(normalize), 'generated/game.c', 'runtime/host.c', ...sdl.map(normalize),
-            '-lm', '-o', 'arcade-probe'],
+        ...units && {runtimeArguments: [...flags, ...sdl.filter(argument => !argument.startsWith('-l'))].map(normalize)
+            .concat('-c', units.map(name => `runtime/${name}.c`))},
+        arguments: [...flags.map(normalize), ...programFlags, 'generated/game.c',
+            ...units ? units.map(name => name + '.o') : ['runtime/host.c'], ...sdl.map(normalize), '-lm', '-o', 'arcade-probe'],
         headers: [...headers].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).map(([, item]) => item), sdlHeaders,
         linker: await toolIdentity(run(cc, ['-print-prog-name=ld']).trim()),
         assembler: await toolIdentity(run(cc, ['-print-prog-name=as']).trim()),

@@ -13,13 +13,15 @@ import {readArcadeProbeInput, verifyArcadeProbeCompanions} from './project.mjs';
 const [manifestPath, outputPath, ...options] = process.argv.slice(2);
 const jobOption = options.find(option => /^--jobs=[1-9]\d?$/.test(option));
 const jobs = Number(jobOption?.slice('--jobs='.length) ?? 1);
-const flags = options.filter(option => option !== jobOption);
+const backendOption = options.find(option => /^--backend=(?:compiled|source)$/.test(option));
+const backend = backendOption?.slice('--backend='.length);
+const flags = options.filter(option => option !== jobOption && option !== backendOption);
 const screen = flags.includes('--screen');
 const pxt = flags.includes('--pxt');
 const pxtPassing = flags.includes('--pxt-passing');
 if (!manifestPath || !outputPath || flags.length !== Number(screen) + Number(pxt) + Number(pxtPassing) ||
     flags.length > 1) {
-    console.error('Usage: node audit-corpus.mjs <manifest.json> <report.json> [--screen|--pxt|--pxt-passing] [--jobs=N]');
+    console.error('Usage: node audit-corpus.mjs <manifest.json> <report.json> [--screen|--pxt|--pxt-passing] [--backend=compiled|source] [--jobs=N]');
     process.exit(2);
 }
 const {compile} = (pxt || pxtPassing) ? await import('../../lib/pxt-node.mjs') : {};
@@ -74,7 +76,8 @@ async function smokeRun (makeBuild) {
     }
 }
 
-async function sourceRun (source, row, archiveFiles, preparedHost) {
+/** The C program of the source lowerer, or the stage that refused it. */
+async function sourceProgram (source, row, archiveFiles) {
     let files;
     const manifestName = row.file + '/pxt.json';
     const name = archiveFiles ? row.file + '/main.ts' : row.file;
@@ -113,25 +116,28 @@ async function sourceRun (source, row, archiveFiles, preparedHost) {
             return {stage: 'project', diagnostic: error.message};
         }
     }
-    return smokeRun(output => compileArcadeProbeProgram(program.code, output, preparedHost));
+    return {code: program.code};
 }
 
-/** A project the source lowerer refuses runs from the program pinned PXT compiles for it. */
+/** A project runs from the program pinned PXT compiles for it, or through the source lowerer where that is refused. */
 async function nativeRun (source, row, archiveFiles, prepared) {
-    const native = await sourceRun(source, row, archiveFiles, prepared?.host);
-    if (screen || !['project', 'lowering'].includes(native.stage)) return native;
-    const refused = {stage: native.stage, diagnostic: native.diagnostic};
+    const lowered = await sourceProgram(source, row, archiveFiles);
+    if (screen || lowered.stage === 'empty-program') return lowered;
     const files = archiveFiles || {'main.ts': source,
         'pxt.json': JSON.stringify({name: 'corpus-probe', dependencies: {device: '*'}, files: ['main.ts']})};
+    const runSource = () => smokeRun(output => compileArcadeProbeProgram(lowered.code, output, prepared.host));
+    if (backend === 'source') return lowered.stage ? lowered : {...await runSource(), backend};
     let program;
     try {
-        if (!hasEntryPoint(files)) return {stage: 'empty-program', refused};
+        if (lowered.stage && !hasEntryPoint(files)) return {stage: 'empty-program'};
         program = await translateArcadeProject(files);
     } catch (error) {
         if (localProblem(error)) throw error;
-        return {...native, compiledDiagnostic: error.message};
+        if (backend) return {stage: 'lowering', diagnostic: error.message};
+        if (lowered.stage) return {...lowered, compiledDiagnostic: error.message};
+        return {...await runSource(), backend: 'source', compiledDiagnostic: error.message};
     }
-    return {...await smokeRun(output => buildCompiledProgram(program, output, prepared.runtime)), backend: 'compiled', refused};
+    return {...await smokeRun(output => buildCompiledProgram(program, output, prepared.runtime)), backend: 'compiled'};
 }
 
 async function pxtBuild (source, archiveFiles) {
@@ -219,6 +225,7 @@ const report = {
     manifest: resolve(manifestPath),
     manifestSha256: sha256(manifestBytes),
     ...(screen ? {screen} : {commands}),
+    ...(backend && {backend}),
     count: records.length,
     hashMismatches: records.filter(row => row.sha256 && row.sha256 !== row.expectedSha256).length,
     native: counts('native'),

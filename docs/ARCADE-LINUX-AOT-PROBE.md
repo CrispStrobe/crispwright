@@ -57,9 +57,10 @@ This command writes the C and Linux ELF from the supplied listing. Its build dep
 the tone from 440 Hz for 80 ms to 660 Hz for 45 ms changed the result in
 the rebuilt ELF, using the same SDL host.
 
-If direct lowering refuses a project manifest, the command prints the reason and builds it
-from the program PXT compiles instead. See
-[Second backend](#second-backend-the-program-pxt-compiles).
+A project manifest is built from the program PXT compiles. If PXT or the
+translator refuses the project, the command prints the reason and lowers its
+source directly. Add `--backend=source` or `--backend=compiled` to use only one
+of the two. See [Second backend](#second-backend-the-program-pxt-compiles).
 
 For MakeCode Python, pass a standalone listing or a project manifest:
 
@@ -110,7 +111,7 @@ missing or changed file stops the build, and an extension outside the lock is
 refused by name. PXT gets the same files, so both compile the same program.
 
 The repository holds hashes, not the extension sources. `"licence": null` marks
-the 48 extensions whose repository states no licence. A built program contains
+the 49 extensions whose repository states no licence. A built program contains
 the code of its extensions, so check their licences before passing it on.
 
 ## Corpus qualification
@@ -3646,25 +3647,49 @@ SDK into `binary.js`, which uses a small, fixed set of statement forms.
 [`compiled/translate.mjs`](../scripts/probes/arcade-linux-aot/compiled/translate.mjs)
 turns that program into C. It links with a C version of the simulator's
 runtime: fibers, events and the clock (`core.c`), images (`images.c`), sound,
-settings and text prompts (`media.c`), mouse, date and accelerometer
-(`input.c`) and an SDL2 host (`host.c`).
+settings and text prompts (`media.c`), mouse, date, sensors, pins, buses and
+radio (`input.c`) and an SDL2 host (`host.c`).
 
-- **It is a fallback.** `build.mjs` and `audit-corpus.mjs` use it only for a
-  project that direct lowering refuses. A project that lowers keeps its
-  generated C and its frames. The build command says when it changes over, and
-  each audit record names its backend and keeps the refusal of the first one.
+- **It is the default for projects.** `build.mjs` builds a `pxt.json` project this
+  way, and uses direct lowering where PXT or the translator refuses it. The build
+  command says when it changes over. A single source file is lowered directly.
+- **You can choose.** `--backend=source` uses direct lowering only: the build is
+  two to three times as fast and the program a quarter of the size, but some
+  projects draw a few frames differently from MakeCode. `--backend=compiled` uses
+  this backend only, also for a single source file. Neither changes over.
+  `audit-corpus.mjs` takes the same option, and each audit record names its backend.
 - **Nothing is guessed.** A statement form or runtime function without a
   translation is refused by name.
 - **PXT must accept the project.** Extensions come only from the locked cache.
 - It needs the pinned MakeCode assets at build time.
 - The program contains the whole SDK. The generated C is a few megabytes and
   takes about a minute to compile.
+- **Packages follow the same rule.** `package.mjs path/to/pxt.json output.tar.gz` packages
+  the compiled program and takes the same `--backend` option. The manifest records the
+  backend, the MakeCode program's hash, each extension's commit and the licences, which
+  are in `generated/makecode-licenses.txt`. That file names every extension whose
+  repository states no licence; check those before you share a package.
 - Settings and high scores are kept in the SDL preference directory, in a file
   named after the project's contents.
 
-Known differences: the device serial number is fixed, and a custom sound that
-repeats without end is refused. The accelerometer follows the mouse, as in the
+Known differences: the device serial number is fixed, a custom sound that
+repeats without end is refused, and radio packets go nowhere because no other
+console is in range. The accelerometer follows the mouse, as in the
 simulator: 200,000 seeded mouse steps gave the same readings and gestures.
+
+**Hardware packages** answer as the MakeCode simulator does with nothing
+connected. Light, sound and temperature stay at the middle of their range, so
+no threshold is crossed. Serial devices and I2C read nothing, a rotary encoder
+stays at 0, a pulse lasts 500 microseconds, and a servo only remembers its
+angle. A program that raises such an event itself reaches its handler. An
+authored program that uses eight of these packages gives the same picture as
+pinned PXT on 300 frames.
+
+Of the 280 runtime functions the bundled packages name, 23 have no
+translation. Fifteen of them are compiler markers or are absent from the
+simulator too. The other eight are the on-screen push buttons of `buttons` and
+the program list of the Raspberry Pi and VM boards.
+A program that uses one is refused by name.
 
 ## Arcade music
 
@@ -5383,6 +5408,70 @@ eight have known differences:
   Its opening question appears on the white background that the program just set; PXT
   still shows black there. The program then stops when its instructions open, because
   the source lowerer limits a string to 128 characters.
+
+### Compiled-first audit
+
+Projects now build from PXT's compiled program first, and one rule decides in both
+backends whether a project starts anything. The same 1,199 inputs give **831 passes**,
+all through the compiled backend. 300 projects are empty programs. 68 fail: 36 in
+lowering, 8 while the project is read and 24 at run time.
+
+The count was 840 before. Ten projects no longer pass and one is new
+(`teosman/dignagit`, which uses the radio):
+
+- Five start nothing, so they never were programs: `RealTannerVoltage/T-OS`,
+  `Quarequin/idx-font`, `Sonicblaston62/Sprite-Walls`,
+  `EugeneRedwing8/arcade-sprite-basics` and `RevIsPro/story-game-v1`.
+- Five stop on a missing sprite or image, and MakeCode itself stops there with the same
+  error. The source lowerer ran past it: `adriens/MakeCodeOPTGame`, `owen972/ahhhhh`,
+  `Ferni-45/github-repository`, `catguy92/platformer` and `thomasimmich/cat-jump`.
+
+333 prior frame-hash sets changed, because those projects use the other backend now.
+Every pass was therefore compared with pinned offline PXT, over 300 frames with 10
+button presses, or until the program restarts:
+
+- 828 match on every compared frame.
+- Three have no full comparison: `clampert/create-a-music-player` crashes the PXT test
+  page, `ruby168/ruby` loops without a wait, and the South Hills battleship game stops
+  with an error in both after 100 matching frames.
+
+The first comparison gave 811, with 17 projects differing in some frames. For 14 of them,
+all with songs, the recording was at fault. PXT takes a song's ticks from a Web Worker,
+whose timers follow real time and not the paused clock of the test page. Two PXT
+recordings of the same program then differ from each other, as they did for 8 of the 9
+projects checked.
+The `songClock` option of `recordOriginal` runs the simulator's own worker source on the
+page's clock. With it, all 17 match. The other three
+(`kcoster14-tech/nothing`, `my-company-my/Patatas` and `Elko-Utopia/boss-rush-v1-0-17`)
+had differed in the first frame only; that did not happen again, and its cause is not
+known. The 811 were not compared again with the option.
+
+`verify-compiled.mjs <output-dir> [project.json ...]` repeats this comparison for given
+projects, or for a small authored program that waits for a song.
+
+A compiled build took about 33 seconds instead of 12 to 15 in two timed projects, and
+the program is about 1.7 MB instead of 0.5 MB.
+
+### What is left of the 68 failures
+
+Almost all of them also fail in pinned PXT, so they are not gaps in the native compiler:
+
+- All 36 lowering failures are projects PXT refuses to compile.
+- All 24 run-time failures also stop in PXT, with the same or an equivalent error. In
+  `phatistic/code128-barcode` a list grows for ever: PXT stops with `Invalid array length`,
+  the native program runs into the audit's time limit.
+- Of the 8 projects that fail while they are read, PXT refuses two (`bomberman-assets` and
+  `cassowaryadventure`). Four have inputs that are broken or not available offline.
+- The last two ask for one package in two versions. PXT does not always refuse that: the
+  package it loaded first stays if one of the two is a `file:` reference, or if both are the
+  same repository and the loaded one is not older. The importer now has the same rule
+  (`keepsLoadedVersion` in `pxt-runtime.js`) and reads packages in PXT's order, depth first.
+  `sargedev/7segment` then builds, runs and matches PXT on 300 frames.
+  `eanders-ms/microcode` mixes `file:` packages and is refused by PXT for a missing name,
+  `tiles`.
+
+With 7segment the count is 832. That project was run on its own; the other projects have no
+version conflict, and the corpus was not run again.
 
 ## Packed image literals and procedure parameters
 

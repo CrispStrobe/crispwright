@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // Mouse, wall clock, accelerometer and shading functions of the compiled-output backend.
-// Behaviour follows sim.js (browserEvents, ShaderMethods) and common-sim.js (Accelerometer).
+// Behaviour follows sim.js (browserEvents, ShaderMethods, radio) and common-sim.js (Accelerometer).
 #define _POSIX_C_SOURCE 200809L
 #include "core.h"
 
@@ -289,15 +289,48 @@ V px_light_sendBuffer(V pin, V clock, V mode, V data) {
     return UNDEF;
 }
 
-V px_pins_createSPI(V mosi, V miso, V sck) {
-    (void)mosi; (void)miso; (void)sck;
-    Host *spi = rt_alloc(K_HOST, sizeof(Host));
-    spi->type = "SPI";
-    return v_obj(spi);
+V px_DigitalInOutPinMethods_onEvent(V pin, V event, V handler) {
+    Pin *p = pin_of(pin, "onEvent");
+    // Rise, fall and the two pulses; the simulator ignores every other event.
+    if (!is_num(event) || as_num(event) < 2 || as_num(event) > 5 || as_num(event) != trunc(as_num(event))) return UNDEF;
+    return px_pxtcore_registerWithDal(v_num(p->id), event, handler, UNDEF);
 }
-static void need_spi(V v, const char *method) {
-    if (!is_kind(v, K_HOST) || strcmp(((Host *)as_obj(v))->type, "SPI")) rt_no_property(is_nullish(v) ? v : UNDEF, method);
+V px_DigitalInOutPinMethods_onPulsed(V pin, V high, V handler) {
+    return px_DigitalInOutPinMethods_onEvent(pin, v_int(js_truthy(high) ? 4 : 5), handler);
 }
+V px_DigitalInOutPinMethods_pulseIn(V pin, V high, V longest) { (void)pin; (void)high; (void)longest; return v_int(500); }
+V px_pins_pulseDuration(void) { return v_int(500); }
+V px_PwmOnlyPinMethods_analogSetPeriod(V pin, V micros) { (void)micros; pin_of(pin, "analogSetPeriod"); return UNDEF; }
+V px_PwmOnlyPinMethods_servoWrite(V pin, V angle) { (void)angle; pin_of(pin, "servoWritePin"); return UNDEF; }
+V px_PwmOnlyPinMethods_servoSetContinuous(V pin, V on) { (void)on; pin_of(pin, "servoSetContinuous"); return UNDEF; }
+V px_PwmOnlyPinMethods_servoSetPulse(V pin, V micros) { (void)micros; pin_of(pin, "servoSetPulse"); return UNDEF; }
+
+// ---- buses: the board keeps one device for each set of pins ----
+typedef struct Device { Host h; V pins[3]; V id; struct Device *next; } Device;
+static Device *devices;
+
+static V device_on(const char *type, V a, V b, V c, V id) {
+    for (Device *d = devices; d; d = d->next)
+        if (!strcmp(d->h.type, type) && js_loose(d->pins[0], a) && js_loose(d->pins[1], b) && js_loose(d->pins[2], c))
+            return v_obj(d);
+    Device *d = rt_alloc(K_HOST, sizeof(Device));
+    d->h.type = type;
+    d->h.h.fixed = 1;
+    d->pins[0] = a;
+    d->pins[1] = b;
+    d->pins[2] = c;
+    d->id = id;
+    d->next = devices;
+    devices = d;
+    return v_obj(d);
+}
+static Device *device_of(V v, const char *type, const char *method) {
+    if (!is_kind(v, K_HOST) || strcmp(((Host *)as_obj(v))->type, type)) rt_no_property(is_nullish(v) ? v : UNDEF, method);
+    return (Device *)as_obj(v);
+}
+
+V px_pins_createSPI(V mosi, V miso, V sck) { return device_on("SPI", mosi, miso, sck, UNDEF); }
+static void need_spi(V v, const char *method) { device_of(v, "SPI", method); }
 V px_SPIMethods_write(V spi, V value) { (void)value; need_spi(spi, "write"); return v_int(0); }
 V px_SPIMethods_transfer(V spi, V command, V response) {
     (void)command; (void)response; need_spi(spi, "transfer"); return UNDEF;
@@ -305,5 +338,96 @@ V px_SPIMethods_transfer(V spi, V command, V response) {
 V px_SPIMethods_setFrequency(V spi, V frequency) { (void)frequency; need_spi(spi, "setFrequency"); return UNDEF; }
 V px_SPIMethods_setMode(V spi, V mode) { (void)mode; need_spi(spi, "setMode"); return UNDEF; }
 
-// The sensor stays at the middle of its range.
-V px_input_lightLevel(void) { return v_int(128); }
+// The simulator's bus answers nothing, whatever device is given.
+V px_pins_createI2C(V sda, V scl) { return device_on("I2C", sda, scl, UNDEF, UNDEF); }
+V px_I2CMethods_readBuffer(V i2c, V address, V size, V repeat) {
+    (void)i2c; (void)address; (void)size; (void)repeat;
+    return px_control_createBuffer(v_int(0));
+}
+V px_I2CMethods_writeBuffer(V i2c, V address, V data, V repeat) {
+    (void)i2c; (void)address; (void)data; (void)repeat;
+    return v_int(0);
+}
+
+V px_serial_internalCreateSerialDevice(V tx, V rx, V id) { return device_on("SerialDevice", tx, rx, UNDEF, id); }
+V px_SerialDeviceMethods_setTxBufferSize(V device, V size) {
+    device_of(device, "SerialDevice", "setTxBufferSize");
+    px_control_createBuffer(size);
+    return UNDEF;
+}
+V px_SerialDeviceMethods_setRxBufferSize(V device, V size) {
+    device_of(device, "SerialDevice", "setRxBufferSize");
+    px_control_createBuffer(size);
+    return UNDEF;
+}
+V px_SerialDeviceMethods_read(V device) { device_of(device, "SerialDevice", "read"); return v_int(-1); }
+V px_SerialDeviceMethods_readBuffer(V device) {
+    device_of(device, "SerialDevice", "readBuffer");
+    return px_control_createBuffer(v_int(0));
+}
+V px_SerialDeviceMethods_writeBuffer(V device, V data) {
+    (void)data; device_of(device, "SerialDevice", "writeBuffer"); return UNDEF;
+}
+V px_SerialDeviceMethods_setBaudRate(V device, V rate) {
+    (void)rate; device_of(device, "SerialDevice", "setBaudRate"); return UNDEF;
+}
+V px_SerialDeviceMethods_redirect(V device, V tx, V rx, V rate) {
+    (void)rate;
+    Device *d = device_of(device, "SerialDevice", "redirect");
+    d->pins[0] = tx;
+    d->pins[1] = rx;
+    return UNDEF;
+}
+V px_SerialDeviceMethods_onEvent(V device, V event, V handler) {
+    return px_control_internalOnEvent(device_of(device, "SerialDevice", "onEvent")->id, event, handler, UNDEF);
+}
+V px_SerialDeviceMethods_onDelimiterReceived(V device, V delimiter, V handler) {
+    (void)delimiter; (void)handler; device_of(device, "SerialDevice", "onDelimiterReceived"); return UNDEF;
+}
+
+// An encoder nobody turns.
+V px_encoders_createRotaryEncoder(V a, V b) {
+    (void)b;
+    Device *d = rt_alloc(K_HOST, sizeof(Device));
+    d->h.type = "RotaryEncoder";
+    d->pins[0] = a;
+    return v_obj(d);
+}
+V px_RotaryEncoderMethods_position(V encoder) { device_of(encoder, "RotaryEncoder", "position"); return v_int(0); }
+V px_RotaryEncoderMethods_onChanged(V encoder, V handler) {
+    const Device *d = device_of(encoder, "RotaryEncoder", "onChanged");
+    return px_control_internalOnEvent(v_num(pin_of(d->pins[0], "id")->id), v_int(0x2233), handler, UNDEF);
+}
+
+// Light, sound and temperature stay at the middle of their range, so no threshold is ever crossed.
+enum { SENSOR_LEVEL = 128, THERMOMETER = 8, LIGHT_SENSOR = 17, MICROPHONE = 3001 };
+V px_input_lightLevel(void) { return v_int(SENSOR_LEVEL); }
+V px_input_setLightThreshold(V condition, V value) { (void)condition; (void)value; return UNDEF; }
+V px_input_onLightConditionChanged(V condition, V handler) {
+    return px_pxtcore_registerWithDal(v_int(LIGHT_SENSOR), condition, handler, UNDEF);
+}
+V px_input_soundLevel(void) { return v_int(SENSOR_LEVEL); }
+V px_input_setLoudSoundThreshold(V value) { (void)value; return UNDEF; }
+V px_input_onLoudSound(V handler) { return px_pxtcore_registerWithDal(v_int(MICROPHONE), v_int(2), handler, UNDEF); }
+V px_input_temperature(V unit) { return v_int(js_loose(unit, v_int(0)) ? SENSOR_LEVEL : SENSOR_LEVEL * 18 / 10 + 32); }
+V px_input_onTemperatureConditionChanged(V condition, V temperature, V unit, V handler) {
+    (void)temperature; (void)unit;
+    return px_pxtcore_registerWithDal(v_int(THERMOMETER), condition, handler, UNDEF);
+}
+
+// ---- radio: a console with no other console in range ----
+// Nothing arrives, so a handler never runs and the settings change nothing a program can read.
+#define RADIO_EVENTS 9
+#define RADIO_DATAGRAM 1
+
+V px_radio_onDataReceived(V handler) {
+    return px_pxtcore_registerWithDal(v_int(RADIO_EVENTS), v_int(RADIO_DATAGRAM), handler, UNDEF);
+}
+V px_radio_readRawPacket(void) { return UNDEF; }
+V px_radio_sendRawPacket(V buffer) { (void)buffer; return px_thread_pause(v_int(1)); }
+V px_radio_raiseEvent(V id, V event) { (void)id; (void)event; return UNDEF; }
+V px_radio_setGroup(V id) { (void)id; return UNDEF; }
+V px_radio_setTransmitPower(V power) { (void)power; return UNDEF; }
+V px_radio_setFrequencyBand(V band) { (void)band; return UNDEF; }
+V px_radio_on(void) { return UNDEF; }
+V px_radio_off(void) { return UNDEF; }

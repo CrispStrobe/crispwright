@@ -360,6 +360,12 @@ const CENSUS = [
         why: 'The 386 player manifest supplies a full Git revision checked before the shared staging function fetches and verifies each file against the manifest SHA-256.'
     },
     {
+        file: 'test/portable-player-assets.test.mjs', kind: 'raw',
+        text: 'raw.githubusercontent.com/owner/repo/${commit}/src/${name}',
+        class: 'validated-input',
+        why: 'A made-up address answered by the test itself; nothing is downloaded. The staging function still checks the bytes against the SHA-256 it is given.'
+    },
+    {
         file: 'scripts/build-cowgol-cpm-wasm.sh', kind: 'raw',
         text: 'raw.githubusercontent.com/emscripten-core/emscripten/${emscripten_commit}/$notice', class: 'sha-const',
         why: 'Fallback for LICENSE and AUTHORS when the installed Emscripten SDK omits them. The full commit names the same 6.0.2 release required by the build.'

@@ -40,7 +40,7 @@
 import {makeCodeWorkerErrorEnvelope} from './dependency-diagnostics.js';
 import {BASE_LICENCES, emulatorBaseVerdict} from './base-licences.js';
 import {VENDORED_EXTENSIONS} from './extensions-vendored.js';
-import {fetchMakeCodeExtensions, unresolvedGithubDependencies} from './extension-fetch.js';
+import {fetchMakeCodeExtensions, projectDependencies, unresolvedGithubDependencies} from './extension-fetch.js';
 import {remoteExtensionsAllowed} from '../distribution-policy.js';
 
 /**
@@ -103,10 +103,25 @@ var bwMakeCode = {
     // github: dependencies too) or listed as unresolved — pxt then asks the
     // network for it, is refused and counted, and compile() names it.
     // \`extra\`: extensions fetched on demand for this compile (extension-fetch.js).
+    // pxt also loads the extensions the project itself lists under testDependencies.
+    projectDependencies: function (cfg) {
+        var deps = Object.assign({}, cfg.dependencies), more = cfg.testDependencies || {};
+        for (var id in more) if (more[id] !== '*') deps[id] = more[id];
+        return deps;
+    },
+    // pxt's own rule for a package that is asked for again under another version: the
+    // loaded one stays if either is a file: reference, or if it is the same repository
+    // and not older. Tags that are no version numbers, such as commits, compare as text.
+    keepsLoadedVersion: function (loaded, wanted) {
+        if (/^target:file:/.test(loaded) || /^target:file:/.test(wanted)) return true;
+        var a = /^github:([^#]+)#(.+)$/.exec(loaded), b = /^github:([^#]+)#(.*)$/.exec(wanted);
+        return !!a && !!b && a[1] === b[1] && (!b[2] || pxt.semver.strcmp(a[2], b[2]) >= 0);
+    },
     resolveExtensions: function (deps, target, extra) {
         var table = bwMakeCode.extensions.concat(extra || []);
         var overrides = Object.create(null), requested = Object.create(null), unresolved = [], queue = [];
-        var push = function (d) { for (var k in d) queue.push([k, String(d[k])]); };
+        // Depth first, as pxt loads them: which version of a package is met first decides.
+        var push = function (d) { queue = Object.keys(d).map(function (k) { return [k, String(d[k])]; }).concat(queue); };
         push(deps || {});
         while (queue.length) {
             var dep = queue.shift(), id = dep[0], spec = dep[1];
@@ -119,6 +134,7 @@ var bwMakeCode = {
             var ref = m ? m[2] || '' : null;
             var identity = m ? 'github:' + repo + '#' + ref : 'target:' + spec;
             if (Object.prototype.hasOwnProperty.call(requested,id) && requested[id] !== identity) {
+                if (bwMakeCode.keepsLoadedVersion(requested[id], identity)) continue;
                 var conflict = new Error('Conflicting MakeCode dependency identity for ' + id + ': ' + requested[id] + ' versus ' + identity);
                 conflict.code = 'DEPENDENCY_CONFLICT';conflict.extensions = [id];throw conflict;
             }
@@ -213,7 +229,7 @@ var bwMakeCode = {
         cfg.binaryonly = true;
         files = Object.assign({}, files, {'pxt.json': JSON.stringify(cfg, null, 4)});
         if (files['main.ts'] === undefined) files['main.ts'] = '';
-        var ext = bwMakeCode.resolveExtensions(cfg.dependencies, pxt.appTarget && pxt.appTarget.id, opts.extensions);
+        var ext = bwMakeCode.resolveExtensions(bwMakeCode.projectDependencies(cfg), pxt.appTarget && pxt.appTarget.id, opts.extensions);
         bwMakeCode.overrides = ext.overrides;
         var copts;
         try {
@@ -532,7 +548,7 @@ export async function resolveProjectInputsMakeCode({target,files,baseUrl,
 export async function onDemandExtensions (target, files, enabled, fetch, fetchOptions, signal) {
     signal?.throwIfAborted();
     let deps;
-    try { deps = JSON.parse(files['pxt.json']).dependencies || {}; } catch { return {extensions: [], refused: []}; }
+    try { deps = projectDependencies(JSON.parse(files['pxt.json'])); } catch { return {extensions: [], refused: []}; }
     if (!unresolvedGithubDependencies(deps, target, EXTENSION_TABLE).length) return {extensions: [], refused: []};
     if (!enabled) return {extensions: [], refused: [], disabled: true};
     const options = {...(fetch ? {fetch} : {}), ...fetchOptions};

@@ -69,7 +69,7 @@ const unwrap = node => {
 
 /** Generated C for one program. */
 class Translator {
-  constructor(source, id) {
+  constructor(source, id, locate) {
     this.file = ts.createSourceFile('binary.js', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
     this.aliases = new Map();   // name -> path below pxsim
     this.functions = new Map(); // name -> {node, id, getter, locals, args}
@@ -83,6 +83,7 @@ class Translator {
     this.config = [];
     this.title = '';
     this.id = id;
+    this.locate = locate;
     this.temporaries = 0;
   }
 
@@ -169,7 +170,10 @@ class Translator {
       const key = expression.left.name.text;
       if (owner === 'pxtrt' && key === 'mapKeyNames') return;
       if (this.functions.has(owner)) {
-        if (key === 'info') return;
+        if (key === 'info') {
+          this.functions.get(owner).origin = this.locate?.(JSON.parse(expression.right.getText()));
+          return;
+        }
         if (key === 'continuations') return; // program counters for the debugger
         if (key === 'isGetter' && expression.right.kind === K.TrueKeyword) {
           this.functions.get(owner).getter = true;
@@ -226,7 +230,8 @@ class Translator {
         lines.push(`case ${clause.expression.getText()}:;`, ...clause.statements.map(node => this.statement(node)));
       }
     }
-    return `static Frame *${fn.id}(Frame *s) {
+    const origin = fn.origin ? `// from ${fn.origin.line} ${JSON.stringify(fn.origin.file)}\n` : '';
+    return `${origin}static Frame *${fn.id}(Frame *s) {
 V r0 = s->r0; int32_t step = s->pc; s->pc = -1;
 V *L = rt_enter(s, LOCALS_${fn.id});
 for (;;) {
@@ -632,7 +637,8 @@ ${lines.join('\n')}
 }
 
 /**
- * C source for a program compiled by pinned PXT. `id` names its saved settings.
+ * C source for a program compiled by pinned PXT. `id` names its saved settings. `locate` finds the
+ * authored `{file, line}` of a function from PXT's description of it, or nothing for library code.
  * Throws CompiledProgramError for forms without a translation.
  */
-export const translateCompiledProgram = (source, id = '') => new Translator(source, id).program();
+export const translateCompiledProgram = (source, id = '', locate) => new Translator(source, id, locate).program();

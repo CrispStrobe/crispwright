@@ -7,6 +7,7 @@ import {parseAnimationJres} from '../../../overlay/scratch-gui/src/lib/bw-makeco
 import {ANIMATION_JRES_MIME} from '../../../overlay/scratch-gui/src/lib/bw-makecode/animation-jres.js';
 import {ARCADE_PALETTE, decodeMkcdImage} from '../../../overlay/scratch-gui/src/lib/bw-makecode/arcade-assets.js';
 import {BUILTIN_IMAGES} from '../../../overlay/scratch-gui/src/lib/bw-makecode/arcade-builtin-images.js';
+import {projectDependencies} from '../../../overlay/scratch-gui/src/lib/bw-makecode/extension-fetch.js';
 import {parseTileAssetEntries} from '../../../overlay/scratch-gui/src/lib/bw-makecode/tile-assets.js';
 import {createFixedImageResourceMaterializer} from '../../../overlay/scratch-gui/src/lib/bw-makecode/fixed-jres-images.js';
 import {EXTENSION_DIRECTORY, isArcadeIgnoredPackage, isArcadeSourceExtension, lockedExtensionOptions, resolveArcadeExtensions} from './extensions.mjs';
@@ -384,7 +385,7 @@ export async function readArcadeProbeInput (manifestPath, readSource) {
     if (!Array.isArray(files) || !files.includes(entry) || new Set(files).size !== files.length) {
         throw new Error(`${manifestPath}: List ${entry} and each project file exactly once.`);
     }
-    const dependencies = config.dependencies ?? {};
+    const dependencies = config.testDependencies ? projectDependencies(config) : config.dependencies ?? {};
     if (typeof dependencies !== 'object' || Array.isArray(dependencies)) {
         throw new Error(`${manifestPath}: Expected an Arcade dependencies object.`);
     }

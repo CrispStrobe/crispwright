@@ -8,16 +8,16 @@ import {createRequire} from 'node:module';
 import {after, before, test} from 'node:test';
 import {chmod, copyFile, cp, lstat, mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
-import {basename, dirname, join, resolve} from 'node:path';
+import {basename, dirname, join, relative, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {inspectLinuxDependencies, packageArcadeProbe, verifyArcadePackageDirectory}
+import {compiledCompilerPaths, compilerPaths, inspectLinuxDependencies, packageArcadeProbe, verifyArcadePackageDirectory}
     from '../../scripts/probes/arcade-linux-aot/package.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const fixture = join(root, 'scripts/probes/arcade-linux-aot/game.ts');
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const run = (binary, args, options = {}) => execFileSync(binary, args,
-    {encoding: 'utf8', timeout: 30000, maxBuffer: 8 * 1024 * 1024, ...options});
+    {encoding: 'utf8', timeout: 180000, maxBuffer: 8 * 1024 * 1024, ...options});
 let work, source, built, app, originalBytes;
 const evidence = {schema: 'brickwright-arcade-linux-package-execution/1',
     platform: process.platform, architecture: process.arch, fixtures: []};
@@ -187,7 +187,7 @@ test('a relocated Arcade project package preserves its inputs and runs across so
         const directory = join(work, name);
         await mkdir(join(directory, 'docs'), {recursive: true});
         for (const [file, text] of Object.entries(original)) await writeFile(join(directory, file), text);
-        const packaged = await packageArcadeProbe({input: join(directory, 'pxt.json'), output: join(work, name + '.tar.gz')});
+        const packaged = await packageArcadeProbe({backend: 'source', input: join(directory, 'pxt.json'), output: join(work, name + '.tar.gz')});
         await rm(directory, {recursive: true});
         return packaged;
     };
@@ -229,7 +229,7 @@ test('a relocated Arcade Python package preserves the pinned translation and act
         const directory = join(work, name);
         await mkdir(directory);
         for (const [file, text] of Object.entries(original)) await writeFile(join(directory, file), text);
-        const packaged = await packageArcadeProbe({input: join(directory, 'pxt.json'), output: join(work, name + '.tar.gz')});
+        const packaged = await packageArcadeProbe({backend: 'source', input: join(directory, 'pxt.json'), output: join(work, name + '.tar.gz')});
         await rm(directory, {recursive: true});
         return packaged;
     };
@@ -307,7 +307,7 @@ test('a relocated Arcade project package verifies and records pinned resource co
     };
     const build = async name => {
         const input = await setup(name, saved);
-        const packaged = await packageArcadeProbe({input, output: join(work, name + '.tar.gz')});
+        const packaged = await packageArcadeProbe({backend: 'source', input, output: join(work, name + '.tar.gz')});
         await rm(dirname(input), {recursive: true});
         return packaged;
     };
@@ -334,7 +334,7 @@ test('a relocated Arcade project package verifies and records pinned resource co
         /Package hash, size or mode mismatch: generated\/resource-companions\.json/);
     const badInput = await setup('Unverified tilemap resource source', generated + '\nlet fakeGenerated = 27\n');
     const badOutput = join(work, 'unverified-tilemap.tar.gz');
-    await assert.rejects(packageArcadeProbe({input: badInput, output: badOutput}),
+    await assert.rejects(packageArcadeProbe({backend: 'source', input: badInput, output: badOutput}),
         /Generated companion differs from pinned MakeCode output/);
     await assert.rejects(lstat(badOutput), {code: 'ENOENT'});
 });
@@ -365,7 +365,7 @@ test('a relocated Arcade project package preserves prepared legacy gallery sourc
     };
     const build = async name => {
         const input = await setup(name, original['images.pack.jres']);
-        const packaged = await packageArcadeProbe({input, output: join(work, name + '.tar.gz')});
+        const packaged = await packageArcadeProbe({backend: 'source', input, output: join(work, name + '.tar.gz')});
         await rm(dirname(input), {recursive: true});
         return packaged;
     };
@@ -400,9 +400,70 @@ test('a relocated Arcade project package preserves prepared legacy gallery sourc
         /Package hash, size or mode mismatch: generated\/legacy-gallery-sources\.json/);
     const badInput = await setup('Missing legacy resource', JSON.stringify({'*': metadata}));
     const badOutput = join(work, 'missing-legacy-resource.tar.gz');
-    await assert.rejects(packageArcadeProbe({input: badInput, output: badOutput}),
+    await assert.rejects(packageArcadeProbe({backend: 'source', input: badInput, output: badOutput}),
         /missing or ambiguous actual package resource: art\.pack\.hero/);
     await assert.rejects(lstat(badOutput), {code: 'ENOENT'});
+});
+
+test('a project is packaged from the program pinned MakeCode compiles unless its lowerer is chosen', async () => {
+    const original = {
+        'pxt.json': JSON.stringify({name: 'compiled package', files: ['main.ts', 'events.ts'], testFiles: ['test.ts'],
+            dependencies: {device: '*'}}),
+        'main.ts': 'scene.setBackgroundColor(2)\ncontroller.A.onEvent(ControllerButtonEvent.Pressed, () => { recolor() })\n',
+        'events.ts': '// The first line stays a comment.\r\nfunction recolor() {\r\n    scene.setBackgroundColor(7)\r\n}\r\n',
+        'test.ts': 'let packagedTest = 1\n'
+    };
+    const build = async (name, options) => {
+        const directory = join(work, name);
+        await mkdir(directory);
+        for (const [file, text] of Object.entries(original)) await writeFile(join(directory, file), text);
+        const packaged = await packageArcadeProbe({input: join(directory, 'pxt.json'), output: join(work, name + '.tar.gz'), ...options});
+        await rm(directory, {recursive: true});
+        return packaged;
+    };
+    const first = await build('compiled project', {});
+    const second = await build('same compiled project elsewhere', {backend: 'compiled'});
+    assert.equal(first.fallback, undefined);
+    assert.equal(first.sha256, second.sha256);
+    const relocated = await extract(first.archivePath, 'relocated compiled project');
+    const manifest = await verifyArcadePackageDirectory(relocated);
+    assert.equal(manifest.backend, 'compiled');
+    assert.deepEqual(manifest.compilerInputs.files.map(item => item.path), compiledCompilerPaths);
+    assert.deepEqual(JSON.parse(await readFile(join(relocated, 'source/project.json'), 'utf8')), original);
+    assert.match(await readFile(join(relocated, 'generated/makecode-licenses.txt'), 'utf8'), /Copyright \(c\) Microsoft Corporation/);
+    const generated = await readFile(join(relocated, 'generated/game.c'), 'utf8');
+    assert.match(generated, /^\/\/ from 2 "events\.ts"\nstatic Frame \*fn_recolor/m);
+    assert.doesNotMatch(generated, /pxt_modules/);
+    const frames = join(work, 'compiled project frames');
+    await mkdir(frames);
+    run(join(relocated, 'arcade-probe'), ['--probe', frames, 'a', 'wait=100'], {
+        cwd: frames, env: {PATH: '', HOME: frames, SDL_VIDEODRIVER: 'dummy', SDL_AUDIODRIVER: 'dummy'}
+    });
+    assert.deepEqual([...(await readFile(join(frames, 'frame-2.rgb'))).subarray(0, 3)], [120, 220, 82]);
+    const manifestPath = join(relocated, 'manifest.json');
+    for (const change of [value => { value.backend = 'source'; }, value => { delete value.backend; },
+        value => { delete value.compilerInputs.pxt; }, value => { value.generated.program.sha256 = ''; },
+        value => { value.generated.licences.sha256 = '0'.repeat(64); }]) {
+        const changed = structuredClone(manifest);
+        change(changed);
+        await writeFile(manifestPath, JSON.stringify(changed, null, 2) + '\n');
+        await assert.rejects(verifyArcadePackageDirectory(relocated), /backend|binding is invalid/);
+    }
+});
+
+test('a project MakeCode rejects is packaged by the source lowerer only when no backend is named', async () => {
+    const directory = join(work, 'project MakeCode rejects');
+    const input = join(directory, 'pxt.json');
+    await mkdir(directory);
+    await writeFile(input, JSON.stringify({name: 'rejected', files: ['main.ts'], dependencies: {device: '*'}}));
+    await writeFile(join(directory, 'main.ts'), 'let unused: string = 3\nscene.setBackgroundColor(3)');
+    const refused = join(work, 'rejected-compiled.tar.gz');
+    await assert.rejects(packageArcadeProbe({input, output: refused, backend: 'compiled'}), /Pinned PXT rejects this project:\nmain\.ts:1:/);
+    await assert.rejects(lstat(refused), {code: 'ENOENT'});
+    const packaged = await packageArcadeProbe({input, output: join(work, 'rejected-source.tar.gz')});
+    assert.equal(packaged.manifest.backend, 'source');
+    assert.match(packaged.fallback, /^Pinned PXT rejects this project:\nmain\.ts:1:/);
+    await assert.rejects(packageArcadeProbe({input, output: refused, backend: 'other'}), /Choose the compiled or the source backend/);
 });
 
 test('Arcade project packaging refuses files outside the project', async () => {
@@ -573,6 +634,34 @@ test('an ELF with an unresolved required library is refused before packaging', a
     const missing = join(work, 'missing-library');
     await writeFile(missing, bytes, {mode: 0o755});
     await assert.rejects(inspectLinuxDependencies(missing), /not found|missing|unresolved/i);
+});
+
+async function reachedInputs (entries) {
+    const probe = join(root, 'scripts/probes/arcade-linux-aot');
+    const reached = new Set();
+    const queue = [...entries];
+    for (const path of queue) {
+        if (reached.has(path)) continue;
+        reached.add(path);
+        const text = await readFile(join(probe, path), 'utf8');
+        const pattern = /\.[ch]$|\.inc$/.test(path) ? /^#include "([^"]+)"/gm :
+            /^(?:import|export)\b[^;]*?\bfrom\s+'(\.[^']+)';|new URL\('((?:\.\/)?[\w-]+\.\w+)', import\.meta\.url\)/gm;
+        for (const [, name, data] of text.matchAll(pattern)) {
+            queue.push(relative(probe, join(probe, dirname(path), name ?? data)));
+        }
+    }
+    return [...reached].sort();
+}
+
+test('the recorded compiler inputs are every module and data file each backend reads', async () => {
+    // The licence texts of two runtime files travel in the package beside them.
+    assert.deepEqual(await reachedInputs(['package.mjs', 'build.mjs', 'lower.mjs', 'host.c']),
+        compilerPaths.filter(path => !path.endsWith('.LICENSE')));
+    assert.deepEqual(built.manifest.compilerInputs.files.map(item => item.path), compilerPaths);
+    const compiled = await reachedInputs(['package.mjs', 'project.mjs', 'compiled/package.mjs',
+        ...['core', 'host', 'images', 'input', 'media'].map(name => `compiled/${name}.c`)]);
+    // PXT's own glue is recorded with the pinned PXT inputs.
+    assert.deepEqual(compiled.filter(path => !path.startsWith('../../lib/')), compiledCompilerPaths);
 });
 
 test('the public package CLI returns a real archive and rejects invalid arguments', async () => {

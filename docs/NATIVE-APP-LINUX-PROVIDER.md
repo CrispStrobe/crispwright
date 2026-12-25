@@ -31,6 +31,19 @@ node bin/bwlite.mjs app build source.json --descriptor descriptor.json --assets 
   --provider arcade-linux-x86_64-experimental --out my-arcade-app
 ```
 
+A project is built from the program that pinned MakeCode compiles, including its
+extensions. If MakeCode or the translator refuses the project, the build uses the
+bounded parser and lowers the source directly. The result JSON then has a `fallback`
+field with the reason. A document without `pxt.json` always uses the bounded parser
+unless you choose otherwise.
+
+To use only one of the two, set `"settings": {"backend": "compiled"}` or
+`"settings": {"backend": "source"}` in the descriptor configuration. The build then
+fails where the chosen backend cannot build the program. `backend` in the result JSON
+and in `arcade-app/manifest.json` names the one that was used. Files listed under
+`testFiles` go into the package when MakeCode compiles the project. The bounded parser
+never reads them and leaves them out.
+
 ## Build a Python Arcade project
 
 For an active Python project, put the exact `main.py` text in the authored Code
@@ -42,7 +55,8 @@ assets directory. Keep `main.py` in the document only. The build descriptor
 selects native MakeCode translation and compilation.
 
 The original project archive retains the exact digest-bound assets, including
-a saved `main.ts` companion when the manifest declares one. The build derives
+a saved `main.ts` companion when the manifest declares one. With
+`"backend": "source"` the build derives
 a fresh `arcade-app/generated/main.ts` from the active Python through pinned
 offline MakeCode. Its generated C statement anchors point to the authored
 Python lines when MakeCode supplies a mapping. The receipt binds the translation,
@@ -185,7 +199,8 @@ Left, Right and Space control the example; Escape closes its window. The
 provider id is explicit and versioned. `arcade.probe-v1` names the bounded
 admission profile whose exact lowering and runtime files are hashed in the
 receipt. It does not claim that arbitrary Arcade APIs are implemented.
-Other required operations, entry points, libraries and build settings refuse.
+Other required operations, entry points and libraries refuse. `backend` is the only
+build setting.
 Optional operation names are requests, and only the operations listed in the
 returned receipt are supplied. The optional desktop launcher uses the application
 id and name. Custom executable names and window branding are separate work.
@@ -210,12 +225,13 @@ successfully published result is retained. The API also accepts `AbortSignal`.
 | `arcade-app/source/game.ts` | Exact UTF-8 bytes from the authored document |
 | `arcade-app/source/project.json` | Exact declared project file map for project builds |
 | `arcade-app/generated/resource-companions.json` | Regenerated resource companions when the project declares them |
-| `arcade-app/generated/game.c` | Generated C with authored statement locations |
+| `arcade-app/generated/game.c` | Generated C with authored function or statement locations |
+| `arcade-app/generated/makecode-licenses.txt` | Licences of the MakeCode SDK and extensions compiled into a MakeCode-built program |
 | `arcade-app/runtime/`, `arcade-app/LICENSE` | Linked runtime source and its license |
 | `arcade-app/manifest.json` | Existing native package manifest, tool and dependency inventory |
 | `application.tar.gz` | Relocatable archive of the verified `arcade-app` payload |
 | `source.json`, `descriptor.json` | Requested immutable source and application descriptor |
-| `source-map.json` | Generated C statement anchors bound to source bytes and revision |
+| `source-map.json` | Generated C anchors bound to source bytes and revision |
 | `package-evidence.json` | Packaging inventory and the archive's digest |
 | `receipt.json` | Shared build receipt binding the descriptor to returned files |
 | `README.md` | Running instructions and the experimental support boundary |
@@ -271,14 +287,18 @@ restrictions do not apply to direct execution of the ELF.
 
 ## Source maps and build identities
 
-The source map describes **statement anchors**. Each emitted C `#line`
+For the bounded parser, the source map describes **statement anchors**. Each emitted C `#line`
 directive maps the following generated line to an authored source line.
 Images and other statements can expand into several C lines; the map does not
 invent a line-by-line correspondence or promise expression-level debugging.
 It binds the generated C hash, exact source UTF-8 hash, canonical source hash,
-full snapshot hash and authored revision. Blocks maps remain future work.
+full snapshot hash and authored revision. For a program compiled by MakeCode, `scope` is
+`function-anchors`: each entry points from a C function to the authored function it came
+from. Blocks maps remain future work.
 
-The receipt identifies the provider and host ABI and records three locks:
+The receipt identifies the provider and records three locks. The host ABI is
+`brickwright-arcade-compiled-sdl2-v1` for a program compiled by MakeCode and
+`brickwright-arcade-probe-sdl2-v1` for the bounded parser:
 
 | Lock | Hashed inputs |
 | --- | --- |
@@ -295,7 +315,8 @@ locked.
 
 An optional descriptor `build` record can require the exact `{provider,
 locks, hostAbi}` from a prior receipt. A different observed identity refuses
-publication. Without that optional pin, the descriptor requests the admitted
+publication. The pinned host ABI also selects the backend, so a request locked to an
+earlier receipt still builds the same way. Without that optional pin, the descriptor requests the admitted
 profile and the receipt records the inputs that actually produced it.
 
 The SDK record preserves the existing package builder's explicit exclusions:

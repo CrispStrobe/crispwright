@@ -23,7 +23,7 @@ export const PXT_SEED_DRAWS = 'FastRandom_constructor';
  * context per schedule. `onResult(name, result)` receives each finished run.
  * Guest errors are data in the result; this never throws for them.
  */
-export async function recordOriginal(source, schedules, {seconds, fps = 30, seed = 1, entropy = 'sequence', files = null, dependencies = {device: '*'}, globalsOf = [], captureMusic = false, stopOnPostedError = true, observeControlReset = false, wholeMilliseconds = false, compileOptions = {}}, onResult) {
+export async function recordOriginal(source, schedules, {seconds, fps = 30, seed = 1, entropy = 'sequence', files = null, dependencies = {device: '*'}, globalsOf = [], captureMusic = false, stopOnPostedError = true, observeControlReset = false, wholeMilliseconds = false, songClock = false, compileOptions = {}}, onResult) {
     const projectFiles = files || {'main.ts': source, 'pxt.json': JSON.stringify({name: 'bw-differential', dependencies, files: ['main.ts']})};
     const built = await compile('arcade', projectFiles, compileOptions);
     if (!built.success) {
@@ -47,14 +47,44 @@ export async function recordOriginal(source, schedules, {seconds, fps = 30, seed
         browser = await chromium.launch(process.env.BW_PXT_CLOCK_BROWSER_EXECUTABLE ? {executablePath: process.env.BW_PXT_CLOCK_BROWSER_EXECUTABLE} : {});
         for (const schedule of schedules) {
             let result;
-            try { result = await recordOne(browser, server.address().port, built.outfiles['binary.js'], schedule, {seconds, fps, seed, entropy, globalsOf, captureMusic, stopOnPostedError, observeControlReset, wholeMilliseconds}); }
+            try { result = await recordOne(browser, server.address().port, built.outfiles['binary.js'], schedule, {seconds, fps, seed, entropy, globalsOf, captureMusic, stopOnPostedError, observeControlReset, wholeMilliseconds, songClock}); }
             catch (e) { result = {status: 'error', error: String(e?.message || e).slice(0, 500), samples: []}; }
             await onResult(schedule.name, result);
         }
     } finally { try { await browser?.close(); } catch { /* the watchdog also reaps the tree */ } await new Promise(done => server.close(done)); }
 }
 
-async function recordOne(browser, port, code, schedule, {seconds, fps, seed, entropy, globalsOf, captureMusic, stopOnPostedError, observeControlReset, wholeMilliseconds}) {
+// Songs take their ticks from a Web Worker, whose timers follow real time and not the
+// paused clock, so two recordings of one song differ. This runs the simulator's own
+// worker source on the page's timers. A worker's setInterval takes whole milliseconds and
+// repeats no faster than every 4.
+function runSongsOnPageClock() {
+    const prefix = 'data:application/javascript,', NativeWorker = window.Worker;
+    window.Worker = class {
+        constructor(url, options) {
+            const source = String(url).startsWith(prefix) ? decodeURIComponent(String(url).slice(prefix.length)) : '';
+            if (!source.includes('https://github.com/cwilso/metronome/')) return new NativeWorker(url, options);
+            const listeners = new Set(), received = [];
+            this.addEventListener = (_type, listener) => listeners.add(listener);
+            this.removeEventListener = (_type, listener) => listeners.delete(listener);
+            const send = data => { for (const listener of [...listeners]) listener({data}); };
+            const timers = new Set();
+            this.postMessage = data => { for (const listener of received) listener({data}); };
+            this.terminate = () => { timers.forEach(clearInterval); listeners.clear(); };
+            new Function('addEventListener', 'postMessage', 'setInterval', 'clearInterval', source)(
+                (_type, listener) => received.push(listener),
+                data => data === 'ready' ? setTimeout(send, 0, data) : send(data),
+                (callback, ms) => {
+                    const timer = setInterval(callback, Math.max(4, Math.trunc(ms)));
+                    timers.add(timer);
+                    return timer;
+                },
+                timer => { timers.delete(timer); clearInterval(timer); });
+        }
+    };
+}
+
+async function recordOne(browser, port, code, schedule, {seconds, fps, seed, entropy, globalsOf, captureMusic, stopOnPostedError, observeControlReset, wholeMilliseconds, songClock}) {
     const context = await browser.newContext();
     try {
         await preparePxtInitialClock(context);
@@ -67,6 +97,7 @@ async function recordOne(browser, port, code, schedule, {seconds, fps, seed, ent
         // Fractional intervals leave rounding errors in the paused clock's Date.now(),
         // for example 235.99999999999997. A browser's is always a whole number.
         if (wholeMilliseconds) await page.evaluate(() => { const now = Date.now; Date.now = () => Math.round(now()); });
+        if (songClock) await page.evaluate(runSongsOnPageClock);
         await page.evaluate(({code, seed, entropy, prng, skip, seeds, snapshotSource, captureMusic, stopOnPostedError, observeControlReset}) => {
             pxsim.AudioContextManager.mute(true);
             if (observeControlReset) {

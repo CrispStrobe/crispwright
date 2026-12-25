@@ -38,8 +38,8 @@ assert.throws(() => lower('namespace controller { export function left() {} }'),
     /helpers\.ts:\d+:\d+ Cannot redeclare block-scoped variable 'left'/);
 assert.throws(() => lower('namespace controller { export enum Speeds { Other } }'),
     /Declare a unique numeric Arcade enum/);
-assert.throws(() => lower('namespace controller { export let acceleration = 0 }', 'controller.acceleration = 1'),
-    /Extend Arcade controller with procedures or enums that do not replace SDK members/);
+assert.throws(() => lower('namespace controller { export let players = 0 }', 'controller.players = 1'),
+    /Extend an Arcade SDK namespace with names that the SDK does not declare/);
 const {output, replay} = await createGameplayReplay(import.meta.url);
 const result = await replay('controller-namespace-extension', source, 37,
     {3: '+up', 13: '+a', 14: '-a', 22: '-up', 24: '+down', 33: '-down'}, null, project);

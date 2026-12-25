@@ -159,6 +159,28 @@
     "spacewalk.md": "d1a6e670b42011023ba7ad4b8b3b968d74ebdc9763d64c6bd82ef9ef660c666b"
    }
   },
+  "cubicbird/fightextension#v0.2.4": {
+   "repo": "cubicbird/fightextension",
+   "commit": "036e90b210b86bd0f53998eba4c5afe831c85a1e",
+   "licence": null,
+   "files": {
+    "README.md": "67ea3750db9179098ac08e09552b04351f79c16027f9b3a61a07d80e23111965",
+    "animation-ext.ts": "8031858219bc50cb6f73465bf9f6acd6dc43b1e6ef6a78c49634833ecc522ed9",
+    "assets.json": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "assets.ts": "8e9d411f463221044e3c9b5c4b83e9aa8d253347341cf33411cbbe71c7ee202e",
+    "character-ext-base.ts": "3fc1de522735098e261575ea4b93b9e81aef744d4f02c05cae9dc111b15425ce",
+    "character-ext.ts": "6f40865344fdc53b3466c9f0c9196841d90fc0ff91d27f723f9987e2a409becc",
+    "fightext-sprites.ts": "dc7ea6176dd253b9aa5871957b9b23085aec8822299a26f2e78efb4e0d6f826e",
+    "lang-ext.ts": "5edc36a5076d8fe08fd497fb02bc75f0bbdee1789077cda7f4f1f68954077720",
+    "main.blocks": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "main.ts": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "myfighter-engine.ts": "a1e6e8f24106d4b08ba921f3e858353c1f77064cad6a913cda0837d69f4c5e04",
+    "playgame.ts": "6934ff71ec3b00237859517072c0984dcce687255b1d83211f1fe6ac511d250b",
+    "projectile-ext.ts": "cd73442f89469452ce2c6ae4230d9b94c9db082b3407c7775eb5348ac1d5e1fb",
+    "pxt.json": "36d2fa206224bbbb94b918855cd76581525e5a1c858c14af9f9664b414afa68c",
+    "skill-ext.ts": "1ce7766cd8e3bd7db6ce26b229eb04f84915d7eca87c8225143bab95bdc3b9d2"
+   }
+  },
   "darzu/arcade-minimap#v0.5.0": {
    "repo": "darzu/arcade-minimap",
    "commit": "6235d74aed647373bdd28cb0901ec14535a7e311",

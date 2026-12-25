@@ -69,6 +69,11 @@ const safePath = file => typeof file === 'string' && file.length > 0 && file.len
 const isTableHit = (table, repo, ref, target) => table.some(e =>
     e.repo === repo && e.refs.includes(ref) && e.targets.includes(target));
 
+/** What pxt loads for a project: its dependencies and, for the project alone, its testDependencies. */
+export function projectDependencies ({dependencies, testDependencies}) {
+    return {...dependencies, ...Object.fromEntries(Object.entries(testDependencies || {}).filter(([, spec]) => spec !== '*'))};
+}
+
 /**
  * The github: dependencies (transitively, through what the table serves) that
  * the table does not answer: [{id, spec, repo, ref}].

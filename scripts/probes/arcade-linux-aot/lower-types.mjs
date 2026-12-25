@@ -39,7 +39,7 @@ declare function randint(low: number, high: number): number;
 declare namespace Math {
     function abs(x: number): number; function floor(x: number): number; function round(x: number): number;
     function min(a: number, b: number): number; function max(a: number, b: number): number;
-    function randomRange(low: number, high: number): number; function percentChance(percent: number): boolean;
+    function randomRange(low: number, high: number): number; function pickRandom<T>(list: T[]): T; function percentChance(percent: number): boolean;
 }
 `;
 const NAMED_TYPE = /^(?:number|string|boolean|Sprite|Image|tiles\.Location)((?:\[\])*)$/;

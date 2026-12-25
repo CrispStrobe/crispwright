@@ -1,18 +1,48 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import {createHash} from 'node:crypto';
-import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
-import {arcadeValues, BACKGROUND_WORKER, BOOLEAN_LIST, BUFFER_LIST, BUFFER_REFERENCE, IMAGE_LIST, IMAGE_REFERENCE, isAnyAssertion, isToStringCall, listSearchFunction, NULLABLE_INTEGER, OPTIONAL_BOOLEAN, PARTICLE_EFFECT, LIST_ELEMENTS, NUMBER_LIST, REAL_LIST, PALETTE_REFERENCE, SCENE_KIND_INDEX, SPRITE_LIST, SPRITE_REFERENCE, TEXT_LIST, LEGACY_TILE_LIST, LEGACY_TILE_LOCATION, TILE_LOCATION, TILE_LOCATION_LIST, TILEMAP_DATA, TILEMAP_LIST} from './lower-values.mjs';
+import {legacyDialogGlyph, dialogFontGlyphs, emitDialogGlyphs} from './lower-dialog-fonts.mjs';
+import {
+    hostHeader, maxTileOverlapHandlers, maxWorldMaps, fixedSpriteCapacity, SEVENSEG_SDK_IDENTIFIERS,
+    SDK_CONTROLLER_MEMBERS, PAUSE_CALLS, FOREVER_CALLS, BUTTONS, CONTROLLER_BUTTONS, buttonTarget, SCALE_AXES,
+    SCALE_ANCHORS, SCALE_PROPERTIES, SCALE_CALLS, SCROLL_PARAMETERS, SCROLL_DIRECTIONS, SCROLL_OFFSETS,
+    BUFFER_CONSTRUCTORS, usesListStorage, CENTER_ROUNDING, EDGES, TILE_OFFSETS, BEAT_FRACTIONS, COORDINATES,
+    MOTION_RATES, COORDINATE_ARITHMETIC, ASSIGN_MODE, INTEGER_MATH, RANDOM_CALLS, INFO_VALUE_CALLS, INFO_VALUE_WRITES,
+    COUNTDOWN_COMPARISONS, SPRITE_KINDS, SYNCHRONOUS_SPRITE_EVENTS, SPRITE_CREATORS, TEXT_SPRITE_METHODS,
+    MAX_SPRITE_IMAGE, MAX_ANIMATION_FRAME, OLDER_PALETTE, MAX_ACTION_ANIMATIONS, IMAGE_COPIES, SPRITE_FLAGS,
+    LAYER_ALIGNMENTS
+} from './lower-tables.mjs';
+import {
+    editedSource, restoreNumericClasses, renameShadowedLocals, expandListUpdates, nameStartupFunctions,
+    splitDeclarations, splitNamespaceSprites, nameConstantFunctions, nameNamespaceNumberLists, FOLLOWING_QUERY,
+    nameFollowingQueries, wrapNamedHandlers, PLAYBACK_MODES, liftWaitingArguments, installWaitingScoreHandlers,
+    installGameOverHandler
+} from './lower-passes.mjs';
+import {unusedDeclarations, packageDeclarations, unusedNameError} from './lower-unused.mjs';
+import {
+    arcadeValues, BACKGROUND_WORKER, BOOLEAN_LIST, BUFFER_LIST, BUFFER_REFERENCE, IMAGE_LIST, IMAGE_REFERENCE,
+    isAnyAssertion, isToStringCall, listSearchFunction, NULLABLE_INTEGER, OPTIONAL_BOOLEAN, PARTICLE_EFFECT,
+    LIST_ELEMENTS, NUMBER_LIST, REAL_LIST, PALETTE_REFERENCE, SCENE_KIND_INDEX, SPRITE_LIST, SPRITE_REFERENCE,
+    TEXT_LIST, LEGACY_TILE_LIST, LEGACY_TILE_LOCATION, TILE_LOCATION, TILE_LOCATION_LIST, TILEMAP_DATA, TILEMAP_LIST
+} from './lower-values.mjs';
 import {arcadeMusic} from './lower-music.mjs';
 import {decodePackedArcadeImage} from '../../../overlay/scratch-gui/src/lib/bw-makecode/arcade-assets.js';
 import {VENDORED_EXTENSIONS} from '../../../overlay/scratch-gui/src/lib/bw-makecode/extensions-vendored.js';
-import {CONTROLLER_MATH, DARTS_MATH, MOTION_MATH, RANDOM_RANGE_MATH, SPRITE_UTIL_MATH, motionValueDeclarations} from './lower-motion-values.mjs';
+import {
+    CONTROLLER_MATH, DARTS_MATH, MOTION_MATH, RANDOM_RANGE_MATH, SPRITE_UTIL_MATH, motionValueDeclarations
+} from './lower-motion-values.mjs';
 import {lowerMovementPath} from './lower-movement.mjs';
+import {lowerNamespaces} from './lower-namespaces.mjs';
 import {storedPlayableEdits} from './lower-playables.mjs';
+import {captureButtonArguments, nameRandomPicks} from './lower-captures.mjs';
 import {lowerRecords} from './lower-records.mjs';
 import {lowerScalarClasses} from './lower-scalar-classes.mjs';
 import {nameInferredTypes} from './lower-types.mjs';
-import {ARCADE_COLOR_SPEC, ARCADE_COLOR_V013_SPEC, ARCADE_TEXT_SPEC, ARCADE_TIMERS_SPEC, arcadeProjectAssetLookup, arcadeProjectSources, isArcadeBackgroundScrollDependency, isArcadeColorDependency, isArcadeHostDependency, isArcadeSpriteDataDependency, isArcadeSpriteUtilDependency, isArcadeTilemapsDependency, usesLegacyArcadeStatusBar} from './project.mjs';
+import {
+    ARCADE_COLOR_SPEC, ARCADE_COLOR_V013_SPEC, ARCADE_TEXT_SPEC, ARCADE_TIMERS_SPEC, arcadeProjectAssetLookup,
+    arcadeProjectSources, isArcadeBackgroundScrollDependency, isArcadeColorDependency, isArcadeSpriteDataDependency,
+    isArcadeSpriteUtilDependency, isArcadeTilemapsDependency, usesLegacyArcadeStatusBar
+} from './project.mjs';
 import {lowerArcadeTilemap, lowerProjectTilemap, paletteIndex} from './lower-tilemap.mjs';
 
 const TILE_IMAGE_CALLS = new Set(['tiles.tileImageAtLocation', 'tiles.getTileImage', 'tiles.getTileAt']);
@@ -23,933 +53,20 @@ const colorFadingSource = VENDORED_EXTENSIONS.find(item => item.spec === ARCADE_
 const fixedColorPalettes = new Map([...colorFadingSource.matchAll(
     /export const (\w+) = bufferToPalette\(hex`([\da-fA-F\s]+)`\);/g
 )].map(([, key, source]) => [key, source.match(/[\da-fA-F]{6}/g).map(rgb => '0x' + rgb)]));
-const hostHeader = readFileSync(new URL('./host.h', import.meta.url), 'utf8');
-const maxTileOverlapHandlers = Number(hostHeader.match(/^#define ARCADE_MAX_TILE_OVERLAP_HANDLERS (\d+)$/m)[1]);
-const maxWorldMaps = Number(hostHeader.match(/^#define ARCADE_MAX_WORLD_MAPS (\d+)$/m)[1]);
-const sdkDeclarations = JSON.parse(readFileSync(new URL('./sdk-names.json', import.meta.url), 'utf8'));
-const fixedSpriteCapacity = Number(hostHeader.match(/\bARCADE_NAMED_SPRITES = (\d+)/)[1]);
 
-// The pinned sevenseg SDK module only constructs segment tables at import time.
-const SEVENSEG_SDK_IDENTIFIERS = new Set([
-    'sevenseg', 'SevenSegDigit', 'DigitCounter', 'DigitRadix', 'SegmentCharacter', 'SegmentScale', 'SegmentStyle'
-]);
+const SDK_NAMES = new Set(['ControllerDimension', 'scene', 'sprites', 'controller', 'music', 'game', 'img', 'assets', 'hex', 'tiles', 'tilemap', 'animation', 'Math', 'TileScale', 'TileDirection', 'screen', 'info', 'SpriteKind', 'SpriteFlag', 'CameraProperty', 'CollisionDirection', 'randint', 'ControllerButtonEvent', 'BackgroundAlignment', 'statusbars', 'StatusBarKind', 'StatusBarFlag', 'StatusBarSprite', 'mp', 'MultiplayerState', 'textsprite']);
 
-// Exported controller members in the pinned MakeCode Arcade target bundle.
-const SDK_CONTROLLER_MEMBERS = new Set([
-    'A', 'B', 'Button', 'ButtonEventHandlerState', 'ButtonHandler', 'ControlledSprite',
-    'Controller', 'ControllerSceneState', 'CustomGestureHandler', '__update', '_moveSprites',
-    '_player1', '_setUserEventsEnabled', 'acceleration', 'anyButton', 'configureRepeatEventDefaults',
-    'crankPosition', 'down', 'dx', 'dy', 'left', 'lightLevel', 'menu', 'moveSprite',
-    'onCustomGesture', 'onGesture', 'onLightConditionChanged', 'pauseUntilAnyButtonIsPressed',
-    'player1', 'player2', 'player3', 'player4', 'players', 'right', 'sceneState', 'serialize',
-    'setCrankPins', 'setRepeatDefault', 'startLightAnimation', 'startLightPulse', 'temperature',
-    'up', 'vibrate'
-]);
-
-const dialogFontPath = '../../../overlay/scratch-vm/src/extensions/crispstrobe/arcade/speech-fonts.json';
-const dialogFontSHA = '37b0229f75cbbe613390f03a6213790a62a2fe3825e93d675af725b9974575cb';
-const legacyDialogGlyph = code => (code >= 32 && code <= 126) || (code >= 0xa0 && code <= 0x17f);
-
-function pinnedText (path, sha) {
-    const bytes = readFileSync(new URL(path, import.meta.url));
-    if (createHash('sha256').update(bytes).digest('hex') !== sha) {
-        throw new Error('Pinned Arcade dialog font input has changed: ' + path);
-    }
-    return bytes.toString('utf8');
-}
-
-let dialogFonts;
-function dialogFontGlyphs () {
-    if (!dialogFonts) {
-        const fonts = JSON.parse(pinnedText(dialogFontPath, dialogFontSHA));
-        dialogFonts = new Map([8, 12].map(height => {
-            const {data, charWidth} = fonts['font' + height];
-            const bytes = Buffer.from(data, 'base64');
-            const byteHeight = Math.ceil(height / 8);
-            const stride = 2 + charWidth * byteHeight;
-            const glyphs = new Map();
-            for (let offset = 0; offset < bytes.length; offset += stride) {
-                const code = bytes.readUInt16LE(offset);
-                const columns = Array.from({length: charWidth}, (_column, index) => {
-                    const address = offset + 2 + index * byteHeight;
-                    return byteHeight === 1 ? bytes[address] : bytes.readUInt16LE(address);
-                });
-                glyphs.set(code, columns);
-            }
-            return [height, glyphs];
-        }));
-    }
-    return dialogFonts;
-}
-
-function emitDialogGlyphs (codes) {
-    if (![...codes].some(code => !legacyDialogGlyph(code))) return null;
-    const fonts = dialogFontGlyphs();
-    const wide = [...codes].some(code => code > 0x2000);
-    // Runtime substitutions can add digits, signs and English primitive names.
-    if (wide) for (let code = 32; code <= 126; code++) codes.add(code);
-    const entries = [];
-    for (const height of wide ? [8, 12] : [8]) {
-        const glyphs = fonts.get(height);
-        for (const code of [...codes].sort((a, b) => a - b)) {
-            if (height === 8 && legacyDialogGlyph(code)) continue;
-            const columns = glyphs.get(code);
-            if (columns) entries.push(`    {${height * 65536 + code}, {${columns.join(', ')}}}`);
-        }
-    }
-    const notices = [pinnedText('../../../overlay/scratch-gui/static/licenses/pxt-common-packages.MIT.txt',
-        'a77a6a5073e272043c1242fca5c5a6dbf04a7629f50c2055ac26f57693a6a41e')];
-    if (wide) notices.push(pinnedText('../../../overlay/scratch-gui/static/licenses/pxt-speech-font12.OFL.txt',
-        'a6382124148b41b6fdc552e0a030f785d2227c50f74ed7fd6485bf5100d6e3d8'));
-    const license = notices.join('\n').split('\n').map(line => '// ' + line).join('\n');
-    return `// MakeCode dialog glyph subset from speech-fonts.json
-// Source SHA-256 ${dialogFontSHA}
-${license}
-static const struct arcade_dialog_glyph arcade_dialog_glyphs[] = {
-${entries.join(',\n')}
-};`;
-}
-
-const PAUSE_CALLS = new Set(['pause', 'basic.pause', 'loops.pause', 'game.waitAnyButton']);
-const FOREVER_CALLS = new Set(['forever', 'basic.forever', 'game.forever']);
-const BUTTONS = new Map(
-    [...['left', 'right', 'A', 'up', 'down', 'B'].map(button => ['controller.' + button, button.toLowerCase()]),
-        ['controller.menu', 'menu'], ['controller.anyButton', 'any_button']]
-);
-
-const CONTROLLER_BUTTONS = new Map([
-    ['Left', 'left'], ['Right', 'right'], ['Up', 'up'], ['Down', 'down'], ['A', 'a'], ['B', 'b']
-]);
-
-function buttonTarget (path) {
-    if (BUTTONS.has(path)) return {player: 1, button: BUTTONS.get(path)};
-    const match = /^controller\.player([1-4])\.(left|right|up|down|A|B)$/.exec(path);
-    return match && {player: Number(match[1]), button: match[2].toLowerCase()};
-}
-
-const SCALE_AXES = new Map([
-    ['ScaleDirection.Vertically', 1], ['ScaleDirection.Horizontally', 2], ['ScaleDirection.Uniformly', 3]
-]);
-const SCALE_ANCHORS = new Map([
-    ['ScaleAnchor.Middle', 0], ['ScaleAnchor.Top', 1], ['ScaleAnchor.Left', 2], ['ScaleAnchor.Right', 4],
-    ['ScaleAnchor.Bottom', 8], ['ScaleAnchor.TopLeft', 3], ['ScaleAnchor.TopRight', 5],
-    ['ScaleAnchor.BottomLeft', 10], ['ScaleAnchor.BottomRight', 12]
-]);
-const SCALE_PROPERTIES = new Map([['sx', 2], ['sy', 1], ['scale', 3]]);
-const SCALE_CALLS = new Map([
-    ['scaling.scaleToPercent', ['ARCADE_SCALE_TO', 100]],
-    ['scaling.scaleByPercent', ['ARCADE_SCALE_BY', 100]],
-    ['scaling.scaleToPixels', ['ARCADE_SCALE_TO_PIXELS', 1]],
-    ['scaling.scaleByPixels', ['ARCADE_SCALE_BY_PIXELS', 1]]
-]);
-
-const SCROLL_PARAMETERS = new Map([
-    ['scroller.scrollBackgroundWithSpeed', ['ARCADE_SCROLL_SPEED', 2, 0]],
-    ['scroller.setCameraScrollingMultipliers', ['ARCADE_SCROLL_MULTIPLIERS', 0, 1]],
-    ['scroller.setBackgroundScrollOffset', ['ARCADE_SCROLL_OFFSET', 2, 0]]
-]);
-const SCROLL_DIRECTIONS = new Map([
-    ['scroller.CameraScrollMode.OnlyHorizontal', 'ARCADE_SCROLL_HORIZONTAL'],
-    ['scroller.CameraScrollMode.OnlyVertical', 'ARCADE_SCROLL_VERTICAL'],
-    ['scroller.CameraScrollMode.BothDirections', 'ARCADE_SCROLL_BOTH']
-]);
-const SCROLL_OFFSETS = new Map([['scroller.getBackgroundXOffset', 'true'], ['scroller.getBackgroundYOffset', 'false']]);
-
-const BUFFER_CONSTRUCTORS = new Set(['pins.createBuffer', 'control.createBuffer']);
-const usesListStorage = type => type === BUFFER_REFERENCE || type === PALETTE_REFERENCE || LIST_ELEMENTS.has(type);
-
-const CENTER_ROUNDING = new Map([
-    ['Math.floor', 'ARCADE_FLOOR'], ['Math.ceil', 'ARCADE_CEIL'], ['Math.round', 'ARCADE_ROUND'],
-    ['Math.trunc', 'ARCADE_TRUNC']
-]);
-
-const EDGES = new Map([
-    ['left', 'ARCADE_EDGE_LEFT'], ['right', 'ARCADE_EDGE_RIGHT'],
-    ['top', 'ARCADE_EDGE_TOP'], ['bottom', 'ARCADE_EDGE_BOTTOM']
-]);
-const TILE_OFFSETS = new Map([
-    ['TileDirection.Left', [-1, 0]], ['TileDirection.Right', [1, 0]], ['TileDirection.Top', [0, -1]],
-    ['TileDirection.Bottom', [0, 1]], ['TileDirection.Center', [0, 0]]
-]);
-const BEAT_FRACTIONS = new Map([
-    ['Whole', [1, 1]], ['Half', [1, 2]], ['Quarter', [1, 4]], ['Eighth', [1, 8]],
-    ['Sixteenth', [1, 16]], ['Double', [2, 1]], ['Breve', [4, 1]], ['Triplet', [1, 3]]
-]);
-const COORDINATES = new Set(['x', 'y', 'left', 'right', 'top', 'bottom', 'vx', 'vy']);
-const MOTION_RATES = new Set(['ax', 'ay', 'fx', 'fy']);
-const COORDINATE_ARITHMETIC = new Set(['+', '-', '*', '/', '%', '**']);
-const ASSIGN_MODE = new Map([
-    [ts.SyntaxKind.EqualsToken, 0], [ts.SyntaxKind.PlusEqualsToken, 1], [ts.SyntaxKind.MinusEqualsToken, -1]
-]);
-const INTEGER_MATH = new Map([
-    ['Math.abs', ['arcade_abs', 1, true]],
-    ['Math.clamp', ['arcade_clamp', 3, false]],
-    ['Math.idiv', ['arcade_idiv', 2, false]],
-    ['Math.sign', ['arcade_sign', 1, false]],
-    ['Math.min', ['arcade_min', 2, false]],
-    ['Math.max', ['arcade_max', 2, false]]
-]);
-
-const RANDOM_CALLS = new Set(['randint', 'Math.random', 'Math.randomRange', 'Math.percentChance', 'tiles.getRandomTileByType', 'tiles.placeOnRandomTile']);
-
-const INFO_VALUE_CALLS = new Map([
-    ['info.score', ['game_info_value', 'SCORE', 'number']], ['info.life', ['game_info_value', 'LIFE', 'number']],
-    ['info.hasScore', ['game_info_has', 'SCORE', 'boolean']], ['info.hasLife', ['game_info_has', 'LIFE', 'boolean']]
-]);
-const INFO_VALUE_WRITES = new Map([
-    ['info.setScore', ['SCORE', false]], ['info.changeScoreBy', ['SCORE', true]],
-    ['info.setLife', ['LIFE', false]], ['info.changeLifeBy', ['LIFE', true]]
-]);
-
-const COUNTDOWN_COMPARISONS = new Map([
-    ['<', '<'], ['<=', '<='], ['>', '>'], ['>=', '>='],
-    ['==', '=='], ['===', '=='], ['!=', '!='], ['!==', '!=']
-]);
-
-const SPRITE_KINDS = new Map([
-    ['SpriteKind.Player', 1000], ['SpriteKind.Projectile', 1], ['SpriteKind.Food', 1001], ['SpriteKind.Enemy', 1002]
-]);
-const SYNCHRONOUS_SPRITE_EVENTS = new Set(['scene.onHitWall', 'sprites.onCreated', 'sprites.onDestroyed',
-    'statusbars.onZero', 'statusbars.onStatusReached']);
-const NAMED_HANDLER_EVENTS = new Set(['sprites.onOverlap', 'scene.onOverlapTile', ...SYNCHRONOUS_SPRITE_EVENTS]);
-const SPRITE_CREATORS = new Set([
-    'sprites.create', 'sprites.createProjectile', 'sprites.createProjectileFromSide', 'sprites.createProjectileFromSprite', 'statusbars.create', 'textsprite.create'
-]);
-const TEXT_SPRITE_METHODS = new Set(['setText', 'setMaxFontHeight', 'setIcon', 'setOutline', 'setBorder']);
-const MAX_SPRITE_IMAGE = Number(hostHeader.match(/\bARCADE_MAX_SPRITE_IMAGE = (\d+)/)[1]);
-const MAX_ANIMATION_FRAME = MAX_SPRITE_IMAGE;
-// Pinned img templates also accept the palette characters of older editors.
-const OLDER_PALETTE = new Map(Object.entries({'#': 1, T: 2, t: 3, N: 4, n: 5, G: 6, g: 7, R: 10, P: 11, p: 12, O: 13, Y: 14, W: 15}));
-const MAX_ACTION_ANIMATIONS = 32;
-
-const IMAGE_COPIES = new Map([
-    ['clone', image => `game_clone_image(${image}`],
-    ['doubled', image => `game_double_image(${image}, true, true`],
-    ['doubledX', image => `game_double_image(${image}, true, false`],
-    ['doubledY', image => `game_double_image(${image}, false, true`]
-]);
-
-const SPRITE_FLAGS = new Map([
-    ['SpriteFlag.Invisible', 'ARCADE_INVISIBLE'],
-    ['SpriteFlag.GhostThroughSprites', 'ARCADE_GHOST_THROUGH_SPRITES'],
-    ['SpriteFlag.Ghost', 'ARCADE_GHOST_THROUGH_SPRITES | ARCADE_GHOST_THROUGH_WALLS | ARCADE_GHOST_THROUGH_TILES'],
-    ['SpriteFlag.RelativeToCamera', 'ARCADE_RELATIVE_TO_CAMERA'],
-    ['SpriteFlag.GhostThroughWalls', 'ARCADE_GHOST_THROUGH_WALLS'],
-    ['SpriteFlag.GhostThroughTiles', 'ARCADE_GHOST_THROUGH_TILES'],
-    ['SpriteFlag.StayInScreen', 'ARCADE_STAY_IN_SCREEN'],
-    ['SpriteFlag.BounceOnWall', 'ARCADE_BOUNCE_ON_WALL'],
-    ['SpriteFlag.DestroyOnWall', 'ARCADE_DESTROY_ON_WALL'],
-    ['SpriteFlag.AutoDestroy', 'ARCADE_AUTO_DESTROY'],
-    ['SpriteFlag.ShowPhysics', 'ARCADE_SHOW_PHYSICS']
-]);
-
-const LAYER_ALIGNMENTS = new Map([
-    ['BackgroundAlignment.Left', 'ARCADE_ALIGN_LEFT'], ['BackgroundAlignment.Right', 'ARCADE_ALIGN_RIGHT'],
-    ['BackgroundAlignment.Top', 'ARCADE_ALIGN_TOP'], ['BackgroundAlignment.Bottom', 'ARCADE_ALIGN_BOTTOM'],
-    ['BackgroundAlignment.Center', 'ARCADE_ALIGN_CENTER']
-]);
-
-// Apply source edits and map each later position back to where it was written.
-function editedSource (file, edits) {
-    if (!edits.length) return null;
-    edits.sort((left, right) => left.start - right.start);
-    let source = '', offset = 0;
-    for (const edit of edits) {
-        source += file.text.slice(offset, edit.start);
-        edit.output = source.length;
-        source += edit.text;
-        offset = edit.end;
-    }
-    source += file.text.slice(offset);
-    return {source, originalOffset: position => {
-        const edit = edits.findLast(entry => entry.output <= position);
-        if (!edit) return position;
-        const past = position - edit.output - edit.text.length;
-        return past < 0 ? edit.start : edit.end + past;
-    }};
-}
-
-// PXT translates a Python class of numbers into static fields that one method
-// fills, with an accessor for each instance. Without instances it is an enum.
-function restoreNumericClasses (file) {
-    const edits = [];
-    for (const [index, statement] of file.statements.entries()) {
-        const next = file.statements[index + 1];
-        if (!ts.isClassDeclaration(statement) || !statement.name || statement.heritageClauses) continue;
-        const name = statement.name.text, fill = '__init' + name;
-        const isStatic = member => member.modifiers?.some(entry => entry.kind === ts.SyntaxKind.StaticKeyword);
-        const fields = statement.members.filter(member => ts.isPropertyDeclaration(member) && isStatic(member));
-        const method = statement.members.find(member => ts.isMethodDeclaration(member) && member.name.getText(file) === fill);
-        if (!method?.body || !next || next.getText(file).replace(/;$/, '') !== `${name}.${fill}()`) continue;
-        const names = new Set(fields.map(field => field.name.getText(file)));
-        const generated = member => member === method || fields.includes(member) ||
-            /^(?:___\w+?(?:_is_set)?|\w+)$/.test(member.name?.getText(file) ?? '') && !isStatic(member) &&
-            (ts.isPropertyDeclaration(member) ? member.name.getText(file).startsWith('___') :
-                ts.isAccessor(member) && names.has(member.name.getText(file)));
-        if (!names.size || !statement.members.every(generated)) continue;
-        const entries = method.body.statements.map(entry => new RegExp(`^${name}\\.(\\w+) = (-?\\d+);?$`).exec(entry.getText(file)));
-        if (entries.length !== names.size || !entries.every(entry => entry && names.delete(entry[1]))) continue;
-        let numeric = true;
-        const visit = node => {
-            if (node === statement || node === next) return;
-            if (ts.isIdentifier(node) && node.text === name) {
-                const access = node.parent;
-                numeric &&= ts.isPropertyAccessExpression(access) && access.expression === node &&
-                    entries.some(entry => entry[1] === access.name.text) &&
-                    !(ts.isBinaryExpression(access.parent) && access.parent.left === access &&
-                        access.parent.operatorToken.kind >= ts.SyntaxKind.FirstAssignment &&
-                        access.parent.operatorToken.kind <= ts.SyntaxKind.LastAssignment) &&
-                    !ts.isPrefixUnaryExpression(access.parent) && !ts.isPostfixUnaryExpression(access.parent);
-            }
-            ts.forEachChild(node, visit);
-        };
-        visit(file);
-        if (!numeric) continue;
-        const start = statement.getStart(file);
-        const body = `enum ${name} { ${entries.map(([, key, value]) => `${key} = ${value}`).join(', ')} }`;
-        edits.push({start, end: next.end, text: body + file.text.slice(start, next.end).replace(/[^\n]/g, '')});
-    }
-    return editedSource(file, edits);
-}
-
-// Give a let or const that hides an outer project name its own name, because
-// the lowering keeps one meaning per name in each nested scope.
-function renameShadowedLocals (file) {
-    const edits = [], authored = new Map();
-    let count = 0;
-    const localName = id => {
-        let renamed;
-        do renamed = `${id}_local${++count}`; while (file.text.includes(renamed));
-        authored.set(renamed, id);
-        return renamed;
-    };
-    const locals = node => {
-        const names = new Map();
-        const declare = (id, renames) => {
-            if (id && ts.isIdentifier(id)) names.set(id.text, renames);
-        };
-        const list = declarations => declarations?.declarations?.forEach(({name}) =>
-            declare(name, Boolean(declarations.flags & ts.NodeFlags.BlockScoped)));
-        const statements = node.statements ?? node.clauses?.flatMap(clause => [...clause.statements]) ?? [];
-        for (const statement of statements) {
-            if (ts.isVariableStatement(statement)) list(statement.declarationList);
-            else if (ts.isFunctionDeclaration(statement)) declare(statement.name, false);
-        }
-        if (ts.isIterationStatement(node, false) && node.initializer && ts.isVariableDeclarationList(node.initializer)) {
-            list(node.initializer);
-        }
-        // A procedure is declared before the project values that its parameters may repeat.
-        const inProcedure = ts.isFunctionDeclaration(node);
-        node.parameters?.forEach(({name}) => declare(name, inProcedure));
-        return names;
-    };
-    const visit = (node, scope) => {
-        if (ts.isIdentifier(node)) {
-            const renamed = scope.get(node.text);
-            const {parent} = node;
-            if (!renamed || parent.name === node && !ts.isVariableDeclaration(parent) && !ts.isParameter(parent) &&
-                !ts.isShorthandPropertyAssignment(parent) ||
-                ts.isTypeReferenceNode(parent) || ts.isQualifiedName(parent)) return;
-            const text = ts.isShorthandPropertyAssignment(parent) ? `${node.text}: ${renamed}` : renamed;
-            edits.push({start: node.getStart(file), end: node.end, text});
-            return;
-        }
-        const names = ts.isBlock(node) || ts.isCaseBlock(node) || ts.isModuleBlock(node) || ts.isSourceFile(node) ||
-            ts.isIterationStatement(node, false) || ts.isFunctionLike(node) ? locals(node) : null;
-        if (names?.size) {
-            const projectLevel = ts.isModuleBlock(node) || ts.isSourceFile(node);
-            scope = new Map(scope);
-            for (const [id, renames] of names) {
-                scope.set(id, renames && !projectLevel && scope.has(id) ? localName(id) : null);
-            }
-        }
-        ts.forEachChild(node, child => visit(child, scope));
-    };
-    visit(file, new Map());
-    const renamed = editedSource(file, edits);
-    // A diagnostic names the binding as its author wrote it.
-    return renamed && {...renamed, authoredText: text =>
-        text.replace(/\w+_local\d+/g, id => authored.get(id) ?? id)};
-}
-
-// Write out the short forms that change a list item, set two variables or visit a list with one expression.
-function expandListUpdates (file) {
-    const edits = [];
-    const steady = node => ts.isIdentifier(node) || ts.isNumericLiteral(node) ||
-        ts.isPropertyAccessExpression(node) && !node.questionDotToken && steady(node.expression) ||
-        ts.isElementAccessExpression(node) && !node.questionDotToken && steady(node.expression) && steady(node.argumentExpression) ||
-        ts.isParenthesizedExpression(node) && steady(node.expression) ||
-        ts.isBinaryExpression(node) && [ts.SyntaxKind.PlusToken, ts.SyntaxKind.MinusToken, ts.SyntaxKind.AsteriskToken]
-            .includes(node.operatorToken.kind) && steady(node.left) && steady(node.right);
-    const visit = node => {
-        if (ts.isExpressionStatement(node)) {
-            const form = node.expression;
-            const step = (ts.isPostfixUnaryExpression(form) || ts.isPrefixUnaryExpression(form)) &&
-                ts.isElementAccessExpression(form.operand) && steady(form.operand) &&
-                {[ts.SyntaxKind.PlusPlusToken]: '+', [ts.SyntaxKind.MinusMinusToken]: '-'}[form.operator];
-            if (step) {
-                const target = form.operand.getText(file);
-                edits.push({start: form.getStart(file), end: form.end, text: `${target} = ${target} ${step} 1`});
-            }
-            const compound = ts.isBinaryExpression(form) && ts.isElementAccessExpression(form.left) && steady(form.left) &&
-                /^(\+|-|\*|\/|%|&|\||\^|<<|>>|>>>)=$/.exec(form.operatorToken.getText(file))?.[1];
-            if (compound) {
-                edits.push({start: form.operatorToken.getStart(file), end: form.right.getStart(file),
-                    text: `= ${form.left.getText(file)} ${compound} (`}, {start: form.right.end, end: form.right.end, text: ')'});
-            }
-            const assigns = item => ts.isBinaryExpression(item) && item.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
-                ts.isIdentifier(item.left);
-            const listed = ts.isSourceFile(node.parent) || ts.isBlock(node.parent) || ts.isModuleBlock(node.parent);
-            if (listed && assigns(form) && assigns(form.right)) {
-                const targets = [form.left];
-                let value = form.right;
-                for (; assigns(value); value = value.right) targets.push(value.left);
-                targets.reverse();
-                edits.push({start: form.getStart(file), end: value.getStart(file), text: targets[0].text + ' = '},
-                    {start: value.end, end: value.end, text: targets.slice(1)
-                        .map((target, index) => `; ${target.text} = ${targets[index].text}`).join('')});
-            }
-        }
-        // These callbacks return nothing, so an expression body is one statement.
-        const callback = ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) &&
-            /^(?:forEach|forever|runInParallel|runInBackground|on[A-Z]\w*)$/.test(node.expression.name.text) && node.arguments.at(-1);
-        if (callback && ts.isArrowFunction(callback) && !ts.isBlock(callback.body)) {
-            const {body} = callback;
-            edits.push({start: body.getStart(file), end: body.getStart(file), text: '{ '}, {start: body.end, end: body.end, text: ' }'});
-        }
-        // PXT stores each number tuple in a list as a list. Its simulator stops when a program indexes a tuple.
-        if (ts.isTupleTypeNode(node) && ts.isArrayTypeNode(node.parent) && node.elements.length &&
-            node.elements.every(({kind}) => kind === ts.SyntaxKind.NumberKeyword)) {
-            edits.push({start: node.getStart(file), end: node.end, text: 'number[]'});
-        }
-        ts.forEachChild(node, visit);
-    };
-    visit(file);
-    return edits;
-}
-
-// Name a function that the program calls where it writes it, so that it runs like any other startup
-// procedure: (function start () { ... })();
-function nameStartupFunctions (file) {
-    const edits = [];
-    for (const statement of file.statements) {
-        if (!ts.isExpressionStatement(statement) || !ts.isCallExpression(statement.expression)) continue;
-        const {expression, arguments: args} = statement.expression;
-        let callee = expression;
-        while (ts.isParenthesizedExpression(callee)) callee = callee.expression;
-        if (!ts.isFunctionExpression(callee) && !ts.isArrowFunction(callee) || callee.modifiers || callee.asteriskToken ||
-            callee.parameters.length || args.length || !ts.isBlock(callee.body)) continue;
-        const refersToItself = node => node.kind === ts.SyntaxKind.ThisKeyword ||
-            ts.isIdentifier(node) && node.text === callee.name?.text ||
-            Boolean(ts.forEachChild(node, child => refersToItself(child) || undefined));
-        if (refersToItself(callee.body)) continue;
-        const symbol = 'bwStartup' + edits.length / 2;
-        edits.push({start: statement.getStart(file), end: callee.body.getStart(file), text: `function ${symbol} () `},
-            {start: callee.body.end, end: statement.end, text: ` ${symbol}();`});
-    }
-    return edits;
-}
-
-// Give each of several top-level values its own statement.
-function splitDeclarations (file) {
-    const edits = [];
-    const visit = node => {
-        const {declarations} = ts.isVariableStatement(node) ? node.declarationList : {declarations: []};
-        if (declarations.length < 2) return;
-        const keywords = file.text.slice(node.getStart(file), declarations[0].getStart(file));
-        for (const [index, declaration] of declarations.entries()) {
-            if (index) edits.push({start: declarations[index - 1].end, end: declaration.getStart(file), text: '; ' + keywords});
-        }
-    };
-    for (const statement of file.statements) {
-        visit(statement);
-        if (ts.isModuleDeclaration(statement) && statement.body && ts.isModuleBlock(statement.body)) statement.body.statements.forEach(visit);
-    }
-    return edits;
-}
-
-// A namespace sprite starts as undefined and is created where its declaration stands.
-function splitNamespaceSprites (file) {
-    const edits = [];
-    for (const statement of file.statements) {
-        if (!ts.isModuleDeclaration(statement) || !statement.body || !ts.isModuleBlock(statement.body)) continue;
-        for (const member of statement.body.statements) {
-            if (!ts.isVariableStatement(member) || member.declarationList.declarations.length !== 1) continue;
-            const list = member.declarationList, [{name: id, type, initializer}] = list.declarations;
-            if (!ts.isIdentifier(id) || type && type.getText(file) !== 'Sprite' || !initializer ||
-                !ts.isCallExpression(initializer) || !SPRITE_CREATORS.has(initializer.expression.getText(file)) ||
-                !(list.flags & (ts.NodeFlags.Let | ts.NodeFlags.Const))) continue;
-            const start = list.getStart(file);
-            edits.push({start, end: start + (list.flags & ts.NodeFlags.Const ? 5 : 3), text: 'let'},
-                {start: id.end, end: type ? type.end : id.end, text: `: Sprite; ${id.text}`});
-        }
-    }
-    return edits;
-}
-
-// A constant that holds a function is a procedure once its declaration has run. Startup code that
-// could reach it earlier stops in PXT, so such a constant keeps its authored form.
-function nameConstantFunctions (file) {
-    const functions = new Map(), identifiers = [], called = new Set(), edits = [];
-    const visit = node => {
-        if (ts.isFunctionDeclaration(node) && node.name) functions.set(node.name.text, [...functions.get(node.name.text) ?? [], node]);
-        if (ts.isIdentifier(node)) identifiers.push(node);
-        // A call used as a statement drops its result, as a callback does.
-        if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && !ts.isExpressionStatement(node.parent)) {
-            called.add(node.expression.text);
-        }
-        ts.forEachChild(node, visit);
-    };
-    visit(file);
-    const reachedBefore = position => {
-        const reached = new Set(identifiers.filter(id => id.pos < position).map(id => id.text));
-        for (const id of reached) {
-            for (const {pos, end} of functions.get(id) ?? []) {
-                for (const inner of identifiers) if (inner.pos >= pos && inner.end <= end) reached.add(inner.text);
-            }
-        }
-        return reached;
-    };
-    const name = statement => {
-        if (!ts.isVariableStatement(statement) || statement.declarationList.declarations.length !== 1 ||
-            !(statement.declarationList.flags & ts.NodeFlags.Const)) return;
-        const [{name: id, type, initializer: value}] = statement.declarationList.declarations;
-        if (!ts.isIdentifier(id) || type || !value || !ts.isArrowFunction(value) && !ts.isFunctionExpression(value) ||
-            value.name || value.modifiers || value.asteriskToken || value.typeParameters ||
-            file.text[value.parameters.pos - 1] !== '(' || reachedBefore(statement.getStart(file)).has(id.text)) return;
-        const {body} = value;
-        edits.push({start: statement.declarationList.getStart(file), end: value.parameters.pos - 1, text: `function ${id.text} `});
-        if (value.equalsGreaterThanToken) {
-            const arrow = value.equalsGreaterThanToken;
-            edits.push({start: arrow.getStart(file), end: arrow.end, text: ''});
-        }
-        const [open, close] = ts.isBlock(body) ? ['', ''] : [called.has(id.text) ? '{ return ' : '{ ', '; }'];
-        if (open) edits.push({start: body.getStart(file), end: body.getStart(file), text: open});
-        edits.push({start: body.end, end: statement.end, text: close});
-    };
-    for (const statement of file.statements) {
-        name(statement);
-        if (ts.isModuleDeclaration(statement) && statement.body && ts.isModuleBlock(statement.body)) statement.body.statements.forEach(name);
-    }
-    return edits;
-}
-
-// A namespace list written as plain numbers is a number list.
-function nameNamespaceNumberLists (file) {
-    const edits = [];
-    for (const statement of file.statements) {
-        if (!ts.isModuleDeclaration(statement) || !statement.body || !ts.isModuleBlock(statement.body)) continue;
-        for (const member of statement.body.statements) {
-            if (!ts.isVariableStatement(member)) continue;
-            for (const {name: id, type, initializer} of member.declarationList.declarations) {
-                if (ts.isIdentifier(id) && !type && initializer && ts.isArrayLiteralExpression(initializer) &&
-                    initializer.elements.length && initializer.elements.every(item => ts.isNumericLiteral(item) ||
-                        ts.isPrefixUnaryExpression(item) && item.operator === ts.SyntaxKind.MinusToken &&
-                        ts.isNumericLiteral(item.operand))) edits.push({start: id.end, end: id.end, text: ': number[]'});
-            }
-        }
-    }
-    return edits;
-}
-
-// Programs ask the scene which sprites follow another one through its own list:
-// let list = game.currentScene().followingSprites; if (!list || !list.some(el => el.self == sprite)) ...
-const FOLLOWING_QUERY = 'sprites.__isFollowing';
-function nameFollowingQueries (file) {
-    const edits = [];
-    const following = (node, list) => {
-        if (!ts.isCallExpression(node) || node.expression.getText(file) !== list + '.some' || node.arguments.length !== 1) return null;
-        const [test] = node.arguments;
-        if (!ts.isArrowFunction(test) || test.parameters.length !== 1 || !ts.isBinaryExpression(test.body)) return null;
-        const {left, operatorToken, right} = test.body;
-        return [ts.SyntaxKind.EqualsEqualsToken, ts.SyntaxKind.EqualsEqualsEqualsToken].includes(operatorToken.kind) &&
-            left.getText(file) === test.parameters[0].name.getText(file) + '.self' && ts.isIdentifier(right) &&
-            right.text !== test.parameters[0].name.getText(file) ? right : null;
-    };
-    const visit = node => {
-        ts.forEachChild(node, visit);
-        if (!ts.isVariableStatement(node) || !ts.isBlock(node.parent) || node.declarationList.declarations.length !== 1) return;
-        const [{name: id, initializer}] = node.declarationList.declarations;
-        const next = node.parent.statements[node.parent.statements.indexOf(node) + 1];
-        if (!ts.isIdentifier(id) || initializer?.getText(file) !== 'game.currentScene().followingSprites' ||
-            !next || !ts.isIfStatement(next) || !ts.isBinaryExpression(next.expression)) return;
-        const {left, operatorToken, right} = next.expression;
-        const denied = operatorToken.kind === ts.SyntaxKind.BarBarToken;
-        if (!denied && operatorToken.kind !== ts.SyntaxKind.AmpersandAmpersandToken ||
-            left.getText(file) !== (denied ? '!' : '') + id.text || denied && !(ts.isPrefixUnaryExpression(right) &&
-            right.operator === ts.SyntaxKind.ExclamationToken)) return;
-        const sprite = following(denied ? right.operand : right, id.text);
-        let uses = 0;
-        const count = item => {
-            if (ts.isIdentifier(item) && item.text === id.text) uses++;
-            ts.forEachChild(item, count);
-        };
-        count(node.parent);
-        if (!sprite || uses !== 3) return;
-        edits.push({start: node.getStart(file), end: node.end, text: ''}, {start: next.expression.getStart(file),
-            end: next.expression.end, text: `${denied ? '!' : ''}${FOLLOWING_QUERY}(${sprite.text})`});
-    };
-    visit(file);
-    return edits;
-}
-
-// Give a function passed by name the callback form that the event lowering reads.
-function wrapNamedHandlers (file) {
-    const declared = new Map(), functions = new Map(), edits = [];
-    const declare = node => {
-        if ((ts.isFunctionDeclaration(node) || ts.isVariableDeclaration(node) || ts.isParameter(node)) &&
-            node.name && ts.isIdentifier(node.name)) {
-            declared.set(node.name.text, (declared.get(node.name.text) ?? 0) + 1);
-            if (ts.isFunctionDeclaration(node) && node.body && (node.parent === file || ts.isModuleBlock(node.parent))) functions.set(node.name.text, node);
-        }
-        ts.forEachChild(node, declare);
-    };
-    declare(file);
-    const visit = node => {
-        ts.forEachChild(node, visit);
-        if (!ts.isCallExpression(node)) return;
-        const api = node.expression.getText(file);
-        if (!NAMED_HANDLER_EVENTS.has(api) && !['info.onCountdownEnd', 'info.onLifeZero'].includes(api) &&
-            !(api.endsWith('.onEvent') && buttonTarget(api.slice(0, -'.onEvent'.length)))) return;
-        const handler = node.arguments.at(-1);
-        if (!handler || !ts.isIdentifier(handler) || declared.get(handler.text) !== 1) return;
-        const named = functions.get(handler.text);
-        // A namespace hands over its own functions by their short names.
-        if (named && named.parent !== file && !ts.findAncestor(node, parent => parent === named.parent)) return;
-        const parameters = named?.parameters;
-        if (!parameters || parameters.length > 2 || parameters.some(parameter => parameter.dotDotDotToken)) return;
-        const names = parameters.map((parameter, index) => 'bwHandlerValue' + index).join(', ');
-        edits.push({start: handler.getStart(file), end: handler.end,
-            text: `function (${names}) { ${handler.text}(${names}) }`});
-    };
-    visit(file);
-    return editedSource(file, edits);
-}
-
-const PLAYBACK_MODES = new Map([['UntilDone', '0'], ['InBackground', '1'], ['LoopingInBackground', '2']]);
-const FINISH_CALLS = new Set(['game.over', 'game.gameOver', 'game.gameOverPlayerWin']);
-const STARTUP_WAIT = /^(?:pause|pauseUntil|control\.waitMicros|game\.(?:splash|ask\w*|show\w+|waitAnyButton)|story\.\w+|music\.play\w*)$/;
-
-const SCORE_WAIT = /^(?:pause|pauseUntil|control\.waitMicros|game\.(?:splash|ask\w*|show\w+|waitAnyButton)|story\.\w+|music\.(?:playMelody|playTone|rest)|.+\.playUntilDone)$/;
-
-// Whether a piece of source can suspend, looking through calls to the project's procedures.
-function waitingSource (file, procedures) {
-    const waits = (node, seen = new Set()) => {
-        if (ts.isCallExpression(node)) {
-            const api = node.expression.getText(file);
-            if (SCORE_WAIT.test(api) || api === 'music.play' &&
-                node.arguments[1]?.getText(file) === 'music.PlaybackMode.UntilDone') return true;
-            const body = procedures.get(api)?.body;
-            if (body && !seen.has(api) && waits(body, seen.add(api))) return true;
-        }
-        return Boolean(ts.forEachChild(node, child => waits(child, seen) || undefined));
-    };
-    return waits;
-}
-
-// Give the waiting arguments of a procedure call their own statements, in the same order:
-// menu(choice(), size(), hero) becomes { const a = choice(); const b = size(); menu(a, b, hero) }.
-function liftWaitingArguments (file) {
-    const procedures = new Map(), edits = [];
-    for (const statement of file.statements.flatMap(item =>
-        ts.isModuleDeclaration(item) && item.body && ts.isModuleBlock(item.body) ? [...item.body.statements] : [item])) {
-        if (ts.isFunctionDeclaration(statement) && statement.name && statement.body) procedures.set(statement.name.text, statement);
-    }
-    const waits = waitingSource(file, procedures);
-    const constant = node => ts.isNumericLiteral(node) || ts.isStringLiteralLike(node) ||
-        [ts.SyntaxKind.TrueKeyword, ts.SyntaxKind.FalseKeyword, ts.SyntaxKind.NullKeyword].includes(node.kind);
-    let count = 0;
-    const unusedName = () => {
-        let id;
-        do id = 'bwArgument' + ++count; while (file.text.includes(id));
-        return id;
-    };
-    const visit = node => {
-        ts.forEachChild(node, visit);
-        if (ts.isIfStatement(node)) {
-            let test = node.expression;
-            while (ts.isParenthesizedExpression(test) || ts.isPrefixUnaryExpression(test) &&
-                test.operator === ts.SyntaxKind.ExclamationToken) test = test.expression ?? test.operand;
-            if (!ts.isCallExpression(test) || !ts.isIdentifier(test.expression) || !procedures.has(test.expression.text) ||
-                !waits(test)) return;
-            const id = unusedName(), start = node.getStart(file);
-            const listed = ts.isSourceFile(node.parent) || ts.isBlock(node.parent) || ts.isModuleBlock(node.parent);
-            edits.push({start, end: start, text: `${listed ? '' : '{ '}const ${id} = ${test.getText(file).replace(/\s*\n\s*/g, ' ')}; `},
-                {start: test.getStart(file), end: test.end, text: id});
-            if (!listed) edits.push({start: node.end, end: node.end, text: ' }'});
-            return;
-        }
-        if (!ts.isExpressionStatement(node) || !ts.isCallExpression(node.expression)) return;
-        const {expression, arguments: args} = node.expression;
-        if (!ts.isIdentifier(expression) || !procedures.has(expression.text)) return;
-        const lifted = args.map(argument => ts.isCallExpression(argument) && ts.isIdentifier(argument.expression) &&
-            procedures.has(argument.expression.text) && waits(argument));
-        const last = lifted.lastIndexOf(true);
-        if (last < 0 || args.slice(0, last).some((argument, index) => !lifted[index] && !constant(argument))) return;
-        const names = args.map((_, index) => {
-            return lifted[index] ? unusedName() : null;
-        });
-        const start = node.getStart(file);
-        // The names are unique, so a statement list needs no block around them.
-        const listed = ts.isSourceFile(node.parent) || ts.isBlock(node.parent) || ts.isModuleBlock(node.parent);
-        edits.push({start, end: start, text: (listed ? '' : '{ ') + args.flatMap((argument, index) =>
-            lifted[index] ? [`const ${names[index]} = ${argument.getText(file).replace(/\s*\n\s*/g, ' ')}; `] : []).join('')});
-        args.forEach((argument, index) => {
-            if (lifted[index]) edits.push({start: argument.getStart(file), end: argument.end, text: names[index]});
-        });
-        if (!listed) edits.push({start: node.end, end: node.end, text: ' }'});
-    };
-    visit(file);
-    return editedSource(file, edits);
-}
-
-// PXT runs a score handler inside the call that sets the score. Give a project whose
-// handlers wait its own score setter, so those handlers lower as waiting procedures.
-function installWaitingScoreHandlers (file) {
-    const registrations = [], writes = [], procedures = new Map();
-    let otherPlayers = false;
-    const collect = node => {
-        if (ts.isCallExpression(node)) {
-            const api = node.expression.getText(file);
-            if (api === 'info.onScore') registrations.push(node);
-            if (api === 'info.setScore' || api === 'info.changeScoreBy') writes.push(node);
-            otherPlayers ||= /^info\.player\d\.(?:onScore|setScore|changeScoreBy)$/.test(api);
-        }
-        if (ts.isFunctionDeclaration(node) && node.name) procedures.set(node.name.text, node);
-        ts.forEachChild(node, collect);
-    };
-    collect(file);
-    if (!registrations.length || otherPlayers || writes.some(({arguments: args}) => args.length !== 1)) return null;
-    const waits = waitingSource(file, procedures);
-    const handlers = [];
-    let waiting = false;
-    for (const registration of registrations) {
-        const [threshold, handler] = registration.arguments;
-        if (registration.arguments.length !== 2 || registration.parent.parent !== file) return null;
-        const value = Number(threshold.getText(file));
-        const inline = (ts.isFunctionExpression(handler) || ts.isArrowFunction(handler)) &&
-            ts.isBlock(handler.body) && !handler.parameters.length;
-        const named = ts.isIdentifier(handler) && procedures.get(handler.text);
-        if (!Number.isFinite(value) || !inline && !(named?.parent === file && !named.parameters.length)) return null;
-        waiting ||= waits(inline ? handler.body : named);
-        handlers.push({registration, handler, inline, value});
-    }
-    if (!waiting) return null;
-    const unique = base => {
-        while (file.text.includes(base)) base += '_';
-        return base;
-    };
-    const setter = unique('bwSetScore'), state = unique('bwScoreHandler'), procedure = unique('bwRunScoreHandler');
-    // A second handler for the same score replaces the first one in its place.
-    const thresholds = [...new Set(handlers.map(({value}) => value))];
-    const edits = [{start: 0, end: 0, text: thresholds.map((_, index) => `let ${state}${index} = 0; `).join('')}];
-    handlers.forEach(({registration, handler, inline, value}, index) => {
-        const start = registration.getStart(file), install = `${state}${thresholds.indexOf(value)} = ${index + 1}; function ${procedure}${index + 1} () `;
-        if (inline) edits.push({start, end: handler.body.getStart(file), text: install}, {start: handler.body.end, end: registration.end, text: ''});
-        else edits.push({start, end: registration.end, text: `${install}{ ${handler.text}() }`});
-    });
-    for (const {expression, arguments: [amount]} of writes) {
-        const change = expression.getText(file) === 'info.changeScoreBy';
-        edits.push({start: expression.getStart(file), end: expression.end, text: setter});
-        if (change) edits.push({start: amount.getStart(file), end: amount.getStart(file), text: 'info.score() + ('},
-            {start: amount.end, end: amount.end, text: ')'});
-    }
-    const dispatch = thresholds.map((value, slot) =>
-        `if (previous < ${value} && info.score() >= ${value} || previous > ${value} && info.score() <= ${value}) { ${handlers.flatMap((entry, index) =>
-            entry.value === value ? [`if (${state}${slot} == ${index + 1}) { ${procedure}${index + 1}() }`] : []).join(' else ')} }`);
-    edits.push({start: file.text.length, end: file.text.length,
-        text: `\nfunction ${setter} (value: number) { const previous = info.score(); info.setScore(value); ${dispatch.join(' ')} }\n`});
-    return editedSource(file, edits);
-}
-
-// PXT replaces its whole ending with a game over handler: the first call that ends
-// the game runs the handler like a procedure, the program continues, and later
-// calls do nothing. Write that procedure out, so its statements lower as usual.
-function installGameOverHandler (file, refuse) {
-    const apis = new Map(), procedures = new Map();
-    const collect = node => {
-        if (ts.isCallExpression(node)) {
-            const api = node.expression.getText(file);
-            apis.set(api, [...(apis.get(api) ?? []), node]);
-        }
-        if (ts.isFunctionDeclaration(node) && node.name) procedures.set(node.name.text, node);
-        ts.forEachChild(node, collect);
-    };
-    collect(file);
-    const registrations = apis.get('game.onGameOver');
-    if (!registrations) return null;
-    const [registration] = registrations;
-    const position = file.statements.findIndex(statement =>
-        ts.isExpressionStatement(statement) && statement.expression === registration);
-    const handler = registration.arguments[0];
-    if (registrations.length > 1 || position < 0 || registration.arguments.length !== 1 ||
-        !handler || !(ts.isFunctionExpression(handler) || ts.isArrowFunction(handler)) ||
-        !ts.isBlock(handler.body) || handler.parameters.length > 1 ||
-        handler.parameters[0] && !ts.isIdentifier(handler.parameters[0].name)) {
-        refuse(registration, 'Register one Arcade game over handler with a function at the top level.');
-    }
-    for (const player of [2, 3, 4]) {
-        const call = [...apis].find(([api]) => api.startsWith(`info.player${player}.`) || api.startsWith('mp.'));
-        if (call) refuse(call[1][0], 'Use an Arcade game over handler in a single-player game.');
-    }
-    // An ending before the registration would show the usual result screen.
-    const seen = new Set();
-    const checkEarlier = node => {
-        if (ts.isFunctionLike(node)) return;
-        if (ts.isCallExpression(node)) {
-            const api = node.expression.getText(file);
-            if (FINISH_CALLS.has(api) || STARTUP_WAIT.test(api)) {
-                refuse(node, 'Register the Arcade game over handler before startup code that waits or ends the game.');
-            }
-            const procedure = procedures.get(api);
-            if (procedure?.body && !seen.has(api)) {
-                seen.add(api);
-                checkEarlier(procedure.body);
-            }
-        }
-        ts.forEachChild(node, checkEarlier);
-    };
-    file.statements.slice(0, position).forEach(checkEarlier);
-    const unique = base => {
-        while (file.text.includes(base)) base += '_';
-        return base;
-    };
-    const ended = unique('bwGameIsOver'), finish = unique('bwGameOver');
-    const edits = [{start: 0, end: 0, text: `let ${ended} = false; `}];
-    for (const api of FINISH_CALLS) {
-        for (const call of apis.get(api) ?? []) {
-            const [first, second] = call.arguments;
-            if (api === 'game.over' && second && !/^effects\.\w+$/.test(second.getText(file))) {
-                refuse(second, 'Name the ending effect with an effects constant.');
-            }
-            const win = api === 'game.gameOverPlayerWin' ? 'true' : first ? null : 'false';
-            edits.push({start: call.expression.getStart(file), end: call.expression.end, text: finish});
-            if (win) edits.push({start: first?.getStart(file) ?? call.end - 1, end: first?.end ?? call.end - 1, text: win});
-            else if (second) edits.push({start: first.end, end: call.end - 1, text: ''});
-        }
-    }
-    // PXT also ends a game through the handler when lives or time run out.
-    const defaults = ['LifeZero', 'CountdownEnd'].flatMap(event => {
-        const authored = [...(apis.get('info.on' + event) ?? []), ...(apis.get('info.player1.on' + event) ?? [])];
-        const nested = authored.find(call => call.parent.parent !== file);
-        if (nested) refuse(nested, 'Register this Arcade handler at the top level beside a game over handler.');
-        const used = event === 'LifeZero' ? /^info\.(?:player1\.)?(?:setLife|changeLifeBy)$/ :
-            /^info\.(?:startCountdown|changeCountdownBy)$/;
-        return authored.length || ![...apis.keys()].some(api => used.test(api)) ? [] :
-            [`info.on${event}(function () { ${finish}(false) })`];
-    });
-    const win = handler.parameters[0]?.name.text ?? unique('bwGameWon');
-    edits.push({start: registration.getStart(file), end: handler.body.getStart(file) + 1,
-        text: [...defaults, `function ${finish} (${win}: boolean) { if (${ended}) return; ${ended} = true; `].join('; ')});
-    edits.push({start: handler.body.end - 1, end: registration.end, text: '}'});
-    return editedSource(file, edits);
-}
-
-// Pinned PXT leaves a declaration that nothing uses out of a build, unless its
-// initializer has an effect. Find uses by name, so that any mention in live code
-// keeps a declaration. A library without startup code has no uses to start from
-// and stays whole.
-// TypeScript's codes for unknown names, unknown namespaces and members, and duplicate declarations.
-const UNUSED_NAME_ERRORS = new Set([2300, 2304, 2393, 2451, 2503, 2552, 2694, 2724]);
-const EXTENSION_NAMES = ['statusbars', 'StatusBarKind', 'StatusBarFlag', 'StatusBarSprite', 'textsprite', 'TextSprite', 'timer'];
-
-function unusedDeclarations (file) {
-    const roots = [], declarations = [];
-    const constant = node => !node || ts.isLiteralExpression(node) || [ts.SyntaxKind.TrueKeyword,
-        ts.SyntaxKind.FalseKeyword, ts.SyntaxKind.NullKeyword].includes(node.kind) ||
-        ts.isPrefixUnaryExpression(node) && ts.isNumericLiteral(node.operand) ||
-        ts.isArrayLiteralExpression(node) && node.elements.every(constant);
-    const isStatic = member => Boolean(ts.getCombinedModifierFlags(member) & ts.ModifierFlags.Static);
-    const removable = statement => ts.isFunctionDeclaration(statement) || ts.isInterfaceDeclaration(statement) ||
-        ts.isTypeAliasDeclaration(statement) ||
-        ts.isEnumDeclaration(statement) && statement.members.every(member => constant(member.initializer)) ||
-        ts.isClassDeclaration(statement) && statement.members.every(member =>
-            !ts.isPropertyDeclaration(member) || !isStatic(member) || constant(member.initializer));
-    const collect = statements => {
-        for (const statement of statements) {
-            if (ts.isModuleDeclaration(statement)) {
-                let {body} = statement;
-                while (body && ts.isModuleDeclaration(body)) ({body} = body);
-                if (body?.statements) collect(body.statements);
-            } else if (statement.name && removable(statement)) {
-                declarations.push({node: statement, names: [statement.name.text]});
-            } else if (ts.isVariableStatement(statement) && statement.declarationList.declarations.every(declaration =>
-                ts.isIdentifier(declaration.name) && constant(declaration.initializer))) {
-                declarations.push({node: statement,
-                    names: statement.declarationList.declarations.map(declaration => declaration.name.text)});
-            } else {
-                roots.push(statement);
-            }
-        }
-    };
-    collect(file.statements);
-    if (!roots.some(statement => ts.isExpressionStatement(statement) || ts.isIfStatement(statement) ||
-        ts.isIterationStatement(statement, false) || ts.isBlock(statement) || ts.isSwitchStatement(statement))) return [];
-    const mentioned = new Set(['toString']);
-    let unused = declarations;
-    const mention = node => {
-        if (ts.isIdentifier(node) || ts.isStringLiteralLike(node)) mentioned.add(node.text);
-        ts.forEachChild(node, child => {
-            if (ts.isClassDeclaration(node) && ts.isMethodDeclaration(child) && ts.isIdentifier(child.name)) {
-                unused.push({node: child, names: [child.name.text]});
-            } else {
-                mention(child);
-            }
-        });
-    };
-    roots.forEach(mention);
-    for (let changed = true; changed;) {
-        changed = false;
-        const candidates = unused;
-        unused = [];
-        for (const candidate of candidates) {
-            if (candidate.names.some(id => mentioned.has(id))) {
-                changed = true;
-                mention(candidate.node);
-            } else {
-                unused.push(candidate);
-            }
-        }
-    }
-    return unused.map(({node}) => node).sort((left, right) => left.pos - right.pos);
-}
-
-// Pinned PXT leaves unused code out of the build but still checks it. Find a name
-// there that is unknown or declared twice. Types are not checked.
-function unusedNameError (file, unused, dependencies) {
-    const packages = new Set();
-    const include = id => {
-        if (packages.has(id) || !Object.hasOwn(sdkDeclarations, id)) return;
-        packages.add(id);
-        sdkDeclarations[id].dependencies.forEach(include);
-    };
-    ['device', ...Object.keys(dependencies ?? {})].forEach(include);
-    let declarations = [...packages].map(id => sdkDeclarations[id].declarations).join('\n');
-    if (Object.entries(dependencies ?? {}).some(([id, spec]) => !packages.has(id) && isArcadeHostDependency(id, spec))) {
-        for (const id of EXTENSION_NAMES) declarations += ` declare let ${id}: any; declare interface ${id} {}`;
-    }
-    const sources = new Map([['sdk.d.ts', declarations], ['project.ts', file.text]].map(([id, text]) =>
-        [id, ts.createSourceFile(id, text, ts.ScriptTarget.Latest, true)]));
-    const program = ts.createProgram([...sources.keys()], {noLib: true, noResolve: true, types: []}, {
-        getSourceFile: id => sources.get(id),
-        getDefaultLibFileName: () => 'lib.d.ts',
-        writeFile: () => {},
-        getCurrentDirectory: () => '',
-        getCanonicalFileName: id => id,
-        useCaseSensitiveFileNames: () => true,
-        getNewLine: () => '\n',
-        fileExists: id => sources.has(id),
-        readFile: id => sources.get(id)?.text
-    });
-    // The generated SDK classes list no static members.
-    const unknownMember = ({code, messageText}) => {
-        const match = code === 2339 && ts.flattenDiagnosticMessageText(messageText, ' ').match(/on type 'typeof (\w+)'/);
-        return match && !declarations.includes(`class ${match[1]} {}`);
-    };
-    return program.getSemanticDiagnostics(sources.get('project.ts')).find(diagnostic =>
-        (UNUSED_NAME_ERRORS.has(diagnostic.code) || unknownMember(diagnostic)) &&
-        unused.some(node => diagnostic.start >= node.pos && diagnostic.start < node.end));
-}
+const ENUM_OPERATIONS = {
+    '<<': (left, right) => left << right,
+    '>>': (left, right) => left >> right,
+    '>>>': (left, right) => left >>> right,
+    '|': (left, right) => left | right,
+    '&': (left, right) => left & right,
+    '^': (left, right) => left ^ right,
+    '+': (left, right) => left + right,
+    '-': (left, right) => left - right,
+    '*': (left, right) => left * right
+};
 
 export function lowerArcadeProbe (source, filename = 'game.ts', projectFiles = null) {
     return lowerArcadeProbeResult(source, filename, projectFiles).code;
@@ -974,17 +91,19 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
     }
     let file = ts.createSourceFile(filename, combined, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
     const originalFile = file;
-    let numericClasses, records, normalizedClasses, inferredTypes, renamedLocals, liftedArguments, scoreHandlers, gameOverHandler, wrappedHandlers;
+    let flatNamespaces, numericClasses, records, normalizedClasses, inferredTypes, renamedLocals, buttonArguments, liftedArguments, scoreHandlers, gameOverHandler, wrappedHandlers;
     const sourceLocation = position => {
         position = wrappedHandlers?.originalOffset(position) ?? position;
         position = gameOverHandler?.originalOffset(position) ?? position;
         position = scoreHandlers?.originalOffset(position) ?? position;
         position = liftedArguments?.originalOffset(position) ?? position;
+        position = buttonArguments?.originalOffset(position) ?? position;
         position = renamedLocals?.originalOffset(position) ?? position;
         position = inferredTypes?.originalOffset(position) ?? position;
         position = normalizedClasses?.originalOffset(position) ?? position;
         position = records?.originalOffset(position) ?? position;
         position = numericClasses?.originalOffset(position) ?? position;
+        position = flatNamespaces?.originalOffset(position) ?? position;
         const {line, character} = originalFile.getLineAndCharacterOfPosition(position);
         const segment = segments.findLast(entry => entry.firstLine <= line);
         return segment.authoredLocation?.(position - segment.firstOffset) ??
@@ -1025,6 +144,11 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
         };
         checkSevenseg(file);
     }
+    flatNamespaces = editedSource(file, lowerNamespaces(ts, file, refuse,
+        {declarations: packageDeclarations(projectDependencies), reserved: SDK_NAMES}) ?? []);
+    if (flatNamespaces) {
+        file = ts.createSourceFile(filename, flatNamespaces.source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+    }
     numericClasses = restoreNumericClasses(file);
     if (numericClasses) {
         file = ts.createSourceFile(filename, numericClasses.source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
@@ -1043,13 +167,18 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
     }
     inferredTypes = editedSource(file, [...nameInferredTypes(ts, file), ...nameStartupFunctions(file),
         ...splitDeclarations(file), ...splitNamespaceSprites(file), ...nameConstantFunctions(file),
-        ...nameNamespaceNumberLists(file), ...nameFollowingQueries(file), ...expandListUpdates(file)]);
+        ...nameNamespaceNumberLists(file), ...nameFollowingQueries(file), ...expandListUpdates(file),
+        ...nameRandomPicks(ts, file)]);
     if (inferredTypes) {
         file = ts.createSourceFile(filename, inferredTypes.source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
     }
     renamedLocals = renameShadowedLocals(file);
     if (renamedLocals) {
         file = ts.createSourceFile(filename, renamedLocals.source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+    }
+    buttonArguments = editedSource(file, captureButtonArguments(ts, file, buttonTarget));
+    if (buttonArguments) {
+        file = ts.createSourceFile(filename, buttonArguments.source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
     }
     liftedArguments = liftWaitingArguments(file);
     if (liftedArguments) {
@@ -1179,7 +308,7 @@ export function lowerArcadeProbeResult (source, filename = 'game.ts', projectFil
     const actionAnimations = new Map();
     const emittedAnimations = new Map();
     const functions = new Map();
-    const sdkNames = new Set(['ControllerDimension', 'scene', 'sprites', 'controller', 'music', 'game', 'img', 'assets', 'hex', 'tiles', 'tilemap', 'animation', 'Math', 'TileScale', 'TileDirection', 'screen', 'info', 'SpriteKind', 'SpriteFlag', 'CameraProperty', 'CollisionDirection', 'randint', 'ControllerButtonEvent', 'BackgroundAlignment', 'statusbars', 'StatusBarKind', 'StatusBarFlag', 'StatusBarSprite', 'mp', 'MultiplayerState', 'textsprite']);
+    const sdkNames = new Set(SDK_NAMES);
     const reserved = new Set(sdkNames);
     const sequenceSlots = [];
     const randomness = new WeakMap();
@@ -2026,6 +1155,25 @@ game_continue_after_tile_move(${resume});`));
         return rows;
     };
     let declaredLegacySpriteKinds = false;
+    // The value of a constant enum initializer, or null.
+    const enumConstant = (node, key) => {
+        if (ts.isParenthesizedExpression(node)) return enumConstant(node.expression, key);
+        if (ts.isNumericLiteral(node)) return Number(node.text);
+        if (ts.isPrefixUnaryExpression(node)) {
+            const value = enumConstant(node.operand, key);
+            return value === null ? null : ({[ts.SyntaxKind.MinusToken]: -value, [ts.SyntaxKind.PlusToken]: value,
+                [ts.SyntaxKind.TildeToken]: ~value})[node.operator] ?? null;
+        }
+        if (ts.isBinaryExpression(node)) {
+            const left = enumConstant(node.left, key), right = enumConstant(node.right, key);
+            const operate = ENUM_OPERATIONS[ts.tokenToString(node.operatorToken.kind)];
+            return left === null || right === null || !operate ? null : operate(left, right);
+        }
+        const mode = /^music\.PlaybackMode\.(\w+)$/.exec(name(node))?.[1];
+        const earlier = ts.isIdentifier(node) ? enumValues.get(key + '.' + node.text) :
+            mode ? PLAYBACK_MODES.get(mode) : enumValues.get(name(node));
+        return earlier === undefined ? null : Number(earlier === 'INT32_MIN' ? -2147483648 : earlier);
+    };
     const declareEnum = (statement, namespace = null) => {
         const key = namespace ? namespace + '.' + statement.name.text : statement.name.text;
         const exported = statement.modifiers?.some(modifier => modifier.kind === ts.SyntaxKind.ExportKeyword);
@@ -2047,20 +1195,44 @@ game_continue_after_tile_move(${resume});`));
         reserved.add(key);
         numericEnums.add(key);
         let nextValue = 0;
+        // JavaScript calculates bit operations in 32 bits, as this evaluation does.
+        const constant = node => {
+            node = unwrapHandler(node);
+            if (ts.isNumericLiteral(node)) return Number(node.text);
+            if (ts.isIdentifier(node) || ts.isPropertyAccessExpression(node)) {
+                const earlier = ts.isIdentifier(node) && enumValues.get(key + '.' + node.text) || enumValues.get(name(node));
+                return earlier === 'INT32_MIN' ? -2147483648 : earlier === undefined ? NaN : Number(earlier);
+            }
+            if (ts.isPrefixUnaryExpression(node)) {
+                const value = constant(node.operand);
+                if (Number.isNaN(value)) return NaN;
+                return node.operator === ts.SyntaxKind.MinusToken ? -value : node.operator === ts.SyntaxKind.TildeToken ? ~value : NaN;
+            }
+            if (!ts.isBinaryExpression(node)) return NaN;
+            const left = constant(node.left), right = constant(node.right);
+            if (Number.isNaN(left) || Number.isNaN(right)) return NaN;
+            switch (node.operatorToken.kind) {
+            case ts.SyntaxKind.LessThanLessThanToken: return left << right;
+            case ts.SyntaxKind.GreaterThanGreaterThanToken: return left >> right;
+            case ts.SyntaxKind.BarToken: return left | right;
+            case ts.SyntaxKind.AmpersandToken: return left & right;
+            case ts.SyntaxKind.CaretToken: return left ^ right;
+            case ts.SyntaxKind.PlusToken: return left + right;
+            case ts.SyntaxKind.MinusToken: return left - right;
+            case ts.SyntaxKind.AsteriskToken: return left * right;
+            }
+            return NaN;
+        };
         for (const member of statement.members) {
             if (!ts.isIdentifier(member.name)) refuse(member.name, 'Use an identifier for each Arcade enum member.');
             const memberName = key + '.' + member.name.text;
             const init = member.initializer;
             if (init) {
-                const negative = ts.isPrefixUnaryExpression(init) && init.operator === ts.SyntaxKind.MinusToken;
-                const literal = negative ? init.operand : init;
-                const mode = /^music\.PlaybackMode\.(\w+)$/.exec(name(literal))?.[1];
-                const earlier = ts.isIdentifier(literal) ? enumValues.get(key + '.' + literal.text) :
-                    mode ? PLAYBACK_MODES.get(mode) : enumValues.get(name(literal));
-                if (!ts.isNumericLiteral(literal) && earlier === undefined) {
-                    refuse(init, 'Initialize each Arcade enum member with an integer literal or an earlier enum member.');
+                const value = enumConstant(init, key);
+                if (value === null) {
+                    refuse(init, 'Initialize each Arcade enum member with an integer constant or an earlier enum member.');
                 }
-                nextValue = Number(earlier === 'INT32_MIN' ? -2147483648 : earlier ?? literal.text) * (negative ? -1 : 1);
+                nextValue = value;
             }
             if (!Number.isInteger(nextValue) || nextValue < -2147483648 || nextValue > 2147483647 ||
                 enumValues.has(memberName)) refuse(member, 'Use a unique enum member with a signed 32-bit value.');
@@ -2786,7 +1958,10 @@ game_continue_after_tile_move(${resume});`));
             const code = list.type === TEXT_LIST ? effect : effect + '.' + field;
             return kind === 'BOOLEAN' ? {type, code: `(${code} == ARCADE_BOOLEAN_TRUE)`, booleanCell: code} : {type, code};
         }
-        const code = sequence([target, index], [list, {type: 'number', code: integerExpression(index, scope)}],
+        // An image list has no item at a fractional index.
+        const fractional = list.type === IMAGE_LIST && !source.remove && coordinateOperand(index, scope);
+        const code = sequence([target, index], [list, {type: 'number', code: fractional ?
+            `arcade_list_index(${coordinateExpression(index, scope)})` : integerExpression(index, scope)}],
             ([receiver, offset]) => source.remove ?
                 `game_list_remove_at(${receiver}, ${offset}, __FILE__, __LINE__).${field}` :
                 readListItem(list.type, receiver, offset, field));
@@ -3483,6 +2658,12 @@ game_continue_after_tile_move(${resume});`));
 
     function coordinateExpression (node, scope) {
         if (isScrollOffsetCall(node, scope)) return scrollOffset(node, scope);
+        // A rounded number inside fractional arithmetic can exceed 32 bits or be NaN.
+        const rounding = ts.isCallExpression(node) && /^Math\.(floor|ceil)$/.exec(name(node.expression))?.[1];
+        if (rounding && !scope.has('Math') && !functions.has(name(node.expression)) && node.arguments.length === 1 &&
+            coordinateOperand(node.arguments[0], scope)) {
+            return `${rounding}(${coordinateExpression(node.arguments[0], scope)})`;
+        }
         if (!coordinateOperand(node, scope)) return `(double)(${integerExpression(node, scope)})`;
         if (isRealListRead(node, scope)) return listItem(node, scope, 'real').code;
         if (isRealVariable(node, scope) || values.isUpdate(node) || realProcedureCall(node, scope)) {
@@ -5170,7 +4351,7 @@ if (game_has_ended()) goto arcade_script_end;`;
         if (api === 'console.log' && !scope.has('console') && !functions.has(api)) {
             const [message] = call(form, 1);
             const text = message.kind === ts.SyntaxKind.NullKeyword ? {code: 'u"null"'} :
-                dialogArgument(message, scope, 'console_log', true, 128, false, textSpriteLiteral);
+                dialogArgument(message, scope, 'console_log', true, 128, false, textSpriteLiteral, Boolean(spriteIdentity(message, scope)));
             const invoke = `game_console_log(${text.code});`;
             return text.setup ? body([text.setup, invoke]) : invoke;
         }
@@ -6479,7 +5660,8 @@ if (game_has_ended()) goto arcade_script_end;`;
                 if (!node && parameter.initializer) {
                     const value = parameter.initializer;
                     const numeric = type === 'number' || type === 'real';
-                    const literal = (numeric && (ts.isNumericLiteral(value) || values.isNegativeNumberLiteral(value))) ||
+                    const literal = (numeric && (ts.isNumericLiteral(value) || values.isNegativeNumberLiteral(value) ||
+                        numericEnumMember(value, globals) !== undefined)) ||
                         (type === 'boolean' && [ts.SyntaxKind.TrueKeyword, ts.SyntaxKind.FalseKeyword].includes(value.kind)) ||
                         ((type === 'text' || type === IMAGE_REFERENCE) && value.kind === ts.SyntaxKind.NullKeyword);
                     if (!literal) refuse(value, 'Use a number or boolean literal or a null string or Image for an Arcade parameter default.');

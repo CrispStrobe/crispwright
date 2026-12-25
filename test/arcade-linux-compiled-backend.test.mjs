@@ -2,10 +2,11 @@
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {existsSync} from 'node:fs';
-import {mkdtemp, readFile, rm} from 'node:fs/promises';
+import {mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import test from 'node:test';
+import {fileURLToPath} from 'node:url';
 import {
     buildCompiledProgram, compileCompiledRuntime, hasEntryPoint, translateArcadeProject
 } from '../scripts/probes/arcade-linux-aot/compiled/build.mjs';
@@ -28,6 +29,8 @@ test('A project of declarations alone has no entry point', () => {
     assert.equal(hasEntryPoint(project('class Pet { name = make() }\nenum Kind { A }')), false);
     assert.equal(hasEntryPoint(project('scene.setBackgroundColor(3)')), true);
     assert.equal(hasEntryPoint(project('', {'more.ts': 'namespace tools {\n    let art = image.create(2, 2)\n}'})), true);
+    // The MakeCode editor writes the .g.ts files; they only register artwork.
+    assert.equal(hasEntryPoint(project('', {'images.g.ts': 'namespace myImages {\n    helpers._registerFactory("image", name => null)\n}'})), false);
     assert.equal(hasEntryPoint(project('', {'types.d.ts': 'declare function start (): void'})), false);
     const python = main => ({'pxt.json': JSON.stringify({files: ['main.py'], preferredEditor: 'pyprj'}), 'main.py': main});
     assert.equal(hasEntryPoint(python('# notes only\n')), false);
@@ -75,7 +78,7 @@ browserEvents.MouseLeft.onEvent(browserEvents.MouseButtonEvent.Pressed, (x, y) =
     }
 });
 
-test('Exceptions, long argument lists and pins follow the simulator', {skip, timeout: 600000}, async () => {
+test('Exceptions, long argument lists, pins and radio follow the simulator', {skip, timeout: 600000}, async () => {
     const directory = await mkdtemp(join(tmpdir(), 'bw-arcade-compiled-'));
     try {
         const names = Array.from({length: 20}, (_, index) => `n${index}`);
@@ -97,15 +100,92 @@ function sum (${names.map(name => `${name}: number`).join(', ')}) { return ${nam
 let caught = 0
 game.onUpdate(() => { try { [1, 2, 3].forEach(n => { if (n == 2) throw n }) } catch (e) { caught++ } })
 pins.pinByCfg(76)
+radio.setGroup(7)
+radio.onReceivedNumber(() => { caught = -1000 })
+radio.sendNumber(1)
 pause(200)
 throw [guarded(), nested(), sum(${names.map((_, index) => index).join(', ')}), caught > 3, pins.pinByCfg(76) == null].join(" ")
 `;
-        const c = await translateArcadeProject(project(main));
+        const c = await translateArcadeProject(project(main, {}, {device: '*', radio: '*'}));
         const {elfPath, work} = await buildCompiledProgram(c, join(directory, 'build'), compileCompiledRuntime(directory));
         const result = spawnSync(elfPath, ['--probe', work, 'wait=400'], {encoding: 'utf8', timeout: 20000,
             env: {...process.env, SDL_VIDEODRIVER: 'dummy', SDL_AUDIODRIVER: 'dummy', XDG_DATA_HOME: directory}});
         assert.equal(result.status, 1);
         assert.match(result.stderr, /unhandled exception: deep axyb 190 true true/);
+    } finally {
+        await rm(directory, {recursive: true, force: true});
+    }
+});
+
+test('Sensors, serial, I2C, encoders and servos answer as the simulator does', {skip, timeout: 600000}, async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'bw-arcade-compiled-'));
+    try {
+        const main = pin => `
+namespace userconfig {
+    export const PIN_A0 = 100
+    export const PIN_TX = 101
+    export const PIN_RX = 102
+}
+let events = 0
+const tx = pins.pinByCfg(DAL.CFG_PIN_TX), rx = pins.pinByCfg(DAL.CFG_PIN_RX), a0 = pins.pinByCfg(${pin})
+input.onLightConditionChanged(LightCondition.Dark, () => events++)
+input.onLoudSound(() => events += 10)
+a0.onPulsed(PulseValue.High, () => events += 100)
+const wire = serial.createSerial(tx, rx, 77).serialDevice
+const wheel = encoders.createRotaryEncoder(a0, rx)
+wheel.onChanged(() => events += 1000)
+new servos.PinServo(a0 as any).setAngle(30)
+control.raiseEvent(17, LightCondition.Dark)
+pause(100)
+throw [input.lightLevel(), input.soundLevel(), input.temperature(TemperatureUnit.Celsius),
+    input.temperature(TemperatureUnit.Fahrenheit), wire.read(), wire == serial.createSerial(tx, rx, 78).serialDevice,
+    pins.i2cReadBuffer(16, 4).length, wheel.position(), a0.pulseIn(PulseValue.High), events].join(" ")
+`;
+        const packages = ['device', 'lightsensor', 'microphone', 'thermometer', 'serial', 'rotary-encoder', 'servo', 'edge-connector'];
+        const dependencies = Object.fromEntries(packages.map(name => [name, '*']));
+        const runtime = compileCompiledRuntime(directory);
+        for (const [pin, expected] of [
+            ['DAL.CFG_PIN_A0', /unhandled exception: 128 128 128 262 -1 true 0 0 500 1$/m],
+            // This board has no such pin.
+            ['76', /onEvent/]
+        ]) {
+            const c = await translateArcadeProject(project(main(pin), {}, dependencies));
+            const {elfPath, work} = await buildCompiledProgram(c, join(directory, `build-${pin.slice(-2)}`), runtime);
+            const result = spawnSync(elfPath, ['--probe', work, 'wait=400'], {encoding: 'utf8', timeout: 20000,
+                env: {...process.env, SDL_VIDEODRIVER: 'dummy', SDL_AUDIODRIVER: 'dummy', XDG_DATA_HOME: directory}});
+            assert.equal(result.status, 1);
+            assert.match(result.stderr, expected);
+        }
+    } finally {
+        await rm(directory, {recursive: true, force: true});
+    }
+});
+
+test('A project is built from PXT output unless the caller or a refusal chooses the source lowerer', {skip, timeout: 600000}, async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'bw-arcade-backend-'));
+    try {
+        const manifest = join(directory, 'pxt.json');
+        const build = async (name, ...options) => {
+            const output = join(directory, name);
+            const result = spawnSync(process.execPath, ['--no-warnings',
+                fileURLToPath(new URL('../scripts/probes/arcade-linux-aot/build.mjs', import.meta.url)), manifest, output, ...options],
+            {encoding: 'utf8'});
+            const lowered = result.status === 0 && (await readFile(join(output, 'game.c'), 'utf8')).includes('arcade_start');
+            return {status: result.status, stderr: result.stderr, backend: result.status === 0 ? lowered ? 'source' : 'compiled' : null};
+        };
+        for (const [name, text] of Object.entries(project('scene.setBackgroundColor(3)'))) await writeFile(join(directory, name), text);
+        assert.deepEqual(await build('default'), {status: 0, stderr: '', backend: 'compiled'});
+        assert.deepEqual(await build('source', '--backend=source'), {status: 0, stderr: '', backend: 'source'});
+        assert.equal((await build('unknown', '--backend=other')).status, 2);
+
+        // PXT rejects the type; the source lowerer does not need it.
+        await writeFile(join(directory, 'main.ts'), 'let unused: string = 3\nscene.setBackgroundColor(3)');
+        const fallback = await build('fallback');
+        assert.equal(fallback.backend, 'source');
+        assert.match(fallback.stderr, /Pinned PXT rejects this project:\nmain\.ts:1:.*\nUsing the source lowerer instead\./);
+        const refused = await build('compiled', '--backend=compiled');
+        assert.equal(refused.status, 1);
+        assert.match(refused.stderr, /Pinned PXT rejects this project/);
     } finally {
         await rm(directory, {recursive: true, force: true});
     }

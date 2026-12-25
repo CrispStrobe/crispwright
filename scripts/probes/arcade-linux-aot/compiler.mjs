@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url';
 
 export const hostDirectory = dirname(fileURLToPath(import.meta.url));
 
-export function compilerConfig () {
+export function compilerConfig (runtimeDirectory = hostDirectory) {
     if (process.platform !== 'linux') throw new Error('This probe builds Linux executables.');
     const cc = process.env.BW_ARCADE_PROBE_CC || 'cc';
     const prefix = process.env.BW_ARCADE_PROBE_SDL_PREFIX;
@@ -19,5 +19,5 @@ export function compilerConfig () {
         ...[...new Set([triplet, multiarch])].map(target => '-I' + join(prefix, 'usr/include', target))
     ] : sdlFlags('--cflags');
     const libraries = prefix ? ['-l:libSDL2-2.0.so.0'] : sdlFlags('--libs');
-    return {cc, flags: ['-std=c11', '-O2', '-Wall', '-Wextra', '-Werror', '-I' + hostDirectory, ...includes], libraries};
+    return {cc, flags: ['-std=c11', '-O2', '-Wall', '-Wextra', '-Werror', '-I' + runtimeDirectory, ...includes], libraries};
 }

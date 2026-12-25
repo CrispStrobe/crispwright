@@ -37,6 +37,12 @@ export const isArcadeIgnoredPackage = (name, spec) => spec === '*' && (HOST_PACK
 export const isArcadeSourceExtension = (name, spec) =>
     spec === '*' ? SDK_SOURCE_PACKAGES.has(name) : typeof spec === 'string' && Boolean(lockEntry(spec));
 
+/** The lock entry behind a GitHub dependency, with the dependencies of its own manifest. */
+export function lockedExtension (spec) {
+    const entry = lockEntry(spec);
+    return entry && {...entry, dependencies: JSON.parse(readLocked(entry, 'pxt.json')).dependencies || {}};
+}
+
 export const extensionFile = (entry, name) => join(extensionCache(), entry.commit,
     createHash('sha256').update(`${entry.repo}/${name}`).digest('hex'));
 

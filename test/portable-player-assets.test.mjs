@@ -102,3 +102,29 @@ test('a missing file or a wrong hash is not asked for again', async t => {
         assert.equal(requests, 1);
     }
 });
+
+test('a file GitHub keeps refusing comes from the mirror of the same commit', async t => {
+    const root = await mkdtemp(join(tmpdir(), 'portable-player-test-'));
+    t.after(() => rm(root, {recursive: true, force: true}));
+    const commit = 'a'.repeat(40);
+    const config = {
+        label: 'Test player',
+        sourceUrl: name => `https://raw.githubusercontent.com/owner/repo/${commit}/src/${name}`,
+        files: {'worker.js': sha('content')}
+    };
+    const stage = async (directory, mirrored) => {
+        const requests = [];
+        await stagePinnedBrowserAssets(join(root, directory), config, async url => {
+            requests.push(new URL(url));
+            return requests.at(-1).hostname === 'cdn.jsdelivr.net' ? mirrored() : new Response(null, {status: 503});
+        }, async () => {}).finally(() => { stage.requests = requests; });
+    };
+    await stage('assets', () => new Response('content'));
+    assert.equal(await readFile(join(root, 'assets', 'worker.js'), 'utf8'), 'content');
+    assert.equal(stage.requests.length, 2);
+    assert.equal(stage.requests[1].pathname, `/gh/owner/repo@${commit}/src/worker.js`);
+    // The mirror is held to the same hash, and its own refusal does not end the retries.
+    await assert.rejects(stage('changed', () => new Response('other')), /SHA-256 mismatch/);
+    await assert.rejects(stage('refused', () => new Response(null, {status: 403})), /HTTP 503/);
+    assert.equal(stage.requests.length, 7);
+});
