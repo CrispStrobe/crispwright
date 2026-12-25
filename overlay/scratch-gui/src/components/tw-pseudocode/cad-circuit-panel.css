@@ -14,8 +14,11 @@
 
 .statusGlyph { display: none; }
 :global([data-cad-ribbon-compact]) .toolbar button { padding-inline: 7px; }
-:global([data-cad-ribbon-compact]) .toolbar :global(.bw-compact-project-title),
 :global([data-cad-ribbon-compact]) .toolbar button .toolbarText { display: none; }
+/* A wide window has room for the project title beside the narrow buttons. */
+@media (max-width: 1399px) {
+    :global([data-cad-ribbon-compact]) .toolbar :global(.bw-compact-project-title) { display: none; }
+}
 :global([data-cad-ribbon-compact]) .toolbar .status {
     display: inline-flex;
     align-items: center;
