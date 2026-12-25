@@ -5345,6 +5345,46 @@ These forms stay refused with an exact diagnostic:
   as null, and three corpus projects stop at startup for that reason
 - procedures added to an SDK namespace such as `Math` or `sprites`
 
+### Compiled backend audit
+
+Two changes landed together: locked extension packages with stored sounds, and the
+compiled backend for projects that the source lowerer refuses.
+
+The audit verified all 1,199 archived input hashes. Native smoke passed for 840
+projects: 673 through the source lowerer and 167 through the compiled backend. No
+prior pass was lost and all 657 prior frame-hash sets matched. 295 projects are empty
+programs, which do not count as passes. 64 still fail: 36 in lowering, 9 while the
+project is read and 19 at run time. Nearly all of the 36 are projects that pinned PXT
+rejects as well.
+
+The 183 new passes were also played for 300 frames over six seconds with 10 button
+presses, next to pinned offline PXT. A comparison ends where a program calls
+`control.reset()`, because the PXT test page does not start again.
+
+Through the compiled backend, 178 of the 183 matched PXT on every compared frame:
+
+- `my-company-my/Patatas` and `Elko-Utopia/boss-rush-v1-0-17` differ in the first
+  frame only.
+- `clampert/create-a-music-player` crashes the PXT test page, so there is no comparison.
+- `Ferni-45/github-repository` stops in PXT after one frame with a null error.
+- The South Hills battleship game stops with the same kind of error in both, after
+  100 frames.
+
+16 of the 183 use the source lowerer when built normally. Seven matched on every
+compared frame, and `clampert/create-a-music-player` has no comparison. The other
+eight have known differences:
+
+- Six show different decimals in the countdown on most frames after it starts:
+  five copies of Chase the Pizza and `clampert/time-flies`. The two clocks are a few
+  milliseconds apart. Up to eight frames per project also change one frame early or
+  late.
+- `moniqx4/wakanda-forever` differs in three frames: a dialog closes and its cursor
+  blinks one frame apart.
+- `WeCodeMakeCode/breathing-circles-good` passes the smoke test, but matched no frame.
+  Its opening question appears on the white background that the program just set; PXT
+  still shows black there. The program then stops when its instructions open, because
+  the source lowerer limits a string to 128 characters.
+
 ## Packed image literals and procedure parameters
 
 `image.ofBuffer(hex…)` accepts literal packed Arcade artwork. The Linux

@@ -75,6 +75,7 @@ function assetPackSource (packageFiles, config, namespace) {
         const {'*': defaults = {}, ...entries} = JSON.parse(packageFiles[file]);
         names.clear();
         for (const [key, entry] of Object.entries(entries)) {
+            // gate-shapes-allow: this makes PXT's short constant name; repeated names get a number, none is dropped.
             const base = identifier(entry.displayName || (entry.id || key).split('.').at(-1));
             let name = base;
             for (let suffix = 2; names.has(name); suffix++) name = base + suffix;
