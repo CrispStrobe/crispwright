@@ -16,10 +16,11 @@ const project = (main, more = {}, dependencies = {device: '*'}) => ({
     'main.ts': main,
     ...more
 });
-const probeReady = () => process.platform === 'linux' &&
+const ready = process.platform === 'linux' &&
     existsSync(new URL('../packages/scratch-gui/static/makecode/arcade/pxtworker.js', import.meta.url)) &&
     // gate-shapes-allow: the build finds SDL the same way, and the Linux package job fails if a test skips.
     (process.env.BW_ARCADE_PROBE_SDL_PREFIX || spawnSync('pkg-config', ['--exists', 'sdl2']).status === 0);
+const skip = ready ? false : 'needs Linux, SDL2 and the pinned MakeCode Arcade runtime';
 
 test('A project of declarations alone has no entry point', () => {
     assert.equal(hasEntryPoint(project('')), false);
@@ -37,7 +38,7 @@ test('Text that is not a PXT program is refused', () => {
     assert.throws(() => translateCompiledProgram('alert(1);'), {name: 'CompiledProgramError'});
 });
 
-test('A program the source lowerer cannot express runs from PXT output', {skip: !probeReady(), timeout: 600000}, async () => {
+test('A program the source lowerer cannot express runs from PXT output', {skip, timeout: 600000}, async () => {
     const directory = await mkdtemp(join(tmpdir(), 'bw-arcade-compiled-'));
     try {
         // A generic function, a closure that outlives its caller and a map of lists.
@@ -74,7 +75,7 @@ browserEvents.MouseLeft.onEvent(browserEvents.MouseButtonEvent.Pressed, (x, y) =
     }
 });
 
-test('Exceptions, long argument lists and pins follow the simulator', {skip: !probeReady(), timeout: 600000}, async () => {
+test('Exceptions, long argument lists and pins follow the simulator', {skip, timeout: 600000}, async () => {
     const directory = await mkdtemp(join(tmpdir(), 'bw-arcade-compiled-'));
     try {
         const names = Array.from({length: 20}, (_, index) => `n${index}`);
