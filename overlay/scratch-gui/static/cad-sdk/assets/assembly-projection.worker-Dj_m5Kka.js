@@ -1,4 +1,4 @@
-const At = {
+const Et = {
   "Aiming yaw servo": "Servo für die horizontale Ausrichtung",
   "Swivel spreader servo": "Drehservo für die Lasttraverse",
   "Purchased Feather controller clearance": "Bauraum für den gekauften Feather-Controller",
@@ -178,7 +178,7 @@ const At = {
   "Preview position Z (mm)": "Vorschauposition Z (mm)",
   "Expand simulation controls": "Simulationssteuerung ausklappen",
   "Minimize simulation controls": "Simulationssteuerung minimieren"
-}, Et = {
+}, Kt = {
   "Expected a finite number": "Eine endliche Zahl wird erwartet",
   "Text construction budget exceeded": "Budget für die Texterstellung überschritten",
   "Source assertion failed: {0}": "Zusicherung im Quelltext fehlgeschlagen: {0}",
@@ -211,7 +211,7 @@ const At = {
   "Solid or hole": "Körper oder Bohrung",
   "Union subtracts hole shapes from solid shapes": "Vereinigen zieht Bohrungen von Körpern ab",
   "Printable solid": "Druckbarer Körper",
-  "Random values use the repeatable Brickwright generator; seeded sequences differ from OpenSCAD. Unseeded calls use seed 1.": "Zufallswerte verwenden den wiederholbaren Brickwright-Generator; Folgen mit Startwert unterscheiden sich von OpenSCAD. Aufrufe ohne Startwert verwenden 1.",
+  "Random values use the repeatable CrispCAD generator; seeded sequences differ from OpenSCAD. Unseeded calls use seed 1.": "Zufallswerte verwenden den wiederholbaren CrispCAD-Generator; Folgen mit Startwert unterscheiden sich von OpenSCAD. Aufrufe ohne Startwert verwenden 1.",
   "at most 256 code values are supported": "Höchstens 256 Codewerte werden unterstützt",
   "Choose a valid surface": "Wählen Sie eine gültige Fläche",
   "This driven rotation is too complex for surface placement": "Diese parametergesteuerte Drehung ist für die Flächenplatzierung zu komplex",
@@ -253,7 +253,7 @@ const At = {
   "Expanded include tokens exceed the existing 8192-token limit": "Die erweiterten Includes überschreiten die Grenze von 8192 Tokens",
   "Drag a thumbnail onto the grid or a face.": "Vorschaubild auf das Raster oder eine Fläche ziehen.",
   "Drag onto a face, or tap a shape then its destination.": "Auf eine Fläche ziehen oder erst die Form und dann das Ziel antippen."
-}, Bt = {
+}, Tt = {
   "This source draft belongs to another project": "Dieser Quelltextentwurf gehört zu einem anderen Projekt",
   "Both GUI and source changed the same value in “{0}”. Resolve it before merging.": "Oberfläche und Quelltext haben denselben Wert in „{0}“ geändert. Lösen Sie den Konflikt vor dem Zusammenführen.",
   "Merge GUI changes": "Oberflächenänderungen zusammenführen",
@@ -318,7 +318,7 @@ const At = {
   "Model preview ready. No history entry was created.": "Modellvorschau bereit. Es wurde kein Verlaufseintrag erstellt.",
   "Read the current design source with stable object IDs and the current history revision.": "Aktuellen Modellquelltext mit stabilen Objektkennungen und der aktuellen Verlaufsrevision lesen.",
   "Preflight and apply a complete declarative design edit as one saved history step.": "Eine vollständige deklarative Modelländerung prüfen und als einen gespeicherten Verlaufsschritt anwenden."
-}, Tt = {
+}, Ct = {
   "Model type": "Modelltyp",
   "All models": "Alle Modelle",
   "Preview unavailable": "Keine Vorschau verfügbar",
@@ -387,7 +387,7 @@ const At = {
   "Inserted with provenance. File could not be cached for offline reuse.": "Mit Herkunftsnachweis eingefügt. Die Datei konnte nicht zur Offline-Nutzung zwischengespeichert werden.",
   "Model inserted with provenance; viewport refresh failed. Close this panel to inspect the editor status.": "Modell mit Herkunftsnachweis eingefügt; die Ansicht konnte nicht aktualisiert werden. Dieses Fenster schließen und den Editorstatus prüfen.",
   "Catalogue exceeds 4 MiB": "Katalog überschreitet 4 MiB"
-}, Ct = {
+}, Bt = {
   "Drive width (mm)": "Antriebsbreite (mm)",
   Cube: "Würfel",
   "Edge length (mm)": "Kantenlänge (mm)",
@@ -421,7 +421,7 @@ const At = {
   "Loft needs matching planar XY sections ordered along Z": "Ein Loft benötigt passende ebene XY-Querschnitte in Z-Reihenfolge",
   "Loft sections must be simple and have consistent winding": "Loft-Querschnitte dürfen sich nicht selbst schneiden und müssen gleich ausgerichtet sein",
   "Loft exceeds the section or vertex budget": "Der Loft überschreitet das Querschnitts- oder Eckpunktlimit",
-  "Random samples use Brickwright’s generator and are fixed in the imported snapshot.": "Zufallswerte verwenden den Generator von Brickwright und bleiben im importierten Modell fest.",
+  "Random samples use CrispCAD’s generator and are fixed in the imported snapshot.": "Zufallswerte verwenden den Generator von CrispCAD und bleiben im importierten Modell fest.",
   "Unseeded random calls use a source-derived stream for reproducible imports.": "Zufallsaufrufe ohne Startwert verwenden für reproduzierbare Importe einen aus dem Quelltext abgeleiteten Zahlenstrom.",
   "Assertion failed": "Zusicherung fehlgeschlagen",
   "Assertion requires condition and value": "Die Zusicherung erfordert eine Bedingung und einen Wert",
@@ -429,8 +429,6 @@ const At = {
   "Assertion messages are archived; failures use a generic diagnostic.": "Meldungen von Zusicherungen werden archiviert; Fehler verwenden eine allgemeine Diagnose.",
   "OpenSCAD construction nesting exceeds 32": "Die OpenSCAD-Konstruktion ist mehr als 32 Ebenen tief verschachtelt",
   "Unbound animation time uses $t=0; motion is not retained.": "Nicht gebundene Animationszeit verwendet $t=0; Bewegung bleibt nicht erhalten.",
-  "Tapers: frustum(bottom, top, height[,segments]). Convex hull: hull(a,...). empty() contributes no solid.": "Kegelstümpfe: frustum(unten, oben, höhe[,segmente]). Konvexe Hülle: hull(a,...). empty() trägt keinen Körper bei.",
-  "Control flow: choose(condition, thenShape, elseShape), forRange(index,start,end,step,shape), forValues(index,[values],shape). Scalar conditions use comparisons, &&, ||, ! and condition ? a : b.": "Kontrollfluss: choose(bedingung, dannKörper, sonstKörper), forRange(index,start,ende,schritt,körper), forValues(index,[werte],körper). Skalare Bedingungen verwenden Vergleiche, &&, ||, ! und bedingung ? a : b.",
   "Loop exceeds 64 values": "Die Schleife überschreitet 64 Werte",
   "Loop step must be nonzero": "Die Schrittweite der Schleife darf nicht null sein",
   "Code evaluation budget exceeded": "Budget für die Codeauswertung überschritten",
@@ -450,7 +448,6 @@ const At = {
   "Duplicate JSCAD parameter definition": "Doppelte JSCAD-Parameterdefinition",
   "JSCAD parameter “{0}” is outside its declared range": "Der JSCAD-Parameter „{0}“ liegt außerhalb seines festgelegten Bereichs",
   "Converted JSCAD construction: {0}": "Konvertierte JSCAD-Konstruktion: {0}",
-  "Polygon extrusion: extrude(height, [[x,y], ...]). The outline closes automatically and must not intersect itself.": "Polygonextrusion: extrude(height, [[x,y], ...]). Der Umriss wird automatisch geschlossen und darf sich nicht selbst schneiden.",
   "Convert supported OpenSCAD, JSCAD or native CAD source without changing the model.": "Unterstützten OpenSCAD-, JSCAD- oder nativen CAD-Quellcode konvertieren, ohne das Modell zu ändern.",
   "JavaScript syntax parsing for the bounded JSCAD converter": "JavaScript-Syntaxanalyse für den begrenzten JSCAD-Konverter",
   "Choose openscad, jscad or cadcode as the input format": "Wählen Sie openscad, jscad oder cadcode als Eingabeformat",
@@ -511,7 +508,6 @@ const At = {
   "expression must contain 1–1024 characters": "Ein Ausdruck muss 1–1024 Zeichen enthalten",
   "Conversion notes": "Konvertierungshinweise",
   "Conversion notes ({0})": "Konvertierungshinweise ({0})",
-  "Source converted. Preview before creating.": "Quelltext konvertiert. Vor dem Erstellen die Vorschau prüfen.",
   "Unsupported bundled font outline": "Nicht unterstützte Kontur einer mitgelieferten Schrift",
   "Planar Minkowski operation exceeds the pair budget": "Die ebene Minkowski-Operation überschreitet das Limit für Elementpaare",
   "Offset corner exceeds the miter budget": "Die Versatzecke überschreitet das Gehrungslimit",
@@ -526,12 +522,10 @@ const At = {
   "Cylinder rounding must be smaller than its radius and half its height": "Die Zylinderabrundung muss kleiner als der Radius und die halbe Höhe sein",
   "Elliptical sector needs at least one angular segment": "Der elliptische Sektor benötigt mindestens ein Winkelsegment",
   "Negative elliptical angles are not supported": "Negative elliptische Winkel werden nicht unterstützt"
-}, Kt = {
+}, Ft = {
   "Unknown code example": "Unbekanntes Codebeispiel",
   "Code examples": "Codebeispiele",
   "Load example": "Beispiel laden",
-  "Choose an example…": "Beispiel auswählen…",
-  "Example loaded. Preview or apply to check its geometry.": "Beispiel geladen. Vorschau anzeigen oder anwenden, um die Geometrie zu prüfen.",
   Fine: "Fein",
   "Fine adjustments": "Feine Anpassungen",
   "One-tenth-speed movement and finer transform increments. Hold Shift for temporary precision.": "Bewegung mit einem Zehntel der Geschwindigkeit und feinere Transformationsschritte. Für vorübergehende Präzision die Umschalttaste halten.",
@@ -543,7 +537,7 @@ const At = {
   "Version details": "Versionsdetails",
   "Source code": "Quellcode",
   "Report an issue": "Problem melden",
-  "Three.js, Manifold and original Brickwright components. Full credits and bundled licence texts are available in the sections above.": "Three.js, Manifold und eigene Brickwright-Komponenten. Vollständige Quellenangaben und mitgelieferte Lizenztexte stehen in den Bereichen oben.",
+  "Three.js, Manifold and original CrispCAD components. Full credits and bundled licence texts are available in the sections above.": "Three.js, Manifold und eigene CrispCAD-Komponenten. Vollständige Quellenangaben und mitgelieferte Lizenztexte stehen in den Bereichen oben.",
   "Browser build": "Browser-Version",
   Unavailable: "Nicht verfügbar",
   "Includes local changes": "Enthält lokale Änderungen",
@@ -608,13 +602,7 @@ const At = {
   "Import source…": "Quellcode importieren…",
   "Export source…": "Quellcode exportieren…",
   "Import CAD source": "CAD-Quellcode importieren",
-  "Source export format": "Quellcode-Exportformat",
-  "CAD Script (editable)": "CAD Script (bearbeitbar)",
-  "OpenSCAD (evaluated snapshot)": "OpenSCAD (ausgewerteter Stand)",
-  "JSCAD (evaluated snapshot)": "JSCAD (ausgewerteter Stand)",
   "OpenSCAD subset converted. Round-surface tessellation may differ. Preview before creating.": "Unterstützte OpenSCAD-Teilmenge konvertiert. Die Netzaufteilung runder Flächen kann abweichen. Vor dem Erstellen die Vorschau prüfen.",
-  "Source loaded. Preview or apply to check its geometry.": "Quellcode geladen. Vorschau anzeigen oder anwenden, um die Geometrie zu prüfen.",
-  "Source exported. The model and its history are unchanged.": "Quellcode exportiert. Modell und Verlauf bleiben unverändert.",
   "Extrusion profile exceeds 256 points": "Das Extrusionsprofil überschreitet 256 Punkte",
   "Extrusion profile needs at least three points": "Das Extrusionsprofil benötigt mindestens drei Punkte",
   "Extrusion profile has zero area": "Das Extrusionsprofil hat keinen Flächeninhalt",
@@ -642,6 +630,12 @@ const At = {
   "JSCAD conversion is an evaluated snapshot; keep the original source for parametric edits.": "Die JSCAD-Konvertierung ist ein ausgewerteter Stand; bewahren Sie den ursprünglichen Quellcode für parametrische Änderungen auf.",
   "Multiple JSCAD outputs are combined into one rigid body in the code editor.": "Mehrere JSCAD-Ausgaben werden im Code-Editor zu einem Starrkörper zusammengefasst.",
   "Only whole-output JSCAD colours are retained in conversion metadata; face colours are not converted.": "Nur JSCAD-Farben für vollständige Ausgaben bleiben in den Konvertierungsmetadaten erhalten; Farben einzelner Flächen werden nicht konvertiert.",
+  "Two-finger scrolling": "Scrollen mit zwei Fingern",
+  "Soft shadows": "Weiche Schatten",
+  On: "Ein",
+  "Where bodies meet and in their corners, once the view stands still.": "Wo Körper sich berühren und in ihren Ecken, sobald die Ansicht stillsteht.",
+  "Model follows the fingers": "Modell folgt den Fingern",
+  Reversed: "Umgekehrt",
   "Camera controls": "Kamerasteuerung",
   "Pinch to zoom. Tinkercad: scroll to zoom, Shift-scroll to pan, Alt-scroll to orbit. Fusion: two-finger swipe to pan, Shift-swipe to orbit. Right-drag orbits; Shift-right-drag, middle-drag or Space-left-drag pans.": "Zum Zoomen zwei Finger zusammen- oder auseinanderziehen. Tinkercad: Scrollen zoomt, Umschalt-Scrollen verschiebt, Alt-Scrollen dreht die Ansicht. Fusion: Wischen mit zwei Fingern verschiebt, Umschalt-Wischen dreht. Ziehen mit rechts dreht; Umschalt-rechts, Mitteltaste oder Leertaste-links verschiebt die Ansicht."
 }, Pt = {
@@ -709,7 +703,7 @@ const At = {
   "Restored iteration {0}": "Version {0} wiederhergestellt",
   "Set mass override": "Massenüberschreibung festlegen",
   "Clear mass override": "Massenüberschreibung zurücksetzen"
-}, Ft = {
+}, Mt = {
   "Project actions": "Projektaktionen",
   "New project": "Neues Projekt",
   "Open project": "Projekt öffnen",
@@ -830,7 +824,7 @@ const At = {
   "Based on nominal threaded length; end runouts are trimmed": "Bezogen auf die Nenngewindelänge; die Ausläufe an den Enden werden beschnitten",
   "Apply thread redesign": "Gewindeauslegung anwenden",
   "Rebuild a resized screw at a chosen pitch or turns per start, resetting its local scale as one saved edit.": "Eine skalierte Schraube mit gewählter Steigung oder Windungszahl pro Gang als einen gespeicherten Schritt neu aufbauen und ihre lokale Skalierung zurücksetzen."
-}, Mt = {
+}, Rt = {
   "An edge length match refers to a missing edge.": "Eine Kantenlängenbeziehung verweist auf eine fehlende Kante.",
   "Match lengths between straight edges.": "Gleiche die Längen gerader Kanten ab.",
   "Invalid region edge length match.": "Ungültige Kantenlängenbeziehung in der Region.",
@@ -1156,6 +1150,11 @@ const At = {
   Linear: "Linear",
   Circular: "Kreisförmig",
   "Pattern axis": "Musterachse",
+  "Gap between copies (mm)": "Abstand zwischen den Kopien (mm)",
+  "Select a Cube": "Einen Würfel auswählen",
+  "Release cube edges": "Würfelkanten entkoppeln",
+  "Part of the app could not be loaded. It may have been updated while it was open: save the project and restart.": "Ein Teil der App konnte nicht geladen werden. Vielleicht wurde sie aktualisiert, während sie offen war: das Projekt speichern und neu starten.",
+  "Enter a length or a formula.": "Eine Länge oder eine Formel eingeben.",
   "Total instances": "Gesamtanzahl",
   "Spacing (mm)": "Abstand (mm)",
   "Center {0} (mm)": "Mittelpunkt {0} (mm)",
@@ -1590,18 +1589,11 @@ const At = {
   "CAD code source": "CAD-Quellcode",
   "Language reference": "Sprachreferenz",
   "Preview of the coded solid": "Vorschau des programmierten Körpers",
-  "Preview the code to check the solid.": "Zeigen Sie den Code als Vorschau an, um den Körper zu prüfen.",
   "Code status": "Codestatus",
   "Preview code": "Codevorschau",
-  "Apply code changes": "Codeänderungen anwenden",
   "Create code object": "Codeobjekt erstellen",
-  "Use source defaults": "Standardwerte des Quellcodes verwenden",
-  "Overrides cleared. Preview to reload parameter controls.": "Überschreibungen gelöscht. Starten Sie die Vorschau, um die Parametersteuerung neu zu laden.",
-  "Parameter changed. Preview or apply to rebuild.": "Parameter geändert. Starten Sie die Vorschau oder wenden Sie die Änderung an, um neu zu erstellen.",
   "Building coded solid…": "Programmierter Körper wird erstellt…",
   "Code accepted.": "Code übernommen.",
-  "Preview ready. The model and its history are unchanged.": "Vorschau bereit. Modell und Verlauf sind unverändert.",
-  "Source changed. Preview or apply to rebuild.": "Quellcode geändert. Starten Sie die Vorschau oder wenden Sie die Änderung an, um neu zu erstellen.",
   "Shape library": "Formenbibliothek",
   Pin: "Anheften",
   Pinned: "Angeheftet",
@@ -1772,7 +1764,6 @@ const At = {
   "{0} body · {1} triangles · {2} mm³": "{0} Körper · {1} Dreiecke · {2} mm³",
   "{0} bodies · {1} triangles · {2} mm³": "{0} Körper · {1} Dreiecke · {2} mm³",
   "Lettering supports 1–24 characters: A–Z, 0–9, spaces, dots and hyphens.": "Beschriftungen unterstützen 1–24 Zeichen: A–Z, 0–9, Leerzeichen, Punkte und Bindestriche.",
-  "Code changed during the build. Preview again.": "Der Code wurde während der Erstellung geändert. Starten Sie die Vorschau erneut.",
   "The code or model changed during preview. Build again.": "Der Code oder das Modell wurde während der Vorschau geändert. Erstellen Sie erneut.",
   "The coded output is unavailable": "Die programmierte Ausgabe ist nicht verfügbar",
   "The model changed while building. Reopen the code editor.": "Das Modell wurde während der Erstellung geändert. Öffnen Sie den Codeeditor erneut.",
@@ -1804,17 +1795,6 @@ const At = {
   "e.g. width / 2": "z. B. width / 2",
   "Parameters applied. Geometry is recomputing; this edit is saved in model history.": "Parameter angewendet. Die Geometrie wird neu berechnet; diese Änderung wird im Modellverlauf gespeichert.",
   "Optional: name dimensions, derive values with + − × / and parentheses, then drive object properties. Use explicit units in sums, e.g. width + 5 mm. cm, m, in, deg and rad are supported.": "Optional: Benennen Sie Maße, leiten Sie Werte mit + − × / und Klammern ab und steuern Sie damit Objekteigenschaften. Verwenden Sie in Summen explizite Einheiten, z. B. width + 5 mm. Unterstützt werden cm, m, in, deg und rad.",
-  "param width: mm = 40;\nlet base = box(width, 30, 5);\nreturn subtract(base, cylinder(3, 20));\n\nUnits: mm, deg, scalar. Arithmetic: + - * / ( ).\nShapes: box(w,d,h), cylinder(r,h[,segments]), sphere(r[,segments]).\nBooleans: union(a,b,...), subtract(base,cut,...), intersect(a,b,...).\nTransforms: move([x,y,z],shape), rotate([x,y,z],shape), scale([x,y,z],shape).\nPattern: repeat(count,[dx,dy,dz],shape). Nest transforms in operation order.\nNamed shapes use let; one final return produces one rigid body.\n// starts a comment. This is CAD Script, not JavaScript or .scad.": `param width: mm = 40;
-let base = box(width, 30, 5);
-return subtract(base, cylinder(3, 20));
-
-Einheiten: mm, deg, scalar. Rechenzeichen: + - * / ( ).
-Formen: box(w,d,h), cylinder(r,h[,segments]), sphere(r[,segments]).
-Boolesche Operationen: union(a,b,...), subtract(base,cut,...), intersect(a,b,...).
-Transformationen: move([x,y,z],shape), rotate([x,y,z],shape), scale([x,y,z],shape).
-Muster: repeat(count,[dx,dy,dz],shape). Transformationen in Operationsreihenfolge verschachteln.
-Benannte Formen verwenden let; ein abschließendes return erzeugt einen starren Körper.
-// beginnt einen Kommentar. Dies ist CAD Script, kein JavaScript oder .scad.`,
   "Core diameter (mm)": "Kerndurchmesser (mm)",
   "Nut height (mm)": "Mutternhöhe (mm)",
   "Thread length (mm)": "Gewindelänge (mm)",
@@ -2008,6 +1988,521 @@ Benannte Formen verwenden let; ein abschließendes return erzeugt einen starren 
   "Sweep a closed profile sketch along a path sketch": "Ein geschlossenes Profil entlang einer Pfadskizze austragen",
   "Create loft": "Loft erstellen",
   "Created loft {0}.": "Loft {0} erstellt.",
+  "Chosen edges": "Gewählte Kanten",
+  "Take off {0}": "{0} abwählen",
+  "The sweep path repeats a point.": "Der Sweep-Pfad enthält einen Punkt doppelt.",
+  "An arc of the sweep path needs three different points that are not in one line.": "Ein Bogen des Sweep-Pfads braucht drei verschiedene Punkte, die nicht auf einer Geraden liegen.",
+  "A sweep path needs at least two points.": "Ein Sweep-Pfad braucht mindestens zwei Punkte.",
+  "The sweep path turns back on itself. Open the corner, or round it with an arc.": "Der Sweep-Pfad kehrt auf sich selbst um. Öffne die Ecke oder runde sie mit einem Bogen.",
+  "Twist and end size need a path without corners. Round its corners first.": "Verdrehung und Endgröße brauchen einen Pfad ohne Ecken. Runde zuerst die Ecken.",
+  "Twist and end size need an open path.": "Verdrehung und Endgröße brauchen einen offenen Pfad.",
+  "The sweep path exceeds 256 segments": "Der Sweep-Pfad hat mehr als 256 Abschnitte",
+  "Sweep options are twist, scale and segments": "Sweep-Optionen sind twist, scale und segments",
+  "A sweep path starts with a point": "Ein Sweep-Pfad beginnt mit einem Punkt",
+  "CAD Script sweep requires document version 88": "sweep in CAD Script erfordert Dokumentversion 88",
+  'Usage: pipe "PathSketch" <diameter mm> [--wall <mm>] [--name "name"].': 'Verwendung: pipe "Pfadskizze" <Durchmesser mm> [--wall <mm>] [--name "Name"].',
+  'Usage: sweep-path "ProfileSketch" "PathSketch" [--twist <deg>] [--scale <factor>] [--name "name"].': 'Verwendung: sweep-path "Profilskizze" "Pfadskizze" [--twist <Grad>] [--scale <Faktor>] [--name "Name"].',
+  Pipe: "Rohr",
+  "Made {0} along {1}.": "{0} entlang {1} erstellt.",
+  "Path sketch {0} has several outlines. Use a sketch with one line or outline.": "Die Pfadskizze {0} hat mehrere Umrisse. Nimm eine Skizze mit einer Linie oder einem Umriss.",
+  "A sketch on a face cannot be used here yet. Draw it on a principal plane or a datum plane.": "Eine Skizze auf einer Fläche geht hier noch nicht. Zeichne sie auf einer Hauptebene oder einer Bezugsebene.",
+  "Give the pipe a diameter in millimetres.": "Gib dem Rohr einen Durchmesser in Millimetern.",
+  "The wall must be thinner than half the diameter.": "Die Wand muss dünner sein als der halbe Durchmesser.",
+  "Draw a path sketch first, then sweep along it.": "Zeichne zuerst eine Pfadskizze, dann den Sweep daran entlang.",
+  "Round pipe": "Rundes Rohr",
+  "Wall (mm)": "Wand (mm)",
+  "Twist (°)": "Verdrehung (°)",
+  "Size at the end (%)": "Größe am Ende (%)",
+  Path: "Pfad",
+  "Evaluated sweep exceeds 200000 faces": "Der berechnete Sweep hat mehr als 200000 Flächen",
+  "The sweep would run through itself at a tight bend or corner. Use a smaller profile, a larger radius or longer straight parts.": "Der Sweep würde an einer engen Biegung oder Ecke durch sich selbst laufen. Nimm ein kleineres Profil, einen größeren Radius oder längere gerade Stücke.",
+  "The sweep would run through itself: its path comes too close to another part of itself.": "Der Sweep würde durch sich selbst laufen: Sein Pfad kommt einem anderen Teil von sich zu nahe.",
+  "A sweep of text, or of an offset, resized or hulled outline, cannot be exported to OpenSCAD or JSCAD. Export STEP or a mesh instead.": "Ein Sweep von Text oder von einem versetzten, skalierten oder umhüllten Umriss lässt sich nicht nach OpenSCAD oder JSCAD exportieren. Exportiere stattdessen STEP oder ein Netz.",
+  "An arc of the outline needs three different points that are not in one line.": "Ein Bogen des Umrisses braucht drei verschiedene Punkte, die nicht auf einer Geraden liegen.",
+  "An outline starts with a point": "Ein Umriss beginnt mit einem Punkt",
+  "CAD Script path2d requires document version 89": "path2d in CAD Script erfordert Dokumentversion 89",
+  "Two-finger swipe": "Wischen mit zwei Fingern",
+  "As camera controls": "Wie Kamerasteuerung",
+  "Moves the view": "Verschiebt die Ansicht",
+  "Turns the view": "Dreht die Ansicht",
+  Zooms: "Zoomt",
+  "Trackpad. Twisting two fingers always turns the view, pinching zooms.": "Trackpad. Zwei Finger verdrehen dreht immer die Ansicht, Auf- und Zuziehen zoomt.",
+  "Direction X,Y,Z": "Richtung X,Y,Z",
+  "Cut across": "Schneiden quer zu",
+  "Another direction (X,Y,Z)": "Andere Richtung (X,Y,Z)",
+  Both: "Beide",
+  "Position (mm)": "Lage (mm)",
+  "Position on {0} (mm)": "Lage auf {0} (mm)",
+  "Enter a direction as X,Y,Z, not all zero.": "Gib eine Richtung als X,Y,Z ein, nicht alles null.",
+  "The plane does not cut the body here. It reaches from {0} to {1} mm.": "Hier schneidet die Ebene den Körper nicht. Er reicht von {0} bis {1} mm.",
+  "QR code content": "Inhalt des QR-Codes",
+  "Choose an SVG icon": "SVG-Symbol wählen",
+  "This mesh is not a clean solid: some of its faces meet in more than one place. Repair the mesh first.": "Dieses Netz ist kein sauberer Körper: Einige Flächen treffen sich an mehr als einer Stelle. Reparieren Sie zuerst das Netz.",
+  "This mesh is not closed. Repair the mesh first.": "Dieses Netz ist nicht geschlossen. Reparieren Sie zuerst das Netz.",
+  "This mesh encloses no volume, or its faces point inwards. Repair the mesh first.": "Dieses Netz umschließt kein Volumen, oder seine Flächen zeigen nach innen. Reparieren Sie zuerst das Netz.",
+  "This mesh has more than {0} flat faces; that is too many for exact edges.": "Dieses Netz hat mehr als {0} ebene Flächen; das sind zu viele für exakte Kanten.",
+  "A reference surface is not a solid.": "Eine Referenzfläche ist kein Körper.",
+  "{0} has no exact edges: {1}": "{0} hat keine exakten Kanten: {1}",
+  "Move this bar to another side": "Diese Leiste an eine andere Seite verschieben",
+  "Parameter {0}": "Parameter {0}",
+  "Unit of {0}": "Einheit von {0}",
+  "No edges to choose here": "Hier gibt es keine wählbaren Kanten",
+  "Solving the sketch took too long. Take away some rules or sizes.": "Das Lösen der Skizze hat zu lange gedauert. Nimm einige Regeln oder Maße weg.",
+  "Draw a sketch on the chosen face or on a plane": "Eine Skizze auf die gewählte Fläche oder eine Ebene zeichnen",
+  "Extrude or cut (Enter)": "Extrudieren oder schneiden (Enter)",
+  "Revolve (Enter)": "Drehen (Enter)",
+  "Extrude (Enter)": "Extrudieren (Enter)",
+  "Saved: {0}": "Gespeichert: {0}",
+  "Both ways": "Beidseitig",
+  Extrude: "Extrudieren",
+  "Turn the sketch round its axis": "Die Skizze um ihre Achse drehen",
+  "Pull the sketch up into a body": "Die Skizze zu einem Körper hochziehen",
+  "Extrude instead": "Stattdessen extrudieren",
+  "Revolve instead": "Stattdessen drehen",
+  "{0} separate shapes, one body": "{0} getrennte Formen, ein Körper",
+  middle: "Mitte",
+  "Save the sketch": "Skizze speichern",
+  "Leave without a change": "Ohne Änderung verlassen",
+  "Select and drag": "Wählen und ziehen",
+  "Line (L); A: arc": "Linie (L); A: Bogen",
+  "Arc (A)": "Bogen (A)",
+  "Curve through points": "Kurve durch Punkte",
+  "Rectangle (R)": "Rechteck (R)",
+  "Rectangle from its middle": "Rechteck von der Mitte aus",
+  "Circle (C)": "Kreis (C)",
+  Ellipse: "Ellipse",
+  Polygon: "Vieleck",
+  Slot: "Langloch",
+  "Bevel corners": "Ecken abschrägen",
+  "Trim (T)": "Trimmen (T)",
+  "Offset (O)": "Versatz (O)",
+  "Turn and size": "Drehen und Größe",
+  "Set a size (D)": "Maß setzen (D)",
+  "Choose the plane": "Ebene wählen",
+  "Helper lines (X)": "Hilfslinien (X)",
+  "Use edges of the body": "Kanten des Körpers verwenden",
+  "Import DXF or SVG": "DXF oder SVG importieren",
+  "For what is chosen": "Für die Auswahl",
+  "These rules do not go together. The last change was taken back.": "Diese Regeln passen nicht zusammen. Die letzte Änderung wurde zurückgenommen.",
+  "This already follows from the other rules.": "Das folgt schon aus den anderen Regeln.",
+  "Corner radius": "Eckenradius",
+  Tips: "Spitzen",
+  "Spacing across": "Abstand quer",
+  Rows: "Reihen",
+  "Spacing up": "Abstand hoch",
+  Factor: "Faktor",
+  "In rows": "In Reihen",
+  "Round a middle": "Um eine Mitte",
+  "Choose lines first.": "Wähle zuerst Linien.",
+  "Click the line to mirror about.": "Klicke die Spiegellinie an.",
+  "Give it a size first.": "Gib zuerst eine Größe an.",
+  "Its size is set. Click the size to change it.": "Die Größe ist festgelegt. Klicke das Maß an, um es zu ändern.",
+  "{0}: enter a number that fits.": "{0}: Gib eine passende Zahl ein.",
+  Equal: "Gleich",
+  "On one line": "Auf einer Linie",
+  "On the line": "Auf der Linie",
+  "In the middle": "In der Mitte",
+  Fixed: "Fest",
+  "Click to change this size": "Klicken, um dieses Maß zu ändern",
+  "Straight distance": "Direkter Abstand",
+  "Distance across": "Abstand quer",
+  "Distance up": "Abstand hoch",
+  "Remove this size": "Dieses Maß entfernen",
+  Corner: "Ecke",
+  Smooth: "Glatt",
+  "Flip left to right": "Links-rechts spiegeln",
+  "Flip top to bottom": "Oben-unten spiegeln",
+  "Draw something first.": "Zeichne zuerst etwas.",
+  "Click the area to use.": "Klicke die Fläche an, die gelten soll.",
+  "Nothing is closed yet: join the lines so that they go round an area.": "Noch ist nichts geschlossen: Verbinde die Linien, sodass sie eine Fläche umschließen.",
+  "A drawn sketch is changed in the sketch itself: open it and use its tools.": "Eine gezeichnete Skizze änderst du in der Skizze selbst: Öffne sie und nutze ihre Werkzeuge.",
+  "Sketch by numbers": "Skizze mit Zahlen",
+  "Drawn sketches require document version 92": "Gezeichnete Skizzen brauchen Dokumentversion 92",
+  "{0}: its rules do not hold. Solve the sketch before saving.": "{0}: Die Regeln sind nicht erfüllt. Löse die Skizze vor dem Speichern.",
+  "Choose at least one closed area of the sketch.": "Wähle mindestens eine geschlossene Fläche der Skizze.",
+  "{0} makes {1} separate shapes; this needs one. Choose one area in the sketch.": "{0} ergibt {1} getrennte Formen; hier ist eine nötig. Wähle in der Skizze eine Fläche.",
+  "Invalid drawn sketch.": "Ungültige gezeichnete Skizze.",
+  "A sketch can hold up to {0} curves.": "Eine Skizze fasst bis zu {0} Linien.",
+  "That line is no longer in the sketch.": "Diese Linie ist nicht mehr in der Skizze.",
+  "Choose a line or an arc.": "Wähle eine Linie oder einen Bogen.",
+  "A line needs two different ends.": "Eine Linie braucht zwei verschiedene Enden.",
+  "An arc needs two different ends.": "Ein Bogen braucht zwei verschiedene Enden.",
+  "That circle is too small.": "Dieser Kreis ist zu klein.",
+  "That rectangle is too small.": "Dieses Rechteck ist zu klein.",
+  "A polygon has from 3 to 64 sides.": "Ein Vieleck hat 3 bis 64 Seiten.",
+  "A star has from 3 to 32 tips.": "Ein Stern hat 3 bis 32 Spitzen.",
+  "That slot is too small.": "Dieses Langloch ist zu klein.",
+  "A curve needs more points.": "Eine Kurve braucht mehr Punkte.",
+  "That ellipse is too small.": "Diese Ellipse ist zu klein.",
+  "Choose a corner where two lines meet.": "Wähle eine Ecke, an der sich zwei Linien treffen.",
+  "A radius of {0} mm does not fit in this corner.": "Ein Radius von {0} mm passt nicht in diese Ecke.",
+  "A bevel goes between two straight lines.": "Eine Abschrägung liegt zwischen zwei geraden Linien.",
+  "A bevel of {0} mm does not fit in this corner.": "Eine Abschrägung von {0} mm passt nicht in diese Ecke.",
+  "Choose a place between the ends of the line.": "Wähle eine Stelle zwischen den Enden der Linie.",
+  "This offset leaves nothing. Try a smaller distance.": "Bei diesem Versatz bleibt nichts übrig. Versuche einen kleineren Abstand.",
+  "These lines cannot be offset that far.": "Diese Linien lassen sich nicht so weit versetzen.",
+  "Choose a straight line to mirror about.": "Wähle eine gerade Linie zum Spiegeln.",
+  "Give a count from 2 to 200.": "Gib eine Anzahl von 2 bis 200 ein.",
+  "These lines already run straight on.": "Diese Linien laufen schon gerade weiter.",
+  crossing: "Kreuzung",
+  horizontal: "waagerecht",
+  vertical: "senkrecht",
+  perpendicular: "rechtwinklig",
+  parallel: "parallel",
+  "on the line": "auf der Linie",
+  "in line": "in Flucht",
+  "This rule needs a line.": "Diese Regel braucht eine Linie.",
+  "This rule needs an arc or a circle.": "Diese Regel braucht einen Bogen oder Kreis.",
+  "A circle has no middle to lie on.": "Ein Kreis hat keine Mitte, auf der etwas liegen kann.",
+  "Sketch “{0}”: {1}": "Skizze „{0}“: {1}",
+  "No sketch solver is available here.": "Hier ist kein Skizzen-Löser verfügbar.",
+  "Its sizes and rules do not go together with these values.": "Ihre Maße und Regeln passen mit diesen Werten nicht zusammen.",
+  "Patterns, curves with handles and text in drawn sketches require document version 93": "Muster, Kurven mit Griffen und Text in gezeichneten Skizzen brauchen die Dokumentversion 93",
+  "Give a count from 1 to 200.": "Gib eine Anzahl von 1 bis 200 an.",
+  "A pattern can have up to {0} copies.": "Ein Muster kann bis zu {0} Kopien haben.",
+  "Letters are from 0.1 to 10000 mm high.": "Buchstaben sind 0,1 bis 10000 mm hoch.",
+  "“{0}” uses an edge of its face that is gone: {1}. Open the sketch and take that line out.": "„{0}“ benutzt eine Kante der Fläche, die es nicht mehr gibt: {1}. Öffne die Skizze und nimm diese Linie heraus.",
+  "Letter height": "Buchstabenhöhe",
+  "Click to change this pattern": "Klicken, um dieses Muster zu ändern",
+  "With serifs": "Mit Serifen",
+  Typewriter: "Schreibmaschine",
+  Plain: "Schlicht",
+  "Change the text": "Text ändern",
+  "Change the pattern": "Muster ändern",
+  "No longer follow the body": "Dem Körper nicht mehr folgen",
+  "Take apart into lines": "In Linien zerlegen",
+  'Usage: draw-sketch show <sketch> | draw-sketch new "name" [--plane XY|XZ|YZ|"datum"] [--face <face> [--body "body"] [--on X,Y,Z on a curved face]] : <steps> | draw-sketch <sketch> <steps>. Steps, with ; between them: line|arc|circle|rect|middle-rect|polygon|star|slot|ellipse|curve|text|rows|round|edges|rule|size|set|fillet|chamfer|trim|split|offset|mirror|move|helper|apart|remove': 'Aufruf: draw-sketch show <Skizze> | draw-sketch new "Name" [--plane XY|XZ|YZ|"Bezugsebene"] [--face <Fläche> [--body "Körper"] [--on X,Y,Z auf einer gewölbten Fläche]] : <Schritte> | draw-sketch <Skizze> <Schritte>. Schritte, mit ; dazwischen: line|arc|circle|rect|middle-rect|polygon|star|slot|ellipse|curve|text|rows|round|edges|rule|size|set|fillet|chamfer|trim|split|offset|mirror|move|helper|apart|remove',
+  "“{0}” was not drawn with lines and rules. Open it once in the sketcher and save it, or draw a new one.": "„{0}“ wurde nicht mit Linien und Regeln gezeichnet. Öffne die Skizze einmal im Skizzierer und speichere sie, oder zeichne eine neue.",
+  "(helper)": "(Hilfslinie)",
+  "{0} ({1}) on {2}: {3} curves, {4} closed areas, {5} open ends": "{0} ({1}) auf {2}: {3} Linien, {4} geschlossene Flächen, {5} offene Enden",
+  "Patterns, curves, text and edges": "Muster, Kurven, Text und Kanten",
+  "Sizes and rules": "Maße und Regeln",
+  "Open ends: {0}": "Offene Enden: {0}",
+  "Step {0} ({1}): {2}": "Schritt {0} ({1}): {2}",
+  "These sizes and rules do not hold together: {0}. Nothing was changed.": "Diese Maße und Regeln passen nicht zusammen: {0}. Es wurde nichts geändert.",
+  "The sketch could not be solved with these sizes and rules. Nothing was changed.": "Die Skizze ließ sich mit diesen Maßen und Regeln nicht lösen. Es wurde nichts geändert.",
+  "The model changed while the sketch was solved. Run the command again.": "Das Modell hat sich geändert, während die Skizze gelöst wurde. Führe den Befehl noch einmal aus.",
+  "Still free: {0} (more sizes or rules would settle it)": "Noch frei: {0} (weitere Maße oder Regeln würden sie festlegen)",
+  "Fully settled by its sizes and rules.": "Durch Maße und Regeln vollständig festgelegt.",
+  "Rules that say nothing new: {0}": "Regeln, die nichts Neues sagen: {0}",
+  "Bodies on the exact kernel use this sketch: run recompute exact all.": "Körper auf dem exakten Kern benutzen diese Skizze: führe recompute exact all aus.",
+  "Choose XY, XZ, YZ or one datum plane by its ID or unique name: {0}": "Wähle XY, XZ, YZ oder eine Bezugsebene über ihre ID oder ihren eindeutigen Namen: {0}",
+  "Only a sketch on a face has edges to use.": "Nur eine Skizze auf einer Fläche hat Kanten, die sie benutzen kann.",
+  "Write it as: {0}": "So geschrieben: {0}",
+  "There is no point at {0}.": "Bei {0} ist kein Punkt.",
+  "There is no line named {0}. Name a line by a place on it, @X,Y.": "Es gibt keine Linie namens {0}. Nenne eine Linie über eine Stelle darauf, @X,Y.",
+  "There is no line at {0}.": "Bei {0} ist keine Linie.",
+  "There is no pattern, curve or text here: {0}": "Hier ist kein Muster, keine Kurve und kein Text: {0}",
+  "Text is not available in this host.": "Text ist in diesem Programm nicht verfügbar.",
+  "The three places of an arc lie on one line.": "Die drei Stellen des Bogens liegen auf einer Geraden.",
+  "There is no edge of the body at {0}.": "Bei {0} ist keine Kante des Körpers.",
+  "The rule {0} does not fit these points and lines.": "Die Regel {0} passt nicht zu diesen Punkten und Linien.",
+  "There is no size between these points and lines.": "Zwischen diesen Punkten und Linien gibt es kein Maß.",
+  "Only sizes have a value to change.": "Nur Maße haben einen Wert, der sich ändern lässt.",
+  "Give each step on one line.": "Gib jeden Schritt in einer Zeile an.",
+  "Draw a sketch with lines, arcs, circles, curves, text and patterns, and give it sizes and rules; several steps with ; between them are solved together and saved as one Undo step. Points are named by place (X,Y), lines by a place on them (@X,Y)": "Eine Skizze mit Linien, Bögen, Kreisen, Kurven, Text und Mustern zeichnen und ihr Maße und Regeln geben; mehrere Schritte mit ; dazwischen werden zusammen gelöst und als ein Undo-Schritt gespeichert. Punkte werden über ihre Stelle benannt (X,Y), Linien über eine Stelle darauf (@X,Y)",
+  'Draw and change sketches of lines, arcs, circles, curves, text and patterns with sizes and rules, as the sketcher of the editor does (document version 92, with patterns, curves with handles, text and face edges 93, text along a line 96, edges of other bodies 97). action show lists every line, size, rule, pattern and text with its name; new makes a sketch (name, on plane XY, XZ, YZ or a datum plane, or on face of body as cad_sketch_on_face names faces, with on [x, y, z] on a curved face); edit changes one (sketch: ID or unique name). steps are done in order, solved together with the sizes and rules, and saved as one step; if they contradict each other nothing is changed and the answer names them. Points are X,Y in millimetres (a point that is there is used again), lines are @X,Y (a place on the line, as it lies before solving) or a name from show; sizes may be formulas of the parameters, without spaces or in quotes. Steps: line X,Y X,Y … [close] · arc from through to · circle X,Y diameter · rect X,Y X,Y · middle-rect middle corner · polygon middle corner sides · star middle tip tips · slot X,Y X,Y width · ellipse middle tip other-half-axis · curve X,Y … [close] · text X,Y "words" [height mm] [angle deg] [font sans|serif|mono] [along line [flip]] · rows line … count n across mm [rows n up mm] · round line … about X,Y count n [angle deg] · edges all | edges @X,Y … [of "body"] (edges of the face, or others of the body dropped onto it; with of, edges of another body, also for a sketch on a plane; they follow the shape of the body: after a change run recompute exact all) · rule horizontal|vertical|parallel|perpendicular|equal|collinear|tangent|concentric|on|midpoint|symmetric|fix points-and-lines · size value points-and-lines [x|y] (length, distance, diameter, radius or angle, by what is named) · set name value (a size) or set name count n, across mm, rows n, up mm, angle deg, height mm, text "words", font name, along line or none, flip (a pattern or text) · fillet radius X,Y … · chamfer size X,Y … · trim @X,Y … · split @X,Y … · offset distance line · mirror axis line … · move dx,dy line … · helper line … · apart name · remove names-or-places. Example: ["rect 0,0 40,30","size 40 @20,0","size 30 @40,15","rule fix 0,0","circle 8,8 5","rows @10.5,8 count 3 across 12"].': 'Skizzen aus Linien, Bögen, Kreisen, Kurven, Text und Mustern mit Maßen und Regeln zeichnen und ändern, wie der Skizzierer des Editors (Dokumentversion 92; mit Mustern, Kurven mit Griffen, Text und Kanten der Fläche 93, Text entlang einer Linie 96, Kanten anderer Körper 97). action show listet jede Linie, jedes Maß, jede Regel, jedes Muster und jeden Text mit Namen; new legt eine Skizze an (name, auf plane XY, XZ, YZ oder einer Bezugsebene, oder auf face eines Körpers, benannt wie bei cad_sketch_on_face, auf einer gewölbten Fläche mit on [x, y, z]); edit ändert eine (sketch: ID oder eindeutiger Name). steps werden der Reihe nach ausgeführt, zusammen mit den Maßen und Regeln gelöst und als ein Schritt gespeichert; widersprechen sie sich, wird nichts geändert und die Antwort nennt sie. Punkte sind X,Y in Millimetern (ein vorhandener Punkt wird wieder benutzt), Linien sind @X,Y (eine Stelle auf der Linie, wie sie vor dem Lösen liegt) oder ein Name aus show; Maße dürfen Formeln der Parameter sein, ohne Leerzeichen oder in Anführungszeichen. Schritte: line X,Y X,Y … [close] · arc from through to · circle X,Y diameter · rect X,Y X,Y · middle-rect middle corner · polygon middle corner sides · star middle tip tips · slot X,Y X,Y width · ellipse middle tip other-half-axis · curve X,Y … [close] · text X,Y "words" [height mm] [angle deg] [font sans|serif|mono] [along line [flip]] · rows line … count n across mm [rows n up mm] · round line … about X,Y count n [angle deg] · edges all | edges @X,Y … [of "body"] (edges of the face, or others of the body dropped onto it; with of, edges of another body, also for a sketch on a plane; they follow the shape of the body: after a change run recompute exact all) · rule horizontal|vertical|parallel|perpendicular|equal|collinear|tangent|concentric|on|midpoint|symmetric|fix points-and-lines · size value points-and-lines [x|y] (length, distance, diameter, radius or angle, by what is named) · set name value (a size) or set name count n, across mm, rows n, up mm, angle deg, height mm, text "words", font name, along line or none, flip (a pattern or text) · fillet radius X,Y … · chamfer size X,Y … · trim @X,Y … · split @X,Y … · offset distance line · mirror axis line … · move dx,dy line … · helper line … · apart name · remove names-or-places. Beispiel: ["rect 0,0 40,30","size 40 @20,0","size 30 @40,15","rule fix 0,0","circle 8,8 5","rows @10.5,8 count 3 across 12"].',
+  "bad loft on {0} (requires document version 94, two to 32 existing sketches, and a bounded display mesh)": "Fehlerhafter Loft bei {0} (braucht Dokumentversion 94, zwei bis 32 vorhandene Skizzen und ein begrenztes Anzeigenetz)",
+  loft: "Loft",
+  "Loft ({0}):": "Loft ({0}):",
+  "Loft…": "Loft erzeugen…",
+  "Sketch {0} has {1} separate areas. A loft runs through one.": "Skizze {0} hat {1} getrennte Flächen. Ein Loft läuft durch eine.",
+  "A loft’s sketch can be moved by up to 100000 mm.": "Eine Skizze des Lofts lässt sich um höchstens 100000 mm versetzen.",
+  "Guide curve {0} is closed. A guide runs from the first sketch to the last.": "Die Führungskurve {0} ist geschlossen. Eine Führung läuft von der ersten zur letzten Skizze.",
+  "How strongly a loft holds its direction is a number from 0.05 to {0}.": "Wie stark ein Loft seine Richtung hält, ist eine Zahl von 0,05 bis {0}.",
+  "With guide curves, the guides give the direction at the ends. Leave out the start and end directions.": "Mit Führungskurven geben diese die Richtung an den Enden vor. Lass die Richtungen an Anfang und Ende weg.",
+  "A straight loft takes no guide curves and no directions at its ends.": "Ein gerader Loft nimmt keine Führungskurven und keine Richtungen an den Enden.",
+  "{0} is not a loft": "{0} ist kein Loft",
+  'Usage: loft-through [edit "Loft"] "Sketch1" [--offset <mm>] "Sketch2" … [--guide "Path"] … [--start <strength>] [--end <strength>] [--straight] [--ring] [--name "name"].': 'Verwendung: loft-through [edit "Loft"] "Skizze1" [--offset <mm>] "Skizze2" … [--guide "Pfad"] … [--start <Stärke>] [--end <Stärke>] [--straight] [--ring] [--name "Name"].',
+  "A loft takes up to {0} sketches and {1} guide curves.": "Ein Loft nimmt bis zu {0} Skizzen und {1} Führungskurven.",
+  "{0} follows this line. Delete the loft first.": "{0} folgt dieser Linie. Lösche zuerst den Loft.",
+  "Select a loft": "Wähle einen Loft",
+  "Change a loft with Edit loft": "Ändere einen Loft mit „Loft bearbeiten“",
+  "Sketches in order": "Skizzen der Reihe nach",
+  "Offset from its plane (mm)": "Abstand von ihrer Ebene (mm)",
+  "Offset of {0} (mm)": "Abstand von {0} (mm)",
+  "Move {0} up": "{0} nach oben",
+  "Take out {0}": "{0} herausnehmen",
+  "Guide curves": "Führungskurven",
+  "Square at the start": "Am Anfang senkrecht",
+  "Square at the end": "Am Ende senkrecht",
+  "Straight sides": "Gerade Seiten",
+  "Strength at the start": "Stärke am Anfang",
+  "Strength at the end": "Stärke am Ende",
+  "Draw at least two closed sketches first.": "Zeichne zuerst mindestens zwei geschlossene Skizzen.",
+  "Edit loft": "Loft bearbeiten",
+  "Sketches of the loft": "Skizzen des Lofts",
+  "“{0}” passes {1} mm from the outline of “{2}”. A guide curve must touch every outline.": "„{0}“ läuft {1} mm am Umriss von „{2}“ vorbei. Eine Führungskurve muss jeden Umriss berühren.",
+  "The loft would run through itself. Put the sketches in order from one end to the other, hold the direction less strongly, or move them further apart.": "Der Loft würde sich selbst durchdringen. Ordne die Skizzen von einem Ende zum anderen, halte die Richtung weniger stark oder rücke sie weiter auseinander.",
+  "Two neighbouring sketches have the same centre. Move one of them, or give it an offset.": "Zwei benachbarte Skizzen haben dieselbe Mitte. Verschiebe eine oder gib ihr einen Abstand.",
+  "Sketches with holes take up to three guide curves.": "Skizzen mit Löchern nehmen bis zu drei Führungskurven.",
+  "The loft does not end in the outline of “{0}”. It was not used.": "Der Loft endet nicht im Umriss von „{0}“. Er wurde nicht verwendet.",
+  "Give one offset per sketch.": "Gib für jede Skizze einen Abstand an.",
+  "Make a solid through closed sketches, along guide curves if you like": "Einen Körper durch geschlossene Skizzen ziehen, auf Wunsch an Führungskurven entlang",
+  "Loft through closed sketches where they lie, along guide curves, square to the first and last sketch, or closed into a ring; the loft follows its sketches": "Ein Loft durch geschlossene Skizzen, wo sie liegen, an Führungskurven entlang, senkrecht zur ersten und letzten Skizze oder zum Ring geschlossen; er folgt seinen Skizzen",
+  'loft-through [edit "Loft"] "Sketch1" [--offset <mm>] "Sketch2" … [--guide "Path"] … [--start <strength>] [--end <strength>] [--straight] [--name "name"]': 'loft-through [edit "Loft"] "Skizze1" [--offset <mm>] "Skizze2" … [--guide "Pfad"] … [--start <Stärke>] [--end <Stärke>] [--straight] [--name "Name"]',
+  "Loft a solid through closed sketches where they lie, as one saved step, on the exact kernel (document version 94). sketches are names or ids in order from one end to the other; circles and arcs stay true ones, and the sketches may lie on tilted planes. offsets moves each sketch square to its plane (mm, one number per sketch, 0 leaves it), so that sketches on one plane can be used. guides are open sketches the skin follows; each must touch the outline of every sketch within 0.001 mm. start and end make the loft leave its first and reach its last sketch square to it, that strongly (1 is usual, up to 10); not together with guides. straight joins the sketches with straight sides. ring runs on from the last sketch to the first and closes the loft, without ends (document version 104; at least three sketches in order round it, each once; not with guides, start or end). The loft follows its sketches: cad_draw_sketch rebuilds it, after other changes run recompute exact all. feature changes an existing loft (give all its sketches again).": "Zieht als ein gespeicherter Schritt auf dem exakten Kernel einen Körper durch geschlossene Skizzen, wo sie liegen (Dokumentversion 94). sketches sind Namen oder IDs der Reihe nach von einem Ende zum anderen; Kreise und Bögen bleiben echt, und die Skizzen dürfen auf geneigten Ebenen liegen. offsets versetzt jede Skizze senkrecht zu ihrer Ebene (mm, eine Zahl je Skizze, 0 lässt sie liegen), damit auch Skizzen auf einer Ebene gehen. guides sind offene Skizzen, denen die Haut folgt; jede muss den Umriss jeder Skizze auf 0,001 mm berühren. start und end lassen den Loft seine erste Skizze senkrecht verlassen und die letzte senkrecht erreichen, so stark (1 ist üblich, bis 10); nicht zusammen mit guides. straight verbindet die Skizzen mit geraden Seiten. ring läuft von der letzten Skizze zur ersten weiter und schließt den Loft, ohne Enden (Dokumentversion 104; mindestens drei Skizzen der Reihe nach rundherum, jede einmal; nicht mit guides, start oder end). Der Loft folgt seinen Skizzen: cad_draw_sketch baut ihn neu, nach anderen Änderungen recompute exact all ausführen. feature ändert einen vorhandenen Loft (gib wieder alle seine Skizzen an).",
+  "on {0}": "auf {0}",
+  "Text cannot follow other text.": "Text kann nicht anderem Text folgen.",
+  "The text must start on the line it follows: {0} is the nearest place.": "Der Text muss auf der Linie beginnen, der er folgt: Die nächste Stelle ist {0}.",
+  "Text along lines in drawn sketches requires document version 96": "Text entlang von Linien in gezeichneten Skizzen braucht Dokumentversion 96",
+  "The lines a text follows must join end to end.": "Die Linien, denen ein Text folgt, müssen Ende an Ende liegen.",
+  "Follow the line it is put on": "Der Linie folgen, auf der er liegt",
+  "On the other side of the line": "Auf der anderen Seite der Linie",
+  'Only a sketch on a flat face has edges to use. Name another body with: of "body".': 'Nur eine Skizze auf einer ebenen Fläche hat eigene Kanten. Nenne einen anderen Körper mit: of "Körper".',
+  "A sketch on a curved face cannot use edges of bodies.": "Eine Skizze auf einer gewölbten Fläche kann keine Kanten von Körpern verwenden.",
+  "{0} is the body the sketch lies on: leave out “of”.": "Auf {0} liegt die Skizze selbst: Lass „of“ weg.",
+  "{0} is made with this sketch, so its edges cannot be used.": "{0} entsteht aus dieser Skizze, daher lassen sich seine Kanten nicht verwenden.",
+  "There are no edges to use.": "Hier gibt es keine Kanten zum Verwenden.",
+  "Sketches on edges of bodies read again: {0}": "Skizzen auf Kanten von Körpern neu gelesen: {0}",
+  "“{0}” uses an edge of {1} that is gone: {2}. Open the sketch and take that line out.": "„{0}“ benutzt eine Kante von {1}, die es nicht mehr gibt: {2}. Öffne die Skizze und nimm diese Linie heraus.",
+  "Edges of other bodies in drawn sketches require document version 97": "Kanten anderer Körper in gezeichneten Skizzen brauchen Dokumentversion 97",
+  "“{0}” cannot use edges of {1}: that body is made with this sketch.": "„{0}“ kann keine Kanten von {1} verwenden: Dieser Körper entsteht aus der Skizze.",
+  "Sketch {0} uses edges of a body that has changed since.": "Die Skizze {0} benutzt Kanten eines Körpers, der sich seitdem geändert hat.",
+  "Use edges of bodies": "Kanten von Körpern verwenden",
+  'Usage: draw-curve new "name" [--plane XY|XZ|YZ|"datum"] [--smooth] [--closed] : X,Y,Z [smooth|radius <mm>] [way <dX,dY,dZ|x|y|z|-x|-y|-z>] [straight|through X,Y,Z] ; … | draw-curve edit "curve" [--smooth] [--closed] : <points> | draw-curve rules "curve" : length 1 2 <mm> ; x|y|z 1 2 <mm> ; angle 1 2 3 <deg> ; along 1 2 x|y|z ; equal|parallel|square 1 2 3 4 ; fix 1 | draw-curve show "curve" | draw-curve lay "sketch" on "body" [--below] [--replace "curve"] [--name "name"] | draw-curve meet "body" "body" [--replace "curve"] [--name "name"] | draw-curve edges "body" <number|reference> … [--name "name"].': 'Aufruf: draw-curve new "Name" [--plane XY|XZ|YZ|"Bezugsebene"] [--smooth] [--closed] : X,Y,Z [smooth|radius <mm>] [way <dX,dY,dZ|x|y|z|-x|-y|-z>] [straight|through X,Y,Z] ; … | draw-curve edit "Kurve" [--smooth] [--closed] : <Punkte> | draw-curve rules "Kurve" : length 1 2 <mm> ; x|y|z 1 2 <mm> ; angle 1 2 3 <Grad> ; along 1 2 x|y|z ; equal|parallel|square 1 2 3 4 ; fix 1 | draw-curve show "Kurve" | draw-curve lay "Skizze" on "Körper" [--below] [--replace "Kurve"] [--name "Name"] | draw-curve meet "Körper" "Körper" [--replace "Kurve"] [--name "Name"] | draw-curve edges "Körper" <Nummer|Verweis> … [--name "Name"].',
+  "A point is X,Y,Z: {0}": "Ein Punkt ist X,Y,Z: {0}",
+  "The first point cannot count from another one.": "Der erste Punkt kann sich nicht auf einen anderen beziehen.",
+  "“{0}” is not a curve through space.": "„{0}“ ist keine Raumkurve.",
+  "{0}: {1} points": "{0}: {1} Punkte",
+  ", closed": ", geschlossen",
+  "Laid from {0} onto {1}": "Von {0} auf {1} gelegt",
+  "Changed {0}: {1} points.": "{0} geändert: {1} Punkte.",
+  "There is already a sketch named “{0}”.": "Es gibt schon eine Skizze namens „{0}“.",
+  "Drew {0}: {1} points.": "{0} gezeichnet: {1} Punkte.",
+  "bad sweep on {0} (requires document version 98, an existing path and its sizes)": "fehlerhafter Sweep an {0} (braucht Dokumentversion 98, einen vorhandenen Pfad und seine Maße)",
+  'Usage: pipe [edit "Pipe"] "PathSketch" <diameter mm> [--wall <mm>] [--name "name"].': 'Aufruf: pipe [edit "Rohr"] "Pfadskizze" <Durchmesser mm> [--wall <mm>] [--name "Name"].',
+  'Usage: sweep-path [edit "Sweep"] "ProfileSketch" "PathSketch" [--twist <deg>] [--scale <factor>] [--name "name"].': 'Aufruf: sweep-path [edit "Sweep"] "Profilskizze" "Pfadskizze" [--twist <Grad>] [--scale <Faktor>] [--name "Name"].',
+  "Select a pipe or sweep that follows a line": "Ein Rohr oder einen Sweep auswählen, der einer Linie folgt",
+  "{0} points": "{0} Punkte",
+  "Curve “{0}”: {1}": "Kurve „{0}“: {1}",
+  "A curve through space lies over a principal plane or a datum plane.": "Eine Raumkurve bezieht sich auf eine Hauptebene oder eine Bezugsebene.",
+  "Curves through space require document version 98": "Raumkurven brauchen Dokumentversion 98",
+  "Only a line of a flat sketch can be laid onto a body.": "Nur eine Linie einer ebenen Skizze lässt sich auf einen Körper legen.",
+  "“{0}” cannot be laid onto {1}: that body is made with this curve.": "„{0}“ lässt sich nicht auf {1} legen: Dieser Körper ist mit der Kurve gemacht.",
+  "Select a curve through space": "Eine Raumkurve auswählen",
+  "{0} on {1}": "{0} auf {1}",
+  "Laid {0} onto {1}: {2} ({3}).": "{0} auf {1} gelegt: {2} ({3}).",
+  "The part beside the body was left out.": "Der Teil neben dem Körper wurde weggelassen.",
+  "{0} follows this line. Delete it first.": "{0} folgt dieser Linie. Zuerst das löschen.",
+  "This curve through space is damaged.": "Diese Raumkurve ist beschädigt.",
+  "Point {0} of the curve is further than 100000 mm away.": "Punkt {0} der Kurve ist weiter als 100000 mm entfernt.",
+  "Points {0} and {1} of the curve lie on the same place.": "Die Punkte {0} und {1} der Kurve liegen an derselben Stelle.",
+  "Point {0}: the radius must be larger than 0.": "Punkt {0}: Der Radius muss größer als 0 sein.",
+  "Point {0} can only be rounded between two straight lines.": "Punkt {0} lässt sich nur zwischen zwei geraden Linien runden.",
+  "At point {0} the curve turns straight back. It cannot be rounded there.": "An Punkt {0} läuft die Kurve genau zurück. Dort lässt sie sich nicht runden.",
+  "The radius at point {0} is too large for the lines beside it.": "Der Radius an Punkt {0} ist zu groß für die Linien daneben.",
+  "Curve through space": "Raumkurve",
+  "For the chosen point": "Für den gewählten Punkt",
+  "Pipe along it (Enter)": "Rohr daran entlang (Eingabe)",
+  "Save the curve": "Kurve speichern",
+  "Straight (L)": "Gerade (L)",
+  "Smooth (C)": "Glatt (C)",
+  "Close it to a ring": "Zum Ring schließen",
+  "point {0}": "Punkt {0}",
+  "close the ring": "Ring schließen",
+  "{0} of the point": "{0} des Punkts",
+  "It is closed. Open the ring to draw on.": "Die Kurve ist geschlossen. Zum Weiterzeichnen den Ring öffnen.",
+  "Straight to the next point": "Gerade zum nächsten Punkt",
+  centre: "Mitte des Kreises",
+  corner: "Ecke",
+  "The model changed meanwhile.": "Das Modell hat sich inzwischen geändert.",
+  "Curve: {0}": "Kurve: {0}",
+  "Pipe along it": "Rohr daran entlang",
+  "Delete {0}": "{0} löschen",
+  "Lay a line onto a body": "Linie auf einen Körper legen",
+  "Draw the line as a sketch first, on a plane over the body.": "Zuerst die Linie als Skizze zeichnen, auf einer Ebene über dem Körper.",
+  "There is no body to lay it onto.": "Es gibt keinen Körper, auf den sie gelegt werden kann.",
+  "From the other side": "Von der anderen Seite",
+  "Create curve": "Kurve erstellen",
+  "Edit sweep": "Sweep bearbeiten",
+  "Name one body and a line to lay onto it.": "Einen Körper und eine Linie angeben, die darauf gelegt wird.",
+  "The faces of this body could not be read.": "Die Flächen dieses Körpers konnten nicht gelesen werden.",
+  "The line does not lie over the body.": "Die Linie liegt nicht über dem Körper.",
+  "The line crosses too many faces.": "Die Linie überquert zu viele Flächen.",
+  "Draw lines and smooth curves in all three directions": "Linien und glatte Kurven in alle drei Richtungen zeichnen",
+  "The line of a sketch follows the faces of a body": "Die Linie einer Skizze folgt den Flächen eines Körpers",
+  "A pipe or an outline along the line of a sketch or curve": "Ein Rohr oder ein Umriss entlang der Linie einer Skizze oder Kurve",
+  'Draw curves through space and make pipes and sweeps along them, each as one saved step (document version 98). action new draws a curve (name, points, on plane XY, XZ, YZ or a datum plane; closed for a ring); edit gives an existing curve new points; rules sets the sizes and rules between the points of a curve (document version 99; the list replaces the one before, an empty list takes them off), solved at once and whenever a parameter changes, and answers how much is still free; show lists points and rules; lay puts the line of a flat sketch onto the body objectId along the direction square to the sketch, from above or, with below, from the other side, on the exact kernel, as one curve for each part of the line that lies over the body (curve replaces a laid curve and those laid with it); meet finds the curves in which the bodies objectId and otherObjectId cut through each other (document version 100), a ring or a line each, on the exact kernel (curve replaces those found before); edges makes a line along the edges of the body objectId (document version 105): edges lists their numbers or references from cad_edges, those that go on from one another become one line, round edges true arcs; pipe makes a pipe of diameter along the curve or sketch, hollow with wall; sweep moves a closed sketch profile along it, with twist (degrees) and scale (size at the end, 1 keeps it). feature changes an existing pipe or sweep. A point is "X,Y,Z" in millimetres, or "@X,Y,Z" counted from the one before, then smooth (the curve runs through it without a corner), or radius <mm> (a corner between straight lines, rounded), way and a direction "dX,dY,dZ", x, y, z, -x, -y or -z (the curve runs that way at a smooth point or at its end), straight (a straight line to the next point), and through X,Y,Z (an arc through there to the next point); numbers may be formulas with parameters. A rule names points by their number, from 1: "length 1 2 40", "x 1 2 40" (or y, z: the distance along that axis), "angle 1 2 3 90" (at the middle one), "along 1 2 z", "equal 1 2 3 4", "parallel 1 2 3 4", "square 1 2 3 4" (the lines 1–2 and 3–4), "fix 1" (stays where it is); coordinates given as formulas stay what the formula says. Pipes and sweeps follow their line when it changes; laid curves follow their sketch and body, curves along edges the shape of their body, and curves where bodies meet the shape and place of both, with recompute exact all.': 'Raumkurven zeichnen und Rohre und Sweeps daran entlang erzeugen, jeweils als ein gespeicherter Schritt (Dokumentversion 98). action new zeichnet eine Kurve (name, points, auf plane XY, XZ, YZ oder einer Bezugsebene; closed für einen Ring); edit gibt einer Kurve neue Punkte; rules setzt die Maße und Regeln zwischen den Punkten einer Kurve (Dokumentversion 99; die Liste ersetzt die vorige, eine leere nimmt sie weg), sofort und nach jeder Parameteränderung gelöst, und meldet, wie viel noch frei ist; show listet Punkte und Regeln; lay legt die Linie einer ebenen Skizze auf den Körper objectId, senkrecht zur Skizze, von oben oder mit below von der anderen Seite, mit dem exakten Kernel, als je eine Kurve für jeden Teil der Linie, der über dem Körper liegt (curve ersetzt eine gelegte Kurve und die mit ihr gelegten); meet findet die Kurven, in denen sich die Körper objectId und otherObjectId durchdringen (Dokumentversion 100), je ein Ring oder eine Linie, mit dem exakten Kernel (curve ersetzt die vorher gefundenen); edges macht eine Linie an Kanten des Körpers objectId entlang (Dokumentversion 105): edges nennt ihre Nummern oder Verweise aus cad_edges, aneinander anschließende werden eine Linie, runde Kanten echte Bögen; pipe erzeugt ein Rohr mit diameter entlang der Kurve oder Skizze, mit wall hohl; sweep führt eine geschlossene Skizze profile daran entlang, mit twist (Grad) und scale (Größe am Ende, 1 behält sie). feature ändert ein Rohr oder einen Sweep. Ein Punkt ist "X,Y,Z" in Millimetern oder "@X,Y,Z" vom vorigen aus, dann smooth (die Kurve läuft ohne Ecke hindurch) oder radius <mm> (eine gerundete Ecke zwischen geraden Linien), way und eine Richtung "dX,dY,dZ", x, y, z, -x, -y oder -z (so läuft die Kurve an einem glatten Punkt oder an ihrem Ende), straight (gerade zum nächsten Punkt) und through X,Y,Z (ein Bogen dort hindurch zum nächsten Punkt); Zahlen dürfen Formeln mit Parametern sein. Eine Regel nennt Punkte mit ihrer Nummer ab 1: "length 1 2 40", "x 1 2 40" (oder y, z: Abstand entlang dieser Achse), "angle 1 2 3 90" (am mittleren), "along 1 2 z", "equal 1 2 3 4", "parallel 1 2 3 4", "square 1 2 3 4" (die Linien 1–2 und 3–4), "fix 1" (bleibt, wo er ist); Koordinaten als Formel bleiben, was die Formel sagt. Rohre und Sweeps folgen ihrer Linie; gelegte Kurven folgen Skizze und Körper, Linien an Kanten der Form ihres Körpers, und Kurven, in denen sich Körper treffen, der Form und Lage beider, mit recompute exact all.',
+  "The curve has no point {0}.": "Die Kurve hat keinen Punkt {0}.",
+  "Name different points: {0}": "Verschiedene Punkte nennen: {0}",
+  "This size does not fit: {0}": "Dieses Maß passt nicht: {0}",
+  "Rules: {0}": "Regeln: {0}",
+  "“{0}” is laid onto a body: its points come from there.": "„{0}“ ist auf einen Körper gelegt: Ihre Punkte kommen von dort.",
+  "{0} numbers are still free.": "{0} Zahlen sind noch frei.",
+  "Every point is settled.": "Jeder Punkt liegt fest.",
+  "Says nothing new: {0}.": "Sagt nichts Neues: {0}.",
+  "The model changed meanwhile. Run the command again.": "Das Modell hat sich inzwischen geändert. Den Befehl noch einmal ausführen.",
+  "{0}: {1} rules.": "{0}: {1} Regeln.",
+  '“{0}” has rules between its {1} points. Give as many points, or take the rules off first: draw-curve rules "{2}" :': '„{0}“ hat Regeln zwischen ihren {1} Punkten. Ebenso viele Punkte angeben oder die Regeln zuerst wegnehmen: draw-curve rules "{2}" :',
+  "Rules of curves through space, and lines laid on in parts, require document version 99": "Regeln von Raumkurven und in Teilen aufgelegte Linien brauchen Dokumentversion 99",
+  "The line now lies on the body in {0} parts, before in {1}. Lay it on again.": "Die Linie liegt jetzt in {0} Teilen auf dem Körper, vorher in {1}. Bitte neu auflegen.",
+  "{0} follows “{1}”, a part of the line that is no longer on the body. Delete it first.": "{0} folgt „{1}“, einem Teil der Linie, der nicht mehr auf dem Körper liegt. Bitte zuerst löschen.",
+  "{0}–{1} along {2}": "{0}–{1} entlang {2}",
+  "length {0}–{1} = {2}": "Länge {0}–{1} = {2}",
+  "{0} from {1} to {2} = {3}": "{0} von {1} bis {2} = {3}",
+  "angle at {0} = {1}°": "Winkel an {0} = {1}°",
+  "{0}–{1} as long as {2}–{3}": "{0}–{1} so lang wie {2}–{3}",
+  "{0}–{1} parallel to {2}–{3}": "{0}–{1} parallel zu {2}–{3}",
+  "{0}–{1} square to {2}–{3}": "{0}–{1} rechtwinklig zu {2}–{3}",
+  "point {0} stays": "Punkt {0} bleibt",
+  "These do not go together: {0}.": "Das passt nicht zusammen: {0}.",
+  "Its rules do not let it go there.": "Seine Regeln lassen ihn dort nicht hin.",
+  "Take this size off": "Dieses Maß wegnehmen",
+  "Take this rule off": "Diese Regel wegnehmen",
+  "Length (D)": "Länge (D)",
+  "Along {0}": "Entlang {0}",
+  "Distance along {0}": "Abstand entlang {0}",
+  "A point in the middle": "Ein Punkt in der Mitte",
+  "Hide {0}": "{0} ausblenden",
+  "Show {0}": "{0} einblenden",
+  "A closed path with corners has to lie in one plane, unless the profile is round.": "Ein geschlossener Pfad mit Ecken muss in einer Ebene liegen, außer das Profil ist rund.",
+  "A direction is dX,dY,dZ or x, y, z, -x, -y, -z: {0}": "Eine Richtung ist dX,dY,dZ oder x, y, z, -x, -y, -z: {0}",
+  "Where {0} and {1} meet": "Wo sich {0} und {1} treffen",
+  "“{0}” is where two bodies meet: its points come from there.": "„{0}“ ist, wo sich zwei Körper treffen: Die Punkte kommen von dort.",
+  "Lines along edges of a body require document version 105": "Linien an Kanten eines Körpers brauchen Dokumentversion 105",
+  "“{0}” cannot run along edges of {1}: that body is made with this curve.": "„{0}“ kann nicht an Kanten von {1} entlanglaufen: Dieser Körper ist mit dieser Kurve gemacht.",
+  "Its edges no longer go on from one another. Choose them again.": "Ihre Kanten schließen nicht mehr aneinander an. Bitte neu wählen.",
+  "Choose edges that go on from one another.": "Bitte Kanten wählen, die aneinander anschließen.",
+  "Edge of {0}": "Kante von {0}",
+  "Lines along edges of {0}: {1} ({2}).": "Linien an Kanten von {0}: {1} ({2}).",
+  "“{0}” runs along edges of a body: its points come from there.": "„{0}“ läuft an Kanten eines Körpers entlang: Die Punkte kommen von dort.",
+  "Along {0} edges of {1}": "An {0} Kanten von {1} entlang",
+  "{0} has no edge {1} to run along. The edges command lists them.": "{0} hat keine Kante {1} zum Entlanglaufen. Der Befehl edges listet sie auf.",
+  "Along edges": "An Kanten entlang",
+  "Run a pipe or an outline along these edges": "Ein Rohr oder einen Umriss an diesen Kanten entlangführen",
+  "Its points come from edges of a body. Change the body, or choose other edges there.": "Die Punkte kommen von Kanten eines Körpers. Den Körper ändern oder dort andere Kanten wählen.",
+  "Curves where two bodies meet, and directions at points of curves, require document version 100": "Kurven, in denen sich zwei Körper treffen, und Richtungen an Kurvenpunkten brauchen Dokumentversion 100",
+  "“{0}” cannot be where {1} meets another body: that body is made with this curve.": "„{0}“ kann nicht dort liegen, wo {1} einen anderen Körper trifft: Dieser Körper ist mit der Kurve gemacht.",
+  "Name two bodies.": "Zwei Körper nennen.",
+  "The two bodies are parts of different bodies. Take them apart first.": "Die beiden Körper sind Teile verschiedener Körper. Bitte zuerst herauslösen.",
+  "The bodies now meet in {0} curves, before in {1}. Find them again.": "Die Körper treffen sich jetzt in {0} Kurven, vorher in {1}. Bitte neu bestimmen.",
+  "{0} meets {1}": "{0} trifft {1}",
+  "{0} and {1} meet in {2} ({3}).": "{0} und {1} treffen sich in {2} ({3}).",
+  "Point {0} is a corner. Make it smooth to give it a direction.": "Punkt {0} ist eine Ecke. Für eine Richtung muss er glatt sein.",
+  "Point {0} is at a straight line, which gives the direction there.": "Punkt {0} liegt an einer geraden Linie, die dort die Richtung vorgibt.",
+  "Direction along {0}": "Richtung entlang {0}",
+  "The other way round": "Andersherum",
+  "Take the direction off": "Richtung wegnehmen",
+  "Curve where two bodies meet": "Kurve, wo sich zwei Körper treffen",
+  "The line in which two bodies cut through each other": "Die Linie, in der sich zwei Körper durchdringen",
+  "It takes two bodies that cut through each other.": "Es braucht zwei Körper, die sich durchdringen.",
+  "The two bodies do not cut through each other.": "Die beiden Körper durchdringen sich nicht.",
+  "The bodies meet along too many edges.": "Die Körper treffen sich an zu vielen Kanten.",
+  "First body": "Erster Körper",
+  "Second body": "Zweiter Körper",
+  "Create extruded 3D text using the built-in font engine": "3D-Text mit der eingebauten Schrift als extrudierten Körper erzeugen",
+  "Convert a flat Z-prismatic imported triangle mesh into an editable sketch + extrusion solid": "Ein flaches, entlang Z gleichförmiges importiertes Dreiecksnetz in Skizze und Extrusion umwandeln",
+  "Convert mesh to solid": "Netz in Volumenkörper umwandeln",
+  "Loft a solid across two or more closed sketches at ascending Z heights": "Einen Körper durch zwei oder mehr geschlossene Skizzen in steigender Höhe loften",
+  "Sweep a closed profile sketch along a path sketch into a solid": "Eine geschlossene Profilskizze entlang einer Pfadskizze zu einem Körper führen",
+  "Make a round pipe or rod along a path sketch": "Ein rundes Rohr oder einen Stab entlang einer Pfadskizze erzeugen",
+  "Create, list or delete reusable offset/angled datum planes for sketches": "Wiederverwendbare versetzte oder gekippte Bezugsebenen für Skizzen anlegen, auflisten oder löschen",
+  "List, suppress/unsuppress, or reorder wrapper steps on a body feature timeline": "Umhüllende Schritte in der Zeitleiste eines Körpers auflisten, unterdrücken, wieder einschalten oder umordnen",
+  "Project a closed master sketch onto another plane or datum plane with optional clearance offset": "Eine geschlossene Hauptskizze auf eine andere Ebene oder Bezugsebene projizieren, auf Wunsch mit Spielversatz",
+  "Create a new extrusion body sharing an existing master sketch": "Einen weiteren Extrusionskörper aus einer vorhandenen Hauptskizze erzeugen",
+  "Run a read-only structural health check of the current model (stale exact features, open sheets, meshes, suppressed steps, unused sketches/datums)": "Den Aufbau des Modells prüfen, ohne etwas zu ändern (veraltete exakte Features, offene Flächen, Netze, unterdrückte Schritte, unbenutzte Skizzen und Bezugsebenen)",
+  "Draw a curve through space from points X,Y,Z that are corners, rounded or smooth, give its points sizes and rules, lay the line of a sketch onto a body, or find the curves where two bodies meet; pipes, sweeps and lofts can follow it": "Eine Raumkurve aus Punkten X,Y,Z zeichnen, die Ecken, gerundet oder glatt sind, ihren Punkten Maße und Regeln geben, die Linie einer Skizze auf einen Körper legen oder die Kurven finden, in denen sich zwei Körper treffen; Rohre, Sweeps und Lofts können ihr folgen",
+  "Align two or more bodies to their collective min, center or max along X, Y or Z": "Zwei oder mehr Körper an ihrem gemeinsamen Minimum, ihrer Mitte oder ihrem Maximum entlang X, Y oder Z ausrichten",
+  "Distribute three or more bodies evenly along X, Y or Z (by equal gaps or centers)": "Drei oder mehr Körper gleichmäßig entlang X, Y oder Z verteilen (mit gleichen Lücken oder nach Mitten)",
+  "Measure Euclidean distance and ΔX/ΔY/ΔZ between two 3D points or two bodies (read-only)": "Abstand und ΔX/ΔY/ΔZ zwischen zwei 3D-Punkten oder zwei Körpern messen (ändert nichts)",
+  "Remove selected faces (holes, pockets, bosses) or fillets from a body and heal the surrounding exact B-rep": "Gewählte Flächen (Löcher, Taschen, Aufsätze) oder Verrundungen eines Körpers entfernen und die exakten Flächen ringsum schließen",
+  "Push or pull selected faces along their normals (positive outward, negative inward) on the exact B-rep": "Gewählte Flächen des exakten Körpers entlang ihrer Normalen ziehen oder drücken (positiv nach außen, negativ nach innen)",
+  "Surfaces: make a sheet through points, between or along curves or edges, filling a loop, a four-curve Coons patch, or a curve network; thicken, extend, fillet, trim, join sheets into a closed body, close flat openings, or cut a solid with a sheet": "Flächen: eine Fläche durch Punkte, zwischen oder entlang von Kurven oder Kanten, als Füllung eines Rings, als Coons-Fläche aus vier Kurven oder aus einem Kurvennetz erzeugen; aufdicken, verlängern, verrunden, beschneiden, zu einem geschlossenen Körper verbinden, ebene Öffnungen schließen oder einen Körper mit einer Fläche schneiden",
+  "Add 3D Text": "3D-Text hinzufügen",
+  "Pick two points on bodies or the workplane to measure distance and ΔX/ΔY/ΔZ": "Zwei Punkte auf Körpern oder der Arbeitsebene wählen, um Abstand und ΔX/ΔY/ΔZ zu messen",
+  "Insert editable extruded 3D text on the workplane": "Bearbeitbaren extrudierten 3D-Text auf die Arbeitsebene setzen",
+  "Align or distribute selected bodies along X, Y or Z": "Gewählte Körper entlang X, Y oder Z ausrichten oder verteilen",
+  "Convert a flat Z-extruded triangle mesh into an editable solid": "Ein flaches, entlang Z extrudiertes Dreiecksnetz in einen bearbeitbaren Körper umwandeln",
+  "Run a read-only structural health review of the current model: reports stale exact features, open unthickened sheets, imported triangle meshes, suppressed timeline steps, duplicate body names, and unused sketches or datum planes, with actionable suggestions.": "Den Aufbau des Modells prüfen, ohne etwas zu ändern: meldet veraltete exakte Features, offene nicht aufgedickte Flächen, importierte Dreiecksnetze, unterdrückte Schritte, doppelte Körpernamen und unbenutzte Skizzen oder Bezugsebenen, mit Vorschlägen zur Abhilfe.",
+  'Surfaces (document version 63; Coons: v81; network & extend: v82) as one saved step, on the exact kernel. A sheet is an open surface: shown, never exported, printed or measured as a solid, until it is thickened or joined into a closed body. action grid: a smooth surface through points (flat [x, y, z, …], columns points per row, at least 4 × 4). cloud: a surface fitted to points in any order (flat points; controls, smoothing); it must be a height field: the answer gives how far the points lie from it, and more than tolerance (default 1 % of the size) is refused. between: the ruled surface between two curves, along: one curve pulled along direction by distance, fill: a closed loop of curves, coons: a four-boundary-curve Coons patch (four curves forming a closed loop), network: a Gordon surface through intersecting uCurves (2+) and vCurves (2+). Curves are strings "line x,y,z x,y,z …", "spline x,y,z …" or "arc start via end", or edges of objectId (numbers from the edges command, or references). thicken: sheet by thickness (negative: against its normals; both: half to each side). extend: extend a single-face sheet by distance (mm) along its boundary tangents (side: all, u0, u1, v0, or v1). join: sheets into one body; it is a solid only when closed, otherwise the open edges are listed; close caps flat openings first. close: cap the flat openings of one sheet. cut: cut objectId with the sheet with, keeping the side above (where its normals point), below, or both. edit changes feature (thickness, both, gap, keep, side, distance, direction, tolerance). Numbers in mm; distance and thickness may be formulas.': 'Flächen (Dokumentversion 63; Coons: v81; Kurvennetz und Verlängern: v82) als ein gespeicherter Schritt, mit dem exakten Kernel. Eine Fläche ist offen: Sie wird gezeigt, aber nie als Körper exportiert, gedruckt oder gemessen, bis sie aufgedickt oder zu einem geschlossenen Körper verbunden ist. action grid: eine glatte Fläche durch Punkte (flache Liste [x, y, z, …], columns Punkte je Reihe, mindestens 4 × 4). cloud: eine an Punkte in beliebiger Reihenfolge angepasste Fläche (flache Liste points; controls, smoothing); sie muss ein Höhenfeld sein: Die Antwort nennt, wie weit die Punkte von ihr entfernt sind, und mehr als tolerance (Vorgabe 1 % der Größe) wird abgelehnt. between: die Regelfläche zwischen zwei Kurven, along: eine Kurve, entlang direction um distance gezogen, fill: ein geschlossener Ring von Kurven, coons: eine Coons-Fläche aus vier Randkurven, die einen geschlossenen Ring bilden, network: eine Gordon-Fläche durch sich schneidende uCurves (ab 2) und vCurves (ab 2). Kurven sind Texte "line x,y,z x,y,z …", "spline x,y,z …" oder "arc Anfang über Ende", oder Kanten von objectId (Nummern aus dem Befehl edges, oder Verweise). thicken: sheet um thickness aufdicken (negativ: gegen die Normalen; both: je zur Hälfte nach beiden Seiten). extend: eine Fläche aus einem Stück um distance (mm) entlang der Tangenten am Rand verlängern (side: all, u0, u1, v0 oder v1). join: sheets zu einem Körper verbinden; fest ist er nur, wenn er geschlossen ist, sonst werden die offenen Kanten genannt; close schließt vorher ebene Öffnungen. close: die ebenen Öffnungen einer Fläche schließen. cut: objectId mit der Fläche with schneiden und die Seite above (wohin ihre Normalen zeigen), below oder both behalten. edit ändert feature (thickness, both, gap, keep, side, distance, direction, tolerance). Zahlen in mm; distance und thickness dürfen Formeln sein.',
+  "Only cutting and intersecting can keep the tool": "Nur beim Abziehen und Schneiden kann das Werkzeug bleiben",
+  "A hole or a reference helper cannot be kept as a tool": "Eine Bohrung oder ein Hilfskörper kann nicht als Werkzeug erhalten bleiben",
+  "Select the body to split, then the body that cuts it": "Erst den Körper wählen, der geteilt wird, dann den, der ihn teilt",
+  "Unlink this instance before splitting it": "Löse diese verknüpfte Instanz, bevor du sie teilst",
+  "{0} (outside)": "{0} (außen)",
+  "{0} (inside)": "{0} (innen)",
+  "{0} would be cut by itself": "{0} würde durch sich selbst geschnitten",
+  "Split {0} by {1}: {2}.": "{0} mit {1} geteilt: {2}.",
+  "Split by body": "Mit Körper teilen",
+  "Split the first selected body where the others lie in it": "Den zuerst gewählten Körper dort teilen, wo der andere in ihm liegt",
+  "Keep the tool": "Werkzeug behalten",
+  "Keep the body that cuts": "Den schneidenden Körper behalten",
+  "Subtract, keep tool": "Abziehen, Werkzeug behalten",
+  "Split a body at a plane, or by another body, into two bodies (both kernels; the exact path cuts the B-rep)": "Einen Körper an einer Ebene oder mit einem anderen Körper in zwei Körper teilen (beide Kernel; der exakte Weg schneidet das B-Rep)",
+  'Usage: split ["name"|id] <x|y|z|-x|-y|-z|X,Y,Z> [offset] [both|positive|negative], or split ["name"|id] by "tool" [both|outside|inside] [--keep-tool].': 'Aufruf: split ["Name"|ID] <x|y|z|-x|-y|-z|X,Y,Z> [Versatz] [both|positive|negative] oder split ["Name"|ID] by "Werkzeug" [both|outside|inside] [--keep-tool].',
+  "Split a top-level body at a plane (document version 49), or by another body (otherObjectId; keep both, outside or inside; keepTool true: that body stays, document version 101), as one saved step: the plane is every point whose distance along the normal is offset (mm); the + side is where the normal points. keep both (default: the body becomes its two sides, positive first), positive or negative. Both sides follow later edits of the source; the exact path cuts the B-rep, so the cut face is an exact plane.": "Einen Körper der obersten Ebene an einer Ebene (Dokumentversion 49) oder mit einem anderen Körper teilen (otherObjectId; keep both, outside oder inside; keepTool true: jener Körper bleibt, Dokumentversion 101), als ein gespeicherter Schritt: Die Ebene sind alle Punkte, deren Abstand entlang der Normalen offset (mm) ist; die +-Seite ist die, in die die Normale zeigt. keep both (Vorgabe: Aus dem Körper werden seine zwei Seiten, die positive zuerst), positive oder negative. Beide Seiten folgen späteren Änderungen des Ausgangskörpers; der exakte Weg schneidet das B-Rep, die Schnittfläche ist also eine exakte Ebene.",
+  "Sketch {0} lies on a curved face. A loft runs through flat sketches.": "Skizze {0} liegt auf einer gewölbten Fläche. Ein Loft läuft durch ebene Skizzen.",
+  "The body with the face of sketch {0} is gone. Take the sketch out of the loft, or choose another one.": "Der Körper mit der Fläche von Skizze {0} fehlt. Nimm die Skizze aus dem Loft oder wähle eine andere.",
+  "Sketch {0} does not lie on a face.": "Skizze {0} liegt nicht auf einer Fläche.",
+  "Sketch {0} lies on a body that is made of this loft.": "Skizze {0} liegt auf einem Körper, der aus diesem Loft gemacht ist.",
+  "Copy {0} as well: {1} starts at one of its faces.": "Kopiere auch {0}: {1} beginnt an einer seiner Flächen.",
+  "{0} starts at a face of {1}. Delete it as well, or take that sketch out of it first.": "{0} beginnt an einer Fläche von {1}. Lösche es mit oder nimm die Skizze vorher heraus.",
+  "bad finish or face colours on {0} (requires document version 103 and a solid body)": "Ungültige Oberfläche oder Flächenfarben an {0} (braucht Dokumentversion 103 und einen festen Körper)",
+  "Reference helpers have no faces to colour.": "Hilfskörper haben keine Flächen zum Färben.",
+  "Choose at least one face.": "Wähle mindestens eine Fläche.",
+  "{0} is not the name of a face.": "{0} ist kein Name einer Fläche.",
+  "Give a colour or a finish.": "Gib eine Farbe oder eine Oberfläche an.",
+  "A face can be {0}. Glass is for a whole body.": "Eine Fläche kann {0} sein. Glas gibt es nur für ganze Körper.",
+  "A body can have at most {0} faces with a look of their own.": "Ein Körper kann höchstens {0} Flächen mit eigenem Aussehen haben.",
+  "These faces look like that already.": "Diese Flächen sehen schon so aus.",
+  'Usage: paint "Body" [top|bottom|left|right|front|back|<face name> …] [<#rrggbb>] [{0}] | paint "Body" [faces] none.': 'Verwendung: paint "Körper" [top|bottom|left|right|front|back|<Flächenname> …] [<#rrggbb>] [{0}] | paint "Körper" [Flächen] none.',
+  "as before": "wie vorher",
+  "{0} has no face {1}.": "{0} hat keine Fläche {1}.",
+  "A finish is one of {0}.": "Eine Oberfläche ist eine von {0}.",
+  "Reference helpers have no finish.": "Hilfskörper haben keine Oberfläche.",
+  "Change how a body looks with paintFaces or dressBodies": "Ändere das Aussehen eines Körpers mit paintFaces oder dressBodies",
+  "Colour and finish": "Farbe und Oberfläche",
+  "Colour and finish…": "Farbe und Oberfläche…",
+  "Give these faces a colour or finish of their own": "Diesen Flächen eine eigene Farbe oder Oberfläche geben",
+  "Colour and finish of the selected body, or of the faces chosen on it": "Farbe und Oberfläche des gewählten Körpers oder der darauf gewählten Flächen",
+  Finish: "Oberfläche",
+  "Another colour": "Andere Farbe",
+  "Take away colours and finish": "Farben und Oberfläche wegnehmen",
+  "{0} bodies": "{0} Körper",
+  "Give a colour, a finish, or clear.": "Gib eine Farbe, eine Oberfläche oder clear an.",
+  "The file holds one colour per body; the colours of single faces are missing on {0}.": "Die Datei hält eine Farbe je Körper; die Farben einzelner Flächen fehlen bei {0}.",
+  "Paint faces": "Flächen färben",
+  "Change finish": "Oberfläche ändern",
+  Satin: "Seidenmatt",
+  Matt: "Matt",
+  Gloss: "Glänzend",
+  Metal: "Metall",
+  Glass: "Glas",
+  satin: "seidenmatt",
+  matt: "matt",
+  gloss: "glänzend",
+  metal: "Metall",
+  glass: "Glas",
+  Orange: "Orange",
+  Red: "Rot",
+  Yellow: "Gelb",
+  Green: "Grün",
+  Blue: "Blau",
+  White: "Weiß",
+  Grey: "Grau",
+  Black: "Schwarz",
+  "Colour and finish (satin, matt, gloss, metal, glass) of a body, or of single faces of it that keep it when the body changes": "Farbe und Oberfläche (satin, matt, gloss, metal, glass) eines Körpers oder einzelner Flächen, die sie behalten, wenn sich der Körper ändert",
+  "Colour and finish of a body, or of single faces of it, as one saved step (document version 103). faces are words (top, bottom, left, right, front, back: the outermost flat face that looks that way) or names from cad_faces, also of curved faces; without faces the whole body is meant. finish is satin (usual), matt, gloss, metal or glass; glass is for whole bodies. The look stays with its face when the body is resized, rounded, cut or joined. clear takes colours and finish away again. cad_export_3mf writes face colours, cad_export_obj only those of bodies.": "Farbe und Oberfläche eines Körpers oder einzelner Flächen in einem gespeicherten Schritt (Dokumentversion 103). faces sind Wörter (top, bottom, left, right, front, back: die äußerste ebene Fläche in dieser Richtung) oder Namen aus cad_faces, auch von gewölbten Flächen; ohne faces ist der ganze Körper gemeint. finish ist satin (üblich), matt, gloss, metal oder glass; glass gibt es nur für ganze Körper. Das Aussehen bleibt an seiner Fläche, wenn der Körper vergrößert, gerundet, geschnitten oder verbunden wird. clear nimmt Farben und Oberfläche wieder weg. cad_export_3mf schreibt Flächenfarben, cad_export_obj nur die der Körper.",
+  "Usage: bom [csv|md].": "Verwendung: bom [csv|md].",
+  "The bill of materials needs evaluated geometry; run it in the editor, over MCP or in the CLI.": "Die Stückliste braucht berechnete Körper; im Editor, über MCP oder in der CLI ausführen.",
+  "No.": "Nr.",
+  Quantity: "Anzahl",
+  "Total mass (g)": "Gesamtmasse (g)",
+  "Show where parts overlap": "Zeigen, wo Teile sich überschneiden",
+  "Every part once, with its quantity, material and mass. Linked copies and equal standard parts share a row.": "Jedes Teil einmal, mit Anzahl, Material und Masse. Verknüpfte Kopien und gleiche Normteile teilen sich eine Zeile.",
+  "Saved.": "Gespeichert.",
+  "Overlaps in the view": "Überschneidungen in der Ansicht",
+  "Show the overlap in the view": "Überschneidung in der Ansicht zeigen",
+  "Show all in the view": "Alle in der Ansicht zeigen",
+  "Parts list…": "Stückliste…",
+  "Bill of materials: every part with quantity, material and mass; as text, CSV or a Markdown table; read-only": "Stückliste: jedes Teil mit Anzahl, Material und Masse; als Text, CSV oder Markdown-Tabelle; nur lesend",
+  "Closed ring": "Geschlossener Ring",
+  "A loft closed into a ring needs at least three sketches.": "Ein zum Ring geschlossener Loft braucht mindestens drei Skizzen.",
+  "A loft closed into a ring has no ends: it takes no guide curves and no directions at its ends.": "Ein zum Ring geschlossener Loft hat keine Enden: Er nimmt keine Führungskurven und keine Richtungen an den Enden.",
+  "The loft did not close into a ring. It was not used.": "Der Loft hat sich nicht zum Ring geschlossen. Er wurde nicht verwendet.",
+  "The ring would run through itself. Put the sketches in order round it, or add one between.": "Der Ring würde durch sich selbst laufen. Bring die Skizzen rundherum in die richtige Reihenfolge oder füge eine dazwischen ein.",
+  "Too many small faces run through each other here for exact edges.": "Hier laufen zu viele kleine Flächen durcheinander für exakte Kanten.",
   "Create sweep": "Sweep erstellen",
   "Created sweep {0}.": "Sweep {0} erstellt.",
   "Create at least two closed sketches first (Sketch menu), then Loft between them.": "Erstelle zuerst mindestens zwei geschlossene Skizzen (Skizzen-Menü) und forme dann dazwischen aus.",
@@ -2043,7 +2538,15 @@ Benannte Formen verwenden let; ein abschließendes return erzeugt einen starren 
   "This step is already at the end of its feature chain.": "Dieser Schritt befindet sich bereits am Ende seiner Feature-Kette.",
   "Cannot reorder past a base solid or multi-input feature.": "Kann nicht über einen Basiskörper oder ein Mehrfacheingabe-Feature hinaus verschoben werden.",
   "Feature step suppression requires document version 84 on a wrapper feature": "Das Unterdrücken von Featureschritten erfordert Dokumentversion 84 auf einem Hüll-Feature",
-  'Usage: step list ["body"] | step suppress <stepId> | step unsuppress <stepId> | step move <stepId> <earlier|later>.': 'Verwendung: step list ["Körper"] | step suppress <Schritt-ID> | step unsuppress <Schritt-ID> | step move <Schritt-ID> <earlier|later>.',
+  'Usage: step list ["body"] | step suppress <stepId> | step unsuppress <stepId> | step move <stepId> <earlier|later|to <number>>.': 'Verwendung: step list ["Körper"] | step suppress <Schritt-ID> | step unsuppress <Schritt-ID> | step move <Schritt-ID> <earlier|later|to <Nummer>>.',
+  "{0} is step {1} of {2} now.": "{0} ist jetzt Schritt {1} von {2}.",
+  "Steps of the body": "Schritte des Körpers",
+  "Change this step": "Diesen Schritt ändern",
+  "Switch this step off": "Diesen Schritt ausschalten",
+  "Switch this step on": "Diesen Schritt einschalten",
+  "Drag to look at the body as it was after an earlier step": "Ziehen, um den Körper nach einem früheren Schritt zu sehen",
+  "Shown up to step": "Gezeigt bis Schritt",
+  "The step is there already.": "Der Schritt steht schon dort.",
   "Suppressed feature step {0}.": "Featureschritt {0} unterdrückt.",
   "Unsuppressed feature step {0}.": "Unterdrückung von Featureschritt {0} aufgehoben.",
   "Moved feature step {0} earlier.": "Featureschritt {0} nach vorne verschoben.",
@@ -2097,12 +2600,155 @@ Benannte Formen verwenden let; ein abschließendes return erzeugt einen starren 
   "Model review": "Modellprüfung",
   "Model review…": "Modellprüfung…",
   "Check the model for stale exact features, open sheets, suppressed steps, and unused sketches or datum planes": "Prüft das Modell auf veraltete exakte Features, offene Flächen, unterdrückte Schritte sowie ungenutzte Skizzen oder Bezugsebenen",
-  Refresh: "Aktualisieren"
-}, It = {
+  Refresh: "Aktualisieren",
+  "Section analysis": "Schnittanalyse",
+  "Section analysis…": "Schnittanalyse…",
+  "Slice the 3D view with a live section plane to inspect inside parts": "Schneidet die 3D-Ansicht live mit einer Schnittebene auf, um ins Innere zu sehen",
+  "Pick face": "Fläche wählen",
+  "Flip side": "Seite umkehren",
+  "Show plane": "Ebene anzeigen",
+  "Turn off": "Ausschalten",
+  "Section plane normal ({0}, {1}, {2}) at {3} mm.": "Schnittebene Normale ({0}, {1}, {2}) bei {3} mm.",
+  "Click any face on a body to align the section plane…": "Klicke auf eine Fläche eines Körpers, um die Schnittebene auszurichten…",
+  "Section analysis turned off.": "Schnittanalyse ausgeschaltet.",
+  "Workplane on face": "Arbeitsebene auf Fläche",
+  "Click any face to place a temporary workplane on it (Shift+W); invoke again to reset to ground": "Klicke auf eine Fläche, um eine temporäre Arbeitsebene darauf zu legen (Umschalt+W); erneut ausführen zum Zurücksetzen",
+  "Smart duplicated (Δ {0}, {1}, {2} mm)": "Intelligent dupliziert (Δ {0}, {1}, {2} mm)",
+  "Workplane reset to ground plane.": "Arbeitsebene auf Grundebene zurückgesetzt.",
+  "Click any face to place the temporary workplane, or click empty space to reset.": "Klicke auf eine Fläche, um die temporäre Arbeitsebene zu platzieren, oder ins Leere zum Zurücksetzen.",
+  "Workplane placed on face. Press Shift+W or choose Workplane on face again to reset.": "Arbeitsebene auf Fläche platziert. Drücke Umschalt+W oder wähle „Arbeitsebene auf Fläche“ erneut zum Zurücksetzen.",
+  "Slot length must be greater than its width, and both must be positive.": "Die Langlochlänge muss größer als die Breite sein, und beide Werte müssen positiv sein.",
+  "Regular polygon must have between 3 and 64 sides.": "Ein regelmäßiges Vieleck muss zwischen 3 und 64 Seiten haben.",
+  "Polygon radius must be positive.": "Der Vieleckradius muss positiv sein.",
+  "Corner fillet and chamfer apply to rectangle or outline profiles.": "Eckenverrundung und -fase gelten für Rechteck- oder Konturprofile.",
+  "Corner fillet radius must be positive.": "Der Eckenverrundungsradius muss positiv sein.",
+  "Fillet radius is too large for the adjacent sketch edges.": "Der Verrundungsradius ist für die angrenzenden Skizzenkanten zu groß.",
+  "No sharp straight corners were found to fillet.": "Es wurden keine scharfen geraden Ecken zum Verrunden gefunden.",
+  "Corner chamfer distance must be positive.": "Der Eckenfasenabstand muss positiv sein.",
+  "Chamfer distance is too large for the adjacent sketch edges.": "Der Fasenabstand ist für die angrenzenden Skizzenkanten zu groß.",
+  "No sharp straight corners were found to chamfer.": "Es wurden keine scharfen geraden Ecken zum Fasen gefunden.",
+  "This tool requires a closed sketch profile (rectangle, circle, outline or region).": "Dieses Werkzeug erfordert ein geschlossenes Skizzenprofil (Rechteck, Kreis, Kontur oder Bereich).",
+  "Sketch pattern exceeds the maximum of {0} loops.": "Das Skizzenmuster überschreitet das Maximum von {0} Schleifen.",
+  "Mirror line offset must be a finite number.": "Der Versatz der Spiegellinie muss eine endliche Zahl sein.",
+  "Linear sketch pattern requires at least 2 total copies.": "Ein lineares Skizzenmuster erfordert insgesamt mindestens 2 Kopien.",
+  "Pattern spacing must be finite.": "Der Musterabstand muss endlich sein.",
+  "Circular sketch pattern requires at least 2 copies.": "Ein kreisförmiges Skizzenmuster erfordert mindestens 2 Kopien.",
+  "Circular pattern sweep angle must be non-zero.": "Der Winkelbereich des kreisförmigen Musters darf nicht 0 sein.",
+  "2D sketch tools": "2D-Skizzenwerkzeuge",
+  "Slot length (mm)": "Langlochlänge (mm)",
+  "Slot width (mm)": "Langlochbreite (mm)",
+  "Make slot": "Langloch erstellen",
+  Sides: "Seiten",
+  "Make polygon": "Vieleck erstellen",
+  "Corner size (mm)": "Eckenmaß (mm)",
+  "Fillet corners": "Ecken verrunden",
+  "Chamfer corners": "Ecken fasen",
+  "Across Y axis (flip X)": "Über Y-Achse (X spiegeln)",
+  "Across X axis (flip Y)": "Über X-Achse (Y spiegeln)",
+  "Mirror line": "Spiegellinie",
+  "Keep original": "Original behalten",
+  "Mirror 2D": "2D spiegeln",
+  Copies: "Kopien",
+  "Spacing X (mm)": "Abstand X (mm)",
+  "Linear pattern 2D": "Lineares 2D-Muster",
+  "Circular pattern 2D": "Kreisförmiges 2D-Muster",
+  "The clearance leaves too little of this thread. Use less clearance or a coarser pitch.": "Das Spiel lässt von diesem Gewinde zu wenig übrig. Nimm weniger Spiel oder eine größere Steigung.",
+  "The pitch is too coarse for this diameter.": "Die Steigung ist für diesen Durchmesser zu groß.",
+  "A thread can have at most {0} turns.": "Ein Gewinde kann höchstens {0} Gänge haben.",
+  "A thread with bevelled ends must be at least {0} mm long.": "Ein Gewinde mit angefasten Enden muss mindestens {0} mm lang sein.",
+  "The coil reaches its axis. Use a larger radius or a thinner profile.": "Die Feder reicht bis an ihre Achse. Nimm einen größeren Radius oder ein dünneres Profil.",
+  "The turns of the coil would touch. Its pitch must be more than {0} mm.": "Die Windungen würden sich berühren. Die Steigung muss größer als {0} mm sein.",
+  "Threads and coils cannot be exported to OpenSCAD or JSCAD. Export STEP or a mesh instead.": "Gewinde und Federn lassen sich nicht nach OpenSCAD oder JSCAD exportieren. Exportiere stattdessen STEP oder ein Netz.",
+  "Coil options are endRadius, hand and segments": "Optionen von coil sind endRadius, hand und segments",
+  "Thread options are type, hand, clearance, ends and segments": "Optionen von thread sind type, hand, clearance, ends und segments",
+  "{0} must be one of {1}": "{0} muss eines von {1} sein",
+  "CAD Script thread and coil require document version 90": "thread und coil in CAD Script erfordern Dokumentversion 90",
+  "Unknown thread {0}. Write M8, M8x1 or diameter x pitch such as 8x1.25.": "Unbekanntes Gewinde {0}. Schreibe M8, M8x1 oder Durchmesser x Steigung, etwa 8x1.25.",
+  "Give a pitch too, such as {0}x1. Without one: {1}.": "Gib auch eine Steigung an, etwa {0}x1. Ohne Steigung gehen: {1}.",
+  "Thread {0} (internal)": "Gewinde {0} (innen)",
+  "Thread {0}": "Gewinde {0}",
+  'Usage: thread <M8|M8x1|8x1.25> <length|through <thickness>> [internal] [left] [gap <mm>] [ends both|start|end|none] [at X,Y,Z] [axis X,Y,Z] [in body] [--name "name"].': 'Verwendung: thread <M8|M8x1|8x1.25> <Länge|through <Dicke>> [internal] [left] [gap <mm>] [ends both|start|end|none] [at X,Y,Z] [axis X,Y,Z] [in Körper] [--name "Name"].',
+  'Usage: coil <radius> wire <mm|WxH> turns <n> pitch <mm>|height <mm> [end <radius>] [left] [at X,Y,Z] [axis X,Y,Z] [--name "name"].': 'Verwendung: coil <Radius> wire <mm|BxH> turns <n> pitch <mm>|height <mm> [end <Radius>] [left] [at X,Y,Z] [axis X,Y,Z] [--name "Name"].',
+  "Right-handed": "Rechtsgängig",
+  "Left-handed": "Linksgängig",
+  "On a rod (external)": "Auf einem Bolzen (außen)",
+  "In a hole (internal)": "In einem Loch (innen)",
+  Custom: "Eigene Maße",
+  "Both ends": "Beide Enden",
+  "At the start": "Am Anfang",
+  "At the end": "Am Ende",
+  "Pitch (mm)": "Steigung (mm)",
+  "Lead-in": "Einlauf",
+  Through: "Durchgehend",
+  "{0} (fine)": "{0} (fein)",
+  "{0} (coarse)": "{0} (Regelgewinde)",
+  Winding: "Drehsinn",
+  "Gap for printing (mm)": "Spiel zum Drucken (mm)",
+  "Screw thread": "Gewinde",
+  "Close screw thread": "Gewinde schließen",
+  "Add thread": "Gewinde hinzufügen",
+  Flat: "Flach",
+  "Wire diameter (mm)": "Drahtdurchmesser (mm)",
+  "Wire width (mm)": "Drahtbreite (mm)",
+  "Wire height (mm)": "Drahthöhe (mm)",
+  "Radius at the end (mm)": "Radius am Ende (mm)",
+  "Coil radius (mm)": "Windungsradius (mm)",
+  Tapered: "Kegelig",
+  Wire: "Draht",
+  "Number of turns": "Anzahl der Windungen",
+  "Close spring": "Feder schließen",
+  "Add spring": "Feder hinzufügen",
+  "Model an ISO metric screw thread: a threaded rod, or the thread in a hole, with a gap for printing": "Ein metrisches ISO-Gewinde modellieren: als Gewindebolzen oder in einem Loch, mit Spiel zum Drucken",
+  "Make a spring: a round or flat wire wound about an axis, straight or tapered": "Eine Feder machen: runder oder flacher Draht um eine Achse gewickelt, gerade oder kegelig",
+  "Give the rib a thickness in millimetres.": "Gib der Rippe eine Dicke in Millimetern.",
+  "The draft of a rib must be between 0 and {0} degrees.": "Die Formschräge einer Rippe muss zwischen 0 und {0} Grad liegen.",
+  "A rib needs a line with at least two points.": "Eine Rippe braucht eine Linie mit mindestens zwei Punkten.",
+  "The rib needs a direction to grow in.": "Die Rippe braucht eine Richtung, in die sie wächst.",
+  "A rib needs an open line. This one is closed.": "Eine Rippe braucht eine offene Linie. Diese ist geschlossen.",
+  "The line of the rib repeats a point.": "Die Linie der Rippe enthält einen Punkt doppelt.",
+  "The line of a rib must lie in one plane.": "Die Linie einer Rippe muss in einer Ebene liegen.",
+  "A rib cannot grow along its own line. Give another direction.": "Eine Rippe kann nicht entlang ihrer eigenen Linie wachsen. Gib eine andere Richtung an.",
+  "A rib along a bent line grows square to the plane of the line, or in it.": "Eine Rippe an einer geknickten Linie wächst senkrecht zur Ebene der Linie oder in ihr.",
+  "An arc of the rib’s line needs three different points that are not in one line.": "Ein Bogen in der Linie der Rippe braucht drei verschiedene Punkte, die nicht auf einer Geraden liegen.",
+  "A rib along an arc cannot have a draft. Use straight lines, or draft 0.": "Eine Rippe an einem Bogen kann keine Formschräge haben. Verwende gerade Linien oder Formschräge 0.",
+  "The line of the rib turns back on itself. Open the corner.": "Die Linie der Rippe kehrt um. Öffne die Ecke.",
+  "A gusset needs straight lines. Draw the line of the rib square to its direction to use arcs.": "Ein Knotenblech braucht gerade Linien. Für Bögen zeichne die Linie der Rippe senkrecht zu ihrer Richtung.",
+  "Only a gusset along one straight line can have a draft.": "Nur ein Knotenblech an einer einzelnen geraden Linie kann eine Formschräge haben.",
+  "The line of a gusset must not fold back over itself, seen in the direction it grows.": "Die Linie eines Knotenblechs darf sich, in Wachstumsrichtung gesehen, nicht überlappen.",
+  "The rib is not closed in by the body: it would run past it. Move the line, or turn its direction towards the body.": "Der Körper schließt die Rippe nicht ein: Sie würde über ihn hinauslaufen. Verschiebe die Linie oder drehe ihre Richtung zum Körper.",
+  "The line of the rib lies inside the body or does not reach it, so there is nothing to fill.": "Die Linie der Rippe liegt im Körper oder erreicht ihn nicht. Es gibt nichts zu füllen.",
+  "Sketch {0} is not an open line. A rib needs one.": "Die Skizze {0} ist keine offene Linie. Eine Rippe braucht eine.",
+  'Usage: rib ["body"|id] "Line sketch" <thickness> [back|front|left|right] [draft <degrees>] [--name "name"].': 'Aufruf: rib ["Körper"|ID] "Linienskizze" <Dicke> [back|front|left|right] [draft <Grad>] [--name "Name"].',
+  "Select one top-level body for the rib": "Wähle einen Körper der obersten Ebene für die Rippe",
+  "Detach this body’s joints before adding a rib": "Löse die Gelenke dieses Körpers, bevor du eine Rippe hinzufügst",
+  "Remove this body’s motion tracers before adding a rib": "Entferne die Bewegungsspuren dieses Körpers, bevor du eine Rippe hinzufügst",
+  "Select a body with a rib": "Wähle einen Körper mit einer Rippe",
+  "{0} follows this line. Delete the rib first.": "{0} folgt dieser Linie. Lösche zuerst die Rippe.",
+  "the rib": "die Rippe",
+  "{0} ribs": "{0} Rippen",
+  "bad rib on {0} (requires document version 91, an existing source body, a sketch, a side and a thickness)": "Ungültige Rippe an {0} (braucht Dokumentversion 91, einen vorhandenen Körper, eine Skizze, eine Seite und eine Dicke)",
+  "CAD Script rib requires document version 91": "CAD-Script rib braucht Dokumentversion 91",
+  "Rib options are direction and draft": "Optionen von rib sind direction und draft",
+  "The line of a rib starts with a point": "Die Linie einer Rippe beginnt mit einem Punkt",
+  "Ribs cannot be exported to OpenSCAD or JSCAD. Export STEP or a mesh instead.": "Rippen lassen sich nicht nach OpenSCAD oder JSCAD exportieren. Exportiere stattdessen STEP oder ein Netz.",
+  "Draw an open line first: Sketch path.": "Zeichne zuerst eine offene Linie: Skizzenpfad.",
+  "Behind the sketch": "Hinter der Skizze",
+  "In front of the sketch": "Vor der Skizze",
+  "Left of the line": "Links der Linie",
+  "Right of the line": "Rechts der Linie",
+  Grows: "Wächst",
+  "Draft (°)": "Formschräge (°)",
+  "Edit rib": "Rippe bearbeiten",
+  "Add rib": "Rippe hinzufügen",
+  "Close rib": "Rippe schließen",
+  "Apply rib changes": "Änderungen der Rippe übernehmen",
+  "Turn an open sketch line into a wall of the selected body": "Eine offene Skizzenlinie in eine Wand des gewählten Körpers verwandeln",
+  "Make a rib: a wall along an open sketch line that runs on to the walls of a body and becomes part of it": "Eine Rippe machen: eine Wand entlang einer offenen Skizzenlinie, die bis zu den Wänden eines Körpers läuft und Teil von ihm wird"
+}, Lt = {
   "At most 64 boolean operands": "Höchstens 64 boolesche Operanden sind erlaubt",
   "Boolean operations need at least two shapes": "Boolesche Operationen benötigen mindestens zwei Formen",
-  "Brickwright archive exceeds 64 MiB": "Das Brickwright-Archiv überschreitet 64 MiB",
-  "Brickwright archive exceeds extraction limits": "Das Brickwright-Archiv überschreitet die Entpackungsgrenzen",
+  "CrispWright archive exceeds 64 MiB": "Das CrispWright-Archiv überschreitet 64 MiB",
+  "CrispWright archive exceeds extraction limits": "Das CrispWright-Archiv überschreitet die Entpackungsgrenzen",
   "Cannot append another model to this history": "Ein anderes Modell kann diesem Verlauf nicht angehängt werden",
   "Cannot change object identity or kind": "Objektkennung und -art können nicht geändert werden",
   "Circle segments must be an integer between 12 and 256": "Die Anzahl der Kreissegmente muss eine ganze Zahl zwischen 12 und 256 sein",
@@ -2199,7 +2845,7 @@ Benannte Formen verwenden let; ein abschließendes return erzeugt einen starren 
   "Missing design dependency {0}": "Fehlende Entwurfsabhängigkeit {0}",
   "Model not found": "Modell nicht gefunden",
   "No generator to detach": "Kein Generator zum Lösen vorhanden",
-  "Not a Scratch/Brickwright project: project.json is missing": "Kein Scratch-/Brickwright-Projekt: project.json fehlt",
+  "Not a Scratch/CrispWright project: project.json is missing": "Kein Scratch-/CrispWright-Projekt: project.json fehlt",
   "Not a valid binary or ASCII STL": "Keine gültige binäre STL- oder ASCII-STL-Datei",
   "Object does not exist": "Das Objekt existiert nicht",
   "Object is not an extrusion": "Das Objekt ist keine Extrusion",
@@ -2319,7 +2965,7 @@ Benannte Formen verwenden let; ein abschließendes return erzeugt einen starren 
   "{0}: {1}. Import a closed, consistently oriented solid mesh.": "{0}: {1}. Importiere ein geschlossenes, einheitlich orientiertes Körpernetz.",
   "“{0}” is driven; edit its expression or detach its binding first": "„{0}“ wird gesteuert; bearbeite zuerst den Ausdruck oder löse die Bindung",
   "“{0}” is not available on {1}": "„{0}“ ist bei {1} nicht verfügbar"
-}, Nt = {
+}, It = {
   "{0} {1}: {2}": "{0} {1}: {2}",
   "3D workplane": "3D-Arbeitsebene",
   "View cube": "Ansichtswürfel",
@@ -2348,7 +2994,7 @@ Benannte Formen verwenden let; ein abschließendes return erzeugt einen starren 
   "Geometry worker failed": "Die Geometrieberechnung ist fehlgeschlagen.",
   "Editor was disposed": "Der Editor wurde geschlossen",
   "Geometry exceeded 30 seconds. Simplify the edit or Undo.": "Die Geometrieberechnung dauert länger als 30 Sekunden. Vereinfachen Sie die Änderung oder machen Sie sie rückgängig."
-}, Vt = {
+}, Nt = {
   "Command help": "Befehlshilfe",
   "List objects and sketches": "Körper und Skizzen auflisten",
   "Clear the terminal transcript": "Terminalprotokoll leeren",
@@ -2446,13 +3092,13 @@ Benannte Formen verwenden let; ein abschließendes return erzeugt einen starren 
   "Choose a parameter suggestion.": "Wählen Sie einen Parametervorschlag.",
   "Choose a parameter suggestion with ↑/↓ and Enter or Tab.": "Wählen Sie mit ↑/↓ einen Parametervorschlag und bestätigen Sie mit Enter oder Tab.",
   "No parameter suggestions.": "Keine Parametervorschläge."
-}, Lt = {
+}, Vt = {
   "Interference check is limited to 64 bodies": "Die Kollisionsprüfung ist auf 64 Körper begrenzt",
   "{0} is not a closed solid; interference cannot be measured": "{0} ist kein geschlossener Körper; Überschneidungen können nicht gemessen werden",
   "Unknown object id": "Unbekannte Objekt-ID",
   "Invalid views": "Ungültige Ansichten",
   "Measure the current model: per body volume, surface area, bounds, size, centroid, triangle count and closed-mesh topology; mass properties at the body's material density (mass in g, centroid, inertia tensor about the centroid in world axes and principal moments with axes, kg·mm², from the mesh); plus each object's kind, name, placement and code parameters. Optionally limit to objectIds.": "Vermisst das aktuelle Modell: je Körper Volumen, Oberfläche, Begrenzung, Größe, Schwerpunkt, Dreiecksanzahl und Netztopologie; Masseeigenschaften bei der Dichte des Körpermaterials (Masse in g, Schwerpunkt, Trägheitstensor um den Schwerpunkt in Weltachsen und Hauptträgheitsmomente mit Achsen, kg·mm², aus dem Netz); sowie Art, Name, Lage und Code-Parameter jedes Objekts. Optional auf objectIds begrenzt.",
-  "Find solid bodies of the current model that overlap (common volume above minVolumeMm3, default 0.001) and, with clearanceMm, pairs closer than that gap. Bounding boxes prefilter the pairs. includeReferences also checks reference parts (such as inserted LDraw parts) against the solid bodies; skippedReferences names those that are not closed solids and were not checked.": "Findet sich überschneidende Körper des aktuellen Modells (gemeinsames Volumen über minVolumeMm3, Standard 0,001) und mit clearanceMm Paare mit kleinerem Abstand. Begrenzungsquader filtern die Paare vor. includeReferences prüft auch Referenzteile (etwa eingefügte LDraw-Teile) gegen die Körper; skippedReferences nennt jene, die keine geschlossenen Körper sind und nicht geprüft wurden.",
+  "Find solid bodies of the current model that overlap (common volume above minVolumeMm3, default 0.001; depthMm is how deep they go into each other) and, with clearanceMm, pairs closer than that gap. Bounding boxes prefilter the pairs. includeReferences also checks reference parts (such as inserted LDraw parts) against the solid bodies; skippedReferences names those that are not closed solids and were not checked.": "Findet sich überschneidende Körper des aktuellen Modells (gemeinsames Volumen über minVolumeMm3, Standard 0,001; depthMm sagt, wie tief sie ineinander stecken) und mit clearanceMm Paare mit kleinerem Abstand. Begrenzungsquader filtern die Paare vor. includeReferences prüft auch Referenzteile (etwa eingefügte LDraw-Teile) gegen die Körper; skippedReferences nennt jene, die keine geschlossenen Körper sind und nicht geprüft wurden.",
   "Render the current model headlessly to PNG images from canonical views (iso, top, front, right, back, left, bottom). Orthographic, flat-shaded in body colours; for visual review, not measurement.": "Rendert das aktuelle Modell ohne Bildschirm als PNG aus Standardansichten (iso, top, front, right, back, left, bottom). Orthografisch, flach schattiert in Körperfarben; zur visuellen Prüfung, nicht zum Messen.",
   "Screen the current model for FDM printing: watertight mesh, sampled minimum wall thickness, overhangs/bridges, bed fit and the best of six axis orientations. Unsupported regions come first; allOverhangs lists every steep region with its location instead of ten. Sampled screening only, not a print guarantee.": "Prüft das aktuelle Modell für den FDM-Druck: geschlossenes Netz, stichprobenartige Mindestwandstärke, Überhänge/Brücken, Druckbettgröße und die beste von sechs Achsausrichtungen. Nicht gestützte Bereiche stehen zuerst; allOverhangs listet jeden steilen Bereich mit seiner Lage statt nur zehn. Nur eine stichprobenartige Vorprüfung, keine Druckgarantie.",
   "STL and attribution exceed 64 MiB; no export was delivered.": "STL und Quellenangaben überschreiten 64 MiB; es wurde kein Export ausgegeben.",
@@ -2562,7 +3208,7 @@ Lösung: {1}`,
   "The SDF archive exceeds the MCP 3 MiB limit; export fewer bodies or use the editor.": "Das SDF-Archiv überschreitet das MCP-Limit von 3 MiB; exportiere weniger Körper oder verwende den Editor.",
   "node apps/cli/crispcad.mjs sdf <project.bcad> <out.sdf.zip> [--objects <id>,<id>...] (SDFormat 1.9 mechanism with closed loops and STL meshes in metres)\n": `node apps/cli/crispcad.mjs sdf <project.bcad> <out.sdf.zip> [--objects <id>,<id>...] (SDFormat-1.9-Mechanismus mit geschlossenen Schleifen und STL-Netzen in Metern)
 `
-}, Rt = {
+}, Gt = {
   "— move / rotate / scale": "— verschieben / drehen / skalieren",
   "— fit the view": "— Ansicht einpassen",
   "— undo": "— rückgängig",
@@ -2668,7 +3314,7 @@ Lösung: {1}`,
   "Library file recovery/save failed: {0}": "Wiederherstellen/Speichern der Bibliotheksdatei fehlgeschlagen: {0}",
   ". Your saved data has not been overwritten.": ". Ihre gespeicherten Daten wurden nicht überschrieben.",
   ". WebGL 2 and WebAssembly are required.": ". WebGL 2 und WebAssembly werden benötigt."
-}, Gt = {
+}, jt = {
   "Original files; units and orientation have not been verified. STEP, Fusion and other formats are available as source files. These files have not been screened for insertion or collision.": "Originaldateien: Einheiten und Ausrichtung sind nicht geprüft. STEP, Fusion und weitere Formate stehen als Quelldateien bereit. Zum Einfügen wird die Geometrie gesondert geprüft.",
   "Original file": "Originaldatei",
   "Upstream original": "Original beim Urheber",
@@ -2692,7 +3338,7 @@ Lösung: {1}`,
   "STL inserted with provenance; viewport refresh failed.": "STL mit Herkunftsnachweis eingefügt. Die Ansicht konnte nicht aktualisiert werden.",
   "The model changed while loading. Retry insertion.": "Das Modell wurde während des Ladens geändert. Füge es erneut ein.",
   "Adafruit · Original files": "Adafruit · Originaldateien"
-}, jt = {
+}, Ut = {
   Robots: "Roboter",
   "Scout TT rover": "Scout-TT-Rover",
   "Scout PLA print layout": "Scout-PLA-Druckanordnung",
@@ -2819,7 +3465,7 @@ Lösung: {1}`,
   "Show CoM & inertia axes": "Schwerpunkt & Trägheitsachsen anzeigen",
   "MJCF · MuJoCo mechanism with closed loops (XML and STL meshes in a ZIP)": "MJCF · MuJoCo-Mechanismus mit geschlossenen Schleifen (XML und STL-Netze als ZIP)",
   "SDFormat · Gazebo/Drake mechanism with closed loops (SDF and STL meshes in a ZIP)": "SDFormat · Gazebo/Drake-Mechanismus mit geschlossenen Schleifen (SDF und STL-Netze als ZIP)"
-}, Ut = {
+}, Zt = {
   "A block program can have at most 64 parameters": "Ein Blockprogramm kann höchstens 64 Parameter haben",
   "A loop step cannot be zero": "Die Schrittweite einer Schleife darf nicht null sein",
   "Blocks are nested too deeply": "Die Blöcke sind zu tief verschachtelt",
@@ -2896,7 +3542,7 @@ Lösung: {1}`,
   "Include reference parts": "Referenzteile einbeziehen",
   "Measured on the evaluated meshes (Manifold). Reference parts are checked against solid bodies; hole cutters are left out.": "Gemessen an den berechneten Netzen (Manifold). Referenzteile werden gegen Körper geprüft; Schneidkörper bleiben außen vor.",
   "Not checked, because they are not closed solids: {0}": "Nicht geprüft, weil keine geschlossenen Körper: {0}"
-}, Zt = {
+}, Wt = {
   "  Not a closed solid yet ({0} open edges, {1} edges with more than two faces or faces running the same way): it stays a reference and is not printed.": "  Noch kein geschlossener Körper ({0} offene Kanten, {1} Kanten mit mehr als zwei Flächen oder gleich laufenden Flächen): Er bleibt eine Referenz und wird nicht gedruckt.",
   "  Now a closed solid of {0} mm³ that can be printed.": "  Jetzt ein geschlossener Körper von {0} mm³, der gedruckt werden kann.",
   " near {0}": " bei {0}",
@@ -3123,7 +3769,7 @@ Lösung: {1}`,
   "Printer serial number": "Drucker-Seriennummer",
   "LAN access code (8 digits)": "LAN-Zugangscode (8 Ziffern)",
   "Bambu Lab LAN upload requires the CrispCAD macOS app.": "Der Bambu-Lab-LAN-Upload erfordert die CrispCAD-macOS-App."
-}, Wt = {
+}, _t = {
   "Invalid gear mesh": "Ungültiger Zahneingriff",
   "Choose two different hinge connectors": "Wählen Sie zwei verschiedene Drehgelenke",
   "Gear ratio must be between 0.001 and 1000 in magnitude": "Das Übersetzungsverhältnis muss betragsmäßig zwischen 0,001 und 1000 liegen",
@@ -3136,7 +3782,7 @@ Lösung: {1}`,
   "Gear pair": "Zahnradpaar",
   "Two meshing involute spur gears, 12 and 24 teeth, module 2 mm, on axles over a fixed plate. The driver hinge (A) turns the driven gear at −1:2.": "Zwei kämmende Evolventen-Stirnräder mit 12 und 24 Zähnen, Modul 2 mm, auf Achsen über einer festen Platte. Das Antriebsgelenk (A) dreht das Abtriebsrad im Verhältnis −1:2.",
   "Meshing gears must be separate moving bodies": "Kämmende Zahnräder müssen getrennte bewegliche Körper sein"
-}, _t = {
+}, Xt = {
   "Cannot read “{0}” of nothing": "„{0}“ kann nicht von einem leeren Wert gelesen werden",
   "Expected a bounded kernelCAD array": "Ein begrenztes kernelCAD-Array wurde erwartet",
   "Expected a finite kernelCAD number": "Eine endliche kernelCAD-Zahl wurde erwartet",
@@ -3195,7 +3841,7 @@ Lösung: {1}`,
   'Loft pairing must be "authored" or "closest"': 'Loft-Zuordnung (pairing) muss "authored" oder "closest" sein',
   "Convert supported OpenSCAD, JSCAD, kernelCAD (.kcad.ts/.kcad.js; one program per assembly part in parts, source is their union; keep the returned licence with the result) or native CAD source without changing the model.": "Unterstützten OpenSCAD-, JSCAD-, kernelCAD- (.kcad.ts/.kcad.js; ein Programm je Baugruppenteil in parts, source ist ihre Vereinigung; die zurückgegebene Lizenz gehört zum Ergebnis) oder nativen CAD-Quelltext umwandeln, ohne das Modell zu ändern.",
   "Import a kernelCAD model script (.kcad.ts or .kcad.js) as editable CAD Script code bodies, one per assembly part with its colour, after checking every part builds. The licence in meta() (CC-BY-4.0 when it names none) is recorded with the bodies, so exports carry the credits; no-derivatives licences are refused, and non-commercial ones need nonCommercial: true, which only the user can decide. TypeScript annotations are stripped by a bounded stripper and the script is evaluated by a bounded interpreter, never run. Each program starts with comment lines naming the file, its SHA-256, its licence and the parameter values. A part with a fillet, chamfer, shell or draft becomes a small tree instead: code bodies, the exact features on them (computed by the exact kernel, editable like any other) and booleans; edge and face selections that cannot be found with certainty are refused by name. Parts over the CAD Script limits are left out and listed. Saved as one history step; preview saves nothing.": "Ein kernelCAD-Modellskript (.kcad.ts oder .kcad.js) als bearbeitbare CAD-Script-Codekörper importieren, einen je Baugruppenteil mit seiner Farbe, nachdem geprüft wurde, dass jedes Teil aufgebaut werden kann. Die Lizenz aus meta() (CC-BY-4.0, wenn keine genannt ist) wird bei den Körpern vermerkt, sodass Exporte die Nachweise enthalten; Lizenzen ohne Bearbeitungen werden abgelehnt, und nicht-kommerzielle brauchen nonCommercial: true, worüber nur der Nutzer entscheiden kann. TypeScript-Annotationen entfernt ein begrenzter Entferner, und ein begrenzter Interpreter wertet das Skript aus, ohne es je auszuführen. Jedes Programm beginnt mit Kommentarzeilen, die Datei, ihren SHA-256, ihre Lizenz und die Parameterwerte nennen. Ein Teil mit Verrundung, Fase, Schale oder Formschräge wird stattdessen ein kleiner Baum: Code-Körper, darauf die exakten Merkmale (berechnet vom exakten Kernel, bearbeitbar wie alle anderen) und boolesche Verknüpfungen; Kanten und Flächen, die sich nicht sicher finden lassen, werden mit Namen abgelehnt. Teile über den CAD-Script-Grenzen werden ausgelassen und aufgelistet. Wird als ein Verlaufsschritt gespeichert; die Vorschau speichert nichts."
-}, Xt = {
+}, Yt = {
   "Expected a positive kernelCAD hole diameter": "Ein positiver kernelCAD-Bohrungsdurchmesser wurde erwartet",
   "Expected a positive kernelCAD hole depth": "Eine positive kernelCAD-Bohrungstiefe wurde erwartet",
   "kernelCAD hole centre lies off its face": "Der Mittelpunkt der kernelCAD-Bohrung liegt außerhalb ihrer Fläche",
@@ -3247,7 +3893,7 @@ Lösung: {1}`,
   "kernelCAD helix sweep profile crosses the helix axis": "Das Profil des kernelCAD-Wendelsweeps kreuzt die Wendelachse",
   "Expected a kernelCAD helix with positive radius, pitch and turns": "Erwartet wird eine kernelCAD-Wendel mit positivem Radius, positiver Steigung und Windungszahl",
   "Expected a kernelCAD sweep section of axial or transverse": "Erwartet wird ein kernelCAD-Sweepquerschnitt axial oder transverse"
-}, Yt = {
+}, qt = {
   "Summarize or export the command journal": "Befehlsprotokoll zusammenfassen oder exportieren",
   "Usage: journal [export [cadscript|replay]].": "Verwendung: journal [export [cadscript|replay]].",
   "Enter a command.": "Geben Sie einen Befehl ein.",
@@ -3355,7 +4001,7 @@ node apps/cli/crispcad.mjs mechanism <projekt.bcad> [Gelenk] [--range <von>,<bis
 node apps/cli/crispcad.mjs assembly <projekt.bcad>
 Optionen: --locale en|de. Die Ausgabe ist JSON auf stdout. measure, blends, evidence, step, import und die Befehle fillet, chamfer, shell und recompute exact verwenden den exakten B-Rep-Kern; --out schreibt Dateien, die Befehle erzeugen, etwa export step.
 `
-}, qt = {
+}, Jt = {
   // Names
   Sheet: "Blech",
   Plate: "Platine",
@@ -3629,13 +4275,13 @@ Optionen: --locale en|de. Die Ausgabe ist JSON auf stdout. measure, blends, evid
   "* K-factor assumed: STEP does not carry it.": "* K-Faktor angenommen: STEP enthält ihn nicht.",
   "The bend table needs the exact kernel: it lays each sheet-metal body flat.": "Die Biegetabelle braucht den exakten Kern: Er wickelt jeden Blechkörper ab.",
   "A page with the bends of each sheet-metal body, and their order where it was checked. Loads the exact kernel.": "Eine Seite mit den Biegungen jedes Blechkörpers und ihrer Reihenfolge, wo sie geprüft ist. Lädt den exakten Kern."
-}, Jt = {
+}, Qt = {
   "0, 0 at {0} · X along {1} · Y along {2} · normal {3}": "0, 0 bei {0} · X entlang {1} · Y entlang {2} · Normale {3}",
   "A circle needs a diameter of at least 0.02 mm.": "Ein Kreis braucht einen Durchmesser von mindestens 0,02 mm.",
   "A rectangle needs sides of at least 0.01 mm.": "Ein Rechteck braucht Seiten von mindestens 0,01 mm.",
   "A sketch keeps its own place; --at is for --rect and --circle.": "Eine Skizze behält ihre eigene Lage; --at gilt für --rect und --circle.",
-  "A sketch lies on XY, XZ, YZ or on a flat face given by its name.": "Eine Skizze liegt auf XY, XZ, YZ oder auf einer ebenen Fläche, die mit ihrem Namen angegeben wird.",
-  "A sketch lies on a flat face. Choose another face.": "Eine Skizze liegt auf einer ebenen Fläche. Wähle eine andere Fläche.",
+  "A sketch lies on XY, XZ, YZ or on a face given by its name.": "Eine Skizze liegt auf XY, XZ, YZ oder auf einer Fläche, die mit ihrem Namen angegeben wird.",
+  "A sketch cannot lie on this face. Choose another face.": "Auf dieser Fläche kann keine Skizze liegen. Wähle eine andere Fläche.",
   "Add outward": "Nach außen hinzufügen",
   "An extrusion or cut on a face takes a sketch, a distance and whether it goes through, nothing else.": "Ein Aufsatz oder Schnitt auf einer Fläche nimmt eine Skizze, einen Abstand und ob er durchgeht, sonst nichts.",
   "An outline gives its points on the face; --at is for --rect and --circle.": "Ein Umriss gibt seine Punkte auf der Fläche an; --at gilt für --rect und --circle.",
@@ -3651,7 +4297,7 @@ Optionen: --locale en|de. Die Ausgabe ist JSON auf stdout. measure, blends, evid
   "Cut into the body": "In den Körper schneiden",
   "Cut to a depth between 0.01 and 100000 mm, or through.": "Schneide 0,01 bis 100000 mm tief oder ganz durch.",
   Distance: "Abstand",
-  "Draw a sketch on this flat face, then extrude or cut it": "Auf dieser ebenen Fläche skizzieren, dann aufsetzen oder schneiden",
+  "Draw a sketch on this face, then extrude or cut it; on a curved face it is raised or sunk (emboss, engrave)": "Auf dieser Fläche skizzieren, dann aufsetzen oder schneiden; auf einer gewölbten Fläche wird die Skizze erhaben oder vertieft (prägen, gravieren)",
   "Draw the sketch on the face. Next goes on to extrude or cut.": "Zeichne die Skizze auf die Fläche. Weiter führt zu Aufsetzen oder Schneiden.",
   "Extrude by 0.01 to 100000 mm.": "Setze 0,01 bis 100000 mm auf.",
   "Extrude or cut a sketch on a face.": "Eine Skizze auf einer Fläche aufsetzen oder schneiden.",
@@ -3672,6 +4318,7 @@ Optionen: --locale en|de. Die Ausgabe ist JSON auf stdout. measure, blends, evid
   "Open the sketch on its face": "Die Skizze auf ihrer Fläche öffnen",
   "Pull the sketch out of the face, or push it in to cut a pocket (extrude, pocket)": "Die Skizze aus der Fläche ziehen oder hineindrücken, um eine Tasche zu schneiden (Extrusion, Tasche)",
   "Select a body, then tap the flat face to sketch on.": "Wähle einen Körper und tippe dann auf die ebene Fläche, auf der skizziert wird.",
+  "Select a body, then tap the face to sketch on.": "Wähle einen Körper und tippe dann auf die Fläche, auf der skizziert wird.",
   "Several flat faces of {0} look {1}; choose one by its name (faces command).": "Mehrere ebene Flächen von {0} zeigen nach {1}; wähle eine mit ihrem Namen (Befehl faces).",
   "Sketch here": "Hier skizzieren",
   "Sketch on face": "Skizze auf Fläche",
@@ -3679,14 +4326,14 @@ Optionen: --locale en|de. Die Ausgabe ist JSON auf stdout. measure, blends, evid
   "Draw a sketch on a flat face, then extrude or cut it": "Auf einer ebenen Fläche skizzieren, dann aufsetzen oder schneiden",
   "Sketch {0} on {1} ({2}): {3}": "Skizze {0} auf {1} ({2}): {3}",
   "Sketches on a face require document version 62": "Skizzen auf einer Fläche brauchen Dokumentversion 62",
-  "Tap a flat face for the sketch.": "Tippe auf eine ebene Fläche für die Skizze.",
-  "Tap the flat face to sketch on, then Sketch here.": "Tippe auf die ebene Fläche, dann auf Hier skizzieren.",
+  "Tap a face for the sketch.": "Tippe auf eine Fläche für die Skizze.",
+  "Tap the face to sketch on, then Sketch here.": "Tippe auf die Fläche, dann auf Hier skizzieren.",
   "That sketch already lies on a face.": "Diese Skizze liegt schon auf einer Fläche.",
   "That sketch lies on {0}; leave out --face or give that face.": "Diese Skizze liegt auf {0}; lass --face weg oder gib diese Fläche an.",
   "The exact kernel added {0} mm³ instead of at most {1} mm³. The model was not changed.": "Der exakte Kern hat {0} mm³ hinzugefügt statt höchstens {1} mm³. Das Modell wurde nicht geändert.",
   "The exact kernel cut {0} mm³ out of the body instead of at most {1} mm³. The model was not changed.": "Der exakte Kern hat {0} mm³ aus dem Körper geschnitten statt höchstens {1} mm³. Das Modell wurde nicht geändert.",
   "The face has no direction.": "Die Fläche hat keine Richtung.",
-  "The face {0} is gone. Choose another face: tap a flat face.": "Die Fläche {0} gibt es nicht mehr. Wähle eine andere Fläche: Tippe auf eine ebene Fläche.",
+  "The face {0} is gone. Choose another face: tap a face.": "Die Fläche {0} gibt es nicht mehr. Wähle eine andere Fläche: Tippe auf eine Fläche.",
   "The face {0} is no longer flat or no longer there. Choose another face.": "Die Fläche {0} ist nicht mehr eben oder nicht mehr da. Wähle eine andere Fläche.",
   "The face {0} is no longer flat. Choose another face; nothing was rebuilt.": "Die Fläche {0} ist nicht mehr eben. Wähle eine andere Fläche; nichts wurde neu gebaut.",
   "The face {0} is no longer one flat face. Choose another face; nothing was rebuilt.": "Die Fläche {0} ist nicht mehr eine ebene Fläche. Wähle eine andere Fläche; nichts wurde neu gebaut.",
@@ -3712,9 +4359,23 @@ Optionen: --locale en|de. Die Ausgabe ist JSON auf stdout. measure, blends, evid
   "{0}: its sketch does not lie on a face. Extrude a sketch on XY, XZ or YZ as a body of its own.": "{0}: Seine Skizze liegt nicht auf einer Fläche. Extrudiere eine Skizze auf XY, XZ oder YZ als eigenen Körper.",
   "{0}: its sketch does not lie on a face.": "{0}: Seine Skizze liegt nicht auf einer Fläche.",
   "{0}: its sketch no longer exists.": "{0}: Seine Skizze gibt es nicht mehr.",
-  'Usage: face-sketch extrude <distance> | cut <depth>|through | sketch ["body"|id] --face <face> --rect <width>x<height>|--circle <diameter>|--outline "X,Y X,Y …"|--sketch "name"|id [--at X,Y] [--name "name"]; face-sketch edit <feature> [--distance <mm>|--depth <mm>|--through] [--face <face>]; face-sketch frame ["body"|id] --face <face>.': 'Verwendung: face-sketch extrude <Abstand> | cut <Tiefe>|through | sketch ["Körper"|id] --face <Fläche> --rect <Breite>x<Höhe>|--circle <Durchmesser>|--outline "X,Y X,Y …"|--sketch "Name"|id [--at X,Y] [--name "Name"]; face-sketch edit <Feature> [--distance <mm>|--depth <mm>|--through] [--face <Fläche>]; face-sketch frame ["Körper"|id] --face <Fläche>.',
-  "Sketch on a flat face of a body: extrude the sketch outward from the face, or cut it into the body to a depth or through; the sketch follows the face when the body changes": "Auf einer ebenen Fläche eines Körpers skizzieren: die Skizze aus der Fläche nach außen aufsetzen oder 0 bis ganz durch in den Körper schneiden; die Skizze folgt der Fläche, wenn sich der Körper ändert",
-  "Sketch on a flat face of a body (document version 62) as one saved step, on the exact kernel. face is a stable face name (from cad_faces) or top, bottom, front, back, left, right (the outermost flat face that looks that way; stored by its name). The sketch is width and height (a rectangle), diameter (a circle), outline [[x, y], …], or sketch (one of the model), at [x, y] on the face: 0, 0 is the origin of the construction that made the face dropped onto it (the middle of a box face), X and Y lie on the face as seen from outside (top: X and Y of the body; sides: Y up). action extrude adds it outward by distance; cut takes it out to depth, or through; sketch only adds the sketch; edit changes feature (distance or depth, through, or face); frame reports where 0, 0 lies and where X, Y and the normal point. The sketch follows the face when the body changes; a face that is gone is reported by name, never replaced by another.": "Auf einer ebenen Fläche eines Körpers skizzieren (Dokumentversion 62), als ein gespeicherter Schritt auf dem exakten Kern. face ist ein stabiler Flächenname (aus cad_faces) oder top, bottom, front, back, left, right (die äußerste ebene Fläche in diese Richtung; gespeichert wird ihr Name). Die Skizze ist width und height (ein Rechteck), diameter (ein Kreis), outline [[x, y], …] oder sketch (eine Skizze des Modells), bei at [x, y] auf der Fläche: 0, 0 ist der Ursprung der Konstruktion, die die Fläche gemacht hat, auf die Fläche fallen gelassen (die Mitte einer Quaderfläche), X und Y liegen auf der Fläche, von außen gesehen (oben: X und Y des Körpers; Seiten: Y nach oben). action extrude setzt sie um distance nach außen auf; cut schneidet sie depth tief oder through ganz durch heraus; sketch legt nur die Skizze an; edit ändert feature (distance oder depth, through oder face); frame meldet, wo 0, 0 liegt und wohin X, Y und die Normale zeigen. Die Skizze folgt der Fläche, wenn sich der Körper ändert; eine Fläche, die es nicht mehr gibt, wird mit Namen gemeldet und nie durch eine andere ersetzt.",
+  'Usage: face-sketch extrude <distance> | cut <depth>|through | sketch ["body"|id] --face <face> --rect <width>x<height>|--circle <diameter>|--outline "X,Y X,Y …"|--sketch "name"|id [--at X,Y] [--on X,Y,Z on a curved face [--straight]] [--name "name"]; face-sketch edit <feature> [--distance <mm>|--depth <mm>|--through] [--straight|--rolled] [--face <face> [--on X,Y,Z]]; face-sketch frame ["body"|id] --face <face> [--on X,Y,Z].': 'Verwendung: face-sketch extrude <Abstand> | cut <Tiefe>|through | sketch ["Körper"|id] --face <Fläche> --rect <Breite>x<Höhe>|--circle <Durchmesser>|--outline "X,Y X,Y …"|--sketch "Name"|id [--at X,Y] [--on X,Y,Z auf einer gewölbten Fläche [--straight]] [--name "Name"]; face-sketch edit <Feature> [--distance <mm>|--depth <mm>|--through] [--straight|--rolled] [--face <Fläche> [--on X,Y,Z]]; face-sketch frame ["Körper"|id] --face <Fläche> [--on X,Y,Z].',
+  "Sketch on a face of a body: extrude the sketch outward from the face, or cut it into the body to a depth or through; on a curved face the sketch is rolled on or pushed straight on (emboss, engrave); it follows the face when the body changes": "Auf einer Fläche eines Körpers skizzieren: die Skizze aus der Fläche nach außen aufsetzen oder bis zu einer Tiefe oder ganz durch in den Körper schneiden; auf einer gewölbten Fläche wird sie aufgerollt oder gerade aufgedrückt (prägen, gravieren); sie folgt der Fläche, wenn sich der Körper ändert",
+  "Sketch on a face of a body as one saved step, on the exact kernel. face is a stable face name (from cad_faces) or top, bottom, front, back, left, right (the outermost flat face that looks that way; stored by its name). The sketch is width and height (a rectangle), diameter (a circle), outline [[x, y], …], or sketch (one of the model), at [x, y] on the face: 0, 0 is the origin of the construction that made the face dropped onto it (the middle of a box face), X and Y lie on the face as seen from outside (top: X and Y of the body; sides: Y up). action extrude adds it outward by distance; cut takes it out to depth, or through; sketch only adds the sketch; edit changes feature (distance or depth, through, or face); frame reports where 0, 0 lies and where X, Y and the normal point. On a curved face (its name from cad_faces; document version 95) give on [x, y, z], a point on or near it in model millimetres: there the sketch touches the face, 0, 0 is that point, and on a cylinder or cone Y runs along the axis. extrude then raises the sketch (emboss) and cut sinks it in (engrave): rolled on without distortion on cylinders and cones, or pushed straight on with straight true and on every other face. For lettering draw text with cad_draw_sketch (face, objectId, on) and give it as sketch. The sketch follows the face when the body changes; a face that is gone is reported by name, never replaced by another.": "Auf einer Fläche eines Körpers skizzieren, als ein gespeicherter Schritt auf dem exakten Kern. face ist ein stabiler Flächenname (aus cad_faces) oder top, bottom, front, back, left, right (die äußerste ebene Fläche in diese Richtung; gespeichert wird ihr Name). Die Skizze ist width und height (ein Rechteck), diameter (ein Kreis), outline [[x, y], …] oder sketch (eine Skizze des Modells), bei at [x, y] auf der Fläche: 0, 0 ist der Ursprung der Konstruktion, die die Fläche gemacht hat, auf die Fläche fallen gelassen (die Mitte einer Quaderfläche), X und Y liegen auf der Fläche, von außen gesehen (oben: X und Y des Körpers; Seiten: Y nach oben). action extrude setzt sie um distance nach außen auf; cut schneidet sie depth tief oder through ganz durch heraus; sketch legt nur die Skizze an; edit ändert feature (distance oder depth, through oder face); frame meldet, wo 0, 0 liegt und wohin X, Y und die Normale zeigen. Auf einer gewölbten Fläche (ihr Name aus cad_faces; Dokumentversion 95) gibt on [x, y, z] einen Punkt auf ihr oder nahe bei ihr in Millimetern des Modells an: Dort berührt die Skizze die Fläche, 0, 0 ist dieser Punkt, und auf Zylinder oder Kegel läuft Y entlang der Achse. extrude setzt die Skizze dann auf (prägen), cut senkt sie ein (gravieren): auf Zylindern und Kegeln ohne Verzerrung aufgerollt, mit straight true und auf jeder anderen Fläche gerade aufgedrückt. Für Schrift den Text mit cad_draw_sketch zeichnen (face, objectId, on) und als sketch angeben. Die Skizze folgt der Fläche, wenn sich der Körper ändert; eine Fläche, die es nicht mehr gibt, wird mit Namen gemeldet und nie durch eine andere ersetzt.",
+  // Version 95: on a curved face
+  "Only a cylinder or cone can be unrolled.": "Nur ein Zylinder oder Kegel lässt sich abrollen.",
+  "Give a spot on a curved face as X,Y,Z.": "Gib eine Stelle auf einer gewölbten Fläche als X,Y,Z an.",
+  "The face {0} is curved. Say where on it the sketch lies, with --on X,Y,Z.": "Die Fläche {0} ist gewölbt. Gib mit --on X,Y,Z an, wo auf ihr die Skizze liegt.",
+  "The face {0} is flat; leave out --on.": "Die Fläche {0} ist eben; lass --on weg.",
+  "0, 0 at the point of the face nearest to {0}": "0, 0 an der Stelle der Fläche, die {0} am nächsten liegt",
+  "Say whether the sketch is pushed straight onto the face with true, or leave it out.": "Gib mit true an, dass die Skizze gerade auf die Fläche gedrückt wird, oder lass es weg.",
+  "Sketches on a curved face require document version 95": "Skizzen auf einer gewölbten Fläche brauchen Dokumentversion 95",
+  "Straight on, not rolled round": "Gerade auf, nicht herumgerollt",
+  "The face cannot be moved that far here. Choose a smaller distance.": "So weit lässt sich die Fläche hier nicht versetzen. Wähle einen kleineren Abstand.",
+  "The sketch reaches over the tip of the cone. Move it away from the tip or make it smaller.": "Die Skizze reicht über die Spitze des Kegels. Rücke sie von der Spitze weg oder mache sie kleiner.",
+  "The sketch is longer than the way round the face. Make it smaller.": "Die Skizze ist länger als der Weg um die Fläche herum. Mache sie kleiner.",
+  "The outline could not be rolled onto the face.": "Der Umriss ließ sich nicht auf die Fläche rollen.",
+  "The sketch does not lie on the face. Move it, or choose another spot.": "Die Skizze liegt nicht auf der Fläche. Verschiebe sie oder wähle eine andere Stelle.",
   // P40: sketching in the view, snapping on the face
   "0, 0 of the sketch": "0, 0 der Skizze",
   "As drawn": "Wie gezeichnet",
@@ -3763,8 +4424,10 @@ Optionen: --locale en|de. Die Ausgabe ist JSON auf stdout. measure, blends, evid
   "corner of {0}": "Ecke von {0}",
   "middle of a side of {0}": "Mitte einer Seite von {0}",
   "middle of {0}": "Mitte von {0}",
+  "middle of an edge of {0}": "Mitte einer Kante von {0}",
+  "centre of an edge of {0}": "Mittelpunkt einer Kante von {0}",
   "the origin": "der Ursprung"
-}, Qt = {
+}, $t = {
   "1 shape changed.": "1 Form geändert.",
   Backlash: "Flankenspiel",
   "Bottom radius": "Radius unten",
@@ -3882,7 +4545,7 @@ Optionen: --locale en|de. Die Ausgabe ist JSON auf stdout. measure, blends, evid
   "{0}: {1} numbers": "{0}: {1} Zahlen",
   Ø: "Ø",
   "Numbers inside a script body (CAD Script, PLAN.md P13). action list (read-only, no history entry) returns the numbers of the script objectId, or with face (a stable face name from cad_faces) the numbers that made that face, its own call first: each with its label (Height, Hole Ø, Position X …), value, the call and line, and either where to change it (site @offset or a parameter name, and the number written there, text) with how many shapes a change reaches, or why it cannot be changed (worked out from a loop variable or from several names, a formula, a parameter a design parameter drives). action set changes one number as one saved step: site and old (the number as listed) guard it, so a script that reads otherwise there now is refused and nothing changes; value is the new number in the unit written after it. A number that is a parameter's value changes the parameter where its value is set (the object's own parameters, else the script). A parameter that names a printer fit changes, while a printer profile is active, the fit's value in that profile (site fit:<id>, set by hand with the date) for every part that names it. Only the digits change: comments, formatting, face names, picked edges and features built on the body stay; those features are computed again in the same step.": "Zahlen in einem Skriptkörper (CAD Script, PLAN.md P13). action list (nur lesend, kein Verlaufseintrag) gibt die Zahlen des Skripts objectId zurück, mit face (ein stabiler Flächenname aus cad_faces) die Zahlen, die diese Fläche gemacht haben, ihr eigener Aufruf zuerst: jede mit Bezeichnung (Höhe, Bohrung Ø, Position X …), Wert, Aufruf und Zeile und entweder wo sie zu ändern ist (site @Position oder ein Parametername, und die dort geschriebene Zahl, text) mit der Zahl der Formen, die eine Änderung erreicht, oder warum sie sich nicht ändern lässt (aus einer Schleifenvariable oder mehreren Namen berechnet, eine Formel, ein Parameter, den ein Designparameter steuert). action set ändert eine Zahl als ein gespeicherter Schritt: site und old (die Zahl wie aufgelistet) sichern sie ab, sodass ein Skript, in dem dort jetzt etwas anderes steht, abgelehnt wird und nichts sich ändert; value ist die neue Zahl in der Einheit, die nach ihr steht. Eine Zahl, die der Wert eines Parameters ist, ändert den Parameter dort, wo sein Wert gesetzt ist (in den eigenen Parametern des Objekts, sonst im Skript). Ein Parameter, der eine Druckerpassung nennt, ändert, solange ein Druckerprofil aktiv ist, den Wert der Passung in diesem Profil (site fit:<id>, von Hand gesetzt mit Datum), für jedes Teil, das sie nennt. Nur die Ziffern ändern sich: Kommentare, Formatierung, Flächennamen, gewählte Kanten und Features auf dem Körper bleiben; diese Features werden im selben Schritt neu berechnet."
-}, $t = {
+}, ei = {
   "  A sheet is never exported, printed or measured as a solid.": "  Eine Fläche wird nie als Volumenkörper exportiert, gedruckt oder gemessen.",
   "  The points lie up to {0} mm from it (on average {1} mm).": "  Die Punkte liegen bis zu {0} mm von ihr entfernt (im Mittel {1} mm).",
   "  {0} ({1}): sheet {2}{3}{4}{5}": "  {0} ({1}): Fläche {2}{3}{4}{5}",
@@ -4133,7 +4796,7 @@ Optionen: --locale en|de. Die Ausgabe ist JSON auf stdout. measure, blends, evid
   "A smooth patch bounded by four closed edges (Coons)": "Eine glatte Fläche aus vier geschlossenen Randkanten (Coons)",
   "Choose four edges forming a closed loop for a Coons patch.": "Wähle vier Kanten als geschlossene Schleife für eine Coons-Fläche.",
   "Coons patch": "Coons-Fläche"
-}, ei = {
+}, ni = {
   "Freeform (prototype): {0} of {1} mm³ from {2} exact faces ({3}).": "Freiform (Prototyp): {0} mit {1} mm³ aus {2} exakten Flächen ({3}).",
   "closed solid": "geschlossener Körper",
   "thickened sheet": "aufgedickte Fläche",
@@ -4220,7 +4883,7 @@ Optionen: --locale en|de. Die Ausgabe ist JSON auf stdout. measure, blends, evid
   Reach: "Reichweite",
   Curvature: "Krümmung",
   "Show cage": "Käfig zeigen"
-}, ni = {
+}, ti = {
   // Model and validation
   "exact-feature": "Exaktes Feature",
   fillet: "Verrundung",
@@ -4327,8 +4990,43 @@ Optionen: --locale en|de. Die Ausgabe ist JSON auf stdout. measure, blends, evid
   "Wall thickness (mm)": "Wandstärke (mm)",
   Edges: "Kanten",
   Operation: "Operation",
-  "This editor session does not declare the exact kernel. The host must create it with createEditorSession() (or kernels: [exactKernelIdentity]).": "Diese Editor-Sitzung deklariert den exakten Kern nicht. Die Host-Anwendung muss sie mit createEditorSession() (oder kernels: [exactKernelIdentity]) erzeugen."
-}, ti = {
+  "This editor session does not declare the exact kernel. The host must create it with createEditorSession() (or kernels: [exactKernelIdentity]).": "Diese Editor-Sitzung deklariert den exakten Kern nicht. Die Host-Anwendung muss sie mit createEditorSession() (oder kernels: [exactKernelIdentity]) erzeugen.",
+  'Usage: defeature [all|"name"|id ...] --face <face> [--face <face> ...], or defeature [all|"name"|id ...] --fillets [--face <face> ...].': 'Verwendung: defeature [all|"Name"|ID ...] --face <Fläche> [--face <Fläche> ...] oder defeature [all|"Name"|ID ...] --fillets [--face <Fläche> ...].',
+  "Defeature faces": "Flächen entfernen",
+  "Remove fillets": "Verrundungen entfernen",
+  "Defeature takes only the faces to remove.": "Flächen entfernen akzeptiert nur die zu entfernenden Flächen.",
+  "Choose between 1 and {0} faces to remove": "Wähle zwischen 1 und {0} zu entfernenden Flächen",
+  "defeature faces": "Flächen entfernen",
+  "remove fillets": "Verrundungen entfernen",
+  "Defeatured {0}": "Bereinigtes {0}",
+  "Unfilleted {0}": "Entrundetes {0}",
+  "Remove selected faces (holes, pockets, bosses) or fillets and heal the solid": "Ausgewählte Flächen (Bohrungen, Taschen, Ansätze) oder Verrundungen entfernen und den Festkörper heilen",
+  "Remove all fillets on this body": "Alle Verrundungen an diesem Körper entfernen",
+  "Remove fillets ({0} faces)": "Verrundungen entfernen ({0} Flächen)",
+  "Remove all fillets": "Alle Verrundungen entfernen",
+  "Remove {0} face(s)": "{0} Fläche(n) entfernen",
+  "The faces of this feature no longer exist. Tap the faces to remove.": "Die Flächen dieses Features existieren nicht mehr. Tippe die zu entfernenden Flächen an.",
+  "Tap the faces to remove (hole, pocket, boss or fillet), or check Remove all fillets.": "Tippe die zu entfernenden Flächen an (Bohrung, Tasche, Ansatz oder Verrundung) oder aktiviere „Alle Verrundungen entfernen“.",
+  "This face cannot be removed.": "Diese Fläche kann nicht entfernt werden.",
+  "At most 64 faces can be removed at once.": "Es können höchstens 64 Flächen gleichzeitig entfernt werden.",
+  "The exact result of “{0}” has no volume left.": "Das exakte Ergebnis von „{0}“ hat kein Volumen mehr.",
+  'Usage: offset-face <distance> [all|"name"|id ...] --face <face> [--face <face> ...].': 'Verwendung: offset-face <Abstand> [all|"Name"|ID ...] --face <Fläche> [--face <Fläche> ...].',
+  "The push-pull distance must be between 0.01 and 10000 mm, positive outward or negative inward": "Der Versatzabstand muss zwischen 0,01 und 10000 mm liegen (positiv nach außen, negativ nach innen)",
+  "Push-pull face": "Fläche versetzen",
+  "Push-pull takes only faces and a signed offset distance.": "Fläche versetzen akzeptiert nur Flächen und einen vorzeichenbehafteten Abstand.",
+  "Choose between 1 and {0} faces to push or pull": "Wähle zwischen 1 und {0} zu versetzenden Flächen",
+  "push-pull face": "Flächenversatz",
+  "Push-pull on {0}": "Flächenversatz an {0}",
+  "Push-Pull face": "Fläche versetzen (Push-Pull)",
+  "Push or pull selected faces along their normals (positive outward, negative inward)": "Ausgewählte Flächen entlang ihrer Normalen verschieben (positiv nach außen, negativ nach innen)",
+  "An offset of {0} mm does not fit at these faces.": "Ein Versatz von {0} mm passt nicht an diese Flächen.",
+  "Push-pull: {0}": "Versatz: {0}",
+  "Push-pull: {0} faces": "Versatz: {0} Flächen",
+  "The faces of this feature no longer exist. Tap the faces to push or pull.": "Die Flächen dieses Features existieren nicht mehr. Tippe die zu versetzenden Flächen an.",
+  "Tap the faces to push or pull along their normals.": "Tippe die Flächen an, die entlang ihrer Normalen verschoben werden sollen.",
+  "This face cannot be pushed or pulled.": "Diese Fläche kann nicht verschoben werden.",
+  "At most 64 faces can be pushed or pulled at once.": "Es können höchstens 64 Flächen gleichzeitig verschoben werden."
+}, ii = {
   // References and resolution
   "Choose edges by references to the two faces each one bounds.": "Wähle Kanten über Verweise auf die beiden Flächen, die jede von ihnen begrenzt.",
   "Select at most {0} edges for one exact feature.": "Wähle höchstens {0} Kanten für ein exaktes Feature.",
@@ -4384,7 +5082,7 @@ Optionen: --locale en|de. Die Ausgabe ist JSON auf stdout. measure, blends, evid
   // Picking edges in the 3D view
   Done: "Fertig",
   "Reset simulation before picking edges.": "Setze die Simulation zurück, bevor du Kanten wählst."
-}, ii = {
+}, ri = {
   // Selection bar
   "Edges and faces": "Kanten und Flächen",
   "Reading edges and faces…": "Kanten und Flächen werden gelesen …",
@@ -4522,7 +5220,7 @@ Optionen: --locale en|de. Die Ausgabe ist JSON auf stdout. measure, blends, evid
   "Removed {0}; {1} is as it was before.": "{0} entfernt; {1} ist wieder wie vorher.",
   'Usage: remove-feature ["name"|id].': 'Verwendung: remove-feature ["Name"|ID].',
   "Name one exact feature (fillet, chamfer, shell), or select it.": "Nenne einen exakten Schritt (Verrundung, Fase, Schale) oder wähle ihn aus."
-}, ri = {
+}, si = {
   // Model and validation
   "exact-body": "Exakter Körper",
   "bad exact body on {0} (requires document version 45, the B-rep as STEP text of at most 8 MiB, its measures and a bounded display mesh)": "Ungültiger exakter Körper {0} (erfordert Dokumentversion 45, die B-Rep als STEP-Text von höchstens 8 MiB, ihre Maße und ein begrenztes Anzeigenetz)",
@@ -4583,7 +5281,7 @@ Optionen: --locale en|de. Die Ausgabe ist JSON auf stdout. measure, blends, evid
   "{0} occurrences of repeated parts did not match their first occurrence exactly (mirrored, or read differently), so they were imported as bodies of their own.": "{0} Vorkommen wiederholter Teile stimmten nicht genau mit ihrem ersten Vorkommen überein (gespiegelt oder anders gelesen) und wurden deshalb als eigene Körper importiert.",
   "{0} of the bodies are further occurrences of repeated parts, imported as linked instances: edit the part once and every instance follows.": "{0} der Körper sind weitere Vorkommen wiederholter Teile und wurden als verknüpfte Instanzen importiert: Ändern Sie das Teil einmal, und jede Instanz folgt.",
   "A repeated part must follow the body it repeats.": "Ein wiederholtes Teil muss auf den Körper folgen, den es wiederholt."
-}, si = {
+}, ai = {
   // Commands, editor, history
   "Import IGES": "IGES importieren",
   "Import IGES as exact bodies": "IGES als exakte Körper importieren",
@@ -4724,7 +5422,7 @@ Optionen: --locale en|de. Die Ausgabe ist JSON auf stdout. measure, blends, evid
   "The IGES file's solid {0} reads inside out (volume {1}, area {2}), so nothing was imported.": "Der Volumenkörper {0} der IGES-Datei ist nach innen gekehrt (Volumen {1}, Fläche {2}), daher wurde nichts importiert.",
   "unknown entity": "unbekannte Entität",
   "Import an IGES file (5.3, fixed 80-column ASCII form) as exact bodies with the optional exact B-rep kernel: a clean-room IGES reader turns its solids into STEP for the kernel, so the bodies are stored like imported STEP bodies (exact export, measures, fillet, chamfer, shell). Solids come from manifold solid B-rep objects (186 with 502/504/508/510/514), closed shells, and trimmed (144/142), bounded (143) and untrimmed surfaces (128, 108, 118, 120, 122) that stitch into closed shells; lines, arcs, composite curves, polylines and B-spline curves bound them; transformation matrices (124), subfigure instances (408 of 308) and the file's units and model scale place them in millimetres. Other entities are listed in output as not imported (by type and directory entry). The file is refused as a whole, never imported in part: not IGES, malformed or cut short, no closed solid, surfaces that do not close, geometry the reader cannot carry over exactly, more than 64 solids. Saved as one history step; preview saves nothing. base64 holds the file's bytes.": "Eine IGES-Datei (5.3, feste ASCII-Form mit 80 Spalten) mit dem optionalen exakten B-Rep-Kern als exakte Körper importieren: Ein Clean-Room-IGES-Leser wandelt ihre Volumenkörper für den Kern in STEP um, sodass die Körper wie importierte STEP-Körper gespeichert werden (exakter Export, Messungen, Verrundung, Fase, Schale). Volumenkörper entstehen aus Manifold-Solid-B-Rep-Objekten (186 mit 502/504/508/510/514), geschlossenen Schalen sowie getrimmten (144/142), begrenzten (143) und ungetrimmten Flächen (128, 108, 118, 120, 122), die sich zu geschlossenen Schalen zusammenfügen; Linien, Bögen, zusammengesetzte Kurven, Polylinien und B-Spline-Kurven begrenzen sie; Transformationsmatrizen (124), Unterfiguren-Instanzen (408 von 308) sowie Einheiten und Modellmaßstab der Datei platzieren sie in Millimetern. Andere Entitäten werden in output als nicht importiert aufgeführt (nach Typ und Verzeichniseintrag). Die Datei wird als Ganzes abgelehnt, nie teilweise importiert: kein IGES, fehlerhaft oder abgeschnitten, kein geschlossener Volumenkörper, Flächen, die sich nicht schließen, Geometrie, die der Leser nicht exakt übernehmen kann, mehr als 64 Volumenkörper. Wird als ein Verlaufsschritt gespeichert; die Vorschau speichert nichts. base64 enthält die Bytes der Datei."
-}, ai = {
+}, oi = {
   // Commands, editor, history
   "Import FreeCAD file": "FreeCAD-Datei importieren",
   "Import FreeCAD file…": "FreeCAD-Datei importieren…",
@@ -4807,7 +5505,9 @@ Optionen: --locale en|de. Die Ausgabe ist JSON auf stdout. measure, blends, evid
   "links to sub-elements are not imported yet": "Verknüpfungen auf Teilelemente werden noch nicht importiert",
   "the link chain is too deep": "die Verknüpfungskette ist zu tief",
   "its linked object was not imported as a body": "das verknüpfte Objekt wurde nicht als Körper importiert",
-  "{0}: has {1} face colours; CrispCAD keeps one colour per body (the first is used).": "{0}: hat {1} Flächenfarben; CrispCAD behält eine Farbe pro Körper (die erste wird verwendet).",
+  "{0}: has {1} face colours that could not be matched to its faces; it has one colour (the first is used).": "{0}: hat {1} Flächenfarben, die sich seinen Flächen nicht zuordnen ließen; er hat eine Farbe (die erste wird verwendet).",
+  "{0}: kept the FreeCAD colours of single faces ({1}).": "{0}: Die FreeCAD-Farben einzelner Flächen wurden übernommen ({1}).",
+  "{0}: the colours of its faces could not be matched to them, so it has one colour.": "{0}: Die Farben seiner Flächen ließen sich diesen nicht zuordnen, deshalb hat er eine Farbe.",
   "{0} › {1}: its sketch is attached to {2} and stays where FreeCAD placed it.": "{0} › {1}: die Skizze ist an {2} gebunden und bleibt dort, wo FreeCAD sie platziert hat.",
   "the file holds no shape for it (save it in FreeCAD after a recompute)": "die Datei enthält keine Form dafür (in FreeCAD nach einer Neuberechnung speichern)",
   "the file holds no shape for it": "die Datei enthält keine Form dafür",
@@ -4902,7 +5602,7 @@ Optionen: --locale en|de. Die Ausgabe ist JSON auf stdout. measure, blends, evid
   "Import a STEP or IGES file as exact bodies with the B-rep kernel (a STEP part with features recognised: add features), a FreeCAD file, a layerling project or an LDraw model": "Eine STEP- oder IGES-Datei mit dem B-Rep-Kern als exakte Körper importieren (ein STEP-Teil mit erkannten Features: features anhängen), eine FreeCAD-Datei, ein layerling-Projekt oder ein LDraw-Modell",
   // MCP
   "Import a FreeCAD document (.FCStd, FreeCAD 0.19 and later) with the optional exact B-rep kernel. Every PartDesign body and every shown Part object becomes a body with its name and colour, placed as in the file (App::Part containers become groups, hidden bodies come in suppressed). Each PartDesign step CrispCAD can replay (pads and pockets of sketches made of lines, arcs and circles; fillets and equal-distance chamfers on named edges) becomes an editable CrispCAD feature, kept only when it matches the shape FreeCAD stored for that step (volume, box and the volume of the difference); every other step uses FreeCAD's stored shape, as an exact body, and output says which and why, step by step. Spreadsheet aliases and variable sets become parameters, and pad, pocket and fillet sizes bound to them stay bound. Objects that are left out (sketches on their own, links, open surfaces) are named in output. Saved as one history step; preview saves nothing. base64 holds the file's bytes.": "Ein FreeCAD-Dokument (.FCStd, FreeCAD 0.19 und neuer) mit dem optionalen exakten B-Rep-Kern importieren. Jeder PartDesign-Körper und jedes sichtbare Part-Objekt wird ein Körper mit seinem Namen und seiner Farbe, platziert wie in der Datei (App::Part-Container werden Gruppen, ausgeblendete Körper kommen unterdrückt). Jeder PartDesign-Schritt, den CrispCAD nachbauen kann (Blöcke und Taschen aus Skizzen mit Linien, Bögen und Kreisen; Verrundungen und Fasen mit gleichen Abständen an benannten Kanten), wird ein bearbeitbares CrispCAD-Feature und nur behalten, wenn er mit der Form übereinstimmt, die FreeCAD für diesen Schritt gespeichert hat (Volumen, Quader und Volumen der Differenz); jeder andere Schritt verwendet die gespeicherte Form von FreeCAD als exakten Körper, und output sagt Schritt für Schritt, welcher und warum. Aliasse in Tabellen und Variablensätze werden Parameter, und daran gebundene Längen von Blöcken, Taschen und Verrundungen bleiben gebunden. Weggelassene Objekte (einzelne Skizzen, Verknüpfungen, offene Flächen) werden in output genannt. Als ein Verlaufsschritt gespeichert; preview speichert nichts. base64 enthält die Bytes der Datei."
-}, oi = {
+}, li = {
   // Editor, history, commands
   "Import STEP file": "STEP-Datei importieren",
   "Recognise features": "Features erkennen",
@@ -4990,7 +5690,7 @@ Optionen: --locale en|de. Die Ausgabe ist JSON auf stdout. measure, blends, evid
   "the rebuilt outline did not hold together with the holes": "die neu aufgebaute Kontur hielt zusammen mit den Bohrungen nicht",
   "the rebuilt part could not be built: {0}": "das neu aufgebaute Teil ließ sich nicht bauen: {0}",
   "the rebuilt part differs from the imported one (volume {0}, box {1} mm)": "das neu aufgebaute Teil weicht vom importierten ab (Volumen {0}, Quader {1} mm)"
-}, li = {
+}, di = {
   // Commands, editor, history
   "Import layerling project": "layerling-Projekt importieren",
   "Import layerling project…": "layerling-Projekt importieren…",
@@ -5094,7 +5794,7 @@ Optionen: --locale en|de. Die Ausgabe ist JSON auf stdout. measure, blends, evid
   "group {0} has a missing member": "Gruppe {0} hat ein fehlendes Teil",
   "an object belongs to two groups": "ein Objekt gehört zu zwei Gruppen",
   "an object belongs to no group and is not top-level": "ein Objekt gehört zu keiner Gruppe und liegt nicht auf oberster Ebene"
-}, di = {
+}, hi = {
   // Commands, editor, history
   "Insert an LDraw library part by number (for example 3001) as a reference body for fit checks": "Ein Teil der LDraw-Bibliothek nach Nummer (zum Beispiel 3001) als Referenzkörper für Passungsprüfungen einfügen",
   "Usage: import ldraw [file] [--by-colour] [--online] [--non-commercial].": "Verwendung: import ldraw [Datei] [--by-colour] [--online] [--non-commercial].",
@@ -5207,7 +5907,7 @@ Optionen: --locale en|de. Die Ausgabe ist JSON auf stdout. measure, blends, evid
   "An LDraw face line has a number that cannot be read: {0}": "Eine LDraw-Flächenzeile hat eine unlesbare Zahl: {0}",
   "The model has more than {0} parts.": "Das Modell hat mehr als {0} Teile.",
   "The model has more than {0} triangles.": "Das Modell hat mehr als {0} Dreiecke."
-}, hi = {
+}, ci = {
   "{0}: this licence allows non-commercial use only. Confirm that you use it non-commercially to import it.": "{0}: Diese Lizenz erlaubt nur nicht-kommerzielle Nutzung. Bestätige für den Import, dass du das Modell nicht-kommerziell nutzt.",
   "Contains parts licensed for non-commercial use only: {0}. Confirm that this export is for non-commercial use.": "Enthält Teile, deren Lizenz nur nicht-kommerzielle Nutzung erlaubt: {0}. Bestätige, dass dieser Export nicht-kommerziell genutzt wird.",
   "{0}: the licence “{1}” is not one CrispCAD knows. Ask the author, or import it under a Creative Commons, MIT, BSD or Apache licence they gave you.": "{0}: CrispCAD kennt die Lizenz „{1}“ nicht. Frage nach, unter welcher Creative-Commons-, MIT-, BSD- oder Apache-Lizenz du das Modell nutzen darfst.",
@@ -5257,24 +5957,11 @@ Optionen: --locale en|de. Die Ausgabe ist JSON auf stdout. measure, blends, evid
   "Not imported: the licence allows non-commercial use only.": "Nicht importiert: Die Lizenz erlaubt nur nicht-kommerzielle Nutzung.",
   "kernelCAD script": "kernelCAD-Skript",
   "kernelCAD script workspace": "kernelCAD-Skriptbereich",
-  "CAD Script workspace": "CAD-Script-Bereich",
   "Open the kernelCAD script workspace": "kernelCAD-Skriptbereich öffnen",
   Language: "Sprache",
   "kernelCAD source": "kernelCAD-Quelltext",
   "Open kernelCAD file": "kernelCAD-Datei öffnen",
   "Save as .kcad.ts": "Als .kcad.ts speichern",
-  "Your own script needs no licence. With meta({ license: … }) the credits stay with the parts. Saved as a draft on this device.": "Dein eigenes Skript braucht keine Lizenzangabe. Mit meta({ license: … }) bleiben die Nachweise bei den Teilen. Als Entwurf auf diesem Gerät gespeichert.",
-  'box(x, y, z), cylinder(height, radius), sphere(r), torus(R, r)\n.translate(x, y, z) .rotateX(deg) .rotateY(deg) .rotateZ(deg) .scale(s)\n.union(a) .subtract(a) .intersect(a) .color("#rrggbb")\n.mirror("xz") .reflect("yz") .patternLinear({count, direction, spacing}) .patternCircular({count, axis})\n.splitByPlane([x, y, z], offset)\npath().moveTo(x, y).lineTo(x, y).tangentArc(x, y).close().extrude(h, {taperDeg}) or .revolve()\npath().circle(x, y, r), .slot(x, y, {width, length}), .ellipse(x, y, rx, ry)\nsketch.text("AB", {size}).extrude(h); sketches also take .offset(d), .union(s), .subtract(s)\nparam("name", value) adds a parameter field; combine with .add .subtract .multiply .divide.\nReturn one shape, or assembly("name").part("part", shape).model().\nNot supported: fillet, chamfer, shell and other exact operations.': `box(x, y, z), cylinder(Höhe, Radius), sphere(r), torus(R, r)
-.translate(x, y, z) .rotateX(Grad) .rotateY(Grad) .rotateZ(Grad) .scale(s)
-.union(a) .subtract(a) .intersect(a) .color("#rrggbb")
-.mirror("xz") .reflect("yz") .patternLinear({count, direction, spacing}) .patternCircular({count, axis})
-.splitByPlane([x, y, z], Abstand)
-path().moveTo(x, y).lineTo(x, y).tangentArc(x, y).close().extrude(h, {taperDeg}) oder .revolve()
-path().circle(x, y, r), .slot(x, y, {width, length}), .ellipse(x, y, rx, ry)
-sketch.text("AB", {size}).extrude(h); Skizzen kennen auch .offset(d), .union(s), .subtract(s)
-param("name", Wert) fügt ein Parameterfeld hinzu; verknüpfe mit .add .subtract .multiply .divide.
-Gib eine Form zurück oder assembly("name").part("teil", form).model().
-Nicht unterstützt: fillet, chamfer, shell und andere exakte Operationen.`,
   "Preview of the script’s parts": "Vorschau der Teile des Skripts",
   "Create parts": "Teile erzeugen",
   "Update parts": "Teile aktualisieren",
@@ -5346,12 +6033,8 @@ Nicht unterstützt: fillet, chamfer, shell und andere exakte Operationen.`,
   "Computing fillets, chamfers and shells on the exact kernel…": "Verrundungen, Fasen und Schalen werden im exakten Kernel berechnet…",
   "{0} fillets, chamfers or shells were computed by the exact kernel.": "{0} Verrundungen, Fasen oder Schalen hat der exakte Kernel berechnet.",
   "This kernelCAD script uses fillets, chamfers, shells or drafts, which need the exact kernel.": "Dieses kernelCAD-Skript enthält Verrundungen, Fasen, Schalen oder Formschrägen, die den exakten Kernel brauchen.",
-  "Fillets, chamfers and shells (computed by the exact kernel):\n.fillet(radius) .chamfer(size) all sharp edges\n.fillet(2, { parallel: 'z' }) .chamfer(1, { face: 'top' })\n.shell(wall, { face: 'top' })": `Verrundungen, Fasen und Schalen (berechnet der exakte Kernel):
-.fillet(Radius) .chamfer(Maß) alle scharfen Kanten
-.fillet(2, { parallel: 'z' }) .chamfer(1, { face: 'top' })
-.shell(Wand, { face: 'top' })`,
   "A kernelCAD drill point needs a numeric depth": "Eine kernelCAD-Bohrspitze braucht eine Tiefe als Zahl"
-}, ci = {
+}, ui = {
   // Exact kernel and commands
   "Exact drawing": "Exakte Zeichnung",
   "Exact drawings are made in the drawing workspace.": "Exakte Zeichnungen entstehen im Zeichnungsbereich.",
@@ -5414,7 +6097,7 @@ Nicht unterstützt: fillet, chamfer, shell und andere exakte Operationen.`,
   "Choose a drawing format: {0}": "Wählen Sie ein Zeichnungsformat: {0}",
   "The drawing exceeds the MCP 3 MiB limit; draw it in the editor.": "Die Zeichnung überschreitet die MCP-Grenze von 3 MiB; zeichnen Sie sie im Editor.",
   "Name a .pdf, .svg or .dxf file for the drawing.": "Nennen Sie eine .pdf-, .svg- oder .dxf-Datei für die Zeichnung."
-}, ui = {
+}, mi = {
   // Model and validation
   "bad standard hole on {0} (requires document version 47, the hole role and consistent bore, seat and depth)": "Ungültige Normbohrung {0} (erfordert Dokumentversion 47, die Rolle Bohrung und stimmige Bohrung, Senkung und Tiefe)",
   "Nothing to insert": "Nichts einzufügen",
@@ -5554,7 +6237,7 @@ Nicht unterstützt: fillet, chamfer, shell und andere exakte Operationen.`,
   "Bolts take the shortest stocked length that reaches two pitches past the nut; blind holes take the longest screw that fits.": "Durchsteckschrauben erhalten die kürzeste vorrätige Länge, die zwei Steigungen über die Mutter reicht; Sacklöcher die längste passende Schraube.",
   "Fasten this hole": "Diese Bohrung befestigen",
   "Fasten holes ({0})": "Bohrungen befestigen ({0})"
-}, mi = {
+}, gi = {
   // Model and validation
   "Invalid assembly: {0}": "Ungültige Baugruppe: {0}",
   "assemblies require document version 50": "Baugruppen erfordern Dokumentversion 50",
@@ -5915,7 +6598,7 @@ Nicht unterstützt: fillet, chamfer, shell und andere exakte Operationen.`,
   "That face has no stable name (a rounded edge, say), so a mate cannot use it. Tap another face.": "Diese Fläche hat keinen stabilen Namen (etwa eine verrundete Kante), daher kann eine Verknüpfung sie nicht nutzen. Tippe auf eine andere Fläche.",
   "These bodies could not be meshed for picking; choose their faces from the lists.": "Diese Körper konnten für die Auswahl nicht vernetzt werden; wähle ihre Flächen aus den Listen.",
   "Reset simulation before picking faces.": "Setze die Simulation zurück, bevor du Flächen wählst."
-}, gi = {
+}, fi = {
   angle: "Winkel",
   tangent: "tangential",
   "edge-coincident": "kantendeckungsgleich",
@@ -5961,13 +6644,13 @@ Nicht unterstützt: fillet, chamfer, shell und andere exakte Operationen.`,
   "Ground bodies": "Körper feststellen",
   "A gear mesh on a turning carrier can be simulated only when the carrier turns on a fixed body": "Ein Zahneingriff auf einem drehenden Steg lässt sich nur simulieren, wenn sich der Steg auf einem festen Körper dreht",
   "A gear mesh on a turning carrier needs hinge axes parallel to the carrier's": "Ein Zahneingriff auf einem drehenden Steg braucht Scharnierachsen parallel zu der des Stegs"
-}, fi = {
+}, bi = {
   "Export drawing DWG": "Zeichnung als DWG exportieren",
   "The drawing views as a DWG file (AutoCAD 2018) in paper millimetres, with the DXF export's layers, entities and dimensions.": "Die Zeichnungsansichten als DWG-Datei (AutoCAD 2018) in Papiermillimetern, mit den Layern, Elementen und Bemaßungen des DXF-Exports.",
   "Could not export the drawing as DWG.": "Die Zeichnung konnte nicht als DWG exportiert werden.",
   "DWG export took too long. Try a simpler sheet.": "Der DWG-Export hat zu lange gedauert. Versuchen Sie ein einfacheres Blatt.",
   "DWG export was cancelled.": "Der DWG-Export wurde abgebrochen."
-}, bi = {
+}, ki = {
   "Place a datum feature symbol on a face or edge of a saved exact drawing sheet, remove one, or list the datums and tolerances": "Ein Bezugssymbol auf eine Fläche oder Kante eines gespeicherten exakten Zeichnungsblatts setzen, eines entfernen oder die Bezüge und Toleranzen auflisten",
   "Place a geometric tolerance frame on a face or edge of a saved exact drawing sheet, remove one, or list them": "Einen Toleranzrahmen auf eine Fläche oder Kante eines gespeicherten exakten Zeichnungsblatts setzen, einen entfernen oder sie auflisten",
   "Placing datums and tolerances lays out the sheet on the exact kernel; run it in the editor, over MCP or in the CLI.": "Zum Setzen von Bezügen und Toleranzen wird das Blatt mit dem exakten Kernel aufgebaut; führen Sie den Befehl im Editor, über MCP oder in der Kommandozeile aus.",
@@ -5993,7 +6676,7 @@ Nicht unterstützt: fillet, chamfer, shell und andere exakte Operationen.`,
   "There is no free place beside the view for it; give a position with at X,Y.": "Neben der Ansicht ist kein freier Platz dafür; geben Sie eine Position mit at X,Y an.",
   "Laying out the sheet…": "Blatt wird aufgebaut …",
   "Give add or remove, not both.": "Geben Sie add oder remove an, nicht beides."
-}, ki = {
+}, wi = {
   "Create, change, list or remove drawing sheets of the assembly or of a sketch extrusion, and place dimensions on them": "Zeichnungsblätter der Baugruppe oder einer Skizzenextrusion anlegen, ändern, auflisten oder entfernen und Maße darauf setzen",
   "Saving a drawing sheet lays it out first, as the drawing dialog does; run it in the editor, over MCP or in the CLI.": "Vor dem Speichern wird das Zeichnungsblatt aufgebaut, wie im Zeichnungsdialog; führen Sie den Befehl im Editor, über MCP oder in der Kommandozeile aus.",
   "Several sketch extrusions are called {0}; give its id.": "Mehrere Skizzenextrusionen heißen {0}; geben Sie die ID an.",
@@ -6046,7 +6729,7 @@ Nicht unterstützt: fillet, chamfer, shell und andere exakte Operationen.`,
   "Saved drawing sheet {0}.": "Zeichnungsblatt {0} gespeichert.",
   "Created drawing sheet {0} ({1}).": "Zeichnungsblatt {0} ({1}) angelegt.",
   "Create, change, list or remove drawing sheets as one saved step each, as the drawing dialog saves them (same fields, defaults and document version; a sheet that does not lay out, for example one that does not fit at its scale, is refused as the dialog keeps Save disabled). action list (default) lists the sheets; show describes sheet; new makes a sheet of source (assembly, or the id or name of a sketch extrusion) with id, title, scale, hiddenLines, zones, title block (titleNumber, titleRevision, titleDrawnBy; an empty string clears), section (x, y or off) at sectionPosition mm with jogs [at, position, at, position…] (several jogs on assembly sheets only), and on assembly sheets partsList, bendTable (a page with the bend table of each sheet-metal body and its checked bend order, version 70), exact (edges from the exact B-rep; a new exact sheet gets automatic dimensions unless autoDimensions is false), autoDimensions and explode (an exploded view id or name, or off); set changes the given settings of sheet (source changes a part sheet's extrusion); remove deletes sheet; anchors lists the dimension anchors of a part sheet, or the visible edges and circles of an assembly sheet (40 unless limit says more), filtered by body, view, anchorKind (edge or circle) and near ([x, y, z] in model mm, or the two coordinates of view; nearest first); circles of coded bodies need exact. On an assembly sheet linear-x and linear-y measure between two edges that run across that direction or circle centres, aligned takes one edge (its length), and an anchor that a later change removes or alters is reported as unavailable; add-dimension places a dimension of dimensionKind between anchors (one for diameter, radius and arc-length, two otherwise) at [x, y] paper mm, or with dimensionKind ordinate or baseline a dimension set (document version 55) measuring the other anchors (up to 16) from the first along axis (x or y); remove-dimension removes dimension (1-based number or id; a dimension set by its id); confirm-dimension keeps one that warns that its body changed. Render sheets with cad_drawing, and place datums and tolerances with cad_drawing_gdt. Same as the terminal command drawing in cad_run_commands.": "Zeichnungsblätter anlegen, ändern, auflisten oder entfernen, jeweils als ein gespeicherter Schritt und so, wie der Zeichnungsdialog sie speichert (dieselben Felder, Vorgaben und Dokumentversion; ein Blatt, das sich nicht aufbauen lässt, etwa weil es im Maßstab nicht passt, wird abgelehnt, so wie der Dialog Speichern gesperrt lässt). action list (Vorgabe) listet die Blätter; show beschreibt sheet; new legt ein Blatt von source an (assembly oder ID bzw. Name einer Skizzenextrusion) mit id, title, scale, hiddenLines, zones, Schriftfeld (titleNumber, titleRevision, titleDrawnBy; ein leerer Text löscht), Schnitt section (x, y oder off) bei sectionPosition mm mit jogs [bei, Position, bei, Position…] (mehrere Versätze nur auf Baugruppenblättern) und auf Baugruppenblättern partsList, bendTable (eine Seite mit der Biegetabelle jedes Blechkörpers und seiner geprüften Biegereihenfolge, Version 70), exact (Kanten aus dem exakten B-Rep; ein neues exaktes Blatt erhält automatische Maße, außer autoDimensions ist false), autoDimensions und explode (ID oder Name einer Explosionsansicht oder off); set ändert die angegebenen Einstellungen von sheet (source wechselt die Extrusion eines Teileblatts); remove löscht sheet; anchors listet die Maßbezugspunkte eines Teileblatts oder die sichtbaren Kanten und Kreise eines Baugruppenblatts (40, wenn limit nicht mehr verlangt), gefiltert nach body, view, anchorKind (edge oder circle) und near ([x, y, z] in Modellmillimetern oder die zwei Koordinaten von view; nächste zuerst); Kreise programmierter Körper brauchen exact. Auf einem Baugruppenblatt messen linear-x und linear-y zwischen zwei Kanten quer zu dieser Richtung oder Kreismitten, aligned nimmt eine Kante (ihre Länge), und ein Bezug, den eine spätere Änderung entfernt oder verändert, wird als nicht verfügbar gemeldet; add-dimension setzt ein Maß der Art dimensionKind zwischen anchors (einer für diameter, radius und arc-length, sonst zwei) bei [x, y] Papiermillimetern oder mit dimensionKind ordinate bzw. baseline eine Maßgruppe (Dokumentversion 55), die die übrigen anchors (bis zu 16) vom ersten aus entlang axis (x oder y) bemaßt; remove-dimension entfernt dimension (Nummer ab 1 oder ID; eine Maßgruppe über ihre ID); confirm-dimension behält eines, das vor einer Änderung seines Körpers warnt. Blätter zeichnet cad_drawing, Bezüge und Toleranzen setzt cad_drawing_gdt. Entspricht dem Terminalbefehl drawing in cad_run_commands."
-}, wi = {
+}, vi = {
   "Dimension sets": "Maßgruppen",
   "Ordinate set": "Koordinatenbemaßung",
   "Baseline set": "Parallelbemaßung",
@@ -6067,7 +6750,7 @@ Nicht unterstützt: fillet, chamfer, shell und andere exakte Operationen.`,
   "Choose point anchors, each at a measurable distance from the origin along the set axis.": "Wähle Bezugspunkte, die entlang der Achse der Maßgruppe jeweils einen messbaren Abstand zum Ursprung haben.",
   'Drawing sheets by command: run <project.bcad> "drawing new <body>", then "drawing dimension \\"sheet\\" <kind> <from> [<to>] at X,Y" or "drawing dimension \\"sheet\\" ordinate|baseline x|y <origin> <anchor>… at X,Y" (drawing anchors \\"sheet\\" lists the anchors; on an assembly sheet, the edges and circles of every body).\n': `Zeichnungsblätter per Befehl: run <projekt.bcad> "drawing new <Körper>", dann "drawing dimension \\"Blatt\\" <Art> <von> [<bis>] at X,Y" oder "drawing dimension \\"Blatt\\" ordinate|baseline x|y <Ursprung> <Bezugspunkt>… at X,Y" (drawing anchors \\"Blatt\\" listet die Bezugspunkte; auf einem Baugruppenblatt die Kanten und Kreise aller Körper).
 `
-}, vi = {
+}, Si = {
   'Check dimension {0}: its edge is known only by its end points, and the body has changed since, so another edge may lie there now. Keep it with drawing dimension "sheet" confirm <number>, place it again, or turn on exact edges before placing dimensions.': 'Maß {0} prüfen: Seine Kante ist nur über ihre Endpunkte bekannt, und der Körper hat sich seitdem geändert; dort kann jetzt eine andere Kante liegen. Behalten Sie es mit drawing dimension "Blatt" confirm <Nummer>, setzen Sie es neu, oder schalten Sie vor dem Bemaßen exakte Kanten ein.',
   "Dimension {0} is unavailable; there is no edge to keep. Place it again or delete it.": "Maß {0} ist nicht verfügbar; es gibt keine Kante, die behalten werden kann. Setzen Sie es neu oder löschen Sie es.",
   "Dimension {0} has no warning to confirm.": "Maß {0} hat keine Warnung, die zu bestätigen wäre.",
@@ -6109,7 +6792,7 @@ Nicht unterstützt: fillet, chamfer, shell und andere exakte Operationen.`,
   "Selected {0}. Now select the second edge or circle in the same view.": "Ausgewählt: {0}. Wähle jetzt die zweite Kante oder den zweiten Kreis in derselben Ansicht.",
   "Selected {0}. Pick where to place the distance.": "Ausgewählt: {0}. Wähle die Position für den Abstand.",
   "Edit distance {0} · {1}": "Abstand {0} bearbeiten · {1}"
-}, Si = {
+}, yi = {
   // Section probe (core, geometry, terminal, MCP).
   "Section probe: area, perimeter and loops of the bodies cut at a plane, and a stack scan for the thinnest section; read-only": "Schnittsonde: Fläche, Umfang und Konturen der Körper, an einer Ebene geschnitten, und ein Stapelscan nach dem dünnsten Querschnitt; nur lesend",
   "The section probe is not available in this host.": "Die Schnittsonde ist in dieser Umgebung nicht verfügbar.",
@@ -6142,7 +6825,7 @@ Nicht unterstützt: fillet, chamfer, shell und andere exakte Operationen.`,
   "{0} overlapping pairs": "{0} überlappende Paare",
   "No bodies overlap or come closer than {0} mm.": "Keine Körper überlappen sich oder kommen sich näher als {0} mm.",
   "No bodies overlap.": "Keine Körper überlappen sich.",
-  "{0} and {1} overlap by {2} mm³": "{0} und {1} überlappen sich um {2} mm³",
+  "{0} and {1} overlap {2} mm deep ({3} mm³)": "{0} und {1} überlappen sich {2} mm tief ({3} mm³)",
   "{0} and {1} are {2} mm apart": "{0} und {1} liegen {2} mm auseinander",
   "Measured on the evaluated meshes (Manifold). Reference helpers and hole cutters are left out.": "An den berechneten Netzen gemessen (Manifold). Referenzhilfen und Lochkörper bleiben außen vor.",
   "Enter a clearance between 0 and 100 mm.": "Geben Sie einen Mindestabstand zwischen 0 und 100 mm ein.",
@@ -6176,7 +6859,7 @@ Nicht unterstützt: fillet, chamfer, shell und andere exakte Operationen.`,
   "Bodies that overlap, and pairs closer than a clearance, as the model stands": "Körper, die sich überlappen, und Paare näher als ein Mindestabstand, so wie das Modell steht",
   "Volume, area and mesh topology per body from the meshes, without the exact kernel": "Volumen, Fläche und Netztopologie je Körper aus den Netzen, ohne den exakten Kernel",
   "Area, perimeter and loops of the bodies cut at a plane, and the thinnest section": "Fläche, Umfang und Konturen der an einer Ebene geschnittenen Körper und der dünnste Querschnitt"
-}, yi = {
+}, zi = {
   // Parameter sweep: registry, menu and palette.
   "Parameter sweep: build the model over values of one or two parameters and report volume, area, box, mass and optional checks per value, without changing it; sweep apply commits values as one Undo step": "Parameterstudie: das Modell für Werte von einem oder zwei Parametern aufbauen und je Wert Volumen, Fläche, Quader, Masse und optionale Prüfungen melden, ohne es zu ändern; sweep apply übernimmt Werte als einen Rückgängig-Schritt",
   "Parameter sweep": "Parameterstudie",
@@ -6359,7 +7042,7 @@ Nicht unterstützt: fillet, chamfer, shell und andere exakte Operationen.`,
   "Place a geometric tolerance frame on a face or edge of the exact assembly sheet": "Einen Form- und Lagetoleranzrahmen an eine Fläche oder Kante des exakten Baugruppenblatts setzen",
   "Datums and tolerances go on an exact assembly sheet. Make one with Assembly drawing from exact edges first.": "Bezüge und Toleranzen gehören auf ein exaktes Baugruppenblatt. Erstelle zuerst eines mit „Baugruppenzeichnung aus exakten Kanten“.",
   "This sheet has the most tolerance frames it can hold.": "Dieses Blatt hat bereits so viele Toleranzrahmen, wie es aufnehmen kann."
-}, zi = {
+}, Di = {
   // Processes and the command
   "FDM printing": "FDM-Druck",
   "CNC milling (3-axis)": "CNC-Fräsen (3 Achsen)",
@@ -6623,7 +7306,7 @@ Nicht unterstützt: fillet, chamfer, shell und andere exakte Operationen.`,
   "{0} bend ends where a leg goes on past the bend without a relief at least {1} mm wide (the sheet thickness) and reaching {2} mm into the leg; the sheet tears or bulges there.": "{0} Biegungsenden, an denen ein Schenkel ohne Freistich von mindestens {1} mm Breite (der Blechdicke) und {2} mm Tiefe in den Schenkel über die Biegung hinausgeht; das Blech reißt oder wölbt sich dort.",
   "Every bend runs the full width of its legs.": "Jede Biegung geht über die ganze Breite ihrer Schenkel.",
   "Every bend end next to material has a relief at least {0} mm wide.": "Jedes Biegungsende neben Material hat einen Freistich von mindestens {0} mm Breite."
-}, Di = {
+}, Ai = {
   // Split body
   "Split body": "Körper teilen",
   "Split body…": "Körper teilen…",
@@ -6797,7 +7480,7 @@ Nicht unterstützt: fillet, chamfer, shell und andere exakte Operationen.`,
   "Multi-material inspection for printing (read-only): each body's material, colour, volume and mass; totals per material and per colour (with filament length at 1.75 mm); and findings: Booleans that fuse operands of different materials or colours into one body, and bodies of different materials or colours that share volume. exact:true takes volumes from the exact B-rep where a body has one (loads the exact kernel).": "Mehrmaterialprüfung für den Druck (nur lesend): Material, Farbe, Volumen und Masse jedes Körpers; Summen je Material und je Farbe (mit Filamentlänge bei 1,75 mm); und Befunde: Boolesche Operationen, die Operanden verschiedener Materialien oder Farben zu einem Körper verschmelzen, und Körper verschiedener Materialien oder Farben, die sich Volumen teilen. exact:true nimmt die Volumen aus der exakten B-Rep, wo ein Körper eine hat (lädt den exakten Kern).",
   "Inspect surface blends on the exact B-rep (read-only; loads the exact kernel): per body the fillets (concave) and rounds (convex) with their surface radius, chamfers with width, angles and setback, and freeform blends; for each its boundary edges, how many are tangent and the largest normal deviation across them (G1 evidence), and the modelled exact fillets/chamfers with the blends matching their size. Bodies without an exact B-rep are listed in failures. includeMarks adds triangles and outlines to draw each blend.": "Flächenübergänge auf der exakten B-Rep prüfen (nur lesend; lädt den exakten Kern): je Körper die Verrundungen (konkav) und Rundungen (konvex) mit ihrem Flächenradius, Fasen mit Breite, Winkeln und Fasenmaß sowie Freiformübergänge; zu jedem seine Randkanten, wie viele davon tangential sind und die größte Normalenabweichung darüber (G1-Nachweis), und die modellierten exakten Verrundungen/Fasen mit den Übergängen ihrer Größe. Körper ohne exakte B-Rep stehen unter failures. includeMarks fügt Dreiecke und Umrisse zum Zeichnen jedes Übergangs hinzu.",
   "STEP evidence for review (read-only; loads the exact kernel): with base64 (a STEP file), what the kernel reads in it; without, the model's bodies (objectIds, default all) written as one STEP file and read back, with the read-back volume and area compared to the model's (round trip within 1e-6). Per body: validity, exact volume, area, bounding box, centroid, principal moments, faces by surface kind with areas, edges by curve kind with lengths, closed and free edges, shortest edge and smallest face; for the file: bytes, SHA-256 and header (schema, originating system). Nothing is imported.": "STEP-Nachweis zur Prüfung (nur lesend; lädt den exakten Kern): mit base64 (einer STEP-Datei), was der Kern darin liest; ohne, die Modellkörper (objectIds, Vorgabe alle) als eine STEP-Datei geschrieben und zurückgelesen, mit Volumen und Fläche im Vergleich zum Modell (Rundreise innerhalb 1e-6). Je Körper: Gültigkeit, exaktes Volumen, Fläche, Begrenzungsquader, Schwerpunkt, Hauptträgheitsmomente, Flächen nach Flächenart mit Inhalten, Kanten nach Kurvenart mit Längen, geschlossene und freie Kanten, kürzeste Kante und kleinste Fläche; für die Datei: Bytes, SHA-256 und Kopf (Schema, erzeugendes System). Es wird nichts importiert."
-}, Ai = {
+}, Ei = {
   "{0} thru": "{0} durchgehend",
   "tap drill Ø{0} thru": "Kernloch Ø{0} durchgehend",
   "tap drill Ø{0} {1} {2}": "Kernloch Ø{0} {1} {2}",
@@ -6852,7 +7535,7 @@ Nicht unterstützt: fillet, chamfer, shell und andere exakte Operationen.`,
   "{0} no longer exists": "{0} gibt es nicht mehr",
   "{0}: reference lost ({1})": "{0}: Bezug verloren ({1})",
   "Datums and tolerances attach to exact faces and edges. Turn on Exact edges (B-rep), or remove them.": "Bezüge und Toleranzen hängen an exakten Flächen und Kanten. Schalte „Exakte Kanten (B-Rep)“ ein oder entferne sie."
-}, Ei = {
+}, Ki = {
   "Use circles, ellipses, splines, hatches, blocks, closed polylines or closed chains of 2D lines and arcs. Exclude layers with unsupported entities or remove those entities before importing.": "Verwende Kreise, Ellipsen, Splines, Schraffuren, Blöcke, geschlossene Polylinien oder geschlossene Ketten aus 2D-Linien und Bögen. Schließe Ebenen mit nicht unterstützten Elementen aus oder entferne diese Elemente vor dem Import.",
   "Use one open polyline or one connected chain of planar lines, arcs, elliptical arcs and splines.": "Verwende eine offene Polylinie oder eine zusammenhängende Kette aus ebenen Linien, Bögen, Ellipsenbögen und Splines.",
   "This binary DXF file is damaged or incomplete.": "Diese binäre DXF-Datei ist beschädigt oder unvollständig.",
@@ -6865,7 +7548,7 @@ Nicht unterstützt: fillet, chamfer, shell und andere exakte Operationen.`,
   "Fit-point DXF splines must be cubic. Export control points and knots instead.": "DXF-Splines mit Fit-Punkten müssen kubisch sein. Exportiere stattdessen Kontrollpunkte und Knoten.",
   "A DXF hatch boundary is ambiguous or does not close. Export the boundary as a closed polyline and import again.": "Eine DXF-Schraffurgrenze ist mehrdeutig oder nicht geschlossen. Exportiere die Grenze als geschlossene Polylinie und importiere erneut.",
   "DXF polygon meshes and polyface meshes cannot become sketches.": "DXF-Polygonnetze und Polyface-Netze können keine Skizzen werden."
-}, Bi = {
+}, Ti = {
   "Rename a body": "Körper umbenennen",
   "Set the colour of bodies": "Farbe von Körpern festlegen",
   "Apply a material preset (density, friction, restitution) to bodies": "Materialvorgabe (Dichte, Reibung, Stoßzahl) auf Körper anwenden",
@@ -6999,7 +7682,7 @@ Nicht unterstützt: fillet, chamfer, shell und andere exakte Operationen.`,
   "Place or remove a datum feature symbol (ISO 5459) or a geometric tolerance frame (ISO 1101) on a saved exact assembly sheet (document version 52) as one saved step, as the drawing dialog does. target is a stable face name (node:f2; mate faces lists them) or an edge reference (node:f1+node:f2); a name that does not resolve on the exact model is refused, never bound to another face. view (top, front or right) and at (paper mm, [x, y]) default to the view that shows the face edge-on and a free place beside it. add datum needs letter (A, B, C…; an existing letter is moved); add tolerance needs characteristic and tolerance (mm), with diameter (Ø zone) and modifier (M or L) where the characteristic allows and datums (letters on the sheet, in order) where it needs them. remove datum takes letter, remove tolerance its number (1-based) or id. Without add or remove, lists the datums and tolerances. Same as the terminal commands datum and tolerance in cad_run_commands.": "Setzt oder entfernt ein Bezugssymbol (ISO 5459) oder einen Toleranzrahmen (ISO 1101) auf einem gespeicherten exakten Baugruppenblatt (Dokumentversion 52) als einen gespeicherten Schritt, wie der Zeichnungsdialog. target ist ein stabiler Flächenname (node:f2; mate faces listet sie) oder eine Kantenreferenz (node:f1+node:f2); ein Name, der sich am exakten Modell nicht auflösen lässt, wird abgelehnt und nie an eine andere Fläche gebunden. view (top, front oder right) und at (Papier-mm, [x, y]) sind standardmäßig die Ansicht, die die Fläche als Kante zeigt, und ein freier Platz daneben. add datum braucht letter (A, B, C…; ein vorhandener Buchstabe wird verschoben); add tolerance braucht characteristic und tolerance (mm), mit diameter (Ø-Zone) und modifier (M oder L), wo die Eigenschaft es erlaubt, und datums (Buchstaben auf dem Blatt, in Reihenfolge), wo sie sie braucht. remove datum nimmt letter, remove tolerance ihre Nummer (ab 1) oder ID. Ohne add oder remove werden Bezüge und Toleranzen aufgelistet. Wie die Terminalbefehle datum und tolerance in cad_run_commands.",
   "Import a mesh file (STL, OBJ, PLY or 3MF; the extension of name chooses) as mesh bodies, as the editor's Import does: one body per object of the file (OBJ objects and groups, 3MF build items with their components; STL and PLY are one body) with its name and colour where the file gives them (OBJ materials from mtl, OBJ and PLY vertex colours, 3MF base materials and colour groups), in millimetres, placed beside the model and dropped onto the workplane. Shells written facing the wrong way are turned outward and counted in reoriented. A 3MF that CrispCAD exported with credits brings its source records back (attribution); -NC ones need nonCommercial: true, which only the user may decide. Limits: base64 of at most 4 MiB (a 3 MiB file; the CLI reads up to 16 MiB), 250000 vertices. Saved as one history step; preview saves nothing. base64 holds the file's bytes; mtl is the text of an OBJ's material library.": "Importiert eine Netzdatei (STL, OBJ, PLY oder 3MF; die Endung von name entscheidet) als Netzkörper, wie der Import des Editors: ein Körper je Objekt der Datei (OBJ-Objekte und -Gruppen, 3MF-Bauelemente mit ihren Komponenten; STL und PLY sind ein Körper) mit Namen und Farbe, wo die Datei sie angibt (OBJ-Materialien aus mtl, OBJ- und PLY-Eckpunktfarben, 3MF-Basismaterialien und Farbgruppen), in Millimetern, neben das Modell gesetzt und auf die Arbeitsebene abgesenkt. Falsch herum geschriebene Schalen werden nach außen gedreht und in reoriented gezählt. Ein 3MF, das CrispCAD mit Nachweisen exportiert hat, bringt seine Quelleneinträge wieder mit (attribution); -NC-Lizenzen brauchen nonCommercial: true, was nur der Nutzer entscheiden darf. Grenzen: Base64 von höchstens 4 MiB (eine 3-MiB-Datei; die CLI liest bis 16 MiB), 250000 Eckpunkte. Als ein Verlaufsschritt gespeichert; preview speichert nichts. base64 enthält die Bytes der Datei; mtl ist der Text der Materialbibliothek einer OBJ.",
   "Return Wavefront OBJ (millimetres) and its MTL material library as two base64 files: one OBJ object per solid body with its name, one material per body colour (diffuse Kd). name sets the file names (default coded-project). objectIds limits the bodies (default: every solid body). Bodies made from recorded sources (library parts, declared licences) carry their credits in comments at the top of the file; non-commercial ones need nonCommercial: true, which is the user's decision.": "Gibt Wavefront-OBJ (Millimeter) und ihre MTL-Materialbibliothek als zwei Base64-Dateien zurück: ein OBJ-Objekt je Volumenkörper mit seinem Namen, ein Material je Körperfarbe (diffus Kd). name legt die Dateinamen fest (Standard coded-project). objectIds beschränkt die Körper (Standard: alle Volumenkörper). Körper aus erfassten Quellen (Bibliotheksteile, vermerkte Lizenzen) tragen ihre Nachweise als Kommentare am Anfang der Datei; nicht-kommerzielle brauchen nonCommercial: true, worüber der Nutzer entscheidet."
-}, Ti = {
+}, Ci = {
   "the rounding": "die Rundung",
   "{0} roundings": "{0} Rundungen",
   "the bevel": "die Fase",
@@ -7064,7 +7747,7 @@ Nicht unterstützt: fillet, chamfer, shell und andere exakte Operationen.`,
   "The model changed meanwhile; nothing was deleted.": "Das Modell hat sich inzwischen geändert; nichts wurde gelöscht.",
   "Undo brings it all back.": "Rückgängig holt alles zurück.",
   "What else goes with it could not be worked out ({0}).": "Was sonst mitgeht, ließ sich nicht ermitteln ({0})."
-}, Ci = {
+}, Bi = {
   "Requirements need document version 64": "Anforderungen brauchen Dokumentversion 64",
   "At most {0} requirements, and no empty list": "Höchstens {0} Anforderungen und keine leere Liste",
   "Invalid requirement {0}": "Ungültige Anforderung {0}",
@@ -7165,7 +7848,7 @@ Nicht unterstützt: fillet, chamfer, shell und andere exakte Operationen.`,
   to: "zu",
   "{0} · Ø {1} mm at {2}": "{0} · Ø {1} mm bei {2}",
   "{0}: hole {1} {2} {3} across": "{0}: Bohrung {1} {2} {3} Durchmesser"
-}, Ki = {
+}, Fi = {
   "Invalid building instructions: {0}": "Ungültige Bauanleitung: {0}",
   "building instructions require document version 66": "Bauanleitungen brauchen Dokumentversion 66",
   "unknown format": "unbekanntes Format",
@@ -7349,7 +8032,7 @@ Nicht unterstützt: fillet, chamfer, shell und andere exakte Operationen.`,
   "{0}: {1} is {2} (measured {3}). Every script that names it follows.": "{0}: {1} ist {2} (gemessen {3}). Jedes Skript, das sie nennt, folgt.",
   "Only a clearance hole takes a printer fit.": "Nur ein Durchgangsloch nimmt eine Druckerpassung.",
   "There is no hole fit “{0}”; printer fits lists them.": "Es gibt keine Lochpassung „{0}“; printer fits listet sie."
-}, Fi = {
+}, Mi = {
   "Name values, then drive sizes with them.": "Werte benennen, dann Größen damit steuern.",
   "None yet.": "Noch keine.",
   "Test pieces": "Probestücke",
@@ -7377,7 +8060,7 @@ Nicht unterstützt: fillet, chamfer, shell und andere exakte Operationen.`,
   "Tap to add corners; tap the first to close.": "Tippen setzt Ecken; die erste schließt den Umriss.",
   "No bodies selected.": "Keine Körper ausgewählt.",
   "Nothing chosen.": "Nichts gewählt."
-}, Mi = {
+}, Ri = {
   Now: "Jetzt",
   "After the change": "Nach der Änderung",
   "Parts: {0}, unchanged": "Teile: {0}, unverändert",
@@ -7423,7 +8106,7 @@ Nicht unterstützt: fillet, chamfer, shell und andere exakte Operationen.`,
   "The agent stopped waiting. Nothing was changed.": "Der Agent wartet nicht mehr. Es wurde nichts geändert.",
   "You changed the model, so the agent’s change was not applied. The agent reads the model again.": "Das Modell wurde hier geändert, deshalb wurde die Änderung des Agenten nicht übernommen. Der Agent liest das Modell neu.",
   "The agent’s change was discarded. The agent is told.": "Die Änderung des Agenten wurde verworfen. Der Agent erfährt es."
-}, Ii = {
+}, Li = {
   "A box with a hole": "Ein Quader mit Loch",
   "A plate with a round hole through it: shapes, sizes, a hole and Union.": "Eine Platte mit einem runden Loch: Formen, Maße, eine Bohrung und Vereinigung.",
   "Your first part is ready: a plate with a hole through it. Export it as STL or 3MF for your slicer, or try the next guide.": "Das erste Teil ist fertig: eine Platte mit durchgehendem Loch. Als STL oder 3MF für den Slicer exportieren oder die nächste Anleitung versuchen.",
@@ -7467,7 +8150,7 @@ Nicht unterstützt: fillet, chamfer, shell und andere exakte Operationen.`,
   "Step {0} of {1}": "Schritt {0} von {1}",
   "Done.": "Erledigt.",
   "Show me": "Zeig es mir"
-}, Ni = {
+}, Ii = {
   "{0} is required.": "{0} fehlt.",
   "{0} has more than {1} characters.": "{0} hat mehr als {1} Zeichen.",
   "The question": "Die Frage",
@@ -7527,7 +8210,7 @@ Nicht unterstützt: fillet, chamfer, shell und andere exakte Operationen.`,
   "The editor did not answer.": "Der Editor hat nicht geantwortet.",
   "In a live session (cad_live_session): what the user has selected in the editor now, as stable names you can use in commands: bodies (id, name), and when they chose edges or faces of a body, the body, its edges (number and reference faceA+faceB, as fillet, chamfer and mates take them) and faces (stable name and description).": "In einer Live-Sitzung (cad_live_session): was im Editor gerade ausgewählt ist, mit stabilen Namen für Befehle: Körper (id, Name), und wenn Kanten oder Flächen eines Körpers gewählt sind, der Körper, seine Kanten (Nummer und Verweis FlächeA+FlächeB, wie fillet, chamfer und Mates sie nehmen) und Flächen (stabiler Name und Beschreibung).",
   "In a live session: ask the user by pointing, instead of guessing. With pick (bodies, edges, faces, points or sketch; min and max, 1 to 64; body to keep edges, faces or points to one body) the user taps them in the view (or chooses sketches) and the answer has them as stable names or coordinates. With variants (2 or 3, each a label and either CAD terminal commands or a CAD Script, optionally updating objectId, built on a copy of the model) the user sees a picture of each and chooses one; the chosen variant is then applied as one Undo step and the answer says which. The call waits for the answer (up to 10 minutes; not counted against the time limit). A user who declines gives a reason, which the error carries.": "In einer Live-Sitzung: durch Zeigen fragen statt raten. Mit pick (bodies, edges, faces, points oder sketch; min und max, 1 bis 64; body für Kanten, Flächen oder Punkte eines Körpers) werden sie in der Ansicht angetippt (oder Skizzen gewählt), und die Antwort enthält sie mit stabilen Namen oder Koordinaten. Mit variants (2 oder 3, je eine Bezeichnung und entweder CAD-Terminalbefehle oder ein CAD-Script, optional für objectId, auf einer Kopie des Modells gebaut) erscheint ein Bild jeder Variante, und eine wird gewählt; die gewählte wird dann als ein Rückgängig-Schritt übernommen, und die Antwort sagt, welche. Der Aufruf wartet auf die Antwort (bis zu 10 Minuten; das zählt nicht zum Zeitlimit). Wer nicht antwortet, gibt eine Begründung, die der Fehler enthält."
-}, Vi = {
+}, Ni = {
   // Kinds, values and plays.
   "Printed joint": "Druckverbindung",
   "Snap fit, twist lock, hinge or dovetail": "Schnappverbindung, Drehverschluss, Scharnier oder Schwalbenschwanz",
@@ -7776,7 +8459,7 @@ Nicht unterstützt: fillet, chamfer, shell und andere exakte Operationen.`,
   "Print a test piece of this joint with five plays around {0} mm": "Ein Probestück dieser Verbindung mit fünf Spielen um {0} mm drucken",
   "Change {0}": "{0} ändern",
   "No body lies against this face. Choose the second body, or place it against the face.": "An dieser Fläche liegt kein Körper. Wähle den zweiten Körper oder lege ihn an die Fläche."
-}, Li = {
+}, Vi = {
   "A fillet or chamfer that keeps the rule its edges were chosen by: say what the rule finds now; when that is another number of edges, take all of them or keep the edges chosen and drop the rule": "Eine Verrundung oder Fase, die die Regel behält, nach der ihre Kanten gewählt wurden: sagen, was die Regel jetzt findet; sind es nun andere Anzahlen Kanten, alle nehmen oder die gewählten behalten und die Regel aufgeben",
   "Name one exact fillet or chamfer, or select it.": "Eine exakte Verrundung oder Fase nennen oder auswählen.",
   "{0} keeps no rule for its edges: they were chosen one by one.": "{0} behält keine Regel für seine Kanten: sie wurden einzeln gewählt.",
@@ -7810,7 +8493,7 @@ Nicht unterstützt: fillet, chamfer, shell und andere exakte Operationen.`,
   "Keep the {0} chosen": "Die {0} gewählten behalten",
   "Keep the edges chosen and drop the rule": "Die gewählten Kanten behalten und die Regel aufgeben",
   "{0} edges instead of {1}: take all or keep those chosen.": "{0} Kanten statt {1}: alle nehmen oder die gewählten behalten."
-}, Ri = {
+}, Gi = {
   "Constraint {0}": "Bedingung {0}",
   "An outline can have up to 32 points and 48 constraints; this one has {0} points and {1} constraints. Use fewer constraints or split the outline.": "Eine Kontur kann bis zu 32 Punkte und 48 Bedingungen haben; diese hat {0} Punkte und {1} Bedingungen. Weniger Bedingungen verwenden oder die Kontur teilen.",
   "{0}: lengths start at 0.01 mm.": "{0}: Längen beginnen bei 0,01 mm.",
@@ -7854,7 +8537,7 @@ Nicht unterstützt: fillet, chamfer, shell und andere exakte Operationen.`,
   "The SVG file is empty.": "Die SVG-Datei ist leer.",
   "The SVG file contains no closed outline shapes.": "Die SVG-Datei enthält keine geschlossenen Konturformen.",
   "The SVG file contains no valid closed outline.": "Die SVG-Datei enthält keine gültige geschlossene Kontur."
-}, Gi = {
+}, ji = {
   "Body not found: {0}": "Körper nicht gefunden: {0}",
   "Step not found on this body: {0}": "Schritt an diesem Körper nicht gefunden: {0}",
   "Step not found: {0}": "Schritt nicht gefunden: {0}",
@@ -7871,27 +8554,85 @@ Nicht unterstützt: fillet, chamfer, shell und andere exakte Operationen.`,
   "View a body as it was right after an earlier step (view state only, never saved), or return to the end": "Einen Körper direkt nach einem früheren Schritt ansehen (nur Ansichtsstatus, nie gespeichert) oder zum Ende zurückkehren",
   "Inserting before {0} would break {1}: {2}. Add --anyway to insert and fix them afterwards.": "Einfügen vor {0} würde {1} beschädigen: {2}. Mit --anyway trotzdem einfügen und danach korrigieren.",
   "Inserted anyway; {0} is now out of date and needs fixing.": "Trotzdem eingefügt; {0} ist nun veraltet und muss korrigiert werden."
+}, Ui = {
+  "Text editor of the code dialogs": "Texteditor der Codedialoge",
+  "Undo text change": "Textänderung rückgängig",
+  "Redo text change": "Textänderung wiederholen",
+  "Find and replace": "Suchen und ersetzen",
+  "Tidy indentation": "Einrückung ordnen",
+  Outlines: "Umrisse",
+  Expressions: "Ausdrücke",
+  Functions: "Funktionen",
+  Methods: "Methoden",
+  Find: "Suchen",
+  Replace: "Ersetzen",
+  next: "weiter",
+  previous: "zurück",
+  all: "alle",
+  "match case": "Groß/klein",
+  regexp: "Regex",
+  "by word": "ganze Wörter",
+  replace: "ersetzen",
+  "replace all": "alle ersetzen",
+  close: "schließen",
+  "current match": "aktueller Treffer",
+  "on line": "in Zeile",
+  "replaced match on line $": "Treffer in Zeile $ ersetzt",
+  "replaced $ matches": "$ Treffer ersetzt",
+  "Go to line": "Gehe zu Zeile",
+  go: "los",
+  "Code suggestions": "Codevorschläge",
+  Errors: "Fehler",
+  "No errors": "Keine Fehler",
+  "Folded lines": "Eingeklappte Zeilen",
+  "Unfolded lines": "Ausgeklappte Zeilen",
+  "Fold line": "Zeile einklappen",
+  "Unfold line": "Zeile ausklappen",
+  "folded code": "eingeklappter Code",
+  unfold: "ausklappen",
+  "Control character": "Steuerzeichen",
+  "Converted script: {0}": "Umgewandeltes Skript: {0}",
+  "Examples…": "Beispiele…",
+  Basics: "Grundlagen",
+  Patterns: "Muster",
+  Combinations: "Kombinationen",
+  "Other languages": "Andere Sprachen",
+  "Example loaded.": "Beispiel geladen.",
+  "Copy source": "Quelltext kopieren",
+  "Source copied.": "Quelltext kopiert.",
+  "Source exceeds 64 KiB": "Der Quelltext ist größer als 64 KiB",
+  "Source loaded.": "Quelltext geladen.",
+  "This script makes several bodies; create them and export the model instead.": "Dieses Skript erzeugt mehrere Körper. Erstelle sie und exportiere das Modell.",
+  "Saved as {0}.": "Als {0} gespeichert.",
+  "Read as {0}": "Als {0} lesen",
+  "This script makes several bodies or needs the exact kernel. Close, clear the selection and create it as a new object.": "Dieses Skript erzeugt mehrere Körper oder braucht den exakten Kern. Schließe den Dialog, hebe die Auswahl auf und erstelle es als neues Objekt.",
+  "Use the script’s value for {0}": "Wert aus dem Skript für {0}",
+  Create: "Erstellen",
+  Update: "Aktualisieren",
+  "Preview ready.": "Vorschau bereit.",
+  "Update code object": "Codeobjekt aktualisieren"
 };
-let an = "en";
-function ji(e) {
-  return an = e.toLowerCase().split(/[-_]/)[0] === "de" ? "de" : "en", an;
+let on = "en";
+function Zi(e) {
+  return on = e.toLowerCase().split(/[-_]/)[0] === "de" ? "de" : "en", on;
 }
-function Ve(e, ...n) {
-  const t = typeof e == "string" ? e : e.reduce((r, a, o) => r + (o ? `{${o - 1}}` : "") + a, ""), i = an === "de" ? Gi[t] ?? Ri[t] ?? Li[t] ?? Ti[t] ?? Mi[t] ?? Ii[t] ?? Ni[t] ?? Ci[t] ?? Pi[t] ?? Fi[t] ?? Vi[t] ?? Ki[t] ?? Ut[t] ?? hi[t] ?? Ot[t] ?? Zt[t] ?? Wt[t] ?? _t[t] ?? Xt[t] ?? At[t] ?? Gt[t] ?? jt[t] ?? Et[t] ?? Bt[t] ?? Ct[t] ?? Tt[t] ?? Kt[t] ?? Mt[t] ?? It[t] ?? Rt[t] ?? Nt[t] ?? li[t] ?? di[t] ?? Vt[t] ?? Yt[t] ?? Lt[t] ?? Ft[t] ?? Pt[t] ?? Ht[t] ?? ni[t] ?? qt[t] ?? Jt[t] ?? Qt[t] ?? $t[t] ?? ei[t] ?? ti[t] ?? ii[t] ?? ri[t] ?? si[t] ?? ai[t] ?? oi[t] ?? ci[t] ?? xi[t] ?? ui[t] ?? zi[t] ?? Di[t] ?? mi[t] ?? pi[t] ?? gi[t] ?? Ai[t] ?? fi[t] ?? bi[t] ?? ki[t] ?? wi[t] ?? vi[t] ?? Si[t] ?? yi[t] ?? Ei[t] ?? Bi[t] ?? t : t;
+function Ne(e, ...n) {
+  const t = typeof e == "string" ? e : e.reduce((r, a, o) => r + (o ? `{${o - 1}}` : "") + a, ""), i = on === "de" ? Ui[t] ?? ji[t] ?? Gi[t] ?? Vi[t] ?? Ci[t] ?? Ri[t] ?? Li[t] ?? Ii[t] ?? Bi[t] ?? Pi[t] ?? Mi[t] ?? Ni[t] ?? Fi[t] ?? Zt[t] ?? ci[t] ?? Ot[t] ?? Wt[t] ?? _t[t] ?? Xt[t] ?? Yt[t] ?? Et[t] ?? jt[t] ?? Ut[t] ?? Kt[t] ?? Tt[t] ?? Bt[t] ?? Ct[t] ?? Ft[t] ?? Rt[t] ?? Lt[t] ?? Gt[t] ?? It[t] ?? di[t] ?? hi[t] ?? Nt[t] ?? qt[t] ?? Vt[t] ?? Mt[t] ?? Pt[t] ?? Ht[t] ?? ti[t] ?? Jt[t] ?? Qt[t] ?? $t[t] ?? ei[t] ?? ni[t] ?? ii[t] ?? ri[t] ?? si[t] ?? ai[t] ?? oi[t] ?? li[t] ?? ui[t] ?? xi[t] ?? mi[t] ?? Di[t] ?? Ai[t] ?? gi[t] ?? pi[t] ?? fi[t] ?? Ei[t] ?? bi[t] ?? ki[t] ?? wi[t] ?? vi[t] ?? Si[t] ?? yi[t] ?? zi[t] ?? Ki[t] ?? Ti[t] ?? t : t;
   return typeof e == "string" ? i : i.replace(/\{(\d+)\}/g, (r, a) => String(n[Number(a)]));
 }
-var Ui = [509, 0, 227, 0, 150, 4, 294, 9, 1368, 2, 2, 1, 6, 3, 41, 2, 5, 0, 166, 1, 574, 3, 9, 9, 7, 9, 32, 4, 318, 1, 78, 5, 71, 10, 50, 3, 123, 2, 54, 14, 32, 10, 3, 1, 11, 3, 46, 10, 8, 0, 46, 9, 7, 2, 37, 13, 2, 9, 6, 1, 45, 0, 13, 2, 49, 13, 9, 3, 2, 11, 83, 11, 7, 0, 3, 0, 158, 11, 6, 9, 7, 3, 56, 1, 2, 6, 3, 1, 3, 2, 10, 0, 11, 1, 3, 6, 4, 4, 68, 8, 2, 0, 3, 0, 2, 3, 2, 4, 2, 0, 15, 1, 83, 17, 10, 9, 5, 0, 82, 19, 13, 9, 214, 6, 3, 8, 28, 1, 83, 16, 16, 9, 82, 12, 9, 9, 7, 19, 58, 14, 5, 9, 243, 14, 166, 9, 71, 5, 2, 1, 3, 3, 2, 0, 2, 1, 13, 9, 120, 6, 3, 6, 4, 0, 29, 9, 41, 6, 2, 3, 9, 0, 10, 10, 47, 15, 199, 7, 137, 9, 54, 7, 2, 7, 17, 9, 57, 21, 2, 13, 123, 5, 4, 0, 2, 1, 2, 6, 2, 0, 9, 9, 49, 4, 2, 1, 2, 4, 9, 9, 55, 9, 266, 3, 10, 1, 2, 0, 49, 6, 4, 4, 14, 10, 5350, 0, 7, 14, 11465, 27, 2343, 9, 87, 9, 39, 4, 60, 6, 26, 9, 535, 9, 470, 0, 2, 54, 8, 3, 82, 0, 12, 1, 19628, 1, 4178, 9, 519, 45, 3, 22, 543, 4, 4, 5, 9, 7, 3, 6, 31, 3, 149, 2, 1418, 49, 513, 54, 5, 49, 9, 0, 15, 0, 23, 4, 2, 14, 1361, 6, 2, 16, 3, 6, 2, 1, 2, 4, 101, 0, 161, 6, 10, 9, 357, 0, 62, 13, 499, 13, 245, 1, 2, 9, 233, 0, 3, 0, 8, 1, 6, 0, 475, 6, 110, 6, 6, 9, 4759, 9, 787719, 239], Ln = [0, 11, 2, 25, 2, 18, 2, 1, 2, 14, 3, 13, 35, 122, 70, 52, 268, 28, 4, 48, 48, 31, 14, 29, 6, 37, 11, 29, 3, 35, 5, 7, 2, 4, 43, 157, 19, 35, 5, 35, 5, 39, 9, 51, 13, 10, 2, 14, 2, 6, 2, 1, 2, 10, 2, 14, 2, 6, 2, 1, 4, 51, 13, 310, 10, 21, 11, 7, 25, 5, 2, 41, 2, 8, 70, 5, 3, 0, 2, 43, 2, 1, 4, 0, 3, 22, 11, 22, 10, 30, 66, 18, 2, 1, 11, 21, 11, 25, 7, 25, 39, 55, 7, 1, 65, 0, 16, 3, 2, 2, 2, 28, 43, 28, 4, 28, 36, 7, 2, 27, 28, 53, 11, 21, 11, 18, 14, 17, 111, 72, 56, 50, 14, 50, 14, 35, 39, 27, 10, 22, 251, 41, 7, 1, 17, 5, 57, 28, 11, 0, 9, 21, 43, 17, 47, 20, 28, 22, 13, 52, 58, 1, 3, 0, 14, 44, 33, 24, 27, 35, 30, 0, 3, 0, 9, 34, 4, 0, 13, 47, 15, 3, 22, 0, 2, 0, 36, 17, 2, 24, 20, 1, 64, 6, 2, 0, 2, 3, 2, 14, 2, 9, 8, 46, 39, 7, 3, 1, 3, 21, 2, 6, 2, 1, 2, 4, 4, 0, 19, 0, 13, 4, 31, 9, 2, 0, 3, 0, 2, 37, 2, 0, 26, 0, 2, 0, 45, 52, 19, 3, 21, 2, 31, 47, 21, 1, 2, 0, 185, 46, 42, 3, 37, 47, 21, 0, 60, 42, 14, 0, 72, 26, 38, 6, 186, 43, 117, 63, 32, 7, 3, 0, 3, 7, 2, 1, 2, 23, 16, 0, 2, 0, 95, 7, 3, 38, 17, 0, 2, 0, 29, 0, 11, 39, 8, 0, 22, 0, 12, 45, 20, 0, 19, 72, 200, 32, 32, 8, 2, 36, 18, 0, 50, 29, 113, 6, 2, 1, 2, 37, 22, 0, 26, 5, 2, 1, 2, 31, 15, 0, 24, 43, 261, 18, 16, 0, 2, 12, 2, 33, 125, 0, 80, 921, 103, 110, 18, 195, 2637, 96, 16, 1071, 18, 5, 26, 3994, 6, 582, 6842, 29, 1763, 568, 8, 30, 18, 78, 18, 29, 19, 47, 17, 3, 32, 20, 6, 18, 433, 44, 212, 63, 33, 24, 3, 24, 45, 74, 6, 0, 67, 12, 65, 1, 2, 0, 15, 4, 10, 7381, 42, 31, 98, 114, 8702, 3, 2, 6, 2, 1, 2, 290, 16, 0, 30, 2, 3, 0, 15, 3, 9, 395, 2309, 106, 6, 12, 4, 8, 8, 9, 5991, 84, 2, 70, 2, 1, 3, 0, 3, 1, 3, 3, 2, 11, 2, 0, 2, 6, 2, 64, 2, 3, 3, 7, 2, 6, 2, 27, 2, 3, 2, 4, 2, 0, 4, 6, 2, 339, 3, 24, 2, 24, 2, 30, 2, 24, 2, 30, 2, 24, 2, 30, 2, 24, 2, 30, 2, 24, 2, 7, 1845, 30, 7, 5, 262, 61, 147, 44, 11, 6, 17, 0, 322, 29, 19, 43, 485, 27, 229, 29, 3, 0, 208, 30, 2, 2, 2, 1, 2, 6, 3, 4, 10, 1, 225, 6, 2, 3, 2, 1, 2, 14, 2, 196, 60, 67, 8, 0, 1205, 3, 2, 26, 2, 1, 2, 0, 3, 0, 2, 9, 2, 3, 2, 0, 2, 0, 7, 0, 5, 0, 2, 0, 2, 0, 2, 2, 2, 1, 2, 0, 3, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 1, 2, 0, 3, 3, 2, 6, 2, 3, 2, 3, 2, 0, 2, 9, 2, 16, 6, 2, 2, 4, 2, 16, 4421, 42719, 33, 4381, 3, 5773, 3, 7472, 16, 621, 2467, 541, 1507, 4938, 6, 8489], Oi = "‌‍·̀-ͯ·҃-֑҇-ׇֽֿׁׂׅׄؐ-ًؚ-٩ٰۖ-ۜ۟-۪ۤۧۨ-ۭ۰-۹ܑܰ-݊ަ-ް߀-߉߫-߽߳ࠖ-࠙ࠛ-ࠣࠥ-ࠧࠩ-࡙࠭-࡛ࢗ-࢟࣊-ࣣ࣡-ःऺ-़ा-ॏ॑-ॗॢॣ०-९ঁ-ঃ়া-ৄেৈো-্ৗৢৣ০-৯৾ਁ-ਃ਼ਾ-ੂੇੈੋ-੍ੑ੦-ੱੵઁ-ઃ઼ા-ૅે-ૉો-્ૢૣ૦-૯ૺ-૿ଁ-ଃ଼ା-ୄେୈୋ-୍୕-ୗୢୣ୦-୯ஂா-ூெ-ைொ-்ௗ௦-௯ఀ-ఄ఼ా-ౄె-ైొ-్ౕౖౢౣ౦-౯ಁ-ಃ಼ಾ-ೄೆ-ೈೊ-್ೕೖೢೣ೦-೯ೳഀ-ഃ഻഼ാ-ൄെ-ൈൊ-്ൗൢൣ൦-൯ඁ-ඃ්ා-ුූෘ-ෟ෦-෯ෲෳัิ-ฺ็-๎๐-๙ັິ-ຼ່-໎໐-໙༘༙༠-༩༹༵༷༾༿ཱ-྄྆྇ྍ-ྗྙ-ྼ࿆ါ-ှ၀-၉ၖ-ၙၞ-ၠၢ-ၤၧ-ၭၱ-ၴႂ-ႍႏ-ႝ፝-፟፩-፱ᜒ-᜕ᜲ-᜴ᝒᝓᝲᝳ឴-៓៝០-៩᠋-᠍᠏-᠙ᢩᤠ-ᤫᤰ-᤻᥆-᥏᧐-᧚ᨗ-ᨛᩕ-ᩞ᩠-᩿᩼-᪉᪐-᪙᪰-᪽ᪿ-᫝᫠-᫫ᬀ-ᬄ᬴-᭄᭐-᭙᭫-᭳ᮀ-ᮂᮡ-ᮭ᮰-᮹᯦-᯳ᰤ-᰷᱀-᱉᱐-᱙᳐-᳔᳒-᳨᳭᳴᳷-᳹᷀-᷿‌‍‿⁀⁔⃐-⃥⃜⃡-⃰⳯-⵿⳱ⷠ-〪ⷿ-゙゚〯・꘠-꘩꙯ꙴ-꙽ꚞꚟ꛰꛱ꠂ꠆ꠋꠣ-ꠧ꠬ꢀꢁꢴ-ꣅ꣐-꣙꣠-꣱ꣿ-꤉ꤦ-꤭ꥇ-꥓ꦀ-ꦃ꦳-꧀꧐-꧙ꧥ꧰-꧹ꨩ-ꨶꩃꩌꩍ꩐-꩙ꩻ-ꩽꪰꪲ-ꪴꪷꪸꪾ꪿꫁ꫫ-ꫯꫵ꫶ꯣ-ꯪ꯬꯭꯰-꯹ﬞ︀-️︠-︯︳︴﹍-﹏０-９＿･", Rn = "ªµºÀ-ÖØ-öø-ˁˆ-ˑˠ-ˤˬˮͰ-ʹͶͷͺ-ͽͿΆΈ-ΊΌΎ-ΡΣ-ϵϷ-ҁҊ-ԯԱ-Ֆՙՠ-ֈא-תׯ-ײؠ-يٮٯٱ-ۓەۥۦۮۯۺ-ۼۿܐܒ-ܯݍ-ޥޱߊ-ߪߴߵߺࠀ-ࠕࠚࠤࠨࡀ-ࡘࡠ-ࡪࡰ-ࢇࢉ-࢏ࢠ-ࣉऄ-हऽॐक़-ॡॱ-ঀঅ-ঌএঐও-নপ-রলশ-হঽৎড়ঢ়য়-ৡৰৱৼਅ-ਊਏਐਓ-ਨਪ-ਰਲਲ਼ਵਸ਼ਸਹਖ਼-ੜਫ਼ੲ-ੴઅ-ઍએ-ઑઓ-નપ-રલળવ-હઽૐૠૡૹଅ-ଌଏଐଓ-ନପ-ରଲଳଵ-ହଽଡ଼ଢ଼ୟ-ୡୱஃஅ-ஊஎ-ஐஒ-கஙசஜஞடணதந-பம-ஹௐఅ-ఌఎ-ఐఒ-నప-హఽౘ-ౚ౜ౝౠౡಀಅ-ಌಎ-ಐಒ-ನಪ-ಳವ-ಹಽ೜-ೞೠೡೱೲഄ-ഌഎ-ഐഒ-ഺഽൎൔ-ൖൟ-ൡൺ-ൿඅ-ඖක-නඳ-රලව-ෆก-ะาำเ-ๆກຂຄຆ-ຊຌ-ຣລວ-ະາຳຽເ-ໄໆໜ-ໟༀཀ-ཇཉ-ཬྈ-ྌက-ဪဿၐ-ၕၚ-ၝၡၥၦၮ-ၰၵ-ႁႎႠ-ჅჇჍა-ჺჼ-ቈቊ-ቍቐ-ቖቘቚ-ቝበ-ኈኊ-ኍነ-ኰኲ-ኵኸ-ኾዀዂ-ዅወ-ዖዘ-ጐጒ-ጕጘ-ፚᎀ-ᎏᎠ-Ᏽᏸ-ᏽᐁ-ᙬᙯ-ᙿᚁ-ᚚᚠ-ᛪᛮ-ᛸᜀ-ᜑᜟ-ᜱᝀ-ᝑᝠ-ᝬᝮ-ᝰក-ឳៗៜᠠ-ᡸᢀ-ᢨᢪᢰ-ᣵᤀ-ᤞᥐ-ᥭᥰ-ᥴᦀ-ᦫᦰ-ᧉᨀ-ᨖᨠ-ᩔᪧᬅ-ᬳᭅ-ᭌᮃ-ᮠᮮᮯᮺ-ᯥᰀ-ᰣᱍ-ᱏᱚ-ᱽᲀ-ᲊᲐ-ᲺᲽ-Ჿᳩ-ᳬᳮ-ᳳᳵᳶᳺᴀ-ᶿḀ-ἕἘ-Ἕἠ-ὅὈ-Ὅὐ-ὗὙὛὝὟ-ώᾀ-ᾴᾶ-ᾼιῂ-ῄῆ-ῌῐ-ΐῖ-Ίῠ-Ῥῲ-ῴῶ-ῼⁱⁿₐ-ₜℂℇℊ-ℓℕ℘-ℝℤΩℨK-ℹℼ-ℿⅅ-ⅉⅎⅠ-ↈⰀ-ⳤⳫ-ⳮⳲⳳⴀ-ⴥⴧⴭⴰ-ⵧⵯⶀ-ⶖⶠ-ⶦⶨ-ⶮⶰ-ⶶⶸ-ⶾⷀ-ⷆⷈ-ⷎⷐ-ⷖⷘ-ⷞ々-〇〡-〩〱-〵〸-〼ぁ-ゖ゛-ゟァ-ヺー-ヿㄅ-ㄯㄱ-ㆎㆠ-ㆿㇰ-ㇿ㐀-䶿一-ꒌꓐ-ꓽꔀ-ꘌꘐ-ꘟꘪꘫꙀ-ꙮꙿ-ꚝꚠ-ꛯꜗ-ꜟꜢ-ꞈꞋ-Ƛ꟱-ꠁꠃ-ꠅꠇ-ꠊꠌ-ꠢꡀ-ꡳꢂ-ꢳꣲ-ꣷꣻꣽꣾꤊ-ꤥꤰ-ꥆꥠ-ꥼꦄ-ꦲꧏꧠ-ꧤꧦ-ꧯꧺ-ꧾꨀ-ꨨꩀ-ꩂꩄ-ꩋꩠ-ꩶꩺꩾ-ꪯꪱꪵꪶꪹ-ꪽꫀꫂꫛ-ꫝꫠ-ꫪꫲ-ꫴꬁ-ꬆꬉ-ꬎꬑ-ꬖꬠ-ꬦꬨ-ꬮꬰ-ꭚꭜ-ꭩꭰ-ꯢ가-힣ힰ-ퟆퟋ-ퟻ豈-舘並-龎ﬀ-ﬆﬓ-ﬗיִײַ-ﬨשׁ-זּטּ-לּמּנּסּףּפּצּ-ﮱﯓ-ﴽﵐ-ﶏﶒ-ﷇﷰ-ﷻﹰ-ﹴﹶ-ﻼＡ-Ｚａ-ｚｦ-ﾾￂ-ￇￊ-ￏￒ-ￗￚ-ￜ", $e = {
+const Te = Object.freeze({ sourceBytes: 32768, tokens: 8192, statements: 256, depth: 32, expandedNodes: 4096, estimatedFaces: 2e5, repeat: 64 }), Oi = 'require [list|check] | require size x|y|z max|min <mm> ["body"] | require volume|mass max|min <value> ["body"] | require clearance "A" "B" [sideways|along x|y|z] max|min <mm> | require hole "body" face <name>|at X,Y,Z max|min <mm> | require param <name> max|min <value> | require set <number> max|min <value> | require remove <number> [--note "text"]', Wi = 'joint kinds | joint list | joint add <snap-fit|twist-lock|hinge|dovetail|finger|half-lap> "first" ["second"] at X,Y,Z normal X,Y,Z [along X,Y,Z] [name "name"] [play <mm>] [<parameter> <value>]… | joint set "joint" [play <mm>] <parameter> <value>… | joint check "joint" | joint remove "joint" | joint coupon "joint"|<kind> [around <mm>]', _i = 'printer [list] | printer fits | printer add "name" [material <name>] [nozzle <mm>] [from generic-pla|bambu-a1-pla] | printer use "name"|none | printer remove "name" | printer set "fit" <mm> [measured|by-hand|assumed] | printer coupon "fit" [around <mm>] | printer pick "fit" <mm>';
+var Xi = [509, 0, 227, 0, 150, 4, 294, 9, 1368, 2, 2, 1, 6, 3, 41, 2, 5, 0, 166, 1, 574, 3, 9, 9, 7, 9, 32, 4, 318, 1, 78, 5, 71, 10, 50, 3, 123, 2, 54, 14, 32, 10, 3, 1, 11, 3, 46, 10, 8, 0, 46, 9, 7, 2, 37, 13, 2, 9, 6, 1, 45, 0, 13, 2, 49, 13, 9, 3, 2, 11, 83, 11, 7, 0, 3, 0, 158, 11, 6, 9, 7, 3, 56, 1, 2, 6, 3, 1, 3, 2, 10, 0, 11, 1, 3, 6, 4, 4, 68, 8, 2, 0, 3, 0, 2, 3, 2, 4, 2, 0, 15, 1, 83, 17, 10, 9, 5, 0, 82, 19, 13, 9, 214, 6, 3, 8, 28, 1, 83, 16, 16, 9, 82, 12, 9, 9, 7, 19, 58, 14, 5, 9, 243, 14, 166, 9, 71, 5, 2, 1, 3, 3, 2, 0, 2, 1, 13, 9, 120, 6, 3, 6, 4, 0, 29, 9, 41, 6, 2, 3, 9, 0, 10, 10, 47, 15, 199, 7, 137, 9, 54, 7, 2, 7, 17, 9, 57, 21, 2, 13, 123, 5, 4, 0, 2, 1, 2, 6, 2, 0, 9, 9, 49, 4, 2, 1, 2, 4, 9, 9, 55, 9, 266, 3, 10, 1, 2, 0, 49, 6, 4, 4, 14, 10, 5350, 0, 7, 14, 11465, 27, 2343, 9, 87, 9, 39, 4, 60, 6, 26, 9, 535, 9, 470, 0, 2, 54, 8, 3, 82, 0, 12, 1, 19628, 1, 4178, 9, 519, 45, 3, 22, 543, 4, 4, 5, 9, 7, 3, 6, 31, 3, 149, 2, 1418, 49, 513, 54, 5, 49, 9, 0, 15, 0, 23, 4, 2, 14, 1361, 6, 2, 16, 3, 6, 2, 1, 2, 4, 101, 0, 161, 6, 10, 9, 357, 0, 62, 13, 499, 13, 245, 1, 2, 9, 233, 0, 3, 0, 8, 1, 6, 0, 475, 6, 110, 6, 6, 9, 4759, 9, 787719, 239], Vn = [0, 11, 2, 25, 2, 18, 2, 1, 2, 14, 3, 13, 35, 122, 70, 52, 268, 28, 4, 48, 48, 31, 14, 29, 6, 37, 11, 29, 3, 35, 5, 7, 2, 4, 43, 157, 19, 35, 5, 35, 5, 39, 9, 51, 13, 10, 2, 14, 2, 6, 2, 1, 2, 10, 2, 14, 2, 6, 2, 1, 4, 51, 13, 310, 10, 21, 11, 7, 25, 5, 2, 41, 2, 8, 70, 5, 3, 0, 2, 43, 2, 1, 4, 0, 3, 22, 11, 22, 10, 30, 66, 18, 2, 1, 11, 21, 11, 25, 7, 25, 39, 55, 7, 1, 65, 0, 16, 3, 2, 2, 2, 28, 43, 28, 4, 28, 36, 7, 2, 27, 28, 53, 11, 21, 11, 18, 14, 17, 111, 72, 56, 50, 14, 50, 14, 35, 39, 27, 10, 22, 251, 41, 7, 1, 17, 5, 57, 28, 11, 0, 9, 21, 43, 17, 47, 20, 28, 22, 13, 52, 58, 1, 3, 0, 14, 44, 33, 24, 27, 35, 30, 0, 3, 0, 9, 34, 4, 0, 13, 47, 15, 3, 22, 0, 2, 0, 36, 17, 2, 24, 20, 1, 64, 6, 2, 0, 2, 3, 2, 14, 2, 9, 8, 46, 39, 7, 3, 1, 3, 21, 2, 6, 2, 1, 2, 4, 4, 0, 19, 0, 13, 4, 31, 9, 2, 0, 3, 0, 2, 37, 2, 0, 26, 0, 2, 0, 45, 52, 19, 3, 21, 2, 31, 47, 21, 1, 2, 0, 185, 46, 42, 3, 37, 47, 21, 0, 60, 42, 14, 0, 72, 26, 38, 6, 186, 43, 117, 63, 32, 7, 3, 0, 3, 7, 2, 1, 2, 23, 16, 0, 2, 0, 95, 7, 3, 38, 17, 0, 2, 0, 29, 0, 11, 39, 8, 0, 22, 0, 12, 45, 20, 0, 19, 72, 200, 32, 32, 8, 2, 36, 18, 0, 50, 29, 113, 6, 2, 1, 2, 37, 22, 0, 26, 5, 2, 1, 2, 31, 15, 0, 24, 43, 261, 18, 16, 0, 2, 12, 2, 33, 125, 0, 80, 921, 103, 110, 18, 195, 2637, 96, 16, 1071, 18, 5, 26, 3994, 6, 582, 6842, 29, 1763, 568, 8, 30, 18, 78, 18, 29, 19, 47, 17, 3, 32, 20, 6, 18, 433, 44, 212, 63, 33, 24, 3, 24, 45, 74, 6, 0, 67, 12, 65, 1, 2, 0, 15, 4, 10, 7381, 42, 31, 98, 114, 8702, 3, 2, 6, 2, 1, 2, 290, 16, 0, 30, 2, 3, 0, 15, 3, 9, 395, 2309, 106, 6, 12, 4, 8, 8, 9, 5991, 84, 2, 70, 2, 1, 3, 0, 3, 1, 3, 3, 2, 11, 2, 0, 2, 6, 2, 64, 2, 3, 3, 7, 2, 6, 2, 27, 2, 3, 2, 4, 2, 0, 4, 6, 2, 339, 3, 24, 2, 24, 2, 30, 2, 24, 2, 30, 2, 24, 2, 30, 2, 24, 2, 30, 2, 24, 2, 7, 1845, 30, 7, 5, 262, 61, 147, 44, 11, 6, 17, 0, 322, 29, 19, 43, 485, 27, 229, 29, 3, 0, 208, 30, 2, 2, 2, 1, 2, 6, 3, 4, 10, 1, 225, 6, 2, 3, 2, 1, 2, 14, 2, 196, 60, 67, 8, 0, 1205, 3, 2, 26, 2, 1, 2, 0, 3, 0, 2, 9, 2, 3, 2, 0, 2, 0, 7, 0, 5, 0, 2, 0, 2, 0, 2, 2, 2, 1, 2, 0, 3, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 1, 2, 0, 3, 3, 2, 6, 2, 3, 2, 3, 2, 0, 2, 9, 2, 16, 6, 2, 2, 4, 2, 16, 4421, 42719, 33, 4381, 3, 5773, 3, 7472, 16, 621, 2467, 541, 1507, 4938, 6, 8489], Yi = "‌‍·̀-ͯ·҃-֑҇-ׇֽֿׁׂׅׄؐ-ًؚ-٩ٰۖ-ۜ۟-۪ۤۧۨ-ۭ۰-۹ܑܰ-݊ަ-ް߀-߉߫-߽߳ࠖ-࠙ࠛ-ࠣࠥ-ࠧࠩ-࡙࠭-࡛ࢗ-࢟࣊-ࣣ࣡-ःऺ-़ा-ॏ॑-ॗॢॣ०-९ঁ-ঃ়া-ৄেৈো-্ৗৢৣ০-৯৾ਁ-ਃ਼ਾ-ੂੇੈੋ-੍ੑ੦-ੱੵઁ-ઃ઼ા-ૅે-ૉો-્ૢૣ૦-૯ૺ-૿ଁ-ଃ଼ା-ୄେୈୋ-୍୕-ୗୢୣ୦-୯ஂா-ூெ-ைொ-்ௗ௦-௯ఀ-ఄ఼ా-ౄె-ైొ-్ౕౖౢౣ౦-౯ಁ-ಃ಼ಾ-ೄೆ-ೈೊ-್ೕೖೢೣ೦-೯ೳഀ-ഃ഻഼ാ-ൄെ-ൈൊ-്ൗൢൣ൦-൯ඁ-ඃ්ා-ුූෘ-ෟ෦-෯ෲෳัิ-ฺ็-๎๐-๙ັິ-ຼ່-໎໐-໙༘༙༠-༩༹༵༷༾༿ཱ-྄྆྇ྍ-ྗྙ-ྼ࿆ါ-ှ၀-၉ၖ-ၙၞ-ၠၢ-ၤၧ-ၭၱ-ၴႂ-ႍႏ-ႝ፝-፟፩-፱ᜒ-᜕ᜲ-᜴ᝒᝓᝲᝳ឴-៓៝០-៩᠋-᠍᠏-᠙ᢩᤠ-ᤫᤰ-᤻᥆-᥏᧐-᧚ᨗ-ᨛᩕ-ᩞ᩠-᩿᩼-᪉᪐-᪙᪰-᪽ᪿ-᫝᫠-᫫ᬀ-ᬄ᬴-᭄᭐-᭙᭫-᭳ᮀ-ᮂᮡ-ᮭ᮰-᮹᯦-᯳ᰤ-᰷᱀-᱉᱐-᱙᳐-᳔᳒-᳨᳭᳴᳷-᳹᷀-᷿‌‍‿⁀⁔⃐-⃥⃜⃡-⃰⳯-⵿⳱ⷠ-〪ⷿ-゙゚〯・꘠-꘩꙯ꙴ-꙽ꚞꚟ꛰꛱ꠂ꠆ꠋꠣ-ꠧ꠬ꢀꢁꢴ-ꣅ꣐-꣙꣠-꣱ꣿ-꤉ꤦ-꤭ꥇ-꥓ꦀ-ꦃ꦳-꧀꧐-꧙ꧥ꧰-꧹ꨩ-ꨶꩃꩌꩍ꩐-꩙ꩻ-ꩽꪰꪲ-ꪴꪷꪸꪾ꪿꫁ꫫ-ꫯꫵ꫶ꯣ-ꯪ꯬꯭꯰-꯹ﬞ︀-️︠-︯︳︴﹍-﹏０-９＿･", Gn = "ªµºÀ-ÖØ-öø-ˁˆ-ˑˠ-ˤˬˮͰ-ʹͶͷͺ-ͽͿΆΈ-ΊΌΎ-ΡΣ-ϵϷ-ҁҊ-ԯԱ-Ֆՙՠ-ֈא-תׯ-ײؠ-يٮٯٱ-ۓەۥۦۮۯۺ-ۼۿܐܒ-ܯݍ-ޥޱߊ-ߪߴߵߺࠀ-ࠕࠚࠤࠨࡀ-ࡘࡠ-ࡪࡰ-ࢇࢉ-࢏ࢠ-ࣉऄ-हऽॐक़-ॡॱ-ঀঅ-ঌএঐও-নপ-রলশ-হঽৎড়ঢ়য়-ৡৰৱৼਅ-ਊਏਐਓ-ਨਪ-ਰਲਲ਼ਵਸ਼ਸਹਖ਼-ੜਫ਼ੲ-ੴઅ-ઍએ-ઑઓ-નપ-રલળવ-હઽૐૠૡૹଅ-ଌଏଐଓ-ନପ-ରଲଳଵ-ହଽଡ଼ଢ଼ୟ-ୡୱஃஅ-ஊஎ-ஐஒ-கஙசஜஞடணதந-பம-ஹௐఅ-ఌఎ-ఐఒ-నప-హఽౘ-ౚ౜ౝౠౡಀಅ-ಌಎ-ಐಒ-ನಪ-ಳವ-ಹಽ೜-ೞೠೡೱೲഄ-ഌഎ-ഐഒ-ഺഽൎൔ-ൖൟ-ൡൺ-ൿඅ-ඖක-නඳ-රලව-ෆก-ะาำเ-ๆກຂຄຆ-ຊຌ-ຣລວ-ະາຳຽເ-ໄໆໜ-ໟༀཀ-ཇཉ-ཬྈ-ྌက-ဪဿၐ-ၕၚ-ၝၡၥၦၮ-ၰၵ-ႁႎႠ-ჅჇჍა-ჺჼ-ቈቊ-ቍቐ-ቖቘቚ-ቝበ-ኈኊ-ኍነ-ኰኲ-ኵኸ-ኾዀዂ-ዅወ-ዖዘ-ጐጒ-ጕጘ-ፚᎀ-ᎏᎠ-Ᏽᏸ-ᏽᐁ-ᙬᙯ-ᙿᚁ-ᚚᚠ-ᛪᛮ-ᛸᜀ-ᜑᜟ-ᜱᝀ-ᝑᝠ-ᝬᝮ-ᝰក-ឳៗៜᠠ-ᡸᢀ-ᢨᢪᢰ-ᣵᤀ-ᤞᥐ-ᥭᥰ-ᥴᦀ-ᦫᦰ-ᧉᨀ-ᨖᨠ-ᩔᪧᬅ-ᬳᭅ-ᭌᮃ-ᮠᮮᮯᮺ-ᯥᰀ-ᰣᱍ-ᱏᱚ-ᱽᲀ-ᲊᲐ-ᲺᲽ-Ჿᳩ-ᳬᳮ-ᳳᳵᳶᳺᴀ-ᶿḀ-ἕἘ-Ἕἠ-ὅὈ-Ὅὐ-ὗὙὛὝὟ-ώᾀ-ᾴᾶ-ᾼιῂ-ῄῆ-ῌῐ-ΐῖ-Ίῠ-Ῥῲ-ῴῶ-ῼⁱⁿₐ-ₜℂℇℊ-ℓℕ℘-ℝℤΩℨK-ℹℼ-ℿⅅ-ⅉⅎⅠ-ↈⰀ-ⳤⳫ-ⳮⳲⳳⴀ-ⴥⴧⴭⴰ-ⵧⵯⶀ-ⶖⶠ-ⶦⶨ-ⶮⶰ-ⶶⶸ-ⶾⷀ-ⷆⷈ-ⷎⷐ-ⷖⷘ-ⷞ々-〇〡-〩〱-〵〸-〼ぁ-ゖ゛-ゟァ-ヺー-ヿㄅ-ㄯㄱ-ㆎㆠ-ㆿㇰ-ㇿ㐀-䶿一-ꒌꓐ-ꓽꔀ-ꘌꘐ-ꘟꘪꘫꙀ-ꙮꙿ-ꚝꚠ-ꛯꜗ-ꜟꜢ-ꞈꞋ-Ƛ꟱-ꠁꠃ-ꠅꠇ-ꠊꠌ-ꠢꡀ-ꡳꢂ-ꢳꣲ-ꣷꣻꣽꣾꤊ-ꤥꤰ-ꥆꥠ-ꥼꦄ-ꦲꧏꧠ-ꧤꧦ-ꧯꧺ-ꧾꨀ-ꨨꩀ-ꩂꩄ-ꩋꩠ-ꩶꩺꩾ-ꪯꪱꪵꪶꪹ-ꪽꫀꫂꫛ-ꫝꫠ-ꫪꫲ-ꫴꬁ-ꬆꬉ-ꬎꬑ-ꬖꬠ-ꬦꬨ-ꬮꬰ-ꭚꭜ-ꭩꭰ-ꯢ가-힣ힰ-ퟆퟋ-ퟻ豈-舘並-龎ﬀ-ﬆﬓ-ﬗיִײַ-ﬨשׁ-זּטּ-לּמּנּסּףּפּצּ-ﮱﯓ-ﴽﵐ-ﶏﶒ-ﷇﷰ-ﷻﹰ-ﹴﹶ-ﻼＡ-Ｚａ-ｚｦ-ﾾￂ-ￇￊ-ￏￒ-ￗￚ-ￜ", en = {
   3: "abstract boolean byte char class double enum export extends final float goto implements import int interface long native package private protected public short static super synchronized throws transient volatile",
   5: "class enum extends super const export import",
   6: "enum",
   strict: "implements interface let package private protected public static yield",
   strictBind: "eval arguments"
-}, en = "break case catch continue debugger default do else finally for function if return switch throw try var while with null true false instanceof typeof void delete new in this", Zi = {
-  5: en,
-  "5module": en + " export import",
-  6: en + " const class extends export import super"
-}, Gn = /^in(stanceof)?$/, Wi = new RegExp("[" + Rn + "]"), _i = new RegExp("[" + Rn + Oi + "]");
-function on(e, n) {
+}, nn = "break case catch continue debugger default do else finally for function if return switch throw try var while with null true false instanceof typeof void delete new in this", qi = {
+  5: nn,
+  "5module": nn + " export import",
+  6: nn + " const class extends export import super"
+}, jn = /^in(stanceof)?$/, Hi = new RegExp("[" + Gn + "]"), Ji = new RegExp("[" + Gn + Yi + "]");
+function ln(e, n) {
   for (var t = 65536, i = 0; i < n.length; i += 2) {
     if (t += n[i], t > e)
       return !1;
@@ -7901,47 +8642,47 @@ function on(e, n) {
   return !1;
 }
 function fe(e, n) {
-  return e < 65 ? e === 36 : e < 91 ? !0 : e < 97 ? e === 95 : e < 123 ? !0 : e <= 65535 ? e >= 170 && Wi.test(String.fromCharCode(e)) : n === !1 ? !1 : on(e, Ln);
+  return e < 65 ? e === 36 : e < 91 ? !0 : e < 97 ? e === 95 : e < 123 ? !0 : e <= 65535 ? e >= 170 && Hi.test(String.fromCharCode(e)) : n === !1 ? !1 : ln(e, Vn);
 }
 function ye(e, n) {
-  return e < 48 ? e === 36 : e < 58 ? !0 : e < 65 ? !1 : e < 91 ? !0 : e < 97 ? e === 95 : e < 123 ? !0 : e <= 65535 ? e >= 170 && _i.test(String.fromCharCode(e)) : n === !1 ? !1 : on(e, Ln) || on(e, Ui);
+  return e < 48 ? e === 36 : e < 58 ? !0 : e < 65 ? !1 : e < 91 ? !0 : e < 97 ? e === 95 : e < 123 ? !0 : e <= 65535 ? e >= 170 && Ji.test(String.fromCharCode(e)) : n === !1 ? !1 : ln(e, Vn) || ln(e, Xi);
 }
-var H = function(n, t) {
+var q = function(n, t) {
   t === void 0 && (t = {}), this.label = n, this.keyword = t.keyword, this.beforeExpr = !!t.beforeExpr, this.startsExpr = !!t.startsExpr, this.isLoop = !!t.isLoop, this.isAssign = !!t.isAssign, this.prefix = !!t.prefix, this.postfix = !!t.postfix, this.binop = t.binop || null, this.updateContext = null;
 };
 function he(e, n) {
-  return new H(e, { beforeExpr: !0, binop: n });
+  return new q(e, { beforeExpr: !0, binop: n });
 }
-var ce = { beforeExpr: !0 }, oe = { startsExpr: !0 }, fn = {};
+var ce = { beforeExpr: !0 }, oe = { startsExpr: !0 }, bn = {};
 function X(e, n) {
-  return n === void 0 && (n = {}), n.keyword = e, fn[e] = new H(e, n);
+  return n === void 0 && (n = {}), n.keyword = e, bn[e] = new q(e, n);
 }
 var s = {
-  num: new H("num", oe),
-  regexp: new H("regexp", oe),
-  string: new H("string", oe),
-  name: new H("name", oe),
-  privateId: new H("privateId", oe),
-  eof: new H("eof"),
+  num: new q("num", oe),
+  regexp: new q("regexp", oe),
+  string: new q("string", oe),
+  name: new q("name", oe),
+  privateId: new q("privateId", oe),
+  eof: new q("eof"),
   // Punctuation token types.
-  bracketL: new H("[", { beforeExpr: !0, startsExpr: !0 }),
-  bracketR: new H("]"),
-  braceL: new H("{", { beforeExpr: !0, startsExpr: !0 }),
-  braceR: new H("}"),
-  parenL: new H("(", { beforeExpr: !0, startsExpr: !0 }),
-  parenR: new H(")"),
-  comma: new H(",", ce),
-  semi: new H(";", ce),
-  colon: new H(":", ce),
-  dot: new H("."),
-  question: new H("?", ce),
-  questionDot: new H("?."),
-  arrow: new H("=>", ce),
-  template: new H("template"),
-  invalidTemplate: new H("invalidTemplate"),
-  ellipsis: new H("...", ce),
-  backQuote: new H("`", oe),
-  dollarBraceL: new H("${", { beforeExpr: !0, startsExpr: !0 }),
+  bracketL: new q("[", { beforeExpr: !0, startsExpr: !0 }),
+  bracketR: new q("]"),
+  braceL: new q("{", { beforeExpr: !0, startsExpr: !0 }),
+  braceR: new q("}"),
+  parenL: new q("(", { beforeExpr: !0, startsExpr: !0 }),
+  parenR: new q(")"),
+  comma: new q(",", ce),
+  semi: new q(";", ce),
+  colon: new q(":", ce),
+  dot: new q("."),
+  question: new q("?", ce),
+  questionDot: new q("?."),
+  arrow: new q("=>", ce),
+  template: new q("template"),
+  invalidTemplate: new q("invalidTemplate"),
+  ellipsis: new q("...", ce),
+  backQuote: new q("`", oe),
+  dollarBraceL: new q("${", { beforeExpr: !0, startsExpr: !0 }),
   // Operators. These carry several kinds of properties to help the
   // parser use them properly (the presence of these properties is
   // what categorizes them as operators).
@@ -7955,10 +8696,10 @@ var s = {
   // `isAssign` marks all of `=`, `+=`, `-=` etcetera, which act as
   // binary operators with a very low precedence, that should result
   // in AssignmentExpression nodes.
-  eq: new H("=", { beforeExpr: !0, isAssign: !0 }),
-  assign: new H("_=", { beforeExpr: !0, isAssign: !0 }),
-  incDec: new H("++/--", { prefix: !0, postfix: !0, startsExpr: !0 }),
-  prefix: new H("!/~", { beforeExpr: !0, prefix: !0, startsExpr: !0 }),
+  eq: new q("=", { beforeExpr: !0, isAssign: !0 }),
+  assign: new q("_=", { beforeExpr: !0, isAssign: !0 }),
+  incDec: new q("++/--", { prefix: !0, postfix: !0, startsExpr: !0 }),
+  prefix: new q("!/~", { beforeExpr: !0, prefix: !0, startsExpr: !0 }),
   logicalOR: he("||", 1),
   logicalAND: he("&&", 2),
   bitwiseOR: he("|", 3),
@@ -7967,11 +8708,11 @@ var s = {
   equality: he("==/!=/===/!==", 6),
   relational: he("</>/<=/>=", 7),
   bitShift: he("<</>>/>>>", 8),
-  plusMin: new H("+/-", { beforeExpr: !0, binop: 9, prefix: !0, startsExpr: !0 }),
+  plusMin: new q("+/-", { beforeExpr: !0, binop: 9, prefix: !0, startsExpr: !0 }),
   modulo: he("%", 10),
   star: he("*", 10),
   slash: he("/", 10),
-  starstar: new H("**", { beforeExpr: !0 }),
+  starstar: new q("**", { beforeExpr: !0 }),
   coalesce: he("??", 1),
   // Keyword token types.
   _break: X("break"),
@@ -8009,48 +8750,48 @@ var s = {
   _typeof: X("typeof", { beforeExpr: !0, prefix: !0, startsExpr: !0 }),
   _void: X("void", { beforeExpr: !0, prefix: !0, startsExpr: !0 }),
   _delete: X("delete", { beforeExpr: !0, prefix: !0, startsExpr: !0 })
-}, le = /\r\n?|\n|\u2028|\u2029/, Xi = new RegExp(le.source, "g");
-function Pe(e) {
+}, le = /\r\n?|\n|\u2028|\u2029/, Qi = new RegExp(le.source, "g");
+function Fe(e) {
   return e === 10 || e === 13 || e === 8232 || e === 8233;
 }
-function jn(e, n, t) {
+function Un(e, n, t) {
   t === void 0 && (t = e.length);
   for (var i = n; i < t; i++) {
     var r = e.charCodeAt(i);
-    if (Pe(r))
+    if (Fe(r))
       return i < t - 1 && r === 13 && e.charCodeAt(i + 1) === 10 ? i + 2 : i + 1;
   }
   return -1;
 }
-var Un = /[\u1680\u2000-\u200a\u202f\u205f\u3000\ufeff]/, te = /(?:\s|\/\/.*|\/\*[^]*?\*\/)*/g, On = Object.prototype, Yi = On.hasOwnProperty, Hi = On.toString, Fe = Object.hasOwn || (function(e, n) {
-  return Yi.call(e, n);
-}), Dn = Array.isArray || (function(e) {
-  return Hi.call(e) === "[object Array]";
-}), An = /* @__PURE__ */ Object.create(null);
+var Zn = /[\u1680\u2000-\u200a\u202f\u205f\u3000\ufeff]/, te = /(?:\s|\/\/.*|\/\*[^]*?\*\/)*/g, On = Object.prototype, $i = On.hasOwnProperty, er = On.toString, Pe = Object.hasOwn || (function(e, n) {
+  return $i.call(e, n);
+}), An = Array.isArray || (function(e) {
+  return er.call(e) === "[object Array]";
+}), En = /* @__PURE__ */ Object.create(null);
 function Se(e) {
-  return An[e] || (An[e] = new RegExp("^(?:" + e.replace(/ /g, "|") + ")$"));
+  return En[e] || (En[e] = new RegExp("^(?:" + e.replace(/ /g, "|") + ")$"));
 }
 function ke(e) {
   return e <= 65535 ? String.fromCharCode(e) : (e -= 65536, String.fromCharCode((e >> 10) + 55296, (e & 1023) + 56320));
 }
-var qi = /(?:[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?:[^\uD800-\uDBFF]|^)[\uDC00-\uDFFF])/, Le = function(n, t) {
+var nr = /(?:[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?:[^\uD800-\uDBFF]|^)[\uDC00-\uDFFF])/, Ve = function(n, t) {
   this.line = n, this.column = t;
 };
-Le.prototype.offset = function(n) {
-  return new Le(this.line, this.column + n);
+Ve.prototype.offset = function(n) {
+  return new Ve(this.line, this.column + n);
 };
-var Xe = function(n, t, i) {
+var Ye = function(n, t, i) {
   this.start = t, this.end = i, n.sourceFile !== null && (this.source = n.sourceFile);
 };
-function Zn(e, n) {
+function Wn(e, n) {
   for (var t = 1, i = 0; ; ) {
-    var r = jn(e, i, n);
+    var r = Un(e, i, n);
     if (r < 0)
-      return new Le(t, n - i);
+      return new Ve(t, n - i);
     ++t, i = r;
   }
 }
-var ln = {
+var dn = {
   // `ecmaVersion` indicates the ECMAScript version to parse. Must be
   // either 3, 5, 6 (or 2015), 7 (2016), 8 (2017), 9 (2018), 10
   // (2019), 11 (2020), 12 (2021), 13 (2022), 14 (2023), or `"latest"`
@@ -8149,43 +8890,43 @@ var ln = {
   // When enabled, parenthesized expressions are represented by
   // (non-standard) ParenthesizedExpression nodes
   preserveParens: !1
-}, En = !1;
-function Ji(e) {
+}, Kn = !1;
+function tr(e) {
   var n = {};
-  for (var t in ln)
-    n[t] = e && Fe(e, t) ? e[t] : ln[t];
-  if (n.ecmaVersion === "latest" ? n.ecmaVersion = 1e8 : n.ecmaVersion == null ? (!En && typeof console == "object" && console.warn && (En = !0, console.warn(`Since Acorn 8.0.0, options.ecmaVersion is required.
-Defaulting to 2020, but this will stop working in the future.`)), n.ecmaVersion = 11) : n.ecmaVersion >= 2015 && (n.ecmaVersion -= 2009), n.allowReserved == null && (n.allowReserved = n.ecmaVersion < 5), (!e || e.allowHashBang == null) && (n.allowHashBang = n.ecmaVersion >= 14), Dn(n.onToken)) {
+  for (var t in dn)
+    n[t] = e && Pe(e, t) ? e[t] : dn[t];
+  if (n.ecmaVersion === "latest" ? n.ecmaVersion = 1e8 : n.ecmaVersion == null ? (!Kn && typeof console == "object" && console.warn && (Kn = !0, console.warn(`Since Acorn 8.0.0, options.ecmaVersion is required.
+Defaulting to 2020, but this will stop working in the future.`)), n.ecmaVersion = 11) : n.ecmaVersion >= 2015 && (n.ecmaVersion -= 2009), n.allowReserved == null && (n.allowReserved = n.ecmaVersion < 5), (!e || e.allowHashBang == null) && (n.allowHashBang = n.ecmaVersion >= 14), An(n.onToken)) {
     var i = n.onToken;
     n.onToken = function(r) {
       return i.push(r);
     };
   }
-  if (Dn(n.onComment) && (n.onComment = Qi(n, n.onComment)), n.sourceType === "commonjs" && n.allowAwaitOutsideFunction)
+  if (An(n.onComment) && (n.onComment = ir(n, n.onComment)), n.sourceType === "commonjs" && n.allowAwaitOutsideFunction)
     throw new Error("Cannot use allowAwaitOutsideFunction with sourceType: commonjs");
   return n;
 }
-function Qi(e, n) {
+function ir(e, n) {
   return function(t, i, r, a, o, l) {
-    var d = {
+    var h = {
       type: t ? "Block" : "Line",
       value: i,
       start: r,
       end: a
     };
-    e.locations && (d.loc = new Xe(this, o, l)), e.ranges && (d.range = [r, a]), n.push(d);
+    e.locations && (h.loc = new Ye(this, o, l)), e.ranges && (h.range = [r, a]), n.push(h);
   };
 }
-var Ae = 1, Ee = 2, bn = 4, Wn = 8, kn = 16, _n = 32, Ye = 64, Xn = 128, Be = 256, Re = 512, Yn = 1024, He = Ae | Ee | Be;
-function wn(e, n) {
-  return Ee | (e ? bn : 0) | (n ? Wn : 0);
+var Ae = 1, Ee = 2, kn = 4, _n = 8, wn = 16, Xn = 32, qe = 64, Yn = 128, Ke = 256, Ge = 512, qn = 1024, He = Ae | Ee | Ke;
+function vn(e, n) {
+  return Ee | (e ? kn : 0) | (n ? _n : 0);
 }
-var Oe = 0, vn = 1, ve = 2, Hn = 3, qn = 4, Jn = 5, ie = function(n, t, i) {
-  this.options = n = Ji(n), this.sourceFile = n.sourceFile, this.keywords = Se(Zi[n.ecmaVersion >= 6 ? 6 : n.sourceType === "module" ? "5module" : 5]);
+var Oe = 0, Sn = 1, ve = 2, Hn = 3, Jn = 4, Qn = 5, ie = function(n, t, i) {
+  this.options = n = tr(n), this.sourceFile = n.sourceFile, this.keywords = Se(qi[n.ecmaVersion >= 6 ? 6 : n.sourceType === "module" ? "5module" : 5]);
   var r = "";
-  n.allowReserved !== !0 && (r = $e[n.ecmaVersion >= 6 ? 6 : n.ecmaVersion === 5 ? 5 : 3], n.sourceType === "module" && (r += " await")), this.reservedWords = Se(r);
-  var a = (r ? r + " " : "") + $e.strict;
-  this.reservedWordsStrict = Se(a), this.reservedWordsStrictBind = Se(a + " " + $e.strictBind), this.input = String(t), this.containsEsc = !1, i ? (this.pos = i, this.lineStart = this.input.lastIndexOf(`
+  n.allowReserved !== !0 && (r = en[n.ecmaVersion >= 6 ? 6 : n.ecmaVersion === 5 ? 5 : 3], n.sourceType === "module" && (r += " await")), this.reservedWords = Se(r);
+  var a = (r ? r + " " : "") + en.strict;
+  this.reservedWordsStrict = Se(a), this.reservedWordsStrictBind = Se(a + " " + en.strictBind), this.input = String(t), this.containsEsc = !1, i ? (this.pos = i, this.lineStart = this.input.lastIndexOf(`
 `, i - 1) + 1, this.curLine = this.input.slice(0, this.lineStart).split(le).length) : (this.pos = this.lineStart = 0, this.curLine = 1), this.type = s.eof, this.value = null, this.start = this.end = this.pos, this.startLoc = this.endLoc = this.curPosition(), this.lastTokEndLoc = this.lastTokStartLoc = null, this.lastTokStart = this.lastTokEnd = this.pos, this.context = this.initialContext(), this.exprAllowed = !0, this.inModule = n.sourceType === "module", this.strict = this.inModule || n.strict === !0 || this.strictDirective(this.pos), this.potentialArrowAt = -1, this.potentialArrowInForAwait = !1, this.yieldPos = this.awaitPos = this.awaitIdentPos = 0, this.labels = [], this.undefinedExports = /* @__PURE__ */ Object.create(null), this.pos === 0 && n.allowHashBang && this.input.slice(0, 2) === "#!" && this.skipLineComment(2), this.scopeStack = [], this.enterScope(
     this.options.sourceType === "commonjs" ? Ee : Ae
   ), this.regexpState = null, this.privateNameStack = [];
@@ -8200,18 +8941,18 @@ me.inFunction.get = function() {
   return (this.currentVarScope().flags & Ee) > 0;
 };
 me.inGenerator.get = function() {
-  return (this.currentVarScope().flags & Wn) > 0;
+  return (this.currentVarScope().flags & _n) > 0;
 };
 me.inAsync.get = function() {
-  return (this.currentVarScope().flags & bn) > 0;
+  return (this.currentVarScope().flags & kn) > 0;
 };
 me.canAwait.get = function() {
   for (var e = this.scopeStack.length - 1; e >= 0; e--) {
     var n = this.scopeStack[e], t = n.flags;
-    if (t & (Be | Re))
+    if (t & (Ke | Ge))
       return !1;
     if (t & Ee)
-      return (t & bn) > 0;
+      return (t & kn) > 0;
   }
   return this.inModule && this.options.ecmaVersion >= 13 || this.options.allowAwaitOutsideFunction;
 };
@@ -8220,10 +8961,10 @@ me.allowReturn.get = function() {
 };
 me.allowSuper.get = function() {
   var e = this.currentThisScope(), n = e.flags;
-  return (n & Ye) > 0 || this.options.allowSuperOutsideMethod;
+  return (n & qe) > 0 || this.options.allowSuperOutsideMethod;
 };
 me.allowDirectSuper.get = function() {
-  return (this.currentThisScope().flags & Xn) > 0;
+  return (this.currentThisScope().flags & Yn) > 0;
 };
 me.treatFunctionsAsVar.get = function() {
   return this.treatFunctionsAsVarInScope(this.currentScope());
@@ -8231,17 +8972,17 @@ me.treatFunctionsAsVar.get = function() {
 me.allowNewDotTarget.get = function() {
   for (var e = this.scopeStack.length - 1; e >= 0; e--) {
     var n = this.scopeStack[e], t = n.flags;
-    if (t & (Be | Re) || t & Ee && !(t & kn))
+    if (t & (Ke | Ge) || t & Ee && !(t & wn))
       return !0;
   }
   return !1;
 };
 me.allowUsing.get = function() {
   var e = this.currentScope(), n = e.flags;
-  return !(n & Yn || !this.inModule && n & Ae);
+  return !(n & qn || !this.inModule && n & Ae);
 };
 me.inClassStaticBlock.get = function() {
-  return (this.currentVarScope().flags & Be) > 0;
+  return (this.currentVarScope().flags & Ke) > 0;
 };
 ie.extend = function() {
   for (var n = [], t = arguments.length; t--; ) n[t] = arguments[t];
@@ -8260,13 +9001,13 @@ ie.tokenizer = function(n, t) {
   return new this(t, n);
 };
 Object.defineProperties(ie.prototype, me);
-var re = ie.prototype, $i = /^(?:'((?:\\[^]|[^'\\])*?)'|"((?:\\[^]|[^"\\])*?)")/;
+var re = ie.prototype, rr = /^(?:'((?:\\[^]|[^'\\])*?)'|"((?:\\[^]|[^"\\])*?)")/;
 re.strictDirective = function(e) {
   if (this.options.ecmaVersion < 5)
     return !1;
   for (; ; ) {
     te.lastIndex = e, e += te.exec(this.input)[0].length;
-    var n = $i.exec(this.input.slice(e));
+    var n = rr.exec(this.input.slice(e));
     if (!n)
       return !1;
     if ((n[1] || n[2]) === "use strict") {
@@ -8319,7 +9060,7 @@ re.expect = function(e) {
 re.unexpected = function(e) {
   this.raise(e ?? this.start, "Unexpected token");
 };
-var qe = function() {
+var Je = function() {
   this.shorthandAssign = this.trailingComma = this.parenthesizedAssign = this.parenthesizedBind = this.doubleProto = -1;
 };
 re.checkPatternErrors = function(e, n) {
@@ -8343,8 +9084,8 @@ re.checkYieldAwaitInDefaultParams = function() {
 re.isSimpleAssignTarget = function(e) {
   return e.type === "ParenthesizedExpression" ? this.isSimpleAssignTarget(e.expression) : e.type === "Identifier" || e.type === "MemberExpression";
 };
-var N = ie.prototype;
-N.parseTopLevel = function(e) {
+var L = ie.prototype;
+L.parseTopLevel = function(e) {
   var n = /* @__PURE__ */ Object.create(null);
   for (e.body || (e.body = []); this.type !== s.eof; ) {
     var t = this.parseStatement(null, !0, n);
@@ -8357,8 +9098,8 @@ N.parseTopLevel = function(e) {
     }
   return this.adaptDirectivePrologue(e.body), this.next(), e.sourceType = this.options.sourceType === "commonjs" ? "script" : this.options.sourceType, this.finishNode(e, "Program");
 };
-var Sn = { kind: "loop" }, er = { kind: "switch" };
-N.isLet = function(e) {
+var yn = { kind: "loop" }, sr = { kind: "switch" };
+L.isLet = function(e) {
   if (this.options.ecmaVersion < 6 || !this.isContextual("let"))
     return !1;
   te.lastIndex = this.pos;
@@ -8377,19 +9118,19 @@ N.isLet = function(e) {
     if (i === 92)
       return !0;
     var a = this.input.slice(r, t);
-    if (!Gn.test(a))
+    if (!jn.test(a))
       return !0;
   }
   return !1;
 };
-N.isAsyncFunction = function() {
+L.isAsyncFunction = function() {
   if (this.options.ecmaVersion < 8 || !this.isContextual("async"))
     return !1;
   te.lastIndex = this.pos;
   var e = te.exec(this.input), n = this.pos + e[0].length, t;
   return !le.test(this.input.slice(this.pos, n)) && this.input.slice(n, n + 8) === "function" && (n + 8 === this.input.length || !(ye(t = this.fullCharCodeAt(n + 8)) || t === 92));
 };
-N.isUsingKeyword = function(e, n) {
+L.isUsingKeyword = function(e, n) {
   if (this.options.ecmaVersion < 17 || !this.isContextual(e ? "await" : "using"))
     return !1;
   te.lastIndex = this.pos;
@@ -8408,14 +9149,14 @@ N.isUsingKeyword = function(e, n) {
   var l = this.fullCharCodeAt(i);
   if (!fe(l) && l !== 92)
     return !1;
-  var d = i;
+  var h = i;
   do
     i += l <= 65535 ? 1 : 2;
   while (ye(l = this.fullCharCodeAt(i)));
   if (l === 92)
     return !0;
-  var u = this.input.slice(d, i);
-  if (Gn.test(u))
+  var u = this.input.slice(h, i);
+  if (jn.test(u))
     return !1;
   if (n && !e && u === "of") {
     te.lastIndex = i;
@@ -8426,13 +9167,13 @@ N.isUsingKeyword = function(e, n) {
   }
   return !0;
 };
-N.isAwaitUsing = function(e) {
+L.isAwaitUsing = function(e) {
   return this.isUsingKeyword(!0, e);
 };
-N.isUsing = function(e) {
+L.isUsing = function(e) {
   return this.isUsingKeyword(!1, e);
 };
-N.parseStatement = function(e, n, t) {
+L.parseStatement = function(e, n, t) {
   var i = this.type, r = this.startNode(), a;
   switch (this.isLet(e) && (i = s._var, a = "let"), i) {
     case s._break:
@@ -8473,8 +9214,8 @@ N.parseStatement = function(e, n, t) {
     case s._import:
       if (this.options.ecmaVersion > 10 && i === s._import) {
         te.lastIndex = this.pos;
-        var o = te.exec(this.input), l = this.pos + o[0].length, d = this.input.charCodeAt(l);
-        if (d === 40 || d === 46)
+        var o = te.exec(this.input), l = this.pos + o[0].length, h = this.input.charCodeAt(l);
+        if (h === 40 || h === 46)
           return this.parseExpressionStatement(r, this.parseExpression());
       }
       return this.options.allowImportExportEverywhere || (n || this.raise(this.start, "'import' and 'export' may only appear at the top level"), this.inModule || this.raise(this.start, "'import' and 'export' may appear only with 'sourceType: module'")), i === s._import ? this.parseImport(r) : this.parseExport(r, t);
@@ -8493,7 +9234,7 @@ N.parseStatement = function(e, n, t) {
       return i === s.name && y.type === "Identifier" && this.eat(s.colon) ? this.parseLabeledStatement(r, b, y, e) : this.parseExpressionStatement(r, y);
   }
 };
-N.parseBreakContinueStatement = function(e, n) {
+L.parseBreakContinueStatement = function(e, n) {
   var t = n === "break";
   this.next(), this.eat(s.semi) || this.insertSemicolon() ? e.label = null : this.type !== s.name ? this.unexpected() : (e.label = this.parseIdent(), this.semicolon());
   for (var i = 0; i < this.labels.length; ++i) {
@@ -8503,16 +9244,16 @@ N.parseBreakContinueStatement = function(e, n) {
   }
   return i === this.labels.length && this.raise(e.start, "Unsyntactic " + n), this.finishNode(e, t ? "BreakStatement" : "ContinueStatement");
 };
-N.parseDebuggerStatement = function(e) {
+L.parseDebuggerStatement = function(e) {
   return this.next(), this.semicolon(), this.finishNode(e, "DebuggerStatement");
 };
-N.parseDoStatement = function(e) {
-  return this.next(), this.labels.push(Sn), e.body = this.parseStatement("do"), this.labels.pop(), this.expect(s._while), e.test = this.parseParenExpression(), this.options.ecmaVersion >= 6 ? this.eat(s.semi) : this.semicolon(), this.finishNode(e, "DoWhileStatement");
+L.parseDoStatement = function(e) {
+  return this.next(), this.labels.push(yn), e.body = this.parseStatement("do"), this.labels.pop(), this.expect(s._while), e.test = this.parseParenExpression(), this.options.ecmaVersion >= 6 ? this.eat(s.semi) : this.semicolon(), this.finishNode(e, "DoWhileStatement");
 };
-N.parseForStatement = function(e) {
+L.parseForStatement = function(e) {
   this.next();
   var n = this.options.ecmaVersion >= 9 && this.canAwait && this.eatContextual("await") ? this.lastTokStart : -1;
-  if (this.labels.push(Sn), this.enterScope(0), this.expect(s.parenL), this.type === s.semi)
+  if (this.labels.push(yn), this.enterScope(0), this.expect(s.parenL), this.type === s.semi)
     return n > -1 && this.unexpected(n), this.parseFor(e, null);
   var t = this.isLet();
   if (this.type === s._var || this.type === s._const || t) {
@@ -8521,26 +9262,26 @@ N.parseForStatement = function(e) {
   }
   var a = this.isContextual("let"), o = !1, l = this.isUsing(!0) ? "using" : this.isAwaitUsing(!0) ? "await using" : null;
   if (l) {
-    var d = this.startNode();
-    return this.next(), l === "await using" && (this.canAwait || this.raise(this.start, "Await using cannot appear outside of async function"), this.next()), this.parseVar(d, !0, l), this.finishNode(d, "VariableDeclaration"), this.parseForAfterInit(e, d, n);
+    var h = this.startNode();
+    return this.next(), l === "await using" && (this.canAwait || this.raise(this.start, "Await using cannot appear outside of async function"), this.next()), this.parseVar(h, !0, l), this.finishNode(h, "VariableDeclaration"), this.parseForAfterInit(e, h, n);
   }
-  var u = this.containsEsc, b = new qe(), y = this.start, V = n > -1 ? this.parseExprSubscripts(b, "await") : this.parseExpression(!0, b);
-  return this.type === s._in || (o = this.options.ecmaVersion >= 6 && this.isContextual("of")) ? (n > -1 ? (this.type === s._in && this.unexpected(n), e.await = !0) : o && this.options.ecmaVersion >= 8 && (V.start === y && !u && V.type === "Identifier" && V.name === "async" ? this.unexpected() : this.options.ecmaVersion >= 9 && (e.await = !1)), a && o && this.raise(V.start, "The left-hand side of a for-of loop may not start with 'let'."), this.toAssignable(V, !1, b), this.checkLValPattern(V), this.parseForIn(e, V)) : (this.checkExpressionErrors(b, !0), n > -1 && this.unexpected(n), this.parseFor(e, V));
+  var u = this.containsEsc, b = new Je(), y = this.start, I = n > -1 ? this.parseExprSubscripts(b, "await") : this.parseExpression(!0, b);
+  return this.type === s._in || (o = this.options.ecmaVersion >= 6 && this.isContextual("of")) ? (n > -1 ? (this.type === s._in && this.unexpected(n), e.await = !0) : o && this.options.ecmaVersion >= 8 && (I.start === y && !u && I.type === "Identifier" && I.name === "async" ? this.unexpected() : this.options.ecmaVersion >= 9 && (e.await = !1)), a && o && this.raise(I.start, "The left-hand side of a for-of loop may not start with 'let'."), this.toAssignable(I, !1, b), this.checkLValPattern(I), this.parseForIn(e, I)) : (this.checkExpressionErrors(b, !0), n > -1 && this.unexpected(n), this.parseFor(e, I));
 };
-N.parseForAfterInit = function(e, n, t) {
+L.parseForAfterInit = function(e, n, t) {
   return (this.type === s._in || this.options.ecmaVersion >= 6 && this.isContextual("of")) && n.declarations.length === 1 ? (this.type === s._in ? ((n.kind === "using" || n.kind === "await using") && !n.declarations[0].init && this.raise(this.start, "Using declaration is not allowed in for-in loops"), this.options.ecmaVersion >= 9 && t > -1 && this.unexpected(t)) : this.options.ecmaVersion >= 9 && (e.await = t > -1), this.parseForIn(e, n)) : (t > -1 && this.unexpected(t), this.parseFor(e, n));
 };
-N.parseFunctionStatement = function(e, n, t) {
-  return this.next(), this.parseFunction(e, Ne | (t ? 0 : dn), !1, n);
+L.parseFunctionStatement = function(e, n, t) {
+  return this.next(), this.parseFunction(e, Ie | (t ? 0 : hn), !1, n);
 };
-N.parseIfStatement = function(e) {
+L.parseIfStatement = function(e) {
   return this.next(), e.test = this.parseParenExpression(), e.consequent = this.parseStatement("if"), e.alternate = this.eat(s._else) ? this.parseStatement("if") : null, this.finishNode(e, "IfStatement");
 };
-N.parseReturnStatement = function(e) {
+L.parseReturnStatement = function(e) {
   return this.allowReturn || this.raise(this.start, "'return' outside of function"), this.next(), this.eat(s.semi) || this.insertSemicolon() ? e.argument = null : (e.argument = this.parseExpression(), this.semicolon()), this.finishNode(e, "ReturnStatement");
 };
-N.parseSwitchStatement = function(e) {
-  this.next(), e.discriminant = this.parseParenExpression(), e.cases = [], this.expect(s.braceL), this.labels.push(er), this.enterScope(Yn);
+L.parseSwitchStatement = function(e) {
+  this.next(), e.discriminant = this.parseParenExpression(), e.cases = [], this.expect(s.braceL), this.labels.push(sr), this.enterScope(qn);
   for (var n, t = !1; this.type !== s.braceR; )
     if (this.type === s._case || this.type === s._default) {
       var i = this.type === s._case;
@@ -8549,40 +9290,40 @@ N.parseSwitchStatement = function(e) {
       n || this.unexpected(), n.consequent.push(this.parseStatement(null));
   return this.exitScope(), n && this.finishNode(n, "SwitchCase"), this.next(), this.labels.pop(), this.finishNode(e, "SwitchStatement");
 };
-N.parseThrowStatement = function(e) {
+L.parseThrowStatement = function(e) {
   return this.next(), le.test(this.input.slice(this.lastTokEnd, this.start)) && this.raise(this.lastTokEnd, "Illegal newline after throw"), e.argument = this.parseExpression(), this.semicolon(), this.finishNode(e, "ThrowStatement");
 };
-var nr = [];
-N.parseCatchClauseParam = function() {
+var ar = [];
+L.parseCatchClauseParam = function() {
   var e = this.parseBindingAtom(), n = e.type === "Identifier";
-  return this.enterScope(n ? _n : 0), this.checkLValPattern(e, n ? qn : ve), this.expect(s.parenR), e;
+  return this.enterScope(n ? Xn : 0), this.checkLValPattern(e, n ? Jn : ve), this.expect(s.parenR), e;
 };
-N.parseTryStatement = function(e) {
+L.parseTryStatement = function(e) {
   if (this.next(), e.block = this.parseBlock(), e.handler = null, this.type === s._catch) {
     var n = this.startNode();
     this.next(), this.eat(s.parenL) ? n.param = this.parseCatchClauseParam() : (this.options.ecmaVersion < 10 && this.unexpected(), n.param = null, this.enterScope(0)), n.body = this.parseBlock(!1), this.exitScope(), e.handler = this.finishNode(n, "CatchClause");
   }
   return e.finalizer = this.eat(s._finally) ? this.parseBlock() : null, !e.handler && !e.finalizer && this.raise(e.start, "Missing catch or finally clause"), this.finishNode(e, "TryStatement");
 };
-N.parseVarStatement = function(e, n, t) {
+L.parseVarStatement = function(e, n, t) {
   return this.next(), this.parseVar(e, !1, n, t), this.semicolon(), this.finishNode(e, "VariableDeclaration");
 };
-N.parseWhileStatement = function(e) {
-  return this.next(), e.test = this.parseParenExpression(), this.labels.push(Sn), e.body = this.parseStatement("while"), this.labels.pop(), this.finishNode(e, "WhileStatement");
+L.parseWhileStatement = function(e) {
+  return this.next(), e.test = this.parseParenExpression(), this.labels.push(yn), e.body = this.parseStatement("while"), this.labels.pop(), this.finishNode(e, "WhileStatement");
 };
-N.parseWithStatement = function(e) {
+L.parseWithStatement = function(e) {
   return this.strict && this.raise(this.start, "'with' in strict mode"), this.next(), e.object = this.parseParenExpression(), e.body = this.parseStatement("with"), this.finishNode(e, "WithStatement");
 };
-N.parseEmptyStatement = function(e) {
+L.parseEmptyStatement = function(e) {
   return this.next(), this.finishNode(e, "EmptyStatement");
 };
-N.parseLabeledStatement = function(e, n, t, i) {
+L.parseLabeledStatement = function(e, n, t, i) {
   for (var r = 0, a = this.labels; r < a.length; r += 1) {
     var o = a[r];
     o.name === n && this.raise(t.start, "Label '" + n + "' is already declared");
   }
-  for (var l = this.type.isLoop ? "loop" : this.type === s._switch ? "switch" : null, d = this.labels.length - 1; d >= 0; d--) {
-    var u = this.labels[d];
+  for (var l = this.type.isLoop ? "loop" : this.type === s._switch ? "switch" : null, h = this.labels.length - 1; h >= 0; h--) {
+    var u = this.labels[h];
     if (u.statementStart === e.start)
       u.statementStart = this.start, u.kind = l;
     else
@@ -8590,27 +9331,27 @@ N.parseLabeledStatement = function(e, n, t, i) {
   }
   return this.labels.push({ name: n, kind: l, statementStart: this.start }), e.body = this.parseStatement(i ? i.indexOf("label") === -1 ? i + "label" : i : "label"), this.labels.pop(), e.label = t, this.finishNode(e, "LabeledStatement");
 };
-N.parseExpressionStatement = function(e, n) {
+L.parseExpressionStatement = function(e, n) {
   return e.expression = n, this.semicolon(), this.finishNode(e, "ExpressionStatement");
 };
-N.parseBlock = function(e, n, t) {
+L.parseBlock = function(e, n, t) {
   for (e === void 0 && (e = !0), n === void 0 && (n = this.startNode()), n.body = [], this.expect(s.braceL), e && this.enterScope(0); this.type !== s.braceR; ) {
     var i = this.parseStatement(null);
     n.body.push(i);
   }
   return t && (this.strict = !1), this.next(), e && this.exitScope(), this.finishNode(n, "BlockStatement");
 };
-N.parseFor = function(e, n) {
+L.parseFor = function(e, n) {
   return e.init = n, this.expect(s.semi), e.test = this.type === s.semi ? null : this.parseExpression(), this.expect(s.semi), e.update = this.type === s.parenR ? null : this.parseExpression(), this.expect(s.parenR), e.body = this.parseStatement("for"), this.exitScope(), this.labels.pop(), this.finishNode(e, "ForStatement");
 };
-N.parseForIn = function(e, n) {
+L.parseForIn = function(e, n) {
   var t = this.type === s._in;
   return this.next(), n.type === "VariableDeclaration" && n.declarations[0].init != null && (!t || this.options.ecmaVersion < 8 || this.strict || n.kind !== "var" || n.declarations[0].id.type !== "Identifier") && this.raise(
     n.start,
     (t ? "for-in" : "for-of") + " loop variable declaration may not have an initializer"
   ), e.left = n, e.right = t ? this.parseExpression() : this.parseMaybeAssign(), this.expect(s.parenR), e.body = this.parseStatement("for"), this.exitScope(), this.labels.pop(), this.finishNode(e, t ? "ForInStatement" : "ForOfStatement");
 };
-N.parseVar = function(e, n, t, i) {
+L.parseVar = function(e, n, t, i) {
   for (e.declarations = [], e.kind = t; ; ) {
     var r = this.startNode();
     if (this.parseVarId(r, t), this.eat(s.eq) ? r.init = this.parseMaybeAssign(n) : !i && t === "const" && !(this.type === s._in || this.options.ecmaVersion >= 6 && this.isContextual("of")) ? this.unexpected() : !i && (t === "using" || t === "await using") && this.options.ecmaVersion >= 17 && this.type !== s._in && !this.isContextual("of") ? this.raise(this.lastTokEnd, "Missing initializer in " + t + " declaration") : !i && r.id.type !== "Identifier" && !(n && (this.type === s._in || this.isContextual("of"))) ? this.raise(this.lastTokEnd, "Complex binding patterns require an initialization value") : r.init = null, e.declarations.push(this.finishNode(r, "VariableDeclarator")), !this.eat(s.comma))
@@ -8618,30 +9359,30 @@ N.parseVar = function(e, n, t, i) {
   }
   return e;
 };
-N.parseVarId = function(e, n) {
-  e.id = n === "using" || n === "await using" ? this.parseIdent() : this.parseBindingAtom(), this.checkLValPattern(e.id, n === "var" ? vn : ve, !1);
+L.parseVarId = function(e, n) {
+  e.id = n === "using" || n === "await using" ? this.parseIdent() : this.parseBindingAtom(), this.checkLValPattern(e.id, n === "var" ? Sn : ve, !1);
 };
-var Ne = 1, dn = 2, Qn = 4;
-N.parseFunction = function(e, n, t, i, r) {
-  this.initFunction(e), (this.options.ecmaVersion >= 9 || this.options.ecmaVersion >= 6 && !i) && (this.type === s.star && n & dn && this.unexpected(), e.generator = this.eat(s.star)), this.options.ecmaVersion >= 8 && (e.async = !!i), n & Ne && (e.id = n & Qn && this.type !== s.name ? null : this.parseIdent(), e.id && !(n & dn) && this.checkLValSimple(e.id, this.strict || e.generator || e.async ? this.treatFunctionsAsVar ? vn : ve : Hn));
+var Ie = 1, hn = 2, $n = 4;
+L.parseFunction = function(e, n, t, i, r) {
+  this.initFunction(e), (this.options.ecmaVersion >= 9 || this.options.ecmaVersion >= 6 && !i) && (this.type === s.star && n & hn && this.unexpected(), e.generator = this.eat(s.star)), this.options.ecmaVersion >= 8 && (e.async = !!i), n & Ie && (e.id = n & $n && this.type !== s.name ? null : this.parseIdent(), e.id && !(n & hn) && this.checkLValSimple(e.id, this.strict || e.generator || e.async ? this.treatFunctionsAsVar ? Sn : ve : Hn));
   var a = this.yieldPos, o = this.awaitPos, l = this.awaitIdentPos;
-  return this.yieldPos = 0, this.awaitPos = 0, this.awaitIdentPos = 0, this.enterScope(wn(e.async, e.generator)), n & Ne || (e.id = this.type === s.name ? this.parseIdent() : null), this.parseFunctionParams(e), this.parseFunctionBody(e, t, !1, r), this.yieldPos = a, this.awaitPos = o, this.awaitIdentPos = l, this.finishNode(e, n & Ne ? "FunctionDeclaration" : "FunctionExpression");
+  return this.yieldPos = 0, this.awaitPos = 0, this.awaitIdentPos = 0, this.enterScope(vn(e.async, e.generator)), n & Ie || (e.id = this.type === s.name ? this.parseIdent() : null), this.parseFunctionParams(e), this.parseFunctionBody(e, t, !1, r), this.yieldPos = a, this.awaitPos = o, this.awaitIdentPos = l, this.finishNode(e, n & Ie ? "FunctionDeclaration" : "FunctionExpression");
 };
-N.parseFunctionParams = function(e) {
+L.parseFunctionParams = function(e) {
   this.expect(s.parenL), e.params = this.parseBindingList(s.parenR, !1, this.options.ecmaVersion >= 8), this.checkYieldAwaitInDefaultParams();
 };
-N.parseClass = function(e, n) {
+L.parseClass = function(e, n) {
   this.next();
   var t = this.strict;
   this.strict = !0, this.parseClassId(e, n), this.parseClassSuper(e);
   var i = this.enterClassBody(), r = this.startNode(), a = !1;
   for (r.body = [], this.expect(s.braceL); this.type !== s.braceR; ) {
     var o = this.parseClassElement(e.superClass !== null);
-    o && (r.body.push(o), o.type === "MethodDefinition" && o.kind === "constructor" ? (a && this.raiseRecoverable(o.start, "Duplicate constructor in the same class"), a = !0) : o.key && o.key.type === "PrivateIdentifier" && tr(i, o) && this.raiseRecoverable(o.key.start, "Identifier '#" + o.key.name + "' has already been declared"));
+    o && (r.body.push(o), o.type === "MethodDefinition" && o.kind === "constructor" ? (a && this.raiseRecoverable(o.start, "Duplicate constructor in the same class"), a = !0) : o.key && o.key.type === "PrivateIdentifier" && or(i, o) && this.raiseRecoverable(o.key.start, "Identifier '#" + o.key.name + "' has already been declared"));
   }
   return this.strict = t, this.next(), e.body = this.finishNode(r, "ClassBody"), this.exitClassBody(), this.finishNode(e, n ? "ClassDeclaration" : "ClassExpression");
 };
-N.parseClassElement = function(e) {
+L.parseClassElement = function(e) {
   if (this.eat(s.semi))
     return null;
   var n = this.options.ecmaVersion, t = this.startNode(), i = "", r = !1, a = !1, o = "method", l = !1;
@@ -8651,70 +9392,70 @@ N.parseClassElement = function(e) {
     this.isClassElementNameStart() || this.type === s.star ? l = !0 : i = "static";
   }
   if (t.static = l, !i && n >= 8 && this.eatContextual("async") && ((this.isClassElementNameStart() || this.type === s.star) && !this.canInsertSemicolon() ? a = !0 : i = "async"), !i && (n >= 9 || !a) && this.eat(s.star) && (r = !0), !i && !a && !r) {
-    var d = this.value;
-    (this.eatContextual("get") || this.eatContextual("set")) && (this.isClassElementNameStart() ? o = d : i = d);
+    var h = this.value;
+    (this.eatContextual("get") || this.eatContextual("set")) && (this.isClassElementNameStart() ? o = h : i = h);
   }
   if (i ? (t.computed = !1, t.key = this.startNodeAt(this.lastTokStart, this.lastTokStartLoc), t.key.name = i, this.finishNode(t.key, "Identifier")) : this.parseClassElementName(t), n < 13 || this.type === s.parenL || o !== "method" || r || a) {
-    var u = !t.static && Ze(t, "constructor"), b = u && e;
+    var u = !t.static && We(t, "constructor"), b = u && e;
     u && o !== "method" && this.raise(t.key.start, "Constructor can't have get/set modifier"), t.kind = u ? "constructor" : o, this.parseClassMethod(t, r, a, b);
   } else
     this.parseClassField(t);
   return t;
 };
-N.isClassElementNameStart = function() {
+L.isClassElementNameStart = function() {
   return this.type === s.name || this.type === s.privateId || this.type === s.num || this.type === s.string || this.type === s.bracketL || this.type.keyword;
 };
-N.parseClassElementName = function(e) {
+L.parseClassElementName = function(e) {
   this.type === s.privateId ? (this.value === "constructor" && this.raise(this.start, "Classes can't have an element named '#constructor'"), e.computed = !1, e.key = this.parsePrivateIdent()) : this.parsePropertyName(e);
 };
-N.parseClassMethod = function(e, n, t, i) {
+L.parseClassMethod = function(e, n, t, i) {
   var r = e.key;
-  e.kind === "constructor" ? (n && this.raise(r.start, "Constructor can't be a generator"), t && this.raise(r.start, "Constructor can't be an async method")) : e.static && Ze(e, "prototype") && this.raise(r.start, "Classes may not have a static property named prototype");
+  e.kind === "constructor" ? (n && this.raise(r.start, "Constructor can't be a generator"), t && this.raise(r.start, "Constructor can't be an async method")) : e.static && We(e, "prototype") && this.raise(r.start, "Classes may not have a static property named prototype");
   var a = e.value = this.parseMethod(n, t, i);
   return e.kind === "get" && a.params.length !== 0 && this.raiseRecoverable(a.start, "getter should have no params"), e.kind === "set" && a.params.length !== 1 && this.raiseRecoverable(a.start, "setter should have exactly one param"), e.kind === "set" && a.params[0].type === "RestElement" && this.raiseRecoverable(a.params[0].start, "Setter cannot use rest params"), this.finishNode(e, "MethodDefinition");
 };
-N.parseClassField = function(e) {
-  return Ze(e, "constructor") ? this.raise(e.key.start, "Classes can't have a field named 'constructor'") : e.static && Ze(e, "prototype") && this.raise(e.key.start, "Classes can't have a static field named 'prototype'"), this.eat(s.eq) ? (this.enterScope(Re | Ye), e.value = this.parseMaybeAssign(), this.exitScope()) : e.value = null, this.semicolon(), this.finishNode(e, "PropertyDefinition");
+L.parseClassField = function(e) {
+  return We(e, "constructor") ? this.raise(e.key.start, "Classes can't have a field named 'constructor'") : e.static && We(e, "prototype") && this.raise(e.key.start, "Classes can't have a static field named 'prototype'"), this.eat(s.eq) ? (this.enterScope(Ge | qe), e.value = this.parseMaybeAssign(), this.exitScope()) : e.value = null, this.semicolon(), this.finishNode(e, "PropertyDefinition");
 };
-N.parseClassStaticBlock = function(e) {
+L.parseClassStaticBlock = function(e) {
   e.body = [];
   var n = this.labels;
-  for (this.labels = [], this.enterScope(Be | Ye); this.type !== s.braceR; ) {
+  for (this.labels = [], this.enterScope(Ke | qe); this.type !== s.braceR; ) {
     var t = this.parseStatement(null);
     e.body.push(t);
   }
   return this.next(), this.exitScope(), this.labels = n, this.finishNode(e, "StaticBlock");
 };
-N.parseClassId = function(e, n) {
+L.parseClassId = function(e, n) {
   this.type === s.name ? (e.id = this.parseIdent(), n && this.checkLValSimple(e.id, ve, !1)) : (n === !0 && this.unexpected(), e.id = null);
 };
-N.parseClassSuper = function(e) {
+L.parseClassSuper = function(e) {
   e.superClass = this.eat(s._extends) ? this.parseExprSubscripts(null, !1) : null;
 };
-N.enterClassBody = function() {
+L.enterClassBody = function() {
   var e = { declared: /* @__PURE__ */ Object.create(null), used: [] };
   return this.privateNameStack.push(e), e.declared;
 };
-N.exitClassBody = function() {
+L.exitClassBody = function() {
   var e = this.privateNameStack.pop(), n = e.declared, t = e.used;
   if (this.options.checkPrivateFields)
     for (var i = this.privateNameStack.length, r = i === 0 ? null : this.privateNameStack[i - 1], a = 0; a < t.length; ++a) {
       var o = t[a];
-      Fe(n, o.name) || (r ? r.used.push(o) : this.raiseRecoverable(o.start, "Private field '#" + o.name + "' must be declared in an enclosing class"));
+      Pe(n, o.name) || (r ? r.used.push(o) : this.raiseRecoverable(o.start, "Private field '#" + o.name + "' must be declared in an enclosing class"));
     }
 };
-function tr(e, n) {
+function or(e, n) {
   var t = n.key.name, i = e[t], r = "true";
   return n.type === "MethodDefinition" && (n.kind === "get" || n.kind === "set") && (r = (n.static ? "s" : "i") + n.kind), i === "iget" && r === "iset" || i === "iset" && r === "iget" || i === "sget" && r === "sset" || i === "sset" && r === "sget" ? (e[t] = "true", !1) : i ? !0 : (e[t] = r, !1);
 }
-function Ze(e, n) {
+function We(e, n) {
   var t = e.computed, i = e.key;
   return !t && (i.type === "Identifier" && i.name === n || i.type === "Literal" && i.value === n);
 }
-N.parseExportAllDeclaration = function(e, n) {
+L.parseExportAllDeclaration = function(e, n) {
   return this.options.ecmaVersion >= 11 && (this.eatContextual("as") ? (e.exported = this.parseModuleExportName(), this.checkExport(n, e.exported, this.lastTokStart)) : e.exported = null), this.expectContextual("from"), this.type !== s.string && this.unexpected(), e.source = this.parseExprAtom(), this.options.ecmaVersion >= 16 && (e.attributes = this.parseWithClause()), this.semicolon(), this.finishNode(e, "ExportAllDeclaration");
 };
-N.parseExport = function(e, n) {
+L.parseExport = function(e, n) {
   if (this.next(), this.eat(s.star))
     return this.parseExportAllDeclaration(e, n);
   if (this.eat(s._default))
@@ -8735,14 +9476,14 @@ N.parseExport = function(e, n) {
   }
   return this.finishNode(e, "ExportNamedDeclaration");
 };
-N.parseExportDeclaration = function(e) {
+L.parseExportDeclaration = function(e) {
   return this.parseStatement(null);
 };
-N.parseExportDefaultDeclaration = function() {
+L.parseExportDefaultDeclaration = function() {
   var e;
   if (this.type === s._function || (e = this.isAsyncFunction())) {
     var n = this.startNode();
-    return this.next(), e && this.next(), this.parseFunction(n, Ne | Qn, !1, e);
+    return this.next(), e && this.next(), this.parseFunction(n, Ie | $n, !1, e);
   } else if (this.type === s._class) {
     var t = this.startNode();
     return this.parseClass(t, "nullableID");
@@ -8751,10 +9492,10 @@ N.parseExportDefaultDeclaration = function() {
     return this.semicolon(), i;
   }
 };
-N.checkExport = function(e, n, t) {
-  e && (typeof n != "string" && (n = n.type === "Identifier" ? n.name : n.value), Fe(e, n) && this.raiseRecoverable(t, "Duplicate export '" + n + "'"), e[n] = !0);
+L.checkExport = function(e, n, t) {
+  e && (typeof n != "string" && (n = n.type === "Identifier" ? n.name : n.value), Pe(e, n) && this.raiseRecoverable(t, "Duplicate export '" + n + "'"), e[n] = !0);
 };
-N.checkPatternExport = function(e, n) {
+L.checkPatternExport = function(e, n) {
   var t = n.type;
   if (t === "Identifier")
     this.checkExport(e, n, n.start);
@@ -8765,22 +9506,22 @@ N.checkPatternExport = function(e, n) {
     }
   else if (t === "ArrayPattern")
     for (var o = 0, l = n.elements; o < l.length; o += 1) {
-      var d = l[o];
-      d && this.checkPatternExport(e, d);
+      var h = l[o];
+      h && this.checkPatternExport(e, h);
     }
   else t === "Property" ? this.checkPatternExport(e, n.value) : t === "AssignmentPattern" ? this.checkPatternExport(e, n.left) : t === "RestElement" && this.checkPatternExport(e, n.argument);
 };
-N.checkVariableExport = function(e, n) {
+L.checkVariableExport = function(e, n) {
   if (e)
     for (var t = 0, i = n; t < i.length; t += 1) {
       var r = i[t];
       this.checkPatternExport(e, r.id);
     }
 };
-N.shouldParseExportStatement = function() {
+L.shouldParseExportStatement = function() {
   return this.type.keyword === "var" || this.type.keyword === "const" || this.type.keyword === "class" || this.type.keyword === "function" || this.isLet() || this.isAsyncFunction();
 };
-N.parseExportSpecifier = function(e) {
+L.parseExportSpecifier = function(e) {
   var n = this.startNode();
   return n.local = this.parseModuleExportName(), n.exported = this.eatContextual("as") ? this.parseModuleExportName() : n.local, this.checkExport(
     e,
@@ -8788,7 +9529,7 @@ N.parseExportSpecifier = function(e) {
     n.exported.start
   ), this.finishNode(n, "ExportSpecifier");
 };
-N.parseExportSpecifiers = function(e) {
+L.parseExportSpecifiers = function(e) {
   var n = [], t = !0;
   for (this.expect(s.braceL); !this.eat(s.braceR); ) {
     if (t)
@@ -8799,22 +9540,22 @@ N.parseExportSpecifiers = function(e) {
   }
   return n;
 };
-N.parseImport = function(e) {
-  return this.next(), this.type === s.string ? (e.specifiers = nr, e.source = this.parseExprAtom()) : (e.specifiers = this.parseImportSpecifiers(), this.expectContextual("from"), e.source = this.type === s.string ? this.parseExprAtom() : this.unexpected()), this.options.ecmaVersion >= 16 && (e.attributes = this.parseWithClause()), this.semicolon(), this.finishNode(e, "ImportDeclaration");
+L.parseImport = function(e) {
+  return this.next(), this.type === s.string ? (e.specifiers = ar, e.source = this.parseExprAtom()) : (e.specifiers = this.parseImportSpecifiers(), this.expectContextual("from"), e.source = this.type === s.string ? this.parseExprAtom() : this.unexpected()), this.options.ecmaVersion >= 16 && (e.attributes = this.parseWithClause()), this.semicolon(), this.finishNode(e, "ImportDeclaration");
 };
-N.parseImportSpecifier = function() {
+L.parseImportSpecifier = function() {
   var e = this.startNode();
   return e.imported = this.parseModuleExportName(), this.eatContextual("as") ? e.local = this.parseIdent() : (this.checkUnreserved(e.imported), e.local = e.imported), this.checkLValSimple(e.local, ve), this.finishNode(e, "ImportSpecifier");
 };
-N.parseImportDefaultSpecifier = function() {
+L.parseImportDefaultSpecifier = function() {
   var e = this.startNode();
   return e.local = this.parseIdent(), this.checkLValSimple(e.local, ve), this.finishNode(e, "ImportDefaultSpecifier");
 };
-N.parseImportNamespaceSpecifier = function() {
+L.parseImportNamespaceSpecifier = function() {
   var e = this.startNode();
   return this.next(), this.expectContextual("as"), e.local = this.parseIdent(), this.checkLValSimple(e.local, ve), this.finishNode(e, "ImportNamespaceSpecifier");
 };
-N.parseImportSpecifiers = function() {
+L.parseImportSpecifiers = function() {
   var e = [], n = !0;
   if (this.type === s.name && (e.push(this.parseImportDefaultSpecifier()), !this.eat(s.comma)))
     return e;
@@ -8829,7 +9570,7 @@ N.parseImportSpecifiers = function() {
   }
   return e;
 };
-N.parseWithClause = function() {
+L.parseWithClause = function() {
   var e = [];
   if (!this.eat(s._with))
     return e;
@@ -8840,31 +9581,31 @@ N.parseWithClause = function() {
     else if (this.expect(s.comma), this.afterTrailingComma(s.braceR))
       break;
     var i = this.parseImportAttribute(), r = i.key.type === "Identifier" ? i.key.name : i.key.value;
-    Fe(n, r) && this.raiseRecoverable(i.key.start, "Duplicate attribute key '" + r + "'"), n[r] = !0, e.push(i);
+    Pe(n, r) && this.raiseRecoverable(i.key.start, "Duplicate attribute key '" + r + "'"), n[r] = !0, e.push(i);
   }
   return e;
 };
-N.parseImportAttribute = function() {
+L.parseImportAttribute = function() {
   var e = this.startNode();
   return e.key = this.type === s.string ? this.parseExprAtom() : this.parseIdent(this.options.allowReserved !== "never"), this.expect(s.colon), this.type !== s.string && this.unexpected(), e.value = this.parseExprAtom(), this.finishNode(e, "ImportAttribute");
 };
-N.parseModuleExportName = function() {
+L.parseModuleExportName = function() {
   if (this.options.ecmaVersion >= 13 && this.type === s.string) {
     var e = this.parseLiteral(this.value);
-    return qi.test(e.value) && this.raise(e.start, "An export name cannot include a lone surrogate."), e;
+    return nr.test(e.value) && this.raise(e.start, "An export name cannot include a lone surrogate."), e;
   }
   return this.parseIdent(!0);
 };
-N.adaptDirectivePrologue = function(e) {
+L.adaptDirectivePrologue = function(e) {
   for (var n = 0; n < e.length && this.isDirectiveCandidate(e[n]); ++n)
     e[n].directive = e[n].expression.raw.slice(1, -1);
 };
-N.isDirectiveCandidate = function(e) {
+L.isDirectiveCandidate = function(e) {
   return this.options.ecmaVersion >= 5 && e.type === "ExpressionStatement" && e.expression.type === "Literal" && typeof e.expression.value == "string" && // Reject parenthesized strings.
   (this.input[e.start] === '"' || this.input[e.start] === "'");
 };
-var pe = ie.prototype;
-pe.toAssignable = function(e, n, t) {
+var ge = ie.prototype;
+ge.toAssignable = function(e, n, t) {
   if (this.options.ecmaVersion >= 6 && e)
     switch (e.type) {
       case "Identifier":
@@ -8909,7 +9650,7 @@ pe.toAssignable = function(e, n, t) {
   else t && this.checkPatternErrors(t, !0);
   return e;
 };
-pe.toAssignableList = function(e, n) {
+ge.toAssignableList = function(e, n) {
   for (var t = e.length, i = 0; i < t; i++) {
     var r = e[i];
     r && this.toAssignable(r, n);
@@ -8920,15 +9661,15 @@ pe.toAssignableList = function(e, n) {
   }
   return e;
 };
-pe.parseSpread = function(e) {
+ge.parseSpread = function(e) {
   var n = this.startNode();
   return this.next(), n.argument = this.parseMaybeAssign(!1, e), this.finishNode(n, "SpreadElement");
 };
-pe.parseRestBinding = function() {
+ge.parseRestBinding = function() {
   var e = this.startNode();
   return this.next(), this.options.ecmaVersion === 6 && this.type !== s.name && this.unexpected(), e.argument = this.parseBindingAtom(), this.finishNode(e, "RestElement");
 };
-pe.parseBindingAtom = function() {
+ge.parseBindingAtom = function() {
   if (this.options.ecmaVersion >= 6)
     switch (this.type) {
       case s.bracketL:
@@ -8939,7 +9680,7 @@ pe.parseBindingAtom = function() {
     }
   return this.parseIdent();
 };
-pe.parseBindingList = function(e, n, t, i) {
+ge.parseBindingList = function(e, n, t, i) {
   for (var r = [], a = !0; !this.eat(e); )
     if (a ? a = !1 : this.expect(s.comma), n && this.type === s.comma)
       r.push(null);
@@ -8955,25 +9696,25 @@ pe.parseBindingList = function(e, n, t, i) {
     }
   return r;
 };
-pe.parseAssignableListItem = function(e) {
+ge.parseAssignableListItem = function(e) {
   var n = this.parseMaybeDefault(this.start, this.startLoc);
   return this.parseBindingListItem(n), n;
 };
-pe.parseBindingListItem = function(e) {
+ge.parseBindingListItem = function(e) {
   return e;
 };
-pe.parseMaybeDefault = function(e, n, t) {
+ge.parseMaybeDefault = function(e, n, t) {
   if (t = t || this.parseBindingAtom(), this.options.ecmaVersion < 6 || !this.eat(s.eq))
     return t;
   var i = this.startNodeAt(e, n);
   return i.left = t, i.right = this.parseMaybeAssign(), this.finishNode(i, "AssignmentPattern");
 };
-pe.checkLValSimple = function(e, n, t) {
+ge.checkLValSimple = function(e, n, t) {
   n === void 0 && (n = Oe);
   var i = n !== Oe;
   switch (e.type) {
     case "Identifier":
-      this.strict && this.reservedWordsStrictBind.test(e.name) && this.raiseRecoverable(e.start, (i ? "Binding " : "Assigning to ") + e.name + " in strict mode"), i && (n === ve && e.name === "let" && this.raiseRecoverable(e.start, "let is disallowed as a lexically bound name"), t && (Fe(t, e.name) && this.raiseRecoverable(e.start, "Argument name clash"), t[e.name] = !0), n !== Jn && this.declareName(e.name, n, e.start));
+      this.strict && this.reservedWordsStrictBind.test(e.name) && this.raiseRecoverable(e.start, (i ? "Binding " : "Assigning to ") + e.name + " in strict mode"), i && (n === ve && e.name === "let" && this.raiseRecoverable(e.start, "let is disallowed as a lexically bound name"), t && (Pe(t, e.name) && this.raiseRecoverable(e.start, "Argument name clash"), t[e.name] = !0), n !== Qn && this.declareName(e.name, n, e.start));
       break;
     case "ChainExpression":
       this.raiseRecoverable(e.start, "Optional chaining cannot appear in left-hand side");
@@ -8987,7 +9728,7 @@ pe.checkLValSimple = function(e, n, t) {
       this.raise(e.start, (i ? "Binding" : "Assigning to") + " rvalue");
   }
 };
-pe.checkLValPattern = function(e, n, t) {
+ge.checkLValPattern = function(e, n, t) {
   switch (n === void 0 && (n = Oe), e.type) {
     case "ObjectPattern":
       for (var i = 0, r = e.properties; i < r.length; i += 1) {
@@ -8997,15 +9738,15 @@ pe.checkLValPattern = function(e, n, t) {
       break;
     case "ArrayPattern":
       for (var o = 0, l = e.elements; o < l.length; o += 1) {
-        var d = l[o];
-        d && this.checkLValInnerPattern(d, n, t);
+        var h = l[o];
+        h && this.checkLValInnerPattern(h, n, t);
       }
       break;
     default:
       this.checkLValSimple(e, n, t);
   }
 };
-pe.checkLValInnerPattern = function(e, n, t) {
+ge.checkLValInnerPattern = function(e, n, t) {
   switch (n === void 0 && (n = Oe), e.type) {
     case "Property":
       this.checkLValInnerPattern(e.value, n, t);
@@ -9020,21 +9761,21 @@ pe.checkLValInnerPattern = function(e, n, t) {
       this.checkLValPattern(e, n, t);
   }
 };
-var ge = function(n, t, i, r, a) {
+var pe = function(n, t, i, r, a) {
   this.token = n, this.isExpr = !!t, this.preserveSpace = !!i, this.override = r, this.generator = !!a;
 }, Q = {
-  b_stat: new ge("{", !1),
-  b_expr: new ge("{", !0),
-  b_tmpl: new ge("${", !1),
-  p_stat: new ge("(", !1),
-  p_expr: new ge("(", !0),
-  q_tmpl: new ge("`", !0, !0, function(e) {
+  b_stat: new pe("{", !1),
+  b_expr: new pe("{", !0),
+  b_tmpl: new pe("${", !1),
+  p_stat: new pe("(", !1),
+  p_expr: new pe("(", !0),
+  q_tmpl: new pe("`", !0, !0, function(e) {
     return e.tryReadTemplateToken();
   }),
-  f_stat: new ge("function", !1),
-  f_expr: new ge("function", !0),
-  f_expr_gen: new ge("function", !0, !1, null, !0),
-  f_gen: new ge("function", !1, !1, null, !0)
+  f_stat: new pe("function", !1),
+  f_expr: new pe("function", !0),
+  f_expr_gen: new pe("function", !0, !1, null, !0),
+  f_gen: new pe("function", !1, !1, null, !0)
 }, Me = ie.prototype;
 Me.initialContext = function() {
   return [Q.b_stat];
@@ -9154,12 +9895,12 @@ j.parseMaybeAssign = function(e, n, t) {
     this.exprAllowed = !1;
   }
   var i = !1, r = -1, a = -1, o = -1;
-  n ? (r = n.parenthesizedAssign, a = n.trailingComma, o = n.doubleProto, n.parenthesizedAssign = n.trailingComma = -1) : (n = new qe(), i = !0);
-  var l = this.start, d = this.startLoc;
+  n ? (r = n.parenthesizedAssign, a = n.trailingComma, o = n.doubleProto, n.parenthesizedAssign = n.trailingComma = -1) : (n = new Je(), i = !0);
+  var l = this.start, h = this.startLoc;
   (this.type === s.parenL || this.type === s.name) && (this.potentialArrowAt = this.start, this.potentialArrowInForAwait = e === "await");
   var u = this.parseMaybeConditional(e, n);
-  if (t && (u = t.call(this, u, l, d)), this.type.isAssign) {
-    var b = this.startNodeAt(l, d);
+  if (t && (u = t.call(this, u, l, h)), this.type.isAssign) {
+    var b = this.startNodeAt(l, h);
     return b.operator = this.value, this.type === s.eq && (u = this.toAssignable(u, !1, n)), i || (n.parenthesizedAssign = n.trailingComma = n.doubleProto = -1), n.shorthandAssign >= u.start && (n.shorthandAssign = -1), this.type === s.eq ? this.checkLValPattern(u) : this.checkLValSimple(u), b.left = u, this.next(), b.right = this.parseMaybeAssign(e), o > -1 && (n.doubleProto = o), this.finishNode(b, "AssignmentExpression");
   } else
     i && this.checkExpressionErrors(n, !0);
@@ -9184,10 +9925,10 @@ j.parseExprOp = function(e, n, t, i, r) {
   if (a != null && (!r || this.type !== s._in) && a > i) {
     var o = this.type === s.logicalOR || this.type === s.logicalAND, l = this.type === s.coalesce;
     l && (a = s.logicalAND.binop);
-    var d = this.value;
+    var h = this.value;
     this.next();
-    var u = this.start, b = this.startLoc, y = this.parseExprOp(this.parseMaybeUnary(null, !1, !1, r), u, b, a, r), V = this.buildBinary(n, t, e, y, d, o || l);
-    return (o && this.type === s.coalesce || l && (this.type === s.logicalOR || this.type === s.logicalAND)) && this.raiseRecoverable(this.start, "Logical expressions and coalesce expressions cannot be mixed. Wrap either by parentheses"), this.parseExprOp(V, n, t, i, r);
+    var u = this.start, b = this.startLoc, y = this.parseExprOp(this.parseMaybeUnary(null, !1, !1, r), u, b, a, r), I = this.buildBinary(n, t, e, y, h, o || l);
+    return (o && this.type === s.coalesce || l && (this.type === s.logicalOR || this.type === s.logicalAND)) && this.raiseRecoverable(this.start, "Logical expressions and coalesce expressions cannot be mixed. Wrap either by parentheses"), this.parseExprOp(I, n, t, i, r);
   }
   return e;
 };
@@ -9201,8 +9942,8 @@ j.parseMaybeUnary = function(e, n, t, i) {
   if (this.isContextual("await") && this.canAwait)
     o = this.parseAwait(i), n = !0;
   else if (this.type.prefix) {
-    var l = this.startNode(), d = this.type === s.incDec;
-    l.operator = this.value, l.prefix = !0, this.next(), l.argument = this.parseMaybeUnary(null, !0, d, i), this.checkExpressionErrors(e, !0), d ? this.checkLValSimple(l.argument) : this.strict && l.operator === "delete" && $n(l.argument) ? this.raiseRecoverable(l.start, "Deleting local variable in strict mode") : l.operator === "delete" && hn(l.argument) ? this.raiseRecoverable(l.start, "Private fields can not be deleted") : n = !0, o = this.finishNode(l, d ? "UpdateExpression" : "UnaryExpression");
+    var l = this.startNode(), h = this.type === s.incDec;
+    l.operator = this.value, l.prefix = !0, this.next(), l.argument = this.parseMaybeUnary(null, !0, h, i), this.checkExpressionErrors(e, !0), h ? this.checkLValSimple(l.argument) : this.strict && l.operator === "delete" && et(l.argument) ? this.raiseRecoverable(l.start, "Deleting local variable in strict mode") : l.operator === "delete" && cn(l.argument) ? this.raiseRecoverable(l.start, "Private fields can not be deleted") : n = !0, o = this.finishNode(l, h ? "UpdateExpression" : "UnaryExpression");
   } else if (!n && this.type === s.privateId)
     (i || this.privateNameStack.length === 0) && this.options.checkPrivateFields && this.unexpected(), o = this.parsePrivateIdent(), this.type !== s._in && this.unexpected();
   else {
@@ -9221,11 +9962,11 @@ j.parseMaybeUnary = function(e, n, t, i) {
   else
     return o;
 };
-function $n(e) {
-  return e.type === "Identifier" || e.type === "ParenthesizedExpression" && $n(e.expression);
+function et(e) {
+  return e.type === "Identifier" || e.type === "ParenthesizedExpression" && et(e.expression);
 }
-function hn(e) {
-  return e.type === "MemberExpression" && e.property.type === "PrivateIdentifier" || e.type === "ChainExpression" && hn(e.expression) || e.type === "ParenthesizedExpression" && hn(e.expression);
+function cn(e) {
+  return e.type === "MemberExpression" && e.property.type === "PrivateIdentifier" || e.type === "ChainExpression" && cn(e.expression) || e.type === "ParenthesizedExpression" && cn(e.expression);
 }
 j.parseExprSubscripts = function(e, n) {
   var t = this.start, i = this.startLoc, r = this.parseExprAtom(e, n);
@@ -9239,8 +9980,8 @@ j.parseSubscripts = function(e, n, t, i, r) {
     var l = this.parseSubscript(e, n, t, i, a, o, r);
     if (l.optional && (o = !0), l === e || l.type === "ArrowFunctionExpression") {
       if (o) {
-        var d = this.startNodeAt(n, t);
-        d.expression = l, l = this.finishNode(d, "ChainExpression");
+        var h = this.startNodeAt(n, t);
+        h.expression = l, l = this.finishNode(h, "ChainExpression");
       }
       return l;
     }
@@ -9254,25 +9995,25 @@ j.parseSubscriptAsyncArrow = function(e, n, t, i) {
   return this.parseArrowExpression(this.startNodeAt(e, n), t, !0, i);
 };
 j.parseSubscript = function(e, n, t, i, r, a, o) {
-  var l = this.options.ecmaVersion >= 11, d = l && this.eat(s.questionDot);
-  i && d && this.raise(this.lastTokStart, "Optional chaining cannot appear in the callee of new expressions");
+  var l = this.options.ecmaVersion >= 11, h = l && this.eat(s.questionDot);
+  i && h && this.raise(this.lastTokStart, "Optional chaining cannot appear in the callee of new expressions");
   var u = this.eat(s.bracketL);
-  if (u || d && this.type !== s.parenL && this.type !== s.backQuote || this.eat(s.dot)) {
+  if (u || h && this.type !== s.parenL && this.type !== s.backQuote || this.eat(s.dot)) {
     var b = this.startNodeAt(n, t);
-    b.object = e, u ? (b.property = this.parseExpression(), this.expect(s.bracketR)) : this.type === s.privateId && e.type !== "Super" ? b.property = this.parsePrivateIdent() : b.property = this.parseIdent(this.options.allowReserved !== "never"), b.computed = !!u, l && (b.optional = d), e = this.finishNode(b, "MemberExpression");
+    b.object = e, u ? (b.property = this.parseExpression(), this.expect(s.bracketR)) : this.type === s.privateId && e.type !== "Super" ? b.property = this.parsePrivateIdent() : b.property = this.parseIdent(this.options.allowReserved !== "never"), b.computed = !!u, l && (b.optional = h), e = this.finishNode(b, "MemberExpression");
   } else if (!i && this.eat(s.parenL)) {
-    var y = new qe(), V = this.yieldPos, g = this.awaitPos, f = this.awaitIdentPos;
+    var y = new Je(), I = this.yieldPos, p = this.awaitPos, f = this.awaitIdentPos;
     this.yieldPos = 0, this.awaitPos = 0, this.awaitIdentPos = 0;
     var C = this.parseExprList(s.parenR, this.options.ecmaVersion >= 8, !1, y);
-    if (r && !d && this.shouldParseAsyncArrow())
-      return this.checkPatternErrors(y, !1), this.checkYieldAwaitInDefaultParams(), this.awaitIdentPos > 0 && this.raise(this.awaitIdentPos, "Cannot use 'await' as identifier inside an async function"), this.yieldPos = V, this.awaitPos = g, this.awaitIdentPos = f, this.parseSubscriptAsyncArrow(n, t, C, o);
-    this.checkExpressionErrors(y, !0), this.yieldPos = V || this.yieldPos, this.awaitPos = g || this.awaitPos, this.awaitIdentPos = f || this.awaitIdentPos;
+    if (r && !h && this.shouldParseAsyncArrow())
+      return this.checkPatternErrors(y, !1), this.checkYieldAwaitInDefaultParams(), this.awaitIdentPos > 0 && this.raise(this.awaitIdentPos, "Cannot use 'await' as identifier inside an async function"), this.yieldPos = I, this.awaitPos = p, this.awaitIdentPos = f, this.parseSubscriptAsyncArrow(n, t, C, o);
+    this.checkExpressionErrors(y, !0), this.yieldPos = I || this.yieldPos, this.awaitPos = p || this.awaitPos, this.awaitIdentPos = f || this.awaitIdentPos;
     var k = this.startNodeAt(n, t);
-    k.callee = e, k.arguments = C, l && (k.optional = d), e = this.finishNode(k, "CallExpression");
+    k.callee = e, k.arguments = C, l && (k.optional = h), e = this.finishNode(k, "CallExpression");
   } else if (this.type === s.backQuote) {
-    (d || a) && this.raise(this.start, "Optional chaining cannot appear in the tag of tagged template expressions");
-    var P = this.startNodeAt(n, t);
-    P.tag = e, P.quasi = this.parseTemplate({ isTagged: !0 }), e = this.finishNode(P, "TaggedTemplateExpression");
+    (h || a) && this.raise(this.start, "Optional chaining cannot appear in the tag of tagged template expressions");
+    var F = this.startNodeAt(n, t);
+    F.tag = e, F.quasi = this.parseTemplate({ isTagged: !0 }), e = this.finishNode(F, "TaggedTemplateExpression");
   }
   return e;
 };
@@ -9285,16 +10026,16 @@ j.parseExprAtom = function(e, n, t) {
     case s._this:
       return i = this.startNode(), this.next(), this.finishNode(i, "ThisExpression");
     case s.name:
-      var a = this.start, o = this.startLoc, l = this.containsEsc, d = this.parseIdent(!1);
-      if (this.options.ecmaVersion >= 8 && !l && d.name === "async" && !this.canInsertSemicolon() && this.eat(s._function))
+      var a = this.start, o = this.startLoc, l = this.containsEsc, h = this.parseIdent(!1);
+      if (this.options.ecmaVersion >= 8 && !l && h.name === "async" && !this.canInsertSemicolon() && this.eat(s._function))
         return this.overrideContext(Q.f_expr), this.parseFunction(this.startNodeAt(a, o), 0, !1, !0, n);
       if (r && !this.canInsertSemicolon()) {
         if (this.eat(s.arrow))
-          return this.parseArrowExpression(this.startNodeAt(a, o), [d], !1, n);
-        if (this.options.ecmaVersion >= 8 && d.name === "async" && this.type === s.name && !l && (!this.potentialArrowInForAwait || this.value !== "of" || this.containsEsc))
-          return d = this.parseIdent(!1), (this.canInsertSemicolon() || !this.eat(s.arrow)) && this.unexpected(), this.parseArrowExpression(this.startNodeAt(a, o), [d], !0, n);
+          return this.parseArrowExpression(this.startNodeAt(a, o), [h], !1, n);
+        if (this.options.ecmaVersion >= 8 && h.name === "async" && this.type === s.name && !l && (!this.potentialArrowInForAwait || this.value !== "of" || this.containsEsc))
+          return h = this.parseIdent(!1), (this.canInsertSemicolon() || !this.eat(s.arrow)) && this.unexpected(), this.parseArrowExpression(this.startNodeAt(a, o), [h], !0, n);
       }
-      return d;
+      return h;
     case s.regexp:
       var u = this.value;
       return i = this.parseLiteral(u.value), i.regex = { pattern: u.pattern, flags: u.flags }, i;
@@ -9369,28 +10110,28 @@ j.parseParenAndDistinguishExpression = function(e, n) {
   var t = this.start, i = this.startLoc, r, a = this.options.ecmaVersion >= 8;
   if (this.options.ecmaVersion >= 6) {
     this.next();
-    var o = this.start, l = this.startLoc, d = [], u = !0, b = !1, y = new qe(), V = this.yieldPos, g = this.awaitPos, f;
+    var o = this.start, l = this.startLoc, h = [], u = !0, b = !1, y = new Je(), I = this.yieldPos, p = this.awaitPos, f;
     for (this.yieldPos = 0, this.awaitPos = 0; this.type !== s.parenR; )
       if (u ? u = !1 : this.expect(s.comma), a && this.afterTrailingComma(s.parenR, !0)) {
         b = !0;
         break;
       } else if (this.type === s.ellipsis) {
-        f = this.start, d.push(this.parseParenItem(this.parseRestBinding())), this.type === s.comma && this.raiseRecoverable(
+        f = this.start, h.push(this.parseParenItem(this.parseRestBinding())), this.type === s.comma && this.raiseRecoverable(
           this.start,
           "Comma is not permitted after the rest element"
         );
         break;
       } else
-        d.push(this.parseMaybeAssign(!1, y, this.parseParenItem));
+        h.push(this.parseMaybeAssign(!1, y, this.parseParenItem));
     var C = this.lastTokEnd, k = this.lastTokEndLoc;
-    if (this.expect(s.parenR), e && this.shouldParseArrow(d) && this.eat(s.arrow))
-      return this.checkPatternErrors(y, !1), this.checkYieldAwaitInDefaultParams(), this.yieldPos = V, this.awaitPos = g, this.parseParenArrowList(t, i, d, n);
-    (!d.length || b) && this.unexpected(this.lastTokStart), f && this.unexpected(f), this.checkExpressionErrors(y, !0), this.yieldPos = V || this.yieldPos, this.awaitPos = g || this.awaitPos, d.length > 1 ? (r = this.startNodeAt(o, l), r.expressions = d, this.finishNodeAt(r, "SequenceExpression", C, k)) : r = d[0];
+    if (this.expect(s.parenR), e && this.shouldParseArrow(h) && this.eat(s.arrow))
+      return this.checkPatternErrors(y, !1), this.checkYieldAwaitInDefaultParams(), this.yieldPos = I, this.awaitPos = p, this.parseParenArrowList(t, i, h, n);
+    (!h.length || b) && this.unexpected(this.lastTokStart), f && this.unexpected(f), this.checkExpressionErrors(y, !0), this.yieldPos = I || this.yieldPos, this.awaitPos = p || this.awaitPos, h.length > 1 ? (r = this.startNodeAt(o, l), r.expressions = h, this.finishNodeAt(r, "SequenceExpression", C, k)) : r = h[0];
   } else
     r = this.parseParenExpression();
   if (this.options.preserveParens) {
-    var P = this.startNodeAt(t, i);
-    return P.expression = r, this.finishNode(P, "ParenthesizedExpression");
+    var F = this.startNodeAt(t, i);
+    return F.expression = r, this.finishNode(F, "ParenthesizedExpression");
   } else
     return r;
 };
@@ -9400,7 +10141,7 @@ j.parseParenItem = function(e) {
 j.parseParenArrowList = function(e, n, t, i) {
   return this.parseArrowExpression(this.startNodeAt(e, n), t, !1, i);
 };
-var ir = [];
+var lr = [];
 j.parseNew = function() {
   this.containsEsc && this.raiseRecoverable(this.start, "Escape sequence in keyword new");
   var e = this.startNode();
@@ -9411,7 +10152,7 @@ j.parseNew = function() {
     return e.property = this.parseIdent(!0), e.property.name !== "target" && this.raiseRecoverable(e.property.start, "The only valid meta property for new is 'new.target'"), t && this.raiseRecoverable(e.start, "'new.target' must not contain escaped characters"), this.allowNewDotTarget || this.raiseRecoverable(e.start, "'new.target' can only be used in functions and class static block"), this.finishNode(e, "MetaProperty");
   }
   var i = this.start, r = this.startLoc;
-  return e.callee = this.parseSubscripts(this.parseExprAtom(null, !1, !0), i, r, !0, !1), e.callee.type === "Super" && this.raiseRecoverable(i, "Invalid use of 'super'"), this.eat(s.parenL) ? e.arguments = this.parseExprList(s.parenR, this.options.ecmaVersion >= 8, !1) : e.arguments = ir, this.finishNode(e, "NewExpression");
+  return e.callee = this.parseSubscripts(this.parseExprAtom(null, !1, !0), i, r, !0, !1), e.callee.type === "Super" && this.raiseRecoverable(i, "Invalid use of 'super'"), this.eat(s.parenL) ? e.arguments = this.parseExprList(s.parenR, this.options.ecmaVersion >= 8, !1) : e.arguments = lr, this.finishNode(e, "NewExpression");
 };
 j.parseTemplateElement = function(e) {
   var n = e.isTagged, t = this.startNode();
@@ -9485,11 +10226,11 @@ j.initFunction = function(e) {
 };
 j.parseMethod = function(e, n, t) {
   var i = this.startNode(), r = this.yieldPos, a = this.awaitPos, o = this.awaitIdentPos;
-  return this.initFunction(i), this.options.ecmaVersion >= 6 && (i.generator = e), this.options.ecmaVersion >= 8 && (i.async = !!n), this.yieldPos = 0, this.awaitPos = 0, this.awaitIdentPos = 0, this.enterScope(wn(n, i.generator) | Ye | (t ? Xn : 0)), this.expect(s.parenL), i.params = this.parseBindingList(s.parenR, !1, this.options.ecmaVersion >= 8), this.checkYieldAwaitInDefaultParams(), this.parseFunctionBody(i, !1, !0, !1), this.yieldPos = r, this.awaitPos = a, this.awaitIdentPos = o, this.finishNode(i, "FunctionExpression");
+  return this.initFunction(i), this.options.ecmaVersion >= 6 && (i.generator = e), this.options.ecmaVersion >= 8 && (i.async = !!n), this.yieldPos = 0, this.awaitPos = 0, this.awaitIdentPos = 0, this.enterScope(vn(n, i.generator) | qe | (t ? Yn : 0)), this.expect(s.parenL), i.params = this.parseBindingList(s.parenR, !1, this.options.ecmaVersion >= 8), this.checkYieldAwaitInDefaultParams(), this.parseFunctionBody(i, !1, !0, !1), this.yieldPos = r, this.awaitPos = a, this.awaitIdentPos = o, this.finishNode(i, "FunctionExpression");
 };
 j.parseArrowExpression = function(e, n, t, i) {
   var r = this.yieldPos, a = this.awaitPos, o = this.awaitIdentPos;
-  return this.enterScope(wn(t, !1) | kn), this.initFunction(e), this.options.ecmaVersion >= 8 && (e.async = !!t), this.yieldPos = 0, this.awaitPos = 0, this.awaitIdentPos = 0, e.params = this.toAssignableList(n, !0), this.parseFunctionBody(e, !0, !1, i), this.yieldPos = r, this.awaitPos = a, this.awaitIdentPos = o, this.finishNode(e, "ArrowFunctionExpression");
+  return this.enterScope(vn(t, !1) | wn), this.initFunction(e), this.options.ecmaVersion >= 8 && (e.async = !!t), this.yieldPos = 0, this.awaitPos = 0, this.awaitIdentPos = 0, e.params = this.toAssignableList(n, !0), this.parseFunctionBody(e, !0, !1, i), this.yieldPos = r, this.awaitPos = a, this.awaitIdentPos = o, this.finishNode(e, "ArrowFunctionExpression");
 };
 j.parseFunctionBody = function(e, n, t, i) {
   var r = n && this.type !== s.braceL, a = this.strict, o = !1;
@@ -9498,8 +10239,8 @@ j.parseFunctionBody = function(e, n, t, i) {
   else {
     var l = this.options.ecmaVersion >= 7 && !this.isSimpleParamList(e.params);
     (!a || l) && (o = this.strictDirective(this.end), o && l && this.raiseRecoverable(e.start, "Illegal 'use strict' directive in function with non-simple parameter list"));
-    var d = this.labels;
-    this.labels = [], o && (this.strict = !0), this.checkParams(e, !a && !o && !n && !t && this.isSimpleParamList(e.params)), this.strict && e.id && this.checkLValSimple(e.id, Jn), e.body = this.parseBlock(!1, void 0, o && !a), e.expression = !1, this.adaptDirectivePrologue(e.body.body), this.labels = d;
+    var h = this.labels;
+    this.labels = [], o && (this.strict = !0), this.checkParams(e, !a && !o && !n && !t && this.isSimpleParamList(e.params)), this.strict && e.id && this.checkLValSimple(e.id, Qn), e.body = this.parseBlock(!1, void 0, o && !a), e.expression = !1, this.adaptDirectivePrologue(e.body.body), this.labels = h;
   }
   this.exitScope();
 };
@@ -9514,7 +10255,7 @@ j.isSimpleParamList = function(e) {
 j.checkParams = function(e, n) {
   for (var t = /* @__PURE__ */ Object.create(null), i = 0, r = e.params; i < r.length; i += 1) {
     var a = r[i];
-    this.checkLValInnerPattern(a, vn, n ? null : t);
+    this.checkLValInnerPattern(a, Sn, n ? null : t);
   }
 };
 j.parseExprList = function(e, n, t, i) {
@@ -9557,36 +10298,36 @@ j.parseAwait = function(e) {
   var n = this.startNode();
   return this.next(), n.argument = this.parseMaybeUnary(null, !0, !1, e), this.finishNode(n, "AwaitExpression");
 };
-var We = ie.prototype;
-We.raise = function(e, n) {
-  var t = Zn(this.input, e);
+var _e = ie.prototype;
+_e.raise = function(e, n) {
+  var t = Wn(this.input, e);
   n += " (" + t.line + ":" + t.column + ")", this.sourceFile && (n += " in " + this.sourceFile);
   var i = new SyntaxError(n);
   throw i.pos = e, i.loc = t, i.raisedAt = this.pos, i;
 };
-We.raiseRecoverable = We.raise;
-We.curPosition = function() {
+_e.raiseRecoverable = _e.raise;
+_e.curPosition = function() {
   if (this.options.locations)
-    return new Le(this.curLine, this.pos - this.lineStart);
+    return new Ve(this.curLine, this.pos - this.lineStart);
 };
-var xe = ie.prototype, rr = function(n) {
+var ze = ie.prototype, dr = function(n) {
   this.flags = n, this.var = [], this.lexical = [], this.functions = [];
 };
-xe.enterScope = function(e) {
-  this.scopeStack.push(new rr(e));
+ze.enterScope = function(e) {
+  this.scopeStack.push(new dr(e));
 };
-xe.exitScope = function() {
+ze.exitScope = function() {
   this.scopeStack.pop();
 };
-xe.treatFunctionsAsVarInScope = function(e) {
+ze.treatFunctionsAsVarInScope = function(e) {
   return e.flags & Ee || !this.inModule && e.flags & Ae;
 };
-xe.declareName = function(e, n, t) {
+ze.declareName = function(e, n, t) {
   var i = !1;
   if (n === ve) {
     var r = this.currentScope();
     i = r.lexical.indexOf(e) > -1 || r.functions.indexOf(e) > -1 || r.var.indexOf(e) > -1, r.lexical.push(e), this.inModule && r.flags & Ae && delete this.undefinedExports[e];
-  } else if (n === qn) {
+  } else if (n === Jn) {
     var a = this.currentScope();
     a.lexical.push(e);
   } else if (n === Hn) {
@@ -9594,112 +10335,112 @@ xe.declareName = function(e, n, t) {
     this.treatFunctionsAsVar ? i = o.lexical.indexOf(e) > -1 : i = o.lexical.indexOf(e) > -1 || o.var.indexOf(e) > -1, o.functions.push(e);
   } else
     for (var l = this.scopeStack.length - 1; l >= 0; --l) {
-      var d = this.scopeStack[l];
-      if (d.lexical.indexOf(e) > -1 && !(d.flags & _n && d.lexical[0] === e) || !this.treatFunctionsAsVarInScope(d) && d.functions.indexOf(e) > -1) {
+      var h = this.scopeStack[l];
+      if (h.lexical.indexOf(e) > -1 && !(h.flags & Xn && h.lexical[0] === e) || !this.treatFunctionsAsVarInScope(h) && h.functions.indexOf(e) > -1) {
         i = !0;
         break;
       }
-      if (d.var.push(e), this.inModule && d.flags & Ae && delete this.undefinedExports[e], d.flags & He)
+      if (h.var.push(e), this.inModule && h.flags & Ae && delete this.undefinedExports[e], h.flags & He)
         break;
     }
   i && this.raiseRecoverable(t, "Identifier '" + e + "' has already been declared");
 };
-xe.checkLocalExport = function(e) {
+ze.checkLocalExport = function(e) {
   this.scopeStack[0].lexical.indexOf(e.name) === -1 && this.scopeStack[0].var.indexOf(e.name) === -1 && (this.undefinedExports[e.name] = e);
 };
-xe.currentScope = function() {
+ze.currentScope = function() {
   return this.scopeStack[this.scopeStack.length - 1];
 };
-xe.currentVarScope = function() {
+ze.currentVarScope = function() {
   for (var e = this.scopeStack.length - 1; ; e--) {
     var n = this.scopeStack[e];
-    if (n.flags & (He | Re | Be))
+    if (n.flags & (He | Ge | Ke))
       return n;
   }
 };
-xe.currentThisScope = function() {
+ze.currentThisScope = function() {
   for (var e = this.scopeStack.length - 1; ; e--) {
     var n = this.scopeStack[e];
-    if (n.flags & (He | Re | Be) && !(n.flags & kn))
+    if (n.flags & (He | Ge | Ke) && !(n.flags & wn))
       return n;
   }
 };
-var Je = function(n, t, i) {
-  this.type = "", this.start = t, this.end = 0, n.options.locations && (this.loc = new Xe(n, i)), n.options.directSourceFile && (this.sourceFile = n.options.directSourceFile), n.options.ranges && (this.range = [t, 0]);
-}, Ge = ie.prototype;
-Ge.startNode = function() {
-  return new Je(this, this.start, this.startLoc);
+var Qe = function(n, t, i) {
+  this.type = "", this.start = t, this.end = 0, n.options.locations && (this.loc = new Ye(n, i)), n.options.directSourceFile && (this.sourceFile = n.options.directSourceFile), n.options.ranges && (this.range = [t, 0]);
+}, je = ie.prototype;
+je.startNode = function() {
+  return new Qe(this, this.start, this.startLoc);
 };
-Ge.startNodeAt = function(e, n) {
-  return new Je(this, e, n);
+je.startNodeAt = function(e, n) {
+  return new Qe(this, e, n);
 };
-function et(e, n, t, i) {
+function nt(e, n, t, i) {
   return e.type = n, e.end = t, this.options.locations && (e.loc.end = i), this.options.ranges && (e.range[1] = t), e;
 }
-Ge.finishNode = function(e, n) {
-  return et.call(this, e, n, this.lastTokEnd, this.lastTokEndLoc);
+je.finishNode = function(e, n) {
+  return nt.call(this, e, n, this.lastTokEnd, this.lastTokEndLoc);
 };
-Ge.finishNodeAt = function(e, n, t, i) {
-  return et.call(this, e, n, t, i);
+je.finishNodeAt = function(e, n, t, i) {
+  return nt.call(this, e, n, t, i);
 };
-Ge.copyNode = function(e) {
-  var n = new Je(this, e.start, this.startLoc);
+je.copyNode = function(e) {
+  var n = new Qe(this, e.start, this.startLoc);
   for (var t in e)
     n[t] = e[t];
   return n;
 };
-var sr = "Berf Beria_Erfe Gara Garay Gukh Gurung_Khema Hrkt Katakana_Or_Hiragana Kawi Kirat_Rai Krai Nag_Mundari Nagm Ol_Onal Onao Sidetic Sidt Sunu Sunuwar Tai_Yo Tayo Todhri Todr Tolong_Siki Tols Tulu_Tigalari Tutg Unknown Zzzz", nt = "ASCII ASCII_Hex_Digit AHex Alphabetic Alpha Any Assigned Bidi_Control Bidi_C Bidi_Mirrored Bidi_M Case_Ignorable CI Cased Changes_When_Casefolded CWCF Changes_When_Casemapped CWCM Changes_When_Lowercased CWL Changes_When_NFKC_Casefolded CWKCF Changes_When_Titlecased CWT Changes_When_Uppercased CWU Dash Default_Ignorable_Code_Point DI Deprecated Dep Diacritic Dia Emoji Emoji_Component Emoji_Modifier Emoji_Modifier_Base Emoji_Presentation Extender Ext Grapheme_Base Gr_Base Grapheme_Extend Gr_Ext Hex_Digit Hex IDS_Binary_Operator IDSB IDS_Trinary_Operator IDST ID_Continue IDC ID_Start IDS Ideographic Ideo Join_Control Join_C Logical_Order_Exception LOE Lowercase Lower Math Noncharacter_Code_Point NChar Pattern_Syntax Pat_Syn Pattern_White_Space Pat_WS Quotation_Mark QMark Radical Regional_Indicator RI Sentence_Terminal STerm Soft_Dotted SD Terminal_Punctuation Term Unified_Ideograph UIdeo Uppercase Upper Variation_Selector VS White_Space space XID_Continue XIDC XID_Start XIDS", tt = nt + " Extended_Pictographic", it = tt, rt = it + " EBase EComp EMod EPres ExtPict", st = rt, ar = st, or = {
-  9: nt,
-  10: tt,
-  11: it,
-  12: rt,
-  13: st,
-  14: ar
-}, lr = "Basic_Emoji Emoji_Keycap_Sequence RGI_Emoji_Modifier_Sequence RGI_Emoji_Flag_Sequence RGI_Emoji_Tag_Sequence RGI_Emoji_ZWJ_Sequence RGI_Emoji", dr = {
+var hr = "Berf Beria_Erfe Gara Garay Gukh Gurung_Khema Hrkt Katakana_Or_Hiragana Kawi Kirat_Rai Krai Nag_Mundari Nagm Ol_Onal Onao Sidetic Sidt Sunu Sunuwar Tai_Yo Tayo Todhri Todr Tolong_Siki Tols Tulu_Tigalari Tutg Unknown Zzzz", tt = "ASCII ASCII_Hex_Digit AHex Alphabetic Alpha Any Assigned Bidi_Control Bidi_C Bidi_Mirrored Bidi_M Case_Ignorable CI Cased Changes_When_Casefolded CWCF Changes_When_Casemapped CWCM Changes_When_Lowercased CWL Changes_When_NFKC_Casefolded CWKCF Changes_When_Titlecased CWT Changes_When_Uppercased CWU Dash Default_Ignorable_Code_Point DI Deprecated Dep Diacritic Dia Emoji Emoji_Component Emoji_Modifier Emoji_Modifier_Base Emoji_Presentation Extender Ext Grapheme_Base Gr_Base Grapheme_Extend Gr_Ext Hex_Digit Hex IDS_Binary_Operator IDSB IDS_Trinary_Operator IDST ID_Continue IDC ID_Start IDS Ideographic Ideo Join_Control Join_C Logical_Order_Exception LOE Lowercase Lower Math Noncharacter_Code_Point NChar Pattern_Syntax Pat_Syn Pattern_White_Space Pat_WS Quotation_Mark QMark Radical Regional_Indicator RI Sentence_Terminal STerm Soft_Dotted SD Terminal_Punctuation Term Unified_Ideograph UIdeo Uppercase Upper Variation_Selector VS White_Space space XID_Continue XIDC XID_Start XIDS", it = tt + " Extended_Pictographic", rt = it, st = rt + " EBase EComp EMod EPres ExtPict", at = st, cr = at, ur = {
+  9: tt,
+  10: it,
+  11: rt,
+  12: st,
+  13: at,
+  14: cr
+}, mr = "Basic_Emoji Emoji_Keycap_Sequence RGI_Emoji_Modifier_Sequence RGI_Emoji_Flag_Sequence RGI_Emoji_Tag_Sequence RGI_Emoji_ZWJ_Sequence RGI_Emoji", gr = {
   9: "",
   10: "",
   11: "",
   12: "",
   13: "",
-  14: lr
-}, Bn = "Cased_Letter LC Close_Punctuation Pe Connector_Punctuation Pc Control Cc cntrl Currency_Symbol Sc Dash_Punctuation Pd Decimal_Number Nd digit Enclosing_Mark Me Final_Punctuation Pf Format Cf Initial_Punctuation Pi Letter L Letter_Number Nl Line_Separator Zl Lowercase_Letter Ll Mark M Combining_Mark Math_Symbol Sm Modifier_Letter Lm Modifier_Symbol Sk Nonspacing_Mark Mn Number N Open_Punctuation Ps Other C Other_Letter Lo Other_Number No Other_Punctuation Po Other_Symbol So Paragraph_Separator Zp Private_Use Co Punctuation P punct Separator Z Space_Separator Zs Spacing_Mark Mc Surrogate Cs Symbol S Titlecase_Letter Lt Unassigned Cn Uppercase_Letter Lu", at = "Adlam Adlm Ahom Anatolian_Hieroglyphs Hluw Arabic Arab Armenian Armn Avestan Avst Balinese Bali Bamum Bamu Bassa_Vah Bass Batak Batk Bengali Beng Bhaiksuki Bhks Bopomofo Bopo Brahmi Brah Braille Brai Buginese Bugi Buhid Buhd Canadian_Aboriginal Cans Carian Cari Caucasian_Albanian Aghb Chakma Cakm Cham Cham Cherokee Cher Common Zyyy Coptic Copt Qaac Cuneiform Xsux Cypriot Cprt Cyrillic Cyrl Deseret Dsrt Devanagari Deva Duployan Dupl Egyptian_Hieroglyphs Egyp Elbasan Elba Ethiopic Ethi Georgian Geor Glagolitic Glag Gothic Goth Grantha Gran Greek Grek Gujarati Gujr Gurmukhi Guru Han Hani Hangul Hang Hanunoo Hano Hatran Hatr Hebrew Hebr Hiragana Hira Imperial_Aramaic Armi Inherited Zinh Qaai Inscriptional_Pahlavi Phli Inscriptional_Parthian Prti Javanese Java Kaithi Kthi Kannada Knda Katakana Kana Kayah_Li Kali Kharoshthi Khar Khmer Khmr Khojki Khoj Khudawadi Sind Lao Laoo Latin Latn Lepcha Lepc Limbu Limb Linear_A Lina Linear_B Linb Lisu Lisu Lycian Lyci Lydian Lydi Mahajani Mahj Malayalam Mlym Mandaic Mand Manichaean Mani Marchen Marc Masaram_Gondi Gonm Meetei_Mayek Mtei Mende_Kikakui Mend Meroitic_Cursive Merc Meroitic_Hieroglyphs Mero Miao Plrd Modi Mongolian Mong Mro Mroo Multani Mult Myanmar Mymr Nabataean Nbat New_Tai_Lue Talu Newa Newa Nko Nkoo Nushu Nshu Ogham Ogam Ol_Chiki Olck Old_Hungarian Hung Old_Italic Ital Old_North_Arabian Narb Old_Permic Perm Old_Persian Xpeo Old_South_Arabian Sarb Old_Turkic Orkh Oriya Orya Osage Osge Osmanya Osma Pahawh_Hmong Hmng Palmyrene Palm Pau_Cin_Hau Pauc Phags_Pa Phag Phoenician Phnx Psalter_Pahlavi Phlp Rejang Rjng Runic Runr Samaritan Samr Saurashtra Saur Sharada Shrd Shavian Shaw Siddham Sidd SignWriting Sgnw Sinhala Sinh Sora_Sompeng Sora Soyombo Soyo Sundanese Sund Syloti_Nagri Sylo Syriac Syrc Tagalog Tglg Tagbanwa Tagb Tai_Le Tale Tai_Tham Lana Tai_Viet Tavt Takri Takr Tamil Taml Tangut Tang Telugu Telu Thaana Thaa Thai Thai Tibetan Tibt Tifinagh Tfng Tirhuta Tirh Ugaritic Ugar Vai Vaii Warang_Citi Wara Yi Yiii Zanabazar_Square Zanb", ot = at + " Dogra Dogr Gunjala_Gondi Gong Hanifi_Rohingya Rohg Makasar Maka Medefaidrin Medf Old_Sogdian Sogo Sogdian Sogd", lt = ot + " Elymaic Elym Nandinagari Nand Nyiakeng_Puachue_Hmong Hmnp Wancho Wcho", dt = lt + " Chorasmian Chrs Diak Dives_Akuru Khitan_Small_Script Kits Yezi Yezidi", ht = dt + " Cypro_Minoan Cpmn Old_Uyghur Ougr Tangsa Tnsa Toto Vithkuqi Vith", hr = ht + " " + sr, cr = {
-  9: at,
-  10: ot,
-  11: lt,
-  12: dt,
-  13: ht,
-  14: hr
-}, ct = {};
-function ur(e) {
-  var n = ct[e] = {
-    binary: Se(or[e] + " " + Bn),
-    binaryOfStrings: Se(dr[e]),
+  14: mr
+}, Tn = "Cased_Letter LC Close_Punctuation Pe Connector_Punctuation Pc Control Cc cntrl Currency_Symbol Sc Dash_Punctuation Pd Decimal_Number Nd digit Enclosing_Mark Me Final_Punctuation Pf Format Cf Initial_Punctuation Pi Letter L Letter_Number Nl Line_Separator Zl Lowercase_Letter Ll Mark M Combining_Mark Math_Symbol Sm Modifier_Letter Lm Modifier_Symbol Sk Nonspacing_Mark Mn Number N Open_Punctuation Ps Other C Other_Letter Lo Other_Number No Other_Punctuation Po Other_Symbol So Paragraph_Separator Zp Private_Use Co Punctuation P punct Separator Z Space_Separator Zs Spacing_Mark Mc Surrogate Cs Symbol S Titlecase_Letter Lt Unassigned Cn Uppercase_Letter Lu", ot = "Adlam Adlm Ahom Anatolian_Hieroglyphs Hluw Arabic Arab Armenian Armn Avestan Avst Balinese Bali Bamum Bamu Bassa_Vah Bass Batak Batk Bengali Beng Bhaiksuki Bhks Bopomofo Bopo Brahmi Brah Braille Brai Buginese Bugi Buhid Buhd Canadian_Aboriginal Cans Carian Cari Caucasian_Albanian Aghb Chakma Cakm Cham Cham Cherokee Cher Common Zyyy Coptic Copt Qaac Cuneiform Xsux Cypriot Cprt Cyrillic Cyrl Deseret Dsrt Devanagari Deva Duployan Dupl Egyptian_Hieroglyphs Egyp Elbasan Elba Ethiopic Ethi Georgian Geor Glagolitic Glag Gothic Goth Grantha Gran Greek Grek Gujarati Gujr Gurmukhi Guru Han Hani Hangul Hang Hanunoo Hano Hatran Hatr Hebrew Hebr Hiragana Hira Imperial_Aramaic Armi Inherited Zinh Qaai Inscriptional_Pahlavi Phli Inscriptional_Parthian Prti Javanese Java Kaithi Kthi Kannada Knda Katakana Kana Kayah_Li Kali Kharoshthi Khar Khmer Khmr Khojki Khoj Khudawadi Sind Lao Laoo Latin Latn Lepcha Lepc Limbu Limb Linear_A Lina Linear_B Linb Lisu Lisu Lycian Lyci Lydian Lydi Mahajani Mahj Malayalam Mlym Mandaic Mand Manichaean Mani Marchen Marc Masaram_Gondi Gonm Meetei_Mayek Mtei Mende_Kikakui Mend Meroitic_Cursive Merc Meroitic_Hieroglyphs Mero Miao Plrd Modi Mongolian Mong Mro Mroo Multani Mult Myanmar Mymr Nabataean Nbat New_Tai_Lue Talu Newa Newa Nko Nkoo Nushu Nshu Ogham Ogam Ol_Chiki Olck Old_Hungarian Hung Old_Italic Ital Old_North_Arabian Narb Old_Permic Perm Old_Persian Xpeo Old_South_Arabian Sarb Old_Turkic Orkh Oriya Orya Osage Osge Osmanya Osma Pahawh_Hmong Hmng Palmyrene Palm Pau_Cin_Hau Pauc Phags_Pa Phag Phoenician Phnx Psalter_Pahlavi Phlp Rejang Rjng Runic Runr Samaritan Samr Saurashtra Saur Sharada Shrd Shavian Shaw Siddham Sidd SignWriting Sgnw Sinhala Sinh Sora_Sompeng Sora Soyombo Soyo Sundanese Sund Syloti_Nagri Sylo Syriac Syrc Tagalog Tglg Tagbanwa Tagb Tai_Le Tale Tai_Tham Lana Tai_Viet Tavt Takri Takr Tamil Taml Tangut Tang Telugu Telu Thaana Thaa Thai Thai Tibetan Tibt Tifinagh Tfng Tirhuta Tirh Ugaritic Ugar Vai Vaii Warang_Citi Wara Yi Yiii Zanabazar_Square Zanb", lt = ot + " Dogra Dogr Gunjala_Gondi Gong Hanifi_Rohingya Rohg Makasar Maka Medefaidrin Medf Old_Sogdian Sogo Sogdian Sogd", dt = lt + " Elymaic Elym Nandinagari Nand Nyiakeng_Puachue_Hmong Hmnp Wancho Wcho", ht = dt + " Chorasmian Chrs Diak Dives_Akuru Khitan_Small_Script Kits Yezi Yezidi", ct = ht + " Cypro_Minoan Cpmn Old_Uyghur Ougr Tangsa Tnsa Toto Vithkuqi Vith", pr = ct + " " + hr, fr = {
+  9: ot,
+  10: lt,
+  11: dt,
+  12: ht,
+  13: ct,
+  14: pr
+}, ut = {};
+function br(e) {
+  var n = ut[e] = {
+    binary: Se(ur[e] + " " + Tn),
+    binaryOfStrings: Se(gr[e]),
     nonBinary: {
-      General_Category: Se(Bn),
-      Script: Se(cr[e])
+      General_Category: Se(Tn),
+      Script: Se(fr[e])
     }
   };
   n.nonBinary.Script_Extensions = n.nonBinary.Script, n.nonBinary.gc = n.nonBinary.General_Category, n.nonBinary.sc = n.nonBinary.Script, n.nonBinary.scx = n.nonBinary.Script_Extensions;
 }
-for (var nn = 0, Tn = [9, 10, 11, 12, 13, 14]; nn < Tn.length; nn += 1) {
-  var mr = Tn[nn];
-  ur(mr);
+for (var tn = 0, Cn = [9, 10, 11, 12, 13, 14]; tn < Cn.length; tn += 1) {
+  var kr = Cn[tn];
+  br(kr);
 }
-var I = ie.prototype, _e = function(n, t) {
+var R = ie.prototype, Xe = function(n, t) {
   this.parent = n, this.base = t || this;
 };
-_e.prototype.separatedFrom = function(n) {
+Xe.prototype.separatedFrom = function(n) {
   for (var t = this; t; t = t.parent)
     for (var i = n; i; i = i.parent)
       if (t.base === i.base && t !== i)
         return !0;
   return !1;
 };
-_e.prototype.sibling = function() {
-  return new _e(this.parent, this.base);
+Xe.prototype.sibling = function() {
+  return new Xe(this.parent, this.base);
 };
 var be = function(n) {
-  this.parser = n, this.validFlags = "gim" + (n.options.ecmaVersion >= 6 ? "uy" : "") + (n.options.ecmaVersion >= 9 ? "s" : "") + (n.options.ecmaVersion >= 13 ? "d" : "") + (n.options.ecmaVersion >= 15 ? "v" : ""), this.unicodeProperties = ct[n.options.ecmaVersion >= 14 ? 14 : n.options.ecmaVersion], this.source = "", this.flags = "", this.start = 0, this.switchU = !1, this.switchV = !1, this.switchN = !1, this.pos = 0, this.lastIntValue = 0, this.lastStringValue = "", this.lastAssertionIsQuantifiable = !1, this.numCapturingParens = 0, this.maxBackReference = 0, this.groupNames = /* @__PURE__ */ Object.create(null), this.backReferenceNames = [], this.branchID = null;
+  this.parser = n, this.validFlags = "gim" + (n.options.ecmaVersion >= 6 ? "uy" : "") + (n.options.ecmaVersion >= 9 ? "s" : "") + (n.options.ecmaVersion >= 13 ? "d" : "") + (n.options.ecmaVersion >= 15 ? "v" : ""), this.unicodeProperties = ut[n.options.ecmaVersion >= 14 ? 14 : n.options.ecmaVersion], this.source = "", this.flags = "", this.start = 0, this.switchU = !1, this.switchV = !1, this.switchN = !1, this.pos = 0, this.lastIntValue = 0, this.lastStringValue = "", this.lastAssertionIsQuantifiable = !1, this.numCapturingParens = 0, this.maxBackReference = 0, this.groupNames = /* @__PURE__ */ Object.create(null), this.backReferenceNames = [], this.branchID = null;
 };
 be.prototype.reset = function(n, t, i) {
   var r = i.indexOf("v") !== -1, a = i.indexOf("u") !== -1;
@@ -9749,22 +10490,22 @@ be.prototype.eatChars = function(n, t) {
   }
   return this.pos = i, !0;
 };
-I.validateRegExpFlags = function(e) {
+R.validateRegExpFlags = function(e) {
   for (var n = e.validFlags, t = e.flags, i = !1, r = !1, a = 0; a < t.length; a++) {
     var o = t.charAt(a);
     n.indexOf(o) === -1 && this.raise(e.start, "Invalid regular expression flag"), t.indexOf(o, a + 1) > -1 && this.raise(e.start, "Duplicate regular expression flag"), o === "u" && (i = !0), o === "v" && (r = !0);
   }
   this.options.ecmaVersion >= 15 && i && r && this.raise(e.start, "Invalid regular expression flag");
 };
-function pr(e) {
+function wr(e) {
   for (var n in e)
     return !0;
   return !1;
 }
-I.validateRegExpPattern = function(e) {
-  this.regexp_pattern(e), !e.switchN && this.options.ecmaVersion >= 9 && pr(e.groupNames) && (e.switchN = !0, this.regexp_pattern(e));
+R.validateRegExpPattern = function(e) {
+  this.regexp_pattern(e), !e.switchN && this.options.ecmaVersion >= 9 && wr(e.groupNames) && (e.switchN = !0, this.regexp_pattern(e));
 };
-I.regexp_pattern = function(e) {
+R.regexp_pattern = function(e) {
   e.pos = 0, e.lastIntValue = 0, e.lastStringValue = "", e.lastAssertionIsQuantifiable = !1, e.numCapturingParens = 0, e.maxBackReference = 0, e.groupNames = /* @__PURE__ */ Object.create(null), e.backReferenceNames.length = 0, e.branchID = null, this.regexp_disjunction(e), e.pos !== e.source.length && (e.eat(
     41
     /* ) */
@@ -9780,9 +10521,9 @@ I.regexp_pattern = function(e) {
     e.groupNames[i] || e.raise("Invalid named capture referenced");
   }
 };
-I.regexp_disjunction = function(e) {
+R.regexp_disjunction = function(e) {
   var n = this.options.ecmaVersion >= 16;
-  for (n && (e.branchID = new _e(e.branchID, null)), this.regexp_alternative(e); e.eat(
+  for (n && (e.branchID = new Xe(e.branchID, null)), this.regexp_alternative(e); e.eat(
     124
     /* | */
   ); )
@@ -9792,14 +10533,14 @@ I.regexp_disjunction = function(e) {
     /* { */
   ) && e.raise("Lone quantifier brackets");
 };
-I.regexp_alternative = function(e) {
+R.regexp_alternative = function(e) {
   for (; e.pos < e.source.length && this.regexp_eatTerm(e); )
     ;
 };
-I.regexp_eatTerm = function(e) {
+R.regexp_eatTerm = function(e) {
   return this.regexp_eatAssertion(e) ? (e.lastAssertionIsQuantifiable && this.regexp_eatQuantifier(e) && e.switchU && e.raise("Invalid quantifier"), !0) : (e.switchU ? this.regexp_eatAtom(e) : this.regexp_eatExtendedAtom(e)) ? (this.regexp_eatQuantifier(e), !0) : !1;
 };
-I.regexp_eatAssertion = function(e) {
+R.regexp_eatAssertion = function(e) {
   var n = e.pos;
   if (e.lastAssertionIsQuantifiable = !1, e.eat(
     94
@@ -9848,13 +10589,13 @@ I.regexp_eatAssertion = function(e) {
   }
   return e.pos = n, !1;
 };
-I.regexp_eatQuantifier = function(e, n) {
+R.regexp_eatQuantifier = function(e, n) {
   return n === void 0 && (n = !1), this.regexp_eatQuantifierPrefix(e, n) ? (e.eat(
     63
     /* ? */
   ), !0) : !1;
 };
-I.regexp_eatQuantifierPrefix = function(e, n) {
+R.regexp_eatQuantifierPrefix = function(e, n) {
   return e.eat(
     42
     /* * */
@@ -9866,7 +10607,7 @@ I.regexp_eatQuantifierPrefix = function(e, n) {
     /* ? */
   ) || this.regexp_eatBracedQuantifier(e, n);
 };
-I.regexp_eatBracedQuantifier = function(e, n) {
+R.regexp_eatBracedQuantifier = function(e, n) {
   var t = e.pos;
   if (e.eat(
     123
@@ -9885,13 +10626,13 @@ I.regexp_eatBracedQuantifier = function(e, n) {
   }
   return !1;
 };
-I.regexp_eatAtom = function(e) {
+R.regexp_eatAtom = function(e) {
   return this.regexp_eatPatternCharacters(e) || e.eat(
     46
     /* . */
   ) || this.regexp_eatReverseSolidusAtomEscape(e) || this.regexp_eatCharacterClass(e) || this.regexp_eatUncapturingGroup(e) || this.regexp_eatCapturingGroup(e);
 };
-I.regexp_eatReverseSolidusAtomEscape = function(e) {
+R.regexp_eatReverseSolidusAtomEscape = function(e) {
   var n = e.pos;
   if (e.eat(
     92
@@ -9903,7 +10644,7 @@ I.regexp_eatReverseSolidusAtomEscape = function(e) {
   }
   return !1;
 };
-I.regexp_eatUncapturingGroup = function(e) {
+R.regexp_eatUncapturingGroup = function(e) {
   var n = e.pos;
   if (e.eat(
     40
@@ -9927,8 +10668,8 @@ I.regexp_eatUncapturingGroup = function(e) {
             var o = this.regexp_eatModifiers(e);
             !t && !o && e.current() === 58 && e.raise("Invalid regular expression modifiers");
             for (var l = 0; l < o.length; l++) {
-              var d = o.charAt(l);
-              (o.indexOf(d, l + 1) > -1 || t.indexOf(d) > -1) && e.raise("Duplicate regular expression modifiers");
+              var h = o.charAt(l);
+              (o.indexOf(h, l + 1) > -1 || t.indexOf(h) > -1) && e.raise("Duplicate regular expression modifiers");
             }
           }
         }
@@ -9949,7 +10690,7 @@ I.regexp_eatUncapturingGroup = function(e) {
   }
   return !1;
 };
-I.regexp_eatCapturingGroup = function(e) {
+R.regexp_eatCapturingGroup = function(e) {
   if (e.eat(
     40
     /* ( */
@@ -9963,40 +10704,40 @@ I.regexp_eatCapturingGroup = function(e) {
   }
   return !1;
 };
-I.regexp_eatModifiers = function(e) {
-  for (var n = "", t = 0; (t = e.current()) !== -1 && gr(t); )
+R.regexp_eatModifiers = function(e) {
+  for (var n = "", t = 0; (t = e.current()) !== -1 && vr(t); )
     n += ke(t), e.advance();
   return n;
 };
-function gr(e) {
+function vr(e) {
   return e === 105 || e === 109 || e === 115;
 }
-I.regexp_eatExtendedAtom = function(e) {
+R.regexp_eatExtendedAtom = function(e) {
   return e.eat(
     46
     /* . */
   ) || this.regexp_eatReverseSolidusAtomEscape(e) || this.regexp_eatCharacterClass(e) || this.regexp_eatUncapturingGroup(e) || this.regexp_eatCapturingGroup(e) || this.regexp_eatInvalidBracedQuantifier(e) || this.regexp_eatExtendedPatternCharacter(e);
 };
-I.regexp_eatInvalidBracedQuantifier = function(e) {
+R.regexp_eatInvalidBracedQuantifier = function(e) {
   return this.regexp_eatBracedQuantifier(e, !0) && e.raise("Nothing to repeat"), !1;
 };
-I.regexp_eatSyntaxCharacter = function(e) {
+R.regexp_eatSyntaxCharacter = function(e) {
   var n = e.current();
-  return ut(n) ? (e.lastIntValue = n, e.advance(), !0) : !1;
+  return mt(n) ? (e.lastIntValue = n, e.advance(), !0) : !1;
 };
-function ut(e) {
+function mt(e) {
   return e === 36 || e >= 40 && e <= 43 || e === 46 || e === 63 || e >= 91 && e <= 94 || e >= 123 && e <= 125;
 }
-I.regexp_eatPatternCharacters = function(e) {
-  for (var n = e.pos, t = 0; (t = e.current()) !== -1 && !ut(t); )
+R.regexp_eatPatternCharacters = function(e) {
+  for (var n = e.pos, t = 0; (t = e.current()) !== -1 && !mt(t); )
     e.advance();
   return e.pos !== n;
 };
-I.regexp_eatExtendedPatternCharacter = function(e) {
+R.regexp_eatExtendedPatternCharacter = function(e) {
   var n = e.current();
   return n !== -1 && n !== 36 && !(n >= 40 && n <= 43) && n !== 46 && n !== 63 && n !== 91 && n !== 94 && n !== 124 ? (e.advance(), !0) : !1;
 };
-I.regexp_groupSpecifier = function(e) {
+R.regexp_groupSpecifier = function(e) {
   if (e.eat(
     63
     /* ? */
@@ -10014,7 +10755,7 @@ I.regexp_groupSpecifier = function(e) {
     n ? (t || (e.groupNames[e.lastStringValue] = [])).push(e.branchID) : e.groupNames[e.lastStringValue] = !0;
   }
 };
-I.regexp_eatGroupName = function(e) {
+R.regexp_eatGroupName = function(e) {
   if (e.lastStringValue = "", e.eat(
     60
     /* < */
@@ -10028,7 +10769,7 @@ I.regexp_eatGroupName = function(e) {
   }
   return !1;
 };
-I.regexp_eatRegExpIdentifierName = function(e) {
+R.regexp_eatRegExpIdentifierName = function(e) {
   if (e.lastStringValue = "", this.regexp_eatRegExpIdentifierStart(e)) {
     for (e.lastStringValue += ke(e.lastIntValue); this.regexp_eatRegExpIdentifierPart(e); )
       e.lastStringValue += ke(e.lastIntValue);
@@ -10036,24 +10777,24 @@ I.regexp_eatRegExpIdentifierName = function(e) {
   }
   return !1;
 };
-I.regexp_eatRegExpIdentifierStart = function(e) {
+R.regexp_eatRegExpIdentifierStart = function(e) {
   var n = e.pos, t = this.options.ecmaVersion >= 11, i = e.current(t);
-  return e.advance(t), i === 92 && this.regexp_eatRegExpUnicodeEscapeSequence(e, t) && (i = e.lastIntValue), fr(i) ? (e.lastIntValue = i, !0) : (e.pos = n, !1);
+  return e.advance(t), i === 92 && this.regexp_eatRegExpUnicodeEscapeSequence(e, t) && (i = e.lastIntValue), Sr(i) ? (e.lastIntValue = i, !0) : (e.pos = n, !1);
 };
-function fr(e) {
+function Sr(e) {
   return fe(e, !0) || e === 36 || e === 95;
 }
-I.regexp_eatRegExpIdentifierPart = function(e) {
+R.regexp_eatRegExpIdentifierPart = function(e) {
   var n = e.pos, t = this.options.ecmaVersion >= 11, i = e.current(t);
-  return e.advance(t), i === 92 && this.regexp_eatRegExpUnicodeEscapeSequence(e, t) && (i = e.lastIntValue), br(i) ? (e.lastIntValue = i, !0) : (e.pos = n, !1);
+  return e.advance(t), i === 92 && this.regexp_eatRegExpUnicodeEscapeSequence(e, t) && (i = e.lastIntValue), yr(i) ? (e.lastIntValue = i, !0) : (e.pos = n, !1);
 };
-function br(e) {
+function yr(e) {
   return ye(e, !0) || e === 36 || e === 95 || e === 8204 || e === 8205;
 }
-I.regexp_eatAtomEscape = function(e) {
+R.regexp_eatAtomEscape = function(e) {
   return this.regexp_eatBackReference(e) || this.regexp_eatCharacterClassEscape(e) || this.regexp_eatCharacterEscape(e) || e.switchN && this.regexp_eatKGroupName(e) ? !0 : (e.switchU && (e.current() === 99 && e.raise("Invalid unicode escape"), e.raise("Invalid escape")), !1);
 };
-I.regexp_eatBackReference = function(e) {
+R.regexp_eatBackReference = function(e) {
   var n = e.pos;
   if (this.regexp_eatDecimalEscape(e)) {
     var t = e.lastIntValue;
@@ -10065,7 +10806,7 @@ I.regexp_eatBackReference = function(e) {
   }
   return !1;
 };
-I.regexp_eatKGroupName = function(e) {
+R.regexp_eatKGroupName = function(e) {
   if (e.eat(
     107
     /* k */
@@ -10076,10 +10817,10 @@ I.regexp_eatKGroupName = function(e) {
   }
   return !1;
 };
-I.regexp_eatCharacterEscape = function(e) {
+R.regexp_eatCharacterEscape = function(e) {
   return this.regexp_eatControlEscape(e) || this.regexp_eatCControlLetter(e) || this.regexp_eatZero(e) || this.regexp_eatHexEscapeSequence(e) || this.regexp_eatRegExpUnicodeEscapeSequence(e, !1) || !e.switchU && this.regexp_eatLegacyOctalEscapeSequence(e) || this.regexp_eatIdentityEscape(e);
 };
-I.regexp_eatCControlLetter = function(e) {
+R.regexp_eatCControlLetter = function(e) {
   var n = e.pos;
   if (e.eat(
     99
@@ -10091,21 +10832,21 @@ I.regexp_eatCControlLetter = function(e) {
   }
   return !1;
 };
-I.regexp_eatZero = function(e) {
-  return e.current() === 48 && !Qe(e.lookahead()) ? (e.lastIntValue = 0, e.advance(), !0) : !1;
+R.regexp_eatZero = function(e) {
+  return e.current() === 48 && !$e(e.lookahead()) ? (e.lastIntValue = 0, e.advance(), !0) : !1;
 };
-I.regexp_eatControlEscape = function(e) {
+R.regexp_eatControlEscape = function(e) {
   var n = e.current();
   return n === 116 ? (e.lastIntValue = 9, e.advance(), !0) : n === 110 ? (e.lastIntValue = 10, e.advance(), !0) : n === 118 ? (e.lastIntValue = 11, e.advance(), !0) : n === 102 ? (e.lastIntValue = 12, e.advance(), !0) : n === 114 ? (e.lastIntValue = 13, e.advance(), !0) : !1;
 };
-I.regexp_eatControlLetter = function(e) {
+R.regexp_eatControlLetter = function(e) {
   var n = e.current();
-  return mt(n) ? (e.lastIntValue = n % 32, e.advance(), !0) : !1;
+  return gt(n) ? (e.lastIntValue = n % 32, e.advance(), !0) : !1;
 };
-function mt(e) {
+function gt(e) {
   return e >= 65 && e <= 90 || e >= 97 && e <= 122;
 }
-I.regexp_eatRegExpUnicodeEscapeSequence = function(e, n) {
+R.regexp_eatRegExpUnicodeEscapeSequence = function(e, n) {
   n === void 0 && (n = !1);
   var t = e.pos, i = n || e.switchU;
   if (e.eat(
@@ -10137,16 +10878,16 @@ I.regexp_eatRegExpUnicodeEscapeSequence = function(e, n) {
     ) && this.regexp_eatHexDigits(e) && e.eat(
       125
       /* } */
-    ) && kr(e.lastIntValue))
+    ) && zr(e.lastIntValue))
       return !0;
     i && e.raise("Invalid unicode escape"), e.pos = t;
   }
   return !1;
 };
-function kr(e) {
+function zr(e) {
   return e >= 0 && e <= 1114111;
 }
-I.regexp_eatIdentityEscape = function(e) {
+R.regexp_eatIdentityEscape = function(e) {
   if (e.switchU)
     return this.regexp_eatSyntaxCharacter(e) ? !0 : e.eat(
       47
@@ -10155,7 +10896,7 @@ I.regexp_eatIdentityEscape = function(e) {
   var n = e.current();
   return n !== 99 && (!e.switchN || n !== 107) ? (e.lastIntValue = n, e.advance(), !0) : !1;
 };
-I.regexp_eatDecimalEscape = function(e) {
+R.regexp_eatDecimalEscape = function(e) {
   e.lastIntValue = 0;
   var n = e.current();
   if (n >= 49 && n <= 57) {
@@ -10167,9 +10908,9 @@ I.regexp_eatDecimalEscape = function(e) {
   return !1;
 };
 var pt = 0, we = 1, ue = 2;
-I.regexp_eatCharacterClassEscape = function(e) {
+R.regexp_eatCharacterClassEscape = function(e) {
   var n = e.current();
-  if (wr(n))
+  if (xr(n))
     return e.lastIntValue = -1, e.advance(), we;
   var t = !1;
   if (e.switchU && this.options.ecmaVersion >= 9 && ((t = n === 80) || n === 112)) {
@@ -10187,10 +10928,10 @@ I.regexp_eatCharacterClassEscape = function(e) {
   }
   return pt;
 };
-function wr(e) {
+function xr(e) {
   return e === 100 || e === 68 || e === 115 || e === 83 || e === 119 || e === 87;
 }
-I.regexp_eatUnicodePropertyValueExpression = function(e) {
+R.regexp_eatUnicodePropertyValueExpression = function(e) {
   var n = e.pos;
   if (this.regexp_eatUnicodePropertyName(e) && e.eat(
     61
@@ -10208,38 +10949,38 @@ I.regexp_eatUnicodePropertyValueExpression = function(e) {
   }
   return pt;
 };
-I.regexp_validateUnicodePropertyNameAndValue = function(e, n, t) {
-  Fe(e.unicodeProperties.nonBinary, n) || e.raise("Invalid property name"), e.unicodeProperties.nonBinary[n].test(t) || e.raise("Invalid property value");
+R.regexp_validateUnicodePropertyNameAndValue = function(e, n, t) {
+  Pe(e.unicodeProperties.nonBinary, n) || e.raise("Invalid property name"), e.unicodeProperties.nonBinary[n].test(t) || e.raise("Invalid property value");
 };
-I.regexp_validateUnicodePropertyNameOrValue = function(e, n) {
+R.regexp_validateUnicodePropertyNameOrValue = function(e, n) {
   if (e.unicodeProperties.binary.test(n))
     return we;
   if (e.switchV && e.unicodeProperties.binaryOfStrings.test(n))
     return ue;
   e.raise("Invalid property name");
 };
-I.regexp_eatUnicodePropertyName = function(e) {
+R.regexp_eatUnicodePropertyName = function(e) {
   var n = 0;
-  for (e.lastStringValue = ""; gt(n = e.current()); )
+  for (e.lastStringValue = ""; ft(n = e.current()); )
     e.lastStringValue += ke(n), e.advance();
   return e.lastStringValue !== "";
 };
-function gt(e) {
-  return mt(e) || e === 95;
+function ft(e) {
+  return gt(e) || e === 95;
 }
-I.regexp_eatUnicodePropertyValue = function(e) {
+R.regexp_eatUnicodePropertyValue = function(e) {
   var n = 0;
-  for (e.lastStringValue = ""; vr(n = e.current()); )
+  for (e.lastStringValue = ""; Dr(n = e.current()); )
     e.lastStringValue += ke(n), e.advance();
   return e.lastStringValue !== "";
 };
-function vr(e) {
-  return gt(e) || Qe(e);
+function Dr(e) {
+  return ft(e) || $e(e);
 }
-I.regexp_eatLoneUnicodePropertyNameOrValue = function(e) {
+R.regexp_eatLoneUnicodePropertyNameOrValue = function(e) {
   return this.regexp_eatUnicodePropertyValue(e);
 };
-I.regexp_eatCharacterClass = function(e) {
+R.regexp_eatCharacterClass = function(e) {
   if (e.eat(
     91
     /* [ */
@@ -10255,10 +10996,10 @@ I.regexp_eatCharacterClass = function(e) {
   }
   return !1;
 };
-I.regexp_classContents = function(e) {
+R.regexp_classContents = function(e) {
   return e.current() === 93 ? we : e.switchV ? this.regexp_classSetExpression(e) : (this.regexp_nonEmptyClassRanges(e), we);
 };
-I.regexp_nonEmptyClassRanges = function(e) {
+R.regexp_nonEmptyClassRanges = function(e) {
   for (; this.regexp_eatClassAtom(e); ) {
     var n = e.lastIntValue;
     if (e.eat(
@@ -10270,7 +11011,7 @@ I.regexp_nonEmptyClassRanges = function(e) {
     }
   }
 };
-I.regexp_eatClassAtom = function(e) {
+R.regexp_eatClassAtom = function(e) {
   var n = e.pos;
   if (e.eat(
     92
@@ -10280,14 +11021,14 @@ I.regexp_eatClassAtom = function(e) {
       return !0;
     if (e.switchU) {
       var t = e.current();
-      (t === 99 || kt(t)) && e.raise("Invalid class escape"), e.raise("Invalid escape");
+      (t === 99 || wt(t)) && e.raise("Invalid class escape"), e.raise("Invalid escape");
     }
     e.pos = n;
   }
   var i = e.current();
   return i !== 93 ? (e.lastIntValue = i, e.advance(), !0) : !1;
 };
-I.regexp_eatClassEscape = function(e) {
+R.regexp_eatClassEscape = function(e) {
   var n = e.pos;
   if (e.eat(
     98
@@ -10309,7 +11050,7 @@ I.regexp_eatClassEscape = function(e) {
   }
   return this.regexp_eatCharacterClassEscape(e) || this.regexp_eatCharacterEscape(e);
 };
-I.regexp_classSetExpression = function(e) {
+R.regexp_classSetExpression = function(e) {
   var n = we, t;
   if (!this.regexp_eatClassSetRange(e)) if (t = this.regexp_eatClassSetOperand(e)) {
     t === ue && (n = ue);
@@ -10341,7 +11082,7 @@ I.regexp_classSetExpression = function(e) {
       t === ue && (n = ue);
     }
 };
-I.regexp_eatClassSetRange = function(e) {
+R.regexp_eatClassSetRange = function(e) {
   var n = e.pos;
   if (this.regexp_eatClassSetCharacter(e)) {
     var t = e.lastIntValue;
@@ -10356,10 +11097,10 @@ I.regexp_eatClassSetRange = function(e) {
   }
   return !1;
 };
-I.regexp_eatClassSetOperand = function(e) {
+R.regexp_eatClassSetOperand = function(e) {
   return this.regexp_eatClassSetCharacter(e) ? we : this.regexp_eatClassStringDisjunction(e) || this.regexp_eatNestedClass(e);
 };
-I.regexp_eatNestedClass = function(e) {
+R.regexp_eatNestedClass = function(e) {
   var n = e.pos;
   if (e.eat(
     91
@@ -10387,7 +11128,7 @@ I.regexp_eatNestedClass = function(e) {
   }
   return null;
 };
-I.regexp_eatClassStringDisjunction = function(e) {
+R.regexp_eatClassStringDisjunction = function(e) {
   var n = e.pos;
   if (e.eatChars(
     [92, 113]
@@ -10409,7 +11150,7 @@ I.regexp_eatClassStringDisjunction = function(e) {
   }
   return null;
 };
-I.regexp_classStringDisjunctionContents = function(e) {
+R.regexp_classStringDisjunctionContents = function(e) {
   for (var n = this.regexp_classString(e); e.eat(
     124
     /* | */
@@ -10417,12 +11158,12 @@ I.regexp_classStringDisjunctionContents = function(e) {
     this.regexp_classString(e) === ue && (n = ue);
   return n;
 };
-I.regexp_classString = function(e) {
+R.regexp_classString = function(e) {
   for (var n = 0; this.regexp_eatClassSetCharacter(e); )
     n++;
   return n === 1 ? we : ue;
 };
-I.regexp_eatClassSetCharacter = function(e) {
+R.regexp_eatClassSetCharacter = function(e) {
   var n = e.pos;
   if (e.eat(
     92
@@ -10433,26 +11174,26 @@ I.regexp_eatClassSetCharacter = function(e) {
       /* b */
     ) ? (e.lastIntValue = 8, !0) : (e.pos = n, !1);
   var t = e.current();
-  return t < 0 || t === e.lookahead() && Sr(t) || yr(t) ? !1 : (e.advance(), e.lastIntValue = t, !0);
+  return t < 0 || t === e.lookahead() && Ar(t) || Er(t) ? !1 : (e.advance(), e.lastIntValue = t, !0);
 };
-function Sr(e) {
+function Ar(e) {
   return e === 33 || e >= 35 && e <= 38 || e >= 42 && e <= 44 || e === 46 || e >= 58 && e <= 64 || e === 94 || e === 96 || e === 126;
 }
-function yr(e) {
+function Er(e) {
   return e === 40 || e === 41 || e === 45 || e === 47 || e >= 91 && e <= 93 || e >= 123 && e <= 125;
 }
-I.regexp_eatClassSetReservedPunctuator = function(e) {
+R.regexp_eatClassSetReservedPunctuator = function(e) {
   var n = e.current();
-  return xr(n) ? (e.lastIntValue = n, e.advance(), !0) : !1;
+  return Kr(n) ? (e.lastIntValue = n, e.advance(), !0) : !1;
 };
-function xr(e) {
+function Kr(e) {
   return e === 33 || e === 35 || e === 37 || e === 38 || e === 44 || e === 45 || e >= 58 && e <= 62 || e === 64 || e === 96 || e === 126;
 }
-I.regexp_eatClassControlLetter = function(e) {
+R.regexp_eatClassControlLetter = function(e) {
   var n = e.current();
-  return Qe(n) || n === 95 ? (e.lastIntValue = n % 32, e.advance(), !0) : !1;
+  return $e(n) || n === 95 ? (e.lastIntValue = n % 32, e.advance(), !0) : !1;
 };
-I.regexp_eatHexEscapeSequence = function(e) {
+R.regexp_eatHexEscapeSequence = function(e) {
   var n = e.pos;
   if (e.eat(
     120
@@ -10464,28 +11205,28 @@ I.regexp_eatHexEscapeSequence = function(e) {
   }
   return !1;
 };
-I.regexp_eatDecimalDigits = function(e) {
+R.regexp_eatDecimalDigits = function(e) {
   var n = e.pos, t = 0;
-  for (e.lastIntValue = 0; Qe(t = e.current()); )
+  for (e.lastIntValue = 0; $e(t = e.current()); )
     e.lastIntValue = 10 * e.lastIntValue + (t - 48), e.advance();
   return e.pos !== n;
 };
-function Qe(e) {
+function $e(e) {
   return e >= 48 && e <= 57;
 }
-I.regexp_eatHexDigits = function(e) {
+R.regexp_eatHexDigits = function(e) {
   var n = e.pos, t = 0;
-  for (e.lastIntValue = 0; ft(t = e.current()); )
-    e.lastIntValue = 16 * e.lastIntValue + bt(t), e.advance();
+  for (e.lastIntValue = 0; bt(t = e.current()); )
+    e.lastIntValue = 16 * e.lastIntValue + kt(t), e.advance();
   return e.pos !== n;
 };
-function ft(e) {
+function bt(e) {
   return e >= 48 && e <= 57 || e >= 65 && e <= 70 || e >= 97 && e <= 102;
 }
-function bt(e) {
+function kt(e) {
   return e >= 65 && e <= 70 ? 10 + (e - 65) : e >= 97 && e <= 102 ? 10 + (e - 97) : e - 48;
 }
-I.regexp_eatLegacyOctalEscapeSequence = function(e) {
+R.regexp_eatLegacyOctalEscapeSequence = function(e) {
   if (this.regexp_eatOctalDigit(e)) {
     var n = e.lastIntValue;
     if (this.regexp_eatOctalDigit(e)) {
@@ -10497,32 +11238,32 @@ I.regexp_eatLegacyOctalEscapeSequence = function(e) {
   }
   return !1;
 };
-I.regexp_eatOctalDigit = function(e) {
+R.regexp_eatOctalDigit = function(e) {
   var n = e.current();
-  return kt(n) ? (e.lastIntValue = n - 48, e.advance(), !0) : (e.lastIntValue = 0, !1);
+  return wt(n) ? (e.lastIntValue = n - 48, e.advance(), !0) : (e.lastIntValue = 0, !1);
 };
-function kt(e) {
+function wt(e) {
   return e >= 48 && e <= 55;
 }
-I.regexp_eatFixedHexDigits = function(e, n) {
+R.regexp_eatFixedHexDigits = function(e, n) {
   var t = e.pos;
   e.lastIntValue = 0;
   for (var i = 0; i < n; ++i) {
     var r = e.current();
-    if (!ft(r))
+    if (!bt(r))
       return e.pos = t, !1;
-    e.lastIntValue = 16 * e.lastIntValue + bt(r), e.advance();
+    e.lastIntValue = 16 * e.lastIntValue + kt(r), e.advance();
   }
   return !0;
 };
-var yn = function(n) {
-  this.type = n.type, this.value = n.value, this.start = n.start, this.end = n.end, n.options.locations && (this.loc = new Xe(n, n.startLoc, n.endLoc)), n.options.ranges && (this.range = [n.start, n.end]);
+var zn = function(n) {
+  this.type = n.type, this.value = n.value, this.start = n.start, this.end = n.end, n.options.locations && (this.loc = new Ye(n, n.startLoc, n.endLoc)), n.options.ranges && (this.range = [n.start, n.end]);
 }, W = ie.prototype;
 W.next = function(e) {
-  !e && this.type.keyword && this.containsEsc && this.raiseRecoverable(this.start, "Escape sequence in keyword " + this.type.keyword), this.options.onToken && this.options.onToken(new yn(this)), this.lastTokEnd = this.end, this.lastTokStart = this.start, this.lastTokEndLoc = this.endLoc, this.lastTokStartLoc = this.startLoc, this.nextToken();
+  !e && this.type.keyword && this.containsEsc && this.raiseRecoverable(this.start, "Escape sequence in keyword " + this.type.keyword), this.options.onToken && this.options.onToken(new zn(this)), this.lastTokEnd = this.end, this.lastTokStart = this.start, this.lastTokEndLoc = this.endLoc, this.lastTokStartLoc = this.startLoc, this.nextToken();
 };
 W.getToken = function() {
-  return this.next(), new yn(this);
+  return this.next(), new zn(this);
 };
 typeof Symbol < "u" && (W[Symbol.iterator] = function() {
   var e = this;
@@ -10560,7 +11301,7 @@ W.fullCharCodeAtPos = function() {
 W.skipBlockComment = function() {
   var e = this.options.onComment && this.curPosition(), n = this.pos, t = this.input.indexOf("*/", this.pos += 2);
   if (t === -1 && this.raise(this.pos - 2, "Unterminated comment"), this.pos = t + 2, this.options.locations)
-    for (var i = void 0, r = n; (i = jn(this.input, r, this.pos)) > -1; )
+    for (var i = void 0, r = n; (i = Un(this.input, r, this.pos)) > -1; )
       ++this.curLine, r = this.lineStart = i;
   this.options.onComment && this.options.onComment(
     !0,
@@ -10572,7 +11313,7 @@ W.skipBlockComment = function() {
   );
 };
 W.skipLineComment = function(e) {
-  for (var n = this.pos, t = this.options.onComment && this.curPosition(), i = this.input.charCodeAt(this.pos += e); this.pos < this.input.length && !Pe(i); )
+  for (var n = this.pos, t = this.options.onComment && this.curPosition(), i = this.input.charCodeAt(this.pos += e); this.pos < this.input.length && !Fe(i); )
     i = this.input.charCodeAt(++this.pos);
   this.options.onComment && this.options.onComment(
     !1,
@@ -10611,7 +11352,7 @@ W.skipSpace = function() {
         }
         break;
       default:
-        if (e > 8 && e < 14 || e >= 5760 && Un.test(String.fromCharCode(e)))
+        if (e > 8 && e < 14 || e >= 5760 && Zn.test(String.fromCharCode(e)))
           ++this.pos;
         else
           break e;
@@ -10806,18 +11547,18 @@ W.readRegexp = function() {
   this.containsEsc && this.unexpected(a);
   var l = this.regexpState || (this.regexpState = new be(this));
   l.reset(t, r, o), this.validateRegExpFlags(l), this.validateRegExpPattern(l);
-  var d = null;
+  var h = null;
   try {
-    d = new RegExp(r, o);
+    h = new RegExp(r, o);
   } catch {
   }
-  return this.finishToken(s.regexp, { pattern: r, flags: o, value: d });
+  return this.finishToken(s.regexp, { pattern: r, flags: o, value: h });
 };
 W.readInt = function(e, n, t) {
-  for (var i = this.options.ecmaVersion >= 12 && n === void 0, r = t && this.input.charCodeAt(this.pos) === 48, a = this.pos, o = 0, l = 0, d = 0, u = n ?? 1 / 0; d < u; ++d, ++this.pos) {
+  for (var i = this.options.ecmaVersion >= 12 && n === void 0, r = t && this.input.charCodeAt(this.pos) === 48, a = this.pos, o = 0, l = 0, h = 0, u = n ?? 1 / 0; h < u; ++h, ++this.pos) {
     var b = this.input.charCodeAt(this.pos), y = void 0;
     if (i && b === 95) {
-      r && this.raiseRecoverable(this.pos, "Numeric separator is not allowed in legacy octal numeric literals"), l === 95 && this.raiseRecoverable(this.pos, "Numeric separator must be exactly one underscore"), d === 0 && this.raiseRecoverable(this.pos, "Numeric separator is not allowed at the first of digits"), l = b;
+      r && this.raiseRecoverable(this.pos, "Numeric separator is not allowed in legacy octal numeric literals"), l === 95 && this.raiseRecoverable(this.pos, "Numeric separator must be exactly one underscore"), h === 0 && this.raiseRecoverable(this.pos, "Numeric separator is not allowed at the first of digits"), l = b;
       continue;
     }
     if (b >= 97 ? y = b - 97 + 10 : b >= 65 ? y = b - 65 + 10 : b >= 48 && b <= 57 ? y = b - 48 : y = 1 / 0, y >= e)
@@ -10826,17 +11567,17 @@ W.readInt = function(e, n, t) {
   }
   return i && l === 95 && this.raiseRecoverable(this.pos - 1, "Numeric separator is not allowed at the last of digits"), this.pos === a || n != null && this.pos - a !== n ? null : o;
 };
-function zr(e, n) {
+function Tr(e, n) {
   return n ? parseInt(e, 8) : parseFloat(e.replace(/_/g, ""));
 }
-function wt(e) {
+function vt(e) {
   return typeof BigInt != "function" ? null : BigInt(e.replace(/_/g, ""));
 }
 W.readRadixNumber = function(e) {
   var n = this.pos;
   this.pos += 2;
   var t = this.readInt(e);
-  return t == null && this.raise(this.start + 2, "Expected number in radix " + e), this.options.ecmaVersion >= 11 && this.input.charCodeAt(this.pos) === 110 ? (t = wt(this.input.slice(n, this.pos)), ++this.pos) : fe(this.fullCharCodeAtPos()) && this.raise(this.pos, "Identifier directly after number"), this.finishToken(s.num, t);
+  return t == null && this.raise(this.start + 2, "Expected number in radix " + e), this.options.ecmaVersion >= 11 && this.input.charCodeAt(this.pos) === 110 ? (t = vt(this.input.slice(n, this.pos)), ++this.pos) : fe(this.fullCharCodeAtPos()) && this.raise(this.pos, "Identifier directly after number"), this.finishToken(s.num, t);
 };
 W.readNumber = function(e) {
   var n = this.pos;
@@ -10845,11 +11586,11 @@ W.readNumber = function(e) {
   t && this.strict && this.raise(n, "Invalid number");
   var i = this.input.charCodeAt(this.pos);
   if (!t && !e && this.options.ecmaVersion >= 11 && i === 110) {
-    var r = wt(this.input.slice(n, this.pos));
+    var r = vt(this.input.slice(n, this.pos));
     return ++this.pos, fe(this.fullCharCodeAtPos()) && this.raise(this.pos, "Identifier directly after number"), this.finishToken(s.num, r);
   }
   t && /[89]/.test(this.input.slice(n, this.pos)) && (t = !1), i === 46 && !t && (++this.pos, this.readInt(10), i = this.input.charCodeAt(this.pos)), (i === 69 || i === 101) && !t && (i = this.input.charCodeAt(++this.pos), (i === 43 || i === 45) && ++this.pos, this.readInt(10) === null && this.raise(n, "Invalid number")), fe(this.fullCharCodeAtPos()) && this.raise(this.pos, "Identifier directly after number");
-  var a = zr(this.input.slice(n, this.pos), t);
+  var a = Tr(this.input.slice(n, this.pos), t);
   return this.finishToken(s.num, a);
 };
 W.readCodePoint = function() {
@@ -10868,17 +11609,17 @@ W.readString = function(e) {
     var i = this.input.charCodeAt(this.pos);
     if (i === e)
       break;
-    i === 92 ? (n += this.input.slice(t, this.pos), n += this.readEscapedChar(!1), t = this.pos) : i === 8232 || i === 8233 ? (this.options.ecmaVersion < 10 && this.raise(this.start, "Unterminated string constant"), ++this.pos, this.options.locations && (this.curLine++, this.lineStart = this.pos)) : (Pe(i) && this.raise(this.start, "Unterminated string constant"), ++this.pos);
+    i === 92 ? (n += this.input.slice(t, this.pos), n += this.readEscapedChar(!1), t = this.pos) : i === 8232 || i === 8233 ? (this.options.ecmaVersion < 10 && this.raise(this.start, "Unterminated string constant"), ++this.pos, this.options.locations && (this.curLine++, this.lineStart = this.pos)) : (Fe(i) && this.raise(this.start, "Unterminated string constant"), ++this.pos);
   }
   return n += this.input.slice(t, this.pos++), this.finishToken(s.string, n);
 };
-var vt = {};
+var St = {};
 W.tryReadTemplateToken = function() {
   this.inTemplateElement = !0;
   try {
     this.readTmplToken();
   } catch (e) {
-    if (e === vt)
+    if (e === St)
       this.readInvalidTemplateToken();
     else
       throw e;
@@ -10887,7 +11628,7 @@ W.tryReadTemplateToken = function() {
 };
 W.invalidStringToken = function(e, n) {
   if (this.inTemplateElement && this.options.ecmaVersion >= 9)
-    throw vt;
+    throw St;
   this.raise(e, n);
 };
 W.readTmplToken = function() {
@@ -10898,7 +11639,7 @@ W.readTmplToken = function() {
       return this.pos === this.start && (this.type === s.template || this.type === s.invalidTemplate) ? t === 36 ? (this.pos += 2, this.finishToken(s.dollarBraceL)) : (++this.pos, this.finishToken(s.backQuote)) : (e += this.input.slice(n, this.pos), this.finishToken(s.template, e));
     if (t === 92)
       e += this.input.slice(n, this.pos), e += this.readEscapedChar(!0), n = this.pos;
-    else if (Pe(t)) {
+    else if (Fe(t)) {
       switch (e += this.input.slice(n, this.pos), ++this.pos, t) {
         case 13:
           this.input.charCodeAt(this.pos) === 10 && ++this.pos;
@@ -10993,7 +11734,7 @@ W.readEscapedChar = function(e) {
           e ? "Octal literal in template string" : "Octal literal in strict mode"
         ), String.fromCharCode(r);
       }
-      return Pe(n) ? (this.options.locations && (this.lineStart = this.pos, ++this.curLine), "") : String.fromCharCode(n);
+      return Fe(n) ? (this.options.locations && (this.lineStart = this.pos, ++this.curLine), "") : String.fromCharCode(n);
   }
 };
 W.readHexChar = function(e) {
@@ -11020,33 +11761,33 @@ W.readWord1 = function() {
 };
 W.readWord = function() {
   var e = this.readWord1(), n = s.name;
-  return this.keywords.test(e) && (n = fn[e]), this.finishToken(n, e);
+  return this.keywords.test(e) && (n = bn[e]), this.finishToken(n, e);
 };
-var Dr = "8.17.0";
+var Cr = "8.17.0";
 ie.acorn = {
   Parser: ie,
-  version: Dr,
-  defaultOptions: ln,
-  Position: Le,
-  SourceLocation: Xe,
-  getLineInfo: Zn,
-  Node: Je,
-  TokenType: H,
+  version: Cr,
+  defaultOptions: dn,
+  Position: Ve,
+  SourceLocation: Ye,
+  getLineInfo: Wn,
+  Node: Qe,
+  TokenType: q,
   tokTypes: s,
-  keywordTypes: fn,
-  TokContext: ge,
+  keywordTypes: bn,
+  TokContext: pe,
   tokContexts: Q,
   isIdentifierChar: ye,
   isIdentifierStart: fe,
-  Token: yn,
-  isNewLine: Pe,
+  Token: zn,
+  isNewLine: Fe,
   lineBreak: le,
-  lineBreakG: Xi,
-  nonASCIIwhitespace: Un
+  lineBreakG: Qi,
+  nonASCIIwhitespace: Zn
 };
-const Te = Object.freeze({ sourceBytes: 32768, tokens: 8192, statements: 256, depth: 32, expandedNodes: 4096, estimatedFaces: 2e5, repeat: 64 }), Ar = 'require [list|check] | require size x|y|z max|min <mm> ["body"] | require volume|mass max|min <value> ["body"] | require clearance "A" "B" [sideways|along x|y|z] max|min <mm> | require hole "body" face <name>|at X,Y,Z max|min <mm> | require param <name> max|min <value> | require set <number> max|min <value> | require remove <number> [--note "text"]', Er = 'joint kinds | joint list | joint add <snap-fit|twist-lock|hinge|dovetail|finger|half-lap> "first" ["second"] at X,Y,Z normal X,Y,Z [along X,Y,Z] [name "name"] [play <mm>] [<parameter> <value>]… | joint set "joint" [play <mm>] <parameter> <value>… | joint check "joint" | joint remove "joint" | joint coupon "joint"|<kind> [around <mm>]', Br = 'printer [list] | printer fits | printer add "name" [material <name>] [nozzle <mm>] [from generic-pla|bambu-a1-pla] | printer use "name"|none | printer remove "name" | printer set "fit" <mm> [measured|by-hand|assumed] | printer coupon "fit" [around <mm>] | printer pick "fit" <mm>', Tr = new Float64Array(1);
-new Uint32Array(Tr.buffer);
-const Cr = 'repair ["name"|id ...]', Kr = 'estimate [all|"name"|id ...] [walls <n>] [infill <%>] [layer <mm>] [top <n>] [bottom <n>] [density <g/cm³>]', Y = (e, n, t, i, r) => ({ id: e, title: { en: n, de: t }, group: i, source: r.replace(/;\s*/g, `;
+const Br = new Float64Array(1);
+new Uint32Array(Br.buffer);
+const Fr = 'repair ["name"|id ...]', Pr = 'estimate [all|"name"|id ...] [walls <n>] [infill <%>] [layer <mm>] [top <n>] [bottom <n>] [density <g/cm³>]', Y = (e, n, t, i, r) => ({ id: e, title: { en: n, de: t }, group: i, source: r.replace(/;\s*/g, `;
 `).replace(/,\s*(?=(?:box|cylinder|sphere|move|rotate|scale|union|subtract|intersect|repeat)\()/g, `,
   `).trim() + `
 ` });
@@ -11086,6 +11827,111 @@ Object.freeze([
   Y("cross-brace", "Cross brace", "Kreuzstrebe", "booleans", "return union(rotate([0,0,45],box(60,8,5)),rotate([0,0,-45],box(60,8,5)));"),
   Y("forward-references", "Named dependencies", "Benannte Abhängigkeiten", "basics", "param height:mm=width/2; param width:mm=30; let result=union(base,post); let base=box(width,width,4); let post=move([0,0,height/2],cylinder(5,height)); return result;")
 ]);
+const Re = (e, n) => Object.entries(n).map(([t, i]) => ({ name: t, kind: e, args: i }));
+Object.freeze([
+  ...Re("solid", {
+    box: "width, depth, height",
+    cylinder: "radius, height[, segments]",
+    sphere: "radius[, segments]",
+    frustum: "bottom, top, height[, segments]",
+    torus: "radius, tube[, tubeSegments, segments, tubeAngle, sweep, start]",
+    ellipsoid: "rx, ry, rz[, segments]",
+    roundedCylinder: "radius, height, round[, segments]",
+    ellipticFrustum: "bottomX, bottomY, topX, topY, height[, segments, start, end, angularSegments]",
+    extrude: "height, [[x, y], …]",
+    extrudeProfile: "height, profile[, twist, steps, topScaleX, topScaleY]",
+    revolve: "profile[, angle, segments]",
+    sweep: "profile, [[x, y, z], arc(via, to), …][, {twist: 0, scale: 1, segments: 96}]",
+    thread: 'diameter, pitch, length[, {type: "external", hand: "right", clearance: 0, ends: "both", segments: 72}]',
+    coil: 'profile, radius, pitch, turns[, {endRadius: 5, hand: "right", segments: 72}]',
+    rib: "body, [[x, y, z], arc(via, to), …], thickness[, {direction: [0, 0, -1], draft: 0}]",
+    loft: '[[[x, y, z], …], …][, {pairing: "closest"}]',
+    smoothLoft: '[[[x, y, z], …], …][, {pairing: "closest"}]',
+    polyhedron: "[[x, y, z], …], [[i, j, k], …]",
+    union: "a, b, …",
+    subtract: "base, cut, …",
+    intersect: "a, b, …",
+    hull: "a, …",
+    minkowski: "a, b, …",
+    move: "[x, y, z], shape",
+    rotate: "[x, y, z], shape",
+    scale: "[x, y, z], shape",
+    mirror: "[x, y, z], shape",
+    axisRotate: "[x, y, z], angle, shape",
+    resize: "[x, y, z][, [autoX, autoY, autoZ]], shape",
+    affine: "[12 numbers], shape",
+    repeat: "count, [dx, dy, dz], shape",
+    fillet: "radius, shape[, [edges]]",
+    chamfer: "size, shape[, [edges]]",
+    shell: "wall, shape[, face]",
+    choose: "condition, a, b",
+    forRange: "i, start, end, step, shape",
+    forValues: "i, [values], shape",
+    assertShape: "condition, shape",
+    assertCode: 'condition, "message", shape',
+    empty: ""
+  }),
+  ...Re("profile", {
+    circle2d: "radius[, segments]",
+    rectangle2d: "width, depth[, center]",
+    polygon2d: "[[x, y], …][, [paths]]",
+    polygonGenerated2d: "points[, [paths]]",
+    path2d: "[[x, y], arc([via], [to]), …][, segments]",
+    text2d: '"text", size[, "sans", "left", "baseline", spacing, curveSteps]',
+    spurGear2d: "module, teeth[, pressureAngle, backlash]",
+    internalSpurGear2d: "module, teeth[, pressureAngle, backlash]",
+    union2d: "a, b, …",
+    subtract2d: "base, cut, …",
+    intersect2d: "a, b, …",
+    hull2d: "a, …",
+    minkowski2d: "a, b, …",
+    move2d: "x, y, profile",
+    rotate2d: "angle, profile",
+    scale2d: "x, y, profile",
+    affine2d: "a, b, tx, c, d, ty, profile",
+    resize2d: "width, depth, autoX, autoY, profile",
+    offset2d: "distance, round, segments, profile",
+    choose2d: "condition, a, b",
+    forRange2d: "i, start, end, step, profile",
+    forValues2d: "i, [values], profile",
+    assert2d: 'condition, "message", profile'
+  }),
+  ...Re("points", { point: "x, y", pointRange: "i, start, end, step, points", pointValues: "i, [values], points", pointConcat: "points, …", pointChoose: "condition, a, b" }),
+  ...Re("value", {
+    sin: "angle",
+    cos: "angle",
+    tan: "angle",
+    asin: "x",
+    acos: "x",
+    atan: "x",
+    atan2: "y, x",
+    sqrt: "x",
+    pow: "x, y",
+    exp: "x",
+    ln: "x",
+    log: "x",
+    abs: "x",
+    floor: "x",
+    ceil: "x",
+    round: "x",
+    min: "a, …",
+    max: "a, …",
+    minRange: "i, start, end, step[, condition], value",
+    maxRange: "i, start, end, step[, condition], value",
+    sumRange: "i, start, end, step, value",
+    filterAt: "i, start, end, step, condition, index",
+    pick: "index, a, …",
+    rangeAt: "start, end, step, index",
+    rangeCount: "start, end, step",
+    randomValue: "min, max, seed, index",
+    assertValue: 'condition, value[, "message"]',
+    isNumber: "x",
+    isBoolean: "x",
+    formatLength: "x",
+    formatLengthSCAD: "x"
+  }),
+  ...Re("part", { arc: "[x, y, z], [x, y, z]", formatText: '"text", value, …', formatSCAD: '"text", value, …' })
+]);
 Object.freeze({
   files: Te.statements,
   includes: Te.tokens,
@@ -11107,108 +11953,119 @@ jscad primitives booleans transforms extrusions hulls geometries geom2 geom3 cub
 (() => {
   const e = [];
   for (let l = 0; l < 32; l++) {
-    const d = l / 32 * 2 * Math.PI;
-    e.push([16 * Math.sin(d) ** 3, 13 * Math.cos(d) - 5 * Math.cos(2 * d) - 2 * Math.cos(3 * d) - Math.cos(4 * d)]);
+    const h = l / 32 * 2 * Math.PI;
+    e.push([16 * Math.sin(h) ** 3, 13 * Math.cos(h) - 5 * Math.cos(2 * h) - 2 * Math.cos(3 * h) - Math.cos(4 * h)]);
   }
   const n = e.map((l) => l[0]), t = e.map((l) => l[1]), i = Math.max(...n) - Math.min(...n), r = Math.max(...t) - Math.min(...t), a = (Math.max(...t) + Math.min(...t)) / 2, o = Math.max(i, r);
-  return e.map(([l, d]) => [l / o, (d - a) / o]).reverse();
+  return e.map(([l, h]) => [l / o, (h - a) / o]).reverse();
 })();
-const h = (e, n, t = {}) => ({ name: e, kind: n, ...t }), Ie = (e) => h(e, "point", { optional: !0, plane: "XY" }), Cn = [
-  { name: "help", aliases: ["?"], description: "Command help", usage: "help [command]", category: "terminal", editsModel: !1, arguments: [h("command", "command", { optional: !0 })], headless: !0 },
+const d = (e, n, t = {}) => ({ name: e, kind: n, ...t }), Le = (e) => d(e, "point", { optional: !0, plane: "XY" }), Bn = [
+  { name: "help", aliases: ["?"], description: "Command help", usage: "help [command]", category: "terminal", editsModel: !1, arguments: [d("command", "command", { optional: !0 })], headless: !0 },
   { name: "list", aliases: ["ls"], description: "List objects and sketches", usage: "list", category: "terminal", editsModel: !1, arguments: [], headless: !0 },
   { name: "clear", aliases: ["cls"], description: "Clear the terminal transcript", usage: "clear", category: "terminal", editsModel: !1, arguments: [] },
-  { name: "alias", aliases: [], description: "List, inspect or define a custom command alias", usage: "alias [name [command]]", category: "terminal", editsModel: !1, arguments: [h("name", "alias", { optional: !0 }), h("command", "command", { optional: !0 })] },
-  { name: "unalias", aliases: [], description: "Remove a custom command alias", usage: "unalias <name>", category: "terminal", editsModel: !1, arguments: [h("name", "alias")] },
+  { name: "alias", aliases: [], description: "List, inspect or define a custom command alias", usage: "alias [name [command]]", category: "terminal", editsModel: !1, arguments: [d("name", "alias", { optional: !0 }), d("command", "command", { optional: !0 })] },
+  { name: "unalias", aliases: [], description: "Remove a custom command alias", usage: "unalias <name>", category: "terminal", editsModel: !1, arguments: [d("name", "alias")] },
   { name: "repeat", aliases: [], description: "Repeat the last command or script", usage: "repeat", category: "terminal", editsModel: !0, arguments: [] },
-  { name: "box", aliases: ["b"], description: "Create a box", usage: "box [width,depth,height] [center]", category: "create", editsModel: !0, arguments: [h("size", "vector", { min: 0.01, max: 1e5 }), h("center", "point", { optional: !0 })], headless: !0 },
-  { name: "sphere", aliases: ["sp"], description: "Create a sphere", usage: "sphere [radius] [center]", category: "create", editsModel: !0, arguments: [h("radius", "number", { min: 0.01, max: 5e4 }), h("center", "point", { optional: !0 })], headless: !0 },
-  { name: "cylinder", aliases: ["cyl"], description: "Create a cylinder", usage: "cylinder [radius] [height] [center]", category: "create", editsModel: !0, arguments: [h("radius", "number", { min: 0.01, max: 5e4 }), h("height", "number", { min: 0.01, max: 1e5 }), h("center", "point", { optional: !0 })], headless: !0 },
-  { name: "text", aliases: [], description: "Create extruded 3D text using the built-in font engine", usage: 'text "<label>" [size] [height] [--font sans|serif|mono] [--name "name"]', category: "create", editsModel: !0, arguments: [h("label", "keyword"), h("size", "number", { optional: !0, min: 0.5, max: 5e3 }), h("height", "number", { optional: !0, min: 0.5, max: 5e3 })], headless: !0 },
-  { name: "convert-solid", aliases: ["mesh-to-solid"], description: "Convert a flat Z-prismatic imported triangle mesh into an editable sketch + extrusion solid", usage: 'convert-solid ["name"|id]', category: "feature", editsModel: !0, arguments: [h("target", "bodies", { optional: !0 })], headless: !0 },
-  { name: "loft", aliases: [], description: "Loft a solid across two or more closed sketches at ascending Z heights", usage: 'loft "Sketch1" "Sketch2" ["Sketch3" …] [--step <mm> | --heights z0,z1,…] [--smooth] [--name "name"]', category: "feature", editsModel: !0, arguments: [h("sketches", "sketch", { repeated: !0 })], headless: !0 },
-  { name: "sweep-path", aliases: [], description: "Sweep a closed profile sketch along a path sketch into a solid", usage: 'sweep-path "ProfileSketch" "PathSketch" [--steps <n>] [--name "name"]', category: "feature", editsModel: !0, arguments: [h("profile", "sketch"), h("path", "sketch")], headless: !0 },
-  { name: "datum-plane", aliases: [], description: "Create, list or delete reusable offset/angled datum planes for sketches", usage: 'datum-plane add <XY|XZ|YZ> [--offset <mm>] [--tilt-x <deg>] [--tilt-y <deg>] [--tilt-z <deg>] [--name "name"] | datum-plane list | datum-plane delete <name|id>', category: "feature", editsModel: !0, arguments: [h("action", "keyword")], headless: !0 },
-  { name: "step", aliases: [], description: "List, suppress/unsuppress, or reorder wrapper steps on a body feature timeline", usage: 'step list ["body"] | step suppress <stepId> | step unsuppress <stepId> | step move <stepId> <earlier|later>', category: "feature", editsModel: !0, arguments: [h("action", "keyword")], headless: !0 },
-  { name: "project-sketch", aliases: [], description: "Project a closed master sketch onto another plane or datum plane with optional clearance offset", usage: 'project-sketch <sketch> <XY|XZ|YZ|datum> [--offset <mm>] [--extrude <mm>] [--name "name"]', category: "feature", editsModel: !0, arguments: [h("sketch", "sketch"), h("plane", "keyword")], headless: !0 },
-  { name: "extrude-sketch", aliases: [], description: "Create a new extrusion body sharing an existing master sketch", usage: "extrude-sketch <sketch> <distance> [--symmetric]", category: "feature", editsModel: !0, arguments: [h("sketch", "sketch"), h("distance", "number")], headless: !0 },
+  { name: "box", aliases: ["b"], description: "Create a box", usage: "box [width,depth,height] [center]", category: "create", editsModel: !0, arguments: [d("size", "vector", { min: 0.01, max: 1e5 }), d("center", "point", { optional: !0 })], headless: !0 },
+  { name: "sphere", aliases: ["sp"], description: "Create a sphere", usage: "sphere [radius] [center]", category: "create", editsModel: !0, arguments: [d("radius", "number", { min: 0.01, max: 5e4 }), d("center", "point", { optional: !0 })], headless: !0 },
+  { name: "cylinder", aliases: ["cyl"], description: "Create a cylinder", usage: "cylinder [radius] [height] [center]", category: "create", editsModel: !0, arguments: [d("radius", "number", { min: 0.01, max: 5e4 }), d("height", "number", { min: 0.01, max: 1e5 }), d("center", "point", { optional: !0 })], headless: !0 },
+  { name: "text", aliases: [], description: "Create extruded 3D text using the built-in font engine", usage: 'text "<label>" [size] [height] [--font sans|serif|mono] [--name "name"]', category: "create", editsModel: !0, arguments: [d("label", "keyword"), d("size", "number", { optional: !0, min: 0.5, max: 5e3 }), d("height", "number", { optional: !0, min: 0.5, max: 5e3 })], headless: !0 },
+  { name: "convert-solid", aliases: ["mesh-to-solid"], description: "Convert a flat Z-prismatic imported triangle mesh into an editable sketch + extrusion solid", usage: 'convert-solid ["name"|id]', category: "feature", editsModel: !0, arguments: [d("target", "bodies", { optional: !0 })], headless: !0 },
+  { name: "loft", aliases: [], description: "Loft a solid across two or more closed sketches at ascending Z heights", usage: 'loft "Sketch1" "Sketch2" ["Sketch3" …] [--step <mm> | --heights z0,z1,…] [--smooth] [--name "name"]', category: "feature", editsModel: !0, arguments: [d("sketches", "sketch", { repeated: !0 })], headless: !0 },
+  { name: "loft-through", aliases: [], description: "Loft through closed sketches where they lie, along guide curves, square to the first and last sketch, or closed into a ring; the loft follows its sketches", usage: 'loft-through [edit "Loft"] "Sketch1" [--offset <mm>] "Sketch2" … [--guide "Path"] … [--start <strength>] [--end <strength>] [--straight] [--ring] [--name "name"]', category: "feature", editsModel: !0, arguments: [d("sketches", "sketch", { repeated: !0 })], headless: !0, kernel: "exact" },
+  { name: "sweep-path", aliases: [], description: "Sweep a closed profile sketch along a path sketch into a solid", usage: 'sweep-path [edit "Sweep"] "ProfileSketch" "PathSketch" [--twist <deg>] [--scale <factor>] [--name "name"]', category: "feature", editsModel: !0, arguments: [d("profile", "sketch"), d("path", "sketch")], headless: !0 },
+  { name: "pipe", aliases: [], description: "Make a round pipe or rod along a path sketch", usage: 'pipe [edit "Pipe"] "PathSketch" <diameter mm> [--wall <mm>] [--name "name"]', category: "feature", editsModel: !0, arguments: [d("path", "sketch"), d("diameter", "number", { min: 0.02, max: 1e5 })], headless: !0 },
+  { name: "thread", aliases: ["screw-thread"], description: "Model an ISO metric screw thread: a threaded rod, or the thread in a hole, with a gap for printing", usage: 'thread <M8|M8x1|8x1.25> <length|through <thickness>> [internal] [left] [gap <mm>] [ends both|start|end|none] [at X,Y,Z] [axis X,Y,Z] [in body] [--name "name"]', category: "create", editsModel: !0, arguments: [d("size", "keyword"), d("length", "number", { optional: !0, min: 0.05, max: 1e5 })], headless: !0 },
+  { name: "coil", aliases: ["helix", "spring"], description: "Make a spring: a round or flat wire wound about an axis, straight or tapered", usage: 'coil <radius> wire <mm|WxH> turns <n> pitch <mm>|height <mm> [end <radius>] [left] [at X,Y,Z] [axis X,Y,Z] [--name "name"]', category: "create", editsModel: !0, arguments: [d("radius", "number", { min: 0.01, max: 1e5 })], headless: !0 },
+  { name: "rib", aliases: ["web", "gusset"], description: "Make a rib: a wall along an open sketch line that runs on to the walls of a body and becomes part of it", usage: 'rib ["body"|id] "Line sketch" <thickness> [back|front|left|right] [draft <degrees>] [--name "name"]', category: "feature", editsModel: !0, arguments: [d("targets", "bodies", { optional: !0 }), d("line", "sketch"), d("thickness", "number", { min: 0.01, max: 1e5 }), d("side", "keyword", { optional: !0, values: ["back", "front", "left", "right"] })], headless: !0 },
+  { name: "datum-plane", aliases: [], description: "Create, list or delete reusable offset/angled datum planes for sketches", usage: 'datum-plane add <XY|XZ|YZ> [--offset <mm>] [--tilt-x <deg>] [--tilt-y <deg>] [--tilt-z <deg>] [--name "name"] | datum-plane list | datum-plane delete <name|id>', category: "feature", editsModel: !0, arguments: [d("action", "keyword")], headless: !0 },
+  { name: "step", aliases: [], description: "List, suppress/unsuppress, or reorder wrapper steps on a body feature timeline", usage: 'step list ["body"] | step suppress <stepId> | step unsuppress <stepId> | step move <stepId> <earlier|later|to <number>>', category: "feature", editsModel: !0, arguments: [d("action", "keyword")], headless: !0 },
+  { name: "project-sketch", aliases: [], description: "Project a closed master sketch onto another plane or datum plane with optional clearance offset", usage: 'project-sketch <sketch> <XY|XZ|YZ|datum> [--offset <mm>] [--extrude <mm>] [--name "name"]', category: "feature", editsModel: !0, arguments: [d("sketch", "sketch"), d("plane", "keyword")], headless: !0 },
+  { name: "extrude-sketch", aliases: [], description: "Create a new extrusion body sharing an existing master sketch", usage: "extrude-sketch <sketch> <distance> [--symmetric]", category: "feature", editsModel: !0, arguments: [d("sketch", "sketch"), d("distance", "number")], headless: !0 },
   { name: "review", aliases: [], description: "Run a read-only structural health check of the current model (stale exact features, open sheets, meshes, suppressed steps, unused sketches/datums)", usage: "review", category: "analysis", editsModel: !1, arguments: [], headless: !0 },
-  { name: "line", aliases: ["l"], description: "Draw an XY sketch line", usage: "line [start] [end]", category: "sketch", editsModel: !0, arguments: [{ ...Ie("start"), optional: !1 }, { ...Ie("end"), optional: !1 }], headless: !0 },
-  { name: "rectangle", aliases: ["rect"], description: "Draw an XY sketch rectangle", usage: "rectangle [corner] [opposite]", category: "sketch", editsModel: !0, arguments: [{ ...Ie("corner"), optional: !1 }, { ...Ie("opposite"), optional: !1 }], headless: !0 },
-  { name: "circle", aliases: ["c"], description: "Draw an XY sketch circle", usage: "circle [center] [radius]", category: "sketch", editsModel: !0, arguments: [{ ...Ie("center"), optional: !1 }, h("radius", "number", { min: 0.01, max: 1e5 })], headless: !0 },
-  { name: "extrude", aliases: ["ex"], description: "Extrude a closed sketch", usage: 'extrude [sketch ID or "name"] [height]', category: "feature", editsModel: !0, arguments: [h("sketch", "sketch"), h("height", "number", { min: 0.01, max: 1e5 })], headless: !0 },
-  { name: "constraint", aliases: ["constraints"], description: "Add, list, remove or clear geometric constraints on a closed outline sketch (horizontal, vertical, length, parallel, perpendicular, equal, angle, concentric, midpoint, symmetric)", usage: "constraint list|clear <sketch> | constraint remove <sketch> <n> | constraint add <sketch> horizontal|vertical|length|parallel|perpendicular|equal|angle|concentric|midpoint|symmetric …", category: "sketch", editsModel: !0, arguments: [h("action", "keyword", { values: ["add", "list", "remove", "clear"] }), h("options", "keyword", { optional: !0, repeated: !0 })], headless: !0 },
-  { name: "rollback", aliases: [], description: "View a body as it was right after an earlier step (view state only, never saved), or return to the end", usage: "rollback <step name|id> | rollback end", category: "view", editsModel: !1, arguments: [h("step", "keyword")], headless: !1 },
-  { name: "move", aliases: ["m"], description: "Move selected bodies between points", usage: "move [base] [destination]", category: "transform", editsModel: !0, arguments: [h("base", "point", { optional: !0 }), h("destination", "point")], headless: !0 },
-  { name: "rotate", aliases: ["ro"], description: "Rotate selected bodies by XYZ degrees", usage: "rotate [x,y,z]", category: "transform", editsModel: !0, arguments: [h("degrees", "vector")], headless: !0 },
-  { name: "scale", aliases: ["sc"], description: "Scale selected bodies by XYZ factors", usage: "scale [x,y,z]", category: "transform", editsModel: !0, arguments: [h("factors", "vector", { min: 0, max: 1e5 })], headless: !0 },
-  { name: "align", aliases: [], description: "Align two or more bodies to their collective min, center or max along X, Y or Z", usage: 'align <x|y|z> <min|center|max> [all|"name"|id ...]', category: "transform", editsModel: !0, arguments: [h("axis", "keyword", { values: ["x", "y", "z"] }), h("mode", "keyword", { values: ["min", "center", "max"] }), h("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
-  { name: "distribute", aliases: [], description: "Distribute three or more bodies evenly along X, Y or Z (by equal gaps or centers)", usage: 'distribute <x|y|z> [gaps|centers] [all|"name"|id ...]', category: "transform", editsModel: !0, arguments: [h("axis", "keyword", { values: ["x", "y", "z"] }), h("mode", "keyword", { optional: !0, values: ["gaps", "centers"] }), h("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
-  { name: "distance", aliases: ["dist", "ruler"], description: "Measure Euclidean distance and ΔX/ΔY/ΔZ between two 3D points or two bodies (read-only)", usage: 'distance <x1,y1,z1> <x2,y2,z2> | distance "bodyA" "bodyB"', category: "analysis", editsModel: !1, arguments: [h("from", "keyword"), h("to", "keyword")], headless: !0 },
-  { name: "select", aliases: ["sel"], description: "Select bodies by ID or exact name", usage: 'select [all|none|"name"|id ...]', category: "selection", editsModel: !1, arguments: [h("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
+  { name: "line", aliases: ["l"], description: "Draw an XY sketch line", usage: "line [start] [end]", category: "sketch", editsModel: !0, arguments: [{ ...Le("start"), optional: !1 }, { ...Le("end"), optional: !1 }], headless: !0 },
+  { name: "rectangle", aliases: ["rect"], description: "Draw an XY sketch rectangle", usage: "rectangle [corner] [opposite]", category: "sketch", editsModel: !0, arguments: [{ ...Le("corner"), optional: !1 }, { ...Le("opposite"), optional: !1 }], headless: !0 },
+  { name: "circle", aliases: ["c"], description: "Draw an XY sketch circle", usage: "circle [center] [radius]", category: "sketch", editsModel: !0, arguments: [{ ...Le("center"), optional: !1 }, d("radius", "number", { min: 0.01, max: 1e5 })], headless: !0 },
+  { name: "extrude", aliases: ["ex"], description: "Extrude a closed sketch", usage: 'extrude [sketch ID or "name"] [height]', category: "feature", editsModel: !0, arguments: [d("sketch", "sketch"), d("height", "number", { min: 0.01, max: 1e5 })], headless: !0 },
+  { name: "draw-curve", aliases: [], description: "Draw a curve through space from points X,Y,Z that are corners, rounded or smooth, give its points sizes and rules, lay the line of a sketch onto a body, or find the curves where two bodies meet; pipes, sweeps and lofts can follow it", usage: 'draw-curve new "name" [--plane XY|XZ|YZ|"datum"] [--smooth] [--closed] : X,Y,Z [smooth|radius <mm>] [way <dX,dY,dZ|x|y|z|-x|-y|-z>] [straight] ; … | draw-curve edit "curve" : <points> | draw-curve rules "curve" : length 1 2 <mm> ; x|y|z 1 2 <mm> ; angle 1 2 3 <deg> ; along 1 2 x|y|z ; equal|parallel|square 1 2 3 4 ; fix 1 | draw-curve show "curve" | draw-curve lay "sketch" on "body" [--below] [--replace "curve"] [--name "name"] | draw-curve meet "body" "body" [--replace "curve"] [--name "name"]', category: "feature", editsModel: !0, arguments: [d("curve", "keyword"), d("points", "keyword", { optional: !0, repeated: !0 })], headless: !0 },
+  { name: "draw-sketch", aliases: [], description: "Draw a sketch with lines, arcs, circles, curves, text and patterns, and give it sizes and rules; several steps with ; between them are solved together and saved as one Undo step. Points are named by place (X,Y), lines by a place on them (@X,Y)", usage: 'draw-sketch show <sketch> | draw-sketch new "name" [--plane XY|XZ|YZ|"datum"] [--face <face> [--body "body"] [--on X,Y,Z on a curved face]] : <steps> | draw-sketch <sketch> <steps>. Steps: line X,Y X,Y … [close]; arc from through to; circle X,Y <diameter>; rect X,Y X,Y; middle-rect; polygon; star; slot; ellipse; curve X,Y … [close]; text X,Y "words" [height] [angle] [font]; rows <line> … count <n> across <mm> [rows <n> up <mm>]; round <line> … about X,Y count <n> [angle]; edges all|@X,Y … [of "body"]; rule <rule> <points and lines>; size <value> <points and lines> [x|y]; set <size, pattern or text> …; fillet|chamfer <size> X,Y …; trim|split @X,Y …; offset <distance> <line>; mirror <axis> <line> …; move <dx>,<dy> <line> …; helper|apart|remove …', category: "sketch", editsModel: !0, arguments: [d("sketch", "keyword"), d("steps", "keyword", { optional: !0, repeated: !0 })], headless: !0 },
+  { name: "constraint", aliases: ["constraints"], description: "Add, list, remove or clear geometric constraints on a closed outline sketch (horizontal, vertical, length, parallel, perpendicular, equal, angle, concentric, midpoint, symmetric)", usage: "constraint list|clear <sketch> | constraint remove <sketch> <n> | constraint add <sketch> horizontal|vertical|length|parallel|perpendicular|equal|angle|concentric|midpoint|symmetric …", category: "sketch", editsModel: !0, arguments: [d("action", "keyword", { values: ["add", "list", "remove", "clear"] }), d("options", "keyword", { optional: !0, repeated: !0 })], headless: !0 },
+  { name: "rollback", aliases: [], description: "View a body as it was right after an earlier step (view state only, never saved), or return to the end", usage: "rollback <step name|id> | rollback end", category: "view", editsModel: !1, arguments: [d("step", "keyword")], headless: !1 },
+  { name: "move", aliases: ["m"], description: "Move selected bodies between points", usage: "move [base] [destination]", category: "transform", editsModel: !0, arguments: [d("base", "point", { optional: !0 }), d("destination", "point")], headless: !0 },
+  { name: "rotate", aliases: ["ro"], description: "Rotate selected bodies by XYZ degrees", usage: "rotate [x,y,z]", category: "transform", editsModel: !0, arguments: [d("degrees", "vector")], headless: !0 },
+  { name: "scale", aliases: ["sc"], description: "Scale selected bodies by XYZ factors", usage: "scale [x,y,z]", category: "transform", editsModel: !0, arguments: [d("factors", "vector", { min: 0, max: 1e5 })], headless: !0 },
+  { name: "align", aliases: [], description: "Align two or more bodies to their collective min, center or max along X, Y or Z", usage: 'align <x|y|z> <min|center|max> [all|"name"|id ...]', category: "transform", editsModel: !0, arguments: [d("axis", "keyword", { values: ["x", "y", "z"] }), d("mode", "keyword", { values: ["min", "center", "max"] }), d("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
+  { name: "distribute", aliases: [], description: "Distribute three or more bodies evenly along X, Y or Z (by equal gaps or centers)", usage: 'distribute <x|y|z> [gaps|centers] [all|"name"|id ...]', category: "transform", editsModel: !0, arguments: [d("axis", "keyword", { values: ["x", "y", "z"] }), d("mode", "keyword", { optional: !0, values: ["gaps", "centers"] }), d("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
+  { name: "distance", aliases: ["dist", "ruler"], description: "Measure Euclidean distance and ΔX/ΔY/ΔZ between two 3D points or two bodies (read-only)", usage: 'distance <x1,y1,z1> <x2,y2,z2> | distance "bodyA" "bodyB"', category: "analysis", editsModel: !1, arguments: [d("from", "keyword"), d("to", "keyword")], headless: !0 },
+  { name: "select", aliases: ["sel"], description: "Select bodies by ID or exact name", usage: 'select [all|none|"name"|id ...]', category: "selection", editsModel: !1, arguments: [d("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
   { name: "code", aliases: ["script"], description: "Open the persistent code workspace", usage: "code", category: "panel", editsModel: !1, arguments: [] },
   { name: "kcad", aliases: ["kernelcad"], description: "Open the kernelCAD script workspace", usage: "kcad", category: "panel", editsModel: !1, arguments: [] },
-  { name: "apply", aliases: [], description: "Replay a recorded model edit", usage: "apply <recorded JSON>", category: "replay", editsModel: !0, arguments: [h("record", "json")], headless: !0 },
-  { name: "export", aliases: [], description: "Export geometry", usage: 'export [step|ldraw [all|"name"|id ...]]', category: "exchange", editsModel: !1, arguments: [h("format", "keyword", { optional: !0, values: ["step", "ldraw"] }), h("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0, kernel: "exact" },
-  { name: "import", aliases: [], description: "Import a STEP or IGES file as exact bodies with the B-rep kernel (a STEP part with features recognised: add features), a FreeCAD file, a layerling project or an LDraw model", usage: "import step|iges|freecad|lyl|ldraw [file] [features]", category: "exchange", editsModel: !0, arguments: [h("format", "keyword", { values: ["step", "iges", "freecad", "lyl", "ldraw"] }), h("file", "file", { optional: !0 }), h("features", "keyword", { optional: !0, values: ["features"] })], headless: !0, kernel: "exact" },
-  { name: "ldraw", aliases: [], description: "Insert an LDraw library part by number (for example 3001) as a reference body for fit checks", usage: "ldraw part <number> [--colour <code>] [--at X,Y,Z] [--solid] [--online] [--non-commercial]", category: "exchange", editsModel: !0, arguments: [h("action", "keyword", { values: ["part"] }), h("part", "keyword")], headless: !0 },
-  { name: "measure", aliases: [], description: "Measure volume, area and bounds exactly with the B-rep kernel", usage: 'measure exact [all|"name"|id ...]', category: "analysis", editsModel: !1, arguments: [h("mode", "keyword", { values: ["exact"] }), h("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0, kernel: "exact" },
-  { name: "check", aliases: ["dfm"], description: "Check bodies for manufacturing (FDM, CNC milling, laser-cut sheet, injection moulding, bent sheet metal) on the exact B-rep where they have one; read-only", usage: 'check fdm|cnc|laser|molding|sheet-metal [all|"name"|id ...] [--tool <mm>] [--axes +z,+x] [--depth-ratio <n>] [--dogbones] [--pull +z] [--draft <deg>] [--min-wall <mm>] [--max-wall <mm>] [--variation <fraction>] [--nozzle <mm>] [--min-hole <mm>] [--min-radius <mm>] [--max-radius <mm>] [--edge-break none|external|internal|all] [--bend-ratio <n>] [--flange <n>] [--mesh]', category: "analysis", editsModel: !1, arguments: [h("process", "keyword", { values: ["fdm", "cnc", "laser", "molding"] }), h("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
-  { name: "faces", aliases: [], description: "List the exact faces of bodies with their stable names, optionally of one surface kind or nearest a point; read-only", usage: 'faces [all|"name"|id ...] [--kind plane|cylinder|cone|sphere|torus|…] [--near X,Y,Z]', category: "analysis", editsModel: !1, arguments: [h("targets", "bodies", { optional: !0, repeated: !0 }), h("kind", "keyword", { optional: !0, values: ["--kind"] }), h("near", "keyword", { optional: !0, values: ["--near"] })], headless: !0, kernel: "exact" },
-  { name: "edges", aliases: [], description: "List the exact B-rep edges of bodies, numbered for fillet and chamfer", usage: 'edges ["name"|id ...]', category: "analysis", editsModel: !1, arguments: [h("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0, kernel: "exact" },
-  { name: "fillet", aliases: [], description: "Round edges exactly with the B-rep kernel", usage: 'fillet <radius> [all|"name"|id ...] [--face <normal>] [--end <mm>] | fillet <radius> "name"|id edges <number|reference> ... [--end <mm>] | fillet <radius> "name"|id group line|size <number|reference> [--end <mm>] | fillet <radius> "name"|id group around <face> [--end <mm>]', category: "feature", editsModel: !0, arguments: [h("radius", "number", { min: 0.01, max: 1e4 }), h("targets", "bodies", { optional: !0, repeated: !0 }), h("face", "keyword", { optional: !0, values: ["--face"] }), h("end", "keyword", { optional: !0, values: ["--end"] })], headless: !0, kernel: "exact" },
-  { name: "chamfer", aliases: [], description: "Bevel edges exactly with the B-rep kernel", usage: 'chamfer <distance> [all|"name"|id ...] [--face <normal>] [--distance2 <mm>|--angle <degrees> --on <normal>] | chamfer <distance> "name"|id edges <number|reference> ... | chamfer <distance> "name"|id group line|size <number|reference> | chamfer <distance> "name"|id group around <face>', category: "feature", editsModel: !0, arguments: [h("distance", "number", { min: 0.01, max: 1e4 }), h("targets", "bodies", { optional: !0, repeated: !0 }), h("face", "keyword", { optional: !0, values: ["--face"] }), h("leg", "keyword", { optional: !0, values: ["--distance2", "--angle", "--on"] })], headless: !0, kernel: "exact" },
-  { name: "shell", aliases: [], description: "Hollow a body to a wall thickness with open faces, exactly with the B-rep kernel", usage: 'shell <thickness> [all|"name"|id ...] --open <normal> [--open <normal> ...] [--outward] | shell <thickness> [all|"name"|id ...] --closed [--outward]', category: "feature", editsModel: !0, arguments: [h("thickness", "number", { min: 0.01, max: 1e4 }), h("targets", "bodies", { optional: !0, repeated: !0 }), h("open", "keyword", { values: ["--open", "--closed", "--outward"], repeated: !0 })], headless: !0, kernel: "exact" },
-  { name: "draft", aliases: [], description: "Tilt faces by a draft angle so that a moulded part comes out of its mould, exactly with the B-rep kernel", usage: 'draft <angle> [all|"name"|id ...] --face <normal> [--face <normal> ...] [--keep <normal>]', category: "feature", editsModel: !0, arguments: [h("angle", "number", { min: -89, max: 89 }), h("targets", "bodies", { optional: !0, repeated: !0 }), h("face", "keyword", { values: ["--face"], repeated: !0 }), h("keep", "keyword", { optional: !0, values: ["--keep"] })], headless: !0, kernel: "exact" },
-  { name: "sheetmetal", aliases: [], description: "Sheet metal: make a plate, add flanges, bends and cut-outs, change them, and unfold the part with its bend table and DXF for cutting", usage: 'sheetmetal plate <width>x<depth>x<thickness>|<thickness> --sketch "name"|"body" [--radius <mm>] [--k <0…1>|din6935] | sheetmetal flange <length> ["body"] [--angle <deg>] [--position inward|edge] [--radius <mm>] [--k <k>] edges <number|reference> ... | sheetmetal bend <angle> ["body"] --line X1,Y1,X2,Y2 [--on <face>] [--moves left|right] [--radius <mm>] [--k <k>] | sheetmetal cut ["body"] --circle <d>|--rect <w>x<h>|--sketch "name" [--at X,Y] [--turn <deg>] [--on <face>] | sheetmetal edit <feature> --length|--angle|--position|--radius|--k|--thickness|--line|--moves|--at|--size|--height|--turn <value> ... | sheetmetal list ["body"] | sheetmetal flat ["body"] [--dxf [--bend-lines]] [--k <k>]', category: "feature", editsModel: !0, arguments: [h("action", "keyword", { values: ["plate", "flange", "bend", "cut", "edit", "list", "flat"] }), h("options", "keyword", { optional: !0, repeated: !0 })], headless: !0, kernel: "exact" },
-  { name: "face-sketch", aliases: ["onface"], description: "Sketch on a flat face of a body: extrude the sketch outward from the face, or cut it into the body to a depth or through; the sketch follows the face when the body changes", usage: 'face-sketch extrude <distance> | cut <depth>|through | sketch ["body"|id] --face <name|top|bottom|front|back|left|right> --rect <width>x<height>|--circle <diameter>|--outline "X,Y X,Y …"|--sketch "name"|id [--at X,Y]; face-sketch edit <feature> [--distance|--depth <mm>|--through] [--face <face>]; face-sketch frame ["body"|id] --face <face>', category: "feature", editsModel: !0, arguments: [h("action", "keyword", { values: ["extrude", "cut", "sketch", "edit", "frame"] }), h("options", "keyword", { optional: !0, repeated: !0 })], headless: !0, kernel: "exact" },
-  { name: "surface", aliases: [], description: "Surfaces: make a sheet through points, between or along curves or edges, filling a loop, a four-curve Coons patch, or a curve network; thicken, extend, fillet, trim, join sheets into a closed body, close flat openings, or cut a solid with a sheet", usage: 'surface grid "x,y,z …; …" | surface cloud "x,y,z …" [--controls <n>] [--smoothing <0…1>] [--tolerance <mm>] | surface between --line|--spline|--arc "x,y,z …" ×2 | surface between "body" edges <a> <b> | surface along <curve>|"body" edges <n> … --direction X,Y,Z --distance <mm> | surface fill <curve> …|"body" edges <n> … | surface coons <curve> ×4|"body" edges <e1> <e2> <e3> <e4> | surface network --u-line|--u-spline|--u-arc "…" ×2+ --v-line|--v-spline|--v-arc "…" ×2+ | surface thicken <mm> ["sheet"] [--both] | surface extend <mm> ["sheet"] [--side all|u0|u1|v0|v1] | surface join "sheet" "sheet" … [--close] [--gap <mm>] | surface close ["sheet"] | surface cut ["body"] --with "sheet" [--keep above|below|both] | surface edit <name> --thickness|--radius|--both|--gap|--keep|--side|--distance|--direction|--tolerance <value> | surface list', category: "feature", editsModel: !0, arguments: [h("action", "keyword", { values: ["grid", "cloud", "between", "along", "fill", "coons", "network", "thicken", "extend", "join", "close", "cut", "fillet", "trim", "edit", "list"] }), h("options", "keyword", { optional: !0, repeated: !0 })], headless: !0, kernel: "exact" },
-  { name: "recompute", aliases: [], description: "Recompute out-of-date exact fillets, chamfers, shells and drafts with the B-rep kernel", usage: 'recompute exact [all|"name"|id ...]', category: "feature", editsModel: !0, arguments: [h("mode", "keyword", { values: ["exact"] }), h("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0, kernel: "exact" },
-  { name: "remove-feature", aliases: [], description: "Remove an exact fillet, chamfer, shell or draft; the body under it takes its place", usage: 'remove-feature ["name"|id]', category: "feature", editsModel: !0, arguments: [h("feature", "keyword", { optional: !0 })], headless: !0, kernel: "exact" },
-  { name: "edge-group", aliases: [], description: "A fillet or chamfer that keeps the rule its edges were chosen by: say what the rule finds now; when that is another number of edges, take all of them or keep the edges chosen and drop the rule", usage: 'edge-group ["name"|id] [take|keep]', category: "feature", editsModel: !0, arguments: [h("feature", "keyword", { optional: !0 }), h("action", "keyword", { optional: !0, values: ["take", "keep"] })], headless: !0, kernel: "exact" },
-  { name: "script-number", aliases: ["code-number"], description: "Read and change the numbers inside a script body: list those of the script or of one face (with what each changes, or why it cannot be changed), and set one, naming the number expected there; a parameter's value changes the parameter. Comments and formatting stay; one Undo step", usage: 'script-number list ["body"|id] [--face <face>]; script-number set ["body"|id] <@offset|parameter> <old> <new> [--face <face>]', category: "edit", editsModel: !0, arguments: [h("action", "keyword", { values: ["list", "set"] }), h("options", "keyword", { optional: !0, repeated: !0 })], headless: !0 },
-  { name: "upgrade-lofts", aliases: [], description: "Rebuild triangulated lofts (CAD Script revision 1) as ruled surfaces in one Undo step", usage: 'upgrade-lofts [all|"name"|id ...]', category: "edit", editsModel: !0, arguments: [h("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
-  { name: "hole", aliases: [], description: "Add a standard hole: ISO 273 clearance, tapped, counterbore, countersink or heat-set insert pocket", usage: 'hole <clearance|tapped|counterbore|countersink|heat-set> <M2…M20> [close|normal|loose] [fit "M3 loose"] [<depth>|through <thickness>] [at X,Y,Z] [axis X,Y,Z] [in "body"|id]', category: "feature", editsModel: !0, arguments: [h("type", "keyword", { values: ["clearance", "tapped", "counterbore", "countersink", "heat-set"] }), h("thread", "keyword", { values: ["M2", "M2.5", "M3", "M4", "M5", "M6", "M8", "M10", "M12", "M16", "M20"] }), h("options", "keyword", { optional: !0, repeated: !0 })], headless: !0 },
-  { name: "fasten", aliases: [], description: "Place ISO fasteners in standard holes: the screw, washers and nut each hole needs", usage: "fasten [hole|body|M3 ...] [socket-head|button-head|countersunk|hex-bolt|heat-set-insert] [screw|bolt] [length <mm>] [envelope|threaded]", category: "feature", editsModel: !0, arguments: [h("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
-  { name: "part", aliases: [], description: "Insert a standard part with ISO dimensions: screw, nut, washer or heat-set insert", usage: "part <socket-head|button-head|countersunk|hex-bolt|set-screw|hex-nut|washer|heat-set-insert> <M2…M20> [length] [at X,Y,Z] [axis X,Y,Z] [envelope|threaded]", category: "create", editsModel: !0, arguments: [h("family", "keyword", { values: ["socket-head", "button-head", "countersunk", "hex-bolt", "set-screw", "hex-nut", "washer", "heat-set-insert"] }), h("thread", "keyword"), h("options", "keyword", { optional: !0, repeated: !0 })], headless: !0 },
-  { name: "fasteners", aliases: [], description: "List the ISO fastener tables: clearance holes, tap drills, heads, nuts, washers, inserts", usage: "fasteners [M2…M20]", category: "analysis", editsModel: !1, arguments: [h("thread", "keyword", { optional: !0 })], headless: !0 },
-  { name: "split", aliases: [], description: "Split a body at a plane into two bodies (both kernels; the exact path cuts the B-rep)", usage: 'split ["name"|id] <x|y|z|-x|-y|-z|X,Y,Z> [offset] [both|positive|negative]', category: "feature", editsModel: !0, arguments: [h("targets", "bodies", { optional: !0 }), h("normal", "keyword"), h("offset", "number", { optional: !0, min: -1e5, max: 1e5 }), h("keep", "keyword", { optional: !0, values: ["both", "positive", "negative"] })], headless: !0 },
-  { name: "repair", aliases: ["mend"], description: "Repair mesh bodies (STL, OBJ, PLY, 3MF): join corners a hair apart, remove triangles without area and doubled ones, split T-junctions, turn triangles and shells to face the right way, close openings and merge overlapping shells; lists every change, refuses what it cannot fix safely, one Undo step", usage: Cr, category: "feature", editsModel: !0, arguments: [h("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
-  { name: "lay-flat", aliases: ["face-down"], description: "Put a face of a body on the bed: turn the body about its middle so that the given direction (out of that face) points down, then drop it onto the bed; reports how much lies on the bed. One Undo step", usage: 'lay-flat ["name"|id] <x|-x|y|-y|z|-z|X,Y,Z>', category: "transform", editsModel: !0, arguments: [h("targets", "bodies", { optional: !0 }), h("direction", "keyword")], headless: !0 },
-  { name: "fit-bed", aliases: ["split-to-fit"], description: "Split a body that is too large for the bed into pieces that fit, with holes for alignment pins at every joint (at least two per pair of pieces) and the pins as bodies to print; one Undo step", usage: 'fit-bed ["name"|id] [bed X,Y,Z] [pin <diameter>] [pin-length <mm>] [clearance <mm>] [wall <mm>] [no-pins]', category: "feature", editsModel: !0, arguments: [h("targets", "bodies", { optional: !0 })], headless: !0 },
-  { name: "estimate", aliases: ["filament", "print-time"], description: "Filament weight, length and print time as a slicer would print the bodies: walls, top and bottom skins and infill instead of solid bodies, with the range of the error measured against a slicer; time is far less certain than weight; read-only", usage: Kr, category: "analysis", editsModel: !1, arguments: [h("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
-  { name: "materials", aliases: ["mass"], description: "Report the material, colour, volume and mass of each body, per material and per colour, and fused or overlapping materials; read-only", usage: 'materials [all|"name"|id ...] [--exact]', category: "analysis", editsModel: !1, arguments: [h("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
-  { name: "blends", aliases: [], description: "Inspect the fillets, rounds, chamfers and freeform blends of bodies on their exact B-rep, with their radii and tangency; read-only", usage: 'blends [all|"name"|id ...]', category: "analysis", editsModel: !1, arguments: [h("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0, kernel: "exact" },
-  { name: "evidence", aliases: [], description: "STEP evidence: exact measures and a topology summary of a STEP file, or of the model's bodies written as STEP and read back; read-only", usage: 'evidence step [all|"name"|id ...] | evidence step --file <file.step>', category: "analysis", editsModel: !1, arguments: [h("format", "keyword", { values: ["step"] }), h("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0, kernel: "exact" },
-  { name: "group", aliases: [], description: "Group top-level bodies under a name (an assembly)", usage: 'group "name" [bodies…] [in "group"]', category: "edit", editsModel: !0, arguments: [h("name", "keyword"), h("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
-  { name: "ungroup", aliases: [], description: "Dissolve a group; its bodies move to the parent group", usage: 'ungroup "group"', category: "edit", editsModel: !0, arguments: [h("group", "keyword")], headless: !0 },
+  { name: "apply", aliases: [], description: "Replay a recorded model edit", usage: "apply <recorded JSON>", category: "replay", editsModel: !0, arguments: [d("record", "json")], headless: !0 },
+  { name: "export", aliases: [], description: "Export geometry", usage: 'export [step|ldraw [all|"name"|id ...]]', category: "exchange", editsModel: !1, arguments: [d("format", "keyword", { optional: !0, values: ["step", "ldraw"] }), d("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0, kernel: "exact" },
+  { name: "import", aliases: [], description: "Import a STEP or IGES file as exact bodies with the B-rep kernel (a STEP part with features recognised: add features), a FreeCAD file, a layerling project or an LDraw model", usage: "import step|iges|freecad|lyl|ldraw [file] [features]", category: "exchange", editsModel: !0, arguments: [d("format", "keyword", { values: ["step", "iges", "freecad", "lyl", "ldraw"] }), d("file", "file", { optional: !0 }), d("features", "keyword", { optional: !0, values: ["features"] })], headless: !0, kernel: "exact" },
+  { name: "ldraw", aliases: [], description: "Insert an LDraw library part by number (for example 3001) as a reference body for fit checks", usage: "ldraw part <number> [--colour <code>] [--at X,Y,Z] [--solid] [--online] [--non-commercial]", category: "exchange", editsModel: !0, arguments: [d("action", "keyword", { values: ["part"] }), d("part", "keyword")], headless: !0 },
+  { name: "measure", aliases: [], description: "Measure volume, area and bounds exactly with the B-rep kernel", usage: 'measure exact [all|"name"|id ...]', category: "analysis", editsModel: !1, arguments: [d("mode", "keyword", { values: ["exact"] }), d("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0, kernel: "exact" },
+  { name: "check", aliases: ["dfm"], description: "Check bodies for manufacturing (FDM, CNC milling, laser-cut sheet, injection moulding, bent sheet metal) on the exact B-rep where they have one; read-only", usage: 'check fdm|cnc|laser|molding|sheet-metal [all|"name"|id ...] [--tool <mm>] [--axes +z,+x] [--depth-ratio <n>] [--dogbones] [--pull +z] [--draft <deg>] [--min-wall <mm>] [--max-wall <mm>] [--variation <fraction>] [--nozzle <mm>] [--min-hole <mm>] [--min-radius <mm>] [--max-radius <mm>] [--edge-break none|external|internal|all] [--bend-ratio <n>] [--flange <n>] [--mesh]', category: "analysis", editsModel: !1, arguments: [d("process", "keyword", { values: ["fdm", "cnc", "laser", "molding"] }), d("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
+  { name: "faces", aliases: [], description: "List the exact faces of bodies with their stable names, optionally of one surface kind or nearest a point; read-only", usage: 'faces [all|"name"|id ...] [--kind plane|cylinder|cone|sphere|torus|…] [--near X,Y,Z]', category: "analysis", editsModel: !1, arguments: [d("targets", "bodies", { optional: !0, repeated: !0 }), d("kind", "keyword", { optional: !0, values: ["--kind"] }), d("near", "keyword", { optional: !0, values: ["--near"] })], headless: !0, kernel: "exact" },
+  { name: "edges", aliases: [], description: "List the exact B-rep edges of bodies, numbered for fillet and chamfer", usage: 'edges ["name"|id ...]', category: "analysis", editsModel: !1, arguments: [d("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0, kernel: "exact" },
+  { name: "fillet", aliases: [], description: "Round edges exactly with the B-rep kernel", usage: 'fillet <radius> [all|"name"|id ...] [--face <normal>] [--end <mm>] | fillet <radius> "name"|id edges <number|reference> ... [--end <mm>] | fillet <radius> "name"|id group line|size <number|reference> [--end <mm>] | fillet <radius> "name"|id group around <face> [--end <mm>]', category: "feature", editsModel: !0, arguments: [d("radius", "number", { min: 0.01, max: 1e4 }), d("targets", "bodies", { optional: !0, repeated: !0 }), d("face", "keyword", { optional: !0, values: ["--face"] }), d("end", "keyword", { optional: !0, values: ["--end"] })], headless: !0, kernel: "exact" },
+  { name: "chamfer", aliases: [], description: "Bevel edges exactly with the B-rep kernel", usage: 'chamfer <distance> [all|"name"|id ...] [--face <normal>] [--distance2 <mm>|--angle <degrees> --on <normal>] | chamfer <distance> "name"|id edges <number|reference> ... | chamfer <distance> "name"|id group line|size <number|reference> | chamfer <distance> "name"|id group around <face>', category: "feature", editsModel: !0, arguments: [d("distance", "number", { min: 0.01, max: 1e4 }), d("targets", "bodies", { optional: !0, repeated: !0 }), d("face", "keyword", { optional: !0, values: ["--face"] }), d("leg", "keyword", { optional: !0, values: ["--distance2", "--angle", "--on"] })], headless: !0, kernel: "exact" },
+  { name: "shell", aliases: [], description: "Hollow a body to a wall thickness with open faces, exactly with the B-rep kernel", usage: 'shell <thickness> [all|"name"|id ...] --open <normal> [--open <normal> ...] [--outward] | shell <thickness> [all|"name"|id ...] --closed [--outward]', category: "feature", editsModel: !0, arguments: [d("thickness", "number", { min: 0.01, max: 1e4 }), d("targets", "bodies", { optional: !0, repeated: !0 }), d("open", "keyword", { values: ["--open", "--closed", "--outward"], repeated: !0 })], headless: !0, kernel: "exact" },
+  { name: "draft", aliases: [], description: "Tilt faces by a draft angle so that a moulded part comes out of its mould, exactly with the B-rep kernel", usage: 'draft <angle> [all|"name"|id ...] --face <normal> [--face <normal> ...] [--keep <normal>]', category: "feature", editsModel: !0, arguments: [d("angle", "number", { min: -89, max: 89 }), d("targets", "bodies", { optional: !0, repeated: !0 }), d("face", "keyword", { values: ["--face"], repeated: !0 }), d("keep", "keyword", { optional: !0, values: ["--keep"] })], headless: !0, kernel: "exact" },
+  { name: "defeature", aliases: [], description: "Remove selected faces (holes, pockets, bosses) or fillets from a body and heal the surrounding exact B-rep", usage: 'defeature [all|"name"|id ...] --face <face> [--face <face> ...] | defeature [all|"name"|id ...] --fillets [--face <face> ...]', category: "feature", editsModel: !0, arguments: [d("targets", "bodies", { optional: !0, repeated: !0 }), d("face", "keyword", { optional: !0, values: ["--face"], repeated: !0 }), d("fillets", "keyword", { optional: !0, values: ["--fillets"] })], headless: !0, kernel: "exact" },
+  { name: "offset-face", aliases: ["push-pull"], description: "Push or pull selected faces along their normals (positive outward, negative inward) on the exact B-rep", usage: 'offset-face <distance> [all|"name"|id ...] --face <face> [--face <face> ...]', category: "feature", editsModel: !0, arguments: [d("distance", "number", { min: -1e4, max: 1e4 }), d("targets", "bodies", { optional: !0, repeated: !0 }), d("face", "keyword", { values: ["--face"], repeated: !0 })], headless: !0, kernel: "exact" },
+  { name: "sheetmetal", aliases: [], description: "Sheet metal: make a plate, add flanges, bends and cut-outs, change them, and unfold the part with its bend table and DXF for cutting", usage: 'sheetmetal plate <width>x<depth>x<thickness>|<thickness> --sketch "name"|"body" [--radius <mm>] [--k <0…1>|din6935] | sheetmetal flange <length> ["body"] [--angle <deg>] [--position inward|edge] [--radius <mm>] [--k <k>] edges <number|reference> ... | sheetmetal bend <angle> ["body"] --line X1,Y1,X2,Y2 [--on <face>] [--moves left|right] [--radius <mm>] [--k <k>] | sheetmetal cut ["body"] --circle <d>|--rect <w>x<h>|--sketch "name" [--at X,Y] [--turn <deg>] [--on <face>] | sheetmetal edit <feature> --length|--angle|--position|--radius|--k|--thickness|--line|--moves|--at|--size|--height|--turn <value> ... | sheetmetal list ["body"] | sheetmetal flat ["body"] [--dxf [--bend-lines]] [--k <k>]', category: "feature", editsModel: !0, arguments: [d("action", "keyword", { values: ["plate", "flange", "bend", "cut", "edit", "list", "flat"] }), d("options", "keyword", { optional: !0, repeated: !0 })], headless: !0, kernel: "exact" },
+  { name: "face-sketch", aliases: ["onface"], description: "Sketch on a face of a body: extrude the sketch outward from the face, or cut it into the body to a depth or through; on a curved face the sketch is rolled on or pushed straight on (emboss, engrave); it follows the face when the body changes", usage: 'face-sketch extrude <distance> | cut <depth>|through | sketch ["body"|id] --face <name|top|bottom|front|back|left|right> --rect <width>x<height>|--circle <diameter>|--outline "X,Y X,Y …"|--sketch "name"|id [--at X,Y] [--on X,Y,Z on a curved face [--straight]]; face-sketch edit <feature> [--distance|--depth <mm>|--through] [--straight|--rolled] [--face <face> [--on X,Y,Z]]; face-sketch frame ["body"|id] --face <face> [--on X,Y,Z]', category: "feature", editsModel: !0, arguments: [d("action", "keyword", { values: ["extrude", "cut", "sketch", "edit", "frame"] }), d("options", "keyword", { optional: !0, repeated: !0 })], headless: !0, kernel: "exact" },
+  { name: "surface", aliases: [], description: "Surfaces: make a sheet through points, between or along curves or edges, filling a loop, a four-curve Coons patch, or a curve network; thicken, extend, fillet, trim, join sheets into a closed body, close flat openings, or cut a solid with a sheet", usage: 'surface grid "x,y,z …; …" | surface cloud "x,y,z …" [--controls <n>] [--smoothing <0…1>] [--tolerance <mm>] | surface between --line|--spline|--arc "x,y,z …" ×2 | surface between "body" edges <a> <b> | surface along <curve>|"body" edges <n> … --direction X,Y,Z --distance <mm> | surface fill <curve> …|"body" edges <n> … | surface coons <curve> ×4|"body" edges <e1> <e2> <e3> <e4> | surface network --u-line|--u-spline|--u-arc "…" ×2+ --v-line|--v-spline|--v-arc "…" ×2+ | surface thicken <mm> ["sheet"] [--both] | surface extend <mm> ["sheet"] [--side all|u0|u1|v0|v1] | surface join "sheet" "sheet" … [--close] [--gap <mm>] | surface close ["sheet"] | surface cut ["body"] --with "sheet" [--keep above|below|both] | surface edit <name> --thickness|--radius|--both|--gap|--keep|--side|--distance|--direction|--tolerance <value> | surface list', category: "feature", editsModel: !0, arguments: [d("action", "keyword", { values: ["grid", "cloud", "between", "along", "fill", "coons", "network", "thicken", "extend", "join", "close", "cut", "fillet", "trim", "edit", "list"] }), d("options", "keyword", { optional: !0, repeated: !0 })], headless: !0, kernel: "exact" },
+  { name: "recompute", aliases: [], description: "Recompute out-of-date exact fillets, chamfers, shells and drafts with the B-rep kernel", usage: 'recompute exact [all|"name"|id ...]', category: "feature", editsModel: !0, arguments: [d("mode", "keyword", { values: ["exact"] }), d("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0, kernel: "exact" },
+  { name: "remove-feature", aliases: [], description: "Remove an exact fillet, chamfer, shell or draft; the body under it takes its place", usage: 'remove-feature ["name"|id]', category: "feature", editsModel: !0, arguments: [d("feature", "keyword", { optional: !0 })], headless: !0, kernel: "exact" },
+  { name: "edge-group", aliases: [], description: "A fillet or chamfer that keeps the rule its edges were chosen by: say what the rule finds now; when that is another number of edges, take all of them or keep the edges chosen and drop the rule", usage: 'edge-group ["name"|id] [take|keep]', category: "feature", editsModel: !0, arguments: [d("feature", "keyword", { optional: !0 }), d("action", "keyword", { optional: !0, values: ["take", "keep"] })], headless: !0, kernel: "exact" },
+  { name: "script-number", aliases: ["code-number"], description: "Read and change the numbers inside a script body: list those of the script or of one face (with what each changes, or why it cannot be changed), and set one, naming the number expected there; a parameter's value changes the parameter. Comments and formatting stay; one Undo step", usage: 'script-number list ["body"|id] [--face <face>]; script-number set ["body"|id] <@offset|parameter> <old> <new> [--face <face>]', category: "edit", editsModel: !0, arguments: [d("action", "keyword", { values: ["list", "set"] }), d("options", "keyword", { optional: !0, repeated: !0 })], headless: !0 },
+  { name: "upgrade-lofts", aliases: [], description: "Rebuild triangulated lofts (CAD Script revision 1) as ruled surfaces in one Undo step", usage: 'upgrade-lofts [all|"name"|id ...]', category: "edit", editsModel: !0, arguments: [d("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
+  { name: "hole", aliases: [], description: "Add a standard hole: ISO 273 clearance, tapped, counterbore, countersink or heat-set insert pocket", usage: 'hole <clearance|tapped|counterbore|countersink|heat-set> <M2…M20> [close|normal|loose] [fit "M3 loose"] [<depth>|through <thickness>] [at X,Y,Z] [axis X,Y,Z] [in "body"|id]', category: "feature", editsModel: !0, arguments: [d("type", "keyword", { values: ["clearance", "tapped", "counterbore", "countersink", "heat-set"] }), d("thread", "keyword", { values: ["M2", "M2.5", "M3", "M4", "M5", "M6", "M8", "M10", "M12", "M16", "M20"] }), d("options", "keyword", { optional: !0, repeated: !0 })], headless: !0 },
+  { name: "fasten", aliases: [], description: "Place ISO fasteners in standard holes: the screw, washers and nut each hole needs", usage: "fasten [hole|body|M3 ...] [socket-head|button-head|countersunk|hex-bolt|heat-set-insert] [screw|bolt] [length <mm>] [envelope|threaded]", category: "feature", editsModel: !0, arguments: [d("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
+  { name: "part", aliases: [], description: "Insert a standard part with ISO dimensions: screw, nut, washer or heat-set insert", usage: "part <socket-head|button-head|countersunk|hex-bolt|set-screw|hex-nut|washer|heat-set-insert> <M2…M20> [length] [at X,Y,Z] [axis X,Y,Z] [envelope|threaded]", category: "create", editsModel: !0, arguments: [d("family", "keyword", { values: ["socket-head", "button-head", "countersunk", "hex-bolt", "set-screw", "hex-nut", "washer", "heat-set-insert"] }), d("thread", "keyword"), d("options", "keyword", { optional: !0, repeated: !0 })], headless: !0 },
+  { name: "fasteners", aliases: [], description: "List the ISO fastener tables: clearance holes, tap drills, heads, nuts, washers, inserts", usage: "fasteners [M2…M20]", category: "analysis", editsModel: !1, arguments: [d("thread", "keyword", { optional: !0 })], headless: !0 },
+  { name: "split", aliases: [], description: "Split a body at a plane, or by another body, into two bodies (both kernels; the exact path cuts the B-rep)", usage: 'split ["name"|id] <x|y|z|-x|-y|-z|X,Y,Z> [offset] [both|positive|negative] | split ["name"|id] by "tool" [both|outside|inside] [--keep-tool]', category: "feature", editsModel: !0, arguments: [d("targets", "bodies", { optional: !0 }), d("normal", "keyword"), d("offset", "number", { optional: !0, min: -1e5, max: 1e5 }), d("keep", "keyword", { optional: !0, values: ["both", "positive", "negative"] })], headless: !0 },
+  { name: "repair", aliases: ["mend"], description: "Repair mesh bodies (STL, OBJ, PLY, 3MF): join corners a hair apart, remove triangles without area and doubled ones, split T-junctions, turn triangles and shells to face the right way, close openings and merge overlapping shells; lists every change, refuses what it cannot fix safely, one Undo step", usage: Fr, category: "feature", editsModel: !0, arguments: [d("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
+  { name: "lay-flat", aliases: ["face-down"], description: "Put a face of a body on the bed: turn the body about its middle so that the given direction (out of that face) points down, then drop it onto the bed; reports how much lies on the bed. One Undo step", usage: 'lay-flat ["name"|id] <x|-x|y|-y|z|-z|X,Y,Z>', category: "transform", editsModel: !0, arguments: [d("targets", "bodies", { optional: !0 }), d("direction", "keyword")], headless: !0 },
+  { name: "fit-bed", aliases: ["split-to-fit"], description: "Split a body that is too large for the bed into pieces that fit, with holes for alignment pins at every joint (at least two per pair of pieces) and the pins as bodies to print; one Undo step", usage: 'fit-bed ["name"|id] [bed X,Y,Z] [pin <diameter>] [pin-length <mm>] [clearance <mm>] [wall <mm>] [no-pins]', category: "feature", editsModel: !0, arguments: [d("targets", "bodies", { optional: !0 })], headless: !0 },
+  { name: "estimate", aliases: ["filament", "print-time"], description: "Filament weight, length and print time as a slicer would print the bodies: walls, top and bottom skins and infill instead of solid bodies, with the range of the error measured against a slicer; time is far less certain than weight; read-only", usage: Pr, category: "analysis", editsModel: !1, arguments: [d("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
+  { name: "materials", aliases: ["mass"], description: "Report the material, colour, volume and mass of each body, per material and per colour, and fused or overlapping materials; read-only", usage: 'materials [all|"name"|id ...] [--exact]', category: "analysis", editsModel: !1, arguments: [d("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
+  { name: "blends", aliases: [], description: "Inspect the fillets, rounds, chamfers and freeform blends of bodies on their exact B-rep, with their radii and tangency; read-only", usage: 'blends [all|"name"|id ...]', category: "analysis", editsModel: !1, arguments: [d("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0, kernel: "exact" },
+  { name: "evidence", aliases: [], description: "STEP evidence: exact measures and a topology summary of a STEP file, or of the model's bodies written as STEP and read back; read-only", usage: 'evidence step [all|"name"|id ...] | evidence step --file <file.step>', category: "analysis", editsModel: !1, arguments: [d("format", "keyword", { values: ["step"] }), d("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0, kernel: "exact" },
+  { name: "group", aliases: [], description: "Group top-level bodies under a name (an assembly)", usage: 'group "name" [bodies…] [in "group"]', category: "edit", editsModel: !0, arguments: [d("name", "keyword"), d("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
+  { name: "ungroup", aliases: [], description: "Dissolve a group; its bodies move to the parent group", usage: 'ungroup "group"', category: "edit", editsModel: !0, arguments: [d("group", "keyword")], headless: !0 },
   { name: "groups", aliases: [], description: "List the assembly: groups, bodies, exploded views and configurations", usage: "groups", category: "analysis", editsModel: !1, arguments: [], headless: !0 },
-  { name: "suppress", aliases: [], description: "Leave bodies out of the model (not built, exported, simulated or drawn) until unsuppressed", usage: "suppress [bodies…]", category: "edit", editsModel: !0, arguments: [h("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
-  { name: "unsuppress", aliases: [], description: "Put suppressed bodies back into the model", usage: "unsuppress [bodies…|all]", category: "edit", editsModel: !0, arguments: [h("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
-  { name: "config", aliases: ["configuration"], description: "Configurations: named parameter values and suppressed bodies, saved and switched in one Undo step", usage: 'config [save|use|delete "name"]', category: "edit", editsModel: !0, arguments: [h("action", "keyword", { optional: !0, values: ["save", "use", "delete"] }), h("name", "keyword", { optional: !0 })], headless: !0 },
-  { name: "explode", aliases: [], description: "Exploded views: plan one from the bodies, list or delete them (the model does not move)", usage: 'explode [auto [axis|radial] [+z|X,Y,Z] [spacing <mm>] [group "name"] [name "view"] | delete "view"]', category: "edit", editsModel: !0, arguments: [h("action", "keyword", { optional: !0, values: ["auto", "delete"] })], headless: !0 },
-  { name: "mechanism", aliases: [], description: "Sweep a joint (and the gears it drives) through its range and report collisions at every sampled pose; read-only (mechanism range <joint> ... [apply] suggests or applies safe limits)", usage: "mechanism [range] [joint] [range <from> <to>] [steps <n>] [clearance <mm>] [margin <v>] [apply]", category: "analysis", editsModel: !1, arguments: [h("joint", "keyword", { optional: !0 })], headless: !0 },
-  { name: "instance", aliases: ["link"], description: "Place linked instances of a body: copies that share its definition, so editing the part changes every instance", usage: 'instance "body" [count <n>] [step X,Y,Z] [rotate X,Y,Z]', category: "edit", editsModel: !0, arguments: [h("targets", "bodies")], headless: !0 },
-  { name: "unlink", aliases: [], description: "Make linked instances independent copies of their part", usage: "unlink [instances…]", category: "edit", editsModel: !0, arguments: [h("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
-  { name: "mate", aliases: ["mates"], description: "Mates between faces of two bodies (coincident, concentric, distance), solved into the bodies' placements; list faces, solve, delete", usage: 'mate [coincident|concentric "A" <face> "B" <face> [aligned] | distance <mm> "A" <face> "B" <face> [aligned] | faces "body" | solve | delete <number>]', category: "edit", editsModel: !0, arguments: [h("action", "keyword", { optional: !0, values: ["coincident", "concentric", "distance", "faces", "solve", "delete"] })], headless: !0 },
+  { name: "suppress", aliases: [], description: "Leave bodies out of the model (not built, exported, simulated or drawn) until unsuppressed", usage: "suppress [bodies…]", category: "edit", editsModel: !0, arguments: [d("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
+  { name: "unsuppress", aliases: [], description: "Put suppressed bodies back into the model", usage: "unsuppress [bodies…|all]", category: "edit", editsModel: !0, arguments: [d("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
+  { name: "config", aliases: ["configuration"], description: "Configurations: named parameter values and suppressed bodies, saved and switched in one Undo step", usage: 'config [save|use|delete "name"]', category: "edit", editsModel: !0, arguments: [d("action", "keyword", { optional: !0, values: ["save", "use", "delete"] }), d("name", "keyword", { optional: !0 })], headless: !0 },
+  { name: "explode", aliases: [], description: "Exploded views: plan one from the bodies, list or delete them (the model does not move)", usage: 'explode [auto [axis|radial] [+z|X,Y,Z] [spacing <mm>] [group "name"] [name "view"] | delete "view"]', category: "edit", editsModel: !0, arguments: [d("action", "keyword", { optional: !0, values: ["auto", "delete"] })], headless: !0 },
+  { name: "bom", aliases: [], description: "Bill of materials: every part with quantity, material and mass; as text, CSV or a Markdown table; read-only", usage: "bom [csv|md]", category: "analysis", editsModel: !1, arguments: [d("format", "keyword", { optional: !0, values: ["csv", "md"] })], headless: !0 },
+  { name: "mechanism", aliases: [], description: "Sweep a joint (and the gears it drives) through its range and report collisions at every sampled pose; read-only (mechanism range <joint> ... [apply] suggests or applies safe limits)", usage: "mechanism [range] [joint] [range <from> <to>] [steps <n>] [clearance <mm>] [margin <v>] [apply]", category: "analysis", editsModel: !1, arguments: [d("joint", "keyword", { optional: !0 })], headless: !0 },
+  { name: "instance", aliases: ["link"], description: "Place linked instances of a body: copies that share its definition, so editing the part changes every instance", usage: 'instance "body" [count <n>] [step X,Y,Z] [rotate X,Y,Z]', category: "edit", editsModel: !0, arguments: [d("targets", "bodies")], headless: !0 },
+  { name: "unlink", aliases: [], description: "Make linked instances independent copies of their part", usage: "unlink [instances…]", category: "edit", editsModel: !0, arguments: [d("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
+  { name: "mate", aliases: ["mates"], description: "Mates between faces of two bodies (coincident, concentric, distance), solved into the bodies' placements; list faces, solve, delete", usage: 'mate [coincident|concentric "A" <face> "B" <face> [aligned] | distance <mm> "A" <face> "B" <face> [aligned] | faces "body" | solve | delete <number>]', category: "edit", editsModel: !0, arguments: [d("action", "keyword", { optional: !0, values: ["coincident", "concentric", "distance", "faces", "solve", "delete"] })], headless: !0 },
   { name: "planetary", aliases: [], description: "Insert a planetary gear set: sun, planets and ring gear on hinges with gear meshes; the carrier is held, or turns with the ring or the sun fixed", usage: "planetary [sun <teeth>] [planet <teeth>] [planets <n>] [module <mm>] [width <mm>] [backlash <mm>] [fixed carrier|ring|sun]", category: "create", editsModel: !0, arguments: [], headless: !0 },
-  { name: "drawing", aliases: ["drawings", "sheet"], description: "Create, change, list or remove drawing sheets of the assembly or of a sketch extrusion, and place dimensions on them", usage: 'drawing [list] | drawing "sheet" | drawing new assembly|<body> [title "T"] [scale 1:2] [hidden on|off] [zones on|off] [number|revision|drawn-by "text"|none] [section x|y <mm> [jog <at> <mm>]…|off] [parts-list on|off] [exact on|off] [auto-dimensions on|off] [explode "view"|off] | drawing set "sheet" [options] [source <body>] | drawing remove "sheet" | drawing anchors "sheet" [body <body>] [view top|front|right] [kind edge|circle] [near X,Y[,Z]] [limit <n>] | drawing dimension "sheet" <kind> <from> [<to>] at X,Y | drawing dimension "sheet" ordinate|baseline x|y <origin> <anchor> [<anchor>…] at X,Y | drawing dimension "sheet" delete <number|id> | drawing dimension "sheet" delete set <number>', category: "edit", editsModel: !0, arguments: [h("action", "keyword", { optional: !0, values: ["list", "new", "set", "remove", "anchors", "dimension"] })], headless: !0 },
-  { name: "datum", aliases: ["datums"], description: "Place a datum feature symbol on a face or edge of a saved exact drawing sheet, remove one, or list the datums and tolerances", usage: 'datum ["sheet"] | datum "sheet" <letter> <face|edge> [top|front|right] [at X,Y] | datum delete|confirm "sheet" <letter>', category: "edit", editsModel: !0, arguments: [h("sheet", "keyword", { optional: !0 })], headless: !0 },
-  { name: "tolerance", aliases: ["tolerances", "fcf"], description: "Place a geometric tolerance frame on a face or edge of a saved exact drawing sheet, remove one, or list them", usage: 'tolerance ["sheet"] | tolerance "sheet" <characteristic> <mm> [diameter] [M|L] [datums A,B,C] <face|edge> [top|front|right] [at X,Y] | tolerance delete|confirm "sheet" <number|id>', category: "edit", editsModel: !0, arguments: [h("sheet", "keyword", { optional: !0 })], headless: !0 },
-  { name: "licence", aliases: ["license"], description: "Record or list where bodies come from and their licence", usage: 'licence [list] | licence [all|"name"|id ...] <licence|none> [--title <text>] [--author <name>] [--source <https address>]', category: "edit", editsModel: !0, arguments: [h("targets", "bodies", { optional: !0 }), h("licence", "keyword", { optional: !0 })], headless: !0 },
-  { name: "require", aliases: ["requirement", "requirements"], description: "Requirements kept in the model: at most or at least a size per axis, a volume, a mass, a clearance between two bodies, a hole diameter or a parameter; list, check, add, change and remove them", usage: Ar, category: "analysis", editsModel: !0, arguments: [h("action", "keyword", { optional: !0, values: ["list", "check", "size", "volume", "mass", "clearance", "hole", "param", "set", "remove"] })], headless: !0 },
-  { name: "steps", aliases: ["step", "instructions"], description: "Building steps for instructions: list them, make them from the model order, put bodies into a step, move, join and remove steps", usage: "steps | steps new [--per body|group|all] | steps put <bodies…> in <n> | steps add <bodies…> [at <n>] | steps move <n> to <m> | steps merge <n> | steps remove <n> | steps clear", category: "edit", editsModel: !0, arguments: [h("action", "keyword", { optional: !0, values: ["list", "new", "put", "add", "move", "merge", "remove", "clear"] })], headless: !0 },
-  { name: "joint", aliases: ["joints", "printed-joint"], description: "Joints for printed parts: snap fit, twist lock, print-in-place hinge and dovetail on a face of a body, with their few values, checks with numbers (strain, walls, overhangs, bridges, gaps) and a test piece; the play comes from the printer profile. One Undo step", usage: Er, category: "feature", editsModel: !0, arguments: [h("action", "keyword", { optional: !0, values: ["kinds", "list", "add", "set", "check", "remove", "coupon"] })], headless: !0 },
-  { name: "printer", aliases: ["printers", "fits"], description: 'Printer profiles and fits by name: list, add and choose a profile, set or measure a fit, and make a test piece for it; scripts name a fit with param d: mm = 4.9 fit "Brick stud";', usage: Br, category: "edit", editsModel: !0, arguments: [h("action", "keyword", { optional: !0, values: ["list", "fits", "add", "use", "remove", "set", "coupon", "pick"] })], headless: !0 },
-  { name: "dependents", aliases: ["depends"], description: "Name what goes with bodies or breaks when they are deleted (roundings, holes, parts, mates, connectors, drawing sheets); read-only", usage: 'dependents [all|"name"|id ...]', category: "analysis", editsModel: !1, arguments: [h("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
-  { name: "rename", aliases: [], description: "Rename a body", usage: 'rename ["name"|id] "new name"', category: "edit", editsModel: !0, arguments: [h("target", "bodies", { optional: !0 }), h("name", "keyword")], headless: !0 },
-  { name: "color", aliases: ["colour"], description: "Set the colour of bodies", usage: 'color [all|"name"|id ...] <#rrggbb>', category: "edit", editsModel: !0, arguments: [h("targets", "bodies", { optional: !0, repeated: !0 }), h("color", "keyword")], headless: !0 },
-  { name: "material", aliases: [], description: "Apply a material preset (density, friction, restitution) to bodies", usage: 'material [all|"name"|id ...] <plastic|wood|steel|rubber|ice|foam>', category: "edit", editsModel: !0, arguments: [h("targets", "bodies", { optional: !0, repeated: !0 }), h("material", "keyword", { values: ["plastic", "wood", "steel", "rubber", "ice", "foam"] })], headless: !0 },
-  { name: "param", aliases: ["parameter"], description: "List, set or delete a named parameter", usage: "param [<name> <expression> [mm|deg|scalar] | delete <name> | drive <body> <property> <expression> | release <body> <property>]", category: "edit", editsModel: !0, arguments: [h("name", "keyword", { optional: !0 }), h("expression", "keyword", { optional: !0 }), h("unit", "keyword", { optional: !0, values: ["mm", "deg", "scalar"] })], headless: !0 },
-  { name: "section", aliases: ["cross-section"], description: "Section probe: area, perimeter and loops of the bodies cut at a plane, and a stack scan for the thinnest section; read-only", usage: 'section <x|y|z|-x|-y|-z|X,Y,Z> [at <mm>] [scan [<planes>]] [all|"name"|id ...]', category: "analysis", editsModel: !1, arguments: [h("normal", "keyword"), h("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
-  { name: "sweep", aliases: ["variants"], description: "Parameter sweep: build the model over values of one or two parameters and report volume, area, box, mass and optional checks per value, without changing it; sweep apply commits values as one Undo step", usage: "sweep [<parameter> <values> [by <parameter> <values>] [interference [<clearance mm>]] [printability] | apply <parameter> <value> [by <parameter> <value>]]", category: "analysis", editsModel: !0, arguments: [h("parameter", "keyword", { optional: !0 }), h("values", "keyword", { optional: !0 })], headless: !0 },
-  { name: "diff", aliases: ["compare"], description: "Revision diff: added, removed and changed nodes, parameters, program sources and the volume and box of each body between an earlier state and the current model; read-only", usage: "diff [undo <n> | revision <serial>] [--no-geometry]", category: "analysis", editsModel: !1, arguments: [h("reference", "keyword", { optional: !0, values: ["undo", "revision"] }), h("n", "number", { optional: !0 })], headless: !0 },
-  { name: "journal", aliases: [], description: "Summarize or export the command journal", usage: "journal [export [cadscript|replay]]", category: "terminal", editsModel: !1, arguments: [h("action", "keyword", { optional: !0, values: ["export"] }), h("format", "keyword", { optional: !0, values: ["cadscript", "replay"] })], headless: !0 }
-], Kn = { sketch: ["push/pull", "press pull", "extrude", "pad", "boss", "Drücken/Ziehen", "Extrusion", "Extrudieren", "Aufpolsterung", "Austragung"], subtract: ["pocket", "cut extrude", "difference", "Tasche", "Differenz", "Abziehen"], union: ["group", "combine", "merge", "Gruppieren", "Vereinigen", "Kombinieren"], hole: ["hole tool", "hole wizard", "Bohrung", "Bohrungswerkzeug"], "round-edges": ["fillet", "round", "Verrundung", "Abrunden", "Rundung"], "bevel-edges": ["chamfer", "Fase", "Anfasen", "Abschrägen"], "hollow-body": ["shell", "Wandstärke", "Schale", "Aushöhlen"], "tilt-faces": ["draft", "taper", "Formschräge", "Entformungsschräge", "Auszugsschräge"], flange: ["flange", "edge flange", "Lasche", "Flansch"], revolve: ["revolve", "lathe", "Rotation", "Drehen"], mirror: ["mirror", "Spiegeln"], pattern: ["array", "pattern", "Muster", "Anordnung", "Reihe"], "split-body": ["split", "Trennen", "Teilen"], scale: ["resize", "Skalieren"] }, cn = [
+  { name: "drawing", aliases: ["drawings", "sheet"], description: "Create, change, list or remove drawing sheets of the assembly or of a sketch extrusion, and place dimensions on them", usage: 'drawing [list] | drawing "sheet" | drawing new assembly|<body> [title "T"] [scale 1:2] [hidden on|off] [zones on|off] [number|revision|drawn-by "text"|none] [section x|y <mm> [jog <at> <mm>]…|off] [parts-list on|off] [exact on|off] [auto-dimensions on|off] [explode "view"|off] | drawing set "sheet" [options] [source <body>] | drawing remove "sheet" | drawing anchors "sheet" [body <body>] [view top|front|right] [kind edge|circle] [near X,Y[,Z]] [limit <n>] | drawing dimension "sheet" <kind> <from> [<to>] at X,Y | drawing dimension "sheet" ordinate|baseline x|y <origin> <anchor> [<anchor>…] at X,Y | drawing dimension "sheet" delete <number|id> | drawing dimension "sheet" delete set <number>', category: "edit", editsModel: !0, arguments: [d("action", "keyword", { optional: !0, values: ["list", "new", "set", "remove", "anchors", "dimension"] })], headless: !0 },
+  { name: "datum", aliases: ["datums"], description: "Place a datum feature symbol on a face or edge of a saved exact drawing sheet, remove one, or list the datums and tolerances", usage: 'datum ["sheet"] | datum "sheet" <letter> <face|edge> [top|front|right] [at X,Y] | datum delete|confirm "sheet" <letter>', category: "edit", editsModel: !0, arguments: [d("sheet", "keyword", { optional: !0 })], headless: !0 },
+  { name: "tolerance", aliases: ["tolerances", "fcf"], description: "Place a geometric tolerance frame on a face or edge of a saved exact drawing sheet, remove one, or list them", usage: 'tolerance ["sheet"] | tolerance "sheet" <characteristic> <mm> [diameter] [M|L] [datums A,B,C] <face|edge> [top|front|right] [at X,Y] | tolerance delete|confirm "sheet" <number|id>', category: "edit", editsModel: !0, arguments: [d("sheet", "keyword", { optional: !0 })], headless: !0 },
+  { name: "licence", aliases: ["license"], description: "Record or list where bodies come from and their licence", usage: 'licence [list] | licence [all|"name"|id ...] <licence|none> [--title <text>] [--author <name>] [--source <https address>]', category: "edit", editsModel: !0, arguments: [d("targets", "bodies", { optional: !0 }), d("licence", "keyword", { optional: !0 })], headless: !0 },
+  { name: "require", aliases: ["requirement", "requirements"], description: "Requirements kept in the model: at most or at least a size per axis, a volume, a mass, a clearance between two bodies, a hole diameter or a parameter; list, check, add, change and remove them", usage: Oi, category: "analysis", editsModel: !0, arguments: [d("action", "keyword", { optional: !0, values: ["list", "check", "size", "volume", "mass", "clearance", "hole", "param", "set", "remove"] })], headless: !0 },
+  { name: "steps", aliases: ["instructions"], description: "Building steps for instructions: list them, make them from the model order, put bodies into a step, move, join and remove steps", usage: "steps | steps new [--per body|group|all] | steps put <bodies…> in <n> | steps add <bodies…> [at <n>] | steps move <n> to <m> | steps merge <n> | steps remove <n> | steps clear", category: "edit", editsModel: !0, arguments: [d("action", "keyword", { optional: !0, values: ["list", "new", "put", "add", "move", "merge", "remove", "clear"] })], headless: !0 },
+  { name: "joint", aliases: ["joints", "printed-joint"], description: "Joints for printed parts: snap fit, twist lock, print-in-place hinge and dovetail on a face of a body, with their few values, checks with numbers (strain, walls, overhangs, bridges, gaps) and a test piece; the play comes from the printer profile. One Undo step", usage: Wi, category: "feature", editsModel: !0, arguments: [d("action", "keyword", { optional: !0, values: ["kinds", "list", "add", "set", "check", "remove", "coupon"] })], headless: !0 },
+  { name: "printer", aliases: ["printers", "fits"], description: 'Printer profiles and fits by name: list, add and choose a profile, set or measure a fit, and make a test piece for it; scripts name a fit with param d: mm = 4.9 fit "Brick stud";', usage: _i, category: "edit", editsModel: !0, arguments: [d("action", "keyword", { optional: !0, values: ["list", "fits", "add", "use", "remove", "set", "coupon", "pick"] })], headless: !0 },
+  { name: "dependents", aliases: ["depends"], description: "Name what goes with bodies or breaks when they are deleted (roundings, holes, parts, mates, connectors, drawing sheets); read-only", usage: 'dependents [all|"name"|id ...]', category: "analysis", editsModel: !1, arguments: [d("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
+  { name: "rename", aliases: [], description: "Rename a body", usage: 'rename ["name"|id] "new name"', category: "edit", editsModel: !0, arguments: [d("target", "bodies", { optional: !0 }), d("name", "keyword")], headless: !0 },
+  { name: "color", aliases: ["colour"], description: "Set the colour of bodies", usage: 'color [all|"name"|id ...] <#rrggbb>', category: "edit", editsModel: !0, arguments: [d("targets", "bodies", { optional: !0, repeated: !0 }), d("color", "keyword")], headless: !0 },
+  { name: "paint", aliases: ["finish"], description: "Colour and finish (satin, matt, gloss, metal, glass) of a body, or of single faces of it that keep it when the body changes", usage: 'paint "Body" [top|bottom|left|right|front|back|<face name> …] [<#rrggbb>] [satin|matt|gloss|metal|glass] | paint "Body" [faces] none', category: "edit", editsModel: !0, arguments: [d("target", "bodies"), d("look", "keyword", { repeated: !0, values: ["top", "bottom", "left", "right", "front", "back", "satin", "matt", "gloss", "metal", "glass", "none"] })], headless: !0, kernel: "exact" },
+  { name: "material", aliases: [], description: "Apply a material preset (density, friction, restitution) to bodies", usage: 'material [all|"name"|id ...] <plastic|wood|steel|rubber|ice|foam>', category: "edit", editsModel: !0, arguments: [d("targets", "bodies", { optional: !0, repeated: !0 }), d("material", "keyword", { values: ["plastic", "wood", "steel", "rubber", "ice", "foam"] })], headless: !0 },
+  { name: "param", aliases: ["parameter"], description: "List, set or delete a named parameter", usage: "param [<name> <expression> [mm|deg|scalar] | delete <name> | drive <body> <property> <expression> | release <body> <property>]", category: "edit", editsModel: !0, arguments: [d("name", "keyword", { optional: !0 }), d("expression", "keyword", { optional: !0 }), d("unit", "keyword", { optional: !0, values: ["mm", "deg", "scalar"] })], headless: !0 },
+  { name: "section", aliases: ["cross-section"], description: "Section probe: area, perimeter and loops of the bodies cut at a plane, and a stack scan for the thinnest section; read-only", usage: 'section <x|y|z|-x|-y|-z|X,Y,Z> [at <mm>] [scan [<planes>]] [all|"name"|id ...]', category: "analysis", editsModel: !1, arguments: [d("normal", "keyword"), d("targets", "bodies", { optional: !0, repeated: !0 })], headless: !0 },
+  { name: "sweep", aliases: ["variants"], description: "Parameter sweep: build the model over values of one or two parameters and report volume, area, box, mass and optional checks per value, without changing it; sweep apply commits values as one Undo step", usage: "sweep [<parameter> <values> [by <parameter> <values>] [interference [<clearance mm>]] [printability] | apply <parameter> <value> [by <parameter> <value>]]", category: "analysis", editsModel: !0, arguments: [d("parameter", "keyword", { optional: !0 }), d("values", "keyword", { optional: !0 })], headless: !0 },
+  { name: "diff", aliases: ["compare"], description: "Revision diff: added, removed and changed nodes, parameters, program sources and the volume and box of each body between an earlier state and the current model; read-only", usage: "diff [undo <n> | revision <serial>] [--no-geometry]", category: "analysis", editsModel: !1, arguments: [d("reference", "keyword", { optional: !0, values: ["undo", "revision"] }), d("n", "number", { optional: !0 })], headless: !0 },
+  { name: "journal", aliases: [], description: "Summarize or export the command journal", usage: "journal [export [cadscript|replay]]", category: "terminal", editsModel: !1, arguments: [d("action", "keyword", { optional: !0, values: ["export"] }), d("format", "keyword", { optional: !0, values: ["cadscript", "replay"] })], headless: !0 }
+], Fn = { sketch: ["push/pull", "press pull", "extrude", "pad", "boss", "Drücken/Ziehen", "Extrusion", "Extrudieren", "Aufpolsterung", "Austragung"], subtract: ["pocket", "cut extrude", "difference", "Tasche", "Differenz", "Abziehen"], union: ["group", "combine", "merge", "Gruppieren", "Vereinigen", "Kombinieren"], hole: ["hole tool", "hole wizard", "Bohrung", "Bohrungswerkzeug"], "round-edges": ["fillet", "round", "Verrundung", "Abrunden", "Rundung"], "bevel-edges": ["chamfer", "Fase", "Anfasen", "Abschrägen"], "hollow-body": ["shell", "Wandstärke", "Schale", "Aushöhlen"], "tilt-faces": ["draft", "taper", "Formschräge", "Entformungsschräge", "Auszugsschräge"], flange: ["flange", "edge flange", "Lasche", "Flansch"], revolve: ["revolve", "lathe", "Rotation", "Drehen"], mirror: ["mirror", "Spiegeln"], pattern: ["array", "pattern", "Muster", "Anordnung", "Reihe"], "split-body": ["split", "Trennen", "Teilen"], scale: ["resize", "Skalieren"] }, un = [
   { command: "shapes", label: "Find a shape", alias: "shape browser primitives" },
   { command: "model-library", label: "Model library", alias: "parts catalog" },
   { command: "sketch", label: "Sketch & extrude", alias: "profile DXF" },
@@ -11222,9 +12079,13 @@ const h = (e, n, t = {}) => ({ name: e, kind: n, ...t }), Ie = (e) => h(e, "poin
   { command: "import-freecad", label: "Import FreeCAD file", alias: "FreeCAD FCStd PartDesign import" },
   { command: "hole", label: "Standard hole", alias: "drill clearance tapped counterbore countersink heat-set insert ISO 273" },
   { command: "standard-part", label: "Standard parts", alias: "screw bolt nut washer fastener ISO 4762 insert" },
+  { command: "thread", label: "Screw thread", alias: "helix metric ISO M8 external internal tap bolt nut thread cutting" },
+  { command: "coil", label: "Spring", alias: "coil helix spiral wire winding" },
   { command: "fasten", label: "Fasten holes", alias: "screw bolt nut washer insert fastener" },
   { command: "split-body", label: "Split body", alias: "cut plane halves section separate", requires: "canWrapBody" },
   { command: "edit-split", label: "Edit split", requires: "canEditSplit" },
+  { command: "rib", label: "Rib", alias: "web gusset stiffener wall brace", requires: "canWrapBody" },
+  { command: "edit-rib", label: "Edit rib", requires: "canEditRib" },
   { command: "print-estimate", label: "Filament and time", alias: "filament weight grams print time duration slicer estimate infill walls", requires: "hasBodies" },
   { command: "lay-flat", label: "Put a face on the bed", alias: "lay flat orient bottom print bed rotate", requires: "hasSelection" },
   { command: "fit-bed", label: "Split to fit the bed", alias: "too large print bed pieces pins dowels cut", requires: "hasSelection" },
@@ -11237,6 +12098,7 @@ const h = (e, n, t = {}) => ({ name: e, kind: n, ...t }), Ie = (e) => h(e, "poin
   { command: "explode-view", label: "Exploded view", alias: "explode assembly animation", requires: "hasBodies" },
   { command: "configurations", label: "Configurations", alias: "variants parameter sets suppress", requires: "hasBodies" },
   { command: "mechanism-check", label: "Check mechanism", alias: "joint sweep collision interference gear motion", requires: "hasBodies" },
+  { command: "parts-list", label: "Parts list", alias: "bom bill of materials quantity mass csv markdown", requires: "hasBodies" },
   { command: "interference", label: "Check interference", alias: "overlap collision clearance clash static", requires: "hasBodies" },
   { command: "measure-mesh", label: "Measure (mesh)", alias: "volume area surface topology watertight inspect", requires: "hasBodies" },
   { command: "section-probe", label: "Section probe", alias: "cross section cut plane area perimeter thinnest", requires: "hasBodies" },
@@ -11269,13 +12131,19 @@ const h = (e, n, t = {}) => ({ name: e, kind: n, ...t }), Ie = (e) => h(e, "poin
   { command: "union", label: "Union", alias: "combine join", requires: "canCombine" },
   { command: "joint", label: "Snap fit, twist lock, hinge or dovetail", alias: "printed joint clip bayonet print in place dovetail rail coupon play", requires: "canWrapBody" },
   { command: "subtract", label: "Subtract", alias: "boolean cut difference", requires: "canCombine" },
+  { command: "subtract-keep", label: "Subtract, keep tool", alias: "keep tools boolean cut punch", requires: "canCombine" },
+  { command: "look", label: "Colour and finish…", alias: "color colour material paint face metal glass gloss matt finish appearance", requires: "canDrop" },
+  { command: "split-by-body", label: "Split by body", alias: "split body divide with body slice", requires: "canCombine" },
   { command: "intersect", label: "Intersect", alias: "boolean overlap", requires: "canCombine" },
   { command: "drop", label: "Drop to workplane", alias: "ground", requires: "canDrop" },
   { command: "align-bodies", label: "Align & Distribute", alias: "align distribute center space evenly line up", requires: "hasBodies" },
   { command: "measure-ruler", label: "Measure distance (Ruler)", alias: "ruler distance caliper tape measure two points delta" },
   { command: "add-text", label: "Add 3D Text", alias: "text label letters emboss font 3d text" },
   { command: "convert-solid", label: "Convert mesh to solid", alias: "convert mesh solid brep prismatic stl fillet round", requires: "hasBodies" },
-  { command: "loft-sketches", label: "Loft sketches…", alias: "loft blend sections sketches smooth transition" },
+  { command: "loft-sketches", label: "Loft…", alias: "loft guide rail tangent blend sections sketches smooth transition" },
+  { command: "space-curve", label: "Curve through space", alias: "3d sketch curve spline line wire path rail space bend tube" },
+  { command: "lay-curve", label: "Lay a line onto a body", alias: "project drape wrap curve sketch line face surface body" },
+  { command: "meet-curve", label: "Curve where two bodies meet", alias: "intersection curve intersect faces edge crossing seam weld bodies", requires: "hasBodies" },
   { command: "sweep-sketch", label: "Sweep along path…", alias: "sweep pipe rail path profile sketch" },
   { command: "datum-planes", label: "Datum plane…", alias: "datum construction plane offset angled workplane" },
   { command: "project-sketch", label: "Project master sketch…", alias: "project master sketch clearance offset cross body reuse" },
@@ -11307,36 +12175,36 @@ const h = (e, n, t = {}) => ({ name: e, kind: n, ...t }), Ie = (e) => h(e, "poin
   { command: "properties", label: "Properties" },
   { command: "readout", label: "Show on-canvas parameters", alias: "transform values XYZ" },
   { command: "export", label: "Export geometry", alias: "STL 3MF", requires: "canExport" }
-], Pr = { undo: ["u"], redo: ["re"], delete: ["erase", "del"], duplicate: ["dup"], fit: ["zoom"], union: ["join"] }, Fr = { mirror: "feature", pattern: "feature", revolve: "feature", manufacturing: "analysis", interference: "analysis", "measure-mesh": "analysis", "section-probe": "analysis", "parameter-sweep": "analysis", "revision-diff": "analysis", "surface-blends": "analysis", "step-evidence": "analysis", "split-body": "feature", "edit-split": "feature", "repair-mesh": "feature", "lay-flat": "transform", "fit-bed": "feature", "print-estimate": "analysis", undo: "history", redo: "history", copy: "edit", cut: "edit", paste: "edit", duplicate: "edit", delete: "edit", drop: "transform", union: "boolean", subtract: "boolean", intersect: "boolean", "select-all": "selection", deselect: "selection", fit: "view", home: "view", top: "view", front: "view", right: "view", back: "view", left: "view", bottom: "view", projection: "view", workplane: "view" }, Mr = /* @__PURE__ */ new Set(["undo", "redo", "duplicate", "delete", "union", "subtract", "intersect", "select-all", "deselect", "drop", "mirror", "pattern", "revolve"]), Ir = /* @__PURE__ */ new Set(["undo", "redo", "cut", "paste", "duplicate", "delete", "drop", "union", "subtract", "intersect", "mirror", "pattern", "revolve"]), Ce = h("targets", "bodies", { optional: !0, repeated: !0 }), Pn = {
+], Mr = { undo: ["u"], redo: ["re"], delete: ["erase", "del"], duplicate: ["dup"], fit: ["zoom"], union: ["join"] }, Rr = { mirror: "feature", pattern: "feature", revolve: "feature", manufacturing: "analysis", interference: "analysis", "measure-mesh": "analysis", "section-probe": "analysis", "parameter-sweep": "analysis", "revision-diff": "analysis", "surface-blends": "analysis", "step-evidence": "analysis", "split-body": "feature", "split-by-body": "feature", "subtract-keep": "feature", "edit-split": "feature", "repair-mesh": "feature", "lay-flat": "transform", "fit-bed": "feature", "print-estimate": "analysis", undo: "history", redo: "history", copy: "edit", cut: "edit", paste: "edit", duplicate: "edit", delete: "edit", drop: "transform", union: "boolean", subtract: "boolean", intersect: "boolean", "select-all": "selection", deselect: "selection", fit: "view", home: "view", top: "view", front: "view", right: "view", back: "view", left: "view", bottom: "view", projection: "view", workplane: "view" }, Lr = /* @__PURE__ */ new Set(["undo", "redo", "duplicate", "delete", "union", "subtract", "intersect", "select-all", "deselect", "drop", "mirror", "pattern", "revolve"]), Ir = /* @__PURE__ */ new Set(["undo", "redo", "cut", "paste", "duplicate", "delete", "drop", "union", "subtract", "intersect", "mirror", "pattern", "revolve"]), Ce = d("targets", "bodies", { optional: !0, repeated: !0 }), Pn = {
   union: { usage: 'union [all|"name"|id ...]', arguments: [Ce] },
-  subtract: { usage: 'subtract ["base" "tool" ...]', arguments: [Ce] },
-  intersect: { usage: 'intersect [all|"name"|id ...]', arguments: [Ce] },
+  subtract: { usage: 'subtract ["base" "tool" ...] [--keep-tool]', arguments: [Ce] },
+  intersect: { usage: 'intersect [all|"name"|id ...] [--keep-tool]', arguments: [Ce] },
   delete: { usage: 'delete [all|"name"|id ...]', arguments: [Ce] },
   duplicate: { usage: 'duplicate [all|"name"|id ...]', arguments: [Ce] },
   drop: { usage: 'drop [all|"name"|id ...]', arguments: [Ce] },
-  mirror: { usage: 'mirror ["name"|id] <yz|xz|xy> [offset]', arguments: [h("target", "bodies", { optional: !0 }), h("plane", "keyword", { values: ["yz", "xz", "xy"] }), h("offset", "number", { optional: !0, min: -1e5, max: 1e5 })] },
-  pattern: { usage: 'pattern ["name"|id] linear <x|y|z> <count> <spacing> | pattern ["name"|id] circular <x|y|z> <count> [sweep <deg>] [center <a>,<b>]', arguments: [h("target", "bodies", { optional: !0 }), h("mode", "keyword", { values: ["linear", "circular"] }), h("axis", "keyword", { values: ["x", "y", "z"] }), h("count", "number", { min: 2, max: 64 }), h("options", "keyword", { optional: !0, repeated: !0 })] },
-  revolve: { usage: 'revolve <sketch ID or "name"> [angle] [axis <offset>]', arguments: [h("sketch", "sketch"), h("angle", "number", { optional: !0, min: -360, max: 360 }), h("axis", "keyword", { optional: !0, values: ["axis"] })] }
-}, Nr = /* @__PURE__ */ new Set(["terminal", "code-workspace", "kcad-workspace", "licences", "connect-agent", "first-steps"]), St = (e) => {
+  mirror: { usage: 'mirror ["name"|id] <yz|xz|xy> [offset]', arguments: [d("target", "bodies", { optional: !0 }), d("plane", "keyword", { values: ["yz", "xz", "xy"] }), d("offset", "number", { optional: !0, min: -1e5, max: 1e5 })] },
+  pattern: { usage: 'pattern ["name"|id] linear <x|y|z> <count> <spacing> | pattern ["name"|id] circular <x|y|z> <count> [sweep <deg>] [center <a>,<b>]', arguments: [d("target", "bodies", { optional: !0 }), d("mode", "keyword", { values: ["linear", "circular"] }), d("axis", "keyword", { values: ["x", "y", "z"] }), d("count", "number", { min: 2, max: 64 }), d("options", "keyword", { optional: !0, repeated: !0 })] },
+  revolve: { usage: 'revolve <sketch ID or "name"> [angle] [axis <offset>]', arguments: [d("sketch", "sketch"), d("angle", "number", { optional: !0, min: -360, max: 360 }), d("axis", "keyword", { optional: !0, values: ["axis"] })] }
+}, Nr = /* @__PURE__ */ new Set(["terminal", "code-workspace", "kcad-workspace", "licences", "connect-agent", "first-steps"]), yt = (e) => {
   Object.freeze(e);
   for (const n of Object.values(e))
-    n && typeof n == "object" && !Object.isFrozen(n) && St(n);
+    n && typeof n == "object" && !Object.isFrozen(n) && yt(n);
   return e;
-}, Fn = (e) => {
-  const n = cn.findIndex((i) => i.command === e);
+}, Mn = (e) => {
+  const n = un.findIndex((i) => i.command === e);
   if (n < 0)
     return;
-  const t = cn[n];
-  return { label: t.label, order: n, ...t.alias ? { keywords: t.alias } : {}, ...Kn[e] ? { otherNames: Kn[e] } : {}, ...t.requires ? { requires: t.requires } : {} };
+  const t = un[n];
+  return { label: t.label, order: n, ...t.alias ? { keywords: t.alias } : {}, ...Fn[e] ? { otherNames: Fn[e] } : {}, ...t.requires ? { requires: t.requires } : {} };
 };
-St([
-  ...Cn.map(({ headless: e, ...n }) => {
-    const t = Fn(n.name);
+yt([
+  ...Bn.map(({ headless: e, ...n }) => {
+    const t = Mn(n.name);
     return { ...n, headless: !!e, terminal: !0, editorBridge: !1, ...t ? { palette: t } : {} };
   }),
-  ...cn.filter((e) => !Cn.some((n) => n.name === e.command)).map(({ command: e, label: n }) => {
-    const t = Fn(e);
-    return { name: e, aliases: Pr[e] ?? [], description: n, usage: Pn[e]?.usage ?? e, category: Fr[e] ?? "panel", editsModel: Ir.has(e), arguments: Pn[e]?.arguments ?? [], headless: Mr.has(e), terminal: !Nr.has(e), editorBridge: !0, palette: t };
+  ...un.filter((e) => !Bn.some((n) => n.name === e.command)).map(({ command: e, label: n }) => {
+    const t = Mn(e);
+    return { name: e, aliases: Mr[e] ?? [], description: n, usage: Pn[e]?.usage ?? e, category: Rr[e] ?? "panel", editsModel: Ir.has(e), arguments: Pn[e]?.arguments ?? [], headless: Lr.has(e), terminal: !Nr.has(e), editorBridge: !0, palette: t };
   })
 ]);
 new Map([
@@ -11397,382 +12265,382 @@ const xn = [
   { view: "Top view", horizontal: 0, vertical: 1, depth: 2, near: 1 },
   { view: "Front view", horizontal: 0, vertical: 2, depth: 1, near: -1 },
   { view: "Right view", horizontal: 1, vertical: 2, depth: 0, near: 1 }
-], tn = (e, n) => e[0] * n[0] + e[1] * n[1], je = (e) => Math.hypot(e[0], e[1]);
+], rn = (e, n) => e[0] * n[0] + e[1] * n[1], Ue = (e) => Math.hypot(e[0], e[1]);
 function Vr(e, n) {
-  let t = 0.5 * Math.atan2(2 * tn(e, n), tn(e, e) - tn(n, n)), i = [e[0] * Math.cos(t) + n[0] * Math.sin(t), e[1] * Math.cos(t) + n[1] * Math.sin(t)], r = [-e[0] * Math.sin(t) + n[0] * Math.cos(t), -e[1] * Math.sin(t) + n[1] * Math.cos(t)];
-  je(r) > je(i) && ([i, r] = [r, [-i[0], -i[1]]], t += Math.PI / 2);
-  const a = je(i);
+  let t = 0.5 * Math.atan2(2 * rn(e, n), rn(e, e) - rn(n, n)), i = [e[0] * Math.cos(t) + n[0] * Math.sin(t), e[1] * Math.cos(t) + n[1] * Math.sin(t)], r = [-e[0] * Math.sin(t) + n[0] * Math.cos(t), -e[1] * Math.sin(t) + n[1] * Math.cos(t)];
+  Ue(r) > Ue(i) && ([i, r] = [r, [-i[0], -i[1]]], t += Math.PI / 2);
+  const a = Ue(i);
   if (!(a > 1e-12))
     return;
-  const o = Math.min(1, je(r) / a);
+  const o = Math.min(1, Ue(r) / a);
   if (o < 1e-9)
     return;
   const l = i[0] * r[1] - i[1] * r[0] < 0;
-  let d = 0;
-  return (i[0] < -1e-12 || Math.abs(i[0]) <= 1e-12 && i[1] < 0) && (i = [-i[0], -i[1]], d = Math.PI), { major: i, ratio: o, reversed: l, toT: (b) => (l ? -(b - t) : b - t) + d };
+  let h = 0;
+  return (i[0] < -1e-12 || Math.abs(i[0]) <= 1e-12 && i[1] < 0) && (i = [-i[0], -i[1]], h = Math.PI), { major: i, ratio: o, reversed: l, toT: (b) => (l ? -(b - t) : b - t) + h };
 }
-const M = (e, n) => e[0] * n[0] + e[1] * n[1] + e[2] * n[2], se = (e, n) => [e[1] * n[2] - e[2] * n[1], e[2] * n[0] - e[0] * n[2], e[0] * n[1] - e[1] * n[0]], $ = (e, n) => [e[0] - n[0], e[1] - n[1], e[2] - n[2]], Z = (e, n, t = 1) => [e[0] + n[0] * t, e[1] + n[1] * t, e[2] + n[2] * t], ne = (e) => {
+const M = (e, n) => e[0] * n[0] + e[1] * n[1] + e[2] * n[2], se = (e, n) => [e[1] * n[2] - e[2] * n[1], e[2] * n[0] - e[0] * n[2], e[0] * n[1] - e[1] * n[0]], $ = (e, n) => [e[0] - n[0], e[1] - n[1], e[2] - n[2]], O = (e, n, t = 1) => [e[0] + n[0] * t, e[1] + n[1] * t, e[2] + n[2] * t], ne = (e) => {
   const n = Math.hypot(e[0], e[1], e[2]);
   return [e[0] / n, e[1] / n, e[2] / n];
-}, rn = (e) => [e === 0 ? 1 : 0, e === 1 ? 1 : 0, e === 2 ? 1 : 0], Lr = xn.map(({ horizontal: e, vertical: n, depth: t, near: i }) => ({ u: rn(e), v: rn(n), d: rn(t).map((r) => r * i) })), Ue = (() => {
-  const e = ne([1, -1, 1]), n = ne(Z([0, 0, 1], e, -e[2]));
+}, sn = (e) => [e === 0 ? 1 : 0, e === 1 ? 1 : 0, e === 2 ? 1 : 0], Gr = xn.map(({ horizontal: e, vertical: n, depth: t, near: i }) => ({ u: sn(e), v: sn(n), d: sn(t).map((r) => r * i) })), Ze = (() => {
+  const e = ne([1, -1, 1]), n = ne(O([0, 0, 1], e, -e[2]));
   return { u: se(n, e), v: n, d: e };
-})(), ze = 96, Rr = 4e7, Gr = 1e7, jr = Math.cos(Math.PI / 6), un = () => new Error(Ve("This assembly exceeds the drawing detail limit. Use a simpler representation."));
-function mn(e, n, t, i) {
+})(), xe = 96, jr = 4e7, Ur = 1e7, Zr = Math.cos(Math.PI / 6), mn = () => new Error(Ne("This assembly exceeds the drawing detail limit. Use a simpler representation."));
+function gn(e, n, t, i) {
   const r = ne(t), a = ne($(i, e)), o = se(r, a);
   return { center: [...e], U: a.map((l) => l * n), V: o.map((l) => l * n), normal: r, radius: n };
 }
-function zn(e, n) {
+function Dn(e, n) {
   const t = $(n, e.center), i = M(e.U, e.U), r = M(e.V, e.V);
   return Math.atan2(M(t, e.V) / r, M(t, e.U) / i);
 }
-const pn = (e, n) => Z(Z(e.center, e.U, Math.cos(n)), e.V, Math.sin(n));
-function yt(e, n, t, i) {
+const pn = (e, n) => O(O(e.center, e.U, Math.cos(n)), e.V, Math.sin(n));
+function zt(e, n, t, i) {
   const r = Math.max(4, Math.ceil(Math.abs(e) / (2 * Math.PI) * 128)), a = Array.from({ length: r + 1 }, (o, l) => e * l / r);
   for (const o of [i.u, i.v])
     for (const l of [Math.atan2(M(t, o), M(n, o))])
-      for (const d of [l, l + Math.PI, l - Math.PI, l + 2 * Math.PI, l - 2 * Math.PI]) {
-        const u = e >= 0 ? d : -d, b = Math.abs(e);
-        u > 1e-9 && u < b - 1e-9 && a.push(d);
+      for (const h of [l, l + Math.PI, l - Math.PI, l + 2 * Math.PI, l - 2 * Math.PI]) {
+        const u = e >= 0 ? h : -h, b = Math.abs(e);
+        u > 1e-9 && u < b - 1e-9 && a.push(h);
       }
   return [...new Set(a)].sort((o, l) => e >= 0 ? o - l : l - o);
 }
-function Ur(e, n, t) {
+function Or(e, n, t) {
   const i = n.map((k) => e[k]), r = i.find((k) => k?.surface === "cylinder" && k.axis && k.radius), a = i.find((k) => k?.surface === "plane");
   if (!r || !a)
     return;
-  const o = ne(r.axis.direction), l = r.axis.origin, d = ne(a.normal), u = M(o, d);
+  const o = ne(r.axis.direction), l = r.axis.origin, h = ne(a.normal), u = M(o, h);
   if (Math.abs(u) < 1e-9 || Math.abs(u) > 1 - 1e-12)
     return;
-  const b = Z(l, o, M($(a.point, l), d) / u), y = ne(Z(o, d, -u)), V = se(d, y), g = r.radius, f = { center: b, U: y.map((k) => k * g / Math.abs(u)), V: V.map((k) => k * g), normal: d }, C = Math.max(1, g / Math.abs(u));
+  const b = O(l, o, M($(a.point, l), h) / u), y = ne(O(o, h, -u)), I = se(h, y), p = r.radius, f = { center: b, U: y.map((k) => k * p / Math.abs(u)), V: I.map((k) => k * p), normal: h }, C = Math.max(1, p / Math.abs(u));
   for (let k = 0; k < t.length; k += 3) {
-    const P = [t[k], t[k + 1], t[k + 2]], G = pn(f, zn(f, P));
-    if (Math.hypot(...$(P, G)) > 1e-6 * C)
+    const F = [t[k], t[k + 1], t[k + 2]], G = pn(f, Dn(f, F));
+    if (Math.hypot(...$(F, G)) > 1e-6 * C)
       return;
   }
   return f;
 }
-function Or(e, n, t) {
-  const i = (y) => zn(e, [n[3 * y], n[3 * y + 1], n[3 * y + 2]]), r = n.length / 3, a = i(0), o = [a];
+function Wr(e, n, t) {
+  const i = (y) => Dn(e, [n[3 * y], n[3 * y + 1], n[3 * y + 2]]), r = n.length / 3, a = i(0), o = [a];
   for (let y = 1; y < r; y++) {
-    let V = i(y);
-    for (; V - o[y - 1] > Math.PI; )
-      V -= 2 * Math.PI;
-    for (; V - o[y - 1] < -Math.PI; )
-      V += 2 * Math.PI;
-    o.push(V);
+    let I = i(y);
+    for (; I - o[y - 1] > Math.PI; )
+      I -= 2 * Math.PI;
+    for (; I - o[y - 1] < -Math.PI; )
+      I += 2 * Math.PI;
+    o.push(I);
   }
-  const l = Math.sign(o[1] - a) || 1, d = t ? 2 * Math.PI * l : Math.max(-2 * Math.PI, Math.min(2 * Math.PI, o[r - 1] - a)), u = Z(e.U.map((y) => y * Math.cos(a)), e.V, Math.sin(a)), b = Z(e.V.map((y) => y * Math.cos(a)), e.U, -Math.sin(a));
-  return { conic: { ...e, U: u, V: b }, sweep: d };
+  const l = Math.sign(o[1] - a) || 1, h = t ? 2 * Math.PI * l : Math.max(-2 * Math.PI, Math.min(2 * Math.PI, o[r - 1] - a)), u = O(e.U.map((y) => y * Math.cos(a)), e.V, Math.sin(a)), b = O(e.V.map((y) => y * Math.cos(a)), e.U, -Math.sin(a));
+  return { conic: { ...e, U: u, V: b }, sweep: h };
 }
-function Zr(e, n, t, i) {
-  const r = Or(e, n, t);
-  return { ...r.conic, angles: yt(r.sweep, r.conic.U, r.conic.V, i) };
+function _r(e, n, t, i) {
+  const r = Wr(e, n, t);
+  return { ...r.conic, angles: zt(r.sweep, r.conic.U, r.conic.V, i) };
 }
-function Wr(e, n) {
-  const t = e.axis.origin, i = ne(e.axis.direction), r = e.point, a = e.normal, o = $(r, t), l = Z(o, i, -M(o, i)), d = Math.hypot(...l);
-  if (d < 1e-9)
+function Xr(e, n) {
+  const t = e.axis.origin, i = ne(e.axis.direction), r = e.point, a = e.normal, o = $(r, t), l = O(o, i, -M(o, i)), h = Math.hypot(...l);
+  if (h < 1e-9)
     return;
-  const u = l.map((m) => m / d);
-  let b = ne(Z(u.map((m) => m * M(a, i)), i, -M(a, u)));
+  const u = l.map((m) => m / h);
+  let b = ne(O(u.map((m) => m * M(a, i)), i, -M(a, u)));
   const y = M(b, u);
   if (Math.abs(y) < 1e-9)
     return;
-  const V = Z(r, b, -d / y);
-  M($(r, V), b) < 0 && (b = b.map((m) => -m));
-  const g = M($(r, V), i) >= 0 ? i : i.map((m) => -m), f = Math.acos(Math.min(1, Math.abs(M(b, g)))), C = ne(Math.abs(g[0]) < 0.9 ? se(g, [1, 0, 0]) : se(g, [0, 1, 0])), k = se(g, C), P = M(C, n.d), G = M(k, n.d), L = Math.hypot(P, G);
-  if (L < 1e-12)
+  const I = O(r, b, -h / y);
+  M($(r, I), b) < 0 && (b = b.map((m) => -m));
+  const p = M($(r, I), i) >= 0 ? i : i.map((m) => -m), f = Math.acos(Math.min(1, Math.abs(M(b, p)))), C = ne(Math.abs(p[0]) < 0.9 ? se(p, [1, 0, 0]) : se(p, [0, 1, 0])), k = se(p, C), F = M(C, n.d), G = M(k, n.d), N = Math.hypot(F, G);
+  if (N < 1e-12)
     return;
-  const K = Math.tan(f) * M(g, n.d) / L;
-  if (Math.abs(K) > 1)
+  const B = Math.tan(f) * M(p, n.d) / N;
+  if (Math.abs(B) > 1)
     return;
-  const E = Math.atan2(G, P), B = Math.acos(K), z = (m) => ne(Z(g.map((p) => p * Math.cos(f)), Z(C.map((p) => p * Math.cos(m)), k, Math.sin(m)), Math.sin(f))), c = [z(E + B), z(E - B)];
+  const E = Math.atan2(G, F), K = Math.acos(B), x = (m) => ne(O(p.map((g) => g * Math.cos(f)), O(C.map((g) => g * Math.cos(m)), k, Math.sin(m)), Math.sin(f))), c = [x(E + K), x(E - K)];
   return { snap: (m) => {
-    const p = $(m, V);
+    const g = $(m, I);
     let w = c[0], D = 1 / 0;
     for (const T of c) {
-      const A = M(p, T), F = Math.hypot(...Z(p, T, -A));
-      F < D && (D = F, w = T);
+      const A = M(g, T), P = Math.hypot(...O(g, T, -A));
+      P < D && (D = P, w = T);
     }
-    return Z(V, w, M(p, w));
+    return O(I, w, M(g, w));
   } };
 }
-function _r(e, n, t) {
-  const i = e.axis.origin, r = ne(e.axis.direction), a = e.radius, o = e.point, l = e.normal, d = [Z(o, l, -a), Z(o, l, a)].map((g) => {
-    const f = $(g, i), C = M(f, r), k = Math.hypot(...Z(f, r, -C)), P = t.reduce((G, L) => {
-      const K = $(L, i), E = M(K, r), B = Math.hypot(...Z(K, r, -E));
-      return G + Math.abs(Math.hypot(B - k, E - C) - a);
+function Yr(e, n, t) {
+  const i = e.axis.origin, r = ne(e.axis.direction), a = e.radius, o = e.point, l = e.normal, h = [O(o, l, -a), O(o, l, a)].map((p) => {
+    const f = $(p, i), C = M(f, r), k = Math.hypot(...O(f, r, -C)), F = t.reduce((G, N) => {
+      const B = $(N, i), E = M(B, r), K = Math.hypot(...O(B, r, -E));
+      return G + Math.abs(Math.hypot(K - k, E - C) - a);
     }, 0);
-    return { h: C, R: k, error: P };
-  }).sort((g, f) => g.error - f.error), { h: u, R: b } = d[0];
+    return { h: C, R: k, error: F };
+  }).sort((p, f) => p.error - f.error), { h: u, R: b } = h[0];
   if (!(b > 1e-9))
     return;
-  const y = (g) => {
-    const f = $(g, i), C = Z(f, r, -M(f, r)), k = Math.hypot(...C), P = k > 1e-12 ? C.map((G) => G / k) : ne(Math.abs(r[0]) < 0.9 ? se(r, [1, 0, 0]) : se(r, [0, 1, 0]));
-    return { u: P, c: Z(Z(i, r, u), P, b) };
-  }, V = Math.abs(M(r, n.d)) > 1 - 1e-9;
+  const y = (p) => {
+    const f = $(p, i), C = O(f, r, -M(f, r)), k = Math.hypot(...C), F = k > 1e-12 ? C.map((G) => G / k) : ne(Math.abs(r[0]) < 0.9 ? se(r, [1, 0, 0]) : se(r, [0, 1, 0]));
+    return { u: F, c: O(O(i, r, u), F, b) };
+  }, I = Math.abs(M(r, n.d)) > 1 - 1e-9;
   return {
-    snap: (g) => {
-      const { u: f, c: C } = y(g), k = $(g, C), P = M(n.d, r), G = [], L = Z(f.map((D) => D * P), r, -M(n.d, f)), K = Math.hypot(...L);
-      if (K > 1e-12) {
-        const D = L.map((T) => T / K);
-        G.push(Z(C, D, M(k, D) >= 0 ? a : -a));
+    snap: (p) => {
+      const { u: f, c: C } = y(p), k = $(p, C), F = M(n.d, r), G = [], N = O(f.map((D) => D * F), r, -M(n.d, f)), B = Math.hypot(...N);
+      if (B > 1e-12) {
+        const D = N.map((T) => T / B);
+        G.push(O(C, D, M(k, D) >= 0 ? a : -a));
       }
-      const E = M(k, f) / a, B = M(k, r) / a, z = ne(Math.abs(r[0]) < 0.9 ? se(r, [1, 0, 0]) : se(r, [0, 1, 0])), c = se(r, z), m = M(n.d, z), p = M(n.d, c), w = Math.hypot(m, p);
+      const E = M(k, f) / a, K = M(k, r) / a, x = ne(Math.abs(r[0]) < 0.9 ? se(r, [1, 0, 0]) : se(r, [0, 1, 0])), c = se(r, x), m = M(n.d, x), g = M(n.d, c), w = Math.hypot(m, g);
       if (Math.abs(E) > 1e-12 && w > 1e-12) {
-        const D = -B * P / (E * w);
+        const D = -K * F / (E * w);
         if (Math.abs(D) <= 1) {
-          const T = Math.atan2(p, m), A = Math.atan2(M(f, c), M(f, z));
-          for (const F of [T + Math.acos(D), T - Math.acos(D)]) {
-            const R = F + 2 * Math.PI * Math.round((A - F) / (2 * Math.PI)), v = Z(z.map((S) => S * Math.cos(R)), c, Math.sin(R)), x = Z(Z(i, r, u), v, b);
-            G.push(Z(Z(x, v, a * E), r, a * B));
+          const T = Math.atan2(g, m), A = Math.atan2(M(f, c), M(f, x));
+          for (const P of [T + Math.acos(D), T - Math.acos(D)]) {
+            const V = P + 2 * Math.PI * Math.round((A - P) / (2 * Math.PI)), v = O(x.map((S) => S * Math.cos(V)), c, Math.sin(V)), z = O(O(i, r, u), v, b);
+            G.push(O(O(z, v, a * E), r, a * K));
           }
         }
       }
       if (!G.length) {
-        const D = Z(k, se(f, r), -M(k, se(f, r))), T = Math.hypot(...D) || 1;
-        return Z(C, D, a / T);
+        const D = O(k, se(f, r), -M(k, se(f, r))), T = Math.hypot(...D) || 1;
+        return O(C, D, a / T);
       }
-      return G.reduce((D, T) => Math.hypot(...$(T, g)) < Math.hypot(...$(D, g)) ? T : D);
+      return G.reduce((D, T) => Math.hypot(...$(T, p)) < Math.hypot(...$(D, p)) ? T : D);
     },
     // Seen along the axis, the outlines are the circles of radius R ± r.
-    circle: V ? (g) => {
-      const { u: f } = y(g), C = $(g, i), k = Math.hypot(...Z(C, r, -M(C, r))), P = Z(i, r, M(C, r));
-      return Math.abs(k - (b + a)) < Math.abs(k - (b - a)) || b - a <= 1e-9 ? mn(P, b + a, r, Z(P, f, 1)) : mn(P, b - a, r, Z(P, f, 1));
+    circle: I ? (p) => {
+      const { u: f } = y(p), C = $(p, i), k = Math.hypot(...O(C, r, -M(C, r))), F = O(i, r, M(C, r));
+      return Math.abs(k - (b + a)) < Math.abs(k - (b - a)) || b - a <= 1e-9 ? gn(F, b + a, r, O(F, f, 1)) : gn(F, b - a, r, O(F, f, 1));
     } : void 0
   };
 }
-function Xr(e, n, t, i) {
+function qr(e, n, t, i) {
   const r = [], { faces: a } = e, o = (f, C) => [f[3 * C], f[3 * C + 1], f[3 * C + 2]];
   for (const f of e.edges) {
     const C = f.points.length / 3;
     if (C < 2)
       continue;
     if (f.faces.length === 2) {
-      const [K, E] = f.faces.map((B) => a[B]);
-      if (K && E && K.surface === "plane" && E.surface === "plane" && M(K.normal, E.normal) > 1 - 1e-9 && Math.abs(M($(K.point, E.point), K.normal)) < 1e-6)
+      const [B, E] = f.faces.map((K) => a[K]);
+      if (B && E && B.surface === "plane" && E.surface === "plane" && M(B.normal, E.normal) > 1 - 1e-9 && Math.abs(M($(B.point, E.point), B.normal)) < 1e-6)
         continue;
     }
-    const k = o(f.points, 0), P = o(f.points, C - 1), G = new Set(f.faces.map((K) => Ke(n, K)));
+    const k = o(f.points, 0), F = o(f.points, C - 1), G = new Set(f.faces.map((B) => Be(n, B)));
     if (f.curve === "line") {
-      r.push({ body: n, bounds: G, points: [k, P], line: [k, P] });
+      r.push({ body: n, bounds: G, points: [k, F], line: [k, F] });
       continue;
     }
-    let L;
-    if (f.circle && f.circle.radius > 0 ? L = mn(f.circle.center, f.circle.radius, f.circle.axis, k) : f.curve === "ellipse" && (L = Ur(a, f.faces, f.points)), L) {
-      const K = Zr(L, f.points, f.closed, t);
+    let N;
+    if (f.circle && f.circle.radius > 0 ? N = gn(f.circle.center, f.circle.radius, f.circle.axis, k) : f.curve === "ellipse" && (N = Or(a, f.faces, f.points)), N) {
+      const B = _r(N, f.points, f.closed, t);
       if (f.circle && !f.closed) {
-        const E = Math.sign(K.angles[1] - K.angles[0]) || 1;
-        K.angles = yt(E * Math.min(2 * Math.PI, f.length / f.circle.radius), K.U, K.V, t);
+        const E = Math.sign(B.angles[1] - B.angles[0]) || 1;
+        B.angles = zt(E * Math.min(2 * Math.PI, f.length / f.circle.radius), B.U, B.V, t);
       }
-      r.push({ body: n, bounds: G, points: K.angles.map((E) => pn(K, E)), conic: K });
+      r.push({ body: n, bounds: G, points: B.angles.map((E) => pn(B, E)), conic: B });
       continue;
     }
-    r.push({ body: n, bounds: G, points: Array.from({ length: C }, (K, E) => o(f.points, E)) });
+    r.push({ body: n, bounds: G, points: Array.from({ length: C }, (B, E) => o(f.points, E)) });
   }
-  const { positions: l } = e.mesh, { normals: d, pairs: u } = xt(e), b = (f) => [l[3 * f], l[3 * f + 1], l[3 * f + 2]], y = (f) => d[3 * f] * t.d[0] + d[3 * f + 1] * t.d[1] + d[3 * f + 2] * t.d[2] > 1e-9, V = /* @__PURE__ */ new Map();
+  const { positions: l } = e.mesh, { normals: h, pairs: u } = xt(e), b = (f) => [l[3 * f], l[3 * f + 1], l[3 * f + 2]], y = (f) => h[3 * f] * t.d[0] + h[3 * f + 1] * t.d[1] + h[3 * f + 2] * t.d[2] > 1e-9, I = /* @__PURE__ */ new Map();
   for (let f = 0; f < u.length; f += 5) {
     if (y(u[f + 3]) === y(u[f + 4]))
       continue;
-    const C = u[f + 2], k = V.get(C), P = [u[f], u[f + 1]];
-    k ? k.push(P) : V.set(C, [P]);
+    const C = u[f + 2], k = I.get(C), F = [u[f], u[f + 1]];
+    k ? k.push(F) : I.set(C, [F]);
   }
-  const g = /* @__PURE__ */ new Map();
+  const p = /* @__PURE__ */ new Map();
   for (const f of e.edges)
     for (const C of f.faces) {
-      let k = g.get(C);
-      k || g.set(C, k = /* @__PURE__ */ new Set([Ke(n, C)]));
-      for (const P of f.faces)
-        k.add(Ke(n, P));
+      let k = p.get(C);
+      k || p.set(C, k = /* @__PURE__ */ new Set([Be(n, C)]));
+      for (const F of f.faces)
+        k.add(Be(n, F));
     }
-  for (const [f, C] of V) {
-    const k = a[f], P = k.surface === "cylinder" || k.surface === "cone" ? void 0 : g.get(f);
+  for (const [f, C] of I) {
+    const k = a[f], F = k.surface === "cylinder" || k.surface === "cone" ? void 0 : p.get(f);
     let G;
     if (k.surface === "cylinder" && k.axis && k.radius) {
-      const K = k.axis.origin, E = ne(k.axis.direction), B = se(E, t.d), z = Math.hypot(...B);
-      if (z < 1e-9)
+      const B = k.axis.origin, E = ne(k.axis.direction), K = se(E, t.d), x = Math.hypot(...K);
+      if (x < 1e-9)
         continue;
-      const c = B.map((p) => p / z), m = k.radius;
-      G = { snap: (p) => {
-        const w = M($(p, K), E), D = Z(K, E, w);
-        return Z(D, c, M($(p, D), c) >= 0 ? m : -m);
+      const c = K.map((g) => g / x), m = k.radius;
+      G = { snap: (g) => {
+        const w = M($(g, B), E), D = O(B, E, w);
+        return O(D, c, M($(g, D), c) >= 0 ? m : -m);
       } };
     } else if (k.surface === "sphere" && k.axis && k.radius) {
-      const K = k.axis.origin, E = k.radius, B = ne(t.u), z = ne(t.v), c = { center: [...K], U: B.map((m) => m * E), V: z.map((m) => m * E), normal: se(B, z), radius: E };
+      const B = k.axis.origin, E = k.radius, K = ne(t.u), x = ne(t.v), c = { center: [...B], U: K.map((m) => m * E), V: x.map((m) => m * E), normal: se(K, x), radius: E };
       G = { snap: (m) => {
-        const p = $(m, K), w = M(p, B), D = M(p, z), T = Math.hypot(w, D) || 1;
-        return Z(Z(K, B, E * w / T), z, E * D / T);
+        const g = $(m, B), w = M(g, K), D = M(g, x), T = Math.hypot(w, D) || 1;
+        return O(O(B, K, E * w / T), x, E * D / T);
       }, circle: () => c };
     } else if (k.surface === "cone" && k.axis)
-      G = Wr(k, t);
+      G = Xr(k, t);
     else if (k.surface === "torus" && k.axis && k.radius) {
-      const K = /* @__PURE__ */ new Set();
-      for (const [E, B] of C)
-        K.add(E), K.add(B);
-      G = _r(k, t, [...K].slice(0, 24).map(b));
+      const B = /* @__PURE__ */ new Set();
+      for (const [E, K] of C)
+        B.add(E), B.add(K);
+      G = Yr(k, t, [...B].slice(0, 24).map(b));
     }
     G || (i.tessellated += 1);
-    const L = G ? Ke(n, f) : void 0;
-    for (const K of Yr(C)) {
-      const E = K.map((z) => G ? G.snap(b(z)) : b(z)), B = G?.circle?.(E[0]);
-      if (B) {
-        const z = E.map((c) => zn(B, c));
-        for (let c = 1; c < z.length; c++) {
-          for (; z[c] - z[c - 1] > Math.PI; )
-            z[c] -= 2 * Math.PI;
-          for (; z[c] - z[c - 1] < -Math.PI; )
-            z[c] += 2 * Math.PI;
+    const N = G ? Be(n, f) : void 0;
+    for (const B of Hr(C)) {
+      const E = B.map((x) => G ? G.snap(b(x)) : b(x)), K = G?.circle?.(E[0]);
+      if (K) {
+        const x = E.map((c) => Dn(K, c));
+        for (let c = 1; c < x.length; c++) {
+          for (; x[c] - x[c - 1] > Math.PI; )
+            x[c] -= 2 * Math.PI;
+          for (; x[c] - x[c - 1] < -Math.PI; )
+            x[c] += 2 * Math.PI;
         }
-        r.push({ body: n, bounds: P, points: z.map((c) => pn(B, c)), own: L, conic: { ...B, angles: z } });
+        r.push({ body: n, bounds: F, points: x.map((c) => pn(K, c)), own: N, conic: { ...K, angles: x } });
       } else
-        r.push({ body: n, bounds: P, points: E, own: L });
+        r.push({ body: n, bounds: F, points: E, own: N });
     }
   }
   return r;
 }
-function Yr(e) {
+function Hr(e) {
   const n = /* @__PURE__ */ new Map();
   for (const [o, l] of e)
-    for (const [d, u] of [[o, l], [l, o]]) {
-      const b = n.get(d);
-      b ? b.push(u) : n.set(d, [u]);
+    for (const [h, u] of [[o, l], [l, o]]) {
+      const b = n.get(h);
+      b ? b.push(u) : n.set(h, [u]);
     }
   const t = /* @__PURE__ */ new Set(), i = (o, l) => o < l ? o + "," + l : l + "," + o, r = [], a = (o, l) => {
-    const d = [o, l];
+    const h = [o, l];
     t.add(i(o, l));
     let u = o, b = l;
     for (; n.get(b)?.length === 2; ) {
-      const [y, V] = n.get(b), g = y === u ? V : y;
-      if (t.has(i(b, g)))
+      const [y, I] = n.get(b), p = y === u ? I : y;
+      if (t.has(i(b, p)))
         break;
-      t.add(i(b, g)), d.push(g), u = b, b = g;
+      t.add(i(b, p)), h.push(p), u = b, b = p;
     }
-    return d;
+    return h;
   };
   for (const [o, l] of n)
     if (l.length !== 2)
-      for (const d of l)
-        t.has(i(o, d)) || r.push(a(o, d));
+      for (const h of l)
+        t.has(i(o, h)) || r.push(a(o, h));
   for (const [o, l] of e)
     t.has(i(o, l)) || r.push(a(o, l));
   return r;
 }
-function Hr(e, n, t) {
+function Jr(e, n, t) {
   const i = [];
   for (const r of e.edges) {
     const [a, ...o] = r.normals;
-    if (o.length && !o.some((u) => M(a, u) < jr || M(a, t.d) > 1e-8 != M(u, t.d) > 1e-8))
+    if (o.length && !o.some((u) => M(a, u) < Zr || M(a, t.d) > 1e-8 != M(u, t.d) > 1e-8))
       continue;
-    const l = e.vertices[r.a], d = e.vertices[r.b];
-    i.push({ body: n, points: [l, d], line: [l, d] });
+    const l = e.vertices[r.a], h = e.vertices[r.b];
+    i.push({ body: n, points: [l, h], line: [l, h] });
   }
   return i;
 }
-const Ke = (e, n) => e * 1048576 + n;
-function qr(e, n, t) {
+const Be = (e, n) => e * 1048576 + n;
+function Qr(e, n, t) {
   const { indices: i, faceOf: r } = e.mesh, { boundary: a, across: o } = xt(e);
-  return { positions: e.mesh.positions, indices: i, faceOf: r, margin: (l, d, u) => a[3 * l + d] === 0 ? 0 : a[3 * l + d] === 1 || !u ? n : t, across: (l, d) => o[3 * l + d] };
+  return { positions: e.mesh.positions, indices: i, faceOf: r, margin: (l, h, u) => a[3 * l + h] === 0 ? 0 : a[3 * l + h] === 1 || !u ? n : t, across: (l, h) => o[3 * l + h] };
 }
-const Mn = /* @__PURE__ */ new WeakMap();
+const Rn = /* @__PURE__ */ new WeakMap();
 function xt(e) {
-  let n = Mn.get(e);
+  let n = Rn.get(e);
   if (n)
     return n;
-  const { positions: t, indices: i, faceOf: r } = e.mesh, a = i.length / 3, o = t.length / 3, l = new Float64Array(3 * a), d = new Uint8Array(3 * a), u = new Int32Array(3 * a).fill(-1), b = [], y = /* @__PURE__ */ new Map();
-  for (let g = 0; g < a; g++) {
-    const f = 3 * i[3 * g], C = 3 * i[3 * g + 1], k = 3 * i[3 * g + 2], P = t[C] - t[f], G = t[C + 1] - t[f + 1], L = t[C + 2] - t[f + 2], K = t[k] - t[f], E = t[k + 1] - t[f + 1], B = t[k + 2] - t[f + 2], z = G * B - L * E, c = L * K - P * B, m = P * E - G * K, p = Math.hypot(z, c, m) || 1;
-    l[3 * g] = z / p, l[3 * g + 1] = c / p, l[3 * g + 2] = m / p;
+  const { positions: t, indices: i, faceOf: r } = e.mesh, a = i.length / 3, o = t.length / 3, l = new Float64Array(3 * a), h = new Uint8Array(3 * a), u = new Int32Array(3 * a).fill(-1), b = [], y = /* @__PURE__ */ new Map();
+  for (let p = 0; p < a; p++) {
+    const f = 3 * i[3 * p], C = 3 * i[3 * p + 1], k = 3 * i[3 * p + 2], F = t[C] - t[f], G = t[C + 1] - t[f + 1], N = t[C + 2] - t[f + 2], B = t[k] - t[f], E = t[k + 1] - t[f + 1], K = t[k + 2] - t[f + 2], x = G * K - N * E, c = N * B - F * K, m = F * E - G * B, g = Math.hypot(x, c, m) || 1;
+    l[3 * p] = x / g, l[3 * p + 1] = c / g, l[3 * p + 2] = m / g;
     for (let w = 0; w < 3; w++)
-      y.set(i[3 * g + w] * o + i[3 * g + (w + 1) % 3], g);
+      y.set(i[3 * p + w] * o + i[3 * p + (w + 1) % 3], p);
   }
-  const V = e.faces.map((g) => g.surface !== "plane");
-  for (let g = 0; g < a; g++)
+  const I = e.faces.map((p) => p.surface !== "plane");
+  for (let p = 0; p < a; p++)
     for (let f = 0; f < 3; f++) {
-      const C = i[3 * g + f], k = i[3 * g + (f + 1) % 3], P = y.get(k * o + C);
-      if (P === void 0 || r[P] !== r[g]) {
-        P !== void 0 && (u[3 * g + f] = r[P]), d[3 * g + f] = P !== void 0 && !V[r[g]] && !V[r[P]] ? 1 : 2;
+      const C = i[3 * p + f], k = i[3 * p + (f + 1) % 3], F = y.get(k * o + C);
+      if (F === void 0 || r[F] !== r[p]) {
+        F !== void 0 && (u[3 * p + f] = r[F]), h[3 * p + f] = F !== void 0 && !I[r[p]] && !I[r[F]] ? 1 : 2;
         continue;
       }
-      C < k && V[r[g]] && b.push(C, k, r[g], g, P);
+      C < k && I[r[p]] && b.push(C, k, r[p], p, F);
     }
-  return n = { normals: l, boundary: d, across: u, pairs: Uint32Array.from(b) }, Mn.set(e, n), n;
+  return n = { normals: l, boundary: h, across: u, pairs: Uint32Array.from(b) }, Rn.set(e, n), n;
 }
-function In(e, n, t, i, r, a, o) {
-  const l = (L) => [M(L, t.u) - i[0], M(L, t.v) - i[1], M(L, t.d)], [d, u] = [Math.max(r[0], 1e-6), Math.max(r[1], 1e-6)], b = Array.from({ length: ze * ze }, () => []), y = (L, K) => Math.min(ze - 1, Math.max(0, Math.floor(L / K * ze)));
-  let V = 0, g = 0;
+function Ln(e, n, t, i, r, a, o) {
+  const l = (N) => [M(N, t.u) - i[0], M(N, t.v) - i[1], M(N, t.d)], [h, u] = [Math.max(r[0], 1e-6), Math.max(r[1], 1e-6)], b = Array.from({ length: xe * xe }, () => []), y = (N, B) => Math.min(xe - 1, Math.max(0, Math.floor(N / B * xe)));
+  let I = 0, p = 0;
   const f = () => {
-    if (++V > Rr)
-      throw un();
+    if (++I > jr)
+      throw mn();
   };
-  for (const [L, K] of n.entries()) {
-    const { positions: E, indices: B, faceOf: z } = K;
-    for (let c = 0; c < B.length / 3; c++) {
-      const [m, p, w] = [0, 1, 2].map((x) => l([E[3 * B[3 * c + x]], E[3 * B[3 * c + x] + 1], E[3 * B[3 * c + x] + 2]])), D = (p[0] - m[0]) * (w[1] - m[1]) - (p[1] - m[1]) * (w[0] - m[0]);
+  for (const [N, B] of n.entries()) {
+    const { positions: E, indices: K, faceOf: x } = B;
+    for (let c = 0; c < K.length / 3; c++) {
+      const [m, g, w] = [0, 1, 2].map((z) => l([E[3 * K[3 * c + z]], E[3 * K[3 * c + z] + 1], E[3 * K[3 * c + z] + 2]])), D = (g[0] - m[0]) * (w[1] - m[1]) - (g[1] - m[1]) * (w[0] - m[0]);
       if (Math.abs(D) < 1e-10)
         continue;
-      const T = (x, S) => Math.hypot(S[0] - x[0], S[1] - x[1]), A = (x, S, q, O) => {
-        const _ = K.margin?.(c, x, O) ?? 0;
-        return _ ? _ * T(S, q) / Math.abs(D) : 0;
-      }, F = (x) => {
-        const S = K.across?.(c, x) ?? -1;
-        return S < 0 ? -1 : Ke(L, S);
-      }, R = (x) => [A(1, p, w, x), A(2, w, m, x), A(0, m, p, x)], v = {
+      const T = (z, S) => Math.hypot(S[0] - z[0], S[1] - z[1]), A = (z, S, H, Z) => {
+        const _ = B.margin?.(c, z, Z) ?? 0;
+        return _ ? _ * T(S, H) / Math.abs(D) : 0;
+      }, P = (z) => {
+        const S = B.across?.(c, z) ?? -1;
+        return S < 0 ? -1 : Be(N, S);
+      }, V = (z) => [A(1, g, w, z), A(2, w, m, z), A(0, m, g, z)], v = {
         a: m,
-        b: p,
+        b: g,
         c: w,
         det: D,
-        left: Math.min(m[0], p[0], w[0]),
-        bottom: Math.min(m[1], p[1], w[1]),
-        right: Math.max(m[0], p[0], w[0]),
-        top: Math.max(m[1], p[1], w[1]),
-        nearest: Math.max(m[2], p[2], w[2]),
-        margin: R(!0),
-        narrow: R(!1),
-        across: [F(1), F(2), F(0)],
+        left: Math.min(m[0], g[0], w[0]),
+        bottom: Math.min(m[1], g[1], w[1]),
+        right: Math.max(m[0], g[0], w[0]),
+        top: Math.max(m[1], g[1], w[1]),
+        nearest: Math.max(m[2], g[2], w[2]),
+        margin: V(!0),
+        narrow: V(!1),
+        across: [P(1), P(2), P(0)],
         stamp: -1,
-        owner: z ? Ke(L, z[c]) : -1
+        owner: x ? Be(N, x[c]) : -1
       };
-      for (let x = y(v.bottom, u); x <= y(v.top, u); x++)
-        for (let S = y(v.left, d); S <= y(v.right, d); S++)
-          f(), b[x * ze + S].push(v);
+      for (let z = y(v.bottom, u); z <= y(v.top, u); z++)
+        for (let S = y(v.left, h); S <= y(v.right, h); S++)
+          f(), b[z * xe + S].push(v);
     }
   }
-  const C = (L, K, E, B) => {
-    const { a: z, b: c, c: m, det: p } = L, D = B?.has(L.owner) ? L.margin : B ? L.narrow.map((x, S) => B.has(L.across[S]) ? L.margin[S] : x) : L.narrow, T = (x) => {
-      const S = x[0] - z[0], q = x[1] - z[1], O = (S * (m[1] - z[1]) - q * (m[0] - z[0])) / p, _ = ((c[0] - z[0]) * q - (c[1] - z[1]) * S) / p;
-      return [1 - O - _ - D[0], O - D[1], _ - D[2], z[2] + O * (c[2] - z[2]) + _ * (m[2] - z[2]) - x[2] - a];
-    }, A = T(K), F = T(E);
-    let R = 0, v = 1;
-    for (let x = 0; x < 4; x++) {
-      if (A[x] <= 0 && F[x] <= 0) {
-        if (x === 3 || D[x] > 0 || A[x] < -1e-10 || F[x] < -1e-10)
+  const C = (N, B, E, K) => {
+    const { a: x, b: c, c: m, det: g } = N, D = K?.has(N.owner) ? N.margin : K ? N.narrow.map((z, S) => K.has(N.across[S]) ? N.margin[S] : z) : N.narrow, T = (z) => {
+      const S = z[0] - x[0], H = z[1] - x[1], Z = (S * (m[1] - x[1]) - H * (m[0] - x[0])) / g, _ = ((c[0] - x[0]) * H - (c[1] - x[1]) * S) / g;
+      return [1 - Z - _ - D[0], Z - D[1], _ - D[2], x[2] + Z * (c[2] - x[2]) + _ * (m[2] - x[2]) - z[2] - a];
+    }, A = T(B), P = T(E);
+    let V = 0, v = 1;
+    for (let z = 0; z < 4; z++) {
+      if (A[z] <= 0 && P[z] <= 0) {
+        if (z === 3 || D[z] > 0 || A[z] < -1e-10 || P[z] < -1e-10)
           return;
         continue;
       }
-      A[x] < 0 ? R = Math.max(R, A[x] / (A[x] - F[x])) : F[x] < 0 && (v = Math.min(v, A[x] / (A[x] - F[x])));
+      A[z] < 0 ? V = Math.max(V, A[z] / (A[z] - P[z])) : P[z] < 0 && (v = Math.min(v, A[z] / (A[z] - P[z])));
     }
-    return v - R > 1e-9 ? [R, v] : void 0;
-  }, k = [], P = /* @__PURE__ */ new Map();
+    return v - V > 1e-9 ? [V, v] : void 0;
+  }, k = [], F = /* @__PURE__ */ new Map();
   let G = 0;
-  for (const L of e) {
-    const K = L.points.map(l), E = [];
-    for (let B = 0; B + 1 < K.length; B++) {
-      const z = K[B], c = K[B + 1], m = Math.hypot(c[0] - z[0], c[1] - z[1]);
+  for (const N of e) {
+    const B = N.points.map(l), E = [];
+    for (let K = 0; K + 1 < B.length; K++) {
+      const x = B[K], c = B[K + 1], m = Math.hypot(c[0] - x[0], c[1] - x[1]);
       if (m < 1e-7)
         continue;
-      const p = Math.min(z[2], c[2]) + a, w = [];
+      const g = Math.min(x[2], c[2]) + a, w = [];
       G++;
       let D = !1;
-      const [T, A] = z[0] <= c[0] ? [z, c] : [c, z], F = A[0] - T[0], R = A[1] - T[1], v = d / ze, x = y(T[0], d), S = y(A[0], d);
-      for (let U = x; U <= S && !D; U++) {
-        const J = F < 1e-12 ? [T[1], A[1]] : [T[1] + R * Math.max(0, (U * v - T[0]) / F), T[1] + R * Math.min(1, ((U + 1) * v - T[0]) / F)];
+      const [T, A] = x[0] <= c[0] ? [x, c] : [c, x], P = A[0] - T[0], V = A[1] - T[1], v = h / xe, z = y(T[0], h), S = y(A[0], h);
+      for (let U = z; U <= S && !D; U++) {
+        const J = P < 1e-12 ? [T[1], A[1]] : [T[1] + V * Math.max(0, (U * v - T[0]) / P), T[1] + V * Math.min(1, ((U + 1) * v - T[0]) / P)];
         for (let ee = y(Math.min(...J), u); ee <= y(Math.max(...J), u) && !D; ee++)
-          for (const ae of b[ee * ze + U]) {
-            if (f(), ae.stamp === G || ae.nearest <= p || ae.owner === L.own || (ae.stamp = G, ae.right < Math.min(z[0], c[0]) || ae.left > Math.max(z[0], c[0]) || ae.top < Math.min(z[1], c[1]) || ae.bottom > Math.max(z[1], c[1])))
+          for (const ae of b[ee * xe + U]) {
+            if (f(), ae.stamp === G || ae.nearest <= g || ae.owner === N.own || (ae.stamp = G, ae.right < Math.min(x[0], c[0]) || ae.left > Math.max(x[0], c[0]) || ae.top < Math.min(x[1], c[1]) || ae.bottom > Math.max(x[1], c[1])))
               continue;
-            if (++g > Gr)
-              throw un();
-            const de = C(ae, z, c, L.bounds);
+            if (++p > Ur)
+              throw mn();
+            const de = C(ae, x, c, N.bounds);
             if (de) {
               if (de[0] <= 1e-9 && de[1] >= 1 - 1e-9) {
                 D = !0;
@@ -11783,35 +12651,35 @@ function In(e, n, t, i, r, a, o) {
           }
       }
       if (D) {
-        const U = { candidate: L, chord: B, from: 0, to: 1, hidden: !0 };
-        P.set(U, m), E.push(U);
+        const U = { candidate: N, chord: K, from: 0, to: 1, hidden: !0 };
+        F.set(U, m), E.push(U);
         continue;
       }
       w.sort((U, J) => U[0] - J[0]);
-      let q = 0;
-      const O = [], _ = (U, J, ee) => {
-        (J - U) * m > 1e-7 && O.push({ candidate: L, chord: B, from: U, to: J, hidden: ee });
+      let H = 0;
+      const Z = [], _ = (U, J, ee) => {
+        (J - U) * m > 1e-7 && Z.push({ candidate: N, chord: K, from: U, to: J, hidden: ee });
       };
       for (let U = 0; U < w.length; U++) {
         const [J] = w[U];
         let ee = w[U][1];
         for (; U + 1 < w.length && w[U + 1][0] <= ee + 1e-9; )
           ee = Math.max(ee, w[++U][1]);
-        _(q, J, !1), _(J, ee, !0), q = ee;
+        _(H, J, !1), _(J, ee, !0), H = ee;
       }
-      _(q, 1, !1);
-      for (const U of O)
-        P.set(U, (U.to - U.from) * m);
-      E.push(...O);
+      _(H, 1, !1);
+      for (const U of Z)
+        F.set(U, (U.to - U.from) * m);
+      E.push(...Z);
     }
-    k.push(...Jr(E, P, o));
+    k.push(...$r(E, F, o));
   }
   return k;
 }
-function Jr(e, n, t) {
+function $r(e, n, t) {
   const i = [], r = (a, o, l) => {
-    const d = i.at(-1);
-    d && d.hidden === a ? (d.pieces.push(...o), d.length += l) : i.push({ hidden: a, pieces: [...o], length: l });
+    const h = i.at(-1);
+    h && h.hidden === a ? (h.pieces.push(...o), h.length += l) : i.push({ hidden: a, pieces: [...o], length: l });
   };
   for (const a of e)
     r(a.hidden, [a], n.get(a) ?? 0);
@@ -11821,382 +12689,382 @@ function Jr(e, n, t) {
       i[u].length < i[a].length && (a = u);
     if (i[a].length > t)
       break;
-    const o = Math.max(0, a - 1), l = i.slice(o, a + 2), d = !i[a].hidden;
-    i.splice(o, l.length, { hidden: d, pieces: l.flatMap((u) => u.pieces), length: l.reduce((u, b) => u + b.length, 0) });
+    const o = Math.max(0, a - 1), l = i.slice(o, a + 2), h = !i[a].hidden;
+    i.splice(o, l.length, { hidden: h, pieces: l.flatMap((u) => u.pieces), length: l.reduce((u, b) => u + b.length, 0) });
   }
   for (const a of i)
     for (const o of a.pieces)
       o.hidden = a.hidden;
   return e;
 }
-function Nn(e, n, t) {
+function In(e, n, t) {
   let i = [[e, n]];
   for (const [r, a] of t)
     i = i.flatMap(([o, l]) => a <= o || r >= l ? [[o, l]] : [...r > o ? [[o, r]] : [], ...a < l ? [[a, l]] : []]);
   return i;
 }
-function Vn(e, n, t, i, r) {
-  const a = (c) => [M(c, n.u) - t[0], M(c, n.v) - t[1]], o = [], l = [], d = /* @__PURE__ */ new Map();
+function Nn(e, n, t, i, r) {
+  const a = (c) => [M(c, n.u) - t[0], M(c, n.v) - t[1]], o = [], l = [], h = /* @__PURE__ */ new Map();
   for (const c of e) {
-    const { candidate: m, chord: p, from: w, to: D } = c, { points: T, conic: A } = m, F = A ? M(A.normal, n.d) : 0;
-    if (A && A.radius !== void 0 && Math.abs(F) > 1 - 1e-9) {
-      const S = A.angles[p], q = A.angles[p + 1], O = a(A.center), _ = Math.sign(F), U = Math.atan2(M(A.U, n.v), M(A.U, n.u)), J = (de) => U + _ * de, ee = J(S + (q - S) * w), ae = J(S + (q - S) * D);
-      l.push({ key: O.map((de) => Math.round(de / i)).join(",") + ":" + Math.round(A.radius / i), center: O, radius: A.radius, from: Math.min(ee, ae), to: Math.max(ee, ae), hidden: c.hidden });
+    const { candidate: m, chord: g, from: w, to: D } = c, { points: T, conic: A } = m, P = A ? M(A.normal, n.d) : 0;
+    if (A && A.radius !== void 0 && Math.abs(P) > 1 - 1e-9) {
+      const S = A.angles[g], H = A.angles[g + 1], Z = a(A.center), _ = Math.sign(P), U = Math.atan2(M(A.U, n.v), M(A.U, n.u)), J = (de) => U + _ * de, ee = J(S + (H - S) * w), ae = J(S + (H - S) * D);
+      l.push({ key: Z.map((de) => Math.round(de / i)).join(",") + ":" + Math.round(A.radius / i), center: Z, radius: A.radius, from: Math.min(ee, ae), to: Math.max(ee, ae), hidden: c.hidden });
       continue;
     }
-    if (A && Math.abs(F) > 1e-6) {
-      let S = d.get(A);
-      if (S === void 0 && (S = Vr([M(A.U, n.u), M(A.U, n.v)], [M(A.V, n.u), M(A.V, n.v)]) ?? null, d.set(A, S)), S) {
-        const q = A.angles[p], O = A.angles[p + 1], _ = S.toT(q + (O - q) * w), U = S.toT(q + (O - q) * D), J = a(A.center), ee = Math.hypot(...S.major), ae = J.map((de) => Math.round(de / i)).join(",") + ":" + S.major.map((de) => Math.round(de / i)).join(",") + ":" + Math.round(S.ratio * ee / i);
+    if (A && Math.abs(P) > 1e-6) {
+      let S = h.get(A);
+      if (S === void 0 && (S = Vr([M(A.U, n.u), M(A.U, n.v)], [M(A.V, n.u), M(A.V, n.v)]) ?? null, h.set(A, S)), S) {
+        const H = A.angles[g], Z = A.angles[g + 1], _ = S.toT(H + (Z - H) * w), U = S.toT(H + (Z - H) * D), J = a(A.center), ee = Math.hypot(...S.major), ae = J.map((de) => Math.round(de / i)).join(",") + ":" + S.major.map((de) => Math.round(de / i)).join(",") + ":" + Math.round(S.ratio * ee / i);
         l.push({ key: ae, center: J, radius: ee, ellipse: { major: S.major, ratio: S.ratio }, from: Math.min(_, U), to: Math.max(_, U), hidden: c.hidden });
         continue;
       }
     }
-    const R = T[p], v = T[p + 1], x = (S) => a(Z(R, $(v, R), S));
-    o.push({ a: x(w), b: x(D), hidden: c.hidden, piece: c, depth: M(Z(R, $(v, R), (w + D) / 2), n.d) });
+    const V = T[g], v = T[g + 1], z = (S) => a(O(V, $(v, V), S));
+    o.push({ a: z(w), b: z(D), hidden: c.hidden, piece: c, depth: M(O(V, $(v, V), (w + D) / 2), n.d) });
   }
   const u = Math.max(i * 50, 1), b = /* @__PURE__ */ new Map(), y = (c, m) => {
-    const p = Math.floor(Math.min(c.a[0], c.b[0]) / u), w = Math.floor(Math.max(c.a[0], c.b[0]) / u), D = Math.floor(Math.min(c.a[1], c.b[1]) / u), T = Math.floor(Math.max(c.a[1], c.b[1]) / u);
-    if ((w - p + 1) * (T - D + 1) > 4096) {
+    const g = Math.floor(Math.min(c.a[0], c.b[0]) / u), w = Math.floor(Math.max(c.a[0], c.b[0]) / u), D = Math.floor(Math.min(c.a[1], c.b[1]) / u), T = Math.floor(Math.max(c.a[1], c.b[1]) / u);
+    if ((w - g + 1) * (T - D + 1) > 4096) {
       m("wide");
       return;
     }
-    for (let A = p; A <= w; A++)
-      for (let F = D; F <= T; F++)
-        m(A + "," + F);
-  }, V = (c) => {
-    const m = c.b[0] - c.a[0], p = c.b[1] - c.a[1], w = Math.hypot(m, p);
+    for (let A = g; A <= w; A++)
+      for (let P = D; P <= T; P++)
+        m(A + "," + P);
+  }, I = (c) => {
+    const m = c.b[0] - c.a[0], g = c.b[1] - c.a[1], w = Math.hypot(m, g);
     if (w <= i)
       return [];
     const D = /* @__PURE__ */ new Set();
     y(c, (A) => {
-      for (const F of b.get(A) ?? [])
-        D.add(F);
+      for (const P of b.get(A) ?? [])
+        D.add(P);
     });
     for (const A of b.get("wide") ?? [])
       D.add(A);
     const T = [];
     for (const A of D) {
-      const F = (S) => Math.abs((S[0] - c.a[0]) * p - (S[1] - c.a[1]) * m) / w;
-      if (F(A.a) > i || F(A.b) > i)
+      const P = (S) => Math.abs((S[0] - c.a[0]) * g - (S[1] - c.a[1]) * m) / w;
+      if (P(A.a) > i || P(A.b) > i)
         continue;
-      const R = (S) => ((S[0] - c.a[0]) * m + (S[1] - c.a[1]) * p) / (w * w), v = R(A.a), x = R(A.b);
-      T.push([Math.min(v, x), Math.max(v, x)]);
+      const V = (S) => ((S[0] - c.a[0]) * m + (S[1] - c.a[1]) * g) / (w * w), v = V(A.a), z = V(A.b);
+      T.push([Math.min(v, z), Math.max(v, z)]);
     }
-    return T.length ? Nn(0, 1, T).filter(([A, F]) => (F - A) * w > i).map(([A, F]) => ({ ...c, a: [c.a[0] + m * A, c.a[1] + p * A], b: [c.a[0] + m * F, c.a[1] + p * F] })) : [c];
-  }, g = [];
-  for (const c of o.filter((m) => !m.hidden).sort((m, p) => p.depth - m.depth))
-    for (const m of V(c))
-      g.push(m), y(m, (p) => {
-        const w = b.get(p);
-        w ? w.push(m) : b.set(p, [m]);
+    return T.length ? In(0, 1, T).filter(([A, P]) => (P - A) * w > i).map(([A, P]) => ({ ...c, a: [c.a[0] + m * A, c.a[1] + g * A], b: [c.a[0] + m * P, c.a[1] + g * P] })) : [c];
+  }, p = [];
+  for (const c of o.filter((m) => !m.hidden).sort((m, g) => g.depth - m.depth))
+    for (const m of I(c))
+      p.push(m), y(m, (g) => {
+        const w = b.get(g);
+        w ? w.push(m) : b.set(g, [m]);
       });
   if (r)
     for (const c of o)
-      c.hidden && g.push(...V(c));
+      c.hidden && p.push(...I(c));
   const f = [], C = /* @__PURE__ */ new Map();
   for (const c of l) {
     const m = C.get(c.key);
     m ? m.push(c) : C.set(c.key, [c]);
   }
-  const k = 2 * Math.PI, P = (c) => {
+  const k = 2 * Math.PI, F = (c) => {
     const m = [];
-    for (const [p, w] of c) {
-      if (w - p >= k - 1e-9) {
+    for (const [g, w] of c) {
+      if (w - g >= k - 1e-9) {
         m.push([0, k]);
         continue;
       }
-      const D = Math.floor(p / k) * k, T = p - D, A = w - D;
+      const D = Math.floor(g / k) * k, T = g - D, A = w - D;
       A > k ? m.push([T, k], [0, A - k]) : m.push([T, A]);
     }
-    return m.sort((p, w) => p[0] - w[0]);
+    return m.sort((g, w) => g[0] - w[0]);
   }, G = (c) => {
     const m = [];
-    for (const [p, w] of P(c)) {
+    for (const [g, w] of F(c)) {
       const D = m.at(-1);
-      D && p <= D[1] + 1e-9 ? D[1] = Math.max(D[1], w) : m.push([p, w]);
+      D && g <= D[1] + 1e-9 ? D[1] = Math.max(D[1], w) : m.push([g, w]);
     }
     if (m.length > 1 && m[0][0] <= 1e-9 && m.at(-1)[1] >= k - 1e-9) {
-      const p = m.shift();
-      m.at(-1)[1] = p[1] + k;
+      const g = m.shift();
+      m.at(-1)[1] = g[1] + k;
     }
     return m;
-  }, L = [];
+  }, N = [];
   for (const c of C.values()) {
-    const { center: m, radius: p, ellipse: w } = c[0], D = (F, R, v) => {
-      w ? L.push({ center: m, major: w.major, ratio: w.ratio, start: F, sweep: R, hidden: v }) : f.push({ center: m, radius: p, start: F, sweep: R, hidden: v });
-    }, T = G(c.filter((F) => !F.hidden).map((F) => [F.from, F.to]));
-    for (const [F, R] of T)
-      D(F, Math.min(2 * Math.PI, R - F), !1);
+    const { center: m, radius: g, ellipse: w } = c[0], D = (P, V, v) => {
+      w ? N.push({ center: m, major: w.major, ratio: w.ratio, start: P, sweep: V, hidden: v }) : f.push({ center: m, radius: g, start: P, sweep: V, hidden: v });
+    }, T = G(c.filter((P) => !P.hidden).map((P) => [P.from, P.to]));
+    for (const [P, V] of T)
+      D(P, Math.min(2 * Math.PI, V - P), !1);
     if (!r)
       continue;
-    const A = P(T).flatMap(([F, R]) => [[F, R], [F + k, R + k]]);
-    for (const [F, R] of G(c.filter((v) => v.hidden).map((v) => [v.from, v.to])))
-      for (const [v, x] of Nn(F, R, A))
-        (x - v) * p > i && D(v, x - v, !0);
+    const A = F(T).flatMap(([P, V]) => [[P, V], [P + k, V + k]]);
+    for (const [P, V] of G(c.filter((v) => v.hidden).map((v) => [v.from, v.to])))
+      for (const [v, z] of In(P, V, A))
+        (z - v) * g > i && D(v, z - v, !0);
   }
-  const K = [], E = [], B = [], z = /* @__PURE__ */ new Map();
-  for (const c of g) {
+  const B = [], E = [], K = [], x = /* @__PURE__ */ new Map();
+  for (const c of p) {
     if (c.piece.candidate.line) {
-      if (K.push(...c.a, ...c.b, c.hidden ? 1 : 0), !c.hidden) {
-        const [p, w] = c.piece.candidate.line;
-        E.push(c.piece.candidate.body, ...p, ...w, ...c.a, ...c.b);
+      if (B.push(...c.a, ...c.b, c.hidden ? 1 : 0), !c.hidden) {
+        const [g, w] = c.piece.candidate.line;
+        E.push(c.piece.candidate.body, ...g, ...w, ...c.a, ...c.b);
       }
       continue;
     }
-    const m = z.get(c.piece.candidate);
-    m ? m.push(c) : z.set(c.piece.candidate, [c]);
+    const m = x.get(c.piece.candidate);
+    m ? m.push(c) : x.set(c.piece.candidate, [c]);
   }
-  for (const c of z.values()) {
-    c.sort((p, w) => p.piece.chord - w.piece.chord || p.piece.from - w.piece.from);
+  for (const c of x.values()) {
+    c.sort((g, w) => g.piece.chord - w.piece.chord || g.piece.from - w.piece.from);
     let m;
-    for (const p of c) {
+    for (const g of c) {
       const w = m?.points.at(-1);
-      m && m.hidden === p.hidden && w && Math.hypot(w[0] - p.a[0], w[1] - p.a[1]) <= i ? m.points.push(p.b) : (m = { points: [p.a, p.b], hidden: p.hidden }, B.push(m));
+      m && m.hidden === g.hidden && w && Math.hypot(w[0] - g.a[0], w[1] - g.a[1]) <= i ? m.points.push(g.b) : (m = { points: [g.a, g.b], hidden: g.hidden }, K.push(m));
     }
   }
-  for (const c of B) {
-    const m = c.points, p = [m[0]];
+  for (const c of K) {
+    const m = c.points, g = [m[0]];
     for (let w = 1; w + 1 < m.length; w++) {
-      const D = p.at(-1), T = m[w], A = m[w + 1], F = Math.hypot(A[0] - D[0], A[1] - D[1]);
-      F > 0 && Math.abs((T[0] - D[0]) * (A[1] - D[1]) - (T[1] - D[1]) * (A[0] - D[0])) / F <= i * 0.01 && (T[0] - D[0]) * (A[0] - T[0]) + (T[1] - D[1]) * (A[1] - T[1]) >= 0 || p.push(T);
+      const D = g.at(-1), T = m[w], A = m[w + 1], P = Math.hypot(A[0] - D[0], A[1] - D[1]);
+      P > 0 && Math.abs((T[0] - D[0]) * (A[1] - D[1]) - (T[1] - D[1]) * (A[0] - D[0])) / P <= i * 0.01 && (T[0] - D[0]) * (A[0] - T[0]) + (T[1] - D[1]) * (A[1] - T[1]) >= 0 || g.push(T);
     }
-    p.push(m.at(-1)), c.points = p;
+    g.push(m.at(-1)), c.points = g;
   }
-  return { segments: K, picks: E, lines: { arcs: f, polylines: B, ellipses: L } };
+  return { segments: B, picks: E, lines: { arcs: f, polylines: K, ellipses: N } };
 }
-function zt(e, n) {
+function Dt(e, n) {
   const t = e.faces[n];
   if (t.surface !== "cylinder" || !t.axis || !t.radius)
     return !1;
-  const i = Z(t.axis.origin, ne(t.axis.direction), M($(t.point, t.axis.origin), ne(t.axis.direction)));
+  const i = O(t.axis.origin, ne(t.axis.direction), M($(t.point, t.axis.origin), ne(t.axis.direction)));
   return M($(t.point, i), t.normal) >= 0 ? !1 : e.edges.some((r) => r.closed && r.circle && r.faces.includes(n));
 }
-function Qr(e, n, t, i) {
+function es(e, n, t, i) {
   const r = [];
   for (const [a, o] of e.entries())
     if (o)
-      for (const [l, d] of o.faces.entries()) {
-        if (!zt(o, l) || Math.abs(M(ne(d.axis.direction), n.d)) < 1 - 1e-9)
+      for (const [l, h] of o.faces.entries()) {
+        if (!Dt(o, l) || Math.abs(M(ne(h.axis.direction), n.d)) < 1 - 1e-9)
           continue;
-        const u = [M(d.axis.origin, n.u) - t[0], M(d.axis.origin, n.v) - t[1]], b = d.radius, y = (g, f) => Math.hypot(g[0] - u[0], g[1] - u[1]) <= 1e-6 * Math.max(1, b) && Math.abs(f - b) <= 1e-7 * Math.max(1, b);
-        if (r.some((g) => y(g.center, g.radius)))
+        const u = [M(h.axis.origin, n.u) - t[0], M(h.axis.origin, n.v) - t[1]], b = h.radius, y = (p, f) => Math.hypot(p[0] - u[0], p[1] - u[1]) <= 1e-6 * Math.max(1, b) && Math.abs(f - b) <= 1e-7 * Math.max(1, b);
+        if (r.some((p) => y(p.center, p.radius)))
           continue;
-        const V = i.arcs.some((g) => !g.hidden && y(g.center, g.radius) && g.sweep >= 2 * Math.PI - 1e-6);
-        r.push({ body: a, center: u, radius: b, visible: V });
+        const I = i.arcs.some((p) => !p.hidden && y(p.center, p.radius) && p.sweep >= 2 * Math.PI - 1e-6);
+        r.push({ body: a, center: u, radius: b, visible: I });
       }
   return r;
 }
-function $r(e, n, t) {
+function ns(e, n, t) {
   const i = /* @__PURE__ */ new Map();
   for (const r of e)
     for (const [a, o] of r.faces.entries()) {
-      if (!zt(r, a))
+      if (!Dt(r, a))
         continue;
       const l = Math.round(o.radius * 2e6) / 1e6;
       i.set(l, (i.get(l) ?? 0) + 1);
     }
   return { size: [0, 1, 2].map((r) => t[r] - n[r]), holes: [...i].sort((r, a) => r[0] - a[0]).map(([r, a]) => ({ diameter: r, count: a })) };
 }
-function es(e, n) {
+function ts(e, n) {
   const t = e.bodies.filter((v) => !v.reference && !v.hole && v.indices.length > 0);
   if (!t.length)
-    throw new Error(Ve("Add a solid body to draw the assembly."));
-  const i = new Map(n.bodies.map((v) => [v.id, v])), r = new Map(n.failures.map((v) => [v.id, v])), a = [1 / 0, 1 / 0, 1 / 0], o = [-1 / 0, -1 / 0, -1 / 0], l = (v, x) => {
+    throw new Error(Ne("Add a solid body to draw the assembly."));
+  const i = new Map(n.bodies.map((v) => [v.id, v])), r = new Map(n.failures.map((v) => [v.id, v])), a = [1 / 0, 1 / 0, 1 / 0], o = [-1 / 0, -1 / 0, -1 / 0], l = (v, z) => {
     for (const S of [0, 1, 2])
-      a[S] = Math.min(a[S], v[S]), o[S] = Math.max(o[S], x[S]);
+      a[S] = Math.min(a[S], v[S]), o[S] = Math.max(o[S], z[S]);
   };
   for (const v of t) {
     l(v.bounds.min, v.bounds.max);
-    const x = i.get(v.id);
-    x && l(x.bounds.min, x.bounds.max);
+    const z = i.get(v.id);
+    z && l(z.bounds.min, z.bounds.max);
   }
-  if (t.reduce((v, x) => v + (i.has(x.id) ? 0 : x.indices.length / 3), 0) > 1e5)
-    throw un();
-  const u = Math.max(1e-6, ...t.map((v) => i.get(v.id)?.tolerance ?? 0)), b = Math.max(...[0, 1, 2].map((v) => o[v] - a[v])), y = Math.max(2 * u, b * 1e-7, 1e-6), V = 2 * u, g = Math.max(1e-6, b * 1e-9), f = Math.max(1e-4, u * 0.5), C = /* @__PURE__ */ new Map(), k = t.map((v) => {
-    const x = i.get(v.id);
-    return x ? qr(x, g, V) : { positions: v.positions, indices: v.indices };
-  }), P = { tessellated: 0 }, G = (v, x) => t.flatMap((S, q) => {
-    const O = i.get(S.id);
-    if (O)
-      return Xr(O, q, v, x ? P : { tessellated: 0 });
+  if (t.reduce((v, z) => v + (i.has(z.id) ? 0 : z.indices.length / 3), 0) > 1e5)
+    throw mn();
+  const u = Math.max(1e-6, ...t.map((v) => i.get(v.id)?.tolerance ?? 0)), b = Math.max(...[0, 1, 2].map((v) => o[v] - a[v])), y = Math.max(2 * u, b * 1e-7, 1e-6), I = 2 * u, p = Math.max(1e-6, b * 1e-9), f = Math.max(1e-4, u * 0.5), C = /* @__PURE__ */ new Map(), k = t.map((v) => {
+    const z = i.get(v.id);
+    return z ? Qr(z, p, I) : { positions: v.positions, indices: v.indices };
+  }), F = { tessellated: 0 }, G = (v, z) => t.flatMap((S, H) => {
+    const Z = i.get(S.id);
+    if (Z)
+      return qr(Z, H, v, z ? F : { tessellated: 0 });
     let _ = C.get(S.id);
-    return _ || (_ = Dt(S), C.set(S.id, _)), Hr(_, q, v);
-  }), L = [0, 1, 2, 3, 4, 5, 6, 7].map((v) => [v & 1 ? o[0] : a[0], v & 2 ? o[1] : a[1], v & 4 ? o[2] : a[2]]), K = (v) => {
-    const x = L.map((q) => M(q, v.u)), S = L.map((q) => M(q, v.v));
-    return { offset: [Math.min(...x), Math.min(...S)], extent: [Math.max(...x) - Math.min(...x), Math.max(...S) - Math.min(...S)] };
-  }, E = [], B = [], z = t.map((v) => i.get(v.id)), c = xn.map((v, x) => {
-    const S = Lr[x], { offset: q, extent: O } = K(S), _ = In(G(S, !0), k, S, q, O, y, 3 * V), U = Vn(_, S, q, f, !0);
-    return E.push(U.lines), B.push(Qr(z, S, q, U.lines)), { view: v.view, width: O[0], height: O[1], segments: Float64Array.from(U.segments), edgePicks: Float64Array.from(U.picks) };
-  }), { offset: m, extent: p } = K(Ue), w = Vn(In(G(Ue, !1), k, Ue, m, p, y, 3 * V), Ue, m, f, !1), D = t.filter((v) => !i.has(v.id)).map((v) => {
-    const x = r.get(v.id);
-    return { id: v.id, name: x?.name ?? v.id, reason: x?.message ?? Ve("The exact kernel did not return this body.") };
-  }), T = t.filter((v) => i.has(v.id)).map((v) => v.id), A = [1 / 0, 1 / 0, 1 / 0], F = [-1 / 0, -1 / 0, -1 / 0];
+    return _ || (_ = At(S), C.set(S.id, _)), Jr(_, H, v);
+  }), N = [0, 1, 2, 3, 4, 5, 6, 7].map((v) => [v & 1 ? o[0] : a[0], v & 2 ? o[1] : a[1], v & 4 ? o[2] : a[2]]), B = (v) => {
+    const z = N.map((H) => M(H, v.u)), S = N.map((H) => M(H, v.v));
+    return { offset: [Math.min(...z), Math.min(...S)], extent: [Math.max(...z) - Math.min(...z), Math.max(...S) - Math.min(...S)] };
+  }, E = [], K = [], x = t.map((v) => i.get(v.id)), c = xn.map((v, z) => {
+    const S = Gr[z], { offset: H, extent: Z } = B(S), _ = Ln(G(S, !0), k, S, H, Z, y, 3 * I), U = Nn(_, S, H, f, !0);
+    return E.push(U.lines), K.push(es(x, S, H, U.lines)), { view: v.view, width: Z[0], height: Z[1], segments: Float64Array.from(U.segments), edgePicks: Float64Array.from(U.picks) };
+  }), { offset: m, extent: g } = B(Ze), w = Nn(Ln(G(Ze, !1), k, Ze, m, g, y, 3 * I), Ze, m, f, !1), D = t.filter((v) => !i.has(v.id)).map((v) => {
+    const z = r.get(v.id);
+    return { id: v.id, name: z?.name ?? v.id, reason: z?.message ?? Ne("The exact kernel did not return this body.") };
+  }), T = t.filter((v) => i.has(v.id)).map((v) => v.id), A = [1 / 0, 1 / 0, 1 / 0], P = [-1 / 0, -1 / 0, -1 / 0];
   for (const v of T) {
-    const x = i.get(v).bounds;
+    const z = i.get(v).bounds;
     for (const S of [0, 1, 2])
-      A[S] = Math.min(A[S], x.min[S]), F[S] = Math.max(F[S], x.max[S]);
+      A[S] = Math.min(A[S], z.min[S]), P[S] = Math.max(P[S], z.max[S]);
   }
-  const R = T.length ? $r(T.map((v) => i.get(v)), A, F) : { size: [0, 0, 0], holes: [] };
+  const V = T.length ? ns(T.map((v) => i.get(v)), A, P) : { size: [0, 0, 0], holes: [] };
   return {
     views: c,
     origin: a,
     bodyIds: t.map((v) => v.id),
     sourceKey: e.sourceKey,
     lines: E,
-    holes: B,
-    iso: { width: p[0], height: p[1], segments: Float64Array.from(w.segments), lines: w.lines },
-    exact: { exactBodies: T, meshBodies: D, tessellatedSilhouettes: P.tessellated, tolerance: u, ...R },
+    holes: K,
+    iso: { width: g[0], height: g[1], segments: Float64Array.from(w.segments), lines: w.lines },
+    exact: { exactBodies: T, meshBodies: D, tessellatedSilhouettes: F.tessellated, tolerance: u, ...V },
     topology: T.map((v) => {
-      const x = i.get(v);
+      const z = i.get(v);
       return {
         id: v,
-        faces: x.faces.map((S) => ({ name: S.name ?? null, ...S.origin ? { origin: S.origin } : {}, ...S.old ? { old: S.old } : {}, surface: S.surface, normal: S.normal })),
-        edges: x.edges.map((S) => ({ faces: S.faces, points: S.points, ...S.circle ? { circle: S.circle, length: S.length } : {} }))
+        faces: z.faces.map((S) => ({ name: S.name ?? null, ...S.origin ? { origin: S.origin } : {}, ...S.old ? { old: S.old } : {}, surface: S.surface, normal: S.normal })),
+        edges: z.edges.map((S) => ({ faces: S.faces, points: S.points, ...S.circle ? { circle: S.circle, length: S.length } : {} }))
       };
     })
   };
 }
-const De = 48, ns = 1e5, ts = 16e6, is = 25e5, rs = Math.cos(Math.PI / 6), gn = () => new Error(Ve("This assembly exceeds the drawing detail limit. Use a simpler representation.")), sn = (e, n, t = n) => ({
+const De = 48, is = 1e5, rs = 16e6, ss = 25e5, as = Math.cos(Math.PI / 6), fn = () => new Error(Ne("This assembly exceeds the drawing detail limit. Use a simpler representation.")), an = (e, n, t = n) => ({
   left: Math.min(e[0], n[0], t[0]),
   bottom: Math.min(e[1], n[1], t[1]),
   right: Math.max(e[0], n[0], t[0]),
   top: Math.max(e[1], n[1], t[1])
-}), ss = (e, n) => e.left <= n.right && e.right >= n.left && e.bottom <= n.top && e.top >= n.bottom, as = (e, n) => e[0] * n[0] + e[1] * n[1] + e[2] * n[2];
-function Dt(e) {
+}), os = (e, n) => e.left <= n.right && e.right >= n.left && e.bottom <= n.top && e.top >= n.bottom, ls = (e, n) => e[0] * n[0] + e[1] * n[1] + e[2] * n[2];
+function At(e) {
   const n = /* @__PURE__ */ new Map(), t = [], i = [];
   for (let o = 0; o < e.positions.length; o += 3) {
-    const l = [e.positions[o], e.positions[o + 1], e.positions[o + 2]], d = l.join(",");
-    let u = n.get(d);
-    u === void 0 && (u = t.length, n.set(d, u), t.push(l)), i.push(u);
+    const l = [e.positions[o], e.positions[o + 1], e.positions[o + 2]], h = l.join(",");
+    let u = n.get(h);
+    u === void 0 && (u = t.length, n.set(h, u), t.push(l)), i.push(u);
   }
   const r = [], a = /* @__PURE__ */ new Map();
   for (let o = 0; o < e.indices.length; o += 3) {
-    const l = i[e.indices[o]], d = i[e.indices[o + 1]], u = i[e.indices[o + 2]], b = t[l], y = t[d], V = t[u], [g, f, C] = y.map((B, z) => B - b[z]), [k, P, G] = V.map((B, z) => B - b[z]), L = [f * G - C * P, C * k - g * G, g * P - f * k], K = Math.hypot(...L);
-    if (K <= 1e-12)
+    const l = i[e.indices[o]], h = i[e.indices[o + 1]], u = i[e.indices[o + 2]], b = t[l], y = t[h], I = t[u], [p, f, C] = y.map((K, x) => K - b[x]), [k, F, G] = I.map((K, x) => K - b[x]), N = [f * G - C * F, C * k - p * G, p * F - f * k], B = Math.hypot(...N);
+    if (B <= 1e-12)
       continue;
-    const E = [L[0] / K, L[1] / K, L[2] / K];
-    r.push({ a: l, b: d, c: u });
-    for (const [B, z] of [[l, d], [d, u], [u, l]]) {
-      const c = Math.min(B, z), m = Math.max(B, z), p = c * t.length + m, w = a.get(p);
-      w ? w.normals.push(E) : a.set(p, { a: c, b: m, normals: [E] });
+    const E = [N[0] / B, N[1] / B, N[2] / B];
+    r.push({ a: l, b: h, c: u });
+    for (const [K, x] of [[l, h], [h, u], [u, l]]) {
+      const c = Math.min(K, x), m = Math.max(K, x), g = c * t.length + m, w = a.get(g);
+      w ? w.normals.push(E) : a.set(g, { a: c, b: m, normals: [E] });
     }
   }
   return { vertices: t, faces: r, edges: [...a.values()] };
 }
-function os(e, n, t, i) {
-  const { a: r, b: a, c: o, det: l } = e, d = (g) => {
-    const f = g[0] - r[0], C = g[1] - r[1], k = (f * (o[1] - r[1]) - C * (o[0] - r[0])) / l, P = ((a[0] - r[0]) * C - (a[1] - r[1]) * f) / l;
-    return [k, P, 1 - k - P, r[2] + k * (a[2] - r[2]) + P * (o[2] - r[2]) - g[2] - i];
-  }, u = d(n), b = d(t);
-  let y = 0, V = 1;
-  for (let g = 0; g < u.length; g++) {
-    if (u[g] <= 0 && b[g] <= 0) {
-      if (g === 3 || u[g] < -1e-10 || b[g] < -1e-10)
+function ds(e, n, t, i) {
+  const { a: r, b: a, c: o, det: l } = e, h = (p) => {
+    const f = p[0] - r[0], C = p[1] - r[1], k = (f * (o[1] - r[1]) - C * (o[0] - r[0])) / l, F = ((a[0] - r[0]) * C - (a[1] - r[1]) * f) / l;
+    return [k, F, 1 - k - F, r[2] + k * (a[2] - r[2]) + F * (o[2] - r[2]) - p[2] - i];
+  }, u = h(n), b = h(t);
+  let y = 0, I = 1;
+  for (let p = 0; p < u.length; p++) {
+    if (u[p] <= 0 && b[p] <= 0) {
+      if (p === 3 || u[p] < -1e-10 || b[p] < -1e-10)
         return;
       continue;
     }
-    u[g] < 0 ? y = Math.max(y, u[g] / (u[g] - b[g])) : b[g] < 0 && (V = Math.min(V, u[g] / (u[g] - b[g])));
+    u[p] < 0 ? y = Math.max(y, u[p] / (u[p] - b[p])) : b[p] < 0 && (I = Math.min(I, u[p] / (u[p] - b[p])));
   }
-  return V - y > 1e-8 ? [y, V] : void 0;
+  return I - y > 1e-8 ? [y, I] : void 0;
 }
-function ls(e, n, t, i) {
-  const { horizontal: r, vertical: a, depth: o, near: l } = n, d = i[r] - t[r], u = i[a] - t[a], b = Math.max(1e-6, Math.min(2e-3, (i[o] - t[o]) * 1e-6)), y = e.map((E) => E.vertices.map((B) => [B[r] - t[r], B[a] - t[a], B[o] * l])), V = Array.from({ length: De * De }, () => []), g = (E, B) => Math.min(De - 1, Math.max(0, Math.floor(E / B * De))), f = (E, B) => {
-    const z = g(E.left, d), c = g(E.right, d), m = g(E.bottom, u), p = g(E.top, u);
-    for (let w = m; w <= p; w++)
-      for (let D = z; D <= c; D++)
-        B(w * De + D);
-  }, C = (E, B, z) => {
-    const [c, m] = E[0] <= B[0] ? [E, B] : [B, E], p = m[0] - c[0];
-    if (p < 1e-10) {
-      f(sn(E, B), z);
+function hs(e, n, t, i) {
+  const { horizontal: r, vertical: a, depth: o, near: l } = n, h = i[r] - t[r], u = i[a] - t[a], b = Math.max(1e-6, Math.min(2e-3, (i[o] - t[o]) * 1e-6)), y = e.map((E) => E.vertices.map((K) => [K[r] - t[r], K[a] - t[a], K[o] * l])), I = Array.from({ length: De * De }, () => []), p = (E, K) => Math.min(De - 1, Math.max(0, Math.floor(E / K * De))), f = (E, K) => {
+    const x = p(E.left, h), c = p(E.right, h), m = p(E.bottom, u), g = p(E.top, u);
+    for (let w = m; w <= g; w++)
+      for (let D = x; D <= c; D++)
+        K(w * De + D);
+  }, C = (E, K, x) => {
+    const [c, m] = E[0] <= K[0] ? [E, K] : [K, E], g = m[0] - c[0];
+    if (g < 1e-10) {
+      f(an(E, K), x);
       return;
     }
-    const w = m[1] - c[1], D = d / De;
-    for (let T = g(c[0], d); T <= g(m[0], d); T++) {
-      const A = c[1] + w * Math.max(0, (T * D - c[0]) / p), F = c[1] + w * Math.min(1, ((T + 1) * D - c[0]) / p);
-      for (let R = g(Math.min(A, F), u); R <= g(Math.max(A, F), u); R++)
-        z(R * De + T);
+    const w = m[1] - c[1], D = h / De;
+    for (let T = p(c[0], h); T <= p(m[0], h); T++) {
+      const A = c[1] + w * Math.max(0, (T * D - c[0]) / g), P = c[1] + w * Math.min(1, ((T + 1) * D - c[0]) / g);
+      for (let V = p(Math.min(A, P), u); V <= p(Math.max(A, P), u); V++)
+        x(V * De + T);
     }
   };
-  let k = 0, P = 0;
+  let k = 0, F = 0;
   const G = () => {
-    if (++k > ts)
-      throw gn();
+    if (++k > rs)
+      throw fn();
   };
-  for (const [E, B] of e.entries())
-    for (const z of B.faces) {
-      const [c, m, p] = [y[E][z.a], y[E][z.b], y[E][z.c]], w = (m[0] - c[0]) * (p[1] - c[1]) - (m[1] - c[1]) * (p[0] - c[0]);
+  for (const [E, K] of e.entries())
+    for (const x of K.faces) {
+      const [c, m, g] = [y[E][x.a], y[E][x.b], y[E][x.c]], w = (m[0] - c[0]) * (g[1] - c[1]) - (m[1] - c[1]) * (g[0] - c[0]);
       if (Math.abs(w) < 1e-10)
         continue;
-      const D = { a: c, b: m, c: p, det: w, box: sn(c, m, p), nearest: Math.max(c[2], m[2], p[2]) };
+      const D = { a: c, b: m, c: g, det: w, box: an(c, m, g), nearest: Math.max(c[2], m[2], g[2]) };
       f(D.box, (T) => {
-        G(), V[T].push(D);
+        G(), I[T].push(D);
       });
     }
-  const L = [], K = [];
-  for (const [E, B] of e.entries())
-    for (const z of B.edges) {
-      const [c, ...m] = z.normals;
-      if (m.length && !m.some((O) => as(c, O) < rs || c[o] * l > 1e-8 != O[o] * l > 1e-8))
+  const N = [], B = [];
+  for (const [E, K] of e.entries())
+    for (const x of K.edges) {
+      const [c, ...m] = x.normals;
+      if (m.length && !m.some((Z) => ls(c, Z) < as || c[o] * l > 1e-8 != Z[o] * l > 1e-8))
         continue;
-      const p = y[E][z.a], w = y[E][z.b], D = Math.hypot(w[0] - p[0], w[1] - p[1]);
+      const g = y[E][x.a], w = y[E][x.b], D = Math.hypot(w[0] - g[0], w[1] - g[1]);
       if (D < 1e-5)
         continue;
-      const T = sn(p, w), A = Math.min(p[2], w[2]) + b, F = /* @__PURE__ */ new Set(), R = [];
+      const T = an(g, w), A = Math.min(g[2], w[2]) + b, P = /* @__PURE__ */ new Set(), V = [];
       let v = !1;
-      C(p, w, (O) => {
+      C(g, w, (Z) => {
         if (!v)
-          for (const _ of V[O]) {
-            if (G(), _.nearest <= A || !ss(T, _.box) || F.has(_))
+          for (const _ of I[Z]) {
+            if (G(), _.nearest <= A || !os(T, _.box) || P.has(_))
               continue;
-            if (F.add(_), ++P > is)
-              throw gn();
-            const U = os(_, p, w, b);
+            if (P.add(_), ++F > ss)
+              throw fn();
+            const U = ds(_, g, w, b);
             if (U) {
               if (U[0] <= 1e-8 && U[1] >= 1 - 1e-8) {
-                R.splice(0, R.length, [0, 1]), v = !0;
+                V.splice(0, V.length, [0, 1]), v = !0;
                 break;
               }
-              R.push(U);
+              V.push(U);
             }
           }
-      }), R.sort((O, _) => O[0] - _[0]);
-      const x = (O) => [p[0] + (w[0] - p[0]) * O, p[1] + (w[1] - p[1]) * O], S = (O, _, U) => {
-        if ((_ - O) * D <= 1e-5)
+      }), V.sort((Z, _) => Z[0] - _[0]);
+      const z = (Z) => [g[0] + (w[0] - g[0]) * Z, g[1] + (w[1] - g[1]) * Z], S = (Z, _, U) => {
+        if ((_ - Z) * D <= 1e-5)
           return;
-        const J = x(O), ee = x(_);
-        L.push(...J, ...ee, U ? 1 : 0), U || K.push(E, ...B.vertices[z.a], ...B.vertices[z.b], ...J, ...ee);
+        const J = z(Z), ee = z(_);
+        N.push(...J, ...ee, U ? 1 : 0), U || B.push(E, ...K.vertices[x.a], ...K.vertices[x.b], ...J, ...ee);
       };
-      let q = 0;
-      for (let O = 0; O < R.length; O++) {
-        const [_, U] = R[O];
+      let H = 0;
+      for (let Z = 0; Z < V.length; Z++) {
+        const [_, U] = V[Z];
         let J = U;
-        for (; O + 1 < R.length && R[O + 1][0] <= J + 1e-8; )
-          J = Math.max(J, R[++O][1]);
-        S(q, _, !1), S(_, J, !0), q = J;
+        for (; Z + 1 < V.length && V[Z + 1][0] <= J + 1e-8; )
+          J = Math.max(J, V[++Z][1]);
+        S(H, _, !1), S(_, J, !0), H = J;
       }
-      S(q, 1, !1);
+      S(H, 1, !1);
     }
-  return { view: n.view, width: d, height: u, segments: Float64Array.from(L), edgePicks: Float64Array.from(K) };
+  return { view: n.view, width: h, height: u, segments: Float64Array.from(N), edgePicks: Float64Array.from(B) };
 }
-function ds(e) {
+function cs(e) {
   const n = e.bodies.filter((o) => !o.reference && !o.hole && o.indices.length > 0);
   if (!n.length)
-    throw new Error(Ve("Add a solid body to draw the assembly."));
-  if (n.reduce((o, l) => o + l.indices.length / 3, 0) > ns)
-    throw gn();
+    throw new Error(Ne("Add a solid body to draw the assembly."));
+  if (n.reduce((o, l) => o + l.indices.length / 3, 0) > is)
+    throw fn();
   const t = [1 / 0, 1 / 0, 1 / 0], i = [-1 / 0, -1 / 0, -1 / 0];
   for (const o of n)
     for (const l of [0, 1, 2])
       t[l] = Math.min(t[l], o.bounds.min[l]), i[l] = Math.max(i[l], o.bounds.max[l]);
-  const r = n.map(Dt);
-  return { views: xn.map((o) => ls(r, o, t, i)), origin: t, bodyIds: n.map((o) => o.id), sourceKey: e.sourceKey };
+  const r = n.map(At);
+  return { views: xn.map((o) => hs(r, o, t, i)), origin: t, bodyIds: n.map((o) => o.id), sourceKey: e.sourceKey };
 }
 self.onmessage = (e) => {
   try {
-    ji(e.data.locale);
-    const { geometry: n, exact: t } = e.data, i = t ? es(n, t) : ds(n);
+    Zi(e.data.locale);
+    const { geometry: n, exact: t } = e.data, i = t ? ts(n, t) : cs(n);
     self.postMessage({ projection: i }, { transfer: i.views.flatMap((r) => [r.segments.buffer, r.edgePicks.buffer]) });
   } catch (n) {
     self.postMessage({ error: n instanceof Error ? n.message : String(n) });

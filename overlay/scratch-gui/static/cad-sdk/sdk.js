@@ -1,4 +1,4 @@
-import { ao as s, ap as o, aq as r, ar as t, as as l, at as i, au as c, av as d, aw as n, ax as u, aw as m, ay as C, az as S, aA as p, aB as B, aC as E, aD as L, aE as M, aF as P, aG as T, aH as k, aI as A, aJ as D, aK as x, aL as I, aM as K, aN as f, aO as v, aP as _ } from "./sdk-LROEc62a.js";
+import { au as s, av as o, aw as r, ax as t, ay as l, az as i, aA as c, aB as d, aC as n, aD as u, aC as m, aE as C, aF as S, aG as B, aH as E, aI as p, aJ as T, aK as L, aL as M, aM as P, aN as k, aO as A, aP as D, aQ as x, aR as I, aS as K, aT as f, aU as v, aV as _ } from "./sdk-BLPNkPnP.js";
 export {
   s as BLOCK_SHAPES,
   o as CadBlocksError,
@@ -13,13 +13,13 @@ export {
   m as createEditorSession,
   C as createSimulationController,
   S as editorKernels,
-  p as editorMenu,
-  B as editorMenuSections,
-  E as exactKernelIdentity,
-  L as exportBlocksJSCAD,
-  M as exportBlocksOpenSCAD,
-  P as loadBundledModelLibrary,
-  T as matchCostumeProfile,
+  B as editorMenu,
+  E as editorMenuSections,
+  p as exactKernelIdentity,
+  T as exportBlocksJSCAD,
+  L as exportBlocksOpenSCAD,
+  M as loadBundledModelLibrary,
+  P as matchCostumeProfile,
   k as mountCadEditor,
   A as parseDocument,
   D as providesKernel,

@@ -162,9 +162,17 @@ runtime pin after this signing step and rebuild with that pin. The receipt's
 runtime-pin check covers the package before Apple's TestFlight re-signing;
 launching the installed TestFlight simulator was not tested in this delivery.
 
+## CrispCAD 0.1.0: document version 105, sketcher, curves in space, faces with their own colour (25 December 2026)
+
+The CAD tab pins CrispCAD `54b89e088b416c208612ab85d899b2e34ddbc282`, the commit of its release 0.1.0 (previously `5b8bd75acbe923ba2a49674e7686f9cfb4bbb3b4`; document version 105,
+exact kernel 0.1.25). New for users: a sketcher with rules and sizes on planes, flat and curved faces that snaps to other bodies; curves in space, laid onto bodies, where two bodies meet or along edges, with
+pipes along them; lofts between faces and closed to a ring; finishes and colours of single faces; tools that stay after a cut; and copy, paste, duplicate and delete in the main bar. Designs of older versions open and
+save as before; an edit raises a design only when it adds something its version cannot hold. All details: [CrispCAD history](https://github.com/CrispStrobe/CrispCAD/blob/main/docs/HISTORY.md).
+The DWG worker changed; the browser test file made with it is byte for byte the one from before.
+
 ## Move-drag performance, surfaces v81–82, everyday modeling UX (P44a–h, v83–85), SDFormat & CoM gizmo (20 December 2026)
 
-Lite pins CrispCAD SDK `5b8bd75acbe923ba2a49674e7686f9cfb4bbb3b4` (previously `dbdcf899607de0729a01abb339282c8a308bcdee`, document version 85). Over `dbdcf899` it brings:
+Lite pinned CrispCAD SDK `5b8bd75acbe923ba2a49674e7686f9cfb4bbb3b4` (previously `dbdcf899607de0729a01abb339282c8a308bcdee`, document version 85). Over `dbdcf899` it brings:
 
 - **Zero-worker rigid & positive-scale transform fast path, unscaled body cache & incremental worker evaluation** (`538babf5`, `fc0a29ea`, `101cb1ea`): pure moves, rotations, and positive scales of independent root bodies update cached meshes synchronously in `< 1 ms` with no `"Building solid…"` flash and reuse Three.js geometries without re-running `surfaceAndEdges`; real rebuilds delay the busy banner by 150 ms and skip re-transforming/transferring unchanged bodies across the worker boundary. `documentGeometryKey` is `WeakMap`-cached on frozen documents, and per-frame drag overhead is cut via O(1) `meshBounds`-driven selection boxes, cached inspector `<input>` refs, AABB broad-phase raycast pre-filtering, and diffed move-snap guides.
 - **Surfaces v81–82, P33 crease-split meshing & interactive pickers** (`89b674b3`, `e75e55c7`, `15a02c27`, `0f85d713`, `5b8bd75a`): 4-boundary Coons patch (`from: 'coons'`, GUI Coons mode in `surfaceTool`), Gordon curve-network surface (`from: 'network'`), tangent-continuous sheet extension (`operation: 'extend'`), and splitting creased point-grid surfaces along sharp interior creases before meshing (P33).
