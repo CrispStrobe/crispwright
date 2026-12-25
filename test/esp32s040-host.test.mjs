@@ -5,6 +5,7 @@ import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {createEngineeringInputRoute} from '../overlay/scratch-gui/src/lib/bw-debug/engineering-input-route.js';
 import {createRunnerOwnership} from '../overlay/scratch-gui/src/lib/bw-debug/runner-ownership.js';
+import {classicCpuName} from '../overlay/scratch-gui/src/lib/bw-debug/classic-cpu-media.js';
 import {clearValueResolver, setValueResolver, valuesAtBlock} from '../overlay/scratch-gui/src/lib/bw-debug/hover-values.js';
 
 const requireGui = createRequire(new URL('../packages/scratch-gui/package.json', import.meta.url));
@@ -306,7 +307,7 @@ function runnerLifecycle ({pauseAt, firmware = {name: 'test.bin', bytes: Uint8Ar
     };
     // Unrelated runner services are inert; selection, firmware routing, import
     // awaits, target/session adoption and destruction are production methods.
-    host = new Function('deps', 'importForTest', 'selectEsp32S040Circuit', 'isEsp32S040Target', `
+    host = new Function('deps', 'importForTest', 'selectEsp32S040Circuit', 'isEsp32S040Target', 'classicCpuName', `
         const {vm, counts, phases, window, userFirmware, labwiredChip, onSessionStart} = deps;
         const targetKind = 'labwired', bootMedia = null, labwiredBoardVariant = null;
         const esp32S040McuId = null, esp32s3Console = 'uart0';
@@ -346,7 +347,7 @@ function runnerLifecycle ({pauseAt, firmware = {name: 'test.bin', bytes: Uint8Ar
         const runner = {${runnerMethods(['start', 'stop', 'destroy'])}, variables: () => []};
         return {runner, board: () => board, state: () => status};
     `)({vm, counts, phases, window, userFirmware: firmware, labwiredChip: selection, onSessionStart},
-        importForTest, selectEsp32S040Circuit, isEsp32S040Target);
+        importForTest, selectEsp32S040Circuit, isEsp32S040Target, classicCpuName);
     return {...host, vm, counts, phases, stages, reached: reached.promise, resume: resume.resolve,
         frame: value => {frame = value;}};
 }
@@ -468,7 +469,7 @@ test('runner Stop from a board-ready listener releases the provisional S040 engi
         h.runner.stop();
     }}});
     try {
-        assert.deepEqual(await h.runner.start(), {accepted: false, code: 'cancelled'});
+        assert.deepEqual(await h.runner.start(), {accepted: false, code: 'cancelled'}, h.state().message);
         assert.equal(h.state().phase, 'idle');
         assert.equal(h.board(), null);
         assert.equal(h.vm.runtime.bwRunBoard, undefined);
@@ -634,10 +635,10 @@ const CircuitHost = new Function('applyBenchTemperature', 'advanceDebugPhase',
     ${classMethods(circuitClass, ['handleRunnerChange', 'handleRunnerGone',
         'createEsp32S040InputOwner', 'releaseEsp32S040Input'])}
 }`)(() => {}, (_previous, phase) => ({next: phase, dispatch: false}), () => true, 250);
-const panelMethods = classMethods(panelClass, ['_teardownRunner', '_cancelSessionImport', '_startRunner',
-    'onStart', 'onStop', 'runner', '_onMediaLoad', '_bootFromMedia', '_ownsCodeMedia', '_onAsmRomReady', '_runSketch',
-    '_syncStageMachineBus']);
-const PanelHost = new Function('MICROBIT_V2_LABWIRED_BOARD', `return class { ${panelMethods} }`)('board:microbit-v2');
+const panelMethods = classMethods(panelClass, ['_teardownRunner', '_syncStageMachineBus', '_cancelSessionImport', '_startRunner',
+    'onStart', 'onStop', 'runner', '_onMediaLoad', '_bootFromMedia', '_ownsCodeMedia', '_onAsmRomReady', '_runSketch']);
+const PanelHost = new Function('MICROBIT_V2_LABWIRED_BOARD', 'classicCpuName',
+    `return class { ${panelMethods} }`)('board:microbit-v2', classicCpuName);
 function panelHost (Panel = PanelHost) {
     const panel = new Panel();
     panel.state = {runner: null, ui: {phase: 'idle'}};
@@ -910,7 +911,12 @@ const exerciseUnmount = method => {
         () => {});
     const host = new Host(), events = [];
     let alive = true;
-    host.props = {};
+    const machineBus = {dispose () {
+        assert.deepEqual(events.slice(0, 2), [down, up], 'Stage bus is disposed after touch-up');
+        events.push('dispose-stage');
+        host.props.vm.runtime.machineBus = null;
+    }};
+    host.props = {vm: {runtime: {machineBus}}};
     const runner = {
         video: () => null,
         setInputs: changes => {
@@ -926,7 +932,7 @@ const exerciseUnmount = method => {
     owner.input(down);
     host.componentWillUnmount();
     host.componentWillUnmount();
-    assert.deepEqual(events, [down, up, 'stop']);
+    assert.deepEqual(events, [down, up, 'dispose-stage', 'stop']);
     assert.equal(host._esp32S040InputOwner, null);
     assert.equal(host._coupledOwner, null);
     assert.equal(host._coupledBoard, null);
@@ -944,7 +950,7 @@ test('the unmount regression rejects moving release after the clock owner stops'
             'this._coupledOwner?.stop?.(); this.releaseEsp32S040Input();');
     assert.notEqual(lateRelease, unmountMethod);
     assert.throws(() => exerciseUnmount(lateRelease),
-        /held touch must release before its original runner stops/);
+        /Stage bus is disposed after touch-up|held touch must release before its original runner stops/);
 });
 
 test('the checked host source connects exact owner, input and live video and releases before runner destruction', () => {
@@ -964,7 +970,7 @@ test('the checked host source connects exact owner, input and live video and rel
     assert.ok(statements.slice(0, releaseIndex).every(node => {
         // Invalidating pending gallery loads (a superseded Microtronic example too) and unsubscribing the
         // RF failure watcher (a board change listener, circuit-rf-status.js) touch no runner either.
-        if (['this._codeExampleBench = null;', 'this.galleryArtworkRequest = null;',
+        if (['this._stageBusDisposed = true;', 'this._codeExampleBench = null;', 'this.galleryArtworkRequest = null;',
             'this._galleryExampleRequest = null;', 'this._stopWatchingRf?.();',
             'this._cancelMicrotronicExample?.();']
             .includes(generate(node, {comments: false}).code)) return true;
@@ -988,12 +994,12 @@ function mediaBootFixture ({video = false, i8086MediaIo = null} = {}) {
     const config = {};
     const window = {__bwMachineExtracted: {kind: 'i8086', config}};
     const methods = panelMethods.replace("import('../../lib/bw-debug/i8086-media-hardware.js')", 'loadHardware()');
-    const Panel = new Function('window', 'confirmAsync', 'loadHardware', 'MICROBIT_V2_LABWIRED_BOARD',
+    const Panel = new Function('window', 'confirmAsync', 'loadHardware', 'MICROBIT_V2_LABWIRED_BOARD', 'classicCpuName',
         `return class { ${methods} }`)(window, message => {
         prompts.push(message);
         prompted.resolve();
         return confirmation.promise;
-    }, async () => ({isI8086Rom: () => true, i8086CanUseBreadboard: () => true}), 'board:microbit-v2');
+    }, async () => ({isI8086Rom: () => true, i8086CanUseBreadboard: () => true}), 'board:microbit-v2', classicCpuName);
     const events = [];
     const images = [];
     const starts = [];

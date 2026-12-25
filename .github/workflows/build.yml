@@ -2278,6 +2278,7 @@ jobs:
           proof_dir="test-results/browser-proof/lightartwork"
           mkdir -p "$proof_dir"
           node --import ./scripts/lib/register-gui-scope.mjs scripts/verify-circuit-palette-artwork.mjs http://127.0.0.1:8617/ 2>&1 | tee "$proof_dir/circuit-palette-artwork.log"
+          node scripts/verify-extended-i2c-gallery.mjs http://127.0.0.1:8617/ 2>&1 | tee "$proof_dir/crisplib-i2c-gallery.log"
 
       - name: Browser gate — costume gradient handoff
         id: bw_proof_costume_gradient_handoff

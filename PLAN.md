@@ -161,6 +161,47 @@ Rules for this file (read before editing):
 
 ## Circuits, instruments and CrispLib peripherals — [notes](notes/circuits.md)
 
+- Finish the Circuit release checks for [PR #2924](https://github.com/CrispStrobe/crispwright/pull/2924).
+  The release repair stage merges current app main, adopts the AVR ADC fix,
+  and qualifies the seated nRF24 bench on seven boards.
+  *Done when:* the app unit jobs pass with the real debugger bindings,
+  the CAD tangent browser closes its sketch dialog, the Arcade browser
+  completes its reference run, and the required release checks pass on
+  the same app revision.
+- Fold current board and Circuit UI changes into the next shared pin update.
+  *Done when:* the combined board keeps the STM32G030 GPIO profile and the
+  qualified classic CPU paths, and an exact-pin browser run confirms that
+  all eight MAX7219 rows appear and routing ends on the intended pads.
+  Verify package provenance and run the required board workflow once for
+  the combined revision. The release board pin contains the same MCP23017
+  driver as upstream master and carries additional 8085 and trainer changes.
+  Bring forward the upstream board and Circuit UI changes after verifying the
+  classic CPU benches and the combined schematic routing on one candidate.
+
+- Publish the native DS1307, MCP23017, DS1621, ADXL345 and SHT3x cards for
+  Uno R3 and classic Nano. The [CrispLib qualification report](https://github.com/CrispStrobe/CrispLib/blob/main/reports/atmega328p-extended-i2c-qualification.md)
+  gives the named APIs, source, build commands and wired replay.
+  Completion requires all five languages in Circuit and Code for both boards.
+  The choices must load the matching assets, and the installed release must
+  start the firmware and show its serial result.
+- Publish the same five libraries on STM32F030 and STM32G030. The
+  [STM32 qualification report](https://github.com/CrispStrobe/CrispLib/blob/main/reports/stm32-extended-i2c-qualification.md)
+  records the 50 wired replays. Completion requires an installed build to open
+  the correct firmware and bench for each chip and language and show its serial result.
+
+- Publish DS1307, MCP23017, DS1621, ADXL345 and SHT3x on micro:bit V2.
+  The [micro:bit qualification report](https://github.com/CrispStrobe/CrispLib/blob/main/reports/microbit-extended-i2c-qualification.md)
+  records 25 native programs and 100 simulator cases. Completion requires the
+  installed Circuit and Code galleries to load all 25 matching image and bench
+  pairs and show the serial result when the firmware starts.
+
+- Publish DS1307, MCP23017, DS1621, ADXL345 and SHT3x on Pico and Pico 2.
+  All five languages should offer RP2040 and RP2350 firmware on the shared
+  Circuit and Code cards. Completion requires the installed release to load
+  each matching bench and image and run the firmware through the simulated
+  bus. The Code gallery also offers the editable programs for Pico.
+  [Pico and Pico 2 qualification](https://github.com/CrispStrobe/CrispLib/blob/main/reports/pico-extended-i2c-qualification.md)
+
 - Publish the micro:bit V2 Circuit gallery on the qualified LabWired pin; open all five mixed-bus cards on a combined release deployment.
   *Done when:* each card shows `BUS OK` and drives MAX7219 and SSD1306 on the served revision.
 - Make the package record board, compiler, CrispLib and image revisions; reconcile open Circuit PRs (ACK #324, CrispLogo #88) in dependency order.
@@ -169,8 +210,13 @@ Rules for this file (read before editing):
   *Done when:* both replays pass with recorded hashes and the job succeeds.
 - Qualify the next CrispLib driver batch (environmental sensor, buffered SSD1306, timed actuator) in five languages; make the three skipped STC cases run.
   *Done when:* recorded in docs/CRISPLIB-CIRCUIT-QUALIFICATION.md and the STC cases pass instead of skipping.
-- Older campaign residue: the causes of the four failed gates in Build 40869128682 (from the retained originals), and the profiling-build initial-JavaScript byte guard.
-  *Done when:* docs/CIRCUIT-INSTRUMENT-REGRESSION.md names a cause per failed gate (or the owner closes them as superseded by green Build 41735633603), and a hosted run shows the byte guard failing on growth.
+- Adopt the simulator-qualified CrispLib radio and peripheral examples from the
+  [ENG release branch](https://github.com/CrispStrobe/crispwright/tree/eng/stm32g030-radio-host).
+  *Done when:* the pinned board engine passes its release checks and the served
+  Circuit and Code galleries load the qualified chip and language combinations
+  with the expected packet, input, and display results.
+- Older campaign residue: the causes of the four failed gates in Build 40869128682 (from the retained originals), the profiling-build initial-JavaScript byte guard, and reconciliation notes on the closed PRs #1515, #1516, #1517 and #1538.
+  *Done when:* docs/CIRCUIT-INSTRUMENT-REGRESSION.md names a cause per failed gate (or the owner closes them as superseded by green Build 41735633603), a hosted run shows the byte guard failing on growth, and each closed PR names its landing.
 - Owner chooses the next circuit priority from the candidates in the notes.
   *Done when:* the decision is recorded and a lane claim is opened.
 

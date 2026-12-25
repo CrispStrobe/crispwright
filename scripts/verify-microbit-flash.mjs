@@ -26,6 +26,7 @@ import {existsSync} from 'node:fs';
 import {extname, join, normalize, resolve, dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright';
+import {guiChromiumOptions} from './lib/gui-chromium-options.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const build = join(root, 'packages', 'scratch-gui', 'build');
@@ -54,7 +55,7 @@ if (server) await new Promise(done => server.listen(port, done));
 const APP = PROOF_URL || `http://localhost:${port}/`;
 console.log(`driving ${APP}${PROOF_URL ? ' (PROOF_URL)' : ''}`);
 
-const browser = await chromium.launch();
+const browser = await chromium.launch(guiChromiumOptions());
 const failures = [];
 const check = (name, ok, detail = '') => {
     console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${detail ? ` — ${detail}` : ''}`);
@@ -132,7 +133,6 @@ async function openToMicropythonBar (present) {
     }
     await cm.click();
     await page.keyboard.press(process.platform === 'darwin' ? 'Meta+a' : 'Control+a');
-    await page.keyboard.press('Delete');
     await page.keyboard.insertText('DEVICE MICROBIT\nPIN led = P0 OUTPUT\n\nWHEN flag clicked:\n  turn on led\n  print "hi"\n');
     const sourceReady = await waitFor(() => cm.innerText().catch(() => ''),
         text => /DEVICE MICROBIT/.test(text) && /print "hi"/.test(text), 60000);

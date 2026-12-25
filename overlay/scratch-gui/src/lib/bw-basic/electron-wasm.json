@@ -1,7 +1,7 @@
 {
   "version": 2,
   "target": "wasm32-brickwright",
-  "commit": "73240a9488f759f2489c3e99c6f2b21321e36940",
+  "commit": "f25b836e9954def641e01a9d3606935723a7bdb6",
   "emscripten": "3.1.64",
   "emscriptenCommit": "a1fe3902bf73a3802eae0357d273d0e37ea79898",
   "editions": [

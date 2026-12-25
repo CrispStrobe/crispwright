@@ -33,7 +33,7 @@ test('boot payload accepts shared lazy engine bytes but rejects eager, absent an
             'cw-circuit-ui': 'part-art context map',
             '37071.hash': 'Check the address decode wiring on the breadboard. Bus-Extraktor fehlgeschlagen:  Could not recognise this file',
             'bw-circuit-panels': 'bw-circuit-panel-header',
-            'cw-board': 'entry', 'guided-lessons': 'optional', '8933.hash': marker,
+            'cw-board': 'entry', 'guided-lessons': 'instrument-voltage-divider', '8933.hash': marker,
             // The arena's 3D view: its own chunk, three in a shared lazy chunk, and the arena pane's chunk without either.
             'bw-arena-3d': 'bw-spike-arena-3d-canvas', '1380.hash': three, 'bw-spike-simulator': 'the 2D arena pane',
             // The Sim Lab: its own chunk (the view's canvas id), Jolt in its own (shared) lazy chunk,

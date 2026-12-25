@@ -135,6 +135,7 @@ test('green flag keeps Microtronic Code and wired CrispLib Circuit runs with the
         state: {microtronicActive: true, lang: 'basic', codeDocument: {runtime: 'crisplib-circuit', lang: 'basic'}},
         selectedBasicProfile: () => null,
         _ownsCrispLibCircuit: () => false,
+        nrf24NativeRunAvailable: () => false,
         runCrispLibCircuit: () => calls.push('CrispLib'),
         microtronicCodeControl: action => calls.push(action)
     });

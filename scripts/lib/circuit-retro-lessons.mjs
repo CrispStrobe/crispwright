@@ -350,7 +350,7 @@ export async function checkI8085Trainer (bench, circuit, examples) {
         .filter(bit => board.ledBrightnessNow(`led${bit}`) > 0.05)
         .join(',');
     settle();
-    checks.push(eq('STA 8000h marker survives the ALE-latched address path', 0x5a,
+    checks.push(eq('STA 8000h stores the marker in the CPU memory map', 0x5a,
         adapter.machine.mem[0x8000]));
     checks.push(eq('open switches leave all 74HC374 output LEDs dark', '', leds()));
     circuit.setControl('sw0', 1);

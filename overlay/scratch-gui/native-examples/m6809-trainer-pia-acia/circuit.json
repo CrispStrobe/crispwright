@@ -1,0 +1,223 @@
+{
+  "fileOnly": true,
+  "vcc": 5,
+  "parts": [
+    {
+      "id": "trainer",
+      "kind": "m6809-trainer",
+      "x": 410,
+      "y": 252,
+      "params": {
+        "instructionHz": 40,
+        "program": [
+          134,
+          1,
+          183,
+          160,
+          18,
+          134,
+          4,
+          183,
+          160,
+          17,
+          183,
+          160,
+          19,
+          134,
+          3,
+          183,
+          160,
+          0,
+          134,
+          21,
+          183,
+          160,
+          0,
+          134,
+          62,
+          183,
+          160,
+          1,
+          134,
+          10,
+          183,
+          160,
+          1,
+          182,
+          160,
+          16,
+          132,
+          1,
+          183,
+          160,
+          18,
+          182,
+          160,
+          0,
+          132,
+          1,
+          39,
+          241,
+          182,
+          160,
+          1,
+          183,
+          160,
+          1,
+          32,
+          233
+        ]
+      },
+      "terminals": [
+        "RUN",
+        "PA0",
+        "PB0",
+        "5v",
+        "gnd"
+      ],
+      "declName": "MC6809 trainer"
+    },
+    {
+      "id": "run",
+      "kind": "switch",
+      "x": 125,
+      "y": 118,
+      "params": {
+        "closed": false
+      },
+      "terminals": [
+        "a",
+        "b"
+      ],
+      "declName": "RUN"
+    },
+    {
+      "id": "pa0",
+      "kind": "switch",
+      "x": 125,
+      "y": 181,
+      "params": {
+        "closed": false
+      },
+      "terminals": [
+        "a",
+        "b"
+      ],
+      "declName": "PA0"
+    },
+    {
+      "id": "r0",
+      "kind": "resistor",
+      "x": 630,
+      "y": 204,
+      "params": {
+        "ohms": 470
+      },
+      "terminals": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "id": "lamp0",
+      "kind": "led",
+      "x": 750,
+      "y": 204,
+      "params": {
+        "color": "red"
+      },
+      "terminals": [
+        "anode",
+        "cathode"
+      ],
+      "declName": "PB0"
+    }
+  ],
+  "wires": [
+    {
+      "id": "w1",
+      "from": {
+        "part": "trainer",
+        "terminal": "5v"
+      },
+      "to": {
+        "part": "run",
+        "terminal": "a"
+      },
+      "color": "#ef4444"
+    },
+    {
+      "id": "w2",
+      "from": {
+        "part": "run",
+        "terminal": "b"
+      },
+      "to": {
+        "part": "trainer",
+        "terminal": "RUN"
+      },
+      "color": "#38bdf8"
+    },
+    {
+      "id": "w3",
+      "from": {
+        "part": "trainer",
+        "terminal": "5v"
+      },
+      "to": {
+        "part": "pa0",
+        "terminal": "a"
+      },
+      "color": "#ef4444"
+    },
+    {
+      "id": "w4",
+      "from": {
+        "part": "pa0",
+        "terminal": "b"
+      },
+      "to": {
+        "part": "trainer",
+        "terminal": "PA0"
+      },
+      "color": "#38bdf8"
+    },
+    {
+      "id": "w5",
+      "from": {
+        "part": "trainer",
+        "terminal": "PB0"
+      },
+      "to": {
+        "part": "r0",
+        "terminal": "a"
+      },
+      "color": "#f59e0b"
+    },
+    {
+      "id": "w6",
+      "from": {
+        "part": "r0",
+        "terminal": "b"
+      },
+      "to": {
+        "part": "lamp0",
+        "terminal": "anode"
+      },
+      "color": "#f59e0b"
+    },
+    {
+      "id": "w7",
+      "from": {
+        "part": "lamp0",
+        "terminal": "cathode"
+      },
+      "to": {
+        "part": "trainer",
+        "terminal": "gnd"
+      },
+      "color": "#64748b"
+    }
+  ],
+  "holeWires": []
+}

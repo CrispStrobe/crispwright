@@ -1,5 +1,6 @@
 // Execute the host's actual loader bodies. A firmware image may reach the
 // debugger only after its project and real, persistent circuit are installed.
+import {classicCpuName} from '../overlay/scratch-gui/src/lib/bw-debug/classic-cpu-media.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -85,8 +86,8 @@ function circuitHost ({window = eventWindow(), runtime = {}, loadGate = null, de
         window, CustomEvent).bind(host);
     host._cancelPendingExamples = new Function('galleryRequest = null',
         scopeAfter(tabSource, '_cancelPendingExamples = (galleryRequest = null) => {').slice(1, -1)).bind(host);
-    host.retireCircuitDebugger = new Function('window', 'CustomEvent', 'projectReplaced',
-        scopeAfter(tabSource, 'retireCircuitDebugger (projectReplaced = false) {').slice(1, -1)).bind(host, window, CustomEvent);
+    host.retireCircuitDebugger = new Function('window', 'CustomEvent', 'classicCpuName', 'projectReplaced',
+        scopeAfter(tabSource, 'retireCircuitDebugger (projectReplaced = false) {').slice(1, -1)).bind(host, window, CustomEvent, classicCpuName);
     host.handleCircuitFileLoaded = new Function('window', 'CustomEvent',
         scopeAfter(tabSource, 'handleCircuitFileLoaded = () => {').slice(1, -1)).bind(host, window, CustomEvent);
     host.loadFirmwareCircuit = new Function('window', 'CustomEvent',

@@ -10832,5 +10832,2986 @@
       "introDE": "crisplib-stm32-at24c02-block/intro.de.md"
     },
     "kind": "circuit"
+  },
+  {
+    "id": "cdp1802-elf-front-panel",
+    "title": {
+      "en": "CDP1802 COSMAC ELF · EF1 and Q",
+      "de": "CDP1802 COSMAC ELF · EF1 und Q"
+    },
+    "category": "digital",
+    "difficulty": 2,
+    "kind": "circuit",
+    "parts": [
+      "cdp1802-elf",
+      "switch",
+      "led"
+    ],
+    "files": {
+      "circuit": "cdp1802-elf-front-panel/circuit.json",
+      "intro": "cdp1802-elf-front-panel/intro.md",
+      "introDE": "cdp1802-elf-front-panel/intro.de.md"
+    }
+  },
+  {
+    "id": "i8085-trainer-port-interrupt",
+    "title": {
+      "en": "Intel 8085 · Port I/O and interrupts",
+      "de": "Intel 8085 · Port-E/A und Interrupts"
+    },
+    "category": "digital",
+    "difficulty": 2,
+    "kind": "circuit",
+    "parts": [
+      "i8085-trainer",
+      "switch",
+      "led"
+    ],
+    "files": {
+      "circuit": "i8085-trainer-port-interrupt/circuit.json",
+      "intro": "i8085-trainer-port-interrupt/intro.md",
+      "introDE": "i8085-trainer-port-interrupt/intro.de.md"
+    }
+  },
+  {
+    "id": "m6809-trainer-pia-acia",
+    "title": {
+      "en": "MC6809 · PIA and serial echo",
+      "de": "MC6809 · PIA und serielles Echo"
+    },
+    "category": "digital",
+    "difficulty": 2,
+    "kind": "circuit",
+    "parts": [
+      "m6809-trainer",
+      "switch",
+      "led"
+    ],
+    "files": {
+      "circuit": "m6809-trainer-pia-acia/circuit.json",
+      "intro": "m6809-trainer-pia-acia/intro.md",
+      "introDE": "m6809-trainer-pia-acia/intro.de.md"
+    }
+  },
+  {
+    "id": "i8085-wired-sram-bus",
+    "title": {
+      "en": "Intel 8085 · Wire the address latch and SRAM",
+      "de": "Intel 8085 · Adresslatch und SRAM verdrahten"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "kind": "circuit",
+    "parts": [
+      "i8085-bus-trainer",
+      "74hc373",
+      "62256",
+      "74hc32"
+    ],
+    "files": {
+      "circuit": "i8085-wired-sram-bus/circuit.json",
+      "intro": "i8085-wired-sram-bus/intro.md",
+      "introDE": "i8085-wired-sram-bus/intro.de.md"
+    }
+  },
+  {
+    "id": "crisplib-avr-ds1307-ack-basic",
+    "title": {
+      "en": "CrispLib AVR DS1307 real-time clock · ACK EM BASIC",
+      "de": "CrispLib AVR DS1307-Echtzeituhr · ACK EM BASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "arduino-uno",
+    "firmwareChip": "atmega328p",
+    "devices": [
+      "arduino-uno",
+      "arduino-nano"
+    ],
+    "benches": {
+      "arduino-uno": "crisplib-avr-ds1307/uno.json",
+      "arduino-nano": "crisplib-avr-ds1307/nano.json"
+    },
+    "files": {
+      "circuit": "crisplib-avr-ds1307/uno.json",
+      "rom": "crisplib-avr-ds1307/ack-basic.hex",
+      "intro": "crisplib-avr-ds1307/intro.md",
+      "introDE": "crisplib-avr-ds1307/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-avr-ds1307-crispbasic",
+    "title": {
+      "en": "CrispLib AVR DS1307 real-time clock · CrispBASIC",
+      "de": "CrispLib AVR DS1307-Echtzeituhr · CrispBASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "arduino-uno",
+    "firmwareChip": "atmega328p",
+    "devices": [
+      "arduino-uno",
+      "arduino-nano"
+    ],
+    "benches": {
+      "arduino-uno": "crisplib-avr-ds1307/uno.json",
+      "arduino-nano": "crisplib-avr-ds1307/nano.json"
+    },
+    "files": {
+      "circuit": "crisplib-avr-ds1307/uno.json",
+      "rom": "crisplib-avr-ds1307/crispbasic.hex",
+      "intro": "crisplib-avr-ds1307/intro.md",
+      "introDE": "crisplib-avr-ds1307/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-avr-ds1307-logo",
+    "title": {
+      "en": "CrispLib AVR DS1307 real-time clock · CrispLogo",
+      "de": "CrispLib AVR DS1307-Echtzeituhr · CrispLogo"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "arduino-uno",
+    "firmwareChip": "atmega328p",
+    "devices": [
+      "arduino-uno",
+      "arduino-nano"
+    ],
+    "benches": {
+      "arduino-uno": "crisplib-avr-ds1307/uno.json",
+      "arduino-nano": "crisplib-avr-ds1307/nano.json"
+    },
+    "files": {
+      "circuit": "crisplib-avr-ds1307/uno.json",
+      "rom": "crisplib-avr-ds1307/logo.hex",
+      "intro": "crisplib-avr-ds1307/intro.md",
+      "introDE": "crisplib-avr-ds1307/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-avr-ds1307-cowgol",
+    "title": {
+      "en": "CrispLib AVR DS1307 real-time clock · Cowgol",
+      "de": "CrispLib AVR DS1307-Echtzeituhr · Cowgol"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "arduino-uno",
+    "firmwareChip": "atmega328p",
+    "devices": [
+      "arduino-uno",
+      "arduino-nano"
+    ],
+    "benches": {
+      "arduino-uno": "crisplib-avr-ds1307/uno.json",
+      "arduino-nano": "crisplib-avr-ds1307/nano.json"
+    },
+    "files": {
+      "circuit": "crisplib-avr-ds1307/uno.json",
+      "rom": "crisplib-avr-ds1307/cowgol.hex",
+      "intro": "crisplib-avr-ds1307/intro.md",
+      "introDE": "crisplib-avr-ds1307/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-avr-ds1307-ack-pascal",
+    "title": {
+      "en": "CrispLib AVR DS1307 real-time clock · ACK Pascal",
+      "de": "CrispLib AVR DS1307-Echtzeituhr · ACK Pascal"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "arduino-uno",
+    "firmwareChip": "atmega328p",
+    "devices": [
+      "arduino-uno",
+      "arduino-nano"
+    ],
+    "benches": {
+      "arduino-uno": "crisplib-avr-ds1307/uno.json",
+      "arduino-nano": "crisplib-avr-ds1307/nano.json"
+    },
+    "files": {
+      "circuit": "crisplib-avr-ds1307/uno.json",
+      "rom": "crisplib-avr-ds1307/ack-pascal.hex",
+      "intro": "crisplib-avr-ds1307/intro.md",
+      "introDE": "crisplib-avr-ds1307/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-avr-mcp23017-ack-basic",
+    "title": {
+      "en": "CrispLib AVR MCP23017 GPIO expander · ACK EM BASIC",
+      "de": "CrispLib AVR MCP23017-I/O-Expander · ACK EM BASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "arduino-uno",
+    "firmwareChip": "atmega328p",
+    "devices": [
+      "arduino-uno",
+      "arduino-nano"
+    ],
+    "benches": {
+      "arduino-uno": "crisplib-avr-mcp23017/uno.json",
+      "arduino-nano": "crisplib-avr-mcp23017/nano.json"
+    },
+    "files": {
+      "circuit": "crisplib-avr-mcp23017/uno.json",
+      "rom": "crisplib-avr-mcp23017/ack-basic.hex",
+      "intro": "crisplib-avr-mcp23017/intro.md",
+      "introDE": "crisplib-avr-mcp23017/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-avr-mcp23017-crispbasic",
+    "title": {
+      "en": "CrispLib AVR MCP23017 GPIO expander · CrispBASIC",
+      "de": "CrispLib AVR MCP23017-I/O-Expander · CrispBASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "arduino-uno",
+    "firmwareChip": "atmega328p",
+    "devices": [
+      "arduino-uno",
+      "arduino-nano"
+    ],
+    "benches": {
+      "arduino-uno": "crisplib-avr-mcp23017/uno.json",
+      "arduino-nano": "crisplib-avr-mcp23017/nano.json"
+    },
+    "files": {
+      "circuit": "crisplib-avr-mcp23017/uno.json",
+      "rom": "crisplib-avr-mcp23017/crispbasic.hex",
+      "intro": "crisplib-avr-mcp23017/intro.md",
+      "introDE": "crisplib-avr-mcp23017/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-avr-mcp23017-logo",
+    "title": {
+      "en": "CrispLib AVR MCP23017 GPIO expander · CrispLogo",
+      "de": "CrispLib AVR MCP23017-I/O-Expander · CrispLogo"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "arduino-uno",
+    "firmwareChip": "atmega328p",
+    "devices": [
+      "arduino-uno",
+      "arduino-nano"
+    ],
+    "benches": {
+      "arduino-uno": "crisplib-avr-mcp23017/uno.json",
+      "arduino-nano": "crisplib-avr-mcp23017/nano.json"
+    },
+    "files": {
+      "circuit": "crisplib-avr-mcp23017/uno.json",
+      "rom": "crisplib-avr-mcp23017/logo.hex",
+      "intro": "crisplib-avr-mcp23017/intro.md",
+      "introDE": "crisplib-avr-mcp23017/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-avr-mcp23017-cowgol",
+    "title": {
+      "en": "CrispLib AVR MCP23017 GPIO expander · Cowgol",
+      "de": "CrispLib AVR MCP23017-I/O-Expander · Cowgol"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "arduino-uno",
+    "firmwareChip": "atmega328p",
+    "devices": [
+      "arduino-uno",
+      "arduino-nano"
+    ],
+    "benches": {
+      "arduino-uno": "crisplib-avr-mcp23017/uno.json",
+      "arduino-nano": "crisplib-avr-mcp23017/nano.json"
+    },
+    "files": {
+      "circuit": "crisplib-avr-mcp23017/uno.json",
+      "rom": "crisplib-avr-mcp23017/cowgol.hex",
+      "intro": "crisplib-avr-mcp23017/intro.md",
+      "introDE": "crisplib-avr-mcp23017/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-avr-mcp23017-ack-pascal",
+    "title": {
+      "en": "CrispLib AVR MCP23017 GPIO expander · ACK Pascal",
+      "de": "CrispLib AVR MCP23017-I/O-Expander · ACK Pascal"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "arduino-uno",
+    "firmwareChip": "atmega328p",
+    "devices": [
+      "arduino-uno",
+      "arduino-nano"
+    ],
+    "benches": {
+      "arduino-uno": "crisplib-avr-mcp23017/uno.json",
+      "arduino-nano": "crisplib-avr-mcp23017/nano.json"
+    },
+    "files": {
+      "circuit": "crisplib-avr-mcp23017/uno.json",
+      "rom": "crisplib-avr-mcp23017/ack-pascal.hex",
+      "intro": "crisplib-avr-mcp23017/intro.md",
+      "introDE": "crisplib-avr-mcp23017/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-avr-ds1621-ack-basic",
+    "title": {
+      "en": "CrispLib AVR DS1621 thermometer · ACK EM BASIC",
+      "de": "CrispLib AVR DS1621-Thermometer · ACK EM BASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "arduino-uno",
+    "firmwareChip": "atmega328p",
+    "devices": [
+      "arduino-uno",
+      "arduino-nano"
+    ],
+    "benches": {
+      "arduino-uno": "crisplib-avr-ds1621/uno.json",
+      "arduino-nano": "crisplib-avr-ds1621/nano.json"
+    },
+    "files": {
+      "circuit": "crisplib-avr-ds1621/uno.json",
+      "rom": "crisplib-avr-ds1621/ack-basic.hex",
+      "intro": "crisplib-avr-ds1621/intro.md",
+      "introDE": "crisplib-avr-ds1621/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-avr-ds1621-crispbasic",
+    "title": {
+      "en": "CrispLib AVR DS1621 thermometer · CrispBASIC",
+      "de": "CrispLib AVR DS1621-Thermometer · CrispBASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "arduino-uno",
+    "firmwareChip": "atmega328p",
+    "devices": [
+      "arduino-uno",
+      "arduino-nano"
+    ],
+    "benches": {
+      "arduino-uno": "crisplib-avr-ds1621/uno.json",
+      "arduino-nano": "crisplib-avr-ds1621/nano.json"
+    },
+    "files": {
+      "circuit": "crisplib-avr-ds1621/uno.json",
+      "rom": "crisplib-avr-ds1621/crispbasic.hex",
+      "intro": "crisplib-avr-ds1621/intro.md",
+      "introDE": "crisplib-avr-ds1621/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-avr-ds1621-logo",
+    "title": {
+      "en": "CrispLib AVR DS1621 thermometer · CrispLogo",
+      "de": "CrispLib AVR DS1621-Thermometer · CrispLogo"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "arduino-uno",
+    "firmwareChip": "atmega328p",
+    "devices": [
+      "arduino-uno",
+      "arduino-nano"
+    ],
+    "benches": {
+      "arduino-uno": "crisplib-avr-ds1621/uno.json",
+      "arduino-nano": "crisplib-avr-ds1621/nano.json"
+    },
+    "files": {
+      "circuit": "crisplib-avr-ds1621/uno.json",
+      "rom": "crisplib-avr-ds1621/logo.hex",
+      "intro": "crisplib-avr-ds1621/intro.md",
+      "introDE": "crisplib-avr-ds1621/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-avr-ds1621-cowgol",
+    "title": {
+      "en": "CrispLib AVR DS1621 thermometer · Cowgol",
+      "de": "CrispLib AVR DS1621-Thermometer · Cowgol"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "arduino-uno",
+    "firmwareChip": "atmega328p",
+    "devices": [
+      "arduino-uno",
+      "arduino-nano"
+    ],
+    "benches": {
+      "arduino-uno": "crisplib-avr-ds1621/uno.json",
+      "arduino-nano": "crisplib-avr-ds1621/nano.json"
+    },
+    "files": {
+      "circuit": "crisplib-avr-ds1621/uno.json",
+      "rom": "crisplib-avr-ds1621/cowgol.hex",
+      "intro": "crisplib-avr-ds1621/intro.md",
+      "introDE": "crisplib-avr-ds1621/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-avr-ds1621-ack-pascal",
+    "title": {
+      "en": "CrispLib AVR DS1621 thermometer · ACK Pascal",
+      "de": "CrispLib AVR DS1621-Thermometer · ACK Pascal"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "arduino-uno",
+    "firmwareChip": "atmega328p",
+    "devices": [
+      "arduino-uno",
+      "arduino-nano"
+    ],
+    "benches": {
+      "arduino-uno": "crisplib-avr-ds1621/uno.json",
+      "arduino-nano": "crisplib-avr-ds1621/nano.json"
+    },
+    "files": {
+      "circuit": "crisplib-avr-ds1621/uno.json",
+      "rom": "crisplib-avr-ds1621/ack-pascal.hex",
+      "intro": "crisplib-avr-ds1621/intro.md",
+      "introDE": "crisplib-avr-ds1621/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-avr-adxl345-ack-basic",
+    "title": {
+      "en": "CrispLib AVR ADXL345 accelerometer · ACK EM BASIC",
+      "de": "CrispLib AVR ADXL345-Beschleunigungssensor · ACK EM BASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "arduino-uno",
+    "firmwareChip": "atmega328p",
+    "devices": [
+      "arduino-uno",
+      "arduino-nano"
+    ],
+    "benches": {
+      "arduino-uno": "crisplib-avr-adxl345/uno.json",
+      "arduino-nano": "crisplib-avr-adxl345/nano.json"
+    },
+    "files": {
+      "circuit": "crisplib-avr-adxl345/uno.json",
+      "rom": "crisplib-avr-adxl345/ack-basic.hex",
+      "intro": "crisplib-avr-adxl345/intro.md",
+      "introDE": "crisplib-avr-adxl345/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-avr-adxl345-crispbasic",
+    "title": {
+      "en": "CrispLib AVR ADXL345 accelerometer · CrispBASIC",
+      "de": "CrispLib AVR ADXL345-Beschleunigungssensor · CrispBASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "arduino-uno",
+    "firmwareChip": "atmega328p",
+    "devices": [
+      "arduino-uno",
+      "arduino-nano"
+    ],
+    "benches": {
+      "arduino-uno": "crisplib-avr-adxl345/uno.json",
+      "arduino-nano": "crisplib-avr-adxl345/nano.json"
+    },
+    "files": {
+      "circuit": "crisplib-avr-adxl345/uno.json",
+      "rom": "crisplib-avr-adxl345/crispbasic.hex",
+      "intro": "crisplib-avr-adxl345/intro.md",
+      "introDE": "crisplib-avr-adxl345/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-avr-adxl345-logo",
+    "title": {
+      "en": "CrispLib AVR ADXL345 accelerometer · CrispLogo",
+      "de": "CrispLib AVR ADXL345-Beschleunigungssensor · CrispLogo"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "arduino-uno",
+    "firmwareChip": "atmega328p",
+    "devices": [
+      "arduino-uno",
+      "arduino-nano"
+    ],
+    "benches": {
+      "arduino-uno": "crisplib-avr-adxl345/uno.json",
+      "arduino-nano": "crisplib-avr-adxl345/nano.json"
+    },
+    "files": {
+      "circuit": "crisplib-avr-adxl345/uno.json",
+      "rom": "crisplib-avr-adxl345/logo.hex",
+      "intro": "crisplib-avr-adxl345/intro.md",
+      "introDE": "crisplib-avr-adxl345/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-avr-adxl345-cowgol",
+    "title": {
+      "en": "CrispLib AVR ADXL345 accelerometer · Cowgol",
+      "de": "CrispLib AVR ADXL345-Beschleunigungssensor · Cowgol"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "arduino-uno",
+    "firmwareChip": "atmega328p",
+    "devices": [
+      "arduino-uno",
+      "arduino-nano"
+    ],
+    "benches": {
+      "arduino-uno": "crisplib-avr-adxl345/uno.json",
+      "arduino-nano": "crisplib-avr-adxl345/nano.json"
+    },
+    "files": {
+      "circuit": "crisplib-avr-adxl345/uno.json",
+      "rom": "crisplib-avr-adxl345/cowgol.hex",
+      "intro": "crisplib-avr-adxl345/intro.md",
+      "introDE": "crisplib-avr-adxl345/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-avr-adxl345-ack-pascal",
+    "title": {
+      "en": "CrispLib AVR ADXL345 accelerometer · ACK Pascal",
+      "de": "CrispLib AVR ADXL345-Beschleunigungssensor · ACK Pascal"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "arduino-uno",
+    "firmwareChip": "atmega328p",
+    "devices": [
+      "arduino-uno",
+      "arduino-nano"
+    ],
+    "benches": {
+      "arduino-uno": "crisplib-avr-adxl345/uno.json",
+      "arduino-nano": "crisplib-avr-adxl345/nano.json"
+    },
+    "files": {
+      "circuit": "crisplib-avr-adxl345/uno.json",
+      "rom": "crisplib-avr-adxl345/ack-pascal.hex",
+      "intro": "crisplib-avr-adxl345/intro.md",
+      "introDE": "crisplib-avr-adxl345/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-avr-sht3x-ack-basic",
+    "title": {
+      "en": "CrispLib AVR SHT3x temperature and humidity · ACK EM BASIC",
+      "de": "CrispLib AVR SHT3x-Temperatur und Luftfeuchtigkeit · ACK EM BASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "arduino-uno",
+    "firmwareChip": "atmega328p",
+    "devices": [
+      "arduino-uno",
+      "arduino-nano"
+    ],
+    "benches": {
+      "arduino-uno": "crisplib-avr-sht3x/uno.json",
+      "arduino-nano": "crisplib-avr-sht3x/nano.json"
+    },
+    "files": {
+      "circuit": "crisplib-avr-sht3x/uno.json",
+      "rom": "crisplib-avr-sht3x/ack-basic.hex",
+      "intro": "crisplib-avr-sht3x/intro.md",
+      "introDE": "crisplib-avr-sht3x/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-avr-sht3x-crispbasic",
+    "title": {
+      "en": "CrispLib AVR SHT3x temperature and humidity · CrispBASIC",
+      "de": "CrispLib AVR SHT3x-Temperatur und Luftfeuchtigkeit · CrispBASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "arduino-uno",
+    "firmwareChip": "atmega328p",
+    "devices": [
+      "arduino-uno",
+      "arduino-nano"
+    ],
+    "benches": {
+      "arduino-uno": "crisplib-avr-sht3x/uno.json",
+      "arduino-nano": "crisplib-avr-sht3x/nano.json"
+    },
+    "files": {
+      "circuit": "crisplib-avr-sht3x/uno.json",
+      "rom": "crisplib-avr-sht3x/crispbasic.hex",
+      "intro": "crisplib-avr-sht3x/intro.md",
+      "introDE": "crisplib-avr-sht3x/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-avr-sht3x-logo",
+    "title": {
+      "en": "CrispLib AVR SHT3x temperature and humidity · CrispLogo",
+      "de": "CrispLib AVR SHT3x-Temperatur und Luftfeuchtigkeit · CrispLogo"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "arduino-uno",
+    "firmwareChip": "atmega328p",
+    "devices": [
+      "arduino-uno",
+      "arduino-nano"
+    ],
+    "benches": {
+      "arduino-uno": "crisplib-avr-sht3x/uno.json",
+      "arduino-nano": "crisplib-avr-sht3x/nano.json"
+    },
+    "files": {
+      "circuit": "crisplib-avr-sht3x/uno.json",
+      "rom": "crisplib-avr-sht3x/logo.hex",
+      "intro": "crisplib-avr-sht3x/intro.md",
+      "introDE": "crisplib-avr-sht3x/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-avr-sht3x-cowgol",
+    "title": {
+      "en": "CrispLib AVR SHT3x temperature and humidity · Cowgol",
+      "de": "CrispLib AVR SHT3x-Temperatur und Luftfeuchtigkeit · Cowgol"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "arduino-uno",
+    "firmwareChip": "atmega328p",
+    "devices": [
+      "arduino-uno",
+      "arduino-nano"
+    ],
+    "benches": {
+      "arduino-uno": "crisplib-avr-sht3x/uno.json",
+      "arduino-nano": "crisplib-avr-sht3x/nano.json"
+    },
+    "files": {
+      "circuit": "crisplib-avr-sht3x/uno.json",
+      "rom": "crisplib-avr-sht3x/cowgol.hex",
+      "intro": "crisplib-avr-sht3x/intro.md",
+      "introDE": "crisplib-avr-sht3x/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-avr-sht3x-ack-pascal",
+    "title": {
+      "en": "CrispLib AVR SHT3x temperature and humidity · ACK Pascal",
+      "de": "CrispLib AVR SHT3x-Temperatur und Luftfeuchtigkeit · ACK Pascal"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "arduino-uno",
+    "firmwareChip": "atmega328p",
+    "devices": [
+      "arduino-uno",
+      "arduino-nano"
+    ],
+    "benches": {
+      "arduino-uno": "crisplib-avr-sht3x/uno.json",
+      "arduino-nano": "crisplib-avr-sht3x/nano.json"
+    },
+    "files": {
+      "circuit": "crisplib-avr-sht3x/uno.json",
+      "rom": "crisplib-avr-sht3x/ack-pascal.hex",
+      "intro": "crisplib-avr-sht3x/intro.md",
+      "introDE": "crisplib-avr-sht3x/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-stm32-ds1307-ack-basic",
+    "title": {
+      "en": "CrispLib STM32F030 DS1307 real-time clock · ACK EM BASIC",
+      "de": "CrispLib STM32F030 DS1307-Echtzeituhr · ACK EM BASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "stm32f030",
+    "files": {
+      "circuit": "crisplib-stm32-ds1307/circuit.json",
+      "rom": "crisplib-stm32-ds1307/ack-basic.bin",
+      "intro": "crisplib-stm32-ds1307/intro.md",
+      "introDE": "crisplib-stm32-ds1307/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-stm32-ds1307-crispbasic",
+    "title": {
+      "en": "CrispLib STM32F030 DS1307 real-time clock · CrispBASIC",
+      "de": "CrispLib STM32F030 DS1307-Echtzeituhr · CrispBASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "stm32f030",
+    "files": {
+      "circuit": "crisplib-stm32-ds1307/circuit.json",
+      "rom": "crisplib-stm32-ds1307/crispbasic.bin",
+      "intro": "crisplib-stm32-ds1307/intro.md",
+      "introDE": "crisplib-stm32-ds1307/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-stm32-ds1307-logo",
+    "title": {
+      "en": "CrispLib STM32F030 DS1307 real-time clock · CrispLogo",
+      "de": "CrispLib STM32F030 DS1307-Echtzeituhr · CrispLogo"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "stm32f030",
+    "files": {
+      "circuit": "crisplib-stm32-ds1307/circuit.json",
+      "rom": "crisplib-stm32-ds1307/logo.bin",
+      "intro": "crisplib-stm32-ds1307/intro.md",
+      "introDE": "crisplib-stm32-ds1307/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-stm32-ds1307-cowgol",
+    "title": {
+      "en": "CrispLib STM32F030 DS1307 real-time clock · Cowgol",
+      "de": "CrispLib STM32F030 DS1307-Echtzeituhr · Cowgol"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "stm32f030",
+    "files": {
+      "circuit": "crisplib-stm32-ds1307/circuit.json",
+      "rom": "crisplib-stm32-ds1307/cowgol.bin",
+      "intro": "crisplib-stm32-ds1307/intro.md",
+      "introDE": "crisplib-stm32-ds1307/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-stm32-ds1307-pascal",
+    "title": {
+      "en": "CrispLib STM32F030 DS1307 real-time clock · ACK Pascal",
+      "de": "CrispLib STM32F030 DS1307-Echtzeituhr · ACK Pascal"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "stm32f030",
+    "files": {
+      "circuit": "crisplib-stm32-ds1307/circuit.json",
+      "rom": "crisplib-stm32-ds1307/pascal.bin",
+      "intro": "crisplib-stm32-ds1307/intro.md",
+      "introDE": "crisplib-stm32-ds1307/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-stm32-mcp23017-ack-basic",
+    "title": {
+      "en": "CrispLib STM32F030 MCP23017 GPIO expander · ACK EM BASIC",
+      "de": "CrispLib STM32F030 MCP23017-I/O-Expander · ACK EM BASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "stm32f030",
+    "files": {
+      "circuit": "crisplib-stm32-mcp23017/circuit.json",
+      "rom": "crisplib-stm32-mcp23017/ack-basic.bin",
+      "intro": "crisplib-stm32-mcp23017/intro.md",
+      "introDE": "crisplib-stm32-mcp23017/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-stm32-mcp23017-crispbasic",
+    "title": {
+      "en": "CrispLib STM32F030 MCP23017 GPIO expander · CrispBASIC",
+      "de": "CrispLib STM32F030 MCP23017-I/O-Expander · CrispBASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "stm32f030",
+    "files": {
+      "circuit": "crisplib-stm32-mcp23017/circuit.json",
+      "rom": "crisplib-stm32-mcp23017/crispbasic.bin",
+      "intro": "crisplib-stm32-mcp23017/intro.md",
+      "introDE": "crisplib-stm32-mcp23017/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-stm32-mcp23017-logo",
+    "title": {
+      "en": "CrispLib STM32F030 MCP23017 GPIO expander · CrispLogo",
+      "de": "CrispLib STM32F030 MCP23017-I/O-Expander · CrispLogo"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "stm32f030",
+    "files": {
+      "circuit": "crisplib-stm32-mcp23017/circuit.json",
+      "rom": "crisplib-stm32-mcp23017/logo.bin",
+      "intro": "crisplib-stm32-mcp23017/intro.md",
+      "introDE": "crisplib-stm32-mcp23017/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-stm32-mcp23017-cowgol",
+    "title": {
+      "en": "CrispLib STM32F030 MCP23017 GPIO expander · Cowgol",
+      "de": "CrispLib STM32F030 MCP23017-I/O-Expander · Cowgol"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "stm32f030",
+    "files": {
+      "circuit": "crisplib-stm32-mcp23017/circuit.json",
+      "rom": "crisplib-stm32-mcp23017/cowgol.bin",
+      "intro": "crisplib-stm32-mcp23017/intro.md",
+      "introDE": "crisplib-stm32-mcp23017/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-stm32-mcp23017-pascal",
+    "title": {
+      "en": "CrispLib STM32F030 MCP23017 GPIO expander · ACK Pascal",
+      "de": "CrispLib STM32F030 MCP23017-I/O-Expander · ACK Pascal"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "stm32f030",
+    "files": {
+      "circuit": "crisplib-stm32-mcp23017/circuit.json",
+      "rom": "crisplib-stm32-mcp23017/pascal.bin",
+      "intro": "crisplib-stm32-mcp23017/intro.md",
+      "introDE": "crisplib-stm32-mcp23017/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-stm32-ds1621-ack-basic",
+    "title": {
+      "en": "CrispLib STM32F030 DS1621 thermometer · ACK EM BASIC",
+      "de": "CrispLib STM32F030 DS1621-Thermometer · ACK EM BASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "stm32f030",
+    "files": {
+      "circuit": "crisplib-stm32-ds1621/circuit.json",
+      "rom": "crisplib-stm32-ds1621/ack-basic.bin",
+      "intro": "crisplib-stm32-ds1621/intro.md",
+      "introDE": "crisplib-stm32-ds1621/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-stm32-ds1621-crispbasic",
+    "title": {
+      "en": "CrispLib STM32F030 DS1621 thermometer · CrispBASIC",
+      "de": "CrispLib STM32F030 DS1621-Thermometer · CrispBASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "stm32f030",
+    "files": {
+      "circuit": "crisplib-stm32-ds1621/circuit.json",
+      "rom": "crisplib-stm32-ds1621/crispbasic.bin",
+      "intro": "crisplib-stm32-ds1621/intro.md",
+      "introDE": "crisplib-stm32-ds1621/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-stm32-ds1621-logo",
+    "title": {
+      "en": "CrispLib STM32F030 DS1621 thermometer · CrispLogo",
+      "de": "CrispLib STM32F030 DS1621-Thermometer · CrispLogo"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "stm32f030",
+    "files": {
+      "circuit": "crisplib-stm32-ds1621/circuit.json",
+      "rom": "crisplib-stm32-ds1621/logo.bin",
+      "intro": "crisplib-stm32-ds1621/intro.md",
+      "introDE": "crisplib-stm32-ds1621/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-stm32-ds1621-cowgol",
+    "title": {
+      "en": "CrispLib STM32F030 DS1621 thermometer · Cowgol",
+      "de": "CrispLib STM32F030 DS1621-Thermometer · Cowgol"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "stm32f030",
+    "files": {
+      "circuit": "crisplib-stm32-ds1621/circuit.json",
+      "rom": "crisplib-stm32-ds1621/cowgol.bin",
+      "intro": "crisplib-stm32-ds1621/intro.md",
+      "introDE": "crisplib-stm32-ds1621/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-stm32-ds1621-pascal",
+    "title": {
+      "en": "CrispLib STM32F030 DS1621 thermometer · ACK Pascal",
+      "de": "CrispLib STM32F030 DS1621-Thermometer · ACK Pascal"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "stm32f030",
+    "files": {
+      "circuit": "crisplib-stm32-ds1621/circuit.json",
+      "rom": "crisplib-stm32-ds1621/pascal.bin",
+      "intro": "crisplib-stm32-ds1621/intro.md",
+      "introDE": "crisplib-stm32-ds1621/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-stm32-adxl345-ack-basic",
+    "title": {
+      "en": "CrispLib STM32F030 ADXL345 accelerometer · ACK EM BASIC",
+      "de": "CrispLib STM32F030 ADXL345-Beschleunigungssensor · ACK EM BASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "stm32f030",
+    "files": {
+      "circuit": "crisplib-stm32-adxl345/circuit.json",
+      "rom": "crisplib-stm32-adxl345/ack-basic.bin",
+      "intro": "crisplib-stm32-adxl345/intro.md",
+      "introDE": "crisplib-stm32-adxl345/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-stm32-adxl345-crispbasic",
+    "title": {
+      "en": "CrispLib STM32F030 ADXL345 accelerometer · CrispBASIC",
+      "de": "CrispLib STM32F030 ADXL345-Beschleunigungssensor · CrispBASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "stm32f030",
+    "files": {
+      "circuit": "crisplib-stm32-adxl345/circuit.json",
+      "rom": "crisplib-stm32-adxl345/crispbasic.bin",
+      "intro": "crisplib-stm32-adxl345/intro.md",
+      "introDE": "crisplib-stm32-adxl345/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-stm32-adxl345-logo",
+    "title": {
+      "en": "CrispLib STM32F030 ADXL345 accelerometer · CrispLogo",
+      "de": "CrispLib STM32F030 ADXL345-Beschleunigungssensor · CrispLogo"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "stm32f030",
+    "files": {
+      "circuit": "crisplib-stm32-adxl345/circuit.json",
+      "rom": "crisplib-stm32-adxl345/logo.bin",
+      "intro": "crisplib-stm32-adxl345/intro.md",
+      "introDE": "crisplib-stm32-adxl345/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-stm32-adxl345-cowgol",
+    "title": {
+      "en": "CrispLib STM32F030 ADXL345 accelerometer · Cowgol",
+      "de": "CrispLib STM32F030 ADXL345-Beschleunigungssensor · Cowgol"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "stm32f030",
+    "files": {
+      "circuit": "crisplib-stm32-adxl345/circuit.json",
+      "rom": "crisplib-stm32-adxl345/cowgol.bin",
+      "intro": "crisplib-stm32-adxl345/intro.md",
+      "introDE": "crisplib-stm32-adxl345/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-stm32-adxl345-pascal",
+    "title": {
+      "en": "CrispLib STM32F030 ADXL345 accelerometer · ACK Pascal",
+      "de": "CrispLib STM32F030 ADXL345-Beschleunigungssensor · ACK Pascal"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "stm32f030",
+    "files": {
+      "circuit": "crisplib-stm32-adxl345/circuit.json",
+      "rom": "crisplib-stm32-adxl345/pascal.bin",
+      "intro": "crisplib-stm32-adxl345/intro.md",
+      "introDE": "crisplib-stm32-adxl345/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-stm32-sht3x-ack-basic",
+    "title": {
+      "en": "CrispLib STM32F030 SHT3x temperature and humidity · ACK EM BASIC",
+      "de": "CrispLib STM32F030 SHT3x-Temperatur und Luftfeuchtigkeit · ACK EM BASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "stm32f030",
+    "files": {
+      "circuit": "crisplib-stm32-sht3x/circuit.json",
+      "rom": "crisplib-stm32-sht3x/ack-basic.bin",
+      "intro": "crisplib-stm32-sht3x/intro.md",
+      "introDE": "crisplib-stm32-sht3x/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-stm32-sht3x-crispbasic",
+    "title": {
+      "en": "CrispLib STM32F030 SHT3x temperature and humidity · CrispBASIC",
+      "de": "CrispLib STM32F030 SHT3x-Temperatur und Luftfeuchtigkeit · CrispBASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "stm32f030",
+    "files": {
+      "circuit": "crisplib-stm32-sht3x/circuit.json",
+      "rom": "crisplib-stm32-sht3x/crispbasic.bin",
+      "intro": "crisplib-stm32-sht3x/intro.md",
+      "introDE": "crisplib-stm32-sht3x/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-stm32-sht3x-logo",
+    "title": {
+      "en": "CrispLib STM32F030 SHT3x temperature and humidity · CrispLogo",
+      "de": "CrispLib STM32F030 SHT3x-Temperatur und Luftfeuchtigkeit · CrispLogo"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "stm32f030",
+    "files": {
+      "circuit": "crisplib-stm32-sht3x/circuit.json",
+      "rom": "crisplib-stm32-sht3x/logo.bin",
+      "intro": "crisplib-stm32-sht3x/intro.md",
+      "introDE": "crisplib-stm32-sht3x/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-stm32-sht3x-cowgol",
+    "title": {
+      "en": "CrispLib STM32F030 SHT3x temperature and humidity · Cowgol",
+      "de": "CrispLib STM32F030 SHT3x-Temperatur und Luftfeuchtigkeit · Cowgol"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "stm32f030",
+    "files": {
+      "circuit": "crisplib-stm32-sht3x/circuit.json",
+      "rom": "crisplib-stm32-sht3x/cowgol.bin",
+      "intro": "crisplib-stm32-sht3x/intro.md",
+      "introDE": "crisplib-stm32-sht3x/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-stm32-sht3x-pascal",
+    "title": {
+      "en": "CrispLib STM32F030 SHT3x temperature and humidity · ACK Pascal",
+      "de": "CrispLib STM32F030 SHT3x-Temperatur und Luftfeuchtigkeit · ACK Pascal"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "stm32f030",
+    "files": {
+      "circuit": "crisplib-stm32-sht3x/circuit.json",
+      "rom": "crisplib-stm32-sht3x/pascal.bin",
+      "intro": "crisplib-stm32-sht3x/intro.md",
+      "introDE": "crisplib-stm32-sht3x/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-stm32g030-ds1307-ack-basic",
+    "title": {
+      "en": "CrispLib STM32G030 DS1307 real-time clock · ACK EM BASIC",
+      "de": "CrispLib STM32G030 DS1307-Echtzeituhr · ACK EM BASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "stm32g030",
+    "files": {
+      "circuit": "crisplib-stm32g030-ds1307/circuit.json",
+      "rom": "crisplib-stm32g030-ds1307/ack-basic.bin",
+      "intro": "crisplib-stm32g030-ds1307/intro.md",
+      "introDE": "crisplib-stm32g030-ds1307/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-stm32g030-ds1307-crispbasic",
+    "title": {
+      "en": "CrispLib STM32G030 DS1307 real-time clock · CrispBASIC",
+      "de": "CrispLib STM32G030 DS1307-Echtzeituhr · CrispBASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "stm32g030",
+    "files": {
+      "circuit": "crisplib-stm32g030-ds1307/circuit.json",
+      "rom": "crisplib-stm32g030-ds1307/crispbasic.bin",
+      "intro": "crisplib-stm32g030-ds1307/intro.md",
+      "introDE": "crisplib-stm32g030-ds1307/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-stm32g030-ds1307-logo",
+    "title": {
+      "en": "CrispLib STM32G030 DS1307 real-time clock · CrispLogo",
+      "de": "CrispLib STM32G030 DS1307-Echtzeituhr · CrispLogo"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "stm32g030",
+    "files": {
+      "circuit": "crisplib-stm32g030-ds1307/circuit.json",
+      "rom": "crisplib-stm32g030-ds1307/logo.bin",
+      "intro": "crisplib-stm32g030-ds1307/intro.md",
+      "introDE": "crisplib-stm32g030-ds1307/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-stm32g030-ds1307-cowgol",
+    "title": {
+      "en": "CrispLib STM32G030 DS1307 real-time clock · Cowgol",
+      "de": "CrispLib STM32G030 DS1307-Echtzeituhr · Cowgol"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "stm32g030",
+    "files": {
+      "circuit": "crisplib-stm32g030-ds1307/circuit.json",
+      "rom": "crisplib-stm32g030-ds1307/cowgol.bin",
+      "intro": "crisplib-stm32g030-ds1307/intro.md",
+      "introDE": "crisplib-stm32g030-ds1307/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-stm32g030-ds1307-pascal",
+    "title": {
+      "en": "CrispLib STM32G030 DS1307 real-time clock · ACK Pascal",
+      "de": "CrispLib STM32G030 DS1307-Echtzeituhr · ACK Pascal"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "stm32g030",
+    "files": {
+      "circuit": "crisplib-stm32g030-ds1307/circuit.json",
+      "rom": "crisplib-stm32g030-ds1307/pascal.bin",
+      "intro": "crisplib-stm32g030-ds1307/intro.md",
+      "introDE": "crisplib-stm32g030-ds1307/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-stm32g030-mcp23017-ack-basic",
+    "title": {
+      "en": "CrispLib STM32G030 MCP23017 GPIO expander · ACK EM BASIC",
+      "de": "CrispLib STM32G030 MCP23017-I/O-Expander · ACK EM BASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "stm32g030",
+    "files": {
+      "circuit": "crisplib-stm32g030-mcp23017/circuit.json",
+      "rom": "crisplib-stm32g030-mcp23017/ack-basic.bin",
+      "intro": "crisplib-stm32g030-mcp23017/intro.md",
+      "introDE": "crisplib-stm32g030-mcp23017/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-stm32g030-mcp23017-crispbasic",
+    "title": {
+      "en": "CrispLib STM32G030 MCP23017 GPIO expander · CrispBASIC",
+      "de": "CrispLib STM32G030 MCP23017-I/O-Expander · CrispBASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "stm32g030",
+    "files": {
+      "circuit": "crisplib-stm32g030-mcp23017/circuit.json",
+      "rom": "crisplib-stm32g030-mcp23017/crispbasic.bin",
+      "intro": "crisplib-stm32g030-mcp23017/intro.md",
+      "introDE": "crisplib-stm32g030-mcp23017/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-stm32g030-mcp23017-logo",
+    "title": {
+      "en": "CrispLib STM32G030 MCP23017 GPIO expander · CrispLogo",
+      "de": "CrispLib STM32G030 MCP23017-I/O-Expander · CrispLogo"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "stm32g030",
+    "files": {
+      "circuit": "crisplib-stm32g030-mcp23017/circuit.json",
+      "rom": "crisplib-stm32g030-mcp23017/logo.bin",
+      "intro": "crisplib-stm32g030-mcp23017/intro.md",
+      "introDE": "crisplib-stm32g030-mcp23017/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-stm32g030-mcp23017-cowgol",
+    "title": {
+      "en": "CrispLib STM32G030 MCP23017 GPIO expander · Cowgol",
+      "de": "CrispLib STM32G030 MCP23017-I/O-Expander · Cowgol"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "stm32g030",
+    "files": {
+      "circuit": "crisplib-stm32g030-mcp23017/circuit.json",
+      "rom": "crisplib-stm32g030-mcp23017/cowgol.bin",
+      "intro": "crisplib-stm32g030-mcp23017/intro.md",
+      "introDE": "crisplib-stm32g030-mcp23017/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-stm32g030-mcp23017-pascal",
+    "title": {
+      "en": "CrispLib STM32G030 MCP23017 GPIO expander · ACK Pascal",
+      "de": "CrispLib STM32G030 MCP23017-I/O-Expander · ACK Pascal"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "stm32g030",
+    "files": {
+      "circuit": "crisplib-stm32g030-mcp23017/circuit.json",
+      "rom": "crisplib-stm32g030-mcp23017/pascal.bin",
+      "intro": "crisplib-stm32g030-mcp23017/intro.md",
+      "introDE": "crisplib-stm32g030-mcp23017/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-stm32g030-ds1621-ack-basic",
+    "title": {
+      "en": "CrispLib STM32G030 DS1621 thermometer · ACK EM BASIC",
+      "de": "CrispLib STM32G030 DS1621-Thermometer · ACK EM BASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "stm32g030",
+    "files": {
+      "circuit": "crisplib-stm32g030-ds1621/circuit.json",
+      "rom": "crisplib-stm32g030-ds1621/ack-basic.bin",
+      "intro": "crisplib-stm32g030-ds1621/intro.md",
+      "introDE": "crisplib-stm32g030-ds1621/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-stm32g030-ds1621-crispbasic",
+    "title": {
+      "en": "CrispLib STM32G030 DS1621 thermometer · CrispBASIC",
+      "de": "CrispLib STM32G030 DS1621-Thermometer · CrispBASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "stm32g030",
+    "files": {
+      "circuit": "crisplib-stm32g030-ds1621/circuit.json",
+      "rom": "crisplib-stm32g030-ds1621/crispbasic.bin",
+      "intro": "crisplib-stm32g030-ds1621/intro.md",
+      "introDE": "crisplib-stm32g030-ds1621/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-stm32g030-ds1621-logo",
+    "title": {
+      "en": "CrispLib STM32G030 DS1621 thermometer · CrispLogo",
+      "de": "CrispLib STM32G030 DS1621-Thermometer · CrispLogo"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "stm32g030",
+    "files": {
+      "circuit": "crisplib-stm32g030-ds1621/circuit.json",
+      "rom": "crisplib-stm32g030-ds1621/logo.bin",
+      "intro": "crisplib-stm32g030-ds1621/intro.md",
+      "introDE": "crisplib-stm32g030-ds1621/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-stm32g030-ds1621-cowgol",
+    "title": {
+      "en": "CrispLib STM32G030 DS1621 thermometer · Cowgol",
+      "de": "CrispLib STM32G030 DS1621-Thermometer · Cowgol"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "stm32g030",
+    "files": {
+      "circuit": "crisplib-stm32g030-ds1621/circuit.json",
+      "rom": "crisplib-stm32g030-ds1621/cowgol.bin",
+      "intro": "crisplib-stm32g030-ds1621/intro.md",
+      "introDE": "crisplib-stm32g030-ds1621/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-stm32g030-ds1621-pascal",
+    "title": {
+      "en": "CrispLib STM32G030 DS1621 thermometer · ACK Pascal",
+      "de": "CrispLib STM32G030 DS1621-Thermometer · ACK Pascal"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "stm32g030",
+    "files": {
+      "circuit": "crisplib-stm32g030-ds1621/circuit.json",
+      "rom": "crisplib-stm32g030-ds1621/pascal.bin",
+      "intro": "crisplib-stm32g030-ds1621/intro.md",
+      "introDE": "crisplib-stm32g030-ds1621/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-stm32g030-adxl345-ack-basic",
+    "title": {
+      "en": "CrispLib STM32G030 ADXL345 accelerometer · ACK EM BASIC",
+      "de": "CrispLib STM32G030 ADXL345-Beschleunigungssensor · ACK EM BASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "stm32g030",
+    "files": {
+      "circuit": "crisplib-stm32g030-adxl345/circuit.json",
+      "rom": "crisplib-stm32g030-adxl345/ack-basic.bin",
+      "intro": "crisplib-stm32g030-adxl345/intro.md",
+      "introDE": "crisplib-stm32g030-adxl345/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-stm32g030-adxl345-crispbasic",
+    "title": {
+      "en": "CrispLib STM32G030 ADXL345 accelerometer · CrispBASIC",
+      "de": "CrispLib STM32G030 ADXL345-Beschleunigungssensor · CrispBASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "stm32g030",
+    "files": {
+      "circuit": "crisplib-stm32g030-adxl345/circuit.json",
+      "rom": "crisplib-stm32g030-adxl345/crispbasic.bin",
+      "intro": "crisplib-stm32g030-adxl345/intro.md",
+      "introDE": "crisplib-stm32g030-adxl345/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-stm32g030-adxl345-logo",
+    "title": {
+      "en": "CrispLib STM32G030 ADXL345 accelerometer · CrispLogo",
+      "de": "CrispLib STM32G030 ADXL345-Beschleunigungssensor · CrispLogo"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "stm32g030",
+    "files": {
+      "circuit": "crisplib-stm32g030-adxl345/circuit.json",
+      "rom": "crisplib-stm32g030-adxl345/logo.bin",
+      "intro": "crisplib-stm32g030-adxl345/intro.md",
+      "introDE": "crisplib-stm32g030-adxl345/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-stm32g030-adxl345-cowgol",
+    "title": {
+      "en": "CrispLib STM32G030 ADXL345 accelerometer · Cowgol",
+      "de": "CrispLib STM32G030 ADXL345-Beschleunigungssensor · Cowgol"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "stm32g030",
+    "files": {
+      "circuit": "crisplib-stm32g030-adxl345/circuit.json",
+      "rom": "crisplib-stm32g030-adxl345/cowgol.bin",
+      "intro": "crisplib-stm32g030-adxl345/intro.md",
+      "introDE": "crisplib-stm32g030-adxl345/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-stm32g030-adxl345-pascal",
+    "title": {
+      "en": "CrispLib STM32G030 ADXL345 accelerometer · ACK Pascal",
+      "de": "CrispLib STM32G030 ADXL345-Beschleunigungssensor · ACK Pascal"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "stm32g030",
+    "files": {
+      "circuit": "crisplib-stm32g030-adxl345/circuit.json",
+      "rom": "crisplib-stm32g030-adxl345/pascal.bin",
+      "intro": "crisplib-stm32g030-adxl345/intro.md",
+      "introDE": "crisplib-stm32g030-adxl345/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-stm32g030-sht3x-ack-basic",
+    "title": {
+      "en": "CrispLib STM32G030 SHT3x temperature and humidity · ACK EM BASIC",
+      "de": "CrispLib STM32G030 SHT3x-Temperatur und Luftfeuchtigkeit · ACK EM BASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "stm32g030",
+    "files": {
+      "circuit": "crisplib-stm32g030-sht3x/circuit.json",
+      "rom": "crisplib-stm32g030-sht3x/ack-basic.bin",
+      "intro": "crisplib-stm32g030-sht3x/intro.md",
+      "introDE": "crisplib-stm32g030-sht3x/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-stm32g030-sht3x-crispbasic",
+    "title": {
+      "en": "CrispLib STM32G030 SHT3x temperature and humidity · CrispBASIC",
+      "de": "CrispLib STM32G030 SHT3x-Temperatur und Luftfeuchtigkeit · CrispBASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "stm32g030",
+    "files": {
+      "circuit": "crisplib-stm32g030-sht3x/circuit.json",
+      "rom": "crisplib-stm32g030-sht3x/crispbasic.bin",
+      "intro": "crisplib-stm32g030-sht3x/intro.md",
+      "introDE": "crisplib-stm32g030-sht3x/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-stm32g030-sht3x-logo",
+    "title": {
+      "en": "CrispLib STM32G030 SHT3x temperature and humidity · CrispLogo",
+      "de": "CrispLib STM32G030 SHT3x-Temperatur und Luftfeuchtigkeit · CrispLogo"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "stm32g030",
+    "files": {
+      "circuit": "crisplib-stm32g030-sht3x/circuit.json",
+      "rom": "crisplib-stm32g030-sht3x/logo.bin",
+      "intro": "crisplib-stm32g030-sht3x/intro.md",
+      "introDE": "crisplib-stm32g030-sht3x/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-stm32g030-sht3x-cowgol",
+    "title": {
+      "en": "CrispLib STM32G030 SHT3x temperature and humidity · Cowgol",
+      "de": "CrispLib STM32G030 SHT3x-Temperatur und Luftfeuchtigkeit · Cowgol"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "stm32g030",
+    "files": {
+      "circuit": "crisplib-stm32g030-sht3x/circuit.json",
+      "rom": "crisplib-stm32g030-sht3x/cowgol.bin",
+      "intro": "crisplib-stm32g030-sht3x/intro.md",
+      "introDE": "crisplib-stm32g030-sht3x/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-stm32g030-sht3x-pascal",
+    "title": {
+      "en": "CrispLib STM32G030 SHT3x temperature and humidity · ACK Pascal",
+      "de": "CrispLib STM32G030 SHT3x-Temperatur und Luftfeuchtigkeit · ACK Pascal"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "stm32g030",
+    "files": {
+      "circuit": "crisplib-stm32g030-sht3x/circuit.json",
+      "rom": "crisplib-stm32g030-sht3x/pascal.bin",
+      "intro": "crisplib-stm32g030-sht3x/intro.md",
+      "introDE": "crisplib-stm32g030-sht3x/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-microbit-v2-ds1307-ack-basic",
+    "title": {
+      "en": "CrispLib micro:bit V2 DS1307 real-time clock · ACK EM BASIC",
+      "de": "CrispLib micro:bit V2 DS1307-Echtzeituhr · ACK EM BASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "microbit",
+    "firmwareChip": "nrf52833",
+    "devices": [
+      "microbit"
+    ],
+    "files": {
+      "circuit": "crisplib-microbit-v2-ds1307/circuit.json",
+      "rom": "crisplib-microbit-v2-ds1307/ack-basic.hex",
+      "intro": "crisplib-microbit-v2-ds1307/intro.md",
+      "introDE": "crisplib-microbit-v2-ds1307/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-microbit-v2-ds1307-crispbasic",
+    "title": {
+      "en": "CrispLib micro:bit V2 DS1307 real-time clock · CrispBASIC",
+      "de": "CrispLib micro:bit V2 DS1307-Echtzeituhr · CrispBASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "microbit",
+    "firmwareChip": "nrf52833",
+    "devices": [
+      "microbit"
+    ],
+    "files": {
+      "circuit": "crisplib-microbit-v2-ds1307/circuit.json",
+      "rom": "crisplib-microbit-v2-ds1307/crispbasic.hex",
+      "intro": "crisplib-microbit-v2-ds1307/intro.md",
+      "introDE": "crisplib-microbit-v2-ds1307/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-microbit-v2-ds1307-logo",
+    "title": {
+      "en": "CrispLib micro:bit V2 DS1307 real-time clock · CrispLogo",
+      "de": "CrispLib micro:bit V2 DS1307-Echtzeituhr · CrispLogo"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "microbit",
+    "firmwareChip": "nrf52833",
+    "devices": [
+      "microbit"
+    ],
+    "files": {
+      "circuit": "crisplib-microbit-v2-ds1307/circuit.json",
+      "rom": "crisplib-microbit-v2-ds1307/logo.hex",
+      "intro": "crisplib-microbit-v2-ds1307/intro.md",
+      "introDE": "crisplib-microbit-v2-ds1307/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-microbit-v2-ds1307-cowgol",
+    "title": {
+      "en": "CrispLib micro:bit V2 DS1307 real-time clock · Cowgol",
+      "de": "CrispLib micro:bit V2 DS1307-Echtzeituhr · Cowgol"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "microbit",
+    "firmwareChip": "nrf52833",
+    "devices": [
+      "microbit"
+    ],
+    "files": {
+      "circuit": "crisplib-microbit-v2-ds1307/circuit.json",
+      "rom": "crisplib-microbit-v2-ds1307/cowgol.hex",
+      "intro": "crisplib-microbit-v2-ds1307/intro.md",
+      "introDE": "crisplib-microbit-v2-ds1307/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-microbit-v2-ds1307-pascal",
+    "title": {
+      "en": "CrispLib micro:bit V2 DS1307 real-time clock · ACK Pascal",
+      "de": "CrispLib micro:bit V2 DS1307-Echtzeituhr · ACK Pascal"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "microbit",
+    "firmwareChip": "nrf52833",
+    "devices": [
+      "microbit"
+    ],
+    "files": {
+      "circuit": "crisplib-microbit-v2-ds1307/circuit.json",
+      "rom": "crisplib-microbit-v2-ds1307/pascal.hex",
+      "intro": "crisplib-microbit-v2-ds1307/intro.md",
+      "introDE": "crisplib-microbit-v2-ds1307/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-microbit-v2-mcp23017-ack-basic",
+    "title": {
+      "en": "CrispLib micro:bit V2 MCP23017 port expander · ACK EM BASIC",
+      "de": "CrispLib micro:bit V2 MCP23017-Portexpander · ACK EM BASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "microbit",
+    "firmwareChip": "nrf52833",
+    "devices": [
+      "microbit"
+    ],
+    "files": {
+      "circuit": "crisplib-microbit-v2-mcp23017/circuit.json",
+      "rom": "crisplib-microbit-v2-mcp23017/ack-basic.hex",
+      "intro": "crisplib-microbit-v2-mcp23017/intro.md",
+      "introDE": "crisplib-microbit-v2-mcp23017/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-microbit-v2-mcp23017-crispbasic",
+    "title": {
+      "en": "CrispLib micro:bit V2 MCP23017 port expander · CrispBASIC",
+      "de": "CrispLib micro:bit V2 MCP23017-Portexpander · CrispBASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "microbit",
+    "firmwareChip": "nrf52833",
+    "devices": [
+      "microbit"
+    ],
+    "files": {
+      "circuit": "crisplib-microbit-v2-mcp23017/circuit.json",
+      "rom": "crisplib-microbit-v2-mcp23017/crispbasic.hex",
+      "intro": "crisplib-microbit-v2-mcp23017/intro.md",
+      "introDE": "crisplib-microbit-v2-mcp23017/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-microbit-v2-mcp23017-logo",
+    "title": {
+      "en": "CrispLib micro:bit V2 MCP23017 port expander · CrispLogo",
+      "de": "CrispLib micro:bit V2 MCP23017-Portexpander · CrispLogo"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "microbit",
+    "firmwareChip": "nrf52833",
+    "devices": [
+      "microbit"
+    ],
+    "files": {
+      "circuit": "crisplib-microbit-v2-mcp23017/circuit.json",
+      "rom": "crisplib-microbit-v2-mcp23017/logo.hex",
+      "intro": "crisplib-microbit-v2-mcp23017/intro.md",
+      "introDE": "crisplib-microbit-v2-mcp23017/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-microbit-v2-mcp23017-cowgol",
+    "title": {
+      "en": "CrispLib micro:bit V2 MCP23017 port expander · Cowgol",
+      "de": "CrispLib micro:bit V2 MCP23017-Portexpander · Cowgol"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "microbit",
+    "firmwareChip": "nrf52833",
+    "devices": [
+      "microbit"
+    ],
+    "files": {
+      "circuit": "crisplib-microbit-v2-mcp23017/circuit.json",
+      "rom": "crisplib-microbit-v2-mcp23017/cowgol.hex",
+      "intro": "crisplib-microbit-v2-mcp23017/intro.md",
+      "introDE": "crisplib-microbit-v2-mcp23017/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-microbit-v2-mcp23017-pascal",
+    "title": {
+      "en": "CrispLib micro:bit V2 MCP23017 port expander · ACK Pascal",
+      "de": "CrispLib micro:bit V2 MCP23017-Portexpander · ACK Pascal"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "microbit",
+    "firmwareChip": "nrf52833",
+    "devices": [
+      "microbit"
+    ],
+    "files": {
+      "circuit": "crisplib-microbit-v2-mcp23017/circuit.json",
+      "rom": "crisplib-microbit-v2-mcp23017/pascal.hex",
+      "intro": "crisplib-microbit-v2-mcp23017/intro.md",
+      "introDE": "crisplib-microbit-v2-mcp23017/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-microbit-v2-ds1621-ack-basic",
+    "title": {
+      "en": "CrispLib micro:bit V2 DS1621 thermometer · ACK EM BASIC",
+      "de": "CrispLib micro:bit V2 DS1621-Thermometer · ACK EM BASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "microbit",
+    "firmwareChip": "nrf52833",
+    "devices": [
+      "microbit"
+    ],
+    "files": {
+      "circuit": "crisplib-microbit-v2-ds1621/circuit.json",
+      "rom": "crisplib-microbit-v2-ds1621/ack-basic.hex",
+      "intro": "crisplib-microbit-v2-ds1621/intro.md",
+      "introDE": "crisplib-microbit-v2-ds1621/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-microbit-v2-ds1621-crispbasic",
+    "title": {
+      "en": "CrispLib micro:bit V2 DS1621 thermometer · CrispBASIC",
+      "de": "CrispLib micro:bit V2 DS1621-Thermometer · CrispBASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "microbit",
+    "firmwareChip": "nrf52833",
+    "devices": [
+      "microbit"
+    ],
+    "files": {
+      "circuit": "crisplib-microbit-v2-ds1621/circuit.json",
+      "rom": "crisplib-microbit-v2-ds1621/crispbasic.hex",
+      "intro": "crisplib-microbit-v2-ds1621/intro.md",
+      "introDE": "crisplib-microbit-v2-ds1621/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-microbit-v2-ds1621-logo",
+    "title": {
+      "en": "CrispLib micro:bit V2 DS1621 thermometer · CrispLogo",
+      "de": "CrispLib micro:bit V2 DS1621-Thermometer · CrispLogo"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "microbit",
+    "firmwareChip": "nrf52833",
+    "devices": [
+      "microbit"
+    ],
+    "files": {
+      "circuit": "crisplib-microbit-v2-ds1621/circuit.json",
+      "rom": "crisplib-microbit-v2-ds1621/logo.hex",
+      "intro": "crisplib-microbit-v2-ds1621/intro.md",
+      "introDE": "crisplib-microbit-v2-ds1621/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-microbit-v2-ds1621-cowgol",
+    "title": {
+      "en": "CrispLib micro:bit V2 DS1621 thermometer · Cowgol",
+      "de": "CrispLib micro:bit V2 DS1621-Thermometer · Cowgol"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "microbit",
+    "firmwareChip": "nrf52833",
+    "devices": [
+      "microbit"
+    ],
+    "files": {
+      "circuit": "crisplib-microbit-v2-ds1621/circuit.json",
+      "rom": "crisplib-microbit-v2-ds1621/cowgol.hex",
+      "intro": "crisplib-microbit-v2-ds1621/intro.md",
+      "introDE": "crisplib-microbit-v2-ds1621/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-microbit-v2-ds1621-pascal",
+    "title": {
+      "en": "CrispLib micro:bit V2 DS1621 thermometer · ACK Pascal",
+      "de": "CrispLib micro:bit V2 DS1621-Thermometer · ACK Pascal"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "microbit",
+    "firmwareChip": "nrf52833",
+    "devices": [
+      "microbit"
+    ],
+    "files": {
+      "circuit": "crisplib-microbit-v2-ds1621/circuit.json",
+      "rom": "crisplib-microbit-v2-ds1621/pascal.hex",
+      "intro": "crisplib-microbit-v2-ds1621/intro.md",
+      "introDE": "crisplib-microbit-v2-ds1621/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-microbit-v2-adxl345-ack-basic",
+    "title": {
+      "en": "CrispLib micro:bit V2 ADXL345 accelerometer · ACK EM BASIC",
+      "de": "CrispLib micro:bit V2 ADXL345-Beschleunigungssensor · ACK EM BASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "microbit",
+    "firmwareChip": "nrf52833",
+    "devices": [
+      "microbit"
+    ],
+    "files": {
+      "circuit": "crisplib-microbit-v2-adxl345/circuit.json",
+      "rom": "crisplib-microbit-v2-adxl345/ack-basic.hex",
+      "intro": "crisplib-microbit-v2-adxl345/intro.md",
+      "introDE": "crisplib-microbit-v2-adxl345/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-microbit-v2-adxl345-crispbasic",
+    "title": {
+      "en": "CrispLib micro:bit V2 ADXL345 accelerometer · CrispBASIC",
+      "de": "CrispLib micro:bit V2 ADXL345-Beschleunigungssensor · CrispBASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "microbit",
+    "firmwareChip": "nrf52833",
+    "devices": [
+      "microbit"
+    ],
+    "files": {
+      "circuit": "crisplib-microbit-v2-adxl345/circuit.json",
+      "rom": "crisplib-microbit-v2-adxl345/crispbasic.hex",
+      "intro": "crisplib-microbit-v2-adxl345/intro.md",
+      "introDE": "crisplib-microbit-v2-adxl345/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-microbit-v2-adxl345-logo",
+    "title": {
+      "en": "CrispLib micro:bit V2 ADXL345 accelerometer · CrispLogo",
+      "de": "CrispLib micro:bit V2 ADXL345-Beschleunigungssensor · CrispLogo"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "microbit",
+    "firmwareChip": "nrf52833",
+    "devices": [
+      "microbit"
+    ],
+    "files": {
+      "circuit": "crisplib-microbit-v2-adxl345/circuit.json",
+      "rom": "crisplib-microbit-v2-adxl345/logo.hex",
+      "intro": "crisplib-microbit-v2-adxl345/intro.md",
+      "introDE": "crisplib-microbit-v2-adxl345/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-microbit-v2-adxl345-cowgol",
+    "title": {
+      "en": "CrispLib micro:bit V2 ADXL345 accelerometer · Cowgol",
+      "de": "CrispLib micro:bit V2 ADXL345-Beschleunigungssensor · Cowgol"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "microbit",
+    "firmwareChip": "nrf52833",
+    "devices": [
+      "microbit"
+    ],
+    "files": {
+      "circuit": "crisplib-microbit-v2-adxl345/circuit.json",
+      "rom": "crisplib-microbit-v2-adxl345/cowgol.hex",
+      "intro": "crisplib-microbit-v2-adxl345/intro.md",
+      "introDE": "crisplib-microbit-v2-adxl345/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-microbit-v2-adxl345-pascal",
+    "title": {
+      "en": "CrispLib micro:bit V2 ADXL345 accelerometer · ACK Pascal",
+      "de": "CrispLib micro:bit V2 ADXL345-Beschleunigungssensor · ACK Pascal"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "microbit",
+    "firmwareChip": "nrf52833",
+    "devices": [
+      "microbit"
+    ],
+    "files": {
+      "circuit": "crisplib-microbit-v2-adxl345/circuit.json",
+      "rom": "crisplib-microbit-v2-adxl345/pascal.hex",
+      "intro": "crisplib-microbit-v2-adxl345/intro.md",
+      "introDE": "crisplib-microbit-v2-adxl345/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-microbit-v2-sht3x-ack-basic",
+    "title": {
+      "en": "CrispLib micro:bit V2 SHT3x temperature and humidity · ACK EM BASIC",
+      "de": "CrispLib micro:bit V2 SHT3x-Temperatur und Luftfeuchtigkeit · ACK EM BASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "microbit",
+    "firmwareChip": "nrf52833",
+    "devices": [
+      "microbit"
+    ],
+    "files": {
+      "circuit": "crisplib-microbit-v2-sht3x/circuit.json",
+      "rom": "crisplib-microbit-v2-sht3x/ack-basic.hex",
+      "intro": "crisplib-microbit-v2-sht3x/intro.md",
+      "introDE": "crisplib-microbit-v2-sht3x/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-microbit-v2-sht3x-crispbasic",
+    "title": {
+      "en": "CrispLib micro:bit V2 SHT3x temperature and humidity · CrispBASIC",
+      "de": "CrispLib micro:bit V2 SHT3x-Temperatur und Luftfeuchtigkeit · CrispBASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "microbit",
+    "firmwareChip": "nrf52833",
+    "devices": [
+      "microbit"
+    ],
+    "files": {
+      "circuit": "crisplib-microbit-v2-sht3x/circuit.json",
+      "rom": "crisplib-microbit-v2-sht3x/crispbasic.hex",
+      "intro": "crisplib-microbit-v2-sht3x/intro.md",
+      "introDE": "crisplib-microbit-v2-sht3x/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-microbit-v2-sht3x-logo",
+    "title": {
+      "en": "CrispLib micro:bit V2 SHT3x temperature and humidity · CrispLogo",
+      "de": "CrispLib micro:bit V2 SHT3x-Temperatur und Luftfeuchtigkeit · CrispLogo"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "microbit",
+    "firmwareChip": "nrf52833",
+    "devices": [
+      "microbit"
+    ],
+    "files": {
+      "circuit": "crisplib-microbit-v2-sht3x/circuit.json",
+      "rom": "crisplib-microbit-v2-sht3x/logo.hex",
+      "intro": "crisplib-microbit-v2-sht3x/intro.md",
+      "introDE": "crisplib-microbit-v2-sht3x/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-microbit-v2-sht3x-cowgol",
+    "title": {
+      "en": "CrispLib micro:bit V2 SHT3x temperature and humidity · Cowgol",
+      "de": "CrispLib micro:bit V2 SHT3x-Temperatur und Luftfeuchtigkeit · Cowgol"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "microbit",
+    "firmwareChip": "nrf52833",
+    "devices": [
+      "microbit"
+    ],
+    "files": {
+      "circuit": "crisplib-microbit-v2-sht3x/circuit.json",
+      "rom": "crisplib-microbit-v2-sht3x/cowgol.hex",
+      "intro": "crisplib-microbit-v2-sht3x/intro.md",
+      "introDE": "crisplib-microbit-v2-sht3x/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-microbit-v2-sht3x-pascal",
+    "title": {
+      "en": "CrispLib micro:bit V2 SHT3x temperature and humidity · ACK Pascal",
+      "de": "CrispLib micro:bit V2 SHT3x-Temperatur und Luftfeuchtigkeit · ACK Pascal"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "microbit",
+    "firmwareChip": "nrf52833",
+    "devices": [
+      "microbit"
+    ],
+    "files": {
+      "circuit": "crisplib-microbit-v2-sht3x/circuit.json",
+      "rom": "crisplib-microbit-v2-sht3x/pascal.hex",
+      "intro": "crisplib-microbit-v2-sht3x/intro.md",
+      "introDE": "crisplib-microbit-v2-sht3x/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-pico2-ds1307-ack-basic",
+    "title": {
+      "en": "CrispLib Pico 2 DS1307 real-time clock · ACK EM BASIC",
+      "de": "CrispLib Pico 2 DS1307-Echtzeituhr · ACK EM BASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico2",
+    "files": {
+      "circuit": "crisplib-pico2-ds1307/circuit.json",
+      "rom": "crisplib-pico2-ds1307/ack-basic.elf",
+      "intro": "crisplib-pico2-ds1307/intro.md",
+      "introDE": "crisplib-pico2-ds1307/intro.de.md"
+    },
+    "kind": "circuit",
+    "firmwareChip": "rp2350"
+  },
+  {
+    "id": "crisplib-pico2-ds1307-crispbasic",
+    "title": {
+      "en": "CrispLib Pico 2 DS1307 real-time clock · CrispBASIC",
+      "de": "CrispLib Pico 2 DS1307-Echtzeituhr · CrispBASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico2",
+    "files": {
+      "circuit": "crisplib-pico2-ds1307/circuit.json",
+      "rom": "crisplib-pico2-ds1307/crispbasic.elf",
+      "intro": "crisplib-pico2-ds1307/intro.md",
+      "introDE": "crisplib-pico2-ds1307/intro.de.md"
+    },
+    "kind": "circuit",
+    "firmwareChip": "rp2350"
+  },
+  {
+    "id": "crisplib-pico2-ds1307-logo",
+    "title": {
+      "en": "CrispLib Pico 2 DS1307 real-time clock · CrispLogo",
+      "de": "CrispLib Pico 2 DS1307-Echtzeituhr · CrispLogo"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico2",
+    "files": {
+      "circuit": "crisplib-pico2-ds1307/circuit.json",
+      "rom": "crisplib-pico2-ds1307/logo.elf",
+      "intro": "crisplib-pico2-ds1307/intro.md",
+      "introDE": "crisplib-pico2-ds1307/intro.de.md"
+    },
+    "kind": "circuit",
+    "firmwareChip": "rp2350"
+  },
+  {
+    "id": "crisplib-pico2-ds1307-cowgol",
+    "title": {
+      "en": "CrispLib Pico 2 DS1307 real-time clock · Cowgol",
+      "de": "CrispLib Pico 2 DS1307-Echtzeituhr · Cowgol"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico2",
+    "files": {
+      "circuit": "crisplib-pico2-ds1307/circuit.json",
+      "rom": "crisplib-pico2-ds1307/cowgol.elf",
+      "intro": "crisplib-pico2-ds1307/intro.md",
+      "introDE": "crisplib-pico2-ds1307/intro.de.md"
+    },
+    "kind": "circuit",
+    "firmwareChip": "rp2350"
+  },
+  {
+    "id": "crisplib-pico2-ds1307-pascal",
+    "title": {
+      "en": "CrispLib Pico 2 DS1307 real-time clock · ACK Pascal",
+      "de": "CrispLib Pico 2 DS1307-Echtzeituhr · ACK Pascal"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico2",
+    "files": {
+      "circuit": "crisplib-pico2-ds1307/circuit.json",
+      "rom": "crisplib-pico2-ds1307/pascal.elf",
+      "intro": "crisplib-pico2-ds1307/intro.md",
+      "introDE": "crisplib-pico2-ds1307/intro.de.md"
+    },
+    "kind": "circuit",
+    "firmwareChip": "rp2350"
+  },
+  {
+    "id": "crisplib-pico2-mcp23017-ack-basic",
+    "title": {
+      "en": "CrispLib Pico 2 MCP23017 port expander · ACK EM BASIC",
+      "de": "CrispLib Pico 2 MCP23017-Portexpander · ACK EM BASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico2",
+    "files": {
+      "circuit": "crisplib-pico2-mcp23017/circuit.json",
+      "rom": "crisplib-pico2-mcp23017/ack-basic.elf",
+      "intro": "crisplib-pico2-mcp23017/intro.md",
+      "introDE": "crisplib-pico2-mcp23017/intro.de.md"
+    },
+    "kind": "circuit",
+    "firmwareChip": "rp2350"
+  },
+  {
+    "id": "crisplib-pico2-mcp23017-crispbasic",
+    "title": {
+      "en": "CrispLib Pico 2 MCP23017 port expander · CrispBASIC",
+      "de": "CrispLib Pico 2 MCP23017-Portexpander · CrispBASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico2",
+    "files": {
+      "circuit": "crisplib-pico2-mcp23017/circuit.json",
+      "rom": "crisplib-pico2-mcp23017/crispbasic.elf",
+      "intro": "crisplib-pico2-mcp23017/intro.md",
+      "introDE": "crisplib-pico2-mcp23017/intro.de.md"
+    },
+    "kind": "circuit",
+    "firmwareChip": "rp2350"
+  },
+  {
+    "id": "crisplib-pico2-mcp23017-logo",
+    "title": {
+      "en": "CrispLib Pico 2 MCP23017 port expander · CrispLogo",
+      "de": "CrispLib Pico 2 MCP23017-Portexpander · CrispLogo"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico2",
+    "files": {
+      "circuit": "crisplib-pico2-mcp23017/circuit.json",
+      "rom": "crisplib-pico2-mcp23017/logo.elf",
+      "intro": "crisplib-pico2-mcp23017/intro.md",
+      "introDE": "crisplib-pico2-mcp23017/intro.de.md"
+    },
+    "kind": "circuit",
+    "firmwareChip": "rp2350"
+  },
+  {
+    "id": "crisplib-pico2-mcp23017-cowgol",
+    "title": {
+      "en": "CrispLib Pico 2 MCP23017 port expander · Cowgol",
+      "de": "CrispLib Pico 2 MCP23017-Portexpander · Cowgol"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico2",
+    "files": {
+      "circuit": "crisplib-pico2-mcp23017/circuit.json",
+      "rom": "crisplib-pico2-mcp23017/cowgol.elf",
+      "intro": "crisplib-pico2-mcp23017/intro.md",
+      "introDE": "crisplib-pico2-mcp23017/intro.de.md"
+    },
+    "kind": "circuit",
+    "firmwareChip": "rp2350"
+  },
+  {
+    "id": "crisplib-pico2-mcp23017-pascal",
+    "title": {
+      "en": "CrispLib Pico 2 MCP23017 port expander · ACK Pascal",
+      "de": "CrispLib Pico 2 MCP23017-Portexpander · ACK Pascal"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico2",
+    "files": {
+      "circuit": "crisplib-pico2-mcp23017/circuit.json",
+      "rom": "crisplib-pico2-mcp23017/pascal.elf",
+      "intro": "crisplib-pico2-mcp23017/intro.md",
+      "introDE": "crisplib-pico2-mcp23017/intro.de.md"
+    },
+    "kind": "circuit",
+    "firmwareChip": "rp2350"
+  },
+  {
+    "id": "crisplib-pico2-ds1621-ack-basic",
+    "title": {
+      "en": "CrispLib Pico 2 DS1621 thermometer · ACK EM BASIC",
+      "de": "CrispLib Pico 2 DS1621-Thermometer · ACK EM BASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico2",
+    "files": {
+      "circuit": "crisplib-pico2-ds1621/circuit.json",
+      "rom": "crisplib-pico2-ds1621/ack-basic.elf",
+      "intro": "crisplib-pico2-ds1621/intro.md",
+      "introDE": "crisplib-pico2-ds1621/intro.de.md"
+    },
+    "kind": "circuit",
+    "firmwareChip": "rp2350"
+  },
+  {
+    "id": "crisplib-pico2-ds1621-crispbasic",
+    "title": {
+      "en": "CrispLib Pico 2 DS1621 thermometer · CrispBASIC",
+      "de": "CrispLib Pico 2 DS1621-Thermometer · CrispBASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico2",
+    "files": {
+      "circuit": "crisplib-pico2-ds1621/circuit.json",
+      "rom": "crisplib-pico2-ds1621/crispbasic.elf",
+      "intro": "crisplib-pico2-ds1621/intro.md",
+      "introDE": "crisplib-pico2-ds1621/intro.de.md"
+    },
+    "kind": "circuit",
+    "firmwareChip": "rp2350"
+  },
+  {
+    "id": "crisplib-pico2-ds1621-logo",
+    "title": {
+      "en": "CrispLib Pico 2 DS1621 thermometer · CrispLogo",
+      "de": "CrispLib Pico 2 DS1621-Thermometer · CrispLogo"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico2",
+    "files": {
+      "circuit": "crisplib-pico2-ds1621/circuit.json",
+      "rom": "crisplib-pico2-ds1621/logo.elf",
+      "intro": "crisplib-pico2-ds1621/intro.md",
+      "introDE": "crisplib-pico2-ds1621/intro.de.md"
+    },
+    "kind": "circuit",
+    "firmwareChip": "rp2350"
+  },
+  {
+    "id": "crisplib-pico2-ds1621-cowgol",
+    "title": {
+      "en": "CrispLib Pico 2 DS1621 thermometer · Cowgol",
+      "de": "CrispLib Pico 2 DS1621-Thermometer · Cowgol"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico2",
+    "files": {
+      "circuit": "crisplib-pico2-ds1621/circuit.json",
+      "rom": "crisplib-pico2-ds1621/cowgol.elf",
+      "intro": "crisplib-pico2-ds1621/intro.md",
+      "introDE": "crisplib-pico2-ds1621/intro.de.md"
+    },
+    "kind": "circuit",
+    "firmwareChip": "rp2350"
+  },
+  {
+    "id": "crisplib-pico2-ds1621-pascal",
+    "title": {
+      "en": "CrispLib Pico 2 DS1621 thermometer · ACK Pascal",
+      "de": "CrispLib Pico 2 DS1621-Thermometer · ACK Pascal"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico2",
+    "files": {
+      "circuit": "crisplib-pico2-ds1621/circuit.json",
+      "rom": "crisplib-pico2-ds1621/pascal.elf",
+      "intro": "crisplib-pico2-ds1621/intro.md",
+      "introDE": "crisplib-pico2-ds1621/intro.de.md"
+    },
+    "kind": "circuit",
+    "firmwareChip": "rp2350"
+  },
+  {
+    "id": "crisplib-pico2-adxl345-ack-basic",
+    "title": {
+      "en": "CrispLib Pico 2 ADXL345 accelerometer · ACK EM BASIC",
+      "de": "CrispLib Pico 2 ADXL345-Beschleunigungssensor · ACK EM BASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico2",
+    "files": {
+      "circuit": "crisplib-pico2-adxl345/circuit.json",
+      "rom": "crisplib-pico2-adxl345/ack-basic.elf",
+      "intro": "crisplib-pico2-adxl345/intro.md",
+      "introDE": "crisplib-pico2-adxl345/intro.de.md"
+    },
+    "kind": "circuit",
+    "firmwareChip": "rp2350"
+  },
+  {
+    "id": "crisplib-pico2-adxl345-crispbasic",
+    "title": {
+      "en": "CrispLib Pico 2 ADXL345 accelerometer · CrispBASIC",
+      "de": "CrispLib Pico 2 ADXL345-Beschleunigungssensor · CrispBASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico2",
+    "files": {
+      "circuit": "crisplib-pico2-adxl345/circuit.json",
+      "rom": "crisplib-pico2-adxl345/crispbasic.elf",
+      "intro": "crisplib-pico2-adxl345/intro.md",
+      "introDE": "crisplib-pico2-adxl345/intro.de.md"
+    },
+    "kind": "circuit",
+    "firmwareChip": "rp2350"
+  },
+  {
+    "id": "crisplib-pico2-adxl345-logo",
+    "title": {
+      "en": "CrispLib Pico 2 ADXL345 accelerometer · CrispLogo",
+      "de": "CrispLib Pico 2 ADXL345-Beschleunigungssensor · CrispLogo"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico2",
+    "files": {
+      "circuit": "crisplib-pico2-adxl345/circuit.json",
+      "rom": "crisplib-pico2-adxl345/logo.elf",
+      "intro": "crisplib-pico2-adxl345/intro.md",
+      "introDE": "crisplib-pico2-adxl345/intro.de.md"
+    },
+    "kind": "circuit",
+    "firmwareChip": "rp2350"
+  },
+  {
+    "id": "crisplib-pico2-adxl345-cowgol",
+    "title": {
+      "en": "CrispLib Pico 2 ADXL345 accelerometer · Cowgol",
+      "de": "CrispLib Pico 2 ADXL345-Beschleunigungssensor · Cowgol"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico2",
+    "files": {
+      "circuit": "crisplib-pico2-adxl345/circuit.json",
+      "rom": "crisplib-pico2-adxl345/cowgol.elf",
+      "intro": "crisplib-pico2-adxl345/intro.md",
+      "introDE": "crisplib-pico2-adxl345/intro.de.md"
+    },
+    "kind": "circuit",
+    "firmwareChip": "rp2350"
+  },
+  {
+    "id": "crisplib-pico2-adxl345-pascal",
+    "title": {
+      "en": "CrispLib Pico 2 ADXL345 accelerometer · ACK Pascal",
+      "de": "CrispLib Pico 2 ADXL345-Beschleunigungssensor · ACK Pascal"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico2",
+    "files": {
+      "circuit": "crisplib-pico2-adxl345/circuit.json",
+      "rom": "crisplib-pico2-adxl345/pascal.elf",
+      "intro": "crisplib-pico2-adxl345/intro.md",
+      "introDE": "crisplib-pico2-adxl345/intro.de.md"
+    },
+    "kind": "circuit",
+    "firmwareChip": "rp2350"
+  },
+  {
+    "id": "crisplib-pico2-sht3x-ack-basic",
+    "title": {
+      "en": "CrispLib Pico 2 SHT3x temperature and humidity · ACK EM BASIC",
+      "de": "CrispLib Pico 2 SHT3x-Temperatur und Luftfeuchtigkeit · ACK EM BASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico2",
+    "files": {
+      "circuit": "crisplib-pico2-sht3x/circuit.json",
+      "rom": "crisplib-pico2-sht3x/ack-basic.elf",
+      "intro": "crisplib-pico2-sht3x/intro.md",
+      "introDE": "crisplib-pico2-sht3x/intro.de.md"
+    },
+    "kind": "circuit",
+    "firmwareChip": "rp2350"
+  },
+  {
+    "id": "crisplib-pico2-sht3x-crispbasic",
+    "title": {
+      "en": "CrispLib Pico 2 SHT3x temperature and humidity · CrispBASIC",
+      "de": "CrispLib Pico 2 SHT3x-Temperatur und Luftfeuchtigkeit · CrispBASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico2",
+    "files": {
+      "circuit": "crisplib-pico2-sht3x/circuit.json",
+      "rom": "crisplib-pico2-sht3x/crispbasic.elf",
+      "intro": "crisplib-pico2-sht3x/intro.md",
+      "introDE": "crisplib-pico2-sht3x/intro.de.md"
+    },
+    "kind": "circuit",
+    "firmwareChip": "rp2350"
+  },
+  {
+    "id": "crisplib-pico2-sht3x-logo",
+    "title": {
+      "en": "CrispLib Pico 2 SHT3x temperature and humidity · CrispLogo",
+      "de": "CrispLib Pico 2 SHT3x-Temperatur und Luftfeuchtigkeit · CrispLogo"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico2",
+    "files": {
+      "circuit": "crisplib-pico2-sht3x/circuit.json",
+      "rom": "crisplib-pico2-sht3x/logo.elf",
+      "intro": "crisplib-pico2-sht3x/intro.md",
+      "introDE": "crisplib-pico2-sht3x/intro.de.md"
+    },
+    "kind": "circuit",
+    "firmwareChip": "rp2350"
+  },
+  {
+    "id": "crisplib-pico2-sht3x-cowgol",
+    "title": {
+      "en": "CrispLib Pico 2 SHT3x temperature and humidity · Cowgol",
+      "de": "CrispLib Pico 2 SHT3x-Temperatur und Luftfeuchtigkeit · Cowgol"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico2",
+    "files": {
+      "circuit": "crisplib-pico2-sht3x/circuit.json",
+      "rom": "crisplib-pico2-sht3x/cowgol.elf",
+      "intro": "crisplib-pico2-sht3x/intro.md",
+      "introDE": "crisplib-pico2-sht3x/intro.de.md"
+    },
+    "kind": "circuit",
+    "firmwareChip": "rp2350"
+  },
+  {
+    "id": "crisplib-pico2-sht3x-pascal",
+    "title": {
+      "en": "CrispLib Pico 2 SHT3x temperature and humidity · ACK Pascal",
+      "de": "CrispLib Pico 2 SHT3x-Temperatur und Luftfeuchtigkeit · ACK Pascal"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico2",
+    "files": {
+      "circuit": "crisplib-pico2-sht3x/circuit.json",
+      "rom": "crisplib-pico2-sht3x/pascal.elf",
+      "intro": "crisplib-pico2-sht3x/intro.md",
+      "introDE": "crisplib-pico2-sht3x/intro.de.md"
+    },
+    "kind": "circuit",
+    "firmwareChip": "rp2350"
+  },
+  {
+    "id": "crisplib-pico-ds1307-ack-basic",
+    "title": {
+      "en": "CrispLib Pico DS1307 real-time clock · ACK EM BASIC",
+      "de": "CrispLib Pico DS1307-Echtzeituhr · ACK EM BASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico",
+    "files": {
+      "circuit": "crisplib-pico-ds1307/circuit.json",
+      "rom": "crisplib-pico-ds1307/ack-basic.uf2",
+      "intro": "crisplib-pico-ds1307/intro.md",
+      "introDE": "crisplib-pico-ds1307/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-pico-ds1307-crispbasic",
+    "title": {
+      "en": "CrispLib Pico DS1307 real-time clock · CrispBASIC",
+      "de": "CrispLib Pico DS1307-Echtzeituhr · CrispBASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico",
+    "files": {
+      "circuit": "crisplib-pico-ds1307/circuit.json",
+      "rom": "crisplib-pico-ds1307/crispbasic.uf2",
+      "intro": "crisplib-pico-ds1307/intro.md",
+      "introDE": "crisplib-pico-ds1307/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-pico-ds1307-logo",
+    "title": {
+      "en": "CrispLib Pico DS1307 real-time clock · CrispLogo",
+      "de": "CrispLib Pico DS1307-Echtzeituhr · CrispLogo"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico",
+    "files": {
+      "circuit": "crisplib-pico-ds1307/circuit.json",
+      "rom": "crisplib-pico-ds1307/logo.uf2",
+      "intro": "crisplib-pico-ds1307/intro.md",
+      "introDE": "crisplib-pico-ds1307/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-pico-ds1307-cowgol",
+    "title": {
+      "en": "CrispLib Pico DS1307 real-time clock · Cowgol",
+      "de": "CrispLib Pico DS1307-Echtzeituhr · Cowgol"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico",
+    "files": {
+      "circuit": "crisplib-pico-ds1307/circuit.json",
+      "rom": "crisplib-pico-ds1307/cowgol.uf2",
+      "intro": "crisplib-pico-ds1307/intro.md",
+      "introDE": "crisplib-pico-ds1307/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-pico-ds1307-pascal",
+    "title": {
+      "en": "CrispLib Pico DS1307 real-time clock · ACK Pascal",
+      "de": "CrispLib Pico DS1307-Echtzeituhr · ACK Pascal"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico",
+    "files": {
+      "circuit": "crisplib-pico-ds1307/circuit.json",
+      "rom": "crisplib-pico-ds1307/pascal.uf2",
+      "intro": "crisplib-pico-ds1307/intro.md",
+      "introDE": "crisplib-pico-ds1307/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-pico-mcp23017-ack-basic",
+    "title": {
+      "en": "CrispLib Pico MCP23017 port expander · ACK EM BASIC",
+      "de": "CrispLib Pico MCP23017-Portexpander · ACK EM BASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico",
+    "files": {
+      "circuit": "crisplib-pico-mcp23017/circuit.json",
+      "rom": "crisplib-pico-mcp23017/ack-basic.uf2",
+      "intro": "crisplib-pico-mcp23017/intro.md",
+      "introDE": "crisplib-pico-mcp23017/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-pico-mcp23017-crispbasic",
+    "title": {
+      "en": "CrispLib Pico MCP23017 port expander · CrispBASIC",
+      "de": "CrispLib Pico MCP23017-Portexpander · CrispBASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico",
+    "files": {
+      "circuit": "crisplib-pico-mcp23017/circuit.json",
+      "rom": "crisplib-pico-mcp23017/crispbasic.uf2",
+      "intro": "crisplib-pico-mcp23017/intro.md",
+      "introDE": "crisplib-pico-mcp23017/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-pico-mcp23017-logo",
+    "title": {
+      "en": "CrispLib Pico MCP23017 port expander · CrispLogo",
+      "de": "CrispLib Pico MCP23017-Portexpander · CrispLogo"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico",
+    "files": {
+      "circuit": "crisplib-pico-mcp23017/circuit.json",
+      "rom": "crisplib-pico-mcp23017/logo.uf2",
+      "intro": "crisplib-pico-mcp23017/intro.md",
+      "introDE": "crisplib-pico-mcp23017/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-pico-mcp23017-cowgol",
+    "title": {
+      "en": "CrispLib Pico MCP23017 port expander · Cowgol",
+      "de": "CrispLib Pico MCP23017-Portexpander · Cowgol"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico",
+    "files": {
+      "circuit": "crisplib-pico-mcp23017/circuit.json",
+      "rom": "crisplib-pico-mcp23017/cowgol.uf2",
+      "intro": "crisplib-pico-mcp23017/intro.md",
+      "introDE": "crisplib-pico-mcp23017/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-pico-mcp23017-pascal",
+    "title": {
+      "en": "CrispLib Pico MCP23017 port expander · ACK Pascal",
+      "de": "CrispLib Pico MCP23017-Portexpander · ACK Pascal"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico",
+    "files": {
+      "circuit": "crisplib-pico-mcp23017/circuit.json",
+      "rom": "crisplib-pico-mcp23017/pascal.uf2",
+      "intro": "crisplib-pico-mcp23017/intro.md",
+      "introDE": "crisplib-pico-mcp23017/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-pico-ds1621-ack-basic",
+    "title": {
+      "en": "CrispLib Pico DS1621 thermometer · ACK EM BASIC",
+      "de": "CrispLib Pico DS1621-Thermometer · ACK EM BASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico",
+    "files": {
+      "circuit": "crisplib-pico-ds1621/circuit.json",
+      "rom": "crisplib-pico-ds1621/ack-basic.uf2",
+      "intro": "crisplib-pico-ds1621/intro.md",
+      "introDE": "crisplib-pico-ds1621/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-pico-ds1621-crispbasic",
+    "title": {
+      "en": "CrispLib Pico DS1621 thermometer · CrispBASIC",
+      "de": "CrispLib Pico DS1621-Thermometer · CrispBASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico",
+    "files": {
+      "circuit": "crisplib-pico-ds1621/circuit.json",
+      "rom": "crisplib-pico-ds1621/crispbasic.uf2",
+      "intro": "crisplib-pico-ds1621/intro.md",
+      "introDE": "crisplib-pico-ds1621/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-pico-ds1621-logo",
+    "title": {
+      "en": "CrispLib Pico DS1621 thermometer · CrispLogo",
+      "de": "CrispLib Pico DS1621-Thermometer · CrispLogo"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico",
+    "files": {
+      "circuit": "crisplib-pico-ds1621/circuit.json",
+      "rom": "crisplib-pico-ds1621/logo.uf2",
+      "intro": "crisplib-pico-ds1621/intro.md",
+      "introDE": "crisplib-pico-ds1621/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-pico-ds1621-cowgol",
+    "title": {
+      "en": "CrispLib Pico DS1621 thermometer · Cowgol",
+      "de": "CrispLib Pico DS1621-Thermometer · Cowgol"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico",
+    "files": {
+      "circuit": "crisplib-pico-ds1621/circuit.json",
+      "rom": "crisplib-pico-ds1621/cowgol.uf2",
+      "intro": "crisplib-pico-ds1621/intro.md",
+      "introDE": "crisplib-pico-ds1621/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-pico-ds1621-pascal",
+    "title": {
+      "en": "CrispLib Pico DS1621 thermometer · ACK Pascal",
+      "de": "CrispLib Pico DS1621-Thermometer · ACK Pascal"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico",
+    "files": {
+      "circuit": "crisplib-pico-ds1621/circuit.json",
+      "rom": "crisplib-pico-ds1621/pascal.uf2",
+      "intro": "crisplib-pico-ds1621/intro.md",
+      "introDE": "crisplib-pico-ds1621/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-pico-adxl345-ack-basic",
+    "title": {
+      "en": "CrispLib Pico ADXL345 accelerometer · ACK EM BASIC",
+      "de": "CrispLib Pico ADXL345-Beschleunigungssensor · ACK EM BASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico",
+    "files": {
+      "circuit": "crisplib-pico-adxl345/circuit.json",
+      "rom": "crisplib-pico-adxl345/ack-basic.uf2",
+      "intro": "crisplib-pico-adxl345/intro.md",
+      "introDE": "crisplib-pico-adxl345/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-pico-adxl345-crispbasic",
+    "title": {
+      "en": "CrispLib Pico ADXL345 accelerometer · CrispBASIC",
+      "de": "CrispLib Pico ADXL345-Beschleunigungssensor · CrispBASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico",
+    "files": {
+      "circuit": "crisplib-pico-adxl345/circuit.json",
+      "rom": "crisplib-pico-adxl345/crispbasic.uf2",
+      "intro": "crisplib-pico-adxl345/intro.md",
+      "introDE": "crisplib-pico-adxl345/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-pico-adxl345-logo",
+    "title": {
+      "en": "CrispLib Pico ADXL345 accelerometer · CrispLogo",
+      "de": "CrispLib Pico ADXL345-Beschleunigungssensor · CrispLogo"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico",
+    "files": {
+      "circuit": "crisplib-pico-adxl345/circuit.json",
+      "rom": "crisplib-pico-adxl345/logo.uf2",
+      "intro": "crisplib-pico-adxl345/intro.md",
+      "introDE": "crisplib-pico-adxl345/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-pico-adxl345-cowgol",
+    "title": {
+      "en": "CrispLib Pico ADXL345 accelerometer · Cowgol",
+      "de": "CrispLib Pico ADXL345-Beschleunigungssensor · Cowgol"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico",
+    "files": {
+      "circuit": "crisplib-pico-adxl345/circuit.json",
+      "rom": "crisplib-pico-adxl345/cowgol.uf2",
+      "intro": "crisplib-pico-adxl345/intro.md",
+      "introDE": "crisplib-pico-adxl345/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-pico-adxl345-pascal",
+    "title": {
+      "en": "CrispLib Pico ADXL345 accelerometer · ACK Pascal",
+      "de": "CrispLib Pico ADXL345-Beschleunigungssensor · ACK Pascal"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico",
+    "files": {
+      "circuit": "crisplib-pico-adxl345/circuit.json",
+      "rom": "crisplib-pico-adxl345/pascal.uf2",
+      "intro": "crisplib-pico-adxl345/intro.md",
+      "introDE": "crisplib-pico-adxl345/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-pico-sht3x-ack-basic",
+    "title": {
+      "en": "CrispLib Pico SHT3x temperature and humidity · ACK EM BASIC",
+      "de": "CrispLib Pico SHT3x-Temperatur und Luftfeuchtigkeit · ACK EM BASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico",
+    "files": {
+      "circuit": "crisplib-pico-sht3x/circuit.json",
+      "rom": "crisplib-pico-sht3x/ack-basic.uf2",
+      "intro": "crisplib-pico-sht3x/intro.md",
+      "introDE": "crisplib-pico-sht3x/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-pico-sht3x-crispbasic",
+    "title": {
+      "en": "CrispLib Pico SHT3x temperature and humidity · CrispBASIC",
+      "de": "CrispLib Pico SHT3x-Temperatur und Luftfeuchtigkeit · CrispBASIC"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico",
+    "files": {
+      "circuit": "crisplib-pico-sht3x/circuit.json",
+      "rom": "crisplib-pico-sht3x/crispbasic.uf2",
+      "intro": "crisplib-pico-sht3x/intro.md",
+      "introDE": "crisplib-pico-sht3x/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-pico-sht3x-logo",
+    "title": {
+      "en": "CrispLib Pico SHT3x temperature and humidity · CrispLogo",
+      "de": "CrispLib Pico SHT3x-Temperatur und Luftfeuchtigkeit · CrispLogo"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico",
+    "files": {
+      "circuit": "crisplib-pico-sht3x/circuit.json",
+      "rom": "crisplib-pico-sht3x/logo.uf2",
+      "intro": "crisplib-pico-sht3x/intro.md",
+      "introDE": "crisplib-pico-sht3x/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-pico-sht3x-cowgol",
+    "title": {
+      "en": "CrispLib Pico SHT3x temperature and humidity · Cowgol",
+      "de": "CrispLib Pico SHT3x-Temperatur und Luftfeuchtigkeit · Cowgol"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico",
+    "files": {
+      "circuit": "crisplib-pico-sht3x/circuit.json",
+      "rom": "crisplib-pico-sht3x/cowgol.uf2",
+      "intro": "crisplib-pico-sht3x/intro.md",
+      "introDE": "crisplib-pico-sht3x/intro.de.md"
+    },
+    "kind": "circuit"
+  },
+  {
+    "id": "crisplib-pico-sht3x-pascal",
+    "title": {
+      "en": "CrispLib Pico SHT3x temperature and humidity · ACK Pascal",
+      "de": "CrispLib Pico SHT3x-Temperatur und Luftfeuchtigkeit · ACK Pascal"
+    },
+    "category": "digital",
+    "difficulty": 3,
+    "authored": "pico",
+    "files": {
+      "circuit": "crisplib-pico-sht3x/circuit.json",
+      "rom": "crisplib-pico-sht3x/pascal.uf2",
+      "intro": "crisplib-pico-sht3x/intro.md",
+      "introDE": "crisplib-pico-sht3x/intro.de.md"
+    },
+    "kind": "circuit"
   }
 ]

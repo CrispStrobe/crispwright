@@ -1,0 +1,208 @@
+{
+  "vcc": 3.3,
+  "parts": [
+    {
+      "id": "VCC",
+      "kind": "vcc",
+      "x": 310,
+      "y": 80,
+      "params": {}
+    },
+    {
+      "id": "GND",
+      "kind": "gnd",
+      "x": 310,
+      "y": 350,
+      "params": {}
+    },
+    {
+      "id": "stm32",
+      "kind": "mcu",
+      "x": 130,
+      "y": 205,
+      "params": {
+        "device": "stm32g030",
+        "pins": [
+          "vcc",
+          "gnd",
+          "pa0",
+          "pa1",
+          "vcc2"
+        ]
+      }
+    },
+    {
+      "id": "sht3x",
+      "kind": "sht3x",
+      "x": 465,
+      "y": 205,
+      "params": {
+        "temperature": -10.5,
+        "humidity": 50
+      }
+    },
+    {
+      "id": "pull-scl",
+      "kind": "resistor",
+      "x": 410,
+      "y": 145,
+      "params": {
+        "ohms": 4700
+      }
+    },
+    {
+      "id": "pull-sda",
+      "kind": "resistor",
+      "x": 410,
+      "y": 180,
+      "params": {
+        "ohms": 4700
+      }
+    }
+  ],
+  "wires": [
+    {
+      "id": "VCC.vcc-stm32.vdd",
+      "from": {
+        "part": "VCC",
+        "terminal": "vcc"
+      },
+      "to": {
+        "part": "stm32",
+        "terminal": "vdd"
+      }
+    },
+    {
+      "id": "VCC.vcc-stm32.vdda",
+      "from": {
+        "part": "VCC",
+        "terminal": "vcc"
+      },
+      "to": {
+        "part": "stm32",
+        "terminal": "vdda"
+      }
+    },
+    {
+      "id": "GND.gnd-stm32.vss",
+      "from": {
+        "part": "GND",
+        "terminal": "gnd"
+      },
+      "to": {
+        "part": "stm32",
+        "terminal": "vss"
+      }
+    },
+    {
+      "id": "VCC.vcc-sht3x.vcc",
+      "from": {
+        "part": "VCC",
+        "terminal": "vcc"
+      },
+      "to": {
+        "part": "sht3x",
+        "terminal": "vcc"
+      }
+    },
+    {
+      "id": "GND.gnd-sht3x.gnd",
+      "from": {
+        "part": "GND",
+        "terminal": "gnd"
+      },
+      "to": {
+        "part": "sht3x",
+        "terminal": "gnd"
+      }
+    },
+    {
+      "id": "VCC.vcc-pull-scl.a",
+      "from": {
+        "part": "VCC",
+        "terminal": "vcc"
+      },
+      "to": {
+        "part": "pull-scl",
+        "terminal": "a"
+      }
+    },
+    {
+      "id": "pull-scl.b-sht3x.scl",
+      "from": {
+        "part": "pull-scl",
+        "terminal": "b"
+      },
+      "to": {
+        "part": "sht3x",
+        "terminal": "scl"
+      }
+    },
+    {
+      "id": "stm32.pa0-sht3x.scl",
+      "from": {
+        "part": "stm32",
+        "terminal": "pa0"
+      },
+      "to": {
+        "part": "sht3x",
+        "terminal": "scl"
+      }
+    },
+    {
+      "id": "VCC.vcc-pull-sda.a",
+      "from": {
+        "part": "VCC",
+        "terminal": "vcc"
+      },
+      "to": {
+        "part": "pull-sda",
+        "terminal": "a"
+      }
+    },
+    {
+      "id": "pull-sda.b-sht3x.sda",
+      "from": {
+        "part": "pull-sda",
+        "terminal": "b"
+      },
+      "to": {
+        "part": "sht3x",
+        "terminal": "sda"
+      }
+    },
+    {
+      "id": "stm32.pa1-sht3x.sda",
+      "from": {
+        "part": "stm32",
+        "terminal": "pa1"
+      },
+      "to": {
+        "part": "sht3x",
+        "terminal": "sda"
+      }
+    },
+    {
+      "id": "VCC.vcc-sht3x.nreset",
+      "from": {
+        "part": "VCC",
+        "terminal": "vcc"
+      },
+      "to": {
+        "part": "sht3x",
+        "terminal": "nreset"
+      }
+    },
+    {
+      "id": "GND.gnd-sht3x.addr",
+      "from": {
+        "part": "GND",
+        "terminal": "gnd"
+      },
+      "to": {
+        "part": "sht3x",
+        "terminal": "addr"
+      }
+    }
+  ]
+}
