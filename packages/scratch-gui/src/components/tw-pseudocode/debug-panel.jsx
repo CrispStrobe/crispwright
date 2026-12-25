@@ -19,6 +19,7 @@ import DebugTimingWaveform from './debug-timing-waveform.jsx';
 import DebugSessionTransfer from './debug-session-transfer.jsx';
 import DebugDivergenceBisection from './debug-divergence-bisection.jsx';
 import DebugCorrelatedTargets from './debug-correlated-targets.jsx';
+import {classicCpuName} from '../../lib/bw-debug/classic-cpu-media.js';
 import {mergeTargetKinds} from '../../lib/bw-debug/target-kinds.js';
 import {reverseCycleControlStatus} from '../../lib/bw-debug/reverse-cycle-ui.js';
 import {createRunnerOwnership} from '../../lib/bw-debug/runner-ownership.js';
@@ -369,12 +370,15 @@ class DebugPanel extends React.Component {
             this._bootMedia = detail.resumeCp1 ? this._suspendedCp1Media : null;
             this._suspendedCp1Media = null;
         }
-        if (detail.clearLoadedMedia) this._bootMedia = null;
+        if (detail.clearLoadedMedia || (classicCpuName(detail.kind) && this._bootMedia?.classicCpuKind !== detail.kind)) {
+            this._bootMedia = null;
+        }
         const media = this._bootMedia;
         const hasBootMedia = !!media;
         const kind = detail.kind === 'cardiac' ? 'cardiac' : detail.kind === 'cp1' ? 'cp1' : detail.kind === 'z80' ? 'z80'
             : detail.kind === 'eater6502' || detail.kind === '6502' ? 'eater6502'
-                : detail.kind === 'i8086' || detail.kind === 'i8088' ? 'i8086' : this.state.kind;
+                : detail.kind === 'i8086' || detail.kind === 'i8088' ? 'i8086' :
+                    classicCpuName(detail.kind) ? detail.kind : this.state.kind;
         this.setState({machineConfig: detail.config, kind, runner: null,
             cardiacGeneration: (this.state.cardiacGeneration || 0) + 1,
             ui: {phase: 'idle', message: hasBootMedia ?
@@ -558,11 +562,12 @@ class DebugPanel extends React.Component {
             if (!boot.isCurrent()) return cancelLaunch();
         }
         const wired8086Board = i8086Hardware ? i8086WiredCircuit?.board : e.detail?.wired8086Board;
-        const replacementBoard = wired8086Board ?? e.detail?.wired6502Board ?? e.detail?.wiredZ80Board;
+        const replacementBoard = wired8086Board ?? e.detail?.wired6502Board ?? e.detail?.wiredZ80Board ?? e.detail?.wiredClassicBoard;
         this._teardownRunner(boot, replacementBoard);
         if (!boot.isCurrent()) return cancelLaunch();
         const media = {
             slot: slotId,
+            classicCpuKind: slotId === 'rom' && classicCpuName(kind) ? kind : null,
             bytes: bytes ? (bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes)) : null,
             riscvImage: riscvImage || null,
             riscvEcallTraps: riscvEcallTraps || false,
@@ -612,6 +617,7 @@ class DebugPanel extends React.Component {
             wiredCircuitCurrent: e.detail?.wiredCircuitCurrent,
             wired6502Board: kind === 'eater6502' ? e.detail?.wired6502Board : null,
             wiredRp2040Board: kind === 'rp2040js' ? e.detail?.wiredRp2040Board : null,
+            wiredClassicBoard: classicCpuName(kind) ? e.detail?.wiredClassicBoard : null,
             machineConfigZ80: kind === 'z80' ? e.detail?.machineConfigZ80 : null,
             wiredZ80Board: kind === 'z80' ? e.detail?.wiredZ80Board : null,
             machineConfig: e.detail?.machineConfig || null,
@@ -633,10 +639,7 @@ class DebugPanel extends React.Component {
             // identical to one that failed to start.
             romAt: typeof romAt === 'number' ? romAt : null
         };
-        const nextKind = kind === 'cp1' ? 'cp1' : kind === 'riscv32' ? 'riscv32'
-            : kind === 'i8085' || kind === '8085' ? 'i8085'
-            : kind === 'cdp1802' || kind === '1802' ? 'cdp1802'
-            : kind === 'm6809' || kind === '6809' ? 'm6809'
+        const nextKind = media.classicCpuKind || (kind === 'cp1' ? 'cp1' : kind === 'riscv32' ? 'riscv32'
             // The RP2040 media bundle (a pico-sdk .uf2 in a `flash` slot) boots
             // on the rp2040js target from flash — debug-runner's
             // attachRp2040jsBundle, UART0 REPL on the serial terminal below.
@@ -653,7 +656,7 @@ class DebugPanel extends React.Component {
                     // onto i8086 would run a 386 boot floppy on the XT map.
                     : kind === 'i80286' || kind === '80286' ? 'i80286'
                     : kind === 'i80386' || kind === '80386' ? 'i80386'
-                        : this.state.kind;
+                        : this.state.kind);
         await new Promise(resolve => this.setState(() => boot.isCurrent() ?
             {kind: nextKind, runner: null, ui: {phase: 'attaching', message: ''},
                 ...(i8086WiredCircuit ? {machineConfig: i8086WiredCircuit.config} : {})} : null, resolve));
@@ -2674,7 +2677,7 @@ class DebugPanel extends React.Component {
                         <input
                             ref={input => { this.firmwareInput = input; }}
                             type="file"
-                            accept={s040Selected ? '.elf,.bin' : this.state.kind === 'labwired'
+                            accept={classicCpuName(this.state.kind) ? '.bin' : s040Selected ? '.elf,.bin' : this.state.kind === 'labwired'
                                 ? '.elf,.uf2,.bin,.hex,.ihx' : '.bin,.hex,.ihx'}
                             hidden
                             disabled={running || paused || busy}

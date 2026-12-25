@@ -34,6 +34,7 @@
  * @module
  */
 
+import {linkNrf24CircuitC} from '../crisplib-radio-native.js';
 import {createPybadgeGpio} from './pybadge-gpio.js';
 import {createFirmwareVdu} from './firmware-vdu.js';
 import {CALLIOPE_BASIC_TARGET, readCalliopeOutputs} from './calliope-basic-firmware.js';
@@ -109,6 +110,7 @@ import {
     LOCAL_8051_TARGETS, compileTargetFor, compileFormatFor,
     shippedImageFor, provenanceSentence
 } from './shipped-images.js';
+import {classicCpuName, validateWiredClassicRom} from './classic-cpu-media.js';
 import { t as statusT } from './runner-status-l10n.js';
 import {createCp1LessonBatch} from '../cp1-lesson-observation.js';
 
@@ -511,8 +513,7 @@ export function boardTimeBase (board, target) {
  * (task B8: one board per run, one author per board).
  */
 export function runnerCompilesProjectBlocks ({selectedKind, bootMedia = null, userFirmware = null}) {
-    if (selectedKind === 'cp1' || selectedKind === 'cardiac') return false;
-    if (['i8085', 'cdp1802', 'm6809'].includes(selectedKind)) return false;
+    if (selectedKind === 'cp1' || selectedKind === 'cardiac' || classicCpuName(selectedKind)) return false;
     if (selectedKind === 'z80' || selectedKind === 'eater6502' || selectedKind === 'riscv32') return false;
     if (selectedKind === 'i8086' || selectedKind === 'i80286' || selectedKind === 'i80386') return false;
     // An rp2040 .uf2 media bundle boots prebuilt firmware from flash; it does
@@ -1533,7 +1534,7 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
         if (!checkMediaLaunch()) return null;
         const project = projectForEmit();
         const stc = project.stc;
-        if (!stc || !(stc.pins || []).length) {
+        if (!stc || (!(stc.pins || []).length && !stc.parts?.some(part => part.type === 'nrf24l01'))) {
             throw new Error(
                 'This project declares no pins, so there is no hardware to debug. ' +
                 'Add DEVICE / PIN declarations in the Code tab first.'
@@ -1624,7 +1625,10 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
             // live in a small localStorage LRU keyed by the FULL request (exact
             // match, no hash collisions), so a repeat Run skips the network.
             if (!checkMediaLaunch()) return null;
-            const cacheKey = JSON.stringify([c, compileTarget, compileFormat]);
+            const linked = c.includes('#include <crisp/nrf24.h>') ?
+                await linkNrf24CircuitC(c, compileTarget, {signal: circuitPreparation?.signal}) : c;
+            if (!checkMediaLaunch()) return null;
+            const cacheKey = JSON.stringify([linked, compileTarget, compileFormat]);
             out = compileCacheGet(cacheKey);
             if (out) {
                 setStatus('building', S('compile.cached'));
@@ -1636,7 +1640,7 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
                         signal: circuitPreparation?.signal,
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({
-                            code: c,
+                            code: linked,
                             language: 'c',
                             target: compileTarget,
                             format: compileFormat,
@@ -1790,9 +1794,7 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
 
         if (selectedTargetKind === 'cardiac') return attachCardiac();
         if (selectedTargetKind === 'cp1') return attachCp1();
-        if (['i8085', 'cdp1802', 'm6809'].includes(selectedTargetKind)) {
-            return attachClassicCpu(selectedTargetKind);
-        }
+        if (classicCpuName(selectedTargetKind)) return attachClassicCpu(selectedTargetKind);
 
         if (selectedTargetKind === 'riscv32') {
             if (bootMedia && bootMedia.profile === 'linux') return attachRiscV32Linux();
@@ -2224,10 +2226,16 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
         const stc = {...(declared || {}), pins: (declared && declared.pins) || []};
         const clockHz = built.f_cpu || built.clockHz || 125_000_000;
 
-        // Board — one-board-one-truth, same as AVR.
-        const netlist = await resolveNetlist(vm, stc, inferNetlist);
-        board = new BoardImpl(3.3);
-        board.setNetlist(netlist.parts, netlist.nets);
+        const wiredBoard = userFirmware?.wiredBoard;
+        if (wiredBoard) {
+            const error = wiredCircuitError(wiredBoard, 'RP2040', userFirmware.wiredCircuitCurrent);
+            if (error) throw error;
+            board = wiredBoard;
+        } else {
+            const netlist = await resolveNetlist(vm, stc, inferNetlist);
+            board = new BoardImpl(3.3);
+            board.setNetlist(netlist.parts, netlist.nets);
+        }
         board.setPower(true);
         // Publish the RUN board: the Widgets panel binds to whatever board
         // the GUI resolves, and during a run the DESIGNER's board is the
@@ -2242,7 +2250,7 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
         const program = built.image instanceof Uint16Array ? built.image : null;
 
         const { target: picoTarget, adapter: picoAdapter } = await createDebugTarget('rp2040js', {
-            board, program, symbols: built.symbols, clockHz,
+            board: wiredBoard ? boardAtClockOrigin(board) : board, program, symbols: built.symbols, clockHz,
         });
 
         // Wire serial output — same accumulator pattern as AVR.
@@ -3566,50 +3574,44 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
         return session;
     }
 
-    // ── Small classic CPU trainers: 8085, CDP1802, MC6809 ─────────────────
-    // Each factory kind owns its core, adapter and debug target. The runner
-    // only supplies the boot image/config and the ordinary machine-bench
-    // session wiring: step/run/breakpoints, memory, serial where present.
     async function attachClassicCpu(kind) {
-        const { createDebugTarget, createDebugSession } =
+        const cpu = classicCpuName(kind);
+        const romMedia = bootMedia?.classicCpuKind === kind || bootMedia?.slot === 'rom' ? bootMedia : null;
+        const media = romMedia || userFirmware;
+        if (!(media?.bytes instanceof Uint8Array) || media.bytes.length === 0) {
+            throw new Error(S('boot.classicCpuNeedsRom', {cpu}));
+        }
+        const {createDebugTarget, createDebugSession} =
             await import(/* webpackChunkName: "cw-board" */ 'cw-board');
         if (!checkMediaLaunch()) return null;
-        const declared = bootMedia?.machineConfig || machineConfig || null;
-        const targetOpts = {};
-        let readyMsg;
-        if (bootMedia) {
-            setStatus('attaching', S('boot.media', {name: bootMedia.name || S('noun.rom')}));
-            const img = await resolveMediaImage(bootMedia);
-            targetOpts.rom = img.bytes;
-            const romAt = img.origin ?? (Number.isInteger(bootMedia.romAt) ? bootMedia.romAt : null);
-            if (romAt != null) targetOpts.romAt = romAt;
-            readyMsg = S(`ready.${kind}`, {name: bootMedia.name || S('noun.rom')});
-        } else {
-            setStatus('attaching', S('attach.classicCpu'));
-            readyMsg = S(`ready.${kind}`, {name: S('noun.rom')});
+
+        const image = romMedia ? await resolveMediaImage(romMedia) : {bytes: media.bytes, origin: null};
+        if (!checkMediaLaunch()) return null;
+        const declared = romMedia?.machineConfig || machineConfig || null;
+        const clockHz = declared?.clockHz || 1_000_000;
+        const romAt = image.origin ?? romMedia?.romAt;
+        const options = kind === 'm6809' && declared ? {config: declared} : {...declared};
+        if (Number.isInteger(romAt)) {
+            options.romAt = romAt;
+            if (kind === 'cdp1802' && options.entry == null) options.entry = romAt;
         }
-        if (kind === 'm6809') {
-            targetOpts.config = {...(declared || {})};
-            targetOpts.clockHz = declared?.clockHz || 1_000_000;
-            // createM6809Adapter requires a ROM image; an empty 4 KiB trainer
-            // image lets the panel open before the user loads one from a slot.
-            if (!targetOpts.rom) targetOpts.rom = new Uint8Array(0x1000);
-        } else {
-            if (declared) Object.assign(targetOpts, declared);
-            targetOpts.clockHz = declared?.clockHz || 1_000_000;
-            if (kind === 'cdp1802' && targetOpts.romAt != null && targetOpts.entry == null) {
-                targetOpts.entry = targetOpts.romAt;
-            }
+        const wiredBoard = romMedia?.wiredClassicBoard;
+        const stale = wiredCircuitError(wiredBoard, cpu);
+        if (stale) throw stale;
+        if (wiredBoard) validateWiredClassicRom(kind, declared, image.bytes, romAt);
+        const result = await createDebugTarget(kind, {...options, clockHz, rom: image.bytes});
+        const error = wiredCircuitError(wiredBoard, cpu);
+        if (!checkMediaLaunch() || error) {
+            result.target.destroy();
+            if (error) throw error;
+            return null;
         }
-        const db = designerBoard();
-        if (db.board) board = db.board;
-        const result = await createDebugTarget(kind, {
-            ...targetOpts,
-            ...(board ? {board} : {})
-        });
-        board = result.adapter?.board || board;
+        // Classic adapters already align themselves to the existing board clock.
+        if (wiredBoard) result.adapter.attachBoard(wiredBoard);
+        board = result.adapter.board;
         wireMachineBench(result, createDebugSession);
-        setStatus('ready', readyMsg);
+        if (!result.adapter.capabilities.serial) delete runner.sendSerial;
+        setStatus('ready', S('ready.classicCpu', {cpu, name: media.name || S('noun.userRom')}));
         return session;
     }
 
@@ -5488,7 +5490,9 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
                     wiredCircuitError(bootMedia?.wiredZ80Board, 'Z80') ||
                     wiredCircuitError(bootMedia?.wired8086Board, '8086') ||
                     wiredCircuitError(bootMedia?.wiredRp2040Board, 'RP2040') ||
-                    wiredCircuitError(userFirmware?.wiredBoard, targetKind === 'avr8js' ? 'AVR' : 'STM32');
+                    wiredCircuitError(userFirmware?.wiredBoard, targetKind === 'rp2040js' ? 'RP2040' :
+                        (targetKind === 'avr8js' || targetKind === 'atmega2560') ? 'AVR' : 'STM32',
+                        userFirmware?.wiredCircuitCurrent);
                 if (error) throw error;
                 // Claim the board before start() can reset it or notify observers.
                 if (!publishRunBoard()) return {accepted: false, code: destroyed ? 'destroyed' : 'cancelled'};
@@ -5766,7 +5770,7 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
             // with the bank-register array; anything else inspects as
             // 'generic' with no sfr/stack, and the drawer renders what the
             // target actually has instead of what an 8051 would have.
-            if (!Array.isArray(regs.r)) {
+            if (!Array.isArray(regs.r) || !Number.isInteger(regs.sp)) {
                 return { regs, sfr: null, stack: null, pc: regs.pc, tNs: target.timeNs(), flavor: 'generic' };
             }
             const sfr = {};

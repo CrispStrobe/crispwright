@@ -2,7 +2,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {
-    createWired386DXCOM1Terminal, hasWired386DXCOM1, openWired386DXBench, WIRED_386DX_COM1_LESSON, WIRED_386DX_LESSON
+    createWired386DXCOM1Terminal, hasWired386DXCOM1, openWired386DXBench, wired386DXCircuitBoard,
+    WIRED_386DX_COM1_LESSON, WIRED_386DX_LESSON
 } from '../overlay/scratch-gui/src/lib/bw-machines/wired-386dx.js';
 
 const fixture = {vcc: 5, parts: [{id: 'cpu', kind: 'i80386dx_pga'}], wires: []};
@@ -87,8 +88,15 @@ test('the host takes Circuit ownership only after the bench acknowledges the wir
     assert.match(circuit, /if \(!benchPath && !providedData\) return;/);
     assert.match(circuit, /this\.retireCircuitDebugger\(wired386DX\);/);
     assert.match(circuit, /createWired386DXBoard=\{this\.state\.createWired386DXBoard\}/);
+    assert.match(circuit, /createWired386DXCircuitBoard=\{this\.state\.createWired386DXCircuitBoard\}/);
 });
 
+
+test('the drawn-circuit builder is optional in the pinned engine', () => {
+    const createI80386DXCircuitBoard = () => {};
+    assert.equal(wired386DXCircuitBoard({createI80386DXCircuitBoard}), createI80386DXCircuitBoard);
+    assert.equal(wired386DXCircuitBoard({}), undefined);
+});
 
 test('the COM1 lesson requires both supplier capabilities and uses its own bench identity', async () => {
     const board = {createI80386DXCOM1EchoROM: () => new Uint8Array()};

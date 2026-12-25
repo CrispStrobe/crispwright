@@ -5,6 +5,15 @@ moves here from [PLAN.md](PLAN.md) in the same commit that deletes it there; lan
 detail stays in `notes/`. Detailed commit, CI and ownership evidence remains in Git
 and `LANES.md`.
 
+## 2026-12-25
+
+- Circuit release checks for #2924 finished: the carrier [#2996](https://github.com/CrispStrobe/crispwright/pull/2996) merged as 55d717b895 with #2924, #2900 and #2992, its Build green on 5eec996771 (unit shards, build and all browser shards). Last fixes: the CrispBASIC controller count reads the pinned cw-board profiles (STM32G030 made it 19); the DWG fixture generator follows #2900's CAD SDK worker (the canonical DWG reproduces byte for byte); `water_level_probe` is catalogued once, as an ADC part; Arcade player-button exports read the event from a menu shadow or an older inline number, while plain buttons keep main's numeric event; the scenes-import test is declared at the GUI-scope boundary.
+- sb3-creator main green again: [sb3-creator#332](https://github.com/CrispStrobe/sb3-creator/pull/332) replaced the unmeasured `reasons.length >= 2` in `test/nqc.test.mjs` with the two refusal reasons, bringing the threshold ratchet back to its ceiling of 21.
+
+## 2026-12-24
+
+- Carrier for #2924, #2900 and #2992 (branch `chore/carrier-eng-cad-386`), merged with main after the CrispWright rename. The ENG Circuit engine (cw-board d3bad0e4: wired 8085, STM32G030 hosted GPIO, CompactFlash, MCP23017, live 8255/Z80 extraction) never reached cw-board master and was pushed with `[skip ci]`; [cw-board#948](https://github.com/CrispStrobe/cw-board/pull/948) landed it with its first `ci:full` run, and cw-board moves 0df852bc → b6a36500 (census, 8086 report, matrix and part profiles regenerated; the cw-board fingerprint key follows, `src/i8086.js` unchanged). cw-circuit-ui stays at main's e6938588, which already contains #2924's c6051ef1; crispbasic moves to #2924's f25b836e. Also in: the CrispCAD SDK pin (#2900) and the 386DX drawn-circuit builder hand-off (#2992, inert until its engine pin).
+
 ## 2026-12-23
 
 - sb3-creator pin a16bee80 → 2685081f ([sb3-creator#331](https://github.com/CrispStrobe/sb3-creator/pull/331), with #329 and #330): example intros, EXPECTED and reference prose say CrispWright, so the CP1 intros match the **CrispWright-Monitor verwenden** button. Program sources, emitted strings and URLs keep the old name. `sync-sb3creator.mjs` now vendors `nqc.js`, which `sb3-creator.js` imports since #329's `generateNQC`; the live-pin literals in `test/lego-spike-roundtrip.test.mjs`, `test/pin-move-chain.test.mjs` (`LIVE_X86_SB3`) and `docs/breadboard-fixtures.json` follow the pin.
@@ -43,6 +52,19 @@ and `LANES.md`.
 ## 2026-12-20
 
 - MAX7219 "show image": cw-board#944 (9780596b) gives the model a `control()` hook for `image` (rows into digits[], display on, intensity from the brightest digit); the pin bump takes `max7219` off KNOWN_NO_CONTROL in `example-vm-execution` (#2929).
+
+- The STM32G030 and ATtiny88 gallery stage covers 31 editable
+  CrispLib benches. The [qualification guide](docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#use-the-stm32g030-or-attiny88-in-editable-examples)
+  records the board choices, wiring, display checks, and Stop replay.
+
+- The nRF24 Pseudocode exporter uses the CrispLib driver for numeric bytes,
+  bounded text packets, and packet reads. The wired simulator replay covers
+  byte 0, byte 255, text, an empty receive, and disconnected SCK on seven
+  boards. Supplier changes landed in [sb3-creator](https://github.com/CrispStrobe/sb3-creator/commit/328657b5a98078add1b9b155247eca353ee175ea).
+  The app replay and remaining release work are recorded in the
+  [Circuit qualification](docs/CRISPLIB-CIRCUIT-QUALIFICATION.md#run-the-radio-example-as-native-firmware)
+  and [plan](PLAN.md#circuits-instruments-and-crisplib-peripherals--notes).
+
 - CI: the 386 GUI HDD workflow's `controls` job ran on every push of every PR; it now runs only when a file it reads changes (20-entry PR path scope, `test/i80386-hdd-pr-scope.test.mjs` keeps each entry matching; `test/helpers/reviewed-pr-path-scope.mjs` inverts the hunk first so the reviewed historical digests stay binding).
 - Main reds, round 4 (#2921): the circuit stop contract allows #2894's Stage machine-bus hold; the About gate expects CrispWright; the toolbar gates' overflow fixed in cw-circuit-ui#277 (pinned by #2927); the AOT reset probe's host `tar` marked as intended for gate-shapes; the micro:bit gate names what the editor holds when it fails.
 - Device menu arguments keep their dropdown: since #2883 sb3-creator writes a declared part name (`lcd`, a radio, a sensor) into a reporter-accepting device menu as a text primitive. `normalizeMenuArgs` in `lib/extension-menu-args.js`, which every compiled and loaded project passes through, now turns that primitive into the `devices_menu_<menu>` shadow with the same value; `test/extension-menu-args.test.mjs` 11/11 with the corpus unchanged (branch `fix/main-red-4`).

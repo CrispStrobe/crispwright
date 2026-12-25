@@ -1,0 +1,291 @@
+{
+  "vcc": 3.3,
+  "parts": [
+    {
+      "id": "VCC",
+      "kind": "vcc",
+      "x": 310,
+      "y": 80,
+      "params": {}
+    },
+    {
+      "id": "GND",
+      "kind": "gnd",
+      "x": 310,
+      "y": 350,
+      "params": {}
+    },
+    {
+      "id": "pico",
+      "kind": "pi_pico",
+      "x": 130,
+      "y": 205,
+      "params": {
+        "variant": "pico2"
+      }
+    },
+    {
+      "id": "mcp23017",
+      "kind": "mcp23017",
+      "x": 465,
+      "y": 205,
+      "params": {}
+    },
+    {
+      "id": "pull-scl",
+      "kind": "resistor",
+      "x": 410,
+      "y": 145,
+      "params": {
+        "ohms": 4700
+      }
+    },
+    {
+      "id": "pull-sda",
+      "kind": "resistor",
+      "x": 410,
+      "y": 180,
+      "params": {
+        "ohms": 4700
+      }
+    },
+    {
+      "id": "load",
+      "kind": "resistor",
+      "x": 600,
+      "y": 170,
+      "params": {
+        "ohms": 1000000
+      }
+    },
+    {
+      "id": "limit",
+      "kind": "resistor",
+      "x": 600,
+      "y": 225,
+      "params": {
+        "ohms": 1000
+      }
+    },
+    {
+      "id": "led",
+      "kind": "led",
+      "x": 670,
+      "y": 225,
+      "params": {
+        "color": "green"
+      }
+    }
+  ],
+  "wires": [
+    {
+      "id": "VCC.vcc-pico.3v3",
+      "from": {
+        "part": "VCC",
+        "terminal": "vcc"
+      },
+      "to": {
+        "part": "pico",
+        "terminal": "3v3"
+      }
+    },
+    {
+      "id": "GND.gnd-pico.gnd_1",
+      "from": {
+        "part": "GND",
+        "terminal": "gnd"
+      },
+      "to": {
+        "part": "pico",
+        "terminal": "gnd_1"
+      }
+    },
+    {
+      "id": "VCC.vcc-mcp23017.vcc",
+      "from": {
+        "part": "VCC",
+        "terminal": "vcc"
+      },
+      "to": {
+        "part": "mcp23017",
+        "terminal": "vcc"
+      }
+    },
+    {
+      "id": "GND.gnd-mcp23017.gnd",
+      "from": {
+        "part": "GND",
+        "terminal": "gnd"
+      },
+      "to": {
+        "part": "mcp23017",
+        "terminal": "gnd"
+      }
+    },
+    {
+      "id": "VCC.vcc-pull-scl.a",
+      "from": {
+        "part": "VCC",
+        "terminal": "vcc"
+      },
+      "to": {
+        "part": "pull-scl",
+        "terminal": "a"
+      }
+    },
+    {
+      "id": "pull-scl.b-mcp23017.scl",
+      "from": {
+        "part": "pull-scl",
+        "terminal": "b"
+      },
+      "to": {
+        "part": "mcp23017",
+        "terminal": "scl"
+      }
+    },
+    {
+      "id": "pico.gp5-mcp23017.scl",
+      "from": {
+        "part": "pico",
+        "terminal": "gp5"
+      },
+      "to": {
+        "part": "mcp23017",
+        "terminal": "scl"
+      }
+    },
+    {
+      "id": "VCC.vcc-pull-sda.a",
+      "from": {
+        "part": "VCC",
+        "terminal": "vcc"
+      },
+      "to": {
+        "part": "pull-sda",
+        "terminal": "a"
+      }
+    },
+    {
+      "id": "pull-sda.b-mcp23017.sda",
+      "from": {
+        "part": "pull-sda",
+        "terminal": "b"
+      },
+      "to": {
+        "part": "mcp23017",
+        "terminal": "sda"
+      }
+    },
+    {
+      "id": "pico.gp4-mcp23017.sda",
+      "from": {
+        "part": "pico",
+        "terminal": "gp4"
+      },
+      "to": {
+        "part": "mcp23017",
+        "terminal": "sda"
+      }
+    },
+    {
+      "id": "GND.gnd-mcp23017.a0",
+      "from": {
+        "part": "GND",
+        "terminal": "gnd"
+      },
+      "to": {
+        "part": "mcp23017",
+        "terminal": "a0"
+      }
+    },
+    {
+      "id": "GND.gnd-mcp23017.a1",
+      "from": {
+        "part": "GND",
+        "terminal": "gnd"
+      },
+      "to": {
+        "part": "mcp23017",
+        "terminal": "a1"
+      }
+    },
+    {
+      "id": "GND.gnd-mcp23017.a2",
+      "from": {
+        "part": "GND",
+        "terminal": "gnd"
+      },
+      "to": {
+        "part": "mcp23017",
+        "terminal": "a2"
+      }
+    },
+    {
+      "id": "VCC.vcc-mcp23017.reset",
+      "from": {
+        "part": "VCC",
+        "terminal": "vcc"
+      },
+      "to": {
+        "part": "mcp23017",
+        "terminal": "reset"
+      }
+    },
+    {
+      "id": "mcp23017.gpa1-load.a",
+      "from": {
+        "part": "mcp23017",
+        "terminal": "gpa1"
+      },
+      "to": {
+        "part": "load",
+        "terminal": "a"
+      }
+    },
+    {
+      "id": "load.b-GND.gnd",
+      "from": {
+        "part": "load",
+        "terminal": "b"
+      },
+      "to": {
+        "part": "GND",
+        "terminal": "gnd"
+      }
+    },
+    {
+      "id": "mcp23017.gpa0-limit.a",
+      "from": {
+        "part": "mcp23017",
+        "terminal": "gpa0"
+      },
+      "to": {
+        "part": "limit",
+        "terminal": "a"
+      }
+    },
+    {
+      "id": "limit.b-led.anode",
+      "from": {
+        "part": "limit",
+        "terminal": "b"
+      },
+      "to": {
+        "part": "led",
+        "terminal": "anode"
+      }
+    },
+    {
+      "id": "led.cathode-GND.gnd",
+      "from": {
+        "part": "led",
+        "terminal": "cathode"
+      },
+      "to": {
+        "part": "GND",
+        "terminal": "gnd"
+      }
+    }
+  ]
+}

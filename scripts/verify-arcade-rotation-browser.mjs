@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {chromium} from 'playwright';
+import {guiChromiumOptions} from './lib/gui-chromium-options.mjs';
 import {ARCADE_PALETTE} from '../overlay/scratch-gui/src/lib/bw-makecode/arcade-assets.js';
 import {arcadeToPseudocode} from '../overlay/scratch-gui/src/lib/bw-makecode/arcade-translate.js';
 import {LEGACY_TILE_COLLISIONS_SOURCE} from '../test/fixtures/arcade-legacy-tile-collisions.mjs';
@@ -41,8 +42,7 @@ const option = name => process.argv.includes(name) ? process.argv[process.argv.i
 const out = path.resolve(option('--out') || process.env.BW_ROTATION_REPORT ||
     'test-results/arcade-rotation-browser-current.json');
 await fs.mkdir(path.dirname(out), {recursive: true});
-const browser = await chromium.launch(process.env.BW_BROWSER ?
-    {executablePath: process.env.BW_BROWSER} : {});
+const browser = await chromium.launch(guiChromiumOptions(process.env.BW_BROWSER));
 const report = {generatedAt: new Date().toISOString(),
     authoring: 'visible Code entry → To blocks → controller → Stop/restart → From blocks → Arcade download → file reimport',
     unsupported: imported.unsupported, skinBoundary: 'visible renderer skin only; transient allocation boundedness is covered by rotation-viewport runtime tests',

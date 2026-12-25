@@ -44,7 +44,7 @@ try{
  const source=await body(page);
  assert.deepEqual(source.bounds.min,[5,0,0]);
  await page.locator('summary[aria-label="Edit menu"]').tap();
- await page.getByRole('button',{name:'Mirror',exact:true}).tap();
+ await page.locator('button[data-command="mirror"]').tap();
  const create=page.getByRole('region',{name:'Mirror body',exact:true});
  const createOffset=create.getByLabel('Plane offset (mm)');
  await createOffset.fill('20');
