@@ -74,7 +74,8 @@ async function smokeRun (makeBuild) {
     }
 }
 
-async function sourceRun (source, row, archiveFiles, preparedHost) {
+/** The C program of the source lowerer, or the stage that refused it. */
+async function sourceProgram (source, row, archiveFiles) {
     let files;
     const manifestName = row.file + '/pxt.json';
     const name = archiveFiles ? row.file + '/main.ts' : row.file;
@@ -113,21 +114,24 @@ async function sourceRun (source, row, archiveFiles, preparedHost) {
             return {stage: 'project', diagnostic: error.message};
         }
     }
-    return smokeRun(output => compileArcadeProbeProgram(program.code, output, preparedHost));
+    return {code: program.code};
 }
 
 /** A project runs from the program pinned PXT compiles for it, or through the source lowerer where that is refused. */
 async function nativeRun (source, row, archiveFiles, prepared) {
-    if (screen) return sourceRun(source, row, archiveFiles);
+    const lowered = await sourceProgram(source, row, archiveFiles);
+    if (screen || lowered.stage === 'empty-program') return lowered;
     const files = archiveFiles || {'main.ts': source,
         'pxt.json': JSON.stringify({name: 'corpus-probe', dependencies: {device: '*'}, files: ['main.ts']})};
     let program;
     try {
-        if (!hasEntryPoint(files)) return {stage: 'empty-program'};
+        if (lowered.stage && !hasEntryPoint(files)) return {stage: 'empty-program'};
         program = await translateArcadeProject(files);
     } catch (error) {
         if (localProblem(error)) throw error;
-        return {...await sourceRun(source, row, archiveFiles, prepared.host), compiledDiagnostic: error.message};
+        if (lowered.stage) return {...lowered, compiledDiagnostic: error.message};
+        return {...await smokeRun(output => compileArcadeProbeProgram(lowered.code, output, prepared.host)),
+            backend: 'source', compiledDiagnostic: error.message};
     }
     return {...await smokeRun(output => buildCompiledProgram(program, output, prepared.runtime)), backend: 'compiled'};
 }

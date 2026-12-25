@@ -41,7 +41,7 @@ function runsCode (statements) {
 export function hasEntryPoint (files) {
     const {files: names = [], preferredEditor} = JSON.parse(files['pxt.json']);
     if (preferredEditor === 'pyprj') return /^\s*[^\s#]/m.test(files['main.py'] || '');
-    return names.some(name => name.endsWith('.ts') && !name.endsWith('.d.ts') && typeof files[name] === 'string' &&
+    return names.some(name => name.endsWith('.ts') && !/\.[dg]\.ts$/.test(name) && typeof files[name] === 'string' &&
         runsCode(ts.createSourceFile(name, files[name], ts.ScriptTarget.ES5, true).statements));
 }
 

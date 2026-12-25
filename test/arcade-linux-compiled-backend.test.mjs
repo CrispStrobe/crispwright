@@ -27,6 +27,8 @@ test('A project of declarations alone has no entry point', () => {
     assert.equal(hasEntryPoint(project('class Pet { name = make() }\nenum Kind { A }')), false);
     assert.equal(hasEntryPoint(project('scene.setBackgroundColor(3)')), true);
     assert.equal(hasEntryPoint(project('', {'more.ts': 'namespace tools {\n    let art = image.create(2, 2)\n}'})), true);
+    // The MakeCode editor writes the .g.ts files; they only register artwork.
+    assert.equal(hasEntryPoint(project('', {'images.g.ts': 'namespace myImages {\n    helpers._registerFactory("image", name => null)\n}'})), false);
     assert.equal(hasEntryPoint(project('', {'types.d.ts': 'declare function start (): void'})), false);
     const python = main => ({'pxt.json': JSON.stringify({files: ['main.py'], preferredEditor: 'pyprj'}), 'main.py': main});
     assert.equal(hasEntryPoint(python('# notes only\n')), false);
