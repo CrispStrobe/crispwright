@@ -3647,8 +3647,8 @@ SDK into `binary.js`, which uses a small, fixed set of statement forms.
 [`compiled/translate.mjs`](../scripts/probes/arcade-linux-aot/compiled/translate.mjs)
 turns that program into C. It links with a C version of the simulator's
 runtime: fibers, events and the clock (`core.c`), images (`images.c`), sound,
-settings and text prompts (`media.c`), mouse, date, accelerometer and radio
-(`input.c`) and an SDL2 host (`host.c`).
+settings and text prompts (`media.c`), mouse, date, sensors, pins, buses and
+radio (`input.c`) and an SDL2 host (`host.c`).
 
 - **It is the default for projects.** `build.mjs` builds a `pxt.json` project this
   way, and uses direct lowering where PXT or the translator refuses it. The build
@@ -3676,6 +3676,20 @@ Known differences: the device serial number is fixed, a custom sound that
 repeats without end is refused, and radio packets go nowhere because no other
 console is in range. The accelerometer follows the mouse, as in the
 simulator: 200,000 seeded mouse steps gave the same readings and gestures.
+
+**Hardware packages** answer as the MakeCode simulator does with nothing
+connected. Light, sound and temperature stay at the middle of their range, so
+no threshold is crossed. Serial devices and I2C read nothing, a rotary encoder
+stays at 0, a pulse lasts 500 microseconds, and a servo only remembers its
+angle. A program that raises such an event itself reaches its handler. An
+authored program that uses eight of these packages gives the same picture as
+pinned PXT on 300 frames.
+
+Of the 280 runtime functions the bundled packages name, 23 have no
+translation. Fifteen of them are compiler markers or are absent from the
+simulator too. The other eight are the on-screen push buttons of `buttons` and
+the program list of the Raspberry Pi and VM boards.
+A program that uses one is refused by name.
 
 ## Arcade music
 

@@ -117,6 +117,50 @@ throw [guarded(), nested(), sum(${names.map((_, index) => index).join(', ')}), c
     }
 });
 
+test('Sensors, serial, I2C, encoders and servos answer as the simulator does', {skip, timeout: 600000}, async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'bw-arcade-compiled-'));
+    try {
+        const main = pin => `
+namespace userconfig {
+    export const PIN_A0 = 100
+    export const PIN_TX = 101
+    export const PIN_RX = 102
+}
+let events = 0
+const tx = pins.pinByCfg(DAL.CFG_PIN_TX), rx = pins.pinByCfg(DAL.CFG_PIN_RX), a0 = pins.pinByCfg(${pin})
+input.onLightConditionChanged(LightCondition.Dark, () => events++)
+input.onLoudSound(() => events += 10)
+a0.onPulsed(PulseValue.High, () => events += 100)
+const wire = serial.createSerial(tx, rx, 77).serialDevice
+const wheel = encoders.createRotaryEncoder(a0, rx)
+wheel.onChanged(() => events += 1000)
+new servos.PinServo(a0 as any).setAngle(30)
+control.raiseEvent(17, LightCondition.Dark)
+pause(100)
+throw [input.lightLevel(), input.soundLevel(), input.temperature(TemperatureUnit.Celsius),
+    input.temperature(TemperatureUnit.Fahrenheit), wire.read(), wire == serial.createSerial(tx, rx, 78).serialDevice,
+    pins.i2cReadBuffer(16, 4).length, wheel.position(), a0.pulseIn(PulseValue.High), events].join(" ")
+`;
+        const packages = ['device', 'lightsensor', 'microphone', 'thermometer', 'serial', 'rotary-encoder', 'servo', 'edge-connector'];
+        const dependencies = Object.fromEntries(packages.map(name => [name, '*']));
+        const runtime = compileCompiledRuntime(directory);
+        for (const [pin, expected] of [
+            ['DAL.CFG_PIN_A0', /unhandled exception: 128 128 128 262 -1 true 0 0 500 1$/m],
+            // This board has no such pin.
+            ['76', /onEvent/]
+        ]) {
+            const c = await translateArcadeProject(project(main(pin), {}, dependencies));
+            const {elfPath, work} = await buildCompiledProgram(c, join(directory, `build-${pin.slice(-2)}`), runtime);
+            const result = spawnSync(elfPath, ['--probe', work, 'wait=400'], {encoding: 'utf8', timeout: 20000,
+                env: {...process.env, SDL_VIDEODRIVER: 'dummy', SDL_AUDIODRIVER: 'dummy', XDG_DATA_HOME: directory}});
+            assert.equal(result.status, 1);
+            assert.match(result.stderr, expected);
+        }
+    } finally {
+        await rm(directory, {recursive: true, force: true});
+    }
+});
+
 test('A project is built from PXT output unless the caller or a refusal chooses the source lowerer', {skip, timeout: 600000}, async () => {
     const directory = await mkdtemp(join(tmpdir(), 'bw-arcade-backend-'));
     try {
