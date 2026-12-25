@@ -7,6 +7,7 @@ and `LANES.md`.
 
 ## 2026-12-25
 
+- cw-board pin 2bd0f12e → 1723f353 (#950 to #961; [#950](https://github.com/CrispStrobe/cw-board/pull/950), [#961](https://github.com/CrispStrobe/cw-board/pull/961); branch `chore/pin-cw-board-961`): the wired 386DX gets a speaker, halt cycles, a real-time clock with alarm, a second PIC with IRQ13, the NMI mask, a wired 387, hardware breakpoints, more 8254, 8237 and floppy modes, BIOS system services with a restart, and a text screen that tools can read. The new hardware and services are board options, and the stock board still boots the same ROM.
 - Circuit release checks for #2924 finished: the carrier [#2996](https://github.com/CrispStrobe/crispwright/pull/2996) merged as 55d717b895 with #2924, #2900 and #2992, its Build green on 5eec996771 (unit shards, build and all browser shards). Last fixes: the CrispBASIC controller count reads the pinned cw-board profiles (STM32G030 made it 19); the DWG fixture generator follows #2900's CAD SDK worker (the canonical DWG reproduces byte for byte); `water_level_probe` is catalogued once, as an ADC part; Arcade player-button exports read the event from a menu shadow or an older inline number, while plain buttons keep main's numeric event; the scenes-import test is declared at the GUI-scope boundary.
 - sb3-creator main green again: [sb3-creator#332](https://github.com/CrispStrobe/sb3-creator/pull/332) replaced the unmeasured `reasons.length >= 2` in `test/nqc.test.mjs` with the two refusal reasons, bringing the threshold ratchet back to its ceiling of 21.
 
