@@ -3,7 +3,6 @@
 import {execFile, execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {mkdir, writeFile} from 'node:fs/promises';
-import {createRequire} from 'node:module';
 import {join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {promisify} from 'node:util';
@@ -14,39 +13,9 @@ import {translateCompiledProgram} from './translate.mjs';
 
 export const directory = fileURLToPath(new URL('.', import.meta.url));
 const run = promisify(execFile);
-const ts = createRequire(new URL('../../../../packages/scratch-gui/package.json', import.meta.url))('typescript');
-const K = ts.SyntaxKind;
 export const runtimeUnits = Object.freeze(['core', 'host', 'images', 'input', 'media']);
 // The generated file holds the whole SDK. -O2 takes half as long again and gains little.
 export const programOptimization = () => process.env.BW_ARCADE_COMPILED_OPT || '-O1';
-
-/** Whether loading a source file does something, beyond declaring names and constants. */
-function runsCode (statements) {
-    const acts = node => ts.isCallExpression(node) || ts.isNewExpression(node) || ts.isTaggedTemplateExpression(node) ||
-        !ts.isFunctionLike(node) && Boolean(ts.forEachChild(node, acts));
-    return statements.some(node => {
-        if (node.modifiers?.some(({kind}) => kind === K.DeclareKeyword)) return false;
-        switch (node.kind) {
-        case K.EmptyStatement: case K.FunctionDeclaration: case K.ClassDeclaration: case K.InterfaceDeclaration:
-        case K.TypeAliasDeclaration: case K.EnumDeclaration: case K.ImportEqualsDeclaration: return false;
-        case K.ModuleDeclaration: {
-            let {body} = node;
-            while (body && ts.isModuleDeclaration(body)) ({body} = body);
-            return Boolean(body) && runsCode(body.statements);
-        }
-        case K.VariableStatement: return acts(node);
-        default: return true;
-        }
-    });
-}
-
-/** Whether a project's own sources start anything. A library alone is not a program. */
-export function hasEntryPoint (files) {
-    const {files: names = [], preferredEditor} = JSON.parse(files['pxt.json']);
-    if (preferredEditor === 'pyprj') return /^\s*[^\s#]/m.test(files['main.py'] || '');
-    return names.some(name => name.endsWith('.ts') && !/\.[dg]\.ts$/.test(name) && typeof files[name] === 'string' &&
-        runsCode(ts.createSourceFile(name, files[name], ts.ScriptTarget.ES5, true).statements));
-}
 
 /** Compile the runtime once; every program links the same objects. */
 export function compileCompiledRuntime (outputDirectory) {

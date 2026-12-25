@@ -8,9 +8,10 @@ import {join} from 'node:path';
 import test from 'node:test';
 import {fileURLToPath} from 'node:url';
 import {
-    buildCompiledProgram, compileCompiledRuntime, hasEntryPoint, translateArcadeProject
+    buildCompiledProgram, compileCompiledRuntime, translateArcadeProject
 } from '../scripts/probes/arcade-linux-aot/compiled/build.mjs';
 import {translateCompiledProgram} from '../scripts/probes/arcade-linux-aot/compiled/translate.mjs';
+import {hasEntryPoint, readArcadeProbeInput} from '../scripts/probes/arcade-linux-aot/project.mjs';
 
 const project = (main, more = {}, dependencies = {device: '*'}) => ({
     'pxt.json': JSON.stringify({name: 'compiled', dependencies, files: ['main.ts', ...Object.keys(more)]}),
@@ -35,6 +36,24 @@ test('A project of declarations alone has no entry point', () => {
     const python = main => ({'pxt.json': JSON.stringify({files: ['main.py'], preferredEditor: 'pyprj'}), 'main.py': main});
     assert.equal(hasEntryPoint(python('# notes only\n')), false);
     assert.equal(hasEntryPoint(python('scene.set_background_color(3)\n')), true);
+});
+
+test('The test files of the opened project are part of its program', async () => {
+    const library = demo => ({'main.ts': 'namespace tools {\n    export function twice (n: number) { return n * 2 }\n}', 'test.ts': demo,
+        'pxt.json': JSON.stringify({name: 'library', dependencies: {device: '*'}, files: ['main.ts'], testFiles: ['test.ts']})});
+    const demo = library('scene.setBackgroundColor(tools.twice(3))'), notes = library('// tests go here\n');
+    assert.equal(hasEntryPoint(demo), true);
+    assert.equal(hasEntryPoint(notes), false);
+    // The source lowerer reads production files only, so it must not build a different program.
+    const read = files => readArcadeProbeInput('/library/pxt.json', path => {
+        const name = path.slice('/library/'.length);
+        if (!Object.hasOwn(files, name)) throw new Error(`${name} is missing.`);
+        return files[name];
+    });
+    await assert.rejects(read(demo), /runs this project's test files too/);
+    assert.equal((await read(notes))['test.ts'], undefined);
+    const {'test.ts': _absent, ...missing} = demo;
+    assert.equal((await read(missing))['main.ts'], demo['main.ts']);
 });
 
 test('Text that is not a PXT program is refused', () => {
