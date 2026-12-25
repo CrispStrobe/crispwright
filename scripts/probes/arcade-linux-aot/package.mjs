@@ -43,7 +43,8 @@ const recordPredecessorPaths = [...inferredTypePredecessorPaths, 'lower-types.mj
 const inventoryPredecessorPaths = [...recordPredecessorPaths, 'lower-records.mjs'].sort();
 // Shared modules lie outside this directory. A test compares this list with the imports.
 export const compilerPaths = [...inventoryPredecessorPaths, 'compiler.mjs', 'extension-lock.json', 'extensions.mjs',
-    'lower-captures.mjs', 'lower-namespaces.mjs', 'lower-playables.mjs', 'lower-references.mjs', 'sdk-names.json',
+    'lower-captures.mjs', 'lower-dialog-fonts.mjs', 'lower-namespaces.mjs', 'lower-passes.mjs', 'lower-playables.mjs',
+    'lower-references.mjs', 'lower-tables.mjs', 'lower-unused.mjs', 'sdk-names.json',
     ...['animation-jres', 'arcade-animation-assets', 'arcade-assets', 'arcade-builtin-images', 'arcade-namespace-members',
         'asset-kind-lookup', 'extension-fetch', 'extension-licence', 'extensions-vendored', 'fixed-jres-images', 'pixel-image',
         'static-sdk-namespaces', 'tile-assets', 'ts-import'

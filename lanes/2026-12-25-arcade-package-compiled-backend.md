@@ -1,7 +1,7 @@
 # Native Arcade package: full compiler inventory and the compiled backend, 2026-12-25
 
 Claude (MakeCode completeness session) claims two steps on the Linux Arcade package
-from `7c8fc64f`. **Status: CLAIMED**
+from `7c8fc64f`. **Status: DONE**
 
 **1. `fix/arcade-package-inventory`**
 
@@ -23,3 +23,11 @@ from `7c8fc64f`. **Status: CLAIMED**
 
 Files: `scripts/probes/arcade-linux-aot/package*.mjs`, `scripts/native-app-linux.mjs`,
 `test/native-app-package/linux-*.test.mjs` and the package section of the runbook.
+
+**Result:** both steps are in one PR. A package is built from the program PXT compiles, and
+from the source when PXT refuses the project; `--backend` picks one and the manifest names
+it. Compiled packages carry the MakeCode licence notices and a layout of their own. The
+provider keeps version `1`, because its input did not change: a new host ABI,
+`brickwright-arcade-compiled-sdl2-v1`, marks compiled builds, and a build pinned to the older
+ABI still goes through the source lowerer. Earlier packages still verify. Advertised support
+stays experimental.

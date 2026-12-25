@@ -1,7 +1,7 @@
 # Asset download retries, gate shapes on every PR, and a smaller Arcade lowerer, 2026-12-24
 
 Claude (MakeCode completeness session) claims two small batches from `b0e6b2d9`.
-**Status: CLAIMED**
+**Status: DONE**
 
 **1. `fix/ci-retry-gate-shapes`**
 
@@ -19,3 +19,8 @@ Claude (MakeCode completeness session) claims two small batches from `b0e6b2d9`.
 
 - Move self-contained parts of `scripts/probes/arcade-linux-aot/lower.mjs` into modules
   beside it. Generated C stays byte-identical over the whole corpus.
+- **Result:** the dialog fonts, SDK tables, source edits before lowering and unused-code
+  checks are four modules now, and `lower.mjs` is 900 lines shorter. Old and new lowerer
+  gave the same output for all 1,183 corpus projects that reach it: 902 programs and 281
+  refusals. The rest of `lower.mjs` is one closure of about 8,200 lines, which needs a
+  different kind of change.
