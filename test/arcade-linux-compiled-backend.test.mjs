@@ -18,6 +18,7 @@ const project = (main, more = {}, dependencies = {device: '*'}) => ({
 });
 const probeReady = () => process.platform === 'linux' &&
     existsSync(new URL('../packages/scratch-gui/static/makecode/arcade/pxtworker.js', import.meta.url)) &&
+    // gate-shapes-allow: the build finds SDL the same way, and the Linux package job fails if a test skips.
     (process.env.BW_ARCADE_PROBE_SDL_PREFIX || spawnSync('pkg-config', ['--exists', 'sdl2']).status === 0);
 
 test('A project of declarations alone has no entry point', () => {
