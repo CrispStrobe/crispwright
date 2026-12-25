@@ -4154,7 +4154,12 @@ jobs:
         timeout-minutes: 8  # PROVISIONAL — 0 reading(s), fewer than 5; derived once 5 green runs exist (gen-gate-budgets.mjs)
         if: ${{ !cancelled() && steps.serve.outcome == 'success' && matrix.shard == 'heavy' }}
         run: |
-          node node_modules/cw-board/scripts/fetch-esp32s3-firmware-fixtures.mjs --out artifacts/esp32s3/m1-inputs
+          # The fetcher keeps verified files, so another attempt asks only for the rest.
+          for pause in 5 20 60 0; do
+            if node node_modules/cw-board/scripts/fetch-esp32s3-firmware-fixtures.mjs --out artifacts/esp32s3/m1-inputs; then break; fi
+            [ "$pause" != 0 ] || { echo "::error::firmware inputs did not download in 4 attempts"; exit 1; }
+            sleep "$pause"
+          done
           PROOF_URL=http://localhost:8617/ node scripts/verify-esp32s3-firmware-browser.mjs
       - name: Retain ESP32-S3 firmware browser evidence
         id: esp32s3_firmware_evidence
@@ -4170,7 +4175,12 @@ jobs:
         timeout-minutes: 8  # PROVISIONAL — 0 reading(s), fewer than 5; derived once 5 green runs exist (gen-gate-budgets.mjs)
         if: ${{ !cancelled() && steps.serve.outcome == 'success' && matrix.shard == 'heavy' }}
         run: |
-          node node_modules/cw-board/scripts/fetch-esp32s040-fixtures.mjs --out artifacts/esp32s040/inputs
+          # The fetcher does not retry, and its hosts answer HTTP 503 at times.
+          for pause in 5 20 60 0; do
+            if node node_modules/cw-board/scripts/fetch-esp32s040-fixtures.mjs --out artifacts/esp32s040/inputs; then break; fi
+            [ "$pause" != 0 ] || { echo "::error::firmware inputs did not download in 4 attempts"; exit 1; }
+            sleep "$pause"
+          done
           PROOF_URL=http://localhost:8617/ node scripts/verify-esp32s040-firmware-browser.mjs
       - name: Retain S040 placed-face browser evidence
         id: esp32s040_firmware_evidence
