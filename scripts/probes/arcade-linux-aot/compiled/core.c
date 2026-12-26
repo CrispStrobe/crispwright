@@ -90,8 +90,7 @@ void rt_add_root(V *slot) {
     extra_roots[extra_root_count++] = slot;
 }
 
-void rt_mark_obj(Obj *o) {
-    if (!o || o->mark || o->fixed || o->kind == K_FREE) return;
+static void mark_object(Obj *o) {
     o->mark = 1;
     if (o->kind == K_STRING || o->kind == K_BUFFER || o->kind == K_IMAGE) return;
     if (mark_count == mark_capacity) {
@@ -99,6 +98,10 @@ void rt_mark_obj(Obj *o) {
         mark_stack = grow(mark_stack, mark_capacity * sizeof(*mark_stack));
     }
     mark_stack[mark_count++] = o;
+}
+
+void rt_mark_obj(Obj *o) {
+    if (o && !o->mark && !o->fixed && o->kind != K_FREE) mark_object(o);
 }
 
 void rt_mark(V v) { if (is_obj(v)) rt_mark_obj(as_obj(v)); }
@@ -174,6 +177,8 @@ static void release(Obj *o) {
 static void mark_scheduler(void);
 
 static void collect(Frame *running, V r0) {
+    // Constants are not in this list; an allocated object that is fixed is a root.
+    for (Obj *o = objects; o; o = o->next) if (o->fixed && o->kind != K_FREE) mark_object(o);
     for (uint32_t i = 0; i < rt_program.global_count; i++) rt_mark(rt_program.globals[i]);
     for (uint32_t i = 0; i < extra_root_count; i++) rt_mark(*extra_roots[i]);
     rt_mark_obj((Obj *)running);
@@ -200,9 +205,14 @@ static void collect(Frame *running, V r0) {
     fresh_bytes = 0;
 }
 
+#ifdef RT_COLLECT_BYTES // a test build collects often, to find values nothing keeps
+#define COLLECT_DUE (fresh_bytes > RT_COLLECT_BYTES)
+#else
+#define COLLECT_DUE (fresh_bytes > (8u << 20) && fresh_bytes > live_bytes)
+#endif
 static unsigned collector_held; // fibers on the C stack whose values are not all in frames
 static inline void collect_if_due(Frame *running, V r0) {
-    if (fresh_bytes > (8u << 20) && fresh_bytes > live_bytes && !collector_held) collect(running, r0);
+    if (COLLECT_DUE && !collector_held) collect(running, r0);
 }
 
 // ---- strings ----
