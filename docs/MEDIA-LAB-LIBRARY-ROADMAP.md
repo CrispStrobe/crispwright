@@ -19,9 +19,11 @@ The seven manifests added since `0039e231` all have Machines routes in CrispWrig
 On 2026-12-26 the supplier’s OpenSE BASIC proof passed against CrispWright’s pinned
 cw-board commit `1723f353611c`. It typed arithmetic into the guest, loaded TAP and TZX,
 ran a keyboard edit, and reopened both SNA and Z80 snapshots in fresh machines.
-The Corsham Pascal-M check also verified the pinned ZIP and an offline repack and
-booted the Machines sample. The edited-source phase exceeded the local run budget.
-K-1013 and the rendered Controller paths were outside this run’s completed checks.
+The Corsham and K-1013 Pascal-M checks each verified the pinned ZIP and an
+offline repack, then booted the Machines sample to `Hello from Pascal!`.
+The Corsham edited-source phase exceeded the local run budget. These checks
+used the guest terminal code in Node. Rendered Controller paths still need
+verification on the app build.
 
 In Machines, a CPU with both launch paths offers **All paths**, **Circuits** and **Functional (fast)**. Circuits opens examples in the Circuit editor and includes firmware for the current board when available. Functional (fast) starts the virtual machine and opens its console or display in Controller. The Circuit firmware entry starts on Circuits when it has presets. For example, 8086 offers the wired blink board and the virtual CGA test under the same CPU. The available choices depend on the CPU and the firmware. A circuit can still contain functional chip models, and a virtual guest needs its own hardware qualification before it can run through a circuit.
 
