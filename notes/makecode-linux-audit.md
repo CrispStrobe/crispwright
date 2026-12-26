@@ -7,13 +7,25 @@ for the previous decisions and outstanding semantic details.
 
 ## Baseline and inputs
 
-The screen drawing batch follows `7f3fd8f4`. In its audit, 657 of 1,199 original
-cycle112 Arcade projects passed the Linux native smoke schedule. The other results
-were 171 lowering failures, 154 project or dependency failures, 208 empty programs,
-and 9 runtime failures. All project hashes and all 654 prior native frame-hash sets
-matched. The three new successes built with the pinned offline PXT compiler. The previous
-baseline was 654 at `7f3fd8f41f161f482c4b1d1bd6c7b32a1057bc53` (PR #2997). All nine
-runtime failures also stop with a null reference in pinned PXT.
+The [extension demo audit](../docs/ARCADE-LINUX-AOT-PROBE.md#demo-programs-of-extensions)
+at `afe5327ef7e3` (#3017) recorded 854 smoke passes among 1,199 archived
+projects. A further 25 linked but failed during execution. This establishes
+at least 879 Linux builds. The audit skipped 276 projects as empty and
+reported 36 lowering failures and eight project failures.
+
+The dependency startup check uses the files selected by pinned PXT. It looks
+for direct, top-level Arcade event registrations in GitHub packages, including
+transitive packages. It ignores asset packs, generated files, library namespaces
+and uncalled functions. Indirect registrations can still escape this check.
+Use the build-only audit to cover all inputs regardless of startup.
+
+In a focused follow-up, all 1,199 file maps matched the manifest. Of the 276
+skipped projects, 27 declared GitHub dependencies. Six contained game handlers.
+All six linked. Two passed the smoke schedule. `EzequielGaribotto/zomb` matched
+all 300 simulator frames, and `ARandomJuyOnGitHub/PHANTOMS-Personal` stopped
+on a missing sprite image in both engines during longer play. The other four
+also stopped in both engines. These are targeted results. Keep the last full
+report as the comparison baseline until the next complete run.
 
 Native reports a contact in a frame where no time has passed, one frame before PXT.
 No claim covers this yet.
@@ -25,11 +37,11 @@ No claim covers this yet.
   A readable copy of the exact manifest can sit beside it. The auditor resolves
   project paths relative to the manifest and checks the sorted file-map hash
   against each manifest entry.
-- Use `current.json` and `SHA256SUMS` from the last verified run under
-  `/mnt/storage/brickwright-corpora/native-linux-audit/2026-12-24-arcade-screen`.
-  If storage is unavailable, wait for the mount or regenerate the baseline at
-  the merged commit above in an isolated checkout with the same corpus and pins.
-  Record where the baseline came from.
+- Use the archived demo audit's `out/current.json` and verify it against
+  `SHA256SUMS`. Its SHA-256 is
+  `05183f7cf23666f50b0071cb43609b76ede1f753928065dfba645ace36168222`.
+  Alternatively regenerate the baseline at the merged commit above in an
+  isolated checkout with the same corpus and pins. Record its origin.
 - Use the checkout's pinned PXT compiler, static Arcade simulator and checked-in
   project adapters. Keep TypeScript and active Python project handling, entry
   points, companion assets, declared dependencies, and extension versions in
@@ -50,19 +62,25 @@ No claim covers this yet.
    toolchain, sources and corpus. First reproduce a few known project reports
    there, and reject any report with an `ENOENT` diagnostic. A missing input file
    otherwise looks like a lost pass.
-3. Run a lowering screen for fast triage or run the default command for native
-   build and smoke results. The screen does not compile or execute an ELF.
-   Match the mode, manifest and input schedule when comparing reports.
+3. Choose the audit that answers the question. The default counts smoke
+   passes and reports `nativeBuilds` for every linked program, including
+   runtime failures. Only compare smoke reports with the same manifest and
+   input schedule. Run the other modes separately as needed.
+
+   | Option | Evidence |
+   | --- | --- |
+   | `--screen` | Legacy source lowering, without a native build |
+   | `--screen --backend=compiled` | Pinned PXT and translation to C for every input, including libraries |
+   | `--build-only` | Compile and link each input through the compiled backend, without execution or source fallback. Count `build-passed` separately from smoke passes. |
 
    ```bash
    probe=scripts/probes/arcade-linux-aot
    # Set manifest, out, and baseline to paths on the VPS before running.
    export BW_ARCADE_PROBE_SDL_PREFIX=/tmp/bw-arcade-controller-sdl
    export BW_PXT_CLOCK_BROWSER_EXECUTABLE=/opt/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-linux64/chrome-headless-shell
-   node "$probe/audit-corpus.mjs" "$manifest" "$out/screen.json" --screen
    nice -n 8 node "$probe/audit-corpus.mjs" "$manifest" "$out/current.json" >"$out/audit.log" 2>&1
    node "$probe/compare-corpus.mjs" "$baseline" "$out/current.json" "$out/delta.json"
-   jq '{count, manifestSha256, commands, hashMismatches, native}' "$out/current.json"
+   jq '{count, manifestSha256, commands, hashMismatches, nativeBuilds, native}' "$out/current.json"
    jq '{newPasses, lostPasses, changedFrames}' "$out/delta.json"
    ```
 
@@ -71,7 +89,8 @@ No claim covers this yet.
    from the fixed startup/right/A/left/B/wait schedule. Each project has its
    own build directory, which the runner removes after sampling.
 4. For each new native pass, compile its unchanged file map with
-   `compile('arcade', files)` from `scripts/lib/pxt-node.mjs`. Write the project
+   `compile('arcade', files, lockedExtensionOptions)` from `scripts/lib/pxt-node.mjs`
+   with the offline options from the probe's `extensions.mjs`. Write the project
    path, input hash, success, diagnostics and `netAttempts` into a receipt.
    Require success and zero network attempts. Alternatively use
    `audit-corpus.mjs <subset.jsonl> <report.json> --pxt-passing` on a small

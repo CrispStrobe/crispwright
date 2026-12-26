@@ -5,12 +5,13 @@ import {fileURLToPath} from 'node:url';
 
 export const hostDirectory = dirname(fileURLToPath(import.meta.url));
 
-export function compilerConfig (runtimeDirectory = hostDirectory) {
+const output = (command, args) => execFileSync(command, args, {encoding: 'utf8'});
+
+export function compilerConfig (runtimeDirectory = hostDirectory, cc = process.env.BW_ARCADE_PROBE_CC || 'cc', run = output) {
     if (process.platform !== 'linux') throw new Error('This probe builds Linux executables.');
-    const cc = process.env.BW_ARCADE_PROBE_CC || 'cc';
     const prefix = process.env.BW_ARCADE_PROBE_SDL_PREFIX;
-    const sdlFlags = kind => execFileSync('pkg-config', [kind, 'sdl2'], {encoding: 'utf8'}).trim().split(/\s+/).filter(Boolean);
-    const triplet = prefix ? execFileSync(cc, ['-dumpmachine'], {encoding: 'utf8'}).trim() : '';
+    const sdlFlags = kind => run('pkg-config', [kind, 'sdl2']).trim().split(/\s+/).filter(Boolean);
+    const triplet = prefix ? run(cc, ['-dumpmachine']).trim() : '';
     // Debian places SDL's configuration header under its multiarch triplet.
     // Clang can report an additional vendor component in the equivalent target.
     const multiarch = triplet.replace(/-(?:pc|unknown)(?=-linux)/, '');
