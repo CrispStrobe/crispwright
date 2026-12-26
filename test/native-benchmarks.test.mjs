@@ -13,7 +13,7 @@ const {code} = babel.transformSync(readFileSync(file, 'utf8'), {filename: file.p
     babelrc: false, configFile: false, plugins: [gui.resolve('@babel/plugin-transform-modules-commonjs')]});
 const module = {exports: {}};
 new Function('require', 'module', 'exports', code)(local, module, module.exports);
-const {fetchAssets, verifyBytes, catalog, provenance} = module.exports;
+const {fetchAssets, verifyBytes, catalog, provenance, mediaCommit} = module.exports;
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 test('startup/terminal helpers remain byte-identical to their pinned media identities', () => {
     for (const [name, proof] of Object.entries(provenance.files)) {
@@ -29,6 +29,10 @@ test('corrupt bytes, sizes and arbitrary project IDs refuse execution admission'
 });
 test('HTTP error and cancellation remain errors, never cached accepted assets', async () => {
     await assert.rejects(fetchAssets('topbench', {cacheStorage: null, fetcher: async () => new Response('', {status: 503})}), /HTTP 503/);
+    const asked = [];
+    await assert.rejects(fetchAssets('topbench', {cacheStorage: null,
+        fetcher: async url => { asked.push(url); return new Response('', {status: 404}); }}), /HTTP 404/);
+    assert.equal(asked.length, 1, 'a missing file is not asked of the mirror');
     const controller = new AbortController(); controller.abort();
     await assert.rejects(fetchAssets('topbench', {signal: controller.signal, cacheStorage: null,
         fetcher: () => { throw Error('must not fetch'); }}), /Stopped/);
@@ -68,6 +72,19 @@ test('cache hits are rehashed; corruption refetches; storage refusal keeps hash 
         await fetchAssets('whetstone', {fetcher, cacheStorage: store}); assert.deepEqual(fetched, ['LICENSE']);
         await assert.rejects(fetchAssets('whetstone', {cacheStorage: {open: async () => {throw Error('denied');}},
             fetcher: async () => new Response('incorrect')}), /Byte count|SHA-256/);
+        // A refusing raw host falls back to jsDelivr for the same commit; the bytes are still hashed.
+        const hosts = [];
+        const busy = async url => {
+            hosts.push(new URL(url).host);
+            if (url.startsWith('https://raw.githubusercontent.com/')) return new Response('', {status: 503});
+            assert.ok(url.startsWith(`https://cdn.jsdelivr.net/gh/${provenance.repository}@${mediaCommit}/`), url);
+            return fetcher(url);
+        };
+        const result = await fetchAssets('whetstone', {fetcher: busy, cacheStorage: null});
+        assert.equal(Object.keys(result.files).length, 4);
+        assert.deepEqual([...new Set(hosts)], ['raw.githubusercontent.com', 'cdn.jsdelivr.net']);
+        await assert.rejects(fetchAssets('whetstone', {cacheStorage: null, fetcher: async url =>
+            url.includes('jsdelivr') ? new Response('incorrect') : Promise.reject(new TypeError('network'))}), /Byte count|SHA-256/);
     } finally {catalog.whetstone.files = original;}
 });
 

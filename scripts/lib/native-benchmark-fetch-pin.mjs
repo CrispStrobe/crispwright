@@ -10,8 +10,10 @@ export const NATIVE_BENCHMARK_ROOT = 'overlay/scratch-gui/src/lib/bw-native-benc
 // A change to that ordering must be reviewed, not silently reclassified.
 // RENAME-CW (reviewed): index.js changed only its two engine import specifiers,
 // from the old engine key to cw-board/..., when the package key was renamed; the ordering is unchanged.
+// MIRROR (reviewed): when the raw host answers 408, 429 or 5xx, or the request fails, index.js asks
+// jsDelivr for the same commit and path; verifyBytes still runs on those bytes before cache, notices or return.
 export const APPROVED_BENCHMARK_FILES = Object.freeze({
-    'index.js': '5c5fbca7f271651233cb443eb3fdaeee6cc71b54d9e9788c4b689f852b2501af',
+    'index.js': 'e1a7f527f04da471eb315d9fdf570ef00fa00bc29a0dfc982701e83c4073965f',
     'provenance.json': 'a8edcd3e46823eab98de85614e6251923a95aa71a03d68723ca368b0e56c8c95',
     'catalog.json': 'c39788c934ffcfb89e9878a942ca8ffe39254a276f62355ec2a5ed876c70c093'
 });
