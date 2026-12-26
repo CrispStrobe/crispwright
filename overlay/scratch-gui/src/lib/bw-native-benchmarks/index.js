@@ -4,14 +4,11 @@ import provenance from './provenance.json';
 import {initializeNativeDosClock, adaptNativeDosService, validateNativeCgaQueries} from './native-dos.mjs';
 import {collectBenchmarkOutput} from './benchmark-output.mjs';
 import {whetstoneResult} from './whetstone-result.mjs';
+import {fetchVerifiedRaw} from '../raw-mirror.js';
 
 export const mediaCommit = provenance.assetsCommit || provenance.commit;
 export {catalog, provenance};
 const base = `https://raw.githubusercontent.com/${provenance.repository}/${mediaCommit}/${provenance.base}/`;
-// GitHub's raw host can answer 429 or 5xx for minutes. jsDelivr serves the same
-// commit, and verifyBytes checks every file whoever sends it.
-const mirrorBase = `https://cdn.jsdelivr.net/gh/${provenance.repository}@${mediaCommit}/${provenance.base}/`;
-const passing = status => status === 408 || status === 429 || status >= 500;
 const decoder = new TextDecoder();
 const cancelled = signal => { if (signal?.aborted) throw new Error('Stopped; no accepted result.'); };
 export async function verifyBytes (bytes, expected, name) {
@@ -32,21 +29,18 @@ export async function fetchAssets (project, {signal, onNotice = () => {}, fetche
     const files = {}, notices = [];
     for (const [name, proof] of Object.entries(catalog[project].files)) {
         cancelled(signal);
-        const relative = `${catalog[project].directory || project}/${name}`;
-        const url = `${base}${relative}`;
+        const url = `${base}${catalog[project].directory || project}/${name}`;
         let bytes;
         try {
             const saved = await cache?.match(url);
             if (saved) bytes = await verifyBytes(new Uint8Array(await saved.arrayBuffer()), proof, name);
         } catch (_) { try { await cache?.delete(url); } catch (_) { /* optional cache */ } }
         if (!bytes) {
-            const options = {signal, credentials: 'omit', referrerPolicy: 'no-referrer'};
+            // verifyBytes checks every file, so the jsDelivr copy may answer when the raw host refuses.
             let response;
-            try { response = await fetcher(url, options); } catch (error) { cancelled(signal); response = null; }
-            if (!response || (!response.ok && passing(response.status))) {
-                cancelled(signal);
-                response = await fetcher(`${mirrorBase}${relative}`, options);
-            }
+            try {
+                response = await fetchVerifiedRaw(url, fetcher, {signal, credentials: 'omit', referrerPolicy: 'no-referrer'});
+            } catch (error) { cancelled(signal); throw error; }
             if (!response.ok) throw new Error(`Download ${name}: HTTP ${response.status}`);
             bytes = await verifyBytes(new Uint8Array(await response.arrayBuffer()), proof, name);
             try { await cache?.put(url, new Response(bytes)); } catch (_) { /* memory only */ }

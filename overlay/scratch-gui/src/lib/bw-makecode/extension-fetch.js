@@ -26,6 +26,7 @@
  * (repo, commit, file blobs, licence text, holder) so a second import is offline.
  */
 import {licenceOf, REDISTRIBUTABLE, decideLicence} from './extension-licence.js';
+import {fetchVerifiedRaw} from '../raw-mirror.js';
 
 export const RAW_BASE = 'https://raw.githubusercontent.com/';
 export const API_BASE = 'https://api.github.com/';
@@ -165,8 +166,10 @@ export async function fetchMakeCodeExtensions ({dependencies, target, table, fet
             reader.releaseLock();
         }
     };
-    const text = async (url, byteLimit, reason) => {
-        const res = await fetch(url);
+    // A file checked against the commit's tree may come from the jsDelivr copy.
+    const get = (url, verified) => verified ? fetchVerifiedRaw(url, fetch) : fetch(url);
+    const text = async (url, byteLimit, reason, verified = false) => {
+        const res = await get(url, verified);
         if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
         return readText(res, byteLimit, reason);
     };
@@ -214,7 +217,7 @@ export async function fetchMakeCodeExtensions ({dependencies, target, table, fet
             const sourceLimitReason = `its sources exceed ${limits.bytesPerExtension} bytes`;
             const manifest = await text(`${base}pxt.json`, Math.min(limits.bytesPerManifest, limits.bytesPerExtension),
                 limits.bytesPerManifest < limits.bytesPerExtension ?
-                    `its pxt.json exceeds ${limits.bytesPerManifest} bytes` : sourceLimitReason);
+                    `its pxt.json exceeds ${limits.bytesPerManifest} bytes` : sourceLimitReason, !!blobs);
             const pxtJson = manifest.content;
             await verify(`${base}pxt.json`, pxtJson);
             const cfg = JSON.parse(pxtJson);
@@ -234,7 +237,7 @@ export async function fetchMakeCodeExtensions ({dependencies, target, table, fet
                     excludedFiles.push({file: f, reason: 'dependency editor history is not compiler input'});
                     continue;
                 }
-                const source = await text(base + f, limits.bytesPerExtension - bytes, sourceLimitReason);
+                const source = await text(base + f, limits.bytesPerExtension - bytes, sourceLimitReason, !!blobs);
                 await verify(base + f, source.content);
                 files[f] = source.content;
                 bytes += source.bytes;
@@ -243,7 +246,7 @@ export async function fetchMakeCodeExtensions ({dependencies, target, table, fet
             // Monorepo packages often inherit the repository's root notice.
             for (const licenceBase of base === repositoryBase ? [base] : [base, repositoryBase]) {
                 for (const name of ['LICENSE', 'LICENSE.txt', 'LICENSE.md']) {
-                    const res = await fetch(licenceBase + name);
+                    const res = await get(licenceBase + name, !!blobs);
                     if (res.ok) {
                         licenceFile = name; licenceUrl = licenceBase + name;
                         const notice = await readText(res, limits.bytesPerLicence,

@@ -12,8 +12,9 @@ export const NATIVE_BENCHMARK_ROOT = 'overlay/scratch-gui/src/lib/bw-native-benc
 // from the old engine key to cw-board/..., when the package key was renamed; the ordering is unchanged.
 // MIRROR (reviewed): when the raw host answers 408, 429 or 5xx, or the request fails, index.js asks
 // jsDelivr for the same commit and path; verifyBytes still runs on those bytes before cache, notices or return.
+// SHARED MIRROR (reviewed): the fallback now comes from lib/raw-mirror.js (fetchVerifiedRaw); same order and checks.
 export const APPROVED_BENCHMARK_FILES = Object.freeze({
-    'index.js': 'e1a7f527f04da471eb315d9fdf570ef00fa00bc29a0dfc982701e83c4073965f',
+    'index.js': '8d4e5ef320a2d46501b606b53d6888d0ea5c86298e9600e2d4d29547cb217ea7',
     'provenance.json': 'a8edcd3e46823eab98de85614e6251923a95aa71a03d68723ca368b0e56c8c95',
     'catalog.json': 'c39788c934ffcfb89e9878a942ca8ffe39254a276f62355ec2a5ed876c70c093'
 });

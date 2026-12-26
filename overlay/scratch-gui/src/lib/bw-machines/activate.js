@@ -20,6 +20,7 @@ import {
     firstBootSlot, normalizeMachineConfig, rawFloppyGeometry, validateMachineConfig, usesWiredCircuit
 } from './machine-config.js';
 import {remoteMachineImagesAllowed} from '../distribution-policy.js';
+import {fetchVerifiedRaw} from '../raw-mirror.js';
 import {cpmFileName} from '../bw-debug/cpm-z80.js';
 
 /** Machine kind → debug-runner `targetKind`. Same grouping as debug-runner's
@@ -122,33 +123,12 @@ async function readImageBody(response, url, expected, signal) {
     return bytes;
 }
 
-// GitHub's raw host can answer 429 or 5xx for minutes. jsDelivr serves the same commit;
-// only an image with a sha256 pin may come from there, since the pin decides what is accepted.
-const RAW_COMMIT = /^https:\/\/raw\.githubusercontent\.com\/([^/]+\/[^/]+)\/([a-f0-9]{40})\/([^?#]+)$/;
-const mirrorUrl = (url, sha256) => sha256 && RAW_COMMIT.test(url) ?
-    url.replace(RAW_COMMIT, 'https://cdn.jsdelivr.net/gh/$1@$2/$3') : null;
-const passingStatus = status => status === 408 || status === 429 || status >= 500;
-
-async function fetchImage(url, sha256, signal) {
-    const get = from => globalThis.fetch(from, signal ? {signal} : undefined);
-    const mirror = mirrorUrl(url, sha256);
-    let response, failure;
-    try {
-        response = await get(url);
-    } catch (error) {
-        failure = error;
-    }
-    if (mirror && !signal?.aborted && (failure || (!response.ok && passingStatus(response.status)))) {
-        const copy = await get(mirror).catch(() => null);
-        if (copy?.ok) {
-            response?.body?.cancel().catch(() => {});
-            return copy;
-        }
-        copy?.body?.cancel().catch(() => {});
-    }
-    if (failure) throw failure;
-    return response;
-}
+// Only an image with a sha256 pin may come from the jsDelivr copy, since the pin decides what is accepted.
+const fetchImage = (url, sha256, signal) => {
+    const get = (from, options) => globalThis.fetch(from, options);
+    const options = signal ? {signal} : undefined;
+    return sha256 ? fetchVerifiedRaw(url, get, options) : get(url, options);
+};
 
 /**
  * Fetch and verify a machine image. The pin and byte extent belong to the
