@@ -33,13 +33,13 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: CrispStrobe/cw-board
-          ref: c4281df71a70bf55ab72931e79b7ace8872d9b27
+          ref: 49c12b224af48b1c5599841867ff0e594b6da04a
           path: board
           persist-credentials: false
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: CrispStrobe/cw-circuit-ui
-          ref: be19720691d64a0de163c97c0594321467d682e0
+          ref: d73f675cd4dec16032d4fd2672faef77de928b09
           path: circuit-ui
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
@@ -53,8 +53,8 @@ jobs:
           evidence="$RUNNER_TEMP/freedos-circuits-evidence"
           mkdir "$evidence"
           test "$(git -C app rev-parse HEAD)" = "$BW_EXPECTED_HEAD"
-          test "$(git -C board rev-parse HEAD)" = c4281df71a70bf55ab72931e79b7ace8872d9b27
-          test "$(git -C circuit-ui rev-parse HEAD)" = be19720691d64a0de163c97c0594321467d682e0
+          test "$(git -C board rev-parse HEAD)" = 49c12b224af48b1c5599841867ff0e594b6da04a
+          test "$(git -C circuit-ui rev-parse HEAD)" = d73f675cd4dec16032d4fd2672faef77de928b09
           test -z "$(git -C app status --porcelain)"
           test "$(node --version)" = v22.23.3
           cd app
@@ -133,8 +133,8 @@ jobs:
           assert.equal(manifest.commit,process.env.BW_EXPECTED_HEAD.slice(0,7),'same-head app build');
           assert.equal(source.probeHead,process.env.BW_EXPECTED_HEAD,'same-head probe');
           assert.equal(sha(readFileSync(join(evidence,'circuit-probe.mjs'))),source.generatedSha256);
-          assert.equal(pins['cw-board'],'c4281df71a70bf55ab72931e79b7ace8872d9b27');
-          assert.equal(pins['cw-circuit-ui'],'be19720691d64a0de163c97c0594321467d682e0');
+          assert.equal(pins['cw-board'],'49c12b224af48b1c5599841867ff0e594b6da04a');
+          assert.equal(pins['cw-circuit-ui'],'d73f675cd4dec16032d4fd2672faef77de928b09');
           console.log(JSON.stringify({schema:'brickwright-lite.i80386-freedos-circuits-admission.v2',
             appHead:process.env.BW_EXPECTED_HEAD,buildManifestCommit:manifest.commit,
             probeHead:source.probeHead,probeSha256:source.generatedSha256,
