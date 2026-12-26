@@ -104,6 +104,7 @@ static inline V v_num(double d) { V v; memcpy(&v, &d, 8); return v; }
 static inline V v_int(int64_t i) { return v_num((double)i); }
 static inline V v_bool(bool b) { return b ? TRUEV : FALSEV; }
 static inline V v_obj(const void *o) { return V_OBJECT | (V)(uintptr_t)o; }
+#define RT_INLINE static inline __attribute__((always_inline)) // reads every game makes all the time
 static inline bool is_num(V v) { return v < V_SPECIAL; }
 static inline bool is_obj(V v) { return v >= V_OBJECT; }
 static inline double as_num(V v) { double d; memcpy(&d, &v, 8); return d; }
@@ -164,7 +165,7 @@ static inline int32_t js_int_d(double d) {
 static inline int32_t js_int(V v) { return js_int_d(js_num(v)); }
 static inline uint32_t js_uint(V v) { return (uint32_t)js_int(v); }
 bool js_truthy_slow(V v);
-static inline bool js_truthy(V v) {
+RT_INLINE bool js_truthy(V v) {
     if (is_num(v)) { const double d = as_num(v); return d != 0 && d == d; }
     if (v < V_OBJECT) return v == TRUEV;
     return as_obj(v)->kind != K_STRING || as_str(v)->len != 0;
@@ -172,7 +173,7 @@ static inline bool js_truthy(V v) {
 bool js_strict_slow(V a, V b);
 static inline bool js_strict(V a, V b) {
     if (is_num(a) && is_num(b)) return as_num(a) == as_num(b);
-    return a == b || (is_obj(a) && is_obj(b) && js_strict_slow(a, b));
+    return a == b || (is_str(a) && is_str(b) && js_strict_slow(a, b));
 }
 bool js_loose_slow(V a, V b);
 static inline bool js_loose(V a, V b) {
@@ -213,7 +214,7 @@ static inline V js_neg(V a) { return v_num(-js_num(a)); }
 static inline V js_plus(V a) { return v_num(js_num(a)); }
 
 // ---- records and vtables ----
-static inline V rec_get(V o, uint32_t sym) {
+RT_INLINE V rec_get(V o, uint32_t sym) {
     if (!is_kind(o, K_RECORD)) rt_no_property(is_nullish(o) ? o : UNDEF, is_nullish(o) ? "fields" : "field");
     const Record *r = as_rec(o);
     const VTableIndex *index = r->vt->index;
@@ -357,13 +358,13 @@ static inline V arr_length(V a) {
     if (!is_kind(a, K_ARRAY)) rt_failed_cast(a, "Array");
     return v_int(as_arr(a)->len);
 }
-static inline bool arr_has(V a, V i) { // an item number inside the array
+RT_INLINE bool arr_has(V a, V i) { // an item number inside the array
     if (!is_kind(a, K_ARRAY) || !is_num(i)) return false;
     const double d = as_num(i);
     return d >= 0 && d < as_arr(a)->len && (uint32_t)d == d;
 }
 V arr_get_slow(V a, V i);
-static inline V arr_get(V a, V i) {
+RT_INLINE V arr_get(V a, V i) {
     return arr_has(a, i) ? as_arr(a)->d[(uint32_t)as_num(i)] : arr_get_slow(a, i);
 }
 V arr_set_slow(V a, V i, V v);
