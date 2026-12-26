@@ -1,8 +1,27 @@
 # Media lab in Machines
 
-Media Lab main has 57 `brickwright-media.json` catalog files at `0039e231063a1cb922e45253dff2bff9701b3d91`. This count includes upstream manifests that still need a CrispWright launch path. Each entry needs an exact artifact or a reproducible build, a reviewed redistribution licence, a compatible machine and a guest-output check through its ordinary UI. A program can appear under its host CPU without being presented as a bootable operating system. The library fetches reviewed media on demand. ROMs with unclear redistribution terms stay out of its downloadable entries.
+The reviewed Media Lab tree contains 64 `brickwright-media.json` files at `acad5702f8fe1234807caedf4e784ad5762138d0`. That count includes upstream manifests that still need a CrispWright launch path. Each entry needs an exact artifact or a reproducible build, a reviewed redistribution licence, a compatible machine and a guest-output check through its ordinary UI. A program can appear under its host CPU without being presented as a bootable operating system. The library fetches reviewed media on demand. ROMs with unclear redistribution terms stay out of its downloadable entries.
 
-[Media-lab projects at the reviewed revision](https://github.com/CrispStrobe/brickwright-media-lab/tree/0039e231063a1cb922e45253dff2bff9701b3d91/projects) · [Candidate ledger at that revision](https://github.com/CrispStrobe/brickwright-media-lab/blob/0039e231063a1cb922e45253dff2bff9701b3d91/docs/CANDIDATES.md)
+[Media Lab projects at the reviewed revision](https://github.com/CrispStrobe/brickwright-media-lab/tree/acad5702f8fe1234807caedf4e784ad5762138d0/projects) · [Candidate ledger at that revision](https://github.com/CrispStrobe/brickwright-media-lab/blob/acad5702f8fe1234807caedf4e784ad5762138d0/docs/CANDIDATES.md)
+
+The seven manifests added since `0039e231` all have Machines routes in CrispWright `e18677721f3b`.
+
+| Media Lab manifest | Existing Machines route |
+| --- | --- |
+| `amb-reader` | 8086 → AMB Reader |
+| `microweb-offline` | 8086 → MicroWeb |
+| `opense-basic` | ZX Spectrum 48K → OpenSE BASIC 3.2.1 |
+| `pico-logo-rp2040` | RP2040 → Pico Logo |
+| `steamboat-willie` | 6502 → Steamboat Willie, Original and Extra BW |
+| `tinyasm-xt` | 8086 → TinyASM |
+| `uhex` | 8086 and 80386 → uHex |
+
+On 2026-12-26 the supplier’s OpenSE BASIC proof passed against CrispWright’s pinned
+cw-board commit `1723f353611c`. It typed arithmetic into the guest, loaded TAP and TZX,
+ran a keyboard edit, and reopened both SNA and Z80 snapshots in fresh machines.
+The Corsham Pascal-M check also verified the pinned ZIP and an offline repack and
+booted the Machines sample. The edited-source phase exceeded the local run budget.
+K-1013 and the rendered Controller paths were outside this run’s completed checks.
 
 In Machines, a CPU with both launch paths offers **All paths**, **Circuits** and **Functional (fast)**. Circuits opens examples in the Circuit editor and includes firmware for the current board when available. Functional (fast) starts the virtual machine and opens its console or display in Controller. The Circuit firmware entry starts on Circuits when it has presets. For example, 8086 offers the wired blink board and the virtual CGA test under the same CPU. The available choices depend on the CPU and the firmware. A circuit can still contain functional chip models, and a virtual guest needs its own hardware qualification before it can run through a circuit.
 
