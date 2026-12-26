@@ -1,5 +1,5 @@
-import { a as ve, s as me, t, i as Qa, n as Ae, c as ta, b as Ga, d as Xa, e as $a, g as za, f as Ka, h as wa, k as Ja, an as Za, p as _a, A as qa, D as Ya, j as et, l as at, K as tt, L as nt, m as ft, o as st, q as dt, r as ct, u as bt, w as ot, x as rt, y as it, z as ut, B as ht, C as pt, E as lt, F as mt, G as yt, H as kt, I as wt, J as St, M as gt, N as Mt, O as Tt, P as Pt, Q as Ct, R as At, S as Bt, T as Ft, U as Et, V as Dt, W as Rt, X as Lt, Y as It, Z as vt, _ as jt, $ as xt, a0 as Nt, a1 as Ot, a2 as Ht, a3 as Ut, a4 as Vt, a5 as Wt, a6 as Qt, a7 as Gt, a8 as Xt, a9 as $t, aa as zt, ab as Kt, ac as Jt, ad as Zt, ae as _t, af as qt, ag as Yt, ah as e2, ai as a2, aj as t2, ak as n2, al as f2, am as s2 } from "./sdk-LROEc62a.js";
-async function d2(n, f) {
+import { b as ve, s as me, t, i as Ga, n as Ae, d as na, e as Xa, f as $a, g as za, h as Ka, j as Ja, k as Sa, l as Za, at as _a, p as qa, A as Ya, D as et, m as at, o as tt, G as nt, K as ft, L as st, q as dt, r as ct, u as bt, w as ot, x as rt, y as it, z as ut, B as ht, C as pt, E as lt, F as mt, H as yt, I as kt, J as wt, M as St, N as gt, O as Mt, P as Tt, Q as Pt, R as Ct, S as At, T as Bt, U as Ft, V as Et, W as Dt, X as Rt, Y as Lt, Z as It, _ as vt, $ as jt, a0 as xt, a1 as Nt, a2 as Ot, a3 as Ht, a4 as Ut, a5 as Vt, a6 as Wt, a7 as Qt, a8 as Gt, a9 as Xt, aa as $t, ab as zt, ac as Kt, ad as Jt, ae as Zt, af as _t, ag as qt, ah as Yt, ai as e2, aj as a2, ak as t2, al as n2, am as f2, an as s2, ao as d2, ap as c2, aq as b2, ar as o2, as as r2 } from "./sdk-CvmZCy4v.js";
+async function i2(n, f) {
   if (!n.body)
     throw new Error("Model library response has no readable body.");
   const a = n.body.getReader(), b = [];
@@ -25,7 +25,7 @@ async function d2(n, f) {
     i.set(p, h), h += p.length;
   return i;
 }
-const c2 = (n) => {
+const u2 = (n) => {
   try {
     const f = new URL(n);
     return f.protocol === "https:" && !f.username && !f.password;
@@ -33,7 +33,7 @@ const c2 = (n) => {
     return !1;
   }
 };
-async function b2(n, f, a) {
+async function h2(n, f, a) {
   const b = ve(n);
   if (!b.valid)
     throw new Error(`Invalid model library catalogue: ${b.errors.join(" ")}`);
@@ -68,10 +68,10 @@ async function b2(n, f, a) {
   if (!k)
     throw new Error("Model library fetching is unavailable.");
   const r = await k(h.url, { credentials: "omit", mode: "cors", redirect: "error", cache: "no-store", signal: a.signal });
-  if (!r.ok || r.url && !c2(r.url))
+  if (!r.ok || r.url && !u2(r.url))
     throw r.body?.cancel().catch(() => {
     }), new Error("Model library download failed or redirected to an unsafe URL.");
-  const l = await d2(r, h.bytes);
+  const l = await i2(r, h.bytes);
   if (a.signal?.throwIfAborted(), !await o(l))
     throw new Error("Model library file size or SHA-256 mismatch.");
   let P = !1;
@@ -81,10 +81,10 @@ async function b2(n, f, a) {
   }
   return { bytes: l, source: "network", cached: P };
 }
-const o2 = "crispcad-kcad-catalog", r2 = "crispcad-kcad-catalog-kit", i2 = "https://github.com/CrispStrobe/crispcad-kernel-lab", Be = Object.freeze({ catalogBytes: 4 << 20, kitBytes: 4 << 20, spriteBytes: 1 << 20, models: 5e3, kits: 200, params: 32 }), ue = (n) => !!n && typeof n == "object" && !Array.isArray(n), Le = (n, f = 4096) => typeof n == "string" && n.length > 0 && n.length <= f, ea = (n) => typeof n == "string" && /^[a-z0-9][a-z0-9-]{0,79}$/.test(n), Ie = (n) => typeof n == "string" && /^[a-f0-9]{64}$/.test(n), u2 = (n) => typeof n == "string" && /^[a-f0-9]{40}$/.test(n), la = (n, f, a) => typeof n == "string" && new RegExp(`^${f}/[a-z0-9][a-z0-9-]{0,79}\\.${a.replace(".", "\\.")}$`).test(n), Sa = (n) => typeof n == "string" && /^#[0-9a-fA-F]{6}$/.test(n), re = (n) => {
+const p2 = "crispcad-kcad-catalog", l2 = "crispcad-kcad-catalog-kit", m2 = "https://github.com/CrispStrobe/crispcad-kernel-lab", Be = Object.freeze({ catalogBytes: 4 << 20, kitBytes: 4 << 20, spriteBytes: 1 << 20, models: 5e3, kits: 200, params: 32 }), ue = (n) => !!n && typeof n == "object" && !Array.isArray(n), Le = (n, f = 4096) => typeof n == "string" && n.length > 0 && n.length <= f, aa = (n) => typeof n == "string" && /^[a-z0-9][a-z0-9-]{0,79}$/.test(n), Ie = (n) => typeof n == "string" && /^[a-f0-9]{64}$/.test(n), y2 = (n) => typeof n == "string" && /^[a-f0-9]{40}$/.test(n), ma = (n, f, a) => typeof n == "string" && new RegExp(`^${f}/[a-z0-9][a-z0-9-]{0,79}\\.${a.replace(".", "\\.")}$`).test(n), ga = (n) => typeof n == "string" && /^#[0-9a-fA-F]{6}$/.test(n), re = (n) => {
   throw new Error(t`Invalid model catalog: ${n}`);
 };
-async function h2(n, f) {
+async function k2(n, f) {
   let a = n;
   if (a.length >= 2 && a[0] === 31 && a[1] === 139) {
     if (typeof DecompressionStream != "function")
@@ -108,8 +108,8 @@ async function h2(n, f) {
     throw new Error(t("Model catalog file exceeds its size limit"));
   return new TextDecoder("utf-8", { fatal: !0 }).decode(a);
 }
-async function ga(n, f, a) {
-  const b = await h2(n, f);
+async function Ma(n, f, a) {
+  const b = await k2(n, f);
   if (a !== void 0 && await me(new TextEncoder().encode(b)) !== a)
     throw new Error(t("Model catalog file does not match its SHA-256"));
   try {
@@ -118,52 +118,52 @@ async function ga(n, f, a) {
     return re("JSON");
   }
 }
-function p2(n) {
-  if (!ue(n) || n.format !== o2 || n.version !== 1)
+function w2(n) {
+  if (!ue(n) || n.format !== p2 || n.version !== 1)
     return re("format or version");
   const f = n.source;
-  (!ue(f) || f.repository !== i2 || !u2(f.commit) || !/^\d{4}-\d{2}-\d{2}$/.test(String(f.committedOn)) || !Ie(f.indexSha256)) && re("source"), n.licence !== "CC0-1.0" && re("licence"), (!Array.isArray(n.kits) || n.kits.length > Be.kits || !Array.isArray(n.models) || n.models.length > Be.models) && re("kit or model list");
+  (!ue(f) || f.repository !== m2 || !y2(f.commit) || !/^\d{4}-\d{2}-\d{2}$/.test(String(f.committedOn)) || !Ie(f.indexSha256)) && re("source"), n.licence !== "CC0-1.0" && re("licence"), (!Array.isArray(n.kits) || n.kits.length > Be.kits || !Array.isArray(n.models) || n.models.length > Be.models) && re("kit or model list");
   const a = /* @__PURE__ */ new Set();
   for (const d of n.kits) {
-    (!ue(d) || !ea(d.id) || a.has(d.id) || !Le(d.title, 200) || typeof d.description != "string" || !Number.isSafeInteger(d.models)) && re("kit");
+    (!ue(d) || !aa(d.id) || a.has(d.id) || !Le(d.title, 200) || typeof d.description != "string" || !Number.isSafeInteger(d.models)) && re("kit");
     const i = d;
-    (!ue(i.bundle) || !la(i.bundle.file, "kits", "json.gz") || !Ie(i.bundle.sha256) || !ue(i.thumbnails) || !la(i.thumbnails.file, "thumbs", "webp") || !Ie(i.thumbnails.sha256) || !Number.isSafeInteger(i.thumbnails.columns) || i.thumbnails.columns < 1 || !Number.isSafeInteger(i.thumbnails.rows) || i.thumbnails.rows < 1) && re(`kit ${i.id} files`), a.add(i.id);
+    (!ue(i.bundle) || !ma(i.bundle.file, "kits", "json.gz") || !Ie(i.bundle.sha256) || !ue(i.thumbnails) || !ma(i.thumbnails.file, "thumbs", "webp") || !Ie(i.thumbnails.sha256) || !Number.isSafeInteger(i.thumbnails.columns) || i.thumbnails.columns < 1 || !Number.isSafeInteger(i.thumbnails.rows) || i.thumbnails.rows < 1) && re(`kit ${i.id} files`), a.add(i.id);
   }
   const b = /* @__PURE__ */ new Set();
   for (const d of n.models)
-    (!ue(d) || !ea(d.id) || !a.has(d.kit) || b.has(`${d.kit}/${d.id}`) || !Le(d.title, 200) || typeof d.description != "string" || d.description.length > 4096 || !Array.isArray(d.tags) || !d.tags.every((i) => Le(i, 80)) || !["converted", "partial", "refused"].includes(d.status) || !Number.isSafeInteger(d.parts) || !Number.isSafeInteger(d.tile) || d.tile < 0) && re("model"), b.add(`${d.kit}/${d.id}`);
+    (!ue(d) || !aa(d.id) || !a.has(d.kit) || b.has(`${d.kit}/${d.id}`) || !Le(d.title, 200) || typeof d.description != "string" || d.description.length > 4096 || !Array.isArray(d.tags) || !d.tags.every((i) => Le(i, 80)) || !["converted", "partial", "refused"].includes(d.status) || !Number.isSafeInteger(d.parts) || !Number.isSafeInteger(d.tile) || d.tile < 0) && re("model"), b.add(`${d.kit}/${d.id}`);
   return n;
 }
-function l2(n, f, a) {
-  if (!ue(n) || n.format !== r2 || n.version !== 1 || n.kit !== f || n.commit !== a || !Array.isArray(n.models))
+function S2(n, f, a) {
+  if (!ue(n) || n.format !== l2 || n.version !== 1 || n.kit !== f || n.commit !== a || !Array.isArray(n.models))
     return re(`kit ${f}`);
   for (const b of n.models) {
-    (!ue(b) || !ea(b.id) || typeof b.path != "string" || !b.path.startsWith(`catalog/kits/${f}/`) || !Ie(b.sourceSha256) || !Number.isSafeInteger(b.sourceBytes) || !Le(b.script, 65536) || !Ie(b.scriptSha256) || !Array.isArray(b.params) || b.params.length > Be.params || !ue(b.presets)) && re(`kit ${f} model`);
+    (!ue(b) || !aa(b.id) || typeof b.path != "string" || !b.path.startsWith(`catalog/kits/${f}/`) || !Ie(b.sourceSha256) || !Number.isSafeInteger(b.sourceBytes) || !Le(b.script, 65536) || !Ie(b.scriptSha256) || !Array.isArray(b.params) || b.params.length > Be.params || !ue(b.presets)) && re(`kit ${f} model`);
     for (const d of b.params)
-      ue(d) && typeof d.name == "string" && /^[A-Za-z_$][\w$]{0,63}$/.test(d.name) && Le(d.label, 200) && (d.type === "number" ? [d.default, d.min, d.max, d.step].every((h) => typeof h == "number" && Number.isFinite(h)) : d.type === "color" ? Sa(d.default) : d.type === "choice" ? Array.isArray(d.choices) && d.choices.every((h) => typeof h == "string") && d.choices.includes(d.default) : d.type === "boolean" && typeof d.default == "boolean") || re(`kit ${f} parameter`);
+      ue(d) && typeof d.name == "string" && /^[A-Za-z_$][\w$]{0,63}$/.test(d.name) && Le(d.label, 200) && (d.type === "number" ? [d.default, d.min, d.max, d.step].every((h) => typeof h == "number" && Number.isFinite(h)) : d.type === "color" ? ga(d.default) : d.type === "choice" ? Array.isArray(d.choices) && d.choices.every((h) => typeof h == "string") && d.choices.includes(d.default) : d.type === "boolean" && typeof d.default == "boolean") || re(`kit ${f} parameter`);
   }
   return n;
 }
-async function m2(n) {
-  return p2(await ga(n, Be.catalogBytes));
+async function g2(n) {
+  return w2(await Ma(n, Be.catalogBytes));
 }
-async function y2(n, f, a) {
+async function M2(n, f, a) {
   const b = n.kits.find((d) => d.id === f);
   if (!b)
     throw new Error(t`Unknown model catalog kit ${f}`);
-  return l2(await ga(a, Be.kitBytes, b.bundle.sha256), f, n.source.commit);
+  return S2(await Ma(a, Be.kitBytes, b.bundle.sha256), f, n.source.commit);
 }
-async function k2(n, f, a) {
+async function T2(n, f, a) {
   const b = n.kits.find((d) => d.id === f);
   if (!b)
     throw new Error(t`Unknown model catalog kit ${f}`);
   if (a.length > Be.spriteBytes || await me(a) !== b.thumbnails.sha256)
     throw new Error(t("Model catalog file does not match its SHA-256"));
 }
-function Ma(n, f, a = {}) {
+function Ta(n, f, a = {}) {
   const b = {}, d = new Map(n.params.map((h) => [h.name, h])), i = (h, p) => {
     const o = d.get(h);
-    o && (o.type === "number" && typeof p == "number" && Number.isFinite(p) ? b[h] = Math.min(o.max, Math.max(o.min, p)) : o.type === "color" && Sa(p) ? b[h] = p.toLowerCase() : (o.type === "choice" && typeof p == "string" && o.choices.includes(p) || o.type === "boolean" && typeof p == "boolean") && (b[h] = p));
+    o && (o.type === "number" && typeof p == "number" && Number.isFinite(p) ? b[h] = Math.min(o.max, Math.max(o.min, p)) : o.type === "color" && ga(p) ? b[h] = p.toLowerCase() : (o.type === "choice" && typeof p == "string" && o.choices.includes(p) || o.type === "boolean" && typeof p == "boolean") && (b[h] = p));
   };
   for (const h of n.params)
     b[h.name] = h.default;
@@ -178,15 +178,15 @@ function Ma(n, f, a = {}) {
     i(h, p);
   return b;
 }
-async function w2(n, f) {
+async function P2(n, f) {
   if (await me(new TextEncoder().encode(n.script)) !== n.scriptSha256)
     throw new Error(t("Model catalog file does not match its SHA-256"));
-  const a = Qa(n.script, f);
+  const a = Ga(n.script, f);
   if (a.license !== "CC0-1.0")
     throw new Error(t`kernelCAD content licence ${a.license} is not accepted; only CC0-1.0 and MIT models can be imported`);
   return a;
 }
-function Ta(n, f, a) {
+function Pa(n, f, a) {
   const { commit: b, committedOn: d, repository: i } = n.source, h = n.kits.find((o) => o.id === f.kit), p = `${i}/blob/${b}/${a.path}`;
   return {
     id: `kcad-${f.kit}-${f.id}`.slice(0, 96),
@@ -210,8 +210,8 @@ function Ta(n, f, a) {
     conversion: { sourceUnits: "mm", unitAssumption: "Catalog models are authored in millimetres with Z up.", sourceUpAxis: "Z", toMillimetresZUp: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1] }
   };
 }
-const Pa = "brickwright-stl-quality/1", le = 16 * 1024 * 1024, Te = 83333, Ye = "[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?", S2 = new RegExp(`^(${Ye})\\s+(${Ye})\\s+(${Ye})$`);
-function Ca(n) {
+const Ca = "brickwright-stl-quality/1", le = 16 * 1024 * 1024, Te = 83333, ea = "[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?", C2 = new RegExp(`^(${ea})\\s+(${ea})\\s+(${ea})$`);
+function Aa(n) {
   const f = new DataView(n.buffer, n.byteOffset, n.byteLength), a = n.length >= 84 ? f.getUint32(80, !0) : 0;
   if (a && n.length === 84 + a * 50) {
     if (a > Te)
@@ -231,7 +231,7 @@ function Ca(n) {
   if (!/^solid(?:\s.*)?$/i.test(d[i++] ?? ""))
     throw new Error("Invalid STL header or binary length.");
   const h = [], p = (o) => {
-    const y = d[i++] ?? "", k = o.exec(y), r = k && S2.exec(y.slice(k[0].length));
+    const y = d[i++] ?? "", k = o.exec(y), r = k && C2.exec(y.slice(k[0].length));
     if (!r)
       throw new Error("Invalid ASCII STL facet.");
     const l = r.slice(1).map(Number);
@@ -253,7 +253,7 @@ function Ca(n) {
     throw new Error("Incomplete STL or trailing data.");
   return h;
 }
-async function Aa(n, f) {
+async function Ba(n, f) {
   const a = Array.from(f.toMillimetresZUp), b = f.checkedOn, d = f.maxTriangles ?? Te, i = f.maxExtentMm ?? 1e3, h = a[0] * (a[5] * a[10] - a[9] * a[6]) - a[4] * (a[1] * a[10] - a[9] * a[2]) + a[8] * (a[1] * a[6] - a[5] * a[2]);
   if (a.length !== 16 || !a.every(Number.isFinite) || a[3] !== 0 || a[7] !== 0 || a[11] !== 0 || a[15] !== 1 || !Number.isFinite(h) || h === 0)
     throw new Error("An invertible source-to-mm affine conversion is required.");
@@ -265,7 +265,7 @@ async function Aa(n, f) {
     throw new Error("STL exceeds the 16 MiB analysis budget.");
   const p = new Uint8Array(n), o = {
     fileSha256: await me(p),
-    toolVersion: Pa,
+    toolVersion: Ca,
     checkedOn: b,
     policy: { maxTriangles: d, maxExtentMm: i, toMillimetresZUp: a, maxAnalysisBytes: le, maxAnalysisTriangles: Te },
     checks: { parseable: "unchecked", closedPositiveVolume: "unchecked", withinSizeLimits: "unchecked", withinTriangleLimits: "unchecked" },
@@ -273,7 +273,7 @@ async function Aa(n, f) {
   };
   let y;
   try {
-    y = Ca(p);
+    y = Aa(p);
   } catch (w) {
     const m = w instanceof Error ? w.message : "STL parse failed.";
     return m.includes("budget exceeded") ? o.checks.withinTriangleLimits = "fail" : o.checks.parseable = "fail", o.diagnostics.push(m), o;
@@ -332,7 +332,7 @@ async function Aa(n, f) {
     withinTriangleLimits: o.checks.withinTriangleLimits === "pass"
   }), o;
 }
-async function aa(n, f, a, b, d) {
+async function ta(n, f, a, b, d) {
   d.signal?.throwIfAborted();
   const i = d.signal, h = n.state, p = ve(f);
   if (!p.valid)
@@ -364,11 +364,11 @@ async function aa(n, f, a, b, d) {
   const w = new Uint8Array(b);
   if (await me(w) !== k.sha256)
     throw new Error("Model library file size or SHA-256 mismatch.");
-  const m = await Aa(w, { toMillimetresZUp: P, checkedOn: C, maxTriangles: $, maxExtentMm: V });
+  const m = await Ba(w, { toMillimetresZUp: P, checkedOn: C, maxTriangles: $, maxExtentMm: V });
   if (!Object.values(m.checks).every((A) => A === "pass"))
     throw new Error(`Selected STL failed fresh quality screening. ${m.diagnostics.join(" ")}`);
   i?.throwIfAborted();
-  const L = Ca(w), F = [];
+  const L = Aa(w), F = [];
   for (let A = 0; A < L.length; A += 3) {
     const [H, Q, j] = L.slice(A, A + 3);
     for (let _ = 0; _ < 3; _++)
@@ -380,12 +380,12 @@ async function aa(n, f, a, b, d) {
       kind: "mesh",
       name: o.title,
       color: "#eea52b",
-      transform: wa(),
+      transform: Sa(),
       positions: F,
       indices: Array.from({ length: F.length / 3 }, (A, H) => H),
       provenance: [O]
     }
-  }, provenance: { version: 1, records: [{ id: O, asset: o, selectedFile: k, modificationNotes: E }] } }, S = ta(h.document);
+  }, provenance: { version: 1, records: [{ id: O, asset: o, selectedFile: k, modificationNotes: E }] } }, S = na(h.document);
   try {
     S.insert(D, [0, 0, 0], { label: "Insert library model" });
     const H = (await R(S.state.document)).bodies.find((Q) => Q.id === S.state.selection[0]);
@@ -400,7 +400,7 @@ async function aa(n, f, a, b, d) {
     throw new Error("Project changed during model library insertion; retry against the current revision.");
   return n.insert(D, [0, 0, 0], { label: "Insert library model" }), m;
 }
-async function Ba(n, f, a, b, d) {
+async function Fa(n, f, a, b, d) {
   d.signal?.throwIfAborted();
   const i = n.state, h = d.signal, p = d.evaluate, o = d.modificationNotes;
   if (typeof o != "string" || !o.trim() || o.length > 4096 || /[\u0000-\u001f]/.test(o))
@@ -421,20 +421,20 @@ async function Ba(n, f, a, b, d) {
   const l = b.slice();
   if (await me(l) !== r.sha256)
     throw new Error("Model library file size or SHA-256 mismatch.");
-  const P = new TextDecoder("utf-8", { fatal: !0, ignoreBOM: !0 }).decode(l), C = r.format === "jscad" ? Ga(P) : void 0, E = k.sourceBundle, R = E?.dependencies.map((D) => {
+  const P = new TextDecoder("utf-8", { fatal: !0, ignoreBOM: !0 }).decode(l), C = r.format === "jscad" ? Xa(P) : void 0, E = k.sourceBundle, R = E?.dependencies.map((D) => {
     const S = d.sourceFiles?.get(D.file.path);
     if (!S || S.byteLength !== D.file.bytes)
       throw new Error("OpenSCAD dependency is not available offline or its size differs.");
     return { path: D.path, source: new TextDecoder("utf-8", { fatal: !0, ignoreBOM: !0 }).decode(S.slice()), sha256: D.file.sha256 };
-  }), $ = E ? await Xa({ version: 1, rootPath: E.rootPath, files: [{ path: E.rootPath, source: P, sha256: r.sha256 }, ...R] }) : void 0;
+  }), $ = E ? await $a({ version: 1, rootPath: E.rootPath, files: [{ path: E.rootPath, source: P, sha256: r.sha256 }, ...R] }) : void 0;
   h?.throwIfAborted();
-  const V = $ ? $.program : C ? C.program : r.format === "openscad" ? $a(P) : { version: 1, language: "brickwright-cad-script", source: P, parameters: {} }, w = r.format === "openscad" ? za(V) : C?.warnings ?? [], m = o + (r.format === "openscad" ? " OpenSCAD translated to editable CAD Script by the supported subset importer." : C ? ` JSCAD converted by the bounded subset interpreter to an editable CAD Script evaluated snapshot with default parameters ${JSON.stringify(C.parameters)}. Original JavaScript parameter definitions are not retained in the code node; no collision qualification.` : "") + (w.length ? " " + w.join(" ") : "");
+  const V = $ ? $.program : C ? C.program : r.format === "openscad" ? za(P) : { version: 1, language: "brickwright-cad-script", source: P, parameters: {} }, w = r.format === "openscad" ? Ka(V) : C?.warnings ?? [], m = o + (r.format === "openscad" ? " OpenSCAD translated to editable CAD Script by the supported subset importer." : C ? ` JSCAD converted by the bounded subset interpreter to an editable CAD Script evaluated snapshot with default parameters ${JSON.stringify(C.parameters)}. Original JavaScript parameter definitions are not retained in the code node; no collision qualification.` : "") + (w.length ? " " + w.join(" ") : "");
   if (m.length > 4096)
     throw new Error("Incorporation modification notes exceed the provenance limit after recording source conversion.");
-  Ka(V);
+  Ja(V);
   const L = Ae(), F = Ae(), U = { format: "brickwright-cad", id: Ae(), version: 5, title: k.title, units: "mm", roots: [L], nodes: {
-    [L]: { id: L, kind: "code", program: V, name: k.title, color: "#76b7ce", transform: wa(), provenance: [F] }
-  }, provenance: { version: 1, records: [{ id: F, asset: k, selectedFile: r, modificationNotes: m }] } }, O = ta(i.document);
+    [L]: { id: L, kind: "code", program: V, name: k.title, color: "#76b7ce", transform: Sa(), provenance: [F] }
+  }, provenance: { version: 1, records: [{ id: F, asset: k, selectedFile: r, modificationNotes: m }] } }, O = na(i.document);
   try {
     O.insert(U, [0, 0, 0], { label: "Insert library source" }), h?.throwIfAborted();
     const S = (await p(O.state.document)).bodies.find((W) => W.id === O.state.selection[0]);
@@ -447,19 +447,19 @@ async function Ba(n, f, a, b, d) {
     throw new Error("Project changed during model library insertion; retry against the current revision.");
   n.insert(U, [0, 0, 0], { label: "Insert library source" });
 }
-async function Fa(n, f, a, b = {}) {
+async function Ea(n, f, a, b = {}) {
   if (a.id !== f.id)
     throw new Error(t("Catalog entry and model differ"));
-  const d = Ma(a, b.preset, b.values), i = await w2(a, d), h = Ta(n, f, a), p = Object.entries(d).filter(([k, r]) => a.params.find((l) => l.name === k)?.default !== r), o = [
+  const d = Ta(a, b.preset, b.values), i = await P2(a, d), h = Pa(n, f, a), p = Object.entries(d).filter(([k, r]) => a.params.find((l) => l.name === k)?.default !== r), o = [
     `Converted at ${p.length ? `parameters ${JSON.stringify(Object.fromEntries(p))}` : "the default parameters"}${b.preset ? ` (preset ${b.preset})` : ""} into ${i.parts.length} CAD Script code bod${i.parts.length === 1 ? "y" : "ies"}.`,
     i.skippedParts.length ? `Parts over CAD Script limits left out: ${i.skippedParts.map((k) => k.name).join(", ")}.` : "",
     b.notes?.trim() ?? ""
   ].filter(Boolean).join(" ").replace(/[\u0000-\u001f]/g, " ").slice(0, 4e3);
-  return { fragment: Ja(i, f.title, { provenance: { asset: h, selectedFile: h.original, modificationNotes: o } }), skipped: i.skippedParts, values: d };
+  return { fragment: Za(i, f.title, { provenance: { asset: h, selectedFile: h.original, modificationNotes: o } }), skipped: i.skippedParts, values: d };
 }
-async function Ea(n, f, a, b, d) {
+async function Da(n, f, a, b, d) {
   d.signal?.throwIfAborted();
-  const i = n.state, { fragment: h, skipped: p, values: o } = await Fa(f, a, b, d), y = ta(i.document);
+  const i = n.state, { fragment: h, skipped: p, values: o } = await Ea(f, a, b, d), y = na(i.document);
   try {
     y.insert(h, [0, 0, 0], { label: "Insert catalog model" }), d.signal?.throwIfAborted();
     const k = new Set(y.state.selection), l = (await d.evaluate(y.state.document)).bodies.filter((P) => k.has(P.id));
@@ -472,80 +472,84 @@ async function Ea(n, f, a, b, d) {
     throw new Error(t("Project changed during model library insertion; retry against the current revision."));
   return n.insert(h, [0, 0, 0], { label: "Insert catalog model" }), { ids: [...n.state.selection], parts: h.roots.length, skipped: p, values: o };
 }
-const g2 = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+const A2 = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
-  ATTRIBUTION_3MF_PARTS: qa,
-  DEFAULT_FDM_SLICE_SETTINGS: Ya,
-  DEFAULT_PRINTABILITY_SETTINGS: et,
-  DEFAULT_VIEW: at,
-  KicadError: tt,
-  LDRAW_LIMITS_DESKTOP: nt,
-  LDRAW_LIMITS_TABLET: ft,
-  LDRAW_MIRROR_URL: st,
-  LYL_LIMITS_DESKTOP: dt,
-  LYL_LIMITS_TABLET: ct,
-  LYL_READER_VERSION: bt,
-  LYL_SCHEMAS: ot,
-  LdrawError: rt,
-  LdrawMissingError: it,
-  LylError: ut,
-  MODEL_LIBRARY_MESH_CHECK_VERSION: Pa,
+  ATTRIBUTION_3MF_PARTS: Ya,
+  DEFAULT_FDM_SLICE_SETTINGS: et,
+  DEFAULT_PRINTABILITY_SETTINGS: at,
+  DEFAULT_VIEW: tt,
+  GeometryResourceLimitError: nt,
+  KicadError: ft,
+  LDRAW_LIMITS_DESKTOP: st,
+  LDRAW_LIMITS_TABLET: dt,
+  LDRAW_MIRROR_URL: ct,
+  LYL_LIMITS_DESKTOP: bt,
+  LYL_LIMITS_TABLET: ot,
+  LYL_READER_VERSION: rt,
+  LYL_SCHEMAS: it,
+  LdrawError: ut,
+  LdrawMissingError: ht,
+  LylError: pt,
+  MODEL_LIBRARY_MESH_CHECK_VERSION: Ca,
   MODEL_LIBRARY_MESH_MAX_BYTES: le,
   MODEL_LIBRARY_MESH_MAX_TRIANGLES: Te,
-  assemblyCutJogs: ht,
-  blobSource: pt,
-  checkMeshTopology: lt,
-  checkModelLibrarySTL: Aa,
-  entriesLdrawLibrary: mt,
-  export3MF: yt,
-  exportAttributed3MF: kt,
-  exportAttributedSTL: wt,
-  exportDocumentLdraw: St,
-  exportLdrawPart: gt,
-  exportMJCF: Mt,
-  exportMJCFArchive: Tt,
-  exportMeshIssues: Pt,
-  exportOBJ: Ct,
-  exportOBJArchive: At,
-  exportSDF: Bt,
-  exportSDFArchive: Ft,
-  exportSTL: Et,
-  exportURDF: Dt,
-  exportURDFArchive: Rt,
-  formatExportMeshIssues: Lt,
-  formatKicadReport: It,
-  formatLdrawExport: vt,
-  formatLdrawReport: jt,
-  formatLylReport: xt,
-  getBundledFontData: Nt,
-  import3MF: Ot,
-  importMeshFile: Ht,
-  importOBJ: Ut,
-  importPLY: Vt,
-  importSTL: Wt,
-  insertKcadCatalogModel: Ea,
-  insertModelLibrarySTL: aa,
-  insertModelLibrarySource: Ba,
-  inspectBodies: Qt,
-  kcadCatalogFragment: Fa,
-  kicadImport: Gt,
-  ldrawFileName: Xt,
-  ldrawImport: $t,
-  ldrawLibraryPath: zt,
-  ldrawPartName: Kt,
-  lylImport: Jt,
-  massProperties: Zt,
-  meshFileFragment: _t,
-  openLdrawMirror: qt,
-  openZipLdrawLibrary: Yt,
-  orientShells: e2,
-  parseMTL: a2,
-  rasterize: t2,
-  readLylMesh: n2,
-  readLylProject: f2,
-  symmetricEigen: s2
+  assemblyCutJogs: lt,
+  blobSource: mt,
+  checkMeshTopology: yt,
+  checkModelLibrarySTL: Ba,
+  entriesLdrawLibrary: kt,
+  export3MF: wt,
+  exportAttributed3MF: St,
+  exportAttributedSTL: gt,
+  exportDocumentLdraw: Mt,
+  exportLdrawPart: Tt,
+  exportMJCF: Pt,
+  exportMJCFArchive: Ct,
+  exportMeshIssues: At,
+  exportOBJ: Bt,
+  exportOBJArchive: Ft,
+  exportSDF: Et,
+  exportSDFArchive: Dt,
+  exportSTL: Rt,
+  exportURDF: Lt,
+  exportURDFArchive: It,
+  formatExportMeshIssues: vt,
+  formatKicadReport: jt,
+  formatLdrawExport: xt,
+  formatLdrawReport: Nt,
+  formatLylReport: Ot,
+  getBundledFontData: Ht,
+  import3MF: Ut,
+  importMeshFile: Vt,
+  importOBJ: Wt,
+  importPLY: Qt,
+  importSTL: Gt,
+  insertKcadCatalogModel: Da,
+  insertModelLibrarySTL: ta,
+  insertModelLibrarySource: Fa,
+  inspectBodies: Xt,
+  kcadCatalogFragment: Ea,
+  kicadImport: $t,
+  ldrawFileName: zt,
+  ldrawImport: Kt,
+  ldrawLibraryPath: Jt,
+  ldrawPartName: Zt,
+  lylImport: _t,
+  massProperties: qt,
+  meshFileFragment: Yt,
+  openLdrawMirror: e2,
+  openZipLdrawLibrary: a2,
+  orientShells: t2,
+  parseMTL: n2,
+  rasterize: f2,
+  readLylMesh: s2,
+  readLylProject: d2,
+  sketchLetters: c2,
+  symmetricEigen: b2,
+  textProfileOutlines: o2,
+  withFaceColours: r2
 }, Symbol.toStringTag, { value: "Module" }));
-async function ma(n, f, a, b = globalThis.fetch, d = !1, i) {
+async function ya(n, f, a, b = globalThis.fetch, d = !1, i) {
   if (!n.folders.some((R) => R.files.includes(f)))
     throw new Error("Unknown archive file.");
   if (!Number.isSafeInteger(f.bytes) || f.bytes < 0 || f.bytes > 64 * 1024 * 1024 || !/^[a-f0-9]{64}$/.test(f.sha256))
@@ -600,7 +604,7 @@ async function ma(n, f, a, b = globalThis.fetch, d = !1, i) {
   }
   return C;
 }
-function M2() {
+function B2() {
   const n = (a) => `https://brickwright.invalid/model-library/sha256/${a}`, f = () => {
     if (!globalThis.caches)
       throw new Error("Browser storage unavailable.");
@@ -642,8 +646,8 @@ function M2() {
     }
   };
 }
-async function T2(n, f, a, b, d, i, h) {
-  const { checkModelLibrarySTL: p, MODEL_LIBRARY_MESH_MAX_BYTES: o } = await Promise.resolve().then(() => g2);
+async function F2(n, f, a, b, d, i, h) {
+  const { checkModelLibrarySTL: p, MODEL_LIBRARY_MESH_MAX_BYTES: o } = await Promise.resolve().then(() => A2);
   if (!f.files.includes(a) || !n.folders.includes(f) || !a.path.toLowerCase().endsWith(".stl"))
     throw new Error("Select an original STL.");
   if (a.bytes > o || b.length !== a.bytes || await me(b) !== a.sha256)
@@ -656,7 +660,7 @@ async function T2(n, f, a, b, d, i, h) {
   const l = n.baseUrl + a.path.split("/").map(encodeURIComponent).join("/"), P = `User selected ${d} and ${i} up; STL does not establish its own units or orientation.`, C = `adafruit-${a.sha256.slice(0, 32)}`;
   return { catalogue: { format: "brickwright-model-library", version: 1, assets: [{ id: C, version: n.upstreamCommit, title: f.name, author: "Adafruit Industries", sourceUrl: l, sourceRevision: { repositoryUrl: "https://github.com/adafruit/Adafruit_CAD_Parts", commit: n.upstreamCommit }, licence: { spdx: "MIT", scope: "asset", attribution: `Adafruit Industries. ${n.licence.replace(/\s+/g, " ").trim()}`, evidenceUrl: n.licenceUrl, capturedOn: "2026-11-15", review: "accepted", reviewer: "Adafruit root licence review" }, original: { url: l, format: "stl", sha256: a.sha256, bytes: a.bytes }, derivatives: [], modificationNotes: "Original Adafruit STL; screened on demand without repair.", conversion: { sourceUnits: d, unitAssumption: P, sourceUpAxis: i, toMillimetresZUp: k }, quality: r.quality }] }, id: C, matrix: k, assumption: P };
 }
-const P2 = { title: "Adafruit CAD Parts", commit: "fb6c7632c50e9a1d58ab57167d6d3f9f9365ae73", upstreamCommit: "9f2a89f3d5c3491886d58cb7fe83385417563cf4", baseUrl: "https://raw.githubusercontent.com/CrispStrobe/brickwright-media-lab/fb6c7632c50e9a1d58ab57167d6d3f9f9365ae73/projects/adafruit-cad-parts/original/", licence: `MIT License
+const E2 = { title: "Adafruit CAD Parts", commit: "fb6c7632c50e9a1d58ab57167d6d3f9f9365ae73", upstreamCommit: "9f2a89f3d5c3491886d58cb7fe83385417563cf4", baseUrl: "https://raw.githubusercontent.com/CrispStrobe/brickwright-media-lab/fb6c7632c50e9a1d58ab57167d6d3f9f9365ae73/projects/adafruit-cad-parts/original/", licence: `MIT License
 
 Copyright (c) 2016 Adafruit Industries
 
@@ -681,14 +685,14 @@ SOFTWARE.
   const a = document.createElement(n);
   return f !== void 0 && (a.textContent = f), a;
 };
-function C2(n) {
+function D2(n) {
   let f, a, b = !1;
   const d = /* @__PURE__ */ new Map(), i = /* @__PURE__ */ new Map(), h = [], p = /* @__PURE__ */ new WeakMap(), o = (r) => {
     let l = i.get(r);
     if (!l) {
       const P = f.kits.find((C) => C.id === r);
       l = n.file(P.thumbnails.file).then(async (C) => {
-        await k2(f, r, C);
+        await T2(f, r, C);
         const E = URL.createObjectURL(new Blob([C.slice().buffer], { type: "image/webp" }));
         return b ? URL.revokeObjectURL(E) : h.push(E), E;
       }), l.catch(() => i.delete(r)), i.set(r, l);
@@ -718,7 +722,7 @@ function C2(n) {
       return f;
     },
     load() {
-      return f ? Promise.resolve(f) : (a ?? (a = n.catalog().then(m2).then((r) => (f = r, r)).finally(() => {
+      return f ? Promise.resolve(f) : (a ?? (a = n.catalog().then(g2).then((r) => (f = r, r)).finally(() => {
         a = void 0;
       })), a);
     },
@@ -728,7 +732,7 @@ function C2(n) {
         const P = f?.kits.find((C) => C.id === r);
         if (!P)
           return Promise.reject(new Error(t`Unknown model catalog kit ${r}`));
-        l = n.file(P.bundle.file).then((C) => y2(f, r, C)), l.catch(() => d.delete(r)), d.set(r, l);
+        l = n.file(P.bundle.file).then((C) => M2(f, r, C)), l.catch(() => d.delete(r)), d.set(r, l);
       }
       return l;
     },
@@ -747,11 +751,11 @@ function C2(n) {
     }
   };
 }
-const ya = (n, f) => {
+const ka = (n, f) => {
   const a = N("a", n);
   return a.href = f, a.target = "_blank", a.rel = "noopener noreferrer", a;
 };
-function A2(n, f, a) {
+function R2(n, f, a) {
   const { browser: b } = a, d = b.catalog, i = N("div");
   i.className = "model-library-preview", i.append(b.thumbnail(f, f.title));
   const h = N("div");
@@ -782,15 +786,15 @@ function A2(n, f, a) {
       o.textContent = t("This model is missing from its kit bundle.");
       return;
     }
-    const L = Ta(d, f, R), F = R, U = N("textarea");
+    const L = Pa(d, f, R), F = R, U = N("textarea");
     U.readOnly = !0, U.setAttribute("aria-label", t("Licence & attribution")), U.value = `${L.licence.attribution}
 
 ${a.licenceText ?? ""}`.trim();
     const O = N("nav");
-    O.append(ya(t("Original source"), L.sourceUrl), ya(t("Licence evidence"), L.licence.evidenceUrl)), C.append(N("h4", t("Licence & attribution")), U, O), P.append(N("p", `${R.path} · ${R.sourceBytes} B`), N("pre", `SHA-256 ${R.sourceSha256}
+    O.append(ka(t("Original source"), L.sourceUrl), ka(t("Licence evidence"), L.licence.evidenceUrl)), C.append(N("h4", t("Licence & attribution")), U, O), P.append(N("p", `${R.path} · ${R.sourceBytes} B`), N("pre", `SHA-256 ${R.sourceSha256}
 ${d.source.repository}@${d.source.commit}`), N("p", t`${f.parts} parts at the default parameters.`));
     const D = /* @__PURE__ */ new Map(), S = () => {
-      const A = Ma(F, $, V);
+      const A = Ta(F, $, V);
       for (const H of F.params) {
         const Q = D.get(H.name);
         if (!Q)
@@ -847,7 +851,7 @@ ${d.source.repository}@${d.source.commit}`), N("p", t`${f.parts} parts at the de
     if (!(l.disabled || !R)) {
       a.setBusy(!0), l.disabled = !0, r.disabled = !0, a.status(t("Converting catalog model…"));
       try {
-        const m = await Ea(a.session, d, f, R, { preset: $, values: V, notes: r.value, signal: a.signal(), evaluate: async (L) => {
+        const m = await Da(a.session, d, f, R, { preset: $, values: V, notes: r.value, signal: a.signal(), evaluate: async (L) => {
           const F = await a.evaluate(L);
           if (a.isDisposed())
             throw new Error(t("Editor was disposed"));
@@ -870,18 +874,18 @@ ${d.source.repository}@${d.source.commit}`), N("p", t`${f.parts} parts at the de
 const c = (n, f) => {
   const a = document.createElement(n);
   return f !== void 0 && (a.textContent = f), a;
-}, B2 = { async read() {
+}, L2 = { async read() {
 }, async write() {
   throw new Error("Storage unavailable");
 }, async remove() {
-} }, ka = (n) => n.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase(), Ge = 36;
-function E2(n, f, a, b, d, i, h) {
+} }, wa = (n) => n.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase(), Ge = 36;
+function v2(n, f, a, b, d, i, h) {
   let p = { format: "brickwright-model-library", version: 1, assets: [] }, o = "";
   if (b?.catalogue) {
     const e = ve(b.catalogue);
     e.valid ? p = e.catalogue : o = e.errors.join(" ");
   }
-  const y = P2, k = b?.cache ?? M2();
+  const y = E2, k = b?.cache ?? B2();
   let r, l;
   const P = () => l ?? (l = import("./_brickwright_adafruit-previews-kwPfFXiu.js").then(({ default: e }) => {
     if (e.upstreamCommit !== y.upstreamCommit || e.archiveCommit !== y.commit)
@@ -895,7 +899,7 @@ function E2(n, f, a, b, d, i, h) {
   let w = !1, m = !1, L, F, U = !1, O, D, S, W;
   const A = c("dialog");
   A.className = "model-library-dialog", A.setAttribute("aria-label", t("Model library"));
-  const H = c("header"), Q = c("h2", t("Model library")), j = Za("Close", t("Close model library"), void 0, "library-close");
+  const H = c("header"), Q = c("h2", t("Model library")), j = _a("Close", t("Close model library"), void 0, "library-close");
   j.setAttribute("aria-label", t("Close model library")), j.title = t("Close model library"), j.onclick = () => {
     S?.abort(), A.close();
   }, H.append(Q, j);
@@ -933,38 +937,38 @@ function E2(n, f, a, b, d, i, h) {
     const u = c("a", e);
     return u.href = s, u.target = "_blank", u.rel = "noopener noreferrer", u;
   }, $e = (e) => [e.editableSource, e.original].find((s) => s?.path && ["cad-script", "openscad", "jscad"].includes(s.format));
-  function na(e) {
+  function fa(e) {
     const s = c("span", e.licence.spdx);
     return s.className = "licence-tag", s.dataset.licence = e.licence.spdx, s;
   }
-  function fa(e) {
+  function sa(e) {
     const s = b?.previews?.get(e.original.sha256);
     if (s)
-      return Je(e.title, () => s);
+      return Ze(e.title, () => s);
     const u = c("span", "◇");
     return u.className = "preview-unavailable", u.title = t("Preview unavailable"), u;
   }
-  function sa(e) {
+  function da(e) {
     if (e.name === "Adafruit archive files") {
       const u = c("span", "≡");
       return u.className = "preview-unavailable", u.title = t("Original source files"), u;
     }
-    const s = Je(e.name, () => r ? r[e.name] : P().then(() => r?.[e.name]));
+    const s = Ze(e.name, () => r ? r[e.name] : P().then(() => r?.[e.name]));
     return s.dataset.adafruitPreview = e.name, s;
   }
   let ke = /* @__PURE__ */ new Map();
   const we = /* @__PURE__ */ new Map();
-  let ze, da = !1, Ke = b?.previews, ca = p;
-  const Ne = c("p"), ba = /* @__PURE__ */ new WeakMap();
+  let ze, ca = !1, Ke = b?.previews, ba = p;
+  const Ne = c("p"), oa = /* @__PURE__ */ new WeakMap();
   function Oe(e, s, u) {
     if (!s.length)
       return !0;
-    let T = ba.get(e);
-    return T === void 0 && (T = ka(u(e)), ba.set(e, T)), s.every((B) => T.includes(B));
+    let T = oa.get(e);
+    return T === void 0 && (T = wa(u(e)), oa.set(e, T)), s.every((B) => T.includes(B));
   }
-  const Da = (e) => `${e.title} ${e.author} ${e.licence.spdx}`, Ra = (e) => `${e.name} Adafruit ${e.files.map((s) => s.path).join(" ")}`, La = (e) => `${e.title} ${e.note ?? ""}`, Ia = (e) => `${e.title} ${e.tags.join(" ")} ${e.description} ${F?.kitTitle(e.kit) ?? ""} CC0-1.0`, va = (e) => e.startsWith("kcad:") ? e.slice(5) : void 0;
-  function ja(e, s) {
-    const u = e === "kcad" || e.startsWith("kcad:"), T = va(e);
+  const Je = (e) => e.replace(/Brickwright CAD(?! Script)|Brickwright/g, "CrispCAD"), Ra = (e) => `${e.title} ${Je(e.author)} ${e.licence.spdx}`, La = (e) => `${e.name} Adafruit ${e.files.map((s) => s.path).join(" ")}`, Ia = (e) => `${e.title} ${e.note ?? ""}`, va = (e) => `${e.title} ${e.tags.join(" ")} ${e.description} ${F?.kitTitle(e.kit) ?? ""} CC0-1.0`, ja = (e) => e.startsWith("kcad:") ? e.slice(5) : void 0;
+  function xa(e, s) {
+    const u = e === "kcad" || e.startsWith("kcad:"), T = ja(e);
     return {
       catalog: !F?.catalog || !["", "models", "source", "kcad"].includes(e) && !T ? [] : F.catalog.models.filter((B) => !T || B.kit === T),
       ...u ? { assets: [], folders: [], projects: [] } : {
@@ -975,24 +979,24 @@ function E2(n, f, a, b, d, i, h) {
     };
   }
   let Pe;
-  function xa() {
-    const e = Z.value, s = ka(q.value).trim().split(/\s+/).filter(Boolean), u = s.join(" "), T = E || !C || s.length > 0, B = Pe?.catalogue === p && Pe.kcadCatalog === F?.catalog && Pe.mode === e && Pe.includeArchive === T ? Pe : void 0;
+  function Na() {
+    const e = Z.value, s = wa(q.value).trim().split(/\s+/).filter(Boolean), u = s.join(" "), T = E || !C || s.length > 0, B = Pe?.catalogue === p && Pe.kcadCatalog === F?.catalog && Pe.mode === e && Pe.includeArchive === T ? Pe : void 0;
     if (B?.query === u)
       return B.models;
-    const I = B?.terms.every((v) => s.some((g) => g.includes(v))) && B ? B.models : ja(e, T), K = s.length ? {
-      assets: I.assets.filter((v) => Oe(v, s, Da)),
-      folders: I.folders.filter((v) => Oe(v, s, Ra)),
-      projects: I.projects.filter((v) => Oe(v, s, La)),
-      catalog: I.catalog.filter((v) => Oe(v, s, Ia))
+    const I = B?.terms.every((v) => s.some((g) => g.includes(v))) && B ? B.models : xa(e, T), K = s.length ? {
+      assets: I.assets.filter((v) => Oe(v, s, Ra)),
+      folders: I.folders.filter((v) => Oe(v, s, La)),
+      projects: I.projects.filter((v) => Oe(v, s, Ia)),
+      catalog: I.catalog.filter((v) => Oe(v, s, va))
     } : I;
     return Pe = { catalogue: p, kcadCatalog: F?.catalog, mode: e, includeArchive: T, query: u, terms: s, models: K }, K;
   }
   function de() {
     const e = W ?? O ?? D ?? L, s = e ? ke.get(e) : void 0;
-    if (ze !== s && (ze?.setAttribute("aria-pressed", "false"), s?.setAttribute("aria-pressed", "true"), ze = s), da !== m) {
+    if (ze !== s && (ze?.setAttribute("aria-pressed", "false"), s?.setAttribute("aria-pressed", "true"), ze = s), ca !== m) {
       for (const u of ke.values())
         u.disabled = m;
-      da = m;
+      ca = m;
     }
   }
   function He() {
@@ -1004,7 +1008,7 @@ function E2(n, f, a, b, d, i, h) {
       m || (e(), de(), Re());
     }, s;
   }
-  function oa(e) {
+  function ra(e) {
     const s = e.querySelector("img[data-library-preview]");
     return !s || s.hasAttribute("src") && (!s.complete || s.naturalWidth > 0);
   }
@@ -1013,19 +1017,19 @@ function E2(n, f, a, b, d, i, h) {
     if (s)
       return s;
     const u = we.get(e);
-    if (u && (we.delete(e), !!oa(u)))
+    if (u && (we.delete(e), !!ra(u)))
       return u.disabled = m, u;
   }
-  function Na(e, s) {
-    if (oa(s) && (we.set(e, s), we.size > Ge)) {
+  function Oa(e, s) {
+    if (ra(s) && (we.set(e, s), we.size > Ge)) {
       const u = we.keys().next();
       u.done || we.delete(u.value);
     }
   }
   function Se() {
-    const e = ca === p && Ke === b?.previews;
+    const e = ba === p && Ke === b?.previews;
     e || we.clear();
-    const s = fe.scrollTop, { assets: u, folders: T, projects: B, catalog: z } = xa();
+    const s = fe.scrollTop, { assets: u, folders: T, projects: B, catalog: z } = Na();
     ge = B.length + u.length + T.length + z.length;
     const I = Math.min(je, ge), K = (g, M) => g.slice(0, Math.max(0, I - M));
     fe.dataset.modelCount = String(ge), Ee.hidden = ge === 0, ge && (Ee.textContent = t`${1}–${I} of ${ge} models`);
@@ -1034,7 +1038,7 @@ function E2(n, f, a, b, d, i, h) {
       let M = Ve(g);
       M || (M = Ue(() => {
         W = g, O = void 0, D = void 0, L = void 0;
-      }), M.append(pa(g), c("strong", g.title), c("small", t("Robot project · Includes code")))), v.set(g, M);
+      }), M.append(la(g), c("strong", g.title), c("small", t("Robot project · Includes code")))), v.set(g, M);
     }
     for (const g of K(u, B.length)) {
       let M = Ke === b?.previews ? Ve(g) : void 0;
@@ -1043,7 +1047,7 @@ function E2(n, f, a, b, d, i, h) {
           W = void 0, O = g, D = void 0, L = void 0;
         }), M.setAttribute("aria-label", `${g.title} · ${g.licence.spdx}`);
         const Y = c("span");
-        Y.className = "model-card-meta", Y.append(na(g), c("small", $e(g) ? t("Editable source") : t("Mesh"))), M.append(fa(g), c("strong", g.title), Y);
+        Y.className = "model-card-meta", Y.append(fa(g), c("small", $e(g) ? t("Editable source") : t("Mesh"))), M.append(sa(g), c("strong", g.title), Y);
       }
       v.set(g, M);
     }
@@ -1051,7 +1055,7 @@ function E2(n, f, a, b, d, i, h) {
       let M = Ve(g);
       M || (M = Ue(() => {
         W = void 0, O = void 0, D = g, L = void 0;
-      }), M.dataset.archiveFolder = g.name, M.append(sa(g), c("strong", g.name), c("small", t("Adafruit · Original files")))), v.set(g, M);
+      }), M.dataset.archiveFolder = g.name, M.append(da(g), c("strong", g.name), c("small", t("Adafruit · Original files")))), v.set(g, M);
     }
     for (const g of K(z, B.length + u.length + T.length)) {
       let M = Ve(g);
@@ -1067,8 +1071,8 @@ function E2(n, f, a, b, d, i, h) {
       M && v.set(g, M);
     }
     for (const [g, M] of ke)
-      v.get(g) !== M && (ha(M), M.remove(), e && Na(g, M));
-    if (ke = v, Ke = b?.previews, ca = p, ke.size) {
+      v.get(g) !== M && (pa(M), M.remove(), e && Oa(g, M));
+    if (ke = v, Ke = b?.previews, ba = p, ke.size) {
       Ne.remove();
       let g = fe.firstChild;
       for (const M of ke.values())
@@ -1077,7 +1081,7 @@ function E2(n, f, a, b, d, i, h) {
       Ne.textContent = (!E && C || U) && !q.value.trim() ? "" : p.assets.length || y.folders.length || h?.items.length || F?.catalog?.models.length ? t("No matching models.") : t("No published catalogue is bundled. Open a reviewed remote catalogue JSON to browse models."), Ne.parentNode !== fe && fe.append(Ne);
     de(), fe.scrollTop = s;
   }
-  function ra(e, s) {
+  function ia(e, s) {
     const u = c("section");
     u.className = "model-library-licence", u.append(c("h4", t("Licence & attribution")));
     const T = c("textarea");
@@ -1089,11 +1093,11 @@ ${b?.licenceTexts?.get(e.id) ?? b?.licenceTexts?.get(e.licence.spdx) ?? ""}`.tri
     const z = c("details");
     z.className = "model-library-technical", z.append(c("summary", t("Technical details")), s), ee.append(z);
   }
-  function ia() {
+  function ua() {
     const e = c("label", t("Notes (optional)")), s = c("input");
     return s.type = "text", s.maxLength = 3500, s.setAttribute("aria-label", t("Incorporation modification notes")), s.placeholder = t("Notes (optional)"), e.className = "library-notes", e.append(s), { label: e, notes: s };
   }
-  const We = /* @__PURE__ */ new WeakMap(), ua = async (e) => {
+  const We = /* @__PURE__ */ new WeakMap(), ha = async (e) => {
     const s = We.get(e);
     if (We.delete(e), !(!s || !e.isConnected || w))
       try {
@@ -1104,29 +1108,29 @@ ${b?.licenceTexts?.get(e.id) ?? b?.licenceTexts?.get(e.licence.spdx) ?? ""}`.tri
       }
   }, De = typeof IntersectionObserver == "function" ? new IntersectionObserver((e) => {
     for (const s of e)
-      s.isIntersecting && (De?.unobserve(s.target), ua(s.target));
+      s.isIntersecting && (De?.unobserve(s.target), ha(s.target));
   }, { rootMargin: "96px" }) : null;
-  function ha(e) {
+  function pa(e) {
     for (const s of e.querySelectorAll("img[data-library-preview]"))
       De?.unobserve(s), We.delete(s);
   }
-  function Je(e, s) {
+  function Ze(e, s) {
     const u = c("img");
     return u.alt = e, u.decoding = "async", u.draggable = !1, u.dataset.libraryPreview = "", We.set(u, s), De ? De.observe(u) : queueMicrotask(() => {
-      ua(u);
+      ha(u);
     }), u;
   }
-  function pa(e) {
+  function la(e) {
     const s = e.preview;
     if (!s) {
       const u = c("span", "◇");
       return u.className = "preview-unavailable", u;
     }
-    return Je("", typeof s == "string" ? () => s : s);
+    return Ze("", typeof s == "string" ? () => s : s);
   }
-  function Oa(e) {
+  function Ha(e) {
     const s = c("div");
-    s.className = "model-library-preview", s.append(pa(e));
+    s.className = "model-library-preview", s.append(la(e));
     const u = c("button", t`Open ${e.title} project`);
     u.type = "button", u.className = "primary", u.disabled = m, u.onclick = async () => {
       m = !0, de(), u.disabled = !0, X.textContent = t("Opening robot project…");
@@ -1141,16 +1145,16 @@ ${b?.licenceTexts?.get(e.id) ?? b?.licenceTexts?.get(e.licence.spdx) ?? ""}`.tri
     }, ee.append(s, c("h3", e.title), c("p", t("Opens a complete project with its 3D model, program, circuit, and Widgets."))), e.note && ee.append(c("p", e.note)), ee.append(u);
   }
   function Re() {
-    if (ha(ee), ee.replaceChildren(), W) {
-      Oa(W);
+    if (pa(ee), ee.replaceChildren(), W) {
+      Ha(W);
       return;
     }
     if (L && F?.catalog) {
-      Va(L);
+      Wa(L);
       return;
     }
     if (D) {
-      Ha(y, D);
+      Ua(y, D);
       return;
     }
     const e = O;
@@ -1159,14 +1163,14 @@ ${b?.licenceTexts?.get(e.id) ?? b?.licenceTexts?.get(e.licence.spdx) ?? ""}`.tri
       return;
     }
     const s = c("div");
-    s.className = "model-library-preview", s.append(fa(e));
+    s.className = "model-library-preview", s.append(sa(e));
     const u = c("div");
-    u.className = "model-library-meta", u.append(c("h3", e.title), na(e)), ee.append(s, u, c("small", e.author));
+    u.className = "model-library-meta", u.append(c("h3", e.title), fa(e)), ee.append(s, u, c("small", Je(e.author)));
     const T = c("div");
-    T.append(c("p", e.modificationNotes), c("p", e.conversion.unitAssumption));
+    T.append(c("p", Je(e.modificationNotes)), c("p", e.conversion.unitAssumption));
     const B = $e(e);
     if (B) {
-      Ua(e, B, T), ra(e, T);
+      Va(e, B, T), ia(e, T);
       return;
     }
     const z = [{ file: e.original, selection: { assetId: e.id, file: "original" } }, ...e.derivatives.map((G, te) => ({ file: G, selection: { assetId: e.id, file: { derivative: te } } }))].filter((G) => G.file.format === "stl"), I = c("select");
@@ -1174,7 +1178,7 @@ ${b?.licenceTexts?.get(e.id) ?? b?.licenceTexts?.get(e.licence.spdx) ?? ""}`.tri
       const x = c("option", `STL · ${G.bytes.toLocaleString()} B`);
       x.value = String(te), I.append(x);
     }), z.length > 1 ? ee.append(I) : T.append(I);
-    const { label: K, notes: v } = ia(), g = c("label", t("Use cached files only")), M = c("input");
+    const { label: K, notes: v } = ua(), g = c("label", t("Use cached files only")), M = c("input");
     M.type = "checkbox", g.prepend(M), T.append(g);
     const Y = c("pre"), ae = c("div"), ce = c("section");
     ce.setAttribute("aria-label", t("Recorded collision evidence")), T.append(Y, ae, ce);
@@ -1193,19 +1197,19 @@ ${G.file.url ?? G.file.path}` : "", ae.replaceChildren(), G && te?.fileSha256 ==
       he.textContent = x ? "" : t("Insertion unavailable: select an STL with passing quality, a recorded conversion and at most 16 MiB.");
     }
     I.onchange = () => {
-      Ze(ce, e, z[Number(I.value)]?.file), oe();
+      _e(ce, e, z[Number(I.value)]?.file), oe();
     }, ie.onclick = async () => {
       if (ie.disabled)
         return;
       const G = z[Number(I.value)], te = f.state, x = v.value.trim() || "Inserted without manual changes; recorded millimetres/Z-up conversion applied.", J = M.checked;
       m = !0, S = new AbortController(), se.disabled = q.disabled = Z.disabled = I.disabled = v.disabled = M.disabled = !0, oe(), de(), X.textContent = t("Verifying selected model…");
       try {
-        const ne = G.file.path ? V(G.file.path) : void 0, pe = ne ? { bytes: ne.slice(), cached: !0 } : await b2(p, G.selection, { cache: b?.cache ?? B2, fetch: b?.fetch, offline: J, signal: S.signal, maxBytes: le });
+        const ne = G.file.path ? V(G.file.path) : void 0, pe = ne ? { bytes: ne.slice(), cached: !0 } : await h2(p, G.selection, { cache: b?.cache ?? L2, fetch: b?.fetch, offline: J, signal: S.signal, maxBytes: le });
         if (w)
           throw new Error(t("Editor was disposed"));
         if (f.state.document !== te.document || f.state.revision !== te.revision)
           throw new Error(t("The model changed while loading this library file. Retry insertion."));
-        await aa(f, p, G.selection, pe.bytes, { evaluate: async (be) => {
+        await ta(f, p, G.selection, pe.bytes, { evaluate: async (be) => {
           const Ce = await a(be);
           if (w)
             throw new Error(t("Editor was disposed"));
@@ -1221,12 +1225,12 @@ ${G.file.url ?? G.file.path}` : "", ae.replaceChildren(), G && te?.fileSha256 ==
       } finally {
         m = !1, S = void 0, se.disabled = q.disabled = Z.disabled = I.disabled = v.disabled = M.disabled = !1, oe(), de();
       }
-    }, ee.append(K, ie, he), ra(e, T), Ze(ce, e, z[Number(I.value)]?.file), oe();
+    }, ee.append(K, ie, he), ia(e, T), _e(ce, e, z[Number(I.value)]?.file), oe();
   }
-  function Ha(e, s) {
+  function Ua(e, s) {
     if (s.name !== "Adafruit archive files") {
       const x = c("div");
-      x.className = "model-library-preview", x.append(sa(s)), ee.append(x);
+      x.className = "model-library-preview", x.append(da(s)), ee.append(x);
     }
     ee.append(c("h3", s.name), c("p", "Adafruit Industries · MIT"), Object.assign(c("p", t("Original files, not verified or screened.")), { title: t("Original files; units and orientation have not been verified. STEP, Fusion and other formats are available as source files. These files have not been screened for insertion or collision.") }), xe(t("Licence evidence"), e.licenceUrl));
     const u = c("textarea");
@@ -1276,7 +1280,7 @@ Mirror commit: ${e.commit}`, z.href = `https://github.com/adafruit/Adafruit_CAD_
       const x = s.files[Number(T.value)];
       m = !0, S = new AbortController(), T.disabled = v.disabled = !0, oe(), de(), X.textContent = t("Verifying original file…");
       try {
-        const J = await ma(e, x, k, b?.fetch, v.checked, S.signal);
+        const J = await ya(e, x, k, b?.fetch, v.checked, S.signal);
         if (w)
           return;
         const ne = x.path.split("/").pop() ?? "original";
@@ -1296,12 +1300,12 @@ Mirror commit: ${e.commit}`, z.href = `https://github.com/adafruit/Adafruit_CAD_
       const x = s.files[Number(T.value)], J = f.state, ne = M.value, pe = ae.value;
       m = !0, S = new AbortController(), T.disabled = v.disabled = M.disabled = ae.disabled = !0, oe(), de(), X.textContent = t("Verifying and screening STL…");
       try {
-        const be = await ma(e, x, k, b?.fetch, v.checked, S.signal), Ce = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10), Qe = await T2(e, s, x, be, ne, pe, Ce);
+        const be = await ya(e, x, k, b?.fetch, v.checked, S.signal), Ce = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10), Qe = await F2(e, s, x, be, ne, pe, Ce);
         if (w)
           throw new Error(t("Editor was disposed"));
         if (f.state.document !== J.document || f.state.revision !== J.revision)
           throw new Error(t("The model changed while loading. Retry insertion."));
-        await aa(f, Qe.catalogue, { assetId: Qe.id, file: "original" }, be, { evaluate: a, toMillimetresZUp: Qe.matrix, checkedOn: Ce, modificationNotes: Qe.assumption, signal: S.signal }), X.textContent = t("STL inserted with provenance and selected conversion.");
+        await ta(f, Qe.catalogue, { assetId: Qe.id, file: "original" }, be, { evaluate: a, toMillimetresZUp: Qe.matrix, checkedOn: Ce, modificationNotes: Qe.assumption, signal: S.signal }), X.textContent = t("STL inserted with provenance and selected conversion.");
         try {
           await d();
         } catch {
@@ -1316,10 +1320,10 @@ Mirror commit: ${e.commit}`, z.href = `https://github.com/adafruit/Adafruit_CAD_
     const G = c("details"), te = c("summary", t("Original source files"));
     G.append(te, z, he, I), ee.append(T, K, g, Y, ce, ie, G), oe();
   }
-  function Ua(e, s, u) {
+  function Va(e, s, u) {
     const T = s.path, B = !!T && $(T), z = c("section");
-    z.setAttribute("aria-label", t("Recorded collision evidence")), Ze(z, e, s), u.append(z, c("p", `${s.format} · ${s.bytes} B · ${s.path}`), c("pre", s.sha256)), s.format === "openscad" && u.append(c("p", t("OpenSCAD source is converted to editable CAD Script using the supported subset. The original artifact hash is retained."))), s.format === "jscad" && u.append(c("p", t("JSCAD is converted with default parameters to an editable CAD Script snapshot. Original JavaScript parameters and face colours are not retained; unsupported features are refused.")));
-    const I = e.sourceBundle?.dependencies.every((Y) => $(Y.file.path)) ?? !0, { label: K, notes: v } = ia(), g = c("button", t("Insert editable source"));
+    z.setAttribute("aria-label", t("Recorded collision evidence")), _e(z, e, s), u.append(z, c("p", `${s.format} · ${s.bytes} B · ${s.path}`), c("pre", s.sha256)), s.format === "openscad" && u.append(c("p", t("OpenSCAD source is converted to editable CAD Script using the supported subset. The original artifact hash is retained."))), s.format === "jscad" && u.append(c("p", t("JSCAD is converted with default parameters to an editable CAD Script snapshot. Original JavaScript parameters and face colours are not retained; unsupported features are refused.")));
+    const I = e.sourceBundle?.dependencies.every((Y) => $(Y.file.path)) ?? !0, { label: K, notes: v } = ua(), g = c("button", t("Insert editable source"));
     g.type = "button", g.className = "primary library-insert";
     const M = () => {
       g.disabled = m || !B || !I;
@@ -1331,7 +1335,7 @@ Mirror commit: ${e.commit}`, z.href = `https://github.com/adafruit/Adafruit_CAD_
           const Y = V(T);
           if (!Y)
             throw new Error(t("Editable source is not bundled in this host."));
-          await Ba(f, p, { assetId: e.id, file: s === e.original ? "original" : "editableSource" }, Y, { signal: S.signal, sourceFiles: { get: V }, modificationNotes: v.value.trim() || "Inserted with default parameters; no manual changes.", evaluate: async (ae) => {
+          await Fa(f, p, { assetId: e.id, file: s === e.original ? "original" : "editableSource" }, Y, { signal: S.signal, sourceFiles: { get: V }, modificationNotes: v.value.trim() || "Inserted with default parameters; no manual changes.", evaluate: async (ae) => {
             const ce = await a(ae);
             if (w)
               throw new Error(t("Editor was disposed"));
@@ -1350,7 +1354,7 @@ Mirror commit: ${e.commit}`, z.href = `https://github.com/adafruit/Adafruit_CAD_
       }
     }, ee.append(K, g), M();
   }
-  function Ze(e, s, u) {
+  function _e(e, s, u) {
     e.replaceChildren(), e.append(c("h4", t("Recorded collision evidence")));
     const T = s.quality, B = T?.collisionReport;
     if (e.append(c("p", t("Browsing and insertion do not run collision qualification."))), (B || T?.physics) && e.append(c("p", t("Serialized curator evidence only. Recorded metadata is not a reusable runtime collision proof or a certification of collision safety, printability or mechanical accuracy."))), !(B && u && B.selectedFile.sha256 === u.sha256 && B.selectedFile.bytes === u.bytes && B.selectedFile.format === u.format && B.selectedFile.url === u.url && B.selectedFile.path === u.path)) {
@@ -1365,8 +1369,8 @@ Mirror commit: ${e.commit}`, z.href = `https://github.com/adafruit/Adafruit_CAD_
     const g = c("details");
     g.className = "model-library-collision-report", g.append(c("summary", t("Inspect complete recorded collision report"))), g.append(c("p", t`Report version ${B.version}; checked ${I.checkedOn}; scope: ${I.scope}.`), c("p", t`Engine: ${I.engine} ${I.engineVersion}; qualifier: ${I.qualifierVersion}; mesh checker: ${v.toolVersion}.`), c("p", t`Native check: ${I.nativeCheck.build} build; ${I.nativeCheck.steps} rigid step of ${I.nativeCheck.stepSeconds} s; no ground.`), c("p", t("No ground settling, cavity clearance, contacts, mechanisms, elasticity, printability or manufacturing accuracy were tested. Native capacity/error telemetry is unavailable.")), c("p", t`STL SHA-256: ${I.fileSha256}`), c("p", t`Converted geometry SHA-256: ${I.geometrySha256}`), c("p", t`Evaluated source volume: ${I.sourceVolumeMm3} mm³; hulls: ${I.hulls} / ${K.maxHulls}; algorithm: ${K.algorithm}; strategy: ${K.strategy}.`), c("p", t`Missing volume: ${K.missingVolumeMm3} mm³; extra volume: ${K.extraVolumeMm3} mm³; relative error: ${K.relativeError}; allowed volume fraction: ${K.tolerance.volumeFraction}.`), c("p", t`Bounds error: ${K.boundsErrorMm} mm; allowed bounds error: ${K.tolerance.boundsMm} mm.`), c("p", t`Screened mesh: ${v.triangles} triangles; signed volume: ${v.signedVolumeMm3} mm³; bounds min: ${v.boundsMm.min.join(", ")} mm; max: ${v.boundsMm.max.join(", ")} mm.`), c("p", t("The complete record below retains the exact file identity, conversion matrix, screening limits, checks, diagnostics, bindings and tolerances. Metadata consistency does not verify that the reported run occurred.")), c("pre", JSON.stringify(B, null, 2))), e.append(g);
   }
-  function Va(e) {
-    A2(ee, e, {
+  function Wa(e) {
+    R2(ee, e, {
       browser: F,
       session: f,
       evaluate: a,
@@ -1384,15 +1388,15 @@ Mirror commit: ${e.commit}`, z.href = `https://github.com/adafruit/Adafruit_CAD_
     });
   }
   let Me;
-  function _e() {
+  function qe() {
     if (Me || !b?.kcadCatalog)
       return;
     Me = c("optgroup"), Me.label = t("Kernel lab catalog (CC0)");
     const e = c("option", t("All catalog kits"));
     e.value = "kcad", Me.append(e), Z.append(Me);
   }
-  function Wa() {
-    F?.catalog || U || !b?.kcadCatalog || (_e(), F ?? (F = C2(b.kcadCatalog)), U = !0, F.load().then((e) => {
+  function Qa() {
+    F?.catalog || U || !b?.kcadCatalog || (qe(), F ?? (F = D2(b.kcadCatalog)), U = !0, F.load().then((e) => {
       if (!w) {
         Me.querySelector("option").textContent = t`All catalog kits (${e.models.length})`;
         for (const s of e.kits) {
@@ -1407,7 +1411,7 @@ Mirror commit: ${e.commit}`, z.href = `https://github.com/adafruit/Adafruit_CAD_
       U = !1;
     }));
   }
-  function qe() {
+  function Ye() {
     E || Z.value === "projects" || (m || (X.textContent = t("Loading models…")), C ?? (C = Promise.resolve().then(() => b.load()).then((e) => {
       if (w || E)
         return;
@@ -1417,7 +1421,7 @@ Mirror commit: ${e.commit}`, z.href = `https://github.com/adafruit/Adafruit_CAD_
       p = s.catalogue, b = { ...b, ...e }, R.clear();
       for (const [u, T] of e.localFiles ?? [])
         R.set(u, T.slice());
-      E = !0, Z.value !== "projects" && (m || (X.textContent = ""), Se(), _e(), !m && !D && !W && !L && Re());
+      E = !0, Z.value !== "projects" && (m || (X.textContent = ""), Se(), qe(), !m && !D && !W && !L && Re());
     }).catch((e) => {
       !w && !E && !m && Z.value !== "projects" && ye(e);
     }).finally(() => {
@@ -1427,19 +1431,19 @@ Mirror commit: ${e.commit}`, z.href = `https://github.com/adafruit/Adafruit_CAD_
   return q.oninput = () => {
     He(), Se();
   }, Z.onchange = () => {
-    He(), W = void 0, O = void 0, D = void 0, L = void 0, Z.value === "projects" && !E && !m && (X.textContent = ""), qe(), (Z.value === "kcad" || Z.value.startsWith("kcad:")) && Wa(), Se(), Re();
+    He(), W = void 0, O = void 0, D = void 0, L = void 0, Z.value === "projects" && !E && !m && (X.textContent = ""), Ye(), (Z.value === "kcad" || Z.value.startsWith("kcad:")) && Qa(), Se(), Re();
   }, se.onchange = async () => {
     const e = se.files?.[0];
     if (se.value = "", !(!e || m))
       try {
         if (e.size > 4 * 1024 * 1024)
           throw new Error(t("Catalogue exceeds 4 MiB"));
-        const s = _a(await e.text());
+        const s = qa(await e.text());
         if (w || m)
           return;
         if (!s.valid)
           throw new Error(s.errors.join(" "));
-        if (!E && (Z.value === "projects" && (Z.value = ""), qe(), await C, w || m))
+        if (!E && (Z.value === "projects" && (Z.value = ""), Ye(), await C, w || m))
           return;
         p = s.catalogue, E = !0, He(), W = void 0, O = void 0, D = void 0, L = void 0, q.value = Z.value = "", X.textContent = "", Se(), Re();
       } catch (s) {
@@ -1447,7 +1451,7 @@ Mirror commit: ${e.commit}`, z.href = `https://github.com/adafruit/Adafruit_CAD_
       }
   }, {
     open(e) {
-      w || A.open || (e && (He(), Z.value = e, q.value = "", W = void 0, O = void 0, D = void 0, L = void 0, !E && !m && (X.textContent = "")), qe(), _e(), Se(), m || Re(), A.showModal(), q.focus());
+      w || A.open || (e && (He(), Z.value = e, q.value = "", W = void 0, O = void 0, D = void 0, L = void 0, !E && !m && (X.textContent = "")), Ye(), qe(), Se(), m || Re(), A.showModal(), q.focus());
     },
     dispose() {
       w = !0, S?.abort(), De?.disconnect(), F?.dispose(), we.clear(), ke.clear(), A.remove();
@@ -1455,5 +1459,5 @@ Mirror commit: ${e.commit}`, z.href = `https://github.com/adafruit/Adafruit_CAD_
   };
 }
 export {
-  E2 as mountModelLibraryPanel
+  v2 as mountModelLibraryPanel
 };

@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
+import {applyExtrude} from './lib/cad-sketch-ui.mjs';
 
 const browser = await chromium.launch({
     executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined, headless: true
@@ -51,19 +52,17 @@ try {
     await dialog.getByRole('button',{name:'Add editable sketch',exact:true}).click();
     await dialog.getByText(/Sketch added to CAD/).waitFor();
     const seed = await model(page);
-    const extrusion = page.getByRole('dialog',{name:'Sketch and extrusion'});
+    const extrusion = page.getByRole('region',{name:'Extrude',exact:true});
     await dialog.getByRole('button',{name:'Preview extrusion',exact:true}).click();
     await dialog.waitFor({state:'hidden'});
     await extrusion.waitFor();
-    assert.equal(await extrusion.getByLabel('Sketch name',{exact:true}).inputValue(),seed.sketch.name);
     assert.deepEqual(await model(page),seed);
-    await extrusion.getByRole('button',{name:'Close sketch',exact:true}).click();
+    await extrusion.getByRole('button',{name:'Cancel',exact:true}).click();
     await extrusion.waitFor({state:'hidden'});
     assert.deepEqual(await model(page),seed);
     await page.getByRole('tab',{name:'CAD',exact:true}).click();
     await page.getByRole('button',{name:`Extrude sketch: ${seed.sketch.name}`,exact:true}).click();
-    await extrusion.getByRole('button',{name:'Create extrusion',exact:true}).click();
-    await extrusion.waitFor({state:'hidden'});
+    await applyExtrude(page, 10, 'click');
     const before = await model(page);
     assert.match(before.sketch.artworkSourceId,/^[0-9a-f-]{36}$/);
     assert.equal(before.sketch.artworkProfile.sourceKey,'svg:panel');

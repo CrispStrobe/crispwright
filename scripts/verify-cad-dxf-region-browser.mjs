@@ -4,6 +4,7 @@ import {copyFile, readFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {sketchDialogClosed,traceSketchDialog} from './lib/sketch-dialog-trace.mjs';
 import {liftTouch} from './lib/touch-lift.mjs';
+import {openSketchForm} from './lib/cad-sketch-ui.mjs';
 const [url = 'http://127.0.0.1:8165/', input, output, pdfOutput] = process.argv.slice(2);
 const fixture = ['0','SECTION','2','HEADER','9','$ACADVER','1','AC1021','9','$INSUNITS','70',4,'0','ENDSEC',
  '0','SECTION','2','TABLES','0','TABLE','2','LAYER',
@@ -41,7 +42,7 @@ try {
  await expression.fill('20');
  await applyParameters.tap();
  await closeParameters.tap();
- await cad.getByRole('button',{name:'Sketch',exact:true}).tap();
+ await openSketchForm(cad);
  const dialog=cad.getByRole('dialog',{name:'Sketch and extrusion'});
  await traceSketchDialog(dialog);
  await dialog.getByText('Import DXF, DWG or SVG outline',{exact:true}).tap();
@@ -157,7 +158,7 @@ try {
   session.addSketch({kind:'rectangle',id:'guide-rectangle',width:40,depth:30},{name:'Rectangle guide'});
   session.addSketch({kind:'circle',id:'guide-circle',center:[17.5,15],radius:5,segments:12},{name:'Circle guide'});
  });
- await cad.getByRole('button',{name:'Sketch',exact:true}).tap();
+ await openSketchForm(cad);
  await dialog.getByLabel('Profile',{exact:true}).selectOption('outline');
  await dialog.getByText('Sketch snap references',{exact:true}).tap();
  await dialog.getByLabel('Reference sketch',{exact:true}).selectOption({label:'Rectangle guide'});
@@ -174,7 +175,7 @@ try {
  assert.equal(await rootCount(),1);
  await undo.tap();
  assert.equal(await rootCount(),0);
- await cad.getByRole('button',{name:'Sketch',exact:true}).tap();
+ await openSketchForm(cad);
  await dialog.getByLabel('Profile',{exact:true}).selectOption('outline');
  await dialog.getByRole('checkbox',{name:'Edit edge curves'}).check();
  await moveTouch(dialog.locator('[data-resize="curve"][data-edge="0"]'),0,-10);

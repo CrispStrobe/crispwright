@@ -3,6 +3,7 @@
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
+import {openSketchForm} from './lib/cad-sketch-ui.mjs';
 const url=process.env.PROOF_URL||'http://127.0.0.1:8140/';
 const browser=await chromium.launch({headless:true,executablePath:process.env.BW_BROWSER_EXECUTABLE,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const page=await browser.newPage({viewport:{width:1366,height:1000},serviceWorkers:'block'});
@@ -34,7 +35,7 @@ try{
  console.log('PASS an empty program explains the missing start script; toolbar error opens its explanation');
  await page.evaluate(()=>localStorage.removeItem('repair-quota-fill'));
  await page.getByRole('button',{name:'Reset simulation',exact:true}).click();await page.evaluate(()=>window.__bwCad.editor.executeCommand('new'));await page.evaluate(()=>window.__bwCad.editor.whenIdle());
- await page.getByRole('button',{name:'Sketch',exact:true}).click();const sketch=page.getByRole('dialog',{name:'Sketch and extrusion',exact:true});await sketch.waitFor();
+ await openSketchForm(page,'click');const sketch=page.getByRole('dialog',{name:'Sketch and extrusion',exact:true});await sketch.waitFor();
  const height=sketch.getByLabel('Extrusion distance (mm)',{exact:true});await height.fill('0');assert.equal(await sketch.getByRole('button',{name:'Create extrusion',exact:true}).isDisabled(),true);assert.doesNotMatch(await sketch.getByLabel('Sketch status').innerText(),/[0-9a-f]{8}-/);
  await height.fill('10');const handle=await sketch.locator('[data-resize="depth"]').boundingBox();assert.ok(handle);await page.mouse.move(handle.x+handle.width/2,handle.y+handle.height/2);await page.mouse.down();await page.mouse.move(handle.x-600,handle.y+250,{steps:12});await page.mouse.up();
  assert.ok(Number(await height.inputValue())>=.01);assert.equal(await sketch.getByRole('button',{name:'Create extrusion',exact:true}).isEnabled(),true);assert.equal(await sketch.getByLabel('Sketch status').innerText(),'');

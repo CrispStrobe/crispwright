@@ -6,6 +6,7 @@ import {join} from 'node:path';
 import JSZip from 'jszip';
 import {chromium} from 'playwright';
 import {CAD_PROJECT_PATH} from '../overlay/scratch-gui/src/lib/bw-cad-project.js';
+import {openSketchForm} from './lib/cad-sketch-ui.mjs';
 
 const [url]=process.argv.slice(2);
 if(!url)throw Error('Usage: node scripts/verify-cad-trim-browser.mjs <app-url>');
@@ -29,7 +30,7 @@ const file=page=>page.getByTestId('bw-file-menu-trigger');
 
 try{
  const page=await open();
- await page.getByRole('button',{name:'Sketch',exact:true}).tap();
+ await openSketchForm(page);
  const dialog=page.getByRole('dialog',{name:'Sketch and extrusion'});
  await dialog.getByLabel('Sketch name').fill('Trimmed arc');
  await dialog.getByLabel('Profile',{exact:true}).selectOption('outline');

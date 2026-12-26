@@ -6,19 +6,19 @@ import path from 'node:path';
 
 export const CAD_SDK_ROOT = 'overlay/scratch-gui/static/cad-sdk';
 export const CAD_SDK_PRODUCER = 'scripts/sync-cad-sdk.mjs';
-export const APPROVED_CAD_MANIFEST_SHA256 = 'c87cbb3729416851667aa8fbda380d48f10d44729ebdbe502476439eb65cd46f';
+export const APPROVED_CAD_MANIFEST_SHA256 = '2a538b82bba3934a90f9122c8ed47bca855656b24d70087b6476c493706f2043';
 export const APPROVED_CAD_PRODUCER_SHA256 = '5d1f4ef4cef65b68306cd147237409bd6a77b485137be05b8f66b05dafdf0e7c';
 const SHA = /^[0-9a-f]{40}$/;
 const HASH = /^[0-9a-f]{64}$/;
 const CARRIER = /^model-library-(?:local|panel)-[A-Za-z0-9_-]+\.js$/;
-export const APPROVED_CAD_COMMIT = '5b8bd75acbe923ba2a49674e7686f9cfb4bbb3b4';
-export const APPROVED_CAD_CARRIER = 'model-library-local-BXAct8YZ.js';
-export const APPROVED_CAD_CARRIER_SHA256 = '157b85557e8da611e20be69540d13e6f6727e2afa3673bdefc7c326d20933f52';
+export const APPROVED_CAD_COMMIT = '560901b8aed5d4ca059a54a07ad063df9b699ae5';
+export const APPROVED_CAD_CARRIER = 'model-library-local-CRr-H1uc.js';
+export const APPROVED_CAD_CARRIER_SHA256 = 'f5ded8f654afcfd28d4c899a1790e3a2077f60e1ac318c6c4d57fbb5bc52f958';
 
 export const APPROVED_CAD_CARRIERS = Object.freeze({
     [APPROVED_CAD_CARRIER]: APPROVED_CAD_CARRIER_SHA256,
-    'sdk-LROEc62a.js': 'ae327bef2697101fe377ecb3f5d2e2d8327c8e3272534d1c84de480bc2834156',
-    'model-library-panel-APzaMUKr.js': '87d6c1081e1ac906db8ea1b621bbcdc383f5d951e31cc6637f8e76bee1dc5cf9'
+    'sdk-CvmZCy4v.js': '5edd708cc7e9242d965fe04af44a507f57d5206f57381fd18a3763153f600259',
+    'model-library-panel-DDIwA1Io.js': '5c8777c6e0582841ec0d7db644d9bcd9c3a5ede3aaa5e9c7ded2bf45d402e5b9'
 });
 
 // Structural validation is not approval. Only the exact frozen carrier below
@@ -74,7 +74,8 @@ export function cadSdkFetchPins(root, tracked, detectors) {
     const manifest = JSON.parse(manifestBytes);
     assert.equal(manifest.format, 'brickwright-cad-sdk');
     assert.equal(manifest.version, 1);
-    assert.equal(manifest.repository, 'https://github.com/CrispStrobe/brickwright-cad');
+    // The repository was renamed from CrispStrobe/brickwright-cad.
+    assert.equal(manifest.repository, 'https://github.com/CrispStrobe/CrispCAD');
     assert.equal(manifest.dirty, false);
     assert.match(manifest.commit, SHA, 'CAD SDK source must name a complete immutable commit');
     assert.equal(manifest.commit, APPROVED_CAD_COMMIT, 'CAD SDK provenance needs an explicitly approved source commit');

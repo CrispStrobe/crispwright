@@ -1,4 +1,4 @@
-import { t, v as f, s as w } from "./sdk-LROEc62a.js";
+import { t, v as f, s as w } from "./sdk-CvmZCy4v.js";
 const y = 64 * 1024 * 1024, p = (n) => w(new TextEncoder().encode(n)), u = (n, s) => p(n + "\0" + s);
 function l(n, s) {
   const i = /* @__PURE__ */ Object.create(null);
@@ -18,7 +18,7 @@ function l(n, s) {
       if (!e || e.kind !== "mesh" || !c || c.kind !== "brep")
         throw new Error(t("History exact body data is missing"));
       i[o] = { ...r, brep: { format: r.brep.format, text: c.value }, display: JSON.parse(e.value) };
-    } else if ((r.kind === "exact-feature" || r.kind === "surface") && r.display?.meshAsset !== void 0) {
+    } else if ((r.kind === "exact-feature" || r.kind === "surface" || r.kind === "loft") && r.display?.meshAsset !== void 0) {
       const e = s.get(r.display.meshAsset);
       if (!e || e.kind !== "mesh")
         throw new Error(t("History mesh data is missing"));

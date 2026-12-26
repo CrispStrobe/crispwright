@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
+import {applyExtrude} from './lib/cad-sketch-ui.mjs';
 
 const browser = await chromium.launch({
     executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined,
@@ -99,10 +100,7 @@ try {
     await dialog.getByRole('button',{name:'Close',exact:true}).click();
     await page.getByRole('tab',{name:'CAD',exact:true}).click();
     await page.getByRole('button',{name:`Extrude sketch: ${draft.name}`,exact:true}).click();
-    const extrusion = page.getByRole('dialog',{name:'Sketch and extrusion'});
-    await extrusion.getByLabel('Extrusion distance (mm)',{exact:true}).fill('10');
-    await extrusion.getByRole('button',{name:'Create extrusion',exact:true}).click();
-    await extrusion.waitFor({state:'hidden'});
+    await applyExtrude(page, 10, 'click');
     const body = await page.evaluate(async () => {
         const {editor} = window.__bwCad;
         const result = await editor.whenIdle();

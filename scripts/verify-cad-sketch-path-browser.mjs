@@ -6,6 +6,7 @@ import {join} from 'node:path';
 import JSZip from 'jszip';
 import {chromium} from 'playwright';
 import {CAD_PROJECT_PATH} from '../overlay/scratch-gui/src/lib/bw-cad-project.js';
+import {applyExtrude} from './lib/cad-sketch-ui.mjs';
 
 const [url]=process.argv.slice(2);
 if(!url)throw Error('Usage: node scripts/verify-cad-sketch-path-browser.mjs <app-url>');
@@ -76,10 +77,7 @@ try{
  await reopened.getByRole('button',{name:'Close into outline',exact:true}).tap();
  await reopened.waitFor({state:'hidden'});
  await restored.getByRole('button',{name:'Extrude sketch: Open arc',exact:true}).tap();
- const extrusion=restored.getByRole('dialog',{name:'Sketch and extrusion'});
- await extrusion.getByLabel('Extrusion distance (mm)').fill('4');
- await extrusion.getByRole('button',{name:'Create extrusion',exact:true}).tap();
- await extrusion.waitFor({state:'hidden'});
+ await applyExtrude(restored,4);
  const geometry=await restored.evaluate(async id=>{
   const editor=window.__bwCad.editor;
   const {nodes,roots,sketches}=editor.session.state.document;
