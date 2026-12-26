@@ -10,6 +10,7 @@ import {chmod, copyFile, cp, lstat, mkdir, mkdtemp, readFile, readdir, rm, symli
 import {tmpdir} from 'node:os';
 import {basename, dirname, join, relative, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {compilerConfig, hostDirectory} from '../../scripts/probes/arcade-linux-aot/compiler.mjs';
 import {compiledCompilerPaths, compilerPaths, inspectLinuxDependencies, packageArcadeProbe, verifyArcadePackageDirectory}
     from '../../scripts/probes/arcade-linux-aot/package.mjs';
 
@@ -514,6 +515,10 @@ test('the runtime record names the real SDL dependency and its observed loader c
     assert.ok(dependencies.systemLibraries.every(library => /^[0-9a-f]{64}$/.test(library.sha256) && library.bytes > 0));
     assert.equal(dependencies.optionalDynamicModules, 'not-inventoried');
     assert.doesNotMatch(JSON.stringify(dependencies), /lib(?:node|python|v8|webkit)/i);
+    const {flags, libraries} = compilerConfig();
+    const recorded = built.manifest.buildInputs.arguments.map(arg => arg.replaceAll('$RUNTIME', hostDirectory)
+        .replaceAll('$SDL_PREFIX', process.env.BW_ARCADE_PROBE_SDL_PREFIX || ''));
+    assert.deepEqual(recorded, [...flags, 'generated/game.c', 'runtime/host.c', ...libraries, '-lm', '-o', 'arcade-probe']);
     assert.ok(built.manifest.buildInputs.headers.some(header => header.name === 'SDL.h'));
     assert.match(built.manifest.buildInputs.sdlHeaders.version, /^2\.\d+\.\d+$/);
     assert.match(built.manifest.buildInputs.linker.sha256, /^[0-9a-f]{64}$/);
