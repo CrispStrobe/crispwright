@@ -287,6 +287,10 @@ static inline Frame *rt_leave(Frame *s, V v) {
     rt_frame_free(s);
     return parent;
 }
+static inline void rt_drop_call(V *call) { // a prepared call that is not made
+    rt_frame_free(as_frame(*call));
+    *call = UNDEF;
+}
 Frame *rt_leave_accessor(Frame *s, V v);
 void rt_setup_lambda(Frame *f, V action, int shift);
 V rt_bind(Frame *f);

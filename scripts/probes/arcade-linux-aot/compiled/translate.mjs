@@ -257,7 +257,7 @@ ${lines.join('\n')}
     if (ts.isBinaryExpression(expression) && expression.operatorToken.kind === K.EqualsToken) {
       const special = this.frameAssignment(expression);
       if (special !== undefined) return special;
-      return `${this.assignment(expression)};`;
+      return `${this.assignment(expression)};${this.unusedCall(expression)}`;
     }
     if (ts.isCallExpression(expression)) {
       const callee = expression.expression.getText();
@@ -298,6 +298,13 @@ ${lines.join('\n')}
     }
     if (key === 'stage2Call' && node.right.kind === K.TrueKeyword) return `${this.frame(left.expression)}->stage2 = 1;`;
     return undefined;
+  }
+
+  /** PXT prepares a call for every property access; a plain field is read or written without making it. */
+  unusedCall({left, right}) {
+    const field = /^s\.(tmp_\d+)\.arg0\.fields\[/.exec(left.getText());
+    const used = field || (left.getText() === 's.retval' && /\bs\.(tmp_\d+)\.arg0\b|\bbind\(s\.(tmp_\d+)\)/.exec(right.getText()));
+    return used ? ` rt_drop_call(&${this.slot(used[1] || used[2])});` : '';
   }
 
   returned(expression) {

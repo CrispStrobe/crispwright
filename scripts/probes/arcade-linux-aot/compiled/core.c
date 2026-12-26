@@ -664,6 +664,7 @@ Frame *rt_frame_new(unsigned locals) {
     Frame *f = frame_pool[pool];
     if (f) {
         frame_pool[pool] = f->next;
+        fresh_bytes += f->h.bytes;
         f->h.kind = K_FRAME;
         f->h.mark = 0;
     } else {
@@ -686,7 +687,10 @@ Frame *rt_frame_new(unsigned locals) {
     return f;
 }
 
-void rt_frame_free(Frame *f) { put_frame(f); }
+void rt_frame_free(Frame *f) {
+    fresh_bytes -= f->h.bytes < fresh_bytes ? f->h.bytes : fresh_bytes;
+    put_frame(f);
+}
 void rt_stack_overflow(void) { rt_throw("Stack overflow"); }
 
 V *rt_enter_slow(Frame *s, unsigned locals) {
