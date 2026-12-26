@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {existsSync} from 'node:fs';
-import {mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
+import {mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import test from 'node:test';
@@ -226,6 +226,30 @@ throw at.join(" ")`, /unhandled exception: 1 2 3 4 1004 1024$/m]
             assert.equal(result.status, 1);
             assert.match(result.stderr, expected);
         }
+    } finally {
+        await rm(directory, {recursive: true, force: true});
+    }
+});
+
+test('A program that restarts itself begins again with the settings it saved', {skip, timeout: 600000}, async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'bw-arcade-compiled-'));
+    try {
+        const c = await translateArcadeProject(project(`
+let started = 0
+started++
+const round = settings.readNumber("round") || 0
+settings.writeNumber("round", round + 1)
+if (round == 2) throw "round " + round + " started " + started
+pause(50)
+control.reset()`));
+        const {elfPath, work} = await buildCompiledProgram(c, join(directory, 'restart'), compileCompiledRuntime(directory));
+        const lives = [work, join(directory, 'second'), join(directory, 'third')];
+        await Promise.all(lives.slice(1).map(life => mkdir(life)));
+        const result = spawnSync(elfPath, ['--probe', lives[0], 'wait=100', 'restart:' + lives[1], 'wait=100', 'restart:' + lives[2], 'wait=100'],
+            {encoding: 'utf8', timeout: 60000, env: {...process.env, SDL_VIDEODRIVER: 'dummy', SDL_AUDIODRIVER: 'dummy',
+                XDG_DATA_HOME: directory, BW_ARCADE_PROBE_PERSIST_SCORES: '1'}});
+        assert.equal(result.status, 1);
+        assert.match(result.stderr, /unhandled exception: round 2 started 1$/m);
     } finally {
         await rm(directory, {recursive: true, force: true});
     }
