@@ -90,8 +90,7 @@ void rt_add_root(V *slot) {
     extra_roots[extra_root_count++] = slot;
 }
 
-void rt_mark_obj(Obj *o) {
-    if (!o || o->mark || o->fixed || o->kind == K_FREE) return;
+static void mark_object(Obj *o) {
     o->mark = 1;
     if (o->kind == K_STRING || o->kind == K_BUFFER || o->kind == K_IMAGE) return;
     if (mark_count == mark_capacity) {
@@ -99,6 +98,10 @@ void rt_mark_obj(Obj *o) {
         mark_stack = grow(mark_stack, mark_capacity * sizeof(*mark_stack));
     }
     mark_stack[mark_count++] = o;
+}
+
+void rt_mark_obj(Obj *o) {
+    if (o && !o->mark && !o->fixed && o->kind != K_FREE) mark_object(o);
 }
 
 void rt_mark(V v) { if (is_obj(v)) rt_mark_obj(as_obj(v)); }
@@ -174,6 +177,8 @@ static void release(Obj *o) {
 static void mark_scheduler(void);
 
 static void collect(Frame *running, V r0) {
+    // Constants are not in this list; an allocated object that is fixed is a root.
+    for (Obj *o = objects; o; o = o->next) if (o->fixed && o->kind != K_FREE) mark_object(o);
     for (uint32_t i = 0; i < rt_program.global_count; i++) rt_mark(rt_program.globals[i]);
     for (uint32_t i = 0; i < extra_root_count; i++) rt_mark(*extra_roots[i]);
     rt_mark_obj((Obj *)running);
@@ -200,9 +205,14 @@ static void collect(Frame *running, V r0) {
     fresh_bytes = 0;
 }
 
+#ifdef RT_COLLECT_BYTES // a test build collects often, to find values nothing keeps
+#define COLLECT_DUE (fresh_bytes > RT_COLLECT_BYTES)
+#else
+#define COLLECT_DUE (fresh_bytes > (8u << 20) && fresh_bytes > live_bytes)
+#endif
 static unsigned collector_held; // fibers on the C stack whose values are not all in frames
 static inline void collect_if_due(Frame *running, V r0) {
-    if (fresh_bytes > (8u << 20) && fresh_bytes > live_bytes && !collector_held) collect(running, r0);
+    if (COLLECT_DUE && !collector_held) collect(running, r0);
 }
 
 // ---- strings ----
@@ -654,6 +664,7 @@ Frame *rt_frame_new(unsigned locals) {
     Frame *f = frame_pool[pool];
     if (f) {
         frame_pool[pool] = f->next;
+        fresh_bytes += f->h.bytes;
         f->h.kind = K_FRAME;
         f->h.mark = 0;
     } else {
@@ -676,7 +687,10 @@ Frame *rt_frame_new(unsigned locals) {
     return f;
 }
 
-void rt_frame_free(Frame *f) { put_frame(f); }
+void rt_frame_free(Frame *f) {
+    fresh_bytes -= f->h.bytes < fresh_bytes ? f->h.bytes : fresh_bytes;
+    put_frame(f);
+}
 void rt_stack_overflow(void) { rt_throw("Stack overflow"); }
 
 V *rt_enter_slow(Frame *s, unsigned locals) {
@@ -851,8 +865,8 @@ void rt_run_until(double time) {
         else timers[i] = timers[--timer_count];
         during_tick = true;
         run_task(t, UNDEF);
+        rt_run_jobs(); // what the timer resolved still belongs to its tick
         during_tick = false;
-        rt_run_jobs();
     }
     if (virtual_now < limit) virtual_now = limit;
 }
@@ -1317,10 +1331,7 @@ void rt_start(uint32_t seed) {
 }
 
 // ---- numops, Boolean_, Array_ ----
-V px_numops_toBool(V v) { return v_bool(js_truthy(v)); }
-V px_numops_toBoolDecr(V v) { return v_bool(js_truthy(v)); }
 V px_numops_toString(V v) { return js_string(v); }
-V px_Boolean__bang(V v) { return v_bool(!js_truthy(v)); }
 V px_Boolean__toString(V v) { return str_c(js_truthy(v) ? "true" : "false"); }
 
 static Array *array(V v) {
@@ -1365,7 +1376,6 @@ static V array_remove(Array *a, uint32_t i) {
 
 V px_Array__mk(void) { return arr_new(0); }
 V px_Array__isArray(V v) { return v_bool(is_kind(v, K_ARRAY)); }
-V px_Array__length(V a) { return v_int(array(a)->len); }
 V px_Array__setLength(V v, V n) {
     Array *a = array(v);
     const double d = js_num(n);
@@ -1378,21 +1388,14 @@ V px_Array__setLength(V v, V n) {
 V px_Array__length_set(V a, V n) { (void)a; (void)n; rt_throw("TypeError: pxsim_Array_.length_set is not a function"); }
 V px_Array__push(V a, V v) { array(a); arr_push(a, v); return UNDEF; }
 V px_Array__pop(V v) { Array *a = array(v); return a->len ? a->d[--a->len] : UNDEF; }
-V px_Array__getAt(V v, V i) {
+V arr_get_slow(V v, V i) {
     const Array *a = array(v);
-    if (is_num(i)) {
-        const double d = as_num(i);
-        if (d >= 0 && d < a->len) {
-            const uint32_t n = (uint32_t)d;
-            if (n == d) return a->d[n];
-        }
-    }
     const int64_t n = array_index(i);
     if (n >= 0) return n < a->len ? a->d[n] : UNDEF;
     if (is_str(i) && str_equal(i, str_c("length"))) return v_int(a->len);
     return a->extra == UNDEF ? UNDEF : map_get(a->extra, js_string(i));
 }
-V px_Array__setAt(V v, V i, V item) {
+V arr_set_slow(V v, V i, V item) {
     Array *a = array(v);
     const int64_t n = array_index(i);
     if (n < 0) {
