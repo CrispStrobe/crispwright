@@ -3669,6 +3669,12 @@ radio (`input.c`) and an SDL2 host (`host.c`).
   backend, the MakeCode program's hash, each extension's commit and the licences, which
   are in `generated/makecode-licenses.txt`. That file names every extension whose
   repository states no licence; check those before you share a package.
+- **Three things run faster than a literal translation.** Reading a field or a
+  getter that only calculates makes no call. Small objects come from blocks of equal
+  cells. PXT's sort compares every pair of sprites, so a game that keeps creating
+  sprites slowed down without limit. The sort and the comparison are recognized by a
+  hash of PXT's own code and replaced by one with the same result; other code
+  runs PXT's sort.
 - Settings and high scores are kept in the SDL preference directory, in a file
   named after the project's contents.
 
