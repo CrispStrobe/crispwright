@@ -13,7 +13,9 @@ import {fileKeys, projectRun} from '../scripts/probe-electron-projects.mjs';
 
 const editions = await ports();
 const checkout = process.env.ELKJS;
-const optional = {skip: !checkout};
+// DEVELOPER-ONLY: ElkJS is a third-party emulator checkout and no workflow sets ELKJS,
+// so name it in the skip rather than leave a bare skip that reads like a pass.
+const optional = {skip: !checkout && 'DEVELOPER-ONLY: set ELKJS to an ElkJS checkout; CI does not run these'};
 const hash = bytes => createHash('sha256').update(bytes, 'latin1').digest('hex');
 const memoryBytes = (memory, start, end) =>
     Uint8Array.from({length: end - start}, (_, i) => memory.readmem(start + i, true));
