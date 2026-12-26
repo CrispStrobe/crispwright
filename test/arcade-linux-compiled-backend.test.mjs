@@ -221,7 +221,7 @@ throw at.join(" ")`, /unhandled exception: 1 2 3 4 1004 1024$/m]
             const c = await translateArcadeProject(project(main));
             const {elfPath, work} = await buildCompiledProgram(c, join(directory, name), runtime);
             // 60 MB of data: abandoned calls used to need more.
-            const result = spawnSync('sh', ['-c', 'ulimit -d 60000 && exec "$0" --probe "$1" wait=3000', elfPath, work], {encoding: 'utf8', timeout: 60000,
+            const result = spawnSync('/bin/sh', ['-c', 'ulimit -d 60000 && exec "$0" --probe "$1" wait=3000', elfPath, work], {encoding: 'utf8', timeout: 60000,
                 env: {...process.env, SDL_VIDEODRIVER: 'dummy', SDL_AUDIODRIVER: 'dummy', XDG_DATA_HOME: directory}});
             assert.equal(result.status, 1);
             assert.match(result.stderr, expected);
