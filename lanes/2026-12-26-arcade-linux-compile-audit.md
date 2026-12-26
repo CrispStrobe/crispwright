@@ -22,3 +22,10 @@ diagnostics and both sets of frame hashes agree with GCC. One of the two
 passes matches all 300 PXT frames. Both engines stop during longer play
 of the other. See the [audit notes](../notes/makecode-linux-audit.md).
 The full corpus has not been rebuilt in this change.
+
+Clang package verification exposed another failure in header discovery.
+The packager now uses the same include paths as the compiler and passes
+libraries only when linking. Five focused Linux package tests passed,
+including rebuilding from the archive and comparing two compiled project
+packages byte for byte. The compiler inventory prerequisite comes from
+#3027, commit `7db4a50a`.
