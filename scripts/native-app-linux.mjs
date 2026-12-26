@@ -9,7 +9,8 @@ import {applicationSha256, canonicalApplicationJson, validateApplicationSnapshot
     from '../overlay/scratch-gui/src/lib/bw-app/source.js';
 import {ApplicationContractError, createBuildReceipt, validateApplicationDescriptor, validateBuildReceipt}
     from '../overlay/scratch-gui/src/lib/bw-app/contract.js';
-import {acceptsArcadeArchiveInventory, compiledProjectFiles, declaredProjectFiles, verifyArcadePackageDirectory} from './probes/arcade-linux-aot/package.mjs';
+import {acceptsArcadeArchiveInventory, compiledProjectFiles, declaredProjectFiles, isProjectFileName, verifyArcadePackageDirectory}
+    from './probes/arcade-linux-aot/package.mjs';
 import {compiledRuntimeFiles, legacyRuntimeFiles, packagePaths} from './probes/arcade-linux-aot/package-layout.mjs';
 
 export const LINUX_ARCADE_PROVIDER = Object.freeze({id: 'arcade-linux-x86_64-experimental', version: '1'});
@@ -95,7 +96,7 @@ export async function validateLinuxArcadeRequest (snapshot, descriptor, {files} 
     if (!projectEntries(source)) {
         for (const asset of source.entries) add('app-provider-asset', 'Arcade project assets require a snapshot entry for pxt.json.', asset.path);
     } else for (const asset of source.entries) {
-        if (asset.path === projectEntry(source) || !/^(?:[A-Za-z0-9_][A-Za-z0-9_.-]*\/)*[A-Za-z0-9_][A-Za-z0-9_.-]*$/.test(asset.path)) {
+        if (asset.path === projectEntry(source) || !isProjectFileName(asset.path)) {
             add('app-provider-asset', `Use a portable project filename and keep ${projectEntry(source)} in the authored document.`, asset.path);
         }
     }
@@ -167,7 +168,7 @@ export async function linuxArcadeDesktopEntry (root, {snapshot, descriptor, rece
 
 // Every build runs in a new process group. Abort/timeout also terminates the
 // builder's compiler and package worker, then waits for close before cleanup.
-function command (executable, args, {signal, timeout = 180000} = {}) {
+function command (executable, args, {signal, timeout = 180000, entry = 'main.py'} = {}) {
     cancelled(signal);
     return new Promise((accept, reject) => {
         const env = Object.fromEntries(Object.entries({...process.env, NODE_OPTIONS: '', LC_ALL: 'C', LANG: 'C'})
@@ -200,8 +201,9 @@ function command (executable, args, {signal, timeout = 180000} = {}) {
             if (failure) reject(failure);
             else if (code !== 0) {
                 const message = stderr.trim() || stdout.trim() || `${basename(executable)} exited with status ${code}.`;
-                const located = [...message.matchAll(/(?:^|[\r\n])(?:source\/game\.ts|main\.py):(\d+):(\d+):?[ \t]+([^\r\n]+)/g)].map(match =>
-                    diagnostic('app-source-unsupported', match[3], 'source.code', {line: Number(match[1]), column: Number(match[2])}));
+                const located = [...message.matchAll(/(?:^|[\r\n])(source\/game\.ts|main\.(?:py|ts)):(\d+):(\d+):?[ \t]+([^\r\n]+)/g)]
+                    .filter(([, file]) => file === 'source/game.ts' || file === entry).map(([, , line, column, text]) =>
+                        diagnostic('app-source-unsupported', text, 'source.code', {line: Number(line), column: Number(column)}));
                 reject(located.length ? new ApplicationContractError(located) : fail(
                     /unavailable|ENOENT|not found|No such file|Package .* was not found/.test(message) ?
                         'app-build-tool-unavailable' : 'app-build-failed', message));
@@ -290,12 +292,11 @@ It also retains reviewed editor preferences: the shim driver, synchronous
 generation without event wrappers, the CrispBASIC projection profile and
 either BASIC line-number setting. Preferences remain part of the source hash;
 they do not rewrite the authored program. Other options refuse before building.
-Projects are compiled by pinned MakeCode, whose output is translated to C. A
-single source file, or a project MakeCode refuses, goes to the bounded Arcade
-parser instead. The backend build setting selects either one, and
-arcade-app/manifest.json records the one that was used. For an active Python
-project the parser derives TypeScript with pinned MakeCode from the authored
-main.py. A saved main.ts companion remains part of the archived input.
+Programs are compiled by pinned MakeCode, whose output is translated to C. One
+that MakeCode refuses goes to the bounded Arcade parser instead. The backend
+build setting selects either one, and arcade-app/manifest.json records the one
+that was used. For an active Python project the parser derives TypeScript with
+pinned MakeCode from the authored main.py. A saved main.ts companion remains part of the archived input.
 source-map.json contains function anchors for a MakeCode-compiled program and
 C statement anchors otherwise, not expression or block maps.
 The receipt reports build/link/package success, with execution and signing false.
@@ -373,7 +374,8 @@ export async function buildLinuxArcadeApplication ({snapshot, descriptor, files 
         progress('compiling');
         const archive = join(result, 'application.tar.gz');
         const built = JSON.parse(await command(process.execPath, [packageScript, input, archive,
-            ...(requestedBackend(request) ? [`--backend=${requestedBackend(request)}`] : [])], {signal}));
+            ...(requestedBackend(request) ? [`--backend=${requestedBackend(request)}`] : [])],
+        {signal, timeout: 600000, entry: projectEntry(source)}));
         const archiveBytes = await readFile(archive);
         if (built.sha256 !== await applicationSha256(archiveBytes)) throw fail('app-package-digest', 'Returned package hash does not match the archive.');
         progress('verifying');

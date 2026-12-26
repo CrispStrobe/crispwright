@@ -143,13 +143,16 @@ function legacySnapshot (sources, names) {
     return Buffer.from(JSON.stringify(Object.fromEntries(keys.map(name => [name, sources[name]])), null, 2) + '\n');
 }
 
+/** Whether a project can use this name: relative, inside the project, letters and digits with `_`, `-`, `.` and spaces. */
+export const isProjectFileName = name => typeof name === 'string' && name.split('/').every(part =>
+    /^[A-Za-z0-9_.-](?:[A-Za-z0-9_. -]*[A-Za-z0-9_.-])?$/.test(part) && part !== '.' && part !== '..');
+
+// PXT reads a file that a project lists twice once.
 export function declaredProjectFiles (manifest) {
     const {files, preferredEditor} = JSON.parse(manifest);
     const entry = preferredEditor === 'pyprj' ? 'main.py' : 'main.ts';
-    if (!Array.isArray(files) || !files.includes(entry) || new Set(files).size !== files.length ||
-        files.some(name => typeof name !== 'string' ||
-            !/^(?:[A-Za-z0-9_][A-Za-z0-9_.-]*\/)*[A-Za-z0-9_][A-Za-z0-9_.-]*$/.test(name))) {
-        throw new Error('Declare the active Arcade entry and unique, relative project file names.');
+    if (!Array.isArray(files) || !files.includes(entry) || !files.every(isProjectFileName)) {
+        throw new Error('Declare the active Arcade entry and relative project file names.');
     }
     return [...new Set([...files, 'pxt.json'])].sort();
 }
@@ -510,8 +513,8 @@ function validatePackageOptions (input, output, backend) {
 // module. Hashing those files here cannot identify that older cached code.
 // Keep the long-lived API's change guard, then build in a fresh process with
 // its own ESM and CommonJS caches and the same locked NODE_PATH resolution.
-// `backend` is 'compiled' or 'source'. Without one, a project PXT cannot compile goes to the source lowerer
-// and the result's `fallback` says why. A single source file goes there directly.
+// `backend` is 'compiled' or 'source'. Without one, a program PXT cannot compile goes to the source lowerer
+// and the result's `fallback` says why.
 export async function packageArcadeProbe ({input, output, backend}) {
     validatePackageOptions(input, output, backend);
     if (backend !== 'compiled') await stableCompilerInputs(compilerPaths);
@@ -583,7 +586,7 @@ async function prepareCompiledBackend (input) {
 async function prepareBackend (input, backend) {
     if (backend === 'compiled') return {backend, ...await prepareCompiledBackend(input)};
     let fallback;
-    if (!backend && basename(input) === 'pxt.json') {
+    if (!backend) {
         try { return {backend: 'compiled', ...await prepareCompiledBackend(input)}; }
         catch (error) { fallback = error.message; }
     }

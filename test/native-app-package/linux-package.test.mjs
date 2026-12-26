@@ -11,7 +11,7 @@ import {tmpdir} from 'node:os';
 import {basename, dirname, join, relative, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {compilerConfig, hostDirectory} from '../../scripts/probes/arcade-linux-aot/compiler.mjs';
-import {compiledCompilerPaths, compilerPaths, inspectLinuxDependencies, packageArcadeProbe, verifyArcadePackageDirectory}
+import {compiledCompilerPaths, compiledProjectFiles, compilerPaths, inspectLinuxDependencies, packageArcadeProbe, verifyArcadePackageDirectory}
     from '../../scripts/probes/arcade-linux-aot/package.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -39,7 +39,7 @@ before(async () => {
     await mkdir(inputDirectory);
     const input = join(inputDirectory, 'edited game.ts');
     await writeFile(input, source);
-    built = await packageArcadeProbe({input, output: join(work, 'original.tar.gz')});
+    built = await packageArcadeProbe({backend: 'source', input, output: join(work, 'original.tar.gz')});
     originalBytes = await readFile(built.archivePath);
     assert.equal(sha256(originalBytes), built.sha256);
     app = await extract(built.archivePath, 'relocated app with spaces');
@@ -140,7 +140,7 @@ test('an edited source changes the delivered native movement, tone and framebuff
     await mkdir(inputDirectory);
     const input = join(inputDirectory, 'different.ts');
     await writeFile(input, changed);
-    const result = await packageArcadeProbe({input, output: join(work, 'changed.tar.gz')});
+    const result = await packageArcadeProbe({backend: 'source', input, output: join(work, 'changed.tar.gz')});
     const relocated = await extract(result.archivePath, 'edited relocated app with spaces');
     await rm(inputDirectory, {recursive: true});
     await verifyArcadePackageDirectory(relocated);
@@ -159,7 +159,7 @@ test('an authored Arcade package accepts desktop keyboard and pointer input', as
     ].join('\n');
     await mkdir(inputDirectory);
     await writeFile(input, authored);
-    const result = await packageArcadeProbe({input, output: join(work, 'desktop-input.tar.gz')});
+    const result = await packageArcadeProbe({backend: 'source', input, output: join(work, 'desktop-input.tar.gz')});
     const relocated = await extract(result.archivePath, 'relocated desktop input');
     await rm(inputDirectory, {recursive: true});
     await verifyArcadePackageDirectory(relocated);
@@ -467,6 +467,26 @@ test('a project MakeCode rejects is packaged by the source lowerer only when no 
     await assert.rejects(packageArcadeProbe({input, output: refused, backend: 'other'}), /Choose the compiled or the source backend/);
 });
 
+test('a single source file is packaged from the program pinned MakeCode compiles unless MakeCode rejects it', async () => {
+    const input = join(work, 'single source.ts');
+    await writeFile(input, 'scene.setBackgroundColor(3)\n');
+    const accepted = await packageArcadeProbe({input, output: join(work, 'single-compiled.tar.gz')});
+    assert.deepEqual([accepted.manifest.backend, accepted.manifest.source.path, accepted.fallback], ['compiled', 'source/game.ts', undefined]);
+    await writeFile(input, 'let unused: string = 3\nscene.setBackgroundColor(3)\n');
+    const rejected = await packageArcadeProbe({input, output: join(work, 'single-source.tar.gz')});
+    assert.equal(rejected.manifest.backend, 'source');
+    assert.match(rejected.fallback, /^Pinned PXT rejects this project:\nmain\.ts:1:/);
+});
+
+test('a project may list a file twice and use spaces or a leading dot in a name, but not leave its directory', () => {
+    const names = files => compiledProjectFiles(JSON.stringify({files}));
+    assert.deepEqual(names(['main.ts', 'docs/Audio FX/play.md', 'docs/.ts', 'main.ts']),
+        ['docs/.ts', 'docs/Audio FX/play.md', 'main.ts', 'pxt.json']);
+    for (const name of ['../main.ts', 'docs/../../x.ts', './x.ts', '/x.ts', 'docs//x.ts', 'x.ts ', ' x.ts', 'x\n.ts', 'x".ts', 'x\\y.ts', '', 3]) {
+        assert.throws(() => names(['main.ts', name]), /relative project file names/, JSON.stringify(name));
+    }
+});
+
 test('Arcade project packaging refuses files outside the project', async () => {
     const directory = join(work, 'invalid Arcade project');
     const manifest = join(directory, 'pxt.json');
@@ -483,7 +503,7 @@ test('Arcade project packaging refuses files outside the project', async () => {
 test('identical input bytes and tools produce identical archive bytes across input and output paths', async () => {
     const alternateInput = join(work, 'same content with a different name.ts');
     await writeFile(alternateInput, source);
-    const result = await packageArcadeProbe({input: alternateInput, output: join(work, 'reproduced.tar.gz')});
+    const result = await packageArcadeProbe({backend: 'source', input: alternateInput, output: join(work, 'reproduced.tar.gz')});
     assert.equal(result.sha256, built.sha256);
     assert.deepEqual(await readFile(result.archivePath), originalBytes);
     const paths = run('tar', ['-tzf', result.archivePath]).trim().split('\n');
@@ -497,7 +517,7 @@ test('ambient tar options cannot silently remove the executable from a successfu
     let result;
     try {
         process.env.TAR_OPTIONS = '--exclude=arcade-app/arcade-probe';
-        result = await packageArcadeProbe({input: fixture, output: join(work, 'ambient-tar-options.tar.gz')});
+        result = await packageArcadeProbe({backend: 'source', input: fixture, output: join(work, 'ambient-tar-options.tar.gz')});
     } finally {
         if (previous === undefined) delete process.env.TAR_OPTIONS;
         else process.env.TAR_OPTIONS = previous;
@@ -576,8 +596,8 @@ test('package verification rejects changed permissions, symlink payloads and unl
 test('a concurrent publisher cannot replace the first completed archive', async () => {
     const output = join(work, 'concurrent.tar.gz');
     const attempts = await Promise.allSettled([
-        packageArcadeProbe({input: fixture, output}),
-        packageArcadeProbe({input: fixture, output})
+        packageArcadeProbe({backend: 'source', input: fixture, output}),
+        packageArcadeProbe({backend: 'source', input: fixture, output})
     ]);
     assert.equal(attempts.filter(result => result.status === 'fulfilled').length, 1,
         attempts.map(result => result.status === 'fulfilled' ? 'published' :
@@ -672,7 +692,7 @@ test('the recorded compiler inputs are every module and data file each backend r
 test('the public package CLI returns a real archive and rejects invalid arguments', async () => {
     const cli = join(root, 'scripts/probes/arcade-linux-aot/package.mjs');
     const output = join(work, 'cli result.tar.gz');
-    const result = JSON.parse(run(process.execPath, [cli, fixture, output], {cwd: work}));
+    const result = JSON.parse(run(process.execPath, [cli, fixture, output, '--backend=source'], {cwd: work}));
     assert.equal(resolve(result.archivePath), output);
     assert.equal(result.sha256, sha256(await readFile(output)));
     await verifyArcadePackageDirectory(await extract(output, 'cli extraction with spaces'));
@@ -710,13 +730,13 @@ test('a long-lived builder refuses changed compiler modules instead of misattrib
         const [probe, output] = process.argv.slice(1);
         const {packageArcadeProbe} = await import(pathToFileURL(join(probe, 'package.mjs')));
         const input = join(probe, 'game.ts');
-        await packageArcadeProbe({input, output: join(output, 'before-module-edit.tar.gz')});
+        await packageArcadeProbe({backend: 'source', input, output: join(output, 'before-module-edit.tar.gz')});
         for (const module of ['lower.mjs', 'lower-tilemap.mjs']) {
             const filename = join(probe, module);
             const original = await readFile(filename);
             await appendFile(filename, '\\n// Changed compiler revision.\\n');
             const rejected = join(output, 'stale-' + module + '-must-not-publish.tar.gz');
-            await assert.rejects(packageArcadeProbe({input, output: rejected}), /changed.*(?:loading|process)|compiler.*changed/i,
+            await assert.rejects(packageArcadeProbe({backend: 'source', input, output: rejected}), /changed.*(?:loading|process)|compiler.*changed/i,
                 'Every executed lowering module must be bound to the recorded compiler revision: ' + module);
             await assert.rejects(lstat(rejected), {code: 'ENOENT'});
             await writeFile(filename, original);
@@ -744,7 +764,7 @@ test('compiler imports cached before the package API cannot be attributed to new
         const {packageArcadeProbe} = await import(pathToFileURL(join(probe, 'package.mjs')));
         const output = join(outputDirectory, 'preloaded-compiler-must-not-publish.tar.gz');
         const before = (await readdir(outputDirectory)).sort();
-        await assert.rejects(packageArcadeProbe({input: join(probe, 'game.ts'), output}),
+        await assert.rejects(packageArcadeProbe({backend: 'source', input: join(probe, 'game.ts'), output}),
             /NEW_COMPILER_REVISION_MUST_EXECUTE/);
         await assert.rejects(lstat(output), {code: 'ENOENT'});
         assert.deepEqual((await readdir(outputDirectory)).sort(), before);
@@ -767,7 +787,7 @@ test('the packaging worker does not use a caller\'s cached CommonJS TypeScript p
         }};
         const {packageArcadeProbe} = await import(pathToFileURL(
             join(root, 'scripts/probes/arcade-linux-aot/package.mjs')));
-        const result = await packageArcadeProbe({input, output});
+        const result = await packageArcadeProbe({backend: 'source', input, output});
         assert.equal(result.sha256, expectedDigest);
     `;
     const output = join(work, 'isolated parser.tar.gz');
