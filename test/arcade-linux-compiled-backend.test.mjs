@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
 import {existsSync} from 'node:fs';
 import {mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
@@ -11,6 +12,7 @@ import {
     buildCompiledProgram, compileCompiledRuntime, translateArcadeProject
 } from '../scripts/probes/arcade-linux-aot/compiled/build.mjs';
 import {translateCompiledProgram} from '../scripts/probes/arcade-linux-aot/compiled/translate.mjs';
+import {startsInDependency} from '../scripts/probes/arcade-linux-aot/corpus-entry.mjs';
 import {hasEntryPoint, readArcadeProbeInput} from '../scripts/probes/arcade-linux-aot/project.mjs';
 
 const project = (main, more = {}, dependencies = {device: '*'}) => ({
@@ -54,6 +56,89 @@ test('The test files of the opened project are part of its program', async () =>
     assert.equal((await read(notes))['test.ts'], undefined);
     const {'test.ts': _absent, ...missing} = demo;
     assert.equal((await read(missing))['main.ts'], demo['main.ts']);
+});
+
+test('A dependency can run a game even when main.ts is blank', async () => {
+    const root = project('', {}, {device: '*', play: 'github:example/game#v1.0.0'});
+    const handler = 'controller.A.onEvent(ControllerButtonEvent.Pressed, () => info.changeScoreBy(1))';
+    const starts = (text, assetPack = false) => startsInDependency(root, async (target, files) => {
+        assert.equal(target, 'arcade');
+        assert.equal(files, root);
+        return {
+            packages: {play: {assetPack, files: {'buttons.ts': text, 'test.ts': handler, 'images.g.ts': handler}}},
+            sourceOrder: [{id: 'play', file: 'images.g.ts'}, {id: 'play', file: 'buttons.ts'}]
+        };
+    });
+    assert.equal(await starts(handler), true);
+    assert.equal(await starts('game.onUpdateInterval(500, tick)'), true);
+    assert.equal(await starts('function init() { ' + handler + ' }'), false);
+    assert.equal(await starts('namespace tools { ' + handler + ' }'), false);
+    assert.equal(await starts('const picture = image.create(2, 2)'), false);
+    assert.equal(await starts('other.controller.A.onEvent(0, tick)'), false);
+    assert.equal(await starts('game.onUpdateInterval(100)'), false);
+    assert.equal(await starts(handler, true), false);
+    assert.equal(await startsInDependency(project(''), () => assert.fail('Unexpected package load')), false);
+    await assert.rejects(startsInDependency(root, async () => { throw new Error('missing input'); }), /missing input/);
+});
+
+test('Strict null and undefined conditions compile under Clang with warnings as errors', () => {
+    const c = translateCompiledProgram(`(function () {
+        function main(s) {
+            let r0 = s.r0, step = s.pc;
+            s.pc = -1;
+            while (true) {
+                if (yieldSteps-- < 0 && maybeYield(s, step, r0) || runtime !== pxsim.runtime) return null;
+                switch (step) {
+                case 0:
+                    if (r0 === null) return null;
+                    if (r0 === undefined) return null;
+                    if (!(r0 === null)) return null;
+                    return leave(s, r0);
+                default: oops()
+                }
+            }
+        }
+        return main;
+    })`);
+    assert.match(c, /if \(r0 == NULLV\) return NULL;/);
+    assert.match(c, /if \(r0 == UNDEF\) return NULL;/);
+    assert.match(c, /if \(!\(r0 == NULLV\)\) return NULL;/);
+    const include = fileURLToPath(new URL('../scripts/probes/arcade-linux-aot/compiled/', import.meta.url));
+    // The string assertions run on all platforms. Also check the complete
+    // translation unit with the system Clang on Linux where available.
+    if (process.platform !== 'linux' || !existsSync('/usr/bin/clang')) return;
+    const result = spawnSync('/usr/bin/clang', ['-std=c11', '-Wall', '-Wextra', '-Werror', '-fsyntax-only', '-I', include, '-xc', '-'],
+        {input: c, encoding: 'utf8'});
+    assert.equal(result.status, 0, result.stderr);
+});
+
+test('The compiled corpus audit can link a library without counting a smoke pass', {skip, timeout: 300000}, async t => {
+    const work = await mkdtemp(join(tmpdir(), 'arcade-build-only-'));
+    t.after(() => rm(work, {recursive: true, force: true}));
+    const audit = fileURLToPath(new URL('../scripts/probes/arcade-linux-aot/audit-corpus.mjs', import.meta.url));
+    const manifest = join(work, 'manifest.json'), output = join(work, 'report.json');
+    const source = 'namespace tools { export function twice(n: number) { return n * 2 } }';
+    await writeFile(join(work, 'library.ts'), source);
+    await writeFile(manifest, JSON.stringify({entries: [{file: 'library.ts', target: 'arcade',
+        sourceSha256: createHash('sha256').update(source).digest('hex')}]}));
+    const run = (...args) => spawnSync(process.execPath, [audit, manifest, output, ...args], {encoding: 'utf8'});
+    assert.equal(run('--build-only', '--backend=source').status, 2);
+    assert.equal(run('--build-only', '--screen').status, 2);
+    const screen = run('--screen', '--backend=compiled');
+    assert.equal(screen.status, 0, screen.stderr);
+    const translation = JSON.parse(await readFile(output, 'utf8'));
+    assert.equal(translation.nativeBuilds, undefined);
+    assert.deepEqual(translation.records[0].native, {stage: 'lowered', backend: 'compiled'});
+    await rm(output);
+    const result = run('--build-only');
+    assert.equal(result.status, 0, result.stderr);
+    const report = JSON.parse(await readFile(output, 'utf8'));
+    assert.equal(report.hashMismatches, 0);
+    assert.equal(report.buildOnly, true);
+    assert.equal(report.commands, undefined);
+    assert.equal(report.nativeBuilds, 1);
+    assert.equal(report.compiledBackendPasses, 0);
+    assert.deepEqual(report.records[0].native, {stage: 'build-passed', backend: 'compiled'});
 });
 
 test('Text that is not a PXT program is refused', () => {

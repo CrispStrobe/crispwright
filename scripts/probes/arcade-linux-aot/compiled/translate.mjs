@@ -425,7 +425,9 @@ ${lines.join('\n')}
       const value = this.value(node.left);
       if (kind === K.EqualsEqualsToken) return `is_nullish(${value})`;
       if (kind === K.ExclamationEqualsToken) return `!is_nullish(${value})`;
-      if (kind === K.EqualsEqualsEqualsToken) return `(${value} == ${this.value(right)})`;
+      // Each caller supplies a condition, a function argument or an operand
+      // of &&. An extra pair in if ((x == NULLV)) trips Clang's -Wparentheses-equality.
+      if (kind === K.EqualsEqualsEqualsToken) return `${value} == ${this.value(right)}`;
       if (kind === K.ExclamationEqualsEqualsToken) return `(${value} != ${this.value(right)})`;
     }
     return this.ordered([node.left, node.right], ([a, b]) => `${COMPARE.get(kind)}(${a}, ${b})`);
