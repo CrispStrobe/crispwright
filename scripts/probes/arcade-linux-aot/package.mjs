@@ -521,7 +521,7 @@ export async function packageArcadeProbe ({input, output, backend}) {
     if (backend !== 'source') await stableCompilerInputs(compiledCompilerPaths);
     try {
         const {stdout} = await executeFile(process.execPath,
-            [fileURLToPath(import.meta.url), workerArgument, resolve(input), resolve(output), ...(backend ? [`--backend=${backend}`] : [])],
+            ['--no-warnings', fileURLToPath(import.meta.url), workerArgument, resolve(input), resolve(output), ...(backend ? [`--backend=${backend}`] : [])],
             {encoding: 'utf8', maxBuffer: 8 * 1024 * 1024,
                 env: {...process.env, NODE_OPTIONS: ''}});
         return JSON.parse(stdout);

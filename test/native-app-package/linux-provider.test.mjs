@@ -893,6 +893,18 @@ test('a document without a project is built from its MakeCode program and keeps 
     }
 });
 
+test('when both backends refuse a document, the reason of the default one comes first', async () => {
+    const list = value => Array.from({length: 80}, (_, index) => value(index)).join(', ');
+    const code = `function many(${list(index => `a${index}: number`)}) { return a0 }\nlet f = many\nconsole.log("" + f(${list(String)}))\n`;
+    const refused = await request(code, {descriptorFields: {settings: {}}});
+    await assert.rejects(buildLinuxArcadeApplication({...refused, output: join(work, 'refused twice')}), error => {
+        assert.deepEqual(error.diagnostics?.map(item => [item.code, item.line]),
+            [['app-build-failed', undefined], ['app-source-unsupported', 2]], error.stack);
+        assert.equal(error.diagnostics[0].message, 'a function with 80 arguments');
+        return true;
+    });
+});
+
 test('shared CLI builds a project from its MakeCode program and pins that backend in later requests', async () => {
     const authoring = join(work, 'compiled project authoring');
     const assets = join(authoring, 'assets');

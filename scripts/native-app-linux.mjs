@@ -201,12 +201,16 @@ function command (executable, args, {signal, timeout = 180000, entry = 'main.py'
             if (failure) reject(failure);
             else if (code !== 0) {
                 const message = stderr.trim() || stdout.trim() || `${basename(executable)} exited with status ${code}.`;
-                const located = [...message.matchAll(/(?:^|[\r\n])(source\/game\.ts|main\.(?:py|ts)):(\d+):(\d+):?[ \t]+([^\r\n]+)/g)]
+                const locate = text => [...text.matchAll(/(?:^|[\r\n])(source\/game\.ts|main\.(?:py|ts)):(\d+):(\d+):?[ \t]+([^\r\n]+)/g)]
                     .filter(([, file]) => file === 'source/game.ts' || file === entry).map(([, , line, column, text]) =>
                         diagnostic('app-source-unsupported', text, 'source.code', {line: Number(line), column: Number(column)}));
-                reject(located.length ? new ApplicationContractError(located) : fail(
-                    /unavailable|ENOENT|not found|No such file|Package .* was not found/.test(message) ?
-                        'app-build-tool-unavailable' : 'app-build-failed', message));
+                const unlocated = text => fail(/unavailable|ENOENT|not found|No such file|Package .* was not found/.test(text) ?
+                    'app-build-tool-unavailable' : 'app-build-failed', text);
+                const located = locate(message);
+                // Where both backends fail, the default one's reason comes first: a missing runtime is not a fault of the program.
+                const [reason, second] = message.split('\nUsing the source lowerer instead.\n');
+                if (located.length && second && !locate(reason).length) located.unshift(...unlocated(reason).diagnostics);
+                reject(located.length ? new ApplicationContractError(located) : unlocated(message));
             } else accept(stdout);
         });
     });
@@ -373,7 +377,7 @@ export async function buildLinuxArcadeApplication ({snapshot, descriptor, files 
         } else await writeFile(input, authored);
         progress('compiling');
         const archive = join(result, 'application.tar.gz');
-        const built = JSON.parse(await command(process.execPath, [packageScript, input, archive,
+        const built = JSON.parse(await command(process.execPath, ['--no-warnings', packageScript, input, archive,
             ...(requestedBackend(request) ? [`--backend=${requestedBackend(request)}`] : [])],
         {signal, timeout: 600000, entry: projectEntry(source)}));
         const archiveBytes = await readFile(archive);
