@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {existsSync} from 'node:fs';
-import {mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
+import {mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import test from 'node:test';
@@ -175,6 +175,81 @@ throw [input.lightLevel(), input.soundLevel(), input.temperature(TemperatureUnit
             assert.equal(result.status, 1);
             assert.match(result.stderr, expected);
         }
+    } finally {
+        await rm(directory, {recursive: true, force: true});
+    }
+});
+
+test('Long play keeps what the program uses, frees what it does not and wakes on time', {skip, timeout: 600000}, async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'bw-arcade-compiled-'));
+    try {
+        const runtime = compileCompiledRuntime(directory);
+        // Each program throws its result; pinned PXT throws the same text.
+        for (const [name, main, expected] of [
+            // Pins, bus devices and names made while running, after many collections.
+            // Reading the interface field prepares a call each time and never makes it.
+            ['keep', `
+interface Placed { z: number }
+class Item { constructor(public z: number) {} }
+const wire = pins.createSPI(pins.pinByCfg(DAL.CFG_PIN_A0), pins.pinByCfg(DAL.CFG_PIN_A1), pins.pinByCfg(DAL.CFG_PIN_A2))
+const pin = pins.pinByCfg(DAL.CFG_PIN_A0)
+const table: any = {}
+table["left" + 1] = 3
+const items: Placed[] = []
+for (let n = 0; n < 40; n++) items.push(new Item(n * 7 % 40))
+let order = 0
+function pass () { for (let n = 1; n < items.length; n++) if (items[n - 1].z > items[n].z) order++ }
+for (let round = 0; round < 100000; round++) pass()
+const garbage = () => { for (let n = 0; n < 200000; n++) [n, n] }
+garbage()
+wire.setFrequency(1000000)
+wire.write(1)
+pin.digitalWrite(true)
+throw [order, table["left1"], pin == pins.pinByCfg(DAL.CFG_PIN_A0)].join(" ")`, /unhandled exception: 600000 3 true$/m],
+            // A wait of no time takes 1 ms when a promise of the same timer tick starts it.
+            ['wait', `
+const song = hex\`0078000408040103001c0001dc00690000045e0100040000000000000000000005640001040003700000000400021d2208000c000220241000140002202418001c00021d27\`
+const at: number[] = []
+music.play(music.createSong(song), music.PlaybackMode.LoopingInBackground)
+for (let n = 0; n < 4; n++) { pause(0); at.push(control.millis()) }
+pause(1000)
+at.push(control.millis())
+pause(20)
+at.push(control.millis())
+throw at.join(" ")`, /unhandled exception: 1 2 3 4 1004 1024$/m]
+        ]) {
+            const c = await translateArcadeProject(project(main));
+            const {elfPath, work} = await buildCompiledProgram(c, join(directory, name), runtime);
+            // 60 MB of data: abandoned calls used to need more.
+            const result = spawnSync('sh', ['-c', 'ulimit -d 60000 && exec "$0" --probe "$1" wait=3000', elfPath, work], {encoding: 'utf8', timeout: 60000,
+                env: {...process.env, SDL_VIDEODRIVER: 'dummy', SDL_AUDIODRIVER: 'dummy', XDG_DATA_HOME: directory}});
+            assert.equal(result.status, 1);
+            assert.match(result.stderr, expected);
+        }
+    } finally {
+        await rm(directory, {recursive: true, force: true});
+    }
+});
+
+test('A program that restarts itself begins again with the settings it saved', {skip, timeout: 600000}, async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'bw-arcade-compiled-'));
+    try {
+        const c = await translateArcadeProject(project(`
+let started = 0
+started++
+const round = settings.readNumber("round") || 0
+settings.writeNumber("round", round + 1)
+if (round == 2) throw "round " + round + " started " + started
+pause(50)
+control.reset()`));
+        const {elfPath, work} = await buildCompiledProgram(c, join(directory, 'restart'), compileCompiledRuntime(directory));
+        const lives = [work, join(directory, 'second'), join(directory, 'third')];
+        await Promise.all(lives.slice(1).map(life => mkdir(life)));
+        const result = spawnSync(elfPath, ['--probe', lives[0], 'wait=100', 'restart:' + lives[1], 'wait=100', 'restart:' + lives[2], 'wait=100'],
+            {encoding: 'utf8', timeout: 60000, env: {...process.env, SDL_VIDEODRIVER: 'dummy', SDL_AUDIODRIVER: 'dummy',
+                XDG_DATA_HOME: directory, BW_ARCADE_PROBE_PERSIST_SCORES: '1'}});
+        assert.equal(result.status, 1);
+        assert.match(result.stderr, /unhandled exception: round 2 started 1$/m);
     } finally {
         await rm(directory, {recursive: true, force: true});
     }
