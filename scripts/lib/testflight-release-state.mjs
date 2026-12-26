@@ -64,8 +64,10 @@ async function resource(api, route) {
 /** Resolve the private app ID inside the authenticated process, not a job env. */
 async function discoverFor(release, {api, identity}) {
     admitFor(release, identity);
-    const apps = await pages(api, `/v1/apps?filter[bundleId]=${encodeURIComponent(release.bundleId)}&fields[apps]=bundleId&limit=2`);
-    if (apps.length !== 1 || apps[0].attributes?.bundleId !== release.bundleId) {
+    const apps = (await pages(api,
+        `/v1/apps?filter[bundleId]=${encodeURIComponent(release.bundleId)}&fields[apps]=bundleId&limit=2`))
+        .filter(app => app?.attributes?.bundleId === release.bundleId);
+    if (apps.length !== 1) {
         refuse('APP_IDENTITY_MISSING_OR_AMBIGUOUS');
     }
     id(apps[0].id);
