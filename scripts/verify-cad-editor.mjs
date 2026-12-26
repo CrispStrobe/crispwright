@@ -139,11 +139,11 @@ try{
    const checkMenu=async where=>{
     await fileMenu();
     for(const name of ['New CAD design…','Import STEP as exact bodies…','Export STEP (exact B-rep)…','STEP evidence…','Check printability…'])await item(name).waitFor();
-    for(const [submenu,entries] of [['Exact modeling (B-rep)',['Round edges','Bevel edges','Tilt faces','Hollow','Sheet','Flange','Bend','Flat pattern','Measure exactly','Recompute exact features','Inspect surface blends…']],['Holes and fasteners',['Standard hole','Fasten holes','Standard parts']],['Assemblies',['Groups and suppression…','Exploded view','Configurations…','Check mechanism…','Insert planetary gear set']],['Drawings and checks',['Assembly drawing…','Assembly drawing from exact edges…','Export drawing (PDF, SVG, DXF or DWG)…','Check for manufacturing…','Materials and mass…']]]){
+    for(const [submenu,entries] of [['Exact modeling (B-rep)',['Round edges','Bevel edges','Tilt faces','Hollow','Measure exactly','Recompute exact features','Inspect surface blends…']],['Sheets and surfaces',['Sheet','Flange','Bend','Flat pattern','Surface','Extend sheet']],['Holes and fasteners',['Standard hole','Fasten holes','Standard parts']],['Assemblies',['Groups and suppression…','Exploded view','Configurations…','Check mechanism…','Insert planetary gear set']],['Drawings and checks',['Assembly drawing…','Assembly drawing from exact edges…','Export drawing (PDF, SVG, DXF or DWG)…','Check for manufacturing…','Materials and mass…']]]){
      await item(submenu).click();
      for(const name of entries){const entry=item(name);await entry.waitFor();const view=page.viewportSize();
       // The submenu is fitted into the window on the next animation frame (menu.jsx); one with more
-      // entries than fit (Exact modeling) stays inside the window and scrolls to its last entries.
+      // entries than fit stays inside the window and scrolls to its last entries.
       await page.waitForFunction(element=>{const list=element.parentElement,rect=list.getBoundingClientRect();return rect.top>=0&&rect.bottom<=window.innerHeight+1&&(list.scrollHeight<=list.clientHeight+1||getComputedStyle(list).overflowY==='auto');},await entry.elementHandle(),{timeout:2000});
       await entry.scrollIntoViewIfNeeded();
       const box=await entry.boundingBox();

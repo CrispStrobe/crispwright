@@ -5,6 +5,10 @@ moves here from [PLAN.md](PLAN.md) in the same commit that deletes it there; lan
 detail stays in `notes/`. Detailed commit, CI and ownership evidence remains in Git
 and `LANES.md`.
 
+## 2026-12-26
+
+- CAD tab: CrispCAD 560901b8 → 9040910e: soft shadows are off without a graphics chip, where they held up the view for seconds (robot checks: longest freeze 2.3 s → 0.2 s, computing time −18 %), and the sheet metal and surface tools have their own submenu.
+
 ## 2026-12-25
 
 - cw-board pin 2bd0f12e → 1723f353 (#950 to #961; [#950](https://github.com/CrispStrobe/cw-board/pull/950), [#961](https://github.com/CrispStrobe/cw-board/pull/961); branch `chore/pin-cw-board-961`): the wired 386DX gets a speaker, halt cycles, a real-time clock with alarm, a second PIC with IRQ13, the NMI mask, a wired 387, hardware breakpoints, more 8254, 8237 and floppy modes, BIOS system services with a restart, and a text screen that tools can read. The new hardware and services are board options, and the stock board still boots the same ROM.

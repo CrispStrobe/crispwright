@@ -164,7 +164,7 @@ launching the installed TestFlight simulator was not tested in this delivery.
 
 ## CrispCAD 0.2.0: document version 109, sketcher, curves in space, work on single faces (25 December 2026)
 
-The CAD tab pins CrispCAD `560901b8aed5d4ca059a54a07ad063df9b699ae5`, the commit of its release 0.2.0 (previously `5b8bd75acbe923ba2a49674e7686f9cfb4bbb3b4`; document version 109,
+The CAD tab pins CrispCAD `9040910e4f552784cbe7653ba5d722a6f80be7a6`, its release 0.2.0 (`560901b8`) plus: soft shadows off without a graphics chip and none made for nothing during a simulation, the menu section **Sheets and surfaces**, and serial numbers of Bambu Lab printers read by the apps (previously `5b8bd75acbe923ba2a49674e7686f9cfb4bbb3b4`; document version 109,
 exact kernel 0.1.25). New for users: a sketcher with rules and sizes on planes, flat and curved faces that snaps to other bodies; curves in space, laid onto bodies, where two bodies meet or along edges, with
 pipes along them; lofts between faces and closed to a ring; finishes and colours of single faces; domes, split and replaced faces; moving a hole, pocket or boss of a finished body; a hole table on drawings; tools that stay after a cut; and copy, paste, duplicate and delete in the main bar. Designs of older versions open and
 save as before; an edit raises a design only when it adds something its version cannot hold. All details: [CrispCAD history](https://github.com/CrispStrobe/CrispCAD/blob/main/docs/HISTORY.md).

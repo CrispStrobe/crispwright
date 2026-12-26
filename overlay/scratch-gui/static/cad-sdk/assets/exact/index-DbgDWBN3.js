@@ -1,7 +1,7 @@
 var op = Object.defineProperty;
 var sp = (e, t, n) => t in e ? op(e, t, { enumerable: !0, configurable: !0, writable: !0, value: n }) : e[t] = n;
 var Me = (e, t, n) => sp(e, typeof t != "symbol" ? t + "" : t, n);
-import { t as T, e8 as fh, e9 as rp, bj as ip, K as Co, ea as ap, eb as Ue, ec as qs, ed as Ro, ee as Pa, ef as Dt, eg as Na, eh as on, ei as cp, ej as lp, ek as fp, el as up, em as ql, en as hp, eo as pn, ep as zo, eq as Ln, er as qn, es as dp, et as ka, eu as _a, ev as mp, ew as pp, v as jt, ex as ac, ey as $s, ez as cc, eA as fl, dN as gn, eB as Yo, eC as gi, eD as fo, eE as gp, eF as bp, eG as vo, eH as Ci, eI as ul, eJ as Yl, eK as Ca, eL as Kr, eM as Xs, eN as yp, eO as zr, eP as Xn, eQ as Oi, eR as hl, eS as uh, eT as lc, eU as Xt, eV as Mp, eW as wp, eX as xp, eY as hh, eZ as dh, e_ as vp, e$ as Dr, f0 as $p, f1 as Wr, f2 as Ep, f3 as Sp, f4 as Ap, f5 as Tp, f6 as mh, f7 as ph, f8 as Ip, f9 as dl, fa as Pp, fb as Np, fc as vr, fd as gh, fe as bh, ff as yh, aJ as $r, aH as Mh, F as fa, fg as wh, d2 as kp, fh as Zl, fi as Er, fj as Jl, fk as _p, d0 as Cp, e7 as Op, fl as ua, fm as Fp, bR as Ql, fn as ha, br as Qe, fo as xh, aI as Rp, fp as cr, dj as zp, fq as Fi, fr as Lr, Q as da, fs as Ri, ft as fc, fu as Dp, fv as vh, fw as Lp, fx as Bp, aG as Up, fy as $o, fz as jp, fA as sr, bT as zi, cX as ml, fB as Gp, fC as Vp, fD as Xp, fE as Hp, fF as $h, fG as ef, fH as Oa, fI as tf, fJ as Kp, fK as Wp, fL as qp, fM as Yp, fN as Zp, fO as Jp, fP as Qp, O as uc, fQ as e1, fR as t1, fS as n1, bK as lr, fT as o1, fU as s1, fV as pl, B as r1, e2 as i1, dJ as a1, dL as c1, dl as gl, Y as ye, fW as bl, e1 as l1, dH as f1, fX as ma, ct as nf, fY as Eh, fZ as of, f_ as u1, f$ as h1, g0 as sf, bD as Fa, G as Bn, g1 as qr, g2 as d1, g3 as m1, g4 as p1, bS as g1, f as b1 } from "../geometry.worker-skFFoE_q.js";
+import { t as T, e8 as fh, e9 as rp, bj as ip, K as Co, ea as ap, eb as Ue, ec as qs, ed as Ro, ee as Pa, ef as Dt, eg as Na, eh as on, ei as cp, ej as lp, ek as fp, el as up, em as ql, en as hp, eo as pn, ep as zo, eq as Ln, er as qn, es as dp, et as ka, eu as _a, ev as mp, ew as pp, v as jt, ex as ac, ey as $s, ez as cc, eA as fl, dN as gn, eB as Yo, eC as gi, eD as fo, eE as gp, eF as bp, eG as vo, eH as Ci, eI as ul, eJ as Yl, eK as Ca, eL as Kr, eM as Xs, eN as yp, eO as zr, eP as Xn, eQ as Oi, eR as hl, eS as uh, eT as lc, eU as Xt, eV as Mp, eW as wp, eX as xp, eY as hh, eZ as dh, e_ as vp, e$ as Dr, f0 as $p, f1 as Wr, f2 as Ep, f3 as Sp, f4 as Ap, f5 as Tp, f6 as mh, f7 as ph, f8 as Ip, f9 as dl, fa as Pp, fb as Np, fc as vr, fd as gh, fe as bh, ff as yh, aJ as $r, aH as Mh, F as fa, fg as wh, d2 as kp, fh as Zl, fi as Er, fj as Jl, fk as _p, d0 as Cp, e7 as Op, fl as ua, fm as Fp, bR as Ql, fn as ha, br as Qe, fo as xh, aI as Rp, fp as cr, dj as zp, fq as Fi, fr as Lr, Q as da, fs as Ri, ft as fc, fu as Dp, fv as vh, fw as Lp, fx as Bp, aG as Up, fy as $o, fz as jp, fA as sr, bT as zi, cX as ml, fB as Gp, fC as Vp, fD as Xp, fE as Hp, fF as $h, fG as ef, fH as Oa, fI as tf, fJ as Kp, fK as Wp, fL as qp, fM as Yp, fN as Zp, fO as Jp, fP as Qp, O as uc, fQ as e1, fR as t1, fS as n1, bK as lr, fT as o1, fU as s1, fV as pl, B as r1, e2 as i1, dJ as a1, dL as c1, dl as gl, Y as ye, fW as bl, e1 as l1, dH as f1, fX as ma, ct as nf, fY as Eh, fZ as of, f_ as u1, f$ as h1, g0 as sf, bD as Fa, G as Bn, g1 as qr, g2 as d1, g3 as m1, g4 as p1, bS as g1, f as b1 } from "../geometry.worker-PtO-K-kY.js";
 const y1 = 1, Ra = 1e-6, Yr = (e) => [...e.matchAll(/'((?:[^']|'')*)'/g)].map((t) => t[1].replace(/''/g, "'"));
 function M1(e) {
   const t = /HEADER\s*;([\s\S]*?)ENDSEC\s*;/i.exec(e.slice(0, 65536))?.[1] ?? "", n = (f) => new RegExp(`${f}\\s*\\(([\\s\\S]*?)\\)\\s*;`, "i").exec(t)?.[1], o = n("FILE_DESCRIPTION"), s = n("FILE_NAME"), r = n("FILE_SCHEMA"), i = s ? Yr(s) : [], a = o ? Yr(o) : [], c = (f, h) => h && h.trim() ? { [f]: h.trim().slice(0, 200) } : {}, l = s ? [...s.matchAll(/\(([^()]*)\)/g)].map((f) => f[0]) : [], u = s ? Yr(s.replace(/\([^()]*\)/g, "")) : [];
@@ -4389,9 +4389,9 @@ async function lb(e) {
   if (e.wasmBinary) return e.wasmBinary;
   const t = cb(), n = e.locateFile ? e.locateFile("smlibwasm.wasm", new URL(".", t).href) : t.href, o = !!globalThis.process?.versions?.node;
   if (n.startsWith("file:") || o && !/^[a-z]+:/i.test(n)) {
-    const { readFile: r } = await import("../geometry.worker-skFFoE_q.js").then(function(a) {
+    const { readFile: r } = await import("../geometry.worker-PtO-K-kY.js").then(function(a) {
       return a.g5;
-    }), { fileURLToPath: i } = await import("../geometry.worker-skFFoE_q.js").then(function(a) {
+    }), { fileURLToPath: i } = await import("../geometry.worker-PtO-K-kY.js").then(function(a) {
       return a.g5;
     });
     return r(n.startsWith("file:") ? i(n) : n);
@@ -15299,7 +15299,7 @@ function ep(e, t, n = e.maxMemoryBytes) {
 let mi;
 function tp(e = {}) {
   const { mesh: t, ...n } = e;
-  return mi ?? (mi = Promise.all([Rb(n), t ?? import("../dist-DG5e5gY1.js").then((o) => o.createGeometryKernel())]).then(([o, s]) => ep(o, s), (o) => {
+  return mi ?? (mi = Promise.all([Rb(n), t ?? import("../dist-3K9it7r3.js").then((o) => o.createGeometryKernel())]).then(([o, s]) => ep(o, s), (o) => {
     throw mi = void 0, o;
   })), mi;
 }

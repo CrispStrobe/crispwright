@@ -4169,7 +4169,7 @@ Lösung: {1}`,
   Hex: "Sechseck",
   Cubic: "Kubisch",
   "Generate overhang supports": "Überhangstützen erzeugen",
-  "Printer serial (optional, to start print)": "Drucker-Seriennummer (optional, für Druckstart)",
+  "Asking the printer…": "Der Drucker wird gefragt …",
   "Printer serial number": "Drucker-Seriennummer",
   "LAN access code (8 digits)": "LAN-Zugangscode (8 Ziffern)",
   "Sending to a Bambu Lab printer needs the CrispCAD app for Mac or iPad.": "Zum Senden an einen Bambu-Lab-Drucker braucht es die CrispCAD-App für Mac oder iPad.",
@@ -7550,6 +7550,7 @@ Optionen: --locale en|de. Die Ausgabe ist JSON auf stdout. measure, blends, evid
 }, L7 = {
   // Menu sections
   "Exact modeling (B-rep)": "Exakt modellieren (B-Rep)",
+  "Sheets and surfaces": "Bleche und Flächen",
   "Holes and fasteners": "Bohrungen und Befestigungen",
   "Drawings and checks": "Zeichnungen und Prüfungen",
   View: "Ansicht",
@@ -24188,14 +24189,14 @@ function cg(e, n, t, i, r, s = 0.25, a = 2e6) {
   return !0;
 }
 let F4, Qs;
-const ea = () => F4 ?? (F4 = import("./jolt-physics.wasm-compat-DKBzVPho.js").then((e) => e.default()));
+const ea = () => F4 ?? (F4 = import("./jolt-physics.wasm-compat-7CW_98Y0.js").then((e) => e.default()));
 function eo(e) {
   if (!e)
     return ea();
   if (Qs)
     return Qs;
   const n = new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 4, 1, 96, 0, 0, 3, 2, 1, 0, 10, 9, 1, 7, 0, 65, 0, 253, 15, 26, 11]);
-  return Qs = WebAssembly.validate(n) ? import("./jolt-physics.simd.wasm-compat-B8GHPDwc.js").then((t) => t.default()).catch(ea) : ea();
+  return Qs = WebAssembly.validate(n) ? import("./jolt-physics.simd.wasm-compat-BMAAQci6.js").then((t) => t.default()).catch(ea) : ea();
 }
 const no = /* @__PURE__ */ new WeakMap(), to = /* @__PURE__ */ new WeakMap();
 function ug(e) {
@@ -25489,7 +25490,7 @@ function kg(e, n, t, i, r) {
   try {
     q = new Worker(new URL(
       /* @vite-ignore */
-      "" + new URL("collision-measurement.worker-OQ0MQBt5.js", import.meta.url).href,
+      "" + new URL("collision-measurement.worker-9mqgzy7p.js", import.meta.url).href,
       import.meta.url
     ), { type: "module" });
   } catch {
