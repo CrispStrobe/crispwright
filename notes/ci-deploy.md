@@ -22,8 +22,7 @@ sections below when PLAN.md and ROADMAP.md were restructured.
   *Done when:* decision recorded in notes.
 - Owner decides whether to fan the remaining browser gates into a wider matrix beyond the two heavy/light shards (runner-minutes vs ~4 min critical path).
   *Done when:* decision recorded in notes (verify whether superseded by the 2026-09-06 two-shard browser job).
-- Audit remaining cross-repo gates for the skip-reads-as-pass shape (ROADMAP §5.1a general fix) and record per gate whether it checks out siblings, vendors a snapshot, or fails.
-  *Done when:* each cross-repo gate listed in notes with its chosen option (a/b/c) and none silently skips in CI.
+- Cross-repo gate audit: done 2026-12-26, see [the audit](#cross-repo-gate-audit-2026-12-26); three sibling PRs pending.
 
 <!-- moved verbatim from PLAN.md on 2026-12-15 -->
 ## Main green and production deploy — handoff 2026-12-11
@@ -416,3 +415,48 @@ budget timer). The CAD robot archives changed with sb3-creator's menu shadows an
 would only have been caught by the unit job too. `ci:build` adds the eight unit
 shards and no browser jobs, so requiring it for PRs that touch `overlay/`,
 `scripts/`, `test/` or vendored inputs costs far less than one full Build.
+
+## Cross-repo gate audit (2026-12-26)
+
+The standing-debt §5.1a rule: a gate that reads another repository must (a) check the sibling out in CI at a pin, (b) vendor a pinned snapshot, or (c) fail when its input is absent. A skip, or an early `return`, reads as a pass in a green run. Searched: every `test/`, `tests/` and `scripts/` file in crispwright, cw-board, cw-circuit-ui, sb3-creator and extensions for paths that climb into another checkout, sibling environment variables, and skip reasons naming a checkout. Each match was checked against what that repo's CI actually clones.
+
+**crispwright.** No gate reads a sibling checkout. Engines come in as pinned npm packages; the AMBIENT-BINDING list from `scripts/audit-gate-shapes.mjs` contains only PATH tools.
+
+| gate | input | option | state |
+|---|---|---|---|
+| `sb3-creator-vendor-identity` | sb3-creator checkout | (b): drift check beside the vendored copy | Says "SKIPPED, NOT PASSED" in its diagnostic. |
+| `bwlite-cowgol-em` | Cowgol EM checkout | (a): `cowgol-em.yml` checks it out and sets `BW_COWGOL_EM_CHECKOUT` | Skips only in the general suite, by name. |
+| `pin-only-moves-with-flag` (live half) | `SB3_CREATOR_DIR`, `CRISPBASIC_DIR` | (a) where `build.yml`/`vendor-freshness.yml` set them; local-only otherwise | The static half always runs. |
+| `electron-6502-sessions` (6 tests) | ElkJS checkout (`ELKJS`), a third-party emulator | (c) developer-only | No workflow sets `ELKJS`. The skip had no reason; it now says DEVELOPER-ONLY (this PR). |
+
+**cw-board.**
+
+| gate | input | option | state |
+|---|---|---|---|
+| `emu8051-*`, `blinkenrocket-modem-e2e` | emu8051-stc, blinkenrocket-firmware | (a): pinned checkouts in `ci.yml` | Already fixed. |
+| `example-bundles`, `-dimmer`, `-manifest`, `-pwm-preview`, `-seven-segment`, `-shift-register` (55 tests) | stc12c5a60s2-lab `examples/` | (a) | Skipped on every CI run. [cw-board #979](https://github.com/CrispStrobe/cw-board/pull/979) checks it out at `ef708730` as `stc/`; 55/55 pass. |
+| `stc15-bench-load` (131 benches) | sb3-creator or crispwright STC15 benches | (a), plus (c) in CI | Looked for the pre-rename `lego/brickwright-lite`, so it declared one skipped test. #979 fetches sb3-creator's benches sparse at `736ca0dc` and fails in CI when they are absent; 135/135 pass. |
+| `scripts/labwired-bridge-census.mjs` | sb3-creator, cw-circuit-ui | not a gate | A census tool with `--gallery`/`--circuit-ui` flags. |
+
+**cw-circuit-ui.**
+
+| gate | input | option | state |
+|---|---|---|---|
+| corpus suites (`schematic-*`, `header-footprint`, `logic-examples`, `board-corpus`, `examples-fabric-gate`, `breadboard-net-collision`) | sb3-creator examples | (a): `ci.yml` clones sb3-creator at `CORPUS.json`'s `corpusSha`; `ci-sibling-pins.test` guards the step | Skips are local-only. |
+| `engine-contract` | sb3-creator emitter | (c): throws when absent | Fine. |
+| `kicad-import`, `eagle-roundtrip`, `easyeda-import` | cw-board | (a): the pinned `cw-board` npm package (`_cw-board-dir.js`) | Always present; the "checkout beside this repo" wording is stale. |
+| `terminal-crosscheck` | the parts repository | (a): `scripts/checkout-ci-sibling.mjs` at a pin | Fine. |
+| `lego-display-widgets` (10 tests) | `lego/brickwright-lite/.../lib/cw-board/controller*.js` | removed | The path is gone since the rename and CI never had lite, so all ten skipped on every run. cw-board's `controller-new-widgets` tests cover the same claims by behaviour. [cw-circuit-ui #312](https://github.com/CrispStrobe/cw-circuit-ui/pull/312). |
+
+**sb3-creator.** Its own audit (`test/CROSS-REPO-GATE-AUDIT.md`, the shared guard `test/helpers/siblings.mjs`: skip locally, fail in CI; `gate-integrity` flags any sibling reference that bypasses it) covers its cw-board and cw-circuit-ui gates.
+
+| gate | input | option | state |
+|---|---|---|---|
+| `ctarget`: "stc12 blocks agree across gallery, bundled, and sb3-creator" | extensions and lite stc12 copies | (b): the snapshots `stc12-conformance` vendors | Returned early, a pass, on every CI run. [sb3-creator #333](https://github.com/CrispStrobe/sb3-creator/pull/333) falls back to the snapshots. Running it exposed a stale orphan rule: it read `RUNTIME_EXTENSIONS.stc12.ops` as "what the emitter emits". |
+| `6502-oled-compile`, `matrix-keypad-retarget` | stc-compiler `eater.cfg`, cl65 | (c) developer-only | Toolchain-gated, says SKIP loudly; not a sibling-repo gate in CI. |
+| `multimeter-chain` | emu8051-stc emscripten build | (c) developer-only | Labelled `DEVELOPER-ONLY:` by sb3-creator's audit. |
+
+**extensions.** No tests read another checkout.
+
+**Open finding, not a gate defect.** sb3-creator's runtime registry (`RUNTIME_EXTENSIONS.stc12.ops`, generated from extensions at a pin) has no Python/JS export mapping for 17 stc12 blocks the emitter does construct: `chiptemp`, `seg_*` (4), `led_on/off/set/only`, `matrix_*` (8). What a Python/JS export does with those blocks was not measured; check that before deciding whether the registry needs them (language-export lane).
+

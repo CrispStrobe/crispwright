@@ -34,8 +34,8 @@ Each is recorded in the linked notes once decided; agents do not decide these.
 
 - Handoff T4–T8 (docs/HANDOFF-2026-12-11-MAIN-GREEN.md): P21 blocking again, new circuit not inheriting the previous clock, device reset audit, census drift, Robot Lab speed wait.
   *Done when:* each meets its definition of done in the handoff doc.
-- Audit cross-repo gates for skip-reads-as-pass (standing-debt §5.1a).
-  *Done when:* each gate is listed in the notes with its option, and none skips silently in CI.
+- Cross-repo skip-as-pass audit: land the three sibling fixes (cw-board #979, cw-circuit-ui #312, sb3-creator #333). Claimed (CI-lane session, 2026-12-26). Audit: [notes](notes/ci-deploy.md#cross-repo-gate-audit-2026-12-26).
+  *Done when:* all three are merged, or each that is not carries a written decision in the audit.
 
 ## Reusable emulator packages — [notes](notes/reusable-emulators.md), [plan](docs/REUSABLE-EMULATORS.md)
 
