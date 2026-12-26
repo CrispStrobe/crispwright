@@ -1331,10 +1331,7 @@ void rt_start(uint32_t seed) {
 }
 
 // ---- numops, Boolean_, Array_ ----
-V px_numops_toBool(V v) { return v_bool(js_truthy(v)); }
-V px_numops_toBoolDecr(V v) { return v_bool(js_truthy(v)); }
 V px_numops_toString(V v) { return js_string(v); }
-V px_Boolean__bang(V v) { return v_bool(!js_truthy(v)); }
 V px_Boolean__toString(V v) { return str_c(js_truthy(v) ? "true" : "false"); }
 
 static Array *array(V v) {
@@ -1379,7 +1376,6 @@ static V array_remove(Array *a, uint32_t i) {
 
 V px_Array__mk(void) { return arr_new(0); }
 V px_Array__isArray(V v) { return v_bool(is_kind(v, K_ARRAY)); }
-V px_Array__length(V a) { return v_int(array(a)->len); }
 V px_Array__setLength(V v, V n) {
     Array *a = array(v);
     const double d = js_num(n);
@@ -1392,21 +1388,14 @@ V px_Array__setLength(V v, V n) {
 V px_Array__length_set(V a, V n) { (void)a; (void)n; rt_throw("TypeError: pxsim_Array_.length_set is not a function"); }
 V px_Array__push(V a, V v) { array(a); arr_push(a, v); return UNDEF; }
 V px_Array__pop(V v) { Array *a = array(v); return a->len ? a->d[--a->len] : UNDEF; }
-V px_Array__getAt(V v, V i) {
+V arr_get_slow(V v, V i) {
     const Array *a = array(v);
-    if (is_num(i)) {
-        const double d = as_num(i);
-        if (d >= 0 && d < a->len) {
-            const uint32_t n = (uint32_t)d;
-            if (n == d) return a->d[n];
-        }
-    }
     const int64_t n = array_index(i);
     if (n >= 0) return n < a->len ? a->d[n] : UNDEF;
     if (is_str(i) && str_equal(i, str_c("length"))) return v_int(a->len);
     return a->extra == UNDEF ? UNDEF : map_get(a->extra, js_string(i));
 }
-V px_Array__setAt(V v, V i, V item) {
+V arr_set_slow(V v, V i, V item) {
     Array *a = array(v);
     const int64_t n = array_index(i);
     if (n < 0) {
