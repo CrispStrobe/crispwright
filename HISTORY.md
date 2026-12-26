@@ -7,6 +7,8 @@ and `LANES.md`.
 
 ## 2026-12-26
 
+- One fallback for pinned GitHub raw downloads ([#3024](https://github.com/CrispStrobe/crispwright/pull/3024)): `lib/raw-mirror.js` serves machine images, benchmark media (#3019), MakeCode extension files and the staged browser assets; only verified bytes may come from jsDelivr. `test/raw-mirror.test.mjs` (source suite) requires every runtime raw fetch to use it or name a reason. cw-board's ESP32-S3 fetcher has its own copy (cw-board #970), outside this census.
+- Main green after the raw-host outage: main Build 51900787649 on 7574741d passed both heavy shards with #3019; #3006 (fetch census) admin-merged with evidence, #3015 (Logisim disclaimer), #3018 and #3021 (body reads in 17 browser gates; PLAN owner-decision section) merged.
 - CAD tab: CrispCAD 560901b8 → 9040910e: soft shadows are off without a graphics chip, where they held up the view for seconds (robot checks: longest freeze 2.3 s → 0.2 s, computing time −18 %), and the sheet metal and surface tools have their own submenu.
 
 ## 2026-12-25

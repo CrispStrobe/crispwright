@@ -69,5 +69,6 @@
   "circuit-machine-switch.test.mjs",
   "gate-shapes.test.mjs",
   "portable-player-assets.test.mjs",
-  "fetch-pinning.test.mjs"
+  "fetch-pinning.test.mjs",
+  "raw-mirror.test.mjs"
 ]

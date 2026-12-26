@@ -1,6 +1,7 @@
 import {createHash} from 'node:crypto';
 import {mkdir, mkdtemp, readFile, rename, rm, writeFile} from 'node:fs/promises';
 import {dirname, join} from 'node:path';
+import {passingStatus, rawMirrorUrl} from '../../overlay/scratch-gui/src/lib/raw-mirror.js';
 
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const batchSize = 8;
@@ -8,13 +9,9 @@ const batchSize = 8;
 const retryDelays = [1000, 4000, 12000, 30000, 60000, 120000];
 const pause = ms => new Promise(resolve => { setTimeout(resolve, ms); });
 
-// GitHub's raw host can refuse one file for minutes while it serves the rest. jsDelivr
-// serves the same commit, and every file is checked against its hash whoever sends it.
-function mirror(url) {
-    const [, repository, commit, path] =
-        /^https:\/\/raw\.githubusercontent\.com\/([^/]+\/[^/]+)\/([0-9a-f]{40})\/(.+)$/.exec(url) || [];
-    return path && `https://cdn.jsdelivr.net/gh/${repository}@${commit}/${path}`;
-}
+// GitHub's raw host can refuse one file for minutes while it serves the rest; the
+// shared rawMirrorUrl names the jsDelivr copy, and every file is checked against its hash.
+const mirror = rawMirrorUrl;
 
 // The source host sometimes answers 429 or 5xx, or drops the connection, under a
 // CI matrix. Those pass; a missing file or wrong bytes do not, so only the first
@@ -27,8 +24,7 @@ async function fetchBytes(source, describe, fetchAsset, wait) {
             const response = await fetchAsset(attempt % 2 && other ? other : source, {signal: AbortSignal.timeout(20000)});
             if (response.ok) return Buffer.from(await response.arrayBuffer());
             failure = new Error(`${describe}: HTTP ${response.status}`);
-            if (response.status !== 408 && response.status !== 429 && response.status < 500 &&
-                !(attempt % 2 && other)) attempt = retryDelays.length;
+            if (!passingStatus(response.status) && !(attempt % 2 && other)) attempt = retryDelays.length;
         } catch (error) {
             failure = new Error(`${describe}: ${error.message}`, {cause: error});
         }
