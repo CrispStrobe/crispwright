@@ -2,8 +2,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {
-    createWired386DXCOM1Terminal, hasWired386DXCOM1, openWired386DXBench, wired386DXCircuitBoard,
-    WIRED_386DX_COM1_LESSON, WIRED_386DX_LESSON
+    createWired386DXCOM1Terminal, hasWired386DXCOM1, openWired386DXBench, wired386DXCircuitBoard, wired386DXLessons,
+    WIRED_386DX_CGA_LESSON, WIRED_386DX_COM1_LESSON, WIRED_386DX_LESSON, WIRED_386DX_PC_LESSON
 } from '../overlay/scratch-gui/src/lib/bw-machines/wired-386dx.js';
 
 const fixture = {vcc: 5, parts: [{id: 'cpu', kind: 'i80386dx_pga'}], wires: []};
@@ -83,11 +83,13 @@ const overlay = path => readFileSync(new URL(`../overlay/scratch-gui/src/${path}
 
 test('the host takes Circuit ownership only after the bench acknowledges the wired lesson', () => {
     const gui = overlay('components/gui/gui.jsx');
-    assert.match(gui, /onOpenWired386DX=\{async signal => \{[\s\S]*?await openWired386DXBench[\s\S]*?return false;\s+vm\.stopAll\(\);[\s\S]*?props\.onActivateTab\(CIRCUIT_TAB_INDEX\);/);
+    assert.match(gui, /openWired386DX = lesson => async signal => \{[\s\S]*?await openWired386DXBench[\s\S]*?return false;\s+vm\.stopAll\(\);[\s\S]*?props\.onActivateTab\(CIRCUIT_TAB_INDEX\);/);
+    assert.match(gui, /onOpenWired386DX=\{openWired386DX\(WIRED_386DX_LESSON\)\}/);
     const circuit = overlay('components/tw-pseudocode/circuit-tab.jsx');
     assert.match(circuit, /if \(!benchPath && !providedData\) return;/);
     assert.match(circuit, /this\.retireCircuitDebugger\(wired386DX\);/);
     assert.match(circuit, /createWired386DXBoard=\{this\.state\.createWired386DXBoard\}/);
+    assert.match(circuit, /createWired386DXCGAROM=\{this\.state\.createWired386DXCGAROM\}/);
     assert.match(circuit, /createWired386DXCircuitBoard=\{this\.state\.createWired386DXCircuitBoard\}/);
 });
 
@@ -118,6 +120,18 @@ test('the COM1 lesson requires both supplier capabilities and uses its own bench
             return fixture;
         }
     }), true);
+});
+
+test('a lesson is offered when both packages have what it needs', async () => {
+    const [board, editor] = await Promise.all([
+        import('cw-board/experimental/i80386dx-memory-board.js'), import('cw-circuit-ui/model/i80386dx-wired-lesson.js')
+    ]);
+    assert.deepEqual(wired386DXLessons(board, editor),
+        [WIRED_386DX_COM1_LESSON, WIRED_386DX_CGA_LESSON, WIRED_386DX_PC_LESSON], 'the pinned packages have them all');
+    assert.deepEqual(wired386DXLessons({...board, createI80386DXCGARingsROM: undefined}, editor), [WIRED_386DX_COM1_LESSON]);
+    assert.deepEqual(wired386DXLessons({...board, createI80386DXCircuitBoard: undefined}, editor),
+        [WIRED_386DX_COM1_LESSON, WIRED_386DX_CGA_LESSON]);
+    assert.deepEqual(wired386DXLessons(board, {}), []);
 });
 
 test('Controller sends UTF-8 lines atomically, decodes the echo and releases retired terminals', () => {
@@ -158,7 +172,7 @@ test('Controller sends UTF-8 lines atomically, decodes the echo and releases ret
 
 test('COM1 attaches separately from POST and releases on machine changes', () => {
     const gui = overlay('components/gui/gui.jsx');
-    assert.match(gui, /onOpenWired386DXCOM1=\{hasWiredCOM1 \? async signal =>/);
+    assert.match(gui, /onOpenWired386DXCOM1=\{wired386DXLessons\.includes\(WIRED_386DX_COM1_LESSON\) \? async signal =>/);
     assert.match(gui, /if \(!opened \|\| signal.aborted \|\| !isCurrent\(\)\) return false;[\s\S]*?setWiredCOM1Selected\(true\);[\s\S]*?setCircuitView\(\{fullWidth: false, dock: 'controller'\}\)/);
     assert.match(gui, /const onMachineChange = \(\) => \{\s+setWiredCOM1Selected\(false\)/);
     assert.match(gui, /<CircuitTab onWired386DXTerminal=\{setWiredCOM1Port\}/);

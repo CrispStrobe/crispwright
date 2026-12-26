@@ -209,6 +209,11 @@ jobs:
         timeout-minutes: 4
         shell: bash
         run: node scripts/verify-wired-386dx-com1-browser.mjs http://127.0.0.1:8242/ | tee artifacts/kim1-app/wired-386dx-com1.log
+      - name: Exercise the wired 386DX graphics card and PC
+        if: ${{ !cancelled() && steps.serve_app.outcome == 'success' }}
+        timeout-minutes: 8
+        shell: bash
+        run: node scripts/verify-wired-386dx-pc-browser.mjs http://127.0.0.1:8242/ | tee artifacts/kim1-app/wired-386dx-pc.log
       - name: Run edited KIM-1 BASIC through Code and Controller
         if: ${{ !cancelled() && steps.serve_app.outcome == 'success' }}
         timeout-minutes: 4
