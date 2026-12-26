@@ -287,6 +287,10 @@ static inline Frame *rt_leave(Frame *s, V v) {
     rt_frame_free(s);
     return parent;
 }
+static inline void rt_drop_call(V *call) { // a prepared call that is not made
+    rt_frame_free(as_frame(*call));
+    *call = UNDEF;
+}
 Frame *rt_leave_accessor(Frame *s, V v);
 void rt_setup_lambda(Frame *f, V action, int shift);
 V rt_bind(Frame *f);
@@ -345,4 +349,33 @@ extern int32_t rt_screen_width, rt_screen_height;
 extern bool rt_screen_shown;
 
 #include "shims.h"
+
+// The calls every program makes most, compiled in place under the names above.
+static inline V js_bool(V v) { return v_bool(js_truthy(v)); }
+static inline V js_bang(V v) { return v_bool(!js_truthy(v)); }
+static inline V arr_length(V a) {
+    if (!is_kind(a, K_ARRAY)) rt_failed_cast(a, "Array");
+    return v_int(as_arr(a)->len);
+}
+static inline bool arr_has(V a, V i) { // an item number inside the array
+    if (!is_kind(a, K_ARRAY) || !is_num(i)) return false;
+    const double d = as_num(i);
+    return d >= 0 && d < as_arr(a)->len && (uint32_t)d == d;
+}
+V arr_get_slow(V a, V i);
+static inline V arr_get(V a, V i) {
+    return arr_has(a, i) ? as_arr(a)->d[(uint32_t)as_num(i)] : arr_get_slow(a, i);
+}
+V arr_set_slow(V a, V i, V v);
+static inline V arr_set(V a, V i, V v) {
+    if (!arr_has(a, i)) return arr_set_slow(a, i, v);
+    as_arr(a)->d[(uint32_t)as_num(i)] = v;
+    return UNDEF;
+}
+#define px_numops_toBool js_bool
+#define px_numops_toBoolDecr js_bool
+#define px_Boolean__bang js_bang
+#define px_Array__length arr_length
+#define px_Array__getAt arr_get
+#define px_Array__setAt arr_set
 #endif
