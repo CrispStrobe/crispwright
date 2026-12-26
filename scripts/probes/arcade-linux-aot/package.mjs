@@ -48,7 +48,8 @@ export const compilerPaths = [...inventoryPredecessorPaths, 'compiler.mjs', 'ext
     ...['animation-jres', 'arcade-animation-assets', 'arcade-assets', 'arcade-builtin-images', 'arcade-namespace-members',
         'asset-kind-lookup', 'extension-fetch', 'extension-licence', 'extensions-vendored', 'fixed-jres-images', 'pixel-image',
         'static-sdk-namespaces', 'tile-assets', 'ts-import'
-    ].map(name => `../../../overlay/scratch-gui/src/lib/bw-makecode/${name}.js`)].sort();
+    ].map(name => `../../../overlay/scratch-gui/src/lib/bw-makecode/${name}.js`),
+    '../../../overlay/scratch-gui/src/lib/raw-mirror.js'].sort();
 // What a program compiled by pinned PXT goes through instead. PXT's own inputs are recorded beside them.
 export const compiledCompilerPaths = [...compiledRuntimeFiles.map(name => `compiled/${name}`), 'compiled/build.mjs',
     'compiled/package.mjs', 'compiled/translate.mjs', 'compiler.mjs', 'extension-lock.json', 'extensions.mjs',
