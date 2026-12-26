@@ -5492,6 +5492,56 @@ The source lowerer reads production files only. It now refuses a project whose t
 something, instead of building a different program. Test files that hold only comments or
 declarations change nothing.
 
+### Long play
+
+The corpus audit compares six seconds with little input. Longer play is compared separately:
+each passing project runs for 30 seconds with directions, A and B pressed on a fixed varied
+schedule, and all 1,500 frames are compared with pinned PXT.
+
+The first run found four projects that differed. Three shared causes were fixed:
+
+- A garbage collection could free pins, bus devices and property names that were still in use.
+- Work done in a promise callback was not counted as part of the timer tick that caused it, so
+  a following wait ended one frame late.
+- Return frames of calls that were never made stayed in memory. Some projects needed gigabytes.
+
+With the fixes, all 1,058,260 compared frames of the 854 projects match. A second native run
+collects garbage after every 256 KB and overwrites freed memory. Its frames equal those of the
+normal run. The corpus audit still gives 854 passes, with no changed frame hash.
+
+Eight projects did not play to the end:
+
+- Three stop with the same error in the same frame as in PXT.
+- Five ran into the time limit of ten minutes. Four of them match up to there (763 to 1,382
+  frames). `amathew4538/carnivalavinrac-carnival-2` was recorded again without its last 20
+  seconds, because the page of PXT crashed: its first 480 frames match. After them each new bottle
+  overlaps the one before and adds another.
+
+Frames after a restart are not part of these numbers. They were compared separately:
+
+- 230 projects restart in the 30 seconds. All 335,591 compared frames match, 206,905 of them after
+  one of 756 restarts. Every compared restart comes in the same frame as in PXT.
+- 23 projects restart so often that the comparison stopped after ten lives.
+- `ruby168/ruby` runs an endless loop in its fourth life. Its first three lives match (407 frames);
+  the 93 frames of the fourth were not compared, because the loop also blocks the page of PXT.
+
+A game that calls `control.reset()` starts again with its saved settings. The probe does the same,
+and 40 projects with menus, a second player or a mouse were also played with those inputs: all
+57,453 compared frames match, and the three games that restart do so in the same frame as in PXT.
+
+Known limits:
+
+- `jch/monkey-madness--ghouls--ghosts` needs about 42 ms for a frame in the last ten seconds, and
+  the budget is 20 ms. Its number of sprites keeps growing, and the time goes to its own
+  collision checks.
+- `UnsignedArduino/3d-Test` draws 3D in game code and needs about 180 ms for a frame.
+- `Mr-R-Smith/github-sample`, `Foxy9898/assets_ed_steve` and `DannyPyPy/the-game` keep adding
+  sprites and never remove one, so each frame is slower than the one before.
+
+Compiling the most frequent helpers in place everywhere (`always_inline`) made these games 6 to 17%
+faster, but building took 20 to 80% longer. It did not bring any of them within the budget, so it was
+not kept.
+
 ## Packed image literals and procedure parameters
 
 `image.ofBuffer(hex…)` accepts literal packed Arcade artwork. The Linux

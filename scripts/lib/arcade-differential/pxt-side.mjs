@@ -23,7 +23,7 @@ export const PXT_SEED_DRAWS = 'FastRandom_constructor';
  * context per schedule. `onResult(name, result)` receives each finished run.
  * Guest errors are data in the result; this never throws for them.
  */
-export async function recordOriginal(source, schedules, {seconds, fps = 30, seed = 1, entropy = 'sequence', files = null, dependencies = {device: '*'}, globalsOf = [], captureMusic = false, stopOnPostedError = true, observeControlReset = false, wholeMilliseconds = false, songClock = false, compileOptions = {}}, onResult) {
+export async function recordOriginal(source, schedules, {seconds, fps = 30, seed = 1, entropy = 'sequence', files = null, dependencies = {device: '*'}, globalsOf = [], captureMusic = false, stopOnPostedError = true, observeControlReset = false, wholeMilliseconds = false, songClock = false, storedState = null, compileOptions = {}}, onResult) {
     const projectFiles = files || {'main.ts': source, 'pxt.json': JSON.stringify({name: 'bw-differential', dependencies, files: ['main.ts']})};
     const built = await compile('arcade', projectFiles, compileOptions);
     if (!built.success) {
@@ -47,7 +47,7 @@ export async function recordOriginal(source, schedules, {seconds, fps = 30, seed
         browser = await chromium.launch(process.env.BW_PXT_CLOCK_BROWSER_EXECUTABLE ? {executablePath: process.env.BW_PXT_CLOCK_BROWSER_EXECUTABLE} : {});
         for (const schedule of schedules) {
             let result;
-            try { result = await recordOne(browser, server.address().port, built.outfiles['binary.js'], schedule, {seconds, fps, seed, entropy, globalsOf, captureMusic, stopOnPostedError, observeControlReset, wholeMilliseconds, songClock}); }
+            try { result = await recordOne(browser, server.address().port, built.outfiles['binary.js'], schedule, {seconds, fps, seed, entropy, globalsOf, captureMusic, stopOnPostedError, observeControlReset, wholeMilliseconds, songClock, storedState}); }
             catch (e) { result = {status: 'error', error: String(e?.message || e).slice(0, 500), samples: []}; }
             await onResult(schedule.name, result);
         }
@@ -84,7 +84,7 @@ function runSongsOnPageClock() {
     };
 }
 
-async function recordOne(browser, port, code, schedule, {seconds, fps, seed, entropy, globalsOf, captureMusic, stopOnPostedError, observeControlReset, wholeMilliseconds, songClock}) {
+async function recordOne(browser, port, code, schedule, {seconds, fps, seed, entropy, globalsOf, captureMusic, stopOnPostedError, observeControlReset, wholeMilliseconds, songClock, storedState}) {
     const context = await browser.newContext();
     try {
         await preparePxtInitialClock(context);
@@ -98,7 +98,7 @@ async function recordOne(browser, port, code, schedule, {seconds, fps, seed, ent
         // for example 235.99999999999997. A browser's is always a whole number.
         if (wholeMilliseconds) await page.evaluate(() => { const now = Date.now; Date.now = () => Math.round(now()); });
         if (songClock) await page.evaluate(runSongsOnPageClock);
-        await page.evaluate(({code, seed, entropy, prng, skip, seeds, snapshotSource, captureMusic, stopOnPostedError, observeControlReset}) => {
+        await page.evaluate(({code, seed, entropy, prng, skip, seeds, snapshotSource, captureMusic, stopOnPostedError, observeControlReset, storedState}) => {
             pxsim.AudioContextManager.mute(true);
             if (observeControlReset) {
                 const postMessage = pxsim.Runtime.postMessage;
@@ -129,7 +129,7 @@ async function recordOne(browser, port, code, schedule, {seconds, fps, seed, ent
             }
             window.__bwDraw = (0, eval)(prng)(seed, entropy === 'constant', skip, seeds); Math.random = window.__bwDraw;
             window.__bwSnapshot = (0, eval)(snapshotSource);
-            const msg = {type: 'run', id: 'bw-differential', code, options: {}, mute: true};
+            const msg = {type: 'run', id: 'bw-differential', code, options: {}, mute: true, ...(storedState && {storedState})};
             const runtime = new pxsim.Runtime(msg); window.__bwPxtRuntime = runtime;
             // A posted guest error ends the recording for the Linux AOT probes. The differential
             // (child.mjs) passes stopOnPostedError: false: there a fault kills one fiber while
@@ -145,7 +145,7 @@ async function recordOne(browser, port, code, schedule, {seconds, fps, seed, ent
                 };
                 runtime.run(() => { window.__bwPxtDone = true; });
             });
-        }, {code, seed, entropy, prng: PRNG_SOURCE, skip: PXT_PLATFORM_DRAWS, seeds: PXT_SEED_DRAWS, snapshotSource: PXT_SNAPSHOT_SOURCE, captureMusic, stopOnPostedError, observeControlReset});
+        }, {code, seed, entropy, prng: PRNG_SOURCE, skip: PXT_PLATFORM_DRAWS, seeds: PXT_SEED_DRAWS, snapshotSource: PXT_SNAPSHOT_SOURCE, captureMusic, stopOnPostedError, observeControlReset, storedState});
         const times = sampleTimes(seconds, fps), samples = [];
         let now = 0, error = null, controlResetMs;
         for (let k = 0; k < times.length; k++) {
@@ -234,8 +234,10 @@ async function recordOne(browser, port, code, schedule, {seconds, fps, seed, ent
             }
             if (snap.dead) break;
         }
+        // The saved settings, with which MakeCode starts the program again after control.reset().
+        const settings = storedState ? await page.evaluate(() => window.__bwPxtRuntime.board.storedState) : undefined;
         const musicTrace = captureMusic ? await page.evaluate(() => window.__bwMusicTrace) : undefined;
         return {status: error ? 'error' : 'ok', error, ...packSamples(samples),
-            ...(musicTrace && {musicTrace}), ...(controlResetMs !== undefined && {controlResetMs})};
+            ...(musicTrace && {musicTrace}), ...(settings && {storedState: settings}), ...(controlResetMs !== undefined && {controlResetMs})};
     } finally { await context.close().catch(() => {}); }
 }

@@ -690,7 +690,7 @@ async function isolateCompiler (isolated) {
         await mkdir(dirname(destination), {recursive: true});
         await cp(join(root, dir), destination, {recursive: true});
     }
-    await copyFile(join(root, 'LICENSE'), join(isolated, 'LICENSE'));
+    for (const file of ['overlay/scratch-gui/src/lib/raw-mirror.js', 'LICENSE']) await copyFile(join(root, file), join(isolated, file));
     return join(isolated, probePath);
 }
 
