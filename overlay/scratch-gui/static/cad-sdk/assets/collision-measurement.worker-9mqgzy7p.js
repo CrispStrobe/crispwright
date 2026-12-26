@@ -3780,7 +3780,7 @@ Lösung: {1}`,
   Hex: "Sechseck",
   Cubic: "Kubisch",
   "Generate overhang supports": "Überhangstützen erzeugen",
-  "Printer serial (optional, to start print)": "Drucker-Seriennummer (optional, für Druckstart)",
+  "Asking the printer…": "Der Drucker wird gefragt …",
   "Printer serial number": "Drucker-Seriennummer",
   "LAN access code (8 digits)": "LAN-Zugangscode (8 Ziffern)",
   "Sending to a Bambu Lab printer needs the CrispCAD app for Mac or iPad.": "Zum Senden an einen Bambu-Lab-Drucker braucht es die CrispCAD-App für Mac oder iPad.",
@@ -7161,6 +7161,7 @@ Optionen: --locale en|de. Die Ausgabe ist JSON auf stdout. measure, blends, evid
 }, T8 = {
   // Menu sections
   "Exact modeling (B-rep)": "Exakt modellieren (B-Rep)",
+  "Sheets and surfaces": "Bleche und Flächen",
   "Holes and fasteners": "Bohrungen und Befestigungen",
   "Drawings and checks": "Zeichnungen und Prüfungen",
   View: "Ansicht",
