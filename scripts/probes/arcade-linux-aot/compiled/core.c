@@ -861,8 +861,8 @@ void rt_run_until(double time) {
         else timers[i] = timers[--timer_count];
         during_tick = true;
         run_task(t, UNDEF);
+        rt_run_jobs(); // what the timer resolved still belongs to its tick
         during_tick = false;
-        rt_run_jobs();
     }
     if (virtual_now < limit) virtual_now = limit;
 }
