@@ -121,7 +121,7 @@ try {
                     canvas: canvas && {width: canvas.width, height: canvas.height,
                         pixel: Array.from(canvas.getContext('2d').getImageData(16, 16, 1, 1).data)}};
             }));
-            console.error((await page.locator('body').innerText()).slice(-1500));
+            console.error((await page.locator('body').first().innerText()).slice(-1500));
             throw error;
         } finally {
             await page.close();

@@ -258,7 +258,7 @@ try {
             .filter(b => /^(arrays_value|arrays_special|arcade_controller)/.test(b.type))
             .map(b => ({type: b.type, parent: b.getParent()?.getField('VARIABLE')?.getText(),
                 fields: b.inputList.flatMap(i => i.fieldRow).filter(f => f.name).map(f => ({name: f.name, value: f.getValue()}))}))).catch(() => null);
-        report.failureText = (await page.locator('body').innerText().catch(() => '')).slice(-10000);
+        report.failureText = (await page.locator('body').first().innerText().catch(() => '')).slice(-10000);
         await page.screenshot({path: path.join(path.dirname(out), 'failure.png')}).catch(() => {});
     }
     throw error;

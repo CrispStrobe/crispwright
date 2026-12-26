@@ -65,7 +65,7 @@ try {
             reply.request().postDataJSON()?.target === 'riscv32-gcc'),
         run.click()
     ]).catch(async error => {
-        const status = (await hosted.locator('body').innerText()).split('\n').find(line => /compiler|Compiling/i.test(line));
+        const status = (await hosted.locator('body').first().innerText()).split('\n').find(line => /compiler|Compiling/i.test(line));
         throw new Error(`${error.message} (${status || 'no compiler status'})`);
     });
     assert.equal(response.ok(), true, `Compiler HTTP status ${response.status()}`);

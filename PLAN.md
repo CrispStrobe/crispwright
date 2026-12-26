@@ -12,19 +12,30 @@ Rules for this file (read before editing):
 - "(verify whether done)" means the source text was unclear: check first, then
   either delete the task (and record it in HISTORY.md) or do it.
 
+## Owner decisions
+
+Each is recorded in the linked notes once decided; agents do not decide these.
+
+- Code matrix: Linux-only `i80386-hdd-gui-actual`/`i80386-freedos-interaction-fixture`; Tauri audit vs cargo lock; media for PDP-11 V7, G-Pascal, CPC 6128, pico-usb; steam-train hiss flicker ([notes](notes/code-matrix-wiring-gate.md)).
+- CI: required status checks for main (T11); fanning browser gates out beyond the two shards ([notes](notes/ci-deploy.md)).
+- Circuits: the next circuit priority from the candidates ([notes](notes/circuits.md)); a lane claim follows.
+- Academy: authoring format and content license, EDU-0 (record in docs/ACADEMY-PLAN.md before any course asset ships).
+- Milestone 0: labelled non-defects D13, D22, D30 and `75-battery-tester` ([notes](notes/milestone-0-correctness.md)).
+- Debugger: the 8051 checkpoint ABI and the W65C02 cycle provider, JSMoo ([notes](notes/hardware-debugger.md)).
+- GUI layout: `FIT` width vs the `m` share when restoring the collapsed stage strip; if FIT, `npm run probe:layout -- --report` shows it ([notes](notes/gui-layout.md)).
+- Milestones: whether to ask for `SingleStepTests/680x0` permission ([notes](notes/product-milestones.md)).
+
 ## Code example matrix and wiring gate — [notes](notes/code-matrix-wiring-gate.md), [route plan](docs/CODE-ROUTE-REGRESSION-PLAN.md)
 
 - Work the 27 failing full-matrix rows (337 cases; largest: 153 SPIKE `.ldr` models, Electron gallery on other profiles). Heavy runs on Colab CPU, stopped afterwards.
   *Done when:* each row is fixed or carries a written decision.
-- Owner decides: `i80386-hdd-gui-actual` and `i80386-freedos-interaction-fixture` Linux-only; Tauri audit vs cargo lock; media for PDP-11 V7, G-Pascal, CPC 6128, pico-usb; steam-train hiss flicker.
-  *Done when:* the owner has decided each, recorded in the notes.
 
 ## Main green, CI and deploy — [notes](notes/ci-deploy.md)
 
 - Handoff T4–T8 (docs/HANDOFF-2026-12-11-MAIN-GREEN.md): P21 blocking again, new circuit not inheriting the previous clock, device reset audit, census drift, Robot Lab speed wait.
   *Done when:* each meets its definition of done in the handoff doc.
-- Owner decides on required status checks for main (T11) and on fanning browser gates out beyond the two shards.
-  *Done when:* both decisions are recorded in the notes.
+- One shared fallback for pinned GitHub raw downloads (claimed 2026-12-26, this session): the asset stager, benchmark media, cw-board ESP32-S3 inputs and #3020's machine images each mirror to jsDelivr on their own.
+  *Done when:* one helper serves every pinned raw download in CrispWright, and a census check fails on a pinned raw download without the fallback.
 - Audit cross-repo gates for skip-reads-as-pass (standing-debt §5.1a).
   *Done when:* each gate is listed in the notes with its option, and none skips silently in CI.
 
@@ -153,46 +164,15 @@ Rules for this file (read before editing):
   *Done when:* each corresponding task has a reproducible measurement or guest trace and a discriminating failure case.
 - P4 · Complete the remaining processor, lab and graphics tasks and compare wired logic with exported HDL.
   *Done when:* each named design passes its own reference and fault tests, and FPGA-03–05 record synthesis, trace parity and hardware results separately.
-
-- Retrocomputer/console breadboards · RB-P0–P5 · deliver the [strict permissive profile and machine tasks](docs/BREADBOARD-ROADMAP.md#retrocomputer-and-console-breadboards) across CrispWright, cw-board, cw-circuit-ui and cw-parts. Prioritize Spectrum, CPC and C64; then MSX1/SG-1000, VIC-20, NES, Atari 2600, Master System, Game Boy/Color, Apple II and Amiga as their dependencies qualify.
-  *Done when:* each machine meets its own original-ROM, wiring/fault, debugger and delivery DoD, and the RB-LIC gates establish the full required permissive dependency/asset/tool chain, including remediation of current MPL packages. Track independently qualified simulation and hardware claims.
+- Retrocomputer/console breadboards · RB-P0–P5 per [the roadmap](docs/BREADBOARD-ROADMAP.md#retrocomputer-and-console-breadboards): Spectrum, CPC and C64 first.
+  *Done when:* each machine meets its original-ROM, wiring/fault, debugger and delivery DoD and the RB-LIC permissive-chain gates pass ([detail](notes/circuits.md#task-detail-moved-from-plan-2026-12-26)).
 
 ## Circuits, instruments and CrispLib peripherals — [notes](notes/circuits.md)
 
-- Fold current board and Circuit UI changes into the next shared pin update.
-  *Done when:* the combined board keeps the STM32G030 GPIO profile and the
-  qualified classic CPU paths, and an exact-pin browser run confirms that
-  all eight MAX7219 rows appear and routing ends on the intended pads.
-  Verify package provenance and run the required board workflow once for
-  the combined revision. The release board pin contains the same MCP23017
-  driver as upstream master and carries additional 8085 and trainer changes.
-  Bring forward the upstream board and Circuit UI changes after verifying the
-  classic CPU benches and the combined schematic routing on one candidate.
-
-- Publish the native DS1307, MCP23017, DS1621, ADXL345 and SHT3x cards for
-  Uno R3 and classic Nano. The [CrispLib qualification report](https://github.com/CrispStrobe/CrispLib/blob/main/reports/atmega328p-extended-i2c-qualification.md)
-  gives the named APIs, source, build commands and wired replay.
-  Completion requires all five languages in Circuit and Code for both boards.
-  The choices must load the matching assets, and the installed release must
-  start the firmware and show its serial result.
-- Publish the same five libraries on STM32F030 and STM32G030. The
-  [STM32 qualification report](https://github.com/CrispStrobe/CrispLib/blob/main/reports/stm32-extended-i2c-qualification.md)
-  records the 50 wired replays. Completion requires an installed build to open
-  the correct firmware and bench for each chip and language and show its serial result.
-
-- Publish DS1307, MCP23017, DS1621, ADXL345 and SHT3x on micro:bit V2.
-  The [micro:bit qualification report](https://github.com/CrispStrobe/CrispLib/blob/main/reports/microbit-extended-i2c-qualification.md)
-  records 25 native programs and 100 simulator cases. Completion requires the
-  installed Circuit and Code galleries to load all 25 matching image and bench
-  pairs and show the serial result when the firmware starts.
-
-- Publish DS1307, MCP23017, DS1621, ADXL345 and SHT3x on Pico and Pico 2.
-  All five languages should offer RP2040 and RP2350 firmware on the shared
-  Circuit and Code cards. Completion requires the installed release to load
-  each matching bench and image and run the firmware through the simulated
-  bus. The Code gallery also offers the editable programs for Pico.
-  [Pico and Pico 2 qualification](https://github.com/CrispStrobe/CrispLib/blob/main/reports/pico-extended-i2c-qualification.md)
-
+- Next shared cw-board/cw-circuit-ui pin: include cw-board #970 (jsDelivr fallback for ESP32-S3 inputs) and check the combined board.
+  *Done when:* the pinned board keeps the STM32G030 profile and classic CPU paths, an exact-pin browser run shows all eight MAX7219 rows with routing on the intended pads, and the board workflow passed once on that revision ([detail](notes/circuits.md#task-detail-moved-from-plan-2026-12-26)).
+- Publish the five CrispLib I2C libraries (DS1307, MCP23017, DS1621, ADXL345, SHT3x) on Uno R3/Nano, STM32F030/G030, micro:bit V2 and Pico/Pico 2.
+  *Done when:* the installed release loads the matching firmware and bench for every board, chip and language in Circuit and Code and shows its serial result ([reports and per-board conditions](notes/circuits.md#task-detail-moved-from-plan-2026-12-26)).
 - Publish the micro:bit V2 Circuit gallery on the qualified LabWired pin; open all five mixed-bus cards on a combined release deployment.
   *Done when:* each card shows `BUS OK` and drives MAX7219 and SSD1306 on the served revision.
 - Make the package record board, compiler, CrispLib and image revisions; reconcile open Circuit PRs (ACK #324, CrispLogo #88) in dependency order.
@@ -206,10 +186,8 @@ Rules for this file (read before editing):
   *Done when:* the pinned board engine passes its release checks and the served
   Circuit and Code galleries load the qualified chip and language combinations
   with the expected packet, input, and display results.
-- Older campaign residue: the causes of the four failed gates in Build 40869128682 (from the retained originals), the profiling-build initial-JavaScript byte guard, and reconciliation notes on the closed PRs #1515, #1516, #1517 and #1538.
-  *Done when:* docs/CIRCUIT-INSTRUMENT-REGRESSION.md names a cause per failed gate (or the owner closes them as superseded by green Build 41735633603), a hosted run shows the byte guard failing on growth, and each closed PR names its landing.
-- Owner chooses the next circuit priority from the candidates in the notes.
-  *Done when:* the decision is recorded and a lane claim is opened.
+- Older campaign residue: Build 40869128682 gate causes, the profiling-build byte guard, closed PRs #1515–#1517 and #1538.
+  *Done when:* each item in [the notes](notes/circuits.md#task-detail-moved-from-plan-2026-12-26) is resolved or closed by the owner.
 
 ## Pascal variants — [notes](notes/pascal.md)
 
@@ -265,8 +243,6 @@ Rules for this file (read before editing):
   *Done when:* the ledger's Translation and Field test columns read done for every wave.
 - Milestone 2 acceptance: add a test that every starter journey has at least one lesson, and show `test/guided-lesson-session.test.mjs` (per-version progress and Reset) passing in a green hosted unit run.
   *Done when:* both tests pass in one hosted run on main.
-- Owner decides the Academy authoring format and content license (EDU-0).
-  *Done when:* recorded in docs/ACADEMY-PLAN.md before any course asset ships.
 - EDU-9a then 9b: three, then twelve canonical Python lessons on the minimum EDU contracts.
   *Done when:* the pilot counts are reached with browser, native and offline receipts.
 - EDU-10 to EDU-13: full Python course, then a second-language pilot.
@@ -280,8 +256,6 @@ Rules for this file (read before editing):
   *Done when:* docs/LESSON-REVIEW-WAVE-7.md records zero open defects (each fixed or decided), the two lesson re-checks are recorded, and the notes state the current unreviewed count in place of "27 of 79".
 - Work the open defects in docs/WAVE-OPEN-DEFECTS.md (D12, D-SMOKE1, D-EMU-BP1–3, D-CORPUS1, D-FIRSTLOAD1, D-METHOD1, D26, others in the notes).
   *Done when:* each is fixed with a gate or has a written decision there.
-- Owner decides labelled non-defects D13, D22, D30 and `75-battery-tester`.
-  *Done when:* each decision is recorded in the notes.
 - Corpus residue: `cNum` truncation warning, assert-physics `current` and 42 unknown kinds, pin polarity, 24 uncomparable current claims.
   *Done when:* each has a mutation-proven gate or a decision, and zero unknown-kind skips remain.
 
@@ -293,15 +267,13 @@ Rules for this file (read before editing):
   *Done when:* all four acceptance criteria pass in CI.
 - Scope Milestone 5 (one run and debug model) into tasks.
   *Done when:* the notes hold a task list with acceptance per task.
-- 68000 serial SBC (cw-board #818) to the acceptance bar; owner decides on asking for `SingleStepTests/680x0` permission.
-  *Done when:* every 68000 acceptance bullet passes, and the decision is recorded.
+- 68000 serial SBC (cw-board #818) to the acceptance bar.
+  *Done when:* every 68000 acceptance bullet passes.
 
 ## Hardware, debugger and the 8086 tier — [notes](notes/hardware-debugger.md)
 
 - Flasher ESM package (§3.6 F1–F4): extract it from stc-compiler, adopt in Lite, retire both `flasher.js` mirrors and `sync-flasher.mjs`.
   *Done when:* both consumers import it with identical flash transcripts and the mirrors and pin are gone.
-- Owner decides the 8051 checkpoint ABI and the W65C02 cycle provider (JSMoo).
-  *Done when:* both decisions are recorded with their receipts.
 - Re-measure debugger surface coverage (§3.1) against Milestone 5.
   *Done when:* the notes list surfaces lacking run control, or §3.1 is closed as subsumed.
 - M68K0: Moira WASM feasibility build in CI with pinned hash and receipts.
@@ -318,32 +290,29 @@ Rules for this file (read before editing):
 - Give the unowned vendored leaves of §4.3/§4.4 and the Sim Lab leftovers an owner or decision.
   *Done when:* each is recorded, wired or removed.
 
-## Costume designer and GUI layout — [notes](notes/gui-layout.md)
-
-- Owner decides whether restoring the collapsed stage strip uses the `FIT` width instead of the `m` share.
-  *Done when:* recorded in the notes, and if FIT, `npm run probe:layout -- --report` shows it.
-
 ## Next wave: Instruments, HIL, ESP32/Wi-Fi/BT, Web Serial, MCP & `cw-*` rename — [notes](notes/next-wave.md)
 
-- **HIL-RCONTROL:** local WebSocket/IPC control API and a `sim load` CLI for external upload and lab grading.
-  *Done when:* an automated Playwright/Node harness drives a live session end-to-end via the RPC API (upload HEX/ELF, toggle input, assert LED/UART/scope reading).
-- **MCP-READONLY (remaining gap):** the zero-key read-only MCP server exists (#2865), but no tool returns part pinouts or footprints.
-  *Done when:* an MCP tool call returns structured pinout and footprint metadata for a named part with zero network calls, covered in `test/mcp-and-webserial.test.mjs`.
-- **CIRCUIT-PREFLIGHT:** plain-language pre-flight Circuit Check (missing LED resistor, rail short, 3.3V/5V mismatch) with optional stress and battery-life indicators.
-  *Done when:* faulted breadboard fixtures surface exact human-readable warnings with pin/component names before and during simulation.
-- **ESP32-WIFI-BT-UI:** surface `CrispStrobe/esp32sim` Wi-Fi AP, network/pcap inspector and virtual BT/BLE in the Circuit and Debugger panes (external networking stays behind `BW_REMOTE_CODE_POLICY`).
-  *Done when:* an unmodified ESP32 bridge firmware boots in Wasm, advertises over `air.js`, and exchanges packets with a virtual hub offline.
-- **PART-WIZARD (remaining gap):** the wizard, `.sb3` round-trip and `validate_custom_part` tool exist; no test places a wizard part on a breadboard and simulates it.
-  *Done when:* a test loads a user-authored part from a saved `.sb3`, seats it on a breadboard and simulates it cleanly.
-- **SPICE-PARITY-UI-MCP:** wire `cw-board`'s SPICE3 parity wave into Circuit Lab (deck import, Bode/transient, `.measure`) and the MCP `spice_*` tools.
-  *Done when:* vendor `.subckt`/`.lib` decks import and simulate offline in Circuit Lab and MCP with `ngspice`-verified parity across the 100-circuit benchmark suite.
-- **AGENT-COEDIT-LINT:** live agent presence and Activity log for MCP/control-API edits, file-locking for concurrent headless runs, and a `check_drawing` schematic linter.
-  *Done when:* headless MCP edits surface live presence/Activity entries, concurrent edits detect conflicts cleanly, and `check_drawing` reports layout defects deterministically.
-- **MCP-CARDS-BUDGETS:** rich preview payloads, async task status/cancel for long analyses, and `--max-memory` / `--timeout` budgets in MCP.
-  *Done when:* long-running MCP analyses report progress and cancel cleanly, and budget-exceeded runs exit with structured diagnostics instead of OOMing.
-- **MCU-SYNC-BREAKPOINTS:** MCU line breakpoints that freeze the whole circuit solver, live pin-state overlays, and pin-map/HAL export.
-  *Done when:* hitting a breakpoint in AVR/RP2040/STM32/ESP32 firmware freezes analog node voltages and scope traces in lockstep and resumes cleanly on Continue.
-- **PARITY-TIERS-LIVE:** quick/pre-release/full verification tiers with JSON/HTML reports, plus a live-vs-batch solver parity gate.
-  *Done when:* tiered verification produces deterministic JSON/HTML reports and the live-vs-batch gate passes across reference RC/RLC/nonlinear fixtures.
-- **MODEL-PROVENANCE-CMP:** model provenance badges and a side-by-side model comparator in the part picker.
-  *Done when:* the part picker displays provenance badges and renders live overlaid comparison curves for at least 2 candidate transistors/op-amps.
+Each task's full scope and *Done when* is in [the notes](notes/next-wave.md#task-detail-moved-from-plan-2026-12-26).
+
+- **HIL-RCONTROL:** local control API and `sim load` CLI.
+  *Done when:* the condition for HIL-RCONTROL in the notes is met.
+- **MCP-READONLY:** MCP tool for part pinouts and footprints.
+  *Done when:* the condition for MCP-READONLY in the notes is met.
+- **CIRCUIT-PREFLIGHT:** plain-language pre-flight Circuit Check.
+  *Done when:* the condition for CIRCUIT-PREFLIGHT in the notes is met.
+- **ESP32-WIFI-BT-UI:** esp32sim Wi-Fi/BT in Circuit and Debugger.
+  *Done when:* the condition for ESP32-WIFI-BT-UI in the notes is met.
+- **PART-WIZARD:** test a wizard part seated and simulated.
+  *Done when:* the condition for PART-WIZARD in the notes is met.
+- **SPICE-PARITY-UI-MCP:** cw-board's SPICE3 parity wave in Circuit Lab and MCP.
+  *Done when:* the condition for SPICE-PARITY-UI-MCP in the notes is met.
+- **AGENT-COEDIT-LINT:** agent presence, edit locking and `check_drawing`.
+  *Done when:* the condition for AGENT-COEDIT-LINT in the notes is met.
+- **MCP-CARDS-BUDGETS:** MCP previews, task status/cancel and budgets.
+  *Done when:* the condition for MCP-CARDS-BUDGETS in the notes is met.
+- **MCU-SYNC-BREAKPOINTS:** MCU breakpoints that freeze the circuit solver.
+  *Done when:* the condition for MCU-SYNC-BREAKPOINTS in the notes is met.
+- **PARITY-TIERS-LIVE:** verification tiers and a live-vs-batch parity gate.
+  *Done when:* the condition for PARITY-TIERS-LIVE in the notes is met.
+- **MODEL-PROVENANCE-CMP:** model provenance badges and comparator.
+  *Done when:* the condition for MODEL-PROVENANCE-CMP in the notes is met.

@@ -709,3 +709,48 @@ Checked on main `cd11d893e` for the PLAN.md "(verify whether done)" audit.
 - CUI S040 adoption: PR1622 was closed in favour of #1659, then #1691, which merged
   (`e2cedcac`, 2026-11-10). Main adopted CUI `9d7a9a26` in `a1a02c8d2a` and later moved on to
   `6b4d7029`. Recorded as done. The hosted S040 replay stays in the separate gallery task.
+
+
+## Task detail moved from PLAN (2026-12-26)
+
+Full text of the Circuit and breadboard tasks that PLAN.md now states in two lines.
+
+- Fold current board and Circuit UI changes into the next shared pin update.
+  *Done when:* the combined board keeps the STM32G030 GPIO profile and the
+  qualified classic CPU paths, and an exact-pin browser run confirms that
+  all eight MAX7219 rows appear and routing ends on the intended pads.
+  Verify package provenance and run the required board workflow once for
+  the combined revision. The release board pin contains the same MCP23017
+  driver as upstream master and carries additional 8085 and trainer changes.
+  Bring forward the upstream board and Circuit UI changes after verifying the
+  classic CPU benches and the combined schematic routing on one candidate.
+
+- Publish the native DS1307, MCP23017, DS1621, ADXL345 and SHT3x cards for
+  Uno R3 and classic Nano. The [CrispLib qualification report](https://github.com/CrispStrobe/CrispLib/blob/main/reports/atmega328p-extended-i2c-qualification.md)
+  gives the named APIs, source, build commands and wired replay.
+  Completion requires all five languages in Circuit and Code for both boards.
+  The choices must load the matching assets, and the installed release must
+  start the firmware and show its serial result.
+- Publish the same five libraries on STM32F030 and STM32G030. The
+  [STM32 qualification report](https://github.com/CrispStrobe/CrispLib/blob/main/reports/stm32-extended-i2c-qualification.md)
+  records the 50 wired replays. Completion requires an installed build to open
+  the correct firmware and bench for each chip and language and show its serial result.
+
+- Publish DS1307, MCP23017, DS1621, ADXL345 and SHT3x on micro:bit V2.
+  The [micro:bit qualification report](https://github.com/CrispStrobe/CrispLib/blob/main/reports/microbit-extended-i2c-qualification.md)
+  records 25 native programs and 100 simulator cases. Completion requires the
+  installed Circuit and Code galleries to load all 25 matching image and bench
+  pairs and show the serial result when the firmware starts.
+
+- Publish DS1307, MCP23017, DS1621, ADXL345 and SHT3x on Pico and Pico 2.
+  All five languages should offer RP2040 and RP2350 firmware on the shared
+  Circuit and Code cards. Completion requires the installed release to load
+  each matching bench and image and run the firmware through the simulated
+  bus. The Code gallery also offers the editable programs for Pico.
+  [Pico and Pico 2 qualification](https://github.com/CrispStrobe/CrispLib/blob/main/reports/pico-extended-i2c-qualification.md)
+
+- Older campaign residue: the causes of the four failed gates in Build 40869128682 (from the retained originals), the profiling-build initial-JavaScript byte guard, and reconciliation notes on the closed PRs #1515, #1516, #1517 and #1538.
+  *Done when:* docs/CIRCUIT-INSTRUMENT-REGRESSION.md names a cause per failed gate (or the owner closes them as superseded by green Build 41735633603), a hosted run shows the byte guard failing on growth, and each closed PR names its landing.
+
+- Retrocomputer/console breadboards · RB-P0–P5 · deliver the [strict permissive profile and machine tasks](docs/BREADBOARD-ROADMAP.md#retrocomputer-and-console-breadboards) across CrispWright, cw-board, cw-circuit-ui and cw-parts. Prioritize Spectrum, CPC and C64; then MSX1/SG-1000, VIC-20, NES, Atari 2600, Master System, Game Boy/Color, Apple II and Amiga as their dependencies qualify.
+  *Done when:* each machine meets its own original-ROM, wiring/fault, debugger and delivery DoD, and the RB-LIC gates establish the full required permissive dependency/asset/tool chain, including remediation of current MPL packages. Track independently qualified simulation and hardware claims.

@@ -261,7 +261,7 @@ try {
     console.error(error);
     if (page) {
         await page.screenshot({path: join(artifacts, 'failure.png'), fullPage: true}).catch(() => {});
-        await writeFile(join(artifacts, 'failure.txt'), await page.locator('body').innerText().catch(() => '')).catch(() => {});
+        await writeFile(join(artifacts, 'failure.txt'), await page.locator('body').first().innerText().catch(() => '')).catch(() => {});
     }
     process.exitCode = 1;
 } finally {

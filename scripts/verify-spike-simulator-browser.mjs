@@ -104,7 +104,7 @@ try {
     checks.push({name: 'browser proof', passed: false, detail: error.stack});
     if (page) {
         await page.screenshot({path: `${evidence}/failure.png`, fullPage: true}).catch(() => {});
-        console.error((await page.locator('body').innerText().catch(() => '')).slice(0, 5000));
+        console.error((await page.locator('body').first().innerText().catch(() => '')).slice(0, 5000));
     }
     process.exitCode = 1; console.error(error);
 } finally {

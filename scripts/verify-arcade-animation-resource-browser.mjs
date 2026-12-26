@@ -727,7 +727,7 @@ try{
     assert.ok(!report.timedOut);report.status='passed';
 }catch(error){
     report.status='failed';report.failure=error.stack||String(error);
-    report.body=await page.locator('body').innerText().then(text=>text.slice(-12000)).catch(()=>null);
+    report.body=await page.locator('body').first().innerText().then(text=>text.slice(-12000)).catch(()=>null);
     report.resources=await resource().catch(()=>null);
     report.runtimeDiagnostics=await page.evaluate(()=>{
         const runtime=window.__crispwrightStore.getState().scratchGui.vm.runtime;

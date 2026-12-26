@@ -178,7 +178,7 @@ try {
                 variables: Object.values(target.variables),
                 scripts: Object.values(target.blocks._blocks).filter(block => block.topLevel)}))};
     }).catch(error => ({error: String(error)}));
-    report.body = (await page.locator('body').innerText()).slice(-10000);
+    report.body = (await page.locator('body').first().innerText()).slice(-10000);
     await page.screenshot({path: out.replace(/\.json$/, '') + '-failure.png'}).catch(() => {});
     throw error;
 } finally {
