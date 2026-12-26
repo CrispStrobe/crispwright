@@ -459,4 +459,3 @@ The standing-debt §5.1a rule: a gate that reads another repository must (a) che
 **extensions.** No tests read another checkout.
 
 **Open finding, not a gate defect.** sb3-creator's runtime registry (`RUNTIME_EXTENSIONS.stc12.ops`, generated from extensions at a pin) has no Python/JS export mapping for 17 stc12 blocks the emitter does construct: `chiptemp`, `seg_*` (4), `led_on/off/set/only`, `matrix_*` (8). What a Python/JS export does with those blocks was not measured; check that before deciding whether the registry needs them (language-export lane).
-
