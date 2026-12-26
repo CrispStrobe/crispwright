@@ -5,6 +5,11 @@ moves here from [PLAN.md](PLAN.md) in the same commit that deletes it there; lan
 detail stays in `notes/`. Detailed commit, CI and ownership evidence remains in Git
 and `LANES.md`.
 
+## 2026-12-26
+
+- One fallback for pinned GitHub raw downloads ([#3024](https://github.com/CrispStrobe/crispwright/pull/3024)): `lib/raw-mirror.js` serves machine images, benchmark media (#3019), MakeCode extension files and the staged browser assets; only verified bytes may come from jsDelivr. `test/raw-mirror.test.mjs` (source suite) requires every runtime raw fetch to use it or name a reason. cw-board's ESP32-S3 fetcher has its own copy (cw-board #970), outside this census.
+- Main green after the raw-host outage: main Build 51900787649 on 7574741d passed both heavy shards with #3019; #3006 (fetch census) admin-merged with evidence, #3015 (Logisim disclaimer), #3018 and #3021 (body reads in 17 browser gates; PLAN owner-decision section) merged.
+
 ## 2026-12-25
 
 - cw-board pin 2bd0f12e → 1723f353 (#950 to #961; [#950](https://github.com/CrispStrobe/cw-board/pull/950), [#961](https://github.com/CrispStrobe/cw-board/pull/961); branch `chore/pin-cw-board-961`): the wired 386DX gets a speaker, halt cycles, a real-time clock with alarm, a second PIC with IRQ13, the NMI mask, a wired 387, hardware breakpoints, more 8254, 8237 and floppy modes, BIOS system services with a restart, and a text screen that tools can read. The new hardware and services are board options, and the stock board still boots the same ROM.

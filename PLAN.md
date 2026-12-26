@@ -34,8 +34,6 @@ Each is recorded in the linked notes once decided; agents do not decide these.
 
 - Handoff T4–T8 (docs/HANDOFF-2026-12-11-MAIN-GREEN.md): P21 blocking again, new circuit not inheriting the previous clock, device reset audit, census drift, Robot Lab speed wait.
   *Done when:* each meets its definition of done in the handoff doc.
-- One shared fallback for pinned GitHub raw downloads (claimed 2026-12-26, this session): the asset stager, benchmark media, cw-board ESP32-S3 inputs and #3020's machine images each mirror to jsDelivr on their own.
-  *Done when:* one helper serves every pinned raw download in CrispWright, and a census check fails on a pinned raw download without the fallback.
 - Audit cross-repo gates for skip-reads-as-pass (standing-debt §5.1a).
   *Done when:* each gate is listed in the notes with its option, and none skips silently in CI.
 
