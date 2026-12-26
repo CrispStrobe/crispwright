@@ -6,6 +6,7 @@ import {tmpdir} from 'node:os';
 import {dirname, join, relative, resolve, sep} from 'node:path';
 import {compileArcadeProbeHost, compileArcadeProbeProgram} from './build.mjs';
 import {buildCompiledProgram, compileCompiledRuntime, translateArcadeProject} from './compiled/build.mjs';
+import {startsInDependency} from './corpus-entry.mjs';
 import {lockedExtensionOptions} from './extensions.mjs';
 import {lowerArcadeProbeResult} from './lower.mjs';
 import {hasEntryPoint, readArcadeProbeInput, verifyArcadeProbeCompanions} from './project.mjs';
@@ -17,11 +18,13 @@ const backendOption = options.find(option => /^--backend=(?:compiled|source)$/.t
 const backend = backendOption?.slice('--backend='.length);
 const flags = options.filter(option => option !== jobOption && option !== backendOption);
 const screen = flags.includes('--screen');
+const buildOnly = flags.includes('--build-only');
+const compileAll = buildOnly || (screen && backend === 'compiled');
 const pxt = flags.includes('--pxt');
 const pxtPassing = flags.includes('--pxt-passing');
-if (!manifestPath || !outputPath || flags.length !== Number(screen) + Number(pxt) + Number(pxtPassing) ||
-    flags.length > 1) {
-    console.error('Usage: node audit-corpus.mjs <manifest.json> <report.json> [--screen|--pxt|--pxt-passing] [--backend=compiled|source] [--jobs=N]');
+if (!manifestPath || !outputPath || flags.length !== Number(buildOnly) + Number(screen) + Number(pxt) + Number(pxtPassing) ||
+    flags.length > 1 || (buildOnly && backend === 'source')) {
+    console.error('Usage: node audit-corpus.mjs <manifest.json> <report.json> [--screen|--build-only|--pxt|--pxt-passing] [--backend=compiled|source] [--jobs=N]');
     process.exit(2);
 }
 const {compile} = (pxt || pxtPassing) ? await import('../../lib/pxt-node.mjs') : {};
@@ -49,7 +52,7 @@ async function readEntry (name) {
 
 const localProblem = error => error.prerequisite === 'CLI_INTEGRATED_GUI_REQUIRED' || error.code === 'NO_RUNTIME';
 
-async function smokeRun (makeBuild) {
+async function buildAndProbe (makeBuild) {
     const temporary = await mkdtemp(join(tmpdir(), 'bw-arcade-corpus-'));
     try {
         let build;
@@ -58,6 +61,7 @@ async function smokeRun (makeBuild) {
         } catch (error) {
             return {stage: 'compile', diagnostic: error.message};
         }
+        if (buildOnly) return {stage: 'build-passed'};
         const result = spawnSync(build.elfPath, ['--probe', build.work, ...commands],
             {env, timeout: 5000, encoding: 'utf8'});
         if (result.status !== 0) {
@@ -121,23 +125,31 @@ async function sourceProgram (source, row, archiveFiles) {
 
 /** A project runs from the program pinned PXT compiles for it, or through the source lowerer where that is refused. */
 async function nativeRun (source, row, archiveFiles, prepared) {
-    const lowered = await sourceProgram(source, row, archiveFiles);
-    if (screen || lowered.stage === 'empty-program') return lowered;
+    // Compilation coverage includes libraries, templates and programs that
+    // crash at startup. Bypass both source lowering and smoke eligibility.
     const files = archiveFiles || {'main.ts': source,
         'pxt.json': JSON.stringify({name: 'corpus-probe', dependencies: {device: '*'}, files: ['main.ts']})};
-    const runSource = () => smokeRun(output => compileArcadeProbeProgram(lowered.code, output, prepared.host));
+    const lowered = compileAll ? null : await sourceProgram(source, row, archiveFiles);
+    if (screen && !compileAll) return lowered;
+    const runSource = () => buildAndProbe(output => compileArcadeProbeProgram(lowered.code, output, prepared.host));
     if (backend === 'source') return lowered.stage ? lowered : {...await runSource(), backend};
     let program;
     try {
-        if (lowered.stage && !hasEntryPoint(files)) return {stage: 'empty-program'};
+        // Preserve the distinction between inert initializers and startup.
+        // Even a blank root can register handlers through a dependency.
+        const emptyRoot = lowered?.stage === 'empty-program' || (lowered?.stage && !hasEntryPoint(files));
+        if (emptyRoot && !await startsInDependency(files)) return {stage: 'empty-program'};
         program = await translateArcadeProject(files);
     } catch (error) {
         if (localProblem(error)) throw error;
-        if (backend) return {stage: 'lowering', diagnostic: error.message};
+        if (!lowered || backend || lowered.stage === 'empty-program') {
+            return {stage: 'lowering', diagnostic: error.message};
+        }
         if (lowered.stage) return {...lowered, compiledDiagnostic: error.message};
         return {...await runSource(), backend: 'source', compiledDiagnostic: error.message};
     }
-    return {...await smokeRun(output => buildCompiledProgram(program, output, prepared.runtime)), backend: 'compiled'};
+    if (screen) return {stage: 'lowered', backend: 'compiled'};
+    return {...await buildAndProbe(output => buildCompiledProgram(program, output, prepared.runtime)), backend: 'compiled'};
 }
 
 async function pxtBuild (source, archiveFiles) {
@@ -146,7 +158,7 @@ async function pxtBuild (source, archiveFiles) {
             'main.ts': source,
             'pxt.json': JSON.stringify({name: 'corpus-probe', dependencies: {device: '*'}, files: ['main.ts']})
         }, lockedExtensionOptions);
-        return {stage: result.success ? 'compile-passed' : 'compile',
+        return {stage: result.success ? 'compile-passed' : 'compile', netAttempts: result.netAttempts,
             diagnostics: (result.diagnostics || []).map(({code, fileName, line, column, messageText}) =>
                 ({code, fileName, line, column, messageText}))};
     } catch (error) {
@@ -202,7 +214,10 @@ async function audit (prepared) {
 
 const scratch = screen ? null : await mkdtemp(join(tmpdir(), 'bw-arcade-corpus-host-'));
 try {
-    await audit(scratch ? {host: compileArcadeProbeHost(join(scratch, 'host.o')), runtime: compileCompiledRuntime(scratch)} : null);
+    await audit(scratch ? {
+        host: compileAll || backend === 'compiled' ? null : compileArcadeProbeHost(join(scratch, 'host.o')),
+        runtime: backend === 'source' ? null : compileCompiledRuntime(scratch)
+    } : null);
 } finally {
     if (scratch) await rm(scratch, {recursive: true, force: true});
 }
@@ -224,15 +239,17 @@ const unsupportedDependencyCounts = [...dependencyCounts.values()]
 const report = {
     manifest: resolve(manifestPath),
     manifestSha256: sha256(manifestBytes),
-    ...(screen ? {screen} : {commands}),
-    ...(backend && {backend}),
+    ...(screen ? {screen} : buildOnly ? {buildOnly} : {commands}),
+    ...(buildOnly ? {backend: 'compiled'} : backend && {backend}),
     count: records.length,
     hashMismatches: records.filter(row => row.sha256 && row.sha256 !== row.expectedSha256).length,
     native: counts('native'),
+    ...(!screen && {nativeBuilds: records.filter(({native}) =>
+        ['build-passed', 'smoke-passed', 'runtime'].includes(native.stage)).length}),
     compiledBackendPasses: records.filter(({native}) => native.backend === 'compiled' && native.stage === 'smoke-passed').length,
     unsupportedDependencyCounts,
     ...(compile && {pxt: counts('pxt')}),
     records
 };
 await writeFile(outputPath, JSON.stringify(report, null, 2) + '\n', {flag: 'wx'});
-console.log(JSON.stringify({count: report.count, hashMismatches: report.hashMismatches, native: report.native, pxt: report.pxt}));
+console.log(JSON.stringify({count: report.count, hashMismatches: report.hashMismatches, native: report.native, nativeBuilds: report.nativeBuilds, pxt: report.pxt}));
