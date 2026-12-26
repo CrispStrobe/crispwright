@@ -13,3 +13,13 @@ test('palette arrows stay inside the picker and update the intended foreground/b
     owner.state.choosingSecondary=true;keydown.call(owner,event('ArrowLeft'));assert.equal(owner.state.secondaryColour,1);assert.equal(owner.state.colour,6);
     keydown.call(owner,event('End'));assert.equal(focused,15);assert.equal(owner.state.secondaryColour,15);
 });
+const editorKeydown=new Function(`return function(event) ${scopeAfter(source,'    handleKeyDown (event)')}`)();
+test('Shift with a digit, period or comma works from the events of React 16, which have no code',()=>{
+    const outlines=[];
+    const owner={state:{selection:null,brushSize:2},outline:colour=>outlines.push(colour),setState(next){Object.assign(this.state,next(this.state));}};
+    const press=(key,code)=>editorKeydown.call(owner,{key,shiftKey:true,nativeEvent:{code},target:{closest:()=>null},preventDefault(){}});
+    press('!','Digit1');press('(','Digit9');press('B','KeyB');
+    assert.deepEqual(outlines,[1,9,11]);
+    press('>','Period');assert.equal(owner.state.brushSize,3);
+    press('<','Comma');press('<','Comma');assert.equal(owner.state.brushSize,1);
+});

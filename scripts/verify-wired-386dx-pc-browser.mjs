@@ -26,10 +26,10 @@ async function verify (url) {
         ...(process.platform === 'linux' ? {args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']} : {}),
         executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH
     });
+    const errors = [];
     try {
         const page = await browser.newPage({viewport: {width: 1600, height: 1000}, locale: 'en-US', serviceWorkers: 'block'});
         page.setDefaultTimeout(60000);
-        const errors = [];
         page.on('pageerror', error => errors.push(error.message));
         await page.addInitScript(() => localStorage.setItem('bw-starter-v1-complete', '1'));
         await page.goto(url, {waitUntil: 'domcontentloaded'});
@@ -82,6 +82,7 @@ async function verify (url) {
         await run.waitFor();
         assert.deepEqual(errors, [], 'Unexpected browser errors');
     } finally {
+        if (errors.length) console.error(errors.join('\n'));
         await browser.close();
     }
 }
