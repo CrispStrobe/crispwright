@@ -22,7 +22,7 @@ sections below when PLAN.md and ROADMAP.md were restructured.
   *Done when:* decision recorded in notes.
 - Owner decides whether to fan the remaining browser gates into a wider matrix beyond the two heavy/light shards (runner-minutes vs ~4 min critical path).
   *Done when:* decision recorded in notes (verify whether superseded by the 2026-09-06 two-shard browser job).
-- Cross-repo gate audit: done 2026-12-26, see [the audit](#cross-repo-gate-audit-2026-12-26); three sibling PRs pending.
+- Cross-repo gate audit: done 2026-12-26, see [the audit](#cross-repo-gate-audit-2026-12-26); cw-circuit-ui #312 and sb3-creator #333 merged, cw-board #979 open (see PLAN).
 
 <!-- moved verbatim from PLAN.md on 2026-12-15 -->
 ## Main green and production deploy — handoff 2026-12-11

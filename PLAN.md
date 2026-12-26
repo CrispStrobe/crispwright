@@ -34,8 +34,12 @@ Each is recorded in the linked notes once decided; agents do not decide these.
 
 - Handoff T4–T8 (docs/HANDOFF-2026-12-11-MAIN-GREEN.md): P21 blocking again, new circuit not inheriting the previous clock, device reset audit, census drift, Robot Lab speed wait.
   *Done when:* each meets its definition of done in the handoff doc.
-- Cross-repo skip-as-pass audit: land the three sibling fixes (cw-board #979, cw-circuit-ui #312, sb3-creator #333). Claimed (CI-lane session, 2026-12-26). Audit: [notes](notes/ci-deploy.md#cross-repo-gate-audit-2026-12-26).
-  *Done when:* all three are merged, or each that is not carries a written decision in the audit.
+- Merge cw-board #979 (branch `ci/stc-corpora`): CI checks out `stc12c5a60s2-lab` and sb3-creator's STC15 benches at pins, so 55 example and 135 bench checks run instead of skipping. Head `Census: stc-examples row…` fixes the one red (oracle census row); its CI run 52004344597 was queued 2026-12-26. Cancel its advisory workflows, keep `CI`. [audit](notes/ci-deploy.md#cross-repo-gate-audit-2026-12-26)
+  *Done when:* #979 is merged after its own green `test` job, and the audit table marks cw-board's example suites as option (a).
+- sb3-creator #333 merged on a source-only run: its shard jobs (where `test/ctarget.test.mjs` runs) were skipped. Two failures seen locally on a sparse checkout ("generateBASIC: non-6502 devices emit REM stubs with a warning"; "gate integrity: a suite cannot skip itself into silence", sub-test 9) are unexplained.
+  *Done when:* one sb3-creator main run with the lint/test shards is green, or each of the two failures is fixed or filed with its cause.
+- sb3-creator's runtime registry has no Python/JS export mapping for 17 stc12 blocks (chiptemp, seg_* ×4, led_on/off/set/only, matrix_* ×8). Export behaviour was not measured.
+  *Done when:* each block exports to Python and JS with a test, or the export refuses it by name with a test.
 
 ## Reusable emulator packages — [notes](notes/reusable-emulators.md), [plan](docs/REUSABLE-EMULATORS.md)
 
