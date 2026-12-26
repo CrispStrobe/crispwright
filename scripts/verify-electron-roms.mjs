@@ -111,7 +111,7 @@ try {
             console.log(language, 'ROM validation, PIANO sound and score, INTRO visit and return, Stop and Forget passed');
         } catch (error) {
             await page.screenshot({path: output + '/rom-error.png'}).catch(() => {});
-            console.error(errors, (await page.locator('body').innerText().catch(() => '')).slice(-900));
+            console.error(errors, (await page.locator('body').first().innerText().catch(() => '')).slice(-900));
             throw error;
         } finally { await page.close(); }
     }

@@ -68,7 +68,7 @@ try {
     }
     await page.waitForFunction(() => /Setze\s*3x3-Matrix/.test(document.body.textContent || ''), null,
         {timeout: 30000});
-    const body = await page.locator('body').textContent();
+    const body = await page.locator('body').first().textContent();
     if (/Message index \d+ out of range/.test(body)) failures.push('the palette displayed a Blockly index error');
     if (!/Setze\s*3x3-Matrix/.test(body)) failures.push('the German 3x3 light-matrix block was not rendered');
 } finally {

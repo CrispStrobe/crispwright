@@ -240,7 +240,7 @@ try {
             console.log(locale, ids.length, 'variants, 19 cards, lazy loading, original tape, Z80, Stage and narrow screen passed');
         } catch (error) {
             await page.screenshot({path: output + '/gallery-error-' + locale + '.png'});
-            console.error((await page.locator('body').innerText()).slice(-600));
+            console.error((await page.locator('body').first().innerText()).slice(-600));
             throw error;
         } finally { await page.close(); }
     }

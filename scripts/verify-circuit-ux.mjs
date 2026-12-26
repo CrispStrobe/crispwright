@@ -260,7 +260,7 @@ try {
     await page.waitForFunction(() => localStorage.getItem('bw-stage-circuit') === '1');
     check('Circuit Designer button changes persisted view', await page.evaluate(() => localStorage.getItem('bw-stage-circuit')) === '1');
     check('Circuit Designer button remains selected', await circuitButton.getAttribute('aria-pressed') === 'true');
-    check('Circuit view keeps the stage controls available in Code mode', await page.locator('button').filter({has: page.locator('img')}).count() >= 3, await page.locator('body').innerText().catch(() => ''));
+    check('Circuit view keeps the stage controls available in Code mode', await page.locator('button').filter({has: page.locator('img')}).count() >= 3, await page.locator('body').first().innerText().catch(() => ''));
     await debuggerButton.click({force: true});
     await page.locator('[data-debugger-solo-pane] [data-debug-no-image]:visible').waitFor();
     // The redesigned Debugger mode (owner spec 2026-08-14): a STANDALONE
@@ -728,7 +728,7 @@ try {
     const blocksTab = page.getByRole('tab', {name: 'Blocks', exact: true});
     await blocksTab.click({force: true});
     await page.waitForTimeout(300);
-    const targetText = await page.locator('body').innerText();
+    const targetText = await page.locator('body').first().innerText();
     check('Blocks workflow keeps Motion blocks available after example import', !targetText.includes('Stage selected: no motion blocks') && await page.getByText('Motion', {exact: true}).count() >= 1);
     await circuitButton.click({force: true});
     await page.waitForTimeout(250);

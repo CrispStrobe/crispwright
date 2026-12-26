@@ -42,3 +42,29 @@ WEBSERIAL-UNIFIED, the PART-WIZARD wizard itself) are in [HISTORY.md](../HISTORY
   *Done when:* a user-authored part round-trips through `.sb3` save/load and simulates cleanly on a breadboard.
 
 - **RENAME-CW — Final repository & package prefix rename (`Brickwright` → `CrispWright`, `bw-*` → `cw-*`):** After active release and feature waves settle, rename GitHub repositories (`brickwright` → `crispwright`, `cw-board` → `cw-board`, `cw-circuit-ui` → `cw-circuit-ui`, `brickwright-bridges` → `crispwright-bridges`, etc.), update package prefixes/imports/pins/CI paths atomically in one coordinated sweep, and verify all tests and distribution channels stay green.
+
+
+## Task detail moved from PLAN (2026-12-26)
+
+- **HIL-RCONTROL:** local WebSocket/IPC control API and a `sim load` CLI for external upload and lab grading.
+  *Done when:* an automated Playwright/Node harness drives a live session end-to-end via the RPC API (upload HEX/ELF, toggle input, assert LED/UART/scope reading).
+- **MCP-READONLY:** the zero-key read-only MCP server exists (#2865), but no tool returns part pinouts or footprints.
+  *Done when:* an MCP tool call returns structured pinout and footprint metadata for a named part with zero network calls, covered in `test/mcp-and-webserial.test.mjs`.
+- **CIRCUIT-PREFLIGHT:** plain-language pre-flight Circuit Check (missing LED resistor, rail short, 3.3V/5V mismatch) with optional stress and battery-life indicators.
+  *Done when:* faulted breadboard fixtures surface exact human-readable warnings with pin/component names before and during simulation.
+- **ESP32-WIFI-BT-UI:** surface `CrispStrobe/esp32sim` Wi-Fi AP, network/pcap inspector and virtual BT/BLE in the Circuit and Debugger panes (external networking stays behind `BW_REMOTE_CODE_POLICY`).
+  *Done when:* an unmodified ESP32 bridge firmware boots in Wasm, advertises over `air.js`, and exchanges packets with a virtual hub offline.
+- **PART-WIZARD:** the wizard, `.sb3` round-trip and `validate_custom_part` tool exist; no test places a wizard part on a breadboard and simulates it.
+  *Done when:* a test loads a user-authored part from a saved `.sb3`, seats it on a breadboard and simulates it cleanly.
+- **SPICE-PARITY-UI-MCP:** wire `cw-board`'s SPICE3 parity wave into Circuit Lab (deck import, Bode/transient, `.measure`) and the MCP `spice_*` tools.
+  *Done when:* vendor `.subckt`/`.lib` decks import and simulate offline in Circuit Lab and MCP with `ngspice`-verified parity across the 100-circuit benchmark suite.
+- **AGENT-COEDIT-LINT:** live agent presence and Activity log for MCP/control-API edits, file-locking for concurrent headless runs, and a `check_drawing` schematic linter.
+  *Done when:* headless MCP edits surface live presence/Activity entries, concurrent edits detect conflicts cleanly, and `check_drawing` reports layout defects deterministically.
+- **MCP-CARDS-BUDGETS:** rich preview payloads, async task status/cancel for long analyses, and `--max-memory` / `--timeout` budgets in MCP.
+  *Done when:* long-running MCP analyses report progress and cancel cleanly, and budget-exceeded runs exit with structured diagnostics instead of OOMing.
+- **MCU-SYNC-BREAKPOINTS:** MCU line breakpoints that freeze the whole circuit solver, live pin-state overlays, and pin-map/HAL export.
+  *Done when:* hitting a breakpoint in AVR/RP2040/STM32/ESP32 firmware freezes analog node voltages and scope traces in lockstep and resumes cleanly on Continue.
+- **PARITY-TIERS-LIVE:** quick/pre-release/full verification tiers with JSON/HTML reports, plus a live-vs-batch solver parity gate.
+  *Done when:* tiered verification produces deterministic JSON/HTML reports and the live-vs-batch gate passes across reference RC/RLC/nonlinear fixtures.
+- **MODEL-PROVENANCE-CMP:** model provenance badges and a side-by-side model comparator in the part picker.
+  *Done when:* the part picker displays provenance badges and renders live overlaid comparison curves for at least 2 candidate transistors/op-amps.

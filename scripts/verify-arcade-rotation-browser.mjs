@@ -1071,7 +1071,7 @@ let paletteReady=true`;
                     hats: Object.values(t.blocks._blocks).filter(b => b.topLevel)
                         .map(b => ({id:b.id, opcode:b.opcode, next:b.next}))}))};
         }).catch(error => ({error: String(error)}));
-        report.failureText = (await page.locator('body').innerText().catch(() => '')).slice(-12000);
+        report.failureText = (await page.locator('body').first().innerText().catch(() => '')).slice(-12000);
         await page.screenshot({path: out.replace(/\.json$/, '') + '-failure.png'}).catch(() => {});
     }
     throw error;

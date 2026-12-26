@@ -132,7 +132,7 @@ async function verify () {
             await toBlocksBtn.click();
             await page.waitForTimeout(3000);
             // Check for success status
-            const pageText = await page.locator('body').innerText();
+            const pageText = await page.locator('body').first().innerText();
             if (pageText.includes('Compiled to blocks') || pageText.includes('Zu Blocken kompiliert')) {
                 pass('To blocks compiles successfully');
             } else if (pageText.includes('Error')) {
@@ -273,7 +273,7 @@ async function verify () {
             if (await asmInfo.count() === 1) {
                 await asmInfo.click();
                 await page.waitForTimeout(300);
-                const noteText = await page.locator('body').innerText();
+                const noteText = await page.locator('body').first().innerText();
                 // The note used to declare "No ASM-to-blocks path". Since the
                 // 8086 reader (plan task L1) it says what reads back and what is
                 // refused, in both locales.
