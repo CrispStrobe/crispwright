@@ -395,6 +395,49 @@ throw at.join(" ")`, /unhandled exception: 1 2 3 4 1004 1024$/m]
     }
 });
 
+test('Properties and the drawing order come out the same without a call for each', {skip, timeout: 600000}, async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'bw-arcade-compiled-'));
+    try {
+        // Fields, getters that only calculate and getters that call, read through one interface.
+        const c = await translateArcadeProject(project(`
+interface Placed { z: number }
+class Field { constructor(public z: number) {} }
+class Half { constructor(public n: number) {} get z () { return this.n / 2 } }
+class Asks { constructor(public n: number) {} get z () { return Math.max(this.n, 3) } }
+class Late extends Half { get z () { return this.n + 0.5 } }
+const placed: Placed[] = [new Field(4), new Half(9), new Asks(1), new Late(2), sprites.create(image.create(4, 4))]
+placed[4].z = 7
+const read = placed.map(p => p.z).join(" ")
+const made: Sprite[] = []
+for (let n = 0; n < 300; n++) {
+    const s = sprites.create(image.create(2, 2))
+    s.z = n % 9 ? n * 7 % 5 - 2 : n % 2 / 4
+    made.push(s)
+}
+pause(60)
+for (let n = 0; n < 300; n += 11) made[n].z = -n
+made[40].destroy()
+pause(60)
+const all = game.currentScene().allSprites.filter(s => made.indexOf(s as Sprite) >= 0) as Sprite[]
+let wrong = 0, sum = 0
+for (let n = 1; n < all.length; n++) if (all[n - 1].z > all[n].z || all[n - 1].z == all[n].z && all[n - 1].id > all[n].id) wrong++
+all.forEach((s, n) => { sum = (sum * 31 + made.indexOf(s) + n) % 1000003 })
+throw [read, all.length, wrong, sum].join(" ")`));
+        assert.match(c, /if \(rt_sort_draw_order\(s->a\[0\], s->a\[1\]/, 'the sort of the pinned PXT is recognized');
+        assert.match(c, /"scene_Scene_render_\w+", \d+, false, true, NULL\}/, 'and so is its comparison of sprites');
+        assert.match(c, /static V read_fn_Half_z\w*\(V self\) \{/);
+        assert.doesNotMatch(c, /static V read_fn_Asks_z/);
+        const {elfPath, work} = await buildCompiledProgram(c, join(directory, 'order'), compileCompiledRuntime(directory));
+        const result = spawnSync(elfPath, ['--probe', work, 'wait=3000'], {encoding: 'utf8', timeout: 60000,
+            env: {...process.env, SDL_VIDEODRIVER: 'dummy', SDL_AUDIODRIVER: 'dummy', XDG_DATA_HOME: directory}});
+        assert.equal(result.status, 1);
+        // Pinned PXT throws the same text.
+        assert.match(result.stderr, /unhandled exception: 4 4\.5 3 2\.5 7 299 0 499379$/m);
+    } finally {
+        await rm(directory, {recursive: true, force: true});
+    }
+});
+
 test('A program that restarts itself begins again with the settings it saved', {skip, timeout: 600000}, async () => {
     const directory = await mkdtemp(join(tmpdir(), 'bw-arcade-compiled-'));
     try {

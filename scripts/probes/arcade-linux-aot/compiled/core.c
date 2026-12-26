@@ -826,11 +826,76 @@ Frame *rt_leave_accessor(Frame *s, V v) {
     return n;
 }
 
-V rt_bind(Frame *f) {
+static V bind_method(V self, V fn) {
     Bound *b = rt_alloc(K_BOUND, sizeof(Bound));
-    b->arg0 = f->a[0];
-    b->fn = f->fn;
+    b->arg0 = self;
+    b->fn = fn;
     return v_obj(b);
+}
+V rt_bind(Frame *f) { return bind_method(f->a[0], f->fn); }
+
+Frame *rt_property(Frame *s, V o, uint32_t sym, V key, int32_t pc) {
+    if (s->depth > 100) rt_stack_overflow();
+    if (!vt_has_iface(o)) {
+        s->retval = px_pxtrt_mapGetByString(o, key);
+        return NULL;
+    }
+    const V fn = vt_iface(o, sym);
+    if (is_nullish(fn)) s->retval = rec_get(o, sym);
+    else if (!fn_is_getter(fn)) s->retval = bind_method(o, fn);
+    else {
+        const Func *getter = (const Func *)as_obj(fn);
+        if (!getter->read) {
+            Frame *f = as_frame(rt_mk(s, fn, getter->locals, 1));
+            f->a[0] = o;
+            s->pc = pc;
+            return f;
+        }
+        s->retval = getter->read(o);
+    }
+    return NULL;
+}
+
+typedef struct Drawn { double z, id; V sprite; } Drawn;
+static int compare_drawn(const void *a, const void *b) {
+    const Drawn *x = a, *y = b;
+    return x->z != y->z ? (x->z < y->z ? -1 : 1) : x->id < y->id ? -1 : x->id > y->id;
+}
+static bool plain_number(V o, uint32_t sym, double *number) {
+    const V fn = vt_iface(o, sym);
+    V v;
+    if (is_nullish(fn)) v = rec_get(o, sym);
+    else if (is_kind(fn, K_FUNC) && ((const Func *)as_obj(fn))->is_getter && ((const Func *)as_obj(fn))->read) v = ((const Func *)as_obj(fn))->read(o);
+    else return false;
+    if (!is_num(v)) return false;
+    *number = as_num(v);
+    return isfinite(*number);
+}
+
+/**
+ * Sorts sprites for drawing. PXT compares every pair, which takes most of a game's time once it has
+ * hundreds of sprites. No two have the same number, so only one order is right, whatever finds it.
+ * Returns false, and changes nothing, for any other array or comparison.
+ */
+bool rt_sort_draw_order(V array, V compare, uint32_t z, uint32_t id) {
+    if (is_kind(compare, K_ACTION)) compare = ((const Action *)as_obj(compare))->fn;
+    if (!is_kind(compare, K_FUNC) || !((const Func *)as_obj(compare))->draw_order || !is_kind(array, K_ARRAY)) return false;
+    static Drawn *drawn;
+    static uint32_t room;
+    Array *a = as_arr(array);
+    if (a->len > room) drawn = grow(drawn, (room = a->len * 2) * sizeof(Drawn));
+    bool sorted = true;
+    for (uint32_t i = 0; i < a->len; i++) {
+        Drawn *d = drawn + i;
+        d->sprite = a->d[i];
+        if (!is_kind(d->sprite, K_RECORD) || !plain_number(d->sprite, z, &d->z) || !plain_number(d->sprite, id, &d->id)) return false;
+        if (i && compare_drawn(d - 1, d) >= 0) sorted = false;
+    }
+    if (sorted) return true;
+    qsort(drawn, a->len, sizeof(Drawn), compare_drawn);
+    for (uint32_t i = 1; i < a->len; i++) if (!compare_drawn(drawn + i - 1, drawn + i)) return false;
+    for (uint32_t i = 0; i < a->len; i++) a->d[i] = drawn[i].sprite;
+    return true;
 }
 
 Task *task_new(TaskFn run) {

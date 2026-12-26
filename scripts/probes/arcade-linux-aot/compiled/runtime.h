@@ -47,7 +47,11 @@ typedef struct Action { Obj h; V fn; uint32_t n; V caps[]; } Action;
 typedef struct Local { Obj h; V v; } Local;
 typedef struct Frame Frame;
 typedef Frame *(*FrameFn)(Frame *);
-typedef struct Func { Obj h; FrameFn run; const char *name; uint16_t locals; bool is_getter; } Func;
+typedef struct Func {
+    Obj h; FrameFn run; const char *name; uint16_t locals; bool is_getter;
+    bool draw_order;    // compares two sprites by z, then id
+    V (*read)(V self);  // a getter that only reads and calculates, without a frame
+} Func;
 typedef struct Bound { Obj h; V arg0, fn; } Bound;
 typedef struct Wrap { Obj h; V fn, caps, args[3]; } Wrap;
 // An object owned by runtime C code. `scan` marks the values it holds, `drop` frees extra memory.
@@ -295,6 +299,9 @@ static inline void rt_drop_call(V *call) { // a prepared call that is not made
 Frame *rt_leave_accessor(Frame *s, V v);
 void rt_setup_lambda(Frame *f, V action, int shift);
 V rt_bind(Frame *f);
+// Reads o.key like the call PXT prepares for it: the value is in s->retval, or the getter's frame is returned.
+Frame *rt_property(Frame *s, V o, uint32_t sym, V key, int32_t pc);
+bool rt_sort_draw_order(V array, V compare, uint32_t z, uint32_t id);
 extern int32_t rt_yield_steps;
 bool rt_yield_slow(Frame *s, int32_t pc, V r0);
 static inline bool rt_yield(Frame *s, int32_t pc, V r0) {

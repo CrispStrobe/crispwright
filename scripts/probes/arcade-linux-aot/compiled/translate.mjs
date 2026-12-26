@@ -3,6 +3,7 @@
 //
 // PXT's simulator output is three-address code in a small, fixed set of statement forms.
 // Every form accepted here is spelled out; anything else is refused by name.
+import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 
@@ -66,6 +67,13 @@ const unwrap = node => {
   while (ts.isParenthesizedExpression(node)) node = node.expression;
   return node;
 };
+
+/** A function's text without the numbers PXT gives to names and call sites in one program. */
+const shape = node => createHash('sha256').update(node.body.getText().replace(/___\d+|__P\d+|s\.callLocIdx = \d+;/g, '')
+  .replace(/\s+/g, ' ')).digest('hex');
+// helpers.sortHelper of the pinned PXT, and the comparison of sprites its scene gives to it.
+const SORT = 'e317073ceb12d1ec4288cba3fd8c621cd307fab36f81f1978d7ea1718c110345';
+const DRAW_ORDER = 'd5e1fe5ed976216472b5f35110f9d78547cd0e18357abdd44f04816a352c500b';
 
 /** Generated C for one program. */
 class Translator {
@@ -227,9 +235,16 @@ class Translator {
         if (clause.statements.length !== 1 || clause.statements[0].getText() !== 'oops()') refuse(`function ${fn.name}`);
         lines.push('default: rt_unsupported("program counter");');
       } else {
-        lines.push(`case ${clause.expression.getText()}:;`, ...clause.statements.map(node => this.statement(node)));
+        lines.push(`case ${clause.expression.getText()}:;`, ...this.statements(clause.statements));
       }
     }
+    if (fn.getter) fn.read = this.reader(body.caseBlock.clauses, lines);
+    if (/sortHelper/.test(fn.name) && shape(fn.node) === SORT) {
+      const start = lines.findIndex(line => line.startsWith('if (s->has_lambda_args)'));
+      lines.splice(start + 1, 0,
+        `if (rt_sort_draw_order(s->a[0], s->a[1], ${this.symbol('z')}, ${this.symbol('id')})) return rt_leave(s, s->a[0]);`);
+    }
+    fn.drawOrder = /^scene_Scene_render_/.test(fn.name) && shape(fn.node) === DRAW_ORDER;
     const origin = fn.origin ? `// from ${fn.origin.line} ${JSON.stringify(fn.origin.file)}\n` : '';
     return `${origin}static Frame *${fn.id}(Frame *s) {
 V r0 = s->r0; int32_t step = s->pc; s->pc = -1;
@@ -238,7 +253,51 @@ for (;;) {
 if (rt_yield(s, step, r0)) return NULL;
 switch (step) {
 ${lines.join('\n')}
-} } }`;
+} } }${fn.read || ''}`;
+  }
+
+  /** The same getter as a plain C function, when it is one clause that only reads its object and calculates. */
+  reader(clauses, lines) {
+    if (clauses.length !== 2) return null;
+    const statements = lines.slice(1, -1).filter(line => !line.startsWith('if (s->has_lambda_args)'));
+    const last = /^return rt_leave_accessor\(s, (.*)\);$/.exec(statements.pop());
+    if (!last || lines.length - statements.length !== 4) return null;
+    const text = [...statements, `return ${last[1]};`].join('\n').replaceAll('s->a[0]', 'self');
+    const calls = [...text.matchAll(/([\w>.-]+)\(/g)].map(match => match[1]);
+    if (/\bs\b/.test(text) || !calls.every(name => /^(?:if|js_\w+|rt_subtype|rt_failed_cast|rec_get|v_num|v_int|v_bool|UINT64_C|px_Math__idiv)$/.test(name)) ||
+      /rec_get\((?!self,)/.test(text)) return null;
+    return `
+static V read_${this.fn.id}(V self) {
+V r0 = UNDEF; V L[${Math.max(1, this.fn.slots.size)}];
+${text}
+}`;
+  }
+
+  statements(nodes) {
+    const lines = [];
+    for (let i = 0; i < nodes.length; i++) {
+      const read = this.propertyRead(nodes, i);
+      if (read) i += 2;
+      lines.push(read || this.statement(nodes[i]));
+    }
+    return lines;
+  }
+
+  /** Three statements that prepare a call of a property's getter and make it unless the property is a plain field. */
+  propertyRead(nodes, i) {
+    const made = /^s\.(tmp_\d+) = if_(\w+)_1_mk\(s\);$/.exec(nodes[i].getText());
+    const given = made && nodes[i + 1] && ts.isExpressionStatement(nodes[i + 1]) && unwrap(nodes[i + 1].expression);
+    if (!given || !ts.isBinaryExpression(given) || given.left.getText() !== `s.${made[1]}.arg0`) return null;
+    const call = `s.${made[1]}`;
+    const read = nodes[i + 2]?.getText().replace(/\s+/g, ' ');
+    const found = read && /iface\[("(?:[^"\\]|\\.)*")\]/.exec(read);
+    const pc = read && /s\.callLocIdx = (\d+); s\.pc = (\d+);/.exec(read);
+    if (!found || !pc || given.right.getText().includes(call) || read !==
+      `if (!${call}.arg0.vtable.iface) { s.retval = pxsim_pxtrt.mapGetByString(${call}.arg0, ${found[1]}); } else { ` +
+      `${call}.fn = ${call}.arg0.vtable.iface[${found[1]}]; if (${call}.fn == null) { s.retval = ${call}.arg0.fields[${found[1]}]; } ` +
+      `else if (!${call}.fn.isGetter) { s.retval = bind(${call}); } else { s.callLocIdx = ${pc[1]}; s.pc = ${pc[2]}; return ${call}; } }`) return null;
+    const key = JSON.parse(found[1]);
+    return `{ Frame *f = rt_property(s, ${this.value(given.right)}, ${this.symbol(key)}, ${this.string(key)}, ${pc[2]}); if (f) return f; }`;
   }
 
   statement(node) {
@@ -637,8 +696,9 @@ ${lines.join('\n')}
         `static Buffer buffer_${id} = {HEADER(K_BUFFER), ${bytes.length}, true, bytes_${id}};`);
     }
     for (const {id, slots} of this.functions.values()) lines.push(`enum {LOCALS_${id} = ${slots.size}};`, `static Frame *${id}(Frame *s);`);
-    for (const {id, name, getter, slots} of this.functions.values()) {
-      lines.push(`static Func object_${id} = {HEADER(K_FUNC), ${id}, ${cString(name)}, ${slots.size}, ${getter}};`);
+    for (const {id, name, getter, slots, read, drawOrder} of this.functions.values()) {
+      if (read) lines.push(`static V read_${id}(V self);`);
+      lines.push(`static Func object_${id} = {HEADER(K_FUNC), ${id}, ${cString(name)}, ${slots.size}, ${getter}, ${Boolean(drawOrder)}, ${read ? `read_${id}` : 'NULL'}};`);
     }
     lines.push(`enum {${[...this.vtables.keys()].map(name => `TABLE_${name.replace(/[^\w]/g, '_')}`).join(', ') || 'TABLE_NONE'}};`);
     return lines.join('\n');
