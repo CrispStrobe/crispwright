@@ -87,6 +87,24 @@ test('80386 separates the wired memory lesson from its functional AT BIOS', asyn
     });
 });
 
+test('the graphics and PC lessons are circuits and only appear when the build has them', async () => {
+    const opened = [];
+    await withManager({
+        preferredMachine: 'i80386',
+        onOpenWired386DXCGA: () => { opened.push('cga'); return false; },
+        onOpenWired386DXPC: () => { opened.push('pc'); return false; }
+    }, async (root, props) => {
+        const find = id => root.findAllByProps({'data-testid': id});
+        act(() => props('bw-mm-path-i80386').onChange({target: {value: 'functional'}}));
+        assert.equal(find('bw-mm-wired-386dx-cga-open').length + find('bw-mm-wired-386dx-pc-open').length, 0);
+        act(() => props('bw-mm-path-i80386').onChange({target: {value: 'circuit'}}));
+        assert.equal(find('bw-mm-wired-386dx-com1-open').length, 0);
+        await act(async () => props('bw-mm-wired-386dx-cga-open').onClick());
+        await act(async () => props('bw-mm-wired-386dx-pc-open').onClick());
+        assert.deepEqual(opened, ['cga', 'pc']);
+    });
+});
+
 test('Machines imports its own Export all backup atomically', async () => {
     const machines = [config('i8086', 'Guest A'), config('i80386', 'Guest B')];
     const store = createMemoryMachineStore(machines);

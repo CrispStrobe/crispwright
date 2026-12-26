@@ -4,6 +4,10 @@ export const WIRED_386DX_LESSON = 'i80386dx-memory';
 
 export const WIRED_386DX_COM1_LESSON = 'i80386dx-com1';
 
+export const WIRED_386DX_CGA_LESSON = 'i80386dx-cga';
+
+export const WIRED_386DX_PC_LESSON = 'i80386dx-pc';
+
 export const loadWired386DXBoardModule = () => import(
     /* webpackChunkName: "cw-board" */ 'cw-board/experimental/i80386dx-memory-board.js');
 const loadWired386DXEditorModule = () => import(
@@ -11,15 +15,33 @@ const loadWired386DXEditorModule = () => import(
 
 export const wired386DXEchoROM = board => Reflect.get(board, 'createI80386DXCOM1EchoROM');
 
+export const wired386DXCGAROM = board => Reflect.get(board, 'createI80386DXCGARingsROM');
+
 // Runs breadboarded and changed circuits. Older engine pins lack it.
 export const wired386DXCircuitBoard = board => Reflect.get(board, 'createI80386DXCircuitBoard');
 
 export const hasWired386DXCOM1 = (board, editor) =>
     typeof wired386DXEchoROM(board) === 'function' && typeof Reflect.get(editor, 'WIRED_386DX_COM1') === 'string';
 
-export async function loadWired386DXCOM1Support () {
-    const [board, editor] = await Promise.all([loadWired386DXBoardModule(), loadWired386DXEditorModule()]);
-    return hasWired386DXCOM1(board, editor);
+export const hasWired386DXCGA = (board, editor) =>
+    typeof wired386DXCGAROM(board) === 'function' && typeof Reflect.get(editor, 'WIRED_386DX_CGA') === 'string';
+
+// The PC draws with the graphics card, and its hardware comes from the drawing.
+export const hasWired386DXPC = (board, editor) => typeof wired386DXCGAROM(board) === 'function' &&
+    typeof wired386DXCircuitBoard(board) === 'function' && typeof Reflect.get(editor, 'WIRED_386DX_PC') === 'string';
+
+const OPTIONAL_LESSONS = {
+    [WIRED_386DX_COM1_LESSON]: {name: 'COM1', profile: 'WIRED_386DX_COM1', supported: hasWired386DXCOM1},
+    [WIRED_386DX_CGA_LESSON]: {name: 'color graphics', profile: 'WIRED_386DX_CGA', supported: hasWired386DXCGA},
+    [WIRED_386DX_PC_LESSON]: {name: 'PC', profile: 'WIRED_386DX_PC', supported: hasWired386DXPC}
+};
+
+/** The lessons beyond the memory lesson that both packages of this build can run. */
+export const wired386DXLessons = (board, editor) =>
+    Object.keys(OPTIONAL_LESSONS).filter(lesson => OPTIONAL_LESSONS[lesson].supported(board, editor));
+
+export async function loadWired386DXLessons () {
+    return wired386DXLessons(...await Promise.all([loadWired386DXBoardModule(), loadWired386DXEditorModule()]));
 }
 
 async function loadWired386DXDocument (lesson) {
@@ -29,11 +51,11 @@ async function loadWired386DXDocument (lesson) {
         // fromJSON resolves the PGA terminal names at load time.
         import(/* webpackChunkName: "cw-circuit-ui" */ 'cw-circuit-ui/model/sidecar-loader.js')
     ]);
-    if (lesson === WIRED_386DX_COM1_LESSON && !hasWired386DXCOM1(board, editor)) {
-        throw new Error('This build does not include the wired 386DX COM1 lesson.');
+    const optional = OPTIONAL_LESSONS[lesson];
+    if (optional && !optional.supported(board, editor)) {
+        throw new Error(`This build does not include the wired 386DX ${optional.name} lesson.`);
     }
-    const options = lesson === WIRED_386DX_COM1_LESSON ?
-        {profile: Reflect.get(editor, 'WIRED_386DX_COM1')} : undefined;
+    const options = optional && {profile: Reflect.get(editor, optional.profile)};
     return editor.createI80386DXLesson(board.createI80386DXMemoryBoard, options);
 }
 
