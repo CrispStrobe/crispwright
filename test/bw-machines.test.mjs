@@ -571,6 +571,39 @@ test('activation batch: a failed HTTP body has a readable download diagnostic', 
         /Could not read the downloaded image static\/boot\.img/.test(error.message) && error.cause === failure);
 });
 
+test('activation batch: a pinned image comes from jsDelivr while the raw host fails', async t => {
+    const commit = 'a'.repeat(40);
+    const url = `https://raw.githubusercontent.com/owner/media/${commit}/dir/boot.img`;
+    const copy = `https://cdn.jsdelivr.net/gh/owner/media@${commit}/dir/boot.img`;
+    const sha256 = '039058c6f2c0cb492c533b0a4d14ef77cc0f78abccced5287d84a1a2011cfb81'; // 01 02 03
+    const good = Uint8Array.of(1, 2, 3);
+    let seen, raw, mirror;
+    t.mock.method(globalThis, 'fetch', async from => {
+        seen.push(from);
+        const answer = from === copy ? mirror : raw;
+        if (answer instanceof Error) throw answer;
+        return typeof answer === 'number' ? new Response('', {status: answer}) : new Response(answer);
+    });
+    const load = (ref, first, second) => {
+        [seen, raw, mirror] = [[], first, second];
+        return defaultImageFetcher(ref);
+    };
+    for (const failure of [429, 503, new TypeError('offline')]) {
+        assert.deepEqual((await load({url, sha256}, failure, good)).bytes, good);
+        assert.deepEqual(seen, [url, copy]);
+    }
+    await load({url, sha256}, good, 500);
+    assert.deepEqual(seen, [url]);
+    // The pin decides, whoever sends the bytes. If both hosts fail, the first failure is reported.
+    await assert.rejects(load({url, sha256}, 503, Uint8Array.of(9)), /sha256 mismatch/);
+    await assert.rejects(load({url, sha256}, 503, 403), /boot\.img: HTTP 503/);
+    // A missing file, an image without a pin and a moving branch have no second source.
+    for (const [ref, status] of [[{url, sha256}, 404], [{url}, 503], [{url: url.replace(commit, 'main'), sha256}, 503]]) {
+        await assert.rejects(load(ref, status, good), new RegExp(`HTTP ${status}`));
+        assert.deepEqual(seen, [ref.url]);
+    }
+});
+
 test('activation batch: direct DOS and CP/M mounts accept string URLs and href references', async () => {
     const seen = [];
     const fetcher = ref => {

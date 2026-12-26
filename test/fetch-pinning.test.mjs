@@ -360,6 +360,12 @@ const CENSUS = [
         why: 'The 386 player manifest supplies a full Git revision checked before the shared staging function fetches and verifies each file against the manifest SHA-256.'
     },
     {
+        file: 'test/bw-machines.test.mjs', kind: 'raw',
+        text: 'raw.githubusercontent.com/owner/media/${commit}/dir/boot.img',
+        class: 'validated-input',
+        why: 'A made-up address answered by the test itself; nothing is downloaded. The image fetcher still checks the bytes against the SHA-256 it is given.'
+    },
+    {
         file: 'test/portable-player-assets.test.mjs', kind: 'raw',
         text: 'raw.githubusercontent.com/owner/repo/${commit}/src/${name}',
         class: 'validated-input',
