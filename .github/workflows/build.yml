@@ -2499,13 +2499,13 @@ jobs:
       - name: Browser gate — CAD robot projects (2 of 3)
         id: bw_browser_cad_robots_2
         timeout-minutes: 8  # PROVISIONAL — 0 reading(s), fewer than 5; derived once 5 green runs exist (gen-gate-budgets.mjs)
-        if: ${{ !cancelled() && steps.serve.outcome == 'success' && matrix.shard == 'light' }}
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' && matrix.shard == 'lightcad1' }}
         run: PROOF_URL=http://127.0.0.1:8617/ ROBOT_PART=2/3 PROOF_OUT=artifacts/cad-robot-projects/part-2 node scripts/verify-cad-robot-projects.mjs
 
       - name: Browser gate — CAD robot projects (3 of 3)
         id: bw_browser_cad_robots_3
         timeout-minutes: 8  # PROVISIONAL — 0 reading(s), fewer than 5; derived once 5 green runs exist (gen-gate-budgets.mjs)
-        if: ${{ !cancelled() && steps.serve.outcome == 'success' && matrix.shard == 'light' }}
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' && matrix.shard == 'lightcad2' }}
         run: PROOF_URL=http://127.0.0.1:8617/ ROBOT_PART=3/3 PROOF_OUT=artifacts/cad-robot-projects/part-3 node scripts/verify-cad-robot-projects.mjs
 
       - name: Browser gate — Circuit and CAD interaction
