@@ -131,7 +131,8 @@ import { createMachineAudioSpeaker } from '../../lib/bw-machines/audio-speaker.j
 import { runMachineConfig } from '../../lib/bw-machines/run-machine.js';
 import { getMachineStore } from '../../lib/bw-machines/machine-store-instance.js';
 import {
-    createWired386DXCOM1Terminal, loadWired386DXCOM1Support, openWired386DXBench, WIRED_386DX_COM1_LESSON
+    createWired386DXCOM1Terminal, loadWired386DXLessons, openWired386DXBench,
+    WIRED_386DX_CGA_LESSON, WIRED_386DX_COM1_LESSON, WIRED_386DX_LESSON, WIRED_386DX_PC_LESSON
 } from '../../lib/bw-machines/wired-386dx.js';
 // The machine library modal — lazy so it costs nothing until "Manage machines…".
 const MachineManager = React.lazy(() =>
@@ -1432,20 +1433,32 @@ const GUIComponent = props => {
     // a machine from it boots via the shared runMachineConfig bridge — so its
     // screen/keyboard land in the Widgets pane like any other machine.
     const [showMachines, setShowMachines] = React.useState(null);
-    const [hasWiredCOM1, setHasWiredCOM1] = React.useState(false);
+    const [wired386DXLessons, setWired386DXLessons] = React.useState([]);
     const machinesOpen = Boolean(showMachines);
     React.useEffect(() => {
         if (!machinesOpen) return;
         let current = true;
-        loadWired386DXCOM1Support().then(supported => {
-            if (current) setHasWiredCOM1(supported);
+        loadWired386DXLessons().then(lessons => {
+            if (current) setWired386DXLessons(lessons);
         }).catch(() => {
-            if (current) setHasWiredCOM1(false);
+            if (current) setWired386DXLessons([]);
         });
         return () => { current = false; };
     }, [machinesOpen]);
     const [standaloneMachine, setStandaloneMachine] = React.useState(false);
     const machineControllerOnly = standaloneMachine && dockMode === 'controller';
+    const openWired386DX = lesson => async signal => {
+        const runtime = vm.runtime;
+        const stage = runtime.getTargetForStage?.();
+        const isCurrent = () => vm.runtime === runtime && runtime.getTargetForStage?.() === stage;
+        if (!await openWired386DXBench(window, {signal, isCurrent, lesson}) || signal.aborted || !isCurrent()) return false;
+        vm.stopAll();
+        announceMachineChange();
+        setStandaloneMachine(false);
+        setCircuitView({fullWidth: true, dock: 'off', rightPaneVisible: false});
+        props.onActivateTab(CIRCUIT_TAB_INDEX);
+        return true;
+    };
     const focusMachineController = () => {
         setStandaloneMachine(true);
         setStagePaneVisible(true);
@@ -1547,19 +1560,12 @@ const GUIComponent = props => {
                     }
                     return started;
                 }}
-                onOpenWired386DX={async signal => {
-                    const runtime = vm.runtime;
-                    const stage = runtime.getTargetForStage?.();
-                    const isCurrent = () => vm.runtime === runtime && runtime.getTargetForStage?.() === stage;
-                    if (!await openWired386DXBench(window, {signal, isCurrent}) || signal.aborted || !isCurrent()) return false;
-                    vm.stopAll();
-                    announceMachineChange();
-                    setStandaloneMachine(false);
-                    setCircuitView({fullWidth: true, dock: 'off', rightPaneVisible: false});
-                    props.onActivateTab(CIRCUIT_TAB_INDEX);
-                    return true;
-                }}
-                onOpenWired386DXCOM1={hasWiredCOM1 ? async signal => {
+                onOpenWired386DX={openWired386DX(WIRED_386DX_LESSON)}
+                onOpenWired386DXCGA={wired386DXLessons.includes(WIRED_386DX_CGA_LESSON) ?
+                    openWired386DX(WIRED_386DX_CGA_LESSON) : undefined}
+                onOpenWired386DXPC={wired386DXLessons.includes(WIRED_386DX_PC_LESSON) ?
+                    openWired386DX(WIRED_386DX_PC_LESSON) : undefined}
+                onOpenWired386DXCOM1={wired386DXLessons.includes(WIRED_386DX_COM1_LESSON) ? async signal => {
                     const runtime = vm.runtime;
                     const stage = runtime.getTargetForStage?.();
                     const isCurrent = () => vm.runtime === runtime && runtime.getTargetForStage?.() === stage;

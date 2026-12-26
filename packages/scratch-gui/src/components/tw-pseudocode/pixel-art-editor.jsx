@@ -1175,6 +1175,8 @@ class PixelArtEditor extends React.Component {
 
     handleKeyDown (event) {
         if (event.target.closest('input, textarea, [contenteditable]')) return;
+        // React 16 leaves the code to the browser's own event.
+        const code = event.nativeEvent?.code || event.code;
         if (this.state.selection && !event.metaKey && !event.ctrlKey && !event.altKey &&
             ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) {
             event.preventDefault();
@@ -1198,14 +1200,14 @@ class PixelArtEditor extends React.Component {
             if (operation) {
                 event.preventDefault();
                 this.transform(operation);
-            } else if (event.shiftKey && (/^Digit[1-9]$/.test(event.code) || /^[a-f]$/i.test(event.key))) {
+            } else if (event.shiftKey && (/^Digit[1-9]$/.test(code) || /^[a-f]$/i.test(event.key))) {
                 event.preventDefault();
-                this.outline(/^Digit[1-9]$/.test(event.code) ? Number(event.code.slice(-1)) :
+                this.outline(/^Digit[1-9]$/.test(code) ? Number(code.slice(-1)) :
                     parseInt(event.key, 16));
-            } else if (event.shiftKey && (event.code === 'Period' || event.code === 'Comma')) {
+            } else if (event.shiftKey && (code === 'Period' || code === 'Comma')) {
                 event.preventDefault();
                 this.setState(state => ({brushSize: Math.max(1, Math.min(8,
-                    state.brushSize + (event.code === 'Period' ? 1 : -1)))}));
+                    state.brushSize + (code === 'Period' ? 1 : -1)))}));
             } else if (/^[0-9]$/.test(event.key)) {
                 event.preventDefault();
                 this.setState({colour: Number(event.key)});
