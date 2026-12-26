@@ -536,6 +536,36 @@ const CENSUS = [
         why: 'Expected URL for an offline fixture. The test substitutes a fetch returning local fixture bytes.'
     },
     {
+        file: 'test/raw-mirror.test.mjs', kind: 'raw',
+        text: 'raw.githubusercontent.com/owner/repo/${SHA}/dir/file.bin',
+        class: 'source-link',
+        why: 'Offline mirror-helper assertion: the test feeds this synthetic URL to rawMirrorUrl or to an injected fetch stub. Nothing is requested from the network.'
+    },
+    {
+        file: 'test/raw-mirror.test.mjs', kind: 'raw',
+        text: 'raw.githubusercontent.com/owner/repo/main/dir/file.bin',
+        class: 'source-link',
+        why: 'Offline mirror-helper assertion: the test feeds this synthetic URL to rawMirrorUrl or to an injected fetch stub. Nothing is requested from the network.'
+    },
+    {
+        file: 'test/raw-mirror.test.mjs', kind: 'raw',
+        text: 'raw.githubusercontent.com/owner/repo/${SHA.slice(1',
+        class: 'source-link',
+        why: 'Offline mirror-helper assertion: the test feeds this synthetic URL to rawMirrorUrl or to an injected fetch stub. Nothing is requested from the network.'
+    },
+    {
+        file: 'test/raw-mirror.test.mjs', kind: 'raw',
+        text: 'raw.githubusercontent.com/owner/repo/main/x',
+        class: 'source-link',
+        why: 'Offline mirror-helper assertion: the test feeds this synthetic URL to rawMirrorUrl or to an injected fetch stub. Nothing is requested from the network.'
+    },
+    {
+        file: 'test/raw-mirror.test.mjs', kind: 'release',
+        text: 'github.com/owner/repo/releases/download/v1/x.bin',
+        class: 'source-link',
+        why: 'Offline mirror-helper assertion: the test feeds this synthetic URL to rawMirrorUrl or to an injected fetch stub. Nothing is requested from the network.'
+    },
+    {
         file: '.github/workflows/cowgol-em.yml', kind: 'codeload',
         text: 'codeload.github.com/CrispStrobe/cw-board/tar.gz/$pin',
         class: 'shell-pin',
