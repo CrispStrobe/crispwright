@@ -374,6 +374,41 @@ export async function readAuthoredProject (manifestPath) {
     return files;
 }
 
+/** Whether loading a source file does something, beyond declaring names and constants. */
+function runsCode (statements) {
+    const K = ts.SyntaxKind;
+    const acts = node => ts.isCallExpression(node) || ts.isNewExpression(node) || ts.isTaggedTemplateExpression(node) ||
+        !ts.isFunctionLike(node) && Boolean(ts.forEachChild(node, acts));
+    return statements.some(node => {
+        if (node.modifiers?.some(({kind}) => kind === K.DeclareKeyword)) return false;
+        switch (node.kind) {
+        case K.EmptyStatement: case K.FunctionDeclaration: case K.ClassDeclaration: case K.InterfaceDeclaration:
+        case K.TypeAliasDeclaration: case K.EnumDeclaration: case K.ImportEqualsDeclaration: return false;
+        case K.ModuleDeclaration: {
+            let {body} = node;
+            while (body && ts.isModuleDeclaration(body)) ({body} = body);
+            return Boolean(body) && runsCode(body.statements);
+        }
+        case K.VariableStatement: return acts(node);
+        default: return true;
+        }
+    });
+}
+
+const anyRuns = (files, names) => names.some(name => typeof name === 'string' && name.endsWith('.ts') && !/\.[dg]\.ts$/.test(name) &&
+    typeof files[name] === 'string' && runsCode(ts.createSourceFile(name, files[name], ts.ScriptTarget.ES5, true).statements));
+
+/** Whether the test files start anything. PXT runs them with the project it opens; extensions keep a demo there. */
+export const testFilesRun = files => anyRuns(files, JSON.parse(files['pxt.json']).testFiles || []);
+
+/** Whether a project's own sources start anything. A library alone is not a program. */
+export function hasEntryPoint (files) {
+    const {files: names = [], preferredEditor} = JSON.parse(files['pxt.json']);
+    if (testFilesRun(files)) return true;
+    if (preferredEditor === 'pyprj') return /^\s*[^\s#]/m.test(files['main.py'] || '');
+    return anyRuns(files, names);
+}
+
 export async function readArcadeProbeInput (manifestPath, readSource) {
     readSource ??= await projectReader(manifestPath);
     const raw = await readSource(manifestPath);
@@ -399,6 +434,14 @@ export async function readArcadeProbeInput (manifestPath, readSource) {
             `${JSON.stringify(name)} ${JSON.stringify(version)}`).join(', ');
         throw Object.assign(new Error(`${manifestPath}: The Linux Arcade probe supports only the pinned bundled dependencies (${[...BUILTIN_DEPENDENCIES].join(', ')}), unused sevenseg imports, pinned pxt-status-bar versions, Arcade Text v1.3.0, Tilemaps v1.12.0, Timers v1.1.0, Background Scroll v0.1.2, Sprite Utils v0.2.0, v0.2.4 or v0.4.1, Sprite Data v0.1.0 or v0.2.1, Color Fading v0.1.3, v0.2.1 or v0.2.3, and the extensions in extension-lock.json. Unsupported dependencies: ${unsupported}.`),
             {unsupportedDependencies});
+    }
+    const tests = {'pxt.json': raw};
+    for (const name of (config.testFiles || []).filter(name => typeof name === 'string' && SOURCE.test(name))) {
+        // The source lowerer never needed these files, and one that is missing runs nothing.
+        tests[name] = await Promise.resolve(join(dirname(manifestPath), name)).then(readSource).catch(() => '');
+    }
+    if (testFilesRun(tests)) {
+        throw new Error(`${manifestPath}: MakeCode runs this project's test files too. Only the compiled backend builds them.`);
     }
     const projectFiles = Object.create(null);
     for (const name of files) {

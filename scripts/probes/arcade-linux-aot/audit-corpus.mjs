@@ -5,10 +5,10 @@ import {mkdtemp, readFile, realpath, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {dirname, join, relative, resolve, sep} from 'node:path';
 import {compileArcadeProbeHost, compileArcadeProbeProgram} from './build.mjs';
-import {buildCompiledProgram, compileCompiledRuntime, hasEntryPoint, translateArcadeProject} from './compiled/build.mjs';
+import {buildCompiledProgram, compileCompiledRuntime, translateArcadeProject} from './compiled/build.mjs';
 import {lockedExtensionOptions} from './extensions.mjs';
 import {lowerArcadeProbeResult} from './lower.mjs';
-import {readArcadeProbeInput, verifyArcadeProbeCompanions} from './project.mjs';
+import {hasEntryPoint, readArcadeProbeInput, verifyArcadeProbeCompanions} from './project.mjs';
 
 const [manifestPath, outputPath, ...options] = process.argv.slice(2);
 const jobOption = options.find(option => /^--jobs=[1-9]\d?$/.test(option));
