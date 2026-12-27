@@ -4,6 +4,7 @@ import {createRequire} from 'node:module';
 import {readFileSync} from 'node:fs';
 import path from 'node:path';
 
+import {bundleSource} from '../scripts/spike/bundled-upstream.mjs';
 import {explainDifference} from '../scripts/sync-gallery-pins.mjs';
 
 const require = createRequire(import.meta.url);
@@ -76,6 +77,25 @@ test('the runtime hashes bytes and rejects changed known-gallery content', async
     );
     assert.equal(await integrity.verifyGallerySource('https://example.com/confirmed.js',
         new TextEncoder().encode('anything')), false);
+});
+
+test('Microbit Plus project URLs verify the same bytes as the reviewed bundle', async () => {
+    const id = 'microbitplus';
+    const slug = 'CrispStrobe/microbitplus';
+    const url = `${pins.base}${slug}.js`;
+    assert.equal(integrity.galleryURLForExtensionId(id), url);
+    assert.equal(integrity.galleryURLForProjectEntry(id, url), url);
+    assert.equal(integrity.galleryURLForProjectEntry(id, `https://extensions.turbowarp.org/${slug}.js`), url);
+    assert.equal(integrity.galleryURLForProjectEntry('microbit', url), null);
+    const pin = integrity.pinForURL(url);
+    assert.deepEqual(pin.capabilities, ['runtime']);
+    assert.deepEqual(pin.brokerCapabilities, []);
+    assert.equal(pin.migration.status, 'deferred');
+    const bytes = Buffer.from(bundleSource(id));
+    assert.equal(await integrity.sha256Hex(bytes), pin.repo);
+    assert.equal(await integrity.verifyGallerySource(url, bytes), true);
+    bytes[0] ^= 1;
+    await assert.rejects(integrity.verifyGallerySource(url, bytes), /has changed.*refusing to run it/);
 });
 
 test('the gallery transform audit accepts only checked insertions and replacements', () => {

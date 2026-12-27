@@ -88,4 +88,13 @@ test('the cross-platform audit counts each runnable edition on its own machine a
     const expected = entries
         .map(example => [example.machine, example.language, example.profile, example.id]);
     assert.deepEqual(actual.sort(), expected.sort());
+    const spike = rows.find(row => row.machine === 'spike' && row.profile === 'blocks-circuit');
+    assert.deepEqual(spike.examples.map(example => example.id), ['spike01-obstacle-avoid']);
+    const wasm = rows.filter(row => row.profile.startsWith('bw-crispbasic-wasm-'));
+    assert.equal(wasm.length, 3);
+    for (const row of wasm) {
+        assert.equal(row.examples.length, 12, row.profile);
+        assert.ok(row.examples.every(example => example.runProfile === null && example.id.startsWith('basic-crispbasic-sdl-')),
+            row.profile);
+    }
 });

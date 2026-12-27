@@ -166,6 +166,10 @@ export async function runMachineConfig(config, opts = {}) {
         }
         detail.onGPascalReady = opts.onGPascalReady;
     }
+    // Explicit, per-launch choice. Authored disks, imported manifests and
+    // Code's guarded ACK runs cannot silently change debugger backends.
+    if (opts.worker386 === true && !opts.ackDos386 && detail.kind === 'i80386' &&
+        detail.machinePreset === 'freedos-vga') detail.worker386 = true;
     if (opts.ackDos386 && detail.kind === 'i80386' && detail.machinePreset === 'freedos-vga') {
         detail.ackDos386 = opts.ackDos386;
     }

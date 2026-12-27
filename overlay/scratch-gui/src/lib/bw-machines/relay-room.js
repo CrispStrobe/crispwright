@@ -25,10 +25,10 @@ const lesson = {
     files: ['RELAY.Z5', 'RELAY.INF', 'LICGAME.TXT', 'LICPUNY.TXT']
 };
 
-export function createRelayRoomMachine (floppy, signal, archive, localLesson) {
+export function createRelayRoomMachine (floppy, signal, archive, localLesson, machine = 'i8086') {
     return createFreedosGuest(floppy, {
         title: 'Relay Room (DOS)',
-        machine: 'i8086',
+        machine,
         readFiles: async () => {
             const interpreter = await readFreedosGuestPackage(archive, frotz, signal);
             signal?.throwIfAborted();
@@ -38,4 +38,8 @@ export function createRelayRoomMachine (floppy, signal, archive, localLesson) {
         },
         startup: ['FROTZ RELAY.Z5']
     }, signal);
+}
+
+export function createRelayRoomAtMachine (floppy, signal, archive, localLesson) {
+    return createRelayRoomMachine(floppy, signal, archive, localLesson, 'i80386');
 }

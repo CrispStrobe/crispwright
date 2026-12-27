@@ -1,7 +1,11 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {resolveGalleryDeployment, assertSameGalleryDeployment, galleryApiGraphql, galleryApiJson, GALLERY_DEPLOYMENT_QUERY} from '../scripts/gallery-deployment.mjs';
-import {explainDifference} from '../scripts/sync-gallery-pins.mjs';
+import {execFileSync} from 'node:child_process';
+import {mkdtempSync, rmSync, mkdirSync, writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
+import {explainDifference, fetchGallerySources} from '../scripts/sync-gallery-pins.mjs';
 
 const repo = 'CrispStrobe/extensions';
 const api = `https://api.github.com/repos/${repo}`;
@@ -216,4 +220,47 @@ test('API transports use authenticated fixed endpoints and keep GraphQL errors v
         if (priorGh === undefined) delete process.env.GH_TOKEN;
         else process.env.GH_TOKEN = priorGh;
     }
+});
+
+test('gallery batch refuses mutable names and abbreviated objects before touching a remote', async () => {
+    for (const ref of ['main', 'HEAD', sha('1').slice(0, 12), [sha('1')], '--help']) {
+        await assert.rejects(fetchGallerySources(ref, [], 'unused'), /expected full gallery deployment SHA/);
+    }
+});
+
+test('one deployment supplies the exact extension and builder bytes even when main advances', async t => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'gallery-fixture-'));
+    t.after(() => rmSync(dir, {recursive: true, force: true}));
+    const git = (...args) => execFileSync('git', ['-c', 'user.name=Gallery', '-c', 'user.email=test@example.invalid',
+        '-c', 'commit.gpgsign=false', '-c', 'core.autocrlf=false', ...args], {cwd: dir, encoding: 'utf8'}).trim();
+    git('init', '--quiet', '--object-format=sha1', '-b', 'main');
+    mkdirSync(path.join(dir, 'extensions', 'Lily'), {recursive: true});
+    mkdirSync(path.join(dir, 'build-snippets'));
+    const expected = new Map([
+        ['extensions/Lily/Assets.js', Buffer.from('/* one */\r\n/* two */\r\n')],
+        ['extensions/cloudlink.js', Buffer.from([0x0a, 0x00, 0xff, 0x41])],
+        ['build-snippets/base85decode.js', Buffer.from('original')],
+        ['build-snippets/fzstd.js', Buffer.alloc(0)]
+    ]);
+    for (const [file, bytes] of expected) writeFileSync(path.join(dir, file), bytes);
+    git('add', '.');
+    git('commit', '-qm', 'deployed');
+    const deployed = git('rev-parse', 'HEAD');
+    writeFileSync(path.join(dir, 'extensions/Lily/Assets.js'), 'unreleased');
+    writeFileSync(path.join(dir, 'build-snippets/base85decode.js'), 'new snippet');
+    git('commit', '-qam', 'not yet served');
+
+    const slugs = ['Lily/Assets', 'cloudlink'];
+    assert.deepEqual(await fetchGallerySources(deployed, slugs, dir), expected);
+    await assert.rejects(fetchGallerySources(deployed, [...slugs, 'absent'], dir), /non-regular.*absent\.js/);
+    await assert.rejects(fetchGallerySources(deployed, ['../build-snippets/fzstd'], dir), /non-regular/);
+
+    // Encode a symlink in the index without requiring OS symlink privileges.
+    const oid = git('rev-parse', 'HEAD:extensions/Lily/Assets.js');
+    git('update-index', '--add', '--cacheinfo', '120000', oid, 'extensions/Lily/Assets.js');
+    git('commit', '-qm', 'replace extension with link');
+    await assert.rejects(fetchGallerySources(git('rev-parse', 'HEAD'), slugs, dir), /non-regular.*Lily\/Assets/);
+    git('update-index', '--force-remove', 'build-snippets/fzstd.js');
+    git('commit', '-qm', 'lost snippet');
+    await assert.rejects(fetchGallerySources(git('rev-parse', 'HEAD'), ['cloudlink'], dir), /non-regular.*fzstd/);
 });

@@ -723,6 +723,10 @@ test('FreeDOS VGA action selects the named profile and keeps four local files in
         assert.equal(fetched.bytes.byteLength, files[slot === 'vga-rom' ? 'vgaRom' : slot].size);
         assert.equal(fetched.bytes[0], value);
     }
+    const workerToggle = renderer.root.findByProps({'data-testid': 'bw-mm-free386-worker'});
+    assert.equal(workerToggle.props.checked, false);
+    assert.equal(runs[0].opts.worker386, false);
+    await act(async () => { workerToggle.props.onChange({target: {checked: true}}); });
     const nativeToggle = renderer.root.findByProps({'data-testid': 'bw-mm-free386-native-blocks'});
     assert.equal(nativeToggle.props.checked, false);
     await act(async () => { nativeToggle.props.onChange({target: {checked: true}}); });
@@ -731,6 +735,7 @@ test('FreeDOS VGA action selects the named profile and keeps four local files in
     });
     assert.equal(runs[1].cfg.nativeBlocks, true);
     assert.equal(runs[1].cfg.machineConfig, 'freedos-vga');
+    assert.equal(runs[1].opts.worker386, true);
     renderer.unmount();
 });
 

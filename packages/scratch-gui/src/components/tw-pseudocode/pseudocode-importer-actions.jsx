@@ -5162,6 +5162,23 @@ ${pseudo}`;
         }
     },
 
+    async runRobotLabNqc () {
+        const source = this.activeCode();
+        if (this.state.lang !== 'nqc' || this.state.busy || !source.trim()) return;
+        const build = this.beginCodeBuild(() => this.activeCode());
+        if (!build) return;
+        this._codeBuild.stopOnCodeStop = true;
+        this.setState({busy: true, status: '', output: null});
+        try {
+            const result = await requestExampleHandoff(window, ROBOT_LAB_EVENTS.open, {
+                example: 'rcx-bumper-car.ldr', source, dock: 'robots', signal: build.signal, isCurrent: build.current
+            }, 'onResult', 'The Robot Lab loader is unavailable.');
+            if (build.finish()) this.setState({busy: false, status: result.error ? this.L.stError(result.error) : ''});
+        } catch (error) {
+            if (build.finish()) this.setState({busy: false, status: this.L.stError(error.message)});
+        }
+    },
+
     async runStagePseudocode () {
         if (this.state.busy || !this.activeCode().trim()) return;
         if (!await this.ensurePseudocodeMachine(this.codeDocumentSnapshot())) return;
@@ -7344,7 +7361,8 @@ ${document.code}` : document.code;
             const standalone = chosenBasicProfile?.standalone;
             const previousProgram = this.state.libraryProgram;
             const replacesGuestProgram = chosenBasicProfile?.circuitHost || chosenBasicProfile?.inlineCpu ||
-                chosenBasicProfile?.sourceTarget === 'cpm8080';
+                chosenBasicProfile?.sourceTarget === 'cpm8080' ||
+                (exampleProfile && previousProgram?.basicProfile?.id !== exampleProfile);
             const libraryProgram = !resourceState && previousProgram?.language === language && currentMachine === machine &&
                 !replacesGuestProgram ? previousProgram : null;
             this.leaveCardiac();

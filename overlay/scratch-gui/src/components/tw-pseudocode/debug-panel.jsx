@@ -605,6 +605,7 @@ class DebugPanel extends React.Component {
             machineConfig8086,
             name: name || null,
             nativeBlocks: kind === 'i80386' && nativeBlocks === true,
+            worker386: kind === 'i80386' && machinePreset === 'freedos-vga' && e.detail?.worker386 === true,
             ackDos386: kind === 'i80386' && machinePreset === 'freedos-vga' ? e.detail?.ackDos386 : null,
             machinePreset: kind === 'i80386' || kind === 'z80' ||
                 (kind === 'i8086' && machinePreset === 'PCXT8086_FIRMWARE') ||
@@ -769,6 +770,7 @@ class DebugPanel extends React.Component {
                 mouseInFn: typeof runner.mouseIn === 'function' ? event => runner.mouseIn(event) : null,
                 captureSpectrumSnapshot: spectrum && runner.captureSpectrumSnapshot,
                 captureFloppy,
+                replaceFloppy: runner.replaceFloppy,
                 captureDisk: declaredScreen?.config?.minixNativeCc === true && this._supportsHddDownload(runner)
                     ? () => captureMinixCompilerDisk(runner) : null,
                 cpmDrive: diskActions,

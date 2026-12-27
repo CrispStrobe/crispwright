@@ -830,7 +830,19 @@ class CircuitTab extends React.Component {
     /** A Stage machine built (its AY plays through the audio widget) or dropped. */
     handleStageMachine = (stage, info) => {
         if (typeof window === 'undefined') return;
+        window.dispatchEvent(new CustomEvent('cw-stage-machine-changed'));
         if (stage) {
+            if (stage.input && typeof window.bwMirrorMachineStatus === 'function') {
+                this._stageStatus = true;
+                window.bwMirrorMachineStatus({linesFn: () => {
+                    const via = stage.peripheralState('via');
+                    const hex = v => '$' + v.toString(16).toUpperCase().padStart(2, '0');
+                    return {lines: [
+                        `VIA A keys = ${hex(via.portA)} · DDR A = ${hex(via.ddrA)}`,
+                        `VIA B = ${hex(via.portB)} · DDR B = ${hex(via.ddrB)}`
+                    ]};
+                }});
+            }
             if (!stage.audioTone().length || typeof window.bwPlayMachineAudio !== 'function') return;
             this._stageAudio = true;
             window.bwPlayMachineAudio({audioFn: () => stage.audioTone(), peripheralFn: kind => stage.peripheralState(kind)});
@@ -838,6 +850,8 @@ class CircuitTab extends React.Component {
         }
         // Held by a booted ROM: its runner replaces the audio itself, and
         // stopping here could silence the runner's instead of ours.
+        if (this._stageStatus && !info?.held) window.bwStopMachineStatus?.();
+        this._stageStatus = false;
         if (this._stageAudio && !(info && info.held) && typeof window.bwStopMachineAudio === 'function') {
             window.bwStopMachineAudio();
         }
