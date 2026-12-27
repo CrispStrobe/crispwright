@@ -22,7 +22,7 @@
     "path": "node_modules/cw-board/src/i8086-asm.js",
     "sha256": "183ba36a0293249075c2a91c142616569fe202b115893ca1da2fe6056149a412"
   },
-  "pinAtBuild": "50cba17bb65b085b00da85f4303e7c010ed62f9b",
+  "pinAtBuild": "f0b52502a41afdf2493fdc4ad61130d7c74780e1",
   "ancestorOfPinAtBuild": true,
   "behindPinBy": 0
 }
