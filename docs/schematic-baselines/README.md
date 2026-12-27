@@ -105,3 +105,13 @@ On the Z80 bench the pull-downs pd0 and pd1 now sit beside the pins they hold lo
 c5 stands upright under the reset node (11c), and the paired address pins a2, a7 and a11–a14 are
 drawn as wires between RAM and the CPU instead of labels (11i). The connections are unchanged.
 Those address wires add a few crossings at the top right; the readability lane is upstream.
+
+Regenerated 2026-12-27 at cw-circuit-ui `b4f65865ec`, reviewed as before/after
+images. `01-blink` did not change. The labels and connections of the other three
+are the same nets as before:
+
+- `10-motor-speed` and `08-led-chaser-595`: the base resistor sits in line with
+  the transistor, and straight wires are drawn as one line instead of several.
+- `z80-pd-bench`: A12 and the output of `glue1` gate 1 are drawn as wires. A7, A11,
+  A14 and A2 of the CPU use labels, which removes two labels that floated away from
+  their pins.
