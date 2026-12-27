@@ -92,3 +92,35 @@ test('vendor --check rejects a changed carrier or receipt without rewriting eith
     assert.match(badPin.stderr, /recorded upstream pin differs/);
     assert.equal(readFileSync(join(dir, pins), 'utf8'), JSON.stringify(receipt));
 });
+
+test('Disconnect blocks cancel pending EV3, NXT and RCX device selection in the VM', async t => {
+    const VM = (await importGuiDependency('scratch-vm/src/virtual-machine.js')).default;
+    const vm = new VM();
+    t.after(() => vm.quit());
+    const previous = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+    t.after(() => {
+        if (previous) Object.defineProperty(globalThis, 'navigator', previous);
+        else delete globalThis.navigator;
+    });
+    let choose;
+    let connections = 0;
+    const bluetooth = {requestDevice: () => new Promise(resolve => { choose = resolve; })};
+    Object.defineProperty(globalThis, 'navigator', {configurable: true, value: {language: 'en', bluetooth}});
+    for (const [id, mode, connect, stop, status] of [
+        ['ev3comprehensive', 'setMode', 'connect', 'disconnect', 'isConnected'],
+        ['legonxt', 'setConnectionMode', 'connect', 'disconnect', 'isConnected'],
+        ['legorcx', null, 'connectBridge', 'disconnectBridge', 'isBridgeConnected']
+    ]) {
+        await vm.extensionManager.loadExtensionURL(id);
+        const block = (name, args = {}) => vm.runtime.getOpcodeFunction(id + '_' + name)(args);
+        if (mode) await block(mode, {MODE: 'esp32ble'});
+        choose = null;
+        const pending = block(connect, {PARAM: ''});
+        assert.equal(typeof choose, 'function', id + ' requested a device');
+        await block(stop);
+        choose({gatt: {connect () { connections++; throw new Error('cancelled device opened'); }}});
+        await pending;
+        assert.equal(connections, 0, id);
+        assert.equal(await block(status), false, id);
+    }
+});

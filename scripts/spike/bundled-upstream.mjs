@@ -43,7 +43,7 @@ export const ROOT = resolve(here, '../..');
 export const BUNDLES = resolve(ROOT, 'overlay/scratch-vm/src/extensions/crispstrobe');
 
 /** CrispStrobe/extensions commit these sha256s were taken at. */
-export const UPSTREAM_COMMIT = '333df2ab3f5d6a639a62be395887fd8ed1682066';
+export const UPSTREAM_COMMIT = '743eb909c0a9162f3b57a1139ccc4865c0ecf877';
 export const UPSTREAM_REPO = 'CrispStrobe/extensions';
 
 /**
