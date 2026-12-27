@@ -154,7 +154,7 @@ The six additional extension pins record commits and hashes for 38 files.
 No previous pin moved. The redistribution licence for `pxt-countup`
 is undetermined. The lock contains no extension source.
 
-The updated compiled runtime was replayed against the pinned simulator
+The compiled runtime was replayed against the pinned simulator
 for six seconds of scheduled input at 50 Hz on all 33 additions and 13
 physics examples. All 9,282 comparable game frames and all 3,900 physics
 frames matched in RGB. Four games had no simulator image for their first
@@ -164,24 +164,17 @@ samples and 562 samples at or after restart are outside the RGB count.
 
 ### Slow scene replays
 
-When a scene appends a sprite every update, the SDK can compare every pair
-each time even if no sprite moves in the draw order. The compiled runtime
-checks for an already ordered list only for the pinned sort, comparator
-and plain layer getter. It accounts for their skipped scheduler steps.
-An inversion, unknown getter, invalid key or pending yield keeps the
-original loop. Short arrays store their first allocation with the array
-itself to reduce allocation work for small matrices.
+The separate speed work in [#3050](https://github.com/CrispStrobe/crispwright/pull/3050)
+covers the runtime. This extension update leaves it unchanged. At
+`51e483364525`, with Clang and the default `-O1` for generated code,
+three of the four earlier 600-second timeouts finished the same input
+sequence at 50 samples per second. Their 4,500 RGB frames matched pinned
+MakeCode. The 3D example showed 1,500 distinct frames and took 161 seconds
+on the test host. This measures replay completion only.
 
-We revisited the four earlier 600-second native timeouts with the same
-input sequence at 50 samples per second. Three unchanged games finished.
-Their 4,500 RGB frames matched pinned MakeCode. The two sprite-heavy
-programs also matched all 3,000 frames with collection every 256 KiB and
-freed storage overwritten. The 3D example showed 1,500 distinct frames.
-The timing evidence covers replay completion on the test host only.
-
-The fourth game still has an unresolved bottle-stacking route. The earlier
-MakeCode browser crashed during that run. Its first 480 frames now match
-in a bounded comparison. Changing just the first right press and release
+The fourth game still has an unresolved bottle-stacking route. The
+MakeCode browser crashed during that run. An earlier experimental build
+matched its first 480 frames in a bounded comparison. Changing just the first right press and release
 to left selects a different minigame. That route and an idle run each
 match all 1,500 frames. Neither counts as a pass on the original sequence.
 

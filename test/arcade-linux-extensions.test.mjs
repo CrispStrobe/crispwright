@@ -4,7 +4,7 @@ import {mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {dirname, join} from 'node:path';
 import test from 'node:test';
-import {extensionFile, lockedExtensionOptions, resolveArcadeExtensions} from '../scripts/probes/arcade-linux-aot/extensions.mjs';
+import {extensionFile, isArcadeSourceExtension, lockedExtensionOptions, resolveArcadeExtensions} from '../scripts/probes/arcade-linux-aot/extensions.mjs';
 
 const {extensions} = JSON.parse(await readFile(
     new URL('../scripts/probes/arcade-linux-aot/extension-lock.json', import.meta.url), 'utf8'));
@@ -38,4 +38,21 @@ test('Extension sources come only from the lock and must match it', async t => {
     assert.throws(() => resolve({locked: 'github:' + key}), /pxt\.json differs from extension-lock\.json|is not in the local cache/);
     const refused = await lockedExtensionOptions.fetch('https://raw.githubusercontent.com/someone/example/0000000000000000000000000000000000000000/pxt.json');
     assert.equal(refused.status, 404);
+});
+
+test('Additional standalone Arcade games resolve their exact extension releases offline', () => {
+    const releases = [
+        'dumb-dumb1/arcade-encryption#v4.2.1',
+        'microsoft/arcade-background-scroll#v0.1.4',
+        'riknoll/overworld#v1.1.7',
+        'shakao/pxt-countup#v0.0.2',
+        'shakao/pxt-gamejam-timer#v0.0.22',
+        'theodorthg/pxt-pixelquest#v0.2.0'
+    ];
+    for (const release of releases) {
+        const [repo] = release.split('#');
+        const name = repo.split('/')[1];
+        assert.equal(isArcadeSourceExtension(name, 'github:' + release), true, release);
+        assert.equal(isArcadeSourceExtension(name, 'github:' + repo + '#v999.0.0'), false, repo);
+    }
 });

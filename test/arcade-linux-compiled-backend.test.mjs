@@ -9,7 +9,7 @@ import {join} from 'node:path';
 import test from 'node:test';
 import {fileURLToPath} from 'node:url';
 import {
-    buildCompiledProgram, compileArcadeProject, compileCompiledRuntime, translateArcadeProject
+    buildCompiledProgram, compileCompiledRuntime, translateArcadeProject
 } from '../scripts/probes/arcade-linux-aot/compiled/build.mjs';
 import {translateCompiledProgram} from '../scripts/probes/arcade-linux-aot/compiled/translate.mjs';
 import {startsInDependency} from '../scripts/probes/arcade-linux-aot/corpus-entry.mjs';
@@ -344,70 +344,12 @@ throw [input.lightLevel(), input.soundLevel(), input.temperature(TemperatureUnit
     }
 });
 
-test('Ordered scene sprites skip comparisons without changing draw order or fiber timing', {skip, timeout: 600000}, async t => {
-    const directory = await mkdtemp(join(tmpdir(), 'bw-arcade-order-'));
-    t.after(() => rm(directory, {recursive: true, force: true}));
-    const files = project(`
-const first = sprites.create(img\`2\`)
-for (let i = 0; i < 20; ++i) sprites.create(img\`3\`)
-controller.A.onEvent(ControllerButtonEvent.Pressed, () => first.z = 1)
-controller.B.onEvent(ControllerButtonEvent.Pressed, () => first.z = 0)
-game.onUpdate(() => sprites.create(img\`4\`))
-`);
-    const compiled = await compileArcadeProject(files);
-    const c = await translateArcadeProject(files, compiled);
-    assert.match(c, /rt_sprites_ordered\(/);
-    // Keep the name and source location but change the comparator. A changed
-    // SDK must still compile, with only the regular PXT helper available.
-    const changed = compiled.program.replace(/(function scene_Scene_render_inline__P\d+\(s\)[^]*?)s\.tmp_1 - s\.tmp_3/,
-        '$1s.tmp_3 - s.tmp_1');
-    assert.notEqual(changed, compiled.program);
-    assert.doesNotMatch(translateCompiledProgram(changed), /rt_sprites_ordered\(/);
-
-    const runtime = compileCompiledRuntime(directory);
-    const play = async enabled => {
-        // Observe the yield budget on every entry in both builds. In the
-        // control the very same sort always continues into the original loop.
-        const observed = `#include "runtime.h"
-#include <stdio.h>
-static bool observe(V list, const VTable *base, V getter, uint32_t z, uint32_t field, uint32_t id) {
-    fprintf(stderr, "budget %d\\n", rt_yield_steps);
-    if (!${enabled} || !rt_sprites_ordered(list, base, getter, z, field, id)) return false;
-    fputs("ordered\\n", stderr);
-    return true;
-}
-${c.replace('rt_sprites_ordered(', 'observe(')}`;
-        const {elfPath, work} = await buildCompiledProgram(observed, join(directory, String(enabled)), runtime);
-        const commands = ['wait=120', 'a', 'wait=120', 'b', 'wait=120'];
-        const result = spawnSync(elfPath, ['--probe', work, ...commands], {encoding: 'utf8', timeout: 20000,
-            env: {...process.env, SDL_VIDEODRIVER: 'dummy', SDL_AUDIODRIVER: 'dummy'}});
-        assert.equal(result.status, 0, result.stderr);
-        const budgets = result.stderr.match(/budget -?\d+/g);
-        assert.ok(budgets.length > 4);
-        assert.equal(result.stderr.includes('ordered'), enabled);
-        const frames = await Promise.all(commands.map((_, i) => readFile(join(work, `frame-${i + 1}.rgb`))));
-        assert.ok(!frames[0].equals(frames[2]), 'raising the first sprite must change the visible pixel');
-        assert.ok(frames[0].equals(frames[4]), 'equal layers must return to id order');
-        return {budgets, frames};
-    };
-    assert.deepEqual(await play(true), await play(false));
-});
-
 test('Long play keeps what the program uses, frees what it does not and wakes on time', {skip, timeout: 600000}, async () => {
     const directory = await mkdtemp(join(tmpdir(), 'bw-arcade-compiled-'));
     try {
         const runtime = compileCompiledRuntime(directory);
         // Each program throws its result; pinned PXT throws the same text.
         for (const [name, main, expected] of [
-            // Keep nested arrays across collections. Grow the outer list past
-            // the inline slots and a second time, then grow one of its rows.
-            ['rows', `
-const rows: number[][] = []
-for (let i = 0; i < 16; i++) rows.push([i, i + 1, i + 2, i + 3])
-for (let j = 0; j < 200000; j++) [j, j, j, j]
-rows[3].push(99)
-rows[3].removeAt(1)
-throw [rows[0][0], rows[3].join(","), rows[15][3]].join(" ")`, /unhandled exception: 0 3,5,6,99 18$/m],
             // Pins, bus devices and names made while running, after many collections.
             // Reading the interface field prepares a call each time and never makes it.
             ['keep', `
