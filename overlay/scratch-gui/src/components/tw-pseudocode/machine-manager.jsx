@@ -105,6 +105,10 @@ const T = {
         wired386Open: 'Open circuit',
         wired386COM1Title: 'Intel386 DX COM1 echo',
         wired386COM1Info: 'Run the wired circuit, then send a line in the Controller terminal.',
+        wired386CGATitle: 'Intel386 DX color graphics',
+        wired386CGAInfo: 'The ROM draws colored rings through a wired graphics card.',
+        wired386PCTitle: 'Intel386 DX PC, fully wired',
+        wired386PCInfo: 'Choose a diskette or hard-disk image above the circuit, press Run and click the screen to type.',
         local386: 'Local 386 media',
         localDos: 'Boot a local DOSBox HDD',
         invalidLocalConf: 'Expected a DOSBox configuration with a [dosbox], [cpu], or [autoexec] section.',
@@ -195,6 +199,10 @@ const T = {
         wired386Open: 'Schaltung öffnen',
         wired386COM1Title: 'Intel386 DX COM1-Echo',
         wired386COM1Info: 'Starte die Schaltung und sende eine Zeile im Controller-Terminal.',
+        wired386CGATitle: 'Intel386 DX mit Farbgrafik',
+        wired386CGAInfo: 'Das ROM zeichnet farbige Ringe über eine verdrahtete Grafikkarte.',
+        wired386PCTitle: 'Intel386-DX-PC, ganz verdrahtet',
+        wired386PCInfo: 'Wähle über der Schaltung ein Disketten- oder Festplattenabbild, drücke Start und klicke zum Tippen auf den Bildschirm.',
         local386: 'Lokale 386-Medien',
         localDos: 'Lokales DOSBox-Festplattenabbild starten',
         invalidLocalConf: 'Erwartet wird eine DOSBox-Konfiguration mit einem Abschnitt [dosbox], [cpu] oder [autoexec].',
@@ -302,7 +310,7 @@ function MachineEntry({title, info, infoPrefix, actions, children, rowAttributes
     );
 }
 
-export default function MachineManager({store, onRun, onClose, locale, preferredMachine, wiredPresets, onOpenExample, onOpenWired386DX, onOpenWired386DXCOM1, onRunKim1Tty, onOpenKim1Code, onOpenKim1BasicCode, onOpenKim1PascalCode, onRunAceKim, onRunChip8, onRunM68k, onRunPdp11}) {
+export default function MachineManager({store, onRun, onClose, locale, preferredMachine, wiredPresets, onOpenExample, onOpenWired386DX, onOpenWired386DXCOM1, onOpenWired386DXCGA, onOpenWired386DXPC, onRunKim1Tty, onOpenKim1Code, onOpenKim1BasicCode, onOpenKim1PascalCode, onRunAceKim, onRunChip8, onRunM68k, onRunPdp11}) {
     // WHERE THE SCREEN IS, not where the page is. `inset: 0` covers the LAYOUT
     // viewport, which this app floors at 1024px wide — so on a 430pt phone the
     // modal centred at x=512 and its buttons sat off the side of the screen.
@@ -845,7 +853,7 @@ export default function MachineManager({store, onRun, onClose, locale, preferred
     const availableGraphics = graphics8086Presets.filter(([title]) =>
         matchesTitle(title, 'i8086') || matchesTitle(graphicsTitle) || matchesTitle('Graphics test'));
     const graphicsPreset = availableGraphics.find(([, name]) => name === graphics8086) || availableGraphics[0];
-    const hasEntries = group => group.m68k || group.pdp11 || group.bios || group.wired386 || group.wired386COM1 || group.local || group.localXt || group.graphics ||
+    const hasEntries = group => group.m68k || group.pdp11 || group.bios || group.wired386 || group.wired386COM1 || group.wired386CGA || group.wired386PC || group.local || group.localXt || group.graphics ||
         group.virtual.length || group.presets.length || group.lessons.length || group.saved.length ||
         group.media.length || group.examples.length || group.cpm65 || group.xkim;
     const groups = machineKinds.filter(matchesType).map(kind => ({
@@ -856,6 +864,8 @@ export default function MachineManager({store, onRun, onClose, locale, preferred
         bios: kind === 'i80386' && matchesTitle('386 AT BIOS', kind),
         wired386: kind === 'i80386' && Boolean(onOpenWired386DX) && matchesTitle(t('wired386Title'), kind),
         wired386COM1: kind === 'i80386' && Boolean(onOpenWired386DXCOM1) && matchesTitle(t('wired386COM1Title'), kind),
+        wired386CGA: kind === 'i80386' && Boolean(onOpenWired386DXCGA) && matchesTitle(t('wired386CGATitle'), kind),
+        wired386PC: kind === 'i80386' && Boolean(onOpenWired386DXPC) && matchesTitle(t('wired386PCTitle'), kind),
         localXt: kind === 'i8086' && matchesTitle(t('localXt'), kind),
         graphics: kind === 'i8086' ? graphicsPreset : null,
         virtual: kind === 'i8086' ?
@@ -873,7 +883,7 @@ export default function MachineManager({store, onRun, onClose, locale, preferred
         .map(group => {
             const isCircuitExample = example => !example.codeOnly;
             const isCircuitMedia = item => Boolean(item.kim1Tape);
-            const hasCircuitPath = group.wired386 || group.wired386COM1 || group.presets.length || group.examples.some(isCircuitExample) ||
+            const hasCircuitPath = group.wired386 || group.wired386COM1 || group.wired386CGA || group.wired386PC || group.presets.length || group.examples.some(isCircuitExample) ||
                 (canOpenExample && group.lessons.some(lesson => lesson.wiredExample)) ||
                 group.saved.some(usesWiredCircuit) ||
                 group.media.some(item => isCircuitMedia(item) || (canOpenExample && item.wiredExample));
@@ -891,6 +901,8 @@ export default function MachineManager({store, onRun, onClose, locale, preferred
                 pdp11: !circuit && group.pdp11,
                 wired386: circuit && group.wired386,
                 wired386COM1: circuit && group.wired386COM1,
+                wired386CGA: circuit && group.wired386CGA,
+                wired386PC: circuit && group.wired386PC,
                 bios: !circuit && group.bios, localXt: !circuit && group.localXt, graphics: !circuit && group.graphics,
                 virtual: circuit ? [] : group.virtual,
                 lessons: circuit ? group.lessons.filter(lesson => canOpenExample && lesson.wiredExample) : group.lessons,
@@ -1101,6 +1113,20 @@ export default function MachineManager({store, onRun, onClose, locale, preferred
                                         actions={<button type="button" style={primary} data-testid="bw-mm-wired-386dx-com1-open"
                                             disabled={launching !== null || lessonBusy !== null}
                                             onClick={() => launchWithMedia('i80386dx-com1', onOpenWired386DXCOM1)}>
+                                            {t('wired386Open')}
+                                        </button>} />}
+                                    {group.wired386CGA && <MachineEntry title={t('wired386CGATitle')} infoPrefix={infoPrefix}
+                                        info={t('wired386CGAInfo')}
+                                        actions={<button type="button" style={primary} data-testid="bw-mm-wired-386dx-cga-open"
+                                            disabled={launching !== null || lessonBusy !== null}
+                                            onClick={() => launchWithMedia('i80386dx-cga', onOpenWired386DXCGA)}>
+                                            {t('wired386Open')}
+                                        </button>} />}
+                                    {group.wired386PC && <MachineEntry title={t('wired386PCTitle')} infoPrefix={infoPrefix}
+                                        info={t('wired386PCInfo')}
+                                        actions={<button type="button" style={primary} data-testid="bw-mm-wired-386dx-pc-open"
+                                            disabled={launching !== null || lessonBusy !== null}
+                                            onClick={() => launchWithMedia('i80386dx-pc', onOpenWired386DXPC)}>
                                             {t('wired386Open')}
                                         </button>} />}
                                     {group.graphics && <MachineEntry

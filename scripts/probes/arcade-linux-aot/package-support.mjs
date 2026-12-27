@@ -4,6 +4,7 @@ import {createHash} from 'node:crypto';
 import {access, lstat, readFile, realpath} from 'node:fs/promises';
 import {constants} from 'node:fs';
 import {basename, delimiter, isAbsolute, join, resolve} from 'node:path';
+import {compilerConfig} from './compiler.mjs';
 
 export const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 export const sorted = items => [...new Set(items)].sort();
@@ -47,15 +48,15 @@ export async function compilerIdentity (command) {
 // A compiled program links runtime units that were built on their own.
 export async function captureBuildInputs (cc, hostDirectory, sourcePath, {units, programFlags = []} = {}) {
     const prefix = process.env.BW_ARCADE_PROBE_SDL_PREFIX;
-    const sdl = prefix ? ['-I' + join(prefix, 'usr/include/SDL2'),
-        '-I' + join(prefix, 'usr/include', run(cc, ['-dumpmachine']).trim()), '-l:libSDL2-2.0.so.0'] :
-        run('pkg-config', ['--cflags', '--libs', 'sdl2']).trim().split(/\s+/);
-    const flags = ['-std=c11', '-O2', '-Wall', '-Wextra', '-Werror', '-I' + hostDirectory];
+    // Use the build's multiarch include paths and keep linker arguments
+    // out of dependency scans. Clang rejects unused libraries with -Werror.
+    const {flags, libraries} = compilerConfig(hostDirectory, cc, run);
     const sourceFiles = [sourcePath, ...(units || ['host']).map(name => join(hostDirectory, name + '.c'))];
     const excluded = new Set(await Promise.all(sourceFiles.map(path => realpath(path))));
     const headerPaths = new Set();
     for (const unit of sourceFiles) {
-        const output = run(cc, [...flags, ...sdl, '-M', '-MT', 'headers', unit]).replace(/\\\r?\n/g, '');
+        const compileFlags = unit === sourcePath ? [...flags, ...programFlags] : flags;
+        const output = run(cc, [...compileFlags, '-M', '-MT', 'headers', unit]).replace(/\\\r?\n/g, '');
         const colon = output.indexOf(':');
         if (colon < 0) throw new Error('Compiler did not report preprocessor dependencies.');
         let token = '', escaped = false;
@@ -92,10 +93,10 @@ export async function captureBuildInputs (cc, hostDirectory, sourcePath, {units,
     };
     return {
         scope: 'source-headers-and-tool-drivers',
-        ...units && {runtimeArguments: [...flags, ...sdl.filter(argument => !argument.startsWith('-l'))].map(normalize)
+        ...units && {runtimeArguments: flags.map(normalize)
             .concat('-c', units.map(name => `runtime/${name}.c`))},
         arguments: [...flags.map(normalize), ...programFlags, 'generated/game.c',
-            ...units ? units.map(name => name + '.o') : ['runtime/host.c'], ...sdl.map(normalize), '-lm', '-o', 'arcade-probe'],
+            ...units ? units.map(name => name + '.o') : ['runtime/host.c'], ...libraries.map(normalize), '-lm', '-o', 'arcade-probe'],
         headers: [...headers].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).map(([, item]) => item), sdlHeaders,
         linker: await toolIdentity(run(cc, ['-print-prog-name=ld']).trim()),
         assembler: await toolIdentity(run(cc, ['-print-prog-name=as']).trim()),
