@@ -318,7 +318,7 @@ const Et = {
   "Model preview ready. No history entry was created.": "Modellvorschau bereit. Es wurde kein Verlaufseintrag erstellt.",
   "Read the current design source with stable object IDs and the current history revision.": "Aktuellen Modellquelltext mit stabilen Objektkennungen und der aktuellen Verlaufsrevision lesen.",
   "Preflight and apply a complete declarative design edit as one saved history step.": "Eine vollständige deklarative Modelländerung prüfen und als einen gespeicherten Verlaufsschritt anwenden."
-}, Ft = {
+}, Ct = {
   "Model type": "Modelltyp",
   "All models": "Alle Modelle",
   "Preview unavailable": "Keine Vorschau verfügbar",
@@ -387,7 +387,7 @@ const Et = {
   "Inserted with provenance. File could not be cached for offline reuse.": "Mit Herkunftsnachweis eingefügt. Die Datei konnte nicht zur Offline-Nutzung zwischengespeichert werden.",
   "Model inserted with provenance; viewport refresh failed. Close this panel to inspect the editor status.": "Modell mit Herkunftsnachweis eingefügt; die Ansicht konnte nicht aktualisiert werden. Dieses Fenster schließen und den Editorstatus prüfen.",
   "Catalogue exceeds 4 MiB": "Katalog überschreitet 4 MiB"
-}, Ct = {
+}, Ft = {
   "Drive width (mm)": "Antriebsbreite (mm)",
   Cube: "Würfel",
   "Edge length (mm)": "Kantenlänge (mm)",
@@ -1138,6 +1138,18 @@ const Et = {
   "Enter two coordinates for the pattern center": "Gib zwei Koordinaten für den Mittelpunkt des Musters ein",
   "Pattern center must be within 100000 mm on each axis": "Der Mittelpunkt des Musters darf auf jeder Achse höchstens 100000 mm vom Ursprung entfernt sein",
   "bad pattern source on {0}": "Ungültiger Ursprung für Muster {0}",
+  "bad pattern line on {0} (requires document version 110 and an existing line)": "Ungültige Linie für Muster {0} (braucht Dokumentversion 110 und eine vorhandene Linie)",
+  "Choose a line for the copies": "Eine Linie für die Kopien wählen",
+  "The line has no length.": "Die Linie hat keine Länge.",
+  "The first copy must lie on the line, which is {0} mm long.": "Die erste Kopie muss auf der Linie liegen, die {0} mm lang ist.",
+  "Use a spacing of at least 0.01 mm along the line": "Entlang der Linie einen Abstand von mindestens 0,01 mm verwenden",
+  "{0} copies {1} mm apart need {2} mm. The line has {3} mm.": "{0} Kopien im Abstand von {1} mm brauchen {2} mm. Die Linie hat {3} mm.",
+  "Along a line": "Entlang einer Linie",
+  "Draw a line first: a sketch or a curve through space.": "Zuerst eine Linie zeichnen: eine Skizze oder eine Kurve durch den Raum.",
+  "Evenly over the whole line": "Gleichmäßig über die ganze Linie",
+  "At a distance": "Mit festem Abstand",
+  "Turn with the line": "Mit der Linie drehen",
+  "From the other end": "Vom anderen Ende aus",
   "Pattern exceeds the 500000 input face limit": "Das Muster überschreitet die Grenze von 500000 Eingabeflächen",
   "Select one top-level body to pattern": "Wähle einen Körper auf oberster Ebene für das Muster",
   "Detach this body’s joints before patterning": "Löse vor dem Anordnen die Verbindungen dieses Körpers",
@@ -1163,7 +1175,7 @@ const Et = {
   "Create pattern": "Muster erstellen",
   Pattern: "Muster",
   pattern: "Muster",
-  "Repeat a selected body in a line or circle": "Ausgewählten Körper linear oder kreisförmig wiederholen",
+  "Repeat a selected body in a line, in a circle or along a curve": "Ausgewählten Körper in einer Reihe, im Kreis oder entlang einer Kurve wiederholen",
   "The total includes the source body. For a bolt circle, place the source away from the axis. A partial sweep ends at the last instance.": "Die Gesamtanzahl enthält den Ursprungskörper. Für einen Lochkreis muss der Ursprungskörper neben der Achse liegen. Bei einem Teilkreis liegt die letzte Kopie am Ende des Drehwinkels.",
   Mirror: "Spiegeln",
   mirror: "Spiegelung",
@@ -1908,7 +1920,6 @@ const Et = {
   Bevel: "Fasen",
   "Hollow the body, open at a face (shell)": "Körper aushöhlen, an einer Fläche offen (Schale)",
   "Mirror the selected body across a plane": "Ausgewählten Körper an einer Ebene spiegeln",
-  "Repeat the selected body in a line or circle": "Ausgewählten Körper linear oder kreisförmig wiederholen",
   "Split the selected body with a plane": "Ausgewählten Körper mit einer Ebene teilen",
   "Check and repair an imported triangle mesh": "Importiertes Dreiecksnetz prüfen und reparieren",
   "Lay flat": "Flach legen",
@@ -2882,7 +2893,7 @@ const Et = {
   "Sketch reference is no longer available": "Die Skizzenreferenz ist nicht mehr verfügbar",
   "Sketches require document version 3 and at most 256 sketches": "Skizzen benötigen Dokumentversion 3; höchstens 256 Skizzen sind erlaubt",
   "Source exceeds 32 KiB": "Der Quelltext überschreitet 32 KiB",
-  "Step must be a positive multiple of 1/200 s, at most 0.1 s": "Der Schritt muss ein positives Vielfaches von 1/200 s und höchstens 0.1 s sein",
+  "Step must be a positive multiple of 1/{0} s, at most 0.1 s": "Der Schritt muss ein positives Vielfaches von 1/{0} s und höchstens 0,1 s sein",
   "The design has no solid triangles to export": "Der Entwurf enthält keine Körperdreiecke für den Export",
   "The screw head must exceed the thread diameter, and its slot must fit inside the head": "Der Schraubenkopf muss größer als der Gewindedurchmesser sein und sein Schlitz muss in den Kopf passen",
   "There are no physical solids to simulate": "Es sind keine physischen Körper zur Simulation vorhanden",
@@ -3099,7 +3110,7 @@ const Et = {
   "Invalid views": "Ungültige Ansichten",
   "Measure the current model: per body volume, surface area, bounds, size, centroid, triangle count and closed-mesh topology; mass properties at the body's material density (mass in g, centroid, inertia tensor about the centroid in world axes and principal moments with axes, kg·mm², from the mesh); plus each object's kind, name, placement and code parameters. Optionally limit to objectIds.": "Vermisst das aktuelle Modell: je Körper Volumen, Oberfläche, Begrenzung, Größe, Schwerpunkt, Dreiecksanzahl und Netztopologie; Masseeigenschaften bei der Dichte des Körpermaterials (Masse in g, Schwerpunkt, Trägheitstensor um den Schwerpunkt in Weltachsen und Hauptträgheitsmomente mit Achsen, kg·mm², aus dem Netz); sowie Art, Name, Lage und Code-Parameter jedes Objekts. Optional auf objectIds begrenzt.",
   "Find solid bodies of the current model that overlap (common volume above minVolumeMm3, default 0.001; depthMm is how deep they go into each other) and, with clearanceMm, pairs closer than that gap. Bounding boxes prefilter the pairs. includeReferences also checks reference parts (such as inserted LDraw parts) against the solid bodies; skippedReferences names those that are not closed solids and were not checked.": "Findet sich überschneidende Körper des aktuellen Modells (gemeinsames Volumen über minVolumeMm3, Standard 0,001; depthMm sagt, wie tief sie ineinander stecken) und mit clearanceMm Paare mit kleinerem Abstand. Begrenzungsquader filtern die Paare vor. includeReferences prüft auch Referenzteile (etwa eingefügte LDraw-Teile) gegen die Körper; skippedReferences nennt jene, die keine geschlossenen Körper sind und nicht geprüft wurden.",
-  "Render the current model headlessly to PNG images from canonical views (iso, top, front, right, back, left, bottom). Orthographic, flat-shaded in body colours; for visual review, not measurement.": "Rendert das aktuelle Modell ohne Bildschirm als PNG aus Standardansichten (iso, top, front, right, back, left, bottom). Orthografisch, flach schattiert in Körperfarben; zur visuellen Prüfung, nicht zum Messen.",
+  "Render the current model headlessly to PNG images from canonical views (iso, top, front, right, back, left, bottom). Orthographic, shaded in body colours. Use objectIds to frame selected bodies.": "Rendert das aktuelle Modell ohne Bildschirm als PNG aus Standardansichten (iso, top, front, right, back, left, bottom). Orthografisch, in Körperfarben schattiert. Mit objectIds ausgewählte Körper einpassen.",
   "Screen the current model for FDM printing: watertight mesh, sampled minimum wall thickness, overhangs/bridges, bed fit and the best of six axis orientations. Unsupported regions come first; allOverhangs lists every steep region with its location instead of ten. Sampled screening only, not a print guarantee.": "Prüft das aktuelle Modell für den FDM-Druck: geschlossenes Netz, stichprobenartige Mindestwandstärke, Überhänge/Brücken, Druckbettgröße und die beste von sechs Achsausrichtungen. Nicht gestützte Bereiche stehen zuerst; allOverhangs listet jeden steilen Bereich mit seiner Lage statt nur zehn. Nur eine stichprobenartige Vorprüfung, keine Druckgarantie.",
   "STL and attribution exceed 64 MiB; no export was delivered.": "STL und Quellenangaben überschreiten 64 MiB; es wurde kein Export ausgegeben.",
   "Describe changes since insertion accurately, including when unchanged.": "Beschreiben Sie Änderungen seit dem Einfügen zutreffend, auch bei unverändertem Modell.",
@@ -3315,6 +3326,27 @@ Lösung: {1}`,
   ". Your saved data has not been overwritten.": ". Ihre gespeicherten Daten wurden nicht überschrieben.",
   ". WebGL 2 and WebAssembly are required.": ". WebGL 2 und WebAssembly werden benötigt."
 }, jt = {
+  "PLA parts for Aegis sentry gate (courtyard & tower, sweep boom, sliding gate bar, latch arm, target pod). Export individually and check orientation and supports.": "PLA-Teile für Aegis mit Hof, Turm, Schwenkarm, Schieber, Riegel und Ziel. Einzeln exportieren und Ausrichtung und Stützstrukturen prüfen.",
+  "PLA parts for Apex SCARA arm (pedestal, upper arm, forearm, Z-quill, target puck). Export individually and check orientation and supports.": "PLA-Teile für Apex mit Sockel, Oberarm, Unterarm, Hubspindel und Zielscheibe. Einzeln exportieren und Ausrichtung und Stützstrukturen prüfen.",
+  "PLA parts for Atlas forklift (chassis, cradles, wheels, mast, carriage, forks, pallet crate). Export individually and check orientation and supports.": "PLA-Teile für Atlas mit Fahrgestell, Motorhaltern, Rädern, Mast, Schlitten, Gabel und Kiste. Einzeln exportieren und Ausrichtung und Stützstrukturen prüfen.",
+  "PLA parts for Boreal ball launcher (deck & chute, aiming turret, flywheel roller, feeder pusher, launch ball). Export individually and check orientation and supports.": "PLA-Teile für Boreal mit Grundplatte, Rinne, Drehturm, Antriebsrolle, Schieber und Kugel. Einzeln exportieren und Ausrichtung und Stützstrukturen prüfen.",
+  "PLA parts for Chronos drawbridge (canal deck & piers, west & east bridge leaves, crossing barrier, wagon). Export individually and check orientation and supports.": "PLA-Teile für Chronos mit Kanal, Pfeilern, Brückenklappen, Schranke und Wagen. Einzeln exportieren und Ausrichtung und Stützstrukturen prüfen.",
+  "PLA parts for Cyclone gantry sorter (frame, X bridge, Y shuttle, sweeper paddle, sorting pucks). Export individually and check orientation and supports.": "PLA-Teile für Cyclone mit Rahmen, Brücke, Schlitten, Schwenkarm und Sortierscheiben. Einzeln exportieren und Ausrichtung und Stützstrukturen prüfen.",
+  "PLA parts for Helios catapult (pedestal, turret, throwing arm, payload cube, target gate). Export individually and check orientation and supports.": "PLA-Teile für Helios mit Sockel, Drehturm, Wurfarm, Würfel und Ziel. Einzeln exportieren und Ausrichtung und Stützstrukturen prüfen.",
+  "PLA parts for Hermes bridge crane (gantry frame, trolley, hoist bar, swivel spreader, cargo crate). Export individually and check orientation and supports.": "PLA-Teile für Hermes mit Portal, Laufkatze, Hubstange, Drehtraverse und Kiste. Einzeln exportieren und Ausrichtung und Stützstrukturen prüfen.",
+  "PLA parts for Kestrel arm (pedestal, turret, boom, jaw, cargo cube). Export individually and check orientation and supports.": "PLA-Teile für Kestrel mit Sockel, Drehturm, Ausleger, Greifer und Würfel. Einzeln exportieren und Ausrichtung und Stützstrukturen prüfen.",
+  "PLA parts for Labyrinth tilt maze (stand, outer gimbal ring, walled maze tray, diverter gate, marble). Export individually and check orientation and supports.": "PLA-Teile für Labyrinth mit Ständer, Kardanring, Irrgarten, Weiche und Kugel. Einzeln exportieren und Ausrichtung und Stützstrukturen prüfen.",
+  "PLA parts for Mantis walker (torso spine, two coupled leg rockers, weight-shift pendulum, electronics carrier). Export individually and check orientation and supports.": "PLA-Teile für Mantis mit Rumpf, zwei Beinen, Pendel und Elektronikträger. Einzeln exportieren und Ausrichtung und Stützstrukturen prüfen.",
+  "PLA parts for Nova wheeled loader (chassis, left & right drive wheels, front dump bucket, payload). Export individually and check orientation and supports.": "PLA-Teile für Nova mit Fahrgestell, Antriebsrädern, Schaufel und Ladung. Einzeln exportieren und Ausrichtung und Stützstrukturen prüfen.",
+  "PLA parts for Orion sorting carousel (deck base, 4-blade turntable, pusher block, diverter arm, cargo cube). Export individually and check orientation and supports.": "PLA-Teile für Orion mit Grundplatte, Drehkreuz, Schieber, Weiche und Würfel. Einzeln exportieren und Ausrichtung und Stützstrukturen prüfen.",
+  "PLA parts for Polaris tracker (rail base, carriage, pan yoke, sensor head, beacon target). Export individually and check orientation and supports.": "PLA-Teile für Polaris mit Schienen, Schlitten, Drehbügel, Sensorkopf und Ziel. Einzeln exportieren und Ausrichtung und Stützstrukturen prüfen.",
+  "PLA parts for Quasar rotary press (C-frame stand, dial plate, stamping ram, ejector wiper, blank block). Export individually and check orientation and supports.": "PLA-Teile für Quasar mit Gestell, Drehteller, Stempel, Auswerfer und Rohling. Einzeln exportieren und Ausrichtung und Stützstrukturen prüfen.",
+  "Twelve PLA parts for Trident. Export individually and check orientation and supports.": "PLA-Teile für Trident mit zwölf Teilen. Einzeln exportieren und Ausrichtung und Stützstrukturen prüfen.",
+  "PLA parts for Stratos gimbal stage (pedestal base, yaw yoke, pitch cradle, sensor pod). Export individually and check orientation and supports.": "PLA-Teile für Stratos mit Sockel, Drehbügel, Neigerahmen und Sensorkopf. Einzeln exportieren und Ausrichtung und Stützstrukturen prüfen.",
+  "PLA parts for Titan rotary vise (deck base, rotary bed, left & right clamping jaws, workpiece). Export individually and check orientation and supports.": "PLA-Teile für Titan mit Grundplatte, Drehtisch, Spannbacken und Werkstück. Einzeln exportieren und Ausrichtung und Stützstrukturen prüfen.",
+  "PLA parts for Vector XY plotter (bed frame, Y-gantry bridge, X-carriage, stylus arm, token). Export individually and check orientation and supports.": "PLA-Teile für Vector mit Bett, Brücke, Schlitten, Stiftarm und Spielstein. Einzeln exportieren und Ausrichtung und Stützstrukturen prüfen.",
+  "PLA parts for Vortex pinball arena (walled playfield, left & right flippers, shooter plunger, puck). Export individually and check orientation and supports.": "PLA-Teile für Vortex mit Spielfeld, Flippern, Abschussstange und Spielstein. Einzeln exportieren und Ausrichtung und Stützstrukturen prüfen.",
+  "PLA parts for Zephyr sorting conveyor (conveyor bed, feed pusher, paddle wheel, diverter arm, parcel). Export individually and check orientation and supports.": "PLA-Teile für Zephyr mit Förderbett, Schieber, Schaufelrad, Weiche und Paket. Einzeln exportieren und Ausrichtung und Stützstrukturen prüfen.",
   "Original files; units and orientation have not been verified. STEP, Fusion and other formats are available as source files. These files have not been screened for insertion or collision.": "Originaldateien: Einheiten und Ausrichtung sind nicht geprüft. STEP, Fusion und weitere Formate stehen als Quelldateien bereit. Zum Einfügen wird die Geometrie gesondert geprüft.",
   "Original file": "Originaldatei",
   "Upstream original": "Original beim Urheber",
@@ -3924,7 +3956,7 @@ Lösung: {1}`,
   "kernelCAD helix sweep profile crosses the helix axis": "Das Profil des kernelCAD-Wendelsweeps kreuzt die Wendelachse",
   "Expected a kernelCAD helix with positive radius, pitch and turns": "Erwartet wird eine kernelCAD-Wendel mit positivem Radius, positiver Steigung und Windungszahl",
   "Expected a kernelCAD sweep section of axial or transverse": "Erwartet wird ein kernelCAD-Sweepquerschnitt axial oder transverse"
-}, qt = {
+}, Ht = {
   "Summarize or export the command journal": "Befehlsprotokoll zusammenfassen oder exportieren",
   "Usage: journal [export [cadscript|replay]].": "Verwendung: journal [export [cadscript|replay]].",
   "Enter a command.": "Geben Sie einen Befehl ein.",
@@ -3949,7 +3981,7 @@ Lösung: {1}`,
   "Nothing to repeat.": "Nichts zu wiederholen.",
   "Finish or cancel the current command before running a script.": "Schließen Sie den aktuellen Befehl ab oder brechen Sie ihn ab, bevor Sie ein Skript ausführen.",
   "Tab completes · ↑↓ history · Esc cancels · paste several lines to run a script": "Tab ergänzt · ↑↓ Befehlsverlauf · Esc bricht ab · mehrere Zeilen einfügen führt ein Skript aus"
-}, Ht = {
+}, qt = {
   "The exact volume of “{0}” ({1} mm³) does not fit its own surface, which encloses {2} mm³.": "Das exakte Volumen von „{0}“ ({1} mm³) passt nicht zu seiner eigenen Oberfläche, die {2} mm³ umschließt.",
   "This happens at rounded corners that are not square. Its shape is right: STEP export works, and the mesh measures are closer.": "Das kommt an gerundeten Ecken vor, die nicht rechtwinklig sind. Die Form stimmt: Der STEP-Export geht, und die Messwerte des Netzes sind genauer.",
   "No exact measure is given.": "Es wird kein exakter Messwert angegeben.",
@@ -5348,7 +5380,28 @@ Optionen: --locale en|de. Die Ausgabe ist JSON auf stdout. measure, blends, evid
   "The feature was stretched after it was made, so it cannot be removed. Reset its scale first.": "Der Schritt wurde nachträglich gestreckt und lässt sich nicht entfernen. Setze erst seine Skalierung zurück.",
   "Removed {0}; {1} is as it was before.": "{0} entfernt; {1} ist wieder wie vorher.",
   'Usage: remove-feature ["name"|id].': 'Verwendung: remove-feature ["Name"|ID].',
-  "Name one exact feature (fillet, chamfer, shell), or select it.": "Nenne einen exakten Schritt (Verrundung, Fase, Schale) oder wähle ihn aus."
+  "Name one exact feature (fillet, chamfer, shell), or select it.": "Nenne einen exakten Schritt (Verrundung, Fase, Schale) oder wähle ihn aus.",
+  // Hidden bodies, saved views and drawing styles (view-state.ts).
+  Hide: "Ausblenden",
+  "Hide the selected bodies (Ctrl+H)": "Die ausgewählten Körper ausblenden (Strg+H)",
+  "Show only this": "Nur dies zeigen",
+  "Hide everything else, or show it again (Shift+I)": "Alles andere ausblenden oder wieder zeigen (Umschalt+I)",
+  "Show all": "Alle zeigen",
+  "Show all ({0} hidden)": "Alle zeigen ({0} ausgeblendet)",
+  "Select a body first": "Wähle zuerst einen Körper",
+  Views: "Ansichten",
+  "Views and display": "Ansichten und Darstellung",
+  "Views and display…": "Ansichten und Darstellung…",
+  "Save views by name; draw bodies with edges, see-through or as lines": "Ansichten unter einem Namen sichern; Körper mit Kanten, durchsichtig oder als Linien zeigen",
+  "How bodies are drawn": "Darstellung der Körper",
+  "With edges": "Mit Kanten",
+  "Without edges": "Ohne Kanten",
+  "See-through": "Durchsichtig",
+  "Lines only": "Nur Linien",
+  "Name of the view": "Name der Ansicht",
+  "Save this view": "Diese Ansicht sichern",
+  "At most {0} views can be saved.": "Es lassen sich höchstens {0} Ansichten sichern.",
+  "View saved: {0}": "Ansicht gesichert: {0}"
 }, si = {
   // Model and validation
   "exact-body": "Exakter Körper",
@@ -7700,7 +7753,7 @@ Optionen: --locale en|de. Die Ausgabe ist JSON auf stdout. measure, blends, evid
   'Usage: color [all|"name"|id ...] <#rrggbb>.': 'Verwendung: color [all|"Name"|ID ...] <#rrggbb>.',
   'Usage: mirror ["name"|id] <yz|xz|xy> [offset].': 'Verwendung: mirror ["Name"|ID] <yz|xz|xy> [Versatz].',
   "Usage: param [<name> <expression> [mm|deg|scalar] | delete <name> | drive <body> <property> <expression> | release <body> <property>].": "Verwendung: param [<Name> <Ausdruck> [mm|deg|scalar] | delete <Name> | drive <Körper> <Eigenschaft> <Ausdruck> | release <Körper> <Eigenschaft>].",
-  'Usage: pattern ["name"|id] linear <x|y|z> <count> <spacing> | pattern ["name"|id] circular <x|y|z> <count> [sweep <deg>] [center <a>,<b>].': 'Verwendung: pattern ["Name"|ID] linear <x|y|z> <Anzahl> <Abstand> | pattern ["Name"|ID] circular <x|y|z> <Anzahl> [sweep <Grad>] [center <a>,<b>].',
+  'Usage: pattern ["name"|id] linear <x|y|z> <count> <spacing> | pattern ["name"|id] circular <x|y|z> <count> [sweep <deg>] [center <a>,<b>] | pattern ["name"|id] path <"line"> <count> [spacing <mm>] [start <mm>] [reverse] [upright].': 'Verwendung: pattern ["Name"|ID] linear <x|y|z> <Anzahl> <Abstand> | pattern ["Name"|ID] circular <x|y|z> <Anzahl> [sweep <Grad>] [center <a>,<b>] | pattern ["Name"|ID] path <"Linie"> <Anzahl> [spacing <mm>] [start <mm>] [reverse] [upright].',
   'Usage: rename ["name"|id] "new name".': 'Verwendung: rename ["Name"|ID] "neuer Name".',
   'Usage: revolve <sketch ID or "name"> [angle] [axis <offset>].': 'Verwendung: revolve <Skizzen-ID oder "Name"> [Winkel] [axis <Versatz>].',
   'Usage: material [all|"name"|id ...] <{0}>.': 'Verwendung: material [all|"Name"|ID ...] <{0}>.',
@@ -7714,13 +7767,14 @@ Optionen: --locale en|de. Die Ausgabe ist JSON auf stdout. measure, blends, evid
   "Material {0} ({1} kg/m³): {2}.": "Material {0} ({1} kg/m³): {2}.",
   "Mirrored {0} across {1} at {2} mm: {3}.": "{0} an {1} bei {2} mm gespiegelt: {3}.",
   "Parameter {0} = {1} ({2}{3}).": "Parameter {0} = {1} ({2}{3}).",
+  "Patterned {0} along {1} ({2} instances): {3}.": "{0} entlang {1} gemustert ({2} Exemplare): {3}.",
   "Patterned {0} ({1}, {2}, {3} instances): {4}.": "{0} gemustert ({1}, {2}, {3} Exemplare): {4}.",
   "Renamed {0} to {1}.": "{0} umbenannt in {1}.",
   "Revolved {0} by {1}°: {2}.": "{0} um {1}° gedreht: {2}.",
   // CLI verbs (apps/cli/crispcad.mjs) and the host's output limit.
   "node apps/cli/crispcad.mjs call [<project.bcad>] <tool> ['<json>'] [--out <directory>]\n": `node apps/cli/crispcad.mjs call [<projekt.bcad>] <Werkzeug> ['<json>'] [--out <Verzeichnis>]
 `,
-  "node apps/cli/crispcad.mjs render <project.bcad> <out.png> [--views iso,top,front,right,back,left,bottom] [--size <px>]\n": `node apps/cli/crispcad.mjs render <projekt.bcad> <aus.png> [--views iso,top,front,right,back,left,bottom] [--size <px>]
+  "node apps/cli/crispcad.mjs render <project.bcad> <out.png> [--views iso,top,front,right,back,left,bottom] [--size <px>] [--objects <id>,<id>...]\n": `node apps/cli/crispcad.mjs render <projekt.bcad> <aus.png> [--views iso,top,front,right,back,left,bottom] [--size <px>] [--objects <id>,<id>...]
 `,
   'node apps/cli/crispcad.mjs stl <project.bcad> <out.stl> [--notes "<modification notes>"]\n': `node apps/cli/crispcad.mjs stl <projekt.bcad> <aus.stl> [--notes "<Änderungshinweise>"]
 `,
@@ -7820,7 +7874,7 @@ Optionen: --locale en|de. Die Ausgabe ist JSON auf stdout. measure, blends, evid
   "Place or remove a datum feature symbol (ISO 5459) or a geometric tolerance frame (ISO 1101) on a saved exact assembly sheet (document version 52) as one saved step, as the drawing dialog does. target is a stable face name (node:f2; mate faces lists them) or an edge reference (node:f1+node:f2); a name that does not resolve on the exact model is refused, never bound to another face. view (top, front or right) and at (paper mm, [x, y]) default to the view that shows the face edge-on and a free place beside it. add datum needs letter (A, B, C…; an existing letter is moved); add tolerance needs characteristic and tolerance (mm), with diameter (Ø zone) and modifier (M or L) where the characteristic allows and datums (letters on the sheet, in order) where it needs them. remove datum takes letter, remove tolerance its number (1-based) or id. Without add or remove, lists the datums and tolerances. Same as the terminal commands datum and tolerance in cad_run_commands.": "Setzt oder entfernt ein Bezugssymbol (ISO 5459) oder einen Toleranzrahmen (ISO 1101) auf einem gespeicherten exakten Baugruppenblatt (Dokumentversion 52) als einen gespeicherten Schritt, wie der Zeichnungsdialog. target ist ein stabiler Flächenname (node:f2; mate faces listet sie) oder eine Kantenreferenz (node:f1+node:f2); ein Name, der sich am exakten Modell nicht auflösen lässt, wird abgelehnt und nie an eine andere Fläche gebunden. view (top, front oder right) und at (Papier-mm, [x, y]) sind standardmäßig die Ansicht, die die Fläche als Kante zeigt, und ein freier Platz daneben. add datum braucht letter (A, B, C…; ein vorhandener Buchstabe wird verschoben); add tolerance braucht characteristic und tolerance (mm), mit diameter (Ø-Zone) und modifier (M oder L), wo die Eigenschaft es erlaubt, und datums (Buchstaben auf dem Blatt, in Reihenfolge), wo sie sie braucht. remove datum nimmt letter, remove tolerance ihre Nummer (ab 1) oder ID. Ohne add oder remove werden Bezüge und Toleranzen aufgelistet. Wie die Terminalbefehle datum und tolerance in cad_run_commands.",
   "Import a mesh file (STL, OBJ, PLY or 3MF; the extension of name chooses) as mesh bodies, as the editor's Import does: one body per object of the file (OBJ objects and groups, 3MF build items with their components; STL and PLY are one body) with its name and colour where the file gives them (OBJ materials from mtl, OBJ and PLY vertex colours, 3MF base materials and colour groups), in millimetres, placed beside the model and dropped onto the workplane. Shells written facing the wrong way are turned outward and counted in reoriented. A 3MF that CrispCAD exported with credits brings its source records back (attribution); -NC ones need nonCommercial: true, which only the user may decide. Limits: base64 of at most 4 MiB (a 3 MiB file; the CLI reads up to 16 MiB), 250000 vertices. Saved as one history step; preview saves nothing. base64 holds the file's bytes; mtl is the text of an OBJ's material library.": "Importiert eine Netzdatei (STL, OBJ, PLY oder 3MF; die Endung von name entscheidet) als Netzkörper, wie der Import des Editors: ein Körper je Objekt der Datei (OBJ-Objekte und -Gruppen, 3MF-Bauelemente mit ihren Komponenten; STL und PLY sind ein Körper) mit Namen und Farbe, wo die Datei sie angibt (OBJ-Materialien aus mtl, OBJ- und PLY-Eckpunktfarben, 3MF-Basismaterialien und Farbgruppen), in Millimetern, neben das Modell gesetzt und auf die Arbeitsebene abgesenkt. Falsch herum geschriebene Schalen werden nach außen gedreht und in reoriented gezählt. Ein 3MF, das CrispCAD mit Nachweisen exportiert hat, bringt seine Quelleneinträge wieder mit (attribution); -NC-Lizenzen brauchen nonCommercial: true, was nur der Nutzer entscheiden darf. Grenzen: Base64 von höchstens 4 MiB (eine 3-MiB-Datei; die CLI liest bis 16 MiB), 250000 Eckpunkte. Als ein Verlaufsschritt gespeichert; preview speichert nichts. base64 enthält die Bytes der Datei; mtl ist der Text der Materialbibliothek einer OBJ.",
   "Return Wavefront OBJ (millimetres) and its MTL material library as two base64 files: one OBJ object per solid body with its name, one material per body colour (diffuse Kd). name sets the file names (default coded-project). objectIds limits the bodies (default: every solid body). Bodies made from recorded sources (library parts, declared licences) carry their credits in comments at the top of the file; non-commercial ones need nonCommercial: true, which is the user's decision.": "Gibt Wavefront-OBJ (Millimeter) und ihre MTL-Materialbibliothek als zwei Base64-Dateien zurück: ein OBJ-Objekt je Volumenkörper mit seinem Namen, ein Material je Körperfarbe (diffus Kd). name legt die Dateinamen fest (Standard coded-project). objectIds beschränkt die Körper (Standard: alle Volumenkörper). Körper aus erfassten Quellen (Bibliotheksteile, vermerkte Lizenzen) tragen ihre Nachweise als Kommentare am Anfang der Datei; nicht-kommerzielle brauchen nonCommercial: true, worüber der Nutzer entscheidet."
-}, Fi = {
+}, Ci = {
   "the rounding": "die Rundung",
   "{0} roundings": "{0} Rundungen",
   "the bevel": "die Fase",
@@ -7885,7 +7939,7 @@ Optionen: --locale en|de. Die Ausgabe ist JSON auf stdout. measure, blends, evid
   "The model changed meanwhile; nothing was deleted.": "Das Modell hat sich inzwischen geändert; nichts wurde gelöscht.",
   "Undo brings it all back.": "Rückgängig holt alles zurück.",
   "What else goes with it could not be worked out ({0}).": "Was sonst mitgeht, ließ sich nicht ermitteln ({0})."
-}, Ci = {
+}, Fi = {
   "Requirements need document version 64": "Anforderungen brauchen Dokumentversion 64",
   "At most {0} requirements, and no empty list": "Höchstens {0} Anforderungen und keine leere Liste",
   "Invalid requirement {0}": "Ungültige Anforderung {0}",
@@ -8755,7 +8809,7 @@ function Ui(e) {
   return on = e.toLowerCase().split(/[-_]/)[0] === "de" ? "de" : "en", on;
 }
 function Ne(e, ...n) {
-  const t = typeof e == "string" ? e : e.reduce((r, a, o) => r + (o ? `{${o - 1}}` : "") + a, ""), i = on === "de" ? Zi[t] ?? ji[t] ?? Gi[t] ?? Vi[t] ?? Fi[t] ?? Li[t] ?? Ri[t] ?? Ii[t] ?? Ci[t] ?? Pi[t] ?? Mi[t] ?? Ni[t] ?? Bi[t] ?? Ut[t] ?? ci[t] ?? Ot[t] ?? Wt[t] ?? _t[t] ?? Xt[t] ?? Yt[t] ?? Et[t] ?? jt[t] ?? Zt[t] ?? Kt[t] ?? Tt[t] ?? Ct[t] ?? Ft[t] ?? Bt[t] ?? Lt[t] ?? Rt[t] ?? Gt[t] ?? It[t] ?? di[t] ?? hi[t] ?? Nt[t] ?? qt[t] ?? Vt[t] ?? Mt[t] ?? Pt[t] ?? Ht[t] ?? ti[t] ?? Jt[t] ?? Qt[t] ?? $t[t] ?? ei[t] ?? ni[t] ?? ii[t] ?? ri[t] ?? si[t] ?? ai[t] ?? oi[t] ?? li[t] ?? ui[t] ?? xi[t] ?? mi[t] ?? Di[t] ?? Ai[t] ?? pi[t] ?? gi[t] ?? fi[t] ?? Ei[t] ?? bi[t] ?? ki[t] ?? wi[t] ?? vi[t] ?? Si[t] ?? yi[t] ?? zi[t] ?? Ki[t] ?? Ti[t] ?? t : t;
+  const t = typeof e == "string" ? e : e.reduce((r, a, o) => r + (o ? `{${o - 1}}` : "") + a, ""), i = on === "de" ? Zi[t] ?? ji[t] ?? Gi[t] ?? Vi[t] ?? Ci[t] ?? Li[t] ?? Ri[t] ?? Ii[t] ?? Fi[t] ?? Pi[t] ?? Mi[t] ?? Ni[t] ?? Bi[t] ?? Ut[t] ?? ci[t] ?? Ot[t] ?? Wt[t] ?? _t[t] ?? Xt[t] ?? Yt[t] ?? Et[t] ?? jt[t] ?? Zt[t] ?? Kt[t] ?? Tt[t] ?? Ft[t] ?? Ct[t] ?? Bt[t] ?? Lt[t] ?? Rt[t] ?? Gt[t] ?? It[t] ?? di[t] ?? hi[t] ?? Nt[t] ?? Ht[t] ?? Vt[t] ?? Mt[t] ?? Pt[t] ?? qt[t] ?? ti[t] ?? Jt[t] ?? Qt[t] ?? $t[t] ?? ei[t] ?? ni[t] ?? ii[t] ?? ri[t] ?? si[t] ?? ai[t] ?? oi[t] ?? li[t] ?? ui[t] ?? xi[t] ?? mi[t] ?? Di[t] ?? Ai[t] ?? pi[t] ?? gi[t] ?? fi[t] ?? Ei[t] ?? bi[t] ?? ki[t] ?? wi[t] ?? vi[t] ?? Si[t] ?? yi[t] ?? zi[t] ?? Ki[t] ?? Ti[t] ?? t : t;
   return typeof e == "string" ? i : i.replace(/\{(\d+)\}/g, (r, a) => String(n[Number(a)]));
 }
 const Te = Object.freeze({ sourceBytes: 32768, tokens: 8192, statements: 256, depth: 32, expandedNodes: 4096, estimatedFaces: 2e5, repeat: 64 }), Oi = 'require [list|check] | require size x|y|z max|min <mm> ["body"] | require volume|mass max|min <value> ["body"] | require clearance "A" "B" [sideways|along x|y|z] max|min <mm> | require hole "body" face <name>|at X,Y,Z max|min <mm> | require param <name> max|min <value> | require set <number> max|min <value> | require remove <number> [--note "text"]', Wi = 'joint kinds | joint list | joint add <snap-fit|twist-lock|hinge|dovetail|finger|half-lap> "first" ["second"] at X,Y,Z normal X,Y,Z [along X,Y,Z] [name "name"] [play <mm>] [<parameter> <value>]… | joint set "joint" [play <mm>] <parameter> <value>… | joint check "joint" | joint remove "joint" | joint coupon "joint"|<kind> [around <mm>]', _i = 'printer [list] | printer fits | printer add "name" [material <name>] [nozzle <mm>] [from generic-pla|bambu-a1-pla] | printer use "name"|none | printer remove "name" | printer set "fit" <mm> [measured|by-hand|assumed] | printer coupon "fit" [around <mm>] | printer pick "fit" <mm>';
@@ -8765,11 +8819,11 @@ var Xi = [509, 0, 227, 0, 150, 4, 294, 9, 1368, 2, 2, 1, 6, 3, 41, 2, 5, 0, 166,
   6: "enum",
   strict: "implements interface let package private protected public static yield",
   strictBind: "eval arguments"
-}, nn = "break case catch continue debugger default do else finally for function if return switch throw try var while with null true false instanceof typeof void delete new in this", qi = {
+}, nn = "break case catch continue debugger default do else finally for function if return switch throw try var while with null true false instanceof typeof void delete new in this", Hi = {
   5: nn,
   "5module": nn + " export import",
   6: nn + " const class extends export import super"
-}, jn = /^in(stanceof)?$/, Hi = new RegExp("[" + Gn + "]"), Ji = new RegExp("[" + Gn + Yi + "]");
+}, jn = /^in(stanceof)?$/, qi = new RegExp("[" + Gn + "]"), Ji = new RegExp("[" + Gn + Yi + "]");
 function ln(e, n) {
   for (var t = 65536, i = 0; i < n.length; i += 2) {
     if (t += n[i], t > e)
@@ -8780,47 +8834,47 @@ function ln(e, n) {
   return !1;
 }
 function fe(e, n) {
-  return e < 65 ? e === 36 : e < 91 ? !0 : e < 97 ? e === 95 : e < 123 ? !0 : e <= 65535 ? e >= 170 && Hi.test(String.fromCharCode(e)) : n === !1 ? !1 : ln(e, Vn);
+  return e < 65 ? e === 36 : e < 91 ? !0 : e < 97 ? e === 95 : e < 123 ? !0 : e <= 65535 ? e >= 170 && qi.test(String.fromCharCode(e)) : n === !1 ? !1 : ln(e, Vn);
 }
 function ye(e, n) {
   return e < 48 ? e === 36 : e < 58 ? !0 : e < 65 ? !1 : e < 91 ? !0 : e < 97 ? e === 95 : e < 123 ? !0 : e <= 65535 ? e >= 170 && Ji.test(String.fromCharCode(e)) : n === !1 ? !1 : ln(e, Vn) || ln(e, Xi);
 }
-var q = function(n, t) {
+var H = function(n, t) {
   t === void 0 && (t = {}), this.label = n, this.keyword = t.keyword, this.beforeExpr = !!t.beforeExpr, this.startsExpr = !!t.startsExpr, this.isLoop = !!t.isLoop, this.isAssign = !!t.isAssign, this.prefix = !!t.prefix, this.postfix = !!t.postfix, this.binop = t.binop || null, this.updateContext = null;
 };
 function he(e, n) {
-  return new q(e, { beforeExpr: !0, binop: n });
+  return new H(e, { beforeExpr: !0, binop: n });
 }
 var ce = { beforeExpr: !0 }, oe = { startsExpr: !0 }, bn = {};
 function X(e, n) {
-  return n === void 0 && (n = {}), n.keyword = e, bn[e] = new q(e, n);
+  return n === void 0 && (n = {}), n.keyword = e, bn[e] = new H(e, n);
 }
 var s = {
-  num: new q("num", oe),
-  regexp: new q("regexp", oe),
-  string: new q("string", oe),
-  name: new q("name", oe),
-  privateId: new q("privateId", oe),
-  eof: new q("eof"),
+  num: new H("num", oe),
+  regexp: new H("regexp", oe),
+  string: new H("string", oe),
+  name: new H("name", oe),
+  privateId: new H("privateId", oe),
+  eof: new H("eof"),
   // Punctuation token types.
-  bracketL: new q("[", { beforeExpr: !0, startsExpr: !0 }),
-  bracketR: new q("]"),
-  braceL: new q("{", { beforeExpr: !0, startsExpr: !0 }),
-  braceR: new q("}"),
-  parenL: new q("(", { beforeExpr: !0, startsExpr: !0 }),
-  parenR: new q(")"),
-  comma: new q(",", ce),
-  semi: new q(";", ce),
-  colon: new q(":", ce),
-  dot: new q("."),
-  question: new q("?", ce),
-  questionDot: new q("?."),
-  arrow: new q("=>", ce),
-  template: new q("template"),
-  invalidTemplate: new q("invalidTemplate"),
-  ellipsis: new q("...", ce),
-  backQuote: new q("`", oe),
-  dollarBraceL: new q("${", { beforeExpr: !0, startsExpr: !0 }),
+  bracketL: new H("[", { beforeExpr: !0, startsExpr: !0 }),
+  bracketR: new H("]"),
+  braceL: new H("{", { beforeExpr: !0, startsExpr: !0 }),
+  braceR: new H("}"),
+  parenL: new H("(", { beforeExpr: !0, startsExpr: !0 }),
+  parenR: new H(")"),
+  comma: new H(",", ce),
+  semi: new H(";", ce),
+  colon: new H(":", ce),
+  dot: new H("."),
+  question: new H("?", ce),
+  questionDot: new H("?."),
+  arrow: new H("=>", ce),
+  template: new H("template"),
+  invalidTemplate: new H("invalidTemplate"),
+  ellipsis: new H("...", ce),
+  backQuote: new H("`", oe),
+  dollarBraceL: new H("${", { beforeExpr: !0, startsExpr: !0 }),
   // Operators. These carry several kinds of properties to help the
   // parser use them properly (the presence of these properties is
   // what categorizes them as operators).
@@ -8834,10 +8888,10 @@ var s = {
   // `isAssign` marks all of `=`, `+=`, `-=` etcetera, which act as
   // binary operators with a very low precedence, that should result
   // in AssignmentExpression nodes.
-  eq: new q("=", { beforeExpr: !0, isAssign: !0 }),
-  assign: new q("_=", { beforeExpr: !0, isAssign: !0 }),
-  incDec: new q("++/--", { prefix: !0, postfix: !0, startsExpr: !0 }),
-  prefix: new q("!/~", { beforeExpr: !0, prefix: !0, startsExpr: !0 }),
+  eq: new H("=", { beforeExpr: !0, isAssign: !0 }),
+  assign: new H("_=", { beforeExpr: !0, isAssign: !0 }),
+  incDec: new H("++/--", { prefix: !0, postfix: !0, startsExpr: !0 }),
+  prefix: new H("!/~", { beforeExpr: !0, prefix: !0, startsExpr: !0 }),
   logicalOR: he("||", 1),
   logicalAND: he("&&", 2),
   bitwiseOR: he("|", 3),
@@ -8846,11 +8900,11 @@ var s = {
   equality: he("==/!=/===/!==", 6),
   relational: he("</>/<=/>=", 7),
   bitShift: he("<</>>/>>>", 8),
-  plusMin: new q("+/-", { beforeExpr: !0, binop: 9, prefix: !0, startsExpr: !0 }),
+  plusMin: new H("+/-", { beforeExpr: !0, binop: 9, prefix: !0, startsExpr: !0 }),
   modulo: he("%", 10),
   star: he("*", 10),
   slash: he("/", 10),
-  starstar: new q("**", { beforeExpr: !0 }),
+  starstar: new H("**", { beforeExpr: !0 }),
   coalesce: he("??", 1),
   // Keyword token types.
   _break: X("break"),
@@ -9055,12 +9109,12 @@ function ir(e, n) {
     e.locations && (h.loc = new Ye(this, o, l)), e.ranges && (h.range = [r, a]), n.push(h);
   };
 }
-var Ae = 1, Ee = 2, kn = 4, _n = 8, wn = 16, Xn = 32, qe = 64, Yn = 128, Ke = 256, Ge = 512, qn = 1024, He = Ae | Ee | Ke;
+var Ae = 1, Ee = 2, kn = 4, _n = 8, wn = 16, Xn = 32, He = 64, Yn = 128, Ke = 256, Ge = 512, Hn = 1024, qe = Ae | Ee | Ke;
 function vn(e, n) {
   return Ee | (e ? kn : 0) | (n ? _n : 0);
 }
-var Oe = 0, Sn = 1, ve = 2, Hn = 3, Jn = 4, Qn = 5, ie = function(n, t, i) {
-  this.options = n = tr(n), this.sourceFile = n.sourceFile, this.keywords = Se(qi[n.ecmaVersion >= 6 ? 6 : n.sourceType === "module" ? "5module" : 5]);
+var Oe = 0, Sn = 1, ve = 2, qn = 3, Jn = 4, Qn = 5, ie = function(n, t, i) {
+  this.options = n = tr(n), this.sourceFile = n.sourceFile, this.keywords = Se(Hi[n.ecmaVersion >= 6 ? 6 : n.sourceType === "module" ? "5module" : 5]);
   var r = "";
   n.allowReserved !== !0 && (r = en[n.ecmaVersion >= 6 ? 6 : n.ecmaVersion === 5 ? 5 : 3], n.sourceType === "module" && (r += " await")), this.reservedWords = Se(r);
   var a = (r ? r + " " : "") + en.strict;
@@ -9099,7 +9153,7 @@ me.allowReturn.get = function() {
 };
 me.allowSuper.get = function() {
   var e = this.currentThisScope(), n = e.flags;
-  return (n & qe) > 0 || this.options.allowSuperOutsideMethod;
+  return (n & He) > 0 || this.options.allowSuperOutsideMethod;
 };
 me.allowDirectSuper.get = function() {
   return (this.currentThisScope().flags & Yn) > 0;
@@ -9117,7 +9171,7 @@ me.allowNewDotTarget.get = function() {
 };
 me.allowUsing.get = function() {
   var e = this.currentScope(), n = e.flags;
-  return !(n & qn || !this.inModule && n & Ae);
+  return !(n & Hn || !this.inModule && n & Ae);
 };
 me.inClassStaticBlock.get = function() {
   return (this.currentVarScope().flags & Ke) > 0;
@@ -9419,7 +9473,7 @@ R.parseReturnStatement = function(e) {
   return this.allowReturn || this.raise(this.start, "'return' outside of function"), this.next(), this.eat(s.semi) || this.insertSemicolon() ? e.argument = null : (e.argument = this.parseExpression(), this.semicolon()), this.finishNode(e, "ReturnStatement");
 };
 R.parseSwitchStatement = function(e) {
-  this.next(), e.discriminant = this.parseParenExpression(), e.cases = [], this.expect(s.braceL), this.labels.push(sr), this.enterScope(qn);
+  this.next(), e.discriminant = this.parseParenExpression(), e.cases = [], this.expect(s.braceL), this.labels.push(sr), this.enterScope(Hn);
   for (var n, t = !1; this.type !== s.braceR; )
     if (this.type === s._case || this.type === s._default) {
       var i = this.type === s._case;
@@ -9502,7 +9556,7 @@ R.parseVarId = function(e, n) {
 };
 var Ie = 1, hn = 2, $n = 4;
 R.parseFunction = function(e, n, t, i, r) {
-  this.initFunction(e), (this.options.ecmaVersion >= 9 || this.options.ecmaVersion >= 6 && !i) && (this.type === s.star && n & hn && this.unexpected(), e.generator = this.eat(s.star)), this.options.ecmaVersion >= 8 && (e.async = !!i), n & Ie && (e.id = n & $n && this.type !== s.name ? null : this.parseIdent(), e.id && !(n & hn) && this.checkLValSimple(e.id, this.strict || e.generator || e.async ? this.treatFunctionsAsVar ? Sn : ve : Hn));
+  this.initFunction(e), (this.options.ecmaVersion >= 9 || this.options.ecmaVersion >= 6 && !i) && (this.type === s.star && n & hn && this.unexpected(), e.generator = this.eat(s.star)), this.options.ecmaVersion >= 8 && (e.async = !!i), n & Ie && (e.id = n & $n && this.type !== s.name ? null : this.parseIdent(), e.id && !(n & hn) && this.checkLValSimple(e.id, this.strict || e.generator || e.async ? this.treatFunctionsAsVar ? Sn : ve : qn));
   var a = this.yieldPos, o = this.awaitPos, l = this.awaitIdentPos;
   return this.yieldPos = 0, this.awaitPos = 0, this.awaitIdentPos = 0, this.enterScope(vn(e.async, e.generator)), n & Ie || (e.id = this.type === s.name ? this.parseIdent() : null), this.parseFunctionParams(e), this.parseFunctionBody(e, t, !1, r), this.yieldPos = a, this.awaitPos = o, this.awaitIdentPos = l, this.finishNode(e, n & Ie ? "FunctionDeclaration" : "FunctionExpression");
 };
@@ -9553,12 +9607,12 @@ R.parseClassMethod = function(e, n, t, i) {
   return e.kind === "get" && a.params.length !== 0 && this.raiseRecoverable(a.start, "getter should have no params"), e.kind === "set" && a.params.length !== 1 && this.raiseRecoverable(a.start, "setter should have exactly one param"), e.kind === "set" && a.params[0].type === "RestElement" && this.raiseRecoverable(a.params[0].start, "Setter cannot use rest params"), this.finishNode(e, "MethodDefinition");
 };
 R.parseClassField = function(e) {
-  return We(e, "constructor") ? this.raise(e.key.start, "Classes can't have a field named 'constructor'") : e.static && We(e, "prototype") && this.raise(e.key.start, "Classes can't have a static field named 'prototype'"), this.eat(s.eq) ? (this.enterScope(Ge | qe), e.value = this.parseMaybeAssign(), this.exitScope()) : e.value = null, this.semicolon(), this.finishNode(e, "PropertyDefinition");
+  return We(e, "constructor") ? this.raise(e.key.start, "Classes can't have a field named 'constructor'") : e.static && We(e, "prototype") && this.raise(e.key.start, "Classes can't have a static field named 'prototype'"), this.eat(s.eq) ? (this.enterScope(Ge | He), e.value = this.parseMaybeAssign(), this.exitScope()) : e.value = null, this.semicolon(), this.finishNode(e, "PropertyDefinition");
 };
 R.parseClassStaticBlock = function(e) {
   e.body = [];
   var n = this.labels;
-  for (this.labels = [], this.enterScope(Ke | qe); this.type !== s.braceR; ) {
+  for (this.labels = [], this.enterScope(Ke | He); this.type !== s.braceR; ) {
     var t = this.parseStatement(null);
     e.body.push(t);
   }
@@ -10142,12 +10196,12 @@ j.parseSubscript = function(e, n, t, i, r, a, o) {
   } else if (!i && this.eat(s.parenL)) {
     var y = new Je(), I = this.yieldPos, g = this.awaitPos, f = this.awaitIdentPos;
     this.yieldPos = 0, this.awaitPos = 0, this.awaitIdentPos = 0;
-    var F = this.parseExprList(s.parenR, this.options.ecmaVersion >= 8, !1, y);
+    var C = this.parseExprList(s.parenR, this.options.ecmaVersion >= 8, !1, y);
     if (r && !h && this.shouldParseAsyncArrow())
-      return this.checkPatternErrors(y, !1), this.checkYieldAwaitInDefaultParams(), this.awaitIdentPos > 0 && this.raise(this.awaitIdentPos, "Cannot use 'await' as identifier inside an async function"), this.yieldPos = I, this.awaitPos = g, this.awaitIdentPos = f, this.parseSubscriptAsyncArrow(n, t, F, o);
+      return this.checkPatternErrors(y, !1), this.checkYieldAwaitInDefaultParams(), this.awaitIdentPos > 0 && this.raise(this.awaitIdentPos, "Cannot use 'await' as identifier inside an async function"), this.yieldPos = I, this.awaitPos = g, this.awaitIdentPos = f, this.parseSubscriptAsyncArrow(n, t, C, o);
     this.checkExpressionErrors(y, !0), this.yieldPos = I || this.yieldPos, this.awaitPos = g || this.awaitPos, this.awaitIdentPos = f || this.awaitIdentPos;
     var k = this.startNodeAt(n, t);
-    k.callee = e, k.arguments = F, l && (k.optional = h), e = this.finishNode(k, "CallExpression");
+    k.callee = e, k.arguments = C, l && (k.optional = h), e = this.finishNode(k, "CallExpression");
   } else if (this.type === s.backQuote) {
     (h || a) && this.raise(this.start, "Optional chaining cannot appear in the tag of tagged template expressions");
     var B = this.startNodeAt(n, t);
@@ -10261,10 +10315,10 @@ j.parseParenAndDistinguishExpression = function(e, n) {
         break;
       } else
         h.push(this.parseMaybeAssign(!1, y, this.parseParenItem));
-    var F = this.lastTokEnd, k = this.lastTokEndLoc;
+    var C = this.lastTokEnd, k = this.lastTokEndLoc;
     if (this.expect(s.parenR), e && this.shouldParseArrow(h) && this.eat(s.arrow))
       return this.checkPatternErrors(y, !1), this.checkYieldAwaitInDefaultParams(), this.yieldPos = I, this.awaitPos = g, this.parseParenArrowList(t, i, h, n);
-    (!h.length || b) && this.unexpected(this.lastTokStart), f && this.unexpected(f), this.checkExpressionErrors(y, !0), this.yieldPos = I || this.yieldPos, this.awaitPos = g || this.awaitPos, h.length > 1 ? (r = this.startNodeAt(o, l), r.expressions = h, this.finishNodeAt(r, "SequenceExpression", F, k)) : r = h[0];
+    (!h.length || b) && this.unexpected(this.lastTokStart), f && this.unexpected(f), this.checkExpressionErrors(y, !0), this.yieldPos = I || this.yieldPos, this.awaitPos = g || this.awaitPos, h.length > 1 ? (r = this.startNodeAt(o, l), r.expressions = h, this.finishNodeAt(r, "SequenceExpression", C, k)) : r = h[0];
   } else
     r = this.parseParenExpression();
   if (this.options.preserveParens) {
@@ -10364,7 +10418,7 @@ j.initFunction = function(e) {
 };
 j.parseMethod = function(e, n, t) {
   var i = this.startNode(), r = this.yieldPos, a = this.awaitPos, o = this.awaitIdentPos;
-  return this.initFunction(i), this.options.ecmaVersion >= 6 && (i.generator = e), this.options.ecmaVersion >= 8 && (i.async = !!n), this.yieldPos = 0, this.awaitPos = 0, this.awaitIdentPos = 0, this.enterScope(vn(n, i.generator) | qe | (t ? Yn : 0)), this.expect(s.parenL), i.params = this.parseBindingList(s.parenR, !1, this.options.ecmaVersion >= 8), this.checkYieldAwaitInDefaultParams(), this.parseFunctionBody(i, !1, !0, !1), this.yieldPos = r, this.awaitPos = a, this.awaitIdentPos = o, this.finishNode(i, "FunctionExpression");
+  return this.initFunction(i), this.options.ecmaVersion >= 6 && (i.generator = e), this.options.ecmaVersion >= 8 && (i.async = !!n), this.yieldPos = 0, this.awaitPos = 0, this.awaitIdentPos = 0, this.enterScope(vn(n, i.generator) | He | (t ? Yn : 0)), this.expect(s.parenL), i.params = this.parseBindingList(s.parenR, !1, this.options.ecmaVersion >= 8), this.checkYieldAwaitInDefaultParams(), this.parseFunctionBody(i, !1, !0, !1), this.yieldPos = r, this.awaitPos = a, this.awaitIdentPos = o, this.finishNode(i, "FunctionExpression");
 };
 j.parseArrowExpression = function(e, n, t, i) {
   var r = this.yieldPos, a = this.awaitPos, o = this.awaitIdentPos;
@@ -10409,7 +10463,7 @@ j.parseExprList = function(e, n, t, i) {
 };
 j.checkUnreserved = function(e) {
   var n = e.start, t = e.end, i = e.name;
-  if (this.inGenerator && i === "yield" && this.raiseRecoverable(n, "Cannot use 'yield' as identifier inside a generator"), this.inAsync && i === "await" && this.raiseRecoverable(n, "Cannot use 'await' as identifier inside an async function"), !(this.currentThisScope().flags & He) && i === "arguments" && this.raiseRecoverable(n, "Cannot use 'arguments' in class field initializer"), this.inClassStaticBlock && (i === "arguments" || i === "await") && this.raise(n, "Cannot use " + i + " in class static initialization block"), this.keywords.test(i) && this.raise(n, "Unexpected keyword '" + i + "'"), !(this.options.ecmaVersion < 6 && this.input.slice(n, t).indexOf("\\") !== -1)) {
+  if (this.inGenerator && i === "yield" && this.raiseRecoverable(n, "Cannot use 'yield' as identifier inside a generator"), this.inAsync && i === "await" && this.raiseRecoverable(n, "Cannot use 'await' as identifier inside an async function"), !(this.currentThisScope().flags & qe) && i === "arguments" && this.raiseRecoverable(n, "Cannot use 'arguments' in class field initializer"), this.inClassStaticBlock && (i === "arguments" || i === "await") && this.raise(n, "Cannot use " + i + " in class static initialization block"), this.keywords.test(i) && this.raise(n, "Unexpected keyword '" + i + "'"), !(this.options.ecmaVersion < 6 && this.input.slice(n, t).indexOf("\\") !== -1)) {
     var r = this.strict ? this.reservedWordsStrict : this.reservedWords;
     r.test(i) && (!this.inAsync && i === "await" && this.raiseRecoverable(n, "Cannot use keyword 'await' outside an async function"), this.raiseRecoverable(n, "The keyword '" + i + "' is reserved"));
   }
@@ -10468,7 +10522,7 @@ ze.declareName = function(e, n, t) {
   } else if (n === Jn) {
     var a = this.currentScope();
     a.lexical.push(e);
-  } else if (n === Hn) {
+  } else if (n === qn) {
     var o = this.currentScope();
     this.treatFunctionsAsVar ? i = o.lexical.indexOf(e) > -1 : i = o.lexical.indexOf(e) > -1 || o.var.indexOf(e) > -1, o.functions.push(e);
   } else
@@ -10478,7 +10532,7 @@ ze.declareName = function(e, n, t) {
         i = !0;
         break;
       }
-      if (h.var.push(e), this.inModule && h.flags & Ae && delete this.undefinedExports[e], h.flags & He)
+      if (h.var.push(e), this.inModule && h.flags & Ae && delete this.undefinedExports[e], h.flags & qe)
         break;
     }
   i && this.raiseRecoverable(t, "Identifier '" + e + "' has already been declared");
@@ -10492,14 +10546,14 @@ ze.currentScope = function() {
 ze.currentVarScope = function() {
   for (var e = this.scopeStack.length - 1; ; e--) {
     var n = this.scopeStack[e];
-    if (n.flags & (He | Ge | Ke))
+    if (n.flags & (qe | Ge | Ke))
       return n;
   }
 };
 ze.currentThisScope = function() {
   for (var e = this.scopeStack.length - 1; ; e--) {
     var n = this.scopeStack[e];
-    if (n.flags & (He | Ge | Ke) && !(n.flags & wn))
+    if (n.flags & (qe | Ge | Ke) && !(n.flags & wn))
       return n;
   }
 };
@@ -10560,8 +10614,8 @@ function br(e) {
   };
   n.nonBinary.Script_Extensions = n.nonBinary.Script, n.nonBinary.gc = n.nonBinary.General_Category, n.nonBinary.sc = n.nonBinary.Script, n.nonBinary.scx = n.nonBinary.Script_Extensions;
 }
-for (var tn = 0, Fn = [9, 10, 11, 12, 13, 14]; tn < Fn.length; tn += 1) {
-  var kr = Fn[tn];
+for (var tn = 0, Cn = [9, 10, 11, 12, 13, 14]; tn < Cn.length; tn += 1) {
+  var kr = Cn[tn];
   br(kr);
 }
 var L = ie.prototype, Xe = function(n, t) {
@@ -11901,16 +11955,16 @@ W.readWord = function() {
   var e = this.readWord1(), n = s.name;
   return this.keywords.test(e) && (n = bn[e]), this.finishToken(n, e);
 };
-var Fr = "8.17.0";
+var Cr = "8.17.0";
 ie.acorn = {
   Parser: ie,
-  version: Fr,
+  version: Cr,
   defaultOptions: dn,
   Position: Ve,
   SourceLocation: Ye,
   getLineInfo: Wn,
   Node: Qe,
-  TokenType: q,
+  TokenType: H,
   tokTypes: s,
   keywordTypes: bn,
   TokContext: ge,
@@ -11923,8 +11977,8 @@ ie.acorn = {
   lineBreakG: Qi,
   nonASCIIwhitespace: Un
 };
-const Cr = new Float64Array(1);
-new Uint32Array(Cr.buffer);
+const Fr = new Float64Array(1);
+new Uint32Array(Fr.buffer);
 const Br = 'repair ["name"|id ...]', Pr = 'estimate [all|"name"|id ...] [walls <n>] [infill <%>] [layer <mm>] [top <n>] [bottom <n>] [density <g/cm³>]', Y = (e, n, t, i, r) => ({ id: e, title: { en: n, de: t }, group: i, source: r.replace(/;\s*/g, `;
 `).replace(/,\s*(?=(?:box|cylinder|sphere|move|rotate|scale|union|subtract|intersect|repeat)\()/g, `,
   `).trim() + `
@@ -12097,7 +12151,7 @@ jscad primitives booleans transforms extrusions hulls geometries geom2 geom3 cub
   const n = e.map((l) => l[0]), t = e.map((l) => l[1]), i = Math.max(...n) - Math.min(...n), r = Math.max(...t) - Math.min(...t), a = (Math.max(...t) + Math.min(...t)) / 2, o = Math.max(i, r);
   return e.map(([l, h]) => [l / o, (h - a) / o]).reverse();
 })();
-const d = (e, n, t = {}) => ({ name: e, kind: n, ...t }), Re = (e) => d(e, "point", { optional: !0, plane: "XY" }), Cn = [
+const d = (e, n, t = {}) => ({ name: e, kind: n, ...t }), Re = (e) => d(e, "point", { optional: !0, plane: "XY" }), Fn = [
   { name: "help", aliases: ["?"], description: "Command help", usage: "help [command]", category: "terminal", editsModel: !1, arguments: [d("command", "command", { optional: !0 })], headless: !0 },
   { name: "list", aliases: ["ls"], description: "List objects and sketches", usage: "list", category: "terminal", editsModel: !1, arguments: [], headless: !0 },
   { name: "clear", aliases: ["cls"], description: "Clear the terminal transcript", usage: "clear", category: "terminal", editsModel: !1, arguments: [] },
@@ -12215,7 +12269,7 @@ const d = (e, n, t = {}) => ({ name: e, kind: n, ...t }), Re = (e) => d(e, "poin
   { command: "revolve", label: "Revolve", alias: "shaft sweep" },
   { command: "mirror", label: "Mirror body", alias: "reflect symmetry", requires: "canWrapBody" },
   { command: "edit-mirror", label: "Edit mirror", requires: "canEditMirror" },
-  { command: "pattern", label: "Pattern body", alias: "linear circular repeat bolt circle", requires: "canWrapBody" },
+  { command: "pattern", label: "Pattern body", alias: "linear circular repeat bolt circle curve path along line", requires: "canWrapBody" },
   { command: "edit-pattern", label: "Edit pattern", requires: "canEditPattern" },
   { command: "import-step", label: "Import STEP as exact bodies", alias: "step stp B-rep exact import" },
   { command: "import-freecad", label: "Import FreeCAD file", alias: "FreeCAD FCStd PartDesign import" },
@@ -12311,21 +12365,25 @@ const d = (e, n, t = {}) => ({ name: e, kind: n, ...t }), Re = (e) => d(e, "poin
   { command: "back", label: "Back view" },
   { command: "left", label: "Left view" },
   { command: "bottom", label: "Bottom view" },
+  { command: "views", label: "Views and display", alias: "saved named view scene wireframe x-ray transparent shaded style" },
+  { command: "hide-body", label: "Hide", alias: "invisible visibility body", requires: "canDelete" },
+  { command: "isolate-body", label: "Show only this", alias: "isolate hide others solo", requires: "canDelete" },
+  { command: "show-all", label: "Show all", alias: "unhide reveal visible bodies", requires: "hasBodies" },
   { command: "projection", label: "Toggle projection", alias: "perspective orthographic" },
   { command: "workplane", label: "Show workplane" },
   { command: "objects", label: "Objects" },
   { command: "properties", label: "Properties" },
   { command: "readout", label: "Show on-canvas parameters", alias: "transform values XYZ" },
   { command: "export", label: "Export geometry", alias: "STL 3MF", requires: "canExport" }
-], Mr = { undo: ["u"], redo: ["re"], delete: ["erase", "del"], duplicate: ["dup"], fit: ["zoom"], union: ["join"] }, Lr = { mirror: "feature", pattern: "feature", revolve: "feature", manufacturing: "analysis", interference: "analysis", "measure-mesh": "analysis", "section-probe": "analysis", "parameter-sweep": "analysis", "revision-diff": "analysis", "surface-blends": "analysis", "step-evidence": "analysis", "split-body": "feature", "split-by-body": "feature", "subtract-keep": "feature", "edit-split": "feature", "repair-mesh": "feature", "lay-flat": "transform", "fit-bed": "feature", "print-estimate": "analysis", undo: "history", redo: "history", copy: "edit", cut: "edit", paste: "edit", duplicate: "edit", delete: "edit", drop: "transform", union: "boolean", subtract: "boolean", intersect: "boolean", "select-all": "selection", deselect: "selection", fit: "view", home: "view", top: "view", front: "view", right: "view", back: "view", left: "view", bottom: "view", projection: "view", workplane: "view" }, Rr = /* @__PURE__ */ new Set(["undo", "redo", "duplicate", "delete", "union", "subtract", "intersect", "select-all", "deselect", "drop", "mirror", "pattern", "revolve"]), Ir = /* @__PURE__ */ new Set(["undo", "redo", "cut", "paste", "duplicate", "delete", "drop", "union", "subtract", "intersect", "mirror", "pattern", "revolve"]), Fe = d("targets", "bodies", { optional: !0, repeated: !0 }), Pn = {
-  union: { usage: 'union [all|"name"|id ...]', arguments: [Fe] },
-  subtract: { usage: 'subtract ["base" "tool" ...] [--keep-tool]', arguments: [Fe] },
-  intersect: { usage: 'intersect [all|"name"|id ...] [--keep-tool]', arguments: [Fe] },
-  delete: { usage: 'delete [all|"name"|id ...]', arguments: [Fe] },
-  duplicate: { usage: 'duplicate [all|"name"|id ...]', arguments: [Fe] },
-  drop: { usage: 'drop [all|"name"|id ...]', arguments: [Fe] },
+], Mr = { undo: ["u"], redo: ["re"], delete: ["erase", "del"], duplicate: ["dup"], fit: ["zoom"], union: ["join"] }, Lr = { mirror: "feature", pattern: "feature", revolve: "feature", manufacturing: "analysis", interference: "analysis", "measure-mesh": "analysis", "section-probe": "analysis", "parameter-sweep": "analysis", "revision-diff": "analysis", "surface-blends": "analysis", "step-evidence": "analysis", "split-body": "feature", "split-by-body": "feature", "subtract-keep": "feature", "edit-split": "feature", "repair-mesh": "feature", "lay-flat": "transform", "fit-bed": "feature", "print-estimate": "analysis", undo: "history", redo: "history", copy: "edit", cut: "edit", paste: "edit", duplicate: "edit", delete: "edit", drop: "transform", union: "boolean", subtract: "boolean", intersect: "boolean", "select-all": "selection", deselect: "selection", fit: "view", home: "view", top: "view", front: "view", right: "view", back: "view", left: "view", bottom: "view", projection: "view", workplane: "view" }, Rr = /* @__PURE__ */ new Set(["undo", "redo", "duplicate", "delete", "union", "subtract", "intersect", "select-all", "deselect", "drop", "mirror", "pattern", "revolve"]), Ir = /* @__PURE__ */ new Set(["undo", "redo", "cut", "paste", "duplicate", "delete", "drop", "union", "subtract", "intersect", "mirror", "pattern", "revolve"]), Ce = d("targets", "bodies", { optional: !0, repeated: !0 }), Pn = {
+  union: { usage: 'union [all|"name"|id ...]', arguments: [Ce] },
+  subtract: { usage: 'subtract ["base" "tool" ...] [--keep-tool]', arguments: [Ce] },
+  intersect: { usage: 'intersect [all|"name"|id ...] [--keep-tool]', arguments: [Ce] },
+  delete: { usage: 'delete [all|"name"|id ...]', arguments: [Ce] },
+  duplicate: { usage: 'duplicate [all|"name"|id ...]', arguments: [Ce] },
+  drop: { usage: 'drop [all|"name"|id ...]', arguments: [Ce] },
   mirror: { usage: 'mirror ["name"|id] <yz|xz|xy> [offset]', arguments: [d("target", "bodies", { optional: !0 }), d("plane", "keyword", { values: ["yz", "xz", "xy"] }), d("offset", "number", { optional: !0, min: -1e5, max: 1e5 })] },
-  pattern: { usage: 'pattern ["name"|id] linear <x|y|z> <count> <spacing> | pattern ["name"|id] circular <x|y|z> <count> [sweep <deg>] [center <a>,<b>]', arguments: [d("target", "bodies", { optional: !0 }), d("mode", "keyword", { values: ["linear", "circular"] }), d("axis", "keyword", { values: ["x", "y", "z"] }), d("count", "number", { min: 2, max: 64 }), d("options", "keyword", { optional: !0, repeated: !0 })] },
+  pattern: { usage: 'pattern ["name"|id] linear <x|y|z> <count> <spacing> | pattern ["name"|id] circular <x|y|z> <count> [sweep <deg>] [center <a>,<b>] | pattern ["name"|id] path <"line"> <count> [spacing <mm>] [start <mm>] [reverse] [upright]', arguments: [d("target", "bodies", { optional: !0 }), d("mode", "keyword", { values: ["linear", "circular", "path"] }), d("axis", "keyword", { values: ["x", "y", "z"] }), d("count", "number", { min: 2, max: 64 }), d("options", "keyword", { optional: !0, repeated: !0 })] },
   revolve: { usage: 'revolve <sketch ID or "name"> [angle] [axis <offset>]', arguments: [d("sketch", "sketch"), d("angle", "number", { optional: !0, min: -360, max: 360 }), d("axis", "keyword", { optional: !0, values: ["axis"] })] }
 }, Nr = /* @__PURE__ */ new Set(["terminal", "code-workspace", "kcad-workspace", "licences", "connect-agent", "first-steps"]), yt = (e) => {
   Object.freeze(e);
@@ -12340,11 +12398,11 @@ const d = (e, n, t = {}) => ({ name: e, kind: n, ...t }), Re = (e) => d(e, "poin
   return { label: t.label, order: n, ...t.alias ? { keywords: t.alias } : {}, ...Bn[e] ? { otherNames: Bn[e] } : {}, ...t.requires ? { requires: t.requires } : {} };
 };
 yt([
-  ...Cn.map(({ headless: e, ...n }) => {
+  ...Fn.map(({ headless: e, ...n }) => {
     const t = Mn(n.name);
     return { ...n, headless: !!e, terminal: !0, editorBridge: !1, ...t ? { palette: t } : {} };
   }),
-  ...un.filter((e) => !Cn.some((n) => n.name === e.command)).map(({ command: e, label: n }) => {
+  ...un.filter((e) => !Fn.some((n) => n.name === e.command)).map(({ command: e, label: n }) => {
     const t = Mn(e);
     return { name: e, aliases: Mr[e] ?? [], description: n, usage: Pn[e]?.usage ?? e, category: Lr[e] ?? "panel", editsModel: Ir.has(e), arguments: Pn[e]?.arguments ?? [], headless: Rr.has(e), terminal: !Nr.has(e), editorBridge: !0, palette: t };
   })
@@ -12455,10 +12513,10 @@ function Or(e, n, t) {
   const o = ne(r.axis.direction), l = r.axis.origin, h = ne(a.normal), u = M(o, h);
   if (Math.abs(u) < 1e-9 || Math.abs(u) > 1 - 1e-12)
     return;
-  const b = O(l, o, M($(a.point, l), h) / u), y = ne(O(o, h, -u)), I = se(h, y), g = r.radius, f = { center: b, U: y.map((k) => k * g / Math.abs(u)), V: I.map((k) => k * g), normal: h }, F = Math.max(1, g / Math.abs(u));
+  const b = O(l, o, M($(a.point, l), h) / u), y = ne(O(o, h, -u)), I = se(h, y), g = r.radius, f = { center: b, U: y.map((k) => k * g / Math.abs(u)), V: I.map((k) => k * g), normal: h }, C = Math.max(1, g / Math.abs(u));
   for (let k = 0; k < t.length; k += 3) {
     const B = [t[k], t[k + 1], t[k + 2]], G = gn(f, Dn(f, B));
-    if (Math.hypot(...$(B, G)) > 1e-6 * F)
+    if (Math.hypot(...$(B, G)) > 1e-6 * C)
       return;
   }
   return f;
@@ -12491,13 +12549,13 @@ function Xr(e, n) {
     return;
   const I = O(r, b, -h / y);
   M($(r, I), b) < 0 && (b = b.map((m) => -m));
-  const g = M($(r, I), i) >= 0 ? i : i.map((m) => -m), f = Math.acos(Math.min(1, Math.abs(M(b, g)))), F = ne(Math.abs(g[0]) < 0.9 ? se(g, [1, 0, 0]) : se(g, [0, 1, 0])), k = se(g, F), B = M(F, n.d), G = M(k, n.d), N = Math.hypot(B, G);
+  const g = M($(r, I), i) >= 0 ? i : i.map((m) => -m), f = Math.acos(Math.min(1, Math.abs(M(b, g)))), C = ne(Math.abs(g[0]) < 0.9 ? se(g, [1, 0, 0]) : se(g, [0, 1, 0])), k = se(g, C), B = M(C, n.d), G = M(k, n.d), N = Math.hypot(B, G);
   if (N < 1e-12)
     return;
-  const C = Math.tan(f) * M(g, n.d) / N;
-  if (Math.abs(C) > 1)
+  const F = Math.tan(f) * M(g, n.d) / N;
+  if (Math.abs(F) > 1)
     return;
-  const E = Math.atan2(G, B), K = Math.acos(C), x = (m) => ne(O(g.map((p) => p * Math.cos(f)), O(F.map((p) => p * Math.cos(m)), k, Math.sin(m)), Math.sin(f))), c = [x(E + K), x(E - K)];
+  const E = Math.atan2(G, B), K = Math.acos(F), x = (m) => ne(O(g.map((p) => p * Math.cos(f)), O(C.map((p) => p * Math.cos(m)), k, Math.sin(m)), Math.sin(f))), c = [x(E + K), x(E - K)];
   return { snap: (m) => {
     const p = $(m, I);
     let w = c[0], D = 1 / 0;
@@ -12510,24 +12568,24 @@ function Xr(e, n) {
 }
 function Yr(e, n, t) {
   const i = e.axis.origin, r = ne(e.axis.direction), a = e.radius, o = e.point, l = e.normal, h = [O(o, l, -a), O(o, l, a)].map((g) => {
-    const f = $(g, i), F = M(f, r), k = Math.hypot(...O(f, r, -F)), B = t.reduce((G, N) => {
-      const C = $(N, i), E = M(C, r), K = Math.hypot(...O(C, r, -E));
-      return G + Math.abs(Math.hypot(K - k, E - F) - a);
+    const f = $(g, i), C = M(f, r), k = Math.hypot(...O(f, r, -C)), B = t.reduce((G, N) => {
+      const F = $(N, i), E = M(F, r), K = Math.hypot(...O(F, r, -E));
+      return G + Math.abs(Math.hypot(K - k, E - C) - a);
     }, 0);
-    return { h: F, R: k, error: B };
+    return { h: C, R: k, error: B };
   }).sort((g, f) => g.error - f.error), { h: u, R: b } = h[0];
   if (!(b > 1e-9))
     return;
   const y = (g) => {
-    const f = $(g, i), F = O(f, r, -M(f, r)), k = Math.hypot(...F), B = k > 1e-12 ? F.map((G) => G / k) : ne(Math.abs(r[0]) < 0.9 ? se(r, [1, 0, 0]) : se(r, [0, 1, 0]));
+    const f = $(g, i), C = O(f, r, -M(f, r)), k = Math.hypot(...C), B = k > 1e-12 ? C.map((G) => G / k) : ne(Math.abs(r[0]) < 0.9 ? se(r, [1, 0, 0]) : se(r, [0, 1, 0]));
     return { u: B, c: O(O(i, r, u), B, b) };
   }, I = Math.abs(M(r, n.d)) > 1 - 1e-9;
   return {
     snap: (g) => {
-      const { u: f, c: F } = y(g), k = $(g, F), B = M(n.d, r), G = [], N = O(f.map((D) => D * B), r, -M(n.d, f)), C = Math.hypot(...N);
-      if (C > 1e-12) {
-        const D = N.map((T) => T / C);
-        G.push(O(F, D, M(k, D) >= 0 ? a : -a));
+      const { u: f, c: C } = y(g), k = $(g, C), B = M(n.d, r), G = [], N = O(f.map((D) => D * B), r, -M(n.d, f)), F = Math.hypot(...N);
+      if (F > 1e-12) {
+        const D = N.map((T) => T / F);
+        G.push(O(C, D, M(k, D) >= 0 ? a : -a));
       }
       const E = M(k, f) / a, K = M(k, r) / a, x = ne(Math.abs(r[0]) < 0.9 ? se(r, [1, 0, 0]) : se(r, [0, 1, 0])), c = se(r, x), m = M(n.d, x), p = M(n.d, c), w = Math.hypot(m, p);
       if (Math.abs(E) > 1e-12 && w > 1e-12) {
@@ -12542,90 +12600,90 @@ function Yr(e, n, t) {
       }
       if (!G.length) {
         const D = O(k, se(f, r), -M(k, se(f, r))), T = Math.hypot(...D) || 1;
-        return O(F, D, a / T);
+        return O(C, D, a / T);
       }
       return G.reduce((D, T) => Math.hypot(...$(T, g)) < Math.hypot(...$(D, g)) ? T : D);
     },
     // Seen along the axis, the outlines are the circles of radius R ± r.
     circle: I ? (g) => {
-      const { u: f } = y(g), F = $(g, i), k = Math.hypot(...O(F, r, -M(F, r))), B = O(i, r, M(F, r));
+      const { u: f } = y(g), C = $(g, i), k = Math.hypot(...O(C, r, -M(C, r))), B = O(i, r, M(C, r));
       return Math.abs(k - (b + a)) < Math.abs(k - (b - a)) || b - a <= 1e-9 ? pn(B, b + a, r, O(B, f, 1)) : pn(B, b - a, r, O(B, f, 1));
     } : void 0
   };
 }
-function qr(e, n, t, i) {
-  const r = [], { faces: a } = e, o = (f, F) => [f[3 * F], f[3 * F + 1], f[3 * F + 2]];
+function Hr(e, n, t, i) {
+  const r = [], { faces: a } = e, o = (f, C) => [f[3 * C], f[3 * C + 1], f[3 * C + 2]];
   for (const f of e.edges) {
-    const F = f.points.length / 3;
-    if (F < 2)
+    const C = f.points.length / 3;
+    if (C < 2)
       continue;
     if (f.faces.length === 2) {
-      const [C, E] = f.faces.map((K) => a[K]);
-      if (C && E && C.surface === "plane" && E.surface === "plane" && M(C.normal, E.normal) > 1 - 1e-9 && Math.abs(M($(C.point, E.point), C.normal)) < 1e-6)
+      const [F, E] = f.faces.map((K) => a[K]);
+      if (F && E && F.surface === "plane" && E.surface === "plane" && M(F.normal, E.normal) > 1 - 1e-9 && Math.abs(M($(F.point, E.point), F.normal)) < 1e-6)
         continue;
     }
-    const k = o(f.points, 0), B = o(f.points, F - 1), G = new Set(f.faces.map((C) => Ce(n, C)));
+    const k = o(f.points, 0), B = o(f.points, C - 1), G = new Set(f.faces.map((F) => Fe(n, F)));
     if (f.curve === "line") {
       r.push({ body: n, bounds: G, points: [k, B], line: [k, B] });
       continue;
     }
     let N;
     if (f.circle && f.circle.radius > 0 ? N = pn(f.circle.center, f.circle.radius, f.circle.axis, k) : f.curve === "ellipse" && (N = Or(a, f.faces, f.points)), N) {
-      const C = _r(N, f.points, f.closed, t);
+      const F = _r(N, f.points, f.closed, t);
       if (f.circle && !f.closed) {
-        const E = Math.sign(C.angles[1] - C.angles[0]) || 1;
-        C.angles = zt(E * Math.min(2 * Math.PI, f.length / f.circle.radius), C.U, C.V, t);
+        const E = Math.sign(F.angles[1] - F.angles[0]) || 1;
+        F.angles = zt(E * Math.min(2 * Math.PI, f.length / f.circle.radius), F.U, F.V, t);
       }
-      r.push({ body: n, bounds: G, points: C.angles.map((E) => gn(C, E)), conic: C });
+      r.push({ body: n, bounds: G, points: F.angles.map((E) => gn(F, E)), conic: F });
       continue;
     }
-    r.push({ body: n, bounds: G, points: Array.from({ length: F }, (C, E) => o(f.points, E)) });
+    r.push({ body: n, bounds: G, points: Array.from({ length: C }, (F, E) => o(f.points, E)) });
   }
   const { positions: l } = e.mesh, { normals: h, pairs: u } = xt(e), b = (f) => [l[3 * f], l[3 * f + 1], l[3 * f + 2]], y = (f) => h[3 * f] * t.d[0] + h[3 * f + 1] * t.d[1] + h[3 * f + 2] * t.d[2] > 1e-9, I = /* @__PURE__ */ new Map();
   for (let f = 0; f < u.length; f += 5) {
     if (y(u[f + 3]) === y(u[f + 4]))
       continue;
-    const F = u[f + 2], k = I.get(F), B = [u[f], u[f + 1]];
-    k ? k.push(B) : I.set(F, [B]);
+    const C = u[f + 2], k = I.get(C), B = [u[f], u[f + 1]];
+    k ? k.push(B) : I.set(C, [B]);
   }
   const g = /* @__PURE__ */ new Map();
   for (const f of e.edges)
-    for (const F of f.faces) {
-      let k = g.get(F);
-      k || g.set(F, k = /* @__PURE__ */ new Set([Ce(n, F)]));
+    for (const C of f.faces) {
+      let k = g.get(C);
+      k || g.set(C, k = /* @__PURE__ */ new Set([Fe(n, C)]));
       for (const B of f.faces)
-        k.add(Ce(n, B));
+        k.add(Fe(n, B));
     }
-  for (const [f, F] of I) {
+  for (const [f, C] of I) {
     const k = a[f], B = k.surface === "cylinder" || k.surface === "cone" ? void 0 : g.get(f);
     let G;
     if (k.surface === "cylinder" && k.axis && k.radius) {
-      const C = k.axis.origin, E = ne(k.axis.direction), K = se(E, t.d), x = Math.hypot(...K);
+      const F = k.axis.origin, E = ne(k.axis.direction), K = se(E, t.d), x = Math.hypot(...K);
       if (x < 1e-9)
         continue;
       const c = K.map((p) => p / x), m = k.radius;
       G = { snap: (p) => {
-        const w = M($(p, C), E), D = O(C, E, w);
+        const w = M($(p, F), E), D = O(F, E, w);
         return O(D, c, M($(p, D), c) >= 0 ? m : -m);
       } };
     } else if (k.surface === "sphere" && k.axis && k.radius) {
-      const C = k.axis.origin, E = k.radius, K = ne(t.u), x = ne(t.v), c = { center: [...C], U: K.map((m) => m * E), V: x.map((m) => m * E), normal: se(K, x), radius: E };
+      const F = k.axis.origin, E = k.radius, K = ne(t.u), x = ne(t.v), c = { center: [...F], U: K.map((m) => m * E), V: x.map((m) => m * E), normal: se(K, x), radius: E };
       G = { snap: (m) => {
-        const p = $(m, C), w = M(p, K), D = M(p, x), T = Math.hypot(w, D) || 1;
-        return O(O(C, K, E * w / T), x, E * D / T);
+        const p = $(m, F), w = M(p, K), D = M(p, x), T = Math.hypot(w, D) || 1;
+        return O(O(F, K, E * w / T), x, E * D / T);
       }, circle: () => c };
     } else if (k.surface === "cone" && k.axis)
       G = Xr(k, t);
     else if (k.surface === "torus" && k.axis && k.radius) {
-      const C = /* @__PURE__ */ new Set();
-      for (const [E, K] of F)
-        C.add(E), C.add(K);
-      G = Yr(k, t, [...C].slice(0, 24).map(b));
+      const F = /* @__PURE__ */ new Set();
+      for (const [E, K] of C)
+        F.add(E), F.add(K);
+      G = Yr(k, t, [...F].slice(0, 24).map(b));
     }
     G || (i.tessellated += 1);
-    const N = G ? Ce(n, f) : void 0;
-    for (const C of Hr(F)) {
-      const E = C.map((x) => G ? G.snap(b(x)) : b(x)), K = G?.circle?.(E[0]);
+    const N = G ? Fe(n, f) : void 0;
+    for (const F of qr(C)) {
+      const E = F.map((x) => G ? G.snap(b(x)) : b(x)), K = G?.circle?.(E[0]);
       if (K) {
         const x = E.map((c) => Dn(K, c));
         for (let c = 1; c < x.length; c++) {
@@ -12641,7 +12699,7 @@ function qr(e, n, t, i) {
   }
   return r;
 }
-function Hr(e) {
+function qr(e) {
   const n = /* @__PURE__ */ new Map();
   for (const [o, l] of e)
     for (const [h, u] of [[o, l], [l, o]]) {
@@ -12679,7 +12737,7 @@ function Jr(e, n, t) {
   }
   return i;
 }
-const Ce = (e, n) => e * 1048576 + n;
+const Fe = (e, n) => e * 1048576 + n;
 function Qr(e, n, t) {
   const { indices: i, faceOf: r } = e.mesh, { boundary: a, across: o } = xt(e);
   return { positions: e.mesh.positions, indices: i, faceOf: r, margin: (l, h, u) => a[3 * l + h] === 0 ? 0 : a[3 * l + h] === 1 || !u ? n : t, across: (l, h) => o[3 * l + h] };
@@ -12691,7 +12749,7 @@ function xt(e) {
     return n;
   const { positions: t, indices: i, faceOf: r } = e.mesh, a = i.length / 3, o = t.length / 3, l = new Float64Array(3 * a), h = new Uint8Array(3 * a), u = new Int32Array(3 * a).fill(-1), b = [], y = /* @__PURE__ */ new Map();
   for (let g = 0; g < a; g++) {
-    const f = 3 * i[3 * g], F = 3 * i[3 * g + 1], k = 3 * i[3 * g + 2], B = t[F] - t[f], G = t[F + 1] - t[f + 1], N = t[F + 2] - t[f + 2], C = t[k] - t[f], E = t[k + 1] - t[f + 1], K = t[k + 2] - t[f + 2], x = G * K - N * E, c = N * C - B * K, m = B * E - G * C, p = Math.hypot(x, c, m) || 1;
+    const f = 3 * i[3 * g], C = 3 * i[3 * g + 1], k = 3 * i[3 * g + 2], B = t[C] - t[f], G = t[C + 1] - t[f + 1], N = t[C + 2] - t[f + 2], F = t[k] - t[f], E = t[k + 1] - t[f + 1], K = t[k + 2] - t[f + 2], x = G * K - N * E, c = N * F - B * K, m = B * E - G * F, p = Math.hypot(x, c, m) || 1;
     l[3 * g] = x / p, l[3 * g + 1] = c / p, l[3 * g + 2] = m / p;
     for (let w = 0; w < 3; w++)
       y.set(i[3 * g + w] * o + i[3 * g + (w + 1) % 3], g);
@@ -12699,34 +12757,34 @@ function xt(e) {
   const I = e.faces.map((g) => g.surface !== "plane");
   for (let g = 0; g < a; g++)
     for (let f = 0; f < 3; f++) {
-      const F = i[3 * g + f], k = i[3 * g + (f + 1) % 3], B = y.get(k * o + F);
+      const C = i[3 * g + f], k = i[3 * g + (f + 1) % 3], B = y.get(k * o + C);
       if (B === void 0 || r[B] !== r[g]) {
         B !== void 0 && (u[3 * g + f] = r[B]), h[3 * g + f] = B !== void 0 && !I[r[g]] && !I[r[B]] ? 1 : 2;
         continue;
       }
-      F < k && I[r[g]] && b.push(F, k, r[g], g, B);
+      C < k && I[r[g]] && b.push(C, k, r[g], g, B);
     }
   return n = { normals: l, boundary: h, across: u, pairs: Uint32Array.from(b) }, Ln.set(e, n), n;
 }
 function Rn(e, n, t, i, r, a, o) {
-  const l = (N) => [M(N, t.u) - i[0], M(N, t.v) - i[1], M(N, t.d)], [h, u] = [Math.max(r[0], 1e-6), Math.max(r[1], 1e-6)], b = Array.from({ length: xe * xe }, () => []), y = (N, C) => Math.min(xe - 1, Math.max(0, Math.floor(N / C * xe)));
+  const l = (N) => [M(N, t.u) - i[0], M(N, t.v) - i[1], M(N, t.d)], [h, u] = [Math.max(r[0], 1e-6), Math.max(r[1], 1e-6)], b = Array.from({ length: xe * xe }, () => []), y = (N, F) => Math.min(xe - 1, Math.max(0, Math.floor(N / F * xe)));
   let I = 0, g = 0;
   const f = () => {
     if (++I > jr)
       throw mn();
   };
-  for (const [N, C] of n.entries()) {
-    const { positions: E, indices: K, faceOf: x } = C;
+  for (const [N, F] of n.entries()) {
+    const { positions: E, indices: K, faceOf: x } = F;
     for (let c = 0; c < K.length / 3; c++) {
       const [m, p, w] = [0, 1, 2].map((z) => l([E[3 * K[3 * c + z]], E[3 * K[3 * c + z] + 1], E[3 * K[3 * c + z] + 2]])), D = (p[0] - m[0]) * (w[1] - m[1]) - (p[1] - m[1]) * (w[0] - m[0]);
       if (Math.abs(D) < 1e-10)
         continue;
-      const T = (z, S) => Math.hypot(S[0] - z[0], S[1] - z[1]), A = (z, S, H, U) => {
-        const _ = C.margin?.(c, z, U) ?? 0;
-        return _ ? _ * T(S, H) / Math.abs(D) : 0;
+      const T = (z, S) => Math.hypot(S[0] - z[0], S[1] - z[1]), A = (z, S, q, U) => {
+        const _ = F.margin?.(c, z, U) ?? 0;
+        return _ ? _ * T(S, q) / Math.abs(D) : 0;
       }, P = (z) => {
-        const S = C.across?.(c, z) ?? -1;
-        return S < 0 ? -1 : Ce(N, S);
+        const S = F.across?.(c, z) ?? -1;
+        return S < 0 ? -1 : Fe(N, S);
       }, V = (z) => [A(1, p, w, z), A(2, w, m, z), A(0, m, p, z)], v = {
         a: m,
         b: p,
@@ -12741,18 +12799,18 @@ function Rn(e, n, t, i, r, a, o) {
         narrow: V(!1),
         across: [P(1), P(2), P(0)],
         stamp: -1,
-        owner: x ? Ce(N, x[c]) : -1
+        owner: x ? Fe(N, x[c]) : -1
       };
       for (let z = y(v.bottom, u); z <= y(v.top, u); z++)
         for (let S = y(v.left, h); S <= y(v.right, h); S++)
           f(), b[z * xe + S].push(v);
     }
   }
-  const F = (N, C, E, K) => {
+  const C = (N, F, E, K) => {
     const { a: x, b: c, c: m, det: p } = N, D = K?.has(N.owner) ? N.margin : K ? N.narrow.map((z, S) => K.has(N.across[S]) ? N.margin[S] : z) : N.narrow, T = (z) => {
-      const S = z[0] - x[0], H = z[1] - x[1], U = (S * (m[1] - x[1]) - H * (m[0] - x[0])) / p, _ = ((c[0] - x[0]) * H - (c[1] - x[1]) * S) / p;
+      const S = z[0] - x[0], q = z[1] - x[1], U = (S * (m[1] - x[1]) - q * (m[0] - x[0])) / p, _ = ((c[0] - x[0]) * q - (c[1] - x[1]) * S) / p;
       return [1 - U - _ - D[0], U - D[1], _ - D[2], x[2] + U * (c[2] - x[2]) + _ * (m[2] - x[2]) - z[2] - a];
-    }, A = T(C), P = T(E);
+    }, A = T(F), P = T(E);
     let V = 0, v = 1;
     for (let z = 0; z < 4; z++) {
       if (A[z] <= 0 && P[z] <= 0) {
@@ -12766,9 +12824,9 @@ function Rn(e, n, t, i, r, a, o) {
   }, k = [], B = /* @__PURE__ */ new Map();
   let G = 0;
   for (const N of e) {
-    const C = N.points.map(l), E = [];
-    for (let K = 0; K + 1 < C.length; K++) {
-      const x = C[K], c = C[K + 1], m = Math.hypot(c[0] - x[0], c[1] - x[1]);
+    const F = N.points.map(l), E = [];
+    for (let K = 0; K + 1 < F.length; K++) {
+      const x = F[K], c = F[K + 1], m = Math.hypot(c[0] - x[0], c[1] - x[1]);
       if (m < 1e-7)
         continue;
       const p = Math.min(x[2], c[2]) + a, w = [];
@@ -12783,7 +12841,7 @@ function Rn(e, n, t, i, r, a, o) {
               continue;
             if (++g > Zr)
               throw mn();
-            const de = F(ae, x, c, N.bounds);
+            const de = C(ae, x, c, N.bounds);
             if (de) {
               if (de[0] <= 1e-9 && de[1] >= 1 - 1e-9) {
                 D = !0;
@@ -12799,7 +12857,7 @@ function Rn(e, n, t, i, r, a, o) {
         continue;
       }
       w.sort((Z, J) => Z[0] - J[0]);
-      let H = 0;
+      let q = 0;
       const U = [], _ = (Z, J, ee) => {
         (J - Z) * m > 1e-7 && U.push({ candidate: N, chord: K, from: Z, to: J, hidden: ee });
       };
@@ -12808,9 +12866,9 @@ function Rn(e, n, t, i, r, a, o) {
         let ee = w[Z][1];
         for (; Z + 1 < w.length && w[Z + 1][0] <= ee + 1e-9; )
           ee = Math.max(ee, w[++Z][1]);
-        _(H, J, !1), _(J, ee, !0), H = ee;
+        _(q, J, !1), _(J, ee, !0), q = ee;
       }
-      _(H, 1, !1);
+      _(q, 1, !1);
       for (const Z of U)
         B.set(Z, (Z.to - Z.from) * m);
       E.push(...U);
@@ -12851,14 +12909,14 @@ function Nn(e, n, t, i, r) {
   for (const c of e) {
     const { candidate: m, chord: p, from: w, to: D } = c, { points: T, conic: A } = m, P = A ? M(A.normal, n.d) : 0;
     if (A && A.radius !== void 0 && Math.abs(P) > 1 - 1e-9) {
-      const S = A.angles[p], H = A.angles[p + 1], U = a(A.center), _ = Math.sign(P), Z = Math.atan2(M(A.U, n.v), M(A.U, n.u)), J = (de) => Z + _ * de, ee = J(S + (H - S) * w), ae = J(S + (H - S) * D);
+      const S = A.angles[p], q = A.angles[p + 1], U = a(A.center), _ = Math.sign(P), Z = Math.atan2(M(A.U, n.v), M(A.U, n.u)), J = (de) => Z + _ * de, ee = J(S + (q - S) * w), ae = J(S + (q - S) * D);
       l.push({ key: U.map((de) => Math.round(de / i)).join(",") + ":" + Math.round(A.radius / i), center: U, radius: A.radius, from: Math.min(ee, ae), to: Math.max(ee, ae), hidden: c.hidden });
       continue;
     }
     if (A && Math.abs(P) > 1e-6) {
       let S = h.get(A);
       if (S === void 0 && (S = Vr([M(A.U, n.u), M(A.U, n.v)], [M(A.V, n.u), M(A.V, n.v)]) ?? null, h.set(A, S)), S) {
-        const H = A.angles[p], U = A.angles[p + 1], _ = S.toT(H + (U - H) * w), Z = S.toT(H + (U - H) * D), J = a(A.center), ee = Math.hypot(...S.major), ae = J.map((de) => Math.round(de / i)).join(",") + ":" + S.major.map((de) => Math.round(de / i)).join(",") + ":" + Math.round(S.ratio * ee / i);
+        const q = A.angles[p], U = A.angles[p + 1], _ = S.toT(q + (U - q) * w), Z = S.toT(q + (U - q) * D), J = a(A.center), ee = Math.hypot(...S.major), ae = J.map((de) => Math.round(de / i)).join(",") + ":" + S.major.map((de) => Math.round(de / i)).join(",") + ":" + Math.round(S.ratio * ee / i);
         l.push({ key: ae, center: J, radius: ee, ellipse: { major: S.major, ratio: S.ratio }, from: Math.min(_, Z), to: Math.max(_, Z), hidden: c.hidden });
         continue;
       }
@@ -12905,10 +12963,10 @@ function Nn(e, n, t, i, r) {
   if (r)
     for (const c of o)
       c.hidden && g.push(...I(c));
-  const f = [], F = /* @__PURE__ */ new Map();
+  const f = [], C = /* @__PURE__ */ new Map();
   for (const c of l) {
-    const m = F.get(c.key);
-    m ? m.push(c) : F.set(c.key, [c]);
+    const m = C.get(c.key);
+    m ? m.push(c) : C.set(c.key, [c]);
   }
   const k = 2 * Math.PI, B = (c) => {
     const m = [];
@@ -12933,7 +12991,7 @@ function Nn(e, n, t, i, r) {
     }
     return m;
   }, N = [];
-  for (const c of F.values()) {
+  for (const c of C.values()) {
     const { center: m, radius: p, ellipse: w } = c[0], D = (P, V, v) => {
       w ? N.push({ center: m, major: w.major, ratio: w.ratio, start: P, sweep: V, hidden: v }) : f.push({ center: m, radius: p, start: P, sweep: V, hidden: v });
     }, T = G(c.filter((P) => !P.hidden).map((P) => [P.from, P.to]));
@@ -12946,10 +13004,10 @@ function Nn(e, n, t, i, r) {
       for (const [v, z] of In(P, V, A))
         (z - v) * p > i && D(v, z - v, !0);
   }
-  const C = [], E = [], K = [], x = /* @__PURE__ */ new Map();
+  const F = [], E = [], K = [], x = /* @__PURE__ */ new Map();
   for (const c of g) {
     if (c.piece.candidate.line) {
-      if (C.push(...c.a, ...c.b, c.hidden ? 1 : 0), !c.hidden) {
+      if (F.push(...c.a, ...c.b, c.hidden ? 1 : 0), !c.hidden) {
         const [p, w] = c.piece.candidate.line;
         E.push(c.piece.candidate.body, ...p, ...w, ...c.a, ...c.b);
       }
@@ -12974,7 +13032,7 @@ function Nn(e, n, t, i, r) {
     }
     p.push(m.at(-1)), c.points = p;
   }
-  return { segments: C, picks: E, lines: { arcs: f, polylines: K, ellipses: N } };
+  return { segments: F, picks: E, lines: { arcs: f, polylines: K, ellipses: N } };
 }
 function Dt(e, n) {
   const t = e.faces[n];
@@ -13024,22 +13082,22 @@ function ts(e, n) {
   }
   if (t.reduce((v, z) => v + (i.has(z.id) ? 0 : z.indices.length / 3), 0) > 1e5)
     throw mn();
-  const u = Math.max(1e-6, ...t.map((v) => i.get(v.id)?.tolerance ?? 0)), b = Math.max(...[0, 1, 2].map((v) => o[v] - a[v])), y = Math.max(2 * u, b * 1e-7, 1e-6), I = 2 * u, g = Math.max(1e-6, b * 1e-9), f = Math.max(1e-4, u * 0.5), F = /* @__PURE__ */ new Map(), k = t.map((v) => {
+  const u = Math.max(1e-6, ...t.map((v) => i.get(v.id)?.tolerance ?? 0)), b = Math.max(...[0, 1, 2].map((v) => o[v] - a[v])), y = Math.max(2 * u, b * 1e-7, 1e-6), I = 2 * u, g = Math.max(1e-6, b * 1e-9), f = Math.max(1e-4, u * 0.5), C = /* @__PURE__ */ new Map(), k = t.map((v) => {
     const z = i.get(v.id);
     return z ? Qr(z, g, I) : { positions: v.positions, indices: v.indices };
-  }), B = { tessellated: 0 }, G = (v, z) => t.flatMap((S, H) => {
+  }), B = { tessellated: 0 }, G = (v, z) => t.flatMap((S, q) => {
     const U = i.get(S.id);
     if (U)
-      return qr(U, H, v, z ? B : { tessellated: 0 });
-    let _ = F.get(S.id);
-    return _ || (_ = At(S), F.set(S.id, _)), Jr(_, H, v);
-  }), N = [0, 1, 2, 3, 4, 5, 6, 7].map((v) => [v & 1 ? o[0] : a[0], v & 2 ? o[1] : a[1], v & 4 ? o[2] : a[2]]), C = (v) => {
-    const z = N.map((H) => M(H, v.u)), S = N.map((H) => M(H, v.v));
+      return Hr(U, q, v, z ? B : { tessellated: 0 });
+    let _ = C.get(S.id);
+    return _ || (_ = At(S), C.set(S.id, _)), Jr(_, q, v);
+  }), N = [0, 1, 2, 3, 4, 5, 6, 7].map((v) => [v & 1 ? o[0] : a[0], v & 2 ? o[1] : a[1], v & 4 ? o[2] : a[2]]), F = (v) => {
+    const z = N.map((q) => M(q, v.u)), S = N.map((q) => M(q, v.v));
     return { offset: [Math.min(...z), Math.min(...S)], extent: [Math.max(...z) - Math.min(...z), Math.max(...S) - Math.min(...S)] };
   }, E = [], K = [], x = t.map((v) => i.get(v.id)), c = xn.map((v, z) => {
-    const S = Gr[z], { offset: H, extent: U } = C(S), _ = Rn(G(S, !0), k, S, H, U, y, 3 * I), Z = Nn(_, S, H, f, !0);
-    return E.push(Z.lines), K.push(es(x, S, H, Z.lines)), { view: v.view, width: U[0], height: U[1], segments: Float64Array.from(Z.segments), edgePicks: Float64Array.from(Z.picks) };
-  }), { offset: m, extent: p } = C(Ue), w = Nn(Rn(G(Ue, !1), k, Ue, m, p, y, 3 * I), Ue, m, f, !1), D = t.filter((v) => !i.has(v.id)).map((v) => {
+    const S = Gr[z], { offset: q, extent: U } = F(S), _ = Rn(G(S, !0), k, S, q, U, y, 3 * I), Z = Nn(_, S, q, f, !0);
+    return E.push(Z.lines), K.push(es(x, S, q, Z.lines)), { view: v.view, width: U[0], height: U[1], segments: Float64Array.from(Z.segments), edgePicks: Float64Array.from(Z.picks) };
+  }), { offset: m, extent: p } = F(Ue), w = Nn(Rn(G(Ue, !1), k, Ue, m, p, y, 3 * I), Ue, m, f, !1), D = t.filter((v) => !i.has(v.id)).map((v) => {
     const z = r.get(v.id);
     return { id: v.id, name: z?.name ?? v.id, reason: z?.message ?? Ne("The exact kernel did not return this body.") };
   }), T = t.filter((v) => i.has(v.id)).map((v) => v.id), A = [1 / 0, 1 / 0, 1 / 0], P = [-1 / 0, -1 / 0, -1 / 0];
@@ -13083,10 +13141,10 @@ function At(e) {
   }
   const r = [], a = /* @__PURE__ */ new Map();
   for (let o = 0; o < e.indices.length; o += 3) {
-    const l = i[e.indices[o]], h = i[e.indices[o + 1]], u = i[e.indices[o + 2]], b = t[l], y = t[h], I = t[u], [g, f, F] = y.map((K, x) => K - b[x]), [k, B, G] = I.map((K, x) => K - b[x]), N = [f * G - F * B, F * k - g * G, g * B - f * k], C = Math.hypot(...N);
-    if (C <= 1e-12)
+    const l = i[e.indices[o]], h = i[e.indices[o + 1]], u = i[e.indices[o + 2]], b = t[l], y = t[h], I = t[u], [g, f, C] = y.map((K, x) => K - b[x]), [k, B, G] = I.map((K, x) => K - b[x]), N = [f * G - C * B, C * k - g * G, g * B - f * k], F = Math.hypot(...N);
+    if (F <= 1e-12)
       continue;
-    const E = [N[0] / C, N[1] / C, N[2] / C];
+    const E = [N[0] / F, N[1] / F, N[2] / F];
     r.push({ a: l, b: h, c: u });
     for (const [K, x] of [[l, h], [h, u], [u, l]]) {
       const c = Math.min(K, x), m = Math.max(K, x), p = c * t.length + m, w = a.get(p);
@@ -13097,7 +13155,7 @@ function At(e) {
 }
 function ds(e, n, t, i) {
   const { a: r, b: a, c: o, det: l } = e, h = (g) => {
-    const f = g[0] - r[0], F = g[1] - r[1], k = (f * (o[1] - r[1]) - F * (o[0] - r[0])) / l, B = ((a[0] - r[0]) * F - (a[1] - r[1]) * f) / l;
+    const f = g[0] - r[0], C = g[1] - r[1], k = (f * (o[1] - r[1]) - C * (o[0] - r[0])) / l, B = ((a[0] - r[0]) * C - (a[1] - r[1]) * f) / l;
     return [k, B, 1 - k - B, r[2] + k * (a[2] - r[2]) + B * (o[2] - r[2]) - g[2] - i];
   }, u = h(n), b = h(t);
   let y = 0, I = 1;
@@ -13117,7 +13175,7 @@ function hs(e, n, t, i) {
     for (let w = m; w <= p; w++)
       for (let D = x; D <= c; D++)
         K(w * De + D);
-  }, F = (E, K, x) => {
+  }, C = (E, K, x) => {
     const [c, m] = E[0] <= K[0] ? [E, K] : [K, E], p = m[0] - c[0];
     if (p < 1e-10) {
       f(an(E, K), x);
@@ -13145,7 +13203,7 @@ function hs(e, n, t, i) {
         G(), I[T].push(D);
       });
     }
-  const N = [], C = [];
+  const N = [], F = [];
   for (const [E, K] of e.entries())
     for (const x of K.edges) {
       const [c, ...m] = x.normals;
@@ -13156,7 +13214,7 @@ function hs(e, n, t, i) {
         continue;
       const T = an(p, w), A = Math.min(p[2], w[2]) + b, P = /* @__PURE__ */ new Set(), V = [];
       let v = !1;
-      F(p, w, (U) => {
+      C(p, w, (U) => {
         if (!v)
           for (const _ of I[U]) {
             if (G(), _.nearest <= A || !os(T, _.box) || P.has(_))
@@ -13177,19 +13235,19 @@ function hs(e, n, t, i) {
         if ((_ - U) * D <= 1e-5)
           return;
         const J = z(U), ee = z(_);
-        N.push(...J, ...ee, Z ? 1 : 0), Z || C.push(E, ...K.vertices[x.a], ...K.vertices[x.b], ...J, ...ee);
+        N.push(...J, ...ee, Z ? 1 : 0), Z || F.push(E, ...K.vertices[x.a], ...K.vertices[x.b], ...J, ...ee);
       };
-      let H = 0;
+      let q = 0;
       for (let U = 0; U < V.length; U++) {
         const [_, Z] = V[U];
         let J = Z;
         for (; U + 1 < V.length && V[U + 1][0] <= J + 1e-8; )
           J = Math.max(J, V[++U][1]);
-        S(H, _, !1), S(_, J, !0), H = J;
+        S(q, _, !1), S(_, J, !0), q = J;
       }
-      S(H, 1, !1);
+      S(q, 1, !1);
     }
-  return { view: n.view, width: h, height: u, segments: Float64Array.from(N), edgePicks: Float64Array.from(C) };
+  return { view: n.view, width: h, height: u, segments: Float64Array.from(N), edgePicks: Float64Array.from(F) };
 }
 function cs(e) {
   const n = e.bodies.filter((o) => !o.reference && !o.hole && o.indices.length > 0);

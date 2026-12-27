@@ -47485,7 +47485,7 @@ const T = (i, t, e = {}) => ({ name: i, kind: t, ...e }), il = (i) => T(i, "poin
   { command: "revolve", label: "Revolve", alias: "shaft sweep" },
   { command: "mirror", label: "Mirror body", alias: "reflect symmetry", requires: "canWrapBody" },
   { command: "edit-mirror", label: "Edit mirror", requires: "canEditMirror" },
-  { command: "pattern", label: "Pattern body", alias: "linear circular repeat bolt circle", requires: "canWrapBody" },
+  { command: "pattern", label: "Pattern body", alias: "linear circular repeat bolt circle curve path along line", requires: "canWrapBody" },
   { command: "edit-pattern", label: "Edit pattern", requires: "canEditPattern" },
   { command: "import-step", label: "Import STEP as exact bodies", alias: "step stp B-rep exact import" },
   { command: "import-freecad", label: "Import FreeCAD file", alias: "FreeCAD FCStd PartDesign import" },
@@ -47581,6 +47581,10 @@ const T = (i, t, e = {}) => ({ name: i, kind: t, ...e }), il = (i) => T(i, "poin
   { command: "back", label: "Back view" },
   { command: "left", label: "Left view" },
   { command: "bottom", label: "Bottom view" },
+  { command: "views", label: "Views and display", alias: "saved named view scene wireframe x-ray transparent shaded style" },
+  { command: "hide-body", label: "Hide", alias: "invisible visibility body", requires: "canDelete" },
+  { command: "isolate-body", label: "Show only this", alias: "isolate hide others solo", requires: "canDelete" },
+  { command: "show-all", label: "Show all", alias: "unhide reveal visible bodies", requires: "hasBodies" },
   { command: "projection", label: "Toggle projection", alias: "perspective orthographic" },
   { command: "workplane", label: "Show workplane" },
   { command: "objects", label: "Objects" },
@@ -47595,7 +47599,7 @@ const T = (i, t, e = {}) => ({ name: i, kind: t, ...e }), il = (i) => T(i, "poin
   duplicate: { usage: 'duplicate [all|"name"|id ...]', arguments: [Hn] },
   drop: { usage: 'drop [all|"name"|id ...]', arguments: [Hn] },
   mirror: { usage: 'mirror ["name"|id] <yz|xz|xy> [offset]', arguments: [T("target", "bodies", { optional: !0 }), T("plane", "keyword", { values: ["yz", "xz", "xy"] }), T("offset", "number", { optional: !0, min: -1e5, max: 1e5 })] },
-  pattern: { usage: 'pattern ["name"|id] linear <x|y|z> <count> <spacing> | pattern ["name"|id] circular <x|y|z> <count> [sweep <deg>] [center <a>,<b>]', arguments: [T("target", "bodies", { optional: !0 }), T("mode", "keyword", { values: ["linear", "circular"] }), T("axis", "keyword", { values: ["x", "y", "z"] }), T("count", "number", { min: 2, max: 64 }), T("options", "keyword", { optional: !0, repeated: !0 })] },
+  pattern: { usage: 'pattern ["name"|id] linear <x|y|z> <count> <spacing> | pattern ["name"|id] circular <x|y|z> <count> [sweep <deg>] [center <a>,<b>] | pattern ["name"|id] path <"line"> <count> [spacing <mm>] [start <mm>] [reverse] [upright]', arguments: [T("target", "bodies", { optional: !0 }), T("mode", "keyword", { values: ["linear", "circular", "path"] }), T("axis", "keyword", { values: ["x", "y", "z"] }), T("count", "number", { min: 2, max: 64 }), T("options", "keyword", { optional: !0, repeated: !0 })] },
   revolve: { usage: 'revolve <sketch ID or "name"> [angle] [axis <offset>]', arguments: [T("sketch", "sketch"), T("angle", "number", { optional: !0, min: -360, max: 360 }), T("axis", "keyword", { optional: !0, values: ["axis"] })] }
 }, s8 = /* @__PURE__ */ new Set(["terminal", "code-workspace", "kcad-workspace", "licences", "connect-agent", "first-steps"]), rT = (i) => {
   Object.freeze(i);

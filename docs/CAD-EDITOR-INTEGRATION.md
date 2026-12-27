@@ -162,6 +162,25 @@ runtime pin after this signing step and rebuild with that pin. The receipt's
 runtime-pin check covers the package before Apple's TestFlight re-signing;
 launching the installed TestFlight simulator was not tested in this delivery.
 
+## Document 110 and the rebuilt robot projects (27 December 2026)
+
+The CAD tab uses [CrispCAD f3776939](https://github.com/CrispStrobe/CrispCAD/commit/f377693964eda5498b7c6d4d2dcf42d22c143ece).
+This adds patterns along a line, conditions and verifies small inertias in Jolt
+and filters redundant ring contacts in new planetary sets. The separate LEGO
+core loads no CAD SDK code.
+
+The 22 project archives were regenerated using the new scripted robot factories.
+Comparing the uncompressed entries with the prior archives showed changes only
+to `brickwright/cad.json`. All 22 retained version 8, their programs, controller
+widgets, wiring and board configuration. Existing saved projects and revisions
+keep their original geometry. A fresh factory build and repackaging the embedded
+documents both reproduced the 22 archives and manifest byte for byte.
+
+Local checks covered the SDK manifest, nine fetch pin tests, the DWG fixture
+(unchanged, 6,448 bytes), the shared interaction sources, Jolt version and the
+project round trips from document 41 through 110. Repeat the checks above for
+the integrated browser build when changing either the SDK or the examples.
+
 ## CrispCAD 0.2.0: document version 109, sketcher, curves in space, work on single faces (25 December 2026)
 
 The CAD tab pins CrispCAD `9040910e4f552784cbe7653ba5d722a6f80be7a6`, its release 0.2.0 (`560901b8`) plus: soft shadows off without a graphics chip and none made for nothing during a simulation, the menu section **Sheets and surfaces**, and serial numbers of Bambu Lab printers read by the apps (previously `5b8bd75acbe923ba2a49674e7686f9cfb4bbb3b4`; document version 109,

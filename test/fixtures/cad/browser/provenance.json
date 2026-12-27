@@ -3,9 +3,9 @@
   "cadSdk": {
     "repository": "https://github.com/CrispStrobe/CrispCAD",
     "previousRepositoryName": "CrispStrobe/brickwright-cad",
-    "commit": "9040910e4f552784cbe7653ba5d722a6f80be7a6",
+    "commit": "f377693964eda5498b7c6d4d2dcf42d22c143ece",
     "consumerManifest": "overlay/scratch-gui/static/cad-sdk/manifest.json",
-    "previousCommit": "5b8bd75acbe923ba2a49674e7686f9cfb4bbb3b4"
+    "previousCommit": "9040910e4f552784cbe7653ba5d722a6f80be7a6"
   },
   "fixtures": {
     "dwg": {
@@ -26,17 +26,17 @@
         "command": "TZ=UTC node scripts/gen-cad-browser-dwg-fixture.mjs",
         "nodeVersion": "26.4.0",
         "factoryOptions": {},
-        "worker": "overlay/scratch-gui/static/cad-sdk/assets/sketch-dwg.worker-C6Guy9SV.js",
-        "workerBytes": 1912613,
-        "workerSha256": "0388107eed9b8db048a055767652885cc347356a69c9e7f6c4fbedc2eabe0df6",
+        "worker": "overlay/scratch-gui/static/cad-sdk/assets/sketch-dwg.worker-DqVkYE8K.js",
+        "workerBytes": 1913185,
+        "workerSha256": "71f4cc27be993b9865f30368d99e4379a23b8fd82048d584b46a1070cc12cd68",
         "clock": "2026-01-01T00:00:00.000Z",
         "uuidSequence": "00000000-0000-4000-8000-000000000001, incrementing the final twelve decimal digits",
         "verification": "Two fresh codec contexts produced identical bytes; the unmodified shipping worker read protocol decoded CUT and GUIDES.",
         "previousWorker": {
-          "cadSdkCommit": "5b8bd75acbe923ba2a49674e7686f9cfb4bbb3b4",
-          "worker": "overlay/scratch-gui/static/cad-sdk/assets/sketch-dwg.worker-VmZ2gjLX.js",
-          "workerBytes": 1897872,
-          "workerSha256": "ac0a3598aa31a7b8eb4955a73d356ad00c58cdac429404be5be4c9c5df15e3e4"
+          "cadSdkCommit": "9040910e4f552784cbe7653ba5d722a6f80be7a6",
+          "worker": "overlay/scratch-gui/static/cad-sdk/assets/sketch-dwg.worker-C6Guy9SV.js",
+          "workerBytes": 1912613,
+          "workerSha256": "0388107eed9b8db048a055767652885cc347356a69c9e7f6c4fbedc2eabe0df6"
         }
       },
       "license": "BSD-3-Clause",
