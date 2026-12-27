@@ -674,6 +674,10 @@ alone does not satisfy the requested installable binary result.
 
 **P1 · web host/build integration; optional CrispLLVM supplier · depends on NA-01/03/04.**
 
+The [standalone Arcade HTML exporter](ARCADE-WEB.md) exercises the compiled
+Arcade backend in a browser worker. Its offline checks cover one profile.
+Mobile devices and the other language profiles still need separate evidence.
+
 - [ ] Qualify Emscripten C/C++ plus the selected SDL/browser host, including
   actual required libc/math/runtime libraries and imports. Export Wasm,
   resources and HTML/JS bootstrap without the editor or compiler service.
