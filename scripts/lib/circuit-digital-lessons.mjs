@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
-import {disconnectTerminal} from './circuit-breadboard-faults.mjs';
+import {wireEndpoint} from 'cw-circuit-ui/model/wire-endpoints.js';
+import {disconnectTerminal, reloadBench} from './circuit-breadboard-faults.mjs';
 
 const controlLines = ['ep', 'lm', 'cp', 'ce', 'li', 'ei', 'la', 'lb', 'eu', 'su', 'ea', 'lo'];
 const fetch = ['ep+lm', 'cp', 'ce+li'];
@@ -331,6 +332,68 @@ function callReturn (view, circuit) {
         [0, callPhases[2]], [broken.sp(), brokenPhases[2]]);
 }
 
+// C18 fetches its own opcodes. Only the clock, reset and branch flags
+// come from the switches. Sample PC and SP at the lamps after every T6.
+function nestedControls (view) {
+    const flags = value => view.set('swf', value);
+    const reset = () => { flags(4); flags(0); };
+    const state = () => [view.read('led_pc'), view.read('led_sp')];
+    const run = count => Array.from({length: count}, () => {
+        view.tick(6);
+        return state();
+    });
+    reset();
+    return {flags, reset, state, run};
+}
+
+function nestedReturns (view, circuit) {
+    const {flags, reset, state, run} = nestedControls(view);
+    const calls = [[4, 15], [8, 14], [12, 13]];
+    view.record('reset starts at PC 0 with an empty stack', [0, 0], state());
+    view.record('CALL saves three distinct addresses while SP descends', calls, run(3));
+    view.record('RET restores PC 9, 5 and 1 while SP unwinds', [[9, 14], [5, 15], [1, 0]], run(3));
+    flags(1);
+    view.record('Z holds JZ at 1', [[1, 0]], run(1));
+    flags(2);
+    view.record('clearing Z advances to JC and carry holds it at 2', [[2, 0], [2, 0]], run(2));
+    flags(0);
+    view.record('clearing carry reaches JMP 0 and repeats the first CALL', [[3, 0], [0, 0], [4, 15]], run(3));
+    view.tick(4);
+    view.record('second CALL at T5 drives the incremented PC', [[5, 15], true, false],
+        [state(), view.lit('led_ep'), view.lit('led_lm')]);
+    reset();
+    view.record('mid-instruction reset restores T1 and the first CALL', [[0, 0], true, true, [4, 15]],
+        [state(), view.lit('led_ep'), view.lit('led_lm'), ...run(1)]);
+
+    const edited = edit => {
+        const data = structuredClone(circuit.toJSON());
+        edit(data);
+        return nestedControls(inspectCircuit(reloadBench(circuit, data)));
+    };
+    const grounded = edited(({wires}) => {
+        const index = wires.findIndex(wire => ['from', 'to'].some(side => {
+            const pin = wireEndpoint(wire, side);
+            return pin?.part === 'ram' && pin.terminal === 'd0';
+        }));
+        if (index < 0) throw new Error('Missing return-address wire at ram.d0');
+        wires[index] = {from: 'gnd1', fromTerminal: 'gnd', to: 'ram', toTerminal: 'd0'};
+    });
+    view.record('grounded RAM D0 changes the first return from 9 to 8',
+        [...calls, [8, 14]], grounded.run(4));
+    const stuck = edited(({parts}) => {
+        const high = parts.find(part => part.id === 'rom_hi').params.contents;
+        high[(RET << 3) | 3] &= ~0x40; // T4 normally clocks SP up before reading RAM.
+    });
+    view.record('without the RET up-clock SP stays at D and PC reads the wrong slot',
+        [...calls, [0, 13]], stuck.run(4));
+    const rerouted = edited(({parts}) => {
+        const bytes = parts.find(part => part.id === 'program').params.contents;
+        bytes[0] = 0x5F;
+        bytes[15] = 0x60;
+    });
+    view.record('patched CALL F returns to the saved PC 1', [[15, 15], [1, 0]], rerouted.run(2));
+}
+
 const scripts = {
     'pc102-ram-16x4': memory,
     'pc103-accumulator': accumulator,
@@ -346,7 +409,8 @@ const scripts = {
     'pc115-the-stack': stack,
     'pc116-call-and-return': callReturn,
     'pc117-microcoded-machine': view => machine(view, false),
-    'pc118-eight-bit-machine': view => machine(view, true)
+    'pc118-eight-bit-machine': view => machine(view, true),
+    'pc119-nested-returns': nestedReturns
 };
 
 export function checkDigitalLesson (bench, circuit) {

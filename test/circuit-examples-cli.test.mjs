@@ -1,4 +1,5 @@
 import {spawnSync} from 'node:child_process';
+import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -172,6 +173,19 @@ test('breadboard gallery CLI checks shipped ROMs and clocked logic against wirin
             ['CALL nests SP 0->15->13 and RET unwinds 14->0', [15, 13, 14, 0]],
             ['open CALL down-clock leaves SP at 0 while the controller still drives Spd', [0, [6, ['ei', 'lp', 'spd']]]]
         ]],
+        ['pc119-nested-returns', [
+            ['reset starts at PC 0 with an empty stack', [0, 0]],
+            ['CALL saves three distinct addresses while SP descends', [[4, 15], [8, 14], [12, 13]]],
+            ['RET restores PC 9, 5 and 1 while SP unwinds', [[9, 14], [5, 15], [1, 0]]],
+            ['Z holds JZ at 1', [[1, 0]]],
+            ['clearing Z advances to JC and carry holds it at 2', [[2, 0], [2, 0]]],
+            ['clearing carry reaches JMP 0 and repeats the first CALL', [[3, 0], [0, 0], [4, 15]]],
+            ['second CALL at T5 drives the incremented PC', [[5, 15], true, false]],
+            ['mid-instruction reset restores T1 and the first CALL', [[0, 0], true, true, [4, 15]]],
+            ['grounded RAM D0 changes the first return from 9 to 8', [[4, 15], [8, 14], [12, 13], [8, 14]]],
+            ['without the RET up-clock SP stays at D and PC reads the wrong slot', [[4, 15], [8, 14], [12, 13], [0, 13]]],
+            ['patched CALL F returns to the saved PC 1', [[15, 15], [1, 0]]]
+        ]],
         ['z80-text-terminal', [
             ['ACIA transmits K at boot', [0x4b]],
             ['PS/2 b reaches the CRTC and $F001', [0x32, true, 0x32, 0x32]],
@@ -200,6 +214,31 @@ test('breadboard gallery CLI checks shipped ROMs and clocked logic against wirin
             if (expected instanceof RegExp) assert.match(observations.get(label), expected);
             else assert.deepEqual(observations.get(label), expected);
         }
+    }
+});
+
+test('a damaged pc119 return fails the lesson even when the first RET increments SP', async () => {
+    const {loadCircuitModel} = await import('../scripts/lib/polarity-oracle.mjs');
+    const {checkDigitalLesson} = await import('../scripts/lib/circuit-digital-lessons.mjs');
+    const root = join(import.meta.dirname, '..');
+    const {Circuit} = await loadCircuitModel(root);
+    const id = 'pc119-nested-returns';
+    const data = JSON.parse(readFileSync(join(root, 'overlay/scratch-gui/examples', id, 'circuit.json'), 'utf8'));
+    const index = data.wires.findIndex(w => w.to === 'ram' && w.toTerminal === 'd0');
+    // Reverse the lead and use the newer endpoint dialect as well.
+    assert.ok(index >= 0);
+    data.wires[index] = {from: {part: 'ram', terminal: 'd0'}, to: {part: 'gnd1', terminal: 'gnd'}};
+    const bench = Circuit.fromJSON(structuredClone(data));
+    bench.setPower(true);
+    const result = checkDigitalLesson({id}, bench);
+    assert.equal(result.status, 'fail');
+    const returns = result.checks.find(item => item.check.startsWith('RET restores'));
+    assert.equal(returns.ok, false);
+    assert.deepEqual(returns.observed[0], [8, 14]);
+    // The isolated ROM edits must not change the original bench.
+    for (const part of ['program', 'rom_hi']) {
+        assert.deepEqual(bench.toJSON().parts.find(p => p.id === part).params.contents,
+            data.parts.find(p => p.id === part).params.contents);
     }
 });
 
