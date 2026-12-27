@@ -66,10 +66,10 @@ async function buildFromCompiled (input, output) {
     }
 }
 
-/** Build with the named backend. Without a name, a project PXT cannot compile goes to the source lowerer. */
+/** Build with the named backend. Without a name, a program PXT cannot compile goes to the source lowerer. */
 async function buildInput (input, output, backend) {
     if (backend === 'compiled') return buildFromCompiled(input, output);
-    if (backend === 'source' || basename(input) !== 'pxt.json') return buildFromSource(input, output);
+    if (backend === 'source') return buildFromSource(input, output);
     try {
         return await buildFromCompiled(input, output);
     } catch (error) {
