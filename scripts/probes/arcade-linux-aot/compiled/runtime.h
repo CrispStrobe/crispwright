@@ -294,6 +294,7 @@ static inline void rt_drop_call(V *call) { // a prepared call that is not made
 Frame *rt_leave_accessor(Frame *s, V v);
 void rt_setup_lambda(Frame *f, V action, int shift);
 V rt_bind(Frame *f);
+bool rt_sprites_ordered(V list, const VTable *base, V getter, uint32_t z, uint32_t field, uint32_t id);
 extern int32_t rt_yield_steps;
 bool rt_yield_slow(Frame *s, int32_t pc, V r0);
 static inline bool rt_yield(Frame *s, int32_t pc, V r0) {

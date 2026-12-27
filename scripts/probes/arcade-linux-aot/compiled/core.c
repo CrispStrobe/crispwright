@@ -163,7 +163,7 @@ static void release(Obj *o) {
     switch (o->kind) {
     case K_RECORD: if (((Record *)o)->f != (V *)((Record *)o + 1)) free(((Record *)o)->f); break;
     case K_MAP: free(((Map *)o)->d); break;
-    case K_ARRAY: free(((Array *)o)->d); break;
+    case K_ARRAY: if (((Array *)o)->d != (V *)((Array *)o + 1)) free(((Array *)o)->d); break;
     case K_BUFFER: if (((Buffer *)o)->d != (uint8_t *)((Buffer *)o + 1)) free(((Buffer *)o)->d); break;
     case K_IMAGE: if (((Image *)o)->d != (uint8_t *)((Image *)o + 1)) free(((Image *)o)->d); break;
     case K_PROMISE: free(((Promise *)o)->waiting); break;
@@ -393,13 +393,12 @@ V js_string(V v) {
 
 // ---- containers ----
 V arr_new(uint32_t cap) {
-    Array *a = rt_alloc(K_ARRAY, sizeof(Array));
+    // Tiny lists, including matrix rows, usually never need a second allocation.
+    if (!cap) cap = 4;
+    Array *a = rt_alloc(K_ARRAY, sizeof(Array) + cap * sizeof(V));
     a->extra = UNDEF;
-    if (cap) {
-        a->d = grow(NULL, cap * sizeof(V));
-        a->cap = cap;
-        rt_account(&a->h, cap * sizeof(V));
-    }
+    a->cap = cap;
+    a->d = (V *)(a + 1);
     return v_obj(a);
 }
 
@@ -407,8 +406,16 @@ static void arr_reserve(Array *a, uint32_t len) {
     if (len <= a->cap) return;
     if (len > (1u << 26)) rt_throw("array of %u items", len);
     const uint32_t cap = len < 8 ? 8 : len + len / 2;
-    a->d = grow(a->d, cap * sizeof(V));
-    rt_account(&a->h, (cap - a->cap) * sizeof(V));
+    if (a->d == (V *)(a + 1)) {
+        // The inline slots remain part of the Array allocation after it grows.
+        V *data = grow(NULL, cap * sizeof(V));
+        memcpy(data, a->d, a->len * sizeof(V));
+        a->d = data;
+        rt_account(&a->h, cap * sizeof(V));
+    } else {
+        a->d = grow(a->d, cap * sizeof(V));
+        rt_account(&a->h, (cap - a->cap) * sizeof(V));
+    }
     a->cap = cap;
 }
 
@@ -1025,8 +1032,40 @@ static void scheduled_loop(Task *t, V value) {
     flush_thunks();
 }
 
+enum { YIELD_RESET = 100, YIELD_PERIOD = YIELD_RESET + 2 };
+
+// The scene comparator is (a.z - b.z) || (a.id - b.id). Only accept pure,
+// finite keys. Any inversion, custom getter or pending yield leaves the whole
+// list untouched for the original PXT loop, including its tie behaviour.
+bool rt_sprites_ordered(V list, const VTable *base, V getter, uint32_t z, uint32_t field, uint32_t id) {
+    if (!is_kind(list, K_ARRAY)) return false;
+    const Array *a = as_arr(list);
+    const uint64_t n = a->len;
+    if (n < 16) return false;
+    double prev_z = 0, prev_id = 0;
+    for (uint32_t i = 0; i < n; i++) {
+        const V o = a->d[i];
+        if (!is_kind(o, K_RECORD) || !rt_subtype(o, base) ||
+            vt_iface(o, z) != getter || !is_nullish(vt_iface(o, id))) return false;
+        const V layer = rec_get(o, field), number = rec_get(o, id);
+        if (!is_num(layer) || !is_num(number)) return false;
+        const double current_z = as_num(layer), current_id = as_num(number);
+        if (!isfinite(current_z) || !isfinite(current_id)) return false;
+        if (i && (current_z < prev_z || (current_z == prev_z && current_id < prev_id))) return false;
+        prev_z = current_z;
+        prev_id = current_id;
+    }
+    if (rt_now() - last_yield >= 20) return false;
+    // Step 0 already ran. Count cases 1, 3 and 10, cases 9 and 5 per row,
+    // and 9 steps per pair (4 comparator, 2 getters, sort cases 12, 7, 6).
+    // The post-decrementing counter cycles from 100 through -1 inclusive.
+    const uint64_t steps = 3 + 2 * (n - 1) + 9 * n * (n - 1) / 2;
+    rt_yield_steps = (rt_yield_steps + 1 + YIELD_PERIOD - (int)(steps % YIELD_PERIOD)) % YIELD_PERIOD - 1;
+    return true;
+}
+
 bool rt_yield_slow(Frame *s, int32_t pc, V r0) {
-    rt_yield_steps = 100;
+    rt_yield_steps = YIELD_RESET;
     collect_if_due(s, r0);
     const double now = rt_now();
     if (now - last_yield < 20) return false;

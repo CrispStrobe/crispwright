@@ -3,6 +3,7 @@
 //
 // PXT's simulator output is three-address code in a small, fixed set of statement forms.
 // Every form accepted here is spelled out; anything else is refused by name.
+import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 
@@ -107,6 +108,7 @@ class Translator {
     }
     for (const node of outer.body.statements) this.top(node);
     if (!this.main) refuse('the program has no entry point');
+    this.spriteSort = this.findSpriteSort();
     const bodies = [...this.functions.values()].map(fn => this.functionBody(fn));
     const tables = this.tables();
     return [this.declarations(), tables, ...bodies].join('\n');
@@ -171,7 +173,10 @@ class Translator {
       if (owner === 'pxtrt' && key === 'mapKeyNames') return;
       if (this.functions.has(owner)) {
         if (key === 'info') {
-          this.functions.get(owner).origin = this.locate?.(JSON.parse(expression.right.getText()));
+          const fn = this.functions.get(owner);
+          const info = JSON.parse(expression.right.getText());
+          fn.fileName = info.fileName;
+          fn.origin = this.locate?.(info);
           return;
         }
         if (key === 'continuations') return; // program counters for the debugger
@@ -210,6 +215,35 @@ class Translator {
     }
   }
 
+  // The SDK marks the scene dirty even when a new sprite was appended in order.
+  // Only elide comparisons for these exact pinned bodies. The scheduler cost
+  // depends on their control flow. A different emitter or SDK takes the normal path.
+  findSpriteSort() {
+    const match = (prefix, file, digest) => [...this.functions.values()].find(fn => {
+      if (!fn.name.startsWith(prefix + '__P') || fn.fileName !== 'pxt_modules/' + file) return false;
+      // PXT renumbers locals, procedures, classes and debugging locations per project.
+      const ids = new Map();
+      const body = fn.node.body.getText().replace(/s\.callLocIdx = \d+;/g, 's.callLocIdx = 0;')
+        .replace(/(s\.(?:len|i|j)___|helpers_swap__P|sprites_BaseSprite__C)\d+/g, (id, stem) => {
+          if (!ids.has(stem)) ids.set(stem, id);
+          return ids.get(stem) === id ? stem + 'X' : id;
+        });
+      return createHash('sha256').update(body).digest('hex') === digest;
+    });
+    const sort = match('helpers_sortHelper', 'base/pxt-helpers.ts',
+      '5b19df95606d90dc77b060e070e45b18730de48da592573864638b4aee5345c7');
+    const compare = match('scene_Scene_render_inline', 'game/scene.ts',
+      '9b654f10cf1599e807ec085b97f91174dcde5c730a89f47b021d7d71f3282c50');
+    const getter = match('sprites_BaseSprite_z', 'game/basesprite.ts',
+      '72735057843c7a2e6cba74ebe9580633b49688a2e59f8339b6ca9618776dc51e');
+    if (!sort || !compare || !getter?.getter) return;
+    const base = getter.node.body.getText().match(/sprites_BaseSprite__C\d+_VT/)[0];
+    if (!this.vtables.has(base)) return;
+    const keys = ['z', '_z', 'id'].map(key => this.symbol(key));
+    return {sort, code: `if (!s->has_lambda_args && s->depth < 100 && s->a[1] == ${this.functionValue(compare.name)} &&
+rt_sprites_ordered(s->a[0], &VT_${base}, ${this.functionValue(getter.name)}, ${keys.join(', ')})) return rt_leave(s, s->a[0]);`};
+  }
+
   // ---- functions ----
   functionBody(fn) {
     this.fn = fn;
@@ -227,7 +261,9 @@ class Translator {
         if (clause.statements.length !== 1 || clause.statements[0].getText() !== 'oops()') refuse(`function ${fn.name}`);
         lines.push('default: rt_unsupported("program counter");');
       } else {
-        lines.push(`case ${clause.expression.getText()}:;`, ...clause.statements.map(node => this.statement(node)));
+        lines.push(`case ${clause.expression.getText()}:;`);
+        if (fn === this.spriteSort?.sort && clause.expression.getText() === '0') lines.push(this.spriteSort.code);
+        lines.push(...clause.statements.map(node => this.statement(node)));
       }
     }
     const origin = fn.origin ? `// from ${fn.origin.line} ${JSON.stringify(fn.origin.file)}\n` : '';
