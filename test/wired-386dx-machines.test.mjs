@@ -3,6 +3,7 @@ import {useProduction} from './helpers/controller-gui-effect.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {
+    WIRED_386DX_IRQ_LESSON, hasWired386DXIRQ, wired386DXInterruptROM,
     buildWired386DXDocument, hasWired386DXVGA, isWired386DXVideoLesson, WIRED_386DX_VGA_LESSON,
     createWired386DXCOM1Terminal, hasWired386DXCOM1, openWired386DXBench, wired386DXCircuitBoard, wired386DXLessons,
     WIRED_386DX_CGA_LESSON, WIRED_386DX_COM1_LESSON, WIRED_386DX_LESSON, WIRED_386DX_PC_LESSON
@@ -129,12 +130,78 @@ test('a lesson is offered when both packages have what it needs', async () => {
         import('cw-board/experimental/i80386dx-memory-board.js'), import('cw-circuit-ui/model/i80386dx-wired-lesson.js')
     ]);
     assert.deepEqual(wired386DXLessons(board, editor),
-        [WIRED_386DX_COM1_LESSON, WIRED_386DX_CGA_LESSON, WIRED_386DX_PC_LESSON, WIRED_386DX_VGA_LESSON], 'the pinned packages have them all');
+        [WIRED_386DX_COM1_LESSON, WIRED_386DX_IRQ_LESSON, WIRED_386DX_CGA_LESSON, WIRED_386DX_PC_LESSON, WIRED_386DX_VGA_LESSON], 'the pinned packages have them all');
     assert.deepEqual(wired386DXLessons({...board, createI80386DXCGARingsROM: undefined}, editor),
-        [WIRED_386DX_COM1_LESSON, WIRED_386DX_VGA_LESSON]);
+        [WIRED_386DX_COM1_LESSON, WIRED_386DX_IRQ_LESSON, WIRED_386DX_VGA_LESSON]);
     assert.deepEqual(wired386DXLessons({...board, createI80386DXCircuitBoard: undefined}, editor),
-        [WIRED_386DX_COM1_LESSON, WIRED_386DX_CGA_LESSON]);
+        [WIRED_386DX_COM1_LESSON, WIRED_386DX_IRQ_LESSON, WIRED_386DX_CGA_LESSON]);
     assert.deepEqual(wired386DXLessons(board, {}), []);
+});
+
+test('the timer ROM reaches CircuitDesigner only when both suppliers support IRQ0', async () => {
+    const board = await import('cw-board/experimental/i80386dx-memory-board.js');
+    const editor = await import('cw-circuit-ui/model/i80386dx-wired-lesson.js');
+    assert.equal(hasWired386DXIRQ(board, editor), true);
+    assert.equal(hasWired386DXIRQ(board, {...editor, WIRED_386DX_IRQ: undefined}), false);
+    assert.equal(hasWired386DXIRQ({...board, createI80386DXMemoryBoard: undefined}, editor), false);
+    const missing = {...board, createI80386DXTimerInterruptROM: undefined};
+    assert.equal(wired386DXLessons(missing, editor).includes(WIRED_386DX_IRQ_LESSON), false);
+    assert.throws(() => buildWired386DXDocument(WIRED_386DX_IRQ_LESSON, missing, editor), /timer interrupt/);
+    const circuit = overlay('components/tw-pseudocode/circuit-tab.jsx');
+    assert.match(circuit, /createWired386DXInterruptROM: wired386DXInterruptROM\(wired386DXBoard\)/);
+    assert.match(circuit, /createWired386DXInterruptROM=\{this\.state\.createWired386DXInterruptROM\}/);
+    assert.match(overlay('components/gui/gui.jsx'),
+        /onOpenWired386DXIRQ=\{wired386DXLessons\.includes\(WIRED_386DX_IRQ_LESSON\) \?\s+openWired386DX\(WIRED_386DX_IRQ_LESSON\)/);
+});
+
+test('IRQ0 wakes the halted CPU through the drawn timer wire and reports vector 8', async () => {
+    const board = await import('cw-board/experimental/i80386dx-memory-board.js');
+    const editor = await import('cw-circuit-ui/model/i80386dx-wired-lesson.js');
+    const {startI80386DXLessonExecution} = await import('cw-circuit-ui/model/i80386dx-lesson-execution.js');
+    const host = new EventTarget();
+    let received;
+    host.addEventListener(benchEvent, event => {
+        event.preventDefault();
+        received = event.detail;
+        received.onResult({ok: true});
+    });
+    assert.equal(await openWired386DXBench(host, {
+        lesson: WIRED_386DX_IRQ_LESSON,
+        loadDocument: lesson => buildWired386DXDocument(lesson, board, editor)
+    }), true);
+    assert.equal(received.exampleId, WIRED_386DX_IRQ_LESSON);
+    assert.equal(received.openInstruments, undefined);
+    const saved = JSON.parse(JSON.stringify(received.data));
+    assert.equal(editor.wired386DXProfile(saved.parts), editor.WIRED_386DX_IRQ);
+    const run = (document, createCircuitBoard = wired386DXCircuitBoard(board)) => {
+        const queue = [];
+        const receipts = [];
+        startI80386DXLessonExecution(document, board.createI80386DXMemoryBoard, value => receipts.push(value), {
+            createCircuitBoard,
+            createInterruptROM: wired386DXInterruptROM(board),
+            schedule: callback => queue.push(callback)
+        });
+        for (let i = 0; i < 100 && queue.length; i++) queue.shift()();
+        assert.equal(queue.length, 0, 'timer execution must finish within the slice budget');
+        return receipts;
+    };
+    const receipts = run(saved);
+    assert.ok(receipts.some(r => r.status === 'running' && r.irq.waiting));
+    const final = receipts.at(-1);
+    assert.equal(final.status, 'halted');
+    assert.equal(final.postByte, 0x86);
+    assert.deepEqual(final.irq, {waiting: false, count: 1, vector: 8, pending: 0, inService: 0});
+    // A build without the drawn-circuit factory uses the direct-wired path.
+    const direct = run(saved, null);
+    assert.deepEqual(direct, receipts);
+    const wires = saved.wires.filter(w => w.to.part !== 'pic' || w.to.terminal !== 'ir0');
+    assert.equal(saved.wires.length - wires.length, 1);
+    const broken = run({...saved, wires}).at(-1);
+    assert.equal(broken.status, 'faulted');
+    assert.match(broken.error, /pic\.ir0/);
+    assert.equal(broken.postByte, null);
+    assert.equal(broken.irq.count, 0);
+    assert.equal(run(saved).at(-1).postByte, 0x86);
 });
 
 test('the VGA handoff delivers an actual video PC and keeps serial and memory lessons separate', async () => {
@@ -237,7 +304,9 @@ test('accepted video lessons open Controller and a refused handoff leaves the cu
         assert.deepEqual(actions.splice(0), ['stop', 'retire', ['standalone', false], ['video', true], 'play',
             {fullWidth: false, dock: 'controller'}, ['right', 'm'], 4]);
     }
-    assert.ok(await open(WIRED_386DX_LESSON)(signal));
-    assert.deepEqual(actions, ['stop', 'retire', ['standalone', false],
-        {fullWidth: true, dock: 'off', rightPaneVisible: false}, 4]);
+    for (const lesson of [WIRED_386DX_LESSON, WIRED_386DX_IRQ_LESSON]) {
+        assert.ok(await open(lesson)(signal));
+        assert.deepEqual(actions.splice(0), ['stop', 'retire', ['standalone', false],
+            {fullWidth: true, dock: 'off', rightPaneVisible: false}, 4]);
+    }
 });

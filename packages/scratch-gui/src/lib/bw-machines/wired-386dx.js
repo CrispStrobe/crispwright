@@ -4,6 +4,8 @@ export const WIRED_386DX_LESSON = 'i80386dx-memory';
 
 export const WIRED_386DX_COM1_LESSON = 'i80386dx-com1';
 
+export const WIRED_386DX_IRQ_LESSON = 'i80386dx-irq';
+
 export const WIRED_386DX_CGA_LESSON = 'i80386dx-cga';
 
 export const WIRED_386DX_PC_LESSON = 'i80386dx-pc';
@@ -19,6 +21,8 @@ const loadWired386DXEditorModule = () => import(
 
 export const wired386DXEchoROM = board => Reflect.get(board, 'createI80386DXCOM1EchoROM');
 
+export const wired386DXInterruptROM = board => Reflect.get(board, 'createI80386DXTimerInterruptROM');
+
 export const wired386DXCGAROM = board => Reflect.get(board, 'createI80386DXCGARingsROM');
 
 // Runs breadboarded and changed circuits. Older engine pins lack it.
@@ -26,6 +30,10 @@ export const wired386DXCircuitBoard = board => Reflect.get(board, 'createI80386D
 
 export const hasWired386DXCOM1 = (board, editor) =>
     typeof wired386DXEchoROM(board) === 'function' && typeof Reflect.get(editor, 'WIRED_386DX_COM1') === 'string';
+
+export const hasWired386DXIRQ = (board, editor) =>
+    typeof board.createI80386DXMemoryBoard === 'function' && typeof wired386DXInterruptROM(board) === 'function' &&
+    typeof Reflect.get(editor, 'WIRED_386DX_IRQ') === 'string';
 
 export const hasWired386DXCGA = (board, editor) =>
     typeof wired386DXCGAROM(board) === 'function' && typeof Reflect.get(editor, 'WIRED_386DX_CGA') === 'string';
@@ -40,6 +48,7 @@ export const hasWired386DXVGA = (board, editor) =>
 
 const OPTIONAL_LESSONS = {
     [WIRED_386DX_COM1_LESSON]: {name: 'COM1', profile: 'WIRED_386DX_COM1', supported: hasWired386DXCOM1},
+    [WIRED_386DX_IRQ_LESSON]: {name: 'timer interrupt', profile: 'WIRED_386DX_IRQ', supported: hasWired386DXIRQ},
     [WIRED_386DX_CGA_LESSON]: {name: 'color graphics', profile: 'WIRED_386DX_CGA', supported: hasWired386DXCGA},
     [WIRED_386DX_PC_LESSON]: {name: 'PC', profile: 'WIRED_386DX_PC', supported: hasWired386DXPC},
     [WIRED_386DX_VGA_LESSON]: {name: 'VGA PC', profile: 'WIRED_386DX_VGA_PC', supported: hasWired386DXVGA}

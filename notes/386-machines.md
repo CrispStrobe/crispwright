@@ -67,6 +67,18 @@ and [W386 milestones](../docs/TARGET-EMULATOR-PERFORMANCE.md#wired-386dx-breadbo
 Use the edited circuit for each observation. The separate functional PC
 remains available for machine-level checks.
 
+## Wired timer interrupt
+
+Open **Machines → 80386 → Circuit → Intel386 DX timer interrupt (IRQ0)**.
+Press **Run** on the circuit. The CPU halts with interrupts enabled while
+the 8254 counts down. Its OUT0 signal reaches IR0 on the 8259. The CPU
+takes vector `0x08`, writes a marker to RAM in the handler and reports
+`POST 0x86` after returning. Read both values in the Circuit status bar.
+
+Disconnect the wire from PIT OUT0 to PIC IR0 and run again. The drawn
+circuit reports a floating input at `pic.ir0`. Reconnect the wire and
+press **Run** to recover. The lesson uses its own ROM and needs no disk.
+
 ## Wired graphics and Controller
 
 In Machines, expand **80386**, select **Circuit** and find the fully wired PC.
@@ -129,7 +141,7 @@ experiment. ao486 is a separate RTL-based 486 investigation.
 
 - [ ] **Wired 386DX lessons.** The SRAM/POST and byte-level COM1 suppliers
   have landed and CrispWright's hosted browser acceptance passed. Land
-  the app integration, then wire PIC, PIT and ISA. DOS, protected
+  the app integration, including the 8254 and 8259 timer lesson. ISA, DOS, protected
   mode, and parity between clock-stepped and accelerated execution
   remain open. [Wired 386DX roadmap](../docs/TARGET-EMULATOR-PERFORMANCE.md#wired-386dx-breadboard)
 - [ ] **Functional 386 PC.** Adopt the cw-board worker in Machines and

@@ -135,7 +135,7 @@ import { runMachineConfig } from '../../lib/bw-machines/run-machine.js';
 import { getMachineStore } from '../../lib/bw-machines/machine-store-instance.js';
 import {
     createWired386DXCOM1Terminal, loadWired386DXLessons, openWired386DXBench,
-    WIRED_386DX_CGA_LESSON, WIRED_386DX_COM1_LESSON, WIRED_386DX_LESSON, WIRED_386DX_PC_LESSON,
+    WIRED_386DX_CGA_LESSON, WIRED_386DX_COM1_LESSON, WIRED_386DX_IRQ_LESSON, WIRED_386DX_LESSON, WIRED_386DX_PC_LESSON,
     WIRED_386DX_VGA_LESSON, isWired386DXVideoLesson
 } from '../../lib/bw-machines/wired-386dx.js';
 // The machine library modal — lazy so it costs nothing until "Manage machines…".
@@ -1577,6 +1577,8 @@ const GUIComponent = props => {
                     return started;
                 }}
                 onOpenWired386DX={openWired386DX(WIRED_386DX_LESSON)}
+                onOpenWired386DXIRQ={wired386DXLessons.includes(WIRED_386DX_IRQ_LESSON) ?
+                    openWired386DX(WIRED_386DX_IRQ_LESSON) : undefined}
                 onOpenWired386DXCGA={wired386DXLessons.includes(WIRED_386DX_CGA_LESSON) ?
                     openWired386DX(WIRED_386DX_CGA_LESSON) : undefined}
                 onOpenWired386DXPC={wired386DXLessons.includes(WIRED_386DX_PC_LESSON) ?

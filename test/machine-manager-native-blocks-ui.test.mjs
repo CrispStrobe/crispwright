@@ -105,6 +105,35 @@ test('the graphics and PC lessons are circuits and only appear when the build ha
     });
 });
 
+test('the 386 timer is a searchable circuit, gated independently of COM1 and video', async () => {
+    const id = 'bw-mm-wired-386dx-irq-open';
+    await withManager({preferredMachine: 'i80386'}, root => {
+        assert.equal(root.findAllByProps({'data-testid': id}).length, 0);
+    });
+    for (const locale of ['en', 'de']) {
+        const calls = [];
+        await withManager({preferredMachine: 'i80386', locale,
+            onOpenWired386DXIRQ: signal => { calls.push(signal); return true; }
+        }, async (root, props) => {
+            const path = value => act(() => props('bw-mm-path-i80386').onChange({target: {value}}));
+            const query = value => act(() => root.findByProps({type: 'search'}).props.onChange({target: {value}}));
+            const count = () => root.findAllByProps({'data-testid': id}).length;
+            path('functional');
+            assert.equal(count(), 0);
+            path('circuit');
+            query('COM1');
+            assert.equal(count(), 0);
+            for (const value of ['IRQ0', '8254', '8259', 'PIT', 'PIC', 'timer']) {
+                query(value);
+                assert.equal(count(), 1, value);
+            }
+            await act(async () => props(id).onClick());
+            assert.equal(calls.length, 1);
+            assert.equal(calls[0].aborted, false);
+        });
+    }
+});
+
 test('wired PC adapter selection respects search, path and the chosen launch', async () => {
     const opened = [];
     await withManager({
