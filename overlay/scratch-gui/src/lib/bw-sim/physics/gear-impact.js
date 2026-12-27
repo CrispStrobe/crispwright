@@ -46,3 +46,28 @@ export const gearImpactSchedule = (plan, bodies, hinges, system) => {
         restore: state => { [hold, count] = state; }
     };
 };
+
+// A hinged shaft can only rotate about a fixed line. Contact impulses spent
+// translating or tipping it have to be undone by the hinge on every iteration.
+// Increase resistance to those forbidden motions on light gears. The 10×
+// mass and 100× transverse moment factors were measured on the arm sweep.
+// The allowed motion has energy ½ (aᵀ I a + m d²) ω². Subtract the extra
+// parallel-axis term from the local COM tensor to preserve that energy. Cap
+// the subtraction at half the guaranteed minimum eigenvalue, even on a long
+// eccentric arm. Apply this once, after the ordinary gear floors, before rotor
+// inertia. The hinge direction and offset here are both in body coordinates.
+export const conditionShaft = (axis, offset, inertia, mass, minMoment) => {
+    const n = Math.hypot(...axis);
+    const a = axis.map(v => v / n);
+    const axial = offset.reduce((sum,v,i) => sum + v*a[i], 0);
+    const d2 = offset.reduce((sum,v,i) => sum + (v - axial*a[i]) ** 2, 0);
+    const extra = d2 > 0 ? Math.min(9*mass, 0.5*minMoment/d2) : 9*mass;
+    const transverse = 99*minMoment;
+    return {
+        mass: mass + extra,
+        inertia: inertia.map((row,i) => row.map((v,j) => {
+            const projection = a[i]*a[j];
+            return v + transverse*((i === j ? 1 : 0) - projection) - extra*d2*projection;
+        }))
+    };
+};

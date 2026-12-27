@@ -87,7 +87,8 @@
  *   encoder — a motor shaft. angleRad: the hinge's unwrapped angle; deltaRad: its
  *             change over THIS step (what an incremental encoder counts, so a hub
  *             whose program resets its count keeps its own base); radPerSec: the
- *             measured shaft speed.
+ *             measured shaft speed (whole-tick mean on conditioned fixed-axis
+ *             gear trains, otherwise the final shaft velocity).
  *   probe   — a sensor. R1 note: until the device registry exists, `device` is the
  *             v1 sensor kind and `raw` is sensors.js's measurement for it, already
  *             in the v1 (SPIKE) units; the adapter only labels it for its hub.

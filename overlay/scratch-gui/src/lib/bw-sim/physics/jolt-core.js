@@ -32,7 +32,7 @@
 // way in metres (velocity / position / coast / brake / hold), force limited.
 // Per-step JavaScript state is in the state registry (state-registry.js).
 
-import {fixedGearContacts, gearImpactSchedule} from './gear-impact.js';
+import {conditionShaft, fixedGearContacts, gearImpactSchedule} from './gear-impact.js';
 import {checkTransfer, jointEffort, trackRotations} from './motion-precision.js';
 import {internalEdgeRemovalPlan, requireInternalEdgeRemovalAPI, configureInternalEdgeRemovalPairs, disposeInternalEdgeRemovalSetup} from './internal-edge-pairs.js';
 import { validateCompiledMechanism, upgradeMechanismV1, colliderVolume } from '../contracts.js';
@@ -395,6 +395,8 @@ export const createPhysicsCore = (J, compiled, { stepHz = 120, recordContacts = 
     const actuatorOf = new Map(mechanism.actuators.map(a => [a.joint, a]));
     const dtFixed = 1 / stepHz;
     const impactPlan = fixedGearContacts(mechanism, experiments);
+    const fixedShafts = impactPlan && experiments.conditionGears !== false &&
+        mechanism.joints.length === impactPlan.shafts.size ? new Set() : null;
     // A lightest weight for the solver (an experiment only: bodies weigh what their parts weigh; see lightLinks below).
     const massFloorKg = experiments.massFloorKg ?? 0;
     // Joints holding a light body against a far heavier one solve with more iterations (mechanism.solver.lightLinks,
@@ -1060,6 +1062,7 @@ export const createPhysicsCore = (J, compiled, { stepHz = 120, recordContacts = 
         const k = GEAR_MIN_MASS_KG * inv;
         mp.ScaleToMass(GEAR_MIN_MASS_KG);
         e.massFloorKg = GEAR_MIN_MASS_KG;
+        fixedShafts?.add(id);
         mp.SetGravityFactor(mp.GetGravityFactor() / k);
         setInertia(mp, inertia);
     };
@@ -1584,6 +1587,23 @@ export const createPhysicsCore = (J, compiled, { stepHz = 120, recordContacts = 
         ms.mMaxForceLimit = maxForce;
     };
 
+    if (fixedShafts?.size) {
+        for (const j of mechanism.joints) {
+            const id = impactPlan.shafts.has(j.body1) ? j.body1 : j.body2;
+            const entry = bodyMap.get(id);
+            if (!fixedShafts.has(id)) continue;
+            const mp = entry.body.GetMotionProperties();
+            const mass = 1 / mp.GetInverseMass();
+            const com = entry.body.GetCenterOfMassPosition();
+            const offset = [com.GetX(), com.GetY(), com.GetZ()].map((v,i) => v - j.point[i]);
+            const next = conditionShaft(toLocal(id, j.axis), toLocal(id, offset), inertiaOf(mp), mass, GEAR_MIN_INERTIA);
+            mp.ScaleToMass(next.mass);
+            mp.SetGravityFactor(mp.GetGravityFactor() * mass / next.mass);
+            if (!setInertia(mp, next.inertia)) throw new Error('Invalid fixed shaft inertia for ' + id);
+            entry.massFloorKg = next.mass;
+        }
+    }
+
     // Optional contact log (tests, benches): contacts per body pair, Jolt's
     // OnContactAdded/OnContactPersisted per manifold per step.
     const bodyIdOfIndex = new Map();
@@ -1925,6 +1945,7 @@ export const createPhysicsCore = (J, compiled, { stepHz = 120, recordContacts = 
 
     const core = {
         get time() { ensureAlive(); return timeSteps * dtFixed; },
+        get conditionedGearHz() { ensureAlive(); return fixedShafts?.size ? stepHz : 0; },
         step(dtSeconds) {
             ensureAlive();
             if (deliveringStepObservation) throw new Error('cannot step from a fixed-step observer');

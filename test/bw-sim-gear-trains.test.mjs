@@ -391,3 +391,53 @@ test('worker batches preserve the impact trace across redo, including a reverse 
         assert.ok(Math.abs(runner.core.jointState(hingeTurning(mech, 'g24').id).angle * DEG - 13.261) < 0.05);
     } finally { runner.destroy(); }
 });
+
+test('fixed shafts keep their moment about an oblique axis even for a long eccentric arm', async () => {
+    const {conditionShaft} = await import('../overlay/scratch-gui/src/lib/bw-sim/physics/gear-impact.js');
+    const axis = [1/3,2/3,-2/3];
+    const inertia = [[4e-5,1e-6,0],[1e-6,5e-5,-2e-6],[0,-2e-6,6e-5]];
+    const dot = (a,b) => a.reduce((sum,v,i) => sum + v*b[i],0);
+    const along = (tensor,dir) => dot(dir,tensor.map(row => dot(row,dir)));
+    for (const offset of [[0,0,0],[0.001,-0.002,0.001],[0.6,-0.4,0.7]]) {
+        const d2 = dot(offset,offset) - dot(axis,offset)**2;
+        const next = conditionShaft(axis,offset,inertia,0.02,3e-5);
+        assert.ok(next.mass > 0.02 && next.mass <= 0.2);
+        assert.ok(along(next.inertia,axis) > 0);
+        const initial = along(inertia,axis) + 0.02*d2;
+        assert.ok(Math.abs(along(next.inertia,axis) + next.mass*d2 - initial) < 1e-15);
+        const perpendicular = [0,Math.SQRT1_2,Math.SQRT1_2];
+        assert.ok(along(next.inertia,perpendicular) > along(inertia,perpendicular));
+    }
+});
+
+test('native shaft readback preserves the previous axial moment, gravity and COM, including rotor inertia', async () => {
+    const wall = {id:'post', shape:'box', size:[20,23,20].map(v => v*LDU_M), position:[80,72,-30].map(v => v*LDU_M)};
+    const {mech} = compileOnBench('8-24-stalled', {obstacles:[wall]});
+    const J = await loadJolt();
+    const read = conditionGears => {
+        const core = createPhysicsCore(J,mech,{stepHz:400,experiments:{conditionGears}});
+        try {
+            assert.equal(core.conditionedGearHz,conditionGears ? 400 : 0);
+            core.setRotorInertia(motorHinge(mech).id,0.0003);
+            return mech.joints.map(j => core.bodyDynamics(j.body2));
+        } finally { core.destroy(); }
+    };
+    const previous = read(false), current = read(true);
+    for (const [i,j] of mech.joints.entries()) {
+        const a = previous[i], b = current[i];
+        assert.deepEqual(b.centerOfMassWorld,a.centerOfMassWorld);
+        assert.deepEqual(b.colliderInertiaKgM2,a.colliderInertiaKgM2);
+        assert.equal(b.configuredMassKg,a.configuredMassKg);
+        assert.ok(b.massAdjusted && b.inertiaAdjusted && b.solverMassKg > a.solverMassKg);
+        assert.ok(Math.abs(a.gravityFactor*a.solverMassKg - b.gravityFactor*b.solverMassKg) < 1e-9);
+        // Both shafts of this fixture rotate around world Y. The arm is off-centre.
+        assert.equal(Math.abs(j.axis[1]),1);
+        const [x,,z] = a.centerOfMassWorld;
+        const d2 = (x-j.point[0])**2 + (z-j.point[2])**2;
+        const moment = body => body.inertiaKgM2[1][1] + body.solverMassKg*d2;
+        assert.ok(Math.abs(moment(b)/moment(a) - 1) < 1e-6);
+    }
+    const free = compileOnBench('8-24-stalled').mech;
+    const core = createPhysicsCore(J,free);
+    try { assert.equal(core.conditionedGearHz,0); } finally { core.destroy(); }
+});

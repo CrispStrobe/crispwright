@@ -5,6 +5,8 @@ import PropTypes from 'prop-types';
 const words = {
     en: {
         title:'Gear stop bench', note:'A separate 8-tooth gear drives a 24-tooth gear and arm into a stop. Your robot stays paused.',
+        previous:'Use previous solver', current:'Current solver', control:'Previous solver',
+        feedback:'Encoder speed', instant:'Speed at tick end', reading:'Speed reading', impact:'Largest speed change',
         speed:'Motor speed', offset:'Stop offset', run:'Compare solver rates', cancel:'Cancel test',
         failed:'Bench unavailable. Try again.', stopped:'Arm stopped in both runs', missed:'Stop check failed',
         pass:'Within limits', fail:'Outside limits', peak:'Peak difference', torque:'Mean motor torque',
@@ -14,6 +16,8 @@ const words = {
     },
     de: {
         title:'Getriebeprüfstand', note:'Ein separates Zahnrad mit 8 Zähnen treibt ein Rad mit 24 Zähnen und einen Arm bis zum Anschlag. Dein Roboter bleibt pausiert.',
+        previous:'Vorherigen Solver verwenden', current:'Aktueller Solver', control:'Vorheriger Solver',
+        feedback:'Drehzahl am Geber', instant:'Drehzahl am Taktende', reading:'Drehzahlwert', impact:'Größte Drehzahländerung',
         speed:'Motordrehzahl', offset:'Anschlagabstand', run:'Rechenfrequenzen vergleichen', cancel:'Test abbrechen',
         failed:'Prüfstand nicht verfügbar. Erneut versuchen.', stopped:'Arm in beiden Läufen gestoppt', missed:'Anschlagprüfung fehlgeschlagen',
         pass:'Innerhalb der Grenzen', fail:'Außerhalb der Grenzen', peak:'Größte Differenz', torque:'Mittleres Motordrehmoment',
@@ -35,6 +39,11 @@ const status = (row,T) => !row.motionPassed ? T.missed : row.converged ? T.pass 
 // on a narrow tablet drawer. The slider still covers the full four seconds.
 const Torque = ({row,at,onSeek,T,number}) => {
     const [a,b] = row.traces;
+    const [reading,setReading] = React.useState('encoderDps');
+    const impact = () => {
+        const jump = i => Math.max(...row.traces.map(t => Math.abs(t[i].speedDps - (t[i-1]?.speedDps || 0))));
+        onSeek(a.reduce((best,_,i) => jump(i) > jump(best) ? i : best,0));
+    };
     const start = Math.max(0, Math.min(at-20,a.length-41));
     const series = row.traces.map(t => t.slice(start,start+41));
     const max = Math.max(1e-6,...series.flat().map(t => Math.abs(t.nm)));
@@ -56,8 +65,12 @@ const Torque = ({row,at,onSeek,T,number}) => {
         </div>
         <input aria-label={T.time} aria-valuetext={a[at].ms+' ms'} type="range" min={0} max={a.length-1}
             value={at} style={{width:'100%',height:44,margin:0}} onChange={event => onSeek(Number(event.target.value))} />
+        <select style={control} value={reading} aria-label={T.reading} onChange={event => setReading(event.target.value)}>
+            <option value="encoderDps">{T.feedback}</option>
+            <option value="speedDps">{T.instant}</option>
+        </select>
         {row.runs.map((r,i) => <div key={i} style={{color:ink[i]}}>
-            <b>{i ? '┄' : '━'} {r.stepHz} Hz</b> · {number(row.traces[i][at].nm*1000)} mN·m · {number(row.traces[i][at].speedDps)} °/s
+            <b>{i ? '┄' : '━'} {r.stepHz} Hz</b> · {number(row.traces[i][at].nm*1000)} mN·m · {number(row.traces[i][at][reading])} °/s
         </div>)}
         <div>Δ {number(Math.abs(a[at].nm-b[at].nm)*1000)} mN·m</div>
         <div style={{display:'grid',gridTemplateColumns:'56px 1fr 56px',gap:4}}>
@@ -65,11 +78,12 @@ const Torque = ({row,at,onSeek,T,number}) => {
             <button type="button" style={control} onClick={() => onSeek(peakIndex(row.traces))}>{T.peak}</button>
             <button type="button" style={control} disabled={at===a.length-1} onClick={() => onSeek(at+1)}>+5 ms</button>
         </div>
+        <button type="button" style={control} onClick={impact}>{T.impact}</button>
     </div>;
 };
 Torque.propTypes = {row:PropTypes.object,at:PropTypes.number,onSeek:PropTypes.func,T:PropTypes.object,number:PropTypes.func};
 
-const initial = {open:false,speed:300,offset:30,rows:null,busy:false,error:false};
+const initial = {open:false,previous:false,speed:300,offset:30,rows:null,busy:false,error:false};
 class GearBench extends React.Component {
     state = initial;
     outcome = React.createRef();
@@ -83,9 +97,9 @@ class GearBench extends React.Component {
         this.setState({rows:null,busy:false,error:false,...change});
     }
     run () {
-        const {speed,offset} = this.state;
+        const {speed,offset,previous} = this.state;
         this.setState({busy:true,rows:null,error:false});
-        this.cancel = this.props.bench.start({speed,offset}, rows => {
+        this.cancel = this.props.bench.start({speed,offset,previous}, rows => {
             this.setState({busy:false,error:!rows?.length,rows,pair:0,at:rows?.length ? peakIndex(rows[0].traces) : 0});
         });
     }
@@ -109,6 +123,11 @@ class GearBench extends React.Component {
                     {setting('speed',bench.stopSpeeds,'°/s')}
                     {setting('offset',bench.stopOffsets,'LDU')}
                 </div>
+                <label style={{display:'flex',gap:6,alignItems:'center',minHeight:44}}>
+                    <input type="checkbox" checked={this.state.previous}
+                        onChange={event => this.reset({previous:event.target.checked})} />
+                    {T.previous}
+                </label>
                 <button style={{...control,background:'#075c75',color:'white'}} type="button"
                     onClick={() => busy ? this.reset() : this.run()}>{busy ? T.cancel : T.run}</button>
                 <div ref={this.outcome} style={{scrollMarginBottom:8}}>
@@ -123,6 +142,7 @@ class GearBench extends React.Component {
                     </label>}
                     {row && <React.Fragment>
                         <div role="status" style={{fontWeight:600,color:row.motionPassed && row.converged ? '#006c59' : '#91460d'}}>
+                            <div>{this.state.previous ? T.control : T.current}</div>
                             {rates(row)} · {status(row,T)}
                             {row.motionPassed && <div>{T.stopped}</div>}
                             {!row.converged && <div>{Object.keys(row.checks).filter(k => !row.checks[k]).map(k => T[k]).join(', ')}</div>}

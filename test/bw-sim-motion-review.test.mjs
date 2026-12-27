@@ -138,3 +138,28 @@ test('cancellation while loading parts prevents worker launch, and worker setup 
     assert.equal(starts,1);
     assert.deepEqual(answers,[null]);
 });
+
+test('both impacts at controller boundaries converge with whole-tick encoder readings, preserving the earlier failures', async () => {
+    const {loadJolt} = await import('../overlay/scratch-gui/src/lib/bw-sim/physics/jolt-core.js');
+    const {catalogFrom} = await import('../overlay/scratch-gui/src/lib/bw-sim/sim-session.js');
+    const {armModel,compareRates} = await import('../overlay/scratch-gui/src/lib/bw-sim/benchmarks/robot-rates.js');
+    const read = name => JSON.parse(readFileSync('overlay/scratch-gui/src/lib/bw-sim/'+name,'utf8'));
+    const catalog = catalogFrom(read('part-meta/parts.json'));
+    const J = await loadJolt();
+    for (const settings of [{offset:36,speed:300},{offset:39,speed:120}]) {
+        const model = armModel(read('benchmarks/8-24-stalled.json'),catalog,settings);
+        const [prior] = compareRates(J,'stop',model,{previous:true,trace:true});
+        assert.ok(prior.motionPassed && !prior.checks.effort);
+        assert.ok(prior.traces.every(t => t.every(v => Math.abs(v.encoderDps-v.speedDps)<1e-8)));
+        const [now] = compareRates(J,'stop',model,{trace:true});
+        assert.ok(now.motionPassed && now.converged);
+        assert.ok(now.comparison.peakDeltaNm < 0.003);
+        for (const t of now.traces) {
+            assert.ok(t.some(v => Math.abs(v.speedDps-v.encoderDps)>10));
+            for (const [i,v] of t.entries()) {
+                const expected = (v.deg - (t[i-1]?.deg || 0))*200;
+                assert.ok(Math.abs(expected-v.encoderDps)<1e-8);
+            }
+        }
+    }
+});

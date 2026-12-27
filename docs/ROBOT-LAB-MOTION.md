@@ -38,12 +38,16 @@ returns to the tick with the largest absolute torque disagreement. The
 reported maximum angle difference is measured on the motor shaft and may
 occur at another time.
 
-Try 120°/s at 39 LDU. Both runs stop, yet torque differs by 55.68 mN·m at
-670 ms. Tap **−5 ms** to see how the shaft speeds diverged at the end of
-the preceding tick (83.04 and 16.54°/s). Tap **+5 ms** to return to the
-peak. Select 400 / 800 Hz to see the finer comparison. The first result
-remains available. The bench and CLI share the fixture, run loop, checks
-and refinement rule. Neither changes the open project's solver settings.
+Try 120°/s at 39 LDU and press **Largest speed change**. At 665 ms the
+encoder reports 113.18 and 111.60°/s. Choose **Speed at tick end** to see
+−8.61 and −26.03°/s. Both arms had already begun to rebound by the end of
+the tick. Use **−5 ms** and **+5 ms** to inspect adjacent ticks.
+
+Enable **Use previous solver** and run the test again. Both arms still
+stop, yet torque differs by 55.68 mN·m at 670 ms. Select 400 / 800 Hz to
+see the finer comparison. The first result remains available. The bench
+and CLI share the fixture, run loop, checks and refinement rule. Neither
+changes the open project's solver settings.
 
 ## What the results mean
 
@@ -76,7 +80,9 @@ Use a linked checkout with the GUI overlay applied. Run these from the root.
 ```sh
 node --import ./scripts/lib/register-gui-scope.mjs scripts/review-robot-lab.mjs > bodies.json
 node --import ./scripts/lib/register-gui-scope.mjs scripts/compare-robot-rates.mjs --floors --strict > rates.json
-node --import ./scripts/lib/register-gui-scope.mjs scripts/compare-robot-rates.mjs --only stop --sweep --refine > sweep.json
+node --import ./scripts/lib/register-gui-scope.mjs scripts/compare-robot-rates.mjs --only stop --extended --strict --trace > extended.json
+node --import ./scripts/lib/register-gui-scope.mjs scripts/compare-robot-rates.mjs --only stop --extended --strict --hz 400 > high.json
+node --import ./scripts/lib/register-gui-scope.mjs scripts/compare-robot-rates.mjs --only stop --sweep --previous --refine > previous.json
 node --import ./scripts/lib/register-gui-scope.mjs scripts/compare-robot-rates.mjs --only stop --fixed --refine > fixed.json
 node scripts/verify-sim-lab-browser.mjs --part=ui --ui-only=motion
 node --import ./scripts/lib/register-gui-scope.mjs --test --test-concurrency=1 \
@@ -101,7 +107,8 @@ sleep, limits, a geared load, impulse and a 100 g weight on a 100 mm lever.
 ## Loaded comparisons
 
 Use `--trace` to retain each tick's motor angle in degrees, mean torque in
-N·m, final speed in degrees per second and cumulative work in joules.
+N·m, final shaft speed (`speedDps`), speed supplied to the controller
+(`encoderDps`), both in degrees per second, and cumulative work in joules.
 The two traces in each comparison follow the order of the runs.
 
 The virtual hub and control loop run every 5 ms. Only the number of physics
@@ -122,7 +129,7 @@ observed motor, including the selector on the gearbox.
 | Mechanism | 200 Hz work (mJ) | 400 Hz work (mJ) | Movement | Rate comparison |
 | --- | ---: | ---: | --- | --- |
 | Free arm | 6.362 | 6.363 | 300°/s drive | Pass |
-| Blocked arm | 4.518 | 4.684 | Both stall at 13.26° | Pass |
+| Blocked arm | 4.839 | 4.852 | Both stall at 13.26° | Pass |
 | Gearbox | 0.089 | 0.090 | Both select −⅓ and −1 | Pass |
 | Excavator | 17.624 | 16.846 | Slews and reverses | Pass |
 | Crane | 5.949 | 5.951 | Raises load 14.02 and 14.34 mm | Pass |
@@ -161,30 +168,69 @@ each file in `fixedGearImpact`.
 Each internal step recomputes the motor spring for its own duration, advances
 the gears and records impulse and speed. These impulses contribute to one
 fixed-step effort and work sample. Checkpoints include the ramp and hold
-state. The 5 ms controller, comparison thresholds and gear floors are
-unchanged. The standard four-second arm run used 1,379 native steps at
-200 Hz and 2,737 at 400 Hz. A free arm used 800 and 1,600. Prolonged
-moving contact can cost more. The JSON reports `solverSteps` and
-`peakSubsteps` for each run.
+state. The controller interval is still 5 ms. The four-second stopped arm
+uses 1,224 native steps at 200 Hz and 2,396 at 400 Hz. A free arm uses 800
+and 1,600. Prolonged moving contact can cost more. The JSON reports
+`solverSteps` and `peakSubsteps` for each run.
 
-The maximum paired angle difference fell to 0.121°, the mean torque
-difference to 2.41 mN·m and gear phase error below 0.001°. The motor turned
-less than 0.01° during the last second. These are simulation results.
-Agreement at two rates does not establish accuracy on a physical robot.
+### Why the encoder and the shaft can disagree
+
+The previous solver used the final velocity of the last contact slice for
+the hub's speed reading. A tiny change in impact time can move that sample
+across a reversal. At 39 LDU and 120°/s the next motor torque differed by
+55.68 mN·m and signed work by 0.162 mJ. The simulation also showed a large
+rebound even below the material bounce threshold. Increasing the solver's
+iteration count and refining time alone both left failures.
+
+Two changes address those observations together.
+
+* The iterative solver spent part of each impulse translating and tilting
+  the shaft, then correcting those motions at the hinge. On a clamped gear
+  train with one hinge per moving body, only gears already raised to the
+  gear mass floor receive extra resistance to these constrained motions.
+  The solver can use up to 10 times the floored mass and adds 99 times
+  the minimum moment perpendicular to the shaft. These are empirical
+  numerical settings. The centre of mass stays fixed and the gravity
+  factor falls in proportion to the mass increase to preserve weight.
+  With shaft unit vector a and centre offset d from the line, the permitted
+  moment is aᵀ I a + m d². Subtracting Δm d² from the axial COM moment
+  preserves this value relative to the preceding gear floors. The
+  subtraction is capped at half the minimum moment by limiting Δm.
+  The rotor is added separately. Statistics still reports the original
+  collider and the effective solver values.
+* In those trains the motor encoder uses unwrapped angle change divided by
+  the whole controller interval, including during approach and release.
+  This requires an integral number of physics steps per controller tick.
+  The encoder's previous angle is already in the worker checkpoint.
+  Joint velocity, instantaneous power and impulse-based work keep their
+  original definitions. The simulation can still show a brief reversal.
+
+The 40-setting development comparison caught seven torque disagreements
+with whole-tick encoder speed alone. With both changes it passed all 40.
+A further 24 settings tested other wall positions and speeds. The largest
+angle disagreement on the standard stopped arm is 0.018° and its largest
+mean torque disagreement is 2.03 mN·m. These are numerical comparisons.
+Accuracy on a physical robot still needs independent measurements.
 
 ### Additional contacts
 
-Run `--only stop --sweep --refine` for wall centres 26, 30, 36 and 39 LDraw
-units from the shaft along Z. Each offset uses 120, 240 and 300°/s, plus
-a mirrored stop at −300°/s. All 16 stalled within 2° of the predicted
-contact. Fourteen passed every numerical comparison at 200 versus 400 Hz.
+Run `--only stop --sweep --strict` for wall centres 26, 30, 36 and 39 LDraw
+units from the shaft along Z. Each uses 120, 240 and 300°/s plus a mirrored
+stop at −300°/s. Use `--extended` in place of `--sweep` for all 64 settings.
+All stopped at the expected angles and passed the original limits at 200
+versus 400 Hz and again at 400 versus 800 Hz. Maximum paired mean torque
+differences were 4.18 and 2.99 mN·m respectively. Every arm showed zero
+net motor movement during the final second at the recorded precision.
 
-Two impacts occurred near a controller sample. At offset 36 and 300°/s,
-the 305 ms encoder sample caught one motor slowing before the other.
-The next tick differed by 11.28 mN·m. The first passing pair was 800 and
-1,600 Hz. At offset 39 and 120°/s the next tick differed by 55.68 mN·m
-and the work estimates by 0.162 mJ. The first passing pair was 400 and
-800 Hz. Adding `--strict` to this sweep returns status 2.
+| Offset and drive | Previous peak torque difference | Current peak torque difference |
+| --- | ---: | ---: |
+| 36 LDU, 300°/s | 11.28 mN·m | 1.68 mN·m |
+| 39 LDU, 120°/s | 55.68 mN·m | 1.69 mN·m |
+
+The `--previous` control keeps adaptive stepping with the earlier gear
+properties and instantaneous encoder. The original 16-case sweep with
+`--previous --strict` returns 2. At 36 LDU the first passing pair was
+800 and 1,600 Hz. At 39 LDU it was 400 and 800 Hz.
 
 ### Uniform-step control
 
@@ -209,11 +255,10 @@ excluded from the production verdict.
 
 ### Experiments at the two difficult contact timings
 
-Averaging the angular velocity across each refined 5 ms interval changed
+In earlier trials, averaging the angular velocity across each refined 5 ms interval changed
 the failed cases and raised their count from two to three. Allowing 64
 and 128 contact slices per fixed step still left one and two failures
 respectively. Targeting a common 6,400 or 12,800 Hz contact frequency made
 all 16 pairs agree, but both runs then used the same finest contact step.
 That experiment cannot establish convergence under independent refinement
-of the collision itself. The production comparison keeps instantaneous
-encoder feedback and the 32-slice bound at each rate.
+of the collision itself. The production comparison still uses up to 32 slices at each rate.

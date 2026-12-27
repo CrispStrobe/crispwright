@@ -446,9 +446,24 @@ export const motionReviewInteractions = async (page, {shotsDir, tap = false}) =>
         await bench.getByLabel('Stop offset').selectOption('39');
         await start();
         await result.waitFor({timeout:60000});
+        assert.match(await result.innerText(), /200 \/ 400 Hz .*Within limits/);
+        assert.match(await bench.innerText(), /1\.686 mN·m/);
+        const time = bench.getByRole('slider');
+        await activate(bench.getByRole('button', {name:'Largest speed change'}));
+        assert.equal(await time.getAttribute('aria-valuetext'), '665 ms');
+        assert.match(await bench.innerText(), /113\.179 °\/s/);
+        assert.match(await bench.innerText(), /111\.6 °\/s/);
+        const reading = bench.getByLabel('Speed reading');
+        await reading.selectOption('speedDps');
+        assert.match(await bench.innerText(), /-26\.031 °\/s/);
+        await reading.selectOption('encoderDps');
+        await page.screenshot({path:resolve(shotsDir, 'sim-lab-gear-current.png')});
+        const previous = bench.getByLabel('Use previous solver');
+        await activate(previous);
+        await start();
+        await result.waitFor({timeout:60000});
         assert.match(await result.innerText(), /200 \/ 400 Hz .*Outside limits/);
         assert.match(await bench.innerText(), /55\.68\d? mN·m/);
-        const time = bench.getByRole('slider');
         assert.equal(await time.getAttribute('aria-valuetext'), '670 ms');
         await activate(bench.getByRole('button', {name:'−5 ms'}));
         assert.equal(await time.getAttribute('aria-valuetext'), '665 ms');
@@ -467,6 +482,7 @@ export const motionReviewInteractions = async (page, {shotsDir, tap = false}) =>
         assert.match(await result.innerText(), /400 \/ 800 Hz .*Within limits/);
         await pairs.selectOption('0');
         assert.match(await result.innerText(), /Outside limits/);
+        await activate(previous);
         await speed.selectOption('-300');
         await start();
         await result.waitFor({timeout:60000});
@@ -478,7 +494,7 @@ export const motionReviewInteractions = async (page, {shotsDir, tap = false}) =>
                 saved.joints.every((v,i) => replay.frames[0].joints[i] === v);
         }), 'the isolated gear bench must leave the session and recording untouched');
         await original.dispose();
-        console.log('PASS gear bench: forward, missed torque limit, refinement, 5 ms cursor, reverse and original replay');
+        console.log('PASS gear bench: forward, tick mean and instantaneous velocity, previous solver torque limit, refinement, 5 ms cursor, reverse and original replay');
     }
     await activate(page.getByRole('button', {name: 'Close statistics'}));
 };

@@ -39,8 +39,8 @@ export const compareWindows = (a,b,noise=0.001) => {
     return {peakDeltaDeg,peakDeltaNm,signDisagreements,compared};
 };
 
-const run = (J,name,{m,port,hub,speed=300},stepHz,gearFloorScale,fixed,includeTrace) => {
-    const core=createPhysicsCore(J,m,{stepHz,experiments:{gearFloorScale,fixedGearImpact:!fixed}});
+const run = (J,name,{m,port,hub,speed=300},stepHz,gearFloorScale,fixed,includeTrace,previous) => {
+    const core=createPhysicsCore(J,m,{stepHz,experiments:{gearFloorScale,fixedGearImpact:!fixed,conditionGears:!previous}});
     let bridge;
     try {
         const device=new VirtualSpikeHubState();
@@ -99,7 +99,8 @@ const run = (J,name,{m,port,hub,speed=300},stepHz,gearFloorScale,fixed,includeTr
             }
             if (steps !== stepHz*STEP_MS/1000) throw new Error('Incomplete solver interval');
             trace.push({ms:(tick+1)*STEP_MS,deg:angle(joint.id),nm:impulse*1000/STEP_MS,
-                ...(includeTrace ? {workJ,speedDps:core.jointState(joint.id).velocity*DEG} : {})});
+                ...(includeTrace ? {workJ,speedDps:core.jointState(joint.id).velocity*DEG,
+                    encoderDps:device.data.motors[port.charCodeAt(0)-65].measuredDegPerSec} : {})});
             impulse=0; steps=0;
             driftMm=Math.max(driftMm,1000*vecLen(vecSub(left(),right())));
             slipDeg=Math.max(slipDeg,Math.abs(angle(other)-ratio*angle(joint.id)));
@@ -135,15 +136,15 @@ export const rateVerdict = (a,b,comparison) => {
 };
 
 export const baseRates = [200,400,800,1600,3200];
-export const compareRates = (J,name,model,{scale=1,hz=200,fixed=false,trace=false,refine=false,settings={}}={}) => {
+export const compareRates = (J,name,model,{scale=1,hz=200,fixed=false,previous=false,trace=false,refine=false,settings={}}={}) => {
     const results=[];
-    let a=run(J,name,model,hz,scale,fixed,trace);
+    let a=run(J,name,model,hz,scale,fixed,trace,previous);
     for (let rate=hz;rate<=baseRates.at(-1);rate*=2) {
-        const b=run(J,name,model,2*rate,scale,fixed,trace);
+        const b=run(J,name,model,2*rate,scale,fixed,trace,previous);
         const comparison=compareWindows(a.trace,b.trace);
         const verdict=rateVerdict(a.metrics,b.metrics,comparison);
         const motionPassed=a.metrics.passed && b.metrics.passed;
-        results.push({name,scale,fixed,...settings,runs:[a.metrics,b.metrics],comparison,...verdict,motionPassed,
+        results.push({name,scale,fixed,...(previous ? {previous:true} : {}),...settings,runs:[a.metrics,b.metrics],comparison,...verdict,motionPassed,
             ...(trace ? {traces:[a.trace,b.trace]} : {})});
         // Keep the original result visible. Finer pairs are independent
         // evidence for an offline review, never a production override.

@@ -10,7 +10,7 @@ const run = async ({data:{settings,catalog}}) => {
     }
     const model = armModel(arm,catalog,settings);
     const J = await loadJolt();
-    return compareRates(J,'stop',model,{settings,trace:true,refine:true});
+    return compareRates(J,'stop',model,{settings,trace:true,refine:true,previous:settings.previous === true});
 };
 
 self.onmessage = event => run(event).then(rows => self.postMessage(rows), error => {

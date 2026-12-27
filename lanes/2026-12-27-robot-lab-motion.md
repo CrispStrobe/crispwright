@@ -18,7 +18,7 @@ the impulse history across worker redo and rollback. The suites overlap.
 All five standard mechanisms pass the strict 200 versus 400 Hz checks.
 Fixed-axis gear trains can now take smaller internal steps against
 stationary stops. Motor work includes every impulse while the controller
-and observation clocks retain their timing. In a separate sweep all 16
+and observation clocks retain their timing. With the previous solver all 16
 cases stopped correctly. Two first met the numerical thresholds at finer
 rates. See [Motion review](../docs/ROBOT-LAB-MOTION.md) for reproduction,
 the additional computation during contact and the remaining limitations.
@@ -33,9 +33,12 @@ a saved opt-in. The LEGO worker still recorded signed work on touch.
 The pin checker caught all 19 mutations, restored nine files byte for
 byte and passed again.
 
-The separate gear stop bench shares its reference arm, controller and
-comparisons with the CLI. All 179 focused checks passed. The 15 standard
-and control results and all 19 sweep comparisons matched the earlier
-JSON byte for byte. Touch Chromium exercised both drive directions,
-the 670 ms torque difference and the finer comparison, preserving the
-original robot, simulation clock and replay.
+The gear stop bench shares its reference arm, controller and checks
+with the CLI. The latest 182 focused tests passed. Conditioning fixed
+shafts and measuring encoder speed over a full tick resolved both
+discrepancies. All 64 settings passed at 200 / 400 and 400 / 800 Hz.
+The previous solver still reproduces all 19 earlier comparisons.
+Touch Chromium exercised both drive directions, both solvers, the
+two speed readings and the finer comparison. The original robot,
+simulation clock and replay stayed intact. The catalogue audit was
+byte-identical for all 147 files and 984 dynamic bodies.
