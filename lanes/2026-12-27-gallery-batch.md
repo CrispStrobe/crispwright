@@ -15,3 +15,10 @@ checked all 135 extensions against deployment 7516873061, including both files
 that returned HTTP 503 in [the Board adoption run](https://github.com/CrispStrobe/crispwright/actions/runs/52091639662).
 Both methods found one changed extension, CrispStrobe/microbitplus. Its
 reviewed pin remains unchanged. Share hosted qualification with pc119.
+
+The combined #3061 source suite caught a second Git invocation in the
+fixture. The fixture now writes deterministic bare Git objects, including
+a link and a missing snippet. The production fetch reads both the deployed
+and the newer commit and compares their full byte maps. The gate baseline
+is unchanged. After merging main through e98e9232f3, all 1,267 source
+checks passed locally without skips on Node 22.

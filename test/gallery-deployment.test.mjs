@@ -1,7 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {resolveGalleryDeployment, assertSameGalleryDeployment, galleryApiGraphql, galleryApiJson, GALLERY_DEPLOYMENT_QUERY} from '../scripts/gallery-deployment.mjs';
-import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import {deflateSync} from 'node:zlib';
 import {mkdtempSync, rmSync, mkdirSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
@@ -231,36 +232,56 @@ test('gallery batch refuses mutable names and abbreviated objects before touchin
 test('one deployment supplies the exact extension and builder bytes even when main advances', async t => {
     const dir = mkdtempSync(path.join(tmpdir(), 'gallery-fixture-'));
     t.after(() => rmSync(dir, {recursive: true, force: true}));
-    const git = (...args) => execFileSync('git', ['-c', 'user.name=Gallery', '-c', 'user.email=test@example.invalid',
-        '-c', 'commit.gpgsign=false', '-c', 'core.autocrlf=false', ...args], {cwd: dir, encoding: 'utf8'}).trim();
-    git('init', '--quiet', '--object-format=sha1', '-b', 'main');
-    mkdirSync(path.join(dir, 'extensions', 'Lily'), {recursive: true});
-    mkdirSync(path.join(dir, 'build-snippets'));
+    // A tiny bare remote with deterministic loose objects. No user Git
+    // hooks, checkout filters, line-ending conversion or signing settings
+    // participate in constructing the bytes the real fetch must reproduce.
+    const object = (type, data) => {
+        const bytes = Buffer.concat([Buffer.from(`${type} ${data.length}\0`), data]);
+        const oid = createHash('sha1').update(bytes).digest('hex');
+        const folder = path.join(dir, 'objects', oid.slice(0, 2));
+        mkdirSync(folder, {recursive: true});
+        writeFileSync(path.join(folder, oid.slice(2)), deflateSync(bytes));
+        return oid;
+    };
+    const tree = entries => object('tree', Buffer.concat(entries.flatMap(([mode, name, oid]) =>
+        [Buffer.from(`${mode} ${name}\0`), Buffer.from(oid, 'hex')])));
+    mkdirSync(path.join(dir, 'refs', 'heads'), {recursive: true});
+    writeFileSync(path.join(dir, 'HEAD'), 'ref: refs/heads/main\n');
+    const who = 'Gallery <test@example.invalid> 1700000000 +0000';
+    let parent;
+    const publish = (files, assetMode = '100644') => {
+        const blob = name => object('blob', files.get(name));
+        const snippets = [['100644', 'base85decode.js', blob('build-snippets/base85decode.js')]];
+        if (files.has('build-snippets/fzstd.js')) snippets.push(['100644', 'fzstd.js', blob('build-snippets/fzstd.js')]);
+        const lily = tree([[assetMode, 'Assets.js', blob('extensions/Lily/Assets.js')]]);
+        const extensions = tree([['40000', 'Lily', lily], ['100644', 'cloudlink.js', blob('extensions/cloudlink.js')]]);
+        const root = tree([['40000', 'build-snippets', tree(snippets)], ['40000', 'extensions', extensions]]);
+        const ancestry = parent ? `parent ${parent}\n` : '';
+        parent = object('commit', Buffer.from(`tree ${root}\n${ancestry}author ${who}\ncommitter ${who}\n\nfixture\n`));
+        writeFileSync(path.join(dir, 'refs', 'heads', 'main'), parent + '\n');
+        return parent;
+    };
     const expected = new Map([
         ['extensions/Lily/Assets.js', Buffer.from('/* one */\r\n/* two */\r\n')],
         ['extensions/cloudlink.js', Buffer.from([0x0a, 0x00, 0xff, 0x41])],
         ['build-snippets/base85decode.js', Buffer.from('original')],
         ['build-snippets/fzstd.js', Buffer.alloc(0)]
     ]);
-    for (const [file, bytes] of expected) writeFileSync(path.join(dir, file), bytes);
-    git('add', '.');
-    git('commit', '-qm', 'deployed');
-    const deployed = git('rev-parse', 'HEAD');
-    writeFileSync(path.join(dir, 'extensions/Lily/Assets.js'), 'unreleased');
-    writeFileSync(path.join(dir, 'build-snippets/base85decode.js'), 'new snippet');
-    git('commit', '-qam', 'not yet served');
+    const deployed = publish(expected);
+    const next = new Map(expected);
+    next.set('extensions/Lily/Assets.js', Buffer.from('unreleased'));
+    next.set('build-snippets/base85decode.js', Buffer.from('new snippet'));
+    const latest = publish(next);
 
     const slugs = ['Lily/Assets', 'cloudlink'];
+    assert.deepEqual(await fetchGallerySources(latest, slugs, dir), next);
     assert.deepEqual(await fetchGallerySources(deployed, slugs, dir), expected);
     await assert.rejects(fetchGallerySources(deployed, [...slugs, 'absent'], dir), /non-regular.*absent\.js/);
     await assert.rejects(fetchGallerySources(deployed, ['../build-snippets/fzstd'], dir), /non-regular/);
 
-    // Encode a symlink in the index without requiring OS symlink privileges.
-    const oid = git('rev-parse', 'HEAD:extensions/Lily/Assets.js');
-    git('update-index', '--add', '--cacheinfo', '120000', oid, 'extensions/Lily/Assets.js');
-    git('commit', '-qm', 'replace extension with link');
-    await assert.rejects(fetchGallerySources(git('rev-parse', 'HEAD'), slugs, dir), /non-regular.*Lily\/Assets/);
-    git('update-index', '--force-remove', 'build-snippets/fzstd.js');
-    git('commit', '-qm', 'lost snippet');
-    await assert.rejects(fetchGallerySources(git('rev-parse', 'HEAD'), ['cloudlink'], dir), /non-regular.*fzstd/);
+    const linked = publish(next, '120000');
+    await assert.rejects(fetchGallerySources(linked, slugs, dir), /non-regular.*Lily\/Assets/);
+    next.delete('build-snippets/fzstd.js');
+    const missing = publish(next);
+    await assert.rejects(fetchGallerySources(missing, ['cloudlink'], dir), /non-regular.*fzstd/);
 });
