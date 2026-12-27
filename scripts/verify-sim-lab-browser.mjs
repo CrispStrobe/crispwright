@@ -1490,6 +1490,49 @@ try {
             assert.equal(await page.evaluate(() => window.__bwSimLab._pane.session.time), stoppedAt);
             await page.screenshot({path:resolve(artifacts, 'sim-lab-whole-robot.png')});
             console.log('PASS whole robot: driving base and excavator, all 325 excavator pairs, result selection and preview');
+            await page.getByRole('button', {name:'Close statistics'}).tap();
+            await page.getByTestId('bw-sim-lab-model').selectOption('crane.ldr');
+            await page.waitForFunction(() => window.__bwSimLab.status === 'ready' &&
+                window.__bwSimLab._pane.state.modelFile === 'crane.ldr' && window.__bwSimLab._pane.session);
+            await page.getByTestId('bw-sim-lab-mode-build').tap();
+            await page.waitForFunction(() => window.__bwSimLab.mode === 'build' && window.__bwSimLab.status === 'ready' &&
+                window.__bwSimLab.editView, null, {timeout:60000});
+            await page.evaluate(() => window.__bwSimLab.editView.select(['hoistDrum']));
+            if (!(await page.getByTestId('bw-sim-lab-properties-panel').isVisible())) await tool(page,'properties',{tap:true});
+            const limit = page.getByTestId('bw-sim-hoist-stop');
+            assert.equal(await limit.inputValue(),'32');
+            const changeStop = async text => {await limit.fill(text); await limit.press('Enter');};
+            await changeStop('1');
+            assert.equal(await limit.getAttribute('aria-invalid'),'true');
+            assert.equal(await limit.inputValue(),'32');
+            await changeStop('');
+            await page.waitForFunction(() => window.__bwSimLab.editor.model.ropes[0].minFreeLdu === undefined);
+            await changeStop('36');
+            await page.waitForFunction(() => window.__bwSimLab.editor.model.ropes[0].minFreeLdu === 90);
+            await limit.scrollIntoViewIfNeeded();
+            await page.screenshot({path:resolve(artifacts,'sim-lab-hoist-build.png')});
+            await page.getByTestId('bw-sim-lab-mode-simulate').tap();
+            await page.waitForFunction(() => window.__bwSimLab.mode === 'simulate' && window.__bwSimLab.status === 'ready' &&
+                window.__bwSimLab._pane.session, null, {timeout:60000});
+            await tool(page,'run',{tap:true});
+            await page.waitForFunction(() => window.__bwSimLab.status === 'running');
+            await page.evaluate(() => window.__bwSimLab.api.setMotorSpeed('C',-300));
+            await page.waitForFunction(() => window.__bwSimLab._pane.session.time >= 5200, null, {timeout:90000});
+            await tool(page,'pause',{tap:true});
+            await page.waitForFunction(() => window.__bwSimLab.status === 'paused');
+            await page.evaluate(() => window.__bwSimLab._pane.session.idle());
+            await tool(page,'show-stats',{tap:true});
+            await motion.locator('summary').tap();
+            const line = motion.getByTestId('bw-sim-hoist-reading');
+            assert.match(await line.innerText(),/Hoist stop 36 mm/);
+            assert.match(await line.innerText(),/Free line · 3[45]\.?.* mm/);
+            assert.match(await line.innerText(),/Limit reached/);
+            await page.screenshot({path:resolve(artifacts,'sim-lab-hoist-limit.png')});
+            await motion.getByRole('slider').fill('0');
+            await page.waitForFunction(() => window.__bwSimLab._pane.state.replayAt === 0);
+            assert.match(await line.innerText(),/Free line · 88\./);
+            assert.doesNotMatch(await line.innerText(),/Limit reached/);
+            console.log('PASS hoist stop: invalid edit, disable, 36 mm setting, worker limit and archived rope samples');
             console.log('PASS touch motion review with worker dynamics and signed work, joint plot, shared replay cursor and collision check');
         } catch (error) {
             await page.screenshot({path: resolve(artifacts, 'sim-lab-motion-failure.png')}).catch(() => {});

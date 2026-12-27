@@ -8,6 +8,7 @@ const words = {
     en: {
         title:'Motion review', body:'Moving body', mass:'Mass', inertia:'Inertia', order:'Collider → solver',
         repaired:'Small inertia repaired', changed:'Solver adjustment', plot:'Joint travel', compare:'Check against',
+        line:'Free line', stop:'Hoist stop', reached:'Limit reached', sample:'Recorded sample',
         scan:'Check whole robot', cancel:'Cancel check', pairs:'Body pairs', skipped:'Excluded', finding:'Review finding',
         limit:'Check incomplete', pending:'Pairs with uncertain intervals', fast:'At least half a turn between samples', contacts:'Possible overlaps',
         check:'Check replay', working:'Checking…', excluded:'Connection excluded', clear:'No overlap detected',
@@ -18,6 +19,7 @@ const words = {
     de: {
         title:'Bewegung prüfen', body:'Beweglicher Körper', mass:'Masse', inertia:'Trägheit', order:'Kollisionskörper → Solver',
         repaired:'Kleine Trägheit korrigiert', changed:'Solver-Anpassung', plot:'Gelenkbewegung', compare:'Prüfen gegen',
+        line:'Freies Seil', stop:'Hubgrenze', reached:'Grenze erreicht', sample:'Messpunkt',
         scan:'Ganzen Roboter prüfen', cancel:'Prüfung abbrechen', pairs:'Körperpaare', skipped:'Ausgenommen', finding:'Befund prüfen',
         limit:'Prüfung unvollständig', pending:'Paare mit unsicheren Intervallen', fast:'Mindestens eine halbe Drehung zwischen Messpunkten', contacts:'Mögliche Überlappungen',
         check:'Wiedergabe prüfen', working:'Prüfe…', excluded:'Verbindung ausgenommen', clear:'Keine Überlappung erkannt',
@@ -125,10 +127,22 @@ class SimLabMotion extends React.Component {
         const describe = item => pairName(item)+' · '+(item.hit ?
             (item.hit.time/1000).toFixed(4)+' s · '+item.hit.parts.join(' / ') : T.uncertain);
         const number = v => v.toLocaleString(locale,{maximumSignificantDigits:4});
+        const lines = (session.mechanism.couplings || []).filter(c => c.kind === 'rope');
+        const readings = frames[at] ? frames[at].ropes : lines.length && session.core.ropeState?.();
         const option = b => <option key={b.id} value={b.id}>{label(b)}</option>;
         return (
             <details data-testid="bw-sim-motion">
                 <summary style={{lineHeight:'44px',fontWeight:600,cursor:'pointer'}}>{T.title}</summary>
+                {lines.map((c,i) => {
+                    const state = readings?.[i];
+                    if (!state || c.minFreeM === undefined) return null;
+                    return <div key={c.id} data-testid="bw-sim-hoist-reading" style={{marginBottom:8, overflowWrap:'anywhere'}}>
+                        <b>{c.parts?.[0] || c.id} · {T.stop} {number(c.minFreeM*1000)} mm</b>
+                        <div>{T.line} · {number(state.free*1000)} mm</div>
+                        {state.free <= c.minFreeM && <strong style={{color:'#91460d'}}>{T.reached}</strong>}
+                        {this.props.previewTime != null && frames[at] && <div>{T.sample} · {number(frames[at].t/1000)} s</div>}
+                    </div>;
+                })}
                 <label>{T.body}<select style={control} value={first.id}
                     onChange={e => this.choose({first:e.target.value,joint:null})}>{moving.map(option)}</select></label>
                 {d?.colliderInertiaKgM2 && <div>

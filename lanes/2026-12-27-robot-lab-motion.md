@@ -55,3 +55,21 @@ sampling to accepted advances. In the rebuilt touch editor the longest
 excavator sample gap was 33.3 ms. All 325 pairs completed, the selected
 overlap appeared in the viewer and the settled clock stayed paused.
 The final app matched all 957 SDK assets and 22 projects.
+
+The crane now trips an optional winding stop at 32 mm of free line.
+Its old geometry and example program remain intact. The virtual SPIKE
+hub releases a stall when commanded away from the obstruction, including
+after worker state transfer. The 20 s winding and 2 s reversal comparison
+paid out 27.72 mm versus 0 mm for the control. Neither internal overlap
+nor the fast guide motion appeared with the switch. The remaining
+outrigger finding is against the ground. At a requested 1100°/s, leave
+room for the measured 2.74 mm of travel after triggering.
+
+All 186 focused tests passed. The low-priority editor build started at
+a load of 14.98 with a temporary 1.875 per CPU cutoff. It matched all
+957 SDK digests and 22 projects. The Build input and recorded positions
+passed isolated touch checks in shared Chromium. The first integrated
+run timed out taking a gear bench screenshot under high machine load.
+The retry stayed behind the load guard. Rerun the integrated touch
+case with `--part=ui --ui-only=motion` on a quiet machine. The crane
+controls and replay samples passed separately in Chromium.

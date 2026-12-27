@@ -17,7 +17,7 @@
 // an unchanged part is the SAME object before and after, which is what lets the
 // build view's spatial index (spatial-index.js) and per-part caches skip it.
 
-import {HUB_PORTS, isPortPart, portRefOf, validatePlacedModel, partMotorJoint} from '../contracts.js';
+import {validHoistStop, HUB_PORTS, isPortPart, portRefOf, validatePlacedModel, partMotorJoint} from '../contracts.js';
 import {alignMoves, distributeMoves, firstAssemblyHub, gridMoves, mirrorPivot, mirrorPoses} from './editor-parity.js';
 import {isProperRotation} from './transform-math.js';
 
@@ -67,7 +67,8 @@ const importModel = model => {
     // Building steps from `0 STEP` lines ride along; parts deleted since are skipped where they are read.
     const steps = model.steps ? model.steps.map(ids => ids.slice()) : null;
     const belts = model.belts ? model.belts.map(b => ({id: b.id, band: b.band, around: b.around.slice()})) : null;
-    const ropes = model.ropes ? model.ropes.map(r => ({id: r.id, lengthLdu: r.lengthLdu, around: r.around.slice()})) : null;
+    const ropes = model.ropes ? model.ropes.map(r => ({id: r.id, lengthLdu: r.lengthLdu,
+        ...(r.minFreeLdu !== undefined && {minFreeLdu:r.minFreeLdu}), around: r.around.slice()})) : null;
     const hoses = model.hoses ? model.hoses.map(h => ({id: h.id, a: {...h.a}, b: {...h.b}})) : null;
     const carried = {decor: model.decor ? deepFreeze(model.decor.map(d => ({...d, position: d.position.slice(), matrix: d.matrix.slice()}))) : null,
         files: model.files ? Object.freeze({...model.files}) : null,
@@ -212,7 +213,7 @@ const STEP_WORDS = {place: 'Add', delete: 'Remove', deleteMany: 'Remove', move: 
     clone: 'Duplicate', cloneMany: 'Duplicate', pasteAssembly: 'Paste', recolor: 'Colour', paint: 'Colour', setPort: 'Set port',
     group: 'Group', ungroup: 'Ungroup', renameGroup: 'Rename group', align: 'Align', distribute: 'Distribute',
     mirror: 'Mirror', toGrid: 'Snap to grid', addBelt: 'Add band', removeBelt: 'Remove band', addRope: 'Add rope',
-    removeRope: 'Remove rope', addHose: 'Add hose', removeHose: 'Remove hose', setPen: 'Pen'};
+    removeRope: 'Remove rope', setHoistStop: 'Hoist stop', addHose: 'Add hose', removeHose: 'Remove hose', setPen: 'Pen'};
 
 export const createEditor = ({model, catalog}) => {
     const catalogMap = catalog instanceof Map ? catalog : new Map(Object.entries(catalog || {}));
@@ -470,14 +471,26 @@ export const createEditor = ({model, catalog}) => {
                 next = derive(current.parts, current.groups || null, current.belts.filter(b => b.id !== id), current.ropes || null);
             } else if (cmd.type === 'addRope') {
                 // A rope from a drum over sheaves to a hook (editor/rope-path.js lays it, kinds/rope.js simulates it).
-                const {around, lengthLdu} = cmd;
+                const {around, lengthLdu, minFreeLdu} = cmd;
                 if (!Array.isArray(around) || around.length < 2 || new Set(around).size !== around.length) throw new Error('a rope runs from a drum to a hook');
                 for (const pid of around) if (!hasPart(pid)) throw new Error(`unknown id '${pid}'`);
                 if (!(Number.isFinite(lengthLdu) && lengthLdu > 0)) throw new Error('bad rope length');
+                if (minFreeLdu !== undefined && !validHoistStop(minFreeLdu, lengthLdu)) throw new Error('bad hoist stop');
                 const ids = new Set((current.ropes || []).map(r => r.id));
                 let n = 1;
                 while (ids.has(`r${n}`)) n++;
-                next = derive(current.parts, current.groups || null, current.belts || null, [...(current.ropes || []), {id: `r${n}`, lengthLdu, around: around.slice()}]);
+                next = derive(current.parts, current.groups || null, current.belts || null, [...(current.ropes || []), {id: `r${n}`, lengthLdu,
+                    ...(minFreeLdu !== undefined && {minFreeLdu}), around: around.slice()}]);
+            } else if (cmd.type === 'setHoistStop') {
+                const {id, minFreeLdu} = cmd;
+                const rope = current.ropes?.find(r => r.id === id);
+                if (!rope) throw new Error(`unknown rope '${id}'`);
+                if (minFreeLdu !== null && !validHoistStop(minFreeLdu, rope.lengthLdu)) throw new Error('bad hoist stop');
+                const updated = {...rope};
+                if (minFreeLdu === null) delete updated.minFreeLdu;
+                else updated.minFreeLdu = minFreeLdu;
+                next = derive(current.parts, current.groups || null, current.belts || null,
+                    current.ropes.map(r => r === rope ? updated : r));
             } else if (cmd.type === 'removeRope') {
                 const {id} = cmd;
                 if (!current.ropes || !current.ropes.some(r => r.id === id)) throw new Error(`unknown rope '${id}'`);

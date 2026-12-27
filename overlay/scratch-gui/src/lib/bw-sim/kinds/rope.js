@@ -53,6 +53,7 @@ export const ROPE = {
                 points,
                 hook: at(islandIds.at(-1), pts.at(-1)),
                 lengthM: rope.lengthLdu * LDU_M,
+                ...(rope.minFreeLdu !== undefined && {minFreeM:rope.minFreeLdu * LDU_M}),
                 parts: rope.around.slice()
             });
         }
@@ -65,6 +66,9 @@ export const ROPE = {
         if (!Array.isArray(c.points) || !c.points.length || !c.points.every(ok)) out.push('points: [{body, local}] on known bodies');
         if (!ok(c.hook)) out.push('hook: {body, local} on a known body');
         if (!(c.radiusM > 0) || !(c.lengthM > 0)) out.push('radiusM, lengthM: positive');
+        if (c.minFreeM !== undefined && !(Number.isFinite(c.minFreeM) && c.minFreeM >= 5 * LDU_M && c.minFreeM < c.lengthM)) {
+            out.push('minFreeM: at least 2 mm and shorter than the rope');
+        }
         if (c.drumJoint !== null && !(m.joints || []).some(j => j.id === c.drumJoint && j.type === 'hinge')) out.push(`drumJoint: no hinge '${c.drumJoint}'`);
         return out;
     }

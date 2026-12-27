@@ -2695,7 +2695,8 @@ class SimLabPane extends React.Component {
             const {bodyIds, bodies, joints} = session.viewSnapshot();
             if (this.disposed || this.session !== session || this.replay !== replay || replay.t !== t) return;
             // The session replaces the read-only pose buffers on each accepted advance.
-            frames.push({t, joints, snapshot: {bodyIds, bodies}});
+            const ropes = session.core?.ropeState?.();
+            frames.push({t, joints, snapshot: {bodyIds, bodies}, ...(ropes?.length && {ropes})});
             this.motionPreview = null;
             while (t - frames[removed].t > REPLAY_MS) removed++;
             removed = Math.max(removed, frames.length - REPLAY_LIMIT);

@@ -269,6 +269,9 @@ for (const step of authoredSteps) {
     pages.push('0 STEP');
 }
 pages.push(`0 !BW ROPE hoistCord ${rope.lengthLdu} ${rope.around.join(' ')}`);
+// Stop winding with four studs of line below the guide. Allow for the
+// freely rotating V-frame, its counterweights and the guide's rim.
+pages.push('0 !BW HOIST_STOP hoistCord 80');
 writeFileSync(OUT, `${[...head, ...pages].join('\n')}\n`);
 process.stdout.write(`crane.ldr: boom ${THETA_DEG}°, actuator ${L.toFixed(2)} LDU pin to pin (law of cosines ${L0.toFixed(2)}), ` +
     `tip ${W(Q).map(v => v.toFixed(1))}\n`);

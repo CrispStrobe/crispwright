@@ -1812,6 +1812,7 @@ export const createPhysicsCore = (J, compiled, { stepHz = 120, recordContacts = 
         return x >= limits[1] - tol ? 1 : x <= limits[0] + tol ? -1 : 0;
     };
     // Every joint with limits, and the hinges that drive it: the couplings walked from it, rates multiplied.
+    const hoistDrives = [];
     const buildEndStops = () => {
         const edges = new Map();
         const link = (a, b, k) => {
@@ -1825,12 +1826,10 @@ export const createPhysicsCore = (J, compiled, { stepHz = 120, recordContacts = 
             // (Not a linear actuator's screw: its clutch lets the spindle turn on at the end, physics/screw.js.)
             else if (['rackAndPinion', 'shiftFork'].includes(g.kind) && g.ratio) link(g.hingeJoint, g.sliderJoint, g.ratio);
         }
-        const out = [];
-        for (const j of mechanism.joints) {
-            if (!j.limits || !edges.has(j.id)) continue;
+        const ratesFrom = id => {
             // rate(j) = k · ω(hinge): walked from j, k(hinge) is 1 / (the product from j to it).
-            const seen = new Map([[j.id, 1]]);
-            const queue = [j.id];
+            const seen = new Map([[id, 1]]);
+            const queue = [id];
             while (queue.length) {
                 const at = queue.shift();
                 for (const [next, k] of edges.get(at) || []) {
@@ -1839,12 +1838,42 @@ export const createPhysicsCore = (J, compiled, { stepHz = 120, recordContacts = 
                     queue.push(next);
                 }
             }
+            return seen;
+        };
+        // A normally closed upper travel switch interrupts only winding.
+        // Follow the same signed drive train as the rack stops, including a
+        // motor on the drum itself. No angular limit on a multi-turn hinge.
+        for (const rope of ropes?.ropes || []) {
+            const {drumJoint, drumSign, minFreeM} = rope.c;
+            if (!drumJoint || minFreeM === undefined) continue;
+            for (const [id, ratio] of ratesFrom(drumJoint)) {
+                const motor = hingeMap.get(id);
+                if (motor?.isMotor && ratio) hoistDrives.push({rope, motor, winding:Math.sign(drumSign * ratio)});
+            }
+        }
+        const out = [];
+        for (const j of mechanism.joints) {
+            if (!j.limits || !edges.has(j.id)) continue;
+            const seen = ratesFrom(j.id);
             for (const [hingeId, kTo] of seen) {
                 const entry = hingeMap.get(hingeId);
                 if (entry && hingeId !== j.id && kTo !== 0) out.push({ hinge: entry, joint: j.id, k: 1 / kTo, limits: j.limits });
             }
         }
         return out;
+    };
+    const applyHoistStops = () => {
+        for (const {rope, motor, winding} of hoistDrives) {
+            if (rope.free > rope.c.minFreeM) continue;
+            const h = motor.hinge;
+            if (motor.mode === 'torque' && motor.driveTorque * winding > 0) {
+                // Zero the drive offset, retaining native damping.
+                h.SetTargetAngle(h.GetCurrentAngle());
+            } else if ((motor.mode === 'position' || motor.mode === 'velocity') &&
+                h.GetTargetAngularVelocity() * winding > 0) {
+                h.SetTargetAngularVelocity(0);
+            }
+        }
     };
     const braked = new Set();
     const rackApproach = new Map();
@@ -1967,6 +1996,11 @@ export const createPhysicsCore = (J, compiled, { stepHz = 120, recordContacts = 
                     entry.slider.SetTargetVelocity(clamp(err * entry.kp, -lim, lim));
                     if (entry.slider.GetMotorState() !== J.EMotorState_Velocity) entry.slider.SetMotorState(J.EMotorState_Velocity);
                 }
+                // A moving guide can release the switch without a new command.
+                // Restore velocity requests before any other end stop can limit them.
+                for (const {motor} of hoistDrives) {
+                    if (motor.mode === 'velocity') motor.hinge.SetTargetAngularVelocity(motor.targetSpeed);
+                }
                 if (endStops.length) applyEndStops();
                 if (worms.length) applyWormHolds();
                 if (screws) screws.beforeStep();
@@ -1985,6 +2019,7 @@ export const createPhysicsCore = (J, compiled, { stepHz = 120, recordContacts = 
                 }
                 for (let i = 0; i < count; i++) {
                     if (impact) for (const e of hingeMap.values()) if (e.mode === 'torque') applyHingeTorque(e, sliceDt);
+                    if (hoistDrives.length) applyHoistStops();
                     // Re-base every mesh's phase on its hinges' angles now (see the gears' header comment).
                     for (const m of meshes) m.constraint.SetConstraints(m.hinge1, m.hinge2);
                     rotations?.capture();

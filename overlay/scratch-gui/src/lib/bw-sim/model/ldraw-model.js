@@ -19,7 +19,7 @@
 // matrix}], drawn as the file has it, never simulated or edited, and written back as it was read.
 // Only a matrix that flattens (determinant ~0) or is not finite is `bad-matrix`.
 
-import {validateInternalEdgeRemovalPairs, det3, HUB_PORTS} from '../contracts.js';
+import {validHoistStop, validateInternalEdgeRemovalPairs, det3, HUB_PORTS} from '../contracts.js';
 
 const PORT_LINE = /^0\s+!BW\s+PORT(?:\s|$)/i;
 const MODEL_VERSION_LINE = /^\s*0\s+!BW\s+MODEL_VERSION(?:\s|$)/i;
@@ -337,6 +337,7 @@ export const parseModel = (text, {catalog} = {}) => {
     const groupsById = new Map(); // id -> {id, name, parts: []}
     const groupOrder = []; // to preserve order
     const belts = []; // `0 !BW BELT id band part…` lines, checked against the parts at the end
+    const hoistStops = new Map();
     const ropes = []; // `0 !BW ROPE id lengthLdu drum sheave… hook` lines, likewise
     const hoses = []; // `0 !BW HOSE id part port part port` lines, likewise
     const partToGroup = new Map(); // partId -> groupId (for checking duplicate part in two groups)
@@ -604,6 +605,14 @@ export const parseModel = (text, {catalog} = {}) => {
             else hoses.push({line: lineNo, id: w[0], a: {part: w[1], port: w[2]}, b: {part: w[3], port: w[4]}});
             continue;
         }
+        if (/^0\s+!BW\s+HOIST_STOP(\s|$)/i.test(trimmed)) {
+            const words = trimmed.split(/\s+/).slice(3);
+            const [id, length] = words;
+            if (words.length !== 2 || !NUMBER.test(length) || hoistStops.has(id)) {
+                refusals.push({line:lineNo, code:'bad-hoist-stop', message:`Invalid or duplicate HOIST_STOP at line ${lineNo}`});
+            } else hoistStops.set(id, {line:lineNo, length:Number(length)});
+            continue;
+        }
         if (/^0\s+!BW\s+ROPE(\s|$)/i.test(trimmed)) {
             const words = trimmed.split(/\s+/).slice(3);
             const len = Number(words[1]);
@@ -850,6 +859,12 @@ export const parseModel = (text, {catalog} = {}) => {
         }
         if (kept.length) model.ropes = kept;
     }
+    for (const [id, {line, length}] of hoistStops) {
+        const rope = model.ropes?.find(r => r.id === id);
+        if (!rope || !validHoistStop(length, rope.lengthLdu)) {
+            refusals.push({line, code:'bad-hoist-stop', message:`Unknown rope or invalid HOIST_STOP for '${id}' at line ${line}`});
+        } else rope.minFreeLdu = length;
+    }
     if (hoses.length) {
         const ids = new Set(parts.map(p => p.id));
         const kept = [];
@@ -913,7 +928,10 @@ export const serializeModel = (model, {name = 'model.ldr', title = 'Brickwright 
     }
     // Rubber bands (no LDraw part draws a stretched one): one line each, round parts written below.
     for (const b of model.belts || []) lines.push(`0 !BW BELT ${b.id} ${b.band} ${b.around.join(' ')}`);
-    for (const r of model.ropes || []) lines.push(`0 !BW ROPE ${r.id} ${number(r.lengthLdu)} ${r.around.join(' ')}`);
+    for (const r of model.ropes || []) {
+        lines.push(`0 !BW ROPE ${r.id} ${number(r.lengthLdu)} ${r.around.join(' ')}`);
+        if (r.minFreeLdu !== undefined) lines.push(`0 !BW HOIST_STOP ${r.id} ${number(r.minFreeLdu)}`);
+    }
     for (const h of model.hoses || []) lines.push(`0 !BW HOSE ${h.id} ${h.a.part} ${h.a.port} ${h.b.part} ${h.b.port}`);
     // Build a map from part id to group id for quick lookup
     const partGroupMap = new Map();

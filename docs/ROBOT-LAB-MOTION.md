@@ -82,24 +82,85 @@ limit. Read the findings even when the command succeeds.
 | Driving base | A +300 | 10 | 3 | 0 | 0 |
 | Gearbox | A +300 | 36 | 15 | 0 | 0 |
 | Excavator | C +300 | 325 | 31 | 3 | 4 |
-| Crane | C −300 | 91 | 14 | 1 | 3 |
+| Crane | C −300 | 91 | 14 | 1 | 1 |
 | Differential car | A +300 | 136 | 24 | 0 | 0 |
 
-On the short recordings the previous pair checker reached its limit on
+Before the hoist change below, the short recordings reached the old checker’s limit on
 29 pairs. The new scan finished all 598, including 87 excluded connections.
 Narrow probes fell from 4,173,103 to 39,044, excluding work to prepare
 the bounds. Both found the same four possible overlaps with the floor.
 Three checks near the onset of those contacts remain uncertain.
 
-During the longer stress run the crane winds past its usual lift.
-Inspect `loadCounterweight` against `boom` at 4.8371 s and `tipStopInner`
-against `loadAxlePin` at 4.9876 s. Later, hinge `j0` changes by at least
-half a turn in 198 sample intervals. Each interval affects 23 eligible
-body pairs. These repeated warnings describe one sampling problem.
-
 At 12.8625 s the differential car's front left tyre bounding box appeared
 to intersect the steering tie rod. Projecting the cylinder and rod along
 a separating direction gives at least 4.14 mm of clearance at that pose.
+
+## Winch travel and the crane
+
+In **Build**, select any part on the rope route. In **Properties** set
+**Hoist stop (mm)** to the length to leave between the last guide (or
+the drum on a direct winch) and the tie point. Use at least 2 mm and
+less than the entire cord length. Clear the field to remove the switch.
+Changes support undo, redo and saving. Older ropes have no stop.
+
+Pause in **Simulate** and open **Motion review**. A configured rope
+shows the threshold and its free length at the selected sample. At an
+interpolated contact the panel labels the recorded sample it used.
+Free length means line available below the guide. It can exceed the
+actual distance to the tie when there is slack.
+
+The optional LDraw line `0 !BW HOIST_STOP hoistCord 80` names the rope
+and sets the threshold in LDraw units (80 × 0.4 mm = 32 mm). The crane
+uses four studs to allow room for the suspended V-frame and the guide.
+The compiler carries the setting into the rope coupling in metres.
+The simulation follows the signed ratios from the drum to its motor.
+When the free length reaches the threshold, the switch suppresses the
+winding request while allowing reverse. The motor retains damping in
+torque mode. Velocity or position requests can resume if guide motion
+releases the switch. No position, cable length or encoder is reset.
+
+This virtual switch limits motor drive. Momentum can carry the drum
+past the threshold, and an external force or moving boom can change
+the distance further. A passive drum has no drive to interrupt. Leave
+room for braking and verify the actual movement in replay.
+
+Run `scripts/review-robot-replay.mjs --hoist` to compare the shipped
+crane with a copy that omits only its switch. Each run winds C at
+−300°/s for 20 s then requests +300°/s for 2 s. The controller runs
+every 5 ms. The command records the shortest free length, drum turns,
+line at reversal and payout as well as replay findings.
+
+Without the switch the counterweight and boom show a possible overlap
+at 4.8371 s, followed by the stop and axle pin at 4.9876 s. The original
+19.985 s replay had 198 intervals of ambiguous hinge travel. The old
+2 mm solver floor let the drum keep counting turns when no line remained.
+Reversing for two seconds still left the line at that floor.
+
+With the switch the shortest line was 31.19 mm and two seconds of
+reverse paid out 27.72 mm. The outrigger still presses against the
+floor. Neither mechanism overlap nor the fast guide motion appeared.
+These are simulated collision shapes. The switch is a model setting
+and would need a separate implementation on a physical crane.
+
+### Releasing a stalled SPIKE motor
+
+The virtual hub used to wait for movement before clearing its simulated
+stall load. That same load prevented the controller from starting a
+reverse trajectory. The hub now keeps the blocked direction in its
+worker state. Opposite demand releases that stall and restarts the
+trajectory at the measured encoder position. Continuing to drive into
+the obstruction leaves the stall in place. A second obstruction can
+stall the motor again.
+
+The table reports free line paid out in the 1.5 s after reversing.
+Both runs use the 32 mm switch, with 5 ms controller updates.
+
+| Requested speed | Reverse at | Solver | Shortest line | Previous controller | Current controller |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 300°/s | 6 s | 200 Hz | 31.19 mm | 0.09 mm | 20.38 mm |
+| 300°/s | 6 s | 400 Hz | 31.12 mm | 0.10 mm | 20.55 mm |
+| 1100°/s | 3.5 s | 200 Hz | 29.26 mm | 0.10 mm | 54.88 mm |
+| 1100°/s | 3.5 s | 400 Hz | 29.26 mm | 0.10 mm | 55.07 mm |
 
 ## Comparing a geared arm at two solver rates
 
@@ -167,6 +228,7 @@ Use a linked checkout with the GUI overlay applied. Run these from the root.
 node --import ./scripts/lib/register-gui-scope.mjs scripts/review-robot-lab.mjs > bodies.json
 node --import ./scripts/lib/register-gui-scope.mjs scripts/review-robot-replay.mjs > replay.json
 node --import ./scripts/lib/register-gui-scope.mjs scripts/review-robot-replay.mjs --full > replay-full.json
+node --import ./scripts/lib/register-gui-scope.mjs scripts/review-robot-replay.mjs --hoist > hoist.json
 node --import ./scripts/lib/register-gui-scope.mjs scripts/compare-robot-rates.mjs --floors --strict > rates.json
 node --import ./scripts/lib/register-gui-scope.mjs scripts/compare-robot-rates.mjs --only stop --extended --strict --trace > extended.json
 node --import ./scripts/lib/register-gui-scope.mjs scripts/compare-robot-rates.mjs --only stop --extended --strict --hz 400 > high.json

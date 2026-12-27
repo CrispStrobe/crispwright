@@ -33,6 +33,36 @@ const NumberField = ({testid, label, value, onCommit, style}) => (
     </label>
 );
 
+const HoistStop = ({rope, T, editor, field, onTick}) => {
+    const [invalid, setInvalid] = React.useState(false);
+    const value = rope.minFreeLdu === undefined ? '' : round(rope.minFreeLdu * 0.4);
+    return (
+        <div>
+            <label style={{display:'flex', alignItems:'center', justifyContent:'space-between', gap:4}}>
+                <span style={{overflowWrap:'anywhere'}}>{T.hoistStop} · {rope.id}</span>
+                <input type="number" step="any" min="2" placeholder={T.hoistOff} defaultValue={value}
+                    style={{...field, width:76}} data-testid="bw-sim-hoist-stop" aria-invalid={invalid}
+                    onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur(); e.stopPropagation(); }}
+                    onInput={() => setInvalid(false)}
+                    onBlur={e => {
+                        const input = e.currentTarget;
+                        const mm = input.valueAsNumber;
+                        const stop = input.value === '' ? null : mm / 0.4;
+                        if (input.validity.badInput || (stop !== null && !(stop >= 5 && stop < rope.lengthLdu))) {
+                            input.value = value;
+                            setInvalid(true);
+                        } else if ((stop ?? '') !== (rope.minFreeLdu ?? '') && mm !== value) {
+                            editor.apply({type:'setHoistStop', id:rope.id, minFreeLdu:stop});
+                            onTick();
+                        }
+                    }} />
+            </label>
+            <div style={{fontSize:12, color:'#475569'}}>{T.hoistHelp}</div>
+            {invalid && <div role="alert" style={{color:'#91460d'}}>{T.hoistRange} · {round(rope.lengthLdu * 0.4)}</div>}
+        </div>
+    );
+};
+
 const Section = ({title, children}) => (
     <div style={{display: 'flex', flexDirection: 'column', gap: 4, paddingTop: 6, borderTop: '1px solid #e2e8f0'}}>
         <div style={{fontWeight: 600, color: '#334155'}}>{title}</div>
@@ -52,6 +82,7 @@ const SimLabProperties = ({T, lib, editor, view, selectionIds, palette, colourNa
     const colours = new Set(parts.map(p => p.color ?? lib.DEFAULT_COLOR));
     const shownColour = colours.size === 1 ? [...colours][0] : (parts.length ? null : placeColor);
     const run = fn => () => { fn(); onTick(); };
+    const ropes = (model.ropes || []).filter(r => r.around.some(id => selectionIds.includes(id)));
     const groups = (model.groups || []).filter(g => g.parts.some(id => selectionIds.includes(id)));
     const key = `${selectionIds.join(',')}:${tick}`;
 
@@ -209,7 +240,9 @@ const SimLabProperties = ({T, lib, editor, view, selectionIds, palette, colourNa
                         <button type="button" style={small} data-testid="bw-sim-lab-prop-rope" title={T.ropeTieHelp}
                             onClick={run(() => view?.ropeSelection())}>{T.ropeTie}</button>
                     )}
-                    {(editor.model.ropes || []).some(r => r.around.some(id => parts.some(p => p.id === id))) && (
+                    {ropes.map(r => <HoistStop key={r.id + '/' + r.minFreeLdu} rope={r} T={T}
+                        editor={editor} field={field} onTick={onTick} />)}
+                    {ropes.length > 0 && (
                         <button type="button" style={small} data-testid="bw-sim-lab-prop-rope-off"
                             onClick={run(() => view?.removeRopesOfSelection())}>{T.ropeOff}</button>
                     )}

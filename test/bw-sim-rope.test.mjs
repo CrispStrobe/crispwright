@@ -140,3 +140,63 @@ test('rope construction never reads destroyed settings and observes the retained
     assert.deepEqual(core.state(),[{free:.1,tension:.4}]);
     core.destroy();
 });
+
+test('a hoist stop is optional, binds by rope id, and survives edits and LDraw round trips', () => {
+    const model = tied();
+    const text = serializeModel(model);
+    const stop = '0 !BW HOIST_STOP r1 80';
+    assert.doesNotMatch(text,/HOIST_STOP/);
+    const parsed = parseModel(stop+'\n'+text);
+    assert.deepEqual(parsed.refusals,[]);
+    const ed = createEditor({model:parsed.model, catalog:CATALOG});
+    assert.equal(ed.model.ropes[0].minFreeLdu,80);
+    const rope = compile(ed.model,CATALOG,{version:2}).couplings.find(c => c.kind === 'rope');
+    assert.equal(rope.minFreeM,0.032);
+    for (const bad of ['r1 NaN','r1 Infinity','r1 0','r1 -10','r1 4.99','r1 500','r1 8 trailing','r2 8','r1 40\n'+stop]) {
+        assert.ok(parseModel(text+'\n0 !BW HOIST_STOP '+bad).refusals.some(e => e.code === 'bad-hoist-stop'),bad);
+    }
+    const change = minFreeLdu => ed.apply({type:'setHoistStop',id:'r1',minFreeLdu});
+    for (const bad of [NaN,Infinity,-Infinity,0,4.99,model.ropes[0].lengthLdu]) {
+        assert.throws(() => change(bad),/bad hoist stop/);
+        assert.ok(validatePlacedModel({...model,ropes:[{...model.ropes[0], minFreeLdu:bad}]},CATALOG)
+            .some(issue => issue.includes('minFreeLdu')));
+    }
+    assert.equal(ed.canUndo,false);
+    change(95);
+    assert.match(serializeModel(ed.model),/^0 !BW HOIST_STOP r1 95$/m);
+    change(null);
+    assert.deepEqual(ed.model.ropes,model.ropes);
+    ed.undo();
+    assert.equal(ed.model.ropes[0].minFreeLdu,95);
+    ed.undo();
+    assert.equal(ed.model.ropes[0].minFreeLdu,80);
+    ed.redo();
+    assert.equal(parseModel(serializeModel(ed.model)).model.ropes[0].minFreeLdu,95);
+});
+
+test('direct winch stops winding, allows reverse, and follows both motor command modes', async () => {
+    const J = await loadJolt();
+    for (const mode of ['velocity','position']) {
+        const model = tied();
+        model.ropes[0].minFreeLdu = 100;
+        const m = compile(model,CATALOG,{version:2,ground:false});
+        const rope=m.couplings.find(c => c.kind==='rope');
+        m.bodies.find(b=>b.parts.includes('frame')).motion='static';
+        const bench=compile(json('test/fixtures/bw-sim/gears/8-24.json'),CATALOG,{version:2});
+        const hinge=m.joints.find(j => j.id===rope.drumJoint);
+        hinge.motor={...bench.joints.find(j=>j.motor).motor};
+        m.actuators=[{...bench.actuators[0],joint:hinge.id}];
+        const core=createPhysicsCore(J,m,{stepHz:HZ});
+        try {
+            const drive = sign => core.setMotor(hinge.id,mode==='velocity' ?
+                {mode,radPerSec:sign*rope.drumSign*6} : {mode,rad:sign*rope.drumSign*30,radPerSec:6});
+            drive(1);
+            core.step(3);
+            const held=core.ropeState()[0].free;
+            assert.ok(Math.abs(held-0.04)<0.001,mode+' held at '+held);
+            drive(-1);
+            core.step(0.7);
+            assert.ok(core.ropeState()[0].free > held+0.009,mode+' releases for payout');
+        } finally {core.destroy();}
+    }
+});

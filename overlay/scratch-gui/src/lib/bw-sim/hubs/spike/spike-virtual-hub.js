@@ -125,7 +125,7 @@ export class SpikeVirtualHub {
             hubState.data.sensors[index] = {kind: 'motor', deviceId};
             this.devices.set(index, b.dcMotor || dcMotorFor({device: b.device ?? null, ids: {lpf2: deviceId}}));
             this.dc.set(index, {...freshPortState(), refDeg: 0, measuredDeg: 0, lastWritten: null,
-                passive: 'brake', stalled: false, duty: 0, decay: 'brake'});
+                passive: 'brake', stalled: false, stallDirection: 0, duty: 0, decay: 'brake'});
             hubState.motors.resetPosition(b.port, 0);
             hubState.motors.stop(b.port);
         }
@@ -170,6 +170,15 @@ export class SpikeVirtualHub {
             const measured = Number(m.position) || 0;
             if (st.lastWritten !== null && measured !== st.lastWritten) st.refDeg += measured - st.lastWritten;
             st.measuredDeg = measured;
+            // The simulated stall load pins the trajectory at zero speed.
+            // Waiting for shaft movement before clearing it would also block
+            // a reverse request. Start the new trajectory at the encoder,
+            // without the old tracking error or integral. An actual opposing
+            // load is still present in the solver and can stall it again.
+            if (st.stalled && ACTIVE.has(c.mode) && backend.demandSpeed(index) * st.stallDirection < 0) {
+                this._setStalled(index, st, false);
+                st.active = false;
+            }
             if (ACTIVE.has(c.mode) && !st.active) {
                 // A command starts from a passive motor: the trajectory starts at the shaft.
                 st.active = true;
@@ -233,6 +242,7 @@ export class SpikeVirtualHub {
     _setStalled (index, st, stalled) {
         if (st.stalled === stalled) return;
         st.stalled = stalled;
+        st.stallDirection = stalled ? Math.sign(this.hubState.backend.demandSpeed(index)) || Math.sign(st.duty) : 0;
         this.hubState.backend.setArenaLoad(index, stalled ? 1 : 0);
     }
 
