@@ -8,7 +8,7 @@ import {EventEmitter} from 'node:events';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {parseJobs, isBrowserStep, shardsOf} from '../scripts/lib/workflow-gates.mjs';
-import {decide, loadContext} from '../scripts/ci-browser-scope.mjs';
+import {decide, loadContext, outputLines} from '../scripts/ci-browser-scope.mjs';
 import {balancedFrom} from './helpers/js-scope.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -161,19 +161,39 @@ test('the actual built-app entry point preserves child failures and closes its c
 test('new proof families remain selected when a PR also changes another browser family', () => {
     const tier = jobs.get('scope').steps.find(step => step.id === 'tier');
     const shell = runShell(tier);
-    const bindings = [...body(tier).matchAll(/^          (NEED_[A-Z0-9_]+): \$\{\{ steps\.files\.outputs\.scope_([a-z0-9]+) \}\}$/gm)];
+    const bindings = [...body(tier).matchAll(/^          (NEED_[A-Z0-9_]+): \$\{\{ steps\.files\.outputs\.scope_([a-z0-9_]+) \}\}$/gm)];
     const ctx = loadContext(ROOT);
     const cwd = scratch('bw-proof-scope-');
     const execute = (text, needed, {full = false} = {}) => {
         const output = path.join(cwd, 'github-output');
         writeFileSync(output, '');
         const env = {...process.env, EVENT: 'pull_request', ACTION: 'synchronize', LABEL: '', HAS_FULL: String(full), HAS_BUILD: 'false', HAS_BROWSER: String(!full), DOCS_ONLY: 'false', GITHUB_OUTPUT: output};
-        for (const [, key, shard] of bindings) env[key] = String(needed.includes(shard));
+        const flags = new Map(outputLines({needed, summary: ''}, ctx).map(line => line.split('=')));
+        for (const [, key, shard] of bindings) {
+            assert.ok(flags.has(shard), shard);
+            env[key] = flags.get(shard);
+        }
         const result = spawnSync('/bin/bash', ['-c', text], {cwd, env, encoding: 'utf8', timeout: 5000});
         assert.equal(result.status, 0, result.stderr);
         return Object.fromEntries(readFileSync(output, 'utf8').trim().split('\n').map(line => line.split('=')));
     };
     try {
+        const bench = decide(['scripts/verify-robot-lab-compact.mjs'], ctx).needed;
+        assert.deepEqual(bench, ['robotbench2']);
+        const solo = execute(shell, bench);
+        assert.equal(solo.browser, 'true');
+        assert.equal(solo.robotbench2, 'true');
+        for (const family of ['light', 'heavy', 'robotlab', 'fpga']) assert.equal(solo[family], 'false', family);
+        assert(source.includes("      robotbench2: ${{ steps.tier.outputs.robotbench2 }}"));
+        assert(source.includes("- shard: ${{ needs.scope.outputs.robotlab != 'true' && needs.scope.outputs.robotbench2 != 'true' && 'robotbench2' || 'none' }}"));
+        for (const shard of ctx.browserShards.filter(name => name.startsWith('robot'))) {
+            const mixed = execute(shell, [shard, 'heavy']);
+            assert.equal(mixed.heavy, 'true');
+            assert.equal(mixed[shard === 'robotbench2' ? shard : 'robotlab'], 'true', shard);
+        }
+        for (const needed of [[], decide(['scripts/verify-sim-lab-browser.mjs'], ctx).needed]) {
+            assert.equal(execute(shell, needed).robotlab, 'true', 'explicit fallback and shared Robot Lab scope');
+        }
         for (const shard of ['lightcad1', 'lightcad2', 'lightcad3', 'lightartwork', 'robotview']) {
             const proof = proofs.find(step => shardsOf(step)[0] === shard);
             const script = /node --import \S+ (scripts\/verify-[\w-]+\.mjs)/.exec(runShell(proof))[1];

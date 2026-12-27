@@ -81,6 +81,7 @@ const workflowShell = (job, marker) => {
     return body.join('\n');
 };
 const tierShell = workflowShell(workflowJob(yml, 'scope'), '- id: tier');
+const checkShell = workflowShell(workflowJob(yml, 'scope'), '- id: check');
 const gateShell = workflowShell(workflowJob(yml, 'full-ci-gate'), '- name: Admit selected CI tier');
 const filesShell = workflowShell(workflowJob(yml, 'scope'), '- id: files');
 
@@ -137,7 +138,7 @@ test('scope reads the shallow event merge and keeps both paths of a rename', t =
     assert.match(readFileSync(output, 'utf8'), /^docs_only=false$/m);
 });
 
-const executeShell = (shell, inputs) => {
+const executeShell = (shell, inputs, readOutput = false) => {
     const dir = mkdtempSync(path.join(tmpdir(), 'bw-ci-tier-'));
     const output = path.join(dir, 'output');
     try {
@@ -146,7 +147,7 @@ const executeShell = (shell, inputs) => {
                 LABEL: '', HAS_FULL: 'false', HAS_BUILD: 'false', HAS_BROWSER: 'false', DOCS_ONLY: 'false',
                 NEED_HEAVY: 'true', NEED_LIGHT: 'true', NEED_ROBOTLAB: 'true', NEED_FPGA: 'true',
                 NEED_LIGHTCAD1: 'false', NEED_LIGHTCAD2: 'false', NEED_LIGHTCAD3: 'false',
-                NEED_LIGHTARTWORK: 'false', NEED_ROBOTVIEW: 'false',
+                NEED_LIGHTARTWORK: 'false', NEED_ROBOTVIEW: 'false', NEED_ROBOTBENCH2: 'false', NEED_ROBOT_OTHER: 'false',
                 NEED_HEAVY2: 'false', NEED_LIGHT2: 'false', NEED_LIGHT3: 'false', NEED_LIGHT4: 'false',
                 SCOPE_RESULT: 'success', GUARD_RESULT: 'success',
                 BASIC: 'false', BASIC_RESULT: 'skipped', FAST: 'false', THOROUGH: 'false',
@@ -156,12 +157,35 @@ const executeShell = (shell, inputs) => {
             encoding: 'utf8', timeout: 5000, maxBuffer: 65536
         });
         assert.ifError(run.error);
-        return {...run, output: run.status === 0 && shell === tierShell ?
+        return {...run, output: run.status === 0 && readOutput ?
             Object.fromEntries(readFileSync(output, 'utf8').trim().split('\n').map(line => line.split('='))) : {}};
     } finally {
         rmSync(dir, {recursive: true, force: true});
     }
 };
+
+test('scope runs the supersession selector only on main pushes and propagates errors', () => {
+    // Refuse any unexpected call or argument. No request goes to GitHub.
+    const shell = `node() {
+        [ "$#" = 3 ] && [ "$1" = scripts/verify-vercel-main-checks.mjs ] &&
+            [ "$2" = abc123 ] && [ "$3" = --superseded ] || return 33
+        [ "$SELECT" != fail ] || return 42
+        echo "superseded=$SELECT"
+    }
+    ` + checkShell;
+    const main = {EVENT: 'push', REF: 'refs/heads/main', SHA: 'abc123'};
+    for (const inputs of [{EVENT: 'pull_request'}, {EVENT: 'workflow_dispatch'}, {REF: 'refs/heads/feature'}]) {
+        const result = executeShell(shell, {...main, ...inputs, SELECT: 'fail'}, true);
+        assert.equal(result.status, 0, result.stderr);
+        assert.deepEqual(result.output, {superseded: 'false'});
+    }
+    for (const SELECT of ['true', 'false']) {
+        const result = executeShell(shell, {...main, SELECT}, true);
+        assert.equal(result.status, 0, result.stderr);
+        assert.deepEqual(result.output, {superseded: SELECT});
+    }
+    assert.equal(executeShell(shell, {...main, SELECT: 'fail'}).status, 42);
+});
 
 const sourcePass = {BASIC: 'true', BASIC_RESULT: 'success'};
 const buildPass = {FAST: 'true', BUILD_RESULT: 'success', UNIT_RESULT: 'success',
@@ -178,12 +202,11 @@ const gateCases = [
     ['no source checks', {...buildPass, ...browserPass}, 1],
     ['no tier', {}, 1],
     ['unavailable scope', {...fullPass, SCOPE_RESULT: 'failure'}, 1],
-    ['guard cancelled', {...fullPass, GUARD_RESULT: 'cancelled'}, 1],
     ['unexpected check failure', {...sourcePass, UNIT_RESULT: 'failure'}, 1],
     ['missing tier output', {...fullPass, DOCS_ONLY: ''}, 1],
     ['invalid tier output', {...fullPass, FAST: 'TRUE'}, 1]
 ];
-for (const name of ['BASIC', 'BUILD', 'UNIT', 'CORPUS', 'ARCADE', 'BROWSER', 'FPGA']) {
+for (const name of ['GUARD', 'BASIC', 'BUILD', 'UNIT', 'CORPUS', 'ARCADE', 'BROWSER', 'FPGA']) {
     for (const result of ['failure', 'cancelled', 'skipped', '']) {
         gateCases.push([`${name} = ${result || '(missing)'}`, {...fullPass, [`${name}_RESULT`]: result}, 1]);
     }
@@ -216,7 +239,7 @@ test('actual workflow selector runs source checks by default and selects request
         ['manual dispatch', {EVENT: 'workflow_dispatch'}, 'false', 'true', 'true', true]
     ];
     for (const [name, inputs, basic, fast, thorough, browser] of cases) {
-        const result = executeShell(tierShell, inputs);
+        const result = executeShell(tierShell, inputs, true);
         assert.equal(result.status, 0, `${name}: ${result.stderr || result.stdout}`);
         assert.equal(result.output.basic, basic, name);
         assert.equal(result.output.fast, fast, name);

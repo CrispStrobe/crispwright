@@ -25,6 +25,13 @@ const review = JSON.parse(raw);
 assert.equal(review.schema, 'bw.workflow-draft-guard-review.v1');
 assert.equal(review.commit, '6b54697e454a2837e3232da6be71c2853994b69b');
 
+// Build now shares one checkout for scope and supersession. Undo just those
+// reviewed edits before checking the original draft guards and older seals.
+const fold = readFileSync(new URL('../fixtures/build-scope-review.json', import.meta.url));
+assert.equal(createHash('sha256').update(fold).digest('hex'),
+    '0b4e459cf6a6dbc234a57eacb19637adc43c0142d39f9cd375efcdebc580cb02');
+const buildScopeHunks = JSON.parse(fold);
+
 export const draftGuard = 'github.event.pull_request.draft != true';
 const addedLineShapes = [
     /^    types: \[opened, synchronize, reopened, (?:labeled, )?ready_for_review\]$/,
@@ -64,7 +71,14 @@ export const workflowBeforeDraftGuard = (name, text) => {
     // The newest reviewed change to the 386 HDD workflow (its PR path scope) is inverted
     // first, so every older projection in the chain sees the bytes it was reviewed against.
     text = hddWorkflowBeforePathScope(name, text);
-    const hunks = review.workflows[workflowName(name)];
+    const key = workflowName(name);
+    if (key === 'build' && !text.includes('\n  guard:\n')) {
+        for (const {before, after} of buildScopeHunks) {
+            assert.equal(text.split(after).length, 2, 'build: one exact reviewed scope and draft-guard hunk');
+            text = text.replace(after, () => before);
+        }
+    }
+    const hunks = review.workflows[key];
     if (!hunks) return text;
     if (!text.includes(draftGuard)) {
         for (const {before, after} of hunks) {

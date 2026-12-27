@@ -132,28 +132,49 @@ const dependencySource = text => text.replace(
 export const closureOf = (root, entries) => {
     const reach = new Map();
     const texts = new Map();
-    const isFile = f => { try { return statSync(path.join(root, f)).isFile(); } catch { return false; } };
+    // A checkout stays fixed for one classification. Resolve shared imports
+    // and missing extension candidates once, never across checkouts or calls.
+    const filesByPath = new Map();
+    const imports = new Map();
+    const isFile = f => {
+        if (!filesByPath.has(f)) {
+            const info = statSync(path.join(root, f), {throwIfNoEntry: false});
+            filesByPath.set(f, info?.isFile() ?? false);
+        }
+        return filesByPath.get(f);
+    };
     const resolve = (from, spec) => {
         const base = path.posix.normalize(path.posix.join(path.posix.dirname(from), spec));
         if (base.startsWith('..')) return null;
         for (const c of [base, base + '.mjs', base + '.js', base + '/index.mjs', base + '/index.js']) if (isFile(c)) return c;
         return null;
     };
+    const importsOf = f => {
+        if (imports.has(f)) return imports.get(f);
+        const text = readFileSync(path.join(root, f), 'utf8');
+        texts.set(f, text);
+        const dependencies = dependencySource(text);
+        const children = [];
+        for (const m of dependencies.matchAll(REL)) {
+            const r = resolve(f, m[1]);
+            if (r && /^(?:scripts|test|bin|apps)\//.test(r)) children.push(r);
+        }
+        for (const m of dependencies.matchAll(ROOT_REL)) if (isFile(m[1])) children.push(m[1]);
+        imports.set(f, children);
+        return children;
+    };
     for (const {labels, files} of entries) {
         const stack = [...files].filter(isFile);
-        const visited = new Set();
         while (stack.length) {
             const f = stack.pop();
-            if (visited.has(f)) continue;
-            visited.add(f);
-            if (!reach.has(f)) reach.set(f, new Set());
-            for (const l of labels) reach.get(f).add(l);
-            if (!CODE.test(f)) continue;
-            let text = texts.get(f);
-            if (text === undefined) { text = readFileSync(path.join(root, f), 'utf8'); texts.set(f, text); }
-            const dependencies = dependencySource(text);
-            for (const m of dependencies.matchAll(REL)) { const r = resolve(f, m[1]); if (r && /^(?:scripts|test|bin|apps)\//.test(r)) stack.push(r); }
-            for (const m of dependencies.matchAll(ROOT_REL)) if (isFile(m[1])) stack.push(m[1]);
+            // The first visit for each label propagates that label through
+            // all children. Revisiting a cycle or shared entry adds no work.
+            const known = reach.get(f);
+            if (known && labels.every(label => known.has(label))) continue;
+            const reached = known || new Set();
+            if (!known) reach.set(f, reached);
+            for (const label of labels) reached.add(label);
+            if (CODE.test(f)) for (const child of importsOf(f)) stack.push(child);
         }
     }
     return {reach, texts};
@@ -246,6 +267,10 @@ export const outputLines = (result, ctx) => [
     `browser=${ctx.browserShards.some(s => result.needed.includes(s))}`,
     `any=${result.needed.length > 0}`,
     `summary=${result.summary.replace(/[\r\n]+/g, ' ')}`,
+    // Fold any other robot shard into the family even on a mixed PR. The
+    // workflow binds robotlab, robotview and robotbench2 individually.
+    `robot_other=${result.needed.some(s => s.startsWith('robot') &&
+        !['robotlab', 'robotview', 'robotbench2'].includes(s))}`,
 ];
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
