@@ -19,6 +19,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {syncBuiltinESMExports} from 'node:module';
+import {fileURLToPath} from 'node:url';
 
 const tree = fs.realpathSync(process.env.BW_CENSUS_CLEAN_TREE || '');
 const tracked = new Set(JSON.parse(fs.readFileSync(process.env.BW_CENSUS_CLEAN_TRACKED, 'utf8')));
@@ -30,11 +31,17 @@ for (const file of [...tracked]) {
 const hostExistsSync = fs.existsSync;
 fs.existsSync = function cleanExistsSync (p) {
     if (typeof p !== 'string' && !(p instanceof URL)) return false;
+    let candidate;
     let abs;
     try {
-        abs = fs.realpathSync(path.resolve(process.cwd(), p instanceof URL ? new URL(p).pathname : p));
-    } catch {
-        return false;
+        candidate = path.resolve(p instanceof URL ? fileURLToPath(p) : p);
+        abs = fs.realpathSync(candidate);
+    } catch (error) {
+        if (candidate === undefined) return false;
+        const input = path.relative(tree, candidate).split(path.sep).join('/');
+        if (!tracked.has(input)) return false;
+        throw new Error(`Tracked cw-board census input "${input}" is unavailable. Restore the path in the pinned checkout before generating the census.`,
+            {cause: error});
     }
     const rel = path.relative(tree, abs);
     if (rel === '' || rel.startsWith('..') || path.isAbsolute(rel)) return false;
