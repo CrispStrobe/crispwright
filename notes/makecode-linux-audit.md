@@ -47,6 +47,81 @@ No claim covers this yet.
   points, companion assets, declared dependencies, and extension versions in
   the audited input. Report source, build, and runtime limits separately.
 
+## Review the standalone program set
+
+Use a separate manifest for the question “can Linux run this program?”
+Keep the original audit, including extension demos and all failures. The
+filter consumes a reviewed JSONL file. It never uses a Linux result to
+decide membership.
+
+```bash
+probe=scripts/probes/arcade-linux-aot
+node "$probe/filter-corpus.mjs" "$manifest" "$review" "$out/programs"
+node "$probe/audit-corpus.mjs" "$out/programs/corpus.jsonl" "$out/programs.json" --backend=compiled
+```
+
+Use a new directory. Each review line has four fields, with the original
+`filesPath` and `filesSha256` in `file` and `sha256`. For example,
+
+```json
+{"file":"projects/example/files.json","sha256":"<64 lowercase hex digits>","reason":"pxt-compile","evidence":"Pinned PXT, main.ts line 9, unknown identifier"}
+```
+
+| Reason | Evidence to review |
+| --- | --- |
+| `template` | Blank or starter project. Check active Python, test files and imported game startup first. |
+| `library` | Reusable package or asset collection. Keep extension demos as separate build and replay tests. |
+| `pxt-compile` | Pinned MakeCode rejects the unchanged project or its input format. Resolve missing dependencies before attributing an error to the project. |
+| `pxt-runtime` | MakeCode's own simulator encounters a program error. Record the error and input schedule. A browser crash or timeout is inconclusive. |
+| `arcade` | A project with no target has verified Arcade startup. Set the target in the derived manifest and keep the original file map. |
+
+Review the evidence itself before using this tool. It verifies identities
+and requires a reason and evidence for each decision. It does not interpret
+error text. Unreviewed Arcade projects stay in, including native failures.
+An unclassified row needs an explicit decision. Changed file maps, duplicate
+paths, stale decisions and paths outside the source tree stop the run.
+
+The output includes the review, input and output hashes in `summary.json`,
+and byte-for-byte copies of the retained file maps. Keep the review and
+project files with the private corpus. Compare later Linux reports against
+the same selection. If a project changes or a reference error is fixed,
+review it again and record a new baseline.
+
+### Cycle 112 review
+
+The full manifest contains 1,202 archives. The historical Arcade filter
+selected 1,199. All three other archives have controller handlers and
+Arcade game code. With their exact dependency references locked, all three
+linked. Two passed smoke and each matched all 300 simulator frames.
+The third stopped on a null sprite on the first
+right press, also reproduced in MakeCode. A fourth new lock lets a previously
+blocked extension demo run. Its 300 compared frames match the simulator.
+The lock stores hashes and metadata. Two of these dependencies have no
+established redistribution licence.
+
+The review kept 758 standalone programs. The other 444 have one reason
+each. A confirmed MakeCode failure takes precedence over a library or
+template designation.
+
+| Review result | Archives |
+| --- | ---: |
+| Standalone program | 758 |
+| Template or empty project | 176 |
+| Library, extension demo or asset collection | 192 |
+| MakeCode input or compiler error | 42 |
+| MakeCode simulator program error | 34 |
+
+All 758 retained file maps match the original bytes. Linux build and smoke
+evidence covers 755 from the archived full audit, one from the imported
+game follow-up and two from this review. These are combined results from
+three runs. Four retained programs reached a time limit in earlier long
+replays. The smoke count does not establish full gameplay parity.
+
+The derived manifest SHA-256 is
+`73146858c240cb87cf19e6f46519fa4ead3a74f5bb6f4ae3d37665e7a8410159`.
+The corresponding review SHA-256 is
+`78e34c01bb50d9fdd6f06a87d16572db9b276cb7d5a985e9a61364942f4a2153`.
+
 ## Run the audit
 
 1. Fetch current `main`, read open PRs and claims that touch your path envelope,
