@@ -18,6 +18,7 @@ for (const change of ['machine switch', 'trainer extraction', 'project load', 'p
         f.startAudio();
         f.window.bwMirrorMachineTerminal({title: 'Old machine'});
         f.update('wiredCOM1')(true);
+        f.update('wiredVideo')(true);
         if (change === 'machine switch') send(f.window, MACHINE_CHANGE_EVENT);
         else if (change === 'trainer extraction') send(f.window, 'bw-machine-extracted', {kind: 'cardiac'});
         else if (change === 'project load') f.vm.emit('PROJECT_LOADED');
@@ -26,6 +27,7 @@ for (const change of ['machine switch', 'trainer extraction', 'project load', 'p
         assert.equal(f.state.video, null);
         assert.equal(f.state.terminal, null);
         assert.equal(f.state.wiredCOM1, false);
+        assert.equal(f.state.wiredVideo, false);
         assert.deepEqual(f.stops, ['video', 'keyboard', 'audio']);
     });
 }

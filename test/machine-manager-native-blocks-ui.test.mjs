@@ -105,6 +105,34 @@ test('the graphics and PC lessons are circuits and only appear when the build ha
     });
 });
 
+test('wired PC adapter selection respects search, path and the chosen launch', async () => {
+    const opened = [];
+    await withManager({
+        preferredMachine: 'i80386',
+        onOpenWired386DXVGA: () => { opened.push('VGA'); return false; },
+        onOpenWired386DXPC: () => { opened.push('CGA'); return false; }
+    }, async (root, props) => {
+        const card = () => props('bw-mm-wired-386dx-card');
+        const launch = () => act(async () => props('bw-mm-wired-386dx-pc-open').onClick());
+        const query = value => act(() => root.findByProps({type: 'search'}).props.onChange({target: {value}}));
+        const path = value => act(() => props('bw-mm-path-i80386').onChange({target: {value}}));
+        path('functional');
+        assert.equal(root.findAllByProps({'data-testid': 'bw-mm-wired-386dx-card'}).length, 0);
+        path('circuit');
+        assert.equal(card().value, 'VGA');
+        await launch();
+        act(() => card().onChange({target: {value: 'CGA'}}));
+        await launch();
+        query('vga');
+        assert.equal(card().value, 'VGA');
+        assert.equal(card().disabled, true);
+        await launch();
+        query('');
+        assert.equal(card().value, 'CGA');
+        assert.deepEqual(opened, ['VGA', 'CGA', 'VGA']);
+    });
+});
+
 test('Machines imports its own Export all backup atomically', async () => {
     const machines = [config('i8086', 'Guest A'), config('i80386', 'Guest B')];
     const store = createMemoryMachineStore(machines);

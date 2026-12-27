@@ -3756,6 +3756,7 @@ class CircuitTab extends React.Component {
                     createWired386DXCGAROM={this.state.createWired386DXCGAROM}
                     createWired386DXCircuitBoard={this.state.createWired386DXCircuitBoard}
                     onWired386DXTerminal={this.props.onWired386DXTerminal}
+                    onWired386DXDisplay={this.props.onWired386DXDisplay}
                     canvasFocusToken={this.state.exampleCanvasFocus}
                     microtronicInstruments={false}
                     kim1Instruments={window.__bwMachineExtracted?.kind !== 'kim1'}

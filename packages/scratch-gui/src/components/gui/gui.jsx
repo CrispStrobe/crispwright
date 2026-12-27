@@ -56,6 +56,9 @@ const MakeCodeSimPane = React.lazy(() =>
 // One persistent SPIKE world, with independently selected execution backends.
 const SpikeSimulatorPane = React.lazy(() =>
     import(/* webpackChunkName: "bw-spike-simulator" */ '../tw-pseudocode/spike-simulator-pane.jsx'));
+const Wired386DXPicture = React.lazy(() =>
+    import(/* webpackChunkName: "cw-circuit-ui" */ 'cw-circuit-ui/components/Wired386DXPicture.jsx')
+        .then(module => ({default: module.Wired386DXPicture})));
 const ControllerPanelView = React.lazy(() =>
     import(/* webpackChunkName: "bw-controller-panel" */ '../tw-pseudocode/controller-panel-view.jsx')
 );
@@ -132,7 +135,8 @@ import { runMachineConfig } from '../../lib/bw-machines/run-machine.js';
 import { getMachineStore } from '../../lib/bw-machines/machine-store-instance.js';
 import {
     createWired386DXCOM1Terminal, loadWired386DXLessons, openWired386DXBench,
-    WIRED_386DX_CGA_LESSON, WIRED_386DX_COM1_LESSON, WIRED_386DX_LESSON, WIRED_386DX_PC_LESSON
+    WIRED_386DX_CGA_LESSON, WIRED_386DX_COM1_LESSON, WIRED_386DX_LESSON, WIRED_386DX_PC_LESSON,
+    WIRED_386DX_VGA_LESSON, isWired386DXVideoLesson
 } from '../../lib/bw-machines/wired-386dx.js';
 // The machine library modal — lazy so it costs nothing until "Manage machines…".
 const MachineManager = React.lazy(() =>
@@ -775,6 +779,8 @@ const GUIComponent = props => {
     const [wiredCOM1Selected, setWiredCOM1Selected] = React.useState(false);
     const [wiredCOM1Port, setWiredCOM1Port] = React.useState(null);
     const [wiredCOM1Terminal, setWiredCOM1Terminal] = React.useState(null);
+    const [wiredVideoSelected, setWiredVideoSelected] = React.useState(false);
+    const [wiredDisplay, setWiredDisplay] = React.useState(null);
     React.useLayoutEffect(() => {
         setWiredCOM1Terminal(null);
         if (!wiredCOM1Selected || typeof wiredCOM1Port?.sendSerialBytes !== 'function') return;
@@ -1182,6 +1188,7 @@ const GUIComponent = props => {
         };
         const onMachineChange = () => {
             setWiredCOM1Selected(false);
+            setWiredVideoSelected(false);
             if (current()) retireSurfaces();
         };
         const onTrainerSelected = ({detail}) => {
@@ -1455,7 +1462,15 @@ const GUIComponent = props => {
         vm.stopAll();
         announceMachineChange();
         setStandaloneMachine(false);
-        setCircuitView({fullWidth: true, dock: 'off', rightPaneVisible: false});
+        // Hosts with the VGA profile can also detach existing CGA screens.
+        if (isWired386DXVideoLesson(lesson) && wired386DXLessons.includes(WIRED_386DX_VGA_LESSON)) {
+            setWiredVideoSelected(true);
+            controllerPanel.setMode('play');
+            setCircuitView({fullWidth: false, dock: 'controller'});
+            if (isCollapsed(props.paneLayout?.right?.size)) props.onSetPaneSize?.('right', 'm');
+        } else {
+            setCircuitView({fullWidth: true, dock: 'off', rightPaneVisible: false});
+        }
         props.onActivateTab(CIRCUIT_TAB_INDEX);
         return true;
     };
@@ -1565,6 +1580,8 @@ const GUIComponent = props => {
                     openWired386DX(WIRED_386DX_CGA_LESSON) : undefined}
                 onOpenWired386DXPC={wired386DXLessons.includes(WIRED_386DX_PC_LESSON) ?
                     openWired386DX(WIRED_386DX_PC_LESSON) : undefined}
+                onOpenWired386DXVGA={wired386DXLessons.includes(WIRED_386DX_VGA_LESSON) ?
+                    openWired386DX(WIRED_386DX_VGA_LESSON) : undefined}
                 onOpenWired386DXCOM1={wired386DXLessons.includes(WIRED_386DX_COM1_LESSON) ? async signal => {
                     const runtime = vm.runtime;
                     const stage = runtime.getTargetForStage?.();
@@ -2046,7 +2063,8 @@ const GUIComponent = props => {
                                 </TabPanel>
                                 <TabPanel className={tabClassNames.tabPanel}>
                                     <EditorErrorBoundary name="Circuit">
-                                        <CircuitTab onWired386DXTerminal={setWiredCOM1Port} />
+                                        <CircuitTab onWired386DXTerminal={setWiredCOM1Port}
+                                            onWired386DXDisplay={wiredVideoSelected ? setWiredDisplay : undefined} />
                                     </EditorErrorBoundary>
                                 </TabPanel>
                                 {showFpga ? (
@@ -2211,6 +2229,8 @@ const GUIComponent = props => {
                                                 <React.Suspense fallback={null}><MicrobitSimPane vm={vm} mountControllerSerial={mountSimulatorTerminal} /></React.Suspense>
                                             ) : null}
                                             simulatorWidget={
+                                                dockMode === 'controller' && wiredVideoSelected && wiredDisplay ?
+                                                    <Wired386DXPicture display={wiredDisplay} lang={intl.locale} fit /> :
                                                 dockMode === 'arcade' ? <ArcadeDevicePane vm={vm} /> :
                                                     dockMode === 'makecode' ? <MakeCodeSimPane vm={vm} locale={intl.locale} /> : null
                                             }

@@ -14,6 +14,19 @@ and [W386 milestones](../docs/TARGET-EMULATOR-PERFORMANCE.md#wired-386dx-breadbo
 Use the edited circuit for each observation. The separate functional PC
 remains available for machine-level checks.
 
+## Wired graphics and Controller
+
+In Machines, expand **80386**, select **Circuit** and find the fully wired PC.
+Choose **VGA** for a disk-free start. Open the circuit and press **Run**.
+Click the Controller screen, then press a letter to cycle the eight color
+bands. Esc halts the demo. To try the wiring, disconnect W/R# on the VGA
+adapter, run again and inspect the fault. Reconnect it before restarting.
+
+Choose **CGA** for the original PC with your own boot disk. The VGA PC also
+accepts user media. Both PCs give the diskette priority over a supplied
+hard disk. Stop before ejecting. Save edited disk images before leaving.
+The separate CGA rings circuit still runs its own ROM.
+
 ## Remaining task detail
 
 Use these conditions with the current plan. The historical notes below retain

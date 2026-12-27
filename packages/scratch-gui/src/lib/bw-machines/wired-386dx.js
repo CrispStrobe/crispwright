@@ -7,6 +7,10 @@ export const WIRED_386DX_COM1_LESSON = 'i80386dx-com1';
 export const WIRED_386DX_CGA_LESSON = 'i80386dx-cga';
 
 export const WIRED_386DX_PC_LESSON = 'i80386dx-pc';
+export const WIRED_386DX_VGA_LESSON = 'i80386dx-vga';
+
+export const isWired386DXVideoLesson = lesson =>
+    [WIRED_386DX_CGA_LESSON, WIRED_386DX_PC_LESSON, WIRED_386DX_VGA_LESSON].includes(lesson);
 
 export const loadWired386DXBoardModule = () => import(
     /* webpackChunkName: "cw-board" */ 'cw-board/experimental/i80386dx-memory-board.js');
@@ -30,10 +34,15 @@ export const hasWired386DXCGA = (board, editor) =>
 export const hasWired386DXPC = (board, editor) => typeof wired386DXCGAROM(board) === 'function' &&
     typeof wired386DXCircuitBoard(board) === 'function' && typeof Reflect.get(editor, 'WIRED_386DX_PC') === 'string';
 
+export const hasWired386DXVGA = (board, editor) =>
+    typeof board.createI80386DXMemoryBoard === 'function' && typeof wired386DXCircuitBoard(board) === 'function' &&
+    typeof Reflect.get(editor, 'WIRED_386DX_VGA_PC') === 'string' && typeof editor.createVGAColorDiskette === 'function';
+
 const OPTIONAL_LESSONS = {
     [WIRED_386DX_COM1_LESSON]: {name: 'COM1', profile: 'WIRED_386DX_COM1', supported: hasWired386DXCOM1},
     [WIRED_386DX_CGA_LESSON]: {name: 'color graphics', profile: 'WIRED_386DX_CGA', supported: hasWired386DXCGA},
-    [WIRED_386DX_PC_LESSON]: {name: 'PC', profile: 'WIRED_386DX_PC', supported: hasWired386DXPC}
+    [WIRED_386DX_PC_LESSON]: {name: 'PC', profile: 'WIRED_386DX_PC', supported: hasWired386DXPC},
+    [WIRED_386DX_VGA_LESSON]: {name: 'VGA PC', profile: 'WIRED_386DX_VGA_PC', supported: hasWired386DXVGA}
 };
 
 /** The lessons beyond the memory lesson that both packages of this build can run. */
@@ -51,6 +60,13 @@ async function loadWired386DXDocument (lesson) {
         // fromJSON resolves the PGA terminal names at load time.
         import(/* webpackChunkName: "cw-circuit-ui" */ 'cw-circuit-ui/model/sidecar-loader.js')
     ]);
+    return buildWired386DXDocument(lesson, board, editor);
+}
+
+export function buildWired386DXDocument (lesson, board, editor) {
+    if (lesson !== WIRED_386DX_LESSON && !Object.hasOwn(OPTIONAL_LESSONS, lesson)) {
+        throw new Error('Unknown wired 386DX lesson.');
+    }
     const optional = OPTIONAL_LESSONS[lesson];
     if (optional && !optional.supported(board, editor)) {
         throw new Error(`This build does not include the wired 386DX ${optional.name} lesson.`);

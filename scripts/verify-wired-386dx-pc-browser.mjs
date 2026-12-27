@@ -38,14 +38,17 @@ async function verify (url) {
         const run = status.getByRole('button', {name: 'Run', exact: true});
         const stop = status.getByRole('button', {name: 'Stop', exact: true});
         const screen = page.locator('[data-wired-386dx-picture]:visible');
-        const openLesson = async id => {
+        const openLesson = async (id, adapter) => {
             await page.getByTestId('bw-file-menu-trigger').click();
             await page.getByRole('menuitem', {name: 'Machines…', exact: true}).click();
             await library.getByRole('combobox', {name: 'Machine type'}).selectOption('i80386');
             await library.getByTestId('bw-mm-path-i80386').selectOption('circuit');
+            if (adapter) await library.getByTestId('bw-mm-wired-386dx-card').selectOption({label: adapter});
             await library.getByTestId(id).click();
             await library.waitFor({state: 'hidden'});
             await screen.waitFor();
+            assert.equal(await page.locator('[data-bw-stage-dock="controller"] [data-wired-386dx-picture]:visible').count(), 1);
+            assert.equal(await screen.count(), 1, 'The same display must not also render over the drawing.');
         };
 
         await openLesson('bw-mm-wired-386dx-cga-open');
@@ -56,7 +59,25 @@ async function verify (url) {
         assert.equal(colors, 4, 'The rings use the four colors of the graphics mode.');
         console.log('The wired graphics card draws its rings in four colors.');
 
+        // VGA is the default and needs no external disk.
         await openLesson('bw-mm-wired-386dx-pc-open');
+        await run.click();
+        await status.getByRole('status').filter({hasText: 'POST 0x01'}).waitFor({timeout: 180000});
+        const bands = () => screen.evaluate(canvas => {
+            const context = canvas.getContext('2d');
+            return Array.from({length: 8}, (_, i) => Array.from(context.getImageData(160, 12 + i * 25, 1, 1).data).join(','));
+        });
+        const before = await bands();
+        assert.equal(new Set(before).size, 8);
+        await screen.click();
+        await page.keyboard.press('a');
+        await status.getByRole('status').filter({hasText: 'POST 0x02'}).waitFor();
+        assert.equal((await bands())[0], before[1]);
+        await page.keyboard.press('Escape');
+        await status.getByRole('status').filter({hasText: 'Halted'}).waitFor();
+        console.log('The wired VGA guest draws eight bands and responds to Controller input.');
+
+        await openLesson('bw-mm-wired-386dx-pc-open', 'CGA');
         await page.getByLabel('Diskette image').setInputFiles({
             name: 'typing.img', mimeType: 'application/octet-stream', buffer: Buffer.from(typingDiskette())
         });

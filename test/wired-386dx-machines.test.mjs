@@ -1,7 +1,9 @@
 import {test} from 'node:test';
+import {useProduction} from './helpers/controller-gui-effect.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {
+    buildWired386DXDocument, hasWired386DXVGA, isWired386DXVideoLesson, WIRED_386DX_VGA_LESSON,
     createWired386DXCOM1Terminal, hasWired386DXCOM1, openWired386DXBench, wired386DXCircuitBoard, wired386DXLessons,
     WIRED_386DX_CGA_LESSON, WIRED_386DX_COM1_LESSON, WIRED_386DX_LESSON, WIRED_386DX_PC_LESSON
 } from '../overlay/scratch-gui/src/lib/bw-machines/wired-386dx.js';
@@ -127,11 +129,40 @@ test('a lesson is offered when both packages have what it needs', async () => {
         import('cw-board/experimental/i80386dx-memory-board.js'), import('cw-circuit-ui/model/i80386dx-wired-lesson.js')
     ]);
     assert.deepEqual(wired386DXLessons(board, editor),
-        [WIRED_386DX_COM1_LESSON, WIRED_386DX_CGA_LESSON, WIRED_386DX_PC_LESSON], 'the pinned packages have them all');
-    assert.deepEqual(wired386DXLessons({...board, createI80386DXCGARingsROM: undefined}, editor), [WIRED_386DX_COM1_LESSON]);
+        [WIRED_386DX_COM1_LESSON, WIRED_386DX_CGA_LESSON, WIRED_386DX_PC_LESSON, WIRED_386DX_VGA_LESSON], 'the pinned packages have them all');
+    assert.deepEqual(wired386DXLessons({...board, createI80386DXCGARingsROM: undefined}, editor),
+        [WIRED_386DX_COM1_LESSON, WIRED_386DX_VGA_LESSON]);
     assert.deepEqual(wired386DXLessons({...board, createI80386DXCircuitBoard: undefined}, editor),
         [WIRED_386DX_COM1_LESSON, WIRED_386DX_CGA_LESSON]);
     assert.deepEqual(wired386DXLessons(board, {}), []);
+});
+
+test('the VGA handoff delivers an actual video PC and keeps serial and memory lessons separate', async () => {
+    const board = await import('cw-board/experimental/i80386dx-memory-board.js');
+    const editor = await import('cw-circuit-ui/model/i80386dx-wired-lesson.js');
+    assert.equal(hasWired386DXVGA(board, {...editor, WIRED_386DX_VGA_PC: undefined}), false);
+    assert.equal(hasWired386DXVGA({...board, createI80386DXMemoryBoard: undefined}, editor), false);
+    assert.deepEqual(wired386DXLessons(board, editor).filter(isWired386DXVideoLesson),
+        [WIRED_386DX_CGA_LESSON, WIRED_386DX_PC_LESSON, WIRED_386DX_VGA_LESSON]);
+    assert.equal(isWired386DXVideoLesson(WIRED_386DX_LESSON), false);
+    const host = new EventTarget();
+    let received;
+    host.addEventListener(benchEvent, event => {
+        event.preventDefault();
+        received = event.detail;
+        received.onResult({ok: true});
+    });
+    assert.ok(await openWired386DXBench(host, {
+        lesson: WIRED_386DX_VGA_LESSON,
+        loadDocument: lesson => buildWired386DXDocument(lesson, board, editor)
+    }));
+    assert.equal(received.exampleId, 'i80386dx-vga');
+    assert.equal(received.openInstruments, undefined);
+    assert.equal(editor.wired386DXProfile(received.data.parts), editor.WIRED_386DX_VGA_PC);
+    assert.ok(received.data.parts.some(part => part.id === 'vga'));
+    assert.equal(received.data.parts.some(part => part.id === 'cga'), false);
+    assert.throws(() => buildWired386DXDocument('unknown', board, editor), /Unknown/);
+    assert.throws(() => buildWired386DXDocument(WIRED_386DX_VGA_LESSON, board, {}), /VGA/);
 });
 
 test('Controller sends UTF-8 lines atomically, decodes the echo and releases retired terminals', () => {
@@ -181,4 +212,32 @@ test('COM1 attaches separately from POST and releases on machine changes', () =>
     assert.match(circuit, /onWired386DXTerminal=\{this.props.onWired386DXTerminal\}/);
     const manager = overlay('components/tw-pseudocode/machine-manager.jsx');
     assert.match(manager, /wired386COM1: circuit && group.wired386COM1/);
+});
+
+test('accepted video lessons open Controller and a refused handoff leaves the current machine alone', async () => {
+    const actions = [];
+    let accepted = false;
+    const vm = {runtime: {}, stopAll: () => actions.push('stop')};
+    const open = useProduction('    const openWired386DX =', '    const focusMachineController =', {
+        vm, window: {}, WIRED_386DX_LESSON, WIRED_386DX_VGA_LESSON, isWired386DXVideoLesson,
+        wired386DXLessons: [WIRED_386DX_VGA_LESSON],
+        openWired386DXBench: async () => accepted, announceMachineChange: () => actions.push('retire'),
+        setStandaloneMachine: value => actions.push(['standalone', value]),
+        setWiredVideoSelected: value => actions.push(['video', value]),
+        controllerPanel: {setMode: mode => actions.push(mode)},
+        setCircuitView: view => actions.push(view), isCollapsed: () => true, CIRCUIT_TAB_INDEX: 4,
+        props: {onSetPaneSize: (...args) => actions.push(args), onActivateTab: tab => actions.push(tab)}
+    }, 'return openWired386DX;');
+    const signal = new AbortController().signal;
+    assert.equal(await open(WIRED_386DX_VGA_LESSON)(signal), false);
+    assert.deepEqual(actions, []);
+    accepted = true;
+    for (const lesson of [WIRED_386DX_PC_LESSON, WIRED_386DX_CGA_LESSON, WIRED_386DX_VGA_LESSON]) {
+        assert.ok(await open(lesson)(signal));
+        assert.deepEqual(actions.splice(0), ['stop', 'retire', ['standalone', false], ['video', true], 'play',
+            {fullWidth: false, dock: 'controller'}, ['right', 'm'], 4]);
+    }
+    assert.ok(await open(WIRED_386DX_LESSON)(signal));
+    assert.deepEqual(actions, ['stop', 'retire', ['standalone', false],
+        {fullWidth: true, dock: 'off', rightPaneVisible: false}, 4]);
 });
