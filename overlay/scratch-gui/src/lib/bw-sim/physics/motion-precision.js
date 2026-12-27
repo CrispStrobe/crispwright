@@ -13,10 +13,16 @@ export const checkTransfer = (id, mass, solverMass, expected, actual) => {
 
 // Jolt can return a nonzero solved rate and skip a sub-microradian increment.
 // Never overwrite a native rotation or a constraint's position correction.
-// The scratch values are refreshed every step, including after rollback.
+// At a tilted pose even nonzero quaternion components can round back
+// to their previous floats. Keep the unrounded orientation as long as
+// its float representation still matches the native pose.
 export const trackRotations = (J, api, bodies) => {
-    const samples = bodies.map(body => ({body, before: new Float32Array(4)}));
+    const samples = bodies.map(body => ({body, before: new Float32Array(4), precise: null}));
     return {
+        // Each update replaces its array. A checkpoint can keep the old
+        // references, including increments that have not moved a float yet.
+        save: () => samples.map(s => s.precise),
+        restore: saved => samples.forEach((s,i) => { s.precise = saved[i]; }),
         capture () {
             for (const {body, before} of samples) {
                 const q = body.GetRotation();
@@ -24,19 +30,24 @@ export const trackRotations = (J, api, bodies) => {
             }
         },
         finish (dt) {
-            for (const {body, before} of samples) {
+            for (const sample of samples) {
+                const {body, before, precise} = sample;
+                sample.precise = null;
                 if (!body.IsActive()) continue;
                 const v = body.GetAngularVelocity();
                 const x = v.GetX() * dt, y = v.GetY() * dt, z = v.GetZ() * dt;
                 const square = x*x + y*y + z*z;
                 if (!(square > 1e-24 && square <= 1e-12)) continue;
-                const [a,b,c,d] = before, q = body.GetRotation();
-                if (q.GetX() !== a || q.GetY() !== b || q.GetZ() !== c || q.GetW() !== d) continue;
+                const q = body.GetRotation();
+                if (q.GetX() !== before[0] || q.GetY() !== before[1] ||
+                    q.GetZ() !== before[2] || q.GetW() !== before[3]) continue;
+                const [a,b,c,d] = precise && precise.every((n,i) => Math.fround(n) === before[i]) ? precise : before;
                 // World angular velocity multiplies on the left.
                 const delta = [a + (x*d + y*c - z*b)/2, b + (y*d + z*a - x*c)/2,
                     c + (z*d + x*b - y*a)/2, d - (x*a + y*b + z*c)/2];
                 const length = Math.hypot(...delta);
-                const next = delta.map(n => Math.fround(n / length));
+                sample.precise = delta.map(n => n / length);
+                const next = sample.precise.map(Math.fround);
                 if (next.every((n,i) => n === before[i])) continue;
                 const [i,j,k,w] = next;
                 // SetPositionAndRotation takes the shape origin. Hold the solved COM fixed.

@@ -40,6 +40,40 @@ test('signed slow drives, stationary and normal controls at four solver rates', 
     } finally { original.destroy(); }
 });
 
+test('slow travel at a tilted starting pose survives float rounding in either direction', () => {
+    for (const rotation of [[0.5,0.5,0.5,0.5], [0,Math.SQRT1_2,0,Math.SQRT1_2]]) {
+        for (const stepHz of [200,1600]) for (const speed of [0.0005,0.005,-0.005]) {
+            const m = rotor();
+            m.bodies[0].rotation = rotation;
+            const c = createPhysicsCore(J,m,{stepHz});
+            try {
+                const travel = run(c,speed);
+                assert.ok(Math.abs(travel - speed) < 1e-5, JSON.stringify({rotation,stepHz,speed,travel}));
+            } finally { c.destroy(); }
+        }
+    }
+});
+
+test('rollback restores a pending increment smaller than one float at the shaft angle', () => {
+    const m = rotor(), dt = 1/1600;
+    m.bodies[0].rotation = [0.5,0.5,0.5,0.5];
+    const c = createPhysicsCore(J,m,{stepHz:1600});
+    try {
+        const pose = () => c.bodyPose('rotor').rotation;
+        const start = pose();
+        run(c,0.005,dt);
+        assert.deepEqual(pose(),start);
+        c.checkpoint();
+        c.step(dt);
+        const next = pose();
+        assert.notDeepEqual(next,start);
+        run(c,-30,10*dt);
+        c.rollback();
+        c.step(dt);
+        assert.deepEqual(pose(),next);
+    } finally { c.destroy(); }
+});
+
 test('offset compound origin, oblique hinge and discarded worker steps', () => {
     const k = Math.sqrt(0.5), offset = [0.02,0.01,-0.01];
     const c = createPhysicsCore(J,rotor([k,k,0],offset),{stepHz:200});

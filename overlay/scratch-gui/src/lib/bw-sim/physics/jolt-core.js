@@ -1686,6 +1686,7 @@ export const createPhysicsCore = (J, compiled, { stepHz = 120, recordContacts = 
     // Couplings with per-step logic register here too (core.registerState).
     const stateRegistry = createStateRegistry();
     const impact = impactPlan && gearImpactSchedule(impactPlan, bodyMap, hingeMap, physicsSystem);
+    if (rotations) stateRegistry.register('small-rotations', rotations);
     if (impact) stateRegistry.register('gear-impact', impact);
     stateRegistry.register('joint-dynamics', {
         save: () => copyDynamics(dynamics),

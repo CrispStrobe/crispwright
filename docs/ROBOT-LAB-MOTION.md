@@ -282,6 +282,32 @@ centre of mass, samples again after rollback and leaves native changes alone.
 The tests cover both directions, 200 through 1,600 Hz, offset bodies,
 sleep, limits, a geared load, impulse and a 100 g weight on a 100 mm lever.
 
+### Slow travel on a tilted shaft
+
+The first correction worked from the identity pose but rounded the result
+to single precision after every step. Once a shaft has turned, each
+increment can be smaller than the spacing of the quaternion components.
+A nonzero reported velocity can then accompany a stationary shaft, or a
+one-float change can overstate the actual movement.
+
+These runs turn a centred 10 mm cube at a requested 0.005°/s for one second.
+Quaternions use x, y, z, w order.
+
+| Starting orientation | Solver | Original correction | With retained precision |
+| --- | ---: | ---: | ---: |
+| Identity | 1,600 Hz | 0.005000° | 0.005000° |
+| Quarter turn about Y | 200 Hz | 0.004829° | 0.005000° |
+| Quarter turn about Y | 1,600 Hz | 0.007667° | 0.005000° |
+| (0.5, 0.5, 0.5, 0.5) | 200 Hz | 0.005464° | 0.005000° |
+| (0.5, 0.5, 0.5, 0.5) | 1,600 Hz | 0° | 0.005000° |
+
+The core retains the unrounded orientation across small steps while its
+rounded components agree with the body's pose. It drops the value on
+sleep, a native change or a step outside the correction range. A worker
+checkpoint saves this state even before the first visible movement.
+The rollback regression discards a later fast command and checks the
+second step against the original run, component by component.
+
 ## Loaded comparisons
 
 Use `--trace` to retain each tick's motor angle in degrees, mean torque in

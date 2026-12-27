@@ -83,3 +83,16 @@ The integrated touch test can now run separately with
 `--part=ui --ui-only=hoist`. It includes scrubbing to the start
 and commanding reverse at the live stop. Machine load prevented
 a fresh GUI build and integrated browser run for this follow-up.
+
+On a tilted shaft at 1,600 Hz, a 0.005°/s command could give either
+zero travel or 0.007667° in one second. Keeping the unrounded
+orientation between small steps gave 0.0049997° in both cases.
+Worker rollback preserves a pending increment even before the first
+visible rotation. All 20 precision and slider tests and four worker
+tests passed. The edited crane still stopped at 35.250 mm and paid
+out to 55.625 mm. Dependency scope checks passed.
+
+The analogous CrispCAD change is in 96f6aabb. The LEGO implementation
+runs independently of the CAD SDK. The SDK in #3057 still targets
+f3776939. The next SDK build, GUI build and integrated browser checks
+remain pending under high machine load.
