@@ -37,6 +37,8 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {Worker} from 'node:worker_threads';
 import {SimSession, catalogFrom, MODELS_BASE} from '../overlay/scratch-gui/src/lib/bw-sim/sim-session.js';
+import {createEditor} from '../overlay/scratch-gui/src/lib/bw-sim/editor/editor-state.js';
+import {parseModel, serializeModel} from '../overlay/scratch-gui/src/lib/bw-sim/model/ldraw-model.js';
 import {createMeasurementReader, measurementPresets} from '../overlay/scratch-gui/src/lib/bw-sim/measurements/readings.js';
 import {PhysicsClient} from '../overlay/scratch-gui/src/lib/bw-sim/physics/physics-client.js';
 import VirtualSpikeHubState from '../overlay/scratch-gui/src/lib/virtual-hub/spike-hub-state.js';
@@ -52,10 +54,9 @@ const FRAMES = [16.7, 16.6, 16.7, 33.4, 16.6, 2.1, 16.7, 50, 16.6, 16.7];
 const startWorker = () => new Worker(path.join(ROOT, 'test/fixtures/bw-sim/physics-worker-host.mjs'), {argv: [fileURLToPath(import.meta.url)]});
 
 /** Both sessions of one model: `here` on this thread, `there` in the worker. */
-const pair = async (file, {mat = null} = {}) => {
+const pair = async (file, {mat = null, text = modelText(file)} = {}) => {
     const worker = startWorker();
     const client = new PhysicsClient(worker);
-    const text = modelText(file);
     const hubHere = new VirtualSpikeHubState();
     const hubThere = new VirtualSpikeHubState();
     const {session: here} = await SimSession.fromText(text, {hubState: hubHere, catalog: CATALOG, mat});
@@ -127,6 +128,36 @@ test('the driving base drives forward, turns and runs for degrees with identical
         assert.deepEqual(finished.there, finished.here);
         assert.equal(p.there.stats.diverged, 0, 'the main thread\'s controller commanded what the worker\'s mirror did, every step');
         assert.ok(p.there.stats.batches >= 150, `batches: ${JSON.stringify(p.there.stats)}`);
+    } finally { await p.close(); }
+});
+
+test('an edited crane hoist reaches the same switch and unwinds in the worker and on the main thread', async t => {
+    const file = 'crane.ldr';
+    const editor = createEditor({model: parseModel(modelText(file)).model, catalog: CATALOG});
+    editor.apply({type: 'setHoistStop', id: 'hoistCord', minFreeLdu: 90});
+    const p = await pair(file, {text: serializeModel(editor.model)});
+    try {
+        const rope = p.there.mechanism.couplings.find(c => c.kind === 'rope');
+        assert.ok(Math.abs(rope.minFreeM - 0.036) < 1e-9);
+        const initial = p.there.core.ropeState()[0];
+        const drive = async (speed, ms) => {
+            p.both(h => h.motors.runAtSpeed('C', speed));
+            for (let elapsed = 0; elapsed < ms; elapsed += 100) {
+                await p.tick(100);
+                assert.deepEqual(p.there.core.ropeState(), p.here.core.ropeState(), 'rope at ' + p.there.time + ' ms');
+            }
+            assertSame(p, 'travel at ' + speed + ' degrees per second');
+            assert.equal(p.there.stats.diverged, 0);
+            return p.there.core.ropeState()[0];
+        };
+        const stopped = await drive(-300, 5200);
+        const released = await drive(300, 1500);
+        // Earlier readings are retained in replay even as later batches arrive.
+        assert.ok(initial.free > 0.088 && initial.free < 0.089, initial.free);
+        assert.ok(stopped.free <= rope.minFreeM && stopped.free >= rope.minFreeM - 0.001, stopped.free);
+        assert.ok(released.free > stopped.free + 0.012 && released.free < initial.free, released.free);
+        t.diagnostic('Free line in mm, initial, stopped and after reverse ' +
+            [initial, stopped, released].map(r => (1000 * r.free).toFixed(3)).join(', '));
     } finally { await p.close(); }
 });
 

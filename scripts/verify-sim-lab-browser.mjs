@@ -388,6 +388,7 @@ if (PART === 'intake-replay' || INTAKE_REPLAY) assert.ok(PART === 'intake-replay
 // A narrow replay of the loaded-motor stop regression; default UI coverage stays complete.
 const INSIGHT_ONLY = process.argv.includes('--ui-only=insight');
 const MIXER_ONLY = process.argv.includes('--ui-only=mixer');
+const HOIST_ONLY = process.argv.includes('--ui-only=hoist');
 const MOTION_ONLY = process.argv.includes('--ui-only=motion');
 const MEASUREMENTS_ONLY = process.argv.includes('--ui-only=measurements');
 
@@ -1491,6 +1492,21 @@ try {
             await page.screenshot({path:resolve(artifacts, 'sim-lab-whole-robot.png')});
             console.log('PASS whole robot: driving base and excavator, all 325 excavator pairs, result selection and preview');
             await page.getByRole('button', {name:'Close statistics'}).tap();
+            console.log('PASS touch motion review with worker dynamics and signed work, joint plot, shared replay cursor and collision check');
+        } catch (error) {
+            await page.screenshot({path: resolve(artifacts, 'sim-lab-motion-failure.png')}).catch(() => {});
+            throw error;
+        } finally { await page.close(); }
+    }
+
+    if (want('ui') && (MOTION_ONLY || HOIST_ONLY)) {
+        const page = await browser.newPage({viewport: {width: 1112, height: 834}, hasTouch: true, serviceWorkers: 'block'});
+        page.on('pageerror', error => errors.push(error.stack || error.message));
+        page.on('dialog', dialog => dialog.accept());
+        try {
+            const loaded = await openSimLab(page, {program: null});
+            assert.notEqual(loaded.view3d, 'fallback');
+            const motion = page.getByTestId('bw-sim-motion');
             await page.getByTestId('bw-sim-lab-model').selectOption('crane.ldr');
             await page.waitForFunction(() => window.__bwSimLab.status === 'ready' &&
                 window.__bwSimLab._pane.state.modelFile === 'crane.ldr' && window.__bwSimLab._pane.session);
@@ -1516,31 +1532,56 @@ try {
                 window.__bwSimLab._pane.session, null, {timeout:60000});
             await tool(page,'run',{tap:true});
             await page.waitForFunction(() => window.__bwSimLab.status === 'running');
-            await page.evaluate(() => window.__bwSimLab.api.setMotorSpeed('C',-300));
-            await page.waitForFunction(() => window.__bwSimLab._pane.session.time >= 5200, null, {timeout:90000});
-            await tool(page,'pause',{tap:true});
-            await page.waitForFunction(() => window.__bwSimLab.status === 'paused');
-            await page.evaluate(() => window.__bwSimLab._pane.session.idle());
+            const drive = async (speed, duration) => {
+                const {start, accepted} = await page.evaluate(async v => {
+                    const {api, _pane} = window.__bwSimLab;
+                    return {start: _pane.session.time, accepted: await api.setMotorSpeed('C', v)};
+                }, speed);
+                assert.equal(accepted, true);
+                await page.waitForFunction(t => window.__bwSimLab._pane.session.time >= t, start + duration, {timeout: 90000});
+                await tool(page, 'pause', {tap: true});
+                await page.waitForFunction(() => window.__bwSimLab.status === 'paused');
+                const result = await page.evaluate(async () => {
+                    const {session} = window.__bwSimLab._pane;
+                    await session.idle();
+                    return {worker: window.__bwSimLab.worker, t: session.time, diverged: session.stats.diverged,
+                        free: session.core.ropeState()[0].free * 1000};
+                });
+                assert.equal(result.worker, true);
+                assert.equal(result.diverged, 0);
+                await page.waitForFunction(t => window.__bwSimLab._pane.replay.frames.at(-1)?.t === t, result.t);
+                return result;
+            };
+            const stopped = await drive(-300, 5200);
+            assert.ok(stopped.free >= 35 && stopped.free <= 36, JSON.stringify(stopped));
             await tool(page,'show-stats',{tap:true});
             await motion.locator('summary').tap();
             const line = motion.getByTestId('bw-sim-hoist-reading');
             assert.match(await line.innerText(),/Hoist stop 36 mm/);
-            assert.match(await line.innerText(),/Free line · 3[45]\.?.* mm/);
+            const displayed = stopped.free.toLocaleString('en', {maximumSignificantDigits: 4});
+            assert.ok((await line.innerText()).includes('Free line · ' + displayed + ' mm'));
             assert.match(await line.innerText(),/Limit reached/);
             await page.screenshot({path:resolve(artifacts,'sim-lab-hoist-limit.png')});
             await motion.getByRole('slider').fill('0');
             await page.waitForFunction(() => window.__bwSimLab._pane.state.replayAt === 0);
             assert.match(await line.innerText(),/Free line · 88\./);
             assert.doesNotMatch(await line.innerText(),/Limit reached/);
-            console.log('PASS hoist stop: invalid edit, disable, 36 mm setting, worker limit and archived rope samples');
-            console.log('PASS touch motion review with worker dynamics and signed work, joint plot, shared replay cursor and collision check');
+            // Scrubbing back must leave the live shaft at the stop. Reverse
+            // should pay out from there, well below the original 88 mm.
+            await page.getByRole('button', {name:'Close statistics'}).tap();
+            const released = await drive(300, 1500);
+            assert.ok(released.t >= stopped.t + 1500 && released.free > stopped.free + 12 && released.free < 80,
+                JSON.stringify({stopped, released}));
+            assert.equal(await page.evaluate(() => window.__bwSimLab._pane.state.replayAt), null);
+            console.log('PASS hoist stop: invalid edit, disable, 36 mm setting, worker limit, replay and reverse',
+                {stopped, released});
         } catch (error) {
-            await page.screenshot({path: resolve(artifacts, 'sim-lab-motion-failure.png')}).catch(() => {});
+            await page.screenshot({path: resolve(artifacts, 'sim-lab-hoist-failure.png')}).catch(() => {});
             throw error;
         } finally { await page.close(); }
     }
 
-    if (want('ui') && !MIXER_ONLY && !INSIGHT_ONLY && !MEASUREMENTS_ONLY && !MOTION_ONLY) { // the tab, its toolbar and camera; seeing the model, instructions, no-WebGL fallback
+    if (want('ui') && !MIXER_ONLY && !INSIGHT_ONLY && !MEASUREMENTS_ONLY && !MOTION_ONLY && !HOIST_ONLY) { // the tab, its toolbar and camera; seeing the model, instructions, no-WebGL fallback
         // 15. The Robot Lab tab: icon toolbar (names, tooltips with shortcuts, every action by click and key)
         //     and the movable 3D view (orbit, pan, zoom by mouse and keys; part drags move parts), in English…
         const bar = await browser.newPage({viewport: {width: 1600, height: 1050}, serviceWorkers: 'block'});

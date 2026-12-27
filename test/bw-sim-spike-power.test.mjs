@@ -167,37 +167,62 @@ test('at 50 % power the motor holds a weight up to half its stall torque, and no
     assert.equal(heavier.drive.duty, 0.5, 'the duty stayed 0.5');
 });
 
+const makeLockedHub = () => {
+    const hub = new SpikeVirtualHub();
+    hub.plug([{port:'A',class:'motor',ids:{lpf2:48},device}]);
+    return hub;
+};
+const tickLocked = (hub,steps) => {
+    for (let i=0; i<steps; i++) {
+        hub.advanceTo(hub.timeMs + STEP_MS);
+        hub.writeReadings([{port:'A',kind:'encoder',deltaRad:0,radPerSec:0}]);
+    }
+    return hub.readDrives()[0].duty;
+};
+
 test('a stalled SPIKE motor releases on reverse, including after worker state transfer', () => {
-    const make = () => {
-        const hub = new SpikeVirtualHub();
-        hub.plug([{port:'A',class:'motor',ids:{lpf2:48},device}]);
-        return hub;
-    };
-    const locked = (hub,steps) => {
-        for (let i=0; i<steps; i++) {
-            hub.advanceTo(hub.timeMs + STEP_MS);
-            hub.writeReadings([{port:'A',kind:'encoder',deltaRad:0,radPerSec:0}]);
-        }
-        return hub.readDrives()[0].duty;
-    };
     for (const sign of [-1,1]) {
-        const hub=make(), mirror=make();
+        const hub=makeLockedHub(), mirror=makeLockedHub();
         try {
             hub.hubState.motors.runAtSpeed('A',sign*300);
-            locked(hub,250);
+            tickLocked(hub,250);
             assert.ok(hub.hubState.data.motors[0].stalled);
             hub.hubState.motors.runAtSpeed('A',sign*200);
-            assert.ok(locked(hub,10)*sign > 0);
+            assert.ok(tickLocked(hub,10)*sign > 0);
             assert.ok(hub.hubState.data.motors[0].stalled,'same direction remains blocked');
             mirror.importState(structuredClone(hub.exportState()));
             for (const target of [hub,mirror]) {
                 target.hubState.motors.runAtSpeed('A',-sign*300);
-                assert.ok(locked(target,5)*sign < 0,'duty changes sign even with a stationary encoder');
+                assert.ok(tickLocked(target,5)*sign < 0,'duty changes sign even with a stationary encoder');
                 assert.equal(target.hubState.data.motors[0].stalled,false);
-                locked(target,250);
+                tickLocked(target,250);
                 assert.ok(target.hubState.data.motors[0].stalled,'new obstruction can still stall the shaft');
             }
             assert.deepEqual(hub.exportState(),mirror.exportState());
         } finally {hub.dispose(); mirror.dispose();}
+    }
+});
+
+test('zero speed and hold remove stale stall effort while keeping position feedback', () => {
+    for (const mode of ['hold','zero']) for (const sign of [-1,1]) {
+        const hub = makeLockedHub();
+        try {
+            const motors = hub.hubState.motors;
+            motors.runAtSpeed('A',sign*300);
+            assert.equal(tickLocked(hub,250),sign);
+            assert.ok(hub.hubState.data.motors[0].stalled);
+            if (mode === 'hold') motors.stop('A','hold');
+            else motors.runAtSpeed('A',0);
+            assert.equal(tickLocked(hub,1),0,mode+' must stop driving into the obstruction');
+            assert.equal(hub.hubState.data.motors[0].stalled,false);
+            assert.equal(tickLocked(hub,60),0,'no delayed kick');
+            // Move the unblocked shaft two degrees. It must still push back.
+            hub.writeReadings([{port:'A',kind:'encoder',deltaRad:sign*2/DEG,radPerSec:0}]);
+            assert.ok(tickLocked(hub,1)*sign < 0,mode+' still resists disturbances');
+            // A sustained load can saturate the controller. An unchanged
+            // zero-speed command must not rebase at the displaced angle.
+            hub.writeReadings([{port:'A',kind:'encoder',deltaRad:sign*10/DEG,radPerSec:0}]);
+            assert.equal(tickLocked(hub,100),-sign,mode+' keeps resisting after saturation');
+        } finally {hub.dispose();}
     }
 });

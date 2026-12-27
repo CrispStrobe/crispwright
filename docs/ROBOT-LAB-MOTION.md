@@ -142,6 +142,25 @@ floor. Neither mechanism overlap nor the fast guide motion appeared.
 These are simulated collision shapes. The switch is a model setting
 and would need a separate implementation on a physical crane.
 
+### Testing an edited stop
+
+The worker test changes the crane setting in Build from 32 to 36 mm,
+serializes the edited model, and loads it in two simulations. Free line
+and tension agreed exactly in all 67 samples taken at 100 ms intervals.
+The main thread and worker reported the same poses, encoders and motor
+state before and after reverse, with zero controller disagreements.
+
+| Phase at 300°/s | Time | Free line |
+| --- | ---: | ---: |
+| Initial | 0 s | 88.880 mm |
+| Stopped, just before reverse | 5.2 s | 35.250 mm |
+| After reverse | 6.7 s | 55.625 mm |
+
+Run the editor and worker test alone with
+`node --import ./scripts/lib/register-gui-scope.mjs --test --test-name-pattern='an edited crane hoist' test/bw-sim-physics-worker-session.test.mjs`.
+The separate touch check uses `--part=ui --ui-only=hoist`. It also edits
+the input, scrubs to the first sample, and resumes from the live stop.
+
 ### Releasing a stalled SPIKE motor
 
 The virtual hub used to wait for movement before clearing its simulated
@@ -151,6 +170,14 @@ worker state. Opposite demand releases that stall and restarts the
 trajectory at the measured encoder position. Continuing to drive into
 the obstruction leaves the stall in place. A second obstruction can
 stall the motor again.
+
+Hold and zero speed could also clear the visible stall flag while
+leaving the controller at full duty against the obstruction. The hub
+now distinguishes a change to zero demand from continued zero demand.
+With a locked shaft, either command removes the old effort in one
+5 ms tick. Moving the shaft two degrees then produces opposing torque.
+An additional ten degrees of displacement keeps that torque saturated
+for the full 500 ms test without moving the reference to the new angle.
 
 The table reports free line paid out in the 1.5 s after reversing.
 Both runs use the 32 mm switch, with 5 ms controller updates.
@@ -234,6 +261,7 @@ node --import ./scripts/lib/register-gui-scope.mjs scripts/compare-robot-rates.m
 node --import ./scripts/lib/register-gui-scope.mjs scripts/compare-robot-rates.mjs --only stop --extended --strict --hz 400 > high.json
 node --import ./scripts/lib/register-gui-scope.mjs scripts/compare-robot-rates.mjs --only stop --sweep --previous --refine > previous.json
 node --import ./scripts/lib/register-gui-scope.mjs scripts/compare-robot-rates.mjs --only stop --fixed --refine > fixed.json
+# The motion run includes the crane. To check just the crane, use --ui-only=hoist.
 node scripts/verify-sim-lab-browser.mjs --part=ui --ui-only=motion
 node --import ./scripts/lib/register-gui-scope.mjs --test --test-concurrency=1 \
   test/bw-sim-motion-precision.test.mjs test/bw-sim-motion-review.test.mjs \

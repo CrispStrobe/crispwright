@@ -70,6 +70,16 @@ a load of 14.98 with a temporary 1.875 per CPU cutoff. It matched all
 957 SDK digests and 22 projects. The Build input and recorded positions
 passed isolated touch checks in shared Chromium. The first integrated
 run timed out taking a gear bench screenshot under high machine load.
-The retry stayed behind the load guard. Rerun the integrated touch
-case with `--part=ui --ui-only=motion` on a quiet machine. The crane
-controls and replay samples passed separately in Chromium.
+
+A stalled motor now releases the previous effort on Hold or zero
+speed and still resists a sustained load. All 21 SPIKE power and DC
+motor tests passed. The new editor and worker test also passed. After
+a change to 36 mm, the crane stopped at 35.250 mm and paid out to
+55.625 mm. Tension and free line agreed with main-thread physics in
+all 67 samples, with zero controller disagreements. Both dependency
+scope checks passed.
+
+The integrated touch test can now run separately with
+`--part=ui --ui-only=hoist`. It includes scrubbing to the start
+and commanding reverse at the live stop. Machine load prevented
+a fresh GUI build and integrated browser run for this follow-up.

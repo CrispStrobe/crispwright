@@ -170,12 +170,11 @@ export class SpikeVirtualHub {
             const measured = Number(m.position) || 0;
             if (st.lastWritten !== null && measured !== st.lastWritten) st.refDeg += measured - st.lastWritten;
             st.measuredDeg = measured;
-            // The simulated stall load pins the trajectory at zero speed.
-            // Waiting for shaft movement before clearing it would also block
-            // a reverse request. Start the new trajectory at the encoder,
-            // without the old tracking error or integral. An actual opposing
-            // load is still present in the solver and can stall it again.
-            if (st.stalled && ACTIVE.has(c.mode) && backend.demandSpeed(index) * st.stallDirection < 0) {
+            // A stall pins the trajectory. Once the command no longer pushes
+            // into the obstruction, restart at the encoder. Keeping the old
+            // reference would block reverse and could leave Hold or zero
+            // speed driving at full duty even with a stationary shaft.
+            if (st.stalled && ACTIVE.has(c.mode) && Math.sign(backend.demandSpeed(index)) !== st.stallDirection) {
                 this._setStalled(index, st, false);
                 st.active = false;
             }
@@ -242,7 +241,9 @@ export class SpikeVirtualHub {
     _setStalled (index, st, stalled) {
         if (st.stalled === stalled) return;
         st.stalled = stalled;
-        st.stallDirection = stalled ? Math.sign(this.hubState.backend.demandSpeed(index)) || Math.sign(st.duty) : 0;
+        // Zero demand is distinct from either direction. A motor holding
+        // against a load can saturate even without a motion command.
+        st.stallDirection = stalled ? Math.sign(this.hubState.backend.demandSpeed(index)) : 0;
         this.hubState.backend.setArenaLoad(index, stalled ? 1 : 0);
     }
 
