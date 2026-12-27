@@ -951,6 +951,13 @@ const CENSUS = [
     {
         file: 'overlay/scratch-gui/src/lib/bw-machines/guest-downloads.js',
         kind: 'raw',
+        text: 'raw.githubusercontent.com/CrispStrobe/brickwright-media-lab/1ebf1392e2c31f58c90d0c849c20c57e16c02614/projects/elks/fd1440-fat.img',
+        class: 'content-hash',
+        why: 'The ELKS 0.9.2 boot floppy uses a full Media Lab commit. The guest loader verifies the image size and SHA-256.'
+    },
+    {
+        file: 'overlay/scratch-gui/src/lib/bw-machines/guest-downloads.js',
+        kind: 'raw',
         text: 'raw.githubusercontent.com/CrispStrobe/brickwright-media-lab/${mediaRevision}/projects/dos-guest-media/',
         class: 'sha-const',
         why: 'Reviewed guest media comes from a single full Media Lab commit. The bytes must also match each artifact SHA-256.'

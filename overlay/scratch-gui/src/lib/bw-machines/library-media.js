@@ -12,7 +12,7 @@ import {createWdeMachine, wdeDownload, wdeLicenseUrl} from './wde-dos.js';
 import {minixCompilerArchive} from './minix-native-cc.js';
 import {createMicroWebMachine, microWebDownload, microWebSourceUrl} from './microweb-dos.js';
 import {createLdebugMachine, ldebugDownload, ldebugManual} from './ldebug-dos.js';
-import {createRelayRoomMachine, frotzDosZip, relayRoomProject, relayRoomRevision, relayRoomZip} from './relay-room.js';
+import {createRelayRoomAtMachine, createRelayRoomMachine, frotzDosZip, relayRoomProject, relayRoomRevision, relayRoomZip} from './relay-room.js';
 import {gwBasicProfile} from '../bw-matrix/code-languages.js';
 import {gwBasicCode} from './gwbasic-dos.js';
 import {localSpectrumMedia} from './local-spectrum.js';
@@ -21,7 +21,7 @@ import {elksBootFloppy, elksCompilerDisk, elksDesmetCode, prepareElksDesmetFlopp
 import {createTinyasmMachine, readTinyasmCode, tinyasmDownloadUrl, tinyasmLicenseUrl} from './tinyasm-dos.js';
 import {ambProjectUrl, ambReaderUrl, createAmbMachine} from './amb-dos.js';
 import {createUhexMachine, uhexDownloadUrl, uhexProjectUrl} from './uhex-dos.js';
-import {berkeleyLogoDosUrl, berkeleyLogoProjectUrl, createBerkeleyLogo53Machine, createBerkeleyLogoMachine, readBerkeleyLogoCode} from './berkeley-logo.js';
+import {berkeleyLogoDosUrl, berkeleyLogoProjectUrl, createBerkeleyLogo53Machine, createBerkeleyLogoMachine, openBerkeleyLogoCode} from './berkeley-logo.js';
 import {createOpenGemMachine, cuteMouseSourceUrl, openGemLicenseUrl} from './opengem.js';
 import {aliceLicenseUrl, createAlicePascalMachine} from './alice-pascal.js';
 import {createZmiyMachine, zmiyDownloadUrl, zmiyProjectUrl} from './zmiy.js';
@@ -63,7 +63,7 @@ const mediaInfo = makeT({
         ackPascal: 'Prints the primes first. The DOS service then reports a file-close error.',
         openseBasic: 'Uses the verified 3.2.1 ROM. You can mount a TAP or standard-speed TZX, or resume a 48K snapshot. Click the Controller screen to type. Alt is Symbol Shift. Use Alt+B for * and Alt+P for quotation marks.',
         dosForth: 'In Controller, enter : SQUARE DUP * ; and then 7 SQUARE . on separate lines.',
-        elksDesmet: 'Run opens C in Code and compiles it on ELKS. Use the original ELKS release images, a prepared work floppy, or a disk exported with Save image in Controller.',
+        elksDesmet: 'Run opens C in Code and compiles it on ELKS. In a browser, choose the original compiler disk. Run downloads the boot floppy if you leave that field empty. You can also use a prepared work floppy or one exported with Save image in Controller.',
         smallC: 'Build C with the guest compiler, assembler and linker. Edit the sample in C and run it again. Output appears in Controller.',
         ubasic: 'Open the sample in BAS. Edit the program and run it again to see the new output in Controller.',
         picoLogoHello: 'Run the compiled Logo application and read its greeting in Controller.',
@@ -91,7 +91,7 @@ const mediaInfo = makeT({
         ackPascal: 'Gibt zuerst die Primzahlen aus. Danach meldet der DOS-Dienst einen Fehler beim Schließen der Datei.',
         openseBasic: 'Verwendet das geprüfte ROM 3.2.1. Du kannst eine TAP- oder Standard-TZX-Datei einlegen oder mit einem 48K-Snapshot fortfahren. Klicke zum Tippen auf den Controller-Bildschirm. Alt ist Symbol Shift. Alt+B ergibt *, Alt+P Anführungszeichen.',
         dosForth: 'Gib im Controller : SQUARE DUP * ; und danach 7 SQUARE . in zwei Zeilen ein.',
-        elksDesmet: 'Starten öffnet C im Code-Tab und kompiliert es unter ELKS. Verwende die Originalabbilder von ELKS, eine vorbereitete Arbeitsdiskette oder ein im Controller gespeichertes Abbild.',
+        elksDesmet: 'Starten öffnet C im Code-Tab und kompiliert es unter ELKS. Wähle im Browser das Originalabbild mit dem Compiler. Wenn das Feld für die Startdiskette leer ist, lädt Starten diese herunter. Du kannst auch eine vorbereitete oder im Controller gespeicherte Arbeitsdiskette verwenden.',
         smallC: 'Kompiliere, assembliere und linke C im DOS-Gast. Bearbeite das Beispiel im C-Tab. Die Ausgabe erscheint im Controller.',
         ubasic: 'Öffne das Beispiel in BAS. Bearbeite das Programm und starte es erneut, um die neue Ausgabe im Controller zu sehen.',
         picoLogoHello: 'Starte das kompilierte Logo-Programm und lies die Begrüßung im Controller.',
@@ -208,6 +208,14 @@ const gwBasicMedia = {id: gwBasicProfile.guestLibrary, title: 'GW-BASIC (FreeDOS
     license: 'MIT interpreter and sample; GPL FreeDOS components', licenseFile: 'README.md', infoKey: 'gwBasic',
     revision: 'c5175dad632c609d22c03b7031f52bb5d8b41e1d'};
 
+const relayRoomDos = {id: 'relay-room-dos', project: 'punyinform-zmachine', revision: relayRoomRevision,
+    title: 'Relay Room (DOS)', machine: 'i8086', license: 'MIT story · GPL-2.0-or-later Frotz',
+    licenseFile: 'README.md', freedosGuest: createRelayRoomMachine, freedosHelp: 'relayRoomHelp',
+    guestPackage: {url: frotzDosZip, title: 'Frotz 2.55 DOS ZIP', localOnly: true},
+    guestFile: {label: 'relayRoomPackage', accept: '.zip', url: relayRoomZip,
+        testId: 'bw-mm-relay-room-package', required: true, optionalWithDownloads: true},
+    supportSource: {title: 'Relay Room source and notices', url: relayRoomProject}};
+
 export const libraryMedia = [
     {id: 'chip8-octo', title: 'Pulse Panel (CHIP-8)', machine: 'chip8', infoKey: 'chip8Player',
         license: 'MIT', licenseFile: 'LICENSE', revision: '322937a64254e96117ff02f6a0fc2aabc345d30e',
@@ -285,7 +293,8 @@ export const libraryMedia = [
     {...edrDos, id: 'edr-dos-xt', title: 'EDR-DOS 20260309 (XT)', machine: 'i8086'},
     {...pdos86, id: 'pdos86', title: 'PDOS/86', machine: 'i8086', infoKey: 'pdos86'},
     {id: 'berkeley-logo-dos', title: 'Berkeley Logo 3.6 (DOS)', machine: 'i8086', license: 'GPL-2.0-or-later',
-        licenseFile: berkeleyLogoDosUrl, freedosGuest: createBerkeleyLogoMachine, freedosFormat: '120m', readGuestCode: files => readBerkeleyLogoCode(...files), freedosHelp: 'berkeleyLogoHelp',
+        licenseFile: berkeleyLogoDosUrl, freedosGuest: createBerkeleyLogoMachine, freedosFormat: '120m',
+        readGuestCode: ([floppy], signal) => openBerkeleyLogoCode(floppy, signal), freedosHelp: 'berkeleyLogoHelp',
         supportSource: {title: 'Berkeley Logo', url: berkeleyLogoProjectUrl}},
     {id: 'berkeley-logo53-dos', title: 'Berkeley Logo 5.3 (DOS)', machine: 'i80386',
         license: 'GPL-2.0-or-later Logo · separate DOS runtime terms',
@@ -297,13 +306,7 @@ export const libraryMedia = [
         freedosGuest: createSopwithMachine, freedosFormat: '120m', freedosHelp: 'sopwithHelp',
         guestPackage: {url: sopwithDosUrl, title: 'Sopwith Author’s Edition ZIP', localOnly: true},
         supportSource: {title: 'Sopwith source ZIP', url: sopwithSourceUrl}},
-    {id: 'relay-room-dos', project: 'punyinform-zmachine', revision: relayRoomRevision,
-        title: 'Relay Room (DOS)', machine: 'i8086', license: 'MIT story · GPL-2.0-or-later Frotz',
-        licenseFile: 'README.md', freedosGuest: createRelayRoomMachine, freedosHelp: 'relayRoomHelp',
-        guestPackage: {url: frotzDosZip, title: 'Frotz 2.55 DOS ZIP', localOnly: true},
-        guestFile: {label: 'relayRoomPackage', accept: '.zip', url: relayRoomZip,
-            testId: 'bw-mm-relay-room-package', required: true, optionalWithDownloads: true},
-        supportSource: {title: 'Relay Room source and notices', url: relayRoomProject}},
+    relayRoomDos,
     {id: 'tinyasm-dos', title: 'TinyASM (DOS)', machine: 'i8086', license: 'BSD-2-Clause',
         licenseFile: tinyasmLicenseUrl, freedosGuest: createTinyasmMachine, readGuestCode: ([floppy, archive, source], signal) => readTinyasmCode(floppy, archive, source, signal), freedosHelp: 'tinyasmHelp',
         guestPackage: {url: tinyasmDownloadUrl, title: 'FreeDOS TinyASM 2020-11-27a ZIP', localOnly: true},
@@ -427,6 +430,7 @@ export const libraryMedia = [
         summary: 'Boots xv6 with two ATA disks and opens COM1 in Controller. Type bwlesson to run the pipe exercise.'},
     {...pdos86, id: 'pdos86-at', title: 'PDOS/86 (AT with RTC)', machine: 'i80386', infoKey: 'pdos86At'},
     {...edrDos, id: 'edr-dos-at', title: 'EDR-DOS 20260309 (AT)', machine: 'i80386'},
+    {...relayRoomDos, id: 'relay-room-dos-at', machine: 'i80386', freedosGuest: createRelayRoomAtMachine, freedosHelp: 'relayRoomAtHelp'},
     {id: 'svardos-installer', project: 'svardos', title: 'SvarDOS 20250427 installer (AT)', machine: 'i80386',
         revision: '268db7ab0087479f87dfa5231d4a521305851625', infoKey: 'svardosInstaller',
         license: 'MIT and package-specific terms', licenseFile: 'README.md',

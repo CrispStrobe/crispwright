@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
+import {disconnectTerminal} from './circuit-breadboard-faults.mjs';
+
 const controlLines = ['ep', 'lm', 'cp', 'ce', 'li', 'ei', 'la', 'lb', 'eu', 'su', 'ea', 'lo'];
 const fetch = ['ep+lm', 'cp', 'ce+li'];
 const microsteps = [
@@ -217,81 +219,116 @@ function alu (view) {
     }
 }
 
-function stack (view) {
-    const settle = () => {
-        const board = view.board;
-        board.advanceTo(board.getTime() + 25_000_000n);
-        board.advanceTo(board.getTime() + 25_000_000n);
-    };
-    let bits = 0;
-    const setc = mask => { bits = mask; view.set('swc', mask); settle(); };
-    const pulse = bit => { setc(bits | (1 << bit)); setc(bits & ~(1 << bit)); };
-    const sp = () => view.read('led_sp');
-    const clear = () => pulse(3);
-    const push = value => {
-        view.set('swd', value & 15);
-        settle();
-        pulse(0);
-        pulse(1);
-    };
-    const pop = () => { pulse(2); return view.read('led_d'); };
-    clear();
-    push(3);
-    push(7);
-    push(12);
-    const afterPush = sp();
-    const pops = [pop(), pop(), pop()];
-    view.record('pushing 3, 7, 12 leaves SP=3 and pops 12, 7, 3 back to SP=0',
-        [3, [12, 7, 3], 0], [afterPush, pops, sp()]);
-    clear();
-    for (let i = 0; i < 16; i++) push(i & 15);
-    view.record('sixteen pushes wrap the four-bit stack pointer to 0', 0, sp());
+function settleStack (view) {
+    const {board} = view;
+    board.advanceTo(board.getTime() + 25_000_000n);
+    board.advanceTo(board.getTime() + 25_000_000n);
 }
 
-function callReturn (view) {
-    const settle = () => {
-        const board = view.board;
-        board.advanceTo(board.getTime() + 25_000_000n);
-        board.advanceTo(board.getTime() + 25_000_000n);
+function stackControls (view) {
+    const pulse = bit => {
+        view.set('swc', 1 << bit);
+        settleStack(view);
+        view.set('swc', 0);
+        settleStack(view);
     };
-    const tick = (sw = 'swc', otherBits = 0) => {
-        view.set(sw, otherBits | 1);
+    return {
+        pointer: () => view.read('led_sp'),
+        clear: () => pulse(3),
+        push (value) {
+            view.set('swd', value & 15);
+            settleStack(view);
+            pulse(0);
+            pulse(1);
+        },
+        pop () {
+            pulse(2);
+            return view.read('led_d');
+        }
+    };
+}
+
+function stackRoundTrip ({pointer, clear, push, pop}) {
+    clear();
+    for (const value of [3, 7, 12]) push(value);
+    return [pointer(), [pop(), pop(), pop()], pointer()];
+}
+
+function stack (view, circuit) {
+    const controls = stackControls(view);
+    view.record('pushing 3, 7, 12 leaves SP=3 and pops 12, 7, 3 back to SP=0',
+        [3, [12, 7, 3], 0], stackRoundTrip(controls));
+    for (let i = 0; i < 16; i++) controls.push(i);
+    view.record('sixteen pushes wrap the four-bit stack pointer to 0', 0, controls.pointer());
+    controls.push(9);
+    controls.clear();
+    view.record('CLR resets the pointer after a push', 0, controls.pointer());
+
+    const fault = inspectCircuit(disconnectTerminal(circuit, 'sp', 'up'));
+    fault.settle();
+    view.record('open stack UP clock holds SP at 0 and repeats the last-written value',
+        [0, [12, 12, 12], 0], stackRoundTrip(stackControls(fault)));
+}
+
+const CALL = 0b0101;
+const RET = 0b0110;
+
+function callReturnControls (view) {
+    const settle = () => settleStack(view);
+    const tick = () => {
+        view.set('swc', 1);
         settle();
-        view.set(sw, otherBits);
+        view.set('swc', 0);
         settle();
     };
-    const sp = () => view.read('led_sp');
     const step = () => view.read('led_s', 3);
-    const CALL = 0b0101;
-    const RET = 0b0110;
+    const sp = () => view.read('led_sp');
+    const strobes = [...controlLines, 'lp', 'esp', 'spd', 'spu'];
     view.set('swf', 0b100);
     settle();
     view.set('swf', 0);
     settle();
-    const run = op => {
-        view.set('swi', op);
-        settle();
-        let guard = 0;
-        while (step() !== 0 && guard++ < 12) tick('swc');
-        settle();
-        for (let t = 0; t < 6; t++) {
-            if (t > 0) tick('swc');
+    return {
+        sp,
+        run (op) {
+            view.set('swi', op);
             settle();
+            for (let tries = 0; step() !== 0 && tries < 12; tries++) tick();
+            if (step() !== 0) throw new Error('CALL/RET microstep counter did not reach T1');
+            const phases = [];
+            for (let microstep = 0; microstep < 6; microstep++) {
+                if (microstep >= 3) phases.push([step() + 1, view.active('led_', strobes)]);
+                tick();
+            }
+            return phases;
         }
-        tick('swc');
-        settle();
     };
-    run(CALL);
+}
+
+function callReturn (view, circuit) {
+    const {run, sp} = callReturnControls(view);
+    const callPhases = run(CALL);
     const afterCall = sp();
     run(CALL);
     run(CALL);
     const nested = sp();
-    run(RET);
+    const retPhases = run(RET);
     const afterFirstRet = sp();
     run(RET);
     run(RET);
+    view.record('CALL drives address, return value and the down-clock in order',
+        [[4, ['esp', 'lm']], [5, ['ep']], [6, ['ei', 'lp', 'spd']]], callPhases);
+    view.record('RET drives the up-clock before addressing and reading the slot',
+        [[4, ['spu']], [5, ['esp', 'lm']], [6, ['ce', 'lp']]], retPhases);
     view.record('CALL nests SP 0->15->13 and RET unwinds 14->0',
         [15, 13, 14, 0], [afterCall, nested, afterFirstRet, sp()]);
+
+    const fault = inspectCircuit(disconnectTerminal(circuit, 'sp', 'down'));
+    fault.settle();
+    const broken = callReturnControls(fault);
+    const brokenPhases = broken.run(CALL);
+    view.record('open CALL down-clock leaves SP at 0 while the controller still drives Spd',
+        [0, callPhases[2]], [broken.sp(), brokenPhases[2]]);
 }
 
 const scripts = {
@@ -316,6 +353,6 @@ export function checkDigitalLesson (bench, circuit) {
     if (!Object.hasOwn(scripts, bench.id)) return null;
     const view = inspectCircuit(circuit);
     view.settle();
-    scripts[bench.id](view);
+    scripts[bench.id](view, circuit);
     return {status: view.checks.every(result => result.ok) ? 'pass' : 'fail', checks: view.checks};
 }

@@ -115,9 +115,21 @@ try {
     await waitForSquare(80);
     const source = await download('SQUARE.LGO');
     assert.equal(source.toString().replace(/\r\n/g, '\n').trimEnd(), larger.trimEnd());
-    const floppy = readDosFloppyFiles(await download('Save image'));
+    const savedImage = await download('Save image');
+    const floppy = readDosFloppyFiles(savedImage);
     assert.deepEqual(Buffer.from(floppy.find(file => file.name === 'SQUARE.LGO').bytes), source);
     console.log('Run Logo drew the edited 80-unit square, and source export matched the guest floppy.');
+
+    await page.getByTestId('bw-file-menu-trigger').click();
+    await page.getByRole('menuitem', {name: 'Machines…', exact: true}).click();
+    await manager.getByRole('combobox', {name: 'Machine type'}).selectOption('i8086');
+    if (!await media.isVisible()) await row.getByTestId('bw-mm-item-info').click();
+    await media.setInputFiles({name: 'logo-workspace.img', mimeType: 'application/octet-stream', buffer: savedImage});
+    await run.click();
+    await manager.waitFor({state: 'hidden'});
+    await waitForSquare(80);
+    assert.equal(await editor.evaluate(element => element.cmTile.root.view.state.doc.toString()), larger);
+    console.log('The saved floppy reopened its edited Logo source and drew the 80-unit square.');
 
     const smaller = logoStarter.replace('square 60', 'square 40');
     const codeActions = page.getByTestId('bw-code-actions-trigger');

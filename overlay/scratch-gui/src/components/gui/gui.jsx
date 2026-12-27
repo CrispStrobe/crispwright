@@ -1143,6 +1143,7 @@ const GUIComponent = props => {
                 mouseIn: typeof p.mouseInFn === 'function' ? p.mouseInFn : null,
                 captureSpectrumSnapshot: typeof p.captureSpectrumSnapshot === 'function' ? p.captureSpectrumSnapshot : null,
                 captureFloppy: typeof p.captureFloppy === 'function' ? p.captureFloppy : null,
+                replaceFloppy: typeof p.replaceFloppy === 'function' ? p.replaceFloppy : null,
                 captureDisk: typeof p.captureDisk === 'function' ? p.captureDisk : null,
                 cpmDrive: p.cpmDrive || null});
             // Make the screen actually visible: dock the Widgets pane, play

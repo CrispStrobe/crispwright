@@ -253,12 +253,22 @@ test('uHex desktop uses the matching FreeDOS floppy and pinned publisher ZIP for
     }
 });
 
-test('DeSmet C resolves only the two pinned original ELKS publisher images on desktop', async () => {
+test('DeSmet C resolves both original ELKS images on desktop and the boot floppy on the web', async t => {
     const {elksBootFloppy, elksCompilerDisk} = await import('../overlay/scratch-gui/src/lib/bw-machines/elks-desmet-c.js');
     assert.equal(canDownloadGuest('elks-desmet-c'), true);
     assert.equal(canDownloadGuestOnWeb('elks-desmet-c'), false);
     const stop = new Error('test reached the requested download');
     const chosen = new Blob(['local']);
+    assert.equal(canDownloadGuestOnWeb('elks-desmet-c', [null, chosen]), true);
+    assert.match(guestWebMedia.elks092Floppy.url, /[a-f0-9]{40}\/projects\/elks\/fd1440-fat\.img$/);
+    assert.equal(guestWebMedia.elks092Floppy.size, elksBootFloppy.size);
+    assert.equal(guestWebMedia.elks092Floppy.sha256, elksBootFloppy.sha256);
+    const fetch = t.mock.method(globalThis, 'fetch', async url => {
+        assert.equal(url, guestWebMedia.elks092Floppy.url);
+        return new Response(new Uint8Array(elksBootFloppy.size));
+    });
+    await assert.rejects(resolveGuestDownloads('elks-desmet-c', [null, chosen], {web: true}), /sha256 mismatch/);
+    assert.equal(fetch.mock.callCount(), 1);
     for (const [artifactId, {url, size, sha256}, overrides] of [
         ['elks092Floppy', elksBootFloppy, []],
         ['elks092HardDisk', elksCompilerDisk, [chosen]]

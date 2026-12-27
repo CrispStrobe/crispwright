@@ -5,11 +5,12 @@ import {asmPickerExamples} from '../overlay/scratch-gui/src/lib/bw-asm/blink-mac
 import {asmTargetForDevice} from '../overlay/scratch-gui/src/lib/bw-asm/assemble-route.js';
 import {codeLanguageRoutes, codeProfileLanguages, codeProfileMachines, isSpectrumDevice}
     from '../overlay/scratch-gui/src/lib/bw-matrix/code-languages.js';
-import {codeExampleMachines, examplesForCode, groupCodeExamples, matchesCodeExampleScope}
+import {examplesForCode, groupCodeExamples, matchesCodeExampleScope}
     from '../overlay/scratch-gui/src/lib/code-example-library.js';
 import {cowgolEm22BootRoutes, COWGOL_IN_APP_TARGETS, COWGOL_MACHINES}
     from '../overlay/scratch-gui/src/lib/bw-lang/cowgol-compile.js';
 import {CRISPBASIC_CPM_PROFILE} from '../overlay/scratch-gui/src/lib/crispbasic-compiler.js';
+import {CRISPBASIC_WASM_RUNS} from '../overlay/scratch-gui/src/lib/crispbasic-wasm-build.js';
 import {toolsForTarget} from '../overlay/scratch-gui/src/lib/cowgol-wasm/pipeline.js';
 import {COWGOL_WASM_PINS} from '../overlay/scratch-gui/src/lib/cowgol-wasm/pins.js';
 
@@ -22,12 +23,13 @@ const runnable = new Set(['browser', 'simulator', 'guest', 'hardware', 'conversi
 function examplesForRoute (language, machine, route) {
     const ackBasic = language === 'basic' && route.id.startsWith('ack:');
     const scope = {
-        language: ackBasic ? 'ack-basic' : language, machine: machine || 'stage',
+        language: ackBasic ? 'ack-basic' : language, machine: machine || 'stage', codeRun: true,
         ...(language === 'basic' && !ackBasic && {
             basicProfile: !machine && route.id === CRISPBASIC_CPM_PROFILE ? 'crispbasic' :
                 (route.editorProfile || route.id)
         }),
-        ...(route.riscvCompiler && {riscvCompiler: route.riscvCompiler})
+        ...(route.riscvCompiler && {riscvCompiler: route.riscvCompiler}),
+        ...(CRISPBASIC_WASM_RUNS.some(item => item.id === route.id) && {routeAction: route.runAction})
     };
     const entries = examples.filter(example => {
         // A lazy edition carries its own runtime. Mapping a regular source

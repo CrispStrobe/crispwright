@@ -16,6 +16,10 @@ const exportHelp = makeT({
     en: {paste: 'Paste plain ASCII text into the screen.', pasteAscii: 'Paste plain ASCII text for this machine.',
         pasteBlocked: 'The machine could not accept all the pasted text.',
         keyBlocked: 'The machine could not accept that keystroke.', pointerBlocked: 'The machine could not accept mouse input.', openCpm: 'Open disk', cpm: 'Save in CP/M, then choose Save image to download drive A. Opening a disk restarts this machine.', save: 'Save your work in the guest, then use Save image to download a copy of the floppy.',
+        cancel: 'Cancel', replace: 'Discard and replace',
+        change: 'Change A:', discard: 'The guest changed drive A. Replace it and discard those changes? Cancel to save the image first.',
+        swapHelp: 'Change A: inserts another image without rebooting. Close files in DOS first.',
+        mounted: 'Drive A now contains {name}.',
         snapshot: 'Save snapshot',
         saveMinix: 'Run shutdown -h now and wait for the boot monitor. Save image creates a disk you can open from the MINIX native C entry in Machines.',
         missing: '{name} is missing. Wait for the guest build to finish or check its output.'},
@@ -23,6 +27,10 @@ const exportHelp = makeT({
         pasteBlocked: 'Der Rechner konnte nicht den gesamten eingefügten Text annehmen.',
         keyBlocked: 'Der Rechner konnte den Tastendruck nicht annehmen.', pointerBlocked: 'Der Rechner konnte die Mauseingabe nicht annehmen.', openCpm: 'Diskette öffnen', cpm: 'Speichere unter CP/M und lade Laufwerk A mit Abbild speichern herunter. Beim Öffnen startet der Rechner neu.', save: 'Speichere deine Arbeit im Gastsystem. Mit Abbild speichern lädst du eine Kopie der Diskette herunter.',
         saveMinix: 'Führe shutdown -h now aus und warte auf den Boot-Monitor. Das gespeicherte Abbild lässt sich unter Maschinen beim nativen MINIX-C-Compiler öffnen.',
+        cancel: 'Abbrechen', replace: 'Verwerfen und wechseln',
+        change: 'A: wechseln', discard: 'Das Gastsystem hat die Diskette verändert. Änderungen verwerfen und Diskette wechseln? Zum Speichern zuerst abbrechen.',
+        swapHelp: 'Mit A: wechseln legst du ohne Neustart ein anderes Abbild ein. Schließe vorher die Dateien in DOS.',
+        mounted: 'In Laufwerk A liegt jetzt {name}.',
         snapshot: 'Snapshot speichern',
         missing: '{name} fehlt. Warte auf den Build im Gastsystem oder prüfe dessen Ausgabe.'}
 });
@@ -49,7 +57,7 @@ function hasPointerCapture (capture) {
  * machine's frame. The panel owns frame storage; this face only paints it and
  * sends live input to the active machine runner. */
 export default function MachineConsole({widget, title, displayAspect, keyIn, serialIn, mouseIn, keyboardSet, captureFloppy,
-    captureDisk, cpmDrive, captureSpectrumSnapshot, isFullScreen, onToggleFullScreen, headerActions, locale}) {
+    replaceFloppy, captureDisk, cpmDrive, captureSpectrumSnapshot, isFullScreen, onToggleFullScreen, headerActions, locale}) {
     const root = React.useRef(null);
     const canvas = React.useRef(null);
     const aspect = displayAspect ?? widget.config.displayAspect;
@@ -62,7 +70,20 @@ export default function MachineConsole({widget, title, displayAspect, keyIn, ser
     const capture = React.useRef(null);
     const [focused, setFocused] = React.useState(false);
     const [inputError, setInputError] = React.useState('');
-    const fileSession = React.useMemo(() => ({}), [captureSpectrumSnapshot, captureDisk, cpmDrive, captureFloppy]);
+    const fileSession = React.useMemo(() => ({}), [captureSpectrumSnapshot, captureDisk, cpmDrive, captureFloppy, replaceFloppy]);
+    const [mountedDisk, setMountedDisk] = React.useState(null);
+    const [discardPrompt, setDiscardPrompt] = React.useState(null);
+    const askDiscard = signal => new Promise(resolve => {
+        if (signal.aborted) return resolve(false);
+        const cancel = () => resolve(false);
+        signal.addEventListener('abort', cancel, {once: true});
+        setDiscardPrompt({session: fileSession, answer: discard => {
+            signal.removeEventListener('abort', cancel);
+            setDiscardPrompt(null);
+            resolve(discard);
+        }});
+    });
+    const importLabel = exportHelp(locale, cpmDrive ? 'openCpm' : 'change');
     const {runExport, exportBusy, exportError, fileInput, pickerKey, openFilePicker, takeFile} = useMachineExport(fileSession);
     const keyboardHelp = (keyIn || serialIn) && (mouseIn ? 'Click the screen to use the keyboard and mouse.'
         : 'Click the screen to type into the machine.');
@@ -74,7 +95,9 @@ export default function MachineConsole({widget, title, displayAspect, keyIn, ser
         ? declaredOutput.toUpperCase() : null;
     const diskHelp = captureDisk ? exportHelp(locale, 'saveMinix') : cpmDrive ? exportHelp(locale, 'cpm') :
         captureFloppy && exportHelp(locale, 'save');
-    const help = [keyboardHelp, serialIn && exportHelp(locale, 'paste'), spectrumHelp, diskHelp].filter(Boolean).join(' ');
+    const help = [keyboardHelp, serialIn && exportHelp(locale, 'paste'), spectrumHelp, diskHelp,
+        replaceFloppy && exportHelp(locale, 'swapHelp'),
+        mountedDisk?.session === fileSession && exportHelp(locale, 'mounted', {name: mountedDisk.name})].filter(Boolean).join(' ');
     const {width, height} = widget.config;
     const {rgba, signal, frame} = widget.state;
     const hasFrame = signal !== false && isRgbaFrame(width, height, rgba);
@@ -295,8 +318,8 @@ export default function MachineConsole({widget, title, displayAspect, keyIn, ser
                 outlineOffset: -2}}>
             <MachineScreenHeader locale={locale} title={title || widget.name}
                 help={help} isFullScreen={isFullScreen} onToggleFullScreen={onToggleFullScreen && toggleFull}
-                onImportFile={cpmDrive && openFilePicker}
-                importFileLabel={exportHelp(locale, 'openCpm')}
+                onImportFile={(cpmDrive || replaceFloppy) && openFilePicker}
+                importFileLabel={importLabel}
                 exportFileName={output}
                 onExportFiles={output && (() => runExport(async isCurrent => {
                     const files = readDosFloppyFiles(await captureFloppy());
@@ -314,16 +337,26 @@ export default function MachineConsole({widget, title, displayAspect, keyIn, ser
                     }
                 }) : (captureDisk || cpmDrive || captureFloppy) && (() => runExport(async isCurrent => {
                     if (cpmDrive) return saveDiskImage('cpm-drive-a.img', cpmDrive.capture(), isCurrent);
-                    const bytes = captureDisk ? await captureDisk() : captureFloppy();
+                    const bytes = captureDisk ? await captureDisk() : await captureFloppy();
+                    if (!isCurrent()) return;
                     await saveDiskImage(captureDisk ? widget.config.diskImageFileName : 'freedos-session.img', bytes, isCurrent);
                 }))} exportBusy={exportBusy}>
                 {headerActions}
             </MachineScreenHeader>
-            {cpmDrive && <input hidden key={pickerKey} ref={fileInput} type="file" accept=".img,.dsk,application/octet-stream"
-                aria-label={exportHelp(locale, 'openCpm')} onChange={event => {
+            {(cpmDrive || replaceFloppy) && <input hidden key={pickerKey} ref={fileInput} type="file" accept=".img,.dsk,application/octet-stream"
+                aria-label={importLabel} onChange={event => {
                     const file = takeFile(event.currentTarget);
-                    if (file) runExport((isCurrent, signal) => cpmDrive.open(file, isCurrent, signal));
+                    if (file) runExport(async (isCurrent, signal) => {
+                        if (cpmDrive) return cpmDrive.open(file, isCurrent, signal);
+                        const changed = await replaceFloppy(file, isCurrent, () => askDiscard(signal));
+                        if (changed && isCurrent()) setMountedDisk({session: fileSession, name: file.name});
+                    });
                 }} />}
+            {discardPrompt?.session === fileSession && <div role="alert" style={{padding: 6, color: '#f5bc63'}}>
+                {exportHelp(locale, 'discard')}{' '}
+                <button type="button" onClick={() => discardPrompt.answer(false)}>{exportHelp(locale, 'cancel')}</button>
+                <button type="button" onClick={() => discardPrompt.answer(true)}>{exportHelp(locale, 'replace')}</button>
+            </div>}
             {exportError && <div role="alert" style={{padding: '4px 8px', color: '#fecaca'}}>{exportError}</div>}
             {inputError && <div role="status" style={{padding: '4px 8px', color: '#f5bc63'}}>{inputError}</div>}
             <div onPointerMove={pointerMove} onPointerDown={pointerDown} onPointerUp={pointerUp}

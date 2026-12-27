@@ -32,6 +32,8 @@
  *     input variable such as $I8086_VECTORS or $AT_BIOS_ROM reaches it), and
  *   - with scripts/lib/census-clean-read.mjs preloaded, which narrows the census's
  *     presence probe (`fs.existsSync`) to files tracked in the checkout's HEAD.
+ *     An unavailable tracked input stops the read before it can record an
+ *     incorrect absence, including when a sparse checkout omits the input.
  * `present` therefore means "shipped in the pinned cw-board tree", `via` is the
  * census's own wording, and every box writes the same file (only `read` moves).
  *

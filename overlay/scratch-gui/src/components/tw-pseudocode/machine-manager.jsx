@@ -92,6 +92,7 @@ const T = {
         wdeHelp: 'Inspect and edit the sample FAT12 volume in Controller. F7 saves the current sector.',
         relayRoomPackage: 'Relay Room lesson ZIP',
         relayRoomHelp: 'In Controller, type TAKE JUMPER, NORTH, then PUT JUMPER IN RELAY. SAVE creates a Quetzal file. Quit Frotz before using Save image.',
+        relayRoomAtHelp: 'In Controller, type TAKE JUMPER, NORTH, then PUT JUMPER IN RELAY. Enter SAVE, quit Frotz, and choose Save image. To continue, boot that floppy in FreeDOS VGA and enter RESTORE.',
         ldebugHelp: 'In Controller, type G 103 to break at CMP, T to step, and G to finish. Q returns to DOS.',
         uhexHelp: 'In Controller, edit the bytes in SAMPLE.BIN and press Alt+S to save. Press Esc to close uHex, then click Save image.',
         path: 'Execution path', allPaths: 'All paths', functionalPath: 'Functional (fast)', circuitPath: 'Circuits',
@@ -136,7 +137,7 @@ const T = {
         spectrumSnapshot: 'Snapshot (.sna or .z80, optional)',
         autoFloppy: 'Run downloads the verified image from Media Lab. You can also use a local copy.',
         berkeleyLogo53Help: 'Choose the publisher archive, then use the Logo prompt in Controller. Try PRINT SUM 40 2.',
-        berkeleyLogoHelp: 'Edit the square in Code and choose Run Logo. The turtle draws in Controller.',
+        berkeleyLogoHelp: 'Edit the square in Code and choose Run Logo. The turtle draws in Controller. Use Save image, then select that floppy here and run to reopen its Logo source.',
         sopwithHelp: 'Click the Controller screen. X and Z adjust throttle. Comma and slash pitch up and down. The DOS binary contains a separately licensed Microsoft runtime.',
         zmiyHelp: 'In Controller, use the arrows to steer, P to pause and Esc to quit.',
         sudoku86Help: 'In Controller, left-click to enter a digit or right-click to make a pencil mark. F5 saves the puzzle and F7 restores it.',
@@ -155,6 +156,9 @@ const T = {
         importB: 'Import', exportB: 'Export all',
         imported: 'Imported.', exported: 'Exported below — copy it.', removed: 'Deleted.',
         duped: 'Duplicated.', badImport: 'Could not import: ',
+        worker386: 'Run in background worker (experimental)',
+        workerHelp: 'Runs the virtual PC separately from the editor. Turn off for live memory inspection.',
+        nativeHelp: 'Eligible paged 32-bit code can use WebAssembly. The DOS prompt still uses the interpreter.',
         nativeBlocks: 'Native blocks (experimental)', nativeSaved: 'Execution setting saved.'
     },
     de: {
@@ -186,6 +190,7 @@ const T = {
         wdeHelp: 'Im Controller kannst du das FAT12-Beispielabbild untersuchen und bearbeiten. F7 speichert den aktuellen Sektor.',
         relayRoomPackage: 'Relay Room Übungs-ZIP',
         relayRoomHelp: 'Gib im Controller TAKE JUMPER, NORTH und PUT JUMPER IN RELAY ein. SAVE schreibt eine Quetzal-Datei. Beende Frotz, bevor du das Abbild speicherst.',
+        relayRoomAtHelp: 'Gib im Controller TAKE JUMPER, NORTH und PUT JUMPER IN RELAY ein. Gib SAVE ein, beende Frotz und speichere das Abbild. Starte die Diskette in FreeDOS VGA und gib RESTORE ein, um weiterzuspielen.',
         ldebugHelp: 'Gib im Controller G 103 für den Haltepunkt bei CMP, T für einen Schritt und G zum Fortsetzen ein. Q kehrt zu DOS zurück.',
         uhexHelp: 'Bearbeite SAMPLE.BIN im Controller und speichere mit Alt+S. Beende uHex mit Esc und wähle Abbild speichern.',
         path: 'Ausführungspfad', allPaths: 'Alle Pfade', functionalPath: 'Funktional (schnell)', circuitPath: 'Schaltungen',
@@ -230,7 +235,7 @@ const T = {
         spectrumSnapshot: 'Snapshot (.sna oder .z80, optional)',
         autoFloppy: 'Starten lädt das geprüfte Abbild aus dem Media Lab. Du kannst auch eine lokale Kopie verwenden.',
         berkeleyLogo53Help: 'Wähle das Originalarchiv und nutze die Logo-Eingabe im Controller. Probiere PRINT SUM 40 2.',
-        berkeleyLogoHelp: 'Bearbeite das Quadrat im Code-Tab und wähle Logo ausführen. Die Turtle zeichnet im Controller.',
+        berkeleyLogoHelp: 'Bearbeite das Quadrat im Code-Tab und wähle Logo ausführen. Die Turtle zeichnet im Controller. Wähle „Abbild speichern“ und starte die gespeicherte Diskette hier, um ihren Logo-Quelltext wieder zu öffnen.',
         sopwithHelp: 'Klicke auf den Controller-Bildschirm. X und Z regeln den Schub. Komma und Schrägstrich steuern die Neigung. Die DOS-Datei enthält eine separat lizenzierte Microsoft-Laufzeitbibliothek.',
         zmiyHelp: 'Im Controller steuern die Pfeiltasten, P pausiert und Esc beendet das Spiel.',
         sudoku86Help: 'Im Controller trägt ein Linksklick eine Ziffer ein, ein Rechtsklick setzt eine Notiz. F5 speichert das Rätsel, F7 lädt es.',
@@ -249,6 +254,9 @@ const T = {
         importB: 'Importieren', exportB: 'Alle exportieren',
         imported: 'Importiert.', exported: 'Exportiert. Kopiere die Daten unten.', removed: 'Gelöscht.',
         duped: 'Dupliziert.', badImport: 'Import fehlgeschlagen: ',
+        worker386: 'Im Hintergrund ausführen (experimentell)',
+        workerHelp: 'Der virtuelle PC läuft getrennt vom Editor. Für die Live-Speicheransicht ausschalten.',
+        nativeHelp: 'Geeigneter 32-Bit-Code mit Paging kann WebAssembly nutzen. Der DOS-Prompt läuft im Interpreter.',
         nativeBlocks: 'Native Blöcke (experimentell)', nativeSaved: 'Ausführungseinstellung gespeichert.'
     }
 };
@@ -404,6 +412,7 @@ export default function MachineManager({store, onRun, onClose, locale, preferred
         };
     }, []);
     const [freeMedia, setFreeMedia] = React.useState({});
+    const [freeWorker, setFreeWorker] = React.useState(false);
     const [freeNativeBlocks, setFreeNativeBlocks] = React.useState(false);
     const t = k => tr(locale, k);
     const kim = (key, values) => kim1T(locale, key, values);
@@ -581,7 +590,7 @@ export default function MachineManager({store, onRun, onClose, locale, preferred
             for (const {slot, file, label, size} of selected) {
                 files[slot] = await readGuestFileBytes(file, size, label, signal);
             }
-            const result = await onRun(cfg, {signal, fetcher: ref => {
+            const result = await onRun(cfg, {signal, worker386: freeWorker, fetcher: ref => {
                 const slot = ref.url.slice('local-media:'.length);
                 if (!Object.prototype.hasOwnProperty.call(files, slot)) {
                     throw new Error(`no selected ${slot} media`);
@@ -1713,7 +1722,13 @@ export default function MachineManager({store, onRun, onClose, locale, preferred
                                                             setFreeMedia(current => ({...current, [slot]: file}));
                                                         }} />
                                                 </label>)}
-                                                <label>
+                                                <label title={t('workerHelp')}>
+                                                    <input type="checkbox" data-testid="bw-mm-free386-worker"
+                                                        checked={freeWorker} disabled={launching !== null}
+                                                        onChange={e => setFreeWorker(e.target.checked)} />
+                                                    {t('worker386')}
+                                                </label>
+                                                <label title={t('nativeHelp')}>
                                                     <input type="checkbox" data-testid="bw-mm-free386-native-blocks"
                                                         checked={freeNativeBlocks}
                                                         onChange={e => setFreeNativeBlocks(e.target.checked)} />

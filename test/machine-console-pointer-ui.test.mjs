@@ -592,3 +592,72 @@ test('changing a CP/M drive aborts its pending open even if the snapshot callbac
             assert.equal(view.root.findAllByProps({role: 'alert'}).length, 0);
         } finally { act(() => view.unmount()); }
     }));
+
+test('AT drive changes are offered only by a swappable drive and use the selected image',
+    async () => withConsole(async MachineConsole => {
+        let picker, view;
+        const names = [];
+        const render = replaceFloppy => React.createElement(MachineConsole, {widget, replaceFloppy, locale: 'en'});
+        await act(async () => {
+            view = create(render(null), {createNodeMock: element => {
+                if (element.props.type === 'file') return (picker = {click () {}});
+                return null;
+            }});
+        });
+        try {
+            assert.equal(view.root.findAllByProps({type: 'file'}).length, 0);
+            act(() => view.update(render(async (file, current, confirmDiscard) => {
+                assert.ok(current());
+                assert.equal(typeof confirmDiscard, 'function');
+                names.push(file.name);
+                return true;
+            })));
+            const button = text => view.root.findAllByType('button').find(b => b.props.children === text);
+            act(() => button('Change A:').props.onClick());
+            picker.files = [{name: 'next.img'}];
+            await act(async () => {
+                view.root.findByProps({type: 'file'}).props.onChange({currentTarget: picker});
+            });
+            assert.deepEqual(names, ['next.img']);
+            assert.equal(picker.value, '');
+            act(() => view.root.findByProps({title: 'Screen help'}).props.onClick());
+            assert.match(JSON.stringify(view.toJSON()), /next\.img/);
+            act(() => view.update(render(null)));
+            assert.doesNotMatch(JSON.stringify(view.toJSON()), /next\.img/);
+        } finally { act(() => view.unmount()); }
+    }));
+
+test('drive A asks before discarding writes and dismisses an unanswered prompt on detach',
+    async () => withConsole(async MachineConsole => {
+        let picker, view;
+        const answers = [];
+        const replaceFloppy = async (_, current, ask) => {
+            const answer = await ask();
+            answers.push([answer, current()]);
+            return answer;
+        };
+        await act(async () => {
+            view = create(React.createElement(MachineConsole, {widget, replaceFloppy, locale: 'en'}),
+                {createNodeMock: element => {
+                    if (element.props.type === 'file') return (picker = {click () {}});
+                    return null;
+                }});
+        });
+        const press = async text => act(async () => {
+            view.root.findAllByType('button').find(b => b.props.children === text).props.onClick();
+        });
+        const choose = async () => {
+            await press('Change A:');
+            picker.files = [{name: 'next.img'}];
+            await act(async () => {
+                view.root.findByProps({type: 'file'}).props.onChange({currentTarget: picker});
+            });
+        };
+        await choose();
+        await press('Cancel');
+        await choose();
+        await press('Discard and replace');
+        await choose();
+        await act(async () => view.unmount());
+        assert.deepEqual(answers, [[false, true], [true, true], [false, false]]);
+    }));
