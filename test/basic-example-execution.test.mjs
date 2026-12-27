@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
+import {basicConsoleOutput as consoleOutput} from '../scripts/lib/code-example-dos-output.mjs';
 import {compileSource} from '../packages/crisp-basic/src/compiler/index.mjs';
 import {basicToAsm} from 'cw-board/basic-to-asm.js';
 import {assemble} from 'cw-board/i8086-asm.js';
@@ -100,21 +101,6 @@ test('twelve Pico C99 examples compile for the Pico SDK target', () => {
             /#include "pico\/stdlib\.h"/, id);
     }
 });
-
-const consoleOutput = {
-    greeting: 'HELLO, BRICKWRIGHT!',
-    'rectangle-area': '42',
-    'count-up': '1 2 3 4 5',
-    'count-down': '5 4 3 2 1 GO!',
-    'choose-message': 'LEVEL COMPLETE',
-    sum: '15',
-    squares: '1 4 9 16 25',
-    coordinates: '11 12 13 21 22 23',
-    'powers-of-two': '1 2 4 8 16 32',
-    swap: '2514',
-    'reading-average': '24',
-    'account-balance': '39 37 34 30'
-};
 
 test('all twelve BASIC examples produce the intended output on each of the pinned Z80 and 6502 ROMs', () => {
     const com = readFileSync(new URL('bbcbasic.com', roms));
