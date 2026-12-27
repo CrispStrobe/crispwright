@@ -159,3 +159,36 @@ test('disposing a collector twice detaches once and discards buffered overflow',
     assert.equal(detachments, 1);
     assert.deepEqual(collector.take(), {revision: 1, samples: [], overflow: false, unavailable: false});
 });
+
+test('native step work survives transport even when final power is zero, invalid samples stay unavailable', () => {
+    let capture;
+    let motorWorkJ = -0.003;
+    const core = {
+        observeFixedSteps (listener) { capture = listener; return () => {}; },
+        jointState: () => ({angle: 0}),
+        jointDynamics: () => ({t: 0.005, stepSeconds: 0.005, motorPowerW: 0, motorWorkJ})
+    };
+    const collector = collectFixedObservations(core, mechanism, single);
+    for (const value of [-0.003, 0, null, NaN, Infinity]) {
+        motorWorkJ = value;
+        const analysis = createPrecisionAnalysis(single);
+        capture({t: 0.005, stepSeconds: 0.005});
+        analysis.accept(collector.take());
+        assert.equal(analysis.snapshot().rows[0].workJ, Number.isFinite(value) ? value : null);
+    }
+    collector.detach();
+});
+
+test('a change of motor work method breaks the interval in either direction', () => {
+    const current = {...hinge(1), workJ: 0.003};
+    const legacy = hinge(2);
+    for (const [first, second] of [[current, legacy], [legacy, current]]) {
+        const analysis = createPrecisionAnalysis(single);
+        analysis.accept({revision: 1, samples: [
+            observation(0.005, [first], 0.005), observation(0.010, [second], 0.005)
+        ]});
+        const result = analysis.snapshot();
+        assert.equal(result.gap, true);
+        assert.equal(result.rows[0].workJ, null);
+    }
+});

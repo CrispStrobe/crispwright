@@ -31,8 +31,17 @@ export const collectFixedObservations = (core, mechanism, selection) => {
         const joints = selection.joints.map(id => {
             try {
                 const coordinate = core.jointState(id), dynamics = core.jointDynamics?.(id);
-                return {id, type: types.get(id), coordinate: types.get(id) === 'hinge' ? coordinate.angle : coordinate.position,
-                    powerW: dynamics && dynamics.t === step.t && dynamics.stepSeconds === step.stepSeconds ? dynamics.motorPowerW : null};
+                const current = dynamics && dynamics.t === step.t && dynamics.stepSeconds === step.stepSeconds;
+                const type = types.get(id), hinge = type === 'hinge';
+                // Keep the SI inputs for an independent audit of work and power.
+                return {id, type, coordinate: hinge ? coordinate.angle : coordinate.position,
+                    powerW: current ? dynamics.motorPowerW : null,
+                    ...(current && Object.hasOwn(dynamics, 'motorWorkJ') ? {
+                        workJ: dynamics.motorWorkJ,
+                        effort: hinge ? dynamics.motorTorqueNm : dynamics.motorForceN,
+                        startRate: dynamics.stepStartVelocity,
+                        endRate: hinge ? dynamics.angularVelocityRadS : dynamics.linearVelocityMS
+                    } : {})};
             } catch (_) { return {id, type: types.get(id), coordinate: null, powerW: null}; }
         });
         const sample = {t: step.t, stepSeconds: step.stepSeconds, joints};
@@ -59,7 +68,7 @@ export const collectFixedObservations = (core, mechanism, selection) => {
     };
 };
 
-/** Signed work uses the native completed-step power sum; zero-crossings use linear
+/** Signed work sums accepted motor impulses times mean rates; zero-crossings use linear
  * localization within adjacent fixed-step observations, not a physical substep claim.
  * The first selected hinge is the phase reference. No retained unbounded trace.
  */
@@ -67,7 +76,7 @@ export const createPrecisionAnalysis = configuration => {
     const selection = configuration ? {...configuration, joints: [...(configuration.joints || [])]} : null;
     const states = new Map((selection?.joints || []).map(id => [id, {id, type: null, previous: null, crossing: null,
         periodSeconds: null, workJ: 0, workComplete: true}]));
-    let lastTime = null, gap = false;
+    let lastTime = null, gap = false, impulseWork = null;
     const invalidateJoint = state => Object.assign(state, {previous: null, crossing: null, periodSeconds: null,
         direction: null, workComplete: false});
     const invalidate = () => {
@@ -98,7 +107,13 @@ export const createPrecisionAnalysis = configuration => {
                     if (!finite(observed.coordinate)) {
                         invalidateJoint(state); gap = true; continue;
                     }
-                    if (finite(observed.powerW) && finite(state.workJ + observed.powerW * sample.stepSeconds)) state.workJ += observed.powerW * sample.stepSeconds;
+                    // Legacy observation packets only carried completed-step power.
+                    // An explicitly missing or invalid work sample still breaks the interval.
+                    const hasWork = Object.hasOwn(observed, 'workJ');
+                    if (impulseWork === null) impulseWork = hasWork;
+                    const work = hasWork ? observed.workJ : finite(observed.powerW) ? observed.powerW * sample.stepSeconds : null;
+                    if (hasWork === impulseWork && finite(observed.powerW) && finite(work) &&
+                        finite(state.workJ + work)) state.workJ += work;
                     else { state.workComplete = false; gap = true; }
                     const previous = state.previous;
                     const threshold = (selection.thresholdDegrees || 0) * Math.PI / 180;
@@ -133,8 +148,10 @@ export const createPrecisionAnalysis = configuration => {
         },
         snapshot () {
             const reference = [...states.values()].find(s => s.type === 'hinge');
+            const crossings = selection?.mode === 'rotation' ? 'successive full-turn' : 'rising threshold';
+            const work = impulseWork === false ? 'power × step' : 'motor impulse × mean rate';
             return {revision: selection?.revision || null, gap, referenceJoint: reference?.id || null,
-                method: selection?.mode === 'rotation' ? 'completed-fixed-step; successive full-turn crossings; signed sum(power × step)' : 'completed-fixed-step; rising threshold crossings; signed sum(power × step)',
+                method: 'completed-fixed-step; ' + crossings + ' crossings; signed sum(' + work + ')',
                 mode: selection?.mode || 'oscillation', thresholdDegrees: selection?.thresholdDegrees || 0,
                 rows: [...states.values()].map(state => {
                     const period = reference?.periodSeconds;

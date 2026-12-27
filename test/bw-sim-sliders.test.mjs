@@ -331,3 +331,20 @@ test('(e) the worker protocol carries sliders and a rack: bit-identical to in-th
         there.dispose();
     }
 });
+
+test('slider work measures the signed kinetic energy of a carriage on starting and stopping', () => {
+    const m = carriage({maxForceN: 0.5});
+    m.bodies[1].linearDamping = 0;
+    const c = createPhysicsCore(J, m, {stepHz: STEP_HZ});
+    try {
+        for (const speed of [0.05,-0.05]) {
+            c.setMotor('s', {mode:'velocity', mPerSec:speed});
+            c.step(DT);
+            const energy = m.bodies[1].massKg * speed * speed / 2;
+            assert.ok(Math.abs(c.jointDynamics('s').motorWorkJ - energy) < 1e-9);
+            c.setMotor('s', {mode:'brake'});
+            c.step(DT);
+            assert.ok(Math.abs(c.jointDynamics('s').motorWorkJ + energy) < 1e-9);
+        }
+    } finally { c.destroy(); }
+});

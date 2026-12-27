@@ -4,6 +4,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {upgradeMechanismV1} from '../overlay/scratch-gui/src/lib/bw-sim/contracts.js';
 import {loadJolt,createPhysicsCore} from '../overlay/scratch-gui/src/lib/bw-sim/physics/jolt-core.js';
+import {collectFixedObservations} from '../overlay/scratch-gui/src/lib/bw-sim/measurements/precision.js';
 const DT=0.005;
 const body=(id,massKg,position,radius=0.1)=>({id,massKg,position,motion:massKg?'dynamic':'static',rotation:[0,0,0,1],colliders:[{shape:'cylinder',radius,halfHeight:0.01}],parts:[],linearDamping:0,angularDamping:0});
 const motor={port:'A',maxTorqueNm:0.1,maxSpeedRadPerSec:20};
@@ -43,4 +44,42 @@ test('actual freely falling floored gear assembly has no floor normal load',asyn
         core.rollback();core.setBodyVelocity('g1',[v[0],v[1]-0.1,v[2]],w);core.step(DT);
         near(core.rollingWheel('g1').load,0,1e-3);
     } finally {core.destroy();}
+});
+
+test('motor work matches the change in rotor energy, including a one-step stop and rollback', async () => {
+    const J = await loadJolt();
+    for (const stepHz of [200, 400, 800]) {
+        const c = createPhysicsCore(J, mechanism(), {stepHz});
+        try {
+            const collector = collectFixedObservations(c, mechanism(),
+                {revision: 1, joints: ['j'], contacts: false, screws: false});
+            const dt = 1/stepHz;
+            const inertia = c.bodyDynamics('rotor').inertiaKgM2[1][1];
+            const energy = rate => inertia*rate*rate/2;
+            for (const sign of [-1, 1]) {
+                // Pick a rate reachable in one torque-limited step.
+                const speed = sign*0.05*dt/inertia;
+                c.setBodyVelocity('rotor', [0,0,0], [0,0,0]);
+                c.setMotor('j', {mode:'velocity', radPerSec:speed});
+                c.step(dt);
+                const spin = c.jointDynamics('j');
+                near(spin.motorWorkJ, energy(speed), 1e-10);
+                near(spin.motorPowerW*dt, 2*energy(speed), 1e-10);
+                c.setMotor('j', {mode:'brake'});
+                c.checkpoint();
+                c.step(dt);
+                const stop = c.jointDynamics('j');
+                near(stop.motorPowerW, 0, 1e-7);
+                near(stop.motorWorkJ, -energy(speed), 1e-10);
+                const sample = collector.take().samples.at(-1).joints[0];
+                near(sample.startRate, speed, 1e-6);
+                near(sample.endRate, 0, 1e-6);
+                near(sample.workJ, sample.effort * dt * (sample.startRate + sample.endRate) / 2, 1e-12);
+                c.rollback();
+                c.step(dt);
+                assert.deepEqual(c.jointDynamics('j'), stop);
+            }
+            collector.detach();
+        } finally { c.destroy(); }
+    }
 });

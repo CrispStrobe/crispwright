@@ -46,7 +46,9 @@ Use a linked checkout with the GUI overlay applied. Run these from the root.
 ```sh
 node --import ./scripts/lib/register-gui-scope.mjs scripts/review-robot-lab.mjs > bodies.json
 node --import ./scripts/lib/register-gui-scope.mjs scripts/compare-robot-rates.mjs --floors > rates.json
-node --import ./scripts/lib/register-gui-scope.mjs scripts/compare-robot-rates.mjs --hz 400 --strict
+node --import ./scripts/lib/register-gui-scope.mjs scripts/compare-robot-rates.mjs --only stop --refine
+node --import ./scripts/lib/register-gui-scope.mjs scripts/compare-robot-rates.mjs --only stop --hz 3200 --strict
+node scripts/verify-sim-lab-browser.mjs --part=ui --ui-only=motion
 node --import ./scripts/lib/register-gui-scope.mjs --test --test-concurrency=1 \
   test/bw-sim-motion-precision.test.mjs test/bw-sim-motion-review.test.mjs \
   test/bw-sim-travel.test.mjs test/bw-sim-gear-trains.test.mjs \
@@ -69,21 +71,27 @@ sleep, limits, a geared load, impulse and a 100 g weight on a 100 mm lever.
 ## Loaded comparisons
 
 The virtual hub and control loop run every 5 ms. Only the number of physics
-steps per tick changes. Compare a base rate of 200, 400 or 800 Hz against
-twice that rate. Torque is averaged over each tick. Signed work is integrated
-at each physics step. The JSON reports peak torque, position, anchor drift,
-gear phase, work and matching effort directions separately.
+steps per tick changes. Compare a base rate of 200, 400, 800, 1,600 or
+3,200 Hz against twice that rate. Torque is averaged over each tick.
 
-These are the initial results with production settings. Work is for the
+For each step, multiply the motor impulse by the mean of the initial and
+final signed joint velocities. The sum in `workJ` matches the change in
+kinetic energy of an isolated rotor or carriage driven only by the motor.
+Contact and simultaneous constraints can still make this estimate sensitive
+to step size. The JSON retains the previous end-of-step power integral as
+`endStepWorkJ`. On the gearbox, that estimate gave 0.413 and 0.255 mJ.
+With the new estimator the two results differ by less than 1 µJ.
+
+These are the results with production settings. Work is for the
 observed motor, including the selector on the gearbox.
 
 | Mechanism | 200 Hz work (mJ) | 400 Hz work (mJ) | Movement | Rate comparison |
 | --- | ---: | ---: | --- | --- |
-| Free arm | 6.481 | 6.423 | 300°/s drive | Pass |
-| Blocked arm | 10.674 | 3.447 | Both stall around 14° | Angle, torque, work and phase differ |
-| Gearbox | 0.413 | 0.255 | Both select −⅓ and −1 | Work differs |
-| Excavator | 18.444 | 17.262 | Slews and reverses | Pass |
-| Crane | 6.327 | 6.142 | Raises load 14.02 and 14.34 mm | Pass |
+| Free arm | 6.362 | 6.363 | 300°/s drive | Pass |
+| Blocked arm | 11.629 | 3.852 | Both stall around 14° | Angle, torque, work and phase differ |
+| Gearbox | 0.089 | 0.090 | Both select −⅓ and −1 | Pass |
+| Excavator | 17.624 | 16.846 | Slews and reverses | Pass |
+| Crane | 5.949 | 5.951 | Raises load 14.02 and 14.34 mm | Pass |
 
 A functional failure exits with status 2. With `--strict`, a production
 comparison also exits with status 2 if any of the following fail.
@@ -96,9 +104,21 @@ comparison also exits with status 2 if any of the following fail.
   whichever is larger.
 * At most 0.1 mm of anchor drift and 0.5° of gear phase error.
 
-Treat impact work and peak loads with caution. Even at 800 versus 1,600 Hz
-the blocked arm's paired mean torque differs by 20.98 mN·m. The
-`--floors` option adds half-strength and disabled gear mass and inertia
+Use `--only stop --refine` to investigate the blocked arm offline. After
+a production pair passes motion but fails comparison, the script reuses the
+finer run and doubles the rate again until a pair passes or reaches 6,400 Hz.
+All pairs remain in the output and earlier failures still count in `--strict`.
+
+| Compared rates (Hz) | Maximum angle difference (°) | Maximum mean torque difference (mN·m) | Outside limits |
+| --- | ---: | ---: | --- |
+| 200 / 400 | 4.80 | 35.41 | Angle, torque, work, phase |
+| 400 / 800 | 1.86 | 60.07 | Angle, torque, work |
+| 800 / 1,600 | 0.93 | 20.98 | Torque |
+| 1,600 / 3,200 | 0.41 | 8.24 | Work |
+| 3,200 / 6,400 | 0.23 | 4.53 | None |
+
+Treat impact work and peak loads with caution. A passing pair measures
+agreement at those two rates only. The `--floors` option adds half-strength and disabled gear mass and inertia
 floors as offline controls. With both disabled, peak slip against the stop
 at 200 Hz rose from 1.23° to 92.79° and the motor kept turning at 38.4°/s.
 The production settings remain unchanged.

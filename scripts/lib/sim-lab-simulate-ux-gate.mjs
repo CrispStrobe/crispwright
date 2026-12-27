@@ -173,23 +173,7 @@ const checks = async (page, {shotsDir}) => {
     assert.match(await page.getByTestId('bw-sim-lab-replay-time').textContent(), /^−\d+\.\d s$/);
     out.replayBackM = moved;
 
-    // The statistics drawer uses the worker's checked mass properties and
-    // shares a cursor with the same archived poses in the WebGL view.
-    await tool(page, 'show-stats');
-    const review = page.getByTestId('bw-sim-motion');
-    await review.locator('summary').click();
-    await review.getByRole('img', {name: 'Joint travel'}).waitFor();
-    assert.match(await review.textContent(), /Tensor error .*ppm/);
-    const cursor = review.getByRole('slider');
-    assert.equal(await cursor.inputValue(), '0');
-    await cursor.fill(await cursor.getAttribute('max'));
-    await page.waitForFunction(() => window.__bwSimLab._pane.state.replayAt === null);
-    await cursor.fill('0');
-    await page.waitForFunction(() => window.__bwSimLab._pane.state.replayAt === 0);
-    await review.getByRole('button', {name: 'Check replay'}).click();
-    await review.getByRole('status').filter({hasText: /Possible overlap|No overlap detected|Connection excluded|Unresolved checks/}).waitFor();
-    await page.getByRole('button', {name: 'Close statistics'}).click();
-
+    await motionReviewInteractions(page, {shotsDir});
     await tool(page, 'run');
     await page.waitForFunction(() => window.__bwSimLab.status === 'running' && window.__bwSimLab._pane.state.replayAt === null, null, {timeout: 10000});
     assert.equal(await page.getByTestId('bw-sim-lab-replay').count(), 0, 'the slider leaves while running');
@@ -407,4 +391,38 @@ export const measurementInteractions = async (page, {shotsDir}) => {
     await effortHistoryInteractions(page, {shotsDir, restoreProject: savedPath, source: editedEvidence.source});
     await measurementDynamicsInteractions(page, {shotsDir, restoreProject: savedPath, source: editedEvidence.source});
     console.log('PASS saved measurements: real Edit/Save/Cancel, stable IDs and plots, fresh target bindings and project reopen');
+};
+
+export const motionReviewInteractions = async (page, {shotsDir, tap = false}) => {
+    // The statistics drawer uses the worker's checked mass properties and
+    // shares a cursor with the same archived poses in the WebGL view.
+    await tool(page, 'show-stats', {tap});
+    const review = page.getByTestId('bw-sim-motion');
+    const activate = locator => tap ? locator.tap() : locator.click();
+    await activate(review.locator('summary'));
+    const plot = review.getByRole('img', {name: 'Joint travel'});
+    await plot.waitFor();
+    if (tap) {
+        assert.equal(await page.getByTestId('bw-sim-lab-stat-execution').textContent(), 'WASM physics worker');
+        const range = await plot.locator('polyline').evaluate(line => line.getBBox().height);
+        assert.ok(range > 0, 'driven wheel must travel');
+    }
+    assert.match(await review.textContent(), /Tensor error .*ppm/);
+    const cursor = review.getByRole('slider');
+    assert.equal(await cursor.inputValue(), '0');
+    await cursor.fill(await cursor.getAttribute('max'));
+    await page.waitForFunction(() => window.__bwSimLab._pane.state.replayAt === null);
+    await cursor.fill('0');
+    await page.waitForFunction(() => window.__bwSimLab._pane.state.replayAt === 0);
+    await activate(review.getByRole('button', {name: 'Check replay'}));
+    const outcome = review.getByRole('status').filter({hasText: /Possible overlap|No overlap detected|Connection excluded|Unresolved checks/});
+    await outcome.waitFor();
+    if (tap) assert.equal(await outcome.textContent(), 'No overlap detected');
+    assert.ok(await outcome.evaluate(element => {
+        const drawer = element.closest('section').getBoundingClientRect();
+        const result = element.getBoundingClientRect();
+        return result.top >= drawer.top && result.bottom <= drawer.bottom;
+    }), 'the replay result should be fully visible inside Statistics');
+    await page.screenshot({path: resolve(shotsDir, 'sim-lab-motion-review.png')});
+    await activate(page.getByRole('button', {name: 'Close statistics'}));
 };

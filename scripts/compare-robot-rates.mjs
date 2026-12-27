@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
-// node --import ./scripts/lib/register-gui-scope.mjs scripts/compare-robot-rates.mjs [--floors] [--strict] [--hz 200|400|800]
+// node --import ./scripts/lib/register-gui-scope.mjs scripts/compare-robot-rates.mjs [--floors] [--strict] [--hz 200|400|800|1600|3200] [--only NAME] [--refine]
 import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {createPhysicsCore,loadJolt} from '../overlay/scratch-gui/src/lib/bw-sim/physics/jolt-core.js';
@@ -72,11 +72,12 @@ const run = (J,name,{m,port,hub},stepHz,gearFloorScale) => {
         const height=() => load ? core.bodyPose(load.id).position[1]*1000 : 0;
         const initial=height();
         const trace=[];
-        let impulse=0, workJ=0, peakNm=0, steps=0, driftMm=0, slipDeg=0, peakLiftMm=0;
+        let impulse=0, workJ=0, endStepWorkJ=0, peakNm=0, steps=0, driftMm=0, slipDeg=0, peakLiftMm=0;
         core.observeFixedSteps(({stepSeconds}) => {
             const d=core.jointDynamics(joint.id);
             impulse+=d.motorTorqueNm*stepSeconds;
-            workJ+=d.motorPowerW*stepSeconds;
+            workJ+=d.motorWorkJ;
+            endStepWorkJ+=d.motorPowerW*stepSeconds;
             peakNm=Math.max(peakNm,Math.abs(d.motorTorqueNm));
             steps++;
         });
@@ -115,9 +116,9 @@ const run = (J,name,{m,port,hub},stepHz,gearFloorScale) => {
         const sustainedStop=stalled && Math.abs(speedDps)<30 && Math.abs(outputDeg)>11 && Math.abs(outputDeg)<20;
         const excursionDeg=Math.max(...trace.map(x => Math.abs(x.deg)));
         const shifts=gearbox && Math.abs(ratios[0]+1/3)<0.01 && Math.abs(ratios[1]+1)<0.03;
-        const passed=[peakNm,workJ,slipDeg,driftMm,peakLiftMm].every(Number.isFinite) &&
+        const passed=[peakNm,workJ,endStepWorkJ,slipDeg,driftMm,peakLiftMm].every(Number.isFinite) &&
             (name === 'stop' ? sustainedStop : gearbox ? shifts : excursionDeg>30 && !stalled && (name !== 'crane' || peakLiftMm>1));
-        return {trace,metrics:{stepHz,peakNm,workJ,driftMm,slipDeg,peakLiftMm,outputDeg,speedDps,excursionDeg,stalled,ratios,passed}};
+        return {trace,metrics:{stepHz,peakNm,workJ,endStepWorkJ,driftMm,slipDeg,peakLiftMm,outputDeg,speedDps,excursionDeg,stalled,ratios,passed}};
     } finally { bridge?.dispose(); core.destroy(); }
 };
 
@@ -136,25 +137,38 @@ export const rateVerdict = (a,b,comparison) => {
     return {deltaWorkJ,checks,converged:Object.values(checks).every(Boolean)};
 };
 
-export const study = async (names,scales=[1],hz=200) => {
-    if (![200,400,800].includes(hz)) throw new RangeError('Base rate must be 200, 400 or 800 Hz');
+const scenarios=['free','stop','gearbox','excavator','crane'];
+const baseRates=[200,400,800,1600,3200];
+
+export const study = async (names,scales=[1],hz=200,{refine=false}={}) => {
+    if (!baseRates.includes(hz)) throw new RangeError('Base rate must be one of '+baseRates.join(', ')+' Hz');
+    if (!names.length || names.some(name => !scenarios.includes(name))) throw new RangeError('Choose a mechanism from '+scenarios.join(', '));
     const J=await loadJolt(), results=[];
     const catalog=catalogFrom(JSON.parse(read('overlay/scratch-gui/src/lib/bw-sim/part-meta/parts.json')));
     for (const name of names) {
         const model=load(name,catalog);
         for (const scale of scales) {
-            const a=run(J,name,model,hz,scale), b=run(J,name,model,2*hz,scale);
-            const comparison=compareWindows(a.trace,b.trace);
-            results.push({name,scale,runs:[a.metrics,b.metrics],comparison,
-                ...rateVerdict(a.metrics,b.metrics,comparison),motionPassed:a.metrics.passed && b.metrics.passed});
+            let a=run(J,name,model,hz,scale);
+            for (let rate=hz;rate<=baseRates.at(-1);rate*=2) {
+                const b=run(J,name,model,2*rate,scale);
+                const comparison=compareWindows(a.trace,b.trace);
+                const verdict=rateVerdict(a.metrics,b.metrics,comparison);
+                const motionPassed=a.metrics.passed && b.metrics.passed;
+                results.push({name,scale,runs:[a.metrics,b.metrics],comparison,...verdict,motionPassed});
+                // Keep the original result visible. Finer pairs are independent
+                // evidence for an offline review, never a production override.
+                if (!refine || scale !== 1 || !motionPassed || verdict.converged) break;
+                a=b;
+            }
         }
     }
     return results;
 };
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-    const hz=process.argv.indexOf('--hz');
-    const names=['free','stop','gearbox','excavator','crane'];
-    const results=await study(names,process.argv.includes('--floors') ? [1,0.5,0] : [1],hz < 0 ? 200 : Number(process.argv[hz+1]));
+    const hz=process.argv.indexOf('--hz'), only=process.argv.indexOf('--only');
+    const names=only < 0 ? scenarios : [process.argv[only+1]];
+    const results=await study(names,process.argv.includes('--floors') ? [1,0.5,0] : [1],
+        hz < 0 ? 200 : Number(process.argv[hz+1]),{refine:process.argv.includes('--refine')});
     console.log(JSON.stringify(results,null,2));
     const strict=process.argv.includes('--strict');
     if (results.some(r => r.scale === 1 && (!r.motionPassed || (strict && !r.converged)))) process.exitCode=2;

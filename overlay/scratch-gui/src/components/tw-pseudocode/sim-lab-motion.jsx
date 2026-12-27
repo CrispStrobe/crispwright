@@ -54,8 +54,13 @@ Plot.propTypes = {frames:PropTypes.array,joint:PropTypes.object,at:PropTypes.num
 
 class SimLabMotion extends React.Component {
     state = {first:null,second:null,joint:null,result:null};
-    componentDidUpdate (previous) {
+    outcome = React.createRef();
+    componentDidUpdate (previous, previousState) {
         if (previous.session !== this.props.session) this.choose({first:null,second:null,joint:null});
+        else if (previousState.result?.working && this.state.result && !this.state.result.working) {
+            // The result and jump button are appended below the tapped control.
+            this.outcome.current?.scrollIntoView?.({block:'nearest'});
+        }
     }
     componentWillUnmount () { this.cancel(); }
     cancel () {
@@ -122,16 +127,18 @@ class SimLabMotion extends React.Component {
                         <button style={control} type="button" disabled={result?.working} onClick={() => this.review(first.id,second.id)}>
                             {result?.working ? T.working : T.check}
                         </button>
-                        <div role="status">
-                            {result && !result.working && (result.invalid ? T.invalid : result.excluded ? T.excluded :
-                                hit ? T.hit+' · '+(hit.time/1000).toFixed(4)+' s' : !result.unresolved && T.clear)}
-                            {result?.unresolved > 0 && <div>{T.uncertain} ≥ {result.unresolved}</div>}
+                        <div ref={this.outcome} style={{overflowWrap:'anywhere',scrollMarginBottom:6}}>
+                            <div role="status">
+                                {result && !result.working && (result.invalid ? T.invalid : result.excluded ? T.excluded :
+                                    hit ? T.hit+' · '+(hit.time/1000).toFixed(4)+' s' : !result.unresolved && T.clear)}
+                                {result?.unresolved > 0 && <div>{T.uncertain} ≥ {result.unresolved}</div>}
+                            </div>
+                            {hit && <button type="button" style={control} onClick={() => {
+                                const a = frames[hit.index], b = frames[hit.index+1] || a;
+                                seek(hit.index,previewPose(a.snapshot,b.snapshot,hit.fraction),
+                                    hit.parts.length ? hit.parts : [...first.parts,...second.parts],hit.time);
+                            }}>{T.jump} · {hit.parts.join(' / ')}</button>}
                         </div>
-                        {hit && <button type="button" style={control} onClick={() => {
-                            const a = frames[hit.index], b = frames[hit.index+1] || a;
-                            seek(hit.index,previewPose(a.snapshot,b.snapshot,hit.fraction),
-                                hit.parts.length ? hit.parts : [...first.parts,...second.parts],hit.time);
-                        }}>{T.jump} · {hit.parts.join(' / ')}</button>}
                     </React.Fragment>}
                 </React.Fragment>}
             </details>

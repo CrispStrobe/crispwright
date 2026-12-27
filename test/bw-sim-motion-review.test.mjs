@@ -24,12 +24,12 @@ test('same 5 ms controller, loaded and free runs at 200 and 400 Hz', async () =>
     const rows = await study(['free','stop','gearbox','excavator','crane']);
     for (const {name,motionPassed,runs,comparison,converged,checks,deltaWorkJ} of rows) {
         assert.ok(motionPassed,JSON.stringify({name,runs}));
+        if (name !== 'stop') assert.ok(converged,name);
         if (name === 'gearbox') {
-            // The selector's small net work is rate-sensitive. Keep the strict
-            // verdict separate and guard the observed discrepancy against growth.
-            assert.ok(Math.abs(deltaWorkJ) < 0.0002);
-            assert.ok(checks.angle && checks.effort && checks.phase && checks.anchor);
-        } else if (name !== 'stop') assert.ok(converged,name);
+            assert.ok(checks.work && Math.abs(deltaWorkJ) < 0.000005);
+            // The original end-rate estimate is still available for diagnosis.
+            assert.ok(runs.every(r => Number.isFinite(r.endStepWorkJ)));
+        }
         assert.ok(comparison.compared > 10 && comparison.signDisagreements === 0,name);
         assert.ok(comparison.peakDeltaDeg < (name === 'stop' ? 6 : 1),name);
         for (const r of runs) {

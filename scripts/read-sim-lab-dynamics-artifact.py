@@ -507,8 +507,10 @@ def audit_precision(value):
     mode, degrees = selection.get('mode'), selection.get('thresholdDegrees')
     require(mode in ('oscillation', 'rotation') and finite(degrees) and abs(degrees) <= 1e9, 'precision mode/threshold')
     require(result.get('revision') == selection['revision'] and result.get('gap') is False and result.get('mode') == mode and result.get('thresholdDegrees') == degrees, 'precision result revision/gap/mode')
-    method = 'completed-fixed-step; successive full-turn crossings; signed sum(power × step)' if mode == 'rotation' else 'completed-fixed-step; rising threshold crossings; signed sum(power × step)'
-    require(result.get('method') == method, 'precision method declaration')
+    crossings = 'successive full-turn' if mode == 'rotation' else 'rising threshold'
+    prefix = f'completed-fixed-step; {crossings} crossings; signed sum'
+    impulse_work = result.get('method') == prefix + '(motor impulse × mean rate)'
+    require(impulse_work or result.get('method') == prefix + '(power × step)', 'precision method declaration')
     require(isinstance(packets, list) and 0 < len(packets) <= 4096, 'precision packet count')
     rows = result.get('rows')
     require(isinstance(rows, list) and len(rows) == len(ids) and {r.get('joint') for r in rows} == set(ids), 'precision result joints')
@@ -534,7 +536,16 @@ def audit_precision(value):
                 require(kind in ('hinge', 'slider') and finite(coordinate) and finite(power), 'precision observed coordinate/power')
                 require(state['type'] is None or state['type'] == kind, 'precision joint type changed')
                 state['type'] = kind
-                product = power * dt
+                fields = ('workJ', 'effort', 'startRate', 'endRate')
+                if impulse_work:
+                    require(all(finite(joint.get(k)) for k in fields), 'precision motor work inputs')
+                    work, effort, start, end = [joint[k] for k in fields]
+                    require(math.isclose(power, effort * end, abs_tol=1e-12), 'precision motor power mismatch')
+                    product = effort * dt * (start + end) / 2
+                    require(math.isclose(work, product, abs_tol=1e-12), 'precision motor work mismatch')
+                else:
+                    require(all(k not in joint for k in fields), 'unexpected motor work inputs in legacy packet')
+                    product = power * dt
                 require(math.isfinite(product), 'precision work overflow')
                 state['work'].append(product)
                 previous = state['previous']

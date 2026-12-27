@@ -1555,10 +1555,12 @@ export const createPhysicsCore = (J, compiled, { stepHz = 120, recordContacts = 
             const delta = deltaAngle(raw, entry.rawPrev);
             entry.unwrapped += delta;
             entry.rawPrev = raw;
+            entry.stepStartVelocity = entry.velocity;
             entry.velocity = computeVelocity(entry);
         }
         for (const [, entry] of sliderMap) {
             entry.position = entry.slider.GetCurrentPosition();
+            entry.stepStartVelocity = entry.velocity;
             entry.velocity = sliderVelocity(entry);
         }
     };
@@ -1962,13 +1964,18 @@ export const createPhysicsCore = (J, compiled, { stepHz = 120, recordContacts = 
                 updateJointStates();
                 // Impulses and rates belong to this completed fixed step, never a later command.
                 const capture = (id, entry, constraint, angular) => {
-                    const impulse = constraint.GetTotalLambdaMotor() / dtFixed;
+                    const impulse = constraint.GetTotalLambdaMotor();
                     const off = constraint.GetMotorState() === J.EMotorState_Off;
-                    const motor = off ? 0 : impulse;
-                    const passive = off ? impulse : 0;
+                    const motor = off ? 0 : impulse / dtFixed;
+                    const passive = off ? impulse / dtFixed : 0;
                     const limit = (angular ? constraint.GetTotalLambdaRotationLimits() : constraint.GetTotalLambdaPositionLimits()) / dtFixed;
                     dynamics[id] = {t: timeSteps * dtFixed, mode: entry.mode, stepSeconds: dtFixed,
+                        // Keep instantaneous power at the solved rate. For work use the
+                        // motor impulse and mean endpoint rate. For an isolated mass
+                        // this is exactly ΔKE, even when braking to rest in one step.
                         motorPowerW: motor * entry.velocity,
+                        stepStartVelocity: entry.stepStartVelocity,
+                        motorWorkJ: off ? 0 : impulse * (entry.stepStartVelocity + entry.velocity) / 2,
                         ...(angular ? {motorTorqueNm: motor, passiveTorqueNm: passive, limitTorqueNm: limit,
                             angularVelocityRadS: entry.velocity} : {motorForceN: motor, passiveForceN: passive,
                             limitForceN: limit, linearVelocityMS: entry.velocity})};
@@ -2246,6 +2253,10 @@ export const createPhysicsCore = (J, compiled, { stepHz = 120, recordContacts = 
             const v = new J.Vec3(...linear);
             const w = new J.Vec3(...angular);
             bodyInterface.SetLinearAndAngularVelocity(e.bodyID, v, w);
+            // A bench velocity reset is external to the next motor impulse.
+            // Refresh the cached rates used for that step and any checkpoint.
+            for (const entry of hingeMap.values()) entry.velocity = computeVelocity(entry);
+            for (const entry of sliderMap.values()) entry.velocity = sliderVelocity(entry);
             J.destroy(v);
             J.destroy(w);
         },

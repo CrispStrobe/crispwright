@@ -241,8 +241,14 @@ Phase is the signed lag relative to the first selected hinge, wrapped to
 −180…180 degrees; opposite rotation directions are not compared. A period needs
 two observed crossings. A stationary signal or unobserved crossing has no value.
 
-Motor work is the signed discrete sum of completed-step power times step
-interval since analysis started. Braking contributions remain negative. These
+Motor work accumulates the motor impulse of each step times the mean of the
+starting and ending signed joint velocities. Hinges use angular impulse and
+rad/s. Sliders use linear impulse and m/s. This accounts for braking even
+when a motor stops in one step and the final power reading is zero. Older
+packets with only power use that value times the step duration. A change of
+method within a recording invalidates the interval. The independent Python
+reader checks the declared method. It recomputes power and work from recorded
+effort, starting and ending rates and step duration for new recordings. These
 analyses consume only accepted worker batches, after retry decisions and hub
 replay. Changing selection, mode or threshold starts a new analytical interval;
 reopening a project does not automatically arm analysis. Packet overflow,
