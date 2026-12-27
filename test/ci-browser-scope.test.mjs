@@ -107,6 +107,34 @@ const template = \`// scripts/template-reader.mjs\`;
     } finally { rmSync(root, {recursive: true, force: true}); }
 });
 
+test('shared dependencies inherit every shard through cycles and overlapping gate entries', () => {
+    const root = mkdtempSync(path.join(ROOT, '.ci-browser-scope-'));
+    try {
+        mkdirSync(path.join(root, 'scripts'));
+        writeFileSync(path.join(root, 'scripts/a.js'), "import './b';");
+        writeFileSync(path.join(root, 'scripts/b.mjs'), "import './a.js'; import './leaf';");
+        const entries = [
+            {labels: ['light'], files: ['scripts/a.js']},
+            {labels: ['light', 'heavy'], files: ['scripts/b.mjs']},
+            {labels: ['heavy'], files: ['scripts/a.js']},
+            {labels: ['fpga'], files: ['scripts/b.mjs']}
+        ];
+        const first = closureOf(root, entries);
+        assert.equal(first.reach.size, 2);
+        for (const labels of first.reach.values()) assert.deepEqual([...labels], ['light', 'heavy', 'fpga']);
+
+        // Neither missing paths nor previously parsed imports may outlive this run.
+        writeFileSync(path.join(root, 'scripts/leaf.js'), 'export default 1;');
+        writeFileSync(path.join(root, 'scripts/a.js'), 'export default 2;');
+        const next = closureOf(root, entries);
+        assert.deepEqual([...next.reach.get('scripts/leaf.js')], ['light', 'heavy', 'fpga']);
+        assert.equal(next.texts.get('scripts/a.js'), 'export default 2;');
+        assert.deepEqual([...closureOf(root, entries.slice(0, 1)).reach.keys()], ['scripts/a.js']);
+    } finally {
+        rmSync(root, {recursive: true, force: true});
+    }
+});
+
 test('the pure decision, over a synthetic closure', () => {
     const synthetic = {
         shards: ALL, browserShards: ALL.filter(s => s !== 'fpga'),

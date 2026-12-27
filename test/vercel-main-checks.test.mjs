@@ -95,9 +95,19 @@ test('unknown or incomplete main evidence cannot suppress qualification', async 
 
 test('Build guard uses the tested documentation-aware selector without changing publication requirements', () => {
     const workflow = readFileSync(new URL('../.github/workflows/build.yml', import.meta.url), 'utf8');
-    const guard = workflow.split('\n  guard:')[1].split('\n  build:')[0];
-    assert.match(guard, /actions\/checkout@/);
+    const guard = workflow.split('\n  scope:')[1].split('\n  basic:')[0];
+    assert.doesNotMatch(workflow, /^  guard:|needs\.guard\./m);
+    assert.equal(guard.match(/actions\/checkout@/g).length, 1);
+    assert.equal(guard.match(/actions\/setup-node@/g).length, 1);
     assert.match(guard, /node-version: 22/);
+    assert.match(guard, /superseded: \$\{\{ steps\.check\.outputs\.superseded \}\}/);
+    assert.match(guard, /guard_result: \$\{\{ steps\.check\.outcome \}\}/);
+    assert.match(workflow, /GUARD_RESULT: \$\{\{ needs\.scope\.outputs\.guard_result \}\}/);
+    for (const job of ['browser', 'fpga-surface', 'deploy']) {
+        const body = workflow.split('\n  ' + job + ':')[1].split(/\n  [\w-]+:/)[0];
+        assert.match(body, /^    needs: .*\bscope\b/m, job);
+        assert.match(body, /^    if: .*needs\.scope\.outputs\.superseded != 'true'/m, job);
+    }
     assert.match(guard, /\[ "\$EVENT" != "push" \] \|\| \[ "\$REF" != "refs\/heads\/main" \]/);
     assert.match(guard, /node scripts\/verify-vercel-main-checks\.mjs "\$SHA" --superseded >> "\$GITHUB_OUTPUT"/);
     assert.doesNotMatch(guard, /superseded=true/);
