@@ -5,6 +5,7 @@ const guestDownloads = {
     'minix-native-cc': ['minixNativeCc'],
     'elks-desmet-c': ['elks092Floppy', 'elks092HardDisk'],
     'relay-room-dos': ['freedos720', 'frotz255'],
+    'relay-room-dos-at': ['freedos1200', 'frotz255'],
     'sopwith-dos': ['freedos14', 'sopwith'],
     'berkeley-logo-dos': ['freedos14'],
     'alice-pascal': ['freedos14'],
@@ -35,6 +36,9 @@ export const guestMediaProject = `https://github.com/CrispStrobe/brickwright-med
 export const dojsMediaProject = `https://github.com/CrispStrobe/brickwright-media-lab/tree/${dojsRevision}/projects/dojs-dos`;
 const toolsBase = `https://raw.githubusercontent.com/CrispStrobe/brickwright-media-lab/${toolsRevision}/projects/dos-guest-media/tools/`;
 export const guestWebMedia = {
+    // Same ELKS release floppy and corresponding source as the ELKS lesson.
+    elks092Floppy: {url: 'https://raw.githubusercontent.com/CrispStrobe/brickwright-media-lab/1ebf1392e2c31f58c90d0c849c20c57e16c02614/projects/elks/fd1440-fat.img',
+        size: 1474560, sha256: '637a1d07ac1b18c7e8fafbf64911ceaa5864a37c60e23878d498534ccaae366b'},
     sopwith: {url: 'https://raw.githubusercontent.com/fragglet/sdl-sopwith/5f39d553386a1fefa1d5f2fd75c9591826e74fe3/original-files/swauth.zip',
         size: 41262, sha256: 'e8a147911e3f0a1ed70e7914a4a48837a4f42ac3ae99d3c0c5d3a49eafcf6035'},
     imgedit: {url: 'https://raw.githubusercontent.com/CrispStrobe/brickwright-media-lab/bc9ae6b01598cce3eef4472a316cce98f7262e01/projects/imgedit-dos/imgedit.zip',

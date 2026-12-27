@@ -3,6 +3,8 @@ import {defaultImageFetcher, sha256Hex} from './activate.js';
 import {createFreedosGuest, dosText} from './freedos-guest.js';
 import {decodeZipImplode} from './zip-implode.js';
 import {readGuestFileBytes} from './guest-file-bytes.js';
+import {readDosFloppyFiles, writeDosFloppyFiles} from './kim1-xkim-fat.js';
+import {pcXtFloppy} from './local-floppy.js';
 
 export const berkeleyLogoProjectUrl = 'https://people.eecs.berkeley.edu/~bh/logo.html';
 export const berkeleyLogoDosUrl = 'https://people.eecs.berkeley.edu/~bh/downloads/blogo.exe';
@@ -58,31 +60,90 @@ const square = [
 ];
 export const logoStarter = [...square, '', 'cs square 60 ht', ''].join('\n');
 
-export async function createBerkeleyLogoMachine (floppy, signal, source) {
-    signal?.throwIfAborted();
-    if (source !== undefined && (typeof source !== 'string' || !source.trim() || source.length > 48 * 1024 || /[^\x20-\x7e\t\r\n]/.test(source))) {
+function logoProgram (source) {
+    if (typeof source !== 'string' || !source.trim() || source.length > 48 * 1024 || /[^\x20-\x7e\t\r\n]/.test(source)) {
         throw new Error('Enter a nonempty ASCII Logo program of at most 48 KiB.');
     }
-    const lines = source === undefined ? square : source.replace(/\r\n?/g, '\n').split('\n');
-    const media = await createFreedosGuest(floppy, {
-        title: 'Berkeley Logo 3.6',
-        machine: 'i8086',
-        floppyFormat: '120m',
-        readFiles: async () => {
-            const {bytes} = await defaultImageFetcher(release, {signal});
-            return [...await unpackLogoFiles(bytes, members, signal), {name: sourceFile, bytes: dosText(lines)}];
-        },
-        startup: ['SET FG_DISPLAY=CGAHIRES', source === undefined ? 'BL' : `BL ${sourceFile}`]
-    }, signal);
-    signal?.throwIfAborted();
+    const lines = source.replace(/\r\n?/g, '\n').split('\n');
+    if (lines.at(-1) === '') lines.pop();
+    return {name: sourceFile, bytes: dosText(lines)};
+}
+
+const logoStartup = runSource => ['SET FG_DISPLAY=CGAHIRES', runSource ? `BL ${sourceFile}` : 'BL'];
+
+function enableSourceExport (media) {
     media.config.widgets[0].config.floppyExportFile = sourceFile;
     return media;
 }
 
+async function downloadLogoInterpreter (signal) {
+    const {bytes} = await defaultImageFetcher({url: release.url, bytes: release.size, sha256: release.sha256}, {signal});
+    return unpackLogoFiles(bytes, members, signal);
+}
+
+export async function createBerkeleyLogoMachine (floppy, signal, source, readInterpreter = downloadLogoInterpreter) {
+    signal?.throwIfAborted();
+    const program = logoProgram(source === undefined ? square.join('\n') : source);
+    const media = await createFreedosGuest(floppy, {
+        title: 'Berkeley Logo 3.6',
+        machine: 'i8086',
+        floppyFormat: '120m',
+        readFiles: async () => [...await readInterpreter(signal), program],
+        startup: logoStartup(source !== undefined)
+    }, signal);
+    signal?.throwIfAborted();
+    return enableSourceExport(media);
+}
+
+async function openSavedLogo (floppy, signal) {
+    const size = 1200 * 1024;
+    if (floppy?.size !== size) return null;
+    const bytes = await readGuestFileBytes(floppy, size, 'Berkeley Logo floppy', signal);
+    let files;
+    try {
+        files = readDosFloppyFiles(bytes);
+    } catch {
+        // The original boot media reader reports invalid or damaged inputs.
+        return null;
+    }
+    const source = files.find(file => file.name === sourceFile);
+    if (!source) return null;
+    const interpreter = files.find(file => file.name === members[0].name);
+    const checksum = interpreter && await sha256Hex(interpreter.bytes);
+    signal?.throwIfAborted();
+    if (checksum !== members[0].sha256) {
+        throw new Error('The saved Berkeley Logo floppy is missing the verified BL.EXE interpreter.');
+    }
+    const text = new TextDecoder().decode(source.bytes).replace(/\r\n?/g, '\n');
+    logoProgram(text);
+    return {bytes, text};
+}
+
 export function readBerkeleyLogoCode (floppy) {
+    let interpreter;
+    const readInterpreter = async signal => {
+        if (!interpreter) interpreter = await downloadLogoInterpreter(signal);
+        return interpreter;
+    };
     return {
         language: 'logo', machine: 'i8086', title: 'Berkeley Logo (DOS)', text: logoStarter,
-        rebuild: (source, signal) => createBerkeleyLogoMachine(floppy, signal, source)
+        rebuild: (source, signal) => createBerkeleyLogoMachine(floppy, signal, source, readInterpreter)
+    };
+}
+
+export async function openBerkeleyLogoCode (floppy, signal) {
+    signal?.throwIfAborted();
+    const saved = await openSavedLogo(floppy, signal);
+    if (!saved) return readBerkeleyLogoCode(floppy);
+    return {
+        language: 'logo', machine: 'i8086', title: 'Berkeley Logo (DOS)', text: saved.text,
+        rebuild: (source, rebuildSignal) => {
+            rebuildSignal?.throwIfAborted();
+            const bytes = writeDosFloppyFiles(saved.bytes, [logoProgram(source),
+                {name: 'FDAUTO.BAT', bytes: dosText(['@ECHO OFF', ...logoStartup(true)])}]);
+            return enableSourceExport(pcXtFloppy({title: 'Berkeley Logo 3.6', bytes, cylinders: 80, sectors: 15,
+                provenance: {source: 'local-berkeley-logo-workspace'}}));
+        }
     };
 }
 
