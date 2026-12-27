@@ -18,8 +18,11 @@ globalThis.Worker = Pdp11NodeWorker;
 let saved;
 globalThis.document = {
     baseURI: new URL('../overlay/scratch-gui/', import.meta.url).href,
-    body: {appendChild() {}, removeChild() {}},
-    createElement: () => ({click() {assert.equal(this.download, 'unix-v7-rl02.dsk');}})
+    body: {appendChild () {}},
+    createElement: () => ({
+        click () { assert.equal(this.download, 'unix-v7-rl02.dsk'); },
+        remove () {}
+    })
 };
 globalThis.HTMLAnchorElement = class {};
 HTMLAnchorElement.prototype.download = '';

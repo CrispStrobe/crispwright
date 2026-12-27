@@ -63,20 +63,23 @@ async function exportDisk (session, id) {
     const previousAnchor = globalThis.HTMLAnchorElement;
     let image;
     let downloaded = false;
-    const link = {click () {
-        assert.equal(this.download, `cpm65-${id}.img`);
-        assert.equal(this.href, 'blob:cpm65');
-        assert.equal(this.type, 'application/octet-stream');
-        assert.ok(image instanceof Blob);
-        downloaded = true;
-    }};
+    const link = {
+        click () {
+            assert.equal(this.download, `cpm65-${id}.img`);
+            assert.equal(this.href, 'blob:cpm65');
+            assert.equal(this.type, 'application/octet-stream');
+            assert.ok(image instanceof Blob);
+            downloaded = true;
+        },
+        remove () {}
+    };
     class DownloadLink {}
     DownloadLink.prototype.download = '';
     globalThis.HTMLAnchorElement = DownloadLink;
     globalThis.document = {createElement: tag => {
         assert.equal(tag, 'a');
         return link;
-    }, body: {appendChild () {}, removeChild () {}}};
+    }, body: {appendChild () {}}};
     globalThis.window = {
         URL: {
             createObjectURL (blob) {

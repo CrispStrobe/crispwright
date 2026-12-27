@@ -55,8 +55,11 @@ const baseHash = createHash('sha256').update(media.disk).digest('hex');
 let saved;
 // Capture the exported bytes at the browser download boundary.
 globalThis.document = {
-    body: {appendChild() {}, removeChild() {}},
-    createElement: () => ({click() {assert.equal(this.download, `cpm65-${drive}.img`);}})
+    body: {appendChild () {}},
+    createElement: () => ({
+        click () { assert.equal(this.download, `cpm65-${drive}.img`); },
+        remove () {}
+    })
 };
 globalThis.HTMLAnchorElement = class {};
 HTMLAnchorElement.prototype.download = '';
