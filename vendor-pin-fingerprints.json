@@ -1,16 +1,16 @@
 {
   "_comment": "Content fingerprints of installed package files, keyed by the vendor-pins.json commit they were taken at. build.yml's arcade-numeric-authoring job sha256-checks these after `npm ci`; test/ci-pin-fingerprints.test.mjs fails while this file or build.yml lags a pin move. After a pin move: install the pinned packages and recompute (see the test's failure message).",
   "cw-circuit-ui": {
-    "commit": "b4f65865ec025d3895eb912934839e26641b8c17",
+    "commit": "6461b01a38707bb70188215a49782e37ef4fa3de",
     "files": {
       "package.json": {
-        "sha256": "40cabb3f0aee76147bbe887ade52eb1b92523a0cd3b010e88455dc68f7ff29b4",
-        "gitBlob": "3d832954c270db269624846b1b48ab60045b8b5f"
+        "sha256": "44753e29172d83660f5bf3ccf3f7d1edebd2df4268535abf88b7a1338188286e",
+        "gitBlob": "783368fb48b1ee413b83aa116727828d493b5d54"
       }
     }
   },
   "cw-board": {
-    "commit": "f0b52502a41afdf2493fdc4ad61130d7c74780e1",
+    "commit": "0a9016561bb865bebb421fec0e0ecb2b97822ffa",
     "files": {
       "src/i8086.js": {
         "sha256": "814d2a96184f7b490905f25317197ec0dcea8128e234efcf3fe3f173f799300a"

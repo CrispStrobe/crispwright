@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 import {
     WIRED_386DX_IRQ_LESSON, hasWired386DXIRQ, wired386DXInterruptROM,
     buildWired386DXDocument, hasWired386DXVGA, isWired386DXVideoLesson, WIRED_386DX_VGA_LESSON,
-    createWired386DXCOM1Terminal, hasWired386DXCOM1, openWired386DXBench, wired386DXCircuitBoard, wired386DXLessons,
+    withWired386DXTypingDisk, createWired386DXCOM1Terminal, hasWired386DXCOM1, openWired386DXBench, wired386DXCircuitBoard, wired386DXLessons,
     WIRED_386DX_CGA_LESSON, WIRED_386DX_COM1_LESSON, WIRED_386DX_LESSON, WIRED_386DX_PC_LESSON
 } from '../overlay/scratch-gui/src/lib/bw-machines/wired-386dx.js';
 
@@ -104,8 +104,8 @@ test('the drawn-circuit builder is optional in the pinned engine', () => {
 });
 
 test('the COM1 lesson requires both supplier capabilities and uses its own bench identity', async () => {
-    const board = {createI80386DXCOM1EchoROM: () => new Uint8Array()};
-    const editor = {WIRED_386DX_COM1: 'com1-echo-v1'};
+    const board = {createI80386DXMemoryBoard () {}, createI80386DXCOM1EchoROM: () => new Uint8Array()};
+    const editor = {createI80386DXLesson () {}, WIRED_386DX_COM1: 'com1-echo-v1'};
     assert.equal(hasWired386DXCOM1(board, editor), true);
     assert.equal(hasWired386DXCOM1({}, editor), false);
     assert.equal(hasWired386DXCOM1(board, {}), false);
@@ -132,9 +132,16 @@ test('a lesson is offered when both packages have what it needs', async () => {
     assert.deepEqual(wired386DXLessons(board, editor),
         [WIRED_386DX_COM1_LESSON, WIRED_386DX_IRQ_LESSON, WIRED_386DX_CGA_LESSON, WIRED_386DX_PC_LESSON, WIRED_386DX_VGA_LESSON], 'the pinned packages have them all');
     assert.deepEqual(wired386DXLessons({...board, createI80386DXCGARingsROM: undefined}, editor),
-        [WIRED_386DX_COM1_LESSON, WIRED_386DX_IRQ_LESSON, WIRED_386DX_VGA_LESSON]);
+        [WIRED_386DX_COM1_LESSON, WIRED_386DX_IRQ_LESSON, WIRED_386DX_PC_LESSON, WIRED_386DX_VGA_LESSON]);
     assert.deepEqual(wired386DXLessons({...board, createI80386DXCircuitBoard: undefined}, editor),
         [WIRED_386DX_COM1_LESSON, WIRED_386DX_IRQ_LESSON, WIRED_386DX_CGA_LESSON]);
+    for (const [b, e] of [
+        [{...board, createI80386DXMemoryBoard: undefined}, editor],
+        [board, {...editor, createI80386DXLesson: undefined}]
+    ]) {
+        assert.deepEqual(wired386DXLessons(b, e), []);
+        assert.throws(() => buildWired386DXDocument(WIRED_386DX_LESSON, b, e), /memory lesson/);
+    }
     assert.deepEqual(wired386DXLessons(board, {}), []);
 });
 
@@ -287,7 +294,7 @@ test('accepted video lessons open Controller and a refused handoff leaves the cu
     const vm = {runtime: {}, stopAll: () => actions.push('stop')};
     const open = useProduction('    const openWired386DX =', '    const focusMachineController =', {
         vm, window: {}, WIRED_386DX_LESSON, WIRED_386DX_VGA_LESSON, isWired386DXVideoLesson,
-        wired386DXLessons: [WIRED_386DX_VGA_LESSON],
+        wired386DXLessons: [WIRED_386DX_PC_LESSON, WIRED_386DX_CGA_LESSON],
         openWired386DXBench: async () => accepted, announceMachineChange: () => actions.push('retire'),
         setStandaloneMachine: value => actions.push(['standalone', value]),
         setWiredVideoSelected: value => actions.push(['video', value]),
@@ -309,4 +316,47 @@ test('accepted video lessons open Controller and a refused handoff leaves the cu
         assert.deepEqual(actions.splice(0), ['stop', 'retire', ['standalone', false],
             {fullWidth: true, dock: 'off', rightPaneVisible: false}, 4]);
     }
+});
+
+test('the keyboard demo uses the actual drive box and preserves the boot disk and subsequent edits', async () => {
+    const {createDisketteBox} = await import('cw-circuit-ui/model/diskette-box.js');
+    const {createWired386DXSession} = await import('cw-circuit-ui/model/i80386dx-session.js');
+    const {WIRED_386DX_PC} = await import('cw-circuit-ui/model/i80386dx-wired-lesson.js');
+    const drives = createDisketteBox();
+    const own = new Uint8Array(368640);
+    drives.add('user.img', own);
+    const session = createWired386DXSession(WIRED_386DX_PC, drives, {current: {}});
+    const display = withWired386DXTypingDisk(session.display, 'en');
+    const name = 'Keyboard demo.img';
+    assert.deepEqual(display.disks().diskettes, [name, 'user.img']);
+    assert.equal(drives.image, own);
+    assert.equal(display.reinsertDiskette(name), true);
+    assert.equal(drives.image.length, 1474560);
+    assert.deepEqual([...drives.image.slice(510, 512)], [0x55, 0xaa]);
+    drives.image[1024] = 123;
+    assert.equal(display.reinsertDiskette('user.img'), true);
+    assert.equal(drives.image, own);
+    assert.equal(display.reinsertDiskette(name), true);
+    assert.equal(drives.image[1024], 123);
+    assert.deepEqual(display.disks().diskettes, ['user.img', name]);
+});
+
+test('Controller handles a busy drive, same-name local media, localization and display-only cards', () => {
+    const card = {onPicture () {}};
+    assert.equal(withWired386DXTypingDisk(card, 'de'), card);
+    assert.equal(withWired386DXTypingDisk(null, 'en'), null);
+    const diskettes = [];
+    const called = [];
+    const display = withWired386DXTypingDisk({
+        disks: () => ({diskettes}),
+        insertDiskette: (image, name) => { called.push(['insert', name]); return false; },
+        reinsertDiskette: name => { called.push(['select', name]); return true; }
+    }, 'de-DE');
+    const name = 'Tastaturdemo.img';
+    assert.deepEqual(display.disks().diskettes, [name]);
+    assert.equal(display.reinsertDiskette(name), false);
+    diskettes.push(name);
+    assert.deepEqual(display.disks().diskettes, [name]);
+    assert.equal(display.reinsertDiskette(name), true);
+    assert.deepEqual(called, [['insert', name], ['select', name]]);
 });

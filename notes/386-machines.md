@@ -87,10 +87,19 @@ Click the Controller screen, then press a letter to cycle the eight color
 bands. Esc halts the demo. To try the wiring, disconnect W/R# on the VGA
 adapter, run again and inspect the fault. Reconnect it before restarting.
 
-Choose **CGA** for the original PC with your own boot disk. The VGA PC also
-accepts user media. Both PCs give the diskette priority over a supplied
+For **CGA**, select **Keyboard demo.img** in Controller’s drive selector
+and press **Run** in Circuit. Click the screen at `TYPE:` and type a few
+letters. The demo also works on VGA. Opening Controller leaves the drives
+alone. You can load your own disk on either PC. A diskette takes priority over a supplied
 hard disk. Stop before ejecting. Save edited disk images before leaving.
 The separate CGA rings circuit still runs its own ROM.
+
+With the pinned dependencies installed and Node 22.15 or newer, run
+`node scripts/verify-wired-386dx.mjs` to exercise all six Machines handoffs
+and reload the drawings before execution. Append one or more identifiers
+such as `i80386dx-irq i80386dx-vga` for a shorter check. This uses the
+Circuit scheduler and Controller interfaces without opening a browser.
+Use the separate browser probe for layout, focus and file selection.
 
 ## Remaining task detail
 
