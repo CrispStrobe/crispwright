@@ -174,8 +174,10 @@ try {
     await load(cowgol);
     const output = page.getByTestId('bw-controller-wasm-console');
     await output.filter({hasText: 'Cowgol embedded console'}).waitFor();
+    // The title and numeric output arrive in separate worker messages. The Code
+    // status can still show the preceding application's identical exit message.
+    await output.filter({hasText: /-2147483648\r?\n2147483647/}).waitFor();
     await awaitStatus('Wasm application finished (exit 0).');
-    assert.match(await output.textContent(), /-2147483648\r?\n2147483647/);
     assert.equal(await page.getByTestId('bw-device-select').inputValue(), '');
     const cowgolCanvas = page.getByTestId('bw-controller-wasm-canvas').locator('canvas');
     await load('test/fixtures/cowgol-brickwright/canvas-turtle.wasm');
