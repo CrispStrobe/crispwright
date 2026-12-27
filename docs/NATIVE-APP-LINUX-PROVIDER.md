@@ -31,11 +31,14 @@ node bin/bwlite.mjs app build source.json --descriptor descriptor.json --assets 
   --provider arcade-linux-x86_64-experimental --out my-arcade-app
 ```
 
-A project is built from the program that pinned MakeCode compiles, including its
-extensions. If MakeCode or the translator refuses the project, the build uses the
-bounded parser and lowers the source directly. The result JSON then has a `fallback`
-field with the reason. A document without `pxt.json` always uses the bounded parser
-unless you choose otherwise.
+A project, or a document without `pxt.json`, is built from the program that pinned
+MakeCode compiles, including its extensions. If MakeCode or the translator refuses
+it, the build uses the bounded parser and lowers the source directly. The result JSON
+then has a `fallback` field with the reason.
+
+On 2026-12-27, 853 of the 854 archived projects that passed the corpus audit were
+packaged this way on x86-64, and every frame of the packaged programs equalled the
+audit's. The last one has more code than a document may hold (524,288 bytes).
 
 To use only one of the two, set `"settings": {"backend": "compiled"}` or
 `"settings": {"backend": "source"}` in the descriptor configuration. The build then
@@ -81,7 +84,7 @@ runs on the recipient's machine.
 The saved Code document format calls this language `javascript`; it does not
 have a separate `typescript` language identifier. Select both the Arcade
 target and the JavaScript runtime. The provider passes the exact authored text
-to the existing bounded Arcade TypeScript parser. An ordinary JavaScript
+to pinned MakeCode. An ordinary JavaScript
 console document is refused even if its text happens to contain Arcade calls.
 
 For a complete working example, create a document from the supplied listing:

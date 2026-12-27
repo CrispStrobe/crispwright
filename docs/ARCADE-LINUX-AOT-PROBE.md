@@ -3650,13 +3650,13 @@ runtime: fibers, events and the clock (`core.c`), images (`images.c`), sound,
 settings and text prompts (`media.c`), mouse, date, sensors, pins, buses and
 radio (`input.c`) and an SDL2 host (`host.c`).
 
-- **It is the default for projects.** `build.mjs` builds a `pxt.json` project this
-  way, and uses direct lowering where PXT or the translator refuses it. The build
-  command says when it changes over. A single source file is lowered directly.
+- **It is the default.** `build.mjs` builds a `pxt.json` project or a single source
+  file this way, and uses direct lowering where PXT or the translator refuses it.
+  The build command says when it changes over.
 - **You can choose.** `--backend=source` uses direct lowering only: the build is
   two to three times as fast and the program a quarter of the size, but some
   projects draw a few frames differently from MakeCode. `--backend=compiled` uses
-  this backend only, also for a single source file. Neither changes over.
+  this backend only. Neither changes over.
   `audit-corpus.mjs` takes the same option, and each audit record names its backend.
 - **Nothing is guessed.** A statement form or runtime function without a
   translation is refused by name.

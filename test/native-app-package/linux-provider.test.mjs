@@ -31,11 +31,12 @@ const jsonFile = async (directory, name, value) => {
 };
 const document = code => ({version: 1, lang: 'javascript', selectedLang: 'javascript', code,
     revision: 7, runtime: 'javascript', target: 'arcade', generationOptions: {}, execution: null, projections: {}});
+// The frames, tones and statement anchors below are those of the bounded parser. Tests of the default name no backend.
 const config = () => ({app: {id: 'org.brickwright.provider-test', name: 'Authored Arcade – Grüße', version: '0.1.0'},
     sourceProfile: {id: 'arcade', version: 1}, execution: 'native-aot',
     target: {os: 'linux', arch: 'x86_64', format: 'elf', packageFormat: 'directory'},
     entryPoints: ['start'], requiredOperations: ['arcade.probe-v1'], optionalOperations: [],
-    requiredLibraries: ['SDL2'], settings: {}});
+    requiredLibraries: ['SDL2'], settings: {backend: 'source'}});
 const request = async (code, {documentFields = {}, descriptorFields = {}, files = {}} = {}) => {
     const {snapshot} = await createApplicationSnapshot({kind: 'authored',
         document: {...document(code), ...documentFields}, files});
@@ -752,7 +753,7 @@ test('shared CLI packages a digest-bound TypeScript project with regenerated res
     assert.equal(captured.status, 0, captured.stderr + captured.stdout);
     const snapshot = await json(snapshotPath);
     const descriptorPath = await jsonFile(authoring, 'descriptor.json',
-        await createApplicationDescriptor({snapshot, ...config(), settings: {backend: 'source'}}));
+        await createApplicationDescriptor({snapshot, ...config()}));
     const destination = join(work, 'shared project output');
     const build = () => invoke('build', snapshotPath, '--descriptor', descriptorPath, '--provider', provider,
         '--assets', assets, '--out', destination);
@@ -826,7 +827,7 @@ test('shared CLI packages active Python with authored locations and ignores the 
     assert.equal(captured.status, 0, captured.stderr + captured.stdout);
     const snapshot = await json(snapshotPath);
     const descriptorPath = await jsonFile(authoring, 'descriptor.json',
-        await createApplicationDescriptor({snapshot, ...config(), settings: {backend: 'source'}}));
+        await createApplicationDescriptor({snapshot, ...config()}));
     const destination = join(work, 'shared Python output');
     const build = () => invoke('build', snapshotPath, '--descriptor', descriptorPath, '--provider', provider,
         '--assets', assets, '--out', destination);
@@ -863,6 +864,47 @@ test('shared CLI packages active Python with authored locations and ignores the 
     assert.deepEqual(frames.map(frame => [frame.x, frame.y]), [[40, 24], [24, 24]]);
 });
 
+test('a document without a project is built from its MakeCode program and keeps authored error locations', async () => {
+    const code = 'scene.setBackgroundColor(2)\r\nfunction recolor() {\r\n    scene.setBackgroundColor(7)\r\n}\r\n' +
+        'controller.A.onEvent(ControllerButtonEvent.Pressed, () => recolor())\r\n';
+    const destination = join(work, 'compiled document output');
+    const built = await buildLinuxArcadeApplication({...await request(code, {descriptorFields: {settings: {}}}), output: destination});
+    assert.deepEqual([built.backend, built.fallback], ['compiled', undefined]);
+    const verified = verifyCli(destination);
+    assert.equal(verified.status, 0, verified.stderr + verified.stdout);
+    assert.equal(await readFile(join(destination, 'arcade-app/source/game.ts'), 'utf8'), code);
+    const map = await json(join(destination, 'source-map.json'));
+    assert.equal(map.scope, 'function-anchors');
+    assert.ok(map.mappings.some(entry => entry.sourceLine === 2));
+    const observed = join(work, 'compiled document execution');
+    await mkdir(observed);
+    execFileSync(join(destination, 'arcade-app/arcade-probe'), ['--probe', observed, 'a', 'wait=100'], {
+        cwd: observed, timeout: 10000,
+        env: {PATH: '', HOME: observed, SDL_VIDEODRIVER: 'dummy', SDL_AUDIODRIVER: 'dummy', LANG: 'C'}
+    });
+    assert.deepEqual([...(await readFile(join(observed, 'frame-2.rgb'))).subarray(0, 3)], [120, 220, 82]);
+    for (const settings of [{}, {backend: 'compiled'}]) {
+        const refused = await request('pause(100)\r\n  missingFunction()\r\n', {descriptorFields: {settings}});
+        await assert.rejects(buildLinuxArcadeApplication({...refused, output: join(work, 'refused document')}), error => {
+            assert.ok(error.diagnostics?.some(item => item.code === 'app-source-unsupported' && item.path === 'source.code' &&
+                item.line === 2 && item.column === 3 && /missingFunction/.test(item.message)), error.stack);
+            return true;
+        });
+    }
+});
+
+test('when both backends refuse a document, the reason of the default one comes first', async () => {
+    const list = value => Array.from({length: 80}, (_, index) => value(index)).join(', ');
+    const code = `function many(${list(index => `a${index}: number`)}) { return a0 }\nlet f = many\nconsole.log("" + f(${list(String)}))\n`;
+    const refused = await request(code, {descriptorFields: {settings: {}}});
+    await assert.rejects(buildLinuxArcadeApplication({...refused, output: join(work, 'refused twice')}), error => {
+        assert.deepEqual(error.diagnostics?.map(item => [item.code, item.line]),
+            [['app-build-failed', undefined], ['app-source-unsupported', 2]], error.stack);
+        assert.equal(error.diagnostics[0].message, 'a function with 80 arguments');
+        return true;
+    });
+});
+
 test('shared CLI builds a project from its MakeCode program and pins that backend in later requests', async () => {
     const authoring = join(work, 'compiled project authoring');
     const assets = join(authoring, 'assets');
@@ -881,7 +923,7 @@ test('shared CLI builds a project from its MakeCode program and pins that backen
     assert.equal(captured.status, 0, captured.stderr + captured.stdout);
     const snapshot = await json(snapshotPath);
     const descriptorPath = await jsonFile(authoring, 'descriptor.json',
-        await createApplicationDescriptor({snapshot, ...config()}));
+        await createApplicationDescriptor({snapshot, ...config(), settings: {}}));
     const destination = join(work, 'compiled project output');
     const built = invoke('build', snapshotPath, '--descriptor', descriptorPath, '--provider', provider,
         '--assets', assets, '--out', destination);
@@ -932,7 +974,7 @@ test('shared CLI reports an unsupported Python identifier at its authored locati
     assert.equal(captured.status, 0, captured.stderr + captured.stdout);
     const snapshot = await json(snapshotPath);
     const descriptorPath = await jsonFile(authoring, 'descriptor.json',
-        await createApplicationDescriptor({snapshot, ...config()}));
+        await createApplicationDescriptor({snapshot, ...config(), settings: {}}));
     const destination = join(work, 'invalid Python output');
     const built = invoke('build', snapshotPath, '--descriptor', descriptorPath, '--provider', provider,
         '--assets', assets, '--out', destination);
