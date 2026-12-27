@@ -37,10 +37,11 @@ globalThis.HTMLAnchorElement = class {
     get download () { return this.filename; }
     set download (filename) { this.filename = filename; }
     click () { downloads.set(this.download, resolveObjectURL(this.href)); }
+    remove () {}
 };
 globalThis.document = {
     createElement: () => new globalThis.HTMLAnchorElement(),
-    body: {appendChild () {}, removeChild () {}}
+    body: {appendChild () {}}
 };
 
 const input = writeXkimFatImage(blankFloppy(), [

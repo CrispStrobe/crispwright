@@ -14,8 +14,11 @@ const media = await loadKim1PascalMedia(drive, archive);
 accelerateKim1ProbeTimers();
 let saved;
 globalThis.document = {
-    body: {appendChild() {}, removeChild() {}},
-    createElement: () => ({click() {assert.equal(this.download, `cpm65-${drive}.img`);}})
+    body: {appendChild () {}},
+    createElement: () => ({
+        click () { assert.equal(this.download, `cpm65-${drive}.img`); },
+        remove () {}
+    })
 };
 globalThis.HTMLAnchorElement = class {};
 HTMLAnchorElement.prototype.download = '';
