@@ -39,6 +39,7 @@ import {setTimeout as sleep} from 'node:timers/promises';
 import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright';
 import {openCodeAfterProjectLoad} from './lib-code-actions.mjs';
+import {dosExampleOutput} from './lib/code-example-dos-output.mjs';
 import {codeLanguageRoutes} from '../overlay/scratch-gui/src/lib/bw-matrix/code-languages.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -101,6 +102,7 @@ const rows = shards[shardIndex - 1].rows.sort((a, b) => routeKey(a).localeCompar
 const library = await import(join(GUI, 'src/lib/code-example-library.js'));
 const {asmExamplesFor} = await import(join(GUI, 'src/lib/bw-asm/examples.js'));
 const sources = new Map(library.examplesForCode.map(example => [example.id, example.source]));
+const resourceExamples = new Set(library.examplesForCode.filter(example => example.resource).map(example => example.id));
 const robotGalleryExamples = new Map(library.examplesForCode.filter(example => example.origin === 'robots')
     .map(example => [example.id, example]));
 const sourceFor = async (example, {language, machine}) => {
@@ -459,6 +461,7 @@ const profileTarget = row => {
 };
 // The run action id the route's Run should use, when the inventory says so.
 const expectedRun = (row, example) => {
+    if (row.runAction?.startsWith('bw-crispbasic-wasm-')) return [row.runAction];
     if (example.runProfile) return [example.runProfile];
     const {language, profile, machine} = row;
     if (language === 'pseudocode') return profile === 'blocks-circuit' || profile === 'stage' ? ['stage'] : [profile];
@@ -507,7 +510,7 @@ async function openPicker (page) {
 // Load by id: the quick picker (scoped to the current machine, language and
 // profile) first, then the full library filtered to the route.
 async function loadExample (page, row, example) {
-    const tryScope = async (scope, full) => {
+    const tryScope = async scope => {
         const search = scope.getByTestId('bw-catalog-search');
         await search.fill('');
         await search.fill(example.id);
@@ -529,7 +532,7 @@ async function loadExample (page, row, example) {
         return false;
     };
     const picker = await openPicker(page);
-    if (await tryScope(picker, false)) return {via: 'quick'};
+    if (await tryScope(picker)) return {via: 'quick'};
     await picker.getByTestId('bw-open-full-example-library').click();
     const dialog = page.locator('dialog[open]').filter({has: page.getByTestId('bw-catalog-search')}).last();
     await dialog.waitFor({timeout: 15000});
@@ -539,11 +542,11 @@ async function loadExample (page, row, example) {
     if (await machineFilter.locator(`option[value="${machine}"]`).count()) await machineFilter.selectOption(machine);
     const language = row.language;
     if (await languageFilter.locator(`option[value="${language}"]`).count()) await languageFilter.selectOption(language);
-    if (await tryScope(dialog, true)) return {via: 'library'};
+    if (await tryScope(dialog)) return {via: 'library'};
     // Last try: unfiltered.
     await machineFilter.selectOption('').catch(() => {});
     await languageFilter.selectOption('').catch(() => {});
-    if (await tryScope(dialog, true)) return {via: 'library-unfiltered'};
+    if (await tryScope(dialog)) return {via: 'library-unfiltered'};
     await page.keyboard.press('Escape');
     return null;
 }
@@ -564,14 +567,17 @@ const editorText = (page, wide) => page.evaluate(wide => {
     return [doc ?? content?.innerText ?? '', areas, trainer].join('\n');
 }, wide);
 
-async function waitForSource (page, lines, previous, wide) {
+async function waitForSource (page, lines, previous, wide, edition) {
     const normal = text => text.replace(/\s+/g, ' ');
     let text = '';
     const deadline = Date.now() + 20000;
     while (Date.now() < deadline) {
         text = await editorText(page, wide).catch(() => '');
         const flat = normal(text);
-        if (lines.length ? lines.some(line => flat.includes(line)) : flat.trim() && flat !== previous) return {ok: true, text: flat};
+        const resourceReady = edition && flat.trim() && await editor(page).getAttribute('data-code-example-edition') === edition;
+        if (edition ? resourceReady : lines.length ? lines.some(line => flat.includes(line)) : flat.trim() && flat !== previous) {
+            return {ok: true, text: flat};
+        }
         // An example authored for another board is loaded with its pin numbers
         // retargeted (Uno I2C SCL/SDA 19, 18 become 21, 20 on the Mega). Accept a
         // probe line that differs only in its integer literals, and say so.
@@ -953,7 +959,9 @@ async function stopRobotAndReturnToCode (page) {
 }
 
 async function runRobotGalleryExample (page, result, example) {
-    await page.getByRole('tab', {name: 'Robots', exact: true, selected: true}).waitFor();
+    // Code opens the Robots dock alongside its editor. The standalone Robots
+    // tab uses the same scene and controls when opened directly.
+    await page.getByTestId('bw-sim-lab-run').waitFor({timeout: 30000});
     await page.waitForFunction(id => {
         const pane = window.__bwSimLab?._pane;
         return pane?.state.shipped === id && pane.state.status === 'ready' &&
@@ -990,28 +998,34 @@ async function runRobotGalleryExample (page, result, example) {
     }
 }
 
-const rcxPulseExamples = {
-    'rcx-starter-pulse': {port: 'A', direction: 1},
-    'rcx-starter-reverse': {port: 'C', direction: -1}
+const rcxStarterDrives = {
+    pulse: {A: 1}, reverse: {C: -1}, differential: {A: 1, C: -1}, loop: {A: 1, C: 1},
+    power: {A: 1}, brake: {C: 1}, touch: {A: null, C: null}, light: {A: 1},
+    counter: {C: 1}, pivot: {A: 1, C: 1}, phases: {A: 1, C: 1}, timer: {A: 1, C: 1}
 };
 
-async function runRcxPulse (page, runButton, result, {port, direction}) {
+async function runRcxStarter (page, runButton, result, expected) {
+    const snapshot = await page.evaluateHandle(() => window.__bwSimLab?._pane?.rcxHub());
     try {
         await runButton.click();
-        const drive = await page.waitForFunction(({port, direction}) => {
+        const drives = await page.waitForFunction(({snapshot, expected}) => {
+            const pane = window.__bwSimLab?._pane;
+            const hub = pane?.rcxHub();
+            if (!hub || hub === snapshot || hub.status !== 'running') return null;
+            const active = hub.readDrives().filter(drive => drive.duty &&
+                (expected[drive.port] === null || Math.sign(drive.duty) === expected[drive.port]));
+            return active.length ? active : null;
+        }, {snapshot, expected}, {timeout: 20000});
+        result.rcxDrives = await drives.jsonValue();
+        await page.waitForFunction(snapshot => {
             const hub = window.__bwSimLab?._pane?.rcxHub();
-            const output = hub?.readDrives().find(drive => drive.port === port);
-            return hub?.status === 'running' && output && Math.sign(output.duty) === direction ? output : null;
-        }, {port, direction}, {timeout: 20000});
-        result.rcxDrive = await drive.jsonValue();
-        await page.waitForFunction(port => {
-            const hub = window.__bwSimLab?._pane?.rcxHub();
-            return hub?.readDrives().find(drive => drive.port === port)?.duty === 0;
-        }, port, {timeout: 5000});
+            return hub && hub !== snapshot && hub.status === 'stopped' && hub.readDrives().every(drive => drive.duty === 0);
+        }, snapshot, {timeout: 5000});
         result.status = 'pass';
         result.evidence = ['RCX motor drive returned to zero'];
         return result;
     } finally {
+        await snapshot.dispose();
         await stopRobotAndReturnToCode(page);
     }
 }
@@ -1042,27 +1056,33 @@ async function runCase (page, row, example, previousText) {
     }
     await page.getByTestId('bw-code-examples-picker').waitFor({state: 'hidden', timeout: 30000}).catch(() => {});
     await page.locator('dialog[open]').filter({has: page.getByTestId('bw-catalog-search')}).waitFor({state: 'hidden', timeout: 30000}).catch(() => {});
-    const held = await waitForSource(page, lines, previousText, Boolean(TRAINERS[row.language]));
+    const edition = resourceExamples.has(example.id) ? example.id : undefined;
+    const held = await waitForSource(page, lines, previousText, Boolean(TRAINERS[row.language]), edition);
     result.editorText = held.text.slice(0, 200);
     if (held.retargetedNumbers) result.notes.push('source matched with retargeted integer literals (pin numbers)');
     if (!held.ok) {
         result.reason = 'wrong-route';
-        result.detail = lines.length ? `editor does not hold the example source (wanted "${lines[0]}")` :
-            'editor did not change after loading';
+        result.detail = edition ? `editor did not prepare source edition ${edition}` : lines.length ?
+            `editor does not hold the example source (wanted "${lines[0]}")` : 'editor did not change after loading';
         return result;
     }
     const prompts = page.__dialogs.slice(dialogsBefore);
     if (prompts.length) result.notes.push(...prompts.map(text => `confirm: ${text}`));
     // Route check: the device is the row's machine.
     const state = await selectState(page);
-    const device = state['bw-device-select']?.value ?? null;
-    const wantedDevice = row.machine === 'stage' ? '' : row.machine;
-    if (!TRAINERS[row.language] && device !== null && device !== wantedDevice && !(device === 'pico-basic-machine' && row.machine === 'pico')) {
+    const device = await editor(page).getAttribute('data-code-machine') ?? state['bw-device-select']?.value;
+    if (!TRAINERS[row.language] && device != null && (device || 'stage') !== row.machine &&
+        !(device === 'pico-basic-machine' && row.machine === 'pico')) {
         result.reason = 'wrong-route';
         result.detail = `loading switched the machine to ${device || 'stage'}`;
         return result;
     }
     const target = profileTarget(row);
+    if (edition && await editor(page).getAttribute('data-code-basic-profile') !== target?.value) {
+        result.reason = 'wrong-route';
+        result.detail = `source edition ${edition} did not select ${target?.value}`;
+        return result;
+    }
     if (target && state[target.select] && state[target.select].value !== target.value &&
         state[target.select].options.some(option => option.value === target.value)) {
         // The example itself chose another profile; reselect the route's.
@@ -1113,11 +1133,26 @@ async function runCase (page, row, example, previousText) {
         return outputMatches ? {...receipt, status: 'pass', evidence: ['pin transitions', 'wired LED current']} :
             {...receipt, reason: 'empty-output', detail: 'The wired LED did not follow the expected debounced button sequence'};
     }
-    const rcxPulse = row.profile === 'robot-lab-rcx' && rcxPulseExamples[example.id];
-    if (rcxPulse) {
-        await runRcxPulse(page, runButton, result, rcxPulse);
+    const rcxStarter = row.profile === 'robot-lab-rcx' && rcxStarterDrives[example.id.replace(/^(rcx|stage)-starter-/, '')];
+    if (rcxStarter) {
+        await runRcxStarter(page, runButton, result, rcxStarter);
         result.ms = Date.now() - started;
         return result;
+    }
+    const expectedConsole = dosExampleOutput(row, example.id);
+    if (expectedConsole !== undefined) {
+        const outputTestId = row.language === 'tcl' ? 'bw-tcl-output' : 'bw-controller-wasm-console';
+        const previousOutput = await page.getByTestId(outputTestId).filter({visible: true}).first()
+            .allTextContents().then(values => values[0]?.replace(/\s+/g, ' ').trim());
+        await runButton.click();
+        const fresh = previousOutput !== expectedConsole && await page.waitForFunction(({outputTestId, expectedConsole}) =>
+            [...document.querySelectorAll(`[data-testid="${outputTestId}"]`)].some(node => node.getClientRects().length &&
+                node.textContent.replace(/\s+/g, ' ').trim() === expectedConsole), {outputTestId, expectedConsole},
+        {timeout: runBudget(row) * timeScale}).then(() => true).catch(() => false);
+        await pressStop(page);
+        const receipt = {...result, ms: Date.now() - started, nextPrevious: held.text};
+        return fresh ? {...receipt, status: 'pass', evidence: [expectedConsole]} :
+            {...receipt, reason: 'empty-output', detail: `no fresh ${outputTestId} output matching ${JSON.stringify(expectedConsole)}`};
     }
     const avrButton = row.language === 'asm' && avrButtonIds.has(example.id);
     const releasePulse = row.language === 'c' && row.machine.startsWith('arduino-') &&
@@ -1187,12 +1222,12 @@ async function runCase (page, row, example, previousText) {
                 .filter({hasText: /^\s*(▶\s*)?Start\s*$/}).filter({visible: true});
             if (await start.count()) { await start.first().click().catch(() => {}); pressedStart = true; result.notes.push('pressed Start in Controller'); }
         }
-        // CrispBASIC SDL draws inside a nested iframe (viewer → srcdoc) and
-        // waits for its own Start: press it there, and compare its canvas
-        // with the black canvas from before Start.
+        // Interpreted SDL draws in a nested srcdoc. The compiled viewer owns
+        // its Start and canvas directly and has no window.crispbasicSDL API.
         if (!frameChanged) {
             for (const frame of page.frames()) {
-                const sdl = await frame.evaluate(() => window.crispbasicSDL ? String(window.crispbasicSDL.status) : null).catch(() => null);
+                const sdl = await frame.evaluate(() => window.crispbasicSDL ? String(window.crispbasicSDL.status) :
+                    document.querySelector('canvas[aria-label="Compiled CrispBASIC display"]') ? 'compiled' : null).catch(() => null);
                 if (!sdl) continue;
                 const canvas = frame.locator('canvas').filter({visible: true}).first();
                 const shot = await canvas.screenshot({timeout: 4000}).then(buffer =>
@@ -1201,9 +1236,11 @@ async function runCase (page, row, example, previousText) {
                     const start = frame.getByRole('button', {name: /^Start$/}).filter({visible: true});
                     if (await start.count() && await start.first().isEnabled()) {
                         sdlBlank = shot;
-                        await start.first().click().catch(() => {});
-                        sdlStarted = true;
-                        result.notes.push('pressed Start in the SDL display');
+                        if (sdlBlank) {
+                            await start.first().click();
+                            sdlStarted = true;
+                            result.notes.push('pressed Start in the SDL display');
+                        }
                     }
                 } else if (shot && sdlBlank && shot !== sdlBlank) frameChanged = 'sdl';
                 if (flag('trace')) (result.sdlSamples ||= []).push(`${sdl}:${shot}`);

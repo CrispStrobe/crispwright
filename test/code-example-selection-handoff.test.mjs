@@ -127,6 +127,28 @@ test('all Electron Starter selections preserve the exact source used by Open and
     }
 });
 
+test('switching Pico Electron editions replaces the selected profile draft and retains the other draft', async () => {
+    const {editor} = fixture();
+    const pickerSource = '10 REM === Cannot show as BASIC ===';
+    editor.basicProfileLabel = id => id;
+    editor.setState({lang: 'basic', libraryTarget: 'pico', basicProfile: 'pico-bbcbasic', codeExampleLibrary,
+        buffers: {basic: pickerSource}});
+    const editions = ['pico-crispbasic', 'pico-bbcbasic'].map(profile => codeExampleLibrary.examplesForCode.find(item =>
+        item.resource?.id === 'intro' && item.profile === profile && item.sourceLocale === 'en'));
+    editor.prepareExampleResource = async example => {
+        const source = `10 PRINT "${example.profile}"`;
+        return {source, state: {basicEdition: {key: example.id, source}}};
+    };
+    for (const edition of editions) {
+        assert.equal(await editor.chooseCodeExample(edition, 'pico'), true);
+        assert.equal(editor.selectedBasicProfile().id, edition.profile);
+        assert.equal(editor.state.codeDocument.generationOptions.exampleId, edition.id);
+        assert.equal(editor.state.basicEdition.key, edition.id);
+        assert.equal(editor.activeCode(), `10 PRINT "${edition.profile}"`);
+    }
+    assert.equal(editor.state.buffers['pico-crispbasic'], '10 PRINT "pico-crispbasic"');
+});
+
 test('a CrispBASIC Circuit example reseats and rebinds the source for the selected ESP8266', async () => {
     const lesson = codeExampleStage.find(row => row.language === 'basic' && row.crispLibCircuitBench === 'pwm');
     const data = JSON.parse(readFileSync(new URL(
@@ -191,6 +213,18 @@ test('a CrispBASIC CP/M lesson replaces the attached BBC BASIC profile without c
     assert.equal(editor.activeCodeMachine(), 'z80');
     assert.equal(editor.state.libraryProgram, null);
     assert.equal(editor.state.buffers.basic, lesson.source);
+});
+
+test('a uBASIC lesson loaded on the 8086 replaces an attached GW-BASIC guest profile', async () => {
+    const {editor} = fixture();
+    editor.basicProfileLabel = id => id;
+    editor.setState({lang: 'basic', libraryTarget: 'i8086', basicProfile: 'gwbasic-dos',
+        codeExampleLibrary, libraryProgram: {language: 'basic', machine: 'i8086', basicProfile: {id: 'gwbasic-dos'}}});
+    const lesson = codeExampleStage.find(row => row.profile === 'i8086-ubasic');
+    assert.equal(await editor.chooseCodeExample(lesson, 'i8086'), true);
+    assert.equal(editor.selectedBasicProfile().id, 'i8086-ubasic');
+    assert.equal(editor.state.libraryProgram, null);
+    assert.equal(editor.activeCode(), lesson.source);
 });
 
 test('an older machine-change confirmation cannot replace a newer example on the original machine', async () => {

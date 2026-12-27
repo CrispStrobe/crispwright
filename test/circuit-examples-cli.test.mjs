@@ -162,6 +162,47 @@ test('the circuit CLI verifies intentional bus contention, real VDP output and w
     }
 });
 
+test('breadboard gallery CLI checks shipped ROMs and clocked logic against wiring faults', () => {
+    const lessons = [
+        ['pc115-the-stack', [
+            ['pushing 3, 7, 12 leaves SP=3 and pops 12, 7, 3 back to SP=0', [3, [12, 7, 3], 0]],
+            ['open stack UP clock holds SP at 0 and repeats the last-written value', [0, [12, 12, 12], 0]]
+        ]],
+        ['pc116-call-and-return', [
+            ['CALL nests SP 0->15->13 and RET unwinds 14->0', [15, 13, 14, 0]],
+            ['open CALL down-clock leaves SP at 0 while the controller still drives Spd', [0, [6, ['ei', 'lp', 'spd']]]]
+        ]],
+        ['z80-text-terminal', [
+            ['ACIA transmits K at boot', [0x4b]],
+            ['PS/2 b reaches the CRTC and $F001', [0x32, true, 0x32, 0x32]],
+            ['guest writes the captured byte to $F001 exactly once', [0x32]],
+            ['open PS/2 DA still captures b but preserves A and leaves $F001 empty', [0x32, true, 0x41, 0]],
+            ['open CRTC /CS refuses extraction', /crtc1\.csb is undriven/]
+        ]],
+        ['w65c02-music-workstation', [
+            ['TMS9918 displays the 13-pixel note in its 256 × 192 text frame', ['text', 256, 192, 13]],
+            ['VIA port B and AY voices (press key 2 while holding key 0)', [0x12, 568, 0, 0]],
+            ['VIA port B and AY voices (release all keys)', [0x55, 0, 0, 0]],
+            ['VDP MODE moved to A1 refuses extraction', /vdp1\.mode must ride A0/]
+        ]]
+    ];
+    for (const [id, samples] of lessons) {
+        const result = invoke(id, '--json');
+        assert.equal(result.status, 0, result.stderr + result.stdout);
+        const {rows: [row], summary} = JSON.parse(result.stdout);
+        assert.equal(row.file, `${id}/circuit.json`);
+        assert.equal(row.smoke, 'pass');
+        assert.equal(row.behavior.status, 'pass');
+        assert.deepEqual(summary.functionalCoverage, {lesson: 1});
+        const observations = new Map(row.behavior.checks.map(({check, observed}) => [check, observed]));
+        for (const [label, expected] of samples) {
+            assert.ok(observations.has(label), `${id} reports ${label}`);
+            if (expected instanceof RegExp) assert.match(observations.get(label), expected);
+            else assert.deepEqual(observations.get(label), expected);
+        }
+    }
+});
+
 test('circuit CLI rejects an unknown gallery ID', () => {
     const result = invoke('missing-example', '--json');
     assert.equal(result.status, 2);

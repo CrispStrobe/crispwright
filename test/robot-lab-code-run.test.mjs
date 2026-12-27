@@ -150,6 +150,40 @@ test('replacing Code during hub startup retires the captured robot run', async (
     assert.deepEqual(result, {ok: false, cancelled: true});
 });
 
+test('NQC Run keeps Code open and drops the handoff if the source changes during model loading', async () => {
+    const window = new EventTarget();
+    const statuses = [];
+    const controller = new AbortController();
+    let text = 'task main() { OnFwd(OUT_A); }';
+    const original = text;
+    let handoff;
+    window.addEventListener(ROBOT_LAB_EVENTS.open, event => {
+        event.preventDefault();
+        handoff = event.detail;
+    });
+    const run = new Function('window', 'ROBOT_LAB_EVENTS', 'requestExampleHandoff',
+        'return async function () {' + body(actionSource, 'async runRobotLabNqc ()') + '}')(
+        window, ROBOT_LAB_EVENTS, requestExampleHandoff);
+    const editor = {
+        state: {lang: 'nqc'}, L: {stError: String}, _codeBuild: {}, activeCode: () => text,
+        beginCodeBuild: readSource => {
+            const current = () => readSource() === original && !controller.signal.aborted;
+            return {signal: controller.signal, current, finish: current};
+        },
+        setState(patch) { statuses.push(patch); Object.assign(this.state, patch); }
+    };
+    const pending = run.call(editor);
+    assert.equal(handoff.source, original);
+    assert.equal(handoff.dock, 'robots');
+    assert.equal(handoff.isCurrent(), true);
+    assert.equal(editor._codeBuild.stopOnCodeStop, true);
+    text = 'task main() {}';
+    assert.equal(handoff.isCurrent(), false);
+    handoff.onResult({ok: false, error: 'superseded failure'});
+    await pending;
+    assert.deepEqual(statuses, [{busy: true, status: '', output: null}]);
+});
+
 test('the compiled Sumo buffers remain owned through the editor commit', () => {
     const importer = read('pseudocode-importer.jsx');
     const owns = new Function('return function (request, state = this.state) {' +

@@ -6359,6 +6359,8 @@ class PseudocodeImporter extends React.Component {
 
     sendNqcToBrick (...args) { return importerAction(this, 'sendNqcToBrick', args); }
 
+    runRobotLabNqc (...args) { return importerAction(this, 'runRobotLabNqc', args); }
+
     loadCrispBasicRunner (...args) { return importerAction(this, 'loadCrispBasicRunner', args); }
 
     chooseCodeTarget (title, options, preferredId = null) {
@@ -9092,6 +9094,9 @@ class PseudocodeImporter extends React.Component {
             .sort((a, b) => languageLabel(a).localeCompare(languageLabel(b)));
         const inScope = example => library.matchesCodeExampleScope(example, {
             machine, language, tags, basicProfile: quickProfile, runProfile: quickRunProfile, includeBasicDialects: full,
+            codeRun: !full && !searchAll,
+            routeAction: quickProfile === 'crispbasic-sdl' && CRISPBASIC_WASM_RUNS.some(route => route.id === runProfile) ?
+                runProfile : undefined,
             riscvCompiler: !full && !searchAll && activeMachine === 'riscv32' && language === 'c' ? this.state.riscvCRoute : undefined
         });
         const candidates = available.filter(example => {
@@ -10164,8 +10169,7 @@ class PseudocodeImporter extends React.Component {
             this.state.codeDocument.generationOptions.exampleId !== this.state.basicEdition?.key) ||
             (basicRunProfile?.id === 'basic-ii' && !this._electronRoms) ||
             (openSeBasic && !openSeBasicReady) || compilerActionDisabled || this.state.basicResetting ||
-            this.state.basicGenerationFailed || this.basicGenerationPlaceholder(
-                basicRunProfile?.inlineCpu ? this.activeCode() : this.state.buffers.basic);
+            this.state.basicGenerationFailed || this.basicGenerationPlaceholder(this.activeCode());
         const basicSourceTarget = basicRunProfile?.sourceTarget;
         const basicSourceLabel = crispBasicSourceTargets.find(target => basicSourceTarget ?
             target.id === basicSourceTarget : basicRunProfile?.compiled && target.devices.includes(codeDevice)
@@ -11335,9 +11339,7 @@ class PseudocodeImporter extends React.Component {
             action: () => window.dispatchEvent(new CustomEvent('bw-cardiac-export-request'))});
         if (this.state.lang === 'nqc' && this.activeCode().trim()) {
             primary.run.unshift({id: 'robot-lab-rcx', label: german ? 'Im Robot Lab ausführen' : 'Run in Robot Lab',
-                action: () => window.dispatchEvent(new CustomEvent('bw-open-robot-lab', {
-                    cancelable: true, detail: {example: 'rcx-bumper-car.ldr', source: this.activeCode()}
-                }))});
+                disabled: this.state.busy, action: () => this.runRobotLabNqc()});
         }
         // Typed Python on the micro:bit: debug the editor text line by line
         // in the simulator, beside the ordinary Run.
@@ -11931,7 +11933,9 @@ class PseudocodeImporter extends React.Component {
                     this._committedCodeRun = node ? {language, device: codeDevice, choice: actionChoice(runChoiceKey, primary.run)} : null;
                     this.observeCodeBar(node);
                 }}
-                data-code-operation-status={this.state.status || undefined} data-code-editor-maximized={max || undefined}>
+                data-code-operation-status={this.state.status || undefined} data-code-editor-maximized={max || undefined}
+                data-code-machine={codeDevice || 'stage'} data-code-basic-profile={basicRunProfile?.id}
+                data-code-example-edition={this.state.lang === 'basic' ? this.state.basicEdition?.key : undefined}>
                 {!machine && <input type="file" hidden accept=".out,.em,.em22,.em24,.em44,application/octet-stream"
                     data-testid="bw-linked-ack-image-file" ref={input => { this.linkedAckImagePicker = input; }}
                     onChange={event => {

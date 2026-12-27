@@ -19,6 +19,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
+import {hardwareCodeExamples} from '../overlay/scratch-gui/src/lib/code-example-hardware.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const GUI = path.join(ROOT, 'overlay/scratch-gui');
@@ -136,6 +137,33 @@ test('downloads go to the tower unless "Robot Lab RCX" is chosen; a chosen targe
     const bad = await runtime.rcxDownload(new Uint8Array([1, 2, 3]));
     assert.equal(bad.ok, false);
     assert.equal(hub.status, 'empty');
+});
+
+test('all twelve NQC starters move and stop the virtual RCX motors', async () => {
+    const rcx = hardwareCodeExamples.filter(example => example.language === 'nqc' && example.machine === 'rcx');
+    const stage = hardwareCodeExamples.filter(example => example.language === 'nqc' && !example.machine);
+    assert.equal(rcx.length, 12);
+    assert.deepEqual(stage.map(example => example.source), rcx.map(example => example.source));
+    for (const {id, source} of rcx) {
+        const hub = new RcxVirtualHub({id: 'rcx'});
+        assert.deepEqual(hub.plug(['A', 'C'].map(port => ({port, class: 'motor'}))), []);
+        const runtime = labRuntime(() => hub);
+        selectRcxTarget(runtime, ROBOT_LAB_RCX_TARGET);
+        const sent = await runtime.rcxDownload(await nqc(source));
+        assert.equal(sent.ok, true, `${id}: ${sent.log}`);
+        const moved = new Map();
+        for (let time = 5; time <= 1000; time += 5) {
+            hub.advanceTo(time);
+            for (const drive of hub.readDrives()) {
+                if (drive.duty) moved.set(drive.port, drive.duty);
+            }
+        }
+        assert.ok(moved.size, `${id} never supplied motor power`);
+        if (id.endsWith('-reverse')) assert.ok(moved.get('C') < 0, id);
+        if (id.endsWith('-differential')) assert.ok(moved.get('A') > 0 && moved.get('C') < 0, id);
+        assert.equal(hub.status, 'stopped', id);
+        assert.ok(hub.readDrives().every(drive => drive.duty === 0), `${id} left a motor powered`);
+    }
 });
 
 test('the bumper car (shipped NQC, downloaded to the Lab RCX) drives to the wall, backs off when the bumper is pressed, turns and stops', async () => {

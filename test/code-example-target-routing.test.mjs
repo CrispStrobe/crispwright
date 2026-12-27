@@ -46,6 +46,13 @@ test('catalog grouping keeps separate source editions even when they share an ID
         [example, other, translated]);
 });
 
+test('Robot Lab model and program packages are discoverable from the gallery but outside Code Run scope', () => {
+    const packageExample = library.examplesForCode.find(item => item.origin === 'robots' && item.machine === 'spike');
+    const scope = {machine: 'spike', language: packageExample.language};
+    assert.equal(library.matchesCodeExampleScope(packageExample, {...scope, tags: ['robots']}), true);
+    assert.equal(library.matchesCodeExampleScope(packageExample, {...scope, codeRun: true}), false);
+});
+
 for (const [language, alternative, current] of [
     ['python', 'micropython', null],
     ['python', 'micropython', 'stage'],

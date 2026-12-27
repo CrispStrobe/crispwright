@@ -5,6 +5,59 @@ Detail for the `386-machines` lane. Open tasks with their definition of done are
 were moved here verbatim from the old PLAN.md and ROADMAP.md (ROADMAP.md was removed on
 2026-12-15); they are context and evidence, and any status they state is as of their own date.
 
+## Functional PC worker, 27 December 2026
+
+In Machines → 80386 → FreeDOS VGA, select a local boot disk and enable
+**Run in background worker**. The setting lasts for this dialog. The worker
+owns the functional PC and media. It can pause, step one instruction, stop at
+a code address and return a disk copy. Use the regular debugger for synchronous
+memory inspection. ACK runs and wired circuits keep their own execution paths.
+
+When you start with a floppy, Controller offers **Change A:** beside **Save
+image**. Close open files in DOS first. Choose a 360, 1200 or 1440 KiB
+image. The PC waits for the BIOS drive timer, pauses between frames and
+resumes if it was running. If the guest wrote to the disk, choose **Cancel**
+to save a copy before replacing it. Pausing manually while the motor timer
+is active freezes the countdown. Resume and try again. Screen help shows
+the name of the last image inserted in this session.
+
+The worker option separates PC execution from the editor. The independent
+**Native blocks** option applies to eligible paged 32-bit code. It does
+nothing for the 16-bit prompt. Measure actual block counters before attributing
+a speed change to WebAssembly.
+
+For a headless check, supply [the reviewed boot floppy](https://raw.githubusercontent.com/CrispStrobe/brickwright-media-lab/23e7838ab732a5f0a1a2c15ebfe468e1bfe31403/projects/dos-guest-media/freedos-1200.img)
+and [the Sieve binary](https://raw.githubusercontent.com/CrispStrobe/brickwright-media-lab/c8dc584d39b69b1ed9f98af69e548d9da3d5b240/projects/x86-benchmarks/native-sieve/SIEVE.BIN).
+The probe checks both hashes. NASM assembles a small boot sector for the
+second guest so the original binary runs at its normal virtual address with
+paging enabled. The two assembly probes require an absolute `BW_NASM`
+path and verify the assembled boot sector before execution. NASM 2.16.01
+and 3.02 produced identical bytes. Run each command again with `--native`.
+
+```sh
+node scripts/verify-386-worker.mjs freedos-1200.img
+export BW_NASM="$(command -v nasm)"
+node scripts/verify-386-worker.mjs SIEVE.BIN --sieve
+node scripts/verify-386-worker.mjs --io
+```
+
+The FreeDOS check now changes the disk after DIR and verifies both the
+second directory listing and the exported bytes. A new serial number alone
+was insufficient. The guest still showed the old directory if the disk
+changed while its BIOS motor timer was counting down. The standalone
+`--io` check assembles a boot sector with NASM, reads two PS/2 packets
+and three COM1 bytes in the guest and compares the bytes in guest RAM.
+Both checks passed with the interpreter and with native blocks enabled.
+
+With cw-board `50cba17bb65b`, both Sieve runs halted at 0x10144 with
+1,028 primes and sum 3,908,641. One interpreter run took 6.78 seconds.
+The native dispatcher retired 61,586 instructions in 20,591 batches and
+took 7.71 seconds. Both FreeDOS sessions ran DIR with zero native steps.
+These times include BIOS boot, breakpoint and media checks on a shared
+Linux host with a simulated frame clock at 4×. They exclude the restart
+check. Timings vary with scheduling. Browser input, repaint latency and
+packaged WebViews still require measurement.
+
 ## Wired lesson checkpoint on 16 December 2026
 
 [CrispWright #2781](https://github.com/CrispStrobe/crispwright/pull/2781)

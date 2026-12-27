@@ -18,6 +18,8 @@ import {fileURLToPath} from 'node:url';
 
 import {SOURCE} from './helpers/bw-integrated.mjs';
 import {DOS_LANG_CORPUS} from './helpers/dos-lang-corpus.mjs';
+import {tclBranchOutput} from '../scripts/lib/code-example-dos-output.mjs';
+import {retroConsoleExamples} from '../overlay/scratch-gui/src/lib/code-example-retro-console.js';
 import {runDosToolchain} from '../overlay/scratch-gui/src/lib/bw-debug/dos-toolchain-routes.js';
 import tclToPseudocode, {generateTcl} from '../overlay/scratch-gui/src/lib/bw-lang/tcl.js';
 import feToPseudocode, {generateFe} from '../overlay/scratch-gui/src/lib/bw-lang/fe.js';
@@ -97,6 +99,15 @@ test('tcl on the DOS bench: a runaway recursion ends with a message, not a crash
     assert.notEqual(r.exitCode, 0);
     assert.match(r.screen, /out of memory|too many nested evaluations/);
     assert.doesNotMatch(r.screen, /never/);
+});
+
+test('both Tcl branch gallery entries print the selected branch on the shipped DOS interpreter', async () => {
+    for (const id of ['tcl-branch', 'tcl-branch-stage']) {
+        const {source} = retroConsoleExamples.find(example => example.id === id);
+        const runResult = await run('tcl', source);
+        assert.equal(runResult.exitCode, 0, id);
+        assert.deepEqual(runResult.lines, [tclBranchOutput], id);
+    }
 });
 
 test('fe on the DOS bench: hand-written fe and its blocks round trip print the same', async () => {
