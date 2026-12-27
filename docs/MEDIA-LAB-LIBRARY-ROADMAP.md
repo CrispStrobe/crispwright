@@ -25,6 +25,13 @@ The Corsham edited-source phase exceeded the local run budget. These checks
 used the guest terminal code in Node. Rendered Controller paths still need
 verification on the app build.
 
+On 2026-12-27 the SPI SD Pascal-M route accepted the pinned ZIP and reached the
+`CP/M-65 for the KIM-1` banner on cw-board `49c12b224af4`. It did not reach
+`A>` or start the Pascal sample within 170 seconds on the loaded host. The next
+check should compare the supplier's cycle-bounded session with the app session
+on the same board pin and disk, recording emulated cycles and the last guest
+output at each boot stage.
+
 In Machines, a CPU with both launch paths offers **All paths**, **Circuits** and **Functional (fast)**. Circuits opens examples in the Circuit editor and includes firmware for the current board when available. Functional (fast) starts the virtual machine and opens its console or display in Controller. The Circuit firmware entry starts on Circuits when it has presets. For example, 8086 offers the wired blink board and the virtual CGA test under the same CPU. The available choices depend on the CPU and the firmware. A circuit can still contain functional chip models, and a virtual guest needs its own hardware qualification before it can run through a circuit.
 
 ## Direct downloads
