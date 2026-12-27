@@ -29,10 +29,10 @@
         },
         "ev3comprehensive": {
             "path": "extensions/CrispStrobe/ev3_universal.js",
-            "sha256": "8035a1ef2640a1aea5c05f81c59a7374660284f710dab32bbd4eb5ada8c1b99b",
-            "bytes": 216182,
+            "sha256": "1e32eec55019a2ffcbe646476a23cf892bd2a0c173ffdd775f4038572c9b0291",
+            "bytes": 216815,
             "repo": "CrispStrobe/extensions",
-            "commit": "743eb909c0a9162f3b57a1139ccc4865c0ecf877"
+            "commit": "328e8667810c39411c9e5e89aa1b3392df6c6a1e"
         },
         "ev3dev": {
             "path": "extensions/CrispStrobe/ev3dev_py_transpile.js",

@@ -13,6 +13,7 @@ import installArcadeProjectMigration from './arcade-project-migration.js';
 import installSavedProjectDevicePublication from './saved-project-device-publication.js';
 import installNqcCompiler from './nqc-runtime-hook.js';
 import installRcxDownloader from './rcx-download-hook.js';
+import installEv3Wifi from './ev3-wifi-transport.js';
 import installExtensionConfirm from './extension-confirm-hook.js';
 
 import {setProjectUnchanged} from '../reducers/project-changed';
@@ -55,6 +56,7 @@ const vmManagerHOC = function (WrappedComponent) {
             // The bundled extensions' "are you sure?" questions wait for a real answer
             // in the desktop/iOS app (task E7): Scratch.BWConfirm reads this at each question.
             installExtensionConfirm(this.props.vm);
+            this.removeEv3Wifi = installEv3Wifi(this.props.vm);
             if (!this.props.vm.initialized) {
                 this.audioEngine = new AudioEngine();
                 // Firefox never settles decodeAudioData on a suspended context, which
@@ -69,7 +71,15 @@ const vmManagerHOC = function (WrappedComponent) {
                 this.props.vm.start();
             }
         }
+        componentWillUnmount () {
+            this.removeEv3Wifi();
+        }
         componentDidUpdate (prevProps) {
+            if (prevProps.vm !== this.props.vm) {
+                this.removeEv3Wifi();
+                installExtensionConfirm(this.props.vm);
+                this.removeEv3Wifi = installEv3Wifi(this.props.vm);
+            }
             // if project is in loading state, AND fonts are loaded,
             // and they weren't both that way until now... load project!
             if (this.props.isLoadingWithId && this.props.fontsLoaded &&
