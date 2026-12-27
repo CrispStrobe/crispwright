@@ -1979,3 +1979,17 @@ Dieses Update ergänzt HIL-/GDB-Debugging-Workflows, offizielle ESP32-Bridge-Fir
 - Prüfe Offline-Betrieb und App-Store-Sandbox-Konformität auf macOS und iOS/iPadOS.
 
 Bitte nenne bei Problemen Plattform, Projekt und die genauen Schritte.
+
+## What to Test — 0.1.43 en-US
+
+- **Circuit:** Open Alarm Sounder and check the gallery thumbnail. Switch to Schematic, then seat the circuit on breadboards and lay it out without them. Verify that the connections remain intact and that the SVG export shows the same connections as the schematic.
+- **Code:** Run an ACK BASIC program in the EM22 or EM44 console. Try an ACK BASIC Circuit example and confirm that it reaches its expected output. This build bundles ACK rc.9.
+- **Wired PCs:** Open a wired 386DX example, boot its disk, and check that keys reach the running program.
+- On Mac and iPad, check startup and reopen a saved project. Please report the platform, project, and steps for any issue.
+
+## What to Test — 0.1.43 de-DE
+
+- **Schaltung:** Öffne das Sirenen-Beispiel und prüfe das Vorschaubild in der Galerie. Wechsle zur Schaltplanansicht. Ordne die Schaltung auf Steckbrettern und anschließend ohne Steckbretter an. Prüfe, ob die Verbindungen erhalten bleiben und ob der SVG-Export dieselben Verbindungen wie der Schaltplan zeigt.
+- **Code:** Führe ein ACK-BASIC-Programm in der EM22- oder EM44-Konsole aus. Probiere ein ACK-BASIC-Schaltungsbeispiel und prüfe die erwartete Ausgabe. Dieser Build enthält ACK rc.9.
+- **Verdrahtete PCs:** Öffne ein verdrahtetes 386DX-Beispiel, starte von der Diskette und prüfe, ob Tastatureingaben im laufenden Programm ankommen.
+- Prüfe auf Mac und iPad den Start der App und öffne ein gespeichertes Projekt erneut. Bitte nenne bei Problemen die Plattform, das Projekt und die genauen Schritte.
