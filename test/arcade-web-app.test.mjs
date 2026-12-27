@@ -30,7 +30,7 @@ async function host (game) {
         createGame: () => ({UTF8ToString: () => 'id', _project_id: () => 1, ...game}),
         postMessage: message => messages.push(message)
     };
-    runInNewContext(await readFile(new URL('../scripts/probes/arcade-web/worker.js', import.meta.url), 'utf8'), scope);
+    runInNewContext(await readFile(new URL('worker.js', import.meta.resolve('crisp-arcade/web')), 'utf8'), scope);
     const send = (type, fields) => scope.self.onmessage({data: {type, ...fields}});
     await send('load');
     assert.equal(messages.shift().type, 'loaded');
