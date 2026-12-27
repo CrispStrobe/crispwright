@@ -1,5 +1,6 @@
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
+import {disconnectTerminal} from './circuit-breadboard-faults.mjs';
 import {boardAtClockOrigin} from '../../overlay/scratch-gui/src/lib/bw-debug/board-clock-origin.js';
 
 const summarize = checks => ({status: checks.every(check => check.ok) ? 'pass' : 'fail', checks});
@@ -24,6 +25,57 @@ const run6502 = async (bench, circuit, examples, config) => {
     return adapter;
 };
 
+function measureToneHz (samples, sampleRate) {
+    const midpoint = (Math.min(...samples) + Math.max(...samples)) / 2;
+    const edges = [];
+    for (let i = 1; i < samples.length; i++) {
+        if (samples[i - 1] < midpoint && samples[i] >= midpoint) edges.push(i);
+    }
+    if (edges.length < 2) return 0;
+    return Math.round((edges.length - 1) * sampleRate / (edges.at(-1) - edges[0]));
+}
+
+function checkMusicWorkstation (circuit, adapter) {
+    const {board} = circuit;
+    const {machine} = adapter;
+    const {via1, vdp1} = machine.chips;
+    if (!via1 || !vdp1 || !machine.canRenderAudio()) {
+        throw new Error('Music workstation requires the decoded VIA, VDP and AY audio');
+    }
+    const checks = [];
+    const pcm = new Float32Array(2048);
+    const {audio} = machine;
+    const cases = [
+        ['released at boot', 0, 0x55, 0],
+        ['press key 0', 1, 0x10, 440],
+        ['hold key 0', 1, 0x10, 440],
+        ['press key 2 while holding key 0', 5, 0x12, 568],
+        ['release key 2', 1, 0x10, 440],
+        ['release all keys', 0, 0x55, 0]
+    ];
+    for (const [label, mask, portB, hz] of cases) {
+        // Stimulate the VIA terminals electrically. The board remains the
+        // source of truth for the adapter's input levels.
+        for (let bit = 0; bit < 4; bit++) board.setPin(`via1.pa${bit}`, 'pushpull', !(mask & (1 << bit)));
+        adapter.advanceNs(5_000_000);
+        audio.read(pcm, Math.min(audio.available, pcm.length)); // discard the startup or key transition
+        adapter.advanceNs(20_000_000);
+        const sampleCount = audio.read(pcm, Math.min(audio.available, pcm.length));
+        const samples = pcm.subarray(0, sampleCount);
+        const pcmHz = measureToneHz(samples, audio.sampleRate);
+        const tones = machine.audioTone().map(voice => voice.on ? voice.hz : 0);
+        checks.push(eq(`VIA port B and AY voices (${label})`, [portB, hz, 0, 0], [via1.orb, ...tones]));
+        checks.push({check: `Machine PCM (${label})`, expected: hz ? `${hz} Hz ±8 Hz` : 'silence',
+            observed: {sampleCount, hz: pcmHz}, ok: sampleCount > 0 && (hz ? Math.abs(pcmHz - hz) <= 8 :
+                samples.every(sample => Math.abs(sample) < 1e-6))});
+    }
+    const frame = circuit.board.getDeviceState('vdp1').videoFrame();
+    const note = vdp1.renderFrame().indices.reduce((total, pixel) => total + Number(pixel === 15), 0);
+    checks.push(eq('TMS9918 displays the 13-pixel note in its 256 × 192 text frame',
+        ['text', 256, 192, 13], [frame.mode, frame.width, frame.height, note]));
+    return checks;
+}
+
 export async function check6502Bench (bench, circuit, examples) {
     const [{flatWire}, {extract6502Machine}] = await Promise.all([
         import('cw-circuit-ui/model/wire-endpoints.js'),
@@ -41,6 +93,16 @@ export async function check6502Bench (bench, circuit, examples) {
     }
     if (!config.ok) throw new Error(config.reasons.join(', '));
     const adapter = await run6502(bench, circuit, examples, config);
+    if (bench.id === 'w65c02-music-workstation') {
+        const checks = checkMusicWorkstation(circuit, adapter);
+        const fault = disconnectTerminal(circuit, 'vdp1', 'mode');
+        if (!fault.addWire('cpu1', 'a1', 'vdp1', 'mode')) throw new Error('Could not move VDP MODE to A1');
+        const edited = extract6502Machine({parts: fault.parts, wires: fault.wires.map(flatWire)});
+        const diagnosis = edited.reasons.find(reason => /vdp1.*mode.*a0/i.test(reason));
+        checks.push({check: 'VDP MODE moved to A1 refuses extraction', expected: 'vdp1 requires MODE on A0',
+            observed: diagnosis ?? edited.reasons, ok: !edited.ok && Boolean(diagnosis)});
+        return summarize(checks);
+    }
 
     if (bench.id === 'eater6502-full-build') {
         const lcd = circuit.board.getDeviceState('lcd');
@@ -157,6 +219,91 @@ export function checkWiredTrainer (bench, circuit) {
         checks.push(eq(`switch pattern ${mask} reaches the trainer and its external LEDs`,
             [mask, mask, mask], [input, output, lamps]));
     }
+    return summarize(checks);
+}
+
+export async function checkZ80TextTerminal (bench, circuit, examples) {
+    const [{flatWire}, {extractZ80Machine}, {createZ80Target}, {FUNSCII}, rom] = await Promise.all([
+        import('cw-circuit-ui/model/wire-endpoints.js'),
+        import('cw-board/z80-extract.js'),
+        import('cw-board/z80-target-factory.js'),
+        import('cw-board/funscii-font.js'),
+        readFile(join(examples, bench.rom))
+    ]);
+    const configFor = model => extractZ80Machine({parts: model.parts, wires: model.wires.map(flatWire)});
+    const charset = Uint8Array.from(FUNSCII, byte => {
+        let reversed = 0;
+        for (let bit = 0; bit < 8; bit++) reversed |= ((byte >> bit) & 1) << (7 - bit);
+        return reversed;
+    });
+    const glyph = char => [...FUNSCII.slice(char * 8, char * 8 + 8)];
+    const readCell = frame => Array.from({length: 8}, (_, y) => {
+        let bits = 0;
+        for (let x = 0; x < 8; x++) {
+            if (frame.rgba[(y * frame.width + x) * 4] > 0) bits |= 1 << x;
+        }
+        return bits;
+    });
+
+    async function boot (model) {
+        const config = configFor(model);
+        if (!config.ok) throw new Error(config.reasons.join(', '));
+        const crtc = config.ports.find(port => port.kind === 'crtc');
+        if (!crtc) throw new Error('Z80 terminal requires a decoded CRTC');
+        crtc.charset = charset;
+        const {target, adapter} = await createZ80Target({
+            config: {clockHz: 1_000_000, ...config}, board: boardAtClockOrigin(model.board), rom
+        });
+        const serial = [];
+        adapter.onSerial(byte => serial.push(byte));
+        adapter.advanceNs(5_000_000);
+        return {target, adapter, serial};
+    }
+
+    function pressB (model, run) {
+        const writes = [];
+        const unsubscribe = run.target.onDebugEvent(({memory}) => {
+            if (memory?.direction === 'write' && memory.address === 0xf001) writes.push(memory.value);
+        });
+        try {
+            if (!model.board.setDeviceControl('kbd1', 'keyDown', 'b')) throw new Error('PS/2 keyboard rejected key b');
+            run.adapter.advanceNs(5_000_000);
+        } finally {
+            unsubscribe();
+        }
+        const {byte, parityOk} = run.target.peripheralState('ps2');
+        return {capture: [byte, parityOk, ...run.target.readMem('mem', 0xf000, 2)], writes};
+    }
+
+    const run = await boot(circuit);
+    const {cols, rows, charH, fontMissing} = run.target.peripheralState('crtc');
+    const frame = run.target.video();
+    const bootCheck = eq('CRTC paints the FUNSCII A at $F000 in a 320 × 200 frame', [320, 200, 0x41, glyph(0x41)],
+        [frame.width, frame.height, run.target.readMem('mem', 0xf000, 1)[0], readCell(frame)]);
+    const input = pressB(circuit, run);
+    const checks = [
+        eq('CRTC boots to 40 × 25 cells and uses the supplied charset', [40, 25, 8, false], [cols, rows, charH, fontMissing]),
+        bootCheck,
+        eq('ACIA transmits K at boot', [0x4b], run.serial),
+        eq('PS/2 b reaches the CRTC and $F001', [0x32, true, 0x32, 0x32], input.capture),
+        eq('CRTC replaces A with the captured key glyph', glyph(0x32), readCell(run.target.video())),
+        eq('guest writes the captured byte to $F001 exactly once', [0x32], input.writes)
+    ];
+    const withoutDa = disconnectTerminal(circuit, 'kbd1', 'da');
+    const withoutInput = await boot(withoutDa);
+    const openDa = pressB(withoutDa, withoutInput);
+    checks.push(eq('open PS/2 DA still captures b but preserves A and leaves $F001 empty',
+        [0x32, true, 0x41, 0], openDa.capture));
+    checks.push(eq('guest makes no key writes with DA open', [], openDa.writes));
+    const withoutSelect = configFor(disconnectTerminal(circuit, 'crtc1', 'csb'));
+    const diagnosis = withoutSelect.reasons.find(reason => reason.includes('crtc1.csb is undriven'));
+    checks.push({check: 'open CRTC /CS refuses extraction', expected: 'crtc1.csb is undriven',
+        observed: diagnosis ?? withoutSelect.reasons, ok: !withoutSelect.ok && Boolean(diagnosis)});
+    const reopened = circuit.constructor.fromJSON(circuit.toJSON());
+    reopened.setPower(true);
+    const repaired = await boot(reopened);
+    checks.push(eq('reopened bench boots A again and the connected DA delivers b', [0x41, 0, 0x32, 0x32],
+        [...repaired.target.readMem('mem', 0xf000, 2), ...pressB(reopened, repaired).capture.slice(2)]));
     return summarize(checks);
 }
 

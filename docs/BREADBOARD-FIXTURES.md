@@ -12,6 +12,27 @@ stale/unsupported guard. The machine-readable source is
 | MUSIC-01 | `w65c02-music-workstation` | executable `program.bw` → C → cc65 ROM (`build-block-roms.mjs`); source profiles `program.c`, `main.s`/`rom.cfg` and `profiles.json` | W65C02 + 74HC00 decode, AY at `$4000`, TMS9918 at `$6000`, VIA at `$7000`; 1 MHz | PC `$8000`, VIA B `$55`, text frame with 13-pixel note, AY silent until PA0 key | VIA B `$55`, 13 glyph pixels, varying PCM at declared 440 Hz; MUSIC-01/02/03 keyed variants verified | move TMS9918 MODE from A0 to A1 → extraction refuses naming `vdp1` MODE/a0 |
 | Z80-01 | `z80-text-terminal` | executable `program.bw` → C → SDCC ROM (`build-block-roms.mjs`); source profile `main.s` | Z80 + 74HC00 decode, MC6845 ports `$00/$01` with shared RAM `$F000`, 74HC244 buffer `$40`, MC6850 `$80–$FF`, PS/2 module; 1 MHz | PC `$0000`; ROM programs 40×25×8 geometry, `A` at `$F000`, serial `K`; open-bus `$FF` ignored | 320×200 frame, FUNSCII `A` (28 lit pixels), serial `K`, PS/2 `$32` lands at `$F001` and replaces the glyph | disconnect CRTC `/CS` (`csb`) → extraction refuses `crtc1.csb is undriven` |
 
+## App CLI replay
+
+Run `npm run cli -- circuit test <id> --json` once per lesson below. The CLI
+loads the seated `circuit.json`, powers it on and runs the lesson. Its
+`functionalCoverage` reports `lesson` for these checks.
+
+| Example | Measured result | Edited-circuit check |
+|---|---|---|
+| `pc115-the-stack` | Push 3, 7 and 12 and pop them in reverse order. Check wrap after sixteen pushes and clear after another push. | Open `sp.up`. The pointer stays at 0 and all three pops read 12. |
+| `pc116-call-and-return` | Read the T4–T6 control LEDs and nest three CALLs, then unwind three RETs. | Open `sp.down`. CALL T6 still asserts Spd and the pointer stays at 0. |
+| `z80-text-terminal` | Boot the shipped ROM at 1 MHz. At 5 ms the 320 × 200 CRTC shows the FUNSCII A and ACIA has sent K. A PS/2 `b` capture writes `$32` to `$F001` once and renders its glyph. | Open `kbd1.da` and reboot. The keyboard still captures `$32` while the first cell stays A and `$F001` stays zero. Opening CRTC `/CS` refuses extraction and names `crtc1.csb`. Reopening the connected bench restores A and accepts `b` again. |
+| `w65c02-music-workstation` | Boot the shipped 1 MHz ROM. Drive active-low inputs at VIA PA0–PA3 and measure the 13-pixel note, port B, and AY PCM. Pressing key 0 produces 440 Hz, key 2 takes priority at 568 Hz, and release restores `$55` and silence. | Move VDP MODE from A0 to A1. Extraction refuses the register selection and names `vdp1.mode`. |
+
+The CALL/RET bench exposes the clocked control store and 74LS193 pointer.
+The integrated trainer in TTL-03 still needs to demonstrate saving and
+restoring separate return addresses. The music replay drives the VIA pins as
+bench inputs. With the installed Board revision, the attached W65C02 adapter
+samples unconnected PA0–PA3 as low and overrides the Controller's virtual key
+levels. The native ROM observes `$13` on VIA port B and plays 651 Hz with no
+key pressed. Controller keyboard qualification remains open.
+
 ## Installed revisions and freshness
 
 - `docs/breadboard-fixtures.json` records the installed pinned revisions of
