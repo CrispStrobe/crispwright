@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // node scripts/verify-386-worker.mjs /path/to/Media-Lab/freedos-1200.img [--native]
 // node scripts/verify-386-worker.mjs /path/to/SIEVE.BIN --sieve [--native] (requires NASM)
+// node scripts/verify-386-worker.mjs --io [--native] (NASM, no external guest disk)
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync, mkdtempSync, rmSync} from 'node:fs';
@@ -33,15 +34,17 @@ function nodeWorker () {
 // The DOS command prompt runs in 16-bit code. Boot a second guest to
 // measure actual protected-mode acceleration independently of that prompt.
 const sieve = process.argv.includes('--sieve');
-const input = readFileSync(process.argv[2]);
-assert.equal(createHash('sha256').update(input).digest('hex'), sieve ?
+const io = process.argv.includes('--io');
+assert.ok(!(io && sieve), 'Choose one guest');
+const input = io ? new Uint8Array() : readFileSync(process.argv[2]);
+if (!io) assert.equal(createHash('sha256').update(input).digest('hex'), sieve ?
     'ec78198054f2c65a49db577c7110c40f807437dc6dea6163231422a5306d8db8' : guestWebMedia.freedos14.sha256);
-const floppy = sieve ? new Uint8Array(1200 * 1024) : new Uint8Array(input);
-if (sieve) {
-    const dir = mkdtempSync(join(tmpdir(), 'worker-sieve-'));
+const floppy = sieve || io ? new Uint8Array(1200 * 1024) : new Uint8Array(input);
+if (sieve || io) {
+    const dir = mkdtempSync(join(tmpdir(), 'worker-boot-'));
     try {
         const boot = join(dir, 'boot.bin');
-        execFileSync('nasm', ['-f', 'bin', '-o', boot, fileURLToPath(new URL('./worker-sieve-boot.asm', import.meta.url))]);
+        execFileSync('nasm', ['-f', 'bin', '-o', boot, fileURLToPath(new URL(io ? './worker-io-boot.asm' : './worker-sieve-boot.asm', import.meta.url))]);
         floppy.set(readFileSync(boot));
         floppy.set(input, 512);
     } finally {
@@ -98,7 +101,15 @@ try {
     runner.resume();
     const bootSectorMs = performance.now() - start;
     assert.equal((await runner.snapshotAtaMaster()).refused?.code, 'snapshot-not-paused');
-    if (sieve) {
+    if (io) {
+        const read = () => window.__benchTarget.readPhysical(0x500, 10);
+        await until(async () => (await read())[0] === 0xfa);
+        assert.ok(runner.mouseIn({buttons: 1, dx: 2, dy: 4}));
+        assert.ok(runner.mouseIn({buttons: 0, dx: 0, dy: 0}));
+        assert.ok(runner.sendSerial('AT\r'));
+        await until(() => runner.inspect().regs.halted);
+        assert.deepEqual(Array.from(await read()), [0xfa, 0x29, 2, 252, 8, 0, 0, 65, 84, 13]);
+    } else if (sieve) {
         const expected = 'NATIVE386 SIEVE n=8192 passes=20 primes=1028 sum=3908641';
         await until(() => runner.state().serialOutput?.includes(expected) && runner.inspect().regs.halted);
         assert.equal(runner.inspect().regs.protectedMode, true);
@@ -109,10 +120,29 @@ try {
         assert.ok(runner.video()?.rgba?.length);
         assert.ok(runner.mouseIn({dx: 4, dy: -2, buttons: 0}));
         // An unconfigured mouse must never hold up the keyboard.
-        for (const byte of [0x20, 0x17, 0x13, 0x1c]) {
-            assert.ok(runner.keyIn(byte) && runner.keyIn(byte | 128));
-        }
+        const dir = () => {
+            for (const byte of [0x20, 0x17, 0x13, 0x1c]) {
+                assert.ok(runner.keyIn(byte) && runner.keyIn(byte | 128));
+            }
+        };
+        dir();
         await until(async () => /bytes free/i.test(await screen()));
+        // Change only a copy of the known FAT12 image. A second DIR must
+        // read the new root through the guest FDC, without another reset.
+        const replacement = floppy.slice();
+        replacement[39] ^= 1; // new volume serial
+        const root = 15 * 512; // reserved sector and two seven-sector FATs
+        let entry = root;
+        while (entry < root + 224 * 32 && replacement[entry]) entry += 32;
+        assert.ok(entry < root + 224 * 32);
+        replacement.fill(0, entry, entry + 32);
+        replacement.set(new TextEncoder().encode('DISKSWAPTXT'), entry);
+        replacement[entry + 11] = 0x20;
+        assert.ok(await runner.replaceFloppy(new Blob([replacement]), () => true, () => true));
+        assert.equal(runner.state().phase, 'running');
+        dir();
+        await until(async () => /DISKSWAP +TXT/i.test(await screen()));
+        assert.deepEqual(await runner.captureFloppy(), replacement);
     }
     const before = runner.inspect().regs;
     runner.pause();
@@ -124,7 +154,7 @@ try {
     assert.equal(disk.sha256, createHash('sha256').update(hdd).digest('hex'));
     assert.equal(disk.bytes.at(-1), 0xa5);
     const pc = runner.inspect().pc;
-    if (!sieve) {
+    if (!sieve && !io) {
         assert.equal(runner.step('insn'), undefined);
         await until(() => !runner.state().session.stepping);
         assert.ok(runner.state().session.halted);
@@ -132,8 +162,8 @@ try {
     const execution = window.__benchTarget.execution();
     assert.equal(execution.backend, nativeBlocks ? 'wasm' : 'interpreter');
     assert.equal(execution.wasmSteps > 0, sieve && nativeBlocks);
-    const receipt = {execution, bootSectorMs, wallMs: performance.now() - start, pc, afterStep: sieve ? undefined : runner.inspect().pc, ata: true,
-        guestMs: runner.timeMs(), pumps: runner.state().session.pumps, dir: !sieve, sieve};
+    const receipt = {execution, bootSectorMs, wallMs: performance.now() - start, pc, afterStep: sieve || io ? undefined : runner.inspect().pc, ata: true,
+        guestMs: runner.timeMs(), pumps: runner.state().session.pumps, dir: !sieve && !io, changedDisk: !sieve && !io, sieve, io};
     runner.stop();
     assert.equal(runner.state().phase, 'idle');
     await runner.start({paused: true});

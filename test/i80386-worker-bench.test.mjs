@@ -14,7 +14,8 @@ async function fixture (t, respond = () => undefined) {
         calls.push({command, args});
         let data;
         try {
-            const result = await respond(command, args) ?? (command === 'init'
+            const result = await respond(command, args) ?? (command === 'readMemory'
+                ? new Uint8Array(args.length) : command === 'init'
                 ? {keyboard: true, mouse: true}
                 : {status: ['advance', 'resume'].includes(command) ? 'running' : 'halted',
                     timeNs: 123n, acceptedInputs: args?.inputs?.length ?? 0, registers: {pc: 42}});
@@ -145,4 +146,170 @@ test('immediately removed breakpoints cannot trap the next frame', async t => {
     f.session.pump();
     await drain();
     assert.equal(f.calls.at(-1).command, 'advance');
+});
+
+const image = () => new Blob([new Uint8Array(360 * 1024)]);
+const current = () => true;
+test('swapping A: halts at a frame boundary, installs the image and resumes', async t => {
+    const held = Promise.withResolvers();
+    const f = await fixture(t, command => {
+        if (command === 'advance') return held.promise;
+        if (command === 'pause') return {status: 'halted', haltReason: {cause: 'pause'}};
+    });
+    f.session.start();
+    f.session.pump();
+    await drain();
+    const swap = f.adapter.replaceFloppy(image(), current);
+    await drain();
+    assert.equal(f.calls.at(-1).command, 'advance');
+    held.resolve({status: 'running', acceptedInputs: 0});
+    assert.ok(await swap);
+    await drain();
+    const commands = f.calls.map(c => c.command);
+    assert.ok(commands.indexOf('advance') < commands.indexOf('pause'));
+    assert.deepEqual(commands.slice(-2), ['replaceFloppy', 'resume']);
+    assert.equal(f.calls.at(-2).args.bytes.length, 360 * 1024);
+    assert.equal(f.session.state().intent, 'running');
+    assert.equal(f.changes.length, 0);
+});
+
+test('a guest write needs confirmation and a cancelled swap keeps the original disk', async t => {
+    const f = await fixture(t, command => command === 'snapshot' ?
+        {status: 'halted', floppyWriteRevision: 3} : undefined);
+    f.session.start();
+    f.session.pause();
+    let asked = 0;
+    assert.equal(await f.adapter.replaceFloppy(image(), current, () => { asked++; return false; }), false);
+    assert.equal(asked, 1);
+    assert.equal(f.calls.some(c => c.command === 'replaceFloppy'), false);
+    assert.ok(await f.adapter.replaceFloppy(image(), current, () => true));
+    assert.equal(f.session.state().intent, 'paused');
+    assert.equal(f.calls.at(-1).command, 'replaceFloppy');
+});
+
+test('incorrect size and truncated files are rejected before interrupting the guest', async t => {
+    const f = await fixture(t);
+    f.session.start();
+    await assert.rejects(f.adapter.replaceFloppy({size: 12, arrayBuffer: assert.fail}, current), /KiB/);
+    await assert.rejects(f.adapter.replaceFloppy({size: 360 * 1024, arrayBuffer: () => new ArrayBuffer(1)}, current),
+        /Incomplete/);
+    assert.equal(f.calls.at(-1).command, 'resume');
+});
+
+test('PC reset, stop or console replacement invalidates a delayed file read', async t => {
+    const f = await fixture(t);
+    for (const action of ['reset', 'stop', 'detach']) {
+        const read = Promise.withResolvers();
+        let mounted = true;
+        f.session.start();
+        const swap = f.adapter.replaceFloppy({size: 360 * 1024, arrayBuffer: () => read.promise}, () => mounted);
+        if (action === 'reset') f.target.reset();
+        if (action === 'stop') f.session.stop();
+        if (action === 'detach') mounted = false;
+        read.resolve(new ArrayBuffer(360 * 1024));
+        assert.equal(await swap, false);
+    }
+    await drain();
+    assert.ok(!f.calls.some(c => c.command === 'replaceFloppy'));
+});
+
+test('FDC refusal leaves the guest usable and never ejects the current disk', async t => {
+    const f = await fixture(t, command => {
+        if (command === 'replaceFloppy') throw new Error('drive busy');
+    });
+    f.session.start();
+    await assert.rejects(f.adapter.replaceFloppy(image(), current), /drive busy/);
+    await drain();
+    assert.deepEqual(f.errors, []);
+    assert.ok(!f.calls.some(c => c.command === 'ejectFloppy'));
+    assert.equal(f.calls.at(-1).command, 'resume');
+    assert.equal(f.session.pump(), 'ran');
+});
+
+test('a busy mouse packet reserves a slot and cannot absorb new movement while in flight', async t => {
+    const reply = Promise.withResolvers();
+    const f = await fixture(t, command => command === 'mouse' ? reply.promise : undefined);
+    f.session.start();
+    const send = (buttons, dx) => f.adapter.mouseIn({buttons, dx, dy: 0});
+    assert.ok(send(1, 5));
+    f.session.pump();
+    await drain();
+    for (let i = 0; i < 31; i++) assert.ok(send(1 - i % 2, 1));
+    assert.equal(send(0, 1), false);
+    reply.resolve('busy');
+    await drain();
+    f.session.pump();
+    await drain();
+    assert.deepEqual(f.calls.filter(c => c.command === 'mouse').map(c => c.args.dx), [5, 5]);
+});
+
+test('step waits for a pending breakpoint removal and reports the in-flight instruction', async t => {
+    const held = Promise.withResolvers();
+    const f = await fixture(t, command => command === 'setBreakpoint' ? held.promise : undefined);
+    f.session.start();
+    f.session.pause();
+    await drain();
+    f.target.clearBreakpoint(f.target.setBreakpoint({kind: 'code', addr: 9}));
+    f.session.step('insn');
+    assert.equal(f.session.state().halted, false);
+    assert.equal(f.session.state().stepping, true);
+    held.resolve(5);
+    await drain();
+    assert.deepEqual(f.calls.slice(-2).map(c => c.command), ['clearBreakpoint', 'stepInstruction']);
+    assert.equal(f.session.state().halted, true);
+    assert.equal(f.session.state().stepping, false);
+});
+
+test('stop cancels an instruction delayed by breakpoint removal', async t => {
+    const held = Promise.withResolvers();
+    const f = await fixture(t, command => command === 'setBreakpoint' ? held.promise : undefined);
+    f.session.start();
+    f.session.pause();
+    await drain();
+    f.target.clearBreakpoint(f.target.setBreakpoint({kind: 'code', addr: 9}));
+    f.session.step('insn');
+    f.session.stop();
+    held.resolve(5);
+    await drain();
+    assert.ok(!f.calls.some(c => c.command === 'stepInstruction'));
+});
+
+test('reset invalidates a pending ATA export and clears stale CPU counters', async t => {
+    const copy = Promise.withResolvers();
+    const f = await fixture(t, command => command === 'snapshotAtaMaster' ? copy.promise : undefined);
+    f.session.start();
+    f.session.pause();
+    await drain();
+    const disk = f.target.snapshotAtaMaster();
+    await drain();
+    f.target.reset();
+    assert.equal(f.target.timeNs(), 0n);
+    assert.equal(f.target.regs().pc, undefined);
+    copy.resolve({bytes: Uint8Array.of(1)});
+    assert.equal((await disk).refused.code, 'snapshot-stale-session');
+});
+
+test('invalid serial input cannot poison the worker or leak from Stop into restart', async t => {
+    const f = await fixture(t, command => command === 'serial' ? true : undefined);
+    assert.equal(f.adapter.sendSerial(65), false);
+    f.session.start();
+    for (const value of [-1, 256, 'A', undefined, 0.1]) assert.equal(f.adapter.sendSerial(value), false);
+    assert.ok(f.adapter.sendSerial(0));
+    f.session.pump();
+    await drain();
+    assert.deepEqual(f.calls.filter(c => c.command === 'serial').map(c => c.args.byte), [0]);
+});
+
+test('a paused BIOS with the motor timer active cannot change disks', async t => {
+    const f = await fixture(t, (command, args) => {
+        if (command === 'readMemory') {
+            assert.deepEqual(args, {address: 0x440, length: 1});
+            return Uint8Array.of(12);
+        }
+    });
+    f.session.start();
+    f.session.pause();
+    await assert.rejects(f.adapter.replaceFloppy(image(), current), /busy/);
+    assert.equal(f.session.state().intent, 'paused');
+    assert.ok(!f.calls.some(c => c.command === 'replaceFloppy'));
 });

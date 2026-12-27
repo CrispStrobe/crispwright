@@ -770,6 +770,7 @@ class DebugPanel extends React.Component {
                 mouseInFn: typeof runner.mouseIn === 'function' ? event => runner.mouseIn(event) : null,
                 captureSpectrumSnapshot: spectrum && runner.captureSpectrumSnapshot,
                 captureFloppy,
+                replaceFloppy: runner.replaceFloppy,
                 captureDisk: declaredScreen?.config?.minixNativeCc === true && this._supportsHddDownload(runner)
                     ? () => captureMinixCompilerDisk(runner) : null,
                 cpmDrive: diskActions,

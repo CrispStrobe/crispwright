@@ -12,10 +12,13 @@ export async function createWorkerBench (options, {signal, worker, onError, now 
     let intent = 'stopped', stepping = false, speed = 1, pumps = 0;
     let frame = null, registers = {}, timeNs = 0n, why = null;
     let pending = null, previousTime = null, sampledAt = -Infinity;
-    let generation = 0, execution = null, clearing = 0;
+    let generation = 0, execution = null, control = 0, swapping = false;
+    const removals = new Set();
+    let sendingMouse = null;
     const pointer = [];
     const serial = [];
-    const state = () => ({intent, stepping, speed, pumps, halted: intent === 'paused', why});
+    const state = () => ({intent: stepping ? 'running' : intent, stepping, speed, pumps,
+        halted: intent === 'paused' && !stepping, why});
     const live = () => !closed && !signal?.aborted;
     const session = createI80386WorkerSession(pc, {
         maxFrameNs: I80386_MAX_FRAME_NS,
@@ -26,6 +29,10 @@ export async function createWorkerBench (options, {signal, worker, onError, now 
             if (update.registers) registers = update.registers;
             timeNs = update.timeNs;
             if (update.serial) for (const byte of update.serial) serialSink?.(byte);
+            // A disk change briefly halts the worker without pausing the UI.
+            // A real breakpoint or an explicit Pause still belongs to the user.
+            if (swapping && intent === 'running' &&
+                (!update.haltReason || update.haltReason.cause === 'pause')) return;
             if (update.status === 'halted' && intent !== 'stopped') {
                 why = update.haltReason;
                 intent = 'paused';
@@ -37,6 +44,7 @@ export async function createWorkerBench (options, {signal, worker, onError, now 
     function close () {
         if (closed) return;
         closed = true;
+        control++;
         generation++;
         intent = 'stopped';
         pointer.length = serial.length = 0;
@@ -63,7 +71,7 @@ export async function createWorkerBench (options, {signal, worker, onError, now 
             !Number.isInteger(buttons) || buttons < 0 || buttons > 7) return false;
         const tail = pointer.at(-1);
         const limit = n => Math.max(-255, Math.min(255, n));
-        if (tail && tail.buttons === buttons) {
+        if (tail && tail !== sendingMouse && tail.buttons === buttons) {
             tail.dx = limit(tail.dx + dx);
             tail.dy = limit(tail.dy + dy);
         } else {
@@ -76,10 +84,13 @@ export async function createWorkerBench (options, {signal, worker, onError, now 
         if (serial.length && await session.sendSerial(serial[0]) && token === generation) serial.shift();
         if (!live() || token !== generation || intent !== 'running') return;
         if (pointer.length) {
-            const packet = pointer.shift();
-            const result = await session.sendMouse(packet, {reportBusy: true});
+            // Reserve the slot until the device answers. New motion must
+            // neither mutate an in-flight packet nor steal its retry slot.
+            sendingMouse = pointer[0];
+            const result = await session.sendMouse(sendingMouse, {reportBusy: true});
+            sendingMouse = null;
             if (token !== generation || !live()) return;
-            if (result === 'busy') pointer.unshift(packet);
+            if (result !== 'busy') pointer.shift();
         }
         if (intent !== 'running' || !live() || token !== generation) return;
         const elapsed = previousTime === null ? 1000 / 60 : time - previousTime;
@@ -91,6 +102,7 @@ export async function createWorkerBench (options, {signal, worker, onError, now 
     }
     function resume () {
         if (!live()) return;
+        control++;
         previousTime = null;
         intent = 'running';
         stepping = false;
@@ -99,21 +111,35 @@ export async function createWorkerBench (options, {signal, worker, onError, now 
     }
     function reset () {
         if (!live()) return;
+        control++;
         generation++;
         pointer.length = serial.length = 0;
         previousTime = null;
         sampledAt = -Infinity;
-        why = frame = null;
+        why = frame = execution = null;
+        registers = {};
+        timeNs = 0n;
         stepping = false;
         session.reset().catch(fail);
         if (intent === 'running') resume();
         else if (intent === 'paused') session.pause().catch(fail);
     }
+    // FreeDOS can reuse a cached directory after a rapid swap, even
+    // while DIR reports the new volume serial. The AT BIOS keeps the
+    // drive motor countdown in the BIOS data area at 0040:0040.
+    const motorActive = async () => {
+        const timer = await session.readMemory(0x440, 1);
+        if (live() && timer?.length !== 1) throw new Error('Cannot read the AT drive timer.');
+        return timer?.[0] > 0;
+    };
+    const driveBusy = 'Drive A is busy. Let the guest finish using the disk first.';
     const debugSession = {
         state, destroy: close, start: resume, resume,
         setSpeed (rate) { speed = rate; },
         pause () {
-            if (!live() || intent !== 'running') return;
+            if (!live() || (intent !== 'running' && !stepping)) return;
+            control++;
+            stepping = false;
             intent = 'paused';
             session.pause().catch(fail);
         },
@@ -125,13 +151,18 @@ export async function createWorkerBench (options, {signal, worker, onError, now 
             if (!live() || intent !== 'paused' || stepping || kind !== 'insn') {
                 return {unsupported: 'Pause the PC before stepping one instruction.'};
             }
+            const turn = ++control;
             stepping = true;
             why = null;
-            session.stepInstruction().catch(fail);
+            const step = () => {
+                if (live() && turn === control) return session.stepInstruction();
+            };
+            // A delayed removal must precede stepping just as it precedes Run.
+            (removals.size ? Promise.all(removals).then(step) : step()).catch(fail);
         },
         pump () {
             if (!live() || intent !== 'running') return 'idle';
-            if (!pending && !clearing && speed > 0) {
+            if (!pending && !removals.size && !swapping && speed > 0) {
                 pending = advance(now(), generation).catch(fail).finally(() => { pending = null; });
             }
             return 'ran';
@@ -151,7 +182,14 @@ export async function createWorkerBench (options, {signal, worker, onError, now 
             recording: [], spaces: {}, keys: pc.inputCapabilities.keyboard ? ['scancode'] : []}),
         regs: () => registers, timeNs: () => timeNs, video: () => frame, reset,
         keyIn: byte => live() && intent !== 'stopped' && session.keyIn(byte),
-        snapshotAtaMaster: session.snapshotAtaMaster,
+        async snapshotAtaMaster () {
+            const token = generation;
+            const result = await session.snapshotAtaMaster();
+            if (!live() || token !== generation) {
+                return {refused: {code: 'snapshot-stale-session', reason: 'The PC was reset during disk export.'}};
+            }
+            return result;
+        },
         readMem: () => ({unsupported: 'Live memory inspection requires the main-thread debugger.'}),
         writeMem: () => ({refused: 'Worker memory edits are unavailable.'}),
         setBreakpoint (spec) {
@@ -172,9 +210,9 @@ export async function createWorkerBench (options, {signal, worker, onError, now 
             breakpoints.delete(handle);
             // Installation can still be waiting on a worker reply. Don't
             // queue the next advance ahead of the corresponding removal.
-            clearing++;
-            installed.then(id => live() && session.clearBreakpoint(id)).catch(fail)
-                .finally(() => { clearing--; });
+            const removal = installed.then(id => live() && session.clearBreakpoint(id));
+            removals.add(removal);
+            removal.catch(fail).finally(() => removals.delete(removal));
         }
     };
     return {
@@ -183,9 +221,47 @@ export async function createWorkerBench (options, {signal, worker, onError, now 
             mouseIn,
             onSerial (sink) { serialSink = sink; },
             sendSerial (byte) {
-                if (!live() || serial.length >= 4096) return false;
+                if (!live() || intent === 'stopped' || serial.length >= 4096 ||
+                    !Number.isInteger(byte) || byte < 0 || byte > 255) return false;
                 serial.push(byte);
                 return true;
+            },
+            // Read first, then pause between frames for the disk change.
+            // Never eject before insertion succeeds. The Board checks the FDC
+            // again and refuses replacement during a controller transfer.
+            async replaceFloppy (file, isCurrent, confirmDiscard) {
+                const turn = control;
+                const current = () => live() && turn === control && isCurrent();
+                if (!current() || intent === 'stopped' || stepping || swapping) {
+                    throw new Error('Wait for the PC to be running or paused before changing disks.');
+                }
+                if (![360, 1200, 1440].includes(file.size / 1024)) {
+                    throw new Error('Choose a 360, 1200 or 1440 KiB floppy image.');
+                }
+                const bytes = new Uint8Array(await file.arrayBuffer());
+                if (bytes.length !== file.size) throw new Error('Incomplete floppy image.');
+                const deadline = now() + 8000;
+                while (current() && !swapping && intent === 'running' && await motorActive()) {
+                    if (speed === 0 || now() >= deadline) throw new Error(driveBusy);
+                    await new Promise(resolve => setTimeout(resolve, 80));
+                }
+                if (!current() || swapping) return false;
+                swapping = true;
+                try {
+                    await pending;
+                    if (!current()) return false;
+                    const update = intent === 'running' ? await session.pause() : await session.snapshot({video: false});
+                    if (!current() || update?.status !== 'halted') return false;
+                    if (update.floppyWritePending || await motorActive()) throw new Error(driveBusy);
+                    if (!current()) return false;
+                    if (update.floppyWriteRevision && (await confirmDiscard?.()) !== true) return false;
+                    if (!current()) return false;
+                    await session.replaceFloppy(bytes);
+                    return current();
+                } finally {
+                    swapping = false;
+                    if (live() && turn === control && intent === 'running') resume();
+                }
             },
             async captureFloppy () {
                 const token = generation;

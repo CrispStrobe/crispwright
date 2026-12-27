@@ -13,6 +13,14 @@ owns the functional PC and media. It can pause, step one instruction, stop at
 a code address and return a disk copy. Use the regular debugger for synchronous
 memory inspection. ACK runs and wired circuits keep their own execution paths.
 
+When you start with a floppy, Controller offers **Change A:** beside **Save
+image**. Close open files in DOS first. Choose a 360, 1200 or 1440 KiB
+image. The PC waits for the BIOS drive timer, pauses between frames and
+resumes if it was running. If the guest wrote to the disk, choose **Cancel**
+to save a copy before replacing it. Pausing manually while the motor timer
+is active freezes the countdown. Resume and try again. Screen help shows
+the name of the last image inserted in this session.
+
 The worker option separates PC execution from the editor. The independent
 **Native blocks** option applies to eligible paged 32-bit code. It does
 nothing for the 16-bit prompt. Measure actual block counters before attributing
@@ -27,7 +35,16 @@ paging enabled. Run each command again with `--native`.
 ```sh
 node scripts/verify-386-worker.mjs freedos-1200.img
 node scripts/verify-386-worker.mjs SIEVE.BIN --sieve
+node scripts/verify-386-worker.mjs --io
 ```
+
+The FreeDOS check now changes the disk after DIR and verifies both the
+second directory listing and the exported bytes. A new serial number alone
+was insufficient. The guest still showed the old directory if the disk
+changed while its BIOS motor timer was counting down. The standalone
+`--io` check assembles a boot sector with NASM, reads two PS/2 packets
+and three COM1 bytes in the guest and compares the bytes in guest RAM.
+Both checks passed with the interpreter and with native blocks enabled.
 
 With cw-board `50cba17bb65b`, both Sieve runs halted at 0x10144 with
 1,028 primes and sum 3,908,641. One interpreter run took 6.78 seconds.

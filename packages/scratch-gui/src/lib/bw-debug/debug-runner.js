@@ -1766,6 +1766,7 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
         delete runner.terminal;
         delete runner.captureSpectrumSnapshot;
         delete runner.captureFloppy;
+        delete runner.replaceFloppy;
         delete runner.cpmDrive;
         delete runner.captureXv6Filesystem;
         cpmConsoleInput?.clear();
@@ -4805,7 +4806,10 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
             i8086ExecutionResult = result;
             wireMachineBench(result, result.createDebugSession);
             delete runner.loadRom;
-            if (entries.floppy) runner.captureFloppy = result.adapter.captureFloppy;
+            if (entries.floppy) {
+                runner.captureFloppy = result.adapter.captureFloppy;
+                runner.replaceFloppy = result.adapter.replaceFloppy;
+            }
             runner.mouseIn = guardGuestInput(result.adapter.mouseIn);
             setStatus('ready', readyMsg);
             return session;
