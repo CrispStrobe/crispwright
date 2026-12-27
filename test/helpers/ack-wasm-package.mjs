@@ -15,6 +15,8 @@ assert.match(revision, /^[a-f0-9]{40}$/);
 export const ackWasmBundle = candidate ? pathToFileURL(resolve(candidate) + sep) :
     new URL('../../overlay/scratch-gui/static/ack-wasm-cpm/', import.meta.url);
 
-export const ackWasmManifest = await verifyAckPackage(fileURLToPath(ackWasmBundle));
+export const ackWasmManifest = await verifyAckPackage(fileURLToPath(ackWasmBundle), {
+    allowTestOnly: Boolean(candidate)
+});
 assert.equal(ackWasmManifest.source.revision, revision, 'ACK package source revision');
 export const loadAckCompiler = () => import(new URL('ack.mjs', ackWasmBundle).href);
