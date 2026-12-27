@@ -52,3 +52,29 @@ export const trackRotations = (J, api, bodies) => {
         }
     };
 };
+
+// Pair mean effort over the fixed step with the final rate for the power
+// display. For work each impulse uses the rates at its own two endpoints.
+export const jointEffort = (J, entry, constraint, angular, t, dt, sum) => {
+    const off = constraint.GetMotorState() === J.EMotorState_Off;
+    const impulse = sum ? sum.impulse : constraint.GetTotalLambdaMotor();
+    const limitImpulse = sum ? sum.limit : angular ?
+        constraint.GetTotalLambdaRotationLimits() : constraint.GetTotalLambdaPositionLimits();
+    const motor = off ? 0 : impulse / dt;
+    const passive = off ? impulse / dt : 0;
+    const work = sum ? sum.work : impulse * (entry.stepStartVelocity + entry.velocity) / 2;
+    const result = {
+        t, mode: entry.mode, stepSeconds: dt,
+        motorPowerW: motor * entry.velocity,
+        stepStartVelocity: sum ? sum.start : entry.stepStartVelocity,
+        motorWorkJ: off ? 0 : work,
+        ...(angular ? {motorTorqueNm: motor, passiveTorqueNm: passive, limitTorqueNm: limitImpulse / dt,
+            angularVelocityRadS: entry.velocity} : {motorForceN: motor, passiveForceN: passive,
+            limitForceN: limitImpulse / dt, linearVelocityMS: entry.velocity})
+    };
+    if (sum) {
+        result.solverSteps = sum.slices.length;
+        if (!off) result.motorSlices = sum.slices;
+    }
+    return result;
+};

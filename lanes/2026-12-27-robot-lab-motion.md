@@ -12,11 +12,16 @@ All 140 follow-up checks passed, covering work, braking, rollback, older
 packets and the independent Python reader. Dependency scope checks passed.
 
 All 147 LEGO files and 984 dynamic bodies passed the initial mass and
-inertia checks. All five mechanisms met their motion requirements at 200
-and 400 Hz. Four passed the separate rate comparison. The blocked arm's
-impact first met all thresholds at 3,200 versus 6,400 Hz offline.
-Production solver and controller rates remain unchanged. See
-[Motion review](../docs/ROBOT-LAB-MOTION.md) for reproduction and limits.
+inertia checks. The expanded suite passed all 165 checks, including
+the impulse history across worker redo and rollback. The suites overlap.
+
+All five standard mechanisms pass the strict 200 versus 400 Hz checks.
+Fixed-axis gear trains can now take smaller internal steps against
+stationary stops. Motor work includes every impulse while the controller
+and observation clocks retain their timing. In a separate sweep all 16
+cases stopped correctly. Two first met the numerical thresholds at finer
+rates. See [Motion review](../docs/ROBOT-LAB-MOTION.md) for reproduction,
+the additional computation during contact and the remaining limitations.
 
 A fresh integrated GUI build preserved all 957 SDK assets and 22 projects.
 All seven CAD Chromium variants, the complete Quasar cycle and document

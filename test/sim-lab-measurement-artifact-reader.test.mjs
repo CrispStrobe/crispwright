@@ -81,7 +81,8 @@ test('dynamics reader recomputes motor work from signed rates and still reads po
     const auditWork = report => spawnSync(python, ['-B', '-c',
         "import sys,json,runpy\naudit = runpy.run_path('scripts/read-sim-lab-dynamics-artifact.py')['audit_precision']\naudit(json.load(sys.stdin))"],
     {input: JSON.stringify(report), encoding: 'utf8'});
-    for (const legacy of [false, true]) {
+    for (const variant of ['single', 'split', 'legacy']) {
+        const legacy = variant === 'legacy';
         const analysis = createPrecisionAnalysis(selection);
         const samples = [-1, 1, -1, 1].map((coordinate, i) => ({
             t: (i + 1) * 0.005, stepSeconds: 0.005, joints: [{
@@ -89,6 +90,12 @@ test('dynamics reader recomputes motor work from signed rates and still reads po
                 ...(legacy ? {} : {effort: 1, startRate: -1, endRate: 2, workJ: 0.0025})
             }]
         }));
+        if (variant === 'split') {
+            // Different efforts across the two solves make net work distinct
+            // from the whole interval's mean effort times mean velocity.
+            for (const sample of samples) Object.assign(sample.joints[0],
+                {motorSlices: [[0.001, 1], [0.004, 2]], workJ: 0.006});
+        }
         const packet = {revision: 1, overflow: false, samples};
         analysis.accept(packet);
         const report = {selection, packets: [packet], result: analysis.snapshot()};
@@ -96,6 +103,7 @@ test('dynamics reader recomputes motor work from signed rates and still reads po
         assert.equal(ok.status, 0, ok.stderr);
         const first = samples[0].joints[0];
         if (legacy) first.workJ = 0.01;
+        else if (variant === 'split') first.motorSlices[0][1] = 0;
         else first.startRate = 1;
         assert.match(auditWork(report).stderr, legacy ? /unexpected motor work inputs/ : /motor work mismatch/);
     }

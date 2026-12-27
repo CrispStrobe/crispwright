@@ -248,7 +248,12 @@ when a motor stops in one step and the final power reading is zero. Older
 packets with only power use that value times the step duration. A change of
 method within a recording invalidates the interval. The independent Python
 reader checks the declared method. It recomputes power and work from recorded
-effort, starting and ending rates and step duration for new recordings. These
+effort, starting and ending rates and step duration for new recordings.
+During a [fixed-axis gear impact](ROBOT-LAB-MOTION.md#how-gear-impacts-are-resolved),
+each recorded step can also contain up to 32 pairs of motor impulse and
+ending angular speed. The reader checks their sum against mean torque,
+checks the final rate and integrates each pair separately. The displayed
+power uses the fixed-step mean effort and the final velocity. These
 analyses consume only accepted worker batches, after retry decisions and hub
 replay. Changing selection, mode or threshold starts a new analytical interval;
 reopening a project does not automatically arm analysis. Packet overflow,

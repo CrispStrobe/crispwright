@@ -24,16 +24,24 @@ test('same 5 ms controller, loaded and free runs at 200 and 400 Hz', async () =>
     const rows = await study(['free','stop','gearbox','excavator','crane']);
     for (const {name,motionPassed,runs,comparison,converged,checks,deltaWorkJ} of rows) {
         assert.ok(motionPassed,JSON.stringify({name,runs}));
-        if (name !== 'stop') assert.ok(converged,name);
+        assert.ok(converged,JSON.stringify({name,checks,comparison}));
+        if (name === 'stop') {
+            for (const r of runs) {
+                assert.ok(r.peakSubsteps > 1 && r.peakSubsteps <= 32);
+                assert.ok(r.solverSteps < r.stepHz * 8, 'less than twice the four-second free-running cost in steps');
+                assert.ok(Math.abs(r.speedDps) < 0.01 && r.slipDeg < 0.01);
+                assert.ok(Math.abs(r.outputDeg + 13.261) < 0.05);
+            }
+        }
         if (name === 'gearbox') {
             assert.ok(checks.work && Math.abs(deltaWorkJ) < 0.000005);
             // The original end-rate estimate is still available for diagnosis.
             assert.ok(runs.every(r => Number.isFinite(r.endStepWorkJ)));
         }
         assert.ok(comparison.compared > 10 && comparison.signDisagreements === 0,name);
-        assert.ok(comparison.peakDeltaDeg < (name === 'stop' ? 6 : 1),name);
+        assert.ok(comparison.peakDeltaDeg < 1,name);
         for (const r of runs) {
-            assert.ok(r.peakNm > 0 && r.driftMm < 0.1 && r.slipDeg < (name === 'stop' ? 2 : 0.5),name);
+            assert.ok(r.peakNm > 0 && r.driftMm < 0.1 && r.slipDeg < 0.5,name);
             if (name === 'crane') assert.ok(r.peakLiftMm > 10);
             if (name === 'free') assert.ok(Math.abs(r.speedDps - 300) < 1);
             if (name === 'excavator') assert.ok(r.excursionDeg > 250 && r.outputDeg < -20);
@@ -65,4 +73,17 @@ test('the statistics drawer renders motion, mass and separate adjustment flags i
         assert.match(markup,locale === 'en' ? /Small inertia repaired/ : /Kleine Trägheit korrigiert/);
         assert.match(markup,locale === 'en' ? /Solver adjustment/ : /Solver-Anpassung/);
     }
+});
+
+test('the uniform-step control still exposes creep under sustained torque', async () => {
+    const [row] = await study(['stop'], [1], 200, {fixed:true,trace:true});
+    assert.ok(row.motionPassed);
+    for (const [i,trace] of row.traces.entries()) {
+        assert.equal(trace.length, 800);
+        assert.equal(trace.at(-1).workJ, row.runs[i].workJ);
+        assert.ok(trace.every(t => Number.isFinite(t.speedDps)));
+    }
+    assert.ok(row.runs.every(r => r.solverSteps === 4*r.stepHz && r.peakSubsteps === 1));
+    assert.equal(row.converged, false);
+    assert.equal(row.checks.work, false);
 });

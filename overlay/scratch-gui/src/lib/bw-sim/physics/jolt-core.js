@@ -32,7 +32,8 @@
 // way in metres (velocity / position / coast / brake / hold), force limited.
 // Per-step JavaScript state is in the state registry (state-registry.js).
 
-import {checkTransfer, trackRotations} from './motion-precision.js';
+import {fixedGearContacts, gearImpactSchedule} from './gear-impact.js';
+import {checkTransfer, jointEffort, trackRotations} from './motion-precision.js';
 import {internalEdgeRemovalPlan, requireInternalEdgeRemovalAPI, configureInternalEdgeRemovalPairs, disposeInternalEdgeRemovalSetup} from './internal-edge-pairs.js';
 import { validateCompiledMechanism, upgradeMechanismV1, colliderVolume } from '../contracts.js';
 import { BUILTIN_KINDS } from '../kinds/index.js';
@@ -393,6 +394,7 @@ export const createPhysicsCore = (J, compiled, { stepHz = 120, recordContacts = 
     /** joint id -> its actuator (CompiledMechanism v2): the motorised hinges */
     const actuatorOf = new Map(mechanism.actuators.map(a => [a.joint, a]));
     const dtFixed = 1 / stepHz;
+    const impactPlan = fixedGearContacts(mechanism, experiments);
     // A lightest weight for the solver (an experiment only: bodies weigh what their parts weigh; see lightLinks below).
     const massFloorKg = experiments.massFloorKg ?? 0;
     // Joints holding a light body against a far heavier one solve with more iterations (mechanism.solver.lightLinks,
@@ -469,7 +471,8 @@ export const createPhysicsCore = (J, compiled, { stepHz = 120, recordContacts = 
         ps.mDeterministicSimulation = true;
         // Speed experiments (A/B, docs/ROBOT-LAB-REAL-MODELS.md): off unless asked for.
         ps.mAllowSleeping = Boolean(experiments.sleeping);
-        if (typeof ps.mUseBodyPairContactCache !== 'undefined') ps.mUseBodyPairContactCache = Boolean(experiments.contactCache);
+        // Reusing a resting contact prevents slow slip under sustained gear torque.
+        if (typeof ps.mUseBodyPairContactCache !== 'undefined') ps.mUseBodyPairContactCache = Boolean(impactPlan || experiments.contactCache);
         if (experiments.velocitySteps) ps.mNumVelocitySteps = experiments.velocitySteps;
         if (experiments.positionSteps) ps.mNumPositionSteps = experiments.positionSteps;
         // Jolt's defaults are tuned for metre-scale game worlds (2 cm speculative contacts,
@@ -1501,8 +1504,9 @@ export const createPhysicsCore = (J, compiled, { stepHz = 120, recordContacts = 
      * on a light shaft was cut off there (measured: a 4e-6 kg·m² wheel stopped at 3.7 rad/s
      * whatever the torque).
      */
-    const applyHingeTorque = entry => {
-        const k = entry.damping / (2 * dtFixed);
+    const applyHingeTorque = (entry, dt) => {
+        const k = entry.damping / (2 * dt);
+        if (impactPlan) entry.hinge.GetMotorSettings().mSpringSettings.mStiffness = k;
         const offset = clamp(entry.driveTorque / k, -3, 3);
         entry.hinge.SetTargetAngle(normalizeAngle(entry.hinge.GetCurrentAngle() + offset));
     };
@@ -1661,6 +1665,8 @@ export const createPhysicsCore = (J, compiled, { stepHz = 120, recordContacts = 
     // constraint's motor state and targets, not its MotorSettings or friction).
     // Couplings with per-step logic register here too (core.registerState).
     const stateRegistry = createStateRegistry();
+    const impact = impactPlan && gearImpactSchedule(impactPlan, bodyMap, hingeMap, physicsSystem);
+    if (impact) stateRegistry.register('gear-impact', impact);
     stateRegistry.register('joint-dynamics', {
         save: () => copyDynamics(dynamics),
         restore: value => { dynamics = Object.assign(Object.create(null), copyDynamics(value)); }
@@ -1933,7 +1939,7 @@ export const createPhysicsCore = (J, compiled, { stepHz = 120, recordContacts = 
                     entry.hinge.SetTargetAngularVelocity(desired);
                     if (entry.hinge.GetMotorState() !== J.EMotorState_Velocity) entry.hinge.SetMotorState(J.EMotorState_Velocity);
                 }
-                for (const [, entry] of hingeMap) if (entry.mode === 'torque') applyHingeTorque(entry);
+                if (!impact) for (const entry of hingeMap.values()) if (entry.mode === 'torque') applyHingeTorque(entry, dtFixed);
                 for (const [, entry] of sliderMap) if (entry.mode === 'position') {
                     const err = entry.target - entry.position;
                     const lim = entry.targetSpeed !== null && entry.targetSpeed !== undefined ? entry.targetSpeed : entry.maxSpeed;
@@ -1948,39 +1954,43 @@ export const createPhysicsCore = (J, compiled, { stepHz = 120, recordContacts = 
                 if (magnets) magnets.beforeStep();
                 if (dogClutches.length) applyDogClutches();
                 if (rolling) rolling.apply();
-                // Re-base every mesh's phase on its hinges' angles now (see the gears' header comment).
-                for (const m of meshes) m.constraint.SetConstraints(m.hinge1, m.hinge2);
-                rotations?.capture();
-                const sweepIDs = floorRiskBodies();
-                if (sweepIDs.length) {
-                    withFloorSweeps(sweepIDs, (id, quality) => bodyInterface.SetMotionQuality(id, quality),
-                        J.EMotionQuality_Discrete, J.EMotionQuality_LinearCast,
-                        () => joltInterface.Step(dtFixed, experiments.collisionSteps || 1));
-                } else joltInterface.Step(dtFixed, experiments.collisionSteps || 1);
-                rotations?.finish(dtFixed);
+                // Keep one controller tick, observer record and clock increment.
+                // Integrate every native impulse, including the first one on impact.
+                const count = impact ? impact.next() : 1;
+                const sliceDt = dtFixed / count;
+                const totals = count > 1 ? new Map() : null;
+                if (totals) for (const [id, e] of hingeMap) {
+                    totals.set(id, {start: e.velocity, impulse: 0, limit: 0, work: 0, slices: []});
+                }
+                for (let i = 0; i < count; i++) {
+                    if (impact) for (const e of hingeMap.values()) if (e.mode === 'torque') applyHingeTorque(e, sliceDt);
+                    // Re-base every mesh's phase on its hinges' angles now (see the gears' header comment).
+                    for (const m of meshes) m.constraint.SetConstraints(m.hinge1, m.hinge2);
+                    rotations?.capture();
+                    const sweepIDs = floorRiskBodies();
+                    if (sweepIDs.length) {
+                        withFloorSweeps(sweepIDs, (id, quality) => bodyInterface.SetMotionQuality(id, quality),
+                            J.EMotionQuality_Discrete, J.EMotionQuality_LinearCast,
+                            () => joltInterface.Step(sliceDt, experiments.collisionSteps || 1));
+                    } else joltInterface.Step(sliceDt, experiments.collisionSteps || 1);
+                    rotations?.finish(sliceDt);
+                    updateJointStates();
+                    if (totals) for (const [id, e] of hingeMap) {
+                        const sum = totals.get(id), impulse = e.hinge.GetTotalLambdaMotor();
+                        sum.impulse += impulse;
+                        sum.limit += e.hinge.GetTotalLambdaRotationLimits();
+                        sum.work += impulse * (e.stepStartVelocity + e.velocity) / 2;
+                        sum.slices.push([impulse, e.velocity]);
+                    }
+                }
                 timeSteps += 1;
                 acc -= dtFixed;
                 if (acc < 0 && acc > -1e-12) acc = 0;
-                updateJointStates();
                 // Impulses and rates belong to this completed fixed step, never a later command.
-                const capture = (id, entry, constraint, angular) => {
-                    const impulse = constraint.GetTotalLambdaMotor();
-                    const off = constraint.GetMotorState() === J.EMotorState_Off;
-                    const motor = off ? 0 : impulse / dtFixed;
-                    const passive = off ? impulse / dtFixed : 0;
-                    const limit = (angular ? constraint.GetTotalLambdaRotationLimits() : constraint.GetTotalLambdaPositionLimits()) / dtFixed;
-                    dynamics[id] = {t: timeSteps * dtFixed, mode: entry.mode, stepSeconds: dtFixed,
-                        // Keep instantaneous power at the solved rate. For work use the
-                        // motor impulse and mean endpoint rate. For an isolated mass
-                        // this is exactly ΔKE, even when braking to rest in one step.
-                        motorPowerW: motor * entry.velocity,
-                        stepStartVelocity: entry.stepStartVelocity,
-                        motorWorkJ: off ? 0 : impulse * (entry.stepStartVelocity + entry.velocity) / 2,
-                        ...(angular ? {motorTorqueNm: motor, passiveTorqueNm: passive, limitTorqueNm: limit,
-                            angularVelocityRadS: entry.velocity} : {motorForceN: motor, passiveForceN: passive,
-                            limitForceN: limit, linearVelocityMS: entry.velocity})};
-                };
-                for (const [id, e] of hingeMap) capture(id, e, e.hinge, true);
+                const t = timeSteps * dtFixed;
+                for (const [id, e] of hingeMap) {
+                    dynamics[id] = jointEffort(J, e, e.hinge, true, t, dtFixed, totals?.get(id));
+                }
                 // A native rotor's own completed-step state (`0 !BW ROTOR_INERTIA native` only).
                 if (nativeRotor) for (const [id, e] of hingeMap) {
                     if (!(e.rotorInertia > 0)) continue;
@@ -1990,7 +2000,7 @@ export const createPhysicsCore = (J, compiled, { stepHz = 120, recordContacts = 
                     Object.assign(dynamics[id], {rotorImpulseNmS, rotorTorqueNm: rotorImpulseNmS / dtFixed,
                         rotorInertiaKgM2: Jr, rotorAngularVelocityRadS: wr, rotorEnergyJ: 0.5 * Jr * wr * wr});
                 }
-                for (const [id, e] of sliderMap) capture(id, e, e.slider, false);
+                for (const [id, e] of sliderMap) dynamics[id] = jointEffort(J, e, e.slider, false, t, dtFixed);
                 if (fixedStepObservers.size) {
                     deliveringStepObservation = true;
                     try {

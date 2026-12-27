@@ -38,6 +38,7 @@ export const collectFixedObservations = (core, mechanism, selection) => {
                     powerW: current ? dynamics.motorPowerW : null,
                     ...(current && Object.hasOwn(dynamics, 'motorWorkJ') ? {
                         workJ: dynamics.motorWorkJ,
+                        ...(dynamics.motorSlices ? {motorSlices: dynamics.motorSlices} : {}),
                         effort: hinge ? dynamics.motorTorqueNm : dynamics.motorForceN,
                         startRate: dynamics.stepStartVelocity,
                         endRate: hinge ? dynamics.angularVelocityRadS : dynamics.linearVelocityMS

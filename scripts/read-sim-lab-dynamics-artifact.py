@@ -541,10 +541,25 @@ def audit_precision(value):
                     require(all(finite(joint.get(k)) for k in fields), 'precision motor work inputs')
                     work, effort, start, end = [joint[k] for k in fields]
                     require(math.isclose(power, effort * end, abs_tol=1e-12), 'precision motor power mismatch')
-                    product = effort * dt * (start + end) / 2
+                    if 'motorSlices' in joint:
+                        slices = joint['motorSlices']
+                        require(kind == 'hinge' and isinstance(slices, list) and len(slices) in (2, 4, 8, 16, 32),
+                                'precision motor slice count')
+                        impulse_sum, product, rate = 0, 0, start
+                        for pair in slices:
+                            require(isinstance(pair, list) and len(pair) == 2 and all(finite(v) for v in pair),
+                                    'precision motor slice inputs')
+                            impulse, next_rate = pair
+                            product += impulse * (rate + next_rate) / 2
+                            impulse_sum += impulse
+                            rate = next_rate
+                        require(rate == end and math.isclose(impulse_sum, effort * dt, abs_tol=1e-12),
+                                'precision motor slice totals')
+                    else:
+                        product = effort * dt * (start + end) / 2
                     require(math.isclose(work, product, abs_tol=1e-12), 'precision motor work mismatch')
                 else:
-                    require(all(k not in joint for k in fields), 'unexpected motor work inputs in legacy packet')
+                    require('motorSlices' not in joint and all(k not in joint for k in fields), 'unexpected motor work inputs in legacy packet')
                     product = power * dt
                 require(math.isfinite(product), 'precision work overflow')
                 state['work'].append(product)

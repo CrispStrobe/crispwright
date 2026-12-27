@@ -45,9 +45,9 @@ Use a linked checkout with the GUI overlay applied. Run these from the root.
 
 ```sh
 node --import ./scripts/lib/register-gui-scope.mjs scripts/review-robot-lab.mjs > bodies.json
-node --import ./scripts/lib/register-gui-scope.mjs scripts/compare-robot-rates.mjs --floors > rates.json
-node --import ./scripts/lib/register-gui-scope.mjs scripts/compare-robot-rates.mjs --only stop --refine
-node --import ./scripts/lib/register-gui-scope.mjs scripts/compare-robot-rates.mjs --only stop --hz 3200 --strict
+node --import ./scripts/lib/register-gui-scope.mjs scripts/compare-robot-rates.mjs --floors --strict > rates.json
+node --import ./scripts/lib/register-gui-scope.mjs scripts/compare-robot-rates.mjs --only stop --sweep --refine > sweep.json
+node --import ./scripts/lib/register-gui-scope.mjs scripts/compare-robot-rates.mjs --only stop --fixed --refine > fixed.json
 node scripts/verify-sim-lab-browser.mjs --part=ui --ui-only=motion
 node --import ./scripts/lib/register-gui-scope.mjs --test --test-concurrency=1 \
   test/bw-sim-motion-precision.test.mjs test/bw-sim-motion-review.test.mjs \
@@ -70,6 +70,10 @@ sleep, limits, a geared load, impulse and a 100 g weight on a 100 mm lever.
 
 ## Loaded comparisons
 
+Use `--trace` to retain each tick's motor angle in degrees, mean torque in
+N·m, final speed in degrees per second and cumulative work in joules.
+The two traces in each comparison follow the order of the runs.
+
 The virtual hub and control loop run every 5 ms. Only the number of physics
 steps per tick changes. Compare a base rate of 200, 400, 800, 1,600 or
 3,200 Hz against twice that rate. Torque is averaged over each tick.
@@ -88,7 +92,7 @@ observed motor, including the selector on the gearbox.
 | Mechanism | 200 Hz work (mJ) | 400 Hz work (mJ) | Movement | Rate comparison |
 | --- | ---: | ---: | --- | --- |
 | Free arm | 6.362 | 6.363 | 300°/s drive | Pass |
-| Blocked arm | 11.629 | 3.852 | Both stall around 14° | Angle, torque, work and phase differ |
+| Blocked arm | 4.518 | 4.684 | Both stall at 13.26° | Pass |
 | Gearbox | 0.089 | 0.090 | Both select −⅓ and −1 | Pass |
 | Excavator | 17.624 | 16.846 | Slews and reverses | Pass |
 | Crane | 5.949 | 5.951 | Raises load 14.02 and 14.34 mm | Pass |
@@ -104,7 +108,58 @@ comparison also exits with status 2 if any of the following fail.
   whichever is larger.
 * At most 0.1 mm of anchor drift and 0.5° of gear phase error.
 
-Use `--only stop --refine` to investigate the blocked arm offline. After
+## How gear impacts are resolved
+
+The 8T pinion drives a 24T gear and its arm into a box. A sharp tip corner
+49 LDraw units along the arm and 9 across touches the face at 13.261°.
+The original solver kept reporting a stall while the shaft crept forward.
+At 200 Hz, work grew from 5.025 mJ at one second to 11.629 mJ at four.
+Doubling the gear velocity iterations alone still left a 2.51° discrepancy.
+
+For motorized trains with stationary hinge supports, ordinary gear meshes
+and a separate static stop, the core reuses resting contacts. While a shaft
+is moving above 0.1 rad/s and Jolt reports contact with the stop, including
+speculative contact, it doubles the number of native steps per fixed step
+up to 32. After six quiet steps it halves the count at each step until it
+reaches one. Jumping straight from eight steps to one made the arm bounce
+again. This policy excludes mobile frames, rolling resistance, other coupling
+types and native rotors. The ground alone does not activate it.
+The bench clamps the motor housing. The 147 stock LEGO files have no
+such setup as loaded. The catalogue command reports the active policy for
+each file in `fixedGearImpact`.
+
+Each internal step recomputes the motor spring for its own duration, advances
+the gears and records impulse and speed. These impulses contribute to one
+fixed-step effort and work sample. Checkpoints include the ramp and hold
+state. The 5 ms controller, comparison thresholds and gear floors are
+unchanged. The standard four-second arm run used 1,379 native steps at
+200 Hz and 2,737 at 400 Hz. A free arm used 800 and 1,600. Prolonged
+moving contact can cost more. The JSON reports `solverSteps` and
+`peakSubsteps` for each run.
+
+The maximum paired angle difference fell to 0.121°, the mean torque
+difference to 2.41 mN·m and gear phase error below 0.001°. The motor turned
+less than 0.01° during the last second. These are simulation results.
+Agreement at two rates does not establish accuracy on a physical robot.
+
+### Additional contacts
+
+Run `--only stop --sweep --refine` for wall centres 26, 30, 36 and 39 LDraw
+units from the shaft along Z. Each offset uses 120, 240 and 300°/s, plus
+a mirrored stop at −300°/s. All 16 stalled within 2° of the predicted
+contact. Fourteen passed every numerical comparison at 200 versus 400 Hz.
+
+Two impacts occurred near a controller sample. At offset 36 and 300°/s,
+the 305 ms encoder sample caught one motor slowing before the other.
+The next tick differed by 11.28 mN·m. The first passing pair was 800 and
+1,600 Hz. At offset 39 and 120°/s the next tick differed by 55.68 mN·m
+and the work estimates by 0.162 mJ. The first passing pair was 400 and
+800 Hz. Adding `--strict` to this sweep returns status 2.
+
+### Uniform-step control
+
+Use `--only stop --fixed --refine` to reproduce the earlier behaviour
+with contact reuse and adaptive stepping disabled. After
 a production pair passes motion but fails comparison, the script reuses the
 finer run and doubles the rate again until a pair passes or reaches 6,400 Hz.
 All pairs remain in the output and earlier failures still count in `--strict`.
@@ -117,8 +172,7 @@ All pairs remain in the output and earlier failures still count in `--strict`.
 | 1,600 / 3,200 | 0.41 | 8.24 | Work |
 | 3,200 / 6,400 | 0.23 | 4.53 | None |
 
-Treat impact work and peak loads with caution. A passing pair measures
-agreement at those two rates only. The `--floors` option adds half-strength and disabled gear mass and inertia
-floors as offline controls. With both disabled, peak slip against the stop
-at 200 Hz rose from 1.23° to 92.79° and the motor kept turning at 38.4°/s.
-The production settings remain unchanged.
+The `--floors` option adds half-strength and disabled gear mass and inertia
+floors as offline controls. With both disabled, the 400 Hz run missed the
+stall indication and needed 36,474 native steps. These controls are
+excluded from the production verdict.

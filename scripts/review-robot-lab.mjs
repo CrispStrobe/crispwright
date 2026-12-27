@@ -22,7 +22,7 @@ for (const file of files) {
                 massAdjusted:d.massAdjusted,inertiaAdjusted:d.inertiaAdjusted,
                 inertiaRatio:norm(d.inertiaKgM2) / norm(d.colliderInertiaKgM2)};
         });
-        results.push({file,bodies});
+        results.push({file,bodies,fixedGearImpact:core.stateKeys().includes('gear-impact')});
     } finally { core.destroy(); }
 }
 const bodies = results.flatMap(r => r.bodies);

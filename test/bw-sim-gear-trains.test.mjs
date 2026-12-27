@@ -323,3 +323,70 @@ test('P5 §7 through the hub: run_for_degrees(A, 360) turns the 24T −120°', a
     assert.ok(Math.abs(motorDeg - 360) < 3, `motor ended at ${motorDeg}°`);
     assert.ok(relErr(drivenDeg / motorDeg, -1 / 3) <= REL_TOL, `24T turned ${drivenDeg}° for ${motorDeg}°`);
 });
+
+test('fixed gear impacts keep a single clock and replay native impulses after rollback', async () => {
+    const wall = {id:'post', shape:'box', size:[20,23,20].map(v => v*LDU_M), position:[80,72,-30].map(v => v*LDU_M)};
+    const {mech} = compileOnBench('8-24-stalled', {obstacles:[wall]});
+    const core = createPhysicsCore(await loadJolt(), mech, {stepHz:200});
+    const motor = motorHinge(mech).id;
+    const records = [];
+    core.observeFixedSteps(step => {
+        const d = core.jointDynamics(motor);
+        assert.equal(step.t, core.time);
+        assert.equal(step.stepSeconds, 0.005);
+        if (d.motorSlices) {
+            assert.equal(d.solverSteps, d.motorSlices.length);
+            let work = 0, total = 0, start = d.stepStartVelocity;
+            for (const [impulse, end] of d.motorSlices) {
+                work += impulse * (start + end) / 2;
+                total += impulse;
+                start = end;
+            }
+            assert.equal(start, d.angularVelocityRadS);
+            assert.equal(work, d.motorWorkJ);
+            assert.equal(total / step.stepSeconds, d.motorTorqueNm);
+        }
+        records.push(d);
+    });
+    try {
+        core.setRotorInertia(motor, 0.0003);
+        core.setMotor(motor, {mode:'torque', torqueNm:0.03, dampingNmsPerRad:0.006});
+        for (let i=0; i<100 && !records.at(-1)?.motorSlices; i++) core.step(0.005);
+        assert.equal(records.at(-1)?.solverSteps, 2);
+        core.checkpoint();
+        const advance = () => {
+            records.length = 0;
+            core.step(0.4);
+            assert.equal(records.length, 80);
+            assert.ok(records.some(d => d.solverSteps === 32));
+            assert.equal(records.at(-1).solverSteps, undefined, 'settled contact returns to one step');
+            return records.slice();
+        };
+        const before = advance();
+        core.rollback();
+        assert.deepEqual(advance(), before);
+        const angle = core.jointState(motor).angle;
+        core.setMotor(motor, {mode:'torque', torqueNm:-0.03, dampingNmsPerRad:0.006});
+        core.step(0.15);
+        assert.ok(core.jointState(motor).angle < angle - 0.2, 'the arm releases on reversal');
+    } finally { core.destroy(); }
+});
+
+test('worker batches preserve the impact trace across redo, including a reverse drive', async () => {
+    const {createSimRunner} = await import('../overlay/scratch-gui/src/lib/bw-sim/sim-worker-protocol.js');
+    const wall = {id:'post', shape:'box', size:[20,23,20].map(v => v*LDU_M), position:[80,72,30].map(v => v*LDU_M)};
+    const {mech} = compileOnBench('8-24-stalled', {obstacles:[wall]});
+    const motor = motorHinge(mech).id;
+    const runner = createSimRunner({J:await loadJolt(),createPhysicsCore,mechanism:mech,stepMs:5});
+    try {
+        runner.core.setRotorInertia(motor, 0.0003);
+        runner.core.setMotor(motor, {mode:'torque', torqueNm:-0.03, dampingNmsPerRad:0.006});
+        const observation = {revision:1, joints:[motor], contacts:true, screws:false};
+        const batch = {ticks:[400], observation};
+        const first = runner.run(batch);
+        assert.equal(first.observations.samples.length, 80);
+        assert.ok(first.observations.samples.some(s => s.joints[0].motorSlices?.length === 32));
+        assert.deepEqual(runner.run({...batch, redo:true}), first);
+        assert.ok(Math.abs(runner.core.jointState(hingeTurning(mech, 'g24').id).angle * DEG - 13.261) < 0.05);
+    } finally { runner.destroy(); }
+});
