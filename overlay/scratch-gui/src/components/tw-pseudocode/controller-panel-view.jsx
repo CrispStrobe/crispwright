@@ -20,6 +20,7 @@ import ScreenFace from './screen-face.jsx';
 import CodeScreenFace from './code-screen-face.jsx';
 import {LOGIKUS_LAMP_WIDGETS, LOGIKUS_SWITCH_WIDGETS, LOGIKUS_TEST_WIDGET, logikusWidgetBindings} from '../../lib/logikus/controller-bridge.js';
 import SpikePortMonitor from './spike-port-monitor.jsx';
+import {bindWorkstationScreen} from '../../lib/bw-debug/workstation-keys.js';
 import {CONSOLE_6502_CHANGED, isConsoleMonitor, sendConsoleLine} from '../../lib/bw-debug/console-6502.js';
 import {codeDebugSlotRef} from '../../lib/bw-debug/debug-view.js';
 
@@ -1263,9 +1264,15 @@ function useMonitorConsole(runtime, name) {
     return snapshot && snapshot.runtime === runtime && snapshot.name === name ? snapshot.route : null;
 }
 
-function SimpleVgaWidget({widget, route, interactive, locale}) {
+function SimpleVgaWidget({widget, route, interactive, locale, runtime}) {
     const ref = useRef(null);
     const drawing = useRef(null);
+    const partId = widget.binding?.target === 'part' ? widget.binding.partId : null;
+    useEffect(() => {
+        if (interactive && runtime && !route && partId && ref.current) {
+            return bindWorkstationScreen(ref.current, runtime, partId);
+        }
+    }, [interactive, runtime, route, partId]);
     const {rgba, signal, frame} = widget.state;
     const {width, height} = widget.config;
     const hasFrame = signal !== false && isRgbaFrame(width, height, rgba);
@@ -1279,7 +1286,7 @@ function SimpleVgaWidget({widget, route, interactive, locale}) {
         <div data-testid={'bw-ctl-simplevga-' + widget.name}
             data-video-size={hasFrame ? `${widget.config.width}×${widget.config.height}` : undefined}
             style={{position: 'relative', background: '#000', borderRadius: 2, overflow: 'hidden'}}>
-            <canvas ref={ref} style={{display: 'block', width: '100%', height: '100%', objectFit: 'contain',
+            <canvas ref={ref} aria-label={widget.name} style={{display: 'block', width: '100%', height: '100%', objectFit: 'contain',
                 aspectRatio: `${width} / ${height}`, imageRendering: 'pixelated'}} />
             {route ? <MonitorConsole route={route} interactive={interactive} locale={locale} /> :
                 !hasFrame && <span style={{position: 'absolute', inset: 0, display: 'grid',
@@ -1639,7 +1646,7 @@ function WidgetCard({ widget, mode, panel, onRemove, onBindPart, hideBindings, b
             )}
 
             {widget.type === 'simplevga' && (
-                <SimpleVgaWidget locale={locale} widget={widget} route={serialRoute} interactive={mode === 'play'} />
+                <SimpleVgaWidget runtime={videoKind === 'tms9918' ? runtime : null} locale={locale} widget={widget} route={serialRoute} interactive={mode === 'play'} />
             )}
 
             {widget.type === 'audio' && (

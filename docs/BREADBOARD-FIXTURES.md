@@ -26,12 +26,17 @@ loads the seated `circuit.json`, powers it on and runs the lesson. Its
 | `w65c02-music-workstation` | Boot the shipped 1 MHz ROM. Drive active-low inputs at VIA PA0–PA3 and measure the 13-pixel note, port B, and AY PCM. Pressing key 0 produces 440 Hz, key 2 takes priority at 568 Hz, and release restores `$55` and silence. | Move VDP MODE from A0 to A1. Extraction refuses the register selection and names `vdp1.mode`. |
 
 The CALL/RET bench exposes the clocked control store and 74LS193 pointer.
+MUSIC-01 maps ↓/S, ↑/W, →/D and ←/A to active-low PA0–PA3 on the
+focused TMS9918 screen. The ROM and green-flag paths share this mapping.
+An electrical connection or pin drive takes priority over a virtual key.
+The CLI checks both polarities and the return to idle after removal.
+Headless Controller, Scratch VM and ROM tests cover the input path.
+The English and German key-zero hints were corrected in
+[sb3-creator](https://github.com/CrispStrobe/sb3-creator/commit/58bce64cecf12d8189ce40ceae92523501f97ec7)
+and await the next gallery pin update.
+
 The integrated trainer in TTL-03 still needs to demonstrate saving and
-restoring separate return addresses. The music replay drives the VIA pins as
-bench inputs. With the installed Board revision, the attached W65C02 adapter
-samples unconnected PA0–PA3 as low and overrides the Controller's virtual key
-levels. The native ROM observes `$13` on VIA port B and plays 651 Hz with no
-key pressed. Controller keyboard qualification remains open.
+restoring separate return addresses.
 
 ## Installed revisions and freshness
 

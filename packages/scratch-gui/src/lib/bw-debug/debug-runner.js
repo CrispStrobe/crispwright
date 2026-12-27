@@ -41,6 +41,7 @@ import {CALLIOPE_BASIC_TARGET, readCalliopeOutputs} from './calliope-basic-firmw
 import {readMicrobitP0Output} from './microbit-basic-firmware.js';
 import {PYBADGE_UART_SIM} from './pybadge-compile.js';
 import {createBasicStartup, isBundledMicrosoftBasic, microsoftBasicLine} from './basic-startup.js';
+import {workstationKeys} from './workstation-keys.js';
 import {boardAtClockOrigin} from './board-clock-origin.js';
 import {readCpmDriveImage} from '../bw-machines/cpm-drive-image.js';
 import {loadCp1Monitor} from '../cp1-monitor.js';
@@ -707,6 +708,7 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
     let circuitPreparation = null;
     let debugVariablesHover = null;
     let runBoardPublication = null;
+    let workstationInput = null;
     let mediaLaunchSignal = mediaLaunch?.signal || null;
     let mediaLaunchCancelled = false;
     let resolveMediaLaunch = null;
@@ -3498,7 +3500,7 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
             if (error) throw error;
             return false;
         }
-        result.adapter.attachBoard(boardAtClockOrigin(wiredBoard));
+        result.adapter.attachBoard(boardAtClockOrigin(wiredBoard, workstationInput?.readPin));
         board = wiredBoard;
         return true;
     }
@@ -3669,10 +3671,11 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
         const wiringError = wiredCircuitError(wiredBoard, '65C02');
         if (wiringError) throw wiringError;
         if (wiredBoard && db.board !== wiredBoard) throw new Error('The 65C02 circuit changed before boot.');
+        workstationInput = workstationKeys(db.board, targetOpts.config);
         if (db.board && !wiredBoard) {
             // The adapter timestamps each VIA edge. Keep those edges in the
             // circuit clock's epoch when the Designer has already advanced it.
-            targetOpts.board = boardAtClockOrigin(db.board);
+            targetOpts.board = boardAtClockOrigin(db.board, workstationInput?.readPin);
             // Machine targets drive the designer's real board rather than a
             // private BoardImpl, but it is still the runner's active board.
             // Keep the shared runner.board() contract so CircuitTab can bind
@@ -5221,7 +5224,12 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
         if (!checkMediaLaunch() || (runBoardPublication && runBoardUnavailable())) return false;
         const runtime = vm?.runtime;
         if (runtime && board) {
-            const changed = runtime.bwRunBoard !== board;
+            const changed = runtime.bwRunBoard !== board || runtime.bwWorkstationKeys !== (workstationInput || undefined);
+            if (changed) {
+                runtime.bwWorkstationKeys?.setButtons(0);
+                if (workstationInput) runtime.bwWorkstationKeys = workstationInput;
+                else delete runtime.bwWorkstationKeys;
+            }
             runBoardPublication = {runner, board};
             runBoardOwners.set(runtime, runBoardPublication);
             runtime.bwRunBoard = board;
@@ -5235,6 +5243,10 @@ export function createDebugRunner({ vm, compilerUrl = 'https://stc-compiler.verc
         const publication = runtime && runBoardOwners.get(runtime);
         if (publication?.runner !== runner) return;
         runBoardOwners.delete(runtime);
+        if (workstationInput && runtime.bwWorkstationKeys === workstationInput) {
+            workstationInput.setButtons(0);
+            delete runtime.bwWorkstationKeys;
+        }
         if (runtime.bwRunBoard !== publication.board) return;
         runBoardPublication = null;
         delete runtime.bwRunBoard;

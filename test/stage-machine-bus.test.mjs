@@ -195,3 +195,28 @@ function stubBoard (levels) {
         getDeviceState: () => null
     };
 }
+
+test('the shipped green-flag workstation hears Controller input on an otherwise floating VIA', async t => {
+    const {bindWorkstationScreen} = await importSource('src/lib/bw-debug/workstation-keys.js');
+    const board = {...stubBoard({}), nets: [], readPin: () => 0};
+    const canvas = Object.assign(new EventTarget(), {
+        ownerDocument: Object.assign(new EventTarget(), {defaultView: new EventTarget()}),
+        setAttribute () {}, removeAttribute () {}
+    });
+    let bus;
+    const run = await runProgram(program('w65c02-music-workstation'), {
+        circuitBoard: board,
+        prepareRuntime (runtime) {
+            bus = installStageMachineBus(runtime, CLASSES, {onStage (stage) {
+                if (stage) canvas.dispatchEvent(Object.assign(new Event('keydown'), {key: 'ArrowRight'}));
+            }});
+            t.after(bindWorkstationScreen(canvas, runtime, 'vdp1'));
+            t.after(() => bus.dispose());
+        }
+    });
+    assert.deepEqual(run.errors, []);
+    const stage = bus.peek();
+    assert.equal(stage.peripheralState('via').portA & 15, 11);
+    assert.equal(stage.peripheralState('via').portB, 0x12);
+    assert.deepEqual(stage.audioTone().map(voice => voice.on ? voice.hz : 0), [568, 0, 0]);
+});

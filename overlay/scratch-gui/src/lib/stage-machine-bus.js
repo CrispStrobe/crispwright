@@ -26,6 +26,8 @@
  * and drive time themselves.
  */
 
+import {workstationKeys} from './bw-debug/workstation-keys.js';
+
 /** The machine core a DEVICE line selects, or null. */
 export const stageMachineCore = stc => {
     const device = String((stc && stc.device) || '').toLowerCase();
@@ -82,7 +84,8 @@ export const createStageMachine = (stc, classes, {board = null} = {}) => {
     const setPin = (pin, mode, high) => {
         if (board && typeof board.setPin === 'function') board.setPin(pin, mode, high);
     };
-    const readPin = pin => (board && typeof board.readPin === 'function' ? board.readPin(pin) : null);
+    const input = core === '6502' ? workstationKeys(board, config) : null;
+    const readPin = input ? input.readPin : pin => (board && typeof board.readPin === 'function' ? board.readPin(pin) : null);
     let machine;
     if (core === '6502') {
         machine = new classes.M6502Machine(config, {
@@ -134,6 +137,7 @@ export const createStageMachine = (stc, classes, {board = null} = {}) => {
     const advancing = Object.values(machine.chips).filter(c => c && typeof c.advance === 'function');
     return {
         core,
+        input,
         machine,
         serial,
         write: (addr, value) => cpu.write(addr & 0xffff, value & 0xff),
@@ -154,12 +158,16 @@ export const createStageMachine = (stc, classes, {board = null} = {}) => {
             const decl = (config.chips || config.ports || []).find(c => c.kind === kind);
             const chip = decl && machine.chips[decl.name];
             if (!chip) return null;
-            if (kind === 'via') return {portB: chip.orb, portA: chip.ora, ddrB: chip.ddrb, ddrA: chip.ddra};
+            if (kind === 'via') {
+                const portA = ((chip.ora & chip.ddra) | (chip.inA & ~chip.ddra)) & 0xff;
+                return {portB: chip.orb, portA, ddrB: chip.ddrb, ddrA: chip.ddra};
+            }
             if (kind === 'psg8912') return {registers: Array.from(chip.ay ? chip.ay.regs : [])};
             return null;
         },
         /** Give the board's video parts back. */
         detach () {
+            input?.setButtons(0);
             for (const state of videoParts) {
                 if (Object.values(machine.chips).includes(state._video)) state._video = null;
             }
@@ -263,6 +271,7 @@ export const installStageMachineBus = (runtime, classes, opts = {}) => {
             startClock();
             return stage;
         },
+        workstationInput: () => announced ? current?.stage.input : null,
         /** The Stage machine, if one is built, without building one. */
         peek: () => (current ? current.stage : null),
         dispose () {
@@ -279,8 +288,10 @@ export const installStageMachineBus = (runtime, classes, opts = {}) => {
     // A stop silences the clock (and with it the AY); the screen keeps its frame.
     const onStop = () => {
         stopClock();
-        if (current && announced && opts.onStage) opts.onStage(null, {});
+        current?.stage.input?.setButtons(0);
+        const wasAnnounced = announced;
         announced = false;
+        if (current && wasAnnounced && opts.onStage) opts.onStage(null, {});
     };
     if (typeof runtime.on === 'function') {
         runtime.on('PROJECT_START', onStart);

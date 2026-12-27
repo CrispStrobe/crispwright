@@ -21,7 +21,7 @@ test('machine runners publish the real designer board they drive', () => {
 
     for (const [name, body] of [['6502', eater], ['Z80', z80]]) {
         // Through boardAtClockOrigin (af75587eb): the same board, its pin times on the circuit's clock.
-        assert.match(body, /targetOpts\.board = (?:db\.board|boardAtClockOrigin\(db\.board\));/,
+        assert.match(body, /targetOpts\.board = (?:db\.board|boardAtClockOrigin\(db\.board(?:, workstationInput\?\.readPin)?\));/,
             `${name} target must attach the designer board`);
         assert.match(body, /board = db\.board;/,
             `${name} runner.board() must expose that same active board`);

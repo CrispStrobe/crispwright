@@ -1,6 +1,7 @@
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {disconnectTerminal} from './circuit-breadboard-faults.mjs';
+import {workstationKeys} from '../../overlay/scratch-gui/src/lib/bw-debug/workstation-keys.js';
 import {boardAtClockOrigin} from '../../overlay/scratch-gui/src/lib/bw-debug/board-clock-origin.js';
 
 const summarize = checks => ({status: checks.every(check => check.ok) ? 'pass' : 'fail', checks});
@@ -21,8 +22,9 @@ const run6502 = async (bench, circuit, examples, config) => {
         rom = make6502LcdHelloRom(lcd.at);
     }
     const adapter = createM6502Adapter({config: {clockHz: 1_000_000, ...config}, rom});
-    adapter.attachBoard(boardAtClockOrigin(circuit.board));
-    return adapter;
+    const keys = workstationKeys(circuit.board, config);
+    adapter.attachBoard(boardAtClockOrigin(circuit.board, keys?.readPin));
+    return {adapter, keys};
 };
 
 function measureToneHz (samples, sampleRate) {
@@ -35,11 +37,11 @@ function measureToneHz (samples, sampleRate) {
     return Math.round((edges.length - 1) * sampleRate / (edges.at(-1) - edges[0]));
 }
 
-function checkMusicWorkstation (circuit, adapter) {
+function checkMusicWorkstation (circuit, adapter, keys) {
     const {board} = circuit;
     const {machine} = adapter;
     const {via1, vdp1} = machine.chips;
-    if (!via1 || !vdp1 || !machine.canRenderAudio()) {
+    if (!keys || !via1 || !vdp1 || !machine.canRenderAudio()) {
         throw new Error('Music workstation requires the decoded VIA, VDP and AY audio');
     }
     const checks = [];
@@ -54,9 +56,7 @@ function checkMusicWorkstation (circuit, adapter) {
         ['release all keys', 0, 0x55, 0]
     ];
     for (const [label, mask, portB, hz] of cases) {
-        // Stimulate the VIA terminals electrically. The board remains the
-        // source of truth for the adapter's input levels.
-        for (let bit = 0; bit < 4; bit++) board.setPin(`via1.pa${bit}`, 'pushpull', !(mask & (1 << bit)));
+        keys.setButtons(mask);
         adapter.advanceNs(5_000_000);
         audio.read(pcm, Math.min(audio.available, pcm.length)); // discard the startup or key transition
         adapter.advanceNs(20_000_000);
@@ -69,6 +69,18 @@ function checkMusicWorkstation (circuit, adapter) {
             observed: {sampleCount, hz: pcmHz}, ok: sampleCount > 0 && (hz ? Math.abs(pcmHz - hz) <= 8 :
                 samples.every(sample => Math.abs(sample) < 1e-6))});
     }
+    // A real drive takes precedence even while the Controller holds a key.
+    keys.setButtons(1);
+    board.setPin('via1.pa0', 'pushpull', true);
+    adapter.advanceNs(5_000_000);
+    checks.push(eq('Electrical high overrides a held key', 0x55, via1.orb));
+    keys.setButtons(0);
+    board.setPin('via1.pa0', 'pushpull', false);
+    adapter.advanceNs(5_000_000);
+    checks.push(eq('Electrical low overrides a released key', 0x10, via1.orb));
+    board.setPin('via1.pa0', 'input', false);
+    adapter.advanceNs(5_000_000);
+    checks.push(eq('Removing the drive restores idle', 0x55, via1.orb));
     const frame = circuit.board.getDeviceState('vdp1').videoFrame();
     const note = vdp1.renderFrame().indices.reduce((total, pixel) => total + Number(pixel === 15), 0);
     checks.push(eq('TMS9918 displays the 13-pixel note in its 256 × 192 text frame',
@@ -92,9 +104,9 @@ export async function check6502Bench (bench, circuit, examples) {
         }]);
     }
     if (!config.ok) throw new Error(config.reasons.join(', '));
-    const adapter = await run6502(bench, circuit, examples, config);
+    const {adapter, keys} = await run6502(bench, circuit, examples, config);
     if (bench.id === 'w65c02-music-workstation') {
-        const checks = checkMusicWorkstation(circuit, adapter);
+        const checks = checkMusicWorkstation(circuit, adapter, keys);
         const fault = disconnectTerminal(circuit, 'vdp1', 'mode');
         if (!fault.addWire('cpu1', 'a1', 'vdp1', 'mode')) throw new Error('Could not move VDP MODE to A1');
         const edited = extract6502Machine({parts: fault.parts, wires: fault.wires.map(flatWire)});
