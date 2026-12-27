@@ -81,6 +81,14 @@ test('private app identity is discovered read-only from the admitted public bund
     assert.equal(requests.length, 1, 'wrong release refuses before any discovery request');
 });
 
+test('app discovery selects the exact bundle when the catalog also returns another app', async () => {
+    const data = [
+        mk('OTHER-APP', {bundleId: RELEASE.bundleId + '.other'}),
+        mk(appId, {bundleId: RELEASE.bundleId})
+    ];
+    assert.equal(await discoverReleaseApp({api: async () => ({data}), identity}), appId);
+});
+
 test('app discovery refuses missing, duplicate, mismatched and malformed identities', async () => {
     for (const data of [[], [mk(appId, {bundleId: 'other.bundle'})],
         [mk(appId, {bundleId: RELEASE.bundleId}), mk('OTHER-APP', {bundleId: RELEASE.bundleId})]]) {
