@@ -40,7 +40,8 @@ import {partOverlaps, sitsInside, solidOverlaps} from '../overlay/scratch-gui/sr
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const json = p => JSON.parse(readFileSync(path.join(ROOT, p), 'utf8'));
 const CATALOG = new Map(json('overlay/scratch-gui/src/lib/bw-sim/part-meta/parts.json').parts.map(p => [p.part, p]));
-const fixture = name => json(`test/fixtures/bw-sim/gears/${name}.json`);
+const fixture = name => name === '8-24-stalled' ?
+    json('overlay/scratch-gui/src/lib/bw-sim/benchmarks/8-24-stalled.json') : json(`test/fixtures/bw-sim/gears/${name}.json`);
 
 const DEG = 180 / Math.PI;
 const STEP_HZ = 1000 / STEP_MS;

@@ -2867,7 +2867,7 @@ class SimLabPane extends React.Component {
             });
         };
         return <SimLabMotion key={live ? 'live' : 'paused-'+(replay?.revision || 0)} session={session}
-            locale={this.locale} frames={frames} at={at} previewTime={preview?.time} seek={seek} />;
+            bench={live ? null : this.lib?.gearBench} locale={this.locale} frames={frames} at={at} previewTime={preview?.time} seek={seek} />;
     }
 
     /** Paused with a recorded run: a slider back through its last seconds (the run goes on from now). */

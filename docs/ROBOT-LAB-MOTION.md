@@ -15,6 +15,36 @@ the earliest overlap observed during the search and highlights the parts in
 the 3D view. This is a temporary view. It leaves the program, physics,
 measurements, drawing ink and saved project untouched.
 
+## Comparing a geared arm at two solver rates
+
+Pause, open **Motion review → Gear stop bench**, choose a motor speed and
+stop offset, then press **Compare solver rates**. The test drives an 8-tooth
+gear against a 24-tooth gear on a clamped frame. An arm on the output shaft
+hits a wall. Offset is the distance from the shaft to the wall's centre
+along the sweep direction, in LDraw units (1 LDU = 0.4 mm). Negative speed
+puts the wall on the opposite side.
+
+This is a reference mechanism. It runs in its own disposable worker with a
+fresh virtual SPIKE hub. It uses no geometry, program or recordings from
+the open project. Changing a setting, closing the test or running the
+project cancels an outstanding comparison. A browser without workers can
+still use the existing replay tools.
+
+The first comparison runs at 200 and 400 Hz. Each run lasts four simulated
+seconds. Check the final arm angles and signed motor work in rate order.
+The two curves show the motor's mean torque over each 5 ms controller tick.
+The graph follows the slider with a 200 ms window. **Peak difference**
+returns to the tick with the largest absolute torque disagreement. The
+reported maximum angle difference is measured on the motor shaft and may
+occur at another time.
+
+Try 120°/s at 39 LDU. Both runs stop, yet torque differs by 55.68 mN·m at
+670 ms. Tap **−5 ms** to see how the shaft speeds diverged at the end of
+the preceding tick (83.04 and 16.54°/s). Tap **+5 ms** to return to the
+peak. Select 400 / 800 Hz to see the finer comparison. The first result
+remains available. The bench and CLI share the fixture, run loop, checks
+and refinement rule. Neither changes the open project's solver settings.
+
 ## What the results mean
 
 * **Small inertia repaired** means Jolt substituted a one-metre sphere for
@@ -176,3 +206,14 @@ The `--floors` option adds half-strength and disabled gear mass and inertia
 floors as offline controls. With both disabled, the 400 Hz run missed the
 stall indication and needed 36,474 native steps. These controls are
 excluded from the production verdict.
+
+### Experiments at the two difficult contact timings
+
+Averaging the angular velocity across each refined 5 ms interval changed
+the failed cases and raised their count from two to three. Allowing 64
+and 128 contact slices per fixed step still left one and two failures
+respectively. Targeting a common 6,400 or 12,800 Hz contact frequency made
+all 16 pairs agree, but both runs then used the same finest contact step.
+That experiment cannot establish convergence under independent refinement
+of the collision itself. The production comparison keeps instantaneous
+encoder feedback and the 32-slice bound at each rate.

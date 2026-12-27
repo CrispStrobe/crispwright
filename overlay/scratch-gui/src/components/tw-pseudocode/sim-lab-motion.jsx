@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import React from 'react';
+import GearBench from './sim-lab-gear-bench.jsx';
 import PropTypes from 'prop-types';
 import {previewPose,reviewTravel} from '../../lib/bw-sim/measurements/travel.js';
 
@@ -141,9 +142,10 @@ class SimLabMotion extends React.Component {
                         </div>
                     </React.Fragment>}
                 </React.Fragment>}
+                {this.props.bench && <GearBench bench={this.props.bench} session={session} locale={locale} />}
             </details>
         );
     }
 }
-SimLabMotion.propTypes = {locale:PropTypes.string,session:PropTypes.object,frames:PropTypes.array,at:PropTypes.number,previewTime:PropTypes.number,seek:PropTypes.func};
+SimLabMotion.propTypes = {bench:PropTypes.object,locale:PropTypes.string,session:PropTypes.object,frames:PropTypes.array,at:PropTypes.number,previewTime:PropTypes.number,seek:PropTypes.func};
 export default SimLabMotion;

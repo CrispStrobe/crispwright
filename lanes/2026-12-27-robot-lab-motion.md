@@ -32,3 +32,10 @@ The CAD-disabled build hid the tab and prevented SDK fetches even with
 a saved opt-in. The LEGO worker still recorded signed work on touch.
 The pin checker caught all 19 mutations, restored nine files byte for
 byte and passed again.
+
+The separate gear stop bench shares its reference arm, controller and
+comparisons with the CLI. All 179 focused checks passed. The 15 standard
+and control results and all 19 sweep comparisons matched the earlier
+JSON byte for byte. Touch Chromium exercised both drive directions,
+the 670 ms torque difference and the finer comparison, preserving the
+original robot, simulation clock and replay.

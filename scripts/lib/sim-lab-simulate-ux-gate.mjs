@@ -424,5 +424,61 @@ export const motionReviewInteractions = async (page, {shotsDir, tap = false}) =>
         return result.top >= drawer.top && result.bottom <= drawer.bottom;
     }), 'the replay result should be fully visible inside Statistics');
     await page.screenshot({path: resolve(shotsDir, 'sim-lab-motion-review.png')});
+    if (tap) {
+        const original = await page.evaluateHandle(() => {
+            const pane = window.__bwSimLab._pane;
+            const {replay, session} = pane;
+            return {session, replay, time:session.time, revision:replay.revision,
+                count:replay.frames.length, joints:[...replay.frames[0].joints]};
+        });
+        const bench = review.getByTestId('bw-sim-gear-bench');
+        await activate(bench.getByRole('button', {name:'Gear stop bench'}));
+        const start = () => activate(bench.getByRole('button', {name:'Compare solver rates'}));
+        const result = bench.getByRole('status');
+        await start();
+        await result.waitFor({timeout:60000});
+        assert.match(await result.innerText(), /200 \/ 400 Hz .*Within limits/);
+        assert.match(await bench.innerText(), /-13\.25\d°/);
+        assert.equal(await bench.locator('polyline').count(), 2);
+        const speed = bench.getByLabel('Motor speed');
+        await speed.selectOption('120');
+        assert.equal(await result.count(), 0);
+        await bench.getByLabel('Stop offset').selectOption('39');
+        await start();
+        await result.waitFor({timeout:60000});
+        assert.match(await result.innerText(), /200 \/ 400 Hz .*Outside limits/);
+        assert.match(await bench.innerText(), /55\.68\d? mN·m/);
+        const time = bench.getByRole('slider');
+        assert.equal(await time.getAttribute('aria-valuetext'), '670 ms');
+        await activate(bench.getByRole('button', {name:'−5 ms'}));
+        assert.equal(await time.getAttribute('aria-valuetext'), '665 ms');
+        assert.match(await bench.innerText(), /83\.0\d+ °\/s/);
+        assert.match(await bench.innerText(), /16\.5\d+ °\/s/);
+        await activate(bench.getByRole('button', {name:'+5 ms'}));
+        assert.equal(await time.getAttribute('aria-valuetext'), '670 ms');
+        await time.fill('0');
+        assert.ok(await bench.getByRole('button', {name:'−5 ms'}).isDisabled());
+        assert.equal(await time.getAttribute('aria-valuetext'), '5 ms');
+        await activate(bench.getByRole('button', {name:'Peak difference'}));
+        assert.equal(await time.getAttribute('aria-valuetext'), '670 ms');
+        await page.screenshot({path:resolve(shotsDir, 'sim-lab-gear-bench.png')});
+        const pairs = bench.getByLabel('Solver rates', {exact:true});
+        await pairs.selectOption('1');
+        assert.match(await result.innerText(), /400 \/ 800 Hz .*Within limits/);
+        await pairs.selectOption('0');
+        assert.match(await result.innerText(), /Outside limits/);
+        await speed.selectOption('-300');
+        await start();
+        await result.waitFor({timeout:60000});
+        assert.match(await bench.innerText(), /Final arm angle · 25\.\d+°/);
+        assert.ok(await original.evaluate(saved => {
+            const {session,replay,state} = window.__bwSimLab._pane;
+            return session === saved.session && Number.isFinite(saved.time) && session.time === saved.time && replay === saved.replay &&
+                saved.revision === replay.revision && replay.frames.length === saved.count && state.replayAt === 0 &&
+                saved.joints.every((v,i) => replay.frames[0].joints[i] === v);
+        }), 'the isolated gear bench must leave the session and recording untouched');
+        await original.dispose();
+        console.log('PASS gear bench: forward, missed torque limit, refinement, 5 ms cursor, reverse and original replay');
+    }
     await activate(page.getByRole('button', {name: 'Close statistics'}));
 };

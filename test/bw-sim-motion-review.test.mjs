@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import path from 'node:path';
+import {startBench,stopOffsets,stopSpeeds} from '../overlay/scratch-gui/src/lib/bw-sim/benchmarks/gear-bench.js';
 import * as travel from '../overlay/scratch-gui/src/lib/bw-sim/measurements/travel.js';
 import {compareWindows,rateVerdict,study} from '../scripts/compare-robot-rates.mjs';
 
@@ -53,13 +54,18 @@ test('the statistics drawer renders motion, mass and separate adjustment flags i
     const gui = createRequire(path.resolve(process.env.BW_INTEGRATED_ROOT || 'packages/scratch-gui','package.json'));
     const React = gui('react'), babel = gui('@babel/core');
     const {renderToStaticMarkup} = gui('react-dom/server');
-    const filename = 'sim-lab-motion.jsx';
-    const source = readFileSync('overlay/scratch-gui/src/components/tw-pseudocode/'+filename,'utf8');
-    const {code} = babel.transformSync(source,{filename,babelrc:false,configFile:false,
-        presets:[gui.resolve('@babel/preset-react')],plugins:[gui.resolve('@babel/plugin-transform-modules-commonjs')]});
-    const mod = {exports:{}};
-    const load = id => id.endsWith('travel.js') ? travel : gui(id);
-    new Function('module','exports','require',code)(mod,mod.exports,load);
+    const load = id => {
+        if (id.endsWith('travel.js')) return travel;
+        if (!id.endsWith('.jsx')) return gui(id);
+        const source = readFileSync('overlay/scratch-gui/src/components/tw-pseudocode/'+id,'utf8');
+        const {code} = babel.transformSync(source,{filename:id,babelrc:false,configFile:false,
+            presets:[gui.resolve('@babel/preset-react')],plugins:[gui.resolve('@babel/plugin-transform-modules-commonjs')]});
+        const mod = {exports:{}};
+        new Function('module','exports','require',code)(mod,mod.exports,load);
+        return mod.exports;
+    };
+    const Motion = load('sim-lab-motion.jsx').default;
+    const bench = {stopOffsets,stopSpeeds};
     const session = {mechanism:{bodies:[{id:'a',motion:'dynamic',parts:['arm']},{id:'b',parts:['post']}],
         joints:[{id:'motor',type:'hinge',body1:'a',body2:'b'}]},core:{bodyDynamics:() => ({
         configuredMassKg:0.001,solverMassKg:0.02,colliderInertiaKgM2:[[1e-6]],inertiaKgM2:[[3e-5]],
@@ -67,9 +73,10 @@ test('the statistics drawer renders motion, mass and separate adjustment flags i
     })}};
     for (const locale of ['en','de']) {
         const frames = [0,100].map(t => ({t,joints:[t*Math.PI/200,0]}));
-        const markup = renderToStaticMarkup(React.createElement(mod.exports.default,{session,locale,frames,at:1,seek:()=>{}}));
+        const markup = renderToStaticMarkup(React.createElement(Motion,{session,bench,locale,frames,at:1,seek:()=>{}}));
         assert.match(markup,/90.0000/);
         assert.match(markup,/polyline/);
+        assert.match(markup,locale === 'en' ? /Gear stop bench/ : /Getriebeprüfstand/);
         assert.match(markup,locale === 'en' ? /Small inertia repaired/ : /Kleine Trägheit korrigiert/);
         assert.match(markup,locale === 'en' ? /Solver adjustment/ : /Solver-Anpassung/);
     }
@@ -86,4 +93,48 @@ test('the uniform-step control still exposes creep under sustained torque', asyn
     assert.ok(row.runs.every(r => r.solverSteps === 4*r.stepHz && r.peakSubsteps === 1));
     assert.equal(row.converged, false);
     assert.equal(row.checks.work, false);
+});
+
+test('the bench gives a disposable worker only the requested parts and settles exactly once', async () => {
+    const parts = [{part:'a'},{part:'a'},{part:'b'}];
+    const catalog = new Map([['a',1],['extra',99]]);
+    const settings = {speed:120,offset:39};
+    let sent, killed=0;
+    const answers=[];
+    const worker={postMessage: value => { sent=value; }, terminate: () => { killed++; }};
+    const options={parts,catalog,makeWorker:() => worker,loadFullCatalog:async () => catalog.set('b',2)};
+    const cancel=startBench(options,settings,result => answers.push(result));
+    await Promise.resolve();
+    assert.deepEqual(sent,{settings,catalog:new Map([['a',1],['b',2]])});
+    worker.onmessage({data:['ok']});
+    worker.onerror();
+    cancel();
+    assert.deepEqual(answers,[['ok']]);
+    assert.equal(killed,1);
+    const stop=startBench(options,settings,result => answers.push(result));
+    stop();
+    worker.onmessage({data:['stale']});
+    assert.equal(answers.length,1);
+    assert.equal(killed,2);
+    startBench(options,settings,result => answers.push(result));
+    worker.onmessageerror();
+    assert.equal(killed,3);
+    assert.equal(answers.at(-1),null);
+});
+
+test('cancellation while loading parts prevents worker launch, and worker setup errors are visible', async () => {
+    const catalog = new Map();
+    const parts = [{part:'a'}];
+    let starts=0;
+    const options={catalog,parts,loadFullCatalog:async () => catalog.set('a',1),
+        makeWorker: () => { starts++; throw new Error('disabled'); }};
+    const answers=[];
+    const cancel=startBench(options,{},data => answers.push(data));
+    cancel();
+    await Promise.resolve();
+    assert.equal(starts,0);
+    assert.deepEqual(answers,[]);
+    startBench(options,{},data => answers.push(data));
+    assert.equal(starts,1);
+    assert.deepEqual(answers,[null]);
 });
