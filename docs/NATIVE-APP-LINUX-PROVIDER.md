@@ -36,6 +36,10 @@ MakeCode compiles, including its extensions. If MakeCode or the translator refus
 it, the build uses the bounded parser and lowers the source directly. The result JSON
 then has a `fallback` field with the reason.
 
+On 2026-12-27, 853 of the 854 archived projects that passed the corpus audit were
+packaged this way on x86-64, and every frame of the packaged programs equalled the
+audit's. The last one has more code than a document may hold (524,288 bytes).
+
 To use only one of the two, set `"settings": {"backend": "compiled"}` or
 `"settings": {"backend": "source"}` in the descriptor configuration. The build then
 fails where the chosen backend cannot build the program. `backend` in the result JSON
