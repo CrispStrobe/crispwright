@@ -92,10 +92,11 @@ visible rotation. All 20 precision and slider tests and four worker
 tests passed. The edited crane still stopped at 35.250 mm and paid
 out to 55.625 mm. Dependency scope checks passed.
 
-The analogous CrispCAD change is in 96f6aabb. The LEGO implementation
-runs independently of the CAD SDK. The SDK in #3057 still targets
-f3776939. The next SDK build, GUI build and integrated browser checks
-remain pending under high machine load.
+The CAD SDK in #3057 now includes the slow-rotation change from
+96f6aabb in the clean 8305547f build. The CAD tab retains its default
+solver settings. The LEGO implementation runs independently. All 22
+CAD robot archives matched a fresh build byte for byte. A full GUI
+rebuild and browser checks with the new SDK remain pending.
 
 The replay CLI now accepts `--scenario FILE` with an optional `--trace`.
 The crane script used the editor's 36 mm stop, reversed at 5,200 ms and

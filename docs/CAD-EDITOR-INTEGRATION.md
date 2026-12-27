@@ -164,10 +164,15 @@ launching the installed TestFlight simulator was not tested in this delivery.
 
 ## Document 110 and the rebuilt robot projects (27 December 2026)
 
-The CAD tab uses [CrispCAD f3776939](https://github.com/CrispStrobe/CrispCAD/commit/f377693964eda5498b7c6d4d2dcf42d22c143ece).
+The CAD tab uses [CrispCAD 8305547f](https://github.com/CrispStrobe/CrispCAD/commit/8305547f880e041aa326bfd1f87c3cf7a1495d0f).
 This adds patterns along a line, conditions and verifies small inertias in Jolt
 and filters redundant ring contacts in new planetary sets. The separate LEGO
 core loads no CAD SDK code.
+
+Compared with the first build at `f3776939`, the physics engine accumulates turns too
+small for a single solver step when a scripted scenario enables
+`smallRotations`. The CAD tab continues to use the standard 200 Hz solver
+without that option. The change requires no new document fields.
 
 The 22 project archives were regenerated using the new scripted robot factories.
 Comparing the uncompressed entries with the prior archives showed changes only
@@ -178,8 +183,11 @@ documents both reproduced the 22 archives and manifest byte for byte.
 
 Local checks covered the SDK manifest, nine fetch pin tests, the DWG fixture
 (unchanged, 6,448 bytes), the shared interaction sources, Jolt version and the
-project round trips from document 41 through 110. Repeat the checks above for
-the integrated browser build when changing either the SDK or the examples.
+project round trips from document 41 through 110. The packaged simulation
+worker ran in Node with a simulated worker message channel. On Quasar, the
+dial turned 1.50000004° in 50 ms at 30°/s. The worker accepted a brake command
+and cleared the scene on park. The integrated browser checks covered the
+earlier build at `f3776939` and still need a rerun at `8305547f`.
 
 ## CrispCAD 0.2.0: document version 109, sketcher, curves in space, work on single faces (25 December 2026)
 
