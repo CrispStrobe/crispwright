@@ -71,8 +71,11 @@ never extended to, purely because they happen later.
 - `_loadRemoteExtension` hashes response bytes before decoding, adapting or
   registering the extension. A changed known entry is refused with its slug and
   expected/received digest prefixes.
-- `sync-gallery-pins.mjs` resolves the gallery repository to a full commit SHA,
-  refuses partial/unreachable snapshots, and audits known build transforms.
+- `sync-gallery-pins.mjs` resolves the successful Pages deployment and shallow-fetches
+  its exact commit once into a temporary bare Git repository. It checks the
+  fetched commit and reads regular files by blob ID, including builder snippets.
+  It still fetches every deployed script from Pages, audits known build
+  transforms and rejects incomplete snapshots or a deployment change.
   Translation JSON, snippet wrappers and dependency replacement markers are
   structurally checked; known appended snippets are rebuilt from SHA-addressed
   sources. Generated dependency bodies are not independently reconstructed,
