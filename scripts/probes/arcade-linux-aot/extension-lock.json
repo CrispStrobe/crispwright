@@ -128,6 +128,17 @@
     "pxt.json": "6c3a26c24935149fe028edf594d53a893ece01d7b6e353da0cd2238351713388"
    }
   },
+  "chasemor/pxt-arcade-rotsprite#b5b91d0f67e4df90ec703c36875c30afffbe653c": {
+   "repo": "chasemor/pxt-arcade-rotsprite",
+   "commit": "b5b91d0f67e4df90ec703c36875c30afffbe653c",
+   "licence": null,
+   "files": {
+    "README.md": "3291308689b9286e03efe1f4309625a75f77da3d4ae2afdd70b496307b0360bb",
+    "main.ts": "36a9e7f1c95b82ffb99743e0c5c4ce95d83c9a430aac59f84ef3cbfab6145068",
+    "pxt.json": "3cf9eba90bd0129aa0db8822449feeac7c4f03217b559363d70f68ee8fd5bf50",
+    "rotsprite.ts": "5cbf82dc9d27b9730445ffd05357adfeb536ecf75263b26a3118a6272bcb1cc8"
+   }
+  },
   "code-ninjas-home-office/game-building-session-tutorials-2024#": {
    "repo": "code-ninjas-home-office/game-building-session-tutorials-2024",
    "commit": "6c442007e051c14f3fdd6e36fbd01cd7f04469da",
@@ -157,6 +168,30 @@
     "missiontohubble.md": "ce3d87808dc22bacf79d281f63822a9251b7646595ac42d5d5307c4d8d3d8f67",
     "pxt.json": "305bc856e39c0134e9c55a50e684d75781070681ba0cfd0c3ba6ce17aa1bb692",
     "spacewalk.md": "d1a6e670b42011023ba7ad4b8b3b968d74ebdc9763d64c6bd82ef9ef660c666b"
+   }
+  },
+  "cubicbird/fightextension#": {
+   "repo": "cubicbird/fightextension",
+   "commit": "e054a5d7920eb422f3ed3e18d3f163234c64c342",
+   "licence": null,
+   "files": {
+    "README.md": "ae8f6a4d6fe74f335551167a2c903be5e40d2c2b704f5665d476128c97e72324",
+    "animation-ext.ts": "4376ef156c5e9d1771835fae8ba59864d5a4a89ba6b7e51db960008d8a005ad3",
+    "assets.json": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "assets.ts": "8e9d411f463221044e3c9b5c4b83e9aa8d253347341cf33411cbbe71c7ee202e",
+    "character-ext-base.ts": "7b8de77e6a7e5659254c7f5606421677c84cbc70d7f977196bc71abea354a8a5",
+    "character-ext.ts": "55253750c28673deffd11caf1068a4334737ba685d4e4bd2d1d45705b09bb8fe",
+    "fightext-sprites.ts": "181d8c883cb1fc335806087e1d5ccc8f2c72eb195b9064e94eed58f1e71484cc",
+    "lang-ext.ts": "5edc36a5076d8fe08fd497fb02bc75f0bbdee1789077cda7f4f1f68954077720",
+    "main.blocks": "28a8a79bf78032e72c4de6ff784ec54682b0f09e1eb34c8b757a67d74e7be683",
+    "main.ts": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "myfighter-engine.ts": "3e1c2a20aacc82f669e5841319a920edbcb54897f1a7156d2cd9643b5448f20c",
+    "playgame.ts": "9757d2b72a77cf8adf5e71a9dc76fe797e94bc59072bd0b15e4a8cc480694907",
+    "projectile-ext.ts": "0b019c8cb9a2b63825142f828275c3ee5885f8e4550d474c6bd343d95ad949b4",
+    "pxt.json": "657a5806fb7adfb6b3766ad3ccf7b8111fc85e1b89c189fe0a73d1ce4a8c08b9",
+    "skill-ext.ts": "ef341c9e6291ef152ac67d5ee5669fc6f62ee08ca952a3af2d8ecc3ad31b112b",
+    "tilemap.g.jres": "6275aa7ba3ec738e1739fa687bed9e3cfad8b1d21edfcecd9190f6e9ddf9ab6f",
+    "tilemap.g.ts": "f6ac3f4008cc1be336228fcc4e71ea665d688537668e6f701a61d1d2e5e5abf5"
    }
   },
   "cubicbird/fightextension#v0.2.4": {
@@ -1701,6 +1736,17 @@
     "pxt.json": "47c244b62372aa1c4605a59735c20185fd3c9ca6d23060c9d40c271bef3dbab6"
    }
   },
+  "robo-technical-group/pxt-arcade-image-transform#v1.0.8": {
+   "repo": "robo-technical-group/pxt-arcade-image-transform",
+   "commit": "7a879a56f024dd1f447abeb12158ece93735e942",
+   "licence": "MIT",
+   "files": {
+    "README.md": "37af2628187449d22b90ba34dc372fc8e4fa7550193fbc1f845e363f36ae3063",
+    "image-transform.ts": "746bfc2a73cded46fb819e211473a36f7609f7278dff3de81b37e789a18b2682",
+    "main.ts": "36a9e7f1c95b82ffb99743e0c5c4ce95d83c9a430aac59f84ef3cbfab6145068",
+    "pxt.json": "2a993592eaebba190b3405a1a70e61bd0ee856ffe67f725c4dcd5d137dfc1030"
+   }
+  },
   "robo-technical-group/pxt-arcade-image-transform#v1.0.9": {
    "repo": "robo-technical-group/pxt-arcade-image-transform",
    "commit": "fd5c667aeae91c8dbe2c1822d88affe8b82ba0c1",
@@ -1710,6 +1756,17 @@
     "image-transform.ts": "746bfc2a73cded46fb819e211473a36f7609f7278dff3de81b37e789a18b2682",
     "main.ts": "36a9e7f1c95b82ffb99743e0c5c4ce95d83c9a430aac59f84ef3cbfab6145068",
     "pxt.json": "405d72ed16c37dcec32a04c06b563b160e44aab3255ed0999a4ac2b790a1bd61"
+   }
+  },
+  "robo-technical-group/pxt-arcade-info-screens#v1.0.8": {
+   "repo": "robo-technical-group/pxt-arcade-info-screens",
+   "commit": "3006f0c2c3405f1812961ed9d75f5adfcd91f964",
+   "licence": "MIT",
+   "files": {
+    "README.md": "d7ddc9d86df4ca77590f1e02193b798665a3c70895a0a0411164309b0b10c15b",
+    "info-screens.ts": "6ac451c8bdfa2017e044734ee573ce5f56cf8a41fa8bbd81d18ad1518732a6b4",
+    "main.ts": "36a9e7f1c95b82ffb99743e0c5c4ce95d83c9a430aac59f84ef3cbfab6145068",
+    "pxt.json": "8cb6fe40cfffa28062efe7b7485097abcd9fca8fd8059cd6d0eb2916995376a9"
    }
   },
   "robo-technical-group/pxt-typed-arrays#v1.3.3": {

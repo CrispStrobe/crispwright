@@ -7,6 +7,7 @@ import {dirname, join, relative, resolve, sep} from 'node:path';
 import {compileArcadeProbeHost, compileArcadeProbeProgram} from './build.mjs';
 import {buildCompiledProgram, compileCompiledRuntime, translateArcadeProject} from './compiled/build.mjs';
 import {startsInDependency} from './corpus-entry.mjs';
+import {readCorpusProject} from './corpus-project.mjs';
 import {lockedExtensionOptions} from './extensions.mjs';
 import {lowerArcadeProbeResult} from './lower.mjs';
 import {hasEntryPoint, readArcadeProbeInput, verifyArcadeProbeCompanions} from './project.mjs';
@@ -159,8 +160,8 @@ async function pxtBuild (source, archiveFiles) {
             'pxt.json': JSON.stringify({name: 'corpus-probe', dependencies: {device: '*'}, files: ['main.ts']})
         }, lockedExtensionOptions);
         return {stage: result.success ? 'compile-passed' : 'compile', netAttempts: result.netAttempts,
-            diagnostics: (result.diagnostics || []).map(({code, fileName, line, column, messageText}) =>
-                ({code, fileName, line, column, messageText}))};
+            diagnostics: (result.diagnostics || []).map(({code, fileName, file, line, column, messageText, message}) =>
+                ({code, fileName: fileName ?? file, line, column, messageText: messageText ?? message}))};
     } catch (error) {
         if (error.prerequisite === 'CLI_INTEGRATED_GUI_REQUIRED') throw error;
         return {stage: 'compiler-error', diagnostic: error.message};
@@ -181,13 +182,7 @@ async function auditEntry (item, prepared) {
     let archiveFiles = null;
     if (projectRecords) {
         try {
-            archiveFiles = JSON.parse(raw);
-            if (!archiveFiles || typeof archiveFiles !== 'object' || Array.isArray(archiveFiles) ||
-                Object.values(archiveFiles).some(text => typeof text !== 'string')) {
-                throw new Error('Expected a MakeCode project file map.');
-            }
-            const sorted = Object.fromEntries(Object.keys(archiveFiles).sort().map(key => [key, archiveFiles[key]]));
-            row.sha256 = sha256(JSON.stringify(sorted));
+            ({files: archiveFiles, sha256: row.sha256} = readCorpusProject(bytes));
         } catch (error) {
             return {...row, native: {stage: 'input', diagnostic: error.message}};
         }

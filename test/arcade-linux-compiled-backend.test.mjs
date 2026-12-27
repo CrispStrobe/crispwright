@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {existsSync} from 'node:fs';
-import {mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
+import {mkdir, mkdtemp, readFile, rm, symlink, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import test from 'node:test';
@@ -110,6 +110,85 @@ test('Strict null and undefined conditions compile under Clang with warnings as 
     const result = spawnSync('/usr/bin/clang', ['-std=c11', '-Wall', '-Wextra', '-Werror', '-fsyntax-only', '-I', include, '-xc', '-'],
         {input: c, encoding: 'utf8'});
     assert.equal(result.status, 0, result.stderr);
+});
+
+test('The program corpus only removes reviewed, unchanged projects and preserves unreviewed inputs', async t => {
+    const work = await mkdtemp(join(tmpdir(), 'arcade-filter-'));
+    t.after(() => rm(work, {recursive: true, force: true}));
+    const filter = fileURLToPath(new URL('../scripts/probes/arcade-linux-aot/filter-corpus.mjs', import.meta.url));
+    const input = join(work, 'corpus.jsonl'), decisions = join(work, 'review.jsonl'), output = join(work, 'selected');
+    const digest = bytes => createHash('sha256').update(bytes).digest('hex');
+    const entries = [], exclusions = [];
+    for (const [id, reason] of ['template', 'library', 'pxt-compile', 'pxt-runtime', null].entries()) {
+        const files = project(reason ? '' : 'run()', {}, {unknown: '*'});
+        const filesPath = `projects/${id}/files.json`;
+        const filesSha256 = digest(JSON.stringify(files, Object.keys(files).sort()));
+        await mkdir(join(work, 'projects', String(id)), {recursive: true});
+        await writeFile(join(work, filesPath), JSON.stringify(files, null, 2));
+        entries.push({filesPath, filesSha256, targetId: 'arcade', repo: 'same/repo'});
+        if (reason) exclusions.push({file: filesPath, sha256: filesSha256, reason, evidence: 'reviewed fixture'});
+    }
+    const jsonl = rows => rows.map(row => JSON.stringify(row) + '\n').join('');
+    const run = async rows => {
+        await writeFile(decisions, jsonl(rows));
+        return spawnSync(process.execPath, [filter, input, decisions, output], {encoding: 'utf8'});
+    };
+    await writeFile(input, jsonl(entries));
+    const [first] = exclusions;
+    assert.match((await run([{...first, reason: 'native-failure'}])).stderr, /Invalid or duplicate review/);
+    assert.match((await run([first, first])).stderr, /duplicate review/);
+    assert.match((await run([{...first, sha256: 'a'.repeat(64)}])).stderr, /Stale review/);
+    assert.match((await run([{...first, file: 'unknown'}])).stderr, /Unknown review/);
+    assert.equal(existsSync(output), false);
+    const result = await run(exclusions);
+    assert.equal(result.status, 0, result.stderr);
+    const selected = await readFile(join(output, 'corpus.jsonl'), 'utf8');
+    assert.equal(selected, jsonl(entries.slice(-1)));
+    assert.equal(JSON.parse(result.stdout).manifestSha256, digest(selected));
+    assert.deepEqual(await readFile(join(output, entries.at(-1).filesPath)), await readFile(join(work, entries.at(-1).filesPath)));
+    assert.equal(existsSync(join(output, first.file)), false);
+    assert.match((await run([])).stderr, /EEXIST/);
+    assert.equal(await readFile(join(output, 'corpus.jsonl'), 'utf8'), selected);
+    await rm(output, {recursive: true});
+    const unclassified = {...entries.at(-1), targetId: null};
+    await writeFile(input, jsonl([unclassified]));
+    assert.match((await run([])).stderr, /Review required/);
+    const identify = {file: unclassified.filesPath, sha256: unclassified.filesSha256,
+        reason: 'arcade', evidence: 'Arcade event handlers'};
+    const added = await run([identify]);
+    assert.equal(added.status, 0, added.stderr);
+    assert.equal(JSON.parse(added.stdout).identified, 1);
+    assert.equal(await readFile(join(output, 'corpus.jsonl'), 'utf8'), selected);
+    await rm(output, {recursive: true});
+    await writeFile(input, jsonl([entries[0], entries[0]]));
+    assert.match((await run([])).stderr, /duplicate Arcade project/);
+    await writeFile(input, jsonl([{...entries[0], filesPath: '../other/files.json'}]));
+    assert.match((await run([])).stderr, /Invalid or duplicate Arcade project/);
+    await writeFile(input, jsonl(entries));
+    if (process.platform !== 'win32') {
+        await rm(join(work, first.file));
+        await symlink(fileURLToPath(import.meta.url), join(work, first.file));
+        assert.match((await run(exclusions)).stderr, /outside corpus/);
+        await rm(join(work, first.file));
+    }
+    await writeFile(join(work, first.file), '{}');
+    assert.match((await run(exclusions)).stderr, /Changed project/);
+    assert.equal(existsSync(output), false);
+});
+
+test('The corpus retains file and message from the pinned PXT compiler', {skip, timeout: 300000}, async t => {
+    const work = await mkdtemp(join(tmpdir(), 'arcade-diagnostic-'));
+    t.after(() => rm(work, {recursive: true, force: true}));
+    const audit = fileURLToPath(new URL('../scripts/probes/arcade-linux-aot/audit-corpus.mjs', import.meta.url));
+    const manifest = join(work, 'manifest.json'), output = join(work, 'report.json');
+    await writeFile(join(work, 'invalid.ts'), 'unknownAction()');
+    await writeFile(manifest, JSON.stringify({entries: [{file: 'invalid.ts', target: 'arcade'}]}));
+    const result = spawnSync(process.execPath, [audit, manifest, output, '--pxt'], {encoding: 'utf8'});
+    assert.equal(result.status, 0, result.stderr);
+    const {pxt} = JSON.parse(await readFile(output, 'utf8')).records[0];
+    assert.equal(pxt.stage, 'compile');
+    assert.equal(pxt.diagnostics[0].fileName, 'main.ts');
+    assert.match(pxt.diagnostics[0].messageText, /unknownAction/);
 });
 
 test('The compiled corpus audit can link a library without counting a smoke pass', {skip, timeout: 300000}, async t => {
