@@ -16,3 +16,8 @@ qualified compatible successor if still needed. Include its root and GUI
 manifest and lock entries, vendor pin, fingerprints, derived provenance
 and synchronized mirrors. Verify pin identity, mirrors, focused positive
 and negative controls, and app checks before landing.
+
+Use the wired VGA promotion's `6461b01a38707bb70188215a49782e37ef4fa3de`
+as the initial control when available. That revision already includes #320.
+Check that the selected Board retains the wired VGA support of cw-board
+#986 and that the prior schematic controls still pass after adoption.
